@@ -60,7 +60,7 @@ def negative(label,expected,objname='reloc_words.o',refname='reloc_words.elf',na
    results.append(dict(test=label,passed=True,error=str(e)))
   else:raise AssertionError(label+' unexpectedly accepted')
 
-negative('unknown_type_8','unsupported MIPS relocation type',mutate_obj=lambda e,b:struct.pack_into('<I',b,relpos(e)+4,(struct.unpack_from('<I',b,relpos(e)+4)[0]&~255)|8))
+negative('unknown_type_9','unsupported MIPS relocation type',mutate_obj=lambda e,b:struct.pack_into('<I',b,relpos(e)+4,(struct.unpack_from('<I',b,relpos(e)+4)[0]&~255)|9))
 negative('unpaired_hi','unpaired HI16',mutate_obj=lambda e,b:struct.pack_into('<I',b,relpos(e)+2*8+4,0))
 negative('bad_symbol_index','symbol index out of range',mutate_obj=lambda e,b:struct.pack_into('<I',b,relpos(e)+4,0xffffff05))
 negative('overlapping_patches','multiple relocations patch',mutate_obj=lambda e,b:struct.pack_into('<I',b,relpos(e)+8,struct.unpack_from('<I',b,relpos(e))[0]))

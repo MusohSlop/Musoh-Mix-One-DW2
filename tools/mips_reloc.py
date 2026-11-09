@@ -8,7 +8,7 @@ import struct
 class RelocationError(ValueError):
     pass
 
-NAMES={0:'R_MIPS_NONE',2:'R_MIPS_32',4:'R_MIPS_26',5:'R_MIPS_HI16',6:'R_MIPS_LO16',7:'R_MIPS_GPREL16'}
+NAMES={0:'R_MIPS_NONE',2:'R_MIPS_32',4:'R_MIPS_26',5:'R_MIPS_HI16',6:'R_MIPS_LO16',7:'R_MIPS_GPREL16',8:'R_MIPS_LITERAL'}
 
 def number(value):
     if isinstance(value,str):value=int(value,0)
@@ -127,27 +127,44 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
         if sec[9]!=stride or sec[5]%stride:raise RelocationError('invalid relocation entry size')
         syms=symbol_tables.setdefault(sec[6],symbol_table(obj,sec[6]))
         raw=obj.section_bytes(i)
-        # Validate metadata even for unrelated function/data relocation tables.
+        # Preserve fail-closed metadata checks for unrelated relocation tables.
         for pos in range(0,len(raw),stride):
             offset,info=struct.unpack_from('<II',raw,pos)
             if info>>8>=len(syms):raise RelocationError('relocation symbol index out of range')
             if offset>=obj.sections[sec[7]][5] and info&255:raise RelocationError('relocation offset beyond target section')
         if sec[7]!=candidate['section']:continue
         if sec[1]!=9:raise RelocationError('RELA relocations are not supported; requires MIPS REL')
+        # MIPS REL pairs HI16 with the next same-symbol LO16 in relocation
+        # table order, even when that LO16 lies in another function. GAS can
+        # reorder relocation records across function extents. Keep only selected
+        # HI rows pending; outside LO words provide addend context, never patches.
+        table_pending={}
+        section_data=obj.section_bytes(candidate['section'])
         for position,(offset,info) in enumerate(struct.iter_unpack('<II',raw)):
             typ=info&255;idx=info>>8
             if typ==0:continue
-            # Any relocation whose four-byte patch crosses the function boundary
-            # is rejected, even when its start lies just before the function.
-            if offset+4<=start or offset>=end:continue
-            if offset<start or offset+4>end or offset%4:raise RelocationError('unaligned/out-of-bounds function relocation')
-            if typ not in NAMES:raise RelocationError('unsupported MIPS relocation type '+str(typ))
+            intersects=offset+4>start and offset<end
+            needs_lo=typ==6 and idx in table_pending
+            if not intersects and not needs_lo:continue
+            if offset%4 or offset+4>len(section_data):
+                raise RelocationError('unaligned/out-of-bounds relocation addend context')
+            if intersects and (offset<start or offset+4>end):
+                raise RelocationError('unaligned/out-of-bounds function relocation')
             if idx>=len(syms):raise RelocationError('relocation symbol index out of range')
-            symbol=syms[idx];value,source=resolver.resolve(symbol)
-            rows.append(dict(offset=offset-start,type=typ,symbol=symbol,value=value,binding=source,key=(sec[6],idx),table=i,position=position))
+            if intersects:
+                if typ not in NAMES:raise RelocationError('unsupported MIPS relocation type '+str(typ))
+                symbol=syms[idx];value,source=resolver.resolve(symbol)
+                row=dict(offset=offset-start,type=typ,symbol=symbol,value=value,binding=source,key=(sec[6],idx),table=i,position=position)
+                rows.append(row)
+                if typ==5:table_pending.setdefault(idx,[]).append(row)
+            if needs_lo:
+                low_word=struct.unpack_from('<I',section_data,offset)[0]
+                for high in table_pending.pop(idx):
+                    high['paired_low_word']=low_word
+                    high['paired_low_section_offset']=offset
     if not rows:return bytes(data),[]
-    # Keep ELF relocation order. HI16 may appear in batches sharing a later LO16.
-    occupied=set();pending={};details=[]
+    # Patch selected bytes only. HI/LO pairing was grounded in full table order.
+    occupied=set();details=[]
     for row in rows:
         off=row['offset'];typ=row['type'];S=row['value'];sym=row['symbol'];key=(row['table'],row['key'])
         if off in occupied:raise RelocationError('multiple relocations patch the same instruction')
@@ -156,9 +173,12 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
         P=u32(target['value']+off,'relocation place')
         if typ==5:
             if word>>26!=15:raise RelocationError('HI16 must patch a LUI instruction')
-            pending.setdefault(key,[]).append((row,word))
-            continue
-        if typ==2:
+            if 'paired_low_word' not in row:
+                raise RelocationError('unpaired HI16 relocation in relocation table')
+            A=signed32(((word&0xffff)<<16)+signed16(row['paired_low_word']))
+            V=u32(S+A,'R_MIPS_HI16 result')
+            patched=(word&0xffff0000)|(((V+0x8000)>>16)&0xffff)
+        elif typ==2:
             A=signed32(word);V=u32(S+A,'R_MIPS_32 result');patched=V
         elif typ==4:
             if word>>26 not in (2,3):raise RelocationError('R_MIPS_26 must patch J or JAL')
@@ -170,22 +190,44 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
             # LO16 has no independent overflow: its signed encoded addend is
             # completed by HI16 when paired, and only the low bits are written.
             A=signed16(word);V=(S+A)&0xffffffff;patched=(word&0xffff0000)|(V&0xffff)
-            for hi,hiword in pending.pop(key,[]):
-                fullA=signed32(((hiword&0xffff)<<16)+A)
-                fullV=u32(S+fullA,'R_MIPS_HI16 result')
-                hi_patch=(hiword&0xffff0000)|(((fullV+0x8000)>>16)&0xffff)
-                struct.pack_into('<I',data,hi['offset'],hi_patch)
-                details.append(dict(offset=hex(hi['offset']),type=NAMES[5],symbol=sym['name'],binding=hi['binding'],symbol_address=hex(S),addend=fullA,resolved=hex(fullV)))
-        elif typ==7:
+        elif typ in (7,8):
             A=signed16(word)
-            if sym['section']!=0 and sym['bind']==0:
+            if typ==8:
+                # Narrow literal support: ordinary GP-based floating loads from
+                # local .lit4/.lit8 entries, with the binding verified against
+                # the actual original literal data (never instruction bytes).
+                if sym['bind']!=0 or not 0<sym['section']<len(obj.sections):
+                    raise RelocationError('LITERAL requires a defined local literal symbol')
+                # Legacy EE GAS biases local literal addends by its input GP
+                # (observed 0x4000). GNU ld restores that input GP before
+                # subtracting the output GP.
+                A+=resolver.object_gp()
+                literal_section=section_name(obj,sym['section'])
+                width={'.lit4':4,'.lit8':8}.get(literal_section)
+                if width is None:raise RelocationError('LITERAL symbol is not in .lit4/.lit8')
+                opcode=word>>26
+                if ((word>>21)&31)!=28 or opcode!=({4:0x31,8:0x35}[width]):
+                    raise RelocationError('unsupported LITERAL load instruction')
+                literal_offset=sym['value']+A
+                literal_data=obj.section_bytes(sym['section'])
+                if literal_offset<0 or literal_offset%width or literal_offset+width>len(literal_data):
+                    raise RelocationError('LITERAL addend outside aligned object literal data')
+                address=u32(S+A,'LITERAL address')
+                targets=[(i,section) for i,section in enumerate(ref.sections)
+                         if section_name(ref,i)==literal_section and section[2]&2
+                         and section[3]<=address and address+width<=section[3]+section[5]]
+                if len(targets)!=1:raise RelocationError('LITERAL binding outside original literal section')
+                reference_index,reference_section=targets[0]
+                reference_offset=address-reference_section[3]
+                if literal_data[literal_offset:literal_offset+width]!=ref.section_bytes(reference_index)[reference_offset:reference_offset+width]:
+                    raise RelocationError('LITERAL bytes differ from bound original data')
+            if typ==7 and sym['section']!=0 and sym['bind']==0:
                 input_gp=resolver.object_gp()
                 if input_gp:raise RelocationError('nonzero input GP for local GPREL16 is not yet supported')
             V=S+A-resolver.gp()
-            if not -0x8000<=V<=0x7fff:raise RelocationError('GPREL16 result outside signed 16-bit range')
+            if not -0x8000<=V<=0x7fff:raise RelocationError(NAMES[typ]+' result outside signed 16-bit range')
             patched=(word&0xffff0000)|(V&0xffff)
         else:raise RelocationError('unsupported relocation')
         struct.pack_into('<I',data,off,patched)
         details.append(dict(offset=hex(off),type=NAMES[typ],symbol=sym['name'],binding=row['binding'],symbol_address=hex(S),addend=A,resolved=hex(V)))
-    if pending:raise RelocationError('unpaired HI16 relocation within compared function')
     return bytes(data),sorted(details,key=lambda x:int(x['offset'],16))

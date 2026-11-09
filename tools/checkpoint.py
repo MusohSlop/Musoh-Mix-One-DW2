@@ -6,7 +6,8 @@ from pathlib import Path
 def git(root,*args):return subprocess.check_output(['git','-C',str(root),*args],text=True).strip()
 def walk(value):
     if isinstance(value,dict):
-        if value.get('status')=='MATCH' and 'original_address' in value:yield value
+        if value.get('accepted') is False or value.get('rejected') is True:return
+        if value.get('status')=='MATCH' and all(k in value for k in ('original_address','symbol','compiled_size')):yield value
         for child in value.values():yield from walk(child)
     elif isinstance(value,list):
         for child in value:yield from walk(child)
