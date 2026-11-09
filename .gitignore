@@ -6,3 +6,8 @@ __pycache__/
 *.o
 *.elf
 .toolchain/
+build/
+tools/ee-gcc/*
+!tools/ee-gcc/compile.py
+!tools/ee-gcc/PROVENANCE.json
+tools/python_libs/

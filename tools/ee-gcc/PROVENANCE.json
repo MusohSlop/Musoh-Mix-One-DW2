@@ -1,0 +1,30 @@
+{
+  "compiler": "GNU C / GNU assembler 2.9-ee-991111",
+  "historical_original_compiler_version_confirmed": false,
+  "host": "Linux x86_64, Python 3; no root or binfmt needed",
+  "flags": [
+    "-O2",
+    "-G",
+    "0"
+  ],
+  "artifacts": [
+    {
+      "name": "ee-gcc2.9-991111.tar.xz",
+      "url": "https://github.com/decompme/compilers/releases/download/compilers/ee-gcc2.9-991111.tar.xz",
+      "sha256": "99cb5db603cd985b50fc6851157020ad69489f2227309ccf825bd43ac7bc19dd",
+      "bytes": 2170168
+    },
+    {
+      "name": "libc6-i386.deb",
+      "url": "https://deb.debian.org/debian/pool/main/g/glibc/libc6-i386_2.41-12+deb13u4_amd64.deb",
+      "sha256": "50c1653ce29519e1fcd8742f2c67f5edad8d4c3aed3d1ffbea2b7c3497a809d2",
+      "bytes": 2539076
+    },
+    {
+      "name": "qemu-user.deb",
+      "url": "https://deb.debian.org/debian/pool/main/q/qemu/qemu-user_10.0.13+ds-0+deb13u1_amd64.deb",
+      "sha256": "ca6ede739327a20ae5a3498230c8a3a9a072c586e131bc6bcc1201eb1725e336",
+      "bytes": 71089852
+    }
+  ]
+}

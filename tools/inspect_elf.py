@@ -81,7 +81,7 @@ def inspect(path):
             if word >> 26 != 3: continue
             va=s['address']+off-s['offset']; target=((va+4)&0xf0000000)|((word&0x03ffffff)<<2)
             calls.append(dict(file_offset=off,callsite=va,target=target,target_symbols=func_by_va.get(target,[])))
-    return dict(input=str(path),size=len(data),sha256=hashlib.sha256(data).hexdigest(),header=header,
+    return dict(input=Path(path).name,size=len(data),sha256=hashlib.sha256(data).hexdigest(),header=header,
                 segments=segments,sections=sections,symbols=symbols,notable_strings=notable,
                 runtime_strings=strings,jal_candidates=calls,
                 counts=dict(symbols=len(symbols),function_symbols=len(functions),file_symbols=sum(s['type']==4 for s in symbols),
@@ -96,7 +96,7 @@ def main():
     dump('strings_notable.json',result['notable_strings']); dump('strings_runtime.json',result['runtime_strings']); dump('call_candidates.json',result['jal_candidates'])
     with (a.out/'elf_symbols.csv').open('w',newline='') as f:
         w=csv.DictWriter(f,fieldnames=list(result['symbols'][0]));w.writeheader();w.writerows(result['symbols'])
-    h=result['header']; lines=['# ELF inventory','',f"Input: `{a.elf}`",f"SHA-256: `{result['sha256']}`",f"Size: {result['size']:,} bytes",'',f"ELF32 little-endian, EM_MIPS={h['machine']}, e_flags=0x{h['flags']:08x}; entry=0x{h['entry']:08x}.",'','## Load segments','']
+    h=result['header']; lines=['# ELF inventory','',f"Input: `{a.elf.name}`",f"SHA-256: `{result['sha256']}`",f"Size: {result['size']:,} bytes",'',f"ELF32 little-endian, EM_MIPS={h['machine']}, e_flags=0x{h['flags']:08x}; entry=0x{h['entry']:08x}.",'','## Load segments','']
     for s in result['segments']:
         lines += [f"- Type {s['type']}; file offset 0x{s['offset']:x}; VA 0x{s['virtual_address']:08x}; file size 0x{s['file_size']:x}; memory size 0x{s['memory_size']:x}; flags {s['flags']}; alignment 0x{s['alignment']:x}."]
     lines += ['','## Retained metadata','',f"- {result['counts']['symbols']} total symbol entries; {result['counts']['function_symbols']} defined STT_FUNC entries; {result['counts']['file_symbols']} STT_FILE entries.",'- These are original binary symbol names, not inferred names. Symbol sizes and function entry boundaries are metadata and have not all been independently validated.','- `.mdebug`, `.stab`, `.stabstr` and `.DVP.*` sections are preserved in the input; this inventory does not decode their debug record formats.','','## Sections','','| Section | Address | File offset | Size | Flags |','|---|---:|---:|---:|---:|']
