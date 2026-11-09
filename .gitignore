@@ -14,3 +14,6 @@ tools/python_libs/
 tools/mips-binutils/*
 !tools/mips-binutils/run.py
 !tools/mips-binutils/PROVENANCE.json
+tools/ee-gcc-variants/*
+!tools/ee-gcc-variants/PROVENANCE.json
+tools/compiler-reference/

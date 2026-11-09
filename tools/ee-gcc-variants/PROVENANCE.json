@@ -1,0 +1,52 @@
+[
+  {
+    "version": "ee-gcc2.9-990721",
+    "url": "https://github.com/decompme/compilers/releases/download/compilers/ee-gcc2.9-990721.tar.xz",
+    "sha256": "ad2ea68afff2be25d21a1d51a75e8a0eea8f259018e6580622355cd01b95676b",
+    "compiler": "tools/ee-gcc-variants/ee-gcc2.9-990721/lib/gcc-lib/ee/2.9-ee-990721/cc1",
+    "compile_returncode": 0,
+    "stderr": "",
+    "check": {
+      "compiled_size": 56,
+      "object_symbol": "Trace__FPCce",
+      "original_address": "0x2f2f28",
+      "original_size": 56,
+      "status": "MATCH",
+      "symbol": "Trace__FPCce"
+    }
+  },
+  {
+    "version": "ee-gcc2.9-991111a",
+    "url": "https://github.com/decompme/compilers/releases/download/compilers/ee-gcc2.9-991111a.tar.xz",
+    "sha256": "f07d1f38afa847197fb816237dbce64e79b2d37b738cb93fa4df3ac7aa1d16f3",
+    "compiler": "tools/ee-gcc-variants/ee-gcc2.9-991111a/lib/gcc-lib/ee/2.9-ee-991111-01/cc1",
+    "compile_returncode": 0,
+    "stderr": "",
+    "check": {
+      "compiled_size": 40,
+      "first_difference_offset": "0x20",
+      "object_symbol": "Trace__FPCce",
+      "original_address": "0x2f2f28",
+      "original_size": 56,
+      "status": "MISMATCH",
+      "symbol": "Trace__FPCce"
+    }
+  },
+  {
+    "version": "ee-gcc2.96",
+    "url": "https://github.com/decompme/compilers/releases/download/compilers/ee-gcc2.96.tar.xz",
+    "sha256": "0590d2ca9da8f5903889d66761220d14b47a8d14ba987ca53db84a1650a1fd0a",
+    "compiler": "tools/ee-gcc-variants/ee-gcc2.96/lib/gcc-lib/ee/2.96-ee-001003-1/cc1",
+    "compile_returncode": 0,
+    "stderr": "",
+    "check": {
+      "compiled_size": 72,
+      "first_difference_offset": "0x0",
+      "object_symbol": "Trace__FPCce",
+      "original_address": "0x2f2f28",
+      "original_size": 56,
+      "status": "MISMATCH",
+      "symbol": "Trace__FPCce"
+    }
+  }
+]

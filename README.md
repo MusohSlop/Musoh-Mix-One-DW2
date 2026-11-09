@@ -1,24 +1,27 @@
 # Shin Sangoku Musou (Japan) / Dynasty Warriors 2
 
-A function-matching project for PS2 executable `SLPM_620.05`. This is not a complete decompilation or a playable rebuild. Exact means the checker compared the complete symbol bytes with a compiled C function; decompiler output and semantic similarity do not count.
+An exact function-matching project for the unstripped PS2 executable `SLPM_620.05`. The ELF contains 3,704 distinct defined functions, including game and SDK/library code. `progress.json` records the current verified count and byte coverage; only complete function-byte equality from `tools/check.py` counts.
 
-The user supplied the HW:DE fast-matching workflow. Its matching/claims/commit rules apply, but its AArch64 compiler flags, addresses and pre-existing tools do not. This new target required a minimal ELF extraction, legacy EE compiler and exact-byte checker bootstrap. Subsequent matching uses frozen `-O2 -G0`, six isolated branches, bounded attempts, no linker and no emulator.
+The user authorized necessary checker, relocation/linking and toolchain improvements after checkpoint003. Existing exact sources and original inputs stay unchanged. Six separate local slot branches carry source units, concise claims and compiler profiles. Per-function attempts are bounded; tool failures are never reported as matches. No remote Git pushes are used.
 
-## Restore a Drive checkpoint
+## Restore from Drive
 
-Unzip the checkpoint. Extract the runtime archive from `toolchain/` into the checkpoint root; it restores `tools/ee-gcc` and `tools/python_libs`. Unzip `reference/dw2-japan-reference.zip` into the same root; the boot executable lands in `inputs/extracted/SLPM_620.05`. Game inputs and runtime binaries are excluded from Git.
+1. Extract the base `ee-gcc-2.9-991111-linux-x86_64.tar.gz` archive from `toolchain/`.
+2. Extract `toolchain-relocation-addon-v2.tar.gz`, then `toolchain-compiler-variants-addon-v3.tar.gz` into the same directory.
+3. Extract the newest `checkpoints/dw2-japan-checkpoint-NNN.zip` LAST, so its shared tool scripts take precedence.
+4. Extract `reference/dw2-japan-reference.zip` there; the boot executable lands in `inputs/extracted/SLPM_620.05`.
 
-Example for a source unit in the exported slot snapshots:
+Source snapshots are in `slots/A` through `slots/F`. Slot profiles/claims specify compiler build, G setting, relocation option and any address map. Examples:
 
 ```
 python tools/ee-gcc/compile.py slots/A/src/slot_A.c -o build/slot_A.o
 python tools/check.py --original inputs/extracted/SLPM_620.05 --object build/slot_A.o --all
+python tools/ee-gcc/compile.py slots/C/src/slot_C04.c -o build/slot_C04.o --small-data 8
+python tools/check.py --original inputs/extracted/SLPM_620.05 --object build/slot_C04.o --all --relocate
 ```
 
-Exit 0 means all selected functions match exactly; 1 means mismatches; 2 means invalid input or an unsupported comparison such as an unresolved relocation. Read `progress.json` and the slot claims for completed functions. Files with `nearmiss` or `candidate` in their names are not counted as exact.
+The default frontend remains authentic GNU 2.9-ee-991111. Some units explicitly use `--compiler-version 2.9-ee-990721`; the assembler remains 991111. `--language c++` selects the corresponding C++ frontend. No compiler patching is used. Precise historical compiler provenance for every game unit remains unconfirmed.
 
-The checkpoint contains an `all-branches.bundle` for local Git history. `main` holds shared tools; `codex/slot-A` through `codex/slot-F` keep slot commits separate. No branches are merged and no remote is used. To inspect history, clone the bundle locally. The `slots/` snapshots provide the ready-to-check unit sources without requiring worktree setup.
+Exit0 means all selected functions are exact, 1 means mismatches, 2 means invalid/unsupported input. `--original-address` disambiguates one named function; `--address-map` supports batches. `--relocate` resolves supported MIPS object relocations from observed original symbol addresses and compares the resulting complete bytes without ignoring relocation fields. Unknown, ambiguous, malformed, out-of-range or unsupported bindings fail closed. Optional explicit bindings must identify observed original symbols/sections.
 
-Unresolved object relocations are deliberately rejected; those rows are parked under the no-linker rule. The specific historical compiler revision is unconfirmed, although this preserved compiler produces demonstrated exact matches. Matching coverage counts original symbol bytes, not overall game completeness.
-
-Latest checkpoint: **003**, with **206 exact functions / 7,808 unique text bytes (0.641%)**, out of **3,704 defined function symbols** (including game and SDK/library code). Six agents contributed. All exact matches use the original frozen C pipeline. Other bounded frontend, assembler and compiler-setting probes produced no additional matches. The screened frontier now requires unresolved-relocation support, duplicate-symbol selection, or revisiting capped misses; a focused checker exception has been requested from the user.
+The archive includes checker outputs, attempted code, objects/assembly, tests and validation fixtures. Attempts and mixed units can contain mismatches; only MATCH records count. The `all-branches.bundle` preserves local Git history and the six separate branches; no slot merging is required to inspect the exported sources. Original game files and vendor runtimes are excluded from Git and supplied separately in Drive. This is a matching project, not a complete game rebuild.
