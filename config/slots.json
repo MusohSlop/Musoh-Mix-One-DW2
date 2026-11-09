@@ -32,7 +32,19 @@
     "E": {
       "agent_task": "validation",
       "start_inclusive": "0x2e0000",
-      "end_exclusive": "0x2f0000"
+      "end_exclusive": "0x2f0000",
+      "additional_selections": [
+        {
+          "start_inclusive": "0x2c0000",
+          "end_exclusive": "0x2e0000",
+          "symbols": "Previously unmatched game-owned __tf* RTTI wrappers; all17 now exact."
+        },
+        {
+          "start_inclusive": "0x2f0000",
+          "end_exclusive": "0x300000",
+          "symbols": "Unmatched game-owned __tf* only after confirmation with F."
+        }
+      ]
     },
     "F": {
       "agent_task": "toolchain",
