@@ -5,7 +5,7 @@ _root,0x2000b8,8,.text,unmatched
 reg_frame,0x2000c0,56,.text,unmatched
 dereg_frame,0x2000f8,48,.text,unmatched
 InitVU,0x200128,96,.text,unmatched
-init_main_reload,0x200188,188,.text,unmatched
+init_main_reload,0x200188,188,.text,O
 movie_mainkeyfunc,0x200248,336,.text,O
 exitProgram,0x200398,76,.text,O
 init_main,0x2003e8,140,.text,unmatched
@@ -15,7 +15,7 @@ main,0x2006a0,640,.text,unmatched
 FillFB16Extra,0x200920,276,.text,unmatched
 set_dimx,0x200a38,52,.text,O
 init_pad,0x200a70,236,.text,unmatched
-wait_vsync,0x200b60,224,.text,unmatched
+wait_vsync,0x200b60,224,.text,O
 main_callback,0x200c40,1116,.text,unmatched
 set_main_callback,0x2010a0,264,.text,unmatched
 stop_main_callback,0x2011a8,52,.text,O
@@ -135,8 +135,8 @@ AddTest,0x20c578,184,.text,unmatched
 SetAlphaEnv,0x20c630,244,.text,unmatched
 AddAlphaBlendingOff,0x20c728,212,.text,unmatched
 change_gulbufdata,0x20c800,80,.text,O
-get_clut_buf_adr_size,0x20c850,216,.text,unmatched
-calc_buff_adr,0x20c928,140,.text,unmatched
+get_clut_buf_adr_size,0x20c850,216,.text,O
+calc_buff_adr,0x20c928,140,.text,O
 get_next_tbuff_adr,0x20c9b8,260,.text,O
 load_color_to_adr,0x20cac0,112,.text,unmatched
 load_color,0x20cb30,100,.text,unmatched
@@ -317,9 +317,9 @@ search_around_ud_target,0x2182d0,568,.text,O
 get_target_unit,0x218508,1284,.text,unmatched
 change_map_info_group,0x218a10,188,.text,unmatched
 change_map_info_status,0x218ad0,208,.text,unmatched
-set_map_info,0x218ba0,472,.text,unmatched
+set_map_info,0x218ba0,472,.text,O
 check_between_wall,0x218d78,792,.text,unmatched
-calc_mutual_dist,0x219090,556,.text,unmatched
+calc_mutual_dist,0x219090,556,.text,O
 get_shortest_root,0x2192c0,1424,.text,unmatched
 base_field_calc,0x219850,940,.text,unmatched
 can_put_block,0x219c00,1064,.text,unmatched
@@ -328,7 +328,7 @@ get_base_point,0x21a3e0,1116,.text,unmatched
 check_field_over_unit,0x21a840,748,.text,unmatched
 get_next_field,0x21ab30,1408,.text,unmatched
 group_resurrection,0x21b0b0,768,.text,unmatched
-dead_check,0x21b3b0,304,.text,unmatched
+dead_check,0x21b3b0,304,.text,O
 check_can_move_base_supgene,0x21b4e0,416,.text,O
 check_around_field,0x21b680,360,.text,O
 check_influence,0x21b7e8,776,.text,unmatched
@@ -461,7 +461,7 @@ run_frame0,0x22c680,1396,.text,unmatched
 run_frame,0x22cbf8,8,.text,O
 renew_frame,0x22cc00,716,.text,unmatched
 ChangeHP,0x22ced0,104,.text,O
-revise_motion_dir,0x22cf38,132,.text,unmatched
+revise_motion_dir,0x22cf38,132,.text,O
 revise_motion_pos,0x22cfc0,112,.text,unmatched
 set_next_motion,0x22d030,132,.text,unmatched
 get_attack_se,0x22d0b8,8,.text,O
@@ -506,7 +506,7 @@ SortDispList,0x22f878,528,.text,unmatched
 change_motion_type,0x22fa88,376,.text,unmatched
 init_motion_table,0x22fc00,744,.text,unmatched
 init_draw_model,0x22fee8,536,.text,unmatched
-InitDispBuffer,0x230100,356,.text,unmatched
+InitDispBuffer,0x230100,356,.text,O
 FreeDispBuffer,0x230268,132,.text,unmatched
 set_draw_model,0x2302f0,444,.text,unmatched
 set_disp_model,0x2304b0,1188,.text,unmatched
@@ -723,7 +723,7 @@ init_vu0_regs,0x247bd8,472,.text,unmatched
 RotMatrixYZX,0x247db0,204,.text,unmatched
 RotMatrix,0x247e80,204,.text,unmatched
 ScaleMatrix,0x247f50,76,.text,unmatched
-OpenFobjectFile,0x247fa0,288,.text,unmatched
+OpenFobjectFile,0x247fa0,288,.text,O
 FreeFobject,0x2480c0,28,.text,O
 SetFobject,0x2480e0,628,.text,unmatched
 OpenLineFile,0x248358,232,.text,O
@@ -820,7 +820,7 @@ CheckFobjOnLine,0x250458,564,.text,unmatched
 CollisionDetectUnitLine,0x250690,872,.text,unmatched
 CheckInCobj,0x2509f8,440,.text,unmatched
 GetHeightFobj,0x250bb0,272,.text,unmatched
-SearchPolyBlock,0x250cc0,172,.text,unmatched
+SearchPolyBlock,0x250cc0,172,.text,O
 CalcCrossPoint,0x250d70,140,.text,unmatched
 CheckInFobj,0x250e00,204,.text,unmatched
 CheckInLineBoxs,0x250ed0,132,.text,unmatched
@@ -832,7 +832,7 @@ GetHeight,0x251298,468,.text,unmatched
 CheckPosInBox,0x251470,140,.text,unmatched
 SearchCobjCamera,0x251500,220,.text,unmatched
 GetRadius,0x2515e0,48,.text,O
-DetectULineBlock,0x251610,232,.text,unmatched
+DetectULineBlock,0x251610,232,.text,O
 DetectULine,0x2516f8,372,.text,unmatched
 make_stage_clip_matrix,0x251870,372,.text,unmatched
 init_sight_stage_range,0x2519e8,8,.text,O
@@ -931,8 +931,8 @@ force_can_play_go_char,0x258248,72,.text,O
 force_can_play_shoku_char,0x258290,72,.text,O
 init_can_cheat,0x2582d8,12,.text,O
 get_higer_morale,0x2582e8,80,.text,O
-set_engi_save_data,0x258338,276,.text,unmatched
-set_engi_save_data_ending,0x258450,268,.text,unmatched
+set_engi_save_data,0x258338,276,.text,O
+set_engi_save_data_ending,0x258450,268,.text,O
 set_pc_save_data,0x258560,136,.text,unmatched
 FreeListBuff,0x2585e8,76,.text,O
 UnlinkListReal,0x258638,340,.text,O
@@ -1045,7 +1045,7 @@ msVoiceOff,0x2610d0,168,.text,unmatched
 msSeOnIdEnv,0x261178,100,.text,O
 msSeOnIdEvent,0x2611e0,44,.text,O
 msFadingVolume,0x261210,188,.text,O
-msSeOn3D,0x2612d0,508,.text,unmatched
+msSeOn3D,0x2612d0,508,.text,O
 msVoiceOn3D,0x2614d0,404,.text,unmatched
 msSeOn3DEnv,0x261668,600,.text,unmatched
 msSePointEnv,0x2618c0,1428,.text,unmatched
@@ -1193,7 +1193,7 @@ MakeOpeningInfo,0x27fa40,476,.text,unmatched
 OptionPlayStart,0x27fc20,436,.text,unmatched
 OptionPlayLoop,0x27fdd8,88,.text,O
 OptionOpEdInitAnime,0x27fe30,800,.text,unmatched
-OptionOpEdKPuts,0x280150,564,.text,unmatched
+OptionOpEdKPuts,0x280150,564,.text,O
 OptionOpEdSelKaoPut,0x280388,388,.text,unmatched
 OptionOpEdExtKaoFade,0x280510,332,.text,unmatched
 OptionOpEdCommonPut,0x280660,2296,.text,unmatched
@@ -1217,7 +1217,7 @@ OptionMCardEnd,0x283818,216,.text,O
 OptionMCardCommonPut,0x2838f0,152,.text,O
 MemoryCardProcess,0x283988,324,.text,O
 OptionMCardLoop,0x283ad0,256,.text,unmatched
-RecordDataTouroku,0x283bd0,560,.text,unmatched
+RecordDataTouroku,0x283bd0,560,.text,O
 NowBgmVolumGet,0x283e00,52,.text,O
 NowSeVolumGet,0x283e38,52,.text,O
 OptionMain,0x283e70,40,.text,O
@@ -1555,7 +1555,7 @@ set_menu_moji,0x2a3ed8,1328,.text,unmatched
 set_menu_item_moji,0x2a4408,32,.text,O
 set_etc_moji,0x2a4428,1964,.text,unmatched
 set_sh_moji,0x2a4bd8,2036,.text,unmatched
-set_j_moji,0x2a53d0,960,.text,unmatched
+set_j_moji,0x2a53d0,960,.text,O
 set_j_gun,0x2a5790,444,.text,unmatched
 set_j_syo,0x2a5950,412,.text,unmatched
 set_j_bu,0x2a5af0,1028,.text,unmatched
@@ -1807,7 +1807,7 @@ MKNJ_DrawName,0x2c09c8,2144,.text,unmatched
 MKNJ_SetCharaName,0x2c1228,220,.text,unmatched
 MKNJ_ChgCharaName,0x2c1308,316,.text,unmatched
 MKNJ_MoveName,0x2c1448,40,.text,O
-IMES_InitInfo,0x2c1470,404,.text,unmatched
+IMES_InitInfo,0x2c1470,404,.text,O
 IMES_DrawInfo,0x2c1608,1816,.text,unmatched
 IMES_SetInfo,0x2c1d20,76,.text,O
 IMES_MoveInfo,0x2c1d70,124,.text,O
@@ -1832,7 +1832,7 @@ STGTL_MoveDraw,0x2c3c50,1208,.text,unmatched
 STGTL_Main,0x2c4108,552,.text,unmatched
 TDSP_InitNum,0x2c4330,448,.text,unmatched
 TDSP_DrawNum,0x2c44f0,1876,.text,unmatched
-TDSP_MoveNum,0x2c4c48,148,.text,unmatched
+TDSP_MoveNum,0x2c4c48,148,.text,O
 CRYSTAL_CalcNormals,0x2c4ce0,208,.text,unmatched
 CRYSTAL_MakeCubePacket,0x2c4db0,1616,.text,unmatched
 CRYSTAL_ZSort,0x2c5400,568,.text,unmatched
@@ -1860,7 +1860,7 @@ TITLE_Init,0x2c7300,1044,.text,unmatched
 TITLE_Main,0x2c7718,420,.text,unmatched
 Create__10CBaseSceness,0x2c78c0,1748,.text,unmatched
 Clear__10CBaseScene,0x2c7f98,368,.text,unmatched
-Update__10CBaseScene,0x2c8108,208,.text,unmatched
+Update__10CBaseScene,0x2c8108,208,.text,O
 RenderShadow__10CBaseScenePUi,0x2c81d8,724,.text,unmatched
 RenderScene__10CBaseScenePUi,0x2c84b0,640,.text,unmatched
 FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v,0x2c8730,152,.text,O
@@ -1874,7 +1874,7 @@ _$_Q22CUt9CPtrArray2Z9CClothObji4096,0x2c8b38,80,.text,O
 _$_Q22CUt9CPtrArray2Z10CClothDatai4096,0x2c8b88,80,.text,O
 _$_Q22CUt9CPtrArray2Z9CHumanObji4096,0x2c8bd8,80,.text,O
 _$_Q22CUt9CPtrArray2Z9CHorseObji4096,0x2c8c28,80,.text,O
-_GLOBAL_$D$_10CBaseScene$m_leaderArray,0x2c8c78,112,.text,unmatched
+_GLOBAL_$D$_10CBaseScene$m_leaderArray,0x2c8c78,112,.text,O
 _GLOBAL_$I$_10CBaseScene$m_leaderArray,0x2c8ce8,272,.text,unmatched
 GetLeader__10CBaseScenei,0x2c8df8,24,.text,O
 _$_10CBaseScene,0x2c8e10,20,.text,O
@@ -1916,10 +1916,10 @@ ClearSmoke__9CEffect3D,0x2c9e90,84,.text,unmatched
 UpdateSmokeObj__9CEffect3D,0x2c9ee8,512,.text,unmatched
 UpdateSmoke__9CEffect3D,0x2ca0e8,124,.text,unmatched
 UpdateDust__9CEffect3D,0x2ca168,112,.text,O
-SetSpark__9CEffect3DPf,0x2ca1d8,376,.text,unmatched
+SetSpark__9CEffect3DPf,0x2ca1d8,376,.text,O
 SetSmokeObj__9CEffect3DP13CBaseModelObjUc,0x2ca350,60,.text,O
 SetSmokeColor__9CEffect3DUcUcUc,0x2ca390,16,.text,O
-SetSmoke__9CEffect3DPfUc,0x2ca3a0,396,.text,unmatched
+SetSmoke__9CEffect3DPfUc,0x2ca3a0,396,.text,O
 SetDust__9CEffect3DPf,0x2ca530,540,.text,unmatched
 AddSparkPacket__9CEffect3DPUi,0x2ca750,456,.text,unmatched
 g_ZSortParticle__FPCvT0,0x2ca918,156,.text,O
@@ -1937,7 +1937,7 @@ SetSunDisp__9CEffect3Di,0x2cbc68,16,.text,O
 SetSunColor__9CEffect3DPUc,0x2cbc78,44,.text,O
 SetObjectForLenzflare__9CEffect3DP13CBaseModelObjUc,0x2cbca8,60,.text,O
 AddSunPacket__9CEffect3DPUiP15CTextureManager,0x2cbce8,524,.text,unmatched
-AddLenzFlarePacket__9CEffect3DPUiiii,0x2cbef8,380,.text,unmatched
+AddLenzFlarePacket__9CEffect3DPUiiii,0x2cbef8,380,.text,O
 UpdateIndelible__9CEffect3D,0x2cc078,104,.text,O
 SetIndelible__9CEffect3DPfi,0x2cc0e0,148,.text,O
 AddIndeliblePacket__9CEffect3DPUiP15CTextureManager,0x2cc178,572,.text,unmatched
@@ -2099,7 +2099,7 @@ __tf8CScene08,0x2dccf8,80,.text,O
 Trace__FPCce,0x2dcde0,56,.text,O
 Init__8CScene09RC13_SOpeningInfo,0x2dce98,2800,.text,unmatched
 Finish__8CScene09,0x2dd988,120,.text,O
-Update__8CScene09,0x2dda00,152,.text,unmatched
+Update__8CScene09,0x2dda00,152,.text,O
 RenderScene__8CScene09PUi,0x2dda98,764,.text,unmatched
 _$_8CScene09,0x2ddf68,20,.text,O
 __8CScene09,0x2ddf80,112,.text,O
