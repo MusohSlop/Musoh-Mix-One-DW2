@@ -7,7 +7,7 @@ dereg_frame,0x2000f8,48,.text,unmatched
 InitVU,0x200128,96,.text,unmatched
 init_main_reload,0x200188,188,.text,unmatched
 movie_mainkeyfunc,0x200248,336,.text,unmatched
-exitProgram,0x200398,76,.text,unmatched
+exitProgram,0x200398,76,.text,O
 init_main,0x2003e8,140,.text,unmatched
 iMovieSkipSet,0x200478,52,.text,O
 StartOpening,0x2004b0,496,.text,unmatched
@@ -223,7 +223,7 @@ change_light_cof,0x214138,192,.text,unmatched
 get_stage_cell_flag,0x2141f8,88,.text,unmatched
 vu0AddVectorAndClamp,0x214250,32,.text,unmatched
 load_font_file,0x214270,148,.text,unmatched
-flush_dprint,0x214308,104,.text,unmatched
+flush_dprint,0x214308,104,.text,O
 write_char,0x214370,788,.text,unmatched
 write_pre_space,0x214688,144,.text,unmatched
 dprint,0x214718,1156,.text,unmatched
@@ -1011,7 +1011,7 @@ KPutsLoopChk,0x25f6a8,40,.text,O
 KPutsLoopClear,0x25f6d0,180,.text,unmatched
 KPutsPlconFChg,0x25f788,56,.text,O
 KPuts3,0x25f7c0,140,.text,O
-KPuts2,0x25f850,132,.text,O
+KPuts2,0x25f850,132,.text,unmatched
 KPuts,0x25f8d8,52,.text,O
 KPutsPlconClear,0x25f910,216,.text,unmatched
 KPutsTbmaxSet,0x25f9e8,36,.text,O
@@ -1084,7 +1084,7 @@ kanji_not_disp,0x263560,164,.text,O
 kanji_fade,0x263608,164,.text,O
 init_situation,0x2636b0,120,.text,unmatched
 start_event,0x263728,412,.text,unmatched
-scenario_kill_group_one,0x2638c8,164,.text,unmatched
+scenario_kill_group_one,0x2638c8,164,.text,O
 scenario_kill_group_3_4,0x263970,356,.text,unmatched
 scenario_apear_army,0x263ad8,484,.text,unmatched
 scenario_treason,0x263cc0,676,.text,unmatched
@@ -1174,7 +1174,7 @@ OptionEditInputSub2,0x27cbc8,316,.text,unmatched
 OptionEditSubWindow,0x27cd08,472,.text,unmatched
 OptionEditInput,0x27cee0,1092,.text,unmatched
 OptionEditLoop,0x27d328,376,.text,unmatched
-ORecordKPutsEria,0x27d4a0,212,.text,unmatched
+ORecordKPutsEria,0x27d4a0,212,.text,O
 ORecordKPuts,0x27d578,1212,.text,unmatched
 OptionRecordsInit,0x27da38,828,.text,unmatched
 OptionRecordEnd,0x27dd78,736,.text,unmatched
@@ -2144,7 +2144,7 @@ RunOpening,0x2e23d8,1320,.text,unmatched
 MakeDefaultOpeningInfo,0x2e2900,312,.text,O
 MakeRandomStageInfo__FP13_SOpeningInfo,0x2e2a38,1056,.text,unmatched
 MakeRandomOpeningInfo,0x2e2e58,1448,.text,unmatched
-GetWeaponID__Fii,0x2e3400,348,.text,unmatched
+GetWeaponID__Fii,0x2e3400,348,.text,O
 GetOppositeWeapon__Fi,0x2e3560,96,.text,O
 GetWeaponType__Fii,0x2e35c0,152,.text,O
 GetLeaderArea__Fi,0x2e3658,92,.text,O
@@ -2283,7 +2283,7 @@ _GLOBAL_$I$s_flagDefs,0x2ebb50,204,.text,unmatched
 __8CGrayOutii,0x2ebd30,40,.text,O
 Clear__8CGrayOut,0x2ebd58,60,.text,O
 IsGrayStart__8CGrayOut,0x2ebd98,32,.text,O
-GrayGetScene__8CGrayOuts,0x2ebdb8,180,.text,unmatched
+GrayGetScene__8CGrayOuts,0x2ebdb8,180,.text,O
 GrayOut__8CGrayOuts,0x2ebe70,424,.text,unmatched
 Init__8CGrayOut,0x2ec018,64,.text,O
 Update__9CHorseObj,0x2ec338,604,.text,unmatched
