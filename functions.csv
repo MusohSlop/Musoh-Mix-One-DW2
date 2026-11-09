@@ -764,7 +764,7 @@ LinkULineBlock,0x249990,60,.text,unmatched
 make_approx_func,0x2499d0,416,.text,unmatched
 InitTraceData,0x249b70,332,.text,unmatched
 InitLocusData,0x249cc0,1036,.text,unmatched
-set_locus_tex_on,0x24a0d0,328,.text,unmatched
+set_locus_tex_on,0x24a0d0,328,.text,O
 TraceVector,0x24a218,500,.text,unmatched
 DrawLocus,0x24a410,396,.text,unmatched
 SetWeaponLocus,0x24a5a0,760,.text,unmatched
@@ -798,7 +798,7 @@ common_vu1_part_cont,0x24cf78,544,.text,unmatched
 clear_part_convP,0x24d198,20,.text,unmatched
 converge_vu1_part_cont,0x24d1b0,952,.text,unmatched
 init_converge_id,0x24d568,64,.text,unmatched
-send_matrix_setup,0x24d5a8,248,.text,unmatched
+send_matrix_setup,0x24d5a8,248,.text,O
 SetBlurLen,0x24d6a0,32,.text,unmatched
 init_common_vu1_part,0x24d6c0,324,.text,unmatched
 check_conv_id,0x24d808,28,.text,unmatched
