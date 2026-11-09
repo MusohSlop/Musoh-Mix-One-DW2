@@ -1,0 +1,8 @@
+inputs/
+artifacts/
+reports/
+__pycache__/
+*.pyc
+*.o
+*.elf
+.toolchain/
