@@ -14,20 +14,13 @@
     "C": {
       "agent_task": "disc_extract",
       "start_inclusive": "0x260000",
-      "end_exclusive": "0x290000",
-      "excluded_ranges": [
-        {
-          "start_inclusive": "0x277000",
-          "end_exclusive": "0x283000",
-          "owner": "D"
-        }
-      ]
+      "end_exclusive": "0x290000"
     },
     "D": {
       "agent_task": "workflow_recovery",
-      "start_inclusive": "0x277000",
-      "end_exclusive": "0x283000",
-      "selection": "Fresh 100\u2013400-byte functions; skip all historical C claims and source definitions."
+      "start_inclusive": "0x2c0000",
+      "end_exclusive": "0x2c8000",
+      "selection": "Fresh100\u2013600-byte game/UI functions; skip all historical A/root claims and source definitions."
     },
     "E": {
       "agent_task": "validation",
@@ -42,7 +35,12 @@
         {
           "start_inclusive": "0x2f0000",
           "end_exclusive": "0x300000",
-          "symbols": "Unmatched game-owned __tf* only after confirmation with F."
+          "symbols": "All9 previously unmatched game-owned __tf* completed after F confirmation."
+        },
+        {
+          "start_inclusive": "0x290000",
+          "end_exclusive": "0x2c0000",
+          "symbols": "Fresh100\u2013600-byte game functions after D handoff; skip historical D sources/claims."
         }
       ]
     },
