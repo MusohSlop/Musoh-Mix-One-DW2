@@ -1,7 +1,7 @@
 # Japanese Dynasty Warriors 2 matching
 User supplied the HW:DE fast-matching workflow. This new PS2 target has no inherited HW repository, compiler, checker or census. Bootstrap only what is needed for exact function matching; do not apply AArch64 flags or addresses to MIPS.
 - Optimize exact functions/hour. Only tools/check.py exact byte comparison counts. Decompiler output and semantic similarity do not count.
-- Four isolated slot worktrees/branches, nonoverlapping bands. Short working/matched/tried lines in docs/slot_X_claims.txt; one brief status per slot. No per-function prose, receipts, reservation/review machinery or semantic harnesses.
+- Six isolated slot worktrees/branches, nonoverlapping bands. Short working/matched/tried lines in docs/slot_X_claims.txt; one brief status per slot. No per-function prose, receipts, reservation/review machinery or semantic harnesses.
 - Skip library/SDK functions and functions larger than 6000 bytes. Ten-minute cap per near miss, bounded runs. Never change already exact functions; rerun affected units on header changes.
 - No inline assembly or byte emission to claim C matches. Tag intent-distorting tricks FAKEMATCH.
 - No full game linking/builds, emulator work, additional asset extraction, or speculative data/vtable reconstruction. Compile function objects only.

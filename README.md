@@ -2,7 +2,7 @@
 
 A function-matching project for PS2 executable `SLPM_620.05`. This is not a complete decompilation or a playable rebuild. Exact means the checker compared the complete symbol bytes with a compiled C function; decompiler output and semantic similarity do not count.
 
-The user supplied the HW:DE fast-matching workflow. Its matching/claims/commit rules apply, but its AArch64 compiler flags, addresses and pre-existing tools do not. This new target required a minimal ELF extraction, legacy EE compiler and exact-byte checker bootstrap. Subsequent matching uses frozen `-O2 -G0`, four isolated branches, bounded attempts, no linker and no emulator.
+The user supplied the HW:DE fast-matching workflow. Its matching/claims/commit rules apply, but its AArch64 compiler flags, addresses and pre-existing tools do not. This new target required a minimal ELF extraction, legacy EE compiler and exact-byte checker bootstrap. Subsequent matching uses frozen `-O2 -G0`, six isolated branches, bounded attempts, no linker and no emulator.
 
 ## Restore a Drive checkpoint
 
@@ -17,6 +17,8 @@ python tools/check.py --original inputs/extracted/SLPM_620.05 --object build/slo
 
 Exit 0 means all selected functions match exactly; 1 means mismatches; 2 means invalid input or an unsupported comparison such as an unresolved relocation. Read `progress.json` and the slot claims for completed functions. Files with `nearmiss` or `candidate` in their names are not counted as exact.
 
-The checkpoint contains an `all-branches.bundle` for local Git history. `main` holds shared tools; `codex/slot-A` through `codex/slot-D` keep slot commits separate. No branches are merged and no remote is used. To inspect history, clone the bundle locally. The `slots/` snapshots provide the ready-to-check unit sources without requiring worktree setup.
+The checkpoint contains an `all-branches.bundle` for local Git history. `main` holds shared tools; `codex/slot-A` through `codex/slot-F` keep slot commits separate. No branches are merged and no remote is used. To inspect history, clone the bundle locally. The `slots/` snapshots provide the ready-to-check unit sources without requiring worktree setup.
 
 Unresolved object relocations are deliberately rejected; those rows are parked under the no-linker rule. The specific historical compiler revision is unconfirmed, although this preserved compiler produces demonstrated exact matches. Matching coverage counts original symbol bytes, not overall game completeness.
+
+Latest checkpoint: **002**, with **204 exact functions / 7,232 unique text bytes (0.594%)**. Six agents contributed; initial toolchain/checker agents became matching slots E/F after setup. All exact matches use the original frozen C pipeline. Additional C++/assembler-profile probes produced no extra matches. Immediate remaining candidates are parked under the no-linker, duplicate-symbol and bounded-attempt constraints.
