@@ -65,7 +65,7 @@ def main():
                     if path.is_file() and not path.is_symlink() and '__pycache__' not in path.parts:
                         name='slots/'+slot+'/'+str(path.relative_to(w))
                         if name not in z.namelist():z.write(path,name)
-        for folder in ('checker_validation','toolchain_validation'):
+        for folder in ('checker_validation','toolchain_validation','root_assist'):
             for path in sorted((root/'artifacts'/folder).rglob('*')):
                 if path.is_file() and not path.is_symlink():z.write(path,str(path.relative_to(root)))
         z.write(out/'progress.json','progress.json');z.write(out/'all-branches.bundle','all-branches.bundle')
