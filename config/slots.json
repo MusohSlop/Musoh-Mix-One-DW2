@@ -27,7 +27,14 @@
       "agent_task": "workflow_recovery",
       "start_inclusive": "0x210000",
       "end_exclusive": "0x220000",
-      "selection": "Fresh game functions including sub-100-byte definitions; skip all historical A/B claims/source definitions."
+      "selection": "Fresh game functions including sub-100-byte definitions; skip all historical A/B claims/source definitions.",
+      "additional_selections": [
+        {
+          "start_inclusive": "0x2d4800",
+          "end_exclusive": "0x2dd000",
+          "symbols": "Fresh scene methods, skipping all historical A/root exact and tried claims. Root active Scene01/Scene09 lie outside this range."
+        }
+      ]
     },
     "E": {
       "agent_task": "validation",
