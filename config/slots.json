@@ -77,6 +77,11 @@
         {
           "address": "0x2c8730",
           "symbols": "FreeAll UI80; coordinated with A."
+        },
+        {
+          "start_inclusive": "0x2c0000",
+          "end_exclusive": "0x2c8000",
+          "symbols": "Fresh native game/UI methods after D left; skip all historical A/D/E claims and exacts."
         }
       ]
     }
