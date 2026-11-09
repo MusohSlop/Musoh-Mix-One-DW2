@@ -16,7 +16,8 @@ def main():
     parser.add_argument('--flag', action='append', default=[], help='Extra frontend flag; use --flag=-OPTION')
     parser.add_argument('--small-data', type=int, default=0, metavar='N', help='Pass -G N to both frontend and assembler (default: 0)')
     parser.add_argument('--language', choices=('c', 'c++'), default='c')
-    parser.add_argument('--compiler-version', choices=('2.9-ee-991111', '2.9-ee-990721'), default='2.9-ee-991111', help='Explicit authentic frontend build; assembler stays 2.9-ee-991111')
+    parser.add_argument('--compiler-version', choices=('2.9-ee-991111', '2.9-ee-990721'), default='2.9-ee-991111', help='Explicit preserved frontend build')
+    parser.add_argument('--assembler-version', choices=('2.9-ee-991111','2.9-ee-991111a'), default='2.9-ee-991111', help='Explicit preserved assembler; default remains unchanged')
     parser.add_argument('--asm-flag', action='append', default=[], help='Extra assembler flag; use --asm-flag=-OPTION')
     parser.add_argument('--keep-asm', action='store_true')
     args = parser.parse_args()
@@ -31,7 +32,8 @@ def main():
     frontend = 'cc1plus' if args.language == 'c++' else 'cc1'
     frontend_directory = (root/'lib/gcc-lib/ee/2.9-ee-991111') if args.compiler_version == '2.9-ee-991111' else (root.parent/'ee-gcc-variants/ee-gcc2.9-990721/lib/gcc-lib/ee/2.9-ee-990721')
     subprocess.run(runner + [str(frontend_directory/frontend), '-quiet', args.opt, '-G', str(args.small_data), *args.flag, str(source), '-o', str(assembly)], check=True)
-    subprocess.run(runner + [str(root/'ee/bin/as'), '-G', str(args.small_data), *args.asm_flag, '-o', str(output), str(assembly)], check=True)
+    assembler = root/'ee/bin/as' if args.assembler_version == '2.9-ee-991111' else root.parent/'ee-gcc-variants/ee-gcc2.9-991111a/ee/bin/as'
+    subprocess.run(runner + [str(assembler), '-G', str(args.small_data), *args.asm_flag, '-o', str(output), str(assembly)], check=True)
     if not args.keep_asm:
         assembly.unlink()
 

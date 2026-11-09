@@ -30,6 +30,14 @@
       "original_size": 56,
       "status": "MISMATCH",
       "symbol": "Trace__FPCce"
+    },
+    "assembler": {
+      "path": "tools/ee-gcc-variants/ee-gcc2.9-991111a/ee/bin/as",
+      "sha256": "b086aa22d765e505d4e5158158dd598db5fc99a81420e5e859827ea93ccfccb0",
+      "version_output": "GNU assembler 2.9-ee-991111",
+      "selection": "--assembler-version 2.9-ee-991111a",
+      "provenance_note": "Unmodified executable from the recorded decomp.me distribution. Upstream Dockerfile extracts this archive without patching. Historical build identity beyond that distribution is unconfirmed.",
+      "finding": "Removes automatic MTC1/CVT.S.W delay NOP seen in the default assembler; exact ClearFrameBuffEffect unit verified without assembly edits."
     }
   },
   {

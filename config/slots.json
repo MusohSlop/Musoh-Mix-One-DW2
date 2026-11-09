@@ -4,7 +4,14 @@
     "A": {
       "agent_task": "reconstruction",
       "start_inclusive": "0x200000",
-      "end_exclusive": "0x230000"
+      "end_exclusive": "0x230000",
+      "excluded_ranges": [
+        {
+          "start_inclusive": "0x210000",
+          "end_exclusive": "0x220000",
+          "owner": "D"
+        }
+      ]
     },
     "B": {
       "agent_task": "binary_inventory",
@@ -18,9 +25,9 @@
     },
     "D": {
       "agent_task": "workflow_recovery",
-      "start_inclusive": "0x2c0000",
-      "end_exclusive": "0x2c8000",
-      "selection": "Fresh100\u2013600-byte game/UI functions; skip all historical A/root claims and source definitions."
+      "start_inclusive": "0x210000",
+      "end_exclusive": "0x220000",
+      "selection": "Fresh100\u2013500-byte game functions; skip all historical A/B claims/source definitions. Prior UI band parked."
     },
     "E": {
       "agent_task": "validation",
