@@ -19,6 +19,9 @@ def main():
     out.mkdir(parents=True,exist_ok=False)
     with (root/'functions.csv').open(newline='') as f:reader=csv.DictReader(f);fields=reader.fieldnames;rows=list(reader)
     inventory={int(r['address'],0):r for r in rows};records={};slots={};warnings=[]
+    exclusion_path=root/'config'/'excluded_matches.json'
+    exclusions=json.loads(exclusion_path.read_text()) if exclusion_path.exists() else {}
+    excluded={int(address,0) for address in exclusions}
     for slot in 'ABCDEF':
         w=trees/('slot-'+slot);found={}
         for folder in ('artifacts','build'):
@@ -32,7 +35,7 @@ def main():
                         address=int(result['original_address'],0);original=inventory.get(address)
                         if not original or original['name']!=result['symbol'] or int(original['size'])!=result['original_size'] or result.get('compiled_size')!=result['original_size']:
                             raise ValueError('MATCH record disagrees with original inventory: '+str(path))
-                        found[address]=result;records[address]=result
+                        if address not in excluded:found[address]=result;records[address]=result
         slots[slot]={'commit':git(w,'rev-parse','HEAD'),'verified_functions':len(found),'verified_bytes':sum(r['original_size'] for r in found.values()),'working_tree_dirty':bool(git(w,'status','--porcelain'))}
     spans=[]
     for address,result in sorted(records.items()):
@@ -41,12 +44,13 @@ def main():
         else:spans.append([address,end])
     covered=sum(end-start for start,end in spans)
     for r in rows:
-        if int(r['address'],0) in records:r['status']='O'
+        if int(r['address'],0) in excluded:r['status']='unmatched'
+        elif int(r['address'],0) in records:r['status']='O'
     with (root/'functions.csv').open('w',newline='') as f:writer=csv.DictWriter(f,fields);writer.writeheader();writer.writerows(rows)
     subprocess.run(['git','-C',str(root),'add','functions.csv'],check=True)
     if subprocess.run(['git','-C',str(root),'diff','--cached','--quiet','--','functions.csv']).returncode:
         subprocess.run(['git','-C',str(root),'commit','-m','Record exact matches at checkpoint '+a.number,'--','functions.csv'],check=True)
-    progress={'checkpoint':a.number,'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'total_defined_functions':len(rows),'exact_functions':len(records),'exact_symbol_bytes':sum(r['original_size'] for r in records.values()),'unique_text_bytes_matched':covered,'text_bytes':0x1294e8,'text_coverage_percent':100*covered/0x1294e8,'agents_used':6,'main_commit':git(root,'rev-parse','HEAD'),'slots':slots,'verification':'tools/check.py whole-function exact bytes, with grounded supported relocations and generated owned-data verification when requested; distinct original addresses counted','warnings':warnings}
+    progress={'checkpoint':a.number,'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'total_defined_functions':len(rows),'exact_functions':len(records),'exact_symbol_bytes':sum(r['original_size'] for r in records.values()),'unique_text_bytes_matched':covered,'text_bytes':0x1294e8,'text_coverage_percent':100*covered/0x1294e8,'agents_used':6,'excluded_matches':exclusions,'main_commit':git(root,'rev-parse','HEAD'),'slots':slots,'verification':'tools/check.py whole-function exact bytes, with grounded supported relocations and generated owned-data verification when requested; distinct original addresses counted','warnings':warnings}
     (out/'progress.json').write_text(json.dumps(progress,indent=2)+'\n')
     subprocess.run(['git','-C',str(root),'bundle','create',str(out/'all-branches.bundle'),'--all'],check=True)
     archive=out/('dw2-japan-checkpoint-'+a.number+'.zip')
