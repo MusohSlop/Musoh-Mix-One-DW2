@@ -46,7 +46,7 @@ def main():
     subprocess.run(['git','-C',str(root),'add','functions.csv'],check=True)
     if subprocess.run(['git','-C',str(root),'diff','--cached','--quiet','--','functions.csv']).returncode:
         subprocess.run(['git','-C',str(root),'commit','-m','Record exact matches at checkpoint '+a.number,'--','functions.csv'],check=True)
-    progress={'checkpoint':a.number,'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'total_defined_functions':len(rows),'exact_functions':len(records),'exact_symbol_bytes':sum(r['original_size'] for r in records.values()),'unique_text_bytes_matched':covered,'text_bytes':0x1294e8,'text_coverage_percent':100*covered/0x1294e8,'agents_used':6,'main_commit':git(root,'rev-parse','HEAD'),'slots':slots,'verification':'tools/check.py whole-function exact bytes, with grounded supported relocations when requested; distinct original addresses counted','warnings':warnings}
+    progress={'checkpoint':a.number,'created_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'total_defined_functions':len(rows),'exact_functions':len(records),'exact_symbol_bytes':sum(r['original_size'] for r in records.values()),'unique_text_bytes_matched':covered,'text_bytes':0x1294e8,'text_coverage_percent':100*covered/0x1294e8,'agents_used':6,'main_commit':git(root,'rev-parse','HEAD'),'slots':slots,'verification':'tools/check.py whole-function exact bytes, with grounded supported relocations and generated owned-data verification when requested; distinct original addresses counted','warnings':warnings}
     (out/'progress.json').write_text(json.dumps(progress,indent=2)+'\n')
     subprocess.run(['git','-C',str(root),'bundle','create',str(out/'all-branches.bundle'),'--all'],check=True)
     archive=out/('dw2-japan-checkpoint-'+a.number+'.zip')
@@ -55,10 +55,10 @@ def main():
         for slot,state in slots.items():
             w=trees/('slot-'+slot)
             for name in git(w,'ls-tree','-r','--name-only',state['commit']).splitlines():
-                if name.startswith('docs/') or name.startswith('src/slot_'+slot):z.writestr('slots/'+slot+'/'+name,subprocess.check_output(['git','-C',str(w),'show',state['commit']+':'+name]))
-            for folder in ('artifacts','build','src','config'):
+                if name.startswith(('docs/','bindings/')) or name.startswith('src/slot_'+slot):z.writestr('slots/'+slot+'/'+name,subprocess.check_output(['git','-C',str(w),'show',state['commit']+':'+name]))
+            for folder in ('artifacts','build','src','config','bindings','tools'):
                 for path in sorted((w/folder).rglob('*')):
-                    if path.is_file() and not path.is_symlink():
+                    if path.is_file() and not path.is_symlink() and '__pycache__' not in path.parts:
                         name='slots/'+slot+'/'+str(path.relative_to(w))
                         if name not in z.namelist():z.write(path,name)
         for folder in ('checker_validation','toolchain_validation'):

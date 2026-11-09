@@ -107,20 +107,23 @@ def compare(original,compiled,symbol,object_symbol,original_address=None,relocat
     if ref.typ!=2:raise Invalid('original must be an executable ELF')
     target=ref.symbol(symbol,original_address);candidate=obj.symbol(object_symbol or symbol)
     ref.reject_relocations(target)
-    relocation_details=[]
+    relocation_details=[];data_checks=[]
     if relocate:
         from mips_reloc import relocate_function
         b,relocation_details=relocate_function(ref,obj,target,candidate,object_symbol or symbol,bindings)
+        from data_verify import verify_owned_data
+        data_checks=verify_owned_data(ref,obj,target,candidate,object_symbol or symbol,bindings)
     else:
         obj.reject_relocations(candidate)
         b=candidate['data']
     a=target['data']
-    exact=a==b
+    exact=a==b and all(row['status']=='MATCH' for row in data_checks)
     result=dict(status='MATCH' if exact else 'MISMATCH',symbol=symbol,object_symbol=object_symbol or symbol,original_address=hex(target['value']),original_size=len(a),compiled_size=len(b))
     if relocate:
         result['relocations']=relocation_details
         result['relocation_count']=len(relocation_details)
-    if not exact:
+        if data_checks:result['owned_data']=data_checks
+    if a!=b:
         first=next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
         result['first_difference_offset']=hex(first)
     return (0 if exact else 1),result

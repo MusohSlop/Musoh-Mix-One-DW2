@@ -14,12 +14,20 @@
     "C": {
       "agent_task": "disc_extract",
       "start_inclusive": "0x260000",
-      "end_exclusive": "0x290000"
+      "end_exclusive": "0x290000",
+      "excluded_ranges": [
+        {
+          "start_inclusive": "0x277000",
+          "end_exclusive": "0x283000",
+          "owner": "D"
+        }
+      ]
     },
     "D": {
       "agent_task": "workflow_recovery",
-      "start_inclusive": "0x290000",
-      "end_exclusive": "0x2c0000"
+      "start_inclusive": "0x277000",
+      "end_exclusive": "0x283000",
+      "selection": "Fresh 100\u2013400-byte functions; skip all historical C claims and source definitions."
     },
     "E": {
       "agent_task": "validation",
@@ -37,5 +45,5 @@
     "end_exclusive": "0x2e0000",
     "reason": "Initial A short pool screened; capped/native-vector/medium reconstruction remains."
   },
-  "temporary_tools_owner": "E owns check.py/data_verify.py while mandatory owned-data checks are completed; F owns mips_reloc.py changes only by coordination."
+  "temporary_tools_owner": "Shared checker integrated by root after regression; coordinate any further checker changes."
 }
