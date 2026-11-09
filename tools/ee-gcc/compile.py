@@ -1,11 +1,38 @@
 #!/usr/bin/env python3
-"""Run preserved EE GCC cc1 and assembler under user-local qemu; no source rewriting."""
-import argparse, pathlib, subprocess, os
-p=argparse.ArgumentParser();p.add_argument('source');p.add_argument('-o',required=True);p.add_argument('--opt',default='-O2');p.add_argument('--flag',action='append',default=[]);p.add_argument('--keep-asm',action='store_true');a=p.parse_args()
-r=pathlib.Path(os.environ.get('DW2_EE_TOOLCHAIN', pathlib.Path(__file__).resolve().parent)).resolve()
-run=[str(r/'qemu-i386'),str(r/'runtime/usr/lib32/ld-linux.so.2'),'--library-path',str(r/'runtime/usr/lib32')]
-source=pathlib.Path(a.source).resolve();out=pathlib.Path(a.o).resolve();out.parent.mkdir(parents=True,exist_ok=True)
-asm=out.with_suffix('.s')
-subprocess.run(run+[str(r/'lib/gcc-lib/ee/2.9-ee-991111/cc1'),'-quiet',a.opt,'-G','0',*a.flag,str(source),'-o',str(asm)],check=True)
-subprocess.run(run+[str(r/'ee/bin/as'),'-G','0','-o',str(out),str(asm)],check=True)
-if not a.keep_asm:asm.unlink()
+"""Run preserved EE GCC frontend and assembler under local QEMU; no source rewriting.
+Defaults preserve the original C / -O2 / -G0 / assembler-default profile.
+"""
+import argparse
+import os
+import pathlib
+import subprocess
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source')
+    parser.add_argument('-o', required=True)
+    parser.add_argument('--opt', default='-O2')
+    parser.add_argument('--flag', action='append', default=[], help='Extra frontend flag; use --flag=-OPTION')
+    parser.add_argument('--small-data', type=int, default=0, metavar='N', help='Pass -G N to both frontend and assembler (default: 0)')
+    parser.add_argument('--language', choices=('c', 'c++'), default='c')
+    parser.add_argument('--asm-flag', action='append', default=[], help='Extra assembler flag; use --asm-flag=-OPTION')
+    parser.add_argument('--keep-asm', action='store_true')
+    args = parser.parse_args()
+    if args.small_data < 0:
+        parser.error('--small-data must be nonnegative')
+    root = pathlib.Path(os.environ.get('DW2_EE_TOOLCHAIN', pathlib.Path(__file__).resolve().parent)).resolve()
+    runner = [str(root/'qemu-i386'), str(root/'runtime/usr/lib32/ld-linux.so.2'), '--library-path', str(root/'runtime/usr/lib32')]
+    source = pathlib.Path(args.source).resolve()
+    output = pathlib.Path(args.o).resolve()
+    output.parent.mkdir(parents=True, exist_ok=True)
+    assembly = output.with_suffix('.s')
+    frontend = 'cc1plus' if args.language == 'c++' else 'cc1'
+    subprocess.run(runner + [str(root/'lib/gcc-lib/ee/2.9-ee-991111'/frontend), '-quiet', args.opt, '-G', str(args.small_data), *args.flag, str(source), '-o', str(assembly)], check=True)
+    subprocess.run(runner + [str(root/'ee/bin/as'), '-G', str(args.small_data), *args.asm_flag, '-o', str(output), str(assembly)], check=True)
+    if not args.keep_asm:
+        assembly.unlink()
+
+
+if __name__ == '__main__':
+    main()

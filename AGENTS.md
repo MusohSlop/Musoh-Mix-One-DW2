@@ -8,3 +8,6 @@ User supplied the HW:DE fast-matching workflow. This new PS2 target has no inher
 - Local commits only, never push. Do not merge slots. Never commit game data, extracted binaries, vendor tools or absolute local paths.
 - Original inputs remain untouched. Root handles private Drive synchronization. Tooling agents finish minimal checker/compiler setup, then freeze shared checker and global flags for matching.
 - Claims and statuses must distinguish exact, mismatch, invalid and blocked. Tool crashes are failures, never zero matches.
+
+## User authorization after checkpoint 003
+The user explicitly authorized whatever is necessary to continue decompilation. Focused checker improvements, supported object relocation/linking, address-qualified symbol selection, toolchain fixes and additional required tooling are now authorized. Preserve exact-byte proof, the existing exact sources, original inputs, honest failure states, local-only Git, and Drive backups. Never force a match by copying original instruction bytes or guessing unresolved bindings. New defaults require regression checks of all existing exact units. Six agents should be used whenever their tasks are independently productive.

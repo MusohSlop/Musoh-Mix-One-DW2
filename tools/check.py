@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Compare a compiled R5900 ELF symbol byte-for-byte with the original ELF.
 Exit 0: exact match. Exit 1: byte/size mismatch. Exit 2: invalid or unsupported.
-Relocations touching the candidate are rejected rather than normalized.
+Candidate relocations are rejected by default. --relocate applies only supported
+MIPS REL formulas with grounded symbol bindings before comparing every byte.
 """
 import argparse
 import json
@@ -35,7 +36,7 @@ class Elf:
         if s[4]+s[5]>len(self.data):raise Invalid('section beyond ELF bounds')
         return self.data[s[4]:s[4]+s[5]]
 
-    def symbol(self,name):
+    def symbol(self,name,address=None):
         matches=[]
         for sec_index,s in enumerate(self.sections):
             if s[1] not in (2,11):continue
@@ -47,7 +48,7 @@ class Elf:
                 end=strings.find(b'\0',no)
                 if end<0:raise Invalid('unterminated symbol string')
                 symname=strings[no:end].decode('utf-8',errors='replace')
-                if symname!=name:continue
+                if symname!=name or (address is not None and value!=address):continue
                 if idx==0:continue
                 if info&15!=2:raise Invalid('selected symbol is not STT_FUNC')
                 if not size:raise Invalid('selected function has no explicit size')
@@ -83,26 +84,42 @@ class Elf:
         stop=start+func['size']
         for i,s in enumerate(self.sections):
             if s[1] not in (4,9):continue
-            # ET_REL sh_info identifies the relocated section. Dynamic relocation
-            # tables may use sh_info=0; reject any matching address in those too.
-            if s[7] not in (0,func['section']):continue
+            if self.typ==1 and not 0<s[7]<len(self.sections):
+                raise Invalid('invalid relocation target section (sh_info)')
+            if not 0<=s[6]<len(self.sections) or self.sections[s[6]][1] not in (2,11):
+                raise Invalid('invalid relocation symbol table')
+            symbols=self.sections[s[6]]
+            if symbols[9]!=16 or symbols[5]%16:raise Invalid('invalid relocation symbol table size')
             stride=12 if s[1]==4 else 8
             if s[9]!=stride or s[5]%stride:raise Invalid('invalid relocation table')
             raw=self.section_bytes(i)
             for p in range(0,len(raw),stride):
                 off,info=struct.unpack_from('<II',raw,p)
-                if info&255 and start<=off<stop:
+                if info>>8>=symbols[5]//16:raise Invalid('relocation symbol index out of range')
+                if self.typ==1 and info&255 and off>=self.sections[s[7]][5]:
+                    raise Invalid('relocation offset beyond target section')
+                if s[7] in (0,func['section']) and info&255 and off<stop and off+4>start:
                     raise Invalid('unresolved relocation touches compared function')
 
 
-def compare(original,compiled,symbol,object_symbol):
+def compare(original,compiled,symbol,object_symbol,original_address=None,relocate=False,bindings=None):
     ref=Elf(original);obj=Elf(compiled)
     if ref.typ!=2:raise Invalid('original must be an executable ELF')
-    target=ref.symbol(symbol);candidate=obj.symbol(object_symbol or symbol)
-    ref.reject_relocations(target);obj.reject_relocations(candidate)
-    a,b=target['data'],candidate['data']
+    target=ref.symbol(symbol,original_address);candidate=obj.symbol(object_symbol or symbol)
+    ref.reject_relocations(target)
+    relocation_details=[]
+    if relocate:
+        from mips_reloc import relocate_function
+        b,relocation_details=relocate_function(ref,obj,target,candidate,object_symbol or symbol,bindings)
+    else:
+        obj.reject_relocations(candidate)
+        b=candidate['data']
+    a=target['data']
     exact=a==b
     result=dict(status='MATCH' if exact else 'MISMATCH',symbol=symbol,object_symbol=object_symbol or symbol,original_address=hex(target['value']),original_size=len(a),compiled_size=len(b))
+    if relocate:
+        result['relocations']=relocation_details
+        result['relocation_count']=len(relocation_details)
     if not exact:
         first=next((i for i,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
         result['first_difference_offset']=hex(first)
@@ -117,19 +134,30 @@ def main():
     group.add_argument('--symbol',action='append',help='function name; repeat for multiple functions')
     group.add_argument('--all',action='store_true',help='check every defined function in the compiled ELF')
     ap.add_argument('--object-symbol',help='candidate name override; single --symbol only')
+    ap.add_argument('--original-address',type=lambda x:int(x,0),help='original function address; single --symbol only')
+    ap.add_argument('--address-map',type=Path,help='JSON object mapping function names to original addresses')
+    ap.add_argument('--relocate',action='store_true',help='apply supported grounded MIPS REL relocations before comparison')
+    ap.add_argument('--bindings',type=Path,help='JSON explicit symbols/sections relocation bindings; requires --relocate')
     a=ap.parse_args()
     try:
         names=Elf(a.object).function_names() if a.all else a.symbol
         if not names:raise Invalid('no function symbols selected')
         if a.object_symbol and len(names)!=1:raise Invalid('--object-symbol requires exactly one function')
+        if a.original_address is not None and (a.all or len(names)!=1):raise Invalid('--original-address requires single --symbol')
+        addresses=json.loads(a.address_map.read_text()) if a.address_map else {}
+        if not isinstance(addresses,dict):raise Invalid('address map must be a JSON object')
+        addresses={k:(int(v,0) if isinstance(v,str) else v) for k,v in addresses.items()}
+        if any(not isinstance(k,str) or type(v) is not int or not 0<=v<=0xffffffff for k,v in addresses.items()):raise Invalid('invalid address map entry')
+        if a.bindings and not a.relocate:raise Invalid('--bindings requires --relocate')
+        bindings=json.loads(a.bindings.read_text()) if a.bindings else None
         results=[];codes=[]
         for name in names:
-            try:code,result=compare(a.original,a.object,name,a.object_symbol)
-            except (Invalid,OSError,struct.error) as exc:code,result=2,dict(status='INVALID',symbol=name,error=str(exc))
+            try:code,result=compare(a.original,a.object,name,a.object_symbol,a.original_address if a.original_address is not None else addresses.get(name),a.relocate,bindings)
+            except (ValueError,OSError,struct.error) as exc:code,result=2,dict(status='INVALID',symbol=name,error=str(exc))
             codes.append(code);results.append(result)
         code=max(codes)
         result=results[0] if len(results)==1 else dict(status=['MATCH','MISMATCH','INVALID'][code],matched=sum(c==0 for c in codes),total=len(codes),functions=results)
-    except (Invalid,OSError,struct.error) as exc:code,result=2,dict(status='INVALID',error=str(exc))
+    except (ValueError,OSError,struct.error) as exc:code,result=2,dict(status='INVALID',error=str(exc))
     print(json.dumps(result,sort_keys=True))
     return code
 
