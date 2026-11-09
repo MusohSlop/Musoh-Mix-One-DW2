@@ -27,7 +27,7 @@
       "agent_task": "workflow_recovery",
       "start_inclusive": "0x210000",
       "end_exclusive": "0x220000",
-      "selection": "Fresh100\u2013500-byte game functions; skip all historical A/B claims/source definitions. Prior UI band parked."
+      "selection": "Fresh game functions including sub-100-byte definitions; skip all historical A/B claims/source definitions."
     },
     "E": {
       "agent_task": "validation",
@@ -54,7 +54,31 @@
     "F": {
       "agent_task": "toolchain",
       "start_inclusive": "0x2f0000",
-      "end_exclusive": "0x3294e8"
+      "end_exclusive": "0x3294e8",
+      "additional_selections": [
+        {
+          "addresses": [
+            "0x2c8ae8",
+            "0x2c8b38",
+            "0x2c8b88",
+            "0x2c8bd8",
+            "0x2c8c28",
+            "0x2e8cd8",
+            "0x2e8d28",
+            "0x2eb038"
+          ],
+          "symbols": "Native pointer-array destructors; coordinated with A/E."
+        },
+        {
+          "start_inclusive": "0x2c87c8",
+          "end_exclusive": "0x2c8ae8",
+          "symbols": "Five DeleteAll methods; coordinated with A."
+        },
+        {
+          "address": "0x2c8730",
+          "symbols": "FreeAll UI80; coordinated with A."
+        }
+      ]
     }
   },
   "parked_range": {
