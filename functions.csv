@@ -483,7 +483,7 @@ read_stage_model,0x22e510,368,.text,unmatched
 init_stage_model,0x22e680,472,.text,O
 release_common_motion,0x22e858,32,.text,O
 init_motion_data2,0x22e878,300,.text,unmatched
-read_stage_motion,0x22e9a8,596,.text,unmatched
+read_stage_motion,0x22e9a8,596,.text,O
 init_stage_motion,0x22ec00,124,.text,unmatched
 FreeModelData,0x22ec80,72,.text,O
 FreeMotionData,0x22ecc8,28,.text,O
@@ -502,7 +502,7 @@ init_model_data,0x22f6e8,196,.text,O
 GetModelData,0x22f7b0,20,.text,O
 FreeDispData,0x22f7c8,100,.text,O
 init_common_motion,0x22f830,68,.text,unmatched
-SortDispList,0x22f878,528,.text,unmatched
+SortDispList,0x22f878,528,.text,O
 change_motion_type,0x22fa88,376,.text,unmatched
 init_motion_table,0x22fc00,744,.text,unmatched
 init_draw_model,0x22fee8,536,.text,O
@@ -512,8 +512,8 @@ set_draw_model,0x2302f0,444,.text,unmatched
 set_disp_model,0x2304b0,1188,.text,unmatched
 SetDispModel,0x230958,472,.text,O
 SetDispHorse,0x230b30,564,.text,unmatched
-bInViewVolumeXZ,0x230d68,384,.text,unmatched
-bInViewVolumeHorse,0x230ee8,368,.text,unmatched
+bInViewVolumeXZ,0x230d68,384,.text,O
+bInViewVolumeHorse,0x230ee8,368,.text,O
 CheckDispUnit,0x231058,840,.text,unmatched
 ClipDispUnit,0x2313a0,656,.text,unmatched
 InitDispList,0x231630,52,.text,unmatched
@@ -523,8 +523,8 @@ InitMotTbl,0x2316e8,244,.text,O
 InitDispData,0x2317e0,184,.text,unmatched
 SetDispModelWeapon,0x231898,284,.text,O
 ClearDispModel,0x2319b8,104,.text,O
-bInViewVolume,0x231a20,288,.text,unmatched
-bInViewVolume2,0x231b40,308,.text,unmatched
+bInViewVolume,0x231a20,288,.text,O
+bInViewVolume2,0x231b40,308,.text,O
 ClearDispUnitAll,0x231c78,156,.text,O
 UnitAlphaOff,0x231d18,36,.text,O
 SetUnitAlpha,0x231d40,36,.text,O
@@ -550,8 +550,8 @@ battle_algo_unit_range1_cavarly_attack,0x235028,904,.text,unmatched
 battle_algo_unit_range1_archer,0x2353b0,460,.text,unmatched
 battle_algo_unit_range_over_cavarly,0x235580,224,.text,unmatched
 battle_algo_unit_range_over,0x235660,44,.text,O
-set_now_range,0x235690,376,.text,unmatched
-set_now_range_archer,0x235808,396,.text,unmatched
+set_now_range,0x235690,376,.text,O
+set_now_range_archer,0x235808,396,.text,O
 battle_algo_unit,0x235998,2100,.text,unmatched
 battle_algo_unit_cavarly,0x2361d0,1596,.text,unmatched
 battle_algo_unit_archer,0x236810,1092,.text,unmatched
@@ -884,7 +884,7 @@ MoveArrow,0x255440,368,.text,unmatched
 DrawArrow,0x2555b0,592,.text,unmatched
 CheckArrowHitUnit,0x255800,412,.text,unmatched
 release_arrow,0x2559a0,8,.text,O
-set_general_name_id,0x2559a8,492,.text,unmatched
+set_general_name_id,0x2559a8,492,.text,O
 mem_lev_up,0x255b98,432,.text,unmatched
 load_start_player_data,0x255d48,600,.text,unmatched
 init_start_player_data,0x255fa0,212,.text,unmatched
@@ -1229,8 +1229,8 @@ playback_camera,0x284050,712,.text,unmatched
 _SetEvScheduler,0x284318,5180,.text,unmatched
 g_InitEvScheduler,0x285758,240,.text,O
 g_ExecEvScheduler,0x285848,228,.text,O
-setup_evrob_obj,0x285930,600,.text,unmatched
-init_evrob,0x285b88,692,.text,unmatched
+setup_evrob_obj,0x285930,600,.text,O
+init_evrob,0x285b88,692,.text,O
 set_weapon_evrob,0x285e40,80,.text,unmatched
 set_motion_evrob_obj,0x285e90,288,.text,unmatched
 set_EvBaseMATRIX,0x285fb0,144,.text,unmatched
@@ -1296,7 +1296,7 @@ MusouMCardGameStartInit,0x28c048,184,.text,unmatched
 MusouMCardGameStartKakunin,0x28c100,696,.text,unmatched
 MusouMCardGameStart,0x28c3b8,620,.text,unmatched
 MusouLoadPMake,0x28c628,576,.text,unmatched
-MusouLoadPLoad,0x28c868,752,.text,unmatched
+MusouLoadPLoad,0x28c868,752,.text,O
 Mc2ArgStartInit,0x28cb58,72,.text,unmatched
 Mc2InitWorkBuffer,0x28cba0,64,.text,O
 Mc2EndData,0x28cbe0,116,.text,unmatched
@@ -1348,7 +1348,7 @@ InpYNClose,0x28f1a8,104,.text,unmatched
 InpYnReset,0x28f210,112,.text,unmatched
 InpYNRet,0x28f280,12,.text,O
 InpYNInit,0x28f290,192,.text,O
-set_cof2light_fscn,0x28f350,464,.text,unmatched
+set_cof2light_fscn,0x28f350,464,.text,O
 init_farscene,0x28f520,1156,.text,unmatched
 draw_farscene,0x28f9a8,2268,.text,unmatched
 load_farscene,0x290288,308,.text,O
@@ -1763,14 +1763,14 @@ set_complement_rot,0x2b9ab0,552,.text,unmatched
 stgclear0_init,0x2b9cd8,1580,.text,unmatched
 stgclear0_set,0x2ba308,1444,.text,unmatched
 stgclear0_draw,0x2ba8b0,544,.text,O
-stgclear1_init,0x2baad0,1440,.text,unmatched
+stgclear1_init,0x2baad0,1440,.text,O
 stgclear1_set,0x2bb070,1180,.text,unmatched
 stgclear1_draw,0x2bb510,212,.text,O
 stgclear2_set_gauge,0x2bb5e8,384,.text,unmatched
 stgclear2_set_bu_kai,0x2bb768,220,.text,O
 stgclear2_set_go_param,0x2bb848,388,.text,unmatched
 stgclear2_set_goei,0x2bb9d0,232,.text,unmatched
-stgclear2_init,0x2bbab8,1440,.text,unmatched
+stgclear2_init,0x2bbab8,1440,.text,O
 stgclear2_set,0x2bc058,876,.text,unmatched
 stgclear2_draw,0x2bc3c8,216,.text,O
 stgclear3_init,0x2bc4a0,1916,.text,unmatched
@@ -1792,7 +1792,7 @@ KCNT_SetCombo,0x2bf1b8,12,.text,O
 KCNT_MoveCombo,0x2bf1c8,48,.text,unmatched
 GDISP_DrawMorale,0x2bf1f8,112,.text,unmatched
 GDISP_InitPlayer,0x2bf268,840,.text,unmatched
-GDISP_MovePlayer,0x2bf5b0,504,.text,unmatched
+GDISP_MovePlayer,0x2bf5b0,504,.text,O
 GDISP_DrawPlayer,0x2bf7a8,1344,.text,unmatched
 GDISP_InitEnemy,0x2bfce8,520,.text,unmatched
 GDISP_MoveEnemy,0x2bfef0,552,.text,unmatched
@@ -2162,7 +2162,7 @@ CreateFromFile__10CClothDataPCci,0x2e49b8,84,.text,O
 CreateFromSDF__10CClothDataPUI80i,0x2e4a10,32,.text,O
 CreateFromData__10CClothDataPUI80i,0x2e4a30,32,.text,O
 CreateFlagData__10CClothDataiiffib,0x2e4a50,1420,.text,unmatched
-Create__10CClothDataPUI80i,0x2e4fe0,420,.text,unmatched
+Create__10CClothDataPUI80i,0x2e4fe0,420,.text,O
 GetCurrentFixedVertex__C10CClothDataRC13CBaseModelObjR9CVector3NT2b,0x2e5188,1208,.text,unmatched
 SetTextureID__10CClothDataUi,0x2e5640,68,.text,unmatched
 __9CClothObjRC10CClothDataPC13CBaseModelObjf,0x2e5688,1516,.text,unmatched
@@ -2228,7 +2228,7 @@ __apl__7CVectorRC7CVector,0x2e95a8,12,.text,O
 __adv__7CVectorf,0x2e95b8,8,.text,O
 __aml__7CVectorf,0x2e95c0,8,.text,O
 Normalize__7CVector,0x2e95c8,8,.text,O
-_$_t8_CVector1Z7CVector,0x2e9600,124,.text,unmatched
+_$_t8_CVector1Z7CVector,0x2e9600,124,.text,O
 Mult__7CMatrixRC7CMatrix,0x2e96f8,52,.text,O
 __14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs,0x2e9730,1448,.text,unmatched
 _$_14CEulerClothObj,0x2e9cd8,276,.text,unmatched
@@ -2276,7 +2276,7 @@ SetInteraction__14CEulerClothObjP17CEulerInteraction,0x2eb510,36,.text,O
 __tf14CEulerClothObj,0x2eb538,80,.text,O
 _$_31CDiagonalHalfProjectionMatrix3N,0x2eb618,8,.text,O
 OuterProduct__FRA3_fRA3_CfT1,0x2eb648,8,.text,O
-_$_t8_CVector1Z21CHalfProjectionMatrix,0x2eb720,124,.text,unmatched
+_$_t8_CVector1Z21CHalfProjectionMatrix,0x2eb720,124,.text,O
 InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096,0x2eb820,232,.text,O
 Scene05ResetCloth__FRCQ22CUt9CPtrArray2Z9CClothObji4096,0x2eb908,116,.text,unmatched
 _GLOBAL_$I$s_flagDefs,0x2ebb50,204,.text,unmatched
