@@ -887,7 +887,7 @@ release_arrow,0x2559a0,8,.text,O
 set_general_name_id,0x2559a8,492,.text,O
 mem_lev_up,0x255b98,432,.text,unmatched
 load_start_player_data,0x255d48,600,.text,unmatched
-init_start_player_data,0x255fa0,212,.text,unmatched
+init_start_player_data,0x255fa0,212,.text,O
 init_army_data,0x256078,432,.text,unmatched
 change_to_army_morale,0x256228,376,.text,unmatched
 change_army_morale,0x2563a0,72,.text,O
@@ -1189,7 +1189,7 @@ OptionScreenAdjustLoop,0x27f458,264,.text,unmatched
 MakeFixOpeningInfo,0x27f560,412,.text,O
 od_edit_chk,0x27f700,592,.text,O
 MakeEditOpeningInfo,0x27f950,236,.text,O
-MakeOpeningInfo,0x27fa40,476,.text,unmatched
+MakeOpeningInfo,0x27fa40,476,.text,O
 OptionPlayStart,0x27fc20,436,.text,unmatched
 OptionPlayLoop,0x27fdd8,88,.text,O
 OptionOpEdInitAnime,0x27fe30,800,.text,unmatched
@@ -1921,9 +1921,9 @@ SetSmokeObj__9CEffect3DP13CBaseModelObjUc,0x2ca350,60,.text,O
 SetSmokeColor__9CEffect3DUcUcUc,0x2ca390,16,.text,O
 SetSmoke__9CEffect3DPfUc,0x2ca3a0,396,.text,O
 SetDust__9CEffect3DPf,0x2ca530,540,.text,O
-AddSparkPacket__9CEffect3DPUi,0x2ca750,456,.text,unmatched
+AddSparkPacket__9CEffect3DPUi,0x2ca750,456,.text,O
 g_ZSortParticle__FPCvT0,0x2ca918,156,.text,O
-AddSmokePacket__9CEffect3DPUi,0x2ca9b8,396,.text,unmatched
+AddSmokePacket__9CEffect3DPUi,0x2ca9b8,396,.text,O
 AddDustPacket__9CEffect3DPUi,0x2cab48,288,.text,O
 __opRA3_A3_f__7CMatrix,0x2caed0,8,.text,O
 UpdatePlane__9CEffect3D,0x2caf58,480,.text,unmatched
@@ -1936,12 +1936,12 @@ CreateSun__9CEffect3DPf,0x2cbc00,104,.text,O
 SetSunDisp__9CEffect3Di,0x2cbc68,16,.text,O
 SetSunColor__9CEffect3DPUc,0x2cbc78,44,.text,O
 SetObjectForLenzflare__9CEffect3DP13CBaseModelObjUc,0x2cbca8,60,.text,O
-AddSunPacket__9CEffect3DPUiP15CTextureManager,0x2cbce8,524,.text,unmatched
+AddSunPacket__9CEffect3DPUiP15CTextureManager,0x2cbce8,524,.text,O
 AddLenzFlarePacket__9CEffect3DPUiiii,0x2cbef8,380,.text,O
 UpdateIndelible__9CEffect3D,0x2cc078,104,.text,O
 SetIndelible__9CEffect3DPfi,0x2cc0e0,148,.text,O
 AddIndeliblePacket__9CEffect3DPUiP15CTextureManager,0x2cc178,572,.text,O
-ClearLocus__6CLocus,0x2cc6a8,320,.text,unmatched
+ClearLocus__6CLocus,0x2cc6a8,320,.text,O
 CreateLocus__6CLocusiiP13CBaseModelObjii,0x2cc7e8,436,.text,O
 DeleteLocus__6CLocusi,0x2cc9a0,200,.text,O
 ResetLocus__6CLocusi,0x2cca68,180,.text,O
@@ -2109,7 +2109,7 @@ Init__8CScene10RC13_SOpeningInfo,0x2de188,4432,.text,unmatched
 Finish__8CScene10,0x2df2d8,144,.text,O
 Update__8CScene10,0x2df368,936,.text,O
 _$_8CScene10,0x2df8e0,20,.text,O
-__8CScene10,0x2df8f8,128,.text,unmatched
+__8CScene10,0x2df8f8,128,.text,O
 __tf8CScene10,0x2df978,80,.text,O
 Trace__FPCce,0x2dfa60,56,.text,O
 CreateStage__2SRv,0x2dfb28,800,.text,unmatched
