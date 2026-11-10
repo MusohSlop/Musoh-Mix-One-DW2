@@ -1585,7 +1585,7 @@ g_set_font_moji3,0x2aa1c8,300,.text,O
 g_clear_font_moji,0x2aa2f8,76,.text,O
 g_set_all_font_moji_alpha,0x2aa348,92,.text,O
 g_kPutsLoop,0x2aa3a8,56,.text,unmatched
-g_kPutNum3,0x2aa3e0,100,.text,unmatched
+g_kPutNum3,0x2aa3e0,100,.text,O
 g_IntMinMaxClip,0x2aa448,40,.text,O
 g_SelLR_init,0x2aa470,424,.text,unmatched
 g_SelLR_move,0x2aa618,308,.text,unmatched
