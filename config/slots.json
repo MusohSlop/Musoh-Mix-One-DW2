@@ -31,8 +31,8 @@
       "additional_selections": [
         {
           "start_inclusive": "0x2d4800",
-          "end_exclusive": "0x2dd000",
-          "symbols": "Fresh scene methods, skipping all historical A/root exact and tried claims. Root active Scene01/Scene09 lie outside this range."
+          "end_exclusive": "0x2e0000",
+          "symbols": "Fresh scene methods, skipping all historical A/root exact and tried claims. Extended through Scene09/Scene10 after coordination."
         }
       ]
     },
@@ -54,7 +54,7 @@
         {
           "start_inclusive": "0x290000",
           "end_exclusive": "0x2c0000",
-          "symbols": "Fresh100\u2013600-byte game functions after D handoff; skip historical D sources/claims."
+          "symbols": "Fresh game functions through1200B after D handoff; skip historical D sources/claims."
         }
       ]
     },
