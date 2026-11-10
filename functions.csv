@@ -1109,7 +1109,7 @@ scenario_koroukan_allies,0x267e98,4336,.text,unmatched
 scenario_koroukan_enemy,0x268f88,1980,.text,O
 scenario_kanto_allies,0x269748,4788,.text,unmatched
 scenario_kanto_enemy,0x26aa00,4516,.text,unmatched
-scenario_chouhan_allies,0x26bba8,4584,.text,unmatched
+scenario_chouhan_allies,0x26bba8,4584,.text,O
 scenario_chouhan_enemy,0x26cd90,4484,.text,unmatched
 scenario_sekiheki_go,0x26df18,5328,.text,unmatched
 scenario_sekiheki_gi,0x26f3e8,2412,.text,unmatched
