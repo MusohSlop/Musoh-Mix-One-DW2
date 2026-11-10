@@ -25,7 +25,7 @@ set_main_graph,0x201488,368,.text,unmatched
 init_system,0x2015f8,396,.text,unmatched
 movie_endingfunc,0x201788,224,.text,unmatched
 InitFeedBack,0x201868,276,.text,unmatched
-SetFeedBack,0x201980,340,.text,unmatched
+SetFeedBack,0x201980,340,.text,O
 check_pad_data,0x201ad8,128,.text,O
 SetDraw,0x201b58,12,.text,O
 SetSwap,0x201b68,16,.text,O
@@ -493,7 +493,7 @@ release_disp_model,0x22edc8,36,.text,O
 ReadSelectCharaModels,0x22edf0,296,.text,unmatched
 InitSelectCharaModels,0x22ef18,532,.text,unmatched
 FreeSelectCharaModels,0x22f130,112,.text,unmatched
-InitResultModel,0x22f1a0,724,.text,unmatched
+InitResultModel,0x22f1a0,724,.text,O
 FreeResultModel,0x22f478,68,.text,O
 init_motion_data,0x22f4c0,272,.text,O
 init_model_texture,0x22f5d0,104,.text,O
@@ -637,7 +637,7 @@ init_rambuWA_0,0x2433e0,368,.text,unmatched
 init_rambuWA_1,0x243550,376,.text,unmatched
 init_rambuWA_2,0x2436c8,376,.text,unmatched
 init_rambuWA_3,0x243840,368,.text,unmatched
-init_rambuWA,0x2439b0,192,.text,unmatched
+init_rambuWA,0x2439b0,192,.text,O
 set_piyo,0x243a70,232,.text,unmatched
 set_markpoint,0x243b58,32,.text,O
 setup_set_REG,0x243b78,1000,.text,unmatched
@@ -651,7 +651,7 @@ effect_tsubazeri,0x244580,168,.text,O
 effect_tsubazeri_light,0x244628,72,.text,O
 effect_tsubazeri_part,0x244670,104,.text,O
 effect_tsubazeri_part_light,0x2446d8,136,.text,O
-rambu_poli,0x244760,176,.text,unmatched
+rambu_poli,0x244760,176,.text,O
 set_effect_rambu,0x244810,908,.text,unmatched
 set_effect_rambu_light,0x244ba0,520,.text,unmatched
 effect_rambu_part,0x244da8,8,.text,O
@@ -661,9 +661,9 @@ effect_piyo,0x244de0,384,.text,unmatched
 effect_smoke,0x244f60,20,.text,O
 effect_sibuki,0x244f78,20,.text,O
 effect_miyasp_02,0x244f90,680,.text,unmatched
-init_fire,0x245238,204,.text,unmatched
-init_smoke,0x245308,256,.text,unmatched
-init_smoke_loop,0x245408,212,.text,unmatched
+init_fire,0x245238,204,.text,O
+init_smoke,0x245308,256,.text,O
+init_smoke_loop,0x245408,212,.text,O
 init_markpoint,0x2454e0,264,.text,unmatched
 sheetRotTransPers,0x2455e8,212,.text,unmatched
 effect_hit,0x2456c0,300,.text,unmatched
@@ -671,8 +671,8 @@ effect_hit_light,0x2457f0,300,.text,unmatched
 effect_rambu,0x245920,88,.text,unmatched
 effect_rambu_light,0x245978,88,.text,unmatched
 effect_charge_converge,0x2459d0,116,.text,unmatched
-effect_charge_converge_slow,0x245a48,120,.text,unmatched
-effect_charge_converge_bow,0x245ac0,116,.text,unmatched
+effect_charge_converge_slow,0x245a48,120,.text,O
+effect_charge_converge_bow,0x245ac0,116,.text,O
 effect_rambu_color,0x245b38,116,.text,unmatched
 effect_rambu_light_color,0x245bb0,116,.text,unmatched
 effect_miyasp_test,0x245c28,8,.text,O
@@ -697,7 +697,7 @@ init_hit,0x2467d8,300,.text,unmatched
 set_sun,0x246908,92,.text,O
 set_charge_part,0x246968,200,.text,unmatched
 set_rambuPIKA,0x246a30,232,.text,unmatched
-init_rambuPIKA,0x246b18,260,.text,unmatched
+init_rambuPIKA,0x246b18,260,.text,O
 set_rambuWA,0x246c20,132,.text,unmatched
 init_piyo,0x246ca8,288,.text,unmatched
 rambu_smoke,0x246dc8,324,.text,unmatched
@@ -938,7 +938,7 @@ FreeListBuff,0x2585e8,76,.text,O
 UnlinkListReal,0x258638,340,.text,O
 getList,0x258790,1076,.text,unmatched
 clearList,0x258bc8,244,.text,O
-set_List_control,0x258cc0,604,.text,unmatched
+set_List_control,0x258cc0,604,.text,O
 draw_List_control,0x258f20,1152,.text,unmatched
 UnlinkList,0x2593a0,12,.text,O
 AllocListBuff,0x2593b0,144,.text,O
@@ -954,10 +954,10 @@ KPutsSPControlExtFade,0x25a200,476,.text,unmatched
 KPutsSPControlUpDown,0x25a3e0,464,.text,unmatched
 KPutsSPControlLeftFade,0x25a5b0,528,.text,unmatched
 KPutsSpControl,0x25a7c0,364,.text,O
-KPutsSpAnimeSet,0x25a930,892,.text,unmatched
+KPutsSpAnimeSet,0x25a930,892,.text,O
 KPutsLoopPlConvert,0x25acb0,652,.text,unmatched
-KPutsSeatControlCaution,0x25af40,660,.text,unmatched
-KPutsSeatControlFade,0x25b1d8,620,.text,unmatched
+KPutsSeatControlCaution,0x25af40,660,.text,O
+KPutsSeatControlFade,0x25b1d8,620,.text,O
 KMakeSp,0x25b448,840,.text,unmatched
 PutKanji,0x25b790,756,.text,unmatched
 KPutsMain,0x25ba88,1420,.text,unmatched
@@ -1615,11 +1615,11 @@ g_strlen2,0x2ab3e0,52,.text,unmatched
 ExecEventDustOne,0x2ab418,72,.text,unmatched
 ExecEventFogOne,0x2ab460,112,.text,unmatched
 DrawEventFogOne,0x2ab4d0,764,.text,unmatched
-InitEventFogOne,0x2ab7d0,456,.text,unmatched
+InitEventFogOne,0x2ab7d0,456,.text,O
 InitEventFog21,0x2ab998,1360,.text,unmatched
 InitEventFog74,0x2abee8,768,.text,unmatched
 DrawFogSheet,0x2ac1e8,392,.text,unmatched
-GetFogObject,0x2ac370,372,.text,unmatched
+GetFogObject,0x2ac370,372,.text,O
 ExecFogStageParam,0x2ac4e8,448,.text,unmatched
 UnlinkFogStage,0x2ac6a8,120,.text,O
 InitFogStage,0x2ac720,208,.text,unmatched
@@ -1630,7 +1630,7 @@ ExecEvSplashShipOne,0x2acbe0,332,.text,unmatched
 ExecEvSplashShip,0x2acd30,32,.text,O
 InitSplashShip,0x2acd50,2960,.text,unmatched
 ExecEvFireSmokeShipOne,0x2ad8e0,392,.text,unmatched
-InitEvFireSmokeShipOne,0x2ada68,416,.text,unmatched
+InitEvFireSmokeShipOne,0x2ada68,416,.text,O
 ExecEvFireShipOne,0x2adc08,472,.text,unmatched
 InitFireShip,0x2adde0,380,.text,unmatched
 DrawFireRotateOne4,0x2adf60,1056,.text,unmatched
@@ -1650,7 +1650,7 @@ g_InitEventPolyFog,0x2afdc0,104,.text,O
 init_splash_ship_table,0x2afe28,220,.text,unmatched
 set_splash_ship,0x2aff08,96,.text,unmatched
 set_fire_ship,0x2aff68,96,.text,unmatched
-start_fire_gobject,0x2affc8,316,.text,unmatched
+start_fire_gobject,0x2affc8,316,.text,O
 start_event_fire_tent,0x2b0108,224,.text,unmatched
 g_IsWeatherType,0x2b01e8,156,.text,O
 ExecFogSheet,0x2b0288,224,.text,unmatched
@@ -1692,7 +1692,7 @@ _ChangeWeather,0x2b3f48,464,.text,unmatched
 _UpDateSnowEnv,0x2b4118,108,.text,O
 _UpDateRainEnv,0x2b4188,608,.text,O
 _InitThunder,0x2b43e8,568,.text,unmatched
-_UpDateScuallEnv,0x2b4620,1396,.text,unmatched
+_UpDateScuallEnv,0x2b4620,1396,.text,O
 _UpDateWindEnv,0x2b4b98,96,.text,O
 _UpDateFireEnv,0x2b4bf8,404,.text,unmatched
 SetAllStgEfctObj,0x2b4d90,508,.text,unmatched
@@ -2142,8 +2142,8 @@ InitOpening__16_GLOBAL_$N$g_padv,0x2e1fa8,188,.text,unmatched
 InitGraphics__16_GLOBAL_$N$g_padbib,0x2e2068,876,.text,unmatched
 RunOpening,0x2e23d8,1320,.text,unmatched
 MakeDefaultOpeningInfo,0x2e2900,312,.text,O
-MakeRandomStageInfo__FP13_SOpeningInfo,0x2e2a38,1056,.text,unmatched
-MakeRandomOpeningInfo,0x2e2e58,1448,.text,unmatched
+MakeRandomStageInfo__FP13_SOpeningInfo,0x2e2a38,1056,.text,O
+MakeRandomOpeningInfo,0x2e2e58,1448,.text,O
 GetWeaponID__Fii,0x2e3400,348,.text,O
 GetOppositeWeapon__Fi,0x2e3560,96,.text,O
 GetWeaponType__Fii,0x2e35c0,152,.text,O
@@ -2174,9 +2174,9 @@ Update__9CClothObj,0x2e63a0,3632,.text,unmatched
 AddChunk__9CClothObjPUiRQ22CUt9CPtrArray2ZQ29CClothObj10CClothPrimi4096P15CTextureManager,0x2e71d0,560,.text,unmatched
 AddChunkNormalPacket__9CClothObjPUiP15CTextureManager,0x2e7400,128,.text,O
 AddChunkAlphaPacket__9CClothObjPUiP15CTextureManager,0x2e7480,152,.text,O
-AddChunkShadowPacket__9CClothObjPUiPA3_f,0x2e7518,712,.text,unmatched
+AddChunkShadowPacket__9CClothObjPUiPA3_f,0x2e7518,712,.text,O
 Activate__9CClothObjb,0x2e77e0,700,.text,O
-CreateCollisionObject__16CCollisionObjectRC17SCollisionObjData,0x2e7aa0,336,.text,unmatched
+CreateCollisionObject__16CCollisionObjectRC17SCollisionObjData,0x2e7aa0,336,.text,O
 Initialize__16CCollisionObject,0x2e7bf0,496,.text,unmatched
 Initialize__16CCollisionObjectRC13CBaseModelObjUi,0x2e7de0,656,.text,unmatched
 SetNextFrame__16CCollisionObjectRC13CBaseModelObji,0x2e8070,56,.text,O
