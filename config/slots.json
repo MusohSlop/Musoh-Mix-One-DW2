@@ -33,6 +33,11 @@
           "start_inclusive": "0x2d4800",
           "end_exclusive": "0x2e0000",
           "symbols": "Fresh scene methods, skipping all historical A/root exact and tried claims. Extended through Scene09/Scene10 after coordination."
+        },
+        {
+          "start_inclusive": "0x2e0000",
+          "end_exclusive": "0x2e8000",
+          "symbols": "Fresh-only old E game/cloth/opening routines; E confirmed no active target. Skip all historical exact/tried claims and definitions."
         }
       ]
     },
@@ -56,7 +61,8 @@
           "end_exclusive": "0x2c0000",
           "symbols": "Fresh game functions through1200B after D handoff; skip historical D sources/claims."
         }
-      ]
+      ],
+      "selection": "Active [290000,2c0000); historical primary handed fresh-only to D/F. Existing E units remain owned."
     },
     "F": {
       "agent_task": "toolchain",
@@ -89,6 +95,11 @@
           "start_inclusive": "0x2c0000",
           "end_exclusive": "0x2c8000",
           "symbols": "Fresh native game/UI methods after D left; skip all historical A/D/E claims and exacts."
+        },
+        {
+          "start_inclusive": "0x2e8000",
+          "end_exclusive": "0x2f0000",
+          "symbols": "Fresh-only old E game/model routines; E confirmed no active target. Skip all historical exact/tried claims and definitions."
         }
       ]
     }
