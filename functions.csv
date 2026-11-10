@@ -179,7 +179,7 @@ SetFogOff,0x20ff88,100,.text,unmatched
 GetOuterProductValue,0x20fff0,72,.text,O
 get_lw,0x210038,396,.text,unmatched
 swing_object,0x2101c8,600,.text,unmatched
-calc_lwm,0x210420,572,.text,unmatched
+calc_lwm,0x210420,572,.text,O
 CheckInvolve,0x210660,1980,.text,unmatched
 check_chara_coregion,0x210e20,1304,.text,unmatched
 calc_unit_matrix,0x211338,3340,.text,unmatched
@@ -1362,10 +1362,10 @@ StillControl,0x290a10,356,.text,O
 MojiControl,0x290b78,560,.text,O
 ending_funccall,0x290da8,336,.text,O
 still_load,0x290ef8,364,.text,unmatched
-EndingPreMsgMake_Gi,0x291068,2352,.text,unmatched
+EndingPreMsgMake_Gi,0x291068,2352,.text,O
 EndingPreMsgMake_Go,0x291998,2472,.text,unmatched
-EndingPreMsgMake_Shoku,0x292340,2504,.text,unmatched
-EndingPreMsgMake_Soukatsu,0x292d08,812,.text,unmatched
+EndingPreMsgMake_Shoku,0x292340,2504,.text,O
+EndingPreMsgMake_Soukatsu,0x292d08,812,.text,O
 EndingPreMsgMake,0x293038,808,.text,unmatched
 ending_arg_init,0x293360,584,.text,unmatched
 EnidingInit,0x2935a8,320,.text,unmatched
