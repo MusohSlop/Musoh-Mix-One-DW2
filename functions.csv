@@ -1843,14 +1843,14 @@ CRYSTAL_SetCrystal,0x2c5d48,128,.text,O
 CRYSTAL_ClearCrystal,0x2c5dc8,24,.text,O
 GOVER_Draw,0x2c5de0,112,.text,O
 GOVER_Main,0x2c5e50,440,.text,unmatched
-TITLE_CheckUrawazaPad,0x2c6008,308,.text,unmatched
+TITLE_CheckUrawazaPad,0x2c6008,308,.text,O
 TITLE_BgDraw,0x2c6140,112,.text,O
 TITLE_StartDraw,0x2c61b0,116,.text,O
 TITLE_LoadDraw,0x2c6228,316,.text,unmatched
 TITLE_FadeDraw,0x2c6368,128,.text,O
 TITLE_CrystalDraw,0x2c63e8,720,.text,unmatched
 TITLE_VSync,0x2c66b8,76,.text,O
-TITLE_StartManage,0x2c6708,284,.text,unmatched
+TITLE_StartManage,0x2c6708,284,.text,O
 TITLE_CrystalInOut,0x2c6828,748,.text,unmatched
 TITLE_CrystalDecide,0x2c6b18,744,.text,unmatched
 TITLE_ModeManage,0x2c6e00,480,.text,unmatched
