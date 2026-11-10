@@ -1885,7 +1885,7 @@ Delete__10CClothData,0x2c8ed0,40,.text,O
 SetAmbientColor__13CLightManagerfff,0x2c8ef8,16,.text,O
 SetLightColor__13CLightManagerifff,0x2c8f08,28,.text,O
 SetLightDirection__13CLightManagerifff,0x2c8f28,44,.text,O
-SetFog__7CCameraffUc,0x2c8f58,248,.text,unmatched
+SetFog__7CCameraffUc,0x2c8f58,248,.text,O
 _$_7CCamera,0x2c9050,36,.text,O
 __tf7CCamera,0x2c9078,60,.text,O
 _$_8CTexture,0x2c90b8,140,.text,O
