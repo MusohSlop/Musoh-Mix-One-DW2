@@ -1032,7 +1032,7 @@ KPutsKspfSpace,0x260130,64,.text,O
 KPutsPlconSpace,0x260170,64,.text,O
 _luspr,0x2601b0,172,.text,O
 _xuspr,0x260260,160,.text,unmatched
-InitSound,0x260300,152,.text,unmatched
+InitSound,0x260300,152,.text,O
 InitSnd,0x260398,956,.text,unmatched
 FlushBgmReq,0x260758,440,.text,O
 kSndWrapFlush,0x260910,96,.text,O
@@ -2573,7 +2573,7 @@ GetModelClipMatrix__7CCameraR7CMatrix,0x2fb9c8,72,.text,O
 AddChunk__7CCameraPUi,0x2fba10,196,.text,O
 AddRotation__7CCameraff,0x2fbad8,280,.text,O
 AddDistance__7CCameraf,0x2fbbf0,236,.text,O
-AddTranslation__7CCameraff,0x2fbce0,232,.text,unmatched
+AddTranslation__7CCameraff,0x2fbce0,232,.text,O
 GetLookAtCameraMatrix__7CCameraR7CMatrix,0x2fbdc8,92,.text,O
 MakeViewMatrix__7CCamera,0x2fbe28,288,.text,O
 MakeClipMatrix__7CCamera,0x2fbf48,260,.text,O
