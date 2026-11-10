@@ -17,6 +17,13 @@
           "owner": "C",
           "selection": "Fresh-only handoff; historical A exact/tried/source definitions excluded."
         }
+      ],
+      "additional_selections": [
+        {
+          "start_inclusive": "0x294000",
+          "end_exclusive": "0x297000",
+          "symbols": "Fresh-only selection routines explicitly transferred from C; all C/E/D historical exact/tried/source definitions excluded including C124 kiri_move and C121 pad_stagesel."
+        }
       ]
     },
     "B": {
@@ -46,6 +53,14 @@
           "start_inclusive": "0x290000",
           "end_exclusive": "0x298000",
           "symbols": "Fresh ending/selection routines after E confirmed inactive; skip all historical E/D exact/tried/source definitions."
+        }
+      ],
+      "excluded_ranges": [
+        {
+          "start_inclusive": "0x294000",
+          "end_exclusive": "0x297000",
+          "owner": "A",
+          "selection": "Fresh-only handoff; historical C exact/tried/source definitions retain ownership."
         }
       ]
     },
