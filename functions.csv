@@ -4,11 +4,11 @@ _exit,0x2000b0,8,.text,unmatched
 _root,0x2000b8,8,.text,unmatched
 reg_frame,0x2000c0,56,.text,unmatched
 dereg_frame,0x2000f8,48,.text,unmatched
-InitVU,0x200128,96,.text,unmatched
+InitVU,0x200128,96,.text,O
 init_main_reload,0x200188,188,.text,O
 movie_mainkeyfunc,0x200248,336,.text,O
 exitProgram,0x200398,76,.text,O
-init_main,0x2003e8,140,.text,unmatched
+init_main,0x2003e8,140,.text,O
 iMovieSkipSet,0x200478,52,.text,O
 StartOpening,0x2004b0,496,.text,unmatched
 main,0x2006a0,640,.text,unmatched
@@ -2338,7 +2338,7 @@ MulAdd__9CVector3NfRC9CVector3N,0x2ef5e0,136,.text,unmatched
 InterpolateNode__2CSPQ22CS5SNodeT1T1fi,0x2ef668,172,.text,unmatched
 ClipCheck__2CSPQ22CS5SNodeT1,0x2ef718,48,.text,unmatched
 sceVu0ViewVolumeClip__2CSPfPA3_fT1,0x2ef748,72,.text,unmatched
-sceVu0ParallelLight__2CSPfPA3_fT2T1T1,0x2ef790,160,.text,unmatched
+sceVu0ParallelLight__2CSPfPA3_fT2T1T1,0x2ef790,160,.text,O
 ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet,0x2ef830,1236,.text,unmatched
 RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData,0x2efd08,1204,.text,unmatched
 RenderTriangle3__2CSPUiPQ210CModelData9SPrimData,0x2f01c0,2120,.text,unmatched
