@@ -769,7 +769,7 @@ TraceVector,0x24a218,500,.text,unmatched
 DrawLocus,0x24a410,396,.text,unmatched
 SetWeaponLocus,0x24a5a0,760,.text,unmatched
 getValue,0x24a898,56,.text,O
-MoveLocus,0x24a8d0,308,.text,unmatched
+MoveLocus,0x24a8d0,308,.text,O
 InitHorseModel,0x24aa08,184,.text,O
 ReleaseHorseModel,0x24aac0,132,.text,O
 RideHorse,0x24ab48,388,.text,unmatched
@@ -789,12 +789,12 @@ particle_mpg_send,0x24c258,40,.text,O
 set_vu1_part_obj,0x24c280,604,.text,unmatched
 set_vu1_part_data,0x24c4e0,1228,.text,unmatched
 CreateViewingMatrix,0x24c9b0,264,.text,unmatched
-particle_matrix_send,0x24cab8,224,.text,unmatched
-send_myself_vu1,0x24cb98,156,.text,unmatched
+particle_matrix_send,0x24cab8,224,.text,O
+send_myself_vu1,0x24cb98,156,.text,O
 draw_vu1_part,0x24cc38,104,.text,O
-hit_vu1_part_cont,0x24cca0,448,.text,unmatched
-init_hit_vu1_part,0x24ce60,276,.text,unmatched
-common_vu1_part_cont,0x24cf78,544,.text,unmatched
+hit_vu1_part_cont,0x24cca0,448,.text,O
+init_hit_vu1_part,0x24ce60,276,.text,O
+common_vu1_part_cont,0x24cf78,544,.text,O
 clear_part_convP,0x24d198,20,.text,O
 converge_vu1_part_cont,0x24d1b0,952,.text,unmatched
 init_converge_id,0x24d568,64,.text,unmatched
@@ -980,7 +980,7 @@ KPutsClear,0x25dac0,248,.text,O
 KPutsStandard,0x25dbb8,148,.text,unmatched
 KPutsInit,0x25dc50,144,.text,O
 KPutsExit,0x25dce0,8,.text,O
-KPutsInitSub,0x25dce8,1648,.text,unmatched
+KPutsInitSub,0x25dce8,1648,.text,O
 KPutsVifTrans,0x25e358,1856,.text,unmatched
 KPutsTexPalInit,0x25ea98,148,.text,O
 KPutsHdSet,0x25eb30,56,.text,O
@@ -1399,7 +1399,7 @@ char_stage_set_for_demo,0x297fa8,24,.text,O
 set_csel_poli,0x297fc0,8,.text,O
 InitWeaponTexture,0x297fc8,340,.text,unmatched
 InitWeaponModel,0x298120,268,.text,unmatched
-InitAimingTarget,0x298230,448,.text,unmatched
+InitAimingTarget,0x298230,448,.text,O
 SetAimingTarget,0x2983f0,64,.text,unmatched
 GetOriginalWeaponID,0x298430,160,.text,O
 InitWeaponTexture2,0x2984d0,88,.text,unmatched
@@ -1512,7 +1512,7 @@ g_EventGetFinishFlag,0x29f1e0,12,.text,O
 g_EventSetCancelFlag,0x29f1f0,12,.text,O
 g_EventGetCancelFlag,0x29f200,12,.text,O
 g_EventSearchTypeFade,0x29f210,40,.text,unmatched
-g_EventRotateUnit,0x29f238,184,.text,unmatched
+g_EventRotateUnit,0x29f238,184,.text,O
 g_EventShootArrowTarget,0x29f2f0,280,.text,unmatched
 g_EventMoveShip,0x29f408,264,.text,unmatched
 g_EventFireShip,0x29f510,184,.text,O
@@ -1654,11 +1654,11 @@ start_fire_gobject,0x2affc8,316,.text,O
 start_event_fire_tent,0x2b0108,224,.text,unmatched
 g_IsWeatherType,0x2b01e8,156,.text,O
 ExecFogSheet,0x2b0288,224,.text,unmatched
-ExecSmokeOne,0x2b0368,256,.text,unmatched
+ExecSmokeOne,0x2b0368,256,.text,O
 ExecSplashFalls,0x2b0468,164,.text,unmatched
 sheetRotTransPersLow,0x2b0510,192,.text,unmatched
 ExecFireGObject,0x2b05d0,236,.text,unmatched
-DispFireGObject,0x2b06c0,268,.text,unmatched
+DispFireGObject,0x2b06c0,268,.text,O
 _ControlPtclFireChipDown,0x2b07d0,404,.text,unmatched
 _ControlSheetFire,0x2b0968,740,.text,unmatched
 _ControlEffectFireSmoke,0x2b0c50,340,.text,unmatched
@@ -1667,7 +1667,7 @@ _SetEffectFirePillarSheet,0x2b0e38,484,.text,unmatched
 _ControlSheetFireBlow,0x2b1020,192,.text,O
 _SetEffectFireBlowSheet,0x2b10e0,376,.text,unmatched
 _ControlEffectPaperSoldier,0x2b1258,28,.text,O
-_ControlEffectSyokuFireSmoke,0x2b1278,360,.text,unmatched
+_ControlEffectSyokuFireSmoke,0x2b1278,360,.text,O
 _AddEffectSyokuFireSmoke,0x2b13e0,360,.text,unmatched
 g_SetEffectFixFire,0x2b1548,448,.text,unmatched
 g_SetEffectFirePillar,0x2b1708,12,.text,O
@@ -1699,7 +1699,7 @@ SetAllStgEfctObj,0x2b4d90,508,.text,unmatched
 g_InitStageEffectWeather,0x2b4f90,376,.text,unmatched
 UpdateEvSandSmoke0,0x2b5108,344,.text,unmatched
 _SetEvSandSmoke0Sub,0x2b5260,392,.text,unmatched
-SetEvSandSmoke0,0x2b53e8,348,.text,unmatched
+SetEvSandSmoke0,0x2b53e8,348,.text,O
 UpdateEvSandSmoke1,0x2b5548,56,.text,unmatched
 _SetEvSandSmoke1Sub,0x2b5580,404,.text,unmatched
 SetEvBlast,0x2b5718,524,.text,unmatched
@@ -1889,7 +1889,7 @@ SetFog__7CCameraffUc,0x2c8f58,248,.text,unmatched
 _$_7CCamera,0x2c9050,36,.text,O
 __tf7CCamera,0x2c9078,60,.text,O
 _$_8CTexture,0x2c90b8,140,.text,O
-MEMFREE,0x2c9148,8,.text,unmatched
+MEMFREE,0x2c9148,8,.text,O
 RotateY__7CMatrixf,0x2c9150,8,.text,O
 RotateX__7CMatrixf,0x2c9158,8,.text,O
 Unit__7CMatrix,0x2c9160,8,.text,O
