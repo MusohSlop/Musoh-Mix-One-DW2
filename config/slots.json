@@ -139,6 +139,11 @@
           "start_inclusive": "0x240000",
           "end_exclusive": "0x248000",
           "symbols": "Fresh game effects after explicit B handoff; skip all B historical exact/tried claims and source definitions."
+        },
+        {
+          "start_inclusive": "0x2c8000",
+          "end_exclusive": "0x2d4800",
+          "symbols": "Fresh native game/scene methods after explicit A handoff; skip all historical A/D/E/root exact/tried/source definitions."
         }
       ]
     }
