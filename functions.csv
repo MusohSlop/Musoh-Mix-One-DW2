@@ -245,7 +245,7 @@ GetAnalogValue,0x2158e8,320,.text,unmatched
 SetAnalogData,0x215a28,396,.text,O
 CheckPadDataSub,0x215bb8,452,.text,unmatched
 CheckPadData,0x215d80,672,.text,unmatched
-SetActuator,0x216020,108,.text,unmatched
+SetActuator,0x216020,108,.text,O
 StopAllActuator,0x216090,52,.text,O
 ResetActuator,0x2160c8,52,.text,O
 SetActuatorOn,0x216100,40,.text,O
@@ -597,8 +597,8 @@ check_hit_part,0x23d390,344,.text,unmatched
 set_damage_effects,0x23d4e8,720,.text,unmatched
 AppearUnitItem,0x23d7b8,348,.text,O
 set_damage0,0x23d918,2996,.text,unmatched
-set_damage,0x23e4d0,12,.text,unmatched
-set_damage2,0x23e4e0,8,.text,unmatched
+set_damage,0x23e4d0,12,.text,O
+set_damage2,0x23e4e0,8,.text,O
 check_uchiai,0x23e4e8,1132,.text,unmatched
 CheckHitBrokenObject,0x23e958,612,.text,unmatched
 check_hit,0x23ebc0,560,.text,unmatched
@@ -751,7 +751,7 @@ LinkPolyBlock,0x249570,64,.text,unmatched
 SetMinMax,0x2495b0,84,.text,unmatched
 InitLine,0x249608,104,.text,unmatched
 NewLineHeader,0x249670,36,.text,O
-LinkLine,0x249698,68,.text,unmatched
+LinkLine,0x249698,68,.text,O
 LinkLineList,0x2496e0,72,.text,unmatched
 OpenFobjectData,0x249728,144,.text,unmatched
 ResetFobjId,0x2497b8,124,.text,unmatched
@@ -879,7 +879,7 @@ SetCobjListInField,0x255060,192,.text,unmatched
 GetCobjHeap,0x255120,20,.text,O
 InitArrow,0x255138,300,.text,unmatched
 SetArrow2,0x255268,464,.text,unmatched
-SetArrow,0x255438,8,.text,unmatched
+SetArrow,0x255438,8,.text,O
 MoveArrow,0x255440,368,.text,unmatched
 DrawArrow,0x2555b0,592,.text,unmatched
 CheckArrowHitUnit,0x255800,412,.text,unmatched
@@ -1363,7 +1363,7 @@ MojiControl,0x290b78,560,.text,O
 ending_funccall,0x290da8,336,.text,O
 still_load,0x290ef8,364,.text,unmatched
 EndingPreMsgMake_Gi,0x291068,2352,.text,O
-EndingPreMsgMake_Go,0x291998,2472,.text,unmatched
+EndingPreMsgMake_Go,0x291998,2472,.text,O
 EndingPreMsgMake_Shoku,0x292340,2504,.text,O
 EndingPreMsgMake_Soukatsu,0x292d08,812,.text,O
 EndingPreMsgMake,0x293038,808,.text,unmatched
