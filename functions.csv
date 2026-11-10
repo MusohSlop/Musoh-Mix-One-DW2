@@ -231,7 +231,7 @@ init_dprint,0x214ba0,68,.text,O
 inc_character,0x214be8,88,.text,O
 get_character_cnt,0x214c40,236,.text,O
 make_buff_from_num,0x214d30,176,.text,O
-write_buff,0x214de0,88,.text,unmatched
+write_buff,0x214de0,88,.text,O
 write_buff_double,0x214e38,212,.text,O
 InitOneActuator,0x214f10,284,.text,unmatched
 DriveActuator,0x215030,224,.text,O
@@ -423,7 +423,7 @@ draw_stage_by_link_object_main,0x227d00,512,.text,O
 draw_stage_by_link_object,0x227f00,240,.text,O
 draw_vertex_anim_object_one,0x227ff0,504,.text,unmatched
 draw_event_flag,0x2281e8,692,.text,unmatched
-draw_stage,0x2284a0,176,.text,unmatched
+draw_stage,0x2284a0,176,.text,O
 disp_boxpot_shadow,0x228550,308,.text,O
 draw_stage_transparent,0x228688,612,.text,O
 set_cof2light_vcol,0x2288f0,68,.text,O
@@ -433,7 +433,7 @@ set_draw_ministage_env,0x228a80,184,.text,O
 draw_briefing_stage,0x228b38,316,.text,O
 draw_briefing_object,0x228c78,388,.text,unmatched
 set_fog_param,0x228e00,20,.text,O
-calc_fog_fab,0x228e18,108,.text,unmatched
+calc_fog_fab,0x228e18,108,.text,O
 set_world_env,0x228e88,228,.text,O
 set_fogc_test,0x228f70,292,.text,O
 set_mipmap_off,0x229098,164,.text,O
@@ -473,7 +473,7 @@ ExitBriefingPlayer,0x22d4f0,60,.text,O
 SetPlayerMotion,0x22d530,16,.text,O
 BowLockOn,0x22d540,572,.text,unmatched
 BowAiming,0x22d780,676,.text,unmatched
-action,0x22da28,340,.text,unmatched
+action,0x22da28,340,.text,O
 SetDispPlayer,0x22db80,48,.text,O
 use_player_bow,0x22dbb0,48,.text,O
 check_player_arrow,0x22dbe0,16,.text,O
@@ -1622,7 +1622,7 @@ DrawFogSheet,0x2ac1e8,392,.text,unmatched
 GetFogObject,0x2ac370,372,.text,O
 ExecFogStageParam,0x2ac4e8,448,.text,unmatched
 UnlinkFogStage,0x2ac6a8,120,.text,O
-InitFogStage,0x2ac720,208,.text,unmatched
+InitFogStage,0x2ac720,208,.text,O
 ExecSplashFallsSmokeRise,0x2ac7f0,100,.text,unmatched
 InitSplashFallsSmokeRise,0x2ac858,328,.text,unmatched
 InitSplashFallsSmoke,0x2ac9a0,576,.text,unmatched
@@ -2133,7 +2133,7 @@ Translate__7CMatrixRC7CVector,0x2e1170,12,.text,O
 RotateZ__7CMatrixf,0x2e1180,8,.text,O
 Clear__11CPlaneData2,0x2e11a0,56,.text,O
 DisplayDebugInfo__16_GLOBAL_$N$g_padv,0x2e1250,2020,.text,unmatched
-ResetCamera__16_GLOBAL_$N$g_padv,0x2e1a38,180,.text,unmatched
+ResetCamera__16_GLOBAL_$N$g_padv,0x2e1a38,180,.text,O
 ApplyLight__16_GLOBAL_$N$g_padv,0x2e1af0,548,.text,unmatched
 InitScene__16_GLOBAL_$N$g_padv,0x2e1d18,152,.text,O
 VSyncStartHandler__16_GLOBAL_$N$g_padi,0x2e1db0,32,.text,unmatched
@@ -2235,7 +2235,7 @@ _$_14CEulerClothObj,0x2e9cd8,276,.text,O
 CreateSpringInteraction__14CEulerClothObjiiff,0x2e9df0,440,.text,unmatched
 CreateFixedNormalInteraction__14CEulerClothObjiiiiif,0x2e9fa8,612,.text,unmatched
 CreateVertexConnection__14CEulerClothObjiif,0x2ea210,36,.text,O
-CreateBendingStress__14CEulerClothObjiiifb,0x2ea238,456,.text,unmatched
+CreateBendingStress__14CEulerClothObjiiifb,0x2ea238,456,.text,O
 CreateShearingStress__14CEulerClothObjiiiiif,0x2ea400,120,.text,O
 SetCalcPerFrame__14CEulerClothObji,0x2ea478,16,.text,O
 Tick__14CEulerClothObjf,0x2ea488,1468,.text,unmatched
