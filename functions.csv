@@ -2306,7 +2306,7 @@ GetMotionInfo2__9CHumanObj,0x2ed1e8,8,.text,O
 SetMotion2__9CHumanObjP11CMotionData,0x2ed1f0,48,.text,O
 GetLeftWeapon__9CHumanObj,0x2ed220,16,.text,O
 GetRightWeapon__9CHumanObj,0x2ed230,16,.text,O
-SetWeapon__9CHumanObjP10CModelDataT1P11CMotionDataT3,0x2ed240,248,.text,unmatched
+SetWeapon__9CHumanObjP10CModelDataT1P11CMotionDataT3,0x2ed240,248,.text,O
 _$_9CHumanObj,0x2ed338,88,.text,O
 __9CHumanObjP10CModelDataT1i,0x2ed390,1676,.text,unmatched
 __tf9CHumanObj,0x2eda20,80,.text,O
