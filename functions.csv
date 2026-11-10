@@ -241,7 +241,7 @@ PadFlush,0x215228,500,.text,unmatched
 TerminatePad,0x215420,64,.text,O
 bInitPad,0x215460,844,.text,unmatched
 ResetOneActuator,0x2157b0,308,.text,O
-GetAnalogValue,0x2158e8,320,.text,unmatched
+GetAnalogValue,0x2158e8,320,.text,O
 SetAnalogData,0x215a28,396,.text,O
 CheckPadDataSub,0x215bb8,452,.text,unmatched
 CheckPadData,0x215d80,672,.text,unmatched
@@ -1147,7 +1147,7 @@ OptionGrpRead,0x278bf0,492,.text,O
 OCommandMsgSetPosMcps2,0x278de0,364,.text,unmatched
 OCommandMsgSetPos,0x278f50,372,.text,unmatched
 OCommandKageMake,0x2790c8,564,.text,unmatched
-OBGMTestKPutsEria,0x279300,252,.text,unmatched
+OBGMTestKPutsEria,0x279300,252,.text,O
 OBGMTestPlayingKPuts,0x279400,568,.text,O
 OCommandMsgOnOff,0x279638,3588,.text,unmatched
 OptionCommandChenger,0x27a440,796,.text,unmatched
@@ -1170,7 +1170,7 @@ OptionEditMessagePut,0x27c4c8,276,.text,unmatched
 OptionEditAnimeSub,0x27c5e0,356,.text,unmatched
 OptionEditAnime,0x27c748,796,.text,unmatched
 OptionEditInputSub1,0x27ca68,352,.text,unmatched
-OptionEditInputSub2,0x27cbc8,316,.text,unmatched
+OptionEditInputSub2,0x27cbc8,316,.text,O
 OptionEditSubWindow,0x27cd08,472,.text,O
 OptionEditInput,0x27cee0,1092,.text,unmatched
 OptionEditLoop,0x27d328,376,.text,unmatched
@@ -1576,7 +1576,7 @@ g_set_GourXYZ,0x2a9c60,84,.text,O
 g_set_GourtXYZ,0x2a9cb8,84,.text,O
 g_set_GourtUV,0x2a9d10,68,.text,O
 g_ivector_SetInitData,0x2a9d58,100,.text,O
-g_set_vifcode4,0x2a9dc0,88,.text,unmatched
+g_set_vifcode4,0x2a9dc0,88,.text,O
 g_init_font_moji,0x2a9e18,76,.text,unmatched
 g_set_font_mojiF,0x2a9e68,316,.text,O
 g_set_font_moji,0x2a9fa8,272,.text,O
@@ -1714,7 +1714,7 @@ g_StopStgEfctFire,0x2b5c78,8,.text,O
 g_StopStgEfctAllSE,0x2b5c80,144,.text,O
 g_SetEventStgEfctStat,0x2b5d10,8,.text,O
 g_IsStgEfctEvent,0x2b5d18,8,.text,O
-g_EndStageEffectWeather,0x2b5d20,72,.text,unmatched
+g_EndStageEffectWeather,0x2b5d20,72,.text,O
 SetEvSandSmoke1,0x2b5d68,348,.text,unmatched
 UpdateEvBlast,0x2b5ec8,240,.text,unmatched
 ReadFaceMotion,0x2b5fb8,52,.text,O
@@ -2005,7 +2005,7 @@ Init__8CScene00RC13_SOpeningInfo,0x2d1058,160,.text,O
 SetupObjects__8CScene00,0x2d10f8,6828,.text,unmatched
 Update__8CScene00,0x2d2ba8,540,.text,O
 Finish__8CScene00,0x2d2dc8,8,.text,O
-RenderScene__8CScene00PUi,0x2d2dd0,176,.text,unmatched
+RenderScene__8CScene00PUi,0x2d2dd0,176,.text,O
 ForceBreak__Fv,0x2d2e80,144,.text,O
 _GLOBAL_$D$g_sprite,0x2d30e0,48,.text,O
 _GLOBAL_$I$g_sprite,0x2d3110,552,.text,O
@@ -2303,7 +2303,7 @@ ResetCloth__9CHumanObj,0x2ed128,60,.text,O
 ActivateCloth__9CHumanObjb,0x2ed168,116,.text,O
 DetachCloth__9CHumanObj,0x2ed1e0,8,.text,O
 GetMotionInfo2__9CHumanObj,0x2ed1e8,8,.text,O
-SetMotion2__9CHumanObjP11CMotionData,0x2ed1f0,48,.text,unmatched
+SetMotion2__9CHumanObjP11CMotionData,0x2ed1f0,48,.text,O
 GetLeftWeapon__9CHumanObj,0x2ed220,16,.text,O
 GetRightWeapon__9CHumanObj,0x2ed230,16,.text,O
 SetWeapon__9CHumanObjP10CModelDataT1P11CMotionDataT3,0x2ed240,248,.text,unmatched
@@ -2328,9 +2328,9 @@ __tf13CM2TexManager,0x2eea60,76,.text,O
 __Q28CTexture7SRegEnv,0x2eeab0,16,.text,O
 g_CheckClip__FPf,0x2eebd0,116,.text,O
 g_GetZeroMatrix__FG7CMatrix,0x2eec48,76,.text,O
-g_MakeParticlePacketCNT__FPUiG7CMatrixPUc,0x2eec98,164,.text,unmatched
-g_MakeParticleDataPacketCNT__FPUiPA3_fT1,0x2eed40,316,.text,unmatched
-g_InitPCRTC__FP10sceGsDBuff,0x2eee80,152,.text,unmatched
+g_MakeParticlePacketCNT__FPUiG7CMatrixPUc,0x2eec98,164,.text,O
+g_MakeParticleDataPacketCNT__FPUiPA3_fT1,0x2eed40,316,.text,O
+g_InitPCRTC__FP10sceGsDBuff,0x2eee80,152,.text,O
 g_FeedBackPCRTC__Fi,0x2eef18,264,.text,unmatched
 g_SetBlurPCRTC__Fi,0x2ef020,80,.text,O
 g_SetBGColor__FUcUcUc,0x2ef070,68,.text,O
