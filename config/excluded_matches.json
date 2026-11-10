@@ -9,6 +9,6 @@
   },
   "0x20dd48": {
     "symbol": "StopSectorReadList",
-    "reason": "Pending volatile Now/Cnt provenance: SectorReadListCallback is called from wait_vsync; asynchronous sharing not yet established. Frozen raw exact proof retained."
+    "reason": "Unproven volatile Now/Cnt qualifiers: SectorReadListCallback runs from wait_vsync; targeted call, address and writer traces found no asynchronous sharing. Frozen raw exact proof retained, excluded from accepted progress."
   }
 }
