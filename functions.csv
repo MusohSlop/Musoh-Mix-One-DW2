@@ -453,7 +453,7 @@ IncreaseSpecialPower,0x22a208,100,.text,O
 set_motion,0x22a270,428,.text,unmatched
 attack_action,0x22a420,1124,.text,unmatched
 normal_action,0x22a888,3888,.text,unmatched
-bow_action,0x22b7b8,816,.text,unmatched
+bow_action,0x22b7b8,816,.text,O
 set_smoke_bound,0x22bae8,416,.text,O
 check_move,0x22bc88,2024,.text,unmatched
 check_status,0x22c470,528,.text,unmatched
@@ -641,7 +641,7 @@ init_rambuWA,0x2439b0,192,.text,O
 set_piyo,0x243a70,232,.text,unmatched
 set_markpoint,0x243b58,32,.text,O
 setup_set_REG,0x243b78,1000,.text,unmatched
-setup_loat_tex,0x243f60,1296,.text,unmatched
+setup_loat_tex,0x243f60,1296,.text,O
 setup_sheet,0x244470,28,.text,O
 effect_gurd,0x244490,72,.text,O
 effect_gurd_light,0x2444d8,8,.text,O
@@ -1391,7 +1391,7 @@ pad_charsel,0x296668,852,.text,unmatched
 set_charsel,0x2969c0,2552,.text,unmatched
 set_end_charsel,0x2973b8,580,.text,unmatched
 draw_charsel,0x297600,484,.text,unmatched
-charsel_fade_loop,0x2977e8,392,.text,unmatched
+charsel_fade_loop,0x2977e8,392,.text,O
 stagesel_main_loop,0x297970,472,.text,unmatched
 charsel_main_loop,0x297b48,692,.text,unmatched
 charsel_main,0x297e00,420,.text,O
@@ -1551,7 +1551,7 @@ set_briefing_model,0x2a1210,868,.text,unmatched
 Bri_init,0x2a1578,7480,.text,unmatched
 set_seigenjikan,0x2a32b0,1472,.text,unmatched
 set_menu_VS,0x2a3870,1640,.text,unmatched
-set_menu_moji,0x2a3ed8,1328,.text,unmatched
+set_menu_moji,0x2a3ed8,1328,.text,O
 set_menu_item_moji,0x2a4408,32,.text,O
 set_etc_moji,0x2a4428,1964,.text,unmatched
 set_sh_moji,0x2a4bd8,2036,.text,unmatched
@@ -1738,7 +1738,7 @@ movie_skip_key,0x2b6e50,72,.text,O
 release_stage,0x2b6e98,128,.text,O
 load_stage_texture,0x2b6f18,532,.text,unmatched
 load_stage_graph_data,0x2b7130,1228,.text,O
-init_briefing_object,0x2b7600,372,.text,unmatched
+init_briefing_object,0x2b7600,372,.text,O
 stage_mpg_send,0x2b7778,260,.text,O
 release_briefing_stage,0x2b7880,40,.text,O
 release_briefing_object,0x2b78a8,40,.text,O
