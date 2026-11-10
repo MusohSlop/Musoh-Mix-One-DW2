@@ -352,7 +352,7 @@ data_revision_for_dmg,0x21f338,580,.text,O
 can_put_base_block,0x21f580,284,.text,O
 force_move_base,0x21f6a0,640,.text,unmatched
 move_base,0x21f920,928,.text,O
-init_player_pos,0x21fcc0,244,.text,unmatched
+init_player_pos,0x21fcc0,244,.text,O
 result_refrection,0x21fdb8,960,.text,unmatched
 set_from_unit_block_check,0x220178,464,.text,unmatched
 set_from_unit_group,0x220348,464,.text,unmatched
@@ -986,7 +986,7 @@ KPutsTexPalInit,0x25ea98,148,.text,O
 KPutsHdSet,0x25eb30,56,.text,O
 KPutsReStart,0x25eb68,276,.text,O
 KanjiLoadUV,0x25ec80,444,.text,unmatched
-KPutsPlAnimeSet,0x25ee40,336,.text,unmatched
+KPutsPlAnimeSet,0x25ee40,336,.text,O
 KPutsPlAnimeSet2,0x25ef90,284,.text,O
 KPutsSeatCaution,0x25f0b0,164,.text,O
 KPutsSeatFade,0x25f158,120,.text,O
