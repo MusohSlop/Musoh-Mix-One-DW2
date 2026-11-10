@@ -233,7 +233,7 @@ get_character_cnt,0x214c40,236,.text,O
 make_buff_from_num,0x214d30,176,.text,O
 write_buff,0x214de0,88,.text,O
 write_buff_double,0x214e38,212,.text,O
-InitOneActuator,0x214f10,284,.text,unmatched
+InitOneActuator,0x214f10,284,.text,O
 DriveActuator,0x215030,224,.text,O
 StartActuator,0x215110,148,.text,unmatched
 StopActuator,0x2151a8,124,.text,unmatched
@@ -301,7 +301,7 @@ init_spritex,0x217008,48,.text,O
 init_spritex_with_tag,0x217038,140,.text,O
 init_spritex_tag,0x2170c8,124,.text,unmatched
 init_fade,0x217148,524,.text,unmatched
-fade_set_alpha,0x217358,324,.text,unmatched
+fade_set_alpha,0x217358,324,.text,O
 fade_set_alpha_fixed,0x2174a0,164,.text,O
 fade_set_time,0x217548,40,.text,O
 fade_start,0x217570,28,.text,O
@@ -315,7 +315,7 @@ check_wall_and_breakable,0x217ea0,584,.text,unmatched
 search_target_point,0x2180e8,488,.text,unmatched
 search_around_ud_target,0x2182d0,568,.text,O
 get_target_unit,0x218508,1284,.text,unmatched
-change_map_info_group,0x218a10,188,.text,unmatched
+change_map_info_group,0x218a10,188,.text,O
 change_map_info_status,0x218ad0,208,.text,unmatched
 set_map_info,0x218ba0,472,.text,O
 check_between_wall,0x218d78,792,.text,unmatched
@@ -823,10 +823,10 @@ GetHeightFobj,0x250bb0,272,.text,O
 SearchPolyBlock,0x250cc0,172,.text,O
 CalcCrossPoint,0x250d70,140,.text,unmatched
 CheckInFobj,0x250e00,204,.text,unmatched
-CheckInLineBoxs,0x250ed0,132,.text,unmatched
+CheckInLineBoxs,0x250ed0,132,.text,O
 CheckInLineBox,0x250f58,96,.text,unmatched
 SearchCobj,0x250fb8,320,.text,unmatched
-CheckInBox,0x2510f8,136,.text,unmatched
+CheckInBox,0x2510f8,136,.text,O
 CalcHeightCobj,0x251180,280,.text,unmatched
 GetHeight,0x251298,468,.text,unmatched
 CheckPosInBox,0x251470,140,.text,unmatched
@@ -1041,7 +1041,7 @@ LoadBankData,0x260998,1080,.text,unmatched
 LoadBankSet,0x260dd0,188,.text,O
 msSeOnId,0x260e90,404,.text,O
 msSeOff,0x261028,164,.text,O
-msVoiceOff,0x2610d0,168,.text,unmatched
+msVoiceOff,0x2610d0,168,.text,O
 msSeOnIdEnv,0x261178,100,.text,O
 msSeOnIdEvent,0x2611e0,44,.text,O
 msFadingVolume,0x261210,188,.text,O
@@ -1216,7 +1216,7 @@ OptionMCardKPutsClear,0x283810,8,.text,O
 OptionMCardEnd,0x283818,216,.text,O
 OptionMCardCommonPut,0x2838f0,152,.text,O
 MemoryCardProcess,0x283988,324,.text,O
-OptionMCardLoop,0x283ad0,256,.text,unmatched
+OptionMCardLoop,0x283ad0,256,.text,O
 RecordDataTouroku,0x283bd0,560,.text,O
 NowBgmVolumGet,0x283e00,52,.text,O
 NowSeVolumGet,0x283e38,52,.text,O
@@ -1231,7 +1231,7 @@ g_InitEvScheduler,0x285758,240,.text,O
 g_ExecEvScheduler,0x285848,228,.text,O
 setup_evrob_obj,0x285930,600,.text,O
 init_evrob,0x285b88,692,.text,O
-set_weapon_evrob,0x285e40,80,.text,unmatched
+set_weapon_evrob,0x285e40,80,.text,O
 set_motion_evrob_obj,0x285e90,288,.text,unmatched
 set_EvBaseMATRIX,0x285fb0,144,.text,unmatched
 ItemResultATK_UP,0x286040,48,.text,O
@@ -1297,7 +1297,7 @@ MusouMCardGameStartKakunin,0x28c100,696,.text,unmatched
 MusouMCardGameStart,0x28c3b8,620,.text,unmatched
 MusouLoadPMake,0x28c628,576,.text,unmatched
 MusouLoadPLoad,0x28c868,752,.text,O
-Mc2ArgStartInit,0x28cb58,72,.text,unmatched
+Mc2ArgStartInit,0x28cb58,72,.text,O
 Mc2InitWorkBuffer,0x28cba0,64,.text,O
 Mc2EndData,0x28cbe0,116,.text,unmatched
 Mc2Sync,0x28cc58,88,.text,unmatched
@@ -1340,12 +1340,12 @@ InpYNPut,0x28e998,476,.text,O
 InpYNInput,0x28eb78,512,.text,unmatched
 InpYNVifTrans,0x28ed78,292,.text,O
 InpYNExit,0x28eea0,8,.text,O
-InpYN1,0x28eea8,172,.text,unmatched
-InpYN1Wait,0x28ef58,172,.text,unmatched
-InpYN2,0x28f008,204,.text,unmatched
-InpYN2Wait,0x28f0d8,204,.text,unmatched
-InpYNClose,0x28f1a8,104,.text,unmatched
-InpYnReset,0x28f210,112,.text,unmatched
+InpYN1,0x28eea8,172,.text,O
+InpYN1Wait,0x28ef58,172,.text,O
+InpYN2,0x28f008,204,.text,O
+InpYN2Wait,0x28f0d8,204,.text,O
+InpYNClose,0x28f1a8,104,.text,O
+InpYnReset,0x28f210,112,.text,O
 InpYNRet,0x28f280,12,.text,O
 InpYNInit,0x28f290,192,.text,O
 set_cof2light_fscn,0x28f350,464,.text,O
@@ -1368,7 +1368,7 @@ EndingPreMsgMake_Shoku,0x292340,2504,.text,O
 EndingPreMsgMake_Soukatsu,0x292d08,812,.text,O
 EndingPreMsgMake,0x293038,808,.text,unmatched
 ending_arg_init,0x293360,584,.text,unmatched
-EnidingInit,0x2935a8,320,.text,unmatched
+EnidingInit,0x2935a8,320,.text,O
 EnidingEnd,0x2936e8,136,.text,O
 KLMake,0x293770,456,.text,unmatched
 KLVifTrans,0x293938,220,.text,unmatched
@@ -1426,7 +1426,7 @@ FragmentCont,0x2998c8,560,.text,unmatched
 ResetTableState,0x299af8,228,.text,O
 BobjCont,0x299be0,1568,.text,unmatched
 InitMobjData,0x29a200,760,.text,unmatched
-InitMobjList,0x29a4f8,148,.text,unmatched
+InitMobjList,0x29a4f8,148,.text,O
 NewMobjList,0x29a590,80,.text,unmatched
 SetMobjEventFlag,0x29a5e0,28,.text,O
 CheckMobjEventFlag,0x29a600,28,.text,unmatched
@@ -1498,7 +1498,7 @@ g_SetEventName,0x29ee10,328,.text,unmatched
 g_SetEventNameDynamic,0x29ef58,272,.text,unmatched
 set_face_anim,0x29f068,64,.text,O
 g_ReadEventMessageData,0x29f0a8,68,.text,O
-g_CloseEventMessageData,0x29f0f0,88,.text,unmatched
+g_CloseEventMessageData,0x29f0f0,88,.text,O
 g_ClearEventStack,0x29f148,20,.text,O
 g_EventGetManagerPtr,0x29f160,12,.text,O
 g_EventSaveFadeType,0x29f170,12,.text,O
@@ -1769,7 +1769,7 @@ stgclear1_draw,0x2bb510,212,.text,O
 stgclear2_set_gauge,0x2bb5e8,384,.text,O
 stgclear2_set_bu_kai,0x2bb768,220,.text,O
 stgclear2_set_go_param,0x2bb848,388,.text,unmatched
-stgclear2_set_goei,0x2bb9d0,232,.text,unmatched
+stgclear2_set_goei,0x2bb9d0,232,.text,O
 stgclear2_init,0x2bbab8,1440,.text,O
 stgclear2_set,0x2bc058,876,.text,unmatched
 stgclear2_draw,0x2bc3c8,216,.text,O
@@ -1912,7 +1912,7 @@ __tf9CEffect3D,0x2c9b80,76,.text,O
 SetSparkType__9CEffect3DUc,0x2c9d08,8,.text,O
 UpdateSpark__9CEffect3D,0x2c9d10,376,.text,unmatched
 SetSmokeAutoMove__9CEffect3DUc,0x2c9e88,8,.text,O
-ClearSmoke__9CEffect3D,0x2c9e90,84,.text,unmatched
+ClearSmoke__9CEffect3D,0x2c9e90,84,.text,O
 UpdateSmokeObj__9CEffect3D,0x2c9ee8,512,.text,unmatched
 UpdateSmoke__9CEffect3D,0x2ca0e8,124,.text,O
 UpdateDust__9CEffect3D,0x2ca168,112,.text,O
@@ -1967,7 +1967,7 @@ SetFrameBuffGSReg__9CEffect2DPUi,0x2cdb98,168,.text,O
 SetFrameBuffTexReg__9CEffect2DPUiUi,0x2cdc40,168,.text,O
 ChangeFrameBuff__9CEffect2DPUiUi,0x2cdce8,116,.text,O
 ResetFrameBuffGSReg__9CEffect2DPUi,0x2cdd60,124,.text,O
-SetFrameBuffSpr__9CEffect2DPUiUiiiiiUiUi,0x2cdde0,512,.text,unmatched
+SetFrameBuffSpr__9CEffect2DPUiUiiiiiUiUi,0x2cdde0,512,.text,O
 AddNormalSpr__9CEffect2DPUiPUci,0x2cdfe0,376,.text,O
 AddStripSpr__9CEffect2DPUiUi,0x2ce158,1996,.text,unmatched
 AddMaskSpr__9CEffect2DPUi,0x2ce928,468,.text,O
@@ -2086,10 +2086,10 @@ __8CScene07,0x2db3c8,160,.text,O
 __tf8CScene07,0x2db468,80,.text,O
 Trace__FPCce,0x2db590,56,.text,O
 Init__8CScene08RC13_SOpeningInfo,0x2db720,2044,.text,unmatched
-SetupCut2__8CScene08,0x2dbf20,428,.text,unmatched
-SetupCut3__8CScene08,0x2dc0d0,512,.text,unmatched
+SetupCut2__8CScene08,0x2dbf20,428,.text,O
+SetupCut3__8CScene08,0x2dc0d0,512,.text,O
 SetupCut4__8CScene08,0x2dc2d0,372,.text,unmatched
-SetupCut5__8CScene08,0x2dc448,416,.text,unmatched
+SetupCut5__8CScene08,0x2dc448,416,.text,O
 SetupCut6__8CScene08,0x2dc5e8,372,.text,unmatched
 Finish__8CScene08,0x2dc760,168,.text,O
 Update__8CScene08,0x2dc808,612,.text,O
@@ -2164,7 +2164,7 @@ CreateFromData__10CClothDataPUI80i,0x2e4a30,32,.text,O
 CreateFlagData__10CClothDataiiffib,0x2e4a50,1420,.text,unmatched
 Create__10CClothDataPUI80i,0x2e4fe0,420,.text,O
 GetCurrentFixedVertex__C10CClothDataRC13CBaseModelObjR9CVector3NT2b,0x2e5188,1208,.text,unmatched
-SetTextureID__10CClothDataUi,0x2e5640,68,.text,unmatched
+SetTextureID__10CClothDataUi,0x2e5640,68,.text,O
 __9CClothObjRC10CClothDataPC13CBaseModelObjf,0x2e5688,1516,.text,unmatched
 _$_9CClothObj,0x2e5c78,572,.text,unmatched
 InitCollisionObjects__9CClothObj,0x2e5eb8,152,.text,O
@@ -2326,8 +2326,8 @@ _$_13CM2TexManager,0x2ee9b8,24,.text,O
 __13CM2TexManager,0x2ee9d0,140,.text,O
 __tf13CM2TexManager,0x2eea60,76,.text,O
 __Q28CTexture7SRegEnv,0x2eeab0,16,.text,O
-g_CheckClip__FPf,0x2eebd0,116,.text,unmatched
-g_GetZeroMatrix__FG7CMatrix,0x2eec48,76,.text,unmatched
+g_CheckClip__FPf,0x2eebd0,116,.text,O
+g_GetZeroMatrix__FG7CMatrix,0x2eec48,76,.text,O
 g_MakeParticlePacketCNT__FPUiG7CMatrixPUc,0x2eec98,164,.text,unmatched
 g_MakeParticleDataPacketCNT__FPUiPA3_fT1,0x2eed40,316,.text,unmatched
 g_InitPCRTC__FP10sceGsDBuff,0x2eee80,152,.text,unmatched
@@ -2520,11 +2520,11 @@ GetTexInfo__8CTexture,0x2fa018,12,.text,O
 Trace__FPCce,0x2fa0d0,56,.text,O
 EnableAlphaBlend__2PUPUi,0x2fa180,40,.text,O
 EnableAlphaBlend__2PUPUiUc,0x2fa1a8,68,.text,O
-DisableAlphaBlend__2PUPUi,0x2fa1f0,52,.text,unmatched
+DisableAlphaBlend__2PUPUi,0x2fa1f0,52,.text,O
 DisableZBuffer__2PUPUi,0x2fa228,40,.text,O
-SetupShadow__2PUPUi,0x2fa250,52,.text,unmatched
+SetupShadow__2PUPUi,0x2fa250,52,.text,O
 SetupDefaultDTHE__2PUPUi,0x2fa288,40,.text,O
-SetupFogColor__2PUPUiUcUcUc,0x2fa2b0,108,.text,unmatched
+SetupFogColor__2PUPUiUcUcUc,0x2fa2b0,108,.text,O
 _GLOBAL_$I$_2PU$g_enableAlphaEnv,0x2fa320,604,.text,unmatched
 AddChunk__Q22PU19SVifEnableAlphaEnv2PUiUc,0x2fa580,220,.text,O
 Read__10CSdfReaderPCc,0x2fa660,116,.text,O
