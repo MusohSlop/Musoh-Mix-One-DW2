@@ -2295,7 +2295,7 @@ __tf9CHorseObj,0x2ec968,80,.text,O
 Update__9CHumanObj,0x2ecb10,804,.text,unmatched
 AttachHorse__9CHumanObjP9CHorseObj,0x2ece38,20,.text,O
 AttachCloth__9CHumanObjP9CClothObj,0x2ece50,28,.text,O
-AddChunkNormalPacket__9CHumanObjPUiP15CTextureManager,0x2ece70,212,.text,unmatched
+AddChunkNormalPacket__9CHumanObjPUiP15CTextureManager,0x2ece70,212,.text,O
 AddChunkShadowPacket__9CHumanObjPUiPA3_f,0x2ecf48,148,.text,O
 AddChunkAlphaPacket__9CHumanObjPUiP15CTextureManager,0x2ecfe0,8,.text,O
 GetClothNum__C9CHumanObj,0x2ed120,8,.text,O
@@ -2358,7 +2358,7 @@ ReadFromSDF__13CSceneManagerPCc,0x2f1a18,72,.text,O
 CreateFromSdfReader__13CSceneManager,0x2f1a60,520,.text,O
 Update__13CSceneManager,0x2f1c68,128,.text,O
 RenderSceneSetup__13CSceneManagerPUi,0x2f1ce8,496,.text,unmatched
-RenderScene__13CSceneManagerPUi,0x2f1ed8,364,.text,unmatched
+RenderScene__13CSceneManagerPUi,0x2f1ed8,364,.text,O
 SetParallelLight__13CSceneManager,0x2f2048,12,.text,O
 SetPointLight__13CSceneManager,0x2f2058,16,.text,O
 Clear__13CSceneManager,0x2f2068,220,.text,O
@@ -2450,7 +2450,7 @@ SetMotion__13CBaseModelObjP11CMotionData,0x2f6f68,20,.text,O
 GetMotionData__13CBaseModelObj,0x2f6f80,8,.text,O
 GetModelData__13CBaseModelObj,0x2f6f88,8,.text,O
 _$_13CBaseModelObj,0x2f6fa8,120,.text,O
-__13CBaseModelObjP10CModelDataP11CMotionDatai,0x2f7020,536,.text,unmatched
+__13CBaseModelObjP10CModelDataP11CMotionDatai,0x2f7020,536,.text,O
 __tf13CBaseModelObj,0x2f7238,76,.text,O
 SetTextureID__13CFixModelObj2i,0x2f7288,8,.text,O
 _$_13CFixModelObj2,0x2f7290,20,.text,O
