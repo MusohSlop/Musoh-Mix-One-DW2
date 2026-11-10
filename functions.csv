@@ -1039,7 +1039,7 @@ kSndWrapFlush,0x260910,96,.text,O
 kSndWrapSetMasterVolume,0x260970,36,.text,O
 LoadBankData,0x260998,1080,.text,unmatched
 LoadBankSet,0x260dd0,188,.text,O
-msSeOnId,0x260e90,404,.text,unmatched
+msSeOnId,0x260e90,404,.text,O
 msSeOff,0x261028,164,.text,O
 msVoiceOff,0x2610d0,168,.text,unmatched
 msSeOnIdEnv,0x261178,100,.text,O
@@ -1284,7 +1284,7 @@ MMcMkDirSub,0x28ac20,676,.text,unmatched
 MMcOpenSub,0x28aec8,676,.text,unmatched
 MMcCardChk,0x28b170,512,.text,unmatched
 MMcFormatInp,0x28b370,292,.text,O
-MMcFormat,0x28b498,408,.text,unmatched
+MMcFormat,0x28b498,408,.text,O
 MMcCreateInp,0x28b630,292,.text,O
 MMcSaveInp,0x28b758,292,.text,O
 MMcLoadInp,0x28b880,284,.text,O
@@ -1336,7 +1336,7 @@ InpYNPutFadeIn,0x28e290,668,.text,unmatched
 InpYNPutFadeOut,0x28e530,424,.text,unmatched
 InpYNPutAnimeShinpuku,0x28e6d8,372,.text,unmatched
 InpYNPutAnimeBrink,0x28e850,324,.text,O
-InpYNPut,0x28e998,476,.text,unmatched
+InpYNPut,0x28e998,476,.text,O
 InpYNInput,0x28eb78,512,.text,unmatched
 InpYNVifTrans,0x28ed78,292,.text,O
 InpYNExit,0x28eea0,8,.text,O
@@ -2221,7 +2221,7 @@ _$_16CCollisionObject,0x2e92c8,36,.text,O
 __tf16CCollisionObject,0x2e92f0,60,.text,O
 ZeroClear__9CVector3N,0x2e9330,20,.text,O
 _$_9CVector3N,0x2e9348,8,.text,O
-Inverse__7CMatrix,0x2e93e8,392,.text,unmatched
+Inverse__7CMatrix,0x2e93e8,392,.text,O
 __aml__7CMatrixRC7CMatrix,0x2e9588,8,.text,O
 __ami__7CVectorRC7CVector,0x2e9598,12,.text,O
 __apl__7CVectorRC7CVector,0x2e95a8,12,.text,O
