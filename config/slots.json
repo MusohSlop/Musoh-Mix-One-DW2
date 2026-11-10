@@ -16,7 +16,15 @@
     "B": {
       "agent_task": "binary_inventory",
       "start_inclusive": "0x230000",
-      "end_exclusive": "0x260000"
+      "end_exclusive": "0x260000",
+      "excluded_ranges": [
+        {
+          "start_inclusive": "0x240000",
+          "end_exclusive": "0x248000",
+          "owner": "F",
+          "selection": "Fresh-only handoff; historical B exact/tried/source definitions remain excluded."
+        }
+      ]
     },
     "C": {
       "agent_task": "disc_extract",
@@ -100,6 +108,11 @@
           "start_inclusive": "0x2e8000",
           "end_exclusive": "0x2f0000",
           "symbols": "Fresh-only old E game/model routines; E confirmed no active target. Skip all historical exact/tried claims and definitions."
+        },
+        {
+          "start_inclusive": "0x240000",
+          "end_exclusive": "0x248000",
+          "symbols": "Fresh game effects after explicit B handoff; skip all B historical exact/tried claims and source definitions."
         }
       ]
     }
