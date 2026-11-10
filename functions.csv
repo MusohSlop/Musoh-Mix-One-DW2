@@ -344,7 +344,7 @@ get_locus_id,0x21d098,324,.text,unmatched
 set_unit_kind,0x21d1e0,240,.text,O
 set_to_unit_group,0x21d2d0,2664,.text,unmatched
 default_data_revision,0x21dd38,632,.text,unmatched
-set_army_data,0x21dfb0,892,.text,unmatched
+set_army_data,0x21dfb0,892,.text,O
 init_comalgo,0x21e330,2176,.text,unmatched
 get_move_target,0x21ebb0,1324,.text,unmatched
 check_contact_group,0x21f0e0,600,.text,unmatched
@@ -542,10 +542,10 @@ move_to_target_org,0x233830,900,.text,unmatched
 check_contact_unit,0x233bb8,920,.text,unmatched
 rotate_to_target_cavarly,0x233f50,604,.text,unmatched
 battle_algo_unit_renkei,0x2341b0,1236,.text,unmatched
-check_battle_guard,0x234688,860,.text,unmatched
+check_battle_guard,0x234688,860,.text,O
 check_jump_attack,0x2349e8,512,.text,unmatched
-battle_algo_unit_range1_attack,0x234be8,540,.text,unmatched
-battle_algo_unit_range1,0x234e08,544,.text,unmatched
+battle_algo_unit_range1_attack,0x234be8,540,.text,O
+battle_algo_unit_range1,0x234e08,544,.text,O
 battle_algo_unit_range1_cavarly_attack,0x235028,904,.text,unmatched
 battle_algo_unit_range1_archer,0x2353b0,460,.text,unmatched
 battle_algo_unit_range_over_cavarly,0x235580,224,.text,unmatched
@@ -564,7 +564,7 @@ common_algo_battle2_unit,0x238190,1440,.text,unmatched
 leader_algo_retreat_unit,0x238730,972,.text,unmatched
 leader_algo_evacuate_unit,0x238b00,792,.text,unmatched
 leader_change,0x238e18,604,.text,unmatched
-leader_algo,0x239078,876,.text,unmatched
+leader_algo,0x239078,876,.text,O
 slave_algo,0x2393e8,752,.text,unmatched
 dismount_horse,0x2396d8,16,.text,O
 stop_cavarly,0x2396e8,500,.text,unmatched
@@ -1115,7 +1115,7 @@ scenario_sekiheki_go,0x26df18,5328,.text,unmatched
 scenario_sekiheki_gi,0x26f3e8,2412,.text,unmatched
 scenario_gappi_go,0x26fd58,4676,.text,unmatched
 scenario_gappi_gi,0x270fa0,3432,.text,unmatched
-scenario_iryou_go,0x271d08,4408,.text,unmatched
+scenario_iryou_go,0x271d08,4408,.text,O
 scenario_iryou_shoku,0x272e40,4824,.text,unmatched
 scenario_gojougen_shoku,0x274118,4328,.text,unmatched
 scenario_gojougen_gi,0x275200,3076,.text,unmatched
