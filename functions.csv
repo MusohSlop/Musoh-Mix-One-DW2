@@ -799,7 +799,7 @@ clear_part_convP,0x24d198,20,.text,O
 converge_vu1_part_cont,0x24d1b0,952,.text,unmatched
 init_converge_id,0x24d568,64,.text,unmatched
 send_matrix_setup,0x24d5a8,248,.text,O
-SetBlurLen,0x24d6a0,32,.text,unmatched
+SetBlurLen,0x24d6a0,32,.text,O
 init_common_vu1_part,0x24d6c0,324,.text,O
 check_conv_id,0x24d808,28,.text,O
 set_conv_goal,0x24d828,40,.text,unmatched
@@ -1439,9 +1439,9 @@ InitFragment,0x29a800,100,.text,unmatched
 SetFragment,0x29a868,380,.text,unmatched
 SetBobjBroken,0x29a9e8,32,.text,O
 LinkMobjList,0x29aa08,52,.text,unmatched
-SetRevolvingDoorCW,0x29aa40,36,.text,unmatched
-SetRevolvingDoorCC,0x29aa68,36,.text,unmatched
-SetSlidingDoorH,0x29aa90,40,.text,unmatched
+SetRevolvingDoorCW,0x29aa40,36,.text,O
+SetRevolvingDoorCC,0x29aa68,36,.text,O
+SetSlidingDoorH,0x29aa90,40,.text,O
 SetSlidingDoorV,0x29aab8,132,.text,O
 SetBridge,0x29ab40,120,.text,O
 SetUpDownMobj,0x29abb8,248,.text,unmatched
@@ -1717,8 +1717,8 @@ g_IsStgEfctEvent,0x2b5d18,8,.text,O
 g_EndStageEffectWeather,0x2b5d20,72,.text,unmatched
 SetEvSandSmoke1,0x2b5d68,348,.text,unmatched
 UpdateEvBlast,0x2b5ec8,240,.text,unmatched
-ReadFaceMotion,0x2b5fb8,52,.text,unmatched
-ReadFaceMotionNB,0x2b5ff0,56,.text,unmatched
+ReadFaceMotion,0x2b5fb8,52,.text,O
+ReadFaceMotionNB,0x2b5ff0,56,.text,O
 InitFaceAnim,0x2b6028,368,.text,unmatched
 SetMotionFace,0x2b6198,44,.text,O
 SetFaceSchedule,0x2b61c8,16,.text,O
@@ -1789,7 +1789,7 @@ KCNT_DrawCombo,0x2bea30,1428,.text,unmatched
 KCNT_InitCount,0x2befc8,352,.text,unmatched
 KCNT_MoveCount,0x2bf128,144,.text,O
 KCNT_SetCombo,0x2bf1b8,12,.text,O
-KCNT_MoveCombo,0x2bf1c8,48,.text,unmatched
+KCNT_MoveCombo,0x2bf1c8,48,.text,O
 GDISP_DrawMorale,0x2bf1f8,112,.text,unmatched
 GDISP_InitPlayer,0x2bf268,840,.text,unmatched
 GDISP_MovePlayer,0x2bf5b0,504,.text,O
@@ -1884,7 +1884,7 @@ __dl__10CClothDataPv,0x2c8ec8,8,.text,O
 Delete__10CClothData,0x2c8ed0,40,.text,O
 SetAmbientColor__13CLightManagerfff,0x2c8ef8,16,.text,O
 SetLightColor__13CLightManagerifff,0x2c8f08,28,.text,O
-SetLightDirection__13CLightManagerifff,0x2c8f28,44,.text,unmatched
+SetLightDirection__13CLightManagerifff,0x2c8f28,44,.text,O
 SetFog__7CCameraffUc,0x2c8f58,248,.text,unmatched
 _$_7CCamera,0x2c9050,36,.text,O
 __tf7CCamera,0x2c9078,60,.text,O
@@ -2180,7 +2180,7 @@ CreateCollisionObject__16CCollisionObjectRC17SCollisionObjData,0x2e7aa0,336,.tex
 Initialize__16CCollisionObject,0x2e7bf0,496,.text,O
 Initialize__16CCollisionObjectRC13CBaseModelObjUi,0x2e7de0,656,.text,unmatched
 SetNextFrame__16CCollisionObjectRC13CBaseModelObji,0x2e8070,56,.text,O
-Tick__16CCollisionObject,0x2e80a8,584,.text,unmatched
+Tick__16CCollisionObject,0x2e80a8,584,.text,O
 CorrectScale__24CCylinderCollisionObjectf,0x2e82f0,276,.text,unmatched
 CheckConsistencyInInitialState__24CCylinderCollisionObjectR7CVector,0x2e8408,540,.text,O
 CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f,0x2e8628,1260,.text,unmatched
@@ -2299,7 +2299,7 @@ AddChunkNormalPacket__9CHumanObjPUiP15CTextureManager,0x2ece70,212,.text,unmatch
 AddChunkShadowPacket__9CHumanObjPUiPA3_f,0x2ecf48,148,.text,O
 AddChunkAlphaPacket__9CHumanObjPUiP15CTextureManager,0x2ecfe0,8,.text,O
 GetClothNum__C9CHumanObj,0x2ed120,8,.text,O
-ResetCloth__9CHumanObj,0x2ed128,60,.text,unmatched
+ResetCloth__9CHumanObj,0x2ed128,60,.text,O
 ActivateCloth__9CHumanObjb,0x2ed168,116,.text,O
 DetachCloth__9CHumanObj,0x2ed1e0,8,.text,O
 GetMotionInfo2__9CHumanObj,0x2ed1e8,8,.text,O
@@ -2348,7 +2348,7 @@ AddChunkNormalPacket__2CSPUiP9CModelObj,0x2f0dd8,52,.text,O
 AddChunkNormalPacket__2CSPUiP12CFixModelObj,0x2f0e10,52,.text,O
 AddChunkAlphaPacket__2CSPUiP12CFixModelObj,0x2f0e48,52,.text,O
 _GLOBAL_$I$_2CS$g_matL2C,0x2f1050,376,.text,O
-Reset__Q22CS13SNodeArraySet,0x2f11c8,28,.text,unmatched
+Reset__Q22CS13SNodeArraySet,0x2f11c8,28,.text,O
 __13CSceneManager,0x2f1360,40,.text,unmatched
 _$_13CSceneManager,0x2f1388,88,.text,O
 Create__13CSceneManagerss,0x2f13e0,1028,.text,unmatched
