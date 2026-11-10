@@ -1179,12 +1179,12 @@ ORecordKPuts,0x27d578,1212,.text,unmatched
 OptionRecordsInit,0x27da38,828,.text,unmatched
 OptionRecordEnd,0x27dd78,736,.text,unmatched
 OptionRecordCommonPut,0x27e058,1196,.text,unmatched
-OptionRecordInput,0x27e508,424,.text,unmatched
+OptionRecordInput,0x27e508,424,.text,O
 OptionRecordsLoop,0x27e6b0,728,.text,unmatched
 OptionScreenAdjustInit,0x27e988,1164,.text,unmatched
 OptionScreenAdjustEnd,0x27ee18,1008,.text,unmatched
 OptionScreenAdjustCommonPut,0x27f208,36,.text,O
-OptionScreenAdjustInput,0x27f230,548,.text,unmatched
+OptionScreenAdjustInput,0x27f230,548,.text,O
 OptionScreenAdjustLoop,0x27f458,264,.text,unmatched
 MakeFixOpeningInfo,0x27f560,412,.text,O
 od_edit_chk,0x27f700,592,.text,O
@@ -1203,7 +1203,7 @@ OptionEditPlayLoop,0x281428,1112,.text,unmatched
 scene_move,0x281880,584,.text,O
 possel_move,0x281ac8,436,.text,O
 chrsel_move,0x281c80,248,.text,O
-OptionOpEdInput,0x281d78,1084,.text,unmatched
+OptionOpEdInput,0x281d78,1084,.text,O
 OptionOpEdInit,0x2821b8,1512,.text,unmatched
 OptionOpEdEnd,0x2827a0,1176,.text,unmatched
 OptionOpEdLoop,0x282c38,336,.text,unmatched
