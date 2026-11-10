@@ -41,6 +41,11 @@
           "start_inclusive": "0x200000",
           "end_exclusive": "0x210000",
           "symbols": "Fresh primary input/TIM2/transfer routines after explicit A handoff; skip historical exact/tried and source definitions."
+        },
+        {
+          "start_inclusive": "0x290000",
+          "end_exclusive": "0x298000",
+          "symbols": "Fresh ending/selection routines after E confirmed inactive; skip all historical E/D exact/tried/source definitions."
         }
       ]
     },
@@ -83,7 +88,15 @@
           "symbols": "Fresh game functions through1200B after D handoff; skip historical D sources/claims."
         }
       ],
-      "selection": "Active [290000,2c0000); historical primary handed fresh-only to D/F. Existing E units remain owned."
+      "selection": "Active [290000,2c0000); historical primary handed fresh-only to D/F. Existing E units remain owned.",
+      "excluded_ranges": [
+        {
+          "start_inclusive": "0x290000",
+          "end_exclusive": "0x298000",
+          "owner": "C",
+          "selection": "Fresh-only ending/selection handoff, historical E units preserved."
+        }
+      ]
     },
     "F": {
       "agent_task": "toolchain",
