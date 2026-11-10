@@ -133,6 +133,9 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
             if info>>8>=len(syms):raise RelocationError('relocation symbol index out of range')
             if offset>=obj.sections[sec[7]][5] and info&255:raise RelocationError('relocation offset beyond target section')
         if sec[7]!=candidate['section']:continue
+        # Some EE assemblers emit an empty SHT_RELA alongside SHT_REL.
+        # Its metadata was validated above; there are no addends to apply.
+        if not raw:continue
         if sec[1]!=9:raise RelocationError('RELA relocations are not supported; requires MIPS REL')
         # MIPS REL pairs HI16 with the next same-symbol LO16 in relocation
         # table order, even when that LO16 lies in another function. GAS can
