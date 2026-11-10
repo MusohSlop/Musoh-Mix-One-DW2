@@ -42,6 +42,13 @@
             "0x25c8a8"
           ],
           "symbols": "Explicit B handoff: KPutsInitSub exact, KPutsVifTrans capped, KPrintf active."
+        },
+        {
+          "addresses": [
+            "0x298120",
+            "0x29bc80"
+          ],
+          "symbols": "Fresh E-authorized InitWeaponModel and _EventRunArcUnit."
         }
       ]
     },
@@ -118,6 +125,10 @@
             "0x27c0e0"
           ],
           "symbols": "Fresh OptionEditInit844 and OptionEditEnd868 explicitly transferred from C."
+        },
+        {
+          "addresses": [],
+          "symbols": "Fresh C-authorized OptionAnimeBackElastic1152 and OptionMainInput1296."
         }
       ]
     },
@@ -150,6 +161,12 @@
           "owner": "C",
           "selection": "Fresh-only ending/selection handoff, historical E units preserved."
         }
+      ],
+      "excluded_addresses": [
+        "0x298120",
+        "0x29bc80",
+        "0x29e900",
+        "0x29f408"
       ]
     },
     "F": {
@@ -198,6 +215,13 @@
           "start_inclusive": "0x2c8000",
           "end_exclusive": "0x2d4800",
           "symbols": "Fresh native game/scene methods after explicit A handoff; skip all historical A/D/E/root exact/tried/source definitions."
+        },
+        {
+          "addresses": [
+            "0x29e900",
+            "0x29f408"
+          ],
+          "symbols": "Fresh E-authorized g_EventInitCinemaScope and g_EventMoveShip."
         }
       ]
     }
