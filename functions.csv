@@ -653,7 +653,7 @@ effect_tsubazeri_part,0x244670,104,.text,O
 effect_tsubazeri_part_light,0x2446d8,136,.text,O
 rambu_poli,0x244760,176,.text,O
 set_effect_rambu,0x244810,908,.text,unmatched
-set_effect_rambu_light,0x244ba0,520,.text,unmatched
+set_effect_rambu_light,0x244ba0,520,.text,O
 effect_rambu_part,0x244da8,8,.text,O
 effect_charge_part,0x244db0,40,.text,O
 effect_charge,0x244dd8,8,.text,O
