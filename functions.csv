@@ -1100,7 +1100,7 @@ set_situation_kill_fifty,0x2657f8,1512,.text,unmatched
 set_situation_begin_battle,0x265de0,1192,.text,O
 army_leader_dead_check_and_mes,0x266288,888,.text,unmatched
 player_isolation_check_and_mes,0x266600,908,.text,unmatched
-scenario_open_door,0x266990,1036,.text,unmatched
+scenario_open_door,0x266990,1036,.text,O
 scenario_open_door_init,0x266da0,312,.text,unmatched
 scenario_meet_dead,0x266ed8,492,.text,O
 scenario_koukin_allies,0x2670c8,2580,.text,unmatched
@@ -1243,7 +1243,7 @@ ItemResultKADA,0x286138,80,.text,O
 ItemResultSERVICE_UP,0x286188,32,.text,O
 SetItemResult,0x2861a8,84,.text,O
 MoveItem,0x286200,580,.text,unmatched
-disp_item_shadow,0x286448,372,.text,unmatched
+disp_item_shadow,0x286448,372,.text,O
 DrawItem,0x2865c0,596,.text,unmatched
 InitItemResult,0x286818,44,.text,unmatched
 RenewItemResult,0x286848,92,.text,O
@@ -1284,7 +1284,7 @@ MMcMkDirSub,0x28ac20,676,.text,unmatched
 MMcOpenSub,0x28aec8,676,.text,unmatched
 MMcCardChk,0x28b170,512,.text,unmatched
 MMcFormatInp,0x28b370,292,.text,O
-MMcFormat,0x28b498,408,.text,O
+MMcFormat,0x28b498,408,.text,unmatched
 MMcCreateInp,0x28b630,292,.text,O
 MMcSaveInp,0x28b758,292,.text,O
 MMcLoadInp,0x28b880,284,.text,O
@@ -2182,7 +2182,7 @@ Initialize__16CCollisionObjectRC13CBaseModelObjUi,0x2e7de0,656,.text,unmatched
 SetNextFrame__16CCollisionObjectRC13CBaseModelObji,0x2e8070,56,.text,O
 Tick__16CCollisionObject,0x2e80a8,584,.text,unmatched
 CorrectScale__24CCylinderCollisionObjectf,0x2e82f0,276,.text,unmatched
-CheckConsistencyInInitialState__24CCylinderCollisionObjectR7CVector,0x2e8408,540,.text,unmatched
+CheckConsistencyInInitialState__24CCylinderCollisionObjectR7CVector,0x2e8408,540,.text,O
 CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f,0x2e8628,1260,.text,unmatched
 vu0LoadMatrix__16CCollisionObject,0x2e8b18,132,.text,unmatched
 _$_Q22CUt9CPtrArray2Z16CCollisionObjecti4096,0x2e8cd8,80,.text,O
