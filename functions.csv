@@ -406,10 +406,10 @@ event_flag_off,0x2269d8,40,.text,O
 vertex_param_set,0x226a00,84,.text,O
 init_stage_anim,0x226a58,8,.text,O
 init_texture_anim,0x226a60,120,.text,unmatched
-init_pointer2elements,0x226ad8,152,.text,unmatched
+init_pointer2elements,0x226ad8,152,.text,O
 anim_move_texture,0x226b70,72,.text,O
 anim_move_vertex,0x226bb8,144,.text,O
-renew_water_anim,0x226c48,196,.text,unmatched
+renew_water_anim,0x226c48,196,.text,O
 anim_move_water,0x226d10,216,.text,O
 set_stage_draw_env,0x226de8,508,.text,O
 draw_one_cell,0x226fe8,988,.text,unmatched
@@ -665,7 +665,7 @@ init_fire,0x245238,204,.text,O
 init_smoke,0x245308,256,.text,O
 init_smoke_loop,0x245408,212,.text,O
 init_markpoint,0x2454e0,264,.text,unmatched
-sheetRotTransPers,0x2455e8,212,.text,unmatched
+sheetRotTransPers,0x2455e8,212,.text,O
 effect_hit,0x2456c0,300,.text,unmatched
 effect_hit_light,0x2457f0,300,.text,unmatched
 effect_rambu,0x245920,88,.text,unmatched
@@ -676,11 +676,11 @@ effect_charge_converge_bow,0x245ac0,116,.text,O
 effect_rambu_color,0x245b38,116,.text,unmatched
 effect_rambu_light_color,0x245bb0,116,.text,unmatched
 effect_miyasp_test,0x245c28,8,.text,O
-set_fog_sheet_obj,0x245c30,64,.text,unmatched
+set_fog_sheet_obj,0x245c30,64,.text,O
 getSheetGiftag,0x245c70,32,.text,O
 SHEET_VERTEXsetRGBA,0x245c90,68,.text,O
 SHEET_VERTEXsetAlpha,0x245cd8,64,.text,O
-SHEET_VERTEXsetXYZ,0x245d18,32,.text,unmatched
+SHEET_VERTEXsetXYZ,0x245d18,32,.text,O
 SHEET_VERTEXsetXYZF,0x245d38,52,.text,O
 SHEET_VERTEXsetSTQ,0x245d70,64,.text,O
 SetThunderPos,0x245db0,336,.text,unmatched
@@ -722,7 +722,7 @@ TransMatrix,0x247bc8,12,.text,O
 init_vu0_regs,0x247bd8,472,.text,unmatched
 RotMatrixYZX,0x247db0,204,.text,unmatched
 RotMatrix,0x247e80,204,.text,unmatched
-ScaleMatrix,0x247f50,76,.text,unmatched
+ScaleMatrix,0x247f50,76,.text,O
 OpenFobjectFile,0x247fa0,288,.text,O
 FreeFobject,0x2480c0,28,.text,O
 SetFobject,0x2480e0,628,.text,unmatched
@@ -746,9 +746,9 @@ NewVertexHeader,0x249288,92,.text,O
 NewFobjHeader,0x2492e8,96,.text,O
 NewPolyBlock,0x249348,36,.text,O
 LinkVertex,0x249370,252,.text,unmatched
-LinkFobj,0x249470,252,.text,unmatched
+LinkFobj,0x249470,252,.text,O
 LinkPolyBlock,0x249570,64,.text,unmatched
-SetMinMax,0x2495b0,84,.text,unmatched
+SetMinMax,0x2495b0,84,.text,O
 InitLine,0x249608,104,.text,unmatched
 NewLineHeader,0x249670,36,.text,O
 LinkLine,0x249698,68,.text,O
@@ -765,7 +765,7 @@ make_approx_func,0x2499d0,416,.text,unmatched
 InitTraceData,0x249b70,332,.text,unmatched
 InitLocusData,0x249cc0,1036,.text,unmatched
 set_locus_tex_on,0x24a0d0,328,.text,O
-TraceVector,0x24a218,500,.text,unmatched
+TraceVector,0x24a218,500,.text,O
 DrawLocus,0x24a410,396,.text,unmatched
 SetWeaponLocus,0x24a5a0,760,.text,unmatched
 getValue,0x24a898,56,.text,O
@@ -824,7 +824,7 @@ SearchPolyBlock,0x250cc0,172,.text,O
 CalcCrossPoint,0x250d70,140,.text,unmatched
 CheckInFobj,0x250e00,204,.text,unmatched
 CheckInLineBoxs,0x250ed0,132,.text,O
-CheckInLineBox,0x250f58,96,.text,unmatched
+CheckInLineBox,0x250f58,96,.text,O
 SearchCobj,0x250fb8,320,.text,unmatched
 CheckInBox,0x2510f8,136,.text,O
 CalcHeightCobj,0x251180,280,.text,unmatched
@@ -1055,7 +1055,7 @@ PauseSeAreaEnv,0x262478,216,.text,O
 kSndWrapSetOutputMode,0x262550,112,.text,O
 msSeOn,0x2625c0,360,.text,O
 msVoiceOn,0x262728,296,.text,O
-msSeSetVolume,0x262850,200,.text,unmatched
+msSeSetVolume,0x262850,200,.text,O
 msSeAllOff,0x262918,268,.text,unmatched
 msSeOffId,0x262a28,132,.text,unmatched
 msSeModifyId,0x262ab0,236,.text,O
@@ -1791,7 +1791,7 @@ KCNT_MoveCount,0x2bf128,144,.text,O
 KCNT_SetCombo,0x2bf1b8,12,.text,O
 KCNT_MoveCombo,0x2bf1c8,48,.text,O
 GDISP_DrawMorale,0x2bf1f8,112,.text,unmatched
-GDISP_InitPlayer,0x2bf268,840,.text,unmatched
+GDISP_InitPlayer,0x2bf268,840,.text,O
 GDISP_MovePlayer,0x2bf5b0,504,.text,O
 GDISP_DrawPlayer,0x2bf7a8,1344,.text,unmatched
 GDISP_InitEnemy,0x2bfce8,520,.text,unmatched
@@ -2193,7 +2193,7 @@ GetParentObjPtr__C9CClothObj,0x2e8db0,8,.text,O
 IsActive__C9CClothObj,0x2e8db8,16,.text,O
 Reset__9CClothObj,0x2e8dc8,20,.text,O
 PutTo__9CClothObjP13CBaseModelObj,0x2e8de0,24,.text,O
-GetLocalToWorldMatrix__C9CClothObjR7CMatrix,0x2e8df8,156,.text,unmatched
+GetLocalToWorldMatrix__C9CClothObjR7CMatrix,0x2e8df8,156,.text,O
 IsNormalFixed__C9CClothObjUi,0x2e8e98,28,.text,O
 IsVertexFixed__C9CClothObjUi,0x2e8eb8,24,.text,O
 GetVelocity__C9CClothObjUi,0x2e8ed0,24,.text,O
