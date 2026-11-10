@@ -1461,7 +1461,7 @@ SetFragPotTable,0x29b1a8,28,.text,O
 GetFreeFragRockTable,0x29b1c8,156,.text,O
 CheckFragRockTable,0x29b268,20,.text,O
 SetFragRockTable,0x29b280,28,.text,O
-SetTableState,0x29b2a0,108,.text,unmatched
+SetTableState,0x29b2a0,108,.text,O
 checkFreeSeId,0x29b310,60,.text,O
 calcFreeSeId,0x29b350,52,.text,O
 g_ReadEventCommonData,0x29b388,392,.text,O
@@ -1517,7 +1517,7 @@ g_EventShootArrowTarget,0x29f2f0,280,.text,unmatched
 g_EventMoveShip,0x29f408,264,.text,unmatched
 g_EventFireShip,0x29f510,184,.text,O
 g_EventShowObject,0x29f5c8,180,.text,O
-g_EventSoundSeData,0x29f680,152,.text,unmatched
+g_EventSoundSeData,0x29f680,152,.text,O
 g_EventSoundFadeSet,0x29f718,116,.text,O
 g_EventSoundStopID,0x29f790,116,.text,O
 g_EventChangeLight,0x29f808,272,.text,O
@@ -1811,7 +1811,7 @@ IMES_InitInfo,0x2c1470,404,.text,O
 IMES_DrawInfo,0x2c1608,1816,.text,unmatched
 IMES_SetInfo,0x2c1d20,76,.text,O
 IMES_MoveInfo,0x2c1d70,124,.text,O
-SMES_ReadStageData,0x2c1df0,236,.text,unmatched
+SMES_ReadStageData,0x2c1df0,236,.text,O
 SMES_InitStage,0x2c1ee0,340,.text,unmatched
 SMES_DrawStage,0x2c2038,176,.text,unmatched
 SMES_ActInMess,0x2c20e8,384,.text,unmatched
@@ -2207,7 +2207,7 @@ SetNormal__9CClothObjUiRC7CVector,0x2e8f88,40,.text,O
 SetPosition__9CClothObjUiRC7CVector,0x2e8fb0,40,.text,O
 GetClothData__C9CClothObj,0x2e8fd8,8,.text,O
 GetVertexNum__C9CClothObj,0x2e8fe0,12,.text,O
-_$_Q29CClothObj10CClothPrim,0x2e8ff0,132,.text,unmatched
+_$_Q29CClothObj10CClothPrim,0x2e8ff0,132,.text,O
 __tf9CClothObj,0x2e9078,76,.text,O
 GetScale__C24CCylinderCollisionObjectUi,0x2e90c8,36,.text,O
 GetRadius__C24CCylinderCollisionObjectUi,0x2e90f0,16,.text,O
