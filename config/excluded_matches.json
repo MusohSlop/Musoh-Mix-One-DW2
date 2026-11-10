@@ -2,5 +2,9 @@
   "0x25f850": {
     "symbol": "KPuts2",
     "reason": "FAKEMATCH: unproven volatile qualifier; raw byte match retained, excluded from accepted progress"
+  },
+  "0x28b498": {
+    "symbol": "MMcFormat",
+    "reason": "Unproven inherited volatile state/result qualifiers after focused callback writer audit; raw byte match retained, excluded from accepted progress"
   }
 }
