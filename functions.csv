@@ -206,9 +206,9 @@ SetLightWithLocal,0x213588,416,.text,unmatched
 set_stage_light,0x213728,564,.text,unmatched
 stage_eff_light_anim,0x213960,444,.text,unmatched
 load_stage_light,0x213b20,232,.text,O
-set_light_color,0x213c08,48,.text,unmatched
+set_light_color,0x213c08,48,.text,O
 get_light_color,0x213c38,28,.text,unmatched
-set_light_vector,0x213c58,56,.text,unmatched
+set_light_vector,0x213c58,56,.text,O
 get_light_vector,0x213c90,28,.text,unmatched
 SetAmbient,0x213cb0,48,.text,O
 GetAmbient,0x213ce0,20,.text,unmatched
@@ -360,8 +360,8 @@ unit_to_group,0x220518,332,.text,O
 move_comalgo,0x220668,1428,.text,unmatched
 end_comalgo,0x220c00,616,.text,unmatched
 get_player_info_adr,0x220e68,20,.text,O
-change_player_attack,0x220e80,88,.text,unmatched
-change_player_deffend,0x220ed8,88,.text,unmatched
+change_player_attack,0x220e80,88,.text,O
+change_player_deffend,0x220ed8,88,.text,O
 change_player_hp,0x220f30,112,.text,unmatched
 change_player_service_point,0x220fa0,100,.text,unmatched
 player_guard_change_hp,0x221008,96,.text,O
@@ -738,12 +738,12 @@ SetULine,0x248cd0,816,.text,unmatched
 OpenAreaSeFile,0x249000,240,.text,O
 FreeAreaSe,0x2490f0,28,.text,O
 OpenWeatherFile,0x249110,216,.text,O
-InitFobject,0x2491e8,88,.text,unmatched
+InitFobject,0x2491e8,88,.text,O
 GetFobjHeap,0x249240,20,.text,O
 GetLineHeap,0x249258,20,.text,O
 GetUlHeap,0x249270,20,.text,O
-NewVertexHeader,0x249288,92,.text,unmatched
-NewFobjHeader,0x2492e8,96,.text,unmatched
+NewVertexHeader,0x249288,92,.text,O
+NewFobjHeader,0x2492e8,96,.text,O
 NewPolyBlock,0x249348,36,.text,O
 LinkVertex,0x249370,252,.text,unmatched
 LinkFobj,0x249470,252,.text,unmatched
@@ -753,7 +753,7 @@ InitLine,0x249608,104,.text,unmatched
 NewLineHeader,0x249670,36,.text,O
 LinkLine,0x249698,68,.text,O
 LinkLineList,0x2496e0,72,.text,unmatched
-OpenFobjectData,0x249728,144,.text,unmatched
+OpenFobjectData,0x249728,144,.text,O
 ResetFobjId,0x2497b8,124,.text,unmatched
 InitULine,0x249838,104,.text,unmatched
 LinkULineList,0x2498a0,72,.text,unmatched
@@ -870,7 +870,7 @@ SetBoundingBox,0x2545f8,580,.text,unmatched
 UpdateCobj,0x254840,568,.text,unmatched
 SetCobjList,0x254a78,464,.text,O
 SetCobj2Others,0x254c48,368,.text,O
-InitCobject,0x254db8,132,.text,unmatched
+InitCobject,0x254db8,132,.text,O
 NewCobject,0x254e40,64,.text,O
 LinkCobj,0x254e80,52,.text,unmatched
 ResetCobjList,0x254eb8,224,.text,O
@@ -1143,7 +1143,7 @@ OptionAnimeCommandMove,0x278360,412,.text,unmatched
 OptionAnimeCommandMsg,0x278500,340,.text,O
 OCommandMsgSetAnime,0x278658,724,.text,unmatched
 OptionSetAnimeCommandFade,0x278930,700,.text,unmatched
-OptionGrpRead,0x278bf0,492,.text,unmatched
+OptionGrpRead,0x278bf0,492,.text,O
 OCommandMsgSetPosMcps2,0x278de0,364,.text,unmatched
 OCommandMsgSetPos,0x278f50,372,.text,unmatched
 OCommandKageMake,0x2790c8,564,.text,unmatched
@@ -1964,7 +1964,7 @@ __6CLocusi,0x2cd908,252,.text,O
 __tf6CLocus,0x2cda08,76,.text,O
 g_SetActiveBuffForEffect__Fii,0x2cdb78,32,.text,O
 SetFrameBuffGSReg__9CEffect2DPUi,0x2cdb98,168,.text,O
-SetFrameBuffTexReg__9CEffect2DPUiUi,0x2cdc40,168,.text,unmatched
+SetFrameBuffTexReg__9CEffect2DPUiUi,0x2cdc40,168,.text,O
 ChangeFrameBuff__9CEffect2DPUiUi,0x2cdce8,116,.text,O
 ResetFrameBuffGSReg__9CEffect2DPUi,0x2cdd60,124,.text,O
 SetFrameBuffSpr__9CEffect2DPUiUiiiiiUiUi,0x2cdde0,512,.text,unmatched
