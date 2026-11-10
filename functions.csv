@@ -71,7 +71,7 @@ SetViewOfUtiai_Spot,0x207938,504,.text,unmatched
 SetViewOfRambu_Spot,0x207b30,1048,.text,unmatched
 SetViewOfFall_Spot,0x207f48,68,.text,O
 SetViewOfKO_Spot,0x207f90,328,.text,unmatched
-pause_camera_cont,0x2080d8,504,.text,unmatched
+pause_camera_cont,0x2080d8,504,.text,O
 DistVector3D,0x2082d0,84,.text,unmatched
 DistVector2D,0x208328,80,.text,unmatched
 normalize_ang,0x208378,160,.text,unmatched
@@ -117,7 +117,7 @@ CheckRangeOfViewXZ_Target,0x2098c0,132,.text,unmatched
 CheckRangeOfViewYZ_Target,0x209948,120,.text,unmatched
 InitCamPos,0x2099c0,172,.text,unmatched
 VsAngOfView,0x209a70,144,.text,O
-VsAngHoseiOfView,0x209b00,60,.text,unmatched
+VsAngHoseiOfView,0x209b00,60,.text,O
 MoveRearOfTarget,0x209b40,644,.text,unmatched
 WaitLoadImage,0x209dc8,12,.text,O
 get_buff_w,0x209dd8,648,.text,O
@@ -1483,7 +1483,7 @@ _EventMeteorAnim,0x29cd78,1372,.text,unmatched
 g_EventExecuteData,0x29d2d8,68,.text,O
 _SetCancelEventSpecial,0x29d320,120,.text,O
 g_ClearEventData,0x29d398,1336,.text,unmatched
-g_EventSetBaseDynamic,0x29d8d0,368,.text,unmatched
+g_EventSetBaseDynamic,0x29d8d0,368,.text,O
 g_EventRunArc,0x29da40,392,.text,unmatched
 g_EventArrowAim,0x29dbc8,240,.text,unmatched
 g_EventShowShip,0x29dcb8,772,.text,unmatched
@@ -1527,7 +1527,7 @@ g_EventStartCinemaScope,0x29f9e0,40,.text,unmatched
 g_ClearEventName,0x29fa08,76,.text,unmatched
 g_EventSetMakeMouth,0x29fa58,104,.text,unmatched
 _EventSetCommonData,0x29fac0,104,.text,unmatched
-g_WinCamSetBaseDynamic,0x29fb28,360,.text,unmatched
+g_WinCamSetBaseDynamic,0x29fb28,360,.text,O
 briefing_se,0x29fc90,52,.text,O
 g_init_SpriTex,0x29fcc8,68,.text,O
 g_init_GourTex,0x29fd10,68,.text,O
@@ -2177,7 +2177,7 @@ AddChunkAlphaPacket__9CClothObjPUiP15CTextureManager,0x2e7480,152,.text,O
 AddChunkShadowPacket__9CClothObjPUiPA3_f,0x2e7518,712,.text,O
 Activate__9CClothObjb,0x2e77e0,700,.text,O
 CreateCollisionObject__16CCollisionObjectRC17SCollisionObjData,0x2e7aa0,336,.text,O
-Initialize__16CCollisionObject,0x2e7bf0,496,.text,unmatched
+Initialize__16CCollisionObject,0x2e7bf0,496,.text,O
 Initialize__16CCollisionObjectRC13CBaseModelObjUi,0x2e7de0,656,.text,unmatched
 SetNextFrame__16CCollisionObjectRC13CBaseModelObji,0x2e8070,56,.text,O
 Tick__16CCollisionObject,0x2e80a8,584,.text,unmatched
