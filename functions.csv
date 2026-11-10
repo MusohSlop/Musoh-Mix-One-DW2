@@ -405,7 +405,7 @@ event_flag_on,0x226960,116,.text,O
 event_flag_off,0x2269d8,40,.text,O
 vertex_param_set,0x226a00,84,.text,O
 init_stage_anim,0x226a58,8,.text,O
-init_texture_anim,0x226a60,120,.text,unmatched
+init_texture_anim,0x226a60,120,.text,O
 init_pointer2elements,0x226ad8,152,.text,O
 anim_move_texture,0x226b70,72,.text,O
 anim_move_vertex,0x226bb8,144,.text,O
@@ -766,7 +766,7 @@ InitTraceData,0x249b70,332,.text,unmatched
 InitLocusData,0x249cc0,1036,.text,unmatched
 set_locus_tex_on,0x24a0d0,328,.text,O
 TraceVector,0x24a218,500,.text,O
-DrawLocus,0x24a410,396,.text,unmatched
+DrawLocus,0x24a410,396,.text,O
 SetWeaponLocus,0x24a5a0,760,.text,unmatched
 getValue,0x24a898,56,.text,O
 MoveLocus,0x24a8d0,308,.text,O
