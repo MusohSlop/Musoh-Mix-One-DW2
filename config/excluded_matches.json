@@ -6,5 +6,9 @@
   "0x28b498": {
     "symbol": "MMcFormat",
     "reason": "Unproven inherited volatile state/result qualifiers after focused callback writer audit; raw byte match retained, excluded from accepted progress"
+  },
+  "0x20dd48": {
+    "symbol": "StopSectorReadList",
+    "reason": "Pending volatile Now/Cnt provenance: SectorReadListCallback is called from wait_vsync; asynchronous sharing not yet established. Frozen raw exact proof retained."
   }
 }
