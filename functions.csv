@@ -555,7 +555,7 @@ set_now_range_archer,0x235808,396,.text,O
 battle_algo_unit,0x235998,2100,.text,unmatched
 battle_algo_unit_cavarly,0x2361d0,1596,.text,unmatched
 battle_algo_unit_archer,0x236810,1092,.text,unmatched
-slave_move_to_form,0x236c58,552,.text,unmatched
+slave_move_to_form,0x236c58,552,.text,O
 leader_algo_normal_unit,0x236e80,1540,.text,unmatched
 leader_algo_spart_move_normal_unit,0x237488,1244,.text,unmatched
 leader_algo_attack_unit,0x237968,856,.text,unmatched
@@ -1393,7 +1393,7 @@ set_end_charsel,0x2973b8,580,.text,unmatched
 draw_charsel,0x297600,484,.text,unmatched
 charsel_fade_loop,0x2977e8,392,.text,O
 stagesel_main_loop,0x297970,472,.text,unmatched
-charsel_main_loop,0x297b48,692,.text,unmatched
+charsel_main_loop,0x297b48,692,.text,O
 charsel_main,0x297e00,420,.text,O
 char_stage_set_for_demo,0x297fa8,24,.text,O
 set_csel_poli,0x297fc0,8,.text,O
@@ -1549,7 +1549,7 @@ get_jh_id,0x2a0f00,352,.text,unmatched
 set_objalpha,0x2a1060,432,.text,unmatched
 set_briefing_model,0x2a1210,868,.text,unmatched
 Bri_init,0x2a1578,7480,.text,unmatched
-set_seigenjikan,0x2a32b0,1472,.text,unmatched
+set_seigenjikan,0x2a32b0,1472,.text,O
 set_menu_VS,0x2a3870,1640,.text,unmatched
 set_menu_moji,0x2a3ed8,1328,.text,O
 set_menu_item_moji,0x2a4408,32,.text,O
@@ -1766,7 +1766,7 @@ stgclear0_draw,0x2ba8b0,544,.text,O
 stgclear1_init,0x2baad0,1440,.text,O
 stgclear1_set,0x2bb070,1180,.text,unmatched
 stgclear1_draw,0x2bb510,212,.text,O
-stgclear2_set_gauge,0x2bb5e8,384,.text,unmatched
+stgclear2_set_gauge,0x2bb5e8,384,.text,O
 stgclear2_set_bu_kai,0x2bb768,220,.text,O
 stgclear2_set_go_param,0x2bb848,388,.text,unmatched
 stgclear2_set_goei,0x2bb9d0,232,.text,unmatched
@@ -1774,7 +1774,7 @@ stgclear2_init,0x2bbab8,1440,.text,O
 stgclear2_set,0x2bc058,876,.text,unmatched
 stgclear2_draw,0x2bc3c8,216,.text,O
 stgclear3_init,0x2bc4a0,1916,.text,unmatched
-stgclear3_set,0x2bcc20,388,.text,unmatched
+stgclear3_set,0x2bcc20,388,.text,O
 stgclear3_draw,0x2bcda8,212,.text,O
 StageClear,0x2bce80,2192,.text,unmatched
 g_StageClear,0x2bd710,64,.text,O
@@ -1997,7 +1997,7 @@ __9CEffect2Di,0x2cf840,136,.text,O
 __tf9CEffect2D,0x2cf8c8,76,.text,O
 SetFadeIn__Fi,0x2cfa30,40,.text,O
 SetFadeOut__Fi,0x2cfa58,40,.text,O
-SetupOpeningTexture__Fv,0x2cfa80,664,.text,unmatched
+SetupOpeningTexture__Fv,0x2cfa80,664,.text,O
 OnHandleVSync__Fi,0x2cfd18,412,.text,unmatched
 CreateLoadingRange__Fv,0x2cfeb8,504,.text,unmatched
 SelectUseData__FRC13_SOpeningInfo,0x2d00b0,4004,.text,unmatched
@@ -2007,10 +2007,10 @@ Update__8CScene00,0x2d2ba8,540,.text,unmatched
 Finish__8CScene00,0x2d2dc8,8,.text,O
 RenderScene__8CScene00PUi,0x2d2dd0,176,.text,unmatched
 ForceBreak__Fv,0x2d2e80,144,.text,O
-_GLOBAL_$D$g_sprite,0x2d30e0,48,.text,unmatched
+_GLOBAL_$D$g_sprite,0x2d30e0,48,.text,O
 _GLOBAL_$I$g_sprite,0x2d3110,552,.text,O
-Init__13SSpritePacket,0x2d3338,120,.text,unmatched
-_$_Q22FU5CFile,0x2d33b0,88,.text,unmatched
+Init__13SSpritePacket,0x2d3338,120,.text,O
+_$_Q22FU5CFile,0x2d33b0,88,.text,O
 __tfQ22FU5CFile,0x2d3408,60,.text,O
 IsInitialized__8CScene00,0x2d3448,16,.text,O
 _$_8CScene00,0x2d3458,20,.text,O
