@@ -1057,7 +1057,7 @@ msSeOn,0x2625c0,360,.text,O
 msVoiceOn,0x262728,296,.text,O
 msSeSetVolume,0x262850,200,.text,O
 msSeAllOff,0x262918,268,.text,unmatched
-msSeOffId,0x262a28,132,.text,unmatched
+msSeOffId,0x262a28,132,.text,O
 msSeModifyId,0x262ab0,236,.text,O
 msSeOnMenu,0x262ba0,200,.text,O
 msSetBgmFading,0x262c68,76,.text,O
@@ -1077,12 +1077,12 @@ kSndWrapBGMswitch,0x2631e0,124,.text,O
 kSndWrapBGMstatus,0x263260,124,.text,O
 FlushSndReq,0x2632e0,92,.text,O
 CalcVolPan,0x263340,444,.text,unmatched
-CheckPosInBox,0x263500,80,.text,unmatched
+CheckPosInBox,0x263500,80,.text,O
 iGetBgmVolume,0x263550,8,.text,O
 iGetMonoral,0x263558,8,.text,O
 kanji_not_disp,0x263560,164,.text,O
 kanji_fade,0x263608,164,.text,O
-init_situation,0x2636b0,120,.text,unmatched
+init_situation,0x2636b0,120,.text,O
 start_event,0x263728,412,.text,unmatched
 scenario_kill_group_one,0x2638c8,164,.text,O
 scenario_kill_group_3_4,0x263970,356,.text,unmatched
@@ -2536,7 +2536,7 @@ GetSectorSize__Q22FU5CFile,0x2fa7d0,36,.text,O
 IsExecuting__Q22FU5CFile,0x2fa7f8,36,.text,O
 ReadB__Q22FU5CFilePvUiUi,0x2fa820,168,.text,O
 Read__Q22FU5CFilePvUiUi,0x2fa8c8,144,.text,O
-Read__2FUPCcPPUI80Pib,0x2fa958,328,.text,unmatched
+Read__2FUPCcPPUI80Pib,0x2fa958,328,.text,O
 Write__2FUPCcPCvi,0x2faaa0,196,.text,O
 OpenW__2FUPCc,0x2fab68,28,.text,O
 Open__2FUPCci,0x2fab88,88,.text,O
