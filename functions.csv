@@ -171,7 +171,7 @@ init_stage_data,0x20e868,116,.text,O
 GameMain,0x20e8e0,764,.text,unmatched
 InitDrawVU1,0x20ebe0,348,.text,O
 draw_model_vu1,0x20ed40,1356,.text,unmatched
-draw_weapon,0x20f290,692,.text,unmatched
+draw_weapon,0x20f290,692,.text,O
 set_effects,0x20f548,1596,.text,unmatched
 disp_shadows,0x20fb88,256,.text,O
 disp_unit,0x20fc88,768,.text,unmatched
@@ -630,7 +630,7 @@ set_LensFlare,0x242880,32,.text,O
 init_LensFlare,0x2428a0,432,.text,unmatched
 init_hex_poli,0x242a50,896,.text,unmatched
 init_LensFlare_Hex,0x242dd0,64,.text,O
-init_sun,0x242e10,692,.text,unmatched
+init_sun,0x242e10,692,.text,O
 init_tsuba,0x2430c8,364,.text,unmatched
 init_charge_part,0x243238,424,.text,unmatched
 init_rambuWA_0,0x2433e0,368,.text,unmatched
@@ -670,7 +670,7 @@ effect_hit,0x2456c0,300,.text,unmatched
 effect_hit_light,0x2457f0,300,.text,unmatched
 effect_rambu,0x245920,88,.text,unmatched
 effect_rambu_light,0x245978,88,.text,unmatched
-effect_charge_converge,0x2459d0,116,.text,unmatched
+effect_charge_converge,0x2459d0,116,.text,O
 effect_charge_converge_slow,0x245a48,120,.text,O
 effect_charge_converge_bow,0x245ac0,116,.text,O
 effect_rambu_color,0x245b38,116,.text,unmatched
@@ -959,7 +959,7 @@ KPutsLoopPlConvert,0x25acb0,652,.text,unmatched
 KPutsSeatControlCaution,0x25af40,660,.text,O
 KPutsSeatControlFade,0x25b1d8,620,.text,O
 KMakeSp,0x25b448,840,.text,unmatched
-PutKanji,0x25b790,756,.text,unmatched
+PutKanji,0x25b790,756,.text,O
 KPutsMain,0x25ba88,1420,.text,unmatched
 KPutsSeatColor,0x25c018,312,.text,unmatched
 KPutsSeatSub,0x25c150,728,.text,unmatched
@@ -1989,7 +1989,7 @@ ResetAlphaGSReg__9CEffect2DPUi,0x2cf0c0,108,.text,O
 SetZTestGSReg__9CEffect2DPUi,0x2cf130,104,.text,O
 ResetZTestGSReg__9CEffect2DPUi,0x2cf198,104,.text,O
 AddChunkFrameBuffSpr__9CEffect2DPUiP15CTextureManagerUc,0x2cf200,648,.text,O
-_GLOBAL_$I$g_SetActiveBuffForEffect__Fii,0x2cf658,444,.text,unmatched
+_GLOBAL_$I$g_SetActiveBuffForEffect__Fii,0x2cf658,444,.text,O
 AddChunkAlphaPacket__9CEffect2DPUiP15CTextureManager,0x2cf818,8,.text,O
 AddChunkNormalPacket__9CEffect2DPUiP15CTextureManager,0x2cf820,8,.text,O
 _$_9CEffect2D,0x2cf828,20,.text,O
@@ -2003,7 +2003,7 @@ CreateLoadingRange__Fv,0x2cfeb8,504,.text,unmatched
 SelectUseData__FRC13_SOpeningInfo,0x2d00b0,4004,.text,unmatched
 Init__8CScene00RC13_SOpeningInfo,0x2d1058,160,.text,O
 SetupObjects__8CScene00,0x2d10f8,6828,.text,unmatched
-Update__8CScene00,0x2d2ba8,540,.text,unmatched
+Update__8CScene00,0x2d2ba8,540,.text,O
 Finish__8CScene00,0x2d2dc8,8,.text,O
 RenderScene__8CScene00PUi,0x2d2dd0,176,.text,unmatched
 ForceBreak__Fv,0x2d2e80,144,.text,O
