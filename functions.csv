@@ -324,7 +324,7 @@ get_shortest_root,0x2192c0,1424,.text,unmatched
 base_field_calc,0x219850,940,.text,unmatched
 can_put_block,0x219c00,1064,.text,unmatched
 get_opposite_player_base_point,0x21a028,948,.text,unmatched
-get_base_point,0x21a3e0,1116,.text,unmatched
+get_base_point,0x21a3e0,1116,.text,O
 check_field_over_unit,0x21a840,748,.text,unmatched
 get_next_field,0x21ab30,1408,.text,unmatched
 group_resurrection,0x21b0b0,768,.text,unmatched
@@ -478,7 +478,7 @@ SetDispPlayer,0x22db80,48,.text,O
 use_player_bow,0x22dbb0,48,.text,O
 check_player_arrow,0x22dbe0,16,.text,O
 get_pad_data,0x22dbf0,676,.text,unmatched
-init_model_texture2,0x22de98,1652,.text,unmatched
+init_model_texture2,0x22de98,1652,.text,O
 read_stage_model,0x22e510,368,.text,unmatched
 init_stage_model,0x22e680,472,.text,O
 release_common_motion,0x22e858,32,.text,O
@@ -947,11 +947,11 @@ KspbufSelect,0x259588,528,.text,O
 SeatspSelect,0x259798,524,.text,O
 KPutsSPControlMove,0x2599a8,340,.text,unmatched
 KPutsSPControlMove2,0x259b00,408,.text,unmatched
-KPutsSPControlCaution,0x259c98,636,.text,unmatched
+KPutsSPControlCaution,0x259c98,636,.text,O
 KPutsSPControlLoop,0x259f18,392,.text,unmatched
 KPutsSPControlFade,0x25a0a0,352,.text,O
 KPutsSPControlExtFade,0x25a200,476,.text,unmatched
-KPutsSPControlUpDown,0x25a3e0,464,.text,unmatched
+KPutsSPControlUpDown,0x25a3e0,464,.text,O
 KPutsSPControlLeftFade,0x25a5b0,528,.text,unmatched
 KPutsSpControl,0x25a7c0,364,.text,O
 KPutsSpAnimeSet,0x25a930,892,.text,O
@@ -1464,7 +1464,7 @@ SetFragRockTable,0x29b280,28,.text,O
 SetTableState,0x29b2a0,108,.text,unmatched
 checkFreeSeId,0x29b310,60,.text,O
 calcFreeSeId,0x29b350,52,.text,O
-g_ReadEventCommonData,0x29b388,392,.text,unmatched
+g_ReadEventCommonData,0x29b388,392,.text,O
 g_ReadEventStageData,0x29b510,260,.text,O
 g_CloseEventCommonData,0x29b618,172,.text,unmatched
 g_CloseEventStageData,0x29b6c8,180,.text,unmatched
@@ -1563,7 +1563,7 @@ set_jr_moji,0x2a5ef8,900,.text,unmatched
 set_butaijyoho,0x2a6280,1580,.text,unmatched
 Bri_set,0x2a68b0,4460,.text,unmatched
 Bri_draw,0x2a7a20,704,.text,unmatched
-Bri_fade_loop,0x2a7ce0,420,.text,unmatched
+Bri_fade_loop,0x2a7ce0,420,.text,O
 set_BriLoopMoji,0x2a7e88,484,.text,unmatched
 Bri_main,0x2a8070,6324,.text,unmatched
 g_Briefing,0x2a9928,284,.text,O
@@ -1578,7 +1578,7 @@ g_set_GourtUV,0x2a9d10,68,.text,O
 g_ivector_SetInitData,0x2a9d58,100,.text,O
 g_set_vifcode4,0x2a9dc0,88,.text,unmatched
 g_init_font_moji,0x2a9e18,76,.text,unmatched
-g_set_font_mojiF,0x2a9e68,316,.text,unmatched
+g_set_font_mojiF,0x2a9e68,316,.text,O
 g_set_font_moji,0x2a9fa8,272,.text,O
 g_set_font_moji2,0x2aa0b8,272,.text,O
 g_set_font_moji3,0x2aa1c8,300,.text,O
