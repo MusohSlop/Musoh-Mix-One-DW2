@@ -27,6 +27,21 @@
         {
           "address": "0x2a4428",
           "symbols": "Fresh set_etc_moji1964 explicitly transferred from E inactive briefing pool."
+        },
+        {
+          "addresses": [
+            "0x2a6280",
+            "0x2a68b0"
+          ],
+          "symbols": "Fresh briefing display targets; set_butaijyoho now exact, Bri_set screened divider-reload blocker."
+        },
+        {
+          "addresses": [
+            "0x25dce8",
+            "0x25e358",
+            "0x25c8a8"
+          ],
+          "symbols": "Explicit B handoff: KPutsInitSub exact, KPutsVifTrans capped, KPrintf active."
         }
       ]
     },
@@ -41,6 +56,11 @@
           "owner": "F",
           "selection": "Fresh-only handoff; historical B exact/tried/source definitions remain excluded."
         }
+      ],
+      "excluded_addresses": [
+        "0x25dce8",
+        "0x25e358",
+        "0x25c8a8"
       ]
     },
     "C": {
@@ -66,6 +86,10 @@
           "owner": "A",
           "selection": "Fresh-only handoff; historical C exact/tried/source definitions retain ownership."
         }
+      ],
+      "excluded_addresses": [
+        "0x27bd90",
+        "0x27c0e0"
       ]
     },
     "D": {
@@ -87,6 +111,13 @@
         {
           "address": "0x2a4bd8",
           "symbols": "Fresh set_sh_moji2036 explicitly transferred from E inactive briefing pool."
+        },
+        {
+          "addresses": [
+            "0x27bd90",
+            "0x27c0e0"
+          ],
+          "symbols": "Fresh OptionEditInit844 and OptionEditEnd868 explicitly transferred from C."
         }
       ]
     },
