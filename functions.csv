@@ -515,7 +515,7 @@ SetDispHorse,0x230b30,564,.text,unmatched
 bInViewVolumeXZ,0x230d68,384,.text,O
 bInViewVolumeHorse,0x230ee8,368,.text,O
 CheckDispUnit,0x231058,840,.text,unmatched
-ClipDispUnit,0x2313a0,656,.text,unmatched
+ClipDispUnit,0x2313a0,656,.text,O
 InitDispList,0x231630,52,.text,unmatched
 SetDispList,0x231668,96,.text,unmatched
 SetMaxDispCnt,0x2316c8,32,.text,O
@@ -819,7 +819,7 @@ CollisionDetectCobjUnit,0x2501c8,652,.text,unmatched
 CheckFobjOnLine,0x250458,564,.text,unmatched
 CollisionDetectUnitLine,0x250690,872,.text,unmatched
 CheckInCobj,0x2509f8,440,.text,unmatched
-GetHeightFobj,0x250bb0,272,.text,unmatched
+GetHeightFobj,0x250bb0,272,.text,O
 SearchPolyBlock,0x250cc0,172,.text,O
 CalcCrossPoint,0x250d70,140,.text,unmatched
 CheckInFobj,0x250e00,204,.text,unmatched
@@ -852,7 +852,7 @@ vu0_clip4boundingBox4WCMATRIX1,0x2532d8,200,.text,unmatched
 vu0_clip4boundingBox4WCMATRIX2,0x2533a0,200,.text,unmatched
 set_drawing_mode,0x253468,432,.text,unmatched
 init_stglink_pointer,0x253618,76,.text,unmatched
-base_cell_clip,0x253668,204,.text,unmatched
+base_cell_clip,0x253668,204,.text,O
 vertex_anim_object_clip2,0x253738,316,.text,unmatched
 combo_disp_start,0x253878,8,.text,O
 init_mainsprt,0x253880,60,.text,O
@@ -1097,7 +1097,7 @@ set_situation_data_priority,0x264ea8,264,.text,O
 set_situation_disp,0x264fb0,364,.text,O
 set_situation_morale_dead,0x265120,1748,.text,unmatched
 set_situation_kill_fifty,0x2657f8,1512,.text,unmatched
-set_situation_begin_battle,0x265de0,1192,.text,unmatched
+set_situation_begin_battle,0x265de0,1192,.text,O
 army_leader_dead_check_and_mes,0x266288,888,.text,unmatched
 player_isolation_check_and_mes,0x266600,908,.text,unmatched
 scenario_open_door,0x266990,1036,.text,unmatched
@@ -1598,7 +1598,7 @@ g_draw_mode_moji_vifgt,0x2aab50,104,.text,O
 g_cosPos,0x2aabb8,104,.text,unmatched
 g_sinPos,0x2aac20,88,.text,unmatched
 g_linePos,0x2aac78,60,.text,O
-g_3Dto2D,0x2aacb8,100,.text,unmatched
+g_3Dto2D,0x2aacb8,100,.text,O
 g_get_heiryoku,0x2aad20,388,.text,unmatched
 g_get_smallmap_dir,0x2aaea8,296,.text,unmatched
 g_stage_name,0x2aafd0,192,.text,O
@@ -1647,7 +1647,7 @@ init_effect_data,0x2af630,1572,.text,unmatched
 end_effect_data,0x2afc58,224,.text,unmatched
 g_GetWeatherType,0x2afd38,136,.text,O
 g_InitEventPolyFog,0x2afdc0,104,.text,O
-init_splash_ship_table,0x2afe28,220,.text,unmatched
+init_splash_ship_table,0x2afe28,220,.text,O
 set_splash_ship,0x2aff08,96,.text,unmatched
 set_fire_ship,0x2aff68,96,.text,unmatched
 start_fire_gobject,0x2affc8,316,.text,O
@@ -1655,7 +1655,7 @@ start_event_fire_tent,0x2b0108,224,.text,unmatched
 g_IsWeatherType,0x2b01e8,156,.text,O
 ExecFogSheet,0x2b0288,224,.text,unmatched
 ExecSmokeOne,0x2b0368,256,.text,O
-ExecSplashFalls,0x2b0468,164,.text,unmatched
+ExecSplashFalls,0x2b0468,164,.text,O
 sheetRotTransPersLow,0x2b0510,192,.text,unmatched
 ExecFireGObject,0x2b05d0,236,.text,unmatched
 DispFireGObject,0x2b06c0,268,.text,O
@@ -1671,11 +1671,11 @@ _ControlEffectSyokuFireSmoke,0x2b1278,360,.text,O
 _AddEffectSyokuFireSmoke,0x2b13e0,360,.text,unmatched
 g_SetEffectFixFire,0x2b1548,448,.text,unmatched
 g_SetEffectFirePillar,0x2b1708,12,.text,O
-g_SetEffecrFirePillerAll,0x2b1718,420,.text,unmatched
-g_SetEffectFirePillarBlowUp,0x2b18c0,324,.text,unmatched
+g_SetEffecrFirePillerAll,0x2b1718,420,.text,O
+g_SetEffectFirePillarBlowUp,0x2b18c0,324,.text,O
 g_SetEffectPaperSoldier,0x2b1a08,760,.text,unmatched
 g_ClearEffectFirePillarAll,0x2b1d00,12,.text,O
-g_SetEffectSyokuFire,0x2b1d10,200,.text,unmatched
+g_SetEffectSyokuFire,0x2b1d10,200,.text,O
 _InitStgEfctObj,0x2b1dd8,584,.text,O
 _InitAllSnow,0x2b2020,792,.text,unmatched
 _InitAllRain,0x2b2338,856,.text,unmatched
