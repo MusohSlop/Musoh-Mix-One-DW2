@@ -308,7 +308,7 @@ fade_start,0x217570,28,.text,O
 fade_proc,0x217590,72,.text,O
 env_sound_set,0x2175d8,124,.text,O
 env_sound_for_unit_cnt,0x217658,504,.text,O
-check_player_around,0x217850,376,.text,unmatched
+check_player_around,0x217850,376,.text,O
 close_io_field,0x2179c8,904,.text,unmatched
 check_wall,0x217d50,336,.text,unmatched
 check_wall_and_breakable,0x217ea0,584,.text,unmatched
@@ -351,7 +351,7 @@ check_contact_group,0x21f0e0,600,.text,unmatched
 data_revision_for_dmg,0x21f338,580,.text,O
 can_put_base_block,0x21f580,284,.text,O
 force_move_base,0x21f6a0,640,.text,unmatched
-move_base,0x21f920,928,.text,unmatched
+move_base,0x21f920,928,.text,O
 init_player_pos,0x21fcc0,244,.text,unmatched
 result_refrection,0x21fdb8,960,.text,unmatched
 set_from_unit_block_check,0x220178,464,.text,unmatched
@@ -407,7 +407,7 @@ vertex_param_set,0x226a00,84,.text,O
 init_stage_anim,0x226a58,8,.text,O
 init_texture_anim,0x226a60,120,.text,unmatched
 init_pointer2elements,0x226ad8,152,.text,unmatched
-anim_move_texture,0x226b70,72,.text,unmatched
+anim_move_texture,0x226b70,72,.text,O
 anim_move_vertex,0x226bb8,144,.text,O
 renew_water_anim,0x226c48,196,.text,unmatched
 anim_move_water,0x226d10,216,.text,O
@@ -2091,7 +2091,7 @@ SetupCut3__8CScene08,0x2dc0d0,512,.text,unmatched
 SetupCut4__8CScene08,0x2dc2d0,372,.text,unmatched
 SetupCut5__8CScene08,0x2dc448,416,.text,unmatched
 SetupCut6__8CScene08,0x2dc5e8,372,.text,unmatched
-Finish__8CScene08,0x2dc760,168,.text,unmatched
+Finish__8CScene08,0x2dc760,168,.text,O
 Update__8CScene08,0x2dc808,612,.text,O
 _$_8CScene08,0x2dcc40,20,.text,O
 __8CScene08,0x2dcc58,156,.text,O
