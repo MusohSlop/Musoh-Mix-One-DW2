@@ -40,7 +40,7 @@ def verify_owned_data(ref, obj, target, candidate, object_name, bindings=None):
         section = obj.sections[index]
         if section[2] & 4:
             return
-        if section[1] != 1 or not section[2] & 2:
+        if section[1] not in (1, 8) or not section[2] & 2:
             raise RelocationError('unsupported owned-data section: ' + section_name(obj, index))
         address, unused = resolver.resolve(symbol)
         base = u32(address - symbol['value'], 'owned-data section base')
@@ -60,7 +60,23 @@ def verify_owned_data(ref, obj, target, candidate, object_name, bindings=None):
     while pending:
         index = pending.pop(0)
         base = mapped[index]
-        data = bytearray(obj.section_bytes(index))
+        section = obj.sections[index]
+        size = section[5]
+        limit = u32(base + size, 'owned-data end')
+        matches = [(i, section) for i, section in enumerate(ref.sections)
+                   if section[1] in (1, 8) and section[2] & 2 and not section[2] & 4
+                   and section[3] <= base and limit <= section[3] + section[5]]
+        if len(matches) != 1:
+            raise RelocationError('owned-data binding outside unique original data section')
+        reference_index, reference_section = matches[0]
+        # NOBITS describes zero-initialized memory, not bytes at sh_offset.
+        # Validate its entire mapped range before allocating that memory image.
+        if section[1] == 8:
+            if any(kind for offset, kind, symbol, form in tables.get(index, [])):
+                raise RelocationError('unsupported owned-data relocation in NOBITS section')
+            data = bytearray(size)
+        else:
+            data = bytearray(obj.section_bytes(index))
         occupied = set()
         count = 0
         for offset, kind, symbol, form in tables.get(index, []):
@@ -88,15 +104,9 @@ def verify_owned_data(ref, obj, target, candidate, object_name, bindings=None):
                 own(symbol)
             struct.pack_into('<I', data, offset, value)
             count += 1
-        limit = u32(base + len(data), 'owned-data end')
-        matches = [(i, section) for i, section in enumerate(ref.sections)
-                   if section[1] == 1 and section[2] & 2 and not section[2] & 4
-                   and section[3] <= base and limit <= section[3] + section[5]]
-        if len(matches) != 1:
-            raise RelocationError('owned-data binding outside unique original data section')
-        reference_index, reference_section = matches[0]
         reference_offset = base - reference_section[3]
-        expected = ref.section_bytes(reference_index)[reference_offset:reference_offset + len(data)]
+        expected = (bytes(size) if reference_section[1] == 8 else
+                    ref.section_bytes(reference_index)[reference_offset:reference_offset + size])
         exact = bytes(data) == expected
         result = dict(section=section_name(obj, index), original_address=hex(base),
                       size=len(data), relocation_count=count,
