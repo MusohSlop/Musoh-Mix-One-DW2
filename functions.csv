@@ -254,7 +254,7 @@ isActuatorMoving,0x216158,84,.text,unmatched
 SetPadRepeatVCount,0x2161b0,140,.text,O
 GetPadRepeatVCount,0x216240,20,.text,O
 CheckPadVSyncCallBack,0x216258,388,.text,O
-SetPadCheckON,0x2163e0,52,.text,unmatched
+SetPadCheckON,0x2163e0,52,.text,O
 open_GifPk_Ref_gourtex3,0x216418,32,.text,O
 open_GifPk_Ref_gourtex3_tag,0x216438,28,.text,O
 open_GifPk_Cnt_gourtex3,0x216458,128,.text,O
@@ -909,7 +909,7 @@ check_can_play_stage,0x257c90,64,.text,O
 get_play_side,0x257cd0,56,.text,O
 army_rand_set,0x257d08,136,.text,O
 init_maindata,0x257d90,8,.text,O
-get_contact_army_cnt,0x257d98,52,.text,unmatched
+get_contact_army_cnt,0x257d98,52,.text,O
 change_total_morale,0x257dd0,92,.text,O
 morale_auto_inclease,0x257e30,176,.text,O
 end_maindata,0x257ee0,8,.text,O
@@ -1511,7 +1511,7 @@ g_EventSetFinishFlag,0x29f1d0,12,.text,O
 g_EventGetFinishFlag,0x29f1e0,12,.text,O
 g_EventSetCancelFlag,0x29f1f0,12,.text,O
 g_EventGetCancelFlag,0x29f200,12,.text,O
-g_EventSearchTypeFade,0x29f210,40,.text,unmatched
+g_EventSearchTypeFade,0x29f210,40,.text,O
 g_EventRotateUnit,0x29f238,184,.text,O
 g_EventShootArrowTarget,0x29f2f0,280,.text,unmatched
 g_EventMoveShip,0x29f408,264,.text,unmatched
@@ -1523,7 +1523,7 @@ g_EventSoundStopID,0x29f790,116,.text,O
 g_EventChangeLight,0x29f808,272,.text,O
 g_EventSetElse,0x29f918,168,.text,unmatched
 g_EventSetEndIf,0x29f9c0,32,.text,O
-g_EventStartCinemaScope,0x29f9e0,40,.text,unmatched
+g_EventStartCinemaScope,0x29f9e0,40,.text,O
 g_ClearEventName,0x29fa08,76,.text,unmatched
 g_EventSetMakeMouth,0x29fa58,104,.text,unmatched
 _EventSetCommonData,0x29fac0,104,.text,unmatched
@@ -1586,7 +1586,7 @@ g_clear_font_moji,0x2aa2f8,76,.text,O
 g_set_all_font_moji_alpha,0x2aa348,92,.text,O
 g_kPutsLoop,0x2aa3a8,56,.text,unmatched
 g_kPutNum3,0x2aa3e0,100,.text,unmatched
-g_IntMinMaxClip,0x2aa448,40,.text,unmatched
+g_IntMinMaxClip,0x2aa448,40,.text,O
 g_SelLR_init,0x2aa470,424,.text,unmatched
 g_SelLR_move,0x2aa618,308,.text,unmatched
 g_init_briefing_stage,0x2aa750,268,.text,unmatched
@@ -2470,7 +2470,7 @@ InitDeformVertex__10CModelData,0x2f7498,20,.text,O
 Trace__FPCce,0x2f75a0,56,.text,O
 PresetChunk__8CBaseObjPUii,0x2f7880,364,.text,O
 PostsetChunk__8CBaseObjPUi,0x2f79f0,76,.text,O
-ClipTest__8CBaseObjR7CMatrix,0x2f7a40,312,.text,unmatched
+ClipTest__8CBaseObjR7CMatrix,0x2f7a40,312,.text,O
 SetValid__8CBaseObjb,0x2f7cb0,8,.text,O
 IsValid__C8CBaseObj,0x2f7cb8,12,.text,O
 AddChunkShadowPacket__8CBaseObjPUiPA3_f,0x2f7cc8,8,.text,O
@@ -2571,12 +2571,12 @@ Trace__FPCce,0x2fb948,56,.text,O
 GetViewClipMatrix__7CCameraR7CMatrix,0x2fb980,72,.text,O
 GetModelClipMatrix__7CCameraR7CMatrix,0x2fb9c8,72,.text,O
 AddChunk__7CCameraPUi,0x2fba10,196,.text,O
-AddRotation__7CCameraff,0x2fbad8,280,.text,unmatched
+AddRotation__7CCameraff,0x2fbad8,280,.text,O
 AddDistance__7CCameraf,0x2fbbf0,236,.text,O
 AddTranslation__7CCameraff,0x2fbce0,232,.text,unmatched
 GetLookAtCameraMatrix__7CCameraR7CMatrix,0x2fbdc8,92,.text,unmatched
 MakeViewMatrix__7CCamera,0x2fbe28,288,.text,O
-MakeClipMatrix__7CCamera,0x2fbf48,260,.text,unmatched
+MakeClipMatrix__7CCamera,0x2fbf48,260,.text,O
 MakeScreenMatrix__7CCamera,0x2fc050,116,.text,O
 ScaleXYZ__7CVectorf,0x2fc120,8,.text,O
 Scale__7CMatrixf,0x2fc198,88,.text,O
@@ -2584,8 +2584,8 @@ Scale__7CMatrixRC7CVector,0x2fc1f0,96,.text,O
 Scale__7CMatrixRA3_Cf,0x2fc250,96,.text,O
 Scale__7CMatrixffff,0x2fc2b0,116,.text,O
 Scale__7CMatrixfff,0x2fc328,100,.text,O
-GetViewClipMatrix__FR7CMatrixffffff,0x2fc390,272,.text,unmatched
-GetOrthoViewClipMatrix__FR7CMatrixfffffff,0x2fc4a0,272,.text,unmatched
+GetViewClipMatrix__FR7CMatrixffffff,0x2fc390,272,.text,O
+GetOrthoViewClipMatrix__FR7CMatrixfffffff,0x2fc4a0,272,.text,O
 GetClipScreenMatrix__FR7CMatrixfffff,0x2fc5b0,140,.text,O
 _GLOBAL_$I$g_displayInfo,0x2fc690,60,.text,O
 sceGsResetGraph,0x2fc6d0,272,.text,unmatched
