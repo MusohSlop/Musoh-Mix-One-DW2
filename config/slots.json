@@ -23,6 +23,10 @@
           "start_inclusive": "0x294000",
           "end_exclusive": "0x297000",
           "symbols": "Fresh-only selection routines explicitly transferred from C; all C/E/D historical exact/tried/source definitions excluded including C124 kiri_move and C121 pad_stagesel."
+        },
+        {
+          "address": "0x2a4428",
+          "symbols": "Fresh set_etc_moji1964 explicitly transferred from E inactive briefing pool."
         }
       ]
     },
@@ -79,6 +83,10 @@
           "start_inclusive": "0x2e0000",
           "end_exclusive": "0x2e8000",
           "symbols": "Fresh-only old E game/cloth/opening routines; E confirmed no active target. Skip all historical exact/tried claims and definitions."
+        },
+        {
+          "address": "0x2a4bd8",
+          "symbols": "Fresh set_sh_moji2036 explicitly transferred from E inactive briefing pool."
         }
       ]
     },
