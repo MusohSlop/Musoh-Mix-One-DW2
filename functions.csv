@@ -1940,7 +1940,7 @@ AddSunPacket__9CEffect3DPUiP15CTextureManager,0x2cbce8,524,.text,unmatched
 AddLenzFlarePacket__9CEffect3DPUiiii,0x2cbef8,380,.text,O
 UpdateIndelible__9CEffect3D,0x2cc078,104,.text,O
 SetIndelible__9CEffect3DPfi,0x2cc0e0,148,.text,O
-AddIndeliblePacket__9CEffect3DPUiP15CTextureManager,0x2cc178,572,.text,unmatched
+AddIndeliblePacket__9CEffect3DPUiP15CTextureManager,0x2cc178,572,.text,O
 ClearLocus__6CLocus,0x2cc6a8,320,.text,unmatched
 CreateLocus__6CLocusiiP13CBaseModelObjii,0x2cc7e8,436,.text,O
 DeleteLocus__6CLocusi,0x2cc9a0,200,.text,O
@@ -2178,7 +2178,7 @@ AddChunkShadowPacket__9CClothObjPUiPA3_f,0x2e7518,712,.text,O
 Activate__9CClothObjb,0x2e77e0,700,.text,O
 CreateCollisionObject__16CCollisionObjectRC17SCollisionObjData,0x2e7aa0,336,.text,O
 Initialize__16CCollisionObject,0x2e7bf0,496,.text,O
-Initialize__16CCollisionObjectRC13CBaseModelObjUi,0x2e7de0,656,.text,unmatched
+Initialize__16CCollisionObjectRC13CBaseModelObjUi,0x2e7de0,656,.text,O
 SetNextFrame__16CCollisionObjectRC13CBaseModelObji,0x2e8070,56,.text,O
 Tick__16CCollisionObject,0x2e80a8,584,.text,O
 CorrectScale__24CCylinderCollisionObjectf,0x2e82f0,276,.text,unmatched
@@ -2243,7 +2243,7 @@ SetWind__14CEulerClothObjRC7CVector,0x2eaa48,32,.text,O
 Calculate__23CEulerGlobalInteractionR14CEulerClothObj,0x2eaa68,264,.text,unmatched
 Calculate__23CEulerSpringInteractionR14CEulerClothObj,0x2eab70,268,.text,unmatched
 Calculate__28CEulerFixedNormalInteractionR14CEulerClothObj,0x2eac80,608,.text,unmatched
-_GLOBAL_$I$__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs,0x2eb018,32,.text,unmatched
+_GLOBAL_$I$__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs,0x2eb018,32,.text,O
 _$_Q22CUt9CPtrArray2Z17CEulerInteractioni4096,0x2eb038,80,.text,O
 __28CEulerFixedNormalInteractionUiUiUiUiff,0x2eb088,44,.text,O
 __tf28CEulerFixedNormalInteraction,0x2eb0b8,76,.text,O
@@ -2349,7 +2349,7 @@ AddChunkNormalPacket__2CSPUiP12CFixModelObj,0x2f0e10,52,.text,O
 AddChunkAlphaPacket__2CSPUiP12CFixModelObj,0x2f0e48,52,.text,O
 _GLOBAL_$I$_2CS$g_matL2C,0x2f1050,376,.text,O
 Reset__Q22CS13SNodeArraySet,0x2f11c8,28,.text,O
-__13CSceneManager,0x2f1360,40,.text,unmatched
+__13CSceneManager,0x2f1360,40,.text,O
 _$_13CSceneManager,0x2f1388,88,.text,O
 Create__13CSceneManagerss,0x2f13e0,1028,.text,unmatched
 SetDisplayInfo__13CSceneManageriiiiffs,0x2f17e8,444,.text,O
