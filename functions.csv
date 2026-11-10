@@ -145,9 +145,9 @@ load_tim,0x20cc58,220,.text,O
 load_clut2,0x20cd38,284,.text,O
 load_tim2_to_adr,0x20ce58,320,.text,O
 load_tim2,0x20cf98,356,.text,O
-cd_read,0x20d100,384,.text,unmatched
-cd_read_buf,0x20d280,332,.text,unmatched
-cd_read2,0x20d3d0,352,.text,unmatched
+cd_read,0x20d100,384,.text,O
+cd_read_buf,0x20d280,332,.text,O
+cd_read2,0x20d3d0,352,.text,O
 SectorReadListCallback,0x20d530,428,.text,unmatched
 BlockSectorReadList,0x20d6e0,288,.text,unmatched
 SearchCdFile,0x20d800,68,.text,O
@@ -2284,7 +2284,7 @@ __8CGrayOutii,0x2ebd30,40,.text,O
 Clear__8CGrayOut,0x2ebd58,60,.text,O
 IsGrayStart__8CGrayOut,0x2ebd98,32,.text,O
 GrayGetScene__8CGrayOuts,0x2ebdb8,180,.text,O
-GrayOut__8CGrayOuts,0x2ebe70,424,.text,unmatched
+GrayOut__8CGrayOuts,0x2ebe70,424,.text,O
 Init__8CGrayOut,0x2ec018,64,.text,O
 Update__9CHorseObj,0x2ec338,604,.text,unmatched
 GetRootMotionInfo__9CHorseObj,0x2ec6d0,8,.text,O
@@ -2404,7 +2404,7 @@ ModifyVertex__10CModelDatabiiRQ210CModelData7SVertex,0x2f4090,516,.text,unmatche
 Update__13CBaseModelObj,0x2f4298,612,.text,unmatched
 CalcFog__13CBaseModelObjRC7CMatrixff,0x2f4500,256,.text,O
 Update__14CLightModelObj,0x2f4600,60,.text,O
-UpdateEnvelope__14CLightModelObj,0x2f4640,844,.text,unmatched
+UpdateEnvelope__14CLightModelObj,0x2f4640,844,.text,O
 AddChunkNormalPacket__13CBaseModelObjPUiP15CTextureManager,0x2f4990,72,.text,O
 AddChunkAlphaPacket__13CBaseModelObjPUiP15CTextureManager,0x2f49d8,72,.text,O
 AddChunkNormalPacket__14CLightModelObjPUiP15CTextureManager,0x2f4a20,148,.text,O
