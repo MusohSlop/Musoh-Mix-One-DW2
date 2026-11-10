@@ -10,6 +10,12 @@
           "start_inclusive": "0x210000",
           "end_exclusive": "0x220000",
           "owner": "D"
+        },
+        {
+          "start_inclusive": "0x200000",
+          "end_exclusive": "0x210000",
+          "owner": "C",
+          "selection": "Fresh-only handoff; historical A exact/tried/source definitions excluded."
         }
       ]
     },
@@ -29,7 +35,14 @@
     "C": {
       "agent_task": "disc_extract",
       "start_inclusive": "0x260000",
-      "end_exclusive": "0x290000"
+      "end_exclusive": "0x290000",
+      "additional_selections": [
+        {
+          "start_inclusive": "0x200000",
+          "end_exclusive": "0x210000",
+          "symbols": "Fresh primary input/TIM2/transfer routines after explicit A handoff; skip historical exact/tried and source definitions."
+        }
+      ]
     },
     "D": {
       "agent_task": "workflow_recovery",
