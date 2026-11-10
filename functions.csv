@@ -1753,7 +1753,7 @@ load_tis_file_main,0x2b7ec0,312,.text,O
 init_fog_fab,0x2b7ff8,28,.text,O
 init_stage_fog,0x2b8018,140,.text,unmatched
 init_object_shadows,0x2b80a8,80,.text,O
-stgclear_model_init,0x2b80f8,728,.text,unmatched
+stgclear_model_init,0x2b80f8,728,.text,O
 set_leader_index,0x2b83d0,484,.text,unmatched
 get_replaydata1,0x2b85b8,1732,.text,unmatched
 get_replaydata,0x2b8c80,2020,.text,unmatched
@@ -1764,7 +1764,7 @@ stgclear0_init,0x2b9cd8,1580,.text,unmatched
 stgclear0_set,0x2ba308,1444,.text,O
 stgclear0_draw,0x2ba8b0,544,.text,O
 stgclear1_init,0x2baad0,1440,.text,O
-stgclear1_set,0x2bb070,1180,.text,unmatched
+stgclear1_set,0x2bb070,1180,.text,O
 stgclear1_draw,0x2bb510,212,.text,O
 stgclear2_set_gauge,0x2bb5e8,384,.text,O
 stgclear2_set_bu_kai,0x2bb768,220,.text,O
