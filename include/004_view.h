@@ -73,5 +73,21 @@ extern int gGameMode;
 extern void SetViewAttackPoint(View *view, VuVector target, VuVector dir);
 extern void SetViewOneShot(View *view, VuVector target, VuVector dir, float angle, float dist);
 extern int rand(void);
+extern float DistVector3D(VuVector a, VuVector b);
+
+/* Collision object returned by the camera collision tests (fields used here only). */
+typedef struct ColliModel {
+    char pad0[28];
+    unsigned int flags;         /* 0x1c */
+} ColliModel;
+typedef struct ColliObj {
+    char pad0[12];
+    ColliModel *model;          /* 0x0c */
+    char pad10[6];
+    unsigned short flags;       /* 0x16 */
+} ColliObj;
+extern int CollisionDetectFobjCamera(VuVector hit, VuVector normal, VuVector from, VuVector to);
+extern ColliObj *CollisionDetectCobjCameraTrans(VuVector hit, VuVector normal, VuVector from, VuVector to,
+                                                float *dist);
 
 #endif
