@@ -2,7 +2,7 @@
 """Compare a compiled R5900 ELF symbol byte-for-byte with the original ELF.
 Exit 0: exact match. Exit 1: byte/size mismatch. Exit 2: invalid or unsupported.
 Candidate relocations are rejected by default. --relocate applies only supported
-MIPS REL formulas with grounded symbol bindings before comparing every byte.
+MIPS REL/RELA formulas with grounded symbol bindings before comparing every byte.
 """
 import argparse
 import json
@@ -139,7 +139,7 @@ def main():
     ap.add_argument('--object-symbol',help='candidate name override; single --symbol only')
     ap.add_argument('--original-address',type=lambda x:int(x,0),help='original function address; single --symbol only')
     ap.add_argument('--address-map',type=Path,help='JSON object mapping function names to original addresses')
-    ap.add_argument('--relocate',action='store_true',help='apply supported grounded MIPS REL relocations before comparison')
+    ap.add_argument('--relocate',action='store_true',help='apply supported grounded MIPS REL/RELA relocations before comparison')
     ap.add_argument('--bindings',type=Path,help='JSON explicit symbols/sections relocation bindings; requires --relocate')
     a=ap.parse_args()
     try:
