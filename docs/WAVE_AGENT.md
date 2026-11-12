@@ -27,6 +27,23 @@ Your assignment is in `wave/assignment.json` of your worktree.
   Dead temps, `do{}while(0)` wrappers, odd loop conditions or semantic changes are FAKEMATCH and do not count.
 - Score the profile matrix (compiler x assembler x `-G`) before permuting: a wrong `-G` alone can hide a near match.
 
+## Known levers (learned in wave 1; check these before iterating)
+- Float division: original div.s always carries a `nop; nop` prefix. With 990721 write `a / b` as `ee_div_s(a, b)`
+  (non-volatile on purpose). Only some units of a file may prefer 991111-01, which emits the prefix itself.
+- VSQRT: use `ee_vu0_sqrt` (emits the canonical encoding); keep assembler 991111a so FP-compare NOPs stay.
+- Delay slots: 991111a never fills them from asm; `--assembler-version 2.10-ee-001003-1` moves an adjacent
+  volatile load/store or the `sq` of `ee_copy16` into call/return delay slots, but drops FP-compare NOPs and rejects
+  noreorder short loops. Pick per unit by what the original shows.
+- Duplicated asm tails in if/else branches: use the statement macros `EE_VSUB_XYZW` / `EE_VADD_XYZW` / `EE_COPY16`.
+- `volatile`: whole object, declared once in the file header, only with a grounded async writer
+  (example: Mc2Data in include/050_memcard.h, audit in wave/w1-m7/).
+- 991111-01 with `--flag=-fno-gcse` reproduced a few files' reload patterns (063_evefcty, 058_mobcon); try it when
+  the original re-reads globals that ours keeps in registers.
+- A field reused across several VU0 sin/cos/atan2/sqrt calls: hold it in a C local (the macros clobber memory).
+- The permuter cannot parse sources that include ee_macros.h; for macro units, explore by hand.
+- Existing units, headers and drafts for your files are already in this tree (src/game_*/<tu>/, include/<tu>.h,
+  src/legacy/). Nonmatching units record their best score and blocker in the sidecar: start from them.
+
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
 - Per-TU shared header: `include/<tu>.h` (e.g. `include/004_view.h`) for structs/externs of that file. Only the owner of that TU edits it.
