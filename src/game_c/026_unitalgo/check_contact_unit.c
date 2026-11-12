@@ -17,8 +17,12 @@ int check_contact_unit(Group *g, Unit *u, Units *units, Unit *t)
     if (t->dead && !t->visible) goto end;
     wide = 0;
     if (u->kind == 2 || u->kind == 3) {
-        if (u->speed & t->speed & 3) { mask = 2; if (u->speed & 1) mask = 6; }
-        else mask = 0x22;
+        mask = 2;
+        if (u->speed & t->speed & 3) {
+            if (u->speed & 1) mask = 6;
+        } else {
+            mask = 0x22;
+        }
         wide = 1;
     } else {
         mask = (u->speed == 1) ? 0x26 : 0x16;
