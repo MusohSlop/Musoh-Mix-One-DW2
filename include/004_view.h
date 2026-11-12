@@ -41,21 +41,35 @@ extern void sceVu0ApplyMatrix(VuVector v0, VuMatrix m, VuVector v1);
 extern void sceVu0CameraMatrix(VuMatrix m, VuVector p, VuVector zd, VuVector yd);
 extern VuMatrix GsWVMATRIX;
 
-/* Whole-view copy: nine quadwords through ee_copy16, then the scalars in field order. */
-#define COPY_VIEW(d, s) { \
+/* The nine quadwords of a view, through ee_copy16. */
+#define COPY_VIEW_QUADS(d, s) { \
     ee_copy16(&(d)->up, &(s)->up); ee_copy16(&(d)->zd, &(s)->zd); \
     ee_copy16(&(d)->rot, &(s)->rot); ee_copy16(&(d)->pos, &(s)->pos); \
     ee_copy16(&(d)->at, &(s)->at); ee_copy16(&(d)->v50, &(s)->v50); \
     ee_copy16(&(d)->v60, &(s)->v60); ee_copy16(&(d)->v70, &(s)->v70); \
-    ee_copy16(&(d)->v80, &(s)->v80); \
+    ee_copy16(&(d)->v80, &(s)->v80); }
+
+/* Whole-view copy: the quadwords, then the scalars in field order. */
+#define COPY_VIEW(d, s) { \
+    COPY_VIEW_QUADS(d, s) \
     (d)->f90 = (s)->f90; (d)->fov = (s)->fov; (d)->i98 = (s)->i98; \
     (d)->i9c = (s)->i9c; (d)->ia0 = (s)->ia0; (d)->ia4 = (s)->ia4; \
     (d)->mode = (s)->mode; (d)->fac = (s)->fac; (d)->fb0 = (s)->fb0; }
+
+/* Push of a view whose mode is known to be 0: the saved copy gets mode 0. */
+#define COPY_VIEW_MODE0(d, s) { \
+    COPY_VIEW_QUADS(d, s) \
+    (d)->mode = 0; \
+    (d)->f90 = (s)->f90; (d)->fov = (s)->fov; (d)->i98 = (s)->i98; \
+    (d)->i9c = (s)->i9c; (d)->ia0 = (s)->ia0; (d)->ia4 = (s)->ia4; \
+    (d)->fac = (s)->fac; (d)->fb0 = (s)->fb0; }
 
 extern View GameView;
 extern View StackView[4];
 extern int StackViewID;
 extern int ViewDebFlag;
 extern int gGameMode;
+
+extern void SetViewAttackPoint(View *view, VuVector target, VuVector dir);
 
 #endif
