@@ -1,38 +1,6 @@
 #include "ee_macros.h"
-typedef unsigned int U32;
-typedef unsigned short U16;
-typedef unsigned int U128 __attribute__((mode(TI)));
-typedef union Vector {float f[4];U128 quad;} Vector;
-typedef struct VertexHeader {
- struct VertexHeader *previous,*next;
- Vector *vertices;
- U16 id,count;
-} VertexHeader;
-typedef struct Polygon {
- float plane[4];
- U32 attributes;
- U16 vertex[4];
- U32 reserved;
-} Polygon;
-typedef struct PolyBlock {
- struct PolyBlock *previous,*next;
- Polygon *polygons;
- U16 id,count;
-} PolyBlock;
-typedef struct FobjHeader {
- struct FobjHeader *previous,*next;
- int id,block_count;
- Vector minimum,maximum;
- PolyBlock *blocks;
- int flags,reserved[2];
-} FobjHeader;
-extern unsigned char *pFobjHeap;
-extern VertexHeader *NewVertexHeader(int,int,int);
-extern FobjHeader *NewFobjHeader(int,int,int);
-extern PolyBlock *NewPolyBlock(PolyBlock *);
-extern void sceVu0FTOI0Vector(int *,const float *);
-extern void sceVu0ITOF0Vector(float *,const int *);
-extern void SetMinMax(float *,float *,float *);
+#include "032_fobcon.h"
+
 static __inline__ void *Allocate(int size)
 {
  pFobjHeap+=size;
@@ -41,12 +9,12 @@ static __inline__ void *Allocate(int size)
 void *SetFobject(void *input)
 {
  int integral[4] __attribute__((aligned(16)));
- Vector maximum,minimum;
+ FVector maximum,minimum;
  int *words=input;
  int column=*words++,row=*words++,id=*words++;
  int vertex_count=*words;
  VertexHeader *vertex_header=NewVertexHeader(column,row,id);
- Vector *vertex;
+ FVector *vertex;
  float *coordinates=(float *)(words+1);
  FobjHeader *object;
  unsigned char *cursor;
@@ -55,7 +23,7 @@ void *SetFobject(void *input)
  minimum.f[2]=80000.0f;minimum.f[3]=1.0f;
  maximum.f[0]=-80000.0f;maximum.f[1]=-80000.0f;
  maximum.f[2]=-80000.0f;maximum.f[3]=1.0f;
- vertex=Allocate(vertex_count*sizeof(Vector));
+ vertex=Allocate(vertex_count*sizeof(FVector));
  vertex_header->count=vertex_count;
  vertex_header->vertices=vertex;
  if(vertex_count>0){

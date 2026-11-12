@@ -16,11 +16,11 @@ int CollisionDetectCobj(float *position, float *normal, const float *from, const
             maximum[i] = from[i];
     }
     if (collAttr & 4) {
-        ee_vsub_xyzw(minimum, minimum, radiusVectorL);
-        ee_vadd_xyzw(maximum, maximum, radiusVectorL);
+        EE_VSUB_XYZW(minimum, minimum, radiusVectorL);
+        EE_VADD_XYZW(maximum, maximum, radiusVectorL);
     } else {
-        ee_vsub_xyzw(minimum, minimum, radiusVectorS);
-        ee_vadd_xyzw(maximum, maximum, radiusVectorS);
+        EE_VSUB_XYZW(minimum, minimum, radiusVectorS);
+        EE_VADD_XYZW(maximum, maximum, radiusVectorS);
     }
     for (; list; list = list->next) {
         CollisionObject *object = list->object;

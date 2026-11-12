@@ -1,0 +1,74 @@
+#ifndef DW2_032_FOBCON_H
+#define DW2_032_FOBCON_H
+/* fobcon.c: field object / line / unit-line file loading. */
+typedef unsigned int U32;
+typedef unsigned short U16;
+typedef unsigned int U128 __attribute__((mode(TI)));
+
+typedef union FVector {
+    float f[4];
+    U128 quad;
+} FVector;
+
+/* ---- field objects (SetFobject) ---- */
+typedef struct VertexHeader {
+    struct VertexHeader *previous, *next;
+    FVector *vertices;
+    U16 id, count;
+} VertexHeader;
+
+typedef struct Polygon {
+    float plane[4];
+    U32 attributes;
+    U16 vertex[4];
+    U32 reserved;
+} Polygon;
+
+typedef struct PolyBlock {
+    struct PolyBlock *previous, *next;
+    Polygon *polygons;
+    U16 id, count;
+} PolyBlock;
+
+typedef struct FobjHeader {
+    struct FobjHeader *previous, *next;
+    int id, block_count;
+    FVector minimum, maximum;
+    PolyBlock *blocks;
+    int flags, reserved[2];
+} FobjHeader;
+
+extern unsigned char *pFobjHeap;
+extern VertexHeader *NewVertexHeader(int column, int row, int id);
+extern FobjHeader *NewFobjHeader(int column, int row, int id);
+extern PolyBlock *NewPolyBlock(PolyBlock *previous);
+extern void SetMinMax(float *point, float *minimum, float *maximum);
+
+/* ---- lines (SetLine) ---- */
+typedef struct LineSeg {
+    FVector start;      /* 0x00 */
+    FVector end;        /* 0x10 */
+    FVector normal;     /* 0x20; normal.f[3] = plane offset */
+} LineSeg;
+
+typedef struct LineHeader {
+    struct LineHeader *previous, *next;
+    LineSeg *lines;
+    short count;        /* 0x0c */
+} LineHeader;
+
+typedef struct LineInfo {
+    int next;           /* point index of the next header record */
+    int count;          /* number of points */
+} LineInfo;
+
+extern unsigned char *pLineHeap;
+extern LineHeader *LinkLineList(LineSeg *lines);
+extern void *SetLineHeader(void *data, LineHeader *header, int index, LineInfo *info);
+
+/* ---- VU0 library ---- */
+extern void sceVu0FTOI0Vector(int *out, const float *in);
+extern void sceVu0ITOF0Vector(float *out, const int *in);
+extern void sceVu0OuterProduct(float *out, const float *a, const float *b);
+extern void sceVu0Normalize(float *out, const float *in);
+#endif
