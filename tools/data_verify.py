@@ -1,7 +1,8 @@
 """Verify the generated data owned by a relocated function's object.
 
 Mapping a section supplies its address, never its contents. All reachable owned
-data sections are compared in full, after supported data pointer relocations.
+data sections are compared in full, after supported data pointer relocations
+(R_MIPS_32, REL or RELA; RELA uses its explicit addend over a zero field).
 Use isolated translation units when a section contains unrelated local data.
 """
 import struct
@@ -28,7 +29,9 @@ def verify_owned_data(ref, obj, target, candidate, object_name, bindings=None):
             offset, info = struct.unpack_from('<II', raw, position)
             if info >> 8 >= len(symbols):
                 raise RelocationError('owned-data relocation symbol index out of range')
-            rows.append((offset, info & 255, symbols[info >> 8], section[1]))
+            # RELA (form 4) carries an explicit addend; REL (form 9) keeps it in place.
+            addend = struct.unpack_from('<i', raw, position + 8)[0] if stride == 12 else None
+            rows.append((offset, info & 255, symbols[info >> 8], section[1], addend))
 
     mapped = {}
     pending = []
@@ -52,7 +55,7 @@ def verify_owned_data(ref, obj, target, candidate, object_name, bindings=None):
 
     start = candidate['offset']
     end = start + candidate['size']
-    for offset, kind, symbol, form in tables.get(candidate['section'], []):
+    for offset, kind, symbol, form, explicit in tables.get(candidate['section'], []):
         if kind and offset < end and offset + 4 > start:
             own(symbol)
 
@@ -72,24 +75,31 @@ def verify_owned_data(ref, obj, target, candidate, object_name, bindings=None):
         # NOBITS describes zero-initialized memory, not bytes at sh_offset.
         # Validate its entire mapped range before allocating that memory image.
         if section[1] == 8:
-            if any(kind for offset, kind, symbol, form in tables.get(index, [])):
+            if any(kind for offset, kind, symbol, form, explicit in tables.get(index, [])):
                 raise RelocationError('unsupported owned-data relocation in NOBITS section')
             data = bytearray(size)
         else:
             data = bytearray(obj.section_bytes(index))
+        if len({form for offset, kind, symbol, form, explicit in tables.get(index, [])}) > 1:
+            raise RelocationError('mixed nonempty REL and RELA owned-data relocations are not supported')
         occupied = set()
         count = 0
-        for offset, kind, symbol, form in tables.get(index, []):
+        for offset, kind, symbol, form, explicit in tables.get(index, []):
             if kind == 0:
                 continue
-            if form != 9 or kind != 2:
-                raise RelocationError('unsupported owned-data relocation (requires R_MIPS_32 REL)')
+            if kind != 2:
+                raise RelocationError('unsupported owned-data relocation (requires R_MIPS_32)')
             if offset % 4 or offset + 4 > len(data):
                 raise RelocationError('unaligned/out-of-bounds owned-data relocation')
             if offset in occupied:
                 raise RelocationError('overlapping owned-data relocations')
             occupied.add(offset)
-            addend = signed32(struct.unpack_from('<I', data, offset)[0])
+            if form == 4:
+                if struct.unpack_from('<I', data, offset)[0]:
+                    raise RelocationError('RELA owned-data relocation field has nonzero in-place bits')
+                addend = explicit
+            else:
+                addend = signed32(struct.unpack_from('<I', data, offset)[0])
             symbol_section = symbol['section']
             if 0 < symbol_section < len(obj.sections) and obj.sections[symbol_section][2] & 4:
                 # A section/local label is an offset in this object's text, not
