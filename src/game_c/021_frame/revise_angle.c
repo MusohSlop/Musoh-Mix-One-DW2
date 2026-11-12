@@ -21,7 +21,7 @@ static __inline__ float WrapAngle(float value)
 
 void revise_angle(Frame *obj)
 {
-    float raw = obj->direction - obj->angle, diff, remaining;
+    float raw = obj->direction - obj->angle, diff, remaining, speed;
 
     if (raw > 3.1415927f)
         diff = raw - 6.2831855f;
@@ -31,8 +31,9 @@ void revise_angle(Frame *obj)
             diff += 6.2831855f;
     }
     remaining = obj->step;
+    speed = obj->speed;
     if (remaining != 0.0f) {
-        float amount = MinFloat(obj->speed, remaining);
+        float amount = MinFloat(speed, remaining);
 
         diff = diff * amount / remaining;
         obj->step = remaining - amount;
