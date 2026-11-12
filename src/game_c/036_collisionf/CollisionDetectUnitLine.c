@@ -13,9 +13,9 @@ int CollisionDetectUnitLine(const float *start, const float *end, int mode)
         return 0;
     ee_vsub_xyzw(delta, end, start);
     delta[1] = 0.0f;
+    count = fptosi(ee_div_s(ee_vu0_sqrt(delta[0] * delta[0] + delta[2] * delta[2]), 500.0f) + 1.0f);
     lastz = 80;
     lastx = 80;
-    count = fptosi(ee_vu0_sqrt(delta[0] * delta[0] + delta[2] * delta[2]) / 500.0f + 1.0f);
     sceVu0DivVector(step, delta, (float)count);
     if (count > 10)
         count = 10;
@@ -29,8 +29,8 @@ int CollisionDetectUnitLine(const float *start, const float *end, int mode)
     px = start[0];
     pz = start[2];
     for (i = 0; i <= count; i++) {
-        x = fptosi((float)fptosi(px) / 1000.0f);
-        z = fptosi((float)fptosi(pz) / 1000.0f);
+        x = fptosi(ee_div_s((float)fptosi(px), 1000.0f));
+        z = fptosi(ee_div_s((float)fptosi(pz), 1000.0f));
         if (lastx != x || lastz != z) {
             int cx = x / 5, ox = x % 5, cz = z / 5, oz = z % 5;
             if ((unsigned int)x >= 80 || z < 0 || z >= 80)
