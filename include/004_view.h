@@ -71,5 +71,7 @@ extern int ViewDebFlag;
 extern int gGameMode;
 
 extern void SetViewAttackPoint(View *view, VuVector target, VuVector dir);
+extern void SetViewOneShot(View *view, VuVector target, VuVector dir, float angle, float dist);
+extern int rand(void);
 
 #endif
