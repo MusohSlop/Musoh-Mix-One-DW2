@@ -1,0 +1,589 @@
+{
+ "wave": 2,
+ "agent": "n3",
+ "lever": "file completion: every remaining function of these original files (todo and nonmatching), using all levers in docs/WAVE_AGENT.md",
+ "tus": [
+  "004_view.c",
+  "059_evefunc.c",
+  "009_gsfunc.c",
+  "146_EulerClothObj.cpp",
+  "053_ending.c",
+  "071_gagedisp.c",
+  "032_fobcon.c",
+  "058_mobcon.c",
+  "108_Scene01.cpp",
+  "077_stgtitle.c",
+  "096_locus.cpp",
+  "031_vu0lib.c",
+  "164_effctlow.cpp"
+ ],
+ "functions": [
+  {
+   "address": "0x2035f8",
+   "name": "GuideOfView",
+   "size": 12,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x208328",
+   "name": "DistVector2D",
+   "size": 80,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x2082d0",
+   "name": "DistVector3D",
+   "size": 84,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x202168",
+   "name": "PlayBackDataOfView",
+   "size": 312,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x2022a0",
+   "name": "ColliSetTransparent",
+   "size": 408,
+   "state": "nonmatching",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x209b40",
+   "name": "MoveRearOfTarget",
+   "size": 644,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x206eb8",
+   "name": "DeadOfView_Target",
+   "size": 732,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x207430",
+   "name": "SetViewOneShot",
+   "size": 796,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x207b30",
+   "name": "SetViewOfRambu_Spot",
+   "size": 1048,
+   "state": "nonmatching",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x203608",
+   "name": "CheckColliOfView",
+   "size": 1132,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x203180",
+   "name": "LevelContOfView",
+   "size": 1140,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x2024e8",
+   "name": "SetView",
+   "size": 1468,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x203e90",
+   "name": "ShiftOfView",
+   "size": 3504,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x204c40",
+   "name": "ChaseOfView",
+   "size": 7980,
+   "state": "todo",
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x29fa08",
+   "name": "g_ClearEventName",
+   "size": 76,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29f918",
+   "name": "g_EventSetElse",
+   "size": 168,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29b618",
+   "name": "g_CloseEventCommonData",
+   "size": 172,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29b6c8",
+   "name": "g_CloseEventStageData",
+   "size": 180,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29bc80",
+   "name": "_EventRunArcUnit",
+   "size": 240,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29dbc8",
+   "name": "g_EventArrowAim",
+   "size": 240,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29ef58",
+   "name": "g_SetEventNameDynamic",
+   "size": 272,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29eae0",
+   "name": "g_EventSetCinemaScope",
+   "size": 304,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29dfc0",
+   "name": "g_EventFlagSwing",
+   "size": 308,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29ee10",
+   "name": "g_SetEventName",
+   "size": 328,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29da40",
+   "name": "g_EventRunArc",
+   "size": 392,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29c098",
+   "name": "_EventSoundFadeExec",
+   "size": 400,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29e900",
+   "name": "g_EventInitCinemaScope",
+   "size": 480,
+   "state": "nonmatching",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29c228",
+   "name": "_EventLightReflect",
+   "size": 500,
+   "state": "nonmatching",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29ec10",
+   "name": "g_SetEventSuper",
+   "size": 508,
+   "state": "todo",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29caf0",
+   "name": "_EventSetMeteor",
+   "size": 644,
+   "state": "nonmatching",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29dcb8",
+   "name": "g_EventShowShip",
+   "size": 772,
+   "state": "nonmatching",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29bd70",
+   "name": "_EventMoveShipUnit",
+   "size": 808,
+   "state": "nonmatching",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29e500",
+   "name": "g_SetEventSpecial",
+   "size": 1020,
+   "state": "nonmatching",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29c420",
+   "name": "_EventCatapultExec",
+   "size": 1196,
+   "state": "nonmatching",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29d398",
+   "name": "g_ClearEventData",
+   "size": 1336,
+   "state": "nonmatching",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29cd78",
+   "name": "_EventMeteorAnim",
+   "size": 1372,
+   "state": "nonmatching",
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x2120c8",
+   "name": "set_coordinate",
+   "size": 236,
+   "state": "nonmatching",
+   "tu": "009_gsfunc.c"
+  },
+  {
+   "address": "0x210038",
+   "name": "get_lw",
+   "size": 396,
+   "state": "todo",
+   "tu": "009_gsfunc.c"
+  },
+  {
+   "address": "0x2101c8",
+   "name": "swing_object",
+   "size": 600,
+   "state": "todo",
+   "tu": "009_gsfunc.c"
+  },
+  {
+   "address": "0x210e20",
+   "name": "check_chara_coregion",
+   "size": 1304,
+   "state": "todo",
+   "tu": "009_gsfunc.c"
+  },
+  {
+   "address": "0x210660",
+   "name": "CheckInvolve",
+   "size": 1980,
+   "state": "todo",
+   "tu": "009_gsfunc.c"
+  },
+  {
+   "address": "0x211338",
+   "name": "calc_unit_matrix",
+   "size": 3340,
+   "state": "todo",
+   "tu": "009_gsfunc.c"
+  },
+  {
+   "address": "0x2eaa68",
+   "name": "Calculate__23CEulerGlobalInteractionR14CEulerClothObj",
+   "size": 264,
+   "state": "todo",
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "address": "0x2eab70",
+   "name": "Calculate__23CEulerSpringInteractionR14CEulerClothObj",
+   "size": 268,
+   "state": "todo",
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "address": "0x2eac80",
+   "name": "Calculate__28CEulerFixedNormalInteractionR14CEulerClothObj",
+   "size": 608,
+   "state": "todo",
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "address": "0x2e9fa8",
+   "name": "CreateFixedNormalInteraction__14CEulerClothObjiiiiif",
+   "size": 612,
+   "state": "todo",
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "address": "0x2e9730",
+   "name": "__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs",
+   "size": 1448,
+   "state": "todo",
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "address": "0x2ea488",
+   "name": "Tick__14CEulerClothObjf",
+   "size": 1468,
+   "state": "todo",
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "address": "0x293938",
+   "name": "KLVifTrans",
+   "size": 220,
+   "state": "todo",
+   "tu": "053_ending.c"
+  },
+  {
+   "address": "0x290ef8",
+   "name": "still_load",
+   "size": 364,
+   "state": "todo",
+   "tu": "053_ending.c"
+  },
+  {
+   "address": "0x293770",
+   "name": "KLMake",
+   "size": 456,
+   "state": "todo",
+   "tu": "053_ending.c"
+  },
+  {
+   "address": "0x2904f0",
+   "name": "still_gtmake",
+   "size": 468,
+   "state": "todo",
+   "tu": "053_ending.c"
+  },
+  {
+   "address": "0x2906c8",
+   "name": "still_anime",
+   "size": 516,
+   "state": "todo",
+   "tu": "053_ending.c"
+  },
+  {
+   "address": "0x293360",
+   "name": "ending_arg_init",
+   "size": 584,
+   "state": "todo",
+   "tu": "053_ending.c"
+  },
+  {
+   "address": "0x293a18",
+   "name": "KoeiLogo",
+   "size": 712,
+   "state": "todo",
+   "tu": "053_ending.c"
+  },
+  {
+   "address": "0x293038",
+   "name": "EndingPreMsgMake",
+   "size": 808,
+   "state": "todo",
+   "tu": "053_ending.c"
+  },
+  {
+   "address": "0x2bfce8",
+   "name": "GDISP_InitEnemy",
+   "size": 520,
+   "state": "todo",
+   "tu": "071_gagedisp.c"
+  },
+  {
+   "address": "0x2bfef0",
+   "name": "GDISP_MoveEnemy",
+   "size": 552,
+   "state": "todo",
+   "tu": "071_gagedisp.c"
+  },
+  {
+   "address": "0x2c0118",
+   "name": "GDISP_DrawEnemy",
+   "size": 856,
+   "state": "todo",
+   "tu": "071_gagedisp.c"
+  },
+  {
+   "address": "0x2bf7a8",
+   "name": "GDISP_DrawPlayer",
+   "size": 1344,
+   "state": "todo",
+   "tu": "071_gagedisp.c"
+  },
+  {
+   "address": "0x2496e0",
+   "name": "LinkLineList",
+   "size": 72,
+   "state": "todo",
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x2498a0",
+   "name": "LinkULineList",
+   "size": 72,
+   "state": "todo",
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x248a98",
+   "name": "CalcLineMinMax",
+   "size": 276,
+   "state": "todo",
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x2486a0",
+   "name": "SetLineHeader",
+   "size": 356,
+   "state": "todo",
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x248460",
+   "name": "SetLine",
+   "size": 572,
+   "state": "nonmatching",
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x2480e0",
+   "name": "SetFobject",
+   "size": 628,
+   "state": "nonmatching",
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x248cd0",
+   "name": "SetULine",
+   "size": 816,
+   "state": "nonmatching",
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x29a600",
+   "name": "CheckMobjEventFlag",
+   "size": 28,
+   "state": "todo",
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29b0d8",
+   "name": "LinkBobjList",
+   "size": 44,
+   "state": "todo",
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29aa08",
+   "name": "LinkMobjList",
+   "size": 52,
+   "state": "todo",
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29a590",
+   "name": "NewMobjList",
+   "size": 80,
+   "state": "todo",
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29a630",
+   "name": "NewBobjList",
+   "size": 100,
+   "state": "todo",
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29abb8",
+   "name": "SetUpDownMobj",
+   "size": 248,
+   "state": "nonmatching",
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29a868",
+   "name": "SetFragment",
+   "size": 380,
+   "state": "nonmatching",
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x299be0",
+   "name": "BobjCont",
+   "size": 1568,
+   "state": "todo",
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x2d37b0",
+   "name": "Init__8CScene01RC13_SOpeningInfo",
+   "size": 2156,
+   "state": "todo",
+   "tu": "108_Scene01.cpp"
+  },
+  {
+   "address": "0x2c4108",
+   "name": "STGTL_Main",
+   "size": 552,
+   "state": "todo",
+   "tu": "077_stgtitle.c"
+  },
+  {
+   "address": "0x2c3c50",
+   "name": "STGTL_MoveDraw",
+   "size": 1208,
+   "state": "todo",
+   "tu": "077_stgtitle.c"
+  },
+  {
+   "address": "0x2ccd70",
+   "name": "MakeLocusPacket__6CLocusPUiP12tagLocasDataG7CMatrixT3i",
+   "size": 1332,
+   "state": "nonmatching",
+   "tu": "096_locus.cpp"
+  },
+  {
+   "address": "0x247bd8",
+   "name": "init_vu0_regs",
+   "size": 472,
+   "state": "todo",
+   "tu": "031_vu0lib.c"
+  },
+  {
+   "address": "0x2eef18",
+   "name": "g_FeedBackPCRTC__Fi",
+   "size": 264,
+   "state": "todo",
+   "tu": "164_effctlow.cpp"
+  }
+ ]
+}
