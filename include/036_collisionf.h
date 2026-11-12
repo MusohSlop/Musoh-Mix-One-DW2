@@ -84,6 +84,13 @@ extern float GetRadius(void *object);
 extern int DetectULineBlock(const float *start, const float *end, const float *direction,
                             int x, int z, void *block);
 
+/* Collision-object polygon (CalcPolyCamera). */
+typedef struct CamPolygon {
+    CVector plane;              /* 0x00 */
+    CVector *vertex;            /* 0x10 */
+    int count;                  /* 0x14 */
+} CamPolygon;
+
 /* Line collision (SearchLine / CalcPolyVert); layouts from the SDK-assisted draft. */
 typedef struct LineRecord {
     CVec4 vertex[3];
