@@ -46,7 +46,8 @@ typedef struct SplashSheet {
 } SplashSheet;
 
 typedef struct ShipPart {
-    unsigned char prefix[16], id, gap11[15];
+    unsigned char prefix[16], id, gap11[11];
+    unsigned int flags;     /* 0x1c */
     EffectVector position;  /* 0x20 */
     EffectVector rotation;  /* 0x30 */
 } ShipPart;
@@ -76,7 +77,8 @@ extern EffectVector g_avFireGObjPos[];
 extern unsigned char g_uchFireGObjPosNum[];
 extern unsigned short g_ushFireGObjPosOffset[];
 extern void ExecEvFireGObjectTent(SplashSheet *);
-extern void DrawFireRotateOne1(SplashSheet *), DrawFireRotateOne4(SplashSheet *);
+extern void DrawFireRotateOne1(SplashSheet *), DrawFireRotateOne4(SplashSheet *), DrawFireTorch(SplashSheet *);
+extern void ExecFireGObjectOne(SplashSheet *);
 extern signed char g_cShipIdx[];
 extern int g_bEventNow;
 
