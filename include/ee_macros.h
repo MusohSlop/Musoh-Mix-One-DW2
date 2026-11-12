@@ -150,11 +150,18 @@ static __inline__ void ee_unit_matrix(void *matrix)
    Toolchain note: the original encodes `vsqrt Q,vf1x` as 0x4a2103bd (bit 21 set). Only the
    990721 and 2.10-ee-001003 assemblers emit that; the 991111/991111a/991111-01 assemblers emit
    0x4a0103bd, so a unit using this primitive needs one of the former (990721 also inserts a
-   NOP after CFC2). No SDK-assisted MATCH uses this primitive yet: evidence-only, unverified. */
+   NOP after CFC2). No SDK-assisted MATCH uses this primitive yet: evidence-only, unverified.
+   Encoding exception (root decision, PROCESS.md 3): the 991111-family assemblers turn
+   `vsqrt Q, vf1x` into 0x4a0103bd, which is not a valid VSQRT (binutils 2.44 mips:5900 decodes it
+   as `c2 0x103bd`); the original and GNU as 2.10-ee-001003-1 emit 0x4a2103bd, which binutils 2.44
+   decodes as exactly `vsqrt $Q,$vf1x`. No available assembler gives that encoding together with
+   the 991111a FP-compare NOPs, so the instruction is emitted as its canonical word EE_VSQRT_Q_VF1X.
+   This is the same instruction the text names, not copied function bytes. */
+#define EE_VSQRT_Q_VF1X ".word 0x4a2103bd  # vsqrt Q, vf1x (canonical encoding)"
 static __inline__ float ee_vu0_sqrt(float value)
 {
     float result;
-    __asm__ volatile("mfc1 $9, %1\n\tqmtc2 $9, vf1\n\tvsqrt Q, vf1x\n\tvwaitq\n\tcfc2 $9, $22\n\tmtc1 $9, %0"
+    __asm__ volatile("mfc1 $9, %1\n\tqmtc2 $9, vf1\n\t" EE_VSQRT_Q_VF1X "\n\tvwaitq\n\tcfc2 $9, $22\n\tmtc1 $9, %0"
         : "=f"(result) : "f"(value) : "$9");
     return result;
 }
