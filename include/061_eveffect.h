@@ -4,6 +4,7 @@
 
 typedef unsigned long long EffectTexture;
 typedef struct EffectVector { float v[4]; } EffectVector __attribute__((aligned(16)));
+typedef float EffectMatrix[4][4] __attribute__((aligned(16)));
 
 typedef struct SplashSource {
     unsigned char prefix[0x30];
@@ -37,7 +38,8 @@ typedef struct SplashSheet {
     unsigned short frame, start, end, delay, tick, width, height;
     unsigned char gap212[14];
     EffectVector velocity, parameters, direction;
-    unsigned char gap250[8];
+    struct ShipPart *part;          /* 0x250 */
+    unsigned char gap254[4];
     float height_override;
     unsigned char gap25c[4];
     void (*update)(struct SplashSheet *), (*draw)(struct SplashSheet *);
@@ -45,7 +47,8 @@ typedef struct SplashSheet {
 
 typedef struct ShipPart {
     unsigned char prefix[16], id, gap11[15];
-    EffectVector position;
+    EffectVector position;  /* 0x20 */
+    EffectVector rotation;  /* 0x30 */
 } ShipPart;
 typedef struct ShipModel {
     unsigned char prefix[0x1e0];
@@ -63,6 +66,8 @@ extern void set_fog_sheet_obj(SplashSheet *), Setsheet_objST(SplashSheet *);
 extern void sceVu0Normalize(EffectVector *, const EffectVector *);
 extern void sceVu0ScaleVector(EffectVector *, const EffectVector *, float);
 extern int rand(void);
+extern void sceVu0ApplyMatrix(EffectVector *, EffectMatrix, EffectVector *);
+extern void InitEvFireSmokeShipOne(EffectVector *, int, int, int);
 extern EffectTexture SMOKE1_TEX;
 extern void ExecSplashFallsSmokeRise(SplashSheet *);
 
