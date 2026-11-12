@@ -1,0 +1,58 @@
+#ifndef DW2_061_EVEFFECT_H
+#define DW2_061_EVEFFECT_H
+/* eveffect.c: event effects (fog, splash, fire). */
+
+typedef unsigned long long EffectTexture;
+typedef struct EffectVector { float v[4]; } EffectVector __attribute__((aligned(16)));
+
+typedef struct SplashSource {
+    unsigned char prefix[0x30];
+    EffectVector direction, position;
+} SplashSource;
+
+typedef struct SplashSheet {
+    unsigned char prefix[0x160];
+    EffectVector position;
+    unsigned char gap170[0x48];
+    float rotation;
+    unsigned char gap1bc[0x34];
+    unsigned short state;
+    unsigned char gap1f2[10];
+    unsigned short life, fade_count, unused200, mode;
+    unsigned short frame, start, end, delay, tick, width, height;
+    unsigned char gap212[14];
+    EffectVector velocity, parameters, direction;
+    unsigned char gap250[8];
+    float height_override;
+    unsigned char gap25c[4];
+    void (*update)(struct SplashSheet *), (*draw)(struct SplashSheet *);
+} SplashSheet;
+
+typedef struct ShipPart {
+    unsigned char prefix[16], id, gap11[15];
+    EffectVector position;
+} ShipPart;
+typedef struct ShipModel {
+    unsigned char prefix[0x1e0];
+    ShipPart *parts[1];
+} ShipModel;
+typedef struct ShipObject {
+    unsigned char prefix[0x5c];
+    ShipModel *model;
+} ShipObject;
+
+extern SplashSheet *getList(int);
+extern void UnlinkList(SplashSheet *);
+extern void set_sheet_obj(SplashSheet *, EffectVector *, float, float, EffectTexture, unsigned short);
+extern void set_fog_sheet_obj(SplashSheet *), Setsheet_objST(SplashSheet *);
+extern void sceVu0Normalize(EffectVector *, const EffectVector *);
+extern void sceVu0ScaleVector(EffectVector *, const EffectVector *, float);
+extern int rand(void);
+extern EffectTexture SMOKE1_TEX;
+extern void ExecSplashFallsSmokeRise(SplashSheet *);
+
+extern ShipObject *g_pEvSplashShipObj;
+extern signed char g_cShipIdx[];
+extern int g_bEventNow;
+
+#endif
