@@ -1,0 +1,198 @@
+{
+ "wave": 1,
+ "agent": "m4",
+ "lever": "macro unlock: every VU/COP2 sequence in these functions is covered by include/ee_macros.h (config/cop2_census.json fully_covered=true)",
+ "tus": [
+  "036_collisionf.c",
+  "060_briefing.c",
+  "048_event.c",
+  "081_title.c",
+  "032_fobcon.c",
+  "028_attack.c",
+  "075_etcinfo.c",
+  "031_vu0lib.c",
+  "009_gsfunc.c"
+ ],
+ "functions": [
+  {
+   "address": "0x24dbf8",
+   "name": "CollisionDetectFobjCamera",
+   "size": 784,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24df08",
+   "name": "SearchPoly2",
+   "size": 912,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24e298",
+   "name": "CollisionDetectLine",
+   "size": 1996,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24ea68",
+   "name": "SearchLine",
+   "size": 1304,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24ef80",
+   "name": "CollisionDetectCobj",
+   "size": 476,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24f160",
+   "name": "CalcPolyVert",
+   "size": 1920,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24faa8",
+   "name": "CollisionDetectCobjCameraTrans",
+   "size": 836,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24fdf0",
+   "name": "CalcPolyCamera",
+   "size": 984,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x2501c8",
+   "name": "CollisionDetectCobjUnit",
+   "size": 652,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x250690",
+   "name": "CollisionDetectUnitLine",
+   "size": 872,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x250d70",
+   "name": "CalcCrossPoint",
+   "size": 140,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x251298",
+   "name": "GetHeight",
+   "size": 468,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x2516f8",
+   "name": "DetectULine",
+   "size": 372,
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x2a08f0",
+   "name": "g_set_smallmap_kyoten",
+   "size": 1264,
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a1210",
+   "name": "set_briefing_model",
+   "size": 868,
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a68b0",
+   "name": "Bri_set",
+   "size": 4460,
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x284318",
+   "name": "_SetEvScheduler",
+   "size": 5180,
+   "tu": "048_event.c"
+  },
+  {
+   "address": "0x2c63e8",
+   "name": "TITLE_CrystalDraw",
+   "size": 720,
+   "tu": "081_title.c"
+  },
+  {
+   "address": "0x2c6828",
+   "name": "TITLE_CrystalInOut",
+   "size": 748,
+   "tu": "081_title.c"
+  },
+  {
+   "address": "0x2c6b18",
+   "name": "TITLE_CrystalDecide",
+   "size": 744,
+   "tu": "081_title.c"
+  },
+  {
+   "address": "0x2480e0",
+   "name": "SetFobject",
+   "size": 628,
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x248460",
+   "name": "SetLine",
+   "size": 572,
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x248cd0",
+   "name": "SetULine",
+   "size": 816,
+   "tu": "032_fobcon.c"
+  },
+  {
+   "address": "0x23c020",
+   "name": "check_circle_line",
+   "size": 728,
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x23f168",
+   "name": "CheckAttack",
+   "size": 852,
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x2c3140",
+   "name": "EINF_DrawBan",
+   "size": 1376,
+   "tu": "075_etcinfo.c"
+  },
+  {
+   "address": "0x247db0",
+   "name": "RotMatrixYZX",
+   "size": 204,
+   "tu": "031_vu0lib.c"
+  },
+  {
+   "address": "0x247e80",
+   "name": "RotMatrix",
+   "size": 204,
+   "tu": "031_vu0lib.c"
+  },
+  {
+   "address": "0x212048",
+   "name": "GsInitCoordinate2",
+   "size": 48,
+   "tu": "009_gsfunc.c"
+  },
+  {
+   "address": "0x2120c8",
+   "name": "set_coordinate",
+   "size": 236,
+   "tu": "009_gsfunc.c"
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+#ifndef DW2_036_COLLISIONF_H
+#define DW2_036_COLLISIONF_H
+/* collisionf.c: collision against field objects (fobj), collision objects (cobj) and lines. */
+typedef struct __attribute__((aligned(16))) CVector {
+    float v[4];
+} CVector;
+
+typedef float CVec4[4] __attribute__((aligned(16)));
+
+/* Collision object (cobj). */
+typedef struct CollisionObject {
+    unsigned char prefix[0x16];
+    unsigned short flags;           /* 0x16: bit0 active, bit1 unit collision */
+    unsigned short unused18;
+    unsigned short collision_flags; /* 0x1a */
+    unsigned char unused1c;
+    unsigned char kind;             /* 0x1d */
+    unsigned char gap1e[0x22];
+    CVec4 minimum;                  /* 0x40 */
+    CVec4 maximum;                  /* 0x50 */
+} CollisionObject;
+
+typedef struct CollisionNode {
+    struct CollisionNode *next;
+    CollisionObject *object;
+} CollisionNode;
+
+/* Field object (fobj) polygon soup, as linked in fieldObj cells. */
+typedef struct CPolygon {
+    CVector plane;              /* 0x00: normal xyz, offset w */
+    unsigned int count;         /* 0x10: 3 or 4 vertices */
+    unsigned short vertex[4];   /* 0x14 */
+    unsigned int reserved;      /* 0x1c */
+} CPolygon;
+
+/* Polygon block (fobcon.c PolyBlock). */
+typedef struct FobjPolygon {
+    void *previous;
+    struct FobjPolygon *next;
+    CPolygon *polygons;         /* 0x08 */
+    unsigned short id, count;   /* 0x0c, 0x0e */
+} FobjPolygon;
+
+typedef struct FobjNode {
+    void *previous;
+    struct FobjNode *next;
+    int id, type;
+    float bounds[8];
+    FobjPolygon *polygon;
+    char tail[12];
+} FobjNode;
+
+typedef struct FobjVertex {
+    void *previous;
+    struct FobjVertex *next;
+    void *data;
+} FobjVertex;
+
+/* 5000x5000 field cell; list[] holds cobjs per quadrant. */
+typedef struct FieldCell {
+    FobjNode *object;               /* 0x00 */
+    CollisionNode *list[4];         /* 0x04 */
+    FobjVertex *vertex;             /* 0x14 */
+    void *line, *uline;             /* 0x18 */
+} FieldCell;
+
+extern FieldCell fieldObj[16][16];
+extern unsigned short collAttr;
+extern CVec4 radiusVectorL, radiusVectorS;
+extern CVector normalUL;
+/* Unnamed original .sdata object read as a 32-bit sample step count. */
+extern int camera_sample_steps[];
+
+extern int fptosi(float value);
+extern int CheckInBox(CollisionObject *object, const float *minimum, const float *maximum);
+extern int CheckInFobj(const float *position);
+extern int SearchCobj(float *position, float *normal, CollisionObject *object,
+                      const float *from, const float *to, int mode);
+extern int SearchCobjCamera(float *position, float *normal, CollisionObject *object,
+                            const float *from, const float *to);
+extern int SearchPoly2(void *out0, void *out1, FobjPolygon *polygon, void *vertices,
+                       const float *start, const float *end);
+extern float GetRadius(void *object);
+extern int DetectULineBlock(const float *start, const float *end, const float *direction,
+                            int x, int z, void *block);
+
+/* Collision-object polygon (CalcPolyCamera). */
+typedef struct CamPolygon {
+    CVector plane;              /* 0x00 */
+    CVector *vertex;            /* 0x10 */
+    int count;                  /* 0x14 */
+} CamPolygon;
+
+/* Line collision (SearchLine / CalcPolyVert); layouts from the SDK-assisted draft. */
+typedef struct LineRecord {
+    CVec4 vertex[3];
+} LineRecord;
+
+typedef struct LineData {
+    unsigned char prefix[8];
+    LineRecord *lines;          /* 0x08 */
+    unsigned short count;       /* 0x0c */
+} LineData;
+
+typedef struct LineSelection {
+    unsigned char prefix[0x30];
+    LineData *data;             /* 0x30 */
+    short first, count;         /* 0x34 */
+    unsigned short mode, closed;/* 0x38 */
+    short start, end;           /* 0x3c */
+} LineSelection;
+
+extern int ioEdge;
+extern int CalcPolyVert(float *position, float *normal, const float *from, const float *to,
+                        const float *direction, const float *vertex, const LineRecord *line,
+                        int axis, int open);
+
+extern void sceVu0ScaleVector(CVector *out, const CVector *in, float scale);
+extern int CalcCrossPoint(CVector *result, const CVector *start, const CVector *direction,
+                          const CVector *normal, float distance);
+extern void sceVu0OuterProduct(CVector *out, const CVector *a, const CVector *b);
+extern void sceVu0DivVector(float *out, const float *in, float divisor);
+extern void sceVu0Normalize(float *out, const float *in);
+#endif
