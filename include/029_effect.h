@@ -75,6 +75,7 @@ extern SheetClamp ClampRegOff;
 extern u64 PIYO_TEX;
 extern u64 HIT_TEX;
 extern u64 EF02_TEX;
+extern u64 SMOKE1_TEX;
 
 extern Sheet *getList(int kind);
 extern void UnlinkList(Sheet *sheet);
@@ -96,6 +97,11 @@ void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha,
 void set_piyo(Sheet *sheet);
 void set_hit(Sheet *sheet);
 void set_thunder(Sheet *sheet);
+void set_kiri_loop(Sheet *sheet);
+void *memset(void *dst, int value, unsigned int size);
+void GetViewPos(float *position);
+void GetViewZd(float *direction);
+unsigned int fptoui(float value);
 void set_tsuba_poli(Sheet *sheet, int n);
 void set_rambu_poli(Sheet *sheet, int n);
 
