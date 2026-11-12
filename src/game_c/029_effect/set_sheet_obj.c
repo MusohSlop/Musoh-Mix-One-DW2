@@ -1,0 +1,86 @@
+#include "ee_macros.h"
+#include "029_effect.h"
+
+static __inline__ void sheet_rgba(SheetVertex *vertex, u16 r, u16 g, u16 b, u16 a)
+{
+    vertex->color = r | (g << 8) | (b << 16) | (a << 24);
+    vertex->q = 1.0f;
+}
+
+void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha, float width, float height)
+{
+    unsigned int i;
+    float half_width, half_height;
+
+    sheet->state[3] = alpha;
+    sheet->state[2] = 2;
+    sheet->state[6] = 1;
+    sheet->state[0] = 1;
+    sheet->state[1] = 0;
+    sheet->state[4] = 0;
+    sheet->state[5] = 1;
+    sheet->state[10] = 0;
+    sheet->state[12] = 0;
+    sheet->state[13] = 0;
+    sheet->state[14] = 0;
+    for (i = 0; i < 2; i++) {
+        SheetPacket *packet = &sheet->packet[i];
+        packet->vif[0] = 0;
+        packet->vif[1] = 0;
+        packet->vif[2] = 0;
+        packet->vif[3] = 0x50000008;
+        packet->tag[0] = SHEET_TAG[0] + 1;
+        packet->tag[1] = SHEET_TAG[1];
+        packet->texture = texture;
+        if (texture) {
+            packet->prim = 604;
+        } else {
+            packet->prim = 588;
+        }
+        sheet_rgba(&packet->vertex[0], 128, 128, 128, sheet->state[3]);
+        sheet_rgba(&packet->vertex[1], 128, 128, 128, sheet->state[3]);
+        sheet_rgba(&packet->vertex[2], 128, 128, 128, sheet->state[3]);
+        sheet_rgba(&packet->vertex[3], 128, 128, 128, sheet->state[3]);
+    }
+    half_width = width * 0.5f;
+    half_height = height * 0.5f;
+    sheet->corner[0][0] = -half_width;
+    sheet->corner[0][1] = -half_height;
+    sheet->corner[0][2] = 0.0f;
+    sheet->corner[0][3] = 1.0f;
+    sheet->corner[1][0] = -half_width;
+    sheet->corner[1][1] = half_height;
+    sheet->corner[1][2] = 0.0f;
+    sheet->corner[1][3] = 1.0f;
+    sheet->corner[2][0] = half_width;
+    sheet->corner[2][1] = -half_height;
+    sheet->corner[2][2] = 0.0f;
+    sheet->corner[2][3] = 1.0f;
+    sheet->corner[3][0] = half_width;
+    sheet->corner[3][1] = half_height;
+    sheet->corner[3][2] = 0.0f;
+    sheet->corner[3][3] = 1.0f;
+    sheet->scale[0] = 1.0f;
+    sheet->scale[1] = 1.0f;
+    sheet->scale[2] = 1.0f;
+    sheet->scale[3] = 1.0f;
+    sheet->uv[0] = 0.0f;
+    sheet->uv[1] = 0.0f;
+    sheet->uv[2] = 0.0f;
+    sheet->uv[3] = 1.0f;
+    sheet->uv[4] = 1.0f;
+    sheet->uv[5] = 0.0f;
+    sheet->uv[6] = 1.0f;
+    sheet->uv[7] = 1.0f;
+    sheet->clamp.vif[0] = ClampRegOff.vif[0];
+    sheet->clamp.vif[1] = ClampRegOff.vif[1];
+    sheet->clamp.vif[2] = ClampRegOff.vif[2];
+    sheet->clamp.vif[3] = ClampRegOff.vif[3];
+    sheet->clamp.registers[0] = ClampRegOff.registers[0];
+    sheet->clamp.registers[1] = ClampRegOff.registers[1];
+    sheet->clamp.registers[2] = ClampRegOff.registers[2];
+    sheet->clamp.registers[3] = ClampRegOff.registers[3];
+    ee_copy16(&sheet->position, position);
+    sheet->update = 0;
+    sheet->draw = draw_sheet;
+}
