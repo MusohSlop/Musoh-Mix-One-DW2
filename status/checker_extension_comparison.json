@@ -1,0 +1,1288 @@
+{
+ "counts": {
+  "before": {
+   "raw/INVALID": 15899,
+   "relocate/MISMATCH": 10381,
+   "relocate/MATCH": 2268,
+   "relocate/INVALID": 4296,
+   "raw/MISMATCH": 696,
+   "raw/MATCH": 350,
+   "bind/INVALID": 16,
+   "bind/MATCH": 166,
+   "bind/MISMATCH": 227
+  },
+  "after": {
+   "raw/INVALID": 15899,
+   "relocate/MISMATCH": 10385,
+   "relocate/MATCH": 2271,
+   "relocate/INVALID": 4289,
+   "raw/MISMATCH": 696,
+   "raw/MATCH": 350,
+   "bind/INVALID": 16,
+   "bind/MATCH": 166,
+   "bind/MISMATCH": 227
+  }
+ },
+ "chosen": {
+  "before": {
+   "MISMATCH": 10603,
+   "MATCH": 2432,
+   "INVALID": 3910
+  },
+  "after": {
+   "MISMATCH": 10606,
+   "MATCH": 2433,
+   "INVALID": 3906
+  }
+ },
+ "changes": [
+  {
+   "path": "slot-E/build/slot_E144.o",
+   "function": "g_sonken_strcpy",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .sdata",
+    "status": "INVALID"
+   },
+   "after": {
+    "compiled_size": 192,
+    "first_difference_offset": "0x0",
+    "nrel": 8,
+    "original_size": 208,
+    "owned": [
+     [
+      ".sdata",
+      "0x3bc358",
+      "MISMATCH"
+     ]
+    ],
+    "rel": [
+     [
+      "0x18",
+      "R_MIPS_26",
+      "0x2ab2c0"
+     ],
+     [
+      "0x20",
+      "R_MIPS_HI16",
+      "0x368770"
+     ],
+     [
+      "0x28",
+      "R_MIPS_LO16",
+      "0x368770"
+     ],
+     [
+      "0x48",
+      "R_MIPS_26",
+      "0x25fb00"
+     ],
+     [
+      "0x68",
+      "R_MIPS_GPREL16",
+      "-0x5910"
+     ],
+     [
+      "0x70",
+      "R_MIPS_26",
+      "0x2ab3a0"
+     ],
+     [
+      "0x80",
+      "R_MIPS_GPREL16",
+      "-0x5900"
+     ],
+     [
+      "0x8c",
+      "R_MIPS_26",
+      "0x2ab2e8"
+     ]
+    ],
+    "status": "MISMATCH"
+   }
+  },
+  {
+   "path": "slot-E/build/slot_E235.990721.o",
+   "function": "ExecSplashFalls",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .data",
+    "status": "INVALID"
+   },
+   "after": {
+    "compiled_size": 164,
+    "nrel": 9,
+    "original_size": 164,
+    "owned": [
+     [
+      ".data",
+      "0x377770",
+      "MATCH"
+     ]
+    ],
+    "rel": [
+     [
+      "0x4",
+      "R_MIPS_HI16",
+      "0x377780"
+     ],
+     [
+      "0xc",
+      "R_MIPS_HI16",
+      "0x32dbf0"
+     ],
+     [
+      "0x18",
+      "R_MIPS_HI16",
+      "0x377770"
+     ],
+     [
+      "0x1c",
+      "R_MIPS_LO16",
+      "0x377780"
+     ],
+     [
+      "0x24",
+      "R_MIPS_LO16",
+      "0x377770"
+     ],
+     [
+      "0x28",
+      "R_MIPS_LO16",
+      "0x32dbf0"
+     ],
+     [
+      "0x38",
+      "R_MIPS_26",
+      "0x301748"
+     ],
+     [
+      "0x54",
+      "R_MIPS_26",
+      "0x2ac858"
+     ],
+     [
+      "0x5c",
+      "R_MIPS_26",
+      "0x31e8a8"
+     ]
+    ],
+    "status": "MATCH"
+   }
+  },
+  {
+   "path": "slot-F/build/rc2.o",
+   "function": "Scene05ResetCloth__FRCQ22CUt9CPtrArray2Z9CClothObji4096",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "compiled_size": 116,
+    "first_difference_offset": "0x2",
+    "nrel": 3,
+    "original_size": 116,
+    "owned": [
+     [
+      ".rodata",
+      "0x3b6ae8",
+      "MATCH"
+     ]
+    ],
+    "rel": [
+     [
+      "0x0",
+      "R_MIPS_HI16",
+      "0x3b6ae8"
+     ],
+     [
+      "0x8",
+      "R_MIPS_LO16",
+      "0x3b6ae8"
+     ],
+     [
+      "0x10",
+      "R_MIPS_LO16",
+      "0x3b6ae8"
+     ]
+    ],
+    "status": "MISMATCH"
+   }
+  },
+  {
+   "path": "slot-F/build/rc1.o",
+   "function": "Scene05ResetCloth__FRCQ22CUt9CPtrArray2Z9CClothObji4096",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "compiled_size": 128,
+    "first_difference_offset": "0x2",
+    "nrel": 3,
+    "original_size": 116,
+    "owned": [
+     [
+      ".rodata",
+      "0x3b6ae8",
+      "MATCH"
+     ]
+    ],
+    "rel": [
+     [
+      "0x0",
+      "R_MIPS_HI16",
+      "0x3b6ae8"
+     ],
+     [
+      "0x8",
+      "R_MIPS_LO16",
+      "0x3b6ae8"
+     ],
+     [
+      "0x14",
+      "R_MIPS_LO16",
+      "0x3b6ae8"
+     ]
+    ],
+    "status": "MISMATCH"
+   }
+  },
+  {
+   "path": "slot-F/build/rc3.o",
+   "function": "Scene05ResetCloth__FRCQ22CUt9CPtrArray2Z9CClothObji4096",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "compiled_size": 116,
+    "nrel": 3,
+    "original_size": 116,
+    "owned": [
+     [
+      ".rodata",
+      "0x3b6ae8",
+      "MATCH"
+     ]
+    ],
+    "rel": [
+     [
+      "0x0",
+      "R_MIPS_HI16",
+      "0x3b6ae8"
+     ],
+     [
+      "0x8",
+      "R_MIPS_LO16",
+      "0x3b6ae8"
+     ],
+     [
+      "0x10",
+      "R_MIPS_LO16",
+      "0x3b6ae8"
+     ]
+    ],
+    "status": "MATCH"
+   }
+  },
+  {
+   "path": "slot-F/build/slot_F288.o",
+   "function": "Scene05ResetCloth__FRCQ22CUt9CPtrArray2Z9CClothObji4096",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "compiled_size": 116,
+    "nrel": 3,
+    "original_size": 116,
+    "owned": [
+     [
+      ".rodata",
+      "0x3b6ae8",
+      "MATCH"
+     ]
+    ],
+    "rel": [
+     [
+      "0x0",
+      "R_MIPS_HI16",
+      "0x3b6ae8"
+     ],
+     [
+      "0x8",
+      "R_MIPS_LO16",
+      "0x3b6ae8"
+     ],
+     [
+      "0x10",
+      "R_MIPS_LO16",
+      "0x3b6ae8"
+     ]
+    ],
+    "status": "MATCH"
+   }
+  },
+  {
+   "path": "slot-F/artifacts/slot_F215.o",
+   "function": "_GLOBAL_$I$_2PU$g_enableAlphaEnv",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .data",
+    "status": "INVALID"
+   },
+   "after": {
+    "compiled_size": 604,
+    "first_difference_offset": "0x11",
+    "nrel": 22,
+    "original_size": 604,
+    "owned": [
+     [
+      ".data",
+      "0x3a2190",
+      "MATCH"
+     ]
+    ],
+    "rel": [
+     [
+      "0x4",
+      "R_MIPS_HI16",
+      "0x3a2190"
+     ],
+     [
+      "0xc",
+      "R_MIPS_HI16",
+      "0x3a2230"
+     ],
+     [
+      "0x24",
+      "R_MIPS_LO16",
+      "0x3a2190"
+     ],
+     [
+      "0x34",
+      "R_MIPS_HI16",
+      "0x3a21e0"
+     ],
+     [
+      "0x3c",
+      "R_MIPS_LO16",
+      "0x3a21e0"
+     ],
+     [
+      "0x44",
+      "R_MIPS_LO16",
+      "0x3a2230"
+     ],
+     [
+      "0x58",
+      "R_MIPS_HI16",
+      "0x3a2250"
+     ],
+     [
+      "0x5c",
+      "R_MIPS_LO16",
+      "0x3a2230"
+     ],
+     [
+      "0x68",
+      "R_MIPS_LO16",
+      "0x3a2250"
+     ],
+     [
+      "0x7c",
+      "R_MIPS_HI16",
+      "0x3a2320"
+     ],
+     [
+      "0x80",
+      "R_MIPS_LO16",
+      "0x3a2190"
+     ],
+     [
+      "0x84",
+      "R_MIPS_LO16",
+      "0x3a2320"
+     ],
+     [
+      "0x88",
+      "R_MIPS_LO16",
+      "0x3a21e0"
+     ],
+     [
+      "0x8c",
+      "R_MIPS_LO16",
+      "0x3a2250"
+     ],
+     [
+      "0x90",
+      "R_MIPS_HI16",
+      "0x3a22a0"
+     ],
+     [
+      "0x98",
+      "R_MIPS_LO16",
+      "0x3a22a0"
+     ],
+     [
+      "0x108",
+      "R_MIPS_HI16",
+      "0x3a22e0"
+     ],
+     [
+      "0x13c",
+      "R_MIPS_LO16",
+      "0x3a22e0"
+     ],
+     [
+      "0x190",
+      "R_MIPS_HI16",
+      "0x3a2320"
+     ],
+     [
+      "0x1a8",
+      "R_MIPS_LO16",
+      "0x3a22e0"
+     ],
+     [
+      "0x1c0",
+      "R_MIPS_LO16",
+      "0x3a22a0"
+     ],
+     [
+      "0x1dc",
+      "R_MIPS_LO16",
+      "0x3a2320"
+     ]
+    ],
+    "status": "MISMATCH"
+   }
+  }
+ ],
+ "detail_changes": [
+  {
+   "path": "slot-A/build/slot_A203.o",
+   "function": "set_etc_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .strings.eof_text",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .strings.eof_text (eof_text: local static in unsupported section .strings.eof_text)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A203_sections.o",
+   "function": "set_etc_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .sdata.eof_text",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .sdata.eof_text (eof_text: local static in unsupported section .sdata.eof_text)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A299.o",
+   "function": "_GLOBAL_$I$g_SetActiveBuffForEffect__Fii",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .bss",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .bss (uiMaskBottom: no original file static for uiMaskBottom)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A67.o",
+   "function": "DeleteLocus__6CLocusi",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (startColor: no original file static for startColor)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A80.o",
+   "function": "cd_read",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (suffix: no original file static for suffix)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A80.o",
+   "function": "cd_read2",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (suffix: no original file static for suffix)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A80.o",
+   "function": "cd_read_buf",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (suffix: no original file static for suffix)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/diag96/slot_C150_111-01_G8_cc.o",
+   "function": "InpYNPutFadeIn",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (choices: no original file static for choices)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/scratch/c150.o",
+   "function": "InpYNPutFadeIn",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (choices: no original file static for choices)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/slot_C150_nogcse.o",
+   "function": "InpYNPutFadeIn",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (choices: no original file static for choices)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/slot_C164_new.o",
+   "function": "_SetDazzleSprPacket__FPUii",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (full.6: no original file static for full.6)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/slot_C164_sched.o",
+   "function": "_SetDazzleSprPacket__FPUii",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (full.6: no original file static for full.6)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D386.990721.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D388.990721.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D400.990721.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D402.990721.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D529.o",
+   "function": "DisplayDebugInfo__16_GLOBAL_$N$g_padv",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0 (format527_3b55f0: local static in unsupported section .rodata.format527_3b55f0)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D530.o",
+   "function": "DisplayDebugInfo__16_GLOBAL_$N$g_padv",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0 (format527_3b55f0: local static in unsupported section .rodata.format527_3b55f0)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D531.nogcse_nosched.o",
+   "function": "DisplayDebugInfo__16_GLOBAL_$N$g_padv",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0 (format527_3b55f0: local static in unsupported section .rodata.format527_3b55f0)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/kp.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/kp2.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/kp4.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/kp6.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/slot_E206.990721.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/slot_E221.990721.o",
+   "function": "set_j_gun",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .strings.sonken_army",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .strings.sonken_army (sonken_army: local static in unsupported section .strings.sonken_army)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/artifacts/slot_A301_flags/clear_ref.o",
+   "function": "_GLOBAL_$I$s_flagDefs",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .data",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .lit4",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/artifacts/slot_A301_flags/clear_separate.o",
+   "function": "_GLOBAL_$I$s_flagDefs",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .data",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .lit4",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/artifacts/slot_A301_flags/defaults_ref.o",
+   "function": "_GLOBAL_$I$s_flagDefs",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .data",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .lit4",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/artifacts/slot_E306/viewport_first.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/artifacts/slot_E306/viewport_reverse.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/artifacts/slot_E306/yxrefs.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A203_named.o",
+   "function": "set_etc_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .sdata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .sdata (eof_chars: unbound reference symbol/address: eof_chars)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A80_990721.o",
+   "function": "cd_read",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (suffix: no original file static for suffix)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A80_990721.o",
+   "function": "cd_read2",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (suffix: no original file static for suffix)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/build/slot_A80_990721.o",
+   "function": "cd_read_buf",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (suffix: no original file static for suffix)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/diag96/slot_C150_111-01_G8.o",
+   "function": "InpYNPutFadeIn",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (choices: no original file static for choices)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/diag96/slot_C150_990721_G8_cc.o",
+   "function": "InpYNPutFadeIn",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (choices: no original file static for choices)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/slot_C150_new.o",
+   "function": "InpYNPutFadeIn",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (choices: no original file static for choices)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/slot_C150_old.o",
+   "function": "InpYNPutFadeIn",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (choices: no original file static for choices)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-C/build/slot_C164_order.o",
+   "function": "_SetDazzleSprPacket__FPUii",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata (full.6: no original file static for full.6)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D385.990721.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D387.990721.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D401.990721.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D403.990721.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D528.o",
+   "function": "DisplayDebugInfo__16_GLOBAL_$N$g_padv",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0 (format527_3b55f0: local static in unsupported section .rodata.format527_3b55f0)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D531.nogcse.o",
+   "function": "DisplayDebugInfo__16_GLOBAL_$N$g_padv",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0 (format527_3b55f0: local static in unsupported section .rodata.format527_3b55f0)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D531.o",
+   "function": "DisplayDebugInfo__16_GLOBAL_$N$g_padv",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.format527_3b55f0 (format527_3b55f0: local static in unsupported section .rodata.format527_3b55f0)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-D/build/slot_D667.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/kp1.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/kp3.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/kp5.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/slot_E206.991111.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/slot_E220.990721.o",
+   "function": "g_sonken_strcpy",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .strings.sonkenJr_str",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .strings.sonkenJr_str (sonkenJr_str: local static in unsupported section .strings.sonkenJr_str)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/slot_E339.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/slot_E347.o",
+   "function": "g_kPutNum",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .number_space",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .number_space (positive: local static in unsupported section .number_space)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/slot_E349.o",
+   "function": "set_j_gun",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .strings.sonken_army",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .strings.sonken_army (sonken_army: local static in unsupported section .strings.sonken_army)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/build/slot_E399.o",
+   "function": "set_j_gun",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .strings.sonken_army",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .strings.sonken_army (sonken_army: local static in unsupported section .strings.sonken_army)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/artifacts/slot_A301_flags/baseline.o",
+   "function": "_GLOBAL_$I$s_flagDefs",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .data",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .lit4",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/artifacts/slot_A301_flags/clear_result.o",
+   "function": "_GLOBAL_$I$s_flagDefs",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .data",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .lit4",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/artifacts/slot_A301_flags/clear_void.o",
+   "function": "_GLOBAL_$I$s_flagDefs",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .data",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "unbound reference symbol/address: Clear__5Flags",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-A/artifacts/slot_A301_flags_baseline.o",
+   "function": "_GLOBAL_$I$s_flagDefs",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .data",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .lit4",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/artifacts/slot_E306/viewport_last.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  },
+  {
+   "path": "slot-E/artifacts/slot_E306/xyrefs.o",
+   "function": "set_sh_moji",
+   "profile": "relocate",
+   "before": {
+    "error": "local section requires explicit binding: .rodata.eof",
+    "status": "INVALID"
+   },
+   "after": {
+    "error": "local section requires explicit binding: .rodata.eof (eof385: local static in unsupported section .rodata.eof)",
+    "status": "INVALID"
+   }
+  }
+ ]
+}
