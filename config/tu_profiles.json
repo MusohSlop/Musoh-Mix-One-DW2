@@ -1,0 +1,8387 @@
+[
+ {
+  "tu": "000_crt0.s",
+  "group": "library",
+  "functions": 3,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "001_ccoai8hO.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "002_main.c",
+  "group": "game_c",
+  "functions": 9,
+  "exact": 7,
+  "compiler": {
+   "2.9-ee-991111-01": 2,
+   "2.9-ee-990721": 4,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111-01": 2,
+   "2.9-ee-991111": 4,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 6,
+   "0": 1
+  },
+  "flags": {
+   "-": 4,
+   "--flag=-fno-exceptions": 2,
+   "--flag=-fno-schedule-insns": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "003_system.c",
+  "group": "game_c",
+  "functions": 33,
+  "exact": 23,
+  "compiler": {
+   "2.9-ee-991111": 20,
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 20,
+   "2.9-ee-991111a": 3
+  },
+  "G": {
+   "8": 22,
+   "0": 1
+  },
+  "flags": {
+   "-": 23
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "004_view.c",
+  "group": "game_c",
+  "functions": 73,
+  "exact": 54,
+  "compiler": {
+   "2.9-ee-990721": 41,
+   "2.9-ee-991111-01": 6,
+   "2.9-ee-991111": 7
+  },
+  "assembler": {
+   "2.9-ee-991111a": 34,
+   "2.9-ee-991111": 10,
+   "2.9-ee-991111-01": 6,
+   "2.10-ee-001003-1": 4
+  },
+  "G": {
+   "8": 51,
+   "0": 3
+  },
+  "flags": {
+   "-": 50,
+   "--flag=-fno-exceptions": 3,
+   "--flag=-fno-gcse": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "005_texture.c",
+  "group": "game_c",
+  "functions": 26,
+  "exact": 15,
+  "compiler": {
+   "2.9-ee-991111": 4,
+   "2.9-ee-990721": 11
+  },
+  "assembler": {
+   "2.9-ee-991111": 11,
+   "2.9-ee-991111a": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 13
+  },
+  "flags": {
+   "-": 10,
+   "--flag=-fno-exceptions": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "006_cdlib.c",
+  "group": "game_c",
+  "functions": 19,
+  "exact": 14,
+  "compiler": {
+   "2.9-ee-990721": 9,
+   "2.9-ee-991111": 5
+  },
+  "assembler": {
+   "2.9-ee-991111a": 8,
+   "2.9-ee-991111": 6
+  },
+  "G": {
+   "0": 3,
+   "8": 11
+  },
+  "flags": {
+   "-": 14
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "007_gmain.c",
+  "group": "game_c",
+  "functions": 5,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 4
+  },
+  "assembler": {
+   "2.9-ee-991111a": 3,
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 4
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "008_mdlview.c",
+  "group": "game_c",
+  "functions": 8,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 4
+  },
+  "flags": {
+   "-": 3,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "009_gsfunc.c",
+  "group": "game_c",
+  "functions": 10,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 4
+  },
+  "assembler": {
+   "2.9-ee-991111a": 4
+  },
+  "G": {
+   "8": 4
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "010_motion.c",
+  "group": "game_c",
+  "functions": 8,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "011_light.c",
+  "group": "game_c",
+  "functions": 27,
+  "exact": 19,
+  "compiler": {
+   "2.9-ee-991111": 9,
+   "2.9-ee-990721": 10
+  },
+  "assembler": {
+   "2.9-ee-991111": 13,
+   "2.9-ee-991111a": 6
+  },
+  "G": {
+   "8": 15,
+   "0": 4
+  },
+  "flags": {
+   "-": 19
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "012_moji.c",
+  "group": "game_c",
+  "functions": 11,
+  "exact": 9,
+  "compiler": {
+   "2.9-ee-990721": 6,
+   "2.9-ee-991111": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 9
+  },
+  "G": {
+   "8": 9
+  },
+  "flags": {
+   "-": 9
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "013_padfunc.c",
+  "group": "game_c",
+  "functions": 22,
+  "exact": 17,
+  "compiler": {
+   "2.9-ee-990721": 11,
+   "2.9-ee-991111": 6
+  },
+  "assembler": {
+   "2.9-ee-991111a": 6,
+   "2.9-ee-991111": 11
+  },
+  "G": {
+   "8": 12,
+   "0": 5
+  },
+  "flags": {
+   "-": 17
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "014_sprite.c",
+  "group": "game_c",
+  "functions": 45,
+  "exact": 45,
+  "compiler": {
+   "2.9-ee-991111": 36,
+   "2.9-ee-990721": 9
+  },
+  "assembler": {
+   "2.9-ee-991111": 37,
+   "2.9-ee-991111a": 8
+  },
+  "G": {
+   "0": 35,
+   "8": 10
+  },
+  "flags": {
+   "-": 45
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "015_fade.c",
+  "group": "game_c",
+  "functions": 6,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-990721": 2,
+   "2.9-ee-991111": 3
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1,
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "8": 3,
+   "0": 2
+  },
+  "flags": {
+   "-": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "016_comalgo.c",
+  "group": "game_c",
+  "functions": 71,
+  "exact": 39,
+  "compiler": {
+   "2.9-ee-990721": 30,
+   "2.9-ee-991111": 8,
+   "2.9-ee-991111-01": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 21,
+   "2.9-ee-991111a": 17,
+   "2.9-ee-991111-01": 1
+  },
+  "G": {
+   "8": 39
+  },
+  "flags": {
+   "-": 37,
+   "--flag=-fno-gcse": 1,
+   "--flag=-fno-strict-aliasing": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "017_minimap.c",
+  "group": "game_c",
+  "functions": 17,
+  "exact": 7,
+  "compiler": {
+   "2.9-ee-990721": 5,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 3,
+   "2.10-ee-001003-1": 1,
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 5,
+   "0": 2
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 6
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "018_stagechk.c",
+  "group": "game_c",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "019_stage2.c",
+  "group": "game_c",
+  "functions": 16,
+  "exact": 13,
+  "compiler": {
+   "2.9-ee-990721": 10,
+   "2.9-ee-991111": 3
+  },
+  "assembler": {
+   "2.9-ee-991111a": 9,
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "8": 12,
+   "0": 1
+  },
+  "flags": {
+   "-": 13
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "020_stage.c",
+  "group": "game_c",
+  "functions": 35,
+  "exact": 25,
+  "compiler": {
+   "2.9-ee-990721": 13,
+   "2.9-ee-991111": 10,
+   "2.9-ee-991111-01": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 6,
+   "2.9-ee-991111": 17,
+   "2.9-ee-991111-01": 2
+  },
+  "G": {
+   "8": 23,
+   "0": 2
+  },
+  "flags": {
+   "-": 19,
+   "--flag=-fno-exceptions": 6
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "021_frame.c",
+  "group": "game_c",
+  "functions": 19,
+  "exact": 10,
+  "compiler": {
+   "2.9-ee-990721": 8,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 5,
+   "2.9-ee-991111a": 5
+  },
+  "G": {
+   "8": 9,
+   "0": 1
+  },
+  "flags": {
+   "-": 9,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "022_object.c",
+  "group": "game_c",
+  "functions": 12,
+  "exact": 8,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 6,
+   "2.9-ee-991111-01": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 7,
+   "2.9-ee-991111-01": 1
+  },
+  "G": {
+   "8": 3,
+   "0": 5
+  },
+  "flags": {
+   "-": 8
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "023_gamepad.c",
+  "group": "game_c",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "024_ddinit.c",
+  "group": "game_c",
+  "functions": 24,
+  "exact": 17,
+  "compiler": {
+   "2.9-ee-990721": 9,
+   "2.9-ee-991111": 8
+  },
+  "assembler": {
+   "2.9-ee-991111a": 6,
+   "2.9-ee-991111": 9,
+   "2.9-ee-991111-01": 2
+  },
+  "G": {
+   "8": 11,
+   "0": 6
+  },
+  "flags": {
+   "-": 14,
+   "--flag=-fno-exceptions": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "025_dispunit.c",
+  "group": "game_c",
+  "functions": 26,
+  "exact": 17,
+  "compiler": {
+   "2.9-ee-990721": 8,
+   "2.9-ee-991111": 9
+  },
+  "assembler": {
+   "2.9-ee-991111a": 5,
+   "2.9-ee-991111": 12
+  },
+  "G": {
+   "8": 13,
+   "0": 4
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 14,
+   "--flag=-fno-gcse": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "026_unitalgo.c",
+  "group": "game_c",
+  "functions": 50,
+  "exact": 27,
+  "compiler": {
+   "2.9-ee-990721": 13,
+   "2.9-ee-991111": 12,
+   "2.9-ee-991111-01": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 16,
+   "2.9-ee-991111": 11
+  },
+  "G": {
+   "8": 24,
+   "0": 3
+  },
+  "flags": {
+   "-": 27
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "027_grpalgo.c",
+  "group": "game_c",
+  "functions": 12,
+  "exact": 9,
+  "compiler": {
+   "2.9-ee-991111-01": 5,
+   "2.9-ee-991111": 2,
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 3,
+   "2.9-ee-991111-01": 3,
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 9
+  },
+  "flags": {
+   "--flag=-fno-gcse": 2,
+   "-": 7
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111-01",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "028_attack.c",
+  "group": "game_c",
+  "functions": 14,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2,
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 3,
+   "0": 2
+  },
+  "flags": {
+   "-": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "029_effect.c",
+  "group": "game_c",
+  "functions": 99,
+  "exact": 83,
+  "compiler": {
+   "2.9-ee-990721": 52,
+   "2.9-ee-991111": 27,
+   "2.9-ee-991111-01": 4
+  },
+  "assembler": {
+   "2.9-ee-991111a": 54,
+   "2.9-ee-991111": 27,
+   "2.9-ee-991111-01": 2
+  },
+  "G": {
+   "8": 65,
+   "0": 18
+  },
+  "flags": {
+   "-": 83
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "030_gobcon.c",
+  "group": "game_c",
+  "functions": 15,
+  "exact": 10,
+  "compiler": {
+   "2.9-ee-991111": 9,
+   "2.9-ee-991111-01": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 9,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 10
+  },
+  "flags": {
+   "-": 10
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "031_vu0lib.c",
+  "group": "game_c",
+  "functions": 5,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-991111a": 3
+  },
+  "G": {
+   "0": 1,
+   "8": 3
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "032_fobcon.c",
+  "group": "game_c",
+  "functions": 38,
+  "exact": 31,
+  "compiler": {
+   "2.9-ee-991111": 16,
+   "2.9-ee-990721": 15
+  },
+  "assembler": {
+   "2.9-ee-991111": 19,
+   "2.9-ee-991111a": 12
+  },
+  "G": {
+   "8": 30,
+   "0": 1
+  },
+  "flags": {
+   "-": 28,
+   "--flag=-fno-schedule-insns": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "033_locus.c",
+  "group": "game_c",
+  "functions": 9,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-991111a": 3
+  },
+  "G": {
+   "8": 4,
+   "0": 1
+  },
+  "flags": {
+   "-": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "034_horse.c",
+  "group": "game_c",
+  "functions": 15,
+  "exact": 11,
+  "compiler": {
+   "2.9-ee-990721": 4,
+   "2.9-ee-991111": 7
+  },
+  "assembler": {
+   "2.9-ee-991111": 9,
+   "2.10-ee-001003-1": 1,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 9,
+   "0": 2
+  },
+  "flags": {
+   "-": 11
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "035_particle.c",
+  "group": "game_c",
+  "functions": 19,
+  "exact": 14,
+  "compiler": {
+   "2.9-ee-991111": 8,
+   "2.9-ee-990721": 4,
+   "2.9-ee-991111-01": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 9,
+   "2.9-ee-991111a": 4,
+   "2.10-ee-001003-1": 1
+  },
+  "G": {
+   "0": 5,
+   "8": 9
+  },
+  "flags": {
+   "-": 14
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "036_collisionf.c",
+  "group": "game_c",
+  "functions": 30,
+  "exact": 16,
+  "compiler": {
+   "2.9-ee-991111-01": 3,
+   "2.9-ee-990721": 9,
+   "2.9-ee-991111": 4
+  },
+  "assembler": {
+   "2.9-ee-991111a": 12,
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "8": 14,
+   "0": 2
+  },
+  "flags": {
+   "-": 15,
+   "--flag=-fno-gcse": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "037_stageclp.c",
+  "group": "game_c",
+  "functions": 20,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 4
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "038_mainsprt.c",
+  "group": "game_c",
+  "functions": 6,
+  "exact": 6,
+  "compiler": {
+   "2.9-ee-991111": 5,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 5,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "0": 4,
+   "8": 2
+  },
+  "flags": {
+   "-": 5,
+   "--flag=-fno-gcse": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "039_shadow.c",
+  "group": "game_c",
+  "functions": 3,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111-01": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111-01",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "040_cobcon.c",
+  "group": "game_c",
+  "functions": 14,
+  "exact": 8,
+  "compiler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-990721": 5
+  },
+  "assembler": {
+   "2.9-ee-991111": 5,
+   "2.9-ee-991111a": 3
+  },
+  "G": {
+   "8": 7,
+   "0": 1
+  },
+  "flags": {
+   "-": 8
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "041_arrow.c",
+  "group": "game_c",
+  "functions": 7,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "0": 2
+  },
+  "flags": {
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "042_maindata.c",
+  "group": "game_c",
+  "functions": 50,
+  "exact": 40,
+  "compiler": {
+   "2.9-ee-990721": 14,
+   "2.9-ee-991111": 26
+  },
+  "assembler": {
+   "2.9-ee-991111": 36,
+   "2.9-ee-991111a": 4
+  },
+  "G": {
+   "0": 33,
+   "8": 7
+  },
+  "flags": {
+   "-": 40
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "043_miyalist.c",
+  "group": "game_c",
+  "functions": 9,
+  "exact": 8,
+  "compiler": {
+   "2.9-ee-991111": 5,
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 6,
+   "2.9-ee-991111a": 2
+  },
+  "G": {
+   "8": 7,
+   "0": 1
+  },
+  "flags": {
+   "-": 8
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "044_kanji.c",
+  "group": "game_c",
+  "functions": 89,
+  "exact": 65,
+  "compiler": {
+   "2.9-ee-990721": 20,
+   "2.9-ee-991111": 45
+  },
+  "assembler": {
+   "2.9-ee-991111": 61,
+   "2.9-ee-991111a": 4
+  },
+  "G": {
+   "0": 39,
+   "8": 26
+  },
+  "flags": {
+   "-": 64,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "045_msnd.c",
+  "group": "game_c",
+  "functions": 48,
+  "exact": 41,
+  "compiler": {
+   "2.9-ee-990721": 26,
+   "2.9-ee-991111": 13,
+   "2.9-ee-991111-01": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 12,
+   "2.9-ee-991111": 28,
+   "2.9-ee-991111-01": 1
+  },
+  "G": {
+   "8": 39,
+   "0": 2
+  },
+  "flags": {
+   "-": 40,
+   "--flag=-fno-gcse": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "046_situmes.c",
+  "group": "game_c",
+  "functions": 46,
+  "exact": 25,
+  "compiler": {
+   "2.9-ee-991111-01": 2,
+   "2.9-ee-990721": 17,
+   "2.9-ee-991111": 6
+  },
+  "assembler": {
+   "2.9-ee-991111-01": 2,
+   "2.9-ee-991111a": 10,
+   "2.9-ee-991111": 13
+  },
+  "G": {
+   "8": 25
+  },
+  "flags": {
+   "-": 25
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "047_option.c",
+  "group": "game_c",
+  "functions": 97,
+  "exact": 47,
+  "compiler": {
+   "2.9-ee-991111": 19,
+   "2.9-ee-990721": 28
+  },
+  "assembler": {
+   "2.9-ee-991111": 42,
+   "2.9-ee-991111a": 5
+  },
+  "G": {
+   "8": 46,
+   "0": 1
+  },
+  "flags": {
+   "-": 46,
+   "--flag=-fno-gcse": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "048_event.c",
+  "group": "game_c",
+  "functions": 11,
+  "exact": 7,
+  "compiler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-990721": 6
+  },
+  "assembler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-991111a": 4
+  },
+  "G": {
+   "0": 1,
+   "8": 6
+  },
+  "flags": {
+   "-": 7
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "049_item.c",
+  "group": "game_c",
+  "functions": 19,
+  "exact": 16,
+  "compiler": {
+   "2.9-ee-990721": 7,
+   "2.9-ee-991111": 7,
+   "2.9-ee-991111-01": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 7,
+   "2.9-ee-991111": 7,
+   "2.9-ee-991111-01": 2
+  },
+  "G": {
+   "8": 14,
+   "0": 2
+  },
+  "flags": {
+   "-": 16
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "050_memcard.c",
+  "group": "game_c",
+  "functions": 77,
+  "exact": 57,
+  "compiler": {
+   "2.9-ee-990721": 36,
+   "2.9-ee-991111": 21
+  },
+  "assembler": {
+   "2.9-ee-991111": 34,
+   "2.10-ee-001003-1": 17,
+   "2.9-ee-991111a": 6
+  },
+  "G": {
+   "8": 57
+  },
+  "flags": {
+   "-": 57
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "051_inpyn.c",
+  "group": "game_c",
+  "functions": 18,
+  "exact": 13,
+  "compiler": {
+   "2.9-ee-991111": 5,
+   "2.9-ee-990721": 8
+  },
+  "assembler": {
+   "2.9-ee-991111": 6,
+   "2.9-ee-991111a": 7
+  },
+  "G": {
+   "8": 13
+  },
+  "flags": {
+   "-": 13
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "052_farscene.c",
+  "group": "game_c",
+  "functions": 7,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1,
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 4
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "053_ending.c",
+  "group": "game_c",
+  "functions": 20,
+  "exact": 12,
+  "compiler": {
+   "2.9-ee-990721": 11,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 7,
+   "2.9-ee-991111a": 5
+  },
+  "G": {
+   "8": 12
+  },
+  "flags": {
+   "-": 12
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "054_charsel.c",
+  "group": "game_c",
+  "functions": 22,
+  "exact": 10,
+  "compiler": {
+   "2.9-ee-990721": 7,
+   "2.9-ee-991111": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 7,
+   "2.9-ee-991111a": 3
+  },
+  "G": {
+   "8": 9,
+   "0": 1
+  },
+  "flags": {
+   "-": 9,
+   "--flag=-fno-gcse": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "055_weapon.c",
+  "group": "game_c",
+  "functions": 7,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 4
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "056_eventini.c",
+  "group": "game_c",
+  "functions": 5,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 3
+  },
+  "flags": {
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "057_movie.c",
+  "group": "game_c",
+  "functions": 6,
+  "exact": 6,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 5
+  },
+  "assembler": {
+   "2.9-ee-991111": 6
+  },
+  "G": {
+   "8": 6
+  },
+  "flags": {
+   "-": 6
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "058_mobcon.c",
+  "group": "game_c",
+  "functions": 49,
+  "exact": 41,
+  "compiler": {
+   "2.9-ee-990721": 22,
+   "2.9-ee-991111-01": 7,
+   "2.9-ee-991111": 12
+  },
+  "assembler": {
+   "2.9-ee-991111a": 18,
+   "2.9-ee-991111": 23
+  },
+  "G": {
+   "8": 40,
+   "0": 1
+  },
+  "flags": {
+   "-": 40,
+   "--flag=-fno-gcse": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "059_evefunc.c",
+  "group": "game_c",
+  "functions": 64,
+  "exact": 42,
+  "compiler": {
+   "2.9-ee-990721": 16,
+   "2.9-ee-991111": 20,
+   "2.9-ee-991111-01": 6
+  },
+  "assembler": {
+   "2.9-ee-991111a": 13,
+   "2.9-ee-991111": 27,
+   "2.9-ee-991111-01": 1,
+   "2.10-ee-001003-1": 1
+  },
+  "G": {
+   "8": 42
+  },
+  "flags": {
+   "-": 42
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "060_briefing.c",
+  "group": "game_c",
+  "functions": 84,
+  "exact": 58,
+  "compiler": {
+   "2.9-ee-990721": 36,
+   "2.9-ee-991111": 20,
+   "2.9-ee-991111-01": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 35,
+   "2.9-ee-991111a": 21,
+   "2.9-ee-991111-01": 2
+  },
+  "G": {
+   "8": 49,
+   "0": 9
+  },
+  "flags": {
+   "-": 57,
+   "--flag=-fno-gcse": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "061_eveffect.c",
+  "group": "game_c",
+  "functions": 47,
+  "exact": 37,
+  "compiler": {
+   "2.9-ee-990721": 29,
+   "2.9-ee-991111-01": 2,
+   "2.9-ee-991111": 6
+  },
+  "assembler": {
+   "2.9-ee-991111a": 23,
+   "2.9-ee-991111": 13,
+   "2.9-ee-991111-01": 1
+  },
+  "G": {
+   "8": 37
+  },
+  "flags": {
+   "-": 37
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "062_evefctt.c",
+  "group": "game_c",
+  "functions": 17,
+  "exact": 11,
+  "compiler": {
+   "2.9-ee-990721": 6,
+   "2.9-ee-991111": 5
+  },
+  "assembler": {
+   "2.10-ee-001003-1": 1,
+   "2.9-ee-991111a": 5,
+   "2.9-ee-991111": 5
+  },
+  "G": {
+   "8": 11
+  },
+  "flags": {
+   "-": 11
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "063_evefcty.c",
+  "group": "game_c",
+  "functions": 41,
+  "exact": 34,
+  "compiler": {
+   "2.9-ee-990721": 25,
+   "2.9-ee-991111-01": 4,
+   "2.9-ee-991111": 5
+  },
+  "assembler": {
+   "2.9-ee-991111": 12,
+   "2.9-ee-991111a": 21,
+   "2.10-ee-001003-1": 1
+  },
+  "G": {
+   "8": 34
+  },
+  "flags": {
+   "-": 32,
+   "--flag=-fno-gcse": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "064_faceanim.c",
+  "group": "game_c",
+  "functions": 5,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 3,
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 3,
+   "0": 1
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "065_loading.c",
+  "group": "game_c",
+  "functions": 7,
+  "exact": 7,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 4
+  },
+  "assembler": {
+   "2.9-ee-991111": 7
+  },
+  "G": {
+   "8": 7
+  },
+  "flags": {
+   "-": 7
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "066_gameflow.c",
+  "group": "game_c",
+  "functions": 6,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 3
+  },
+  "flags": {
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "067_stage_init.c",
+  "group": "game_c",
+  "functions": 18,
+  "exact": 16,
+  "compiler": {
+   "2.9-ee-990721": 9,
+   "2.9-ee-991111": 7
+  },
+  "assembler": {
+   "2.9-ee-991111": 16
+  },
+  "G": {
+   "8": 16
+  },
+  "flags": {
+   "-": 16
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "068_stgclear.c",
+  "group": "game_c",
+  "functions": 25,
+  "exact": 14,
+  "compiler": {
+   "2.9-ee-990721": 9,
+   "2.9-ee-991111": 5
+  },
+  "assembler": {
+   "2.9-ee-991111a": 8,
+   "2.9-ee-991111": 6
+  },
+  "G": {
+   "8": 14
+  },
+  "flags": {
+   "-": 14
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "069_setprim.c",
+  "group": "game_c",
+  "functions": 5,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "070_killcnt.c",
+  "group": "game_c",
+  "functions": 7,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 2,
+   "2.9-ee-991111-01": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 4
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "071_gagedisp.c",
+  "group": "game_c",
+  "functions": 10,
+  "exact": 6,
+  "compiler": {
+   "2.9-ee-990721": 5,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 3,
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 6
+  },
+  "flags": {
+   "-": 6
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "072_mainknj.c",
+  "group": "game_c",
+  "functions": 7,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "0": 1,
+   "8": 1
+  },
+  "flags": {
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "073_itemmess.c",
+  "group": "game_c",
+  "functions": 4,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2,
+   "0": 1
+  },
+  "flags": {
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "074_stopmess.c",
+  "group": "game_c",
+  "functions": 10,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2,
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 3
+  },
+  "flags": {
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "075_etcinfo.c",
+  "group": "game_c",
+  "functions": 4,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 3
+  },
+  "flags": {
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "076_demomess.c",
+  "group": "game_c",
+  "functions": 2,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "077_stgtitle.c",
+  "group": "game_c",
+  "functions": 3,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "078_timedisp.c",
+  "group": "game_c",
+  "functions": 3,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "079_crystal.c",
+  "group": "game_c",
+  "functions": 8,
+  "exact": 6,
+  "compiler": {
+   "2.9-ee-990721": 6
+  },
+  "assembler": {
+   "2.9-ee-991111a": 4,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 5,
+   "0": 1
+  },
+  "flags": {
+   "-": 6
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "080_gameover.c",
+  "group": "game_c",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "081_title.c",
+  "group": "game_c",
+  "functions": 15,
+  "exact": 12,
+  "compiler": {
+   "2.9-ee-990721": 9,
+   "2.9-ee-991111": 3
+  },
+  "assembler": {
+   "2.9-ee-991111a": 6,
+   "2.9-ee-991111": 6
+  },
+  "G": {
+   "8": 12
+  },
+  "flags": {
+   "-": 12
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "082_BaseScene.cpp",
+  "group": "game_cpp",
+  "functions": 7,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-990721": 4,
+   "2.9-ee-991111-01": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 4,
+   "2.9-ee-991111-01": 1
+  },
+  "G": {
+   "8": 5
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "083_PtrArray.hpp",
+  "group": "game_cpp",
+  "functions": 11,
+  "exact": 11,
+  "compiler": {
+   "2.9-ee-990721": 11
+  },
+  "assembler": {
+   "2.9-ee-991111a": 11
+  },
+  "G": {
+   "0": 11
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 11
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "084_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 2,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 1,
+   "8": 3
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "085_ClothObj.h",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "0": 2
+  },
+  "flags": {
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "086_LightManager.h",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "0": 2,
+   "8": 1
+  },
+  "flags": {
+   "-": 2,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "087_Camera.h",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2,
+   "0": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "088_TextureManager.h",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "089_MemoryManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "090_Math3D.h",
+  "group": "game_cpp",
+  "functions": 5,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-991111": 5
+  },
+  "assembler": {
+   "2.9-ee-991111": 5
+  },
+  "G": {
+   "0": 5
+  },
+  "flags": {
+   "-": 5
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "091_beffect.cpp",
+  "group": "game_cpp",
+  "functions": 9,
+  "exact": 9,
+  "compiler": {
+   "2.9-ee-990721": 2,
+   "2.9-ee-991111": 7
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2,
+   "2.9-ee-991111": 7
+  },
+  "G": {
+   "8": 3,
+   "0": 6
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 8
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "092_beffect.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 3,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "093_kind.cpp",
+  "group": "game_cpp",
+  "functions": 16,
+  "exact": 16,
+  "compiler": {
+   "2.9-ee-991111": 4,
+   "2.9-ee-990721": 12
+  },
+  "assembler": {
+   "2.9-ee-991111": 7,
+   "2.9-ee-991111a": 9
+  },
+  "G": {
+   "0": 4,
+   "8": 12
+  },
+  "flags": {
+   "-": 9,
+   "--flag=-fno-exceptions": 7
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "094_Math3D.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "095_plane.cpp",
+  "group": "game_cpp",
+  "functions": 15,
+  "exact": 10,
+  "compiler": {
+   "2.9-ee-990721": 9,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 8,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 9,
+   "0": 1
+  },
+  "flags": {
+   "-": 6,
+   "--flag=-fno-exceptions": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "096_locus.cpp",
+  "group": "game_cpp",
+  "functions": 17,
+  "exact": 16,
+  "compiler": {
+   "2.9-ee-990721": 6,
+   "2.9-ee-991111": 10
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2,
+   "2.9-ee-991111": 14
+  },
+  "G": {
+   "8": 6,
+   "0": 10
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 5,
+   "-": 11
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "097_beffect.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "098_feffect.cpp",
+  "group": "game_cpp",
+  "functions": 27,
+  "exact": 26,
+  "compiler": {
+   "2.9-ee-990721": 9,
+   "2.9-ee-991111": 17
+  },
+  "assembler": {
+   "2.9-ee-991111": 20,
+   "2.9-ee-991111a": 6
+  },
+  "G": {
+   "8": 13,
+   "0": 13
+  },
+  "flags": {
+   "-": 23,
+   "--flag=-fno-exceptions": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "099_SpriteManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "100_beffect.h",
+  "group": "game_cpp",
+  "functions": 5,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 5
+  },
+  "G": {
+   "0": 3,
+   "8": 2
+  },
+  "flags": {
+   "-": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "101_Scene00.cpp",
+  "group": "game_cpp",
+  "functions": 14,
+  "exact": 10,
+  "compiler": {
+   "2.9-ee-990721": 9,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 4,
+   "2.9-ee-991111a": 6
+  },
+  "G": {
+   "8": 9,
+   "0": 1
+  },
+  "flags": {
+   "-": 5,
+   "--flag=-fno-exceptions": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "102_SpriteManager.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 2,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1,
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 2,
+   "0": 2
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "103_FileUtils.h",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2,
+   "0": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "104_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "105_ModelObj.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "106_utils.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "107_Math3D.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "108_Scene01.cpp",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "-": 1,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "109_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 2,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "110_Scene02.cpp",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "-": 1,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "111_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 2,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "112_Scene03.cpp",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "113_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "0": 1,
+   "8": 2
+  },
+  "flags": {
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "114_Camera.h",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 1,
+   "0": 1
+  },
+  "flags": {
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "115_Scene04.cpp",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 2
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "116_SpriteManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "117_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 2,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "118_Scene05.cpp",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "-": 1,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "119_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 2,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "120_Scene06.cpp",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 3
+  },
+  "flags": {
+   "-": 1,
+   "--flag=-fno-exceptions": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "121_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "0": 1,
+   "8": 2
+  },
+  "flags": {
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "122_SpriteManager.h",
+  "group": "game_cpp",
+  "functions": 5,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-991111": 4,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 5
+  },
+  "G": {
+   "0": 4,
+   "8": 1
+  },
+  "flags": {
+   "-": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "123_Scene07.cpp",
+  "group": "game_cpp",
+  "functions": 9,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 4
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "8": 4
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 4
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "124_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "125_Scene08.cpp",
+  "group": "game_cpp",
+  "functions": 8,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-990721": 5
+  },
+  "assembler": {
+   "2.9-ee-991111a": 3,
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 5
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 4,
+   "--flag=-fno-schedule-insns": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "126_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "127_Scene09.cpp",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 3
+  },
+  "flags": {
+   "-": 1,
+   "--flag=-fno-exceptions": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "128_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 3,
+   "0": 1
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "129_Scene10.cpp",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "-": 1,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "130_BaseScene.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 3,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "131_StageRender.cpp",
+  "group": "game_cpp",
+  "functions": 14,
+  "exact": 9,
+  "compiler": {
+   "2.9-ee-991111": 9
+  },
+  "assembler": {
+   "2.9-ee-991111": 9
+  },
+  "G": {
+   "8": 8,
+   "0": 1
+  },
+  "flags": {
+   "-": 9
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "132_SpriteManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "133_PlaneObj2.h",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-991111": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "8": 3
+  },
+  "flags": {
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "134_Math3D.h",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "135_OpeningManager.cpp",
+  "group": "game_cpp",
+  "functions": 18,
+  "exact": 11,
+  "compiler": {
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-991111": 6,
+   "2.9-ee-990721": 4
+  },
+  "assembler": {
+   "2.9-ee-991111a": 4,
+   "2.9-ee-991111": 7
+  },
+  "G": {
+   "8": 9,
+   "0": 2
+  },
+  "flags": {
+   "-": 9,
+   "--flag=-fno-exceptions": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "136_SpriteManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "137_GrayOut.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "138_Camera.h",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "139_KzPad.h",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "0": 2,
+   "8": 1
+  },
+  "flags": {
+   "-": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "140_Math3D.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "141_ClothObj.cpp",
+  "group": "game_cpp",
+  "functions": 27,
+  "exact": 17,
+  "compiler": {
+   "2.9-ee-991111": 7,
+   "2.9-ee-990721": 6,
+   "2.9-ee-991111-01": 4
+  },
+  "assembler": {
+   "2.9-ee-991111": 12,
+   "2.9-ee-991111a": 5
+  },
+  "G": {
+   "8": 17
+  },
+  "flags": {
+   "-": 8,
+   "--flag=-fno-exceptions": 7,
+   "--flag=-fno-exceptions --flag=-fno-gcse": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "142_PtrArray.hpp",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 2
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "143_ClothObj.h",
+  "group": "game_cpp",
+  "functions": 32,
+  "exact": 32,
+  "compiler": {
+   "2.9-ee-991111": 28,
+   "2.9-ee-990721": 4
+  },
+  "assembler": {
+   "2.9-ee-991111": 28,
+   "2.9-ee-991111a": 4
+  },
+  "G": {
+   "0": 23,
+   "8": 9
+  },
+  "flags": {
+   "-": 28,
+   "--flag=-fno-exceptions": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "144_NdimGeometry.h",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 3
+  },
+  "flags": {
+   "-": 2,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "145_Math3D.h",
+  "group": "game_cpp",
+  "functions": 8,
+  "exact": 8,
+  "compiler": {
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-991111": 7
+  },
+  "assembler": {
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-991111": 7
+  },
+  "G": {
+   "8": 8
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 7
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "146_EulerClothObj.cpp",
+  "group": "game_cpp",
+  "functions": 13,
+  "exact": 7,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111-01": 2,
+   "2.9-ee-991111": 4
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1,
+   "2.9-ee-991111-01": 2,
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "8": 5,
+   "0": 2
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 3,
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "148_TextureManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "147_PtrArray.hpp",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "149_EulerClothObj.h",
+  "group": "game_cpp",
+  "functions": 29,
+  "exact": 29,
+  "compiler": {
+   "2.9-ee-991111": 29
+  },
+  "assembler": {
+   "2.9-ee-991111": 29
+  },
+  "G": {
+   "0": 13,
+   "8": 16
+  },
+  "flags": {
+   "-": 29
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "150_NdimGeometry.h",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "-": 1,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "151_Math3D.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "152_ClothDefs.cpp",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "153_SpriteManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "154_GrayOut.cpp",
+  "group": "game_cpp",
+  "functions": 6,
+  "exact": 6,
+  "compiler": {
+   "2.9-ee-991111": 5,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 6
+  },
+  "G": {
+   "8": 6
+  },
+  "flags": {
+   "-": 6
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "155_HorseObj.cpp",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "156_HorseObj.h",
+  "group": "game_cpp",
+  "functions": 5,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-991111": 4
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "157_HumanObj.cpp",
+  "group": "game_cpp",
+  "functions": 6,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 5
+  },
+  "G": {
+   "0": 3,
+   "8": 2
+  },
+  "flags": {
+   "-": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "158_HumanObj.h",
+  "group": "game_cpp",
+  "functions": 12,
+  "exact": 11,
+  "compiler": {
+   "2.9-ee-991111": 8,
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 9,
+   "2.9-ee-991111a": 2
+  },
+  "G": {
+   "0": 5,
+   "8": 6
+  },
+  "flags": {
+   "-": 10,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "159_PlaneObj2.cpp",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "160_PlaneObj2.h",
+  "group": "game_cpp",
+  "functions": 5,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-991111": 4,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 5
+  },
+  "G": {
+   "0": 2,
+   "8": 3
+  },
+  "flags": {
+   "-": 4,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "161_M2TexManager.cpp",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 2
+  },
+  "flags": {
+   "--flag=-fno-exceptions --flag=-fno-strict-aliasing": 1,
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "162_M2TexManager.h",
+  "group": "game_cpp",
+  "functions": 5,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-991111": 5
+  },
+  "assembler": {
+   "2.9-ee-991111": 5
+  },
+  "G": {
+   "0": 2,
+   "8": 3
+  },
+  "flags": {
+   "-": 5
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "163_TextureManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "164_effctlow.cpp",
+  "group": "game_cpp",
+  "functions": 8,
+  "exact": 7,
+  "compiler": {
+   "2.9-ee-990721": 6,
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 4,
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "0": 2,
+   "8": 5
+  },
+  "flags": {
+   "--flag=-fno-schedule-insns": 2,
+   "-": 4,
+   "--flag=-fno-strict-aliasing": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "165_NdimGeometry.cpp",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "166_CoreShader.cpp",
+  "group": "game_cpp",
+  "functions": 13,
+  "exact": 6,
+  "compiler": {
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-991111": 4,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-991111": 4,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 2,
+   "0": 4
+  },
+  "flags": {
+   "-": 5,
+   "--flag=-fno-exceptions --flag=-fno-schedule-insns": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "167_SpriteManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "168_SceneManager.cpp",
+  "group": "game_cpp",
+  "functions": 17,
+  "exact": 13,
+  "compiler": {
+   "2.9-ee-990721": 5,
+   "2.9-ee-991111": 8
+  },
+  "assembler": {
+   "2.9-ee-991111": 12,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 11,
+   "0": 2
+  },
+  "flags": {
+   "-": 9,
+   "--flag=-fno-exceptions --flag=-fno-strict-aliasing": 2,
+   "--flag=-fno-exceptions": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "169_PtrArray.hpp",
+  "group": "game_cpp",
+  "functions": 7,
+  "exact": 7,
+  "compiler": {
+   "2.9-ee-990721": 7
+  },
+  "assembler": {
+   "2.9-ee-991111a": 7
+  },
+  "G": {
+   "0": 7
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 7
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "170_SceneManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "171_SdfReader.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-991111": 4
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 3,
+   "8": 1
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "172_SpriteManager.h",
+  "group": "game_cpp",
+  "functions": 4,
+  "exact": 4,
+  "compiler": {
+   "2.9-ee-991111": 4
+  },
+  "assembler": {
+   "2.9-ee-991111": 4
+  },
+  "G": {
+   "0": 2,
+   "8": 2
+  },
+  "flags": {
+   "-": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "173_LightManager.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "174_Camera.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "175_ModelObj.h",
+  "group": "game_cpp",
+  "functions": 5,
+  "exact": 5,
+  "compiler": {
+   "2.9-ee-991111": 4,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 5
+  },
+  "G": {
+   "0": 5
+  },
+  "flags": {
+   "-": 4,
+   "--flag=-fno-strict-aliasing": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "176_utils.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "0": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "177_ModelObj.cpp",
+  "group": "game_cpp",
+  "functions": 35,
+  "exact": 23,
+  "compiler": {
+   "2.9-ee-990721": 15,
+   "2.9-ee-991111": 8
+  },
+  "assembler": {
+   "2.9-ee-991111": 22,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 6,
+   "0": 17
+  },
+  "flags": {
+   "--flag=-fno-strict-aliasing": 8,
+   "--flag=-fno-exceptions": 2,
+   "-": 7,
+   "--flag=-fno-exceptions --flag=-fno-strict-aliasing": 5,
+   "--flag=-fno-exceptions --flag=-fno-gcse": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "178_ModelObj.h",
+  "group": "game_cpp",
+  "functions": 43,
+  "exact": 42,
+  "compiler": {
+   "2.9-ee-991111": 35,
+   "2.9-ee-990721": 7
+  },
+  "assembler": {
+   "2.9-ee-991111": 40,
+   "2.9-ee-991111a": 2
+  },
+  "G": {
+   "8": 14,
+   "0": 28
+  },
+  "flags": {
+   "-": 36,
+   "--flag=-fno-exceptions": 5,
+   "--flag=-fno-strict-aliasing": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "179_BaseObj.cpp",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 2,
+   "2.9-ee-991111-01": 1
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2,
+   "2.9-ee-991111-01": 1
+  },
+  "G": {
+   "8": 2,
+   "0": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 2,
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "180_BaseObj.h",
+  "group": "game_cpp",
+  "functions": 23,
+  "exact": 23,
+  "compiler": {
+   "2.9-ee-991111": 21,
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 22,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "0": 17,
+   "8": 6
+  },
+  "flags": {
+   "-": 21,
+   "--flag=-fno-exceptions": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "181_SpriteManager.cpp",
+  "group": "game_cpp",
+  "functions": 3,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 1,
+   "2.9-ee-991111": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 3
+  },
+  "G": {
+   "0": 3
+  },
+  "flags": {
+   "--flag=-fno-strict-aliasing": 1,
+   "-": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "182_TextureManager.cpp",
+  "group": "game_cpp",
+  "functions": 8,
+  "exact": 3,
+  "compiler": {
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 2,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "0": 2,
+   "8": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions --flag=-fno-strict-aliasing": 1,
+   "--flag=-fno-gcse": 1,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "184_TextureManager.h",
+  "group": "game_cpp",
+  "functions": 11,
+  "exact": 11,
+  "compiler": {
+   "2.9-ee-990721": 3,
+   "2.9-ee-991111": 8
+  },
+  "assembler": {
+   "2.9-ee-991111a": 1,
+   "2.9-ee-991111": 10
+  },
+  "G": {
+   "8": 3,
+   "0": 8
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 2,
+   "-": 9
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "183_PtrArray.hpp",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111a": 2
+  },
+  "G": {
+   "0": 2
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 2
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 0,
+   "assembler": "2.9-ee-991111a"
+  }
+ },
+ {
+  "tu": "185_PacketUtils.cpp",
+  "group": "game_cpp",
+  "functions": 9,
+  "exact": 8,
+  "compiler": {
+   "2.9-ee-991111": 4,
+   "2.9-ee-990721": 4
+  },
+  "assembler": {
+   "2.9-ee-991111": 5,
+   "2.9-ee-991111a": 3
+  },
+  "G": {
+   "0": 5,
+   "8": 3
+  },
+  "flags": {
+   "-": 5,
+   "--flag=-fno-exceptions": 3
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "186_SdfReader.cpp",
+  "group": "game_cpp",
+  "functions": 2,
+  "exact": 2,
+  "compiler": {
+   "2.9-ee-991111": 1,
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 2
+  },
+  "G": {
+   "8": 1,
+   "0": 1
+  },
+  "flags": {
+   "--flag=-fno-exceptions": 1,
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "187_FileUtils.cpp",
+  "group": "game_cpp",
+  "functions": 14,
+  "exact": 13,
+  "compiler": {
+   "2.9-ee-991111": 11,
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 13
+  },
+  "G": {
+   "0": 9,
+   "8": 4
+  },
+  "flags": {
+   "-": 12,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "188_WinDib.cpp",
+  "group": "game_cpp",
+  "functions": 6,
+  "exact": 6,
+  "compiler": {
+   "2.9-ee-991111": 3,
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 4,
+   "2.9-ee-991111a": 2
+  },
+  "G": {
+   "0": 4,
+   "8": 2
+  },
+  "flags": {
+   "-": 4,
+   "--flag=-fno-exceptions": 2
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "189_KzPad.cpp",
+  "group": "game_cpp",
+  "functions": 19,
+  "exact": 19,
+  "compiler": {
+   "2.9-ee-991111": 17,
+   "2.9-ee-990721": 2
+  },
+  "assembler": {
+   "2.9-ee-991111": 18,
+   "2.9-ee-991111a": 1
+  },
+  "G": {
+   "8": 2,
+   "0": 17
+  },
+  "flags": {
+   "-": 18,
+   "--flag=-fno-exceptions": 1
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "190_Camera.cpp",
+  "group": "game_cpp",
+  "functions": 10,
+  "exact": 10,
+  "compiler": {
+   "2.9-ee-991111": 4,
+   "2.9-ee-991111-01": 3,
+   "2.9-ee-990721": 3
+  },
+  "assembler": {
+   "2.9-ee-991111": 5,
+   "2.9-ee-991111-01": 2,
+   "2.9-ee-991111a": 3
+  },
+  "G": {
+   "0": 3,
+   "8": 7
+  },
+  "flags": {
+   "-": 6,
+   "--flag=-fno-exceptions": 4
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "191_Math3D.h",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-991111": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "192_Math3D.cpp",
+  "group": "game_cpp",
+  "functions": 8,
+  "exact": 8,
+  "compiler": {
+   "2.9-ee-991111-01": 3,
+   "2.9-ee-991111": 5
+  },
+  "assembler": {
+   "2.9-ee-991111-01": 1,
+   "2.9-ee-991111": 5,
+   "2.9-ee-991111a": 2
+  },
+  "G": {
+   "8": 3,
+   "0": 5
+  },
+  "flags": {
+   "-": 8
+  },
+  "unknown_profile": 0,
+  "consistent": false,
+  "recommended": {
+   "compiler": "2.9-ee-991111",
+   "G": 0,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "193_DisplayInfo.cpp",
+  "group": "game_cpp",
+  "functions": 1,
+  "exact": 1,
+  "compiler": {
+   "2.9-ee-990721": 1
+  },
+  "assembler": {
+   "2.9-ee-991111": 1
+  },
+  "G": {
+   "8": 1
+  },
+  "flags": {
+   "-": 1
+  },
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": "2.9-ee-990721",
+   "G": 8,
+   "assembler": "2.9-ee-991111"
+  }
+ },
+ {
+  "tu": "194_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "195_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "196_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "197_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "198_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "199_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "200_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "201_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "202_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "203_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "204_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "205_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "206_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "207_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "208_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "209_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "210_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "211_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "212_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "213_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "214_graphdev.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "215_libdma.c",
+  "group": "library",
+  "functions": 21,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "216_devvu0.c",
+  "group": "library",
+  "functions": 13,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "217_devvu1.c",
+  "group": "library",
+  "functions": 15,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "218_devvif0.c",
+  "group": "library",
+  "functions": 8,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "219_devvif1.c",
+  "group": "library",
+  "functions": 9,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "220_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "221_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "222_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "223_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "224_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "225_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "226_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "227_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "228_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "229_libgifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "230_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "231_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "232_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "233_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "234_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "235_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "236_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "237_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "238_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "239_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "240_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "241_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "242_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "243_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "244_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "245_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "246_libvifpk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "247_libvu0.c",
+  "group": "library",
+  "functions": 42,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "248_eecdvd.c",
+  "group": "library",
+  "functions": 42,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "249_libmc.c",
+  "group": "library",
+  "functions": 22,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "250_playmov.c",
+  "group": "library",
+  "functions": 8,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "251_read.c",
+  "group": "library",
+  "functions": 3,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "252_readbuf.c",
+  "group": "library",
+  "functions": 5,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "253_audiodec.c",
+  "group": "library",
+  "functions": 9,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "254_videodec.c",
+  "group": "library",
+  "functions": 25,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "255_vobuf.c",
+  "group": "library",
+  "functions": 8,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "256_disp.c",
+  "group": "library",
+  "functions": 22,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "257_vibuf.c",
+  "group": "library",
+  "functions": 18,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "258_kessound.c",
+  "group": "library",
+  "functions": 30,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "259_koeiads.c",
+  "group": "library",
+  "functions": 34,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "260_sf_atan.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "261_sf_fabs.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "262_sf_sin.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "263_sf_tan.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "264_wf_acos.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "265_wf_asin.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "266_wf_fmod.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "267_wf_pow.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "268_wf_sqrt.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "269_ef_acos.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "270_ef_asin.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "271_ef_fmod.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "272_ef_pow.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "273_ef_rem_pio2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "274_ef_sqrt.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "275_kf_cos.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "276_kf_rem_pio2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "277_kf_sin.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "278_kf_tan.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "279_s_matherr.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "280_s_rint.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "281_sf_finite.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "282_sf_floor.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "283_sf_isnan.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "284_sf_scalbn.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "285_sf_copysign.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "286_libpad.c",
+  "group": "library",
+  "functions": 26,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "287_pack.c",
+  "group": "library",
+  "functions": 8,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "288_mpeg.c",
+  "group": "library",
+  "functions": 35,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "289_init.c",
+  "group": "library",
+  "functions": 19,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "290_defhandler.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "291_mpc.c",
+  "group": "library",
+  "functions": 63,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "292_csc.c",
+  "group": "library",
+  "functions": 4,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "293_bit.c",
+  "group": "library",
+  "functions": 7,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "294_libipu.c",
+  "group": "library",
+  "functions": 3,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "295_ipuinit.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "296_libgcc2.c",
+  "group": "library",
+  "functions": 3,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "297_libgcc2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "298_libgcc2.c",
+  "group": "library",
+  "functions": 24,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "299_libgcc2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "300_libgcc2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "301_libgcc2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "302_libgcc2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "303_libgcc2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "304_libgcc2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "305_dp-bit.c",
+  "group": "library",
+  "functions": 15,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "306_exception.cc",
+  "group": "library",
+  "functions": 25,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "307_fp-bit.c",
+  "group": "library",
+  "functions": 15,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "308_frame.c",
+  "group": "library",
+  "functions": 18,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "309_new.cc",
+  "group": "library",
+  "functions": 6,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "310_new2.cc",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "311_new1.cc",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "312_new2.cc",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "313_new2.cc",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "314_tinfo.cc",
+  "group": "library",
+  "functions": 27,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "315_tinfo2.cc",
+  "group": "library",
+  "functions": 41,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "316_abort.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "317_errno.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "318_findfp.c",
+  "group": "library",
+  "functions": 6,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "319_fwalk.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "320_malign.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "321_mallocr.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "322_malloc.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "323_mallocr.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "324_memcpy.S",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "325_memmove.S",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "326_memset.S",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "327_mlock.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "328_printf.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "329_qsort.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "330_rand.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "331_realloc.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "332_mallocr.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "333_sbrkr.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "334_signal.c",
+  "group": "library",
+  "functions": 8,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "335_signalr.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "336_sprintf.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "337_stdio.c",
+  "group": "library",
+  "functions": 4,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "338_strcat.S",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "339_strcmp.S",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "340_strcpy.S",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "341_strlen.S",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "342_strncpy.S",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "343_strstr.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "344_vfprintf.c",
+  "group": "library",
+  "functions": 6,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "345_writer.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "346_wsetup.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "347_closer.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "348_dtoa.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "349_fflush.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "350_mallocr.c",
+  "group": "library",
+  "functions": 2,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "351_fvwrite.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "352_locale.c",
+  "group": "library",
+  "functions": 4,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "353_lseekr.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "354_makebuf.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "355_mbtowc_r.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "356_memchr.S",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "357_mprec.c",
+  "group": "library",
+  "functions": 17,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "358_readr.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "359_s_isinf.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "360_s_isnan.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "361_mallocr.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "362_fstatr.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "363_klib.s",
+  "group": "library",
+  "functions": 135,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "364_glue.c",
+  "group": "library",
+  "functions": 17,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "365_intr.c",
+  "group": "library",
+  "functions": 12,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "366_thread.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "367_tty.c",
+  "group": "library",
+  "functions": 7,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "368_kprintf.c",
+  "group": "library",
+  "functions": 9,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "369_sifcmd.c",
+  "group": "library",
+  "functions": 16,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "370_sifrpc.c",
+  "group": "library",
+  "functions": 22,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "371_filestub.c",
+  "group": "library",
+  "functions": 11,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "372_iopheap.c",
+  "group": "library",
+  "functions": 4,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "373_eeloadfile.c",
+  "group": "library",
+  "functions": 9,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "374_iopreset.c",
+  "group": "library",
+  "functions": 4,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "375_deci2.c",
+  "group": "library",
+  "functions": 10,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "376_libgcc2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ },
+ {
+  "tu": "377_libgcc2.c",
+  "group": "library",
+  "functions": 1,
+  "exact": 0,
+  "compiler": {},
+  "assembler": {},
+  "G": {},
+  "flags": {},
+  "unknown_profile": 0,
+  "consistent": true,
+  "recommended": {
+   "compiler": null,
+   "G": null,
+   "assembler": null
+  }
+ }
+]
