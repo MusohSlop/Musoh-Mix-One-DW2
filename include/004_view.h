@@ -93,4 +93,24 @@ extern int CollisionDetectFobjCamera(VuVector hit, VuVector normal, VuVector fro
 extern ColliObj *CollisionDetectCobjCameraTrans(VuVector hit, VuVector normal, VuVector from, VuVector to,
                                                 float *dist);
 
+/* Written asynchronously by main_callback (0x201b38), hence volatile. */
+extern volatile unsigned long long pad_data;
+
+/* Look-at point 300 units along the rotated view axis (body of View_rt2atp, also expanded
+   inline by AngMovOfView). */
+static __inline__ void view_rt2atp(View *view)
+{
+    VuVector dir;
+    VuMatrix m;
+
+    memset(dir, 0, sizeof(dir));
+    dir[2] = 300.0f;
+    ee_unit_matrix(m);
+    ee_vu0_rot_matrix_z(m, m, view->rot.v.z);
+    ee_vu0_rot_matrix_x(m, m, view->rot.v.x);
+    ee_vu0_rot_matrix_y(m, m, view->rot.v.y);
+    sceVu0ApplyMatrix(dir, m, dir);
+    ee_vadd_xyzw(&view->at, &view->pos, dir);
+}
+
 #endif
