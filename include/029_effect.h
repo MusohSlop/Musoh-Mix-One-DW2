@@ -14,11 +14,12 @@ typedef union Vector {
     unsigned int bits __attribute__((mode(TI)));
 } Vector;
 
-typedef struct SheetVertex {
-    u64 st;
+typedef struct SheetVertex {          /* ST, RGBAQ, XYZ2 (GS REGLIST) */
+    float s, t;
     u32 color;
     float q;
-    u64 xyz;
+    u16 x, y;
+    u32 z;
 } SheetVertex;
 
 typedef struct SheetVertexList {      /* what SHEET_VERTEX* helpers address */
@@ -61,6 +62,15 @@ typedef struct Sheet {                /* 624 bytes */
 } Sheet;
 
 extern u64 SHEET_TAG[2];
+typedef unsigned int u128 __attribute__((mode(TI)));
+typedef struct sceVif1Packet { u128 *pBase; u32 *pCur; u32 pad[6]; } sceVif1Packet;
+extern sceVif1Packet gVif1Packet[];
+extern u64 gDither[];
+extern u128 EffDimxReg[3], EffDimxRegD[3], RetDimxReg[3];
+extern u128 TestReg[3], TestRegNoAlpha[3], Tex1RegOn[3], Tex1RegOff[3];
+extern u128 SheetAlphaADD1[6], SheetAlphaADD2[6], SheetAlphaSUB[6], SheetAlphaOff[6];
+void sceVif1PkRef(sceVif1Packet *packet, void *address, u32 size, u32 opt1, u32 opt2, u32 flag);
+void sceVu0FTOI4Vector(int *dst, float *src);
 extern SheetClamp ClampRegOff;
 extern u64 PIYO_TEX;
 extern u64 HIT_TEX;
