@@ -1,0 +1,137 @@
+{
+  "generated_utc": "2026-11-12T23:35:32+00:00",
+  "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h, reported separately and never mixed into exact.",
+  "trees": [
+    "/home/user/dw2/dw2-decomp",
+    "/home/user/dw2/wave-wt/w1-m1",
+    "/home/user/dw2/wave-wt/w1-m2",
+    "/home/user/dw2/wave-wt/w1-m3",
+    "/home/user/dw2/wave-wt/w1-m4",
+    "/home/user/dw2/wave-wt/w1-m5",
+    "/home/user/dw2/wave-wt/w1-m6",
+    "/home/user/dw2/wave-wt/w1-m7"
+  ],
+  "units": 1274,
+  "units_by_kind": {
+    "legacy": {
+      "units": 996,
+      "units_failed": 0,
+      "claimed_functions": 1696,
+      "counted_functions": 1696
+    },
+    "wave": {
+      "units": 164,
+      "units_failed": 0,
+      "claimed_functions": 83,
+      "counted_functions": 79
+    },
+    "sdk": {
+      "units": 114,
+      "units_failed": 0,
+      "claimed_functions": 121,
+      "counted_functions": 121
+    }
+  },
+  "units_failed": [],
+  "overall": {
+    "functions": 3704,
+    "bytes": 1183728,
+    "exact_functions": 1712,
+    "exact_bytes": 324696,
+    "exact_macro_functions": 184,
+    "exact_macro_bytes": 65036,
+    "nonmatching_functions": 81,
+    "nonmatching_bytes": 55036,
+    "todo_functions": 1727,
+    "todo_bytes": 738960,
+    "exact_percent_bytes": 27.43,
+    "exact_or_macro_percent_bytes": 32.924
+  },
+  "game": {
+    "functions": 2584,
+    "bytes": 1001504,
+    "exact_functions": 1712,
+    "exact_bytes": 324696,
+    "exact_macro_functions": 184,
+    "exact_macro_bytes": 65036,
+    "nonmatching_functions": 81,
+    "nonmatching_bytes": 55036,
+    "todo_functions": 607,
+    "todo_bytes": 556736,
+    "exact_percent_bytes": 32.421,
+    "exact_or_macro_percent_bytes": 38.915
+  },
+  "groups": {
+    "game_c": {
+      "functions": 1854,
+      "bytes": 813248,
+      "exact_functions": 1080,
+      "exact_bytes": 243436,
+      "exact_macro_functions": 184,
+      "exact_macro_bytes": 65036,
+      "nonmatching_functions": 81,
+      "nonmatching_bytes": 55036,
+      "todo_functions": 509,
+      "todo_bytes": 449740,
+      "exact_percent_bytes": 29.934,
+      "exact_or_macro_percent_bytes": 37.931
+    },
+    "game_cpp": {
+      "functions": 730,
+      "bytes": 188256,
+      "exact_functions": 632,
+      "exact_bytes": 81260,
+      "exact_macro_functions": 0,
+      "exact_macro_bytes": 0,
+      "nonmatching_functions": 0,
+      "nonmatching_bytes": 0,
+      "todo_functions": 98,
+      "todo_bytes": 106996,
+      "exact_percent_bytes": 43.165,
+      "exact_or_macro_percent_bytes": 43.165
+    },
+    "library": {
+      "functions": 1120,
+      "bytes": 182224,
+      "exact_functions": 0,
+      "exact_bytes": 0,
+      "exact_macro_functions": 0,
+      "exact_macro_bytes": 0,
+      "nonmatching_functions": 0,
+      "nonmatching_bytes": 0,
+      "todo_functions": 1120,
+      "todo_bytes": 182224,
+      "exact_percent_bytes": 0.0,
+      "exact_or_macro_percent_bytes": 0.0
+    }
+  },
+  "failed_claims": [],
+  "failed_claims_covered_elsewhere": 0,
+  "unexpected_matches": [
+    {
+      "address": "0x28b170",
+      "symbol": "MMcCardChk",
+      "unit": "w1-m7:src/game_c/050_memcard/MMcCardChk.c",
+      "note": "claimed nonmatching but check.py reports MATCH"
+    }
+  ],
+  "excluded": [
+    {
+      "address": "0x20dd48",
+      "symbol": "StopSectorReadList",
+      "reason": "Unproven volatile Now/Cnt qualifiers: SectorReadListCallback runs from wait_vsync; targeted call, address and writer traces found no asynchronous sharing. Frozen raw exact proof retained, excluded from accepted progress."
+    },
+    {
+      "address": "0x25f850",
+      "symbol": "KPuts2",
+      "reason": "FAKEMATCH: unproven volatile qualifier; raw byte match retained, excluded from accepted progress"
+    },
+    {
+      "address": "0x28b498",
+      "symbol": "MMcFormat",
+      "reason": "Unproven inherited volatile state/result qualifiers after focused callback writer audit; raw byte match retained, excluded from accepted progress"
+    }
+  ],
+  "warnings": [],
+  "seconds": 515.2
+}
