@@ -1,0 +1,264 @@
+{
+ "wave": 1,
+ "agent": "m5",
+ "lever": "macro unlock: every VU/COP2 sequence in these functions is covered by include/ee_macros.h (config/cop2_census.json fully_covered=true)",
+ "tus": [
+  "029_effect.c",
+  "059_evefunc.c",
+  "052_farscene.c",
+  "068_stgclear.c",
+  "062_evefctt.c",
+  "073_itemmess.c",
+  "096_locus.cpp",
+  "015_fade.c",
+  "011_light.c"
+ ],
+ "functions": [
+  {
+   "address": "0x23f4c0",
+   "name": "draw_sheet",
+   "size": 1864,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2400e8",
+   "name": "draw_sheet2D",
+   "size": 1040,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2404f8",
+   "name": "set_sheet_obj",
+   "size": 548,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2409f8",
+   "name": "init_thunder",
+   "size": 640,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x240c78",
+   "name": "set_tsuba_poli",
+   "size": 572,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x240eb8",
+   "name": "init_tsuba_poli",
+   "size": 932,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x241260",
+   "name": "set_rambu_poli",
+   "size": 576,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2414a0",
+   "name": "init_rambu_poli",
+   "size": 1100,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x243a70",
+   "name": "set_piyo",
+   "size": 232,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x244810",
+   "name": "set_effect_rambu",
+   "size": 908,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x244de0",
+   "name": "effect_piyo",
+   "size": 384,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x244f90",
+   "name": "effect_miyasp_02",
+   "size": 680,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2456c0",
+   "name": "effect_hit",
+   "size": 300,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2457f0",
+   "name": "effect_hit_light",
+   "size": 300,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x245db0",
+   "name": "SetThunderPos",
+   "size": 336,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x245f00",
+   "name": "set_thunder",
+   "size": 400,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x246a30",
+   "name": "set_rambuPIKA",
+   "size": 232,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x246dc8",
+   "name": "rambu_smoke",
+   "size": 324,
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x29bd70",
+   "name": "_EventMoveShipUnit",
+   "size": 808,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29c228",
+   "name": "_EventLightReflect",
+   "size": 500,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29c420",
+   "name": "_EventCatapultExec",
+   "size": 1196,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29caf0",
+   "name": "_EventSetMeteor",
+   "size": 644,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29cd78",
+   "name": "_EventMeteorAnim",
+   "size": 1372,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29d398",
+   "name": "g_ClearEventData",
+   "size": 1336,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29dcb8",
+   "name": "g_EventShowShip",
+   "size": 772,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29e500",
+   "name": "g_SetEventSpecial",
+   "size": 1020,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29e900",
+   "name": "g_EventInitCinemaScope",
+   "size": 480,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x29f2f0",
+   "name": "g_EventShootArrowTarget",
+   "size": 280,
+   "tu": "059_evefunc.c"
+  },
+  {
+   "address": "0x28f520",
+   "name": "init_farscene",
+   "size": 1156,
+   "tu": "052_farscene.c"
+  },
+  {
+   "address": "0x28f9a8",
+   "name": "draw_farscene",
+   "size": 2268,
+   "tu": "052_farscene.c"
+  },
+  {
+   "address": "0x2b85b8",
+   "name": "get_replaydata1",
+   "size": 1732,
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2b9ab0",
+   "name": "set_complement_rot",
+   "size": 552,
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2b0968",
+   "name": "_ControlSheetFire",
+   "size": 740,
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2b0e38",
+   "name": "_SetEffectFirePillarSheet",
+   "size": 484,
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2b13e0",
+   "name": "_AddEffectSyokuFireSmoke",
+   "size": 360,
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2b1548",
+   "name": "g_SetEffectFixFire",
+   "size": 448,
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2c1608",
+   "name": "IMES_DrawInfo",
+   "size": 1816,
+   "tu": "073_itemmess.c"
+  },
+  {
+   "address": "0x2ccd70",
+   "name": "MakeLocusPacket__6CLocusPUiP12tagLocasDataG7CMatrixT3i",
+   "size": 1332,
+   "tu": "096_locus.cpp"
+  },
+  {
+   "address": "0x217148",
+   "name": "init_fade",
+   "size": 524,
+   "tu": "015_fade.c"
+  },
+  {
+   "address": "0x214138",
+   "name": "change_light_cof",
+   "size": 192,
+   "tu": "011_light.c"
+  },
+  {
+   "address": "0x214250",
+   "name": "vu0AddVectorAndClamp",
+   "size": 32,
+   "tu": "011_light.c"
+  }
+ ]
+}
