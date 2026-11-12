@@ -7,7 +7,7 @@ struct GroupState{char prefix[4];u8 direction;char gap[11];u8 special;};
 struct Group{char prefix[52];u8 flag;char gap[23];struct GroupState*state;};
 extern struct Clear0*cl0buf;extern struct MainData maindata;extern struct Group group_info[2][255];extern int bf_team[2];extern float bf_obj_dir[];
 extern int g_get_smallmap_dir(float,float);extern float g_get_smallmap_height(int,float,float);extern void g_set_objMatrix(float*,float*,float*,float*,float),set_leader_index(int,int),g_IntMinMaxClip(int*,int,int);
-void get_replaydata1(int frame,int update){int i,j,k,total,count,index;struct Replay*r;struct Group*g;
+void get_replaydata1(int frame,int update){int j;int i;int k;int total;int count;int index;struct Replay* r;struct Group* g;
  frame=cl0buf->time<frame?cl0buf->time:frame;
  for(i=0;i<2;i++){
  cl0buf->power[i]=0;count=0;
