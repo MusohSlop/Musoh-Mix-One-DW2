@@ -1,0 +1,3 @@
+{"compile": ["--small-data","8","--compiler-version","2.9-ee-991111-01","--assembler-version","2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/045_msnd/msSeOn3DEnv.bindings.json",
+ "functions": ["0x261668"], "tier": "exact-macro", "state": "nonmatching", "score": 45,
+ "note": "TU needs the 991111-01 frontend (only it emits the 2 NOPs before every div.s, as in all 331 game div.s). Remaining: batch-queue delay-slot/branch layout, params.pan stored via sp vs pointer, abs operand regs"}
