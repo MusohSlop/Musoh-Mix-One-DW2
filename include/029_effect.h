@@ -86,6 +86,8 @@ void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha,
 void set_piyo(Sheet *sheet);
 void set_hit(Sheet *sheet);
 void set_thunder(Sheet *sheet);
+void set_tsuba_poli(Sheet *sheet, int n);
+void set_rambu_poli(Sheet *sheet, int n);
 
 /* GS RGBA word from 8-bit components (expanded in place). */
 static __inline__ u32 sheet_rgba(u16 r, u16 g, u16 b, u16 a)
