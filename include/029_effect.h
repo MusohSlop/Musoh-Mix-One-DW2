@@ -47,7 +47,8 @@ typedef struct Sheet {                /* 624 bytes */
     Vector anchor;                    /* 0x220 */
     unsigned char extra2[32];         /* 0x230 */
     float phase;                      /* 0x250 */
-    unsigned char extra3[12];         /* 0x254 */
+    float length;                     /* 0x254 */
+    unsigned char extra3[8];          /* 0x258 */
     void (*update)(struct Sheet *);   /* 0x260 */
     void (*draw)(struct Sheet *);     /* 0x264 */
     unsigned char tail[8];
@@ -65,6 +66,11 @@ extern int rand(void);
 void init_hit_vu1_part(const Vector *position, Vector *direction);
 void sceVu0Normalize(float *dst, float *src);
 void sceVu0ScaleVector(float *dst, float *src, float scale);
+
+void init_ramsmo_loop(float *position, float *velocity);
+
+void GetViewRot(float *rotation);
+void sceVu0ApplyMatrix(float *dst, sceVu0FMATRIX matrix, float *src);
 
 void draw_sheet(Sheet *sheet);
 void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha, float width, float height);
