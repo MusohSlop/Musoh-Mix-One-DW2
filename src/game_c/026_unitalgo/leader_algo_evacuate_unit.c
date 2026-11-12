@@ -1,10 +1,11 @@
 #include "ee_macros.h"
 #include "026_unitalgo.h"
 
-static __inline__ int move_leader_to(Unit *u, float *target, float angle)
+static __inline__ int move_leader_to(Unit *u, float *target, float dir)
 {
     signed char cell[2];
     int mode, arrived, done;
+    float angle = dir;
 
     mode = 2;
     done = 0;
@@ -25,15 +26,10 @@ static __inline__ int move_leader_to(Unit *u, float *target, float angle)
 void leader_algo_evacuate_unit(Group *g, Unit *u, Units *units)
 {
     float target[4];
-    float a, angle;
 
     target[0] = g->x;
     target[2] = g->z;
-    a = g->dir * 45.0f * UA_PI / 180.0f;
-    if (a > UA_PI) a -= UA_PI2;
-    else if (a <= -UA_PI) a += UA_PI2;
-    angle = a;
-    if (move_leader_to(u, target, angle))
+    if (move_leader_to(u, target, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f)))
         move_base(g, g->base, 1);
     set_formation_target(units, &g->x, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f),
                          units->unit[0].kind == 2 || units->unit[0].kind == 3);
