@@ -7,7 +7,7 @@ int SetUpDownMobj(Mobj *object)
     Gobj *gobj = cobj->gobj;
 
     if (!object->state) {
-        object->height = cobj->height;
+        object->height = cobj->u.p.height;
         object->phase = !(gobj->flags & 1) ? (((gobj->flags >> 4) & 1) ? 300 : 0)
                                            : (((gobj->flags >> 4) & 1) ? 0 : 300);
         object->state++;
@@ -17,7 +17,7 @@ int SetUpDownMobj(Mobj *object)
     {
         float dy = ee_vu0_sin((float)object->phase * 0.010471975430846214f + -3.1415927410125732f) * 50.0f;
         gobj->pos[1] = object->height + dy;
-        cobj->height = object->height + dy;
+        cobj->u.p.height = object->height + dy;
         ResetGobjAndCobj(gobj, cobj, 0);
     }
     return 1;

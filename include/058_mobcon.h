@@ -15,7 +15,8 @@ typedef struct Gobj {
     unsigned char gap18[8];
     MobjVector pos;     /* 0x20 */
     MobjVector rot;     /* 0x30 */
-    unsigned char gap40[0x20];
+    MobjVector min;     /* 0x40 */
+    MobjVector max;     /* 0x50 */
     MobjMatrix matrix;  /* 0x60 */
 } Gobj;
 
@@ -23,8 +24,12 @@ typedef struct Gobj {
 typedef struct Cobj {
     unsigned char prefix[12];
     Gobj *gobj;
-    unsigned char gap10[20];
-    float height;
+    unsigned char gap10[16];
+    union {
+        MobjVector pos; /* 0x20 */
+        struct { float x, height; } p;
+    } u;
+    MobjVector rot;     /* 0x30 */
 } Cobj;
 
 typedef struct Mobj {
@@ -41,5 +46,27 @@ extern void sceVu0TransMatrix(void *, void *, void *);
 extern void UpdateCobj(Cobj *, int);
 extern void ResetGobjAndCobj(Gobj *, Cobj *, int);
 extern void ResetGobjPos(Gobj *);
+extern void ClampVectorRot(MobjVector);
+
+/* Rebuild the Gobj matrix and grid cell from pos/rot, then update the Cobj.
+   Expanded in place by the movers (each carries its own 5000.0f literal). */
+static __inline__ void mobcon_reset_gobj_and_cobj(Gobj *gobj, Cobj *cobj, int mode)
+{
+    MobjMatrix work;
+    float dx, dz;
+
+    ee_unit_matrix(work);
+    ee_vu0_rot_matrix_x(work, work, gobj->rot[0]);
+    ee_vu0_rot_matrix_z(work, work, gobj->rot[2]);
+    ee_vu0_rot_matrix_y(work, work, gobj->rot[1]);
+    sceVu0TransMatrix(gobj->matrix, work, gobj->pos);
+    gobj->block_x = (unsigned int)(gobj->pos[0] / 5000.0f);
+    gobj->block_z = (unsigned int)(gobj->pos[2] / 5000.0f);
+    dx = gobj->pos[0] - gobj->block_x * 5000.0f;
+    dz = gobj->pos[2] - gobj->block_z * 5000.0f;
+    gobj->cell_x = (unsigned int)(dx / 500.0f);
+    gobj->cell_z = (unsigned int)(dz / 500.0f);
+    UpdateCobj(cobj, mode);
+}
 
 #endif
