@@ -21,7 +21,7 @@ typedef struct {
 
 typedef struct {
     float dst[2];               /* 0x00: formation target x,z (leader: heading) */
-    unsigned char cell[2];      /* 0x08: 5000-unit map cell */
+    signed char cell[2];        /* 0x08: 5000-unit map cell */
     unsigned char block[2];     /* 0x0a: 1000-unit block */
     char pad0c[8];
     unsigned char index;        /* 0x14: slot in its group */
@@ -44,7 +44,7 @@ typedef struct {
     char pad34[8];
     float range;                /* 0x3c */
     float face;                 /* 0x40 */
-    char pad44[4];
+    float pitch;                /* 0x44 */
     int value;                  /* 0x48 */
     unsigned char speed;        /* 0x4c */
     char pad4d[0x27];
@@ -141,6 +141,8 @@ int check_contact_unit(Group *, Unit *, Units *, Unit *);
 extern int check_near_unit(Unit *, Units *, int);
 extern void shift_move_90_same_dir(Unit *);
 extern unsigned char dir_to_block[][4];
+extern unsigned char field_wall_data[33][33];
+extern int CollisionDetectUnitLine(float *, float *, int);
 void battle_algo_unit(Group *, Unit *, Units *, Unit *);
 void battle_algo_unit_archer(Group *, Unit *, Units *, Unit *);
 void battle_algo_unit_cavarly(Group *, Unit *, Units *, Unit *);
