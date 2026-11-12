@@ -70,7 +70,7 @@ Changed:
   interrupt or RPC end function) of that object, and the qualifier is declared once in the file's
   shared header and used identically by every function of that file. Per-function toggling of
   qualifiers is FAKEMATCH. Evidence goes in the file's audit note (first case: `Mc2Data`, written by
-  `mceGetInfoApdx` via the SIF command interrupt handler; see wave/mc2data_volatile_audit.md, wave1/m7).
+  `mceGetInfoApdx` via the SIF command interrupt handler; see wave/w1-m7/mc2data_volatile_audit.md).
 - Work is owned by original source file, not by address band.
 - Attempt limits are counted in compile/diff iterations (8 per function per wave), not minutes.
 - Prose claims files are replaced by a machine-readable ledger written by the verifier.
