@@ -48,8 +48,8 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
     }
     if (found) {
         if (units->data[18] != 4) {
-            Unit *f = &unit_group[u->enemy].unit[u->target];
-            move_to_target_org(u, f->pos, f->speed);
+            t = &unit_group[u->enemy].unit[u->target];
+            move_to_target_org(u, t->pos, t->speed);
         }
         if (u->index == units->leader) g->mode = 2;
         u->mode = 3;
@@ -94,10 +94,8 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
         return;
     case 3:
         if (units->data[18] == 4) return;
-        {
-            Unit *c = &unit_group[ei].unit[u->target];
-            move_to_target_org(u, c->pos, c->speed);
-        }
+        t = &unit_group[ei].unit[u->target];
+        move_to_target_org(u, t->pos, t->speed);
         return;
     }
 }
