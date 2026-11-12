@@ -76,6 +76,8 @@ extern int rand(void);
 extern void sceVu0Normalize(VuVector v0, VuVector v1);
 extern float get_height2(VuVector pos, VuVector normal, int **ground, int mode);
 extern void PushOfViewData(void);
+extern void sceVu0ScaleVector(VuVector v0, VuVector v1, float s);
+extern int ColliSetTransparent(void *unused, VuVector from, VuVector to, VuVector pos, VuVector normal, int force);
 extern float DistVector3D(VuVector a, VuVector b);
 
 /* Collision object returned by the camera collision tests (fields used here only). */
@@ -123,6 +125,20 @@ static __inline__ void view_rt2atp(View *view)
     ee_vu0_rot_matrix_y(m, m, view->rot.v.y);
     sceVu0ApplyMatrix(dir, m, dir);
     ee_vadd_xyzw(&view->at, &view->pos, dir);
+}
+
+/* Rotation from position -> look-at (body of View_atp2rt, also expanded inline). */
+static __inline__ void view_atp2rt(View *view)
+{
+    VuVector d;
+    float dx, dz, dist;
+
+    ee_vsub_xyzw(d, &view->at, &view->pos);
+    dx = d[0];
+    dz = d[2];
+    dist = ee_vu0_sqrt(dx * dx + dz * dz);
+    view->rot.v.x = -ee_vu0_atan2(d[1], dist);
+    view->rot.v.y = ee_vu0_atan2(dx, dz);
 }
 
 #endif
