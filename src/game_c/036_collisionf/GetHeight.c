@@ -12,11 +12,11 @@ int GetHeight(CVector *result, CVector *normal, const CVector *point, const CVec
         ee_vsub_xyzw(&relative[i], &vertices[i], point);
     }
     if (count == 4) {
-        ee_vsub_xyzw(&edge[3], &vertices[0], &vertices[3]);
-        ee_vsub_xyzw(&relative[3], &vertices[3], point);
+        EE_VSUB_XYZW(&edge[3], &vertices[0], &vertices[3]);
+        EE_VSUB_XYZW(&relative[3], &vertices[3], point);
     } else {
-        ee_vsub_xyzw(&edge[2], &vertices[0], &vertices[2]);
-        ee_vsub_xyzw(&relative[2], &vertices[2], point);
+        EE_VSUB_XYZW(&edge[2], &vertices[0], &vertices[2]);
+        EE_VSUB_XYZW(&relative[2], &vertices[2], point);
     }
     for (i = 0; i < count; ++i) {
         sceVu0OuterProduct(&cross, &edge[i], &relative[i]);
