@@ -274,6 +274,26 @@ EE_VU0_AXIS_ROTATOR(ee_vu0_rot_matrix_z, "0x80")
 #ifndef EE_NO_LEGACY_SDK_NAMES
 #ifndef sdk_copy16
 /* ------------------------------------------------------------------------------------------
+ * ee_div_s: single-precision divide with the R5900 FPU hazard prefix.
+ * Models: nop ; nop ; div.s fd,fs,ft   (registers allocated by the compiler)
+ * Evidence: 430 of the 431 div.s in game .text, and all 331 in game C (0x200000-0x2c78c0), are
+ * preceded by exactly two NOPs. Among the available frontends only 2.9-ee-991111-01 emits that
+ * prefix (its div.s template is ".set noreorder; nop; nop; div.s"), but the surrounding game
+ * code is otherwise 990721 code generation. Root test (wave 1, 026_unitalgo, 990721/G8/as991111a):
+ * leader_algo_attack_unit 0x237968 and leader_algo_retreat_unit 0x238730 become byte-identical
+ * with only `/` replaced by ee_div_s; leader_algo_evacuate_unit keeps one scheduling difference.
+ * Deliberately NOT volatile: identical divides may be CSE'd and the scheduler may move it, as for
+ * a native div.s (the volatile form made attack_unit worse). Use it for every float division in
+ * units compiled with a frontend that does not emit the prefix itself (990721, 991111).
+ * ------------------------------------------------------------------------------------------ */
+static __inline__ float ee_div_s(float numerator, float denominator)
+{
+    float quotient;
+    __asm__("nop\n\tnop\n\tdiv.s %0, %1, %2" : "=f"(quotient) : "f"(numerator), "f"(denominator));
+    return quotient;
+}
+
+/* ------------------------------------------------------------------------------------------
  * Statement-macro forms (root review, wave 1 request from m4).
  * Same asm text, operands and clobbers as the inline primitives above. GCC 2.9 cross-jumping
  * compares ASM_OPERANDS including their source line, so identical tails expanded from one
