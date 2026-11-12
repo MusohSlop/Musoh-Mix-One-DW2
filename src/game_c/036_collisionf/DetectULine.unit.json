@@ -1,12 +1,5 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-991111-01",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
+ "compile": [],
  "check": [
   "--relocate"
  ],
@@ -16,5 +9,5 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 14
+ "score": 12
 }
