@@ -22,6 +22,24 @@ typedef struct FireStrip {
     unsigned char tail[48];
 } FireStrip;
 
+/* Per-frame sheet packet: DMA/GIF header quads, then the 4-vertex sprite (SHEET_VERTEX*). */
+typedef struct SheetVertex {
+    float s, t;
+    unsigned int rgba;
+    float q;
+    unsigned short x, y;
+    unsigned int zf;
+} SheetVertex;
+typedef struct SheetVertices {
+    unsigned char header[16];
+    SheetVertex vertex[4];
+} SheetVertices;
+typedef struct SheetPacket {
+    unsigned char tag[32];
+    SheetVertices v;
+} SheetPacket; /* 0x90 */
+#define SHEET_PACKET(sheet, buf) ((SheetPacket *)((unsigned char *)(sheet) + 16) + (buf))
+
 typedef struct SplashSheet {
     unsigned char prefix[64];
     FireStrip strip[2];
@@ -67,6 +85,17 @@ extern void set_fog_sheet_obj(SplashSheet *), Setsheet_objST(SplashSheet *);
 extern void sceVu0Normalize(EffectVector *, const EffectVector *);
 extern void sceVu0ScaleVector(EffectVector *, const EffectVector *, float);
 extern int rand(void);
+extern float sheetRotTransPers(int *, EffectMatrix, float *);
+extern void SHEET_VERTEXsetAlpha(SheetVertices *, int, unsigned int);
+extern void SHEET_VERTEXsetXYZF(SheetVertices *, int, unsigned short, unsigned short, unsigned int, unsigned int);
+extern void SHEET_VERTEXsetSTQ(struct SplashSheet *, SheetVertices *, int, float);
+extern void sceVu0TransMatrix(EffectMatrix, EffectMatrix, EffectVector *);
+extern void sceVu0MulMatrix(EffectMatrix, EffectMatrix, EffectMatrix);
+extern void sceVif1PkRef(void *, void *, int, int, int, int);
+extern unsigned char gVif1Packet[];
+extern EffectMatrix GsWSMATRIX;
+extern float ViewRotForEffect[4];
+extern unsigned int SheetAlphaADD2[], TestReg[], Tex1RegOn[], EffDimxReg[], EffDimxRegD[];
 extern void sceVu0ApplyMatrix(EffectVector *, EffectMatrix, EffectVector *);
 extern void InitEvFireSmokeShipOne(EffectVector *, int, int, int);
 extern EffectTexture SMOKE1_TEX, FIRE1_TEX;
