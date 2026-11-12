@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111-01"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/059_evefunc/_EventLightReflect.bindings.json",
+ "functions": [
+  "0x29c228"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 40
+}
