@@ -1,0 +1,238 @@
+{
+ "wave": 1,
+ "agent": "m7",
+ "lever": "assembler 2.10-ee-001003-1 (volatile load/store delay-slot fill) + volatile audit of Mc2Data",
+ "tus": [
+  "050_memcard.c"
+ ],
+ "functions": [
+  {
+   "address": "0x286c38",
+   "name": "Mc2InitData",
+   "size": 212,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x286e50",
+   "name": "Mc2Format",
+   "size": 404,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x2872d8",
+   "name": "Mc2Open",
+   "size": 432,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x287908",
+   "name": "Mc2Close",
+   "size": 392,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x287c10",
+   "name": "Mc2ExtSysMakeOpen",
+   "size": 1004,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x2881a8",
+   "name": "Mc2ExtIcoMakeOpen",
+   "size": 708,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x288610",
+   "name": "Mc2ExtIcoMakeClose",
+   "size": 560,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x288840",
+   "name": "Mc2ExtGameMakeOpen",
+   "size": 808,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x288d08",
+   "name": "Mc2ExtGameMakeClose",
+   "size": 560,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x288f38",
+   "name": "Mc2ExtGameLoadOpen",
+   "size": 648,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x2891c0",
+   "name": "Mc2ExtGameLoadRead",
+   "size": 776,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x2894c8",
+   "name": "Mc2ExtGameLoadClose",
+   "size": 560,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x2896f8",
+   "name": "MusouMCardKPuts",
+   "size": 552,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x289920",
+   "name": "MMcCardChkSub",
+   "size": 1532,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x289f20",
+   "name": "MMcChDirSub",
+   "size": 1472,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28a4e0",
+   "name": "CalcMcSize",
+   "size": 604,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28a740",
+   "name": "MMcSizeChkSub",
+   "size": 1244,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28ac20",
+   "name": "MMcMkDirSub",
+   "size": 676,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28aec8",
+   "name": "MMcOpenSub",
+   "size": 676,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28b170",
+   "name": "MMcCardChk",
+   "size": 512,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28b498",
+   "name": "MMcFormat",
+   "size": 408,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28b9a0",
+   "name": "MMcLoadGame0",
+   "size": 308,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28bad8",
+   "name": "MMcLoadGame1",
+   "size": 316,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28bc18",
+   "name": "MMcLoadGame2",
+   "size": 760,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28bf10",
+   "name": "MMcLoadGame3",
+   "size": 308,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28c100",
+   "name": "MusouMCardGameStartKakunin",
+   "size": 696,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28c3b8",
+   "name": "MusouMCardGameStart",
+   "size": 620,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28cbe0",
+   "name": "Mc2EndData",
+   "size": 116,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28cd10",
+   "name": "Mc2GetMcType",
+   "size": 16,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28cd20",
+   "name": "Mc2GetMcFreeTrue",
+   "size": 36,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28cea8",
+   "name": "McExit",
+   "size": 124,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28cf28",
+   "name": "MusouMCardKPutsEria",
+   "size": 120,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28dad0",
+   "name": "MMcLoadEnd",
+   "size": 68,
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28dc80",
+   "name": "MCardEndGame",
+   "size": 176,
+   "tu": "050_memcard.c"
+  }
+ ],
+ "near_misses_reported_matching_with_001003": [
+  "Mc2GetMcType",
+  "Mc2GetMcFreeTrue",
+  "Mc2EndData",
+  "McExit",
+  "MCardEndGame",
+  "Mc2Open",
+  "Mc2Close",
+  "Mc2Format",
+  "MusouMCardKPutsEria",
+  "MMcLoadEnd",
+  "MMcLoadGame0",
+  "MMcLoadGame1",
+  "MMcLoadGame3",
+  "Mc2InitData"
+ ],
+ "provisional_volatile_matches": [
+  "0x28cc58 Mc2Sync",
+  "0x28da78 MMcSaveEnd",
+  "0x28ccb0 Mc2GetMcResult"
+ ],
+ "excluded_pending_audit": [
+  "0x28b498 MMcFormat"
+ ]
+}

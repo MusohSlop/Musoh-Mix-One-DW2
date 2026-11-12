@@ -1,0 +1,23 @@
+#include "050_memcard.h"
+
+void MCardEndGame(void)
+{
+    Mc2Data.language = 0;
+    Mc2Data.moji_size = 16;
+    Mc2Data.win_x = 300;
+    Mc2Data.win_y = 64;
+    Mc2Data.win_w = 320;
+    Mc2Data.win_h = 64;
+    Mc2Data.inputx = 196;
+    Mc2Data.inputy = 236;
+    InpYNClose();
+    if (Mc2Data.handle != -1) {
+        sceMcClose(Mc2Data.handle);
+        sceMcSync(0, &Mc2Data.command, &Mc2Data.result);
+        Mc2Data.handle = -1;
+    }
+    if (Mc2Data.work) {
+        free(Mc2Data.work);
+        Mc2Data.work = 0;
+    }
+}

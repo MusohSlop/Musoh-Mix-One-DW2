@@ -1,0 +1,46 @@
+#include "050_memcard.h"
+
+static __inline__ int ShowMessage(int message)
+{
+    MC2DATA *card = &Mc2Data;
+    card->message2 = message;
+    MusouMCardKPuts();
+    return CardResult(card);
+}
+
+int MMcOpenSub(int step)
+{
+    int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
+    int message = 9;
+    if (step >= 0) {
+        if (step < 4) {
+            message = 10;
+        }
+    }
+    switch (step) {
+    case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
+    case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15:
+        switch (PlainResult()) {
+        case -2:
+            return ShowMessage(4);
+        case -3:
+        case -4:
+        case -5:
+        case -7:
+            return ShowMessage(message);
+        default:
+            if (PlainResult() >= 0) {
+                Mc2Data.state++;
+            } else {
+                if (PlainResult() < -10) {
+                    Mc2Data.message2 = 1;
+                } else {
+                    Mc2Data.message2 = message;
+                }
+                MusouMCardKPuts();
+            }
+            return PlainResult();
+        }
+    }
+    return 0;
+}
