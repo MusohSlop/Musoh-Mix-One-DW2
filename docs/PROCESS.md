@@ -61,6 +61,11 @@ Changed:
   to fix allocation. Root reviews every addition to that header. Inside a VU0 macro, `vnop`/`vwaitq`
   pipeline waits are part of the modelled sequence when the original has them at every occurrence
   of that sequence; a fixed EE register is allowed only with the same every-occurrence evidence.
+- `volatile` is accepted on an object only when the binary shows an asynchronous writer (callback,
+  interrupt or RPC end function) of that object, and the qualifier is declared once in the file's
+  shared header and used identically by every function of that file. Per-function toggling of
+  qualifiers is FAKEMATCH. Evidence goes in the file's audit note (first case: `Mc2Data`, written by
+  `mceGetInfoApdx` via the SIF command interrupt handler; see wave/mc2data_volatile_audit.md, wave1/m7).
 - Work is owned by original source file, not by address band.
 - Attempt limits are counted in compile/diff iterations (8 per function per wave), not minutes.
 - Prose claims files are replaced by a machine-readable ledger written by the verifier.
