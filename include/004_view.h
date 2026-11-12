@@ -1,0 +1,46 @@
+#ifndef DW2_004_VIEW_H
+#define DW2_004_VIEW_H
+/* Shared declarations for /home/asuzuki/act3/sc/view.c (TU 004). */
+#include "ee_macros.h"
+
+typedef union {
+    ee_u128 q;
+    float f[4];
+    struct { float x, y, z, w; } v;
+} ViewVec;
+
+/* Camera state, 0xc0 bytes (GameView, StackView[4]). */
+typedef struct View {
+    ViewVec up;        /* 0x00 */
+    ViewVec zd;        /* 0x10 */
+    ViewVec rot;       /* 0x20 */
+    ViewVec pos;       /* 0x30 */
+    ViewVec at;        /* 0x40 */
+    ViewVec v50;       /* 0x50 */
+    ViewVec v60;       /* 0x60 */
+    ViewVec v70;       /* 0x70 */
+    ViewVec v80;       /* 0x80 */
+    float f90;         /* 0x90 */
+    float fov;         /* 0x94 */
+    int i98;           /* 0x98 */
+    int i9c;           /* 0x9c */
+    int ia0;           /* 0xa0 */
+    int ia4;           /* 0xa4 */
+    int mode;          /* 0xa8 */
+    float fac;         /* 0xac */
+    float fb0;         /* 0xb0 */
+    int tail[3];       /* 0xb4 */
+} View;
+
+typedef float VuVector[4] __attribute__((aligned(16)));
+typedef float VuMatrix[4][4] __attribute__((aligned(16)));
+
+extern void sceVu0ApplyMatrix(VuVector v0, VuMatrix m, VuVector v1);
+
+extern View GameView;
+extern View StackView[4];
+extern int StackViewID;
+extern int ViewDebFlag;
+extern int gGameMode;
+
+#endif
