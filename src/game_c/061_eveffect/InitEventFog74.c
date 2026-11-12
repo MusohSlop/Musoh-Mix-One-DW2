@@ -34,7 +34,7 @@ static __inline__ void create_fog(EffectVector *position, EffectVector *velocity
             sheet->f1f2 = 2;
         ee_copy16(&sheet->velocity, velocity);
         sheet->update = ExecEventDustOne;
-        sheet->draw = (void (*)(SplashSheet *))DrawEventFogOne;
+        sheet->draw = DrawEventFogOne;
         sheet->life = 1;
     }
 }

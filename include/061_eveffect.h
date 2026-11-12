@@ -60,7 +60,8 @@ typedef struct SplashSheet {
     unsigned char gap254[4];
     float height_override;
     unsigned char gap25c[4];
-    void (*update)(struct SplashSheet *), (*draw)(struct SplashSheet *);
+    void (*update)(struct SplashSheet *);
+    void (*draw)(struct SplashSheet *, int);
 } SplashSheet;
 
 typedef struct ShipPart {
@@ -98,6 +99,16 @@ extern void sceVif1PkRef(void *, void *, int, int, int, int);
 extern unsigned char gVif1Packet[];
 extern EffectMatrix GsWSMATRIX;
 extern float ViewRotForEffect[4];
+typedef struct FogInfo {
+    unsigned char prefix[16];
+    float base, scale;
+} FogInfo;
+extern FogInfo Fog_inf;
+extern unsigned int SheetAlphaADD1[];
+extern int sceVu0ClipAll(EffectVector *, EffectVector *, EffectMatrix, EffectVector *, int);
+extern int sceVu0ClipScreen(EffectVector *), sceVu0ClipScreen3(EffectVector *, EffectVector *, EffectVector *);
+extern void sceVu0DivVectorXYZ(EffectVector *, EffectVector *, float);
+extern void sceVu0FTOI4Vector(int *, EffectVector *);
 extern unsigned int SheetAlphaADD2[], TestReg[], Tex1RegOn[], EffDimxReg[], EffDimxRegD[];
 extern void sceVu0ApplyMatrix(EffectVector *, EffectMatrix, EffectVector *);
 extern void InitEvFireSmokeShipOne(EffectVector *, int, int, int);
@@ -109,7 +120,7 @@ extern EffectVector g_avFireGObjPos[];
 extern unsigned char g_uchFireGObjPosNum[];
 extern unsigned short g_ushFireGObjPosOffset[];
 extern void ExecEvFireGObjectTent(SplashSheet *);
-extern void DrawFireRotateOne1(SplashSheet *), DrawFireRotateOne4(SplashSheet *), DrawFireTorch(SplashSheet *);
+extern void DrawFireRotateOne1(SplashSheet *, int), DrawFireRotateOne4(SplashSheet *, int), DrawFireTorch(SplashSheet *, int);
 extern void ExecFireGObjectOne(SplashSheet *);
 extern signed char g_cShipIdx[];
 extern int g_bEventNow;

@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-991111-01",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -16,5 +17,5 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 77
+ "score": 22
 }
