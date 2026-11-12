@@ -32,7 +32,7 @@ typedef struct MotEveData {
     float light_angle;                /* 0x1ac */
     unsigned char pad1b0[16];
     float ship_position[20][4];       /* 0x1c0 */
-    unsigned char pad300[80];
+    float ship_scale[20];             /* 0x300 */
     float ship_angle[20];             /* 0x350 */
     Gobj *ship[20];                   /* 0x3a0 */
     unsigned char pad3f0[1016];
