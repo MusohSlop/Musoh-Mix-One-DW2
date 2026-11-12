@@ -84,6 +84,30 @@ extern float GetRadius(void *object);
 extern int DetectULineBlock(const float *start, const float *end, const float *direction,
                             int x, int z, void *block);
 
+/* Line collision (SearchLine / CalcPolyVert); layouts from the SDK-assisted draft. */
+typedef struct LineRecord {
+    CVec4 vertex[3];
+} LineRecord;
+
+typedef struct LineData {
+    unsigned char prefix[8];
+    LineRecord *lines;          /* 0x08 */
+    unsigned short count;       /* 0x0c */
+} LineData;
+
+typedef struct LineSelection {
+    unsigned char prefix[0x30];
+    LineData *data;             /* 0x30 */
+    short first, count;         /* 0x34 */
+    unsigned short mode, closed;/* 0x38 */
+    short start, end;           /* 0x3c */
+} LineSelection;
+
+extern int ioEdge;
+extern int CalcPolyVert(float *position, float *normal, const float *from, const float *to,
+                        const float *direction, const float *vertex, const LineRecord *line,
+                        int axis, int open);
+
 extern void sceVu0ScaleVector(CVector *out, const CVector *in, float scale);
 extern int CalcCrossPoint(CVector *result, const CVector *start, const CVector *direction,
                           const CVector *normal, float distance);
