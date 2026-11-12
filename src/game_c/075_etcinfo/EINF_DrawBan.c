@@ -45,7 +45,7 @@ void EINF_DrawBan(void)
     if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, position, 1))
         return;
     sceVu0ApplyMatrix(vertex, world, EInf_BanVert);
-    q = 1.0f / vertex[3];
+    q = ee_div_s(1.0f, vertex[3]);
     sceVu0ScaleVector(vertex, vertex, q);
     vertex[3] = Fog_inf.f[4] + Fog_inf.f[5] * q;
     if (vertex[3] > 255.0f)
