@@ -1,5 +1,13 @@
 #include "050_memcard.h"
 
+static __inline__ int FreeTrue(void)
+{
+    if (Mc2Data.free_true) {
+        return Mc2Data.free_true;
+    }
+    return Mc2Data.free;
+}
+
 void MusouMCardGameStart(void)
 {
     int retry;
@@ -16,7 +24,7 @@ void MusouMCardGameStart(void)
             MusouLoadPLoad(0);
             retry = 0;
         } else if (Mc2Data.type == 2 && Mc2Data.formatted == 1
-                   && (Mc2Data.free_true ? Mc2Data.free_true : Mc2Data.free) < 128) {
+                   && FreeTrue() < 128) {
             retry = !MusouMCardGameStartKakunin();
         } else {
             *musou_loadp = gstatus;

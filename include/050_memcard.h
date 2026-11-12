@@ -108,9 +108,7 @@ typedef struct {
     char tail[512];
 } MC_ICONSYS;
 extern MC_ICONSYS icon_sys;
-extern MC_BG icon_bg;
-extern MC_LIGHT icon_dir, icon_light;
-extern MC_AMBIENT icon_ambient;
+
 extern void InpYNClose(void);
 extern const char *mcmsg[2][26];
 extern void KPutsFade(int handle, int mode, int frames);

@@ -2,6 +2,7 @@
 
 int MMcCardChk(int result)
 {
+    MC2DATA *card = &Mc2Data;
     int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
     Mc2GetInfo(phase);
     switch (phase) {
@@ -27,8 +28,8 @@ int MMcCardChk(int result)
         switch (result) {
         case 0:
             Mc2Data.state++;
-            if (GetMemoryCardResult(&Mc2Data) != -1) {
-                return GetMemoryCardResult(&Mc2Data);
+            if (GetMemoryCardResult(card) != -1) {
+                return McResult();
             }
             return 0;
         case 1:
