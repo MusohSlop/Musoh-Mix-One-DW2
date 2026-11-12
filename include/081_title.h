@@ -16,4 +16,5 @@ extern TVec4 TitleCrystalCol[3];    /* .bss   0x46d700 */
 extern void CRYSTAL_ClearCrystal(int index);
 extern void CRYSTAL_SetCrystal(int index, int model, float *position, float *rotation, float *color);
 extern void CRYSTAL_Draw(void);
+extern void TITLE_VSync(void);
 #endif
