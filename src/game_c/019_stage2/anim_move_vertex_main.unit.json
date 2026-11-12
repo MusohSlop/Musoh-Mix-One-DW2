@@ -1,0 +1,3 @@
+{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/019_stage2/anim_move_vertex_main.bindings.json",
+ "functions": ["0x226490"], "tier": "exact-macro", "state": "nonmatching", "score": 154,
+ "note": "control flow and math match; loop-invariant placement differs (orig keeps mode in s8 and spills two copies of flags&0x20, re-reads a->count before the inner loop); register assignment follows"}
