@@ -1,0 +1,28 @@
+#include "050_memcard.h"
+
+int MMcLoadGame0(int result)
+{
+    MC2DATA *card = &Mc2Data;
+    int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
+    Mc2ExtGameLoadOpen(phase);
+    switch (phase) {
+    case 0:
+    case 1:
+        return 0;
+    case 2:
+        switch (result) {
+        case 0:
+            Mc2Data.state++;
+            return GetMemoryCardResult(card);
+        case 1:
+            return MMcOpenSub(0);
+        case 2:
+        case 3:
+        case 4:
+        case 5:
+            return 0;
+        }
+        break;
+    }
+    return 0;
+}

@@ -65,13 +65,47 @@ extern int sceMcDelete(int port, int slot, const char *name);
 extern void free(void *ptr);
 extern void *memalign(unsigned int align, unsigned int size);
 extern void *musou_loadp;
+extern void InpYNClose(void);
 
 /* this file */
 extern int Mc2Format(int phase);
+extern int Mc2Open(int phase, const char *path, int mode);
+extern int Mc2Close(int phase);
+extern int Mc2Seek(int phase, int offset, int mode);
+extern int Mc2ExtGameLoadOpen(int phase);
+extern int Mc2ExtGameLoadRead(int phase);
+extern int Mc2ExtGameLoadClose(int phase);
+extern int MMcOpenSub(int which);
 extern int Mc2GetMcType(void);
 extern int Mc2GetMcFreeTrue(void);
 extern int Mc2Sync(void);
 extern int Mc2GetMcResult(void);
 extern void MusouMCardKPuts(void);
+
+/* Non-blocking sceMcSync bookkeeping, as inlined by the Mc2* wrappers (Mc2Sync body). */
+static __inline__ int SyncMemoryCard(void)
+{
+    int result = sceMcSync(1, &Mc2Data.command, &Mc2Data.result);
+    if (!Mc2Data.pending) {
+        if (result == 1) {
+            Mc2Data.pending = result;
+        }
+    }
+    return result;
+}
+
+/* Memory-card result of the last operation, as inlined throughout memcard.c. */
+static __inline__ int GetMemoryCardResult(MC2DATA *card)
+{
+    switch (Mc2GetMcType()) {
+    case 1:
+    case 3:
+        return -11;
+    case 0:
+    case 2:
+        return card->result;
+    }
+    return Mc2Data.result;
+}
 
 #endif
