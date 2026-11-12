@@ -1,0 +1,3 @@
+{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/026_unitalgo/leader_algo_attack_unit.bindings.json",
+ "functions": ["0x237968"], "tier": "exact-macro", "state": "nonmatching", "score": 16,
+ "note": "toolchain-only: identical to the original except the two NOPs the original has before each of its 2 div.s (only the 991111-01 frontend emits them; 991111-01 differs elsewhere here, score 137)"}

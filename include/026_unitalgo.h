@@ -57,13 +57,14 @@ typedef struct {
 
 typedef struct {
     Unit unit[9];
-    unsigned char pad;
+    unsigned char side;         /* 0x14d0 */
     unsigned char leader;       /* 0x14d1 */
+    short index;                /* 0x14d2: group_info[side][index] */
 } Units;
 
 typedef struct {
     float px, pz;               /* 0x00: current position */
-    char pad08[8];
+    float ex, ez;               /* 0x08: enemy position */
     float x, z;                 /* 0x10: destination */
     float angle;                /* 0x18 */
     unsigned char dir;          /* 0x1c: heading in 45-degree steps */
@@ -90,6 +91,17 @@ typedef struct {
 } Group;                        /* 0x50 */
 
 extern Group group_info[2][255];
+
+typedef struct {
+    unsigned char active;       /* 0x00 */
+    char pad01[3];
+    unsigned char speed;        /* 0x04 */
+    unsigned char busy;         /* 0x05 */
+    char pad06[2];
+    float x, z;                 /* 0x08 */
+} EnemyCheck;                   /* 0x10 */
+
+extern EnemyCheck *enemy_for_check;
 extern U32 gGameMode;
 extern UVector formation_data[][9];
 extern unsigned char block_data[80][80];
@@ -102,6 +114,14 @@ extern void move_base(Group *, unsigned char *, int);
 extern int check_near_group_detour(Group *, int, unsigned char *, unsigned char *, int, float);
 extern int check_start_battle(Group *, int, int);
 extern int check_contact_group(Group *, int, int);
+extern int check_influence(Group *, EnemyCheck *, int);
+extern int get_move_target(Group *, float *, int);
+extern int get_direction(float *, float *, float *);
+
+/* Heading wrap written as a statement macro: SRC is evaluated again for the lower bound. */
+#define WRAP_ANGLE(dst, src) \
+    if ((src) > UA_PI) (dst) = (src) - UA_PI2; \
+    else { (dst) = (src); if ((src) <= -UA_PI) (dst) += UA_PI2; }
 
 #define UA_PI 3.1415927410125732f
 #define UA_PI2 6.2831854820251465f
