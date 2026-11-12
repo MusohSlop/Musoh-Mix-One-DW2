@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111-01"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/037_stageclp/calc_wview_clip_corner.bindings.json",
+ "functions": [
+  "0x253198"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0
+}
