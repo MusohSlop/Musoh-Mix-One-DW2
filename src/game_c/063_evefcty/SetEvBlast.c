@@ -1,0 +1,37 @@
+#include "ee_macros.h"
+typedef unsigned long long u64;
+typedef unsigned int u128 __attribute__((mode(TI)));
+typedef union {u128 q;float f[4];} Vector __attribute__((aligned(16)));
+typedef struct {char pad[16];unsigned short counter,mode;char pad2[12];Vector position;} EventBlast;
+typedef struct {char data[112];} SheetVertices;
+typedef struct {char header[32];SheetVertices vertices;} SheetPacket;
+typedef struct {char pad[16];SheetPacket packet[2];char pad2[128];Vector velocity;char pad3[48];unsigned short kind,enabled,type,alpha,pad4[3],mode;char pad5[4];unsigned short frame,subframe,width,x,y,height,limit;char pad6[78];void(*update)();void(*draw)();} Sheet;
+extern int g_bEventNow;
+extern u64 SMOKE1_TEX;
+extern Vector gZeroVector;
+extern void UnlinkList(void),UpdateEvBlast(void),draw_sheet(void);
+extern Sheet *getList(int);
+extern int rand(void);
+extern void *memcpy(void*,const void*,unsigned);
+extern void set_sheet_obj(Sheet*,Vector*,float,float,u64,unsigned short);
+extern void SHEET_VERTEXsetRGBA(SheetVertices*,int,int,int,int,unsigned short);
+void SetEvBlast(EventBlast *event) {
+ int alpha=48,i,j;
+ Sheet *sheet;
+ Vector position;
+ if(!g_bEventNow){UnlinkList();return;}
+ sheet=getList(2);
+ if(sheet) {
+  if(event->mode==1){alpha=64-(event->counter>>2);if(alpha<0)alpha=0;}
+  ee_copy16(&position,&event->position);
+  position.f[0]+=((float)rand()*2000.0f)*0.0000000004656612873077392578125f;
+  set_sheet_obj(sheet,&position,2400.0f,1600.0f,SMOKE1_TEX,(unsigned short)alpha);
+  sheet->enabled=1;sheet->kind=2;sheet->type=3;
+  for(i=0;i<2;i++){SheetVertices *vertices=&sheet->packet[i].vertices;for(j=0;j<4;j++)SHEET_VERTEXsetRGBA(vertices,j,166,153,134,(unsigned short)alpha);}
+  sheet->frame=rand()%32;sheet->subframe=0;sheet->width=32;sheet->x=0;sheet->y=0;sheet->limit=32;sheet->height=32;
+  ee_copy16(&sheet->velocity,&gZeroVector);
+  sheet->mode=event->mode;
+  sheet->update=UpdateEvBlast;sheet->draw=draw_sheet;
+  event->counter++;
+ }
+}
