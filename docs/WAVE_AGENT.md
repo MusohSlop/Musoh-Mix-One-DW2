@@ -18,6 +18,14 @@ Your assignment is in `wave/assignment.json` of your worktree.
 - Most game C matches use `--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a`;
   C++ adds `--language c++ --flag=-fno-exceptions`. Try other profiles only after that.
 - 4 cores are shared by all agents: never more than 2 processes at once.
+- First drafts: `python3 tools/export_asm.py NAME -o F.s --bindings F.bind.json` then
+  `python3 /home/user/dw2/thirdparty/m2c/m2c.py -t mipsee-gcc-c F.s` (real m2c; not the PyPI package). Drafts never
+  match as-is: clean up types/externs, then iterate.
+- Equal-size near misses with a small score: decomp-permuter, at most one run at a time per agent, `-j1`, 10 min:
+  `DECOMP_PERMUTER=/home/user/dw2/thirdparty/decomp-permuter PERMUTE_RUN="-j1 --stop-on-zero" timeout 600 tools/permute.sh NAME src.c DIR <profile flags>`.
+  Reduce the winner to the minimal sensible change; accept only if check.py says MATCH on the cleaned source.
+  Dead temps, `do{}while(0)` wrappers, odd loop conditions or semantic changes are FAKEMATCH and do not count.
+- Score the profile matrix (compiler x assembler x `-G`) before permuting: a wrong `-G` alone can hide a near match.
 
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
@@ -31,7 +39,7 @@ Your assignment is in `wave/assignment.json` of your worktree.
 
 ## Rules
 - Only check.py MATCH from a fresh build counts. No inline asm outside `ee_macros.h`, no `.word`, no register pinning,
-  no copied bytes. `volatile` only where an asynchronous writer (callback/ISR) of that object is shown in the binary.
+  no copied bytes. `volatile` only on an object with a shown asynchronous writer (callback/ISR/RPC end function), declared once in the file's header and used identically by every function of that file (see docs/PROCESS.md).
 - Up to 8 compile/diff iterations per function this wave, then save it as `nonmatching` with its score and move on.
 - Near-identical families (similar.py `family`): solve one, then apply to all.
 - Commit to your branch after every few results. Do not push. Do not merge.
