@@ -35,7 +35,51 @@ typedef struct MotEveData {
     unsigned char pad300[80];
     float ship_angle[20];             /* 0x350 */
     Gobj *ship[20];                   /* 0x3a0 */
+    unsigned char pad3f0[1016];
+    int meteor_active;                /* 0x7e8 */
 } MotEveData;
+
+typedef unsigned long long u64;
+typedef unsigned int u128 __attribute__((mode(TI)));
+
+typedef struct GifTag {
+    u64 nloop:15, eop:1, pad:30, pre:1, prim:11, flg:2, nreg:4;
+    u64 reg0:4, regs:60;
+} GifTag;
+
+typedef struct GourTexVertex {
+    u64 a, b;
+    unsigned short u, v;
+    unsigned int pad;
+} GourTexVertex;
+
+typedef struct GourTex {              /* 128 bytes, filled by init_gourtex_tag */
+    u64 head[3];
+    GourTexVertex vertex[4];
+    u64 tail;
+} GourTex;
+
+typedef struct MeteorData {           /* 208 bytes */
+    unsigned int dma[4];
+    GifTag giftag;
+    u64 ad[6];
+    GourTex tile;
+} MeteorData;
+
+typedef struct MeteorMger {
+    sceVu0FVECTOR start;
+    sceVu0FVECTOR end;
+    sceVu0FVECTOR dir;
+    int count;
+    float speed;
+    int phase;
+    int flag;
+} MeteorMger;
+
+extern MeteorData _sMeteorData[2];
+extern MeteorMger _sMeteorMger;
+extern u64 STAR01_TEX;
+void init_gourtex_tag(GourTex *tile, u64 texture, int mode);
 
 extern MotEveData _sMotEveData;
 
