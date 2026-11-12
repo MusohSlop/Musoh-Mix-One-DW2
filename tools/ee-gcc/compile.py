@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
 """Run preserved EE GCC frontend and assembler under local QEMU; no source rewriting.
 Defaults preserve the original C / -O2 / -G0 / assembler-default profile.
+The opt-in 991111b/r4 Windows tools run under wine (see WINE_TOOLS).
 """
 import argparse
 import hashlib
 import os
 import pathlib
+import shutil
 import subprocess
+import tempfile
 
 # Assemblers outside the default runtime: variant directory and, where pinned,
 # the SHA-256 the executable must have (checked before every use).
@@ -15,6 +18,97 @@ EXTRA_ASSEMBLERS = {
     # see tools/ee-gcc-variants/PROVENANCE-001003.json. Encodes VSQRT like the original.
     '2.10-ee-001003-1': ('ee-gcc2.96', 'b8cfdb6ecb6931642914020f92a62e653378f57230eed4895f69afa050d47b5e'),
 }
+
+# Unmodified Windows PE tools from decompme ee-gcc2.9-991111.tar.gz (cc1 reports 2.9-ee-991111b/r4);
+# see tools/ee-gcc-variants/PROVENANCE-991111b-r4.json. Every use is checked against these pins,
+# and the verified bytes are what wine executes.
+WINE_VARIANT = 'ee-gcc2.9-991111b-r4'
+WINE_TOOLS = {
+    'cc1': ('lib/gcc-lib/ee/2.9-ee-991111/cc1.exe', '124f7c6870b7facbaecbc51f0b87c0aad46db5f6ed491c21638e1da991e45be5'),
+    'cc1plus': ('lib/gcc-lib/ee/2.9-ee-991111/cc1plus.exe', '65b5134f24377544bb2e5d1d2dd3436807cc50ce2ce77d759e4fca1add18f9a4'),
+    # GNU assembler 2.9-ee-991111b.
+    'as': ('ee/bin/as.exe', '7f504e571215fead2a15a14520bd22dc13507a1f13b479ca8c06a165f4a886a4'),
+    # SN Systems ps2eeas 1.9.25.758: GNU syntax, small-data option is one word (-G<size>).
+    'Ps2EeAs': ('ee/bin/Ps2EeAs.exe', 'cb5adda955e64626564212ef7e0c1434708c4e1ef423344a92ec8033306ed3aa'),
+}
+WINE_FRONTENDS = ('2.9-ee-991111b-r4',)
+WINE_ASSEMBLERS = {'2.9-ee-991111b': 'as', 'sn-ps2eeas': 'Ps2EeAs'}
+WINE_TIMEOUT = 300
+
+
+def wine_environment():
+    env = dict(os.environ)
+    prefix = os.environ.get('DW2_WINEPREFIX') or os.environ.get('WINEPREFIX')
+    if not prefix:
+        candidate = pathlib.Path(__file__).resolve().parents[3] / 'wineprefix'
+        if candidate.is_dir():
+            prefix = str(candidate)
+    if prefix:
+        env['WINEPREFIX'] = prefix
+    env['WINEDEBUG'] = '-all'
+    # No Mono/Gecko installer prompts, no desktop integration, no windows.
+    env['WINEDLLOVERRIDES'] = 'mscoree,mshtml=;winemenubuilder.exe=d'
+    for name in ('DISPLAY', 'WAYLAND_DISPLAY'):
+        env.pop(name, None)
+    return env
+
+
+class Wine:
+    """Runs pinned Windows tools, staged in a private short directory, with translated absolute paths."""
+
+    def __init__(self, variant_root):
+        self.root = variant_root
+        self.env = None
+        self.folder = None
+
+    def path(self, path):
+        path = os.path.abspath(str(path))
+        prefix = pathlib.Path(self.env.get('WINEPREFIX') or os.path.expanduser('~/.wine'))
+        if os.path.realpath(prefix / 'dosdevices' / 'z:') == '/':
+            return 'Z:' + path.replace('/', '\\')
+        result = subprocess.run(['winepath', '-w', path], env=self.env, stdin=subprocess.DEVNULL,
+                                capture_output=True, text=True, timeout=WINE_TIMEOUT)
+        if result.returncode or not result.stdout.strip():
+            raise SystemExit('winepath could not translate %s' % path)
+        return result.stdout.strip().splitlines()[-1]
+
+    def tool(self, name):
+        if self.env is None:
+            self.env = wine_environment()
+        relative, digest = WINE_TOOLS[name]
+        source = self.root / relative
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != digest:
+            raise SystemExit('wine tool %s does not have its pinned SHA-256' % source)
+        if self.folder is None:
+            # Short path: Ps2EeAs recurses into a stack overflow when its own module path is >= 80 characters.
+            self.folder = tempfile.mkdtemp(prefix='dw2w', dir='/tmp' if os.path.isdir('/tmp') else None)
+        staged = pathlib.Path(self.folder) / source.name
+        if not staged.exists():
+            staged.write_bytes(data)
+            staged.chmod(0o755)
+        if len(self.path(staged)) >= 80:
+            raise SystemExit('staged wine tool path %s is too long' % staged)
+        return staged
+
+    def run(self, name, arguments, output):
+        executable = self.tool(name)
+        output.unlink(missing_ok=True)
+        try:
+            result = subprocess.run(['wine', str(executable), *[a(self) if callable(a) else a for a in arguments]],
+                                    env=self.env, stdin=subprocess.DEVNULL, timeout=WINE_TIMEOUT)
+        except subprocess.TimeoutExpired:
+            raise SystemExit('wine %s timed out after %d s' % (name, WINE_TIMEOUT))
+        if result.returncode or not output.is_file() or not output.stat().st_size:
+            raise SystemExit('wine %s failed (exit %d)' % (name, result.returncode))
+
+    def close(self):
+        if self.folder:
+            shutil.rmtree(self.folder, ignore_errors=True)
+
+
+def windows(path):
+    return lambda wine: wine.path(path)
 
 
 def main():
@@ -25,8 +119,8 @@ def main():
     parser.add_argument('--flag', action='append', default=[], help='Extra frontend flag; use --flag=-OPTION')
     parser.add_argument('--small-data', type=int, default=0, metavar='N', help='Pass -G N to both frontend and assembler (default: 0)')
     parser.add_argument('--language', choices=('c', 'c++'), default='c')
-    parser.add_argument('--compiler-version', choices=('2.9-ee-991111', '2.9-ee-990721', '2.9-ee-991111-01'), default='2.9-ee-991111', help='Explicit preserved frontend build')
-    parser.add_argument('--assembler-version', choices=('2.9-ee-991111','2.9-ee-991111a','2.9-ee-991111-01', *EXTRA_ASSEMBLERS), default='2.9-ee-991111', help='Explicit preserved assembler; default remains unchanged')
+    parser.add_argument('--compiler-version', choices=('2.9-ee-991111', '2.9-ee-990721', '2.9-ee-991111-01', *WINE_FRONTENDS), default='2.9-ee-991111', help='Explicit preserved frontend build')
+    parser.add_argument('--assembler-version', choices=('2.9-ee-991111','2.9-ee-991111a','2.9-ee-991111-01', *EXTRA_ASSEMBLERS, *WINE_ASSEMBLERS), default='2.9-ee-991111', help='Explicit preserved assembler; default remains unchanged')
     parser.add_argument('--asm-flag', action='append', default=[], help='Extra assembler flag; use --asm-flag=-OPTION')
     parser.add_argument('--keep-asm', action='store_true')
     args = parser.parse_args()
@@ -39,16 +133,30 @@ def main():
     output.parent.mkdir(parents=True, exist_ok=True)
     assembly = output.with_suffix('.s')
     frontend = 'cc1plus' if args.language == 'c++' else 'cc1'
-    frontend_directory = root/'lib/gcc-lib/ee/2.9-ee-991111' if args.compiler_version == '2.9-ee-991111' else root.parent/'ee-gcc-variants'/('ee-gcc'+args.compiler_version.replace('2.9-ee-', '2.9-'))/'lib/gcc-lib/ee'/args.compiler_version
-    subprocess.run(runner + [str(frontend_directory/frontend), '-quiet', args.opt, '-G', str(args.small_data), *args.flag, str(source), '-o', str(assembly)], check=True)
-    if args.assembler_version in EXTRA_ASSEMBLERS:
-        variant, digest = EXTRA_ASSEMBLERS[args.assembler_version]
-        assembler = root.parent/'ee-gcc-variants'/variant/'ee/bin/as'
-        if hashlib.sha256(assembler.read_bytes()).hexdigest() != digest:
-            raise SystemExit('assembler %s does not have its pinned SHA-256' % assembler)
-    else:
-        assembler = root/'ee/bin/as' if args.assembler_version == '2.9-ee-991111' else root.parent/'ee-gcc-variants'/('ee-gcc'+args.assembler_version.replace('2.9-ee-', '2.9-'))/'ee/bin/as'
-    subprocess.run(runner + [str(assembler), '-G', str(args.small_data), *args.asm_flag, '-o', str(output), str(assembly)], check=True)
+    wine = Wine(root.parent/'ee-gcc-variants'/WINE_VARIANT)
+    try:
+        if args.compiler_version in WINE_FRONTENDS:
+            wine.run(frontend, ['-quiet', args.opt, '-G', str(args.small_data), *args.flag, windows(source), '-o', windows(assembly)], assembly)
+            # The Windows frontend writes text-mode CRLF; keep the same lines with LF.
+            assembly.write_bytes(assembly.read_bytes().replace(b'\r\n', b'\n'))
+        else:
+            frontend_directory = root/'lib/gcc-lib/ee/2.9-ee-991111' if args.compiler_version == '2.9-ee-991111' else root.parent/'ee-gcc-variants'/('ee-gcc'+args.compiler_version.replace('2.9-ee-', '2.9-'))/'lib/gcc-lib/ee'/args.compiler_version
+            subprocess.run(runner + [str(frontend_directory/frontend), '-quiet', args.opt, '-G', str(args.small_data), *args.flag, str(source), '-o', str(assembly)], check=True)
+        if args.assembler_version in WINE_ASSEMBLERS:
+            tool = WINE_ASSEMBLERS[args.assembler_version]
+            small_data = ['-G%d' % args.small_data] if tool == 'Ps2EeAs' else ['-G', str(args.small_data)]
+            wine.run(tool, [*small_data, *args.asm_flag, '-o', windows(output), windows(assembly)], output)
+        else:
+            if args.assembler_version in EXTRA_ASSEMBLERS:
+                variant, digest = EXTRA_ASSEMBLERS[args.assembler_version]
+                assembler = root.parent/'ee-gcc-variants'/variant/'ee/bin/as'
+                if hashlib.sha256(assembler.read_bytes()).hexdigest() != digest:
+                    raise SystemExit('assembler %s does not have its pinned SHA-256' % assembler)
+            else:
+                assembler = root/'ee/bin/as' if args.assembler_version == '2.9-ee-991111' else root.parent/'ee-gcc-variants'/('ee-gcc'+args.assembler_version.replace('2.9-ee-', '2.9-'))/'ee/bin/as'
+            subprocess.run(runner + [str(assembler), '-G', str(args.small_data), *args.asm_flag, '-o', str(output), str(assembly)], check=True)
+    finally:
+        wine.close()
     if not args.keep_asm:
         assembly.unlink()
 

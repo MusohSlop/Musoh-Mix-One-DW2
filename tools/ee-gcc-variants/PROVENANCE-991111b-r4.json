@@ -1,0 +1,59 @@
+{
+  "name": "ee-gcc2.9-991111.tar.gz",
+  "decompme_compiler_id": "ee-gcc2.9-991111b-r4 (decomp.me values.yaml)",
+  "sha256": "9ebbb042eb1e5d33d772293c5e9286a54dbec29865a3d7fbb398c97436f33583",
+  "archive_copy": "/home/user/dw2/scratch-shortloop/dl/ee-gcc2.9-991111.tar.gz (downloaded for status/shortloop_study.md; not stored in the repository)",
+  "extracted_to": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4",
+  "verification": "Archive re-hashed to the sha256 above, extracted into a scratch directory and compared with diff -r against tools/ee-gcc-variants/ee-gcc2.9-991111b-r4: identical. compile.py refuses to run any wine tool below unless its SHA-256 matches the pin in WINE_TOOLS, and executes exactly the verified bytes (staged copy).",
+  "unmodified": true,
+  "host": "Windows PE32 (i386) console executables; run under wine 9.0 with WINEDEBUG=-all, no GUI, stdin closed, 300 s timeout per tool.",
+  "tools": [
+    {
+      "path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/lib/gcc-lib/ee/2.9-ee-991111/cc1.exe",
+      "archive_member": "./lib/gcc-lib/ee/2.9-ee-991111/cc1.exe",
+      "sha256": "124f7c6870b7facbaecbc51f0b87c0aad46db5f6ed491c21638e1da991e45be5",
+      "size": 1855488,
+      "version_output": "GNU C version 2.9-ee-991111b/r4 (ee) compiled by CC.",
+      "selection": "--compiler-version 2.9-ee-991111b-r4"
+    },
+    {
+      "path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/lib/gcc-lib/ee/2.9-ee-991111/cc1plus.exe",
+      "archive_member": "./lib/gcc-lib/ee/2.9-ee-991111/cc1plus.exe",
+      "sha256": "65b5134f24377544bb2e5d1d2dd3436807cc50ce2ce77d759e4fca1add18f9a4",
+      "size": 2482176,
+      "version_output": "GNU C++ version 2.9-ee-991111b/r4 (ee) compiled by CC.",
+      "selection": "--compiler-version 2.9-ee-991111b-r4 --language c++"
+    },
+    {
+      "path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/ee/bin/as.exe",
+      "archive_member": "./ee/bin/as.exe",
+      "sha256": "7f504e571215fead2a15a14520bd22dc13507a1f13b479ca8c06a165f4a886a4",
+      "size": 622592,
+      "version_output": "GNU assembler 2.9-ee-991111b",
+      "selection": "--assembler-version 2.9-ee-991111b"
+    },
+    {
+      "path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/ee/bin/Ps2EeAs.exe",
+      "archive_member": "./ee/bin/Ps2EeAs.exe",
+      "sha256": "cb5adda955e64626564212ef7e0c1434708c4e1ef423344a92ec8033306ed3aa",
+      "size": 241664,
+      "version_output": "ps2eeas version  1.9.25.758 (SN Systems ProDG; VERSIONINFO 'ProDG - Ps2EeAs' 1.21.0.1)",
+      "selection": "--assembler-version sn-ps2eeas",
+      "note": "Accepts the GNU-syntax cc1 output directly; small data is one word (-G<size>). Overflows its stack (recursive error report) when its own module path is 80 characters or longer, so compile.py stages it in a short private /tmp directory."
+    }
+  ],
+  "not_exposed": [
+    {"path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/lib/gcc-lib/ee/2.9-ee-991111/cpp.exe", "sha256": "8f282abc89a6d2281e87617a7de7ebb0edbdc8dbb02d3e0a9ecc5d4825146a19"},
+    {"path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/bin/ee-gcc.exe", "sha256": "62c6778800901d16f612f26ea8e6a174fb2df6d0816143f69cbc5f62ece2c582"},
+    {"path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/ee/bin/ld.exe", "sha256": "80f3724a63ce3c77c8b00d075f5c49448636518700ae251e5d6a6c809bbf5f48", "version_output": "GNU ld 2.9-ee-991111"},
+    {"path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/lib/gcc-lib/ee/2.9-ee-991111/specs", "sha256": "209346ef10ce7a09fc154792e649837d352eeaa588fa77e0399a4c85d4f04fca", "note": "*version: 2.9-ee-991111b/r4"},
+    {"path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/lib/gcc-lib/ee/2.9-ee-991111/libgcc.a", "sha256": "8e7b39e41372e1692e0e0e2675614d47314d27f54d2da0bbd26e8e27bad60667"},
+    {"path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/lib/gcc-lib/ee/2.9-ee-991111/libstdc++.a", "sha256": "4a0e3874e6a7794a5bf2f6a70a354ebdba4c8dced6be1c151242421c3487d62a"},
+    {"path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/lib/gcc-lib/ee/2.9-ee-991111/SYSCALLS.c.X", "sha256": "f8b8d91975ba1fcb09f64010b918b11b5be0b92e2b69666d85b38f8d8c01a629"},
+    {"path": "tools/ee-gcc-variants/ee-gcc2.9-991111b-r4/ee/bin/a.out", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "note": "empty file in the archive"}
+  ],
+  "compile_py": "The Windows frontend's CRLF text-mode output is stored with LF before assembly (both as.exe and the Linux 2.9 assemblers give byte-identical objects for either line ending). Absolute paths are passed as Z:\\... when the prefix maps z: to /, otherwise translated by winepath -w. WINEPREFIX: DW2_WINEPREFIX, then WINEPREFIX, then <project>/../wineprefix if present.",
+  "historical_original_compiler_confirmed": false,
+  "defaults_changed": false,
+  "findings": "See status/toolchain_991111b.md."
+}
