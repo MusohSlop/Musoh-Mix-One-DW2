@@ -1,5 +1,17 @@
 # Mc2Data volatile audit (wave 1, m7)
 
+## Final rule outcome (root decision, applied)
+
+`volatile` is accepted per OBJECT when the binary shows an asynchronous writer of that object
+(docs/PROCESS.md). The mceGetInfoApdx / SIF DMA interrupt chain below is such a writer for Mc2Data, so
+`include/050_memcard.h` declares the whole object volatile exactly once
+(`typedef volatile struct {...} MC2DATA; extern MC2DATA Mc2Data;`), and every unit of 050_memcard.c
+uses that one declaration (local card pointers are `MC2DATA *`, i.e. pointers to the volatile type).
+No per-unit qualifier variants exist. Rebuilt against it, 19 memcard.c functions MATCH, including
+the formerly provisional Mc2Sync, MMcSaveEnd, Mc2GetMcResult and the formerly excluded MMcFormat
+(0x28b498); `config/excluded_matches.json` still lists MMcFormat and is root's to update.
+The field-level analysis below is kept as the evidence record.
+
 Object: `Mc2Data`, .data 0x371328, 152 bytes (ELF .symtab). Field offsets as used by memcard.c:
 0x00 state, 0x04 pending, 0x08 retries, 0x0c command, 0x10 result, 0x14 port, 0x18 slot,
 0x1c type, 0x20 free, 0x24 formatted, 0x28 handle, 0x2c add_directory, 0x30 first[5],

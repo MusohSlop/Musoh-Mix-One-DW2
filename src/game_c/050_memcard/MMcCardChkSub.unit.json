@@ -10,11 +10,11 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/050_memcard/MMcCardChkSub.bindings.json",
  "functions": [
   "0x289920"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 265
+ "score": 244
 }

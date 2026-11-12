@@ -15,6 +15,6 @@
   "0x28b170"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 14
+ "state": "exact",
+ "score": 0
 }
