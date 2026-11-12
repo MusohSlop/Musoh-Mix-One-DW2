@@ -1,7 +1,8 @@
 #ifndef DW2_021_FRAME_H
 #define DW2_021_FRAME_H
 /* Shared declarations for /home/asuzuki/act3/sc/frame.c (TU 021).
- * Profile evidence: 2.9-ee-991111-01 frontend (nop;nop before div.s) without GCSE. */
+ * renew_frame: 990721 frontend with ee_div_s (matches); revise_angle scores best under
+ * 991111-01 -fno-gcse (nonmatching). */
 #include "ee_macros.h"
 
 typedef struct Animation {

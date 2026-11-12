@@ -47,7 +47,7 @@ void renew_frame(FrameUnit *unit)
             if (frame->direction == 6.2831853f)
                 frame->step = 0.0f;
             else
-                frame->step = ee_fabs_mask(frame->direction) / 0.087266468f + 1.0f;
+                frame->step = ee_div_s(ee_fabs_mask(frame->direction), 0.087266468f) + 1.0f;
         } else
             frame->step = 0.0f;
     }
