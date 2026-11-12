@@ -1,0 +1,4 @@
+# Legacy unit sources imported from the slot worktrees (PROCESS.md 0.9); re-include folders the root .gitignore excludes.
+!artifacts/
+!build/
+!*.o.json

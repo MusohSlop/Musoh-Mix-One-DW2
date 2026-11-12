@@ -1,0 +1,7 @@
+{
+  "symbols": {
+    "camera": "_13CSceneManager$m_pCamera",
+    "texcoords": "vSunStq",
+    "positions": "vPlane"
+  }
+}

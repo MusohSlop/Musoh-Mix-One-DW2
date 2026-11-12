@@ -1,0 +1,29 @@
+typedef struct {char header[32];char vertices[112];} Packet;
+typedef struct Sheet {char header[16];Packet packets[2];char pad0[136];int state;char pad1[66];unsigned short counter;char pad2[4];unsigned short texture,u0,v0,u1,v1,u2,v2;char pad3[78];void(*exec)();void(*draw)();} Sheet;
+extern Sheet *getList(int);
+extern void set_sheet_obj(Sheet*,float*,int,int,float,float),set_fog_sheet_obj(Sheet*);
+extern void SHEET_VERTEXsetRGBA(void*,int,int,int,int,int),SHEET_VERTEXsetXYZ(void*,int,unsigned short,unsigned short,int),Setsheet_objST(Sheet*);
+extern void ExecFogSheet(),DrawFogSheet();
+extern int fog_vertices[4][2];
+Sheet *GetFogObject(int depth,int texture,int counter) {
+ float position[4];
+ Sheet *sheet=getList(0);
+ int i,j;
+ if(!sheet)return 0;
+ set_sheet_obj(sheet,position,0,0,10.0f,10.0f);
+ set_fog_sheet_obj(sheet);
+ sheet->counter=counter;
+ sheet->state=0;
+ for(i=1;i>=0;i--) {
+  void *vertices=sheet->packets[i].vertices;
+  for(j=0;j<4;j++) {
+   SHEET_VERTEXsetRGBA(vertices,j,250,250,250,0);
+   SHEET_VERTEXsetXYZ(vertices,j,fog_vertices[j][0],fog_vertices[j][1],depth);
+  }
+ }
+ sheet->texture=texture;
+ sheet->u0=0;sheet->v0=32;sheet->u1=0;sheet->v1=0;sheet->u2=32;sheet->v2=32;
+ Setsheet_objST(sheet);
+ sheet->exec=ExecFogSheet;sheet->draw=DrawFogSheet;
+ return sheet;
+}

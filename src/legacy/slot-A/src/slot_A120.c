@@ -1,0 +1,2 @@
+typedef unsigned long long u64;
+u64 get_next_tbuff_adr(u64 tex){u64 f=tex>>20;int tw=(tex>>26)&15,th=(tex>>30)&15,format=f&63;u64 base=(tex&0x3fff)<<6;unsigned short width=1,height;u64 size;while(tw>0){width*=2;tw--;}height=1;while(th>0){height*=2;th--;}size=0;switch(format){case 0:case 1:case 48:case 49:size=width*height;break;case 2:case 10:case 50:case 58:size=width*height/2;break;case 19:size=width*height/4;break;case 20:size=width*height/8;break;}return base+size;}

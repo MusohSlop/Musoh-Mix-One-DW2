@@ -1,0 +1,26 @@
+{
+  "symbols": {
+    "locus": {
+      "symbol": "_10CBaseScene$m_pLocus"
+    },
+    "effect2d": {
+      "symbol": "_10CBaseScene$m_pEffect2D"
+    },
+    "effect3d": {
+      "symbol": "_10CBaseScene$m_pEffect3D"
+    },
+    "scene_trace": {
+      "symbol": "Trace__FPCce",
+      "address": 3013216
+    },
+    "flag10": {
+      "symbol": "_nScaleNum"
+    }
+  },
+  "sections": {
+    ".rodata": {
+      "section": ".rodata",
+      "offset": 57904
+    }
+  }
+}

@@ -1,0 +1,48 @@
+struct Group85 {unsigned char bytes[76];unsigned char *data;};
+struct UnitPart85 {unsigned char bytes[0x250];};
+struct Unit85 {struct UnitPart85 leader,soldier[8];unsigned char tail[0x10];};
+extern struct Group85 group_info[2][255];
+extern struct Unit85 *unit_group;
+extern struct {unsigned char pad[0x3e30];unsigned char *power;unsigned char gap[0x5e],difficulty;} maindata;
+static __inline__ int Limit255(int value) {if(value>255)value=255;return value;}
+static __inline__ int SoldierPower(int value) {int loss=value*value*value/50000;if(loss>50)loss=50;return value-loss;}
+static inline void SetPower(unsigned char*dst,unsigned char value,int factor){*dst=Limit255(value*factor/10);}
+void scenario_power_up(int side,int index,int type)
+{
+ struct Group85 *group=&group_info[side][index];
+ struct UnitPart85 *unit,*leader;
+ int factor,i;
+ if(group->bytes[0x39])return;
+ switch(type) {
+ case 0:
+  if(maindata.difficulty==0)factor=10;
+  else if(maindata.difficulty==1)factor=14;else factor=18;
+  group->bytes[0x4b]|=4;break;
+ case 1:
+  if(maindata.difficulty==0)factor=9;
+  else if(maindata.difficulty==1)factor=10;else factor=12;break;
+ case 2:
+  if(maindata.difficulty==0)factor=9;
+  else if(maindata.difficulty==1)factor=11;else factor=13;break;
+ case 3:
+  if(maindata.difficulty==0)factor=10;
+  else if(maindata.difficulty==1)factor=11;else factor=13;break;
+ case 4:
+  if(maindata.difficulty==0)factor=10;
+  else if(maindata.difficulty==1)factor=12;else factor=14;break;
+ default:factor=10;break;
+ }
+ SetPower(&group->data[0xc],maindata.power[0x1f],factor);
+ group->data[0xd]=Limit255((maindata.power[0x1e]*factor/10));
+ if(group->bytes[0x35]>=145)return;
+ unit=&unit_group[group->bytes[0x35]].leader;
+ leader=unit;
+ unit->bytes[0x1e]=Limit255((maindata.power[0x1f]*factor/10));
+ unit->bytes[0x1f]=Limit255((maindata.power[0x1e]*factor/10));
+ if(type==0)unit->bytes[0x22]|=4;
+ unit++;
+ for(i=0;i<8;i++,unit++)if(unit->bytes[0x1c]==0) {
+  unit->bytes[0x1e]=SoldierPower(leader->bytes[0x1e]);
+  unit->bytes[0x1f]=SoldierPower(leader->bytes[0x1f]);
+ }
+}

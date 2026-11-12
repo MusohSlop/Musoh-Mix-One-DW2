@@ -1,0 +1,5 @@
+typedef unsigned int u32;typedef unsigned long long u64;
+extern u64 LoadClut0(void*,u32,int,int),LoadPixelToAdr(void*,u32,int);
+u64 load_tim_to_adr(u32*data,int address,int clut,int skip){u32 type;u64 palette;data++;type=*data++;if(type&8){u32 length=*data;if(!skip)palette=LoadClut0(data,type,0,clut);else palette=0;data+=length/4;}else palette=0;{u64 image=LoadPixelToAdr(data,type,address);return (image&0x1fffffffffULL)|(palette&0xffffffe000000000ULL);}}
+extern u64 LoadPixel(void*,u32,unsigned short,unsigned short,int);
+u64 load_tim(u32*data,unsigned short x,unsigned short y,int flags,int clut,int skip){u32 type;u64 palette;data++;type=*data++;if(type&8){u32 length=*data;if(!skip)palette=LoadClut0(data,type,0,clut);else palette=0;data+=length/4;}else palette=0;{u64 image=LoadPixel(data,type,x,y,flags);return (image&0x1fffffffffULL)|(palette&0xffffffe000000000ULL);}}

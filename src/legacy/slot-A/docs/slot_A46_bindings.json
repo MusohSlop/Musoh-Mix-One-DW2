@@ -1,0 +1,32 @@
+{
+  "symbols": {
+    "locus": {
+      "symbol": "_10CBaseScene$m_pLocus"
+    },
+    "effect2d": {
+      "symbol": "_10CBaseScene$m_pEffect2D"
+    },
+    "effect3d": {
+      "symbol": "_10CBaseScene$m_pEffect3D"
+    },
+    "scene_trace": {
+      "symbol": "Trace__FPCce",
+      "address": 2986704
+    },
+    "spriteManager": {
+      "symbol": "_13CSceneManager$m_pSpriteManager"
+    },
+    "cloth": {
+      "symbol": "_10CBaseScene$m_clothArray"
+    },
+    "tiger": {
+      "symbol": "_nTigerScaleNum"
+    }
+  },
+  "sections": {
+    ".rodata": {
+      "section": ".rodata",
+      "offset": 56408
+    }
+  }
+}

@@ -1,0 +1,10 @@
+struct Def469 {unsigned char p0[6],linked,p7;unsigned short hp;unsigned char leader,p11[4],parent,rank,p17,character,behavior,p20[6];unsigned short value;unsigned char p28[4];};
+struct Unit469 {float pos[2],prev[2],target[2];unsigned char pad0[6],from[2],pad1[2],dest[2],pad2[2],units,bit;unsigned short timer;short hp,current,max;unsigned char team,moveMask,wait,killer,pad3,mode,flags,unknown,targetUnit,dead,pad4,kills;unsigned short timer2,totalKills;int score;unsigned char pad5[8];struct Def469*definition;};
+struct Cell469 {unsigned char departures[2],arrivals[2],pad[4],groups[2],units[2];int mask;};
+struct Soldier478 {unsigned char pad[10];signed char x,z;unsigned char pad12[16],active,visible,pad30[562];};
+struct Battle478 {struct Soldier478 units[9];unsigned char pad[16];};
+struct Main478 {unsigned char pad[0x3e30];struct Soldier478*player;};
+extern struct Battle478*unit_group;extern struct Main478 maindata;
+extern int abs(int);
+static __inline__ int Near478(struct Soldier478*p){int result=0;if(p->visible){if(p->active)result=1;else{int dx=abs(maindata.player->x-p->x);int dz=abs(maindata.player->z-p->z);if(dx<=5&&dz<=5)result=1;}}return result;}
+int check_player_around(struct Unit469*p){int result=0;if(p->definition->character){if(p->mode<145){struct Soldier478*s=unit_group[p->mode].units;int i;for(i=0;i<9;i++,s++){if(Near478(s)){result=1;break;}}}else{unsigned char cell[2];cell[0]=(int)p->pos[0]/1000;cell[1]=(int)p->pos[1]/1000;{int dx=abs(maindata.player->x-cell[0]);int dz=abs(maindata.player->z-cell[1]);if(dx<=5&&dz<=5)result=1;}}}return result;}

@@ -1,0 +1,58 @@
+extern struct {
+    unsigned char prefix[13];
+    unsigned char count;
+    short ids[32];
+    unsigned char attributes[32];
+    unsigned char padding[2];
+    int values[32];
+    float positions[32][8][2];
+    int position_count;
+    unsigned char rest[0x11c];
+} situation_data;
+static __inline__ int AddSituation(int id,int attribute,int value,float x,float z)
+{
+    int index;
+    if (situation_data.count >= 32) return 0;
+    situation_data.ids[situation_data.count]=id;
+    situation_data.attributes[situation_data.count]=attribute;
+    situation_data.values[situation_data.count]=value;
+    situation_data.position_count=1;
+    situation_data.positions[situation_data.count][0][0]=x;
+    situation_data.positions[situation_data.count][0][1]=z;
+    index=situation_data.count;
+    situation_data.count++;
+    return index;
+}
+
+typedef struct Data138 {char pad[10];unsigned char character;} Data138;
+typedef struct Group138 {float x,z;char pad[0x28];unsigned char side;char gap[3];unsigned char index;char gap2[5];unsigned char army;char gap3[0x11];Data138*data;} Group138;
+typedef struct Army138 {char pad[0x258];int leader;char gap[0x14];short morale;unsigned char inactive,pad273;int contact,battles;char tail[0x14];} Army138;
+extern Group138 group_info[2][255];
+extern struct {Army138 army[2][12];char gap[0xb8];unsigned char player;} maindata;
+extern int get_contact_army_cnt(Army138*),rand(void);
+void set_situation_begin_battle(Group138 *group,int index)
+{
+ Army138 *self,*enemy;Group138 *target;int a,b,r;
+ if(group->side==0)if(group->index==maindata.player)return;
+ if(group->side==1)if(index==maindata.player)return;
+ self=&maindata.army[group->side][group->army];
+ target=&group_info[group->side^1][index];
+ if((self->contact>>target->army)&1)return;
+ enemy=&maindata.army[group->side^1][target->army];
+ if(self->inactive||enemy->inactive)return;
+ self->contact|=1<<target->army;
+ if(self->leader==maindata.player||group->side!=0)return;
+ a=group_info[0][self->leader].data->character;
+ b=group_info[1][enemy->leader].data->character;
+ AddSituation(0,a,b,group->x,group->z);
+ if(get_contact_army_cnt(enemy)==1&&get_contact_army_cnt(self)>=3){
+  AddSituation(rand()%2+1,a,0,group->x,group->z);return;
+ }
+ if(!enemy->contact&&enemy->morale/100-self->morale/100>=2){
+  r=rand()%4;
+  if(r==3)AddSituation(6,b,a,group->x,group->z);
+  else AddSituation(r+3,a,b,group->x,group->z);
+  return;
+ }
+ if(self->morale/100-enemy->morale/100>=2)AddSituation(rand()%2+7,a,b,group->x,group->z);
+}

@@ -1,0 +1,13 @@
+{
+  "symbols": {
+    "camera": "_13CSceneManager$m_pCamera",
+    "texcoords": "vDustStq",
+    "positions": "vDust"
+  },
+  "sections": {
+    ".sdata": {
+      "section": ".sdata",
+      "offset": 4552
+    }
+  }
+}

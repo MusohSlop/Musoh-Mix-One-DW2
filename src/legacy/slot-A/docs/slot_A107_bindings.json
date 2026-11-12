@@ -1,0 +1,13 @@
+{
+  "symbols": {
+    "locus_points": {
+      "symbol": "vWeaponOffset"
+    }
+  },
+  "sections": {
+    ".rodata": {
+      "section": ".rodata",
+      "offset": 52768
+    }
+  }
+}

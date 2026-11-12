@@ -1,0 +1,1 @@
+typedef unsigned long long u64;extern volatile u64 gClearColor;void SetClearColor(int r,int g,int b){gClearColor=((u64)(r&0xff)|((u64)(g&0xff)<<8)|((u64)(b&0xff)<<16)|0x80000000)|0x3f80000000000000ULL;}

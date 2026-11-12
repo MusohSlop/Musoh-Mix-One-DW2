@@ -1,0 +1,8 @@
+typedef struct {int count;int pad[2];float value;} Ref;
+typedef struct {Ref*p;unsigned int flags;} Entry;
+typedef struct {int count;Entry entries[1];} Model;
+extern void*sceVif1PkReserve(void*,int);
+extern void init_env_packet(void*,int,int,int),sceVif1PkRef(void*,void*,int,int,int,int);
+static __inline__ void refs(int count,Ref*p,void*packet){int i;for(i=0;i<count;i++){int n=p->count;sceVif1PkRef(packet,p+1,n,0,0,0);p=p+n+1;}}
+typedef struct {char pad[24];Ref*p;unsigned int flags;} Water;
+void draw_water_object_one(void*packet,Water*water,int mode){Water*p=water+1;int i;if(!mode)p=water;if(!p->flags)return;if(!mode)refs(p->flags&255,p->p,packet);else for(i=0;i<2;i++,p++)if(p->flags)refs(p->flags&255,p->p,packet);}

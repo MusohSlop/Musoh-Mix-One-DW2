@@ -1,0 +1,17 @@
+extern void sceGifPkRef(void *,void *,unsigned int,int,int,int);
+void open_GifPk_Ref_gourtex3(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*96+16)>>4,0,0,0);}
+void open_GifPk_Ref_gourtex3_tag(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*112)>>4,0,0,0);}
+void open_GifPk_Ref_gourtex_st(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*112+16)>>4,0,0,0);}
+void open_GifPk_Ref_gourtex_st_tag(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*128)>>4,0,0,0);}
+void open_GifPk_Ref_gourtex(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*112+16)>>4,0,0,0);}
+void open_GifPk_Ref_gourtex_tag(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*128)>>4,0,0,0);}
+void open_GifPk_Ref_gour(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*80+16)>>4,0,0,0);}
+void open_GifPk_Ref_gour_tag(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*96)>>4,0,0,0);}
+void open_GifPk_Ref_flat3(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*64+16)>>4,0,0,0);}
+void open_GifPk_Ref_flat3_tag(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*80)>>4,0,0,0);}
+void open_GifPk_Ref_square(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*96+16)>>4,0,0,0);}
+void open_GifPk_Ref_square_tag(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*112)>>4,0,0,0);}
+void open_GifPk_Ref_tile(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*32+16)>>4,0,0,0);}
+void open_GifPk_Ref_tile_tag(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*48)>>4,0,0,0);}
+void open_GifPk_Ref_spritex(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*64+16)>>4,0,0,0);}
+void open_GifPk_Ref_spritex_tag(void *p,void *ref,unsigned int n){sceGifPkRef(p,ref,(n*80)>>4,0,0,0);}

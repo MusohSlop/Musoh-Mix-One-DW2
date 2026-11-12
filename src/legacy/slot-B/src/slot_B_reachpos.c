@@ -1,0 +1,3 @@
+typedef struct Motion{unsigned char pad[0x3c];unsigned short kind;}Motion;
+typedef struct Unit{unsigned char pad[0x74];unsigned int*flags;unsigned char pad2[16];Motion*motion;unsigned short type;unsigned char pad3[0x112];float target[4];unsigned char pad4[0x34];unsigned int state;}Unit;
+int reach_pos_unit(Unit*u,float*p){float d[2],dist,limit;int result=0,near=0;d[0]=u->target[0]-p[0];d[1]=u->target[2]-p[2];dist=d[0]*d[0]+d[1]*d[1];if(*u->flags&0x08000000){int active=0;if(u->type>=1&&u->type<=5)active=1;else if(u->motion){active=u->motion->kind>=7&&u->motion->kind<=13;}if(active){limit=4900.0f;near=1;}else limit=90000.0f;}else{limit=48400.0f;if(u->type>=1&&u->type<=5)limit=4900.0f;}if(dist<limit)result=1;else if(near&&dist<1000000.0f)u->state|=0x4010;return result;}

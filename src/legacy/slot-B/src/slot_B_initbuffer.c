@@ -1,0 +1,6 @@
+typedef struct Display{unsigned long long active;unsigned char pad0[0x1c];unsigned short flags;unsigned char flag,pad1[3];signed char id1,id2;unsigned short state1,state2;unsigned char pad2[0x1234];unsigned int weapon1;unsigned char pad3[0xebc];unsigned int weapon2;unsigned char pad4[8];float alpha;unsigned int unknown;unsigned char pad5[0x98];float scale;unsigned int pad6,kind,state;}Display;
+extern Display*gDData;
+extern unsigned char gModelHorse[];
+extern void*pMemAlign(int,unsigned int);
+extern void init_draw_model(Display*,void*),InitShadow(void*,float),InitLocusData(void*);
+void InitDispBuffer(void*model){Display*p;int i;gDData=pMemAlign(16,56*sizeof(Display));p=gDData;for(i=0;i<28;i++,p++){p->active=0;p->flag=0;p->weapon1=0;p->weapon2=0;p->kind=0;init_draw_model(p,model);InitShadow((unsigned char*)p+0x40,60.0f);InitLocusData((unsigned char*)p+0x3b0);InitLocusData((unsigned char*)p+0x1270);p->flags=0;p->state1=0;p->state2=0;p->id1=-1;p->id2=-1;p->alpha=128.0f;p->unknown=0;p->scale=1.0f;p->state=0;}p=gDData+28;for(i=0;i<28;i++,p++){p->active=0;p->flag=0;p->weapon1=0;p->weapon2=0;p->kind=1;init_draw_model(p,gModelHorse);InitShadow((unsigned char*)p+0x40,50.0f);p->flags=0;p->state1=0;p->scale=1.0f;p->state=0;}}

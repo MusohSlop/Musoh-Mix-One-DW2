@@ -1,0 +1,17 @@
+{
+  "symbols": {
+    "cloth": {
+      "symbol": "_10CBaseScene$m_clothArray"
+    },
+    "motions": {
+      "symbol": "_13CSceneManager$m_motionArray"
+    },
+    "tick": {
+      "symbol": "_13CSceneManager$m_nCurrentTick"
+    },
+    "fade": {
+      "symbol": "_vFadeColor",
+      "address": 3918136
+    }
+  }
+}

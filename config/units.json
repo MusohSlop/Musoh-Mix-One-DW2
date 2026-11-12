@@ -1,7 +1,7 @@
 {
  "description": "Source units and build profiles that rebuild the accepted exact functions (tools/recover_units.py). Paths are relative to <worktrees>/slot-<slot>/. Rebuild with tools/verify_all.py.",
  "generated_utc": "2026-11-12T23:26:56+00:00",
- "worktrees": "../dw2-worktrees",
+ "worktrees": "src/legacy",
  "snapshot": null,
  "original": "inputs/extracted/SLPM_620.05",
  "target_set": "accepted",
@@ -51402,5 +51402,6 @@
    ],
    "also_matches": []
   }
- ]
+ ],
+ "worktrees_original": "../dw2-worktrees"
 }

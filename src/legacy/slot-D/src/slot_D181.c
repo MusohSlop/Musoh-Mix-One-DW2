@@ -1,0 +1,31 @@
+struct Def179{unsigned char pad0[16],type,pad1[2],kind;};
+struct Unit179{unsigned char pad0[30],from[2],pad1[2],dest[2],pad2[12],team,moveMask,pad3[4],flags,pad4[21];struct Def179*definition;};
+struct Player179{unsigned char pad[8];signed char point[2];};
+struct Main179{unsigned char pad[0x3e30];struct Player179*player;};
+struct Cell179{unsigned char pad0[8];signed char count[2];unsigned char tail[6];};
+extern struct Main179 maindata;
+extern struct Cell179 map_info[256];
+extern short dir_to_block[9][2];
+extern int check_wall_and_breakable(unsigned char*,void*,int,unsigned char,int);
+extern int abs(int);
+int check_can_move_base_supgene(struct Unit179*p,int group){
+ int result=1,mask,i;unsigned char point[2];
+ if((unsigned)(p->definition->type-1)<2){
+  mask=p->moveMask;if(p->definition->kind==3)mask=4;
+  if(p->team==1){
+   int dx=abs(p->dest[0]-maindata.player->point[0]);
+   if(dx<2){int dy=abs(p->dest[1]-maindata.player->point[1]);
+    if(dy<2&&!check_wall_and_breakable(p->from,maindata.player->point,mask,p->flags,p->flags)){result=0;goto done;}
+   }
+  }
+  for(i=0;i<9;i++){
+   if(p->dest[0]+dir_to_block[i][0]<0)continue;
+   point[0]=p->dest[0]+dir_to_block[i][0];
+   if(p->dest[1]+dir_to_block[i][1]<0)continue;
+   point[1]=p->dest[1]+dir_to_block[i][1];
+   if(!check_wall_and_breakable(p->dest,point,mask,p->flags,p->flags)&&map_info[point[0]*16+point[1]].count[group]){result=0;break;}
+  }
+ }
+done:
+ return result;
+}

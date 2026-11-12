@@ -1,0 +1,30 @@
+{
+  "symbols": {
+    "locus": {
+      "symbol": "_10CBaseScene$m_pLocus"
+    },
+    "effect2d": {
+      "symbol": "_10CBaseScene$m_pEffect2D"
+    },
+    "effect3d": {
+      "symbol": "_10CBaseScene$m_pEffect3D"
+    },
+    "scene_trace": {
+      "symbol": "Trace__FPCce",
+      "address": 2983736
+    },
+    "soldiers": {
+      "symbol": "_10CBaseScene$m_soldierArray"
+    },
+    "models": {
+      "symbol": "pModelData",
+      "address": 4644976
+    }
+  },
+  "sections": {
+    ".rodata": {
+      "section": ".rodata",
+      "offset": 56128
+    }
+  }
+}

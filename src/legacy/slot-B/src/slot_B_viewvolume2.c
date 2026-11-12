@@ -1,0 +1,2 @@
+extern unsigned int gGameMode;extern float PROJECTION,Fog_inf[6],GsVCMATRIX[4][4];extern void sceVu0ApplyMatrix(float*,float(*)[4],float*);extern int fptosi(float);
+int bInViewVolume2(float*input,float*p){float in[4],near,x,y;if((gGameMode&0x12)==2)near=96.0f;else near=196.0f;in[0]=input[0];in[1]=input[1];in[2]=input[2];in[3]=1.0f;sceVu0ApplyMatrix(p,GsVCMATRIX,in);y=p[3]+PROJECTION*0.6875f;x=p[3]+PROJECTION*0.4375f;if(p[2]>near&&p[2]<Fog_inf[3]&&p[0]<x&&p[0]>-x&&p[1]<y&&p[1]>-y)return (fptosi(p[2]-near)>>6)+1;return 0;}

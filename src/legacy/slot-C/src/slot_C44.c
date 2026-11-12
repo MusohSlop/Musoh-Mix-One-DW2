@@ -1,0 +1,30 @@
+struct Status44 { unsigned char pad[0xe8]; unsigned int sequence; };
+extern struct Status44 gstatus;
+extern int od_man[7][24];
+void MakeFixOpeningInfo(int *dest, int choice) {
+ if(choice>=7) choice=gstatus.sequence % 7;
+ dest[0]=od_man[choice][0];
+ dest[4]=od_man[choice][1];
+ dest[5]=od_man[choice][2];
+ dest[9]=od_man[choice][3];
+ dest[14]=od_man[choice][4];
+ dest[13]=od_man[choice][5];
+ dest[18]=od_man[choice][6];
+ dest[22]=od_man[choice][7];
+ dest[25]=od_man[choice][8];
+ dest[26]=od_man[choice][9];
+ dest[27]=od_man[choice][10];
+ dest[28]=od_man[choice][12];
+ dest[29]=od_man[choice][13];
+ dest[30]=od_man[choice][14];
+ dest[31]=od_man[choice][11];
+ dest[34]=od_man[choice][15];
+ dest[35]=od_man[choice][16];
+ dest[36]=od_man[choice][17];
+ dest[40]=od_man[choice][18];
+ dest[41]=od_man[choice][19];
+ dest[42]=od_man[choice][20];
+ dest[46]=od_man[choice][21];
+ dest[47]=od_man[choice][22];
+ dest[48]=od_man[choice][23];
+}

@@ -1,0 +1,18 @@
+{
+  "sections": {
+    ".sdata": {
+      "section": ".sdata",
+      "offset": 5128
+    },
+    ".rodata": {
+      "section": ".rodata",
+      "offset": 68064
+    }
+  },
+  "symbols": {
+    "Trace__FPCce": {
+      "symbol": "Trace__FPCce",
+      "address": "0x2fac18"
+    }
+  }
+}

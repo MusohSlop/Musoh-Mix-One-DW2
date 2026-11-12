@@ -1,0 +1,24 @@
+/* GCC symbol-name binding only; no assembly instructions or bytes are emitted. */
+extern unsigned int sound_batch[8] __asm__("batch.211");
+extern void kesSndSdProcBatch(int,void *,int);
+extern struct { unsigned short duration,unused; } gItemResultTime[3];
+typedef struct {
+    unsigned char prefix[0x1e8];
+    unsigned short flags;
+    unsigned char pad[0x56];
+    struct { unsigned short remaining,total; } result[3];
+} ItemStatus;
+
+void kSndWrapSetMasterVolume(int volume)
+{
+    volume &= 0x7fff;
+    sound_batch[7] = volume;
+    sound_batch[5] = volume;
+    kesSndSdProcBatch(1,sound_batch,4);
+}
+void ItemResultSET_STATUS(int type,ItemStatus *actor)
+{
+    actor->result[type].remaining = gItemResultTime[type].duration;
+    actor->result[type].total = gItemResultTime[type].duration;
+    actor->flags |= 1 << (type+2);
+}

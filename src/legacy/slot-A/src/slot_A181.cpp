@@ -1,0 +1,8 @@
+extern "C" {
+typedef struct Model Model;
+typedef struct Actor {char p[23];unsigned char kind;char p2[108];Model *model;void *extra;char p3[340];unsigned char active,hidden;} Actor;
+struct Model {char pad[8];Actor *actor;char pad2[26];signed char active;char pad3[7];short distance;char pad4[8624];};
+struct __attribute__((aligned(16))) Entry {Actor *actor;int distance;Entry(const Entry &o):actor(o.actor),distance(o.distance){} Entry &operator=(const Entry &o){actor=o.actor;distance=o.distance;return *this;}};
+extern int gMaxDispCnt,gDispListCnt;extern Model *gDData;extern Entry gDispList[64];extern void ClearDispModel(Model*);extern Model *SetDispModel(Actor*);
+void SortDispList(void){int i,j;Model*m=gDData;Entry *p;for(i=0;i<gMaxDispCnt;i++,m++){if(m->active){int distance=m->distance;Actor*a=m->actor;if(gDispListCnt<64){Entry *e=&gDispList[gDispListCnt];e->actor=a;e->distance=distance;if(a->kind&&!a->extra)e->distance=distance+5000;gDispListCnt++;}else a->hidden=1;}}p=gDispList;for(i=0;i<gDispListCnt-1;i++,p++){{int k=i+1;Entry*q=&gDispList[k];for(;k<gDispListCnt;k++,q++){if(p->distance<q->distance){Entry tmp=*q;*q=*p;*p=tmp;}}}}if(gMaxDispCnt<gDispListCnt){j=gDispListCnt-gMaxDispCnt;p=gDispList;for(i=0;i<j;i++,p++){if(p->actor->active){ClearDispModel(p->actor->model);p->actor->hidden=1;}}}{j=gDispListCnt<gMaxDispCnt?gDispListCnt:gMaxDispCnt;p=&gDispList[gDispListCnt-1];for(i=0;i<j;i++,p--){if(!p->actor->active){m=SetDispModel(p->actor);if(m)m->distance=p->distance;}}}gDispListCnt=0;}
+}

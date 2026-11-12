@@ -1,0 +1,16 @@
+{
+  "sections": {
+    ".strings.eof_text": {
+      "section": ".sdata",
+      "offset": 3104
+    },
+    ".strings.sonkenJr_str": {
+      "section": ".sdata",
+      "offset": 3280
+    },
+    ".strings.sonkenPp_str": {
+      "section": ".sdata",
+      "offset": 3304
+    }
+  }
+}

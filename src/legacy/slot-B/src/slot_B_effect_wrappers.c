@@ -1,0 +1,15 @@
+extern void init_gurd(void*,void*);
+extern void init_charge(void*);
+extern void init_charge_part(void*);
+extern void init_ef_smoke(void*,unsigned short,unsigned short,unsigned short,unsigned short,float);
+extern void init_ef_sibuki(void*,unsigned short,unsigned short,unsigned short,unsigned short,float);
+extern void KCNT_SetCombo(void);
+extern void KPutsSeatColor(int,int);
+void effect_gurd_light(void*a,void*b){init_gurd(a,b);}
+void effect_charge(void*p){init_charge(p);}
+void effect_rambu_part(void*p){init_charge_part(p);}
+void effect_charge_part(void*p){init_charge_part(p);init_charge_part(p);}
+void effect_smoke(void*p,unsigned short a,unsigned short b,unsigned short c,unsigned short d,float scale){init_ef_smoke(p,a,b,c,d,scale);}
+void effect_sibuki(void*p,unsigned short a,unsigned short b,unsigned short c,unsigned short d,float scale){init_ef_sibuki(p,a,b,c,d,scale);}
+void combo_disp_start(void){KCNT_SetCombo();}
+void KPutsBCol(int slot,int color){KPutsSeatColor(slot,color);}

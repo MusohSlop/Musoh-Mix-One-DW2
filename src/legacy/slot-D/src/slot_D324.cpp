@@ -1,0 +1,30 @@
+typedef unsigned int U;
+struct Matrix312{float f[16];};
+struct Packet312{U*data;int qwc;U pad;unsigned short pad2,texture;};
+struct Prim312{Packet312*packet;U*buffer[2];int qwc,index;};
+struct Array312{Prim312*data[4096];int count;Prim312**begin,**end;Prim312**&Begin(){begin=data;return begin;}Prim312**&End(){end=data+count;return end;}};
+struct Actor320{char pad[86];unsigned char visible,shadow;};
+struct Cloth312{char pad[86];unsigned char visible,shadow;char pad1[12];Actor320*actor;Array312 prims,alpha;char pad2[40];bool world;};
+extern "C" void Unit__7CMatrix(Matrix312*),GetLocalToWorldMatrix__C9CClothObjR7CMatrix(Cloth312*,Matrix312*);
+extern "C" U*AddChunk__15CTextureManagerPUiii(void*,U*,int,int);
+static inline U*Pair312(U*p,U x,U y){p[0]=x;p[1]=y;return p+2;}
+extern "C" void sceVu0MulMatrix(Matrix312*,Matrix312*,Matrix312*);
+extern "C" U*AddChunkShadowPacket__9CClothObjPUiPA3_f(Cloth312*s,U*p,Matrix312*shadow){
+ if(!s->visible||!s->shadow)return p;
+ if(s->actor&&!s->actor->visible)return p;
+ Matrix312 m;Unit__7CMatrix(&m);int index=0;
+ if(!s->world){GetLocalToWorldMatrix__C9CClothObjR7CMatrix(s,&m);sceVu0MulMatrix(&m,shadow,&m);}
+ for(Prim312**it=s->prims.Begin();it!=s->prims.End();it++){
+  if(index<2){
+   p=Pair312(p,0x10000000,0);bool world=s->world;*p++=0x60018111;*p++=0;
+   p=Pair312(p,0x10000004,0);*p++=0;*p++=0x6c048112;
+   if(world)*(Matrix312*)p=*shadow;else *(Matrix312*)p=m;p+=16;
+  }
+  Prim312*prim=*it;Packet312*packet=prim->packet;
+  p[0]=0x40000000|packet->qwc;p[1]=(U)packet->data;p[2]=0;p[3]=0;
+  U*buffer=prim->buffer[prim->index];int count=prim->qwc;
+  p[4]=0x40000000|count;p[5]=(U)buffer;p[6]=0;p[7]=0;p+=8;
+  index++;
+ }
+ return p;
+}

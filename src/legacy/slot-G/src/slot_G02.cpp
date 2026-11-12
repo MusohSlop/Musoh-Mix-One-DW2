@@ -1,0 +1,52 @@
+typedef unsigned char u8;
+extern "C" float (*__opRA3_A3_f__7CMatrix(void *))[4];
+extern "C" void sceVu0CopyMatrix(void *, const void *);
+extern "C" int rand(void);
+struct Matrix {
+    float data[4][4] __attribute__((aligned(16)));
+    Matrix(const Matrix &other) { sceVu0CopyMatrix(data, __opRA3_A3_f__7CMatrix((void *)&other)); }
+};
+struct LMatrix {
+    float data[4][4] __attribute__((aligned(16)));
+    LMatrix(const Matrix &other) { sceVu0CopyMatrix(data, __opRA3_A3_f__7CMatrix((void *)&other)); }
+    float (&get())[4][4] { return data; }
+};
+struct Bone { char pad[128]; Matrix matrix; };
+struct Model { char pad[264]; Bone *bones[4]; int current; Bone *GetBone(int n) { return &bones[current][n]; } };
+struct SmokeObj { Model *model; u8 type; char pad[11]; float pos[4][4]; };
+struct Smoke { float pos[4], vel[4], size, rot; u8 alpha; char pad[7]; };
+class CEffect3D {
+public:
+    char pad0[9724]; u8 smokeActive; char pad1[3];
+    Smoke smoke[400];
+    SmokeObj smokeObj[40];
+    void UpdateSmokeObj();
+    void SetSmoke(float *, u8);
+};
+void CEffect3D::UpdateSmokeObj()
+{
+    u8 counts[2] = { 2, 4 };
+    u8 index[2][4] = { { 24, 26 }, { 15, 16, 17, 18 } };
+    int i;
+    SmokeObj *o = smokeObj;
+    for (i = 0; i < 40; i++, o++) {
+        if (o->model) {
+            for (int k = 0; k < counts[o->type]; k++) {
+                Model *mdl = o->model;
+                LMatrix lm(mdl->GetBone(index[o->type][k])->matrix);
+                float (&m)[4][4] = lm.get();
+                if (m[3][1] < o->pos[k][1] && m[3][1] > -30.0f)
+                    SetSmoke(m[3], o->type);
+                o->pos[k][0] = m[3][0];
+                o->pos[k][1] = m[3][1];
+                o->pos[k][2] = m[3][2];
+            }
+        }
+    }
+    if (smokeActive) {
+        Smoke *p = smoke;
+        for (i = 0; i < 400; i++, p++) {
+            if (p->alpha) p->pos[2] += (float)(rand() % 10 + 5);
+        }
+    }
+}

@@ -1,0 +1,3 @@
+typedef struct Unit{unsigned char pad[0x20];unsigned char range,flags;unsigned char pad2[6];unsigned char weapon;unsigned char pad3[9];short timer;unsigned char pad4[8];float distance;}Unit;
+extern unsigned short unit_attack_range[];
+void set_now_range_archer(Unit*u){int keep=0;float r;switch(u->range){case 0:if(u->distance<160000.0f)keep=1;break;case 1:if(u->distance>22500.0f&&u->distance<302500.0f)keep=1;break;case 2:if(u->distance>90000.0f){r=unit_attack_range[u->weapon];if(u->distance<r*r)keep=1;}break;case 4:r=unit_attack_range[u->weapon]-250.0f;r*=r;if(u->distance>r)keep=1;break;}if(!keep){if(u->distance<160000.0f)u->range=0;else if(u->distance<302500.0f)u->range=1;else{r=unit_attack_range[u->weapon];if(u->distance<r*r)u->range=2;else u->range=4;}}}

@@ -1,0 +1,1 @@
+long calc_buff_adr(int format,unsigned short width,unsigned short height){long size=0;switch(format){case 0:case 1:case 48:case 49:size=width*height;break;case 2:case 10:case 50:case 58:size=width*height/2;break;case 19:size=width*height/4;break;case 20:size=width*height/8;break;}return size;}

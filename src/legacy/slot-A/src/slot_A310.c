@@ -1,0 +1,1 @@
+float normalize_ang_light(float a){if(a>3.1415927410125732f)a-=6.2831854820251465f;else if(a<-3.1415927410125732f)a+=6.2831854820251465f;return a;}

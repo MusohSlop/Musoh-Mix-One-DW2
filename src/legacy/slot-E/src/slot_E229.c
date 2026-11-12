@@ -1,0 +1,4 @@
+struct Actor{char pre[68];float angle;};struct Sub{char pre[136];struct Actor*actor;char gap[8];float angle;};struct Entry{char pre[16];struct Sub object;};extern struct Entry*EvrobLiveID[];
+#define WRAP(x) ((x)>3.14159265f?(x)-6.2831853f:((x)<=-3.14159265f?(x)+6.2831853f:(x)))
+static inline void wrap(float*p){if(*p>3.14159265f)*p-=6.2831853f;else if(*p<=-3.14159265f)*p+=6.2831853f;}
+void g_EventRotateUnit(unsigned id,float angle){struct Entry*e=EvrobLiveID[id&65535];void*object=&e->object;struct Actor*a=e->object.actor;if(a){object=a;{float value=((struct Actor*)object)->angle;value+=angle;angle=value;((struct Actor*)object)->angle=angle;}wrap(&angle);((struct Actor*)object)->angle=angle;}else{angle=((struct Sub*)object)->angle+angle;((struct Sub*)object)->angle=angle;wrap(&angle);((struct Sub*)object)->angle=angle;}}
