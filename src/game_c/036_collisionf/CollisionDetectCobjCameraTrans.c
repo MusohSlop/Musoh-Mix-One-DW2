@@ -1,7 +1,7 @@
 #include "ee_macros.h"
 #include "036_collisionf.h"
 
-static __inline__ int CheckCameraBox(const CameraObject *object, const float *minimum, const float *maximum)
+static __inline__ int CheckCameraBox(const CollisionObject *object, const float *minimum, const float *maximum)
 {
     if (object->minimum[0] > maximum[0] || minimum[0] > object->maximum[0]
         || object->minimum[2] > maximum[2] || minimum[2] > object->maximum[2]
@@ -10,12 +10,12 @@ static __inline__ int CheckCameraBox(const CameraObject *object, const float *mi
     return 1;
 }
 
-CameraObject *CollisionDetectCobjCameraTrans(float *position, float *normal, const float *from,
+CollisionObject *CollisionDetectCobjCameraTrans(float *position, float *normal, const float *from,
                                              const float *to, float *distance)
 {
     CVec4 minimum, maximum, center;
     int x, z, i, any = 0, quadrant;
-    CameraNode *list;
+    CollisionNode *list;
 
     x = fptosi(to[0] / 5000.0f);
     z = fptosi(to[2] / 5000.0f);
@@ -56,7 +56,7 @@ CameraObject *CollisionDetectCobjCameraTrans(float *position, float *normal, con
     ee_vsub_xyzw(minimum, minimum, radiusVectorS);
     ee_vadd_xyzw(maximum, maximum, radiusVectorS);
     for (; list; list = list->next) {
-        CameraObject *object = list->object;
+        CollisionObject *object = list->object;
         if ((object->flags & 1) && CheckCameraBox(object, minimum, maximum)) {
             if (SearchCobjCamera(position, normal, object, from, to)) {
                 *distance = GetRadius(object);

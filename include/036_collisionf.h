@@ -1,23 +1,23 @@
 #ifndef DW2_036_COLLISIONF_H
 #define DW2_036_COLLISIONF_H
-/* collisionf.c: collision against field objects / polygons. */
+/* collisionf.c: collision against field objects (fobj), collision objects (cobj) and lines. */
 typedef struct __attribute__((aligned(16))) CVector {
     float v[4];
 } CVector;
 
-extern void sceVu0ScaleVector(CVector *out, const CVector *in, float scale);
-extern CVector normalUL;
-extern void sceVu0OuterProduct(CVector *out, const CVector *a, const CVector *b);
-
 typedef float CVec4[4] __attribute__((aligned(16)));
 
+/* Collision object (cobj). */
 typedef struct CollisionObject {
     unsigned char prefix[0x16];
-    unsigned short flags;           /* 0x16 */
+    unsigned short flags;           /* 0x16: bit0 active, bit1 unit collision */
     unsigned short unused18;
     unsigned short collision_flags; /* 0x1a */
     unsigned char unused1c;
     unsigned char kind;             /* 0x1d */
+    unsigned char gap1e[0x22];
+    CVec4 minimum;                  /* 0x40 */
+    CVec4 maximum;                  /* 0x50 */
 } CollisionObject;
 
 typedef struct CollisionNode {
@@ -25,34 +25,54 @@ typedef struct CollisionNode {
     CollisionObject *object;
 } CollisionNode;
 
-extern unsigned short collAttr;
-extern CVec4 radiusVectorL, radiusVectorS;
-extern int CheckInBox(CollisionObject *object, const float *minimum, const float *maximum);
-extern int SearchCobj(float *position, float *normal, CollisionObject *object,
-                      const float *from, const float *to, int mode);
+/* Field object (fobj) polygon soup, as linked in fieldObj cells. */
+typedef struct FobjPolygon {
+    void *previous;
+    struct FobjPolygon *next;
+} FobjPolygon;
 
-typedef struct CameraObject {
-    unsigned char prefix[0x16];
-    unsigned short flags;       /* 0x16 */
-    unsigned char gap[0x28];
-    CVec4 minimum;              /* 0x40 */
-    CVec4 maximum;              /* 0x50 */
-} CameraObject;
+typedef struct FobjNode {
+    void *previous;
+    struct FobjNode *next;
+    int id, type;
+    float bounds[8];
+    FobjPolygon *polygon;
+    char tail[12];
+} FobjNode;
 
-typedef struct CameraNode {
-    struct CameraNode *next;
-    CameraObject *object;
-} CameraNode;
+typedef struct FobjVertex {
+    void *previous;
+    struct FobjVertex *next;
+    void *data;
+} FobjVertex;
 
+/* 5000x5000 field cell; list[] holds cobjs per quadrant. */
 typedef struct FieldCell {
-    int unused;
-    CameraNode *list[4];
-    unsigned char tail[12];
+    FobjNode *object;               /* 0x00 */
+    CollisionNode *list[4];         /* 0x04 */
+    FobjVertex *vertex;             /* 0x14 */
+    void *line, *uline;             /* 0x18 */
 } FieldCell;
 
 extern FieldCell fieldObj[16][16];
+extern unsigned short collAttr;
+extern CVec4 radiusVectorL, radiusVectorS;
+extern CVector normalUL;
+/* Unnamed original .sdata object read as a 32-bit sample step count. */
+extern int camera_sample_steps[];
+
 extern int fptosi(float value);
-extern int SearchCobjCamera(float *position, float *normal, CameraObject *object,
+extern int CheckInBox(CollisionObject *object, const float *minimum, const float *maximum);
+extern int CheckInFobj(const float *position);
+extern int SearchCobj(float *position, float *normal, CollisionObject *object,
+                      const float *from, const float *to, int mode);
+extern int SearchCobjCamera(float *position, float *normal, CollisionObject *object,
                             const float *from, const float *to);
+extern int SearchPoly2(void *out0, void *out1, FobjPolygon *polygon, void *vertices,
+                       const float *start, const float *end);
 extern float GetRadius(void *object);
+
+extern void sceVu0ScaleVector(CVector *out, const CVector *in, float scale);
+extern void sceVu0OuterProduct(CVector *out, const CVector *a, const CVector *b);
+extern void sceVu0DivVector(float *out, const float *in, float divisor);
 #endif
