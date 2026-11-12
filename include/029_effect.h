@@ -60,6 +60,7 @@ extern u64 SHEET_TAG[2];
 extern SheetClamp ClampRegOff;
 extern u64 PIYO_TEX;
 extern u64 HIT_TEX;
+extern u64 EF02_TEX;
 
 extern Sheet *getList(int kind);
 extern void UnlinkList(Sheet *sheet);
@@ -80,6 +81,7 @@ void draw_sheet(Sheet *sheet);
 void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha, float width, float height);
 void set_piyo(Sheet *sheet);
 void set_hit(Sheet *sheet);
+void set_thunder(Sheet *sheet);
 
 /* GS RGBA word from 8-bit components (expanded in place). */
 static __inline__ u32 sheet_rgba(u16 r, u16 g, u16 b, u16 a)
