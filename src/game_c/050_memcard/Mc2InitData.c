@@ -21,18 +21,18 @@ void Mc2InitData(void)
     }
     Mc2Data.free_true = 0;
     Mc2Data.work = 0;
-    Mc2Data.message_count = 26;
+    Mc2Data.msg_prev = 26;
     Mc2Data.message = 0;
-    Mc2Data.first_slot = 256;
-    Mc2Data.field6c = 26;
-    Mc2Data.field70 = 26;
-    Mc2Data.second_slot = 256;
+    Mc2Data.msg_text = 256;
+    Mc2Data.msg_prev2 = 26;
+    Mc2Data.message2 = 26;
+    Mc2Data.msg_text2 = 256;
     Mc2Data.language = 0;
-    Mc2Data.x = 16;
-    Mc2Data.y = 300;
-    Mc2Data.width = 64;
-    Mc2Data.height = 320;
-    Mc2Data.margin = 64;
+    Mc2Data.moji_size = 16;
+    Mc2Data.win_x = 300;
+    Mc2Data.win_y = 64;
+    Mc2Data.win_w = 320;
+    Mc2Data.win_h = 64;
     Mc2Data.inputx = 196;
     Mc2Data.inputy = 236;
 }
