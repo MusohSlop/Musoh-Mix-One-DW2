@@ -1,0 +1,240 @@
+{
+ "wave": 1,
+ "agent": "m6",
+ "lever": "macro unlock: every VU/COP2 sequence in these functions is covered by include/ee_macros.h (config/cop2_census.json fully_covered=true)",
+ "tus": [
+  "004_view.c",
+  "021_frame.c",
+  "007_gmain.c",
+  "072_mainknj.c",
+  "044_kanji.c",
+  "141_ClothObj.cpp",
+  "022_object.c",
+  "005_texture.c",
+  "037_stageclp.c"
+ ],
+ "functions": [
+  {
+   "address": "0x2022a0",
+   "name": "ColliSetTransparent",
+   "size": 408,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x2024e8",
+   "name": "SetView",
+   "size": 1468,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x202ae0",
+   "name": "RangeOfView_Target",
+   "size": 1188,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x202f88",
+   "name": "RangeOfView_TargetYZ",
+   "size": 500,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x203c60",
+   "name": "AngMovOfView",
+   "size": 556,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x206b70",
+   "name": "BowOfView_Target",
+   "size": 836,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x2071d8",
+   "name": "SetViewAttackPoint",
+   "size": 596,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x207750",
+   "name": "SetViewOfCharge_Spot",
+   "size": 484,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x207938",
+   "name": "SetViewOfUtiai_Spot",
+   "size": 504,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x207b30",
+   "name": "SetViewOfRambu_Spot",
+   "size": 1048,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x207f90",
+   "name": "SetViewOfKO_Spot",
+   "size": 328,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x2086f0",
+   "name": "GetViewRotStability",
+   "size": 96,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x208a18",
+   "name": "PushOfViewData",
+   "size": 276,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x208b30",
+   "name": "PopOfViewData",
+   "size": 260,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x208c38",
+   "name": "SetViewOfTsubazeri",
+   "size": 340,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x208ef0",
+   "name": "ColliCheckTransparent",
+   "size": 380,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x209138",
+   "name": "setGsWVMATRIX",
+   "size": 300,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x209268",
+   "name": "View_rt2atp",
+   "size": 292,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x209428",
+   "name": "View_rt2atpII",
+   "size": 296,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x209550",
+   "name": "CircleOfView_Target",
+   "size": 464,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x2097b8",
+   "name": "KeepViewDistHight",
+   "size": 140,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x2099c0",
+   "name": "InitCamPos",
+   "size": 172,
+   "tu": "004_view.c"
+  },
+  {
+   "address": "0x229860",
+   "name": "set_motion_effect",
+   "size": 2108,
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22a0a0",
+   "name": "revise_angle",
+   "size": 360,
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22a888",
+   "name": "normal_action",
+   "size": 3888,
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22bc88",
+   "name": "check_move",
+   "size": 2024,
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22c680",
+   "name": "run_frame0",
+   "size": 1396,
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22cc00",
+   "name": "renew_frame",
+   "size": 716,
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x20dfa0",
+   "name": "GameLoop",
+   "size": 2152,
+   "tu": "007_gmain.c"
+  },
+  {
+   "address": "0x20e8e0",
+   "name": "GameMain",
+   "size": 764,
+   "tu": "007_gmain.c"
+  },
+  {
+   "address": "0x2c09c8",
+   "name": "MKNJ_DrawName",
+   "size": 2144,
+   "tu": "072_mainknj.c"
+  },
+  {
+   "address": "0x25e358",
+   "name": "KPutsVifTrans",
+   "size": 1856,
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x2e5688",
+   "name": "__9CClothObjRC10CClothDataPC13CBaseModelObjf",
+   "size": 1516,
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x22d128",
+   "name": "set_camera_player",
+   "size": 860,
+   "tu": "022_object.c"
+  },
+  {
+   "address": "0x20c578",
+   "name": "AddTest",
+   "size": 184,
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20c728",
+   "name": "AddAlphaBlendingOff",
+   "size": 212,
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x253198",
+   "name": "calc_wview_clip_corner",
+   "size": 256,
+   "tu": "037_stageclp.c"
+  }
+ ]
+}

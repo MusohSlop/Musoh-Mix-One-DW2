@@ -1,0 +1,75 @@
+#include "022_object.h"
+
+void set_camera_player(Player *p)
+{
+    Actor *a = p->actor;
+    ObjVec target;
+
+    if ((unsigned)(unsigned short)a->motion - 57 < 4) {
+        StartWinOfView();
+        return;
+    }
+    if ((unsigned short)(a->motion - 61) < 2) {
+        StartLoseOfView();
+        return;
+    }
+    if (!p->shift && a->ground - a->aim.f[1] >= 1000.0f)
+        SetViewOfFall_Spot(&a->aim, &a->rot);
+    else if (a->frame == a->speed) {
+        if (a->motion == 132 || a->motion == 135)
+            SetViewOfCharge_Spot(&a->aim, &a->rot);
+        else if (a->motion == 103 || a->motion == 105)
+            SetViewOfUtiai_Spot(&a->aim, &a->rot);
+        else if (a->motion == 108)
+            SetViewOfTsubazeri(&a->aim, &a->rot);
+    }
+    if (p->unit->dead) {
+        DeadOfView_Target(&a->aim);
+        return;
+    }
+    {
+        Actor *b = p->actor;
+
+        if (b->mount && b->motion != 80 && b->motion != 79) {
+            if (!(gGameMode & 1024)
+                && ((a->commands & 16384 && b->mount->state->flags & 1) || (b->mount->state->flags & 0x20100)))
+                p->shift = 1;
+            else if (b->keys & 0xffffffff00000000ULL)
+                p->shift = 0;
+        } else if (b->state->flags & 0x20100)
+            p->shift = 1;
+        else if ((gGameMode & 1024) || (b->keys & 0xffffffff00000000ULL))
+            p->shift = 0;
+        target.f[0] = b->pos.f[0];
+        target.f[1] = b->pos.f[1] - 100.0f;
+        target.f[2] = b->pos.f[2];
+        target.f[3] = 1.0f;
+        if (b->state->flags < 0) {
+            BowOfView_Target(&b->aim, &b->bow);
+            return;
+        }
+        if (!(b->state->flags & 0x08000000) && b->motion >= 128 && b->frame < b->action->frame
+            && (b->action->flags & 1)) {
+            target.f[0] = b->aim.f[0];
+            target.f[2] = b->aim.f[2];
+            ChargeOfView_Target(&target, &b->rot);
+            return;
+        }
+        if (p->shift) {
+            if (b->state->flags & 0x08000000)
+                p->shift = !ShiftOfView_Target_h(&target, &b->rot);
+            else
+                p->shift = !ShiftOfView_Target(&target, &b->rot);
+        } else {
+            Actor *c = b;
+
+            if (!(c->state->flags & 1))
+                ee_copy16(&target, &c->aim);
+            if (c->mount)
+                ChaseOfView_Target_h(&c->aim, &c->rot);
+            else
+                ChaseOfView_Target(&target, &b->rot);
+            p->shift = 0;
+        }
+    }
+}
