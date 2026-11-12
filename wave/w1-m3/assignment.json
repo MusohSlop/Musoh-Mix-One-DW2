@@ -1,0 +1,251 @@
+{
+ "wave": 1,
+ "agent": "m3",
+ "lever": "macro unlock: every VU/COP2 sequence in these functions is covered by include/ee_macros.h (config/cop2_census.json fully_covered=true)",
+ "tus": [
+  "061_eveffect.c",
+  "058_mobcon.c",
+  "054_charsel.c",
+  "020_stage.c",
+  "008_mdlview.c",
+  "039_shadow.c",
+  "046_situmes.c",
+  "049_item.c"
+ ],
+ "functions": [
+  {
+   "address": "0x2ab4d0",
+   "name": "DrawEventFogOne",
+   "size": 764,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ab998",
+   "name": "InitEventFog21",
+   "size": 1360,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2abee8",
+   "name": "InitEventFog74",
+   "size": 768,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2acbe0",
+   "name": "ExecEvSplashShipOne",
+   "size": 332,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2acd50",
+   "name": "InitSplashShip",
+   "size": 2960,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ad8e0",
+   "name": "ExecEvFireSmokeShipOne",
+   "size": 392,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2adc08",
+   "name": "ExecEvFireShipOne",
+   "size": 472,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2adf60",
+   "name": "DrawFireRotateOne4",
+   "size": 1056,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ae380",
+   "name": "DrawFireRotateOne1",
+   "size": 1020,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ae780",
+   "name": "DrawFireTorch",
+   "size": 916,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2aebf8",
+   "name": "InitFireGObject",
+   "size": 732,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2af3d8",
+   "name": "InitEvFireGObjectTent",
+   "size": 596,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2af630",
+   "name": "init_effect_data",
+   "size": 1572,
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x298e60",
+   "name": "SetFallenMobj",
+   "size": 948,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x299478",
+   "name": "SetMobjPos",
+   "size": 560,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x2996a8",
+   "name": "SetMobjRot",
+   "size": 544,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x299be0",
+   "name": "BobjCont",
+   "size": 1568,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29a200",
+   "name": "InitMobjData",
+   "size": 760,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29a868",
+   "name": "SetFragment",
+   "size": 380,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29abb8",
+   "name": "SetUpDownMobj",
+   "size": 248,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29ad70",
+   "name": "ResetGobjAndCobj",
+   "size": 452,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x29af38",
+   "name": "ResetGobjPos",
+   "size": 416,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "address": "0x295980",
+   "name": "set_pc_pos",
+   "size": 1352,
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x2969c0",
+   "name": "set_charsel",
+   "size": 2552,
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x226fe8",
+   "name": "draw_one_cell",
+   "size": 988,
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x227590",
+   "name": "init_renew_zbuff_env",
+   "size": 208,
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x227ff0",
+   "name": "draw_vertex_anim_object_one",
+   "size": 504,
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x2281e8",
+   "name": "draw_event_flag",
+   "size": 692,
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x229140",
+   "name": "init_stbase_head",
+   "size": 200,
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x229208",
+   "name": "close_stage_base_data",
+   "size": 164,
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x20ed40",
+   "name": "draw_model_vu1",
+   "size": 1356,
+   "tu": "008_mdlview.c"
+  },
+  {
+   "address": "0x20fc88",
+   "name": "disp_unit",
+   "size": 768,
+   "tu": "008_mdlview.c"
+  },
+  {
+   "address": "0x2539a0",
+   "name": "InitShadow",
+   "size": 364,
+   "tu": "039_shadow.c"
+  },
+  {
+   "address": "0x253b10",
+   "name": "DispShadow",
+   "size": 588,
+   "tu": "039_shadow.c"
+  },
+  {
+   "address": "0x253d60",
+   "name": "DispShadow2",
+   "size": 800,
+   "tu": "039_shadow.c"
+  },
+  {
+   "address": "0x263728",
+   "name": "start_event",
+   "size": 412,
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x266288",
+   "name": "army_leader_dead_check_and_mes",
+   "size": 888,
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x286200",
+   "name": "MoveItem",
+   "size": 580,
+   "tu": "049_item.c"
+  },
+  {
+   "address": "0x2868a8",
+   "name": "InitItem",
+   "size": 268,
+   "tu": "049_item.c"
+  }
+ ]
+}

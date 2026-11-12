@@ -1,0 +1,101 @@
+#ifndef DW2_058_MOBCON_H
+#define DW2_058_MOBCON_H
+/* mobcon.c: moving map objects (Mobj) and their graphic (Gobj) / collision (Cobj) objects.
+   Layouts only as far as the functions of this file use them. */
+
+typedef float MobjVector[4] __attribute__((aligned(16)));
+typedef float MobjMatrix[4][4] __attribute__((aligned(16)));
+
+/* Graphic object placed on the stage grid. */
+typedef struct Gobj {
+    unsigned char prefix[16];
+    unsigned char flags;
+    unsigned char gap11[3];
+    unsigned char block_x, block_z, cell_x, cell_z;
+    unsigned char gap18[4];
+    unsigned int attr;              /* 0x1c */
+    MobjVector pos;     /* 0x20; pos[3] is the scale */
+    MobjVector rot;     /* 0x30 */
+    MobjVector min;     /* 0x40 */
+    MobjVector max;     /* 0x50 */
+    MobjMatrix matrix;  /* 0x60 */
+} Gobj;
+
+/* Collision object. */
+typedef struct Cobj {
+    unsigned char prefix[12];
+    Gobj *gobj;                     /* 0x0c */
+    unsigned char gap10[6];
+    unsigned short flags;           /* 0x16 */
+    unsigned char gap18[5];
+    unsigned char kind;             /* 0x1d */
+    unsigned char gap1e[2];
+    union {
+        MobjVector pos; /* 0x20 */
+        struct { float x, height; } p;
+    } u;
+    MobjVector rot;     /* 0x30 */
+} Cobj;
+
+typedef struct Mobj {
+    MobjVector pos;                 /* 0x00 */
+    MobjVector vel;                 /* 0x10 */
+    MobjVector min;                 /* 0x20 */
+    MobjVector max;                 /* 0x30 */
+    unsigned char gap40[8];
+    Cobj *cobj;                     /* 0x48 */
+    unsigned char gap4c[8];
+    unsigned char index;            /* 0x54 */
+    unsigned char type;             /* 0x55 */
+    unsigned char landed;           /* 0x56 */
+    unsigned char state;            /* 0x57 */
+    unsigned char gap58[2];
+    unsigned short phase;           /* 0x5a */
+    unsigned short timer;           /* 0x5c */
+} Mobj;
+
+extern void sceVu0TransMatrix(void *, void *, void *);
+extern void UpdateCobj(Cobj *, int);
+extern void ResetGobjAndCobj(Gobj *, Cobj *, int);
+extern void ResetGobjPos(Gobj *);
+extern void ClampVectorRot(MobjVector);
+extern void SetCobjListInField(Cobj *, int, int, int);
+extern int rand(void);
+extern MobjVector nullVector;
+extern struct Mobj *pMovingMobj;
+extern unsigned long long eventTable;
+extern void *pFragRockHead;
+extern int fragRockNum;
+extern MobjVector fragRockAc[], fragRockOffset[], fragRockRot[];
+extern float get_height2(float *, float *, int, int);
+extern void sceVu0ScaleVector(MobjVector, MobjVector, float);
+extern int CheckInCobj(MobjVector);
+extern void effect_smoke(float *, int, int, int, int, float);
+extern int GetFreeFragRockTable(void);
+extern void InitFragment(void *, int, MobjVector *, MobjVector *, int, int);
+extern void SetFragment(void *, int, MobjVector, MobjVector *, int, int);
+extern int checkFreeSeId(void);
+extern void msSeOn3DEnv(int, float *);
+
+/* Rebuild the Gobj matrix and grid cell from pos/rot, then update the Cobj.
+   Expanded in place by the movers (each carries its own 5000.0f literal). */
+static __inline__ void mobcon_reset_gobj_and_cobj(Gobj *gobj, Cobj *cobj, int mode)
+{
+    MobjMatrix work;
+    float dx, dz;
+
+    ee_unit_matrix(work);
+    ee_vu0_rot_matrix_x(work, work, gobj->rot[0]);
+    ee_vu0_rot_matrix_z(work, work, gobj->rot[2]);
+    ee_vu0_rot_matrix_y(work, work, gobj->rot[1]);
+    sceVu0TransMatrix(gobj->matrix, work, gobj->pos);
+    gobj->block_x = (unsigned int)(gobj->pos[0] / 5000.0f);
+    gobj->block_z = (unsigned int)(gobj->pos[2] / 5000.0f);
+    dx = gobj->pos[0] - gobj->block_x * 5000.0f;
+    dz = gobj->pos[2] - gobj->block_z * 5000.0f;
+    gobj->cell_x = (unsigned int)(dx / 500.0f);
+    gobj->cell_z = (unsigned int)(dz / 500.0f);
+    UpdateCobj(cobj, mode);
+}
+
+#endif
