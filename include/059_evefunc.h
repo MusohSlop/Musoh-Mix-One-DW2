@@ -66,16 +66,17 @@ typedef struct GifTag {
     u64 reg0:4, regs:60;
 } GifTag;
 
-typedef struct GourTexVertex {
-    u64 a, b;
+typedef struct GourTexVertex {        /* RGBAQ, UV, XYZ2 */
+    u64 rgba;
     unsigned short u, v;
     unsigned int pad;
+    unsigned short x, y;
+    unsigned int z;
 } GourTexVertex;
 
 typedef struct GourTex {              /* 128 bytes, filled by init_gourtex_tag */
-    u64 head[3];
+    u64 head[4];
     GourTexVertex vertex[4];
-    u64 tail;
 } GourTex;
 
 typedef struct MeteorData {           /* 208 bytes */
@@ -89,10 +90,10 @@ typedef struct MeteorMger {
     sceVu0FVECTOR start;
     sceVu0FVECTOR end;
     sceVu0FVECTOR dir;
-    int count;
+    float size;
     float speed;
-    int phase;
-    int flag;
+    int count;
+    float angle;
 } MeteorMger;
 
 extern MeteorData _sMeteorData[2];
@@ -168,6 +169,13 @@ typedef struct EventScript {
     unsigned char pad14[72];
     short *cmd;                       /* 0x5c */
 } EventScript;
+
+typedef struct sceVif1Packet { unsigned int *pBase; unsigned int *pCur; unsigned int pad[6]; } sceVif1Packet;
+extern sceVif1Packet gVif1Packet[];
+extern sceVu0FMATRIX GsWSMATRIX;
+void sceVif1PkRef(sceVif1Packet *packet, void *address, unsigned int size, unsigned int opt1, unsigned int opt2, unsigned int flag);
+void sceVu0DivVectorXYZ(float *dst, float *src, float q);
+int fptosi(float value);
 
 void sceVu0MulMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX a, sceVu0FMATRIX b);
 void sceVu0ApplyMatrix(float *dst, sceVu0FMATRIX m, float *src);

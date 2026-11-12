@@ -17,9 +17,9 @@ void _EventSetMeteor(short *pos, float *offset)
     _sMeteorMger.end[3] = 1.0f;
     ee_vsub_xyzw(_sMeteorMger.dir, _sMeteorMger.end, _sMeteorMger.start);
     sceVu0Normalize(_sMeteorMger.dir, _sMeteorMger.dir);
-    _sMeteorMger.flag = 0;
+    _sMeteorMger.angle = 0;
+    _sMeteorMger.size = 0;
     _sMeteorMger.count = 0;
-    _sMeteorMger.phase = 0;
     _sMeteorMger.speed = 60.0f;
     for (i = 0; i < 2; i++) {
         p = &_sMeteorData[i];
@@ -47,6 +47,6 @@ void _EventSetMeteor(short *pos, float *offset)
         p->tile.vertex[2].v = 4080;
         p->tile.vertex[3].u = 1008;
         p->tile.vertex[3].v = 4080;
-        p->tile.vertex[0].a = 860;
+        p->tile.head[3] = 860;
     }
 }
