@@ -1,0 +1,101 @@
+/* Draft from legacy slot-C C153 (self-contained layout). */
+typedef unsigned long long u64;
+typedef unsigned int u128 __attribute__((mode(TI)));
+typedef union {u128 quad;unsigned int code[4];} Header152;
+typedef struct {unsigned short x,y;unsigned int z;} XY152;
+typedef struct {u64 color;XY152 xy;} Vertex152;
+typedef struct {u64 tag[3];Vertex152 vertex[4];u64 end;} Gour152;
+typedef struct {u64 tag[5];unsigned short u0,v0;unsigned int p0;XY152 xy0;unsigned short u1,v1;unsigned int p1;XY152 xy1;u64 end;} Sprite152;
+typedef struct {Header152 h0;Gour152 sky;Header152 h1;Sprite152 top[4];Header152 h2;Sprite152 corner;Header152 h3;Sprite152 bottom[4];} Scene152;
+extern Scene152 Fscenes[2];
+extern float Fscene_base_ang,FsOfsx;
+extern int gScreenX,gScreenY,gResH,gResV;
+extern int Sky_color[4],Sky_bright[4];
+extern u64 Fscene_tex0[4];
+extern unsigned char gVif1Packet[2][32];
+extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
+extern void GetViewRot(float*),sceVu0FTOI4Vector(int*,const float*),sceVu0ITOF0Vector(float*,const int*);
+extern void *sceVif1PkReserve(void*,int);
+static __inline__ u64 RGBA(u64 r,u64 g,u64 b){return (r|0x100000000ULL)|((b<<16)|(g<<8))|0x80000000ULL;}
+static __inline__ void Reference(void*packet,void*data,unsigned int qwords){Header152*h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|qwords;h->code[1]=(unsigned int)data;}
+static __inline__ void SetXY(Sprite152*p,int*v){p->xy0.x=v[0];p->xy0.y=v[1];p->xy0.z=1;p->xy1.x=v[2];p->xy1.y=v[3];p->xy1.z=1;}
+void draw_farscene(void){
+ float v[4] __attribute__((aligned(16)));
+ int fixed[4] __attribute__((aligned(16)));float rotation[4] __attribute__((aligned(16)));float horizontal,vertical,shifted,xoff,bottomoff,height,screenx,screeny,width,resv,upper,lower,cutoff;int phase,texture,count;void*packet;
+ GetViewRot(rotation);
+ vertical=(Fscene_base_ang-rotation[0])*1024.0f*0.31830987334251404f;
+ horizontal=(rotation[1]+3.1415927410125732f)*1024.0f*0.15915493667125702f;
+ shifted=horizontal+FsOfsx;if(shifted>1024.0f)shifted-=1024.0f;
+ screenx=gScreenX;screeny=gScreenY;
+ texture=0;
+ if(vertical>0)return;
+ {
+  float clipped;
+  height=-vertical;width=gResH;resv=gResV;
+  upper=height+screeny;lower=upper-96.0f;clipped=lower-100.0f;
+  packet=gVif1Packet[*(int*)0x70003ffc];
+  if(clipped>screeny)clipped=screeny;
+  xoff=1024.0f-shifted;bottomoff=1024.0f-horizontal;
+  v[0]=lower;v[1]=bottomoff*0.00390625f;v[2]=clipped;v[3]=xoff*0.00390625f;
+  sceVu0FTOI4Vector(fixed,v);
+  {
+   u64*p=sceVif1PkReserve(packet,16);Header152*h;
+   p[0]=0;p[1]=0;((unsigned int*)p)[0]=0x10000003;
+   h=(Header152*)(p+2);h->quad=0;h->code[0]=0x11000000;h->code[3]=0x50000002;
+   p+=4;p[0]=0x1000000000008001ULL;p[1]=14;p[2]=5;p[3]=9;
+  }
+  cutoff=height-96.0f;
+  if(cutoff>0){
+   Gour152*g=&Fscenes[*(int*)0x70003ffc].sky;
+   g->vertex[0].xy.y=fixed[2];g->vertex[1].xy.y=fixed[2];g->vertex[2].xy.y=fixed[0];g->vertex[3].xy.y=fixed[0];
+   Reference(packet,&Fscenes[*(int*)0x70003ffc].h0,7);
+   g->vertex[0].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
+   g->vertex[1].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
+   g->vertex[2].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
+   g->vertex[3].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
+  }
+  fixed[1]>>=4;fixed[3]>>=4;phase=fixed[3];sceVu0ITOF0Vector(v,fixed);
+  xoff-=(v[3]+1.0f)*256.0f;bottomoff-=(v[1]+1.0f)*256.0f;
+  if(maindata.stage==6||maindata.stage==7){
+   float offset=0;if(maindata.stage==6)offset=40.0f;texture=2;
+   if(height-offset>0){
+    Sprite152*p=Fscenes[*(int*)0x70003ffc].bottom;
+    count=0;
+    for(;count<4 && !(screenx+width<screenx+bottomoff);count++,p++){
+     v[0]=screenx+bottomoff;v[1]=lower-offset;v[2]=(screenx+256.0f)+bottomoff;v[3]=upper-offset;
+     sceVu0FTOI4Vector(fixed,v);bottomoff+=256.0f;SetXY(p,fixed);
+     p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
+    }
+    Fscenes[*(int*)0x70003ffc].h3.code[3]=0x50000000|((count*80)>>4);
+    Reference(packet,&Fscenes[*(int*)0x70003ffc].h3,(count*80+16)>>4);
+   }
+   {
+    float sun_y=cutoff+24.0f;
+    if(sun_y+32.0f>0 &&sun_y<resv){
+     float right=width-500.0f;
+     if(horizontal<564.0f||horizontal>1024.0f-right){
+      Sprite152*p=&Fscenes[*(int*)0x70003ffc].corner;
+      Reference(packet,&Fscenes[*(int*)0x70003ffc].h2,6);
+      p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
+      v[0]=screenx+(horizontal>1024.0f-right?1524.0f-horizontal:500.0f-horizontal);
+      v[1]=(screeny+height)-96.0f+24.0f;sceVu0FTOI4Vector(fixed,v);
+      p->xy0.x=fixed[0];p->xy0.y=fixed[1];p->xy0.z=1;
+      p->xy1.x=fixed[0]+1024;p->xy1.y=fixed[1]+512;p->xy1.z=1;
+     }
+    }
+   }
+  }
+  if(maindata.stage!=7){
+   Sprite152*p=Fscenes[*(int*)0x70003ffc].top;
+   count=0;
+   for(;count<4 && !(screenx+width<screenx+xoff);count++,p++){
+    p->tag[2]=Fscene_tex0[texture+((phase+count)&1)];
+    v[0]=screenx+xoff;v[1]=(screeny+height)-96.0f;v[2]=(screenx+256.0f)+xoff;v[3]=screeny+height;
+    xoff+=256.0f;sceVu0FTOI4Vector(fixed,v);SetXY(p,fixed);
+    p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
+   }
+   Fscenes[*(int*)0x70003ffc].h1.code[3]=0x50000000|((count*80)>>4);
+   Reference(packet,&Fscenes[*(int*)0x70003ffc].h1,(count*80+16)>>4);
+  }
+ }
+}
