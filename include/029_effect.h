@@ -71,6 +71,12 @@ extern u128 TestReg[3], TestRegNoAlpha[3], Tex1RegOn[3], Tex1RegOff[3];
 extern u128 SheetAlphaADD1[6], SheetAlphaADD2[6], SheetAlphaSUB[6], SheetAlphaOff[6];
 void sceVif1PkRef(sceVif1Packet *packet, void *address, u32 size, u32 opt1, u32 opt2, u32 flag);
 void sceVu0FTOI4Vector(int *dst, float *src);
+void sceVu0TransMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX src, float *translation);
+void sceVu0MulMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX a, sceVu0FMATRIX b);
+int sceVu0ClipAll(float *minv, float *maxv, sceVu0FMATRIX m, float *vectors, int count);
+extern sceVu0FMATRIX GsWSMATRIX;
+extern float ViewRotForEffect[4];
+extern struct FogInfo { unsigned char pad[16]; float a, b; } Fog_inf;
 extern SheetClamp ClampRegOff;
 extern u64 PIYO_TEX;
 extern u64 HIT_TEX;
@@ -93,7 +99,8 @@ void sceVu0ApplyMatrix(float *dst, sceVu0FMATRIX matrix, float *src);
 
 void Setsheet_objST(Sheet *sheet);
 
-void draw_sheet(Sheet *sheet);
+void draw_sheet(Sheet *sheet, int index);
+void draw_sheet2D(Sheet *sheet, int index);
 void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha, float width, float height);
 void set_piyo(Sheet *sheet);
 void set_hit(Sheet *sheet);
