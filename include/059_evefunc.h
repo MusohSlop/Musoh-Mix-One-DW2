@@ -23,9 +23,8 @@ typedef struct Gobj {
 extern Gobj *pGobjHead;
 
 typedef struct MotEveData {
-    unsigned char pad000[372];
-    float light_color[3];             /* 0x174 */
-    unsigned char pad180[32];
+    unsigned char pad000[336];
+    float light_save[5][4];           /* 0x150: colour 0..2, vector 2, ambient */
     float light_base;                 /* 0x1a0 */
     int light_reflect;                /* 0x1a4 */
     int light_count;                  /* 0x1a8 */
@@ -41,9 +40,9 @@ typedef struct MotEveData {
         int count;
         Gobj *base;
         Gobj *arm;
-        int pad14;
+        float arm_angle;
         Gobj *bucket;
-        int pad1c;
+        float bucket_angle;
         Gobj *stone;
         float rot_x;
         float rot_y;
@@ -52,7 +51,10 @@ typedef struct MotEveData {
         int pad34[5];
         int launched;
     } catapult[7];
-    unsigned char pad5d4[532];
+    unsigned char pad604[464];
+    int plcon_id[2];                  /* 0x7d4 */
+    int plcon_on[2];                  /* 0x7dc */
+    int pad7e4;
     int meteor_active;                /* 0x7e8 */
 } MotEveData;
 
@@ -134,6 +136,39 @@ void g_SetEffectFixFire(EveFire *fire);
 void g_SetEffectPaperSoldier(float *position);
 void _EventSetMeteor(short *pos, float *offset);
 void effect_hit(float *position, float *direction);
+int g_EventGetFinishFlag(void);
+void g_EventSetFinishFlag(int flag);
+short *g_EventSetIf(short *cmd);
+short *g_EventSetElse(short *cmd);
+void g_EventSetEndIf(short *cmd);
+void g_EventShowShip(int type, int show, int create);
+void g_EventMoveShip(int id, float speed);
+void SetMobjEventFlag(unsigned char flag);
+void g_EventShowObject(int a, int b, int c);
+void _SetCancelEventSpecial(short *cmd);
+void msSeOff(int id);
+void g_EventSoundStopID(short *cmd);
+void kSndWrapBGMstop(void);
+void event_flag_on(int id);
+void event_flag_off(void);
+void _EventMoveShipUnit(void);
+void KPutsPlconClear(int id);
+void init_sight_stage_range(void);
+void SetCameraZAng(float angle);
+void init_splash_ship_table(int mode);
+void SetAmbient(float *color);
+void g_StopStgEfctAllSE(void);
+void msSeAllOff(void);
+extern int g_bEventNow;
+
+typedef struct EventScript {
+    unsigned char pad[16];
+    unsigned short frame;             /* 0x10 */
+    unsigned short wait;              /* 0x12 */
+    unsigned char pad14[72];
+    short *cmd;                       /* 0x5c */
+} EventScript;
+
 void sceVu0MulMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX a, sceVu0FMATRIX b);
 void sceVu0ApplyMatrix(float *dst, sceVu0FMATRIX m, float *src);
 void effect_hit_light(float *position, float *direction);

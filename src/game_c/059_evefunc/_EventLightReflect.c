@@ -25,9 +25,9 @@ void _EventLightReflect(void)
             t += 1.149999976158142f;
         }
         v[0] = t * 128.0f;
-        v[1] = _sMotEveData.light_color[0];
-        v[2] = _sMotEveData.light_color[1];
-        v[3] = _sMotEveData.light_color[2];
+        v[1] = _sMotEveData.light_save[2][1];
+        v[2] = _sMotEveData.light_save[2][2];
+        v[3] = _sMotEveData.light_save[2][3];
         set_light_color(2, v);
         if (count < 18) {
             x = ee_div_s(t, 1.5f) + _sMotEveData.light_base;
