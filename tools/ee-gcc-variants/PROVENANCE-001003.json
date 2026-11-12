@@ -1,0 +1,22 @@
+{
+  "name": "ee-gcc2.96.tar.xz",
+  "url": "https://github.com/decompme/compilers/releases/download/compilers/ee-gcc2.96.tar.xz",
+  "sha256": "0590d2ca9da8f5903889d66761220d14b47a8d14ba987ca53db84a1650a1fd0a",
+  "archive_copy": "tools/ee-gcc-variants/ee-gcc2.96/ee-gcc2.96.tar.xz (v3 compiler-variants addon; same archive as PROVENANCE.json entry ee-gcc2.96)",
+  "tools": [
+    {
+      "path": "tools/ee-gcc-variants/ee-gcc2.96/ee/bin/as",
+      "archive_member": "ee/bin/as (identical to bin/ee-as)",
+      "sha256": "b8cfdb6ecb6931642914020f92a62e653378f57230eed4895f69afa050d47b5e",
+      "size": 2169068,
+      "version_output": "GNU assembler 2.10-ee-001003-1",
+      "selection": "--assembler-version 2.10-ee-001003-1"
+    }
+  ],
+  "verification": "Extracted copy and both archive members re-hashed equal; compile.py refuses to run this assembler unless its SHA-256 matches. The same executable (as-001003) is used by the SDK-assisted track (artifacts/sdk_assisted/dw2-sdk-matching/tools/assembler_profiles.txt).",
+  "runtime": "Runs under the default tools/ee-gcc qemu-i386 and runtime/usr/lib32 loader, like the other preserved assemblers. No extra flags; compile.py passes -G N and --asm-flag values as for every assembler.",
+  "unmodified": true,
+  "historical_original_assembler_confirmed": false,
+  "finding": "Unlike 2.9-ee-991111/991111a, encodes VSQRT Q,vf1x as 0x4a2103bd (bit 21 set) like the original. Emits an empty .rela.<section> next to each .rel.<section>; no nonempty RELA was observed in any stored object or probe (HI16/LO16, GPREL16 incl. local .sdata, R_MIPS_26, data R_MIPS_32/64, .gpword, large addends). Its local GPREL16 addends carry the -0x4000 input-GP bias (.reginfo ri_gp_value 0x4000), as with the 991111 assembler.",
+  "defaults_changed": false
+}
