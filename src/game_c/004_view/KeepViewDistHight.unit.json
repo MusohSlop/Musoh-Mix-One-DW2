@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.10-ee-001003-1"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -15,6 +15,6 @@
   "0x2097b8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 4
+ "state": "exact",
+ "score": 0
 }
