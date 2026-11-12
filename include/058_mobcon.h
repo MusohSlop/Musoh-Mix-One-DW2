@@ -12,7 +12,8 @@ typedef struct Gobj {
     unsigned char flags;
     unsigned char gap11[3];
     unsigned char block_x, block_z, cell_x, cell_z;
-    unsigned char gap18[8];
+    unsigned char gap18[4];
+    unsigned int attr;              /* 0x1c */
     MobjVector pos;     /* 0x20 */
     MobjVector rot;     /* 0x30 */
     MobjVector min;     /* 0x40 */
@@ -24,7 +25,9 @@ typedef struct Gobj {
 typedef struct Cobj {
     unsigned char prefix[12];
     Gobj *gobj;
-    unsigned char gap10[16];
+    unsigned char gap10[6];
+    unsigned short flags;           /* 0x16 */
+    unsigned char gap18[8];
     union {
         MobjVector pos; /* 0x20 */
         struct { float x, height; } p;
@@ -33,13 +36,19 @@ typedef struct Cobj {
 } Cobj;
 
 typedef struct Mobj {
-    float x, height;
-    unsigned char gap8[64];
-    Cobj *cobj;
-    unsigned char gap4c[11];
-    unsigned char state;
+    MobjVector pos;                 /* 0x00 */
+    MobjVector vel;                 /* 0x10 */
+    MobjVector min;                 /* 0x20 */
+    MobjVector max;                 /* 0x30 */
+    unsigned char gap40[8];
+    Cobj *cobj;                     /* 0x48 */
+    unsigned char gap4c[9];
+    unsigned char type;             /* 0x55 */
+    unsigned char gap56;
+    unsigned char state;            /* 0x57 */
     unsigned char gap58[2];
-    unsigned short phase;
+    unsigned short phase;           /* 0x5a */
+    unsigned short timer;           /* 0x5c */
 } Mobj;
 
 extern void sceVu0TransMatrix(void *, void *, void *);
@@ -47,6 +56,10 @@ extern void UpdateCobj(Cobj *, int);
 extern void ResetGobjAndCobj(Gobj *, Cobj *, int);
 extern void ResetGobjPos(Gobj *);
 extern void ClampVectorRot(MobjVector);
+extern void SetCobjListInField(Cobj *, int, int, int);
+extern int rand(void);
+extern MobjVector nullVector;
+extern struct Mobj *pMovingMobj;
 
 /* Rebuild the Gobj matrix and grid cell from pos/rot, then update the Cobj.
    Expanded in place by the movers (each carries its own 5000.0f literal). */
