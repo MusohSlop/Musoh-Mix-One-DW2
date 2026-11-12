@@ -76,6 +76,7 @@ extern u64 PIYO_TEX;
 extern u64 HIT_TEX;
 extern u64 EF02_TEX;
 extern u64 SMOKE1_TEX;
+extern u64 RAMPIKA_TEX;
 
 extern Sheet *getList(int kind);
 extern void UnlinkList(Sheet *sheet);
@@ -98,6 +99,18 @@ void set_piyo(Sheet *sheet);
 void set_hit(Sheet *sheet);
 void set_thunder(Sheet *sheet);
 void set_kiri_loop(Sheet *sheet);
+void set_rambuPIKA(Sheet *sheet);
+void rambu_poli(float *position, u16 type);
+void init_rambuWA(float *position, float *rotation, u16 type);
+float get_height2(float *position, float *rotation, int a, int b);
+
+typedef struct RambuEffect {
+    unsigned char header[16];
+    u16 count;                        /* 0x10 */
+    u16 type;                         /* 0x12 */
+    unsigned char reserved[12];
+    sceVu0FVECTOR position;           /* 0x20 */
+} RambuEffect;
 void *memset(void *dst, int value, unsigned int size);
 void GetViewPos(float *position);
 void GetViewZd(float *direction);
