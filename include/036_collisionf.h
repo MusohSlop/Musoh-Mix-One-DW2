@@ -71,8 +71,11 @@ extern int SearchCobjCamera(float *position, float *normal, CollisionObject *obj
 extern int SearchPoly2(void *out0, void *out1, FobjPolygon *polygon, void *vertices,
                        const float *start, const float *end);
 extern float GetRadius(void *object);
+extern int DetectULineBlock(const float *start, const float *end, const float *direction,
+                            int x, int z, void *block);
 
 extern void sceVu0ScaleVector(CVector *out, const CVector *in, float scale);
 extern void sceVu0OuterProduct(CVector *out, const CVector *a, const CVector *b);
 extern void sceVu0DivVector(float *out, const float *in, float divisor);
+extern void sceVu0Normalize(float *out, const float *in);
 #endif
