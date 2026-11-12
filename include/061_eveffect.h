@@ -10,14 +10,29 @@ typedef struct SplashSource {
     EffectVector direction, position;
 } SplashSource;
 
+typedef struct FireVertex {
+    EffectTexture st;
+    unsigned int rgba;
+    float q;
+    EffectTexture xyz;
+} FireVertex;
+typedef struct FireStrip {
+    FireVertex vertex[4];
+    unsigned char tail[48];
+} FireStrip;
+
 typedef struct SplashSheet {
-    unsigned char prefix[0x160];
-    EffectVector position;
+    unsigned char prefix[64];
+    FireStrip strip[2];
+    EffectVector position;          /* 0x160 */
     unsigned char gap170[0x48];
-    float rotation;
-    unsigned char gap1bc[0x34];
-    unsigned short state;
-    unsigned char gap1f2[10];
+    float rotation;                 /* 0x1b8 */
+    unsigned char gap1bc[0x24];
+    EffectVector scale;             /* 0x1e0 */
+    unsigned short state;           /* 0x1f0 */
+    unsigned char gap1f2[4];
+    unsigned short alpha;           /* 0x1f6 */
+    unsigned char gap1f8[4];
     unsigned short life, fade_count, unused200, mode;
     unsigned short frame, start, end, delay, tick, width, height;
     unsigned char gap212[14];
