@@ -19,16 +19,16 @@ void InitItem(void)
     item = gItemBuf;
     for (i = 0; i < 64; i++) {
         ee_unit_matrix(item->matrix);
-        item->f40 = 0;
-        item->f44 = 0;
-        item->f48 = 0;
-        item->scale = 1.0f;
-        item->f50 = 0;
-        item->f54 = 0;
-        item->f60 = 0;
-        item->f5c = 0;
+        item->pos[0] = 0.0f;
+        item->pos[1] = 0.0f;
+        item->pos[2] = 0.0f;
+        item->pos[3] = 1.0f;
+        item->roty = 0.0f;
+        item->vy = 0.0f;
+        item->active = 0;
+        item->timer = 0;
         item->f5e = 0;
-        item->f64 = 0;
+        item->holder = 0;
         item->f68 = 24;
         item->f6c = 0;
         InitShadow(&item->shadow, 20.0f);
