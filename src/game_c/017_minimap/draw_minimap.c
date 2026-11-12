@@ -29,22 +29,24 @@ void draw_minimap(void)
   if(group_buff[0][0].visible)sceVif1PkRef(packet,group_buff[0][0].packet+MM_BUFFER*96,6,0,0,0);
   if(group_buff[1][0].visible)sceVif1PkRef(packet,group_buff[1][0].packet+MM_BUFFER*96,6,0,0,0);
   if(pgroup_buff.visible)
-   for(i=0;i<2;i++)sceVif1PkRef(packet,pgroup_buff.packet+i*96+MM_BUFFER*192,6,0,0,0);
+   for(i=0;i<2;i++){unsigned char *q=&pgroup_buff.packet[i*96];sceVif1PkRef(packet,q+MM_BUFFER*192,6,0,0,0);}
   for(i=0;i<2;i++)
    for(side=0;side<8;side++)
     for(j=0;j<3;j++)
      if(focus_buff[i][side][j].active)sceVif1PkRef(packet,focus_buff[i][side][j].packet+MM_BUFFER*96,6,0,0,0);
  }else{
   for(i=0;i<324;i++){
-   MiniUnit *u=unit_buff[i].unit;
-   if(u&&!u->dead&&!(field_wall_data[u->row*2+1][u->col*2+1]&4)&&unit_buff[i].visible)
-    sceVif1PkRef(packet,unit_buff[i].packet+MM_BUFFER*96,6,0,0,0);
+   UnitBuff *b=&unit_buff[i];
+   MiniUnit *u=b->unit;
+   if(u&&!u->dead&&!(field_wall_data[u->row*2+1][u->col*2+1]&4)&&b->visible)
+    sceVif1PkRef(packet,b->packet+MM_BUFFER*96,6,0,0,0);
   }
-  for(i=0;i<8;i++)
-   if(!player_buff_child[i].unit->dead&&player_buff_child[i].visible)
-    sceVif1PkRef(packet,player_buff_child[i].packet+MM_BUFFER*96,6,0,0,0);
+  for(i=0;i<8;i++){
+   UnitBuff *b=&player_buff_child[i];
+   if(!b->unit->dead&&b->visible)sceVif1PkRef(packet,b->packet+MM_BUFFER*96,6,0,0,0);
+  }
   if(!player_buff.unit->dead&&player_buff.visible)
-   for(i=0;i<2;i++)sceVif1PkRef(packet,player_buff.packet+i*96+MM_BUFFER*192,6,0,0,0);
+   for(i=0;i<2;i++){unsigned char *q=&player_buff.packet[i*96];sceVif1PkRef(packet,q+MM_BUFFER*192,6,0,0,0);}
  }
  sceVif1PkRef(packet,&compass[MM_BUFFER],9,0,0,0);
 }
