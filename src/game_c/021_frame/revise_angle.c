@@ -37,7 +37,7 @@ void revise_angle(Frame *obj)
         diff = diff * amount / remaining;
         obj->step = remaining - amount;
         obj->angle += diff;
-        if (!(*obj->flags & 0x800000)) {
+        if (!(obj->entry->flags & 0x800000)) {
             float rel[4], s, c;
             float x = obj->x, px = obj->pivot_x, z = obj->z, pz = obj->pivot_z;
             float dx = x - px, dz = z - pz;

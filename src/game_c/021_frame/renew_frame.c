@@ -12,11 +12,11 @@ void renew_frame(FrameUnit *unit)
         frame->input_direction = ee_vu0_atan2(y, x);
     } else
         frame->input_direction = 6.2831853f;
-    if (*frame->flags < 0 && !(frame->controls & 0x4000) && !(*frame->flags & 0x100))
+    if (frame->entry->flags < 0 && !(frame->controls & 0x4000) && !(frame->entry->flags & 0x100))
         bow_action(frame);
     rider = frame->rider;
-    if (rider && (*frame->flags & 0x08000000)) {
-        if (*frame->flags & 0x20000000) {
+    if (rider && (frame->entry->flags & 0x08000000)) {
+        if (frame->entry->flags & 0x20000000) {
             unsigned short y = frame->input.axes.y;
             unsigned int controls = frame->controls;
             rider->input.axes.y = y;
@@ -53,7 +53,7 @@ void renew_frame(FrameUnit *unit)
     }
     run_frame(frame);
     set_motion_effect(unit);
-    if (!unit->bytes[28] && (*unit->frame.flags & 0x2014))
+    if (!unit->bytes[28] && (unit->frame.entry->flags & 0x2014))
         unit->bytes[47] = 0;
     if (!unit->bytes[23] && (unsigned)((unsigned short)frame->motion - 123) >= 2)
         msSeOffId(0, 1);

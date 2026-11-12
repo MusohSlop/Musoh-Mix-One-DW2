@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111-01",
+  "--flag=-fno-gcse"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/021_frame/run_frame0.bindings.json",
+ "functions": [
+  "0x22c680"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 312
+}

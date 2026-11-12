@@ -1,0 +1,123 @@
+#include "021_frame.h"
+
+static __inline__ float wrap_angle(float a)
+{
+    if (a > 3.1415927f)
+        a -= 6.2831855f;
+    else if (a <= -3.1415927f)
+        a += 6.2831855f;
+    return a;
+}
+
+void run_frame0(Frame *f)
+{
+    float blend, add;
+
+    if (f->wait > 0.0f)
+        f->wait -= 1.0f;
+    else {
+        f->wait = 0.0f;
+        f->current += f->speed;
+    }
+    if (f->current >= f->end) {
+        int m = f->next_motion;
+        MotionEntry *e;
+
+        if (m == 511)
+            m = f->entry->next;
+        e = &f->motions[m];
+        if ((f->kind == 26 || (unsigned)(unsigned short)f->motion - 79 >= 2)
+            && ((e->flags & 0x80000) ? f->motion != e->next : e->blend != 0))
+            blend = -(float)e->blend;
+        else
+            blend = 0.0f;
+        if (f->active && !(f->entry->flags & 0x800000)) {
+            RideInfo *ride = f->ride;
+            Frame *body = ride->body;
+            RideHorse *horse;
+            float s, c;
+
+            ee_vu0_sincos(body->angle, &s, &c);
+            horse = ride->horse;
+            {
+                float ddx = horse->dz * s + horse->dx * c;
+                float ddz = horse->dz * c - horse->dx * s;
+
+                body->x -= ddx;
+                body->z -= ddz;
+            }
+            horse->moved = 0;
+            horse->dz = 0.0f;
+            horse->dx = 0.0f;
+        }
+        if (!(gGameMode & 4) && f->kind != 26) {
+            if (!f->rider) {
+                if (m != 82 && m >= 79 && m < 103)
+                    m = f->alt_motion;
+            } else if (m < 79 || (unsigned)(m - 103) < 21)
+                m = 81;
+        }
+        set_motion(m, f, blend);
+        if (f->entry->flags & 0x4000)
+            add = 3.1415927f;
+        else if (f->entry->flags & 0x8000)
+            add = -1.5707964f;
+        else {
+            add = 0.0f;
+            if (f->entry->flags & 0x10000)
+                add = 1.5707964f;
+        }
+        f->angle = fmodf(f->angle + add, 6.2831855f);
+        if (f->active) {
+            RideInfo *ride = f->ride;
+
+            if (ride->locked == 0) {
+                RideHorse *horse = ride->horse;
+
+                horse->angle = wrap_angle(horse->angle - add);
+                horse->head_angle = wrap_angle(horse->head_angle + add);
+            }
+            if (blend < 0.0f)
+                set_interpolate_motion(f->motion_set, ride, 0, 42, f->entry->flags & 0x4000);
+        }
+    } else
+        revise_angle(f);
+    if (!(gGameMode & 4) && !(f->entry->flags & 0x08000000)) {
+        if ((gGameMode & 0x12) == 2 && f->kind != 26) {
+            switch (f->motion) {
+            case 7:
+            case 112:
+                f->input_direction = f->angle;
+                break;
+            case 8:
+            case 113:
+                f->input_direction = wrap_angle(f->angle + 3.1415927f);
+                break;
+            case 9:
+            case 114:
+                f->input_direction = wrap_angle(f->angle + -1.5707964f);
+                break;
+            case 10:
+            case 115:
+                f->input_direction = wrap_angle(f->angle + 1.5707964f);
+                break;
+            default:
+                f->input_direction = 6.2831855f;
+                break;
+            }
+        }
+        check_move(f);
+    }
+    if (!f->active) {
+        float hit[4], d[4];
+
+        ee_copy16(f->prev, &f->pivot_x);
+        ee_copy16(&f->pivot_x, &f->x);
+        f->pivot_y -= 100.0f;
+        if (CollisionDetectLine(hit, d, f->prev, &f->pivot_x, 1)) {
+            ee_vsub_xyzw(d, hit, &f->pivot_x);
+            f->x += d[0];
+            f->z += d[2];
+        }
+    }
+}
