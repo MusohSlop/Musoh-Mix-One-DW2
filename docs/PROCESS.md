@@ -15,7 +15,7 @@ Numbers below were measured on the restored checkpoint 074 workspace.
    | Game C++ engine (`*.cpp` + inline headers, 0x2c78c0-0x2fc6d0) | ~50 + headers | 730 | 188,256 | 626 (79,008 B, 42%) |
    | Sony SDK, Koei middleware, newlib, libgcc, libstdc++ | many | 1,120 | 182,224 | 0 |
 
-2. **The "no inline assembly" rule caps the project.** 264 unmatched game-C functions (219,088 B, 37%
+2. **The "no inline assembly" rule caps the project below a full byte match.** 264 unmatched game-C functions (219,088 B, 37%
    of the remaining game-C bytes) contain VU0 coprocessor (COP2) instructions. GCC 2.9 cannot emit
    those from C; the original source used inline-asm macros. Another 123 functions (36,644 B) already
    match once a fixed-register 16-byte copy macro is allowed (the "SDK-assisted" track).
@@ -33,17 +33,21 @@ Numbers below were measured on the restored checkpoint 074 workspace.
 
 ## 2. Definition of done and accounting
 
-Target: every game function (C and C++ groups, 2,584 functions, 1,001,504 B) has C/C++ source in a
-tree that mirrors the original file names. Each function is in exactly one state:
+**Done means byte matching.** Every one of the 3,704 functions in `.text` is rebuilt from source and is
+byte-identical to the original, checked by `tools/check.py`. Order: game C and C++ first (2,584
+functions, 1,001,504 B), then libraries (section 7). Source lives in a tree that mirrors the original
+file names. Each function is in exactly one state:
 
 - `exact`: byte-identical from plain C/C++.
 - `exact-macro`: byte-identical, using only the shared reviewed macros in `include/ee_macros.h`
-  (VU0 macro-mode ops, 128-bit load/store). Reported in its own column, never mixed into `exact`.
-- `nonmatching`: complete, compiles, best diff score recorded. Kept in tree; not counted as matched.
+  (VU0 macro-mode ops, 128-bit load/store). Still a byte match; reported in its own column.
+- `exact-asm`: byte-identical from an assembly source, only for functions whose original source
+  file was itself assembly (`crt0.s`, `klib.s`, newlib `*.S`, per `.mdebug`).
+- `nonmatching`: work in progress only. Complete body, compiles, best diff score recorded.
+  Never counted, never an end state: every `nonmatching` function goes back into a later wave.
 - `todo`: no complete body yet.
 
-Libraries are reported separately and worked last (section 7). Progress is whatever
-`tools/verify_all.py` rebuilds from source, nothing else.
+Progress is whatever `tools/verify_all.py` rebuilds from source, nothing else.
 
 ## 3. Rules
 
@@ -103,8 +107,11 @@ never edits `include/ee_macros.h`, `tools/`, `config/` or another file's directo
 End of wave (root): merge branches, run `verify_all`, regenerate ledger and progress, upload the
 checkpoint to Drive, report the four state counts and bytes per group.
 
-Stop rule: if two consecutive waves convert fewer than 5% of the functions they attempted to
-`exact`/`exact-macro`, stop and report instead of starting another wave.
+Escalation rule (replaces stopping): a function that stays `nonmatching` after its wave is retried
+in the next wave by a different agent with the diff, its sibling list, and one new lever: the
+permuter, a profile sweep, refined shared headers/struct layouts, or a macro that the census shows
+is missing. If two consecutive waves convert fewer than 5% of what they attempted, root reports the
+remaining blocker categories to the user before continuing, rather than silently grinding.
 
 ## 6. C++ engine
 
@@ -112,14 +119,18 @@ Same loop with `--language c++`. Class layouts and vtables go in shared class he
 (`include/engine/*.h`), built from the 626 exact methods. Inline header functions are emitted once
 per including TU; one definition in the header must satisfy every copy.
 
-## 7. Libraries (last, optional)
+## 7. Libraries (after game code)
 
-- newlib, libgcc (`fp-bit.c`, `dp-bit.c`), libstdc++ runtime: public source exists; match only if
-  the exact source release can be obtained.
-- Sony SDK and Koei middleware: out of scope unless original library sources or archives are supplied.
+Part of the byte-matching target (1,120 functions, 182,224 B). Same loop, same checker.
+- newlib, libgcc (`fp-bit.c`, `dp-bit.c`), libstdc++ runtime (`../../src/gcc/cp`): decompile like
+  game code; public GCC 2.9x / newlib sources are reference material for intent, not copied blindly.
+- Assembly-origin files (`crt0.s`, `klib.s`, newlib `*.S`): `exact-asm` sources.
+- Sony SDK (`libdma.c`, `libvu0.c`, `libmc.c`, `libpad.c`, sif*, ...) and Koei middleware
+  (`kessound.c`, `mpeg.c`, `mpc.c`, ...): decompiled to matching C like any other file. Their
+  library build may use other compiler flags; the profile sweep covers that.
 
-## 8. What is not promised
+## 8. Honesty
 
-100% byte-matching of game code is not guaranteed. The plan guarantees an honest, rebuildable count
-after every wave and a complete source tree in original file layout; the exact share is whatever
-the waves achieve before the stop rule triggers.
+The count reported after every wave is only what rebuilds byte-identical. Hard functions are not
+dropped or relabelled; they stay `nonmatching` with their diff and return in later waves until they
+match.
