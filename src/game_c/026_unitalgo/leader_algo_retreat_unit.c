@@ -12,7 +12,7 @@ void leader_algo_retreat_unit(Group *g, Unit *u, Units *units, int enemy)
     target[0] = g->x;
     target[2] = g->z;
     if (g->data[18] == 8) range = 2250000.0f;
-    if (move_leader_to(u, target, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f))) {
+    if (move_leader_to(u, target, normalize_angle(ee_div_s(g->dir * 45.0f * UA_PI, 180.0f)))) {
         if (check_near_group_detour(g, enemy, &g->target, &found, 1, range)) {
             if (found == 255) g->retreat = 0;
         }
@@ -23,6 +23,6 @@ void leader_algo_retreat_unit(Group *g, Unit *u, Units *units, int enemy)
         u->mode = 0;
         g->mode = 0;
     }
-    set_formation_target(units, &g->x, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f),
+    set_formation_target(units, &g->x, normalize_angle(ee_div_s(g->dir * 45.0f * UA_PI, 180.0f)),
                          units->unit[0].kind == 2 || units->unit[0].kind == 3);
 }

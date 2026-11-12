@@ -27,7 +27,7 @@ void leader_algo_attack_unit(Group *g, Unit *u, Units *units, int enemy)
     if (done) {
         g->mode = 0;
         u->mode = 0;
-        WRAP_ANGLE(angle, group_info[units->side][units->index].dir * 45.0f * UA_PI / 180.0f);
+        WRAP_ANGLE(angle, ee_div_s(group_info[units->side][units->index].dir * 45.0f * UA_PI, 180.0f));
         center[0] = g->x;
         center[1] = g->z;
     } else {

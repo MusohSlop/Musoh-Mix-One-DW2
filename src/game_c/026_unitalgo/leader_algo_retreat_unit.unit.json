@@ -1,3 +1,2 @@
 {"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/026_unitalgo/leader_algo_retreat_unit.bindings.json",
- "functions": ["0x238730"], "tier": "exact-macro", "state": "nonmatching", "score": 16,
- "note": "toolchain-only: identical to the original except the two NOPs before each of its 2 div.s (990721 frontend does not emit them; 991111-01 does but differs elsewhere)"}
+ "functions": ["0x238730"], "tier": "exact-macro", "state": "exact", "score": 0}

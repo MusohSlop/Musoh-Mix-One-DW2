@@ -156,7 +156,7 @@ static __inline__ float normalize_angle(float a)
 
 static __inline__ float group_angle(Group *g)
 {
-    return normalize_angle(g->dir * 45.0f * UA_PI / 180.0f);
+    return normalize_angle(ee_div_s(g->dir * 45.0f * UA_PI, 180.0f));
 }
 
 /* Place every living follower of a group at its formation slot around center,
