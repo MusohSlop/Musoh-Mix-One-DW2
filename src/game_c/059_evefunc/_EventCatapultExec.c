@@ -1,0 +1,93 @@
+#include "ee_macros.h"
+#include "059_evefunc.h"
+
+void _EventCatapultExec(void)
+{
+    sceVu0FVECTOR v;
+    sceVu0FVECTOR zero;
+    sceVu0FMATRIX m;
+    struct Catapult *c;
+    Gobj *arm, *bucket, *stone;
+    int i, n, d;
+    float a, b;
+
+    for (i = 0, c = _sMotEveData.catapult; i < 7; i++, c++) {
+        if (!c->active) {
+            continue;
+        }
+        n = c->count++;
+        arm = c->arm;
+        bucket = c->bucket;
+        stone = c->stone;
+        if (n < 31) {
+            a = (float)(n * n) * 2.0f;
+            b = 15.0f;
+            arm->rotation[2] = ee_div_s(ee_div_s(a, b) * 3.1415927410125732f, 180.0f);
+        } else if (n > 32) {
+            if (n < 73) {
+            d = 72 - n;
+            a = (float)(d * d) * 3.0f;
+            b = 40.0f;
+            arm->rotation[2] = ee_div_s(ee_div_s(a, b) * 3.1415927410125732f, 180.0f);
+            }
+        }
+        arm->rotation[2] = eve_normalize_angle(arm->rotation[2]);
+        if (n < 21) {
+            bucket->rotation[2] = 0.0f;
+        } else if (n < 36) {
+            d = n - 20;
+            bucket->rotation[2] = ee_div_s(ee_div_s((float)(d * d) * 2.0f, 3.0f) * 3.1415927410125732f, 180.0f);
+            if (n == 31) {
+                c->launched = 1;
+            }
+        } else if (n > 65) {
+            if (n < 96) {
+            d = n - 65;
+            bucket->rotation[2] = ee_div_s((150.0f - ee_div_s((float)(d * d), 6.0f)) * 3.1415927410125732f, 180.0f);
+            }
+        }
+        bucket->rotation[2] = eve_wrap_angle(bucket->rotation[2]);
+        v[0] = 0.0f;
+        v[1] = -372.0f;
+        v[2] = 0.0f;
+        ee_vu0_rotzyx_trans(arm->matrix, arm->rotation, v);
+        sceVu0MulMatrix(arm->matrix, c->base->matrix, arm->matrix);
+        v[0] = -376.5f;
+        v[1] = 184.5f;
+        v[2] = 0.0f;
+        ee_vu0_rotzyx_trans(bucket->matrix, bucket->rotation, v);
+        sceVu0MulMatrix(bucket->matrix, arm->matrix, bucket->matrix);
+        if (c->timer) {
+            if (--c->timer == 0) {
+                stone->flags |= 0x20000;
+            }
+        }
+        if (stone->flags & 0x20000) {
+            continue;
+        }
+        if (!c->launched) {
+            v[0] = 0.0f;
+            v[1] = 100.0f;
+            v[2] = 0.0f;
+            zero[0] = 0.0f;
+            zero[1] = 0.0f;
+            zero[2] = 0.0f;
+            zero[3] = 0.0f;
+            ee_vu0_rotzyx_trans(stone->matrix, zero, v);
+            sceVu0MulMatrix(stone->matrix, bucket->matrix, stone->matrix);
+        } else {
+            v[0] = 1.0f;
+            v[1] = 0.0f;
+            v[2] = 0.0f;
+            v[3] = 0.0f;
+            ee_unit_matrix(m);
+            ee_vu0_rot_matrix_y(m, m, c->rot_y);
+            ee_vu0_rot_matrix_z(m, m, c->rot_x);
+            sceVu0ApplyMatrix(v, m, v);
+            ee_vscale_xyz(v, v, c->speed);
+            stone->matrix[3][0] += v[0];
+            stone->matrix[3][1] += v[1];
+            stone->matrix[3][2] += v[2];
+        }
+    }
+}

@@ -35,7 +35,24 @@ typedef struct MotEveData {
     float ship_scale[20];             /* 0x300 */
     float ship_angle[20];             /* 0x350 */
     Gobj *ship[20];                   /* 0x3a0 */
-    unsigned char pad3f0[1016];
+    struct Catapult {                 /* 0x3f0, 76 bytes each */
+        int active;
+        int pad04;
+        int count;
+        Gobj *base;
+        Gobj *arm;
+        int pad14;
+        Gobj *bucket;
+        int pad1c;
+        Gobj *stone;
+        float rot_x;
+        float rot_y;
+        float speed;
+        int timer;
+        int pad34[5];
+        int launched;
+    } catapult[7];
+    unsigned char pad5d4[532];
     int meteor_active;                /* 0x7e8 */
 } MotEveData;
 
@@ -117,6 +134,8 @@ void g_SetEffectFixFire(EveFire *fire);
 void g_SetEffectPaperSoldier(float *position);
 void _EventSetMeteor(short *pos, float *offset);
 void effect_hit(float *position, float *direction);
+void sceVu0MulMatrix(sceVu0FMATRIX dst, sceVu0FMATRIX a, sceVu0FMATRIX b);
+void sceVu0ApplyMatrix(float *dst, sceVu0FMATRIX m, float *src);
 void effect_hit_light(float *position, float *direction);
 
 extern MotEveData _sMotEveData;
