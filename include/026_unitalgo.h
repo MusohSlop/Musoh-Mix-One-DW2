@@ -74,7 +74,9 @@ typedef struct {
     unsigned char cell2[2];     /* 0x22 */
     unsigned char base[2];      /* 0x24 */
     signed char kind;           /* 0x26 */
-    char pad27[9];
+    char pad27;
+    short retreat;              /* 0x28 */
+    char pad2a[6];
     unsigned char side;         /* 0x30 */
     unsigned char mode;         /* 0x31 */
     unsigned char unknown;      /* 0x32 */
@@ -156,6 +158,29 @@ static __inline__ void set_formation_target(Units *units, float *center, float a
         u->dst[0] = center[0] + v.v[0];
         u->dst[1] = center[1] + v.v[2];
     }
+}
+
+/* Walk a leader toward target; once there, turn it to angle. Nonzero when it faces angle. */
+static __inline__ int move_leader_to(Unit *u, float *target, float dir)
+{
+    signed char cell[2];
+    int mode, arrived, done;
+    float angle = dir;
+
+    mode = 2;
+    done = 0;
+    arrived = 0;
+    cell[0] = fptosi(target[0]) / 1000;
+    cell[1] = fptosi(target[2]) / 1000;
+    if (block_data[cell[0]][cell[1]] & 0x82) mode = 1;
+    if (!reach_pos_unit(u, target)) move_to_target_org(u, target, mode);
+    else arrived = 1;
+    if (arrived) {
+        if (*u->status & 0x08000000) {
+            if (u->mount->kind < 7 && rotate_direction_unit(u, angle)) done = 1;
+        } else if (rotate_direction_unit(u, angle)) done = 1;
+    }
+    return done;
 }
 
 #endif
