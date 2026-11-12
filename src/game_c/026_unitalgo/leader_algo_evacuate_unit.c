@@ -25,10 +25,15 @@ static __inline__ int move_leader_to(Unit *u, float *target, float angle)
 void leader_algo_evacuate_unit(Group *g, Unit *u, Units *units)
 {
     float target[4];
+    float a, angle;
 
     target[0] = g->x;
     target[2] = g->z;
-    if (move_leader_to(u, target, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f)))
+    a = g->dir * 45.0f * UA_PI / 180.0f;
+    if (a > UA_PI) a -= UA_PI2;
+    else if (a <= -UA_PI) a += UA_PI2;
+    angle = a;
+    if (move_leader_to(u, target, angle))
         move_base(g, g->base, 1);
     set_formation_target(units, &g->x, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f),
                          units->unit[0].kind == 2 || units->unit[0].kind == 3);
