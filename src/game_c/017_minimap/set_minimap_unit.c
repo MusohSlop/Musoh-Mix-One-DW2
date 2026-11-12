@@ -1,15 +1,4 @@
-#include "ee_macros.h"
-typedef struct MiniVector {float v[4];} MiniVector __attribute__((aligned(16)));
-typedef struct MiniMatrix {float m[4][4];} MiniMatrix __attribute__((aligned(16)));
-typedef struct MiniMapData {int toggle,enabled,size,force;} MiniMapData;
-extern MiniMapData mm_data;
-extern float mini_map_data[][4];
-extern void GetViewRotStability(MiniVector*);
-extern void ScaleMatrix(MiniMatrix*,MiniVector*);
-extern void sceVu0TransMatrix(MiniMatrix*,MiniMatrix*,MiniVector*);
-extern void set_minimap_unit_map(float*,float);
-extern void set_minimap_unit_unit(float*,MiniMatrix*);
-extern void set_minimap_unit_compass(float);
+#include "017_minimap.h"
 void set_minimap_unit(void)
 {
  float origin[2];
