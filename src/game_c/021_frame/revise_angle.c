@@ -19,9 +19,9 @@ static __inline__ float WrapAngle(float value)
     return wrapped;
 }
 
-void revise_angle(FrameObj *obj)
+void revise_angle(Frame *obj)
 {
-    float raw = obj->target - obj->heading, diff, remaining;
+    float raw = obj->direction - obj->angle, diff, remaining;
 
     if (raw > 3.1415927f)
         diff = raw - 6.2831855f;
@@ -30,14 +30,14 @@ void revise_angle(FrameObj *obj)
         if (diff <= -3.1415927f)
             diff += 6.2831855f;
     }
-    remaining = obj->remaining;
+    remaining = obj->step;
     if (remaining != 0.0f) {
-        float amount = MinFloat(obj->step, remaining);
+        float amount = MinFloat(obj->speed, remaining);
 
         diff = diff * amount / remaining;
-        obj->remaining = remaining - amount;
-        obj->heading += diff;
-        if (!(*obj->status & 0x800000)) {
+        obj->step = remaining - amount;
+        obj->angle += diff;
+        if (!(*obj->flags & 0x800000)) {
             float rel[4], s, c;
             float x = obj->x, px = obj->pivot_x, z = obj->z, pz = obj->pivot_z;
             float dx = x - px, dz = z - pz;
@@ -50,5 +50,5 @@ void revise_angle(FrameObj *obj)
             obj->z = pz - dx * s + dz * c;
         }
     }
-    obj->heading = WrapAngle(obj->heading);
+    obj->angle = WrapAngle(obj->angle);
 }
