@@ -15,8 +15,8 @@ void leader_change(Group *g, Units *units)
             g->x = u->pos[0];
             g->z = u->pos[2];
         }
-        g->cell[0] = fptosi(u->wx) / 5000;
-        g->cell[1] = fptosi(u->wz) / 5000;
+        g->cell2[0] = fptosi(u->wx) / 5000;
+        g->cell2[1] = fptosi(u->wz) / 5000;
         angle = normalize_angle(g->dir * 45.0f * UA_PI / 180.0f);
         if (units->unit[0].kind == 2 || units->unit[0].kind == 3) type = 1;
         else type = 0;

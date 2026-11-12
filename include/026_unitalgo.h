@@ -15,13 +15,28 @@ typedef struct {
 } Mount;
 
 typedef struct {
+    char pad0[0x16];
+    unsigned short flags;       /* 0x16 */
+} UnitExtra;
+
+typedef struct {
     float dst[2];               /* 0x00: formation target x,z (leader: heading) */
-    char pad08[0x0e];
+    unsigned char cell[2];      /* 0x08: 5000-unit map cell */
+    unsigned char block[2];     /* 0x0a: 1000-unit block */
+    char pad0c[9];
+    unsigned char side;         /* 0x15 */
     unsigned char kind;         /* 0x16 */
-    char pad17[5];
+    char pad17;
+    unsigned char killer;       /* 0x18 */
+    unsigned char enemy;        /* 0x19 */
+    unsigned char mode;         /* 0x1a */
+    char pad1b;
     unsigned char dead;         /* 0x1c */
     unsigned char visible;      /* 0x1d */
-    char pad1e[0x56];
+    char pad1e[0x2a];
+    int value;                  /* 0x48 */
+    unsigned char speed;        /* 0x4c */
+    char pad4d[0x27];
     U32 *status;                /* 0x74 */
     char pad78[0x10];
     Mount *mount;               /* 0x88 */
@@ -35,7 +50,9 @@ typedef struct {
     unsigned char active;       /* 0x1e0 */
     char pad1e1[11];
     short moveX, moveZ;         /* 0x1ec, 0x1ee */
-    char pad1f0[0x60];
+    char pad1f0[0x0c];
+    UnitExtra *extra;           /* 0x1fc */
+    char pad200[0x50];
 } Unit;                         /* 0x250 */
 
 typedef struct {
@@ -45,18 +62,35 @@ typedef struct {
 } Units;
 
 typedef struct {
-    char pad0[0x10];
-    float x, z;                 /* 0x10 */
-    char pad18[4];
+    float px, pz;               /* 0x00: current position */
+    char pad08[8];
+    float x, z;                 /* 0x10: destination */
+    float angle;                /* 0x18 */
     unsigned char dir;          /* 0x1c: heading in 45-degree steps */
-    char pad1d[5];
-    unsigned char cell[2];      /* 0x22 */
+    char pad1d;
+    unsigned char cell[2];      /* 0x1e */
+    char pad20[2];
+    unsigned char cell2[2];     /* 0x22 */
     unsigned char base[2];      /* 0x24 */
-    char pad26[0x0a];
+    signed char kind;           /* 0x26 */
+    char pad27[9];
     unsigned char side;         /* 0x30 */
     unsigned char mode;         /* 0x31 */
-} Group;
+    unsigned char unknown;      /* 0x32 */
+    unsigned char target;       /* 0x33 */
+    unsigned char index;        /* 0x34 */
+    unsigned char unit_index;   /* 0x35 */
+    unsigned char health;       /* 0x36 */
+    char pad37[5];
+    short timer;                /* 0x3c */
+    char pad3e[2];
+    int value;                  /* 0x40 */
+    char pad44[8];
+    unsigned char *data;        /* 0x4c */
+} Group;                        /* 0x50 */
 
+extern Group group_info[2][255];
+extern U32 gGameMode;
 extern UVector formation_data[][9];
 extern unsigned char block_data[80][80];
 extern int fptosi(float);
@@ -65,6 +99,9 @@ extern int reach_pos_unit(Unit *, float *);
 extern void move_to_target_org(Unit *, float *, int);
 extern int rotate_direction_unit(Unit *, float);
 extern void move_base(Group *, unsigned char *, int);
+extern int check_near_group_detour(Group *, int, unsigned char *, unsigned char *, int, float);
+extern int check_start_battle(Group *, int, int);
+extern int check_contact_group(Group *, int, int);
 
 #define UA_PI 3.1415927410125732f
 #define UA_PI2 6.2831854820251465f
