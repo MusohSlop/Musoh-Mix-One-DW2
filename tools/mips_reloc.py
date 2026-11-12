@@ -1,8 +1,20 @@
 #!/usr/bin/env python3
-"""Fail-closed MIPS ELF32 REL relocation for function-byte comparisons.
+"""Fail-closed MIPS ELF32 REL/RELA relocation for function-byte comparisons.
 No reference instruction bytes are read or used as patch values. Bindings derive
 only from reference symbol/section addresses. Unsupported relocation kinds fail.
+
+RELA tables use the same formulas with the explicit addend; their in-place
+fields must be zero and a section may not mix nonempty REL and RELA tables.
+GP-relative relocations against local symbols add the object's input GP
+(.reginfo ri_gp_value), as GNU ld does for previously-relocated locals.
+A local data section without an explicit section binding takes its address from
+the symbols it defines: each named symbol must bind (explicit symbol binding,
+global name, or - for a file-local static - the unique same-named static of the
+selected function's original file in the original ELF's .mdebug, cross-checked
+against the ELF symbol table), and all must agree on one section base.
 """
+import hashlib
+import re
 import struct
 
 class RelocationError(ValueError):
@@ -64,6 +76,24 @@ def reference_value(ref,symbols,name=None,address=None):
     if len(values)!=1:raise RelocationError('ambiguous reference symbol: '+str(name))
     return next(iter(values))
 
+# Candidate data section -> ECOFF storage class of its original statics.
+STATIC_CLASSES={'.sdata':'sdata','.sbss':'sbss','.data':'data','.bss':'bss','.rodata':'rdata'}
+_MDEBUG_CACHE={}
+
+def original_files(ref):
+    """Decoded .mdebug file descriptors of the original ELF (cached by content)."""
+    cached=getattr(ref,'_mdebug_files',None)
+    if cached is not None:return cached
+    key=hashlib.sha256(ref.data).digest()
+    if key not in _MDEBUG_CACHE:
+        try:
+            from mdebug import decode
+            _MDEBUG_CACHE[key]=decode(ref.data)
+        except (SystemExit,ImportError,ValueError,IndexError,struct.error) as exc:
+            raise RelocationError('original .mdebug static data unavailable: '+str(exc))
+    ref._mdebug_files=_MDEBUG_CACHE[key]
+    return ref._mdebug_files
+
 class Resolver:
     def __init__(self,ref,obj,target,candidate,object_name,bindings):
         self.ref=ref;self.obj=obj;self.target=target;self.candidate=candidate;self.object_name=object_name
@@ -98,13 +128,81 @@ class Resolver:
             if not 0<sym['section']<len(self.obj.sections):raise RelocationError('unnamed/special relocation symbol unsupported')
             section=section_name(self.obj,sym['section'])
             maps=self.bindings.get('sections',{})
-            if section not in maps:raise RelocationError('local section requires explicit binding: '+section)
+            if section not in maps:
+                base,source=self.derived_section(sym['section'])
+                return u32(base+sym['value'],'section symbol binding'),source
             return u32(self.explicit(maps[section])+sym['value'],'section symbol binding'),'explicit_section:'+section
         if sym['section']==0xfff2:raise RelocationError('COMMON symbol unsupported: '+name)
         if sym['section']==0xfff1:
             # Absolute constants must still be grounded against the original ELF.
             return reference_value(self.ref,self.symbols,name,sym['value']),'observed_absolute:'+name
-        return reference_value(self.ref,self.symbols,name=name),'reference_symbol:'+name
+        try:
+            return reference_value(self.ref,self.symbols,name=name),'reference_symbol:'+name
+        except RelocationError:
+            # A file-local static has no unique global name; ground its whole
+            # object section instead. Anything else keeps the original error.
+            if sym['bind']!=0 or not 0<sym['section']<len(self.obj.sections):raise
+            try:base,source=self.derived_section(sym['section'])
+            except RelocationError:pass
+            else:return u32(base+sym['value'],'local symbol binding'),source
+            raise
+
+    def object_symbols(self):
+        if not hasattr(self,'_object_symbols'):self._object_symbols=all_symbols(self.obj)
+        return self._object_symbols
+
+    def derived_section(self,index):
+        """Original base of a local object data section from the symbols it defines."""
+        cache=self.__dict__.setdefault('_derived',{})
+        if index in cache:return cache[index]
+        section=section_name(self.obj,index);sec=self.obj.sections[index]
+        named=[s for s in self.object_symbols() if s['section']==index and s['name'] and s['type'] in (0,1)]
+        if sec[2]&4 or not sec[2]&2 or sec[1] not in (1,8) or not named:
+            raise RelocationError('local section requires explicit binding: '+section)
+        bases=set()
+        for s in named:
+            try:address=self.bind_defined(s,section)
+            except RelocationError as exc:
+                raise RelocationError('local section requires explicit binding: %s (%s: %s)'%(section,s['name'],exc))
+            bases.add(address-s['value'])
+        if len(bases)!=1:raise RelocationError('inconsistent derived binding for local section '+section)
+        base=u32(bases.pop(),'derived section base')
+        hosts=[i for i,r in enumerate(self.ref.sections) if r[2]&2 and not r[2]&4 and r[1] in (1,8)
+               and section_name(self.ref,i)==section and r[3]<=base and base+sec[5]<=r[3]+r[5]]
+        if len(hosts)!=1:raise RelocationError('derived local section %s outside original %s'%(section,section))
+        cache[index]=(base,'derived_section:'+section)
+        return cache[index]
+
+    def bind_defined(self,sym,section):
+        """Original address of a named symbol defined in a candidate data section."""
+        name=sym['name'];mapped=self.bindings.get('symbols',{})
+        if name in mapped:address=self.explicit(mapped[name])
+        elif sym['bind']!=0:address=reference_value(self.ref,self.symbols,name=name)
+        else:address=self.original_static(sym,section)
+        # The bound address must start an original object of the same section
+        # and, when the candidate states a size, of the same size.
+        hosts=[r for r in self.symbols if r['value']==address and r['type'] in (0,1) and r['name']
+               and 0<r['section']<len(self.ref.sections) and section_name(self.ref,r['section'])==section]
+        if not hosts:raise RelocationError('bound address is not an original %s symbol'%section)
+        if sym['size'] and not any(r['size']==sym['size'] for r in hosts):
+            raise RelocationError('bound original symbol size differs')
+        return address
+
+    def original_static(self,sym,section):
+        """Unique static of the selected function's original file (.mdebug)."""
+        cls=STATIC_CLASSES.get(section)
+        if cls is None:raise RelocationError('local static in unsupported section '+section)
+        files=[f for f in original_files(self.ref) if any(p['address']==self.target['value'] for p in f['procs'])]
+        if len(files)!=1:raise RelocationError('selected function has no unique original file in .mdebug')
+        name=sym['name'];m=re.fullmatch(r'(.+)\.([0-9]+)',name)
+        pattern=re.escape(m.group(1))+r'\.[0-9]+' if m else re.escape(name)
+        found={(d['name'],d['address'],d['class']) for d in files[0]['data'] if re.fullmatch(pattern,d['name'])}
+        if len(found)!=1:raise RelocationError(('ambiguous' if found else 'no')+' original file static for '+name)
+        original,address,storage=found.pop()
+        if storage!=cls:raise RelocationError('original static %s is %s, candidate is %s'%(original,storage,section))
+        if not any(r['name']==original and r['value']==address and r['bind']==0 for r in self.symbols):
+            raise RelocationError('original static %s not in ELF symbol table'%original)
+        return address
 
     def gp(self):
         return reference_value(self.ref,self.symbols,name='_gp')
@@ -119,7 +217,7 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
     if obj.typ!=1:raise RelocationError('--relocate requires a relocatable ET_REL object')
     resolver=Resolver(ref,obj,target,candidate,object_name,bindings)
     start=candidate['offset'];end=start+candidate['size'];data=bytearray(candidate['data'])
-    rows=[];symbol_tables={}
+    rows=[];symbol_tables={};tables=[]
     for i,sec in enumerate(obj.sections):
         if sec[1] not in (4,9):continue
         if not 0<sec[7]<len(obj.sections):raise RelocationError('invalid relocation target section (sh_info)')
@@ -136,14 +234,23 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
         # Some EE assemblers emit an empty SHT_RELA alongside SHT_REL.
         # Its metadata was validated above; there are no addends to apply.
         if not raw:continue
-        if sec[1]!=9:raise RelocationError('RELA relocations are not supported; requires MIPS REL')
+        tables.append((i,sec,syms,raw))
+    # REL HI16/LO16 pairing is defined within one table; a section whose
+    # relocations are split between nonempty REL and RELA tables is ambiguous.
+    if len({sec[1] for i,sec,syms,raw in tables})>1:
+        raise RelocationError('mixed nonempty REL and RELA tables for one section are not supported')
+    section_data=obj.section_bytes(candidate['section'])
+    for i,sec,syms,raw in tables:
+        rela=sec[1]==4
         # MIPS REL pairs HI16 with the next same-symbol LO16 in relocation
         # table order, even when that LO16 lies in another function. GAS can
         # reorder relocation records across function extents. Keep only selected
         # HI rows pending; outside LO words provide addend context, never patches.
+        # RELA carries the whole addend in each record, so it needs no pairing.
         table_pending={}
-        section_data=obj.section_bytes(candidate['section'])
-        for position,(offset,info) in enumerate(struct.iter_unpack('<II',raw)):
+        entries=(struct.iter_unpack('<IIi',raw) if rela else
+                 ((offset,info,None) for offset,info in struct.iter_unpack('<II',raw)))
+        for position,(offset,info,addend) in enumerate(entries):
             typ=info&255;idx=info>>8
             if typ==0:continue
             intersects=offset+4>start and offset<end
@@ -158,8 +265,9 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
                 if typ not in NAMES:raise RelocationError('unsupported MIPS relocation type '+str(typ))
                 symbol=syms[idx];value,source=resolver.resolve(symbol)
                 row=dict(offset=offset-start,type=typ,symbol=symbol,value=value,binding=source,key=(sec[6],idx),table=i,position=position)
+                if rela:row['addend']=addend
                 rows.append(row)
-                if typ==5:table_pending.setdefault(idx,[]).append(row)
+                if typ==5 and not rela:table_pending.setdefault(idx,[]).append(row)
             if needs_lo:
                 low_word=struct.unpack_from('<I',section_data,offset)[0]
                 for high in table_pending.pop(idx):
@@ -174,27 +282,35 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
         occupied.add(off)
         word=struct.unpack_from('<I',data,off)[0]
         P=u32(target['value']+off,'relocation place')
+        rela='addend' in row
+        if rela:
+            # Explicit-addend records replace the field; a nonzero in-place
+            # field would make the intended addend ambiguous.
+            field={2:0xffffffff,4:0x03ffffff}.get(typ,0xffff)
+            if word&field:raise RelocationError('RELA relocation field has nonzero in-place bits')
         if typ==5:
             if word>>26!=15:raise RelocationError('HI16 must patch a LUI instruction')
-            if 'paired_low_word' not in row:
-                raise RelocationError('unpaired HI16 relocation in relocation table')
-            A=signed32(((word&0xffff)<<16)+signed16(row['paired_low_word']))
+            if rela:A=row['addend']
+            else:
+                if 'paired_low_word' not in row:
+                    raise RelocationError('unpaired HI16 relocation in relocation table')
+                A=signed32(((word&0xffff)<<16)+signed16(row['paired_low_word']))
             V=u32(S+A,'R_MIPS_HI16 result')
             patched=(word&0xffff0000)|(((V+0x8000)>>16)&0xffff)
         elif typ==2:
-            A=signed32(word);V=u32(S+A,'R_MIPS_32 result');patched=V
+            A=row['addend'] if rela else signed32(word);V=u32(S+A,'R_MIPS_32 result');patched=V
         elif typ==4:
             if word>>26 not in (2,3):raise RelocationError('R_MIPS_26 must patch J or JAL')
-            A=(word&0x03ffffff)<<2;V=u32(S+A,'R_MIPS_26 result')
+            A=row['addend'] if rela else (word&0x03ffffff)<<2;V=u32(S+A,'R_MIPS_26 result')
             if V&3:raise RelocationError('R_MIPS_26 target is not word aligned')
             if (V&0xf0000000)!=((P+4)&0xf0000000):raise RelocationError('R_MIPS_26 target outside jump region')
             patched=(word&0xfc000000)|((V>>2)&0x03ffffff)
         elif typ==6:
             # LO16 has no independent overflow: its signed encoded addend is
             # completed by HI16 when paired, and only the low bits are written.
-            A=signed16(word);V=(S+A)&0xffffffff;patched=(word&0xffff0000)|(V&0xffff)
+            A=row['addend'] if rela else signed16(word);V=(S+A)&0xffffffff;patched=(word&0xffff0000)|(V&0xffff)
         elif typ in (7,8):
-            A=signed16(word)
+            A=row['addend'] if rela else signed16(word)
             if typ==8:
                 # Narrow literal support: ordinary GP-based floating loads from
                 # local .lit4/.lit8 entries, with the binding verified against
@@ -225,12 +341,23 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
                 if literal_data[literal_offset:literal_offset+width]!=ref.section_bytes(reference_index)[reference_offset:reference_offset+width]:
                     raise RelocationError('LITERAL bytes differ from bound original data')
             if typ==7 and sym['section']!=0 and sym['bind']==0:
+                # GNU ld: a local symbol's GP-relative addend was biased by the
+                # object's input GP, so value = S + A + GP0 - GP. The biased
+                # offset must land inside the symbol's own object section.
                 input_gp=resolver.object_gp()
-                if input_gp:raise RelocationError('nonzero input GP for local GPREL16 is not yet supported')
+                if input_gp or rela:
+                    if not 0<sym['section']<len(obj.sections):
+                        raise RelocationError('local GPREL16 needs a symbol in an object section')
+                    A+=input_gp
+                    if not 0<=sym['value']+A<obj.sections[sym['section']][5]:
+                        raise RelocationError('local GPREL16 addend outside its object section with %s input GP 0x%x'
+                                              %('nonzero' if input_gp else 'zero',input_gp))
             V=S+A-resolver.gp()
             if not -0x8000<=V<=0x7fff:raise RelocationError(NAMES[typ]+' result outside signed 16-bit range')
             patched=(word&0xffff0000)|(V&0xffff)
         else:raise RelocationError('unsupported relocation')
         struct.pack_into('<I',data,off,patched)
-        details.append(dict(offset=hex(off),type=NAMES[typ],symbol=sym['name'],binding=row['binding'],symbol_address=hex(S),addend=A,resolved=hex(V)))
+        detail=dict(offset=hex(off),type=NAMES[typ],symbol=sym['name'],binding=row['binding'],symbol_address=hex(S),addend=A,resolved=hex(V))
+        if rela:detail['form']='RELA'
+        details.append(detail)
     return bytes(data),sorted(details,key=lambda x:int(x['offset'],16))
