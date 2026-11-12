@@ -20,10 +20,10 @@ void effect_piyo(const Vector *position)
     set_sheet_obj(sheet, position, PIYO_TEX, 128, 12.0f, 12.0f);
     sheet->state[5] = 0;
     for (i = 0, packet = sheet->packet; i < 2; i++, packet++) {
-        if (packet->texture) {
-            packet->prim = 636;
+        if (packet->body.texture) {
+            packet->body.prim = 636;
         } else {
-            packet->prim = 620;
+            packet->body.prim = 620;
         }
     }
     sheet->state[0] = 0;

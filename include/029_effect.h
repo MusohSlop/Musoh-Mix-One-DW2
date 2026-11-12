@@ -21,12 +21,16 @@ typedef struct SheetVertex {
     u64 xyz;
 } SheetVertex;
 
-typedef struct SheetPacket {          /* 144 bytes */
-    u32 vif[4];
-    u64 tag[2];
+typedef struct SheetVertexList {      /* what SHEET_VERTEX* helpers address */
     u64 prim;
     u64 texture;
     SheetVertex vertex[4];
+} SheetVertexList;
+
+typedef struct SheetPacket {          /* 144 bytes */
+    u32 vif[4];
+    u64 tag[2];
+    SheetVertexList body;
 } SheetPacket;
 
 typedef struct SheetClamp {           /* 48 bytes */

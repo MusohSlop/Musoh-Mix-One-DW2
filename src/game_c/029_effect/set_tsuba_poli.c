@@ -16,10 +16,10 @@ void set_tsuba_poli(Sheet *sheet, int n)
     thunder_pos(sheet);
     if (sheet->state[6] >= 6) {
         packet = &sheet->packet[n];
-        packet->vertex[0].color = sheet_rgba(255, 255, 255, 32 - (sheet->state[6] - 5) * 6);
-        packet->vertex[0].q = 1.0f;
-        packet->vertex[1].color = sheet_rgba(255, 255, 255, 32 - (sheet->state[6] - 5) * 6);
-        packet->vertex[1].q = 1.0f;
+        packet->body.vertex[0].color = sheet_rgba(255, 255, 255, 32 - (sheet->state[6] - 5) * 6);
+        packet->body.vertex[0].q = 1.0f;
+        packet->body.vertex[1].color = sheet_rgba(255, 255, 255, 32 - (sheet->state[6] - 5) * 6);
+        packet->body.vertex[1].q = 1.0f;
     }
     if (sheet->state[6] > 10) {
         UnlinkList(sheet);

@@ -12,10 +12,10 @@ void effect_hit_light(const Vector *position, Vector *direction)
         set_sheet_obj(sheet, position, HIT_TEX, 80, 120.0f, 120.0f);
         sheet->state[5] = 0;
         for (i = 0, packet = sheet->packet; i < 2; i++, packet++) {
-            if (packet->texture) {
-                packet->prim = 636;
+            if (packet->body.texture) {
+                packet->body.prim = 636;
             } else {
-                packet->prim = 620;
+                packet->body.prim = 620;
             }
         }
         sheet->rotation.v[2] = (float)rand() * (1.0f / 2147483648.0f) * 3.1415927410125732f;

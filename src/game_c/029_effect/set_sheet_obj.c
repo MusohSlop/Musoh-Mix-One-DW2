@@ -19,26 +19,27 @@ void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha,
     sheet->state[14] = 0;
     for (i = 0; i < 2; i++) {
         SheetPacket *packet = &sheet->packet[i];
+        SheetVertexList *body = &packet->body;
         packet->vif[0] = 0;
         packet->vif[1] = 0;
         packet->vif[2] = 0;
         packet->vif[3] = 0x50000008;
         packet->tag[0] = SHEET_TAG[0] + 1;
         packet->tag[1] = SHEET_TAG[1];
-        packet->texture = texture;
+        body->texture = texture;
         if (texture) {
-            packet->prim = 604;
+            body->prim = 604;
         } else {
-            packet->prim = 588;
+            body->prim = 588;
         }
-        packet->vertex[0].color = sheet_rgba(128, 128, 128, sheet->state[3]);
-        packet->vertex[0].q = 1.0f;
-        packet->vertex[1].color = sheet_rgba(128, 128, 128, sheet->state[3]);
-        packet->vertex[1].q = 1.0f;
-        packet->vertex[2].color = sheet_rgba(128, 128, 128, sheet->state[3]);
-        packet->vertex[2].q = 1.0f;
-        packet->vertex[3].color = sheet_rgba(128, 128, 128, sheet->state[3]);
-        packet->vertex[3].q = 1.0f;
+        body->vertex[0].color = sheet_rgba(128, 128, 128, sheet->state[3]);
+        body->vertex[0].q = 1.0f;
+        body->vertex[1].color = sheet_rgba(128, 128, 128, sheet->state[3]);
+        body->vertex[1].q = 1.0f;
+        body->vertex[2].color = sheet_rgba(128, 128, 128, sheet->state[3]);
+        body->vertex[2].q = 1.0f;
+        body->vertex[3].color = sheet_rgba(128, 128, 128, sheet->state[3]);
+        body->vertex[3].q = 1.0f;
     }
     half_width = width * 0.5f;
     half_height = height * 0.5f;
