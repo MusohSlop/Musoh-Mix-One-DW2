@@ -18,6 +18,21 @@ typedef struct BriefingBuf {
 
 extern BriefingBuf *brbuf;
 
+typedef struct KyotenPos {
+    int x, z;
+} KyotenPos;
+
+typedef float BfVec4[4] __attribute__((aligned(16)));
+extern unsigned char field_wall_data[33][33];
+extern float bf_obj_dir[8];
+extern BfVec4 bf_light0, bf_light1, bf_light2;   /* briefing.c statics */
+extern float g_get_smallmap_height(int kind, float x, float z);
+extern void ScaleMatrix(float m[4][4], float *scale);
+extern void sceVu0RotMatrix(float m0[4][4], float m1[4][4], float *rot);
+extern void sceVu0TransMatrix(float m0[4][4], float m1[4][4], float *tv);
+extern void sceVu0NormalLightMatrix(float m[4][4], float *l0, float *l1, float *l2);
+extern void sceVu0MulMatrix(float m0[4][4], float m1[4][4], float m2[4][4]);
+
 extern int check_on_game(int side, int general);
 extern void SetCameraPos(float *position);
 extern void SetCameraInt(float *target);
