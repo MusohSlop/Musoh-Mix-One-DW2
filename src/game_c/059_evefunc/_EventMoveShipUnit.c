@@ -38,7 +38,7 @@ void _EventMoveShipUnit(void)
             obj->box[1][2] += v[2];
             ee_vu0_rotzyx_trans(obj->matrix, obj->rotation, obj->position);
             _sMotEveData.ship_angle[i] += 0.10471975803375244f;
-            _sMotEveData.ship_angle[i] = eve_normalize_angle(_sMotEveData.ship_angle[i]);
+            _sMotEveData.ship_angle[i] = eve_wrap_angle(_sMotEveData.ship_angle[i]);
         }
     }
 }
