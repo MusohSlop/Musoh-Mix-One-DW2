@@ -11,6 +11,12 @@ typedef struct MiniMapData {int toggle,enabled,size;unsigned char alpha;unsigned
 typedef struct MiniVertex {u64 rgbaq;u64 uv;unsigned short x,y;unsigned int z;} MiniVertex;
 typedef struct CompassGif {u64 tag[2];MiniVertex vertex[4];} CompassGif;
 typedef struct CompassPacket {unsigned char header[32];CompassGif gif;} CompassPacket;
+/* group map: 256 sprite packets after a 32-byte VIF/GIF header */
+typedef struct MapSprite {u64 texture,pad;MiniVertex v[4];} MapSprite;
+typedef struct MapBuffer {unsigned char header[32];MapSprite sprite[256];} MapBuffer;
+extern MapBuffer map_buff[2];
+extern u64 *gulClutData;
+#define MM_ALPHA(c,a) ((c)=((c)&0xffffffff00ffffffULL)|((u64)(a)<<24))
 #define MM_BUFFER (*(int*)0x70003ffc)
 extern MiniMapData mm_data;
 extern float mini_map_data[][4];
@@ -20,6 +26,7 @@ extern void ScaleMatrix(MiniMatrix*,MiniVector*);
 extern void sceVu0TransMatrix(MiniMatrix*,MiniMatrix*,MiniVector*);
 extern void sceVu0ApplyMatrix(MiniVector*,MiniMatrix*,MiniVector*);
 extern void sceVu0FTOI4Vector(MiniFixed*,MiniVector*);
+extern void set_minimap_group_map(float*,float*);
 extern void set_minimap_unit_map(float*,float);
 extern void set_minimap_unit_unit(float*,MiniMatrix*);
 extern void set_minimap_unit_compass(float);
