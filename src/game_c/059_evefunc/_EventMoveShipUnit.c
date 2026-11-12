@@ -14,7 +14,7 @@ void _EventMoveShipUnit(void)
             angle = _sMotEveData.ship_angle[i];
             prev = angle;
             angle -= 0.10471975803375244f;
-            angle = eve_normalize_angle(angle);
+            angle = eve_wrap_angle(angle);
             v[0] = -ee_vu0_sin(obj->rotation[1]);
             v[1] = 0.0f;
             scale = _sMotEveData.ship_scale[i];

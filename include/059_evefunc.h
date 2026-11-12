@@ -81,6 +81,44 @@ extern MeteorMger _sMeteorMger;
 extern u64 STAR01_TEX;
 void init_gourtex_tag(GourTex *tile, u64 texture, int mode);
 
+typedef struct EveObj {
+    unsigned char pad[48];
+    sceVu0FVECTOR position;           /* 0x30 */
+} EveObj;
+
+typedef struct EveFire {              /* argument of g_SetEffectFixFire and friends */
+    sceVu0FVECTOR position;
+    char *object[2];
+    int counter;
+} EveFire;
+
+typedef struct EvrobRef { unsigned char pad[4304]; char *object[2]; } EvrobRef;
+typedef struct EvrobInfo { unsigned char pad[12]; EvrobRef *ref; } EvrobInfo;
+typedef struct Evrob {
+    unsigned char pad[148];
+    EvrobInfo *info;                  /* 0x94 */
+    unsigned char pad98[280];
+    sceVu0FVECTOR position;           /* 0x1b0 */
+} Evrob;
+extern Evrob *EvrobLiveID[];
+
+void g_InitEvSandSmoke0(void);
+void g_InitEvSandSmoke1(void);
+void g_InitEventPolyFog(int a, int b);
+void g_InitEvBlast(void);
+void g_StopEvBlast(void);
+void g_InitStgEfctFire(void);
+void g_SetEffectFirePillarBlowUp(EveFire *fire, int type);
+void set_fire_ship(int index, int enable);
+void start_event_fire_tent(int id);
+void start_fire_gobject(int id);
+void g_SetEffectSyokuFire(float *position);
+void g_SetEffectFixFire(EveFire *fire);
+void g_SetEffectPaperSoldier(float *position);
+void _EventSetMeteor(short *pos, float *offset);
+void effect_hit(float *position, float *direction);
+void effect_hit_light(float *position, float *direction);
+
 extern MotEveData _sMotEveData;
 
 void set_light_vector(int index, float *vector);
@@ -97,6 +135,20 @@ static __inline__ float eve_normalize_angle(float angle)
         angle += 6.2831854820251465f;
     }
     return angle;
+}
+
+static __inline__ float eve_wrap_angle(float angle)
+{
+    float result;
+
+    if (angle > 3.1415927410125732f) {
+        result = angle - 6.2831854820251465f;
+    } else if (angle <= -3.1415927410125732f) {
+        result = angle + 6.2831854820251465f;
+    } else {
+        result = angle;
+    }
+    return result;
 }
 
 #endif
