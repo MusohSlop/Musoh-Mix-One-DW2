@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/063_evefcty/UpdateWind.bindings.json",
+ "functions": [
+  "0x2b3880"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0
+}

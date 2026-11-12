@@ -1,0 +1,54 @@
+#include "ee_macros.h"
+typedef unsigned int U;
+typedef unsigned long long U64;
+typedef unsigned int Q __attribute__((mode(TI)));
+typedef union Vector { Q value; float component[4]; } Vector;
+typedef struct VifHeader { U cycle,zero0,zero1,unpack; } VifHeader;
+typedef struct Part {
+ unsigned char list[0x10];
+ U dma[4];
+ U64 environmentTag[2];
+ U64 primitive,primitiveAddress,color,colorAddress,unknownRegister,unknownAddress;
+ U64 texture,textureAddress,alpha,alphaAddress;
+ unsigned char alphaEnvironment[0x900];
+ VifHeader colorHeader;
+ float colorRows[4][4];
+ U gifTag[4];
+ U pipeline[4];
+ VifHeader matrixHeader;
+ float matrix[16];
+ VifHeader transformHeader;
+ float transform[16];
+ VifHeader positionHeader;
+ float positionData[16];
+ Vector position;
+ unsigned short opacity,frame,kind,mode;
+ float size,speed,life;
+} Part;
+extern U64 PARTENVSET_TAG[2];
+extern int gGameMode;
+extern void SetAlphaEnv(void*,int,int,int,int);
+void set_vu1_part_obj(Part *part,const Vector *position,U64 color,unsigned short opacity,unsigned short kind){
+ part->colorHeader.cycle=0x01000404;
+ part->colorHeader.zero0=0;part->colorHeader.zero1=0;
+ part->colorHeader.unpack=0x6c05000c;
+ part->colorRows[0][0]=0.0f;part->colorRows[0][1]=0.0f;part->colorRows[0][2]=1.0f;part->colorRows[0][3]=0.0f;
+ part->colorRows[1][0]=0.0f;part->colorRows[1][1]=1.0f;part->colorRows[1][2]=1.0f;part->colorRows[1][3]=0.0f;
+ part->colorRows[2][0]=1.0f;part->colorRows[2][1]=0.0f;part->colorRows[2][2]=1.0f;part->colorRows[2][3]=0.0f;
+ part->colorRows[3][0]=1.0f;part->colorRows[3][1]=1.0f;part->colorRows[3][2]=1.0f;part->colorRows[3][3]=0.0f;
+ part->gifTag[3]=4;part->gifTag[2]=0x24242421;part->gifTag[1]=0x912a4000;part->gifTag[0]=0x8028;
+ part->pipeline[0]=0x03000014;part->pipeline[1]=0;part->pipeline[2]=0x020001f4;part->pipeline[3]=0;
+ part->matrixHeader.cycle=0x01000404;part->matrixHeader.zero0=0;part->matrixHeader.zero1=0;part->matrixHeader.unpack=0x6c040004;
+ part->transformHeader.cycle=0x01000404;part->transformHeader.zero0=0;part->transformHeader.zero1=0;part->transformHeader.unpack=0x6c040000;
+ part->positionHeader.cycle=0x01000404;part->positionHeader.zero0=0;part->positionHeader.zero1=0;part->positionHeader.unpack=0x6c040008;
+ part->dma[0]=0;part->dma[1]=0;part->dma[2]=0;part->dma[3]=0x5000000a;
+ part->environmentTag[0]=PARTENVSET_TAG[0];part->environmentTag[1]=PARTENVSET_TAG[1];
+ part->primitive=0x25c;part->primitiveAddress=0;part->color=color;part->colorAddress=7;
+ part->unknownRegister=0x61;part->unknownAddress=0x15;part->texture=0x51001;part->textureAddress=0x48;part->alpha=5;part->alphaAddress=9;
+ SetAlphaEnv(part->alphaEnvironment,1,128,128,1);
+ ee_copy16(&part->position,position);
+ part->opacity=opacity;part->frame=0;
+ if(kind>=10)part->kind=9;else part->kind=kind;
+ part->size=1.0f;part->speed=0.1f;part->life=10.0f;
+ if(gGameMode&2)part->mode=1;else part->mode=0;
+}

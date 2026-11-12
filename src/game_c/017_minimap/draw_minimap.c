@@ -1,0 +1,52 @@
+#include "017_minimap.h"
+void draw_minimap(void)
+{
+ float origin[2],step[2];
+ VifPacket *packet;
+ int side,i,j;
+ if(!mm_data.force&&(gGameMode&0x12)==2)return;
+ if(mm_data.toggle||mm_data.enabled){
+  float *data=mini_map_data[mm_data.size];
+  {float w=data[0]*0.0625f,h=data[1]*0.0625f,x=data[2]+1728.0f,y=data[3]+1940.0f;
+  origin[0]=x;origin[1]=y;step[0]=w;step[1]=h;}
+  set_minimap_group_map(origin,step);
+  set_minimap_group_unit(origin,step);
+  set_minimap_group_focus(origin,step);
+  set_minimap_unit_compass(0.0f);
+ }else set_minimap_unit();
+ packet=&gVif1Packet[MM_BUFFER];
+ sceVif1PkRef(packet,m_a_env_on[MM_BUFFER],10,0,0,0);
+ if(mm_data.toggle||mm_data.enabled)sceVif1PkRef(packet,&map_buff[MM_BUFFER],1794,0,0,0);
+ else{
+  sceVif1PkRef(packet,map_u_buff[MM_BUFFER],194,0,0,0);
+  sceVif1PkRef(packet,map_u_buff4[MM_BUFFER],226,0,0,0);
+ }
+ if(mm_data.toggle||mm_data.enabled){
+  for(side=0;side<2;side++){
+   GroupBuff *b=&group_buff[side][1];
+   for(i=0;i<254;i++,b++)if(b->visible)sceVif1PkRef(packet,b->packet+MM_BUFFER*96,6,0,0,0);
+  }
+  if(group_buff[0][0].visible)sceVif1PkRef(packet,group_buff[0][0].packet+MM_BUFFER*96,6,0,0,0);
+  if(group_buff[1][0].visible)sceVif1PkRef(packet,group_buff[1][0].packet+MM_BUFFER*96,6,0,0,0);
+  if(pgroup_buff.visible)
+   for(i=0;i<2;i++){unsigned char *q=&pgroup_buff.packet[i*96];sceVif1PkRef(packet,q+MM_BUFFER*192,6,0,0,0);}
+  for(i=0;i<2;i++)
+   for(side=0;side<8;side++)
+    for(j=0;j<3;j++)
+     if(focus_buff[i][side][j].active)sceVif1PkRef(packet,focus_buff[i][side][j].packet+MM_BUFFER*96,6,0,0,0);
+ }else{
+  for(i=0;i<324;i++){
+   UnitBuff *b=&unit_buff[i];
+   MiniUnit *u=b->unit;
+   if(u&&!u->dead&&!(field_wall_data[u->row*2+1][u->col*2+1]&4)&&b->visible)
+    sceVif1PkRef(packet,b->packet+MM_BUFFER*96,6,0,0,0);
+  }
+  for(i=0;i<8;i++){
+   UnitBuff *b=&player_buff_child[i];
+   if(!b->unit->dead&&b->visible)sceVif1PkRef(packet,b->packet+MM_BUFFER*96,6,0,0,0);
+  }
+  if(!player_buff.unit->dead&&player_buff.visible)
+   for(i=0;i<2;i++){unsigned char *q=&player_buff.packet[i*96];sceVif1PkRef(packet,q+MM_BUFFER*192,6,0,0,0);}
+ }
+ sceVif1PkRef(packet,&compass[MM_BUFFER],9,0,0,0);
+}

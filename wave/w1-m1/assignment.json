@@ -1,0 +1,197 @@
+{
+ "wave": 1,
+ "agent": "m1",
+ "lever": "macro unlock: every VU/COP2 sequence in these functions is covered by include/ee_macros.h (config/cop2_census.json fully_covered=true)",
+ "tus": [
+  "017_minimap.c",
+  "063_evefcty.c",
+  "035_particle.c",
+  "025_dispunit.c",
+  "098_feffect.cpp",
+  "177_ModelObj.cpp",
+  "043_miyalist.c",
+  "034_horse.c"
+ ],
+ "functions": [
+  {
+   "address": "0x2218b8",
+   "name": "init_minimap",
+   "size": 3748,
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x222760",
+   "name": "set_minimap_group_map",
+   "size": 724,
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x222ba8",
+   "name": "set_minimap_group_unit",
+   "size": 2176,
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x223428",
+   "name": "set_minimap_unit_map",
+   "size": 3156,
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x224248",
+   "name": "set_minimap_unit_unit",
+   "size": 2612,
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x224c80",
+   "name": "set_minimap_unit_compass",
+   "size": 844,
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x225468",
+   "name": "set_minimap_unit",
+   "size": 404,
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x2256f0",
+   "name": "draw_minimap",
+   "size": 1540,
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x2b2d00",
+   "name": "_SetDispPosAll",
+   "size": 684,
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b2fb0",
+   "name": "_SetDispPosAll2",
+   "size": 1168,
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b3880",
+   "name": "UpdateWind",
+   "size": 372,
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b39f8",
+   "name": "_SetAllSnowObjDir",
+   "size": 648,
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b3c80",
+   "name": "_SetAllStgEfctObjPos",
+   "size": 712,
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b43e8",
+   "name": "_InitThunder",
+   "size": 568,
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b4d90",
+   "name": "SetAllStgEfctObj",
+   "size": 508,
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b4f90",
+   "name": "g_InitStageEffectWeather",
+   "size": 376,
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b5718",
+   "name": "SetEvBlast",
+   "size": 524,
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x24c280",
+   "name": "set_vu1_part_obj",
+   "size": 604,
+   "tu": "035_particle.c"
+  },
+  {
+   "address": "0x24c4e0",
+   "name": "set_vu1_part_data",
+   "size": 1228,
+   "tu": "035_particle.c"
+  },
+  {
+   "address": "0x24d1b0",
+   "name": "converge_vu1_part_cont",
+   "size": 952,
+   "tu": "035_particle.c"
+  },
+  {
+   "address": "0x24d828",
+   "name": "set_conv_goal",
+   "size": 40,
+   "tu": "035_particle.c"
+  },
+  {
+   "address": "0x24d850",
+   "name": "init_converge_vu1_part",
+   "size": 356,
+   "tu": "035_particle.c"
+  },
+  {
+   "address": "0x2302f0",
+   "name": "set_draw_model",
+   "size": 444,
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x2304b0",
+   "name": "set_disp_model",
+   "size": 1188,
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x230b30",
+   "name": "SetDispHorse",
+   "size": 564,
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x2ce158",
+   "name": "AddStripSpr__9CEffect2DPUiUi",
+   "size": 1996,
+   "tu": "098_feffect.cpp"
+  },
+  {
+   "address": "0x2f4b80",
+   "name": "InitEnvelope__14CLightModelObj",
+   "size": 648,
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f5458",
+   "name": "AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+   "size": 884,
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x258f20",
+   "name": "draw_List_control",
+   "size": 1152,
+   "tu": "043_miyalist.c"
+  },
+  {
+   "address": "0x24ab48",
+   "name": "RideHorse",
+   "size": 388,
+   "tu": "034_horse.c"
+  }
+ ]
+}

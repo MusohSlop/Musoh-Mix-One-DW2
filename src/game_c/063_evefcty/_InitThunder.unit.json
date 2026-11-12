@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/063_evefcty/_InitThunder.bindings.json",
+ "functions": [
+  "0x2b43e8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 93
+}
