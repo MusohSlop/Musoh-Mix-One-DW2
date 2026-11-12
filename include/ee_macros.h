@@ -1,0 +1,323 @@
+#ifndef DW2_EE_MACROS_H
+#define DW2_EE_MACROS_H
+/*
+ * Shared EE / VU0 macro-mode primitives for the `exact-macro` tier (docs/PROCESS.md 2-3).
+ *
+ * This is the ONLY place inline assembly may appear in game sources. Each primitive models
+ * one instruction sequence that EE GCC 2.9 cannot produce from C (a VU0 macro-mode op, a
+ * COP2 move, a 128-bit load/store/copy in a fixed register). No primitive contains branches,
+ * NOPs, returns, .word or byte emission, and none is function-sized.
+ *
+ * Fixed registers: EE GCC 2.9 never allocates VU0 registers (VF/VI/Q/ACC), so those are
+ * always named explicitly. A fixed EE GPR appears only where the original .text uses that
+ * same GPR for that primitive at every occurrence in game code; the count is recorded with
+ * each primitive. "Occurrences" are matches of the primitive's emitted instruction sequence
+ * inside unmatched game_c/game_cpp functions of the original SLPM_620.05 .text
+ * (config/cop2_census.json -> ee_macros.<name>.occurrences, written by tools/cop2_census.py,
+ * which compiles the probe functions at the end of this file to obtain each sequence).
+ *
+ * The bodies are kept byte-for-byte equivalent (asm text, constraints, clobbers) to the
+ * SDK-assisted helpers whose matches they reproduce (artifacts/sdk_assisted/...); changing
+ * any constraint or clobber changes scheduling, so every edit must be followed by
+ * tools/rebuild_sdk_assisted.py and a review by root.
+ *
+ * Usage: sources are preprocessed with `cpp -P -undef -nostdinc -Iinclude` (tools/cc.py).
+ * These are reconstructions in the style of Sony libvu0 macros, not authenticated SDK source.
+ */
+
+typedef unsigned int ee_u128 __attribute__((mode(TI)));
+
+/* ------------------------------------------------------------------------------------------
+ * 128-bit copies through EE GPR t0 ($8)
+ *
+ * Evidence: in unmatched game code 408 of the 473 `lq` instructions load t0; 377 are
+ * `lq t0,X(rA)` immediately followed by `sq t0,Y(rB)`, and 22 more are `lq t0` / branch or
+ * call / `sq t0` in the delay slot. Exact C-only code never shows this: its 16 compiler-made
+ * `lq`s use a1/a2/a3/t4..t7/t0 as allocated (struct copies). The fixed t0 is therefore the
+ * copy macro's own register, as in an SDK macro, not an allocation fix.
+ * ------------------------------------------------------------------------------------------ */
+
+/* ee_copy16: aligned 16-byte copy as one indivisible pair.
+   Models: lq t0,0(src) ; sq t0,0(dst)   (377 adjacent occurrences; census total 399
+   including the 22 delay-slot cases, which ee_copy16_split models)
+   Source: artifacts/sdk_assisted/.../sdk_copy.h (unchanged body). */
+static __inline__ void ee_copy16(void *destination, const void *source)
+{
+    __asm__ volatile (
+        "lq $8, 0(%1)\n\t"
+        "sq $8, 0(%0)"
+        : : "r" (destination), "r" (source) : "$8", "memory");
+}
+
+/* ee_copy16_split: aligned 16-byte copy whose store is an ordinary compiler-visible TImode
+   store of t0, so GCC may place it in a branch/call delay slot.
+   Models: lq t0,0(src) ... sq t0,0(dst)   (22 occurrences with the sq in a delay slot:
+   GetView*, get_light_*, GetAmbient, init_charge*, init_sibuki, RideHorse, ...; all t0).
+   Only the load is asm; the register binding is the same t0 as ee_copy16.
+   Source: slot-B/registercopy/sdk_copy_asm_load_barrier_native_store.h (unchanged body). */
+static __inline__ void ee_copy16_split(void *destination, const void *source)
+{
+    register ee_u128 value __asm__("$8");
+    __asm__ volatile("lq %0, 0(%1)" : "=&r"(value) : "r"(source) : "memory");
+    *(ee_u128 *)destination = value;
+}
+
+/* ------------------------------------------------------------------------------------------
+ * VU0 macro-mode vector arithmetic (VF scratch registers are fixed by the original code)
+ * ------------------------------------------------------------------------------------------ */
+
+/* ee_vsub_xyzw: out = left - right, four lanes; in-place operands allowed.
+   Models: lqc2 vf4,0(l) ; lqc2 vf5,0(r) ; vsub.xyzw vf6,vf4,vf5 ; sqc2 vf6,0(out)
+   Evidence: 155 occurrences in unmatched game code. */
+static __inline__ void ee_vsub_xyzw(void *out, const void *left, const void *right)
+{
+    __asm__ volatile("lqc2 vf4, 0(%1)\n\tlqc2 vf5, 0(%2)\n\tvsub.xyzw vf6, vf4, vf5\n\tsqc2 vf6, 0(%0)"
+        : : "r"(out), "r"(left), "r"(right) : "memory");
+}
+
+/* ee_vadd_xyzw: out = left + right, four lanes; in-place operands allowed.
+   Models: lqc2 vf4,0(l) ; lqc2 vf5,0(r) ; vadd.xyzw vf6,vf4,vf5 ; sqc2 vf6,0(out)
+   Evidence: 153 occurrences. */
+static __inline__ void ee_vadd_xyzw(void *out, const void *left, const void *right)
+{
+    __asm__ volatile("lqc2 vf4, 0(%1)\n\tlqc2 vf5, 0(%2)\n\tvadd.xyzw vf6, vf4, vf5\n\tsqc2 vf6, 0(%0)"
+        : : "r"(out), "r"(left), "r"(right) : "memory");
+}
+
+/* ee_vadd_clamp02: out = clamp(left + right, 0, 2) per lane (VF0 = (0,0,0,1)).
+   Models: lqc2 vf4 ; lqc2 vf5 ; vadd.xyzw vf6,vf4,vf5 ; vadd.xyzw vf2,vf0,vf0 ;
+           vmaxx.xyzw vf6,vf6,vf0x ; vminiw.xyzw vf6,vf6,vf2w ; sqc2 vf6
+   Evidence: 5 occurrences (incdec_light_cof family), identical registers. */
+static __inline__ void ee_vadd_clamp02(void *out, const void *left, const void *right)
+{
+    __asm__ volatile(
+        "lqc2 vf4, 0(%1)\n\tlqc2 vf5, 0(%2)\n\t"
+        "vadd.xyzw vf6, vf4, vf5\n\tvadd.xyzw vf2, vf0, vf0\n\t"
+        "vmaxx.xyzw vf6, vf6, vf0\n\tvminiw.xyzw vf6, vf6, vf2\n\t"
+        "sqc2 vf6, 0(%0)"
+        : : "r"(out), "r"(left), "r"(right) : "memory");
+}
+
+/* ee_vscale_xyz: out.xyz = src.xyz * factor, out.w = src.w.
+   Models: lqc2 vf4,0(src) ; mfc1 t0,f ; qmtc2 t0,vf5 ; vmulx.xyz vf4,vf4,vf5x ; sqc2 vf4,0(out)
+   Evidence: 15 occurrences; every `qmtc2 rX,vf5` in game code (18/18) uses t0. */
+static __inline__ void ee_vscale_xyz(void *out, const void *source, float factor)
+{
+    __asm__ volatile("lqc2 vf4, 0(%1)\n\tmfc1 $8, %2\n\tqmtc2 $8, vf5\n\tvmulx.xyz vf4, vf4, vf5\n\tsqc2 vf4, 0(%0)"
+        : : "r"(out), "r"(source), "f"(factor) : "$8", "memory");
+}
+
+/* ee_vdot3: returns left.xyz . right.xyz as a float.
+   Models: lqc2 vf4 ; lqc2 vf5 ; vmul.xyz vf5,vf4,vf5 ; vaddy.x vf5,vf5,vf5y ;
+           vaddz.x vf5,vf5,vf5z ; qmfc2 t0,vf5 ; mtc1 t0,f
+   Evidence: 32 occurrences; every `qmfc2 rX,vf5` in game code (32/32) uses t0. */
+static __inline__ float ee_vdot3(const void *left, const void *right)
+{
+    float result;
+    __asm__ volatile("lqc2 vf4, 0(%1)\n\tlqc2 vf5, 0(%2)\n\tvmul.xyz vf5, vf4, vf5\n\tvaddy.x vf5, vf5, vf5\n\tvaddz.x vf5, vf5, vf5\n\tqmfc2 $8, vf5\n\tmtc1 $8, %0"
+        : "=f"(result) : "r"(left), "r"(right) : "$8", "memory");
+    return result;
+}
+
+/* ee_unit_matrix: store the 4x4 identity (VF0 = (0,0,0,1) rotated by VMR32).
+   Models: vsub.xyzw vf4,vf0,vf0 ; vadd.w vf4,vf4,vf0 ; vmr32.xyzw vf5,vf4 ;
+           vmr32.xyzw vf6,vf5 ; vmr32.xyzw vf7,vf6 ; sqc2 vf4,48 ; sqc2 vf5,32 ;
+           sqc2 vf6,16 ; sqc2 vf7,0
+   Evidence: 116 occurrences, identical registers and store order (sceVu0UnitMatrix shape). */
+static __inline__ void ee_unit_matrix(void *matrix)
+{
+    __asm__ volatile(
+        "vsub.xyzw vf4, vf0, vf0\n\t"
+        "vadd.w vf4, vf4, vf0\n\t"
+        "vmr32.xyzw vf5, vf4\n\t"
+        "vmr32.xyzw vf6, vf5\n\t"
+        "vmr32.xyzw vf7, vf6\n\t"
+        "sqc2 vf4, 48(%0)\n\t"
+        "sqc2 vf5, 32(%0)\n\t"
+        "sqc2 vf6, 16(%0)\n\t"
+        "sqc2 vf7, 0(%0)"
+        : : "r"(matrix) : "memory");
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Scalar helpers through COP1 <-> EE t1/t2 <-> VU0
+ * ------------------------------------------------------------------------------------------ */
+
+/* ee_vu0_sqrt: square root through VU0 Q.
+   Models: mfc1 t1,f ; qmtc2 t1,vf1 ; vsqrt Q,vf1x ; vwaitq ; cfc2 t1,$vi22 ; mtc1 t1,f
+   Evidence: 44 occurrences; `cfc2 rX,$vi22` (read Q) uses t1 at all 83 game-code sites.
+   (Distance code has 41 more VSQRTs on vf4 inside longer sequences; not covered here.)
+   Toolchain note: the original encodes `vsqrt Q,vf1x` as 0x4a2103bd (bit 21 set). Only the
+   990721 and 2.10-ee-001003 assemblers emit that; the 991111/991111a/991111-01 assemblers emit
+   0x4a0103bd, so a unit using this primitive needs one of the former (990721 also inserts a
+   NOP after CFC2). No SDK-assisted MATCH uses this primitive yet: evidence-only, unverified. */
+static __inline__ float ee_vu0_sqrt(float value)
+{
+    float result;
+    __asm__ volatile("mfc1 $9, %1\n\tqmtc2 $9, vf1\n\tvsqrt Q, vf1x\n\tvwaitq\n\tcfc2 $9, $22\n\tmtc1 $9, %0"
+        : "=f"(result) : "f"(value) : "$9");
+    return result;
+}
+
+/* ee_fabs_mask: |value| by clearing the IEEE sign bit in EE registers.
+   Models: mfc1 t2,f ; lui t1,0x7fff ; ori t1,t1,0xffff ; and t2,t2,t1 ; mtc1 t2,f
+   Evidence: 138 occurrences in game code, all t1/t2 (the 20 compiler-made 0x7fffffff
+   masks in library code use v0/v1/a0/s2). Exact C-only code has none. */
+static __inline__ float ee_fabs_mask(float value)
+{
+    float result;
+    __asm__ volatile("mfc1 $10, %1\n\tlui $9, 0x7fff\n\tori $9, $9, 0xffff\n\tand $10, $10, $9\n\tmtc1 $10, %0"
+        : "=f"(result) : "f"(value) : "$9", "$10");
+    return result;
+}
+
+/* ------------------------------------------------------------------------------------------
+ * Calls into the resident VU0 microprogram (VU0_MPG_Start, loaded by InitVU; constants in
+ * VF21..31 set by init_vu0_regs). VCALLMS is a single COP2 macro instruction; QMFC2.I waits
+ * for the microprogram. The routines are the game's own and are not reimplemented here.
+ * All VU scratch state is outside the EE compiler's allocator. t1 is the transfer register:
+ * in game code all 437 `qmfc2.i rX,vf1`, all 464 `qmtc2 rX,vf1` and all 85 `qmtc2 rX,vf2` use t1.
+ * ------------------------------------------------------------------------------------------ */
+
+/* ee_vu0_sin: Models: mfc1 t1,f ; qmtc2 t1,vf1 ; vcallms 0x0 ; qmfc2.i t1,vf1 ; mtc1 t1,f
+   Evidence: 63 occurrences, always t1. Entry 0x0 -> SIN_PROC. */
+static __inline__ float ee_vu0_sin(float angle)
+{
+    float result;
+    __asm__ volatile(
+        "mfc1 $9, %1\n\tqmtc2 $9, vf1\n\t"
+        "vcallms 0x0\n\tqmfc2.i $9, vf1\n\tmtc1 $9, %0"
+        : "=f"(result) : "f"(angle) : "$9", "memory");
+    return result;
+}
+
+/* ee_vu0_cos: Models: mfc1 t1,f ; qmtc2 t1,vf1 ; vcallms 0x10 ; qmfc2.i t1,vf1 ; mtc1 t1,f
+   Evidence: 59 occurrences, always t1. Entry 0x10 -> COS_PROC. */
+static __inline__ float ee_vu0_cos(float angle)
+{
+    float result;
+    __asm__ volatile(
+        "mfc1 $9, %1\n\tqmtc2 $9, vf1\n\t"
+        "vcallms 0x10\n\tqmfc2.i $9, vf1\n\tmtc1 $9, %0"
+        : "=f"(result) : "f"(angle) : "$9", "memory");
+    return result;
+}
+
+/* ee_vu0_sincos: Models: mfc1 t1,f ; qmtc2 t1,vf1 ; vcallms 0x20 ; qmfc2.i t1,vf1 ;
+   mtc1 t1,fs ; qmfc2 t1,vf2 ; mtc1 t1,fc
+   Evidence: 41 occurrences, always t1. Entry 0x20 -> SIN_COS_PROC (sin in VF1.x, cos in VF2.x). */
+static __inline__ void ee_vu0_sincos(float angle, float *sine, float *cosine)
+{
+    float s, c;
+    __asm__ volatile(
+        "mfc1 $9, %2\n\tqmtc2 $9, vf1\n\t"
+        "vcallms 0x20\n\tqmfc2.i $9, vf1\n\tmtc1 $9, %0\n\t"
+        "qmfc2 $9, vf2\n\tmtc1 $9, %1"
+        : "=f"(s), "=f"(c) : "f"(angle) : "$9", "memory");
+    *sine = s; *cosine = c;
+}
+
+/* ee_vu0_atan2: Models: mfc1 t1,y ; qmtc2 t1,vf1 ; mfc1 t1,x ; qmtc2 t1,vf2 ; vcallms 0x30 ;
+   qmfc2.i t1,vf1 ; mtc1 t1,f
+   Evidence: 83 occurrences, always t1. Entry 0x30 -> ATAN2_PROC. */
+static __inline__ float ee_vu0_atan2(float y, float x)
+{
+    float angle;
+    __asm__ volatile(
+        "mfc1 $9, %1\n\tqmtc2 $9, vf1\n\t"
+        "mfc1 $9, %2\n\tqmtc2 $9, vf2\n\t"
+        "vcallms 0x30\n\tqmfc2.i $9, vf1\n\tmtc1 $9, %0"
+        : "=f"(angle) : "f"(y), "f"(x) : "$9", "memory");
+    return angle;
+}
+
+/* ee_vu0_rotzyx_trans: matrix = T(translation) * Rz*Ry*Rx(angles) via resident routine 0x50.
+   Models: lqc2 vf1,0(angles) ; lqc2 vf2,0(trans) ; vcallms 0x50 ; qmfc2.i t1,vf1 ;
+           sqc2 vf16,0 ; sqc2 vf17,16 ; sqc2 vf18,32 ; sqc2 vf19,48
+   Evidence: 16 occurrences, identical registers. */
+static __inline__ void ee_vu0_rotzyx_trans(void *matrix, const void *angles, const void *translation)
+{
+    __asm__ volatile(
+        "lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\t"
+        "vcallms 0x50\n\tqmfc2.i $9, vf1\n\t"
+        "sqc2 vf16, 0(%0)\n\tsqc2 vf17, 16(%0)\n\t"
+        "sqc2 vf18, 32(%0)\n\tsqc2 vf19, 48(%0)"
+        : : "r"(matrix), "r"(angles), "r"(translation) : "$9", "memory");
+}
+
+/* ee_vu0_rot_matrix_{x,y,z}: dst = R_axis(angle) * src via resident ROT_MATRIX_X/Y/Z.
+   Models: lqc2 vf16..vf19,0..48(src) ; mfc1 t1,f ; qmtc2 t1,vf1 ; vcallms 0x60|0x70|0x80 ;
+           qmfc2.i t1,vf1 ; sqc2 vf16..vf19,0..48(dst)
+   Evidence: 174 occurrences over the three entries, identical registers. */
+#define EE_VU0_AXIS_ROTATOR(NAME, ENTRY) \
+static __inline__ void NAME(void *dst, const void *src, float angle) { \
+    __asm__ volatile( \
+        "lqc2 vf16,0(%1)\n\tlqc2 vf17,16(%1)\n\t" \
+        "lqc2 vf18,32(%1)\n\tlqc2 vf19,48(%1)\n\t" \
+        "mfc1 $9,%2\n\tqmtc2 $9,vf1\n\tvcallms " ENTRY "\n\t" \
+        "qmfc2.i $9,vf1\n\t" \
+        "sqc2 vf16,0(%0)\n\tsqc2 vf17,16(%0)\n\t" \
+        "sqc2 vf18,32(%0)\n\tsqc2 vf19,48(%0)" \
+        : : "r"(dst), "r"(src), "f"(angle) : "$9", "memory"); \
+}
+EE_VU0_AXIS_ROTATOR(ee_vu0_rot_matrix_x, "0x60")
+EE_VU0_AXIS_ROTATOR(ee_vu0_rot_matrix_y, "0x70")
+EE_VU0_AXIS_ROTATOR(ee_vu0_rot_matrix_z, "0x80")
+#undef EE_VU0_AXIS_ROTATOR
+
+/* ------------------------------------------------------------------------------------------
+ * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
+ * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
+ * sdk_copy16 defaults to the indivisible form; units whose original helper was the
+ * asm-load/native-store form are built with -Dsdk_copy16=ee_copy16_split.
+ * ------------------------------------------------------------------------------------------ */
+#ifndef EE_NO_LEGACY_SDK_NAMES
+#ifndef sdk_copy16
+#define sdk_copy16 ee_copy16
+#endif
+#define sdk_sub_vector ee_vsub_xyzw
+#define sdk_add_vector ee_vadd_xyzw
+#define sdk_add_clamp02_vector ee_vadd_clamp02
+#define sdk_scale_xyz ee_vscale_xyz
+#define sdk_dot3 ee_vdot3
+#define sdk_unit_matrix ee_unit_matrix
+#define sdk_identity_matrix ee_unit_matrix
+#define sdk_sqrt ee_vu0_sqrt
+#define sdk_abs ee_fabs_mask
+#define sdk_sin_micro ee_vu0_sin
+#define sdk_cos_micro ee_vu0_cos
+#define sdk_sincos_micro ee_vu0_sincos
+#define sdk_atan2_micro ee_vu0_atan2
+#define sdk_rotzyx_trans_micro ee_vu0_rotzyx_trans
+#define sdk_rotate_matrix_x_micro ee_vu0_rot_matrix_x
+#define sdk_rotate_matrix_y_micro ee_vu0_rot_matrix_y
+#define sdk_rotate_matrix_z_micro ee_vu0_rot_matrix_z
+#endif
+
+/* ------------------------------------------------------------------------------------------
+ * Probe functions: tools/cop2_census.py compiles this header with -DEE_MACROS_PROBE and
+ * reads each primitive's emitted instruction sequence back to mark census coverage.
+ * Never defined in game builds.
+ * ------------------------------------------------------------------------------------------ */
+#ifdef EE_MACROS_PROBE
+void ee_probe_copy16(void *d, const void *s) { ee_copy16(d, s); }
+void ee_probe_copy16_split(void *d, const void *s) { ee_copy16_split(d, s); }
+void ee_probe_vsub_xyzw(void *o, const void *l, const void *r) { ee_vsub_xyzw(o, l, r); }
+void ee_probe_vadd_xyzw(void *o, const void *l, const void *r) { ee_vadd_xyzw(o, l, r); }
+void ee_probe_vadd_clamp02(void *o, const void *l, const void *r) { ee_vadd_clamp02(o, l, r); }
+void ee_probe_vscale_xyz(void *o, const void *s, float f) { ee_vscale_xyz(o, s, f); }
+float ee_probe_vdot3(const void *l, const void *r) { return ee_vdot3(l, r); }
+void ee_probe_unit_matrix(void *m) { ee_unit_matrix(m); }
+float ee_probe_vu0_sqrt(float v) { return ee_vu0_sqrt(v); }
+float ee_probe_fabs_mask(float v) { return ee_fabs_mask(v); }
+float ee_probe_vu0_sin(float a) { return ee_vu0_sin(a); }
+float ee_probe_vu0_cos(float a) { return ee_vu0_cos(a); }
+void ee_probe_vu0_sincos(float a, float *s, float *c) { ee_vu0_sincos(a, s, c); }
+float ee_probe_vu0_atan2(float y, float x) { return ee_vu0_atan2(y, x); }
+void ee_probe_vu0_rotzyx_trans(void *m, const void *a, const void *t) { ee_vu0_rotzyx_trans(m, a, t); }
+void ee_probe_vu0_rot_matrix_x(void *d, const void *s, float a) { ee_vu0_rot_matrix_x(d, s, a); }
+void ee_probe_vu0_rot_matrix_y(void *d, const void *s, float a) { ee_vu0_rot_matrix_y(d, s, a); }
+void ee_probe_vu0_rot_matrix_z(void *d, const void *s, float a) { ee_vu0_rot_matrix_z(d, s, a); }
+#endif
+
+#endif /* DW2_EE_MACROS_H */

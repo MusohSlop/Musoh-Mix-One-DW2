@@ -58,7 +58,9 @@ local git only, backups to Drive.
 Changed:
 - Inline asm is allowed **only** through `include/ee_macros.h`: one macro per instruction sequence
   the compiler cannot produce from C. No per-function asm blocks, no `.word`, no register pinning
-  to fix allocation. Root reviews every addition to that header.
+  to fix allocation. Root reviews every addition to that header. Inside a VU0 macro, `vnop`/`vwaitq`
+  pipeline waits are part of the modelled sequence when the original has them at every occurrence
+  of that sequence; a fixed EE register is allowed only with the same every-occurrence evidence.
 - Work is owned by original source file, not by address band.
 - Attempt limits are counted in compile/diff iterations (8 per function per wave), not minutes.
 - Prose claims files are replaced by a machine-readable ledger written by the verifier.
