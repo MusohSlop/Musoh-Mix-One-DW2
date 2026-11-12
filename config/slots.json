@@ -224,12 +224,14 @@
           "symbols": "Fresh E-authorized g_EventInitCinemaScope and g_EventMoveShip."
         }
       ]
+    },
+    "G": {
+      "agent_task": "parked_range",
+      "start_inclusive": "0x2c0000",
+      "end_exclusive": "0x2e0000",
+      "excluded_ranges": [],
+      "selection": "Former parked range (Initial A short pool screened; capped/native-vector/medium reconstruction remains.) assigned to slot G after checkpoint 074. Historical exact/tried claims of other slots in this range stay excluded."
     }
-  },
-  "parked_range": {
-    "start_inclusive": "0x2c0000",
-    "end_exclusive": "0x2e0000",
-    "reason": "Initial A short pool screened; capped/native-vector/medium reconstruction remains."
   },
   "temporary_tools_owner": "Shared checker integrated by root after regression; coordinate any further checker changes."
 }
