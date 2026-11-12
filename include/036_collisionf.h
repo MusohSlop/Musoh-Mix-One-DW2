@@ -26,9 +26,19 @@ typedef struct CollisionNode {
 } CollisionNode;
 
 /* Field object (fobj) polygon soup, as linked in fieldObj cells. */
+typedef struct CPolygon {
+    CVector plane;              /* 0x00: normal xyz, offset w */
+    unsigned int count;         /* 0x10: 3 or 4 vertices */
+    unsigned short vertex[4];   /* 0x14 */
+    unsigned int reserved;      /* 0x1c */
+} CPolygon;
+
+/* Polygon block (fobcon.c PolyBlock). */
 typedef struct FobjPolygon {
     void *previous;
     struct FobjPolygon *next;
+    CPolygon *polygons;         /* 0x08 */
+    unsigned short id, count;   /* 0x0c, 0x0e */
 } FobjPolygon;
 
 typedef struct FobjNode {
@@ -75,6 +85,8 @@ extern int DetectULineBlock(const float *start, const float *end, const float *d
                             int x, int z, void *block);
 
 extern void sceVu0ScaleVector(CVector *out, const CVector *in, float scale);
+extern int CalcCrossPoint(CVector *result, const CVector *start, const CVector *direction,
+                          const CVector *normal, float distance);
 extern void sceVu0OuterProduct(CVector *out, const CVector *a, const CVector *b);
 extern void sceVu0DivVector(float *out, const float *in, float divisor);
 extern void sceVu0Normalize(float *out, const float *in);
