@@ -1,0 +1,103 @@
+#include "ee_macros.h"
+#include "026_unitalgo.h"
+
+static __inline__ void reset_unit_attack(Unit *u)
+{
+    u->mode = 1;
+    u->target = 9;
+    u->attack = 4;
+    u->range = 1000000.0f;
+    u->face = 0.0f;
+}
+
+void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
+{
+    int ei = group_info[enemy][g->target].unit_index;
+    int e, i, found;
+    Unit *p, *t;
+    float center[4];
+    float angle;
+    float heading;
+
+    if (u->index == units->leader) {
+        if (ei >= 145 || !check_contact_group(g, g->target, 1)) {
+            g->mode = 1;
+            reset_unit_attack(u);
+            center[0] = u->pos[0];
+            heading = u->desiredHeading;
+            center[1] = u->pos[2];
+            set_formation_target(units, center, heading,
+                                 units->unit[0].kind == 2 || units->unit[0].kind == 3);
+            return;
+        }
+    }
+    if (ei == 145) {
+        reset_unit_attack(u);
+        return;
+    }
+    if (u->enemy == 145) u->enemy = ei;
+    e = u->enemy;
+    found = 0;
+    for (i = 0, p = unit_group[e].unit; i < 9; p++, i++) {
+        if (check_contact_unit(g, u, units, p)) {
+            u->target = i;
+            found = 1;
+            u->enemy = e;
+            break;
+        }
+    }
+    if (found) {
+        if (units->data[18] != 4) {
+            Unit *f = &unit_group[u->enemy].unit[u->target];
+            move_to_target_org(u, f->pos, f->speed);
+        }
+        if (u->index == units->leader) g->mode = 2;
+        u->mode = 3;
+        u->wait = 0;
+        u->aflags &= 0xfe;
+        return;
+    }
+    u->enemy = ei;
+    switch (check_near_unit(u, units, ei)) {
+    case 0:
+        if (units->data[18] == 4) return;
+        t = &unit_group[ei].unit[u->target];
+        if (u->kind != 2 && u->kind != 3) {
+            if (u->attack < 3 || (u->index && u->action == 6)) u->order |= 0x14000;
+            else u->order |= 0x4000;
+        } else if (u->attack < 2) {
+            u->order |= 0x14000;
+        } else {
+            u->order |= 0x4000;
+        }
+        if (!get_direction(&angle, u->pos, t->pos)) {
+            u->aflags |= 0x80;
+            u->face = angle;
+        }
+        shift_move_90_same_dir(u);
+        return;
+    case 1:
+    case 2:
+        if (units->data[18] == 4) return;
+        {
+            float *tpos = unit_group[ei].unit[u->target].pos;
+            int tspeed = unit_group[ei].unit[u->target].speed;
+            float a2;
+            if (u->motion >= 128) return;
+            u->order |= 0x4000;
+            if (!get_direction(&a2, u->pos, tpos)) {
+                u->aflags |= 0x80;
+                u->face = a2;
+            }
+            move_to_target_org(u, tpos, tspeed);
+        }
+        return;
+    case 3:
+        if (units->data[18] == 4) return;
+        {
+            Unit *c = &unit_group[ei].unit[u->target];
+            move_to_target_org(u, c->pos, c->speed);
+        }
+        return;
+    }
+}

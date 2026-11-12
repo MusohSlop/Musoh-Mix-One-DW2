@@ -23,24 +23,34 @@ typedef struct {
     float dst[2];               /* 0x00: formation target x,z (leader: heading) */
     unsigned char cell[2];      /* 0x08: 5000-unit map cell */
     unsigned char block[2];     /* 0x0a: 1000-unit block */
-    char pad0c[9];
+    char pad0c[8];
+    unsigned char index;        /* 0x14: slot in its group */
     unsigned char side;         /* 0x15 */
     unsigned char kind;         /* 0x16 */
-    char pad17;
-    unsigned char killer;       /* 0x18 */
-    unsigned char enemy;        /* 0x19 */
+    unsigned char action;       /* 0x17 */
+    unsigned char target;       /* 0x18: unit slot inside the enemy group */
+    unsigned char enemy;        /* 0x19: enemy group */
     unsigned char mode;         /* 0x1a */
     char pad1b;
     unsigned char dead;         /* 0x1c */
     unsigned char visible;      /* 0x1d */
-    char pad1e[0x2a];
+    char pad1e[2];
+    unsigned char attack;       /* 0x20 */
+    unsigned char aflags;       /* 0x21 */
+    char pad22[0x10];
+    short wait;                 /* 0x32 */
+    char pad34[8];
+    float range;                /* 0x3c */
+    float face;                 /* 0x40 */
+    char pad44[4];
     int value;                  /* 0x48 */
     unsigned char speed;        /* 0x4c */
     char pad4d[0x27];
     U32 *status;                /* 0x74 */
     char pad78[0x10];
     Mount *mount;               /* 0x88 */
-    char pad8c[8];
+    short motion;               /* 0x8c */
+    char pad8e[6];
     float desiredHeading;       /* 0x94 */
     char pad98[8];
     float wx, wy, wz;           /* 0xa0 */
@@ -48,7 +58,9 @@ typedef struct {
     float pos[4];               /* 0x1a0 */
     char pad1b0[0x30];
     unsigned char active;       /* 0x1e0 */
-    char pad1e1[11];
+    char pad1e1[3];
+    U32 order;                  /* 0x1e4 */
+    char pad1e8[4];
     short moveX, moveZ;         /* 0x1ec, 0x1ee */
     char pad1f0[0x0c];
     UnitExtra *extra;           /* 0x1fc */
@@ -60,7 +72,11 @@ typedef struct {
     unsigned char side;         /* 0x14d0 */
     unsigned char leader;       /* 0x14d1 */
     short index;                /* 0x14d2: group_info[side][index] */
-} Units;
+    char pad14d4[8];
+    unsigned char *data;        /* 0x14dc */
+} Units;                        /* 0x14e0 */
+
+extern Units *unit_group;
 
 typedef struct {
     float px, pz;               /* 0x00: current position */
@@ -119,6 +135,9 @@ extern int check_contact_group(Group *, int, int);
 extern int check_influence(Group *, EnemyCheck *, int);
 extern int get_move_target(Group *, float *, int);
 extern int get_direction(float *, float *, float *);
+int check_contact_unit(Group *, Unit *, Units *, Unit *);
+extern int check_near_unit(Unit *, Units *, int);
+extern void shift_move_90_same_dir(Unit *);
 
 /* Heading wrap written as a statement macro: SRC is evaluated again for the lower bound. */
 #define WRAP_ANGLE(dst, src) \
