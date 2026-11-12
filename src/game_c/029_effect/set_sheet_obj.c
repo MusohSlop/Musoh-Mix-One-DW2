@@ -1,12 +1,6 @@
 #include "ee_macros.h"
 #include "029_effect.h"
 
-static __inline__ void sheet_rgba(SheetVertex *vertex, u16 r, u16 g, u16 b, u16 a)
-{
-    vertex->color = r | (g << 8) | (b << 16) | (a << 24);
-    vertex->q = 1.0f;
-}
-
 void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha, float width, float height)
 {
     unsigned int i;
@@ -37,10 +31,14 @@ void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha,
         } else {
             packet->prim = 588;
         }
-        sheet_rgba(&packet->vertex[0], 128, 128, 128, sheet->state[3]);
-        sheet_rgba(&packet->vertex[1], 128, 128, 128, sheet->state[3]);
-        sheet_rgba(&packet->vertex[2], 128, 128, 128, sheet->state[3]);
-        sheet_rgba(&packet->vertex[3], 128, 128, 128, sheet->state[3]);
+        packet->vertex[0].color = sheet_rgba(128, 128, 128, sheet->state[3]);
+        packet->vertex[0].q = 1.0f;
+        packet->vertex[1].color = sheet_rgba(128, 128, 128, sheet->state[3]);
+        packet->vertex[1].q = 1.0f;
+        packet->vertex[2].color = sheet_rgba(128, 128, 128, sheet->state[3]);
+        packet->vertex[2].q = 1.0f;
+        packet->vertex[3].color = sheet_rgba(128, 128, 128, sheet->state[3]);
+        packet->vertex[3].q = 1.0f;
     }
     half_width = width * 0.5f;
     half_height = height * 0.5f;

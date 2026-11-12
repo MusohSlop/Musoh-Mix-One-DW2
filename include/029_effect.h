@@ -49,7 +49,8 @@ typedef struct Sheet {                /* 624 bytes */
     unsigned char extra2[32];         /* 0x230 */
     float phase;                      /* 0x250 */
     float length;                     /* 0x254 */
-    unsigned char extra3[8];          /* 0x258 */
+    float speed;                      /* 0x258 */
+    unsigned char extra3[4];          /* 0x25c */
     void (*update)(struct Sheet *);   /* 0x260 */
     void (*draw)(struct Sheet *);     /* 0x264 */
     unsigned char tail[8];
@@ -79,6 +80,12 @@ void draw_sheet(Sheet *sheet);
 void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha, float width, float height);
 void set_piyo(Sheet *sheet);
 void set_hit(Sheet *sheet);
+
+/* GS RGBA word from 8-bit components (expanded in place). */
+static __inline__ u32 sheet_rgba(u16 r, u16 g, u16 b, u16 a)
+{
+    return r | (g << 8) | (b << 16) | (a << 24);
+}
 
 /* SetThunderPos is an inline function of effect.c: set_thunder carries an inlined copy. */
 static __inline__ void thunder_pos(Sheet *sheet)
