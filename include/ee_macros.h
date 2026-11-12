@@ -273,6 +273,24 @@ EE_VU0_AXIS_ROTATOR(ee_vu0_rot_matrix_z, "0x80")
  * ------------------------------------------------------------------------------------------ */
 #ifndef EE_NO_LEGACY_SDK_NAMES
 #ifndef sdk_copy16
+/* ------------------------------------------------------------------------------------------
+ * Statement-macro forms (root review, wave 1 request from m4).
+ * Same asm text, operands and clobbers as the inline primitives above. GCC 2.9 cross-jumping
+ * compares ASM_OPERANDS including their source line, so identical tails expanded from one
+ * inline function in two branches are merged into one copy. The original keeps both copies
+ * (CollisionDetectCobj 0x24f050/0x24f07c, GetHeight around 0x251340/0x25137c), i.e. its
+ * asm came from call-site macro expansions. Use these forms only where the original shows
+ * such duplicated tails; otherwise use the inline functions.
+ * ------------------------------------------------------------------------------------------ */
+#define EE_VSUB_XYZW(out, left, right) \
+    __asm__ volatile("lqc2 vf4, 0(%1)\n\tlqc2 vf5, 0(%2)\n\tvsub.xyzw vf6, vf4, vf5\n\tsqc2 vf6, 0(%0)" \
+        : : "r"(out), "r"(left), "r"(right) : "memory")
+#define EE_VADD_XYZW(out, left, right) \
+    __asm__ volatile("lqc2 vf4, 0(%1)\n\tlqc2 vf5, 0(%2)\n\tvadd.xyzw vf6, vf4, vf5\n\tsqc2 vf6, 0(%0)" \
+        : : "r"(out), "r"(left), "r"(right) : "memory")
+#define EE_COPY16(destination, source) \
+    __asm__ volatile("lq $8, 0(%1)\n\tsq $8, 0(%0)" : : "r"(destination), "r"(source) : "$8", "memory")
+
 #define sdk_copy16 ee_copy16
 #endif
 #define sdk_sub_vector ee_vsub_xyzw
