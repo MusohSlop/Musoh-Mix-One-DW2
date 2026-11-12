@@ -18,9 +18,9 @@ void _EventLightReflect(void)
         count = ++_sMotEveData.light_count;
         if (count < 18) {
             t = count;
-            t /= 20.0f;
+            t = ee_div_s(t, 20.0f);
         } else {
-            t = ee_vu0_sin(((count - 18) % 90 * 4 - 180) * 3.1415927410125732f / 180.0f);
+            t = ee_vu0_sin(ee_div_s(((count - 18) % 90 * 4 - 180) * 3.1415927410125732f, 180.0f));
             t *= 0.25f;
             t += 1.149999976158142f;
         }
@@ -30,7 +30,7 @@ void _EventLightReflect(void)
         v[3] = _sMotEveData.light_color[2];
         set_light_color(2, v);
         if (count < 18) {
-            x = t / 1.5f + _sMotEveData.light_base;
+            x = ee_div_s(t, 1.5f) + _sMotEveData.light_base;
         } else {
             x = _sMotEveData.light_base + 0.5999999642372131f;
         }
