@@ -95,6 +95,18 @@ extern ColliObj *CollisionDetectCobjCameraTrans(VuVector hit, VuVector normal, V
 
 /* Written asynchronously by main_callback (0x201b38), hence volatile. */
 extern volatile unsigned long long pad_data;
+extern float MAX_XZANG;
+extern float MAX_YZANG;
+
+/* Wrap an angle into [-pi, pi]. */
+static __inline__ float wrap_angle(float a)
+{
+    if (a > 3.1415927f)
+        a -= 6.2831855f;
+    else if (a < -3.1415927f)
+        a += 6.2831855f;
+    return a;
+}
 
 /* Look-at point 300 units along the rotated view axis (body of View_rt2atp, also expanded
    inline by AngMovOfView). */

@@ -1,14 +1,5 @@
 #include "004_view.h"
 
-static __inline__ float wrap_angle(float a)
-{
-    if (a > 3.1415927f)
-        a -= 6.2831855f;
-    else if (a < -3.1415927f)
-        a += 6.2831855f;
-    return a;
-}
-
 void AngMovOfView(void)
 {
     View *view = &GameView;
