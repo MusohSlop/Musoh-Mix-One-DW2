@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/021_frame/revise_angle.bindings.json",
+ "functions": [
+  "0x22a0a0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 14
+}
