@@ -73,6 +73,9 @@ extern int gGameMode;
 extern void SetViewAttackPoint(View *view, VuVector target, VuVector dir);
 extern void SetViewOneShot(View *view, VuVector target, VuVector dir, float angle, float dist);
 extern int rand(void);
+extern void sceVu0Normalize(VuVector v0, VuVector v1);
+extern float get_height2(VuVector pos, VuVector normal, int **ground, int mode);
+extern void PushOfViewData(void);
 extern float DistVector3D(VuVector a, VuVector b);
 
 /* Collision object returned by the camera collision tests (fields used here only). */
