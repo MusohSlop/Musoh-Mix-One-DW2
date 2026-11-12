@@ -22,7 +22,7 @@ int MMcFormat(int step)
             if (CardResult(card) >= 0) {
                 Mc2Data.state = 3;
             } else {
-                Mc2Data.message = 8;
+                Mc2Data.message2 = 8;
                 MusouMCardKPuts();
             }
             return PlainResult();

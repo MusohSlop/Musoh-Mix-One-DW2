@@ -82,6 +82,16 @@ extern void *memset(void *dst, int c, unsigned int n);
 extern char *strcpy(char *dst, const char *src);
 extern int sprintf(char *buf, const char *fmt, ...);
 
+/* sceMcGetDir table entries (mc_file) and the save file names checked against it */
+typedef struct {
+    unsigned char prefix[16];
+    int size;
+    unsigned char pad[12];
+    char name[32];
+} MC_FILE;
+extern MC_FILE mc_file[5];
+extern char *fchkname[5];
+
 /* icon.sys image */
 typedef unsigned long long MC_Q;
 typedef struct { MC_Q v[8]; } MC_BG;
@@ -103,7 +113,7 @@ extern MC_LIGHT icon_dir, icon_light;
 extern MC_AMBIENT icon_ambient;
 extern void InpYNClose(void);
 extern const char *mcmsg[2][26];
-extern void KPutsFade(unsigned int handle, int mode, int frames);
+extern void KPutsFade(int handle, int mode, int frames);
 extern void KPutsPlAnimeSet(unsigned int handle, int anime, int frames);
 extern void KPutsStandard(void);
 extern void KWindowSize(int w, int h);
@@ -129,6 +139,17 @@ extern int Mc2ExtGameLoadClose(int phase);
 extern int MMcOpenSub(int which);
 extern int Mc2GetInfo(int phase);
 extern int MMcCardChkSub(int kind, int result);
+extern int CalcMcSize(void);
+extern void MusouLoadPMake(int mode);
+extern int wait_vsync(void);
+extern void KPutsClear(void);
+extern void KWindowFCol(int col);
+extern void KPutsVifTrans(void);
+extern void KPutsCaution(int handle, int on);
+extern int InpYNRet(void);
+extern void InpYnReset(void);
+extern void InpYN2Wait(const char *text, int x, int y, int mode);
+extern void InpYNVifTrans(int frame);
 extern int Mc2GetMcType(void);
 extern int Mc2GetMcFreeTrue(void);
 extern int Mc2Sync(void);
@@ -157,6 +178,20 @@ static __inline__ int GetMemoryCardResult(MC2DATA *card)
     case 0:
     case 2:
         return card->result;
+    }
+    return Mc2Data.result;
+}
+
+/* Mc2GetMcResult body, inlined. */
+static __inline__ int McResult(void)
+{
+    switch (Mc2GetMcType()) {
+    case 1:
+    case 3:
+        return -11;
+    case 0:
+    case 2:
+        return Mc2Data.result;
     }
     return Mc2Data.result;
 }

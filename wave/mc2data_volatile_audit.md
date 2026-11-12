@@ -74,3 +74,60 @@ So the three fields are written by a DMAC interrupt handler at an arbitrary time
   programmer having qualified the whole `Mc2Data` object. Whether "an asynchronous writer of that
   object" admits whole-object qualification when the writer touches three of its fields is a policy
   decision for root; this audit applies the strict field-level reading.
+
+## Impact on already-accepted memcard.c matches (diagnostic, read-only)
+
+Every existing accepted exact memcard.c unit in slot-C qualifies Mc2Data beyond the three grounded
+fields (whole object, or `state`/`handle`/`language`): slot_C13 (12 MMcSave*), C26 (Mc2GetInfo),
+C26b (Mc2Read/Write), C27 (Mc2Chdir/GetDir/Mkdir/Seek), C28 (3 Ext*MakeWrite), C30
+(Mc2ClearMcMsgNo), C32 (MMcSizeChk), C33 (MMcChDir/MMcMkdir), C34 (3 MMc*Inp), C35 (MMcLoadInp),
+C14 (MCardKPutsClearGame), C297 (MCardInitGame, MusouMCardGameStartInit). Rebuilt unchanged they
+MATCH; rebuilt with `volatile` removed (copies in the m7 scratchpad, legacy sources untouched) all
+34 become MISMATCH. So the strict field-level reading applied here would also invalidate those 34
+accepted functions; the whole-object reading would admit them and the units below. Root decision.
+
+## Wave-1 units: field-level (counted) vs whole-object volatile (diagnostic)
+
+Diagnostic = the same unit source built against a copy of `include/050_memcard.h` whose only change
+is `extern volatile MC2DATA Mc2Data;` (and `volatile MC2DATA *` for the local card pointers).
+
+| unit | assembler | field-level score | whole-object score |
+|---|---|---:|---:|
+| Mc2GetMcType | 2.10-ee-001003-1 | 0 (MATCH) | 0 |
+| Mc2GetMcFreeTrue | 2.10-ee-001003-1 | 24 | 0 |
+| Mc2Sync | 2.10-ee-001003-1 | 1 | 0 |
+| Mc2GetMcResult | 2.10-ee-001003-1 | 5 | 0 |
+| MMcSaveEnd | 2.10-ee-001003-1 | 8 | 0 |
+| MMcLoadEnd | 2.10-ee-001003-1 | 2 | 0 |
+| McExit | 2.10-ee-001003-1 | 15 | 0 |
+| Mc2EndData | 2.10-ee-001003-1 | 17 | 0 |
+| MCardEndGame | 2.10-ee-001003-1 | 62 | 0 |
+| MusouMCardKPutsEria | 2.10-ee-001003-1 | 96 | 0 |
+| Mc2Format | 2.10-ee-001003-1 | 74 | 0 |
+| Mc2Open | 2.10-ee-001003-1 | 82 | 0 |
+| Mc2Close | 2.10-ee-001003-1 | 74 | 0 |
+| MMcFormat | 2.10-ee-001003-1 | 75 | 0 |
+| MMcLoadGame0 | 2.10-ee-001003-1 | 54 | 0 |
+| MMcLoadGame1 | 2.10-ee-001003-1 | 49 | 0 |
+| MMcLoadGame3 | 2.10-ee-001003-1 | 54 | 0 |
+| MusouMCardKPuts | 2.10-ee-001003-1 | 173 | 0 |
+| Mc2ExtGameMakeOpen | 2.10-ee-001003-1 | 133 | 3 |
+| Mc2ExtIcoMakeOpen | 2.10-ee-001003-1 | 158 | 3 |
+| Mc2InitData | 2.9-ee-991111a | 277 | 8 (2.10 as rejects its short loop) |
+| MMcCardChk | 2.10-ee-001003-1 | 100 | 14 |
+| Mc2ExtIcoMakeClose / GameMakeClose / GameLoadClose | 2.10-ee-001003-1 | 132 | 32 |
+| Mc2ExtGameLoadOpen | 2.10-ee-001003-1 | 142 | 38 |
+| MusouMCardGameStart | 2.10-ee-001003-1 | 141 | 37 |
+| MusouMCardGameStartKakunin | 2.9-ee-991111a | 150 | 30 |
+| Mc2ExtGameLoadRead | 2.9-ee-991111a | 167 | 51 |
+| MMcSizeChkSub | 2.10-ee-001003-1 | 185 | 68 |
+| MMcOpenSub | 2.10-ee-001003-1 | 166 | 93 |
+| CalcMcSize | 2.10-ee-001003-1 | 448 | 97 |
+| MMcMkDirSub | 2.10-ee-001003-1 | 211 | 145 |
+| MMcChDirSub | 2.9-ee-991111a | 326 | 164 |
+| MMcCardChkSub | 2.9-ee-991111a | 747 (INVALID, unbound switch tables) | 265 |
+| MMcLoadGame2 | 2.9-ee-991111a | 357 | 282 |
+| Mc2ExtSysMakeOpen | 2.10-ee-001003-1 | 432 (INVALID, unbound .rodata) | 310 |
+
+Under the whole-object reading 18 functions (15 of the 34 assigned plus Mc2Sync, MMcSaveEnd,
+Mc2GetMcResult) would rebuild to MATCH by changing that single header line.
