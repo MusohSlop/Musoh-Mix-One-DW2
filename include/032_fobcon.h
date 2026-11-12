@@ -66,6 +66,26 @@ extern unsigned char *pLineHeap;
 extern LineHeader *LinkLineList(LineSeg *lines);
 extern void *SetLineHeader(void *data, LineHeader *header, int index, LineInfo *info);
 
+/* ---- unit lines (SetULine) ---- */
+typedef struct ULineBlock {
+    struct ULineBlock *next;
+    LineHeader *header;     /* 0x04 */
+    short start;            /* 0x08: first segment index */
+    char count;             /* 0x0a */
+    char kind;              /* 0x0b */
+    int reserved;
+} ULineBlock;
+
+typedef struct FobCell {
+    unsigned char head[0x1c];
+    ULineBlock **ublocks;   /* 0x1c: 5x5 sub-cells */
+} FobCell;
+
+extern FobCell fieldObj[16][16];
+extern unsigned char *pUlHeap;
+extern LineHeader *LinkULineList(LineSeg *lines);
+extern ULineBlock *NewULineBlock(ULineBlock *head);
+
 /* ---- VU0 library ---- */
 extern void sceVu0FTOI0Vector(int *out, const float *in);
 extern void sceVu0ITOF0Vector(float *out, const int *in);
