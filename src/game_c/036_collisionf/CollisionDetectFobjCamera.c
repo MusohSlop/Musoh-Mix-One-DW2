@@ -6,19 +6,19 @@ int CollisionDetectFobjCamera(void *out0,void *out1,const float *start,const flo
  int i,lastx,lastz;
  if(!(start[0]>0.0f&&start[0]<80000.0f&&start[2]>0.0f&&start[2]<80000.0f&&end[0]>0.0f&&end[0]<80000.0f&&end[2]>0.0f&&end[2]<80000.0f))return 0;
  ee_vsub_xyzw(delta,end,start);
- lastz=16;lastx=16;
+ lastx=16;lastz=16;
  sceVu0DivVector(step,delta,(float)camera_sample_steps[0]);
  ee_copy16(position,start);
  for(i=0;i<=7;i++){
-  int x=fptosi((float)fptosi(position[0])/5000.0f);
-  int z=fptosi((float)fptosi(position[2])/5000.0f);
+  int x=fptosi(ee_div_s((float)fptosi(position[0]),5000.0f));
+  int z=fptosi(ee_div_s((float)fptosi(position[2]),5000.0f));
   FieldCell *cell;
   FobjNode *object;
   FobjVertex *vertex;
   if(x==lastx&&z==lastz){ee_vadd_xyzw(position,position,step);continue;}
   if((unsigned)x>=16||z<0||z>=16)return 0;
   if(!CheckInFobj(position)){ee_vadd_xyzw(position,position,step);continue;}
-  lastx=x;lastz=z;cell=&fieldObj[z][x];object=cell->object;vertex=cell->vertex;
+  cell=&fieldObj[z][x];lastx=x;lastz=z;object=cell->object;vertex=cell->vertex;
   if(!object){ee_vadd_xyzw(position,position,step);continue;}
   for(;object;object=object->next,vertex=vertex->next){
    FobjPolygon *polygon=object->polygon;
