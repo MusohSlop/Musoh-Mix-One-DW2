@@ -26,12 +26,12 @@ typedef struct SplashSheet {
     unsigned char prefix[64];
     FireStrip strip[2];
     EffectVector position;          /* 0x160 */
-    unsigned char gap170[0x48];
+    float f170[18];                 /* 0x170 */
     float rotation;                 /* 0x1b8 */
     unsigned char gap1bc[0x24];
     EffectVector scale;             /* 0x1e0 */
     unsigned short state;           /* 0x1f0 */
-    unsigned char gap1f2[4];
+    unsigned short f1f2, f1f4;
     unsigned short alpha;           /* 0x1f6 */
     unsigned char gap1f8[4];
     unsigned short life, fade_count, unused200, mode;
@@ -68,10 +68,15 @@ extern void sceVu0ScaleVector(EffectVector *, const EffectVector *, float);
 extern int rand(void);
 extern void sceVu0ApplyMatrix(EffectVector *, EffectMatrix, EffectVector *);
 extern void InitEvFireSmokeShipOne(EffectVector *, int, int, int);
-extern EffectTexture SMOKE1_TEX;
+extern EffectTexture SMOKE1_TEX, FIRE1_TEX;
 extern void ExecSplashFallsSmokeRise(SplashSheet *);
 
 extern ShipObject *g_pEvSplashShipObj;
+extern EffectVector g_avFireGObjPos[];
+extern unsigned char g_uchFireGObjPosNum[];
+extern unsigned short g_ushFireGObjPosOffset[];
+extern void ExecEvFireGObjectTent(SplashSheet *);
+extern void DrawFireRotateOne1(SplashSheet *), DrawFireRotateOne4(SplashSheet *);
 extern signed char g_cShipIdx[];
 extern int g_bEventNow;
 
