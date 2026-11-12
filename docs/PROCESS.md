@@ -61,6 +61,11 @@ Changed:
   to fix allocation. Root reviews every addition to that header. Inside a VU0 macro, `vnop`/`vwaitq`
   pipeline waits are part of the modelled sequence when the original has them at every occurrence
   of that sequence; a fixed EE register is allowed only with the same every-occurrence evidence.
+- Encoding exception: `.word` may appear only inside `include/ee_macros.h`, only to emit the canonical
+  encoding of one named instruction that every period assembler mis-encodes, and only when binutils
+  2.44 (mips:5900) decodes that word as exactly the instruction named next to it. First and only case
+  so far: `vsqrt Q, vf1x` = 0x4a2103bd (`EE_VSQRT_Q_VF1X`). Functions whose bytes rely on it are
+  exact-macro; nothing else may use `.word`.
 - `volatile` is accepted on an object only when the binary shows an asynchronous writer (callback,
   interrupt or RPC end function) of that object, and the qualifier is declared once in the file's
   shared header and used identically by every function of that file. Per-function toggling of
