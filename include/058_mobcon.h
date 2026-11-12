@@ -14,7 +14,7 @@ typedef struct Gobj {
     unsigned char block_x, block_z, cell_x, cell_z;
     unsigned char gap18[4];
     unsigned int attr;              /* 0x1c */
-    MobjVector pos;     /* 0x20 */
+    MobjVector pos;     /* 0x20; pos[3] is the scale */
     MobjVector rot;     /* 0x30 */
     MobjVector min;     /* 0x40 */
     MobjVector max;     /* 0x50 */
@@ -24,10 +24,12 @@ typedef struct Gobj {
 /* Collision object. */
 typedef struct Cobj {
     unsigned char prefix[12];
-    Gobj *gobj;
+    Gobj *gobj;                     /* 0x0c */
     unsigned char gap10[6];
     unsigned short flags;           /* 0x16 */
-    unsigned char gap18[8];
+    unsigned char gap18[5];
+    unsigned char kind;             /* 0x1d */
+    unsigned char gap1e[2];
     union {
         MobjVector pos; /* 0x20 */
         struct { float x, height; } p;
@@ -42,9 +44,10 @@ typedef struct Mobj {
     MobjVector max;                 /* 0x30 */
     unsigned char gap40[8];
     Cobj *cobj;                     /* 0x48 */
-    unsigned char gap4c[9];
+    unsigned char gap4c[8];
+    unsigned char index;            /* 0x54 */
     unsigned char type;             /* 0x55 */
-    unsigned char gap56;
+    unsigned char landed;           /* 0x56 */
     unsigned char state;            /* 0x57 */
     unsigned char gap58[2];
     unsigned short phase;           /* 0x5a */
@@ -60,6 +63,19 @@ extern void SetCobjListInField(Cobj *, int, int, int);
 extern int rand(void);
 extern MobjVector nullVector;
 extern struct Mobj *pMovingMobj;
+extern unsigned long long eventTable;
+extern void *pFragRockHead;
+extern int fragRockNum;
+extern MobjVector fragRockAc[], fragRockOffset[], fragRockRot[];
+extern float get_height2(float *, float *, int, int);
+extern void sceVu0ScaleVector(MobjVector, MobjVector, float);
+extern int CheckInCobj(MobjVector);
+extern void effect_smoke(float *, int, int, int, int, float);
+extern int GetFreeFragRockTable(void);
+extern void InitFragment(void *, int, MobjVector *, MobjVector *, int, int);
+extern void SetFragment(void *, int, MobjVector, MobjVector *, int, int);
+extern int checkFreeSeId(void);
+extern void msSeOn3DEnv(int, float *);
 
 /* Rebuild the Gobj matrix and grid cell from pos/rot, then update the Cobj.
    Expanded in place by the movers (each carries its own 5000.0f literal). */
