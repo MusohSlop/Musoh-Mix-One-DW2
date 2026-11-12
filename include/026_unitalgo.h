@@ -37,7 +37,9 @@ typedef struct {
     char pad1e[2];
     unsigned char attack;       /* 0x20 */
     unsigned char aflags;       /* 0x21 */
-    char pad22[0x10];
+    char pad22[0x0a];
+    unsigned char stance;       /* 0x2c */
+    char pad2d[5];
     short wait;                 /* 0x32 */
     char pad34[8];
     float range;                /* 0x3c */
@@ -128,7 +130,7 @@ extern void sceVu0ApplyMatrix(UVector *, UMatrix *, UVector *);
 extern int reach_pos_unit(Unit *, float *);
 extern void move_to_target_org(Unit *, float *, int);
 extern int rotate_direction_unit(Unit *, float);
-extern void move_base(Group *, unsigned char *, int);
+extern int move_base(Group *, unsigned char *, int);
 extern int check_near_group_detour(Group *, int, unsigned char *, unsigned char *, int, float);
 extern int check_start_battle(Group *, int, int);
 extern int check_contact_group(Group *, int, int);
@@ -138,6 +140,10 @@ extern int get_direction(float *, float *, float *);
 int check_contact_unit(Group *, Unit *, Units *, Unit *);
 extern int check_near_unit(Unit *, Units *, int);
 extern void shift_move_90_same_dir(Unit *);
+extern unsigned char dir_to_block[][4];
+void battle_algo_unit(Group *, Unit *, Units *, Unit *);
+void battle_algo_unit_archer(Group *, Unit *, Units *, Unit *);
+void battle_algo_unit_cavarly(Group *, Unit *, Units *, Unit *);
 
 /* Heading wrap written as a statement macro: SRC is evaluated again for the lower bound. */
 #define WRAP_ANGLE(dst, src) \
