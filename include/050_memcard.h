@@ -1,16 +1,16 @@
 /* 050_memcard.c (/home/asuzuki/act3/sc/memcard.c) shared declarations.
  *
- * Mc2Data (0x371328, 152 bytes, .data).  Only type/free/formatted are volatile:
- * Mc2GetInfo passes &Mc2Data.type/free/formatted to sceMcGetInfo, which stores the
- * pointers and registers mceGetInfoApdx (0x304388) as the SIF RPC end function; it is
- * run from the SIF DMA interrupt (_sceSifCmdIntrHdlr -> _request_end) and stores all
- * three fields.  See wave/mc2data_volatile_audit.md.  Every other field is written
- * only synchronously (sceMcSync writes command/result inside the call).
+ * Mc2Data (0x371328, 152 bytes, .data) is declared volatile as one object, once, here, and
+ * every function of this file uses this declaration (docs/PROCESS.md volatile rule).  Its
+ * asynchronous writer: Mc2GetInfo passes &Mc2Data.type/free/formatted to sceMcGetInfo, which
+ * registers mceGetInfoApdx (0x304388) as the SIF RPC end function; that runs from the SIF DMA
+ * interrupt (_sceSifCmdIntrHdlr -> _request_end) and stores the three fields.
+ * See wave/mc2data_volatile_audit.md.
  */
 #ifndef MEMCARD_050_H
 #define MEMCARD_050_H
 
-typedef struct {
+typedef volatile struct {
     int state;            /* 0x00 */
     int pending;          /* 0x04 */
     int retries;          /* 0x08 */
@@ -18,9 +18,9 @@ typedef struct {
     int result;           /* 0x10 */
     int port;             /* 0x14 */
     int slot;             /* 0x18 */
-    volatile int type;    /* 0x1c  async: mceGetInfoApdx */
-    volatile int free;    /* 0x20  async: mceGetInfoApdx */
-    volatile int formatted; /* 0x24 async: mceGetInfoApdx */
+    int type;             /* 0x1c  async: mceGetInfoApdx */
+    int free;             /* 0x20  async: mceGetInfoApdx */
+    int formatted;        /* 0x24  async: mceGetInfoApdx */
     int handle;           /* 0x28 */
     int add_directory;    /* 0x2c */
     int first[5];         /* 0x30 */

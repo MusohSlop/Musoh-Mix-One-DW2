@@ -15,6 +15,6 @@
   "0x28cd20"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 24
+ "state": "exact",
+ "score": 0
 }

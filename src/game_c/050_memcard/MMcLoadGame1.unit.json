@@ -15,6 +15,6 @@
   "0x28bad8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 49
+ "state": "exact",
+ "score": 0
 }

@@ -15,6 +15,6 @@
   "0x28cc58"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 1
+ "state": "exact",
+ "score": 0
 }

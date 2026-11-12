@@ -15,6 +15,6 @@
   "0x28b498"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 75
+ "state": "exact",
+ "score": 0
 }

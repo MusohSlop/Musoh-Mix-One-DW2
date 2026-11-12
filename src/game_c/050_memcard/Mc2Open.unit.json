@@ -15,6 +15,6 @@
   "0x2872d8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 82
+ "state": "exact",
+ "score": 0
 }

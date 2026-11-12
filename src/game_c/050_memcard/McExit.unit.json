@@ -15,6 +15,6 @@
   "0x28cea8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 15
+ "state": "exact",
+ "score": 0
 }

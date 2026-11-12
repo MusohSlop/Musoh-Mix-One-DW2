@@ -15,6 +15,6 @@
   "0x28b9a0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 54
+ "state": "exact",
+ "score": 0
 }

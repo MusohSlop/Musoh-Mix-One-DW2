@@ -15,6 +15,6 @@
   "0x286e50"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 74
+ "state": "exact",
+ "score": 0
 }

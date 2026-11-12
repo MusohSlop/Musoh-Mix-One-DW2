@@ -15,6 +15,6 @@
   "0x28dc80"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 62
+ "state": "exact",
+ "score": 0
 }
