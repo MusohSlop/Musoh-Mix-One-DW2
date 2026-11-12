@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/035_particle/init_converge_vu1_part.bindings.json",
+ "functions": [
+  "0x24d850"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 9
+}
