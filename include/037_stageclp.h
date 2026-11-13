@@ -20,7 +20,8 @@ typedef struct StageLink {
     void *object;               /* 0x00 */
     int type;                   /* 0x04 */
     struct StageLink *next;     /* 0x08 */
-    int pad[2];
+    float z;                    /* 0x0c */
+    float w;                    /* 0x10 */
 } StageLink;
 
 extern StageLink *NowDtLink;
@@ -32,22 +33,22 @@ extern VuMatrix GsWCMATRIX1;
 extern VuMatrix GsWCMATRIX2;
 extern void draw_stage_by_link_base(StageLink *, StageLink *);
 
-/* Append object to the opaque draw list; flush the scratchpad list when full. */
+/* Append object to the opaque draw list; flush the scratchpad list when full.
+   Written against the global (not a local copy): 990721 gcse then keeps the
+   NowDtLink load for the node stores and a reaching copy for the list ops. */
 static __inline__ void stage_push_link(void *object, int type)
 {
-    StageLink *link = NowDtLink;
-
-    link->object = object;
-    link->next = 0;
-    link->type = type;
+    NowDtLink->object = object;
+    NowDtLink->next = 0;
+    NowDtLink->type = type;
     if (StLink == 0) {
-        StLink = link;
-        BsStLink = link;
+        StLink = NowDtLink;
+        BsStLink = NowDtLink;
     } else {
-        StLink->next = link;
-        StLink = link;
+        StLink->next = NowDtLink;
+        StLink = NowDtLink;
     }
-    NowDtLink = link + 1;
+    NowDtLink++;
     if ((unsigned int)NowDtLink > 0x70002260) {
         draw_stage_by_link_base(BsStLink, BsSciLink);
         NowDtLink = (StageLink *)0x70000000;
@@ -57,6 +58,87 @@ static __inline__ void stage_push_link(void *object, int type)
         BsSciLink = 0;
         ee_vu0_load_wc_matrices(GsWCMATRIX1, GsWCMATRIX2);
     }
+}
+
+/* Append object to the scissor (scissor != 0) or opaque draw list with its z/w keys. */
+static __inline__ void stage_push_link_zw(void *object, int type, int scissor, float z, float w)
+{
+    NowDtLink->object = object;
+    NowDtLink->z = z;
+    NowDtLink->w = w;
+    NowDtLink->next = 0;
+    NowDtLink->type = type;
+    if (scissor) {
+        if (StSciLink == 0) {
+            StSciLink = NowDtLink;
+            BsSciLink = NowDtLink;
+        } else {
+            StSciLink->next = NowDtLink;
+            StSciLink = NowDtLink;
+        }
+    } else {
+        if (StLink == 0) {
+            StLink = NowDtLink;
+            BsStLink = NowDtLink;
+        } else {
+            StLink->next = NowDtLink;
+            StLink = NowDtLink;
+        }
+    }
+    NowDtLink++;
+    if ((unsigned int)NowDtLink > 0x70002260) {
+        draw_stage_by_link_base(BsStLink, BsSciLink);
+        NowDtLink = (StageLink *)0x70000000;
+        StLink = 0;
+        StSciLink = 0;
+        BsStLink = 0;
+        BsSciLink = 0;
+        ee_vu0_load_wc_matrices(GsWCMATRIX1, GsWCMATRIX2);
+    }
+}
+
+/* Inline copies of the exact vu0_getBoundingBoxVec / vu0_clip4boundingBox4WCMATRIX1/2
+   (inlined into fix_object_clip2 and general_object_clip2). */
+static __inline__ void stage_bbox_vec(void *lo, void *hi)
+{
+    ee_vu0_bbox_corners(lo, hi);
+}
+
+static __inline__ long stage_bbox_clip1(void)
+{
+    int first, second;
+
+    ee_vu0_clip_bbox8_wcm1(&first, &second);
+    return ((long)first << 24) | second;
+}
+
+static __inline__ long stage_bbox_clip2(void)
+{
+    int first, second;
+
+    ee_vu0_clip_bbox8_wcm2(&first, &second);
+    return ((long)first << 24) | second;
+}
+
+/* Classify a box from its CLIP flags against both matrices: 0 = outside, 1 = draw,
+   2 = draw with scissoring (unless attr bit 0x1000 forbids it). */
+static __inline__ int stage_bbox_type(long clip1, long clip2, unsigned int attr)
+{
+    int type = 0;
+
+    if ((clip1 | 0xffffbefbefbefbefL) != -1 && (clip1 | 0xffff7df7df7df7dfL) != -1 &&
+        (clip1 | 0xfffffbefbefbefbeL) != -1 && (clip1 | 0xfffff7df7df7df7dL) != -1 &&
+        (clip1 | 0xffffefbefbefbefbL) != -1 && (clip1 | 0xffffdf7df7df7df7L) != -1) {
+        if (((clip1 & 0x820820820820L) && clip2) ||
+            ((clip1 & 0x041041041041L) && (clip2 & 0x041041041041L)) ||
+            ((clip1 & 0x082082082082L) && (clip2 & 0x082082082082L)) ||
+            ((clip1 & 0x104104104104L) && (clip2 & 0x104104104104L)) ||
+            ((clip1 & 0x208208208208L) && (clip2 & 0x208208208208L)))
+            type = (attr & 0x1000) ? 1 : 2;
+        else
+            type = 1;
+    }
+    return type;
 }
 
 #endif

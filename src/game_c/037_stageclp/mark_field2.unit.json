@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2519f0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 5,
+ "note": "wave6/big7 draft: only f0/f1 swap in the prologue (z+500 vs the 1.0 constant) plus the resulting store order 24/28; statement orders tried"
+}

@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x251e20"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 79,
+ "note": "wave6/big7 draft: VU bbox helpers + stage_bbox_type inline; remaining: original hoists the movn constant 1 into s2 (pushes x0 to the stack, WCM1 base to a3 with sq/lq around the call)"
+}

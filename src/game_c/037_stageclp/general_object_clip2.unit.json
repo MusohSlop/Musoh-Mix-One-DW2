@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x252350"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 189,
+ "note": "wave6/big7: for loop with pGob_tr in the condition (reproduces the gcse copies of the rotated entry test). Blocker: the two stage_push_link copies are cross-jumped because their ee_vu0_load_wc_matrices asm comes from one inline (same ASM_OPERANDS source line); with a statement-macro form of that asm (one asm per expansion line) the score drops to 56 (diagnostic) - macro requested. Then: attr load temp + copy (t0) and classify param copy (t1)"
+}

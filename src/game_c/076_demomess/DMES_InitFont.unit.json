@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 199
+ "score": 169,
+ "note": "wave6/big7: gScreenX/gScreenY/gResV_div volatile (route B) 199->169; remaining: original keeps the j counter and recomputes &DMesXYPos[j] each iteration (no giv reduction / loop reversal)"
 }

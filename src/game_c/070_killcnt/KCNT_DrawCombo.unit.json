@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2bea30"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 1102,
+ "note": "wave6/big7: legacy A226 draft + volatile gScreenX/gScreenY/gResV_div; 56 B short, original spills ~20 loop values to the stack (sp0..sp60), schedule far off"
+}
