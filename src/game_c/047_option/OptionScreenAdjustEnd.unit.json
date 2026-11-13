@@ -15,7 +15,6 @@
   "0x27ee18"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 14,
- "blocker": "regalloc/loop: the GetCommand(&ost[6]) row loop keeps the base in s1 and walks a copy in a0 in the original; ours folds the constant base into the giv (3 loop forms tried)"
+ "state": "exact",
+ "score": 0
 }
