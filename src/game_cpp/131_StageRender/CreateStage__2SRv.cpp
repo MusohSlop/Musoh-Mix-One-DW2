@@ -56,7 +56,7 @@ extern "C" void CreateStage__2SRv()
     g_planeData.SetRowColumn(32, 32, 6000.0f, 6000.0f);
     g_planeObj.GetMatrix().Unit();
     g_planeObj.RotateX(-pi * 0.5f);
-    g_planeObj.position.Set(-1600.0f, 15.0f, -600.0f);
     g_planeObj.SetTexture(_13CSceneManager$m_pTexManager->m_baseTexture + 8);
+    g_planeObj.position.Set(-1600.0f, 15.0f, -600.0f);
     g_planeObj.SetAccel(0, 0.05f);
 }
