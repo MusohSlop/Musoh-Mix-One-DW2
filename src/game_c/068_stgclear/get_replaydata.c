@@ -18,11 +18,12 @@ extern ReplayView *cl0buf;
 extern MainData maindata;
 extern Group group_info[2][255];
 extern void get_replaydata1(int,int),set_leader_index(int,int);
+static inline Group *get_group(int side,int index){return (Group*)((char*)group_info+(side*sizeof(group_info[0])+index*sizeof(Group)));}
 static inline int FirstPlayerRecord(void){
- int index;
- for(index=0;index<11;++index){
-  if(!group_info[0][maindata.records[0][index].group].state->special)return index;
- }
+ int index=0;
+again:
+ if(!get_group(0,maindata.records[0][index].group)->state->special)return index;
+ if(++index<11)goto again;
  return 11;
 }
 static inline int HasReplayRecord(int side,int index,ReplayRecord *record){
@@ -68,9 +69,9 @@ void get_replaydata(int frame){
     view->ranks[side][used]=0;
     view->replay_index[side][used]=index;
     view->opponent[side][used]=-1;
-    state=group_info[side][record->group].state;
+    state=get_group(side,record->group)->state;
     if(!state->special)view->has_player=1;
-    state=group_info[side][record->group].state;
+    state=get_group(side,record->group)->state;
     view->direction[side][used]=state->direction;
     identity=state->identity;
     if(record->death>0){
@@ -81,7 +82,7 @@ void get_replaydata(int frame){
      view->ranks[side][used]=5;
      for(other_index=0;other_index<12;++other_index,++other_record){
       if(!HasReplayRecord(other,other_index,other_record))continue;
-      if(group_info[other][other_record->group].state->identity==identity){
+      if(get_group(other,other_record->group)->state->identity==identity){
        view->opponent[other][other_used]=used;
        view->ranks[side][used]=4;
        break;
