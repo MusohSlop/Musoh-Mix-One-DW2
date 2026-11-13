@@ -119,7 +119,8 @@ void CheckInvolve(void)
                 set_damage2(unit->info, target->info, &gAtkDataInvolve, gPlayerData.info);
                 set_motion(37, target->motion, 0.0f);
                 ee_vsub_xyzw(delta, own, other);
-                angle = -ee_vu0_atan2(delta[0], delta[2]);
+                angle = ee_vu0_atan2(delta[0], delta[2]);
+                angle = -angle;
                 y = angle - unit->motion->angle;
                 IV_WRAP(turn, y);
                 angle = turn;
