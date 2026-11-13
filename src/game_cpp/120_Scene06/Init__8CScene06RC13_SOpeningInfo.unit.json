@@ -18,7 +18,6 @@
   "0x2d87e8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 57,
- "blocker": "regalloc/cse: constant 1 shared by sprite/visible/active stores and the cloth-reset loop (orig re-materialises it in the loop preheader); leader index load order"
+ "state": "exact",
+ "score": 0
 }

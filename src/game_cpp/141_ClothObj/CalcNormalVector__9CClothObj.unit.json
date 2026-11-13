@@ -19,6 +19,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 150,
- "blocker": "regalloc: VU0 pipeline macros byte-exact; original keeps a copy of data (t9), count in a0, flags in s1 and a copy of q1 (a3); branch sense of the q1 test differs"
+ "score": 76,
+ "blocker": "regalloc: original has a second pseudo for q1 (a3 = a2 copy at the top, used only on the q0 == -1 path) and count in a0 / m_normal in s0; everything else (m_data copy t9, quad address order) matches"
 }

@@ -25,14 +25,14 @@ static __inline__ int SpatialParams(SoundParams *params, U32 id, const SndVector
     if (angle < -PI) pan = -PI;
     else if (angle > PI) pan = PI;
     else pan = angle;
-    params->pan = fptoui(ee_div_s((pan + PI) * 63.0f, PI));
+    params->pan = fptoui((((pan + PI) * 63.0f) / (PI)));
     x = ee_fabs_mask(view.x);
     z = ee_fabs_mask(view.z);
     if (x < z) distance = x + z - x * 0.5f;
     else distance = x + z - z * 0.5f;
     if (distance > 4000.0f) return 0;
     if (distance < 500.0f) factor = 1.0f;
-    else factor = ee_div_s(3000.0f, distance + 2500.0f);
+    else factor = ((3000.0f) / (distance + 2500.0f));
     params->volume = fptoui((float)seVol[5][id] * factor);
     return 1;
 }

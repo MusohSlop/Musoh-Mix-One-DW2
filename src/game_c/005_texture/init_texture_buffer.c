@@ -73,6 +73,7 @@ void init_texture_buffer(void)
     long tex_adr;
     int i, j;
     unsigned short w, h;
+    unsigned short *fbh = &fb[1];
 
     w = gResH / 64 * 64;
     h = gResV / 64 * 64;
@@ -81,12 +82,12 @@ void init_texture_buffer(void)
     gulClutData = main_gulClutData;
     fb[1] = h;
     clut_buff_num = 0;
-    get_buff_w(2, &fb[0], &fb[1]);
+    get_buff_w(2, &fb[0], fbh);
     fbsize = fb[0] * fb[1] / 2;
     fb[0] = 64;
     h = gResV % 64 / 32 * 32;
     fb[1] = h;
-    get_buff_w(2, &fb[0], &fb[1]);
+    get_buff_w(2, &fb[0], fbh);
     adr = fbsize;
     for (i = 0; i < gResH / 64; i++) {
         adr += fb[0] * fb[1] / 2;
@@ -116,7 +117,7 @@ void init_texture_buffer(void)
     }
     fb[0] = gResH;
     fb[1] = gResV;
-    get_buff_w(50, &fb[0], &fb[1]);
+    get_buff_w(50, &fb[0], fbh);
     fbsize = fb[0] * fb[1] / 2;
     adr = fbsize * 3;
     for (j = 0; j < 320; j++) {

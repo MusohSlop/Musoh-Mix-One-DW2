@@ -24,4 +24,7 @@ typedef struct StgTLPacket {
 extern StgTLPacket StgTL_Pkt[2];
 extern void GSPRM_InitVif1Code(void *, int);
 extern void GSPRM_InitSprtPacket(void *, u64, void *, int);
+/* volatile: written asynchronously by main_callback (0x200c40), the VBlank handler (see include/081_title.h). */
+extern volatile unsigned long long pad_tr;
+
 #endif

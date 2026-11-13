@@ -140,7 +140,7 @@ int ShiftOfView(VuVector target, VuVector dir, float pitch, float height, float 
     base = ee_vu0_atan2(d[0], d[2]);
     a = dir[1] - base - 3.1415927f;
     if (ee_fabs_mask(a) > 6.2831855f)
-        a -= (int)ee_div_s(a, 6.2831855f) * 6.2831855f;
+        a -= (int)((a) / (6.2831855f)) * 6.2831855f;
     if (a > 3.1415927f)
         a -= 6.2831855f;
     else if (a < -3.1415927f)
@@ -202,12 +202,12 @@ int ShiftOfView(VuVector target, VuVector dir, float pitch, float height, float 
     if (r < 80.0f)
         target[1] += -100.0f;
     else if (r < dist)
-        target[1] += -100.0f - ee_div_s(-100.0f, dist - 80.0f) * (r - 80.0f);
+        target[1] += -100.0f - ((-100.0f) / (dist - 80.0f)) * (r - 80.0f);
     RangeOfView_TargetYZ(view, target);
     cur = ee_vu0_dist2d(&view->pos, target);
     t = 0.0f;
     if (cur < 500.0f)
-        t = ee_div_s(500.0f - cur, 500.0f) * 25.0f;
+        t = ((500.0f - cur) / (500.0f)) * 25.0f;
     view->fov = t + 41.539f;
     ee_copy16(&view->v70, target);
     return ret;

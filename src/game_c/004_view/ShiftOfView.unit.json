@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 103,
- "blocker": "regalloc: FP temp registers and a hoff-arm pitch/yaw kept in registers across the rotation matrix; inline-helper structure (CircleOfView_Target/ColliCheckTransparent bodies) reproduced"
+ "score": 99,
+ "blocker": "regalloc: FP temp registers and a hoff-arm pitch/yaw kept in registers across the rotation matrix; inline-helper structure (CircleOfView_Target/ColliCheckTransparent bodies) reproduced [w6 big1b: divnop native / profile]"
 }

@@ -55,9 +55,9 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
     else
         view->i98 = 0;
     if (view->i98) {
-        view->pos.v.y = py + ee_div_s(ty + dy - py, (float)(unsigned int)view->i98);
+        view->pos.v.y = py + ((ty + dy - py) / ((float)(unsigned int)view->i98));
         if (ee_vu0_dist2d(&view->pos, target) > range) {
-            view->rot.v.x += ee_div_s(ang - view->rot.v.x, (float)(unsigned int)view->i98);
+            view->rot.v.x += ((ang - view->rot.v.x) / ((float)(unsigned int)view->i98));
             view_rt2atp(view);
         }
         view->i98--;

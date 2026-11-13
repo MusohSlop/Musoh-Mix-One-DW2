@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 26,
- "blocker": "toolchain: B short-loop signature (interleaved NOPs, shortloop_study) + movn/copy regalloc of gMaxDispCnt"
+ "blocker": "loop now matches under 990721-shortloop; remaining: count/max clamp regalloc (orig count in a3, max in t0 via li 28; movn; ours extra copies)"
 }

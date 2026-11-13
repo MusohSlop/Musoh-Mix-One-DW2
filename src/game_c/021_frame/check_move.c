@@ -13,8 +13,8 @@ void check_move(Frame *f)
     mv[2] = f->move_speed * c;
     if (maindata.stage == 0 && maindata.area_se != 0) {
         unsigned char *area = pAreaSeHead;
-        int ix = (int)ee_div_s(f->pivot_x, 1000.0f);
-        int iz = (int)ee_div_s(f->pivot_z, 1000.0f);
+        int ix = (int)((f->pivot_x) / (1000.0f));
+        int iz = (int)((f->pivot_z) / (1000.0f));
         int i = ix * 80 + iz;
 
         if (area && i >= 0 && i < 6400 && (area[i] & 0x80))
@@ -122,10 +122,10 @@ void check_move(Frame *f)
         az = ee_fabs_mask(f->normal[2]);
         horiz = ee_vu0_sqrt(ax * ax + az * az);
         if (horiz > ay) {
-            mv[2] = ee_div_s(f->normal[2] * 4.0f, horiz);
-            mv[0] = ee_div_s(f->normal[0] * 4.0f, horiz);
+            mv[2] = ((f->normal[2] * 4.0f) / (horiz));
+            mv[0] = ((f->normal[0] * 4.0f) / (horiz));
         } else if (ay != mv[1]) {
-            float r = 1.0f - ee_div_s(horiz * 0.5f, ay);
+            float r = 1.0f - ((horiz * 0.5f) / (ay));
 
             mv[2] *= r;
             mv[0] *= r;

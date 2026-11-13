@@ -95,7 +95,7 @@ static __inline__ void view_camera_matrix(View *view)
 static __inline__ float norm_angle(float a)
 {
     if (ee_fabs_mask(a) > 6.2831855f)
-        a -= (int)ee_div_s(a, 6.2831855f) * 6.2831855f;
+        a -= (int)((a) / (6.2831855f)) * 6.2831855f;
     return wrap_angle(a);
 }
 
@@ -113,7 +113,7 @@ static __inline__ float norm_angle(float a)
         base_ = ee_vu0_atan2(d_[0], d_[2]); \
         a_ = (ang) - base_ - 3.1415927f; \
         if (ee_fabs_mask(a_) > 6.2831855f) \
-            a_ -= (int)ee_div_s(a_, 6.2831855f) * 6.2831855f; \
+            a_ -= (int)((a_) / (6.2831855f)) * 6.2831855f; \
         a_ = wrap_angle(a_); \
         if (!(ee_fabs_mask(a_) < 0.06283186f)) { \
             t_ = (dir)[1]; \
@@ -260,9 +260,9 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
             if (b < 1.5f)
                 b = 0.35f;
             if (speed < 15.0f)
-                MOVE_REAR_OF_TARGET(view, target, v, v[1], (near + far) * 0.5f, ee_div_s(b, 30.0f))
+                MOVE_REAR_OF_TARGET(view, target, v, v[1], (near + far) * 0.5f, ((b) / (30.0f)))
             else
-                MOVE_REAR_OF_TARGET(view, target, v, v[1], (near + far) * 0.5f, ee_div_s(b, 30.0f))
+                MOVE_REAR_OF_TARGET(view, target, v, v[1], (near + far) * 0.5f, ((b) / (30.0f)))
             ee_copy16(&view->v80, v);
             view->f90 = b;
             view->i9c = 10;
@@ -279,9 +279,9 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
         }
     } else if (view->i9c) {
         if (speed < 15.0f)
-            MOVE_REAR_OF_TARGET(view, target, view->v80.f, view->v80.v.y, (near + far) * 0.5f, ee_div_s(view->f90, 30.0f))
+            MOVE_REAR_OF_TARGET(view, target, view->v80.f, view->v80.v.y, (near + far) * 0.5f, ((view->f90) / (30.0f)))
         else
-            MOVE_REAR_OF_TARGET(view, target, view->v80.f, view->v80.v.y, (near + far) * 0.5f, ee_div_s(view->f90, 30.0f))
+            MOVE_REAR_OF_TARGET(view, target, view->v80.f, view->v80.v.y, (near + far) * 0.5f, ((view->f90) / (30.0f)))
     } else if (c0)
         found = colli_check_transparent(target, view->pos.f, hit, n0);
     dist = near;
@@ -298,14 +298,14 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
     if (dist < 50.0f)
         target[1] += -120.0f;
     else if (dist < near)
-        target[1] += -120.0f - ee_div_s(-120.0f, near - 50.0f) * (dist - 50.0f);
+        target[1] += -120.0f - ((-120.0f) / (near - 50.0f)) * (dist - 50.0f);
     RangeOfView_Target(view, target);
     dist = ee_vu0_dist2d(&view->pos, target);
     {
         float t = 0.0f;
 
         if (dist < 500.0f)
-            t = ee_div_s(500.0f - dist, 500.0f) * 25.0f;
+            t = ((500.0f - dist) / (500.0f)) * 25.0f;
         view->fov = t + 41.539f;
     }
     ee_copy16(&GameView.v70, target);

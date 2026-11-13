@@ -8,7 +8,7 @@ extern void msSeOnMenu(int,int),KPutsPlconClear(int);
 static __inline__ void Finish(void)
 {
  KPutsPlconClear(iyncp->first);KPutsPlconClear(iyncp->second);
- iyncp->state=3;iyncp->timer=0;iyncp->first=256;iyncp->second=256;iyncp->other=0;
+ iyncp->timer=0;iyncp->first=256;iyncp->second=256;iyncp->other=0;iyncp->state=3;
 }
 void InpYNInput(void)
 {
@@ -20,8 +20,8 @@ void InpYNInput(void)
    case 0x4000:
     if(iyncp->type==0){msSeOnMenu(4,112);iyncp->result=2;Finish();}break;
    case 0x2000:case 0x8000:
-    if(iyncp->type==0)iyncp->result=1;else iyncp->result=iyncp->selection;
-    if(iyncp->result==1)msSeOnMenu(3,112);else msSeOnMenu(4,112);
+    if(iyncp->type==0){iyncp->result=1;msSeOnMenu(3,112);}
+    else{iyncp->result=iyncp->selection;if(iyncp->result==1)msSeOnMenu(3,112);else msSeOnMenu(4,112);}
     Finish();break;
   }
   switch(pad_rp&opad[i]) {
