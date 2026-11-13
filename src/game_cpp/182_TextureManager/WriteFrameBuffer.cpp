@@ -11,18 +11,18 @@ extern "C" U*WriteFrameBuffer__8CTexturePUiisss(Texture*s,U*p,int context,short 
   env->mip1=Mip(t->tbp[0]+base,t->width[0],t->tbp[1]+base,t->width[1],t->tbp[2]+base,t->width[2]);
   env->mip2=Mip(t->tbp[3]+base,t->width[3],t->tbp[4]+base,t->width[4],t->tbp[5]+base,t->width[5]);
  }
- ((Transfer*)s->GetEnv(context)->transfer)->bitblt=(((Transfer*)s->GetEnv(context)->transfer)->bitblt&0xffffc000ffffffffULL)|((Q)(base&0x3fff)<<32);
- p[0]=0x40000005;p[1]=s->GetEnv(context)->transfer;p+=2;*p++=0;*p++=0x50000005;
+ ((Transfer*)s->env[context].transfer)->bitblt=(((Transfer*)s->env[context].transfer)->bitblt&0xffffc000ffffffffULL)|((Q)(base&0x3fff)<<32);
+ p[0]=0x40000005;p[1]=s->env[context].transfer;p+=2;*p++=0;*p++=0x50000005;
  {
   U*image=(U*)((Header*)s->header)->images[0];
   p[1]=(U)image;p[0]=0x40000000|((image[0]&0x7fff)+1);p+=2;
   *p++=0;*p++=0x50000000|((image[0]&0x7fff)+1);
  }
  for(int i=0;i<((Header*)s->header)->type;i++) {
-  Transfer *transfer=(Transfer*)s->GetEnv(context)->transfer+i+1;
+  Transfer *transfer=(Transfer*)s->env[context].transfer+i+1;
   short address=base+((Header*)s->header)->offsets[i];
   transfer->bitblt=(transfer->bitblt&0xffffc000ffffffffULL)|((Q)(address&0x3fff)<<32);
-  p[0]=0x40000005;p[1]=(U)((Transfer*)s->GetEnv(context)->transfer+i+1);p+=2;*p++=0;*p++=0x50000005;
+  p[0]=0x40000005;p[1]=(U)((Transfer*)s->env[context].transfer+i+1);p+=2;*p++=0;*p++=0x50000005;
   U*image=(U*)((Header*)s->header)->images[i+1];
   p[1]=(U)image;p[0]=0x40000000|((image[0]&0x7fff)+1);p+=2;
   *p++=0;*p++=0x50000000|((image[0]&0x7fff)+1);
