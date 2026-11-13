@@ -204,8 +204,8 @@ void MKNJ_DrawName(void)
             ns->v[1].y = 0;
             ns->v[2].x = 0;
             ns->v[2].y = 0;
-            ns->v[3].x = 0;
             ns->v[3].y = 0;
+            ns->v[3].x = 0;
         } else {
             if (!MKNJ_NameDisp && t > 148)
                 alpha = (180 - t) * alpha / 32;
@@ -278,10 +278,10 @@ void MKNJ_DrawName(void)
             p1.i[0] = iv.i[0] + info->icon0 * 4;
             p0.i[1] = iv.i[1];
             p2.i[0] = iv.i[0] + info->icon1 * 4;
+            y1 = iv.i[1] + 96 / gResV_div;
             ic = &pkt->icon[0];
             ic->xyz0.x = p0.h[0] - 64;
             ic->xyz0.y = p0.h[2];
-            y1 = iv.i[1] + 96 / gResV_div;
             p2.i[1] = y1;
             p1.i[1] = y1;
             ic->xyz0.z = iv.i[2];
