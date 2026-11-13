@@ -51,7 +51,23 @@ typedef struct MotEveData {
         int pad34[5];
         int launched;
     } catapult[7];
-    unsigned char pad604[208];
+    struct SeFade {                   /* 0x604, 20 bytes each */
+        int active;
+        int frames;
+        int count;
+        unsigned char id;
+        unsigned char start;
+        unsigned char pan;
+        unsigned char group;
+        unsigned char volume;
+        unsigned char target;
+        unsigned char pad12[2];
+    } se_fade[8];
+    int bgm_fade;                     /* 0x6a4 */
+    int bgm_count;                    /* 0x6a8 */
+    int bgm_target;                   /* 0x6ac */
+    int bgm_start;                    /* 0x6b0 */
+    unsigned char pad6b4[32];
     int name_stage;                   /* 0x6d4 */
     unsigned char pad6d8[32];
     void *common_data[5];             /* 0x6f8 */
