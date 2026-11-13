@@ -30,13 +30,14 @@ int sceCdDiskReady(int mode)
                     ;
                 continue;
             }
-            if (cddr.serve != 0)
+            if (cddr.serve != 0) {
+                _scmd_dr_bind = 0;
                 break;
+            }
             i = 0x100000;
             while (i--)
                 ;
         }
-        _scmd_dr_bind = 0;
     }
     _dr_mode = mode;
     sceSifWriteBackDCache(&_dr_mode, 4);
