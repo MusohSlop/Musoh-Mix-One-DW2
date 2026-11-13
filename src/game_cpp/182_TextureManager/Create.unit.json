@@ -20,6 +20,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 105,
- "blocker": "header reload at clut/final loop tops (ours CSEs it), final-loop packet +80 folded into displacements, relocation-loop index register, clut DBW constant order"
+ "score": 101,
+ "blocker": "header reload at clut/final loop tops (ours CSEs it; accessor and pointer-type forms tried), final-loop packet +80 fold (p=mip+m; p++ unfolds it but costs scheduling, 114), clut DBW constant order"
 }

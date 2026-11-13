@@ -1,9 +1,10 @@
 /* CEulerClothObj::Tick(float) (0x2ea488). Written from the asm (wave6/big2d); layouts from the ctor draft.
  * The two VU0 blocks of the constraint switch (freedom 1: v = d * (d . v); freedom 2: half projection
- * v -= d * (d . v) when the MAC flags of d . v are set) have no macro in ee_macros.h yet: they are written
- * in C here and are requested (see the sidecar). */
+ * v -= d * (d . v) when the MAC flags of d . v are set) use EE_VU0_PROJECT_XYZ / EE_VU0_HALF_PROJECT_FLAG
+ * (ee_macros.h, wave 6 big2e). */
+#include "ee_macros.h"
+
 extern "C" {
-void Unit__7CVector(void *);
 void *__opRA3_f__7CVector(void *);
 void sceVu0CopyVector(void *, void *);
 void sceVu0ScaleVectorXYZ(void *, void *, float);
@@ -14,7 +15,9 @@ void ZeroClear__9CVector3N(void *);
 class CVector {
 public:
     float x, y, z, w;
-    CVector() { Unit__7CVector(this); }
+    void Unit();
+    CVector(int) {}
+    CVector() { Unit(); }
     CVector(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
     CVector(const CVector &s) { sceVu0CopyVector(this, __opRA3_f__7CVector((void *)&s)); }
 } __attribute__((aligned(16)));
@@ -28,6 +31,7 @@ class CVector3N {
 public:
     CVector *data, *last;
     int count;
+    CVector &operator[](int i) { return data[i]; }
     void MulAdd(float, const CVector3N &);
     void ZeroClear();
 };
@@ -36,38 +40,35 @@ class CDiagonalHalfProjectionMatrix3N {
 public:
     SDegree *data, *last;
     int count;
-    void Set(int i, CVector direction, int freedom)
+    void SetFreedom(int i, int freedom) { data[i].freedom = freedom; }
+    void Set(int i, const CVector &direction, int freedom)
     {
-        data[i].direction = direction;
-        data[i].freedom = freedom;
+        SDegree &d = data[i];
+        d.direction = CVector(direction);
+        d.freedom = freedom;
     }
     void Apply(CVector3N &v)
     {
         SDegree *d = data;
         CVector *f = v.data;
-        for (unsigned int k = 0; k < (unsigned int)count; k++, d++, f++) {
+        for (unsigned int k = 0; k < (unsigned int)count; k++, f++, d++) {
             switch (d->freedom) {
             case 0:
-                f->x = 0.0f;
-                f->y = 0.0f;
-                f->z = 0.0f;
+                f->x = f->y = f->z = 0.0f;
                 break;
-            case 1: {
-                float dot = d->direction.x * f->x + d->direction.y * f->y + d->direction.z * f->z;
-                f->x = d->direction.x * dot;
-                f->y = d->direction.y * dot;
-                f->z = d->direction.z * dot;
-                break;
-            }
             case 2: {
-                float dot = d->direction.x * f->x + d->direction.y * f->y + d->direction.z * f->z;
-                if (dot <= 0.0f) {
-                    f->x -= d->direction.x * dot;
-                    f->y -= d->direction.y * dot;
-                    f->z -= d->direction.z * dot;
-                }
+                int flag;
+                CVector *out = f;
+                EE_VU0_HALF_PROJECT_FLAG(flag, &d->direction, f);
+                if (flag)
+                    EE_SQC2_VF(5, out, 0);
+                else
+                    EE_SQC2_VF(2, out, 0);
                 break;
             }
+            case 1:
+                EE_VU0_PROJECT_XYZ(&d->direction, f);
+                break;
             }
         }
     }
@@ -145,22 +146,24 @@ public:
 void CEulerClothObj::Tick(float time)
 {
     int count = data->count;
+    int i;
     float step = time / calcPerFrame;
     CVector zero(0.0f, 0.0f, 0.0f, 0.0f);
+    CVector move(0), hit(0);
 
     if (parent) {
         for (CCollisionObject **p = collisions.begin(); p != collisions.end(); p++)
             (*p)->SetNextFrame(*parent, calcPerFrame);
     }
-    CVector move, hit;
+    move.Unit();
+    hit.Unit();
     move.w = hit.w = 0.0f;
     for (int n = 0; n < calcPerFrame; n++) {
         if (collision) {
-            int i;
             for (i = 0; i < count; i++) {
                 if (data->flags[i] & 1)
                     continue;
-                degree.data[i].freedom = 3;
+                degree.SetFreedom(i, 3);
             }
             for (CCollisionObject **p = collisions.begin(); p != collisions.end(); p++) {
                 (*p)->Tick();
@@ -168,9 +171,9 @@ void CEulerClothObj::Tick(float time)
                 for (i = 0; i < count; i++) {
                     if (data->flags[i] & 1)
                         continue;
-                    sceVu0ScaleVectorXYZ(&move, &velocity.data[i], step);
-                    if ((*p)->Collide(position.data[i], move, hit, scale)) {
-                        sceVu0DivVectorXYZ(&velocity.data[i], &move, step);
+                    sceVu0ScaleVectorXYZ(&move, &velocity[i], step);
+                    if ((*p)->Collide(position[i], move, hit, scale)) {
+                        sceVu0DivVectorXYZ(&velocity[i], &move, step);
                         degree.Set(i, hit, 2);
                     }
                 }
@@ -181,9 +184,9 @@ void CEulerClothObj::Tick(float time)
         if (collision) {
             degree.Apply(force);
         } else {
-            for (int i = 0; i < count; i++) {
+            for (i = 0; i < count; i++) {
                 if (data->flags[i] & 1)
-                    force.data[i] = zero;
+                    force[i] = zero;
             }
         }
         position.MulAdd(step, velocity);
@@ -191,8 +194,8 @@ void CEulerClothObj::Tick(float time)
         force.ZeroClear();
         CalcNormalVector();
     }
-    for (int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         if (data->flags[i] & 1)
-            velocity.data[i] = zero;
+            velocity[i] = zero;
     }
 }

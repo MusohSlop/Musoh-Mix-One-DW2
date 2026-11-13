@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 329
+ "score": 31,
+ "blocker": "clean C: orig hoists the count==4 constant into s7 (ours loads it in place) and its loop exit jumps over a duplicated li v0,1"
 }

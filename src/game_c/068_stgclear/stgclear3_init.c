@@ -28,7 +28,7 @@ extern int g_set_font_moji3(void *, const char *, const Cl3Pos *, int), g_kPutNu
 void stgclear3_init(void)
 {
     int tmp;
-    int i, j, k, n, end;
+    int i, j, k, n, m, end;
     Cl3Group *g;
     struct Cl3Packet *p;
     Cl3Pos xy;
@@ -38,7 +38,8 @@ void stgclear3_init(void)
     setup_View();
     stgclear_model_init(cl3buf->model2, cl3buf->model3, cl3buf->model0, cl3buf->model1);
     cl3buf->count = 0;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2; i = m) {
+        m = i + 1;
         for (j = 0; j < 255; j++) {
             g = &group_info[i][j];
             if (g->data[16] < 5) {
@@ -54,8 +55,9 @@ void stgclear3_init(void)
         }
     }
     cl3buf->shown = cl3buf->count > 10 ? 10 : cl3buf->count;
-    for (i = 0; i < cl3buf->count - 1; i++) {
-        for (j = 0; j < cl3buf->count - (i + 1); j++) {
+    for (i = 0; i < cl3buf->count - 1; i = m) {
+        m = i + 1;
+        for (j = 0; j < cl3buf->count - m; j++) {
             k = j + 1;
             tmp = cl3buf->rank[j * 3 + 1];
             if (tmp < cl3buf->rank[k * 3 + 1]) {

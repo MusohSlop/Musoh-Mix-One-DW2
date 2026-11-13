@@ -15,7 +15,6 @@
   "0x23d918"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 2,
- "blocker": "one reorder: li v0,1 (stagger) scheduled before sw zero,20(s0) (vm->height=0)"
+ "state": "exact",
+ "score": 0
 }

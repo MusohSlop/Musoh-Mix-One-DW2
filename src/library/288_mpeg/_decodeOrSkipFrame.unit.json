@@ -15,6 +15,7 @@
   "0x30fbf0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 19
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE (permuter-found, cleaned): ret = _updateRefImage(0); ret = ret && _decPicture(...) (the && value lands in a temp copied to ret)"
 }

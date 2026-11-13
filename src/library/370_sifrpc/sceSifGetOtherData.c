@@ -10,8 +10,8 @@ int sceSifGetOtherData(sceSifReceiveData *rd, void *src, void *dest, int size, u
         return -1;
     rd->rpcd.paddr = pkt;
     rd->rpcd.pid = pkt->rpc_id;
-    pkt->src = src;
-    pkt->dest = dest;
+    pkt->src = (unsigned int)src;
+    pkt->dest = (unsigned int)dest;
     pkt->size = size;
     pkt->pkt_addr = pkt;
     pkt->receive = rd;

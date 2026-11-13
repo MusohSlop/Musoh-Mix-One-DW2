@@ -15,7 +15,7 @@
   "0x3284c8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 11,
- "blocker": "copy loop: original hoists d=&sd[4] as `addiu a2,s5,16` (sd pseudo) into the loop preheader; writing the loop through _send_data fixes the s4/s5 swap but rematerialises the base from %hi/%lo (lui v0) instead of s5, and the addu operand order differs"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: the copy loop writes through a block-local pointer d = (u_char *)&sd[4] (loop-invariant addiu a2,s5,16 hoisted; d+i operand order)"
 }

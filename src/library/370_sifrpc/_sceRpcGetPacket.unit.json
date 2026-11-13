@@ -15,7 +15,7 @@
   "0x3271e0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 4,
- "blocker": "pid==1 path: original rematerialises `li v1,1` for rpc_id after the second increment; wave6 tried duplicated tails (EE_EI blocks cross-jumping), `pid = rpc->pid++`, explicit rpc_id=1: 4..20"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: rpc_id taken from a separate local (1 in the wrap branch, rpc->pid otherwise) so cse keeps the li 1"
 }

@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 808,
- "blocker": "draft: layout and loops complete; original keeps several copies of w*h / size terms (stack spills of qwc, rows, n*16) and different loop induction variables"
+ "score": 719,
+ "blocker": "copies of w*h per use (size/m_count, quad and normal advances) and a header-qword local (orig keeps li 5; sll); w/h/d/p register roles and stack spills of qwc/rows still differ"
 }

@@ -48,7 +48,7 @@ typedef struct {
 void sceDevVif0Reset(void);
 int sceDevVif0Pause(int mode);
 int sceDevVif0Continue(void);
-void sceDevVif0PutErr(int interrupt, int miss1, int miss2);
+u_int sceDevVif0PutErr(int interrupt, int miss1, int miss2);
 u_int sceDevVif0GetErr(void);
 int sceDevVif0Sync(void);
 int sceDevVif0GetCnd(sceDevVif0Cnd *cnd);

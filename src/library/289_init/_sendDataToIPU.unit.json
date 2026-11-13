@@ -15,6 +15,7 @@
   "0x3100b8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 89
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: DMA tag built from locals addr (masked p) and id (size ? 3 : 0) in that order: id is a register value shifted with dsll, hoisted invariants mask before 3"
 }

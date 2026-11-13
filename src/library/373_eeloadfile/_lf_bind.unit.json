@@ -15,7 +15,7 @@
   "0x328938"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 70,
- "blocker": "bind-retry loop layout (block order of the serve test / delay loop)"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: the serve-found branch returns 0 instead of break, so expand_end_loop finds no exit test to rotate (loop head stays at the bind call)"
 }

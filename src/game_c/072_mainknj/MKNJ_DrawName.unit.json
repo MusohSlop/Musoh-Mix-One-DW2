@@ -14,8 +14,8 @@
  "functions": [
   "0x2c09c8"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1727,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered"
+ "score": 835,
+ "blocker": "rewritten from asm (big3d, 10 iterations): original reloads tex->code (u16) after the u16 vertex stores (ours CSEs it: base alias analysis separates MKNJ_Tex/MKNJ_NamePkt), keeps 24/42 multipliers and &v in s-regs; name-plate store scheduling"
 }

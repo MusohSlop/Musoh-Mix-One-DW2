@@ -15,7 +15,6 @@
   "0x2361d0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 178,
- "blocker": "first draft from the asm (control flow and size close, 1584 vs 1596): s-register assignment (u in s1, mask in s0 in the original), flags byte copied to a0, sincos result copies (orig keeps sin/cos in f23/f22 and multiplies copies f12/f21)"
+ "state": "exact",
+ "score": 0
 }

@@ -11,9 +11,9 @@ void playback_camera(const unsigned char *data,Camera155*view,float frame){
  for(i=0;i<count;i++){
   int kind=data[1],stride=data[2],keys=data[3];const float*values;float start=0,end,t,value;unsigned int index;
   data+=4;values=(const float*)data;
-  if(stride==1){coefficient[0]=0;coefficient[1]=0;coefficient[2]=0;coefficient[3]=values[0];end=length;}
+  if(stride==1){end=length;coefficient[0]=0;coefficient[1]=0;coefficient[2]=0;coefficient[3]=values[0];}
   else{
-   {const float *key=values;index=0;while(*key<=frame){key+=stride;index+=stride;}}
+   for(index=0;values[index]<=frame;index+=stride);
    if(index)start=*(values+index-stride);
    {float d=values[index+4],a=values[index+1],b=values[index+2],c=values[index+3];coefficient[0]=a;coefficient[1]=b;coefficient[2]=c;coefficient[3]=d;}end=values[index];
   }

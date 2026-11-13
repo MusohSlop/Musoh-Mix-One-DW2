@@ -15,7 +15,7 @@
   "0x301d18"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 12,
- "blocker": "regalloc: the three long-lived %hi pseudos (ncmd_semid copy, _sf_bind, sfrdata) rotate through s6/s7/s8"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: _sf_bind = 0 inside the serve-found branch before break (bind-loop family, as sceCdInit)"
 }

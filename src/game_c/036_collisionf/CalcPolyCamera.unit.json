@@ -17,6 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 35,
- "note": "wave6/big2b: divnop profile with native / (was ee_div_s); wave6/big2c: shared zero local for the kind-5 bound tests, block-local vertex per branch 84->45; wave6/big2d: copies from polygon->vertex, vertex local after 45->35",
+ "note": "wave6/big2b: divnop profile with native / (was ee_div_s); wave6/big2c: shared zero local for the kind-5 bound tests, block-local vertex per branch 84->45; wave6/big2d: copies from polygon->vertex, vertex local after 45->35; wave6/big2e tried: vertex local loaded before both ee_copy16 (45: structure right, a-registers rotate), extra min pointer (38)",
  "blocker": "sched/regalloc: original loads vertex once (v1) after &minimum; ours reloads after the asm copy"
 }

@@ -20,5 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 36,
- "blocker": "scheduling: loop preheader order (i=0 vs prims load)"
+ "blocker": "scheduling: loop preheader order (i=0 vs prims load)",
+ "note": "uses include/177_ModelObj.h (shared CModelData layout); score unchanged at 36"
 }

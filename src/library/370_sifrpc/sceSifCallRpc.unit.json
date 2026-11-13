@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 87,
- "blocker": "control flow of nowait/sema branches and rmode select"
+ "score": 90,
+ "blocker": "control flow of nowait/sema branches and rmode select (90 after the u_int packet words; was 87)"
 }

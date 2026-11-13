@@ -12,12 +12,12 @@ unsigned int _sceSifSendCmd(int cid, int mode, void *pkt, int pktsize, void *src
     count = 0;
     if (size > 0) {
         count = 1;
-        ((sceSifCmdHdr *)pkt)->dest = (unsigned int)dest;
-        dmat[0].data = (unsigned int)src;
         ((sceSifCmdHdr *)pkt)->dsize = size;
+        dmat[0].data = (unsigned int)src;
         dmat[0].addr = (unsigned int)dest;
         dmat[0].size = size;
         dmat[0].mode = 0;
+        ((sceSifCmdHdr *)pkt)->dest = (unsigned int)dest;
         if (mode & 4)
             sceSifWriteBackDCache(src, size);
     } else {

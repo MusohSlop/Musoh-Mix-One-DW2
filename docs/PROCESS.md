@@ -91,6 +91,12 @@ Changed:
   asynchronous writer, as in Sony `eeregs.h`. Locals or struct fields registered with the kernel/an interrupt
   (e.g. VSync2's flag via SetVSyncFlag) count as having an async writer. Struct fields (route B for fields):
   allowed when the binary busy-waits on the field with no store or call in the loop (VoBuf.write/count).
+- VU0 macros without the `"memory"` clobber (wave 6 ruling): the shared macros clobber memory as a conservative
+  default, but the original's inline asm evidently did not where the binary keeps memory values (loop counts, bases,
+  struct fields) in registers across a VU0 sequence, including across its sqc2 stores. A no-clobber variant may be
+  added as a NEW macro named `..._NM` next to the original one (never by changing the existing macro), documented
+  to the same standard, and counts only once a function using it is byte-identical. Existing users keep the
+  clobbering form unless a whole-TU rebuild shows they match with the `_NM` form too.
 - SDK header inline asm (Sony eekernel.h DI()/EI()/ExitHandler(), sync, cfc2/ctc2 of VU integer registers,
   libgcc longlong.h umul_ppmm, ...) is modelled as reviewed primitives in `include/ee_macros.h`.
 - Whole-function asm: a function whose original body is evidently one hand-scheduled inline-asm block (a

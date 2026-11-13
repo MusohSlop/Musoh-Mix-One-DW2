@@ -15,7 +15,7 @@
   "0x310970"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 2,
- "blocker": "loop-invariant hoist order: li t7,3 (id constant) placed before the 0x0fffffff mask instead of after"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: ref0 mask held in a local before the id select (loop-invariant hoist order mask, 3, 0x30000030, 48)"
 }

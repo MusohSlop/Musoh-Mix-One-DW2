@@ -6,8 +6,8 @@ static void _request_bind(RpcBindPkt *bind, RpcDataTable *data)
     sceSifServeData *sd;
 
     rend = (RpcRendPkt *)_sceRpcGetFPacket(data);
-    rend->client = bind->client;
-    rend->pkt_addr = bind->pkt_addr;
+    rend->pkt_addr = (unsigned int)bind->pkt_addr;
+    rend->client = (unsigned int)bind->client;
     rend->cid = 0x80000009;
     sd = _search_svdata(bind->sid, data);
     if (sd == 0) {

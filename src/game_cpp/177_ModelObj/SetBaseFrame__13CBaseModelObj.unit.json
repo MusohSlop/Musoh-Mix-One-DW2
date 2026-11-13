@@ -18,7 +18,7 @@
   "0x2f5fb0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 46,
- "blocker": "inline accessors reload model per iteration and per-loop counters fixed regalloc; remaining: original first loop is not loop-aligned (no .p2align nop at its head; second loop is) and its translate copy interleaves the latch model load (f1/f0 alternation)"
+ "state": "exact",
+ "score": 0,
+ "note": "CModelData::header is a union member {SModelHeader *header; UI80 *data} in the shared include/177_ModelObj.h (one definition for every 177 unit; SetUseFog uses it too). Original keeps the header load below the translate float stores while self->model moves above them (alias set 0 only for the union member). Union also re-checked in scratch copies of the strict-aliasing legacy C++ exact units CalcL2GMatrix (slot_F87) and SetCurrentFrame (slot_F59): both still MATCH."
 }

@@ -15,7 +15,7 @@
   "0x3102d0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 10,
- "blocker": "register pair: original computes _picHeight (h<<4) into a1 and _picWidth into a2 and stores _picWidth first; computing height first gives the registers but swaps the two global stores (and the mp->width/height stores); MPEG1-default store block fixed by statement order"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: size = (_picWidth * 384) * _picHeight (operand order sets the pseudo live ranges -> height a1 / width a2); _picWidth assigned before _picHeight, mp->width before mp->height"
 }
