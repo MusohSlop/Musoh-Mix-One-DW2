@@ -67,7 +67,7 @@ Your assignment is in `wave/assignment.json` of your worktree.
 
 ## Rules
 - Only check.py MATCH from a fresh build counts. No inline asm outside `ee_macros.h`, no `.word`, no register pinning,
-  no copied bytes. `volatile` only on an object with a shown asynchronous writer (callback/ISR/RPC end function), declared once in the file's header and used identically by every function of that file (see docs/PROCESS.md).
+  no copied bytes. `volatile` only on an object with a shown asynchronous writer (callback/ISR/RPC end function), declared once in the file's header and used identically by every function of that file, or proven by `tools/volatile_test.py` (route B, see docs/PROCESS.md; already proven: gScreenX, gScreenY, gResH, gResV, gResV_div, gSecReadListNow, gSecReadListCnt, gLockTime).
 - Up to 8 compile/diff iterations per function this wave, then save it as `nonmatching` with its score and move on.
 - Near-identical families (similar.py `family`): solve one, then apply to all.
 - Commit to your branch after every few results. Do not push. Do not merge.
