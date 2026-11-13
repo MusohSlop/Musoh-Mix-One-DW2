@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 751,
+ "score": 593,
  "note": "wave6/big5: first draft from m2c.",
- "blocker": "draft"
+ "blocker": "leaf duplication of the last bounding-box compare (bc1tl per leaf in original), MAX ternary register choice"
 }

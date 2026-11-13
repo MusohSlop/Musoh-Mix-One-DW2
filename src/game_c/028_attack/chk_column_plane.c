@@ -18,42 +18,47 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
     CpVec p[5];
     Rect2 rect;
     int i, hit = 0;
+    CpVec *src, *dst;
     float cx, cz, lo, hi;
 
     rect.height = height;
     rect.y = center[1];
     rect.width = 2.0f * radius;
     rect.x = center[0] - radius;
-    for (i = 0; i < 5; i++) {
-        p[i][0] = poly[i][0];
-        p[i][1] = poly[i][1];
+    for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
+        (*dst)[0] = (*src)[0];
+        (*dst)[1] = (*src)[1];
     }
     for (i = 0; i < 4; i++)
         if (check_line_rect(&rect, (Point2 *)p[i], (Point2 *)p[i + 1])) break;
-    if (i < 4) goto zy;
-    if (!(CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
-          && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0)))
+    if (i >= 4) {
+        if (CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
+            && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0))
+            goto zy;
         return hit;
+    }
 
 zy:
     rect.x = center[2] - radius;
-    for (i = 0; i < 5; i++) {
-        p[i][0] = poly[i][2];
-        p[i][1] = poly[i][1];
+    for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
+        (*dst)[0] = (*src)[2];
+        (*dst)[1] = (*src)[1];
     }
     for (i = 0; i < 4; i++)
         if (check_line_rect(&rect, (Point2 *)p[i], (Point2 *)p[i + 1])) break;
-    if (i < 4) goto xz;
-    if (!(CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
-          && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0)))
+    if (i >= 4) {
+        if (CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
+            && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0))
+            goto xz;
         return hit;
+    }
 
 xz:
     cz = center[2];
     cx = center[0];
-    for (i = 0; i < 5; i++) {
-        p[i][0] = poly[i][0];
-        p[i][1] = poly[i][2];
+    for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
+        (*dst)[0] = (*src)[0];
+        (*dst)[1] = (*src)[2];
     }
     lo = cz - radius;
     if (CP_MIN4(1) < lo && cz + radius < CP_MAX4(1)) {
