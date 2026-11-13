@@ -54,6 +54,10 @@ Your assignment is in `wave/assignment.json` of your worktree.
 - (wave 2) Inline helpers for repeated sequences (e.g. situ_push_message in include/046_situmes.h) can halve scores.
 - Distance code: `ee_vu0_dist3d` / `ee_vu0_dist2d`.
 - Save every draft as a unit with its sidecar in your tree (never only in /tmp), even at a high score.
+- Scratch files: use your own subfolder of the session scratchpad (e.g. `.../scratchpad/<agent-name>/`); other agents
+  share the scratchpad root and may overwrite files there.
+- After `git merge main`, your assignment may appear as `wave/w2-<agent>/assignment.json` instead of `wave/assignment.json`
+  (root files interim-merged wave notes per agent); both are the same assignment.
 
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
