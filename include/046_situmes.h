@@ -121,7 +121,8 @@ typedef struct SituGroupInfo {
     unsigned char pad24[2];
     unsigned char soldiers;         /* 0x26 */
     unsigned char goal_bit;         /* 0x27 */
-    unsigned char pad28[8];
+    unsigned char pad28[6];
+    unsigned short wait;            /* 0x2e */
     unsigned char side;             /* 0x30 */
     unsigned char pad31;
     unsigned char alert;            /* 0x32 */
@@ -153,7 +154,8 @@ typedef struct SituArmy {
 
 extern struct {
     SituArmy army[2][12];
-    unsigned char pad3d80[0xb4];
+    unsigned char pad3d80[0xb0];
+    SituUnit *player;               /* 0x3e30 */
     int result;                     /* 0x3e34 */
     unsigned char leader;           /* 0x3e38 */
     unsigned char pad3e39;
@@ -172,7 +174,7 @@ extern SituGroupInfo group_info[2][255];
 typedef struct SituMapInfo {
     unsigned char visit[2];         /* 0x00 */
     unsigned char pad2[6];
-    unsigned char groups[2];        /* 0x08 */
+    signed char groups[2];          /* 0x08 */
     unsigned char units[2];         /* 0x0a */
     int goals;                      /* 0x0c */
 } SituMapInfo;
@@ -186,6 +188,7 @@ extern void change_army_morale(int side, int army, int amount);
 extern int get_rand_army(int side, int army);
 extern void change_total_morale(int side, int amount);
 extern int check_leader_killed_player(SituGroupInfo *group);
+extern unsigned char char_homeland[];
 
 /* algo_buff scenario flags (each event fires once). */
 extern struct {
