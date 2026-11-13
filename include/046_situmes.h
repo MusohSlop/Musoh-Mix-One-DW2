@@ -151,7 +151,7 @@ typedef struct SituArmy {
     unsigned char pad268[8];
     short flag;                     /* 0x270 */
     unsigned char inactive;         /* 0x272 */
-    unsigned char pad273[1];
+    unsigned char state;            /* 0x273 */
     int contact;                    /* 0x274 */
     int engaged;                    /* 0x278: bit per enemy army in battle */
     unsigned char pad27c[0x14];
