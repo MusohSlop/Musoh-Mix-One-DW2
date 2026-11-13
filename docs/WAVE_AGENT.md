@@ -91,6 +91,13 @@ Your assignment is in `wave/assignment.json` of your worktree.
   blocks the final tail call; separate counters per loop; inline clamp() for slt/movz; function-local statics need
   explicit bindings. pycparser drops __attribute__((mode(TI))): re-check every permuter result with check.py.
 
+- (wave 6) Big functions: inline-function locals share one temp stack slot across call sites (combine_temp_slots);
+  for distinct 16-byte slots pass separate array locals into the inline helpers. sched1 often emits independent stores
+  to one struct in reverse source order. `gScreenX + (t + 640)` gives (X+640)+t. A local `k = t - 256` stops folding
+  `32 - (t - 256)` into `288 - t`. Keep values reused after "memory"-clobbering VU0 asm in C locals. Inline copies of
+  one helper whose asm text is identical get cross-jumped; where the original keeps two copies use a statement macro.
+  C++ strings in per-string sections need .rodata bindings (offset = address - 0x3a6900). bool is 4 bytes in this g++.
+
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
 - Per-TU shared header: `include/<tu>.h` (e.g. `include/004_view.h`) for structs/externs of that file. Only the owner of that TU edits it.
