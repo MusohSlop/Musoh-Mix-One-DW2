@@ -79,6 +79,7 @@ extern void PushOfViewData(void);
 extern void sceVu0ScaleVector(VuVector v0, VuVector v1, float s);
 extern int ColliSetTransparent(void *unused, VuVector from, VuVector to, VuVector pos, VuVector normal, int force);
 extern float DistVector3D(VuVector a, VuVector b);
+extern float DistVector2D(VuVector a, VuVector b);
 
 /* Collision object returned by the camera collision tests (fields used here only). */
 typedef struct ColliModel {
