@@ -38,10 +38,7 @@ typedef struct SituEvent {
 
 extern SituUnit *unit_group;
 extern unsigned char unit_data_table[256][7];
-typedef struct SituMessage {       /* 64 bytes */
-    float x, z;
-    unsigned char pad[56];
-} SituMessage;
+typedef struct SituPoint { float x, z; } SituPoint;
 
 typedef struct SituData {
     unsigned char pad0[2];
@@ -52,8 +49,8 @@ typedef struct SituData {
     unsigned char kind[32];         /* 0x04e */
     unsigned char pad6e[2];
     int timer[32];                  /* 0x070 */
-    SituMessage message[32];        /* 0x0f0 */
-    int pending;                    /* 0x8f0 */
+    SituPoint point[32][8];         /* 0x0f0: map positions per message */
+    int points;                     /* 0x8f0: positions of the last message */
     unsigned char tail[0x11c];
 } SituData;                         /* 0xa10 */
 extern SituData situation_data;
@@ -65,15 +62,41 @@ static __inline__ void situ_push_message(int id, int kind, int timer, float x, f
         situation_data.id[situation_data.count] = id;
         situation_data.kind[situation_data.count] = kind;
         situation_data.timer[situation_data.count] = timer;
-        situation_data.pending = 1;
-        situation_data.message[situation_data.count].x = x;
-        situation_data.message[situation_data.count].z = z;
+        situation_data.points = 1;
+        situation_data.point[situation_data.count][0].x = x;
+        situation_data.point[situation_data.count][0].z = z;
         situation_data.count++;
     }
 }
+
+/* Same, returning the queue index (0 when full) for situ_push_point (set_situation_data). */
+static __inline__ int situ_push_message_index(int id, int kind, int timer, float x, float z)
+{
+    int index;
+    if (situation_data.count >= 32)
+        return 0;
+    situation_data.id[situation_data.count] = id;
+    situation_data.kind[situation_data.count] = kind;
+    situation_data.timer[situation_data.count] = timer;
+    situation_data.points = 1;
+    situation_data.point[situation_data.count][0].x = x;
+    situation_data.point[situation_data.count][0].z = z;
+    index = situation_data.count;
+    situation_data.count++;
+    return index;
+}
+
+/* Add one more map position to message `index` (set_situation_data_pos). */
+static __inline__ void situ_push_point(int index, float x, float z)
+{
+    situation_data.point[index][situation_data.points].x = x;
+    situation_data.point[index][situation_data.points].z = z;
+    situation_data.points++;
+}
 /* group_info[side][255]: one entry per field group (80 bytes). */
 typedef struct SituGroupData {
-    unsigned char pad0[6];
+    unsigned char pad0[5];
+    unsigned char order;            /* 0x05: current order of the group */
     unsigned char cell;             /* 0x06: field cell, x << 4 | y */
     unsigned char pad7[3];
     unsigned char name;             /* 0x0a: message kind of the group */
@@ -89,7 +112,9 @@ typedef struct SituGroupData {
 
 typedef struct SituGroupInfo {
     float x, z;                     /* 0x00 */
-    unsigned char pad8[0x16];
+    unsigned char pad8[8];
+    unsigned long long pad10;       /* 0x10: 64-bit member, the struct is 8-aligned */
+    unsigned char pad18[6];
     unsigned char map_x, map_y;     /* 0x1e */
     unsigned char pad20[2];
     unsigned char goal_x, goal_y;   /* 0x22 */
@@ -128,7 +153,8 @@ typedef struct SituArmy {
 
 extern struct {
     SituArmy army[2][12];
-    unsigned char pad3d80[0xb8];
+    unsigned char pad3d80[0xb4];
+    int result;                     /* 0x3e34 */
     unsigned char leader;           /* 0x3e38 */
     unsigned char pad3e39;
     unsigned short isolation_timer; /* 0x3e3a */
@@ -163,8 +189,10 @@ extern int check_leader_killed_player(SituGroupInfo *group);
 
 /* algo_buff scenario flags (each event fires once). */
 extern struct {
-    unsigned char pad0[0x15];
-    unsigned char done[5];          /* 0x15 */
+    unsigned char pad0[4];
+    int time;                       /* 0x04: maindata.time of the last scenario step */
+    unsigned char pad8[8];
+    unsigned char flag[48];         /* 0x10 */
 } algo_buff;
 
 typedef struct SituPlayer {
