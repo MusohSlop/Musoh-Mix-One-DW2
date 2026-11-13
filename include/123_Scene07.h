@@ -29,6 +29,7 @@ struct Actor207 {
     char pad6[32];
     void Visible(bool b) { visible = b; }
     void Enable(bool b) { active = b; draw = b; }
+    void Show(bool b) { visible = b; active = b; }
 };
 struct Horse207 : Actor207 {
     Motion207 secondary;        /* 0x140 */
@@ -49,7 +50,19 @@ extern Horse207 *_10CBaseScene$m_horseArray[4099];
 extern Cloth207 *_10CBaseScene$m_clothArray[4099];
 extern MotionData207 *_13CSceneManager$m_motionArray[515];
 extern ModelData207 *_13CSceneManager$m_modelArray[515];
+extern Human207 *_10CBaseScene$m_soldierArray[];
 extern int _13CSceneManager$m_nCurrentTick, nMaxSoldier;
+extern bool _23CEulerGlobalInteraction$s_bUseWorldWind;
+struct Sprite207 { char pad[240]; int id, pad2, enabled; };
+struct SpriteManager207 { char pad[0x400c]; Sprite207 *sprite; };
+extern SpriteManager207 *_13CSceneManager$m_pSpriteManager;
+extern void *_13CSceneManager$m_pLightManager, *_13CSceneManager$m_pCamera;
+extern "C" int rand(void);
+extern "C" void SetSmokeColor__9CEffect3DUcUcUc(Effect207 *, unsigned char, unsigned char, unsigned char);
+extern "C" void SetFrameBuffEffectInfo__9CEffect2DUcUci(Effect207 *, unsigned char, unsigned char, int);
+extern "C" void InitStage__2SRi7OP_TIME10OP_WEATHERfb(int, int, int, float, bool);
+extern "C" void SetSunDisp__9CEffect3Di(Effect207 *, int);
+extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(void *, void *, int, int, int);
 extern "C" void ClearSmoke__9CEffect3D(Effect207 *);
 extern "C" void SetSmokeAutoMove__9CEffect3DUc(Effect207 *, unsigned char);
 extern "C" void ClearFrameBuffEffect__9CEffect2D(Effect207 *);

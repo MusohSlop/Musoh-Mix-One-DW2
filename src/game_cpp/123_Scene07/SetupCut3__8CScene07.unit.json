@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 285
+ "score": 108,
+ "blocker": "regalloc: s/i get s1/s2 (orig s2/s1); soldier-horse motion index arithmetic (i-(half-155), i-8) folded differently"
 }
