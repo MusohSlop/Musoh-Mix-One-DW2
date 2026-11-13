@@ -114,9 +114,15 @@ struct _RefImage {
     int height;         /* 0x08 */
     int mbw;            /* 0x0c */
     int mbh;            /* 0x10 */
-    int pad14[5];
+    int pad14;
+    long pts;           /* 0x18 */
+    long dts;           /* 0x20 */
     int isValid;        /* 0x28 */
-    int pad2c[15];
+    int flag[6];        /* 0x2c packed into sceMpeg.flags: bits 0, 3, 8, 7, 6, 5 */
+    int disp[6];        /* 0x44 copied to sys->centerOff[0..1], ibc, ic0, ic4, ic8 */
+    int dispWidth;      /* 0x5c */
+    int dispHeight;     /* 0x60 */
+    int pad64;
 };                      /* 0x68 */
 extern _RefImage _refFrame0, _refFrame1, _refFrame2;
 extern _RefImage _refTop0, _refTop1, _refTop2;

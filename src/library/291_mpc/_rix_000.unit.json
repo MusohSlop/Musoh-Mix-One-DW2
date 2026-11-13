@@ -1,0 +1,37 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/291_mpc/_rix_000.bindings.json",
+ "functions": [
+  "0x3118b8",
+  "0x311930",
+  "0x3119c8",
+  "0x311a80",
+  "0x311b50",
+  "0x311c00",
+  "0x311cb8",
+  "0x311db0",
+  "0x311eb0",
+  "0x311f58",
+  "0x312008",
+  "0x3120f0",
+  "0x3121d8",
+  "0x3122b8",
+  "0x312388",
+  "0x3124b0",
+  "0x3125c8",
+  "0x312628"
+ ],
+ "tier": "exact-asm",
+ "state": "exact",
+ "score": 0
+}
