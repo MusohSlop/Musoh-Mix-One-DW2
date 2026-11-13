@@ -2,6 +2,7 @@
 typedef unsigned long long u64;
 #define SB(off) ((char *)ssel_buff + (off))
 #define U64(p,off) (*(u64 *)((char *)(p) + (off)))
+#define I32(p,off) (*(int *)((char *)(p) + (off)))
 #define U16(p,off) (*(unsigned short *)((char *)(p) + (off)))
 typedef struct FileSec {int sector,size,pad[2];} FileSec;
 extern FileSec ststill_file_sec[8],stfog_file_sec[3];
@@ -24,6 +25,7 @@ void init_stagesel(void)
 {
  u64 fog[3];
  int iv[4];
+ int pt[4];
  u64 tim_a,tim_b;
  void *file;
  int i,j,k,f;
@@ -100,16 +102,16 @@ void init_stagesel(void)
   U64(pk,0x560)=FL3_TAG[0]+1;U64(pk,0x570)=0x34b;U64(pk,0x568)=FL3_TAG[1];
   p=pk+0x570;
   U64(p,0x8)=0x18080ffffULL;U64(p,0x18)=0x14080ffffULL;U64(p,0x28)=0x14080ffffULL;
-  iv[0]=stage_point_data[ssel_buff->current][0];
-  iv[1]=stage_point_data[ssel_buff->current][1]/gResV_div;
-  iv[2]=ss_init_data[0x63]-8;
-  iv[3]=(ss_init_data[0x64]-8)/gResV_div;
-  g_ivector_ADD_gScreen(iv);g_ivector_SLL_4(iv);
-  U16(p,0x10)=iv[0];U16(p,0x14)=0xfff8;U16(p,0x12)=iv[1];
-  U16(p,0x20)=iv[2];U16(p,0x24)=0xfff8;U16(p,0x22)=iv[3];
-  U16(p,0x30)=iv[2]+0x180;
+  pt[0]=stage_point_data[ssel_buff->current][0];
+  pt[1]=stage_point_data[ssel_buff->current][1]/gResV_div;
+  pt[2]=ss_init_data[0x63]-8;
+  pt[3]=(ss_init_data[0x64]-8)/gResV_div;
+  g_ivector_ADD_gScreen(pt);g_ivector_SLL_4(pt);
+  U16(p,0x10)=pt[0];I32(p,0x14)=0xfff8;U16(p,0x12)=pt[1];
+  U16(p,0x20)=pt[2];I32(p,0x24)=0xfff8;U16(p,0x22)=pt[3];
+  U16(p,0x30)=pt[2]+0x180;
   U64(pk,0x5b0)=SPTEX_TAG[0]+12;
-  U16(p,0x32)=iv[3];U16(p,0x34)=0xfff8;
+  U16(p,0x32)=pt[3];I32(p,0x34)=0xfff8;
   U64(pk,0x5b8)=(SPTEX_TAG[1]&~0xfULL)|7;
   p=pk+0x5c0;
   for(i=0;i<3;i++){
@@ -118,11 +120,11 @@ void init_stagesel(void)
    d=ss_init_fogdata0;
    for(k=0;k<4;k++,p+=0x40,d+=4){
     init_spritex(p,fog[i],1);
-    U64(p,0)=(U64(p,0)&0xfff8001fffffffffULL)|((u64)((unsigned)gulClutData[0x2560/4]>>6)<<37);
-    g_ivector_SetInitData(iv,d,gResV_div);g_ivector_ADD_gScreen(iv);g_ivector_SLL_4(iv);
-    g_set_SprtXYZ(p,iv,0xfff4);
-    g_ivector_SetInitData(iv,ss_init_fogdata1+i*4,1);g_ivector_SLL_4(iv);
-    g_set_SprtUV(p,iv);
+    U64(p,0)=(U64(p,0)&0xfff8001fffffffffULL)|(*(u64 *)((char *)gulClutData+0x2560)>>6<<37);
+    g_ivector_SetInitData(pt,d,gResV_div);g_ivector_ADD_gScreen(pt);g_ivector_SLL_4(pt);
+    g_set_SprtXYZ(p,pt,0xfff4);
+    g_ivector_SetInitData(pt,ss_init_fogdata1+i*4,1);g_ivector_SLL_4(pt);
+    g_set_SprtUV(p,pt);
     U64(p,0x10)=((u64)(*alpha&0x3f)<<24)|0x100707070ULL;
    }
   }
