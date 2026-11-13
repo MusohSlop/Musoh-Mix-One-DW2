@@ -11,7 +11,7 @@ extern Scene152 Fscenes[2];
 extern unsigned char sky_col[8][4];
 extern float base_ang_buff[8],Fscene_base_ang;
 extern u64 Fscene_tex0[4];
-extern int gScreenX,gScreenY,gResH,gResV,FsOfsx;
+extern volatile int gScreenX,gScreenY,gResH,gResV;extern int FsOfsx;
 extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
 extern void init_gour_tag(Gour152*,int),init_spritex_tag(Sprite152*,u64,int);
 static __inline__ u64 RGBA(u64 r,u64 g,u64 b){return (r|0x100000000ULL)|((b<<16)|(g<<8))|0x80000000ULL;}

@@ -1,0 +1,36 @@
+typedef unsigned long long u64;
+typedef struct {u64 data[10];} Cursor122;
+typedef struct {char header[0xc20];Cursor122 cursor[4];} Frame122;
+typedef struct {float frame,end;char rest[0x1f8];} Motion122;
+typedef struct {char header[0x26];unsigned char action;char gap[0x29];Motion122 motion;} Model122;
+typedef struct {char header[0x1d70];Frame122 frames[2];char gap[0x190];Model122 models[28];char gap2[0x10];int phase;char gap3[0x10];int selected;char gap4[0xc];int voice,ticks;} Select122;
+extern Select122 *csel_buff;
+extern int menuLoadVoice,play_side_select;
+extern unsigned char g_csel_char_table[28][2];
+extern int msVoiceOn(int,int,int,int,int),msGetChStat(int);
+extern void set_motion(float,int,Motion122*),set_next_motion(float,int,Motion122*),run_frame0(Motion122*),set_ps_cursor(Cursor122*,int),calc_unit_matrix(void),SetView(void),SetLight(void);
+int set_end_charsel(void)
+{
+ int stopped=0,i;Model122 *model=&csel_buff->models[csel_buff->selected];Motion122 *motion=&model->motion;
+ if(++csel_buff->phase==1){
+  csel_buff->voice=menuLoadVoice;msVoiceOn(3,g_csel_char_table[csel_buff->selected][0],0,127,64);
+  set_motion(0.0f,model->action*3+1,motion);set_next_motion(motion->end,model->action*3+2,motion);
+ }
+ model=csel_buff->models;
+ for(i=0;i<28;i++,model++){
+  motion=&model->motion;
+  if(i!=csel_buff->selected)run_frame0(motion);else if(!stopped)run_frame0(motion);
+ }
+ if(play_side_select){
+  for(i=2;i<6;i++){
+   Cursor122 *p=&csel_buff->frames[*(int*)0x70003ffc].cursor[i-2];int value;u64 color;
+   set_ps_cursor(p,i);value=(csel_buff->ticks*32)%448;if(value>223)value=455-value;else value+=8;
+   color=(u64)value|((u64)value<<8)|((u64)value<<16)|0x180000000ULL;
+   p->data[1]=color;p->data[3]=color;p->data[5]=color;p->data[7]=color;
+  }
+ }
+ calc_unit_matrix();SetView();SetLight();
+ if(csel_buff->phase<2)return 0;
+ if(msGetChStat(3))return 0;
+ csel_buff->phase=0;return 1;
+}

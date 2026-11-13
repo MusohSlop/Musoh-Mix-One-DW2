@@ -9,7 +9,7 @@ typedef struct {u64 tag[5];unsigned short u0,v0;unsigned int p0;XY152 xy0;unsign
 typedef struct {Header152 h0;Gour152 sky;Header152 h1;Sprite152 top[4];Header152 h2;Sprite152 corner;Header152 h3;Sprite152 bottom[4];} Scene152;
 extern Scene152 Fscenes[2];
 extern float Fscene_base_ang,FsOfsx;
-extern int gScreenX,gScreenY,gResH,gResV;
+extern volatile int gScreenX,gScreenY,gResH,gResV;
 extern int Sky_color[4],Sky_bright[4];
 extern u64 Fscene_tex0[4];
 extern unsigned char gVif1Packet[2][32];
