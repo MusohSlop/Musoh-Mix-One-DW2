@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x329030"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 12,
+ "blocker": "boolean result form (and/sltu)"
+}

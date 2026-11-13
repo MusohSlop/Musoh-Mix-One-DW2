@@ -1,0 +1,2512 @@
+{
+ "wave": "lib",
+ "agent": "L2",
+ "lever": "library matching: establish the library build profile, then match",
+ "tus": [
+  "248_eecdvd.c",
+  "249_libmc.c",
+  "250_playmov.c",
+  "251_read.c",
+  "252_readbuf.c",
+  "253_audiodec.c",
+  "254_videodec.c",
+  "255_vobuf.c",
+  "256_disp.c",
+  "257_vibuf.c",
+  "286_libpad.c",
+  "364_glue.c",
+  "365_intr.c",
+  "366_thread.c",
+  "367_tty.c",
+  "368_kprintf.c",
+  "369_sifcmd.c",
+  "370_sifrpc.c",
+  "371_filestub.c",
+  "372_iopheap.c",
+  "373_eeloadfile.c",
+  "374_iopreset.c",
+  "375_deci2.c"
+ ],
+ "functions": [
+  {
+   "address": "0x305098",
+   "name": "kpmSwitchThread",
+   "size": 8,
+   "tu": "250_playmov.c",
+   "file": "../playmov.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3050a0",
+   "name": "kpmCdStrWait",
+   "size": 8,
+   "tu": "250_playmov.c",
+   "file": "../playmov.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305b40",
+   "name": "kpmAudioDecDelete",
+   "size": 8,
+   "tu": "253_audiodec.c",
+   "file": "../audiodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305f98",
+   "name": "kpmVideoDecSetDecodeMode",
+   "size": 8,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305fc0",
+   "name": "kpmVideoDecBeginPut",
+   "size": 8,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305fc8",
+   "name": "kpmVideoDecEndPut",
+   "size": 8,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306028",
+   "name": "kpmVideoDecGetState",
+   "size": 8,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306fe8",
+   "name": "kpmDispSwitch",
+   "size": 8,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325420",
+   "name": "close",
+   "size": 8,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325428",
+   "name": "ioctl",
+   "size": 8,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325430",
+   "name": "lseek",
+   "size": 8,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3254e0",
+   "name": "isatty",
+   "size": 8,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325500",
+   "name": "getpid",
+   "size": 8,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305fd0",
+   "name": "kpmVideoDecReset",
+   "size": 12,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306030",
+   "name": "kpmVideoDecSetState",
+   "size": 12,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306848",
+   "name": "kpmVoBufReset",
+   "size": 12,
+   "tu": "255_vobuf.c",
+   "file": "../vobuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306930",
+   "name": "kpmVoBufIsEmpty",
+   "size": 12,
+   "tu": "255_vobuf.c",
+   "file": "../vobuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3076b0",
+   "name": "kpmEndDisplay",
+   "size": 12,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326920",
+   "name": "_change_addr",
+   "size": 12,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326968",
+   "name": "sceSifGetDataTable",
+   "size": 12,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306018",
+   "name": "kpmVideoDecAbort",
+   "size": 16,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328008",
+   "name": "sceFsReset",
+   "size": 16,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305cc0",
+   "name": "kpmAudioDecIsPreset",
+   "size": 20,
+   "tu": "253_audiodec.c",
+   "file": "../audiodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3067e8",
+   "name": "proceedAudio",
+   "size": 20,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306858",
+   "name": "kpmVoBufIsFull",
+   "size": 20,
+   "tu": "255_vobuf.c",
+   "file": "../vobuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3254e8",
+   "name": "fstat",
+   "size": 20,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3255d8",
+   "name": "get_mem_info",
+   "size": 20,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3289e0",
+   "name": "sceSifLoadFileReset",
+   "size": 20,
+   "tu": "373_eeloadfile.c",
+   "file": "eeloadfile.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305690",
+   "name": "defMain",
+   "size": 24,
+   "tu": "250_playmov.c",
+   "file": "../playmov.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3059c8",
+   "name": "kpmReadBufCreate",
+   "size": 24,
+   "tu": "252_readbuf.c",
+   "file": "../readbuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326930",
+   "name": "sceSifGetSreg",
+   "size": 24,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326c18",
+   "name": "sceSifSetCmdBuffer",
+   "size": 24,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326c30",
+   "name": "sceSifSetSysCmdBuffer",
+   "size": 24,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306078",
+   "name": "kpmVideoDecInputCount",
+   "size": 28,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e488",
+   "name": "scePadEnterPressMode",
+   "size": 28,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e4a8",
+   "name": "scePadExitPressMode",
+   "size": 28,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326900",
+   "name": "_set_sreg",
+   "size": 28,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326948",
+   "name": "sceSifSetSreg",
+   "size": 28,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327288",
+   "name": "_sceRpcFreePacket",
+   "size": 28,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328bd8",
+   "name": "sceSifLoadModule",
+   "size": 28,
+   "tu": "373_eeloadfile.c",
+   "file": "eeloadfile.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328ce8",
+   "name": "sceSifLoadElfPart",
+   "size": 28,
+   "tu": "373_eeloadfile.c",
+   "file": "eeloadfile.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303de8",
+   "name": "_lmcGetClientPtr",
+   "size": 32,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305b20",
+   "name": "kpmAudioDecReset",
+   "size": 32,
+   "tu": "253_audiodec.c",
+   "file": "../audiodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305fa0",
+   "name": "kpmVideoDecSetStream",
+   "size": 32,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306648",
+   "name": "mpegBackground",
+   "size": 32,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3069a8",
+   "name": "kpmVoBufDecCount",
+   "size": 32,
+   "tu": "255_vobuf.c",
+   "file": "../vobuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325868",
+   "name": "iEnableIntc",
+   "size": 32,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325888",
+   "name": "iDisableIntc",
+   "size": 32,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3258a8",
+   "name": "iEnableDmac",
+   "size": 32,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3258c8",
+   "name": "iDisableDmac",
+   "size": 32,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3258e8",
+   "name": "iSetAlarm",
+   "size": 32,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325908",
+   "name": "iReleaseAlarm",
+   "size": 32,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3038d0",
+   "name": "sceCdStInit",
+   "size": 36,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305aa0",
+   "name": "kpmReadBufEndGet",
+   "size": 36,
+   "tu": "252_readbuf.c",
+   "file": "../readbuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307570",
+   "name": "setTRXDIR",
+   "size": 36,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3077d0",
+   "name": "scTag2",
+   "size": 36,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3259c8",
+   "name": "QueueInit",
+   "size": 36,
+   "tu": "367_tty.c",
+   "file": "tty.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3271b8",
+   "name": "sceSifExitRpc",
+   "size": 36,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327ef8",
+   "name": "get_iob",
+   "size": 36,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3291c8",
+   "name": "sceDeci2Close",
+   "size": 36,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329220",
+   "name": "sceDeci2Poll",
+   "size": 36,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3292e8",
+   "name": "sceDeci2ExLock",
+   "size": 36,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329310",
+   "name": "sceDeci2ExUnLock",
+   "size": 36,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329338",
+   "name": "kputs",
+   "size": 36,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3038f8",
+   "name": "sceCdStStart",
+   "size": 40,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3253f8",
+   "name": "open",
+   "size": 40,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325508",
+   "name": "kill",
+   "size": 40,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325530",
+   "name": "stat",
+   "size": 40,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325558",
+   "name": "unlink",
+   "size": 40,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326bf0",
+   "name": "sceSifExitCmd",
+   "size": 40,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326c78",
+   "name": "sceSifRemoveCmdHandler",
+   "size": 40,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328d08",
+   "name": "sceSifLoadElf",
+   "size": 40,
+   "tu": "373_eeloadfile.c",
+   "file": "eeloadfile.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329030",
+   "name": "sceSifIsAliveIop",
+   "size": 40,
+   "tu": "374_iopreset.c",
+   "file": "iopreset.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303920",
+   "name": "sceCdStSeek",
+   "size": 44,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3065e8",
+   "name": "mpegStopDMA",
+   "size": 44,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306618",
+   "name": "mpegRestartDMA",
+   "size": 44,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3074b0",
+   "name": "setXYOFFSET_1",
+   "size": 44,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307540",
+   "name": "setTRXREG",
+   "size": 44,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e458",
+   "name": "scePadInfoPressMode",
+   "size": 44,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326c48",
+   "name": "sceSifAddCmdHandler",
+   "size": 44,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3021b8",
+   "name": "sceCdGetReadPos",
+   "size": 48,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303950",
+   "name": "sceCdStStop",
+   "size": 48,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303ee0",
+   "name": "sceMcMkdir",
+   "size": 48,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3059e0",
+   "name": "kpmReadBufBeginPut",
+   "size": 48,
+   "tu": "252_readbuf.c",
+   "file": "../readbuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305cd8",
+   "name": "kpmAudioDecStart",
+   "size": 48,
+   "tu": "253_audiodec.c",
+   "file": "../audiodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3072e8",
+   "name": "setGIFad",
+   "size": 48,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3074e0",
+   "name": "setBITBLTBUF",
+   "size": 48,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307510",
+   "name": "setTRXPOS",
+   "size": 48,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3272a8",
+   "name": "_sceRpcGetFPacket",
+   "size": 48,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329198",
+   "name": "sceDeci2Open",
+   "size": 48,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3291f0",
+   "name": "sceDeci2ReqSend",
+   "size": 48,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3292b8",
+   "name": "sceDeci2ExReqSend",
+   "size": 48,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305fe0",
+   "name": "kpmVideoDecDelete",
+   "size": 52,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306098",
+   "name": "kpmVideoDecInputSpaceCount",
+   "size": 52,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30dda0",
+   "name": "scePadStateIntToStr",
+   "size": 52,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30dea8",
+   "name": "scePadReqIntToStr",
+   "size": 52,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325ed8",
+   "name": "kputchar",
+   "size": 52,
+   "tu": "368_kprintf.c",
+   "file": "kprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325fc0",
+   "name": "serialPutchar",
+   "size": 52,
+   "tu": "368_kprintf.c",
+   "file": "kprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329248",
+   "name": "sceDeci2ExRecv",
+   "size": 52,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329280",
+   "name": "sceDeci2ExSend",
+   "size": 52,
+   "tu": "375_deci2.c",
+   "file": "deci2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306040",
+   "name": "kpmVideoDecPutTs",
+   "size": 56,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3073f0",
+   "name": "setXYZ2",
+   "size": 56,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307598",
+   "name": "kpmDispLoadImage",
+   "size": 56,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325270",
+   "name": "VSync",
+   "size": 56,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301838",
+   "name": "sceCdCallback",
+   "size": 60,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3065a8",
+   "name": "mpegNodata",
+   "size": 60,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3259f0",
+   "name": "QueuePeekWriteDone",
+   "size": 60,
+   "tu": "367_tty.c",
+   "file": "tty.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325a30",
+   "name": "QueuePeekReadDone",
+   "size": 60,
+   "tu": "367_tty.c",
+   "file": "tty.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326de0",
+   "name": "sceSifSendCmd",
+   "size": 60,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326e20",
+   "name": "isceSifSendCmd",
+   "size": 60,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3279c8",
+   "name": "sceSifCheckStatRpc",
+   "size": 60,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306568",
+   "name": "mpegError",
+   "size": 64,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307470",
+   "name": "setSCISSOR_1",
+   "size": 64,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3076c0",
+   "name": "getFIFOindex",
+   "size": 64,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308148",
+   "name": "kpmViBufIsActive",
+   "size": 64,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3272d8",
+   "name": "_sceRpcGetFPacket2",
+   "size": 64,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327e48",
+   "name": "sceSifRpcLoop",
+   "size": 64,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305a10",
+   "name": "kpmReadBufEndPut",
+   "size": 68,
+   "tu": "252_readbuf.c",
+   "file": "../readbuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306800",
+   "name": "kpmVoBufCreate",
+   "size": 68,
+   "tu": "255_vobuf.c",
+   "file": "../vobuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3068e8",
+   "name": "kpmVoBufGetData",
+   "size": 68,
+   "tu": "255_vobuf.c",
+   "file": "../vobuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307428",
+   "name": "setFRAME_1",
+   "size": 68,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307668",
+   "name": "kpmStartDisplay",
+   "size": 68,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303ae8",
+   "name": "sceCdStStat",
+   "size": 72,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304388",
+   "name": "mceGetInfoApdx",
+   "size": 72,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305a58",
+   "name": "kpmReadBufBeginGet",
+   "size": 72,
+   "tu": "252_readbuf.c",
+   "file": "../readbuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306198",
+   "name": "kpmVideoDecIsFlushed",
+   "size": 72,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326848",
+   "name": "kprintf",
+   "size": 72,
+   "tu": "368_kprintf.c",
+   "file": "kprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329058",
+   "name": "sceSifSyncIop",
+   "size": 72,
+   "tu": "374_iopreset.c",
+   "file": "iopreset.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306668",
+   "name": "mpegTS",
+   "size": 76,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308188",
+   "name": "kpmViBufCount",
+   "size": 76,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327560",
+   "name": "_search_svdata",
+   "size": 76,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301ba0",
+   "name": "cdvd_exit",
+   "size": 80,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3073a0",
+   "name": "setRGBAQ",
+   "size": 80,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307a98",
+   "name": "kpmViBufEndPut",
+   "size": 80,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3081d8",
+   "name": "kpmViBufFlush",
+   "size": 80,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327c18",
+   "name": "sceSifGetNextRequest",
+   "size": 80,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307238",
+   "name": "setDMAscTag",
+   "size": 84,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307290",
+   "name": "setGIFtag",
+   "size": 84,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325580",
+   "name": "putnum",
+   "size": 84,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305ac8",
+   "name": "kpmAudioDecCreate",
+   "size": 88,
+   "tu": "253_audiodec.c",
+   "file": "../audiodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3080f0",
+   "name": "kpmViBufDelete",
+   "size": 88,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3252a8",
+   "name": "VSync2",
+   "size": 88,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30de48",
+   "name": "scePadGetReqState",
+   "size": 92,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30dee0",
+   "name": "scePadGetFrameCount",
+   "size": 92,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301cb8",
+   "name": "sceCdPosToInt",
+   "size": 96,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3273c8",
+   "name": "_request_rdata",
+   "size": 96,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302b48",
+   "name": "sceCdSyncS",
+   "size": 100,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304d28",
+   "name": "CheckAbort",
+   "size": 100,
+   "tu": "250_playmov.c",
+   "file": "../playmov.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306940",
+   "name": "kpmVoBufGetTag",
+   "size": 100,
+   "tu": "255_vobuf.c",
+   "file": "../vobuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3255f0",
+   "name": "DisableIntc",
+   "size": 100,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325658",
+   "name": "EnableIntc",
+   "size": 100,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3256c0",
+   "name": "DisableDmac",
+   "size": 100,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325728",
+   "name": "EnableDmac",
+   "size": 100,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325800",
+   "name": "ReleaseAlarm",
+   "size": 100,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307700",
+   "name": "setD3_CHCR",
+   "size": 104,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307768",
+   "name": "setD4_CHCR",
+   "size": 104,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ddd8",
+   "name": "scePadSetReqState",
+   "size": 108,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325790",
+   "name": "SetAlarm",
+   "size": 108,
+   "tu": "365_intr.c",
+   "file": "intr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3061e0",
+   "name": "kpmVideoDecMain",
+   "size": 112,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326890",
+   "name": "scePrintf",
+   "size": 112,
+   "tu": "368_kprintf.c",
+   "file": "kprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327e88",
+   "name": "new_iob",
+   "size": 112,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328770",
+   "name": "sceSifAllocIopHeap",
+   "size": 112,
+   "tu": "372_iopheap.c",
+   "file": "iopheap.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305e08",
+   "name": "sendToIOP",
+   "size": 116,
+   "tu": "253_audiodec.c",
+   "file": "../audiodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306870",
+   "name": "kpmVoBufIncCount",
+   "size": 116,
+   "tu": "255_vobuf.c",
+   "file": "../vobuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e5a0",
+   "name": "scePadGetPortMax",
+   "size": 116,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325380",
+   "name": "read",
+   "size": 116,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3077f8",
+   "name": "kpmViBufCreate",
+   "size": 120,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e618",
+   "name": "scePadGetSlotMax",
+   "size": 120,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327a08",
+   "name": "sceSifSetRpcQueue",
+   "size": 120,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3287e0",
+   "name": "sceSifFreeIopHeap",
+   "size": 120,
+   "tu": "372_iopheap.c",
+   "file": "iopheap.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30dbe8",
+   "name": "scePadPortClose",
+   "size": 124,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e318",
+   "name": "scePadGetButtonMask",
+   "size": 124,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325300",
+   "name": "write",
+   "size": 124,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327b10",
+   "name": "sceSifRemoveRpc",
+   "size": 124,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301878",
+   "name": "cd_callback",
+   "size": 128,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303f10",
+   "name": "sceMcClose",
+   "size": 128,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304898",
+   "name": "sceMcFlush",
+   "size": 128,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303f90",
+   "name": "sceMcSeek",
+   "size": 132,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304740",
+   "name": "sceMcFormat",
+   "size": 132,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304b50",
+   "name": "sceMcUnformat",
+   "size": 132,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307318",
+   "name": "setPRIM",
+   "size": 132,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30df40",
+   "name": "scePadInfoAct",
+   "size": 132,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30dfc8",
+   "name": "scePadInfoComb",
+   "size": 132,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e050",
+   "name": "scePadInfoMode",
+   "size": 132,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327b90",
+   "name": "sceSifRemoveRpcQueue",
+   "size": 132,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301b18",
+   "name": "cmd_sem_init",
+   "size": 136,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3045d8",
+   "name": "mceStorePwd",
+   "size": 136,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30da20",
+   "name": "scePadEnd",
+   "size": 136,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30dc68",
+   "name": "scePadRead",
+   "size": 136,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327780",
+   "name": "_request_call",
+   "size": 140,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304018",
+   "name": "mceIntrReadFixAlign",
+   "size": 144,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325ff8",
+   "name": "ftoi",
+   "size": 144,
+   "tu": "368_kprintf.c",
+   "file": "kprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327a80",
+   "name": "sceSifRegisterRpc",
+   "size": 144,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328308",
+   "name": "fs_read_intr",
+   "size": 144,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3286e0",
+   "name": "sceSifInitIopHeap",
+   "size": 144,
+   "tu": "372_iopheap.c",
+   "file": "iopheap.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302120",
+   "name": "sceCdNcmdDiskReady",
+   "size": 148,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3030d8",
+   "name": "sceCdBreak",
+   "size": 148,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303170",
+   "name": "sceCdGetDiskType",
+   "size": 148,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3032c0",
+   "name": "sceCdGetError",
+   "size": 148,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301a80",
+   "name": "cd_read_intr",
+   "size": 152,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3075d0",
+   "name": "kpmVblankHandler",
+   "size": 152,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328648",
+   "name": "sceIoctl",
+   "size": 152,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304c88",
+   "name": "koeiPlayMovie",
+   "size": 160,
+   "tu": "250_playmov.c",
+   "file": "../playmov.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305b48",
+   "name": "kpmAudioDecBeginPut",
+   "size": 160,
+   "tu": "253_audiodec.c",
+   "file": "../audiodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e198",
+   "name": "scePadSetActDirect",
+   "size": 160,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325928",
+   "name": "iWakeupThread",
+   "size": 160,
+   "tu": "366_thread.c",
+   "file": "thread.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d978",
+   "name": "scePadInit2",
+   "size": 164,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3271e0",
+   "name": "_sceRpcGetPacket",
+   "size": 164,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328938",
+   "name": "_lf_bind",
+   "size": 164,
+   "tu": "373_eeloadfile.c",
+   "file": "eeloadfile.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302aa0",
+   "name": "sceCdSync",
+   "size": 168,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325438",
+   "name": "sbrk",
+   "size": 168,
+   "tu": "364_glue.c",
+   "file": "glue.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304bd8",
+   "name": "sceMcGetEntSpace",
+   "size": 172,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3018f8",
+   "name": "_Cdvd_cbLoop",
+   "size": 176,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307188",
+   "name": "setFlatRect",
+   "size": 176,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30dcf0",
+   "name": "scePadGetState",
+   "size": 176,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325f10",
+   "name": "deci2Putchar",
+   "size": 176,
+   "tu": "368_kprintf.c",
+   "file": "kprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326f78",
+   "name": "sceSifWriteBackDCache",
+   "size": 176,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327318",
+   "name": "_request_end",
+   "size": 176,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3275b0",
+   "name": "_request_bind",
+   "size": 176,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303208",
+   "name": "sceCdStatus",
+   "size": 180,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328170",
+   "name": "sceClose",
+   "size": 184,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e398",
+   "name": "scePadSetButtonInfo",
+   "size": 188,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325e18",
+   "name": "sceTtyInit",
+   "size": 188,
+   "tu": "367_tty.c",
+   "file": "tty.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302858",
+   "name": "sceCdStandby",
+   "size": 192,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3029e0",
+   "name": "sceCdPause",
+   "size": 192,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e0d8",
+   "name": "scePadSetMainMode",
+   "size": 192,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302918",
+   "name": "sceCdStop",
+   "size": 196,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301bf0",
+   "name": "sceCdIntToPos",
+   "size": 200,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3060d0",
+   "name": "kpmVideoDecFlush",
+   "size": 200,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326088",
+   "name": "itof",
+   "size": 200,
+   "tu": "368_kprintf.c",
+   "file": "kprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3040a8",
+   "name": "sceMcRead",
+   "size": 204,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3047c8",
+   "name": "sceMcDelete",
+   "size": 204,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3019a8",
+   "name": "sceCdInitEeCB",
+   "size": 212,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303358",
+   "name": "_sceCdRI",
+   "size": 212,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305be8",
+   "name": "kpmAudioDecEndPut",
+   "size": 212,
+   "tu": "253_audiodec.c",
+   "file": "../audiodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303e08",
+   "name": "sceMcOpen",
+   "size": 216,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e4c8",
+   "name": "scePadSetVrefParam",
+   "size": 216,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325d40",
+   "name": "sceTtyRead",
+   "size": 216,
+   "tu": "367_tty.c",
+   "file": "tty.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3044f8",
+   "name": "sceMcGetDir",
+   "size": 220,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304660",
+   "name": "sceMcChdir",
+   "size": 220,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3057b8",
+   "name": "kpmAudioCallback",
+   "size": 220,
+   "tu": "251_read.c",
+   "file": "../read.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e238",
+   "name": "scePadSetActAlign",
+   "size": 220,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3037f0",
+   "name": "sceCdTrayReq",
+   "size": 224,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328228",
+   "name": "sceLseek",
+   "size": 224,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328858",
+   "name": "sceSifLoadIopHeap",
+   "size": 224,
+   "tu": "372_iopheap.c",
+   "file": "iopheap.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328e20",
+   "name": "sceSifSetIopAddr",
+   "size": 224,
+   "tu": "373_eeloadfile.c",
+   "file": "eeloadfile.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302770",
+   "name": "sceCdSeek",
+   "size": 228,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303430",
+   "name": "_sceCdRM",
+   "size": 228,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303518",
+   "name": "_sceCdWI",
+   "size": 228,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3042a0",
+   "name": "sceMcSync",
+   "size": 228,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3079b0",
+   "name": "kpmViBufBeginPut",
+   "size": 232,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327f20",
+   "name": "sceFsInit",
+   "size": 232,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308380",
+   "name": "kpmViBufPutTs",
+   "size": 236,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328d30",
+   "name": "sceSifGetIopAddr",
+   "size": 236,
+   "tu": "373_eeloadfile.c",
+   "file": "eeloadfile.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304a60",
+   "name": "sceMcRename",
+   "size": 240,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328bf8",
+   "name": "_sceSifLoadElfPart",
+   "size": 240,
+   "tu": "373_eeloadfile.c",
+   "file": "eeloadfile.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303600",
+   "name": "_sceCdWM",
+   "size": 244,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3036f8",
+   "name": "sceCdReadClock",
+   "size": 244,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3290a0",
+   "name": "sceSifRebootIop",
+   "size": 248,
+   "tu": "374_iopreset.c",
+   "file": "iopreset.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305d08",
+   "name": "kpmAudioDecSendToIOP",
+   "size": 256,
+   "tu": "253_audiodec.c",
+   "file": "../audiodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307cd8",
+   "name": "kpmViBufStopDMA",
+   "size": 256,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d868",
+   "name": "scePadInit",
+   "size": 268,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3056a8",
+   "name": "kpmVideoCallback",
+   "size": 272,
+   "tu": "251_read.c",
+   "file": "../read.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305e80",
+   "name": "kpmVideoDecCreate",
+   "size": 280,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326e60",
+   "name": "_sceSifCmdIntrHdlr",
+   "size": 280,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305570",
+   "name": "termAll",
+   "size": 284,
+   "tu": "250_playmov.c",
+   "file": "../playmov.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327660",
+   "name": "sceSifBindRpc",
+   "size": 284,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3043d0",
+   "name": "sceMcGetInfo",
+   "size": 292,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304178",
+   "name": "sceMcWrite",
+   "size": 296,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328f00",
+   "name": "sceSifResetIop",
+   "size": 300,
+   "tu": "374_iopreset.c",
+   "file": "iopreset.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x305898",
+   "name": "copy2area",
+   "size": 304,
+   "tu": "251_read.c",
+   "file": "../read.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3066b8",
+   "name": "cpy2area",
+   "size": 304,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328398",
+   "name": "sceRead",
+   "size": 304,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327428",
+   "name": "sceSifGetOtherData",
+   "size": 308,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307870",
+   "name": "kpmViBufReset",
+   "size": 316,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30daa8",
+   "name": "scePadPortOpen",
+   "size": 320,
+   "tu": "286_libpad.c",
+   "file": "libpad.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326ca0",
+   "name": "_sceSifSendCmd",
+   "size": 320,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301fd8",
+   "name": "ncmd_prechk",
+   "size": 324,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302bb0",
+   "name": "scmd_prechk",
+   "size": 324,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3023b8",
+   "name": "sceCdReadIOPm",
+   "size": 328,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304918",
+   "name": "sceMcSetFileInfo",
+   "size": 328,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325bf0",
+   "name": "sceTtyWrite",
+   "size": 336,
+   "tu": "367_tty.c",
+   "file": "tty.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303c90",
+   "name": "sceMcInit",
+   "size": 344,
+   "tu": "249_libmc.c",
+   "file": "libmc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308228",
+   "name": "kpmViBufModifyPts",
+   "size": 344,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x328018",
+   "name": "sceOpen",
+   "size": 344,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303b30",
+   "name": "sceCdStream",
+   "size": 348,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x303980",
+   "name": "sceCdStRead",
+   "size": 360,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x325a70",
+   "name": "sceTtyHandler",
+   "size": 380,
+   "tu": "367_tty.c",
+   "file": "tty.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3284c8",
+   "name": "sceWrite",
+   "size": 380,
+   "tu": "371_filestub.c",
+   "file": "filestub.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308470",
+   "name": "kpmViBufGetTs",
+   "size": 400,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327028",
+   "name": "sceSifInitRpc",
+   "size": 400,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306ff0",
+   "name": "kpmDispClear",
+   "size": 408,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326150",
+   "name": "printfloat",
+   "size": 416,
+   "tu": "368_kprintf.c",
+   "file": "kprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327810",
+   "name": "sceSifCallRpc",
+   "size": 436,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3021e8",
+   "name": "sceCdRead",
+   "size": 464,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x327c68",
+   "name": "sceSifExecRequest",
+   "size": 476,
+   "tu": "370_sifrpc.c",
+   "file": "sifrpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3289f8",
+   "name": "_sceSifLoadModule",
+   "size": 476,
+   "tu": "373_eeloadfile.c",
+   "file": "eeloadfile.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302ef0",
+   "name": "sceCdDiskReady",
+   "size": 488,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307ae8",
+   "name": "kpmViBufAddDMA",
+   "size": 492,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302cf8",
+   "name": "sceCdInit",
+   "size": 504,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3069c8",
+   "name": "kpmDispCreate",
+   "size": 604,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x302500",
+   "name": "sceCdGetToc",
+   "size": 620,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x326978",
+   "name": "sceSifInitCmd",
+   "size": 632,
+   "tu": "369_sifcmd.c",
+   "file": "sifcmd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301d18",
+   "name": "sceCdSearchFile",
+   "size": 704,
+   "tu": "248_eecdvd.c",
+   "file": "../eecdvd.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x304d90",
+   "name": "readMpeg",
+   "size": 772,
+   "tu": "250_playmov.c",
+   "file": "../playmov.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306250",
+   "name": "decBs0",
+   "size": 788,
+   "tu": "254_videodec.c",
+   "file": "../videodec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x307dd8",
+   "name": "kpmViBufRestartDMA",
+   "size": 792,
+   "tu": "257_vibuf.c",
+   "file": "../vibuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x306c28",
+   "name": "kpmDispSetTags",
+   "size": 956,
+   "tu": "256_disp.c",
+   "file": "../disp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3050a8",
+   "name": "initAll",
+   "size": 1224,
+   "tu": "250_playmov.c",
+   "file": "../playmov.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3262f0",
+   "name": "_printf",
+   "size": 1368,
+   "tu": "368_kprintf.c",
+   "file": "kprintf.c",
+   "state": "todo"
+  }
+ ]
+}

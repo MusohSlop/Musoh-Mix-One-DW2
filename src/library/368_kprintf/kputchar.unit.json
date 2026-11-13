@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x325ed8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 8,
+ "blocker": "TX FIFO store in return delay slot in original (volatile store not moved by ours; plain store scores 10)"
+}

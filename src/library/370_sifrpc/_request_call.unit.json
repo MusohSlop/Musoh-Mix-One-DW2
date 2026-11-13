@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/370_sifrpc/370_sifrpc.bindings.json",
+ "functions": [
+  "0x327780"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 89,
+ "blocker": "scheduling: original keeps strict source order of field copies (alias sets of packet/serve fields)"
+}
