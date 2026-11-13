@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 196,
- "blocker": "regalloc/if-conversion: in-range visibility flags built with movn from a hoisted 1 in the original; ResetCloth/horse branch-likely fill differs"
+ "score": 64,
+ "blocker": "regalloc: this+32 soldier pointer s4/s5 swap; range-check flag form in cases 1/3"
 }
