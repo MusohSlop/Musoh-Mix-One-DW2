@@ -72,16 +72,20 @@ void init_texture_buffer(void)
     long adr;
     long tex_adr;
     int i, j;
+    unsigned short w, h;
 
-    fb[0] = gResH / 64 * 64;
-    fb[1] = gResV / 64 * 64;
+    w = gResH / 64 * 64;
+    h = gResV / 64 * 64;
+    fb[0] = w;
+    fb[1] = h;
     gulTexData = game_gulTexData;
     gulClutData = main_gulClutData;
     clut_buff_num = 0;
     get_buff_w(2, &fb[0], &fb[1]);
     fbsize = fb[0] * fb[1] / 2;
     fb[0] = 64;
-    fb[1] = gResV % 64 / 32 * 32;
+    h = gResV % 64 / 32 * 32;
+    fb[1] = h;
     get_buff_w(2, &fb[0], &fb[1]);
     adr = fbsize;
     for (i = 0; i < gResH / 64; i++) {
