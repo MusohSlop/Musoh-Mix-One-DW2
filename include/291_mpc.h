@@ -29,7 +29,7 @@ typedef struct {
 typedef struct {
     _MbContEntry e[2];  /* 0x000 */
     int cur;            /* 0x280 */
-    int pad284;
+    int last;           /* 0x284 */
 } _MbCont;
 extern _MbCont _mbcont;
 
@@ -43,6 +43,22 @@ extern int _isMpeg2, _sp_dcr, _progressive_sequence, _isError;
 extern int _widthMB, _heightMB;
 extern int _display_horizontal_size, _display_vertical_size;
 extern void _nextStartCode(void);
+extern int _slice0(int frame, int nmb);
+extern int _sliceA0(int MBAmax, int *MBA, int *MBAinc, int PMV[2][2][2]);
+extern int _mbAddressIncrement(void);
+extern int _decMB0(int *macroblock_type, int *motion_type, int *dct_type, int PMV[2][2][2],
+                   int motion_vertical_field_select[2][2], int dmvector[2]);
+extern int _skipMB0(int PMV[2][2][2], int *motion_type, int motion_vertical_field_select[2],
+                    int *macroblock_type);
+extern int _motionComp0(int MBA, int MBAinc, int macroblock_type, int motion_type, int PMV[2][2][2],
+                        int motion_vertical_field_select[2][2], int dmvector[2]);
+extern int _waitBdecOut(void);
+extern void _doMC(int n);
+#define D8_CHCR ((volatile u_int *)0x1000d400)
+extern int _dmVector(void);
+extern void decode_motion_vector(int *pred, int r_size, int motion_code, int motion_residual, int full_pel_vector);
+extern void _motionVector(int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv, int mvscale,
+                          int full_pel_vector);
 extern void _csc_storeRefImage(_RefImage *ref);
 extern void _cpr8(_RefImage *ref);
 extern void _markOutput(void);
