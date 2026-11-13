@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 628,
- "blocker": "original re-loads pad_data/pad_tr at every test (ld per operand of && / ||; ours CSEs and merges andi 0x2008) - volatile-like, no async writer shown yet; also regalloc and loop entry layout"
+ "score": 465,
+ "blocker": "pad_data/pad_tr volatile via include/068_stgclear.h (main_callback writer); remaining: regalloc (mode s1 vs s2), loop entry layout, mode-switch tests"
 }

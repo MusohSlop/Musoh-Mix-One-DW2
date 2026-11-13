@@ -1,3 +1,4 @@
+#include "068_stgclear.h"
 typedef struct SCMainData {
     unsigned char pad0[0x3e88];
     int mcard;
@@ -11,7 +12,7 @@ extern char *stgclear_explain[];
 extern unsigned char *cl0buf, *cl1buf, *cl2buf, *cl3buf;
 extern void *stgclear_unit;
 extern unsigned char gVif1Packet[];
-extern long pad_data, pad_tr;
+
 extern void stgclear0_init(void), stgclear1_init(void), stgclear2_init(void), stgclear3_init(void);
 extern void stgclear0_set(int), stgclear1_set(int), stgclear2_set(int);
 extern void stgclear3_set(void);
