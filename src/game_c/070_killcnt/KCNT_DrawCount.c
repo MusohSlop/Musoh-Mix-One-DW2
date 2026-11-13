@@ -25,6 +25,11 @@ extern void sceVif1PkRef(void *, void *, int, int, int, int);
     (s)->corners[c].z = (Z); \
 }
 
+#define set_xy(s, c, X, Y) { \
+    (s)->corners[c].x = (gScreenX + (X)) << 4; \
+    (s)->corners[c].y = (gScreenY + (Y) / gResV_div) << 4; \
+}
+
 static __inline__ void set_texture(Sprite *s, Coord *a, Coord *b)
 {
     s->corners[0].u = a->h[0] << 4;
@@ -32,6 +37,15 @@ static __inline__ void set_texture(Sprite *s, Coord *a, Coord *b)
     s->corners[1].u = b->h[0] << 4;
     s->corners[1].v = b->h[2] << 4;
     s->header[4] = SCE_GS_SET_CLAMP(2, 2, a->i[0], b->i[0] - 1, a->i[1], b->i[1] - 1);
+}
+
+static __inline__ void set_texture_clamp_first(Sprite *s, Coord *a, Coord *b)
+{
+    s->header[4] = SCE_GS_SET_CLAMP(2, 2, a->i[0], b->i[0] - 1, a->i[1], b->i[1] - 1);
+    s->corners[0].u = a->h[0] << 4;
+    s->corners[0].v = a->h[2] << 4;
+    s->corners[1].u = b->h[0] << 4;
+    s->corners[1].v = b->h[2] << 4;
 }
 
 void KCNT_DrawCount(void)
@@ -147,12 +161,13 @@ void KCNT_DrawCount(void)
                 top = t->y - expand;
                 bottom = t->y + expand + 144;
                 set_position(s, 0, left, top, 0xffff);
-                set_position(s, 1, right + 120, bottom, 0xffff);
+                set_xy(s, 1, right + 120, bottom);
                 a.i[1] = t->v;
                 b.i[1] = a.i[1] + t->height;
                 a.i[0] = t->u + t->width * digit;
                 b.i[0] = a.i[0] + t->width;
-                set_texture(s, &a, &b);
+                set_texture_clamp_first(s, &a, &b);
+                s->corners[1].z = 0xffff;
                 s->color = color;
             }
             power /= 10;
