@@ -34,7 +34,7 @@ void IMES_DrawInfo(void)
  float w[2];
  int col[2];
  FVec v;
- float sx,sy,q,f,hw,x1,x2;
+ float sx,sy,q,f,hw,x1,x2,rx,ry;
  int i,j,t;
  ImesInfo *m;
  ImesPkt *pkt;
@@ -42,11 +42,12 @@ void IMES_DrawInfo(void)
  ImesTex *tex;
  int *d;
  GetViewRot(view);
- rot[0]=view[0];rot[3]=1.0f;rot[1]=view[1];rot[2]=0;
+ rx=view[0];ry=view[1];
+ rot[0]=rx;rot[3]=1.0f;rot[1]=ry;rot[2]=0;
  ee_unit_matrix(rotm);
  ee_vu0_rot_matrix_z(rotm,rotm,rot[2]);
- ee_vu0_rot_matrix_x(rotm,rotm,rot[0]);
- ee_vu0_rot_matrix_y(rotm,rotm,rot[1]);
+ ee_vu0_rot_matrix_x(rotm,rotm,rx);
+ ee_vu0_rot_matrix_y(rotm,rotm,ry);
  for(i=0;i<3;i++){
   m=&IMES_InfoMan[i];
   pkt=&IMES_InfoPkt[FRAME][i];
