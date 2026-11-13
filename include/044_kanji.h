@@ -81,7 +81,7 @@ extern int Kajyuu(int from, int rest, int to, int done);
 typedef struct SeatRGB { unsigned int r, g, b; } SeatRGB;
 extern SeatRGB seat_rgb[];
 extern void *SeatspSelect(unsigned int mode, unsigned int id);
-extern int gResV_div;
+extern volatile int gResV_div;
 
 extern int KPutsSeatSub(int, int, int, int, int, int);
 extern int KPutsMain(char *, int, int);

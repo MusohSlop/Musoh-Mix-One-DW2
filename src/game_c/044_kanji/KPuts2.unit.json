@@ -15,6 +15,5 @@
   "0x25f850"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 31
+ "state": "exact"
 }
