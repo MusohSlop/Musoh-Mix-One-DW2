@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2a5ef8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g2c: pos address written as (float *)(i * 16 + (int)brbuf + 0x6370) -- pointer forms (&pos[i], (char*)brbuf + ...) get strength-reduced or swap the addu operands"
+}

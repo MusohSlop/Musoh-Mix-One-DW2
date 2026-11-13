@@ -9,7 +9,10 @@ typedef float CVec4[4] __attribute__((aligned(16)));
 
 /* Collision object (cobj). */
 typedef struct CollisionObject {
-    unsigned char prefix[0x16];
+    unsigned char prefix[8];
+    struct CamPolygon *polygon;     /* 0x08 */
+    unsigned char gap0c[8];
+    unsigned short polygon_count;   /* 0x14 */
     unsigned short flags;           /* 0x16: bit0 active, bit1 unit collision */
     unsigned short unused18;
     unsigned short collision_flags; /* 0x1a */
@@ -98,6 +101,9 @@ typedef struct CamPolygon {
     int count;                  /* 0x14 */
 } CamPolygon;
 
+extern int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const CVector *end,
+                          const CVector *direction, CamPolygon *polygon, unsigned char kind);
+
 /* Line collision (SearchLine / CalcPolyVert); layouts from the SDK-assisted draft. */
 typedef struct LineRecord {
     CVec4 vertex[3];
@@ -118,9 +124,11 @@ typedef struct LineSelection {
 } LineSelection;
 
 extern int ioEdge;
+/* plane: polygon plane (CamPolygon) or line-record plane; vertices/count: its vertex list
+   (SearchCobj passes polygon->vertex/count, SearchLine a LineRecord with 2). */
 extern int CalcPolyVert(float *position, float *normal, const float *from, const float *to,
-                        const float *direction, const float *vertex, const LineRecord *line,
-                        int axis, int open);
+                        const float *direction, const void *plane, const void *vertices,
+                        int count, int open);
 
 extern void sceVu0ScaleVector(CVector *out, const CVector *in, float scale);
 extern int CalcCrossPoint(CVector *result, const CVector *start, const CVector *direction,

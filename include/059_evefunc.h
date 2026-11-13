@@ -22,8 +22,25 @@ typedef struct Gobj {
 
 extern Gobj *pGobjHead;
 
+typedef struct EvStart {              /* event start record (argument of g_EventStartData) */
+    sceVu0FVECTOR position;
+    float angle;                      /* 0x10 */
+    int stage;                        /* 0x14 -> name_stage */
+    int mode;                         /* 0x18 */
+    int kind;                         /* 0x1c */
+} EvStart;
+
+typedef struct EvStack {              /* pushed event record, 32 bytes */
+    sceVu0FVECTOR position;
+    float angle;                      /* 0x10 */
+    int kind;                         /* 0x14 */
+    int stage;                        /* 0x18 */
+    int mode;                         /* 0x1c */
+} EvStack;
+
 typedef struct MotEveData {
-    unsigned char pad000[336];
+    EvStack stack[10];                /* 0x000 */
+    sceVu0FVECTOR position;           /* 0x140: current event origin */
     float light_save[5][4];           /* 0x150: colour 0..2, vector 2, ambient */
     float light_base;                 /* 0x1a0 */
     int light_reflect;                /* 0x1a4 */
@@ -67,9 +84,13 @@ typedef struct MotEveData {
     int bgm_count;                    /* 0x6a8 */
     int bgm_target;                   /* 0x6ac */
     int bgm_start;                    /* 0x6b0 */
-    unsigned char pad6b4[32];
+    unsigned char pad6b4[20];
+    int stack_count;                  /* 0x6c8 */
+    float angle;                      /* 0x6cc */
+    int kind;                         /* 0x6d0 */
     int name_stage;                   /* 0x6d4 */
-    unsigned char pad6d8[32];
+    int mode;                         /* 0x6d8 */
+    unsigned char pad6dc[28];
     void *common_data[5];             /* 0x6f8 */
     void *stage_data[12];             /* 0x70c */
     void *common_file[23];            /* 0x73c */
@@ -269,5 +290,23 @@ static __inline__ float eve_wrap_angle(float angle)
     }
     return result;
 }
+
+#ifdef DW2_EE_MACROS_H
+extern float get_height2(float *position, float *normal, int *ground, int mode);
+
+/* Body of _EventSetCommonData, also expanded in g_EventCheckStack and g_EventStartData. */
+static __inline__ void eve_set_common(EvStart *data)
+{
+    sceVu0FVECTOR normal;
+    int ground;
+
+    _sMotEveData.kind = data->kind;
+    _sMotEveData.angle = data->angle;
+    _sMotEveData.name_stage = data->stage;
+    _sMotEveData.mode = data->mode;
+    ee_copy16(_sMotEveData.position, data->position);
+    _sMotEveData.position[1] = get_height2(_sMotEveData.position, normal, &ground, 1);
+}
+#endif
 
 #endif

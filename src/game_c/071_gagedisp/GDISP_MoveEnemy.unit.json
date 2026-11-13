@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 268,
- "blocker": "early-return ClearEnemy tail fixed; abs() if-converted to movz (orig bltzl), show/life block regalloc"
+ "score": 127,
+ "blocker": "regalloc: original keeps team (a1) as show via copy (no reload, no const-prop); max/life block register choice",
+ "note": "wave5/g2c: builtin abs() gives bltzl; MIN/MAX as ?: on unit->max (HImode temp -> lhu); 268->127. ABS macro 204, profile matrix: 990721 best"
 }

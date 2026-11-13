@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x29b898"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 74,
+ "blocker": "macro/frame: original reuses the copied field registers for the _sMotEveData stores after the lq/sq (ee_copy16 memory clobber forces reloads); frame has an extra 16-byte local (112 vs 96)"
+}
