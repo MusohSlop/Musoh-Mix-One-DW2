@@ -18,8 +18,8 @@ void scenario_koukin_enemy(void)
     }
     if (!algo_buff.flag[6] && check_dead_for_leader_down(&group_info[0][7])) {
         algo_buff.flag[6] = 1;
-        leader = &group_info[0][5];
         group = group_info[0];
+        leader = &group_info[0][5];
         for (i = 0; i < 255; i++, group++) {
             if (group->army == leader->army && (group->data->kind == 2 || group->data->kind == 7))
                 group->data->kind = 1;
@@ -27,8 +27,8 @@ void scenario_koukin_enemy(void)
     }
     if (!algo_buff.flag[7] && check_dead_for_leader_down(&group_info[0][6])) {
         algo_buff.flag[7] = 1;
-        leader = &group_info[0][11];
         group = group_info[0];
+        leader = &group_info[0][11];
         for (i = 0; i < 255; i++, group++) {
             if (group->army == leader->army && (group->data->kind == 2 || group->data->kind == 7))
                 group->data->kind = 1;
@@ -36,8 +36,8 @@ void scenario_koukin_enemy(void)
     }
     if (!algo_buff.flag[8] && check_dead_for_leader_down(&group_info[0][10])) {
         algo_buff.flag[8] = 1;
-        leader = &group_info[0][4];
         group = group_info[0];
+        leader = &group_info[0][4];
         for (i = 0; i < 255; i++, group++) {
             if (group->army == leader->army && (group->data->kind == 2 || group->data->kind == 7))
                 group->data->kind = 1;
