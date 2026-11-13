@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 42,
- "blocker": "w6/big5f: first rgba store and the frame %32 chain scheduled differently in the vertex block"
+ "blocker": "w6/big5f: first rgba store and the frame %32 chain scheduled differently in the vertex block. w6/big5g: rgba (int) and q (float) stores form separate may-alias chains (different base regs); the original issues only the first rgba before its q, so its int chain is slightly longer than ours; int rotation stores or int rgba overshoot (54)"
 }
