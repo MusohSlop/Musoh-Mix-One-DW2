@@ -21,11 +21,14 @@ extern void PushOfViewData(void);
 extern void sceVu0ApplyMatrix(float *out, float (*m)[4], float *in);
 extern int rand(void);
 
+typedef float NaVector[4] __attribute__((aligned(16)));
+
 #define LIFE(u) (*(short *)&(u)->bytes[18])
 #define LIFE_MAX(u) (*(short *)&(u)->bytes[16])
 
 int normal_action(FrameUnit *u)
 {
+    NaVector d, pos, v;
     Frame *f = &u->frame;
     int input = 1;
     int next = 511;
@@ -42,7 +45,6 @@ int normal_action(FrameUnit *u)
     blend = f->current;
     change = 1;
     if (input && (f->entry->flags & 0x420) == 0x20) {
-        float v[4];
         float ms, mc, is, ic, d;
 
         ee_vu0_sincos(f->move_angle, &ms, &mc);
@@ -54,7 +56,6 @@ int normal_action(FrameUnit *u)
         f->move_speed = (ee_vu0_sqrt(d) < 12.0f) ? ee_vu0_sqrt(d) : 12.0f;
     }
     if ((f->controls & 0x20) && (f->entry->flags & 8)) {
-        float v[4];
         float speed;
 
         ee_vsub_xyzw(v, &f->pivot_x, f->prev);
@@ -89,23 +90,18 @@ int normal_action(FrameUnit *u)
         Frame *horse = f->rider;
 
         if (horse && f->motion == 81 && (horse->entry->flags & 1)) {
-            float save[4];
-
-            ee_copy16(save, &horse->x);
+            ee_copy16(pos, &horse->x);
             dismount_horse(u);
-            ee_copy16(&f->x, save);
+            ee_copy16(&f->x, pos);
             next = 82;
         } else if (!horse && f->motion == 0) {
-            float pos[4];
-
             pos[0] = f->pivot_x;
             pos[1] = f->base_y;
             pos[2] = f->pivot_z;
             horse = SearchHorse(pos);
             if (horse && RideHorse(u, horse)) {
-                float d[4];
-                float ofs[4] = {100.0f, 0.0f, -12.55f, 1.0f};
-                float normal[4];
+                NaVector ofs = {100.0f, 0.0f, -12.55f, 1.0f};
+                NaVector normal;
                 float t;
 
                 ee_vsub_xyzw(d, &f->pivot_x, &horse->pivot_x);
@@ -180,10 +176,10 @@ int normal_action(FrameUnit *u)
             f->speed = 2.5f;
             next = 76;
             if (!u->bytes[23]) {
-                float pos[4];
+                NaVector atp;
 
-                GetViewAtp(pos);
-                effect_rambu_color(pos, u->bytes[41]);
+                GetViewAtp(atp);
+                effect_rambu_color(atp, u->bytes[41]);
                 SetVibration(1, 40, 255);
                 SetVibration(0, 60, 1);
             }
