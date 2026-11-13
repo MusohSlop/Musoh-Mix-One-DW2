@@ -12,7 +12,7 @@ CClothObj::CClothObj(const CClothData &data, const CBaseModelObj *parent, float 
         m_prim.Add(new CClothPrim(&m_data->m_tex[i]));
     for (i = 0; i < m_data->m_primCount2; i++)
         m_prim2.Add(new CClothPrim(&m_data->m_tex[i + m_data->m_primCount]));
-    for (i = 0; i < m_data->m_collisionCount; i++) {
+    for (i = 0; i < m_data->CollisionCount(); i++) {
         CCollisionObject *obj = CCollisionObject::CreateCollisionObject(m_data->m_collision[i]);
         if (obj)
             m_collision.Add(obj);

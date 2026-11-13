@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 40,
+ "score": 34,
  "blocker": "third (collision) loop: original reloads m_data at the loop top (ours reuses the exit-test load); n register in the second prim loop"
 }
