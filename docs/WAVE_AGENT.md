@@ -82,6 +82,15 @@ Your assignment is in `wave/assignment.json` of your worktree.
   variable (result_refrection). Per-TU prototypes that differ from another TU's are accepted only with call-site evidence
   (argument evaluation order / extension) in that TU (034_horse set_motion).
 
+- (wave 5, g7b/g4b/g1b) Register priority: global-alloc ranks pseudos by uses/live length, so natural extra uses
+  (`return result;` in each case, passing a variable that is already in a0) reorder s-registers. A copy `result = obj`
+  that lives past a block makes cse rewrite later stores through it: declare/return it inside the block. Float args
+  held in a local (`float size = 120.0f;`) order mov.s before int arg setup. `retry = 1; while (retry)` vs do/while
+  changes loop hoisting. Callee return types from the binary (v0 set before jr ra => int). Independent stores at a
+  block end are often emitted swapped: write them in the original's order. An early `return;` in a void function
+  blocks the final tail call; separate counters per loop; inline clamp() for slt/movz; function-local statics need
+  explicit bindings. pycparser drops __attribute__((mode(TI))): re-check every permuter result with check.py.
+
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
 - Per-TU shared header: `include/<tu>.h` (e.g. `include/004_view.h`) for structs/externs of that file. Only the owner of that TU edits it.
