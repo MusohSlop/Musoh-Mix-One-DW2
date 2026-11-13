@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 23,
+ "score": 15,
  "blocker": "w6/big5d draft: damage/rate stores go through callee-saved pointers sp+16/sp+20 in the original (inline-helper pointer params not folded); div1/mflo1 for the hp percentage; register allocation of the SpecialPower temp and the state pointer copy"
 }
