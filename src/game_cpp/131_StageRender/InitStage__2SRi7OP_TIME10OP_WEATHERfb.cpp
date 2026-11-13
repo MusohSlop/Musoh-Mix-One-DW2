@@ -31,13 +31,13 @@ static inline void SetStageObject(CPtrArray<CFixModelObj, 4096> &stage, int firs
 
 extern "C" void InitStage__2SRi7OP_TIME10OP_WEATHERfb(int id, OP_TIME time, OP_WEATHER weather, float rot, bool chunk)
 {
-    CPtrArray<CFixModelObj, 4096> &stage = _10CBaseScene$m_stageArray;
     CFixModelObj *obj;
 
     g_fRotate = rot;
     g_nStageID = id;
     if (id == -1)
         return;
+    CPtrArray<CFixModelObj, 4096> &stage = _10CBaseScene$m_stageArray;
     g_bVisible = 1;
     obj = stage[0];
     obj->m_pModel = _13CSceneManager$m_modelArray[id];
