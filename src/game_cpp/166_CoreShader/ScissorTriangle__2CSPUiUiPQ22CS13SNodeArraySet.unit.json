@@ -21,6 +21,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 236,
+ "score": 233,
  "blocker": "rewritten with real layouts (include/166_CoreShader.h); remaining: outer plane loop invariants, register allocation"
 }

@@ -67,7 +67,7 @@ struct SNodeArray {
     int count;                  /* 0x1080 */
     char tail[12];
     void Reset() { count = 0; }
-    SNode *Push() { return &nodes[count++]; }
+    SNode *Push() { return (SNode *)(count++ * 64 + (int)nodes); }
 };
 
 struct SNodeArraySet {
