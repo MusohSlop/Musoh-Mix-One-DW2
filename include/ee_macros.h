@@ -517,6 +517,148 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
         : : "r"(vec), "f"(addr) : "$9", "memory");
 }
 
+/* ==========================================================================================
+ * Sony SDK / gcc header inline asm (wave 4 macro pass 3; requests from lib agents L1, L2, L5).
+ * PROCESS.md 3: the inline asm of Sony eekernel.h (DI/EI/sync), of the VU device and libvu0
+ * sources (cfc2/ctc2 of VU integer/control registers, qmfc2/qmtc2, vlqi/vsqi) and of gcc
+ * longlong.h (umul_ppmm) is modelled as reviewed primitives. Each one is a single instruction
+ * or the fixed instruction text of one SDK macro; GPRs are compiler-allocated unless stated.
+ * Occurrence counts are over the whole original .text (these are library sequences).
+ * ========================================================================================== */
+
+/* EE_DI (statement macro): Sony eekernel.h DI(): disable interrupts and retry until Status.EIE
+   (bit 16) reads back clear (R5900 DI erratum: a DI can be lost while an interrupt is taken).
+   Models: lui rM,0x1 ; [GCC loop alignment .p2align 3: one padding nop when needed] ;
+           L: di ; sync.p ; mfc0 rS,$12 ; and rS,rS,rM ; nop ; bne rS,$0,L ; <delay slot>
+   The asm is the five-instruction loop body; the trailing nop is the R5900 short-loop
+   workaround and is present at every occurrence. The loop itself is C, as in the SDK macro:
+   the 0x10000 operand is loop-invariant, so GCC hoists `lui rM,0x1` out of the loop and
+   schedules it freely (also into a preceding delay slot), aligns the loop label to 8 bytes
+   (the padding nop of sbrk and new_iob), and fills the bne delay slot from the fall-through
+   code (li a0,2 in kpmVoBufIncCount, lui a2,0x1000 in setD3_CHCR) or leaves a nop.
+   Evidence: 21 occurrences (DisableIntc, EnableIntc, DisableDmac, EnableDmac, SetAlarm,
+   ReleaseAlarm, _sceRpcGetPacket, sceSifInitCmd, sceSifInitRpc, sceSifRegisterRpc,
+   sceSifRemoveRpc, sceSifSetRpcQueue, sceSifRemoveRpcQueue, sceSifGetNextRequest,
+   sceSifExecRequest, kpmVoBufIncCount, setD3_CHCR, setD4_CHCR, new_iob, sbrk, sceTtyWrite);
+   rS = v0, rM = v1 at all 21 as allocated (no register is fixed here).
+   Note: unlike the other primitives this one holds a NOP (the SDK's own short-loop NOP, inside
+   the asm) and a C loop (no asm branch). Build notes: the 991111 frontends pad the loop with
+   their own short-loop NOPs (they count the asm as one insn), so DI units use cc 990721; with as
+   2.10-ee-001003-1 the GCC-filled noreorder `bne` is accepted because the loop holds that NOP.
+   Proved by: kpmVoBufIncCount, setD3_CHCR, setD4_CHCR, sceSifGetNextRequest, new_iob. */
+#define EE_DI() \
+    do { \
+        unsigned int __ee_di_stat; \
+        do { \
+            __asm__ volatile("di\n\tsync.p\n\tmfc0 %0, $12\n\tand %0, %0, %1\n\tnop" \
+                : "=r"(__ee_di_stat) : "r"(0x10000)); \
+        } while (__ee_di_stat); \
+    } while (0)
+
+/* EE_EI (statement macro): Sony eekernel.h EI().
+   Models: ei   (42000038)
+   Evidence: closes every EE_DI region above; also _sceSifCmdIntrHdlr (entry) and the exit path
+   of kpmVblankHandler. EE_EXIT_HANDLER is the separate `sync ; ei` handler-return form.
+   Note: when EI is the last statement before a plain return, the original has `ei` in the jr
+   delay slot; only assembler 2.10-ee-001003-1 swaps it there (the 991111 family never does).
+   Proved by: the EE_DI functions above (kpmVoBufIncCount, setD3_CHCR, setD4_CHCR and
+   sceSifGetNextRequest with ei in the jr delay slot; new_iob with two EI exits). */
+#define EE_EI() __asm__ volatile("ei")
+
+/* EE_SYNC (statement macro): Sony eekernel.h / kernel-library `sync` (SYNC.L).
+   Models: sync   (0000000f)
+   Evidence: right after the kernel-call jal in iEnableIntc, iDisableIntc, iEnableDmac,
+   iDisableDmac, iSetAlarm, iReleaseAlarm, DisableIntc, EnableIntc, DisableDmac, EnableDmac,
+   SetAlarm, ReleaseAlarm; and in graphdev sceGsSetDefLoadImage, sceGsSetDefStoreImage,
+   sceGsResetPath. Proved by: iEnableIntc, iDisableIntc, iEnableDmac, iDisableDmac, iSetAlarm,
+   iReleaseAlarm, sceGsResetPath (byte-identical). */
+#define EE_SYNC() __asm__ volatile("sync")
+
+/* EE_SYSCALL (expression macro): inline EE kernel call by number, result in v0.
+   Models: li v1,NUM ; syscall ; move v0,v0
+   v1 (call number) and v0 (result) are the EE kernel-call ABI registers; the result variable is
+   bound to v0 because all 3 occurrences read `move v0,v0` even where GCC would otherwise pick
+   another register (allocated output gives `move a0,v0` at the 2nd and 3rd sites).
+   Evidence: 3 occurrences, all `li v1,-47` (iGetThreadId), in iWakeupThread (thread.c).
+   GCC never copies a loop exit test that holds an asm with operands, so a loop on the result is
+   written as if + do/while where the original shows the test both before and inside the loop.
+   Proved by: iWakeupThread. */
+#define EE_SYSCALL(num) \
+    ({ register int __ee_sc_ret __asm__("$2"); \
+       __asm__ volatile("li $3, %1\n\tsyscall\n\tmove %0, $2" \
+           : "=r"(__ee_sc_ret) : "i"(num) : "$3", "memory"); \
+       __ee_sc_ret; })
+
+/* EE_CFC2_VI(dst, n) / EE_CTC2_VI(x, n) (statement macros): read / write VU0 integer or
+   control register $vi<n> (vi0-vi15 integers; vi16 status, vi17 MAC, vi18 clipping, vi20 R,
+   vi21 I, vi22 Q, vi26 TPC, vi27 CMSAR0, vi28 FBRST, vi29 VPU-STAT, vi31 CMSAR1).
+   n must be a literal number; dst is an lvalue the asm writes directly (as `"=r"(var)` in the SDK
+   source: an expression form through a temporary costs an extra register copy in sceDevVu0Sync).
+   Models: cfc2 rX,$vi<n> / ctc2 rX,$vi<n>  (rX allocated)
+   The read is a plain (non-volatile) asm with an output, as in the original: the scheduler moves
+   it across unrelated stores (sceVu0MemWriteQ has `cfc2 a2,$vi1` between the two `sd` of its stack
+   copy, and sceVu0MemReadQ keeps the vlqi result in a register past the restore), which a volatile
+   asm, a scheduling barrier in GCC 2.9, cannot reproduce (scores 11 and 4 with volatile). A
+   non-volatile read is CSE'd and hoisted out of loops, so it is not for polling a register in a
+   loop. The write has no outputs and is therefore volatile.
+   Evidence: devvu0.c / devvu1.c (vi0-vi22, vi26, vi28, vi29, vi31), graphdev sceGsSyncPath
+   (vi29), sceVu0MemWriteQ/ReadQ (vi1). Proved by (byte-identical): sceDevVu0CheckBusy, Reset,
+   Pause, PutDBit, PutTBit, GetDBit, GetTBit, Sync, GetTpc, GetCnd (vi0-vi18, vi20-vi22, vi26, vi28,
+   vi29); sceVuCheckBusy, sceDevVu1Reset, Pause, PutDBit, PutTBit, GetDBit, GetTBit, Sync, Exec
+   (vi28, vi29, vi31); sceVu0MemWriteQ, sceVu0MemReadQ (vi1). */
+#define EE_CFC2_VI(dst, n) __asm__("cfc2 %0, $vi" #n : "=r"(dst))
+#define EE_CTC2_VI(x, n) __asm__ volatile("ctc2 %0, $vi" #n : : "r"(x))
+
+/* EE_QMFC2_VF(dst, n) / EE_QMTC2_VF(x, n) (statement macros): 128-bit move from / to VU0
+   float register $vf<n> through an allocated EE GPR (n literal; dst a 128-bit lvalue, read as
+   a non-volatile asm like EE_CFC2_VI).
+   Models: qmfc2 rX,$vf<n> / qmtc2 rX,$vf<n>
+   EE_VSQI_VF1_VI1 / EE_VLQI_VF1_VI1 (statement macros): store / load $vf1 to / from VU0 data
+   memory at $vi1, post-incrementing $vi1.  Models: vsqi.xyzw $vf1,($vi1++) / vlqi.xyzw $vf1,($vi1++)
+   Evidence: sceVu0MemWriteQ / sceVu0MemReadQ (devvu1.c): the saved vi1/vf1, the data and the
+   address are compiler-allocated (a2, a1, v0, a0) and compiler code (stack copy, andi of the
+   u_short address) is scheduled between the COP2 moves, so the body is separate asm statements
+   (not one block). Proved by: sceVu0MemWriteQ, sceVu0MemReadQ. */
+#define EE_QMFC2_VF(dst, n) __asm__("qmfc2 %0, $vf" #n : "=r"(dst))
+#define EE_QMTC2_VF(x, n) __asm__ volatile("qmtc2 %0, $vf" #n : : "r"(x))
+#define EE_VSQI_VF1_VI1() __asm__ volatile("vsqi.xyzw $vf1, ($vi1++)" : : : "memory")
+#define EE_VLQI_VF1_VI1() __asm__ volatile("vlqi.xyzw $vf1, ($vi1++)" : : : "memory")
+
+/* EE_VU0_FBRST_RESET (statement macro): libvu0.c sceVpu0Reset's VU0 reset: set FBRST.RS0
+   (bit 1) of $vi28 and wait for COP2 with sync.p.
+   Models: cfc2 t0,$vi28 ; ori t0,t0,0x2 ; ctc2 t0,$vi28 ; sync.p
+   t0 ($8) is written in the SDK asm text, not allocated: with an allocated scratch GCC picks
+   a different register (score 3). Evidence: 1 occurrence (sceVpu0Reset 0x3017d8; single-site,
+   like EE_VU0_LOAD_MATRIX_BLOCK19). Proved by: sceVpu0Reset. */
+#define EE_VU0_FBRST_RESET() \
+    __asm__ volatile("cfc2 $8, $vi28\n\tori $8, $8, 0x2\n\tctc2 $8, $vi28\n\tsync.p" : : : "$8")
+
+/* EE_VU1_FBRST_RESET(reg) (statement macro): graphdev.c sceGsResetPath's VU1 reset: set
+   FBRST.RS1 (bit 9) of $vi28 and wait for COP2 with sync.p, through the C variable reg, which
+   the SDK asm uses as both input and output (the original initialises it to 0 first: the
+   `move a0,zero` before the sequence).
+   Models: cfc2 rX,$vi28 ; ori rX,rX,0x200 ; ctc2 rX,$vi28 ; sync.p   (rX allocated: a0)
+   The SYNC before it in sceGsResetPath is a separate EE_SYNC (a single asm with both does not
+   reproduce the register choice). Evidence: 1 occurrence (sceGsResetPath 0x2fc7e0).
+   Proved by: sceGsResetPath. */
+#define EE_VU1_FBRST_RESET(reg) \
+    __asm__ volatile("cfc2 %0, $vi28\n\tori %0, %0, 0x200\n\tctc2 %0, $vi28\n\tsync.p" \
+        : "=r"(reg) : "0"(reg))
+
+/* EE_UMUL_PPMM (statement macro): gcc 2.95 longlong.h umul_ppmm for MIPS:
+   (w1:w0) = u * v, unsigned 32x32->64, result read from HI/LO by the compiler.
+   Models: multu u,v ; (compiler) mflo w0 ; mfhi w1   - the asm text, constraints ("=l", "=h",
+   "d", "d") and the non-volatile asm are exactly longlong.h's. Use: `#define umul_ppmm
+   EE_UMUL_PPMM` before including include/libgcc2.h, which then also builds __umulsidi3 from it
+   as longlong.h does. Evidence: libgcc2 __muldi3 (via __umulsidi3), __divdi3, __moddi3,
+   __udivdi3, __umoddi3 (via __udivmoddi4); proved by all five (byte-identical). */
+#define EE_UMUL_PPMM(w1, w0, u, v) \
+    __asm__ ("multu %2,%3" \
+             : "=l" ((unsigned int) (w0)), \
+               "=h" ((unsigned int) (w1)) \
+             : "d" ((unsigned int) (u)), \
+               "d" ((unsigned int) (v)))
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -656,6 +798,16 @@ void ee_probe_vu0_normalize3(void *o, const void *i) { ee_vu0_normalize3(o, i); 
 void ee_probe_vu0_copy_matrix(void *d, const void *s) { ee_vu0_copy_matrix(d, s); }
 void ee_probe_vu0_mul_matrix(void *o, const void *l, const void *r) { ee_vu0_mul_matrix(o, l, r); }
 void ee_probe_vu0_store_vumem(const void *v, float a) { ee_vu0_store_vumem(v, a); }
+void ee_probe_di_ei(void) { EE_DI(); EE_EI(); }
+void ee_probe_sync(void) { EE_SYNC(); }
+unsigned int ee_probe_cfc2_vi(void) { unsigned int v; EE_CFC2_VI(v, 29); return v; }
+void ee_probe_ctc2_vi(unsigned int x) { EE_CTC2_VI(x, 28); }
+ee_u128 ee_probe_qmfc2_vf(void) { ee_u128 v; EE_QMFC2_VF(v, 1); return v; }
+void ee_probe_qmtc2_vf(ee_u128 x) { EE_QMTC2_VF(x, 1); }
+void ee_probe_vsqi_vf1_vi1(void) { EE_VSQI_VF1_VI1(); }
+void ee_probe_vlqi_vf1_vi1(void) { EE_VLQI_VF1_VI1(); }
+void ee_probe_vu0_fbrst_reset(void) { EE_VU0_FBRST_RESET(); }
+void ee_probe_vu1_fbrst_reset(void) { unsigned int r = 0; EE_VU1_FBRST_RESET(r); }
 #endif
 
 #endif /* DW2_EE_MACROS_H */

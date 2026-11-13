@@ -31,9 +31,17 @@ typedef union
   DWtype ll;
 } DWunion;
 
-/* longlong.h without the MIPS umul_ppmm asm: the plain widening multiply gives the same
- * umulsidi3 insn (multu; mflo; mfhi). */
+/* longlong.h: with the MIPS umul_ppmm asm (units define umul_ppmm as EE_UMUL_PPMM from
+ * include/ee_macros.h before including this header) __umulsidi3 is built from it exactly as in
+ * longlong.h; otherwise the plain widening multiply stands in (same umulsidi3 insn). */
+#ifdef umul_ppmm
+#define __umulsidi3(u, v) \
+  ({DWunion __w;							\
+    umul_ppmm (__w.s.high, __w.s.low, u, v);				\
+    __w.ll; })
+#else
 #define __umulsidi3(u, v) ((UDWtype) (UWtype) (u) * (UWtype) (v))
+#endif
 
 #endif
 
@@ -49,8 +57,9 @@ typedef union
 #define __ll_highpart(t) ((USItype) (t) / __ll_B)
 
 #ifndef umul_ppmm
-/* The original is the MIPS asm "multu %2,%3" : "=l" (w0), "=h" (w1); this C form is
- * only a stand-in until ee_macros.h provides that sequence. */
+/* The original is the MIPS asm "multu %2,%3" : "=l" (w0), "=h" (w1) (EE_UMUL_PPMM in
+ * include/ee_macros.h, selected with `#define umul_ppmm EE_UMUL_PPMM`); this C form is the
+ * stand-in for units that do not select it. */
 #define umul_ppmm(w1, w0, u, v) \
   do {									\
     UDWtype __p = (UDWtype) (UWtype) (u) * (UWtype) (v);		\

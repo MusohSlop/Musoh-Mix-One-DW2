@@ -1,7 +1,7 @@
 /* libgcc2.c, L_muldi3
- * nonmatching (score 39): the original __umulsidi3 is longlong.h umul_ppmm, an asm
- * "multu %2,%3" with "=l"/"=h" outputs; the plain C widening multiply schedules differently.
- * With that asm (scratch test only) the function is byte-identical: needs an ee_macros.h macro. */
+ * umul_ppmm is longlong.h's MIPS asm (EE_UMUL_PPMM, include/ee_macros.h). */
+#include "ee_macros.h"
+#define umul_ppmm EE_UMUL_PPMM
 #include "libgcc2.h"
 
 DWtype

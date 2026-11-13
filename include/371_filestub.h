@@ -29,6 +29,8 @@ extern void sceSifInitRpc(unsigned int);
 extern int sceSifBindRpc(sceSifClientData *, unsigned int, unsigned int);
 extern int sceSifCheckStatRpc(sceSifClientData *);
 extern void sceSifWriteBackDCache(void *, int);
+#define _NFILE 16
+#define _SCE_FS_IOB_ALLOC 0x10000000
 #define FS_UNCACHED(p) ((void *)((unsigned int)(p) | 0x20000000))
 
 #endif
