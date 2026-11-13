@@ -77,7 +77,10 @@ extern "C" void Cut3Change__8CScene07i(Scene207 *s, int step)
         break;
     case 1:
         for (i = 1; i < 7; i++) {
-            on = !(i >= 3 && i <= 5);
+            if (i >= 3 && i <= 5)
+                on = false;
+            else
+                on = true;
             draw = on;
             s->actors[i]->Visible(on);
             s->actors[i]->SetDraw(on, on);
@@ -102,7 +105,10 @@ extern "C" void Cut3Change__8CScene07i(Scene207 *s, int step)
         break;
     case 3:
         for (i = 1; i < 7; i++) {
-            on = !(i >= 3 && i <= 5);
+            if (i >= 3 && i <= 5)
+                on = false;
+            else
+                on = true;
             draw = false;
             s->actors[i]->Visible(on);
             s->actors[i]->SetDraw(false, on);
