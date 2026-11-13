@@ -15,7 +15,7 @@
   "0x302cf8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "scheduling: original keeps the third semid lui after the scmd_semid store in the SCECdEXIT path"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: the exit case jumps to the shared return 1 (reorg copies li v0,1 into the jump slot), so sched2 sees no v0 write after the cb_semid store"
 }

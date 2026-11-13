@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 93
+ "score": 64,
+ "blocker": "second-field tail: original movz-reuses the constant-1 register for the _decPicture result and keeps the return -1 block inline (beq over b end); ours converts ret via movn and branches straight to the epilogue (was 93)"
 }

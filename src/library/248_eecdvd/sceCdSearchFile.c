@@ -42,13 +42,14 @@ int sceCdSearchFile(sceCdlFILE *fp, const char *name)
                     ;
                 continue;
             }
-            if (cdrdsf.serve != 0)
+            if (cdrdsf.serve != 0) {
+                _sf_bind = 0;
                 break;
+            }
             i = 0x100000;
             while (i--)
                 ;
         }
-        _sf_bind = 0;
     }
     for (n = 0; n < 256; n++) {
         if ((_sf_data.name[n] = name[n]) == 0)

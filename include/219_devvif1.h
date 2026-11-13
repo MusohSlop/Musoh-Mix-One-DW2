@@ -52,7 +52,7 @@ typedef struct {
 void sceDevVif1Reset(void);
 int sceDevVif1Pause(int mode);
 int sceDevVif1Continue(void);
-void sceDevVif1PutErr(int interrupt, int miss1, int miss2);
+u_int sceDevVif1PutErr(int interrupt, int miss1, int miss2);
 u_int sceDevVif1GetErr(void);
 int sceDevVif1Sync(void);
 int sceDevVif1GetCnd(sceDevVif1Cnd *cnd);

@@ -55,8 +55,9 @@ int sceCdInit(int mode)
         ncmd_semid = -1;
         scmd_semid = -1;
         cb_semid = -1;
-        return 1;
+        goto end;
     }
     cmd_sem_init();
+end:
     return 1;
 }

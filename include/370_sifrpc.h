@@ -29,7 +29,7 @@ typedef struct _sif_client_data {
     void *cbuff;                    /* 0x18 */
     sceSifEndFunc func;             /* 0x1c */
     void *para;                     /* 0x20 */
-    struct _sif_serve_data *serve;  /* 0x24 */
+    void *serve;                    /* 0x24: sceSifServeData * (alias set: _request_end) */
 } sceSifClientData;
 
 typedef struct _sif_receive_data {
@@ -83,14 +83,14 @@ typedef struct {                    /* one 64-byte slot of RpcDataTable.pkt_tabl
     unsigned int rpc_id;            /* 0x18 */
     int body[9];                    /* 0x1c */
 } RpcPacket;
-typedef struct {
+typedef struct {                    /* packet words are plain u_int (alias sets: _request_rdata) */
     sceSifCmdHdr hdr;
     unsigned int rec_id;
-    void *pkt_addr;
+    unsigned int pkt_addr;
     unsigned int rpc_id;
-    sceSifClientData *client;       /* 0x1c */
+    unsigned int client;            /* 0x1c: sceSifClientData * */
     unsigned int cid;               /* 0x20 */
-    sceSifServeData *server;        /* 0x24 */
+    void *server;                   /* 0x24: sceSifServeData * */
     void *buff;                     /* 0x28 */
     void *cbuff;                    /* 0x2c */
 } RpcRendPkt;
@@ -100,8 +100,8 @@ typedef struct {
     void *pkt_addr;
     unsigned int rpc_id;
     sceSifReceiveData *receive;     /* 0x1c */
-    void *src;                      /* 0x20 */
-    void *dest;                     /* 0x24 */
+    unsigned int src;               /* 0x20 */
+    unsigned int dest;              /* 0x24 */
     int size;                       /* 0x28 */
 } RpcOtherDataPkt;
 typedef struct {

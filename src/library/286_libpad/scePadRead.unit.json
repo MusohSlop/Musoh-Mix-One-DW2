@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 28,
- "blocker": "frame select: original forms (p+40)+off for both length loads and (off+p)+8 for data (off = (f0<f1)<<7, no movz); index, byte-offset, repeated-macro forms tried: 53..82"
+ "score": 16,
+ "blocker": "delay slot: sched2 hoists len = &p->length (addiu s1,s0,40) above the WriteBackDCache call so reorg fills the jal slot with it; original keeps it after the call and fills the slot with the a0 move (registers/offset forms now match; was 28)"
 }

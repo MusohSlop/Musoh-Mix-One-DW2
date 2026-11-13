@@ -24,15 +24,15 @@ void _initSeq(sceMpeg *mp)
     else
         h = (_vertical_size + 15) >> 4;
     _heightMB = h;
-    _picHeight = h << 4;
     _picWidth = _widthMB << 4;
+    _picHeight = h << 4;
     if (_picWidth == mp->width && _picHeight == mp->height)
         return;
-    mp->height = _picHeight;
     mp->width = _picWidth;
+    mp->height = _picHeight;
     _cWidth = _picWidth >> 1;
     _cHeight = _picHeight >> 1;
-    size = (u_int)((_picHeight * 384) * _picWidth) >> 8;
+    size = (u_int)((_picWidth * 384) * _picHeight) >> 8;
     _alalcFree(&sys->alalc);
     sys->refBuf[0] = _alalcAlloc(&sys->alalc, size, 64);
     sys->refBuf[1] = _alalcAlloc(&sys->alalc, size, 64);

@@ -8,11 +8,15 @@ int _sendDataToIPU(u_long128 *p, int size)
 {
     u_long *tag = (u_long *)UNCACHED(_bstag);
     int n;
+    int id;
+    u_int addr;
 
     while (size > 0) {
         n = (size > 0xfff40) ? 0xfff40 : size;
         size -= n;
-        *tag = ((u_long)((u_int)p & 0x0fffffff) << 32) | ((u_long)(size ? 3 : 0) << 28) | (u_int)((n + 15) / 16);
+        addr = (u_int)p & 0x0fffffff;
+        id = size ? 3 : 0;
+        *tag = ((u_long)addr << 32) | ((u_long)id << 28) | (u_int)((n + 15) / 16);
         p = (u_long128 *)((u_char *)p + n);
         tag += 2;
     }

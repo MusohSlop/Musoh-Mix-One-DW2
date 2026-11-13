@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-991111",
   "--assembler-version",
-  "2.9-ee-991111"
+  "2.9-ee-991111",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -16,6 +17,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 96,
- "blocker": "regalloc: request and client share s0 in original; ours keeps request live in s1"
+ "score": 5,
+ "blocker": "regalloc in the 0x8000000a case: original holds the client in a0 and func in v0, ours client v0 / func v1 (with -fno-gcse, u_int RpcRendPkt.client and void * serve: 96 -> 5)"
 }
