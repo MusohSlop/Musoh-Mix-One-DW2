@@ -1,0 +1,3 @@
+{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111"], "check": ["--relocate"], "bindings": null,
+ "functions": ["0x260998"], "tier": "exact", "state": "nonmatching", "score": 2,
+ "note": "scheduling: after mfhi the store to menuLoadVoice is emitted before 'addiu a0,v1,3' (original after); 7 assignment forms, unsigned/char types, strict-aliasing flags tried. From legacy slot-C C154"}
