@@ -211,11 +211,11 @@ void CScene00::SetupObjects()
     SR::CreateStage();
     Trace("(CBaseScene::Create) Stage ... OK\n");
 
-    CSpriteManager *spriteManager = CSceneManager::m_pSpriteManager;
+    CU::CPtrArray<CSprite, 4096> &sprites = CSceneManager::m_pSpriteManager->m_sprites;
     STextureHeader *texture = CSceneManager::m_pTexManager->m_textures[1]->header;
     short width = texture->width;
     short height = texture->height;
-    CSprite *sprite = new CSprite(0.0f + g_pDisplayInfo->offsetX, 0.0f + g_pDisplayInfo->offsetY, 640.0f, 224.0f);
+    CSprite *sprite = new CSprite(0.0f, 0.0f, 640.0f, 224.0f);
 
     for (int i = 0; i < 2; i++) {
         SColor color = { 128, 128, 128, 127 };
@@ -234,7 +234,7 @@ void CScene00::SetupObjects()
         sprite->MakePacket();
         sprite->ChangeActiveBuff();
     }
-    spriteManager->m_sprites.Add(sprite);
+    sprites.Add(sprite);
     CSceneManager::m_pSpriteManager->m_sprites[0]->m_bVisible = 0;
     Trace("(CBaseScene::Create) Sprite ... OK\n");
     Trace("(CBaseScene::Create) Font ... OK\n");
