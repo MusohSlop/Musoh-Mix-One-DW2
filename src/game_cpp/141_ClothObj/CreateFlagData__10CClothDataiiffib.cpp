@@ -51,12 +51,12 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     unsigned char *p;
     CClothData *d;
 
-    d = (CClothData *)memalign(16, (rows * (qwc + (w + 1) / 2) + hdr + (flagq + nv) + (nv * 2 + rows)) * 16);
-    d->m_14 = 100;
+    d = (CClothData *)memalign(16, (rows * (qwc + (w + 1) / 2) + hdr + (flagq + nv) + nv * 2 + rows) * 16);
+    d->m_type = 2;
     d->m_8 = 0;
     d->m_c = 0;
     d->m_count = nv;
-    d->m_type = 2;
+    d->m_14 = 100;
     if (vertical) {
         d->m_18 = 0;
         d->m_1c = rows;
