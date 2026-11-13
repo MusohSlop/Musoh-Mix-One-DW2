@@ -10,12 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/054_charsel/init_stagesel.bindings.json",
  "functions": [
   "0x294180"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 703,
+ "score": 685,
  "blocker": "w6/big5c: iv/pt split, sprite/gour pointers, int z stores. Remaining: iv address spilled once (slot 100) in original, pt rematerialised; d giv base at d+8; fog k loop unreversed"
 }

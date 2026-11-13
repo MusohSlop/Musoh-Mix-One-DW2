@@ -8,7 +8,7 @@ typedef struct FileSec {int sector,size,pad[2];} FileSec;
 extern FileSec ststill_file_sec[8],stfog_file_sec[3];
 extern unsigned char can_use_stage[8];
 extern u64 SPTEX_TAG[2],GR_TAG[2],GT_TAG[2],FL3_TAG[2];
-extern char D_003bc1b0[],D_003bc1b8[];
+
 extern short ss_init_fogdata0[],ss_init_fogdata1[];
 extern int *gulClutData;
 extern void *memalign(int,int),FlushCache(int),free(void *);
@@ -51,8 +51,8 @@ void init_stagesel(void)
  for(f=0;f<2;f++){
   FlushCache(0);
   g_set_DefMenuEnv(SB(f*0x90));
-  g_make_moji_vifgt(SB(f*0x2d0+0x1540),2,0x10,0x14,D_003bc1b0,5,0x51);
-  g_make_moji_vifgt(SB(f*0x360+0x1ae0),2,0x80,0x38,D_003bc1b8,6,0x51);
+  g_make_moji_vifgt(SB(f*0x2d0+0x1540),2,0x10,0x14,"STAGE",5,0x51);
+  g_make_moji_vifgt(SB(f*0x360+0x1ae0),2,0x80,0x38,"SELECT",6,0x51);
   g_make_mode_moji_vifgt(SB(f*0x5a0+0x21a0));
   pk=SB(f*0xa10+0x120);
   g_set_vifcode4(pk,0xa10);
