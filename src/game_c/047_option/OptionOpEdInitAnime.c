@@ -22,21 +22,21 @@ static __inline__ void FadeMessage640(int frame,int id,unsigned alpha){
 static __inline__ void FadeLine640(int frame,unsigned index,int enabled,int alpha){
  if(index<24){
   struct Line640 *p=&ocp->lines[frame][index];u64 bits=alpha<<24;
-  u64 a=p->vertex[0].color,b=p->vertex[1].color,c=p->vertex[2].color,d=p->vertex[3].color,e=p->vertex[4].color;
-  a=(a&0xffffffff00ffffffULL)|bits;b=(b&0xffffffff00ffffffULL)|bits;c=(c&0xffffffff00ffffffULL)|bits;d=(d&0xffffffff00ffffffULL)|bits;e=(e&0xffffffff00ffffffULL)|bits;
+  u64 a,b,c,d,e;
+  a=(p->vertex[0].color&0xffffffff00ffffffULL)|bits;b=(p->vertex[1].color&0xffffffff00ffffffULL)|bits;c=(p->vertex[2].color&0xffffffff00ffffffULL)|bits;d=(p->vertex[3].color&0xffffffff00ffffffULL)|bits;e=(p->vertex[4].color&0xffffffff00ffffffULL)|bits;
   p->vertex[0].color=a;p->vertex[1].color=b;p->vertex[2].color=c;p->vertex[3].color=d;p->vertex[4].color=e;
   ocp->visible[index]=enabled;
  }
 }
 void OptionOpEdInitAnime(int frame,int show,unsigned current,unsigned duration){
- unsigned position;int alpha;
- if(current>duration)position=duration;else position=current;
+ int alpha;
+ if(current>duration)current=duration;
  if(show){
-  unsigned index;alpha=Kajyuu(0,duration-position,128,position);
+  unsigned index;alpha=Kajyuu(0,duration-current,128,current);
   FadeMessage640(frame,2,alpha);
   for(index=0;index<14;index++)FadeLine640(frame,index,1,alpha);
  }else{
-  alpha=Kajyuu(128,duration-position,32,position);
+  alpha=Kajyuu(128,duration-current,32,current);
   FadeMessage640(frame,0,alpha);FadeMessage640(frame,1,alpha);
  }
 }
