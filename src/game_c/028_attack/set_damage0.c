@@ -99,7 +99,6 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
     DmgMotion *um = &u->motion, *vm = &v->motion;
     float angle, a;
     int back, guard, dead, anim, bit;
-    unsigned int *state;
 
     d.stagger = 0;
     ee_vsub_xyzw(diff, vm->pos, point);
@@ -150,14 +149,13 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         guard = 0;
         if (!(gGameMode & 0x10)) ChangeHP(v, -d.damage);
         vm->dir = angle;
-        state = vm->state;
         vm->velocity = atk->velocity;
         vm->height = atk->height;
-        if ((*state & 0x40000) && !(vm->anims[atk->anim].flags & 0x400)) {
+        if ((*vm->state & 0x40000) && !(vm->anims[atk->anim].flags & 0x400)) {
             anim = back ? 37 : 38;
             vm->height = 10.0f;
             vm->velocity = vm->velocity / 10.0f;
-        } else if (*state & 0x8000000) {
+        } else if (*vm->state & 0x8000000) {
             anim = 92;
             if (vm->anims[atk->anim].flags & 0x400) {
                 anim = 37;
@@ -166,7 +164,7 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
                     vm->height = 3.0f;
                 }
             }
-        } else if (*state & 0x20) {
+        } else if (*vm->state & 0x20) {
             anim = atk->anim2;
             if (atk->flags & 0x800) {
                 vm->velocity = vm->velocity / 10.0f;
@@ -216,23 +214,23 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         } else {
             unsigned short fl = atk->flags;
             if (fl & 0x4000) {
-                if (*state & 0x40820) {
+                if (*vm->state & 0x40820) {
                     anim = back ? 37 : 38;
                     vm->velocity = 3.0f;
                     if ((unsigned)((unsigned short)vm->kind - 37) < 2) vm->height = 3.0f;
                     else vm->height = 8.0f;
                 } else if (fl & 1) {
-                    if (*state & 0x40020) {
+                    if (*vm->state & 0x40020) {
                         anim = back ? 35 : 36;
                         vm->velocity = 10.0f;
                         vm->height = 8.0f;
                     }
-                } else if (d.rate >= 2.0f || (*state & 0x8000000)) {
+                } else if (d.rate >= 2.0f || (*vm->state & 0x8000000)) {
                     anim = back ? 35 : 36;
                     vm->velocity = 10.0f;
                     vm->height = 8.0f;
                 }
-            } else if (d.rate <= 0.5f && !(*state & 0x8040020) && !(fl & 0xc000)) {
+            } else if (d.rate <= 0.5f && !(*vm->state & 0x8040020) && !(fl & 0xc000)) {
                 if ((fl & 1) || (vm->anims[atk->anim].flags & 0x400)) {
                     anim = back ? 17 : 18;
                     vm->velocity = 30.0f;
