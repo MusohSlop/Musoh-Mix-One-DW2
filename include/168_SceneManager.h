@@ -7,11 +7,43 @@
 typedef unsigned int u32;
 typedef unsigned int UI80 __attribute__((mode(TI)));
 
-class CCamera;
-class CLightManager;
 class CSpriteManager;
-class CTextureManager;
 class CMotionData;
+
+class CCamera {
+public:
+    u32 *AddChunk(u32 *packet);
+};
+
+/* VU1 light blocks as sent in the scene setup packet (word aligned). */
+typedef struct SLightBlock3 {
+    float m[12];
+} SLightBlock3;
+typedef struct SLightBlock4 {
+    float m[16];
+} SLightBlock4;
+
+class CLightManager {
+public:
+    SLightBlock3 m_parallel;    /* 0x00 */
+    SLightBlock3 m_point;       /* 0x30 */
+    SLightBlock4 m_color;       /* 0x60 */
+    int m_mode;                 /* 0xa0: 0 parallel, else point lights */
+};
+
+class CTextureManager {
+public:
+    unsigned char m_data[0x8018];
+    short m_nLastTexture;       /* 0x8018 */
+    short m_pad801a;
+    unsigned short m_nBuffer;   /* 0x801c: double-buffer side */
+    short m_bFlush;             /* 0x801e */
+};
+
+typedef struct sceDmaChan {
+    volatile u32 chcr;
+} sceDmaChan;
+extern "C" sceDmaChan *sceDmaGetChan(int id);
 
 class CSdfReader {
 public:
