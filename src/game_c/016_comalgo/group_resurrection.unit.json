@@ -1,0 +1,1 @@
+{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x21b0b0"], "tier": "exact", "state": "nonmatching", "score": 85, "note": "legacy draft from boundaries.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated"}

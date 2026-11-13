@@ -1,0 +1,16 @@
+typedef unsigned char u8;
+struct Def{char pad[18];u8 character;};
+struct Unit{float x,z,unused[2],targetx,targetz,angle;u8 direction,pad0,from[2],pad1[2],dest[2],pad2[2],count,bit;unsigned short timer,hp,current,max;u8 team,move,wait,killer,pad3,mode,pad4[21],flag;struct Def*definition;};
+struct Actor{char pad0[8];u8 grid[2];char pad1[2];unsigned short hp;char pad2[8];u8 type;char pad3[2];u8 target;char pad4[2];u8 dead;char pad5[107];void*horse;char pad6[8];float angle;char pad7[264];float x,y,z;char pad8[164];};
+struct Battle{struct Actor actors[9];u8 unused,selected;unsigned short killer,status;char tail[10];};
+extern struct Battle*unit_group;
+extern void dead_check(struct Unit*,int),set_from_unit_block_check(struct Unit*),KillHorse(void*);
+void set_from_unit_group(struct Unit*p,struct Battle*b){
+ struct Actor*a=&b->actors[b->selected];float angle;int i;
+ if(p->definition->character==4){angle=p->direction*45.0f*3.1415927410125732f/180.0f;p->x=p->targetx;p->z=p->targetz;p->from[0]=p->dest[0];p->from[1]=p->dest[1];}
+ else{p->x=a->x;p->z=a->z;p->from[0]=a->grid[0];p->from[1]=a->grid[1];angle=a->angle;}
+ p->angle=angle>3.1415927410125732f?angle-6.2831854820251465f:angle<=-3.1415927410125732f?angle+6.2831854820251465f:angle;p->hp=a->hp;
+ if(b->selected){p->count=0;p->current=0;p->hp=0;p->killer=unit_group[b->actors[0].target].killer;}
+ dead_check(p,b->selected);b->killer=255;b->status=1;p->mode=145;p->flag=((u8*)b)[34];set_from_unit_block_check(p);
+ for(i=8,a=b->actors;i>=0;i--,a++){if(!a->dead&&a->type==4)KillHorse(a->horse);}
+}

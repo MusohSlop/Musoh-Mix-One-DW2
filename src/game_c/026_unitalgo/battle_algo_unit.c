@@ -1,0 +1,112 @@
+#include "ee_macros.h"
+typedef unsigned char B;typedef unsigned short H;typedef unsigned int U;
+typedef struct Vec {float x,y,z,w;} Vec;
+typedef struct Unit {
+ B pad0[20];B special,pad15,kind,weapon;B pad18[8];B range,flags,pad22,skill,attack;B pad25[13];H timer;B pad34[8];float distance,desiredAngle;B pad44[8];B moveMode,pad4d[3];float frame;B pad54[32];U*motionFlags;B pad78[20];short motionId;B pad8e[6];float angle;B pad98[264];Vec position;B pad1b0[52];U control;B pad1e8[4];short dx,dz;B pad1f0[16];short guardTimer;B tail[78];
+} Unit;
+extern H available_flag[2][8];
+extern void set_now_range(Unit*),battle_algo_unit_renkei(void*,Unit*,Unit*),battle_algo_unit_range_over(void*,Unit*,Unit*),shift_move_90_same_dir(Unit*),battle_algo_unit_range1_attack(void*,Unit*,Unit*),battle_algo_unit_range1(void*,Unit*,Unit*);
+extern int get_direction(float*,Vec*,Vec*),fptosi(float),check_obstacle_unit(Unit*,void*,Vec*),move_to_target_org(Unit*,Vec*,int),check_battle_guard(void*,Unit*,Unit*),rand(void);
+static __inline__ float AngleAbs(float angle){
+ if(angle>3.1415927410125732f)angle-=6.2831854820251465f;
+ else if(angle<=-3.1415927410125732f)angle+=6.2831854820251465f;
+ return sdk_abs(angle);
+}
+static __inline__ float WrappedAbs(float angle){
+ float wrapped;if(angle>3.1415927410125732f)wrapped=angle-6.2831854820251465f;
+ else if(angle<=-3.1415927410125732f)wrapped=angle+6.2831854820251465f;else wrapped=angle;
+ return sdk_abs(wrapped);
+}
+static __inline__ int IsSpecial(Unit*u){if(!u->special)return 0;if(u->weapon==6)return 1;return 0;}
+static __inline__ void MoveToward(Unit*u,Vec*target){
+ float angle;
+ if(get_direction(&angle,&u->position,target))angle=0.0f;
+ else {angle-=u->angle;angle=WrappedAbs(angle);}
+ if(angle<1.5707963705062866f||!(*u->motionFlags&0x80)){
+  u->dx=fptosi(target->x-u->position.x);u->dz=fptosi(target->z-u->position.z);
+ }
+}
+static __inline__ void FaceAndMove(Unit*u,Vec*target){
+ if(u->motionId<128){
+  float angle;u->control|=0x4000;
+  if(!get_direction(&angle,&u->position,target)){u->flags|=0x80;u->desiredAngle=angle;}
+  MoveToward(u,target);
+ }
+}
+void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
+ float delta;
+ set_now_range(u);delta=u->desiredAngle-u->angle;
+ if(*u->motionFlags&0x20){
+  {if(u->motionId<128){Vec *faceTarget=&target->position,*ownPosition=&u->position;float faceAngle;u->control|=0x4000;
+ if(!get_direction(&faceAngle,ownPosition,faceTarget)){u->flags|=0x80;u->desiredAngle=faceAngle;}
+ {Vec *moveTarget=faceTarget;float angle;
+ if(get_direction(&angle,ownPosition,moveTarget))angle=0.0f;
+ else{angle-=u->angle;angle=WrappedAbs(angle);}
+ if(angle<1.5707963705062866f||!(*u->motionFlags&0x80)){
+ u->dx=fptosi(moveTarget->x-u->position.x);u->dz=fptosi(moveTarget->z-u->position.z);
+ }}
+ }}
+  if(u->motionId==12&&u->frame>=0.0f)u->control|=0x401;
+  return;
+ }
+ if(u->motionId>=128){battle_algo_unit_renkei(group,u,target);return;}
+ delta=AngleAbs(delta);
+ if(delta>0.7853981852531433f){{Vec *moveTarget=&target->position;float angle;
+ if(get_direction(&angle,&u->position,moveTarget))angle=0.0f;
+ else{angle-=u->angle;angle=WrappedAbs(angle);}
+ if(angle<1.5707963705062866f||!(*u->motionFlags&0x80)){
+ u->dx=fptosi(moveTarget->x-u->position.x);u->dz=fptosi(moveTarget->z-u->position.z);
+ }}return;}
+ if(u->range==4){battle_algo_unit_range_over(group,u,target);return;}
+ if(check_obstacle_unit(u,obstacles,&target->position)){
+  float angle;int special;
+  if(u->kind==2||u->kind==3)special=u->range<2;
+  else special=u->range<3||(u->special&&u->weapon==6);
+  if(special)u->control|=0x14000;else u->control|=0x4000;
+  if(!get_direction(&angle,&u->position,&target->position)){u->flags|=0x80;u->desiredAngle=angle;}
+  shift_move_90_same_dir(u);return;
+ }
+ if(u->range==3){
+  int special=IsSpecial(u);int allow;U flags;
+  move_to_target_org(u,&target->position,target->moveMode);
+  if((u->special&&u->weapon==6))u->control|=0x14000;
+  flags=*target->motionFlags;allow=1;
+  if(flags&0x2000)allow=0;else if(u->weapon>=4&&(flags&0x800))allow=0;
+  if(allow&&!(u->flags&1)&&(available_flag[special][u->attack]&0x200)&&u->distance<250000.0f&&u->guardTimer>=120){u->flags|=1;u->control|=0x401;}
+  return;
+ }
+ if(u->flags&2){
+  if(!u->timer)u->flags&=0xfd;else{int timer=u->timer-8;u->timer=timer<0?0:timer;}
+  return;
+ }
+ if(check_battle_guard(group,u,target)){u->control|=0x14000;return;}
+ if(!u->timer){
+  if(u->flags&0x70){ {
+  int range=u->range;float x=u->position.x-target->position.x;float z=u->position.z-target->position.z;
+  if((range<2||(*target->motionFlags&0x8000000))&&x*x+z*z<40000.0f){battle_algo_unit_range1_attack(group,u,target);return;}
+  if(range!=2)return;
+ }
+ {if(u->motionId<128){Vec *faceTarget=&target->position,*ownPosition=&u->position;float faceAngle;u->control|=0x4000;
+ if(!get_direction(&faceAngle,ownPosition,faceTarget)){u->flags|=0x80;u->desiredAngle=faceAngle;}
+ {Vec *moveTarget=faceTarget;float angle;
+ if(get_direction(&angle,ownPosition,moveTarget))angle=0.0f;
+ else{angle-=u->angle;angle=WrappedAbs(angle);}
+ if(angle<1.5707963705062866f||!(*u->motionFlags&0x80)){
+ u->dx=fptosi(moveTarget->x-u->position.x);u->dz=fptosi(moveTarget->z-u->position.z);
+ }}
+ }}
+ if((u->special&&u->weapon==6))u->control|=0x14000;
+  }else battle_algo_unit_range1(group,u,target);
+ }else{
+  int timer=u->timer-8;int special;
+  u->control|=0x14000;u->timer=timer<0?0:timer;special=IsSpecial(u);
+  if(u->motionId<128){
+   u->flags|=0x80;shift_move_90_same_dir(u);
+   if(!u->timer){
+    if(u->weapon<5){u->timer=0;u->flags&=0xfd;}
+    else{int random;u->flags|=2;random=rand();u->timer=(random%40+(10-u->skill)*15)/(special+1);}
+   }
+  }
+  return;
+ }
+}
