@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x22fc00"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 105,
+ "blocker": "scheduling/branch layout: type remap ternary, tail store order"
+}

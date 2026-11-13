@@ -1,0 +1,128 @@
+typedef unsigned int U;
+typedef struct Motion { unsigned short count; short flag; char *data, *moves, *attacks; } Motion;
+typedef struct DispUnit {
+    long long pad0;
+    float scale;
+    char pad1[0x14];
+    char *frames;
+    char *frame;
+    char *attacks;
+    char pad2[0x10];
+    short motionIndex;
+    char pad3[2];
+    float coord[4];
+    float pos[4];
+    char pad4[0x60];
+    void *work0;
+    void *work1;
+    char pad5[8];
+    char buf0[0x40];
+    char buf1[0x40];
+    float pos0[4];
+    float pos1[4];
+    char ground[0x10];
+    float height[3];
+    unsigned short frameCount;
+    signed char motionType;
+    char pad6[4];
+    unsigned char variant;
+    char pad7[0x3c];
+    float coord0[4];
+    float coord1[4];
+} DispUnit;
+extern DispUnit gInitMotTblData;
+extern Motion gHorseMotion, gEventMotion, gMotionData[];
+extern int gMotionTable[];
+extern U gGameMode;
+extern unsigned char maindata[];
+extern int rand(void);
+extern void GsInitCoordinate2(void *, void *);
+extern float get_height2(float *, void *, void *, int);
+extern void set_motion(int, DispUnit *, float);
+
+void init_motion_table(DispUnit *unit, int type)
+{
+    Motion *motion;
+    char work[16];
+
+    gInitMotTblData.coord[1] = unit->coord[1];
+    gInitMotTblData.pos[0] = unit->pos[0];
+    gInitMotTblData.pos[1] = unit->pos[1];
+    gInitMotTblData.pos[2] = unit->pos[2];
+    gInitMotTblData.pos[3] = unit->pos[3];
+    unit->height[2] = unit->height[0] = unit->height[1] = unit->pos[1];
+    *unit = gInitMotTblData;
+    GsInitCoordinate2(0, unit->coord);
+    unit->work0 = unit->buf0;
+    unit->work1 = unit->buf1;
+    unit->coord0[0] = unit->coord[0];
+    unit->coord0[1] = unit->coord[1];
+    unit->coord0[2] = unit->coord[2];
+    unit->coord0[3] = unit->coord[3];
+    unit->coord1[0] = unit->coord[0];
+    unit->coord1[1] = unit->coord[1];
+    unit->coord1[2] = unit->coord[2];
+    unit->coord1[3] = unit->coord[3];
+    unit->motionType = type;
+    if (type == -1) {
+        unit->variant = 0;
+        motion = &gHorseMotion;
+    } else if (type == 26) {
+        unit->variant = 0;
+        motion = &gEventMotion;
+    } else {
+        int key = type;
+        int i, index;
+
+        if (!(gGameMode & 4) && maindata[0x3e91] == 5) {
+            key = (type == 20) ? 21 : (type == 22) ? 23 : type;
+        }
+        index = 0;
+        for (i = 0; i < 24 && gMotionTable[i] != -1; i++) {
+            if (gMotionTable[i] == key) {
+                index = i;
+                break;
+            }
+        }
+        motion = &gMotionData[index];
+        unit->variant = rand() % 4;
+        if (unit->variant)
+            unit->variant += 119;
+    }
+    unit->frames = motion->moves;
+    unit->attacks = motion->attacks;
+    if (gGameMode & 4)
+        unit->pos[1] = 0.0f;
+    else if ((gGameMode & 0x12) == 2)
+        unit->pos[1] = get_height2(unit->pos, unit->ground, work, 1);
+    else
+        unit->pos[1] = get_height2(unit->pos, unit->ground, work, 0);
+    {
+        int v = unit->variant;
+        float x, y, z, w;
+        unsigned short count;
+
+        unit->motionIndex = v;
+        y = unit->pos[1];
+        count = motion->count;
+        x = unit->pos[0];
+        z = unit->pos[2];
+        w = unit->pos[3];
+        unit->pos1[0] = x;
+        unit->pos1[2] = z;
+        unit->pos1[3] = w;
+        unit->height[2] = y;
+        unit->frame = unit->frames + v * 16;
+        unit->scale = 1.0f;
+        unit->pos0[0] = x;
+        unit->pos0[1] = y;
+        unit->pos0[2] = z;
+        unit->pos0[3] = w;
+        unit->pos1[1] = y;
+        unit->height[0] = y;
+        unit->height[1] = y;
+        unit->frameCount = count;
+        if (v < (short)count)
+            set_motion(v, unit, 0.0f);
+    }
+}
