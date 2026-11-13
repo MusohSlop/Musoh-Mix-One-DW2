@@ -5,6 +5,19 @@ static __inline__ int InsideXZ(const CollisionObject *object, float x, float z)
     return object->minimum[0] < x && x < object->maximum[0] && object->minimum[2] < z && z < object->maximum[2];
 }
 
+static __inline__ int CheckList(CollisionNode *link, float px, float pz)
+{
+    if (!link)
+        return 0;
+    for (; link; link = link->next) {
+        CollisionObject *object = link->object;
+        if (object && (object->flags & 1) && object->minimum[0] < px && px < object->maximum[0]
+            && object->minimum[2] < pz && pz < object->maximum[2])
+            return 1;
+    }
+    return 0;
+}
+
 int CheckInCobj(const float *position)
 {
     CVec4 center;
@@ -30,15 +43,5 @@ int CheckInCobj(const float *position)
             quarter = 3;
     }
     link = fieldObj[z][x].list[quarter];
-    px = position[0];
-    pz = position[2];
-    if (!link)
-        return 0;
-    for (; link; link = link->next) {
-        CollisionObject *object = link->object;
-        if (object && (object->flags & 1) && object->minimum[0] < px && px < object->maximum[0]
-            && object->minimum[2] < pz && pz < object->maximum[2])
-            return 1;
-    }
-    return 0;
+    return CheckList(link, position[0], position[2]);
 }
