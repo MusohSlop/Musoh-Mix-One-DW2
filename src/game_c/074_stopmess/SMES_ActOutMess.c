@@ -40,7 +40,8 @@ void SMES_ActOutMess(void)
     }
     if (SMES_Timer >= 64 && SMES_Timer <= 72) {
         w = (SMES_Timer - 64) * 64;
-        a = (72 - SMES_Timer) * 16;
+        t = 72 - SMES_Timer;
+        a = t * 16;
         SMES_FontCol[2] = 128;
         SMES_FontWH[0] = a ? w + 384 : 0;
         SMES_FontXY[0] = 128 - w / 2;
