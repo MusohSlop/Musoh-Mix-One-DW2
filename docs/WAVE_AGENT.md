@@ -31,8 +31,8 @@ Your assignment is in `wave/assignment.json` of your worktree.
 Opt-in, hash-pinned profiles rebuilt from the Sony/Cygnus GPL sources. Matches with them are reported in
 progress.json `reconstructed_toolchain`.
 - `--compiler-version 2.9-ee-990721-divnop`: 990721 cc1 whose float div/sqrt/rsqrt print the `nop; nop` prefix
-  itself. Use a plain `/` instead of `ee_div_s` (the scheduler then models the divide). Try it first wherever the
-  original's div.s has the prefix.
+  itself, for C and C++ (cc1plus rebuilt too). Use a plain `/` instead of `ee_div_s` (the scheduler then models the
+  divide). Try it first wherever the original's div.s has the prefix.
 - `--compiler-version 2.9-ee-990721-shortloop` (+ `--assembler-version 2.9-ee-991111a`): divnop plus the class-B
   short-loop pass, only for the B TUs (009_gsfunc 010_motion 011_light 017_minimap 024_ddinit 025_dispunit
   041_arrow 049_item 055_weapon 056_eventini).
