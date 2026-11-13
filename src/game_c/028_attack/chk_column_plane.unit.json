@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 313,
+ "score": 223,
  "note": "wave6/big5: first draft from m2c.",
- "blocker": "leaf duplication of the last bounding-box compare (bc1tl per leaf in original), MAX ternary register choice"
+ "blocker": "third (x/z) projection: cx/cz FP reg swap, 2*radius on fail path, rect store order"
 }

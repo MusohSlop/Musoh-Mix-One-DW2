@@ -19,7 +19,7 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
     Rect2 rect;
     int i, hit = 0;
     CpVec *src, *dst;
-    float cx, cz, lo, hi;
+    float cx, cz, lo;
 
     rect.height = height;
     rect.y = center[1];
@@ -31,14 +31,8 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
     }
     for (i = 0; i < 4; i++)
         if (check_line_rect(&rect, (Point2 *)p[i], (Point2 *)p[i + 1])) break;
-    if (i >= 4) {
-        if (CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
-            && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0))
-            goto zy;
-        return hit;
-    }
-
-zy:
+    if (i < 4 || (CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
+            && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0))) {
     rect.x = center[2] - radius;
     for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
         (*dst)[0] = (*src)[2];
@@ -46,14 +40,8 @@ zy:
     }
     for (i = 0; i < 4; i++)
         if (check_line_rect(&rect, (Point2 *)p[i], (Point2 *)p[i + 1])) break;
-    if (i >= 4) {
-        if (CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
-            && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0))
-            goto xz;
-        return hit;
-    }
-
-xz:
+    if (i < 4 || (CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
+            && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0))) {
     cx = center[0];
     cz = center[2];
     for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
@@ -74,5 +62,7 @@ xz:
             hit = 1;
             break;
         }
+    }
+    }
     return hit;
 }
