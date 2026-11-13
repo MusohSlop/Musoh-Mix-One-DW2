@@ -21,7 +21,7 @@ extern char *bf_explain[14];
 extern char *bf_stage[8];
 extern void KPutsStandard(void);
 extern void KWindowPos(int x, int y);
-extern void KPutsLoop(char *text);
+extern int KPutsLoop(char *text);
 
 static __inline__ void bri_strcpy(char *dst, const char *src)
 {
@@ -37,7 +37,7 @@ static __inline__ void bri_strcat(char *dst, const char *src)
         ;
 }
 
-void set_BriLoopMoji(void)
+int set_BriLoopMoji(void)
 {
     BriefingBuf *b = brbuf;
     char *text;
@@ -61,5 +61,5 @@ void set_BriLoopMoji(void)
     text = brbuf->text;
     KPutsStandard();
     KWindowPos(0x260, 0x190);
-    KPutsLoop(text);
+    return KPutsLoop(text);
 }
