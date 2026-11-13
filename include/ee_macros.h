@@ -766,6 +766,27 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
         EE_SQC2_VF(30, base, 0x1e0); EE_SQC2_VF(31, base, 0x1f0); \
     } while (0)
 
+/* ==========================================================================================
+ * wave 6 big7 (stageclp.c requests from big7; same documentation standard as wave 4/5).
+ * ========================================================================================== */
+
+/* EE_VU0_LOAD_WC_MATRICES(m1, m2) (statement macro): the statement form of
+   ee_vu0_load_wc_matrices above (same asm text, operands and clobber): VF1..VF4 = m1 rows,
+   VF5..VF8 = m2 rows. Bases are compiler-allocated "r" operands.
+   Models: lqc2 vf1,0(m1) ; lqc2 vf2,16(m1) ; lqc2 vf3,32(m1) ; lqc2 vf4,48(m1) ;
+           lqc2 vf5,0(m2) ; lqc2 vf6,16(m2) ; lqc2 vf7,32(m2) ; lqc2 vf8,48(m2)
+   Why a statement form: GCC 2.9 cross-jumping compares ASM_OPERANDS including their source
+   line (see EE_VSUB_XYZW below), so the two draw-list flushes of general_object_clip2 that
+   both expand the inline function are merged into one copy; the original keeps both.
+   Evidence: general_object_clip2 0x252350 holds two complete copies of the flush
+   (0x252504 and a second after the clip path, bases a0/v1, after `jal draw_stage_by_link_base`),
+   same VF registers and order as the 6 occurrences listed for the inline form. */
+#define EE_VU0_LOAD_WC_MATRICES(m1, m2) \
+    __asm__ volatile( \
+        "lqc2 vf1, 0(%0)\n\tlqc2 vf2, 16(%0)\n\tlqc2 vf3, 32(%0)\n\tlqc2 vf4, 48(%0)\n\t" \
+        "lqc2 vf5, 0(%1)\n\tlqc2 vf6, 16(%1)\n\tlqc2 vf7, 32(%1)\n\tlqc2 vf8, 48(%1)" \
+        : : "r"(m1), "r"(m2) : "memory")
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.

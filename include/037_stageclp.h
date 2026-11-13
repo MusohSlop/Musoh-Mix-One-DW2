@@ -60,6 +60,32 @@ static __inline__ void stage_push_link(void *object, int type)
     }
 }
 
+/* Statement-macro form of stage_push_link for functions whose original keeps several
+   complete copies of the append + flush (general_object_clip2): each expansion gets its own
+   EE_VU0_LOAD_WC_MATRICES asm, so cross-jumping does not merge the copies. */
+#define STAGE_PUSH_LINK(obj, link_type) { \
+    NowDtLink->object = (obj); \
+    NowDtLink->next = 0; \
+    NowDtLink->type = (link_type); \
+    if (StLink == 0) { \
+        StLink = NowDtLink; \
+        BsStLink = NowDtLink; \
+    } else { \
+        StLink->next = NowDtLink; \
+        StLink = NowDtLink; \
+    } \
+    NowDtLink++; \
+    if ((unsigned int)NowDtLink > 0x70002260) { \
+        draw_stage_by_link_base(BsStLink, BsSciLink); \
+        NowDtLink = (StageLink *)0x70000000; \
+        StLink = 0; \
+        StSciLink = 0; \
+        BsStLink = 0; \
+        BsSciLink = 0; \
+        EE_VU0_LOAD_WC_MATRICES(GsWCMATRIX1, GsWCMATRIX2); \
+    } \
+}
+
 /* Append object to the scissor (scissor != 0) or opaque draw list with its z/w keys. */
 static __inline__ void stage_push_link_zw(void *object, int type, int scissor, float z, float w)
 {
