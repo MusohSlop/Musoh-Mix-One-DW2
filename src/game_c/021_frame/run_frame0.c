@@ -20,14 +20,22 @@ void run_frame0(Frame *f)
         f->current += f->speed;
     }
     if (f->current >= f->end) {
-        int m = f->next_motion;
+        int m;
         MotionEntry *e;
 
-        if (m == 511)
+        if (f->next_motion == 511)
             m = f->entry->next;
+        else
+            m = f->next_motion;
         e = &f->motions[m];
-        if ((f->kind == 26 || (unsigned)(unsigned short)f->motion - 79 >= 2)
-            && ((e->flags & 0x80000) ? f->motion != e->next : e->blend != 0))
+        if (f->kind != 26 && (unsigned)(unsigned short)f->motion - 79 < 2)
+            blend = 0.0f;
+        else if (!(e->flags & 0x80000)) {
+            if (e->blend)
+                blend = -(float)e->blend;
+            else
+                blend = 0.0f;
+        } else if (f->motion != e->next)
             blend = -(float)e->blend;
         else
             blend = 0.0f;
@@ -43,18 +51,17 @@ void run_frame0(Frame *f)
                 float ddx = horse->dz * s + horse->dx * c;
                 float ddz = horse->dz * c - horse->dx * s;
 
-                body->x -= ddx;
                 body->z -= ddz;
+                body->x -= ddx;
             }
-            horse->moved = 0;
-            horse->dz = 0.0f;
             horse->dx = 0.0f;
+            horse->dz = 0.0f;
+            horse->moved = 0;
         }
         if (!(gGameMode & 4) && f->kind != 26) {
-            if (!f->rider) {
-                if (m != 82 && m >= 79 && m < 103)
-                    m = f->alt_motion;
-            } else if (m < 79 || (unsigned)(m - 103) < 21)
+            if (!f->rider && m != 82 && m >= 79 && m < 103)
+                m = f->alt_motion;
+            else if (f->rider && (m < 79 || (unsigned)(m - 103) < 21))
                 m = 81;
         }
         set_motion(blend, m, f);
@@ -72,10 +79,8 @@ void run_frame0(Frame *f)
             RideInfo *ride = f->ride;
 
             if (ride->locked == 0) {
-                RideMount *horse = ride->horse;
-
-                horse->angle = wrap_angle(horse->angle - add);
-                horse->head_angle = wrap_angle(horse->head_angle + add);
+                ride->horse->angle = wrap_angle(ride->horse->angle - add);
+                ride->horse->head_angle = wrap_angle(ride->horse->head_angle + add);
             }
             if (blend < 0.0f)
                 set_interpolate_motion(f->motion_set, ride, 0, 42, f->entry->flags & 0x4000);
