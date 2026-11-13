@@ -1,0 +1,125 @@
+/* unitalgo.c: battle_algo_unit_renkei (combo follow-up decision). Written from the asm; field names follow
+   battle_algo_unit.c. */
+typedef unsigned char B;
+typedef unsigned short H;
+typedef unsigned int U;
+typedef struct Vec { float x, y, z, w; } Vec;
+typedef struct MotionInfo { B pad0[4]; H flags; B pad6[4]; B frames; } MotionInfo;
+typedef struct Unit {
+    B pad0[20];
+    B special, pad15, kind, weapon;     /* 0x14 */
+    B pad18[8];
+    B range, flags, pad22, skill, attack, combo; /* 0x20 */
+    B pad26[12];
+    H timer;                            /* 0x32 */
+    B pad34[8];
+    float distance, desiredAngle;       /* 0x3c */
+    B pad44[8];
+    B moveMode, pad4d[3];
+    float frame;                        /* 0x50 */
+    B pad54[32];
+    U *motionFlags;                     /* 0x74 */
+    B pad78[4];
+    MotionInfo *motion;                 /* 0x7c */
+    B pad80[12];
+    short motionId;                     /* 0x8c */
+    B pad8e[6];
+    float angle;                        /* 0x94 */
+    B pad98[264];
+    Vec position;                       /* 0x1a0 */
+    B pad1b0[52];
+    U control;                          /* 0x1e4 */
+    B pad1e8[4];
+    short dx, dz;                       /* 0x1ec */
+} Unit;
+
+extern H available_flag[2][8];
+extern B battle_percentage[2][10][9];
+extern int fptosi(float), rand(void);
+
+void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
+{
+    int follow = 0, chain = 0, next = 0, level = 0;
+    int special, combo, allow, found, k;
+    U flags;
+
+    if (!u->special || u->weapon != 6) special = 0;
+    else special = 1;
+    combo = 0;
+    if (u->kind != 4) {
+        u->dx = fptosi(target->position.x - u->position.x);
+        u->dz = fptosi(target->position.z - u->position.z);
+    }
+    flags = *target->motionFlags;
+    allow = 1;
+    if (flags & 0x2000) allow = 0;
+    else if (u->weapon >= 4 && (flags & 0x800)) allow = 0;
+    if (allow) {
+        if (u->motion->flags & 8) {
+            if (u->kind != 4) {
+                if (u->distance <= 160000.0f) {
+                    if (target->special || target->weapon || !(*target->motionFlags & 0x800))
+                        u->control |= 0x1000;
+                }
+            } else if (u->distance <= 2250000.0f)
+                u->control |= 0x1000;
+        } else if (u->motion->frames >> 3 == fptosi(u->frame) / 8) {
+            chain = 1;
+            next = 1;
+            follow = 0;
+            if ((unsigned)(u->motionId - 128) < 3) {
+                combo = 1;
+                level = u->motionId - 127;
+                if ((unsigned)(u->motionId - 128) < 2) follow = u->weapon < target->weapon;
+            } else if ((unsigned)(u->motionId - 144) < 3) {
+                combo = 1;
+                level = u->motionId - 143;
+            }
+        }
+    }
+    if (combo) {
+        H avail = available_flag[special][u->attack];
+
+        found = 0;
+        if ((avail >> level) & 1) next = 0;
+        if ((avail >> (level + 4)) & 1) chain = 0;
+        for (k = level + 1; k < 3; k++) {
+            if ((available_flag[special][u->attack] >> (k & (k + 4))) & 1) {
+                found = 1;
+                break;
+            }
+        }
+        if (found) {
+            if (chain) u->control |= 0x401;
+            else {
+                int n = battle_percentage[special][u->skill][6] + battle_percentage[special][u->skill][7];
+
+                if (n > 0) {
+                    int r = rand() % n;
+
+                    if (!follow && battle_percentage[special][u->skill][6] < r) u->control |= 0x802;
+                    else u->control |= 0x401;
+                }
+            }
+        } else {
+            int a = battle_percentage[special][u->skill][6];
+            int b = a + battle_percentage[special][u->skill][7];
+            int n = b + battle_percentage[special][u->skill][8];
+
+            if (chain) {
+                if (!next && n > 0 && rand() % n <= b) u->control |= 0x401;
+            } else if (next) {
+                if (n > 0 && rand() % n <= b) u->control |= 0x802;
+            } else if (n > 0) {
+                int r = rand() % n;
+
+                if (r <= a) u->control |= 0x401;
+                else if (r <= n + battle_percentage[special][u->skill][7]) {
+                    if (follow) u->control |= 0x401;
+                    else u->control |= 0x802;
+                }
+            }
+        }
+    }
+    if (u->combo == 6 && (u->motionId == 135 || u->motionId == 162)) u->control |= 0x802;
+}
