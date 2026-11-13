@@ -34,7 +34,7 @@ int RideHorse(HorseUnit *unit, HorseInfo *horse)
     if (horse) {
         frame->horse = horse;
         if (!frame->locked && (!(gGameMode & 6) || (gGameMode & 0x10))) {
-            set_motion(81, 0.0f, frame);
+            set_motion(0.0f, 81, frame);
             ee_copy16(horse->position, frame->position);
             ee_copy16(horse->rotation, frame->rotation);
         }
