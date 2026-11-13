@@ -11,6 +11,7 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     float *env;
     unsigned int flags, *ref, size;
     int mode, lights, i, j, n, total;
+    unsigned int size2;
 
     if (!pEvent_flags)
         return;
@@ -61,8 +62,8 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     n = object->count;
     ref = object->refs;
     for (j = 0; j < n; j++) {
-        size = ref[0];
-        sceVif1PkRef(packet, ref + 4, size, 0, 0, 0);
-        ref = ref + size * 4 + 4;
+        size2 = ref[0];
+        sceVif1PkRef(packet, ref + 4, size2, 0, 0, 0);
+        ref = ref + size2 * 4 + 4;
     }
 }
