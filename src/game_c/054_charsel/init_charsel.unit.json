@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 586,
+ "score": 582,
  "blocker": "col address kept in s4 (ours spills to stack), cs_init_data pointer layout, fog/col pointers in s-regs, gour-loop d givs; ee_vu0_store_vumem_viadd bytes match"
 }
