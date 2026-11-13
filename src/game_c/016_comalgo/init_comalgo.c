@@ -20,7 +20,7 @@ void init_comalgo(void){
  algo_buff.f13=0;algo_buff.f3=0;algo_buff.f2=0;algo_buff.scenario=scenario_data[maindata.stage];algo_buff.f12=0;algo_buff.f4=0;algo_buff.f14=0;
  algo_buff.bgm=NowBgmVolumGet();env_sound_set(1);
  {u8*p=&algo_buff.states[43];for(i=43;i>=0;i--)*p--=0;}
- read_data();default_data_revision();set_player_num();srand(*(unsigned*)0x10000800);init_map_info();
+ read_data();default_data_revision();set_player_num();srand(*(volatile unsigned*)0x10000800);init_map_info();
  {Unit*u=unit_group;for(i=144;i>=0;i--,u++){u->index=255;u->enabled=1;}}
  init_maindata_for_algo();maindata.player=&unit_group[144];init_player_for_algo(playerPoint);
  g=&group_info[0][0];d=&group_def_data[0][0];
