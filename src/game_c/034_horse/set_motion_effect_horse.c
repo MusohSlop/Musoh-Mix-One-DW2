@@ -1,0 +1,133 @@
+#include "034_horse.h"
+
+/* The rider/link object seen from here: model bones of 0x90 bytes, two matrix pointers each. */
+typedef struct { char pad0[0x80]; float *matrix[2]; char pad88[8]; } SmehBone;
+typedef struct { SmehBone bone[20]; } SmehModel;
+typedef struct {
+    char pad0[0xc];
+    SmehModel *model;                   /* 0x0c */
+    char pad10[0x1c];
+    short life;                         /* 0x2c */
+    char pad2e[0x2102];
+    float depth;                        /* 0x2130 */
+    char pad2134[0xa8];
+    unsigned int flags;                 /* 0x21dc */
+} SmehLink;
+typedef struct { unsigned int flags; char pad4[6]; unsigned short se; unsigned short se_frame; } SmehMotion;
+
+extern int fptosi(float);
+extern int rand(void);
+extern void msSeOn3D(int, int, unsigned char, float *);
+extern void effect_smoke(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+extern void effect_sibuki(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+
+void set_motion_effect_horse(HorseInfo *h)
+{
+    float pos[2][4];
+    SmehLink *link = (SmehLink *)h->link;
+    unsigned int ground;
+    int se, bone, frame;
+    unsigned short size;
+    float *m;
+
+    if (!h->displayed || !link || link->life <= 0) return;
+    ground = (link->flags & 0x60) >> 5;
+    if (fptosi(h->frame) == ((SmehMotion *)h->motion)->se_frame)
+        msSeOn3D(0, ((SmehMotion *)h->motion)->se, rand() % 4 + 58, h->previous);
+    if ((unsigned short)(h->current - 8) < 2) {
+        frame = fptosi(h->frame);
+        if (frame >= 5) if (frame < 30) if (!(rand() & 3)) {
+            size = 96;
+            if (link->depth < 128.0f) size = 48;
+            m = link->model->bone[16].matrix[*(int *)0x70003ffc ^ 1] + 12;
+            pos[0][0] = m[0];
+            pos[0][1] = m[1];
+            pos[0][2] = m[2];
+            pos[0][3] = 1.0f;
+            m = link->model->bone[19].matrix[*(int *)0x70003ffc ^ 1] + 12;
+            pos[1][0] = m[0];
+            pos[1][1] = m[1];
+            pos[1][2] = m[2];
+            pos[1][3] = 1.0f;
+            switch (ground) {
+            case 0:
+                effect_smoke(pos[0], 166, 153, 134, size, 60.0f);
+                effect_smoke(pos[1], 166, 153, 134, size, 60.0f);
+                break;
+            case 3:
+                effect_sibuki(pos[0], 150, 160, 180, size, 60.0f);
+                effect_sibuki(pos[1], 150, 160, 180, size, 60.0f);
+                break;
+            }
+        }
+    }
+    if (h->motion->flags & 0x80) {
+        switch (fptosi(h->frame)) {
+        case 2: se = 60; bone = 16; break;
+        case 8: se = 61; bone = 19; break;
+        case 13: se = 62; bone = 4; break;
+        case 25: se = 63; bone = 7; break;
+        default: se = -1; bone = 0; break;
+        }
+        if (se == -1) return;
+        size = 96;
+        if (link->depth < 128.0f) size = 48;
+        m = link->model->bone[bone].matrix[*(int *)0x70003ffc ^ 1] + 12;
+        pos[0][0] = m[0];
+        pos[0][1] = m[1];
+        pos[0][2] = m[2];
+        pos[0][3] = 1.0f;
+        switch (ground) {
+        case 0:
+            effect_smoke(pos[0], 166, 153, 134, size, 60.0f);
+            break;
+        case 3:
+            effect_sibuki(pos[0], 150, 160, 180, size, 60.0f);
+            break;
+        }
+    } else if (h->motion->flags & 0x100) {
+        frame = fptosi(h->frame);
+        if (frame == 1) se = 61;
+        else {
+            se = -1;
+            if (frame == 21) se = 62;
+        }
+    } else {
+        if (h->current == 3) {
+            switch (fptosi(h->frame)) {
+            case 15: se = 60; break;
+            case 25: se = 61; break;
+            case 33: se = 62; break;
+            case 45: se = 63; break;
+            default: se = -1; break;
+            }
+        } else if (h->current == 4) {
+            switch (fptosi(h->frame)) {
+            case 15: case 45: se = 60; break;
+            case 23: case 50: se = 61; break;
+            case 26: case 62: se = 62; break;
+            case 40: se = 63; break;
+            default: se = -1; break;
+            }
+        } else if (h->current == 5) {
+            switch (fptosi(h->frame)) {
+            case 10: case 36: se = 60; break;
+            case 19: case 49: se = 61; break;
+            case 24: case 56: se = 62; break;
+            case 31: se = 63; break;
+            default: se = -1; break;
+            }
+        } else if (h->current == 6) {
+            switch (fptosi(h->frame)) {
+            case 8: case 34: se = 60; break;
+            case 14: case 37: se = 61; break;
+            case 21: case 49: se = 62; break;
+            case 26: se = 63; break;
+            default: se = -1; break;
+            }
+        } else {
+            se = -1;
+        }
+    }
+    if (se != -1) msSeOn3D(2, ground == 3 ? 12 : 10, se, h->previous);
+}
