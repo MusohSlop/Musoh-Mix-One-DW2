@@ -15,7 +15,7 @@
   "0x2b10e0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "w6/big5f: ld FIRE1_TEX lands in the getList-check delay slot (original: after the float args)"
+ "state": "exact",
+ "score": 0,
+ "note": "NM2: Vector as a struct of float[4] (not the u128 union): the position->element[1] store then has the float alias set, so in sched2 the ld FIRE1_TEX (u64) no longer gets an anti-dependence on it (union access = alias set 0) and loses the tie to the li.s args; FIRE1_TEX passed directly. include/062_evefctt.h's Vector union -> struct leaves its 3 units unchanged (0/86/42)"
 }
