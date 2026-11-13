@@ -2,5 +2,7 @@
 
 int sceSifIsAliveIop(void)
 {
-    return (sceSifGetReg(4) & 0x10000) != 0;
+    if (sceSifGetReg(4) & 0x10000)
+        return 1;
+    return 0;
 }
