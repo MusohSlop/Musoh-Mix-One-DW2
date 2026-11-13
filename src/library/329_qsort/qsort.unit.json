@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin",
+  "--flag=-finline-functions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/329_qsort/qsort.bindings.json",
+ "functions": [
+  "0x31deb0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}
