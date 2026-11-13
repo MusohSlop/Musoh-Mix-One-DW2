@@ -51,8 +51,8 @@ void run_frame0(Frame *f)
                 float ddz = horse->dz * c - horse->dx * s;
                 float ddx = horse->dz * s + horse->dx * c;
 
-                body->x -= ddx;
                 body->z -= ddz;
+                body->x -= ddx;
             }
             horse->dz = 0.0f;
             horse->dx = 0.0f;
