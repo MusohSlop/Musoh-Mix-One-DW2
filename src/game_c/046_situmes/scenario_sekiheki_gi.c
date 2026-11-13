@@ -43,8 +43,8 @@ void scenario_sekiheki_gi(void)
     if (!algo_buff.flag[3] && algo_buff.flag[1]) {
       group = &group_info[1][7];
       if (!check_dead_for_leader(group - 6) && group->map_x == 10 && group->map_y == 10) {
-        algo_buff.flag[3] = 1;
         algo_buff.flag[2] = 1;
+        algo_buff.flag[3] = 1;
         situ_push_message(157, 0, 0, 0, 0);
         situ_push_message(158, 0, 0, 0, 0);
         maindata.result = 1;
@@ -61,7 +61,9 @@ void scenario_sekiheki_gi(void)
       }
     }
     if (!algo_buff.flag[4] && algo_buff.flag[3]) {
-        if (maindata.map == 11) {
+        switch (maindata.map) {
+        case 11:
+            break;
         }
     }
     if (!algo_buff.flag[5] && algo_buff.flag[6]) {
