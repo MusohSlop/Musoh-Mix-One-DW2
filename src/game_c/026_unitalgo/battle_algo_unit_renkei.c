@@ -22,7 +22,7 @@ typedef struct Unit {
     B pad78[4];
     MotionInfo *motion;                 /* 0x7c */
     B pad80[12];
-    H motionId;                         /* 0x8c */
+    short motionId;                     /* 0x8c */
     B pad8e[6];
     float angle;                        /* 0x94 */
     B pad98[264];
@@ -69,13 +69,13 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
             chain = 1;
             next = 1;
             follow = 0;
-            if ((unsigned)(u->motionId - 128) < 3) {
+            if ((unsigned)((H)u->motionId - 128) < 3) {
                 combo = 1;
-                level = (short)u->motionId - 127;
-                if ((unsigned)((short)u->motionId - 128) < 2 && u->weapon < target->weapon) follow = 1;
-            } else if ((unsigned)(u->motionId - 144) < 3) {
+                level = u->motionId - 127;
+                if ((unsigned)(u->motionId - 128) < 2 && u->weapon < target->weapon) follow = 1;
+            } else if ((unsigned)((H)u->motionId - 144) < 3) {
                 combo = 1;
-                level = (short)u->motionId - 143;
+                level = u->motionId - 143;
             }
         }
     }
@@ -99,8 +99,8 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
                 if (n > 0) {
                     int r = rand() % n;
 
-                    if (!follow && battle_percentage[special][u->skill][6] < r) u->control |= 0x802;
-                    else u->control |= 0x401;
+                    if (follow || r <= battle_percentage[special][u->skill][6]) u->control |= 0x401;
+                    else u->control |= 0x802;
                 }
             }
         } else {
@@ -116,7 +116,7 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
                 int r = rand() % n;
 
                 if (r <= a) u->control |= 0x401;
-                else if (r <= n + battle_percentage[special][u->skill][7]) {
+                else if (r <= (n += battle_percentage[special][u->skill][7])) {
                     if (follow) u->control |= 0x401;
                     else u->control |= 0x802;
                 }
