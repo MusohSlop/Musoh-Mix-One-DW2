@@ -77,7 +77,8 @@ typedef struct SituGroupData {
     unsigned char cell;             /* 0x06: field cell, x << 4 | y */
     unsigned char pad7[3];
     unsigned char name;             /* 0x0a: message kind of the group */
-    unsigned char padb[5];
+    unsigned char padb[4];
+    unsigned char parent;           /* 0x0f: index of the group this one follows */
     unsigned char state;            /* 0x10 */
     unsigned char pad11;
     unsigned char kind;             /* 0x12 */
@@ -158,6 +159,7 @@ extern int check_dead_for_leader_down(SituGroupInfo *group);
 extern void change_army_morale(int side, int army, int amount);
 extern int get_rand_army(int side, int army);
 extern void change_total_morale(int side, int amount);
+extern int check_leader_killed_player(SituGroupInfo *group);
 
 /* algo_buff scenario flags (each event fires once). */
 extern struct {
