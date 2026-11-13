@@ -34,6 +34,7 @@ static __inline__ void Arm207(Human207 *owner, ModelData207 *model, MotionData20
 
 extern "C" void Init__8CScene07RC13_SOpeningInfo(Scene207 *s, const OpeningInfo207 &info)
 {
+    Human207 **soldiers = s->soldiers;
     int i;
 
     _13CSceneManager$m_nCurrentTick = 0;
@@ -58,17 +59,18 @@ extern "C" void Init__8CScene07RC13_SOpeningInfo(Scene207 *s, const OpeningInfo2
     Arm207(s->actors[4], _13CSceneManager$m_modelArray[33], _13CSceneManager$m_motionArray[139]);
     Arm207(s->actors[5], _13CSceneManager$m_modelArray[36], _13CSceneManager$m_motionArray[138]);
     Arm207(s->actors[6], _13CSceneManager$m_modelArray[47], _13CSceneManager$m_motionArray[139]);
+    Human207 **src = _10CBaseScene$m_soldierArray;
     for (i = 0; i < nMaxSoldier; i++) {
-        s->soldiers[i] = _10CBaseScene$m_soldierArray[i];
-        Unit__7CMatrix(s->soldiers[i]);
-        s->soldiers[i]->Visible(false);
-        s->soldiers[i]->SetDraw(false, false);
-        if (!(rand() & 1)) {
-            SetMotion__13CBaseModelObjP11CMotionData(s->soldiers[i], _13CSceneManager$m_motionArray[128]);
-            Arm207(s->soldiers[i], _13CSceneManager$m_modelArray[45], _13CSceneManager$m_motionArray[139]);
+        soldiers[i] = src[i];
+        Unit__7CMatrix(soldiers[i]);
+        soldiers[i]->Visible(false);
+        soldiers[i]->SetDraw(false, false);
+        if ((rand() & 1) == 0) {
+            SetMotion__13CBaseModelObjP11CMotionData(soldiers[i], _13CSceneManager$m_motionArray[128]);
+            Arm207(soldiers[i], _13CSceneManager$m_modelArray[45], _13CSceneManager$m_motionArray[139]);
         } else {
-            SetMotion__13CBaseModelObjP11CMotionData(s->soldiers[i], _13CSceneManager$m_motionArray[129]);
-            Arm207(s->soldiers[i], _13CSceneManager$m_modelArray[43], _13CSceneManager$m_motionArray[140]);
+            SetMotion__13CBaseModelObjP11CMotionData(soldiers[i], _13CSceneManager$m_motionArray[129]);
+            Arm207(soldiers[i], _13CSceneManager$m_modelArray[43], _13CSceneManager$m_motionArray[140]);
         }
     }
     SetupCut1__8CScene07(s);
