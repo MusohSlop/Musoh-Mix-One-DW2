@@ -1,0 +1,731 @@
+{
+ "wave": 3,
+ "agent": "c2",
+ "lever": "near-miss closing: nonmatching units of these files, lowest score first",
+ "tu_dirs": [
+  "050_memcard",
+  "168_SceneManager",
+  "005_texture",
+  "010_motion",
+  "028_attack",
+  "032_fobcon",
+  "039_shadow",
+  "061_eveffect",
+  "021_frame",
+  "022_object",
+  "004_view",
+  "053_ending",
+  "002_main",
+  "036_collisionf",
+  "056_eventini"
+ ],
+ "units": [
+  {
+   "unit": "src/game_cpp/168_SceneManager/CreateFromSDF__13CSceneManagerPUI80",
+   "score": 2,
+   "functions": [
+    "0x2f19a8"
+   ]
+  },
+  {
+   "unit": "src/game_c/056_eventini/read_event_motion",
+   "score": 2,
+   "functions": [
+    "0x298600"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/Mc2ExtIcoMakeOpen",
+   "score": 3,
+   "functions": [
+    "0x2881a8"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/Mc2ExtGameMakeOpen",
+   "score": 3,
+   "functions": [
+    "0x288840"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/Mc2ExtSysMakeOpen",
+   "score": 3,
+   "functions": [
+    "0x287c10"
+   ]
+  },
+  {
+   "unit": "src/game_c/032_fobcon/CalcLineMinMax",
+   "score": 4,
+   "functions": [
+    "0x248a98"
+   ]
+  },
+  {
+   "unit": "src/game_c/039_shadow/DispShadow",
+   "score": 4,
+   "functions": [
+    "0x253b10"
+   ]
+  },
+  {
+   "unit": "src/game_c/010_motion/interpolate_motion",
+   "score": 4,
+   "functions": [
+    "0x2130a0"
+   ]
+  },
+  {
+   "unit": "src/game_c/028_attack/check_circle_line",
+   "score": 4,
+   "functions": [
+    "0x23c020"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/SetAlphaEnv",
+   "score": 4,
+   "functions": [
+    "0x20c630"
+   ]
+  },
+  {
+   "unit": "src/game_c/061_eveffect/ExecEvFireSmokeShipOne",
+   "score": 5,
+   "functions": [
+    "0x2ad8e0"
+   ]
+  },
+  {
+   "unit": "src/game_c/021_frame/revise_angle",
+   "score": 6,
+   "functions": [
+    "0x22a0a0"
+   ]
+  },
+  {
+   "unit": "src/game_c/028_attack/check_hit",
+   "score": 7,
+   "functions": [
+    "0x23ebc0"
+   ]
+  },
+  {
+   "unit": "src/game_c/004_view/PlayBackDataOfView",
+   "score": 8,
+   "functions": [
+    "0x202168"
+   ]
+  },
+  {
+   "unit": "src/game_c/022_object/BowLockOn",
+   "score": 8,
+   "functions": [
+    "0x22d540"
+   ]
+  },
+  {
+   "unit": "src/game_c/053_ending/ending_arg_init",
+   "score": 8,
+   "functions": [
+    "0x293360"
+   ]
+  },
+  {
+   "unit": "src/game_c/002_main/FillFB16Extra",
+   "score": 9,
+   "functions": [
+    "0x200920"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/DetectULine",
+   "score": 12,
+   "functions": [
+    "0x2516f8"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CollisionDetectCobj",
+   "score": 14,
+   "functions": [
+    "0x24ef80"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CollisionDetectUnitLine",
+   "score": 15,
+   "functions": [
+    "0x250690"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/MusouMCardGameStart",
+   "score": 20,
+   "functions": [
+    "0x28c3b8"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CollisionDetectCobjCameraTrans",
+   "score": 21,
+   "functions": [
+    "0x24faa8"
+   ]
+  },
+  {
+   "unit": "src/game_c/032_fobcon/LinkULineList",
+   "score": 21,
+   "functions": [
+    "0x2498a0"
+   ]
+  },
+  {
+   "unit": "src/game_c/032_fobcon/LinkLineList",
+   "score": 21,
+   "functions": [
+    "0x2496e0"
+   ]
+  },
+  {
+   "unit": "src/game_c/039_shadow/DispShadow2",
+   "score": 22,
+   "functions": [
+    "0x253d60"
+   ]
+  },
+  {
+   "unit": "src/game_c/004_view/ColliSetTransparent",
+   "score": 28,
+   "functions": [
+    "0x2022a0"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/MusouMCardGameStartKakunin",
+   "score": 30,
+   "functions": [
+    "0x28c100"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/load_color",
+   "score": 31,
+   "functions": [
+    "0x20cb30"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CheckInFobj",
+   "score": 32,
+   "functions": [
+    "0x250e00"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/Mc2ExtGameMakeClose",
+   "score": 32,
+   "functions": [
+    "0x288d08"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/Mc2ExtGameLoadClose",
+   "score": 32,
+   "functions": [
+    "0x2894c8"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/Mc2ExtIcoMakeClose",
+   "score": 32,
+   "functions": [
+    "0x288610"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CollisionDetectCobjUnit",
+   "score": 35,
+   "functions": [
+    "0x2501c8"
+   ]
+  },
+  {
+   "unit": "src/game_c/061_eveffect/DrawFogSheet",
+   "score": 36,
+   "functions": [
+    "0x2ac1e8"
+   ]
+  },
+  {
+   "unit": "src/game_c/028_attack/check_line_rect",
+   "score": 37,
+   "functions": [
+    "0x23c2f8"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/Mc2ExtGameLoadOpen",
+   "score": 38,
+   "functions": [
+    "0x288f38"
+   ]
+  },
+  {
+   "unit": "src/game_c/022_object/set_camera_player",
+   "score": 44,
+   "functions": [
+    "0x22d128"
+   ]
+  },
+  {
+   "unit": "src/game_c/053_ending/still_load",
+   "score": 44,
+   "functions": [
+    "0x290ef8"
+   ]
+  },
+  {
+   "unit": "src/game_c/010_motion/run_frame_motion",
+   "score": 44,
+   "functions": [
+    "0x212838"
+   ]
+  },
+  {
+   "unit": "src/game_c/010_motion/SetRootMotion",
+   "score": 44,
+   "functions": [
+    "0x212ef8"
+   ]
+  },
+  {
+   "unit": "src/game_c/053_ending/EndingPreMsgMake",
+   "score": 45,
+   "functions": [
+    "0x293038"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/Mc2ExtGameLoadRead",
+   "score": 51,
+   "functions": [
+    "0x2891c0"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/load_color_to_adr",
+   "score": 54,
+   "functions": [
+    "0x20cac0"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/MMcSizeChkSub",
+   "score": 54,
+   "functions": [
+    "0x28a740"
+   ]
+  },
+  {
+   "unit": "src/game_c/010_motion/RunFaceMotion",
+   "score": 59,
+   "functions": [
+    "0x2129b8"
+   ]
+  },
+  {
+   "unit": "src/game_c/004_view/SetViewOfRambu_Spot",
+   "score": 60,
+   "functions": [
+    "0x207b30"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CollisionDetectFobjCamera",
+   "score": 63,
+   "functions": [
+    "0x24dbf8"
+   ]
+  },
+  {
+   "unit": "src/game_c/056_eventini/init_event_motion",
+   "score": 64,
+   "functions": [
+    "0x2986b0"
+   ]
+  },
+  {
+   "unit": "src/game_c/061_eveffect/InitSplashShip",
+   "score": 75,
+   "functions": [
+    "0x2acd50"
+   ]
+  },
+  {
+   "unit": "src/game_c/021_frame/check_move",
+   "score": 75,
+   "functions": [
+    "0x22bc88"
+   ]
+  },
+  {
+   "unit": "src/game_c/061_eveffect/DrawFireRotateOne4",
+   "score": 80,
+   "functions": [
+    "0x2adf60"
+   ]
+  },
+  {
+   "unit": "src/game_c/010_motion/run_motion",
+   "score": 81,
+   "functions": [
+    "0x212bc0"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CalcPolyCamera",
+   "score": 90,
+   "functions": [
+    "0x24fdf0"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/MMcOpenSub",
+   "score": 93,
+   "functions": [
+    "0x28aec8"
+   ]
+  },
+  {
+   "unit": "src/game_c/032_fobcon/SetLine",
+   "score": 96,
+   "functions": [
+    "0x248460"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/CalcMcSize",
+   "score": 97,
+   "functions": [
+    "0x28a4e0"
+   ]
+  },
+  {
+   "unit": "src/game_c/032_fobcon/SetLineHeader",
+   "score": 101,
+   "functions": [
+    "0x2486a0"
+   ]
+  },
+  {
+   "unit": "src/game_c/028_attack/CheckAttack",
+   "score": 104,
+   "functions": [
+    "0x23f168"
+   ]
+  },
+  {
+   "unit": "src/game_c/061_eveffect/init_effect_data",
+   "score": 105,
+   "functions": [
+    "0x2af630"
+   ]
+  },
+  {
+   "unit": "src/game_c/061_eveffect/ExecFogStageParam",
+   "score": 106,
+   "functions": [
+    "0x2ac4e8"
+   ]
+  },
+  {
+   "unit": "src/game_c/053_ending/KoeiLogo",
+   "score": 107,
+   "functions": [
+    "0x293a18"
+   ]
+  },
+  {
+   "unit": "src/game_c/028_attack/CheckHitBrokenObject",
+   "score": 113,
+   "functions": [
+    "0x23e958"
+   ]
+  },
+  {
+   "unit": "src/game_c/053_ending/still_anime",
+   "score": 136,
+   "functions": [
+    "0x2906c8"
+   ]
+  },
+  {
+   "unit": "src/game_c/032_fobcon/SetFobject",
+   "score": 141,
+   "functions": [
+    "0x2480e0"
+   ]
+  },
+  {
+   "unit": "src/game_c/021_frame/check_status",
+   "score": 141,
+   "functions": [
+    "0x22c470"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/MMcMkDirSub",
+   "score": 145,
+   "functions": [
+    "0x28ac20"
+   ]
+  },
+  {
+   "unit": "src/game_c/061_eveffect/DrawFireRotateOne1",
+   "score": 147,
+   "functions": [
+    "0x2ae380"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/MMcChDirSub",
+   "score": 149,
+   "functions": [
+    "0x289f20"
+   ]
+  },
+  {
+   "unit": "src/game_c/061_eveffect/DrawFireTorch",
+   "score": 154,
+   "functions": [
+    "0x2ae780"
+   ]
+  },
+  {
+   "unit": "src/game_c/010_motion/GetRootTrans",
+   "score": 158,
+   "functions": [
+    "0x212d90"
+   ]
+  },
+  {
+   "unit": "src/game_c/032_fobcon/SetULine",
+   "score": 184,
+   "functions": [
+    "0x248cd0"
+   ]
+  },
+  {
+   "unit": "src/game_c/061_eveffect/InitEventFog21",
+   "score": 192,
+   "functions": [
+    "0x2ab998"
+   ]
+  },
+  {
+   "unit": "src/game_c/002_main/StartOpening",
+   "score": 195,
+   "functions": [
+    "0x2004b0"
+   ]
+  },
+  {
+   "unit": "src/game_c/021_frame/set_motion",
+   "score": 212,
+   "functions": [
+    "0x22a270"
+   ]
+  },
+  {
+   "unit": "src/game_c/022_object/BowAiming",
+   "score": 232,
+   "functions": [
+    "0x22d780"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/MMcCardChkSub",
+   "score": 244,
+   "functions": [
+    "0x289920"
+   ]
+  },
+  {
+   "unit": "src/game_c/028_attack/check_uchiai",
+   "score": 258,
+   "functions": [
+    "0x23e4e8"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/SearchPoly2",
+   "score": 268,
+   "functions": [
+    "0x24df08"
+   ]
+  },
+  {
+   "unit": "src/game_cpp/168_SceneManager/SetLightMotion__13CSceneManagerP11CMotionDatai",
+   "score": 269,
+   "functions": [
+    "0x2f2148"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/load_tim_clut_to_adr",
+   "score": 274,
+   "functions": [
+    "0x20bd70"
+   ]
+  },
+  {
+   "unit": "src/game_c/050_memcard/MMcLoadGame2",
+   "score": 282,
+   "functions": [
+    "0x28bc18"
+   ]
+  },
+  {
+   "unit": "src/game_c/021_frame/run_frame0",
+   "score": 312,
+   "functions": [
+    "0x22c680"
+   ]
+  },
+  {
+   "unit": "src/game_cpp/168_SceneManager/RenderSceneSetup__13CSceneManagerPUi",
+   "score": 379,
+   "functions": [
+    "0x2f1ce8"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/LoadTim2Clt",
+   "score": 412,
+   "functions": [
+    "0x20bf60"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CheckInCobj",
+   "score": 419,
+   "functions": [
+    "0x2509f8"
+   ]
+  },
+  {
+   "unit": "src/game_c/053_ending/KLMake",
+   "score": 423,
+   "functions": [
+    "0x293770"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CollisionDetectLine",
+   "score": 426,
+   "functions": [
+    "0x24e298"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/SearchLine",
+   "score": 443,
+   "functions": [
+    "0x24ea68"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/LoadTim2ImgToAdr",
+   "score": 448,
+   "functions": [
+    "0x20c140"
+   ]
+  },
+  {
+   "unit": "src/game_c/021_frame/attack_action",
+   "score": 455,
+   "functions": [
+    "0x22a420"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/LoadClut0",
+   "score": 493,
+   "functions": [
+    "0x20b618"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/LoadPixelToAdr",
+   "score": 501,
+   "functions": [
+    "0x20b878"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/LoadPixel",
+   "score": 508,
+   "functions": [
+    "0x20bad8"
+   ]
+  },
+  {
+   "unit": "src/game_cpp/168_SceneManager/Create__13CSceneManagerss",
+   "score": 534,
+   "functions": [
+    "0x2f13e0"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/LoadClut0ToAdr",
+   "score": 586,
+   "functions": [
+    "0x20b2b0"
+   ]
+  },
+  {
+   "unit": "src/game_c/028_attack/CheckHitFallenObject",
+   "score": 635,
+   "functions": [
+    "0x23edf0"
+   ]
+  },
+  {
+   "unit": "src/game_c/053_ending/still_gtmake",
+   "score": 637,
+   "functions": [
+    "0x2904f0"
+   ]
+  },
+  {
+   "unit": "src/game_c/021_frame/set_motion_effect",
+   "score": 985,
+   "functions": [
+    "0x229860"
+   ]
+  },
+  {
+   "unit": "src/game_c/010_motion/set_interpolate_motion",
+   "score": 990,
+   "functions": [
+    "0x2121e8"
+   ]
+  },
+  {
+   "unit": "src/game_c/036_collisionf/CalcPolyVert",
+   "score": 1886,
+   "functions": [
+    "0x24f160"
+   ]
+  },
+  {
+   "unit": "src/game_c/005_texture/init_texture_buffer",
+   "score": 6858,
+   "functions": [
+    "0x20a060"
+   ]
+  }
+ ]
+}
