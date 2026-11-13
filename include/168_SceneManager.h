@@ -8,7 +8,57 @@ typedef unsigned int u32;
 typedef unsigned int UI80 __attribute__((mode(TI)));
 
 class CSpriteManager;
-class CMotionData;
+
+
+class CMatrix {
+public:
+    float m[4][4];
+    CMatrix() { Unit(); }
+    void Unit();
+    void RotateX(float angle);
+};
+
+class CVector {
+public:
+    float x, y, z, w;
+    CVector(float vx, float vy, float vz) : x(vx), y(vy), z(vz), w(1.0f) {}
+    CVector &operator*=(const CMatrix &matrix);
+};
+
+extern float g_fPI;
+
+/* Motion key data (CMotionData::m_pHeader->frames[index]). */
+typedef struct SLightKey {
+    float vector[3];            /* direction or position */
+    unsigned short light;       /* 0x0c: light slot */
+    short type;                 /* 0x0e: 4 = parallel */
+    float color[3];             /* 0x10 */
+} SLightKey;
+typedef struct SParallelKey {
+    SLightKey key;
+    float pad;
+} SParallelKey;                 /* 32 bytes */
+typedef struct SPointKey {
+    SLightKey key;
+    float pad[5];
+} SPointKey;                    /* 48 bytes */
+typedef struct SLightFrame {
+    int reserved;
+    unsigned int count;         /* 0x04 */
+    int pad[2];
+    union {
+        SParallelKey parallel[1];
+        SPointKey point[1];
+    } keys;                     /* 0x10 */
+} SLightFrame;
+typedef struct SMotionHeader {
+    char pad[32];
+    void *frames[1];            /* 0x20 */
+} SMotionHeader;
+class CMotionData {
+public:
+    SMotionHeader *m_pHeader;
+};
 
 class CCamera {
 public:
@@ -17,18 +67,37 @@ public:
 
 /* VU1 light blocks as sent in the scene setup packet (word aligned). */
 typedef struct SLightBlock3 {
-    float m[12];
+    float m[3][4];
 } SLightBlock3;
 typedef struct SLightBlock4 {
-    float m[16];
+    float m[4][4];
 } SLightBlock4;
 
 class CLightManager {
 public:
     SLightBlock3 m_parallel;    /* 0x00 */
     SLightBlock3 m_point;       /* 0x30 */
-    SLightBlock4 m_color;       /* 0x60 */
+    SLightBlock4 m_color;       /* 0x60: rows of xyzw per light */
     int m_mode;                 /* 0xa0: 0 parallel, else point lights */
+
+    void SetParallel(int index, const CVector &direction)
+    {
+        m_parallel.m[0][index] = -direction.x;
+        m_parallel.m[1][index] = -direction.y;
+        m_parallel.m[2][index] = -direction.z;
+    }
+    void SetPoint(int index, const CVector &position)
+    {
+        m_point.m[index][0] = position.x;
+        m_point.m[index][1] = position.y;
+        m_point.m[index][2] = position.z;
+    }
+    void SetColor(int index, const float *color)
+    {
+        m_color.m[index][0] = color[0];
+        m_color.m[index][1] = color[1];
+        m_color.m[index][2] = color[2];
+    }
 };
 
 class CTextureManager {
@@ -74,6 +143,8 @@ public:
     virtual int CreateFromSdfReader();
     u32 *RenderSceneSetup(u32 *packet);
     void SetLightMotion(CMotionData *motion, int index);
+    void SetParallelLight();
+    void SetPointLight();
 
     static CSdfReader *m_pSceneReader;
     static CCamera *m_pCamera;

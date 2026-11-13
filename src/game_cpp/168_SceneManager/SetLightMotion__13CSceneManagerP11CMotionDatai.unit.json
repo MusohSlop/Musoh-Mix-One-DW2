@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111",
+  "--language",
+  "c++",
+  "--flag=-fno-strict-aliasing",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2f2148"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 269,
+ "blocker": "loop strength reduction: key pointer biased by one element (+32) vs original plain biv; this pointer in s0 vs s1"
+}
