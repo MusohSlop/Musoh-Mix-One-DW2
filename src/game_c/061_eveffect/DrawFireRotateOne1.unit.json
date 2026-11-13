@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 147,
- "blocker": "DrawFireTorch family: loop induction/stack slot order, f21 constant hoist"
+ "score": 139,
+ "blocker": "DrawFireTorch family: loop induction/stack slot order, f21 constant hoist",
+ "note": "wave6/big7b: profile divnop (--compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a)."
 }
