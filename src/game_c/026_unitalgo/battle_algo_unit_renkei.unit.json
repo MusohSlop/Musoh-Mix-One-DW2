@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 3,
- "blocker": "register-only: last roll (r) gets a0 where the original has a1; one shared roll variable is required for the found-path copy/layout (separate or block-local variables lose it)"
+ "score": 2,
+ "blocker": "register-only: last-arm sum b = n + bp7 lands in s2 (b) where the original adds into s0 (n); with n += the roll temp loses its a1 preference (a0). Roll temp gets a1 only when the compare result pseudo goes global (see greg dump)"
 }

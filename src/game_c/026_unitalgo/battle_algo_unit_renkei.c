@@ -114,7 +114,7 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
             } else if (n > 0) {
                 r = rand() % n;
                 if (r <= a) u->control |= 0x401;
-                else if (r <= (n += battle_percentage[special][u->skill][7])) {
+                else if (r <= (b = n + battle_percentage[special][u->skill][7])) {
                     if (follow) u->control |= 0x401;
                     else u->control |= 0x802;
                 }
