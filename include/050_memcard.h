@@ -233,4 +233,22 @@ static __inline__ int CardResult(MC2DATA *card)
     return result;
 }
 
+/* Result helper with the default label shared by cases 0 and 2 (handle stores in the open wrappers). */
+static __inline__ int HandleResult(void)
+{
+    int result;
+    switch (Mc2GetMcType()) {
+    case 1:
+    case 3:
+        result = -11;
+        break;
+    case 0:
+    case 2:
+    default:
+        result = Mc2Data.result;
+        break;
+    }
+    return result;
+}
+
 #endif
