@@ -20,6 +20,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 161,
+ "score": 105,
  "blocker": "rewritten from asm (packet structs, GS bitfields, new[] ctor loops); scheduling/structure diffs remain"
 }

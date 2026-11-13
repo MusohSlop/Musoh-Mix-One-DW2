@@ -166,7 +166,7 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
     }
     for (int k = 0; k < 2; k++) {
         for (int m = 0; m < s->header->mipnum; m++) {
-            SLoadPacket *p = &s->env[k].mip[m + 1];
+            SLoadPacket *p = s->env[k].mip + m + 1;
             THeader *h = s->header;
             int w = h->width >> (m + 1), ht = h->height >> (m + 1), psm = h->psm;
             GsBitbltbuf *bb = &p->bitbltbuf.f;
