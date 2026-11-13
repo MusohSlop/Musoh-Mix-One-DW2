@@ -50,4 +50,16 @@ typedef struct StageFreeObjects {
 extern StageFreeObjects *Stg_free_objp;
 extern VertexAnimObject *pEvent_flags;
 
+/* Fog parameters: depth range, near/far fog distances and the derived GS fog terms. */
+typedef struct StageFogInfo {
+    float zmin, zmax;               /* 0x00 */
+    float fnear, ffar;              /* 0x08 */
+    float base, scale;              /* 0x10: fog = base + scale / z */
+} StageFogInfo;
+extern StageFogInfo Fog_inf;
+extern volatile unsigned long long pad_data;
+extern float Light_cof[4][4];
+extern float no_ambient[4];
+extern void sceVu0MulVector(float *dst, float *v0, float *v1);
+
 #endif
