@@ -51,8 +51,8 @@ static __inline__ void set_texture_clamp_first(Sprite *s, Coord *a, Coord *b)
 void KCNT_DrawCount(void)
 {
     Packet *packet;
-    Sprite *s;
-    TextureInfo *t;
+    Sprite *s, *sp;
+    TextureInfo *t, *info;
     Coord a, b;
     int pulse, offset, alpha, number, power, digit, timer, i, j;
     unsigned int flush, count;
@@ -143,36 +143,36 @@ void KCNT_DrawCount(void)
         expand *= 4;
         count = KCntFlushNum;
         power = 1000;
-        s = &packet->sprite[19];
-        t = &KCntTexInfo[19];
+        sp = &packet->sprite[19];
+        info = &KCntTexInfo[19];
         for (i = 0; i < 4; i++) {
             if (count > (unsigned int)(power - 1))
                 digit = count / (unsigned int)power % 10;
             else
                 digit = (i == 3) ? 0 : 10;
             if (digit == 10) {
-                s->corners[0].x = 0;
-                s->corners[0].y = 0;
-                s->corners[0].z = 0;
-                s->corners[1].x = 0;
-                s->corners[1].y = 0;
-                s->corners[1].z = 0;
+                sp->corners[0].x = 0;
+                sp->corners[0].y = 0;
+                sp->corners[0].z = 0;
+                sp->corners[1].x = 0;
+                sp->corners[1].y = 0;
+                sp->corners[1].z = 0;
             } else {
-                top = t->y - expand;
-                bottom = t->y + expand + 144;
-                set_position(s, 0, left, top, 0xffff);
-                set_xy(s, 1, right + 120, bottom);
-                a.i[1] = t->v;
-                b.i[1] = a.i[1] + t->height;
-                a.i[0] = t->u + t->width * digit;
-                b.i[0] = a.i[0] + t->width;
-                set_texture_clamp_first(s, &a, &b);
-                s->corners[1].z = 0xffff;
-                s->color = color;
+                top = info->y - expand;
+                bottom = info->y + expand + 144;
+                set_position(sp, 0, left, top, 0xffff);
+                set_xy(sp, 1, right + 120, bottom);
+                a.i[1] = info->v;
+                b.i[1] = a.i[1] + info->height;
+                a.i[0] = info->u + info->width * digit;
+                b.i[0] = a.i[0] + info->width;
+                set_texture_clamp_first(sp, &a, &b);
+                sp->corners[1].z = 0xffff;
+                sp->color = color;
             }
             power /= 10;
-            s++;
-            t++;
+            sp++;
+            info++;
             left += 120;
             right += 120;
         }
