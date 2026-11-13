@@ -109,22 +109,22 @@ static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
         if (!env->clut)
             return false;
         for (int i = 0; i < s->header->clutnum; i++) {
-            SLoadPacket *p;
-            switch (s->header->psm) {
-            case 19:
-                p = &env->clut[i];
+            THeader *h = s->header;
+            if (h->psm == 19) {
+                SLoadPacket *p = &env->clut[i];
+                int psm = h->clutpsm;
                 p->trxreg = (u64)16 | ((u64)16 << 32);
-                break;
-            case 20:
-                p = &env->clut[i];
+                p->bitbltbuf.f.DBP = 0;
+                p->bitbltbuf.f.DBW = 2;
+                p->bitbltbuf.f.DPSM = psm;
+            } else if (h->psm == 20) {
+                SLoadPacket *p = &env->clut[i];
+                int psm = h->clutpsm;
                 p->trxreg = (u64)8 | ((u64)2 << 32);
-                break;
-            default:
-                continue;
+                p->bitbltbuf.f.DBP = 0;
+                p->bitbltbuf.f.DBW = 2;
+                p->bitbltbuf.f.DPSM = psm;
             }
-            p->bitbltbuf.f.DBP = 0;
-            p->bitbltbuf.f.DBW = 2;
-            p->bitbltbuf.f.DPSM = s->header->clutpsm;
         }
     }
     return true;
