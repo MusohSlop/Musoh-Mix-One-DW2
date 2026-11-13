@@ -1016,8 +1016,10 @@ static __inline__ void ee_vu0_store_vumem_viadd(const void *vec, float addr)
  * (EulerClothObj.cpp; root authority for this task; analysis by wave-6 big2d). VF registers are
  * fixed, every GPR is an operand allocated by the compiler. Occurrence counts are over the whole
  * original .text (objdump -m mips:5900).
- * ROOT REVIEW: proven (wave 6 big2f) - Tick__14CEulerClothObjf 0x2ea488 is byte-identical (check.py MATCH)
- * through the _NM forms below, which carry exactly this instruction text without the clobber.
+ * ROOT REVIEW: the _NM forms below (EE_VU0_HALF_PROJECT_FLAG_NM, EE_VU0_PROJECT_XYZ_NM, EE_SQC2_VF_NM)
+ * are proven by Tick__14CEulerClothObjf 0x2ea488 (check.py MATCH, wave 6 big2f). The clobbering forms
+ * EE_VU0_HALF_PROJECT_FLAG / EE_VU0_PROJECT_XYZ carry the same instruction text but have NO
+ * byte-identical user: they remain provisional (kept only for the probes at the end of this file).
  * ========================================================================================== */
 
 /* EE_VU0_HALF_PROJECT_FLAG(flag, dir, vec) (statement macro): freedom-2 constraint of one particle.
