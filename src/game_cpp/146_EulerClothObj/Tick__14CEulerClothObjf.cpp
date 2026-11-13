@@ -52,8 +52,7 @@ public:
     {
         SDegree *d = data;
         CVector *f = v.data;
-        unsigned int n = count;
-        for (unsigned int k = 0; k < n; k++, f++, d++) {
+        for (unsigned int k = 0; k < (unsigned int)count; k++, f++, d++) {
             switch (d->freedom) {
             case 0:
                 f->x = f->y = f->z = 0.0f;
