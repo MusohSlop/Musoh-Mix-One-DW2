@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 919,
+ "score": 809,
  "blocker": "draft: loop forms/induction variables and spill layout differ"
 }

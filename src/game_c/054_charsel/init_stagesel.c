@@ -55,17 +55,19 @@ void init_stagesel(void)
   pk=SB(f*0xa10+0x120);
   g_set_vifcode4(pk,0xa10);
   U64(pk,0x10)=SPTEX_TAG[0]+1;U64(pk,0x18)=(SPTEX_TAG[1]&~0xfULL)|7;
-  init_spritex(pk+0x20,tim_a,1);
+  p=pk+0x20;
+  init_spritex(p,tim_a,1);
   g_ivector_SetInitData(iv,ss_init_data,gResV_div);g_ivector_ADD_gScreen(iv);g_ivector_SLL_4(iv);
-  g_set_SprtXYZ(pk+0x20,iv,0xfff0);
+  g_set_SprtXYZ(p,iv,0xfff0);
   g_ivector_SetInitData(iv,ss_init_data+4,1);g_ivector_SLL_4(iv);
-  g_set_SprtUV(pk+0x20,iv);
-  U64(pk,0x30)=0x180b0b0b0ULL;
+  g_set_SprtUV(p,iv);
+  U64(p,0x10)=0x180b0b0b0ULL;
   U64(pk,0x60)=GR_TAG[0]+1;U64(pk,0x68)=GR_TAG[1];
-  init_gour(pk+0x70,1,GR_TAG);
+  p=pk+0x70;
+  init_gour(p,1,GR_TAG);
   ss_set_waku_def(iv);g_ivector_SLL_4(iv);
-  g_set_GourXYZ(pk+0x70,iv,0xfff8);
-  U64(pk,0x78)=0x14080ffffULL;U64(pk,0xa8)=0x14080ffffULL;U64(pk,0x98)=0x14080ffffULL;U64(pk,0x88)=0x14080ffffULL;
+  g_set_GourXYZ(p,iv,0xfff8);
+  U64(p,0x38)=0x14080ffffULL;U64(p,0x28)=0x14080ffffULL;U64(p,0x18)=0x14080ffffULL;U64(p,0x8)=0x14080ffffULL;
   U64(pk,0xc0)=SPTEX_TAG[0]+11;U64(pk,0xc8)=(SPTEX_TAG[1]&~0xfULL)|7;
   p=pk+0xd0;
   for(j=1;j<12;j++,p+=0x40){
