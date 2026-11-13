@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 703,
- "blocker": "draft: loop forms/induction variables and spill layout differ"
+ "blocker": "w6/big5c: iv/pt split, sprite/gour pointers, int z stores. Remaining: iv address spilled once (slot 100) in original, pt rematerialised; d giv base at d+8; fog k loop unreversed"
 }

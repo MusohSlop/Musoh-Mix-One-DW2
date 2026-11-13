@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 523,
- "blocker": "draft: FP register allocation (f20-f25 live across calls in original), vertex/texture store scheduling"
+ "blocker": "w6/big5c: divnop native /, rx/ry locals, per-row offsets ofs[2], stack decl order, u16 narrowing, tex0 widening, direct DispTable reads. Remaining: scheduling/regalloc in vertex setup and loop tail"
 }

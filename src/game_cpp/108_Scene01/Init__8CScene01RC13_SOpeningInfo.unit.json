@@ -20,6 +20,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 56,
- "blocker": "s3/s4 alloc swap (this vs opp), ee_div_s scheduling vs neg.s, pot loop giv",
+ "blocker": "w6/big5c: divnop c++ + native /. Remaining: pure s3/s4 swap (this vs opp) and s2/s8 constant order",
  "note": "wave6/big5: first draft from the 129_Scene10 Init helpers."
 }
