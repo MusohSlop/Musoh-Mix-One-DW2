@@ -31,8 +31,9 @@ void _SetEffectFirePillarSheet(const Vector *source,int mode){
   SetStripColor(sheet,1,0x80000000U);
   SetStripColor(sheet,2,0x80ffffffU);
   SetStripColor(sheet,3,0x80ffffffU);
-  sheet->enabled=1;sheet->frame=((2-i)*10+random_frame)%32;sheet->update=_ControlSheetFirePillar;
+  sheet->frame=((2-i)*10+random_frame)%32;sheet->update=_ControlSheetFirePillar;
   sheet->rotation[0]=0.0f;sheet->rotation[1]=0.0f;sheet->rotation[2]=0.0f;
-  sheet->mode=mode;sheet->start=0;sheet->end=32;sheet->width=2;sheet->x=0;sheet->height=32;sheet->limit=32;
+  sheet->mode=mode;sheet->start=0;sheet->end=32;sheet->width=2;sheet->x=0;sheet->limit=32;sheet->height=32;
+  sheet->enabled=1;
  i++;}while(i<2);
 }

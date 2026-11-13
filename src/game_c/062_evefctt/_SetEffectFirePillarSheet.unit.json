@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 46,
- "blocker": "w6/big5f: scheduling of the frame %32 chain vs the vertex colour stores; i++ placement"
+ "score": 42,
+ "blocker": "w6/big5f: first rgba store and the frame %32 chain scheduled differently in the vertex block"
 }
