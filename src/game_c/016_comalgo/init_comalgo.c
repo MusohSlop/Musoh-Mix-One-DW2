@@ -21,7 +21,7 @@ void init_comalgo(void){
  algo_buff.bgm=NowBgmVolumGet();env_sound_set(1);
  {u8*p=&algo_buff.states[43];for(i=43;i>=0;i--)*p--=0;}
  read_data();default_data_revision();set_player_num();srand(*(volatile unsigned*)0x10000800);init_map_info();
- {Unit*u=unit_group;for(i=144;i>=0;i--,u++){u->index=255;u->enabled=1;}}
+ {Unit*u=unit_group;int k;for(k=144;k>=0;k--,u++){u->index=255;u->enabled=1;}}
  init_maindata_for_algo();maindata.player=&unit_group[144];init_player_for_algo(playerPoint);
  g=&group_info[0][0];d=&group_def_data[0][0];
  for(side=0;side<2;side++){
