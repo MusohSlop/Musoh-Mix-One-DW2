@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 79,
- "note": "wave6/big7 draft: VU bbox helpers + stage_bbox_type inline; remaining: original hoists the movn constant 1 into s2 (pushes x0 to the stack, WCM1 base to a3 with sq/lq around the call)"
+ "note": "wave6/big7 draft: VU bbox helpers + stage_bbox_type inline; remaining: original hoists the movn constant 1 into s2 (pushes x0 to the stack, WCM1 base to a3 with sq/lq around the call) | wave6/big7c: loop dump: the movn constant 1 (pseudo set right before the movn, life 1) is 'not desirable' for loop.c (threshold*savings*life < 118 insns); the original hoists it to s2, so its set must be far from the movn (longer life) - shape of the type computation unknown."
 }
