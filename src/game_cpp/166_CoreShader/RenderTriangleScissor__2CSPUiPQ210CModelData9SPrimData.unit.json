@@ -8,8 +8,7 @@
   "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -20,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1009,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 851,
+ "blocker": "rewritten with CS layouts; frame differs (16-byte local before pos), clip mask kept in s8 in orig"
 }

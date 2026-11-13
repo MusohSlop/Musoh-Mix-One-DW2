@@ -2,6 +2,7 @@
 #ifndef INCLUDE_166_CORESHADER_H
 #define INCLUDE_166_CORESHADER_H
 
+typedef unsigned char u8;
 typedef unsigned int u32;
 typedef unsigned long long u64;
 
@@ -10,7 +11,24 @@ void sceVu0ScaleVector(float *v0, float *v1, float t);
 void sceVu0ApplyMatrix(float *v0, float m0[4][4], float *v1);
 void sceVu0FTOI0Vector(int *v0, float *v1);
 void sceVu0FTOI4Vector(int *v0, float *v1);
+float sceVu0InnerProduct(float *v0, float *v1);
+void sceVu0ScaleVectorXYZ(float *v0, float *v1, float t);
+void sceVu0CopyVector(float *v0, float *v1);
 }
+
+class CVector {
+public:
+    float x, y, z, w;
+    CVector &operator+=(const CVector &v);
+};
+
+class CModelData {
+public:
+    struct SPrimData {
+        u32 *data;              /* 0x00 */
+        u32 size;               /* 0x04 */
+    };
+};
 
 /* Fields used by the shader (offsets from the binary). */
 class CCamera {
@@ -40,7 +58,8 @@ struct SVertex {
 };
 struct SNode {
     SVertex v;
-    float pad[4];
+    int done;                   /* 0x30 */
+    int pad[3];
 };
 
 struct SNodeArray {
@@ -69,10 +88,16 @@ struct SPlanes {
     int count;                  /* 0x30 */
 };
 extern SPlanes g_scissorPlane;
+extern float g_matL2C[4][4];
+extern CVector g_vecLightDir[3];
+extern CVector g_vecLightColor[3];
+extern CVector g_vecAmbient;
 
 int ClipCheck(SNode *a, SNode *b);
 void InterpolateNode(SNode *out, SNode *a, SNode *b, float t, int rot);
 u32 *ScissorTriangle(u32 *packet, u32 prim, SNodeArraySet *set);
+int sceVu0ViewVolumeClip(float *out, float m[][4], float *v);
+u32 *RenderTriangleScissor(u32 *packet, CModelData::SPrimData *prim);
 
 }
 
