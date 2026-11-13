@@ -15,7 +15,6 @@
   "0x2c4330"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 201,
- "blocker": "original keeps j as an up-counter (slti 8; ours reversed to bgez) and loads gScreenY before gResV_div"
+ "state": "exact",
+ "score": 0
 }

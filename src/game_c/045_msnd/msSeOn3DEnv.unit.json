@@ -15,7 +15,6 @@
   "0x261668"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 12,
- "note": "990721 + ee_div_s. Left: params.pan stored via the &params copy in s1 (orig via sp, CSE knew s1==sp), view.x/z loaded into swapped FP regs, and a redundant lui seVol after the second divide that reorg removes in the original (the asm divide seems to block that)"
+ "state": "exact",
+ "score": 0
 }

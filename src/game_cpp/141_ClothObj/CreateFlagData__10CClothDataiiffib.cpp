@@ -42,6 +42,8 @@ public:
 CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, int tex, bool vertical)
 {
     int n = w * h;
+    int nv = n, nq = n;
+    int hdr = 5;
     int qwc = w * 4 + 2;
     int flagq = (n + 15) / 16;
     int rows = h - 1;
@@ -49,12 +51,12 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     unsigned char *p;
     CClothData *d;
 
-    d = (CClothData *)memalign(16, (rows * (qwc + (w + 1) / 2) + 5 + (flagq + n) + (n * 2 + rows)) * 16);
-    d->m_14 = 100;
+    d = (CClothData *)memalign(16, (rows * (qwc + (w + 1) / 2) + hdr + (flagq + nv) + nv * 2 + rows) * 16);
+    d->m_type = 2;
     d->m_8 = 0;
     d->m_c = 0;
-    d->m_count = n;
-    d->m_type = 2;
+    d->m_count = nv;
+    d->m_14 = 100;
     if (vertical) {
         d->m_18 = 0;
         d->m_1c = rows;
@@ -62,7 +64,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
         d->m_18 = rows;
         d->m_1c = 0;
     }
-    p = (unsigned char *)d + 5 * 16;
+    p = (unsigned char *)d + hdr * 16;
     d->m_flags = p;
     d->m_20 = 0;
     p += flagq * 16;
@@ -84,7 +86,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
             k++;
         }
     }
-    p += n * 16;
+    p += nq * 16;
     d->m_pos0 = (CVector *)p;
     d->m_pos = (CVector *)p;
     k = 0;
@@ -111,7 +113,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
             k++;
         }
     }
-    p += n * 16;
+    p += nv * 16;
     d->m_chunks = (SClothChunk *)p;
     SClothChunk *c = d->m_chunks;
     unsigned int *pkt = (unsigned int *)(p + rows * 16);
