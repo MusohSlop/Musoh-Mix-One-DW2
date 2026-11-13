@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 5,
- "note": "wave3/c1: sched/alias: ours hoists pMobjTail=object above the stores through pMobjTail->next (strict-aliasing COMPONENT_REF vs global), original keeps order; head load in v1; -fno-strict-aliasing worse (21)"
+ "score": 2,
+ "note": "wave5/g7b: struct-tag globals + if-branch store order fix the stores (as LinkGobj); left: head compared in v1 (tail v0), ours v0 for both. Tried block-0 tail load, inline link helper, pointer-to-head locals, non-void return forms."
 }
