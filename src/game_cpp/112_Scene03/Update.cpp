@@ -53,6 +53,6 @@ extern "C" int Update__8CScene03(Scene*s){
  }tick=0;}
  Update__10CBaseScene(s);
  switch(s->phase){case 0:SetCameraMotion__13CSceneManagerP11CMotionDatai(s,motions[37],tick);break;case 1:SetCameraMotion__13CSceneManagerP11CMotionDatai(s,motions[40],tick);break;case 2:SetCamera__7CCameraR7CVectorT1f(camera,p,at,0);break;case 3:SetCameraMotion__13CSceneManagerP11CMotionDatai(s,motions[45],tick);break;}
- if(s->phase==2&&tick>=5){Vector p0(0,10,0,1),p1(0,tick*4.0f/29.0f,0,1);SetLocusEdgePosition__6CLocusiPfT2(locus,0,&p0,&p1);Vector pos;GetWeaponPosition__6CLocusiPf(locus,0,&pos);CreateSun__9CEffect3DPf(effect3d,&pos);Color sc=white;SetSunColor__9CEffect3DPUc(effect3d,&sc);if(tick==15)SetPlane__9CEffect3DPfiP13CBaseModelObj(effect3d,&pos,0,0);}
+ if(s->phase==2&&tick>=5){Vector p0,p1;p0.x=0;p0.y=10;p0.z=0;p0.w=1;p1.x=0;p1.y=tick*4.0f/29.0f;p1.z=0;p1.w=1;SetLocusEdgePosition__6CLocusiPfT2(locus,0,&p0,&p1);Vector pos;GetWeaponPosition__6CLocusiPf(locus,0,&pos);CreateSun__9CEffect3DPf(effect3d,&pos);Color sc=white;SetSunColor__9CEffect3DPUc(effect3d,&sc);if(tick==15)SetPlane__9CEffect3DPfiP13CBaseModelObj(effect3d,&pos,0,0);}
  effect3d->Update();locus->Update();effect2d->Update();tick++;if(s->phase==0&&tick==64)s->a->SetExtra(motions[46]);if(s->phase==3)return tick!=s->finish;return 1;
 }
