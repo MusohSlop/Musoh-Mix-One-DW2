@@ -10,12 +10,13 @@ void SMES_ActInMess(void)
 
     if (SMES_Timer >= 0 && SMES_Timer <= 8) {
         t = SMES_Timer;
+        a = t * 16;
         w = t * 80;
         SMES_LineXY[1] = 223;
         SMES_LineCol[1] = 255;
         SMES_LineXY[0] = 320 - w / 2;
         SMES_LineXY[2] = 320 - w / 2;
-        SMES_LineCol[3] = t * 16;
+        SMES_LineCol[3] = a;
         SMES_LineWH[1] = 2;
         SMES_LineCol[0] = 255;
         SMES_LineWH[0] = w;
@@ -47,7 +48,8 @@ void SMES_ActInMess(void)
     }
     if (SMES_Timer >= 24 && SMES_Timer <= 32) {
         a = (SMES_Timer - 24) * 16;
-        w = (32 - SMES_Timer) * 64;
+        t = 32 - SMES_Timer;
+        w = t * 64;
         SMES_FontCol[1] = 128;
         SMES_FontWH[0] = a ? w + 384 : 0;
         SMES_FontXY[0] = 128 - w / 2;
