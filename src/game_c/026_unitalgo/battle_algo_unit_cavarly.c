@@ -81,9 +81,7 @@ static __inline__ int KeyMove(Unit *u)
 void battle_algo_unit_cavarly(void *group, Unit *u, void *obstacles, Unit *target)
 {
     float delta, wrapped, s, c, angle;
-    Vec probe;
     Vec *tp;
-    int keep, mask;
 
     set_now_range(u);
     delta = u->desiredAngle - u->angle;
