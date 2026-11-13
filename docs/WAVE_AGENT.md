@@ -63,6 +63,14 @@ Your assignment is in `wave/assignment.json` of your worktree.
   order differs, try the field/pointer types from the original's access widths before reordering statements.
 - (wave 2) C++ names: the template is `CU::CPtrArray<T,N>` (namespace CU), not `CUt::CPtrArray2`.
 
+- (wave 5) Tail calls: this cc1 turns only calls whose value is unused into `j`. Where the original keeps `jal; ld ra; jr ra`,
+  write `return callee(...)` (both returning int). Plain statement order (e.g. `right` before `left`) decides many matches.
+- (wave 5) Constants >= 0x80 built as `lui 0xffff; ori`: pass a negative value to an `unsigned int` parameter of an inline
+  helper (046_situmes situ_change_order), as the exact scenario_chouhan_allies does.
+- (wave 5) Divide latency: 991111-01 with native `/` (sometimes with -fno-gcse) beats ee_div_s where the original schedules
+  around div.s (BowLockOn).
+- (wave 5) volatile route A2: objects read by a registered callback (gClearColor, gbCrtOnFlag) — see PROCESS.md.
+
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
 - Per-TU shared header: `include/<tu>.h` (e.g. `include/004_view.h`) for structs/externs of that file. Only the owner of that TU edits it.

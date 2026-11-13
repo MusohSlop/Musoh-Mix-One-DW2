@@ -79,6 +79,10 @@ Changed:
   gResV_div (13 units), gSecReadListNow, gSecReadListCnt, gLockTime (4 units), gbMainRun, gbDrawFlag,
   giFrameCnt, giVSyncCnt (3 units). Every declaration of such an
   object must carry the qualifier.
+- `volatile`, route A2 (async reader): allowed on an object that a callback or interrupt handler registered with the
+  kernel in the binary (e.g. main_callback via set_main_callback) reads, when `tools/volatile_test.py` passes for every
+  exact unit referencing it. Accepted: gClearColor, gbCrtOnFlag (read by main_callback). Not accepted: objects with no
+  asynchronous access shown (e.g. gbCrtBCol_R/G/B, write-only in .text), however much a store order would improve.
 - `volatile` on hardware registers (DMAC, VIF, GS, IPU, SIO, INTC) is always allowed: the hardware is the
   asynchronous writer, as in Sony `eeregs.h`. Locals or struct fields registered with the kernel/an interrupt
   (e.g. VSync2's flag via SetVSyncFlag) count as having an async writer. Struct fields (route B for fields):
