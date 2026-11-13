@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 605
+ "score": 537,
+ "blocker": "flag[7] officer loop: original is not rotated and keeps 171/unit_data_table/group_info invariants inside (no loop.c hoisting), ours hoists them into s3-s8 and saves 2 more callee regs; flag[5] loop applies the order to target (kept, as in the binary)"
 }
