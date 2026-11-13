@@ -3,10 +3,9 @@
 void scenario_koukin_enemy(void)
 {
     SituGroupInfo *group, *leader;
+    int i;
 
     if (!algo_buff.flag[5]) {
-        int i;
-
         group = group_info[0];
         algo_buff.flag[5] = 1;
         situ_push_message(61, 0, 0, group->x, group->z);
@@ -19,8 +18,6 @@ void scenario_koukin_enemy(void)
         }
     }
     if (!algo_buff.flag[6] && check_dead_for_leader_down(&group_info[0][7])) {
-        int i;
-
         algo_buff.flag[6] = 1;
         group = group_info[0];
         leader = &group_info[0][5];
@@ -30,8 +27,6 @@ void scenario_koukin_enemy(void)
         }
     }
     if (!algo_buff.flag[7] && check_dead_for_leader_down(&group_info[0][6])) {
-        int i;
-
         algo_buff.flag[7] = 1;
         group = group_info[0];
         leader = &group_info[0][11];
@@ -41,8 +36,6 @@ void scenario_koukin_enemy(void)
         }
     }
     if (!algo_buff.flag[8] && check_dead_for_leader_down(&group_info[0][10])) {
-        int i;
-
         algo_buff.flag[8] = 1;
         group = group_info[0];
         leader = &group_info[0][4];
@@ -55,9 +48,7 @@ void scenario_koukin_enemy(void)
         if ((check_dead_for_leader_down(&group_info[0][5]) && check_dead_for_leader_down(&group_info[0][11])
              && check_dead_for_leader_down(&group_info[0][4]))
             || check_dead_for_leader_down(&group_info[0][3])) {
-            int i;
-
-            group = group_info[1];
+                group = group_info[1];
             situ_push_message(62, 0, 0, group->x, group->z);
             algo_buff.flag[9] = 1;
             group = group_info[0];
