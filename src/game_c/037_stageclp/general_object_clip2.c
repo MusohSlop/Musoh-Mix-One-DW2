@@ -34,14 +34,8 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
     } else {
         object = pGob_tr;
     }
-    i = 0;
-    if (object == 0)
-        return;
-loop:
-    {
+    for (i = 0; object && (mode != 0 || object != pGob_tr); object = object->next, i++) {
         if (mode == 0) {
-            if (object == pGob_tr)
-                return;
             attr = object->attr;
             if (attr & 4) {
                 if (object->alpha > 48)
@@ -50,7 +44,7 @@ loop:
                     object->alpha = 48;
                 pGob_tr_tmp = object;
                 object->attr = attr & ~4;
-                goto next;
+                continue;
             }
             if (object->alpha < 0x80)
                 object->alpha += 8;
@@ -61,15 +55,15 @@ loop:
         }
         attr = object->attr;
         if (attr & 0x20000)
-            goto next;
+            continue;
         if (attr & 0x40000) {
             object->attr = attr | 1;
             stage_push_link(object, mode + 3);
-            goto next;
+            continue;
         }
         if (object->cx < x0 - 1 || x1 + 1 < object->cx || object->cz < z0 - 1 || z1 + 1 < object->cz) {
             object->attr = attr & ~0xf;
-            goto next;
+            continue;
         }
         stage_bbox_vec(object->lo, object->hi);
         type = stage_bbox_type(stage_bbox_clip1(), stage_bbox_clip2(), attr);
@@ -80,9 +74,4 @@ loop:
             object->attr = attr & ~0xf;
         }
     }
-next:
-    object = object->next;
-    i++;
-    if (object)
-        goto loop;
 }
