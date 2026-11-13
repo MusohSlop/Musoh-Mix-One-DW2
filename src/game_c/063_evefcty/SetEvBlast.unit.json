@@ -15,6 +15,7 @@
   "0x2b5718"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 14
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g7b: UnlinkList(event) (a0 already holds it; the extra use orders event before the u16 alpha copy in global-alloc)"
 }
