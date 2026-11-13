@@ -6,6 +6,7 @@ void check_move(Frame *f)
     float s, c, k, h, ax, ay, az, horiz, nx, nz;
     MotionEntry *e;
     int next;
+    int flags;
 
     ee_vu0_sincos(f->move_angle, &s, &c);
     mv[1] = 0.0f;
@@ -19,8 +20,9 @@ void check_move(Frame *f)
         if (area && i >= 0 && i < 6400 && (area[i] & 0x80))
             mv[2] -= 8.0f;
     }
+    flags = f->entry->flags;
     e = f->entry;
-    if (e->flags & 0x20)
+    if (flags & 0x20)
         f->y -= f->vy;
     else {
         f->move_speed *= 0.5f;
@@ -101,8 +103,10 @@ void check_move(Frame *f)
                     f->move_speed = 0.0f;
                 }
                 if (next != -1) {
+                    float cur = f->current;
+
                     f->next_motion = next;
-                    f->end = (float)f->motion_set->frames < f->current ? (float)f->motion_set->frames : f->current;
+                    f->end = (float)f->motion_set->frames < cur ? (float)f->motion_set->frames : cur;
                 }
                 f->y = h;
             }

@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721-divnop", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/021_frame/check_move.bindings.json", "functions": ["0x22bc88"], "tier": "exact-macro", "state": "nonmatching", "score": 20, "blocker": "f->entry loaded into a temp then copied (two pseudos) in the original; unsigned->float ternary delay-slot fill"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/021_frame/check_move.bindings.json",
+ "functions": [
+  "0x22bc88"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0,
+ "note": "entry flags loaded before e = f->entry (cse copy); f->current held in a local before the min ternary; swap assembler fills the cvt delay slot"
+}
