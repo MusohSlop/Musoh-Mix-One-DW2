@@ -6,7 +6,7 @@ void init_rambu_poli(const Vector *position, unsigned int type)
     Sheet *sheet;
     SheetPacket *packet;
     SheetVertexList *body;
-    unsigned int i;
+    unsigned int i, j;
     float r2, r3;
     float angle;
     u16 r, g, b;
@@ -47,8 +47,8 @@ void init_rambu_poli(const Vector *position, unsigned int type)
         }
         r2 = rand() * (1.0f / 2147483648.0f);
         r3 = rand() * (1.0f / 2147483648.0f);
-        for (i = 0; i < 2; i++) {
-            body = &sheet->packet[i].body;
+        for (j = 0; j < 2; j++) {
+            body = &sheet->packet[j].body;
             body->vertex[0].color = sheet_rgba(255, 255, 255, 32);
             body->vertex[0].q = 1.0f;
             body->vertex[1].color = sheet_rgba(255, 255, 255, 32);
