@@ -1,0 +1,23 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/352_locale/locale.bindings.json",
+ "functions": [
+  "0x323460",
+  "0x3234e0",
+  "0x3234f0",
+  "0x323520"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}
