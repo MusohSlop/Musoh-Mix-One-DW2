@@ -5,6 +5,11 @@
 #define LIFE(u) (*(short *)&(u)->bytes[18])
 #define LIFE_MAX(u) (*(short *)&(u)->bytes[16])
 
+static inline int power_full(FrameUnit *unit)
+{
+    return LIFE(unit) >= LIFE_MAX(unit);
+}
+
 int attack_action(FrameUnit *unit)
 {
     Frame *f = &unit->frame;
@@ -15,7 +20,7 @@ int attack_action(FrameUnit *unit)
     int i;
     Animation *a;
 
-    buffered = LIFE(unit) >= LIFE_MAX(unit) && (flags & 0x400000);
+    buffered = power_full(unit) && (flags & 0x400000);
     if (f->motion >= 128)
         limit = (float)f->animation->window;
     else if (flags & 4)
