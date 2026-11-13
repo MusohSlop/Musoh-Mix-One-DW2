@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/004_view/SetView.bindings.json",
+ "functions": [
+  "0x2024e8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 262,
+ "blocker": "regalloc/addressing: vc/cm [2][2],[3][2],[2][3] stored via the matrix base register in the original; one more callee-saved reg; div scheduling"
+}
