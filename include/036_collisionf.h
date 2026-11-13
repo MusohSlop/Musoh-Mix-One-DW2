@@ -124,9 +124,11 @@ typedef struct LineSelection {
 } LineSelection;
 
 extern int ioEdge;
+/* plane: polygon plane (CamPolygon) or line-record plane; vertices/count: its vertex list
+   (SearchCobj passes polygon->vertex/count, SearchLine a LineRecord with 2). */
 extern int CalcPolyVert(float *position, float *normal, const float *from, const float *to,
-                        const float *direction, const float *vertex, const LineRecord *line,
-                        int axis, int open);
+                        const float *direction, const void *plane, const void *vertices,
+                        int count, int open);
 
 extern void sceVu0ScaleVector(CVector *out, const CVector *in, float scale);
 extern int CalcCrossPoint(CVector *result, const CVector *start, const CVector *direction,
