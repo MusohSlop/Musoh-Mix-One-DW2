@@ -12,7 +12,7 @@ typedef struct SituSave {
     SituText text;
     SituPoint pos;
     SituPair extra;
-} SituSave;
+} __attribute__((aligned(8))) SituSave;
 
 extern SituSave situ_save_data[4];
 extern unsigned char situ_mes_data[][6];
@@ -181,7 +181,8 @@ int set_message(int line)
             break;
         }
         if (situ_mes_data[id][5] == 1) {
-            pos = situation_data.point[0][0];
+            pos.x = situation_data.point[0][0].x;
+            pos.z = situation_data.point[0][0].z;
             for (i = 3; i > 0; i--)
                 situ_save_data[i] = situ_save_data[i - 1];
             situ_save_data[0].text = *(SituText *)SITU_TEXT;
