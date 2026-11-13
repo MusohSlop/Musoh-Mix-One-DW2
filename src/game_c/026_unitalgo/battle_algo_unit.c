@@ -34,7 +34,7 @@ static __inline__ void FaceAndMove(Unit*u,Vec*target){
  }
 }
 void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
- float delta;
+ float delta;int timer;
  set_now_range(u);delta=u->desiredAngle-u->angle;
  if(*u->motionFlags&0x20){
   {if(u->motionId<128){Vec *ownPosition=&u->position,*faceTarget=&target->position;float faceAngle;u->control|=0x4000;
@@ -78,7 +78,7 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
   return;
  }
  if(u->flags&2){
-  if(!u->timer)u->flags&=0xfd;else{int timer=u->timer-8;u->timer=timer<0?0:timer;}
+  if(!u->timer)u->flags&=0xfd;else{timer=u->timer-8;if(timer<0)timer=0;u->timer=timer;}
   return;
  }
  if(check_battle_guard(group,u,target)){u->control|=0x14000;return;}
@@ -100,8 +100,9 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
  if((u->special&&u->weapon==6))u->control|=0x14000;
   }else battle_algo_unit_range1(group,u,target);
  }else{
-  int timer=u->timer-8;int special;
-  u->timer=timer<0?0:timer;u->control|=0x14000;if(!u->special||u->weapon!=6)special=0;else special=1;
+  int special;
+  timer=u->timer-8;
+  if(timer<0)timer=0;u->timer=timer;u->control|=0x14000;if(!u->special||u->weapon!=6)special=0;else special=1;
   if(u->motionId<128){
    u->flags|=0x80;shift_move_90_same_dir(u);
    if(!u->timer){
