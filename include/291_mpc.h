@@ -55,6 +55,20 @@ extern int _motionComp0(int MBA, int MBAinc, int macroblock_type, int motion_typ
 extern int _waitBdecOut(void);
 extern void _doMC(int n);
 #define D8_CHCR ((volatile u_int *)0x1000d400)
+#define D3_CHCR ((volatile u_int *)0x1000b000)
+#define D3_MADR ((volatile u_int *)0x1000b010)
+#define D3_QWC  ((volatile u_int *)0x1000b020)
+#define D4_CHCR ((volatile u_int *)0x1000b400)
+#define D4_QWC  ((volatile u_int *)0x1000b420)
+/* scratchpad DMA: from-SPR (0x1000d000) and to-SPR (0x1000d400) channels */
+#define SPRFR_CHCR ((volatile u_int *)0x1000d000)
+#define SPRFR_MADR ((volatile u_int *)0x1000d010)
+#define SPRFR_QWC  ((volatile u_int *)0x1000d020)
+#define SPRFR_SADR ((volatile u_int *)0x1000d080)
+#define SPRTO_CHCR ((volatile u_int *)0x1000d400)
+#define SPRTO_MADR ((volatile u_int *)0x1000d410)
+#define SPRTO_QWC  ((volatile u_int *)0x1000d420)
+#define SPRTO_SADR ((volatile u_int *)0x1000d480)
 extern int _dmVector(void);
 extern void decode_motion_vector(int *pred, int r_size, int motion_code, int motion_residual, int full_pel_vector);
 extern void _motionVector(int *PMV, int *dmvector, int h_r_size, int v_r_size, int dmv, int mvscale,
