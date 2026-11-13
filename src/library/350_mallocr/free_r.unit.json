@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/350_mallocr/free_r.bindings.json",
+ "functions": [
+  "0x322c00",
+  "0x322f28"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}
