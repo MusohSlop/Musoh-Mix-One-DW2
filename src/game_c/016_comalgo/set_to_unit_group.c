@@ -96,7 +96,7 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     us->index = g->index;
     us->enabled = 0;
     us->def = g->def;
-    lead->hp = lead->hpmax = g->hp;
+    lead->hpmax = lead->hp = g->hp;
     lead->cell[0] = g->from[0];
     n = g->units - 1;
     rest = g->current - g->hp;
@@ -106,7 +106,7 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
         can_put_block(g, place, g->flags);
         lead->desiredHeading = g->angle;
     } else {
-        lead->desiredHeading = sg_wrap(g->def->direction * 45.0f * SG_PI / 180.0f);
+        lead->desiredHeading = sg_wrap(ee_div_s(g->def->direction * 45.0f * SG_PI, 180.0f));
     }
     lead->wx = g->x;
     lead->wy = -100000.0f;
@@ -114,7 +114,7 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     lead->wz = g->z;
     lead->block[0] = fptosi(g->x) / 1000;
     lead->block[1] = fptosi(g->z) / 1000;
-    lead->dst[0] = sg_wrap(g->direction * 45.0f * SG_PI / 180.0f);
+    lead->dst[0] = sg_wrap(ee_div_s(g->direction * 45.0f * SG_PI, 180.0f));
     lead->slot = g->slot;
     lead->index = 0;
     lead->action = us->def->category;
@@ -134,8 +134,9 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     lead->value = g->score;
     switch (g->move) {
     case 0: lead->mode = 0; break;
+    case 1: lead->mode = 1; break;
+    case 2: lead->mode = 2; break;
     case 3: lead->mode = 4; break;
-    case 1: case 2: lead->mode = g->move; break;
     }
     lead->a25 = unit_data_table[us->def->character].attack;
     lead->a26 = unit_data_table[us->def->character].defense;

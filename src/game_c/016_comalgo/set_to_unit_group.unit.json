@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1316,
+ "score": 1279,
  "note": "wave6/big5: first draft from m2c.",
- "blocker": "draft"
+ "blocker": "draft: store order in the per-unit initialisation, follower-loop register allocation"
 }
