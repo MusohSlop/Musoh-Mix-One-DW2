@@ -13,9 +13,8 @@ void check_move(Frame *f)
     mv[2] = f->move_speed * c;
     if (maindata.stage == 0 && maindata.area_se != 0) {
         unsigned char *area = pAreaSeHead;
-        int ix = (int)((f->pivot_x) / (1000.0f));
-        int iz = (int)((f->pivot_z) / (1000.0f));
-        int i = ix * 80 + iz;
+        int ix = (int)((f->pivot_x) / (1000.0f)) * 80;
+        int i = ix + (int)((f->pivot_z) / (1000.0f));
 
         if (area && i >= 0 && i < 6400 && (area[i] & 0x80))
             mv[2] -= 8.0f;
