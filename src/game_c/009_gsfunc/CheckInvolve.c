@@ -1,0 +1,189 @@
+#include "ee_macros.h"
+
+/* CheckInvolve: (1) while the player's unit runs its sweeping attack (motion flags 0x420 set,
+   frame >= 14) every enemy officer within 100 is knocked away (damage gAtkDataInvolve scaled
+   by level, motion 37, thrown to +-30 degrees of the sweep); (2) a rider in motion 7 tramples
+   the units in front of its horse: weaker units are hit with gAtkDataHorse/gAtkDataHorse2,
+   otherwise the rider is stopped (motions 9 and 91). */
+typedef float IvVec[4] __attribute__((aligned(16)));
+typedef unsigned long long IvU64;
+
+#define IV_PI 3.1415927f
+
+typedef struct IvInfo {
+    char pad00[0x15];
+    unsigned char team;         /* 0x15 */
+    char pad16;
+    unsigned char side;         /* 0x17 */
+    char pad18[6];
+    unsigned char level;        /* 0x1e */
+    unsigned char rank;         /* 0x1f */
+    char pad20[0x1f0 - 0x20];
+    struct IvInfo *rider;       /* 0x1f0 */
+} IvInfo;
+
+typedef struct IvMotion {
+    char pad00[0x0c];
+    float angle;                /* 0x0c */
+    float frame;                /* 0x10 */
+    float speed;                /* 0x14 */
+    char pad18[0x0c];
+    IvU64 *flags;               /* 0x24 */
+    char pad28[0x10];
+    int busy;                   /* 0x38 */
+    short kind;                 /* 0x3c */
+    char pad3e[6];
+    float direction;            /* 0x44 */
+    char pad48[0x150 - 0x48];
+    IvVec position;             /* 0x150 */
+} IvMotion;
+
+typedef struct IvCoord {
+    char pad00[0x80];
+    float (*world[2])[4];       /* 0x80 */
+} IvCoord;
+
+typedef struct IvUnit {
+    char pad00[8];
+    IvInfo *info;               /* 0x08 */
+    IvCoord *coords;            /* 0x0c */
+    char pad10[8];
+    IvMotion *motion;           /* 0x18 */
+    char pad1c[0x0a];
+    signed char active;         /* 0x26 */
+    char pad27[0x21e0 - 0x27];
+} IvUnit;
+
+typedef struct IvPlayer {
+    char pad00[0x20];
+    IvInfo *info;               /* 0x20 */
+} IvPlayer;
+
+typedef struct IvAttack {
+    char pad00[0x1c];
+    int power;                  /* 0x1c */
+} IvAttack;
+
+extern IvUnit *gDData;
+extern IvPlayer gPlayerData;
+extern IvAttack gAtkDataHorse, gAtkDataHorse2, gAtkDataInvolve;
+extern void set_damage2(IvInfo *source, IvInfo *target, IvAttack *attack, ...);
+extern void set_motion(int motion, void *frame, float blend);
+extern void msSeOn3D(int, int, int, float *);
+extern int rand(void);
+
+#define IV_WRAP(dst, src) \
+    if ((src) > IV_PI) (dst) = (src) - 2.0f * IV_PI; \
+    else { (dst) = (src); if ((dst) <= -IV_PI) (dst) += 2.0f * IV_PI; }
+
+#define IV_FRAME (*(int *)0x70003ffc)
+
+static __inline__ float iv_wrap(float angle)
+{
+    if (angle > IV_PI) angle -= 2.0f * IV_PI;
+    else if (angle <= -IV_PI) angle += 2.0f * IV_PI;
+    return angle;
+}
+
+void CheckInvolve(void)
+{
+    IvVec own, other, delta;
+    IvUnit *unit, *target;
+    IvInfo *info;
+    float (*m)[4];
+    float angle, turn, distance, r, s, c, x, z, y;
+    int i, j;
+
+    unit = gDData;
+    for (i = 0; i < 28; i++, unit++) {
+        if (!unit->active) continue;
+        if ((*unit->motion->flags & 0x420) != 0x420) continue;
+        if (unit->motion->frame < 14.0f) continue;
+        m = unit->coords->world[IV_FRAME ^ 1];
+        own[0] = m[3][0];
+        own[1] = m[3][1];
+        own[2] = m[3][2];
+        target = &gDData[27];
+        for (j = 27; j > 0; j--, target--) {
+            if (i == j) continue;
+            if (!target->active) continue;
+            if (*target->motion->flags & 0x2420) continue;
+            if (!target->info->rank) continue;
+            m = target->coords->world[IV_FRAME ^ 1];
+            other[0] = m[3][0];
+            other[1] = y = m[3][1];
+            other[2] = m[3][2];
+            if (ee_vu0_dist2d(own, other) <= 100.0f && ee_fabs_mask(own[1] - y) <= 160.0f) {
+                gAtkDataInvolve.power = gPlayerData.info->level * 10 * gPlayerData.info->level
+                    / target->info->rank / target->info->rank;
+                set_damage2(unit->info, target->info, &gAtkDataInvolve, gPlayerData.info);
+                set_motion(37, target->motion, 0.0f);
+                ee_vsub_xyzw(delta, own, other);
+                angle = -ee_vu0_atan2(delta[0], delta[2]);
+                IV_WRAP(turn, angle - unit->motion->angle);
+                angle = turn;
+                if (angle > IV_PI / 6.0f) angle = IV_PI / 6.0f;
+                else if (angle < -IV_PI / 6.0f) angle = -IV_PI / 6.0f;
+                target->motion->angle = unit->motion->angle + angle;
+                target->motion->speed = 8.0f;
+                target->motion->frame = unit->motion->frame * 0.75f;
+            }
+        }
+    }
+
+    unit = &gDData[28];
+    for (i = 0; i < 28; i++, unit++) {
+        if (!unit->active) continue;
+        info = unit->info;
+        if (!info->rider) continue;
+        if (unit->motion->kind != 7) continue;
+        m = unit->coords->world[IV_FRAME ^ 1];
+        own[0] = m[3][0];
+        own[1] = m[3][1];
+        own[2] = m[3][2];
+        target = &gDData[27];
+        for (j = 27; j >= 0; j--, target--) {
+            IvMotion *motion;
+            if (!target->active) continue;
+            motion = target->motion;
+            if (motion->busy) continue;
+            if (*motion->flags & 0x420) continue;
+            m = target->coords->world[IV_FRAME ^ 1];
+            other[0] = m[3][0];
+            other[1] = m[3][1];
+            other[2] = m[3][2];
+            ee_vsub_xyzw(delta, other, own);
+            angle = ee_vu0_atan2(delta[0], delta[2]);
+            angle = iv_wrap(angle - unit->motion->direction);
+            if (ee_fabs_mask(angle) < IV_PI / 2.0f) r = 140.0f;
+            else r = 70.0f;
+            ee_vu0_sincos(angle, &s, &c);
+            x = c * r;
+            z = s * 30.0f;
+            distance = ee_vu0_sqrt(x * x + z * z) + 50.0f + 20.0f;
+            if (ee_vu0_dist2d(own, other) <= distance && ee_fabs_mask(own[1] - other[1]) <= 160.0f) {
+                if ((*motion->flags & 0x2040) != 0x2000
+                    && target->info->rank < info->rider->level * 7 / 10) {
+                    if (target->info->team == info->rider->team) {
+                        set_damage2(info->rider, target->info, &gAtkDataHorse2);
+                        if (angle >= 0.0f)
+                            target->motion->angle = iv_wrap(unit->motion->direction + IV_PI / 2.0f);
+                        else
+                            target->motion->angle = iv_wrap(unit->motion->direction - IV_PI / 2.0f);
+                    } else {
+                        int side;
+                        set_damage2(info->rider, target->info, &gAtkDataHorse);
+                        side = target->info->side != 0;
+                        msSeOn3D(side, 11, (unsigned char)(rand() % 4 + 58), target->motion->position);
+                    }
+                    continue;
+                }
+                if (angle >= -IV_PI / 6.0f && angle <= IV_PI / 6.0f) {
+                    set_motion(9, unit->motion, 0.0f);
+                    set_motion(91, (char *)info->rider + 0x50, 0.0f);
+                    break;
+                }
+            }
+        }
+    }
+}

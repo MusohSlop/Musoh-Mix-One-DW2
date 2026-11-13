@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/009_gsfunc/check_chara_coregion.bindings.json",
+ "functions": [
+  "0x210e20"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 117,
+ "blocker": "regalloc/reorg: needs no new macro (ee_vsub_xyzw, atan2, sincos, sqrt, fabs_mask, dist2d, ee_div_s all byte-identical). Remaining: gDData copy kept in s2 (orig lw v1 then move s2), i/motion register swap (orig motion a0 + inner copy a1), busy-check bne filled from fall-through (ours bnel from target), second angle wrap keeps the unwrapped value in f0 (mov.s f1,f0) where ours coalesces.",
+ "note": "wave5/g5b: first draft from m2c, 990721/G8/as991111a; 331 -> 117."
+}

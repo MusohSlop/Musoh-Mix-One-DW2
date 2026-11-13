@@ -1,3 +1,21 @@
-{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111a"], "check": ["--relocate"], "bindings": null,
- "functions": ["0x2180e8"], "tier": "exact-macro", "state": "nonmatching", "score": 10,
- "note": "register-only: global-alloc priority gives failed/count/i = s2/s3/s4, original i/failed/count = s2/s3/s4; declaration order and an inline helper do not change it. Permuter candidate."}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2180e8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 10,
+ "note": "register-only: global-alloc priority gives failed/count/i = s2/s3/s4, original i/failed/count = s2/s3/s4; declaration order and an inline helper do not change it. Permuter candidate. | wave5/g5b: for-loop form 25; 10-min permuter (g1 mkperm wrapper, base 60) found nothing."
+}
