@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 34,
+ "score": 30,
  "note": "wave6/big7b: STAGE_PUSH_LINK (EE_VU0_LOAD_WC_MATRICES per expansion) keeps both flush copies; break inside the mode-0 branch makes expand_end_loop roll the exit test as in the original; 0x20000 test on object->attr then attr copy. Remaining: attr copy before the &4 test (lw v0; move t0,v0), classify param copy t1, x0/z0/x1 s-register priority"
 }

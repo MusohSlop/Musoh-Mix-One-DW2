@@ -38,14 +38,13 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
         if (mode == 0) {
             if (object == pGob_tr)
                 break;
-            attr = object->attr;
-            if (attr & 4) {
+            if (object->attr & 4) {
                 if (object->alpha > 48)
                     object->alpha -= 8;
                 else
                     object->alpha = 48;
                 pGob_tr_tmp = object;
-                object->attr = attr & ~4;
+                object->attr &= ~4;
                 continue;
             }
             if (object->alpha < 0x80)
