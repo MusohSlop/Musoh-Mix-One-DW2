@@ -112,8 +112,9 @@ extern "C" void Init__8CScene08RC13_SOpeningInfo(Scene08 *s, const OpeningInfo08
         Actor251 *w1 = &s->actors[i]->weapon[1];
         CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2 + 1, weapon[i], w1->visible ? w1 : 0, 0, 1);
     }
+    Human251 **soldiers = _10CBaseScene$m_soldierArray;
     for (i = 0; i < 12; i++) {
-        others[i] = _10CBaseScene$m_soldierArray[i];
+        others[i] = soldiers[i];
         others[i]->Visible(true);
         others[i]->Enable(true);
         SetMotion__13CBaseModelObjP11CMotionData(others[i], _13CSceneManager$m_motionArray[183 + i]);

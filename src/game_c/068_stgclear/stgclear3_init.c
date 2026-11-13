@@ -55,41 +55,38 @@ void stgclear3_init(void)
     }
     cl3buf->shown = cl3buf->count > 10 ? 10 : cl3buf->count;
     for (i = 0; i < cl3buf->count - 1; i++) {
-        n = i + 1;
-        for (j = 0; j < cl3buf->count - n; j++) {
-            int *r = cl3buf->rank;
+        for (j = 0; j < cl3buf->count - (i + 1); j++) {
             k = j + 1;
-            tmp = r[j * 3 + 1];
-            if (tmp < r[k * 3 + 1]) {
-                r[j * 3 + 1] = r[k * 3 + 1];
-                r[k * 3 + 1] = tmp;
-                tmp = r[j * 3];
-                r[j * 3] = r[k * 3];
-                r[k * 3] = tmp;
-                tmp = r[j * 3 + 2];
-                r[j * 3 + 2] = r[k * 3 + 2];
-                r[k * 3 + 2] = tmp;
+            tmp = cl3buf->rank[j * 3 + 1];
+            if (tmp < cl3buf->rank[k * 3 + 1]) {
+                cl3buf->rank[j * 3 + 1] = cl3buf->rank[k * 3 + 1];
+                cl3buf->rank[k * 3 + 1] = tmp;
+                tmp = cl3buf->rank[j * 3];
+                cl3buf->rank[j * 3] = cl3buf->rank[k * 3];
+                cl3buf->rank[k * 3] = tmp;
+                tmp = cl3buf->rank[j * 3 + 2];
+                cl3buf->rank[j * 3 + 2] = cl3buf->rank[k * 3 + 2];
+                cl3buf->rank[k * 3 + 2] = tmp;
             }
         }
     }
     for (i = 0; i < cl3buf->count - 1; i = end + 1) {
-        int *r = cl3buf->rank;
-        tmp = r[i * 3 + 1];
-        for (n = 0, k = i + 1; k < cl3buf->count && r[k * 3 + 1] == tmp; k++) n++;
+        tmp = cl3buf->rank[i * 3 + 1];
+        for (n = 0, k = i + 1; k < cl3buf->count && cl3buf->rank[k * 3 + 1] == tmp; k++) n++;
         end = i + n;
         for (k = i; k < end; k++) {
             for (j = i; j < end - (k - i); j++) {
                 int l = j + 1;
-                tmp = r[j * 3 + 2];
-                if (tmp < r[l * 3 + 2]) {
-                    r[j * 3 + 2] = r[l * 3 + 2];
-                    r[l * 3 + 2] = tmp;
-                    tmp = r[j * 3];
-                    r[j * 3] = r[l * 3];
-                    r[l * 3] = tmp;
-                    tmp = r[j * 3 + 1];
-                    r[j * 3 + 1] = r[l * 3 + 1];
-                    r[l * 3 + 1] = tmp;
+                tmp = cl3buf->rank[j * 3 + 2];
+                if (tmp < cl3buf->rank[l * 3 + 2]) {
+                    cl3buf->rank[j * 3 + 2] = cl3buf->rank[l * 3 + 2];
+                    cl3buf->rank[l * 3 + 2] = tmp;
+                    tmp = cl3buf->rank[j * 3];
+                    cl3buf->rank[j * 3] = cl3buf->rank[l * 3];
+                    cl3buf->rank[l * 3] = tmp;
+                    tmp = cl3buf->rank[j * 3 + 1];
+                    cl3buf->rank[j * 3 + 1] = cl3buf->rank[l * 3 + 1];
+                    cl3buf->rank[l * 3 + 1] = tmp;
                 }
             }
         }

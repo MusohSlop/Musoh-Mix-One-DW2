@@ -32,7 +32,7 @@ struct Actor251 : BaseObj251 {
     void SetActive(bool b) { active = b; }
     void SetModel(ModelData251 *p) { model = p; }
     void Show(bool b) { active = b; visible = b; }
-    void Enable(bool b) { draw = b; active = b; }
+    void Enable(bool b) { active = b; draw = b; }
 };
 struct Cloth251 { char pad[0x80b0]; bool reset; };
 struct Human251 : Actor251 {
@@ -41,7 +41,7 @@ struct Human251 : Actor251 {
     int pad6;
     Cloth251 *cloth[4];
     int count;
-    void ResetCloth() { int n = count; if (n > 0) { Cloth251 **p = cloth; do { (*p++)->reset = true; } while (--n); } }
+    void ResetCloth() { for (int i = 0; i < count; i++) cloth[i]->reset = true; }
 };
 struct Scene251 { int unknown; Human251 *actors[3]; Actor251 *others[12]; };
 

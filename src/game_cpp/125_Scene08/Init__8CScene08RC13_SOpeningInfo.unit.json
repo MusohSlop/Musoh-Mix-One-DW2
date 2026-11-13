@@ -1,1 +1,24 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721-divnop", "--assembler-version", "2.9-ee-991111a", "--language", "c++", "--flag=-fno-exceptions", "--flag=-fno-strict-aliasing"], "check": ["--relocate"], "bindings": "src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.bindings.json", "functions": ["0x2db720"], "tier": "exact", "state": "nonmatching", "score": 366, "blocker": "soldier loop: original keeps s->others and soldierArray as separate pointer givs (others spilled at entry); Attach store order in the delay slots; -fno-strict-aliasing chosen by score (465 -> 366), unverified as the original profile"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.bindings.json",
+ "functions": [
+  "0x2db720"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 354,
+ "blocker": "default profile (strict aliasing) is the original one: SetupCut4 matches with the for-loop ResetCloth, which only becomes the count-down loop the original Init shows under strict aliasing (-fno-strict-aliasing reloads count). Remaining: s-register/scheduling in the Attach blocks and soldier loop (constants 3/7/11 order, others[i] owner reuse)"
+}

@@ -18,7 +18,6 @@
   "0x2dc2d0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 18,
- "blocker": "regalloc: ResetCloth count/pointer get a0/v1 (orig v1/a0) once the loops share i; others-loop Enable stores swapped (draw/active) around the bgez delay slot"
+ "state": "exact",
+ "score": 0
 }
