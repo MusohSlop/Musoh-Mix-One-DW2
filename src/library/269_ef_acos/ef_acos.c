@@ -14,7 +14,6 @@
  */
 
 #include "newlib_math.h"
-#include "ee_macros.h"
 
 static const float 
 one =  1.0000000000e+00, /* 0x3F800000 */
@@ -42,21 +41,21 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
 	    if(hx>0) return 0.0;	/* acos(1) = 0  */
 	    else return pi+(float)2.0*pio2_lo;	/* acos(-1)= pi */
 	} else if(ix>0x3f800000) {	/* |x| >= 1 */
-	    return ee_div_s(x-x,x-x);		/* acos(|x|>1) is NaN */
+	    return (x-x)/(x-x);		/* acos(|x|>1) is NaN */
 	}
 	if(ix<0x3f000000) {	/* |x| < 0.5 */
 	    if(ix<=0x23000000) return pio2_hi+pio2_lo;/*if|x|<2**-57*/
 	    z = x*x;
 	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
 	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
-	    r = ee_div_s(p,q);
+	    r = (p)/(q);
 	    return pio2_hi - (x - (pio2_lo-x*r));
 	} else  if (hx<0) {		/* x < -0.5 */
 	    z = (one+x)*(float)0.5;
 	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
 	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
 	    s = __ieee754_sqrtf(z);
-	    r = ee_div_s(p,q);
+	    r = (p)/(q);
 	    w = r*s-pio2_lo;
 	    return pi - (float)2.0*(s+w);
 	} else {			/* x > 0.5 */
@@ -66,10 +65,10 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
 	    df = s;
 	    GET_FLOAT_WORD(idf,df);
 	    SET_FLOAT_WORD(df,idf&0xfffff000);
-	    c  = ee_div_s(z-df*df,s+df);
+	    c  = (z-df*df)/(s+df);
 	    p = z*(pS0+z*(pS1+z*(pS2+z*(pS3+z*(pS4+z*pS5)))));
 	    q = one+z*(qS1+z*(qS2+z*(qS3+z*qS4)));
-	    r = ee_div_s(p,q);
+	    r = (p)/(q);
 	    w = r*s+c;
 	    return (float)2.0*(df+w);
 	}
