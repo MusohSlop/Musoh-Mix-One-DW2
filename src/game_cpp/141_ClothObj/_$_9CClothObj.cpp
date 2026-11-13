@@ -6,10 +6,18 @@ public:
     ~CVector3N();
 };
 
+class CMatrix;
+class CTextureManager;
+
 class CBaseObj {
 public:
     char m_base[0x5c];
     virtual ~CBaseObj();
+    virtual void Update() = 0;
+    virtual void AddChunkNormalPacket(unsigned int *packet, CTextureManager *texture) = 0;
+    virtual void AddChunkAlphaPacket(unsigned int *packet, CTextureManager *texture) = 0;
+    virtual void AddChunkShadowPacket(unsigned int *packet, float (*light)[4]) = 0;
+    virtual bool ClipTest(CMatrix &matrix);
 };
 
 class CCollisionObject {
@@ -58,15 +66,34 @@ public:
     CVector3N m_v0, m_v1, m_v2;                         /* 0x8080 */
     int m_pad80a4[5];
     CU::CPtrArray<CCollisionObject, 4096> m_collision; /* 0x80b8 */
+    /* Vtable slots (0x3b60f8): tf, dtor, Update, AddChunkNormal/Alpha/ShadowPacket, ClipTest, Simulate (pure).
+       All overriders take their CBaseObj slot, so declaration order here does not change the layout.
+       Update is declared first so this one-function unit references _vt$9CClothObj instead of emitting it:
+       in the original TU the vtable is followed by the CCylinderCollisionObject/CCollisionObject vtables and
+       only then by the type-name strings, which a single-function object cannot reproduce. */
+    virtual void Update();
     virtual ~CClothObj();
+    virtual void AddChunkNormalPacket(unsigned int *packet, CTextureManager *texture);
+    virtual void AddChunkAlphaPacket(unsigned int *packet, CTextureManager *texture);
+    virtual void AddChunkShadowPacket(unsigned int *packet, float (*light)[4]);
+    virtual void Simulate(float dt) = 0;
 };
 
 CClothObj::~CClothObj()
 {
-    m_collision.DeleteAll();
+    for (CCollisionObject **it = m_collision.End(); it != m_collision.Begin();) {
+        --it;
+        delete *it;
+    }
     m_collision.RemoveAll();
-    m_prim2.DeleteAll();
+    for (CClothPrim **it = m_prim2.End(); it != m_prim2.Begin();) {
+        --it;
+        delete *it;
+    }
     m_prim2.RemoveAll();
-    m_prim.DeleteAll();
+    for (CClothPrim **it = m_prim.End(); it != m_prim.Begin();) {
+        --it;
+        delete *it;
+    }
     m_prim.RemoveAll();
 }
