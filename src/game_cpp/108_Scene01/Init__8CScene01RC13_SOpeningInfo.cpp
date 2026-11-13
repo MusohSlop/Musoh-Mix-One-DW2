@@ -6,12 +6,12 @@ struct MotionHeader01{char pad0[28];int frames;};
 struct ModelData01{ModelHeader01*data;};
 struct MotionData01{MotionHeader01*data;};
 struct Motion01{MotionData01*data;int first,end,current;};
-struct BaseObj01{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}};
+struct BaseObj01{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}void SetDraw(bool b){draw=b;}};
 struct Actor01:BaseObj01{char pad2[128];Actor01*parent;int bone;Motion01 motion;char pad3[28];ModelData01*model;int pad4;int active;char pad5[32];
  void Attach(Actor01*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData01*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};
 struct Cloth01{char pad[0x80b0];int reset;};
 struct Human01:Actor01{Motion01 secondary;Actor01 weapon[2];int pad6;Cloth01*cloth[4];int count;
- void ResetCloth(){int n=count;if(n>0){Cloth01**p=cloth;do{(*p++)->reset=1;}while(--n);}}};
+ void ResetCloth(){int n=count;for(int i=0;i<n;i++)cloth[i]->reset=1;}};
 extern MotionData01 *_13CSceneManager$m_motionArray[515];
 extern ModelData01 *_13CSceneManager$m_modelArray[515];
 extern char _10CBaseScene$m_clothArray[16396];
@@ -75,7 +75,7 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
  s->actors[0]->Visible(true);s->actors[0]->SetActive(true);
  s->actors[0]->ResetCloth();
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(0,_10CBaseScene$m_clothArray);
- s->actors[0]->draw=1;
+ s->actors[0]->SetDraw(true);
  w=GetWeaponID__Fii(info.leader,1);
  opp=GetOppositeWeapon__Fi(w);
  if(info.leader==13){
