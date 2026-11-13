@@ -33,13 +33,11 @@ void ExecFogStageParam(Fog *fog){
   else enabled=fog->time>=60;
  }else{
   int active=0,time;
-  float target;
   switch(g_GetWeatherType(gPlayerData.state+336)){
-   case 4:active=1;target=fog->normal;break;
-   case 5:active=1;target=1500.0f;break;
-   default:target=fog->normal;break;
+   case 4:active=1;
+   default:fog->target=fog->normal;break;
+   case 5:active=1;fog->target=1500.0f;break;
   }
-  fog->target=target;
   time=fog->time*active+active;
   if(time>60)time=60;
   fog->time=time;
