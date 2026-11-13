@@ -94,8 +94,8 @@ void set_charsel(void)
  m=CB(0x39c0);
  for(i=0;i<28;i++,m+=0x250){
   if(can_use_char[g_csel_char_table[i][0]]){
-   if(*(int *)(m+0x1e0)){if(F32(m,0xa8)-CF(0x28)>500.0f)ClearDispModel(*(void **)(m+0x84));}
-   else if(F32(m,0xa8)-CF(0x28)<=500.0f){GetOriginalWeaponID(*(unsigned char *)(m+0x76),&w0,&w1);SetDispModelWeapon(m,w0,w1);}
+   if(*(unsigned char *)(m+0x1e0)){if(F32(m,0xa8)-CF(0x28)>500.0f)ClearDispModel(*(void **)(m+0x84));}
+   else if(F32(m,0xa8)-CF(0x28)<=500.0f){GetOriginalWeaponID(*(unsigned char *)(m+0x26),&w0,&w1);SetDispModelWeapon(m,w0,w1);}
   }
  }
  for(k=27,m=CB(0x39c0);k>=0;k--,m+=0x250)run_frame0(m+0x50);
