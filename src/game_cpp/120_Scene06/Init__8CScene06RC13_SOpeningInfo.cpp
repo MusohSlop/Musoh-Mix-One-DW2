@@ -1,0 +1,167 @@
+/* Scene06.cpp: CScene06::Init. Actor/weapon layouts as in the exact Scene08 cut setups. */
+struct ModelHeader206 { char pad0[16]; int bones; };
+struct ModelData206 { ModelHeader206 *data; };
+struct MotionData206;
+struct BaseObj206 {
+    char pad0[86];
+    unsigned char visible, pad1, draw;
+    char pad2[3];
+    void *vtbl;
+    void Visible(bool b) { visible = b; }
+};
+struct Actor206 : BaseObj206 {
+    char pad2[128];
+    Actor206 *parent;
+    int bone;
+    char motion[16];
+    char pad3[28];
+    ModelData206 *model;
+    int pad4;
+    bool active;
+    char pad5[32];
+    void Attach(Actor206 *p, int n) { parent = p; bone = n; }
+    void Detach() { parent = 0; }
+    void SetActive(bool b) { active = b; }
+    void SetModel(ModelData206 *p) { model = p; }
+    void Show(bool b) { visible = b; active = b; }
+};
+struct Cloth206 { char pad[0x80b0]; bool reset; };
+struct Human206 : Actor206 {
+    char secondary[16];
+    Actor206 weapon[2];
+    int pad6;
+    Cloth206 *cloth[4];
+    int count;
+    void ResetCloth() { int n = count; if (n > 0) { Cloth206 **p = cloth; do { (*p++)->reset = true; } while (--n); } }
+};
+struct Scene206 { int unknown; Human206 *actor; };
+struct SceneInfo206 { int leader; int time; int weather; };
+struct OpeningInfo206 { char pad0[88]; SceneInfo206 scene; };
+struct Sprite206 { char pad[240]; int id, pad2, enabled; };
+struct SpriteManager206 { char pad[0x400c]; Sprite206 *sprite; };
+struct Locus206;
+struct Effect2D206;
+struct Color206 { unsigned char r, g, b, a; };
+
+extern SpriteManager206 *_13CSceneManager$m_pSpriteManager;
+extern int _13CSceneManager$m_nCurrentTick;
+extern Human206 *_10CBaseScene$m_leaderArray[];
+extern Cloth206 *_10CBaseScene$m_clothArray[4099];
+extern MotionData206 *_13CSceneManager$m_motionArray[515];
+extern ModelData206 *_13CSceneManager$m_modelArray[515];
+extern MotionData206 *_10CBaseScene$m_pCameraMotion;
+extern Locus206 *_10CBaseScene$m_pLocus;
+extern Effect2D206 *_10CBaseScene$m_pEffect2D;
+extern void *_13CSceneManager$m_pLightManager, *_13CSceneManager$m_pCamera;
+extern int _nTigerScaleNum;
+extern Color206 _vFadeColor;
+extern "C" int GetLeaderArea__Fi(int);
+extern "C" int GetWeaponID__Fii(int, int);
+extern "C" int rand(void);
+extern "C" void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int, void *);
+extern "C" void SetMotion__13CBaseModelObjP11CMotionData(Actor206 *, MotionData206 *);
+extern "C" void CreateLocus__6CLocusiiP13CBaseModelObjii(Locus206 *, int, int, Actor206 *, int, int);
+extern "C" void g_SetBlurPCRTC__Fi(int);
+extern "C" void SetFrameBuffEffectInfo__9CEffect2DUcUci(Effect2D206 *, unsigned char, unsigned char, int);
+extern "C" void SetStageVisible__2SRb(bool);
+extern "C" void SetSize__7CSpriteff(Sprite206 *, float, float);
+extern "C" void SetPosition__7CSpriteff(Sprite206 *, float, float);
+extern "C" void Activate__9CClothObjb(Cloth206 *, bool);
+extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(void *, void *, int, int, int);
+extern "C" void Trace__FPCce(const char *, ...);
+
+static __inline__ void Attach206(Human206 *owner, ModelData206 *model, MotionData206 *motion, int bone)
+{
+    if (model) {
+        Actor206 *w = &owner->weapon[0];
+        w->SetModel(model);
+        SetMotion__13CBaseModelObjP11CMotionData(w, motion);
+        w->SetActive(true);
+        w->Visible(true);
+        w->Attach(owner, bone);
+    } else {
+        Actor206 *w = &owner->weapon[0];
+        w->SetActive(false);
+        w->Visible(false);
+        w->Detach();
+    }
+}
+
+extern "C" void Init__8CScene06RC13_SOpeningInfo(Scene206 *s, const OpeningInfo206 &oinfo)
+{
+    const SceneInfo206 &info = oinfo.scene;
+    int table[3] = { 1, 10, 17 };
+    Sprite206 *spr = _13CSceneManager$m_pSpriteManager->sprite;
+
+    _13CSceneManager$m_nCurrentTick = 0;
+    switch (GetLeaderArea__Fi(info.leader)) {
+    case 0:
+        spr->id = 10;
+        break;
+    case 1:
+        spr->id = 17;
+        break;
+    case 2:
+        spr->id = 1;
+        break;
+    default:
+        spr->id = table[rand() % 3];
+        break;
+    }
+    spr->enabled = 1;
+
+    s->actor = _10CBaseScene$m_leaderArray[info.leader];
+    s->actor->Visible(true);
+    s->actor->SetActive(true);
+    s->actor->ResetCloth();
+    InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(9, _10CBaseScene$m_clothArray);
+
+    int weapon = GetWeaponID__Fii(info.leader, 6);
+    switch (info.leader) {
+    case 21:
+        SetMotion__13CBaseModelObjP11CMotionData(s->actor, _13CSceneManager$m_motionArray[114]);
+        _10CBaseScene$m_pCameraMotion = _13CSceneManager$m_motionArray[115];
+        break;
+    case 12:
+        SetMotion__13CBaseModelObjP11CMotionData(s->actor, _13CSceneManager$m_motionArray[117]);
+        _10CBaseScene$m_pCameraMotion = _13CSceneManager$m_motionArray[118];
+        break;
+    case 19:
+        SetMotion__13CBaseModelObjP11CMotionData(s->actor, _13CSceneManager$m_motionArray[119]);
+        _10CBaseScene$m_pCameraMotion = _13CSceneManager$m_motionArray[120];
+        break;
+    default:
+        if (_13CSceneManager$m_motionArray[114]) {
+            SetMotion__13CBaseModelObjP11CMotionData(s->actor, _13CSceneManager$m_motionArray[114]);
+            _10CBaseScene$m_pCameraMotion = _13CSceneManager$m_motionArray[115];
+        } else {
+            SetMotion__13CBaseModelObjP11CMotionData(s->actor, _13CSceneManager$m_motionArray[119]);
+            _10CBaseScene$m_pCameraMotion = _13CSceneManager$m_motionArray[120];
+        }
+        break;
+    }
+
+    Human206 *a = s->actor;
+    ModelData206 *model = _13CSceneManager$m_modelArray[weapon];
+    MotionData206 *motion = _13CSceneManager$m_motionArray[116];
+    int bone = 25;
+    bool small = a->model->data->bones < 33;
+    if (small) bone = 18;
+    Attach206(a, model, motion, bone);
+    a->weapon[1].Show(false);
+
+    Actor206 *w = &s->actor->weapon[0];
+    CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, 0, weapon, w->visible ? w : 0, 0, 1);
+    g_SetBlurPCRTC__Fi(1);
+    _nTigerScaleNum = 0;
+    SetFrameBuffEffectInfo__9CEffect2DUcUci(_10CBaseScene$m_pEffect2D, 0, 2, 1);
+    SetStageVisible__2SRb(false);
+    spr = _13CSceneManager$m_pSpriteManager->sprite;
+    SetSize__7CSpriteff(spr, 660.0f, 264.0f);
+    SetPosition__7CSpriteff(spr, 20.0f, -20.0f);
+    _vFadeColor.a = 128;
+    Activate__9CClothObjb(_10CBaseScene$m_clothArray[0], true);
+    SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,
+        _13CSceneManager$m_pCamera, info.time, info.weather, 6);
+    Trace__FPCce("(Scene06::Init) ... OK\n");
+}
