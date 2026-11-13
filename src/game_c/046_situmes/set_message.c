@@ -166,7 +166,7 @@ int set_message(int line)
                     sprintf(situation_data.name, name_table[2]);
                 else if (timer == 3 && kind == 21)
                     sprintf(situation_data.name, name_table[3]);
-                else if (unit_data_table[timer][1] >= unit_data_table[kind][1])
+                else if (unit_data_table[kind][1] <= unit_data_table[timer][1])
                     sprintf(situation_data.name, name_table[4], chara_name[timer]);
                 else
                     sprintf(situation_data.name, chara_name[timer]);
