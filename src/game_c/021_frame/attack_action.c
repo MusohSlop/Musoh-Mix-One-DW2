@@ -10,14 +10,12 @@ int attack_action(FrameUnit *unit)
     Frame *f = &unit->frame;
     int flags = f->entry->flags;
     int buffered;
-    short motion;
     float limit, speed, cur;
     int done;
     int i;
     Animation *a;
 
     buffered = LIFE(unit) >= LIFE_MAX(unit) && (flags & 0x400000);
-    motion = f->motion;
     if (f->motion >= 128) {
         limit = (float)f->animation->window;
         speed = f->speed;
@@ -38,7 +36,7 @@ int attack_action(FrameUnit *unit)
             if (a->cond == 0)
                 continue;
             if (a->cond < 0) {
-                if (a->from == motion && (a->flags & 8) && LIFE(unit) <= 0)
+                if (a->from == f->motion && (a->flags & 8) && LIFE(unit) <= 0)
                     break;
                 if (-a->cond & (f->controls >> 10))
                     continue;
@@ -67,7 +65,7 @@ int attack_action(FrameUnit *unit)
                     continue;
                 break;
             }
-            if ((a->flags & 0x40) && motion < 128) {
+            if ((a->flags & 0x40) && f->motion < 128) {
                 float vy;
 
                 if (!(flags & 0x20))
@@ -81,13 +79,13 @@ int attack_action(FrameUnit *unit)
                     f->vy = 0.0f;
                 break;
             }
-            if (a->from == motion)
+            if (a->from == f->motion)
                 break;
             if (a->from != 0)
                 continue;
-            if (motion == 140)
+            if (f->motion == 140)
                 break;
-            if (motion < 128)
+            if (f->motion < 128)
                 break;
         }
         if (i >= 0 && cur < limit && ((a->flags & 9) || f->next_motion == 511)) {
