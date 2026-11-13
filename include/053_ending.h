@@ -86,16 +86,16 @@ static __inline__ void still_init_packet(StillPacket *packet)
 
 static __inline__ void still_uv(StillBody *p, int width, int height)
 {
-    width <<= 4;
-    height <<= 4;
+    int u = width << 4, v = height << 4;
+
     p->vertex[0].u = 0;
     p->vertex[0].v = 0;
-    p->vertex[1].u = width;
+    p->vertex[1].u = u;
     p->vertex[1].v = 0;
     p->vertex[2].u = 0;
-    p->vertex[2].v = height;
-    p->vertex[3].u = width;
-    p->vertex[3].v = height;
+    p->vertex[2].v = v;
+    p->vertex[3].u = u;
+    p->vertex[3].v = v;
 }
 
 static __inline__ void still_color(StillBody *p, u64 color)
