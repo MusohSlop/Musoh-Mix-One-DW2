@@ -59,8 +59,9 @@ extern "C" void Init__8CScene07RC13_SOpeningInfo(Scene207 *s, const OpeningInfo2
     Arm207(s->actors[4], _13CSceneManager$m_modelArray[33], _13CSceneManager$m_motionArray[139]);
     Arm207(s->actors[5], _13CSceneManager$m_modelArray[36], _13CSceneManager$m_motionArray[138]);
     Arm207(s->actors[6], _13CSceneManager$m_modelArray[47], _13CSceneManager$m_motionArray[139]);
-    Human207 **src = _10CBaseScene$m_soldierArray;
+
     for (i = 0; i < nMaxSoldier; i++) {
+        Human207 **src = _10CBaseScene$m_soldierArray;
         soldiers[i] = src[i];
         Unit__7CMatrix(soldiers[i]);
         soldiers[i]->Visible(false);
