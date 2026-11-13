@@ -1,0 +1,52 @@
+#include "194_graphdev.h"
+
+extern int printf(const char *, ...);
+extern short sceGsOutMode;
+
+#define SCE_GS_SET_PMODE(en1, en2, mmod, amod, slbg, alp) \
+	((u_long)(en1) | ((u_long)(en2) << 1) | ((u_long)(1) << 2) | ((u_long)(mmod) << 5) | \
+	 ((u_long)(amod) << 6) | ((u_long)(slbg) << 7) | ((u_long)(alp) << 8))
+#define SCE_GS_SET_DISPFB(fbp, fbw, psm, dbx, dby) \
+	((u_long)(fbp) | ((u_long)(fbw) << 9) | ((u_long)(psm) << 15) | \
+	 ((u_long)(dbx) << 32) | ((u_long)(dby) << 43))
+#define SCE_GS_SET_DISPLAY(dx, dy, magh, magv, dw, dh) \
+	((u_long)(dx) | ((u_long)(dy) << 12) | ((u_long)(magh) << 23) | \
+	 ((u_long)(magv) << 27) | ((u_long)(dw) << 32) | ((u_long)(dh) << 44))
+
+void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy)
+{
+	int magh;
+
+	disp->pmode = SCE_GS_SET_PMODE(0, 1, 1, 1, 0, 0);
+	if (sceGsInterMode == 0)
+		disp->smode2 = 2;
+	else if (sceGsFFMode)
+		disp->smode2 = 3;
+	else
+		disp->smode2 = 1;
+	disp->dispfb = SCE_GS_SET_DISPFB(0, ((w + 63) >> 6) & 0x3f, psm & 0xf, 0, 0);
+	if (sceGsOutMode == 2) {
+		if (sceGsInterMode == 1) {
+			magh = (2560 + w - 1) / w;
+			disp->display = SCE_GS_SET_DISPLAY((636 + dx * magh) & 0xfff, (50 + dy) & 0xfff,
+				magh - 1, 0, w * magh - 1, (sceGsFFMode ? h * 2 : h) - 1);
+		} else {
+			magh = (2560 + w - 1) / w;
+			disp->display = SCE_GS_SET_DISPLAY((636 + dx * magh) & 0xfff, (25 + dy) & 0xfff,
+				magh - 1, 0, w * magh - 1, h - 1);
+		}
+	} else if (sceGsOutMode == 3) {
+		if (sceGsInterMode == 1) {
+			magh = (2560 + w - 1) / w;
+			disp->display = SCE_GS_SET_DISPLAY((676 + dx * magh) & 0xfff, (72 + dy) & 0xfff,
+				magh - 1, 0, w * magh - 1, (sceGsFFMode ? h * 2 : h) - 1);
+		} else {
+			magh = (2560 + w - 1) / w;
+			disp->display = SCE_GS_SET_DISPLAY((676 + dx * magh) & 0xfff, (36 + dy) & 0xfff,
+				magh - 1, 0, w * magh - 1, h - 1);
+		}
+	} else {
+		printf("sceGsDefDispEnv:Not support displaymode for %d!!\n", sceGsOutMode);
+	}
+	disp->bgcolor = 0;
+}
