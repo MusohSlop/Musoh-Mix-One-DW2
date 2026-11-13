@@ -15,7 +15,7 @@
   "0x240eb8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 40,
- "note": "wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap)."
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap). | wave6/big7d: exact with a separate counter j for the vertex-colour loop (the shared i ranked above the three hoisted colour constants; a3/a0..a2 rotation, 40 -> 0)."
 }
