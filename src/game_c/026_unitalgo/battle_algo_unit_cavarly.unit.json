@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/026_unitalgo/battle_algo_unit_cavarly.bindings.json", "functions": ["0x2361d0"], "tier": "exact-macro", "state": "nonmatching", "score": 178}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/026_unitalgo/battle_algo_unit_cavarly.bindings.json",
+ "functions": [
+  "0x2361d0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 178,
+ "blocker": "first draft from the asm (control flow and size close, 1584 vs 1596): s-register assignment (u in s1, mask in s0 in the original), flags byte copied to a0, sincos result copies (orig keeps sin/cos in f23/f22 and multiplies copies f12/f21)"
+}
