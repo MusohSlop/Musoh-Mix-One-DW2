@@ -70,4 +70,52 @@ extern ActuatorData gActuatorData[2];
 extern struct GameStatus { char pad[0x44]; int vibration; } gstatus;
 extern int SetActuator(int, int, ActuatorData *);
 
+
+/* Bow lock-on (BowLockOn / BowAiming). */
+typedef struct BowUnitInfo {
+    unsigned char pad0[21];
+    unsigned char side;         /* 0x15 */
+    unsigned char pad16;
+    unsigned char kind;         /* 0x17 */
+} BowUnitInfo;
+struct BowUnit;
+typedef struct BowTarget {
+    unsigned char pad0[116];
+    int *state;                 /* 0x74 */
+    unsigned char pad78[12];
+    struct BowUnit *unit;       /* 0x84 */
+    unsigned char pad88[280];
+    float pos[4];               /* 0x1a0 */
+    unsigned char pad1b0[48];
+    unsigned char alive;        /* 0x1e0 */
+} BowTarget;
+typedef struct BowActor {
+    unsigned char pad0[36];
+    int *state;                 /* 0x24 */
+    unsigned char pad28[296];
+    float pos[4];               /* 0x150 */
+    unsigned char pad160[112];
+    float aim_x, aim_y;         /* 0x1d0 */
+} BowActor;
+typedef struct BowUnit {
+    unsigned char pad0[8];
+    BowUnitInfo *info;          /* 0x08 */
+    unsigned char pad0c[12];
+    BowActor *actor;            /* 0x18 */
+    unsigned char pad1c[10];
+    signed char active;         /* 0x26 */
+    unsigned char pad27[9];
+    float screen[3];            /* 0x30: x, y, w */
+    unsigned char pad3c[0x21e0 - 0x3c];
+} BowUnit;
+typedef struct BowPlayer {
+    unsigned char pad0[28];
+    BowTarget *lock;            /* 0x1c */
+    unsigned char pad20[4];
+    BowActor *actor;            /* 0x24 */
+    unsigned char pad28[4];
+    BowUnit *unit;              /* 0x2c */
+} BowPlayer;
+extern BowUnit *gDData;
+
 #endif
