@@ -83,9 +83,7 @@ void set_motion_effect(FrameUnit *u)
             && t < f->entry->se_frame + 20 && !(rand() & 7))) {
         SmeBone *bones;
 
-        size = 96;
-        if (ride->depth < 128.0f)
-            size = 48;
+        size = ride->depth < 128.0f ? 48 : 96;
         bones = (SmeBone *)ride->horse;
         p = bones[9].matrix[BUF ^ 1] + 12;
         pos[0][0] = p[0];
@@ -99,12 +97,12 @@ void set_motion_effect(FrameUnit *u)
         pos[1][3] = 1.0f;
         switch (ground) {
         case 0:
-            effect_smoke(pos[0], 166, 153, 134, size, 60.0f);
-            effect_smoke(pos[1], 166, 153, 134, size, 60.0f);
+            effect_smoke(pos[0], 166, 153, 134, size, 40.0f);
+            effect_smoke(pos[1], 166, 153, 134, size, 40.0f);
             break;
         case 3:
-            effect_sibuki(pos[0], 150, 160, 180, size, 60.0f);
-            effect_sibuki(pos[1], 150, 160, 180, size, 60.0f);
+            effect_sibuki(pos[0], 150, 160, 180, size, 40.0f);
+            effect_sibuki(pos[1], 150, 160, 180, size, 40.0f);
             break;
         }
     }
@@ -166,9 +164,7 @@ void set_motion_effect(FrameUnit *u)
         else
             bone = -1;
         if (bone != -1) {
-            size = 96;
-            if (ride->depth < 128.0f)
-                size = 48;
+            size = ride->depth < 128.0f ? 48 : 96;
             p = ((SmeBone *)ride->horse)[bone].matrix[BUF ^ 1] + 12;
             pos[0][0] = p[0];
             pos[0][1] = p[1];
@@ -176,10 +172,10 @@ void set_motion_effect(FrameUnit *u)
             pos[0][3] = 1.0f;
             switch (ground) {
             case 0:
-                effect_smoke(pos[0], 166, 153, 134, size, 60.0f);
+                effect_smoke(pos[0], 166, 153, 134, size, 40.0f);
                 break;
             case 3:
-                effect_sibuki(pos[0], 150, 160, 180, size, 60.0f);
+                effect_sibuki(pos[0], 150, 160, 180, size, 40.0f);
                 break;
             }
         }
