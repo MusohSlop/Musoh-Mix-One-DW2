@@ -18,7 +18,7 @@
   "0x2eaa68"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 24,
- "blocker": "loop block is EE_VU0_EULER_GLOBAL_FORCE (text byte-identical); remaining is the register choice for its operands (orig count t0, pos a2, vel v1, force v0, gravity t1, coef a3). Wave 6 big2 swept 768 statement-order x in/out-constraint forms, split load/loop forms, operand-expression and inline-helper forms: best 22 (count as \"+r\" only), 24 all-input; all four as \"+r\" exceeds GCC 2.9 10-operand limit"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big2b: exact-macro with the macro unchanged; statement order gravity, count, position, velocity, force (sweep of 123 orders)"
 }

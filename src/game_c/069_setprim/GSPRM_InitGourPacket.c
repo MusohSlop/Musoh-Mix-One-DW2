@@ -28,12 +28,12 @@ void GSPRM_InitGourPacket(void *arg0, void *arg1, s32 arg2, void *arg3) {
     s64 temp_s4;
     s64 temp_s5;
 
-    temp_s5 = 0x8000 << 0x18;
+    temp_s5 = (s64)0x8000 << 0x18;
     M2C_FIELD(arg0, s64 *, 0x10) = 1;
     M2C_FIELD(arg0, s64 *, 0x50) = temp_s5;
     M2C_FIELD(arg0, s64 *, 0x78) = 0x45;
     M2C_FIELD(arg0, s64 *, 0x30) = temp_s5;
-    M2C_FIELD(arg0, s64 *, 0) = (s64) ((0x10000000 << 0x20) | 7);
+    M2C_FIELD(arg0, s64 *, 0) = (s64) (((s64)0x10000000 << 0x20) | 7);
     M2C_FIELD(arg0, s64 *, 8) = 0xE;
     M2C_FIELD(arg0, s64 *, 0x18) = 0x15;
     M2C_FIELD(arg0, s64 *, 0x28) = 9;
@@ -48,7 +48,7 @@ void GSPRM_InitGourPacket(void *arg0, void *arg1, s32 arg2, void *arg3) {
     M2C_FIELD(arg0, s64 *, 0x80) = (s64) (M2C_FIELD(GR_TAG, s64 *, 0) + 1);
     M2C_FIELD(arg0, s64 *, 0x88) = (s64) M2C_FIELD(GR_TAG, s64 *, 8);
     init_gour(arg0 + 0x90, 1, 0x15, 9, GR_TAG, 0x43);
-    temp_s4 = 0x8000 << 0x11;
+    temp_s4 = (s64)0x8000 << 0x11;
     M2C_FIELD(arg0, s16 *, 0xA0) = (s16) ((gScreenX + M2C_FIELD(arg1, u16 *, 0)) * 0x10);
     M2C_FIELD(arg0, s32 *, 0xA4) = arg2;
     M2C_FIELD(arg0, s16 *, 0xA2) = (s16) ((gScreenY + ((s32) M2C_FIELD(arg1, s32 *, 4) / (s32) gResV_div)) * 0x10);

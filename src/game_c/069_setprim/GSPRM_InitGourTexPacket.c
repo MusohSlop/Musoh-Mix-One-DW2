@@ -29,9 +29,9 @@ void GSPRM_InitGourTexPacket(void *arg0, void *arg2, s32 arg3, void *arg4) {
     s64 temp_s7;
     s64 temp_t4;
 
-    temp_s7 = 0x8000 << 0x18;
+    temp_s7 = (s64)0x8000 << 0x18;
     temp_v1 = M2C_FIELD(arg2, s32 *, 0x1C);
-    M2C_FIELD(arg0, s64 *, 0) = (s64) ((0x10000000 << 0x20) | 7);
+    M2C_FIELD(arg0, s64 *, 0) = (s64) (((s64)0x10000000 << 0x20) | 7);
     M2C_FIELD(arg0, s64 *, 8) = 0xE;
     M2C_FIELD(arg0, s64 *, 0x18) = 0x15;
     M2C_FIELD(arg0, s64 *, 0x50) = temp_s7;
@@ -50,7 +50,7 @@ void GSPRM_InitGourTexPacket(void *arg0, void *arg2, s32 arg3, void *arg4) {
     M2C_FIELD(arg0, s64 *, 0x80) = (s64) (M2C_FIELD(GT_TAG, s64 *, 0) + 1);
     M2C_FIELD(arg0, s64 *, 0x88) = (s64) ((M2C_FIELD(GT_TAG, s64 *, 8) & ~0xF) | 7);
     init_gourtex(arg0 + 0x90, 1, GT_TAG, 0x43, 0x49);
-    temp_t4 = 0x8000 << 0x11;
+    temp_t4 = (s64)0x8000 << 0x11;
     M2C_FIELD(arg0, s16 *, 0xB0) = (s16) ((gScreenX + M2C_FIELD(arg2, u16 *, 0)) * 0x10);
     M2C_FIELD(arg0, s32 *, 0xB4) = arg3;
     M2C_FIELD(arg0, s16 *, 0xB2) = (s16) ((gScreenY + ((s32) M2C_FIELD(arg2, s32 *, 4) / (s32) gResV_div)) * 0x10);
@@ -70,7 +70,7 @@ void GSPRM_InitGourTexPacket(void *arg0, void *arg2, s32 arg3, void *arg4) {
     M2C_FIELD(arg0, s16 *, 0xD8) = (s16) ((u16) M2C_FIELD(arg2, s32 *, 8) * 0x10);
     M2C_FIELD(arg0, s16 *, 0xDA) = (s16) (((u16) M2C_FIELD(arg2, s32 *, 0xC) + (u16) M2C_FIELD(arg2, s32 *, 0x14)) * 0x10);
     M2C_FIELD(arg0, s16 *, 0xF0) = (s16) (((u16) M2C_FIELD(arg2, s32 *, 8) + M2C_FIELD(arg2, u16 *, 0x10)) * 0x10);
-    M2C_FIELD(arg0, s64 *, 0x20) = (s64) (((s64) M2C_FIELD(arg2, s32 *, 8) * 0x10) | (((M2C_FIELD(arg2, s32 *, 0xC) + M2C_FIELD(arg2, s32 *, 0x14)) - 1) << 0x22) | ((((M2C_FIELD(arg2, s32 *, 8) + (s32) M2C_FIELD(arg2, u16 *, 0x10)) - 1) << 0xE) | 0xA) | ((s64) M2C_FIELD(arg2, s32 *, 0xC) << 0x18));
+    M2C_FIELD(arg0, s64 *, 0x20) = (s64) (((s64) M2C_FIELD(arg2, s32 *, 8) * 0x10) | ((s64)((M2C_FIELD(arg2, s32 *, 0xC) + M2C_FIELD(arg2, s32 *, 0x14)) - 1) << 0x22) | ((((M2C_FIELD(arg2, s32 *, 8) + (s32) M2C_FIELD(arg2, u16 *, 0x10)) - 1) << 0xE) | 0xA) | ((s64) M2C_FIELD(arg2, s32 *, 0xC) << 0x18));
     M2C_FIELD(arg0, s16 *, 0xF2) = (s16) (((u16) M2C_FIELD(arg2, s32 *, 0xC) + (u16) M2C_FIELD(arg2, s32 *, 0x14)) * 0x10);
     M2C_FIELD(arg0, s64 *, 0xA0) = (s64) (M2C_FIELD(arg4, s32 *, 0) | temp_t4 | (((s64) M2C_FIELD(arg4, s32 *, 8) << 0x10) | ((s64) M2C_FIELD(arg4, s32 *, 4) << 8)) | ((s64) M2C_FIELD(arg4, s32 *, 0xC) << 0x18));
     M2C_FIELD(arg0, s64 *, 0xB8) = (s64) (M2C_FIELD(arg4, s32 *, 0x10) | temp_t4 | (((s64) M2C_FIELD(arg4, s32 *, 0x18) << 0x10) | ((s64) M2C_FIELD(arg4, s32 *, 0x14) << 8)) | ((s64) M2C_FIELD(arg4, s32 *, 0x1C) << 0x18));

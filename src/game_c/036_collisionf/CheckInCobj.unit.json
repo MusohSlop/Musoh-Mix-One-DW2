@@ -3,9 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 419,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered"
+ "score": 330,
+ "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered",
+ "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330"
 }

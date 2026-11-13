@@ -32,6 +32,7 @@ void GDISP_DrawEnemy(void)
     EnemyPacket *packet;
     TextureInfo *tex, *info;
     Sprite *sprite;
+    char *gage;
 
     if (!GdEnDispFlag)
         return;
@@ -40,11 +41,11 @@ void GDISP_DrawEnemy(void)
     info = &tex[7];
     packet = &GdEnPkt[*(int *)0x70003ffc];
     sprite = &packet->sprites[7];
+    texture = gdisp_texture_word(model + info->palette);
     uv[0].x = info->u + (model % 8) * info->width;
     uv[0].y = info->v + (model / 8) * info->height;
     uv[1].x = uv[0].x + info->width;
     uv[1].y = uv[0].y + info->height;
-    texture = gdisp_texture_word(model + info->palette);
     clamp = 10 | ((u64)uv[0].x << 4) | ((u64)(uv[1].x - 1) << 14) | ((u64)uv[0].y << 24) | ((u64)(uv[1].y - 1) << 34);
     sprite->tex0 = texture;
     set_uv(sprite, uv);
@@ -65,16 +66,16 @@ void GDISP_DrawEnemy(void)
     MKNJ_ChgCharaName(packet->corps, GdEnCorpsNameID, 72, 16, 3);
 
     level = 100;
-    info = &tex[9];
-    sprite = &packet->sprites[9];
-    for (i = 0; i < 8; i++, info++, sprite++, level += 100) {
-        if (GdEnCorpsMorale < level)
-            sprite->x1 = sprite->x0;
-        else
+    for (i = 0; i < 8; i++, level += 100) {
+        info = &tex[9 + i];
+        sprite = &packet->sprites[9 + i];
+        if (GdEnCorpsMorale >= level)
             sprite->x1 = sprite->x0 + (info->width << 4);
+        else
+            sprite->x1 = sprite->x0;
     }
-    x = (gScreenX + ((GdEnCorpsMorale % 100) << 6) / 100 + 154) << 4;
-    *(unsigned short *)&packet->gage[0xd0] = x;
-    *(unsigned short *)&packet->gage[0xb0] = x;
+    gage = packet->gage;
+    level = ((GdEnCorpsMorale % 100) << 6) / 100 + 154;
+    *(unsigned short *)(gage + 0xb0) = *(unsigned short *)(gage + 0xd0) = (gScreenX + level) << 4;
     sceVif1PkRef(gVif1Packet[*(int *)0x70003ffc], packet, 268, 0, 0, 0);
 }

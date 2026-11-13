@@ -1,1 +1,16 @@
-{"sections": {".sdata": {"section": ".sdata", "offset": 3104}}}
+{
+ "sections": {
+  ".sdata.eof": {
+   "section": ".sdata",
+   "offset": 3104
+  },
+  ".sdata.sonkenJr": {
+   "section": ".sdata",
+   "offset": 3280
+  },
+  ".sdata.sonkenPp": {
+   "section": ".sdata",
+   "offset": 3304
+  }
+ }
+}

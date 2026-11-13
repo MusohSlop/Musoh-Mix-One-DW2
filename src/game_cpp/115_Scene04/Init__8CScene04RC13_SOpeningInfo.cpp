@@ -32,7 +32,7 @@ static __inline__ void Attach389(Human251*owner,ModelData251*model,MotionData251
 }
 
 struct CVector{typedef float Row[4];Row v;CVector(float x,float y,float z,float w=1){v[0]=x;v[1]=y;v[2]=z;v[3]=w;}operator Row&(){return v;}};
-struct Info573{char pad[52];int leader,leader2,stage,time,weather;};
+struct Cast573{int leader,leader2,stage,time,weather;};struct Info573{char pad[52];Cast573 cast;};
 extern Human251 *_10CBaseScene$m_leaderArray[4099],*_10CBaseScene$m_soldierArray[4099];
 extern int _13CSceneManager$m_nCurrentTick;
 class CEffect3D;class CEffect2D;class CLightManager;class CCamera;
@@ -55,12 +55,13 @@ extern "C" void SetLocusColor__6CLocusiPUcT2(CLocus*,int,unsigned char*,unsigned
 extern "C" int GetWeaponID__Fii(int,int);
 extern "C" void SetParallelLight__13CSceneManager(void*),SetSparkType__9CEffect3DUc(CEffect3D*,unsigned char);
 extern "C" void Init__8CScene04RC13_SOpeningInfo(Scene267*s,const Info573&info){
- _13CSceneManager$m_nCurrentTick=0;s->leader=info.leader;
- s->a=_10CBaseScene$m_leaderArray[info.leader];s->b=_10CBaseScene$m_leaderArray[info.leader2];
+ const Cast573&cast=info.cast;int leader=cast.leader,leader2=cast.leader2;
+ _13CSceneManager$m_nCurrentTick=0;s->leader=leader;
+ s->a=_10CBaseScene$m_leaderArray[leader];s->b=_10CBaseScene$m_leaderArray[leader2];
  s->a->visible=true;s->a->active=true;s->a->ResetCloth();s->a->draw=true;
  s->b->visible=false;s->b->active=true;s->b->ResetCloth();s->b->draw=false;
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(7,_10CBaseScene$m_clothArray);
-if(info.leader==13){
+if(cast.leader==13){
 for(int i=0;i<S04_SOLDIER_NUM;++i){
  _10CBaseScene$m_soldierArray[i]->visible=i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2);
  Human251*a=_10CBaseScene$m_soldierArray[i];a->active=true;
@@ -114,7 +115,7 @@ SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[9],_13CSce
 {Human251*a=_10CBaseScene$m_soldierArray[8];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[98];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
 {Human251*a=_10CBaseScene$m_soldierArray[9];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[93];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
 }
-if(info.leader==13){
+if(cast.leader==13){
  SetMotion__13CBaseModelObjP11CMotionData(s->a,_13CSceneManager$m_motionArray[60]);
  Human251*a=s->a;ModelData251*model=_13CSceneManager$m_modelArray[42];MotionData251*motion=_13CSceneManager$m_motionArray[70];int bone=a->model->data->bones<33?16:23;
  a->weapon[0].parent=0;a->weapon[0].active=false;a->weapon[0].visible=false;
@@ -131,12 +132,12 @@ if(info.leader==13){
  unsigned char c1[4]={128,128,128,64},c2[4]={128,128,128,0};SetLocusColor__6CLocusiPUcT2(_10CBaseScene$m_pLocus,0,c1,c2);
  }
  SetMotion__13CBaseModelObjP11CMotionData(s->b,_13CSceneManager$m_motionArray[80]);
- int weapon=GetWeaponID__Fii(info.leader2,4);Human251*a=s->b;ModelData251*model=_13CSceneManager$m_modelArray[weapon];MotionData251*motion=_13CSceneManager$m_motionArray[78];int bone=a->model->data->bones<33?18:25;
+ int weapon=GetWeaponID__Fii(cast.leader2,4);Human251*a=s->b;ModelData251*model=_13CSceneManager$m_modelArray[weapon];MotionData251*motion=_13CSceneManager$m_motionArray[78];int bone=a->model->data->bones<33?18:25;
  Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;
- SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,4);
+ SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,cast.time,cast.weather,4);
  SetParallelLight__13CSceneManager(s);SetSparkType__9CEffect3DUc(_10CBaseScene$m_pEffect3D,1);_nHitCnt=0;
- if(info.time==0&&info.weather==0){CVector sun(-2200,-3400,-2400);CreateSun__9CEffect3DPf(_10CBaseScene$m_pEffect3D,sun);}
+ if(cast.time==0&&cast.weather==0){CVector sun(-2200,-3400,-2400);CreateSun__9CEffect3DPf(_10CBaseScene$m_pEffect3D,sun);}
  SetFrameBuffEffectInfo__9CEffect2DUcUci(_10CBaseScene$m_pEffect2D,3,5,1);
- InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage,info.time,info.weather,g_fPI*0.5f,true);
+ InitStage__2SRi7OP_TIME10OP_WEATHERfb(cast.stage,cast.time,cast.weather,g_fPI*0.5f,true);
  Trace__FPCce("(Scene04::Init) ... OK\n");
 }

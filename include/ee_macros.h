@@ -838,7 +838,8 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
  * method; VF registers are fixed, every GPR and FPR is an operand allocated by the compiler.
  * Occurrence counts are over the whole original .text (objdump -m mips:5900).
  * ROOT REVIEW: EE_VU0_EULER_SPRING is proven (Calculate__23CEulerSpringInteraction exact-macro).
- * EE_VU0_EULER_GLOBAL_FORCE is PROVISIONAL: its only user (CEulerGlobalInteraction, 24) does not match yet.
+ * EE_VU0_EULER_GLOBAL_FORCE is proven (Calculate__23CEulerGlobalInteraction exact-macro, wave 6 big2b; operand
+ * form unchanged, the original register choice comes from the C statement order).
  * ========================================================================================== */
 
 /* EE_VU0_EULER_GLOBAL_FORCE (statement macro): force[i].xyz = gravity.xyz

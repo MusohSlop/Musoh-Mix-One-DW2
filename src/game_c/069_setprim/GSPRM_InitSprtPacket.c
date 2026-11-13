@@ -28,9 +28,9 @@ void GSPRM_InitSprtPacket(void *arg0, void *arg2, s32 arg3) {
     s32 temp_v1;
     s64 temp_s4;
 
-    temp_s4 = 0x8000 << 0x18;
+    temp_s4 = (s64)0x8000 << 0x18;
     temp_v1 = M2C_FIELD(arg2, s32 *, 0x1C);
-    M2C_FIELD(arg0, s64 *, 0) = (s64) ((0x10000000 << 0x20) | 7);
+    M2C_FIELD(arg0, s64 *, 0) = (s64) (((s64)0x10000000 << 0x20) | 7);
     M2C_FIELD(arg0, s64 *, 8) = 0xE;
     M2C_FIELD(arg0, s64 *, 0x18) = 0x15;
     M2C_FIELD(arg0, s64 *, 0x50) = temp_s4;
@@ -58,6 +58,6 @@ void GSPRM_InitSprtPacket(void *arg0, void *arg2, s32 arg3) {
     M2C_FIELD(arg0, s16 *, 0xA8) = (s16) ((u16) M2C_FIELD(arg2, s32 *, 8) * 0x10);
     M2C_FIELD(arg0, s16 *, 0xAA) = (s16) ((u16) M2C_FIELD(arg2, s32 *, 0xC) * 0x10);
     M2C_FIELD(arg0, s16 *, 0xB8) = (s16) (((u16) M2C_FIELD(arg2, s32 *, 8) + M2C_FIELD(arg2, u16 *, 0x10)) * 0x10);
-    M2C_FIELD(arg0, s64 *, 0x20) = (s64) (((s64) M2C_FIELD(arg2, s32 *, 8) * 0x10) | (((M2C_FIELD(arg2, s32 *, 0xC) + M2C_FIELD(arg2, s32 *, 0x14)) - 1) << 0x22) | ((((M2C_FIELD(arg2, s32 *, 8) + (s32) M2C_FIELD(arg2, u16 *, 0x10)) - 1) << 0xE) | 0xA) | ((s64) M2C_FIELD(arg2, s32 *, 0xC) << 0x18));
+    M2C_FIELD(arg0, s64 *, 0x20) = (s64) (((s64) M2C_FIELD(arg2, s32 *, 8) * 0x10) | ((s64)((M2C_FIELD(arg2, s32 *, 0xC) + M2C_FIELD(arg2, s32 *, 0x14)) - 1) << 0x22) | ((((M2C_FIELD(arg2, s32 *, 8) + (s32) M2C_FIELD(arg2, u16 *, 0x10)) - 1) << 0xE) | 0xA) | ((s64) M2C_FIELD(arg2, s32 *, 0xC) << 0x18));
     M2C_FIELD(arg0, s16 *, 0xBA) = (s16) (((u16) M2C_FIELD(arg2, s32 *, 0xC) + (u16) M2C_FIELD(arg2, s32 *, 0x14)) * 0x10);
 }

@@ -6,7 +6,7 @@ typedef struct ImesInfo {int active,type,timer,pad;FVec pos;} ImesInfo;
 typedef struct ImesTex {int u,v,w,h;} ImesTex;
 typedef struct ImesQuad {
  unsigned char pad0[0x20];u64 tex0;unsigned char pad28[0x78];
- u64 rgbaq;short u0,v0;int pada4;unsigned short x0,y0;int z0;short u1,v1;int padbc;unsigned short x1,y1;int z1;
+ u64 rgbaq;unsigned short u0,v0;int pada4;unsigned short x0,y0;int z0;unsigned short u1,v1;int padbc;unsigned short x1,y1;int z1;
  unsigned char padc8[8];
 } ImesQuad;
 typedef struct ImesPkt {unsigned char head[0x10];ImesQuad quad[4];} ImesPkt;
@@ -32,9 +32,10 @@ void IMES_DrawInfo(void)
  int iv1[4] __attribute__((aligned(16)));
  FMat rotm,trans,world;
  float w[2];
+ float ofs[2];
  int col[2];
  FVec v;
- float sx,sy,q,f,hw,x1,x2;
+ float q,f,hw,x1,x2,rx,ry;
  int i,j,t;
  ImesInfo *m;
  ImesPkt *pkt;
@@ -42,43 +43,43 @@ void IMES_DrawInfo(void)
  ImesTex *tex;
  int *d;
  GetViewRot(view);
- rot[0]=view[0];rot[3]=1.0f;rot[1]=view[1];rot[2]=0;
+ rx=view[0];ry=view[1];
+ rot[0]=rx;rot[3]=1.0f;rot[1]=ry;rot[2]=0;
  ee_unit_matrix(rotm);
  ee_vu0_rot_matrix_z(rotm,rotm,rot[2]);
- ee_vu0_rot_matrix_x(rotm,rotm,rot[0]);
- ee_vu0_rot_matrix_y(rotm,rotm,rot[1]);
+ ee_vu0_rot_matrix_x(rotm,rotm,rx);
+ ee_vu0_rot_matrix_y(rotm,rotm,ry);
  for(i=0;i<3;i++){
   m=&IMES_InfoMan[i];
   pkt=&IMES_InfoPkt[FRAME][i];
   if(m->active==0)continue;
   t=m->timer;
-  if(t>64)sx=(96-t)*2;else sx=64.0f;
-  if(t>56)sy=(88-t)*2;else sy=64.0f;
+  if(t>64)ofs[0]=(96-t)*2;else ofs[0]=64.0f;
+  if(t>56)ofs[1]=(88-t)*2;else ofs[1]=64.0f;
   if(t<16){col[0]=t*8;col[1]=t*8;}
   else if(t<89){col[1]=128;col[0]=128;}
   else{col[1]=0;col[0]=128;}
   view[0]=m->pos[0];view[1]=m->pos[1];view[2]=m->pos[2];view[3]=m->pos[3];
   sceVu0TransMatrix(trans,rotm,view);
   sceVu0MulMatrix(world,GsWSMATRIX,trans);
-  d=IMES_DispTable[m->type];
-  w[0]=IMES_Tex[d[2]].w;
-  w[1]=IMES_Tex[d[3]].w;
-  hw=((float)IMES_Tex[d[0]].w+(float)IMES_Tex[d[1]].w)*0.5f;
-  x1=-hw+(float)IMES_Tex[d[0]].w;
+  w[0]=IMES_Tex[IMES_DispTable[m->type][2]].w;
+  w[1]=IMES_Tex[IMES_DispTable[m->type][3]].w;
+  hw=((float)IMES_Tex[IMES_DispTable[m->type][0]].w+(float)IMES_Tex[IMES_DispTable[m->type][1]].w)*0.5f;
+  x1=-hw+(float)IMES_Tex[IMES_DispTable[m->type][0]].w;
   x2=hw-w[1];
-  IMES_InfoVert[0][0]=-hw;IMES_InfoVert[0][1]=0.0f-sy;
-  IMES_InfoVert[1][0]=x1;IMES_InfoVert[1][1]=16.0f-sy;
-  IMES_InfoVert[2][0]=x1;IMES_InfoVert[2][1]=0.0f-sy;
-  IMES_InfoVert[3][0]=hw;IMES_InfoVert[3][1]=16.0f-sy;
-  IMES_InfoVert[4][0]=x2-w[0];IMES_InfoVert[4][1]=16.0f-sy;
-  IMES_InfoVert[5][0]=x2;IMES_InfoVert[5][1]=32.0f-sy;
-  IMES_InfoVert[6][0]=x2;IMES_InfoVert[6][1]=16.0f-sy;
-  IMES_InfoVert[7][0]=hw;IMES_InfoVert[7][1]=32.0f-sy;
+  IMES_InfoVert[0][0]=-hw;IMES_InfoVert[0][1]=0.0f-ofs[0];
+  IMES_InfoVert[1][0]=x1;IMES_InfoVert[1][1]=16.0f-ofs[0];
+  IMES_InfoVert[2][0]=x1;IMES_InfoVert[2][1]=0.0f-ofs[0];
+  IMES_InfoVert[3][0]=hw;IMES_InfoVert[3][1]=16.0f-ofs[0];
+  IMES_InfoVert[4][0]=x2-w[0];IMES_InfoVert[4][1]=16.0f-ofs[1];
+  IMES_InfoVert[5][0]=x2;IMES_InfoVert[5][1]=32.0f-ofs[1];
+  IMES_InfoVert[6][0]=x2;IMES_InfoVert[6][1]=16.0f-ofs[1];
+  IMES_InfoVert[7][0]=hw;IMES_InfoVert[7][1]=32.0f-ofs[1];
   if(sceVu0ClipAll(GSPRM_ClipMinv,GSPRM_ClipMaxv,world,IMES_InfoVert[0],2))continue;
   for(j=0;j<4;j++){
    qd=&pkt->quad[j];
    sceVu0ApplyMatrix(v,world,IMES_InfoVert[j*2]);
-   q=ee_div_s(1.0f,v[3]);
+   q=1.0f/v[3];
    sceVu0ScaleVector(v,v,q);
    f=Fog_inf.a+Fog_inf.b*q;
    v[3]=f;
@@ -86,7 +87,7 @@ void IMES_DrawInfo(void)
    v[2]*=0.0625f;v[3]*=0.0625f;
    sceVu0FTOI4Vector(iv0,v);
    sceVu0ApplyMatrix(v,world,IMES_InfoVert[j*2+1]);
-   q=ee_div_s(1.0f,v[3]);
+   q=1.0f/v[3];
    sceVu0ScaleVector(v,v,q);
    f=Fog_inf.a+Fog_inf.b*q;
    v[3]=f;
@@ -97,8 +98,8 @@ void IMES_DrawInfo(void)
    tex=&IMES_Tex[IMES_DispTable[m->type][j]];
    iv0[0]=tex->u;iv0[1]=tex->v;
    iv1[0]=iv0[0]+tex->w;iv1[1]=iv0[1]+tex->h;
-   qd->u0=iv0[0]*16;qd->v0=iv0[1]*16;qd->u1=iv1[0]*16;qd->v1=iv1[1]*16;
-   qd->tex0=(u64)(iv0[0]*16)|((u64)(iv1[1]-1)<<34)|(((iv1[0]-1)<<14)|10)|((u64)iv0[1]<<24);
+   qd->u0=(unsigned short)iv0[0]<<4;qd->v0=(unsigned short)iv0[1]<<4;qd->u1=(unsigned short)iv1[0]<<4;qd->v1=(unsigned short)iv1[1]<<4;
+   qd->tex0=((u64)iv0[0]<<4)|((u64)(iv1[1]-1)<<34)|(((u64)(iv1[0]-1)<<14)|10)|((u64)iv0[1]<<24);
    qd->z0=iv0[2];
    qd->rgbaq=((u64)col[j/2]<<24)|0x100808080ULL;
   }
