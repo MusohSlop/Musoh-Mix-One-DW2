@@ -9,6 +9,21 @@
 #define CU_PI 3.1415927f
 #define CU_2PI 6.2831855f
 
+#define CU_STEP() { \
+    float dx_, dz_; \
+    ee_vsub_xyzw(hit, m->pos, m->prev); \
+    dx_ = hit[0]; \
+    dz_ = hit[2]; \
+    dist = ee_vu0_sqrt(dx_ * dx_ + dz_ * dz_); \
+    if (dist < 1.0f) m->dir = m->coord.angles[0]; \
+    else m->dir = ee_vu0_atan2(dx_, dz_); \
+    if (dist < 12.0f) m->velocity = dist > 4.0f ? dist : 4.0f; \
+    else m->velocity = 12.0f; \
+    if (dist == 0.0f) dist = 1.0f; \
+    m->coord.trans[0] += hit[0] * 20.0f / dist; \
+    m->coord.trans[2] += hit[2] * 20.0f / dist; \
+    set_next_motion(13, m, m->frame); \
+}
 typedef struct CuCoord {
     float angles[4];            /* 0x00 */
     float trans[4];             /* 0x10 */
@@ -263,33 +278,23 @@ void calc_unit_matrix(void)
             if ((gGameMode & 0x12) == 2) goto set_y;
             if (d->mounted == 1) goto set_y;
             if (m->kind >= 128) {
-                if (!(*m->flags & 0x40000)) goto step;
-                if (!(h - m->coord.trans[1] > 100.0f)) goto set_y;
-            } else {
-                if (*m->flags & 0x40000) goto set_y;
-step:
-                if (!(h - (gCharaParam[d->info->charid].height + m->pos[1]) > 30.0f)) goto set_y;
+                if (*m->flags & 0x40000) {
+                    if (h - m->coord.trans[1] > 100.0f) {
+                        CU_STEP();
+                        continue;
+                    }
+                    goto set_y;
+                }
+            } else if (*m->flags & 0x40000) goto set_y;
+            if (h - (gCharaParam[d->info->charid].height + m->pos[1]) > 30.0f) {
                 if (*m->flags & 0x440) {
                     set_motion(*m->flags & 0x1000000 ? 38 : 37, m, -4.0f);
                     continue;
                 }
+                CU_STEP();
+                continue;
             }
-            {
-                float dx, dz;
-                ee_vsub_xyzw(hit, m->pos, m->prev);
-                dx = hit[0];
-                dz = hit[2];
-                dist = ee_vu0_sqrt(dx * dx + dz * dz);
-                if (dist < 1.0f) m->dir = m->coord.angles[0];
-                else m->dir = ee_vu0_atan2(dx, dz);
-                if (dist < 12.0f) m->velocity = dist > 4.0f ? dist : 4.0f;
-                else m->velocity = 12.0f;
-                if (dist == 0.0f) dist = 1.0f;
-                m->coord.trans[0] += hit[0] * 20.0f / dist;
-                m->coord.trans[2] += hit[2] * 20.0f / dist;
-                set_next_motion(13, m, m->frame);
-            }
-            continue;
+            goto set_y;
 set_y:
             m->coord.trans[1] = h;
         }
