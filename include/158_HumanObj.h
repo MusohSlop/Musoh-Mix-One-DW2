@@ -20,6 +20,7 @@ public:
     int field3d0;                       /* 0x3d0 */
     CClothObj *cloth[4];                /* 0x3d4 */
     int clothNum;                       /* 0x3e4 */
+    int pad3e8[2];                      /* sizeof 0x3f0 (new CHumanObj) */
 
     virtual ~CHumanObj();
     CHumanObj(CModelData *body, CModelData *weapon, int material);

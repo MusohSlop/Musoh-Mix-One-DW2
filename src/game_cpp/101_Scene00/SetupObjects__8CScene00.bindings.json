@@ -8,5 +8,10 @@
    "section": ".rodata",
    "offset": 54552
   }
+ },
+ "symbols": {
+  "Trace__FPCce": {
+   "address": "0x2d36b8"
+  }
  }
 }

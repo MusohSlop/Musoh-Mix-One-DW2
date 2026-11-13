@@ -31,11 +31,10 @@ extern const SClothDef s_clothDefs[23];
 void CScene00::SetupObjects()
 {
     int texIndex[57];
-    int i;
     int handler = AddIntcHandler(2, OnHandleVSync, 0);
 
     g_pCurrentArena = g_pArena;
-    for (i = 0; i < 57; i++) {
+    for (int i = 0; i < 57; i++) {
         if (bUseTexture[i]) {
             int size = g_sdfTexInfo[i].size << 11;
 
@@ -46,7 +45,7 @@ void CScene00::SetupObjects()
         }
     }
 
-    for (i = 0; i < 87; i++) {
+    for (int i = 0; i < 87; i++) {
         CModelData *model = 0;
 
         if (bUseModel[i]) {
@@ -61,7 +60,7 @@ void CScene00::SetupObjects()
         CSceneManager::m_modelArray.Add(model);
     }
 
-    for (i = 0; i < 318; i++) {
+    for (int i = 0; i < 318; i++) {
         CMotionData *motion = 0;
 
         if (bUseMotion[i]) {
@@ -85,13 +84,14 @@ void CScene00::SetupObjects()
     case 3: flagTexture = 19; break;
     case 5: flagTexture = 0; break;
     case 4: flagTexture = 2; break;
+    case 0:
     default: flagTexture = 5; break;
     }
     CClothData *flagData = CClothData::CreateFlagData(s_flagDefs.width, s_flagDefs.height,
                                                       s_flagDefs.sizeX, s_flagDefs.sizeY, flagTexture, true);
     m_clothDataArray.Add(flagData);
     Trace("nClothDataNum = %d\n", 22);
-    for (i = 0; i < 22; i++) {
+    for (int i = 0; i < 22; i++) {
         int size = g_sdfUserDataInfo[i].size << 11;
 
         m_clothDataArray.Add(CClothData::CreateFromSDF((UI80 *)g_pCurrentArena, 0));
@@ -99,12 +99,14 @@ void CScene00::SetupObjects()
         Trace("Flag [%d]\n", i);
     }
 
-    for (i = 0; i < 28; i++) {
-        CModelData *model = CSceneManager::m_modelArray[i];
+    for (int i = 0; i < 28; i++) {
+        CModelData *model = CSceneManager::m_modelArray.m_items[i];
 
         if (model) {
-            Trace("[LEADER %d] TexID = %d\n", i, model->info->texture);
-            CHumanObj *leader = new CHumanObj(model, CSceneManager::m_modelArray[31], model->info->texture);
+            SModelInfo *modelInfo = model->info;
+
+            Trace("[LEADER %d] TexID = %d\n", i, modelInfo->texture);
+            CHumanObj *leader = new CHumanObj(model, CSceneManager::m_modelArray[31], modelInfo->texture);
             if (!leader) {
                 Trace("(CBaseScene::Create) Cannot create leader object.\n");
                 return;
@@ -118,7 +120,7 @@ void CScene00::SetupObjects()
     }
     Trace("(CBaseScene::Create) Leader %d ... OK\n", 28);
 
-    for (i = 0; i < 33; i++) {
+    for (int i = 0; i < 33; i++) {
         CModelData *model = CSceneManager::m_modelArray[i <= 6 ? 53 : 54];
 
         if (model) {
@@ -135,7 +137,7 @@ void CScene00::SetupObjects()
         special++;
     int type = rand() % 15;
 
-    for (i = 0; i < 16; i++) {
+    for (int i = 0; i < 16; i++) {
         CModelData *model;
 
         if (info->bAltSoldier)
@@ -181,7 +183,7 @@ void CScene00::SetupObjects()
     flag->position.x = s_flagDefs.pos[0];
     flag->position.y = s_flagDefs.pos[1];
     flag->position.z = s_flagDefs.pos[2];
-    for (i = 1; i < 23; i++) {
+    for (int i = 1; i < 23; i++) {
         const SClothDef *def = &s_clothDefs[i];
 
         if (bUseModel[def->leader] && def->cloth < 23) {
@@ -204,7 +206,7 @@ void CScene00::SetupObjects()
     short height = texture->height;
     CSprite *sprite = new CSprite(0.0f + g_pDisplayInfo->offsetX, 0.0f + g_pDisplayInfo->offsetY, 640.0f, 224.0f);
 
-    for (i = 0; i < 2; i++) {
+    for (int i = 0; i < 2; i++) {
         CSprite::SSpritePacket *packet = &sprite->m_packet[i];
         SColor color = { 128, 128, 128, 127 };
         unsigned char *c = &color.r;
@@ -243,7 +245,7 @@ void CScene00::SetupObjects()
     }
     FlushCache(0);
     sceGsSyncPath(0, 0);
-    for (i = 31; i < 53; i++) {
+    for (int i = 31; i < 53; i++) {
         CSceneManager::m_pTexManager->FixTexture(texIndex[MODEL2FTX_TABLE[i]]);
         FlushCache(0);
         sceGsSyncPath(0, 0);
