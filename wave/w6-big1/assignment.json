@@ -1,0 +1,697 @@
+{
+ "wave": 5,
+ "agent": "g1",
+ "lever": "file completion: nonmatching lowest score first (diff.py + permuter + profile matrix), then todo smallest first; m2c drafts for todo",
+ "tu_dirs": [
+  "004_view",
+  "044_kanji",
+  "101_Scene00",
+  "135_OpeningManager",
+  "166_CoreShader",
+  "042_maindata",
+  "010_motion",
+  "008_mdlview",
+  "032_fobcon",
+  "033_locus",
+  "168_SceneManager",
+  "159_PlaneObj2",
+  "158_HumanObj",
+  "018_stagechk",
+  "155_HorseObj",
+  "178_ModelObj",
+  "153_SpriteManager"
+ ],
+ "remaining_bytes": 82768,
+ "nonmatching": [
+  {
+   "symbol": "CreateFromSDF__13CSceneManagerPUI80",
+   "address": "0x2f19a8",
+   "size": 108,
+   "tu": "168_SceneManager.cpp",
+   "score": 2,
+   "unit": "src/game_cpp/168_SceneManager/CreateFromSDF__13CSceneManagerPUI80"
+  },
+  {
+   "symbol": "_GLOBAL_$I$s_flagDefs",
+   "address": "0x2ebb50",
+   "size": 204,
+   "tu": "153_SpriteManager.h",
+   "score": 2,
+   "unit": "src/game_cpp/153_SpriteManager/_GLOBAL_$I$s_flagDefs"
+  },
+  {
+   "symbol": "Update__9CHorseObj",
+   "address": "0x2ec338",
+   "size": 604,
+   "tu": "155_HorseObj.cpp",
+   "score": 3,
+   "unit": "src/game_cpp/155_HorseObj/Update__9CHorseObj"
+  },
+  {
+   "symbol": "OnHandleVSync__Fi",
+   "address": "0x2cfd18",
+   "size": 412,
+   "tu": "101_Scene00.cpp",
+   "score": 4,
+   "unit": "src/game_cpp/101_Scene00/OnHandleVSync__Fi"
+  },
+  {
+   "symbol": "interpolate_motion",
+   "address": "0x2130a0",
+   "size": 224,
+   "tu": "010_motion.c",
+   "score": 4,
+   "unit": "src/game_c/010_motion/interpolate_motion"
+  },
+  {
+   "symbol": "CalcLineMinMax",
+   "address": "0x248a98",
+   "size": 276,
+   "tu": "032_fobcon.c",
+   "score": 4,
+   "unit": "src/game_c/032_fobcon/CalcLineMinMax"
+  },
+  {
+   "symbol": "PlayBackDataOfView",
+   "address": "0x202168",
+   "size": 312,
+   "tu": "004_view.c",
+   "score": 8,
+   "unit": "src/game_c/004_view/PlayBackDataOfView"
+  },
+  {
+   "symbol": "make_approx_func",
+   "address": "0x2499d0",
+   "size": 416,
+   "tu": "033_locus.c",
+   "score": 8,
+   "unit": "src/game_c/033_locus/make_approx_func"
+  },
+  {
+   "symbol": "KPutsSeatXYWHT",
+   "address": "0x25ffb0",
+   "size": 156,
+   "tu": "044_kanji.c",
+   "score": 13,
+   "unit": "src/game_c/044_kanji/KPutsSeatXYWHT"
+  },
+  {
+   "symbol": "init_maindata_for_algo",
+   "address": "0x256a48",
+   "size": 208,
+   "tu": "042_maindata.c",
+   "score": 19,
+   "unit": "src/game_c/042_maindata/init_maindata_for_algo"
+  },
+  {
+   "symbol": "LinkLineList",
+   "address": "0x2496e0",
+   "size": 72,
+   "tu": "032_fobcon.c",
+   "score": 21,
+   "unit": "src/game_c/032_fobcon/LinkLineList"
+  },
+  {
+   "symbol": "LinkULineList",
+   "address": "0x2498a0",
+   "size": 72,
+   "tu": "032_fobcon.c",
+   "score": 21,
+   "unit": "src/game_c/032_fobcon/LinkULineList"
+  },
+  {
+   "symbol": "ApplyLight__16_GLOBAL_$N$g_padv",
+   "address": "0x2e1af0",
+   "size": 548,
+   "tu": "135_OpeningManager.cpp",
+   "score": 24,
+   "unit": "src/game_cpp/135_OpeningManager/ApplyLight__16_GLOBAL_$N$g_padv"
+  },
+  {
+   "symbol": "KPutsSeatColor",
+   "address": "0x25c018",
+   "size": 312,
+   "tu": "044_kanji.c",
+   "score": 26,
+   "unit": "src/game_c/044_kanji/KPutsSeatColor"
+  },
+  {
+   "symbol": "ColliSetTransparent",
+   "address": "0x2022a0",
+   "size": 408,
+   "tu": "004_view.c",
+   "score": 28,
+   "unit": "src/game_c/004_view/ColliSetTransparent"
+  },
+  {
+   "symbol": "RunOpening",
+   "address": "0x2e23d8",
+   "size": 1320,
+   "tu": "135_OpeningManager.cpp",
+   "score": 30,
+   "unit": "src/game_cpp/135_OpeningManager/RunOpening"
+  },
+  {
+   "symbol": "SetMotion__13CBaseModelObjP11CMotionDataii",
+   "address": "0x2f6df0",
+   "size": 372,
+   "tu": "178_ModelObj.h",
+   "score": 31,
+   "unit": "src/game_cpp/178_ModelObj/SetMotion__13CBaseModelObjP11CMotionDataii"
+  },
+  {
+   "symbol": "init_army_data",
+   "address": "0x256078",
+   "size": 432,
+   "tu": "042_maindata.c",
+   "score": 42,
+   "unit": "src/game_c/042_maindata/init_army_data"
+  },
+  {
+   "symbol": "run_frame_motion",
+   "address": "0x212838",
+   "size": 384,
+   "tu": "010_motion.c",
+   "score": 44,
+   "unit": "src/game_c/010_motion/run_frame_motion"
+  },
+  {
+   "symbol": "SetRootMotion",
+   "address": "0x212ef8",
+   "size": 368,
+   "tu": "010_motion.c",
+   "score": 44,
+   "unit": "src/game_c/010_motion/SetRootMotion"
+  },
+  {
+   "symbol": "KPutsSPControlMove",
+   "address": "0x2599a8",
+   "size": 340,
+   "tu": "044_kanji.c",
+   "score": 48,
+   "unit": "src/game_c/044_kanji/KPutsSPControlMove"
+  },
+  {
+   "symbol": "calc_army_morale_for_dead_unit",
+   "address": "0x2563e8",
+   "size": 212,
+   "tu": "042_maindata.c",
+   "score": 49,
+   "unit": "src/game_c/042_maindata/calc_army_morale_for_dead_unit"
+  },
+  {
+   "symbol": "RunFaceMotion",
+   "address": "0x2129b8",
+   "size": 516,
+   "tu": "010_motion.c",
+   "score": 59,
+   "unit": "src/game_c/010_motion/RunFaceMotion"
+  },
+  {
+   "symbol": "SetViewOfRambu_Spot",
+   "address": "0x207b30",
+   "size": 1048,
+   "tu": "004_view.c",
+   "score": 60,
+   "unit": "src/game_c/004_view/SetViewOfRambu_Spot"
+  },
+  {
+   "symbol": "InitTraceData",
+   "address": "0x249b70",
+   "size": 332,
+   "tu": "033_locus.c",
+   "score": 67,
+   "unit": "src/game_c/033_locus/InitTraceData"
+  },
+  {
+   "symbol": "set_pc_save_data",
+   "address": "0x258560",
+   "size": 136,
+   "tu": "042_maindata.c",
+   "score": 73,
+   "unit": "src/game_c/042_maindata/set_pc_save_data"
+  },
+  {
+   "symbol": "run_motion",
+   "address": "0x212bc0",
+   "size": 460,
+   "tu": "010_motion.c",
+   "score": 81,
+   "unit": "src/game_c/010_motion/run_motion"
+  },
+  {
+   "symbol": "KPutsStandard",
+   "address": "0x25dbb8",
+   "size": 148,
+   "tu": "044_kanji.c",
+   "score": 92,
+   "unit": "src/game_c/044_kanji/KPutsStandard"
+  },
+  {
+   "symbol": "SetLine",
+   "address": "0x248460",
+   "size": 572,
+   "tu": "032_fobcon.c",
+   "score": 96,
+   "unit": "src/game_c/032_fobcon/SetLine"
+  },
+  {
+   "symbol": "get_rand_army",
+   "address": "0x256b18",
+   "size": 424,
+   "tu": "042_maindata.c",
+   "score": 101,
+   "unit": "src/game_c/042_maindata/get_rand_army"
+  },
+  {
+   "symbol": "SetLineHeader",
+   "address": "0x2486a0",
+   "size": 356,
+   "tu": "032_fobcon.c",
+   "score": 101,
+   "unit": "src/game_c/032_fobcon/SetLineHeader"
+  },
+  {
+   "symbol": "get_can_use_demo",
+   "address": "0x257970",
+   "size": 664,
+   "tu": "042_maindata.c",
+   "score": 126,
+   "unit": "src/game_c/042_maindata/get_can_use_demo"
+  },
+  {
+   "symbol": "SetFobject",
+   "address": "0x2480e0",
+   "size": 628,
+   "tu": "032_fobcon.c",
+   "score": 141,
+   "unit": "src/game_c/032_fobcon/SetFobject"
+  },
+  {
+   "symbol": "KPutsStrLen",
+   "address": "0x25fb00",
+   "size": 224,
+   "tu": "044_kanji.c",
+   "score": 146,
+   "unit": "src/game_c/044_kanji/KPutsStrLen"
+  },
+  {
+   "symbol": "KPutsSPControlExtFade",
+   "address": "0x25a200",
+   "size": 476,
+   "tu": "044_kanji.c",
+   "score": 151,
+   "unit": "src/game_c/044_kanji/KPutsSPControlExtFade"
+  },
+  {
+   "symbol": "SetRowColumn__11CPlaneData2iiff",
+   "address": "0x2edc10",
+   "size": 520,
+   "tu": "159_PlaneObj2.cpp",
+   "score": 154,
+   "unit": "src/game_cpp/159_PlaneObj2/SetRowColumn__11CPlaneData2iiff"
+  },
+  {
+   "symbol": "GetRootTrans",
+   "address": "0x212d90",
+   "size": 356,
+   "tu": "010_motion.c",
+   "score": 158,
+   "unit": "src/game_c/010_motion/GetRootTrans"
+  },
+  {
+   "symbol": "SetULine",
+   "address": "0x248cd0",
+   "size": 816,
+   "tu": "032_fobcon.c",
+   "score": 184,
+   "unit": "src/game_c/032_fobcon/SetULine"
+  },
+  {
+   "symbol": "KPutsSPControlLoop",
+   "address": "0x259f18",
+   "size": 392,
+   "tu": "044_kanji.c",
+   "score": 211,
+   "unit": "src/game_c/044_kanji/KPutsSPControlLoop"
+  },
+  {
+   "symbol": "change_to_army_morale",
+   "address": "0x256228",
+   "size": 376,
+   "tu": "042_maindata.c",
+   "score": 212,
+   "unit": "src/game_c/042_maindata/change_to_army_morale"
+  },
+  {
+   "symbol": "InitGraphics__16_GLOBAL_$N$g_padbib",
+   "address": "0x2e2068",
+   "size": 876,
+   "tu": "135_OpeningManager.cpp",
+   "score": 234,
+   "unit": "src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib"
+  },
+  {
+   "symbol": "KPutsClearL2L",
+   "address": "0x25d3b8",
+   "size": 416,
+   "tu": "044_kanji.c",
+   "score": 268,
+   "unit": "src/game_c/044_kanji/KPutsClearL2L"
+  },
+  {
+   "symbol": "SetLightMotion__13CSceneManagerP11CMotionDatai",
+   "address": "0x2f2148",
+   "size": 516,
+   "tu": "168_SceneManager.cpp",
+   "score": 269,
+   "unit": "src/game_cpp/168_SceneManager/SetLightMotion__13CSceneManagerP11CMotionDatai"
+  },
+  {
+   "symbol": "load_start_player_data",
+   "address": "0x255d48",
+   "size": 600,
+   "tu": "042_maindata.c",
+   "score": 295,
+   "unit": "src/game_c/042_maindata/load_start_player_data"
+  },
+  {
+   "symbol": "KPutsR2L",
+   "address": "0x25d7c8",
+   "size": 500,
+   "tu": "044_kanji.c",
+   "score": 302,
+   "unit": "src/game_c/044_kanji/KPutsR2L"
+  },
+  {
+   "symbol": "KPutsSPControlMove2",
+   "address": "0x259b00",
+   "size": 408,
+   "tu": "044_kanji.c",
+   "score": 310,
+   "unit": "src/game_c/044_kanji/KPutsSPControlMove2"
+  },
+  {
+   "symbol": "SetWeaponLocus",
+   "address": "0x24a5a0",
+   "size": 760,
+   "tu": "033_locus.c",
+   "score": 311,
+   "unit": "src/game_c/033_locus/SetWeaponLocus"
+  },
+  {
+   "symbol": "KPutsVifcodeSort",
+   "address": "0x25c428",
+   "size": 748,
+   "tu": "044_kanji.c",
+   "score": 316,
+   "unit": "src/game_c/044_kanji/KPutsVifcodeSort"
+  },
+  {
+   "symbol": "KanjiLoadUV",
+   "address": "0x25ec80",
+   "size": 444,
+   "tu": "044_kanji.c",
+   "score": 329,
+   "unit": "src/game_c/044_kanji/KanjiLoadUV"
+  },
+  {
+   "symbol": "KPutsSPControlLeftFade",
+   "address": "0x25a5b0",
+   "size": 528,
+   "tu": "044_kanji.c",
+   "score": 352,
+   "unit": "src/game_c/044_kanji/KPutsSPControlLeftFade"
+  },
+  {
+   "symbol": "RenderSceneSetup__13CSceneManagerPUi",
+   "address": "0x2f1ce8",
+   "size": 496,
+   "tu": "168_SceneManager.cpp",
+   "score": 379,
+   "unit": "src/game_cpp/168_SceneManager/RenderSceneSetup__13CSceneManagerPUi"
+  },
+  {
+   "symbol": "DisplayDebugInfo__16_GLOBAL_$N$g_padv",
+   "address": "0x2e1250",
+   "size": 2020,
+   "tu": "135_OpeningManager.cpp",
+   "score": 429,
+   "unit": "src/game_cpp/135_OpeningManager/DisplayDebugInfo__16_GLOBAL_$N$g_padv"
+  },
+  {
+   "symbol": "CreateLoadingRange__Fv",
+   "address": "0x2cfeb8",
+   "size": 504,
+   "tu": "101_Scene00.cpp",
+   "score": 444,
+   "unit": "src/game_cpp/101_Scene00/CreateLoadingRange__Fv"
+  },
+  {
+   "symbol": "KPutsLoop",
+   "address": "0x25d558",
+   "size": 624,
+   "tu": "044_kanji.c",
+   "score": 461,
+   "unit": "src/game_c/044_kanji/KPutsLoop"
+  },
+  {
+   "symbol": "KPutsLoopPlConvert",
+   "address": "0x25acb0",
+   "size": 652,
+   "tu": "044_kanji.c",
+   "score": 469,
+   "unit": "src/game_c/044_kanji/KPutsLoopPlConvert"
+  },
+  {
+   "symbol": "get_height2",
+   "address": "0x225d10",
+   "size": 792,
+   "tu": "018_stagechk.c",
+   "score": 481,
+   "unit": "src/game_c/018_stagechk/get_height2"
+  },
+  {
+   "symbol": "Create__13CSceneManagerss",
+   "address": "0x2f13e0",
+   "size": 1028,
+   "tu": "168_SceneManager.cpp",
+   "score": 534,
+   "unit": "src/game_cpp/168_SceneManager/Create__13CSceneManagerss"
+  },
+  {
+   "symbol": "army_data_calc",
+   "address": "0x2564c0",
+   "size": 1256,
+   "tu": "042_maindata.c",
+   "score": 552,
+   "unit": "src/game_c/042_maindata/army_data_calc"
+  },
+  {
+   "symbol": "KPutsSeatSub",
+   "address": "0x25c150",
+   "size": 728,
+   "tu": "044_kanji.c",
+   "score": 555,
+   "unit": "src/game_c/044_kanji/KPutsSeatSub"
+  },
+  {
+   "symbol": "check_can_use_charactor",
+   "address": "0x2574e0",
+   "size": 904,
+   "tu": "042_maindata.c",
+   "score": 638,
+   "unit": "src/game_c/042_maindata/check_can_use_charactor"
+  },
+  {
+   "symbol": "KMakeSp",
+   "address": "0x25b448",
+   "size": 840,
+   "tu": "044_kanji.c",
+   "score": 664,
+   "unit": "src/game_c/044_kanji/KMakeSp"
+  },
+  {
+   "symbol": "InitLocusData",
+   "address": "0x249cc0",
+   "size": 1036,
+   "tu": "033_locus.c",
+   "score": 767,
+   "unit": "src/game_c/033_locus/InitLocusData"
+  },
+  {
+   "symbol": "set_effects",
+   "address": "0x20f548",
+   "size": 1596,
+   "tu": "008_mdlview.c",
+   "score": 875,
+   "unit": "src/game_c/008_mdlview/set_effects"
+  },
+  {
+   "symbol": "KPutsMain",
+   "address": "0x25ba88",
+   "size": 1420,
+   "tu": "044_kanji.c",
+   "score": 878,
+   "unit": "src/game_c/044_kanji/KPutsMain"
+  },
+  {
+   "symbol": "draw_model_vu1",
+   "address": "0x20ed40",
+   "size": 1356,
+   "tu": "008_mdlview.c",
+   "score": 881,
+   "unit": "src/game_c/008_mdlview/draw_model_vu1"
+  },
+  {
+   "symbol": "set_interpolate_motion",
+   "address": "0x2121e8",
+   "size": 1612,
+   "tu": "010_motion.c",
+   "score": 990,
+   "unit": "src/game_c/010_motion/set_interpolate_motion"
+  },
+  {
+   "symbol": "RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData",
+   "address": "0x2efd08",
+   "size": 1204,
+   "tu": "166_CoreShader.cpp",
+   "score": 1009,
+   "unit": "src/game_cpp/166_CoreShader/RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData"
+  },
+  {
+   "symbol": "ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet",
+   "address": "0x2ef830",
+   "size": 1236,
+   "tu": "166_CoreShader.cpp",
+   "score": 1139,
+   "unit": "src/game_cpp/166_CoreShader/ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet"
+  },
+  {
+   "symbol": "_GLOBAL_$I$g_pad",
+   "address": "0x2e4198",
+   "size": 1488,
+   "tu": "135_OpeningManager.cpp",
+   "score": 1215,
+   "unit": "src/game_cpp/135_OpeningManager/_GLOBAL_$I$g_pad"
+  },
+  {
+   "symbol": "AddChunkFixObj__2CSPUiP12CFixModelObjPQ210CModelData9SPrimDatai",
+   "address": "0x2f0a10",
+   "size": 968,
+   "tu": "166_CoreShader.cpp",
+   "score": 1300,
+   "unit": "src/game_cpp/166_CoreShader/AddChunkFixObj__2CSPUiP12CFixModelObjPQ210CModelData9SPrimDatai"
+  },
+  {
+   "symbol": "KPrintf",
+   "address": "0x25c8a8",
+   "size": 1772,
+   "tu": "044_kanji.c",
+   "score": 1667,
+   "unit": "src/game_c/044_kanji/KPrintf"
+  },
+  {
+   "symbol": "SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi",
+   "address": "0x2e36b8",
+   "size": 2124,
+   "tu": "135_OpeningManager.cpp",
+   "score": 1691,
+   "unit": "src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi"
+  },
+  {
+   "symbol": "KPutsVifTrans",
+   "address": "0x25e358",
+   "size": 1856,
+   "tu": "044_kanji.c",
+   "score": 1833,
+   "unit": "src/game_c/044_kanji/KPutsVifTrans"
+  },
+  {
+   "symbol": "RenderTriangle3__2CSPUiPQ210CModelData9SPrimData",
+   "address": "0x2f01c0",
+   "size": 2120,
+   "tu": "166_CoreShader.cpp",
+   "score": 2177,
+   "unit": "src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData"
+  },
+  {
+   "symbol": "SelectUseData__FRC13_SOpeningInfo",
+   "address": "0x2d00b0",
+   "size": 4004,
+   "tu": "101_Scene00.cpp",
+   "score": 3061,
+   "unit": "src/game_cpp/101_Scene00/SelectUseData__FRC13_SOpeningInfo"
+  },
+  {
+   "symbol": "SetupObjects__8CScene00",
+   "address": "0x2d10f8",
+   "size": 6828,
+   "tu": "101_Scene00.cpp",
+   "score": 7092,
+   "unit": "src/game_cpp/101_Scene00/SetupObjects__8CScene00"
+  }
+ ],
+ "todo": [
+  {
+   "symbol": "MoveRearOfTarget",
+   "address": "0x209b40",
+   "size": 644,
+   "tu": "004_view.c"
+  },
+  {
+   "symbol": "DeadOfView_Target",
+   "address": "0x206eb8",
+   "size": 732,
+   "tu": "004_view.c"
+  },
+  {
+   "symbol": "SetViewOneShot",
+   "address": "0x207430",
+   "size": 796,
+   "tu": "004_view.c"
+  },
+  {
+   "symbol": "CheckColliOfView",
+   "address": "0x203608",
+   "size": 1132,
+   "tu": "004_view.c"
+  },
+  {
+   "symbol": "LevelContOfView",
+   "address": "0x203180",
+   "size": 1140,
+   "tu": "004_view.c"
+  },
+  {
+   "symbol": "AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager",
+   "address": "0x2ede60",
+   "size": 1232,
+   "tu": "159_PlaneObj2.cpp"
+  },
+  {
+   "symbol": "SetView",
+   "address": "0x2024e8",
+   "size": 1468,
+   "tu": "004_view.c"
+  },
+  {
+   "symbol": "__9CHumanObjP10CModelDataT1i",
+   "address": "0x2ed390",
+   "size": 1676,
+   "tu": "158_HumanObj.h"
+  },
+  {
+   "symbol": "ShiftOfView",
+   "address": "0x203e90",
+   "size": 3504,
+   "tu": "004_view.c"
+  },
+  {
+   "symbol": "ChaseOfView",
+   "address": "0x204c40",
+   "size": 7980,
+   "tu": "004_view.c"
+  }
+ ]
+}
