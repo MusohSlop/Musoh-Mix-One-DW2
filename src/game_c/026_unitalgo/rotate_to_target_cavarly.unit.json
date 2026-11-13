@@ -1,0 +1,3 @@
+{"compile": ["--small-data","8","--compiler-version","2.9-ee-991111-01","--assembler-version","2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/026_unitalgo/rotate_to_target_cavarly.bindings.json",
+ "functions": ["0x233f50"], "tier": "exact-macro", "state": "nonmatching", "score": 16,
+ "note": "toolchain: original has li.s literal loads in the delay slots of two unconditional b (as the 2.10-ee-001003-1 assembler does) but also the c.cond/bc1f hazard NOPs that 2.10 drops (score 20 with 2.10). No available assembler does both. Source from SDK-assisted rotate_cavalry_mid.c."}

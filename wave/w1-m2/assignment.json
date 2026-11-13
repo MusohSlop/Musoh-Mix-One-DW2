@@ -1,0 +1,179 @@
+{
+ "wave": 1,
+ "agent": "m2",
+ "lever": "macro unlock: every VU/COP2 sequence in these functions is covered by include/ee_macros.h (config/cop2_census.json fully_covered=true)",
+ "tus": [
+  "026_unitalgo.c",
+  "016_comalgo.c",
+  "047_option.c",
+  "079_crystal.c",
+  "045_msnd.c",
+  "030_gobcon.c",
+  "040_cobcon.c",
+  "019_stage2.c"
+ ],
+ "functions": [
+  {
+   "address": "0x2322a0",
+   "name": "rotate_direction_unit",
+   "size": 436,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x233bb8",
+   "name": "check_contact_unit",
+   "size": 920,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x233f50",
+   "name": "rotate_to_target_cavarly",
+   "size": 604,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x2361d0",
+   "name": "battle_algo_unit_cavarly",
+   "size": 1596,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x236e80",
+   "name": "leader_algo_normal_unit",
+   "size": 1540,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x237488",
+   "name": "leader_algo_spart_move_normal_unit",
+   "size": 1244,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x237968",
+   "name": "leader_algo_attack_unit",
+   "size": 856,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x237cc0",
+   "name": "common_algo_battle1_unit",
+   "size": 1232,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x238190",
+   "name": "common_algo_battle2_unit",
+   "size": 1440,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x238730",
+   "name": "leader_algo_retreat_unit",
+   "size": 972,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x238b00",
+   "name": "leader_algo_evacuate_unit",
+   "size": 792,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x238e18",
+   "name": "leader_change",
+   "size": 604,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x23a168",
+   "name": "player_algo_manual",
+   "size": 912,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "address": "0x2180e8",
+   "name": "search_target_point",
+   "size": 488,
+   "tu": "016_comalgo.c"
+  },
+  {
+   "address": "0x218508",
+   "name": "get_target_unit",
+   "size": 1284,
+   "tu": "016_comalgo.c"
+  },
+  {
+   "address": "0x2192c0",
+   "name": "get_shortest_root",
+   "size": 1424,
+   "tu": "016_comalgo.c"
+  },
+  {
+   "address": "0x21d2d0",
+   "name": "set_to_unit_group",
+   "size": 2664,
+   "tu": "016_comalgo.c"
+  },
+  {
+   "address": "0x279638",
+   "name": "OCommandMsgOnOff",
+   "size": 3588,
+   "tu": "047_option.c"
+  },
+  {
+   "address": "0x2c4db0",
+   "name": "CRYSTAL_MakeCubePacket",
+   "size": 1616,
+   "tu": "079_crystal.c"
+  },
+  {
+   "address": "0x2c5840",
+   "name": "CRYSTAL_Init",
+   "size": 556,
+   "tu": "079_crystal.c"
+  },
+  {
+   "address": "0x2c5a70",
+   "name": "CRYSTAL_Draw",
+   "size": 724,
+   "tu": "079_crystal.c"
+  },
+  {
+   "address": "0x261668",
+   "name": "msSeOn3DEnv",
+   "size": 600,
+   "tu": "045_msnd.c"
+  },
+  {
+   "address": "0x2618c0",
+   "name": "msSePointEnv",
+   "size": 1428,
+   "tu": "045_msnd.c"
+  },
+  {
+   "address": "0x247090",
+   "name": "OpenGobjectFile",
+   "size": 1784,
+   "tu": "030_gobcon.c"
+  },
+  {
+   "address": "0x2542e0",
+   "name": "SetCobjPoly",
+   "size": 792,
+   "tu": "040_cobcon.c"
+  },
+  {
+   "address": "0x254840",
+   "name": "UpdateCobj",
+   "size": 568,
+   "tu": "040_cobcon.c"
+  },
+  {
+   "address": "0x226490",
+   "name": "anim_move_vertex_main",
+   "size": 724,
+   "tu": "019_stage2.c"
+  }
+ ]
+}
