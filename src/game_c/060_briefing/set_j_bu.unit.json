@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 185,
  "blocker": "regalloc: original spills leader/unit/counters to the stack (sw 0(sp), lw 4(sp)) and keeps different s-registers; legacy E247 draft, 1044/1028 B",
- "note": "wave6/big2d: leader search written in place (shared i/leader) 216->185"
+ "note": "wave6/big2d: leader search written in place (shared i/leader) 216->185; wave6/big2e tried: count/j declared in an inner block (185/210). Spill slots: original 0 leader, 4 unit, 8 side*20400, 12 i+1, 16 count, 20 side*4 (reload puts count in s2); ours 0,4,8 count,12 20400,16 side*4,20 i+1"
 }
