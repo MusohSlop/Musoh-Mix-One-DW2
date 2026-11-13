@@ -38,7 +38,7 @@ void SMES_InitMess(void)
 {
     int i, j;
     SMesPacket *p;
-    TilePacket *tile;
+    TilePacket *tile, *hide;
     SprtPacket *sprt;
 
     change_gulbufdata(1);
@@ -49,10 +49,11 @@ void SMES_InitMess(void)
     for (i = 0; i < 2; i++) {
         p = &SMMesPkt[i];
         GSPRM_InitVif1Code(p, 81);
+        hide = p->hide;
         tile = &p->base;
         GSPRM_InitTilePacket(tile, SMES_BaseXY, 0xffff, SMES_BaseWH, SMES_BaseCol);
         *(u64 *)&tile->data[48] = SMES_ALPHA(0x44);
-        for (j = 0, tile = p->hide; j < 2; j++, tile++) {
+        for (j = 0, tile = hide; j < 2; j++, tile++) {
             GSPRM_InitTilePacket(tile, SMES_HideXY[j], 0xffff, SMES_HideWH, SMES_HideCol);
             *(u64 *)&tile->data[48] = SMES_ALPHA(0x42);
         }
