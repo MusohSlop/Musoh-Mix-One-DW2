@@ -115,6 +115,14 @@ progress.json `reconstructed_toolchain`.
   done; do not rewrite them. Work only on state `nonmatching` or `todo`. Units committed after the last root verify are
   not yet in the ledger; their sidecar `state` is then the reference.
 
+- (wave 6, big4e/big6e/big7e) Screen coordinates stored to short fields: `(gScreenY + y / gResV_div) << 4`, not `* 16`
+  (the volatile globals then load early, lhu without casts). Where the original reuses one register on disjoint paths,
+  use one function-scope variable. Repeated sequences as inline helpers with parameters give the original's copy
+  registers. Repeat `&x->field` at each use instead of caching it. Using the parameter itself as a loop variable
+  changes gcse's hash-table size and thus PRE register creation order (allocation tie-breaks). RTL dumps:
+  `--flag=-dlg` (lreg/greg "preferences") explain register choices; `--flag=-da` dumps every pass.
+- (wave 6) Units with diff score <= 5 are owned by the near-miss analyst (NM1) until it reports.
+
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
 - Per-TU shared header: `include/<tu>.h` (e.g. `include/004_view.h`) for structs/externs of that file. Only the owner of that TU edits it.
