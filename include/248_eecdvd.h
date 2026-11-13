@@ -12,7 +12,10 @@
    sceCdBreak/GetDiskType/GetError/Seek/Standby/Stop/Pause/TrayReq, cd_callback, _Cdvd_cbLoop and cmd_sem_init match and
    every earlier exact unit still matches. Remaining gap: ncmd_prechk/scmd_prechk also contain the noreorder short loop,
    which 2.10 rejects ("problematic short loop") and only the 991111 family pads -- same assembler-combination gap as
-   370_sifrpc sceSifSetRpcQueue.
+   370_sifrpc sceSifSetRpcQueue (and 368 kputchar). Units whose semid loads all follow a label or a filled slot
+   (sceCdInit, sceCdDiskReady, sceCdSearchFile) build with 991111a, since there gas 2.10 would not move them either.
+   Strings: each function's literals sit in its own run of the original .rodata; a literal shared with an earlier
+   function ("cdread end\n", first emitted by sceCdRead) is a section-attributed array bound to that address.
    volatile evidence: ncmd_semid, cb_semid and sceCdCbfunc_number are read by cd_callback, the sceSifCallRpc end function
    (interrupt context, iSignalSema), cb_semid/sceCdCbfunc_number also by the _Cdvd_cbLoop thread (route A/A2).
    scmd_semid has no async access in .text; its evidence is route-B-like: the original leaves its loads out of the

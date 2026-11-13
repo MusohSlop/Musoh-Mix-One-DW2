@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 8,
- "blocker": "TX FIFO store in return delay slot in original (volatile store not moved by ours; plain store scores 10)"
+ "blocker": "assembler-combination gap: the volatile TX-FIFO sb sits in the jr slot (gas 2.10 swap of a volatile store) while the SIO_ISR poll is a noreorder short loop padded by the 991111 family (2.10 rejects it); same gap as ncmd_prechk/sceSifSetRpcQueue"
 }
