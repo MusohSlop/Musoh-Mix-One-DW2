@@ -40,7 +40,7 @@ class CDiagonalHalfProjectionMatrix3N {
 public:
     SDegree *data, *last;
     int count;
-    void SetFreedom(int i, int freedom) { data[i].freedom = freedom; }
+    void SetFreedom(int i, int freedom) { SDegree &d = data[i]; d.freedom = freedom; }
     void Set(int i, const CVector &direction, int freedom)
     {
         SDegree &d = data[i];
