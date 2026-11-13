@@ -1,0 +1,69 @@
+#include "042_maindata.h"
+
+extern unsigned char demo_use_stage_table[8];
+extern unsigned char demo_use_pc_stage[][10];
+extern unsigned char demo_use_pc_table[][10];
+extern unsigned char char_homeland[];
+extern unsigned char stage_homeland[][6];
+extern int calc_reset_stage_demo_table(void);
+extern void srand(unsigned int seed);
+
+void get_can_use_demo(int *character, int *stage_out, int *homeland)
+{
+    int i, n, pick, stage, count, num, home;
+    unsigned char chara;
+
+    chara = 0;
+    stage = 0;
+    srand(*(int *)0x10000800);
+    count = calc_reset_stage_demo_table();
+    pick = 0;
+    if (count > 0) {
+        pick = rand() % count;
+    }
+    n = 0;
+    for (i = 0; i < 8; i++) {
+        if (!demo_use_stage_table[i]) {
+            if (n == pick) {
+                stage = i;
+                demo_use_stage_table[i] = 1;
+                break;
+            }
+            n++;
+        }
+    }
+    count = 0;
+    for (i = 0; i < demo_use_pc_stage[stage][0]; i++) {
+        if (!demo_use_pc_table[stage][i]) {
+            count++;
+        }
+    }
+    if (count == 0) {
+        for (i = 0; i < demo_use_pc_stage[stage][0]; i++) {
+            demo_use_pc_table[stage][i] = 0;
+            count++;
+        }
+    }
+    pick = 0;
+    if (count > 0) {
+        pick = rand() % count;
+    }
+    n = 0;
+    num = demo_use_pc_stage[stage][0];
+    for (i = 0; i < num; i++) {
+        if (!demo_use_pc_table[stage][i] && i != 4) {
+            n++;
+            if (n == pick) {
+                demo_use_pc_table[stage][i] = 1;
+                chara = demo_use_pc_stage[stage][i + 1];
+            }
+        }
+    }
+    home = stage_homeland[stage][char_homeland[chara]];
+    *character = chara;
+    *stage_out = stage;
+    if (home == 2) {
+        home = 0;
+    }
+    *homeland = home;
+}
