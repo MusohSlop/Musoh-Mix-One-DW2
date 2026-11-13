@@ -96,7 +96,10 @@ void get_replaydata(int frame){
   }
  }
  CopyReplayStars(2,4);
- CopyReplayRows(0,2);
+ for(side=0;side<2;++side){
+  int index;
+  for(index=0;index<cl0buf->counts[side];++index)cl0buf->direction[side+2][index]=cl0buf->direction[side][index];
+ }
  get_replaydata1(frame+1,0);
  CopyReplayCode(0,2);
  get_replaydata1(frame,1);

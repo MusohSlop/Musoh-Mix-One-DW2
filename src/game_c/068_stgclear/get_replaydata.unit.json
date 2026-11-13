@@ -16,6 +16,6 @@
  "functions": [
   "0x2b8c80"
  ],
- "score": 1149,
+ "score": 1137,
  "blocker": "copy loops read cl0buf directly (gcse turns the loads into copies, address not hoisted as in the original); frame==0 record loop register pressure/spills differ"
 }
