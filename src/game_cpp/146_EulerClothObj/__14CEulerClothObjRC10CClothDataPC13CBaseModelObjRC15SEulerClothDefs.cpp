@@ -170,13 +170,11 @@ CEulerClothObj::CEulerClothObj(const CClothData &cloth, const CBaseModelObj *par
             CreateVertexConnection(i, data->links[i][2], defs.compress);
             CreateVertexConnection(i, data->links[i][3], defs.compress);
         }
-        if ((data->flags[i] >> 1) & 1) {
-            if (defs.bending != 0.0f) {
-                CreateFixedNormalInteraction(i, data->links[i][0], data->links[i][1], data->links[i][2],
-                                             data->links[i][3], defs.bending);
-                CreateFixedNormalInteraction(i, data->links[i][2], data->links[i][3], data->links[i][1],
-                                             data->links[i][0], defs.bending);
-            }
+        if (((data->flags[i] >> 1) & 1) && defs.bending != 0.0f) {
+            CreateFixedNormalInteraction(i, data->links[i][0], data->links[i][1], data->links[i][2],
+                                         data->links[i][3], defs.bending);
+            CreateFixedNormalInteraction(i, data->links[i][2], data->links[i][3], data->links[i][1],
+                                         data->links[i][0], defs.bending);
         } else if (defs.bending != 0.0f) {
             CreateBendingStress(i, data->links[i][0], data->links[i][1], defs.bending, defs.flat);
             CreateBendingStress(i, data->links[i][2], data->links[i][3], defs.bending, defs.flat);

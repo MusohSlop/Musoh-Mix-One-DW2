@@ -19,7 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 229,
- "note": "wave6/big2c: written from the asm; wave6/big2e: profile 990721-divnop/991111a (as Tick) 423->229",
+ "score": 136,
+ "note": "wave6/big2c: written from the asm; wave6/big2e: profile 990721-divnop/991111a (as Tick) 423->229; bending test as if (flag2 && bending) .. else if (bending) 229->136",
  "blocker": "draft: member-init order/temps (count load before the CVector temp, frame 304 with f21), loop shapes"
 }
