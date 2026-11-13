@@ -4,7 +4,7 @@
 void _EventLightReflect(void)
 {
     sceVu0FVECTOR v;
-    float angle, t, x;
+    float angle, t, x, y;
     int count;
 
     if (_sMotEveData.light_reflect) {
@@ -30,10 +30,13 @@ void _EventLightReflect(void)
         v[3] = _sMotEveData.light_save[2][3];
         set_light_color(2, v);
         if (count < 18) {
-            x = ee_div_s(t, 1.5f) + _sMotEveData.light_base;
+            x = ee_div_s(t, 1.5f);
+            y = _sMotEveData.light_base;
         } else {
-            x = _sMotEveData.light_base + 0.5999999642372131f;
+            x = _sMotEveData.light_base;
+            y = 0.5999999642372131f;
         }
+        x += y;
         v[0] = x;
         if (x > 0.8999999761581421f) {
             v[0] = 0.8999999761581421f;

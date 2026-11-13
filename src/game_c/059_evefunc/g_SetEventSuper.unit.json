@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "note": "wave3/c1: sched2 tie between sw plcon_on and memcpy a1 arg move"
+ "note": "wave3/c1: sched2 tie between sw plcon_on and memcpy a1 arg move | wave5/g2b: permuter 10 min (-j1) no improvement"
 }
