@@ -123,6 +123,15 @@ progress.json `reconstructed_toolchain`.
   `--flag=-dlg` (lreg/greg "preferences") explain register choices; `--flag=-da` dumps every pass.
 - (wave 6) Units with diff score <= 5 are owned by the near-miss analyst (NM1) until it reports.
 
+- (wave 6, NM1; full write-up in status/nearmiss_analysis.md) Scheduler ties are decided by: critical-path priority,
+  then (sched1 only) register-pressure weight — an insn that is the last use of a value wins, a store counts as a
+  set — then dependence on the last scheduled insn, then dependent count (anti-deps included), then original order
+  (sched2's original order is sched1's output). sched2 runs before jump2's tail merging, so stores duplicated in if/else
+  arms are scheduled separately. Alias sets: every pointer type has its own set; union, char, struct-copy and bitfield
+  accesses are set 0 (conflict with everything) — a union member is the natural way to make a store depend on a
+  vtable/other load (CreateFromSDF, SetBaseFrame). local-alloc ties `r = op(a,b)` to operand 1 first; a dying parameter
+  register pins the result; a block-local value never ties to a cross-block one.
+
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
 - Per-TU shared header: `include/<tu>.h` (e.g. `include/004_view.h`) for structs/externs of that file. Only the owner of that TU edits it.
