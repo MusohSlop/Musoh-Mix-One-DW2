@@ -111,7 +111,11 @@ extern int _isOutputPicture;
 
 typedef struct _RefImage _RefImage;
 struct _RefImage {
-    int pad[10];
+    u_long128 *buf;     /* 0x00 */
+    int pad04[2];
+    int mbw;            /* 0x0c */
+    int mbh;            /* 0x10 */
+    int pad14[5];
     int isValid;        /* 0x28 */
     int pad2c[15];
 };                      /* 0x68 */
