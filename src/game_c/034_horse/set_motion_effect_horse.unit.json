@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 88,
+ "score": 58,
  "blocker": "s-register order: se-id/frame share (s0 here, s1 in the original) and the trigger-frame test keeps frame in a callee-saved reg; effect_* arg setup order vs mov.s; frame==1 path jumps to the shared se=61 label in the original"
 }

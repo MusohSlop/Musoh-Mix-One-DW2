@@ -26,15 +26,15 @@ void set_motion_effect_horse(HorseInfo *h)
     float pos[2][4];
     SmehLink *link = (SmehLink *)h->link;
     unsigned int ground;
-    int se, bone, frame;
+    int se, bone, frame, id;
     unsigned short size;
     float *m;
 
     if (!h->displayed || !link || link->life <= 0) return;
     ground = (link->flags & 0x60) >> 5;
     if (fptosi(h->frame) == ((SmehMotion *)h->motion)->se_frame) {
-        frame = ((SmehMotion *)h->motion)->se;
-        msSeOn3D(0, frame, rand() % 4 + 58, h->previous);
+        id = ((SmehMotion *)h->motion)->se;
+        msSeOn3D(0, id, rand() % 4 + 58, h->previous);
     }
     if ((unsigned short)(h->current - 8) < 2) {
         frame = fptosi(h->frame);
@@ -134,5 +134,8 @@ void set_motion_effect_horse(HorseInfo *h)
             se = -1;
         }
     }
-    if (se != -1) msSeOn3D(2, ground == 3 ? 12 : 10, se, h->previous);
+    if (se != -1) {
+        id = ground == 3 ? 12 : 10;
+        msSeOn3D(2, id, se, h->previous);
+    }
 }
