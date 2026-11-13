@@ -22,11 +22,11 @@ int check_circle_line(const AtkPoint *center, const AtkPoint *start, const AtkPo
                 && MINIMUM(start->y, end->y) <= center->y + radius)
                 hit = 1;
         } else {
-            float slope = ee_div_s(start->x * dy, dx);
-            float length = ee_vu0_sqrt(dy * dy + dx * dx);
+            float slope = start->x * dy / dx;
             float intercept = start->y - slope;
+            float length = ee_vu0_sqrt(dy * dy + dx * dx);
             float scale = ee_fabs_mask(dx);
-            float limit = ee_div_s(radius * length, scale);
+            float limit = radius * length / scale;
             if (-limit <= intercept && intercept <= limit
                 && center->x - radius <= MAXIMUM(start->x, end->x)
                 && MINIMUM(start->x, end->x) <= center->x + radius

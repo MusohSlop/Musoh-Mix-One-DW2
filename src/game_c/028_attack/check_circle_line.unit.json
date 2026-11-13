@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,8 +15,7 @@
   "0x23c020"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 4,
- "blocker": "needs native div.s latency: with native / (990721) the slope mul/div/sub schedule matches exactly but lacks the nop;nop prefix; ee_div_s asm has cost 1; 991111-01 changes the whole function",
- "note": "wave5/g5: sched: original has native div.s latency (sub.s intercept after add.s, before the VSQRT block); ee_div_s asm has none. Reordered statements 32; 991111-01 native 262."
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g5: sched: original has native div.s latency (sub.s intercept after add.s, before the VSQRT block); ee_div_s asm has none. Reordered statements 32; 991111-01 native 262. | wave6/NM1: MATCH on 2.9-ee-990721-divnop with native `/` (the div.s is then a real insn with latency) and `intercept` computed before the VU0 sqrt block (volatile asm is a scheduling barrier; the original issues sub.s before qmtc2)."
 }
