@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/059_evefunc/g_SetEventSuper.bindings.json",
+ "functions": [
+  "0x29ec10"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 2
+}

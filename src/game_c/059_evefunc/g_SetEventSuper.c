@@ -1,0 +1,60 @@
+#include "059_evefunc.h"
+
+void KPutsFade(int id, int mode, int frames);
+int KPuts(char *text);
+void KWindowMojiSize(int size);
+void KWindowPos(int x, int y);
+void *memcpy(void *, const void *, unsigned int);
+char *strstr(const char *, const char *);
+int rand(void);
+void g_EventSetMakeMouth(unsigned char chara, int mode, int no, int frames);
+
+void g_SetEventSuper(int no, int mode, int group, int range, int chara, int fade, int frames)
+{
+    char buffer[272];
+    char *text;
+    int *entry;
+    int length;
+    int pick = 0;
+
+    if (no < 0) {
+        if (_sMotEveData.plcon_on[0]) {
+            if (fade) {
+                KPutsFade(_sMotEveData.plcon_id[0], 1, fade);
+            } else {
+                KPutsPlconClear(_sMotEveData.plcon_id[0]);
+            }
+        }
+        return;
+    }
+    if (_sMotEveData.plcon_on[0]) {
+        KPutsPlconClear(_sMotEveData.plcon_id[0]);
+    }
+    text = (char *)_sMotEveData.name_file;
+    entry = ((struct EventNameFile *)text)->offset;
+    switch (mode) {
+    case 0:
+        pick = group * 7 + no + rand() % range;
+        entry += pick;
+        break;
+    case 1:
+        entry += no + 196;
+        break;
+    }
+    text += *entry;
+    length = strstr(text, "\n") - text + 1;
+    if (length >= 3) {
+        _sMotEveData.plcon_on[0] = 1;
+        memcpy(buffer, text, length);
+        buffer[length] = 0;
+        KWindowMojiSize(28);
+        KWindowPos((640 - (length / 2 - 1) * 28) >> 1, 404);
+        _sMotEveData.plcon_id[0] = KPuts(buffer);
+        if (fade) {
+            KPutsFade(_sMotEveData.plcon_id[0], 0, fade);
+        }
+        if (mode == 0) {
+            g_EventSetMakeMouth(chara, 0, pick, frames);
+        }
+    }
+}
