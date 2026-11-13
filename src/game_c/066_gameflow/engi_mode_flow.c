@@ -23,7 +23,7 @@ int engi_mode_flow(int load)
         init_start_player_data(maindata.player);
         maindata.army = char_homeland[maindata.player];
     }
-    for (i = maindata.flag3e93; i < 5; ) {
+    for (i = maindata.flag3e93; i < 5; i++) {
         army_rand_set();
         gGameMode = 0;
         maindata.stage = flow_stage_data[maindata.army][maindata.flag3e93][0];
@@ -77,7 +77,6 @@ int engi_mode_flow(int load)
             LoadBankSet(0);
         }
         release_briefing_stage();
-        i++;
         if (next)
             break;
     }
