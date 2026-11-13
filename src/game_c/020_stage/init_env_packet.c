@@ -2,14 +2,19 @@
 #include "ee_macros.h"
 #include "020_stage.h"
 
+typedef union EnvQuad {
+    StageQuad q;
+    unsigned int w[4];
+} EnvQuad;
+
 typedef struct EnvPacket {
-    StageQuad head;             /* 0x000 */
-    StageQuad unpack;           /* 0x010: word 3 = unpack code */
+    EnvQuad head;             /* 0x000 */
+    EnvQuad unpack;           /* 0x010: word 3 = unpack code */
     StageMatrix world;          /* 0x020 */
     StageMatrix light;          /* 0x060: [3][0] = 128, [3][3] = 1 */
     StageMatrix clip;           /* 0x0a0 */
     StageMatrix color;          /* 0x0e0 */
-    StageQuad tail;             /* 0x120 */
+    EnvQuad tail;             /* 0x120 */
 } EnvPacket;
 
 extern void sceVu0CopyMatrix(StageMatrix dst, StageMatrix src);
@@ -48,25 +53,19 @@ void init_env_packet(void *env, StageMatrix matrix, int mode, int light)
     }
     packet->light[3][0] = 128.0f;
     sceVu0CopyMatrix(packet->clip, GsWCMATRIX2);
-    packet->head = 0;
-    packet->unpack = 0;
-    ((unsigned int *)&packet->head)[0] = 0x10000012;
-    packet->tail = 0;
-    ((unsigned int *)&packet->unpack)[3] = 0x6c100000;
+    packet->head.q = 0;
+    packet->unpack.q = 0;
+    packet->head.w[0] = 0x10000012;
+    packet->tail.q = 0;
+    packet->unpack.w[3] = 0x6c100000;
     packet->light[3][3] = 1.0f;
-    switch (mode) {
-    case 0:
-        ((unsigned int *)&packet->tail)[0] = 0x14000700;
-        break;
-    case 1:
-        ((unsigned int *)&packet->tail)[0] = 0x14000500;
-        break;
-    case 2:
-        ((unsigned int *)&packet->tail)[0] = 0x14000770;
-        break;
-    case 3:
-        ((unsigned int *)&packet->tail)[0] = 0x14000448;
-        break;
-    }
-    ((unsigned int *)&packet->tail)[1] = 0x17000000;
+    if (mode == 0)
+        packet->tail.w[0] = 0x14000700;
+    else if (mode == 1)
+        packet->tail.w[0] = 0x14000500;
+    else if (mode == 2)
+        packet->tail.w[0] = 0x14000770;
+    else if (mode == 3)
+        packet->tail.w[0] = 0x14000448;
+    packet->tail.w[1] = 0x17000000;
 }

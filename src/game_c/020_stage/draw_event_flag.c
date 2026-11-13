@@ -20,7 +20,8 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     flags = model->flags | 0x2001;
     list = Stg_free_objp->list[model->object];
     mode = 0;
-    lights = ((flags & 0x10) >> 4) + 1;
+    lights = (flags & 0x10) >> 4;
+    lights++;
     if (flags & 0x2000) {
         mode = 2;
         lights = 0;
@@ -43,9 +44,10 @@ void draw_event_flag(void *packet, StageMatrix matrix)
         }
     }
     env[36] = 128.0f;
-    if (object->flags & 2) {
+    flags = object->flags;
+    if (flags & 2) {
         ee_unit_matrix(local);
-        if (object->flags & 0x200)
+        if (flags & 0x200)
             ee_vu0_rot_matrix_y(local, local, object->angle);
         else
             ee_vu0_rot_matrix_x(local, local, object->angle);
@@ -58,7 +60,7 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     init_env_packet(env, matrix, 2, 0);
     n = object->count;
     ref = object->refs;
-    for (i = 0; i < n; i++) {
+    for (j = 0; j < n; j++) {
         size = ref[0];
         sceVif1PkRef(packet, ref + 4, size, 0, 0, 0);
         ref = ref + size * 4 + 4;

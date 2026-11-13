@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 143
+ "score": 113,
+ "blocker": "s-register numbering (object/list/mode/ref/size): orig s5/s1/s2/s1/s0, ours s3/s2/s1/s0/s2"
 }

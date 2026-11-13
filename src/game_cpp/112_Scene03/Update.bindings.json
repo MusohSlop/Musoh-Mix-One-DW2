@@ -1,0 +1,10 @@
+{"sections": {".rodata": {"section": ".rodata", "offset": 55520}, ".lit4": {"section": ".lit4", "offset": 6184}, ".color0": {"section": ".sdata", "offset": 4672}, ".color1": {"section": ".sdata", "offset": 4680}},
+ "symbols": {"tick": {"symbol": "_13CSceneManager$m_nCurrentTick", "address": "0x3bca38"},
+  "effect2d": {"symbol": "_10CBaseScene$m_pEffect2D", "address": "0x3bc800"},
+  "effect3d": {"symbol": "_10CBaseScene$m_pEffect3D", "address": "0x3bc804"},
+  "locus": {"symbol": "_10CBaseScene$m_pLocus", "address": "0x3bc7fc"},
+  "camera": {"symbol": "_13CSceneManager$m_pCamera", "address": "0x3bca4c"},
+  "motions": {"symbol": "_13CSceneManager$m_motionArray", "address": "0x3a0960"},
+  "models": {"symbol": "_13CSceneManager$m_modelArray", "address": "0x3a1170"},
+  "cloth": {"symbol": "_10CBaseScene$m_clothArray", "address": "0x3940f0"},
+  "savedModel": {"symbol": "pModelData.1635", "address": "0x3bc8c4"}}}

@@ -45,7 +45,7 @@ extern "C" int Update__8CScene03(Scene*s){
  SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[35]);s->a->motion.data=0;SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[38]);SetFrameBuffEffectInfo__9CEffect2DUcUci(effect2d,3,5,0);break;}
  case 2:{SetStageVisible__2SRb(false);Actor*b=s->b;b->ExchangeModel(savedModel,models[85]);s->a->visible=0;Actor*a=s->a;a->enabled=0;a->active=false;s->b->visible=1;s->b->visible=0;b=s->b;b->enabled=0;b->active=true;
  SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[35]);SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[41]);CreateLocus__6CLocusiiP13CBaseModelObjii(locus,0,0,s->b,0,0);SetLocusColor__6CLocusiPUcT2(locus,0,&c,&z);SetFlash__9CEffect2D(effect2d);SetFrameBuffEffectInfo__9CEffect2DUcUci(effect2d,3,5,1);break;}
- case 3:{SetStageVisible__2SRb(true);s->a->visible=1;Actor*a=s->a;a->active=true;{int count=a->count;Model**m=a->models;if(count>0)do{(*m++)->active=true;}while(--count);}
+ case 3:{SetStageVisible__2SRb(true);s->a->visible=1;Actor*a=s->a;a->active=true;{for(int i=0;i<a->count;i++)a->models[i]->active=true;}
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(5,cloth);s->a->enabled=1;
  if(s->type==20||s->type==4)SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[53]);else SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[42]);
  a=s->a;Part*p=&a->sub[0];p->visible=0;p->active=false;p->parent=0;Part*q=&a->sub[1];q->visible=0;q->active=false;Actor*b=s->b;b->visible=1;b->model=savedModel;b=s->b;b->enabled=1;b->active=true;SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[43]);DeleteLocus__6CLocusi(locus,0);

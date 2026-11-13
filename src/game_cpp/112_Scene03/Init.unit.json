@@ -13,11 +13,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/112_Scene03/Init.bindings.json",
  "functions": [
   "0x2d54e8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 235
+ "score": 101,
+ "blocker": "bones chain temps v1/a0/v0 vs ours a0/v0/v1; frames[] pointer/deref scheduling and CVector constant registers (f0/f1 swapped)"
 }

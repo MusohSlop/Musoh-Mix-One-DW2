@@ -13,11 +13,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/095_plane/_SetDazzleSprPacket.bindings.json",
  "functions": [
   "0x2cb758"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 289
+ "score": 212,
+ "blocker": "v (=p+16) folded into p by CSE: return p+96 and v[0] via p, GIF sd stores sink below v stores (original keeps v opaque, source order)"
 }
