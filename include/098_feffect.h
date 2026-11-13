@@ -6,7 +6,8 @@ class CEffect2D {
 public:
     unsigned char m_pad0[0x60];
     unsigned char m_aFBType[4];     /* 0x60 */
-    int m_aFBParam[5];              /* 0x64 */
+    int m_aFBParam[4];              /* 0x64 */
+    int m_nFrame;                   /* 0x74 */
     unsigned char m_LoadColor[4];   /* 0x78: r, g, b, a */
     unsigned char m_pad7c[3];
     unsigned char m_Flash;          /* 0x7f */
@@ -18,6 +19,7 @@ public:
     void SetLoadColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
     void SetScaleNum(int num);
     void SetFlash();
+    void Update();
     void SetFade(int type);
     void ClearFade();
     unsigned int *SetZTestGSReg(unsigned int *pkt);
