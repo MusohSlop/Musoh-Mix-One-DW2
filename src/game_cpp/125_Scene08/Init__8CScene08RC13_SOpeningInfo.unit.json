@@ -1,2 +1,1 @@
-{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721-divnop","--assembler-version","2.9-ee-991111a","--language","c++","--flag=-fno-exceptions"], "check": ["--relocate"], "bindings": "src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.bindings.json",
- "functions": ["0x2db720"], "tier": "exact", "state": "nonmatching", "score": 470}
+{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721-divnop", "--assembler-version", "2.9-ee-991111a", "--language", "c++", "--flag=-fno-exceptions", "--flag=-fno-strict-aliasing"], "check": ["--relocate"], "bindings": "src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.bindings.json", "functions": ["0x2db720"], "tier": "exact", "state": "nonmatching", "score": 366}

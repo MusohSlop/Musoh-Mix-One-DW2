@@ -8,7 +8,7 @@ struct CVector { typedef float Row[4]; Row v; CVector(float x, float y, float z,
 class CEffect3D; class CLightManager; class CCamera; class CLocus;
 
 extern Human251 *_10CBaseScene$m_leaderArray[4099];
-extern Human251 *_10CBaseScene$m_soldierArray[];
+extern Human251 *_10CBaseScene$m_soldierArray[4099];
 extern int _13CSceneManager$m_nCurrentTick;
 extern float g_fPI;
 extern CEffect3D *_10CBaseScene$m_pEffect3D;
@@ -65,6 +65,7 @@ static __inline__ int Bone08(Human251 *a)
 extern "C" void Init__8CScene08RC13_SOpeningInfo(Scene08 *s, const OpeningInfo08 &opening)
 {
     const Scene08Info &info = opening.scene;
+    Human251 **others = s->others;
     int i;
 
     _13CSceneManager$m_nCurrentTick = 0;
@@ -112,15 +113,15 @@ extern "C" void Init__8CScene08RC13_SOpeningInfo(Scene08 *s, const OpeningInfo08
         CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2 + 1, weapon[i], w1->visible ? w1 : 0, 0, 1);
     }
     for (i = 0; i < 12; i++) {
-        s->others[i] = _10CBaseScene$m_soldierArray[i];
-        s->others[i]->Visible(true);
-        s->others[i]->Enable(true);
-        SetMotion__13CBaseModelObjP11CMotionData(s->others[i], _13CSceneManager$m_motionArray[183 + i]);
+        others[i] = _10CBaseScene$m_soldierArray[i];
+        others[i]->Visible(true);
+        others[i]->Enable(true);
+        SetMotion__13CBaseModelObjP11CMotionData(others[i], _13CSceneManager$m_motionArray[183 + i]);
         if (i != 3 && i != 7 && i != 11) {
-            Attach08(s->others[i], _13CSceneManager$m_modelArray[45], _13CSceneManager$m_motionArray[179], Bone08(s->others[i]));
-            s->others[i]->weapon[1].Show(false);
+            Attach08(others[i], _13CSceneManager$m_modelArray[45], _13CSceneManager$m_motionArray[179], Bone08(others[i]));
+            others[i]->weapon[1].Show(false);
         }
-        s->others[i]->motion.current = _13CSceneManager$m_nCurrentTick;
+        others[i]->motion.current = _13CSceneManager$m_nCurrentTick;
     }
     {
         Human251 *o = s->others[3];
