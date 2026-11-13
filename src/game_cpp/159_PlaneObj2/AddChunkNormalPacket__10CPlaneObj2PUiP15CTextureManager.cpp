@@ -79,7 +79,7 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
             p += 2;
             *p++ = 0;
             *p++ = 0x6c048112;
-            sceVu0CopyMatrix(m, *this);
+            sceVu0CopyMatrix(m.m, *this);
             m.m[3][3] = m_scale;
             m.Translate(m_pos);
             *(CMatrix *)p = m;
