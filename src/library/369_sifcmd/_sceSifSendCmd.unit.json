@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/369_sifcmd/369_sifcmd.bindings.json",
+ "functions": [
+  "0x326ca0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 5,
+ "blocker": "scheduling: dmat[0].addr store issued before dmat[0].data/h->dsize"
+}
