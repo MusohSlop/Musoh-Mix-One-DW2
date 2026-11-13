@@ -26,7 +26,7 @@ void sceSifExecRequest(sceSifServeData *sd)
         rend = _sceRpcGetFPacket(&_data_table);
     EE_EI();
     rend->cid = 0x8000000a;
-    rend->client = sd->client;
+    rend->client = (unsigned int)sd->client;
     if (sd->rmode) {
         while (!sceSifSendCmd(0x80000008, rend, 64, rec, sd->receive, len))
             ;

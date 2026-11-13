@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 60,
- "blocker": "scheduling/aliasing of packet field types around _search_svdata call"
+ "score": 32,
+ "blocker": "alias sets/scheduling around _search_svdata (32 after the u_int RpcRendPkt words; was 60)"
 }
