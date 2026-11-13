@@ -42,7 +42,7 @@ typedef struct CobjGobj {
 typedef struct Cobject {
     struct Cobject *prev;       /* 0x00 */
     struct Cobject *next;       /* 0x04 */
-    unsigned char pad[4];
+    Polygon *poly;              /* 0x08 polygon array (SetCobjPoly) */
     CobjGobj *link;             /* 0x0c */
     void *polygons;             /* 0x10 */
     unsigned short count;       /* 0x14 */
@@ -83,7 +83,8 @@ typedef struct CobjMobj {
     unsigned char kind;         /* 0x55 */
 } CobjMobj;
 
-extern Cobject *pCobjHead, *pCobjTail;
+/* struct-tag spelling: same alias set as the link fields (see LinkCobj). */
+extern struct Cobject *pCobjHead, *pCobjTail;
 extern CobjFile cobjFile[];
 extern unsigned char *pCobjHeap, *pCobjHeapHead;
 extern void *sec_read(int, int);
@@ -94,6 +95,9 @@ extern void FreeAllCobject(void);
 extern void *SetCobjPoly(Cobject *, void *);
 extern void SetCobj2Others(Cobject *);
 extern void SetCobj2MobjConnect(void);
+extern void sceVu0RotMatrix(Matrix *, const Matrix *, const Vector *);
+extern void sceVu0FTOI0Vector(int *, const Vector *);
+extern void sceVu0ITOF0Vector(Vector *, const int *);
 extern CobjMobj *pMobjHead;
 
 extern void sceVu0TransMatrix(Matrix *, const Matrix *, const Vector *);

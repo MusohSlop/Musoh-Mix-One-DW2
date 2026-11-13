@@ -24,8 +24,10 @@ typedef struct Sobject {
     struct Sobject *next;       /* 0x04 */
 } Sobject;
 
-extern Gobject *pGobjHead, *pGobjTail;
-extern Pobject *pPobjHead, *pPobjTail;
-extern Sobject *pSobjHead, *pSobjTail;
+/* Spelled with the struct tags, like the link fields: a typedef-name pointer is a different
+   alias set in EE GCC 2.9, and the original link stores keep their order (LinkGobj). */
+extern struct Gobject *pGobjHead, *pGobjTail;
+extern struct Pobject *pPobjHead, *pPobjTail;
+extern struct Sobject *pSobjHead, *pSobjTail;
 
 #endif
