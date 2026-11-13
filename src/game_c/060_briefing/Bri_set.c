@@ -61,7 +61,7 @@ typedef struct BriefingBuf {
     BriPacket pk[2];                /* 0x21c0 */
     u8 pad3be0[0x3c00 - 0x3be0];
     BriGour back[2];                /* 0x3c00: 0x70 per frame */
-    u8 pad3ca0[0x3cc0 - 0x3ca0 - 0x20];
+    u8 pad3ca0[0x3cc0 - 0x3ca0];
     BriLine line[2][2];             /* 0x3cc0: 0x100 per frame */
     u8 pad3ec0[0x63b0 - 0x3ec0];
     BriRect rect[4];                /* 0x63b0 */
@@ -217,14 +217,13 @@ void Bri_set(void)
     pk = &brbuf->pk[SPR_FRAME];
     pk->spr[13].rgba = BLACK;
     spr = &pk->spr[3];
-    spr[1].rgba = BLACK;
     spr[0].rgba = BLACK;
-    for (i = 0; i < 8; i++)
-        pk->spr[5 + i].rgba = BLACK;
-    bar = &pk->gour[5];
-    set_gour_col(bar, BLACK);
-    gour = &pk->gour[0];
-    set_gour_col(gour, BLACK);
+    spr[1].rgba = BLACK;
+    spr = &pk->spr[5];
+    for (i = 0; i < 8; i++, spr++)
+        spr->rgba = BLACK;
+    set_gour_col(&pk->gour[5], BLACK);
+    set_gour_col(&pk->gour[0], BLACK);
     for (i = 0; i < 2; i++) {
         set_gour_col(&pk->gour[7 + i], BLACK);
         l = &brbuf->line[SPR_FRAME][i];
@@ -235,7 +234,7 @@ void Bri_set(void)
         l->v[4].rgba = BLACK;
     }
     set_gour_col(&pk->gour[6], BLACK);
-    for (i = 17; i >= 0; i--)
+    for (i = 0; i < 18; i++)
         pk->bar[i].rgba = BLACK;
     for (i = 0; i < 4; i++)
         set_gour_col(&pk->jr[i], BLACK);
@@ -302,6 +301,8 @@ void Bri_set(void)
         spr = &pk->spr[5];
         for (i = 0; i < n; i++, spr++)
             spr->rgba = RGBAQ(128, 128, 128, 128);
+        bar = &pk->gour[5];
+        gour = &pk->gour[0];
         set_init_data(rect, &bf_g_xy[4], gResV_div);
         n = brbuf->power;
         if (n > 256)
@@ -385,7 +386,7 @@ void Bri_set(void)
         g->v[0].rgba = RGBAQ(160, 160, 255, 128);
         g->v[3].rgba = RGBAQ(0, 0, 96, 128);
         g->v[1].rgba = RGBAQ(0, 0, 96, 128);
-        for (i = 17; i >= 0; i--)
+        for (i = 0; i < 18; i++)
             pk->bar[i].rgba = RGBAQ(128, 128, 128, 128);
         break;
     case 6:
