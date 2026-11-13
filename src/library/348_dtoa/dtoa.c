@@ -381,11 +381,11 @@ _DEFUN (_dtoa_r,
       try_quick = 0;
     }
   leftright = 1;
-  ilim = ilim1 = -1;
   switch (mode)
     {
     case 0:
     case 1:
+      ilim = ilim1 = -1;
       i = 18;
       ndigits = 0;
       break;
@@ -645,7 +645,6 @@ _DEFUN (_dtoa_r,
 
   /* Check for special case that d is a normalized power of 2. */
 
-  spec_case = 0;
   if (mode < 2)
     {
       if (!word1 (d) && !(word0 (d) & Bndry_mask)
@@ -659,6 +658,8 @@ _DEFUN (_dtoa_r,
 	  s2 += Log2P;
 	  spec_case = 1;
 	}
+      else
+	spec_case = 0;
     }
 
   /* Arrange for convenient computation of quotients:
