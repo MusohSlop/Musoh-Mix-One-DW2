@@ -67,7 +67,7 @@ void GDISP_DrawEnemy(void)
     level = 100;
     info = &tex[9];
     sprite = &packet->sprites[9];
-    for (i = 0; i < 8; i++, info++, sprite++, level += 100) {
+    for (i = 0; i < 8; info++, sprite++, i++, level += 100) {
         if (GdEnCorpsMorale >= level)
             sprite->x1 = sprite->x0 + (info->width << 4);
         else
