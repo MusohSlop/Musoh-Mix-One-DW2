@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 2
+ "score": 2,
+ "note": "wave3/c1: sched2 tie between sw plcon_on and the memcpy a1 arg move (opposite of g_SetEventSuper); 10-min permuter run found nothing"
 }

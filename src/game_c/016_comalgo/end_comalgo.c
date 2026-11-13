@@ -20,9 +20,9 @@ void end_comalgo(void){
  }
  g=&group_info[0][maindata.player];
  if(g->leader->members==g->members){
-  int points=units[144].unit.points+2000;
-  if(points<10000)units[144].unit.points=points;else units[144].unit.points=9999;
-  group_info[0][maindata.player].score=units[144].unit.points;
+  int points=(units + 144)->unit.points+2000;
+  if(points<10000)(units + 144)->unit.points=points;else (units + 144)->unit.points=9999;
+  (group_info[0] + maindata.player)->score=(units + 144)->unit.points;
  }
  total=maindata.defeats*maindata.defeats/200;
  maindata.defeatBonus=total<10000?total:9999;
@@ -32,6 +32,6 @@ void end_comalgo(void){
  total=maindata.defeatBonus+service+(maindata.timeBonus+maindata.otherBonus);
  maindata.serviceBonus=service;
  if(total>99999)total=99999;
- group_info[0][maindata.player].score=total;maindata.total=total;
+ (group_info[0] + maindata.player)->score=total;maindata.total=total;
  free(unit_group);
 }

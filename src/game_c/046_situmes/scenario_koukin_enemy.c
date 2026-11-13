@@ -7,7 +7,7 @@ void scenario_koukin_enemy(void)
 
     if (!algo_buff.flag[5]) {
         algo_buff.flag[5] = 1;
-        situ_push_message(61, 0, 0, group_info[0][0].x, group_info[0][0].z);
+        situ_push_message(61, 0, 0, (group_info[0] + 0)->x, (group_info[0] + 0)->z);
         if (maindata.map == 27) {
             group = group_info[1];
             for (i = 254; i >= 0; i--, group++) {
@@ -20,7 +20,7 @@ void scenario_koukin_enemy(void)
         algo_buff.flag[6] = 1;
         group = group_info[0];
         for (i = 254; i >= 0; i--, group++) {
-            if (group->army == group_info[0][5].army
+            if (group->army == (group_info[0] + 5)->army
                 && (group->data->kind == 2 || group->data->kind == 7))
                 group->data->kind = 1;
         }
@@ -29,7 +29,7 @@ void scenario_koukin_enemy(void)
         algo_buff.flag[7] = 1;
         group = group_info[0];
         for (i = 254; i >= 0; i--, group++) {
-            if (group->army == group_info[0][11].army
+            if (group->army == (group_info[0] + 11)->army
                 && (group->data->kind == 2 || group->data->kind == 7))
                 group->data->kind = 1;
         }
@@ -38,7 +38,7 @@ void scenario_koukin_enemy(void)
         algo_buff.flag[8] = 1;
         group = group_info[0];
         for (i = 254; i >= 0; i--, group++) {
-            if (group->army == group_info[0][4].army
+            if (group->army == (group_info[0] + 4)->army
                 && (group->data->kind == 2 || group->data->kind == 7))
                 group->data->kind = 1;
         }
@@ -47,7 +47,7 @@ void scenario_koukin_enemy(void)
         if ((check_dead_for_leader_down(&group_info[0][5]) && check_dead_for_leader_down(&group_info[0][11])
              && check_dead_for_leader_down(&group_info[0][4]))
             || check_dead_for_leader_down(&group_info[0][3])) {
-            situ_push_message(62, 0, 0, group_info[1][0].x, group_info[1][0].z);
+            situ_push_message(62, 0, 0, (group_info[1] + 0)->x, (group_info[1] + 0)->z);
             algo_buff.flag[9] = 1;
             group = group_info[0];
             for (i = 254; i >= 0; i--, group++) {

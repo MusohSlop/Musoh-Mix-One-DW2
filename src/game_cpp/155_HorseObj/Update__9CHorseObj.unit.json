@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 3
+ "score": 3,
+ "note": "wave3/c1: strength-reduced giv i*192 is added base-first (orig giv-first, addu a0,s1,base); index/pointer/char-offset/array-type forms and loop forms all unchanged"
 }

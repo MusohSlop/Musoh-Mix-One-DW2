@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 3
+ "score": 3,
+ "note": "wave3/c1: same blocker as Update__9CHorseObj (giv operand order in i+matrices[current])"
 }

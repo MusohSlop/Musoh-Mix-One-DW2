@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 5
+ "score": 5,
+ "note": "wave3/c1: same blocker as LinkMobjList (store to pBobjTail hoisted above pBobjTail->next store)"
 }

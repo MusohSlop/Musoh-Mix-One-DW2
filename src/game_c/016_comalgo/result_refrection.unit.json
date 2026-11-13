@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x21fdb8"], "tier": "exact", "state": "nonmatching", "score": 2, "note": "register-only: the group_info leader address sum lands in a0 then a1 instead of a1 twice; permuter 10 min found nothing. Source from slot-A A321 full_parent.c"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x21fdb8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 2,
+ "note": "wave3/c1: register-only: offset sum team*20400+parent*80 must land in the same hard reg as leader; only reusing the leader pointer local for the integer offset (leader=(T*)off; leader=(T*)((char*)leader+(int)&group_info)) gives 0, not adopted as plausible C"
+}
