@@ -19,7 +19,7 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-f32 fmodf(f32, f32, f32, f32);                      /* extern */
+f32 fmodf(f32, f32);
 
 void set_interpolate_motion(void *arg0, void *arg1, s32 arg2, s32 arg3, f32 fparg0) {
     u32 sp4;
@@ -132,16 +132,15 @@ void set_interpolate_motion(void *arg0, void *arg1, s32 arg2, s32 arg3, f32 fpar
                     M2C_FIELD(temp_s0, u8 *, 0x8D) = (u8) (M2C_FIELD(temp_s0, u8 *, 0x8D) | (1 << var_a1));
                     temp_f12 = (sp20 * temp_f1_2 * temp_f1_2 * temp_f1_2) + (sp24 * temp_f1_2 * temp_f1_2) + (sp28 * temp_f1_2) + sp2C;
                     if (sp4 < 6U) {
-                        temp_a0_2 = *((sp4 * 4) + &jtbl_003a70b0);
                         switch (sp4) {
                         case 0:
-                            M2C_FIELD(temp_s0, f32 *, 0x20) = fmodf(temp_a0_2, M2C_BITWISE(f32, var_a1), temp_f12, 6.2831855f);
+                            M2C_FIELD(temp_s0, f32 *, 0x20) = fmodf(temp_f12, 6.2831855f);
                             break;
                         case 1:
-                            M2C_FIELD(temp_s0, f32 *, 0x24) = fmodf(temp_a0_2, M2C_BITWISE(f32, var_a1), temp_f12, 6.2831855f);
+                            M2C_FIELD(temp_s0, f32 *, 0x24) = fmodf(temp_f12, 6.2831855f);
                             break;
                         case 2:
-                            M2C_FIELD(temp_s0, f32 *, 0x28) = fmodf(temp_a0_2, M2C_BITWISE(f32, var_a1), temp_f12, 6.2831855f);
+                            M2C_FIELD(temp_s0, f32 *, 0x28) = fmodf(temp_f12, 6.2831855f);
                             break;
                         case 3:
                             M2C_FIELD(temp_s0, f32 *, 0x30) = temp_f12;
@@ -171,7 +170,7 @@ void set_interpolate_motion(void *arg0, void *arg1, s32 arg2, s32 arg3, f32 fpar
             var_s3 = var_s2_3 + 1;
             var_a2 = var_s0_2 + 0x90;
             if (M2C_FIELD(var_s0_2, u8 *, 0x8D) & 7) {
-                M2C_FIELD(var_s0_2, f32 *, 0) = fmodf(M2C_BITWISE(f32, var_a0), M2C_FIELD(var_s0_2, f32 *, 0), 6.2831855f);
+                M2C_FIELD(var_s0_2, f32 *, 0) = fmodf(M2C_FIELD(var_s0_2, f32 *, 0), 6.2831855f);
                 M2C_FIELD(var_s0_2, f32 *, 4) = fmodf(M2C_FIELD(var_s0_2, f32 *, 4), 6.2831855f);
                 var_f2 = M2C_FIELD(var_s0_2, f32 *, 0x20) - M2C_FIELD(var_s0_2, f32 *, 0);
                 M2C_FIELD(var_s0_2, f32 *, 8) = fmodf(M2C_FIELD(var_s0_2, f32 *, 8), 6.2831855f);
@@ -251,7 +250,7 @@ void set_interpolate_motion(void *arg0, void *arg1, s32 arg2, s32 arg3, f32 fpar
                     } else if (var_f0_4 <= -3.1415927f) {
                         var_f0_4 += 6.2831855f;
                     }
-                    *var_a0 = (f32) (temp_f1_3 - var_f0_4);
+                    *(f32 *)var_a0 = (f32) (temp_f1_3 - var_f0_4);
                     var_v1_2 += 4;
                     var_a0 += 4;
                     var_a1_2 -= 1;

@@ -33,8 +33,11 @@ extern s8 g_planeObj[];
 static M2C_UNK _vt$13CFixModelObj2;                 /* unable to generate initializer: unknown type; const */
 static M2C_UNK _vt$12CFixModelObj;                  /* unable to generate initializer: unknown type; const */
 
+struct Tbl6 { s32 v[6]; };
+extern s8 D_003b4c20[];
+
 void CreateStage__2SRv(void) {
-    f32 sp[4] __attribute__((aligned(16)));
+    struct Tbl6 tbl;
     M2C_UNK *temp_s0;
     M2C_UNK *temp_s0_2;
     M2C_UNK *temp_s0_3;
@@ -52,24 +55,13 @@ void CreateStage__2SRv(void) {
     void *temp_a0;
 
     var_s2 = 0;
-    M2C_ERROR_(/* unknown instruction: ldl $v0, 0x7($a2) */);
-    M2C_ERROR_(/* unknown instruction: ldr $v0, ($a2) */);
-    M2C_ERROR_(/* unknown instruction: ldl $a0, 0xf($a2) */);
-    M2C_ERROR_(/* unknown instruction: ldr $a0, 0x8($a2) */);
-    M2C_ERROR_(/* unknown instruction: ldl $a1, 0x17($a2) */);
-    M2C_ERROR_(/* unknown instruction: ldr $a1, 0x10($a2) */);
-    M2C_ERROR_(/* unknown instruction: sdl $v0, 0x7($sp) */);
-    M2C_ERROR_(/* unknown instruction: sdr $v0, ($sp) */);
-    M2C_ERROR_(/* unknown instruction: sdl $a0, 0xf($sp) */);
-    M2C_ERROR_(/* unknown instruction: sdr $a0, 0x8($sp) */);
-    M2C_ERROR_(/* unknown instruction: sdl $a1, 0x17($sp) */);
-    M2C_ERROR_(/* unknown instruction: sdr $a1, 0x10($sp) */);
-    var_a0 = sp;
+    tbl = *(struct Tbl6 *)D_003b4c20;
+    var_a0 = tbl.v;
     var_a1 = 5;
     do {
         temp_v1 = *var_a0;
         var_a1 -= 1;
-        var_a0 += 4;
+        var_a0 += 1;
         var_s2 = (var_s2 < temp_v1) ? temp_v1 : var_s2;
     } while (var_a1 >= 0);
     var_s1 = 0;

@@ -1,5 +1,6 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
 #define NULL 0
+#include "ee_macros.h"
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -25,10 +26,10 @@ M2C_UNK effect_hajiki(f32 *, M2C_UNK *);            /* extern */
 M2C_UNK effect_hajiki_light(f32 *, M2C_UNK *);      /* extern */
 M2C_UNK effect_sibuki(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
 M2C_UNK effect_smoke(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-s32 fptosi(f32, f32);                               /* extern */
+s32 fptosi(f32);
 M2C_UNK msSeOn3D();            /* extern */
 s32 rand();                              /* extern */
-M2C_UNK sceVu0ApplyMatrix(f32 *, M2C_UNK *, f32 *, s32, f32, f32, f32); /* extern */
+M2C_UNK sceVu0ApplyMatrix();
 M2C_UNK use_player_bow();                    /* extern */
 extern f32 gShootPosition;
 
@@ -38,9 +39,9 @@ void set_motion_effect(void *arg0) {
     f32 sp14;
     f32 sp18;
     f32 sp1C;
-    M2C_UNK sp20;
-    f32 sp30;
-    M2C_UNK sp40;
+    f32 sp20[4] __attribute__((aligned(16)));
+    f32 sp30[4] __attribute__((aligned(16)));
+    f32 sp40[16] __attribute__((aligned(16)));
     M2C_UNK var_a4;
     M2C_UNK var_a4_2;
     f32 *var_a2;
@@ -85,35 +86,21 @@ void set_motion_effect(void *arg0) {
     temp_s1 = arg0 + 0x50;
     if (M2C_FIELD(arg0, u8 *, 0x28) != 0x1A) {
         if ((M2C_FIELD(arg0, f32 *, 0x50) == M2C_FIELD(temp_s1, f32 *, 8)) && ((temp_v1 = M2C_FIELD(temp_s1, s16 *, 0x3C), (temp_v1 == 0x64)) || (temp_v1 == 0x4A) || (temp_v1 == 0x4B) || (temp_v1 == 0x4C))) {
-            M2C_ERROR(/* unknown instruction: vsub.xyzw $vf4xyzw, $vf0xyzw, $vf0xyzw */);
-            M2C_ERROR(/* unknown instruction: vadd.w $vf4w, $vf4w, $vf0w */);
-            M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf5xyzw, $vf4xyzw */);
-            M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf6xyzw, $vf5xyzw */);
-            M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf7xyzw, $vf6xyzw */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf4, 0x30($s2) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf5, 0x20($s2) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf6, 0x10($s2) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf7, ($s2) */);
-            M2C_ERROR(/* unknown instruction: lqc2 $vf1, ($v0) */);
-            M2C_ERROR(/* unknown instruction: lqc2 $vf2, ($v1) */);
-            M2C_ERROR(/* unknown instruction: vcallms 0x50 */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf16, ($s2) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf17, 0x10($s2) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf18, 0x20($s2) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf19, 0x30($s2) */);
+            ee_unit_matrix(sp40);
+            ee_vu0_rotzyx_trans(sp40, (s8 *)temp_s1 + 0x190, temp_s1);
             if (M2C_FIELD(arg0, u8 *, 0x17) == 0) {
-                use_player_bow(M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */));
+                use_player_bow();
                 var_a2 = &gShootPosition;
                 goto block_10;
             }
             if (M2C_FIELD(temp_s1, u8 *, 0x190) != 0) {
                 var_a2 = &gShootPosition + 0x10;
 block_10:
-                sceVu0ApplyMatrix(&sp30, &sp40, var_a2);
-                var_v1 = &sp30;
+                sceVu0ApplyMatrix(sp30, sp40, var_a2);
+                var_v1 = sp30;
             } else {
-                var_v1 = &sp30;
-                *var_v1 = (s128) M2C_FIELD(temp_s1, s128 *, 0x150);
+                var_v1 = sp30;
+                ee_copy16(var_v1, (s8 *)temp_s1 + 0x150);
             }
             temp_a3 = M2C_FIELD(temp_s1, s16 *, 0x3C);
             SetArrow2(var_v1, temp_s1 + 0x1E0, arg0, ((temp_a3 ^ 0x64) == 0) ? 0 : (temp_a3 - 0x4A));
@@ -158,15 +145,16 @@ block_26:
                 }
             } else {
 block_28:
-                sceVu0ApplyMatrix(sp, temp_s1 + ((*(s32 *)0x70003FFC << 6) + 0xD0), sp, 0, -50.0f, -100.0f, 1.0f);
-                M2C_ERROR(/* unknown instruction: lqc2 $vf4, ($v0) */);
-                M2C_ERROR(/* unknown instruction: lqc2 $vf5, ($sp) */);
-                M2C_ERROR(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
-                M2C_ERROR(/* unknown instruction: sqc2 $vf6, ($a1) */);
+                sp[0] = 0.0f;
+                sp[1] = -50.0f;
+                sp[2] = -100.0f;
+                sp[3] = 1.0f;
+                sceVu0ApplyMatrix(sp, (s8 *)temp_s1 + ((*(s32 *)0x70003FFC << 6) + 0xD0), sp);
+                ee_vsub_xyzw(sp20, (s8 *)temp_s1 + 0x100, sp);
                 if (M2C_FIELD(arg0, u8 *, 0x17) == 0) {
-                    effect_hajiki(sp, &sp20);
+                    effect_hajiki(sp, sp20);
                 } else {
-                    effect_hajiki_light(sp, &sp20);
+                    effect_hajiki_light(sp, sp20);
                 }
             }
             temp_v1_2 = (u16) M2C_FIELD(temp_s1, s16 *, 0x3C);
@@ -244,7 +232,7 @@ block_52:
                 }
             }
             if ((((u32) ((u16) M2C_FIELD(temp_s1, s16 *, 0x3C) - 0xE) >= 2U) || (var_s0_3 = 1, (M2C_FIELD(arg0, f32 *, 0x50) != M2C_FIELD(temp_s1, f32 *, 8)))) && ((temp_a0_4 = (u16) M2C_FIELD(temp_s1, s16 *, 0x3C), (M2C_FIELD(temp_s1, s16 *, 0x3C) == 5)) || (var_s0_3 = -1U, (((u32) (temp_a0_4 - 7) < 4U) != 0)))) {
-                temp_v0_9 = fptosi(M2C_BITWISE(f32, temp_a0_4), M2C_FIELD(arg0, f32 *, 0x50));
+                temp_v0_9 = fptosi(M2C_FIELD(arg0, f32 *, 0x50));
                 if (temp_v0_9 != 1) {
                     var_s0_3 = ((temp_v0_9 ^ 0x15) == 0) ? 1U : -1U;
                 } else {
