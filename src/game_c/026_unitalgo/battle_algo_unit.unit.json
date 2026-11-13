@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 164,
+ "score": 136,
  "note": "legacy draft from battle_unit_special.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated",
  "blocker": "IsSpecial now branchy (special=1; if(!special||weapon!=6) special=0). Remaining: timer reload/regalloc in else arm, 0x1c8 FP wrap mov.s, 0x55c range lbu copy"
 }
