@@ -8,7 +8,8 @@
   "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions"
+  "--flag=-fno-exceptions",
+  "--flag=-fno-strict-aliasing"
  ],
  "check": [
   "--relocate"
@@ -19,6 +20,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1577,
- "blocker": "first draft: loop/bitfield expression shapes, new[] ctor loop"
+ "score": 543,
+ "blocker": "rewritten from asm (packet structs, GS bitfields, new[] ctor loops); scheduling/structure diffs remain"
 }
