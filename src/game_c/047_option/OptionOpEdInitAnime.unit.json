@@ -15,8 +15,6 @@
   "0x27fe30"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 6,
- "blocker": "regalloc/sched: FadeLine640 loop loads rotate registers (a0..v0) and the two pointer increments swap; position clamp now if/else",
- "note": "giv order: lines/visible pointer increments swapped and visible offset lui issued one slot early; FadeLine640 temp forms, clamp forms, store order tried"
+ "state": "exact",
+ "score": 0
 }
