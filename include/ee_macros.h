@@ -273,6 +273,118 @@ EE_VU0_AXIS_ROTATOR(ee_vu0_rot_matrix_z, "0x80")
 #undef EE_VU0_AXIS_ROTATOR
 
 /* ------------------------------------------------------------------------------------------
+ * View-volume clipping against the two world->clip matrices held in VF1..VF8
+ * (stageclp.c, wave 2 macro pass 2; requests from n2). The original keeps GsWCMATRIX1 in
+ * VF1..VF4 and GsWCMATRIX2 in VF5..VF8 between calls (set_mat2vu0reg / init_stglink_pointer
+ * load them, the clip helpers read them), so these primitives deliberately leave VF1..VF8 live.
+ * CLIP flags are read from $vi18 after five VNOPs (the VCLIP result latency) at every site.
+ * ------------------------------------------------------------------------------------------ */
+
+/* ee_vu0_load_wc_matrices: VF1..VF4 = m1 rows, VF5..VF8 = m2 rows.
+   Models: lqc2 vf1,0(m1) ; lqc2 vf2,16(m1) ; lqc2 vf3,32(m1) ; lqc2 vf4,48(m1) ;
+           lqc2 vf5,0(m2) ; lqc2 vf6,16(m2) ; lqc2 vf7,32(m2) ; lqc2 vf8,48(m2)
+   Evidence: 6 occurrences in 5 functions (set_mat2vu0reg, init_stglink_pointer, mark_field2,
+   fix_object_clip2, general_object_clip2 x2), identical registers and order. */
+static __inline__ void ee_vu0_load_wc_matrices(const void *m1, const void *m2)
+{
+    __asm__ volatile(
+        "lqc2 vf1, 0(%0)\n\tlqc2 vf2, 16(%0)\n\tlqc2 vf3, 32(%0)\n\tlqc2 vf4, 48(%0)\n\t"
+        "lqc2 vf5, 0(%1)\n\tlqc2 vf6, 16(%1)\n\tlqc2 vf7, 32(%1)\n\tlqc2 vf8, 48(%1)"
+        : : "r"(m1), "r"(m2) : "memory");
+}
+
+/* ee_vu0_clip2_wcm1 / ee_vu0_clip2_wcm2: transform two points by the matrix in VF1..VF4
+   (wcm1) or VF5..VF8 (wcm2) and return the CLIP flags of both (`vclipw.xyz` against w).
+   Models (wcm1): lqc2 vf9,0(a) ; lqc2 vf10,0(b) ;
+           vmulax.xyzw ACC,vf1,vf9x ; vmadday.xyzw ACC,vf2,vf9y ; vmaddaz.xyzw ACC,vf3,vf9z ;
+           vmaddw.xyzw vf12,vf4,vf9w ; vclipw.xyz vf12,vf12w ;
+           (same for vf10 -> vf13) ; vnop x5 ; cfc2 rX,$vi18
+   wcm2 reads VF5..VF8 instead of VF1..VF4. The result register rX is allocated (v0/v1 seen).
+   Evidence: wcm1 3 occurrences (Vu0ViewVolumeClipWCMATRIX1, mark_field2 x2), wcm2 3
+   (Vu0ViewVolumeClipWCMATRIX2, mark_field2 x2), identical VF registers and VNOP count. */
+#define EE_VU0_CLIP2_WCM(NAME, R0, R1, R2, R3) \
+static __inline__ int NAME(const void *a, const void *b) { \
+    int flags; \
+    __asm__ volatile( \
+        "lqc2 vf9, 0(%1)\n\tlqc2 vf10, 0(%2)\n\t" \
+        "vmulax.xyzw ACC, " R0 ", vf9x\n\tvmadday.xyzw ACC, " R1 ", vf9y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf9z\n\tvmaddw.xyzw vf12, " R3 ", vf9w\n\t" \
+        "vclipw.xyz vf12, vf12w\n\t" \
+        "vmulax.xyzw ACC, " R0 ", vf10x\n\tvmadday.xyzw ACC, " R1 ", vf10y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf10z\n\tvmaddw.xyzw vf13, " R3 ", vf10w\n\t" \
+        "vclipw.xyz vf13, vf13w\n\t" \
+        "vnop\n\tvnop\n\tvnop\n\tvnop\n\tvnop\n\tcfc2 %0, $vi18" \
+        : "=r"(flags) : "r"(a), "r"(b) : "memory"); \
+    return flags; \
+}
+EE_VU0_CLIP2_WCM(ee_vu0_clip2_wcm1, "vf1", "vf2", "vf3", "vf4")
+EE_VU0_CLIP2_WCM(ee_vu0_clip2_wcm2, "vf5", "vf6", "vf7", "vf8")
+#undef EE_VU0_CLIP2_WCM
+
+/* ee_vu0_bbox_corners: the eight corners of the box spanned by lo (VF9) and hi (VF15), built
+   by per-lane copies (vmulw by VF0w = 1.0) into VF9..VF16 for ee_vu0_clip_bbox8_wcm{1,2}.
+   Models: lqc2 vf9,0(lo) ; lqc2 vf15,0(hi) ;
+           vmulw.yzw vf10,vf9,vf0w ; vmulw.x vf10,vf15,vf0w ; vmulw.xzw vf11,vf15,vf0w ;
+           vmulw.y vf11,vf9,vf0w ; vmulw.xyw vf12,vf9,vf0w ; vmulw.z vf12,vf15,vf0w ;
+           vmulw.xzw vf13,vf9,vf0w ; vmulw.y vf13,vf15,vf0w ; vmulw.xyw vf14,vf15,vf0w ;
+           vmulw.z vf14,vf9,vf0w ; vmulw.yzw vf16,vf15,vf0w ; vmulw.x vf16,vf9,vf0w
+   Evidence: 3 occurrences (vu0_getBoundingBoxVec, fix_object_clip2, general_object_clip2),
+   identical registers and order. */
+static __inline__ void ee_vu0_bbox_corners(const void *lo, const void *hi)
+{
+    __asm__ volatile(
+        "lqc2 vf9, 0(%0)\n\tlqc2 vf15, 0(%1)\n\t"
+        "vmulw.yzw vf10, vf9, vf0w\n\tvmulw.x vf10, vf15, vf0w\n\t"
+        "vmulw.xzw vf11, vf15, vf0w\n\tvmulw.y vf11, vf9, vf0w\n\t"
+        "vmulw.xyw vf12, vf9, vf0w\n\tvmulw.z vf12, vf15, vf0w\n\t"
+        "vmulw.xzw vf13, vf9, vf0w\n\tvmulw.y vf13, vf15, vf0w\n\t"
+        "vmulw.xyw vf14, vf15, vf0w\n\tvmulw.z vf14, vf9, vf0w\n\t"
+        "vmulw.yzw vf16, vf15, vf0w\n\tvmulw.x vf16, vf9, vf0w"
+        : : "r"(lo), "r"(hi) : "memory");
+}
+
+/* ee_vu0_clip_bbox8_wcm1 / _wcm2: CLIP-test the eight corners VF9..VF16 (w taken as 1 via
+   VF0w) against the matrix in VF1..VF4 / VF5..VF8. The CLIP register keeps the last four
+   tests (24 bits), so the flags of corners 0-3 are read in the middle of the block and those
+   of corners 4-7 at its end; *first gets the former, *second the latter.
+   Models (wcm1): for k in vf9..vf12: vmulax.xyzw ACC,vf1,vkx ; vmadday.xyzw ACC,vf2,vky ;
+           vmaddaz.xyzw ACC,vf3,vkz ; vmaddw.xyzw vf17,vf4,vf0w ; vclipw.xyz vf17,vf17w ;
+           vf13: vmulax/vmadday/vmaddaz ; vmaddw.xyzw vf18,vf4,vf0w ;
+           vmulax.xyzw ACC,vf1,vf14x ; cfc2 rA,$vi18 ; vclipw.xyz vf18,vf18w ;
+           vf14 (rest), vf15, vf16 into vf18 with vclipw ; vnop x5 ; cfc2 rB,$vi18
+   Evidence: wcm1 3 occurrences (vu0_clip4boundingBox4WCMATRIX1, fix_object_clip2,
+   general_object_clip2), wcm2 3 (vu0_clip4boundingBox4WCMATRIX2 and the same two), identical
+   VF registers and cfc2 position; rA/rB are allocated (v0/v1, a1/a0 seen). */
+#define EE_VU0_CLIP_BBOX8_WCM(NAME, R0, R1, R2, R3) \
+static __inline__ void NAME(int *first, int *second) { \
+    int a, b; \
+    __asm__ volatile( \
+        "vmulax.xyzw ACC, " R0 ", vf9x\n\tvmadday.xyzw ACC, " R1 ", vf9y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf9z\n\tvmaddw.xyzw vf17, " R3 ", vf0w\n\tvclipw.xyz vf17, vf17w\n\t" \
+        "vmulax.xyzw ACC, " R0 ", vf10x\n\tvmadday.xyzw ACC, " R1 ", vf10y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf10z\n\tvmaddw.xyzw vf17, " R3 ", vf0w\n\tvclipw.xyz vf17, vf17w\n\t" \
+        "vmulax.xyzw ACC, " R0 ", vf11x\n\tvmadday.xyzw ACC, " R1 ", vf11y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf11z\n\tvmaddw.xyzw vf17, " R3 ", vf0w\n\tvclipw.xyz vf17, vf17w\n\t" \
+        "vmulax.xyzw ACC, " R0 ", vf12x\n\tvmadday.xyzw ACC, " R1 ", vf12y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf12z\n\tvmaddw.xyzw vf17, " R3 ", vf0w\n\tvclipw.xyz vf17, vf17w\n\t" \
+        "vmulax.xyzw ACC, " R0 ", vf13x\n\tvmadday.xyzw ACC, " R1 ", vf13y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf13z\n\tvmaddw.xyzw vf18, " R3 ", vf0w\n\t" \
+        "vmulax.xyzw ACC, " R0 ", vf14x\n\tcfc2 %0, $vi18\n\tvclipw.xyz vf18, vf18w\n\t" \
+        "vmadday.xyzw ACC, " R1 ", vf14y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf14z\n\tvmaddw.xyzw vf18, " R3 ", vf0w\n\tvclipw.xyz vf18, vf18w\n\t" \
+        "vmulax.xyzw ACC, " R0 ", vf15x\n\tvmadday.xyzw ACC, " R1 ", vf15y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf15z\n\tvmaddw.xyzw vf18, " R3 ", vf0w\n\tvclipw.xyz vf18, vf18w\n\t" \
+        "vmulax.xyzw ACC, " R0 ", vf16x\n\tvmadday.xyzw ACC, " R1 ", vf16y\n\t" \
+        "vmaddaz.xyzw ACC, " R2 ", vf16z\n\tvmaddw.xyzw vf18, " R3 ", vf0w\n\tvclipw.xyz vf18, vf18w\n\t" \
+        "vnop\n\tvnop\n\tvnop\n\tvnop\n\tvnop\n\tcfc2 %1, $vi18" \
+        : "=&r"(a), "=r"(b) : : "memory"); \
+    *first = a; *second = b; \
+}
+EE_VU0_CLIP_BBOX8_WCM(ee_vu0_clip_bbox8_wcm1, "vf1", "vf2", "vf3", "vf4")
+EE_VU0_CLIP_BBOX8_WCM(ee_vu0_clip_bbox8_wcm2, "vf5", "vf6", "vf7", "vf8")
+#undef EE_VU0_CLIP_BBOX8_WCM
+
+/* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
  * sdk_copy16 defaults to the indivisible form; units whose original helper was the
