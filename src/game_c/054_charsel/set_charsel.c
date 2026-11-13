@@ -22,14 +22,15 @@ extern void ClearDispModel(void *),GetOriginalWeaponID(int,int *,int *),SetDispM
 extern void g_all_clear_font_moji(void *),KWindowPutType(int),g_kWindowCol(int,int),g_set_font_moji(void *,char *,int,int,int,int,int);
 extern char *g_stage_name(int,int,int,int);
 extern void set_ps_cursor(void *,int);
-static __inline__ void place_chars(float count)
+#define BF(off) (*(float *)(buf + (off)))
+static __inline__ void place_chars(char *buf,float count)
 {
  int i,n;float a,s,c,r;char *m;
- n=0;m=CB(0x3a10);
+ n=0;m=buf+0x3a10;
  for(i=0;i<28;i++,m+=0x250){
-  a=3.1415927f-(float)n*6.2831855f/count+CF(0x7a98);
+  a=3.1415927f-(float)n*6.2831855f/count+BF(0x7a98);
   ee_vu0_sincos(a,&s,&c);
-  r=CF(0x7ab0);
+  r=BF(0x7ab0);
   F32(m,0x44)=a;F32(m,0x54)=0;F32(m,0x5c)=1.0f;F32(m,0x40)=0;
   F32(m,0x58)=r*c;F32(m,0x50)=r*s;F32(m,0x48)=0;F32(m,0x4c)=1.0f;
   if(can_use_char[g_csel_char_table[i][0]])n++;
@@ -67,7 +68,7 @@ void set_charsel(void)
   n=--CI(0x7a90);
   if(n>=6)a=10-n;else a=n;
   t=a*192/5+64;
-  c64=t|((t<<16)|(t<<8))|0x180000000ULL;
+  c64=(u64)t|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
   for(k=0;k<2;k++){
    p0=pk+0x4f0+k*0x70;p1=pk+0x5d0+k*0x70;
    if(CI(0x7aa8)==2){char *x=p0;p0=p1;p1=x;}
@@ -77,18 +78,17 @@ void set_charsel(void)
   f=(float)CI(0x7a90);
   target=(float)CI(0x7aa0)*6.2831855f/(float)CI(0x7aac);
   d=CF(0x7a94)-target;
-  if(d>3.1415927f)d=(d-6.2831855f)*f;
-  else if(d>-3.1415927f)d=d*f;
-  else d=(d+6.2831855f)*f;
-  CF(0x7a98)=d/10.0f+target;
-  place_chars((float)CI(0x7aac));
+  if(d>3.1415927f)CF(0x7a98)=(d-6.2831855f)*f/10.0f+target;
+  else if(d<=-3.1415927f)CF(0x7a98)=(d+6.2831855f)*f/10.0f+target;
+  else CF(0x7a98)=d*f/10.0f+target;
+  place_chars(csel_buff,(float)CI(0x7aac));
  }
  else{
   float cnt=(float)CI(0x7aac);
   CI(0x7aa8)=0;
   target=(float)CI(0x7aa0)*6.2831855f/cnt;
-  CF(0x7a94)=target;CF(0x7a98)=target;
-  place_chars(cnt);
+  CF(0x7a98)=target;CF(0x7a94)=target;
+  place_chars(csel_buff,cnt);
   for(k=3,p0=pk+0x4f0;k>=0;k--,p0+=0x70){U64(p0,0x58)=0x180404040ULL;U64(p0,0x40)=0x180404040ULL;U64(p0,0x28)=0x180404040ULL;U64(p0,0x10)=0x180404040ULL;}
  }
  m=CB(0x39c0);
