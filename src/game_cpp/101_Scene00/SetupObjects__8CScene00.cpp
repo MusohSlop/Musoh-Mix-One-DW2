@@ -142,20 +142,25 @@ void CScene00::SetupObjects()
 
         if (info->bAltSoldier)
             model = CSceneManager::m_modelArray[28 + ((i & 1) ^ 1)];
-        else if (type <= 0)
-            model = CSceneManager::m_modelArray[28 + rand() % 2];
-        else if (type < 6) {
-            if (i == special)
-                model = CSceneManager::m_modelArray[30];
-            else
+        else {
+            switch (type) {
+            case 1: case 2: case 3: case 4: case 5:
+                if (i == special)
+                    model = CSceneManager::m_modelArray[30];
+                else
+                    model = CSceneManager::m_modelArray[28 + rand() % 2];
+                break;
+            case 6: case 7:
+                if (i == 4)
+                    model = CSceneManager::m_modelArray[28 + rand() % 2];
+                else
+                    model = CSceneManager::m_modelArray[28 + rand() % 3];
+                break;
+            default:
                 model = CSceneManager::m_modelArray[28 + rand() % 2];
-        } else if (type < 8) {
-            if (i == 4)
-                model = CSceneManager::m_modelArray[28 + rand() % 2];
-            else
-                model = CSceneManager::m_modelArray[28 + rand() % 3];
-        } else
-            model = CSceneManager::m_modelArray[28 + rand() % 2];
+                break;
+            }
+        }
 
         if (model) {
             CHumanObj *soldier = new CHumanObj(model, CSceneManager::m_modelArray[31], model->info->texture);
