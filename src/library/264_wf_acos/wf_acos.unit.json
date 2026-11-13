@@ -16,7 +16,6 @@
   "0x30a418"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 38,
- "blocker": "old-style matherr wrapper (newlib-1.9.0 source): _LIB_VERSION kept in s0 / frame layout differ"
+ "state": "exact",
+ "score": 0
 }

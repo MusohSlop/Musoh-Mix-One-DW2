@@ -1,1 +1,1 @@
-{"sections": {".text": {"symbol": "terminate__Fv"}}}
+{"sections": {".text": {"symbol": "terminate__Fv"}, ".gcc_except_table": {"address": "0x3b9b00"}}}

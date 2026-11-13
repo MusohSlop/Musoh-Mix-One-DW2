@@ -18,5 +18,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 31,
- "blocker": "float divide scheduling around ee_div_s"
+ "blocker": "mixed profile: needs 991111-01 native nop;nop;div.s (reorg fills the early-return slots across the divide; quotient a kept in a GPR) but the original calls fptosi for (int)x like 990721 (991111-01 emits trunc.w.s); ee_div_s asm blocks reorg/allocation (tried 991111-01 native 128, -fno-gcse, a/t split)"
 }

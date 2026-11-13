@@ -12,8 +12,11 @@
  ],
  "bindings": null,
  "functions": [
+  "0x31b4c0",
   "0x31b4d0",
   "0x31b4d8",
+  "0x31b4e0",
+  "0x31b4f0",
   "0x31b540"
  ],
  "tier": "exact",

@@ -16,7 +16,6 @@
   "0x30ac68"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 28,
- "blocker": "old-style matherr wrapper (newlib-1.9.0 source): frame 112 vs 96, extra saved s1"
+ "state": "exact",
+ "score": 0
 }

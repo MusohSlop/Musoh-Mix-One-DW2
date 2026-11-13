@@ -1,7 +1,7 @@
 {
  "compile": [
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111-01",
   "--assembler-version",
   "2.9-ee-991111a",
   "--small-data",
@@ -15,8 +15,7 @@
  "functions": [
   "0x30b1b0"
  ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 181,
- "blocker": "float divide scheduling (ee_div_s) and constant-materialisation order"
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
 }

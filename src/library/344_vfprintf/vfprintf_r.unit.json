@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/344_vfprintf/vfprintf.bindings.json",
+ "functions": [
+  "0x31fd68"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 10,
+ "blocker": "register allocation/reload: original keeps a dead realsz=size store before the max(dprec,size) and one nop before the first PAD loop; code otherwise identical"
+}

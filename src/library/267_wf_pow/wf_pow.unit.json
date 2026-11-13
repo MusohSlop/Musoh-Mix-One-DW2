@@ -11,9 +11,9 @@
  "check": [
   "--relocate"
  ],
- "bindings": "src/library/348_dtoa/quorem.bindings.json",
+ "bindings": "src/library/267_wf_pow/wf_pow.bindings.json",
  "functions": [
-  "0x321758"
+  "0x30a758"
  ],
  "tier": "exact",
  "state": "exact",

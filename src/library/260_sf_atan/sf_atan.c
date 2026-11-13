@@ -15,7 +15,6 @@
  */
 
 #include "newlib_math.h"
-#include "ee_macros.h"
 
 static const float atanhi[] = {
   4.6364760399e-01, /* atan(0.5)hi 0x3eed6338 */
@@ -70,15 +69,15 @@ huge   = 1.0e30;
 	x = fabsf(x);
 	if (ix < 0x3f980000) {		/* |x| < 1.1875 */
 	    if (ix < 0x3f300000) {	/* 7/16 <=|x|<11/16 */
-		id = 0; x = ee_div_s((float)2.0*x-one,(float)2.0+x); 
+		id = 0; x = ((float)2.0*x-one)/((float)2.0+x); 
 	    } else {			/* 11/16<=|x|< 19/16 */
-		id = 1; x  = ee_div_s(x-one,x+one); 
+		id = 1; x  = (x-one)/(x+one); 
 	    }
 	} else {
 	    if (ix < 0x401c0000) {	/* |x| < 2.4375 */
-		id = 2; x  = ee_div_s(x-(float)1.5,one+(float)1.5*x);
+		id = 2; x  = (x-(float)1.5)/(one+(float)1.5*x);
 	    } else {			/* 2.4375 <= |x| < 2^66 */
-		id = 3; x  = ee_div_s(-(float)1.0,x);
+		id = 3; x  = (-(float)1.0)/(x);
 	    }
 	}}
     /* end of argument reduction */

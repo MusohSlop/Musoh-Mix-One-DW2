@@ -1,7 +1,8 @@
-// Functions for Exception Support for -*- C++ -*- (gcc/cp/exception.cc), first part:
-// terminate/unexpected handlers and the cp_eh_info push/pop hooks.
-// Not reproduced yet: __check_eh_spec, __throw_bad_cast/typeid, uncaught_exception and the
-// exception/bad_exception members emitted by #pragma implementation "exception".
+// Functions for Exception Support for -*- C++ -*- (gcc/cp/exception.cc).
+// The original says #pragma implementation "exception" and includes "typeinfo"; see
+// include/cp_runtime.h.
+#define CP_RT_IMPL_EXCEPTION
+#define CP_RT_TYPEINFO
 #include "cp_runtime.h"
 
 /* eh-common.h */
@@ -257,11 +258,72 @@ __uncatch_exception (void)
   p->caught = false;
 }
 
-/* (__check_eh_spec, __throw_bad_cast and __throw_bad_typeid come here in the original.) */
+/* As __unexpected, but with the exception specification checking done here.  */
+
+extern "C" void
+__check_eh_spec (int n, const void **spec)
+{
+  cp_eh_info *p = (cp_eh_info *) *__get_eh_info ();
+
+  for (int i = 0; i < n; ++i)
+    {
+      if (__throw_type_match_rtti (spec[i], p->type, p->value))
+	throw;
+    }
+
+  try
+    {
+      unexpected ();
+    }
+  catch (...)
+    {
+      // __exception_info is an artificial var pushed into each catch block.
+      if (p != __exception_info)
+	{
+	  p = __exception_info;
+	  for (int i = 0; i < n; ++i)
+	    {
+	      if (__throw_type_match_rtti (spec[i], p->type, p->value))
+		throw;
+	    }
+	}
+
+      const type_info &bad_exc = typeid (bad_exception);
+      for (int i = 0; i < n; ++i)
+	{
+	  if (__throw_type_match_rtti (spec[i], &bad_exc, p->value))
+	    throw bad_exception ();
+	}
+
+      terminate ();
+    }
+}
+
+extern "C" void
+__throw_bad_cast (void)
+{
+  throw bad_cast ();
+}
+
+extern "C" void
+__throw_bad_typeid (void)
+{
+  throw bad_typeid ();
+}
 
 bool
 uncaught_exception ()
 {
   cp_eh_info *p = (cp_eh_info *) *__get_eh_info ();
   return p && ! p->caught;
+}
+
+/* typeid (*this) as the original compiler expanded it: gcc 2.95 build_typeid guards a
+   dereferenced polymorphic pointer with a null test that calls __throw_bad_typeid.  The
+   preserved 2.9-ee frontends predate that guard, so it is written out here.  */
+
+const char * exception::
+what () const
+{
+  return (this ? typeid (*this) : (__throw_bad_typeid (), *(const type_info *) 0)).name ();
 }
