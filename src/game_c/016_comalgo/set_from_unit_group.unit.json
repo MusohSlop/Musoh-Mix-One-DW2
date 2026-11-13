@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-991111", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": "src/game_c/016_comalgo/set_from_unit_group.bindings.json", "functions": ["0x220348"], "tier": "exact", "state": "nonmatching", "score": 61, "note": "legacy draft from slot_A234_expression.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/016_comalgo/set_from_unit_group.bindings.json",
+ "functions": [
+  "0x220348"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g5: MATCH with 991111-01 (native div.s prefix). Angle wrap written in both if/else arms (cross-jumping merges the shared tail, compares stay per arm); horse loop counts up i=0..8."
+}
