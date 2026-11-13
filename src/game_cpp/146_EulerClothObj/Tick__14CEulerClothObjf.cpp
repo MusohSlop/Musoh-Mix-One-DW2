@@ -5,7 +5,6 @@
 #include "ee_macros.h"
 
 extern "C" {
-void Unit__7CVector(void *);
 void *__opRA3_f__7CVector(void *);
 void sceVu0CopyVector(void *, void *);
 void sceVu0ScaleVectorXYZ(void *, void *, float);
@@ -16,9 +15,9 @@ void ZeroClear__9CVector3N(void *);
 class CVector {
 public:
     float x, y, z, w;
-    void Unit() { Unit__7CVector(this); }
+    void Unit();
     CVector(int) {}
-    CVector() { Unit__7CVector(this); }
+    CVector() { Unit(); }
     CVector(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
     CVector(const CVector &s) { sceVu0CopyVector(this, __opRA3_f__7CVector((void *)&s)); }
 } __attribute__((aligned(16)));
