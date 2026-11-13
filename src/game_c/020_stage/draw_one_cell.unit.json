@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x226fe8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 387,
+ "blocker": "first draft: loop reversed/givs reduced in ours (orig keeps i, recomputes i*16 uv offsets); Blk_num++ placement"
+}
