@@ -129,8 +129,8 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         anim = 96;
         if (!(*vm->state & 0x8000000)) {
             anim = d.damage <= 40 ? 16 : 49;
-            vm->dir = angle;
             vm->velocity = atk->guardvel;
+            vm->dir = angle;
         }
     } else {
         if (um->kind != 136 && !(atk->flags & 0x8008) && v->maxhp) {
