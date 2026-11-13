@@ -213,10 +213,12 @@ void CScene00::SetupObjects()
         SColor color = { 128, 128, 128, 127 };
         int j;
 
-        sprite->m_packet[i].height = height << 4;
-        sprite->m_packet[i].u = 0;
-        sprite->m_packet[i].v = 0;
-        sprite->m_packet[i].width = width << 4;
+        CSprite::SSpritePacket *packet = &sprite->m_packet[i];
+
+        packet->height = height << 4;
+        packet->u = 0;
+        packet->v = 0;
+        packet->width = width << 4;
         for (j = 0; j < 4; j++) {
             sprite->m_packet[i].color0[j] = (&color.r)[j];
             sprite->m_packet[i].color1[j] = (&color.r)[j];
