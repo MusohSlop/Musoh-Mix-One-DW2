@@ -165,7 +165,8 @@ extern struct {
     SituUnit *player;               /* 0x3e30 */
     unsigned char result;           /* 0x3e34: 1 = scenario cleared */
     unsigned char escape;           /* 0x3e35 */
-    unsigned char pad3e36[2];
+    unsigned char retreat;          /* 0x3e36 */
+    unsigned char pad3e37;
     unsigned char leader;           /* 0x3e38 */
     unsigned char pad3e39;
     unsigned short isolation_timer; /* 0x3e3a */
