@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,7 +15,7 @@
   "0x213cf8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "toolchain B (status/shortloop_study.md): original 'sw sw NN addiu bgez' needs cc1-side short-loop padding before sched2; ours sw addiu sw NN bgez"
+ "state": "exact",
+ "score": 0,
+ "note": "Matches with reconstructed toolchain profile (2.9-ee-990721-shortloop, 2.9-ee-991111a); see status/toolchain_b.md."
 }

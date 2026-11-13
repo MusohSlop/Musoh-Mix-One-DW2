@@ -8,9 +8,8 @@ void InitWeaponTexture(void)
 
     gWeaponTex0 = init_model_texture(&weapon_tim, 26, 240);
     model = gModelWeapon;
-    for (i = WEAPON_MODEL_MAX - 1; i >= 0; i--) {
+    for (i = WEAPON_MODEL_MAX - 1; i >= 0; i--, model++) {
         model->tex0 = gWeaponTex0;
-        model++;
     }
     gLocusTex0 = init_model_texture(&locus_tim, 29, 246);
     data = sec_read(0xec94, 1);

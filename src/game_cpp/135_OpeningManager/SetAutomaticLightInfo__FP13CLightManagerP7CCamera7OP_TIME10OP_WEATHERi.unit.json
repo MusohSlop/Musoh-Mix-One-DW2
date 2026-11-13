@@ -13,12 +13,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.bindings.json",
  "functions": [
   "0x2e36b8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1691,
- "blocker": "draft from legacy slot_D524.cpp; not yet iterated"
+ "score": 1564,
+ "blocker": "draft from legacy slot_D524.cpp; .lit4 binding added; store order of inlined Set() and literal order differ"
 }

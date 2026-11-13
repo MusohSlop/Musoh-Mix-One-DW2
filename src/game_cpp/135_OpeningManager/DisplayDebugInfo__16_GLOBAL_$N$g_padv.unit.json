@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a",
+  "2.10-ee-001003-1",
   "--language",
   "c++",
   "--flag=-fno-exceptions"
@@ -13,12 +13,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/135_OpeningManager/DisplayDebugInfo__16_GLOBAL_$N$g_padv.bindings.json",
  "functions": [
   "0x2e1250"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 429,
- "blocker": "draft from legacy slot_D531.cpp; not yet iterated"
+ "score": 38,
+ "blocker": "near: register choices in sprintf arg setup, size +8"
 }

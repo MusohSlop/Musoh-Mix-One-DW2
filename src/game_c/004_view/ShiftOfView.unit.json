@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 104,
+ "score": 103,
  "blocker": "regalloc: FP temp registers and a hoff-arm pitch/yaw kept in registers across the rotation matrix; inline-helper structure (CircleOfView_Target/ColliCheckTransparent bodies) reproduced"
 }

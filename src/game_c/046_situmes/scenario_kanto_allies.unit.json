@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 601
+ "score": 306,
+ "blocker": "original keeps algo_buff CSE temps in 5 callee-saved regs (ours 4); flag14 [0][3] pointer hoist"
 }

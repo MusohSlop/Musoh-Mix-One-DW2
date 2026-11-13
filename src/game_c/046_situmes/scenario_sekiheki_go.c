@@ -2,7 +2,7 @@
 
 void scenario_sekiheki_go(void)
 {
-    SituGroupInfo *group, *other, *target;
+    SituGroupInfo *group, *target;
     SituArmy *army;
     int i, count, index, name;
 
@@ -61,6 +61,8 @@ void scenario_sekiheki_go(void)
         }
     }
     if (!algo_buff.flag[3]) {
+        SituGroupInfo *other;
+
         group = &group_info[1][10];
         other = group + 1;
         if (!check_dead_for_leader(group) && !check_dead_for_leader(other)
@@ -94,6 +96,8 @@ void scenario_sekiheki_go(void)
         }
     }
     if (!algo_buff.flag[5] && algo_buff.flag[2]) {
+        SituGroupInfo *other;
+
         group = &group_info[0][7];
         if (!check_dead_for_leader(group - 6) && group->map_x == 10 && group->map_y == 10) {
             algo_buff.flag[5] = 1;
@@ -113,6 +117,8 @@ void scenario_sekiheki_go(void)
         }
     }
     if (!algo_buff.flag[6] && algo_buff.flag[5]) {
+        SituGroupInfo *other;
+
         group = &group_info[1][0];
         if (maindata.time >= algo_buff.time + 18000 && group->map_x == 5 && group->map_y == 13
             && maindata.army[1][group->army].state != 2 && group->unit == 145) {

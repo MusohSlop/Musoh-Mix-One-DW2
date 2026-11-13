@@ -2,10 +2,13 @@
 
 void scenario_iryou_shoku(void)
 {
-    SituGroupInfo *group, *other, *target;
+    SituGroupInfo *other;
     int i, index, found;
 
     if (!algo_buff.flag[0]) {
+        SituGroupInfo *target;
+        SituGroupInfo *group;
+
         algo_buff.flag[0] = 1;
         group = &group_info[0][2];
         situ_push_message(201, 0, 0, group->x, group->z);
@@ -20,6 +23,8 @@ void scenario_iryou_shoku(void)
         situ_push_message(204, 0, 0, group_info[1][2].x, group_info[1][2].z);
     }
     if (!algo_buff.flag[1]) {
+        SituGroupInfo *group;
+
         group = &group_info[0][3];
         if (!check_dead_for_leader(group)) {
             if (check_dead_for_leader_down(group - 1)) {
@@ -32,6 +37,8 @@ void scenario_iryou_shoku(void)
         }
     }
     if (!algo_buff.flag[2]) {
+        SituGroupInfo *group;
+
         group = &group_info[0][2];
         if (!check_dead_for_leader(group)) {
             if (check_dead_for_leader_down(group + 1)) {
@@ -44,6 +51,8 @@ void scenario_iryou_shoku(void)
         }
     }
     if (!algo_buff.flag[3]) {
+        SituGroupInfo *group;
+
         group = &group_info[1][1];
         if (!check_dead_for_leader(group) && !check_dead_for_leader(&group_info[0][3])
             && !check_dead_for_leader(&group_info[0][15])) {
@@ -67,6 +76,8 @@ void scenario_iryou_shoku(void)
         }
     }
     if (!algo_buff.flag[4]) {
+        SituGroupInfo *group;
+
         group = &group_info[1][2];
         if (algo_buff.flag[3]) {
             if (!check_dead_for_leader(group)) {
@@ -82,6 +93,9 @@ void scenario_iryou_shoku(void)
         }
     }
     if (!algo_buff.flag[5]) {
+        SituGroupInfo *target;
+        SituGroupInfo *group;
+
         group = &group_info[1][2];
         if (algo_buff.flag[4] && !check_dead_for_leader(group) && !check_dead_for_leader(&group_info[0][3])) {
             found = 0;
@@ -127,6 +141,8 @@ void scenario_iryou_shoku(void)
         }
     }
     if (!algo_buff.flag[6]) {
+        SituGroupInfo *group;
+
         group = &group_info[1][2];
         if (!check_dead_for_leader(group)) {
             if (group->map_x == 4 && group->map_y == 8) {
@@ -139,6 +155,8 @@ void scenario_iryou_shoku(void)
         }
     }
     if (!algo_buff.flag[7] && algo_buff.flag[6]) {
+        SituGroupInfo *target;
+
         if (field_wall_data[1][17] & 0x10) {
             if (field_wall_data[3][31] & 0x10 && group_info[0][0].map_x == 2 && group_info[0][0].map_y == 13) {
                 target = &group_info[1][0];

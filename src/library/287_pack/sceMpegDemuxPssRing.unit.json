@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x30e920"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 84,
+ "blocker": "register allocation: original hoists the cb.type constant 6 into s7 for the inner PES loop and keeps size*8 in s0 (spilled), ours keeps the limit reloaded into s6 instead; stack-slot order of defData/entry pointer"
+}

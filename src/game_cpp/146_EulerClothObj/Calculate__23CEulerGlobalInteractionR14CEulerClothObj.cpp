@@ -1,7 +1,8 @@
 /* CEulerGlobalInteraction::Calculate(CEulerClothObj &): gravity + wind drag force on every particle.
- * exact-asm (PROCESS.md 3): the particle loop is one hand-scheduled noreorder VU0 block (`addi`
- * counters interleaved with VU ops, `bnez` with the pointer bump in its delay slot, trailing
- * VNOP); it occurs once in game code (config/cop2_census.json). The setup is C. */
+ * The particle loop is the hand-scheduled noreorder block EE_VU0_EULER_GLOBAL_FORCE
+ * (include/ee_macros.h, wave 6 big2); the setup is C. */
+#include "ee_macros.h"
+
 typedef float Float4[4];
 
 class CVector {
@@ -68,21 +69,5 @@ void CEulerGlobalInteraction::Calculate(CEulerClothObj &obj)
     velocity = obj.m_velocity.Data();
     position = obj.m_position.Data();
     force = obj.m_force.Data();
-    __asm__ volatile(
-        "lqc2 vf29, 0(%4)\n\tlqc2 vf30, 0(%5)\n\tlqc2 vf31, 0(%6)\n\t"
-        "lqc2 vf2, 0(%1)\n\tlqc2 vf3, 0(%2)\n\t"
-        ".set noreorder\n"
-        "1:\n\t"
-        "vsub.xyz vf5, vf30, vf2\n\taddi %3, %3, -1\n\t"
-        "vmulx.xyz vf7, vf3, vf31x\n\taddi %1, %1, 16\n\t"
-        "vnop\n\taddi %2, %2, 16\n\t"
-        "vmulaw.xyz ACC, vf29, vf0w\n\tvmul.xyz vf6, vf3, vf5\n\t"
-        "vmadday.xyz ACC, vf5, vf31y\n\tvmaddax.xyz ACC, vf7, vf6x\n\t"
-        "vmadday.xyz ACC, vf7, vf6y\n\tvmaddz.xyz vf4, vf7, vf6z\n\t"
-        "lqc2 vf2, 0(%1)\n\tlqc2 vf3, 0(%2)\n\tsqc2 vf4, 0(%0)\n\t"
-        "bnez %3, 1b\n\taddi %0, %0, 16\n\t"
-        "vnop\n\t"
-        ".set reorder"
-        : : "r"(force), "r"(position), "r"(velocity), "r"(count),
-            "r"(m_gravity), "r"(&wind), "r"(coef) : "memory");
+    EE_VU0_EULER_GLOBAL_FORCE(force, position, velocity, count, m_gravity, &wind, coef);
 }

@@ -2,10 +2,12 @@
 
 void scenario_gojougen_shoku(void)
 {
-    SituGroupInfo *group, *other, *target;
+    SituGroupInfo *group, *target;
     int i, index;
 
     if (!algo_buff.flag[5]) {
+        SituGroupInfo *other;
+
         algo_buff.flag[5] = 1;
         situ_push_message(217, 0, 0, 0, 0);
         index = situ_push_message_index(218, 0, 0, group_info[0][1].x, group_info[0][1].z);
@@ -18,6 +20,8 @@ void scenario_gojougen_shoku(void)
         situ_push_point(index, group_info[0][3].x, group_info[0][3].z);
     }
     if (!algo_buff.flag[6]) {
+        SituGroupInfo *other;
+
         group = &group_info[1][1];
         target = &group_info[0][3];
         if (!algo_buff.flag[8] && maindata.map != 2 && !check_dead_for_leader(group)
@@ -38,6 +42,8 @@ void scenario_gojougen_shoku(void)
         }
     }
     if (!algo_buff.flag[8]) {
+        SituGroupInfo *other;
+
         group = &group_info[0][2];
         if (check_dead_for_leader(group) || (check_dead_for_leader(group - 1) && check_dead_for_leader(group + 3))) {
             other = &group_info[1][0];
@@ -50,6 +56,8 @@ void scenario_gojougen_shoku(void)
         }
     }
     if (!algo_buff.flag[7]) {
+        SituGroupInfo *other;
+
         group = &group_info[0][3];
         target = &group_info[1][1];
         if (!check_dead_for_leader(group) && !check_dead_for_leader(target)) {
@@ -83,6 +91,8 @@ void scenario_gojougen_shoku(void)
         }
     }
     if (!algo_buff.flag[11]) {
+        SituGroupInfo *other;
+
         group = &group_info[0][2];
         if (!check_dead_for_leader(group) && !check_dead_for_leader(group + 2)
             && !check_dead_for_leader(&group_info[1][5])) {
@@ -118,6 +128,8 @@ void scenario_gojougen_shoku(void)
         }
     }
     if (!algo_buff.flag[14]) {
+        SituGroupInfo *other;
+
         if (algo_buff.flag[13] && !(maindata.time & 1)) {
             other = &group_info[0][0];
             for (i = 0; i < 255; i++, other++) {

@@ -16,6 +16,6 @@
  "functions": [
   "0x2c3c50"
  ],
- "score": 1185,
- "blocker": "legacy draft: packet field layout, alpha/branch structure and register use all differ; not iterated"
+ "score": 36,
+ "blocker": "regalloc only: alpha a in a1 vs t1 (original copies a to a1 for the bg rgba; delta then takes a1)"
 }

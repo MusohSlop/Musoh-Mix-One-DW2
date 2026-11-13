@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,7 @@
   "0x202168"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 8,
- "blocker": "assembler: original fills the 'b' delay slot by swapping cvt.s.w (as 2.10-ee-001003-1 does, score 4) but keeps the c.le.s/bc1f NOP (as 991111a does); no available assembler/flag does both"
+ "state": "exact",
+ "score": 0,
+ "note": "Matches with reconstructed toolchain profile (2.9-ee-991111-01-swap); see status/toolchain_b.md."
 }

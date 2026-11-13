@@ -10,12 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/081_title/TITLE_Init.bindings.json",
  "functions": [
   "0x2c7300"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 615,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered"
+ "score": 124,
+ "blocker": "gcse PRE hoists outer i+1 (costs an s-reg, so the fade &TitleBgTexInfo is not hoisted to s8); x1 operand order (gScreenX+24)+u"
 }
