@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 229,
- "blocker": "store order mostly fixed; block 2 computes t*8 before t*4 and needs s0 (orig keeps SMES_Timer copies in t9/t4)"
+ "score": 171,
+ "blocker": "one w temp reused for t*80, t*4, t*8, (32-T)*64 (orig shares t8); orig keeps block-local t copies in a0 (gcse-style copies) where cse propagates ours"
 }
