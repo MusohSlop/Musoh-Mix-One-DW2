@@ -69,8 +69,8 @@ public:
     int m_count;
     T **m_begin;
     T **m_end;
-    T **Begin() { m_begin = m_item; return m_begin; }
-    T **End() { m_end = m_item + m_count; return m_end; }
+    T **&Begin() { m_begin = m_item; return m_begin; }
+    T **&End() { m_end = m_item + m_count; return m_end; }
     CPtrArray2() { memset(m_item, 0, sizeof(m_item)); m_count = 0; }
     ~CPtrArray2();
     void Add(T *p) { m_item[m_count++] = p; }
