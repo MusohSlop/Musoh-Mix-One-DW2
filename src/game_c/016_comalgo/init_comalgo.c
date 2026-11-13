@@ -55,8 +55,7 @@ void init_comalgo(void){
  g=&group_info[0][0];
  for(side=0;side<2;side++)for(i=254;i>=0;i--,g++){
   Group*leader=&group_info[side][g->def->leader];
-  if(leader->def->leader==g->def->leader)g->army=leader->army;
-  else g->army=get_army_id(side,leader->def->leader);
+  g->army=leader->def->leader==g->def->leader?leader->army:get_army_id(side,leader->def->leader);
   maindata.army[side][g->army].hp+=g->current;
   maindata.army[side][g->army].count++;
  }
