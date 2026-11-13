@@ -137,7 +137,7 @@ void *_realloc_r(struct _reent *, void *, size_t);
 void *memset(void *, int, size_t);
 void *memcpy(void *, const void *, size_t);
 int fflush(FILE *);
-int _fwalk(struct _reent *, int (*)(FILE *));
+int _fwalk(struct _reent *, int (*)());
 void __sinit(struct _reent *);
 int __sread(void *, char *, int);
 int __swrite(void *, const char *, int);
@@ -174,5 +174,50 @@ int __sfvwrite(FILE *, struct __suio *);
 #define BUFSIZ 1024
 #define EOF (-1)
 typedef int wchar_t;
+
+/* stdio local.h */
+#define CHECK_INIT(fp) \
+  do { if ((fp)->_data == 0) (fp)->_data = _REENT; \
+       if (!(fp)->_data->__sdidinit) __sinit ((fp)->_data); } while (0)
+
+#define HASUB(fp) ((fp)->_ub._base != NULL)
+#define FREEUB(fp) { \
+	if ((fp)->_ub._base != (fp)->_ubuf) \
+		_free_r(fp->_data, (char *)(fp)->_ub._base); \
+	(fp)->_ub._base = NULL; \
+}
+#define HASLB(fp) ((fp)->_lb._base != NULL)
+#define FREELB(fp) { _free_r(fp->_data,(char *)(fp)->_lb._base); (fp)->_lb._base = NULL; }
+
+void __smakebuf(FILE *);
+int __swsetup(FILE *);
+void _cleanup_r(struct _reent *);
+
+/* sys/stat.h */
+struct stat
+{
+  short st_dev;
+  unsigned short st_ino;
+  unsigned int st_mode;
+  unsigned short st_nlink;
+  unsigned short st_uid;
+  unsigned short st_gid;
+  short st_rdev;
+  long st_size;
+  long st_atime;
+  long st_spare1;
+  long st_mtime;
+  long st_spare2;
+  long st_ctime;
+  long st_spare3;
+  long st_blksize;
+  long st_blocks;
+  long st_spare4[2];
+};
+#define S_IFMT  0170000
+#define S_IFCHR 0020000
+#define S_IFREG 0100000
+int _fstat_r(struct _reent *, int, struct stat *);
+int isatty(int);
 
 #endif

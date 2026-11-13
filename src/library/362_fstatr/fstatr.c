@@ -1,6 +1,6 @@
 /* newlib libc/reent/fstatr.c (PS2 port: calls fstat) */
 #include "newlib.h"
-struct stat;
+
 
 extern int errno;
 int fstat (int, struct stat *);
