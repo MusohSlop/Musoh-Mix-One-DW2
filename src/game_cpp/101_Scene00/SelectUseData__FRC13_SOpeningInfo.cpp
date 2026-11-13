@@ -1,33 +1,35 @@
 /* Scene00.cpp: SelectUseData marks the models, motions, textures and user data an
    opening scene needs. Index constants are slots of the bUse* tables. */
 
+enum ID { ID_DUMMY = 0x7fffffff };
+
 struct _SOpeningInfo {
-    int player;             /* 0x00 */
-    int playerModel;        /* 0x04 */
-    int pad08[2];
-    int weapon[2];          /* 0x10 */
-    int weaponModel;        /* 0x18 */
-    int pad1c[2];
-    int general;            /* 0x24 */
-    int generalModel;       /* 0x28 */
-    int pad2c[2];
-    int officer[2];         /* 0x34 */
-    int officerModel;       /* 0x3c */
-    int pad40[2];
-    int horse;              /* 0x48 */
-    int horseModel;         /* 0x4c */
-    int pad50[2];
-    int item;               /* 0x58 */
-    int pad5c[2];
-    int soldier[7];         /* 0x64 */
-    int pad80[2];
-    int enemy[3];           /* 0x88 */
-    int enemyModel;         /* 0x94 */
-    int pad98[2];
-    int extra[3];           /* 0xa0 */
-    int padac[3];
-    int boss[3];            /* 0xb8 */
-    int bossModel;          /* 0xc4 */
+    ID player;             /* 0x00 */
+    ID playerModel;        /* 0x04 */
+    ID pad08[2];
+    ID weapon[2];          /* 0x10 */
+    ID weaponModel;        /* 0x18 */
+    ID pad1c[2];
+    ID general;            /* 0x24 */
+    ID generalModel;       /* 0x28 */
+    ID pad2c[2];
+    ID officer[2];         /* 0x34 */
+    ID officerModel;       /* 0x3c */
+    ID pad40[2];
+    ID horse;              /* 0x48 */
+    ID horseModel;         /* 0x4c */
+    ID pad50[2];
+    ID item;               /* 0x58 */
+    ID pad5c[2];
+    ID soldier[7];         /* 0x64 */
+    ID pad80[2];
+    ID enemy[3];           /* 0x88 */
+    ID enemyModel;         /* 0x94 */
+    ID pad98[2];
+    ID extra[3];           /* 0xa0 */
+    ID padac[3];
+    ID boss[3];            /* 0xb8 */
+    ID bossModel;          /* 0xc4 */
 };
 
 extern int GetWeaponID(int id, int slot);
@@ -35,10 +37,10 @@ extern int GetWeaponType(int id, int slot);
 extern int GetOppositeWeapon(int id);
 extern "C" int rand(void);
 
-extern int bUseModel[];
-extern int bUseMotion[];
-extern int bUseTexture[];
-extern int bUseUserData[];
+static int bUseTexture[58];
+static int bUseModel[88];
+static int bUseMotion[318];
+static int bUseUserData[22];
 extern const int MODEL2FTX_TABLE[87];
 
 void SelectUseData(const _SOpeningInfo &info)
