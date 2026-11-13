@@ -1,3 +1,4 @@
+#include "ee_macros.h"
 typedef unsigned long long U64;
 typedef struct{unsigned short x,y;int z;unsigned short u,v;unsigned rest;} Vertex165;
 typedef struct{char pad0[0x20];U64 clamp;char gap28[0x68];U64 tex;char gap98[0x10];unsigned short u0,v0;unsigned gapac;Vertex165 v[2];} Block165;
@@ -13,11 +14,11 @@ static inline void Coordinates(Block165*p,int v[2][4]){
 void CRYSTAL_SetPlatePacket(int index){
  float transformed[2][4] __attribute__((aligned(16)));int screen[2][4] __attribute__((aligned(16)));
  float *dst=transformed[0];const float*src=CrystalPlateVert[0];int*out=screen[0];int i,mode;Block165*p;Packet165*packet;
- for(i=1;i>=0;i--,out+=4,dst+=4){const float*vertex=src;src+=4;sceVu0ApplyMatrix(dst,CrystalLocalScrMatrixNoRot[0],vertex);sceVu0ScaleVector(dst,dst,1.0f/dst[3]);sceVu0FTOI4Vector(out,dst);}
+ for(i=1;i>=0;i--,out+=4,dst+=4){const float*vertex=src;src+=4;sceVu0ApplyMatrix(dst,CrystalLocalScrMatrixNoRot[0],vertex);sceVu0ScaleVector(dst,dst,ee_div_s(1.0f,dst[3]));sceVu0FTOI4Vector(out,dst);}
  screen[0][2]>>=4;screen[1][2]>>=4;CrystalPlateZ[index]=(screen[0][2]+screen[1][2])/2;
  packet=&CrystalPlatePkt[*(unsigned*)0x70003ffc][index];p=&packet->first;Coordinates(p,screen);
  p=&packet->second;Coordinates(p,screen);
  mode=CrystalManage[index].mode;
  {int row;U64 texture;if(mode<3){texture=TitleModeTex0;row=mode*48;}else{texture=TitleContTex0;row=(mode-3)*48;}
- p->tex=texture;p->clamp=((U64)(row+47)<<34)|0x3fc00aULL|((U64)row<<24);p->v0=row<<4;p->v[0].u=0x1000;p->v[0].v=(row+48)<<4;p->u0=0;}
+p->tex=texture;p->clamp=((U64)(row+47)<<34)|0x3fc00aULL|((U64)row<<24);p->v0=row<<4;p->v[0].u=0x1000;p->v[0].v=(row+48)<<4;p->u0=0;}
 }

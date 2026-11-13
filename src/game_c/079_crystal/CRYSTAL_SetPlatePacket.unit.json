@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x2c5638"], "tier": "exact", "state": "nonmatching", "score": 86, "note": "legacy draft from slot_C165_texture.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2c5638"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 78,
+ "note": "wave5/g7: ee_div_s (86->78); left: a1=s0 not in the ScaleVector jal delay slot (asm div prefix splits the block), tex/row select: original computes row=mode'*48 after the join (li 48 stolen into both arms by reorg) with the tex sd at the join; mode-=3 forms lay the arms out inverted"
+}

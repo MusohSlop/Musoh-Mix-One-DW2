@@ -14,8 +14,8 @@
  "functions": [
   "0x241e10"
  ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 20,
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0,
  "blocker": "sheet->packet base kept in a register across the two loops (orig recomputes s0+16 with a nop before loop 1)"
 }

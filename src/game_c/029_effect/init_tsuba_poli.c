@@ -14,7 +14,8 @@ void init_tsuba_poli(const Vector *position)
     if (sheet) {
         set_sheet_obj(sheet, position, 128.0f, 32.0f, 0, 300);
         sheet->state[5] = 0;
-        for (i = 0, packet = sheet->packet; i < 2; i++, packet++) {
+        for (i = 0; i < 2; i++) {
+            packet = &sheet->packet[i];
             if (packet->body.texture) {
                 packet->body.prim = 636;
             } else {

@@ -17,7 +17,7 @@ extern void set_sheet_obj(Sheet*,Vector*,float,float,u64,unsigned short);
 extern void SHEET_VERTEXsetRGBA(SheetVertices*,int,int,int,int,unsigned short);
 void SetEvBlast(EventBlast *event) {
  int alpha=48,i,j;
- Sheet *sheet;
+ Sheet *sheet; EventBlast *ev2 = event;
  Vector position;
  if(!g_bEventNow){UnlinkList();return;}
  sheet=getList(2);
@@ -30,7 +30,7 @@ void SetEvBlast(EventBlast *event) {
   for(i=0;i<2;i++){SheetVertices *vertices=&sheet->packet[i].vertices;for(j=0;j<4;j++)SHEET_VERTEXsetRGBA(vertices,j,166,153,134,(unsigned short)alpha);}
   sheet->frame=rand()%32;sheet->subframe=0;sheet->width=32;sheet->x=0;sheet->y=0;sheet->limit=32;sheet->height=32;
   ee_copy16(&sheet->velocity,&gZeroVector);
-  sheet->mode=event->mode;
+  sheet->mode=ev2->mode;
   sheet->update=UpdateEvBlast;sheet->draw=draw_sheet;
   event->counter++;
  }

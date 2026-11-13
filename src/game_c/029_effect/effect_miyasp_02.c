@@ -28,7 +28,8 @@ void effect_miyasp_02(void)
         if (sheet) {
             set_sheet_obj(sheet, (Vector *)position, 150.0f, 150.0f, SMOKE1_TEX, 80);
             sheet->state[5] = 0;
-            for (k = 0, packet = sheet->packet; k < 2; k++, packet++) {
+            for (k = 0; k < 2; k++) {
+                packet = &sheet->packet[k];
                 if (packet->body.texture) {
                     packet->body.prim = 636;
                 } else {

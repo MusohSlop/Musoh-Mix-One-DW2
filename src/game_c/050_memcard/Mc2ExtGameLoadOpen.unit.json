@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 38
+ "score": 35,
+ "note": "wave5/g7: HandleResult for the handle store (38->35); left: s2/s3 swap of result vs the %hi(Mc2Data) pseudo, same as Mc2Ext*Close"
 }

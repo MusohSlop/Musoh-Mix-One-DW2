@@ -13,7 +13,7 @@ extern "C" void Update__9CHumanObj(Human*s){
  void*frame=s->motion.Frame();s->vtable[9].fn((char*)s+s->vtable[9].adjust,frame);
  Matrix*world=&s->first[s->current];memcpy(world,&s->matrix,48);memcpy((char*)world+48,s->pos,16);
  if(s->parent){Horse*p=(Horse*)s->parent;__aml__7CMatrixRC7CMatrix(world,&p->GetMatrix(s->parentIndex)->c);}
- for(int i=0;i<s->model->Count();i++){Triple*m=s->GetMatrix(i);Matrix*src=&m->a;Matrix*dst=&m->c;sceVu0MulMatrix(dst,world,src);ModelMatrix*node=s->model->GetMatrix(i);if(node->node->base!=65535)sceVu0MulMatrix(&s->GetMatrix(i)->b,s->GetMatrix(node->node->base),&node->b);}
+ for(int i=0;i<s->model->Count();i++){Triple*m=s->GetMatrix(i);Matrix*dst=&m->c;Matrix*src=&m->a;sceVu0MulMatrix(dst,world,src);ModelMatrix*node=s->model->GetMatrix(i);if(node->node->base!=65535)sceVu0MulMatrix(&s->GetMatrix(i)->b,s->GetMatrix(node->node->base),&node->b);}
  s->motion.current++;if(s->motion.current>s->motion.last)s->motion.current=s->motion.first;if(s->root.data){s->root.current++;if(s->root.current>s->root.last)s->root.current=s->root.first;}
  UpdateEnvelope__14CLightModelObj(s);Update__14CLightModelObj(s->weapon0);Update__14CLightModelObj(s->weapon1);
  for(int i=0;i<s->count;i++)Update(s->links[i]);

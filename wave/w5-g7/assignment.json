@@ -1,0 +1,782 @@
+{
+ "wave": 5,
+ "agent": "g7",
+ "lever": "file completion: nonmatching lowest score first (diff.py + permuter + profile matrix), then todo smallest first; m2c drafts for todo",
+ "tu_dirs": [
+  "017_minimap",
+  "050_memcard",
+  "029_effect",
+  "061_eveffect",
+  "037_stageclp",
+  "131_StageRender",
+  "063_evefcty",
+  "070_killcnt",
+  "013_padfunc",
+  "058_mobcon",
+  "079_crystal",
+  "030_gobcon",
+  "096_locus",
+  "157_HumanObj",
+  "055_weapon",
+  "076_demomess"
+ ],
+ "remaining_bytes": 82588,
+ "nonmatching": [
+  {
+   "symbol": "NewBobjList",
+   "address": "0x29a630",
+   "size": 100,
+   "tu": "058_mobcon.c",
+   "score": 1,
+   "unit": "src/game_c/058_mobcon/NewBobjList"
+  },
+  {
+   "symbol": "NewMobjList",
+   "address": "0x29a590",
+   "size": 80,
+   "tu": "058_mobcon.c",
+   "score": 2,
+   "unit": "src/game_c/058_mobcon/NewMobjList"
+  },
+  {
+   "symbol": "SetUpDownMobj",
+   "address": "0x29abb8",
+   "size": 248,
+   "tu": "058_mobcon.c",
+   "score": 2,
+   "unit": "src/game_c/058_mobcon/SetUpDownMobj"
+  },
+  {
+   "symbol": "LinkGobj",
+   "address": "0x247870",
+   "size": 52,
+   "tu": "030_gobcon.c",
+   "score": 2,
+   "unit": "src/game_c/030_gobcon/LinkGobj"
+  },
+  {
+   "symbol": "LinkPobj",
+   "address": "0x2479d8",
+   "size": 52,
+   "tu": "030_gobcon.c",
+   "score": 2,
+   "unit": "src/game_c/030_gobcon/LinkPobj"
+  },
+  {
+   "symbol": "LinkSobj",
+   "address": "0x247a48",
+   "size": 52,
+   "tu": "030_gobcon.c",
+   "score": 2,
+   "unit": "src/game_c/030_gobcon/LinkSobj"
+  },
+  {
+   "symbol": "InitWeaponTexture",
+   "address": "0x297fc8",
+   "size": 340,
+   "tu": "055_weapon.c",
+   "score": 2,
+   "unit": "src/game_c/055_weapon/InitWeaponTexture"
+  },
+  {
+   "symbol": "InitWeaponTexture2",
+   "address": "0x2984d0",
+   "size": 88,
+   "tu": "055_weapon.c",
+   "score": 2,
+   "unit": "src/game_c/055_weapon/InitWeaponTexture2"
+  },
+  {
+   "symbol": "Mc2ExtSysMakeOpen",
+   "address": "0x287c10",
+   "size": 1004,
+   "tu": "050_memcard.c",
+   "score": 3,
+   "unit": "src/game_c/050_memcard/Mc2ExtSysMakeOpen"
+  },
+  {
+   "symbol": "Mc2ExtIcoMakeOpen",
+   "address": "0x2881a8",
+   "size": 708,
+   "tu": "050_memcard.c",
+   "score": 3,
+   "unit": "src/game_c/050_memcard/Mc2ExtIcoMakeOpen"
+  },
+  {
+   "symbol": "Mc2ExtGameMakeOpen",
+   "address": "0x288840",
+   "size": 808,
+   "tu": "050_memcard.c",
+   "score": 3,
+   "unit": "src/game_c/050_memcard/Mc2ExtGameMakeOpen"
+  },
+  {
+   "symbol": "Update__9CHumanObj",
+   "address": "0x2ecb10",
+   "size": 804,
+   "tu": "157_HumanObj.cpp",
+   "score": 3,
+   "unit": "src/game_cpp/157_HumanObj/Update"
+  },
+  {
+   "symbol": "effect_piyo",
+   "address": "0x244de0",
+   "size": 384,
+   "tu": "029_effect.c",
+   "score": 4,
+   "unit": "src/game_c/029_effect/effect_piyo"
+  },
+  {
+   "symbol": "effect_hit",
+   "address": "0x2456c0",
+   "size": 300,
+   "tu": "029_effect.c",
+   "score": 4,
+   "unit": "src/game_c/029_effect/effect_hit"
+  },
+  {
+   "symbol": "effect_hit_light",
+   "address": "0x2457f0",
+   "size": 300,
+   "tu": "029_effect.c",
+   "score": 4,
+   "unit": "src/game_c/029_effect/effect_hit_light"
+  },
+  {
+   "symbol": "ExecEvFireSmokeShipOne",
+   "address": "0x2ad8e0",
+   "size": 392,
+   "tu": "061_eveffect.c",
+   "score": 5,
+   "unit": "src/game_c/061_eveffect/ExecEvFireSmokeShipOne"
+  },
+  {
+   "symbol": "LinkMobjList",
+   "address": "0x29aa08",
+   "size": 52,
+   "tu": "058_mobcon.c",
+   "score": 5,
+   "unit": "src/game_c/058_mobcon/LinkMobjList"
+  },
+  {
+   "symbol": "LinkBobjList",
+   "address": "0x29b0d8",
+   "size": 44,
+   "tu": "058_mobcon.c",
+   "score": 5,
+   "unit": "src/game_c/058_mobcon/LinkBobjList"
+  },
+  {
+   "symbol": "Mc2InitData",
+   "address": "0x286c38",
+   "size": 212,
+   "tu": "050_memcard.c",
+   "score": 8,
+   "unit": "src/game_c/050_memcard/Mc2InitData"
+  },
+  {
+   "symbol": "init_thunder",
+   "address": "0x2409f8",
+   "size": 640,
+   "tu": "029_effect.c",
+   "score": 9,
+   "unit": "src/game_c/029_effect/init_thunder"
+  },
+  {
+   "symbol": "set_rambuPIKA",
+   "address": "0x246a30",
+   "size": 232,
+   "tu": "029_effect.c",
+   "score": 13,
+   "unit": "src/game_c/029_effect/set_rambuPIKA"
+  },
+  {
+   "symbol": "SetEvBlast",
+   "address": "0x2b5718",
+   "size": 524,
+   "tu": "063_evefcty.c",
+   "score": 14,
+   "unit": "src/game_c/063_evefcty/SetEvBlast"
+  },
+  {
+   "symbol": "set_drawing_mode",
+   "address": "0x253468",
+   "size": 432,
+   "tu": "037_stageclp.c",
+   "score": 18,
+   "unit": "src/game_c/037_stageclp/set_drawing_mode"
+  },
+  {
+   "symbol": "MusouMCardGameStart",
+   "address": "0x28c3b8",
+   "size": 620,
+   "tu": "050_memcard.c",
+   "score": 20,
+   "unit": "src/game_c/050_memcard/MusouMCardGameStart"
+  },
+  {
+   "symbol": "init_ef_sibuki",
+   "address": "0x241e10",
+   "size": 404,
+   "tu": "029_effect.c",
+   "score": 20,
+   "unit": "src/game_c/029_effect/init_ef_sibuki"
+  },
+  {
+   "symbol": "MusouMCardGameStartKakunin",
+   "address": "0x28c100",
+   "size": 696,
+   "tu": "050_memcard.c",
+   "score": 30,
+   "unit": "src/game_c/050_memcard/MusouMCardGameStartKakunin"
+  },
+  {
+   "symbol": "bInitPad",
+   "address": "0x215460",
+   "size": 844,
+   "tu": "013_padfunc.c",
+   "score": 31,
+   "unit": "src/game_c/013_padfunc/bInitPad"
+  },
+  {
+   "symbol": "Mc2ExtIcoMakeClose",
+   "address": "0x288610",
+   "size": 560,
+   "tu": "050_memcard.c",
+   "score": 32,
+   "unit": "src/game_c/050_memcard/Mc2ExtIcoMakeClose"
+  },
+  {
+   "symbol": "Mc2ExtGameMakeClose",
+   "address": "0x288d08",
+   "size": 560,
+   "tu": "050_memcard.c",
+   "score": 32,
+   "unit": "src/game_c/050_memcard/Mc2ExtGameMakeClose"
+  },
+  {
+   "symbol": "Mc2ExtGameLoadClose",
+   "address": "0x2894c8",
+   "size": 560,
+   "tu": "050_memcard.c",
+   "score": 32,
+   "unit": "src/game_c/050_memcard/Mc2ExtGameLoadClose"
+  },
+  {
+   "symbol": "init_ef_smoke",
+   "address": "0x241c90",
+   "size": 380,
+   "tu": "029_effect.c",
+   "score": 36,
+   "unit": "src/game_c/029_effect/init_ef_smoke"
+  },
+  {
+   "symbol": "DrawFogSheet",
+   "address": "0x2ac1e8",
+   "size": 392,
+   "tu": "061_eveffect.c",
+   "score": 36,
+   "unit": "src/game_c/061_eveffect/DrawFogSheet"
+  },
+  {
+   "symbol": "Mc2ExtGameLoadOpen",
+   "address": "0x288f38",
+   "size": 648,
+   "tu": "050_memcard.c",
+   "score": 38,
+   "unit": "src/game_c/050_memcard/Mc2ExtGameLoadOpen"
+  },
+  {
+   "symbol": "init_tsuba_poli",
+   "address": "0x240eb8",
+   "size": 932,
+   "tu": "029_effect.c",
+   "score": 46,
+   "unit": "src/game_c/029_effect/init_tsuba_poli"
+  },
+  {
+   "symbol": "StartActuator",
+   "address": "0x215110",
+   "size": 148,
+   "tu": "013_padfunc.c",
+   "score": 46,
+   "unit": "src/game_c/013_padfunc/StartActuator"
+  },
+  {
+   "symbol": "SetFragment",
+   "address": "0x29a868",
+   "size": 380,
+   "tu": "058_mobcon.c",
+   "score": 50,
+   "unit": "src/game_c/058_mobcon/SetFragment"
+  },
+  {
+   "symbol": "Mc2ExtGameLoadRead",
+   "address": "0x2891c0",
+   "size": 776,
+   "tu": "050_memcard.c",
+   "score": 51,
+   "unit": "src/game_c/050_memcard/Mc2ExtGameLoadRead"
+  },
+  {
+   "symbol": "MMcSizeChkSub",
+   "address": "0x28a740",
+   "size": 1244,
+   "tu": "050_memcard.c",
+   "score": 54,
+   "unit": "src/game_c/050_memcard/MMcSizeChkSub"
+  },
+  {
+   "symbol": "CheckPadDataSub",
+   "address": "0x215bb8",
+   "size": 452,
+   "tu": "013_padfunc.c",
+   "score": 59,
+   "unit": "src/game_c/013_padfunc/CheckPadDataSub"
+  },
+  {
+   "symbol": "InitWeaponModel",
+   "address": "0x298120",
+   "size": 268,
+   "tu": "055_weapon.c",
+   "score": 67,
+   "unit": "src/game_c/055_weapon/InitWeaponModel"
+  },
+  {
+   "symbol": "KCNT_InitCount",
+   "address": "0x2befc8",
+   "size": 352,
+   "tu": "070_killcnt.c",
+   "score": 73,
+   "unit": "src/game_c/070_killcnt/KCNT_InitCount"
+  },
+  {
+   "symbol": "InitSplashShip",
+   "address": "0x2acd50",
+   "size": 2960,
+   "tu": "061_eveffect.c",
+   "score": 75,
+   "unit": "src/game_c/061_eveffect/InitSplashShip"
+  },
+  {
+   "symbol": "DrawFireRotateOne4",
+   "address": "0x2adf60",
+   "size": 1056,
+   "tu": "061_eveffect.c",
+   "score": 80,
+   "unit": "src/game_c/061_eveffect/DrawFireRotateOne4"
+  },
+  {
+   "symbol": "CRYSTAL_SetPlatePacket",
+   "address": "0x2c5638",
+   "size": 516,
+   "tu": "079_crystal.c",
+   "score": 86,
+   "unit": "src/game_c/079_crystal/CRYSTAL_SetPlatePacket"
+  },
+  {
+   "symbol": "_SetDispPosAll",
+   "address": "0x2b2d00",
+   "size": 684,
+   "tu": "063_evefcty.c",
+   "score": 90,
+   "unit": "src/game_c/063_evefcty/_SetDispPosAll"
+  },
+  {
+   "symbol": "init_rambu_poli",
+   "address": "0x2414a0",
+   "size": 1100,
+   "tu": "029_effect.c",
+   "score": 91,
+   "unit": "src/game_c/029_effect/init_rambu_poli"
+  },
+  {
+   "symbol": "_SetAllStgEfctObjPos",
+   "address": "0x2b3c80",
+   "size": 712,
+   "tu": "063_evefcty.c",
+   "score": 92,
+   "unit": "src/game_c/063_evefcty/_SetAllStgEfctObjPos"
+  },
+  {
+   "symbol": "MMcOpenSub",
+   "address": "0x28aec8",
+   "size": 676,
+   "tu": "050_memcard.c",
+   "score": 93,
+   "unit": "src/game_c/050_memcard/MMcOpenSub"
+  },
+  {
+   "symbol": "_InitThunder",
+   "address": "0x2b43e8",
+   "size": 568,
+   "tu": "063_evefcty.c",
+   "score": 93,
+   "unit": "src/game_c/063_evefcty/_InitThunder"
+  },
+  {
+   "symbol": "CalcMcSize",
+   "address": "0x28a4e0",
+   "size": 604,
+   "tu": "050_memcard.c",
+   "score": 97,
+   "unit": "src/game_c/050_memcard/CalcMcSize"
+  },
+  {
+   "symbol": "effect_miyasp_02",
+   "address": "0x244f90",
+   "size": 680,
+   "tu": "029_effect.c",
+   "score": 97,
+   "unit": "src/game_c/029_effect/effect_miyasp_02"
+  },
+  {
+   "symbol": "init_effect_data",
+   "address": "0x2af630",
+   "size": 1572,
+   "tu": "061_eveffect.c",
+   "score": 105,
+   "unit": "src/game_c/061_eveffect/init_effect_data"
+  },
+  {
+   "symbol": "ExecFogStageParam",
+   "address": "0x2ac4e8",
+   "size": 448,
+   "tu": "061_eveffect.c",
+   "score": 106,
+   "unit": "src/game_c/061_eveffect/ExecFogStageParam"
+  },
+  {
+   "symbol": "Setsheet_objST",
+   "address": "0x240720",
+   "size": 724,
+   "tu": "029_effect.c",
+   "score": 122,
+   "unit": "src/game_c/029_effect/Setsheet_objST"
+  },
+  {
+   "symbol": "CheckPadData",
+   "address": "0x215d80",
+   "size": 672,
+   "tu": "013_padfunc.c",
+   "score": 144,
+   "unit": "src/game_c/013_padfunc/CheckPadData"
+  },
+  {
+   "symbol": "MMcMkDirSub",
+   "address": "0x28ac20",
+   "size": 676,
+   "tu": "050_memcard.c",
+   "score": 145,
+   "unit": "src/game_c/050_memcard/MMcMkDirSub"
+  },
+  {
+   "symbol": "DrawFireRotateOne1",
+   "address": "0x2ae380",
+   "size": 1020,
+   "tu": "061_eveffect.c",
+   "score": 147,
+   "unit": "src/game_c/061_eveffect/DrawFireRotateOne1"
+  },
+  {
+   "symbol": "MMcChDirSub",
+   "address": "0x289f20",
+   "size": 1472,
+   "tu": "050_memcard.c",
+   "score": 149,
+   "unit": "src/game_c/050_memcard/MMcChDirSub"
+  },
+  {
+   "symbol": "DrawFireTorch",
+   "address": "0x2ae780",
+   "size": 916,
+   "tu": "061_eveffect.c",
+   "score": 154,
+   "unit": "src/game_c/061_eveffect/DrawFireTorch"
+  },
+  {
+   "symbol": "set_effect_rambu",
+   "address": "0x244810",
+   "size": 908,
+   "tu": "029_effect.c",
+   "score": 160,
+   "unit": "src/game_c/029_effect/set_effect_rambu"
+  },
+  {
+   "symbol": "g_InitStageEffectWeather",
+   "address": "0x2b4f90",
+   "size": 376,
+   "tu": "063_evefcty.c",
+   "score": 162,
+   "unit": "src/game_c/063_evefcty/g_InitStageEffectWeather"
+  },
+  {
+   "symbol": "draw_minimap",
+   "address": "0x2256f0",
+   "size": 1540,
+   "tu": "017_minimap.c",
+   "score": 172,
+   "unit": "src/game_c/017_minimap/draw_minimap"
+  },
+  {
+   "symbol": "PadFlush",
+   "address": "0x215228",
+   "size": 500,
+   "tu": "013_padfunc.c",
+   "score": 177,
+   "unit": "src/game_c/013_padfunc/PadFlush"
+  },
+  {
+   "symbol": "setup_set_REG",
+   "address": "0x243b78",
+   "size": 1000,
+   "tu": "029_effect.c",
+   "score": 187,
+   "unit": "src/game_c/029_effect/setup_set_REG"
+  },
+  {
+   "symbol": "InitEventFog21",
+   "address": "0x2ab998",
+   "size": 1360,
+   "tu": "061_eveffect.c",
+   "score": 192,
+   "unit": "src/game_c/061_eveffect/InitEventFog21"
+  },
+  {
+   "symbol": "DMES_InitFont",
+   "address": "0x2c3848",
+   "size": 456,
+   "tu": "076_demomess.c",
+   "score": 199,
+   "unit": "src/game_c/076_demomess/DMES_InitFont"
+  },
+  {
+   "symbol": "_GLOBAL_$I$CreateStage__2SRv",
+   "address": "0x2e0f78",
+   "size": 200,
+   "tu": "131_StageRender.cpp",
+   "score": 201,
+   "unit": "src/game_cpp/131_StageRender/_GLOBAL_$I$CreateStage__2SRv"
+  },
+  {
+   "symbol": "CreateStage__2SRv",
+   "address": "0x2dfb28",
+   "size": 800,
+   "tu": "131_StageRender.cpp",
+   "score": 210,
+   "unit": "src/game_cpp/131_StageRender/CreateStage__2SRv"
+  },
+  {
+   "symbol": "draw_sheet2D",
+   "address": "0x2400e8",
+   "size": 1040,
+   "tu": "029_effect.c",
+   "score": 215,
+   "unit": "src/game_c/029_effect/draw_sheet2D"
+  },
+  {
+   "symbol": "MMcCardChkSub",
+   "address": "0x289920",
+   "size": 1532,
+   "tu": "050_memcard.c",
+   "score": 244,
+   "unit": "src/game_c/050_memcard/MMcCardChkSub"
+  },
+  {
+   "symbol": "MakeLocusPacket__6CLocusPUiP12tagLocasDataG7CMatrixT3i",
+   "address": "0x2ccd70",
+   "size": 1332,
+   "tu": "096_locus.cpp",
+   "score": 247,
+   "unit": "src/game_cpp/096_locus/MakeLocusPacket"
+  },
+  {
+   "symbol": "MMcLoadGame2",
+   "address": "0x28bc18",
+   "size": 760,
+   "tu": "050_memcard.c",
+   "score": 282,
+   "unit": "src/game_c/050_memcard/MMcLoadGame2"
+  },
+  {
+   "symbol": "_SetDispPosAll2",
+   "address": "0x2b2fb0",
+   "size": 1168,
+   "tu": "063_evefcty.c",
+   "score": 333,
+   "unit": "src/game_c/063_evefcty/_SetDispPosAll2"
+  },
+  {
+   "symbol": "draw_sheet",
+   "address": "0x23f4c0",
+   "size": 1864,
+   "tu": "029_effect.c",
+   "score": 551,
+   "unit": "src/game_c/029_effect/draw_sheet"
+  },
+  {
+   "symbol": "set_minimap_group_focus",
+   "address": "0x2251e0",
+   "size": 644,
+   "tu": "017_minimap.c",
+   "score": 594,
+   "unit": "src/game_c/017_minimap/set_minimap_group_focus"
+  },
+  {
+   "symbol": "draw_sheet_light",
+   "address": "0x23fc08",
+   "size": 1248,
+   "tu": "029_effect.c",
+   "score": 620,
+   "unit": "src/game_c/029_effect/draw_sheet_light"
+  },
+  {
+   "symbol": "RenderObject__2SRPUi",
+   "address": "0x2e0aa8",
+   "size": 524,
+   "tu": "131_StageRender.cpp",
+   "score": 664,
+   "unit": "src/game_cpp/131_StageRender/RenderObject__2SRPUi"
+  },
+  {
+   "symbol": "OpenGobjectFile",
+   "address": "0x247090",
+   "size": 1784,
+   "tu": "030_gobcon.c",
+   "score": 680,
+   "unit": "src/game_c/030_gobcon/OpenGobjectFile"
+  },
+  {
+   "symbol": "RenderStage__2SRPUi",
+   "address": "0x2e0788",
+   "size": 796,
+   "tu": "131_StageRender.cpp",
+   "score": 759,
+   "unit": "src/game_cpp/131_StageRender/RenderStage__2SRPUi"
+  },
+  {
+   "symbol": "InitStage__2SRi7OP_TIME10OP_WEATHERfb",
+   "address": "0x2dfe80",
+   "size": 2288,
+   "tu": "131_StageRender.cpp",
+   "score": 1584,
+   "unit": "src/game_cpp/131_StageRender/InitStage__2SRi7OP_TIME10OP_WEATHERfb"
+  },
+  {
+   "symbol": "set_minimap_unit_unit",
+   "address": "0x224248",
+   "size": 2612,
+   "tu": "017_minimap.c",
+   "score": 2290,
+   "unit": "src/game_c/017_minimap/set_minimap_unit_unit"
+  },
+  {
+   "symbol": "set_minimap_group_unit",
+   "address": "0x222ba8",
+   "size": 2176,
+   "tu": "017_minimap.c",
+   "score": 2435,
+   "unit": "src/game_c/017_minimap/set_minimap_group_unit"
+  },
+  {
+   "symbol": "set_minimap_unit_map",
+   "address": "0x223428",
+   "size": 3156,
+   "tu": "017_minimap.c",
+   "score": 3941,
+   "unit": "src/game_c/017_minimap/set_minimap_unit_map"
+  }
+ ],
+ "todo": [
+  {
+   "symbol": "set_u_info",
+   "address": "0x2215f0",
+   "size": 220,
+   "tu": "017_minimap.c"
+  },
+  {
+   "symbol": "stage_clip_and_draw_transparent",
+   "address": "0x252f98",
+   "size": 264,
+   "tu": "037_stageclp.c"
+  },
+  {
+   "symbol": "vertex_anim_object_clip2",
+   "address": "0x253738",
+   "size": 316,
+   "tu": "037_stageclp.c"
+  },
+  {
+   "symbol": "set_situation_minimap",
+   "address": "0x2216d0",
+   "size": 484,
+   "tu": "017_minimap.c"
+  },
+  {
+   "symbol": "water_object_clip2",
+   "address": "0x252d98",
+   "size": 508,
+   "tu": "037_stageclp.c"
+  },
+  {
+   "symbol": "move_minimap_group_focus",
+   "address": "0x224fd0",
+   "size": 528,
+   "tu": "017_minimap.c"
+  },
+  {
+   "symbol": "stage_clip_and_draw",
+   "address": "0x2529e0",
+   "size": 948,
+   "tu": "037_stageclp.c"
+  },
+  {
+   "symbol": "mark_field2",
+   "address": "0x2519f0",
+   "size": 1068,
+   "tu": "037_stageclp.c"
+  },
+  {
+   "symbol": "fix_object_clip2",
+   "address": "0x251e20",
+   "size": 1324,
+   "tu": "037_stageclp.c"
+  },
+  {
+   "symbol": "KCNT_DrawCombo",
+   "address": "0x2bea30",
+   "size": 1428,
+   "tu": "070_killcnt.c"
+  },
+  {
+   "symbol": "BobjCont",
+   "address": "0x299be0",
+   "size": 1568,
+   "tu": "058_mobcon.c"
+  },
+  {
+   "symbol": "CRYSTAL_MakeCubePacket",
+   "address": "0x2c4db0",
+   "size": 1616,
+   "tu": "079_crystal.c"
+  },
+  {
+   "symbol": "general_object_clip2",
+   "address": "0x252350",
+   "size": 1680,
+   "tu": "037_stageclp.c"
+  },
+  {
+   "symbol": "KCNT_DrawCount",
+   "address": "0x2be208",
+   "size": 1704,
+   "tu": "070_killcnt.c"
+  },
+  {
+   "symbol": "init_minimap",
+   "address": "0x2218b8",
+   "size": 3748,
+   "tu": "017_minimap.c"
+  }
+ ]
+}

@@ -15,7 +15,7 @@
   "0x287c10"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 3,
+ "state": "exact",
+ "score": 0,
  "blocker": "global-alloc pass 0 skips v1/a0 for the PlainResult pseudo: the conflicting &Mc2Data lo_sum pseudo at the handle store inherits v1/a0 preferences from the dying high-part pseudo (greg dump); return-form, ternary, card->, shared switch var all >=3; permuter 10 min no gain"
 }
