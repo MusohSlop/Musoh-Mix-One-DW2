@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111",
+  "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 91
+ "score": 80,
+ "blocker": "busy-wait on _cscDma.count needs a volatile read but _ch3dmaCSC (exact) needs it plain; D_STAT store in jal delay slot (as 2.10)"
 }
