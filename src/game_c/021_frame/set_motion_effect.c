@@ -1,279 +1,187 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
-#define NULL 0
-#include "ee_macros.h"
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
-typedef unsigned long long u64;
-typedef unsigned int s128 __attribute__((mode(TI)));
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
+/* frame.c: set_motion_effect. Arrow release, sparks, hoof smoke/splash and motion sounds. */
+#include "021_frame.h"
 
-M2C_UNK SetArrow2(f32 *, void *, void *, s32);      /* extern */
-M2C_UNK SetCharaVoice();                  /* extern */
-M2C_UNK effect_hajiki(f32 *, M2C_UNK *);            /* extern */
-M2C_UNK effect_hajiki_light(f32 *, M2C_UNK *);      /* extern */
-M2C_UNK effect_sibuki(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-M2C_UNK effect_smoke(f32 *, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK, M2C_UNK); /* extern */
-s32 fptosi(f32);
-M2C_UNK msSeOn3D();            /* extern */
-s32 rand();                              /* extern */
-M2C_UNK sceVu0ApplyMatrix();
-M2C_UNK use_player_bow();                    /* extern */
-extern f32 gShootPosition;
+#define BUF (*(int *)0x70003ffc)
+#define FRAMES(f) ((float)(f)->motion_set->frames)
 
-void set_motion_effect(void *arg0) {
-    f32 sp[4] __attribute__((aligned(16)));
-    f32 sp10;
-    f32 sp14;
-    f32 sp18;
-    f32 sp1C;
-    f32 sp20[4] __attribute__((aligned(16)));
-    f32 sp30[4] __attribute__((aligned(16)));
-    f32 sp40[16] __attribute__((aligned(16)));
-    M2C_UNK var_a4;
-    M2C_UNK var_a4_2;
-    f32 *var_a2;
-    f32 *var_v1;
-    f32 temp_f2;
-    f32 var_f1;
-    f32 var_f1_2;
-    s16 temp_a0;
-    s16 temp_a3;
-    s16 temp_v1;
-    s32 temp_s2;
-    s32 temp_v0;
-    s32 temp_v0_10;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_6;
-    s32 temp_v0_7;
-    s32 temp_v0_8;
-    s32 temp_v0_9;
-    s32 var_a0;
-    s32 var_a0_2;
-    s32 var_s0_2;
-    s32 var_v0;
-    s32 var_v0_2;
-    s32 var_v0_3;
-    u16 temp_a0_4;
-    u16 temp_a1;
-    u16 temp_s0;
-    u16 temp_v0_4;
-    u16 temp_v1_2;
-    u16 var_s0_3;
-    u32 temp_s5;
-    u8 temp_a0_3;
-    u8 var_s0;
-    void *temp_a0_2;
-    void *temp_a1_2;
-    void *temp_s1;
-    void *temp_s4;
-    void *temp_v0_5;
-    void *temp_v1_3;
+/* Bones of the mounted horse's model (0x90 bytes, double-buffered matrices). */
+typedef struct SmeBone {
+    unsigned char pad0[0x80];
+    float *matrix[2];
+    unsigned char pad88[8];
+} SmeBone;
 
-    temp_s1 = arg0 + 0x50;
-    if (M2C_FIELD(arg0, u8 *, 0x28) != 0x1A) {
-        if ((M2C_FIELD(arg0, f32 *, 0x50) == M2C_FIELD(temp_s1, f32 *, 8)) && ((temp_v1 = M2C_FIELD(temp_s1, s16 *, 0x3C), (temp_v1 == 0x64)) || (temp_v1 == 0x4A) || (temp_v1 == 0x4B) || (temp_v1 == 0x4C))) {
-            ee_unit_matrix(sp40);
-            ee_vu0_rotzyx_trans(sp40, (s8 *)temp_s1 + 0x190, temp_s1);
-            if (M2C_FIELD(arg0, u8 *, 0x17) == 0) {
-                use_player_bow();
-                var_a2 = &gShootPosition;
-                goto block_10;
-            }
-            if (M2C_FIELD(temp_s1, u8 *, 0x190) != 0) {
-                var_a2 = &gShootPosition + 0x10;
-block_10:
-                sceVu0ApplyMatrix(sp30, sp40, var_a2);
-                var_v1 = sp30;
-            } else {
-                var_v1 = sp30;
-                ee_copy16(var_v1, (s8 *)temp_s1 + 0x150);
-            }
-            temp_a3 = M2C_FIELD(temp_s1, s16 *, 0x3C);
-            SetArrow2(var_v1, temp_s1 + 0x1E0, arg0, ((temp_a3 ^ 0x64) == 0) ? 0 : (temp_a3 - 0x4A));
+extern float gShootPosition[];
+extern void use_player_bow(void);
+extern void sceVu0ApplyMatrix(float *out, float (*m)[4], float *in);
+extern void SetArrow2(float *pos, void *rot, FrameUnit *unit, int type);
+extern void effect_hajiki(float *pos, float *dir);
+extern void effect_hajiki_light(float *pos, float *dir);
+extern void effect_smoke(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+extern void effect_sibuki(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+extern int fptosi(float);
+extern int rand(void);
+extern void msSeOn3D(int, int, unsigned char, float *);
+extern void SetCharaVoice(FrameUnit *unit, int voice);
+
+typedef float SmeVector[4] __attribute__((aligned(16)));
+
+void set_motion_effect(FrameUnit *u)
+{
+    float pos[2][4] __attribute__((aligned(16)));
+    SmeVector d, arrow;
+    float m[4][4] __attribute__((aligned(16)));
+    Frame *f = &u->frame;
+    RideInfo *ride;
+    unsigned int ground;
+    unsigned short size;
+    float *p;
+    int se, t, bone;
+
+    if (u->bytes[40] == 26)
+        return;
+    if (f->current == f->speed
+        && (f->motion == 100 || f->motion == 74 || f->motion == 75 || f->motion == 76)) {
+        float *rot;
+
+        ee_unit_matrix(m);
+        rot = (float *)&f->view_count;
+        ee_vu0_rotzyx_trans(m, rot, &f->x);
+        if (!u->bytes[23]) {
+            use_player_bow();
+            sceVu0ApplyMatrix(arrow, m, gShootPosition);
+            p = arrow;
+        } else if (f->active) {
+            sceVu0ApplyMatrix(arrow, m, &gShootPosition[4]);
+            p = arrow;
+        } else {
+            p = arrow;
+            ee_copy16(p, &f->pivot_x);
         }
-        if (M2C_FIELD(temp_s1, u8 *, 0x190) != 0) {
-            temp_s4 = M2C_FIELD(temp_s1, void **, 0x34);
-            temp_a0 = M2C_FIELD(temp_s1, s16 *, 0x3C);
-            temp_a1 = (u16) M2C_FIELD(temp_s1, s16 *, 0x3C);
-            temp_f2 = M2C_FIELD(arg0, f32 *, 0x50);
-            temp_s5 = (u32) (M2C_FIELD(temp_s4, s32 *, 0x21DC) & 0x60) >> 5;
-            if ((temp_a0 != 0x6E) || (temp_f2 != M2C_FIELD(temp_s1, f32 *, 8))) {
-                var_v0 = temp_a1 << 0x10;
-                if (temp_a0 == 0x67) {
-                    temp_v0 = M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x30), s32 *, 4);
-                    if (temp_v0 >= 0) {
-                        var_f1 = (f32) temp_v0;
-                    } else {
-                        var_f1 = 2.0f * (f32) ((temp_v0 & 1) | ((u32) temp_v0 >> 1));
-                    }
-                    var_v0 = temp_a1 << 0x10;
-                    if (temp_f2 != (var_f1 - M2C_FIELD(temp_s1, f32 *, 8))) {
-                        goto block_21;
-                    }
-                    goto block_28;
-                }
-block_21:
-                if ((var_v0 >> 0x10) == 0x69) {
-                    temp_v0_2 = M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x30), s32 *, 4);
-                    if (temp_v0_2 >= 0) {
-                        var_f1_2 = (f32) temp_v0_2;
-                    } else {
-                        var_f1_2 = 2.0f * (f32) ((temp_v0_2 & 1) | ((u32) temp_v0_2 >> 1));
-                    }
-                    if (temp_f2 != (var_f1_2 - M2C_FIELD(temp_s1, f32 *, 8))) {
-                        goto block_26;
-                    }
-                    goto block_28;
-                }
-block_26:
-                if ((M2C_FIELD(temp_s1, s16 *, 0x3C) == 0x6B) && (M2C_FIELD(arg0, f32 *, 0x50) == 27.0f)) {
-                    goto block_28;
-                }
-            } else {
-block_28:
-                sp[0] = 0.0f;
-                sp[1] = -50.0f;
-                sp[2] = -100.0f;
-                sp[3] = 1.0f;
-                sceVu0ApplyMatrix(sp, (s8 *)temp_s1 + ((*(s32 *)0x70003FFC << 6) + 0xD0), sp);
-                ee_vsub_xyzw(sp20, (s8 *)temp_s1 + 0x100, sp);
-                if (M2C_FIELD(arg0, u8 *, 0x17) == 0) {
-                    effect_hajiki(sp, sp20);
-                } else {
-                    effect_hajiki_light(sp, sp20);
-                }
+        SetArrow2(p, rot, u, f->motion == 100 ? 0 : f->motion - 74);
+    }
+    if (!f->active)
+        return;
+    ride = f->ride;
+    ground = (ride->flags & 0x60) >> 5;
+    if ((f->motion == 110 && f->current == f->speed)
+        || (f->motion == 103 && f->current == FRAMES(f) - f->speed)
+        || (f->motion == 105 && f->current == FRAMES(f) - f->speed)
+        || (f->motion == 107 && f->current == 27.0f)) {
+        pos[0][0] = 0.0f;
+        pos[0][1] = -50.0f;
+        pos[0][2] = -100.0f;
+        pos[0][3] = 1.0f;
+        sceVu0ApplyMatrix(pos[0], f->matrix[BUF], pos[0]);
+        ee_vsub_xyzw(d, &f->pivot_x, pos[0]);
+        if (!u->bytes[23])
+            effect_hajiki(pos[0], d);
+        else
+            effect_hajiki_light(pos[0], d);
+    }
+    if (((unsigned short)(f->motion - 14) < 2 && f->current == f->speed)
+        || (f->motion == 137 && (t = fptosi(f->current)) >= f->entry->se_frame
+            && t < f->entry->se_frame + 20 && !(rand() & 7))) {
+        SmeBone *bones;
+
+        size = 96;
+        if (ride->depth < 128.0f)
+            size = 48;
+        bones = (SmeBone *)ride->horse;
+        p = bones[9].matrix[BUF ^ 1] + 12;
+        pos[0][0] = p[0];
+        pos[0][1] = p[1];
+        pos[0][2] = p[2];
+        pos[0][3] = 1.0f;
+        p = bones[8].matrix[BUF ^ 1] + 12;
+        pos[1][0] = p[0];
+        pos[1][1] = p[1];
+        pos[1][2] = p[2];
+        pos[1][3] = 1.0f;
+        switch (ground) {
+        case 0:
+            effect_smoke(pos[0], 166, 153, 134, size, 60.0f);
+            effect_smoke(pos[1], 166, 153, 134, size, 60.0f);
+            break;
+        case 3:
+            effect_sibuki(pos[0], 150, 160, 180, size, 60.0f);
+            effect_sibuki(pos[1], 150, 160, 180, size, 60.0f);
+            break;
+        }
+    }
+    if (f->motion >= 128) {
+        if (fptosi(f->current) == f->animation->voice_frame) {
+            int voice = f->animation->voice;
+
+            switch (voice) {
+            case 0:
+                voice = rand() % 4 % 3;
+                if (voice == 2)
+                    voice = -1;
+                break;
+            case 1:
+                voice = (rand() % 4 + 1) % 3;
+                if (voice == 2)
+                    voice = -1;
+                break;
             }
-            temp_v1_2 = (u16) M2C_FIELD(temp_s1, s16 *, 0x3C);
-            var_v0_2 = temp_v1_2 << 0x10;
-            if ((u32) (temp_v1_2 - 0xE) < 2U) {
-                if (M2C_FIELD(arg0, f32 *, 0x50) != M2C_FIELD(temp_s1, f32 *, 8)) {
-                    var_v0_2 = temp_v1_2 << 0x10;
-                    goto block_34;
-                }
-                goto block_38;
-            }
-block_34:
-            if ((var_v0_2 >> 0x10) == 0x89) {
-                temp_v0_3 = fptosi(M2C_FIELD(arg0, f32 *, 0x50));
-                temp_v0_4 = M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x24), u16 *, 0xC);
-                if ((temp_v0_3 >= (s32) temp_v0_4) && (temp_v0_3 < (temp_v0_4 + 0x14)) && !(rand(temp_v0_3) & 7)) {
-block_38:
-                    var_a4 = 0x60;
-                    if (M2C_FIELD(temp_s4, f32 *, 0x2130) < 128.0f) {
-                        var_a4 = 0x30;
-                    }
-                    temp_v0_5 = M2C_FIELD((M2C_FIELD(temp_s4, s32 *, 0xC) + ((*(s32 *)0x70003FFC ^ 1) * 4)), void **, 0x500);
-                    temp_a0_2 = temp_v0_5 + 0x30;
-                    sp10 = M2C_FIELD(temp_v0_5, f32 *, 0x30);
-                    sp14 = M2C_FIELD(temp_a0_2, f32 *, 4);
-                    sp1C = 1.0f;
-                    sp18 = M2C_FIELD(temp_a0_2, f32 *, 8);
-                    switch (temp_s5) {              /* switch 1; irregular */
-                    case 0:                         /* switch 1 */
-                        effect_smoke(sp, 0xA6, 0x99, 0x86, var_a4, 0x42200000);
-                        effect_smoke(&sp10, 0xA6, 0x99, 0x86, var_a4, 0x42200000);
-                        break;
-                    case 3:                         /* switch 1 */
-                        effect_sibuki(sp, 0x96, 0xA0, 0xB4, var_a4, 0x42200000);
-                        effect_sibuki(&sp10, 0x96, 0xA0, 0xB4, var_a4, 0x42200000);
-                        break;
-                    }
-                }
-            }
-            if (M2C_FIELD(temp_s1, s16 *, 0x3C) >= 0x80) {
-                temp_v1_3 = M2C_FIELD(temp_s1, void **, 0x2C);
-                temp_a0_3 = M2C_FIELD(temp_v1_3, u8 *, 0x16);
-                if (fptosi(M2C_FIELD(arg0, f32 *, 0x50)) == temp_a0_3) {
-                    var_s0 = M2C_FIELD(temp_v1_3, u8 *, 0x15);
-                    switch (var_s0) {               /* switch 2; irregular */
-                    case 0:                         /* switch 2 */
-                        temp_v0_6 = rand((s32) temp_a0_3);
-                        var_s0_2 = (s32) (temp_v0_6 - (((s32) ((temp_v0_6 > -1) ? temp_v0_6 : (temp_v0_6 + 3)) >> 2) * 4)) % 3;
-block_52:
-                        var_s0 = (u8) (((var_s0_2 ^ 2) == 0) ? -1 : var_s0_2);
-                        break;
-                    case 1:                         /* switch 2 */
-                        temp_v0_7 = rand((s32) temp_a0_3);
-                        var_s0_2 = (s32) ((temp_v0_7 - (((s32) ((temp_v0_7 > -1) ? temp_v0_7 : (temp_v0_7 + 3)) >> 2) * 4)) + 1) % 3;
-                        goto block_52;
-                    }
-                    if ((s32) var_s0 >= 0) {
-                        SetCharaVoice(arg0, (s8) var_s0);
-                    }
-                    M2C_FIELD(temp_s1, u8 *, 0x18F) = var_s0;
-                }
-                if ((M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x2C), u16 *, 4) & 1) && (fptosi(M2C_FIELD(arg0, f32 *, 0x50)) == 1)) {
-                    msSeOn3D(M2C_FIELD(arg0, u8 *, 0x17) != 0, 0x16U, 0x3C, temp_s1 + 0x150);
-                }
-            }
-            temp_s2 = M2C_FIELD(arg0, u8 *, 0x17) != 0;
-            temp_a1_2 = M2C_FIELD(temp_s1, void **, 0x24);
-            if (fptosi(M2C_FIELD(arg0, f32 *, 0x50)) == M2C_FIELD(temp_a1_2, u16 *, 0xC)) {
-                temp_s0 = M2C_FIELD(temp_a1_2, u16 *, 0xA);
-                if (temp_s0 == 0x15) {
-                    msSeOn3D(temp_s2, 0x15U, 0x3C, temp_s1 + 0x150);
-                } else {
-                    temp_v0_8 = rand(temp_s2, temp_a1_2);
-                    msSeOn3D(temp_s2, temp_s0, ((temp_v0_8 - (((s32) ((temp_v0_8 > -1) ? temp_v0_8 : (temp_v0_8 + 3)) >> 2) * 4)) + 0x3A) & 0xFF, temp_s1 + 0x150);
-                }
-            }
-            if ((((u32) ((u16) M2C_FIELD(temp_s1, s16 *, 0x3C) - 0xE) >= 2U) || (var_s0_3 = 1, (M2C_FIELD(arg0, f32 *, 0x50) != M2C_FIELD(temp_s1, f32 *, 8)))) && ((temp_a0_4 = (u16) M2C_FIELD(temp_s1, s16 *, 0x3C), (M2C_FIELD(temp_s1, s16 *, 0x3C) == 5)) || (var_s0_3 = -1U, (((u32) (temp_a0_4 - 7) < 4U) != 0)))) {
-                temp_v0_9 = fptosi(M2C_FIELD(arg0, f32 *, 0x50));
-                if (temp_v0_9 != 1) {
-                    var_s0_3 = ((temp_v0_9 ^ 0x15) == 0) ? 1U : -1U;
-                } else {
-                    var_s0_3 = 0;
-                }
-            }
-            if (var_s0_3 != -1U) {
-                if (temp_s5 != 0) {
-                    var_s0_3 = var_s0_3 + 2 + (temp_s5 * 2);
-                }
-                msSeOn3D((M2C_FIELD(arg0, u8 *, 0x17) != 0) ? 3 : 2, var_s0_3, 0x3C, temp_s1 + 0x50);
-            }
-            if (M2C_FIELD(temp_s1, s16 *, 0x3C) == 5) {
-                temp_v0_10 = fptosi(M2C_FIELD(arg0, f32 *, 0x50));
-                if (temp_v0_10 == 1) {
-                    var_a0 = 8;
-                    var_v0_3 = 9;
-                    goto block_81;
-                }
-                if (temp_v0_10 != 0x15) {
-                    var_a0_2 = -1;
-                } else {
-                    var_a0 = 9;
-                    var_v0_3 = 8;
-block_81:
-                    var_a0_2 = (M2C_FIELD(temp_s4, s16 *, 0x21D6) != 0) ? var_v0_3 : var_a0;
-                }
-                if (var_a0_2 != -1) {
-                    var_a4_2 = 0x60;
-                    if (M2C_FIELD(temp_s4, f32 *, 0x2130) < 128.0f) {
-                        var_a4_2 = 0x30;
-                    }
-                    switch (temp_s5) {              /* switch 3; irregular */
-                    case 0:                         /* switch 3 */
-                        effect_smoke(sp, 0xA6, 0x99, 0x86, var_a4_2, 0x42200000);
-                        break;
-                    case 3:                         /* switch 3 */
-                        effect_sibuki(sp, 0x96, 0xA0, 0xB4, var_a4_2, 0x42200000);
-                        break;
-                    }
-                }
+            if (voice >= 0)
+                SetCharaVoice(u, voice);
+            f->voice = voice;
+        }
+        if ((f->animation->flags & 1) && fptosi(f->current) == 1)
+            msSeOn3D(u->bytes[23] != 0, 22, 60, &f->pivot_x);
+    }
+    {
+        int npc = u->bytes[23] != 0;
+
+        if (fptosi(f->current) == f->entry->se_frame) {
+            se = f->entry->se;
+            if (se == 21)
+                msSeOn3D(npc, 21, 60, &f->pivot_x);
+            else
+                msSeOn3D(npc, se, rand() % 4 + 58, &f->pivot_x);
+        }
+    }
+    if ((unsigned short)(f->motion - 14) < 2 && f->current == f->speed)
+        se = 1;
+    else if (f->motion == 5 || (unsigned short)(f->motion - 7) < 4) {
+        t = fptosi(f->current);
+        if (t == 1)
+            se = 0;
+        else
+            se = t == 21 ? 1 : -1;
+    } else
+        se = -1;
+    if (se != -1) {
+        if (ground)
+            se = se + 2 + ground * 2;
+        msSeOn3D(u->bytes[23] ? 3 : 2, se, 60, &f->x);
+    }
+    if (f->motion == 5) {
+        t = fptosi(f->current);
+        if (t == 1)
+            bone = ride->side ? 9 : 8;
+        else if (t == 21)
+            bone = ride->side ? 8 : 9;
+        else
+            bone = -1;
+        if (bone != -1) {
+            size = 96;
+            if (ride->depth < 128.0f)
+                size = 48;
+            p = ((SmeBone *)ride->horse)[bone].matrix[BUF ^ 1] + 12;
+            pos[0][0] = p[0];
+            pos[0][1] = p[1];
+            pos[0][2] = p[2];
+            pos[0][3] = 1.0f;
+            switch (ground) {
+            case 0:
+                effect_smoke(pos[0], 166, 153, 134, size, 60.0f);
+                break;
+            case 3:
+                effect_sibuki(pos[0], 150, 160, 180, size, 60.0f);
+                break;
             }
         }
     }
