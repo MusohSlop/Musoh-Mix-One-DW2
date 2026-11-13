@@ -2,7 +2,7 @@
 
 void init_maindata_for_algo(void)
 {
-    int i, j;
+    int i, j, k;
     Army *army;
 
     maindata.total[0] = 10000;
@@ -11,8 +11,8 @@ void init_maindata_for_algo(void)
     maindata.w3e6c = 0;
     maindata.w3e68 = 0;
     maindata.isolation_timer = 0;
-    for (i = 19; i >= 0; i--) {
-        maindata.rate[i] = 256;
+    for (k = 19; k >= 0; k--) {
+        maindata.rate[k] = 256;
     }
     maindata.w3dec = 0;
     maindata.w3df0 = 0;
