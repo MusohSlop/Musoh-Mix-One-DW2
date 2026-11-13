@@ -196,10 +196,10 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
         return;
     }
     if (ee_vu0_dist3d(&view->v70, target) < 1.0f)
-        ee_copy16(target, &view->v70);
+        ee_copy16(target, &GameView.v70);
     LevelContOfView(view, target, off, near);
-    dist = ee_vu0_dist2d(target, &view->v70);
-    ee_vsub_xyzw(d, target, &view->v70);
+    dist = ee_vu0_dist2d(target, &GameView.v70);
+    ee_vsub_xyzw(d, target, &GameView.v70);
     sceVu0Normalize(d, d);
     dot = ee_vdot3(d, &view->zd);
     if (dist > 1.5f && (dist < speed - 1.0f || dot > 0.3f)
@@ -217,17 +217,17 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
         VuVector v;
         float y = view->pos.v.y;
 
-        ee_vsub_xyzw(v, &view->v70, target);
+        ee_vsub_xyzw(v, &GameView.v70, target);
         v[1] = 0.0f;
         sceVu0Normalize(v, v);
         sceVu0ScaleVector(v, v, far);
         ee_vadd_xyzw(&view->pos, target, v);
         view->pos.v.y = y;
-    } else if (ee_vu0_dist2d(&view->v70, target) < near) {
+    } else if (ee_vu0_dist2d(&GameView.v70, target) < near) {
         VuVector v;
         float y = view->pos.v.y;
 
-        ee_vsub_xyzw(v, &view->v70, target);
+        ee_vsub_xyzw(v, &GameView.v70, target);
         v[1] = 0.0f;
         sceVu0Normalize(v, v);
         sceVu0ScaleVector(v, v, near);
@@ -248,7 +248,7 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
 
             a0 = ee_vu0_atan2(n0[0], n0[2]);
             a = norm_angle(a0 - ee_vu0_atan2(n1[0], n1[2]));
-            ee_vsub_xyzw(w, target, &view->v70);
+            ee_vsub_xyzw(w, target, &GameView.v70);
             b = ee_fabs_mask(norm_angle(a0 - ee_vu0_atan2(w[0], w[2])));
             ee_copy16(v, dir);
             if (a < 0.0f)
@@ -306,5 +306,5 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
             t = ee_div_s(500.0f - dist, 500.0f) * 25.0f;
         view->fov = t + 41.539f;
     }
-    ee_copy16(&view->v70, target);
+    ee_copy16(&GameView.v70, target);
 }
