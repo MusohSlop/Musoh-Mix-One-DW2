@@ -20,5 +20,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 73,
- "blocker": "soldier loop: m_soldierArray pointer / s->soldiers pointer register split (orig spills &soldiers[0] to the stack), rand test sense"
+ "blocker": "tail ticks[]: original keeps each motion->data load after the previous int ticks store (alias-like dependence, same as SetupCut4); m_motionArray base register v1/a1"
 }
