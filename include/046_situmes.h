@@ -39,7 +39,53 @@ typedef struct SituEvent {
 extern SituUnit *unit_group;
 extern unsigned char unit_data_table[256][7];
 extern struct { unsigned char pad[2]; unsigned char event; unsigned char tail[2573]; } situation_data;
-extern struct { unsigned char pad[0x3e94]; int stage; } maindata;
+/* group_info[side][255]: one entry per field group (80 bytes). */
+typedef struct SituGroupData {
+    unsigned char pad0[6];
+    unsigned char cell;             /* 0x06: field cell, x << 4 | y */
+    unsigned char pad7[9];
+    unsigned char state;            /* 0x10 */
+} SituGroupData;
+
+typedef struct SituGroupInfo {
+    unsigned char pad0[0x1e];
+    unsigned char map_x, map_y;     /* 0x1e */
+    unsigned char pad20[0x10];
+    unsigned char side;             /* 0x30 */
+    unsigned char pad31[3];
+    unsigned char index;            /* 0x34 */
+    unsigned char unit;             /* 0x35 */
+    unsigned char pad36[3];
+    unsigned char hidden;           /* 0x39 */
+    unsigned char army;             /* 0x3a */
+    unsigned char pad3b[0x11];
+    SituGroupData *data;            /* 0x4c */
+} SituGroupInfo;
+
+/* maindata.army[side][12] (656 bytes each). */
+typedef struct SituArmy {
+    unsigned char pad0[0x260];
+    int appeared;                   /* 0x260 */
+    int deadtime;                   /* 0x264 */
+    unsigned char pad268[8];
+    short flag;                     /* 0x270 */
+    unsigned char inactive;         /* 0x272 */
+    unsigned char pad273[5];
+    int engaged;                    /* 0x278: bit per enemy army in battle */
+    unsigned char pad27c[0x14];
+} SituArmy;
+
+extern struct {
+    SituArmy army[2][12];
+    unsigned char pad3d80[0xb8];
+    unsigned char leader;           /* 0x3e38 */
+    unsigned char pad3e39[0x5b];
+    int stage;                      /* 0x3e94 */
+} maindata;
+extern SituGroupInfo group_info[2][255];
+extern unsigned char field_wall_data[][33];
+extern void scenario_kill_group_one(SituGroupInfo *group);
+extern int rand(void);
 extern float get_height2(float *, float *, int, int);
 extern void msSeOn(int, int, int, int, int);
 extern void g_InitEvScheduler(void *, int);
