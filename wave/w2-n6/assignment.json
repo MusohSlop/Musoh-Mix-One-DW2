@@ -1,0 +1,639 @@
+{
+ "wave": 2,
+ "agent": "n6",
+ "lever": "file completion: every remaining function of these original files (todo and nonmatching), using all levers in docs/WAVE_AGENT.md",
+ "tus": [
+  "044_kanji.c",
+  "021_frame.c",
+  "005_texture.c",
+  "123_Scene07.cpp",
+  "131_StageRender.cpp",
+  "010_motion.c",
+  "062_evefctt.c",
+  "069_setprim.c",
+  "022_object.c",
+  "041_arrow.c",
+  "066_gameflow.c",
+  "018_stagechk.c",
+  "055_weapon.c",
+  "178_ModelObj.h"
+ ],
+ "functions": [
+  {
+   "address": "0x25f1d0",
+   "name": "KPutsSeat",
+   "size": 96,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25f850",
+   "name": "KPuts2",
+   "size": 132,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25dbb8",
+   "name": "KPutsStandard",
+   "size": 148,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25ffb0",
+   "name": "KPutsSeatXYWHT",
+   "size": 156,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x260260",
+   "name": "_xuspr",
+   "size": 160,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25c7e0",
+   "name": "KWindowCentering",
+   "size": 200,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25fb00",
+   "name": "KPutsStrLen",
+   "size": 224,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25c018",
+   "name": "KPutsSeatColor",
+   "size": 312,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x2599a8",
+   "name": "KPutsSPControlMove",
+   "size": 340,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x259f18",
+   "name": "KPutsSPControlLoop",
+   "size": 392,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x259b00",
+   "name": "KPutsSPControlMove2",
+   "size": 408,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25d3b8",
+   "name": "KPutsClearL2L",
+   "size": 416,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25ec80",
+   "name": "KanjiLoadUV",
+   "size": 444,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25a200",
+   "name": "KPutsSPControlExtFade",
+   "size": 476,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25d7c8",
+   "name": "KPutsR2L",
+   "size": 500,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25a5b0",
+   "name": "KPutsSPControlLeftFade",
+   "size": 528,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25d558",
+   "name": "KPutsLoop",
+   "size": 624,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25acb0",
+   "name": "KPutsLoopPlConvert",
+   "size": 652,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25c150",
+   "name": "KPutsSeatSub",
+   "size": 728,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25c428",
+   "name": "KPutsVifcodeSort",
+   "size": 748,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25b448",
+   "name": "KMakeSp",
+   "size": 840,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25ba88",
+   "name": "KPutsMain",
+   "size": 1420,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25c8a8",
+   "name": "KPrintf",
+   "size": 1772,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x25e358",
+   "name": "KPutsVifTrans",
+   "size": 1856,
+   "state": "todo",
+   "tu": "044_kanji.c"
+  },
+  {
+   "address": "0x22d030",
+   "name": "set_next_motion",
+   "size": 132,
+   "state": "todo",
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22a0a0",
+   "name": "revise_angle",
+   "size": 360,
+   "state": "nonmatching",
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22a270",
+   "name": "set_motion",
+   "size": 428,
+   "state": "todo",
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22c470",
+   "name": "check_status",
+   "size": 528,
+   "state": "todo",
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22a420",
+   "name": "attack_action",
+   "size": 1124,
+   "state": "todo",
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22c680",
+   "name": "run_frame0",
+   "size": 1396,
+   "state": "nonmatching",
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22bc88",
+   "name": "check_move",
+   "size": 2024,
+   "state": "nonmatching",
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x229860",
+   "name": "set_motion_effect",
+   "size": 2108,
+   "state": "todo",
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x22a888",
+   "name": "normal_action",
+   "size": 3888,
+   "state": "todo",
+   "tu": "021_frame.c"
+  },
+  {
+   "address": "0x20cb30",
+   "name": "load_color",
+   "size": 100,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20cac0",
+   "name": "load_color_to_adr",
+   "size": 112,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20c630",
+   "name": "SetAlphaEnv",
+   "size": 244,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20bf60",
+   "name": "LoadTim2Clt",
+   "size": 480,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20bd70",
+   "name": "load_tim_clut_to_adr",
+   "size": 496,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20c140",
+   "name": "LoadTim2ImgToAdr",
+   "size": 512,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20b618",
+   "name": "LoadClut0",
+   "size": 604,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20b878",
+   "name": "LoadPixelToAdr",
+   "size": 604,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20bad8",
+   "name": "LoadPixel",
+   "size": 664,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20b2b0",
+   "name": "LoadClut0ToAdr",
+   "size": 868,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x20a060",
+   "name": "init_texture_buffer",
+   "size": 4688,
+   "state": "todo",
+   "tu": "005_texture.c"
+  },
+  {
+   "address": "0x2d9a90",
+   "name": "SetupCut4__8CScene07",
+   "size": 592,
+   "state": "todo",
+   "tu": "123_Scene07.cpp"
+  },
+  {
+   "address": "0x2d97a8",
+   "name": "SetupCut3__8CScene07",
+   "size": 744,
+   "state": "todo",
+   "tu": "123_Scene07.cpp"
+  },
+  {
+   "address": "0x2daee8",
+   "name": "RenderScene__8CScene07PUi",
+   "size": 756,
+   "state": "todo",
+   "tu": "123_Scene07.cpp"
+  },
+  {
+   "address": "0x2da3e0",
+   "name": "Init__8CScene07RC13_SOpeningInfo",
+   "size": 1648,
+   "state": "todo",
+   "tu": "123_Scene07.cpp"
+  },
+  {
+   "address": "0x2d9ce0",
+   "name": "Cut3Change__8CScene07i",
+   "size": 1792,
+   "state": "todo",
+   "tu": "123_Scene07.cpp"
+  },
+  {
+   "address": "0x2e0f78",
+   "name": "_GLOBAL_$I$CreateStage__2SRv",
+   "size": 200,
+   "state": "todo",
+   "tu": "131_StageRender.cpp"
+  },
+  {
+   "address": "0x2e0aa8",
+   "name": "RenderObject__2SRPUi",
+   "size": 524,
+   "state": "todo",
+   "tu": "131_StageRender.cpp"
+  },
+  {
+   "address": "0x2e0788",
+   "name": "RenderStage__2SRPUi",
+   "size": 796,
+   "state": "todo",
+   "tu": "131_StageRender.cpp"
+  },
+  {
+   "address": "0x2dfb28",
+   "name": "CreateStage__2SRv",
+   "size": 800,
+   "state": "todo",
+   "tu": "131_StageRender.cpp"
+  },
+  {
+   "address": "0x2dfe80",
+   "name": "InitStage__2SRi7OP_TIME10OP_WEATHERfb",
+   "size": 2288,
+   "state": "todo",
+   "tu": "131_StageRender.cpp"
+  },
+  {
+   "address": "0x2130a0",
+   "name": "interpolate_motion",
+   "size": 224,
+   "state": "todo",
+   "tu": "010_motion.c"
+  },
+  {
+   "address": "0x212d90",
+   "name": "GetRootTrans",
+   "size": 356,
+   "state": "todo",
+   "tu": "010_motion.c"
+  },
+  {
+   "address": "0x212ef8",
+   "name": "SetRootMotion",
+   "size": 368,
+   "state": "todo",
+   "tu": "010_motion.c"
+  },
+  {
+   "address": "0x212838",
+   "name": "run_frame_motion",
+   "size": 384,
+   "state": "todo",
+   "tu": "010_motion.c"
+  },
+  {
+   "address": "0x212bc0",
+   "name": "run_motion",
+   "size": 460,
+   "state": "todo",
+   "tu": "010_motion.c"
+  },
+  {
+   "address": "0x2129b8",
+   "name": "RunFaceMotion",
+   "size": 516,
+   "state": "todo",
+   "tu": "010_motion.c"
+  },
+  {
+   "address": "0x2121e8",
+   "name": "set_interpolate_motion",
+   "size": 1612,
+   "state": "todo",
+   "tu": "010_motion.c"
+  },
+  {
+   "address": "0x2b13e0",
+   "name": "_AddEffectSyokuFireSmoke",
+   "size": 360,
+   "state": "nonmatching",
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2b10e0",
+   "name": "_SetEffectFireBlowSheet",
+   "size": 376,
+   "state": "todo",
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2b07d0",
+   "name": "_ControlPtclFireChipDown",
+   "size": 404,
+   "state": "todo",
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2b1548",
+   "name": "g_SetEffectFixFire",
+   "size": 448,
+   "state": "nonmatching",
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2b0e38",
+   "name": "_SetEffectFirePillarSheet",
+   "size": 484,
+   "state": "nonmatching",
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2b1a08",
+   "name": "g_SetEffectPaperSoldier",
+   "size": 760,
+   "state": "todo",
+   "tu": "062_evefctt.c"
+  },
+  {
+   "address": "0x2be030",
+   "name": "GSPRM_InitTilePacket",
+   "size": 472,
+   "state": "todo",
+   "tu": "069_setprim.c"
+  },
+  {
+   "address": "0x2bd750",
+   "name": "GSPRM_InitSprtPacket",
+   "size": 564,
+   "state": "todo",
+   "tu": "069_setprim.c"
+  },
+  {
+   "address": "0x2bd988",
+   "name": "GSPRM_InitGourPacket",
+   "size": 692,
+   "state": "todo",
+   "tu": "069_setprim.c"
+  },
+  {
+   "address": "0x2bdc40",
+   "name": "GSPRM_InitGourTexPacket",
+   "size": 976,
+   "state": "todo",
+   "tu": "069_setprim.c"
+  },
+  {
+   "address": "0x22d0c0",
+   "name": "SetVibration",
+   "size": 100,
+   "state": "todo",
+   "tu": "022_object.c"
+  },
+  {
+   "address": "0x22d540",
+   "name": "BowLockOn",
+   "size": 572,
+   "state": "todo",
+   "tu": "022_object.c"
+  },
+  {
+   "address": "0x22d780",
+   "name": "BowAiming",
+   "size": 676,
+   "state": "todo",
+   "tu": "022_object.c"
+  },
+  {
+   "address": "0x22d128",
+   "name": "set_camera_player",
+   "size": 860,
+   "state": "nonmatching",
+   "tu": "022_object.c"
+  },
+  {
+   "address": "0x255138",
+   "name": "InitArrow",
+   "size": 300,
+   "state": "todo",
+   "tu": "041_arrow.c"
+  },
+  {
+   "address": "0x255440",
+   "name": "MoveArrow",
+   "size": 368,
+   "state": "todo",
+   "tu": "041_arrow.c"
+  },
+  {
+   "address": "0x255800",
+   "name": "CheckArrowHitUnit",
+   "size": 412,
+   "state": "todo",
+   "tu": "041_arrow.c"
+  },
+  {
+   "address": "0x255268",
+   "name": "SetArrow2",
+   "size": 464,
+   "state": "todo",
+   "tu": "041_arrow.c"
+  },
+  {
+   "address": "0x2555b0",
+   "name": "DrawArrow",
+   "size": 592,
+   "state": "todo",
+   "tu": "041_arrow.c"
+  },
+  {
+   "address": "0x2b6860",
+   "name": "engi_time_calc",
+   "size": 216,
+   "state": "todo",
+   "tu": "066_gameflow.c"
+  },
+  {
+   "address": "0x2b6c40",
+   "name": "free_mode_flow",
+   "size": 528,
+   "state": "todo",
+   "tu": "066_gameflow.c"
+  },
+  {
+   "address": "0x2b6938",
+   "name": "engi_mode_flow",
+   "size": 776,
+   "state": "todo",
+   "tu": "066_gameflow.c"
+  },
+  {
+   "address": "0x225d10",
+   "name": "get_height2",
+   "size": 792,
+   "state": "todo",
+   "tu": "018_stagechk.c"
+  },
+  {
+   "address": "0x2984d0",
+   "name": "InitWeaponTexture2",
+   "size": 88,
+   "state": "todo",
+   "tu": "055_weapon.c"
+  },
+  {
+   "address": "0x298120",
+   "name": "InitWeaponModel",
+   "size": 268,
+   "state": "todo",
+   "tu": "055_weapon.c"
+  },
+  {
+   "address": "0x297fc8",
+   "name": "InitWeaponTexture",
+   "size": 340,
+   "state": "todo",
+   "tu": "055_weapon.c"
+  },
+  {
+   "address": "0x2f6df0",
+   "name": "SetMotion__13CBaseModelObjP11CMotionDataii",
+   "size": 372,
+   "state": "todo",
+   "tu": "178_ModelObj.h"
+  }
+ ]
+}

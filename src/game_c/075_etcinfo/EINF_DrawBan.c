@@ -13,12 +13,13 @@ void EINF_DrawBan(void)
     int tex[4] __attribute__((aligned(16)));
     EVec4 vertex;
     BanPacket *packet = &EInf_BanPkt[EINF_DBUF_ID];
+    BanManager *man = &EInf_BanMan;
     BanSprite *sprite;
     int alpha, frame, offset0, offset1;
     float q, zero, ax, ay;
     u_long64 tex0;
 
-    if (EInf_BanMan.active == 0)
+    if (man->active == 0)
         return;
     GetViewRot(position);
     ax = position[0];
@@ -32,14 +33,14 @@ void EINF_DrawBan(void)
     ee_vu0_rot_matrix_z(rotation, rotation, zero);
     ee_vu0_rot_matrix_x(rotation, rotation, ax);
     ee_vu0_rot_matrix_y(rotation, rotation, ay);
-    alpha = EInf_BanMan.timer > 15 ? 64 : EInf_BanMan.timer * 4;
-    frame = (EInf_BanMan.frame & 31) >> 1;
+    alpha = man->timer > 15 ? 64 : man->timer * 4;
+    frame = (man->frame & 31) >> 1;
     if (frame >= 9)
         frame = 16 - frame;
-    position[0] = EInf_BanMan.position[0];
-    position[1] = EInf_BanMan.position[1];
-    position[2] = EInf_BanMan.position[2];
-    position[3] = EInf_BanMan.position[3];
+    position[0] = man->position[0];
+    position[1] = man->position[1];
+    position[2] = man->position[2];
+    position[3] = man->position[3];
     sceVu0TransMatrix(local, rotation, position);
     sceVu0MulMatrix(world, GsWSMATRIX, local);
     if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, position, 1))
@@ -68,7 +69,7 @@ void EINF_DrawBan(void)
     sprite->z1 = screen[2];
     sprite->y1 = corner1[1];
     sprite->rgbaq = EINF_GS_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
-    if (EInf_BanMan.type == 0) {
+    if (man->type == 0) {
         tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[131].words[0] >> 6) << 37);
         tex[0] = 736;
         tex[1] = 208;

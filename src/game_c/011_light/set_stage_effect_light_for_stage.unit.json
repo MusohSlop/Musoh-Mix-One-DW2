@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x214008"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 38,
+ "blocker": "light address: orig keeps base+(i+1)*64 and derives light/color as -64/-48; ours folds to base+i*64"
+}

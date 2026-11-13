@@ -10,7 +10,7 @@ void effect_hit(const Vector *position, Vector *direction)
     init_hit_vu1_part(position, direction);
     sheet = getList(2);
     if (sheet) {
-        set_sheet_obj(sheet, position, HIT_TEX, 80, 120.0f, 120.0f);
+        set_sheet_obj(sheet, position, 120.0f, 120.0f, HIT_TEX, 80);
         sheet->state[5] = 0;
         for (i = 0, packet = sheet->packet; i < 2; i++, packet++) {
             if (packet->body.texture) {
