@@ -141,13 +141,12 @@ void KCNT_DrawCount(void)
         left = offset + expand * 2;
         right = offset - expand * 2;
         expand *= 4;
-        count = KCntFlushNum;
         power = 1000;
         sp = &packet->sprite[19];
         info = &KCntTexInfo[19];
         for (i = 0; i < 4; i++) {
-            if (count > (unsigned int)(power - 1))
-                digit = count / (unsigned int)power % 10;
+            if (KCntFlushNum > (unsigned int)(power - 1))
+                digit = KCntFlushNum / (unsigned int)power % 10;
             else
                 digit = (i == 3) ? 0 : 10;
             if (digit == 10) {
