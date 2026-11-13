@@ -56,9 +56,9 @@ int attack_action(FrameUnit *unit)
             if (a->flags & 0x20) {
                 if (!(flags & 0x80))
                     continue;
-                if (f->press < 120)
-                    continue;
-                break;
+                if (f->press >= 120)
+                    break;
+                continue;
             }
             if ((a->flags & 0x40) && f->motion < 128) {
                 float vy;
@@ -85,10 +85,7 @@ int attack_action(FrameUnit *unit)
         }
         if (i >= 0 && f->current < limit && ((a->flags & 9) || f->next_motion == 511)) {
             f->next_motion = i + 128;
-            if ((float)f->motion_set->frames < limit)
-                f->end = (float)f->motion_set->frames;
-            else
-                f->end = limit;
+            f->end = (float)f->motion_set->frames < limit ? (float)f->motion_set->frames : limit;
             done = 1;
             if (a->from == 16) {
                 int life;
