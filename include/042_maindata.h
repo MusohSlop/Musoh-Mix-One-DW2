@@ -36,6 +36,8 @@ typedef struct Army {
     unsigned char pad286[10];
 } Army;
 
+typedef struct { unsigned long long q[4]; } Block32;
+
 typedef struct MainData {
     Army army[2][12];               /* 0x0000 */
     int rate[19];                   /* 0x3d80 */
@@ -45,9 +47,8 @@ typedef struct MainData {
     int w3dec, w3df0, w3df4, w3df8; /* 0x3dec */
     int w3dfc, w3e00, w3e04, w3e08; /* 0x3dfc */
     int w3e0c;                      /* 0x3e0c */
-    unsigned long long d3e10;       /* 0x3e10 */
-    int w3e18, w3e1c, w3e20, w3e24; /* 0x3e18 */
-    int w3e28, w3e2c, w3e30, w3e34; /* 0x3e28 */
+    Block32 extra;                  /* 0x3e10 */
+    int w3e30, w3e34;               /* 0x3e30 */
     unsigned char leader;           /* 0x3e38 */
     unsigned char pad3e39;
     unsigned short isolation_timer; /* 0x3e3a */
@@ -77,5 +78,32 @@ extern struct {
 
 extern void set_situation_data(int id, int kind, int timer, float x, float z);
 extern int rand(void);
+
+
+
+/* gstatus: persistent game status (save data). */
+typedef struct StageRecord {
+    short kills;                    /* 0x00 */
+    unsigned char level, b3;        /* 0x02 */
+    int score;                      /* 0x04 */
+    int w8;                         /* 0x08 */
+    int wc;                         /* 0x0c */
+    Block32 extra;                  /* 0x10 */
+} StageRecord;
+
+typedef struct GameStatus {
+    unsigned char pad0[0x15f0];
+    unsigned char map;              /* 0x15f0 */
+    unsigned char count;            /* 0x15f1 */
+    unsigned char player;           /* 0x15f2 */
+    unsigned char pad15f3;
+    int w15f4;                      /* 0x15f4 */
+    int score[5];                   /* 0x15f8 */
+    int time[24];                   /* 0x160c */
+    struct { int w0; unsigned char pad[0x4c]; } kill[1]; /* 0x166c, stride 0x50 */
+    unsigned char pad16bc[0x17b0 - 0x166c - 0x50];
+    StageRecord record[16];         /* 0x17b0 */
+} GameStatus;
+extern GameStatus gstatus;
 
 #endif

@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x255d48"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 295,
+ "blocker": "draft: char-store aliasing reloads (maindata.map/b3e93) and loop register allocation"
+}
