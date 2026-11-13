@@ -12,8 +12,7 @@ struct PadArea {
     unsigned int frame;        /* 0x00 */
     unsigned char state;       /* 0x04 */
     unsigned char reqState;    /* 0x05 */
-    unsigned char ok;          /* 0x06 */
-    unsigned char pad7;
+    unsigned short ok;         /* 0x06: cleared as a halfword by scePadPortOpen */
     unsigned char data[32];    /* 0x08 */
     int length;                /* 0x28 */
     unsigned char rest[0x80 - 0x2c];
