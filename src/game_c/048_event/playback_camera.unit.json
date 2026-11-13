@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 9,
  "blocker": "regalloc: manager s4 / keys s5 swapped",
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 142->96; wave6/big2c: rodata/lit4 bindings, length via unsigned temp, manager call before data+=4, index=0 in else 96->41; start=*(values+index-stride) 41->34; wave6/big2e: key scan as for(index=0;values[index]<=frame;index+=stride) and end=length first in the stride-1 arm 34->9"
+ "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 142->96; wave6/big2c: rodata/lit4 bindings, length via unsigned temp, manager call before data+=4, index=0 in else 96->41; start=*(values+index-stride) 41->34; wave6/big2e: key scan as for(index=0;values[index]<=frame;index+=stride) and end=length first in the stride-1 arm 34->9; wave6/big2f tried: keys*stride order, unsigned char keys (9); permuter ~4 min -j1 (no gain, base 35)"
 }
