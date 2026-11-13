@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 132,
- "blocker": "rewrite: scheduling/regalloc in prologue and load loop"
+ "blocker": "gcse PRE hoists outer i+1 (costs an s-reg, so the fade &TitleBgTexInfo is not hoisted to s8); x1 operand order (gScreenX+24)+u"
 }

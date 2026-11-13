@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 230
+ "score": 230,
+ "blocker": "gcse PRE hoists the outer-loop i+1 to the loop top (original increments at the latch; same effect in TITLE_Init; not reproducible with any tested loop form/profile); fb[1] stores sra/sll vs andi"
 }
