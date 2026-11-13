@@ -9,17 +9,21 @@ public:
     int m_aFBParam[4];              /* 0x64 */
     int m_nFrame;                   /* 0x74 */
     unsigned char m_LoadColor[4];   /* 0x78: r, g, b, a */
-    unsigned char m_pad7c[3];
+    unsigned char m_Color2[3];      /* 0x7c */
     unsigned char m_Flash;          /* 0x7f */
     int m_nScaleNum;                /* 0x80 */
     int m_nFade;                    /* 0x84 */
     int m_nFadeType;                /* 0x88 */
+    float m_aDefocus[33][17];       /* 0x8c: random offsets 0..7 */
 
     void SetFrameBuffEffectInfo(unsigned char no, unsigned char type, int param);
     void SetLoadColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
     void SetScaleNum(int num);
     void SetFlash();
     void Update();
+    void ClearFrameBuffEffect();
+    unsigned int *AddFrameBuffEffectShake(unsigned int *pkt);
+    unsigned int *AddFrameBuffEffectScale(unsigned int *pkt);
     void SetFade(int type);
     void ClearFade();
     unsigned int *SetZTestGSReg(unsigned int *pkt);
@@ -50,6 +54,7 @@ struct CDisplayInfo {
 };
 extern CDisplayInfo *g_pDisplayInfo;
 
+extern "C" int rand(void);
 extern int _nHalfOffset;
 extern int _nActiveBuff;
 #endif
