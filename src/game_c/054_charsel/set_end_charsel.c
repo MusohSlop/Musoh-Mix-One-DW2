@@ -1,3 +1,4 @@
+#define SCE_GS_SET_RGBAQ(r,g,b,a,q) ((u64)(r)|((u64)(g)<<8)|((u64)(b)<<16)|((u64)(a)<<24)|((u64)(q)<<32))
 typedef unsigned long long u64;
 typedef struct {u64 data[10];} Cursor122;
 typedef struct {char header[0xc20];Cursor122 cursor[4];} Frame122;
@@ -7,7 +8,7 @@ typedef struct {char header[0x1d70];Frame122 frames[2];char gap[0x190];Model122 
 extern Select122 *csel_buff;
 extern int menuLoadVoice,play_side_select;
 extern unsigned char g_csel_char_table[28][2];
-extern int msVoiceOn(int,int,int,int,int),msGetChStat(int);
+extern void msVoiceOn(int,int,int,int,int);extern int msGetChStat(int);
 extern void set_motion(float,int,Motion122*),set_next_motion(float,int,Motion122*),run_frame0(Motion122*),set_ps_cursor(Cursor122*,int),calc_unit_matrix(void),SetView(void),SetLight(void);
 int set_end_charsel(void)
 {
@@ -24,9 +25,9 @@ int set_end_charsel(void)
  if(play_side_select){
   for(i=2;i<6;i++){
    Cursor122 *p=&csel_buff->frames[*(int*)0x70003ffc].cursor[i-2];int value;u64 color;
-   set_ps_cursor(p,i);value=(csel_buff->ticks*32)%448;if(value>223)value=455-value;else value+=8;
-   color=(u64)value|((u64)value<<8)|((u64)value<<16)|0x180000000ULL;
-   p->data[1]=color;p->data[3]=color;p->data[5]=color;p->data[7]=color;
+   set_ps_cursor(p,i);value=(csel_buff->ticks*32)%448;if(value<224)value+=8;else value=455-value;
+   color=SCE_GS_SET_RGBAQ(value,value,value,0x80,1);
+   p->data[1]=p->data[3]=p->data[5]=p->data[7]=color;
   }
  }
  calc_unit_matrix();SetView();SetLight();

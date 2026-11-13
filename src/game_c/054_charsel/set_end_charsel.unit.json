@@ -15,7 +15,8 @@
   "0x2973b8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 63,
- "blocker": "legacy C122: selected-model branch and color store allocation"
+ "state": "exact",
+ "score": 0,
+ "blocker": "legacy C122: selected-model branch and color store allocation",
+ "note": "wave5/g5: MATCH. msVoiceOn is void (original sets no v0); colour built with SCE_GS_SET_RGBAQ (separate a/q constants); 'if(value<224)' form; chained store data[1]=data[3]=data[5]=data[7]."
 }
