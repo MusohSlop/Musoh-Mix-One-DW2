@@ -15,6 +15,6 @@
   "0x301408"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 664
+ "state": "exact",
+ "score": 0
 }
