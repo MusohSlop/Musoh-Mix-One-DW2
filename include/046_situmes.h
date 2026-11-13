@@ -230,7 +230,7 @@ extern struct {
     unsigned char stop;             /* 0x0d */
     unsigned char pade[2];
     unsigned char flag[48];         /* 0x10 */
-} algo_buff;
+} __attribute__((aligned(8))) algo_buff;   /* 8-aligned: adjacent flag tests merge into ld */
 
 typedef struct SituPlayer {
     unsigned char pad0[0xc];
