@@ -5,16 +5,19 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.10-ee-001003-1",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/123_Scene07/RenderScene__8CScene07PUi.bindings.json",
  "functions": [
   "0x2daee8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 565
+ "state": "exact",
+ "score": 0
 }
