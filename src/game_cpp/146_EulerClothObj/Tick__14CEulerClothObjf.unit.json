@@ -19,7 +19,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 691,
- "note": "wave6/big2d: first draft from the asm (VU0 blocks of Apply in C pending macros); wave6/big2e: Apply VU0 blocks via EE_VU0_PROJECT_XYZ / EE_VU0_HALF_PROJECT_FLAG + EE_SQC2_VF (945->811), move/hit declared at the top with explicit Unit() (811->691)",
- "blocker": "s-reg order (this s4, count s7), &move/&hit address pseudos in the first block, loop shapes"
+ "score": 95,
+ "note": "wave6/big2d: first draft from the asm (VU0 blocks of Apply in C pending macros); wave6/big2e: Apply VU0 blocks via EE_VU0_PROJECT_XYZ / EE_VU0_HALF_PROJECT_FLAG + EE_SQC2_VF (945->811), move/hit declared at the top with explicit Unit() (811->691); then profile 990721-divnop (CVector3N::operator[], SetFreedom, Set through a reference, one shared i, Apply cases 0/2/1 with x=y=z chain and k < count re-read) 691->95. Experiment (not committed): the same source with the two Apply macros and both sqc2 stores WITHOUT a \"memory\" clobber scores 53 (count and force.data then stay in registers as in the original: a3 copy, no reloads)",
+ "blocker": "sqc2 store clobber (EE_SQC2_VF has \"memory\"; original keeps Apply count/force base in registers, 53 without clobbers); &move/&hit address pseudos set in the first block (original) vs at their uses; velocity/force spill slots 88/92 swapped"
 }
