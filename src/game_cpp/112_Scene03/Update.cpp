@@ -1,0 +1,58 @@
+class CModelData;
+struct Obj {char pad[92];virtual ~Obj();virtual void Update();};
+struct Header {char pad[28];int frames;};
+struct Motion {Header* header;};
+struct MotionState {Motion* data;int current,end,other;void Set(Motion*m){data=m;if(m){int last=m->header->frames-1;other=0;current=0;end=last;}}};
+struct Model {char pad[0x80b0];bool active;};
+struct Matrix247{float values[16];};
+struct Vector247{float x,y,z,w;};
+struct BaseObj247{Matrix247 root;Vector247 position;float scale;short texture;unsigned char visible,active,enabled;char pad[3];virtual~BaseObj247();};
+struct PrimaryMotion247{Motion*data;int first,last,counter;};
+struct MatrixSet247{Matrix247 local,related,world;};
+struct BaseMatrix247{Matrix247 matrix;Vector247 vector;};
+struct BaseModel247:BaseObj247{Matrix247 world[2];BaseModel247*parent;int bone;PrimaryMotion247 primary,previous;MatrixSet247*matrices[2];BaseMatrix247*base;CModelData*model;int current;bool active;virtual~BaseModel247();BaseModel247&ExchangeModel(CModelData*&previous,CModelData*replacement){previous=model;model=replacement;return*this;}};
+struct Part:BaseModel247{char lightTail[32];};
+struct Actor:Part{MotionState motion;Part sub[2];int pad976;Model*models[4];int count;void SetExtra(Motion*m){motion.data=m;if(m){Header*h=m->header;MotionState*p=&motion;int last=h->frames-1;p->other=0;p->current=0;p->end=last;}}};
+struct Scene {int unknown,phase,deadlines[3],finish,type;Actor*a,*b;};
+struct Vector {float x,y,z,w;Vector(){}Vector(float X,float Y,float Z,float W){x=X;y=Y;z=Z;w=W;}} __attribute__((aligned(16)));
+struct Color {unsigned char r,g,b,a;};
+/* Original local color constants occupy separate initialized data spans. */
+static const Color yellow __attribute__((section(".color0")))={255,255,32,128};
+static const Color white __attribute__((section(".color1")))={255,255,255,64};
+extern Obj *effect2d,*effect3d,*locus;extern void* camera;extern Motion* motions[515];extern CModelData* models[515];extern void* cloth[4099];extern CModelData* savedModel;extern int tick;
+extern "C" {
+int Update__10CBaseScene(Scene*);
+void SetMotion__13CBaseModelObjP11CMotionData(Actor*,Motion*);
+void SetFrameBuffEffectInfo__9CEffect2DUcUci(Obj*,unsigned char,unsigned char,int);
+void SetStageVisible__2SRb(bool);
+void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int,void*);
+int CreateLocus__6CLocusiiP13CBaseModelObjii(Obj*,int,int,Actor*,int,int);
+void SetLocusColor__6CLocusiPUcT2(Obj*,int,Color*,Color*);
+void SetFlash__9CEffect2D(Obj*);void DeleteLocus__6CLocusi(Obj*,int);
+void SetCameraMotion__13CSceneManagerP11CMotionDatai(Scene*,Motion*,int);
+void SetCamera__7CCameraR7CVectorT1f(void*,Vector&,Vector&,float);
+void SetLocusEdgePosition__6CLocusiPfT2(Obj*,int,Vector*,Vector*);
+void GetWeaponPosition__6CLocusiPf(Obj*,int,Vector*);
+void CreateSun__9CEffect3DPf(Obj*,Vector*);void SetSunColor__9CEffect3DPUc(Obj*,Color*);
+void SetPlane__9CEffect3DPfiP13CBaseModelObj(Obj*,Vector*,int,Actor*);
+}
+extern "C" int Update__8CScene03(Scene*s){
+ if(s->phase==0){if(tick==1)s->a->primary.counter=0;else if(tick==2)s->a->primary.counter=2;}
+ Color c=yellow,z={0};Vector p(68.2f,-337.1f,358.5f,1),at(50.3f,-95,141.9f,1);
+ if(tick==s->deadlines[s->phase]){
+ ++s->phase;switch(s->phase){
+ case 1:{s->a->visible=0;Actor*a=s->a;a->enabled=0;a->active=false;s->b->visible=1;Actor*b=s->b;b->enabled=1;b->active=true;
+ SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[35]);s->a->motion.data=0;SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[38]);SetFrameBuffEffectInfo__9CEffect2DUcUci(effect2d,3,5,0);break;}
+ case 2:{SetStageVisible__2SRb(false);Actor*b=s->b;b->ExchangeModel(savedModel,models[85]);s->a->visible=0;Actor*a=s->a;a->enabled=0;a->active=false;s->b->visible=1;s->b->visible=0;b=s->b;b->enabled=0;b->active=true;
+ SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[35]);SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[41]);CreateLocus__6CLocusiiP13CBaseModelObjii(locus,0,0,s->b,0,0);SetLocusColor__6CLocusiPUcT2(locus,0,&c,&z);SetFlash__9CEffect2D(effect2d);SetFrameBuffEffectInfo__9CEffect2DUcUci(effect2d,3,5,1);break;}
+ case 3:{SetStageVisible__2SRb(true);s->a->visible=1;Actor*a=s->a;a->active=true;{int count=a->count;Model**m=a->models;if(count>0)do{(*m++)->active=true;}while(--count);}
+ InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(5,cloth);s->a->enabled=1;
+ if(s->type==20||s->type==4)SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[53]);else SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[42]);
+ a=s->a;Part*p=&a->sub[0];p->visible=0;p->active=false;p->parent=0;Part*q=&a->sub[1];q->visible=0;q->active=false;Actor*b=s->b;b->visible=1;b->model=savedModel;b=s->b;b->enabled=1;b->active=true;SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[43]);DeleteLocus__6CLocusi(locus,0);
+ switch(s->type){case 5:s->a->SetExtra(motions[49]);break;case 10:s->a->SetExtra(motions[50]);break;case 16:s->a->SetExtra(motions[52]);break;case 13:s->a->SetExtra(motions[51]);break;case 4:s->a->SetExtra(motions[54]);break;case 20:s->a->SetExtra(motions[55]);break;case 11:s->a->SetExtra(motions[56]);break;case 21:s->a->SetExtra(motions[57]);break;case 19:s->a->SetExtra(motions[58]);break;case 15:s->a->SetExtra(motions[59]);break;case 0:case 6:case 8:case 24:case 25:case 27:s->a->SetExtra(motions[47]);break;default:s->a->SetExtra(motions[48]);break;}break;}
+ }tick=0;}
+ Update__10CBaseScene(s);
+ switch(s->phase){case 0:SetCameraMotion__13CSceneManagerP11CMotionDatai(s,motions[37],tick);break;case 1:SetCameraMotion__13CSceneManagerP11CMotionDatai(s,motions[40],tick);break;case 2:SetCamera__7CCameraR7CVectorT1f(camera,p,at,0);break;case 3:SetCameraMotion__13CSceneManagerP11CMotionDatai(s,motions[45],tick);break;}
+ if(s->phase==2&&tick>=5){Vector p0(0,10,0,1),p1(0,tick*4.0f/29.0f,0,1);SetLocusEdgePosition__6CLocusiPfT2(locus,0,&p0,&p1);Vector pos;GetWeaponPosition__6CLocusiPf(locus,0,&pos);CreateSun__9CEffect3DPf(effect3d,&pos);Color sc=white;SetSunColor__9CEffect3DPUc(effect3d,&sc);if(tick==15)SetPlane__9CEffect3DPfiP13CBaseModelObj(effect3d,&pos,0,0);}
+ effect3d->Update();locus->Update();effect2d->Update();tick++;if(s->phase==0&&tick==64)s->a->SetExtra(motions[46]);if(s->phase==3)return tick!=s->finish;return 1;
+}

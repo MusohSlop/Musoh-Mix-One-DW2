@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/029_effect/init_ef_sibuki.bindings.json",
+ "functions": [
+  "0x241e10"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 20,
+ "blocker": "sheet->packet base kept in a register across the two loops (orig recomputes s0+16 with a nop before loop 1)"
+}

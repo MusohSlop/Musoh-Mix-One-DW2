@@ -21,4 +21,8 @@ extern void sceGifPkReserve(void *packet, int words);
 extern void sceGifPkCloseGifTag(void *packet);
 extern void sceGifPkTerminate(void *packet);
 
+
+extern u64 LoadClut0(void *data, int is8, int, int n);
+extern u64 LoadClut0ToAdr(void *data, int is8, int, int n, int, int adr);
+
 #endif

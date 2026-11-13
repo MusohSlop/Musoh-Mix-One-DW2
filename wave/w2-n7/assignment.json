@@ -1,0 +1,422 @@
+{
+ "wave": 2,
+ "agent": "n7",
+ "lever": "file completion: every remaining function of these original files (todo and nonmatching), using all levers in docs/WAVE_AGENT.md",
+ "tus": [
+  "068_stgclear.c",
+  "028_attack.c",
+  "061_eveffect.c",
+  "182_TextureManager.cpp",
+  "115_Scene04.cpp",
+  "034_horse.c",
+  "095_plane.cpp",
+  "112_Scene03.cpp",
+  "078_timedisp.c",
+  "012_moji.c",
+  "158_HumanObj.h",
+  "157_HumanObj.cpp",
+  "002_main.c",
+  "056_eventini.c"
+ ],
+ "functions": [
+  {
+   "address": "0x2bb848",
+   "name": "stgclear2_set_go_param",
+   "size": 388,
+   "state": "todo",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2b83d0",
+   "name": "set_leader_index",
+   "size": 484,
+   "state": "todo",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2b9ab0",
+   "name": "set_complement_rot",
+   "size": 552,
+   "state": "nonmatching",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2b9468",
+   "name": "set_leader_name",
+   "size": 688,
+   "state": "todo",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2bc058",
+   "name": "stgclear2_set",
+   "size": 876,
+   "state": "todo",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2b9718",
+   "name": "set_complement_pos",
+   "size": 920,
+   "state": "todo",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2b9cd8",
+   "name": "stgclear0_init",
+   "size": 1580,
+   "state": "todo",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2b85b8",
+   "name": "get_replaydata1",
+   "size": 1732,
+   "state": "nonmatching",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2bc4a0",
+   "name": "stgclear3_init",
+   "size": 1916,
+   "state": "todo",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2b8c80",
+   "name": "get_replaydata",
+   "size": 2020,
+   "state": "todo",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x2bce80",
+   "name": "StageClear",
+   "size": 2192,
+   "state": "todo",
+   "tu": "068_stgclear.c"
+  },
+  {
+   "address": "0x23ebc0",
+   "name": "check_hit",
+   "size": 560,
+   "state": "todo",
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x23c2f8",
+   "name": "check_line_rect",
+   "size": 600,
+   "state": "todo",
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x23e958",
+   "name": "CheckHitBrokenObject",
+   "size": 612,
+   "state": "todo",
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x23c020",
+   "name": "check_circle_line",
+   "size": 728,
+   "state": "nonmatching",
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x23f168",
+   "name": "CheckAttack",
+   "size": 852,
+   "state": "nonmatching",
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x23edf0",
+   "name": "CheckHitFallenObject",
+   "size": 888,
+   "state": "todo",
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x23e4e8",
+   "name": "check_uchiai",
+   "size": 1132,
+   "state": "todo",
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x23d918",
+   "name": "set_damage0",
+   "size": 2996,
+   "state": "todo",
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x23c550",
+   "name": "chk_column_plane",
+   "size": 3648,
+   "state": "todo",
+   "tu": "028_attack.c"
+  },
+  {
+   "address": "0x2b0108",
+   "name": "start_event_fire_tent",
+   "size": 224,
+   "state": "todo",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ac1e8",
+   "name": "DrawFogSheet",
+   "size": 392,
+   "state": "todo",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ad8e0",
+   "name": "ExecEvFireSmokeShipOne",
+   "size": 392,
+   "state": "nonmatching",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ac4e8",
+   "name": "ExecFogStageParam",
+   "size": 448,
+   "state": "todo",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ae780",
+   "name": "DrawFireTorch",
+   "size": 916,
+   "state": "nonmatching",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ae380",
+   "name": "DrawFireRotateOne1",
+   "size": 1020,
+   "state": "todo",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2adf60",
+   "name": "DrawFireRotateOne4",
+   "size": 1056,
+   "state": "todo",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2ab998",
+   "name": "InitEventFog21",
+   "size": 1360,
+   "state": "nonmatching",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2af630",
+   "name": "init_effect_data",
+   "size": 1572,
+   "state": "todo",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2acd50",
+   "name": "InitSplashShip",
+   "size": 2960,
+   "state": "todo",
+   "tu": "061_eveffect.c"
+  },
+  {
+   "address": "0x2f99e0",
+   "name": "FixTexture__15CTextureManageri",
+   "size": 216,
+   "state": "todo",
+   "tu": "182_TextureManager.cpp"
+  },
+  {
+   "address": "0x2f8fb8",
+   "name": "WriteFrameBufferImmediate__8CTexturesss",
+   "size": 664,
+   "state": "todo",
+   "tu": "182_TextureManager.cpp"
+  },
+  {
+   "address": "0x2f8b78",
+   "name": "WriteFrameBuffer__8CTexturePUiisss",
+   "size": 1088,
+   "state": "todo",
+   "tu": "182_TextureManager.cpp"
+  },
+  {
+   "address": "0x2f9388",
+   "name": "AddTextureFromDIB__15CTextureManagerPCc",
+   "size": 1624,
+   "state": "todo",
+   "tu": "182_TextureManager.cpp"
+  },
+  {
+   "address": "0x2f8440",
+   "name": "Create__8CTexturePUI80b",
+   "size": 1848,
+   "state": "todo",
+   "tu": "182_TextureManager.cpp"
+  },
+  {
+   "address": "0x2d6368",
+   "name": "Init__8CScene04RC13_SOpeningInfo",
+   "size": 4308,
+   "state": "todo",
+   "tu": "115_Scene04.cpp"
+  },
+  {
+   "address": "0x24b958",
+   "name": "run_frame_horse",
+   "size": 524,
+   "state": "todo",
+   "tu": "034_horse.c"
+  },
+  {
+   "address": "0x24ada8",
+   "name": "SearchHorse",
+   "size": 656,
+   "state": "todo",
+   "tu": "034_horse.c"
+  },
+  {
+   "address": "0x24bb68",
+   "name": "renew_frame_horse",
+   "size": 1104,
+   "state": "todo",
+   "tu": "034_horse.c"
+  },
+  {
+   "address": "0x24b038",
+   "name": "set_motion_effect_horse",
+   "size": 1312,
+   "state": "todo",
+   "tu": "034_horse.c"
+  },
+  {
+   "address": "0x2cb588",
+   "name": "_SetFlareScreenPacket__FPUiiiii",
+   "size": 460,
+   "state": "todo",
+   "tu": "095_plane.cpp"
+  },
+  {
+   "address": "0x2cb758",
+   "name": "_SetDazzleSprPacket__FPUii",
+   "size": 460,
+   "state": "todo",
+   "tu": "095_plane.cpp"
+  },
+  {
+   "address": "0x2caf58",
+   "name": "UpdatePlane__9CEffect3D",
+   "size": 480,
+   "state": "todo",
+   "tu": "095_plane.cpp"
+  },
+  {
+   "address": "0x2cb2d0",
+   "name": "AddPlanePacket__9CEffect3DPUiP15CTextureManager",
+   "size": 692,
+   "state": "todo",
+   "tu": "095_plane.cpp"
+  },
+  {
+   "address": "0x2cb928",
+   "name": "CheckLenzFlareDisp__9CEffect3DPfPiT2",
+   "size": 724,
+   "state": "todo",
+   "tu": "095_plane.cpp"
+  },
+  {
+   "address": "0x2d54e8",
+   "name": "Init__8CScene03RC13_SOpeningInfo",
+   "size": 804,
+   "state": "todo",
+   "tu": "112_Scene03.cpp"
+  },
+  {
+   "address": "0x2d5888",
+   "name": "Update__8CScene03",
+   "size": 1752,
+   "state": "todo",
+   "tu": "112_Scene03.cpp"
+  },
+  {
+   "address": "0x2c4330",
+   "name": "TDSP_InitNum",
+   "size": 448,
+   "state": "todo",
+   "tu": "078_timedisp.c"
+  },
+  {
+   "address": "0x2c44f0",
+   "name": "TDSP_DrawNum",
+   "size": 1876,
+   "state": "todo",
+   "tu": "078_timedisp.c"
+  },
+  {
+   "address": "0x214370",
+   "name": "write_char",
+   "size": 788,
+   "state": "todo",
+   "tu": "012_moji.c"
+  },
+  {
+   "address": "0x214718",
+   "name": "dprint",
+   "size": 1156,
+   "state": "todo",
+   "tu": "012_moji.c"
+  },
+  {
+   "address": "0x2ed390",
+   "name": "__9CHumanObjP10CModelDataT1i",
+   "size": 1676,
+   "state": "todo",
+   "tu": "158_HumanObj.h"
+  },
+  {
+   "address": "0x2ecb10",
+   "name": "Update__9CHumanObj",
+   "size": 804,
+   "state": "todo",
+   "tu": "157_HumanObj.cpp"
+  },
+  {
+   "address": "0x200920",
+   "name": "FillFB16Extra",
+   "size": 276,
+   "state": "todo",
+   "tu": "002_main.c"
+  },
+  {
+   "address": "0x2004b0",
+   "name": "StartOpening",
+   "size": 496,
+   "state": "todo",
+   "tu": "002_main.c"
+  },
+  {
+   "address": "0x298600",
+   "name": "read_event_motion",
+   "size": 176,
+   "state": "todo",
+   "tu": "056_eventini.c"
+  },
+  {
+   "address": "0x2986b0",
+   "name": "init_event_motion",
+   "size": 188,
+   "state": "todo",
+   "tu": "056_eventini.c"
+  }
+ ]
+}

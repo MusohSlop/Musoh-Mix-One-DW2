@@ -5,7 +5,7 @@ void set_rambuPIKA(Sheet *sheet)
 {
     sceVu0FVECTOR shrink = { 0.08f, 0.08f, 0.08f, 0.0f };
     float angle;
-    long count;
+    short count;
 
     angle = sheet->rotation.v[2] + 0.01745329238474369f;
     sheet->rotation.v[2] = angle;
