@@ -15,6 +15,6 @@
   "0x3101b8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 45
+ "state": "exact",
+ "score": 0
 }

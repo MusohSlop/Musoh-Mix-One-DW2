@@ -12,8 +12,8 @@ void _sequenceHeader(void)
     v = _nextBit(32);
     _frame_rate_code = v & 0xf;
     _aspect_ratio_information = (v >> 4) & 0xf;
-    _horizontal_size = v >> 20;
     _vertical_size = (v >> 8) & 0xfff;
+    _horizontal_size = v >> 20;
     if (_vertical_size > 2800)
         _Error("vertical size > 2800");
     v = _nextBit(30);
