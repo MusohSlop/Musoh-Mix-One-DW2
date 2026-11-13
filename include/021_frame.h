@@ -26,6 +26,12 @@ typedef struct MotionEntry {
     unsigned char pad0a[6];
 } MotionEntry;
 
+/* 64-bit view of an entry's flag words (normal_action's mask == value tests read it with ld). */
+typedef union MotionBits {
+    MotionEntry e;
+    unsigned long bits;
+} MotionBits;
+
 /* Ride link of a mounted unit (fields used here). */
 typedef struct RideMount {
     unsigned char pad0[16];

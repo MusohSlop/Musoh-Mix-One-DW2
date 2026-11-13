@@ -50,7 +50,7 @@ int normal_action(FrameUnit *u)
     }
     blend = f->current;
     change = 1;
-    if (input && (f->entry->flags & 0x420) == 0x20) {
+    if (input && (((MotionBits *)f->entry)->bits & 0x420) == 0x20) {
         float ms, mc, is, ic, x, z, d;
 
         ee_vu0_sincos(f->move_angle, &ms, &mc);
@@ -88,7 +88,7 @@ int normal_action(FrameUnit *u)
         if (f->entry->flags & 8) {
             next = 123;
             f->charge = 0;
-        } else if ((f->entry->flags & 0x08000004) == 0x08000004) {
+        } else if ((((MotionBits *)f->entry)->bits & 0x08000004) == 0x08000004) {
             f->charge = 0;
             next = 124;
         } else {
@@ -168,7 +168,7 @@ int normal_action(FrameUnit *u)
             next = (f->entry->flags & 0x08000000) ? 81 : 0;
         }
     }
-    if ((f->entry->flags & 0x0a000000) == 0x02000000) {
+    if ((((MotionBits *)f->entry)->bits & 0x0a000000) == 0x02000000) {
         if (f->entry->flags < 0) {
             if (!(f->controls & 0x2000))
                 next = 69;
