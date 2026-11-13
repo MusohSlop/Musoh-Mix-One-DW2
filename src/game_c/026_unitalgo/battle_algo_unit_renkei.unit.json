@@ -15,7 +15,6 @@
   "0x2341b0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "register-only: last-arm sum b = n + bp7 lands in s2 (b) where the original adds into s0 (n); with n += the roll temp loses its a1 preference (a0). Roll temp gets a1 only when the compare result pseudo goes global (see greg dump)"
+ "state": "exact",
+ "score": 0
 }

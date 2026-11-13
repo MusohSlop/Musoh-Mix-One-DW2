@@ -40,7 +40,7 @@ extern int fptosi(float), rand(void);
 void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
 {
     int follow = 0, chain = 0, next = 0, level = 0;
-    int special, combo, allow, found, k, r;
+    int special, combo, allow, found, k, r, n;
     U flags;
 
     if (!u->special || u->weapon != 6) special = 0;
@@ -94,8 +94,7 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
         if (found) {
             if (chain) u->control |= 0x401;
             else {
-                int n = battle_percentage[special][u->skill][6] + battle_percentage[special][u->skill][7];
-
+                n = battle_percentage[special][u->skill][6] + battle_percentage[special][u->skill][7];
                 if (n > 0) {
                     r = rand() % n;
                     if (follow || r <= battle_percentage[special][u->skill][6]) u->control |= 0x401;
@@ -105,7 +104,7 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
         } else {
             int a = battle_percentage[special][u->skill][6];
             int b = a + battle_percentage[special][u->skill][7];
-            int n = b + battle_percentage[special][u->skill][8];
+            n = b + battle_percentage[special][u->skill][8];
 
             if (chain) {
                 if (!next && n > 0 && rand() % n <= b) u->control |= 0x401;
@@ -114,7 +113,7 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
             } else if (n > 0) {
                 r = rand() % n;
                 if (r <= a) u->control |= 0x401;
-                else if (r <= (b = n + battle_percentage[special][u->skill][7])) {
+                else if (r <= (n += battle_percentage[special][u->skill][7])) {
                     if (follow) u->control |= 0x401;
                     else u->control |= 0x802;
                 }
