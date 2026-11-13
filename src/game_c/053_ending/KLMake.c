@@ -11,8 +11,7 @@ void KLMake(u64 left, u64 right)
             int x;
 
             still_init_packet(packet);
-            x = gScreenX;
-            x = half == 0 ? x : x + 320;
+            x = gScreenX + (half ? 320 : 0);
             p->texture = half ? right : left;
             p->primitive = 0x35c;
             still_color(p, 0x180808080ULL);
