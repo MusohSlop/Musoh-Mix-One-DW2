@@ -13,8 +13,6 @@ extern u64 gDither[];
 extern u64 pad_data, pad_tr, pad_rp;
 extern DmaChan *gDrawDmaChan, *gVU1DmaChan;
 extern int giDispFrame;
-extern u64 gClearColor;
-extern int gbCrtOnFlag;
 static void (*gUserCallBack)(void);
 extern void ExitHandler(void);
 extern int sceGsSyncPath(int, int);

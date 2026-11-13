@@ -35,4 +35,7 @@ extern volatile int gScreenX, gScreenY, gResH, gResV, gResV_div;
    between; read by the VBlank handler main_callback. volatile_test.py gInterraceMode: no exact unit
    touched, no failures. */
 extern volatile int gInterraceMode;
+/* Route A2 (async reader, docs/PROCESS.md): read by the VBlank handler main_callback. */
+extern volatile u64 gClearColor;
+extern volatile int gbCrtOnFlag;
 #endif

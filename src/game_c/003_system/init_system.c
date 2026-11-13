@@ -4,7 +4,6 @@ typedef struct DmaChan { int chcr; } DmaChan;
 extern char *iop_modules[];
 extern DmaChan *gDrawDmaChan, *gVU1DmaChan;
 static void (*gUserCallBack)(void);
-extern int gbCrtOnFlag;
 extern char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
 extern void sceSifInitRpc(int);
 extern int sceCdInit(int);

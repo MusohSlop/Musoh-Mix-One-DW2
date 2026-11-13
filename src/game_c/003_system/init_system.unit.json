@@ -17,6 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 20,
- "blocker": "scheduling: epilogue gbCrtOnFlag/gbCrtBCol stores sink (orders as if volatile; no evidence)",
- "note": "wave5/g2: with gbCrtOnFlag+gbCrtBCol_* volatile score 2 (v1 vs v0 for the constant 1, as if SetCrtOnOff(1) inlined); see set_main_graph note"
+ "blocker": "scheduling: epilogue gbCrtBCol_* stores keep source order interleaved with ld s*; needs gbCrtBCol volatile (not accepted)",
+ "note": "wave5/g2b: gClearColor+gbCrtOnFlag volatile (route A2, header) -> still 20; all 48 store-order permutations tried (set_main_graph best 2), inline/macro SetCrtOnOff, profile matrix: no gain"
 }

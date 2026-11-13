@@ -1,8 +1,6 @@
 #include "003_system.h"
 
 extern Config gDBuff;
-extern u64 gClearColor;
-extern int gbCrtOnFlag;
 extern char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
 extern void sceGsResetGraph(int, int, int, short);
 extern void sceGsSetDefDBuffDc(Config *, int, short, short, int, int, int);
