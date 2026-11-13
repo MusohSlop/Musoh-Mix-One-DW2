@@ -3,7 +3,7 @@
 typedef unsigned char B;
 typedef unsigned short H;
 typedef unsigned int U;
-typedef struct Vec { float x, y, z, w; } Vec;
+typedef struct Vec { float x, y, z, w; } __attribute__((aligned(16))) Vec;
 typedef struct MotionInfo { B pad0[4]; H flags; B pad6[4]; B frames; } MotionInfo;
 typedef struct Unit {
     B pad0[20];
@@ -22,7 +22,7 @@ typedef struct Unit {
     B pad78[4];
     MotionInfo *motion;                 /* 0x7c */
     B pad80[12];
-    short motionId;                     /* 0x8c */
+    H motionId;                         /* 0x8c */
     B pad8e[6];
     float angle;                        /* 0x94 */
     B pad98[264];
@@ -47,8 +47,10 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
     else special = 1;
     combo = 0;
     if (u->kind != 4) {
-        u->dx = fptosi(target->position.x - u->position.x);
-        u->dz = fptosi(target->position.z - u->position.z);
+        Vec *tp = &target->position;
+
+        u->dx = fptosi(tp->x - u->position.x);
+        u->dz = fptosi(tp->z - u->position.z);
     }
     flags = *target->motionFlags;
     allow = 1;
@@ -69,11 +71,11 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
             follow = 0;
             if ((unsigned)(u->motionId - 128) < 3) {
                 combo = 1;
-                level = u->motionId - 127;
-                if ((unsigned)(u->motionId - 128) < 2) follow = u->weapon < target->weapon;
+                level = (short)u->motionId - 127;
+                if ((unsigned)((short)u->motionId - 128) < 2 && u->weapon < target->weapon) follow = 1;
             } else if ((unsigned)(u->motionId - 144) < 3) {
                 combo = 1;
-                level = u->motionId - 143;
+                level = (short)u->motionId - 143;
             }
         }
     }
