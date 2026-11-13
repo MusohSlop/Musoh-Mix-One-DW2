@@ -1,14 +1,5 @@
 #include "021_frame.h"
 
-static __inline__ float wrap_angle(float a)
-{
-    if (a > 3.1415927f)
-        a -= 6.2831855f;
-    else if (a <= -3.1415927f)
-        a += 6.2831855f;
-    return a;
-}
-
 #define WRAP_ANGLE(result, value)              \
     if ((value) > 3.1415927f)                  \
         result = (value) - 6.2831855f;         \
@@ -112,15 +103,30 @@ void run_frame0(Frame *f)
                 break;
             case 8:
             case 113:
-                f->input_direction = wrap_angle(f->angle + 3.1415927f);
+                {
+                    float t = f->angle + 3.1415927f, r;
+
+                    WRAP_ANGLE(r, t);
+                    f->input_direction = r;
+                }
                 break;
             case 9:
             case 114:
-                f->input_direction = wrap_angle(f->angle + -1.5707964f);
+                {
+                    float t = f->angle + -1.5707964f, r;
+
+                    WRAP_ANGLE(r, t);
+                    f->input_direction = r;
+                }
                 break;
             case 10:
             case 115:
-                f->input_direction = wrap_angle(f->angle + 1.5707964f);
+                {
+                    float t = f->angle + 1.5707964f, r;
+
+                    WRAP_ANGLE(r, t);
+                    f->input_direction = r;
+                }
                 break;
             default:
                 f->input_direction = 6.2831855f;
