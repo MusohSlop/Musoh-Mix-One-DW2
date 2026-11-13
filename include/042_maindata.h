@@ -89,7 +89,7 @@ extern struct {
     unsigned char pad[0x110 - 0x52 - 48];
 } scenario_data[];
 
-extern void set_situation_data(int id, int kind, int timer, float x, float z);
+extern int set_situation_data(int id, int kind, int timer, float x, float z);
 extern int rand(void);
 
 
