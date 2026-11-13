@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 8,
- "blocker": "original frame is 16 bytes larger (unexplained outgoing-args area)"
+ "blocker": "frame +16 = outgoing-arg area of a 9-arg sceSifCallRpc that the original source contained but that was eliminated as unreachable: appending `return _rcv_data[0]; sceSifCallRpc(&_cd, ...);` after the last return gives check MATCH, but that is dead code (not accepted); the real shape of the dead RPC path is unknown"
 }

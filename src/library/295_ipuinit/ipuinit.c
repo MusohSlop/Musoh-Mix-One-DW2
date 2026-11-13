@@ -1,6 +1,9 @@
 #include "294_libipu.h"
 
-extern u_long128 iqval[5];
+/* volatile, route B: the original reloads iqval[4] (lq 64(a1)) before each of its four FIFO writes in one basic
+   block; the only stores in between go to the constant IPU_in_FIFO address, which GCC does not alias with iqval, so
+   a non-volatile table is CSE'd into one load. volatile_test.py iqval: no other unit references it. */
+extern volatile u_long128 iqval[5];
 extern u_long128 vqval[2];
 
 void sceIpuInit(void)

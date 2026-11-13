@@ -3,9 +3,9 @@
   "--small-data",
   "0",
   "--compiler-version",
-  "2.9-ee-991111",
+  "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,6 @@
   "0x325270"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 21,
- "blocker": "GS_CSR address kept in one register in original (991111 + -fno-gcse gives 4; not the file profile)"
+ "state": "exact",
+ "score": 0
 }

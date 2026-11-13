@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 5
+ "score": 5,
+ "blocker": "register choice: original ORs into v0 with the address in v1, ours ties the result to a0; local/param forms, operand orders, all cc/as/-G/-O tried (wave 6)"
 }

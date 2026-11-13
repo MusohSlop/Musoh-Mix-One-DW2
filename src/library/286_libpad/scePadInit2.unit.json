@@ -15,7 +15,6 @@
   "0x30d978"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 8,
- "blocker": "loop/store scheduling (unchanged from previous wave)"
+ "state": "exact",
+ "score": 0
 }

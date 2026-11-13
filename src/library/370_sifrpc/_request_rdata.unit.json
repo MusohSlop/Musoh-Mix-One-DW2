@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 20,
- "blocker": "scheduling: both source loads hoisted above stores in original (aliasing of packet field types)"
+ "blocker": "alias sets: original hoists the rdata->receive load above the pkt->pkt_addr store; with receive typed `unsigned int` the load moves (but other stores reorder, 27); cc 990721 gives the same 20 as 991111"
 }

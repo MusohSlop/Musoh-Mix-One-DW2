@@ -15,6 +15,6 @@
   "0x3159d8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 25
+ "state": "exact",
+ "score": 0
 }

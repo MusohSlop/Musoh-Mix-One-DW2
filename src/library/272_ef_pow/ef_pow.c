@@ -14,7 +14,6 @@
  */
 
 #include "newlib_math.h"
-#include "ee_macros.h"
 
 #ifdef __v810__
 #define const 
@@ -97,7 +96,7 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/
 	        return (hy<0)?-y: zero;
 	} 
 	if(iy==0x3f800000) {	/* y is  +-1 */
-	    if(hy<0) return ee_div_s(one,x); else return x;
+	    if(hy<0) return ((one)/(x)); else return x;
 	}
 	if(hy==0x40000000) return x*x; /* y is  2 */
 	if(hy==0x3f000000) {	/* y is  0.5 */
@@ -109,10 +108,10 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/
     /* special value of x */
 	if(ix==0x7f800000||ix==0||ix==0x3f800000){
 	    z = ax;			/*x is +-0,+-inf,+-1*/
-	    if(hy<0) z = ee_div_s(one,z);	/* z = (1/|x|) */
+	    if(hy<0) z = ((one)/(z));	/* z = (1/|x|) */
 	    if(hx<0) {
 		if(((ix-0x3f800000)|yisint)==0) {
-		    z = ee_div_s(z-z,z-z); /* (-1)**non-int is NaN */
+		    z = ((z-z)/(z-z)); /* (-1)**non-int is NaN */
 		} else if(yisint==1) 
 		    z = -z;		/* (x<0)**odd = -(|x|**odd) */
 	    }
@@ -120,7 +119,7 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/
 	}
     
     /* (x<0)**(non-int) is NaN */
-	if(((((__uint32_t)hx>>31)-1)|yisint)==0) return ee_div_s(x-x,x-x);
+	if(((((__uint32_t)hx>>31)-1)|yisint)==0) return ((x-x)/(x-x));
 
     /* |y| is huge */
 	if(iy>0x4d000000) { /* if |y| > 2**27 */
@@ -154,7 +153,7 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/
 
 	/* compute s = s_h+s_l = (x-1)/(x+1) or (x-1.5)/(x+1.5) */
 	    u = ax-bp[k];		/* bp[0]=1.0, bp[1]=1.5 */
-	    v = ee_div_s(one,ax+bp[k]);
+	    v = ((one)/(ax+bp[k]));
 	    s = u*v;
 	    s_h = s;
 	    GET_FLOAT_WORD(is,s_h);
@@ -234,7 +233,7 @@ ivln2_l  =  7.0526075433e-06; /* 0x36eca570 =1/ln2 tail*/
 	w = v-(z-u);
 	t  = z*z;
 	t1  = z - t*(P1+t*(P2+t*(P3+t*(P4+t*P5))));
-	r  = ee_div_s(z*t1,t1-two)-(w+z*w);
+	r  = ((z*t1)/(t1-two))-(w+z*w);
 	z  = one-(r-z);
 	GET_FLOAT_WORD(j,z);
 	j += (n<<23);

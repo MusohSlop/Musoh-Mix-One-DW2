@@ -5,7 +5,6 @@ int sceWrite(int fd, const void *buf, int nbyte)
     int mode = 0;
     int *sd = _send_data;
     _sceIob *io = get_iob(fd);
-    unsigned char *d;
     int pre;
     int i;
 
@@ -30,9 +29,8 @@ int sceWrite(int fd, const void *buf, int nbyte)
         sceSifWriteBackDCache((void *)buf, nbyte);
     buf = FS_UNCACHED(buf);
     sd[3] = pre;
-    d = (unsigned char *)&sd[4];
     for (i = 0; i < pre; i++)
-        d[i] = ((const unsigned char *)buf)[i];
+        ((unsigned char *)_send_data)[i + 16] = ((const unsigned char *)buf)[i];
     if (sceSifCallRpc(&_cd, 3, mode, _send_data, 32, _rcv_data, 4, 0, 0) < 0)
         return -1;
     if (io->flags & 0x8000)
