@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 46,
+ "score": 41,
  "blocker": "register allocation: original uses one more temp (t0..t4), aui8OneShot store lands in the tail-call delay slot"
 }
