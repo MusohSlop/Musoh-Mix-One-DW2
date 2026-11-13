@@ -166,13 +166,10 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
                         c[2] = 112 - (112 - c[2]) * (t - 60) / 60;
                     }
                 }
+            } else if (info->side == 0) {
+                c[0] = 0; c[1] = 0; c[2] = 128; c[3] = 96;
             } else {
-                c[3] = 96;
-                if (info->side == 0) {
-                    c[0] = 0; c[1] = 0; c[2] = 128;
-                } else {
-                    c[0] = 128; c[1] = 0; c[2] = 0;
-                }
+                c[0] = 128; c[1] = 0; c[2] = 0; c[3] = 96;
             }
             if (u->distance >= 20250000.0f)
                 c[3] = c[3] * (5000.0f - ee_vu0_sqrt(u->distance)) / 500.0001f;
