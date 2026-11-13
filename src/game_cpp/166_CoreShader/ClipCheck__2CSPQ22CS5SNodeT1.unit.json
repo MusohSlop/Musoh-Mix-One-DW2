@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2ef718"
+ ],
+ "tier": "exact-asm",
+ "state": "exact",
+ "score": 0
+}

@@ -1,7 +1,0 @@
-typedef struct Model{unsigned char p[0x98];float dir;unsigned char p2[0x50c];float turn;}Model;
-typedef struct Rider{unsigned char p[12];Model*model;unsigned char p2[8];int active;unsigned char p3[6];short count;}Rider;
-typedef struct Entry{unsigned int flags;unsigned char p[4],next,blend;unsigned char p2[6];}Entry;
-typedef struct Horse{float frame,end,step;unsigned char p[20];Entry*entries,*current;unsigned char p2[8];void*object;Rider*rider;unsigned char p3[4];short old,next;unsigned char p4[0x150];unsigned char riding;}Horse;
-extern void revise_motion_pos(Rider*),set_motion(int,Horse*,float),set_interpolate_motion(void*,Rider*,int,int,int,float);extern float revise_motion_dir(Horse*);
-static __inline__ float normalize(float x){if(x>3.1415927410125732f)return x-6.2831854820251465f;else if(x<=-3.1415927410125732f)return x+6.2831854820251465f;return x;}
-void run_frame_horse(Horse*h){int next;float blend,delta;Entry*e;Rider*r;h->frame+=h->step;if(h->frame>=h->end){next=h->next;if(next==511)next=h->current->next;e=&h->entries[next];if(e->flags&0x1c000)blend=0;else if(!(e->flags&0x80000)){if(e->blend)blend=-(float)e->blend;else blend=0;}else if(h->old==e->next)blend=0;else blend=-(float)e->blend;if(h->riding&&!(h->current->flags&0x800000)&&h->rider&&h->rider->active)revise_motion_pos(h->rider);set_motion(next,h,blend);delta=revise_motion_dir(h);if(h->riding){r=h->rider;r->model->dir=normalize(r->model->dir-delta);r->model->turn=normalize(r->model->turn+delta);if(blend<0)set_interpolate_motion(h->object,r,0,r->count-1,0,0.0f);}}}

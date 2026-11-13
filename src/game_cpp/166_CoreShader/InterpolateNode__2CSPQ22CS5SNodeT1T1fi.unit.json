@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_cpp/166_CoreShader/InterpolateNode__2CSPQ22CS5SNodeT1T1fi.bindings.json",
+ "functions": [
+  "0x2ef668"
+ ],
+ "tier": "exact-asm",
+ "state": "exact",
+ "score": 0
+}

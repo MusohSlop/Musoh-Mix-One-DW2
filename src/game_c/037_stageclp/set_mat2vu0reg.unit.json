@@ -3,16 +3,16 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": "src/game_c/034_horse/SearchHorse.bindings.json",
+ "bindings": null,
  "functions": [
-  "0x24ada8"
+  "0x253170"
  ],
  "tier": "exact-macro",
  "state": "exact",

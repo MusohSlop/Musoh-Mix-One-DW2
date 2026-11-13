@@ -1,44 +1,48 @@
 #include "ee_macros.h"
-#include "009_gsfunc.h"
 
-/* Current frame buffer index, kept at the end of the scratchpad. */
-#define GS_FRAME_INDEX (*(int *)0x70003ffc)
+/* get_lw: bring the world matrices of a coordinate chain up to date (GsGetLw-style): walk to
+   the root, skip the leading clean nodes, then multiply each dirty node's local matrix by its
+   parent's world matrix. World matrices are double buffered by the scratchpad frame parity. */
+typedef struct LwCoord {
+    char pad00[0x40];
+    float matrix[4][4];         /* 0x40 */
+    float (*world[2])[4];       /* 0x80 */
+    struct LwCoord *parent;     /* 0x88 */
+    unsigned char dirty;        /* 0x8c */
+    char pad8d[3];
+} LwCoord;
 
-extern void sceVu0MulMatrix(float (*out)[4], float (*left)[4], float (*right)[4]);
+#define FRAME_PARITY (*(int *)0x70003ffc)
 
-/* Bring the world matrices of a coordinate chain up to date, root first. */
-void get_lw(GsCoord *coord)
+void get_lw(LwCoord *coord)
 {
-    GsCoord *chain[20];
-    int depth = 0;
-    int clean;
+    LwCoord *chain[20];
+    int n, clean;
 
+    n = 0;
     while (coord != 0) {
-        chain[depth] = coord;
+        chain[n] = coord;
         coord = coord->parent;
-        depth++;
+        n++;
     }
-    depth--;
+    n--;
     clean = 0;
-    while (depth >= 0 && chain[depth]->dirty) {
+    for (; n >= 0; n--) {
+        if (chain[n]->dirty == 0)
+            break;
         clean++;
-        depth--;
     }
     if (clean == 0) {
-        GsCoord *root = chain[depth];
-        float (*world)[4] = root->workm[GS_FRAME_INDEX];
+        LwCoord *node = chain[n];
 
-        ee_copy16(world[0], root->matrix[0]);
-        ee_copy16(world[1], root->matrix[1]);
-        ee_copy16(world[2], root->matrix[2]);
-        ee_copy16(world[3], root->matrix[3]);
-        root->dirty = 1;
-        depth--;
+        ee_vu0_copy_matrix(node->world[FRAME_PARITY], node->matrix);
+        n--;
+        node->dirty = 1;
     }
-    for (; depth >= 0; depth--) {
-        GsCoord *node = chain[depth];
+    for (; n >= 0; n--) {
+        LwCoord *node = chain[n];
 
-        sceVu0MulMatrix(node->workm[GS_FRAME_INDEX], chain[depth + 1]->workm[GS_FRAME_INDEX], node->matrix);
+        ee_vu0_mul_matrix(node->world[FRAME_PARITY], chain[n + 1]->world[FRAME_PARITY], node->matrix);
         node->dirty = 1;
     }
 }

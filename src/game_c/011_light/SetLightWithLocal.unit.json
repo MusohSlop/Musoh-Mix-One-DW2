@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 145,
- "blocker": "missing macro: lqc2 vf4/mfc1 t0/qmtc2 t0,vf5/vmulx.xyzw vf6,vf4,vf5x/sqc2 vf6 (scale xyzw)"
+ "score": 20,
+ "blocker": "all VU0 runs byte-identical (ee_vu0_dist3d, ee_vscale_xyzw, ee_vsub_xyzw); remaining: inactive-light skip is `bnez v0; nop; nop; b L; addiu a3` in the original, beql in ours"
 }
