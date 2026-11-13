@@ -32,7 +32,7 @@ struct Human206 : Actor206 {
     int pad6;
     Cloth206 *cloth[4];
     int count;
-    void ResetCloth() { int n = count; if (n > 0) { Cloth206 **p = cloth; do { (*p++)->reset = true; } while (--n); } }
+    void ResetCloth() { for (int i = 0; i < count; i++) cloth[i]->reset = true; }
 };
 struct Scene206 { int unknown; Human206 *actor; };
 struct SceneInfo206 { int leader; int time; int weather; };

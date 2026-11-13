@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 108,
- "blocker": "gcse: after the cloth-reset loop ours also hoists %hi(m_modelArray) and %hi(trace string) into s-registers (original hoists only m_clothArray/m_motionArray); rest of the body matches"
+ "score": 57,
+ "blocker": "regalloc/cse: constant 1 shared by sprite/visible/active stores and the cloth-reset loop (orig re-materialises it in the loop preheader); leader index load order"
 }
