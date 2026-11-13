@@ -7,10 +7,10 @@ struct MotionHeader207 { char pad0[28]; int frames; };
 struct ModelData207 { ModelHeader207 *data; };
 struct MotionData207 { unsigned int data; MotionHeader207 *Header() const { return (MotionHeader207 *)data; } };
 struct Motion207 {
-    MotionData207 *data;
+    unsigned int data;
     int first, end, current;
     void Current(int n) { current = n; }
-    void Assign(MotionData207 *m) { MotionHeader207 *h = m->Header(); data = m; int last = h->frames - 1; current = 0; first = 0; end = last; }
+    void Assign(MotionData207 *m) { MotionHeader207 *h = m->Header(); data = (unsigned int)m; int last = h->frames - 1; current = 0; first = 0; end = last; }
 };
 struct Cloth207 { char pad[0x80b0]; bool reset; };
 struct Actor207 {

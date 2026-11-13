@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 63,
- "blocker": "sched: original keeps pointer loads (actors[i]) and the Motion data store ordered against the int Motion stores as if they alias (alias set 0?); ours schedules them freely. -fno-strict-aliasing worse (120); Assign store order unchanged"
+ "score": 48,
+ "blocker": "sched: Assign stores/actors[i] reload order vs ours (header: MotionData207::data and Motion207::data as unsigned int)"
 }
