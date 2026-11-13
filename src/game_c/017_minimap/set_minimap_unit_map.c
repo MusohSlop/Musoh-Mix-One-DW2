@@ -55,7 +55,7 @@ void set_minimap_unit_map(float *pos, float angle)
     v[2].v[3] = 1.0f;
     q = base + 32;
     for (i = 0; i < 32;) {
-        v[1] = v[2];
+        ee_copy16(&v[1], &v[2]);
         i++;
         ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
         r = mini_map_data[mm_data.size][0];
@@ -80,7 +80,7 @@ void set_minimap_unit_map(float *pos, float angle)
     v[2].v[3] = 1.0f;
     q = base + 32;
     for (i = 0; i < 32;) {
-        v[1] = v[2];
+        ee_copy16(&v[1], &v[2]);
         i++;
         ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
         v[2].v[2] = 0;
@@ -114,8 +114,8 @@ void set_minimap_unit_map(float *pos, float angle)
     v[1].v[1] = pos[1] + co * r * 0.5f * 0.9f * 0.5f;
     q = base4 + 32;
     for (i = 0; i < 32;) {
-        v[0] = v[1];
-        v[2] = v[3];
+        ee_copy16(&v[0], &v[1]);
+        ee_copy16(&v[2], &v[3]);
         i++;
         ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
         r = mini_map_data[mm_data.size][0];
@@ -145,8 +145,8 @@ void set_minimap_unit_map(float *pos, float angle)
     v[3].v[3] = 1.0f;
     q = base4 + 32;
     for (i = 0; i < 32;) {
-        v[0] = v[1];
-        v[2] = v[3];
+        ee_copy16(&v[0], &v[1]);
+        ee_copy16(&v[2], &v[3]);
         i++;
         ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
         v[1].v[2] = 0;
