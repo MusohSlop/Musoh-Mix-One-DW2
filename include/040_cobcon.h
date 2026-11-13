@@ -44,15 +44,36 @@ typedef struct Cobject {
     struct Cobject *next;       /* 0x04 */
     unsigned char pad[4];
     CobjGobj *link;             /* 0x0c */
-    unsigned char pad2[6];
+    void *polygons;             /* 0x10 */
+    unsigned short count;       /* 0x14 */
     unsigned short flags;       /* 0x16 */
     unsigned short id;          /* 0x18 */
-    unsigned char pad3[3];
+    unsigned short state;       /* 0x1a */
+    unsigned char type;         /* 0x1c */
     unsigned char kind;         /* 0x1d */
     unsigned char subtype;      /* 0x1e */
     unsigned char number;       /* 0x1f */
-    unsigned char rest[64];
+    float position[4];          /* 0x20 */
+    float rotation[4];          /* 0x30 */
+    float minimum[4];           /* 0x40 */
+    float maximum[4];           /* 0x50 */
 } Cobject;                      /* 0x60 */
+
+typedef struct {
+    int sector;
+    int sectors;
+    int pad[2];
+} CobjFile;
+
+typedef struct {
+    short count;                /* 0x00 -> Cobject.count */
+    short id;                   /* 0x02 */
+    unsigned short flags;       /* 0x04 */
+    short pad;
+    unsigned char type, kind, number, subtype;  /* 0x08 */
+    float position[3];          /* 0x0c */
+    float rotation[3];          /* 0x18 */
+} CobjRecord;                   /* 0x24, followed by the polygon data */
 
 typedef struct CobjMobj {
     unsigned char pad[0x44];
@@ -63,6 +84,16 @@ typedef struct CobjMobj {
 } CobjMobj;
 
 extern Cobject *pCobjHead, *pCobjTail;
+extern CobjFile cobjFile[];
+extern unsigned char *pCobjHeap, *pCobjHeapHead;
+extern void *sec_read(int, int);
+extern void *malloc(unsigned int);
+extern void free(void *);
+extern Cobject *NewCobject(int);
+extern void FreeAllCobject(void);
+extern void *SetCobjPoly(Cobject *, void *);
+extern void SetCobj2Others(Cobject *);
+extern void SetCobj2MobjConnect(void);
 extern CobjMobj *pMobjHead;
 
 extern void sceVu0TransMatrix(Matrix *, const Matrix *, const Vector *);
