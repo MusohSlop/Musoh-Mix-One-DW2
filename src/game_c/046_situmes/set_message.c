@@ -1,10 +1,5 @@
 #include "046_situmes.h"
 
-/* Fields of situation_data past the queue (not yet named in SituData). */
-#define SITU_TIMER (*(int *)&situation_data.pad3[1])           /* 0x004 */
-#define SITU_LAST (*(int *)&situation_data.tail[0])             /* 0x8f4 */
-#define SITU_NAME ((char *)&situation_data.tail[4])             /* 0x8f8 */
-#define SITU_TEXT ((char *)&situation_data.tail[0x1c])          /* 0x910 */
 
 typedef struct SituText { char text[256]; } SituText;
 typedef struct SituPair { int a, b; } SituPair;
@@ -155,7 +150,7 @@ int set_message(int line)
         start_event(id - 265, &group_info[kind][timer], 16);
     } else {
         set_situation_minimap(1, &situation_data.point[0][0]);
-        SITU_TIMER = 150;
+        situation_data.show = 150;
         se = situ_mes_data[id][2];
         color = situ_mes_data[id][0];
         if (se != 13)
@@ -164,27 +159,27 @@ int set_message(int line)
         case 0:
             if (situ_mes_data[id][4] == 1) {
                 if ((timer == 14 && (kind == 1 || kind == 2)) || (timer == 1 && kind == 2))
-                    sprintf(SITU_NAME, name_table[0]);
+                    sprintf(situation_data.name, name_table[0]);
                 else if (timer == 2 && (kind == 1 || kind == 14))
-                    sprintf(SITU_NAME, name_table[1]);
+                    sprintf(situation_data.name, name_table[1]);
                 else if (timer == 11 && kind == 3)
-                    sprintf(SITU_NAME, name_table[2]);
+                    sprintf(situation_data.name, name_table[2]);
                 else if (timer == 3 && kind == 21)
-                    sprintf(SITU_NAME, name_table[3]);
+                    sprintf(situation_data.name, name_table[3]);
                 else if (unit_data_table[timer][1] >= unit_data_table[kind][1])
-                    sprintf(SITU_NAME, name_table[4], chara_name[timer]);
+                    sprintf(situation_data.name, name_table[4], chara_name[timer]);
                 else
-                    sprintf(SITU_NAME, chara_name[timer]);
-                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], SITU_NAME);
+                    sprintf(situation_data.name, chara_name[timer]);
+                sprintf(situation_data.text, situation_message[id], chara_name[kind], situation_data.name);
             } else {
-                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], chara_name[timer]);
+                sprintf(situation_data.text, situation_message[id], chara_name[kind], chara_name[timer]);
             }
             break;
         case 1:
-            sprintf(SITU_TEXT, situation_message[id], point_name[timer]);
+            sprintf(situation_data.text, situation_message[id], point_name[timer]);
             break;
         case 2:
-            sprintf(SITU_TEXT, situation_message[id], chara_name[kind], timer / 50 * 50);
+            sprintf(situation_data.text, situation_message[id], chara_name[kind], timer / 50 * 50);
             break;
         }
         if (situ_mes_data[id][5] == 1) {
@@ -192,7 +187,7 @@ int set_message(int line)
             pos.x = situation_data.point[0][0].x;
             for (i = 3; i > 0; i--)
                 *(situ_save_data + i) = *(situ_save_data + i - 1);
-            situ_save_data[0].text = *(SituText *)SITU_TEXT;
+            situ_save_data[0].text = *(SituText *)situation_data.text;
             situ_save_data[0].pos = pos;
             situ_save_data[0].extra = extra;
         }
@@ -200,20 +195,22 @@ int set_message(int line)
         if (situ_mes_data[id][3])
             KWindowMojiSize(situ_mes_data[id][3]);
         KWindowSetCentering(1);
-        ret = KPutsR2L(SITU_TEXT, line);
+        ret = KPutsR2L(situation_data.text, line);
         KPutsBCol(ret >> 8, color);
         if (color == 0 || color == 4)
             KPutsSeatCaution(0, 0);
         else
             KPutsSeatCaution(0, 30);
     }
-    SITU_LAST = (unsigned short)situation_data.id[0];
+    situation_data.last = (unsigned short)situation_data.id[0];
     for (i = 0; i < situation_data.count - 1; i++) {
         situation_data.id[i] = situation_data.id[i + 1];
         situation_data.kind[i] = situation_data.kind[i + 1];
         situation_data.timer[i] = situation_data.timer[i + 1];
-        for (j = 0; j < 8; j++)
-            situation_data.point[i][j] = situation_data.point[i + 1][j];
+        for (j = 0; j < 8; j++) {
+            situation_data.point[i][j].x = situation_data.point[i + 1][j].x;
+            situation_data.point[i][j].z = situation_data.point[i + 1][j].z;
+        }
     }
     situation_data.count--;
     situation_data.id[situation_data.count] = 236;

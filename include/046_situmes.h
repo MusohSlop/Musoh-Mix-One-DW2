@@ -48,7 +48,9 @@ typedef struct SituPoint { float x, z; } SituPoint;
 typedef struct SituData {
     unsigned char pad0[2];
     unsigned char event;            /* 0x002 */
-    unsigned char pad3[10];
+    unsigned char pad3;
+    int show;                       /* 0x004: frames the current message stays up */
+    unsigned char pad8[5];
     unsigned char count;            /* 0x00d: queued messages */
     short id[32];                   /* 0x00e */
     unsigned char kind[32];         /* 0x04e */
@@ -56,7 +58,9 @@ typedef struct SituData {
     int timer[32];                  /* 0x070 */
     SituPoint point[32][8];         /* 0x0f0: map positions per message */
     int points;                     /* 0x8f0: positions of the last message */
-    unsigned char tail[0x11c];
+    int last;                       /* 0x8f4: id of the last message shown */
+    char name[0x18];                /* 0x8f8: officer name for the text */
+    char text[0x100];               /* 0x910: formatted message */
 } SituData;                         /* 0xa10 */
 extern SituData situation_data;
 
