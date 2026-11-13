@@ -17,8 +17,8 @@
  "functions": [
   "0x2e1250"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 180,
- "blocker": "string/jump-table section bindings added; frame 192 vs 176, size +20"
+ "score": 55,
+ "blocker": "near: register choices in sprintf arg setup, size +8"
 }
