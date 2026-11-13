@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/054_charsel/init_charsel.bindings.json",
+ "functions": [
+  "0x295ec8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 590,
+ "blocker": "macro: VU0 store at 0x295ffc uses viadd vi1,vi0,vi1 ; vnop x2 where ee_vu0_store_vumem has vnop x3 (stand-in used). Also: fog/col pointers kept in s-regs, gour-loop d givs"
+}
