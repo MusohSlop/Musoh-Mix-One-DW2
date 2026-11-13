@@ -10,11 +10,11 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/010_motion/SetRootMotion.bindings.json",
  "functions": [
   "0x212ef8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 155
+ "score": 44
 }
