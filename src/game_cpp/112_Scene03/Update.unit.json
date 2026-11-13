@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 295
+ "score": 246,
+ "blocker": "register numbering (s3/s4 a/b swap, case-2 ExchangeModel temps), case-3 model loop temps; jump table data follows code layout"
 }
