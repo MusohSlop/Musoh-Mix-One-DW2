@@ -80,7 +80,7 @@ void init_stagesel(void)
    else{g_ivector_SetInitData(iv,d,gResV_div);g_ivector_ADD_gScreen(iv);}
    g_ivector_SLL_4(iv);
    g_set_SprtXYZ(p,iv,0xfff8);
-   g_ivector_SetInitData(iv,d+4,1);g_ivector_SLL_4(iv);
+   g_ivector_SetInitData(iv,ss_init_data+4+j*9,1);g_ivector_SLL_4(iv);
    g_set_SprtUV(p,iv);
    if((unsigned)(j-1)<8){
     if(can_use_stage[j-1])U64(p,0x10)=0x180606060ULL;
