@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 66,
- "blocker": "switch: original keeps the empty case 0x400 node (beq + sltiu<1025); gcc drops an empty minimum case; also frame 112 vs 128 (s6=0x2000)"
+ "score": 23,
+ "blocker": "result==1 test: original stores result in each arm and branches on the stored value (arm 1 jumps straight to msSeOnMenu(3)); ours reloads iyncp->result at the join; local/ternary/inverted forms tried"
 }

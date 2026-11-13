@@ -1,4 +1,5 @@
-/* Draft imported from legacy dw2-worktrees/slot-E/src/slot_E311.c (wave 2, n5c). */
+/* Draft from legacy slot_E311.c. The empty button cases are needed: they set the shape of the case tree
+   (0x400 becomes the root and survives as beq/sltiu<1025, as in the original). */
 typedef unsigned long long u64;
 extern volatile u64 pad_tr,pad_rp;
 extern u64 opad[14];
@@ -15,7 +16,7 @@ void InpYNInput(void)
  if(iyncp->state!=2)return;
  for(i=0;i<14;i++) {
   switch(pad_tr&opad[i]) {
-   case 0x400:break;
+   case 0x1:case 0x8:case 0x100:case 0x200:case 0x400:case 0x800:case 0x1000:break;
    case 0x4000:
     if(iyncp->type==0){msSeOnMenu(4,112);iyncp->result=2;Finish();}break;
    case 0x2000:case 0x8000:

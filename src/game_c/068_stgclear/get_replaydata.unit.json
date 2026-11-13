@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "tier": "exact",
+ "state": "nonmatching",
+ "functions": [
+  "0x2b8c80"
+ ],
+ "score": 1764,
+ "blocker": "legacy draft: size differs; record/history copy loops not reconstructed; not iterated"
+}

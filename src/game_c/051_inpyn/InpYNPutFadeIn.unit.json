@@ -15,7 +15,6 @@
   "0x28e290"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 106,
- "blocker": "draft from legacy slot_C150.c; not yet iterated"
+ "state": "exact",
+ "score": 0
 }

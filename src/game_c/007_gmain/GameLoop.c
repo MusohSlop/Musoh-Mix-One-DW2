@@ -37,9 +37,11 @@ int GameLoop(void)
   if(gGameMode&0x400){
    done=0;timer++;algo_disp_check();CheckDispUnit();calc_unit_matrix();
    if(timer<2)set_List_control(Frame());set_camera_player(&gPlayerData);
-   if(timer==1)done=0;
-   else if(timer==105){SetVibration(1,40,255);SetVibration(0,60,1);done=1;}
-   else {done=1;if(timer<106)done=0;}
+   switch(timer){
+   case 1:break;
+   case 105:SetVibration(1,40,255);SetVibration(0,60,1);done=1;break;
+   default:if(timer>=106)done=1;break;
+   }
    if(done)gGameModeClear|=0x400;if(done)timer=0;SetLight();SetView();
   }else if(gGameMode&0x1000){
    timer++;algo_disp_check();CheckDispUnit();calc_unit_matrix();set_List_control(Frame());set_camera_player(&gPlayerData);

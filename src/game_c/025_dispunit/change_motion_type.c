@@ -37,12 +37,18 @@ void change_motion_type(DispUnit *unit, int type)
         unit->variant = 0;
         motion = &gEventMotion;
     } else {
-        int key = type;
+        int key;
         int i, index;
 
-        if (!(gGameMode & 4) && maindata[0x3e91] == 5) {
-            key = (type == 20) ? 21 : (type == 22) ? 23 : type;
+        if (!(gGameMode & 4) && maindata[0x3e91] == 5)
+        {
+            if (type == 20)
+                key = 21;
+            else
+                key = (type == 22) ? 23 : type;
         }
+        else
+            key = type;
         index = 0;
         for (i = 0; i < 24 && gMotionTable[i] != -1; i++) {
             if (gMotionTable[i] == key) {
