@@ -21,14 +21,14 @@ int KPutsR2L(char *str, unsigned int arg)
         found = 1;
         for (i = kc.entry[id].start; i <= kc.entry[id].end; i++)
             KPutsSpAnimeSet(i, 2, 12, 0, 0, 0, 0, 0, 0);
-    }
-    if (found && kc.entry[id].active) {
-        SpAnim *p = &kc.str_anim[id];
+        if (found && kc.entry[id].active) {
+            SpAnim *p = &kc.str_anim[id];
 
-        p->active = 1;
-        p->mode = 3;
-        p->time = 12;
-        p->counter = 0;
+            p->active = 1;
+            p->mode = 3;
+            p->time = 12;
+            p->counter = 0;
+        }
     }
     return (sub << 16) | main;
 }
