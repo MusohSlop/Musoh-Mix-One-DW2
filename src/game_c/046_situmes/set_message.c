@@ -183,6 +183,8 @@ int set_message(int line)
             break;
         }
         if (situ_mes_data[id][5] == 1) {
+            int i;
+
             pos.z = situation_data.point[0][0].z;
             pos.x = situation_data.point[0][0].x;
             for (i = 3; i > 0; i--)

@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 226,
+ "score": 155,
  "blocker": "control flow/structure done; remaining: kind load order, situ_mes_data se address form, save-block text copy addresses hoisted before shift loop in original, tail loop counter regs"
 }
