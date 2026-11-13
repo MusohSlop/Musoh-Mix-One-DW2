@@ -2,15 +2,15 @@
 
 void scenario_koukin_enemy(void)
 {
-    SituGroupInfo *group;
+    SituGroupInfo *group, *leader;
     int i;
 
     if (!algo_buff.flag[5]) {
         algo_buff.flag[5] = 1;
-        situ_push_message(61, 0, 0, (group_info[0] + 0)->x, (group_info[0] + 0)->z);
+        situ_push_message(61, 0, 0, group_info[0][0].x, group_info[0][0].z);
         if (maindata.map == 27) {
             group = group_info[1];
-            for (i = 254; i >= 0; i--, group++) {
+            for (i = 0; i < 255; i++, group++) {
                 if (!group->hidden)
                     group->alert = 1;
             }
@@ -18,28 +18,28 @@ void scenario_koukin_enemy(void)
     }
     if (!algo_buff.flag[6] && check_dead_for_leader_down(&group_info[0][7])) {
         algo_buff.flag[6] = 1;
+        leader = &group_info[0][5];
         group = group_info[0];
-        for (i = 254; i >= 0; i--, group++) {
-            if (group->army == (group_info[0] + 5)->army
-                && (group->data->kind == 2 || group->data->kind == 7))
+        for (i = 0; i < 255; i++, group++) {
+            if (group->army == leader->army && (group->data->kind == 2 || group->data->kind == 7))
                 group->data->kind = 1;
         }
     }
     if (!algo_buff.flag[7] && check_dead_for_leader_down(&group_info[0][6])) {
         algo_buff.flag[7] = 1;
+        leader = &group_info[0][11];
         group = group_info[0];
-        for (i = 254; i >= 0; i--, group++) {
-            if (group->army == (group_info[0] + 11)->army
-                && (group->data->kind == 2 || group->data->kind == 7))
+        for (i = 0; i < 255; i++, group++) {
+            if (group->army == leader->army && (group->data->kind == 2 || group->data->kind == 7))
                 group->data->kind = 1;
         }
     }
     if (!algo_buff.flag[8] && check_dead_for_leader_down(&group_info[0][10])) {
         algo_buff.flag[8] = 1;
+        leader = &group_info[0][4];
         group = group_info[0];
-        for (i = 254; i >= 0; i--, group++) {
-            if (group->army == (group_info[0] + 4)->army
-                && (group->data->kind == 2 || group->data->kind == 7))
+        for (i = 0; i < 255; i++, group++) {
+            if (group->army == leader->army && (group->data->kind == 2 || group->data->kind == 7))
                 group->data->kind = 1;
         }
     }
@@ -47,10 +47,10 @@ void scenario_koukin_enemy(void)
         if ((check_dead_for_leader_down(&group_info[0][5]) && check_dead_for_leader_down(&group_info[0][11])
              && check_dead_for_leader_down(&group_info[0][4]))
             || check_dead_for_leader_down(&group_info[0][3])) {
-            situ_push_message(62, 0, 0, (group_info[1] + 0)->x, (group_info[1] + 0)->z);
+            situ_push_message(62, 0, 0, group_info[1][0].x, group_info[1][0].z);
             algo_buff.flag[9] = 1;
             group = group_info[0];
-            for (i = 254; i >= 0; i--, group++) {
+            for (i = 0; i < 255; i++, group++) {
                 if (group->data->kind == 2 || group->data->kind == 7) {
                     group->data->kind = 1;
                     group->data->guard = 0;
