@@ -114,12 +114,12 @@ void set_menu_VS(int on)
 
     if (on) {
         KWindowPutType(2);
-        for (i = 0; i < 3; i++) {
+        for (i = 0; i < 3;) {
             BriefingBuf *buf = brbuf;
             rect = &bf_menu_VS_xy[i];
             text = bf_menu_VS[i];
             g_kWindowCol(rect->color0, rect->color1);
-            brbuf->menu[i + 1] = set_font(&buf->fonts, text, rect->x, rect->y, rect->w, rect->h, 0);
+            brbuf->menu[++i] = set_font(&buf->fonts, text, rect->x, rect->y, rect->w, rect->h, 0);
         }
         for (side = 0; side < 2; side++) {
             BriefingBuf *buf = brbuf;
