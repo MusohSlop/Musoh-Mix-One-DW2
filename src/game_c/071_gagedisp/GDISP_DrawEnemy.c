@@ -32,6 +32,7 @@ void GDISP_DrawEnemy(void)
     EnemyPacket *packet;
     TextureInfo *tex, *info;
     Sprite *sprite;
+    char *gage;
 
     if (!GdEnDispFlag)
         return;
@@ -73,8 +74,8 @@ void GDISP_DrawEnemy(void)
         else
             sprite->x1 = sprite->x0;
     }
-    x = (gScreenX + ((GdEnCorpsMorale % 100) << 6) / 100 + 154) << 4;
-    *(unsigned short *)&packet->gage[0xd0] = x;
-    *(unsigned short *)&packet->gage[0xb0] = x;
+    gage = packet->gage;
+    level = ((GdEnCorpsMorale % 100) << 6) / 100 + 154;
+    *(unsigned short *)(gage + 0xb0) = *(unsigned short *)(gage + 0xd0) = (gScreenX + level) << 4;
     sceVif1PkRef(gVif1Packet[*(int *)0x70003ffc], packet, 268, 0, 0, 0);
 }
