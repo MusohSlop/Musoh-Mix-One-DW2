@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-13T07:03:27+00:00",
+ "generated_utc": "2026-11-13T07:35:57+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1685,8 +1685,9 @@
    "size": 3340,
    "tu": "009_gsfunc.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/009_gsfunc/calc_unit_matrix.c",
+   "score": 593
   },
   {
    "address": "0x212048",
@@ -1740,9 +1741,8 @@
    "size": 384,
    "tu": "010_motion.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/010_motion/run_frame_motion.c",
-   "score": 1
+   "state": "exact",
+   "unit": "main:src/game_c/010_motion/run_frame_motion.c"
   },
   {
    "address": "0x2129b8",
@@ -1780,9 +1780,8 @@
    "size": 368,
    "tu": "010_motion.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/010_motion/SetRootMotion.c",
-   "score": 1
+   "state": "exact",
+   "unit": "main:src/game_c/010_motion/SetRootMotion.c"
   },
   {
    "address": "0x213068",
@@ -3655,9 +3654,8 @@
    "size": 492,
    "tu": "019_stage2.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/019_stage2/init_vertex_anim.c",
-   "score": 92
+   "state": "exact",
+   "unit": "main:src/game_c/019_stage2/init_vertex_anim.c"
   },
   {
    "address": "0x226218",
@@ -4208,9 +4206,8 @@
    "size": 2024,
    "tu": "021_frame.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/021_frame/check_move.c",
-   "score": 62
+   "state": "exact-macro",
+   "unit": "main:src/game_c/021_frame/check_move.c"
   },
   {
    "address": "0x22c470",
@@ -5003,8 +5000,9 @@
    "size": 1236,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/026_unitalgo/battle_algo_unit_renkei.c",
+   "score": 3
   },
   {
    "address": "0x234688",
@@ -5106,7 +5104,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/026_unitalgo/battle_algo_unit.c",
-   "score": 175
+   "score": 58
   },
   {
    "address": "0x2361d0",
@@ -5114,8 +5112,9 @@
    "size": 1596,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/026_unitalgo/battle_algo_unit_cavarly.c",
+   "score": 178
   },
   {
    "address": "0x236810",
@@ -5141,8 +5140,8 @@
    "size": 1540,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/game_c/026_unitalgo/leader_algo_normal_unit.c"
   },
   {
    "address": "0x237488",
@@ -5150,8 +5149,8 @@
    "size": 1244,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/game_c/026_unitalgo/leader_algo_spart_move_normal_unit.c"
   },
   {
    "address": "0x237968",
@@ -5506,8 +5505,9 @@
    "size": 2996,
    "tu": "028_attack.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/028_attack/set_damage0.c",
+   "score": 74
   },
   {
    "address": "0x23e4d0",
@@ -7146,8 +7146,9 @@
    "size": 1312,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/034_horse/set_motion_effect_horse.c",
+   "score": 117
   },
   {
    "address": "0x24b558",
@@ -7509,7 +7510,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CalcPolyCamera.c",
-   "score": 84
+   "score": 45
   },
   {
    "address": "0x2501c8",
@@ -7548,7 +7549,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CheckInCobj.c",
-   "score": 330
+   "score": 53
   },
   {
    "address": "0x250bb0",
@@ -7740,9 +7741,8 @@
    "size": 948,
    "tu": "037_stageclp.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/037_stageclp/stage_clip_and_draw.c",
-   "score": 436
+   "state": "exact-macro",
+   "unit": "main:src/game_c/037_stageclp/stage_clip_and_draw.c"
   },
   {
    "address": "0x252d98",
@@ -10086,9 +10086,8 @@
    "size": 1748,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/set_situation_morale_dead.c",
-   "score": 5
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/set_situation_morale_dead.c"
   },
   {
    "address": "0x2657f8",
@@ -10170,9 +10169,8 @@
    "size": 952,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/scenario_koukin_enemy.c",
-   "score": 12
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_koukin_enemy.c"
   },
   {
    "address": "0x267e98",
@@ -11300,7 +11298,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/048_event/playback_camera.c",
-   "score": 96
+   "score": 34
   },
   {
    "address": "0x284318",
@@ -12775,8 +12773,9 @@
    "size": 1948,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/054_charsel/init_charsel.c",
+   "score": 590
   },
   {
    "address": "0x296668",
@@ -12886,9 +12885,8 @@
    "size": 268,
    "tu": "055_weapon.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/055_weapon/InitWeaponModel.c",
-   "score": 59
+   "state": "exact",
+   "unit": "main:src/game_c/055_weapon/InitWeaponModel.c"
   },
   {
    "address": "0x298230",
@@ -14282,8 +14280,9 @@
    "size": 1640,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/060_briefing/set_menu_VS.c",
+   "score": 504
   },
   {
    "address": "0x2a3ed8",
@@ -16170,7 +16169,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/get_replaydata.c",
-   "score": 1764
+   "score": 1752
   },
   {
    "address": "0x2b9468",
@@ -16328,8 +16327,9 @@
    "size": 1916,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/068_stgclear/stgclear3_init.c",
+   "score": 481
   },
   {
    "address": "0x2bcc20",
@@ -16545,9 +16545,8 @@
    "size": 856,
    "tu": "071_gagedisp.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/071_gagedisp/GDISP_DrawEnemy.c",
-   "score": 69
+   "state": "exact",
+   "unit": "main:src/game_c/071_gagedisp/GDISP_DrawEnemy.c"
   },
   {
    "address": "0x2c0470",
@@ -17154,8 +17153,8 @@
    "size": 724,
    "tu": "082_BaseScene.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/game_cpp/082_BaseScene/RenderShadow__10CBaseScenePUi.cpp"
   },
   {
    "address": "0x2c84b0",
@@ -18404,9 +18403,8 @@
    "size": 504,
    "tu": "101_Scene00.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/101_Scene00/CreateLoadingRange__Fv.cpp",
-   "score": 76
+   "state": "exact",
+   "unit": "main:src/game_cpp/101_Scene00/CreateLoadingRange__Fv.cpp"
   },
   {
    "address": "0x2d00b0",
@@ -18433,8 +18431,8 @@
    "tu": "101_Scene00.cpp",
    "group": "game_cpp",
    "state": "nonmatching",
-   "unit": "main:src/game_cpp/101_Scene00/SetupObjects__8CScene00.c",
-   "score": 7092
+   "unit": "main:src/game_cpp/101_Scene00/SetupObjects__8CScene00.cpp",
+   "score": 985
   },
   {
    "address": "0x2d2ba8",
@@ -18624,7 +18622,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/108_Scene01/Init__8CScene01RC13_SOpeningInfo.cpp",
-   "score": 56
+   "score": 23
   },
   {
    "address": "0x2d4020",
@@ -18688,7 +18686,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo.cpp",
-   "score": 1044
+   "score": 332
   },
   {
    "address": "0x2d4f50",
@@ -19188,8 +19186,9 @@
    "size": 2044,
    "tu": "125_Scene08.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.cpp",
+   "score": 354
   },
   {
    "address": "0x2dbf20",
@@ -19215,9 +19214,8 @@
    "size": 372,
    "tu": "125_Scene08.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/125_Scene08/SetupCut4__8CScene08.cpp",
-   "score": 18
+   "state": "exact",
+   "unit": "main:src/game_cpp/125_Scene08/SetupCut4__8CScene08.cpp"
   },
   {
    "address": "0x2dc448",
@@ -19620,9 +19618,8 @@
    "size": 2020,
    "tu": "135_OpeningManager.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/135_OpeningManager/DisplayDebugInfo__16_GLOBAL_$N$g_padv.cpp",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_cpp/135_OpeningManager/DisplayDebugInfo__16_GLOBAL_$N$g_padv.cpp"
   },
   {
    "address": "0x2e1a38",
@@ -19687,7 +19684,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp",
-   "score": 234
+   "score": 226
   },
   {
    "address": "0x2e23d8",
@@ -19770,7 +19767,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.cpp",
-   "score": 1564
+   "score": 1558
   },
   {
    "address": "0x2e40d8",
@@ -19789,7 +19786,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/135_OpeningManager/_GLOBAL_$I$g_pad.cpp",
-   "score": 1215
+   "score": 1211
   },
   {
    "address": "0x2e4768",
@@ -20515,8 +20512,9 @@
    "size": 1448,
    "tu": "146_EulerClothObj.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_cpp/146_EulerClothObj/__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs.cpp",
+   "score": 423
   },
   {
    "address": "0x2e9cd8",
@@ -21242,7 +21240,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/159_PlaneObj2/SetRowColumn__11CPlaneData2iiff.cpp",
-   "score": 154
+   "score": 149
   },
   {
    "address": "0x2ede18",
@@ -21618,7 +21616,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/168_SceneManager/Create__13CSceneManagerss.cpp",
-   "score": 534
+   "score": 497
   },
   {
    "address": "0x2f17e8",
@@ -22245,7 +22243,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/SetBaseFrame__13CBaseModelObj.cpp",
-   "score": 93
+   "score": 46
   },
   {
    "address": "0x2f6178",
@@ -27335,7 +27333,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/272_ef_pow/ef_pow.c",
-   "score": 10
+   "score": 8
   },
   {
    "address": "0x30c020",
@@ -27469,9 +27467,8 @@
    "size": 164,
    "tu": "286_libpad.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/286_libpad/scePadInit2.c",
-   "score": 8
+   "state": "exact",
+   "unit": "main:src/library/286_libpad/scePadInit2.c"
   },
   {
    "address": "0x30da20",
@@ -28169,9 +28166,8 @@
    "size": 276,
    "tu": "289_init.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/289_init/_sequenceHeader.c",
-   "score": 45
+   "state": "exact",
+   "unit": "main:src/library/289_init/_sequenceHeader.c"
   },
   {
    "address": "0x3102d0",
@@ -28181,7 +28177,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/289_init/_initSeq.c",
-   "score": 30
+   "score": 10
   },
   {
    "address": "0x3105c8",
@@ -28290,8 +28286,9 @@
    "size": 1640,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/291_mpc/_getAllRefs.c",
+   "score": 14
   },
   {
    "address": "0x3112f0",
@@ -28976,9 +28973,8 @@
    "size": 524,
    "tu": "295_ipuinit.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/295_ipuinit/ipuinit.c",
-   "score": 25
+   "state": "exact",
+   "unit": "main:src/library/295_ipuinit/ipuinit.c"
   },
   {
    "address": "0x315be8",
@@ -32722,9 +32718,8 @@
    "size": 56,
    "tu": "364_glue.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/364_glue/VSync.c",
-   "score": 21
+   "state": "exact",
+   "unit": "main:src/library/364_glue/VSync.c"
   },
   {
    "address": "0x3252a8",
@@ -32732,9 +32727,8 @@
    "size": 88,
    "tu": "364_glue.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/364_glue/VSync2.c",
-   "score": 17
+   "state": "exact",
+   "unit": "main:src/library/364_glue/VSync2.c"
   },
   {
    "address": "0x325300",
@@ -33574,7 +33568,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/371_filestub/sceWrite.c",
-   "score": 19
+   "score": 11
   },
   {
    "address": "0x328648",
