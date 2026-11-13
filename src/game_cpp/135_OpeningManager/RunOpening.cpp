@@ -1,0 +1,55 @@
+/* Draft imported from legacy dw2-worktrees/slot-D/src/slot_D349.cpp (wave 2, n5c). */
+typedef unsigned int U;typedef unsigned long long U64;
+struct Opening348{int words[53],canStart;};
+class CGrayOut{public:int width,height,state,rate,pad;int Active()const{return state!=-1;}CGrayOut(int,int);~CGrayOut();int Init();void Clear();int IsGrayStart();void GrayGetScene(short);void GrayOut(short);};
+struct Scene348{virtual~Scene348();virtual void Graphics();virtual void Unknown24();virtual void Release();virtual void Unknown40();virtual void Unknown48();virtual int Update();virtual U*Render(U*);virtual void Unknown72();virtual void Setup(Opening348*);virtual void Finish();};
+struct View348{char pad[192];int flag;char tail[44];};
+struct Disp348{char pad[16];U frame;char tail[20];};
+struct DBuff348{Disp348 disp[2];char tail[480];Disp348&Display(int i){return disp[i];}};
+extern Scene348*_16_GLOBAL_$N$g_pad$g_pScene,*_16_GLOBAL_$N$g_pad$g_sceneTable[11];extern Scene348 _16_GLOBAL_$N$g_pad$g_scene00;
+extern int _16_GLOBAL_$N$g_pad$nOffsetX,_16_GLOBAL_$N$g_pad$nOffsetY,_16_GLOBAL_$N$g_pad$g_nScreenHeight,g_nSceneID,g_nActiveBuff,_16_GLOBAL_$N$g_pad$g_nWaitCount,_16_GLOBAL_$N$g_pad$g_nVSyncHandlerID;
+extern volatile int _16_GLOBAL_$N$g_pad$g_nVSyncCount;
+extern U*_16_GLOBAL_$N$g_pad$g_pDisplayList[2],*g_pDmaVif;extern char g_pad[];extern DBuff348 g_gsDBuff;extern View348 _16_GLOBAL_$N$g_pad$g_viewInfo;
+extern "C" int InitOpening__16_GLOBAL_$N$g_padv(),sceGsSyncPath(int,int),IsPushStart__6CKzPad(void*),IsPushBatsu__6CKzPad(void*);
+extern "C" void InitSound(int,int,int),LoadBankSet(int),kSndWrapFlush(int),Update__6CKzPad(void*),kSndWrapBGMvolume(int),kSndWrapBGMplay(int,int),sceDmaReset(int),sceVpu0Reset(),sceGsResetPath(),sceGsSetHalfOffset(void*,int,int,unsigned short),g_FeedBackPCRTC__Fi(int),FlushCache(int),sceGsSwapDBuff(void*,int),sceDmaSend(void*,void*),g_SetActiveBuffForEffect__Fii(int,int),ForceBreak__Fv(),DisableIntc(int),RemoveIntcHandler(int,int),kSndWrapBGMstop(),msSeOn(int,int,int,int,int),sceGsSyncV(int),ClearScreen__16_GLOBAL_$N$g_padUc(unsigned char),MEMFREE(void*);
+static inline unsigned short Field349(U64 value){return value;}
+static inline short Frame348(unsigned value){return(value&511)<<5;}
+extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
+ _16_GLOBAL_$N$g_pad$nOffsetX=offsetX;_16_GLOBAL_$N$g_pad$nOffsetY=offsetY;
+ int aborted=0;bool done=false;CGrayOut gray(640,_16_GLOBAL_$N$g_pad$g_nScreenHeight);
+ _16_GLOBAL_$N$g_pad$g_viewInfo.flag=0;
+ if(!gray.Init())return 0;
+ if(!InitOpening__16_GLOBAL_$N$g_padv()){_16_GLOBAL_$N$g_pad$g_pScene->Release();return -1;}
+ InitSound(0,0,2);LoadBankSet(2);_16_GLOBAL_$N$g_pad$g_pScene->Setup(info);int running=1;
+ do{
+  kSndWrapFlush(1);Update__6CKzPad(g_pad);
+  if((info->canStart&&IsPushStart__6CKzPad(g_pad))||(!info->canStart&&IsPushBatsu__6CKzPad(g_pad))){aborted=1;done=true;_16_GLOBAL_$N$g_pad$g_pScene->Finish();}
+  else{
+   if(!running){
+    _16_GLOBAL_$N$g_pad$g_pScene->Finish();g_nSceneID++;
+    if(g_nSceneID==1){kSndWrapBGMvolume(0x2fff);kSndWrapBGMplay(11,0);}
+    if(g_nSceneID>10){done=true;continue;}
+    _16_GLOBAL_$N$g_pad$g_pScene=_16_GLOBAL_$N$g_pad$g_sceneTable[g_nSceneID];_16_GLOBAL_$N$g_pad$g_pScene->Setup(info);
+   }
+   running=_16_GLOBAL_$N$g_pad$g_pScene->Update();
+   U*p=_16_GLOBAL_$N$g_pad$g_pScene->Render(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);p[0]=0x70000000;p[1]=p[2]=p[3]=0;
+   if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
+   int count=_16_GLOBAL_$N$g_pad$g_nVSyncCount;
+   while(count==_16_GLOBAL_$N$g_pad$g_nVSyncCount||_16_GLOBAL_$N$g_pad$g_nVSyncCount>0){}
+   unsigned short field=Field349((*(volatile U64*)0x12001000>>13)&1);
+   sceGsSetHalfOffset((char*)&g_gsDBuff+(g_nActiveBuff?96:336),0x800,0x800,field);
+   if(gray.IsGrayStart()){gray.GrayGetScene(Frame348(g_gsDBuff.Display(g_nActiveBuff).frame));g_pDmaVif[0]|=0x40;}
+   if(gray.Active())gray.GrayOut(Frame348(g_gsDBuff.Display(g_nActiveBuff).frame));
+   _16_GLOBAL_$N$g_pad$g_nVSyncCount=_16_GLOBAL_$N$g_pad$g_nWaitCount;
+   g_FeedBackPCRTC__Fi(g_nActiveBuff);FlushCache(0);sceGsSwapDBuff(&g_gsDBuff,g_nActiveBuff);
+   if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
+   if(!gray.Active()){FlushCache(0);sceDmaSend(g_pDmaVif,_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);}
+   g_nActiveBuff^=1;g_SetActiveBuffForEffect__Fii(field,g_nActiveBuff);
+  }
+ }while(!done);
+ FlushCache(0);sceGsSyncPath(0,0);
+ if(_16_GLOBAL_$N$g_pad$g_pScene==&_16_GLOBAL_$N$g_pad$g_scene00)ForceBreak__Fv();
+ gray.Clear();DisableIntc(2);RemoveIntcHandler(2,_16_GLOBAL_$N$g_pad$g_nVSyncHandlerID);_16_GLOBAL_$N$g_pad$g_pScene->Release();
+ if(aborted){kSndWrapBGMstop();msSeOn(8,info->canStart?2:4,112,64,60);kSndWrapFlush(1);sceGsSyncV(0);ClearScreen__16_GLOBAL_$N$g_padUc(0);if(info->canStart)for(int i=0;i<15;i++)sceGsSyncV(0);}
+ MEMFREE(_16_GLOBAL_$N$g_pad$g_pDisplayList[0]);_16_GLOBAL_$N$g_pad$g_pDisplayList[0]=0;return aborted;
+}
