@@ -13,11 +13,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/095_plane/UpdatePlane.bindings.json",
  "functions": [
   "0x2caf58"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 34
+ "score": 18,
+ "blocker": "sched: g_fPI load scheduled before p->rot load (orig rot first) in all 3 cases; .lit4 binding added"
 }

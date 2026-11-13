@@ -21,8 +21,7 @@ void scenario_sekiheki_gi(void)
         situ_push_point(index, other->x, other->z);
         situ_push_message(252, group->army, 2, 0, 0);
         situ_push_message(252, other->army, 2, 0, 0);
-        (group_info[1] + 7)->data->order = 0xaa;
-        (group_info[1] + 7)->alert = 0;
+        situ_change_order(group_info[1] + 7, -86);
     }
     if (!algo_buff.flag[2]) {
       leader = &group_info[1][7];
@@ -54,8 +53,7 @@ void scenario_sekiheki_gi(void)
         situ_push_message(241, 0, -200, 0, 0);
         situ_push_message(241, 1, 200, 0, 0);
         group = &group_info[0][0];
-        group->data->order = 93;
-        group->alert = 0;
+        situ_change_order(group, 93);
         group->data->appear = 3;
         algo_buff.time = maindata.time;
       }
@@ -63,6 +61,7 @@ void scenario_sekiheki_gi(void)
     if (!algo_buff.flag[4] && algo_buff.flag[3]) {
         switch (maindata.map) {
         case 11:
+            group = &group_info[0][0];
             break;
         }
     }

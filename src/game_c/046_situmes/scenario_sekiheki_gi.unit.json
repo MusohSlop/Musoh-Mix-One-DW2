@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 67,
- "note": "wave3/c1: base[i].f -> (base + i)->f form lowers score"
+ "score": 17,
+ "note": "wave3/c1: base[i].f -> (base + i)->f form lowers score",
+ "blocker": "empty switch(maindata.map) case 11 leftover: original keeps beql + nop after dead compare setup; one regalloc swap at check_dead_for_leader message"
 }

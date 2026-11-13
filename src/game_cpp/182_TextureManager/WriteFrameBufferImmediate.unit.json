@@ -8,7 +8,8 @@
   "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions"
+  "--flag=-fno-exceptions",
+  "--flag=-fno-strict-aliasing"
  ],
  "check": [
   "--relocate"
@@ -19,5 +20,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 62
+ "score": 6,
+ "blocker": "regalloc swap s4/s5: &s->env[0] vs base&0x3fff (needs -fno-strict-aliasing like FixTexture)"
 }

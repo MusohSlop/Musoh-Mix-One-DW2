@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 59
+ "score": 59,
+ "blocker": "original keeps &world in s6 (daddu s6,sp) across calls, sharing s6 with env; a pointer local gets its own reg (68)"
 }

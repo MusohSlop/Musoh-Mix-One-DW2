@@ -56,8 +56,7 @@ void scenario_iryou_shoku(void)
                 situ_push_message(208, 0, 0, 0, 0);
                 for (i = 0; i < 255; i++, other++) {
                     if (!other->hidden && (i == 15 || other->data->parent == 15)) {
-                        other->data->order = 30;
-                        other->alert = 0;
+                        situ_change_order(other, 30);
                         other->data->appear = 3;
                         other->data->guard = 1;
                     }

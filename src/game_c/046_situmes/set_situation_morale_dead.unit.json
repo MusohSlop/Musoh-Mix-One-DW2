@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 85
+ "score": 85,
+ "blocker": "regalloc: name gets s0 (reuses dead enemy reg) where original uses s4; group->side reload scheduled differently"
 }

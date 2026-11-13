@@ -20,5 +20,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 38
+ "score": 38,
+ "blocker": "combine narrows (short)>>4 to lhu+sll16+sra20 where original keeps lh+sra4; reloads need -fno-strict-aliasing"
 }

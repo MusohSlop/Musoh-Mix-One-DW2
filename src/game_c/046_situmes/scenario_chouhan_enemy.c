@@ -92,15 +92,13 @@ void scenario_chouhan_enemy(void)
             group = &group_info[1][0];
             for (i = 0; i < 255; i++, group++) {
                 if (!group->hidden && group->data->kind != 5) {
-                    if (i != 3) {
-                        group->data->order = 0xfc;
-                        group->alert = 0;
-                    } else {
-                        group->data->order = 0xc5;
-                        group->alert = 0;
+                    if (i == 3) {
+                        situ_change_order(group, -59);
                         group->data->kind = 7;
                         if (group->data->state == 6)
                             group->data->state = 5;
+                    } else {
+                        situ_change_order(group, -4);
                     }
                     group->data->appear = 3;
                 }

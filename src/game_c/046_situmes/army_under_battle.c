@@ -9,8 +9,8 @@ void army_under_battle(SituGroupInfo *group, int target)
         return;
     if (group->side == 1 && target == maindata.leader)
         return;
-    enemy = &group_info[group->side ^ 1][target];
     army = &maindata.army[group->side][group->army];
+    enemy = &group_info[group->side ^ 1][target];
     if (maindata.army[enemy->side][enemy->army].inactive)
         return;
     if ((army->engaged >> enemy->army) & 1)

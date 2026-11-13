@@ -50,8 +50,7 @@ void scenario_sekiheki_go(void)
             }
             situ_push_message(142, name, 0, 52500.0f, 52500.0f);
             group = &group_info[0][7];
-            group->data->order = 0xaa;
-            group->alert = 0;
+            situ_change_order(group, -86);
             situ_push_message(253, group_info[1][10].army, 2, 0, 0);
             situ_push_message(253, group_info[1][11].army, 2, 0, 0);
         }
@@ -70,8 +69,7 @@ void scenario_sekiheki_go(void)
                     if (!target->hidden && target->data->kind == 2
                         && (target->army == group->army || target->army == other->army)) {
                         target->data->kind = 1;
-                        target->data->order = group_info[1][6].map_x << 4 | group_info[1][6].map_y;
-                        target->alert = 0;
+                        situ_change_order(target, group_info[1][6].map_x << 4 | group_info[1][6].map_y);
                     }
                 }
             }
@@ -104,8 +102,7 @@ void scenario_sekiheki_go(void)
             situ_push_message(241, 1, -100, 0, 0);
             other = &group_info[1][0];
             situ_push_message(241, 0, 100, 0, 0);
-            other->data->order = 93;
-            other->alert = 0;
+            situ_change_order(other, 93);
             other->data->appear = 3;
             algo_buff.time = maindata.time;
         }
@@ -122,8 +119,7 @@ void scenario_sekiheki_go(void)
             situ_push_message(147, 0, 0, other->x, other->z);
             situ_push_message(148, 0, 0, 0, 0);
             situ_push_message(149, 0, 0, group->x, group->z);
-            group->data->order = 13;
-            group->alert = 0;
+            situ_change_order(group, 13);
             group->data->appear = 3;
             situ_push_message(150, group_info[0][0].data->name, 0, 0, 0);
             target = &group_info[0][0];

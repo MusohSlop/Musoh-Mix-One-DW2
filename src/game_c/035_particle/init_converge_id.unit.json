@@ -15,7 +15,6 @@
   "0x24d568"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 32,
- "blocker": "control flow: loop rotation/bnel shape"
+ "state": "exact",
+ "score": 0
 }

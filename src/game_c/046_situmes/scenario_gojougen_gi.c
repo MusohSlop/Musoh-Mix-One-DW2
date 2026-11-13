@@ -22,14 +22,12 @@ void scenario_gojougen_gi(void)
         for (i = 0; i < 255; i++, group++) {
             if (!group->hidden && group->data->kind != 5) {
                 if (group->army == leader->army) {
-                    group->data->order = 0x81;
+                    situ_change_order(group, -127);
+                    group->data->appear = 3;
                 } else if (group->army == other->army) {
-                    group->data->order = 0x61;
-                } else {
-                    continue;
+                    situ_change_order(group, 0x61);
+                    group->data->appear = 3;
                 }
-                group->alert = 0;
-                group->data->appear = 3;
             }
         }
     }
@@ -57,13 +55,11 @@ void scenario_gojougen_gi(void)
                 for (i = 0; i < 255; i++, group++) {
                     if (!group->hidden && group->data->kind != 5) {
                         if (group->army == leader->army) {
-                            group->data->order = 0xc6;
-                            group->alert = 0;
+                            situ_change_order(group, -58);
                             group->data->appear = 0;
                             group->data->kind = 1;
                         } else if (group->army == other->army) {
-                            group->data->order = 0x1a;
-                            group->alert = 0;
+                            situ_change_order(group, 0x1a);
                             group->data->appear = 0;
                             group->data->kind = 1;
                         }

@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 38
+ "score": 24,
+ "blocker": "block layout: return-(dy-20) block moved before loop by jump opt; last bounds test inverted (beq loop + b epilogue)"
 }

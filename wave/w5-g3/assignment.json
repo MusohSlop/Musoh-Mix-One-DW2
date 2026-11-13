@@ -1,0 +1,456 @@
+{
+ "wave": 5,
+ "agent": "g3",
+ "lever": "file completion: nonmatching lowest score first (diff.py + permuter + profile matrix), then todo smallest first; m2c drafts for todo",
+ "tu_dirs": [
+  "046_situmes",
+  "182_TextureManager",
+  "020_stage",
+  "072_mainknj",
+  "095_plane",
+  "112_Scene03",
+  "035_particle",
+  "098_feffect",
+  "039_shadow",
+  "118_Scene05",
+  "015_fade",
+  "056_eventini"
+ ],
+ "remaining_bytes": 82648,
+ "nonmatching": [
+  {
+   "symbol": "read_event_motion",
+   "address": "0x298600",
+   "size": 176,
+   "tu": "056_eventini.c",
+   "score": 2,
+   "unit": "src/game_c/056_eventini/read_event_motion"
+  },
+  {
+   "symbol": "DispShadow",
+   "address": "0x253b10",
+   "size": 588,
+   "tu": "039_shadow.c",
+   "score": 4,
+   "unit": "src/game_c/039_shadow/DispShadow"
+  },
+  {
+   "symbol": "init_converge_vu1_part",
+   "address": "0x24d850",
+   "size": 356,
+   "tu": "035_particle.c",
+   "score": 9,
+   "unit": "src/game_c/035_particle/init_converge_vu1_part"
+  },
+  {
+   "symbol": "DispShadow2",
+   "address": "0x253d60",
+   "size": 800,
+   "tu": "039_shadow.c",
+   "score": 22,
+   "unit": "src/game_c/039_shadow/DispShadow2"
+  },
+  {
+   "symbol": "draw_model2",
+   "address": "0x228958",
+   "size": 292,
+   "tu": "020_stage.c",
+   "score": 29,
+   "unit": "src/game_c/020_stage/draw_model2"
+  },
+  {
+   "symbol": "init_converge_id",
+   "address": "0x24d568",
+   "size": 64,
+   "tu": "035_particle.c",
+   "score": 32,
+   "unit": "src/game_c/035_particle/init_converge_id"
+  },
+  {
+   "symbol": "UpdatePlane__9CEffect3D",
+   "address": "0x2caf58",
+   "size": 480,
+   "tu": "095_plane.cpp",
+   "score": 34,
+   "unit": "src/game_cpp/095_plane/UpdatePlane"
+  },
+  {
+   "symbol": "FixTexture__15CTextureManageri",
+   "address": "0x2f99e0",
+   "size": 216,
+   "tu": "182_TextureManager.cpp",
+   "score": 38,
+   "unit": "src/game_cpp/182_TextureManager/FixTexture"
+  },
+  {
+   "symbol": "CheckLenzFlareDisp__9CEffect3DPfPiT2",
+   "address": "0x2cb928",
+   "size": 724,
+   "tu": "095_plane.cpp",
+   "score": 38,
+   "unit": "src/game_cpp/095_plane/CheckLenzFlareDisp"
+  },
+  {
+   "symbol": "draw_vertex_anim_object_one",
+   "address": "0x227ff0",
+   "size": 504,
+   "tu": "020_stage.c",
+   "score": 59,
+   "unit": "src/game_c/020_stage/draw_vertex_anim_object_one"
+  },
+  {
+   "symbol": "WriteFrameBufferImmediate__8CTexturesss",
+   "address": "0x2f8fb8",
+   "size": 664,
+   "tu": "182_TextureManager.cpp",
+   "score": 62,
+   "unit": "src/game_cpp/182_TextureManager/WriteFrameBufferImmediate"
+  },
+  {
+   "symbol": "init_event_motion",
+   "address": "0x2986b0",
+   "size": 188,
+   "tu": "056_eventini.c",
+   "score": 64,
+   "unit": "src/game_c/056_eventini/init_event_motion"
+  },
+  {
+   "symbol": "scenario_sekiheki_gi",
+   "address": "0x26f3e8",
+   "size": 2412,
+   "tu": "046_situmes.c",
+   "score": 67,
+   "unit": "src/game_c/046_situmes/scenario_sekiheki_gi"
+  },
+  {
+   "symbol": "draw_briefing_object",
+   "address": "0x228c78",
+   "size": 388,
+   "tu": "020_stage.c",
+   "score": 79,
+   "unit": "src/game_c/020_stage/draw_briefing_object"
+  },
+  {
+   "symbol": "set_situation_morale_dead",
+   "address": "0x265120",
+   "size": 1748,
+   "tu": "046_situmes.c",
+   "score": 85,
+   "unit": "src/game_c/046_situmes/set_situation_morale_dead"
+  },
+  {
+   "symbol": "set_situation_kill_fifty",
+   "address": "0x2657f8",
+   "size": 1512,
+   "tu": "046_situmes.c",
+   "score": 95,
+   "unit": "src/game_c/046_situmes/set_situation_kill_fifty"
+  },
+  {
+   "symbol": "init_stbase_head",
+   "address": "0x229140",
+   "size": 200,
+   "tu": "020_stage.c",
+   "score": 95,
+   "unit": "src/game_c/020_stage/init_stbase_head"
+  },
+  {
+   "symbol": "scenario_apear_army",
+   "address": "0x263ad8",
+   "size": 484,
+   "tu": "046_situmes.c",
+   "score": 109,
+   "unit": "src/game_c/046_situmes/scenario_apear_army"
+  },
+  {
+   "symbol": "scenario_chouhan_enemy",
+   "address": "0x26cd90",
+   "size": 4484,
+   "tu": "046_situmes.c",
+   "score": 110,
+   "unit": "src/game_c/046_situmes/scenario_chouhan_enemy"
+  },
+  {
+   "symbol": "army_under_battle",
+   "address": "0x276190",
+   "size": 204,
+   "tu": "046_situmes.c",
+   "score": 113,
+   "unit": "src/game_c/046_situmes/army_under_battle"
+  },
+  {
+   "symbol": "init_fade",
+   "address": "0x217148",
+   "size": 524,
+   "tu": "015_fade.c",
+   "score": 130,
+   "unit": "src/game_c/015_fade/init_fade"
+  },
+  {
+   "symbol": "init_env_packet",
+   "address": "0x2273c8",
+   "size": 452,
+   "tu": "020_stage.c",
+   "score": 140,
+   "unit": "src/game_c/020_stage/init_env_packet"
+  },
+  {
+   "symbol": "draw_event_flag",
+   "address": "0x2281e8",
+   "size": 692,
+   "tu": "020_stage.c",
+   "score": 143,
+   "unit": "src/game_c/020_stage/draw_event_flag"
+  },
+  {
+   "symbol": "set_vu1_part_data",
+   "address": "0x24c4e0",
+   "size": 1228,
+   "tu": "035_particle.c",
+   "score": 147,
+   "unit": "src/game_c/035_particle/set_vu1_part_data"
+  },
+  {
+   "symbol": "army_leader_dead_check_and_mes",
+   "address": "0x266288",
+   "size": 888,
+   "tu": "046_situmes.c",
+   "score": 155,
+   "unit": "src/game_c/046_situmes/army_leader_dead_check_and_mes"
+  },
+  {
+   "symbol": "MKNJ_SetCharaName",
+   "address": "0x2c1228",
+   "size": 220,
+   "tu": "072_mainknj.c",
+   "score": 184,
+   "unit": "src/game_c/072_mainknj/MKNJ_SetCharaName"
+  },
+  {
+   "symbol": "scenario_gappi_gi",
+   "address": "0x270fa0",
+   "size": 3432,
+   "tu": "046_situmes.c",
+   "score": 189,
+   "unit": "src/game_c/046_situmes/scenario_gappi_gi"
+  },
+  {
+   "symbol": "AddPlanePacket__9CEffect3DPUiP15CTextureManager",
+   "address": "0x2cb2d0",
+   "size": 692,
+   "tu": "095_plane.cpp",
+   "score": 193,
+   "unit": "src/game_cpp/095_plane/AddPlanePacket"
+  },
+  {
+   "symbol": "player_isolation_check_and_mes",
+   "address": "0x266600",
+   "size": 908,
+   "tu": "046_situmes.c",
+   "score": 201,
+   "unit": "src/game_c/046_situmes/player_isolation_check_and_mes"
+  },
+  {
+   "symbol": "Init__8CScene03RC13_SOpeningInfo",
+   "address": "0x2d54e8",
+   "size": 804,
+   "tu": "112_Scene03.cpp",
+   "score": 235,
+   "unit": "src/game_cpp/112_Scene03/Init"
+  },
+  {
+   "symbol": "MKNJ_ChgCharaName",
+   "address": "0x2c1308",
+   "size": 316,
+   "tu": "072_mainknj.c",
+   "score": 240,
+   "unit": "src/game_c/072_mainknj/MKNJ_ChgCharaName"
+  },
+  {
+   "symbol": "MKNJ_InitName",
+   "address": "0x2c0818",
+   "size": 428,
+   "tu": "072_mainknj.c",
+   "score": 252,
+   "unit": "src/game_c/072_mainknj/MKNJ_InitName"
+  },
+  {
+   "symbol": "set_vu1_part_obj",
+   "address": "0x24c280",
+   "size": 604,
+   "tu": "035_particle.c",
+   "score": 267,
+   "unit": "src/game_c/035_particle/set_vu1_part_obj"
+  },
+  {
+   "symbol": "_SetDazzleSprPacket__FPUii",
+   "address": "0x2cb758",
+   "size": 460,
+   "tu": "095_plane.cpp",
+   "score": 289,
+   "unit": "src/game_cpp/095_plane/_SetDazzleSprPacket"
+  },
+  {
+   "symbol": "_SetFlareScreenPacket__FPUiiiii",
+   "address": "0x2cb588",
+   "size": 460,
+   "tu": "095_plane.cpp",
+   "score": 331,
+   "unit": "src/game_cpp/095_plane/_SetFlareScreenPacket"
+  },
+  {
+   "symbol": "scenario_sekiheki_go",
+   "address": "0x26df18",
+   "size": 5328,
+   "tu": "046_situmes.c",
+   "score": 349,
+   "unit": "src/game_c/046_situmes/scenario_sekiheki_go"
+  },
+  {
+   "symbol": "scenario_koukin_enemy",
+   "address": "0x267ae0",
+   "size": 952,
+   "tu": "046_situmes.c",
+   "score": 411,
+   "unit": "src/game_c/046_situmes/scenario_koukin_enemy"
+  },
+  {
+   "symbol": "Update__8CScene03",
+   "address": "0x2d5888",
+   "size": 1752,
+   "tu": "112_Scene03.cpp",
+   "score": 452,
+   "unit": "src/game_cpp/112_Scene03/Update"
+  },
+  {
+   "symbol": "scenario_gojougen_gi",
+   "address": "0x275200",
+   "size": 3076,
+   "tu": "046_situmes.c",
+   "score": 516,
+   "unit": "src/game_c/046_situmes/scenario_gojougen_gi"
+  },
+  {
+   "symbol": "scenario_iryou_shoku",
+   "address": "0x272e40",
+   "size": 4824,
+   "tu": "046_situmes.c",
+   "score": 534,
+   "unit": "src/game_c/046_situmes/scenario_iryou_shoku"
+  },
+  {
+   "symbol": "scenario_kanto_allies",
+   "address": "0x269748",
+   "size": 4788,
+   "tu": "046_situmes.c",
+   "score": 601,
+   "unit": "src/game_c/046_situmes/scenario_kanto_allies"
+  },
+  {
+   "symbol": "scenario_gappi_go",
+   "address": "0x26fd58",
+   "size": 4676,
+   "tu": "046_situmes.c",
+   "score": 608,
+   "unit": "src/game_c/046_situmes/scenario_gappi_go"
+  },
+  {
+   "symbol": "MKNJ_InitTex",
+   "address": "0x2c0608",
+   "size": 516,
+   "tu": "072_mainknj.c",
+   "score": 609,
+   "unit": "src/game_c/072_mainknj/MKNJ_InitTex"
+  },
+  {
+   "symbol": "scenario_gojougen_shoku",
+   "address": "0x274118",
+   "size": 4328,
+   "tu": "046_situmes.c",
+   "score": 622,
+   "unit": "src/game_c/046_situmes/scenario_gojougen_shoku"
+  },
+  {
+   "symbol": "AddTextureFromDIB__15CTextureManagerPCc",
+   "address": "0x2f9388",
+   "size": 1624,
+   "tu": "182_TextureManager.cpp",
+   "score": 835,
+   "unit": "src/game_cpp/182_TextureManager/AddTextureFromDIB"
+  },
+  {
+   "symbol": "WriteFrameBuffer__8CTexturePUiisss",
+   "address": "0x2f8b78",
+   "size": 1088,
+   "tu": "182_TextureManager.cpp",
+   "score": 907,
+   "unit": "src/game_cpp/182_TextureManager/WriteFrameBuffer"
+  },
+  {
+   "symbol": "Init__8CScene05RC13_SOpeningInfo",
+   "address": "0x2d7dc8",
+   "size": 1240,
+   "tu": "118_Scene05.cpp",
+   "score": 1073,
+   "unit": "src/game_cpp/118_Scene05/Init__8CScene05RC13_SOpeningInfo"
+  },
+  {
+   "symbol": "scenario_kanto_enemy",
+   "address": "0x26aa00",
+   "size": 4516,
+   "tu": "046_situmes.c",
+   "score": 1241,
+   "unit": "src/game_c/046_situmes/scenario_kanto_enemy"
+  },
+  {
+   "symbol": "Create__8CTexturePUI80b",
+   "address": "0x2f8440",
+   "size": 1848,
+   "tu": "182_TextureManager.cpp",
+   "score": 1577,
+   "unit": "src/game_cpp/182_TextureManager/Create"
+  },
+  {
+   "symbol": "MKNJ_DrawName",
+   "address": "0x2c09c8",
+   "size": 2144,
+   "tu": "072_mainknj.c",
+   "score": 1727,
+   "unit": "src/game_c/072_mainknj/MKNJ_DrawName"
+  },
+  {
+   "symbol": "AddStripSpr__9CEffect2DPUiUi",
+   "address": "0x2ce158",
+   "size": 1996,
+   "tu": "098_feffect.cpp",
+   "score": 2022,
+   "unit": "src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi"
+  }
+ ],
+ "todo": [
+  {
+   "symbol": "draw_general_object_one",
+   "address": "0x227988",
+   "size": 888,
+   "tu": "020_stage.c"
+  },
+  {
+   "symbol": "draw_one_cell",
+   "address": "0x226fe8",
+   "size": 988,
+   "tu": "020_stage.c"
+  },
+  {
+   "symbol": "set_message",
+   "address": "0x264258",
+   "size": 3148,
+   "tu": "046_situmes.c"
+  },
+  {
+   "symbol": "scenario_koroukan_allies",
+   "address": "0x267e98",
+   "size": 4336,
+   "tu": "046_situmes.c"
+  }
+ ]
+}

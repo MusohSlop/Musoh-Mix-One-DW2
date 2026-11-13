@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 110
+ "score": 46,
+ "blocker": "regalloc: algo_buff/group_info address temps (s1 vs v1, v0 vs a1); army[1][i].contact address operand order"
 }
