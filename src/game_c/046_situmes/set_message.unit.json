@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 155,
- "blocker": "control flow/structure done; remaining: kind load order, situ_mes_data se address form, save-block text copy addresses hoisted before shift loop in original, tail loop counter regs"
+ "blocker": "regalloc/scheduling only: kind load scheduled first, situ_mes_data[id][2] address form, save-block text/pos addresses hoisted before the shift loop in the original"
 }
