@@ -26,9 +26,27 @@ public:
     unsigned int *ResetAlphaGSReg(unsigned int *pkt);
     unsigned int *SetFrameBuffGSReg(unsigned int *pkt);
     unsigned int *ResetFrameBuffGSReg(unsigned int *pkt);
+    unsigned int *ChangeFrameBuff(unsigned int *pkt, unsigned int addr);
+    unsigned int *SetFrameBuffTexReg(unsigned int *pkt, unsigned int addr);
+    unsigned int *SetFrameBuffSpr(unsigned int *pkt, unsigned int addr, int x0, int y0, int x1, int y1,
+                                  unsigned int h, unsigned int alpha);
+    unsigned int *AddFrameBuffEffectLoad(unsigned int *pkt);
+    unsigned int *AddFrameBuffEffectSave(unsigned int *pkt);
 };
 
 typedef unsigned long long u64;
+
+#define SCE_GS_SET_TEX0(tbp, tbw, psm, tw, th, tcc, tfx, cbp, cpsm, csm, csa, cld) \
+    ((u64)(tbp) | ((u64)(tbw) << 14) | ((u64)(psm) << 20) | ((u64)(tw) << 26) | \
+     ((u64)(th) << 30) | ((u64)(tcc) << 34) | ((u64)(tfx) << 35) | ((u64)(cbp) << 37) | \
+     ((u64)(cpsm) << 51) | ((u64)(csm) << 55) | ((u64)(csa) << 56) | ((u64)(cld) << 61))
+
+struct CDisplayInfo {
+    unsigned int width;
+    int pad4[4];
+    float height;                   /* 0x14 */
+};
+extern CDisplayInfo *g_pDisplayInfo;
 
 extern int _nHalfOffset;
 extern int _nActiveBuff;
