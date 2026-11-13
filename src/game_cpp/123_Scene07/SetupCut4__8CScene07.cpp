@@ -26,7 +26,10 @@ extern "C" void SetupCut4__8CScene07(Scene207 *s)
         h->Visible(true);
         h->Enable(true);
         SetMotion__13CBaseModelObjP11CMotionData(h, _13CSceneManager$m_motionArray[130]);
-        h->secondary.Assign(i == 3 ? _13CSceneManager$m_motionArray[176] : _13CSceneManager$m_motionArray[177]);
+        if (i == 3)
+            h->secondary.Assign(_13CSceneManager$m_motionArray[176]);
+        else
+            h->secondary.Assign(_13CSceneManager$m_motionArray[177]);
         h->motion.Current(15);
         AttachHorse__9CHumanObjP9CHorseObj(s->actors[i], h);
         SetSmokeObj__9CEffect3DP13CBaseModelObjUc(_10CBaseScene$m_pEffect3D, h, 1);
