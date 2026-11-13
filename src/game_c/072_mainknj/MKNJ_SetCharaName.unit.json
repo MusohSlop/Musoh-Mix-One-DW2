@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": -1
+ "score": 184,
+ "blocker": "scheduling/allocation of the glyph-cell divide and TEX0 constant (statement-order sweep best 178)"
 }
