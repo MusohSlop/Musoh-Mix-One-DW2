@@ -35,7 +35,7 @@ void KoeiLogo(void)
     for (alpha = 0; alpha <= 128; alpha += 8) {
         frame = wait_vsync();
         for (half = 0; half < 2; half++)
-            still_color(&((StillPacket *)klp->tile[frame][half])->body, ((u64)alpha << 24) | 0x100808080ULL);
+            still_color((StillBody *)((char *)klp + (frame * 288 + 672) + half * 144), ((u64)alpha << 24) | 0x100808080ULL);
         KLVifTrans(frame);
         kSndWrapFlush(1);
     }
@@ -44,14 +44,14 @@ void KoeiLogo(void)
         if (g_bSoftReset)
             break;
         for (half = 0; half < 2; half++)
-            still_color(&((StillPacket *)klp->tile[frame][half])->body, 0x180808080ULL);
+            still_color((StillBody *)((char *)klp + (frame * 288 + 672) + half * 144), 0x180808080ULL);
         KLVifTrans(frame);
         kSndWrapFlush(1);
     }
     for (alpha = 128; alpha >= 0; alpha -= 8) {
         frame = wait_vsync();
         for (half = 0; half < 2; half++)
-            still_color(&((StillPacket *)klp->tile[frame][half])->body, ((u64)alpha << 24) | 0x100808080ULL);
+            still_color((StillBody *)((char *)klp + (frame * 288 + 672) + half * 144), ((u64)alpha << 24) | 0x100808080ULL);
         KLVifTrans(frame);
         kSndWrapFlush(1);
     }
