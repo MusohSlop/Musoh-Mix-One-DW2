@@ -1,0 +1,82 @@
+#ifndef DW2_177_MODELOBJ_H
+#define DW2_177_MODELOBJ_H
+/* ModelObj.cpp (TU 177): CModelData / CBaseModelObj layouts used by this TU's units.
+   One definition for every 177 unit (include/178_ModelObj.h belongs to TU 178 and keeps its own).
+   Field names are descriptive; offsets from the instructions. */
+
+typedef unsigned int UI80 __attribute__((mode(TI)));
+
+struct CMatrix { float m[4][4]; };
+
+/* Skeleton node record of the model file (0x40+ bytes). */
+struct SNodeData {
+    char pad0[4];
+    unsigned short parent;              /* 0x04 */
+    unsigned short base;                /* 0x06 */
+    char pad8[8];
+    float scale[3];                     /* 0x10 */
+    char pad1c[4];
+    float rotate[3];                    /* 0x20 */
+    char pad2c[4];
+    float translate[3];                 /* 0x30 */
+};
+
+/* CModelData::SSkeletonObj, 0x90 bytes. */
+struct SSkeletonObj {
+    CMatrix matrix;                     /* 0x00 */
+    CMatrix inverse;                    /* 0x40 */
+    SNodeData *node;                    /* 0x80 */
+    char pad84[0xc];
+};
+
+/* Model file header. */
+struct SModelHeader {
+    char pad0[0xc];
+    unsigned char fixed;                /* 0x0c: nodes independent of their parents */
+    char pad0d[3];
+    int node_count;                     /* 0x10 */
+    char pad14[0x14];
+    int prim_count;                     /* 0x28 */
+};
+
+/* CModelData::SPrimData, 0x10 bytes. */
+struct SPrimData {
+    unsigned int *packet;               /* 0x00 */
+    unsigned int pad[3];
+};
+
+/* 0x30 bytes. header and the raw model block share the first word (Create(UI80 *data, int) keeps the
+   block there): SetBaseFrame's header load never moves above float stores while self->model does, i.e.
+   the header member is read through a union (alias set 0). */
+class CModelData {
+public:
+    union {
+        SModelHeader *header;           /* 0x00 */
+        UI80 *data;
+    };
+    SPrimData *prims;                   /* 0x04 */
+    SSkeletonObj *skeleton;             /* 0x08 */
+    char pad0c[0x1c];
+    int useFog;                         /* 0x28 */
+    char pad2c[4];
+
+    void SetUseFog(bool b);
+    int GetNodeCount() { return header->node_count; }
+    int GetPrimCount() const { return header->prim_count; }
+    SSkeletonObj *GetSkeleton(int i) { return &skeleton[i]; }
+};
+
+struct SMatrixSet { CMatrix local, related, world; };   /* 0xc0 bytes per node */
+
+class CBaseModelObj {
+public:
+    char pad0[0x108];
+    SMatrixSet *matrices[2];            /* 0x108 */
+    void *base;                         /* 0x110 */
+    CModelData *model;                  /* 0x114 */
+    int current;                        /* 0x118 */
+    int activeFlag;                     /* 0x11c */
+    CModelData *GetModel() { return model; }
+};
+
+#endif

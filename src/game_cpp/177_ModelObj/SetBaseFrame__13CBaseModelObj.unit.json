@@ -20,5 +20,5 @@
  "tier": "exact",
  "state": "exact",
  "score": 0,
- "note": "header read through union {header; UI80 *data} in CModelData: original keeps the header load below the translate float stores while self->model moves above them (alias set 0 only for the union member)"
+ "note": "CModelData::header is a union member {SModelHeader *header; UI80 *data} in the shared include/177_ModelObj.h (one definition for every 177 unit; SetUseFog uses it too). Original keeps the header load below the translate float stores while self->model moves above them (alias set 0 only for the union member). Union also re-checked in scratch copies of the strict-aliasing legacy C++ exact units CalcL2GMatrix (slot_F87) and SetCurrentFrame (slot_F59): both still MATCH."
 }
