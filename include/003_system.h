@@ -16,4 +16,10 @@ typedef struct Config {
     u32 tail[2];
 } Config;
 extern Config *gpDBuffPtr;
+
+/* Shared with the VBlank interrupt handler main_callback (0x200c40, registered by
+   set_main_callback through AddIntcHandler(INTC_VBLANK_S)): the handler writes giVSyncCnt,
+   giFrameCnt and gbMainRun and reads gbDrawFlag. Audit: wave/w2-n4/003_system_volatile_audit.md.
+   The legacy exact units SyncVSync, SetDraw, SetSwap, wait_vsync declare the same objects volatile. */
+extern volatile int gbMainRun, gbDrawFlag, giFrameCnt, giVSyncCnt;
 #endif
