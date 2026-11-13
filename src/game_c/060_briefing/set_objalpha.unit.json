@@ -15,6 +15,7 @@
   "0x2a1060"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 37
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g2b: j as the counter of the alpha fill loops; group_info entry as (&group_info[0][0] + g + i * 255)->dead (as get_jh_id), keeps .dead out of the %lo"
 }

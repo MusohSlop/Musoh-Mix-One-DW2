@@ -26,20 +26,20 @@ void set_objalpha(int mode)
 
     switch (mode) {
     case 0:
-        for (i = 29; i >= 0; i--)
-            brbuf->obj_alpha[29 - i] = 128.0f;
+        for (j = 29; j >= 0; j--)
+            brbuf->obj_alpha[29 - j] = 128.0f;
     case 1:
-        for (i = 23; i >= 0; i--)
-            brbuf->gen_alpha[i] = 128.0f;
+        for (j = 23; j >= 0; j--)
+            brbuf->gen_alpha[j] = 128.0f;
         break;
     case 2:
-        for (i = 29; i >= 0; i--)
-            brbuf->obj_alpha[29 - i] = 24.0f;
+        for (j = 29; j >= 0; j--)
+            brbuf->obj_alpha[29 - j] = 24.0f;
         for (i = 0; i < 2; i++) {
             brbuf->select[i] = -1;
             for (j = 0; j < 12; j++) {
                 if (brbuf->state[i * 12 + j] > 0) {
-                    if (!group_info[i][brbuf->group[i * 12 + j]].dead) {
+                    if (!(&group_info[0][0] + brbuf->group[i * 12 + j] + i * 255)->dead) {
                         brbuf->select[i] = i * 12 + j;
                         brbuf->gen_alpha[i * 12 + j] = 128.0f;
                     } else {
