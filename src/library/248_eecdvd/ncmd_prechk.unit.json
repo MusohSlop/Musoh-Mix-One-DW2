@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/248_eecdvd/ncmd_prechk.bindings.json",
+ "functions": [
+  "0x301fd8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 5,
+ "blocker": "PollSema(ncmd_semid) delay slot unfilled in original + SDK nopdelay loop shape (needs a 5-nop macro)"
+}

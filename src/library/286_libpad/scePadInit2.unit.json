@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 8,
- "blocker": "clear-loop store order"
+ "blocker": "loop/store scheduling (unchanged from previous wave)"
 }

@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x301b18"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 13,
+ "blocker": "scheduling: CreateSema result store and c_cb_sem store placement/register"
+}

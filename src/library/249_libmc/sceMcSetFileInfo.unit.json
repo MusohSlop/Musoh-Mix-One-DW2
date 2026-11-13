@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x304918"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 82,
+ "blocker": "register allocation around the 64-byte struct copy (original keeps info in a3)"
+}
