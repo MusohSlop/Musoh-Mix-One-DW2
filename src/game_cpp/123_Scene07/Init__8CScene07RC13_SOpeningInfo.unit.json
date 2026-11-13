@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 75,
+ "score": 73,
  "blocker": "soldier loop: m_soldierArray pointer / s->soldiers pointer register split (orig spills &soldiers[0] to the stack), rand test sense"
 }
