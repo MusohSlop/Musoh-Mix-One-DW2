@@ -10,6 +10,7 @@ extern int gScreenX,gScreenY,gResV_div;
 void OCommandMsgSetAnime(int frame,int id,int type,int x0,int y0,int x1,int y1)
 {
  Message92 *message;
+ Animation92 *anime;
  int count,offset0,offset1,small;
  Option92 *base;
  if(id>=173)return;
@@ -21,17 +22,15 @@ void OCommandMsgSetAnime(int frame,int id,int type,int x0,int y0,int x1,int y1)
   int start_y,end_y;
   switch(type) {
   case 1:case 2: {
-   Animation92 *anime;
    if(id==x0)return;
    anime=&message->fade;
    anime->enabled=1;
    anime->x0=type==1?128:0;
    anime->y0=type==1?0:128;
    anime->x1=packet->alpha&2047;
-   anime->duration=16;anime->time=0;anime->type=type;
+   anime->duration=16;anime->type=type;anime->time=0;
    break;}
   case 3:case 4: {
-   Animation92 *anime;
    message->fade.enabled=0;
    anime=&message->move;
    anime->half=small&&count>=11;
@@ -41,11 +40,10 @@ void OCommandMsgSetAnime(int frame,int id,int type,int x0,int y0,int x1,int y1)
    anime->x0=x0+offset0;anime->y0=start_y;
    anime->x1=x1+offset1;anime->y1=end_y;
    anime->duration=16;anime->type=type;anime->time=0;
-   if(anime->half) {offset1+=OFontSize[type==3?1:2]>>1;offset0+=OFontSize[type==3?2:1]>>1;}
-   else {offset1+=OFontSize[type==3?1:2];offset0+=OFontSize[type==3?2:1];}
+   if(anime->half) {offset0+=OFontSize[type==3?2:1]>>1;offset1+=OFontSize[type==3?1:2]>>1;}
+   else {offset0+=OFontSize[type==3?2:1];offset1+=OFontSize[type==3?1:2];}
    count++;break;}
   case 5: {
-   Animation92 *anime;
    anime=&message->move;
    anime->enabled=1;anime->type=type;
    anime->x0=x0==65535?(packet->x>>4)-gScreenX:x0;
