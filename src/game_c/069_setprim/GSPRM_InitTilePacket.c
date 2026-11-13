@@ -27,13 +27,13 @@ extern volatile s32 gScreenY;
 void GSPRM_InitTilePacket(void *arg0, void *arg1, s32 arg2, void *arg3, void *arg4) {
     s64 temp_s5;
 
-    temp_s5 = 0x8000 << 0x18;
+    temp_s5 = (s64)0x8000 << 0x18;
     M2C_FIELD(arg0, s64 *, 0x10) = 1;
     M2C_FIELD(arg0, s64 *, 0x50) = temp_s5;
     M2C_FIELD(arg0, s64 *, 0x68) = 0x48;
     M2C_FIELD(arg0, s64 *, 0x78) = 0x45;
     M2C_FIELD(arg0, s64 *, 0x30) = temp_s5;
-    M2C_FIELD(arg0, s64 *, 0) = (s64) ((0x10000000 << 0x20) | 7);
+    M2C_FIELD(arg0, s64 *, 0) = (s64) (((s64)0x10000000 << 0x20) | 7);
     M2C_FIELD(arg0, s64 *, 8) = 0xE;
     M2C_FIELD(arg0, s64 *, 0x18) = 0x15;
     M2C_FIELD(arg0, s64 *, 0x28) = 9;
@@ -53,5 +53,5 @@ void GSPRM_InitTilePacket(void *arg0, void *arg1, s32 arg2, void *arg3, void *ar
     M2C_FIELD(arg0, s16 *, 0xA8) = (s16) ((gScreenX + (M2C_FIELD(arg1, u16 *, 0) + M2C_FIELD(arg3, u16 *, 0))) * 0x10);
     M2C_FIELD(arg0, s32 *, 0xAC) = arg2;
     M2C_FIELD(arg0, s16 *, 0xAA) = (s16) ((gScreenY + ((s32) (M2C_FIELD(arg1, s32 *, 4) + M2C_FIELD(arg3, s32 *, 4)) / (s32) gResV_div)) * 0x10);
-    M2C_FIELD(arg0, s64 *, 0x98) = (s64) (M2C_FIELD(arg4, s32 *, 0) | (0x8000 << 0x11) | (((s64) M2C_FIELD(arg4, s32 *, 8) << 0x10) | ((s64) M2C_FIELD(arg4, s32 *, 4) << 8)) | ((s64) M2C_FIELD(arg4, s32 *, 0xC) << 0x18));
+    M2C_FIELD(arg0, s64 *, 0x98) = (s64) (M2C_FIELD(arg4, s32 *, 0) | ((s64)0x8000 << 0x11) | (((s64) M2C_FIELD(arg4, s32 *, 8) << 0x10) | ((s64) M2C_FIELD(arg4, s32 *, 4) << 8)) | ((s64) M2C_FIELD(arg4, s32 *, 0xC) << 0x18));
 }
