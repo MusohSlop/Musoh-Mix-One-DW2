@@ -173,10 +173,12 @@ void scenario_kanto_allies(void)
     if (!algo_buff.flag[14]) {
         group = &group_info[1][1];
         if (check_dead_for_leader_down(group)) {
+            target = &group_info[0][18];
+            group = &group_info[0][5];
             other = &group_info[0][0];
             for (i = 0; i < 255; i++, other++) {
-                if (!other->hidden && (other->army == group_info[0][3].army || other->army == group_info[0][5].army
-                                       || other->army == group_info[0][18].army))
+                if (!other->hidden && (other->army == group_info[0][3].army || other->army == group->army
+                                       || other->army == target->army))
                     other->alert = 1;
             }
         }
