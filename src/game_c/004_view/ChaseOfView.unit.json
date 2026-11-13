@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/004_view/ChaseOfView.bindings.json",
+ "functions": [
+  "0x204c40"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 561,
+ "blocker": "regalloc/gcse: orig PRE-hoists hi(GsWVMATRIX)/zd/yd into s3/s8/s1, so v_ addresses (sp+96) are rematerialized instead of held in s0; v70 address CSE'd into s1 across LevelContOfView (orig rematerializes); circle inline get_height2 result in f3. Tried: sharing one 'VuVector v; float y' block across the far/near clamp fixes all stack offsets (immediate diffs 54->8, similarity .82->.87) but scores 586"
+}
