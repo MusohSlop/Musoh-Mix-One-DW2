@@ -9,7 +9,8 @@
   "--language",
   "c++",
   "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-strict-aliasing",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -20,6 +21,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1033,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 224,
+ "blocker": "orig computes &set->arrays[1] at the plane-loop top (before the inner loop test) and spills it; ours computes it in the swap block, which shifts the s-register assignment (p s4/s6, axis s6/s7)"
 }

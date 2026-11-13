@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-991111-01",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -16,5 +17,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 285
+ "score": 278,
+ "blocker": "cleaned; remaining: s-register priorities (kc base, found flag) and div/div1 order of the two KPutsSeatSub arguments"
 }

@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111-01",
+  "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 468
+ "score": 206,
+ "blocker": "orig stores the sprite fields through a copy of the strength-reduced pointer (move a0,s2) and copies x, giving lower priority to the giv; ours stores through the giv (s-register permutation)"
 }
