@@ -69,9 +69,9 @@ void get_replaydata(int frame){
     view->ranks[side][used]=0;
     view->replay_index[side][used]=index;
     view->opponent[side][used]=-1;
-    state=get_group(side,record->group)->state;
+    state=group_info[side][record->group].state;
     if(!state->special)view->has_player=1;
-    state=get_group(side,record->group)->state;
+    state=group_info[side][record->group].state;
     view->direction[side][used]=state->direction;
     identity=state->identity;
     if(record->death>0){
