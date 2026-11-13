@@ -18,5 +18,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 10,
- "blocker": "float divide scheduling: add.s/sub.s order around ee_div_s, one extra mfc1"
+ "blocker": "mixed profile: 990721+ee_div_s misses one dead mfc1 a0 (t1) before the last divide that 991111-01 native reproduces; 991111-01 instead differs in GCSE of (hx>>31) (score 18 with -fno-gcse, 92 with gcse)"
 }
