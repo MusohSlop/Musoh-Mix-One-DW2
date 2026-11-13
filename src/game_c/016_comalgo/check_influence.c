@@ -13,7 +13,7 @@ int check_influence(struct Unit255*p,struct Enemy255*e,int mode){
  if(other&4)goto done;
  if(mode){
   if(!e->flags)goto done;
-  if(!(other&8)&&!(own&8)&&!(p->flags&e->flags)&&p->definition->style!=2&&p->definition->style!=3&&(unsigned)(e->style-2)<2)goto done;
+  if(!(other&8)&&!(own&8)&&!(e->flags&p->flags)&&p->definition->style!=2&&p->definition->style!=3&&(unsigned)(e->style-2)<2)goto done;
  }
  {
  int allow=0;float dx=p->x-e->x,dz=p->z-e->z;
@@ -22,8 +22,8 @@ int check_influence(struct Unit255*p,struct Enemy255*e,int mode){
  else if(dx*dx+dz*dz<9000000.0f)allow=1;
  if(allow){
   int mask=p->definition->type==3?4:p->moveMask;
-  if(((unsigned)(p->definition->style-2)<2||!e->active)&&!check_wall_and_breakable(p->from,e->point,mask,p->flags,e->flags))result=1;
-  else if(!wall255(p,e->point,e->flags)&&!nearby255(p,e->point))result=1;
+  if((((unsigned)(p->definition->style-2)<2||!e->active)&&!check_wall_and_breakable(p->from,e->point,mask,p->flags,e->flags))
+   ||(!wall255(p,e->point,e->flags)&&!nearby255(p,e->point)))result=1;
  }
 
 }
