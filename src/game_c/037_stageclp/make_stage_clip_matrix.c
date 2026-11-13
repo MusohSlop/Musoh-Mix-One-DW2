@@ -1,0 +1,25 @@
+/* stageclp.c: make_stage_clip_matrix */
+#include "037_stageclp.h"
+
+extern VuMatrix SCRNCLIP2;
+extern VuMatrix GsWCMATRIX1;
+extern VuMatrix GsWCMATRIX2;
+extern VuMatrix GsWVMATRIX;
+extern int gResH;
+extern void setScreenClipMatrix(VuMatrix m, float w, float h, float proj, float sx, float sy,
+                                float cx, float cy, float zscale, float zmax, float near_z, float far_z);
+extern void setViewVolumeClipMatrix(VuMatrix m, float w, float h, float proj, float near_z, float far_z);
+extern void set_mat2vu0reg(VuMatrix m1, VuMatrix m2);
+
+void make_stage_clip_matrix(void)
+{
+    VuMatrix clip;
+
+    setScreenClipMatrix(SCRNCLIP2, 2043.0f, 2040.0f, PROJECTION, gResH / 640.0f, gResV / 480.0f,
+                        2048.0f, 2048.0f, 1.0f, 65000.0f, 64.0f, Far_plus + 6000.0f);
+    setViewVolumeClipMatrix(clip, 317.0f, 240.0f, PROJECTION, 64.0f, Far_plus + 5000.0f);
+    sceVu0MulMatrix(GsWCMATRIX1, clip, GsWVMATRIX);
+    setViewVolumeClipMatrix(clip, 2043.0f, 2040.0f, PROJECTION, 64.0f, Far_plus + 6000.0f);
+    sceVu0MulMatrix(GsWCMATRIX2, clip, GsWVMATRIX);
+    set_mat2vu0reg(GsWCMATRIX1, GsWCMATRIX2);
+}
