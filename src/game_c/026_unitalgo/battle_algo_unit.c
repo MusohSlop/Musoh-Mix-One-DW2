@@ -17,7 +17,7 @@ static __inline__ float WrappedAbs(float angle){
  else if(angle<=-3.1415927410125732f)wrapped=angle+6.2831854820251465f;else wrapped=angle;
  return sdk_abs(wrapped);
 }
-static __inline__ int IsSpecial(Unit*u){if(!u->special)return 0;if(u->weapon==6)return 1;return 0;}
+static __inline__ int IsSpecial(Unit*u){int r=0;if(u->special&&u->weapon==6)r=1;return r;}
 static __inline__ void MoveToward(Unit*u,Vec*target){
  float angle;
  if(get_direction(&angle,&u->position,target))angle=0.0f;
@@ -59,10 +59,9 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
  }}return;}
  if(u->range==4){battle_algo_unit_range_over(group,u,target);return;}
  if(check_obstacle_unit(u,obstacles,&target->position)){
-  float angle;int special;
-  if(u->kind==2||u->kind==3)special=u->range<2;
-  else special=u->range<3||(u->special&&u->weapon==6);
-  if(special)u->control|=0x14000;else u->control|=0x4000;
+  float angle;
+  if(u->kind!=2&&u->kind!=3){if(u->range<3||(u->special&&u->weapon==6))u->control|=0x14000;else u->control|=0x4000;}
+  else if(u->range<2)u->control|=0x14000;else u->control|=0x4000;
   if(!get_direction(&angle,&u->position,&target->position)){u->flags|=0x80;u->desiredAngle=angle;}
   shift_move_90_same_dir(u);return;
  }
@@ -82,7 +81,7 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
  if(check_battle_guard(group,u,target)){u->control|=0x14000;return;}
  if(!u->timer){
   if(u->flags&0x70){ {
-  int range=u->range;float x=u->position.x-target->position.x;float z=u->position.z-target->position.z;
+  B range=u->range;float x=u->position.x-target->position.x;float z=u->position.z-target->position.z;
   if((range<2||(*target->motionFlags&0x8000000))&&x*x+z*z<40000.0f){battle_algo_unit_range1_attack(group,u,target);return;}
   if(range!=2)return;
  }
