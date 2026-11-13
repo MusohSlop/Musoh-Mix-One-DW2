@@ -116,7 +116,9 @@ extern "C" sceDmaChan *sceDmaGetChan(int id);
 
 class CSdfReader {
 public:
-    UI80 *m_pData;
+    /* The SDF data pointer is a union (raw view and byte view of one buffer): its store carries
+       alias set 0, as CreateFromSDF's scheduling shows (status/nearmiss_analysis.md). */
+    union { UI80 *m_pData; unsigned char *m_pBytes; };
     int m_bAlias;
     virtual ~CSdfReader();
     virtual void Clear();
