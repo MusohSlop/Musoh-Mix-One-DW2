@@ -13,7 +13,7 @@ void KPutsSPControlExtFade(int id)
     if (kc.sp_enabled && p->active) {
         v = KspbufSelect(1, id)->vertex;
         if (p->counter <= p->time) {
-            v[0].w1.reg = 0x35c;
+            SP_PRIM(&v[0]) = 0x35c;
             if (p->mode == 12) {
                 from = 128;
                 to = 0;
@@ -47,7 +47,7 @@ void KPutsSPControlExtFade(int id)
             p->counter++;
         } else {
             if (p->mode == 11)
-                v[0].w1.reg = 0x31c;
+                SP_PRIM(&v[0]) = 0x31c;
             p->active = 0;
         }
     }

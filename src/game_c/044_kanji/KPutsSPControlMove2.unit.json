@@ -15,7 +15,6 @@
   "0x259b00"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 143,
- "blocker": "sched: to_x load / first div hoisted to block start and v[i].x loads all before first sh (orig interleaves); single temp t reproduces t1 reuse"
+ "state": "exact",
+ "score": 0
 }

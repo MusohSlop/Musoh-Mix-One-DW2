@@ -13,7 +13,8 @@ typedef struct SpAnim {
     int to_x;                   /* 0x0c */
     int from_y;                 /* 0x10 */
     int to_y;                   /* 0x14 */
-    int pad18[2];
+    int pad18;
+    int step;                   /* 0x1c */
     int time;                   /* 0x20 */
     int counter;                /* 0x24 */
 } SpAnim;
@@ -56,19 +57,20 @@ typedef struct KanjiContext {
 
 extern KanjiContext kc;
 
-/* Sprite packet returned by KspbufSelect: GIF tag + 4 vertices of 3 dwords. */
+/* Sprite packet returned by KspbufSelect: GIF tag + 4 vertices of 3 dwords. Not a union:
+   the XYZ2 halfword stores must not alias the int fields of SpAnim (type-based aliasing). */
 typedef struct SpVertex {
     u64 word0;
-    union {
-        u64 reg;                /* vertex[0]: PRIM-style word */
+    struct {
         struct {
-            unsigned int x : 16; /* XYZ2 x (12.4 fixed point) */
-            unsigned int y : 16; /* XYZ2 y */
+            unsigned short x;   /* XYZ2 x (12.4 fixed point) */
+            unsigned short y;   /* XYZ2 y */
             int pad;
         } pos;
-    } w1;
+    } w1;                       /* vertex[0]: PRIM-style dword (SP_PRIM) */
     u64 color;                  /* RGBAQ, alpha in bits 24-31 */
 } SpVertex;
+#define SP_PRIM(vertex) (*(u64 *)&(vertex)->w1)
 typedef struct SpPacket {
     unsigned char tag[0x20];
     SpVertex vertex[5];
@@ -91,6 +93,7 @@ typedef struct SeatRGB { unsigned int r, g, b; } SeatRGB;
 extern SeatRGB seat_rgb[];
 extern void *SeatspSelect(unsigned int mode, unsigned int id);
 extern volatile int gResV_div;
+extern volatile int gScreenX, gScreenY;  /* volatile per route B (docs/PROCESS.md) */
 
 extern int KPutsSeatSub(int, int, int, int, int, int);
 extern int KPutsMain(char *, int, int);
