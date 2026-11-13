@@ -243,18 +243,20 @@ int normal_action(FrameUnit *u)
                 next = 0;
             break;
         case 6:
-            if (!(f->controls & 0x4000)) {
-                next = 0;
-            } else if (input) {
-                next = (f->controls & 0x10000) ? 112 : 7;
-                if (!(ee_fabs_mask(diff) <= 0.7853982f)) {
-                    if (ee_fabs_mask(diff) >= 2.3561945f)
-                        next += 1;
-                    else if (diff > 0.7853982f)
-                        next += 3;
-                    else
-                        next += 2;
+            if (f->controls & 0x4000) {
+                if (input) {
+                    next = (f->controls & 0x10000) ? 112 : 7;
+                    if (!(ee_fabs_mask(diff) <= 0.7853982f)) {
+                        if (ee_fabs_mask(diff) >= 2.3561945f)
+                            next += 1;
+                        else if (diff > 0.7853982f)
+                            next += 3;
+                        else
+                            next += 2;
+                    }
                 }
+            } else {
+                next = 0;
             }
             break;
         case 7: case 8: case 9: case 10:
