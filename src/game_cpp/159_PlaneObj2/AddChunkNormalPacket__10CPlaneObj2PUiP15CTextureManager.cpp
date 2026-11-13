@@ -57,11 +57,15 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
     int cols1, n2, n, row, i;
     CPlaneVertex *v0, *v1, *base;
 
-    p = tm->AddChunk(p, m_texture, 0);
+    int head;
+
+    row = 0;
     cols1 = m_pData->m_cols + 1;
+    p = tm->AddChunk(p, m_texture, 0);
     n2 = cols1 * 2;
     n = n2 >> 1;
-    for (row = 0; row < m_pData->m_rows; row++) {
+    head = (cols1 * 4 + 1) + (cols1 * 6 + 1);
+    for (; row < m_pData->m_rows; row++) {
         *p++ = 0x10000000;
         *p++ = 0;
         *p++ = 0x60018111;
@@ -79,11 +83,12 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
             *(CMatrix *)p = m;
             p += 16;
         }
-        *p++ = ((cols1 * 4 + 1) + (cols1 * 6 + 1) + n2 + 8 + cols1 * 6 + 3) / 4 | 0x10000000;
+        *p++ = (head + (n2 + 8 + cols1 * 6) + 3) / 4 | 0x10000000;
         *p++ = 0;
         *p++ = 0;
         *p++ = 0x6c018000;
-        *(unsigned long *)p = (n2 | 0x8000) | ((unsigned long)0xc039 << 46);
+        *(unsigned long *)p = (unsigned long)n2 | ((unsigned long)1 << 15) | ((unsigned long)1 << 46)
+            | ((unsigned long)0x1c << 47) | ((unsigned long)0 << 58) | ((unsigned long)3 << 60);
         ((unsigned long *)p)[1] = 0x412;
         p += 4;
         *p++ = (cols1 << 17) | 0x64008001;
