@@ -8,18 +8,17 @@
   "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/118_Scene05/Init__8CScene05RC13_SOpeningInfo.bindings.json",
  "functions": [
   "0x2d7dc8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1073,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 32,
+ "blocker": "rewritten from asm on the CScene06::Init model; see diff"
 }
