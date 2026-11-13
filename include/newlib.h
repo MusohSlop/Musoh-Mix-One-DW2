@@ -56,7 +56,7 @@ struct _glue {
 struct _Bigint {
   struct _Bigint *_next;
   int _k, _maxwds, _sign, _wds;
-  unsigned long _x[1];
+  unsigned int _x[1];
 };
 
 #define _ATEXIT_SIZE 32
@@ -160,5 +160,19 @@ off_t _lseek_r(struct _reent *, int, off_t, int);
 int _close_r(struct _reent *, int);
 int _vfprintf_r(struct _reent *, FILE *, const char *, va_list);
 int vfprintf(FILE *, const char *, va_list);
+
+struct __siov {
+  const void *iov_base;
+  size_t iov_len;
+};
+struct __suio {
+  struct __siov *uio_iov;
+  int uio_iovcnt;
+  int uio_resid;
+};
+int __sfvwrite(FILE *, struct __suio *);
+#define BUFSIZ 1024
+#define EOF (-1)
+typedef int wchar_t;
 
 #endif

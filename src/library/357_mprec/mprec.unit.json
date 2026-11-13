@@ -1,0 +1,36 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/357_mprec/mprec.bindings.json",
+ "functions": [
+  "0x323810",
+  "0x3238b8",
+  "0x3238e8",
+  "0x3239f0",
+  "0x323b28",
+  "0x323bb0",
+  "0x323c70",
+  "0x323ca8",
+  "0x323eb0",
+  "0x323fb0",
+  "0x324118",
+  "0x324180",
+  "0x324310",
+  "0x3243a8",
+  "0x324528",
+  "0x3246a8",
+  "0x324768"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

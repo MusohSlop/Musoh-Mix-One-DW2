@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x3236f0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}
