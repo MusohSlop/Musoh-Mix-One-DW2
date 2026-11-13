@@ -1,4 +1,4 @@
-extern int gResH;
+extern volatile int gResH;
 extern int sceGsSetDefLoadImage(void *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(void *, void *);
 extern int sceGsSyncPath(int, int);

@@ -2,7 +2,7 @@ typedef struct {unsigned char status,second,minute,hour,pad[4];} Clock;
 typedef struct {char data[224];} Opening __attribute__((aligned(16)));
 typedef struct {char data[96];} ImageLoad __attribute__((aligned(16)));
 extern struct {char pad[5600];int x,y;} gstatus;
-extern int gResH;
+extern volatile int gResH;
 extern int sceCdReadClock(Clock*),RunOpening(Opening*,int,int),wait_vsync(void);
 extern void srand(unsigned),MakeOpeningInfo(Opening*,int,int),stop_main_callback(void),SetGraphicModeDefault(void),SetDisplayPosition(int,int),set_main_callback(void),FlushCache(int),free(void*),SetClearColor(int,int,int),SetCrtOnOff(int,int,int,int),kSndWrapBGMstop(void),kSndWrapFlush(int),init_main_reload(int);
 extern void*memalign(unsigned,unsigned),*memset(void*,int,unsigned);
