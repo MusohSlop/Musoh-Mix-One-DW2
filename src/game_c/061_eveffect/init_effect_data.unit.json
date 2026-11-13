@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/061_eveffect/init_effect_data.bindings.json",
+ "functions": [
+  "0x2af630"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 105,
+ "blocker": "gobj-table lui/addiu scheduling, loop-top nop alignment, active/visible store order"
+}

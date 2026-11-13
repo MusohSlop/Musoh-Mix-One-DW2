@@ -1,0 +1,153 @@
+#include "ee_macros.h"
+
+typedef struct __attribute__((aligned(16))) HVec { float x, y, z, w; } HVec;
+typedef struct HRider {
+    unsigned char pad0[0x17];
+    unsigned char mounted;
+    unsigned char pad18[0x90 - 0x18];
+    HVec rot;
+    HVec pos;
+    unsigned char pad_b0[0x8c + 0x50 - 0xb0 + 0x100];
+} HRider;
+/* rider fields used: +0x17 (u8), +0x8c (short state), +0x90 rot, +0xa0 pos, +0x1a0 old pos */
+typedef struct RHorse {
+    unsigned char pad0[0x24];
+    int *flags;
+    unsigned char pad28[0x3c - 0x28];
+    short kind;
+    unsigned char pad3e[2];
+    HVec rot;
+    HVec pos;
+    unsigned char pad60[0x150 - 0x60];
+    HVec old;
+    HVec prev;
+    unsigned char pad170[0x180 - 0x170];
+    float radius;
+    float height;
+    unsigned char pad188[0x190 - 0x188];
+    unsigned char fixed;
+    unsigned char pad191[0x198 - 0x191];
+    unsigned long long dirword;
+    unsigned char pad1a0[0x1b0 - 0x1a0];
+    unsigned short count;
+    unsigned char pad1b2[0x1bc - 0x1b2];
+    float angle;
+    unsigned char pad1c0[0x1f0 - 0x1c0];
+    unsigned char *rider;
+} RHorse;
+
+extern int gGameMode;
+extern void normal_action(RHorse *), run_frame_horse(RHorse *), set_motion_effect_horse(RHorse *);
+extern int CollisionDetectLine(void *, void *, void *, void *, int);
+
+static __inline__ float normalize_angle(float a)
+{
+    if (a > 3.1415927f)
+        return a - 6.2831855f;
+    if (a <= -3.1415927f)
+        return a + 6.2831855f;
+    return a;
+}
+
+void renew_frame_horse(RHorse *h)
+{
+    HVec hit;
+    float hitf[4];
+    HVec line[2];
+    HVec move;
+    int type;
+
+    if (h->dirword & 0xffffffff00000000ULL) {
+        short *d = (short *)((char *)h + 0x19c);
+        h->angle = ee_vu0_atan2((float)d[0], (float)d[1]);
+    } else {
+        h->angle = 6.2831855f;
+    }
+    if (!(gGameMode & 6) || (gGameMode & 0x10))
+        normal_action(h);
+    if (!(*h->flags & 0x80))
+        h->count = 0;
+    else
+        h->count++;
+    run_frame_horse(h);
+    set_motion_effect_horse(h);
+    if (gGameMode & 2) {
+        switch (h->kind) {
+        case 10:
+            h->angle = h->rot.y;
+            break;
+        case 11:
+            h->angle = normalize_angle(h->rot.y + 3.1415927f);
+            break;
+        case 12:
+            h->angle = normalize_angle(h->rot.y + -1.5707964f);
+            break;
+        case 13:
+            h->angle = normalize_angle(h->rot.y + 1.5707964f);
+            break;
+        default:
+            h->angle = 6.2831855f;
+            break;
+        }
+    }
+    move.x = 0;
+    move.y = 0;
+    move.z = 0;
+    move.w = 0;
+    if (*h->flags & 0x80) {
+        float s, c;
+        ee_vu0_sincos(h->rot.y, &s, &c);
+        move.z = c * 20.0f;
+        move.x = s * 20.0f;
+    } else if (h->angle != 6.2831855f && (*h->flags & 0x100)) {
+        float s, c;
+        ee_vu0_sincos(h->angle, &s, &c);
+        move.z = c * 8.0f;
+        move.x = s * 8.0f;
+    }
+    h->pos.x += move.x;
+    h->pos.z += move.z;
+    if (h->fixed == 0) {
+        HVec *dir = &line[0];
+        float len;
+        ee_copy16(&h->prev, &h->old);
+        ee_copy16(&h->old, &h->pos);
+        if (h->rider)
+            type = h->rider[0x17] ? 4 : 6;
+        else
+            type = 1;
+        ee_vsub_xyzw(dir, &h->old, &h->prev);
+        len = ee_vu0_sqrt(dir->x * dir->x + dir->y * dir->y + dir->z * dir->z);
+        dir->x /= len;
+        dir->y /= len;
+        dir->z /= len;
+        ee_vscale_xyz(dir, dir, 180.0f);
+        ee_copy16(&line[1], &h->prev);
+        line[1].y = h->height;
+        ee_vadd_xyzw(dir, &h->old, dir);
+        dir->y = h->radius;
+        if ((short)CollisionDetectLine(&hit, hitf, &line[1], dir, type)) {
+            ee_vsub_xyzw(dir, &hit, &h->old);
+            h->pos.x += dir->x;
+            h->pos.z += dir->z;
+        }
+    }
+    if (h->rider) {
+        short st = *(short *)(h->rider + 0x8c);
+        if (st != 80 && st != 79) {
+            float *dst = (float *)(h->rider + 0x50);
+            dst[0x50 / 4] = h->pos.x;
+            dst[0x54 / 4] = h->pos.y;
+            dst[0x58 / 4] = h->pos.z;
+            dst[0x5c / 4] = h->pos.w;
+            dst[0x40 / 4] = h->rot.x;
+            dst[0x44 / 4] = h->rot.y;
+            dst[0x48 / 4] = h->rot.z;
+            dst[0x4c / 4] = h->rot.w;
+            dst[0x150 / 4] = h->old.x;
+            dst[0x154 / 4] = h->old.y;
+            dst[0x158 / 4] = h->old.z;
+            dst[0x15c / 4] = h->old.w;
+        }
+    }
+}

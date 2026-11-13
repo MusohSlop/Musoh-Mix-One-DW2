@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 6
+ "score": 2,
+ "blocker": "one load reordered (lw motion ofs vs addu mov address) after SetSectorReadList; offset-sum temp found by permuter"
 }
