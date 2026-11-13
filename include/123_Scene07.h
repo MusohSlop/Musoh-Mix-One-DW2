@@ -30,6 +30,7 @@ struct Actor207 {
     void Visible(bool b) { visible = b; }
     void Enable(bool b) { active = b; draw = b; }
     void Show(bool b) { visible = b; active = b; }
+    void SetDraw(bool d, bool a) { active = a; draw = d; }
 };
 struct Horse207 : Actor207 {
     Motion207 secondary;        /* 0x140 */
