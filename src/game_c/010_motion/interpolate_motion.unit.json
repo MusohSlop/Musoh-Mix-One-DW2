@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 4,
- "blocker": "sched2 tie in loop header (first+1, bone+1, i=0, p order); 10-min permuter (prelude harness) found nothing; 991111-01 native / worse"
+ "blocker": "sched2 tie in loop header (first+1, bone+1, i=0, p order); 10-min permuter (prelude harness) found nothing; 991111-01 native / worse",
+ "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1 LUID tie (weights +1): loop-top biv copies first+1/bone+1 (late UIDs) lose to p=bone->rot / i=0; native / with divnop or shortloop also 4."
 }

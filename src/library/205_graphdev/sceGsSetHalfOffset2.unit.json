@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "same as sceGsSetHalfOffset (sched2 priority of the halfoff sll vs dsll ofy<<4); profile matrix and permuter on the twin: no change"
+ "blocker": "same as sceGsSetHalfOffset (sched2 priority of the halfoff sll vs dsll ofy<<4); profile matrix and permuter on the twin: no change",
+ "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): same as sceGsSetHalfOffset (sched1 reg weight of the halfoff sll vs y<<4)."
 }

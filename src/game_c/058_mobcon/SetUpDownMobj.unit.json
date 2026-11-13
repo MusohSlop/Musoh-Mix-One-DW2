@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 2,
- "note": "wave3/c1: sched: lbu state is hoisted above sh phase; if/else per-arm phase stores fix the order but add a dsrl (score 4); bitfield/local-flag forms worse"
+ "note": "wave3/c1: sched: lbu state is hoisted above sh phase; if/else per-arm phase stores fix the order but add a dsrl (score 4); bitfield/local-flag forms worse | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched2 runs before jump2 cross-jumping: per-arm object->phase stores (if/else with ?: per arm) give the original sh-before-lbu; left: combine uses lshiftrt:DI (dsrl) in the second arm only, so dbr cannot merge the shifts (score 4)."
 }

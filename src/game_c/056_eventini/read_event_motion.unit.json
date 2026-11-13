@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "sched2 after call: addu (mov address) issued after lw motion.ofs; permuter 10 min (base 60) and field-type/statement-order variants no gain"
+ "blocker": "sched2 after call: addu (mov address) issued after lw motion.ofs; permuter 10 min (base 60) and field-type/statement-order variants no gain",
+ "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched2 t=16 tie (prio 10): lw ofs wins on dependent count 5 vs 4; its extra dependent is the anti-dep to the m->flag=0 store (int/int after reload)."
 }

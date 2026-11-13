@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "note": "wave3/c1: sched2 tie between sw plcon_on and memcpy a1 arg move | wave5/g2b: permuter 10 min (-j1) no improvement"
+ "note": "wave3/c1: sched2 tie between sw plcon_on and memcpy a1 arg move | wave5/g2b: permuter 10 min (-j1) no improvement | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): mirror of g_SetEventName: here li co-issues with the base address and the store wins the LUID tie over the a1 move; the original has a1 first."
 }
