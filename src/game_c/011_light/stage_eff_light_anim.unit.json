@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/011_light/stage_eff_light_anim.bindings.json",
+ "functions": [
+  "0x213960"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 24,
+ "blocker": "legacy D448: s1/s2 swap (random vs flags), clamp branch delay slot unfilled, phase add order"
+}
