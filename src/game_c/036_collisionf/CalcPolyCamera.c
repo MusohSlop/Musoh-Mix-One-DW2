@@ -33,9 +33,10 @@ int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const
     if (!CrossPoint(&cross, start, direction, &polygon->plane, first))
         return 0;
     if (kind == 5) {
-        CVector *vertex = polygon->vertex;
-        ee_copy16(&minimum, &vertex[0]);
-        ee_copy16(&maximum, &vertex[0]);
+        CVector *vertex;
+        ee_copy16(&minimum, &polygon->vertex[0]);
+        ee_copy16(&maximum, &polygon->vertex[0]);
+        vertex = polygon->vertex;
         for (i = 0; i < 3; i++) {
             for (j = 1; j < count; j++) {
                 if (vertex[j].v[i] < minimum.v[i])
