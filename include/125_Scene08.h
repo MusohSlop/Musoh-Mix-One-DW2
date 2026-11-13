@@ -32,7 +32,7 @@ struct Actor251 : BaseObj251 {
     void SetActive(bool b) { active = b; }
     void SetModel(ModelData251 *p) { model = p; }
     void Show(bool b) { active = b; visible = b; }
-    void Enable(bool b) { draw = b; active = b; }
+    void Enable(bool b) { active = b; draw = b; }
 };
 struct Cloth251 { char pad[0x80b0]; bool reset; };
 struct Human251 : Actor251 {
