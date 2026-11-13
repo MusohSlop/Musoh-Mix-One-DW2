@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-strict-aliasing"
  ],
  "check": [
   "--relocate"
@@ -16,5 +17,5 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 154
+ "score": 59
 }

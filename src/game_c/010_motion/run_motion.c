@@ -19,7 +19,7 @@ typedef struct MotionPlayer {
     int *data;                  /* 0x30 */
 } MotionPlayer;
 
-extern void set_interpolate_motion(int *motion, RunMotionModel *model, int first, int last, int flag);
+extern void set_interpolate_motion(int *motion, RunMotionModel *model, int first, int last, int flag, float rate);
 extern void run_frame_motion(int *motion, RunMotionModel *model, int first, int last, int flag, float frame);
 extern void RunFaceMotion(RunMotionModel *model);
 
@@ -43,7 +43,7 @@ void run_motion(MotionPlayer *player, RunMotionModel *model)
     data = player->data;
     if (frame < 0.0f) {
         if (model->interpolated == 0) {
-            set_interpolate_motion(data, model, first, last, flag);
+            set_interpolate_motion(data, model, first, last, flag, 0.0f);
             done = 1;
         }
         motion_interpolate_bones(&model->bones[first], first, last, frame);
