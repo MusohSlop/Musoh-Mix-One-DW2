@@ -7,17 +7,21 @@ void KWindowPos(int x, int y);
 void *memcpy(void *, const void *, unsigned int);
 char *strstr(const char *, const char *);
 
+static __inline__ char *event_name_text(int no)
+{
+    return (char *)_sMotEveData.name_file + _sMotEveData.name_file->offset[_sMotEveData.name_stage * 8 + no];
+}
+
 void g_SetEventNameDynamic(int fade, int unused, int index)
 {
     char buffer[288];
     char *text;
     int length;
 
-    index += 296;
     if (_sMotEveData.plcon_on[1]) {
         KPutsPlconClear(_sMotEveData.plcon_id[1]);
     }
-    text = (char *)_sMotEveData.name_file + _sMotEveData.name_file->offset[_sMotEveData.name_stage * 8 + index];
+    text = event_name_text(index + 296);
     length = strstr(text, "\n") - text + 1;
     if (length >= 3) {
         _sMotEveData.plcon_on[1] = 1;

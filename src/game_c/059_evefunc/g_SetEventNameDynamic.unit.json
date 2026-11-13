@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 48
+ "score": 32,
+ "blocker": "regalloc: text/length swap s0/s1 (orig keeps name_file then text in s1, length in index's s0); index+296 via inline arg"
 }
