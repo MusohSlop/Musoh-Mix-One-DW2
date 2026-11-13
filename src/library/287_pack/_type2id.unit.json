@@ -15,6 +15,6 @@
   "0x30e690"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 13
+ "state": "exact",
+ "score": 0
 }
