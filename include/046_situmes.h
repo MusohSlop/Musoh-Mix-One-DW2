@@ -133,7 +133,7 @@ extern struct {
     unsigned short isolation_timer; /* 0x3e3a */
     unsigned char pad3e3c[0x24];
     unsigned char alive[2];         /* 0x3e60: armies with a living leader */
-    unsigned char pad3e62[2];
+    unsigned char rivals[2];        /* 0x3e62: living named officers, per side */
     int time;                       /* 0x3e64 */
     unsigned char pad3e68[0x28];
     unsigned char map;              /* 0x3e90 */
@@ -157,6 +157,7 @@ extern int check_dead_for_leader(SituGroupInfo *group);
 extern int check_dead_for_leader_down(SituGroupInfo *group);
 extern void change_army_morale(int side, int army, int amount);
 extern int get_rand_army(int side, int army);
+extern void change_total_morale(int side, int amount);
 
 /* algo_buff scenario flags (each event fires once). */
 extern struct {
