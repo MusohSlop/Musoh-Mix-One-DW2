@@ -766,6 +766,160 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
         EE_SQC2_VF(30, base, 0x1e0); EE_SQC2_VF(31, base, 0x1f0); \
     } while (0)
 
+/* ==========================================================================================
+ * wave 6 big4: CClothObj::CalcNormalVector (ClothObj.cpp) software-pipelined VU0 normal loop.
+ * Same documentation standard as the wave-4/5 sections above. VF registers are fixed by the
+ * VU0 convention of the loop (vf1-vf4 corners, vf5/vf6 edges, vf7 cross product, vf8/vf9 squared
+ * length, vf10/vf11 delay line, vf12 normal); every GPR is a compiler-allocated "r" operand.
+ * The loop is a 4-stage pipeline: iteration k loads/subtracts quad k, crosses quad k-1, takes
+ * the rsqrt of quad k-2 and stores the normal of quad k-3 through `out` (a 4-entry ring of
+ * destination pointers kept in C). The C loop, ring indexing and address setup are compiler code.
+ * No "memory" clobber (unlike the older VU0 macros): the original hoists the loop-invariant
+ * loads data->count and data->flags out of the loop across these asm statements, which GCC 2.9
+ * loop.c refuses to do across a memory clobber (CalcNormalVector score 157 with it, 150 without,
+ * the difference being exactly those two hoisted loads). The asm stays volatile, so it is never
+ * deleted or reordered against the other asm statements of the loop.
+ * ROOT REVIEW: PROVISIONAL. The instruction text of each block matches the original byte-for-byte,
+ * but no function using these macros is byte-identical yet (CalcNormalVector 150, regalloc), so
+ * "Proved by" below means "modelled from". Units using them cannot count until one matches.
+ * ========================================================================================== */
+
+/* EE_VU0_NORMAL_PIPE_INIT (statement macro): clear the pipeline's output register.
+   Models: vmulx.xyzw vf12,vf0,vf0x   (4be00318)
+   Evidence: 1 occurrence in .text (CalcNormalVector__9CClothObj 0x2e61cc, before the loop);
+   no GPR.
+   Proved by: CalcNormalVector__9CClothObj. */
+#define EE_VU0_NORMAL_PIPE_INIT() __asm__ volatile("vmulx.xyzw vf12, vf0, vf0x")
+
+/* EE_VU0_NORMAL_PIPE_STEP(out, p0, p1, p2, p3) (statement macro): one steady-state iteration.
+   vf5 = *p1 - *p0, vf6 = *p3 - *p2 (new quad); vf7 = vf5' x vf6' (previous quad);
+   vf8 = vf7*vf7 with vf8.x += vf8.y; vf9.x = vf8'.x + vf8'.z; Q = 1/sqrt(vf9'.x);
+   vf12 = vf11 * Q (vf11 = vf10' = vf7'' delay line); *out = vf12 (normal of quad k-3).
+   Models: vopmula.xyz ACC,vf6,vf5 ; lqc2 vf1,0(p0) ; vopmsub.xyz vf7,vf5,vf6 ; lqc2 vf2,0(p1) ;
+           vaddz.x vf9,vf8,vf8z ; lqc2 vf3,0(p2) ; vmulq.xyz vf12,vf11,Q ; lqc2 vf4,0(p3) ;
+           vsub.xyzw vf5,vf2,vf1 ; vmul.xyz vf8,vf7,vf7 ; vrsqrt Q,vf0w,vf9x ;
+           vmove.xyz vf11,vf10 ; vsub.xyzw vf6,vf4,vf3 ; vmove.xyz vf10,vf7 ;
+           sqc2 vf12,0(out) ; vaddy.x vf8,vf8,vf8y
+   Evidence: 1 occurrence in .text (CalcNormalVector__9CClothObj 0x2e62b4-0x2e62f0; out = v1,
+   p0..p3 = t6, a2, a3, a1 as allocated). vopmula occurs 3 times in .text, two of them here.
+   Proved by: CalcNormalVector__9CClothObj. */
+#define EE_VU0_NORMAL_PIPE_STEP(out, p0, p1, p2, p3) \
+    __asm__ volatile( \
+        "vopmula.xyz ACC, vf6, vf5\n\tlqc2 vf1, 0(%1)\n\t" \
+        "vopmsub.xyz vf7, vf5, vf6\n\tlqc2 vf2, 0(%2)\n\t" \
+        "vaddz.x vf9, vf8, vf8z\n\tlqc2 vf3, 0(%3)\n\t" \
+        "vmulq.xyz vf12, vf11, Q\n\tlqc2 vf4, 0(%4)\n\t" \
+        "vsub.xyzw vf5, vf2, vf1\n\tvmul.xyz vf8, vf7, vf7\n\t" \
+        "vrsqrt Q, vf0w, vf9x\n\tvmove.xyz vf11, vf10\n\t" \
+        "vsub.xyzw vf6, vf4, vf3\n\tvmove.xyz vf10, vf7\n\t" \
+        "sqc2 vf12, 0(%0)\n\tvaddy.x vf8, vf8, vf8y" \
+        : : "r"(out), "r"(p0), "r"(p1), "r"(p2), "r"(p3))
+
+/* EE_VU0_NORMAL_PIPE_DRAIN(out) (statement macro): one drain iteration after the last quad
+   (no new loads; waits for the rsqrt of the previous iteration).
+   Models: vopmula.xyz ACC,vf6,vf5 ; vopmsub.xyz vf7,vf5,vf6 ; vaddz.x vf9,vf8,vf8z ; vwaitq ;
+           vmulq.xyz vf12,vf11,Q ; vmul.xyz vf8,vf7,vf7 ; vrsqrt Q,vf0w,vf9x ;
+           vmove.xyz vf11,vf10 ; vmove.xyz vf10,vf7 ; sqc2 vf12,0(out) ; vaddy.x vf8,vf8,vf8y
+   Evidence: 1 occurrence in .text (CalcNormalVector__9CClothObj 0x2e634c-0x2e6374; out = v1
+   as allocated); the vwaitq is in the original at this (only) occurrence.
+   Proved by: CalcNormalVector__9CClothObj. */
+#define EE_VU0_NORMAL_PIPE_DRAIN(out) \
+    __asm__ volatile( \
+        "vopmula.xyz ACC, vf6, vf5\n\tvopmsub.xyz vf7, vf5, vf6\n\t" \
+        "vaddz.x vf9, vf8, vf8z\n\tvwaitq\n\tvmulq.xyz vf12, vf11, Q\n\t" \
+        "vmul.xyz vf8, vf7, vf7\n\tvrsqrt Q, vf0w, vf9x\n\t" \
+        "vmove.xyz vf11, vf10\n\tvmove.xyz vf10, vf7\n\t" \
+        "sqc2 vf12, 0(%0)\n\tvaddy.x vf8, vf8, vf8y" \
+        : : "r"(out))
+
+/* ==========================================================================================
+ * wave 6 big2: EulerClothObj.cpp interaction blocks (root authority for this task; analysis by
+ * wave-5 g2c). Each primitive is the single inline-asm statement of one CEuler*Interaction
+ * method; VF registers are fixed, every GPR and FPR is an operand allocated by the compiler.
+ * Occurrence counts are over the whole original .text (objdump -m mips:5900).
+ * ROOT REVIEW: EE_VU0_EULER_SPRING is proven (Calculate__23CEulerSpringInteraction exact-macro).
+ * EE_VU0_EULER_GLOBAL_FORCE is PROVISIONAL: its only user (CEulerGlobalInteraction, 24) does not match yet.
+ * ========================================================================================== */
+
+/* EE_VU0_EULER_GLOBAL_FORCE (statement macro): force[i].xyz = gravity.xyz
+       + coef.y * (wind - position[i]).xyz
+       + velocity[i].xyz * coef.x * (velocity[i] . (wind - position[i])).xyz,  i = 0 .. count-1
+   (CEulerGlobalInteraction::Calculate: gravity plus wind drag on every particle).
+   Models: lqc2 vf29,0(gravity) ; lqc2 vf30,0(wind) ; lqc2 vf31,0(coef) ;
+           lqc2 vf2,0(position) ; lqc2 vf3,0(velocity) ;
+       1:  vsub.xyz vf5,vf30,vf2 ; addi count,count,-1 ; vmulx.xyz vf7,vf3,vf31x ;
+           addi position,position,16 ; vnop ; addi velocity,velocity,16 ;
+           vmulaw.xyz ACC,vf29,vf0w ; vmul.xyz vf6,vf3,vf5 ; vmadday.xyz ACC,vf5,vf31y ;
+           vmaddax.xyz ACC,vf7,vf6x ; vmadday.xyz ACC,vf7,vf6y ; vmaddz.xyz vf4,vf7,vf6z ;
+           lqc2 vf2,0(position) ; lqc2 vf3,0(velocity) ; sqc2 vf4,0(force) ;
+           bnez count,1b ; addi force,force,16 (delay slot) ; vnop
+   Evidence: 1 occurrence, CEulerGlobalInteraction::Calculate 0x2eaa68 (block 0x2eab00-0x2eab58;
+   vmulaw.xyz ACC,vf29,vf0w occurs nowhere else). Original operands: count t0, position a2,
+   velocity v1, force v0, gravity t1, wind sp, coef a3.
+   Hand-scheduled noreorder block (PROCESS.md 3, single asm block): the loop uses `addi` (GCC
+   emits addiu), interleaves the counter/pointer bumps with VU0 ops, puts the force bump in the
+   bnez delay slot and ends with a VNOP no compiler emits. It is the one primitive with a branch.
+   The pointer and counter operands are inputs that the block advances, as in the original (a
+   7-operand asm cannot declare them "+r": GCC 2.9 allows at most 10 operands): the statement
+   must be the last use of force, position, velocity and count. */
+#define EE_VU0_EULER_GLOBAL_FORCE(force, position, velocity, count, gravity, wind, coef) \
+    __asm__ volatile( \
+        "lqc2 vf29, 0(%4)\n\tlqc2 vf30, 0(%5)\n\tlqc2 vf31, 0(%6)\n\t" \
+        "lqc2 vf2, 0(%1)\n\tlqc2 vf3, 0(%2)\n\t" \
+        ".set noreorder\n" \
+        "1:\n\t" \
+        "vsub.xyz vf5, vf30, vf2\n\taddi %3, %3, -1\n\t" \
+        "vmulx.xyz vf7, vf3, vf31x\n\taddi %1, %1, 16\n\t" \
+        "vnop\n\taddi %2, %2, 16\n\t" \
+        "vmulaw.xyz ACC, vf29, vf0w\n\tvmul.xyz vf6, vf3, vf5\n\t" \
+        "vmadday.xyz ACC, vf5, vf31y\n\tvmaddax.xyz ACC, vf7, vf6x\n\t" \
+        "vmadday.xyz ACC, vf7, vf6y\n\tvmaddz.xyz vf4, vf7, vf6z\n\t" \
+        "lqc2 vf2, 0(%1)\n\tlqc2 vf3, 0(%2)\n\tsqc2 vf4, 0(%0)\n\t" \
+        "bnez %3, 1b\n\taddi %0, %0, 16\n\t" \
+        "vnop\n\t" \
+        ".set reorder" \
+        : : "r"(force), "r"(position), "r"(velocity), "r"(count), \
+            "r"(gravity), "r"(wind), "r"(coef) : "memory")
+
+/* EE_VU0_EULER_SPRING (statement macro): damped spring between particles 0 and 1.
+   d = pos1 - pos0, dv = vel1 - vel0, coef = (-rest length, stiffness, damping, -1);
+   F.xyz = stiffness * d * (1 - length / |d|) + damping * d * (d . dv) / |d|^2;
+   force0.xyz += F, force1.xyz -= F. `coef` is also the 16-byte scratch for 1/|d|^2.
+   Models: lqc2 vf1,0(pos0) ; lqc2 vf3,0(pos1) ; lqc2 vf2,0(vel0) ; lqc2 vf4,0(vel1) ;
+           vsub.xyzw vf5,vf3,vf1 ; lqc2 vf31,0(coef) ; vsub.xyzw vf6,vf4,vf2 ;
+           vmul.xyz vf7,vf5,vf5 ; vmul.xyz vf8,vf5,vf6 ; vmulz.xyz vf10,vf5,vf31z ; vnop ;
+           vaddy.x vf7,vf7,vf7y ; vmulax.xyz ACC,vf10,vf8x ; vmadday.xyz ACC,vf10,vf8y ;
+           vmaddz.xyz vf10,vf10,vf8z ; vaddz.x vf7,vf7,vf7z ; vmulay.xyz ACC,vf5,vf31y ;
+           vmuly.xyz vf11,vf5,vf31y ; vrsqrt Q,vf31x,vf7x ;
+           sqc2 vf7,0(coef) ; lwc1 fd,0(coef) ; div.s fq,one,fd ; swc1 fq,0(coef) ;
+           lqc2 vf7,0(coef) ; vmaddax.xyz ACC,vf10,vf7x ; vwaitq ; vmaddq.xyz vf11,vf11,Q ;
+           lqc2 vf12,0(force0) ; lqc2 vf13,0(force1) ; vadd.xyz vf12,vf12,vf11 ;
+           vsub.xyz vf13,vf13,vf11 ; sqc2 vf12,0(force0) ; sqc2 vf13,0(force1)
+   Evidence: 1 occurrence, CEulerSpringInteraction::Calculate 0x2eab70 (block 0x2eabf0-0x2eac70;
+   vrsqrt Q,vf31x,vf7x and vmaddq.xyz vf11,vf11,Q occur nowhere else). Original operands:
+   pos0 t1, pos1 t2, vel0 t0, vel1 a1, coef sp, force0 v1, force1 v0, one f0 (lui/mtc1 1.0
+   before the block), fd f1, fq f2. The div.s at 0x2eac44 is the only one of the 431 div.s in
+   .text without the `nop; nop` prefix (see ee_div_s), so it is part of the asm text, not
+   compiler output; fd/fq are early-clobber FPR outputs (quotient first). */
+#define EE_VU0_EULER_SPRING(pos0, pos1, vel0, vel1, coef, force0, force1, one) \
+    { \
+        float ee_spring_q, ee_spring_d; \
+        __asm__ volatile( \
+            "lqc2 vf1, 0(%2)\n\tlqc2 vf3, 0(%3)\n\tlqc2 vf2, 0(%4)\n\tlqc2 vf4, 0(%5)\n\t" \
+            "vsub.xyzw vf5, vf3, vf1\n\tlqc2 vf31, 0(%6)\n\tvsub.xyzw vf6, vf4, vf2\n\t" \
+            "vmul.xyz vf7, vf5, vf5\n\tvmul.xyz vf8, vf5, vf6\n\tvmulz.xyz vf10, vf5, vf31z\n\tvnop\n\t" \
+            "vaddy.x vf7, vf7, vf7y\n\tvmulax.xyz ACC, vf10, vf8x\n\tvmadday.xyz ACC, vf10, vf8y\n\t" \
+            "vmaddz.xyz vf10, vf10, vf8z\n\tvaddz.x vf7, vf7, vf7z\n\tvmulay.xyz ACC, vf5, vf31y\n\t" \
+            "vmuly.xyz vf11, vf5, vf31y\n\tvrsqrt Q, vf31x, vf7x\n\t" \
+            "sqc2 vf7, 0(%6)\n\tlwc1 %1, 0(%6)\n\tdiv.s %0, %9, %1\n\tswc1 %0, 0(%6)\n\tlqc2 vf7, 0(%6)\n\t" \
+            "vmaddax.xyz ACC, vf10, vf7x\n\tvwaitq\n\tvmaddq.xyz vf11, vf11, Q\n\t" \
+            "lqc2 vf12, 0(%7)\n\tlqc2 vf13, 0(%8)\n\tvadd.xyz vf12, vf12, vf11\n\tvsub.xyz vf13, vf13, vf11\n\t" \
+            "sqc2 vf12, 0(%7)\n\tsqc2 vf13, 0(%8)" \
+            : "=&f"(ee_spring_q), "=&f"(ee_spring_d) \
+            : "r"(pos0), "r"(pos1), "r"(vel0), "r"(vel1), "r"(coef), "r"(force0), "r"(force1), "f"(one) \
+            : "memory"); \
+    }
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -920,6 +1074,11 @@ unsigned int ee_probe_mfc0_status(void) { unsigned int s; EE_MFC0_STATUS(s); ret
 void ee_probe_vcallmsr_vi27(void) { EE_VCALLMSR_VI27(); }
 void ee_probe_sqc2_vf0_vf31(void *p) { EE_SQC2_VF0_VF31(p); }
 unsigned int ee_probe_cfc2_vi_poll(void) { unsigned int v; EE_CFC2_VI_POLL(v, 29); return v; }
+void ee_probe_vu0_normal_pipe_init(void) { EE_VU0_NORMAL_PIPE_INIT(); }
+void ee_probe_vu0_normal_pipe_step(void *o, const void *a, const void *b, const void *c, const void *d) { EE_VU0_NORMAL_PIPE_STEP(o, a, b, c, d); }
+void ee_probe_vu0_normal_pipe_drain(void *o) { EE_VU0_NORMAL_PIPE_DRAIN(o); }
+void ee_probe_vu0_euler_global_force(void *f, void *p, void *v, int n, void *g, void *w, void *k) { EE_VU0_EULER_GLOBAL_FORCE(f, p, v, n, g, w, k); }
+void ee_probe_vu0_euler_spring(void *p0, void *p1, void *v0, void *v1, void *k, void *f0, void *f1) { EE_VU0_EULER_SPRING(p0, p1, v0, v1, k, f0, f1, 1.0f); }
 #endif
 
 #endif /* DW2_EE_MACROS_H */

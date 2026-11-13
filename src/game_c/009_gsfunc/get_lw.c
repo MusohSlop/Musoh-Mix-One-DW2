@@ -19,11 +19,8 @@ void get_lw(LwCoord *coord)
     LwCoord *chain[20];
     int n, clean;
 
-    n = 0;
-    while (coord != 0) {
+    for (n = 0; coord != 0; coord = coord->parent, n++) {
         chain[n] = coord;
-        coord = coord->parent;
-        n++;
     }
     n--;
     clean = 0;

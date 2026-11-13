@@ -17,8 +17,8 @@ CollisionObject *CollisionDetectCobjCameraTrans(float *position, float *normal, 
     int x, z, i, any = 0, quadrant;
     CollisionNode *list;
 
-    x = fptosi(ee_div_s(to[0], 5000.0f));
-    z = fptosi(ee_div_s(to[2], 5000.0f));
+    x = fptosi(((to[0]) / (5000.0f)));
+    z = fptosi(((to[2]) / (5000.0f)));
     if (x < 0 || x >= 16 || z < 0 || z >= 16)
         return 0;
     for (i = 0; i < 4; i++) {

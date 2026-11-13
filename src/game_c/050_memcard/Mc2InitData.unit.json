@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,7 @@
   "0x286c38"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 8,
- "blocker": "assembler: original has both the 991111a short-loop nop and a volatile store in the jr delay slot (only 001003-1 fills it, and it rejects the short loop)"
+ "state": "exact",
+ "score": 0,
+ "note": "Matches with reconstructed toolchain profile (2.9-ee-991111-01-swap); see status/toolchain_b.md."
 }

@@ -7,7 +7,7 @@ extern unsigned char block_data[80][80];extern int fptosi(float);
 void base_field_calc(struct Group*g,float*pos){float relative[2];int cell[2],index,i,found;
  g->x=fptosi(pos[0])/5000;g->z=fptosi(pos[1])/5000;
  relative[1]=pos[1]-g->z*5000.0f;relative[0]=pos[0]-g->x*5000.0f;
- cell[0]=fptosi(ee_div_s(relative[0],1000.0f));cell[1]=fptosi(ee_div_s(relative[1],1000.0f));index=cell[0]*5+cell[1];
+ cell[0]=fptosi(((relative[0]) / (1000.0f)));cell[1]=fptosi(((relative[1]) / (1000.0f)));index=cell[0]*5+cell[1];
  if(g->data->state==4){g->block=index;if(!(CELL(g,index)&1))g->flags=1;else if(!(CELL(g,index)&2))g->flags=2;else g->flags=0;}
  else {found=0;if(!(CELL(g,index)&128)){if(!(CELL(g,index)&1)){g->block=index;g->flags=1;found=1;}else if(!(CELL(g,index)&2)){g->block=index;g->flags=2;found=1;}}
  if(!found){

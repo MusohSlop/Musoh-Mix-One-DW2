@@ -1,0 +1,143 @@
+--- a/gcc/config/mips/mips.c
++++ b/gcc/config/mips/mips.c
+@@ -8694,6 +8694,84 @@
+   return NULL_RTX;
+ }
+ 
++
++/* DW2 reconstruction (class B short-loop padding, see status/toolchain_b.md).
++   R5900 short-loop erratum workaround run before the first scheduling pass:
++   for every conditional branch back to an earlier label whose loop holds
++   fewer than six insns (ordinary insns, jumps and calls each count one,
++   a floating-point compare two; USE and CLOBBER insns count nothing), insert ee_loop_nop barriers before
++   the first active insn after the loop's NOTE_INSN_LOOP_CONT (or after the
++   label when the note is not between the label and the branch) until the
++   loop holds six.  */
++
++void
++mips_r5900_lengthen_loops_early (first)
++     rtx first;
++{
++  rtx insn;
++  int n = 1;
++  int max_uid = get_max_uid ();
++  int *seen_before = (int *) alloca (sizeof seen_before[0] * max_uid);
++
++  bzero ((char *) seen_before, sizeof seen_before[0] * max_uid);
++
++  for (insn = first; insn; insn = NEXT_INSN (insn))
++    {
++      switch (GET_CODE (insn))
++	{
++	case CODE_LABEL:
++	  seen_before [INSN_UID (insn)] = n;
++	  break;
++
++	case INSN:
++	  /* A floating-point compare counts two: the assembler follows it
++	     with the hazard NOP before bc1t/bc1f.  */
++	  if (GET_CODE (PATTERN (insn)) != USE
++	      && GET_CODE (PATTERN (insn)) != CLOBBER)
++	    n += (recog_memoized (insn) >= 0
++		  && get_attr_type (insn) == TYPE_FCMP) ? 2 : 1;
++	  break;
++
++	case JUMP_INSN:
++	  if (condjump_p (insn))
++	    {
++	      rtx target = condjump_label (insn);
++
++	      if (target && seen_before [INSN_UID (XEXP (target, 0))])
++		{
++		  rtx label = XEXP (target, 0);
++		  int distance = n - seen_before [INSN_UID (label)];
++
++		  if (distance < 6)
++		    {
++		      rtx where = label, scan;
++
++		      for (scan = NEXT_INSN (label); scan != insn; scan = NEXT_INSN (scan))
++			if (GET_CODE (scan) == NOTE
++			    && NOTE_LINE_NUMBER (scan) == NOTE_INSN_LOOP_CONT)
++			  where = scan;
++		      for (scan = NEXT_INSN (where);
++			   scan != insn && GET_RTX_CLASS (GET_CODE (scan)) != 'i';
++			   scan = NEXT_INSN (scan))
++			;
++		      for (; distance < 6; distance++, n++)
++			emit_insn_before (gen_ee_loop_nop (), scan);
++		    }
++		}
++	    }
++	  n++;
++	  break;
++
++	case CALL_INSN:
++	  n++;
++	  break;
++
++	default:
++	  break;
++	}
++    }
++}
++
+ /* Exported to toplev.c.
+ 
+    Do a final pass over the function, just before delayed branch
+--- a/gcc/config/mips/mips.h
++++ b/gcc/config/mips/mips.h
+@@ -203,6 +203,7 @@
+ extern void		init_cumulative_args ();
+ extern int		large_int ();
+ extern void		machine_dependent_reorg ();
++extern void		mips_r5900_lengthen_loops_early ();
+ extern int		mips_address_cost ();
+ extern void		mips_asm_file_end ();
+ extern void		mips_asm_file_start ();
+@@ -4814,6 +4815,10 @@
+    PC relative loads that are out of range.  */
+ #define MACHINE_DEPENDENT_REORG(X) machine_dependent_reorg (X)
+ 
++/* DW2 reconstruction: see mips_r5900_lengthen_loops_early in mips.c.  */
++#define MIPS_R5900_LENGTHEN_LOOPS_EARLY(X) \
++  do { if (TARGET_MIPS5900) mips_r5900_lengthen_loops_early (X); } while (0)
++
+ /* We need to use a special set of functions to handle hard floating
+    point code in mips16 mode.  */
+ 
+--- a/gcc/config/mips/mips.md
++++ b/gcc/config/mips/mips.md
+@@ -10696,6 +10696,17 @@
+    (set_attr "mode"	"none")
+    (set_attr "length"	"1")])
+ 
++;; DW2 reconstruction: R5900 short-loop padding NOP, emitted by
++;; mips_r5900_lengthen_loops_early before scheduling.  Volatile, so no
++;; insn is scheduled across it.
++(define_insn "ee_loop_nop"
++  [(unspec_volatile [(const_int 0)] 40)]
++  ""
++  "%(nop%)"
++  [(set_attr "type"	"nop")
++   (set_attr "mode"	"none")
++   (set_attr "length"	"1")])
++
+ ;; The MIPS chip does not seem to require stack probes.
+ ;;
+ ;; (define_expand "probe"
+--- a/gcc/toplev.c
++++ b/gcc/toplev.c
+@@ -4093,6 +4093,12 @@
+ 	}
+     }
+ 
++#ifdef MIPS_R5900_LENGTHEN_LOOPS_EARLY
++  /* DW2 reconstruction: R5900 short-loop padding before scheduling.  */
++  if (optimize > 0)
++    MIPS_R5900_LENGTHEN_LOOPS_EARLY (insns);
++#endif
++
+   /* Print function header into sched dump now
+      because doing the sched analysis makes some of the dump.  */
+ 

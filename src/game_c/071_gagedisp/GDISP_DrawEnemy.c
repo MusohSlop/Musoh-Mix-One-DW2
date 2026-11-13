@@ -12,36 +12,49 @@ extern char gVif1Packet[2][32];
 extern void MKNJ_ChgCharaName(void *, int, int, int, int);
 extern void sceVif1PkRef(void *, void *, int, int, int, int);
 
+typedef struct Coord {
+    int x, y, z, w;
+} Coord;
+
+static __inline__ void set_uv(Sprite *sprite, Coord *uv)
+{
+    sprite->u0 = (unsigned short)uv[0].x << 4;
+    sprite->v0 = (unsigned short)uv[0].y << 4;
+    sprite->u1 = (unsigned short)uv[1].x << 4;
+    sprite->v1 = (unsigned short)uv[1].y << 4;
+}
+
 void GDISP_DrawEnemy(void)
 {
-    int uv0[4], uv1[4];
-    int i, level, x;
+    Coord uv[2];
+    int i, level, x, model;
+    u64 texture, clamp;
     EnemyPacket *packet;
     TextureInfo *tex, *info;
     Sprite *sprite;
 
     if (!GdEnDispFlag)
         return;
+    model = GdEnModelID;
     tex = GdEnTexInfo;
     info = &tex[7];
     packet = &GdEnPkt[*(int *)0x70003ffc];
     sprite = &packet->sprites[7];
-    uv0[0] = info->u + GdEnModelID % 8 * info->width;
-    uv0[1] = info->v + GdEnModelID / 8 * info->height;
-    sprite->tex0 = gdisp_texture_word(GdEnModelID + info->palette);
-    sprite->u0 = uv0[0] << 4;
-    sprite->v0 = uv0[1] << 4;
-    uv1[0] = uv0[0] + info->width;
-    sprite->u1 = uv1[0] << 4;
-    uv1[1] = uv0[1] + info->height;
-    sprite->v1 = uv1[1] << 4;
-    sprite->clamp = SCE_GS_SET_CLAMP(2, 2, uv0[0], uv1[0] - 1, uv0[1], uv1[1] - 1);
+    uv[0].x = info->u + (model % 8) * info->width;
+    uv[0].y = info->v + (model / 8) * info->height;
+    uv[1].x = uv[0].x + info->width;
+    uv[1].y = uv[0].y + info->height;
+    texture = gdisp_texture_word(model + info->palette);
+    clamp = 10 | ((u64)uv[0].x << 4) | ((u64)(uv[1].x - 1) << 14) | ((u64)uv[0].y << 24) | ((u64)(uv[1].y - 1) << 34);
+    sprite->tex0 = texture;
+    set_uv(sprite, uv);
+    sprite->clamp = clamp;
 
     info = tex;
     packet->sprites[0].tex0 = gdisp_texture_word(GdEnTeamID + info->palette);
     info = &tex[3];
     sprite = &packet->sprites[3];
-    sprite->x1 = (gScreenX + info->x + (GdEnMaxLenNow + info->width)) << 4;
+    sprite->x1 = (gScreenX + (info->x + (GdEnMaxLenNow + info->width))) << 4;
     sprite->u1 = (GdEnMaxLenNow + (info->u + info->width)) << 4;
     sprite = &packet->sprites[4];
     sprite->x0 = (gScreenX + (tex[4].x + GdEnMaxLenNow)) << 4;

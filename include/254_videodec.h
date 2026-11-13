@@ -25,11 +25,18 @@ typedef struct { void *data; void *tag; volatile int write; volatile int count; 
 typedef struct { unsigned char pad[0x54]; } AudioDec;
 #include "252_readbuf.h"
 typedef struct {
-    unsigned char pad0[0x2b3a80];
+    unsigned char voData[0x12c000]; /* 0x000000 video output frame (used uncached) */
+    unsigned char voTag[0x160a40 - 0x12c000]; /* 0x12c000 */
+    unsigned char viTag[0x161a80 - 0x160a40]; /* 0x160a40 video input DMA tags */
+    unsigned char mpegWork[0x152000]; /* 0x161a80 sceMpeg work area */
     ReadBuf readBuf;                /* 0x2b3a80 */
-    unsigned char pad0b[0x3412c0 - 0x2b3a80 - sizeof(ReadBuf)];
+    unsigned char pad0b[0x2bbac0 - 0x2b3a80 - sizeof(ReadBuf)];
+    unsigned char viData[0x80000];  /* 0x2bbac0 video input buffer */
+    unsigned char defStack[0x800];  /* 0x33bac0 defMain thread stack */
+    unsigned char vdStack[0x5000];  /* 0x33c2c0 kpmVideoDecMain thread stack */
     unsigned char dbuff[0x330];     /* 0x3412c0: sceGsDBuffDc display double buffer (kpmDispSwitch) */
-    unsigned char pad0c[0x344600 - 0x3412c0 - 0x330];
+    unsigned char pad0c[0x341600 - 0x3412c0 - 0x330];
+    TimeStamp ts[0x200];            /* 0x341600 */
     VoBuf voBuf;                    /* 0x344600 */
     int pad1;
     VideoDec videoDec;              /* 0x344618 */
@@ -42,8 +49,11 @@ typedef struct {
     void *iopBuf;                   /* 0x344730 */
     int (*abortFunc)(void);         /* 0x344734 */
     int abortArg;                   /* 0x344738 */
-    int pad4;
+    unsigned char cdMode[4];        /* 0x34473c sceCdRMode for sceCdStStart */
     int initDone;                   /* 0x344740 */
+    int lsn;                        /* 0x344744 stream position in sectors */
+    int error;                      /* 0x344748 nonzero: report a read error from readMpeg */
+    unsigned char audioBuf[0] __attribute__((aligned(64))); /* 0x344780 IOP transfer buffer (memalign'd tail) */
 } PlayMovWork;
 typedef int (*sceMpegCallback)(sceMpeg *, void *, void *);
 typedef struct { int type; long pts; long dts; } sceMpegCbDataTimeStamp;

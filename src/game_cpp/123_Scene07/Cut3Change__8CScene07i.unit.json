@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1507
+ "score": 196,
+ "blocker": "regalloc/if-conversion: in-range visibility flags built with movn from a hoisted 1 in the original; ResetCloth/horse branch-likely fill differs"
 }

@@ -27,6 +27,18 @@ Your assignment is in `wave/assignment.json` of your worktree.
   Dead temps, `do{}while(0)` wrappers, odd loop conditions or semantic changes are FAKEMATCH and do not count.
 - Score the profile matrix (compiler x assembler x `-G`) before permuting: a wrong `-G` alone can hide a near match.
 
+## Reconstructed toolchain profiles (wave 6; status/toolchain_b.md)
+Opt-in, hash-pinned profiles rebuilt from the Sony/Cygnus GPL sources. Matches with them are reported in
+progress.json `reconstructed_toolchain`.
+- `--compiler-version 2.9-ee-990721-divnop`: 990721 cc1 whose float div/sqrt/rsqrt print the `nop; nop` prefix
+  itself. Use a plain `/` instead of `ee_div_s` (the scheduler then models the divide). Try it first wherever the
+  original's div.s has the prefix.
+- `--compiler-version 2.9-ee-990721-shortloop` (+ `--assembler-version 2.9-ee-991111a`): divnop plus the class-B
+  short-loop pass, only for the B TUs (009_gsfunc 010_motion 011_light 017_minimap 024_ddinit 025_dispunit
+  041_arrow 049_item 055_weapon 056_eventini).
+- `--assembler-version 2.9-ee-991111-01-swap`: fills reorder-mode delay slots like 2.10 but keeps 991111a's
+  short-loop padding and the FP-compare NOP. Use it where the original needs both.
+
 ## Known levers (learned in wave 1; check these before iterating)
 - Float division: original div.s always carries a `nop; nop` prefix. With 990721 write `a / b` as `ee_div_s(a, b)`
   (non-volatile on purpose). Only some units of a file may prefer 991111-01, which emits the prefix itself.
@@ -90,6 +102,13 @@ Your assignment is in `wave/assignment.json` of your worktree.
   block end are often emitted swapped: write them in the original's order. An early `return;` in a void function
   blocks the final tail call; separate counters per loop; inline clamp() for slt/movz; function-local statics need
   explicit bindings. pycparser drops __attribute__((mode(TI))): re-check every permuter result with check.py.
+
+- (wave 6) Big functions: inline-function locals share one temp stack slot across call sites (combine_temp_slots);
+  for distinct 16-byte slots pass separate array locals into the inline helpers. sched1 often emits independent stores
+  to one struct in reverse source order. `gScreenX + (t + 640)` gives (X+640)+t. A local `k = t - 256` stops folding
+  `32 - (t - 256)` into `288 - t`. Keep values reused after "memory"-clobbering VU0 asm in C locals. Inline copies of
+  one helper whose asm text is identical get cross-jumped; where the original keeps two copies use a statement macro.
+  C++ strings in per-string sections need .rodata bindings (offset = address - 0x3a6900). bool is 4 bytes in this g++.
 
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).

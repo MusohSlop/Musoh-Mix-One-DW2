@@ -1,0 +1,18 @@
+{
+ "sections": {
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 57264
+  }
+ },
+ "symbols": {
+  "Trace__FPCce": {
+   "symbol": "Trace__FPCce",
+   "address": "0x2de0d8"
+  },
+  "_vFadeColor": {
+   "symbol": "_vFadeColor",
+   "address": "0x3bc938"
+  }
+ }
+}
