@@ -19,6 +19,20 @@ extern int _copyright_number_1, _copyright_number_2, _copyright_number_3;
 extern int _load_intra_quantizer_matrix, _load_non_intra_quantizer_matrix;
 extern int _picture_coding_type, _temporal_reference;
 extern _RefImage *_curFrame, *_curTop, *_curBot;
+/* macroblock work area: two 320-byte entries (double-buffered) and the current index */
+typedef struct {
+    u_char *buf;        /* 0x000 */
+    u_char *dct;        /* 0x004 IPU DMA source */
+    int pad08[77];
+    int isSkipped;      /* 0x13c */
+} _MbContEntry;         /* 0x140 */
+typedef struct {
+    _MbContEntry e[2];  /* 0x000 */
+    int cur;            /* 0x280 */
+    int pad284;
+} _MbCont;
+extern _MbCont _mbcont;
+
 extern int _vbv_delay, _full_pel_forward_vector, _forward_f_code, _full_pel_backward_vector, _backward_f_code;
 extern int _f_code[2][2];
 extern int _intra_dc_precision, _top_field_first, _frame_pred_frame_dct, _concealment_motion_vectors;
