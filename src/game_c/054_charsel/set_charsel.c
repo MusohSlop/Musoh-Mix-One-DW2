@@ -71,7 +71,7 @@ void set_charsel(void)
   c64=(u64)t|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
   for(k=0;k<2;k++){
    p0=pk+0x4f0+k*0x70;p1=pk+0x5d0+k*0x70;
-   if(CI(0x7aa8)==2){char *x=p0;p0=p1;p1=x;}
+   if(CI(0x7aa8)==2){p0=pk+0x5d0+k*0x70;p1=pk+0x4f0+k*0x70;}
    U64(p0,0x10)=c64;U64(p0,0x58)=c64;U64(p0,0x40)=c64;U64(p0,0x28)=c64;
    U64(p1,0x10)=0x180404040ULL;U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;
   }
