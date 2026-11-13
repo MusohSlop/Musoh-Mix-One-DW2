@@ -120,7 +120,8 @@ void CheckInvolve(void)
                 set_motion(37, target->motion, 0.0f);
                 ee_vsub_xyzw(delta, own, other);
                 angle = -ee_vu0_atan2(delta[0], delta[2]);
-                IV_WRAP(turn, angle - unit->motion->angle);
+                y = angle - unit->motion->angle;
+                IV_WRAP(turn, y);
                 angle = turn;
                 if (angle > IV_PI / 6.0f) angle = IV_PI / 6.0f;
                 else if (angle < -IV_PI / 6.0f) angle = -IV_PI / 6.0f;
