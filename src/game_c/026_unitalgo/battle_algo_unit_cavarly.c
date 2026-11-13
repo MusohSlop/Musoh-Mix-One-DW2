@@ -51,6 +51,33 @@ static __inline__ void SetDir(Unit *u, float s, float c)
     u->dz = fptosi(c * 127.0f);
 }
 
+static __inline__ int KeyMove(Unit *u)
+{
+    float s, c;
+    Vec probe;
+    int mask, keep;
+
+    keep = 1;
+    u->dx = tmp_key_x;
+    u->dz = tmp_key_y;
+    ee_vu0_sincos(u->angle, &s, &c);
+    if (!u->dx && !u->dz) {
+        SetDir(u, s, c);
+    }
+    mask = u->moveMode == 1 ? 46 : 30;
+    probe.x = u->position.x + s * 100.0f;
+    probe.y = u->position.y;
+    probe.z = u->position.z + c * 100.0f;
+    probe.w = u->position.w;
+    mask &= CollisionDetectUnitLine(&u->position, &probe, 0);
+    if (mask) {
+        u->dx = 0;
+        keep = 0;
+        u->dz = 0;
+    }
+    return keep;
+}
+
 void battle_algo_unit_cavarly(void *group, Unit *u, void *obstacles, Unit *target)
 {
     float delta, wrapped, s, c, angle;
@@ -77,48 +104,13 @@ void battle_algo_unit_cavarly(void *group, Unit *u, void *obstacles, Unit *targe
     if (u->motionId >= 128) {
         if (u->flags & 4) {
             if (sdk_abs(delta) < 1.3962634801864624f) rotate_to_target_cavarly(u, &target->position);
-            else {
-                u->dx = tmp_key_x;
-                u->dz = tmp_key_y;
-                ee_vu0_sincos(u->angle, &s, &c);
-                if (!u->dx && !u->dz) {
-                    SetDir(u, s, c);
-                }
-                mask = u->moveMode == 1 ? 46 : 30;
-                probe.x = u->position.x + s * 100.0f;
-                probe.y = u->position.y;
-                probe.z = u->position.z + c * 100.0f;
-                probe.w = u->position.w;
-                mask &= CollisionDetectUnitLine(&u->position, &probe, 0);
-                if (mask) {
-                    u->dx = 0;
-                    u->dz = 0;
-                }
-            }
+            else KeyMove(u);
             battle_algo_unit_renkei(group, u, target);
         } else if (u->range < 2) battle_algo_unit_renkei(group, u, target);
         return;
     }
     if (u->range < 4 && sdk_abs(delta) > 2.356194496154785f) {
-        keep = 1;
-        u->dx = tmp_key_x;
-        u->dz = tmp_key_y;
-        ee_vu0_sincos(u->angle, &s, &c);
-        if (!u->dx && !u->dz) {
-            SetDir(u, s, c);
-        }
-        mask = u->moveMode == 1 ? 46 : 30;
-        probe.x = u->position.x + s * 100.0f;
-        probe.y = u->position.y;
-        probe.z = u->position.z + c * 100.0f;
-        probe.w = u->position.w;
-        mask &= CollisionDetectUnitLine(&u->position, &probe, 0);
-                if (mask) {
-            u->dx = 0;
-            keep = 0;
-            u->dz = 0;
-        }
-        if (!keep) {
+        if (!KeyMove(u)) {
             ee_vu0_sincos(u->angle + PI_F, &s, &c);
             SetDir(u, s, c);
         }

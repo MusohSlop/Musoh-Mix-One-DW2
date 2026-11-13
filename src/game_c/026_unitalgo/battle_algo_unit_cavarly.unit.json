@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 169,
+ "score": 76,
  "blocker": "s-register swap (u s1 / tp,mask s0 in the original); original copies sin/cos (f23/f22) to f12/f21 before the !dx&&!dz test (extra callee-saved f23); two beq-vs-beql delay fills after check_obstacle_unit / near the end"
 }
