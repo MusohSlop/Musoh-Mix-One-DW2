@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 635,
+ "score": 605,
  "blocker": "draft: charsel packet/colour code layout; sincos loop as inline helper; scheduling"
 }

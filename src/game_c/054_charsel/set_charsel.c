@@ -87,9 +87,9 @@ void set_charsel(void)
   place_chars(csel_buff,cnt);
   for(k=3,p0=pk+0x4f0;k>=0;k--,p0+=0x70){U64(p0,0x58)=0x180404040ULL;U64(p0,0x40)=0x180404040ULL;U64(p0,0x28)=0x180404040ULL;U64(p0,0x10)=0x180404040ULL;}
  }
- o=csel_buff->obj;
- for(i=0;i<28;i++,o++){
+ for(i=0;i<28;i++){
   if(can_use_char[g_csel_char_table[i][0]]){
+   o=&csel_buff->obj[i];
    if(o->model.shown){if(o->model.pos[2]-csel_buff->cam_z>500.0f)ClearDispModel(o->model.disp);}
    else if(o->model.pos[2]-csel_buff->cam_z<=500.0f){GetOriginalWeaponID(o->chara,&w0,&w1);SetDispModelWeapon(o,w0,w1);}
   }
