@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/043_miyalist/getList.bindings.json",
+ "functions": [
+  "0x258790"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 423,
+ "blocker": "loop copies i to a second register and reloads static i after loop; top/end register swap"
+}
