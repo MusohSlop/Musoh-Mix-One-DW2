@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_cpp/082_BaseScene/Create__10CBaseSceness.bindings.json",
+ "functions": [
+  "0x2c78c0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 16,
+ "blocker": "delay slots: original fills the RotateY/RotateX jal slots with the `this` addiu after the div.s; with the ee_div_s asm the scheduler hoists the addiu above it (third divide wants the prefix too, ee_div_s there 93). 991111-01 native `/` matches the whole divide area but differs in s-register numbering (58)"
+}

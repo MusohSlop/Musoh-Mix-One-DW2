@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,7 @@
   "0x327a08"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 8,
- "blocker": "assembler: the original has both 991111a's NOP padding of the noreorder short loop and 2.10-ee-001003-1's ei moved into the jr delay slot; no available assembler does both (2.10 rejects the loop)"
+ "state": "exact",
+ "score": 0,
+ "note": "Matches with reconstructed toolchain profile (2.9-ee-991111-01-swap); see status/toolchain_b.md."
 }

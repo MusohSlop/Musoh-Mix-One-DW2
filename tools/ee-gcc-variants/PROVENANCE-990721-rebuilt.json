@@ -1,0 +1,75 @@
+{
+  "name": "EE GCC 2.9-ee-990721 cc1 and 2.9-ee-991111-01 gas, rebuilt from source (opt-in reconstruction profiles)",
+  "report": "status/toolchain_b.md",
+  "sources": [
+    {
+      "repository": "https://github.com/GirianSeed/ee-gcc (public; Sony/Cygnus GPL source release)",
+      "tag": "src-2.9-ee-990721",
+      "tag_object": "60bb9f5baeaf5dd0c07e0aea1eddcf79f8759165",
+      "commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+      "fetched_with": "git init; git fetch --depth 1 https://github.com/GirianSeed/ee-gcc refs/tags/src-2.9-ee-990721:refs/tags/src-2.9-ee-990721",
+      "version_c": "char *version_string = \"2.9-ee-990721\";",
+      "used_for": "cc1 (and the tree's own bison 1.x to generate c-parse.c)"
+    },
+    {
+      "repository": "https://github.com/GirianSeed/ee-gcc",
+      "tag": "src-2.9-ee-991111-01",
+      "tag_object": "22d7883d65382bad8fb69f8a35142a1257433e8b",
+      "commit": "3d6b34a8b812a350cf0837df78060253b67dd748",
+      "used_for": "gas (bfd, opcodes, libiberty, gas); source of the div.s/sqrt.s/rsqrt.s templates in 02-divs-nopnop.patch"
+    },
+    {
+      "repository": "https://github.com/decomp-meadow/ee-gcc-macos",
+      "commit": "5d7d41618273ee13ea1219c96d724bc5e63cce00",
+      "used_for": "01-host-obstack.patch is the include/obstack.h hunk of its 2.9-ee-991111-01/mac-host.patch (no lvalue casts; same expansion)"
+    }
+  ],
+  "patches": {
+    "tools/ee-gcc-src/patches/01-host-obstack.patch": {"sha256": "bf1852b60b51653b9a3a919b6e086501ea98eca0930ffcf7c98cb199cff09252", "kind": "host build fix only (modern gcc rejects cast-as-lvalue in obstack.h)"},
+    "tools/ee-gcc-src/patches/02-divs-nopnop.patch": {"sha256": "c3a75a813e4c1deda9a9c7b25422420c7806da0ec7fc56e52d2a230c47b5f011", "kind": "codegen: the four SF div.s/sqrt.s/rsqrt.s define_insn templates and length attributes copied verbatim from the 2.9-ee-991111-01 mips.md (\"%(nop\\;nop\\;div.s ...%)\", length 3)"},
+    "tools/ee-gcc-src/patches/03-shortloop-early.patch": {"sha256": "0e983fc026489186e9f38a7abf1061af32626ba2a3bd2d51d9b4b6ae504ee6d5", "kind": "codegen: mips_r5900_lengthen_loops_early + ee_loop_nop (reconstruction of class B; derived from the original binary, not a historical source)"},
+    "tools/ee-gcc-src/patches/11-gas-swap-sync-test.patch": {"sha256": "eef1ac917e07102dbe378ad41f366c8211b1dc1d8260ce492d2949df886d9f60", "kind": "assembler: one character, \"(prev_pinfo && INSN_SYNC)\" -> \"(prev_pinfo & INSN_SYNC)\" in append_insn's branch-swap test (the && made every 2.9-ee gas refuse to swap)"}
+  },
+  "build_host": "Ubuntu 24.04 x86_64, gcc 13.3.0 with gcc-multilib 4:13.2.0-7ubuntu1 / libc6-dev-i386 2.39-0ubuntu8.12; i386 (-m32) static executables, then strip",
+  "host_cc": "gcc -m32 -std=gnu89 -fcommon -w -O1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -fno-pie",
+  "build_commands": [
+    "tools/ee-gcc-src/build_variant.sh <src-2.9-ee-990721 checkout> <out> plain|divs|shortloop   # configure --target=ee --enable-c-cpplib --with-gnu-as --with-gnu-ld, single-tree gas stub (.p2align), make cc1 LDFLAGS='-static -no-pie'",
+    "tools/ee-gcc-src/build_gas.sh <src-2.9-ee-991111-01 checkout> <out> swapfix                 # top-level configure --target=ee (unneeded subdirs removed), make all-gas LDFLAGS='-all-static -no-pie'",
+    "strip -o tools/ee-gcc-variants/<variant>/... <out>/gcc/cc1 (or <out>/obj/gas/as-new)"
+  ],
+  "path_independence": "configure is run with relative source paths, so the stripped executables contain no build-directory path (checked with strings).",
+  "tools": [
+    {
+      "path": "tools/ee-gcc-variants/ee-gcc2.9-990721-divnop/lib/gcc-lib/ee/2.9-ee-990721/cc1",
+      "variant": "divs (01 + 02)",
+      "sha256": "b25eef592df5b9b13009d34263f629cc866d923503edd87b28b110d4e6bd00af",
+      "version_output": "GNU C version 2.9-ee-990721 (ee) compiled by GNU C version 13.3.0.",
+      "selection": "--compiler-version 2.9-ee-990721-divnop"
+    },
+    {
+      "path": "tools/ee-gcc-variants/ee-gcc2.9-990721-shortloop/lib/gcc-lib/ee/2.9-ee-990721/cc1",
+      "variant": "shortloop (01 + 02 + 03)",
+      "sha256": "66fa59e1f1e833135b96244979967bd69347e91c6949e7419674aa0887482304",
+      "selection": "--compiler-version 2.9-ee-990721-shortloop"
+    },
+    {
+      "path": "tools/ee-gcc-variants/ee-gcc2.9-991111-01-swap/ee/bin/as",
+      "variant": "gas swapfix (01 + 11)",
+      "sha256": "763870773ae611bcb60110bc4508078a9bce0c5eeb00a8883d7c4f4b581dbff7",
+      "version_output": "GNU assembler 2.9-ee-991111-01",
+      "selection": "--assembler-version 2.9-ee-991111-01-swap"
+    }
+  ],
+  "not_exposed": [
+    {"path": "tools/ee-gcc-variants/ee-gcc2.9-990721-rebuilt/lib/gcc-lib/ee/2.9-ee-990721/cc1", "variant": "plain (01 only)", "sha256": "eef26505961273ff6b6f3493fa01930fda722a297a94e309457402ed00c0ffeb", "note": "fidelity oracle only: identical .s to the preserved 990721 cc1 on every unit"},
+    {"path": "(not installed) gas plain (01 only)", "note": "fidelity oracle only: identical objects to the preserved 2.9-ee-991111-01 and 2.9-ee-991111a assemblers on 1,306 .s files at -G 0 and -G 8"}
+  ],
+  "verification": [
+    "plain cc1 vs preserved ee-gcc2.9-990721 cc1 (qemu): byte-identical .s (ignoring the .file line) on all 1,304 C units in main that compile (821 exact, 483 nonmatching), whatever their own profile",
+    "divnop cc1 vs plain: .s differs only in units with a native float divide/sqrt; no exact unit changes",
+    "rebuilt gas (01 only) vs preserved 991111-01 and 991111a as: identical objects on 1,306 .s files at -G 8 and -G 0"
+  ],
+  "runtime": "compile.py runs these statically linked i386 executables directly under tools/ee-gcc/qemu-i386 (no bundled loader), after checking the pinned SHA-256.",
+  "historical_original_compiler_confirmed": false,
+  "defaults_changed": false
+}

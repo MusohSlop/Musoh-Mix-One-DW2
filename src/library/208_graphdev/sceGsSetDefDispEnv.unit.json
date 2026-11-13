@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 335,
- "blocker": "first draft: DISPLAY DX computed with a 64-bit daddiu after the dx*magh mult (original), per-branch scheduling/regalloc differs"
+ "score": 299,
+ "blocker": "load/store order: original keeps every lh of sceGsInterMode/sceGsOutMode after the preceding sd to *disp (ours hoists them; -fno-strict-aliasing breaks the lhu CSE instead); per-arm regalloc of w+2559/dy terms. DX as ((u_long)(dx*magh)+636)&0xfff reproduces the daddiu"
 }

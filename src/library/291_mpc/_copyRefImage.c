@@ -9,7 +9,7 @@
    offset modulo 16 than the original mpc.o did. The data words are the original hand-written
    asm's own (PROCESS.md 3: data words inside exact-asm). The trailing `jr $31; nop` is the
    compiler's return. Instruction text from the SLPM_620.05 listing at 0x312628. */
-void _copyRefImage(u_char *dst, short *src)
+void _copyRefImage(u_long128 *dst, u_long128 *src)
 {
 	__asm__ __volatile__("\n\
 	.set noreorder\n\

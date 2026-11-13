@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x3112f0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 1251,
+ "blocker": "first draft from m2c: semantics of the luma/chroma setup written, but the original keeps mvy/nmc/_refBlockp in stack slots (11-arg frame 176) and associates the x sums differently; needs field-by-field rework"
+}

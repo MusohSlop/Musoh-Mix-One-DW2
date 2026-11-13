@@ -398,6 +398,20 @@ def main():
     for addr, (tier, uid) in best.items():
         kind = next(u['kind'] for u in units if u['id'] == uid)
         by_kind[kind]['counted_functions'] += 1
+    # Functions whose counting unit is built with a reconstructed toolchain profile (tools/ee-gcc-src,
+    # status/toolchain_b.md): still byte-identical MATCHes, reported separately so the dependence is visible.
+    RTC = ('2.9-ee-990721-divnop', '2.9-ee-990721-shortloop', '2.9-ee-991111-01-swap')
+    by_id = {u['id']: u for u in units}
+    sizes = {a: int(r['size']) for a, r in inventory.items()}
+    rtc = dict(functions=0, bytes=0, by_profile={})
+    for addr, (tier, uid) in best.items():
+        args = by_id[uid].get('build', {}).get('args', []) or []
+        used = sorted(p for p in RTC if p in args)
+        if used:
+            rtc['functions'] += 1
+            rtc['bytes'] += sizes.get(addr, 0)
+            for p in used:
+                rtc['by_profile'][p] = rtc['by_profile'].get(p, 0) + 1
     now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds')
     progress = dict(
         generated_utc=now,
@@ -412,6 +426,7 @@ def main():
         unexpected_matches=unexpected,
         excluded=[dict(address=hex(k), symbol=(v.get('symbol') if isinstance(v, dict) else None) or inventory.get(k, {}).get('name'),
                        reason=v.get('reason') if isinstance(v, dict) else str(v)) for k, v in sorted(excluded.items())],
+        reconstructed_toolchain=rtc,
         warnings=warnings, seconds=round(time.time() - t0, 1))
     a.status.mkdir(parents=True, exist_ok=True)
     (a.status / 'ledger.json').write_text(json.dumps(dict(generated_utc=now, functions=ledger), indent=1) + '\n')

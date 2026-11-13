@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x306250"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 14,
+ "blocker": "spill: original stores the &voBuf offset pseudo (0x344600) to its stack slot after both the lui and the ori (constant split before reload); ours stores once, shifting the prologue by one insn"
+}

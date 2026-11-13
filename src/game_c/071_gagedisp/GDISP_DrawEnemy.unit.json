@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 643,
- "blocker": "first draft (wave5): statement order / regalloc of the uv+clamp block and the gScreenX sums not yet iterated"
+ "score": 571,
+ "blocker": "scheduling/regalloc: ours hoists the gScreenX/GdEnMaxLenNow loads of sprites 3-6 into the uv block (s2/s3 used); original loads them after the sprite-7 stores",
+ "note": "wave6/big2: uv block rewritten in the GDISP_InitPlayer form (Coord uv[2], set_uv, clamp word) 643->592; sprite3 x1 association 571"
 }

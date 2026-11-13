@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,7 @@
   "0x301fd8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 12,
- "blocker": "assembler-combination gap: only diff left is gas 2.10's swap of the volatile semid lw into the SignalSema jal slot; the function also needs the 991111 family's NOP padding of the noreorder short loop, which 2.10 rejects"
+ "state": "exact",
+ "score": 0,
+ "note": "Matches with reconstructed toolchain profile (2.9-ee-991111-01-swap); see status/toolchain_b.md."
 }

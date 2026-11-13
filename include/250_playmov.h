@@ -4,7 +4,7 @@
    Profile: -G8 (pPlayMovWork, iStrMode), cc 2.9-ee-990721, as 2.9-ee-991111a. */
 #include "254_videodec.h"
 extern int RotateThreadReadyQueue(int);
-extern int initAll(int, int, int, int, int, int, int);
+extern int initAll(int, int, int, unsigned char, int (*)(void), int, int);
 extern int readMpeg(int, VideoDec *, ReadBuf *, int);
 extern void termAll(void);
 extern void kpmSwitchThread(void);
