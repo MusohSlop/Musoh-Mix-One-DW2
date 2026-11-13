@@ -20,10 +20,15 @@ typedef struct SituGroup {
 } SituGroup;
 
 typedef struct SituUnit {
-    unsigned char pad0[0x16], side;
+    unsigned char pad0[8];
+    unsigned char cell_x;           /* 0x08: map cell of the unit */
+    signed char cell_y;             /* 0x09 */
+    unsigned char pada[0xc], side;
     unsigned char pad17[0xf], kind;
     unsigned char pad27, type;
-    unsigned char pad29[0x6b];
+    unsigned char pad29[7];
+    unsigned short kills;           /* 0x30 */
+    unsigned char pad32[0x62];
     float heading;
     unsigned char pad98[0x108];
     SituVector position;
