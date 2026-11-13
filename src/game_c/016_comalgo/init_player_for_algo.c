@@ -26,13 +26,13 @@ extern GroupDef group_def_data[];
 void init_player_for_algo(unsigned char *out)
 {
     float pos[2];
-    pos[0] = group_def_data[maindata.player].x * 100.0f;
-    pos[1] = group_def_data[maindata.player].y * 100.0f;
-    group_def_data[maindata.player].kind = maindata.kind;
-    group_def_data[maindata.player].type = maindata.type;
-    group_def_data[maindata.player].power = maindata.power;
-    group_def_data[maindata.player].flag = 0;
-    group_def_data[maindata.player].state = 0;
+    pos[0] = (group_def_data + maindata.player)->x * 100.0f;
+    pos[1] = (group_def_data + maindata.player)->y * 100.0f;
+    (group_def_data + maindata.player)->kind = maindata.kind;
+    (group_def_data + maindata.player)->type = maindata.type;
+    (group_def_data + maindata.player)->power = maindata.power;
+    (group_def_data + maindata.player)->flag = 0;
+    (group_def_data + maindata.player)->state = 0;
     out[0] = (int)pos[0] / 5000;
     out[1] = (int)pos[1] / 5000;
 }
