@@ -75,10 +75,8 @@ typedef struct BriefingBuf {
     int sel_anim;                   /* 0x6634 */
     int sel;                        /* 0x6638 */
     u8 pad663c[4];
-    union {
-        long long both;
-        struct { int wait, limit; } s;
-    } cnt;                          /* 0x6640 */
+    int wait;                       /* 0x6640 */
+    int limit;                      /* 0x6644 */
     int start;                      /* 0x6648 */
     int page;                       /* 0x664c */
     u8 pad6650[4];
@@ -127,7 +125,9 @@ extern int get_locus_id(BriGroup *group);
 extern int g_get_blink(int frame, int period);
 
 #define SPR_FRAME (*(int *)0x70003ffc)
-#define RGBAQ(r, g, b, a) ((u64)(r) | 0x100000000ULL | ((u64)(b) << 16 | (u64)(g) << 8) | (u64)(a) << 24)
+#define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
+    ((u64)(r) | ((u64)(g) << 8) | ((u64)(b) << 16) | ((u64)(a) << 24) | ((u64)(q) << 32))
+#define RGBAQ(r, g, b, a) SCE_GS_SET_RGBAQ(r, g, b, a, 1)
 #define BLACK 0x100000000ULL
 
 static __inline__ void set_init_data(int *out, short *in, int type)
@@ -244,12 +244,12 @@ void Bri_set(void)
 
     switch (brbuf->stage + (brbuf->stage > 0 && brbuf->mode == 1)) {
     case 1:
-        if (brbuf->cnt.s.wait != 0)
-            brbuf->cnt.s.wait--;
-        if (brbuf->start != 0 && brbuf->cnt.s.wait == 0) {
+        if (brbuf->wait != 0)
+            brbuf->wait--;
+        if (brbuf->start != 0 && brbuf->wait == 0) {
             brbuf->okuri = 2;
             alpha = 128;
-        } else if (brbuf->cnt.both == 0xa00000000LL) {
+        } else if (*(long long *)&brbuf->wait == 0xa00000000LL) {
             brbuf->okuri = 1;
             alpha = 128;
         } else {
@@ -258,7 +258,10 @@ void Bri_set(void)
         }
         spr = &pk->spr[13];
         set_init_data(rect, &bf_sp_data[117], gResV_div);
-        rect[1] += bf_gaiyo_xy[3] * (brbuf->page < 10 ? brbuf->page : 9) / gResV_div;
+        n = brbuf->page;
+        if (n >= 10)
+            n = 9;
+        rect[1] += bf_gaiyo_xy[3] * n / gResV_div;
         rect[3] = rect[1] + 24 / gResV_div;
         brbuf->okuri_x = rect[0];
         brbuf->okuri_y = rect[1] * gResV_div;
