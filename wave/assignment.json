@@ -1,0 +1,1668 @@
+{
+ "wave": "lib",
+ "agent": "L3",
+ "lever": "library matching: establish the library build profile, then match",
+ "tus": [
+  "258_kessound.c",
+  "259_koeiads.c",
+  "287_pack.c",
+  "288_mpeg.c",
+  "289_init.c",
+  "290_defhandler.c",
+  "291_mpc.c",
+  "292_csc.c",
+  "293_bit.c",
+  "294_libipu.c",
+  "295_ipuinit.c"
+ ],
+ "functions": [
+  {
+   "address": "0x30f6a0",
+   "name": "sceMpegDelete",
+   "size": 8,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309518",
+   "name": "kadsSifEndFunc",
+   "size": 12,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f7f0",
+   "name": "sceMpegIsEnd",
+   "size": 12,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f978",
+   "name": "sceMpegDispWidth",
+   "size": 12,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f988",
+   "name": "sceMpegDispHeight",
+   "size": 12,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f998",
+   "name": "sceMpegDispCenterOffX",
+   "size": 12,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f9a8",
+   "name": "sceMpegDispCenterOffY",
+   "size": 12,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f9f8",
+   "name": "_alalcSetDynamic",
+   "size": 12,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30fa08",
+   "name": "_alalcFree",
+   "size": 12,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30fef0",
+   "name": "_initSeqAgain",
+   "size": 12,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310910",
+   "name": "_sequenceScalableExtension",
+   "size": 12,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310920",
+   "name": "_unknown_extension",
+   "size": 12,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310930",
+   "name": "_pictureSpatialScalableExtension",
+   "size": 12,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310940",
+   "name": "_pictureTemporalScalableExtension",
+   "size": 12,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310950",
+   "name": "_defStopDMA",
+   "size": 12,
+   "tu": "290_defhandler.c",
+   "file": "defhandler.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310960",
+   "name": "_defRestartDMA",
+   "size": 12,
+   "tu": "290_defhandler.c",
+   "file": "defhandler.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f800",
+   "name": "sceMpegIsRefBuffEmpty",
+   "size": 16,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f958",
+   "name": "sceMpegResetDefaultPtsGap",
+   "size": 16,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f968",
+   "name": "sceMpegSetImageBuff",
+   "size": 16,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f9b8",
+   "name": "sceSetBrokenLink",
+   "size": 16,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310020",
+   "name": "_ErrMessage",
+   "size": 16,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f7b8",
+   "name": "sceMpegSetDecodeMode",
+   "size": 20,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f940",
+   "name": "sceMpegSetDefaultPtsGap",
+   "size": 20,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f9c8",
+   "name": "sceSetPtm",
+   "size": 20,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f9e0",
+   "name": "_alalcInit",
+   "size": 20,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30fa80",
+   "name": "_alalcRest",
+   "size": 24,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312850",
+   "name": "_dmVector",
+   "size": 28,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3155c0",
+   "name": "_sysbitNext",
+   "size": 28,
+   "tu": "293_bit.c",
+   "file": "bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309800",
+   "name": "koeiAdsFree",
+   "size": 32,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3099f0",
+   "name": "koeiAdsStop",
+   "size": 32,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309a10",
+   "name": "koeiAdsPause",
+   "size": 32,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309a30",
+   "name": "koeiAdsResume",
+   "size": 32,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309b18",
+   "name": "koeiAdsGetTransTime",
+   "size": 32,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309b38",
+   "name": "koeiAdsLock",
+   "size": 32,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309b58",
+   "name": "koeiAdsUnlock",
+   "size": 32,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ebf0",
+   "name": "sceMpegDemuxPss",
+   "size": 32,
+   "tu": "287_pack.c",
+   "file": "pack.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f7d0",
+   "name": "sceMpegGetDecodeMode",
+   "size": 32,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310198",
+   "name": "_RefImageInit",
+   "size": 32,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309bb8",
+   "name": "koeiAdsHostTransTerm",
+   "size": 36,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309c40",
+   "name": "koeiAdsHostTransStart",
+   "size": 36,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309c68",
+   "name": "koeiAdsHostTransStop",
+   "size": 36,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309d88",
+   "name": "koeiAdsStrStop",
+   "size": 36,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309f60",
+   "name": "koeiAdsQueryMemSize",
+   "size": 36,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309f88",
+   "name": "koeiAdsQueryTotalFreeMemSize",
+   "size": 36,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309fb0",
+   "name": "koeiAdsQueryMaxFreeMemSize",
+   "size": 36,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f8a0",
+   "name": "sceMpegAddCallback",
+   "size": 36,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f918",
+   "name": "_dispatchMpegCbNodata",
+   "size": 36,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308810",
+   "name": "kesSndGetRemoteStatus",
+   "size": 40,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309760",
+   "name": "koeiAdsGetRemoteStatus",
+   "size": 40,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309af0",
+   "name": "koeiAdsGetStatus",
+   "size": 40,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312688",
+   "name": "_ipuSetMPEG1",
+   "size": 40,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310030",
+   "name": "_Error1",
+   "size": 44,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3137a8",
+   "name": "_sendIpuCommand",
+   "size": 44,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314cb0",
+   "name": "_markOutput",
+   "size": 44,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315758",
+   "name": "_sysbitPtr",
+   "size": 44,
+   "tu": "293_bit.c",
+   "file": "bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f6a8",
+   "name": "sceMpegAddBs",
+   "size": 48,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3142a0",
+   "name": "_extrainfo",
+   "size": 52,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315588",
+   "name": "_sysbitInit",
+   "size": 52,
+   "tu": "293_bit.c",
+   "file": "bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30fcf8",
+   "name": "_decodeOrSkip",
+   "size": 56,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309b78",
+   "name": "koeiAdsHostTransInit",
+   "size": 60,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309c90",
+   "name": "koeiAdsHostTransGetBufPos",
+   "size": 60,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f810",
+   "name": "sceMpegReset",
+   "size": 60,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f720",
+   "name": "sceMpegGetPictureRAW8",
+   "size": 68,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3156b8",
+   "name": "_sysbitMarker",
+   "size": 68,
+   "tu": "293_bit.c",
+   "file": "bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309cd0",
+   "name": "koeiAdsHostTransNotify",
+   "size": 72,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309f18",
+   "name": "koeiAdsStrWait",
+   "size": 72,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f6d8",
+   "name": "sceMpegGetPicture",
+   "size": 72,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ff68",
+   "name": "_clearOnce",
+   "size": 72,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f450",
+   "name": "sceMpegInit",
+   "size": 76,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315668",
+   "name": "_sysbitGet",
+   "size": 76,
+   "tu": "293_bit.c",
+   "file": "bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308c28",
+   "name": "kesSndHSynSetOutputMode",
+   "size": 80,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308c78",
+   "name": "kesSndHSynAllNoteOff",
+   "size": 80,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308cc8",
+   "name": "kesSndHSynAllSoundOff",
+   "size": 80,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308d18",
+   "name": "kesSndHSynResetAllController",
+   "size": 80,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308fe0",
+   "name": "kesSndMidiStop",
+   "size": 80,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309098",
+   "name": "kesSndMidiGetStat",
+   "size": 80,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309a50",
+   "name": "koeiAdsSetLoop",
+   "size": 80,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309aa0",
+   "name": "koeiAdsSetVolume",
+   "size": 80,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f768",
+   "name": "sceMpegGetPictureRAW8xy",
+   "size": 80,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f850",
+   "name": "sceMpegClearRefBuff",
+   "size": 80,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f8c8",
+   "name": "_dispatchMpegCallback",
+   "size": 80,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310060",
+   "name": "_Error",
+   "size": 84,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315700",
+   "name": "_sysbitJump",
+   "size": 84,
+   "tu": "293_bit.c",
+   "file": "bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313e28",
+   "name": "_sliceB",
+   "size": 88,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308600",
+   "name": "kssmWaitRpcReady",
+   "size": 92,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309528",
+   "name": "kadsWaitRpcReady",
+   "size": 92,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309be0",
+   "name": "koeiAdsHostTransSetInfo",
+   "size": 92,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3125c8",
+   "name": "_copyAddRefImage",
+   "size": 92,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312628",
+   "name": "_copyRefImage",
+   "size": 96,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308bc0",
+   "name": "kesSndHSynSetVolume",
+   "size": 100,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308de8",
+   "name": "kesSndHSynReserveVoice",
+   "size": 100,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308f10",
+   "name": "kesSndMidiSetSynthPort",
+   "size": 100,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308f78",
+   "name": "kesSndMidiPlay",
+   "size": 100,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309030",
+   "name": "kesSndMidiSetVolume",
+   "size": 100,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3094b0",
+   "name": "kesSndSetCdRMode",
+   "size": 100,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309898",
+   "name": "koeiAdsDefCdRMode",
+   "size": 100,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30fa18",
+   "name": "_alalcAlloc",
+   "size": 104,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30fe88",
+   "name": "_sceMpegFlush",
+   "size": 104,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ff00",
+   "name": "_lastFrame",
+   "size": 104,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313dc0",
+   "name": "_nextStartCode",
+   "size": 104,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315970",
+   "name": "sceIpuSync",
+   "size": 104,
+   "tu": "294_libipu.c",
+   "file": "libipu.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309d18",
+   "name": "koeiAdsStrInit",
+   "size": 108,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ee60",
+   "name": "_system_header",
+   "size": 108,
+   "tu": "287_pack.c",
+   "file": "pack.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ffb0",
+   "name": "_clearEach",
+   "size": 112,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3088c0",
+   "name": "kesSndHSynChNoteOff",
+   "size": 116,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308938",
+   "name": "kesSndHSynChVolume",
+   "size": 116,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3089b0",
+   "name": "kesSndHSynChPanpot",
+   "size": 116,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308a28",
+   "name": "kesSndHSynChProgram",
+   "size": 116,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308aa0",
+   "name": "kesSndHSynVoiceTrans",
+   "size": 116,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309788",
+   "name": "koeiAdsAlloc",
+   "size": 116,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309820",
+   "name": "koeiAdsDefChannel",
+   "size": 116,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310898",
+   "name": "_sequenceDisplayExtension",
+   "size": 116,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3118b8",
+   "name": "_rix_000",
+   "size": 116,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314558",
+   "name": "_copyrightExtension",
+   "size": 124,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308d68",
+   "name": "kesSndHSynSetEffectAttr",
+   "size": 128,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308838",
+   "name": "kesSndHSynChNoteOn",
+   "size": 132,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313460",
+   "name": "decode_motion_vector",
+   "size": 136,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3155e0",
+   "name": "_sysbitFlush",
+   "size": 136,
+   "tu": "293_bit.c",
+   "file": "bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3090e8",
+   "name": "kesSndSdProcBatch",
+   "size": 140,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3146a0",
+   "name": "_outputFrame",
+   "size": 140,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309e88",
+   "name": "koeiAdsStrRead",
+   "size": 144,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e690",
+   "name": "_type2id",
+   "size": 144,
+   "tu": "287_pack.c",
+   "file": "pack.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314370",
+   "name": "_groupOfPicturesHeader",
+   "size": 144,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x311930",
+   "name": "_ri0_000",
+   "size": 148,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3137d8",
+   "name": "_waitIpuIdle",
+   "size": 152,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313f80",
+   "name": "_pictureHeader",
+   "size": 152,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3142d8",
+   "name": "_updateTempTackData",
+   "size": 152,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314400",
+   "name": "_quantMatrixExtension",
+   "size": 152,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314a00",
+   "name": "_isOutSizeOK",
+   "size": 152,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309178",
+   "name": "kesSndSdProcBatchEx",
+   "size": 156,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315208",
+   "name": "_ch3dmaCSC",
+   "size": 160,
+   "tu": "292_csc.c",
+   "file": "csc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308b18",
+   "name": "kesSndHSynLoad",
+   "size": 164,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309218",
+   "name": "kesSndProcessBatch",
+   "size": 164,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x311eb0",
+   "name": "_rix_100",
+   "size": 164,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313870",
+   "name": "_waitIpuIdle64",
+   "size": 164,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x311b50",
+   "name": "_rix_010",
+   "size": 172,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x311f58",
+   "name": "_ri0_100",
+   "size": 172,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3106a8",
+   "name": "_setDefaultQM",
+   "size": 180,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3119c8",
+   "name": "_rix_001",
+   "size": 180,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x311c00",
+   "name": "_ri0_010",
+   "size": 184,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308e50",
+   "name": "kesSndHSynGetChStat",
+   "size": 188,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314018",
+   "name": "_extensionAndUserData",
+   "size": 188,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314498",
+   "name": "_pictureDisplayExtension",
+   "size": 192,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312ee0",
+   "name": "_skipMB0",
+   "size": 196,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3145d8",
+   "name": "_decPicture",
+   "size": 196,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315788",
+   "name": "sceIpuStopDMA",
+   "size": 200,
+   "tu": "294_libipu.c",
+   "file": "libipu.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308660",
+   "name": "kssmRemote",
+   "size": 204,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x311a80",
+   "name": "_ri0_001",
+   "size": 204,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3122b8",
+   "name": "_ri0_110",
+   "size": 208,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309db0",
+   "name": "koeiAdsStrStart",
+   "size": 212,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x308730",
+   "name": "kesSndInit",
+   "size": 220,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309680",
+   "name": "koeiAdsInit",
+   "size": 220,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3100b8",
+   "name": "_sendDataToIPU",
+   "size": 220,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3121d8",
+   "name": "_rix_110",
+   "size": 220,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315128",
+   "name": "_doCSC",
+   "size": 220,
+   "tu": "292_csc.c",
+   "file": "csc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3105c8",
+   "name": "_initRefImages",
+   "size": 224,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312008",
+   "name": "_rix_101",
+   "size": 228,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3120f0",
+   "name": "_ri0_101",
+   "size": 228,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309900",
+   "name": "koeiAdsPlay",
+   "size": 236,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313b88",
+   "name": "_flushBuf",
+   "size": 236,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3092c0",
+   "name": "kesSndLoadToMem",
+   "size": 248,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3093b8",
+   "name": "kesSndLoadVoice",
+   "size": 248,
+   "tu": "258_kessound.c",
+   "file": "kessound.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309588",
+   "name": "kadsRemote",
+   "size": 248,
+   "tu": "259_koeiads.c",
+   "file": "../koeiads.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x311cb8",
+   "name": "_rix_011",
+   "size": 248,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3129f0",
+   "name": "_mbAddressIncrement",
+   "size": 248,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313a90",
+   "name": "_peepBit",
+   "size": 248,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ec10",
+   "name": "sceMpegAddStrCallback",
+   "size": 252,
+   "tu": "287_pack.c",
+   "file": "pack.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x311db0",
+   "name": "_ri0_011",
+   "size": 252,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313e80",
+   "name": "_nextHeader",
+   "size": 252,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30fbf0",
+   "name": "_decodeOrSkipFrame",
+   "size": 260,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314e70",
+   "name": "_dispRefImage",
+   "size": 264,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312c00",
+   "name": "_sliceA0",
+   "size": 272,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3101b8",
+   "name": "_sequenceHeader",
+   "size": 276,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3124b0",
+   "name": "_ri0_111",
+   "size": 276,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312ae8",
+   "name": "_pictureData0",
+   "size": 280,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315850",
+   "name": "sceIpuRestartDMA",
+   "size": 284,
+   "tu": "294_libipu.c",
+   "file": "libipu.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312388",
+   "name": "_rix_111",
+   "size": 296,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310760",
+   "name": "_sequenceExtension",
+   "size": 312,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313668",
+   "name": "_motionVector",
+   "size": 316,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313c78",
+   "name": "_nextBit",
+   "size": 328,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315440",
+   "name": "_csc_storeRefImage",
+   "size": 328,
+   "tu": "292_csc.c",
+   "file": "csc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ed10",
+   "name": "_pack_header",
+   "size": 336,
+   "tu": "287_pack.c",
+   "file": "pack.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30fd30",
+   "name": "_decodeOrSkipField",
+   "size": 340,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30fa98",
+   "name": "_getpic",
+   "size": 344,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x313918",
+   "name": "_ipuVdec",
+   "size": 372,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3134e8",
+   "name": "_motionVectors",
+   "size": 380,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312870",
+   "name": "_dualPrimeVector",
+   "size": 384,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314ce0",
+   "name": "_getPtsDtsFlags",
+   "size": 400,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3152a8",
+   "name": "_doCSC2",
+   "size": 404,
+   "tu": "292_csc.c",
+   "file": "csc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x311720",
+   "name": "_doMC",
+   "size": 408,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3126b0",
+   "name": "_waitBdecOut",
+   "size": 416,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314f78",
+   "name": "_dispRefImageField",
+   "size": 428,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3140d8",
+   "name": "_pictureCodingExtension",
+   "size": 452,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312d10",
+   "name": "_slice0",
+   "size": 460,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e720",
+   "name": "_id2type",
+   "size": 508,
+   "tu": "287_pack.c",
+   "file": "pack.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30f4a0",
+   "name": "sceMpegCreate",
+   "size": 508,
+   "tu": "288_mpeg.c",
+   "file": "mpeg.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3159d8",
+   "name": "sceIpuInit",
+   "size": 524,
+   "tu": "295_ipuinit.c",
+   "file": "ipuinit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314a98",
+   "name": "_cpr8",
+   "size": 532,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30e920",
+   "name": "sceMpegDemuxPssRing",
+   "size": 716,
+   "tu": "287_pack.c",
+   "file": "pack.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x314730",
+   "name": "_updateRefImage",
+   "size": 716,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3102d0",
+   "name": "_initSeq",
+   "size": 760,
+   "tu": "289_init.c",
+   "file": "init.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310970",
+   "name": "_motionComp0",
+   "size": 788,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3112f0",
+   "name": "_getRef0",
+   "size": 1072,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x312fa8",
+   "name": "_decMB0",
+   "size": 1208,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30eed0",
+   "name": "_PES_packet",
+   "size": 1404,
+   "tu": "287_pack.c",
+   "file": "pack.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x310c88",
+   "name": "_getAllRefs",
+   "size": 1640,
+   "tu": "291_mpc.c",
+   "file": "mpc.c",
+   "state": "todo"
+  }
+ ]
+}
