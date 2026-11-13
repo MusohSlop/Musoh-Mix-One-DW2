@@ -2,7 +2,7 @@
 
 void scenario_kanto_allies(void)
 {
-    SituGroupInfo *group, *other, *target;
+    SituGroupInfo *group, *other;
     float dx, dz, ex, ez, x;
     int i, found;
 
@@ -30,6 +30,8 @@ void scenario_kanto_allies(void)
         }
     }
     if (!algo_buff.flag[5]) {
+        SituGroupInfo *target;
+
         group = &group_info[1][1];
         if (check_dead_for_leader(group) || check_dead_for_leader(&group_info[0][15])) {
             algo_buff.flag[5] = 1;
@@ -102,6 +104,8 @@ void scenario_kanto_allies(void)
         }
     }
     if (!algo_buff.flag[9]) {
+        SituGroupInfo *target;
+
         group = &group_info[1][12];
         target = &group_info[1][13];
         if (!check_dead_for_leader(group) && !check_dead_for_leader(target)
@@ -171,6 +175,8 @@ void scenario_kanto_allies(void)
         situ_push_message(259, 0, 21, 0, 0);
     }
     if (!algo_buff.flag[14]) {
+        SituGroupInfo *target;
+
         group = &group_info[1][1];
         if (check_dead_for_leader_down(group)) {
             target = &group_info[0][18];
