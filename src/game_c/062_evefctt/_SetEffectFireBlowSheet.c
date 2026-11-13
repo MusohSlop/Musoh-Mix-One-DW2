@@ -1,7 +1,7 @@
 /* big5f: rewritten from the _SetEffectFirePillarSheet layout (per-vertex strip helper). */
 typedef unsigned long long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
-typedef union {u128 value;float element[4];} Vector;
+typedef struct {float element[4];} Vector;
 typedef struct {u64 st;unsigned int rgba;float q;u64 xyz;} Vertex;
 typedef struct {Vertex vertex[4];char tail[48];} Strip;
 typedef struct Sheet {char prefix[64];Strip strip[2];char pad[80];float rotation[3];char pad2[56];unsigned short enabled;char pad3[6];unsigned short mode;char pad4[6];unsigned short frame,start,end,width,x,height,limit;char pad5[78];void(*update)(struct Sheet*);} Sheet;
@@ -18,11 +18,11 @@ static inline void SetStripColor(Sheet *sheet,int k,unsigned int rgba){
 void _SetEffectFireBlowSheet(Vector *position,int mode){
  int i;
  Sheet *sheet;
- u64 texture;
+
  for(i=0;i<10;i++){
-  sheet=getList(0);texture=FIRE1_TEX;if(!sheet)return;
+  sheet=getList(0);if(!sheet)return;
   position->element[1]+=40.0f;
-  set_sheet_obj(sheet,position,960.0f,1240.0f,texture,128);
+  set_sheet_obj(sheet,position,960.0f,1240.0f,FIRE1_TEX,128);
   SetStripColor(sheet,0,0xffffffffU);
   SetStripColor(sheet,1,0xffffffffU);
   SetStripColor(sheet,2,0);

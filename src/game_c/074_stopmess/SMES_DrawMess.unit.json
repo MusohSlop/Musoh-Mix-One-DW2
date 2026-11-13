@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 60,
+ "score": 58,
  "blocker": "regalloc in the font loop (rgb/x+w/zero pseudos get t8/s2/s0 vs s2/t8/t7); base, hide and line blocks byte-exact"
 }

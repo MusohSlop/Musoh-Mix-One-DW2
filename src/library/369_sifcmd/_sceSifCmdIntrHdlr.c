@@ -1,24 +1,28 @@
 #include "369_sifcmd.h"
 #include "ee_macros.h"
 
+/* Draft (nonmatching): hdr is a volatile-qualified header pointer. The original re-reads the
+   packet cid in each branch and keeps lbu+andi for psize, which only volatile accesses give;
+   the receive buffer is written by SIF DMA (IOP), but the qualifier is not ruled on yet. */
+
 int _sceSifCmdIntrHdlr(int ca)
 {
-    sceSifQword pkt[8];
+    sceSifQword pkt[7];
     sceSifQword *src;
-    sceSifCmdHdr *hdr;
+    volatile sceSifCmdHdr *hdr;
     sceSifCmdData *cd;
     CmdDataTable *table;
     int size, n, i, id;
 
-    EE_EI();
     table = &_data_table;
+    EE_EI();
     hdr = (sceSifCmdHdr *)table->pbuf;
     size = hdr->psize;
     if (size == 0)
         return 0;
     n = (size + 15) / 16;
-    hdr->psize = 0;
     src = (sceSifQword *)hdr;
+    hdr->psize = 0;
     for (i = 0; i < n; i++)
         pkt[i] = src[i];
     isceSifSetDChain();

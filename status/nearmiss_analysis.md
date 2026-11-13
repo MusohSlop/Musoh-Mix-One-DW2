@@ -106,3 +106,95 @@ suggestion v0 because the value is returned (PutErr).
 - **local-alloc:** a dying parameter as the first operand gives the result that hard register. The result can
   only land in v0 through a return-value copy suggestion. If the binary leaves the value in v0, return it
   (PutErr).
+
+# NM2 (wave 6, second near-miss analyst)
+
+Scope: the units NM1 left "not analysed deeper" plus NM1's open items with a named next step. Same method
+(`-dp -dS -dR -fsched-verbose-6`, plus `-dr -ds -dG -dL -dc -dl -dg`, then the decision code in haifa-sched.c,
+loop.c, gcse.c, alias.c, c-common.c, global.c). `_sceSifSendCmd` was already exact on main (skipped).
+
+## Result
+
+| address | symbol | unit | tier | lever |
+|---|---|---|---|---|
+| 0x260998 | LoadBankData | src/game_c/045_msnd/LoadBankData.c | exact | if/else form of `index` (then-arm ends in a jump during sched2) |
+| 0x2b85b8 | get_replaydata1 | src/game_c/068_stgclear/get_replaydata1.c | exact | `count++` position (gcse PRE insertion order) |
+| 0x2ac4e8 | ExecFogStageParam | src/game_c/061_eveffect/ExecFogStageParam.c | exact | per-case stores + `case 4:` falling into `default:` |
+| 0x2b10e0 | _SetEffectFireBlowSheet | src/game_c/062_evefctt/_SetEffectFireBlowSheet.c | exact | `Vector` as struct, not union (alias set) |
+
+Header-only fixes found (verified in scratch, need root):
+- **sceCdReadIOPm** (include/248_eecdvd.h): `CdReadData.buf/intr/pos` as `unsigned int` (u_int RPC words). The
+  lbn store then aliases the buf/intr/pos stores and gets 13 sched2 dependents (beats `addiu s0`, 12). Scratch:
+  sceCdReadIOPm AND sceCdRead both MATCH (casts optional; without casts gcc only warns).
+- **062_evefctt** (include/062_evefctt.h): `Vector` as `struct {float element[4];}`. Changes nothing for the
+  3 units that include it (0/86/42 before and after); matches what _SetEffectFireBlowSheet needs.
+- **read_event_motion** (include/056_eventini.h): the EventMotion field at 0x0c typed `char *` (it is `Motion.attacks` in the 024_ddinit/025_dispunit view of gEventMotion). The ofs load then has no anti-dependence on the `m->flag = 0` store. Scratch: read_event_motion MATCH, release_event_motion still MATCH, init_event_motion unchanged (64).
+  025_dispunit/024_ddinit `Motion` view of the same object).
+
+## New per-class findings
+
+1. **Live-out values get +1 priority only when the block ends in a jump (sched2).** A then-arm that falls through
+   gives its live-out results priority 1 (leaf), so a store (leaf priority 2 = its cost) wins. Writing the same
+   logic as `if (c) {...} else x = y;` makes the then-arm end in `b join` during sched2 (ties go to LUID). dbr later
+   steals the one-insn else arm into the branch delay slot and threads the jump away, so the layout is the same as
+   the original's fall-through (LoadBankData).
+2. **gcse PRE insertions are emitted in expression-index order.** Late-UID insns at a block end (`PRE: redundant
+   insn ... reaching reg is N` in the .gcse dump) are inserted by `pre_insert` in hash-table index order, and the
+   index is the expression's first occurrence in the insn stream. The statement that first computes an expression
+   decides where its PRE copy goes in every insertion block (get_replaydata1: `count+1` must first appear after
+   `matrices[index]`).
+3. **Per-case stores + fall-through cases recreate cross-jumped switch layouts.** jump2 merges identical tails only
+   (`swc1; b`), so cases that differ in anything else before the store stay separate. A `case K: x = 1;`
+   that falls into `default:` gives the original's "default/case K both jump to the shared store" layout. dbr
+   threads `b default` into `b store` (ExecFogStageParam).
+4. **Alias sets, corrected:** c_get_alias_set returns 0 only for bitfields, aggregate types and any access whose
+   COMPONENT_REF path goes through a **union**. A plain struct field has its field type's set (so NM1's "struct
+   access = 0" holds only for unions/aggregates). A union-typed vector (`union {u128; float[4]}`) therefore conflicts
+   with every load in sched2 (unknown bases after reload): it adds anti-dependences that win dependent-count ties.
+5. **Dependent count also counts output dependences between stores of the same alias set.** Making RPC-struct
+   fields `u_int` instead of pointers gave the first store 3 more dependents (sceCdReadIOPm).
+6. **sched1 weights come from REG_DEAD notes in the pre-scheduling order** (find_pre_sched_live, before any
+   reordering). The .sched dump shows notes recomputed for the new order, so read the .combine dump to see which
+   insn really had the death. For call arguments, expand emits the hard-reg loads in argument order (a0, a1, a2,
+   f12, a3). The last load from a shared base pointer has weight 0 and moves first (Init__8CScene05).
+7. **Epilogue restore order is decided by the class rule.** `ld s0` is anti-dependent on the last s0-based store
+   (class 2) and loses to `ld ra`/`ld s1` (class 3). It can go first only if ra/s1 are class 1, i.e. true-dependent on that
+   store. `fixed_scalar_and_varying_struct_p` separates frame slots from MEM_IN_STRUCT stores, so they never are
+   for `this->field` stores (_GLOBAL_$I$s_flagDefs: open).
+8. **combine picks DImode shifts after a label.** `(zero_extract (reg:QI) 1 4)` re-expanded in an arm entered by a
+   label (combine has no last-set info there) becomes `lshiftrt:DI (subreg:DI QI)` = dsrl. In the fall-through arm
+   it stays SI. This is the SetUpDownMobj per-arm blocker. Polarity, `!= 0`, `& 0x10` and int/u8 locals do not fix it.
+9. **Loop reversal (check_dbra_loop) happens in the rerun loop pass.** Pass 1 strength-reduces the givs, so in
+   pass 2 the counter has `giv_count == 0` and `no_use_except_counting` holds, and the loop is reversed even with calls.
+   To keep an up-counting signed `slti` loop, pass 2 must still see a giv or use of i, or a non-LT compare
+   (DispShadow: open).
+10. **gcse/loop giv increment order** is the reverse of discovery order of the *representative* givs.
+    combine_givs ties go to giv_number, i.e. the later of two equal DEST_ADDR givs becomes the representative
+    (CalcLineMinMax: the point load happens twice because of float* aliasing, so its representative is the
+    second load. Open).
+
+## Per unit
+
+| unit | score | diverging pass and decision | status |
+|---|---:|---|---|
+| LoadBankData | 2 -> **0** | sched2: `sw menuLoadVoice` (leaf prio 2) beat `addiu a0,v1,3` (leaf prio 1) | **MATCH**: `if (bank==3){voice=rand()%3; menuLoadVoice=voice; index=bank+voice;} else index=bank;` |
+| get_replaydata1 | 2 -> **0** | gcse PRE: `count+1` (expr 100) inserted before `index<<6` (expr 120) at the k-loop preheader | **MATCH**: `count++` after g_set_objMatrix |
+| ExecFogStageParam | 2 -> **0** | sched2 join block: lhu fog->time (long chain) beat swc1 fog->target | **MATCH**: per-case `fog->target=` and `case 4: active=1;` falling into `default:` |
+| _SetEffectFireBlowSheet | 4 -> **0** | sched2: `ld FIRE1_TEX` had an anti-dep on the union-typed position store (3 deps vs 2) | **MATCH**: `typedef struct {float element[4];} Vector;`, FIRE1_TEX passed directly |
+| sceCdReadIOPm | 2 | sched2 t=2: `addiu s0` (12 deps) beat `sw lbn` (10) | header fix above (scratch MATCH, also sceCdRead) |
+| read_event_motion | 2 | NM1: lw ofs has 5 deps through the anti-dep on `m->flag = 0` (int/int) | header: offset 0x0c is `char *attacks` in the Motion view (025_dispunit/024_ddinit); a pointer type would remove the anti-dep. **scratch MATCH** with `char *flag` (release_event_motion stays exact, init_event_motion unchanged 64) |
+| set_main_graph | 2 | sched2 t=65: `sb gbCrtBCol_R` (class 3) beats `sw gbCrtOnFlag` (class 2, output-dep on the volatile sd gClearColor) | With gClearColor+gbCrtOnFlag volatile, the original order sd,sw,sb,sb,sb is unreachable unless R/G/B also depend on the sd (volatile). Without either volatile, sw moves above sd (2). Blocked by the volatile rules |
+| _GLOBAL_$I$s_flagDefs | 2 | sched2 epilogue: class rule (finding 7) | open; needs the last s0 store to be non-MEM_IN_STRUCT |
+| Init__8CScene05 | 4 | sched1 weight: REG_DEAD of `&info` on the a2 (weather) load (finding 6); sched2 then follows LUIDs | open: the original needs sched1 LUIDs a0 < a2 < a1, which no single death placement gives |
+| CalcLineMinMax | 4 | loop: giv increment order (finding 10) | open; `p > max` / pointer local forms 9 |
+| DispShadow | 4 | loop pass 2 reverses the signed counter (finding 9) | open |
+| force_move_base | 4 | sched2 t=4: `addiu v1,lo(map_info)` (4 deps) beats `lwc1 p->x` (2 deps; deps across the fptosi call are flushed) | open |
+| OnHandleVSync__Fi | 4 | expand/combine: `(u16)(x>>13)&1` folds the &1 after the andi 0xffff; int-proto + `(u16)(...&1)` folds the 0xffff away (7); bitfield struct gives lbu (12) | open; the original keeps andi 1 then an unfolded andi 0xffff |
+| UpdateCobj | 4 | dbr moves lw count into the beq slot (ours); the original fills it from the fall-through | open |
+| ExecEvFireSmokeShipOne | 5 | cse: the inlined pack_color tree is already `(g<<8|b<<16)|(a<<24|255)` at .cse (255 pairs with alpha); 16 operand orders and macro forms 5-83 | open |
+| mark_field2 | 5 | local-alloc: z+500 (2 refs, short life) is allocated before 1.0 (3 refs, life 11) and gets f0 | open; 12 statement orders 5-14 |
+| _request_end | 5 | global-alloc: client (87) and func (88) global; 87 allocated first gets v0; a0 needs a preference that `a0 = mem(c+32)` does not give (set_preference strips one level only) | open |
+| init_stage_fog | 2 | NM1: `li a0,3` LUID before the first store | all 720 orders of the 6 stores: best 2, none 0 (not an order problem) |
+| SetUpDownMobj | 2 | per-arm stores fix sched2; combine dsrl in the label arm (finding 8) | open |
+| Link* family | 2 | NM1 analysis stands (head local -> v0) | not re-attempted |
+| Update__9CHorseObj | 2 | NM1: same class as result_refrection | not re-attempted |

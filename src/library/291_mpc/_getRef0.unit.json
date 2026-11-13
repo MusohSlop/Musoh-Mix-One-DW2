@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1251,
- "blocker": "first draft from m2c: semantics of the luma/chroma setup written, but the original keeps mvy/nmc/_refBlockp in stack slots (11-arg frame 176) and associates the x sums differently; needs field-by-field rework"
+ "score": 861,
+ "blocker": "rewritten in orig statement order (inverted count tests give the cross-jumped then-blocks; fy/cfy locals); remaining: original spills 7 pseudos (row,mvy,blk,mcidx,idx,n,flagsc at 0..24(sp), frame 176) where ours spills 4 (frame 160), plus tx reassociation (orig adds by+bx first) and end-store order"
 }

@@ -15,7 +15,6 @@
   "0x30e238"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 63,
- "blocker": "regalloc/scheduling around the 6-byte align copy loop: original keeps &buffer in s0 from entry (port in s2) and stores buffer[1..2] through it; ours materialises &buffer late and swaps s1/s2"
+ "state": "exact",
+ "score": 0
 }

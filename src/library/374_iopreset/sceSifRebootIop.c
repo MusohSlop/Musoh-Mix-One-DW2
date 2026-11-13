@@ -1,21 +1,15 @@
 #include "374_iopreset.h"
 
-static __inline__ int _strlen(const char *s)
-{
-    const char *p = s;
-
-    while (*p)
-        p++;
-    return p - s;
-}
-
-int sceSifRebootIop(const char *arg)
+int sceSifRebootIop(const char *p)
 {
     char param[80];
     const char *s = "rom0:UDNL ";
+    const char *arg = p;
     char *q;
 
-    if ((unsigned int)(_strlen(arg) + 11) > 80) {
+    while (*p)
+        p++;
+    if ((unsigned int)(p + 11 - arg) > 80) {
         printf("too long parameter '%s'\n", arg);
         return 0;
     }

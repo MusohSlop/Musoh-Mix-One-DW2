@@ -23,13 +23,14 @@ void OpenCobjectFile(int stage)
     record = (CobjRecord *)(data + 16);
     i = 0;
     if (count > 0) do {
+        number = record->number;
         polygons = record->count;
         id = record->id;
         flags = record->flags;
         type = record->type;
         kind = record->kind;
-        number = record->number;
         subtype = record->subtype;
+        pos = record->position;
         c = NewCobject(subtype);
         if (c == 0)
             goto fail;
@@ -38,10 +39,6 @@ void OpenCobjectFile(int stage)
         c->flags = flags;
         c->id = id;
         c->state = 0;
-        c->kind = kind;
-        c->subtype = subtype;
-        c->number = number;
-        pos = record->position;
         c->position[0] = pos[0];
         c->position[1] = pos[1];
         c->position[2] = pos[2];
@@ -51,6 +48,9 @@ void OpenCobjectFile(int stage)
         c->rotation[1] = rot[1];
         c->rotation[2] = rot[2];
         c->rotation[3] = 1.0f;
+        c->kind = kind;
+        c->number = number;
+        c->subtype = subtype;
         record = SetCobjPoly(c, record + 1);
         if (record == 0) {
             free(data);

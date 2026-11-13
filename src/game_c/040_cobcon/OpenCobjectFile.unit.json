@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 102,
+ "score": 49,
  "note": "first draft (m2c + cleanup, 4 iterations): control flow matches; the original keeps i/count/id/number in stack slots and walks position/rotation through record+12/+24 pointers, so register allocation and the field-store order differ",
- "blocker": "w6/big5f: goto fail/done layout, separate failure ifs, pos/rot pointers; remaining: original keeps record->position pointer in s5 across NewCobject and spills number/subtype (ours spills id); i/count stack slots swapped"
+ "blocker": "w6/big5g: pos taken before NewCobject, number read first, kind/number/subtype stored after the float copies (char stores alias the float loads); remaining: global-alloc keeps subtype (refs 6: load, a0 arg, store) in s8 and spills kind, the original spills number+subtype and keeps kind"
 }
