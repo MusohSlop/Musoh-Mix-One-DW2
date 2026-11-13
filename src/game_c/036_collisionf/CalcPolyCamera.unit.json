@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 45,
- "note": "wave6/big2b: divnop profile with native / (was ee_div_s); wave6/big2c: shared zero local for the kind-5 bound tests, block-local vertex per branch 84->45"
+ "score": 35,
+ "note": "wave6/big2b: divnop profile with native / (was ee_div_s); wave6/big2c: shared zero local for the kind-5 bound tests, block-local vertex per branch 84->45; wave6/big2d: copies from polygon->vertex, vertex local after 45->35",
+ "blocker": "sched/regalloc: original loads vertex once (v1) after &minimum; ours reloads after the asm copy"
 }
