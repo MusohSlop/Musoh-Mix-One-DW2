@@ -2,11 +2,14 @@
 
 void sceGsSetHalfOffset(sceGsDrawEnv1 *draw, short centerx, short centery, short halfoff)
 {
-	long ofx = (long)centerx - ((draw->scissor1.SCAX1 + 1) >> 1);
 	long ofy = (long)centery - ((draw->scissor1.SCAY1 + 1) >> 1);
+	long ofx = (long)centerx - ((draw->scissor1.SCAX1 + 1) >> 1);
+	u_long y = ofy << 4;
+	u_long x = ofx << 4;
 
 	if (halfoff)
-		draw->xyoffset1 = (ofx << 4) | (((ofy << 4) + 8) << 32);
+		y = (y + 8) << 32;
 	else
-		draw->xyoffset1 = (ofx << 4) | ((ofy << 4) << 32);
+		y <<= 32;
+	draw->xyoffset1 = x | y;
 }
