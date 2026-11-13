@@ -10,7 +10,7 @@ void init_vertex_anim(void*context){
  if(!Stg_vanip)return;
  count=Stg_vanip->count;entry=Stg_vanip->items;
  for(i=0;i<count;i++,entry++){
-  Animation*a;int j,nparts;Part*part;unsigned int*vertices;
+  Animation*a;int j;Part*part;unsigned int*vertices;
   *entry+=(unsigned)Stg_vanip;a=(Animation*)*entry;
   a->data+=(unsigned)a;
   a->vertices+=*entry;
@@ -22,12 +22,12 @@ void init_vertex_anim(void*context){
    a->speed=0.34f;a->height=12.0f;a->spread=4.78f;a->current=0.0f;a->step=step;
   }
   a->phase=0.0f;init_object_packet((Part*)a->data,a->parts,context);
-  nparts=a->parts;part=(Part*)a->data;vertices=(unsigned int*)a->vertices;
-  for(j=0;j<nparts;j++){
+  part=(Part*)a->data;vertices=(unsigned int*)a->vertices;
+  for(j=0;j<a->parts;j++){
    int k,nchunks=part->chunks,partwords=part->qwords;Chunk*chunk=(Chunk*)(part+1);
    for(k=0;k<nchunks;k++){
-    int m,chunkwords=chunk->qwords;
-    for(m=0;m<chunk->vertices;m++){*vertices+=(unsigned)part;vertices++;}
+    int m,n=chunk->vertices,chunkwords=chunk->qwords;
+    for(m=0;m<n;m++){*vertices+=(unsigned)part;vertices++;}
     chunk=(Chunk*)((unsigned)chunk+chunkwords*16);
    }
    part=(Part*)((unsigned)part+partwords*16+16);
