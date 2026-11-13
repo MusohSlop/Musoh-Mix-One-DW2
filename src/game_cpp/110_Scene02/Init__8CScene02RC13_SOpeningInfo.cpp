@@ -60,14 +60,14 @@ extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening)
  locus=0;
  w=GetWeaponID__Fii(info.leader[0],2);opp=GetOppositeWeapon__Fi(w);type=GetWeaponType__Fii(w,0);
  switch(type){
- case 2:
-  SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],_13CSceneManager$m_motionArray[20]);
-  a=s->actors[0];Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[21],Bone(a));
-  a->weapon[1].visible=false;a->weapon[1].active=false;pat=2;break;
  case 0:case 1:
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],_13CSceneManager$m_motionArray[24]);
   a=s->actors[0];Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[25],Bone(a));
-  a->weapon[1].visible=false;a->weapon[1].active=false;pat=0;break;
+  a->weapon[1].Show(false);pat=0;break;
+ case 2:
+  SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],_13CSceneManager$m_motionArray[20]);
+  a=s->actors[0];Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[21],Bone(a));
+  a->weapon[1].Show(false);pat=2;break;
  case 3:{
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],_13CSceneManager$m_motionArray[28]);
   a=s->actors[0];int bone=25,bone2=16;bool small=a->model->data->bones<33;if(small)bone=18;if(!small)bone2=23;
@@ -80,17 +80,17 @@ extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening)
  locus=Locus(locus,w,&s->actors[0]->weapon[1]);
  w=GetWeaponID__Fii(info.leader[1],2);opp=GetOppositeWeapon__Fi(w);type=GetWeaponType__Fii(w,0);
  switch(type){
- case 2:
-  SetMotion__13CBaseModelObjP11CMotionData(s->actors[1],_13CSceneManager$m_motionArray[22]);
-  a=s->actors[1];Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[23],Bone(a));
-  a->weapon[1].visible=false;a->weapon[1].active=false;
-  switch(pat){case 0:_nPairPatern=3;break;case 3:_nPairPatern=6;break;case 2:_nPairPatern=0;break;}
-  break;
  case 0:case 1:
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[1],_13CSceneManager$m_motionArray[26]);
   a=s->actors[1];Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[27],Bone(a));
-  a->weapon[1].visible=false;a->weapon[1].active=false;
+  a->weapon[1].Show(false);
   switch(pat){case 0:_nPairPatern=4;break;case 2:_nPairPatern=1;break;case 3:_nPairPatern=7;break;}
+  break;
+ case 2:
+  SetMotion__13CBaseModelObjP11CMotionData(s->actors[1],_13CSceneManager$m_motionArray[22]);
+  a=s->actors[1];Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[23],Bone(a));
+  a->weapon[1].Show(false);
+  switch(pat){case 0:_nPairPatern=3;break;case 3:_nPairPatern=6;break;case 2:_nPairPatern=0;break;}
   break;
  case 3:{
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[1],_13CSceneManager$m_motionArray[31]);
