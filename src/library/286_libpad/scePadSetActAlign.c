@@ -2,18 +2,21 @@
 
 int scePadSetActAlign(int port, int slot, const unsigned char *data)
 {
+    unsigned int *b = buffer;
+    unsigned char *d;
     int i;
 
-    buffer[0] = 0x80000107;
-    buffer[1] = port;
-    buffer[2] = slot;
+    b[0] = 0x80000107;
+    b[1] = port;
+    b[2] = slot;
+    d = (unsigned char *)&b[3];
     for (i = 0; i < 6; i++)
-        ((unsigned char *)&buffer[3])[i] = data[i];
-    if (sceSifCallRpc(&padsif[0], 1, 0, buffer, 128, buffer, 128, 0, 0) < 0) {
+        d[i] = data[i];
+    if (sceSifCallRpc(&padsif[0], 1, 0, b, 128, b, 128, 0, 0) < 0) {
         kprintf("PadSetActAlign: rpc error\n");
         return 0;
     }
-    if (buffer[5] == 1)
+    if (b[5] == 1)
         scePadSetReqState(port, slot, 2);
-    return buffer[5];
+    return b[5];
 }
