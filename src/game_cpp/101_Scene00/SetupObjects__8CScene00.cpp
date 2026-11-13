@@ -124,8 +124,10 @@ void CScene00::SetupObjects()
         CModelData *model = CSceneManager::m_modelArray[i <= 6 ? 53 : 54];
 
         if (model) {
-            Trace("[HORSE %d] TexID = %d\n", i, model->info->texture);
-            CHorseObj *horse = new CHorseObj(model, model->info->texture);
+            SModelInfo *modelInfo = model->info;
+
+            Trace("[HORSE %d] TexID = %d\n", i, modelInfo->texture);
+            CHorseObj *horse = new CHorseObj(model, modelInfo->texture);
             m_horseArray.Add(horse);
             CSceneManager::m_objArray.Add(horse);
         } else
@@ -145,10 +147,7 @@ void CScene00::SetupObjects()
         else {
             switch (type) {
             case 1: case 2: case 3: case 4: case 5:
-                if (i == special)
-                    model = CSceneManager::m_modelArray[30];
-                else
-                    model = CSceneManager::m_modelArray[28 + rand() % 2];
+                model = CSceneManager::m_modelArray[i == special ? 30 : 28 + rand() % 2];
                 break;
             case 6: case 7:
                 if (i == 4)
@@ -163,7 +162,8 @@ void CScene00::SetupObjects()
         }
 
         if (model) {
-            CHumanObj *soldier = new CHumanObj(model, CSceneManager::m_modelArray[31], model->info->texture);
+            SModelInfo *modelInfo = model->info;
+            CHumanObj *soldier = new CHumanObj(model, CSceneManager::m_modelArray[31], modelInfo->texture);
             if (!soldier) {
                 Trace("(CBaseScene::Create) Cannot create soldier object.\n");
                 return;
