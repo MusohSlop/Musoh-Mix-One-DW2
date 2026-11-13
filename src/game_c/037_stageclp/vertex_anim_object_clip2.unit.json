@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "exact",
  "score": 0,
- "note": "wave6/big7: global-direct stage_push_link + 990721 profile reproduces the gcse reaching copy"
+ "note": "wave6/big7: global-direct stage_push_link + 990721 profile reproduces the gcse reaching copy wave6/big7b: uses STAGE_PUSH_LINK (EE_VU0_LOAD_WC_MATRICES statement macro); MATCH unchanged."
 }

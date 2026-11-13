@@ -6,7 +6,6 @@ extern StgTexInfo StgTLBgTexInfo;
 extern StgTexInfo StgTLFontTexInfo[2];
 extern u64 game_gulTexData[];
 extern int g_bSoftReset;
-extern u64 pad_tr;
 extern void change_gulbufdata(int);
 extern void STGTL_ReadData(int);
 extern void STGTL_MoveDraw(int);

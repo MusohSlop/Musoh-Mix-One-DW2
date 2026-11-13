@@ -1,11 +1,16 @@
 #!/bin/sh
-# Build one EE cc1 variant (relative source paths, so the stripped cc1 does not depend on OUT_DIR) from the GirianSeed/ee-gcc src-2.9-ee-990721 tree.
-# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT   (VARIANT: plain | divs | shortloop)
+# Build one EE cc1 (and optionally cc1plus) variant from the GirianSeed/ee-gcc src-2.9-ee-990721 tree.
+# Relative source paths keep build paths out of the stripped executables; only the 20-byte
+# .note.gnu.build-id still depends on OUT_DIR (the pinned ones were built with OUT_DIR
+# /home/user/dw2/toolchain-src/final2/<variant>). Compare other builds after
+# objcopy --remove-section=.note.gnu.build-id.
+# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT [TARGETS]   (VARIANT: plain | divs | shortloop)
+#   TARGETS   space-separated frontends to build (default "cc1"; "cc1 cc1plus" adds the C++ frontend)
 #   SRC_TREE  pristine checkout of tag src-2.9-ee-990721 (commit 0c1831e73679ff6f19bcd5e20d0cc320137f8579)
 #   OUT_DIR   scratch build directory (created; must not exist)
 # Patches are taken from ./patches next to this script.
 set -eu
-SRC=$(cd "$1" && pwd); OUT=$2; VARIANT=$3
+SRC=$(cd "$1" && pwd); OUT=$2; VARIANT=$3; TARGETS=${4:-cc1}
 PATCHES=$(cd "$(dirname "$0")/patches" && pwd)
 mkdir "$OUT"; OUT=$(cd "$OUT" && pwd)
 cp -a "$SRC" "$OUT/src"; rm -rf "$OUT/src/.git"
@@ -13,6 +18,8 @@ find "$OUT/src" -name configure -o -name config.guess -o -name config.sub -o -na
      -o -name move-if-change -o -name mkinstalldirs | xargs chmod +x
 cd "$OUT/src"
 patch -p1 < "$PATCHES/01-host-obstack.patch"
+# cc1plus only (cp/rtti.c): give build_x_typeid's uninitialized "nonnull" the nonzero value the original build read.
+patch -p1 < "$PATCHES/04-host-typeid-nonnull.patch"
 case $VARIANT in
   plain) ;;
   divs) patch -p1 < "$PATCHES/02-divs-nopnop.patch" ;;
@@ -38,5 +45,5 @@ mkdir "$OUT/gas" && touch "$OUT/gas/Makefile"
 mkdir "$OUT/gcc" && cd "$OUT/gcc"
 CC="$HOSTCC" ../src/gcc/configure --host=i686-pc-linux-gnu --build=i686-pc-linux-gnu \
     --target=ee --enable-c-cpplib --with-gnu-as --with-gnu-ld > configure.log 2>&1
-make -j2 BISON="$OUT/bison/run-bison" LDFLAGS="-static -no-pie" cc1 > make.log 2>&1
-file cc1; sha256sum cc1
+make -j2 BISON="$OUT/bison/run-bison" LDFLAGS="-static -no-pie" $TARGETS > make.log 2>&1
+for t in $TARGETS; do file $t; sha256sum $t; done

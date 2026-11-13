@@ -1,0 +1,13 @@
+--- a/gcc/cp/rtti.c
++++ b/gcc/cp/rtti.c
+@@ -252,7 +252,9 @@
+ {
+   tree cond = NULL_TREE;
+   tree type = TREE_TYPE (tinfo_fn_type);
+-  int nonnull;
++  /* HOST: never initialized in the source; the original i386 build (GNU C 2.7.2.3)
++     always read a nonzero stack value here, so no null-pointer guard is built.  */
++  int nonnull = 1;
+ 
+   if (TYPE_SIZE (type_info_type_node) == NULL_TREE)
+     {

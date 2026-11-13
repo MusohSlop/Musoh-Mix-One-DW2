@@ -921,6 +921,30 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
             : "memory"); \
     }
 
+/* ==========================================================================================
+ * wave 6 big7 (stageclp.c requests from big7; same documentation standard as wave 4/5).
+ * ========================================================================================== */
+
+/* EE_VU0_LOAD_WC_MATRICES(m1, m2) (statement macro): the statement form of
+   ee_vu0_load_wc_matrices above (same asm text, operands and clobber): VF1..VF4 = m1 rows,
+   VF5..VF8 = m2 rows. Bases are compiler-allocated "r" operands.
+   Models: lqc2 vf1,0(m1) ; lqc2 vf2,16(m1) ; lqc2 vf3,32(m1) ; lqc2 vf4,48(m1) ;
+           lqc2 vf5,0(m2) ; lqc2 vf6,16(m2) ; lqc2 vf7,32(m2) ; lqc2 vf8,48(m2)
+   Why a statement form: GCC 2.9 cross-jumping compares ASM_OPERANDS including their source
+   line (see EE_VSUB_XYZW below), so the two draw-list flushes of general_object_clip2 that
+   both expand the inline function are merged into one copy; the original keeps both.
+   Evidence: general_object_clip2 0x252350 holds two complete copies of the flush
+   (0x252504 and 0x252960, bases a0/v1, each after its own `jal draw_stage_by_link_base`),
+   same VF registers and order as the 6 occurrences listed for the inline form; with the inline
+   form the two are merged (general_object_clip2 189, 56 with this macro).
+   Proved by: vertex_anim_object_clip2 0x253738 (byte-identical through STAGE_PUSH_LINK in
+   include/037_stageclp.h). */
+#define EE_VU0_LOAD_WC_MATRICES(m1, m2) \
+    __asm__ volatile( \
+        "lqc2 vf1, 0(%0)\n\tlqc2 vf2, 16(%0)\n\tlqc2 vf3, 32(%0)\n\tlqc2 vf4, 48(%0)\n\t" \
+        "lqc2 vf5, 0(%1)\n\tlqc2 vf6, 16(%1)\n\tlqc2 vf7, 32(%1)\n\tlqc2 vf8, 48(%1)" \
+        : : "r"(m1), "r"(m2) : "memory")
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -1075,6 +1099,7 @@ unsigned int ee_probe_mfc0_status(void) { unsigned int s; EE_MFC0_STATUS(s); ret
 void ee_probe_vcallmsr_vi27(void) { EE_VCALLMSR_VI27(); }
 void ee_probe_sqc2_vf0_vf31(void *p) { EE_SQC2_VF0_VF31(p); }
 unsigned int ee_probe_cfc2_vi_poll(void) { unsigned int v; EE_CFC2_VI_POLL(v, 29); return v; }
+void ee_probe_vu0_load_wc_matrices_stmt(const void *a, const void *b) { EE_VU0_LOAD_WC_MATRICES(a, b); }
 void ee_probe_vu0_normal_pipe_init(void) { EE_VU0_NORMAL_PIPE_INIT(); }
 void ee_probe_vu0_normal_pipe_step(void *o, const void *a, const void *b, const void *c, const void *d) { EE_VU0_NORMAL_PIPE_STEP(o, a, b, c, d); }
 void ee_probe_vu0_normal_pipe_drain(void *o) { EE_VU0_NORMAL_PIPE_DRAIN(o); }

@@ -19,9 +19,9 @@ void init_comalgo(void){
  unit_group=memalign(16,774880);
  algo_buff.f13=0;algo_buff.f3=0;algo_buff.f2=0;algo_buff.scenario=scenario_data[maindata.stage];algo_buff.f12=0;algo_buff.f4=0;algo_buff.f14=0;
  algo_buff.bgm=NowBgmVolumGet();env_sound_set(1);
- {u8*p=&algo_buff.states[43];for(i=43;i>=0;i--)*p--=0;}
- read_data();default_data_revision();set_player_num();srand(*(unsigned*)0x10000800);init_map_info();
- {Unit*u=unit_group;for(i=144;i>=0;i--,u++){u->index=255;u->enabled=1;}}
+ {u8*p=&algo_buff.states[43];for(side=43;side>=0;side--)*p--=0;}
+ read_data();default_data_revision();set_player_num();srand(*(volatile unsigned*)0x10000800);init_map_info();
+ {Unit*u=unit_group;int k;for(k=144;k>=0;k--,u++){u->index=255;u->enabled=1;}}
  init_maindata_for_algo();maindata.player=&unit_group[144];init_player_for_algo(playerPoint);
  g=&group_info[0][0];d=&group_def_data[0][0];
  for(side=0;side<2;side++){
@@ -44,19 +44,18 @@ void init_comalgo(void){
     else if((d->dest>>4)==g->from[0]&&(d->dest&15)==g->from[1])g->wait=1;else g->wait=0;
     if(d->type!=3&&d->target==maindata.playerIndex)d->target=0;
     if(!g->units||d->behavior==1||d->behavior==2||d->behavior==4)g->inactive=1;
-    else g->inactive=(field_wall_data[g->from[0]*2+1][g->from[1]*2+1]&4)?1:0;
+    else if(field_wall_data[g->from[0]*2+1][g->from[1]*2+1]&4)g->inactive=1;else g->inactive=0;
    }
    if(d->leader==i){g->army=army;init_army_data(side,army,i);army++;}
   }
  }
- maindata.army[0][11].leader=maindata.playerIndex;
- for(i=0;i<200;i++){maindata.army[0][11].modes[i]=0;maindata.army[0][11].members[i]=0;}
- maindata.army[0][11].initial=360000;maindata.army[0][11].unknown=0;
+ {Army*a;int k;maindata.army[0][11].leader=maindata.playerIndex;a=&maindata.army[0][11];
+ for(k=0;k<200;k++){a->modes[k]=0;a->members[k]=0;}
+ a->initial=360000;a->unknown=0;}
  g=&group_info[0][0];
  for(side=0;side<2;side++)for(i=254;i>=0;i--,g++){
   Group*leader=&group_info[side][g->def->leader];
-  if(leader->def->leader==g->def->leader)g->army=leader->army;
-  else g->army=get_army_id(side,leader->def->leader);
+  g->army=leader->def->leader==g->def->leader?leader->army:get_army_id(side,leader->def->leader);
   maindata.army[side][g->army].hp+=g->current;
   maindata.army[side][g->army].count++;
  }

@@ -108,9 +108,8 @@ extern "C" void Init__8CScene06RC13_SOpeningInfo(Scene206 *s, const OpeningInfo2
         spr->id = table[rand() % 3];
         break;
     }
-    spr->enabled = 1;
-
     s->actor = _10CBaseScene$m_leaderArray[info.leader];
+    spr->enabled = 1;
     s->actor->Visible(true);
     s->actor->SetActive(true);
     s->actor->ResetCloth();

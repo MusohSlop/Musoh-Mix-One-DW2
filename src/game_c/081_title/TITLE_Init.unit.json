@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 124,
- "blocker": "gcse PRE hoists outer i+1 (costs an s-reg, so the fade &TitleBgTexInfo is not hoisted to s8); x1 operand order (gScreenX+24)+u"
+ "blocker": "gcse PRE (lcm.c block LCM, latein==delayin bug) hoists outer i+1 to the loop top whenever the outer-top block and inner loop are transparent for i and no downstream block is 'isolated' (TDSP_InitNum, original, hoists the same way). It stays at the latch only if (a) i is set in the outer top / inner loop, (b) a later i+1 computation is reachable with no guard or intervening self-loop (stgclear2_init), or (c) the function's last block has no exit edge (ends in a tail call). Here the i-- clear loop (self-loop) kills (b); 081 needs gcse (CrystalDecide/Draw/InOut fail with -fno-gcse). See wave/w6-big6 report."
 }

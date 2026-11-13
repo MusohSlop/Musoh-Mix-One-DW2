@@ -6,12 +6,12 @@ struct MotionHeader10{char pad0[28];int frames;};
 struct ModelData10{ModelHeader10*data;};
 struct MotionData10{MotionHeader10*data;};
 struct Motion10{MotionData10*data;int first,end,current;};
-struct BaseObj10{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}};
+struct BaseObj10{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}void SetDraw(bool b){draw=b;}};
 struct Actor10:BaseObj10{char pad2[128];Actor10*parent;int bone;Motion10 motion;char pad3[28];ModelData10*model;int pad4;int active;char pad5[32];
  void Attach(Actor10*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData10*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};
 struct Cloth10{char pad[0x80b0];int reset;};
 struct Human10:Actor10{Motion10 secondary;Actor10 weapon[2];int pad6;Cloth10*cloth[4];int count;
- void ResetCloth(){int n=count;if(n>0){Cloth10**p=cloth;do{(*p++)->reset=1;}while(--n);}}};
+ void ResetCloth(){int n=count;for(int i=0;i<n;i++)cloth[i]->reset=1;}};
 extern MotionData10 *_13CSceneManager$m_motionArray[515];
 extern ModelData10 *_13CSceneManager$m_modelArray[515];
 extern char _10CBaseScene$m_clothArray[16396];
@@ -21,7 +21,7 @@ extern "C" void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int,voi
 #define MDL(n) _13CSceneManager$m_modelArray[n]
 static __inline__ Actor10*Shown(Actor10*r){if(!r->visible)r=0;return r;}
 static __inline__ bool IsSmall(Human10*a){return a->model->data->bones<33;}
-static __inline__ void HideL(Human10*owner){Actor10*w=&owner->weapon[1];w->Visible(false);w->SetActive(false);}
+static __inline__ void HideL(Human10*owner){Actor10*w=&owner->weapon[1];w->SetActive(false);w->Visible(false);}
 static __inline__ void AttachR(Human10*owner,ModelData10*model,MotionData10*motion,int bone){
  if(model){Actor10*w=&owner->weapon[0];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
  else{Actor10*w=&owner->weapon[0];w->SetActive(false);w->Visible(false);w->Detach();}
@@ -35,7 +35,7 @@ static __inline__ void Single(Human10*a,ModelData10*model,MotionData10*motion){
 }
 static __inline__ void Left(Human10*a,ModelData10*model,MotionData10*motion){
  int bone=IsSmall(a)?16:23;
- Actor10*r=&a->weapon[0];r->Detach();r->SetActive(false);r->Visible(false);
+ Actor10*r=&a->weapon[0];r->Detach();r->Visible(false);r->SetActive(false);
  AttachL(a,model,motion,bone);
 }
 static __inline__ void Dual(Human10*a,ModelData10*mr,ModelData10*ml,MotionData10*wr,MotionData10*wl){
@@ -82,7 +82,7 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
   s->actors[i]=_10CBaseScene$m_leaderArray[info.leader[i]];
   s->actors[i]->Visible(i==0);s->actors[i]->SetActive(i==0);
   s->actors[i]->ResetCloth();
-  s->actors[i]->draw=1;
+  s->actors[i]->SetDraw(true);
  }
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(23,_10CBaseScene$m_clothArray);
  if(info.leader[0]==13){
@@ -98,7 +98,7 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
    break;
   }
  }
- s->actors[0]->draw=1;
+ s->actors[0]->SetDraw(true);
  if(info.leader[1]==13){
   LEFT(1,313,317)
  }else{
@@ -112,7 +112,7 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
    break;
   }
  }
- s->actors[1]->draw=1;
+ s->actors[1]->SetDraw(true);
  opp=GetOppositeWeapon__Fi(w[2]);
  switch(info.leader[2]){
  case 5:SINGLE(2,268,286)break;
@@ -134,7 +134,7 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
  case 0:case 14:SINGLE(2,284,306)break;
  case 3:case 17:SINGLE(2,285,307)break;
  }
- s->actors[2]->draw=1;
+ s->actors[2]->SetDraw(true);
  SetParallelLight__13CSceneManager(s);
  SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,10);
  {float rot=0;if(!opening.skip){int r=rand()%9;rot=-g_fPI+(float)r*ee_div_s(g_fPI,9.0f);}
@@ -145,8 +145,8 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
    Pot*p=GetPotPosition__2SRv();CMatrix m;
    Unit__7CMatrix(&m);RotateX__7CMatrixf(&m,g_fPI);RotateY__7CMatrixf(&m,GetPotRotate__2SRv());
    for(i=0;i<n;i++){
-    float v[4] __attribute__((aligned(16)));memset(v,0,16);
-    v[3]=1.0f;v[0]=p[i].pos[0];v[1]=p[i].pos[1];v[2]=p[i].pos[2];
+    float*pos=p[i].pos;float v[4] __attribute__((aligned(16)));memset(v,0,16);
+    v[3]=1.0f;v[0]=pos[0];v[1]=pos[1];v[2]=pos[2];
     sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;
     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);
    }

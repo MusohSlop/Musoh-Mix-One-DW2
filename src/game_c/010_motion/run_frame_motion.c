@@ -39,7 +39,7 @@ void run_frame_motion(int *motion, FrameMotionModel *model, unsigned int first, 
                     } while (*p <= frame);
                 }
                 key = (float *)data + n;
-                t = ee_div_s(frame - prev, key[0] - prev);
+                t = ((frame - prev) / (key[0] - prev));
                 t2 = t * t;
                 value = t2 * t * key[1] + t2 * key[2] + t * key[3] + key[4];
             }

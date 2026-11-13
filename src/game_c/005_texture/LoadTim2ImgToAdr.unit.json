@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -16,5 +17,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 448
+ "score": 331,
+ "blocker": "file profile -fno-gcse (005_texture)"
 }

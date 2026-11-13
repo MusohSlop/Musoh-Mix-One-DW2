@@ -19,14 +19,18 @@ EXTRA_ASSEMBLERS = {
     '2.10-ee-001003-1': ('ee-gcc2.96', 'b8cfdb6ecb6931642914020f92a62e653378f57230eed4895f69afa050d47b5e'),
 }
 
-# Frontends rebuilt from source (opt-in): static i386 cc1 built from GirianSeed/ee-gcc tag
+# Frontends rebuilt from source (opt-in): static i386 cc1 and cc1plus built from GirianSeed/ee-gcc tag
 # src-2.9-ee-990721 plus the patches listed in tools/ee-gcc-variants/PROVENANCE-990721-rebuilt.json.
-# Variant directory and the SHA-256 the executable must have (checked before every use).
+# Variant directory and, per frontend, the SHA-256 the executable must have (checked before every use).
 REBUILT_FRONTENDS = {
     # 990721 code generation; div.s/sqrt.s/rsqrt.s carry the 991111-01 "nop; nop" prefix.
-    '2.9-ee-990721-divnop': ('ee-gcc2.9-990721-divnop', 'b25eef592df5b9b13009d34263f629cc866d923503edd87b28b110d4e6bd00af'),
+    '2.9-ee-990721-divnop': ('ee-gcc2.9-990721-divnop', {
+        'cc1': 'b25eef592df5b9b13009d34263f629cc866d923503edd87b28b110d4e6bd00af',
+        'cc1plus': '9e95295a9fa9b6aab8bdf172cce0b5afbf3ad1f9f1e2d9f5c848c607a7a32fa3'}),
     # As -divnop, plus R5900 short-loop padding before sched1 (status/toolchain_b.md, class B).
-    '2.9-ee-990721-shortloop': ('ee-gcc2.9-990721-shortloop', '66fa59e1f1e833135b96244979967bd69347e91c6949e7419674aa0887482304'),
+    '2.9-ee-990721-shortloop': ('ee-gcc2.9-990721-shortloop', {
+        'cc1': '66fa59e1f1e833135b96244979967bd69347e91c6949e7419674aa0887482304',
+        'cc1plus': '5675451933a52e975cc59286d4ad5b46eaee455f2cae1b741cc9833f31aae000'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag
@@ -158,9 +162,8 @@ def main():
             # The Windows frontend writes text-mode CRLF; keep the same lines with LF.
             assembly.write_bytes(assembly.read_bytes().replace(b'\r\n', b'\n'))
         elif args.compiler_version in REBUILT_FRONTENDS:
-            if args.language != 'c':
-                raise SystemExit('rebuilt frontend %s is C only' % args.compiler_version)
-            variant, digest = REBUILT_FRONTENDS[args.compiler_version]
+            variant, digests = REBUILT_FRONTENDS[args.compiler_version]
+            digest = digests[frontend]
             executable = root.parent/'ee-gcc-variants'/variant/'lib/gcc-lib/ee/2.9-ee-990721'/frontend
             if hashlib.sha256(executable.read_bytes()).hexdigest() != digest:
                 raise SystemExit('frontend %s does not have its pinned SHA-256' % executable)

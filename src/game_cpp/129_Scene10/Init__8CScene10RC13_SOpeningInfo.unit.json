@@ -20,7 +20,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 564,
- "blocker": "first leader loop: ours strength-reduces the three index givs (original keeps i*4, hoists actors base), which shifts this/info/actors into other s-regs everywhere; ee_div_s scheduling vs native div.s; pot loop pointer/counter regs",
+ "score": 497,
+ "blocker": "outer leader loop: original keeps i unreduced (i*4 index givs, actors base spilled) while ours strength-reduces; spill/regalloc; ee_div_s vs neg.s order",
  "note": "wave6/big5: C++ rewrite after 110_Scene02 layout; 990721+as991111a (short-loop signature A) with -fno-gcse (per-block lui of m_motionArray); 4355 -> 591."
 }

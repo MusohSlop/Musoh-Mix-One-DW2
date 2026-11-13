@@ -50,20 +50,19 @@ void CClothObj::CalcNormalVector()
     unsigned int i, k;
 
     dummy.Unit();
-    const CClothData *data = m_data;
     CVector *ring[4] = { &dummy, &dummy, &dummy, &dummy };
+    unsigned int n = m_data->Count();
     EE_VU0_NORMAL_PIPE_INIT();
     k = 0;
-    for (i = 0; i < data->Count(); i++) {
+    for (i = 0; i < n; i++) {
         CVector *p0, *p1, *p2, *p3;
         int q0, q1, q2, q3;
-        if (data->FixedNormal(i))
+        if (m_data->FixedNormal(i))
             continue;
-        const SClothQuad &q = data->m_quads[i];
-        q0 = q.v[0];
-        q1 = q.v[1];
-        q2 = q.v[2];
-        q3 = q.v[3];
+        q0 = m_data->m_quads[i].v[0];
+        q1 = m_data->m_quads[i].v[1];
+        q2 = m_data->m_quads[i].v[2];
+        q3 = m_data->m_quads[i].v[3];
         if (q0 != -1) {
             p0 = &m_pos[q0];
             if (q1 != -1)

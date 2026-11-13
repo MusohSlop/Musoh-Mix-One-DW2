@@ -18,7 +18,6 @@
   "0x2d97a8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 68,
- "blocker": "regalloc: s/i get s1/s2 (orig s2/s1); soldier-horse motion index arithmetic folded differently"
+ "state": "exact",
+ "score": 0
 }
