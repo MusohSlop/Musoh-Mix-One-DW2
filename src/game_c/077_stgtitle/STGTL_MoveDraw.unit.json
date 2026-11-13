@@ -16,6 +16,6 @@
  "functions": [
   "0x2c3c50"
  ],
- "score": 271,
+ "score": 188,
  "blocker": "rewrite: scheduling of the bg branch and font range tails"
 }

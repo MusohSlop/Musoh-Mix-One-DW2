@@ -41,13 +41,14 @@ void STGTL_MoveDraw(int t)
     StgSprtPkt *spr = (StgSprtPkt *)&pkt->bg;
     StgTexInfo *d = &StgTLBgTexInfo;
     int r[4];
-    int a, delta;
+    int a, delta, k;
 
     if (t >= 0 && t < 256) {
         a = 128;
     } else if (t >= 256 && t < 288) {
-        delta = (t - 256) * 2;
-        a = (32 - (t - 256)) * 4;
+        k = t - 256;
+        delta = k * 2;
+        a = (32 - k) * 4;
         r[0] = d->u + delta;
         r[0] = d->u + delta;
         r[1] = d->v + delta;
@@ -84,8 +85,9 @@ void STGTL_MoveDraw(int t)
         r[2] = d->x + d->width;
         r[3] = d->y + d->height;
     } else if (t >= 256 && t < 288) {
-        delta = (t - 256) * 5;
-        a = (32 - (t - 256)) * 4;
+        k = t - 256;
+        delta = k * 5;
+        a = (32 - k) * 4;
         r[0] = d->x - delta;
         r[1] = d->y - delta;
         r[2] = d->x + delta + d->width;
@@ -112,8 +114,9 @@ void STGTL_MoveDraw(int t)
         r[2] = d->x + d->width;
         r[3] = d->y + d->height;
     } else if (t >= 256 && t < 288) {
-        delta = (t - 256) * 5;
-        a = (32 - (t - 256)) * 4;
+        k = t - 256;
+        delta = k * 5;
+        a = (32 - k) * 4;
         r[0] = d->x - delta;
         r[1] = d->y;
         r[2] = d->x + delta + d->width;
