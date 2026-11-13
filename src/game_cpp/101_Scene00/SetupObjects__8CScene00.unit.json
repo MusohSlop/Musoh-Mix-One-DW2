@@ -5,17 +5,20 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/101_Scene00/SetupObjects__8CScene00.bindings.json",
  "functions": [
   "0x2d10f8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 7092,
- "blocker": "raw m2c draft compiled as C (placeholder for C++ method; literal mangled symbol)"
+ "score": 2272,
+ "blocker": "C++ rewrite (wave6 big1c) from the inline ModelObj/HumanObj constructors; not yet iterated region by region"
 }

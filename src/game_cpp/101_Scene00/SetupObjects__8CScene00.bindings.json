@@ -1,0 +1,12 @@
+{
+ "sections": {
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 53792
+  },
+  ".rodata.model2ftx": {
+   "section": ".rodata",
+   "offset": 54552
+  }
+ }
+}

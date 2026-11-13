@@ -23,6 +23,27 @@ public:
 
     virtual ~CHumanObj();
     CHumanObj(CModelData *body, CModelData *weapon, int material);
+    void AttachCloth(CClothObj *cloth);
 };
+
+/* The constructor is inline in HumanObj.h (Scene00 SetupObjects inlines it); the out-of-line
+   backup copy (0x2ed390) is built by defining DW2_HUMANOBJ_CTOR_LINKAGE empty. */
+#ifndef DW2_HUMANOBJ_CTOR_LINKAGE
+#define DW2_HUMANOBJ_CTOR_LINKAGE inline
+#endif
+DW2_HUMANOBJ_CTOR_LINKAGE CHumanObj::CHumanObj(CModelData *body, CModelData *weapon, int material)
+    : CLightModelObj(body, 0, material), rightWeapon(weapon, 0), leftWeapon(weapon, 0)
+{
+    field3d0 = 0;
+    rightWeapon.SetActive(false);
+    rightWeapon.SetVisible(false);
+    leftWeapon.SetActive(false);
+    leftWeapon.SetVisible(false);
+    rightWeapon.GetMatrix().Unit();
+    leftWeapon.GetMatrix().Unit();
+    for (int i = 0; i < 4; i++)
+        cloth[i] = 0;
+    clothNum = 0;
+}
 
 #endif
