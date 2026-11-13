@@ -15,7 +15,6 @@
   "0x29fa08"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 34,
- "note": "wave3/c1: our compilers emit sibling calls (j KPutsFade / j KPutsPlconClear) where the original keeps jal with a 16-byte frame; no cc1 flag disables it (-O1 70)"
+ "state": "exact",
+ "score": 0
 }

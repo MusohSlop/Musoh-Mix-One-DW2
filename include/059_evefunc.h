@@ -210,7 +210,7 @@ void kSndWrapBGMstop(void);
 void event_flag_on(int id);
 void event_flag_off(void);
 void _EventMoveShipUnit(void);
-void KPutsPlconClear(int id);
+int KPutsPlconClear(int id);
 void init_sight_stage_range(void);
 void SetCameraZAng(float angle);
 void init_splash_ship_table(int mode);
