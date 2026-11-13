@@ -779,6 +779,9 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
  * loop.c refuses to do across a memory clobber (CalcNormalVector score 157 with it, 150 without,
  * the difference being exactly those two hoisted loads). The asm stays volatile, so it is never
  * deleted or reordered against the other asm statements of the loop.
+ * ROOT REVIEW: PROVISIONAL. The instruction text of each block matches the original byte-for-byte,
+ * but no function using these macros is byte-identical yet (CalcNormalVector 150, regalloc), so
+ * "Proved by" below means "modelled from". Units using them cannot count until one matches.
  * ========================================================================================== */
 
 /* EE_VU0_NORMAL_PIPE_INIT (statement macro): clear the pipeline's output register.
