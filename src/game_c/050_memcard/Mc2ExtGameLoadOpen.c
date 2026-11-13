@@ -36,7 +36,7 @@ int Mc2ExtGameLoadOpen(int step)
                 card->retries = 0;
                 Mc2Data.state++;
                 if (CardResult(card) >= 0) {
-                    Mc2Data.handle = PlainResult();
+                    Mc2Data.handle = HandleResult();
                 } else {
                     Mc2Data.handle = -1;
                 }
