@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 9999
+ "score": 1147,
+ "blocker": "regalloc in the six packet loops: original keeps it+1 in s8 with it in a3 (ours: it in s8), inner-loop giv/counter numbering; structure otherwise matches"
 }
