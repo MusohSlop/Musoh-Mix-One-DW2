@@ -5,56 +5,10 @@
  "tus": [
   "026_unitalgo.c",
   "016_comalgo.c",
-  "047_option.c",
   "079_crystal.c",
-  "045_msnd.c",
-  "030_gobcon.c",
-  "040_cobcon.c",
   "019_stage2.c"
  ],
  "functions": [
-  {
-   "address": "0x247870",
-   "name": "LinkGobj",
-   "size": 52,
-   "state": "todo",
-   "tu": "030_gobcon.c"
-  },
-  {
-   "address": "0x2479d8",
-   "name": "LinkPobj",
-   "size": 52,
-   "state": "todo",
-   "tu": "030_gobcon.c"
-  },
-  {
-   "address": "0x247a48",
-   "name": "LinkSobj",
-   "size": 52,
-   "state": "todo",
-   "tu": "030_gobcon.c"
-  },
-  {
-   "address": "0x254e80",
-   "name": "LinkCobj",
-   "size": 52,
-   "state": "todo",
-   "tu": "040_cobcon.c"
-  },
-  {
-   "address": "0x247a80",
-   "name": "SetPobjAddr",
-   "size": 152,
-   "state": "todo",
-   "tu": "030_gobcon.c"
-  },
-  {
-   "address": "0x254f98",
-   "name": "SetCobj2MobjConnect",
-   "size": 196,
-   "state": "todo",
-   "tu": "040_cobcon.c"
-  },
   {
    "address": "0x218ad0",
    "name": "change_map_info_status",
@@ -75,34 +29,6 @@
    "size": 244,
    "state": "todo",
    "tu": "016_comalgo.c"
-  },
-  {
-   "address": "0x27f458",
-   "name": "OptionScreenAdjustLoop",
-   "size": 264,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x262918",
-   "name": "msSeAllOff",
-   "size": 268,
-   "state": "todo",
-   "tu": "045_msnd.c"
-  },
-  {
-   "address": "0x27c4c8",
-   "name": "OptionEditMessagePut",
-   "size": 276,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27a760",
-   "name": "OptionOcInit",
-   "size": 280,
-   "state": "todo",
-   "tu": "047_option.c"
   },
   {
    "address": "0x21cbd0",
@@ -126,13 +52,6 @@
    "tu": "016_comalgo.c"
   },
   {
-   "address": "0x280510",
-   "name": "OptionOpEdExtKaoFade",
-   "size": 332,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
    "address": "0x217d50",
    "name": "check_wall",
    "size": 336,
@@ -140,116 +59,11 @@
    "tu": "016_comalgo.c"
   },
   {
-   "address": "0x282c38",
-   "name": "OptionOpEdLoop",
-   "size": 336,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x2812d0",
-   "name": "OptionEditPlayStart",
-   "size": 340,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27b418",
-   "name": "OptionGcXYGet",
-   "size": 352,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27ca68",
-   "name": "OptionEditInputSub1",
-   "size": 352,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x276df8",
-   "name": "Ls5MakeRGB",
-   "size": 356,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27c5e0",
-   "name": "OptionEditAnimeSub",
-   "size": 356,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x278de0",
-   "name": "OCommandMsgSetPosMcps2",
-   "size": 364,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27b2a8",
-   "name": "OptionAdviceOnOff",
-   "size": 364,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
    "address": "0x232128",
    "name": "rotate_force",
    "size": 372,
    "state": "todo",
    "tu": "026_unitalgo.c"
-  },
-  {
-   "address": "0x278f50",
-   "name": "OCommandMsgSetPos",
-   "size": 372,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27d328",
-   "name": "OptionEditLoop",
-   "size": 376,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x280388",
-   "name": "OptionOpEdSelKaoPut",
-   "size": 388,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x2614d0",
-   "name": "msVoiceOn3D",
-   "size": 404,
-   "state": "todo",
-   "tu": "045_msnd.c"
-  },
-  {
-   "address": "0x2835f8",
-   "name": "OptionLoop",
-   "size": 404,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x278360",
-   "name": "OptionAnimeCommandMove",
-   "size": 412,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27b578",
-   "name": "OptionCsr1Put",
-   "size": 412,
-   "state": "todo",
-   "tu": "047_option.c"
   },
   {
    "address": "0x21c6c0",
@@ -264,13 +78,6 @@
    "size": 436,
    "state": "nonmatching",
    "tu": "026_unitalgo.c"
-  },
-  {
-   "address": "0x27fc20",
-   "name": "OptionPlayStart",
-   "size": 436,
-   "state": "todo",
-   "tu": "047_option.c"
   },
   {
    "address": "0x2353b0",
@@ -329,53 +136,11 @@
    "tu": "079_crystal.c"
   },
   {
-   "address": "0x27b9e8",
-   "name": "OptionCsr23FreePut",
-   "size": 532,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
    "address": "0x233600",
    "name": "check_obstacle_unit",
    "size": 560,
    "state": "todo",
    "tu": "026_unitalgo.c"
-  },
-  {
-   "address": "0x254080",
-   "name": "OpenCobjectFile",
-   "size": 560,
-   "state": "todo",
-   "tu": "040_cobcon.c"
-  },
-  {
-   "address": "0x2790c8",
-   "name": "OCommandKageMake",
-   "size": 564,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x254840",
-   "name": "UpdateCobj",
-   "size": 568,
-   "state": "nonmatching",
-   "tu": "040_cobcon.c"
-  },
-  {
-   "address": "0x276560",
-   "name": "OMakeMsgVifgt",
-   "size": 576,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x2545f8",
-   "name": "SetBoundingBox",
-   "size": 580,
-   "state": "todo",
-   "tu": "040_cobcon.c"
   },
   {
    "address": "0x217ea0",
@@ -390,13 +155,6 @@
    "size": 600,
    "state": "todo",
    "tu": "016_comalgo.c"
-  },
-  {
-   "address": "0x261668",
-   "name": "msSeOn3DEnv",
-   "size": 600,
-   "state": "nonmatching",
-   "tu": "045_msnd.c"
   },
   {
    "address": "0x233f50",
@@ -434,53 +192,11 @@
    "tu": "026_unitalgo.c"
   },
   {
-   "address": "0x278930",
-   "name": "OptionSetAnimeCommandFade",
-   "size": 700,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27b718",
-   "name": "OptionCsr23Put",
-   "size": 720,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
    "address": "0x226490",
    "name": "anim_move_vertex_main",
    "size": 724,
    "state": "nonmatching",
    "tu": "019_stage2.c"
-  },
-  {
-   "address": "0x278658",
-   "name": "OCommandMsgSetAnime",
-   "size": 724,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x276b20",
-   "name": "Ls5Make",
-   "size": 728,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27e6b0",
-   "name": "OptionRecordsLoop",
-   "size": 728,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27dd78",
-   "name": "OptionRecordEnd",
-   "size": 736,
-   "state": "todo",
-   "tu": "047_option.c"
   },
   {
    "address": "0x21a840",
@@ -509,69 +225,6 @@
    "size": 792,
    "state": "nonmatching",
    "tu": "026_unitalgo.c"
-  },
-  {
-   "address": "0x2542e0",
-   "name": "SetCobjPoly",
-   "size": 792,
-   "state": "todo",
-   "tu": "040_cobcon.c"
-  },
-  {
-   "address": "0x27a440",
-   "name": "OptionCommandChenger",
-   "size": 796,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27c748",
-   "name": "OptionEditAnime",
-   "size": 796,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27fe30",
-   "name": "OptionOpEdInitAnime",
-   "size": 800,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x278028",
-   "name": "OptionAnimeCommandTSMove",
-   "size": 820,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27da38",
-   "name": "OptionRecordsInit",
-   "size": 828,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27bd90",
-   "name": "OptionEditInit",
-   "size": 844,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27c0e0",
-   "name": "OptionEditEnd",
-   "size": 868,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x280f58",
-   "name": "OptionOpEdKaoChg",
-   "size": 888,
-   "state": "todo",
-   "tu": "047_option.c"
   },
   {
    "address": "0x233830",
@@ -616,13 +269,6 @@
    "tu": "016_comalgo.c"
   },
   {
-   "address": "0x260398",
-   "name": "InitSnd",
-   "size": 956,
-   "state": "todo",
-   "tu": "045_msnd.c"
-  },
-  {
    "address": "0x21fdb8",
    "name": "result_refrection",
    "size": 960,
@@ -630,74 +276,11 @@
    "tu": "016_comalgo.c"
   },
   {
-   "address": "0x27ee18",
-   "name": "OptionScreenAdjustEnd",
-   "size": 1008,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
    "address": "0x219c00",
    "name": "can_put_block",
    "size": 1064,
    "state": "todo",
    "tu": "016_comalgo.c"
-  },
-  {
-   "address": "0x260998",
-   "name": "LoadBankData",
-   "size": 1080,
-   "state": "todo",
-   "tu": "045_msnd.c"
-  },
-  {
-   "address": "0x27cee0",
-   "name": "OptionEditInput",
-   "size": 1092,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x281428",
-   "name": "OptionEditPlayLoop",
-   "size": 1112,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x277a30",
-   "name": "OptionAnimeBackElastic",
-   "size": 1152,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27e988",
-   "name": "OptionScreenAdjustInit",
-   "size": 1164,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x2827a0",
-   "name": "OptionOpEdEnd",
-   "size": 1176,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27e058",
-   "name": "OptionRecordCommonPut",
-   "size": 1196,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x27d578",
-   "name": "ORecordKPuts",
-   "size": 1212,
-   "state": "todo",
-   "tu": "047_option.c"
   },
   {
    "address": "0x237cc0",
@@ -721,25 +304,11 @@
    "tu": "026_unitalgo.c"
   },
   {
-   "address": "0x261f90",
-   "name": "msSeAreaEnv",
-   "size": 1252,
-   "state": "todo",
-   "tu": "045_msnd.c"
-  },
-  {
    "address": "0x218508",
    "name": "get_target_unit",
    "size": 1284,
    "state": "todo",
    "tu": "016_comalgo.c"
-  },
-  {
-   "address": "0x2830e8",
-   "name": "OptionMainInput",
-   "size": 1296,
-   "state": "todo",
-   "tu": "047_option.c"
   },
   {
    "address": "0x21ebb0",
@@ -784,13 +353,6 @@
    "tu": "016_comalgo.c"
   },
   {
-   "address": "0x2618c0",
-   "name": "msSePointEnv",
-   "size": 1428,
-   "state": "todo",
-   "tu": "045_msnd.c"
-  },
-  {
    "address": "0x2326f8",
    "name": "check_can_action",
    "size": 1436,
@@ -803,13 +365,6 @@
    "size": 1440,
    "state": "nonmatching",
    "tu": "026_unitalgo.c"
-  },
-  {
-   "address": "0x2821b8",
-   "name": "OptionOpEdInit",
-   "size": 1512,
-   "state": "todo",
-   "tu": "047_option.c"
   },
   {
    "address": "0x236e80",
@@ -833,25 +388,11 @@
    "tu": "079_crystal.c"
   },
   {
-   "address": "0x247090",
-   "name": "OpenGobjectFile",
-   "size": 1784,
-   "state": "todo",
-   "tu": "030_gobcon.c"
-  },
-  {
    "address": "0x235998",
    "name": "battle_algo_unit",
    "size": 2100,
    "state": "todo",
    "tu": "026_unitalgo.c"
-  },
-  {
-   "address": "0x27a878",
-   "name": "OptionInit",
-   "size": 2128,
-   "state": "todo",
-   "tu": "047_option.c"
   },
   {
    "address": "0x21e330",
@@ -861,32 +402,11 @@
    "tu": "016_comalgo.c"
   },
   {
-   "address": "0x276f60",
-   "name": "OBackMake",
-   "size": 2216,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
-   "address": "0x280660",
-   "name": "OptionOpEdCommonPut",
-   "size": 2296,
-   "state": "todo",
-   "tu": "047_option.c"
-  },
-  {
    "address": "0x21d2d0",
    "name": "set_to_unit_group",
    "size": 2664,
    "state": "todo",
    "tu": "016_comalgo.c"
-  },
-  {
-   "address": "0x279638",
-   "name": "OCommandMsgOnOff",
-   "size": 3588,
-   "state": "todo",
-   "tu": "047_option.c"
   }
  ]
 }
