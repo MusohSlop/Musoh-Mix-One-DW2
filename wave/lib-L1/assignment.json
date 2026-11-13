@@ -1,0 +1,1311 @@
+{
+ "wave": "lib",
+ "agent": "L1",
+ "lever": "library matching: establish the library build profile, then match",
+ "tus": [
+  "194_graphdev.c",
+  "195_graphdev.c",
+  "196_graphdev.c",
+  "197_graphdev.c",
+  "198_graphdev.c",
+  "199_graphdev.c",
+  "200_graphdev.c",
+  "201_graphdev.c",
+  "202_graphdev.c",
+  "203_graphdev.c",
+  "204_graphdev.c",
+  "205_graphdev.c",
+  "206_graphdev.c",
+  "207_graphdev.c",
+  "208_graphdev.c",
+  "209_graphdev.c",
+  "210_graphdev.c",
+  "211_graphdev.c",
+  "212_graphdev.c",
+  "213_graphdev.c",
+  "214_graphdev.c",
+  "215_libdma.c",
+  "216_devvu0.c",
+  "217_devvu1.c",
+  "218_devvif0.c",
+  "219_devvif1.c",
+  "220_libgifpk.c",
+  "221_libgifpk.c",
+  "222_libgifpk.c",
+  "223_libgifpk.c",
+  "224_libgifpk.c",
+  "225_libgifpk.c",
+  "226_libgifpk.c",
+  "227_libgifpk.c",
+  "228_libgifpk.c",
+  "229_libgifpk.c",
+  "230_libvifpk.c",
+  "231_libvifpk.c",
+  "232_libvifpk.c",
+  "233_libvifpk.c",
+  "234_libvifpk.c",
+  "235_libvifpk.c",
+  "236_libvifpk.c",
+  "237_libvifpk.c",
+  "238_libvifpk.c",
+  "239_libvifpk.c",
+  "240_libvifpk.c",
+  "241_libvifpk.c",
+  "242_libvifpk.c",
+  "243_libvifpk.c",
+  "244_libvifpk.c",
+  "245_libvifpk.c",
+  "246_libvifpk.c",
+  "247_libvu0.c"
+ ],
+ "functions": [
+  {
+   "address": "0x2fe8a0",
+   "name": "sceDmaDebug",
+   "size": 12,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff038",
+   "name": "sceDmaSendM",
+   "size": 12,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff208",
+   "name": "sceDmaLastSyncTime",
+   "size": 12,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff430",
+   "name": "sceDevVu0GetTpc",
+   "size": 12,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300dc0",
+   "name": "sceVu0CopyVector",
+   "size": 12,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff3c0",
+   "name": "sceDevVu0GetDBit",
+   "size": 16,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff3d0",
+   "name": "sceDevVu0GetTBit",
+   "size": 16,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff420",
+   "name": "sceDevVu0Exec",
+   "size": 16,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff870",
+   "name": "sceDevVu1GetDBit",
+   "size": 16,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff880",
+   "name": "sceDevVu1GetTBit",
+   "size": 16,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff8d8",
+   "name": "sceDevVu1Exec",
+   "size": 16,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ffcd8",
+   "name": "sceDevVif0GetErr",
+   "size": 16,
+   "tu": "218_devvif0.c",
+   "file": "devvif0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300008",
+   "name": "sceDevVif1GetErr",
+   "size": 16,
+   "tu": "219_devvif1.c",
+   "file": "devvif1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300300",
+   "name": "sceGifPkInit",
+   "size": 16,
+   "tu": "220_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300310",
+   "name": "sceGifPkReset",
+   "size": 16,
+   "tu": "221_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300620",
+   "name": "sceVif1PkInit",
+   "size": 16,
+   "tu": "230_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300630",
+   "name": "sceVif1PkReset",
+   "size": 16,
+   "tu": "231_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300df8",
+   "name": "sceVu0FTOI4Vector",
+   "size": 16,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300e08",
+   "name": "sceVu0FTOI0Vector",
+   "size": 16,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300e18",
+   "name": "sceVu0ITOF4Vector",
+   "size": 16,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300e28",
+   "name": "sceVu0ITOF0Vector",
+   "size": 16,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff280",
+   "name": "sceDevVu0CheckBusy",
+   "size": 20,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff298",
+   "name": "sceDevVu0Reset",
+   "size": 20,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff748",
+   "name": "sceDevVu1Reset",
+   "size": 20,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300510",
+   "name": "sceGifPkReserve",
+   "size": 20,
+   "tu": "226_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300960",
+   "name": "sceVif1PkReserve",
+   "size": 20,
+   "tu": "240_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3009f0",
+   "name": "sceVif1PkAddCode",
+   "size": 20,
+   "tu": "242_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300a48",
+   "name": "sceVif1PkAddUpkData32",
+   "size": 20,
+   "tu": "244_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300d30",
+   "name": "sceVu0AddVector",
+   "size": 20,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300d48",
+   "name": "sceVu0SubVector",
+   "size": 20,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300d60",
+   "name": "sceVu0MulVector",
+   "size": 20,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300528",
+   "name": "sceGifPkOpenGifTag",
+   "size": 24,
+   "tu": "227_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300d78",
+   "name": "sceVu0ScaleVector",
+   "size": 24,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301688",
+   "name": "sceVu0ScaleVectorXYZ",
+   "size": 24,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff218",
+   "name": "sceDmaPause",
+   "size": 28,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff238",
+   "name": "sceDmaRestart",
+   "size": 28,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300b90",
+   "name": "sceVu0OuterProduct",
+   "size": 28,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301638",
+   "name": "sceVu0CopyVectorXYZ",
+   "size": 28,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ffcb8",
+   "name": "sceDevVif0PutErr",
+   "size": 32,
+   "tu": "218_devvif0.c",
+   "file": "devvif0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fffe8",
+   "name": "sceDevVif1PutErr",
+   "size": 32,
+   "tu": "219_devvif1.c",
+   "file": "devvif1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300cc8",
+   "name": "sceVu0DivVector",
+   "size": 32,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300ce8",
+   "name": "sceVu0DivVectorXYZ",
+   "size": 32,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff1e0",
+   "name": "sceDmaSyncN",
+   "size": 36,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff258",
+   "name": "sceDmaCallback",
+   "size": 36,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff8e8",
+   "name": "sceDevVu1GetTpc",
+   "size": 36,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ffbe8",
+   "name": "sceDevVif0Reset",
+   "size": 36,
+   "tu": "218_devvif0.c",
+   "file": "devvif0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fff18",
+   "name": "sceDevVif1Reset",
+   "size": 36,
+   "tu": "219_devvif1.c",
+   "file": "devvif1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300bb0",
+   "name": "sceVu0InnerProduct",
+   "size": 36,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300dd0",
+   "name": "sceVu0CopyMatrix",
+   "size": 36,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301108",
+   "name": "sceVu0ClampVector",
+   "size": 36,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe798",
+   "name": "sceDmaGetChan",
+   "size": 40,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2feac0",
+   "name": "sceDmaPutStallAddr",
+   "size": 40,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300d08",
+   "name": "sceVu0InterVector",
+   "size": 40,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300e38",
+   "name": "sceVu0UnitMatrix",
+   "size": 40,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff690",
+   "name": "sceVuCheckBusy",
+   "size": 44,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300930",
+   "name": "sceVif1PkCloseDirectCode",
+   "size": 44,
+   "tu": "239_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300b18",
+   "name": "sceVu0ApplyMatrix",
+   "size": 44,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300d90",
+   "name": "sceVu0TransMatrix",
+   "size": 44,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301658",
+   "name": "sceVu0InterVectorXYZ",
+   "size": 44,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff360",
+   "name": "sceDevVu0PutDBit",
+   "size": 48,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff390",
+   "name": "sceDevVu0PutTBit",
+   "size": 48,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff810",
+   "name": "sceDevVu1PutDBit",
+   "size": 48,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff840",
+   "name": "sceDevVu1PutTBit",
+   "size": 48,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe760",
+   "name": "memclr",
+   "size": 52,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300bd8",
+   "name": "sceVu0Normalize",
+   "size": 52,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fea88",
+   "name": "sceDmaGetEnv",
+   "size": 56,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ffc78",
+   "name": "sceDevVif0Continue",
+   "size": 60,
+   "tu": "218_devvif0.c",
+   "file": "devvif0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fffa8",
+   "name": "sceDevVif1Continue",
+   "size": 60,
+   "tu": "219_devvif1.c",
+   "file": "devvif1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3005e0",
+   "name": "sceGifPkAddGsDataN",
+   "size": 60,
+   "tu": "229_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff3e0",
+   "name": "sceDevVu0Sync",
+   "size": 64,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff6c0",
+   "name": "sceVu0MemWriteQ",
+   "size": 64,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300a08",
+   "name": "sceVif1PkAddDataN",
+   "size": 64,
+   "tu": "243_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300a60",
+   "name": "sceVif1PkAddUpkData32N",
+   "size": 64,
+   "tu": "245_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff700",
+   "name": "sceVu0MemReadQ",
+   "size": 68,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300b48",
+   "name": "sceVu0MulMatrix",
+   "size": 68,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300c10",
+   "name": "sceVu0TransposeMatrix",
+   "size": 68,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3015f0",
+   "name": "sceVu0RotTransPers",
+   "size": 68,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff890",
+   "name": "sceDevVu1Sync",
+   "size": 72,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3016a0",
+   "name": "sceVu0ClipScreen",
+   "size": 72,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff310",
+   "name": "sceDevVu0Continue",
+   "size": 80,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff7c0",
+   "name": "sceDevVu1Continue",
+   "size": 80,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ffce8",
+   "name": "sceDevVif0Sync",
+   "size": 80,
+   "tu": "218_devvif0.c",
+   "file": "devvif0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300018",
+   "name": "sceDevVif1Sync",
+   "size": 80,
+   "tu": "219_devvif1.c",
+   "file": "devvif1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3010b8",
+   "name": "sceVu0RotMatrix",
+   "size": 80,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3006a8",
+   "name": "sceVif1PkCnt",
+   "size": 88,
+   "tu": "233_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300798",
+   "name": "sceVif1PkEnd",
+   "size": 88,
+   "tu": "235_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300880",
+   "name": "sceVif1PkCloseUpkCode",
+   "size": 88,
+   "tu": "237_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3008d8",
+   "name": "sceVif1PkOpenDirectCode",
+   "size": 88,
+   "tu": "238_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301598",
+   "name": "sceVu0RotTransPersN",
+   "size": 88,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fcad0",
+   "name": "sceGsSwapDBuff",
+   "size": 92,
+   "tu": "197_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fddd8",
+   "name": "sceGsSwapDBuffDc",
+   "size": 92,
+   "tu": "207_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ffeb8",
+   "name": "sceDevVif0PutFifo",
+   "size": 92,
+   "tu": "218_devvif0.c",
+   "file": "devvif0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300240",
+   "name": "sceDevVif1PutFifo",
+   "size": 92,
+   "tu": "219_devvif1.c",
+   "file": "devvif1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3017d8",
+   "name": "sceVpu0Reset",
+   "size": 92,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff2b0",
+   "name": "sceDevVu0Pause",
+   "size": 96,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff760",
+   "name": "sceDevVu1Pause",
+   "size": 96,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3002a0",
+   "name": "sceDevVif1GetFifo",
+   "size": 96,
+   "tu": "219_devvif1.c",
+   "file": "devvif1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3016e8",
+   "name": "sceVu0ClipScreen3",
+   "size": 96,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300320",
+   "name": "sceGifPkTerminate",
+   "size": 100,
+   "tu": "222_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300640",
+   "name": "sceVif1PkTerminate",
+   "size": 100,
+   "tu": "232_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fc7e0",
+   "name": "sceGsResetPath",
+   "size": 104,
+   "tu": "195_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ffc10",
+   "name": "sceDevVif0Pause",
+   "size": 104,
+   "tu": "218_devvif0.c",
+   "file": "devvif0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fff40",
+   "name": "sceDevVif1Pause",
+   "size": 104,
+   "tu": "219_devvif1.c",
+   "file": "devvif1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301298",
+   "name": "sceVu0LightColorMatrix",
+   "size": 104,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300c58",
+   "name": "sceVu0InversMatrix",
+   "size": 108,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300388",
+   "name": "sceGifPkCnt",
+   "size": 116,
+   "tu": "223_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300498",
+   "name": "sceGifPkEnd",
+   "size": 116,
+   "tu": "225_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300aa0",
+   "name": "sceVif1PkAddDirectDataN",
+   "size": 116,
+   "tu": "246_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300e60",
+   "name": "_sceVu0ecossin",
+   "size": 116,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fcb30",
+   "name": "sceGsSyncV",
+   "size": 120,
+   "tu": "198_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300978",
+   "name": "sceVif1PkAlign",
+   "size": 120,
+   "tu": "241_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fd9f8",
+   "name": "sceGsSetHalfOffset",
+   "size": 136,
+   "tu": "204_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fda80",
+   "name": "sceGsSetHalfOffset2",
+   "size": 136,
+   "tu": "205_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301748",
+   "name": "sceVu0ClipAll",
+   "size": 140,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe118",
+   "name": "sceGszbufaddr",
+   "size": 144,
+   "tu": "210_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3007f0",
+   "name": "sceVif1PkOpenUpkCode",
+   "size": 144,
+   "tu": "236_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300400",
+   "name": "sceGifPkRef",
+   "size": 152,
+   "tu": "224_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300700",
+   "name": "sceVif1PkRef",
+   "size": 152,
+   "tu": "234_libvifpk.c",
+   "file": "libvifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300540",
+   "name": "sceGifPkCloseGifTag",
+   "size": 156,
+   "tu": "228_libgifpk.c",
+   "file": "libgifpk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300ed8",
+   "name": "sceVu0RotMatrixZ",
+   "size": 156,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe078",
+   "name": "sceGsPutDispEnv",
+   "size": 160,
+   "tu": "209_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300f78",
+   "name": "sceVu0RotMatrixX",
+   "size": 160,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301018",
+   "name": "sceVu0RotMatrixY",
+   "size": 160,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301130",
+   "name": "sceVu0CameraMatrix",
+   "size": 176,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3011e0",
+   "name": "sceVu0NormalLightMatrix",
+   "size": 184,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fed90",
+   "name": "sceDmaRecv",
+   "size": 196,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff048",
+   "name": "sceDmaSync",
+   "size": 196,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff110",
+   "name": "sceDmaWatch",
+   "size": 208,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2feae8",
+   "name": "sceDmaSend",
+   "size": 216,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe7c0",
+   "name": "sceDmaReset",
+   "size": 220,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff440",
+   "name": "sceDevVu0GetCnd",
+   "size": 224,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2febc0",
+   "name": "sceDmaSendN",
+   "size": 228,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2feca8",
+   "name": "sceDmaSendI",
+   "size": 228,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe498",
+   "name": "sceGsPutDrawEnv",
+   "size": 232,
+   "tu": "213_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fee58",
+   "name": "sceDmaRecvN",
+   "size": 236,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fef48",
+   "name": "sceDmaRecvI",
+   "size": 240,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe390",
+   "name": "sceGsSetDefClear",
+   "size": 260,
+   "tu": "212_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301300",
+   "name": "sceVu0ViewScreenMatrix",
+   "size": 260,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fc6d0",
+   "name": "sceGsResetGraph",
+   "size": 272,
+   "tu": "194_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fd0a8",
+   "name": "sceGsSetDefStoreImage",
+   "size": 320,
+   "tu": "201_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ffaa0",
+   "name": "sceDevVu1PutCnd",
+   "size": 328,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff520",
+   "name": "sceDevVu0PutCnd",
+   "size": 364,
+   "tu": "216_devvu0.c",
+   "file": "devvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fd1e8",
+   "name": "sceGsExecLoadImage",
+   "size": 380,
+   "tu": "202_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ffd38",
+   "name": "sceDevVif0GetCnd",
+   "size": 384,
+   "tu": "218_devvif0.c",
+   "file": "devvif0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2ff910",
+   "name": "sceDevVu1GetCnd",
+   "size": 396,
+   "tu": "217_devvu1.c",
+   "file": "devvu1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x301408",
+   "name": "sceVu0DropShadowMatrix",
+   "size": 400,
+   "tu": "247_libvu0.c",
+   "file": "libvu0.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe8b0",
+   "name": "sceDmaPutEnv",
+   "size": 472,
+   "tu": "215_libdma.c",
+   "file": "libdma.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x300068",
+   "name": "sceDevVif1GetCnd",
+   "size": 472,
+   "tu": "219_devvif1.c",
+   "file": "devvif1.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe580",
+   "name": "sceGsSetDefDrawEnv2",
+   "size": 480,
+   "tu": "214_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fcec0",
+   "name": "sceGsSetDefLoadImage",
+   "size": 484,
+   "tu": "200_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fe1a8",
+   "name": "sceGsSetDefDrawEnv",
+   "size": 484,
+   "tu": "211_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fde38",
+   "name": "sceGsSetDefDispEnv",
+   "size": 576,
+   "tu": "208_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fc848",
+   "name": "sceGsSetDefDBuff",
+   "size": 644,
+   "tu": "196_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fdb08",
+   "name": "sceGsSetDefDBuffDc",
+   "size": 720,
+   "tu": "206_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fcba8",
+   "name": "sceGsSyncPath",
+   "size": 788,
+   "tu": "199_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x2fd368",
+   "name": "sceGsExecStoreImage",
+   "size": 1676,
+   "tu": "203_graphdev.c",
+   "file": "graphdev.c",
+   "state": "todo"
+  }
+ ]
+}
