@@ -385,6 +385,30 @@ EE_VU0_CLIP_BBOX8_WCM(ee_vu0_clip_bbox8_wcm2, "vf5", "vf6", "vf7", "vf8")
 #undef EE_VU0_CLIP_BBOX8_WCM
 
 /* ------------------------------------------------------------------------------------------
+ * Collision-object matrix block (ClothObj.cpp; request from n8, root direction wave 2).
+ * ------------------------------------------------------------------------------------------ */
+
+/* EE_VU0_LOAD_MATRIX_BLOCK19 (statement macro): VF10..VF13 = m0, VF14..VF17 = m1, VF18..VF21 = m2,
+   VF22..VF25 = m3, VF26..VF28 = rows 0..2 of m4 (row 3 of m4 is not loaded).
+   Models: lqc2 vf10,0(m0) ; lqc2 vf11,16(m0) ; lqc2 vf12,32(m0) ; lqc2 vf13,48(m0) ;
+           (same for m1 -> vf14..17, m2 -> vf18..21, m3 -> vf22..25) ;
+           lqc2 vf26,0(m4) ; lqc2 vf27,16(m4) ; lqc2 vf28,32(m4)
+   Evidence: 1 occurrence (CCollisionObject::vu0LoadMatrix 0x2e8b18), adopted by root as the
+   load block of that method: the five base pointers are compiler-chosen (a2,a1,v0,a0,v1 there)
+   and the address setup around it is compiler code. The assembler moves the last LQC2 into the
+   return delay slot (both 2.9-ee-991111 and 2.10-ee-001003-1 do). A statement macro, not an
+   inline function: passing the five addresses through inline parameters makes GCC 2.9 fold
+   the address arithmetic differently (base+offset copies instead of offset then base add). */
+#define EE_VU0_LOAD_MATRIX_BLOCK19(m0, m1, m2, m3, m4) \
+    __asm__ volatile( \
+        "lqc2 vf10, 0(%0)\n\tlqc2 vf11, 16(%0)\n\tlqc2 vf12, 32(%0)\n\tlqc2 vf13, 48(%0)\n\t" \
+        "lqc2 vf14, 0(%1)\n\tlqc2 vf15, 16(%1)\n\tlqc2 vf16, 32(%1)\n\tlqc2 vf17, 48(%1)\n\t" \
+        "lqc2 vf18, 0(%2)\n\tlqc2 vf19, 16(%2)\n\tlqc2 vf20, 32(%2)\n\tlqc2 vf21, 48(%2)\n\t" \
+        "lqc2 vf22, 0(%3)\n\tlqc2 vf23, 16(%3)\n\tlqc2 vf24, 32(%3)\n\tlqc2 vf25, 48(%3)\n\t" \
+        "lqc2 vf26, 0(%4)\n\tlqc2 vf27, 16(%4)\n\tlqc2 vf28, 32(%4)" \
+        : : "r"(m0), "r"(m1), "r"(m2), "r"(m3), "r"(m4) : "memory")
+
+/* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
  * sdk_copy16 defaults to the indivisible form; units whose original helper was the
