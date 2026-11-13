@@ -20,5 +20,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 33,
- "blocker": "near: tail register choice (v0/v1 swap in weapon SetActive/SetVisible reloads, cloth loop reload reg)"
+ "blocker": "reload regs: left CModelObj vt lo_sum pseudo gets v0 from local-alloc (orig v1), which shifts the round-robin spill regs of the weapon SetActive/SetVisible and cloth-loop reloads (field3d0 type, pointer locals, Unit/loop forms tried)"
 }

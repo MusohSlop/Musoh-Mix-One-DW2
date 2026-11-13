@@ -31,10 +31,38 @@ struct SModelHeader {
     int node_count;                     /* 0x10 */
 };
 
+struct SModelInfo {
+    char pad0[0xe];
+    unsigned short texture;             /* 0x0e: base texture ID */
+};
+
+typedef unsigned int UI80 __attribute__((mode(TI)));
+
+/* 0x30 bytes (new CModelData in Scene00 SetupObjects). */
 class CModelData {
 public:
     SModelHeader *header;               /* 0x00 */
+    SModelInfo *info;                   /* 0x04 */
+    void *field08;
+    void *field0c;
+    void *field10;
+    void *field14;
+    void *field18;
+    void *field1c;
+    void *field20;
+    char pad24[0xc];
     int GetNodeNum() { return header->node_count; }
+    CModelData()
+    {
+        header = 0;
+        field08 = 0;
+        field10 = 0;
+        field18 = 0;
+        field20 = 0;
+        field0c = 0;
+        field14 = 0;
+    }
+    void Create(UI80 *data, int textureBase);
 };
 
 class CMotionData;
@@ -61,6 +89,9 @@ public:
     }
     CMatrix &GetMatrix() { return root; }
     void SetVisible(bool b) { visible = b; }
+    void RotateX(float angle);
+    void RotateY(float angle);
+    void RotateZ(float angle);
 };
 
 struct SMatrixSet {                     /* 0xc0 bytes per node */

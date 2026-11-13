@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.10-ee-001003-1",
   "--language",
@@ -17,8 +17,7 @@
  "functions": [
   "0x2e1250"
  ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 4,
- "blocker": "near: case 25 branch delay slot - reorg cannot fill past the ee_div_s asm (original div.s was compiler-native); fmt lo stays before mul.s"
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
 }

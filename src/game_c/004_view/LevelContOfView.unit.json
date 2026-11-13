@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 44,
- "blocker": "assembler: 2x unsigned->float 'b' delay slot needs gas swap of cvt.s.w (PlayBackDataOfView gap); also dy lives in f12 in the original (regalloc)"
+ "blocker": "regalloc only (01-swap assembler fixed the cvt gap): dy lives in f12 in the original (global-alloc preference), ours f3; separate height var, off+=dy, atan2 arg forms tried"
 }

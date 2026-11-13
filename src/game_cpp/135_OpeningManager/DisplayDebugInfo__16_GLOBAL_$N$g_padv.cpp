@@ -1,5 +1,4 @@
 /* Draft imported from legacy dw2-worktrees/slot-D/src/slot_D531.cpp (wave 2, n5c). */
-#include "ee_macros.h"
 extern "C" int sprintf(char*,const char*,...);
 extern "C" void sceVu0CopyVector(void*,const void*);extern "C" void*__opRA3_f__7CVector(void*);
 struct Vector527{float x,y,z,w;Vector527(const Vector527&v){sceVu0CopyVector(this,__opRA3_f__7CVector((void*)&v));}};
@@ -74,7 +73,7 @@ case 19:{const Vector527&v=_16_GLOBAL_$N$g_pad$g_viewInfo.ambient;sprintf(buffer
 case 20:{const Vector527&v=_16_GLOBAL_$N$g_pad$g_viewInfo.ambient;sprintf(buffer,format527_3b58f0,(double)v.x,(double)v.y,(double)v.z);}break;
 case 21:{const Vector527&v=_16_GLOBAL_$N$g_pad$g_viewInfo.ambient;sprintf(buffer,format527_3b5910,(double)v.x,(double)v.y,(double)v.z);}break;
 case 22:{const Vector527&v=_16_GLOBAL_$N$g_pad$g_viewInfo.ambient;sprintf(buffer,format527_3b5930,(double)v.x,(double)v.y,(double)v.z);}break;
-case 25:sprintf(buffer,format527_3b5950,(double)ee_div_s(_16_GLOBAL_$N$g_pad$g_viewInfo.fov*180.0f,g_fPI));break;
+case 25:sprintf(buffer,format527_3b5950,(double)(_16_GLOBAL_$N$g_pad$g_viewInfo.fov*180.0f/g_fPI));break;
 case 23:{Vector527 position(_13CSceneManager$m_pCamera->position),interest(_13CSceneManager$m_pCamera->interest);sprintf(buffer,format527_3b5980,(double)position.x,(double)position.y,(double)position.z);sprintf(buffer,format527_3b59a0,(double)interest.x,(double)interest.y,(double)interest.z);{const float&operation=_16_GLOBAL_$N$g_pad$g_viewInfo.operation;sprintf(buffer,format527_3b59e0,(double)operation);};break;}
 case 24:{Vector527 position(_13CSceneManager$m_pCamera->position),interest(_13CSceneManager$m_pCamera->interest);sprintf(buffer,format527_3b5980,(double)position.x,(double)position.y,(double)position.z);sprintf(buffer,format527_3b59a0,(double)interest.x,(double)interest.y,(double)interest.z);{const float&operation=_16_GLOBAL_$N$g_pad$g_viewInfo.operation;sprintf(buffer,format527_3b5a08,(double)operation);};break;}
 case 26:sprintf(buffer,format527_3b5a38,60/_16_GLOBAL_$N$g_pad$g_nWaitCount);break;

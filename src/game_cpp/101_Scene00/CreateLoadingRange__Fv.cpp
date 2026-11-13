@@ -1,5 +1,7 @@
 /* Scene00.cpp: CreateLoadingRange merges the used SDF entries of the four bUse* tables into
-   contiguous load ranges and allocates the arena that holds them. */
+   contiguous load ranges and allocates the arena that holds them.
+   The size is read through a reference (an INDIRECT_REF MEM without the in-struct flag): that read
+   may alias g_nLoadRangeNum, so loop.c keeps the counter in memory as the original does. */
 
 struct SSdfInfo {
     int offset;             /* sector */
@@ -45,20 +47,22 @@ bool CreateLoadingRange()
     for (i = 0; i < 4; i++) {
         for (j = 0; j < table[i].num; j++) {
             if (table[i].use[j] == 0) {
-                if (gap++ == 0)
+                if (gap == 0)
                     g_nLoadRangeNum++;
+                gap++;
                 run = 0;
             } else {
-                SSdfInfo *info = &table[i].info[j];
+                const SSdfInfo *info = &table[i].info[j];
+                const int &size = info->size;
 
                 if (run == 0) {
                     g_sdfRange[g_nLoadRangeNum].offset = info->offset;
-                    g_sdfRange[g_nLoadRangeNum].size = info->size;
+                    g_sdfRange[g_nLoadRangeNum].size = size;
                 } else
-                    g_sdfRange[g_nLoadRangeNum].size += info->size;
+                    g_sdfRange[g_nLoadRangeNum].size += size;
                 gap = 0;
                 run++;
-                total += info->size << 11;
+                total += size << 11;
             }
         }
     }

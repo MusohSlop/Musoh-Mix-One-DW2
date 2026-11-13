@@ -37,8 +37,8 @@ void CPlaneData2::SetRowColumn(int rows, int cols, float width, float height)
     for (int i = 0; i <= rows; i++) {
         for (int j = 0; j <= cols; j++) {
             CPlaneVertex *v = &m_vertex[i * (m_cols + 1) + j];
-            v->pos.x = width * (ee_div_s(1.0f, fcols) * j - 0.5f);
-            v->pos.y = height * (ee_div_s(1.0f, frows) * i - 0.5f);
+            v->pos.x = width * ((1.0f / fcols) * j - 0.5f);
+            v->pos.y = height * ((1.0f / frows) * i - 0.5f);
             v->pos.z = 0.0f;
             v->pos.w = 1.0f;
             v->normal.x = 0.0f;
