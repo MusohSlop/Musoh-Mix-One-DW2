@@ -14,12 +14,14 @@ extern void set_mat2vu0reg(VuMatrix m1, VuMatrix m2);
 void make_stage_clip_matrix(void)
 {
     VuMatrix clip;
+    float height;
 
-    setScreenClipMatrix(SCRNCLIP2, 2043.0f, 2040.0f, PROJECTION, gResH / 640.0f, gResV / 480.0f,
+    height = 2040.0f;
+    setScreenClipMatrix(SCRNCLIP2, 2043.0f, height, PROJECTION, gResH / 640.0f, gResV / 480.0f,
                         2048.0f, 2048.0f, 1.0f, 65000.0f, 64.0f, Far_plus + 6000.0f);
     setViewVolumeClipMatrix(clip, 317.0f, 240.0f, PROJECTION, 64.0f, Far_plus + 5000.0f);
     sceVu0MulMatrix(GsWCMATRIX1, clip, GsWVMATRIX);
-    setViewVolumeClipMatrix(clip, 2043.0f, 2040.0f, PROJECTION, 64.0f, Far_plus + 6000.0f);
+    setViewVolumeClipMatrix(clip, 2043.0f, height, PROJECTION, 64.0f, Far_plus + 6000.0f);
     sceVu0MulMatrix(GsWCMATRIX2, clip, GsWVMATRIX);
     set_mat2vu0reg(GsWCMATRIX1, GsWCMATRIX2);
 }
