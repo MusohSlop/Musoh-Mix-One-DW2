@@ -37,22 +37,30 @@ int normal_action(FrameUnit *u)
 
     if (f->input_direction == PI2)
         input = 0;
-    diff = f->input_direction - f->angle;
-    if (diff > PI)
-        diff -= PI2;
-    else if (diff <= -PI)
-        diff += PI2;
+    {
+        float t = f->input_direction - f->angle;
+
+        if (t > PI)
+            diff = t - PI2;
+        else {
+            diff = t;
+            if (diff <= -PI)
+                diff += PI2;
+        }
+    }
     blend = f->current;
     change = 1;
     if (input && (f->entry->flags & 0x420) == 0x20) {
-        float ms, mc, is, ic, d;
+        float ms, mc, is, ic, x, z, d;
 
         ee_vu0_sincos(f->move_angle, &ms, &mc);
         ee_vu0_sincos(f->input_direction, &is, &ic);
-        v[2] = f->move_speed * mc + ic * 0.2f;
-        v[0] = f->move_speed * ms + is * 0.2f;
-        f->move_angle = ee_vu0_atan2(v[0], v[2]);
-        d = v[0] * v[0] + v[2] * v[2];
+        z = f->move_speed * mc + ic * 0.2f;
+        x = f->move_speed * ms + is * 0.2f;
+        v[0] = x;
+        v[2] = z;
+        f->move_angle = ee_vu0_atan2(x, z);
+        d = x * x + z * z;
         f->move_speed = (ee_vu0_sqrt(d) < 12.0f) ? ee_vu0_sqrt(d) : 12.0f;
     }
     if ((f->controls & 0x20) && (f->entry->flags & 8)) {
