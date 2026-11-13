@@ -183,9 +183,7 @@ void CScene00::SetupObjects()
     flag->position.x = s_flagDefs.pos[0];
     flag->position.y = s_flagDefs.pos[1];
     flag->position.z = s_flagDefs.pos[2];
-    for (int i = 1; i < 23; i++) {
-        const SClothDef *def = &s_clothDefs[i];
-
+    for (const SClothDef *def = &s_clothDefs[1]; def < &s_clothDefs[23]; def++) {
         if (bUseModel[def->leader] && def->cloth < 23) {
             CEulerClothObj *cloth = new CEulerClothObj(*m_clothDataArray[def->cloth],
                                                        m_leaderArray[def->leader], def->defs);

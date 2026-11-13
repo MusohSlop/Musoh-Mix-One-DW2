@@ -52,7 +52,16 @@ public:
     void *field20;
     char pad24[0xc];
     int GetNodeNum() { return header->node_count; }
-    CModelData() : header(0), field08(0), field0c(0), field10(0), field14(0), field18(0), field20(0) {}
+    CModelData()
+    {
+        header = 0;
+        field08 = 0;
+        field10 = 0;
+        field18 = 0;
+        field20 = 0;
+        field0c = 0;
+        field14 = 0;
+    }
     void Create(UI80 *data, int textureBase);
 };
 
