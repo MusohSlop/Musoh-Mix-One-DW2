@@ -1,0 +1,59 @@
+typedef unsigned long long u_long64;
+
+/* GS DISPFB / DISPLAY register pair of one frame buffer. */
+typedef struct DispRegs {
+    u_long64 dispfb;
+    union {
+        u_long64 value;
+        struct {
+            unsigned int DX : 12, DY : 11, MAGH : 4, MAGV : 2, pad29 : 3;
+            unsigned int DW : 12, DH : 11, pad55 : 9;
+        } f;
+    } display;
+} DispRegs;
+
+typedef struct DisplayInfo {
+    int width, height;
+} DisplayInfo;
+
+/* Double-buffer entry (40 bytes); bit 0 of the first word enables the blend. */
+typedef struct DBuffEntry {
+    unsigned int flags;
+    unsigned int pad[9];
+} DBuffEntry;
+
+#define GS_DISPFB1   ((volatile u_long64 *)0x12000070)
+#define GS_DISPLAY1  ((volatile u_long64 *)0x12000080)
+#define GS_EXTBUF    ((volatile u_long64 *)0x120000b0)
+#define GS_EXTDATA   ((volatile u_long64 *)0x120000c0)
+#define GS_EXTWRITE  ((volatile u_long64 *)0x120000d0)
+
+extern int _bPCRTCBlur;
+extern unsigned int _uiFrameNum;
+extern DBuffEntry *_pgsDBuff;
+extern DisplayInfo *g_pDisplayInfo;
+extern DispRegs sSysDisp1[];
+
+void g_FeedBackPCRTC(int frame)
+{
+    if (!_bPCRTCBlur) {
+        *GS_EXTWRITE = 0;
+        return;
+    }
+    if (_uiFrameNum == 2) {
+        DBuffEntry *p;
+
+        for (p = _pgsDBuff; p < _pgsDBuff + 2; p++)
+            p->flags |= 1;
+    }
+    *GS_DISPFB1 = sSysDisp1[frame].dispfb;
+    *GS_DISPLAY1 = sSysDisp1[frame].display.value;
+    *GS_EXTBUF = 0x01429a40;
+    *GS_EXTDATA = (u_long64)(sSysDisp1[frame].display.f.DX + 8)
+                | ((u_long64)(sSysDisp1[frame].display.f.DY >> 1) << 12)
+                | 0x01800000
+                | ((u_long64)(g_pDisplayInfo->width - 1) << 32)
+                | ((u_long64)(g_pDisplayInfo->height - 1) << 44);
+    *GS_EXTWRITE = 1;
+    _uiFrameNum++;
+}
