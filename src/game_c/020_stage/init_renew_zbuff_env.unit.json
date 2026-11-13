@@ -15,6 +15,6 @@
   "0x227590"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 48
+ "state": "exact",
+ "score": 0
 }

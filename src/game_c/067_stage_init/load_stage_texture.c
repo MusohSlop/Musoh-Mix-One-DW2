@@ -1,0 +1,69 @@
+/* stage_init.c: load_stage_texture */
+typedef unsigned long long u64;
+
+typedef struct StageTexFile {
+    int sector;
+    int size;
+    int pad[2];
+} StageTexFile;
+
+typedef struct TexEntry {
+    int pad0;
+    int offset;                 /* 0x04: from start of file */
+    unsigned short id;          /* 0x08: slot in the texture address table */
+    unsigned short mode;        /* 0x0a */
+    unsigned short type;        /* 0x0c */
+    unsigned short pad0e;
+} TexEntry;
+
+typedef struct TexData {
+    unsigned char pad0[992];
+    u64 tex0add;                /* 0x3e0 */
+} TexData;
+
+extern TexData *gulTexData;
+extern u64 Stage_last_tex0add;
+extern int *sec_read(int sector, int size);
+extern u64 load_tim2_to_adr(void *tim, u64 adr, int id);
+extern u64 load_tim_clut_to_adr(void *tim, u64 adr, u64 *next);
+extern u64 load_tim_to_adr(void *tim, u64 adr, int mode, int flag);
+extern u64 get_next_tbuff_adr(u64 adr);
+extern void free(void *);
+
+void load_stage_texture(int stage, u64 *tex)
+{
+    StageTexFile files[8] = {
+        { 0x6ade, 0x18a }, { 0x50d3, 0x190 }, { 0x92df, 0x13c }, { 0xa065, 0x167 },
+        { 0x81c1, 0x181 }, { 0x5c46, 0x196 }, { 0xac8d, 0x167 }, { 0x76eb, 0x17d },
+    };
+    int *data;
+    TexEntry *entry;
+    int i, count, limit, tim2;
+    u64 adr, result;
+
+    limit = (stage == 6) ? 64 : 66;
+    tim2 = 0;
+    data = sec_read(files[stage].sector, files[stage].size);
+    entry = (TexEntry *)(data + 1);
+    adr = gulTexData->tex0add;
+    count = *data;
+    for (i = 0; i < count; i++, entry++) {
+        void *tim = (char *)data + entry->offset;
+        if (entry->type == 6) {
+            result = load_tim2_to_adr(tim, adr, tim2++ + 680);
+            adr = get_next_tbuff_adr(result);
+            tex[entry->id] = result;
+        } else {
+            if (entry->mode >= limit) {
+                result = load_tim_clut_to_adr(tim, adr, &adr);
+            } else {
+                result = load_tim_to_adr(tim, adr, entry->mode, 0);
+                adr = get_next_tbuff_adr(result);
+            }
+            if (entry->type != 5)
+                tex[entry->id] = result;
+        }
+    }
+    Stage_last_tex0add = adr;
+    free(data);
+}

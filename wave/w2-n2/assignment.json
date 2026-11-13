@@ -1,0 +1,532 @@
+{
+ "wave": 2,
+ "agent": "n2",
+ "lever": "file completion: every remaining function of these original files (todo and nonmatching), using all levers in docs/WAVE_AGENT.md",
+ "tus": [
+  "060_briefing.c",
+  "037_stageclp.c",
+  "020_stage.c",
+  "074_stopmess.c",
+  "070_killcnt.c",
+  "125_Scene08.cpp",
+  "082_BaseScene.cpp",
+  "007_gmain.c",
+  "159_PlaneObj2.cpp",
+  "120_Scene06.cpp",
+  "067_stage_init.c",
+  "064_faceanim.c"
+ ],
+ "functions": [
+  {
+   "address": "0x2aa3a8",
+   "name": "g_kPutsLoop",
+   "size": 56,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a9a80",
+   "name": "g_ivector_ADD_gScreen",
+   "size": 68,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a9e18",
+   "name": "g_init_font_moji",
+   "size": 76,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2ab160",
+   "name": "g_get_smallmap_height",
+   "size": 116,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a0de0",
+   "name": "g_init_briefing_back",
+   "size": 264,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2aa618",
+   "name": "g_SelLR_move",
+   "size": 308,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a0f00",
+   "name": "get_jh_id",
+   "size": 352,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a0770",
+   "name": "check_on_game",
+   "size": 380,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2aad20",
+   "name": "g_get_heiryoku",
+   "size": 388,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a5950",
+   "name": "set_j_syo",
+   "size": 412,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2aa470",
+   "name": "g_SelLR_init",
+   "size": 424,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a1060",
+   "name": "set_objalpha",
+   "size": 432,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a5790",
+   "name": "set_j_gun",
+   "size": 444,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a7e88",
+   "name": "set_BriLoopMoji",
+   "size": 484,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a01e8",
+   "name": "g_init_briefing_stagename_back",
+   "size": 512,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x29ff48",
+   "name": "g_kPutNum",
+   "size": 616,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a7a20",
+   "name": "Bri_draw",
+   "size": 704,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a5ef8",
+   "name": "set_jr_moji",
+   "size": 900,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a5af0",
+   "name": "set_j_bu",
+   "size": 1028,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a08f0",
+   "name": "g_set_smallmap_kyoten",
+   "size": 1264,
+   "state": "nonmatching",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a3870",
+   "name": "set_menu_VS",
+   "size": 1640,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a4bd8",
+   "name": "set_sh_moji",
+   "size": 2036,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a68b0",
+   "name": "Bri_set",
+   "size": 4460,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a8070",
+   "name": "Bri_main",
+   "size": 6324,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x2a1578",
+   "name": "Bri_init",
+   "size": 7480,
+   "state": "todo",
+   "tu": "060_briefing.c"
+  },
+  {
+   "address": "0x253170",
+   "name": "set_mat2vu0reg",
+   "size": 36,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x253298",
+   "name": "vu0_getBoundingBoxVec",
+   "size": 60,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x253618",
+   "name": "init_stglink_pointer",
+   "size": 76,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x2530d0",
+   "name": "Vu0ViewVolumeClipWCMATRIX1",
+   "size": 80,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x253120",
+   "name": "Vu0ViewVolumeClipWCMATRIX2",
+   "size": 80,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x2532d8",
+   "name": "vu0_clip4boundingBox4WCMATRIX1",
+   "size": 200,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x2533a0",
+   "name": "vu0_clip4boundingBox4WCMATRIX2",
+   "size": 200,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x252f98",
+   "name": "stage_clip_and_draw_transparent",
+   "size": 264,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x253738",
+   "name": "vertex_anim_object_clip2",
+   "size": 316,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x251870",
+   "name": "make_stage_clip_matrix",
+   "size": 372,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x253468",
+   "name": "set_drawing_mode",
+   "size": 432,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x252d98",
+   "name": "water_object_clip2",
+   "size": 508,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x2529e0",
+   "name": "stage_clip_and_draw",
+   "size": 948,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x2519f0",
+   "name": "mark_field2",
+   "size": 1068,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x251e20",
+   "name": "fix_object_clip2",
+   "size": 1324,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x252350",
+   "name": "general_object_clip2",
+   "size": 1680,
+   "state": "todo",
+   "tu": "037_stageclp.c"
+  },
+  {
+   "address": "0x229208",
+   "name": "close_stage_base_data",
+   "size": 164,
+   "state": "todo",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x229140",
+   "name": "init_stbase_head",
+   "size": 200,
+   "state": "todo",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x227590",
+   "name": "init_renew_zbuff_env",
+   "size": 208,
+   "state": "nonmatching",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x228958",
+   "name": "draw_model2",
+   "size": 292,
+   "state": "todo",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x228c78",
+   "name": "draw_briefing_object",
+   "size": 388,
+   "state": "todo",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x2273c8",
+   "name": "init_env_packet",
+   "size": 452,
+   "state": "todo",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x227ff0",
+   "name": "draw_vertex_anim_object_one",
+   "size": 504,
+   "state": "nonmatching",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x2281e8",
+   "name": "draw_event_flag",
+   "size": 692,
+   "state": "nonmatching",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x227988",
+   "name": "draw_general_object_one",
+   "size": 888,
+   "state": "todo",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x226fe8",
+   "name": "draw_one_cell",
+   "size": 988,
+   "state": "todo",
+   "tu": "020_stage.c"
+  },
+  {
+   "address": "0x2c2038",
+   "name": "SMES_DrawStage",
+   "size": 176,
+   "state": "todo",
+   "tu": "074_stopmess.c"
+  },
+  {
+   "address": "0x2c20e8",
+   "name": "SMES_ActInMess",
+   "size": 384,
+   "state": "todo",
+   "tu": "074_stopmess.c"
+  },
+  {
+   "address": "0x2c2a40",
+   "name": "SMES_InitMess",
+   "size": 460,
+   "state": "todo",
+   "tu": "074_stopmess.c"
+  },
+  {
+   "address": "0x2c27d0",
+   "name": "SMES_ReadMessData",
+   "size": 624,
+   "state": "todo",
+   "tu": "074_stopmess.c"
+  },
+  {
+   "address": "0x2c2558",
+   "name": "SMES_StartMess",
+   "size": 632,
+   "state": "todo",
+   "tu": "074_stopmess.c"
+  },
+  {
+   "address": "0x2c2268",
+   "name": "SMES_ActOutMess",
+   "size": 748,
+   "state": "todo",
+   "tu": "074_stopmess.c"
+  },
+  {
+   "address": "0x2c2cf8",
+   "name": "SMES_DrawMess",
+   "size": 1096,
+   "state": "todo",
+   "tu": "074_stopmess.c"
+  },
+  {
+   "address": "0x2befc8",
+   "name": "KCNT_InitCount",
+   "size": 352,
+   "state": "todo",
+   "tu": "070_killcnt.c"
+  },
+  {
+   "address": "0x2bea30",
+   "name": "KCNT_DrawCombo",
+   "size": 1428,
+   "state": "todo",
+   "tu": "070_killcnt.c"
+  },
+  {
+   "address": "0x2be208",
+   "name": "KCNT_DrawCount",
+   "size": 1704,
+   "state": "todo",
+   "tu": "070_killcnt.c"
+  },
+  {
+   "address": "0x2dc2d0",
+   "name": "SetupCut4__8CScene08",
+   "size": 372,
+   "state": "todo",
+   "tu": "125_Scene08.cpp"
+  },
+  {
+   "address": "0x2dc5e8",
+   "name": "SetupCut6__8CScene08",
+   "size": 372,
+   "state": "todo",
+   "tu": "125_Scene08.cpp"
+  },
+  {
+   "address": "0x2db720",
+   "name": "Init__8CScene08RC13_SOpeningInfo",
+   "size": 2044,
+   "state": "todo",
+   "tu": "125_Scene08.cpp"
+  },
+  {
+   "address": "0x2c81d8",
+   "name": "RenderShadow__10CBaseScenePUi",
+   "size": 724,
+   "state": "todo",
+   "tu": "082_BaseScene.cpp"
+  },
+  {
+   "address": "0x2c78c0",
+   "name": "Create__10CBaseSceness",
+   "size": 1748,
+   "state": "todo",
+   "tu": "082_BaseScene.cpp"
+  },
+  {
+   "address": "0x20dfa0",
+   "name": "GameLoop",
+   "size": 2152,
+   "state": "nonmatching",
+   "tu": "007_gmain.c"
+  },
+  {
+   "address": "0x2edc10",
+   "name": "SetRowColumn__11CPlaneData2iiff",
+   "size": 520,
+   "state": "todo",
+   "tu": "159_PlaneObj2.cpp"
+  },
+  {
+   "address": "0x2ede60",
+   "name": "AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager",
+   "size": 1232,
+   "state": "todo",
+   "tu": "159_PlaneObj2.cpp"
+  },
+  {
+   "address": "0x2d87e8",
+   "name": "Init__8CScene06RC13_SOpeningInfo",
+   "size": 868,
+   "state": "todo",
+   "tu": "120_Scene06.cpp"
+  },
+  {
+   "address": "0x2b8018",
+   "name": "init_stage_fog",
+   "size": 140,
+   "state": "todo",
+   "tu": "067_stage_init.c"
+  },
+  {
+   "address": "0x2b6f18",
+   "name": "load_stage_texture",
+   "size": 532,
+   "state": "todo",
+   "tu": "067_stage_init.c"
+  },
+  {
+   "address": "0x2b6028",
+   "name": "InitFaceAnim",
+   "size": 368,
+   "state": "todo",
+   "tu": "064_faceanim.c"
+  }
+ ]
+}

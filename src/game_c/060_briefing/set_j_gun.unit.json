@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/060_briefing/set_j_gun.bindings.json",
+ "functions": [
+  "0x2a5790"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 68
+}
