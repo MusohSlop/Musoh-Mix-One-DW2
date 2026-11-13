@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1950,
+ "score": 1271,
  "note": "wave6/big7f: clean rewrite (shortloop profile; VU0 sincos fan/strip rings, map uv through rot-z matrix)."
 }

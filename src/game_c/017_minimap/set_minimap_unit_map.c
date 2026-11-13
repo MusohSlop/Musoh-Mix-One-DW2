@@ -32,7 +32,7 @@ void set_minimap_unit_map(float *pos, float angle)
     MiniVector v[4];
     MiniMatrix m;
     unsigned char *base, *base4, *q;
-    float *md;
+    float r;
     float s, co;
     MiniQ one;
     int i;
@@ -48,9 +48,9 @@ void set_minimap_unit_map(float *pos, float angle)
     v[0].v[2] = 0;
     v[0].v[3] = 1.0f;
     ee_vu0_sincos(v[0].v[2], &s, &co);
-    md = mini_map_data[mm_data.size];
-    v[2].v[0] = pos[0] + s * md[0] * 0.5f * 0.9f;
-    v[2].v[1] = pos[1] + co * md[0] * 0.5f * 0.9f * 0.5f;
+    r = mini_map_data[mm_data.size][0];
+    v[2].v[0] = pos[0] + s * r * 0.5f * 0.9f;
+    v[2].v[1] = pos[1] + co * r * 0.5f * 0.9f * 0.5f;
     v[2].v[2] = v[0].v[2];
     v[2].v[3] = 1.0f;
     q = base + 32;
@@ -58,11 +58,11 @@ void set_minimap_unit_map(float *pos, float angle)
         v[1] = v[2];
         i++;
         ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
-        md = mini_map_data[mm_data.size];
+        r = mini_map_data[mm_data.size][0];
         v[2].v[2] = 0;
         v[2].v[3] = 1.0f;
-        v[2].v[0] = pos[0] + s * md[0] * 0.5f * 0.9f;
-        v[2].v[1] = pos[1] + co * md[0] * 0.5f * 0.9f * 0.5f;
+        v[2].v[0] = pos[0] + s * r * 0.5f * 0.9f;
+        v[2].v[1] = pos[1] + co * r * 0.5f * 0.9f * 0.5f;
         MM_XYZ(32, &v[0])
         MM_XYZ(56, &v[1])
         MM_XYZ(80, &v[2])
@@ -103,30 +103,30 @@ void set_minimap_unit_map(float *pos, float angle)
     /* ring: quad strip between 0.9 and 1.0 of the radius */
     base4 = map_u_buff4[MM_BUFFER];
     ee_vu0_sincos(0.0f, &s, &co);
-    md = mini_map_data[mm_data.size];
+    r = mini_map_data[mm_data.size][0];
     v[3].v[2] = 0.0f;
     v[1].v[2] = 0.0f;
     v[1].v[3] = 1.0f;
     v[3].v[3] = 1.0f;
-    v[3].v[0] = pos[0] + s * md[0] * 0.5f;
-    v[3].v[1] = pos[1] + co * md[0] * 0.5f * 0.5f;
-    v[1].v[0] = pos[0] + s * md[0] * 0.5f * 0.9f;
-    v[1].v[1] = pos[1] + co * md[0] * 0.5f * 0.9f * 0.5f;
+    v[3].v[0] = pos[0] + s * r * 0.5f;
+    v[3].v[1] = pos[1] + co * r * 0.5f * 0.5f;
+    v[1].v[0] = pos[0] + s * r * 0.5f * 0.9f;
+    v[1].v[1] = pos[1] + co * r * 0.5f * 0.9f * 0.5f;
     q = base4 + 32;
     for (i = 0; i < 32;) {
         v[0] = v[1];
         v[2] = v[3];
         i++;
         ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
-        md = mini_map_data[mm_data.size];
+        r = mini_map_data[mm_data.size][0];
         v[1].v[2] = 0;
         v[1].v[3] = 1.0f;
         v[3].v[2] = 0;
         v[3].v[3] = 1.0f;
-        v[3].v[0] = pos[0] + s * md[0] * 0.5f;
-        v[3].v[1] = pos[1] + co * md[0] * 0.5f * 0.5f;
-        v[1].v[0] = pos[0] + s * md[0] * 0.5f * 0.9f;
-        v[1].v[1] = pos[1] + co * md[0] * 0.5f * 0.9f * 0.5f;
+        v[3].v[0] = pos[0] + s * r * 0.5f;
+        v[3].v[1] = pos[1] + co * r * 0.5f * 0.5f;
+        v[1].v[0] = pos[0] + s * r * 0.5f * 0.9f;
+        v[1].v[1] = pos[1] + co * r * 0.5f * 0.9f * 0.5f;
         MM_XYZ(32, &v[0])
         MM_XYZ(56, &v[1])
         MM_XYZ(80, &v[2])
