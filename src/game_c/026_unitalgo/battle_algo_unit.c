@@ -88,15 +88,7 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
   if(u->range<2||((*target->motionFlags&0x8000000)&&x*x+z*z<40000.0f)){battle_algo_unit_range1_attack(group,u,target);return;}
   if(u->range!=2)return;
  }
- {if(u->motionId<128){Vec *ownPosition=&u->position,*faceTarget=&target->position;float faceAngle;u->control|=0x4000;
- if(!get_direction(&faceAngle,ownPosition,faceTarget)){u->flags|=0x80;u->desiredAngle=faceAngle;}
- {Vec *moveTarget=faceTarget;float angle;
- if(get_direction(&angle,ownPosition,moveTarget))angle=0.0f;
- else{angle-=u->angle;angle=WrappedAbs(angle);}
- if(angle<1.5707963705062866f||!(*u->motionFlags&0x80)){
- u->dx=fptosi(moveTarget->x-u->position.x);u->dz=fptosi(moveTarget->z-u->position.z);
- }}
- }}
+ FaceAndMove(u,&target->position);
  if((u->special&&u->weapon==6))u->control|=0x14000;
   }else battle_algo_unit_range1(group,u,target);
  }else{
