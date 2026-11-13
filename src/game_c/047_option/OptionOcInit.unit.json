@@ -15,8 +15,6 @@
   "0x27a760"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 62,
- "note": "scheduling: the original keeps the 13 field stores in source order; ours interleaves them with the constant loads (same with the legacy D72 struct form). -fno-schedule-insns is worse",
- "blocker": "sched: original keeps the 13 field stores in source order with constants 256/8/19 in a0/a2/a1; ours loads 19 first and interleaves; profile matrix worse"
+ "state": "exact",
+ "score": 0
 }
