@@ -15,8 +15,7 @@
   "0x2c0118"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 19,
- "blocker": "regalloc: GdEnLifeLenNow+Timer/2 sum shares the load's register (orig separate t2/t7), lhu reg t7 vs t6",
- "note": "wave6/big2: uv block rewritten in the GDISP_InitPlayer form (Coord uv[2], set_uv, clamp word) 643->592; sprite3 x1 association 571; wave6/big2b: texture word computed before uv 571->147; wave6/big2b: texture first, morale test order, indexed loop, gage pointer + chained store 571->69; wave6/big2c: sprite5 sum in a local (lw vs lhu, no CSE) + sprite4 x1 association 69->19"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big2: uv block rewritten in the GDISP_InitPlayer form (Coord uv[2], set_uv, clamp word) 643->592; sprite3 x1 association 571; wave6/big2b: texture word computed before uv 571->147; wave6/big2b: texture first, morale test order, indexed loop, gage pointer + chained store 571->69; wave6/big2c: sprite5 sum in a local (lw vs lhu, no CSE) + sprite4 x1 association 69->19; level reused for the sprite5 sum, gage store order 19->0"
 }
