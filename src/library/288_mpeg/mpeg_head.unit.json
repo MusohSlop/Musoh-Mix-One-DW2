@@ -1,0 +1,48 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/288_mpeg/mpeg_head.bindings.json",
+ "functions": [
+  "0x30fa08",
+  "0x30f9e0",
+  "0x30fa80",
+  "0x30f9f8",
+  "0x30f8c8",
+  "0x30f918",
+  "0x30fa98",
+  "0x30f6a8",
+  "0x30f8a0",
+  "0x30f850",
+  "0x30f6a0",
+  "0x30f998",
+  "0x30f9a8",
+  "0x30f988",
+  "0x30f978",
+  "0x30f7d0",
+  "0x30f6d8",
+  "0x30f720",
+  "0x30f768",
+  "0x30f450",
+  "0x30f7f0",
+  "0x30f800",
+  "0x30f810",
+  "0x30f958",
+  "0x30f7b8",
+  "0x30f940",
+  "0x30f968",
+  "0x30f9b8",
+  "0x30f9c8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

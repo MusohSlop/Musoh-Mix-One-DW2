@@ -1,0 +1,49 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/258_kessound/kessound.bindings.json",
+ "functions": [
+  "0x308810",
+  "0x308c78",
+  "0x308cc8",
+  "0x3088c0",
+  "0x308838",
+  "0x3089b0",
+  "0x308a28",
+  "0x308938",
+  "0x308e50",
+  "0x308b18",
+  "0x308de8",
+  "0x308d18",
+  "0x308d68",
+  "0x308c28",
+  "0x308bc0",
+  "0x308aa0",
+  "0x308730",
+  "0x3092c0",
+  "0x3093b8",
+  "0x309098",
+  "0x308f78",
+  "0x308f10",
+  "0x309030",
+  "0x308fe0",
+  "0x309218",
+  "0x3090e8",
+  "0x309178",
+  "0x3094b0",
+  "0x308660",
+  "0x308600"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

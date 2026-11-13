@@ -1,0 +1,53 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/259_koeiads/koeiads.bindings.json",
+ "functions": [
+  "0x309588",
+  "0x309518",
+  "0x309528",
+  "0x309788",
+  "0x309898",
+  "0x309820",
+  "0x309800",
+  "0x309760",
+  "0x309af0",
+  "0x309b18",
+  "0x309c90",
+  "0x309b78",
+  "0x309cd0",
+  "0x309be0",
+  "0x309c40",
+  "0x309c68",
+  "0x309bb8",
+  "0x309680",
+  "0x309b38",
+  "0x309a10",
+  "0x309900",
+  "0x309fb0",
+  "0x309f60",
+  "0x309f88",
+  "0x309a30",
+  "0x309a50",
+  "0x309aa0",
+  "0x3099f0",
+  "0x309d18",
+  "0x309e88",
+  "0x309db0",
+  "0x309d88",
+  "0x309f18",
+  "0x309b58"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}
