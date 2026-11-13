@@ -358,8 +358,8 @@ int normal_action(FrameUnit *u)
             if (f->current == FRAMES(f) - f->speed) {
                 Frame *p = f->partner;
 
-                f->partner = 0;
                 next = (p->count < f->count) ? 109 : 110;
+                f->partner = 0;
                 break;
             }
             if (f->controls & 7)
@@ -369,9 +369,9 @@ int normal_action(FrameUnit *u)
             if (f->current == 27.0f) {
                 Frame *p = f->partner;
 
-                f->partner = 0;
                 if (f->count < p->count)
                     next = 110;
+                f->partner = 0;
             }
             /* fall through */
         case 103: case 105:
