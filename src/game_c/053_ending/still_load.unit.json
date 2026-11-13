@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 44,
- "note": "wave5/g5: loop index forms (i from 0, temp n, int i) 44-86."
+ "note": "wave5/g5: loop index forms (i from 0, temp n, int i) 44-86. | wave5/g5b: still_read without local / size local 44, pointer form 135."
 }

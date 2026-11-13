@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 4,
- "note": "wave3/c1: 990721+ee_div_s: z*5000 mul.s scheduled after the div asm (4); 991111-01 native / fixes that block but regalloc of block index/found differs (67) | wave5/g5: relative[0] first (16); 991111-01 native / incl. -fno-gcse 67-86."
+ "note": "wave3/c1: 990721+ee_div_s: z*5000 mul.s scheduled after the div asm (4); 991111-01 native / fixes that block but regalloc of block index/found differs (67) | wave5/g5: relative[0] first (16); 991111-01 native / incl. -fno-gcse 67-86. | wave5/g5b: -fno-gcse 86, -fno-strength-reduce 4, (float)(int) products 57, block-local products 4, -= form 16."
 }

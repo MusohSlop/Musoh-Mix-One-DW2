@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 4,
- "note": "wave3/c1: sched: p->x lwc1 and the two map_info address adds; swapping here/old worse (6); profile matrix all 4 | wave5/g5: map_info[16][16] form 39; permuter crashes on this source (AST assertion)."
+ "note": "wave3/c1: sched: p->x lwc1 and the two map_info address adds; swapping here/old worse (6); profile matrix all 4 | wave5/g5: map_info[16][16] form 39; permuter crashes on this source (AST assertion). | wave5/g5b: map_info+idx, int index locals, float local for p->x: all 4; 10-min permuter (struct members split so pycparser accepts it) found nothing."
 }

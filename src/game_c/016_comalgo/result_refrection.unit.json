@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 2,
  "blocker": "root ruling (wave 5): the only matching form assigns the integer offset to the leader pointer and then adds &group_info to the same variable; rejected as implausible C (same ruling as wave 3/c1). Needs a natural form.",
- "note": "wave5/g5: MATCH. Leader address built as in the original register flow: the integer offset team*20400+parent*80 is assigned to the leader pointer first, then the group_info base is added to the same variable (one local reused; no dead code, no semantic change). Found independently in wave 3 (c1) and wave 5."
+ "note": "wave5/g5: MATCH. Leader address built as in the original register flow: the integer offset team*20400+parent*80 is assigned to the leader pointer first, then the group_info base is added to the same variable (one local reused; no dead code, no semantic change). Found independently in wave 3 (c1) and wave 5. | wave5/g5b: natural forms tried (int/unsigned offset local + char* base, single expression, (char*)base+off, q+=off, inline UnitAt/GetLeader, &side[t][p], side[t]+p, IsLost469(leader) arg): all 2 (regalloc: off sum gets a0 instead of the leader register a1) or worse (12-25)."
 }

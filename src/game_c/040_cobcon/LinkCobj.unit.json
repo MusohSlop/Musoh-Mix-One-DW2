@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "note": "regalloc only: original compares head in v1 (tail v0, loaded in the bne delay slot); ours uses v0 for head. Else-branch store order fixed by spelling the globals with the struct tag (typedef-name pointers get a different alias set). Tried: all frontends, -O1/-O3/-Os, no-sched/gcse/regmove/cse flags, cached tail local, returning the old tail, all if-branch store orders; 10-min permuter (with -fno-strict-aliasing variant) found nothing. Same shape in LinkMobjList/LinkBobjList (other TUs). | wave5/g5: tail/head locals before the test (19) and if/else store orders re-tried; still regalloc-only."
+ "note": "regalloc only: original compares head in v1 (tail v0, loaded in the bne delay slot); ours uses v0 for head. Else-branch store order fixed by spelling the globals with the struct tag (typedef-name pointers get a different alias set). Tried: all frontends, -O1/-O3/-Os, no-sched/gcse/regmove/cse flags, cached tail local, returning the old tail, all if-branch store orders; 10-min permuter (with -fno-strict-aliasing variant) found nothing. Same shape in LinkMobjList/LinkBobjList (other TUs). | wave5/g5: tail/head locals before the test (19) and if/else store orders re-tried; still regalloc-only. | wave5/g5b: head/tail locals both orders (19), p->prev=head, chained assignment: 2/19."
 }
