@@ -18,9 +18,11 @@ void KPutsLoopPlConvert(int id, unsigned int time)
     x = 0;
     for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
         SpVertex *v = KspbufSelect(1, i)->vertex;
+        int x0 = (v[1].w1.pos.x >> 4) - gScreenX;
         int y0 = (v[1].w1.pos.y >> 4) - gScreenY;
+        int x1 = (v[4].w1.pos.x >> 4) - gScreenX;
         int y1 = (v[4].w1.pos.y >> 4) - gScreenY;
-        int w = ((v[4].w1.pos.x >> 4) - gScreenX) - ((v[1].w1.pos.x >> 4) - gScreenX);
+        int w = x1 - x0;
         SpAnim *p = &kc.sp_anim[i][0];
 
         if (top == 0) {
