@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x213d30"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 14,
+ "blocker": "toolchain B (status/shortloop_study.md): 011_light's cc1 pads short loops before sched2/dbr (NNs at loop head, bnez+nop instead of bnezl); not reproducible with available cc1s"
+}
