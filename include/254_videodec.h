@@ -42,8 +42,10 @@ typedef struct {
     void *iopBuf;                   /* 0x344730 */
     int (*abortFunc)(void);         /* 0x344734 */
     int abortArg;                   /* 0x344738 */
-    int pad4;
+    unsigned char cdMode[4];        /* 0x34473c sceCdRMode for sceCdStStart */
     int initDone;                   /* 0x344740 */
+    int lsn;                        /* 0x344744 stream position in sectors */
+    int error;                      /* 0x344748 nonzero: report a read error from readMpeg */
 } PlayMovWork;
 typedef int (*sceMpegCallback)(sceMpeg *, void *, void *);
 typedef struct { int type; long pts; long dts; } sceMpegCbDataTimeStamp;
