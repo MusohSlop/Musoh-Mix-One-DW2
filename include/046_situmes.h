@@ -113,6 +113,8 @@ typedef struct SituGroupData {
     unsigned char appear;           /* 0x13: appearance trigger id */
     unsigned char pad14;
     unsigned char guard;            /* 0x15 */
+    unsigned char pad16[2];
+    unsigned short hold;            /* 0x18 */
 } SituGroupData;
 
 typedef struct SituGroupInfo {
@@ -129,7 +131,7 @@ typedef struct SituGroupInfo {
     unsigned char pad28[6];
     unsigned short wait;            /* 0x2e */
     unsigned char side;             /* 0x30 */
-    unsigned char pad31;
+    unsigned char mode;             /* 0x31 */
     unsigned char alert;            /* 0x32 */
     unsigned char pad33;
     unsigned char index;            /* 0x34 */
