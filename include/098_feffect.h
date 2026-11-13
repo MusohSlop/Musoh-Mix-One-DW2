@@ -25,6 +25,8 @@ public:
     unsigned int *AddFrameBuffEffectShake(unsigned int *pkt);
     unsigned int *AddFrameBuffEffectScale(unsigned int *pkt);
     unsigned int *AddFrameBuffEffectDefocus(unsigned int *pkt);
+    unsigned int *AddNormalSpr(unsigned int *pkt, unsigned char *rgba, int blend);
+    unsigned int *AddMaskSpr(unsigned int *pkt);
     void SetFade(int type);
     void ClearFade();
     unsigned int *SetZTestGSReg(unsigned int *pkt);
@@ -60,6 +62,9 @@ extern "C" int rand(void);
 extern unsigned int uiUV[4];        /* u0, v0, u1, v1 */
 extern unsigned int uiBordPos[4];   /* x0, y0, x1, y1 */
 extern unsigned char vcRgba[4];
+extern unsigned int uiFlushUV[2][2];
+extern unsigned int uiMaskTop[2][2];
+extern unsigned int uiMaskBottom[2][2];
 extern int _nHalfOffset;
 extern int _nActiveBuff;
 #endif
