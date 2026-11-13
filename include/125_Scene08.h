@@ -31,7 +31,7 @@ struct Actor251 : BaseObj251 {
     void Detach() { parent = 0; }
     void SetActive(bool b) { active = b; }
     void SetModel(ModelData251 *p) { model = p; }
-    void Show(bool b) { visible = b; active = b; }
+    void Show(bool b) { active = b; visible = b; }
     void Enable(bool b) { draw = b; active = b; }
 };
 struct Cloth251 { char pad[0x80b0]; bool reset; };
