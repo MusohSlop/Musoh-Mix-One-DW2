@@ -8,7 +8,8 @@
   "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions"
+  "--flag=-fno-exceptions",
+  "--flag=-fno-strict-aliasing"
  ],
  "check": [
   "--relocate"
@@ -19,6 +20,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 565,
- "blocker": "second half reads s->env[context].transfer (orig re-multiplies ctx*112 with 112 held in s6); bitblt RMW vs packet store order; loop giv layout"
+ "score": 351,
+ "blocker": "(-fno-strict-aliasing like the TU's exact unit) remaining: orig re-multiplies ctx*112 (112 held in s6) after the mip block; loop giv layout"
 }
