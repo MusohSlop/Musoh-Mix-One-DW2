@@ -83,17 +83,17 @@ typedef s64 M2C_UNK64;
 #endif
 s32 g_get_blink(s32, s32);
 s32 get_locus_id(); /* extern */
-extern M2C_UNK bf_g_xy;
-extern M2C_UNK bf_gaiyo_xy;
-extern M2C_UNK bf_seiryoku_color;
-extern M2C_UNK bf_sp_data;
-extern s32 *brbuf;
+extern s8 bf_g_xy;
+extern s8 bf_gaiyo_xy;
+extern s8 bf_seiryoku_color;
+extern s8 bf_sp_data;
+extern s8 *brbuf;
 extern s32 counter_345;
 extern s32 gResV_div;
 extern s32 gScreenX;
 extern s32 gScreenY;
-extern M2C_UNK group_info;
-extern M2C_UNK maindata;
+extern s8 group_info;
+extern s8 maindata;
 extern s32 selgifcnt;
 
 void Bri_set(void) {
@@ -128,7 +128,7 @@ void Bri_set(void) {
     s16 var_v1_5;
     s16 var_v1_6;
     s32 *temp_a2_5;
-    s32 *temp_t6;
+    s8 *temp_t6;
     s32 temp_a0_2;
     s32 temp_a0_3;
     s32 temp_a0_4;
@@ -403,7 +403,7 @@ block_36:
         M2C_FIELD((temp_t4_3 + 0x40), s64 *, 0x10) = var_v0_5;
         var_t5 = var_t9 * 4;
         var_t4_2 = temp_s3 + 0x160;
-        temp_lo = (s16) M2C_FIELD((((temp_t6 + 0x66A8)[var_t9] * 0x290) + (var_t9 * 0x1EC0) + &maindata), s16 *, 0x270) / 100;
+        temp_lo = (s16) M2C_FIELD(((((s32 *)(temp_t6 + 0x66A8))[var_t9] * 0x290) + (var_t9 * 0x1EC0) + &maindata), s16 *, 0x270) / 100;
         temp_s2 = (temp_lo > 8) ? 8 : temp_lo;
         temp_s2_2 = (temp_s2 <= -1) ? 0 : temp_s2;
         temp_a5 = &bf_g_xy + 8;

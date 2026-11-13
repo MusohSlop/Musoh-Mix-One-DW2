@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 4975,
- "blocker": "m2c --valid-syntax mechanical draft (wave6/big2d): types/fields not recovered"
+ "score": 4351,
+ "blocker": "m2c --valid-syntax mechanical draft (wave6/big2d): types/fields not recovered",
+ "note": "wave6/big2f: brbuf/temp_t6 and the data externs typed as byte objects (m2c guessed s32*, so every byte offset was scaled by 4) 4975->4351"
 }
