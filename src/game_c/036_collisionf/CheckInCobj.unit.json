@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 33,
  "blocker": "float copies: original has a second copy level per coordinate (loop compares use f2/f4 and f1/f3) and the z copy inside each quarter branch",
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330; wave6/big2c: rewritten from the asm, .lit4 binding 330->53; wave6/big2d: list scan as inline CheckList(link,x,z) 53->33"
+ "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330; wave6/big2c: rewritten from the asm, .lit4 binding 330->53; wave6/big2d: list scan as inline CheckList(link,x,z) 53->33; wave6/big2e tried (no gain): InsideXZ inline in the loop (98-127), px/pz locals per branch (85), null check in the caller so the CheckList param copies land after it as in the original (35; the original's loop then still uses both copy levels: min compares the param copy, max compares the outer value)"
 }
