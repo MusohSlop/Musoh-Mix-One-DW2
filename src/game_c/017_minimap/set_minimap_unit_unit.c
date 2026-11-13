@@ -25,8 +25,8 @@ extern void sceVu0MulMatrix(MiniMatrix *, MiniMatrix *, MiniMatrix *);
     w.v[2] = 1.0f; \
     w.v[3] = 1.0f; \
     ScaleMatrix(&m, &w); \
-    w.v[0] = (UINFO(info)->x - UINFO(player_buff.unit)->x) * kx; \
-    w.v[1] = -((UINFO(info)->z - UINFO(player_buff.unit)->z) * kz); \
+    w.v[0] = (UINFO(info)->x - UINFO(player_buff.unit)->x) * ks[0]; \
+    w.v[1] = -(UINFO(info)->z - UINFO(player_buff.unit)->z) * ks[1]; \
     w.v[2] = 0; \
     w.v[3] = 0; \
     sceVu0TransMatrix(&m, &m, &w); \
@@ -45,7 +45,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     MiniIVector f;
     MiniVector w;
     MiniMatrix m;
-    float kx, kz;
+    float ks[2];
     float *md;
     unsigned char *q;
     UnitBuff *u;
@@ -54,8 +54,8 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     int k, i, t;
 
     md = mini_map_data[mm_data.size];
-    kz = md[1] / 10000.0f;
-    kx = md[0] / 10000.0f;
+    ks[0] = md[0] / 10000.0f;
+    ks[1] = md[1] / 10000.0f;
     if (player_buff.visible) {
         for (k = 0; k < 2; k++) {
             MiniVector tri[3];

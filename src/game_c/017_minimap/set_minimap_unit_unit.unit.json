@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 721,
+ "score": 552,
  "note": "wave6/big7f: clean rewrite (shortloop profile; unit matrix, rot z, scale/trans/mul, VU0 sqrt; soft-double fade factor)."
 }
