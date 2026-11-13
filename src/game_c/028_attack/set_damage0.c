@@ -58,6 +58,29 @@ extern void SetViewOfKO_Spot(float *, float *), kill_unit(DmgUnit *, DmgUnit *, 
 extern void dismount_horse(DmgUnit *), set_motion(int, DmgMotion *, float), set_next_motion(int, DmgMotion *, float);
 extern void set_damage_effects(DmgUnit *, DmgUnit *, DmgAttack *, int, int);
 
+static __inline__ void calc_damage(DmgUnit *u, DmgUnit *v, DmgAttack *atk, int bit, int *damage, float *rate)
+{
+    float lv = u->level, df = v->defense;
+    float r = lv * lv / df / df;
+    int dmg = fptosi(r * atk->power);
+    if (*v->motion.state & 0x20) { dmg /= 2; if (dmg <= bit) dmg = 1; }
+    if (u->motion.hitflags & 4) dmg *= 2;
+    if (v->motion.hitflags & 8) { dmg /= 2; if (dmg <= bit) dmg = 1; }
+    if (u->type) {
+        unsigned char t = v->type;
+        if ((unsigned)(t - 1) < 3) { dmg /= 2; if (dmg <= bit) dmg = 1; }
+        if (gPlayerData.unit->side != v->side && t == 1) {
+            int hp = v->hp;
+            if (hp - dmg < 100) {
+                if (hp - 100 < dmg) dmg = hp - 100;
+                if (dmg < 0) dmg = 0;
+            }
+        }
+    }
+    *rate = r;
+    *damage = dmg;
+}
+
 void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
 {
     float diff[4] __attribute__((aligned(16)));
@@ -81,25 +104,7 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         d.damage = atk->damage;
         d.rate = 1.0f;
     } else {
-        float lv = u->level, df = v->defense;
-        float rate = lv * lv / df / df;
-        int dmg = fptosi(rate * atk->power);
-        if (*v->motion.state & 0x20) { dmg /= 2; if (dmg <= bit) dmg = 1; }
-        if (u->motion.hitflags & 4) dmg *= 2;
-        if (v->motion.hitflags & 8) { dmg /= 2; if (dmg <= bit) dmg = 1; }
-        if (u->type) {
-            unsigned char t = v->type;
-            if ((unsigned)(t - 1) < 3) { dmg /= 2; if (dmg <= bit) dmg = 1; }
-            if (gPlayerData.unit->side != v->side && t == 1) {
-                int hp = v->hp;
-                if (hp - dmg < 100) {
-                    if (hp - 100 < dmg) dmg = hp - 100;
-                    if (dmg < 0) dmg = 0;
-                }
-            }
-        }
-        d.rate = rate;
-        d.damage = dmg;
+        calc_damage(u, v, atk, bit, &d.damage, &d.rate);
     }
     if ((u->charid == 12 || u->charid == 20) && (atk->flags & 0x4000)) d.damage *= 2;
     if (!(atk->flags & 0x8000)) {
@@ -112,7 +117,7 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         guard = 1;
         anim = 96;
         if (!(*vm->state & 0x8000000)) {
-            anim = d.damage > 40 ? 49 : 16;
+            anim = d.damage <= 40 ? 16 : 49;
             vm->dir = angle;
             vm->velocity = atk->guardvel;
         }
@@ -155,7 +160,7 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
             anim = atk->anim2;
             if (atk->flags & 0x800) {
                 vm->velocity = vm->velocity / 10.0f;
-                vm->height = u->type ? 2.0f : 7.0f;
+                vm->height = !u->type ? 7.0f : 2.0f;
             } else if ((unsigned)(atk->anim - 25) < 2) {
                 vm->velocity = 16.0f;
                 vm->height = vm->height - 20.0f;
