@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 64
+ "score": 64,
+ "blocker": "short-loop padding 'interleaved' (nop;nop then addiu;bne in inner loop): no available toolchain emits it (tools/shortloop_survey.py)"
 }
