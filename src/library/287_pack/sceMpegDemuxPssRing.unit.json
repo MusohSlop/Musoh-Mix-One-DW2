@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 84,
- "blocker": "register allocation: original hoists the cb.type constant 6 into s7 for the inner PES loop and keeps size*8 in s0 (spilled), ours keeps the limit reloaded into s6 instead; stack-slot order of defData/entry pointer"
+ "blocker": "register allocation: original hoists the cb.type constant 6 into s7 for the inner PES loop and keeps size*8 in s0 (spilled), ours keeps the limit reloaded into s6 instead; stack-slot order of defData/entry pointer | LF: size*8 inline instead of limit local is worse (112)"
 }
