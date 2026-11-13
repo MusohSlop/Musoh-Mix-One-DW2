@@ -22,5 +22,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 224,
- "blocker": "rewritten with real layouts (include/166_CoreShader.h); remaining: outer plane loop invariants, register allocation"
+ "blocker": "orig computes &set->arrays[1] at the plane-loop top (before the inner loop test) and spills it; ours computes it in the swap block, which shifts the s-register assignment (p s4/s6, axis s6/s7)"
 }
