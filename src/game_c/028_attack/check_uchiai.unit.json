@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/028_attack/check_uchiai.bindings.json",
+ "functions": [
+  "0x23e4e8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 258,
+ "blocker": "first draft: control-flow/early-return shape and register allocation"
+}
