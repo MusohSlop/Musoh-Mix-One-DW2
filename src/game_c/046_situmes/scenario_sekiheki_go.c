@@ -7,23 +7,26 @@ void scenario_sekiheki_go(void)
     int i, count, index, name;
 
     if (!algo_buff.flag[0]) {
+        group = &group_info[0][0];
         algo_buff.flag[0] = 1;
-        name = group_info[0][0].data->name;
+        name = group->data->name;
         situ_push_message(133, name, 0, 0, 0);
         situ_push_message(134, name, 0, 0, 0);
         situ_push_message(135, name, 0, 0, 0);
     }
     if (!algo_buff.flag[1]) {
         if (!algo_buff.flag[2]) {
-            count = 0;
             army = maindata.army[0];
+            count = 0;
             for (i = 0; i < 12; i++, army++) {
                 if (!army->inactive && !check_dead_for_leader(&group_info[0][army->leader])
                     && army->state != 2)
                     count++;
             }
             if (count >= 3 || maindata.time >= 36000) {
-                situ_push_message(136, group_info[0][0].data->name, 0, 0, 0);
+                group = &group_info[0][0];
+                name = group->data->name;
+                situ_push_message(136, name, 0, 0, 0);
                 algo_buff.flag[1] = 1;
             }
         } else {
@@ -37,7 +40,8 @@ void scenario_sekiheki_go(void)
         if (check_dead_for_leader(&group_info[0][7])) {
             situ_push_message(143, name, 0, 0, 0);
         } else {
-            name = group_info[0][0].data->name;
+            group = &group_info[0][0];
+            name = group->data->name;
             situ_push_message(137, name, 0, 0, 0);
             situ_push_message(246, 0, group_info[0][2].army, 0, 0);
             if (!check_dead_for_leader(&group_info[1][6])) {
@@ -45,14 +49,15 @@ void scenario_sekiheki_go(void)
                     situ_push_message(141, name, 0, 70000.0f, 55000.0f);
                 } else {
                     situ_push_message(140, name, 0, 70000.0f, 55000.0f);
-                    situ_push_message(247, 0, group_info[0][2].army, 0, 0);
+                    group = &group_info[0][2];
+                    situ_push_message(247, 0, group->army, 0, 0);
                 }
             }
             situ_push_message(142, name, 0, 52500.0f, 52500.0f);
-            group = &group_info[0][7];
-            situ_change_order(group, -86);
-            situ_push_message(253, group_info[1][10].army, 2, 0, 0);
-            situ_push_message(253, group_info[1][11].army, 2, 0, 0);
+            situ_change_order(&group_info[0][7], -86);
+            group = &group_info[1][10];
+            situ_push_message(253, group->army, 2, 0, 0);
+            situ_push_message(253, group[1].army, 2, 0, 0);
         }
     }
     if (!algo_buff.flag[3]) {

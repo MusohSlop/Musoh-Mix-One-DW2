@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 185
+ "score": 133,
+ "blocker": "regalloc: whole-function a2/a3/t0/t1 rotation from 0x14 (group pointer gets a2 where original gives it t1); one lw base at 0x654"
 }

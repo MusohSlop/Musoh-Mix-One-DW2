@@ -11,7 +11,7 @@ void scenario_apear_army(int side, int army, int appear)
         (maindata.army[side] + army)->appeared = maindata.time;
     mask = side == 0 ? 16 : 32;
     group = group_info[side];
-    for (i = 254; i >= 0; i--, group++) {
+    for (i = 0; i < 255; i++, group++) {
         if (group->army != army)
             continue;
         if (group->data->appear != appear)

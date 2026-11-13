@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 234,
- "blocker": "first draft from asm: flag[7]/flag[8] blocks need the original's shared flag=1 tails (cross-jump), block-local pointer regalloc; size 4344 vs 4336"
+ "score": 176,
+ "blocker": "flag[12] loop push(69): original forms each situation_data field address from its own symbol+offset base (-226/-192/-64/-60), ours reuses one base (size -8); flag[8] bnel vs bne; later register rotation"
 }

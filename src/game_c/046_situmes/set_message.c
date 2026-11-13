@@ -12,7 +12,7 @@ typedef struct SituSave {
     SituText text;
     SituPoint pos;
     SituPair extra;
-} SituSave;
+} __attribute__((aligned(8))) SituSave;
 
 extern SituSave situ_save_data[4];
 extern unsigned char situ_mes_data[][6];
@@ -39,8 +39,9 @@ extern int KPutsR2L(char *, int);
 extern void KPutsBCol(int, int);
 extern void KPutsSeatCaution(int, int);
 
-static __inline__ void situ_kill_area(SituGroupInfo *group, int area0, int area1)
+static __inline__ void situ_kill_area(int side, int area0, int area1)
 {
+    SituGroupInfo *group = group_info[side];
     int x0 = area0 >> 4, y0 = area0 & 15, x1 = area1 >> 4, y1 = area1 & 15;
     int i;
 
@@ -51,8 +52,9 @@ static __inline__ void situ_kill_area(SituGroupInfo *group, int area0, int area1
     }
 }
 
-static __inline__ void situ_wake_army(SituGroupInfo *group, int army, int guard)
+static __inline__ void situ_wake_army(int side, int army, int guard)
 {
+    SituGroupInfo *group = group_info[side];
     int i;
 
     for (i = 0; i < 255; i++, group++) {
@@ -68,9 +70,7 @@ int set_message(int line)
     SituPoint pos;
     SituPair extra;
     SituGroupInfo *group;
-    unsigned char *mes;
-    char *name;
-    int id, kind, timer, color, se, type, i, j, ret;
+    int id, timer, kind, color, se, type, i, j, ret;
 
     timer = situation_data.timer[0];
     id = (unsigned short)situation_data.id[0];
@@ -91,11 +91,14 @@ int set_message(int line)
     } else if (id == 242) {
         scenario_kill_group_3_4(kind);
     } else if (id == 243) {
-        situ_kill_area(group_info[0], kind, timer);
+        situ_kill_area(0, kind, timer);
     } else if (id == 244) {
-        situ_kill_area(group_info[1], kind, timer);
+        situ_kill_area(1, kind, timer);
     } else if (id == 245) {
-        group = group_info[kind];
+        SituGroupInfo *group = group_info[kind];
+        int i;
+
+
         for (i = 0; i < 255; i++, group++) {
             if (!group->hidden && group->army == timer)
                 scenario_kill_group_one(group);
@@ -107,19 +110,21 @@ int set_message(int line)
     } else if (id == 249) {
         scenario_treason(kind, timer);
     } else if (id == 250) {
-        group = group_info[kind];
+        SituGroupInfo *group = group_info[kind];
+        int i;
+
+
         for (i = 0; i < 255; i++, group++) {
             if (!group->hidden && group->army == timer && group->data->cell)
                 group->mode = 4;
         }
     } else if (id == 251) {
-        group = &group_info[kind][timer];
-        group->data->appear = 3;
-        group->alert = 0;
+        group_info[kind][timer].data->appear = 3;
+        group_info[kind][timer].alert = 0;
     } else if (id == 252) {
-        situ_wake_army(group_info[0], kind, timer);
+        situ_wake_army(0, kind, timer);
     } else if (id == 253) {
-        situ_wake_army(group_info[1], kind, timer);
+        situ_wake_army(1, kind, timer);
     } else if (id == 254) {
         scenario_power_up(kind, timer, 0);
     } else if (id == 255) {
@@ -151,45 +156,42 @@ int set_message(int line)
     } else {
         set_situation_minimap(1, &situation_data.point[0][0]);
         SITU_TIMER = 150;
-        mes = situ_mes_data[id];
-        se = mes[2];
-        color = mes[0];
+        se = situ_mes_data[id][2];
+        color = situ_mes_data[id][0];
         if (se != 13)
             msSeOn(8, se, 127, 64, 60);
-        type = mes[1];
-        if (type == 1) {
-            sprintf(SITU_TEXT, situation_message[id], point_name[timer]);
-        } else if (type == 2) {
-            sprintf(SITU_TEXT, situation_message[id], chara_name[kind], timer / 50 * 50);
-        } else if (type == 0) {
-            if (mes[4] != 1) {
-                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], chara_name[timer]);
-            } else {
-                if (timer == 14 && (kind == 1 || kind == 2))
-                    name = name_table[0];
-                else if (timer == 1 && kind == 2)
-                    name = name_table[0];
+        switch (situ_mes_data[id][1]) {
+        case 0:
+            if (situ_mes_data[id][4] == 1) {
+                if ((timer == 14 && (kind == 1 || kind == 2)) || (timer == 1 && kind == 2))
+                    sprintf(SITU_NAME, name_table[0]);
                 else if (timer == 2 && (kind == 1 || kind == 14))
-                    name = name_table[1];
+                    sprintf(SITU_NAME, name_table[1]);
                 else if (timer == 11 && kind == 3)
-                    name = name_table[2];
+                    sprintf(SITU_NAME, name_table[2]);
                 else if (timer == 3 && kind == 21)
-                    name = name_table[3];
-                else
-                    name = 0;
-                if (name)
-                    sprintf(SITU_NAME, name);
+                    sprintf(SITU_NAME, name_table[3]);
                 else if (unit_data_table[timer][1] >= unit_data_table[kind][1])
                     sprintf(SITU_NAME, name_table[4], chara_name[timer]);
                 else
                     sprintf(SITU_NAME, chara_name[timer]);
                 sprintf(SITU_TEXT, situation_message[id], chara_name[kind], SITU_NAME);
+            } else {
+                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], chara_name[timer]);
             }
+            break;
+        case 1:
+            sprintf(SITU_TEXT, situation_message[id], point_name[timer]);
+            break;
+        case 2:
+            sprintf(SITU_TEXT, situation_message[id], chara_name[kind], timer / 50 * 50);
+            break;
         }
         if (situ_mes_data[id][5] == 1) {
-            pos = situation_data.point[0][0];
+            pos.z = situation_data.point[0][0].z;
+            pos.x = situation_data.point[0][0].x;
             for (i = 3; i > 0; i--)
-                situ_save_data[i] = situ_save_data[i - 1];
+                *(situ_save_data + i) = *(situ_save_data + i - 1);
             situ_save_data[0].text = *(SituText *)SITU_TEXT;
             situ_save_data[0].pos = pos;
             situ_save_data[0].extra = extra;
@@ -205,7 +207,7 @@ int set_message(int line)
         else
             KPutsSeatCaution(0, 30);
     }
-    SITU_LAST = situation_data.id[0];
+    SITU_LAST = (unsigned short)situation_data.id[0];
     for (i = 0; i < situation_data.count - 1; i++) {
         situation_data.id[i] = situation_data.id[i + 1];
         situation_data.kind[i] = situation_data.kind[i + 1];

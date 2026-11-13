@@ -24,8 +24,8 @@ void scenario_koroukan_allies(void)
     if (!algo_buff.flag[7]) {
         group = &group_info[1][2];
         if (check_dead_for_leader(group)) {
-            algo_buff.flag[14] = 1;
             algo_buff.flag[7] = 1;
+            algo_buff.flag[14] = 1;
         } else if (check_dead_for_leader_down(group + 6)) {
             situ_push_message(65, 0, 0, (group + 6 - 255)->x, (group + 6 - 255)->z);
             algo_buff.flag[7] = 1;
@@ -36,12 +36,14 @@ void scenario_koroukan_allies(void)
             algo_buff.flag[8] = 1;
         } else {
             player = maindata.player;
-            if (*(unsigned short *)&player->cell_x == 0x20a) {
+            if (*(unsigned short *)&player->cell_x != 0x20a) {
+                if (*(unsigned short *)&player->cell_x == 0x30a
+                    && !(**(unsigned int **)((char *)player + 0x74) & 0x08000000)) {
+                    algo_buff.flag[8] = 1;
+                    situ_push_message(271, 0, 0, 0, 0);
+                }
+            } else {
                 algo_buff.flag[8] = 1;
-            } else if (*(unsigned short *)&player->cell_x == 0x30a
-                       && !(**(unsigned int **)((char *)player + 0x74) & 0x08000000)) {
-                algo_buff.flag[8] = 1;
-                situ_push_message(271, 0, 0, 0, 0);
             }
         }
     }
@@ -98,7 +100,7 @@ void scenario_koroukan_allies(void)
                 if (found) {
                     algo_buff.flag[11] = 1;
                     situ_push_message(274, 0, 0, 32200.0f, 41400.0f);
-                    situ_push_message(68, 0, 0, 0, 0);
+                    situ_push_message(68, 0, 0, 32200.0f, 41400.0f);
                     situ_push_message(246, 1, group_info[1][2].army, 0, 0);
                 }
             }
@@ -130,7 +132,7 @@ void scenario_koroukan_allies(void)
                 if (i == 0)
                     morale = maindata.army[0][ally->army].flag;
                 else
-                    morale = (short)(maindata.army[0][ally->army].flag - 100);
+                    morale = maindata.army[0][ally->army].flag - 100;
                 if (morale < maindata.army[1][group->army].flag)
                     situ_push_message(238, group->army, morale, 0, 0);
                 algo_buff.flag[12] = 1;

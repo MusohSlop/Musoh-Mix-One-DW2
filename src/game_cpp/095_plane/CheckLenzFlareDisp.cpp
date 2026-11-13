@@ -18,7 +18,7 @@ extern "C" int CheckLenzFlareDisp__9CEffect3DPfPiT2(Effect*s,float*pos,int*x,int
  GetViewClipMatrix__7CCameraR7CMatrix(CSceneManager::m_pCamera,clip);screen=CSceneManager::m_pCamera->matrix;
  sceVu0ApplyMatrix(p,clip.data,pos);sceVu0DivVector(p,p,p[3]);if(g_CheckClip__FPf(p))return 0;
  sceVu0ApplyMatrix(p,screen.data,p);*x=fptoui(p[0]);*y=fptoui(p[1]);
- if(*x<g_pDisplayInfo->x-g_pDisplayInfo->width/2||*x>g_pDisplayInfo->x+g_pDisplayInfo->width/2||*y<g_pDisplayInfo->y-g_pDisplayInfo->height/2||*y>g_pDisplayInfo->y+g_pDisplayInfo->height/2)return 0;
+ if(!(*x<g_pDisplayInfo->x-g_pDisplayInfo->width/2||*x>g_pDisplayInfo->x+g_pDisplayInfo->width/2||*y<g_pDisplayInfo->y-g_pDisplayInfo->height/2||*y>g_pDisplayInfo->y+g_pDisplayInfo->height/2)){
  for(int i=0;i<s->count;i++){
   Matrix world;
   if(s->types[i]==0)world=s->actors[i]->models[s->actors[i]->index]->second;
@@ -34,4 +34,6 @@ extern "C" int CheckLenzFlareDisp__9CEffect3DPfPiT2(Effect*s,float*pos,int*x,int
   }
  }
  return 32;
+ }
+ return 0;
 }

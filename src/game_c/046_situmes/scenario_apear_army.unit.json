@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 28,
- "blocker": "army entry: original computes army*656 before side*7872 (mult operand order) and copies side to t1; pointer form (maindata.army[side] + army) fixed the base association"
+ "score": 26,
+ "blocker": "army entry: original computes army*656 + side*7872 then adds the maindata base; pointer form gives side+army order, index form gives base+sum order"
 }
