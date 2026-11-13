@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 550
+ "score": 54,
+ "blocker": "regalloc/sched: ResetCloth count/pointer get a0/v1 (orig v1/a0); horse secondary.Assign store order (data store sinks below current/first)"
 }
