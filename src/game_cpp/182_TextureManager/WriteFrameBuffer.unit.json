@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 612,
- "blocker": "header/transfer/image fields typed as u_int addresses (reloads now match); env/112 multiply CSE and loop giv layout differ"
+ "score": 565,
+ "blocker": "second half reads s->env[context].transfer (orig re-multiplies ctx*112 with 112 held in s6); bitblt RMW vs packet store order; loop giv layout"
 }
