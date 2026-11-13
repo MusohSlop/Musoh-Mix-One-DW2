@@ -1,6 +1,7 @@
 /* CEulerGlobalInteraction::Calculate(CEulerClothObj &): gravity + wind drag force on every particle.
  * The particle loop is the hand-scheduled noreorder block EE_VU0_EULER_GLOBAL_FORCE
- * (include/ee_macros.h, wave 6 big2); the setup is C. */
+ * (include/ee_macros.h, wave 6 big2); the setup is C. The gravity pointer is taken first and the
+ * arrays in position, velocity, force order (wave 6 big2b: this order gives the original register choice). */
 #include "ee_macros.h"
 
 typedef float Float4[4];
@@ -57,6 +58,7 @@ void CEulerGlobalInteraction::Calculate(CEulerClothObj &obj)
     float (*position)[4];
     float (*velocity)[4];
     int count;
+    float *gravity;
 
     sceVu0CopyVector(&wind.x, m_wind);
     coef[0] = m_drag;
@@ -65,9 +67,10 @@ void CEulerGlobalInteraction::Calculate(CEulerClothObj &obj)
     coef[3] = 0.0f;
     if (s_bUseWorldWind)
         wind = s_vecWorldWind;
+    gravity = m_gravity;
     count = obj.m_info->m_count;
-    velocity = obj.m_velocity.Data();
     position = obj.m_position.Data();
+    velocity = obj.m_velocity.Data();
     force = obj.m_force.Data();
-    EE_VU0_EULER_GLOBAL_FORCE(force, position, velocity, count, m_gravity, &wind, coef);
+    EE_VU0_EULER_GLOBAL_FORCE(force, position, velocity, count, gravity, &wind, coef);
 }

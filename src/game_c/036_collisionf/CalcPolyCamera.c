@@ -8,7 +8,7 @@ static __inline__ int CrossPoint(CVector *result, const CVector *start, const CV
     float dot = ee_vdot3(direction, normal);
 
     if (dot < 0.0f) {
-        sceVu0ScaleVector(&offset, direction, ee_div_s(-distance, dot));
+        sceVu0ScaleVector(&offset, direction, -distance / dot);
         ee_vadd_xyzw(result, &offset, start);
         return 1;
     }

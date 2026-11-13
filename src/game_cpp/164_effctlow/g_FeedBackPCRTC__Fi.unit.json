@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a",
+  "2.9-ee-991111-01-swap",
   "--language",
   "c++",
   "--flag=-fno-exceptions"
@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 257
+ "score": 245,
+ "note": "wave6/big2b: profile same/2.9-ee-991111-01-swap 257->245"
 }
