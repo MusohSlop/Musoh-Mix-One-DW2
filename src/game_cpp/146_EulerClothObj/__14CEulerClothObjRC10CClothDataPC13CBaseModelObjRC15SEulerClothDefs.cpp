@@ -45,8 +45,10 @@ class CDiagonalHalfProjectionMatrix3N {
 public:
     SDegree *data, *last;
     int count;
-    CDiagonalHalfProjectionMatrix3N(int n, const SDegree &init = SDegree(CVector(0.0f, 0.0f, 0.0f), 3))
+    CDiagonalHalfProjectionMatrix3N(int n, const CVector &direction = CVector(0.0f, 0.0f, 0.0f))
     {
+        SDegree init(direction, 3);
+
         count = n;
         if (n > 0) {
             data = (SDegree *)memalign(16, n * sizeof(SDegree));
@@ -102,17 +104,17 @@ public:
     virtual ~CEulerInteraction();
 };
 
-extern char _vt$23CEulerGlobalInteraction[];
-class CEulerGlobalInteraction {
+class CEulerClothObj;
+class CEulerGlobalInteraction : public CEulerInteraction {
 public:
-    void *vtable;
     float drag, damping;
     CVector wind, gravity;
     CEulerGlobalInteraction(float d, float k, const CVector &w, const CVector &g)
         : drag(d), damping(k), wind(w), gravity(g)
     {
-        vtable = _vt$23CEulerGlobalInteraction;
     }
+    virtual ~CEulerGlobalInteraction();
+    virtual void Calculate(CEulerClothObj &);
 };
 
 class CClothRoot {
@@ -154,7 +156,7 @@ CEulerClothObj::CEulerClothObj(const CClothData &cloth, const CBaseModelObj *par
             (*p)->SetRadius(radius);
     }
     ZeroClear__9CVector3N(&force);
-    interactions.Append((CEulerInteraction *)new CEulerGlobalInteraction(
+    interactions.Append(new CEulerGlobalInteraction(
         defs.drag - defs.damping, defs.damping, CVector(0.0f, 0.0f, 0.0f, 0.0f),
         CVector(0.0f, defs.gravity * 980.0f, 0.0f, 0.0f)));
     for (unsigned int i = 0; i < data->count; i++) {
@@ -168,7 +170,7 @@ CEulerClothObj::CEulerClothObj(const CClothData &cloth, const CBaseModelObj *par
             CreateVertexConnection(i, data->links[i][2], defs.compress);
             CreateVertexConnection(i, data->links[i][3], defs.compress);
         }
-        if (data->flags[i] & 2) {
+        if ((data->flags[i] >> 1) & 1) {
             if (defs.bending != 0.0f) {
                 CreateFixedNormalInteraction(i, data->links[i][0], data->links[i][1], data->links[i][2],
                                              data->links[i][3], defs.bending);
