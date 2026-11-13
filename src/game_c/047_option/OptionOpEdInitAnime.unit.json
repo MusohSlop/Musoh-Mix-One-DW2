@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 45,
- "blocker": "regalloc/sched: FadeLine640 loop loads rotate registers (a0..v0) and the two pointer increments swap; position clamp now if/else"
+ "score": 6,
+ "blocker": "regalloc/sched: FadeLine640 loop loads rotate registers (a0..v0) and the two pointer increments swap; position clamp now if/else",
+ "note": "giv order: lines/visible pointer increments swapped and visible offset lui issued one slot early; FadeLine640 temp forms, clamp forms, store order tried"
 }
