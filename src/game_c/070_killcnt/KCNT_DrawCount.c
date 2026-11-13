@@ -68,8 +68,8 @@ void KCNT_DrawCount(void)
             digit = (i == 3) ? 0 : 10;
         timer = KCntTimer;
         for (j = 0; j < 4; j++) {
-            s = &packet->sprite[i * 4 + j + 3];
-            t = &KCntTexInfo[i * 4 + j + 3];
+            s = &packet->sprite[3 + i * 4 + j];
+            t = &KCntTexInfo[3 + i * 4 + j];
             if (digit == 10 || (!timer && j != 3)) {
                 s->corners[1].z = 0;
                 s->corners[0].x = 0;
