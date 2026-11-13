@@ -20,7 +20,7 @@ typedef struct BackPacket {
 } BackPacket;
 
 extern u64 GR_TAG[2];
-extern int gScreenX, gScreenY;
+extern volatile int gScreenX, gScreenY;
 extern void FlushCache(int);
 extern void init_gour(GourPacket *packet, int count);
 
@@ -35,22 +35,24 @@ static __inline__ void set_gour_xyz(GourPacket *p, int *v, int z)
 void g_init_briefing_back(BackPacket *packet)
 {
     int rect[4];
+    GourPacket *gour;
 
     FlushCache(0);
     packet->dma[0] = 0x11000000;
-    packet->dma[1] = 0;
     packet->dma[2] = 0;
+    packet->dma[1] = 0;
     packet->giftag[0] = GR_TAG[0] + 1;
     packet->giftag[1] = GR_TAG[1];
     packet->dma[3] = 0x50000006;
-    init_gour(&packet->gour, 1);
+    gour = &packet->gour;
+    init_gour(gour, 1);
     rect[0] = gScreenX * 16;
     rect[1] = gScreenY * 16;
     rect[2] = (gScreenX + 640) * 16;
     rect[3] = (gScreenY + 216) * 16;
-    packet->gour.rgbaq = 1ULL << 32;
-    packet->gour.vertex[0].rgbaq = 1ULL << 32;
-    packet->gour.vertex[1].rgbaq = 1ULL << 32;
-    packet->gour.vertex[2].rgbaq = 1ULL << 32;
-    set_gour_xyz(&packet->gour, rect, 0);
+    set_gour_xyz(gour, rect, 0);
+    gour->vertex[2].rgbaq = 1ULL << 32;
+    gour->vertex[1].rgbaq = 1ULL << 32;
+    gour->vertex[0].rgbaq = 1ULL << 32;
+    gour->rgbaq = 1ULL << 32;
 }

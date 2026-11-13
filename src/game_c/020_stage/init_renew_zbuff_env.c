@@ -6,7 +6,7 @@ struct Vertex { unsigned short x, y; u32 z; };
 struct Tile { union Quad tag, primitive; struct Vertex point[2]; };
 struct Environment { union Quad header, giftag, zbuffer; struct Tile tile; };
 extern struct Environment Brief_stgenv;
-extern int gScreenX, gScreenY, gResH, gResV;
+extern volatile int gScreenX, gScreenY, gResH, gResV;
 extern void init_tile_tag(u64 *, int);
 
 void init_renew_zbuff_env(void)

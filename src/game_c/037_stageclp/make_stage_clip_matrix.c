@@ -5,7 +5,7 @@ extern VuMatrix SCRNCLIP2;
 extern VuMatrix GsWCMATRIX1;
 extern VuMatrix GsWCMATRIX2;
 extern VuMatrix GsWVMATRIX;
-extern int gResH;
+extern volatile int gResH;
 extern void setScreenClipMatrix(VuMatrix m, float w, float h, float proj, float sx, float sy,
                                 float cx, float cy, float zscale, float zmax, float near_z, float far_z);
 extern void setViewVolumeClipMatrix(VuMatrix m, float w, float h, float proj, float near_z, float far_z);

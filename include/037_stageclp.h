@@ -12,7 +12,7 @@ extern float GetViewFov(void);
 
 extern float Far_plus;
 extern float PROJECTION;
-extern int gResV;
+extern volatile int gResV;
 extern VuMatrix GsVWMATRIX;
 
 #endif

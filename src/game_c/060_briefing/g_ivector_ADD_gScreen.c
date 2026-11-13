@@ -1,6 +1,6 @@
 /* briefing.c: g_ivector_ADD_gScreen */
-extern int gScreenX;
-extern int gScreenY;
+extern volatile int gScreenX;
+extern volatile int gScreenY;
 
 void g_ivector_ADD_gScreen(int *v)
 {
