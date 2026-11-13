@@ -17,5 +17,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 6
+ "score": 6,
+ "blocker": "original keeps a copy of remaining (mov.s f4,f3) for the MinFloat compare; inline/ternary/if forms all coalesce it"
 }

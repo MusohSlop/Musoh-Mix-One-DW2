@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 5
+ "score": 5,
+ "blocker": "register choice: alpha<<24 in a1 vs a0 inside pack_color; operand orders/locals tried"
 }

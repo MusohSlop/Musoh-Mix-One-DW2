@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 4,
- "blocker": "loop: original counts a signed i up (slti 9); int i gets reversed by check_dbra_loop, unsigned gives sltiu"
+ "blocker": "signed int i is reversed by check_dbra_loop even with i-based q address or i used after loop (i*2+4); unsigned gives sltiu"
 }

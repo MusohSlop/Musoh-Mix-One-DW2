@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 4
+ "score": 4,
+ "blocker": "needs native div.s latency: with native / (990721) the slope mul/div/sub schedule matches exactly but lacks the nop;nop prefix; ee_div_s asm has cost 1; 991111-01 changes the whole function"
 }

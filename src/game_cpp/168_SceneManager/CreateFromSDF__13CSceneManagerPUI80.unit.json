@@ -20,5 +20,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "scheduling: li v0,1 issued after sw s1 in original"
+ "blocker": "sched2: li v0,1 has higher priority (li->sw chain) than sw s1; vptr load after is independent of both stores; tried store order, field types, -fstrict-aliasing, -fno-schedule-insns: all 2"
 }
