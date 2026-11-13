@@ -4,12 +4,13 @@
 
 sceCdlLOCCD *sceCdIntToPos(int i, sceCdlLOCCD *p)
 {
-    int s;
+    int s, m;
 
     i += 150;
-    s = i / 75;
     p->sector = CD_ITOB(i % 75);
+    s = i / 75;
     p->second = CD_ITOB(s % 60);
-    p->minute = CD_ITOB(s / 60);
+    m = s / 60;
+    p->minute = CD_ITOB(m);
     return p;
 }

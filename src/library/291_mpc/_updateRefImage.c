@@ -88,7 +88,7 @@ int _updateRefImage(int flag)
     ref->disp[3] = _frame_center_vertical_offset[0];
     ref->disp[4] = _frame_center_vertical_offset[1];
     ref->disp[5] = _frame_center_vertical_offset[2];
-    ref->dispHeight = _display_vertical_size;
     ref->dispWidth = _display_horizontal_size;
+    ref->dispHeight = _display_vertical_size;
     return ret;
 }

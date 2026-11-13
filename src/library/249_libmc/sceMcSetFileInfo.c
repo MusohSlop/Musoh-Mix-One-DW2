@@ -10,7 +10,8 @@ int sceMcSetFileInfo(int port, int slot, const char *name, const sceMcTblGetDir 
         return -100;
     sifParamFname.port = port;
     sifParamFname.slot = slot;
-    sifParamFname.flags = valid & 7;
+    valid &= 7;
+    sifParamFname.flags = valid;
     buffFileInfo = *info;
     sifParamFname.table = &buffFileInfo;
     strncpy(sifParamFname.name, name, 1023);

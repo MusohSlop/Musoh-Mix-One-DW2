@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 24,
- "blocker": "original leaves every delay slot unfilled and keeps `andi; bne; return 1` (no store-flag); a volatile packet pointer gives the unfilled slots (22) but gcc still folds the bit test into the return value"
+ "blocker": "original leaves every delay slot unfilled and keeps `andi; bne; return 1` (no store-flag); a volatile packet pointer gives the unfilled slots (22) but gcc still folds the bit test into the return value | LF: jump.c emits a cmove for the bit-test return (combine folds it to andi); &&-chain, nested-if and !(x&1) return-0 forms, -fno-delayed-branch and -O1 do not keep the branch"
 }

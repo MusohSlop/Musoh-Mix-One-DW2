@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 140
+ "score": 140,
+ "blocker": " | LF: original multiplies W*H/512 by 384 three times (one mult per b-buffer, not CSE'd) while the division is shared; separate expressions, n*384 per line and u_long128 pointer arithmetic all get CSE'd into one mult"
 }
