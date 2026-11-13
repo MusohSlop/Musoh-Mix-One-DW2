@@ -11,7 +11,8 @@ int _decodeOrSkipFrame(sceMpeg *mp, int count, int mode)
             mp->frameCount = 0;
             sys->isStarted = 1;
         }
-        ret = _updateRefImage(0) && _decPicture(_totalFrames, sys->nDecoded);
+        ret = _updateRefImage(0);
+        ret = ret && _decPicture(_totalFrames, sys->nDecoded);
     } else {
         skipped = 1;
         ret = _updateRefImage(0);
