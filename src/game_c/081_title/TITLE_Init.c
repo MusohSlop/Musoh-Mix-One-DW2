@@ -92,14 +92,14 @@ void TITLE_Init(int mode, int flag)
         TitleStartDisp = 1;
     }
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((main_gulClutData[81].adr >> 6) << 37);
-    TitleFadeAlpha = 128;
-    tex.h = 32;
     TitleStartAlpha = 128;
+    tex.w = 32;
+    TitleFadeAlpha = 128;
     TitleLoadDisp = 0;
     TitleLoadTimer = 0;
     TitleFadeColor = 0;
     alpha = 0x8000000044ULL;
-    tex.w = 32;
+    tex.h = 32;
     tex.other = 0;
     for (i = 0; i < 2; i++) {
         bg = &TitleBgPkt[i];
