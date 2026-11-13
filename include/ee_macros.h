@@ -301,6 +301,41 @@ static __inline__ float ee_div_s(float numerator, float denominator)
 }
 
 /* ------------------------------------------------------------------------------------------
+ * VU0 distance between two points (root, wave 2; request from n1).
+ * ee_vu0_dist3d(a, b) = |b - a| over x,y,z;  ee_vu0_dist2d(a, b) = |b - a| over x,z.
+ * Models (3D): lqc2 vf1,0(a) ; lqc2 vf2,0(b) ; vsub.xyzw vf3,vf2,vf1 ; vnop x3 ;
+ *   vmuly.x vf5x,vf31x,vf3y ; vmulz.x vf6x,vf31x,vf3z ; vnop ; vmulax.x ACCx,vf3x,vf3x ;
+ *   vmadday.x ACCx,vf5x,vf3y ; vmaddz.x vf4x,vf6x,vf3z ; vnop x3 ; vsqrt Q,vf4x ; vwaitq ;
+ *   cfc2 t1,$vi22 ; mtc1 t1,f.   2D drops the vmuly/vmadday terms (vmulz, vnop x2, vmulax, vmaddz).
+ * Evidence (config/cop2_census.json): 3D 11 functions / 16,504 B (DistVector3D 0x2082d0 is
+ * exactly this sequence plus jr), 2D 10 functions / 21,080 B; always vf1-vf6, vf31 and t1.
+ * vf31 is the program-wide VU0 constant register (x = 1.0) set by init_vu0_regs.
+ * VSQRT uses the canonical-encoding exception (PROCESS.md 3): vsqrt Q,vf4x = 0x4a2403bd,
+ * which binutils 2.44 decodes as exactly `vsqrt $Q,$vf4x`.
+ * ------------------------------------------------------------------------------------------ */
+#define EE_VSQRT_Q_VF4X ".word 0x4a2403bd  # vsqrt Q, vf4x (canonical encoding)"
+static __inline__ float ee_vu0_dist3d(const void *a, const void *b)
+{
+    float result;
+    __asm__ volatile("lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\tvsub.xyzw vf3, vf2, vf1\n\tvnop\n\tvnop\n\tvnop\n\t"
+        "vmuly.x vf5, vf31, vf3y\n\tvmulz.x vf6, vf31, vf3z\n\tvnop\n\tvmulax.x ACC, vf3, vf3x\n\t"
+        "vmadday.x ACC, vf5, vf3y\n\tvmaddz.x vf4, vf6, vf3z\n\tvnop\n\tvnop\n\tvnop\n\t"
+        EE_VSQRT_Q_VF4X "\n\tvwaitq\n\tcfc2 $9, $22\n\tmtc1 $9, %0"
+        : "=f"(result) : "r"(a), "r"(b) : "$9", "memory");
+    return result;
+}
+static __inline__ float ee_vu0_dist2d(const void *a, const void *b)
+{
+    float result;
+    __asm__ volatile("lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\tvsub.xyzw vf3, vf2, vf1\n\tvnop\n\tvnop\n\tvnop\n\t"
+        "vmulz.x vf6, vf31, vf3z\n\tvnop\n\tvnop\n\tvmulax.x ACC, vf3, vf3x\n\t"
+        "vmaddz.x vf4, vf6, vf3z\n\tvnop\n\tvnop\n\tvnop\n\t"
+        EE_VSQRT_Q_VF4X "\n\tvwaitq\n\tcfc2 $9, $22\n\tmtc1 $9, %0"
+        : "=f"(result) : "r"(a), "r"(b) : "$9", "memory");
+    return result;
+}
+
+/* ------------------------------------------------------------------------------------------
  * Statement-macro forms (root review, wave 1 request from m4).
  * Same asm text, operands and clobbers as the inline primitives above. GCC 2.9 cross-jumping
  * compares ASM_OPERANDS including their source line, so identical tails expanded from one
