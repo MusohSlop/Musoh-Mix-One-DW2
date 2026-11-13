@@ -37,7 +37,7 @@ int CollisionDetectUnitLine(const float *start, const float *end, int mode)
                 return 0;
             lastx = x;
             lastz = z;
-            blocks = fieldObj[cz][cx].uline;
+            blocks = (&fieldObj[0][0] + cx + cz * 16)->uline;
             if (blocks) {
                 oz = z % 5;
                 block = blocks[oz * 5 + ox];

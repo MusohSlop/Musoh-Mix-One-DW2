@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 33,
- "blocker": "regalloc: a2/a3 swap (pointer vs height*2)"
+ "blocker": "regalloc: a2/a3 swap (pointer vs height*2)",
+ "note": " | wave5/g2b: decl/assignment orders, separate h local, per-iteration pointer, direct gpDBuffPtr[i]: no gain (33/47/71)"
 }

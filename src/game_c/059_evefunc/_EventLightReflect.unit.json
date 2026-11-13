@@ -16,5 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 21
+ "score": 10,
+ "blocker": "regalloc/sched: 0.9 clamp constant loaded into f2 ahead of the cross-jumped add (ours reuses f1 after it)",
+ "note": "wave5/g2b: 21->10 by splitting x = a + b per branch into x/y operands so the add cross-jumps (f0+f1 in both arms)"
 }

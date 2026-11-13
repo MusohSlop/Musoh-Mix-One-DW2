@@ -19,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 86,
- "blocker": "regalloc: original keeps &normal in s5 (copy from s0) and reuses s0/s1 for &force and the normal-array base; ours needs s7"
+ "score": 34,
+ "blocker": "regalloc: original copies &speed (a0->s6) and &normal (s0->s5) into second pseudos and reuses s0 for &force; ours keeps one pseudo each",
+ "note": "wave5/g2b: 86->34 with CVector default ctor calling member Unit() (Unit__7CVector is void CVector::Unit(), as in legacy slot_A109/F175); inline operator- tried (98)"
 }

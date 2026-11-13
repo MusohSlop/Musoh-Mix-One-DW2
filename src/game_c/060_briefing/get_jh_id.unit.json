@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 11
+ "score": 11,
+ "blocker": "loop shape: original aligns the loop top (nop pad at 0x3c, i.e. a real loop with LOOP_BEG note) yet keeps all invariants in the loop; do/while/for versions trigger loop.c hoisting (180+); goto version 11 (+ s2/s3 swap)"
 }

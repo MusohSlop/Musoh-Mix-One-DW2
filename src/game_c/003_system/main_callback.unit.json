@@ -14,8 +14,8 @@
  "functions": [
   "0x200c40"
  ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 296,
- "blocker": "macro: needs sync;ei (ExitHandler) primitive; modelled as call"
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g2c: EE_EXIT_HANDLER; pad_* volatile (written here, async); rgbaq stores via scalar casts (no in-struct alias exemption vs volatile gClearColor); offset-select local; sceGsSwapDBuffDc returns int (library 207_graphdev)"
 }

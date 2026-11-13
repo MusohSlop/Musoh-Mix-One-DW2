@@ -9,12 +9,12 @@ float sqrtf(float);
 }
 struct CVector {
     float x, y, z, w;
-    CVector() {}
+    CVector() { Unit(); }
     CVector(const CVector &s) { sceVu0CopyVector(this, __opRA3_f__7CVector((void *)&s)); }
     CVector &operator-=(const CVector &);
     CVector &operator+=(const CVector &);
     CVector &operator*=(float);
-    static CVector Unit();
+    void Unit();
     void Normalize();
     float Length() { return sqrtf(x * x + y * y + z * z); }
 } __attribute__((aligned(16)));
@@ -46,10 +46,10 @@ void CEulerFixedNormalInteraction::Calculate(CEulerClothObj &cloth)
     speed -= cloth.velocity[origin];
     CVector side(cloth.position[second]);
     side -= cloth.position[first];
-    CVector normal = CVector::Unit();
+    CVector normal;
     OuterProduct__FRA3_fRA3_CfT1(&normal, &side, &cloth.normal[origin]);
     normal.Normalize();
-    CVector force = CVector::Unit();
+    CVector force;
     if (sceVu0InnerProduct(&axis, &cloth.normal[origin]) < 0.0f)
         OuterProduct__FRA3_fRA3_CfT1(&force, &axis, &side);
     else

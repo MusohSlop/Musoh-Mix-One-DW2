@@ -5,8 +5,8 @@ static __inline__ int CrossPoint(CVector *result, const CVector *start, const CV
                    const CVector *normal, float distance)
 {
     CVector offset;
-    float dot = ee_vdot3(direction, normal);
     int hit = 0;
+    float dot = ee_vdot3(direction, normal);
 
     if (dot < 0.0f) {
         sceVu0ScaleVector(&offset, direction, ee_div_s(-distance, dot));
@@ -21,8 +21,6 @@ int DetectULine(const CVector *start, const CVector *end, const CVector *directi
 {
     CVector intersection;
     float dot, first, planeOffset, sideOffset;
-
-
 
     dot = ee_vdot3(start, plane);
     planeOffset = plane->v[3];

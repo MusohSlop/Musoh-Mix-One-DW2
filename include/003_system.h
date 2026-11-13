@@ -35,4 +35,11 @@ extern volatile int gScreenX, gScreenY, gResH, gResV, gResV_div;
    between; read by the VBlank handler main_callback. volatile_test.py gInterraceMode: no exact unit
    touched, no failures. */
 extern volatile int gInterraceMode;
+/* Route A2 (async reader, docs/PROCESS.md): read by the VBlank handler main_callback. */
+extern volatile u64 gClearColor;
+extern volatile int gbCrtOnFlag;
+/* Written by the VBlank interrupt handler main_callback (0x200c40, sd at 0x2013f0..0x201404):
+   asynchronous writer, as in 004_view.h / 081_title.h. The original keeps the giFrameCnt
+   load after these stores, which only volatile stores force. */
+extern volatile u64 pad_data, pad_tr, pad_rp;
 #endif

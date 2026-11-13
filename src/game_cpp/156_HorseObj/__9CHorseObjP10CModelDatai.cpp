@@ -12,4 +12,4 @@ struct CLightModelObj:ModelBase{Matrix first[2];int current,pad0;MotionInfo moti
  CLightModelObj(CModelData*m,int texture):ModelBase(texture){model=m;RotateX__7CMatrixf(this,g_fPI);field280=0;field284=1;current=0;for(int i=0;i<2;i++){matrices[i]=new Triple[model->Count()];if(!matrices[i])exit(0);}envelopes=new Envelope[model->Count()];field304=0;field308=0;vtable=_vt$14CLightModelObj;InitEnvelope__14CLightModelObj(this);}};
 struct HorseMotionB{int motion,loop,end,frame;};
 struct CHorseObj:CLightModelObj{int pad138[2];HorseMotionB mb;CHorseObj(CModelData*m,int texture);};
-CHorseObj::CHorseObj(CModelData*m,int texture):CLightModelObj(m,texture){HorseMotionB*p=&mb;p->loop=0;vtable=_vt$9CHorseObj;mb.motion=0;p->end=0;p->frame=0;}
+CHorseObj::CHorseObj(CModelData*m,int texture):CLightModelObj(m,texture){HorseMotionB*p=&mb;p->loop=0;vtable=_vt$9CHorseObj;mb.motion=0;mb.end=0;mb.frame=0;}

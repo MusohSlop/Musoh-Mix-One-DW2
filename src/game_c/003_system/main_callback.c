@@ -1,27 +1,23 @@
 #include "003_system.h"
-
-/* BLOCKER: the original ends each path with `sync; ei` (ExitHandler(), an inline-asm
-   sequence in eekernel.h) that has no macro in ee_macros.h yet; modelled here as a call. */
+#include "ee_macros.h"
 typedef struct GifPacket { u32 word[4]; } GifPacket;
 typedef struct Vif1Packet { void *base; unsigned short *current; u32 rest[6]; } Vif1Packet;
 typedef struct PadData { unsigned short data, trg, rep; char pad[28]; } PadData;
+typedef struct Pmode { unsigned en1:1, en2:1, rest:30; } Pmode;
+typedef struct GsDthe { u64 dthe:1, pad:63; } GsDthe;
 typedef struct DmaChan { int chcr; } DmaChan;
 extern GifPacket gPacket[2];
 extern Vif1Packet gVif1Packet[2];
 extern PadData g_aPadData[2];
 extern u64 gDither[];
-extern u64 pad_data, pad_tr, pad_rp;
 extern DmaChan *gDrawDmaChan, *gVU1DmaChan;
 extern int giDispFrame;
-extern u64 gClearColor;
-extern int gbCrtOnFlag;
 static void (*gUserCallBack)(void);
-extern void ExitHandler(void);
 extern int sceGsSyncPath(int, int);
 extern void sceDmaPause(DmaChan *), sceDevVif1Pause(int), sceDevVif1Reset(void), sceDevVu1Reset(void);
 extern void sceGsResetPath(void), sceGsResetGraph(int, int, int, short);
 extern void sceGsSetHalfOffset(void *, int, int, short), sceGsSetHalfOffset2(void *, int, int, short);
-extern void sceGsSwapDBuffDc(Config *, int);
+extern int sceGsSwapDBuffDc(Config *, int);
 extern void sceDmaSend(DmaChan *, void *);
 extern void sceGifPkReset(GifPacket *), sceVif1PkReset(Vif1Packet *);
 extern void sceVif1PkCnt(Vif1Packet *, int), sceVif1PkAlign(Vif1Packet *, int, int);
@@ -35,13 +31,14 @@ int main_callback(int cause)
 {
     Config *db;
     u64 *regs;
-    u32 *pmode;
+    Pmode *pmode;
     Vif1Packet *vif;
     int frame;
+    int off;
     u64 tag[2];
 
     if (cause != 2) {
-        ExitHandler();
+        EE_EXIT_HANDLER();
         return 0;
     }
     giVSyncCnt++;
@@ -49,7 +46,7 @@ int main_callback(int cause)
         giDispFrame = (*(volatile u64 *)0x12001000 >> 13) & 1;
     } while (giDispFrame == (giVSyncCnt & 1));
     if (!gbDrawFlag) {
-        ExitHandler();
+        EE_EXIT_HANDLER();
         return 0;
     }
     if (sceGsSyncPath(1, 0)) {
@@ -67,14 +64,15 @@ int main_callback(int cause)
     }
     db = gpDBuffPtr;
     regs = (u64 *)db;
-    regs[48] = gClearColor;
-    regs[24] &= ~1;
-    regs[40] &= ~1;
-    regs[70] &= ~1;
-    regs[86] &= ~1;
-    regs[94] = gClearColor;
-    pmode = (u32 *)((char *)db + (giDispFrame ? 40 : 0));
-    *pmode = (*pmode & ~2) | ((gbCrtOnFlag != 0) << 1);
+    *(u64 *)((char *)db + 0x180) = gClearColor;
+    ((GsDthe *)&regs[24])->dthe = 0;
+    ((GsDthe *)&regs[40])->dthe = 0;
+    ((GsDthe *)&regs[70])->dthe = 0;
+    ((GsDthe *)&regs[86])->dthe = 0;
+    *(u64 *)((char *)db + 0x2f0) = gClearColor;
+    off = giDispFrame ? 40 : 0;
+    pmode = (Pmode *)((char *)db + off);
+    pmode->en2 = gbCrtOnFlag != 0;
     sceGsSwapDBuffDc(db, giDispFrame);
     if (gbMainRun) {
         if (*(unsigned short *)gPacket[SPR_FRAME ^ 1].word[1])
@@ -118,6 +116,6 @@ int main_callback(int cause)
         gUserCallBack();
     else
         gbMainRun = 1;
-    ExitHandler();
+    EE_EXIT_HANDLER();
     return 0;
 }

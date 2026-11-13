@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 63
+ "score": 61,
+ "note": " | wave5/g2b: cell=&fieldObj[0][0]+x+z*16 (63->61)"
 }

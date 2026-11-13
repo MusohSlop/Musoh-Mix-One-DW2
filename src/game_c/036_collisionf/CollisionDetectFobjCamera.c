@@ -18,7 +18,7 @@ int CollisionDetectFobjCamera(void *out0,void *out1,const float *start,const flo
   if(x==lastx&&z==lastz){ee_vadd_xyzw(position,position,step);continue;}
   if((unsigned)x>=16||z<0||z>=16)return 0;
   if(!CheckInFobj(position)){ee_vadd_xyzw(position,position,step);continue;}
-  cell=&fieldObj[z][x];lastx=x;lastz=z;object=cell->object;vertex=cell->vertex;
+  cell=&fieldObj[0][0]+x+z*16;lastx=x;lastz=z;object=cell->object;vertex=cell->vertex;
   if(!object){ee_vadd_xyzw(position,position,step);continue;}
   for(;object;object=object->next,vertex=vertex->next){
    FobjPolygon *polygon=object->polygon;
