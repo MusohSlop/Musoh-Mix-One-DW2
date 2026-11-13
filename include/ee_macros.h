@@ -774,6 +774,11 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
  * The loop is a 4-stage pipeline: iteration k loads/subtracts quad k, crosses quad k-1, takes
  * the rsqrt of quad k-2 and stores the normal of quad k-3 through `out` (a 4-entry ring of
  * destination pointers kept in C). The C loop, ring indexing and address setup are compiler code.
+ * No "memory" clobber (unlike the older VU0 macros): the original hoists the loop-invariant
+ * loads data->count and data->flags out of the loop across these asm statements, which GCC 2.9
+ * loop.c refuses to do across a memory clobber (CalcNormalVector score 157 with it, 150 without,
+ * the difference being exactly those two hoisted loads). The asm stays volatile, so it is never
+ * deleted or reordered against the other asm statements of the loop.
  * ========================================================================================== */
 
 /* EE_VU0_NORMAL_PIPE_INIT (statement macro): clear the pipeline's output register.
