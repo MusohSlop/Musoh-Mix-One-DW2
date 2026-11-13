@@ -59,13 +59,13 @@ typedef struct Mobj {
 /* Bullet/burst object list node (16 bytes). */
 typedef struct Bobj {
     struct Bobj *next;              /* 0x00 */
-    int gap4;
-    unsigned char type;             /* 0x08 */
-    unsigned char gap9;
+    Cobj *cobj;                     /* 0x04 */
+    unsigned char type;             /* 0x08 event flag bit */
+    unsigned char kind;             /* 0x09 fragment set: 0 box, 1 pot */
     unsigned char flag;             /* 0x0a */
     unsigned char active;           /* 0x0b */
     short gapc;
-    short count;                    /* 0x0e */
+    unsigned short count;           /* 0x0e */
 } Bobj;
 
 extern void sceVu0TransMatrix(void *, void *, void *);
@@ -111,5 +111,90 @@ static __inline__ void mobcon_reset_gobj_and_cobj(Gobj *gobj, Cobj *cobj, int mo
     gobj->cell_z = (unsigned int)(dz / 500.0f);
     UpdateCobj(cobj, mode);
 }
+
+/* Fragment table entry (64 bytes) as used by InitFragment / SetFragment. */
+typedef struct FragEntry {
+    Gobj *gobj;                     /* 0x00 */
+    unsigned char slot;             /* 0x04 */
+    unsigned char table;            /* 0x05 */
+    unsigned char active;           /* 0x06 */
+    unsigned char generation;       /* 0x07 */
+    unsigned char index;            /* 0x08 */
+    unsigned char gap9;
+    short timer;                    /* 0x0a */
+    short count;                    /* 0x0c */
+    unsigned char gape[18];
+    MobjVector pos;                 /* 0x20 */
+    MobjVector rot;                 /* 0x30 */
+} FragEntry;
+
+extern FragEntry *pFragBoxHead;
+extern FragEntry *pFragPotHead;
+extern int fragBoxNum;
+extern int fragPotNum;
+extern MobjVector fragBoxAc[], fragBoxOffset[], fragBoxRot[];
+extern MobjVector fragPotAc[], fragPotOffset[], fragPotRot[];
+extern int CheckFragBoxTable(unsigned char);
+extern void SetFragBoxTable(unsigned char);
+extern int CheckFragPotTable(unsigned char);
+extern void SetFragPotTable(unsigned char);
+extern void SetTableState(int, int);
+extern void *memset(void *, int, unsigned int);
+
+/* Inline copy of CheckMobjEventFlag. */
+static __inline__ int mobcon_check_event_flag(int no)
+{
+    return (eventTable >> (no & 0x1f)) & 1;
+}
+
+/* Inline copies of GetFreeFragBoxTable / GetFreeFragPotTable (shape of GetFreeFragRockTable). */
+static __inline__ int mobcon_get_free_frag_box(void)
+{
+    int i;
+
+    for (i = 0; i < fragBoxNum / 16; i++) {
+        if (!CheckFragBoxTable(i)) {
+            SetFragBoxTable(i);
+            return i;
+        }
+    }
+    return -1;
+}
+
+static __inline__ int mobcon_get_free_frag_pot(void)
+{
+    int i;
+
+    for (i = 0; i < fragPotNum / 8; i++) {
+        if (!CheckFragPotTable(i)) {
+            SetFragPotTable(i);
+            return i;
+        }
+    }
+    return -1;
+}
+
+/* Inline copy of InitFragment (expanded into BobjCont; the SetFragment copy lives in BobjCont.c
+   because its aggregate initializer is emitted to .rodata wherever the inline is defined). */
+static __inline__ void mobcon_init_fragment(FragEntry *head, int index, MobjVector *ac,
+                                            MobjVector *rot, int count, int stride)
+{
+    int i;
+
+    if (head) {
+        head += index;
+        for (i = 0; i < count; i++) {
+            ee_copy16(head->pos, ac[i]);
+            ee_copy16(head->rot, rot[i]);
+            head->slot = i;
+            head->generation = 0;
+            head->active = 0;
+            head->count = 0;
+            head->timer = 0;
+            head += stride;
+        }
+    }
+}
+
 
 #endif
