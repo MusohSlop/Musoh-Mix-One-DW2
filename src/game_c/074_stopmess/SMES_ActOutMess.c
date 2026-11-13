@@ -12,7 +12,7 @@ void SMES_ActOutMess(void)
     if (SMES_Timer >= 0 && SMES_Timer <= 64) {
         t = SMES_Timer;
         c = t * 2;
-        SMES_HideCol[2] = 255;
+        SMES_HideXY[2] = 0;
         SMES_HideWH[0] = 640;
         SMES_HideWH[1] = 160;
         SMES_HideXY[3] = 288;
@@ -20,8 +20,8 @@ void SMES_ActOutMess(void)
         SMES_HideXY[0] = 0;
         SMES_HideXY[1] = 0;
         SMES_HideCol[0] = 255;
-        SMES_HideXY[2] = 0;
         SMES_HideCol[1] = 255;
+        SMES_HideCol[2] = 255;
         if (SMES_Type == 1) {
             a = t;
             c = t * 3;
@@ -33,9 +33,9 @@ void SMES_ActOutMess(void)
         SMES_BaseWH[1] = 128;
         SMES_BaseXY[1] = 160;
         SMES_BaseCol[0] = c;
+        SMES_BaseCol[1] = c;
         SMES_BaseCol[2] = c;
         SMES_BaseWH[0] = 640;
-        SMES_BaseCol[1] = c;
         SMES_BaseXY[0] = 0;
     }
     if (SMES_Timer >= 64 && SMES_Timer <= 72) {
@@ -62,8 +62,8 @@ void SMES_ActOutMess(void)
         SMES_LineWH[0] = 640;
         SMES_LineXY[2] = 0;
         h = t * 8;
-        SMES_LineCol[3] = 128;
         SMES_LineCol[1] = 255;
+        SMES_LineCol[3] = 128;
         if (SMES_Type == 1) {
             SMES_BaseCol[3] = 128;
             SMES_BaseCol[0] = 255;
@@ -83,16 +83,16 @@ void SMES_ActOutMess(void)
         }
         SMES_BaseXY[0] = 0;
         t = (SMES_Timer - 72) * 4;
-        SMES_HideCol[2] = 255;
         SMES_HideWH[0] = 640;
+        SMES_HideXY[2] = 0;
         SMES_HideWH[1] = t + 160;
         SMES_HideXY[3] = 288 - t;
         SMES_HideCol[3] = 128;
         SMES_HideXY[0] = 0;
         SMES_HideXY[1] = 0;
         SMES_HideCol[0] = 255;
-        SMES_HideXY[2] = 0;
         SMES_HideCol[1] = 255;
+        SMES_HideCol[2] = 255;
     }
     if (SMES_Timer >= 88 && SMES_Timer <= 96) {
         t = 96 - SMES_Timer;

@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 291
+ "score": 174,
+ "blocker": "store order / regalloc across the four timer blocks (statement-order search, local minimum)"
 }
