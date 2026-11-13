@@ -1,0 +1,73 @@
+#include "046_situmes.h"
+
+void scenario_sekiheki_gi(void)
+{
+    SituGroupInfo *group, *other, *leader;
+    int index;
+
+    if (!algo_buff.flag[0]) {
+        algo_buff.flag[0] = 1;
+        situ_push_message(153, 0, 0, 0, 0);
+    }
+    if (!algo_buff.flag[1] && maindata.time >= 18000) {
+        algo_buff.flag[1] = 1;
+        situ_push_message(271, 0, 0, 0, 0);
+        group = &group_info[1][2];
+        situ_push_message(247, 1, group->army, 0, 0);
+        situ_push_message(154, 0, 0, group->x, group->z);
+        group = &group_info[0][10];
+        other = group + 1;
+        index = situ_push_message_index(155, 0, 0, group->x, group->z);
+        situ_push_point(index, other->x, other->z);
+        situ_push_message(252, group->army, 2, 0, 0);
+        situ_push_message(252, other->army, 2, 0, 0);
+        group_info[1][7].data->order = 0xaa;
+        group_info[1][7].alert = 0;
+    }
+    if (!algo_buff.flag[2]) {
+      leader = &group_info[1][7];
+      if (check_dead_for_leader(leader)) {
+        situ_push_message(139, leader[-7].data->name, 0, 0, 0);
+        algo_buff.flag[2] = 1;
+        algo_buff.flag[3] = 1;
+        if (!algo_buff.flag[1]) {
+            algo_buff.flag[1] = 1;
+            algo_buff.flag[4] = 1;
+        }
+        if (!algo_buff.flag[3]) {
+            algo_buff.flag[3] = 1;
+            algo_buff.flag[4] = 1;
+        }
+      }
+    }
+    if (!algo_buff.flag[3] && algo_buff.flag[1]) {
+      group = &group_info[1][7];
+      if (!check_dead_for_leader(group - 6) && group->map_x == 10 && group->map_y == 10) {
+        algo_buff.flag[2] = 1;
+        algo_buff.flag[3] = 1;
+        situ_push_message(157, 0, 0, 0, 0);
+        situ_push_message(158, 0, 0, 0, 0);
+        maindata.result = 1;
+        situ_push_message(272, 0, 0, 0, 0);
+        situ_push_message(242, 0, 0, 0, 0);
+        situ_push_message(159, group_info[0][0].data->name, 0, 0, 0);
+        situ_push_message(241, 0, -200, 0, 0);
+        situ_push_message(241, 1, 200, 0, 0);
+        group = &group_info[0][0];
+        group->data->order = 93;
+        group->alert = 0;
+        group->data->appear = 3;
+        algo_buff.time = maindata.time;
+      }
+    }
+    if (!algo_buff.flag[4] && algo_buff.flag[3]) {
+        switch (maindata.map) {
+        case 11:
+            break;
+        }
+    }
+    if (!algo_buff.flag[5] && algo_buff.flag[6]) {
+        algo_buff.flag[5] = 1;
+        situ_push_message(255, 1, 0, 0, 0);
+    }
+}

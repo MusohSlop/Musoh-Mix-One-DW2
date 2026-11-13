@@ -20,10 +20,15 @@ typedef struct SituGroup {
 } SituGroup;
 
 typedef struct SituUnit {
-    unsigned char pad0[0x16], side;
+    unsigned char pad0[8];
+    unsigned char cell_x;           /* 0x08: map cell of the unit */
+    signed char cell_y;             /* 0x09 */
+    unsigned char pada[0xc], side;
     unsigned char pad17[0xf], kind;
     unsigned char pad27, type;
-    unsigned char pad29[0x6b];
+    unsigned char pad29[7];
+    unsigned short kills;           /* 0x30 */
+    unsigned char pad32[0x62];
     float heading;
     unsigned char pad98[0x108];
     SituVector position;
@@ -38,10 +43,7 @@ typedef struct SituEvent {
 
 extern SituUnit *unit_group;
 extern unsigned char unit_data_table[256][7];
-typedef struct SituMessage {       /* 64 bytes */
-    float x, z;
-    unsigned char pad[56];
-} SituMessage;
+typedef struct SituPoint { float x, z; } SituPoint;
 
 typedef struct SituData {
     unsigned char pad0[2];
@@ -52,8 +54,8 @@ typedef struct SituData {
     unsigned char kind[32];         /* 0x04e */
     unsigned char pad6e[2];
     int timer[32];                  /* 0x070 */
-    SituMessage message[32];        /* 0x0f0 */
-    int pending;                    /* 0x8f0 */
+    SituPoint point[32][8];         /* 0x0f0: map positions per message */
+    int points;                     /* 0x8f0: positions of the last message */
     unsigned char tail[0x11c];
 } SituData;                         /* 0xa10 */
 extern SituData situation_data;
@@ -65,40 +67,71 @@ static __inline__ void situ_push_message(int id, int kind, int timer, float x, f
         situation_data.id[situation_data.count] = id;
         situation_data.kind[situation_data.count] = kind;
         situation_data.timer[situation_data.count] = timer;
-        situation_data.pending = 1;
-        situation_data.message[situation_data.count].x = x;
-        situation_data.message[situation_data.count].z = z;
+        situation_data.points = 1;
+        situation_data.point[situation_data.count][0].x = x;
+        situation_data.point[situation_data.count][0].z = z;
         situation_data.count++;
     }
 }
+
+/* Same, returning the queue index (0 when full) for situ_push_point (set_situation_data). */
+static __inline__ int situ_push_message_index(int id, int kind, int timer, float x, float z)
+{
+    int index;
+    if (situation_data.count >= 32)
+        return 0;
+    situation_data.id[situation_data.count] = id;
+    situation_data.kind[situation_data.count] = kind;
+    situation_data.timer[situation_data.count] = timer;
+    situation_data.points = 1;
+    situation_data.point[situation_data.count][0].x = x;
+    situation_data.point[situation_data.count][0].z = z;
+    index = situation_data.count;
+    situation_data.count++;
+    return index;
+}
+
+/* Add one more map position to message `index` (set_situation_data_pos). */
+static __inline__ void situ_push_point(int index, float x, float z)
+{
+    situation_data.point[index][situation_data.points].x = x;
+    situation_data.point[index][situation_data.points].z = z;
+    situation_data.points++;
+}
 /* group_info[side][255]: one entry per field group (80 bytes). */
 typedef struct SituGroupData {
-    unsigned char pad0[6];
+    unsigned char pad0[5];
+    unsigned char order;            /* 0x05: current order of the group */
     unsigned char cell;             /* 0x06: field cell, x << 4 | y */
     unsigned char pad7[3];
     unsigned char name;             /* 0x0a: message kind of the group */
     unsigned char padb[4];
     unsigned char parent;           /* 0x0f: index of the group this one follows */
     unsigned char state;            /* 0x10 */
-    unsigned char pad11;
+    unsigned char rank;             /* 0x11 */
     unsigned char kind;             /* 0x12 */
     unsigned char appear;           /* 0x13: appearance trigger id */
     unsigned char pad14;
     unsigned char guard;            /* 0x15 */
+    unsigned char pad16[2];
+    unsigned short hold;            /* 0x18 */
 } SituGroupData;
 
 typedef struct SituGroupInfo {
     float x, z;                     /* 0x00 */
-    unsigned char pad8[0x16];
+    unsigned char pad8[8];
+    unsigned long long pad10;       /* 0x10: 64-bit member, the struct is 8-aligned */
+    unsigned char pad18[6];
     unsigned char map_x, map_y;     /* 0x1e */
     unsigned char pad20[2];
     unsigned char goal_x, goal_y;   /* 0x22 */
     unsigned char pad24[2];
     unsigned char soldiers;         /* 0x26 */
     unsigned char goal_bit;         /* 0x27 */
-    unsigned char pad28[8];
+    unsigned char pad28[6];
+    unsigned short wait;            /* 0x2e */
     unsigned char side;             /* 0x30 */
-    unsigned char pad31;
+    unsigned char mode;             /* 0x31 */
     unsigned char alert;            /* 0x32 */
     unsigned char pad33;
     unsigned char index;            /* 0x34 */
@@ -120,7 +153,7 @@ typedef struct SituArmy {
     unsigned char pad268[8];
     short flag;                     /* 0x270 */
     unsigned char inactive;         /* 0x272 */
-    unsigned char pad273[1];
+    unsigned char state;            /* 0x273 */
     int contact;                    /* 0x274 */
     int engaged;                    /* 0x278: bit per enemy army in battle */
     unsigned char pad27c[0x14];
@@ -128,7 +161,12 @@ typedef struct SituArmy {
 
 extern struct {
     SituArmy army[2][12];
-    unsigned char pad3d80[0xb8];
+    unsigned char pad3d80[0xb0];
+    SituUnit *player;               /* 0x3e30 */
+    unsigned char result;           /* 0x3e34: 1 = scenario cleared */
+    unsigned char escape;           /* 0x3e35 */
+    unsigned char retreat;          /* 0x3e36 */
+    unsigned char pad3e37;
     unsigned char leader;           /* 0x3e38 */
     unsigned char pad3e39;
     unsigned short isolation_timer; /* 0x3e3a */
@@ -146,7 +184,7 @@ extern SituGroupInfo group_info[2][255];
 typedef struct SituMapInfo {
     unsigned char visit[2];         /* 0x00 */
     unsigned char pad2[6];
-    unsigned char groups[2];        /* 0x08 */
+    signed char groups[2];          /* 0x08 */
     unsigned char units[2];         /* 0x0a */
     int goals;                      /* 0x0c */
 } SituMapInfo;
@@ -160,11 +198,18 @@ extern void change_army_morale(int side, int army, int amount);
 extern int get_rand_army(int side, int army);
 extern void change_total_morale(int side, int amount);
 extern int check_leader_killed_player(SituGroupInfo *group);
+extern unsigned char char_homeland[];
+extern void change_to_army_morale(int side, int army, int morale);
+extern int check_leader_ride_horse(SituGroupInfo *group);
 
 /* algo_buff scenario flags (each event fires once). */
 extern struct {
-    unsigned char pad0[0x15];
-    unsigned char done[5];          /* 0x15 */
+    unsigned char pad0[4];
+    int time;                       /* 0x04: maindata.time of the last scenario step */
+    unsigned char pad8[5];
+    unsigned char stop;             /* 0x0d */
+    unsigned char pade[2];
+    unsigned char flag[48];         /* 0x10 */
 } algo_buff;
 
 typedef struct SituPlayer {
