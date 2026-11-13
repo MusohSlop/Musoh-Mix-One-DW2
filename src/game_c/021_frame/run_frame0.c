@@ -48,15 +48,15 @@ void run_frame0(Frame *f)
             ee_vu0_sincos(body->angle, &s, &c);
             horse = ride->horse;
             {
-                float ddx = horse->dz * s + horse->dx * c;
                 float ddz = horse->dz * c - horse->dx * s;
+                float ddx = horse->dz * s + horse->dx * c;
 
-                body->z -= ddz;
                 body->x -= ddx;
+                body->z -= ddz;
             }
+            horse->moved = 0;
             horse->dx = 0.0f;
             horse->dz = 0.0f;
-            horse->moved = 0;
         }
         if (!(gGameMode & 4) && f->kind != 26) {
             if (!f->rider && m != 82 && m >= 79 && m < 103)
