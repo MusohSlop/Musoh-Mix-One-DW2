@@ -108,7 +108,7 @@ typedef struct SituGroupData {
     unsigned char padb[4];
     unsigned char parent;           /* 0x0f: index of the group this one follows */
     unsigned char state;            /* 0x10 */
-    unsigned char pad11;
+    unsigned char rank;             /* 0x11 */
     unsigned char kind;             /* 0x12 */
     unsigned char appear;           /* 0x13: appearance trigger id */
     unsigned char pad14;
