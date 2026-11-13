@@ -14,8 +14,8 @@
  "functions": [
   "0x2c09c8"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1727,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered"
+ "score": 1262,
+ "blocker": "rewritten from asm (big3d); scheduling/regalloc in the name-plate block not yet iterated"
 }
