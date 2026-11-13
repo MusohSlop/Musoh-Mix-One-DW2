@@ -25,15 +25,18 @@ public:
     int m_count;
     T **m_begin;
     T **m_end;
-    T **Begin() { m_begin = m_item; return m_begin; }
-    T **End() { m_end = m_item + m_count; return m_end; }
+    T **&Begin() { m_begin = m_item; return m_begin; }
+    T **&End() { m_end = m_item + m_count; return m_end; }
     void DeleteAll()
     {
-        int i;
         for (T **it = End(); it != Begin();) {
             --it;
             delete *it;
         }
+    }
+    void RemoveAll()
+    {
+        int i;
         for (i = 0; i < m_count; i++) {
             m_item[i] = 0;
         }
@@ -61,6 +64,9 @@ public:
 CClothObj::~CClothObj()
 {
     m_collision.DeleteAll();
+    m_collision.RemoveAll();
     m_prim2.DeleteAll();
+    m_prim2.RemoveAll();
     m_prim.DeleteAll();
+    m_prim.RemoveAll();
 }
