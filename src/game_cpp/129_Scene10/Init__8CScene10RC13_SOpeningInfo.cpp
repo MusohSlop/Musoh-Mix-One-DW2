@@ -36,8 +36,8 @@ static __inline__ void Left(Human10*a,ModelData10*model,MotionData10*motion){
  Actor10*r=&a->weapon[0];r->Detach();r->SetActive(false);r->Visible(false);
  AttachL(a,model,motion,bone);
 }
-static __inline__ void Dual(Human10*a,ModelData10*mr,ModelData10*ml,MotionData10*wl,MotionData10*wr){
- bool small=IsSmall(a);int br=small?18:25,bl=small?16:23;
+static __inline__ void Dual(Human10*a,ModelData10*mr,ModelData10*ml,MotionData10*wr,MotionData10*wl){
+ bool small=IsSmall(a);int br=small?18:25,bl=!small?23:16;
  AttachR(a,mr,wr,br);AttachL(a,ml,wl,bl);
 }
 struct CMatrix{float m[4][4];};
@@ -69,7 +69,7 @@ extern "C" void *memset(void*,int,unsigned int);
  Left(s->actors[i],MDL(w[i]),MOT(wm));
 #define DUAL(i,am,wl,wr) \
  SetMotion__13CBaseModelObjP11CMotionData(s->actors[i],MOT(am)); \
- Dual(s->actors[i],MDL(w[i]),MDL(opp),MOT(wl),MOT(wr));
+ Dual(s->actors[i],MDL(w[i]),MDL(opp),MOT(wr),MOT(wl));
 
 extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening){
  const Scene10Info&info=opening.scene10;
@@ -78,7 +78,7 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
  for(i=0;i<3;i++){
   w[i]=GetWeaponID__Fii(info.leader[i],10);
   s->actors[i]=_10CBaseScene$m_leaderArray[info.leader[i]];
-  s->actors[i]->Show(i==0);
+  s->actors[i]->Visible(i==0);s->actors[i]->SetActive(i==0);
   s->actors[i]->ResetCloth();
   s->actors[i]->draw=1;
  }
