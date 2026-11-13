@@ -15,7 +15,7 @@
   "0x3286e0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 9,
- "blocker": "register choice for the _bind store after the bind loop"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: _bind = 0 inside the serve-found branch before break (as sceCdInit's _it_bind), so the return value is set in a later block"
 }
