@@ -568,12 +568,16 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
 #define EE_SYNC() __asm__ volatile("sync")
 
 /* EE_SYSCALL (expression macro): inline EE kernel call by number, result in v0.
-   Models: li v1,NUM ; syscall ; move rR,v0   (rR allocated; the call number is fixed in v1 by the
-   kernel ABI, the result comes back in v0 by the ABI)
-   Evidence: 3 occurrences, all `li v1,-47` (iGetThreadId) with rR = v0, in iWakeupThread
-   (thread.c). Proved by: iWakeupThread. */
+   Models: li v1,NUM ; syscall ; move v0,v0
+   v1 (call number) and v0 (result) are the EE kernel-call ABI registers; the result variable is
+   bound to v0 because all 3 occurrences read `move v0,v0` even where GCC would otherwise pick
+   another register (allocated output gives `move a0,v0` at the 2nd and 3rd sites).
+   Evidence: 3 occurrences, all `li v1,-47` (iGetThreadId), in iWakeupThread (thread.c).
+   GCC never copies a loop exit test that holds an asm with operands, so a loop on the result is
+   written as if + do/while where the original shows the test both before and inside the loop.
+   Proved by: iWakeupThread. */
 #define EE_SYSCALL(num) \
-    ({ int __ee_sc_ret; \
+    ({ register int __ee_sc_ret __asm__("$2"); \
        __asm__ volatile("li $3, %1\n\tsyscall\n\tmove %0, $2" \
            : "=r"(__ee_sc_ret) : "i"(num) : "$3", "memory"); \
        __ee_sc_ret; })
