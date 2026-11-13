@@ -14,8 +14,8 @@
  "functions": [
   "0x241c90"
  ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 36,
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0,
  "blocker": "same family as init_ef_sibuki: sheet->packet base CSE'd across loops"
 }

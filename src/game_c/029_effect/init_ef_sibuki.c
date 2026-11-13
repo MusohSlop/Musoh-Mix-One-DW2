@@ -26,7 +26,8 @@ void init_ef_sibuki(float *position, float size, u16 r, u16 g, u16 b, u16 a)
         }
         sheet->state[0] = 2;
         color = sheet_rgba(r, g, b, a);
-        for (i = 0, packet = sheet->packet; i < 2; i++, packet++) {
+        for (i = 0; i < 2; i++) {
+            packet = &sheet->packet[i];
             packet->body.vertex[0].color = color;
             packet->body.vertex[0].q = 1.0f;
             packet->body.vertex[1].color = color;
