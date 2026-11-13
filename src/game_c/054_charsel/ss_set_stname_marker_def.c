@@ -1,13 +1,6 @@
-typedef struct SsBuffer {
-    char pad[11896];
-    int current;
-} SsBuffer;
+#include "054_charsel.h"
 
-extern SsBuffer *ssel_buff;
-extern short ss_init_data[];
-extern short stage_point_data[][2];
-extern int gResV_div;
-extern void g_ivector_ADD_gScreen(int *vector);
+void g_ivector_ADD_gScreen(int *vector);
 
 void ss_set_stname_marker_def(int *rect, int index)
 {

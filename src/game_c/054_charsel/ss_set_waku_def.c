@@ -1,6 +1,6 @@
-extern short ss_init_data[];
-extern int gResV_div;
-extern void g_ivector_ADD_gScreen(int *vector);
+#include "054_charsel.h"
+
+void g_ivector_ADD_gScreen(int *vector);
 
 void ss_set_waku_def(int *rect)
 {
