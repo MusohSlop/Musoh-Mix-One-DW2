@@ -35,10 +35,11 @@ void init_env_packet(void *env, StageMatrix matrix, int mode, int light)
         ((StageQuad *)inverse)[0] = ((StageQuad *)matrix)[0];
         ((StageQuad *)inverse)[1] = ((StageQuad *)matrix)[1];
         ((StageQuad *)inverse)[2] = ((StageQuad *)matrix)[2];
-        inverse[3][0] = 0.0f;   /* original: qmfc2 $9,vf0 (row = VF0), no primitive yet */
-        inverse[3][1] = 0.0f;
-        inverse[3][2] = 0.0f;
-        inverse[3][3] = 1.0f;
+        {
+            StageQuad row;
+            EE_QMFC2_VF(row, 0);
+            ((StageQuad *)inverse)[3] = row;
+        }
         sceVu0InversMatrix(inverse, inverse);
     } else {
         ee_unit_matrix(packet->world);

@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 36,
- "blocker": "macro: original builds inverse row 3 with qmfc2 t1,vf0 + sq (no ee_macros primitive); rest exact"
+ "score": 35,
+ "blocker": "macro: original is one sceVu0CopyMatrix-style asm block with fixed $6-$9: lq $6,0(src); lq $7,16(src); lq $8,32(src); qmfc2 $9,$vf0; sq $6..$9,0..48(dst) (1 site, 0x2273fc). EE_QMFC2_VF (non-volatile) lets sched1 hoist qmfc2/arg setup: 35. A local test with that single asm block scores 0 (request filed, big3f)"
 }
