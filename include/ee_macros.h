@@ -1016,7 +1016,8 @@ static __inline__ void ee_vu0_store_vumem_viadd(const void *vec, float addr)
  * (EulerClothObj.cpp; root authority for this task; analysis by wave-6 big2d). VF registers are
  * fixed, every GPR is an operand allocated by the compiler. Occurrence counts are over the whole
  * original .text (objdump -m mips:5900).
- * ROOT REVIEW: PROVISIONAL - no byte-identical user yet (Tick__14CEulerClothObjf nonmatching).
+ * ROOT REVIEW: proven (wave 6 big2f) - Tick__14CEulerClothObjf 0x2ea488 is byte-identical (check.py MATCH)
+ * through the _NM forms below, which carry exactly this instruction text without the clobber.
  * ========================================================================================== */
 
 /* EE_VU0_HALF_PROJECT_FLAG(flag, dir, vec) (statement macro): freedom-2 constraint of one particle.
@@ -1062,7 +1063,8 @@ static __inline__ void ee_vu0_store_vumem_viadd(const void *vec, float addr)
    cc1 reloads both after every block. The asm still reads memory through its "r" pointer
    operands (lqc2) and writes 0(vec) (sqc2): callers must not keep *vec / *base in registers across
    these macros (Tick only touches them through the asm).
-   ROOT REVIEW: PROVISIONAL - counts only once Tick__14CEulerClothObjf is byte-identical. */
+   Proved by: CEulerClothObj::Tick 0x2ea488 (check.py MATCH, wave 6 big2f; all three _NM macros used).
+   Existing users of the clobbering forms are unchanged (PROCESS.md: _NM only where shown to match). */
 #define EE_VU0_HALF_PROJECT_FLAG_NM(flag, dir, vec) \
     __asm__ volatile( \
         "lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\tvmul.xyz vf4, vf1, vf2\n\tvmove.xyzw vf5, vf2\n\tvnop\n\t" \
