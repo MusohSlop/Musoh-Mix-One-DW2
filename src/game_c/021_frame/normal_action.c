@@ -117,11 +117,18 @@ int normal_action(FrameUnit *u)
                 float t;
 
                 ee_vsub_xyzw(d, &f->pivot_x, &horse->pivot_x);
-                t = ee_vu0_atan2(d[0], d[2]) - horse->angle;
-                if (t > PI)
-                    t -= PI2;
-                else if (t <= -PI)
-                    t += PI2;
+                diff = ee_vu0_atan2(d[0], d[2]);
+                {
+                    float w = diff - horse->angle;
+
+                    if (w > PI)
+                        t = w - PI2;
+                    else {
+                        t = w;
+                        if (t <= -PI)
+                            t += PI2;
+                    }
+                }
                 diff = t;
                 next = 79;
                 if (diff < 0.0f) {
