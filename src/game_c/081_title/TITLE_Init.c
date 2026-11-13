@@ -71,12 +71,14 @@ void TITLE_Init(int mode, int flag)
     TitleTexInfo tex;
     int col[4];
     u64 tex0, alpha;
-    int i, j;
+    int i, j, k;
     int *chara;
     TitleSprt *spr;
     TitleBgPacket *bg;
     TitleStartPacket *st;
     TitleFadePacket *fade;
+    TitleLoadPacket *ld;
+    TitleTexInfo *bginfo;
 
     memset(col, 0, 16);
     col[3] = 128;
@@ -94,6 +96,7 @@ void TITLE_Init(int mode, int flag)
     TitleFadeAlpha = 128;
     tex.h = 32;
     TitleStartAlpha = 128;
+    bginfo = &TitleBgTexInfo;
     TitleLoadDisp = 0;
     TitleLoadTimer = 0;
     TitleFadeColor = 0;
@@ -109,8 +112,9 @@ void TITLE_Init(int mode, int flag)
         GSPRM_InitVif1Code(st, 13);
         GSPRM_InitSprtPacket(&st->spr, TitleStartTex0, &TitleStartTexInfo, 0x8000);
         st->spr.alpha = alpha;
-        GSPRM_InitVif1Code(&TitleLoadPkt[i], 143);
-        spr = TitleLoadPkt[i].spr;
+        ld = &TitleLoadPkt[i];
+        GSPRM_InitVif1Code(ld, 143);
+        spr = ld->spr;
         chara = TitleLoadCharaData;
         for (j = 0; j < 11; j++, spr++) {
             tex.x = 344 + j * 24;
@@ -126,7 +130,7 @@ void TITLE_Init(int mode, int flag)
         }
         fade = &TitleFadePkt[i];
         GSPRM_InitVif1Code(fade, 11);
-        GSPRM_InitTilePacket(fade->tile, &TitleBgTexInfo, 0xffff, &TitleBgTexInfo.w, col);
+        GSPRM_InitTilePacket(fade->tile, bginfo, 0xffff, &bginfo->w, col);
         fade->alpha = alpha;
     }
     TitleCrystalDisp = 2;
@@ -145,8 +149,8 @@ void TITLE_Init(int mode, int flag)
     }
     TitleCrystalRot[0] = 0.0f;
     TitleCrystalRot[3] = 1.0f;
-    TitleCrystalRot[1] = 0.0f;
     TitleCrystalRot[2] = 0.0f;
+    TitleCrystalRot[1] = 0.0f;
     for (i = 0; i < 3; i++) {
         TitleCrystalPos[i][0] = 0.0f;
         TitleCrystalPos[i][1] = 0.0f;
@@ -158,7 +162,7 @@ void TITLE_Init(int mode, int flag)
         TitleCrystalCol[i][3] = 255.0f;
     }
     CRYSTAL_Init(game_gulTexData[3].adr >> 6, &TitleFontTexInfo);
-    for (i = 7; i >= 0; i--) {
-        TitlePadDataTable[i] = 0;
+    for (k = 7; k >= 0; k--) {
+        TitlePadDataTable[k] = 0;
     }
 }
