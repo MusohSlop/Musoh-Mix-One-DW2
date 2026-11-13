@@ -15,7 +15,7 @@
   "0x326ca0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 5,
- "blocker": "scheduling: dmat[0].addr store issued before dmat[0].data/h->dsize"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: dest's last use is the header store (sched1 register-weight tie-break picks the store where dest dies)"
 }
