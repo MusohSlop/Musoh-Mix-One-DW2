@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 84,
- "note": "wave6/big2b: divnop profile with native / (was ee_div_s)"
+ "score": 45,
+ "note": "wave6/big2b: divnop profile with native / (was ee_div_s); wave6/big2c: shared zero local for the kind-5 bound tests, block-local vertex per branch 84->45"
 }
