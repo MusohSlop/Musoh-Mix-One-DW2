@@ -99,18 +99,23 @@ void calc_unit_matrix(void)
 
     for (i = 55, d = &gDData[55]; i >= 0; i--, d--) {
         if (!d->active) continue;
-        m = d->motion;
-        ee_copy16(m->prev, m->pos);
-        m->oldtop = m->top;
-        run_motion(m, d);
-        m = d->motion;
-        ee_copy16(rot, m->coord.angles);
-        rot[1] += CU_PI;
-        ee_vu0_rotzyx_trans(m->coord.matrix, rot, m->coord.trans);
-        m->coord.dirty = 0;
+        {
+            CuMotion *m = d->motion;
+            ee_copy16(m->prev, m->pos);
+            m->oldtop = m->top;
+            run_motion(m, d);
+        }
+        {
+            CuMotion *m = d->motion;
+            ee_copy16(rot, m->coord.angles);
+            rot[1] += CU_PI;
+            ee_vu0_rotzyx_trans(m->coord.matrix, rot, m->coord.trans);
+            m->coord.dirty = 0;
+        }
         if (!(gGameMode & 4)) {
-            m = d->motion;
+            CuMotion *m = d->motion;
             if (*m->flags < 0) {
+                CuCoord *c;
                 angle = m->direction[1] - m->coord.angles[1];
                 c = &d->coords[10];
                 if (angle > CU_PI) angle -= CU_2PI;
@@ -120,22 +125,28 @@ void calc_unit_matrix(void)
                 c->angles[2] = m->direction[0];
             }
         }
-        for (j = 0, c = d->coords; j < d->count; j++, c++) {
-            if (c->dirty) c->dirty = 0;
-            else ee_vu0_rotzyx_trans(c->matrix, c->angles, c->trans);
+        {
+            CuCoord *c;
+            for (j = 0, c = d->coords; j < d->count; j++, c++) {
+                if (c->dirty) c->dirty = 0;
+                else ee_vu0_rotzyx_trans(c->matrix, c->angles, c->trans);
+            }
         }
-        m = d->motion;
-        c = d->coords;
-        ee_vu0_apply_matrix(m->pos, m->coord.matrix, c->matrix[3]);
-        if (d->mounted == 1) {
-            a = c[16].workm[CU_FRAME];
-            b = c[7].workm[CU_FRAME];
-        } else {
-            a = c[9].workm[CU_FRAME];
-            b = c[8].workm[CU_FRAME];
+        {
+            CuMotion *m = d->motion;
+            CuCoord *c = d->coords;
+            float (*a)[4], (*b)[4];
+            ee_vu0_apply_matrix(m->pos, m->coord.matrix, c->matrix[3]);
+            if (d->mounted == 1) {
+                a = c[16].workm[CU_FRAME];
+                b = c[7].workm[CU_FRAME];
+            } else {
+                a = c[9].workm[CU_FRAME];
+                b = c[8].workm[CU_FRAME];
+            }
+            m->top = (b[3][1] + a[3][1]) * 0.5f - 20.0f;
+            if (d->mounted == 1) get_lw(&c[12]);
         }
-        m->top = (b[3][1] + a[3][1]) * 0.5f - 20.0f;
-        if (d->mounted == 1) get_lw(&c[12]);
     }
 
     if (!(gGameMode & 6) || (gGameMode & 0x10)) {
@@ -286,14 +297,18 @@ set_y:
 
     for (i = 55, d = gDData; i >= 0; i--, d++) {
         if (!d->active) continue;
-        m = d->motion;
-        ee_copy16(rot, m->coord.angles);
-        rot[1] += CU_PI;
-        ee_vu0_rotzyx_trans(m->coord.matrix, rot, m->coord.trans);
-        m->coord.dirty = 0;
+        {
+            CuMotion *m = d->motion;
+            ee_copy16(rot, m->coord.angles);
+            rot[1] += CU_PI;
+            ee_vu0_rotzyx_trans(m->coord.matrix, rot, m->coord.trans);
+            m->coord.dirty = 0;
+        }
         calc_lwm(d);
-        c = d->coords;
-        m = d->motion;
+        {
+        CuCoord *c = d->coords;
+        CuMotion *m = d->motion;
+        float (*a)[4], (*b)[4];
         a = c[0].workm[CU_FRAME];
         m->pos[0] = a[3][0];
         m->pos[1] = a[3][1];
@@ -306,6 +321,7 @@ set_y:
             a = c[7].workm[CU_FRAME];
         }
         m->top = (a[3][1] + b[3][1]) * 0.5f - 20.0f;
-        if (!(gGameMode & 4)) d->cell = get_stage_cell_flag(m->pos);
+        }
+        if (!(gGameMode & 4)) d->cell = get_stage_cell_flag(d->motion->pos);
     }
 }
