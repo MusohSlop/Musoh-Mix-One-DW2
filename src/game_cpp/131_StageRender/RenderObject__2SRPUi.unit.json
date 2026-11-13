@@ -10,11 +10,11 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/131_StageRender/RenderObject__2SRPUi.bindings.json",
  "functions": [
   "0x2e0aa8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 664
+ "score": 163
 }
