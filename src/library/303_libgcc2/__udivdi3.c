@@ -1,6 +1,7 @@
 /* libgcc2.c, L_udivdi3
- * nonmatching: only blocker is umul_ppmm (longlong.h asm "multu %2,%3", "=l"/"=h"); with that
- * asm in a scratch copy the function is byte-identical. Needs an ee_macros.h macro. */
+ * umul_ppmm is longlong.h's MIPS asm (EE_UMUL_PPMM, include/ee_macros.h). */
+#include "ee_macros.h"
+#define umul_ppmm EE_UMUL_PPMM
 #define LIBGCC2_UDIVMODDI4
 #include "libgcc2.h"
 
