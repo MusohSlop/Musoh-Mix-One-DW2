@@ -66,7 +66,7 @@ void init_minimap(void)
     MiniColor c;
     u64 tim, tex0;
     void *data;
-    unsigned char *blk, *q;
+    unsigned char *blk, *q, *p;
     float *xy;
     GroupBuff *g;
     UnitBuff *u;
@@ -174,17 +174,19 @@ void init_minimap(void)
         }
     }
 
+    p = map_u_buff[0];
     for (side = 0; side < 2; side++) {
-        blk = map_u_buff[side];
-        MM_HEADER(blk, 0x500000c1, GT3_TAG[0] + 0x20, (GT3_TAG[1] & ~0xfULL) | 7);
-        for (blk += 32, i = 0; i < 32; i++, blk += 0x60)
+        MM_HEADER(p, 0x500000c1, GT3_TAG[0] + 0x20, (GT3_TAG[1] & ~0xfULL) | 7);
+        for (blk = p + 32, i = 0; i < 32; i++, blk += 0x60)
             init_gourtex3(blk, tim, 1);
+        p += sizeof(map_u_buff[0]);
     }
+    p = map_u_buff4[0];
     for (side = 0; side < 2; side++) {
-        blk = map_u_buff4[side];
-        MM_HEADER(blk, 0x500000e1, GT_TAG[0] + 0x20, (GT_TAG[1] & ~0xfULL) | 7);
-        for (blk += 32, i = 0; i < 32; i++, blk += 0x70)
+        MM_HEADER(p, 0x500000e1, GT_TAG[0] + 0x20, (GT_TAG[1] & ~0xfULL) | 7);
+        for (blk = p + 32, i = 0; i < 32; i++, blk += 0x70)
             init_gourtex(blk, tim, 1);
+        p += sizeof(map_u_buff4[0]);
     }
 
     player_buff.unit = (MiniUnit *)&unit_group[0xbbe00];
