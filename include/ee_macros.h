@@ -659,6 +659,26 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
              : "d" ((unsigned int) (u)), \
                "d" ((unsigned int) (v)))
 
+/* ==========================================================================================
+ * wave 5 lib-LA: further Sony SDK eekernel.h sequences (EE_MFC0_STATUS, ...).
+ * Same documentation standard as the wave-4 section above.
+ * ========================================================================================== */
+
+/* EE_MFC0_STATUS(dst) (statement macro): read the COP0 Status register ($12) into the lvalue
+   dst, as the SDK's `asm volatile("mfc0 %0, $12" : "=r"(x))` before a conditional DI()
+   (Status.EIE, bit 16). dst is written directly by the asm (as EE_CFC2_VI): an expression form
+   through a temporary gives `mfc0 v1,$12 ; and s0,v1,v0` (score 2 in DisableIntc).
+   Models: mfc0 rX,$12   (rX allocated)
+   Volatile: it reads a register the hardware changes (and DI/EI change), so it must neither be
+   CSE'd nor moved across the EE_DI/EE_EI asm.
+   Evidence: 7 occurrences outside the EE_DI loop body, all `mfc0 s0,$12 ; lui v0,0x1 ;
+   and s0,s0,v0` at function entry: sbrk 0x32544c, DisableIntc 0x3255fc, EnableIntc 0x325664,
+   DisableDmac 0x3256cc, EnableDmac 0x325734, SetAlarm 0x3257a0, ReleaseAlarm 0x32580c
+   (s0 as allocated: the masked value lives across the kernel call; no register is fixed here).
+   Proved by: sbrk, DisableIntc, EnableIntc, DisableDmac, EnableDmac, SetAlarm, ReleaseAlarm
+   (all 7 occurrences, byte-identical). */
+#define EE_MFC0_STATUS(dst) __asm__ volatile("mfc0 %0, $12" : "=r"(dst))
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -808,6 +828,7 @@ void ee_probe_vsqi_vf1_vi1(void) { EE_VSQI_VF1_VI1(); }
 void ee_probe_vlqi_vf1_vi1(void) { EE_VLQI_VF1_VI1(); }
 void ee_probe_vu0_fbrst_reset(void) { EE_VU0_FBRST_RESET(); }
 void ee_probe_vu1_fbrst_reset(void) { unsigned int r = 0; EE_VU1_FBRST_RESET(r); }
+unsigned int ee_probe_mfc0_status(void) { unsigned int s; EE_MFC0_STATUS(s); return s; }
 #endif
 
 #endif /* DW2_EE_MACROS_H */
