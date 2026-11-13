@@ -28,7 +28,7 @@ static __inline__ void VoiceOn(unsigned int channel,unsigned int id,int offset,u
 extern int rand(void);
 extern int CalcVolPan(float,float,unsigned char *,unsigned char *,float *,unsigned int,int);
 void msVoiceOn3D(unsigned int channel,unsigned int id,int offset,float *position) {
- unsigned char volume,pan;
- if(channel==4){int r=rand()%5-2;offset=offset*5+r;}
- if(CalcVolPan(6.0f,4000.0f,&volume,&pan,position,channel,0))VoiceOn(channel,id,offset,volume,pan);
+ unsigned char volume,pan;int adjusted;
+ if(channel==4){int r=rand()%5-2;adjusted=offset*5+r;}else adjusted=offset;
+ if(CalcVolPan(6.0f,4000.0f,&volume,&pan,position,channel,0))VoiceOn(channel,id,adjusted,volume,pan);
 }
