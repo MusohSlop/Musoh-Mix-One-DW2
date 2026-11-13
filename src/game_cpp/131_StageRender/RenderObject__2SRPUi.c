@@ -18,13 +18,14 @@ extern u_int *SetupFogColor__2PUPUiUcUcUc(u_int *, u_char, u_char, u_char);
 extern u_int *DisableAlphaBlend__2PUPUi(u_int *);
 extern u_int *EnableAlphaBlend__2PUPUi(u_int *);
 
+static __inline__ u_int sr_bits(float f) { return *(u_int *)&f; }
+
 #define SR_CALL(obj, slot, p) \
     ((obj)->vptr[slot].pfn((char *)(obj) + (obj)->vptr[slot].delta, p, _13CSceneManager$m_pTexManager))
 
 u_int *RenderObject__2SRPUi(u_int *p)
 {
     SRObject *obj;
-    float f;
     int n, i;
 
     if (g_nStageID == -1 || !g_bVisible)
@@ -33,30 +34,31 @@ u_int *RenderObject__2SRPUi(u_int *p)
     case 55: n = 39; break;
     case 56: n = 12; break;
     case 58: n = 25; break;
-    case 59: n = 19; break;
     case 60: n = 17; break;
+    case 59: n = 19; break;
     case 61: n = 16; break;
     default: return p;
     }
     p = SetupFogColor__2PUPUiUcUcUc(p, g_fogColor[0], g_fogColor[1], g_fogColor[2]);
-    *p++ = 0x50000001;
-    *p++ = (u_int)FixEngine;
+    p[0] = 0x50000001;
+    p[1] = (u_int)FixEngine;
+    p += 2;
     *p++ = 0x6c010013;
     *p++ = 0;
     *p++ = 0;
-    f = _13CSceneManager$m_pCamera->a;
-    *p++ = *(u_int *)&f;
-    f = _13CSceneManager$m_pCamera->b;
-    *p++ = *(u_int *)&f;
+    *p++ = sr_bits(_13CSceneManager$m_pCamera->a);
+    *p++ = sr_bits(_13CSceneManager$m_pCamera->b);
     *p++ = 0;
     for (i = 6; i < n; i++) {
         obj = _10CBaseScene$m_stageArray[i];
-        *p++ = 0x40000004;
-        *p++ = (u_int)obj;
+        p[0] = 0x40000004;
+        p[1] = (u_int)obj;
+        p += 2;
         *p++ = 0x10000000;
         *p++ = 0x6c04000f;
-        *p++ = 0x10000000;
-        *p++ = 0;
+        p[0] = 0x10000000;
+        p[1] = 0;
+        p += 2;
         *p++ = 0x14000000;
         *p++ = 0;
         p = DisableAlphaBlend__2PUPUi(p);
