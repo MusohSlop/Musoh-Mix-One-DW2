@@ -144,17 +144,18 @@ void set_motion_effect(FrameUnit *u)
         se = 1;
     else if (f->motion == 5 || (unsigned short)(f->motion - 7) < 4) {
         t = fptosi(f->current);
-        if (t == 1)
+        if (t != 1) {
+            if (t == 21)
+                se = 1;
+            else
+                se = -1;
+        } else
             se = 0;
-        else if (t == 21)
-            se = 1;
-        else
-            se = -1;
     } else
         se = -1;
     if (se != -1) {
         if (ground)
-            se = se + 2 + ground * 2;
+            se = ground * 2 + (se + 2);
         msSeOn3D(!u->bytes[23] ? 2 : 3, se, 60, &f->x);
     }
     if (f->motion == 5) {
