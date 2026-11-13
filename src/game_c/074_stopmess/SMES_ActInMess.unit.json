@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 79,
- "blocker": "second block (Timer 8..24): store order/regalloc of the Line/Base stores; blocks 1 and 3 byte-exact"
+ "score": 46,
+ "blocker": "second block (Timer 8..24): store order/regalloc of the Line/Base stores (statement-order search reached a local minimum); blocks 1 and 3 byte-exact"
 }

@@ -26,23 +26,23 @@ void SMES_ActInMess(void)
     if (SMES_Timer >= 8 && SMES_Timer <= 24) {
         t = SMES_Timer - 8;
         w = t * 4;
-        SMES_LineXY[3] = 223 + w;
         SMES_LineCol[1] = 255;
         SMES_BaseCol[3] = 64;
+        SMES_LineXY[3] = 223 + w;
         SMES_LineXY[0] = 0;
         SMES_LineXY[1] = 223 - w;
         SMES_LineCol[3] = 128;
         SMES_LineWH[1] = 2;
         SMES_LineCol[0] = 255;
         w = t * 8;
-        SMES_BaseXY[1] = 224 - w / 2;
-        SMES_BaseCol[0] = 0;
-        SMES_BaseWH[0] = 640;
-        SMES_LineWH[0] = 640;
-        SMES_LineXY[2] = 0;
-        SMES_LineCol[2] = 255;
         SMES_BaseWH[1] = w;
         SMES_BaseCol[1] = 0;
+        SMES_BaseXY[1] = 224 - w / 2;
+        SMES_BaseCol[0] = 0;
+        SMES_LineWH[0] = 640;
+        SMES_BaseWH[0] = 640;
+        SMES_LineXY[2] = 0;
+        SMES_LineCol[2] = 255;
         SMES_BaseCol[2] = 0;
         SMES_BaseXY[0] = 0;
     }
