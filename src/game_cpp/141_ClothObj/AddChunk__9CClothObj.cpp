@@ -42,7 +42,8 @@ public:
     class CClothPrim {
     public:
         CClothTex *tex;             /* 0x00 */
-        unsigned int addr[3];       /* 0x04 */
+        unsigned int *buf[2];       /* 0x04 */
+        int qwc;                    /* 0x0c */
         int index;                  /* 0x10 */
     };
     char m_pad60[0x80a8 - 0x60];
@@ -92,9 +93,9 @@ unsigned int *CClothObj::AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim
         packet[2] = 0;
         packet[3] = 0;
         {
-        unsigned int head = (*it)->addr[2], body = (*it)->addr[(*it)->index];
+        unsigned int head = (*it)->qwc, *body = (*it)->buf[(*it)->index];
         packet[4] = head | 0x40000000;
-        packet[5] = body;
+        packet[5] = (unsigned int)body;
         }
         packet[6] = 0;
         packet[7] = 0;
