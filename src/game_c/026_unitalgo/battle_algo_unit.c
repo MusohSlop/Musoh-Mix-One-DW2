@@ -85,7 +85,7 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
  if(!u->timer){
   if(u->flags&0x70){ {
   float x=u->position.x-target->position.x;float z=u->position.z-target->position.z;
-  if((u->range<2||(*target->motionFlags&0x8000000))&&x*x+z*z<40000.0f){battle_algo_unit_range1_attack(group,u,target);return;}
+  if(u->range<2||((*target->motionFlags&0x8000000)&&x*x+z*z<40000.0f)){battle_algo_unit_range1_attack(group,u,target);return;}
   if(u->range!=2)return;
  }
  {if(u->motionId<128){Vec *ownPosition=&u->position,*faceTarget=&target->position;float faceAngle;u->control|=0x4000;
