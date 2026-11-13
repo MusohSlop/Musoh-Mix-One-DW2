@@ -15,7 +15,6 @@
   "0x2fc6d0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "register swap v0/v1 between ffmode!=0 flag and sceGsVSCfunc load"
+ "state": "exact",
+ "score": 0
 }

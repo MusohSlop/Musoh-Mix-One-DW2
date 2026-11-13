@@ -3,7 +3,7 @@
 extern short sceGsOutMode;
 extern void *sceGsVSCfunc;
 extern int sceGsVSCid;
-extern void GsPutIMR(u_long imr);
+extern u_long GsPutIMR(u_long imr);
 extern void SetGsCrt(short interlace, short omode, short ffmode);
 extern int DisableIntc(int cause);
 extern int RemoveIntcHandler(int cause, int hid);
