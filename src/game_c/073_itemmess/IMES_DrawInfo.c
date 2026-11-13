@@ -62,11 +62,10 @@ void IMES_DrawInfo(void)
   view[0]=m->pos[0];view[1]=m->pos[1];view[2]=m->pos[2];view[3]=m->pos[3];
   sceVu0TransMatrix(trans,rotm,view);
   sceVu0MulMatrix(world,GsWSMATRIX,trans);
-  d=IMES_DispTable[m->type];
-  w[0]=IMES_Tex[d[2]].w;
-  w[1]=IMES_Tex[d[3]].w;
-  hw=((float)IMES_Tex[d[0]].w+(float)IMES_Tex[d[1]].w)*0.5f;
-  x1=-hw+(float)IMES_Tex[d[0]].w;
+  w[0]=IMES_Tex[IMES_DispTable[m->type][2]].w;
+  w[1]=IMES_Tex[IMES_DispTable[m->type][3]].w;
+  hw=((float)IMES_Tex[IMES_DispTable[m->type][0]].w+(float)IMES_Tex[IMES_DispTable[m->type][1]].w)*0.5f;
+  x1=-hw+(float)IMES_Tex[IMES_DispTable[m->type][0]].w;
   x2=hw-w[1];
   IMES_InfoVert[0][0]=-hw;IMES_InfoVert[0][1]=0.0f-ofs[0];
   IMES_InfoVert[1][0]=x1;IMES_InfoVert[1][1]=16.0f-ofs[0];
