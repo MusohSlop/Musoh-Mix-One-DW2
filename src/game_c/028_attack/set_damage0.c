@@ -115,7 +115,9 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         d.damage = atk->damage;
         d.rate = 1.0f;
     } else {
-        calc_damage(u, v, atk, bit, &d.damage, &d.rate);
+        int *pdamage = &d.damage;
+        float *prate = &d.rate;
+        calc_damage(u, v, atk, bit, pdamage, prate);
     }
     if ((u->charid == 12 || u->charid == 20) && (atk->flags & 0x4000)) d.damage *= 2;
     if (!(atk->flags & 0x8000)) {
