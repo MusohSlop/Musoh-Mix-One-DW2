@@ -26,7 +26,7 @@ struct Actor205 : BaseObj205 {
     void Detach() { parent = 0; }
     void SetActive(bool b) { active = b; }
     void SetModel(ModelData205 *p) { model = p; }
-    void Show(bool b) { visible = b; active = b; }
+    void Show(bool b) { active = b; visible = b; }
 };
 struct Cloth205 { char pad[0x80b0]; bool reset; };
 struct Human205 : Actor205 {
@@ -110,8 +110,8 @@ extern "C" void Init__8CScene05RC13_SOpeningInfo(Scene205 *s, const OpeningInfo2
     for (i = 0; i < 6; i++) {
         Human205 *p = _10CBaseScene$m_soldierArray[i];
         pModelData[i] = p->model;
-        p->Visible(true);
         p->SetModel(_13CSceneManager$m_modelArray[86]);
+        p->Visible(true);
         _10CBaseScene$m_soldierArray[i]->SetActive(true);
         SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[i], _13CSceneManager$m_motionArray[102 + i]);
         _10CBaseScene$m_soldierArray[i]->Draw(true);

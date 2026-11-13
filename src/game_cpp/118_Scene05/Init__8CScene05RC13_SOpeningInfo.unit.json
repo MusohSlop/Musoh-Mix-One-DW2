@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 32,
- "blocker": "rewritten from asm on the CScene06::Init model; see diff"
+ "score": 4,
+ "blocker": "InitStage argument load order (orig a0,a3,a2,a1; ours a2,a3,a0,a1)"
 }
