@@ -21,7 +21,7 @@ void g_EventShowShip(int type, int show, int create)
                 }
                 if (i < 20) {
                     _sMotEveData.ship[i] = obj;
-                    _sMotEveData.ship_angle[i] = ee_div_s((rand() % 360) * 3.1415927410125732f, 180.0f);
+                    _sMotEveData.ship_angle[i] = ((rand() % 360) * 3.1415927410125732f) / 180.0f;
                     _sMotEveData.ship_angle[i] = eve_normalize_angle(_sMotEveData.ship_angle[i]);
                     _sMotEveData.ship_position[i][0] = obj->position[0];
                     _sMotEveData.ship_position[i][1] = obj->position[1];
