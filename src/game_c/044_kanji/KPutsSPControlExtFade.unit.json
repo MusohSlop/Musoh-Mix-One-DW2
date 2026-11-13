@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 151
+ "score": 86,
+ "blocker": "regalloc of c0..c3/a temps differs so the two arms' sd tails become identical and get cross-jumped; mode==12 branch order"
 }
