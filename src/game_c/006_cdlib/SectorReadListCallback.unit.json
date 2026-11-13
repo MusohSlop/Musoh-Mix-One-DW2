@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/006_cdlib/SectorReadListCallback.bindings.json",
+ "functions": [
+  "0x20d530"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 94,
+ "blocker": "volatile: original re-reads gSecReadListNow/Cnt/gLockTime; with file-wide volatile score 0 (Stop: 8, dead load), but no async writer (callback runs from wait_vsync)"
+}
