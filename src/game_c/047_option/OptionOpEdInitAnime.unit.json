@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x27fe30"], "tier": "exact", "state": "nonmatching", "score": 46, "note": "first complete draft imported from legacy slot_D640.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x27fe30"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 45,
+ "blocker": "regalloc/sched: FadeLine640 loop loads rotate registers (a0..v0) and the two pointer increments swap; position clamp now if/else"
+}

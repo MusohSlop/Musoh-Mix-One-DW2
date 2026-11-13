@@ -29,8 +29,8 @@ static __inline__ void FadeLine640(int frame,unsigned index,int enabled,int alph
  }
 }
 void OptionOpEdInitAnime(int frame,int show,unsigned current,unsigned duration){
- unsigned position=duration;int alpha;
- if(current<=duration)position=current;
+ unsigned position;int alpha;
+ if(current>duration)position=duration;else position=current;
  if(show){
   unsigned index;alpha=Kajyuu(0,duration-position,128,position);
   FadeMessage640(frame,2,alpha);
