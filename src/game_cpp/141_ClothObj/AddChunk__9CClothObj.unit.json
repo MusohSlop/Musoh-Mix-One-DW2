@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2e71d0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 29,
+ "blocker": "TBAA-driven load/store scheduling of the per-prim packet words (field pointer/int types of CClothPrim)"
+}
