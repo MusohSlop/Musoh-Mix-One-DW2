@@ -104,6 +104,7 @@ typedef struct GdGroupInfo {
 } GdGroupInfo;
 
 extern u64 (*gulClutData)[4], sprt_tex0;
+extern volatile int gScreenX;      /* route B volatile (PROCESS.md 3) */
 extern void GSPRM_InitVif1Code(void *, int);
 extern void GSPRM_InitSprtPacket(void *, u64, void *, int);
 extern void GSPRM_InitGourPacket(void *packet, void *xy, int z, void *color);

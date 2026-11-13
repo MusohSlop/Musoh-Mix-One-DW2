@@ -8,7 +8,6 @@ extern EnemyPacket GdEnPkt[2];
 extern TextureInfo GdEnTexInfo[17];
 extern int GdEnNameID, GdEnModelID, GdEnTeamID, GdEnUnitID, GdEnGroupeID, GdEnDispFlag;
 extern int GdEnMaxLenNow, GdEnLifeLenNow, GdEnLifeLenTimer, GdEnCorpsNameID, GdEnCorpsMorale;
-extern volatile int gScreenX;
 extern char gVif1Packet[2][32];
 extern void MKNJ_ChgCharaName(void *, int, int, int, int);
 extern void sceVif1PkRef(void *, void *, int, int, int, int);
