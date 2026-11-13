@@ -180,10 +180,7 @@ public:
         int index;                  /* 0x10 */
         CClothPrim(SClothTex *t) : tex(t), index(0)
         {
-            unsigned int *pk = t->addr;
-            int n = pk[1] & 0x7fff;
-            if (!n)
-                n = pk[4] & 0x7fff;
+            int n = t->VertexCount();
             int q = (n * 6 + 5) / 4;
             qwc = q;
             int words = q * 4 - 2;
@@ -230,8 +227,8 @@ public:
 
 /* packet refresh over one primitive array (written out per array in Update) */
 #define CLOTH_PACKET_BEGIN(prims)                                               \
-    for (CClothPrim **it = (prims).Begin(); it != (prims).End(); it++) {        \
-        CClothPrim *prim = *it;                                                 \
+    for (CClothPrim **it = (prims).Begin(); it != (prims).End();) {             \
+        CClothPrim *prim = *it++;                                               \
         prim->index = (prim->index + 1) % 2;                                    \
         SClothTex *tex = prim->tex;                                             \
         int n = tex->VertexCount();                                             \
