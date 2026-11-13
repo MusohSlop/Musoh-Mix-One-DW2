@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 64,
+ "score": 37,
  "blocker": "regalloc: this+32 soldier pointer s4/s5 swap; range-check flag form in cases 1/3"
 }

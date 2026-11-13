@@ -77,12 +77,12 @@ extern "C" void Cut3Change__8CScene07i(Scene207 *s, int step)
         break;
     case 1:
         for (i = 1; i < 7; i++) {
-            on = i < 3 || i > 5;
+            on = !(i >= 3 && i <= 5);
+            draw = on;
             s->actors[i]->Visible(on);
             s->actors[i]->SetDraw(on, on);
             if (on)
                 s->actors[i]->ResetCloth();
-            draw = on;
             _10CBaseScene$m_horseArray[i]->Visible(on);
             _10CBaseScene$m_horseArray[i]->SetDraw(draw, on);
             if (on)
@@ -102,13 +102,14 @@ extern "C" void Cut3Change__8CScene07i(Scene207 *s, int step)
         break;
     case 3:
         for (i = 1; i < 7; i++) {
-            on = i < 3 || i > 5;
+            on = !(i >= 3 && i <= 5);
+            draw = false;
             s->actors[i]->Visible(on);
             s->actors[i]->SetDraw(false, on);
             if (on)
                 s->actors[i]->ResetCloth();
             _10CBaseScene$m_horseArray[i]->Visible(on);
-            _10CBaseScene$m_horseArray[i]->SetDraw(false, on);
+            _10CBaseScene$m_horseArray[i]->SetDraw(draw, on);
             if (on)
                 _10CBaseScene$m_horseArray[i]->secondary.current = _13CSceneManager$m_nCurrentTick;
         }
