@@ -38,7 +38,11 @@ extern int _lbn_prm[];
 extern int _Read_cur_pos[];
 extern sceCdRMode dum_mode;
 
+extern int sceCdCbfunc_number;
 extern int printf(const char *, ...);
+extern int iSignalSema(int);
+extern int WaitSema(int);
+extern void ExitThread(void);
 extern void sceSifInitRpc(unsigned int);
 extern int sceSifBindRpc(sceSifClientData *, unsigned int, unsigned int);
 extern int sceSifCallRpc(sceSifClientData *, unsigned int, unsigned int, void *, int, void *, int, sceSifEndFunc, void *);
