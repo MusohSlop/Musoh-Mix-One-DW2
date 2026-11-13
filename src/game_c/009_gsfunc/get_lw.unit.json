@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x210038"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 10,
+ "blocker": "only the chain-collect loop differs: original `sw; nop; nop; lw; addiu v0; bnez; addiu t1(delay)`, ours puts n++ before the lw (GCC short-loop nop before bnez); VU part (ee_vu0_copy_matrix, ee_vu0_mul_matrix) byte-identical. TU profile 990721 scores 14."
+}

@@ -409,6 +409,92 @@ EE_VU0_CLIP_BBOX8_WCM(ee_vu0_clip_bbox8_wcm2, "vf5", "vf6", "vf7", "vf8")
         : : "r"(m0), "r"(m1), "r"(m2), "r"(m3), "r"(m4) : "memory")
 
 /* ------------------------------------------------------------------------------------------
+ * Matrix x vector, full-vector scale and in-place normalize (wave 2 macro pass 2; requests
+ * from n7 (renew_frame_horse) and the census list). Same VF scratch set as ee_vsub_xyzw.
+ * ------------------------------------------------------------------------------------------ */
+
+/* ee_vu0_apply_matrix: out = m * v (m as four column rows, sceVu0ApplyMatrix shape).
+   Models: lqc2 vf4,0(m) ; lqc2 vf5,16(m) ; lqc2 vf6,32(m) ; lqc2 vf7,48(m) ; lqc2 vf8,0(v) ;
+           vmulax.xyzw ACC,vf4,vf8x ; vmadday.xyzw ACC,vf5,vf8y ; vmaddaz.xyzw ACC,vf6,vf8z ;
+           vmaddw.xyzw vf12,vf7,vf8w ; sqc2 vf12,0(out)
+   Evidence: 4 occurrences in 2 functions (set_effects x3, swing_object), identical registers,
+   no VNOPs. (calc_unit_matrix's vf1..vf4 / vnop x3 variant and the clip forms are different.) */
+static __inline__ void ee_vu0_apply_matrix(void *out, const void *m, const void *v)
+{
+    __asm__ volatile(
+        "lqc2 vf4, 0(%1)\n\tlqc2 vf5, 16(%1)\n\tlqc2 vf6, 32(%1)\n\tlqc2 vf7, 48(%1)\n\t"
+        "lqc2 vf8, 0(%2)\n\t"
+        "vmulax.xyzw ACC, vf4, vf8x\n\tvmadday.xyzw ACC, vf5, vf8y\n\t"
+        "vmaddaz.xyzw ACC, vf6, vf8z\n\tvmaddw.xyzw vf12, vf7, vf8w\n\t"
+        "sqc2 vf12, 0(%0)"
+        : : "r"(out), "r"(m), "r"(v) : "memory");
+}
+
+/* ee_vscale_xyzw: out = src * factor, all four lanes.
+   Models: lqc2 vf4,0(src) ; mfc1 t0,f ; qmtc2 t0,vf5 ; vmulx.xyzw vf6,vf4,vf5x ; sqc2 vf6,0(out)
+   Evidence: 3 occurrences in 3 functions (SetLightWithLocal, renew_frame_horse, swing_object);
+   t0 as for ee_vscale_xyz (every `qmtc2 rX,vf5` in game code uses t0). */
+static __inline__ void ee_vscale_xyzw(void *out, const void *source, float factor)
+{
+    __asm__ volatile("lqc2 vf4, 0(%1)\n\tmfc1 $8, %2\n\tqmtc2 $8, vf5\n\tvmulx.xyzw vf6, vf4, vf5x\n\tsqc2 vf6, 0(%0)"
+        : : "r"(out), "r"(source), "f"(factor) : "$8", "memory");
+}
+
+/* ee_vu0_normalize3: out.xyz = in.xyz / |in.xyz|, out.w = 0.
+   Models: lqc2 vf4,0(in) ; vmul.xyz vf5,vf4,vf4 ; vaddy.x vf5,vf5,vf5y ; vaddz.x vf5,vf5,vf5z ;
+           vsqrt Q,vf5x ; vwaitq ; vaddq.x vf5,vf0,Q ; vdiv Q,vf0w,vf5x ; vsub.xyzw vf7,vf0,vf0 ;
+           vwaitq ; vmulq.xyz vf7,vf4,Q ; sqc2 vf7,0(out)
+   Evidence: 2 occurrences in 2 functions (swing_object, renew_frame_horse), identical registers;
+   both in place (out == in).
+   VSQRT uses the canonical-encoding exception (PROCESS.md 3): vsqrt Q,vf5x = 0x4a2503bd, which
+   binutils 2.44 (mips:5900) decodes as exactly `vsqrt $Q,$vf5x` (it is also what GNU as
+   2.10-ee-001003-1 emits; the 991111-family assemblers emit 0x4a0503bd, decoded `c2 0x503bd`).
+   VDIV needs no exception: all assemblers emit the original 0x4a6503bc. */
+#define EE_VSQRT_Q_VF5X ".word 0x4a2503bd  # vsqrt Q, vf5x (canonical encoding)"
+static __inline__ void ee_vu0_normalize3(void *out, const void *in)
+{
+    __asm__ volatile(
+        "lqc2 vf4, 0(%1)\n\tvmul.xyz vf5, vf4, vf4\n\tvaddy.x vf5, vf5, vf5y\n\tvaddz.x vf5, vf5, vf5z\n\t"
+        EE_VSQRT_Q_VF5X "\n\tvwaitq\n\tvaddq.x vf5, vf0, Q\n\tvdiv Q, vf0w, vf5x\n\t"
+        "vsub.xyzw vf7, vf0, vf0\n\tvwaitq\n\tvmulq.xyz vf7, vf4, Q\n\tsqc2 vf7, 0(%0)"
+        : : "r"(out), "r"(in) : "memory");
+}
+
+/* ee_vu0_copy_matrix: dst = src (4x4) through VF1, row by row.
+   Models: lqc2 vf1,0(src) ; sqc2 vf1,0(dst) ; lqc2 vf1,16(src) ; sqc2 vf1,16(dst) ;
+           lqc2 vf1,32(src) ; sqc2 vf1,32(dst) ; lqc2 vf1,48(src) ; sqc2 vf1,48(dst)
+   Evidence: 1 occurrence (get_lw 0x210038, root-coordinate case), requested with the matrix
+   product below; single-site like EE_VU0_LOAD_MATRIX_BLOCK19 (root decision). */
+static __inline__ void ee_vu0_copy_matrix(void *dst, const void *src)
+{
+    __asm__ volatile(
+        "lqc2 vf1, 0(%1)\n\tsqc2 vf1, 0(%0)\n\tlqc2 vf1, 16(%1)\n\tsqc2 vf1, 16(%0)\n\t"
+        "lqc2 vf1, 32(%1)\n\tsqc2 vf1, 32(%0)\n\tlqc2 vf1, 48(%1)\n\tsqc2 vf1, 48(%0)"
+        : : "r"(dst), "r"(src) : "memory");
+}
+
+/* ee_vu0_mul_matrix: out = left * right (4x4, unrolled; sceVu0MulMatrix semantics).
+   Models: lqc2 vf1..vf4,0..48(left) ; lqc2 vf5..vf8,0..48(right) ;
+           for k = 5..8: vmulax.xyzw ACC,vf1,vfkx ; vmadday.xyzw ACC,vf2,vfky ;
+                         vmaddaz.xyzw ACC,vf3,vfkz ; vmaddw.xyzw vf(k+4),vf4,vfkw ;
+           sqc2 vf9,0(out) ; sqc2 vf10,16(out) ; sqc2 vf11,32(out) ; sqc2 vf12,48(out)
+   Evidence: 1 occurrence (get_lw 0x210038; request from n3). The libvu0 sceVu0MulMatrix at
+   0x300b48 is a different, looped body, so this is the game's own unrolled form; single-site
+   (root decision). */
+static __inline__ void ee_vu0_mul_matrix(void *out, const void *left, const void *right)
+{
+    __asm__ volatile(
+        "lqc2 vf1, 0(%1)\n\tlqc2 vf2, 16(%1)\n\tlqc2 vf3, 32(%1)\n\tlqc2 vf4, 48(%1)\n\t"
+        "lqc2 vf5, 0(%2)\n\tlqc2 vf6, 16(%2)\n\tlqc2 vf7, 32(%2)\n\tlqc2 vf8, 48(%2)\n\t"
+        "vmulax.xyzw ACC, vf1, vf5x\n\tvmadday.xyzw ACC, vf2, vf5y\n\tvmaddaz.xyzw ACC, vf3, vf5z\n\tvmaddw.xyzw vf9, vf4, vf5w\n\t"
+        "vmulax.xyzw ACC, vf1, vf6x\n\tvmadday.xyzw ACC, vf2, vf6y\n\tvmaddaz.xyzw ACC, vf3, vf6z\n\tvmaddw.xyzw vf10, vf4, vf6w\n\t"
+        "vmulax.xyzw ACC, vf1, vf7x\n\tvmadday.xyzw ACC, vf2, vf7y\n\tvmaddaz.xyzw ACC, vf3, vf7z\n\tvmaddw.xyzw vf11, vf4, vf7w\n\t"
+        "vmulax.xyzw ACC, vf1, vf8x\n\tvmadday.xyzw ACC, vf2, vf8y\n\tvmaddaz.xyzw ACC, vf3, vf8z\n\tvmaddw.xyzw vf12, vf4, vf8w\n\t"
+        "sqc2 vf9, 0(%0)\n\tsqc2 vf10, 16(%0)\n\tsqc2 vf11, 32(%0)\n\tsqc2 vf12, 48(%0)"
+        : : "r"(out), "r"(left), "r"(right) : "memory");
+}
+
+/* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
  * sdk_copy16 defaults to the indivisible form; units whose original helper was the
@@ -534,6 +620,18 @@ void ee_probe_vu0_rotzyx_trans(void *m, const void *a, const void *t) { ee_vu0_r
 void ee_probe_vu0_rot_matrix_x(void *d, const void *s, float a) { ee_vu0_rot_matrix_x(d, s, a); }
 void ee_probe_vu0_rot_matrix_y(void *d, const void *s, float a) { ee_vu0_rot_matrix_y(d, s, a); }
 void ee_probe_vu0_rot_matrix_z(void *d, const void *s, float a) { ee_vu0_rot_matrix_z(d, s, a); }
+void ee_probe_vu0_load_wc_matrices(const void *a, const void *b) { ee_vu0_load_wc_matrices(a, b); }
+int ee_probe_vu0_clip2_wcm1(const void *a, const void *b) { return ee_vu0_clip2_wcm1(a, b); }
+int ee_probe_vu0_clip2_wcm2(const void *a, const void *b) { return ee_vu0_clip2_wcm2(a, b); }
+void ee_probe_vu0_bbox_corners(const void *a, const void *b) { ee_vu0_bbox_corners(a, b); }
+void ee_probe_vu0_clip_bbox8_wcm1(int *a, int *b) { ee_vu0_clip_bbox8_wcm1(a, b); }
+void ee_probe_vu0_clip_bbox8_wcm2(int *a, int *b) { ee_vu0_clip_bbox8_wcm2(a, b); }
+void ee_probe_vu0_load_matrix_block19(void *a, void *b, void *c, void *d, void *e) { EE_VU0_LOAD_MATRIX_BLOCK19(a, b, c, d, e); }
+void ee_probe_vu0_apply_matrix(void *o, const void *m, const void *v) { ee_vu0_apply_matrix(o, m, v); }
+void ee_probe_vscale_xyzw(void *o, const void *s, float f) { ee_vscale_xyzw(o, s, f); }
+void ee_probe_vu0_normalize3(void *o, const void *i) { ee_vu0_normalize3(o, i); }
+void ee_probe_vu0_copy_matrix(void *d, const void *s) { ee_vu0_copy_matrix(d, s); }
+void ee_probe_vu0_mul_matrix(void *o, const void *l, const void *r) { ee_vu0_mul_matrix(o, l, r); }
 #endif
 
 #endif /* DW2_EE_MACROS_H */
