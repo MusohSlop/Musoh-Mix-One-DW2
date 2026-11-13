@@ -161,7 +161,9 @@ extern struct {
     SituArmy army[2][12];
     unsigned char pad3d80[0xb0];
     SituUnit *player;               /* 0x3e30 */
-    int result;                     /* 0x3e34 */
+    unsigned char result;           /* 0x3e34: 1 = scenario cleared */
+    unsigned char escape;           /* 0x3e35 */
+    unsigned char pad3e36[2];
     unsigned char leader;           /* 0x3e38 */
     unsigned char pad3e39;
     unsigned short isolation_timer; /* 0x3e3a */
@@ -194,12 +196,16 @@ extern int get_rand_army(int side, int army);
 extern void change_total_morale(int side, int amount);
 extern int check_leader_killed_player(SituGroupInfo *group);
 extern unsigned char char_homeland[];
+extern void change_to_army_morale(int side, int army, int morale);
+extern int check_leader_ride_horse(SituGroupInfo *group);
 
 /* algo_buff scenario flags (each event fires once). */
 extern struct {
     unsigned char pad0[4];
     int time;                       /* 0x04: maindata.time of the last scenario step */
-    unsigned char pad8[8];
+    unsigned char pad8[5];
+    unsigned char stop;             /* 0x0d */
+    unsigned char pade[2];
     unsigned char flag[48];         /* 0x10 */
 } algo_buff;
 
