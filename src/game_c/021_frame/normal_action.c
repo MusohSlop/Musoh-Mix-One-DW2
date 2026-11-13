@@ -386,7 +386,7 @@ int normal_action(FrameUnit *u)
         f->next_motion = next;
         f->end = (FRAMES(f) < blend) ? FRAMES(f) : blend;
     } else {
-        set_motion(next, f, blend);
+        set_motion(next, blend, f);
     }
     return 1;
 }

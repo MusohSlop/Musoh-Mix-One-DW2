@@ -57,7 +57,7 @@ void run_frame0(Frame *f)
             } else if (m < 79 || (unsigned)(m - 103) < 21)
                 m = 81;
         }
-        set_motion(m, f, blend);
+        set_motion(m, blend, f);
         if (f->entry->flags & 0x4000)
             add = 3.1415927f;
         else if (f->entry->flags & 0x8000)

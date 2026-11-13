@@ -134,7 +134,7 @@ extern void check_status(FrameUnit *unit);
 extern int attack_action(FrameUnit *unit);
 extern int CheckOfViewEmergency(void);
 extern void revise_angle(Frame *frame);
-extern void set_motion(int motion, Frame *frame, float blend);
+extern void set_motion(int motion, float blend, Frame *frame);
 extern void set_interpolate_motion(MotionSet *set, RideInfo *ride, int, int, int);
 extern void check_move(Frame *frame);
 extern float fmodf(float, float);
