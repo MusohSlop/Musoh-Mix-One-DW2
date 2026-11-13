@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.10-ee-001003-1"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,6 @@
   "0x302918"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 18,
- "blocker": "semid delay-slot family (see sceCdStandby)"
+ "state": "exact",
+ "score": 0
 }

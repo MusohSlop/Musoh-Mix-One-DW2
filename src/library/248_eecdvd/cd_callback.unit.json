@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.10-ee-001003-1"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,6 @@
   "0x301878"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 22,
- "blocker": "semid delay-slot family: lw a0,cb_semid after a branch whose slot took the lui stays out of the jal slot in the original (volatile cb_semid reproduces it but then ncmd_semid is not moved into the first jal slot); plus scheduling of the sceCdCbfunc_number store"
+ "state": "exact",
+ "score": 0
 }

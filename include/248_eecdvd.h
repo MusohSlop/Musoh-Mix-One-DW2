@@ -1,16 +1,24 @@
 #ifndef DW2_248_EECDVD_H
 #define DW2_248_EECDVD_H
 /* eecdvd.c (Sony EE libcdvd, RPC client of the IOP cdvdfsv). Profile: -G0 (all data %hi/%lo),
-   cc 2.9-ee-990721, as 2.9-ee-991111a (short-loop NOP blocks in the bind-retry delay loops).
-   printf strings are bound per unit to the original .rodata.
-   wave 5 (LA) notes: (1) the "nopdelay" bind-retry wait (lui 0x10; li -1; addiu -1; 5 nops; bne;
-   addiu) is NOT an asm macro: it is the empty C loop `i = 0x100000; while (i--);` whose 3-insn
-   noreorder body as 991111a pads to 7 insns (same padding as sceSifSetRpcQueue's lw loop); no
-   EE_NOPDELAY primitive exists for that reason. (2) semid delay-slot family (sceCdBreak, ...
-   sceCdTrayReq, cd_callback, ncmd/scmd_prechk): whenever the semid load directly follows a branch
-   whose slot took its `lui` (or follows a call), the original leaves it out of the SignalSema /
-   PollSema jal slot; elsewhere (`lui; jal; lw a0`) it is moved in. A volatile semid reproduces the
-   first case only, so the cause is still open. */
+   cc 2.9-ee-990721, as 2.10-ee-001003-1 (wave 5 LA2; see below). printf strings are bound per unit to the original .rodata.
+   wave 5 (LA) notes: the "nopdelay" bind-retry wait (lui 0x10; li -1; addiu -1; 5 nops; bne; addiu) is NOT an asm macro:
+   it is the empty C loop `i = 0x100000; while (i--);` whose noreorder 2-insn body as 991111a pads with 5 nops.
+   wave 5 (LA2) semid delay-slot family solved: the semaphore ids are volatile and the assembler is 2.10-ee-001003-1.
+   reorg never puts a volatile load into a delay slot, so cc1 emits `lw a0,semid; jal SignalSema` in .set reorder mode;
+   gas 2.10 then swaps the lw into the jal slot unless the instruction before the lw was emitted in a .set noreorder
+   region (gas tc-mips.c `prev_prev_insn_unreordered`), which is exactly the split the original shows (`lui; jal; lw a0`
+   after a reorder insn, `lw a0; jal; nop` right after a filled branch/call slot). 991111a never swaps. With this,
+   sceCdBreak/GetDiskType/GetError/Seek/Standby/Stop/Pause/TrayReq, cd_callback, _Cdvd_cbLoop and cmd_sem_init match and
+   every earlier exact unit still matches. Remaining gap: ncmd_prechk/scmd_prechk also contain the noreorder short loop,
+   which 2.10 rejects ("problematic short loop") and only the 991111 family pads -- same assembler-combination gap as
+   370_sifrpc sceSifSetRpcQueue.
+   volatile evidence: ncmd_semid, cb_semid and sceCdCbfunc_number are read by cd_callback, the sceSifCallRpc end function
+   (interrupt context, iSignalSema), cb_semid/sceCdCbfunc_number also by the _Cdvd_cbLoop thread (route A/A2).
+   scmd_semid has no async access in .text; its evidence is route-B-like: the original leaves its loads out of the
+   SignalSema/PollSema delay slots after noreorder regions (sceCdTrayReq 0x303870, sceCdBreak, sceCdGetError, ...),
+   which reorg does only for volatile memory (the non-volatile build fills them, score 6..13); it is defined next to
+   ncmd_semid (0x3a24f8/0x3a24fc, both initialised -1), consistent with one `volatile int ncmd_semid, scmd_semid`. */
 typedef void (*sceSifEndFunc)(void *);
 typedef struct { void *paddr; unsigned int pid; int tid; unsigned int mode; } sceSifRpcData;
 typedef struct {
@@ -30,9 +38,9 @@ extern int CD_debug;
 extern volatile int sceCdCbfunc_num;  /* written by cd_callback (RPC end function) */
 extern volatile int c_cb_sem;         /* cleared by cd_callback; busy-waited in sceCdSync */
 extern void (*sceCdCbfunc)(int);
-extern int ncmd_semid;
-extern int scmd_semid;
-extern int cb_semid;
+extern volatile int ncmd_semid;  /* read by cd_callback (RPC end function) */
+extern volatile int scmd_semid;
+extern volatile int cb_semid;    /* read by cd_callback and the _Cdvd_cbLoop thread */
 extern int cb_thid;
 extern int my_thid;
 extern struct ThreadParam my_th_info;
@@ -46,7 +54,7 @@ extern int _lbn_prm[];
 extern int _Read_cur_pos[];
 extern sceCdRMode dum_mode;
 
-extern int sceCdCbfunc_number;
+extern volatile int sceCdCbfunc_number; /* written by cd_callback (RPC end function), read by the _Cdvd_cbLoop thread */
 extern int printf(const char *, ...);
 extern int iSignalSema(int);
 extern int WaitSema(int);

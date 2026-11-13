@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.10-ee-001003-1"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,6 @@
   "0x3037f0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 6,
- "blocker": "semid delay-slot family: after `bgez v0 ; lui v0,%hi(scmd_semid)` the original leaves lw a0,scmd_semid out of the SignalSema jal slot (nop); ours fills it"
+ "state": "exact",
+ "score": 0
 }
