@@ -6,9 +6,11 @@
 #include "ee_macros.h"
 
 typedef struct Animation {
-    unsigned char pad0[4];
+    int cond;                    /* 0x00: >= 0 control bits required, < 0 bits (<<10) that must be clear */
     unsigned short flags;        /* 0x04 */
-    unsigned char pad6[5];
+    unsigned char from;          /* 0x06: motion this entry chains from */
+    unsigned char window;        /* 0x07 */
+    unsigned char pad8[3];
     unsigned char first_frame;   /* 0x0b */
     unsigned char pad0c[20];
 } Animation;                     /* 32 bytes */
@@ -104,7 +106,7 @@ typedef struct Frame {
     FrameInput input;            /* 0x198 */
     unsigned char pad1a0[12];
     void *ground;                /* 0x1ac */
-    unsigned char pad1b0[2];
+    short press;                 /* 0x1b0 */
     short hold;                  /* 0x1b2 */
     short count;                 /* 0x1b4 */
     short charge;                /* 0x1b6 */
