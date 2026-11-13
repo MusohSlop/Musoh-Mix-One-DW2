@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2101c8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 93,
+ "blocker": "all VU0 runs byte-identical (ee_vu0_apply_matrix, ee_vu0_normalize3, ee_vscale_xyzw, add/sub, sqrt); remaining: original loads each move[] operand twice for the sqrt sum and reloads it after the sqrt (looks like a non-CSE source form, not found yet)"
+}

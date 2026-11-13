@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x213588"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 20,
+ "blocker": "all VU0 runs byte-identical (ee_vu0_dist3d, ee_vscale_xyzw, ee_vsub_xyzw); remaining: inactive-light skip is `bnez v0; nop; nop; b L; addiu a3` in the original, beql in ours"
+}
