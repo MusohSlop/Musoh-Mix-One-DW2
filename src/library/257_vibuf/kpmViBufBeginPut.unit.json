@@ -15,7 +15,6 @@
   "0x3079b0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 34,
- "blocker": "GCC folds n-(dmaN+2) to (n-2)-dmaN; original keeps dmaN+2 in a register (all spellings tried fold identically)"
+ "state": "exact",
+ "score": 0
 }

@@ -15,7 +15,6 @@
   "0x308228"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 1,
- "blocker": "first in-loop div trap compares with t5 (hoisted 0) instead of $zero"
+ "state": "exact",
+ "score": 0
 }

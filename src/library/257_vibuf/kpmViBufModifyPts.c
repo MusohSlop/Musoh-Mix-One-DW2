@@ -1,5 +1,11 @@
 #include "257_vibuf.h"
 
+static inline int IsPtsInRegion(int tgt, int pos, int len, int size)
+{
+	int tgt1 = (tgt + size - pos) % size;
+	return tgt1 < len;
+}
+
 int kpmViBufModifyPts(ViBuf *f, TimeStamp *new_ts)
 {
 	TimeStamp *ts;
@@ -10,7 +16,7 @@ int kpmViBufModifyPts(ViBuf *f, TimeStamp *new_ts)
 
 	if (f->count_ts > 0) {
 		while (loop && (ts = f->ts + rd)->len != 0 && new_ts->len != 0) {
-			if ((ts->pos + size - new_ts->pos) % size < new_ts->len) {
+			if (IsPtsInRegion(ts->pos, new_ts->pos, new_ts->len, size)) {
 				len = new_ts->pos + new_ts->len - ts->pos;
 				if (ts->len < len)
 					len = ts->len;
