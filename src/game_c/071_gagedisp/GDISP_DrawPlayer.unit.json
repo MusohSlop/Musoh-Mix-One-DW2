@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1004,
- "blocker": "first unit from legacy D481 (1224/1344 B): body incomplete/shape differs (size -120); 948 with non-volatile screen globals, which the file's route-B volatile forbids",
+ "score": 986,
+ "blocker": "structure: original second loop keeps (i+11)*208 / (i+14)*208 / (i+11)<<5 multiplies (no strength reduction except the GdPlTimeLen pointer, counter not reversed); ours reduces them; also 6 s-regs (frame 144) vs ours 4, re-read of GdPlLifeLenNow after the texture branch",
  "note": "; wave6/big2b: sprite-2 helper and percent after it, tex base local 1085->1004"
 }

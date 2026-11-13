@@ -35,8 +35,9 @@ void GDISP_DrawPlayer(void){
   place/=10;
  }
  for(i=0;i<3;i++){
-  if(!GdPlTimeLen[i]){p->sprite[i+11].x1=p->sprite[i+11].x0;p->sprite[i+14].x1=p->sprite[i+14].x0;}
-  else{p->sprite[i+11].x1=((gScreenX+56)+(unsigned short)GdPlTexInfo[i+11].x)<<4;p->sprite[i+14].x1=(gScreenX+((unsigned short)GdPlTexInfo[i+14].x+(unsigned short)GdPlTimeLen[i]))<<4;}
+  struct Sprite481*s;
+  if(!GdPlTimeLen[i]){s=&p->sprite[i+11];s->x1=s->x0;s=&p->sprite[i+14];s->x1=s->x0;}
+  else{struct Tex481*t=&tex[i+11];s=&p->sprite[i+11];s->x1=(gScreenX+56+t->x)<<4;t=&tex[i+14];s=&p->sprite[i+14];s->x1=(gScreenX+(t->x+GdPlTimeLen[i]))<<4;}
  }
  sceVif1PkRef(gVif1Packet[*(int*)0x70003ffc],p,238,0,0,0);
 }
