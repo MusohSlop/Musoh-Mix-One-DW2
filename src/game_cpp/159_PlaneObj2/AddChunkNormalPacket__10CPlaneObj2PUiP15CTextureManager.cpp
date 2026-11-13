@@ -66,15 +66,17 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
     n = n2 >> 1;
     head = (cols1 * 4 + 1) + (cols1 * 6 + 1);
     for (; row < m_pData->m_rows; row++) {
-        *p++ = 0x10000000;
-        *p++ = 0;
+        p[0] = 0x10000000;
+        p[1] = 0;
+        p += 2;
         *p++ = 0x60018111;
         *p++ = 0;
         if (row < 2) {
             CMatrix m;
 
-            *p++ = 0x10000004;
-            *p++ = 0;
+            p[0] = 0x10000004;
+            p[1] = 0;
+            p += 2;
             *p++ = 0;
             *p++ = 0x6c048112;
             sceVu0CopyMatrix(m, *this);
@@ -83,8 +85,9 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
             *(CMatrix *)p = m;
             p += 16;
         }
-        *p++ = (head + (n2 + 8 + cols1 * 6) + 3) / 4 | 0x10000000;
-        *p++ = 0;
+        p[0] = (head + (n2 + 8 + cols1 * 6) + 3) / 4 | 0x10000000;
+        p[1] = 0;
+        p += 2;
         *p++ = 0;
         *p++ = 0x6c018000;
         *(unsigned long *)p = (unsigned long)n2 | ((unsigned long)1 << 15) | ((unsigned long)1 << 46)
