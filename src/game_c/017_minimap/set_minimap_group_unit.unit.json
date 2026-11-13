@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1162,
+ "score": 1132,
  "note": "wave6/big7f: clean rewrite (shortloop profile, ee_unit_matrix + ee_vu0_rot_matrix_z, MiniGroupInfo layout from access offsets)."
 }

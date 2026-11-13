@@ -20,8 +20,8 @@ typedef struct MiniGroupInfo {
     sceVu0ApplyMatrix(&t, &m, src); \
     md = mini_map_data[mm_data.size]; \
     info = pgroup_buff.info; \
-    t.v[1] *= 0.5f; \
     t.v[0] += pos[0] + info->x * md[0] / 80000.0f; \
+    t.v[1] *= 0.5f; \
     t.v[1] += pos[1] + (md[1] - info->z * md[1] / 80000.0f); \
     sceVu0FTOI4Vector((MiniFixed *)&f, &t); \
     P16(q, (n) * 16 + 16) = f.v[0]; \
@@ -47,7 +47,7 @@ void set_minimap_group_unit(float *pos, float *scale)
             o = 0.0f;
             if (k == 0)
                 o = 3.0f;
-            q = pgroup_buff.packet + MM_BUFFER * 0xc0 + k * 0x60 + 32;
+            q = pgroup_buff.packet + k * 0x60 + MM_BUFFER * 0xc0 + 32;
             tri[0].v[0] = 0.0f;
             tri[0].v[1] = -(o + 6.0f);
             tri[0].v[2] = 0.0f;
