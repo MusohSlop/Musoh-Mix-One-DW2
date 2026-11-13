@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x215bb8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 59,
+ "blocker": "draft from legacy slot_D192.c; not yet iterated"
+}

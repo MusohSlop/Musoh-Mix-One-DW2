@@ -1,0 +1,34 @@
+/* Draft imported from legacy dw2-worktrees/slot-E/src/slot_E311.c (wave 2, n5c). */
+typedef unsigned long long u64;
+extern volatile u64 pad_tr,pad_rp;
+extern u64 opad[14];
+extern struct {char pad[0x1100];int state,type,selection,result,pending,timer;char gap[0x100];int first,second,other;} *iyncp;
+extern void msSeOnMenu(int,int),KPutsPlconClear(int);
+static __inline__ void Finish(void)
+{
+ KPutsPlconClear(iyncp->first);KPutsPlconClear(iyncp->second);
+ iyncp->state=3;iyncp->timer=0;iyncp->first=256;iyncp->second=256;iyncp->other=0;
+}
+void InpYNInput(void)
+{
+ unsigned int i;
+ if(iyncp->state!=2)return;
+ for(i=0;i<14;i++) {
+  switch(pad_tr&opad[i]) {
+   case 0x400:break;
+   case 0x4000:
+    if(iyncp->type==0){msSeOnMenu(4,112);iyncp->result=2;Finish();}break;
+   case 0x2000:case 0x8000:
+    if(iyncp->type==0)iyncp->result=1;else iyncp->result=iyncp->selection;
+    if(iyncp->result==1)msSeOnMenu(3,112);else msSeOnMenu(4,112);
+    Finish();break;
+  }
+  switch(pad_rp&opad[i]) {
+   case 0x10:case 0x40:break;
+   case 0x80:
+    if(iyncp->type==1){if(iyncp->selection!=1)msSeOnMenu(1,112);iyncp->selection=1;}break;
+   case 0x20:
+    if(iyncp->type==1){if(iyncp->selection!=2)msSeOnMenu(1,112);iyncp->selection=2;}break;
+  }
+ }
+}
