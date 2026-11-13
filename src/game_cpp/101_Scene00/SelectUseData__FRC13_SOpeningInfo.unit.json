@@ -18,7 +18,6 @@
   "0x2d00b0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 25,
- "blocker": "rewrite in progress: orig hoists the ids[] loads above the bUseMotion/bUseTexture clear loops; register/stack layout diffs"
+ "state": "exact",
+ "score": 0
 }

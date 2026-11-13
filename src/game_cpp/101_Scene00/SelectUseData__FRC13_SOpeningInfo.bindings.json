@@ -1,1 +1,12 @@
-{"sections": {".rodata": {"section": ".rodata", "offset": 53232}}}
+{
+ "sections": {
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 53232
+  },
+  ".rodata.model2ftx": {
+   "section": ".rodata",
+   "offset": 54552
+  }
+ }
+}

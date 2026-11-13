@@ -41,7 +41,14 @@ static int bUseTexture[58];
 static int bUseModel[88];
 static int bUseMotion[318];
 static int bUseUserData[22];
-extern const int MODEL2FTX_TABLE[87];
+static const int MODEL2FTX_TABLE[87] __attribute__((section(".rodata.model2ftx"))) = {
+    5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19,
+    20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34,
+    35, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3,
+    3, 3, 3, 3, 3, 3, 3, 3, 4, 36, 37, 38, 39, 40, 41,
+    42, 43, 1, 44, 45, 37, 46, 38, 39, 47, 48, 40, 49, 50, 41,
+    51, 52, 42, 53, 43, 2, 54, 42, 55, 56, 0, 3
+};
 
 void SelectUseData(const _SOpeningInfo &info)
 {
@@ -512,18 +519,18 @@ void SelectUseData(const _SOpeningInfo &info)
         break;
     case 15:
         bUseMotion[273] = 1;
-        bUseMotion[291] = 1;
         bUseMotion[292] = 1;
+        bUseMotion[291] = 1;
         break;
     case 25:
         bUseMotion[274] = 1;
-        bUseMotion[293] = 1;
         bUseMotion[294] = 1;
+        bUseMotion[293] = 1;
         break;
     case 4:
         bUseMotion[275] = 1;
-        bUseMotion[295] = 1;
         bUseMotion[296] = 1;
+        bUseMotion[295] = 1;
         break;
     case 12:
         bUseMotion[276] = 1;
@@ -539,8 +546,8 @@ void SelectUseData(const _SOpeningInfo &info)
         break;
     case 20:
         bUseMotion[279] = 1;
-        bUseMotion[300] = 1;
         bUseMotion[301] = 1;
+        bUseMotion[300] = 1;
         break;
     case 7:
     case 9:
@@ -569,9 +576,9 @@ void SelectUseData(const _SOpeningInfo &info)
         bUseMotion[307] = 1;
         break;
     }
-    bUseMotion[308] = 1;
     bUseMotion[264] = 1;
     bUseMotion[267] = 1;
+    bUseMotion[308] = 1;
     for (i = 0; i < 22; i++)
         bUseUserData[i] = 1;
 }
