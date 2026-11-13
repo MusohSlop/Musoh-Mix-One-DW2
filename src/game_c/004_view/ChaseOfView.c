@@ -99,40 +99,37 @@ static __inline__ float norm_angle(float a)
     return wrap_angle(a);
 }
 
-/* Body of MoveRearOfTarget, expanded inline. */
-static __inline__ void move_rear_of_target(View *view, VuVector target, VuVector dir, float dist, float rate)
-{
-    VuVector d;
-    VuVector v;
-    float cur, r, base, a, y, t, u;
-
-    if (ViewDebFlag)
-        return;
-    if (view->mode)
-        return;
-    cur = ee_vu0_dist2d(target, &view->pos);
-    r = (dist - cur) * rate + cur;
-    ee_vsub_xyzw(d, &view->pos, target);
-    base = ee_vu0_atan2(d[0], d[2]);
-    a = dir[1] - base - 3.1415927f;
-    if (ee_fabs_mask(a) > 6.2831855f)
-        a -= (int)ee_div_s(a, 6.2831855f) * 6.2831855f;
-    a = wrap_angle(a);
-    if (ee_fabs_mask(a) < 0.06283186f)
-        return;
-    t = dir[1];
-    v[0] = ee_vu0_sin(t);
-    v[1] = 0.0f;
-    v[2] = ee_vu0_cos(t);
-    v[3] = 0.0f;
-    sceVu0ScaleVector(v, v, -dist);
-    ee_vadd_xyzw(v, target, v);
-    u = a * rate + base;
-    y = view->pos.v.y;
-    view->pos.v.x = ee_vu0_sin(u) * r + target[0];
-    view->pos.v.z = ee_vu0_cos(u) * r + target[2];
-    view->pos.v.y = y + (y - y) * rate;
-}
+/* Body of MoveRearOfTarget, expanded at the call site (the original keeps one copy of its
+   vector add per call; only the trailing sin/cos tail is shared). */
+#define MOVE_REAR_OF_TARGET(view, target, dir, dist, rate) { \
+    VuVector d_; \
+    VuVector v_; \
+    float dist_ = (dist), rate_ = (rate); \
+    float cur_, r_, base_, a_, y_, t_, u_; \
+    if (!ViewDebFlag && !(view)->mode) { \
+        cur_ = ee_vu0_dist2d(target, &(view)->pos); \
+        r_ = (dist_ - cur_) * rate_ + cur_; \
+        ee_vsub_xyzw(d_, &(view)->pos, target); \
+        base_ = ee_vu0_atan2(d_[0], d_[2]); \
+        a_ = (dir)[1] - base_ - 3.1415927f; \
+        if (ee_fabs_mask(a_) > 6.2831855f) \
+            a_ -= (int)ee_div_s(a_, 6.2831855f) * 6.2831855f; \
+        a_ = wrap_angle(a_); \
+        if (!(ee_fabs_mask(a_) < 0.06283186f)) { \
+            t_ = (dir)[1]; \
+            v_[0] = ee_vu0_sin(t_); \
+            v_[1] = 0.0f; \
+            v_[2] = ee_vu0_cos(t_); \
+            v_[3] = 0.0f; \
+            sceVu0ScaleVector(v_, v_, -dist_); \
+            EE_VADD_XYZW(v_, target, v_); \
+            u_ = a_ * rate_ + base_; \
+            y_ = (view)->pos.v.y; \
+            (view)->pos.v.x = ee_vu0_sin(u_) * r_ + (target)[0]; \
+            (view)->pos.v.z = ee_vu0_cos(u_) * r_ + (target)[2]; \
+            (view)->pos.v.y = y_ + (y_ - y_) * rate_; \
+        } \
+    } }
 
 /* Target inside the horizontal view cone. */
 static __inline__ int view_in_xz(View *view, VuVector target)
@@ -212,9 +209,9 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
 
             ee_copy16(v, dir);
             v[1] = ee_vu0_atan2(d[0], d[2]);
-            move_rear_of_target(view, target, v, (near + far) * 0.5f, 0.008333334f);
+            MOVE_REAR_OF_TARGET(view, target, v, (near + far) * 0.5f, 0.008333334f)
         } else
-            move_rear_of_target(view, target, dir, (near + far) * 0.5f, 0.008333334f);
+            MOVE_REAR_OF_TARGET(view, target, dir, (near + far) * 0.5f, 0.008333334f)
     }
     if (ee_vu0_dist2d(&view->pos, target) > far) {
         VuVector v;
@@ -261,9 +258,9 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
             if (b < 1.5f)
                 b = 0.35f;
             if (speed < 15.0f)
-                move_rear_of_target(view, target, v, (near + far) * 0.5f, ee_div_s(b, 30.0f));
+                MOVE_REAR_OF_TARGET(view, target, v, (near + far) * 0.5f, ee_div_s(b, 30.0f))
             else
-                move_rear_of_target(view, target, v, (near + far) * 0.5f, ee_div_s(b, 30.0f));
+                MOVE_REAR_OF_TARGET(view, target, v, (near + far) * 0.5f, ee_div_s(b, 30.0f))
             ee_copy16(&view->v80, v);
             view->f90 = b;
             view->i9c = 10;
@@ -280,9 +277,9 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
         }
     } else if (view->i9c) {
         if (speed < 15.0f)
-            move_rear_of_target(view, target, view->v80.f, (near + far) * 0.5f, ee_div_s(view->f90, 30.0f));
+            MOVE_REAR_OF_TARGET(view, target, view->v80.f, (near + far) * 0.5f, ee_div_s(view->f90, 30.0f))
         else
-            move_rear_of_target(view, target, view->v80.f, (near + far) * 0.5f, ee_div_s(view->f90, 30.0f));
+            MOVE_REAR_OF_TARGET(view, target, view->v80.f, (near + far) * 0.5f, ee_div_s(view->f90, 30.0f))
     } else if (c0)
         found = colli_check_transparent(target, view->pos.f, hit, n0);
     dist = near;
