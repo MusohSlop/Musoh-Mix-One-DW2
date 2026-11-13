@@ -17,6 +17,7 @@ int kpmViBufGetTs(ViBuf *f, TimeStamp *ts)
 	int pos;
 	int count;
 	int i;
+	int wt;
 	TimeStamp *t;
 
 	WaitSema(f->sema);
@@ -24,8 +25,9 @@ int kpmViBufGetTs(ViBuf *f, TimeStamp *ts)
 	ts->dts = -1;
 	pos = (addr + (bp >> 3) + size - (u_int)f->data) % size;
 	count = f->count_ts;
+	wt = f->wt_ts;
 	for (i = 0; i < count && !isGot; i++) {
-		t = f->ts + (f->wt_ts - count + f->n_ts + i) % f->n_ts;
+		t = f->ts + (wt - count + f->n_ts + i) % f->n_ts;
 		if (IsPtsInRegion(pos, t->pos, t->len, size)) {
 			isGot = 1;
 			ts->pts = t->pts;

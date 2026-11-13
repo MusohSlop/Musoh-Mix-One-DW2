@@ -15,7 +15,6 @@
   "0x308470"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 8,
- "blocker": "loop preheader order: i=0 / hoisted pos+size / trap zero placed differently (permuter 10 min: no gain)"
+ "state": "exact",
+ "score": 0
 }
