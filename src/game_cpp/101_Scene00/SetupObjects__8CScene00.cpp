@@ -210,18 +210,16 @@ void CScene00::SetupObjects()
     CSprite *sprite = new CSprite(0.0f + g_pDisplayInfo->offsetX, 0.0f + g_pDisplayInfo->offsetY, 640.0f, 224.0f);
 
     for (int i = 0; i < 2; i++) {
-        CSprite::SSpritePacket *packet = &sprite->m_packet[i];
         SColor color = { 128, 128, 128, 127 };
-        unsigned char *c = &color.r;
         int j;
 
-        packet->height = height << 4;
-        packet->u = 0;
-        packet->v = 0;
-        packet->width = width << 4;
+        sprite->m_packet[i].height = height << 4;
+        sprite->m_packet[i].u = 0;
+        sprite->m_packet[i].v = 0;
+        sprite->m_packet[i].width = width << 4;
         for (j = 0; j < 4; j++) {
-            packet->color0[j] = c[j];
-            packet->color1[j] = c[j];
+            sprite->m_packet[i].color0[j] = (&color.r)[j];
+            sprite->m_packet[i].color1[j] = (&color.r)[j];
         }
         sprite->MakePacket();
         sprite->ChangeActiveBuff();
