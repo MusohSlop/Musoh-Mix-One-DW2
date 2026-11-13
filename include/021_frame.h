@@ -134,7 +134,8 @@ extern void check_status(FrameUnit *unit);
 extern int attack_action(FrameUnit *unit);
 extern int CheckOfViewEmergency(void);
 extern void revise_angle(Frame *frame);
-extern void set_motion(int motion, float blend, Frame *frame);
+/* Callers load $f12 (blend) before a0 (normal_action) and pass the motion without extension. */
+extern void set_motion(float blend, int motion, Frame *frame);
 extern void set_interpolate_motion(MotionSet *set, RideInfo *ride, int, int, int);
 extern void check_move(Frame *frame);
 extern float fmodf(float, float);
