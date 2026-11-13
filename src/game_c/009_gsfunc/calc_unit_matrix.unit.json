@@ -1,0 +1,9 @@
+{
+ "compile": ["--small-data","8","--compiler-version","2.9-ee-990721-divnop","--assembler-version","2.9-ee-991111a"],
+ "check": ["--relocate"],
+ "bindings": "src/game_c/009_gsfunc/calc_unit_matrix.bindings.json",
+ "functions": ["0x211338"],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 1149
+}
