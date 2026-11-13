@@ -1,9 +1,21 @@
 {
- "compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111a"],
- "check": ["--relocate"],
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
  "bindings": "src/library/291_mpc/_getAllRefs.bindings.json",
- "functions": ["0x310c88"],
+ "functions": [
+  "0x310c88"
+ ],
  "tier": "exact",
  "state": "nonmatching",
- "score": null
+ "score": 14,
+ "blocker": "field-picture forward block: original loads _backBot into v1 and the constant 2 into a0 before _picture_coding_type (v0); ours loads _backBot into a0 and pct into v1 (local-alloc/sched1 order of the ref[][] setup); everything else identical"
 }

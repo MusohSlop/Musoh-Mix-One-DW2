@@ -12,15 +12,14 @@ void _getAllRefs(int x, int y, int macroblock_type, int motion_type, int PMV[2][
 {
     int DMV[2][2];
     _RefImage *ref[2][2];
+    int fld = 1;
     int avg = 0;
     int bot;
     int sel;
-    int fld;
 
     _mbcont.e[_mbcont.cur].nmc = 0;
     if ((macroblock_type & 8) || _picture_coding_type == 2) {
         if (_picture_structure == 3) {
-            fld = 1;
             if (motion_type == 2 || !(macroblock_type & 8)) {
                 _getRef0(_forwFrame, 0, 0, 0, 16, x, y, PMV[0][0][0], PMV[0][0][1], 0, 0);
             } else if (motion_type == 1) {
@@ -40,11 +39,11 @@ void _getAllRefs(int x, int y, int macroblock_type, int motion_type, int PMV[2][
         } else {
             bot = _picture_structure == 2;
             fld = 0;
-            sel = 0;
             ref[0][0] = _forwTop;
             ref[0][1] = _forwBot;
             ref[1][0] = _backTop;
             ref[1][1] = _backBot;
+            sel = 0;
             if (_picture_coding_type == 2 && _isSecondField)
                 sel = bot != motion_vertical_field_select[0][0];
             if (motion_type == 1 || !(macroblock_type & 8)) {
