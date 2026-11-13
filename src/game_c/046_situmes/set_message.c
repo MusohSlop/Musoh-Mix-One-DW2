@@ -68,9 +68,7 @@ int set_message(int line)
     SituPoint pos;
     SituPair extra;
     SituGroupInfo *group;
-    unsigned char *mes;
-    char *name;
-    int id, kind, timer, color, se, type, i, j, ret;
+    int id, timer, kind, color, se, type, i, j, ret;
 
     timer = situation_data.timer[0];
     id = (unsigned short)situation_data.id[0];
@@ -151,40 +149,36 @@ int set_message(int line)
     } else {
         set_situation_minimap(1, &situation_data.point[0][0]);
         SITU_TIMER = 150;
-        mes = situ_mes_data[id];
-        se = mes[2];
-        color = mes[0];
+        se = situ_mes_data[id][2];
+        color = situ_mes_data[id][0];
         if (se != 13)
             msSeOn(8, se, 127, 64, 60);
-        type = mes[1];
-        if (type == 1) {
-            sprintf(SITU_TEXT, situation_message[id], point_name[timer]);
-        } else if (type == 2) {
-            sprintf(SITU_TEXT, situation_message[id], chara_name[kind], timer / 50 * 50);
-        } else if (type == 0) {
-            if (mes[4] != 1) {
-                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], chara_name[timer]);
-            } else {
-                if (timer == 14 && (kind == 1 || kind == 2))
-                    name = name_table[0];
-                else if (timer == 1 && kind == 2)
-                    name = name_table[0];
+        switch (situ_mes_data[id][1]) {
+        case 0:
+            if (situ_mes_data[id][4] == 1) {
+                if ((timer == 14 && (kind == 1 || kind == 2)) || (timer == 1 && kind == 2))
+                    sprintf(SITU_NAME, name_table[0]);
                 else if (timer == 2 && (kind == 1 || kind == 14))
-                    name = name_table[1];
+                    sprintf(SITU_NAME, name_table[1]);
                 else if (timer == 11 && kind == 3)
-                    name = name_table[2];
+                    sprintf(SITU_NAME, name_table[2]);
                 else if (timer == 3 && kind == 21)
-                    name = name_table[3];
-                else
-                    name = 0;
-                if (name)
-                    sprintf(SITU_NAME, name);
+                    sprintf(SITU_NAME, name_table[3]);
                 else if (unit_data_table[timer][1] >= unit_data_table[kind][1])
                     sprintf(SITU_NAME, name_table[4], chara_name[timer]);
                 else
                     sprintf(SITU_NAME, chara_name[timer]);
                 sprintf(SITU_TEXT, situation_message[id], chara_name[kind], SITU_NAME);
+            } else {
+                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], chara_name[timer]);
             }
+            break;
+        case 1:
+            sprintf(SITU_TEXT, situation_message[id], point_name[timer]);
+            break;
+        case 2:
+            sprintf(SITU_TEXT, situation_message[id], chara_name[kind], timer / 50 * 50);
+            break;
         }
         if (situ_mes_data[id][5] == 1) {
             pos = situation_data.point[0][0];
