@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111-01",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2ea488"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 945,
+ "note": "wave6/big2d: first draft from the asm (VU0 blocks of Apply in C pending macros)",
+ "blocker": "draft: VU0 freedom-1/2 blocks need macros; s-reg order (this in s4), loop shapes"
+}
