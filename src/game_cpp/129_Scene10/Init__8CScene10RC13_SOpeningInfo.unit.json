@@ -14,13 +14,13 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/129_Scene10/Init__8CScene10RC13_SOpeningInfo.bindings.json",
  "functions": [
   "0x2de188"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 702,
+ "score": 595,
  "blocker": "C++ structure recovered (wave6/big5); first loop strength-reduced by ours, regalloc/scheduling of weapon attach paths",
  "note": "wave6/big5: rewritten from m2c C draft into C++ after 110_Scene02 layout, 4355 -> 2901."
 }

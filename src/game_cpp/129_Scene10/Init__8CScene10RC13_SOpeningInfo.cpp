@@ -1,11 +1,12 @@
 /* CScene10::Init(const _SOpeningInfo &) -- three-leader opening scene.
    wave6/big5: C++ structure recovery after the CScene02::Init draft (110_Scene02) layout. */
+#include "ee_macros.h"
 struct ModelHeader10{char pad0[16];int bones;};
 struct MotionHeader10{char pad0[28];int frames;};
 struct ModelData10{ModelHeader10*data;};
 struct MotionData10{MotionHeader10*data;};
 struct Motion10{MotionData10*data;int first,end,current;};
-struct BaseObj10{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];virtual~BaseObj10();void Visible(bool b){visible=b;}};
+struct BaseObj10{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}};
 struct Actor10:BaseObj10{char pad2[128];Actor10*parent;int bone;Motion10 motion;char pad3[28];ModelData10*model;int pad4;int active;char pad5[32];
  void Attach(Actor10*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData10*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};
 struct Cloth10{char pad[0x80b0];int reset;};
@@ -18,11 +19,12 @@ extern "C" void SetMotion__13CBaseModelObjP11CMotionData(Actor10*,MotionData10*)
 extern "C" void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int,void*);
 #define MOT(n) _13CSceneManager$m_motionArray[n]
 #define MDL(n) _13CSceneManager$m_modelArray[n]
+static __inline__ Actor10*Shown(Actor10*r){if(!r->visible)r=0;return r;}
 static __inline__ bool IsSmall(Human10*a){return a->model->data->bones<33;}
 static __inline__ void HideL(Human10*owner){Actor10*w=&owner->weapon[1];w->Visible(false);w->SetActive(false);}
 static __inline__ void AttachR(Human10*owner,ModelData10*model,MotionData10*motion,int bone){
  if(model){Actor10*w=&owner->weapon[0];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
- else{Actor10*w=&owner->weapon[0];w->Detach();w->SetActive(false);w->Visible(false);}
+ else{Actor10*w=&owner->weapon[0];w->SetActive(false);w->Visible(false);w->Detach();}
 }
 static __inline__ void AttachL(Human10*owner,ModelData10*model,MotionData10*motion,int bone){
  if(model){Actor10*w=&owner->weapon[1];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
@@ -135,7 +137,7 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
  s->actors[2]->draw=1;
  SetParallelLight__13CSceneManager(s);
  SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,10);
- {float rot=0;if(!opening.skip)rot=-g_fPI+(float)(rand()%9)*(g_fPI/9.0f);
+ {float rot=0;if(!opening.skip)rot=-g_fPI+(float)(rand()%9)*ee_div_s(g_fPI,9.0f);
  InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage,info.time,info.weather,rot,false);}
  if((unsigned)(info.time-2)<2){
   int n=GetPotNum__2SRv();
@@ -155,10 +157,8 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
  s->frames[1]=MOT(267)->data->frames;
  s->frames[2]=MOT(308)->data->frames;
  for(i=0;i<3;i++){
-  Actor10*r=&s->actors[i]->weapon[0];
-  CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,i*2,w[i],r->visible?r:0,0,1);
-  r=&s->actors[i]->weapon[1];
-  CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,i*2+1,w[i],r->visible?r:0,0,1);
+  CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,i*2,w[i],Shown(&s->actors[i]->weapon[0]),0,1);
+  CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,i*2+1,w[i],Shown(&s->actors[i]->weapon[1]),0,1);
  }
  _nScaleNum=0;
  Trace__FPCce("(Scene10::Init) ... OK\n");
