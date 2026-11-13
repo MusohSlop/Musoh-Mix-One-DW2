@@ -9,6 +9,7 @@
         if (result <= -3.1415927f)             \
             result += 6.2831855f;              \
     }
+#define CLAMP(v, lo, hi) ((v) < (lo) ? (lo) : (v) > (hi) ? (hi) : (v))
 typedef struct DmgAnim { unsigned int flags; int pad[3]; } DmgAnim;
 typedef struct DmgClip { int pad; unsigned int length; } DmgClip;
 typedef struct DmgMotion {
@@ -275,16 +276,9 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         }
         if (!(vm->anims[anim].flags & 0x400)) {
             float len = vm->clip->length;
-            float s = d.damage * 0.5f, max;
-            if (guard) {
-                s *= 0.5f;
-                if (s < 0.0f) s = 0.0f;
-                max = 10.0f;
-            } else {
-                if (s < 0.0f) s = 0.0f;
-                max = 25.0f;
-            }
-            if (s > max) s = max;
+            float s = d.damage * 0.5f;
+            if (guard) s = CLAMP(s * 0.5f, 0.0f, 10.0f);
+            else s = CLAMP(s, 0.0f, 25.0f);
             vm->speed = len / (s + len);
         }
     }
