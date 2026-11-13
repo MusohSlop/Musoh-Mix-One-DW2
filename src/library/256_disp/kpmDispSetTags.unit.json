@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 261,
- "blocker": "inner-loop eop test: original keeps xor(i, endx-1) inside the inner loop (ours hoists it); regalloc follows"
+ "score": 240,
+ "blocker": "register allocation/scheduling of the argument/local setup (t.mb stores, imagew in t1 vs t4) and inner-loop pseudo assignment; eop as (i == endx-1 && j == endy-1) keeps the xor in the inner loop"
 }

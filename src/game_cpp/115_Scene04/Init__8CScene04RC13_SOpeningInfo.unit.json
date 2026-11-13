@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.bindings.json",
+ "functions": [
+  "0x2d6368"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 3015,
+ "blocker": "first unit (legacy C249 draft, 4312/4308 B): scheduling/regalloc differ throughout (226 reordered); owned .sdata/.lit4/.rodata and file-static _nHitCnt / Trace bound"
+}

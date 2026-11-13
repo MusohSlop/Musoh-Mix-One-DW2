@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,8 +15,7 @@
   "0x210038"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 10,
- "blocker": "only the chain-collect loop differs: original `sw; nop; nop; lw; addiu v0; bnez; addiu t1(delay)`, ours puts n++ before the lw (GCC short-loop nop before bnez); VU part (ee_vu0_copy_matrix, ee_vu0_mul_matrix) byte-identical. TU profile 990721 scores 14.",
- "note": "wave5/g5: toolchain: original first loop has 'interleaved' short-loop NOP padding (sw; nop; nop; lw; addiu; bne) which no available cc1/as reproduces (tools/shortloop_survey.py); 990721 gives 14."
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g5: toolchain: original first loop has 'interleaved' short-loop NOP padding (sw; nop; nop; lw; addiu; bne) which no available cc1/as reproduces (tools/shortloop_survey.py); 990721 gives 14. Matches with reconstructed toolchain profile (2.9-ee-990721-shortloop, 2.9-ee-991111a); see status/toolchain_b.md."
 }

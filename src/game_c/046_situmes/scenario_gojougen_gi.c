@@ -2,7 +2,7 @@
 
 void scenario_gojougen_gi(void)
 {
-    SituGroupInfo *group, *leader, *other;
+    SituGroupInfo *group, *other;
     int i, index;
 
     if (!algo_buff.flag[5]) {
@@ -14,6 +14,8 @@ void scenario_gojougen_gi(void)
         situ_push_point(index, 47500.0f, 50000.0f);
     }
     if (!algo_buff.flag[6] && (maindata.time == 10800 || maindata.player->kills >= 100)) {
+        SituGroupInfo *leader;
+
         algo_buff.flag[6] = 1;
         algo_buff.time = maindata.time;
         leader = &group_info[1][1];
@@ -37,6 +39,8 @@ void scenario_gojougen_gi(void)
         situ_push_message(231, 0, 0, 0, 0);
     }
     if (!algo_buff.flag[8] && algo_buff.flag[7]) {
+        SituGroupInfo *leader;
+
         if (!check_dead_for_leader(&group_info[1][4])) {
             if (map_info[3 * 16 + 4].groups[0] || map_info[12 * 16 + 4].groups[0]) {
                 algo_buff.flag[8] = 1;

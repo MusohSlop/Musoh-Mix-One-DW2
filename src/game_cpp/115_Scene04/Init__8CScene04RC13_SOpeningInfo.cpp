@@ -1,0 +1,142 @@
+/* CScene04::Init(const _SOpeningInfo &) (0x2d6368). Imported from legacy slot_C249/scene04.cpp (after A267);
+ * wave6/big2 first unit, not yet iterated. */
+#pragma interface
+struct ModelHeader251{char pad0[16];int bones;};
+struct MotionHeader251{char pad0[28];int frames;};
+struct ModelData251{ModelHeader251*data;};
+struct MotionData251{MotionHeader251*data;};
+struct Motion251{MotionData251*data;int first,end,current;void Assign(MotionData251*m){data=m;if(m){int last=m->data->frames-1;current=0;first=0;end=last;}}};
+struct Actor251;
+struct Matrix246{float values[16];};
+struct Vector246{float x,y,z,w;};
+struct BaseObj251{Matrix246 root;Vector246 position;float scale;short texture;unsigned char visible,enabled,draw;char padding[3];virtual~BaseObj251();void Visible(bool b){visible=b;}};
+struct MatrixSet246{Matrix246 local,related,world;};
+struct BaseMatrix246{Matrix246 matrix;Vector246 vector;};
+struct BaseModel246:BaseObj251{Matrix246 world[2];BaseModel246*parent;int bone;Motion251 motion,previousMotion;MatrixSet246*matrices[2];BaseMatrix246*base;ModelData251*model;int current;bool active;virtual~BaseModel246();void Attach(BaseModel246*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData251*p){model=p;}};
+struct Actor251:BaseModel246{char lightTail[32];void Show(bool b){visible=b;active=b;}void Enable(bool b){draw=b;active=b;}};
+struct Cloth251{char pad[0x80b0];bool reset;};
+struct Human251:Actor251{Motion251 secondary;Actor251 weapon[2];int pad6;Cloth251*cloth[4];int count;void ResetCloth(){int n=count;if(n>0){Cloth251**p=cloth;do{(*p++)->reset=true;}while(--n);}}};
+struct Scene573{int unknown,mode,frames[4],leader;Human251*actors[2];};
+extern MotionData251 *_13CSceneManager$m_motionArray[515];
+extern ModelData251 *_13CSceneManager$m_modelArray[515];
+extern char _10CBaseScene$m_clothArray[16396];
+extern "C" void SetMotion__13CBaseModelObjP11CMotionData(Actor251*,MotionData251*);
+extern "C" void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int,void*);
+static __inline__ void Attach251(Human251*owner,ModelData251*model,MotionData251*motion,int bone){
+ if(model){Actor251*w=&owner->weapon[0];w->model=model;SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->bone=bone;w->visible=w->active=true;w->parent=owner;}
+ else{Actor251*w=&owner->weapon[0];w->parent=0;w->active=false;w->visible=false;}
+}
+static __inline__ void Attach389(Human251*owner,ModelData251*model,MotionData251*motion,int bone){
+ if(model){Actor251*w=&owner->weapon[1];w->model=model;SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->bone=bone;w->visible=w->active=true;w->parent=owner;}
+ else{Actor251*w=&owner->weapon[1];w->visible=false;w->active=false;}
+}
+
+struct CVector{typedef float Row[4];Row v;CVector(float x,float y,float z,float w=1){v[0]=x;v[1]=y;v[2]=z;v[3]=w;}operator Row&(){return v;}};
+struct Info573{char pad[52];int leader,leader2,stage,time,weather;};
+extern Human251 *_10CBaseScene$m_leaderArray[4099],*_10CBaseScene$m_soldierArray[4099];
+extern int _13CSceneManager$m_nCurrentTick;
+class CEffect3D;class CEffect2D;class CLightManager;class CCamera;
+extern CEffect3D*_10CBaseScene$m_pEffect3D;
+extern CEffect2D*_10CBaseScene$m_pEffect2D;
+extern CLightManager*_13CSceneManager$m_pLightManager;
+extern CCamera*_13CSceneManager$m_pCamera;
+extern "C" void CreateSun__9CEffect3DPf(CEffect3D*,float*),SetObjectForLenzflare__9CEffect3DP13CBaseModelObjUc(CEffect3D*,Actor251*,unsigned char);
+extern "C" void SetFrameBuffEffectInfo__9CEffect2DUcUci(CEffect2D*,unsigned char,unsigned char,int),InitStage__2SRi7OP_TIME10OP_WEATHERfb(int,int,int,float,bool);
+extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
+
+struct Scene267{int unknown;Human251*a,*b;int leader;};
+extern Human251 *_10CBaseScene$m_horseArray[4099];
+extern int S04_SOLDIER_NUM,_nHitCnt;
+extern float g_fPI;
+class CLocus;extern CLocus*_10CBaseScene$m_pLocus;
+extern "C" void Unit__7CMatrix(void*),AttachHorse__9CHumanObjP9CHorseObj(Human251*,Human251*),SetSmokeObj__9CEffect3DP13CBaseModelObjUc(CEffect3D*,Actor251*,unsigned char);
+extern "C" int CreateLocus__6CLocusiiP13CBaseModelObjii(CLocus*,int,int,Actor251*,int,int);
+extern "C" void SetLocusColor__6CLocusiPUcT2(CLocus*,int,unsigned char*,unsigned char*);
+extern "C" int GetWeaponID__Fii(int,int);
+extern "C" void SetParallelLight__13CSceneManager(void*),SetSparkType__9CEffect3DUc(CEffect3D*,unsigned char);
+extern "C" void Init__8CScene04RC13_SOpeningInfo(Scene267*s,const Info573&info){
+ _13CSceneManager$m_nCurrentTick=0;s->leader=info.leader;
+ s->a=_10CBaseScene$m_leaderArray[info.leader];s->b=_10CBaseScene$m_leaderArray[info.leader2];
+ s->a->visible=true;s->a->active=true;s->a->ResetCloth();s->a->draw=true;
+ s->b->visible=false;s->b->active=true;s->b->ResetCloth();s->b->draw=false;
+ InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(7,_10CBaseScene$m_clothArray);
+if(info.leader==13){
+for(int i=0;i<S04_SOLDIER_NUM;++i){
+ _10CBaseScene$m_soldierArray[i]->visible=i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2);
+ Human251*a=_10CBaseScene$m_soldierArray[i];a->active=true;
+ a->draw=i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2);
+}
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[0],_13CSceneManager$m_motionArray[61]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[1],_13CSceneManager$m_motionArray[62]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[2],_13CSceneManager$m_motionArray[63]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[3],_13CSceneManager$m_motionArray[64]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[4],_13CSceneManager$m_motionArray[79]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[5],_13CSceneManager$m_motionArray[65]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[6],_13CSceneManager$m_motionArray[66]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[7],_13CSceneManager$m_motionArray[67]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[8],_13CSceneManager$m_motionArray[68]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[9],_13CSceneManager$m_motionArray[69]);
+{Human251*a=_10CBaseScene$m_soldierArray[0];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[71];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[1];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[72];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[2];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[73];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[3];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[74];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[4];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[72];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[5];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[75];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[6];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[72];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[7];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[72];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[8];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[76];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[9];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[72];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+}
+else{
+for(int i=0;i<S04_SOLDIER_NUM;++i){
+ _10CBaseScene$m_soldierArray[i]->visible=i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2);
+ Human251*a=_10CBaseScene$m_soldierArray[i];a->active=true;
+ a->draw=i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2);
+}
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[0],_13CSceneManager$m_motionArray[83]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[1],_13CSceneManager$m_motionArray[84]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[2],_13CSceneManager$m_motionArray[85]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[3],_13CSceneManager$m_motionArray[86]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[4],_13CSceneManager$m_motionArray[79]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[5],_13CSceneManager$m_motionArray[87]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[6],_13CSceneManager$m_motionArray[88]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[7],_13CSceneManager$m_motionArray[89]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[8],_13CSceneManager$m_motionArray[90]);
+SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[9],_13CSceneManager$m_motionArray[91]);
+{Human251*a=_10CBaseScene$m_soldierArray[0];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[94];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[1];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[93];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[2];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[95];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[3];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[96];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[4];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[93];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[5];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[93];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[6];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[97];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[7];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[93];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[8];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[98];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+{Human251*a=_10CBaseScene$m_soldierArray[9];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[93];int bone=a->model->data->bones<33?18:25;Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;}
+}
+if(info.leader==13){
+ SetMotion__13CBaseModelObjP11CMotionData(s->a,_13CSceneManager$m_motionArray[60]);
+ Human251*a=s->a;ModelData251*model=_13CSceneManager$m_modelArray[42];MotionData251*motion=_13CSceneManager$m_motionArray[70];int bone=a->model->data->bones<33?16:23;
+ a->weapon[0].parent=0;a->weapon[0].active=false;a->weapon[0].visible=false;
+ Attach389(a,model,motion,bone);SetSmokeObj__9CEffect3DP13CBaseModelObjUc(_10CBaseScene$m_pEffect3D,s->a,0);
+ }else{
+ Unit__7CMatrix(s->a);Human251*horse=_10CBaseScene$m_horseArray[0];horse->visible=true;horse->active=true;
+ SetMotion__13CBaseModelObjP11CMotionData(horse,_13CSceneManager$m_motionArray[82]);horse->secondary.Assign(_13CSceneManager$m_motionArray[82]);horse->draw=true;
+ AttachHorse__9CHumanObjP9CHorseObj(s->a,horse);
+ SetMotion__13CBaseModelObjP11CMotionData(s->a,_13CSceneManager$m_motionArray[81]);
+ Human251*a=s->a;ModelData251*model=_13CSceneManager$m_modelArray[44];MotionData251*motion=_13CSceneManager$m_motionArray[92];int bone=a->model->data->bones<33?18:25;
+ Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;
+ SetSmokeObj__9CEffect3DP13CBaseModelObjUc(_10CBaseScene$m_pEffect3D,horse,1);
+ Actor251*w=&s->a->weapon[0];CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,0,44,w->visible?w:0,1,1);
+ unsigned char c1[4]={128,128,128,64},c2[4]={128,128,128,0};SetLocusColor__6CLocusiPUcT2(_10CBaseScene$m_pLocus,0,c1,c2);
+ }
+ SetMotion__13CBaseModelObjP11CMotionData(s->b,_13CSceneManager$m_motionArray[80]);
+ int weapon=GetWeaponID__Fii(info.leader2,4);Human251*a=s->b;ModelData251*model=_13CSceneManager$m_modelArray[weapon];MotionData251*motion=_13CSceneManager$m_motionArray[78];int bone=a->model->data->bones<33?18:25;
+ Attach251(a,model,motion,bone);a->weapon[1].visible=false;a->weapon[1].active=false;
+ SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,4);
+ SetParallelLight__13CSceneManager(s);SetSparkType__9CEffect3DUc(_10CBaseScene$m_pEffect3D,1);_nHitCnt=0;
+ if(info.time==0&&info.weather==0){CVector sun(-2200,-3400,-2400);CreateSun__9CEffect3DPf(_10CBaseScene$m_pEffect3D,sun);}
+ SetFrameBuffEffectInfo__9CEffect2DUcUci(_10CBaseScene$m_pEffect2D,3,5,1);
+ InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage,info.time,info.weather,g_fPI*0.5f,true);
+ Trace__FPCce("(Scene04::Init) ... OK\n");
+}

@@ -22,7 +22,7 @@ void DeadOfView_Target(VuVector target)
         view->ia0 = 288;
     else if ((unsigned int)view->ia0 > 288)
         view->ia0 = 288;
-    dist *= ee_div_s(-1.0f, (float)(unsigned int)view->ia0);
+    dist *= ((-1.0f) / ((float)(unsigned int)view->ia0));
     sceVu0ScaleVector(d, d, dist);
     ee_vadd_xyzw(&view->pos, &view->pos, d);
     view_rt2atp(view);
