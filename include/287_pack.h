@@ -17,6 +17,7 @@ typedef struct {
     void *data;         /* 0x14 */
 } _StrEntry;
 extern u_long _type2id(int type, int ch);
+extern int _id2type(int *type, int *ch, u_long id);
 
 extern int sceMpegDemuxPssRing(sceMpeg *mp, u_char *pss, int size, u_char *buf, int bufsize);
 /* bit.c reader state (same layout as include/293_bit.h, which repeats the base typedefs) */
