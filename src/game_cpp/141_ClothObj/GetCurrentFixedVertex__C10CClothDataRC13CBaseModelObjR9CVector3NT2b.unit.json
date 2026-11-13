@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 9999
+ "score": 13,
+ "blocker": "regalloc: &tmp (loop-hoisted sp+128) takes s1 and the weight index s2; original swaps them"
 }
