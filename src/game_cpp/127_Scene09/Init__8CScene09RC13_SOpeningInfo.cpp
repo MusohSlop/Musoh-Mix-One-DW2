@@ -3,13 +3,13 @@ struct ModelHeader09{char pad0[16];int bones;};
 struct MotionHeader09{char pad0[28];int frames;};
 struct ModelData09{ModelHeader09*data;};
 struct MotionData09{MotionHeader09*data;};
-struct Motion09{MotionData09*data;int first,end,current;void Assign(MotionData09*m){data=m;if(m){int last=m->data->frames-1;current=0;first=0;end=last;}}};
+struct Motion09{MotionData09*data;int first,end,current;void Range(MotionData09*m){int last=m->data->frames-1;current=0;first=0;end=last;}};
 struct BaseObj09{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}};
 struct Actor09:BaseObj09{char pad2[128];Actor09*parent;int bone;Motion09 motion;char pad3[28];ModelData09*model;int pad4;int active;char pad5[32];
  void Attach(Actor09*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData09*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};
 struct Cloth09{char pad0[86];unsigned char visible;char pad[0x80b0-87];int reset;void Visible(bool b){visible=b;}};
 struct Human09:Actor09{Motion09 secondary;Actor09 weapon[2];int pad6;Cloth09*cloth[4];int count;
- void ResetCloth(){int n=count;for(int i=0;i<n;i++)cloth[i]->reset=1;}};
+ void SetSecondary(MotionData09*m){secondary.data=m;if(m)secondary.Range(m);}void ResetCloth(){int n=count;for(int i=0;i<n;i++)cloth[i]->reset=1;}};
 extern MotionData09 *_13CSceneManager$m_motionArray[515];
 extern ModelData09 *_13CSceneManager$m_modelArray[515];
 extern Cloth09 *_10CBaseScene$m_clothArray[4099];
@@ -116,8 +116,8 @@ extern "C" void Init__8CScene09RC13_SOpeningInfo(Scene09*s,const Info09&opening)
    break;
   }
  }
- s->actors[1]->secondary.Assign(MOT(232));
- s->actors[2]->secondary.Assign(MOT(233));
+ s->actors[1]->SetSecondary(MOT(232));
+ s->actors[2]->SetSecondary(MOT(233));
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(22,_10CBaseScene$m_clothArray);
  {Human09*a=s->actors[1];for(int j=0;j<a->count;j++)Activate__9CClothObjb(a->cloth[j],false);}
  {Human09*a=s->actors[2];for(int j=0;j<a->count;j++)Activate__9CClothObjb(a->cloth[j],false);}
