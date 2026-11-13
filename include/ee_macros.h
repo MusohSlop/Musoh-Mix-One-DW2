@@ -502,6 +502,21 @@ static __inline__ void ee_vu0_mul_matrix(void *out, const void *left, const void
         : : "r"(out), "r"(left), "r"(right) : "memory");
 }
 
+/* ee_vu0_store_vumem: store the qword at vec into VU0 data memory at qword address (int)addr.
+   Models: lqc2 vf1,0(vec) ; mfc1 t1,addr ; qmtc2 t1,vf2 ; vftoi0.xyzw vf2,vf2 ; vnop x3 ;
+           vmtir vi1,vf2x ; vnop x3 ; vsqi.xyzw vf1,(vi1++)
+   Evidence: 1 occurrence (SetFogOff 0x20ff88; request from n8). init_charsel 0x295ec8 has the
+   same store with `viadd vi1,vi0,vi1 ; vnop x2` in place of the second `vnop x3`, a different
+   instruction text that this primitive does not model. t1 is the program-wide COP1->VU0 transfer
+   register (all 85 `qmtc2 rX,vf2` in game code use t1). Single-site (root decision). */
+static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
+{
+    __asm__ volatile(
+        "lqc2 vf1, 0(%0)\n\tmfc1 $9, %1\n\tqmtc2 $9, vf2\n\tvftoi0.xyzw vf2, vf2\n\t"
+        "vnop\n\tvnop\n\tvnop\n\tvmtir vi1, vf2x\n\tvnop\n\tvnop\n\tvnop\n\tvsqi.xyzw vf1, (vi1++)"
+        : : "r"(vec), "f"(addr) : "$9", "memory");
+}
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -640,6 +655,7 @@ void ee_probe_vscale_xyzw(void *o, const void *s, float f) { ee_vscale_xyzw(o, s
 void ee_probe_vu0_normalize3(void *o, const void *i) { ee_vu0_normalize3(o, i); }
 void ee_probe_vu0_copy_matrix(void *d, const void *s) { ee_vu0_copy_matrix(d, s); }
 void ee_probe_vu0_mul_matrix(void *o, const void *l, const void *r) { ee_vu0_mul_matrix(o, l, r); }
+void ee_probe_vu0_store_vumem(const void *v, float a) { ee_vu0_store_vumem(v, a); }
 #endif
 
 #endif /* DW2_EE_MACROS_H */
