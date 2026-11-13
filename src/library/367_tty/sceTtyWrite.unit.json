@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x325bf0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 51,
+ "blocker": "early `return -1`: original inverts the wflag test into bne->epilogue with li v0,-1 in the slot (ours fills the beq slot with the n=0 init); wlen reload is lw vs our lhu; sceDeci2Poll loop delay slot"
+}
