@@ -83,6 +83,10 @@ Changed:
   kernel in the binary (e.g. main_callback via set_main_callback) reads, when `tools/volatile_test.py` passes for every
   exact unit referencing it. Accepted: gClearColor, gbCrtOnFlag (read by main_callback). Not accepted: objects with no
   asynchronous access shown (e.g. gbCrtBCol_R/G/B, write-only in .text), however much a store order would improve.
+- `volatile`, route B signature "no delay-slot fill" (wave 5, LA2): GCC's delay-slot filler never moves a volatile load
+  into a call/branch slot. When the original leaves such a load out of every fillable slot while the same file's
+  non-volatile loads are moved, that is volatile-only code; with volatile_test passing it qualifies (accepted:
+  scmd_semid in 248_eecdvd, alongside ncmd_semid/cb_semid route A2 and sceCdCbfunc_number route A).
 - `volatile` on hardware registers (DMAC, VIF, GS, IPU, SIO, INTC) is always allowed: the hardware is the
   asynchronous writer, as in Sony `eeregs.h`. Locals or struct fields registered with the kernel/an interrupt
   (e.g. VSync2's flag via SetVSyncFlag) count as having an async writer. Struct fields (route B for fields):
