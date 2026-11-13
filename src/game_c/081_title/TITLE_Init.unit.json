@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 203,
+ "score": 132,
  "blocker": "rewrite: scheduling/regalloc in prologue and load loop"
 }

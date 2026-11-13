@@ -78,7 +78,6 @@ void TITLE_Init(int mode, int flag)
     TitleStartPacket *st;
     TitleFadePacket *fade;
     TitleLoadPacket *ld;
-    TitleTexInfo *bginfo;
 
     memset(col, 0, 16);
     col[3] = 128;
@@ -96,7 +95,6 @@ void TITLE_Init(int mode, int flag)
     TitleFadeAlpha = 128;
     tex.h = 32;
     TitleStartAlpha = 128;
-    bginfo = &TitleBgTexInfo;
     TitleLoadDisp = 0;
     TitleLoadTimer = 0;
     TitleFadeColor = 0;
@@ -130,7 +128,7 @@ void TITLE_Init(int mode, int flag)
         }
         fade = &TitleFadePkt[i];
         GSPRM_InitVif1Code(fade, 11);
-        GSPRM_InitTilePacket(fade->tile, bginfo, 0xffff, &bginfo->w, col);
+        GSPRM_InitTilePacket(fade->tile, &TitleBgTexInfo, 0xffff, &TitleBgTexInfo.w, col);
         fade->alpha = alpha;
     }
     TitleCrystalDisp = 2;
