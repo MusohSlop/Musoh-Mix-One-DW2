@@ -144,7 +144,7 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         }
         if (!u->type) {
             v->hits++;
-            if (gPlayerData.maxhits < v->hits) gPlayerData.maxhits = v->hits;
+            if (v->hits > gPlayerData.maxhits) gPlayerData.maxhits = v->hits;
         }
         guard = 0;
         if (!(gGameMode & 0x10)) ChangeHP(v, -d.damage);
