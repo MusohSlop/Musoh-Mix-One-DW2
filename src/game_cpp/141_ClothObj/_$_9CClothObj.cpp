@@ -1,5 +1,5 @@
 /* ClothObj.cpp: CClothObj destructor. Layout from the original accesses:
-   CBaseObj data 0x5c + vptr, three CUt::CPtrArray2<...,4096> (0x400c bytes each), three CVector3N. */
+   CBaseObj data 0x5c + vptr, three CU::CPtrArray<...,4096> (0x400c bytes each), three CVector3N. */
 class CVector3N {
 public:
     float x, y, z;
@@ -18,8 +18,8 @@ public:
     virtual ~CCollisionObject();
 };
 
-namespace CUt {
-template <class T, int N> class CPtrArray2 {
+namespace CU {
+template <class T, int N> class CPtrArray {
 public:
     T *m_item[N];
     int m_count;
@@ -42,7 +42,7 @@ public:
         }
         m_count = 0;
     }
-    ~CPtrArray2();
+    ~CPtrArray();
 };
 }
 
@@ -53,11 +53,11 @@ public:
         ~CClothPrim();
     };
     int m_pad60[2];
-    CUt::CPtrArray2<CClothPrim, 4096> m_prim;           /* 0x68 */
-    CUt::CPtrArray2<CClothPrim, 4096> m_prim2;          /* 0x4074 */
+    CU::CPtrArray<CClothPrim, 4096> m_prim;           /* 0x68 */
+    CU::CPtrArray<CClothPrim, 4096> m_prim2;          /* 0x4074 */
     CVector3N m_v0, m_v1, m_v2;                         /* 0x8080 */
     int m_pad80a4[5];
-    CUt::CPtrArray2<CCollisionObject, 4096> m_collision; /* 0x80b8 */
+    CU::CPtrArray<CCollisionObject, 4096> m_collision; /* 0x80b8 */
     virtual ~CClothObj();
 };
 
