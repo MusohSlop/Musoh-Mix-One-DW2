@@ -72,8 +72,8 @@ void set_charsel(void)
   for(k=0;k<2;k++){
    p0=pk+0x4f0+k*0x70;p1=pk+0x5d0+k*0x70;
    if(CI(0x7aa8)==2){p0=pk+0x5d0+k*0x70;p1=pk+0x4f0+k*0x70;}
-   U64(p0,0x10)=c64;U64(p0,0x58)=c64;U64(p0,0x40)=c64;U64(p0,0x28)=c64;
-   U64(p1,0x10)=0x180404040ULL;U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;
+   U64(p0,0x58)=c64;U64(p0,0x40)=c64;U64(p0,0x28)=c64;U64(p0,0x10)=c64;
+   U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;U64(p1,0x10)=0x180404040ULL;
   }
   f=(float)CI(0x7a90);
   target=(float)CI(0x7aa0)*6.2831855f/(float)CI(0x7aac);
@@ -118,6 +118,6 @@ void set_charsel(void)
   t=CI(0x7ab8)*16%448;
   if(t>223)t=479-t;else t+=32;
   c64=(u64)0x20|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
-  U64(p0,0x8)=c64;U64(p0,0x38)=c64;U64(p0,0x28)=c64;U64(p0,0x18)=c64;
+  U64(p0,0x38)=c64;U64(p0,0x28)=c64;U64(p0,0x18)=c64;U64(p0,0x8)=c64;
  }
 }
