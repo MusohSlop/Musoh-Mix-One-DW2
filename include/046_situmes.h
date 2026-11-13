@@ -46,11 +46,13 @@ extern unsigned char unit_data_table[256][7];
 typedef struct SituPoint { float x, z; } SituPoint;
 
 typedef struct SituData {
-    unsigned char pad0[2];
+    unsigned char state;            /* 0x000 */
+    unsigned char pad1;
     unsigned char event;            /* 0x002 */
     unsigned char pad3;
     int show;                       /* 0x004: frames the current message stays up */
-    unsigned char pad8[5];
+    int interval;                   /* 0x008 */
+    unsigned char active;           /* 0x00c */
     unsigned char count;            /* 0x00d: queued messages */
     short id[32];                   /* 0x00e */
     unsigned char kind[32];         /* 0x04e */
@@ -132,7 +134,9 @@ typedef struct SituGroupInfo {
     unsigned char pad24[2];
     unsigned char soldiers;         /* 0x26 */
     unsigned char goal_bit;         /* 0x27 */
-    unsigned char pad28[6];
+    unsigned char pad28[2];
+    unsigned short count2a;         /* 0x2a: cleared when the group is killed */
+    unsigned short count2c;         /* 0x2c */
     unsigned short wait;            /* 0x2e */
     unsigned char side;             /* 0x30 */
     unsigned char mode;             /* 0x31 */
@@ -189,8 +193,10 @@ extern struct {
     int time;                       /* 0x3e64 */
     unsigned char pad3e68[0x28];
     unsigned char map;              /* 0x3e90 */
-    unsigned char pad3e91[3];
+    unsigned char mode;             /* 0x3e91 */
+    unsigned char pad3e92[2];
     int stage;                      /* 0x3e94 */
+    int area;                       /* 0x3e98 */
 } maindata;
 extern SituGroupInfo group_info[2][255];
 
@@ -222,6 +228,21 @@ extern unsigned char char_homeland[];
 extern void change_to_army_morale(int side, int army, int morale);
 extern int check_leader_ride_horse(SituGroupInfo *group);
 
+/* Doors of the current map (algo_buff.door). */
+typedef struct SituDoor {
+    unsigned char area;             /* +0: maindata.area the door belongs to */
+    unsigned char pad1;
+    unsigned char x, y;             /* +2: field_wall_data cell */
+    unsigned char pad4;
+    unsigned char event;            /* +5: mobj event flag - 10 */
+} SituDoor;
+typedef struct SituDoorInfo {
+    unsigned char pad0[2];
+    unsigned char num;              /* 0x02 */
+    unsigned char pad3[25];
+    SituDoor door[1];               /* 0x1c */
+} SituDoorInfo;
+
 /* algo_buff scenario flags (each event fires once). */
 extern struct {
     unsigned char pad0[4];
@@ -229,7 +250,8 @@ extern struct {
     unsigned char pad8[5];
     unsigned char stop;             /* 0x0d */
     unsigned char pade[2];
-    unsigned char flag[48];         /* 0x10 */
+    unsigned char flag[44];         /* 0x10 */
+    struct SituDoorInfo *door;      /* 0x3c */
 } __attribute__((aligned(8))) algo_buff;   /* 8-aligned: adjacent flag tests merge into ld */
 
 typedef struct SituPlayer {

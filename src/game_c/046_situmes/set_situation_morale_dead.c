@@ -49,7 +49,7 @@ void set_situation_morale_dead(SituGroupInfo *group, int target)
         }
     }
     change_army_morale(group->side ^ 1, group_info[group->side ^ 1][target].army, 100);
-    if (group->index == (maindata.army[group->side] + group->army)->leader)
+    if ((maindata.army[0] + group->army + group->side * 12)->leader == group->index)
         return;
     change_army_morale(group->side, group->army, -100);
 }

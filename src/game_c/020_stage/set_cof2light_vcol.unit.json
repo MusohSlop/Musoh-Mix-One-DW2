@@ -1,0 +1,20 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/020_stage/set_cof2light_vcol.bindings.json",
+ "functions": [
+  "0x2288f0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

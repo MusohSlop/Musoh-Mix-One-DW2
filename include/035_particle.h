@@ -16,4 +16,16 @@ typedef struct VuPart {
 extern void sceVu0Normalize(float*,float*),sceVu0ScaleVector(float*,float*,float);
 extern void sceVu0ApplyMatrix(float*,PMatrix*,float*);
 extern int rand(void),fptosi(float);
+extern VuPart *part_convP[20];
+extern unsigned char gVif1Packet[2][32];
+extern int gGameMode;
+extern void *memset(void *, int, unsigned int);
+extern void *sceDmaGetChan(int);
+extern void sceDmaSend(void *, void *);
+extern void sceVif1PkCnt(void *, int);
+extern void sceVif1PkAlign(void *, int, int);
+extern void sceVif1PkAddDataN(void *, void *, int);
+extern void sceVif1PkTerminate(void *);
+extern void particle_matrix_send(VuPart *, int);
+extern void send_myself_vu1(VuPart *, int);
 #endif
