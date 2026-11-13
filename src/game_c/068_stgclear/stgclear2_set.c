@@ -1,3 +1,4 @@
+#include "068_stgclear.h"
 struct Scratchpad{unsigned char reserved[0x3ffc];volatile int activeFrame;};
 typedef unsigned long long u64;
 struct Gour{u64 q[10];};struct Packet{char vif[16];u64 tag[2];struct Gour gour;char background[160];};
@@ -12,7 +13,7 @@ extern int set_general_name_id(int);extern void g_init_SpriTex(void*,int),g_set_
 
 typedef struct {char pad[64];float direction[4],position[4];} Frame;
 typedef struct {char pad[80];Frame frame;} Unit;
-extern Unit *stgclear_unit;extern int gGameMode;extern volatile u64 pad_data;
+extern Unit *stgclear_unit;extern int gGameMode;
 extern void run_frame0(Frame*),SetCameraPos(float*),SetCameraInt(float*),SetView(void),make_stage_clip_matrix(void),SetLight(void),calc_unit_matrix(void),disp_unit(void),g_set_briefing_back(void*),stgclear2_set_gauge(int),g_clear_font_moji(void*,int);
 extern void msSeOnMenu(unsigned int,unsigned char);
 static inline int approach(int *value,int target,int step) {
