@@ -14,7 +14,7 @@ u32*g_MakeParticlePacketCNT(u32*,CMatrix,unsigned char*);
 u32*g_MakeParticleDataPacketCNT(u32*,float(*)[4],float(*)[4]);
 class CEffect3D{public:char prefix[0xc894];PlaneType types[20];char pad[12];Plane planes[20];u32*AddPlanePacket(u32*,CTextureManager*);};
 u32*CEffect3D::AddPlanePacket(u32*packet,CTextureManager*textures){
- CMatrix view,transform,rotation;Color color;
+ CMatrix view,transform,rotation;Color color;float inv=1.0f/128.0f,frames=16.0f;
  CSceneManager::m_pCamera->GetLookAtCameraMatrix(view);
  Plane*plane=planes;PlaneType*type=types;
  for(int remaining=19;remaining>=0;remaining--,plane++,type++){
@@ -28,7 +28,7 @@ u32*CEffect3D::AddPlanePacket(u32*packet,CTextureManager*textures){
   switch(type->type){
    case 0:color.r=color.g=color.b=128;color.a=64;packet=textures->AddChunk(packet,7,0);packet=g_MakeParticleDataPacketCNT(packet,vNormalStq,vPlane);break;
    case 2:color.r=color.g=color.b=128;color.a=64;packet=textures->AddChunk(packet,8,0);packet=g_MakeParticleDataPacketCNT(packet,vNormalStq,vPlane);break;
-   case 1:case 3:{color.r=color.g=color.b=128;int frame=15-fptosi((float)plane->alpha*(1.0f/128.0f)*16.0f);color.a=64;packet=textures->AddChunk(packet,9,0);packet=g_MakeParticleDataPacketCNT(packet,vHitStq[frame],vPlane);break;}
+   case 1:case 3:{color.r=color.g=color.b=128;int frame=15-fptosi((float)plane->alpha*inv*frames);color.a=64;packet=textures->AddChunk(packet,9,0);packet=g_MakeParticleDataPacketCNT(packet,vHitStq[frame],vPlane);break;}
    default:continue;
   }
   packet=g_MakeParticlePacketCNT(packet,transform,(unsigned char*)&color);
