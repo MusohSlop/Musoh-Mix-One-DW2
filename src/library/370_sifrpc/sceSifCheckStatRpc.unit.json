@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 24,
- "blocker": "branch layout (nop-filled bne chain vs ours)"
+ "blocker": "original leaves every delay slot unfilled and keeps `andi; bne; return 1` (no store-flag); a volatile packet pointer gives the unfilled slots (22) but gcc still folds the bit test into the return value"
 }

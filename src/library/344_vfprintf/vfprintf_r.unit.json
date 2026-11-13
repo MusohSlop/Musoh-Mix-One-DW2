@@ -18,5 +18,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 10,
- "blocker": "register allocation/reload: original keeps a dead realsz=size store before the max(dprec,size) and one nop before the first PAD loop; code otherwise identical"
+ "blocker": "original keeps a dead realsz=size store (sw s7,528(sp)) before max(dprec,size) (+1 alignment nop before the first PAD loop); `realsz = size; if (dprec > realsz) ...` forms and divnop/swap profiles give the same 10"
 }

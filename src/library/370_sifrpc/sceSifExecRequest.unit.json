@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 14,
- "blocker": "regalloc: s2/s3 swapped between the reply pointer (rec) and the DMA count; everything else identical"
+ "blocker": "regalloc: s2/s3 swapped between the reply pointer (rec) and the DMA count n; declaration order, ternary len, while-loop forms: no change"
 }

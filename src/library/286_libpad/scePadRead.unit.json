@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 28,
- "blocker": "frame-select address: original computes &length and data separately (p+40)+off and (off+p)+8"
+ "blocker": "frame select: original forms (p+40)+off for both length loads and (off+p)+8 for data (off = (f0<f1)<<7, no movz); index, byte-offset, repeated-macro forms tried: 53..82"
 }

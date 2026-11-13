@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "scheduling tie: sll of short halfoff placed before dsll ofy<<4 (original after); same as sceGsSetHalfOffset"
+ "blocker": "same as sceGsSetHalfOffset (sched2 priority of the halfoff sll vs dsll ofy<<4); profile matrix and permuter on the twin: no change"
 }

@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "scheduling tie: sll of short halfoff placed before dsll ofy<<4 (original after)"
+ "blocker": "sched2 priority: the halfoff sll (feeds the branch, priority 2) outranks dsll ofy<<4 (uses only in successor blocks); original issues the dsll first. wave6: 4 source forms, profile matrix (all cc/as) and 10-min permuter: no change"
 }
