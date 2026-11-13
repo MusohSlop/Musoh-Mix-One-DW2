@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/061_eveffect/DrawFireRotateOne4.bindings.json",
+ "functions": [
+  "0x2adf60"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 80,
+ "blocker": "spill slot order of loop-invariant addresses; fpos pseudo (s2) vs spilled copy"
+}

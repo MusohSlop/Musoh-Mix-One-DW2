@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/034_horse/renew_frame_horse.bindings.json",
+ "functions": [
+  "0x24bb68"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 432,
+ "blocker": "missing VU0 macros: normalize (vmul.xyz/vaddy/vaddz/vsqrt vf5x/vdiv/vmulq.xyz) and vmulx.xyzw scale by qmtc2 t0"
+}
