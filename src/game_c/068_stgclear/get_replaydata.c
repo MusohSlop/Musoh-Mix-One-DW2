@@ -1,4 +1,4 @@
-/* Draft imported from legacy slot-E src/slot_E354.c (not iterated). */
+/* get_replaydata: legacy slot-E draft, copy loops rewritten on the original structure. */
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef struct {float values[16];} Matrix;
@@ -33,29 +33,23 @@ static inline int HasReplayRecord(int side,int index,ReplayRecord *record){
  else if(!record->leave)valid=0;
  return valid;
 }
-static inline void CopyReplayRows(int *count,int rows[][12],int from,int to){
- int side;
+static inline void CopyReplayRows(int from,int to){
+ int side,index;
  for(side=0;side<2;++side){
-  const int *source=rows[from+side];
-  int *destination=rows[to+side];
-  int index=0;
-  while(index<count[side]){
-   *destination++=*source++;
-   ++index;
-  }
+  for(index=0;index<cl0buf->counts[side];++index)cl0buf->direction[to+side][index]=cl0buf->direction[from+side][index];
  }
 }
-static inline void CopyReplayStars(ReplayView *view,int from,int to){
- int side;
+static inline void CopyReplayCode(int from,int to){
+ int side,index;
  for(side=0;side<2;++side){
-  const int *source=view->stars[from+side];
-  int *destination=view->stars[to+side];
-  int index=0;
-  while(index<view->counts[side]){
-   *destination++=*source++;
-   ++index;
-  }
-  view->power[to+side]=view->power[from+side];
+  for(index=0;index<cl0buf->counts[side];++index)cl0buf->code[to+side][index]=cl0buf->code[from+side][index];
+ }
+}
+static inline void CopyReplayStars(int from,int to){
+ int side,index;
+ for(side=0;side<2;++side){
+  for(index=0;index<cl0buf->counts[side];++index)cl0buf->stars[to+side][index]=cl0buf->stars[from+side][index];
+  cl0buf->power[to+side]=cl0buf->power[from+side];
  }
 }
 void get_replaydata(int frame){
@@ -101,15 +95,12 @@ void get_replaydata(int frame){
    set_leader_index(side,frame);
   }
  }
- view=cl0buf;
- CopyReplayStars(view,2,4);
- CopyReplayRows(view->counts,view->direction,0,2);
+ CopyReplayStars(2,4);
+ CopyReplayRows(0,2);
  get_replaydata1(frame+1,0);
- view=cl0buf;
- CopyReplayRows(view->counts,view->code,0,2);
+ CopyReplayCode(0,2);
  get_replaydata1(frame,1);
- view=cl0buf;
- CopyReplayStars(view,0,2);
- if(frame==0)CopyReplayStars(view,2,4);
- CopyReplayStars(view,4,0);
+ CopyReplayStars(0,2);
+ if(frame==0)CopyReplayStars(2,4);
+ CopyReplayStars(4,0);
 }
