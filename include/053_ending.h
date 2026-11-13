@@ -63,6 +63,9 @@ typedef struct EndingWork {
     char buffer[0x1d8];             /* 0xcb8 */
     int character, leader;          /* 0xe90 */
     unsigned kingdom, kills;        /* 0xe98 */
+    int officer_score[5];           /* 0xea0 */
+    int flag[7];                    /* 0xeb4 */
+    int score;                      /* 0xed0 */
 } EndingWork;
 
 extern EndingWork *ecp;
