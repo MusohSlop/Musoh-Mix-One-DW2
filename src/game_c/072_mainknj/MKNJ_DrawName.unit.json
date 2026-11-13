@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 917,
+ "score": 871,
  "blocker": "rewritten from asm (big3d); scheduling/regalloc in the name-plate block not yet iterated"
 }

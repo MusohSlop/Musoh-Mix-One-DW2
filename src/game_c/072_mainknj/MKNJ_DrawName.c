@@ -213,13 +213,15 @@ void MKNJ_DrawName(void)
             {
                 u64 mask = 0xffffffff00ffffffULL;
                 u64 a;
-                int u0, v0, u1;
+                int u0, v0, u1, dy;
                 MknjColor *c;
 
                 p0.i[0] = iv[0];
                 a = (u64)alpha << 24;
                 p1.i[1] = iv[1];
                 p1.i[0] = iv[0] + (tex->width * 24 << 4);
+                dy = iv[1] - 384 / gResV_div;
+                u0 = tex->code % 42 * 24;
                 ns->v[2].x = p0.h[0];
                 ns->v[3].y = p1.h[2];
                 ns->v[3].z = iv[2];
@@ -230,10 +232,9 @@ void MKNJ_DrawName(void)
                 ns->v[2].z = iv[2];
                 ns->v[3].x = p1.h[0];
                 ns->v[1].x = p1.h[0];
-                p0.i[1] = iv[1] - 384 / gResV_div;
+                p0.i[1] = dy;
                 ns->v[1].y = p0.h[2];
                 ns->v[0].y = p0.h[2];
-                u0 = tex->code % 42 * 24;
                 v0 = tex->code / 42 * 24;
                 p0.i[0] = u0;
                 u1 = tex->width * 24 + u0;
