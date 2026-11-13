@@ -54,8 +54,8 @@ zy:
     }
 
 xz:
-    cz = center[2];
     cx = center[0];
+    cz = center[2];
     for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
         (*dst)[0] = (*src)[0];
         (*dst)[1] = (*src)[2];
