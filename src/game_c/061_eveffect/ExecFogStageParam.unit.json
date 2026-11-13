@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "exact",
  "score": 0,
- "note": "NM2: weather switch with per-case fog->target stores and case 4 falling into default. sched2 schedules each arm's store separately (it stays ahead of the join's lhu fog->time); jump2 cross-jumps the common 'swc1; b' tails and dbr threads default/case 4 to the case-5 store, giving the original layout"
+ "note": "wave6/big7e: .lit4 binding (1500.0f at 0x14c4), explicit if/else for enabled (temp in v0), clamp as if(time>60), decrement arm first: 106 -> 12. MoveFogRange as statement macro reading fog->speed per arm, near/far as two float locals (argument order of set_sight_stage_range): 12 -> 2; left: swc1 fog->target scheduled after the lhu of fog->time. | NM2: weather switch with per-case fog->target stores and case 4 falling into default. sched2 schedules each arm's store separately (it stays ahead of the join's lhu fog->time); jump2 cross-jumps the common 'swc1; b' tails and dbr threads default/case 4 to the case-5 store, giving the original layout"
 }

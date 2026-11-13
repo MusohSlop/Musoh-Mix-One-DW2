@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "exact",
  "score": 0,
- "note": "NM2: if/else form (else index=bank): the then-arm ends in a jump during sched2, so 'addiu a0,v1,3' (live-out) gets priority 2 and wins the LUID tie against the store; dbr then steals the else move into the bne slot and the jump disappears"
+ "note": "scheduling: after mfhi the store to menuLoadVoice is emitted before 'addiu a0,v1,3' (original after); 7 assignment forms, unsigned/char types, strict-aliasing flags tried. From legacy slot-C C154 | NM2: if/else form (else index=bank): the then-arm ends in a jump during sched2, so 'addiu a0,v1,3' (live-out) gets priority 2 and wins the LUID tie against the store; dbr then steals the else move into the bne slot and the jump disappears"
 }
