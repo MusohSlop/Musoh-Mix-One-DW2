@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 212,
  "note": "wave6/big5: first draft from m2c.",
- "blocker": "third (x/z) projection: cx/cz FP reg swap, 2*radius on fail path, rect store order"
+ "blocker": "third (x/z) projection: cx/cz FP reg swap, 2*radius on fail path, rect store order; w6/big5g: copy loops fixed (both loads first); x-part of projections 1/2 swaps the rect.x/p[0] copy registers (f6/f7); inline min/max helpers or an inside() helper are far worse"
 }
