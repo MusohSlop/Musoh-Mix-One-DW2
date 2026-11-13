@@ -32,9 +32,9 @@ void IMES_DrawInfo(void)
  int iv1[4] __attribute__((aligned(16)));
  FMat rotm,trans,world;
  float w[2];
+ float ofs[2];
  int col[2];
  FVec v;
- float ofs[2];
  float q,f,hw,x1,x2,rx,ry;
  int i,j,t;
  ImesInfo *m;
