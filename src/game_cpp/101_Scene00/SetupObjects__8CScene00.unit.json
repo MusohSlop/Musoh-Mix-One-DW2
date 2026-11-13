@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1259,
+ "score": 1087,
  "blocker": "C++ rewrite (wave6 big1c) from the inline ModelObj/HumanObj constructors; not yet iterated region by region"
 }

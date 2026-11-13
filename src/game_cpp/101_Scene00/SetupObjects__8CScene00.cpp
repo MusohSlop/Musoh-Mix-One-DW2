@@ -191,12 +191,14 @@ void CScene00::SetupObjects()
     for (int i = 1; i < 23; i++) {
         const SClothDef *def = &s_clothDefs[i];
 
-        if (bUseModel[def->leader] && def->cloth < 23) {
-            CEulerClothObj *cloth = new CEulerClothObj(*m_clothDataArray[def->cloth],
-                                                       m_leaderArray[def->leader], def->defs);
-            m_clothDataArray[def->cloth]->SetTextureID(m_leaderArray[def->leader]->texture);
+        int leader = def->leader;
+
+        if (bUseModel[leader] && def->cloth < 23) {
+            int data = def->cloth;
+            CEulerClothObj *cloth = new CEulerClothObj(*m_clothDataArray[data], m_leaderArray[leader], def->defs);
+            m_clothDataArray[data]->SetTextureID(m_leaderArray[leader]->texture);
             m_clothArray.Add(cloth);
-            m_leaderArray[def->leader]->AttachCloth(cloth);
+            m_leaderArray[leader]->AttachCloth(cloth);
         } else
             m_clothArray.Add(0);
     }
