@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2f3948"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 36,
+ "blocker": "scheduling: loop preheader order (i=0 vs prims load)"
+}
