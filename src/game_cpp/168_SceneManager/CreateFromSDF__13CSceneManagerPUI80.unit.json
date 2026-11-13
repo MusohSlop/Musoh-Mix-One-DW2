@@ -20,5 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "sched2: li v0,1 has higher priority (li->sw chain) than sw s1; vptr load after is independent of both stores; tried store order, field types, -fstrict-aliasing, -fno-schedule-insns: all 2"
+ "blocker": "sched2: li v0,1 has higher priority (li->sw chain) than sw s1; vptr load after is independent of both stores; tried store order, field types, -fstrict-aliasing, -fno-schedule-insns: all 2",
+ "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched2 prio: li 1 (12, via sw m_bAlias -> lh vtbl.delta alias-set-0) beats sw m_pData (11). MATCHes in scratch when CSdfReader::m_pData is a union member (alias set 0 -> depends on vptr load -> prio 13); header change in include/168_SceneManager.h, not done (not owner). -fno-strict-aliasing stays 2."
 }

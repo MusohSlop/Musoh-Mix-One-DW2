@@ -19,5 +19,5 @@
  "state": "nonmatching",
  "score": 2,
  "blocker": "sched tie: OuterProduct a1 move vs swc1 up[0]",
- "note": "wave5/g2b: original never folds the FieldCell field offset into %lo(fieldObj) in any 036 function (lw 28(base)); &fieldObj[cz][cx] in a local fixes that but reassociates (cx*32+sym)+cz*512 (20); (&a[i][j])->uline 7; profile matrix worse | 5->3: (&fieldObj[0][0] + cx + cz * 16)->uline keeps .uline out of %lo and the cx*32+cz*512 order; wave6/big2d: block offset as (idx<<2) byte offset keeps blocks first in the addu 3->2"
+ "note": "wave5/g2b: original never folds the FieldCell field offset into %lo(fieldObj) in any 036 function (lw 28(base)); &fieldObj[cz][cx] in a local fixes that but reassociates (cx*32+sym)+cz*512 (20); (&a[i][j])->uline 7; profile matrix worse | 5->3: (&fieldObj[0][0] + cx + cz * 16)->uline keeps .uline out of %lo and the cx*32+cz*512 order; wave6/big2d: block offset as (idx<<2) byte offset keeps blocks first in the addu 3->2 | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1 weight: a1=&direction (pseudo dies, 0) beats up[0]=0.0f (f21 pseudo live until normalUL.v[1]=0, +1); sched2 ties on LUID."
 }

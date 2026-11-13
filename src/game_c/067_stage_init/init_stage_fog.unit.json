@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "scheduling: alpha store (f2) placed first in original; all 720 statement orders tried (best 2 = current)"
+ "blocker": "scheduling: alpha store (f2) placed first in original; all 720 statement orders tried (best 2 = current)",
+ "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1 weight: the store that is the last use of the shared 255.0 pseudo wins. Order base,alpha,near,far,scale,enable gives the original store order; left: li a0,3 (issued early on the idle ALU in sched1) has a lower LUID than the first store (still 2)."
 }
