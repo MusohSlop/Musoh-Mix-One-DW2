@@ -2,6 +2,11 @@
 #define FEFFECT_098_H
 /* feffect.cpp: 2D screen effects (frame buffer save/load/scale/shake/defocus, fades). */
 
+class CTextureManager {
+public:
+    unsigned int *AddChunk(unsigned int *pkt, int no, int flag);
+};
+
 class CEffect2D {
 public:
     unsigned char m_pad0[0x60];
@@ -9,7 +14,7 @@ public:
     int m_aFBParam[4];              /* 0x64 */
     int m_nFrame;                   /* 0x74 */
     unsigned char m_LoadColor[4];   /* 0x78: r, g, b, a */
-    unsigned char m_Color2[3];      /* 0x7c */
+    unsigned char m_Color2[3];      /* 0x7c: flash colour; m_Flash is its alpha */
     unsigned char m_Flash;          /* 0x7f */
     int m_nScaleNum;                /* 0x80 */
     int m_nFade;                    /* 0x84 */
@@ -27,6 +32,8 @@ public:
     unsigned int *AddFrameBuffEffectDefocus(unsigned int *pkt);
     unsigned int *AddNormalSpr(unsigned int *pkt, unsigned char *rgba, int blend);
     unsigned int *AddMaskSpr(unsigned int *pkt);
+    unsigned int *AddStripSpr(unsigned int *pkt, unsigned int addr);
+    unsigned int *AddChunkFrameBuffSpr(unsigned int *pkt, CTextureManager *tex, unsigned char no);
     void SetFade(int type);
     void ClearFade();
     unsigned int *SetZTestGSReg(unsigned int *pkt);
