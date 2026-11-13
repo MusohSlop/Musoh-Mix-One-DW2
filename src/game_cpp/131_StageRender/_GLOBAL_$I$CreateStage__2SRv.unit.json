@@ -3,18 +3,22 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/131_StageRender/CreateStage__2SRv.bindings.json",
  "functions": [
   "0x2e0f78"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 201
+ "score": 45,
+ "note": "wave6/big7g: generated from the C++ file-static objects (SR_DEFINE_OBJECTS in include/131_StageRender.h) by compiling CreateStage__2SRv.cpp. CPlaneData2/CPlaneObj2/CBaseObj ctors match; remaining: g_fogColor stores (original keeps &g_fogColor in a register, bytes 1-2 via it; ours gp-relative for all three)."
 }

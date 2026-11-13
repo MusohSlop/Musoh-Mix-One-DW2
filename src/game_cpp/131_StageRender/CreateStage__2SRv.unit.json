@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 29
+ "score": 29,
+ "note": "wave6/big7g: C++ rewrite (CFixModelObj/CFixModelObj2 ctors inline, CPtrArray Add, 16-byte aligned CMatrix/CVector give the new sizes 0x50/0x60, file-static plane objects). Remaining (29): register/schedule of the texture id load against the plane position stores at the end."
 }
