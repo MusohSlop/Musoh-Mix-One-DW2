@@ -16,6 +16,9 @@ A COMMON symbol binds to the unique same-named original object of its size,
 inside one zero-initialized (NOBITS) data section (Resolver.common).
 A data word pointing into this object's code binds through the object function
 containing it (Resolver.code_target): V = orig(F) + (S + A - F.st_value).
+A section bound by "section_ranges" is split into whole-object ranges, each with
+its own original address: a target D = S + A in range R gives
+V = R.address + (D - R.offset); see section_ranges() for the validity rules.
 """
 import hashlib
 import re
@@ -103,10 +106,11 @@ class Resolver:
         self.ref=ref;self.obj=obj;self.target=target;self.candidate=candidate;self.object_name=object_name
         self.symbols=all_symbols(ref)
         self.bindings=bindings or {}
-        if not isinstance(self.bindings,dict) or set(self.bindings)-{'symbols','sections'}:
-            raise RelocationError('bindings require only symbols and sections objects')
-        for key in ('symbols','sections'):
+        if not isinstance(self.bindings,dict) or set(self.bindings)-{'symbols','sections','section_ranges'}:
+            raise RelocationError('bindings require only symbols, sections and section_ranges objects')
+        for key in ('symbols','sections','section_ranges'):
             if not isinstance(self.bindings.get(key,{}),dict):raise RelocationError(key+' bindings must be an object')
+        self.ranges=section_ranges(self)
 
     def explicit(self,item):
         if isinstance(item,str):return reference_value(self.ref,self.symbols,name=item)
@@ -123,7 +127,18 @@ class Resolver:
             raise RelocationError('symbol binding needs symbol/address, without implicit offset')
         return reference_value(self.ref,self.symbols,item.get('symbol'),item.get('address'))
 
+    def ranged(self,sym):
+        """True when sym is defined in a section bound by section_ranges."""
+        return sym['section'] in self.ranges
+
+    def resolve_at(self,sym,addend):
+        """Base S with V = S + addend: the range of the target for a ranged section, else resolve()."""
+        if not self.ranged(sym):return self.resolve(sym)
+        return range_base(self,sym,sym['value']+addend)
+
     def resolve(self,sym):
+        if self.ranged(sym):
+            raise RelocationError('symbol in a section_ranges section needs its target offset: '+(sym['name'] or section_name(self.obj,sym['section'])))
         name=sym['name'];mapped=self.bindings.get('symbols',{})
         if name and name in mapped:return self.explicit(mapped[name]),'explicit_symbol:'+name
         if name==self.object_name and sym['type']==2 and sym['section']==self.candidate['section'] and sym['value']==self.candidate['offset']:
@@ -278,6 +293,206 @@ class Resolver:
         return struct.unpack_from('<I',records[0],20)[0]
 
 
+
+# ---------------------------------------------------------------- section_ranges
+# A unit's object has one section per kind, so a single section binding places
+# all of its literals contiguously. "section_ranges" maps disjoint sub-ranges of
+# one object section to original addresses instead:
+#   {"section_ranges": {".sdata": [{"offset": 0, "size": 8, "address": "0x3bc350"}, ...]}}
+# A reference whose target D (offset in the object section) lies in range R
+# resolves to R.address + (D - R.offset); data_verify compares every range's
+# bytes with the original at R.address. Ranges must cover whole objects; see
+# section_ranges() for the rules and status/checker_extension3.md for the proof.
+
+# Load/store opcodes (R5900) that address memory through %lo/%gp_rel, with the
+# number of bytes they access. lwl/lwr/ldl/ldr (partial words) are left out.
+ACCESS_WIDTHS={0x20:1,0x24:1,0x28:1,0x21:2,0x25:2,0x29:2,0x23:4,0x27:4,0x2b:4,0x31:4,0x39:4,
+               0x37:8,0x3f:8,0x35:8,0x3d:8,0x1e:16,0x1f:16,0x36:16,0x3e:16}
+# addiu/daddiu %lo/%gp_rel form an address (the pointer escapes).
+ADDRESS_OPCODES={9,25}
+
+def section_references(resolver,index):
+    """Every relocation target into object section `index`, from every allocated section.
+
+    Returns dicts {target, kind, width, place}: target D = st_value + A is an
+    offset in the section, with the full addend A of the formula the relocation
+    uses (REL HI16: AHL from its paired LO16, in relocation table order as
+    relocate_function pairs it; local GPREL16/LITERAL: + the object's input GP).
+    kind is 'address' when the pointer escapes (R_MIPS_32 data word, addiu or
+    daddiu), 'access' for a load/store of `width` bytes, 'hi' for a LUI.
+    """
+    obj=resolver.obj;refs=[]
+    for t,sec in enumerate(obj.sections):
+        if sec[1] not in (4,9):continue
+        if not 0<sec[7]<len(obj.sections):raise RelocationError('invalid relocation target section (sh_info)')
+        place_section=obj.sections[sec[7]]
+        if not place_section[2]&2:continue
+        stride=8 if sec[1]==9 else 12
+        if sec[9]!=stride or sec[5]%stride:raise RelocationError('invalid relocation entry size')
+        syms=symbol_table(obj,sec[6]);raw=obj.section_bytes(t);rela=sec[1]==4
+        entries=(list(struct.iter_unpack('<IIi',raw)) if rela else
+                 [(offset,info,None) for offset,info in struct.iter_unpack('<II',raw)])
+        place=None
+        for position,(offset,info,addend) in enumerate(entries):
+            typ=info&255;idx=info>>8
+            if not typ:continue
+            if idx>=len(syms):raise RelocationError('relocation symbol index out of range')
+            sym=syms[idx]
+            if sym['section']!=index:continue
+            where='%s+0x%x'%(section_name(obj,sec[7]),offset)
+            if place is None:
+                if place_section[1]==8:raise RelocationError('relocation in NOBITS section')
+                place=obj.section_bytes(sec[7])
+            if offset%4 or offset+4>len(place):
+                raise RelocationError('unaligned/out-of-bounds relocation into section_ranges section at '+where)
+            word=struct.unpack_from('<I',place,offset)[0]
+            op=word>>26
+            if typ==2:
+                A=addend if rela else signed32(word);kind,width='address',None
+            elif typ==5:
+                if word>>26!=15:raise RelocationError('HI16 must patch a LUI instruction at '+where)
+                if rela:A=addend
+                else:
+                    low=next((o for o,i,a in entries[position+1:] if i&255==6 and i>>8==idx),None)
+                    if low is None:raise RelocationError('unpaired HI16 into section_ranges section at '+where)
+                    if low%4 or low+4>len(place):raise RelocationError('unaligned/out-of-bounds LO16 pair at '+where)
+                    # The LO16 alone must name the same target (in-place high half 0).
+                    if word&0xffff:raise RelocationError('HI16 into section_ranges section with a nonzero high addend at '+where)
+                    A=signed32(((word&0xffff)<<16)+signed16(struct.unpack_from('<I',place,low)[0]))
+                kind,width='hi',None
+            elif typ in (6,7,8):
+                A=addend if rela else signed16(word)
+                if typ==8 and (sym['bind']!=0 or not sym['section']):
+                    raise RelocationError('LITERAL requires a defined local literal symbol')
+                if typ in (7,8) and sym['bind']==0:A+=resolver.object_gp()
+                if op in ADDRESS_OPCODES:kind,width='address',None
+                elif op in ACCESS_WIDTHS:kind,width='access',ACCESS_WIDTHS[op]
+                else:raise RelocationError('unsupported instruction for a section_ranges reference at '+where)
+            else:
+                raise RelocationError('unsupported relocation %s into section_ranges section at %s'%(NAMES.get(typ,typ),where))
+            refs.append(dict(target=sym['value']+A,kind=kind,width=width,place=where,type=typ,rela=rela,symbol=sym))
+    # A REL LO16 carries only the low 16 bits of its addend; its target is exact
+    # only when every in-section offset is a nonnegative signed 16-bit value.
+    if obj.sections[index][5]>0x8000 and any(r['type']==6 and not r['rela'] for r in refs):
+        raise RelocationError('section_ranges section larger than 0x8000 bytes with REL LO16 references')
+    return refs
+
+def section_ranges(resolver):
+    """Validate the bindings' section_ranges; returns {object section index: [range]}.
+
+    Per object section X (allocated, non-executable, unique name, not also in
+    "sections"), each range {offset, size, address} must satisfy:
+      * 0 <= offset, 0 < size, offset + size <= sh_size; ranges are disjoint;
+      * address = offset (mod sh_addralign), so every object keeps its alignment;
+      * [address, address + size) lies in one allocated, non-executable original
+        section of the same name, and no two ranges share original bytes;
+      * offset and offset + size are boundaries: 0, sh_size, a named symbol's
+        start or end, or a relocation target into X (whole object, any section);
+      * no sized named symbol of X straddles a range edge;
+      * every relocation target into X lies in a range, and a load/store's
+        accessed bytes lie in the same range as its target;
+      * at each edge where the mapping is discontinuous (adjacent ranges that are
+        not also adjacent in the original, or a range next to unbound bytes), an
+        object can not continue: the edge is 0/sh_size or a named symbol boundary;
+        or the target of an escaping reference (addiu/daddiu/R_MIPS_32), word
+        aligned (min(4, sh_addralign)); or only load/store targets lie between
+        it and the nearest preceding such point, which is itself not escaping.
+    """
+    spec=resolver.bindings.get('section_ranges',{})
+    obj=resolver.obj;ref=resolver.ref;result={}
+    for name,items in sorted(spec.items()):
+        label='section_ranges '+name+': '
+        if name in resolver.bindings.get('sections',{}):raise RelocationError(label+'also bound by sections')
+        indices=[i for i in range(len(obj.sections)) if section_name(obj,i)==name]
+        if len(indices)!=1:raise RelocationError(label+'no unique object section of that name')
+        index=indices[0];sec=obj.sections[index]
+        if sec[1] not in (1,8) or not sec[2]&2 or sec[2]&4:
+            raise RelocationError(label+'requires an allocated non-executable data section')
+        size=sec[5];align=max(1,sec[8])
+        if not isinstance(items,list) or not items:raise RelocationError(label+'must be a nonempty list')
+        ranges=[]
+        for item in items:
+            if not isinstance(item,dict) or set(item)!={'offset','size','address'}:
+                raise RelocationError(label+'each range needs exactly offset, size and address')
+            offset=number(item['offset']);length=number(item['size']);address=u32(number(item['address']),'range address')
+            if offset<0 or length<=0 or offset+length>size:raise RelocationError(label+'range 0x%x+0x%x outside the 0x%x-byte section'%(offset,length,size))
+            u32(address+length-1,'range end')
+            if (address-offset)%align:
+                raise RelocationError(label+'range 0x%x at 0x%x breaks the section alignment %d'%(offset,address,align))
+            hosts=[i for i,r in enumerate(ref.sections) if r[1] in (1,8) and r[2]&2 and not r[2]&4
+                   and section_name(ref,i)==name and r[3]<=address and address+length<=r[3]+r[5]]
+            if len(hosts)!=1:raise RelocationError(label+'range 0x%x at 0x%x outside original %s'%(offset,address,name))
+            ranges.append(dict(offset=offset,size=length,end=offset+length,address=address))
+        ranges.sort(key=lambda r:r['offset'])
+        for a,b in zip(ranges,ranges[1:]):
+            if b['offset']<a['end']:raise RelocationError(label+'overlapping ranges at 0x%x'%b['offset'])
+        spans=sorted((r['address'],r['address']+r['size']) for r in ranges)
+        for a,b in zip(spans,spans[1:]):
+            if b[0]<a[1]:raise RelocationError(label+'two ranges bound to overlapping original bytes at 0x%x'%b[0])
+        named=[s for s in resolver.object_symbols() if s['section']==index and s['name'] and s['type'] in (0,1)]
+        strong={0,size}
+        for s in named:
+            strong.add(s['value'])
+            if s['size']:strong.add(s['value']+s['size'])
+        refs=section_references(resolver,index)
+        escaping={r['target'] for r in refs if r['kind']=='address'}
+        boundaries=strong|{r['target'] for r in refs}
+        for r in ranges:
+            for edge in (r['offset'],r['end']):
+                if edge not in boundaries:
+                    raise RelocationError(label+'range edge 0x%x is not an object boundary (symbol or relocation target)'%edge)
+        for s in named:
+            for r in ranges:
+                for edge in (r['offset'],r['end']):
+                    if s['value']<edge<s['value']+s['size']:
+                        raise RelocationError(label+'range edge 0x%x splits symbol %s'%(edge,s['name']))
+        for x in refs:
+            D=x['target']
+            if not 0<=D<size:raise RelocationError(label+'reference at %s targets 0x%x outside the section'%(x['place'],D))
+            home=[r for r in ranges if r['offset']<=D<r['end']]
+            if not home:raise RelocationError(label+'reference at %s targets unbound offset 0x%x'%(x['place'],D))
+            if x['width'] and D+x['width']>home[0]['end']:
+                raise RelocationError(label+'%d-byte access at %s crosses the end of range 0x%x'%(x['width'],x['place'],home[0]['offset']))
+        # Discontinuity edges: merge ranges contiguous in both address spaces.
+        edges=set();run=None
+        for r in ranges:
+            if run and run['end']==r['offset'] and run['address']+(run['end']-run['offset'])==r['address']:
+                run['end']=r['end'];continue
+            if run:edges|={run['offset'],run['end']}
+            run=dict(r)
+        edges|={run['offset'],run['end']}
+        points=sorted(strong|escaping)
+        for edge in sorted(edges):
+            if edge in strong:continue
+            if edge in escaping:
+                if edge%min(4,align):raise RelocationError(label+'range edge 0x%x at an unaligned address target'%edge)
+                continue
+            previous=max(p for p in points if p<edge)
+            if previous in escaping:
+                raise RelocationError(label+'range edge 0x%x may split the object addressed at 0x%x'%(edge,previous))
+        result[index]=ranges
+    return result
+
+def range_base(resolver,sym,target):
+    """(S, source) with S + (target - st_value) = R.address + (target - R.offset)."""
+    ranges=resolver.ranges[sym['section']];name=section_name(resolver.obj,sym['section'])
+    home=[r for r in ranges if r['offset']<=target<r['end']]
+    if not home:raise RelocationError('section_ranges %s: target 0x%x unbound'%(name,target))
+    r=home[0];base=r['address']-r['offset']
+    if sym['name']:
+        # A named symbol must sit in the range of its target, and a global one
+        # (or an explicitly bound one) must be its own original address there.
+        if not r['offset']<=sym['value']<r['end']:
+            raise RelocationError('section_ranges %s: %s+0x%x leaves the range of %s'%(name,sym['name'],target-sym['value'],sym['name']))
+        mapped=resolver.bindings.get('symbols',{})
+        if sym['name'] in mapped or sym['bind']!=0:
+            expected=(resolver.explicit(mapped[sym['name']]) if sym['name'] in mapped else
+                      reference_value(resolver.ref,resolver.symbols,name=sym['name']))
+            if expected!=base+sym['value']:
+                raise RelocationError('section_ranges %s: %s is 0x%x in the original, range gives 0x%x'%(name,sym['name'],expected,base+sym['value']))
+    return u32(base+sym['value'],'section range binding'),'section_range:%s+0x%x@0x%x'%(name,r['offset'],r['address'])
+
+
 def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
     if obj.typ!=1:raise RelocationError('--relocate requires a relocatable ET_REL object')
     resolver=Resolver(ref,obj,target,candidate,object_name,bindings)
@@ -328,7 +543,9 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
             if idx>=len(syms):raise RelocationError('relocation symbol index out of range')
             if intersects:
                 if typ not in NAMES:raise RelocationError('unsupported MIPS relocation type '+str(typ))
-                symbol=syms[idx];value,source=resolver.resolve(symbol)
+                symbol=syms[idx]
+                # A section_ranges target is known only once the addend is (below).
+                value,source=(None,None) if resolver.ranged(symbol) else resolver.resolve(symbol)
                 row=dict(offset=offset-start,type=typ,symbol=symbol,value=value,binding=source,key=(sec[6],idx),table=i,position=position)
                 if rela:row['addend']=addend
                 rows.append(row)
@@ -343,6 +560,10 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
     occupied=set();details=[]
     for row in rows:
         off=row['offset'];typ=row['type'];S=row['value'];sym=row['symbol'];key=(row['table'],row['key'])
+        def ranged_base(A,row=row,sym=sym):
+            # section_ranges: S is the base of the range holding D = st_value + A.
+            S,row['binding']=resolver.resolve_at(sym,A)
+            return S
         if off in occupied:raise RelocationError('multiple relocations patch the same instruction')
         occupied.add(off)
         word=struct.unpack_from('<I',data,off)[0]
@@ -360,12 +581,16 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
                 if 'paired_low_word' not in row:
                     raise RelocationError('unpaired HI16 relocation in relocation table')
                 A=signed32(((word&0xffff)<<16)+signed16(row['paired_low_word']))
+            if S is None:S=ranged_base(A)
             V=u32(S+A,'R_MIPS_HI16 result')
             patched=(word&0xffff0000)|(((V+0x8000)>>16)&0xffff)
         elif typ==2:
-            A=row['addend'] if rela else signed32(word);V=u32(S+A,'R_MIPS_32 result');patched=V
+            A=row['addend'] if rela else signed32(word)
+            if S is None:S=ranged_base(A)
+            V=u32(S+A,'R_MIPS_32 result');patched=V
         elif typ==4:
             if word>>26 not in (2,3):raise RelocationError('R_MIPS_26 must patch J or JAL')
+            if S is None:raise RelocationError('R_MIPS_26 into a section_ranges data section')
             A=row['addend'] if rela else (word&0x03ffffff)<<2;V=u32(S+A,'R_MIPS_26 result')
             if V&3:raise RelocationError('R_MIPS_26 target is not word aligned')
             if (V&0xf0000000)!=((P+4)&0xf0000000):raise RelocationError('R_MIPS_26 target outside jump region')
@@ -373,7 +598,9 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
         elif typ==6:
             # LO16 has no independent overflow: its signed encoded addend is
             # completed by HI16 when paired, and only the low bits are written.
-            A=row['addend'] if rela else signed16(word);V=(S+A)&0xffffffff;patched=(word&0xffff0000)|(V&0xffff)
+            A=row['addend'] if rela else signed16(word)
+            if S is None:S=ranged_base(A)
+            V=(S+A)&0xffffffff;patched=(word&0xffff0000)|(V&0xffff)
         elif typ in (7,8):
             A=row['addend'] if rela else signed16(word)
             if typ==8:
@@ -386,6 +613,7 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
                 # (observed 0x4000). GNU ld restores that input GP before
                 # subtracting the output GP.
                 A+=resolver.object_gp()
+                if S is None:S=ranged_base(A)
                 literal_section=section_name(obj,sym['section'])
                 width={'.lit4':4,'.lit8':8}.get(literal_section)
                 if width is None:raise RelocationError('LITERAL symbol is not in .lit4/.lit8')
@@ -417,6 +645,7 @@ def relocate_function(ref,obj,target,candidate,object_name,bindings=None):
                     if not 0<=sym['value']+A<obj.sections[sym['section']][5]:
                         raise RelocationError('local GPREL16 addend outside its object section with %s input GP 0x%x'
                                               %('nonzero' if input_gp else 'zero',input_gp))
+            if S is None:S=ranged_base(A)
             V=S+A-resolver.gp()
             if not -0x8000<=V<=0x7fff:raise RelocationError(NAMES[typ]+' result outside signed 16-bit range')
             patched=(word&0xffff0000)|(V&0xffff)

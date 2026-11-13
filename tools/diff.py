@@ -186,32 +186,48 @@ def best_effort_patch(ref, obj, target, candidate, name, bindings, rows, relocat
                 raise mips_reloc.RelocationError('relocation outside function words')
             if row['rela']:
                 raise mips_reloc.RelocationError('RELA relocations are not supported')
-            S, source = resolver.resolve(sym)
-            entry['binding'] = source
             word = struct.unpack_from('<I', data, off)[0]
+            # Addend first: a section_ranges symbol binds through the range of
+            # its target D = st_value + A (mips_reloc.Resolver.resolve_at).
             if typ == 4:
-                V = S + ((word & 0x03ffffff) << 2)
-                patched = (word & 0xfc000000) | ((V >> 2) & 0x03ffffff)
+                A = (word & 0x03ffffff) << 2
             elif typ == 5:
                 if row['low_offset'] is None:
                     raise mips_reloc.RelocationError('unpaired HI16 relocation')
                 lw = struct.unpack_from('<I', section_data, row['low_offset'])[0]
-                V = S + mips_reloc.signed32(((word & 0xffff) << 16) + mips_reloc.signed16(lw))
-                patched = (word & 0xffff0000) | (((V + 0x8000) >> 16) & 0xffff)
-            elif typ == 6:
-                V = S + mips_reloc.signed16(word)
-                patched = (word & 0xffff0000) | (V & 0xffff)
+                A = mips_reloc.signed32(((word & 0xffff) << 16) + mips_reloc.signed16(lw))
             elif typ == 2:
-                V = S + mips_reloc.signed32(word)
-                patched = V & 0xffffffff
-            elif typ in (7, 8):
+                A = mips_reloc.signed32(word)
+            elif typ in (6, 7, 8):
                 A = mips_reloc.signed16(word)
                 if typ == 8:
                     A += resolver.object_gp()
-                V = S + A - resolver.gp()
-                patched = (word & 0xffff0000) | (V & 0xffff)
             else:
                 raise mips_reloc.RelocationError('unsupported MIPS relocation type %d' % typ)
+            if resolver.ranged(sym):
+                if typ == 4:
+                    raise mips_reloc.RelocationError('R_MIPS_26 into a section_ranges data section')
+                local_gp = resolver.object_gp() if typ == 7 and sym['bind'] == 0 else 0
+                S, source = resolver.resolve_at(sym, A + local_gp)
+                A += local_gp
+            else:
+                S, source = resolver.resolve(sym)
+            entry['binding'] = source
+            if typ == 4:
+                V = S + A
+                patched = (word & 0xfc000000) | ((V >> 2) & 0x03ffffff)
+            elif typ == 5:
+                V = S + A
+                patched = (word & 0xffff0000) | (((V + 0x8000) >> 16) & 0xffff)
+            elif typ == 6:
+                V = S + A
+                patched = (word & 0xffff0000) | (V & 0xffff)
+            elif typ == 2:
+                V = S + A
+                patched = V & 0xffffffff
+            else:
+                V = S + A - resolver.gp()
+                patched = (word & 0xffff0000) | (V & 0xffff)
             struct.pack_into('<I', data, off, patched & 0xffffffff)
             entry['resolved'] = hex(V & 0xffffffff)
         except (ValueError, struct.error) as exc:
