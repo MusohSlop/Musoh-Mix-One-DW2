@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 70
+ "score": 13,
+ "blocker": "difficulty local: ours copies it a2->a1 for the call (orig loads straight into a1); GameMain delay slot gets a0=0 (orig nop)"
 }

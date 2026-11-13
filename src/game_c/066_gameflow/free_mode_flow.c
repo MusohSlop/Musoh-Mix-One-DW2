@@ -29,9 +29,10 @@ int free_mode_flow(void)
     int result = 0;
     int next;
 
-    maindata.difficulty = gstatus.difficulty;
+    int difficulty = gstatus.difficulty;
+    maindata.difficulty = difficulty;
     maindata.flag3e93 = 0;
-    init_start_player_data(maindata.player, gstatus.difficulty);
+    init_start_player_data(maindata.player, difficulty);
     army_rand_set();
     gGameMode = 0;
     if (STGTL_Main(maindata.stage)) {
@@ -55,9 +56,7 @@ int free_mode_flow(void)
                         maindata.sec = secs % 60;
                         maindata.min = secs / 60 % 60;
                         score = maindata.score + maindata.score_add;
-                        if (score > 99999)
-                            score = 99999;
-                        maindata.score = score;
+                        maindata.score = score > 99999 ? 99999 : score;
                         next = g_StageClear(3) ? 2 : 1;
                     }
                 }
