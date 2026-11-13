@@ -94,7 +94,8 @@ void STGTL_MoveDraw(int t)
         r[3] = d->y + d->height;
     } else {
         a = 0;
-        r[0] = r[1] = r[2] = r[3] = 0;
+        r[0] = r[1] = 0;
+        r[2] = r[3] = 0;
     }
     STGTL_SetXY(spr, r, 0xffff, a);
 
@@ -123,7 +124,8 @@ void STGTL_MoveDraw(int t)
         r[3] = d->y + delta + d->height;
     } else {
         a = 0;
-        r[0] = r[1] = r[2] = r[3] = 0;
+        r[0] = r[1] = 0;
+        r[2] = r[3] = 0;
     }
     STGTL_SetXY(spr, r, 0xffff, a);
 
