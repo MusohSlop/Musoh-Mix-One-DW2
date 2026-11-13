@@ -50,8 +50,8 @@ public:
     void Apply(CVector3N &v)
     {
         SDegree *d = data;
-        CVector *f = v.data;
-        for (unsigned int k = 0; k < (unsigned int)count; k++, f++, d++) {
+        for (unsigned int k = 0; k < (unsigned int)count; k++, d++) {
+            CVector *f = &v[k];
             switch (d->freedom) {
             case 0:
                 f->x = f->y = f->z = 0.0f;
