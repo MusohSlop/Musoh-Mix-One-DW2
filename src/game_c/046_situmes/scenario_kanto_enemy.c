@@ -45,7 +45,8 @@ void scenario_kanto_enemy(void)
         leader = &group_info[1][18];
         if (!check_dead_for_leader(leader) && !check_dead_for_leader(&group_info[0][12])
             && !check_dead_for_leader(&group_info[0][13])) {
-            group = &group_info[0][0];
+            SituGroupInfo *group = &group_info[0][0];
+
             for (i = 0; i < 255; i++, group++) {
                 if (!group->hidden && (group->data->parent == 12 || group->data->parent == 13)) {
                     dx = leader->x - group->x;
