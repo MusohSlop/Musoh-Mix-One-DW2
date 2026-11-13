@@ -101,7 +101,7 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
   }else battle_algo_unit_range1(group,u,target);
  }else{
   int timer=u->timer-8;int special;
-  u->control|=0x14000;u->timer=timer<0?0:timer;if(!u->special||u->weapon!=6)special=0;else special=1;
+  u->timer=timer<0?0:timer;u->control|=0x14000;if(!u->special||u->weapon!=6)special=0;else special=1;
   if(u->motionId<128){
    u->flags|=0x80;shift_move_90_same_dir(u);
    if(!u->timer){
