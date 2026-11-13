@@ -15,7 +15,6 @@
   "0x2bd750"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 431,
- "blocker": "m2c draft: 64-bit GS constants fixed (were 32-bit overflows); store order / register setup of the GIF tag words still differ"
+ "state": "exact",
+ "score": 0
 }
