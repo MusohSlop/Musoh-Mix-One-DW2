@@ -15,7 +15,7 @@
   "0x2657f8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 17,
- "blocker": "regalloc: message id temp gets a1/v1 where original uses t0 at the 18/19, 35+, 20+ sites (name param copied after the rank check in original)"
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g3c: one id local for the message ids after the first; up-counting rivals loop"
 }
