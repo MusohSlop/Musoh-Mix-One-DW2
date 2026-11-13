@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 177,
- "blocker": "draft from legacy slot_D221.c; not yet iterated"
+ "score": 164,
+ "blocker": "draft from legacy slot_D221.c; not yet iterated",
+ "note": "wave6/big7e: pointer-decrement clears in clear_data220 (original reduces the inner givs to *p-- loops): 177 -> 164. Left: original keeps the outer g_aPadData[i] giv unreduced (mult i*34 per iteration, i+1 early); ours reduces it and eliminates the biv."
 }

@@ -5,11 +5,11 @@ extern struct Data220 g_aPadData[2];
 extern struct Work220 g_aPadWorkData[2];
 extern int g_bSoftReset;
 static __inline__ void clear_data220(struct Data220*d){
- int k;
+ int k;unsigned char *p;
  d->held=0;d->pressed=0;d->repeated=0;d->analogHeld=0;d->analogPressed=0;d->analogRepeated=0;
- for(k=7;k>=0;k--)d->analog[k]=0;
- for(k=3;k>=0;k--)d->extra[k]=127;
- for(k=11;k>=0;k--)d->pressure[k]=0;
+ p=&d->analog[7];for(k=7;k>=0;k--)*p--=0;
+ p=&d->extra[3];for(k=3;k>=0;k--)*p--=127;
+ p=&d->pressure[11];for(k=11;k>=0;k--)*p--=0;
 }
 static __inline__ void clear_work220(struct Work220*w){
  unsigned j;

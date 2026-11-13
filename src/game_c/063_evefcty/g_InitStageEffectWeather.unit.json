@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 162
+ "score": 98,
+ "note": "wave6/big7e: view pointer formed after GetViewPos, update/alpha/draw store order, A+D array with blend written first: 162 -> 98."
 }
