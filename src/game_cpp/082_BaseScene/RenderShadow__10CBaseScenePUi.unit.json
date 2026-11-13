@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2c81d8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big2c: written from the asm; Engine/End packet inlines as in 123_Scene07"
+}
