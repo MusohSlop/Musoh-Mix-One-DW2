@@ -15,8 +15,12 @@ struct SNodeData {
 };
 struct SSkeletonObj { CMatrix matrix; char pad40[0x40]; SNodeData *node; char pad84[0xc]; };
 struct SModelHeaderB { char pad0[0xc]; unsigned char fixed; char pad0d[3]; int node_count; };
+typedef unsigned int UI80 __attribute__((mode(TI)));
+/* header and the raw model block share the first word (Create(UI80 *data, int) keeps the block there): the
+   original's header load never moves above the float stores of the translate copy while self->model does,
+   i.e. the header member is read through a union (alias set 0). */
 struct CModelDataB {
-    SModelHeaderB *header; int pad4; SSkeletonObj *skeleton;
+    union { SModelHeaderB *header; UI80 *data; }; int pad4; SSkeletonObj *skeleton;
     int GetNodeCount() { return header->node_count; }
     SSkeletonObj *GetSkeleton(int i) { return &skeleton[i]; }
 };
