@@ -49,9 +49,9 @@ void init_comalgo(void){
    if(d->leader==i){g->army=army;init_army_data(side,army,i);army++;}
   }
  }
- maindata.army[0][11].leader=maindata.playerIndex;
- for(i=0;i<200;i++){maindata.army[0][11].modes[i]=0;maindata.army[0][11].members[i]=0;}
- maindata.army[0][11].initial=360000;maindata.army[0][11].unknown=0;
+ {Army*a;int k;maindata.army[0][11].leader=maindata.playerIndex;a=&maindata.army[0][11];
+ for(k=0;k<200;k++){a->modes[k]=0;a->members[k]=0;}
+ a->initial=360000;a->unknown=0;}
  g=&group_info[0][0];
  for(side=0;side<2;side++)for(i=254;i>=0;i--,g++){
   Group*leader=&group_info[side][g->def->leader];
