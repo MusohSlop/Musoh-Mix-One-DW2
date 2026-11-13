@@ -9,6 +9,15 @@ static __inline__ float wrap_angle(float a)
     return a;
 }
 
+#define WRAP_ANGLE(result, value)              \
+    if ((value) > 3.1415927f)                  \
+        result = (value) - 6.2831855f;         \
+    else {                                     \
+        result = (value);                      \
+        if (result <= -3.1415927f)             \
+            result += 6.2831855f;              \
+    }
+
 void run_frame0(Frame *f)
 {
     float blend, add;
@@ -69,18 +78,27 @@ void run_frame0(Frame *f)
             add = 3.1415927f;
         else if (f->entry->flags & 0x8000)
             add = -1.5707964f;
-        else {
+        else if (f->entry->flags & 0x10000)
+            add = 1.5707964f;
+        else
             add = 0.0f;
-            if (f->entry->flags & 0x10000)
-                add = 1.5707964f;
-        }
         f->angle = fmodf(f->angle + add, 6.2831855f);
         if (f->active) {
             RideInfo *ride = f->ride;
 
             if (ride->locked == 0) {
-                ride->horse->angle = wrap_angle(ride->horse->angle - add);
-                ride->horse->head_angle = wrap_angle(ride->horse->head_angle + add);
+                {
+                    float t = ride->horse->angle - add, r;
+
+                    WRAP_ANGLE(r, t);
+                    ride->horse->angle = r;
+                }
+                {
+                    float t = ride->horse->head_angle + add, r;
+
+                    WRAP_ANGLE(r, t);
+                    ride->horse->head_angle = r;
+                }
             }
             if (blend < 0.0f)
                 set_interpolate_motion(f->motion_set, ride, 0, 42, f->entry->flags & 0x4000);
