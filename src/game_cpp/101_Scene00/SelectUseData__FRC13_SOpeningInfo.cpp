@@ -373,8 +373,8 @@ void SelectUseData(const _SOpeningInfo &info)
             bUseMotion[243] = 1;
             break;
         case 12:
-            bUseMotion[231] = 1;
             bUseMotion[244] = 1;
+            bUseMotion[231] = 1;
             break;
         case 13:
             bUseMotion[245] = 1;
@@ -395,8 +395,8 @@ void SelectUseData(const _SOpeningInfo &info)
             bUseMotion[260] = 1;
             break;
         case 21:
-            bUseMotion[231] = 1;
             bUseMotion[251] = 1;
+            bUseMotion[231] = 1;
             break;
         case 25:
             bUseMotion[252] = 1;
@@ -404,8 +404,8 @@ void SelectUseData(const _SOpeningInfo &info)
             bUseMotion[260] = 1;
             break;
         case 26:
-            bUseMotion[231] = 1;
             bUseMotion[253] = 1;
+            bUseMotion[231] = 1;
             break;
         default:
             switch (GetWeaponID(info.extra[i], 9)) {
@@ -418,12 +418,12 @@ void SelectUseData(const _SOpeningInfo &info)
                 bUseMotion[258] = 1;
                 break;
             case 46:
-                bUseMotion[231] = 1;
                 bUseMotion[256] = 1;
+                bUseMotion[231] = 1;
                 break;
             default:
-                bUseMotion[231] = 1;
                 bUseMotion[257] = 1;
+                bUseMotion[231] = 1;
                 break;
             }
             break;
@@ -438,21 +438,22 @@ void SelectUseData(const _SOpeningInfo &info)
         bUseMotion[317] = 1;
     } else {
         switch (GetWeaponType(info.boss[0], 10)) {
-        case 3:
-            if (info.boss[0] == 4 || info.boss[0] == 20)
-                bUseMotion[312] = 1;
-            else
-                bUseMotion[311] = 1;
-            bUseMotion[315] = 1;
-            bUseMotion[316] = 1;
-            break;
-        default:
+        case 0:
+        case 1:
             bUseMotion[262] = 1;
             bUseMotion[263] = 1;
             break;
         case 2:
             bUseMotion[309] = 1;
             bUseMotion[314] = 1;
+            break;
+        case 3:
+            if (info.boss[0] == 4 || info.boss[0] == 20)
+                bUseMotion[312] = 1;
+            else
+                bUseMotion[311] = 1;
+            bUseMotion[316] = 1;
+            bUseMotion[315] = 1;
             break;
         }
     }
@@ -461,21 +462,22 @@ void SelectUseData(const _SOpeningInfo &info)
         bUseMotion[317] = 1;
     } else {
         switch (GetWeaponType(info.boss[1], 10)) {
-        case 3:
-            if (info.boss[1] == 4 || info.boss[1] == 20)
-                bUseMotion[312] = 1;
-            else
-                bUseMotion[311] = 1;
-            bUseMotion[315] = 1;
-            bUseMotion[316] = 1;
-            break;
-        default:
+        case 0:
+        case 1:
             bUseMotion[265] = 1;
             bUseMotion[266] = 1;
             break;
         case 2:
             bUseMotion[310] = 1;
             bUseMotion[314] = 1;
+            break;
+        case 3:
+            if (info.boss[1] == 4 || info.boss[1] == 20)
+                bUseMotion[312] = 1;
+            else
+                bUseMotion[311] = 1;
+            bUseMotion[316] = 1;
+            bUseMotion[315] = 1;
             break;
         }
     }

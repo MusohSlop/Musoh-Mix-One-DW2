@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 160,
+ "score": 25,
  "blocker": "rewrite in progress: orig hoists the ids[] loads above the bUseMotion/bUseTexture clear loops; register/stack layout diffs"
 }
