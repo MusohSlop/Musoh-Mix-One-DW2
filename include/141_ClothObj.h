@@ -38,6 +38,7 @@ public:
     void Inverse();
     operator FMATRIX4 &();
     CMatrix &operator*=(const CMatrix &src);
+    CMatrix &operator=(CMatrix &src) { sceVu0CopyMatrix(m, src); return *this; }
 };
 
 class CVector3N {
