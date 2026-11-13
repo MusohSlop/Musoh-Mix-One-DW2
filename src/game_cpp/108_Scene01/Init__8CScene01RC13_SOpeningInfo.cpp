@@ -21,7 +21,7 @@ extern "C" void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int,voi
 #define MDL(n) _13CSceneManager$m_modelArray[n]
 static __inline__ Actor01*Shown(Actor01*r){if(!r->visible)r=0;return r;}
 static __inline__ bool IsSmall(Human01*a){return a->model->data->bones<33;}
-static __inline__ void HideL(Human01*owner){Actor01*w=&owner->weapon[1];w->Visible(false);w->SetActive(false);}
+static __inline__ void HideL(Human01*owner){Actor01*w=&owner->weapon[1];w->SetActive(false);w->Visible(false);}
 static __inline__ void AttachR(Human01*owner,ModelData01*model,MotionData01*motion,int bone){
  if(model){Actor01*w=&owner->weapon[0];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
  else{Actor01*w=&owner->weapon[0];w->SetActive(false);w->Visible(false);w->Detach();}
@@ -35,7 +35,7 @@ static __inline__ void Single(Human01*a,ModelData01*model,MotionData01*motion){
 }
 static __inline__ void Left(Human01*a,ModelData01*model,MotionData01*motion){
  int bone=IsSmall(a)?16:23;
- Actor01*r=&a->weapon[0];r->Detach();r->SetActive(false);r->Visible(false);
+ Actor01*r=&a->weapon[0];r->Detach();r->Visible(false);r->SetActive(false);
  AttachL(a,model,motion,bone);
 }
 static __inline__ void Dual(Human01*a,ModelData01*mr,ModelData01*ml,MotionData01*wr,MotionData01*wl){
