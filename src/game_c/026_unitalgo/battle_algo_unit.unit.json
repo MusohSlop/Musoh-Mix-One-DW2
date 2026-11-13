@@ -15,8 +15,7 @@
   "0x235998"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 2,
- "note": "legacy draft from battle_unit_special.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated",
- "blocker": "register-only: range==3 special test loads u->special into v1 (original v0) after move_to_target_org"
+ "state": "exact",
+ "score": 0,
+ "note": "legacy draft from battle_unit_special.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated"
 }

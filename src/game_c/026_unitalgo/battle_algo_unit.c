@@ -5,8 +5,8 @@ typedef struct Unit {
  B pad0[20];B special,pad15,kind,weapon;B pad18[8];B range,flags,pad22,skill,attack;B pad25[13];H timer;B pad34[8];float distance,desiredAngle;B pad44[8];B moveMode,pad4d[3];float frame;B pad54[32];U*motionFlags;B pad78[20];short motionId;B pad8e[6];float angle;B pad98[264];Vec position;B pad1b0[52];U control;B pad1e8[4];short dx,dz;B pad1f0[16];short guardTimer;B tail[78];
 } Unit;
 extern H available_flag[2][8];
-extern void set_now_range(Unit*),battle_algo_unit_renkei(void*,Unit*,Unit*),battle_algo_unit_range_over(void*,Unit*,Unit*),shift_move_90_same_dir(Unit*),battle_algo_unit_range1_attack(void*,Unit*,Unit*),battle_algo_unit_range1(void*,Unit*,Unit*);
-extern int get_direction(float*,Vec*,Vec*),fptosi(float),check_obstacle_unit(Unit*,void*,Vec*),move_to_target_org(Unit*,Vec*,int),check_battle_guard(void*,Unit*,Unit*),rand(void);
+extern void move_to_target_org(Unit*,Vec*,int),set_now_range(Unit*),battle_algo_unit_renkei(void*,Unit*,Unit*),battle_algo_unit_range_over(void*,Unit*,Unit*),shift_move_90_same_dir(Unit*),battle_algo_unit_range1_attack(void*,Unit*,Unit*),battle_algo_unit_range1(void*,Unit*,Unit*);
+extern int get_direction(float*,Vec*,Vec*),fptosi(float),check_obstacle_unit(Unit*,void*,Vec*),check_battle_guard(void*,Unit*,Unit*),rand(void);
 static __inline__ float AngleAbs(float angle){
  if(angle>3.1415927410125732f)angle-=6.2831854820251465f;
  else if(angle<=-3.1415927410125732f)angle+=6.2831854820251465f;
