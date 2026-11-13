@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a",
   "--language",
@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1564,
+ "score": 1558,
  "blocker": "draft from legacy slot_D524.cpp; .lit4 binding added; store order of inlined Set() and literal order differ"
 }
