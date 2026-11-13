@@ -103,11 +103,12 @@ void set_charsel(void)
  KWindowPutType(2);g_kWindowCol(15,15);
  g_set_font_moji(CB(0x3830),chara_name[chara],0xd0,0x16c,0x48,0x18,1);
  KWindowPutType(0);
- if(CI(0x7abc)==0)for(k=5,p0=pk+0xb80;k>=0;k--,p0+=0x50){U64(p0,0x38)=0x100000000ULL;U64(p0,0x28)=0x100000000ULL;U64(p0,0x18)=0x100000000ULL;U64(p0,0x8)=0x100000000ULL;}
+ if(CI(0x7abc)==0){for(k=5,p0=pk+0xb80;k>=0;k--,p0+=0x50){U64(p0,0x38)=0x100000000ULL;U64(p0,0x28)=0x100000000ULL;U64(p0,0x18)=0x100000000ULL;U64(p0,0x8)=0x100000000ULL;}return;}
  KWindowPutType(2);g_kWindowCol(15,15);
  g_set_font_moji(CB(0x3830),D_003bc1c8,0x12a,0x122,0x2c,0x16,1);
- if(maindata.stage!=6)stage=maindata.scenario;else stage=(unsigned char)ssel_buff->current;
- if(chara!=15||CI(0x7ac0)==1)g_set_font_moji(CB(0x3830),g_stage_name(0,stage,chara==15?16:chara,0),0xc6,0x11e,0x60,0x1c,1);
+ if(maindata.stage!=6)stage=maindata.scenario;else stage=ssel_buff->current;
+ if(chara==15&&CI(0x7ac0)==1)g_set_font_moji(CB(0x3830),g_stage_name(0,stage,16,0),0xc6,0x11e,0x60,0x1c,1);
+ else g_set_font_moji(CB(0x3830),g_stage_name(0,stage,chara,0),0xc6,0x11e,0x60,0x1c,1);
  g_set_font_moji(CB(0x3830),g_stage_name(1,stage,chara,0),0x166,0x11e,0x60,0x1c,1);
  KWindowPutType(0);
  for(k=1,p0=pk+0xb80;k>=0;k--,p0+=0x50){U64(p0,0x8)=0x180600000ULL;U64(p0,0x18)=0x180600000ULL;U64(p0,0x28)=0x180300000ULL;U64(p0,0x38)=0x180300000ULL;}
