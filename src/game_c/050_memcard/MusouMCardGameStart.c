@@ -11,7 +11,8 @@ static __inline__ int FreeTrue(void)
 void MusouMCardGameStart(void)
 {
     int retry;
-    do {
+    retry = 1;
+    while (retry) {
         MusouMCardGameStartInit();
         while (Mc2Data.state < 81) {
             if (mmc_func00[Mc2Data.state / 3]) {
@@ -43,5 +44,5 @@ void MusouMCardGameStart(void)
                 card->work = 0;
             }
         }
-    } while (retry);
+    }
 }

@@ -15,6 +15,7 @@
   "0x28c3b8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 20
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g7b: retry=1; while(retry) outer loop (loop.c hoists the Mc2Data high part into two regs as original)"
 }
