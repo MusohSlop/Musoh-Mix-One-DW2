@@ -37,15 +37,7 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
  float delta;int timer;
  set_now_range(u);delta=u->desiredAngle-u->angle;
  if(*u->motionFlags&0x20){
-  {if(u->motionId<128){Vec *ownPosition=&u->position,*faceTarget=&target->position;float faceAngle;u->control|=0x4000;
- if(!get_direction(&faceAngle,ownPosition,faceTarget)){u->flags|=0x80;u->desiredAngle=faceAngle;}
- {Vec *moveTarget=faceTarget;float angle;
- if(get_direction(&angle,ownPosition,moveTarget))angle=0.0f;
- else{angle-=u->angle;angle=WrappedAbs(angle);}
- if(angle<1.5707963705062866f||!(*u->motionFlags&0x80)){
- u->dx=fptosi(moveTarget->x-u->position.x);u->dz=fptosi(moveTarget->z-u->position.z);
- }}
- }}
+  FaceAndMove(u,&target->position);
   if(u->motionId==12&&u->frame>=0.0f)u->control|=0x401;
   return;
  }
