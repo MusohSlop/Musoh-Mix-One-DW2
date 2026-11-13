@@ -15,7 +15,7 @@
   "0x3275b0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 32,
- "blocker": "alias sets/scheduling around _search_svdata (32 after the u_int RpcRendPkt words; was 60)"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6 LE: RpcRendPkt words u_int, server void * (alias set of sd->buff keeps the buff load after the server store); pkt_addr stored before client"
 }

@@ -90,7 +90,7 @@ typedef struct {                    /* packet words are plain u_int (alias sets:
     unsigned int rpc_id;
     unsigned int client;            /* 0x1c: sceSifClientData * */
     unsigned int cid;               /* 0x20 */
-    sceSifServeData *server;        /* 0x24 */
+    void *server;                   /* 0x24: sceSifServeData * */
     void *buff;                     /* 0x28 */
     void *cbuff;                    /* 0x2c */
 } RpcRendPkt;
