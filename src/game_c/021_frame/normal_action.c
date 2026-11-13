@@ -55,10 +55,10 @@ int normal_action(FrameUnit *u)
 
         ee_vu0_sincos(f->move_angle, &ms, &mc);
         ee_vu0_sincos(f->input_direction, &is, &ic);
-        z = f->move_speed * mc + ic * 0.2f;
         x = f->move_speed * ms + is * 0.2f;
-        v[2] = z;
+        z = f->move_speed * mc + ic * 0.2f;
         v[0] = x;
+        v[2] = z;
         f->move_angle = ee_vu0_atan2(x, z);
         d = x * x + z * z;
         f->move_speed = (ee_vu0_sqrt(d) < 12.0f) ? ee_vu0_sqrt(d) : 12.0f;
