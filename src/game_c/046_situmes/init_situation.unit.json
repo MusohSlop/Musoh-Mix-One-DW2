@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2636b0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 5,
+ "blocker": "maindata+0x3e8c store: original keeps %lo(maindata) in the base register and offset 16012 in the sw (unfolded address)"
+}

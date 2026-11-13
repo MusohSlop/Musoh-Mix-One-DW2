@@ -46,11 +46,13 @@ extern unsigned char unit_data_table[256][7];
 typedef struct SituPoint { float x, z; } SituPoint;
 
 typedef struct SituData {
-    unsigned char pad0[2];
+    unsigned char state;            /* 0x000 */
+    unsigned char pad1;
     unsigned char event;            /* 0x002 */
     unsigned char pad3;
     int show;                       /* 0x004: frames the current message stays up */
-    unsigned char pad8[5];
+    int interval;                   /* 0x008 */
+    unsigned char active;           /* 0x00c */
     unsigned char count;            /* 0x00d: queued messages */
     short id[32];                   /* 0x00e */
     unsigned char kind[32];         /* 0x04e */
