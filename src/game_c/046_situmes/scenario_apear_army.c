@@ -7,10 +7,10 @@ void scenario_apear_army(int side, int army, int appear)
     int mask;
     int i;
 
-    if (group_info[side][(maindata.army[side] + army)->leader].data->appear == appear)
-        (maindata.army[side] + army)->appeared = maindata.time;
-    mask = side == 0 ? 16 : 32;
+    if (group_info[side][(maindata.army[0] + army + side * 12)->leader].data->appear == appear)
+        (maindata.army[0] + army + side * 12)->appeared = maindata.time;
     group = group_info[side];
+    mask = side == 0 ? 16 : 32;
     for (i = 0; i < 255; i++, group++) {
         if (group->army != army)
             continue;

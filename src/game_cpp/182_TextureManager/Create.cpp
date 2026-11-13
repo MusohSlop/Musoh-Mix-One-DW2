@@ -1,132 +1,180 @@
-typedef unsigned long long Q;
-struct THeader {
-    short nmip, cluts, psm, cpsm, width, height;
-    char pad0c[0x30 - 0x0c];
-    union {
-        struct { Q miptbp1, pad38, miptbp2; } r;
-        struct { short tbp[6]; char pad[4]; short bw[6]; } s;
-    } u;
-    char pad48[0x50 - 0x48];
-    int images[1];
+/* TextureManager.cpp: CTexture::Create(u128 *, bool). Rewritten from the asm (wave 6, big3c). */
+typedef unsigned long long u64;
+typedef unsigned int u128 __attribute__((mode(TI)));
+
+struct GsBitbltbuf {
+    u64 SBP : 14, : 2, SBW : 6, : 2, SPSM : 6, : 2, DBP : 14, : 2, DBW : 6, : 2, DPSM : 6, : 2;
 };
-struct TTransfer {
-    Q tag, ad, bitblt, bitblt_id, trxpos, trxpos_id, trxreg, trxreg_id, trxdir, trxdir_id;
-    TTransfer() {
-        tag = 0x1000000000008004ULL; ad = 0xe;
-        bitblt = 0; bitblt_id = 0x50; trxpos = 0; trxpos_id = 0x51;
-        trxreg = 0; trxreg_id = 0x52; trxdir = 0; trxdir_id = 0x53;
+struct GsTex0 {
+    u64 TBP0 : 14, TBW : 6, PSM : 6, TW : 4, TH : 4, TCC : 1, TFX : 2, CBP : 14, CPSM : 4, CSM : 1, CSA : 5, CLD : 3;
+};
+
+/* Image transfer packet: GIF tag + BITBLTBUF/TRXPOS/TRXREG/TRXDIR (80 bytes). */
+struct SLoadPacket {
+    u64 tag, regs;
+    union { u64 d; GsBitbltbuf f; } bitbltbuf;
+    u64 addr_bitbltbuf;
+    u64 trxpos, addr_trxpos;
+    u64 trxreg, addr_trxreg;
+    u64 trxdir, addr_trxdir;
+    SLoadPacket()
+    {
+        tag = 0x1000000000008004ULL;
+        regs = 14;
+        bitbltbuf.d = 0;
+        addr_bitbltbuf = 0x50;
+        trxpos = 0;
+        addr_trxpos = 0x51;
+        trxreg = 0;
+        addr_trxreg = 0x52;
+        trxdir = 0;
+        addr_trxdir = 0x53;
     }
 };
-struct TRegEnv {
-    Q tag, ad, flush, flush_id;
-    Q r[8];
-    TTransfer *transfer, *clut;
-    char tail[8];
+
+struct STexInfo { u64 d[8]; };
+
+/* Per-buffer register environment (112 bytes). */
+struct SRegEnv {
+    u64 tag, regs;
+    u64 texflush, addr_texflush;
+    union {
+        STexInfo info;
+        struct {
+            u64 tex1, addr_tex1;
+            union { u64 d; GsTex0 f; } tex0;
+            u64 addr_tex0;
+            u64 mip1, addr_mip1, mip2, addr_mip2;
+        } r;
+    } u;
+    SLoadPacket *mip;
+    SLoadPacket *clut;
+    char pad[8];
 };
+
+struct THeader {
+    short mipnum;      /* 0: mipmap levels - 1 */
+    short clutnum;              /* 2 */
+    short psm;                  /* 4 */
+    short clutpsm;              /* 6 */
+    short width;                /* 8 */
+    short height;               /* 10 */
+    char pad12[36];
+    union {
+        struct { u64 mip1, pad, mip2; } r;
+        struct { short tbp[6]; short pad[2]; short tbw[6]; } s;
+    } u;                        /* 48 */
+    int offset[1];              /* 80 */
+    short MipNum() { return mipnum + 1; }
+};
+
 struct TTexture {
     THeader *header;
-    char pad[12];
-    TRegEnv env[2];
+    char pad4[12];
+    SRegEnv env[2];
 };
-extern "C" Q *GetTexInfo__8CTexture(TTexture *);
 
-static inline void set_transfer(TTransfer *t, int w, int h, int psm)
+extern "C" STexInfo *GetTexInfo__8CTexture(TTexture *);
+
+static __inline__ int TrxBufWidth(int w)
 {
-    t->trxreg = (Q)w | (Q)h << 32;
-    t->bitblt &= ~(0x3fffULL << 32);
-    t->bitblt = (t->bitblt & ~(0x3fULL << 48)) | ((Q)((w < 65 ? 2 : w / 64) & 0x3f) << 48);
-    t->bitblt = (t->bitblt & ~(0x3fULL << 56)) | ((Q)(psm & 0x3f) << 56);
+    return w < 65 ? 2 : w / 64;
 }
 
-extern "C" int Create__8CTexturePUI80b(TTexture *s, THeader *data, int relocate)
+static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
 {
-    int i, k;
-
-    s->header = data;
-    if (relocate) {
-        for (i = 0; i < (short)(data->nmip + 1) + data->cluts; i++)
-            s->header->images[i] = (int)data + s->header->images[i] * 16;
+    env->tag = 0x1000000000008005ULL;
+    env->regs = 14;
+    env->texflush = 1;
+    env->addr_texflush = 0x3f;
+    env->u.info = *GetTexInfo__8CTexture(s);
+    env->u.r.addr_tex0 = 6;
+    env->u.r.addr_tex1 = 20;
+    if (env->u.r.tex0.f.TBW < 2)
+        env->u.r.tex0.f.TBW = 2;
+    env->mip = new SLoadPacket[s->header->MipNum()];
+    if (!env->mip)
+        return false;
+    for (int i = 0; i < s->header->MipNum(); i++) {
+        SLoadPacket *p = &env->mip[i];
+        THeader *h = s->header;
+        int w = h->width, ht = h->height, psm = h->psm;
+        GsBitbltbuf *bb = &p->bitbltbuf.f;
+        p->trxreg = (u64)w | ((u64)ht << 32);
+        bb->DBP = 0;
+        bb->DBW = TrxBufWidth(w);
+        bb->DPSM = psm;
     }
-    for (i = 0; i < 2; i++) {
-        TRegEnv *env = &s->env[i];
-        Q *info;
-        Q tex1;
-        TTransfer *t;
-        int ok;
-
-        env->tag = 0x1000000000008005ULL;
-        env->ad = 0xe;
-        env->flush = 1;
-        env->flush_id = 0x3f;
-        info = GetTexInfo__8CTexture(s);
-        env->r[0] = info[0];
-        env->r[1] = info[1];
-        tex1 = info[2];
-        env->r[2] = tex1;
-        env->r[3] = info[3];
-        env->r[4] = info[4];
-        env->r[5] = info[5];
-        env->r[6] = info[6];
-        env->r[3] = 6;
-        env->r[7] = info[7];
-        env->r[1] = 0x14;
-        if (((tex1 >> 14) & 0x3f) < 2)
-            env->r[2] = (tex1 & 0xfff03fff) | 0x8000;
-        t = new TTransfer[(unsigned short)s->header->nmip + 1];
-        env->transfer = t;
-        ok = 0;
-        if (t) {
-            for (k = 0; k < (short)((unsigned short)s->header->nmip + 1); k++)
-                set_transfer(&env->transfer[k], s->header->width, s->header->height, s->header->psm);
-            if (s->header->cluts) {
-                t = new TTransfer[s->header->cluts];
-                env->clut = t;
-                if (t) {
-                    for (k = 0; k < s->header->cluts; k++) {
-                        THeader *h = s->header;
-                        TTransfer *c;
-                        if (h->psm == 0x13) {
-                            c = &env->clut[k];
-                            c->trxreg = 16ULL | 16ULL << 32;
-                        } else if (h->psm == 0x14) {
-                            c = &env->clut[k];
-                            c->trxreg = 8ULL | 2ULL << 32;
-                        } else {
-                            continue;
-                        }
-                        c->bitblt = (((c->bitblt & ~(0x3fffULL << 32)) & ~(0x3fULL << 48)) | (2ULL << 48)) & ~(0x3fULL << 56) | (Q)(h->cpsm & 0x3f) << 56;
-                    }
-                    ok = 1;
-                }
-            } else {
-                ok = 1;
+    if (s->header->clutnum) {
+        env->clut = new SLoadPacket[s->header->clutnum];
+        if (!env->clut)
+            return false;
+        for (int i = 0; i < s->header->clutnum; i++) {
+            THeader *h = s->header;
+            if (h->psm == 19) {
+                SLoadPacket *p = &env->clut[i];
+                int psm = h->clutpsm;
+                p->trxreg = (u64)16 | ((u64)16 << 32);
+                p->bitbltbuf.f.DBP = 0;
+                p->bitbltbuf.f.DBW = 2;
+                p->bitbltbuf.f.DPSM = psm;
+            } else if (h->psm == 20) {
+                SLoadPacket *p = &env->clut[i];
+                int psm = h->clutpsm;
+                p->trxreg = (u64)8 | ((u64)2 << 32);
+                p->bitbltbuf.f.DBP = 0;
+                p->bitbltbuf.f.DBW = 2;
+                p->bitbltbuf.f.DPSM = psm;
             }
         }
-        if (!ok)
-            return 0;
+    }
+    return true;
+}
+
+extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
+{
+    int i, j;
+
+    s->header = (THeader *)data;
+    if (relocate) {
+        for (i = 0; i < s->header->MipNum() + s->header->clutnum; i++)
+            s->header->offset[i] = (int)(data + s->header->offset[i]);
+    }
+    for (j = 0; j < 2; j++) {
+        if (!CreateEnv(s, &s->env[j]))
+            return false;
     }
     {
-        THeader *h = s->header;
-        Q t1 = h->u.r.miptbp1, t2 = h->u.r.miptbp2;
-        h->u.s.tbp[0] = t1 & 0x3fff;
-        s->header->u.s.bw[0] = (t1 >> 14) & 0x3f;
-        s->header->u.s.tbp[1] = (t1 >> 20) & 0x3fff;
-        s->header->u.s.bw[1] = (t1 >> 34) & 0x3f;
-        s->header->u.s.tbp[2] = (t1 >> 40) & 0x3fff;
-        s->header->u.s.bw[2] = (t1 >> 54) & 0x3f;
-        s->header->u.s.tbp[3] = t2 & 0x3fff;
-        s->header->u.s.bw[3] = (t2 >> 14) & 0x3f;
-        s->header->u.s.tbp[4] = (t2 >> 20) & 0x3fff;
-        s->header->u.s.bw[4] = (t2 >> 34) & 0x3f;
-        s->header->u.s.tbp[5] = (t2 >> 40) & 0x3fff;
-        s->header->u.s.bw[5] = (t2 >> 54) & 0x3f;
+        u64 m1 = s->header->u.r.mip1, m2 = s->header->u.r.mip2;
+
+        s->header->u.s.tbp[0] = m1 & 0x3fff;
+        s->header->u.s.tbw[0] = (m1 >> 14) & 0x3f;
+        s->header->u.s.tbp[1] = (m1 >> 20) & 0x3fff;
+        s->header->u.s.tbw[1] = (m1 >> 34) & 0x3f;
+        s->header->u.s.tbp[2] = (m1 >> 40) & 0x3fff;
+        s->header->u.s.tbw[2] = (m1 >> 54) & 0x3f;
+        s->header->u.s.tbp[3] = m2 & 0x3fff;
+        s->header->u.s.tbw[3] = (m2 >> 14) & 0x3f;
+        s->header->u.s.tbp[4] = (m2 >> 20) & 0x3fff;
+        s->header->u.s.tbw[4] = (m2 >> 34) & 0x3f;
+        s->header->u.s.tbp[5] = (m2 >> 40) & 0x3fff;
+        s->header->u.s.tbw[5] = (m2 >> 54) & 0x3f;
     }
-    for (k = 0; k < 6; k++)
-        if (s->header->u.s.bw[k] == 1)
-            s->header->u.s.bw[k] = 2;
-    for (i = 0; i < 2; i++)
-        for (k = 0; k < s->header->nmip; k++)
-            set_transfer(&s->env[i].transfer[k + 1], (short)s->header->width >> (k + 1),
-                         (short)s->header->height >> (k + 1), s->header->psm);
-    return 1;
+    for (i = 0; i < 6; i++) {
+        if (s->header->u.s.tbw[i] == 1)
+            s->header->u.s.tbw[i] = 2;
+    }
+    for (int k = 0; k < 2; k++) {
+        for (int m = 0; m < s->header->mipnum; m++) {
+            SLoadPacket *p = s->env[k].mip + m + 1;
+            THeader *h = s->header;
+            int w = h->width >> (m + 1), ht = h->height >> (m + 1), psm = h->psm;
+            GsBitbltbuf *bb = &p->bitbltbuf.f;
+            p->trxreg = (u64)w | ((u64)ht << 32);
+            bb->DBP = 0;
+            bb->DBW = TrxBufWidth(w);
+            bb->DPSM = psm;
+        }
+    }
+    return true;
 }

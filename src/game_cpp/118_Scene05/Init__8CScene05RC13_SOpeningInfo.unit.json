@@ -8,18 +8,17 @@
   "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/118_Scene05/Init__8CScene05RC13_SOpeningInfo.bindings.json",
  "functions": [
   "0x2d7dc8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1073,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 4,
+ "blocker": "InitStage argument load order only (orig a0,a3,a2,a1; ours a2,a3,a0,a1); enum/bool/default-arg/oinfo forms tried"
 }
