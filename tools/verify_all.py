@@ -35,7 +35,7 @@ COMPILE = ROOT / 'tools/ee-gcc/compile.py'
 CHECK = ROOT / 'tools/check.py'
 TOOLCHAIN = ROOT / 'tools/ee-gcc'
 SRC_EXT = {'.c': 'c', '.cpp': 'c++', '.cc': 'c++', '.cxx': 'c++'}
-TIER_RANK = {'exact': 0, 'exact-macro': 1}
+TIER_RANK = {'exact': 0, 'exact-macro': 1, 'exact-asm': 2}
 DIRECTIVE = re.compile(r'^\s*#\s*(include|define|if|ifdef|ifndef|undef|pragma)\b', re.M)
 SDK_INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"\s*$')
 
@@ -354,7 +354,7 @@ def main():
     # a claim that failed in one unit but is exact through another is not a lost function
     lost = [f for f in failures if int(f['address'], 0) not in best]
 
-    states = ('exact', 'exact-macro', 'nonmatching', 'todo')
+    states = ('exact', 'exact-macro', 'exact-asm', 'nonmatching', 'todo')
     def blank():
         d = dict(functions=0, bytes=0)
         for s in states:
@@ -388,6 +388,7 @@ def main():
     for d in list(groups.values()) + [overall, game]:
         d['exact_percent_bytes'] = round(100.0 * d['exact_bytes'] / d['bytes'], 3) if d['bytes'] else 0.0
         d['exact_or_macro_percent_bytes'] = round(100.0 * (d['exact_bytes'] + d['exact_macro_bytes']) / d['bytes'], 3) if d['bytes'] else 0.0
+        d['byte_matched_percent_bytes'] = round(100.0 * (d['exact_bytes'] + d['exact_macro_bytes'] + d['exact_asm_bytes']) / d['bytes'], 3) if d['bytes'] else 0.0
     by_kind = collections.OrderedDict()
     for u in units:
         k = by_kind.setdefault(u['kind'], dict(units=0, units_failed=0, claimed_functions=0, counted_functions=0))
@@ -402,7 +403,7 @@ def main():
         generated_utc=now,
         verification='every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH '
                      'for it from that object; stored checker output is not used. exact-macro = MATCH through '
-                     'include/ee_macros.h, reported separately and never mixed into exact.',
+                     'include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.',
         trees=[str(t.resolve()) for t in (a.tree or [ROOT])],
         units=len(units), units_by_kind=by_kind,
         units_failed=sorted(i for i, r in results.items() if r['error']),
@@ -417,6 +418,7 @@ def main():
     (a.status / 'progress.json').write_text(json.dumps(progress, indent=2) + '\n')
     print(json.dumps(dict(exact_functions=overall['exact_functions'], exact_bytes=overall['exact_bytes'],
                           exact_macro_functions=overall['exact_macro_functions'], exact_macro_bytes=overall['exact_macro_bytes'],
+                          exact_asm_functions=overall['exact_asm_functions'], exact_asm_bytes=overall['exact_asm_bytes'],
                           nonmatching_functions=overall['nonmatching_functions'], failed_claims=len(lost),
                           units=len(units), seconds=progress['seconds'])))
     return 0 if not lost else 1
