@@ -79,9 +79,11 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
             else if (255.0f < fog)
                 vec[3] = 255.0f;
             sceVu0ScaleVector((float *)p, node->v.st, q);
-            sceVu0FTOI0Vector((int *)(p + 4), node->v.color);
-            sceVu0FTOI4Vector((int *)(p + 8), vec);
-            p += 12;
+            p += 4;
+            sceVu0FTOI0Vector((int *)p, node->v.color);
+            p += 4;
+            sceVu0FTOI4Vector((int *)p, vec);
+            p += 4;
         }
     }
     return p;
