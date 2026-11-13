@@ -15,7 +15,6 @@
   "0x301bf0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 103,
- "blocker": "combine folds the chained constant divisions ((i/75)/60 -> /4500, (s/60)/10 -> /600) that the original keeps as separate divs; original also has 8 dead divisor-constant loads (s0-s3 saved) whose source shape is unknown"
+ "state": "exact",
+ "score": 0
 }
