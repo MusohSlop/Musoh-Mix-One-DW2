@@ -1,8 +1,5 @@
 /* init_charsel: build the character select work area (packets, sprites, fog layers).
-   wave6/big5d first draft (m2c + init_stagesel layout).
-   BLOCKER: the VU0 store at 0x295ffc is `lqc2 vf1 ; mfc1 t1 ; qmtc2 t1,vf2 ; vftoi0 vf2,vf2 ; vnop x3 ;
-   vmtir vi1,vf2x ; viadd vi1,vi0,vi1 ; vnop x2 ; vsqi vf1,(vi1++)`, which ee_vu0_store_vumem (vnop x3 in place
-   of viadd + vnop x2) does not model; ee_vu0_store_vumem stands in for it here. */
+   wave6/big5d first draft (m2c + init_stagesel layout). */
 #include "ee_macros.h"
 #include "054_charsel.h"
 typedef unsigned long long u64;
@@ -26,10 +23,29 @@ extern void g_set_GourXYZ(void *, int *, int), g_init_SpriTex(void *, int);
 extern void g_init_GourTex(void *, int), g_set_GourtXYZ(void *, int *, int), g_set_GourtUV(void *, int *);
 extern void g_SelLR_init(void *, void *, short *, int, int), g_init_font_moji(void *);
 
+static __inline__ void cs_set_vu_col(void)
+{
+    float col[4] __attribute__((aligned(16)));
+    memset(col, 0, 16);
+    col[2] = 255.0f;
+    ee_vu0_store_vumem_viadd(col, 1054.0f);
+}
+
+static __inline__ void cs_set_fog_xyuv(void *p, short *xy, short *uv)
+{
+    int vec[4] __attribute__((aligned(16)));
+    g_ivector_SetInitData(vec, xy, gResV_div);
+    g_ivector_ADD_gScreen(vec);
+    g_ivector_SLL_4(vec);
+    g_set_SprtXYZ(p, vec, 0);
+    g_ivector_SetInitData(vec, uv, 1);
+    g_ivector_SLL_4(vec);
+    g_set_SprtUV(p, vec);
+}
+
 void init_charsel(void)
 {
     u64 fog[3];
-    float col[4] __attribute__((aligned(16)));
     u64 tim;
     void *file;
     int i, j, k, f;
@@ -54,9 +70,7 @@ void init_charsel(void)
         free(file);
     }
     InitSelectCharaModels();
-    memset(col, 0, 16);
-    col[2] = 255.0f;
-    ee_vu0_store_vumem(col, 1054.0f);
+    cs_set_vu_col();
     for (f = 0; f < 2; f++) {
         g_set_DefMenuEnv(CB(f * 0x90 + 0x30));
         g_make_moji_vifgt(CB(f * 0x510 + 0x150), 2, 0x10, 0x14, "CHARACTER", 9, 0x51);
@@ -126,13 +140,7 @@ void init_charsel(void)
             for (k = 0; k < 4; k++, p += 0x40, d += 4) {
                 init_spritex(p, fog[i], 1);
                 U64(p, 0) = (U64(p, 0) & 0xfff8001fffffffffULL) | (*(u64 *)((char *)gulClutData + 0x2560) >> 6 << 37);
-                g_ivector_SetInitData((int *)col, d, gResV_div);
-                g_ivector_ADD_gScreen((int *)col);
-                g_ivector_SLL_4((int *)col);
-                g_set_SprtXYZ(p, (int *)col, 0);
-                g_ivector_SetInitData((int *)col, ss_init_fogdata1 + i * 4, 1);
-                g_ivector_SLL_4((int *)col);
-                g_set_SprtUV(p, (int *)col);
+                cs_set_fog_xyuv(p, d, ss_init_fogdata1 + i * 4);
                 U64(p, 0x10) = ((u64)(*alpha & 0x3f) << 24) | 0x100707070ULL;
             }
         }

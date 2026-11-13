@@ -86,16 +86,16 @@ static __inline__ void still_init_packet(StillPacket *packet)
 
 static __inline__ void still_uv(StillBody *p, int width, int height)
 {
-    width <<= 4;
-    height <<= 4;
+    int u = width << 4, v = height << 4;
+
     p->vertex[0].u = 0;
     p->vertex[0].v = 0;
-    p->vertex[1].u = width;
+    p->vertex[1].u = u;
     p->vertex[1].v = 0;
     p->vertex[2].u = 0;
-    p->vertex[2].v = height;
-    p->vertex[3].u = width;
-    p->vertex[3].v = height;
+    p->vertex[2].v = v;
+    p->vertex[3].u = u;
+    p->vertex[3].v = v;
 }
 
 static __inline__ void still_color(StillBody *p, u64 color)
@@ -114,13 +114,16 @@ static __inline__ void still_coordinates(StillBody *p, int x, int y, int width, 
     y <<= 4;
     p->vertex[0].x = x;
     p->vertex[0].y = y;
+    p->vertex[0].z = 65535;
     p->vertex[1].x = x1;
     p->vertex[1].y = y;
+    p->vertex[1].z = 65535;
     p->vertex[2].x = x;
     p->vertex[2].y = y1;
+    p->vertex[2].z = 65535;
     p->vertex[3].x = x1;
     p->vertex[3].y = y1;
-    p->vertex[0].z = p->vertex[1].z = p->vertex[2].z = p->vertex[3].z = 65535;
+    p->vertex[3].z = 65535;
 }
 
 extern char *strcat(char *, const char *);

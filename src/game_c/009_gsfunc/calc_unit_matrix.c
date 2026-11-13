@@ -1,8 +1,5 @@
 /* calc_unit_matrix: per-frame unit motion, coordinate matrices, wall collision and ground height.
-   wave6/big5d first draft (hand-written from the disassembly).
-   BLOCKER: the original's position transform (0x211510) is lqc2 vf1..vf4 (matrix), lqc2 vf8 (vector),
-   vmulax/vmadday/vmaddaz/vmaddw vf12 with vf1..vf4, vnop x3, sqc2 vf12 -- a VU0 sequence that
-   ee_macros.h does not model; ee_vu0_apply_matrix (vf4..vf7, no vnop) stands in for it here. */
+   wave6/big5d first draft (hand-written from the disassembly). */
 #include "ee_macros.h"
 
 #define CU_FRAME (*(int *)0x70003ffc)
@@ -151,7 +148,7 @@ void calc_unit_matrix(void)
             CuMotion *m = d->motion;
             CuCoord *c = d->coords;
             float (*a)[4], (*b)[4];
-            ee_vu0_apply_matrix(m->pos, m->coord.matrix, c->matrix[3]);
+            ee_vu0_apply_matrix_trans(m->pos, m->coord.matrix, c->matrix);
             if (d->mounted == 1) {
                 a = c[16].workm[CU_FRAME];
                 b = c[7].workm[CU_FRAME];

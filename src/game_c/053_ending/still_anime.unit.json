@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 96,
- "note": "wave5/g5: SCE_GS_SET_RGBAQ colour, chained vertex stores, no anim/p locals: 96-460."
+ "score": 47,
+ "note": "wave5/g5: SCE_GS_SET_RGBAQ colour, chained vertex stores, no anim/p locals: 96-460.",
+ "blocker": "w6/big5e: t (anim->time) allocated to v1 where the original keeps it in a3 (Kajyuu 4th arg); dli 0xffff/z-store scheduling in still_coordinates"
 }

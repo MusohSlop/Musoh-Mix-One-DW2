@@ -32,11 +32,11 @@ void init_comalgo(void){
    MakePoint(position[0],position[1],point);
    InitializeGroup(g,side,i,(float)d->x*100.0f,(float)d->z*100.0f);
    base_field_calc(g,&g->x);
-   g->oldDest[0]=g->dest[0];g->oldDest[1]=g->dest[1];g->from[0]=g->dest[0];g->from[1]=g->dest[1];
+   g->from[0]=g->dest[0];g->from[1]=g->dest[1];g->oldDest[0]=g->dest[0];g->oldDest[1]=g->dest[1];
    g->angle=NormalAngle((float)d->direction*45.0f*3.1415927410125732f/180.0f);
    g->direction=d->direction;g->timer=0;g->a4a=0;g->a48=640;g->a46=640;g->a44=640;
    g->level=unit_data_table[d->character].level;g->units=d->units;g->hp=d->hp;
-   g->current=g->max=d->hp+((d->hp*2)/3)*(d->units-1);
+   g->max=g->current=d->hp+((d->hp*2)/3)*(d->units-1);
    if(side==0&&i==maindata.playerIndex){g->inactive=0;g->slot=144;g->wait=1;}
    else {
     g->slot=145;

@@ -23,8 +23,10 @@ void still_anime(int frame, int unused, unsigned index)
         else if ((unsigned)(t -= 180) < 60)
             alpha = Kajyuu(128, 60 - t, 0, t);
         still_color(p, ((u64)alpha << 24) | 0x100808080ULL);
-        x = Kajyuu(anim->x0, anim->duration - anim->time, anim->x1, anim->time) + gScreenX;
-        y = gScreenY + Kajyuu(anim->y0, anim->duration - anim->time, anim->y1, anim->time) / gResV_div;
+        x = Kajyuu(anim->x0, anim->duration - anim->time, anim->x1, anim->time);
+        y = Kajyuu(anim->y0, anim->duration - anim->time, anim->y1, anim->time);
+        x += gScreenX;
+        y = gScreenY + y / gResV_div;
         still_coordinates(p, x, y, still_wxy[index][0], still_wxy[index][1] / gResV_div);
     } else {
         anim->active = 0;
