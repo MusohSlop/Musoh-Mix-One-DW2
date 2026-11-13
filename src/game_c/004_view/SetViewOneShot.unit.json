@@ -15,6 +15,7 @@
   "0x207430"
  ],
  "tier": "exact-macro",
- "state": "exact",
- "score": 0
+ "state": "nonmatching",
+ "score": 34,
+ "blocker": "regalloc/CSE: in the dist>100 arm the original rematerializes norm (sp+32) per call and stores ground before groundp; ours keeps sp+32 in s0 and the TImode copy addresses 48(s2) not the pos pointer"
 }
