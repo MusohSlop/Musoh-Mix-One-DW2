@@ -16,6 +16,8 @@ public:
 
 class CModelData;
 
+class CVector;
+
 class CMatrix {
 public:
     float m[4][4];
@@ -23,6 +25,8 @@ public:
     void Unit();
     void RotateX(float angle);
     void RotateY(float angle);
+    void RotateZ(float angle);
+    void Translate(const CVector &v);
 } __attribute__((aligned(16)));
 
 class CVector {
@@ -58,13 +62,14 @@ public:
         m_bChunk = 0;
         m_matrix.RotateX(g_fPI);
     }
+    void SetDefaultMatrix();
 };
 
 class CFixModelObj2 : public CFixModelObj {
 public:
-    int m_chunk;                /* 0x50 */
+    int m_texture;              /* 0x50 */
     virtual ~CFixModelObj2();
-    CFixModelObj2() { m_chunk = 0; }
+    CFixModelObj2() { m_texture = 0; }
 };
 
 class CBaseObj {
@@ -121,6 +126,15 @@ public:
     void SetAccel(float du, float dv) { m_du = du; m_dv = dv; }
 };
 
+/* stage object placement table entry (POSTBL_*): rotation, then translation */
+struct SPosTbl {
+    float rx, ry, rz;
+    float x, y, z;
+};
+
+enum OP_TIME { OP_TIME_0 };
+enum OP_WEATHER { OP_WEATHER_0 };
+
 template <class T, int N> struct CPtrArray {
     T *m_data[N];
     int m_count;
@@ -134,6 +148,7 @@ struct SFogColor {
 };
 
 extern int g_nStageID, g_bVisible;
+extern float g_fRotate;
 /* file-static objects of StageRender.cpp (local .bss/.sbss symbols in the original); the unit that
    holds the static initializer defines them */
 #ifdef SR_DEFINE_OBJECTS

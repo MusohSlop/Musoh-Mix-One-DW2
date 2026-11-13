@@ -3,18 +3,22 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/131_StageRender/InitStage__2SRi7OP_TIME10OP_WEATHERfb.bindings.json",
  "functions": [
   "0x2dfe80"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1584
+ "score": 504,
+ "note": "wave6/big7g: C++ rewrite (CFixModelObj calls, SetStageObject inline per POSTBL table, switch with model per stage). POSTBL_* tables declared extern: the original places them after other files' typeinfo strings at 0x3b4d28 (8 mod 16), which a single-unit object cannot reproduce under the 16-aligned .rodata check; their values are in the original's rodata (not owned here). Remaining: original strength-reduces the table into two pointers (tbl+20, tbl+16; s8 used, frame 192), ours one."
 }
