@@ -19,6 +19,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 38,
- "blocker": "near: register choices in sprintf arg setup, size +8"
+ "score": 4,
+ "blocker": "near: case 25 branch delay slot - reorg cannot fill past the ee_div_s asm (original div.s was compiler-native); fmt lo stays before mul.s"
 }
