@@ -6,11 +6,12 @@ void scenario_koukin_enemy(void)
     int i;
 
     if (!algo_buff.flag[5]) {
-        algo_buff.flag[5] = 1;
-        situ_push_message(61, 0, 0, group_info[0][0].x, group_info[0][0].z);
-        if (maindata.map == 27) {
-            SituGroupInfo *group = group_info[1];
+        SituGroupInfo *group = group_info[0];
 
+        algo_buff.flag[5] = 1;
+        situ_push_message(61, 0, 0, group->x, group->z);
+        if (maindata.map == 27) {
+            group = group_info[1];
             for (i = 0; i < 255; i++, group++) {
                 if (!group->hidden)
                     group->alert = 1;
@@ -56,7 +57,8 @@ void scenario_koukin_enemy(void)
             || check_dead_for_leader_down(&group_info[0][3])) {
             SituGroupInfo *group;
 
-            situ_push_message(62, 0, 0, group_info[1][0].x, group_info[1][0].z);
+            group = group_info[1];
+            situ_push_message(62, 0, 0, group->x, group->z);
             algo_buff.flag[9] = 1;
             group = group_info[0];
             for (i = 0; i < 255; i++, group++) {
