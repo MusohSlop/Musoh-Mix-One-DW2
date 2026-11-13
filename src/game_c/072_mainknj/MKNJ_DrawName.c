@@ -153,7 +153,8 @@ void MKNJ_DrawName(void)
         float *trans;
         float q;
         MknjNameSpr *ns;
-        int kind, alpha;
+        unsigned int kind;
+        int alpha, t;
 
         if (!cd->active)
             continue;
@@ -186,24 +187,28 @@ void MKNJ_DrawName(void)
             v[3] = 255.0f;
         else if (v[3] < 0.0f)
             v[3] = 0.0f;
-        v[3] *= 0.0625f;
         v[2] *= 0.0625f;
+        v[3] *= 0.0625f;
         sceVu0FTOI4Vector(iv.i, v);
         ns = &pkt->name;
         kind = info->kind;
         alpha = (iv.i[3] + 1) / 2;
-        if (kind < 200) {
-            if (!MKNJ_NameDisp) {
-                int t;
-
-                if (kind == 127)
-                    goto hide;
-                t = cd->timer;
-                if (t > 180)
-                    goto hide;
-                if (t > 148)
-                    alpha = (180 - t) * alpha / 32;
-            }
+        if (kind >= 200 || (!MKNJ_NameDisp && (kind == 127 || (t = cd->timer) > 180))) {
+            ns->v[3].z = 0;
+            ns->v[0].z = 0;
+            ns->v[1].z = 0;
+            ns->v[2].z = 0;
+            ns->v[0].x = 0;
+            ns->v[0].y = 0;
+            ns->v[1].x = 0;
+            ns->v[1].y = 0;
+            ns->v[2].x = 0;
+            ns->v[2].y = 0;
+            ns->v[3].x = 0;
+            ns->v[3].y = 0;
+        } else {
+            if (!MKNJ_NameDisp && t > 148)
+                alpha = (180 - t) * alpha / 32;
             {
                 u64 mask = 0xffffffff00ffffffULL;
                 u64 a;
@@ -213,7 +218,7 @@ void MKNJ_DrawName(void)
                 p0.i[0] = iv.i[0];
                 a = (u64)alpha << 24;
                 p1.i[1] = iv.i[1];
-                p1.i[0] = iv.i[0] + tex->width * 24 * 16;
+                p1.i[0] = iv.i[0] + (tex->width * 24 << 4);
                 ns->v[2].x = p0.h[0];
                 ns->v[3].y = p1.h[2];
                 ns->v[3].z = iv.i[2];
@@ -251,20 +256,6 @@ void MKNJ_DrawName(void)
                 c = &MKNJ_NameColor[info->color];
                 ns->v[3].rgbaq = (u64)c->rgba[12] | ((u64)1 << 32) | (((u64)c->rgba[14] << 16) | ((u64)c->rgba[13] << 8)) | a;
             }
-        } else {
-        hide:
-            ns->v[3].z = 0;
-            ns->v[0].z = 0;
-            ns->v[1].z = 0;
-            ns->v[2].z = 0;
-            ns->v[0].x = 0;
-            ns->v[0].y = 0;
-            ns->v[1].x = 0;
-            ns->v[1].y = 0;
-            ns->v[2].x = 0;
-            ns->v[2].y = 0;
-            ns->v[3].x = 0;
-            ns->v[3].y = 0;
         }
         if (!MKNJ_NameDisp || (info->kind >= 200 && !info->color)) {
             MknjIcon *ic = pkt->icon;
