@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x213588"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 145,
+ "blocker": "missing macro: lqc2 vf4/mfc1 t0/qmtc2 t0,vf5/vmulx.xyzw vf6,vf4,vf5x/sqc2 vf6 (scale xyzw)"
+}

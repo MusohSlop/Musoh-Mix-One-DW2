@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/063_evefcty/_SetDispPosAll2.bindings.json",
+ "functions": [
+  "0x2b2fb0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 333,
+ "blocker": "inner quad loop: s1/s2/s3 role assignment and FTOI4 result load/store scheduling (int-array+short-cast variant hoists z load like original)"
+}

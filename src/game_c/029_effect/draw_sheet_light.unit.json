@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/029_effect/draw_sheet_light.bindings.json",
+ "functions": [
+  "0x23fc08"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 620,
+ "blocker": "draft: original keeps packet/vif pointers live across calls (stack spills, s8..s4 vertex bases); store scheduling"
+}

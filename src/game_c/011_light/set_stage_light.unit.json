@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/011_light/set_stage_light.bindings.json",
+ "functions": [
+  "0x213728"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 184,
+ "blocker": "Stage_lightp index +64/-64 form and gLightInfo store scheduling"
+}

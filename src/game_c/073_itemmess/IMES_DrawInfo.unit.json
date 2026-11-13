@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2c1608"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 1068,
+ "blocker": "draft: FP register allocation (f20-f25 live across calls in original), vertex/texture store scheduling"
+}
