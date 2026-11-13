@@ -17,6 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 191,
- "blocker": "first full draft on the original control flow; entry->flags is read 64-bit (ld) in three tests (header MotionEntry.flags is int); .lit4 constants are not merged in the original (one slot per use); regalloc/scheduling",
+ "blocker": "regalloc/scheduling (sincos/atan2 result registers, case 76/6 branch-likely forms, set_motion f12 delay slot); entry->flags read 64-bit (ld) in three mask==value tests (u64 flags in 021_frame.h breaks check_move/renew_frame); .lit4 constants unmerged in the original",
  "note": "diff/check need --original-address 0x22a888 (034_horse also has a normal_action)"
 }
