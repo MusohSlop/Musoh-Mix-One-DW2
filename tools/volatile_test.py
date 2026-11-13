@@ -9,8 +9,9 @@ out=Path(tempfile.mkdtemp(prefix='vt_',dir=str(M/'build')))
 pat=re.compile(r'\b('+'|'.join(map(re.escape,syms))+r')\b')
 def qualify(text):
     # split each tested symbol out of declaration lists into its own volatile declaration
-    decl=re.compile(r'(?P<ext>extern\s+)?(?P<ty>(?:unsigned\s+|signed\s+)?(?:int|short|float|char|long|u8|u16|u32|s8|s16|s32))\s+(?P<list>[^;{}()=]*?);')
+    decl=re.compile(r'(?P<ext>extern\s+)?(?P<ty>(?:unsigned\s+|signed\s+)?(?:int|short|float|char|long|u8|u16|u32|u64|s8|s16|s32|s64|u_int|u_long|u_short|u_char))\s+(?P<list>[^;{}()=]*?);')
     def fix(m):
+        if re.search(r'volatile\s+$',m.string[max(0,m.start()-16):m.start()]):return m.group(0)
         items=[x.strip() for x in m.group('list').split(',')]
         hit=[x for x in items if x in syms]
         if not hit or 'volatile' in m.group(0):return m.group(0)
