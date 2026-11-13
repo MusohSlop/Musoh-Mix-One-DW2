@@ -15,6 +15,6 @@
   "0x259f18"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 211
+ "state": "exact",
+ "score": 0
 }
