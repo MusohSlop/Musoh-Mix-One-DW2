@@ -1,0 +1,50 @@
+/* Scene08.cpp: CScene08::SetupCut6 */
+#include "125_Scene08.h"
+
+static __inline__ void Attach251(Human251 *owner, ModelData251 *model, MotionData251 *motion, int bone)
+{
+    if (model) {
+        Actor251 *w = &owner->weapon[0];
+        w->SetModel(model);
+        SetMotion__13CBaseModelObjP11CMotionData(w, motion);
+        w->SetActive(true);
+        w->Visible(true);
+        w->Attach(owner, bone);
+    } else {
+        Actor251 *w = &owner->weapon[0];
+        w->SetActive(false);
+        w->Visible(false);
+        w->Detach();
+    }
+}
+
+extern "C" void SetupCut6__8CScene08(Scene251 *s)
+{
+    for (int i = 0; i < 3; i++) {
+        s->actors[i]->Visible(i == 0);
+        s->actors[i]->Enable(i == 0);
+        s->actors[i]->ResetCloth();
+    }
+    InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(21, _10CBaseScene$m_clothArray);
+    SetMotion__13CBaseModelObjP11CMotionData(s->actors[0], _13CSceneManager$m_motionArray[220]);
+    {
+        Human251 *h = s->actors[0];
+        MotionData251 *m = _13CSceneManager$m_motionArray[223];
+        h->secondary.data = m;
+        if (m) {
+            Motion251 *sm = &h->secondary;
+            int last = m->data->frames - 1;
+            sm->current = 0;
+            sm->first = 0;
+            sm->end = last;
+        }
+    }
+    Human251 *a = s->actors[0];
+    ModelData251 *model = _13CSceneManager$m_modelArray[44];
+    MotionData251 *motion = _13CSceneManager$m_motionArray[221];
+    int bone = 25;
+    bool small = a->model->data->bones < 33;
+    if (small) bone = 18;
+    Attach251(a, model, motion, bone);
+    a->weapon[1].Show(false);
+}
