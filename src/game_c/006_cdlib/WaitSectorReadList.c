@@ -12,7 +12,7 @@ void WaitSectorReadList(void)
             return;
         }
         done = 1;
-        if (gSecReadListNow < gSecReadListCnt) {
+        if (gSecReadListCnt > gSecReadListNow) {
             done = 0;
         }
     } while (!done);

@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 38,
- "blocker": "loop-exit flag materialised as movn with hoisted constant 1 in s0; not reproduced"
+ "score": 29,
+ "blocker": "regalloc/cmov: original hoists constant 1 into s0 and builds done with movn; ours folds to slt/xori"
 }

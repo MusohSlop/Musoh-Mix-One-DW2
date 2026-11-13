@@ -16,9 +16,9 @@ typedef struct CdRMode {
 extern int gDataSector[2];
 extern CdRMode gCdRMode;
 extern SecReadList gSecReadList[256];
-extern int gSecReadListCnt;
-extern int gSecReadListNow;
-extern int gLockTime;
+extern volatile int gSecReadListCnt;
+extern volatile int gSecReadListNow;
+extern volatile int gLockTime;
 extern int g_bSoftReset;
 extern unsigned long pad_tr;
 

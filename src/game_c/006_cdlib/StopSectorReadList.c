@@ -2,6 +2,9 @@
 
 void StopSectorReadList(void)
 {
+    /* The original reads gSecReadListNow on entry and never uses the value (the dead
+       load at 0x20dd4c); with the route-B volatile qualifier only such a read reproduces it. */
+    int now = gSecReadListNow;
     SecReadList *entry;
     int i;
 
