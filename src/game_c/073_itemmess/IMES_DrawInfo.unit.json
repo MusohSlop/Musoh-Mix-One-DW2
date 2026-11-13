@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1068,
- "blocker": "draft: FP register allocation (f20-f25 live across calls in original), vertex/texture store scheduling"
+ "score": 523,
+ "blocker": "w6/big5c: divnop native /, rx/ry locals, per-row offsets ofs[2], stack decl order, u16 narrowing, tex0 widening, direct DispTable reads. Remaining: scheduling/regalloc in vertex setup and loop tail"
 }

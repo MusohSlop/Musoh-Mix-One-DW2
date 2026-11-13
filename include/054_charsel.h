@@ -15,4 +15,45 @@ extern short ss_init_data[];
 extern short stage_point_data[][2];
 extern void g_ivector_ADD_gScreen(int *vector);
 
+
+/* csel_buff (character select work area, 0x7ac4 bytes). Field names from pad_charsel. */
+typedef struct CselModel {          /* 0x200 */
+    char pad0[0x34];
+    void *disp;                     /* 0x34 */
+    char pad1[0x40 - 0x38];
+    float rot[4];                   /* 0x40 */
+    float pos[4];                   /* 0x50 */
+    char pad2[0x190 - 0x60];
+    unsigned char shown;            /* 0x190 */
+    char pad3[0x200 - 0x191];
+} CselModel;
+typedef struct CselObj {            /* 0x250 */
+    char pad0[0x26];
+    unsigned char chara;            /* 0x26 */
+    char pad1[0x50 - 0x27];
+    CselModel model;                /* 0x50 */
+} CselObj;
+typedef struct CselBuff {
+    char pad0[0x28];
+    float cam_z;                    /* 0x28 */
+    char pad1[0x1d70 - 0x2c];
+    char pkt[2][0xd60];             /* 0x1d70 */
+    char font[0x39c0 - 0x3830];     /* 0x3830 */
+    CselObj obj[28];                /* 0x39c0 */
+    int vec[4];                     /* 0x7a80 */
+    int timer;                      /* 0x7a90 */
+    float previous;                 /* 0x7a94 */
+    float target;                   /* 0x7a98 */
+    int pad7a9c;
+    int slot;                       /* 0x7aa0 */
+    int selected;                   /* 0x7aa4 */
+    int direction;                  /* 0x7aa8 */
+    int count;                      /* 0x7aac */
+    float radius;                   /* 0x7ab0 */
+    int saved;                      /* 0x7ab4 */
+    int frame;                      /* 0x7ab8 */
+    int selecting_side;             /* 0x7abc */
+    int side;                       /* 0x7ac0 */
+} CselBuff;
+
 #endif

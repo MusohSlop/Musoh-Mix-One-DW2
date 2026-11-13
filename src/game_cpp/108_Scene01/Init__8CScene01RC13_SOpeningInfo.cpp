@@ -118,8 +118,8 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
  {float rot=0;
  if(!opening.skip){
   if(info.stage==61&&(info.leader==13||GetWeaponType__Fii(w,0)==0||GetWeaponType__Fii(w,0)==1))rot=0;
-  else if(info.stage==55)rot=-g_fPI+(float)(rand()%3*2)*ee_div_s(g_fPI,9.0f);
-  else rot=-g_fPI+(float)(rand()%9)*ee_div_s(g_fPI,9.0f);
+  else if(info.stage==55)rot=-g_fPI+(float)(rand()%3*2)*(g_fPI/9.0f);
+  else rot=-g_fPI+(float)(rand()%9)*(g_fPI/9.0f);
  }
  InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage,info.time,info.weather,rot,false);}
  if((unsigned)(info.time-2)<2){

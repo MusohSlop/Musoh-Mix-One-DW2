@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1007,
- "blocker": "draft: charsel packet/colour code layout; sincos loop as inline helper; scheduling"
+ "score": 605,
+ "blocker": "w6/big5c: CselBuff struct (header), u16 narrowing of bar x, store order. Remaining: place_chars/dispmodel loops kept unreversed in original (i not eliminated; two obj/model givs), s-reg allocation, early gScreenX/vec order"
 }
