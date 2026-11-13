@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x308470"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 34,
+ "blocker": "in-loop size-modulo keeps its div-by-zero trap (original has none); trap zero in t3 vs t5"
+}

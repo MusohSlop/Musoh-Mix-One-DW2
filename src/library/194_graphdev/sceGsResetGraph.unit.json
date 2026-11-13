@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2fc6d0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 4,
+ "blocker": "register swap v0/v1 between ffmode!=0 flag and sceGsVSCfunc load"
+}
