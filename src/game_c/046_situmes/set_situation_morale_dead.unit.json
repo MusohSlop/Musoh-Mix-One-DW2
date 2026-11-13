@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 85,
- "blocker": "regalloc: name gets s0 (reuses dead enemy reg) where original uses s4; group->side reload scheduled differently"
+ "score": 62,
+ "blocker": "regalloc: maindata high-part pseudo alternates a0/a1/v1 differently across the map else-if chain; tail army address addu operand order"
 }

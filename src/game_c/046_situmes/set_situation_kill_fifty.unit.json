@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 95,
- "blocker": "regalloc shift: side/name/pos/leader one s-reg lower than original (loop pseudos s1/s4 in original)"
+ "score": 17,
+ "blocker": "regalloc: message id temp gets a1/v1 where original uses t0 at the 18/19, 35+, 20+ sites (name param copied after the rank check in original)"
 }

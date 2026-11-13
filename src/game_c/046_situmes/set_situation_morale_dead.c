@@ -40,7 +40,8 @@ void set_situation_morale_dead(SituGroupInfo *group, int target)
                 if (army != home) {
                     helper = &group_info[0][maindata.army[0][army].leader];
                     if (!check_dead_for_leader(helper)) {
-                        situ_push_message(13, helper->data->name, enemy_name, helper->x, helper->z);
+                        name = helper->data->name;
+                        situ_push_message(13, name, enemy_name, helper->x, helper->z);
                         change_army_morale(0, army, 50);
                     }
                 }
