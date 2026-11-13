@@ -1,0 +1,32 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/307_fp-bit/fp-bit.bindings.json",
+ "functions": [
+  "0x31a460",
+  "0x31a428",
+  "0x31a490",
+  "0x31a1f8",
+  "0x319cd0",
+  "0x319d28",
+  "0x31a300",
+  "0x319a08",
+  "0x31a390",
+  "0x31a248",
+  "0x3198f8",
+  "0x31a0e0",
+  "0x319f88",
+  "0x319d90",
+  "0x319a98"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

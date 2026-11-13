@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/314_tinfo/tinfo.bindings.json",
+ "functions": [
+  "0x31b830",
+  "0x31be48",
+  "0x31be68"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

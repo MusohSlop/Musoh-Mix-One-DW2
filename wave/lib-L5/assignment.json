@@ -1,0 +1,2650 @@
+{
+ "wave": "lib",
+ "agent": "L5",
+ "lever": "library matching: establish the library build profile, then match",
+ "tus": [
+  "000_crt0.s",
+  "001_ccoai8hO.c",
+  "296_libgcc2.c",
+  "297_libgcc2.c",
+  "298_libgcc2.c",
+  "299_libgcc2.c",
+  "300_libgcc2.c",
+  "301_libgcc2.c",
+  "302_libgcc2.c",
+  "303_libgcc2.c",
+  "304_libgcc2.c",
+  "305_dp-bit.c",
+  "306_exception.cc",
+  "307_fp-bit.c",
+  "308_frame.c",
+  "309_new.cc",
+  "310_new2.cc",
+  "311_new1.cc",
+  "312_new2.cc",
+  "313_new2.cc",
+  "314_tinfo.cc",
+  "315_tinfo2.cc",
+  "363_klib.s",
+  "376_libgcc2.c",
+  "377_libgcc2.c"
+ ],
+ "functions": [
+  {
+   "address": "0x2000b0",
+   "name": "_exit",
+   "size": 8,
+   "tu": "000_crt0.s",
+   "file": "/usr/local/sce/ee/lib/crt0.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x2000b8",
+   "name": "_root",
+   "size": 8,
+   "tu": "000_crt0.s",
+   "file": "/usr/local/sce/ee/lib/crt0.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x316438",
+   "name": "__empty",
+   "size": 8,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316858",
+   "name": "__get_eh_table_version",
+   "size": 8,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316860",
+   "name": "__get_eh_table_language",
+   "size": 8,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316c28",
+   "name": "__unwinding_cleanup",
+   "size": 8,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3179b0",
+   "name": "__pure_virtual",
+   "size": 8,
+   "tu": "302_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b4d0",
+   "name": "__vn__FUiPv",
+   "size": 8,
+   "tu": "309_new.cc",
+   "file": "../../src/gcc/cp/new.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b4d8",
+   "name": "__nw__FUiPv",
+   "size": 8,
+   "tu": "309_new.cc",
+   "file": "../../src/gcc/cp/new.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31be68",
+   "name": "name__C9type_info",
+   "size": 8,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b4e0",
+   "name": "what__C9bad_alloc",
+   "size": 12,
+   "tu": "309_new.cc",
+   "file": "../../src/gcc/cp/new.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3163d0",
+   "name": "__default_terminate",
+   "size": 16,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3191a0",
+   "name": "__default_unexpected__Fv",
+   "size": 16,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3191b0",
+   "name": "set_terminate__FPFv_v",
+   "size": 16,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3191c0",
+   "name": "set_unexpected__FPFv_v",
+   "size": 16,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b4c0",
+   "name": "set_new_handler__FPFv_v",
+   "size": 16,
+   "tu": "309_new.cc",
+   "file": "../../src/gcc/cp/new.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a00",
+   "name": "RFU000_FullReset",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a10",
+   "name": "ResetEE",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a20",
+   "name": "SetGsCrt",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a30",
+   "name": "RFU003",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a40",
+   "name": "Exit",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a50",
+   "name": "RFU005",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a60",
+   "name": "LoadExecPS2",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a70",
+   "name": "ExecPS2",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a80",
+   "name": "RFU008",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324a90",
+   "name": "RFU009",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324aa0",
+   "name": "AddSbusIntcHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ab0",
+   "name": "RemoveSbusIntcHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ac0",
+   "name": "Interrupt2Iop",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ad0",
+   "name": "SetVTLBRefillHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ae0",
+   "name": "SetVCommonHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324af0",
+   "name": "SetVInterruptHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b00",
+   "name": "AddIntcHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b10",
+   "name": "RemoveIntcHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b20",
+   "name": "AddDmacHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b30",
+   "name": "RemoveDmacHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b40",
+   "name": "_EnableIntc",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b50",
+   "name": "_DisableIntc",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b60",
+   "name": "_EnableDmac",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b70",
+   "name": "_DisableDmac",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b80",
+   "name": "_SetAlarm",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324b90",
+   "name": "_ReleaseAlarm",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ba0",
+   "name": "_iEnableIntc",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324bb0",
+   "name": "_iDisableIntc",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324bc0",
+   "name": "_iEnableDmac",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324bd0",
+   "name": "_iDisableDmac",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324be0",
+   "name": "_iSetAlarm",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324bf0",
+   "name": "_iReleaseAlarm",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c00",
+   "name": "CreateThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c10",
+   "name": "DeleteThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c20",
+   "name": "StartThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c30",
+   "name": "ExitThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c40",
+   "name": "ExitDeleteThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c50",
+   "name": "TerminateThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c60",
+   "name": "iTerminateThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c70",
+   "name": "DisableDispatchThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c80",
+   "name": "EnableDispatchThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324c90",
+   "name": "ChangeThreadPriority",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ca0",
+   "name": "iChangeThreadPriority",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324cb0",
+   "name": "RotateThreadReadyQueue",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324cc0",
+   "name": "iRotateThreadReadyQueue",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324cd0",
+   "name": "ReleaseWaitThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ce0",
+   "name": "iReleaseWaitThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324cf0",
+   "name": "GetThreadId",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d00",
+   "name": "ReferThreadStatus",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d10",
+   "name": "iReferThreadStatus",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d20",
+   "name": "SleepThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d30",
+   "name": "WakeupThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d40",
+   "name": "_iWakeupThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d50",
+   "name": "CancelWakeupThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d60",
+   "name": "iCancelWakeupThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d70",
+   "name": "SuspendThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d80",
+   "name": "iSuspendThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324d90",
+   "name": "ResumeThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324da0",
+   "name": "iResumeThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324db0",
+   "name": "JoinThread",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324dc0",
+   "name": "RFU060",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324dd0",
+   "name": "RFU061",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324de0",
+   "name": "EndOfHeap",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324df0",
+   "name": "RFU063",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e00",
+   "name": "CreateSema",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e10",
+   "name": "DeleteSema",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e20",
+   "name": "SignalSema",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e30",
+   "name": "iSignalSema",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e40",
+   "name": "WaitSema",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e50",
+   "name": "PollSema",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e60",
+   "name": "iPollSema",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e70",
+   "name": "ReferSemaStatus",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e80",
+   "name": "iReferSemaStatus",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324e90",
+   "name": "RFU073",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ea0",
+   "name": "SetOsdConfigParam",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324eb0",
+   "name": "GetOsdConfigParam",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ec0",
+   "name": "GetGsHParam",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ed0",
+   "name": "GetGsVParam",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ee0",
+   "name": "SetGsHParam",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ef0",
+   "name": "SetGsVParam",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f00",
+   "name": "RFU080_CreateEventFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f10",
+   "name": "RFU081_DeleteEventFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f20",
+   "name": "RFU082_SetEventFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f30",
+   "name": "RFU083_iSetEventFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f40",
+   "name": "RFU084_ClearEventFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f50",
+   "name": "RFU085_iClearEventFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f60",
+   "name": "RFU086_WaitEvnetFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f70",
+   "name": "RFU087_PollEvnetFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f80",
+   "name": "RFU088_iPollEvnetFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324f90",
+   "name": "RFU089_ReferEventFlagStatus",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324fa0",
+   "name": "RFU090_iReferEventFlagStatus",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324fb0",
+   "name": "RFU091",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324fc0",
+   "name": "EnableIntcHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324fd0",
+   "name": "iEnableIntcHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324fe0",
+   "name": "DisableIntcHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x324ff0",
+   "name": "iDisableIntcHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325000",
+   "name": "EnableDmacHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325010",
+   "name": "iEnableDmacHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325020",
+   "name": "DisableDmacHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325030",
+   "name": "iDisableDmacHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325040",
+   "name": "KSeg0",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325050",
+   "name": "EnableCache",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325060",
+   "name": "DisableCache",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325070",
+   "name": "GetCop0",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325080",
+   "name": "FlushCache",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325090",
+   "name": "CpuConfig",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3250a0",
+   "name": "iGetCop0",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3250b0",
+   "name": "iFlushCache",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3250c0",
+   "name": "iCpuConfig",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3250d0",
+   "name": "sceSifStopDma",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3250e0",
+   "name": "SetCPUTimerHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3250f0",
+   "name": "SetCPUTimer",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325100",
+   "name": "ForceRead",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325110",
+   "name": "ForceWrite",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325120",
+   "name": "GsGetIMR",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325130",
+   "name": "iGsGetIMR",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325140",
+   "name": "GsPutIMR",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325150",
+   "name": "iGsPutIMR",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325160",
+   "name": "SetPgifHandler",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325170",
+   "name": "SetVSyncFlag",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325180",
+   "name": "RFU116",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325190",
+   "name": "print",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3251a0",
+   "name": "sceSifDmaStat",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3251b0",
+   "name": "isceSifDmaStat",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3251c0",
+   "name": "sceSifSetDma",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3251d0",
+   "name": "isceSifSetDma",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3251e0",
+   "name": "sceSifSetDChain",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x3251f0",
+   "name": "isceSifSetDChain",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325200",
+   "name": "sceSifSetReg",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325210",
+   "name": "sceSifGetReg",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325220",
+   "name": "ExecOSD",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325230",
+   "name": "Deci2Call",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325240",
+   "name": "PSMode",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325250",
+   "name": "MachineType",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x325260",
+   "name": "GetMemorySize",
+   "size": 16,
+   "tu": "363_klib.s",
+   "file": "klib.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x319808",
+   "name": "__13bad_exception",
+   "size": 20,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3198a0",
+   "name": "__9exception",
+   "size": 20,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bd48",
+   "name": "__10bad_typeid",
+   "size": 20,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bde0",
+   "name": "__8bad_cast",
+   "size": 20,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x319188",
+   "name": "terminate__Fv",
+   "size": 24,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3191d0",
+   "name": "unexpected__Fv",
+   "size": 24,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bc90",
+   "name": "__16__user_type_infoPCc",
+   "size": 24,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31be70",
+   "name": "__9type_infoPCc",
+   "size": 24,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x319290",
+   "name": "__eh_free",
+   "size": 28,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b8b8",
+   "name": "__rtti_user",
+   "size": 28,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bbe0",
+   "name": "_$_17__class_type_info",
+   "size": 28,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bc00",
+   "name": "__14__si_type_infoPCcRC16__user_type_info",
+   "size": 28,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bc70",
+   "name": "_$_14__si_type_info",
+   "size": 28,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bcf8",
+   "name": "_$_16__user_type_info",
+   "size": 28,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c450",
+   "name": "__rtti_func",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c470",
+   "name": "__rtti_ptmf",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c490",
+   "name": "__rtti_ptmd",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c4b0",
+   "name": "__rtti_array",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c988",
+   "name": "_$_17__array_type_info",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c9f8",
+   "name": "_$_16__ptmd_type_info",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ca68",
+   "name": "_$_16__ptmf_type_info",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cad8",
+   "name": "_$_16__func_type_info",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cb48",
+   "name": "_$_19__builtin_type_info",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cbb8",
+   "name": "_$_16__attr_type_info",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cc28",
+   "name": "_$_19__pointer_type_info",
+   "size": 28,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x315ce0",
+   "name": "__main",
+   "size": 32,
+   "tu": "296_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319210",
+   "name": "__cp_eh_info",
+   "size": 32,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b168",
+   "name": "__deregister_frame",
+   "size": 32,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b898",
+   "name": "__rtti_si",
+   "size": 32,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bb70",
+   "name": "__17__class_type_infoPCcPCQ217__class_type_info9base_infoUi",
+   "size": 32,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31be48",
+   "name": "__ne__C9type_infoRC9type_info",
+   "size": 32,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c408",
+   "name": "__rtti_ptr",
+   "size": 32,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3163e0",
+   "name": "__terminate",
+   "size": 36,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316490",
+   "name": "__get_eh_context",
+   "size": 36,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3191e8",
+   "name": "__cp_exception_info",
+   "size": 36,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b870",
+   "name": "__rtti_class",
+   "size": 36,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bec8",
+   "name": "before__C9type_infoRC9type_info",
+   "size": 36,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c428",
+   "name": "__rtti_attr",
+   "size": 36,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3164b8",
+   "name": "__get_eh_info",
+   "size": 40,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3164e0",
+   "name": "eh_context_initialize",
+   "size": 40,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316568",
+   "name": "__get_dynamic_handler_chain",
+   "size": 40,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319268",
+   "name": "__eh_alloc",
+   "size": 40,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b038",
+   "name": "__register_frame_info",
+   "size": 40,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b090",
+   "name": "__register_frame_info_table",
+   "size": 40,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316408",
+   "name": "__throw_type_match",
+   "size": 44,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319100",
+   "name": "__make_dp",
+   "size": 44,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a460",
+   "name": "__make_fp",
+   "size": 44,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b8d8",
+   "name": "dcast__C16__user_type_infoRC9type_infoiPvPC9type_infoT3",
+   "size": 44,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x2000f8",
+   "name": "dereg_frame",
+   "size": 48,
+   "tu": "001_ccoai8hO.c",
+   "file": "/tmp/ccoai8hO.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3172f0",
+   "name": "exit",
+   "size": 48,
+   "tu": "299_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319470",
+   "name": "__uncatch_exception",
+   "size": 48,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3197d8",
+   "name": "_$_13bad_exception",
+   "size": 48,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x319870",
+   "name": "_$_9exception",
+   "size": 48,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b060",
+   "name": "__register_frame",
+   "size": 48,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b0b8",
+   "name": "__register_frame_table",
+   "size": 48,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b540",
+   "name": "_$_9bad_alloc",
+   "size": 48,
+   "tu": "309_new.cc",
+   "file": "../../src/gcc/cp/new.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b800",
+   "name": "_$_9type_info",
+   "size": 48,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bd18",
+   "name": "_$_10bad_typeid",
+   "size": 48,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bdb0",
+   "name": "_$_8bad_cast",
+   "size": 48,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x319760",
+   "name": "uncaught_exception__Fv",
+   "size": 52,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x2000c0",
+   "name": "reg_frame",
+   "size": 56,
+   "tu": "001_ccoai8hO.c",
+   "file": "/tmp/ccoai8hO.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3190c8",
+   "name": "__negdf2",
+   "size": 56,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319230",
+   "name": "__start_cp_handler",
+   "size": 56,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a428",
+   "name": "__negsf2",
+   "size": 56,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c580",
+   "name": "__tfv",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c5b8",
+   "name": "__tfx",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c5f0",
+   "name": "__tfl",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c628",
+   "name": "__tfi",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c660",
+   "name": "__tfs",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c698",
+   "name": "__tfb",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c6d0",
+   "name": "__tfc",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c708",
+   "name": "__tfw",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c740",
+   "name": "__tfr",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c778",
+   "name": "__tfd",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c7b0",
+   "name": "__tff",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c7e8",
+   "name": "__tfUi",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c820",
+   "name": "__tfUl",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c858",
+   "name": "__tfUx",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c890",
+   "name": "__tfUs",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c8c8",
+   "name": "__tfUc",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c900",
+   "name": "__tfSc",
+   "size": 56,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x319798",
+   "name": "what__C9exception",
+   "size": 64,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3198b8",
+   "name": "__tf9exception",
+   "size": 64,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a490",
+   "name": "fptodp",
+   "size": 64,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a8c0",
+   "name": "count_fdes",
+   "size": 64,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b830",
+   "name": "__eq__C9type_infoRC9type_info",
+   "size": 64,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31be88",
+   "name": "__tf9type_info",
+   "size": 64,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a4d0",
+   "name": "decode_uleb128",
+   "size": 68,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316810",
+   "name": "__eh_rtime_match",
+   "size": 72,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x318e88",
+   "name": "dpcmp",
+   "size": 76,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a1f8",
+   "name": "fpcmp",
+   "size": 76,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316440",
+   "name": "new_eh_context",
+   "size": 80,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319820",
+   "name": "__tf13bad_exception",
+   "size": 80,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a518",
+   "name": "decode_sleb128",
+   "size": 80,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b4f0",
+   "name": "__tf9bad_alloc",
+   "size": 80,
+   "tu": "309_new.cc",
+   "file": "../../src/gcc/cp/new.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bb90",
+   "name": "__tf17__class_type_info",
+   "size": 80,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bc20",
+   "name": "__tf14__si_type_info",
+   "size": 80,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bca8",
+   "name": "__tf16__user_type_info",
+   "size": 80,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bd60",
+   "name": "__tf10bad_typeid",
+   "size": 80,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bdf8",
+   "name": "__tf8bad_cast",
+   "size": 80,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c3b8",
+   "name": "__is_pointer__FPv",
+   "size": 80,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c938",
+   "name": "__tf17__array_type_info",
+   "size": 80,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c9a8",
+   "name": "__tf16__ptmd_type_info",
+   "size": 80,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ca18",
+   "name": "__tf16__ptmf_type_info",
+   "size": 80,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ca88",
+   "name": "__tf16__func_type_info",
+   "size": 80,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31caf8",
+   "name": "__tf19__builtin_type_info",
+   "size": 80,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cb68",
+   "name": "__tf16__attr_type_info",
+   "size": 80,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cbd8",
+   "name": "__tf19__pointer_type_info",
+   "size": 80,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x315be8",
+   "name": "__do_global_dtors",
+   "size": 84,
+   "tu": "296_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319130",
+   "name": "dptofp",
+   "size": 84,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x318898",
+   "name": "dpadd",
+   "size": 88,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319cd0",
+   "name": "fpadd",
+   "size": 88,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316508",
+   "name": "eh_context_static",
+   "size": 96,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x317950",
+   "name": "__muldi3",
+   "size": 96,
+   "tu": "301_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3188f0",
+   "name": "dpsub",
+   "size": 100,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319d28",
+   "name": "fpsub",
+   "size": 100,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3192b0",
+   "name": "__cplus_type_matcher",
+   "size": 108,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b788",
+   "name": "__builtin_vec_new",
+   "size": 116,
+   "tu": "313_new2.cc",
+   "file": "../../src/gcc/cp/new2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b570",
+   "name": "__builtin_delete",
+   "size": 120,
+   "tu": "310_new2.cc",
+   "file": "../../src/gcc/cp/new2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b710",
+   "name": "__builtin_vec_delete",
+   "size": 120,
+   "tu": "312_new2.cc",
+   "file": "../../src/gcc/cp/new2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x316b18",
+   "name": "copy_reg",
+   "size": 124,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319660",
+   "name": "__throw_bad_cast",
+   "size": 128,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x3196e0",
+   "name": "__throw_bad_typeid",
+   "size": 128,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b0e8",
+   "name": "__deregister_frame_info",
+   "size": 128,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a900",
+   "name": "add_fdes",
+   "size": 136,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316a88",
+   "name": "get_reg_addr",
+   "size": 140,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316b98",
+   "name": "next_stack_level",
+   "size": 140,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a300",
+   "name": "fptosi",
+   "size": 140,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319320",
+   "name": "__cp_push_exception",
+   "size": 144,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x319a08",
+   "name": "__unpack_f",
+   "size": 144,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x318f90",
+   "name": "dptoli",
+   "size": 148,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b908",
+   "name": "dcast__C14__si_type_infoRC9type_infoiPvPC9type_infoT3",
+   "size": 148,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a390",
+   "name": "fptoui",
+   "size": 152,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329450",
+   "name": "__floatdidf",
+   "size": 152,
+   "tu": "377_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3185c0",
+   "name": "__unpack_d",
+   "size": 156,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315c40",
+   "name": "__do_global_ctors",
+   "size": 160,
+   "tu": "296_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319028",
+   "name": "dptoul",
+   "size": 160,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x200008",
+   "name": "_start",
+   "size": 164,
+   "tu": "000_crt0.s",
+   "file": "/usr/local/sce/ee/lib/crt0.s",
+   "state": "todo"
+  },
+  {
+   "address": "0x31c4d0",
+   "name": "__dynamic_cast",
+   "size": 172,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x318ed8",
+   "name": "litodp",
+   "size": 184,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a248",
+   "name": "sitofp",
+   "size": 184,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3193b0",
+   "name": "__cp_pop_exception",
+   "size": 192,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x316868",
+   "name": "old_find_exception_handler",
+   "size": 216,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31aab0",
+   "name": "find_fde",
+   "size": 228,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x329360",
+   "name": "__fixunsdfdi",
+   "size": 236,
+   "tu": "376_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a568",
+   "name": "fde_merge",
+   "size": 252,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316708",
+   "name": "__sjpopnthrow",
+   "size": 264,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3198f8",
+   "name": "__pack_f",
+   "size": 268,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x318d70",
+   "name": "__fpcmp_parts_d",
+   "size": 276,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a0e0",
+   "name": "__fpcmp_parts_f",
+   "size": 276,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ab98",
+   "name": "extract_cie_info",
+   "size": 276,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a988",
+   "name": "frame_init",
+   "size": 292,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b5e8",
+   "name": "__builtin_new",
+   "size": 296,
+   "tu": "311_new1.cc",
+   "file": "../../src/gcc/cp/new1.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x318490",
+   "name": "__pack_d",
+   "size": 300,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316940",
+   "name": "find_exception_handler",
+   "size": 324,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319f88",
+   "name": "fpdiv",
+   "size": 344,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x318c10",
+   "name": "dpdiv",
+   "size": 352,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b350",
+   "name": "fde_split",
+   "size": 364,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316590",
+   "name": "__sjthrow",
+   "size": 376,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3194a0",
+   "name": "__check_eh_spec",
+   "size": 448,
+   "tu": "306_exception.cc",
+   "file": "../../src/gcc/cp/exception.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x316f50",
+   "name": "__throw",
+   "size": 452,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b188",
+   "name": "__frame_state_for",
+   "size": 456,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31b9a0",
+   "name": "dcast__C17__class_type_infoRC9type_infoiPvPC9type_infoT3",
+   "size": 464,
+   "tu": "314_tinfo.cc",
+   "file": "../../src/gcc/cp/tinfo.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x317118",
+   "name": "__rethrow",
+   "size": 472,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319d90",
+   "name": "fpmul",
+   "size": 500,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x319a98",
+   "name": "_fpadd_parts",
+   "size": 564,
+   "tu": "307_fp-bit.c",
+   "file": "fp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x318660",
+   "name": "_fpadd_parts",
+   "size": 568,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31a668",
+   "name": "end_fde_sort",
+   "size": 596,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x318958",
+   "name": "dpmul",
+   "size": 692,
+   "tu": "305_dp-bit.c",
+   "file": "dp-bit.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x316c30",
+   "name": "throw_helper",
+   "size": 796,
+   "tu": "298_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31acb0",
+   "name": "execute_cfa_insn",
+   "size": 900,
+   "tu": "308_frame.c",
+   "file": "../../src/gcc/frame.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31bef0",
+   "name": "__throw_type_match_rtti",
+   "size": 1224,
+   "tu": "315_tinfo2.cc",
+   "file": "../../src/gcc/cp/tinfo2.cc",
+   "state": "todo"
+  },
+  {
+   "address": "0x317f78",
+   "name": "__umoddi3",
+   "size": 1304,
+   "tu": "304_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3179b8",
+   "name": "__udivdi3",
+   "size": 1472,
+   "tu": "303_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x317320",
+   "name": "__moddi3",
+   "size": 1584,
+   "tu": "300_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x315d00",
+   "name": "__divdi3",
+   "size": 1740,
+   "tu": "297_libgcc2.c",
+   "file": "../../src/gcc/libgcc2.c",
+   "state": "todo"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x31b4d0",
+  "0x31b4d8",
+  "0x31b540"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

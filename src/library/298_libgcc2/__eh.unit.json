@@ -1,0 +1,23 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fexceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/298_libgcc2/__eh.bindings.json",
+ "functions": [
+  "0x3163d0",
+  "0x316408",
+  "0x316438",
+  "0x316440",
+  "0x316508"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

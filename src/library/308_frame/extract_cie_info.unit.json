@@ -1,0 +1,18 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/308_frame/frame.bindings.json",
+ "functions": [
+  "0x31ab98"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

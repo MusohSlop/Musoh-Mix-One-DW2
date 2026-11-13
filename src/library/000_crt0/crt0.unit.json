@@ -1,0 +1,9 @@
+{
+ "compile": [],
+ "check": ["--relocate"],
+ "bindings": "src/library/000_crt0/crt0.bindings.json",
+ "functions": ["0x200008", "0x2000b0", "0x2000b8"],
+ "tier": "exact-asm",
+ "state": "exact",
+ "score": 0
+}

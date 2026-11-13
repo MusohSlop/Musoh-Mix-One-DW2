@@ -1,0 +1,82 @@
+/* gcc 2.9-ee-991111 C++ runtime headers (gcc/cp/inc/exception, new, typeinfo), shared by
+ * the libgcc C++ objects exception.cc, new*.cc, tinfo*.cc.  std is not honoured
+ * (-fno-honor-std): everything lives in the global namespace, as the mangled names show.
+ * Sections are selected with CP_RT_NEW / CP_RT_TYPEINFO.
+ *
+ * The originals are separate headers with `#pragma interface "<header>"`, and each .cc that
+ * implements one says `#pragma implementation "<header>"` (inline members, vtables and type
+ * info functions are emitted there). tools/cc.py preprocesses with -P, so the header text
+ * reaches cc1plus as part of the main file; the same effect is had by switching the main file
+ * between interface (#pragma interface) and implementation (#pragma implementation followed
+ * by #pragma interface) at each header boundary, selected by CP_RT_IMPL_<HEADER>. */
+#ifndef CP_RUNTIME_H
+#define CP_RUNTIME_H
+
+typedef unsigned int size_t;
+
+/* ---- exception ---- */
+#ifdef CP_RT_IMPL_EXCEPTION
+#pragma implementation
+#endif
+#pragma interface
+extern "C++" {
+
+class exception {
+public:
+  exception () { }
+  virtual ~exception () { }
+  virtual const char* what () const;
+};
+
+class bad_exception : public exception {
+public:
+  bad_exception () { }
+  virtual ~bad_exception () { }
+};
+
+typedef void (*terminate_handler) ();
+typedef void (*unexpected_handler) ();
+
+terminate_handler set_terminate (terminate_handler);
+void terminate () __attribute__ ((__noreturn__));
+unexpected_handler set_unexpected (unexpected_handler);
+void unexpected () __attribute__ ((__noreturn__));
+bool uncaught_exception ();
+
+} // extern "C++"
+
+#ifdef CP_RT_NEW
+/* ---- new ---- */
+#ifdef CP_RT_IMPL_NEW
+#pragma implementation
+#endif
+#pragma interface
+extern "C++" {
+
+  class bad_alloc : public exception {
+  public:
+    virtual const char* what() const throw() { return "bad_alloc"; }
+  };
+
+  struct nothrow_t {};
+  extern const nothrow_t nothrow;
+  typedef void (*new_handler)();
+  new_handler set_new_handler (new_handler);
+
+// replaceable signatures
+void *operator new (size_t) throw (bad_alloc);
+void *operator new[] (size_t) throw (bad_alloc);
+void operator delete (void *) throw();
+void operator delete[] (void *) throw();
+void *operator new (size_t, const nothrow_t&) throw();
+void *operator new[] (size_t, const nothrow_t&) throw();
+void operator delete (void *, const nothrow_t&) throw();
+void operator delete[] (void *, const nothrow_t&) throw();
+
+// default placement versions of operator new
+inline void *operator new(size_t, void *place) throw() { return place; }
+inline void *operator new[](size_t, void *place) throw() { return place; }
+} // extern "C++"
+#endif
+
+#endif

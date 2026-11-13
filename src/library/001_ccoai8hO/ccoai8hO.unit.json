@@ -1,0 +1,9 @@
+{
+ "compile": ["--opt=-O0", "--assembler-version", "2.10-ee-001003-1"],
+ "check": ["--relocate"],
+ "bindings": null,
+ "functions": ["0x2000c0", "0x2000f8"],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

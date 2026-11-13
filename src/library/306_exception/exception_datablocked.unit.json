@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/306_exception/exception.bindings.json",
+ "functions": [
+  "0x3191c0",
+  "0x3191d0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 10
+}
