@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 95
+ "score": 95,
+ "blocker": "constant ORs: original keeps (Pinf.b|0x6c000000)|0x58000 as two or's; every C form folds to 0x6c058000"
 }

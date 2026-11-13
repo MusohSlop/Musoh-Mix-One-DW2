@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 29
+ "score": 29,
+ "blocker": "list load sinks to PkReserve delay slot and gets s0 (world s1) in original; ours hoists it, regs swapped; permuter 10 min no gain"
 }

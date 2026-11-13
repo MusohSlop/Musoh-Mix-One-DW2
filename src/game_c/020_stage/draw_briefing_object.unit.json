@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 79
+ "score": 79,
+ "blocker": "same as draw_model2: list (objects->list[index]) load sinks to just before PkReserve and gets s0, world param s1; ours hoists list and swaps"
 }
