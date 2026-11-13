@@ -9,7 +9,10 @@ typedef float CVec4[4] __attribute__((aligned(16)));
 
 /* Collision object (cobj). */
 typedef struct CollisionObject {
-    unsigned char prefix[0x16];
+    unsigned char prefix[8];
+    struct CamPolygon *polygon;     /* 0x08 */
+    unsigned char gap0c[8];
+    unsigned short polygon_count;   /* 0x14 */
     unsigned short flags;           /* 0x16: bit0 active, bit1 unit collision */
     unsigned short unused18;
     unsigned short collision_flags; /* 0x1a */
@@ -97,6 +100,9 @@ typedef struct CamPolygon {
     CVector *vertex;            /* 0x10 */
     int count;                  /* 0x14 */
 } CamPolygon;
+
+extern int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const CVector *end,
+                          const CVector *direction, CamPolygon *polygon, unsigned char kind);
 
 /* Line collision (SearchLine / CalcPolyVert); layouts from the SDK-assisted draft. */
 typedef struct LineRecord {
