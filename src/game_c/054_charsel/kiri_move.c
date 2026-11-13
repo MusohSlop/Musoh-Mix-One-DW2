@@ -11,13 +11,12 @@ void kiri_move(Sprite124 *packet,int *phase,int timer,int depth)
 {
  int vector[4],offset,vertical,i,j;FogOffset(timer,&offset,&vertical);
  for(i=0;i<3;i++){
-  int value,frame,image;u64 color;
+  int value,frame;
   if(!(timer&3))phase[i]++;
   {int tick=phase[i];frame=(tick>>7)&3;value=FogAlpha(tick);}
-  image=i+frame*3;
   for(j=0;j<4;j++,packet++){
    g_ivector_SetInitData(vector,ss_init_fogdata0[j],gResV_div);vector[0]+=offset;vector[2]+=offset;g_ivector_ADD_gScreen(vector);g_ivector_SLL_4(vector);g_set_SprtXYZ(packet,vector,depth);
-   g_ivector_SetInitData(vector,ss_init_fogdata1[image],1);g_ivector_SLL_4(vector);g_set_SprtUV(packet,vector);packet->data[2]=FogColor(value);
+   g_ivector_SetInitData(vector,ss_init_fogdata1[i+frame*3],1);g_ivector_SLL_4(vector);g_set_SprtUV(packet,vector);packet->data[2]=FogColor(value);
   }
  }
 }

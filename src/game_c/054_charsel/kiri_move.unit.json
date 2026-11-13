@@ -15,8 +15,8 @@
   "0x293fc0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
+ "score": 0,
  "blocker": "legacy C124: color/index temporaries allocation and ordering",
- "note": "wave5/g5: colour via SCE_GS_SET_RGBAQ at the store (75->2); left: sched of 'addiu s5,a3,1' (i+1) vs the inner-loop fogdata0 pointer init."
+ "note": "wave5/g5: MATCH. Colour via SCE_GS_SET_RGBAQ(0x70,0x70,0x70,alpha,1) at the store; UV record index i+frame*3 inline (no image local; found by permuter, reduced)."
 }
