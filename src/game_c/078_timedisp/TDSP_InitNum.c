@@ -1,5 +1,13 @@
 #include "078_timedisp.h"
 
+static __inline__ void TDSP_SetTexSize(struct TDspTex *t, int w, int h, int clut, int flag)
+{
+    t->w = w;
+    t->h = h;
+    t->clut = clut;
+    t->flag = flag;
+}
+
 void TDSP_InitNum(void)
 {
     int pos[2];
@@ -17,11 +25,8 @@ void TDSP_InitNum(void)
             tex.y = pos[1] = 40;
             tex.u = (TDspCharaData[j] % 8) * 32;
             tex.v = (TDspCharaData[j] / 8) * 32;
-            tex.w = 32;
-            tex.h = 32;
-            tex.clut = 1;
-            tex.flag = 1;
-            GSPRM_InitSprtPacket(spr, (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[tex.clut + 80].clut >> 6) << 37), &tex, 0xffff);
+            TDSP_SetTexSize(&tex, 32, 32, 1, 1);
+            GSPRM_InitSprtPacket(spr, (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[1 + 80].clut >> 6) << 37), &tex, 0xffff);
             spr->x = (gScreenX + ((unsigned short)pos[0] + 16)) * 16;
             spr->y = (gScreenY + (pos[1] + 16) / gResV_div) * 16;
             spr->z = 0xffff;
