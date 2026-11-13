@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/004_view/ShiftOfView.bindings.json",
+ "functions": [
+  "0x203e90"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 104,
+ "blocker": "regalloc: FP temp registers and a hoff-arm pitch/yaw kept in registers across the rotation matrix; inline-helper structure (CircleOfView_Target/ColliCheckTransparent bodies) reproduced"
+}
