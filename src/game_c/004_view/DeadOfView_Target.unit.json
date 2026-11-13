@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x206eb8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 10,
+ "blocker": "assembler: same gap as PlayBackDataOfView - unsigned->float 'b' delay slot needs gas swap of cvt.s.w (2.10-ee-001003-1 does it, score 6) but the c.lt.s/bc1t NOP needs 991111a"
+}
