@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/036_collisionf/SearchPoly.bindings.json",
+ "functions": [
+  "0x24d9b8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 62,
+ "blocker": "regalloc: original loads polygon->count into t0 before the vsub blocks, reuses it for ==4 and the first j test, and re-reads it per iteration (spill-free); ours reloads after the asm memory clobber (no-clobber test: 56) or keeps a num local in s7 (102)"
+}
