@@ -4,7 +4,7 @@
 CClothObj::CClothObj(const CClothData &data, const CBaseModelObj *parent, float scale)
     : m_data(&data), m_parent(parent),
       m_pos(data.Count(), CVector()), m_normal(data.Count(), CVector()), m_prev(data.Count(), CVector()),
-      m_scale2(scale), m_b80a8(true), m_reset(true), m_b80b4(true)
+      m_scale2(scale), m_simulate(true), m_reset(true), m_b80b4(true)
 {
     unsigned int i;
 

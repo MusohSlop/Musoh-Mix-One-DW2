@@ -8,6 +8,7 @@ void *memset(void *p, int c, unsigned int n);
 void sceVu0CopyVector(float *dst, float *src);
 void sceVu0CopyMatrix(float (*dst)[4], float (*src)[4]);
 void sceVu0MulMatrix(float (*m0)[4], float (*m1)[4], float (*m2)[4]);
+void sceVu0SubVector(float *v0, float *v1, float *v2);
 void sceVu0ApplyMatrix(float *v0, float (*m)[4], float *v1);
 }
 
@@ -19,7 +20,7 @@ typedef float FMATRIX4[4][4];
 
 inline void *operator new(unsigned int, void *p) throw() { return p; }
 
-class CVector {
+class __attribute__((aligned(16))) CVector {
 public:
     float v[4];
     CVector() { Unit(); }
@@ -28,6 +29,8 @@ public:
     operator FVECTOR4 &();
     CVector &operator*=(float f);
     CVector &operator+=(const CVector &src);
+    CVector &operator-=(const CVector &src);
+    CVector &operator/=(float f);
 };
 
 class CMatrix {
@@ -66,11 +69,15 @@ public:
     int m_count;
     T **m_begin;
     T **m_end;
+    T **Begin() { m_begin = m_item; return m_begin; }
+    T **End() { m_end = m_item + m_count; return m_end; }
     CPtrArray2() { memset(m_item, 0, sizeof(m_item)); m_count = 0; }
     ~CPtrArray2();
     void Add(T *p) { m_item[m_count++] = p; }
 };
 }
+
+struct SPacketVertex { float x, y, z; };
 
 struct SClothFlag {
     unsigned char fixedPosition : 1, fixedNormal : 1, pad : 6;
@@ -100,6 +107,7 @@ public:
     SJointMatrix *m_matrices[2];    /* 0x108 */
     char m_pad110[8];
     int m_current;                  /* 0x118 */
+    bool m_active;                  /* 0x11c */
     CMatrix &JointMatrix(int joint) const { return m_matrices[m_current][joint].joint; }
 };
 
@@ -122,6 +130,7 @@ public:
     SClothTex *m_tex;               /* 0x40 */
     SCollisionObjData *m_collision; /* 0x44 */
     unsigned int Count() const { return m_count; }
+    bool IsSkinned() const { return m_blockCount >= 2; }
     int FixedPosition(unsigned int i) const { return m_flags[i].fixedPosition; }
     int FixedNormal(unsigned int i) const { return m_flags[i].fixedNormal; }
     bool GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &pos, CVector3N &normal, bool local) const;
@@ -147,6 +156,11 @@ public:
         m_flags = 0;
     }
     virtual ~CBaseObj();
+    virtual void Update() = 0;
+    virtual void Render3() = 0;
+    virtual void Render4() = 0;
+    virtual void Virtual5();
+    virtual void Virtual6();
 };
 
 class CClothObj : public CBaseObj {
@@ -187,15 +201,65 @@ public:
     CVector3N m_normal;             /* 0x808c */
     CVector3N m_prev;               /* 0x8098 */
     float m_scale2;                 /* 0x80a4 */
-    bool m_b80a8;                   /* 0x80a8 */
-    int m_80ac;
+    bool m_simulate;                /* 0x80a8 */
+    int m_frame;                    /* 0x80ac */
     bool m_reset;                   /* 0x80b0 */
     bool m_b80b4;                   /* 0x80b4 */
     CUt::CPtrArray2<CCollisionObject, 4096> m_collision; /* 0x80b8 */
     CClothObj(const CClothData &data, const CBaseModelObj *parent, float scale);
     virtual ~CClothObj();
-    void Update();
-    void CalcNormalVector();
+    virtual void Update();
+    virtual void Render3();
+    virtual void Render4();
+    virtual void Virtual5();
+    virtual void Simulate(float dt) = 0;
+    void RecoverInitialState();
+    void GetLocalToWorldMatrix(CMatrix &matrix) const;
+    bool IsVertexFixed(unsigned int i) const;
+    bool IsNormalFixed(unsigned int i) const;
+    const CVector &GetPosition(unsigned int i) const;
+    const CVector &GetNormal(unsigned int i) const;
 };
+
+/* packet refresh over one primitive array (written out per array in Update) */
+#define CLOTH_PACKET_BEGIN(prims)                                               \
+    for (CClothPrim **it = (prims).Begin(); it != (prims).End(); it++) {        \
+        CClothPrim *prim = *it;                                                 \
+        prim->index = (prim->index + 1) % 2;                                    \
+        SClothTex *tex = prim->tex;                                             \
+        unsigned int *pk = tex->addr;                                           \
+        int n = pk[1] & 0x7fff;                                                 \
+        if (!n)                                                                 \
+            n = pk[4] & 0x7fff;                                                 \
+        unsigned int *index = pk + tex->size * 4;                               \
+        int k;
+#define CLOTH_PACKET_END }
+
+#define CLOTH_UPDATE_PACKET(prims)                                              \
+    CLOTH_PACKET_BEGIN(prims)                                                   \
+        float *p = (float *)(prim->buf[prim->index] + 1);                       \
+        for (k = 0; k < n; k++) {                                               \
+            const CVector &v = GetPosition(index[k]);                           \
+            *p++ = v.v[0]; *p++ = v.v[1]; *p++ = v.v[2];                        \
+        }                                                                       \
+        for (k = 0; k < n; k++) {                                               \
+            const CVector &v = GetNormal(index[k]);                             \
+            *p++ = v.v[0]; *p++ = v.v[1]; *p++ = v.v[2];                        \
+        }                                                                       \
+    CLOTH_PACKET_END
+
+#define CLOTH_UPDATE_FIXED_PACKET(prims)                                        \
+    CLOTH_PACKET_BEGIN(prims)                                                   \
+        SPacketVertex *p = (SPacketVertex *)(prim->buf[prim->index] + 1);       \
+        for (k = 0; k < n; k++) {                                               \
+            if (IsVertexFixed(index[k]))                                        \
+                p[k] = *(const SPacketVertex *)&GetPosition(index[k]);          \
+        }                                                                       \
+        p += n;                                                                 \
+        for (k = 0; k < n; k++) {                                               \
+            if (IsNormalFixed(index[k]))                                        \
+                p[k] = *(const SPacketVertex *)&GetNormal(index[k]);            \
+        }                                                                       \
+    CLOTH_PACKET_END
 
 #endif
