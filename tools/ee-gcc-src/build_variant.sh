@@ -1,0 +1,42 @@
+#!/bin/sh
+# Build one EE cc1 variant (relative source paths, so the stripped cc1 does not depend on OUT_DIR) from the GirianSeed/ee-gcc src-2.9-ee-990721 tree.
+# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT   (VARIANT: plain | divs | shortloop)
+#   SRC_TREE  pristine checkout of tag src-2.9-ee-990721 (commit 0c1831e73679ff6f19bcd5e20d0cc320137f8579)
+#   OUT_DIR   scratch build directory (created; must not exist)
+# Patches are taken from ./patches next to this script.
+set -eu
+SRC=$(cd "$1" && pwd); OUT=$2; VARIANT=$3
+PATCHES=$(cd "$(dirname "$0")/patches" && pwd)
+mkdir "$OUT"; OUT=$(cd "$OUT" && pwd)
+cp -a "$SRC" "$OUT/src"; rm -rf "$OUT/src/.git"
+find "$OUT/src" -name configure -o -name config.guess -o -name config.sub -o -name install-sh \
+     -o -name move-if-change -o -name mkinstalldirs | xargs chmod +x
+cd "$OUT/src"
+patch -p1 < "$PATCHES/01-host-obstack.patch"
+case $VARIANT in
+  plain) ;;
+  divs) patch -p1 < "$PATCHES/02-divs-nopnop.patch" ;;
+  shortloop) patch -p1 < "$PATCHES/02-divs-nopnop.patch"; patch -p1 < "$PATCHES/03-shortloop-early.patch" ;;
+  *) echo "unknown variant $VARIANT" >&2; exit 2 ;;
+esac
+HOSTCC="gcc -m32 -std=gnu89 -fcommon -w -O1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -fno-pie"
+# The tree's own bison 1.x generates c-parse.c (modern bison rejects c-parse.y).
+mkdir "$OUT/bison" && cd "$OUT/bison"
+CC="$HOSTCC" ../src/bison/configure --host=i686-pc-linux-gnu > configure.log 2>&1
+make -j2 > make.log 2>&1
+cat > run-bison <<EOS
+#!/bin/sh
+BISON_SIMPLE=$OUT/bison/bison.s1 BISON_HAIRY=$OUT/src/bison/bison.hairy exec $OUT/bison/bison "\$@"
+EOS
+chmod +x run-bison
+mkdir "$OUT/libiberty" && cd "$OUT/libiberty"
+CC="$HOSTCC" ../src/libiberty/configure --host=i686-pc-linux-gnu > configure.log 2>&1
+make -j2 > make.log 2>&1
+# Present a gas build directory so gcc/configure takes the single-tree path, as Sony's
+# combined build did (HAVE_GAS_BALIGN_AND_P2ALIGN, HAVE_GAS_MAX_SKIP_P2ALIGN; .p2align output).
+mkdir "$OUT/gas" && touch "$OUT/gas/Makefile"
+mkdir "$OUT/gcc" && cd "$OUT/gcc"
+CC="$HOSTCC" ../src/gcc/configure --host=i686-pc-linux-gnu --build=i686-pc-linux-gnu \
+    --target=ee --enable-c-cpplib --with-gnu-as --with-gnu-ld > configure.log 2>&1
+make -j2 BISON="$OUT/bison/run-bison" LDFLAGS="-static -no-pie" cc1 > make.log 2>&1
+file cc1; sha256sum cc1
