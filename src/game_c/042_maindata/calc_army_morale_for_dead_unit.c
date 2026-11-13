@@ -23,7 +23,7 @@ typedef struct MainData {
 } MainData;
 
 extern MainData maindata;
-extern int change_army_morale(int team, int army, int amount);
+extern void change_army_morale(int team, int army, int amount);
 
 void calc_army_morale_for_dead_unit(Unit *unit, int no_penalty, int count)
 {

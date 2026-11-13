@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 8,
- "blocker": "loop: empty 12-step loop must stay ascending with a signed slti; int i is reversed by loop.c (24), unsigned i keeps it ascending but uses sltiu (8). Tail call fixed: no early return + int-returning callee"
+ "blocker": "loop: empty 12-step loop must stay ascending with a signed slti; int i is reversed by loop.c (24), unsigned i keeps it ascending but uses sltiu (8). Tail call fixed by removing the early return"
 }
