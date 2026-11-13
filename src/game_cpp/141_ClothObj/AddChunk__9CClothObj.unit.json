@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 29,
- "blocker": "TBAA-driven load/store scheduling of the per-prim packet words (field pointer/int types of CClothPrim)"
+ "score": 2,
+ "blocker": "sched2: packet[6]=0 store issues one slot before the addr[index] address add in the original (ours after the packet[5] store); store orders and index/addr field types tried"
 }
