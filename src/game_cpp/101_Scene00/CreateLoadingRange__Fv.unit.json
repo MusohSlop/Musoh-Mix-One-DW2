@@ -5,12 +5,15 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/101_Scene00/CreateLoadingRange__Fv.bindings.json",
  "functions": [
   "0x2cfeb8"
  ],
