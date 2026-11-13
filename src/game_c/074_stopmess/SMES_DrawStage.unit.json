@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 2
+ "score": 2,
+ "blocker": "sched: the no-op sign extension of alpha*2 (extendsidi2) takes a cycle, so 'lui a0,%hi(gVif1Packet)' co-issues with the dsll; original orders dsll/or/lui as if there were no extension; u64/long/unsigned forms and +/| forms tried (2..10)"
 }
