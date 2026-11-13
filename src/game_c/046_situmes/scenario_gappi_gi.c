@@ -26,8 +26,7 @@ void scenario_gappi_gi(void)
             for (i = 0; i < 255; i++, group++) {
                 if (group->army == target->army && group->data->kind == 2) {
                     group->data->appear = 3;
-                    group->data->order = leader->map_x << 4 | leader->map_y;
-                    group->alert = 0;
+                    situ_change_order(group, leader->map_x << 4 | leader->map_y);
                 }
             }
         }
@@ -48,8 +47,7 @@ void scenario_gappi_gi(void)
             for (i = 0; i < 255; i++, group++) {
                 if (group->army == leader->army && group->data->kind == 2) {
                     group->data->appear = 3;
-                    group->data->order = target->map_x << 4 | target->map_y;
-                    group->alert = 0;
+                    situ_change_order(group, target->map_x << 4 | target->map_y);
                 }
             }
         }

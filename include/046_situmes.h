@@ -143,6 +143,15 @@ typedef struct SituGroupInfo {
     SituGroupData *data;            /* 0x4c */
 } SituGroupInfo;
 
+/* Give a group a new order (inlined at every call site in the original). The parameter is
+   unsigned int: a negative argument (orders >= 0x80, e.g. -86 for 0xaa) stays a non-canonical
+   SImode constant and is materialised with lui 0xffff / ori, as in the original. */
+static __inline__ void situ_change_order(SituGroupInfo *group, unsigned int order)
+{
+    group->data->order = order;
+    group->alert = 0;
+}
+
 /* maindata.army[side][12] (656 bytes each). */
 typedef struct SituArmy {
     unsigned char pad0[0x258];
