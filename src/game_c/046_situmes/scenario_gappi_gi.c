@@ -53,18 +53,17 @@ void scenario_gappi_gi(void)
         }
     }
     if (!algo_buff.flag[7]) {
-        if (maindata.map == 22) {
+        if (maindata.map != 22) {
+          if (algo_buff.flag[5] && algo_buff.flag[6] && maindata.time >= algo_buff.time + 3600) {
             algo_buff.flag[7] = 1;
-        } else if (algo_buff.flag[5] && algo_buff.flag[6] && maindata.time >= algo_buff.time + 3600) {
             algo_buff.time = maindata.time;
-            algo_buff.flag[7] = 1;
             situ_push_message(182, 0, 0, 0, 0);
             situ_push_message(271, 0, 0, 33500.0f, 18500.0f);
             leader = &group_info[0][5];
             situ_push_message(246, 0, leader->army, 0, 0);
+            group = &group_info[1][0];
             target = &group_info[1][9];
             leader = &group_info[1][7];
-            group = &group_info[1][0];
             for (i = 0; i < 255; i++, group++) {
                 if (group->army == target->army || group->army == leader->army) {
                     if (group->data->kind == 2) {
@@ -75,6 +74,9 @@ void scenario_gappi_gi(void)
                     }
                 }
             }
+          }
+        } else {
+            algo_buff.flag[7] = 1;
         }
     }
     if (!algo_buff.flag[8] && algo_buff.flag[7] && maindata.time >= algo_buff.time + 18000) {
@@ -84,8 +86,8 @@ void scenario_gappi_gi(void)
         situ_push_message(247, 1, group_info[1][0].army, 0, 0);
         situ_push_message(183, 0, 0, 0, 0);
         situ_push_message(184, 0, 0, 0, 0);
-        leader = &group_info[1][0];
-        group = leader;
+        group = &group_info[1][0];
+        leader = group;
         for (i = 0; i < 255; i++, group++) {
             if (group->data->kind == 2 && leader->army != group->army)
                 group->data->kind = 1;
