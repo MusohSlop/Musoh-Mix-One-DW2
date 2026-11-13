@@ -14,6 +14,6 @@ void SetLocalLightType(float *pos,int kind,int type,float radius)
  l->col[1]=gLocalLightColor[kind][1];
  l->col[2]=gLocalLightColor[kind][2];
  l->col[3]=gLocalLightColor[kind][3];
+ l->count=l->active=type;
  l->radius=radius;
- l->active=l->count=type;
 }

@@ -3,7 +3,7 @@
 
 extern "C" void SetupCut3__8CScene07(Scene207 *s)
 {
-    int i;
+
 
     ClearSmoke__9CEffect3D(_10CBaseScene$m_pEffect3D);
     SetSmokeAutoMove__9CEffect3DUc(_10CBaseScene$m_pEffect3D, 0);
@@ -15,18 +15,18 @@ extern "C" void SetupCut3__8CScene07(Scene207 *s)
         h->Visible(false);
         h->Enable(false);
     }
-    for (i = 1; i < 7; i++) {
+    for (int i = 1; i < 7; i++) {
         s->actors[i]->Visible(false);
         s->actors[i]->Enable(false);
         AttachHorse__9CHumanObjP9CHorseObj(s->actors[i], 0);
     }
-    for (i = 0; i < nMaxSoldier; i++) {
+    for (int i = 0; i < nMaxSoldier; i++) {
         s->soldiers[i] = _10CBaseScene$m_soldierArray[i];
         s->soldiers[i]->Visible(false);
         s->soldiers[i]->Enable(false);
         AttachHorse__9CHumanObjP9CHorseObj(s->soldiers[i], 0);
     }
-    for (i = 1; i < 33; i++) {
+    for (int i = 1; i < 33; i++) {
         Horse207 *h = _10CBaseScene$m_horseArray[i];
         int n;
         h->Show(true);
@@ -41,17 +41,21 @@ extern "C" void SetupCut3__8CScene07(Scene207 *s)
             n = i + 156;
         else {
             int half = nMaxSoldier / 2;
-            int k = i - 7;
             if (i < half + 7)
                 n = i + 139;
-            else if (i < nMaxSoldier + 7)
-                n = i - (half - 155);
-            else {
-                if (i & 1)
-                    n = (k - nMaxSoldier) / 2 + 146;
-                else
-                    n = (k - 1 - nMaxSoldier) / 2 + 162;
-                n += half;
+            else if (i < nMaxSoldier + 7) {
+                int d = half - 155;
+                n = i - d;
+            } else {
+                int m;
+                if (i & 1) {
+                    int k = i - 7;
+                    m = (k - nMaxSoldier) / 2 + 146;
+                } else {
+                    int k = i - 8;
+                    m = (k - nMaxSoldier) / 2 + 162;
+                }
+                n = half + m;
             }
         }
         h->secondary.Assign(_13CSceneManager$m_motionArray[n]);

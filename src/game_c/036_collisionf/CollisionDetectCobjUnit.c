@@ -12,7 +12,7 @@ int CollisionDetectCobjUnit(const CVector *start,const CVector *end){
  ee_copy16(&minimum,start);ee_copy16(&maximum,end);
  x=start->v[0];
  for(i=0;i<3;++i){if(minimum.v[i]>end->v[i])minimum.v[i]=end->v[i];if(maximum.v[i]<start->v[i])maximum.v[i]=start->v[i];}
- cellX=fptosi(ee_div_s(x,5000.0f));cellZ=fptosi(ee_div_s(z,5000.0f));
+ cellX=fptosi(x / 5000.0f);cellZ=fptosi(z / 5000.0f);
  if(cellX<0 || cellX>=16 || cellZ<0 || cellZ>=16)return 0;
  center.v[0]=((float)cellX+0.5f)*5000.0f;center.v[2]=((float)cellZ+0.5f)*5000.0f;
  if(x<center.v[0]){if(z<center.v[2])quarter=0;else quarter=2;}

@@ -7,10 +7,9 @@ void InitDispList(void)
     int i;
     DisplayListEntry *entry = gDispList;
 
-    for (i = 63; i >= 0; i--) {
+    for (i = 63; i >= 0; i--, entry++) {
         entry->object = 0;
         entry->sort = 0;
-        entry++;
     }
     gDispListCnt = 0;
 }

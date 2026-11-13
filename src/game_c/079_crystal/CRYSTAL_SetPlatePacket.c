@@ -14,7 +14,7 @@ static inline void Coordinates(Block165*p,int v[2][4]){
 void CRYSTAL_SetPlatePacket(int index){
  float transformed[2][4] __attribute__((aligned(16)));int screen[2][4] __attribute__((aligned(16)));
  float *dst=transformed[0];const float*src=CrystalPlateVert[0];int*out=screen[0];int i,mode;Block165*p;Packet165*packet;
- for(i=1;i>=0;i--,out+=4,dst+=4){const float*vertex=src;src+=4;sceVu0ApplyMatrix(dst,CrystalLocalScrMatrixNoRot[0],vertex);sceVu0ScaleVector(dst,dst,ee_div_s(1.0f,dst[3]));sceVu0FTOI4Vector(out,dst);}
+ for(i=1;i>=0;i--,out+=4,dst+=4){const float*vertex=src;src+=4;sceVu0ApplyMatrix(dst,CrystalLocalScrMatrixNoRot[0],vertex);sceVu0ScaleVector(dst,dst,((1.0f) / (dst[3])));sceVu0FTOI4Vector(out,dst);}
  screen[0][2]>>=4;screen[1][2]>>=4;CrystalPlateZ[index]=(screen[0][2]+screen[1][2])/2;
  packet=&CrystalPlatePkt[*(unsigned*)0x70003ffc][index];p=&packet->first;Coordinates(p,screen);
  p=&packet->second;Coordinates(p,screen);

@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 864,
- "blocker": "first draft: state-machine layout, rodata string/table binding unverified"
+ "score": 465,
+ "blocker": "pad_data/pad_tr volatile via include/068_stgclear.h (main_callback writer); remaining: regalloc (mode s1 vs s2), loop entry layout, mode-switch tests"
 }

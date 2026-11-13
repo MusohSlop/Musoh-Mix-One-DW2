@@ -31,8 +31,8 @@ Your assignment is in `wave/assignment.json` of your worktree.
 Opt-in, hash-pinned profiles rebuilt from the Sony/Cygnus GPL sources. Matches with them are reported in
 progress.json `reconstructed_toolchain`.
 - `--compiler-version 2.9-ee-990721-divnop`: 990721 cc1 whose float div/sqrt/rsqrt print the `nop; nop` prefix
-  itself. Use a plain `/` instead of `ee_div_s` (the scheduler then models the divide). Try it first wherever the
-  original's div.s has the prefix.
+  itself, for C and C++ (cc1plus rebuilt too). Use a plain `/` instead of `ee_div_s` (the scheduler then models the
+  divide). Try it first wherever the original's div.s has the prefix.
 - `--compiler-version 2.9-ee-990721-shortloop` (+ `--assembler-version 2.9-ee-991111a`): divnop plus the class-B
   short-loop pass, only for the B TUs (009_gsfunc 010_motion 011_light 017_minimap 024_ddinit 025_dispunit
   041_arrow 049_item 055_weapon 056_eventini).
@@ -109,6 +109,11 @@ progress.json `reconstructed_toolchain`.
   `32 - (t - 256)` into `288 - t`. Keep values reused after "memory"-clobbering VU0 asm in C locals. Inline copies of
   one helper whose asm text is identical get cross-jumped; where the original keeps two copies use a statement macro.
   C++ strings in per-string sections need .rodata bindings (offset = address - 0x3a6900). bool is 4 bytes in this g++.
+
+- (wave 6) BEFORE drafting any function, check its state in `status/ledger.json` (state + unit). Many functions are
+  already exact through imported legacy units (`unit` starts with `legacy:`) and have no file under src/game_*: they are
+  done; do not rewrite them. Work only on state `nonmatching` or `todo`. Units committed after the last root verify are
+  not yet in the ledger; their sidecar `state` is then the reference.
 
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).

@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 30,
- "note": "wave5/g7b: mfhi in the Mc2GetInfo jal delay slot needs as 2.10-ee-001003-1 (fills from asm, like KPutsSeat), which rejects the ResetProcess short loop (original has the 991111a-style nop): toolchain-B short-loop class; plus s4-s7 register rotation"
+ "score": 18,
+ "note": "wave5/g7b: mfhi in the Mc2GetInfo jal delay slot needs as 2.10-ee-001003-1 (fills from asm, like KPutsSeat), which rejects the ResetProcess short loop (original has the 991111a-style nop): toolchain-B short-loop class; plus s4-s7 register rotation wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap)."
 }

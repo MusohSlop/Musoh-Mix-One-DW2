@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 200,
- "blocker": "regalloc/aliasing: all VU0 sequences use existing macros (dist2d, vsub, atan2, sincos, sqrt, fabs_mask). Remaining: frame 272 vs 256 (one extra 16-byte slot), set_damage2 args reloaded after the gAtkDataInvolve store in the original (store aliases target->info there), first angle wrap keeps src/dst/angle in three FP regs, /10 divisor hoisted into s5 by ours.",
+ "score": 178,
+ "blocker": "w6/big5c: int flag tests, wrap src local, atan2 then negate. Remaining: /10 constant hoisted into s5 by ours (orig recomputes, keeps i+1 in s7, frame 256 vs 272), target->info reload after power store",
  "note": "wave5/g5b: first draft from m2c (990721/G8/as991111a), 228 -> 200."
 }

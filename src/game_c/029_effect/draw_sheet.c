@@ -59,7 +59,7 @@ void draw_sheet(Sheet *sheet, int index)
     }
     for (i = 0; i < 4; i++) {
         sceVu0ApplyMatrix(v, world, sheet->corner[i]);
-        q = ee_div_s(1.0f, v[3]);
+        q = ((1.0f) / (v[3]));
         sceVu0ScaleVector(v, v, q);
         f = Fog_inf.a + Fog_inf.b * q;
         v[3] = f;

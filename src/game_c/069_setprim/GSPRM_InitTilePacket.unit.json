@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 307
+ "score": 281,
+ "blocker": "m2c draft: 64-bit GS constants fixed (were 32-bit overflows); store order / register setup of the GIF tag words still differ"
 }

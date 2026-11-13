@@ -243,8 +243,8 @@ void OpenGobjectFile(int stage)
             sceVu0TransMatrix(&pb->matrix, &m, &pb->pos);
             ee_copy16(&pb->min, &v[2]);
             ee_copy16(&pb->max, &v[3]);
-            pb->gx = fptoui(ee_div_s(pb->pos.x, 5000.0f));
-            pb->gz = fptoui(ee_div_s(pb->pos.z, 5000.0f));
+            pb->gx = fptoui(((pb->pos.x) / (5000.0f)));
+            pb->gz = fptoui(((pb->pos.z) / (5000.0f)));
         } else {
             sb = NewSobject(id, pnum, flags);
             sb->no = sno;

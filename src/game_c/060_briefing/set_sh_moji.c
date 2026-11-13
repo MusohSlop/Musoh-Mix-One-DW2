@@ -37,6 +37,11 @@ extern void KPutsPlconClear(int);
 static inline void clear_font(FontSlots*s,int n){if((unsigned)n<50&&s->used[n]>0){KPutsPlconClear(s->handles[n]);s->used[n]=0;}}
 struct Briefing{char prefix[16064];FontSlots font;char gap1[21008-16464];float position[1][4];char gap2[25560-21024];char text[576];int type,pad1[2],variant,mode,pad2[12],line,timer,count,end,ids[2],labels[2];char gap3[27064-26236];int groups[1];};
 extern struct Briefing*brbuf;
+/* briefing.c .sdata literals: "EOF" (0x3bc2a0) and the initialisers of sonkenJr_str/sonkenPp_str (0x3bc350/0x3bc368),
+   each in its own section so that the bindings can place it at its original address (precedent: 248_eecdvd sceCdStream). */
+static const char eof_str385[] __attribute__((section(".sdata.eof"))) = "EOF";
+static const char sonkenJr_str385[] __attribute__((section(".sdata.sonkenJr"))) = "\x91\xb7\x8c\xa0";
+static const char sonkenPp_str385[] __attribute__((section(".sdata.sonkenPp"))) = "\x91\xb7\x8c\x98";
 struct Main385{char pad[16016];unsigned char leader,stage,pad2[6];int mode;};extern struct Main385 maindata;
 struct Def385{char pad[10];unsigned char character;};struct Group385{char pad[76];struct Def385*definition;};extern struct Group385 group_info[2][255];
 extern const char *bf_shohai[16][5],*chara_name[];extern short bf_shohai_xy[][2];extern int GsWSMATRIX[16];extern volatile int gScreenX,gScreenY,gResV_div;
@@ -47,7 +52,7 @@ static inline void screen403(int*p,int x,int y){p[0]=(x>>4)-gScreenX;p[1]=((y>>4
 static inline void project385(int*xy,float*p){sceVu0RotTransPers(xy,GsWSMATRIX,p,0);screen403(xy,xy[0],xy[1]);}
 static inline int same385(const char*a,const char*b){char c;do{if((c=*a)!=*b++)return 1;a++;}while(c);return 0;}
 static inline void replace385(char*text){
- if(maindata.leader==15&&maindata.mode==0){int i,n=(KPutsStrLen(text)-2)*2;for(i=0;i<n;i++){if(!g_strncmp2(text+i,"\x91\xb7\x8c\xa0",4)){g_strncpy2(text+i,"\x91\xb7\x8c\x98",4);i+=3;}}}
+ if(maindata.leader==15&&maindata.mode==0){int i,n=(KPutsStrLen(text)-2)*2;for(i=0;i<n;i++){if(!g_strncmp2(text+i,sonkenJr_str385,4)){g_strncpy2(text+i,sonkenPp_str385,4);i+=3;}}}
 }
 void set_sh_moji(void){int xy[4],variant,i,mode;
  if(brbuf->count<4){
@@ -55,21 +60,21 @@ void set_sh_moji(void){int xy[4],variant,i,mode;
   if(brbuf->count<0){
    brbuf->line=0;brbuf->count=0;
    for(i=0;i<4;i++){
-    if(!same385(bf_shohai[variant][brbuf->line],"EOF"))break;
+    if(!same385(bf_shohai[variant][brbuf->line],eof_str385))break;
     {char*text=brbuf->text;g_strcpy2(text,bf_shohai[variant][brbuf->line]);replace385(text);}
     put_font(&brbuf->font,brbuf->text,bf_shohai_xy[brbuf->line][0],bf_shohai_xy[brbuf->line][1],720,24,0);
     brbuf->line++;brbuf->count++;
    }
    brbuf->count=4;brbuf->end=1;
   }else if(brbuf->timer==0){
-   if(same385(bf_shohai[variant][brbuf->line],"EOF")){
+   if(same385(bf_shohai[variant][brbuf->line],eof_str385)){
     brbuf->timer=KPutsStrLen(bf_shohai[variant][brbuf->line])*5;
     {char*text=brbuf->text;g_strcpy2(text,bf_shohai[variant][brbuf->line]);replace385(text);}
     put_font_fade(&brbuf->font,brbuf->text,bf_shohai_xy[brbuf->line][0],bf_shohai_xy[brbuf->line][1],720,24,0,brbuf->timer);
     brbuf->line++;brbuf->count++;
    }else{brbuf->count=4;brbuf->end=1;}
   }else brbuf->timer--;
-  if(!same385(bf_shohai[variant][brbuf->line],"EOF"))brbuf->end=1;
+  if(!same385(bf_shohai[variant][brbuf->line],eof_str385))brbuf->end=1;
  }
  KWindowPutType(2);mode=brbuf->mode;
  if((brbuf->type==1?mode+1:mode)==2){for(i=0;i<2;i++){if(brbuf->labels[i]>=0){

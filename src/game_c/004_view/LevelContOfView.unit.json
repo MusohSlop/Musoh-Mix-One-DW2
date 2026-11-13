@@ -3,9 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 66,
+ "score": 44,
  "blocker": "assembler: 2x unsigned->float 'b' delay slot needs gas swap of cvt.s.w (PlayBackDataOfView gap); also dy lives in f12 in the original (regalloc)"
 }

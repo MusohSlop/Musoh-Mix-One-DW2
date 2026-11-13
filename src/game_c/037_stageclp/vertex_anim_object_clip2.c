@@ -18,7 +18,7 @@ void vertex_anim_object_clip2(void)
             object = *list;
             if (object->info->attr & 3) {
                 object->flags |= 0x8000;
-                stage_push_link(object, 7);
+                STAGE_PUSH_LINK(object, 7)
             }
         }
     }

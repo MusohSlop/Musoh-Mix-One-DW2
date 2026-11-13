@@ -32,7 +32,7 @@ void SetRootMotion(int *motion, MotionModel *model, float frame)
                     } while (*p <= frame);
                 }
                 key = (float *)data + n;
-                t = ee_div_s(frame - prev, key[0] - prev);
+                t = ((frame - prev) / (key[0] - prev));
                 value = t * t * t * key[1] + t * t * key[2] + t * key[3] + key[4];
             }
             bone = model->bones;
