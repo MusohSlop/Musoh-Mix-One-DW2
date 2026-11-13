@@ -53,6 +53,25 @@ extern int scmdrdata[];
 extern int _lbn_prm[];
 extern int _Read_cur_pos[];
 extern sceCdRMode dum_mode;
+typedef struct {               /* _rd_data: sceCdRead / sceCdReadIOPm RPC argument (24 bytes) */
+    unsigned int lbn;          /* 0x00 */
+    unsigned int sectors;      /* 0x04 */
+    void *buf;                 /* 0x08 */
+    sceCdRMode mode;           /* 0x0c */
+    void *intr;                /* 0x10: &_rd_intr_data */
+    int *pos;                  /* 0x14: _Read_cur_pos */
+} CdReadData;
+extern CdReadData _rd_data;
+extern unsigned char _rd_intr_data[144];
+extern void cd_read_intr(void *);
+typedef struct {               /* _rs_data: sceCdStream RPC argument (20 bytes) */
+    unsigned int lbn;          /* 0x00 */
+    unsigned int nsectors;     /* 0x04 */
+    void *buf;                 /* 0x08 */
+    int cmd;                   /* 0x0c */
+    sceCdRMode mode;           /* 0x10 */
+} CdStreamData;
+extern CdStreamData _rs_data;
 
 extern volatile int sceCdCbfunc_number; /* written by cd_callback (RPC end function), read by the _Cdvd_cbLoop thread */
 extern int printf(const char *, ...);
