@@ -3,9 +3,8 @@
 typedef struct TDspSpr {
     unsigned char pad0[0x20];
     u64 clamp;
-    unsigned char pad28[0x40 - 0x28];
+    unsigned char pad28[0xa0 - 0x28];
     u64 rgbaq;
-    unsigned char pad48[0xa8 - 0x48];
     unsigned short u0, v0;
     unsigned char padac[0xb8 - 0xac];
     unsigned short u1, v1;
@@ -81,5 +80,5 @@ void TDSP_DrawNum(void)
         for (i = 0; i < 8; i++)
             ((TDspSpr *)&pkt->spr[i])->rgbaq = 0x1802010ffULL;
     }
-    sceVif1PkRef(gVif1Packet + *(int *)0x70003ffc * 32, &TDspPktFont[*(int *)0x70003ffc], 0x69, 0, 0, 0);
+    sceVif1PkRef(gVif1Packet + *(int *)0x70003ffc * 32, pkt, 0x69, 0, 0, 0);
 }
