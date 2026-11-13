@@ -11,17 +11,17 @@
 
 #define CU_STEP() { \
     float dx_, dz_; \
-    ee_vsub_xyzw(hit, m->pos, m->prev); \
-    dx_ = hit[0]; \
-    dz_ = hit[2]; \
+    ee_vsub_xyzw(from, m->pos, m->prev); \
+    dx_ = from[0]; \
+    dz_ = from[2]; \
     dist = ee_vu0_sqrt(dx_ * dx_ + dz_ * dz_); \
     if (dist < 1.0f) m->dir = m->coord.angles[0]; \
     else m->dir = ee_vu0_atan2(dx_, dz_); \
     if (dist < 12.0f) m->velocity = dist > 4.0f ? dist : 4.0f; \
     else m->velocity = 12.0f; \
     if (dist == 0.0f) dist = 1.0f; \
-    m->coord.trans[0] += hit[0] * 20.0f / dist; \
-    m->coord.trans[2] += hit[2] * 20.0f / dist; \
+    m->coord.trans[0] += from[0] * 20.0f / dist; \
+    m->coord.trans[2] += from[2] * 20.0f / dist; \
     set_next_motion(13, m, m->frame); \
 }
 typedef struct CuCoord {
@@ -101,8 +101,8 @@ void calc_unit_matrix(void)
 {
     float hit[4] __attribute__((aligned(16)));
     float normal[4] __attribute__((aligned(16)));
-    float to[4] __attribute__((aligned(16)));
     float from[4] __attribute__((aligned(16)));
+    float to[4] __attribute__((aligned(16)));
     float rot[4] __attribute__((aligned(16)));
     CuUnit *d;
     CuMotion *m;
@@ -121,11 +121,11 @@ void calc_unit_matrix(void)
             run_motion(m, d);
         }
         {
-            CuMotion *m = d->motion;
-            ee_copy16(rot, m->coord.angles);
+            CuCoord *mc = &d->motion->coord;
+            ee_copy16(rot, mc->angles);
             rot[1] += CU_PI;
-            ee_vu0_rotzyx_trans(m->coord.matrix, rot, m->coord.trans);
-            m->coord.dirty = 0;
+            ee_vu0_rotzyx_trans(mc->matrix, rot, mc->trans);
+            mc->dirty = 0;
         }
         if (!(gGameMode & 4)) {
             CuMotion *m = d->motion;
@@ -201,7 +201,7 @@ void calc_unit_matrix(void)
             } else {
                 int f = 4;
                 CuInfo *rider = d->info->rider;
-                if (rider) f = rider->type ? 4 : 6;
+                if (rider && !rider->type) f = 6;
                 c = d->coords;
                 a = c[12].workm[CU_FRAME];
                 from[0] = (m->pos[0] + a[3][0]) * 0.5f;
@@ -303,11 +303,11 @@ set_y:
     for (i = 55, d = gDData; i >= 0; i--, d++) {
         if (!d->active) continue;
         {
-            CuMotion *m = d->motion;
-            ee_copy16(rot, m->coord.angles);
+            CuCoord *mc = &d->motion->coord;
+            ee_copy16(rot, mc->angles);
             rot[1] += CU_PI;
-            ee_vu0_rotzyx_trans(m->coord.matrix, rot, m->coord.trans);
-            m->coord.dirty = 0;
+            ee_vu0_rotzyx_trans(mc->matrix, rot, mc->trans);
+            mc->dirty = 0;
         }
         calc_lwm(d);
         {
