@@ -15,7 +15,6 @@
   "0x2fe1a8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 211,
- "blocker": "first draft: xyoffset/scissor operand widths (original sign-extends w>>1, h>>1 as 16-bit and subtracts in 64-bit) and store order"
+ "state": "exact",
+ "score": 0
 }

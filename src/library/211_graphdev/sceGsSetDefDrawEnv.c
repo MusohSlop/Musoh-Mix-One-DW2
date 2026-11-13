@@ -1,7 +1,7 @@
 #include "194_graphdev.h"
 #include "ee_macros.h"
 
-extern int sceGszbufaddr(short psm, short w, short h);
+extern short sceGszbufaddr(int psm, short w, short h);
 
 typedef struct { unsigned long AC:1; unsigned long pad:63; } sceGsPrmodecont;
 typedef struct { unsigned long CLAMP:1; unsigned long pad:63; } sceGsColclamp;
@@ -37,7 +37,7 @@ int sceGsSetDefDrawEnv(sceGsDrawEnv1Bits *draw, short psm, short w, short h, sho
 	else
 		draw->zbuf1 = SCE_GS_SET_ZBUF(sceGszbufaddr(psm, w, h), zpsm & 0xf, 0);
 	draw->xyoffset1addr = 0x18;
-	draw->xyoffset1 = SCE_GS_SET_XYOFFSET((2048 - (w >> 1)) << 4, (2048 - (h >> 1)) << 4);
+	draw->xyoffset1 = SCE_GS_SET_XYOFFSET((2048 - (u_long)(w >> 1)) << 4, (2048 - (u_long)(h >> 1)) << 4);
 	draw->scissor1addr = 0x40;
 	draw->scissor1 = SCE_GS_SET_SCISSOR(0, w - 1, 0, h - 1);
 	draw->prmodecontaddr = 0x1a;
