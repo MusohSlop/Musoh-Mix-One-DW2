@@ -220,7 +220,9 @@ void calc_unit_matrix(void)
                 pt = to;
             }
             if (flag & 2) {
-                if (field_wall_data[fptosi(from[0] / 5000.0f) * 2 + 1][fptosi(from[2] / 5000.0f) * 2 + 1] & 4) {
+                int z = fptosi(from[2] / 5000.0f);
+                int x = fptosi(from[0] / 5000.0f);
+                if (field_wall_data[x * 2 + 1][z * 2 + 1] & 4) {
                     ee_vsub_xyzw(pt, m->prev, m->pos);
                     to[0] *= 1.6f;
                     to[2] *= 1.6f;
