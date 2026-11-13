@@ -76,7 +76,10 @@ void set_motion_effect_horse(HorseInfo *h)
         unsigned short size2 = 96;
 
         if (link->depth < 128.0f) size2 = 48;
-        m = link->model->bone[bone].matrix[*(int *)0x70003ffc ^ 1] + 12;
+        {
+        SmehBone *b = &link->model->bone[bone];
+        m = b->matrix[*(int *)0x70003ffc ^ 1] + 12;
+        }
         pos[0][0] = m[0];
         pos[0][1] = m[1];
         pos[0][2] = m[2];

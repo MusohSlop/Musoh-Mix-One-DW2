@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 44,
- "blocker": "bone matrix address order ((bone*144+model)+idx*4 in the original), m+12 temp in a0 vs v1, effect_* arg setup order (mov.s before a3/t0)"
+ "score": 30,
+ "blocker": "bone index register (a0 in the original, a1 here) and effect_* arg setup order (mov.s before a3/t0)"
 }
