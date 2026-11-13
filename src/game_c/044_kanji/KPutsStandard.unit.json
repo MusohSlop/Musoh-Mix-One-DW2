@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 92
+ "score": 27,
+ "blocker": "regalloc of constants 28/1/15 (a1/a0/a0 orig vs a0/a1/t0); statement order from line-order search"
 }

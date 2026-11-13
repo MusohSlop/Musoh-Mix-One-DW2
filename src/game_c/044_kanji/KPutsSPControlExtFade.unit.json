@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 151
+ "score": 42,
+ "blocker": "regalloc of c0..c3 temps and sd order; statement order found by line-order search"
 }

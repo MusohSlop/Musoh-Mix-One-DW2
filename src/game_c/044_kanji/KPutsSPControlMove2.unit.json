@@ -15,6 +15,6 @@
   "0x259b00"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 310
+ "state": "exact",
+ "score": 0
 }

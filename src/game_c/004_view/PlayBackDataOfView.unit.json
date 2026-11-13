@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 8,
- "blocker": "reorg: second unsigned->float cvt.s.w not moved into the b delay slot in ours"
+ "blocker": "assembler: original fills the 'b' delay slot by swapping cvt.s.w (as 2.10-ee-001003-1 does, score 4) but keeps the c.le.s/bc1f NOP (as 991111a does); no available assembler/flag does both"
 }

@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 28,
- "blocker": "reorg: ours leaves delay slots of NE branches unfilled and cross-jumps the two obj=0 arms; original fills from fallthrough"
+ "blocker": "reorg/jump: original does not cross-jump the force / dist<465 'obj=0' arms and fills beq delay slot from fallthrough; if/else, ||, nested forms all 28"
 }
