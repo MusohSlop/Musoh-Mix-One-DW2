@@ -42,7 +42,7 @@ void KCNT_DrawCount(void)
     Coord a, b;
     int pulse, offset, alpha, number, power, digit, timer, i, j;
     unsigned int flush, count;
-    int left, right, expand;
+    int left, right, expand, top, bottom;
     u64 color;
 
     timer = KCntTimer;
@@ -144,8 +144,10 @@ void KCNT_DrawCount(void)
                 s->corners[1].y = 0;
                 s->corners[1].z = 0;
             } else {
-                set_position(s, 0, left, t->y - expand, 0xffff);
-                set_position(s, 1, right + 120, t->y + expand + 144, 0xffff);
+                top = t->y - expand;
+                bottom = t->y + expand + 144;
+                set_position(s, 0, left, top, 0xffff);
+                set_position(s, 1, right + 120, bottom, 0xffff);
                 a.i[1] = t->v;
                 b.i[1] = a.i[1] + t->height;
                 a.i[0] = t->u + t->width * digit;
