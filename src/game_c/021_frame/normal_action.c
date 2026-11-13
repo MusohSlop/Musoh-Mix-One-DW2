@@ -88,14 +88,15 @@ int normal_action(FrameUnit *u)
         if (f->entry->flags & 8) {
             next = 123;
             f->charge = 0;
-            if (!u->bytes[23])
-                msSeOnId(0, 30, 80, 64, 60, 1);
         } else if ((f->entry->flags & 0x08000004) == 0x08000004) {
             f->charge = 0;
             next = 124;
-            if (!u->bytes[23])
-                msSeOnId(0, 30, 80, 64, 60, 1);
+        } else {
+            goto no_charge;
         }
+        if (!u->bytes[23])
+            msSeOnId(0, 30, 80, 64, 60, 1);
+    no_charge:;
     }
     if (f->controls & 0x20) {
         Frame *horse = f->rider;
