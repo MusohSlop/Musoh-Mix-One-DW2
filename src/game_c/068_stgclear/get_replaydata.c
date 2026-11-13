@@ -19,10 +19,9 @@ extern MainData maindata;
 extern Group group_info[2][255];
 extern void get_replaydata1(int,int),set_leader_index(int,int);
 static inline int FirstPlayerRecord(void){
- ReplayRecord *record=maindata.records[0];
  int index;
- for(index=0;index<11;++index,++record){
-  if(!group_info[0][record->group].state->special)return index;
+ for(index=0;index<11;++index){
+  if(!group_info[0][maindata.records[0][index].group].state->special)return index;
  }
  return 11;
 }

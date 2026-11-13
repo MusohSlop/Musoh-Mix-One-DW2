@@ -16,6 +16,6 @@
  "functions": [
   "0x2b8c80"
  ],
- "score": 1764,
+ "score": 1752,
  "blocker": "legacy draft: size differs; record/history copy loops not reconstructed; not iterated"
 }

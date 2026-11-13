@@ -6,6 +6,7 @@ void check_move(Frame *f)
     float s, c, k, h, ax, ay, az, horiz, nx, nz;
     MotionEntry *e;
     int next;
+    int flags;
 
     ee_vu0_sincos(f->move_angle, &s, &c);
     mv[1] = 0.0f;
@@ -13,15 +14,15 @@ void check_move(Frame *f)
     mv[2] = f->move_speed * c;
     if (maindata.stage == 0 && maindata.area_se != 0) {
         unsigned char *area = pAreaSeHead;
-        int ix = (int)((f->pivot_x) / (1000.0f));
-        int iz = (int)((f->pivot_z) / (1000.0f));
-        int i = ix * 80 + iz;
+        int ix = (int)((f->pivot_x) / (1000.0f)) * 80;
+        int i = ix + (int)((f->pivot_z) / (1000.0f));
 
         if (area && i >= 0 && i < 6400 && (area[i] & 0x80))
             mv[2] -= 8.0f;
     }
+    flags = f->entry->flags;
     e = f->entry;
-    if (e->flags & 0x20)
+    if (flags & 0x20)
         f->y -= f->vy;
     else {
         f->move_speed *= 0.5f;
@@ -32,13 +33,13 @@ void check_move(Frame *f)
                 else
                     k = 11.0f;
                 ee_vu0_sincos(f->angle, &s, &c);
-                mv[2] += c * k;
                 mv[0] += s * k;
+                mv[2] += c * k;
             } else if (f->input_direction != 6.2831855f && (e->flags & 0x100)) {
                 k = 8.0f;
                 ee_vu0_sincos(f->input_direction, &s, &c);
-                mv[2] += c * k;
                 mv[0] += s * k;
+                mv[2] += c * k;
             } else if (f->input_direction != 6.2831855f && (e->flags & 0x200000)) {
                 ee_vu0_sincos(f->input_direction, &s, &c);
                 mv[0] += s + s;
@@ -65,8 +66,8 @@ void check_move(Frame *f)
             if (horiz > ay || f->vy >= 0.0f) {
                 float push = ay * (f->y - h);
 
-                mv[2] += push * nz * 1.2f;
                 mv[0] += push * nx * 1.2f;
+                mv[2] += push * nz * 1.2f;
                 if (f->vy >= 0.0f)
                     f->vy = -1.0f;
                 else
@@ -102,8 +103,10 @@ void check_move(Frame *f)
                     f->move_speed = 0.0f;
                 }
                 if (next != -1) {
+                    float cur = f->current;
+
                     f->next_motion = next;
-                    f->end = (float)f->motion_set->frames < f->current ? (float)f->motion_set->frames : f->current;
+                    f->end = (float)f->motion_set->frames < cur ? (float)f->motion_set->frames : cur;
                 }
                 f->y = h;
             }
@@ -122,13 +125,13 @@ void check_move(Frame *f)
         az = ee_fabs_mask(f->normal[2]);
         horiz = ee_vu0_sqrt(ax * ax + az * az);
         if (horiz > ay) {
-            mv[2] = ((f->normal[2] * 4.0f) / (horiz));
             mv[0] = ((f->normal[0] * 4.0f) / (horiz));
+            mv[2] = ((f->normal[2] * 4.0f) / (horiz));
         } else if (ay != mv[1]) {
             float r = 1.0f - ((horiz * 0.5f) / (ay));
 
-            mv[2] *= r;
             mv[0] *= r;
+            mv[2] *= r;
         }
         f->x += mv[0];
         f->z += mv[2];

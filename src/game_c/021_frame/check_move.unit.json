@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -15,6 +15,7 @@
   "0x22bc88"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 62
+ "state": "exact",
+ "score": 0,
+ "note": "entry flags loaded before e = f->entry (cse copy); f->current held in a local before the min ternary; swap assembler fills the cvt delay slot"
 }
