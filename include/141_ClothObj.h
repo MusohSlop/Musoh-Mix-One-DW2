@@ -238,9 +238,8 @@ public:
 
 #define CLOTH_UPDATE_PACKET(prims)                                              \
     CLOTH_PACKET_BEGIN(prims)                                                   \
-        unsigned int *packet = prim->buf[prim->index];                          \
-        packet++;                                                               \
-        float *p = (float *)packet;                                             \
+        float *p = (float *)prim->buf[prim->index];                             \
+        p++;                                                                    \
         for (k = 0; k < n; k++) {                                               \
             const CVector &v = GetPosition(index[k]);                           \
             *p++ = v.v[0]; *p++ = v.v[1]; *p++ = v.v[2];                        \
