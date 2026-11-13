@@ -32,5 +32,5 @@ void OptionScreenAdjustEnd(int frame){
   frame=wait_vsync();if(Abort())break;
   OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);
  }
- ocp->next=0;ocp->row=ocp->history[0];ocp->previous=0;ocp->menu=0;
+ ocp->previous=0;ocp->row=ocp->history[0];ocp->menu=0;ocp->next=0;
 }

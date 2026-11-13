@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x27a878"], "tier": "exact", "state": "nonmatching", "score": 43, "note": "m2c draft cleaned. With an int OptionAbort the score is 23 and the only rest is the abort-family register (result a0 vs v0) plus two spill slots (fadein/st+1 swapped: original's mode<2 looks like a loop.c-hoisted temp) and the k-loop it=s0 copy placement. The file-wide short OptionAbort also flips the abort block order here (43)."}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x27a878"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 20,
+ "blocker": "reload: two spill slots swapped (fadein 52 vs original 56, stage giv 56 vs 52) and inner row loop bnel+lw vs original bne+move; abort part now exact"
+}
