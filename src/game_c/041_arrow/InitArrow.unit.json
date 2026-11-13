@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x255138"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 2,
+ "blocker": "toolchain: interleaved short-loop NOP (nop before the counter addiu; shortloop_survey class 'interleaved'), rest identical"
+}
