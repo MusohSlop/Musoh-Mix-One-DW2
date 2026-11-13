@@ -65,8 +65,8 @@ void CEulerGlobalInteraction::Calculate(CEulerClothObj &obj)
     if (s_bUseWorldWind)
         wind = s_vecWorldWind;
     count = obj.m_info->m_count;
-    position = obj.m_position.Data();
     velocity = obj.m_velocity.Data();
+    position = obj.m_position.Data();
     force = obj.m_force.Data();
     __asm__ volatile(
         "lqc2 vf29, 0(%4)\n\tlqc2 vf30, 0(%5)\n\tlqc2 vf31, 0(%6)\n\t"
