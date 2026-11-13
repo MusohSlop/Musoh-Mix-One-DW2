@@ -15,7 +15,6 @@
   "0x3061e0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "register choice v1 vs v0 for the first pPlayMovWork load (volatile count applied)"
+ "state": "exact",
+ "score": 0
 }

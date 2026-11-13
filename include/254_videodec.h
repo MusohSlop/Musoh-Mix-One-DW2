@@ -31,12 +31,17 @@ typedef struct {
     VoBuf voBuf;                    /* 0x344600 */
     int pad1;
     VideoDec videoDec;              /* 0x344618 */
-    unsigned char pad2[0x3446d0 - 0x3446c8];
+    int pad2;
+    int vblankHid;                  /* 0x3446cc */
     AudioDec audioDec;              /* 0x3446d0 */
     int strMode;                    /* 0x344724 */
-    int pad3[3];
+    int thid0;                      /* 0x344728 */
+    int thid1;                      /* 0x34472c */
+    void *iopBuf;                   /* 0x344730 */
     int (*abortFunc)(void);         /* 0x344734 */
     int abortArg;                   /* 0x344738 */
+    int pad4;
+    int initDone;                   /* 0x344740 */
 } PlayMovWork;
 typedef int (*sceMpegCallback)(sceMpeg *, void *, void *);
 typedef struct { int type; long pts; long dts; } sceMpegCbDataTimeStamp;
@@ -50,7 +55,7 @@ extern void sceMpegSetDecodeMode(sceMpeg *, int, int);
 extern int sceMpegIsRefBuffEmpty(sceMpeg *);
 extern void kpmViBufCreate(ViBuf *, void *, void *, int, TimeStamp *, int);
 extern void kpmViBufDelete(ViBuf *);
-extern void kpmViBufReset(ViBuf *);
+extern int kpmViBufReset(ViBuf *);
 extern int kpmViBufBeginPut(ViBuf *, unsigned char **, int *, unsigned char **, int *);
 extern int kpmViBufEndPut(ViBuf *, int);
 extern int kpmViBufPutTs(ViBuf *, TimeStamp *);

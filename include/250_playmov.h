@@ -8,5 +8,16 @@ extern int initAll(int, int, int, int, int, int, int);
 extern int readMpeg(int, VideoDec *, ReadBuf *, int);
 extern void termAll(void);
 extern void kpmSwitchThread(void);
+extern int iStrMode;
+extern int TerminateThread(int);
+extern int DeleteThread(int);
+extern int DisableIntc(int);
+extern int RemoveIntcHandler(int, int);
+extern int kpmVideoDecDelete(VideoDec *);
+extern void kpmAudioDecDelete(AudioDec *);
+extern int sceCdStStop(void);
+extern int sceSifFreeIopHeap(void *);
+extern void free(void *);
+extern void koeiAdsHostTransTerm(void);
 
 #endif
