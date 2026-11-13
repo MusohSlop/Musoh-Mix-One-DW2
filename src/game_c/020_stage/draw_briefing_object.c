@@ -1,12 +1,7 @@
 /* stage.c: draw_briefing_object */
 #include "020_stage.h"
 
-typedef struct Vif1Packet {
-    unsigned char data[32];
-} Vif1Packet;
-
 extern StageFreeObjects *Briefing_objp;
-extern Vif1Packet gVif1Packet[2];
 extern void sceVu0CopyMatrix(StageMatrix dst, StageMatrix src);
 
 void draw_briefing_object(StageMatrix world, int index, StageMatrix light, StageMatrix color, float alpha)

@@ -69,4 +69,19 @@ typedef union StageQword {
     unsigned int w[4];
 } StageQword;
 
+/* Per-frame VIF1 packet buffers (double buffered by the scratchpad index at 0x70003ffc). */
+typedef struct StageVif1Packet {
+    unsigned char data[32];
+} StageVif1Packet;
+extern StageVif1Packet gVif1Packet[2];
+#define STAGE_DBUF_ID (*(int *)0x70003ffc)
+
+/* GS fog terms from the fog range (calc_fog_fab, also inlined into draw_stage). */
+static __inline__ void stage_calc_fog_fab(void)
+{
+    Fog_inf.base = ((Fog_inf.zmin - Fog_inf.zmax) * (Fog_inf.ffar + Fog_inf.fnear) / (Fog_inf.ffar - Fog_inf.fnear)
+                    + (Fog_inf.zmin + Fog_inf.zmax)) * 0.5f;
+    Fog_inf.scale = Fog_inf.ffar * Fog_inf.fnear * (Fog_inf.zmax - Fog_inf.zmin) / (Fog_inf.ffar - Fog_inf.fnear);
+}
+
 #endif
