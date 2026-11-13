@@ -63,8 +63,10 @@ typedef struct MotEveData {
     void *common_work;                /* 0x7d0 */
     int plcon_id[2];                  /* 0x7d4 */
     int plcon_on[2];                  /* 0x7dc */
-    int pad7e4;
+    int nest;                         /* 0x7e4: if/else nesting level */
     int meteor_active;                /* 0x7e8 */
+    unsigned char pad7ec[3];
+    unsigned char else_flag[1];       /* 0x7ef, indexed by nest */
 } MotEveData;
 
 typedef unsigned long long u64;
