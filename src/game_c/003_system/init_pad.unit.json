@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 28,
- "blocker": "scheduling: prologue/global-store interleave",
- "note": " | wave5/g2b: original hoists pad_old/data/tr stores above the prologue and puts count=60 in the bInitPad delay slot; init order variants (28-30), profile matrix (89) no gain"
+ "score": 20,
+ "blocker": "scheduling: pad_old store ordered before volatile pad_* stores",
+ "note": "wave5/g2c: pad_data/tr/rp volatile (header) 28->20; pad_old volatile gives MATCH but pad_old is write-only in .text (no async access, not allowed)"
 }
