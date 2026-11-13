@@ -13,11 +13,11 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/112_Scene03/Update.bindings.json",
  "functions": [
   "0x2d5888"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 452
+ "score": 295
 }
