@@ -15,7 +15,7 @@
   "0x2b85b8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "scheduling: sll t3 (index*64) vs addiu t1 (count+1) order at the k-loop head; count++ position tried"
+ "state": "exact",
+ "score": 0,
+ "note": "NM2: count++ after g_set_objMatrix. The two late insns before the k-loop test are PRE insertions, emitted in gcse expression-index order (index = first occurrence in insn order); count+1 must be entered after matrices[index] (index<<6)"
 }

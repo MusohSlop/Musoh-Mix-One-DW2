@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "scheduling: original stores _rd_data.lbn before forming &_rd_data in s0 (one insn swapped; permuter 10 min found nothing)"
+ "blocker": "header (root): with CdReadData.buf/intr/pos typed unsigned int (u_int RPC words, alias set of lbn) the lbn store gets 13 dependents in sched2 and beats 'addiu s0' (12); scratch test: sceCdReadIOPm AND sceCdRead both MATCH (casts (unsigned int) on the three assignments optional). sched2 t=2 tie: prio 20 both, decided by dependent count"
 }

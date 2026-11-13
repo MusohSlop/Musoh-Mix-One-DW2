@@ -25,8 +25,8 @@ static int LoadBankData(unsigned int bank,unsigned int mode)
  for(channel=0;channel<9;channel++)QueueSound((channel<<25)|0x10e00000);
  if(uSndBatchCnt) {kesSndProcessBatch(1,uSndBatchCnt,uSndBatchBuf);uSndBatchCnt=0;}
  if(mode==0) {
-  index=bank;
-  if(bank==3) {int voice=rand()%3;index+=voice;menuLoadVoice=voice;}
+  if(bank==3) {int voice=rand()%3;menuLoadVoice=voice;index=bank+voice;}
+  else index=bank;
   body_sector=msMenuBdFile[index].sector;body_size=msMenuBdFile[index].size;
   header_sector=msMenuHdFile[index].sector;header_size=msMenuHdFile[index].size;
  } else if(mode==1) {
