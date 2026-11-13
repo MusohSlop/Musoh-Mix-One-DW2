@@ -75,7 +75,8 @@ Changed:
   volatile object produces (a load whose value is unused, or repeated loads in one basic block with no aliasing
   store or call between them) AND `tools/volatile_test.py SYMBOL...` shows that every exact unit referencing the
   object still MATCHes with it declared volatile. Passed so far: gScreenX, gScreenY, gResH, gResV (6 units),
-  gResV_div (13 units), gSecReadListNow, gSecReadListCnt, gLockTime (4 units). Every declaration of such an
+  gResV_div (13 units), gSecReadListNow, gSecReadListCnt, gLockTime (4 units), gbMainRun, gbDrawFlag,
+  giFrameCnt, giVSyncCnt (3 units). Every declaration of such an
   object must carry the qualifier.
 - Whole-function asm: a function whose original body is evidently one hand-scheduled inline-asm block (a
   noreorder region, VU0 loops, register use no compiler emits) may be written as a single asm block in its
