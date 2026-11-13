@@ -1,6 +1,37 @@
-struct Message73 {int value,previous,handle;};
-struct Option73 {unsigned char pad0[0x38e24];struct Message73 messages[8];unsigned char pad1[0x12090];int enabled[24];};
-extern struct Option73 *ocp;
+/* Edit-screen message refresh. Self-contained: the option work area is described locally. */
+typedef struct {
+    int value;
+    int previous;
+    int handle;
+} EditMessage;
+
+typedef struct {
+    unsigned char pad0[0x38e24];
+    EditMessage messages[8];    /* 0x38e24 */
+    unsigned char pad1[0x12090];
+    int enabled[24];            /* 0x4af14 */
+} EditOption;
+
+extern EditOption *ocp;
 extern int cote_msg_xy[8][2];
-extern int OptionEditMessagePutSub(int,int,int,int);
-void OptionEditMessagePut(void){unsigned i;for(i=0;i<8;i++){if(ocp->messages[i].handle==256||ocp->messages[i].value!=ocp->messages[i].previous){ocp->messages[i].handle=OptionEditMessagePutSub(ocp->messages[i].handle,ocp->messages[i].value,cote_msg_xy[i][0],cote_msg_xy[i][1]);ocp->messages[i].previous=ocp->messages[i].value;}if(i+16<24)ocp->enabled[i+16]=1;}}
+extern int OptionEditMessagePutSub(int, int, int, int);
+
+static __inline__ void SetEditEnable(unsigned int id, int value)
+{
+    if (id < 24)
+        ocp->enabled[id] = value;
+}
+
+void OptionEditMessagePut(void)
+{
+    unsigned int i;
+
+    for (i = 0; i < 8; i++) {
+        if (ocp->messages[i].handle == 256 || ocp->messages[i].value != ocp->messages[i].previous) {
+            ocp->messages[i].handle = OptionEditMessagePutSub(ocp->messages[i].handle, ocp->messages[i].value,
+                                                              cote_msg_xy[i][0], cote_msg_xy[i][1]);
+            ocp->messages[i].previous = ocp->messages[i].value;
+        }
+        SetEditEnable(i + 16, 1);
+    }
+}
