@@ -21,7 +21,7 @@ typedef struct StageLink {
     int type;                   /* 0x04 */
     struct StageLink *next;     /* 0x08 */
     float z;                    /* 0x0c */
-    int pad;
+    float w;                    /* 0x10 */
 } StageLink;
 
 extern StageLink *NowDtLink;
@@ -47,6 +47,43 @@ static __inline__ void stage_push_link(void *object, int type)
     } else {
         StLink->next = NowDtLink;
         StLink = NowDtLink;
+    }
+    NowDtLink++;
+    if ((unsigned int)NowDtLink > 0x70002260) {
+        draw_stage_by_link_base(BsStLink, BsSciLink);
+        NowDtLink = (StageLink *)0x70000000;
+        StLink = 0;
+        StSciLink = 0;
+        BsStLink = 0;
+        BsSciLink = 0;
+        ee_vu0_load_wc_matrices(GsWCMATRIX1, GsWCMATRIX2);
+    }
+}
+
+/* Append object to the scissor (scissor != 0) or opaque draw list with its z/w keys. */
+static __inline__ void stage_push_link_zw(void *object, int type, int scissor, float z, float w)
+{
+    NowDtLink->object = object;
+    NowDtLink->z = z;
+    NowDtLink->w = w;
+    NowDtLink->next = 0;
+    NowDtLink->type = type;
+    if (scissor) {
+        if (StSciLink == 0) {
+            StSciLink = NowDtLink;
+            BsSciLink = NowDtLink;
+        } else {
+            StSciLink->next = NowDtLink;
+            StSciLink = NowDtLink;
+        }
+    } else {
+        if (StLink == 0) {
+            StLink = NowDtLink;
+            BsStLink = NowDtLink;
+        } else {
+            StLink->next = NowDtLink;
+            StLink = NowDtLink;
+        }
     }
     NowDtLink++;
     if ((unsigned int)NowDtLink > 0x70002260) {
