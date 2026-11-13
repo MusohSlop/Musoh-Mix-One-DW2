@@ -659,6 +659,64 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
              : "d" ((unsigned int) (u)), \
                "d" ((unsigned int) (v)))
 
+/* ==========================================================================================
+ * wave 5 lib-LB (requests from lib agent LB; devvu0.c and graphdev.c of the Sony EE SDK).
+ * Same documentation standard as the wave-4 SDK section above; occurrence counts are over the
+ * whole original .text.
+ * ========================================================================================== */
+
+/* EE_VCALLMSR_VI27 (statement macro): start VU0 micro program at CMSAR0 (devvu0.c).
+   Models: vcallmsr $vi27   (4a00d839)
+   Evidence: 1 occurrence in .text (sceDevVu0Exec 0x2ff42c, in the jr delay slot after
+   `ctc2 a0,$vi27`, which is the separate EE_CTC2_VI(addr, 27)). No GPR.
+   Proved by: sceDevVu0Exec. */
+#define EE_VCALLMSR_VI27() __asm__ volatile("vcallmsr $vi27")
+
+/* EE_CFC2_VI_POLL(dst, n) (statement macro): volatile read of VU0 integer / control register
+   $vi<n> (n literal) into the lvalue dst, for polling a status register in a loop (graphdev.c
+   sceGsSyncPath, VU1 busy wait on VPU-STAT).
+   Models: cfc2 rX,$vi<n>   (rX allocated: a2 at all three sceGsSyncPath sites)
+   EE_CFC2_VI above is non-volatile on purpose (it must be scheduled across stores), so GCC
+   CSEs it with the read before the loop and hoists it out of the loop: the polled re-read is
+   lost (one cfc2 instead of two, score 217 with everything else equal). The SDK asm here is
+   `asm volatile`, written once before the loop and once at the end of the loop body (GCC never
+   copies a loop exit test that holds an asm with operands, see EE_SYSCALL).
+   Evidence: sceGsSyncPath 0x2fcc8c (before the loop), 0x2fccac (in the loop), 0x2fce88 (the
+   mode != 0 status path; same asm statement in the SDK source). The other $vi29 reads in .text
+   (devvu0/devvu1 0x2ff280, 0x2ff3e0, 0x2ff690, 0x2ff890) are single non-polling reads proved
+   with EE_CFC2_VI.
+   Proved by: sceGsSyncPath. */
+#define EE_CFC2_VI_POLL(dst, n) __asm__ volatile("cfc2 %0, $vi" #n : "=r"(dst))
+
+/* EE_SQC2_VF(n, base, off) (statement macro): store VU0 float register $vf<n> (n literal) to
+   off(base), off a literal byte offset; base is a compiler-allocated GPR.
+   Models: sqc2 $vf<n>,off(rB)
+   EE_SQC2_VF0_VF31(base) (statement macro): the devvu0.c register dump, $vf0..$vf31 to
+   base+0x000..base+0x1f0, as 32 separate one-instruction asm statements.
+   Models: sqc2 $vf0,0x0(rB) ; sqc2 $vf1,0x10(rB) ; ... ; sqc2 $vf31,0x1f0(rB)
+   Evidence: 1 occurrence of the block in .text (sceDevVu0PutCnd 0x2ff544..0x2ff5c0, rB = s0,
+   a copy of the cnd pointer kept in s1; no other sqc2 of $vf31, and no lqc2 $vf0..$vf31 block,
+   exists in .text). Separate statements, not one asm block: the base copy then has 32 uses,
+   so global-alloc gives it s0 ahead of cnd (s1) as in the original; a single block with one
+   use swaps s0/s1 (score 58-69).
+   Proved by: sceDevVu0PutCnd. */
+#define EE_SQC2_VF(n, base, off) \
+    __asm__ volatile("sqc2 $vf" #n ", " #off "(%0)" : : "r"(base) : "memory")
+#define EE_SQC2_VF0_VF31(base) \
+    do { \
+        EE_SQC2_VF(0, base, 0x0); EE_SQC2_VF(1, base, 0x10); EE_SQC2_VF(2, base, 0x20); \
+        EE_SQC2_VF(3, base, 0x30); EE_SQC2_VF(4, base, 0x40); EE_SQC2_VF(5, base, 0x50); \
+        EE_SQC2_VF(6, base, 0x60); EE_SQC2_VF(7, base, 0x70); EE_SQC2_VF(8, base, 0x80); \
+        EE_SQC2_VF(9, base, 0x90); EE_SQC2_VF(10, base, 0xa0); EE_SQC2_VF(11, base, 0xb0); \
+        EE_SQC2_VF(12, base, 0xc0); EE_SQC2_VF(13, base, 0xd0); EE_SQC2_VF(14, base, 0xe0); \
+        EE_SQC2_VF(15, base, 0xf0); EE_SQC2_VF(16, base, 0x100); EE_SQC2_VF(17, base, 0x110); \
+        EE_SQC2_VF(18, base, 0x120); EE_SQC2_VF(19, base, 0x130); EE_SQC2_VF(20, base, 0x140); \
+        EE_SQC2_VF(21, base, 0x150); EE_SQC2_VF(22, base, 0x160); EE_SQC2_VF(23, base, 0x170); \
+        EE_SQC2_VF(24, base, 0x180); EE_SQC2_VF(25, base, 0x190); EE_SQC2_VF(26, base, 0x1a0); \
+        EE_SQC2_VF(27, base, 0x1b0); EE_SQC2_VF(28, base, 0x1c0); EE_SQC2_VF(29, base, 0x1d0); \
+        EE_SQC2_VF(30, base, 0x1e0); EE_SQC2_VF(31, base, 0x1f0); \
+    } while (0)
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -808,6 +866,9 @@ void ee_probe_vsqi_vf1_vi1(void) { EE_VSQI_VF1_VI1(); }
 void ee_probe_vlqi_vf1_vi1(void) { EE_VLQI_VF1_VI1(); }
 void ee_probe_vu0_fbrst_reset(void) { EE_VU0_FBRST_RESET(); }
 void ee_probe_vu1_fbrst_reset(void) { unsigned int r = 0; EE_VU1_FBRST_RESET(r); }
+void ee_probe_vcallmsr_vi27(void) { EE_VCALLMSR_VI27(); }
+void ee_probe_sqc2_vf0_vf31(void *p) { EE_SQC2_VF0_VF31(p); }
+unsigned int ee_probe_cfc2_vi_poll(void) { unsigned int v; EE_CFC2_VI_POLL(v, 29); return v; }
 #endif
 
 #endif /* DW2_EE_MACROS_H */
