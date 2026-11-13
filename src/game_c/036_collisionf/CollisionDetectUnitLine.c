@@ -32,13 +32,17 @@ int CollisionDetectUnitLine(const float *start, const float *end, int mode)
         x = fptosi(ee_div_s((float)fptosi(px), 1000.0f));
         z = fptosi(ee_div_s((float)fptosi(pz), 1000.0f));
         if (lastx != x || lastz != z) {
-            int cx = x / 5, ox = x % 5, cz = z / 5, oz = z % 5;
+            int cx = x / 5, ox = x % 5, cz = z / 5, oz;
             if ((unsigned int)x >= 80 || z < 0 || z >= 80)
                 return 0;
             lastx = x;
             lastz = z;
             blocks = fieldObj[cz][cx].uline;
-            if (blocks && (block = blocks[oz * 5 + ox]) != 0) {
+            if (blocks) {
+                oz = z % 5;
+                block = blocks[oz * 5 + ox];
+            }
+            if (blocks && block) {
                 hit = DetectULineBlock(start, end, direction, ox, oz, block);
                 if (hit) {
                     result |= hit;
