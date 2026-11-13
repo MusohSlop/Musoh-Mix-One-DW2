@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x3079b0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 34,
+ "blocker": "GCC folds n-(dmaN+2) to (n-2)-dmaN; original keeps dmaN+2 in a register (all spellings tried fold identically)"
+}

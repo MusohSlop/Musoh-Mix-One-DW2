@@ -27,7 +27,9 @@ typedef struct { unsigned char pad[0x54]; } AudioDec;
 typedef struct {
     unsigned char pad0[0x2b3a80];
     ReadBuf readBuf;                /* 0x2b3a80 */
-    unsigned char pad0b[0x344600 - 0x2b3a80 - sizeof(ReadBuf)];
+    unsigned char pad0b[0x3412c0 - 0x2b3a80 - sizeof(ReadBuf)];
+    unsigned char dbuff[0x330];     /* 0x3412c0: sceGsDBuffDc display double buffer (kpmDispSwitch) */
+    unsigned char pad0c[0x344600 - 0x3412c0 - 0x330];
     VoBuf voBuf;                    /* 0x344600 */
     int pad1;
     VideoDec videoDec;              /* 0x344618 */
