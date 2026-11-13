@@ -20,5 +20,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 13,
- "blocker": "block layout: loop.c moves the in-loop return(dy-20) exit block to the barrier after the loop (original keeps it inline before the increment); bounds test now nested as in original"
+ "blocker": "loop.c find_and_verify_loops moves the in-loop return(dy-20) block to the last depth-0 barrier (after return 32). Removing every depth-0 barrier (single result variable, no early returns) keeps it inline but puts result in s2 (43). -G 0 is not an option: the original loads m_pCamera gp-relative."
 }
