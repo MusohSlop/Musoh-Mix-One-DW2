@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2e82f0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}
