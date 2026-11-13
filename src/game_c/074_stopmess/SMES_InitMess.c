@@ -38,7 +38,7 @@ void SMES_InitMess(void)
 {
     int i, j;
     SMesPacket *p;
-    TilePacket *tile, *hide;
+    TilePacket *tile, *hide, *line;
     SprtPacket *sprt;
 
     change_gulbufdata(1);
@@ -57,13 +57,14 @@ void SMES_InitMess(void)
             GSPRM_InitTilePacket(hide, SMES_HideXY[j], 0xffff, SMES_HideWH, SMES_HideCol);
             *(u64 *)&hide->data[48] = SMES_ALPHA(0x42);
         }
-        for (j = 0, sprt = p->font; j < 2; j++, sprt++) {
+        for (j = 0; j < 2; j++) {
+            sprt = &p->font[j];
             GSPRM_InitSprtPacket(sprt, SMES_Tex0[j], &SMesFontTexInfo[j], 0xffff);
             *(u64 *)&sprt->data[48] = SMES_ALPHA(0x48);
         }
-        for (j = 0, tile = p->line; j < 2; j++, tile++) {
-            GSPRM_InitTilePacket(tile, SMES_LineXY[j], 0xffff, SMES_LineWH, SMES_LineCol);
-            *(u64 *)&tile->data[48] = SMES_ALPHA(0x48);
+        for (j = 0, line = p->line; j < 2; j++, line++) {
+            GSPRM_InitTilePacket(line, SMES_LineXY[j], 0xffff, SMES_LineWH, SMES_LineCol);
+            *(u64 *)&line->data[48] = SMES_ALPHA(0x48);
         }
     }
 }
