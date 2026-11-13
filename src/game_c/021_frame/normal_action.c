@@ -132,13 +132,12 @@ int normal_action(FrameUnit *u)
                 diff = t;
                 next = 79;
                 if (diff < 0.0f) {
-                    t = horse->angle + 1.5707964f;
+                    f->angle = horse->angle + 1.5707964f;
                 } else {
                     next = 80;
+                    f->angle = horse->angle - 1.5707964f;
                     ofs[0] = -ofs[0];
-                    t = horse->angle - 1.5707964f;
                 }
-                f->angle = t;
                 sceVu0ApplyMatrix(ofs, horse->matrix[BUF], ofs);
                 if (CollisionDetectLine(pos, normal, &f->pivot_x, ofs, !u->bytes[23] ? 2 : 1))
                     ee_copy16(ofs, pos);
