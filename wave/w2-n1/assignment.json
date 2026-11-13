@@ -1,0 +1,203 @@
+{
+ "wave": 2,
+ "agent": "n1",
+ "lever": "file completion: every remaining function of these original files (todo and nonmatching), using all levers in docs/WAVE_AGENT.md",
+ "tus": [
+  "046_situmes.c",
+  "075_etcinfo.c",
+  "049_item.c",
+  "155_HorseObj.cpp",
+  "076_demomess.c"
+ ],
+ "functions": [
+  {
+   "address": "0x276190",
+   "name": "army_under_battle",
+   "size": 204,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x263970",
+   "name": "scenario_kill_group_3_4",
+   "size": 356,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x263ad8",
+   "name": "scenario_apear_army",
+   "size": 484,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x266288",
+   "name": "army_leader_dead_check_and_mes",
+   "size": 888,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x266600",
+   "name": "player_isolation_check_and_mes",
+   "size": 908,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x267ae0",
+   "name": "scenario_koukin_enemy",
+   "size": 952,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x2657f8",
+   "name": "set_situation_kill_fifty",
+   "size": 1512,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x265120",
+   "name": "set_situation_morale_dead",
+   "size": 1748,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x26f3e8",
+   "name": "scenario_sekiheki_gi",
+   "size": 2412,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x2670c8",
+   "name": "scenario_koukin_allies",
+   "size": 2580,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x275200",
+   "name": "scenario_gojougen_gi",
+   "size": 3076,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x264258",
+   "name": "set_message",
+   "size": 3148,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x270fa0",
+   "name": "scenario_gappi_gi",
+   "size": 3432,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x274118",
+   "name": "scenario_gojougen_shoku",
+   "size": 4328,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x267e98",
+   "name": "scenario_koroukan_allies",
+   "size": 4336,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x26cd90",
+   "name": "scenario_chouhan_enemy",
+   "size": 4484,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x26aa00",
+   "name": "scenario_kanto_enemy",
+   "size": 4516,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x26fd58",
+   "name": "scenario_gappi_go",
+   "size": 4676,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x269748",
+   "name": "scenario_kanto_allies",
+   "size": 4788,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x272e40",
+   "name": "scenario_iryou_shoku",
+   "size": 4824,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x26df18",
+   "name": "scenario_sekiheki_go",
+   "size": 5328,
+   "state": "todo",
+   "tu": "046_situmes.c"
+  },
+  {
+   "address": "0x2c3140",
+   "name": "EINF_DrawBan",
+   "size": 1376,
+   "state": "nonmatching",
+   "tu": "075_etcinfo.c"
+  },
+  {
+   "address": "0x286818",
+   "name": "InitItemResult",
+   "size": 44,
+   "state": "todo",
+   "tu": "049_item.c"
+  },
+  {
+   "address": "0x286ac8",
+   "name": "GetItem",
+   "size": 248,
+   "state": "todo",
+   "tu": "049_item.c"
+  },
+  {
+   "address": "0x2865c0",
+   "name": "DrawItem",
+   "size": 596,
+   "state": "todo",
+   "tu": "049_item.c"
+  },
+  {
+   "address": "0x2ec338",
+   "name": "Update__9CHorseObj",
+   "size": 604,
+   "state": "todo",
+   "tu": "155_HorseObj.cpp"
+  },
+  {
+   "address": "0x2c3848",
+   "name": "DMES_InitFont",
+   "size": 456,
+   "state": "todo",
+   "tu": "076_demomess.c"
+  }
+ ]
+}

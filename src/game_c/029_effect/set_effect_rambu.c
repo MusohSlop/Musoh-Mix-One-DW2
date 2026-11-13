@@ -25,7 +25,7 @@ void set_effect_rambu(RambuEffect *effect)
         rotation[0] += 0.5235987901687622f;
         sheet = getList(2);
         if (sheet) {
-            set_sheet_obj(sheet, (Vector *)effect->position, RAMPIKA_TEX, 128, 200.0f, 200.0f);
+            set_sheet_obj(sheet, (Vector *)effect->position, 200.0f, 200.0f, RAMPIKA_TEX, 128);
             sheet->state[5] = 0;
             for (k = 0, packet = sheet->packet; k < 2; k++, packet++) {
                 if (packet->body.texture) {

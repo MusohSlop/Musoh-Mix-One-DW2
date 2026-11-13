@@ -43,6 +43,17 @@ Your assignment is in `wave/assignment.json` of your worktree.
 - The permuter cannot parse sources that include ee_macros.h; for macro units, explore by hand.
 - Existing units, headers and drafts for your files are already in this tree (src/game_*/<tu>/, include/<tu>.h,
   src/legacy/). Nonmatching units record their best score and blocker in the sidecar: start from them.
+- (wave 2) Small units with a float divide: try 991111-01 with a native `/` (it emits the nop;nop prefix and models
+  div latency) before 990721 + `ee_div_s`; 027_grpalgo and 005_texture also want `--flag=-fno-gcse`.
+- (wave 2) Original re-reads a global (e.g. gResV_div) where ours reuses the first load: look for an intervening store
+  through a pointer whose type may alias it (int/float/char) before considering `volatile`; `volatile` still needs a
+  grounded async writer.
+- (wave 2) `li` in a delay slot instead of `movz`: write both if/else arms with an identical tail (cross-jumping).
+  Original register copies: reuse one local for several purposes. Keep pointers in locals across "memory"-clobbering
+  VU0 asm so they are not reloaded.
+- (wave 2) Inline helpers for repeated sequences (e.g. situ_push_message in include/046_situmes.h) can halve scores.
+- Distance code: `ee_vu0_dist3d` / `ee_vu0_dist2d`.
+- Save every draft as a unit with its sidecar in your tree (never only in /tmp), even at a high score.
 
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
@@ -56,7 +67,7 @@ Your assignment is in `wave/assignment.json` of your worktree.
 
 ## Rules
 - Only check.py MATCH from a fresh build counts. No inline asm outside `ee_macros.h`, no `.word`, no register pinning,
-  no copied bytes. `volatile` only on an object with a shown asynchronous writer (callback/ISR/RPC end function), declared once in the file's header and used identically by every function of that file (see docs/PROCESS.md).
+  no copied bytes. `volatile` only on an object with a shown asynchronous writer (callback/ISR/RPC end function), declared once in the file's header and used identically by every function of that file, or proven by `tools/volatile_test.py` (route B, see docs/PROCESS.md; already proven: gScreenX, gScreenY, gResH, gResV, gResV_div, gSecReadListNow, gSecReadListCnt, gLockTime).
 - Up to 8 compile/diff iterations per function this wave, then save it as `nonmatching` with its score and move on.
 - Near-identical families (similar.py `family`): solve one, then apply to all.
 - Commit to your branch after every few results. Do not push. Do not merge.

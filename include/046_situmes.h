@@ -38,8 +38,143 @@ typedef struct SituEvent {
 
 extern SituUnit *unit_group;
 extern unsigned char unit_data_table[256][7];
-extern struct { unsigned char pad[2]; unsigned char event; unsigned char tail[2573]; } situation_data;
-extern struct { unsigned char pad[0x3e94]; int stage; } maindata;
+typedef struct SituMessage {       /* 64 bytes */
+    float x, z;
+    unsigned char pad[56];
+} SituMessage;
+
+typedef struct SituData {
+    unsigned char pad0[2];
+    unsigned char event;            /* 0x002 */
+    unsigned char pad3[10];
+    unsigned char count;            /* 0x00d: queued messages */
+    short id[32];                   /* 0x00e */
+    unsigned char kind[32];         /* 0x04e */
+    unsigned char pad6e[2];
+    int timer[32];                  /* 0x070 */
+    SituMessage message[32];        /* 0x0f0 */
+    int pending;                    /* 0x8f0 */
+    unsigned char tail[0x11c];
+} SituData;                         /* 0xa10 */
+extern SituData situation_data;
+
+/* Queue one situation message; inlined at every call site in the original. */
+static __inline__ void situ_push_message(int id, int kind, int timer, float x, float z)
+{
+    if (situation_data.count < 32) {
+        situation_data.id[situation_data.count] = id;
+        situation_data.kind[situation_data.count] = kind;
+        situation_data.timer[situation_data.count] = timer;
+        situation_data.pending = 1;
+        situation_data.message[situation_data.count].x = x;
+        situation_data.message[situation_data.count].z = z;
+        situation_data.count++;
+    }
+}
+/* group_info[side][255]: one entry per field group (80 bytes). */
+typedef struct SituGroupData {
+    unsigned char pad0[6];
+    unsigned char cell;             /* 0x06: field cell, x << 4 | y */
+    unsigned char pad7[3];
+    unsigned char name;             /* 0x0a: message kind of the group */
+    unsigned char padb[4];
+    unsigned char parent;           /* 0x0f: index of the group this one follows */
+    unsigned char state;            /* 0x10 */
+    unsigned char pad11;
+    unsigned char kind;             /* 0x12 */
+    unsigned char appear;           /* 0x13: appearance trigger id */
+    unsigned char pad14;
+    unsigned char guard;            /* 0x15 */
+} SituGroupData;
+
+typedef struct SituGroupInfo {
+    float x, z;                     /* 0x00 */
+    unsigned char pad8[0x16];
+    unsigned char map_x, map_y;     /* 0x1e */
+    unsigned char pad20[2];
+    unsigned char goal_x, goal_y;   /* 0x22 */
+    unsigned char pad24[2];
+    unsigned char soldiers;         /* 0x26 */
+    unsigned char goal_bit;         /* 0x27 */
+    unsigned char pad28[8];
+    unsigned char side;             /* 0x30 */
+    unsigned char pad31;
+    unsigned char alert;            /* 0x32 */
+    unsigned char pad33;
+    unsigned char index;            /* 0x34 */
+    unsigned char unit;             /* 0x35 */
+    unsigned char pad36[3];
+    unsigned char hidden;           /* 0x39 */
+    unsigned char army;             /* 0x3a */
+    unsigned char pad3b[0x11];
+    SituGroupData *data;            /* 0x4c */
+} SituGroupInfo;
+
+/* maindata.army[side][12] (656 bytes each). */
+typedef struct SituArmy {
+    unsigned char pad0[0x258];
+    int leader;                     /* 0x258: group_info index of the leader */
+    unsigned char pad25c[4];
+    int appeared;                   /* 0x260 */
+    int deadtime;                   /* 0x264 */
+    unsigned char pad268[8];
+    short flag;                     /* 0x270 */
+    unsigned char inactive;         /* 0x272 */
+    unsigned char pad273[1];
+    int contact;                    /* 0x274 */
+    int engaged;                    /* 0x278: bit per enemy army in battle */
+    unsigned char pad27c[0x14];
+} SituArmy;
+
+extern struct {
+    SituArmy army[2][12];
+    unsigned char pad3d80[0xb8];
+    unsigned char leader;           /* 0x3e38 */
+    unsigned char pad3e39;
+    unsigned short isolation_timer; /* 0x3e3a */
+    unsigned char pad3e3c[0x24];
+    unsigned char alive[2];         /* 0x3e60: armies with a living leader */
+    unsigned char rivals[2];        /* 0x3e62: living named officers, per side */
+    int time;                       /* 0x3e64 */
+    unsigned char pad3e68[0x28];
+    unsigned char map;              /* 0x3e90 */
+    unsigned char pad3e91[3];
+    int stage;                      /* 0x3e94 */
+} maindata;
+extern SituGroupInfo group_info[2][255];
+
+typedef struct SituMapInfo {
+    unsigned char visit[2];         /* 0x00 */
+    unsigned char pad2[6];
+    unsigned char groups[2];        /* 0x08 */
+    unsigned char units[2];         /* 0x0a */
+    int goals;                      /* 0x0c */
+} SituMapInfo;
+extern SituMapInfo map_info[256];
+extern unsigned char field_wall_data[][33];
+extern void scenario_kill_group_one(SituGroupInfo *group);
+extern int rand(void);
+extern int check_dead_for_leader(SituGroupInfo *group);
+extern int check_dead_for_leader_down(SituGroupInfo *group);
+extern void change_army_morale(int side, int army, int amount);
+extern int get_rand_army(int side, int army);
+extern void change_total_morale(int side, int amount);
+extern int check_leader_killed_player(SituGroupInfo *group);
+
+/* algo_buff scenario flags (each event fires once). */
+extern struct {
+    unsigned char pad0[0x15];
+    unsigned char done[5];          /* 0x15 */
+} algo_buff;
+
+typedef struct SituPlayer {
+    unsigned char pad0[0xc];
+    short life;                     /* 0x0c */
+    unsigned char pade[2];
+    short life_max;                 /* 0x10 */
+    unsigned char pad12[0x13];
+    unsigned char mes_timer;        /* 0x25 */
+} SituPlayer;
 extern float get_height2(float *, float *, int, int);
 extern void msSeOn(int, int, int, int, int);
 extern void g_InitEvScheduler(void *, int);
