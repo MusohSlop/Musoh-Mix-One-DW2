@@ -19,7 +19,6 @@
   "0x2f8fb8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 6,
- "blocker": "regalloc swap s4/s5: &s->env[0] vs base&0x3fff (needs -fno-strict-aliasing like FixTexture)"
+ "state": "exact",
+ "score": 0
 }
