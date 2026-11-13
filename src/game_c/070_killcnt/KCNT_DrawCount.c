@@ -101,7 +101,7 @@ void KCNT_DrawCount(void)
                 a.i[1] = t->v;
                 b.i[0] = a.i[0] + t->width;
                 b.i[1] = a.i[1] + t->height;
-                set_texture(s, &a, &b);
+                set_texture_clamp_first(s, &a, &b);
                 s->color = 0x100808080ULL | ((u64)alpha << 24);
             }
         }
