@@ -18,8 +18,8 @@ void KPutsStandard(void)
     kc.main_color = 15;
     kc.back_color = 0;
     kc.moji_w = size;
-    kc.field_12e2c = 0;
+    kc.x = 0;
     kc.offset_y = 0;
     kc.offset_x = 0;
-    kc.x = 336 / gResV_div;
+    kc.y = 336 / gResV_div;
 }

@@ -23,9 +23,9 @@ typedef struct KanjiContext {
     unsigned int moji_h;        /* 0x12e1c */
     unsigned char unknown_12e20[8];
     void *sub_table;            /* 0x12e28 */
-    unsigned int field_12e2c;   /* 0x12e2c */
-    int x;                      /* 0x12e30 */
-    int y;                      /* 0x12e34 */
+    int x;                      /* 0x12e2c */
+    int y;                      /* 0x12e30 */
+    int field_12e34;            /* 0x12e34 */
     unsigned int loop_state;    /* 0x12e38 */
     unsigned int table_max;     /* 0x12e3c */
     struct {
@@ -40,6 +40,6 @@ extern int gResV_div;
 extern int KPutsSeatSub(int, int, int, int, int, int);
 extern int KPutsMain(char *, int, int);
 extern void KWindowCentering(char *);
-extern unsigned int KPutsStrLen(char *, int);
+extern unsigned int KPutsStrLen(char *);
 
 #endif
