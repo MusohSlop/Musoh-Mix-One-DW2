@@ -5,16 +5,16 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111-01-swap"
+  "2.9-ee-991111"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/068_stgclear/stgclear2_set.bindings.json",
  "functions": [
   "0x2bc058"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 102
+ "state": "exact",
+ "score": 0
 }

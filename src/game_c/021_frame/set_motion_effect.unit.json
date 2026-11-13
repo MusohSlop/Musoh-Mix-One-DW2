@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 985
+ "score": 156,
+ "blocker": "s-register allocation: original reuses s4 for the rot copy and the ride pointer and s2 for m/npc/const 3 (ours needs s6, 16 more stack bytes); effect_smoke/sibuki arg order (mov.s f12 before a3, as in 034 set_motion_effect_horse)"
 }

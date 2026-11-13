@@ -6,15 +6,23 @@
 #include "ee_macros.h"
 
 typedef struct Animation {
-    unsigned char pad0[4];
+    int cond;                    /* 0x00: >= 0 control bits required, < 0 bits (<<10) that must be clear */
     unsigned short flags;        /* 0x04 */
-    unsigned char pad6[5];
+    unsigned char from;          /* 0x06: motion this entry chains from */
+    unsigned char window;        /* 0x07 */
+    unsigned char pad8[2];
+    unsigned char start_frame;   /* 0x0a */
     unsigned char first_frame;   /* 0x0b */
-} Animation;
+    unsigned char pad0c[9];
+    unsigned char voice;         /* 0x15: voice mode (0, 1: random) */
+    unsigned char voice_frame;   /* 0x16 */
+    unsigned char pad17[9];
+} Animation;                     /* 32 bytes */
 
 typedef union FrameInput {
     unsigned long long bits;
     struct { unsigned int other; short y, x; } axes;
+    unsigned short half[4];
 } FrameInput;
 
 /* One entry of a unit's motion table (16 bytes). */
@@ -23,7 +31,9 @@ typedef struct MotionEntry {
     int param;                   /* 0x04 */
     unsigned char next;          /* 0x08 */
     unsigned char blend;         /* 0x09 */
-    unsigned char pad0a[6];
+    unsigned short se;           /* 0x0a */
+    unsigned short se_frame;     /* 0x0c */
+    unsigned char pad0e[2];
 } MotionEntry;
 
 /* 64-bit view of an entry's flag words (normal_action's mask == value tests read it with ld). */
@@ -51,8 +61,12 @@ typedef struct RideInfo {
     RideMount *horse;            /* 0x0c */
     unsigned char pad10[8];
     struct Frame *body;          /* 0x18 */
-    unsigned char pad1c[0x21d8 - 0x1c];
+    unsigned char pad1c[0x2130 - 0x1c];
+    float depth;                 /* 0x2130 */
+    unsigned char pad2134[0x21d6 - 0x2134];
+    short side;                  /* 0x21d6 */
     int locked;                  /* 0x21d8 */
+    unsigned int flags;          /* 0x21dc: bits 5-6 ground type */
 } RideInfo;
 
 typedef struct MotionSet {
@@ -72,7 +86,7 @@ typedef struct Frame {
     float direction;             /* 0x01c */
     MotionEntry *motions;        /* 0x020 */
     MotionEntry *entry;          /* 0x024 */
-    unsigned char pad28[4];
+    Animation *animations;       /* 0x028: motions >= 128 index from it */
     Animation *animation;        /* 0x02c */
     struct MotionSet *motion_set; /* 0x030 */
     RideInfo *ride;              /* 0x034 */
@@ -93,15 +107,16 @@ typedef struct Frame {
     float ground_y;              /* 0x188 */
     unsigned char pad18c[2];
     signed char kind;            /* 0x18e */
-    unsigned char pad18f;
+    signed char voice;           /* 0x18f */
     unsigned char active;        /* 0x190 */
-    unsigned char pad191[2];
+    unsigned char pad191;
+    unsigned char motion_flags;  /* 0x192 */
     unsigned char alt_motion;    /* 0x193 */
     unsigned int controls;       /* 0x194 */
     FrameInput input;            /* 0x198 */
     unsigned char pad1a0[12];
     void *ground;                /* 0x1ac */
-    unsigned char pad1b0[2];
+    short press;                 /* 0x1b0 */
     short hold;                  /* 0x1b2 */
     short count;                 /* 0x1b4 */
     short charge;                /* 0x1b6 */

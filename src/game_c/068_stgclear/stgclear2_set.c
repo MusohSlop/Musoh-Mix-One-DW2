@@ -1,5 +1,4 @@
 #include "068_stgclear.h"
-struct Scratchpad{unsigned char reserved[0x3ffc];volatile int activeFrame;};
 typedef unsigned long long u64;
 struct Gour{u64 q[10];};struct Packet{char vif[16];u64 tag[2];struct Gour gour;char background[160];};
 struct Clear1{char modes[2][1440],env[2][144];struct Packet packets[2];char backs[2][112],font[464],model0[16],model1[16],model2[16],model3[16],text[64];int count,pages,items[19],unused,values[7],targets[7],text_ids[7],counter;char pad[16];};
@@ -59,12 +58,13 @@ void stgclear2_set(int active) {
     cl2buf->values[0]=next;
     if(!more){cl2buf->values[0]=target;cl2buf->counter++;}
    }
+  refresh:
    refresh_result();
    break;
   case 3:case 11:cl2buf->counter=-1;break;
-  case 10:cl2buf->counter++;cl2buf->values[0]=cl2buf->total;refresh_result();break;
+  case 10:cl2buf->values[0]=cl2buf->total;cl2buf->counter++;goto refresh;
   }
-  stgclear2_set_gauge((((struct Scratchpad*)0x70000000)->activeFrame));
-  g_set_briefing_back(cl2buf->backs[(((struct Scratchpad*)0x70000000)->activeFrame)]);
+  stgclear2_set_gauge((*(int *)0x70003ffc));
+  g_set_briefing_back(cl2buf->backs[(*(int *)0x70003ffc)]);
  }
 }

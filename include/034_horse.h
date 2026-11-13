@@ -72,8 +72,6 @@ typedef struct HorseInfo {
 
 extern HorseInfo *gHorseInfoTop;
 extern int gGameMode;
-/* frame.c set_motion as horse.c declares it. The EE ABI passes the float in $f12 whichever
-   position it has; the call sites here load $f12 before the frame pointer, i.e. the start
-   argument precedes the frame in this file's prototype (RideHorse, run_frame_horse). */
-extern void set_motion(short motion, float start, void *frame);
+/* frame.c set_motion; same prototype as include/021_frame.h (frame as void * here). */
+extern void set_motion(float blend, int motion, void *frame);
 #endif

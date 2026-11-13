@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 302
+ "score": 80,
+ "note": "blocker: 2pi literal of the fmodf argument is CSE'd into callee-saved f21 and reused by the horse wraps (original reloads each literal and copies add to f3 before the active test); costs the extra f22 save"
 }

@@ -1,13 +1,13 @@
 #include "021_frame.h"
 
-static __inline__ float wrap_angle(float a)
-{
-    if (a > 3.1415927f)
-        a -= 6.2831855f;
-    else if (a <= -3.1415927f)
-        a += 6.2831855f;
-    return a;
-}
+#define WRAP_ANGLE(result, value)              \
+    if ((value) > 3.1415927f)                  \
+        result = (value) - 6.2831855f;         \
+    else {                                     \
+        result = (value);                      \
+        if (result <= -3.1415927f)             \
+            result += 6.2831855f;              \
+    }
 
 void run_frame0(Frame *f)
 {
@@ -20,14 +20,22 @@ void run_frame0(Frame *f)
         f->current += f->speed;
     }
     if (f->current >= f->end) {
-        int m = f->next_motion;
+        int m;
         MotionEntry *e;
 
-        if (m == 511)
+        if (f->next_motion == 511)
             m = f->entry->next;
+        else
+            m = f->next_motion;
         e = &f->motions[m];
-        if ((f->kind == 26 || (unsigned)(unsigned short)f->motion - 79 >= 2)
-            && ((e->flags & 0x80000) ? f->motion != e->next : e->blend != 0))
+        if (f->kind != 26 && (unsigned)(unsigned short)f->motion - 79 < 2)
+            blend = 0.0f;
+        else if (!(e->flags & 0x80000)) {
+            if (e->blend)
+                blend = -(float)e->blend;
+            else
+                blend = 0.0f;
+        } else if (f->motion != e->next)
             blend = -(float)e->blend;
         else
             blend = 0.0f;
@@ -40,21 +48,20 @@ void run_frame0(Frame *f)
             ee_vu0_sincos(body->angle, &s, &c);
             horse = ride->horse;
             {
-                float ddx = horse->dz * s + horse->dx * c;
                 float ddz = horse->dz * c - horse->dx * s;
+                float ddx = horse->dz * s + horse->dx * c;
 
-                body->x -= ddx;
                 body->z -= ddz;
+                body->x -= ddx;
             }
-            horse->moved = 0;
             horse->dz = 0.0f;
             horse->dx = 0.0f;
+            horse->moved = 0;
         }
         if (!(gGameMode & 4) && f->kind != 26) {
-            if (!f->rider) {
-                if (m != 82 && m >= 79 && m < 103)
-                    m = f->alt_motion;
-            } else if (m < 79 || (unsigned)(m - 103) < 21)
+            if (!f->rider && m != 82 && m >= 79 && m < 103)
+                m = f->alt_motion;
+            else if (f->rider && (m < 79 || (unsigned)(m - 103) < 21))
                 m = 81;
         }
         set_motion(blend, m, f);
@@ -62,20 +69,25 @@ void run_frame0(Frame *f)
             add = 3.1415927f;
         else if (f->entry->flags & 0x8000)
             add = -1.5707964f;
-        else {
+        else if (f->entry->flags & 0x10000)
+            add = 1.5707964f;
+        else
             add = 0.0f;
-            if (f->entry->flags & 0x10000)
-                add = 1.5707964f;
-        }
         f->angle = fmodf(f->angle + add, 6.2831855f);
         if (f->active) {
             RideInfo *ride = f->ride;
 
             if (ride->locked == 0) {
                 RideMount *horse = ride->horse;
+                float t, r;
 
-                horse->angle = wrap_angle(horse->angle - add);
-                horse->head_angle = wrap_angle(horse->head_angle + add);
+                t = horse->angle - add;
+                WRAP_ANGLE(r, t);
+                horse->angle = r;
+                horse = ride->horse;
+                t = horse->head_angle + add;
+                WRAP_ANGLE(r, t);
+                horse->head_angle = r;
             }
             if (blend < 0.0f)
                 set_interpolate_motion(f->motion_set, ride, 0, 42, f->entry->flags & 0x4000);
@@ -91,15 +103,30 @@ void run_frame0(Frame *f)
                 break;
             case 8:
             case 113:
-                f->input_direction = wrap_angle(f->angle + 3.1415927f);
+                {
+                    float t = f->angle + 3.1415927f, r;
+
+                    WRAP_ANGLE(r, t);
+                    f->input_direction = r;
+                }
                 break;
             case 9:
             case 114:
-                f->input_direction = wrap_angle(f->angle + -1.5707964f);
+                {
+                    float t = f->angle + -1.5707964f, r;
+
+                    WRAP_ANGLE(r, t);
+                    f->input_direction = r;
+                }
                 break;
             case 10:
             case 115:
-                f->input_direction = wrap_angle(f->angle + 1.5707964f);
+                {
+                    float t = f->angle + 1.5707964f, r;
+
+                    WRAP_ANGLE(r, t);
+                    f->input_direction = r;
+                }
                 break;
             default:
                 f->input_direction = 6.2831855f;

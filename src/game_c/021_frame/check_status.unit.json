@@ -3,18 +3,18 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/021_frame/check_status.bindings.json",
  "functions": [
   "0x22c470"
  ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 141
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0
 }
