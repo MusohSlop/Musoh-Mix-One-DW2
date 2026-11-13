@@ -5,7 +5,7 @@ static __inline__ int CheckCameraBox(const CollisionObject *object, const float 
 {
     if (object->minimum[0] > maximum[0] || minimum[0] > object->maximum[0]
         || object->minimum[2] > maximum[2] || minimum[2] > object->maximum[2]
-        || maximum[1] < object->minimum[1] || minimum[1] > object->maximum[1])
+        || object->minimum[1] > maximum[1] || minimum[1] > object->maximum[1])
         return 0;
     return 1;
 }

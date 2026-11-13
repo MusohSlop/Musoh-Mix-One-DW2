@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 28,
- "blocker": "scheduling: prologue/global-store interleave"
+ "blocker": "scheduling: prologue/global-store interleave",
+ "note": " | wave5/g2b: original hoists pad_old/data/tr stores above the prologue and puts count=60 in the bInitPad delay slot; init order variants (28-30), profile matrix (89) no gain"
 }
