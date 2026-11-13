@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 696,
- "note": "wave6/big7f: clean rewrite (shortloop profile; VU0 sincos fan/strip rings, map uv through rot-z matrix)."
+ "note": "wave6/big7f: clean rewrite (shortloop; VU0 sincos fan/strip, ee_copy16 vertex copies, q word from float bits through *(u_int*)&). Remaining: multiply order in the fan loop, hoisted &player_buff in the strip-uv loop, register allocation."
 }

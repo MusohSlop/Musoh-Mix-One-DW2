@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 952,
- "note": "wave6/big7f: clean rewrite (shortloop profile, ee_unit_matrix + ee_vu0_rot_matrix_z, MiniGroupInfo layout from access offsets)."
+ "note": "wave6/big7f: clean rewrite (shortloop; ee_unit_matrix + ee_vu0_rot_matrix_z; MiniGroupInfo from access offsets; map scale held in locals). Remaining: arrow vertex schedule, original hoists 0xffff/colour constants (sq spills around FTOI4), uv load grouping."
 }

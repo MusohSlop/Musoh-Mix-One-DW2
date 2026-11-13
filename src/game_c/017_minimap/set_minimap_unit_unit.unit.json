@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 528,
- "note": "wave6/big7f: clean rewrite (shortloop profile; unit matrix, rot z, scale/trans/mul, VU0 sqrt; soft-double fade factor)."
+ "note": "wave6/big7f: clean rewrite (shortloop; unit matrix, rot z, scale/trans/mul, VU0 sqrt, soft-double fade). Remaining: player-arrow alpha/uv schedule, cross-jumped colour tails of the soldier fade arms, hoisted 0x70003ffc address in the officer loop."
 }
