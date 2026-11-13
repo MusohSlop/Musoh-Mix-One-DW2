@@ -70,9 +70,8 @@ int normal_action(FrameUnit *u)
         x = v[0];
         y = v[1];
         z = v[2];
-        speed = ee_vu0_sqrt(x * x + y * y + z * z);
-        f->move_speed = speed;
-        if (ee_fabs_mask(speed) < 1.0f)
+        f->move_speed = ee_vu0_sqrt(x * x + y * y + z * z);
+        if (ee_fabs_mask(f->move_speed) < 1.0f)
             f->move_speed = 0.0f;
         speed = f->move_speed;
         if (speed != 0.0f)
