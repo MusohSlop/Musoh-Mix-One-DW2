@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x252350"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 251,
+ "note": "wave6/big7 draft: goto loop (original shows no loop-invariant hoisting); remaining: our two stage_push_link copies get cross-jumped into one (original keeps both), attr held via a load temp + copy (t0) and a param copy (t1) in the original"
+}
