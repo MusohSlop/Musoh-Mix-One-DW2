@@ -541,7 +541,11 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
    sceSifRemoveRpc, sceSifSetRpcQueue, sceSifRemoveRpcQueue, sceSifGetNextRequest,
    sceSifExecRequest, kpmVoBufIncCount, setD3_CHCR, setD4_CHCR, new_iob, sbrk, sceTtyWrite);
    rS = v0, rM = v1 at all 21 as allocated (no register is fixed here).
-   Proved by: kpmVoBufIncCount, setD3_CHCR, setD4_CHCR (byte-identical). */
+   Note: unlike the other primitives this one holds a NOP (the SDK's own short-loop NOP, inside
+   the asm) and a C loop (no asm branch). Build notes: the 991111 frontends pad the loop with
+   their own short-loop NOPs (they count the asm as one insn), so DI units use cc 990721; with as
+   2.10-ee-001003-1 the GCC-filled noreorder `bne` is accepted because the loop holds that NOP.
+   Proved by: kpmVoBufIncCount, setD3_CHCR, setD4_CHCR, sceSifGetNextRequest, new_iob. */
 #define EE_DI() \
     do { \
         unsigned int __ee_di_stat; \
@@ -556,7 +560,9 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
    Evidence: closes every EE_DI region above; also _sceSifCmdIntrHdlr (entry) and the exit path
    of kpmVblankHandler. EE_EXIT_HANDLER is the separate `sync ; ei` handler-return form.
    Note: when EI is the last statement before a plain return, the original has `ei` in the jr
-   delay slot; only assembler 2.10-ee-001003-1 swaps it there (the 991111 family never does). */
+   delay slot; only assembler 2.10-ee-001003-1 swaps it there (the 991111 family never does).
+   Proved by: the EE_DI functions above (kpmVoBufIncCount, setD3_CHCR, setD4_CHCR and
+   sceSifGetNextRequest with ei in the jr delay slot; new_iob with two EI exits). */
 #define EE_EI() __asm__ volatile("ei")
 
 /* EE_SYNC (statement macro): Sony eekernel.h / kernel-library `sync` (SYNC.L).
@@ -564,7 +570,8 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
    Evidence: right after the kernel-call jal in iEnableIntc, iDisableIntc, iEnableDmac,
    iDisableDmac, iSetAlarm, iReleaseAlarm, DisableIntc, EnableIntc, DisableDmac, EnableDmac,
    SetAlarm, ReleaseAlarm; and in graphdev sceGsSetDefLoadImage, sceGsSetDefStoreImage,
-   sceGsResetPath. Proved by: iEnableIntc .. iReleaseAlarm (byte-identical). */
+   sceGsResetPath. Proved by: iEnableIntc, iDisableIntc, iEnableDmac, iDisableDmac, iSetAlarm,
+   iReleaseAlarm, sceGsResetPath (byte-identical). */
 #define EE_SYNC() __asm__ volatile("sync")
 
 /* EE_SYSCALL (expression macro): inline EE kernel call by number, result in v0.
@@ -595,8 +602,10 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
    non-volatile read is CSE'd and hoisted out of loops, so it is not for polling a register in a
    loop. The write has no outputs and is therefore volatile.
    Evidence: devvu0.c / devvu1.c (vi0-vi22, vi26, vi28, vi29, vi31), graphdev sceGsSyncPath
-   (vi29), sceVu0MemWriteQ/ReadQ (vi1). Proved by: sceDevVu0CheckBusy, sceDevVu0Reset,
-   sceDevVu0GetCnd, sceDevVu1Reset, sceDevVu1Exec, ... (see the lib proving units). */
+   (vi29), sceVu0MemWriteQ/ReadQ (vi1). Proved by (byte-identical): sceDevVu0CheckBusy, Reset,
+   Pause, PutDBit, PutTBit, GetDBit, GetTBit, Sync, GetTpc, GetCnd (vi0-vi18, vi20-vi22, vi26, vi28,
+   vi29); sceVuCheckBusy, sceDevVu1Reset, Pause, PutDBit, PutTBit, GetDBit, GetTBit, Sync, Exec
+   (vi28, vi29, vi31); sceVu0MemWriteQ, sceVu0MemReadQ (vi1). */
 #define EE_CFC2_VI(dst, n) __asm__("cfc2 %0, $vi" #n : "=r"(dst))
 #define EE_CTC2_VI(x, n) __asm__ volatile("ctc2 %0, $vi" #n : : "r"(x))
 
@@ -789,6 +798,16 @@ void ee_probe_vu0_normalize3(void *o, const void *i) { ee_vu0_normalize3(o, i); 
 void ee_probe_vu0_copy_matrix(void *d, const void *s) { ee_vu0_copy_matrix(d, s); }
 void ee_probe_vu0_mul_matrix(void *o, const void *l, const void *r) { ee_vu0_mul_matrix(o, l, r); }
 void ee_probe_vu0_store_vumem(const void *v, float a) { ee_vu0_store_vumem(v, a); }
+void ee_probe_di_ei(void) { EE_DI(); EE_EI(); }
+void ee_probe_sync(void) { EE_SYNC(); }
+unsigned int ee_probe_cfc2_vi(void) { unsigned int v; EE_CFC2_VI(v, 29); return v; }
+void ee_probe_ctc2_vi(unsigned int x) { EE_CTC2_VI(x, 28); }
+ee_u128 ee_probe_qmfc2_vf(void) { ee_u128 v; EE_QMFC2_VF(v, 1); return v; }
+void ee_probe_qmtc2_vf(ee_u128 x) { EE_QMTC2_VF(x, 1); }
+void ee_probe_vsqi_vf1_vi1(void) { EE_VSQI_VF1_VI1(); }
+void ee_probe_vlqi_vf1_vi1(void) { EE_VLQI_VF1_VI1(); }
+void ee_probe_vu0_fbrst_reset(void) { EE_VU0_FBRST_RESET(); }
+void ee_probe_vu1_fbrst_reset(void) { unsigned int r = 0; EE_VU1_FBRST_RESET(r); }
 #endif
 
 #endif /* DW2_EE_MACROS_H */
