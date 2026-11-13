@@ -282,9 +282,7 @@ int normal_action(FrameUnit *u)
             }
             break;
         case 51:
-            if ((float)f->hold >= 15300.0f)
-                next = 52;
-            else if (f->count >= 10)
+            if ((float)f->hold >= 15300.0f || f->count >= 10)
                 next = 52;
             break;
         case 47: case 48:
@@ -376,10 +374,7 @@ int normal_action(FrameUnit *u)
     }
     if (change) {
         f->next_motion = next;
-        if (FRAMES(f) < blend)
-            f->end = FRAMES(f);
-        else
-            f->end = blend;
+        f->end = (FRAMES(f) < blend) ? FRAMES(f) : blend;
     } else {
         set_motion(next, f, blend);
     }
