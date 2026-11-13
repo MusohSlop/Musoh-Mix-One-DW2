@@ -38,7 +38,7 @@ int InitSnd(int mode){
  g_fMonoral=0;g_fBgmEnable=1;g_fSeEnable=1;g_iBgmVolume=0;
  koeiAdsSetVolume(1,0);msSeSetVolume(0);
  bankData[0].iop=pIOPbuffer+0x800;bankData[0].spu=0x26010;
- if(mode==0){int j=0;for(i=2;i>=0;i--,j++){NextBank(&bankData[j+1],bankData[j].spu,bankData[j].iop,msMenuBdFile[j].size,msMenuHdFile[j].size);}}
+ if(mode==0){int j=0;for(i=2;i>=0;i--,j++){bankData[j+1].spu=bankData[j].spu+msMenuBdFile[j].size;bankData[j+1].iop=bankData[j].iop+msMenuHdFile[j].size;}}
  else if(mode==1){bankData[1].iop=pIOPbuffer+0x1040;bankData[1].spu=0x4a530;}
  else{int j;for(j=0;j<6;j++){U h,b;if(j<4){b=msCommonBdFile[j].size;h=msCommonHdFile[j].size;}else if(j==4){b=msEnvBdFile[stageNo].size;h=msEnvHdFile[stageNo].size;}else{b=msPlBdFile[selectPlayer].size;h=msPlHdFile[selectPlayer].size;}bankData[j+1].spu=bankData[j].spu+b;bankData[j+1].iop=bankData[j].iop+h;}}
  set_movie_abortfunc(0);set_movie_appfunc(0);FlushSndReq(1);return 0;

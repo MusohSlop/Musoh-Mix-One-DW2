@@ -1,1 +1,20 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/047_option/OptionEditEnd.bindings.json", "functions": ["0x27c0e0"], "tier": "exact", "state": "nonmatching", "score": 3, "note": "abort family only (result a0 vs original v0); state stores in OptionEditInit's order (88,98,94,90)"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/047_option/OptionEditEnd.bindings.json",
+ "functions": [
+  "0x27c0e0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

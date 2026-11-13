@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x260398"], "tier": "exact", "state": "nonmatching", "score": 59, "note": "first complete draft imported from legacy slot_A253_9.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/045_msnd/InitSnd.bindings.json",
+ "functions": [
+  "0x260398"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 18,
+ "blocker": "sched: mode-0 bank loop loads the two size tables before the bankData spu/iop loads (original loads bankData first, iop add after the spu store); local static batch.189 now bound; field types int/U/char* tried"
+}

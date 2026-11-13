@@ -9,7 +9,7 @@ extern struct{char p[0x1e1c];int unlocked,opening;}gstatus;
 extern int g_bSoftReset,wait_vsync(void),kSndWrapFlush(int),KPuts(const char*),KPutsSeatXYWHT(int,int,int,int,int);
 extern void OptionCsr1Put(int,int),OptionCsr23Put(int,int),OptionAdviceOnOff(int,int,int),OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),KPutsVifTrans(void),OptionSetAnimeCommandFade(int,int,int,int),OCommandMsgSetAnime(int,int,int,int,int,int,int);
 extern void KPutsStandard(void),KWindowSize(int,int),KWindowPos(int,int),KWindowSetCentering(int),KWindowMojiSize(int),KWindowBCol(int);
-static inline int Abort171(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)return 0;return 1;}
+static inline int Abort171(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)goto z;return 1;z:return 0;}
 static inline void Enable171(int id,int on){if(id>=173)return;if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}ocp->list[id].flags=on;}
 static inline struct Command171*GetCommand171(struct Menu171*menu,int row){return &menu->row[row][0];}
 void OptionScreenAdjustInit(int frame){

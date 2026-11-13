@@ -1,3 +1,21 @@
-{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111"], "check": ["--relocate"], "bindings": null,
- "functions": ["0x27b2a8"], "tier": "exact", "state": "nonmatching", "score": 17,
- "note": "regalloc: in the page/tip and clear paths ocp lands in v0 (original v1), which also blocks the cross-jump of the shared 'prev page = 8' store; all 8 store orders and 991111/991111-01/-fno-gcse tried"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x27b2a8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 17,
+ "note": "regalloc: in the page/tip and clear paths ocp lands in v0 (original v1), which also blocks the cross-jump of the shared 'prev page = 8' store; all 8 store orders and 991111/991111-01/-fno-gcse tried"
+}

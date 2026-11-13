@@ -1,1 +1,22 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/047_option/OptionEditAnime.bindings.json", "functions": ["0x27c748"], "tier": "exact-macro", "state": "nonmatching", "score": 12, "note": "exact-macro: one scheduling difference, the ocp reload in case 3 is issued before the PI literal load (case 1 matches); 3 forms tried. From legacy E268 + ee_div_s. Case 1/3 share the cross-jumped tail. 991111-01 + native '/' + -fno-gcse fixes this ordering (28) but then the ocp copy kept in a1 for the frame reset is reloaded; with gcse the switch call sites merge (228)."}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/047_option/OptionEditAnime.bindings.json",
+ "functions": [
+  "0x27c748"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 12,
+ "note": "exact-macro: one scheduling difference, the ocp reload in case 3 is issued before the PI literal load (case 1 matches); 3 forms tried. From legacy E268 + ee_div_s. Case 1/3 share the cross-jumped tail. 991111-01 + native '/' + -fno-gcse fixes this ordering (28) but then the ocp copy kept in a1 for the frame reset is reloaded; with gcse the switch call sites merge (228).",
+ "blocker": "exact-macro: ee_div_s asm has no latency model, so in the shared case-1/3 tail the ocp reload is scheduled above the PI literal; a separate float temp is worse (16)"
+}

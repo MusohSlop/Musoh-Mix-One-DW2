@@ -14,7 +14,7 @@ extern void OptionSetAnimeCommandFade(int,int,int,int),OCommandMsgSetAnime(int,i
 extern void KPutsPlconClear(int),ORecordKPutsEria(int,int),ORecordKPuts(int,int),KPutsPlMozaikuOnOff(int,int),KPutsPlAnimeSet(int,int,int),KWindowBCol(int);
 extern int KPuts(const char*),KPutsSeatXYWHT(int,int,int,int,int);
 extern void OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),KPutsVifTrans(void);
-static __inline__ int Abort(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)return 0;return 1;}
+static __inline__ int Abort(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)goto z;return 1;z:return 0;}
 extern void OptionCsr23FreePut(int,int,int,int,int),KPutsSeatNoClear(int),KPutsClear(void),KPutsStandard(void);
 static __inline__ Command131 *GetCommand(Menu131 *menu,int row){return &menu->rows[row].main;}
 static __inline__ void Enable(int id,int enabled){

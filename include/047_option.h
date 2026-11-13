@@ -66,14 +66,17 @@ extern void OptionScreenAdjustCommonPut(int);
 extern int OptionScreenAdjustInput(int);
 extern void OptionScreenAdjustEnd(int);
 
-/* Soft reset check shared by the option loops (a short result reproduces the original v0 use). */
-static __inline__ short OptionAbort(void)
+/* Soft reset check shared by the option loops. The goto form keeps jump.c from turning the 0/1 result
+   into 'r=0; if (abort) r=1' before sched1 (which then hoists r=0 and costs the original v0/v1 choice). */
+static __inline__ int OptionAbort(void)
 {
     if (g_bSoftReset)
         OC(int, OC_ABORT) = 1;
     else if (!OC(int, OC_ABORT))
-        return 0;
+        goto z;
     return 1;
+z:
+    return 0;
 }
 
 #endif

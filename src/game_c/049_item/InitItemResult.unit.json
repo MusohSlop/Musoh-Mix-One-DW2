@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 2
+ "score": 2,
+ "blocker": "toolchain B (status/shortloop_study.md): 049_item's cc1 pads short loops before sched2 ('sh sh NN addiu bgez'); same as 011 InitLocalLight"
 }
