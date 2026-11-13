@@ -42,10 +42,11 @@ public:
     SDegree *data, *last;
     int count;
     void SetFreedom(int i, int freedom) { data[i].freedom = freedom; }
-    void Set(int i, CVector direction, int freedom)
+    void Set(int i, const CVector &direction, int freedom)
     {
-        data[i].direction = direction;
-        data[i].freedom = freedom;
+        SDegree &d = data[i];
+        d.direction = CVector(direction);
+        d.freedom = freedom;
     }
     void Apply(CVector3N &v)
     {
@@ -147,6 +148,7 @@ public:
 void CEulerClothObj::Tick(float time)
 {
     int count = data->count;
+    int i;
     float step = time / calcPerFrame;
     CVector zero(0.0f, 0.0f, 0.0f, 0.0f);
     CVector move(0), hit(0);
@@ -160,7 +162,6 @@ void CEulerClothObj::Tick(float time)
     move.w = hit.w = 0.0f;
     for (int n = 0; n < calcPerFrame; n++) {
         if (collision) {
-            int i;
             for (i = 0; i < count; i++) {
                 if (data->flags[i] & 1)
                     continue;
@@ -185,7 +186,7 @@ void CEulerClothObj::Tick(float time)
         if (collision) {
             degree.Apply(force);
         } else {
-            for (int i = 0; i < count; i++) {
+            for (i = 0; i < count; i++) {
                 if (data->flags[i] & 1)
                     force[i] = zero;
             }
@@ -195,7 +196,7 @@ void CEulerClothObj::Tick(float time)
         force.ZeroClear();
         CalcNormalVector();
     }
-    for (int i = 0; i < count; i++) {
+    for (i = 0; i < count; i++) {
         if (data->flags[i] & 1)
             velocity[i] = zero;
     }
