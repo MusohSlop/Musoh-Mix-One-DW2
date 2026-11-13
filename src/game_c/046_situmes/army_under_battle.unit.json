@@ -15,6 +15,6 @@
   "0x276190"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 113
+ "state": "exact",
+ "score": 0
 }

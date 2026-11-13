@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 109
+ "score": 81,
+ "blocker": "prologue: army entry address associates (side*7872+army*656)+base in original; loop body matches"
 }

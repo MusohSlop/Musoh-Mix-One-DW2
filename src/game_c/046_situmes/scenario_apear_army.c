@@ -22,7 +22,7 @@ void scenario_apear_army(int side, int army, int appear)
         map_info[group->map_x * 16 + group->map_y].groups[group->side]++;
         map_info[group->map_x * 16 + group->map_y].units[group->side] += group->soldiers;
         map_info[group->goal_x * 16 + group->goal_y].visit[group->side]++;
-        map_info[group->goal_x * 16 + group->goal_y].goals |= 1 << group->goal_bit;
+        (map_info + (group->goal_x * 16 + group->goal_y))->goals |= 1 << group->goal_bit;
         if (group->data->kind == 5) {
             cell[0] = group->data->cell >> 4;
             cell[1] = group->data->cell & 15;
