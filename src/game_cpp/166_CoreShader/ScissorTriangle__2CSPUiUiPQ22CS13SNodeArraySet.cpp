@@ -4,7 +4,7 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
 {
     SNodeArray *active;
     SNodeArray *inactive;
-    int i, j, k;
+    int i, j, k, next;
 
     active = set->active;
     active->count = 3;
@@ -18,11 +18,15 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
             sign = -1.0f;
         mask = plane->mask;
         axis = plane->direction & 0xf;
-        for (j = 0; j < active->count; j++) {
+        for (j = 0; j < active->count; j = next) {
             SNode tmp;
             SNode *a = &active->nodes[j];
-            SNode *b = &active->nodes[(j + 1) % active->count];
-            int flag = mask & ClipCheck(a, b);
+            SNode *b;
+            int flag;
+
+            next = j + 1;
+            b = &active->nodes[next % active->count];
+            flag = mask & ClipCheck(a, b);
 
             if (flag == 0) {
                 inactive->Push()->v = a->v;
