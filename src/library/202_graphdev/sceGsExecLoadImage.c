@@ -32,8 +32,10 @@ int sceGsExecLoadImage(sceGsLoadImage *lp, u_long128 *srcaddr)
 	u_int cnt = 0;
 
 	while (*D2_CHCR & 0x100) {
-		if (cnt++ > 0x1000000)
-			goto err;
+		if (cnt++ > 0x1000000) {
+			printf("sceGsExecLoadImage: DMA Ch.2 does not terminate\r\n");
+			return -1;
+		}
 	}
 	*D2_QWC = 6;
 	if (((u_int)lp & 0x70000000) == 0x70000000)
@@ -42,8 +44,10 @@ int sceGsExecLoadImage(sceGsLoadImage *lp, u_long128 *srcaddr)
 		*D2_MADR = (u_int)lp & 0x0fffffff;
 	*D2_CHCR = 0x101;
 	while (*D2_CHCR & 0x100) {
-		if (cnt++ > 0x1000000)
-			goto err;
+		if (cnt++ > 0x1000000) {
+			printf("sceGsExecLoadImage: DMA Ch.2 does not terminate\r\n");
+			return -1;
+		}
 	}
 	*D2_QWC = lp->giftag1.NLOOP;
 	if (((u_int)srcaddr & 0x70000000) == 0x70000000)
@@ -52,7 +56,4 @@ int sceGsExecLoadImage(sceGsLoadImage *lp, u_long128 *srcaddr)
 		*D2_MADR = (u_int)srcaddr & 0x0fffffff;
 	*D2_CHCR = 0x101;
 	return 0;
-err:
-	printf("sceGsExecLoadImage: DMA Ch.2 does not terminate\r\n");
-	return -1;
 }
