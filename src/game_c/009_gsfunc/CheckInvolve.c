@@ -107,7 +107,7 @@ void CheckInvolve(void)
         for (j = 27; j > 0; j--, target--) {
             if (i == j) continue;
             if (!target->active) continue;
-            if (*target->motion->flags & 0x2420) continue;
+            if (*(int *)target->motion->flags & 0x2420) continue;
             if (!target->info->rank) continue;
             m = target->coords->world[IV_FRAME ^ 1];
             other[0] = m[3][0];
@@ -147,7 +147,7 @@ void CheckInvolve(void)
             if (!target->active) continue;
             motion = target->motion;
             if (motion->busy) continue;
-            if (*motion->flags & 0x420) continue;
+            if (*(int *)motion->flags & 0x420) continue;
             m = target->coords->world[IV_FRAME ^ 1];
             other[0] = m[3][0];
             other[1] = m[3][1];
