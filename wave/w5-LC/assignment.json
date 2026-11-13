@@ -1,0 +1,776 @@
+{
+ "wave": 5,
+ "agent": "LC",
+ "tu_dirs": [
+  "260_sf_atan",
+  "264_wf_acos",
+  "265_wf_asin",
+  "266_wf_fmod",
+  "267_wf_pow",
+  "268_wf_sqrt",
+  "269_ef_acos",
+  "270_ef_asin",
+  "272_ef_pow",
+  "278_kf_tan",
+  "280_s_rint",
+  "298_libgcc2",
+  "306_exception",
+  "309_new",
+  "314_tinfo",
+  "315_tinfo2",
+  "344_vfprintf",
+  "348_dtoa"
+ ],
+ "remaining_bytes": 28856,
+ "nonmatching": [
+  {
+   "symbol": "set_new_handler__FPFv_v",
+   "address": "0x31b4c0",
+   "size": 16,
+   "tu": "309_new.cc",
+   "score": 5,
+   "unit": "src/library/309_new/set_new_handler__FPFv_v",
+   "blocker": null
+  },
+  {
+   "symbol": "__ieee754_powf",
+   "address": "0x30b798",
+   "size": 2180,
+   "tu": "272_ef_pow.c",
+   "score": 10,
+   "unit": "src/library/272_ef_pow/ef_pow",
+   "blocker": "float divide scheduling: add.s/sub.s order around ee_div_s, one extra mfc1"
+  },
+  {
+   "symbol": "__terminate",
+   "address": "0x3163e0",
+   "size": 36,
+   "tu": "298_libgcc2.c",
+   "score": 10,
+   "unit": "src/library/298_libgcc2/__eh_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "__get_eh_context",
+   "address": "0x316490",
+   "size": 36,
+   "tu": "298_libgcc2.c",
+   "score": 10,
+   "unit": "src/library/298_libgcc2/__eh_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "__get_eh_info",
+   "address": "0x3164b8",
+   "size": 40,
+   "tu": "298_libgcc2.c",
+   "score": 10,
+   "unit": "src/library/298_libgcc2/__eh_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "eh_context_initialize",
+   "address": "0x3164e0",
+   "size": 40,
+   "tu": "298_libgcc2.c",
+   "score": 10,
+   "unit": "src/library/298_libgcc2/__eh_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "__get_dynamic_handler_chain",
+   "address": "0x316568",
+   "size": 40,
+   "tu": "298_libgcc2.c",
+   "score": 10,
+   "unit": "src/library/298_libgcc2/__eh_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "set_unexpected__FPFv_v",
+   "address": "0x3191c0",
+   "size": 16,
+   "tu": "306_exception.cc",
+   "score": 10,
+   "unit": "src/library/306_exception/exception_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "unexpected__Fv",
+   "address": "0x3191d0",
+   "size": 24,
+   "tu": "306_exception.cc",
+   "score": 10,
+   "unit": "src/library/306_exception/exception_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "what__C9bad_alloc",
+   "address": "0x31b4e0",
+   "size": 12,
+   "tu": "309_new.cc",
+   "score": 10,
+   "unit": "src/library/309_new/new_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "__tf9bad_alloc",
+   "address": "0x31b4f0",
+   "size": 80,
+   "tu": "309_new.cc",
+   "score": 10,
+   "unit": "src/library/309_new/new_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "_$_9type_info",
+   "address": "0x31b800",
+   "size": 48,
+   "tu": "314_tinfo.cc",
+   "score": 10,
+   "unit": "src/library/314_tinfo/tinfo_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "__9type_infoPCc",
+   "address": "0x31be70",
+   "size": 24,
+   "tu": "314_tinfo.cc",
+   "score": 10,
+   "unit": "src/library/314_tinfo/tinfo_datablocked",
+   "blocker": null
+  },
+  {
+   "symbol": "atanf",
+   "address": "0x309fd8",
+   "size": 680,
+   "tu": "260_sf_atan.c",
+   "score": 22,
+   "unit": "src/library/260_sf_atan/sf_atan",
+   "blocker": "float divide scheduling around ee_div_s"
+  },
+  {
+   "symbol": "rint",
+   "address": "0x30d3a0",
+   "size": 508,
+   "tu": "280_s_rint.c",
+   "score": 25,
+   "unit": "src/library/280_s_rint/s_rint",
+   "blocker": "double (soft-float) rint from newlib-1.9.0: register/ordering differences"
+  },
+  {
+   "symbol": "sqrtf",
+   "address": "0x30ac68",
+   "size": 280,
+   "tu": "268_wf_sqrt.c",
+   "score": 28,
+   "unit": "src/library/268_wf_sqrt/wf_sqrt",
+   "blocker": "old-style matherr wrapper (newlib-1.9.0 source): frame 112 vs 96, extra saved s1"
+  },
+  {
+   "symbol": "fmodf",
+   "address": "0x30a618",
+   "size": 320,
+   "tu": "266_wf_fmod.c",
+   "score": 30,
+   "unit": "src/library/266_wf_fmod/wf_fmod",
+   "blocker": "old-style matherr wrapper (newlib-1.9.0 source): register allocation / frame layout"
+  },
+  {
+   "symbol": "__kernel_tanf",
+   "address": "0x30d0b8",
+   "size": 704,
+   "tu": "278_kf_tan.c",
+   "score": 31,
+   "unit": "src/library/278_kf_tan/kf_tan",
+   "blocker": "float divide scheduling around ee_div_s"
+  },
+  {
+   "symbol": "acosf",
+   "address": "0x30a418",
+   "size": 252,
+   "tu": "264_wf_acos.c",
+   "score": 38,
+   "unit": "src/library/264_wf_acos/wf_acos",
+   "blocker": "old-style matherr wrapper (newlib-1.9.0 source): _LIB_VERSION kept in s0 / frame layout differ"
+  },
+  {
+   "symbol": "asinf",
+   "address": "0x30a518",
+   "size": 252,
+   "tu": "265_wf_asin.c",
+   "score": 38,
+   "unit": "src/library/265_wf_asin/wf_asin",
+   "blocker": "old-style matherr wrapper (newlib-1.9.0 source): _LIB_VERSION kept in s0 / frame layout differ"
+  },
+  {
+   "symbol": "__ieee754_acosf",
+   "address": "0x30ad80",
+   "size": 1072,
+   "tu": "269_ef_acos.c",
+   "score": 68,
+   "unit": "src/library/269_ef_acos/ef_acos",
+   "blocker": "float divide: ee_div_s asm blocks change instruction scheduling around div.s"
+  },
+  {
+   "symbol": "__ieee754_asinf",
+   "address": "0x30b1b0",
+   "size": 924,
+   "tu": "270_ef_asin.c",
+   "score": 181,
+   "unit": "src/library/270_ef_asin/ef_asin",
+   "blocker": "float divide scheduling (ee_div_s) and constant-materialisation order"
+  },
+  {
+   "symbol": "_dtoa_r",
+   "address": "0x321978",
+   "size": 4468,
+   "tu": "348_dtoa.c",
+   "score": 448,
+   "unit": "src/library/348_dtoa/dtoa",
+   "blocker": "newlib-1.9.0 dtoa.c source: stack frame layout off by one 4-byte slot (locals order/extra local in the PS2 version) and register allocation; quorem (same file) is exact in quorem.c"
+  }
+ ],
+ "todo": [
+  {
+   "symbol": "__get_eh_table_version",
+   "address": "0x316858",
+   "size": 8,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "__get_eh_table_language",
+   "address": "0x316860",
+   "size": 8,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "__unwinding_cleanup",
+   "address": "0x316c28",
+   "size": 8,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "__13bad_exception",
+   "address": "0x319808",
+   "size": 20,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "__9exception",
+   "address": "0x3198a0",
+   "size": 20,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "__10bad_typeid",
+   "address": "0x31bd48",
+   "size": 20,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__8bad_cast",
+   "address": "0x31bde0",
+   "size": 20,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__16__user_type_infoPCc",
+   "address": "0x31bc90",
+   "size": 24,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__rtti_user",
+   "address": "0x31b8b8",
+   "size": 28,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "_$_17__class_type_info",
+   "address": "0x31bbe0",
+   "size": 28,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__14__si_type_infoPCcRC16__user_type_info",
+   "address": "0x31bc00",
+   "size": 28,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "_$_14__si_type_info",
+   "address": "0x31bc70",
+   "size": 28,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "_$_16__user_type_info",
+   "address": "0x31bcf8",
+   "size": 28,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__rtti_func",
+   "address": "0x31c450",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__rtti_ptmf",
+   "address": "0x31c470",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__rtti_ptmd",
+   "address": "0x31c490",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__rtti_array",
+   "address": "0x31c4b0",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "_$_17__array_type_info",
+   "address": "0x31c988",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "_$_16__ptmd_type_info",
+   "address": "0x31c9f8",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "_$_16__ptmf_type_info",
+   "address": "0x31ca68",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "_$_16__func_type_info",
+   "address": "0x31cad8",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "_$_19__builtin_type_info",
+   "address": "0x31cb48",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "_$_16__attr_type_info",
+   "address": "0x31cbb8",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "_$_19__pointer_type_info",
+   "address": "0x31cc28",
+   "size": 28,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__rtti_si",
+   "address": "0x31b898",
+   "size": 32,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__17__class_type_infoPCcPCQ217__class_type_info9base_infoUi",
+   "address": "0x31bb70",
+   "size": 32,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__rtti_ptr",
+   "address": "0x31c408",
+   "size": 32,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__rtti_class",
+   "address": "0x31b870",
+   "size": 36,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__rtti_attr",
+   "address": "0x31c428",
+   "size": 36,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "dcast__C16__user_type_infoRC9type_infoiPvPC9type_infoT3",
+   "address": "0x31b8d8",
+   "size": 44,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "_$_13bad_exception",
+   "address": "0x3197d8",
+   "size": 48,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "_$_9exception",
+   "address": "0x319870",
+   "size": 48,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "_$_10bad_typeid",
+   "address": "0x31bd18",
+   "size": 48,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "_$_8bad_cast",
+   "address": "0x31bdb0",
+   "size": 48,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__tfv",
+   "address": "0x31c580",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfx",
+   "address": "0x31c5b8",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfl",
+   "address": "0x31c5f0",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfi",
+   "address": "0x31c628",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfs",
+   "address": "0x31c660",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfb",
+   "address": "0x31c698",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfc",
+   "address": "0x31c6d0",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfw",
+   "address": "0x31c708",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfr",
+   "address": "0x31c740",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfd",
+   "address": "0x31c778",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tff",
+   "address": "0x31c7b0",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfUi",
+   "address": "0x31c7e8",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfUl",
+   "address": "0x31c820",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfUx",
+   "address": "0x31c858",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfUs",
+   "address": "0x31c890",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfUc",
+   "address": "0x31c8c8",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tfSc",
+   "address": "0x31c900",
+   "size": 56,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "what__C9exception",
+   "address": "0x319798",
+   "size": 64,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "__tf9exception",
+   "address": "0x3198b8",
+   "size": 64,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "__tf9type_info",
+   "address": "0x31be88",
+   "size": 64,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__eh_rtime_match",
+   "address": "0x316810",
+   "size": 72,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "__tf13bad_exception",
+   "address": "0x319820",
+   "size": 80,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "__tf17__class_type_info",
+   "address": "0x31bb90",
+   "size": 80,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__tf14__si_type_info",
+   "address": "0x31bc20",
+   "size": 80,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__tf16__user_type_info",
+   "address": "0x31bca8",
+   "size": 80,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__tf10bad_typeid",
+   "address": "0x31bd60",
+   "size": 80,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__tf8bad_cast",
+   "address": "0x31bdf8",
+   "size": 80,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__is_pointer__FPv",
+   "address": "0x31c3b8",
+   "size": 80,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tf17__array_type_info",
+   "address": "0x31c938",
+   "size": 80,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tf16__ptmd_type_info",
+   "address": "0x31c9a8",
+   "size": 80,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tf16__ptmf_type_info",
+   "address": "0x31ca18",
+   "size": 80,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tf16__func_type_info",
+   "address": "0x31ca88",
+   "size": 80,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tf19__builtin_type_info",
+   "address": "0x31caf8",
+   "size": 80,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tf16__attr_type_info",
+   "address": "0x31cb68",
+   "size": 80,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "__tf19__pointer_type_info",
+   "address": "0x31cbd8",
+   "size": 80,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "copy_reg",
+   "address": "0x316b18",
+   "size": 124,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "__throw_bad_cast",
+   "address": "0x319660",
+   "size": 128,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "__throw_bad_typeid",
+   "address": "0x3196e0",
+   "size": 128,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "get_reg_addr",
+   "address": "0x316a88",
+   "size": 140,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "next_stack_level",
+   "address": "0x316b98",
+   "size": 140,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "dcast__C14__si_type_infoRC9type_infoiPvPC9type_infoT3",
+   "address": "0x31b908",
+   "size": 148,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__dynamic_cast",
+   "address": "0x31c4d0",
+   "size": 172,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "old_find_exception_handler",
+   "address": "0x316868",
+   "size": 216,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "exponent",
+   "address": "0x3214b0",
+   "size": 224,
+   "tu": "344_vfprintf.c"
+  },
+  {
+   "symbol": "__sjpopnthrow",
+   "address": "0x316708",
+   "size": 264,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "find_exception_handler",
+   "address": "0x316940",
+   "size": 324,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "__sjthrow",
+   "address": "0x316590",
+   "size": 376,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "cvt",
+   "address": "0x321308",
+   "size": 420,
+   "tu": "344_vfprintf.c"
+  },
+  {
+   "symbol": "__check_eh_spec",
+   "address": "0x3194a0",
+   "size": 448,
+   "tu": "306_exception.cc"
+  },
+  {
+   "symbol": "__throw",
+   "address": "0x316f50",
+   "size": 452,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "dcast__C17__class_type_infoRC9type_infoiPvPC9type_infoT3",
+   "address": "0x31b9a0",
+   "size": 464,
+   "tu": "314_tinfo.cc"
+  },
+  {
+   "symbol": "__rethrow",
+   "address": "0x317118",
+   "size": 472,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "throw_helper",
+   "address": "0x316c30",
+   "size": 796,
+   "tu": "298_libgcc2.c"
+  },
+  {
+   "symbol": "__throw_type_match_rtti",
+   "address": "0x31bef0",
+   "size": 1224,
+   "tu": "315_tinfo2.cc"
+  },
+  {
+   "symbol": "powf",
+   "address": "0x30a758",
+   "size": 1292,
+   "tu": "267_wf_pow.c"
+  },
+  {
+   "symbol": "_vfprintf_r",
+   "address": "0x31fd68",
+   "size": 5536,
+   "tu": "344_vfprintf.c"
+  }
+ ]
+}
