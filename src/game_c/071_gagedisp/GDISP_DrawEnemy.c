@@ -65,9 +65,9 @@ void GDISP_DrawEnemy(void)
     MKNJ_ChgCharaName(packet->corps, GdEnCorpsNameID, 72, 16, 3);
 
     level = 100;
-    info = &tex[9];
-    sprite = &packet->sprites[9];
-    for (i = 0; i < 8; info++, sprite++, i++, level += 100) {
+    for (i = 0; i < 8; i++, level += 100) {
+        info = &tex[9 + i];
+        sprite = &packet->sprites[9 + i];
         if (GdEnCorpsMorale >= level)
             sprite->x1 = sprite->x0 + (info->width << 4);
         else
