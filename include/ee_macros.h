@@ -409,6 +409,14 @@ EE_VU0_CLIP_BBOX8_WCM(ee_vu0_clip_bbox8_wcm2, "vf5", "vf6", "vf7", "vf8")
         : : "r"(m0), "r"(m1), "r"(m2), "r"(m3), "r"(m4) : "memory")
 
 /* ------------------------------------------------------------------------------------------
+ * EE_EXIT_HANDLER (statement macro): return from an interrupt handler, Sony SDK ExitHandler().
+ * Models: sync ; ei   (0000000f, 42000038 with assembler 991111a)
+ * Evidence: 3 occurrences in .text (0x200c60, 0x200cb8, 0x201074), all in main_callback; no
+ * registers. Encoding verified by root against main_callback 0x200c60/0x200c64.
+ * ------------------------------------------------------------------------------------------ */
+#define EE_EXIT_HANDLER() __asm__ volatile("sync\n\tei")
+
+/* ------------------------------------------------------------------------------------------
  * Matrix x vector, full-vector scale and in-place normalize (wave 2 macro pass 2; requests
  * from n7 (renew_frame_horse) and the census list). Same VF scratch set as ee_vsub_xyzw.
  * ------------------------------------------------------------------------------------------ */
