@@ -13,8 +13,8 @@ bool CClothData::GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &po
         inv.Inverse();
     }
     const int *p = m_weights;
-    CMatrix m;
     const int *offset = p;
+    CMatrix m;
     p += 16;
     if (p[0] == m_rootJoint) {
         if (local)
@@ -54,7 +54,7 @@ bool CClothData::GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &po
         p += 2;
     CVector tmp;
     for (unsigned int j = 1; j < m_blockCount; j++) {
-        offset = p;
+        const int *base = p;
         p += 16;
         if (p[0] == m_rootJoint) {
             if (local)
@@ -62,7 +62,7 @@ bool CClothData::GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &po
             else
                 m = model.JointMatrix(p[0]);
         } else {
-            sceVu0MulMatrix(m.m, model.JointMatrix(p[0]).m, (float (*)[4])offset);
+            sceVu0MulMatrix(m.m, model.JointMatrix(p[0]).m, (float (*)[4])base);
             if (local)
                 m *= inv;
         }
