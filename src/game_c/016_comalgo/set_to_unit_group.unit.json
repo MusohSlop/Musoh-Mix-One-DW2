@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/016_comalgo/set_to_unit_group.bindings.json",
+ "functions": [
+  "0x21d2d0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 1316,
+ "note": "wave6/big5: first draft from m2c.",
+ "blocker": "draft"
+}

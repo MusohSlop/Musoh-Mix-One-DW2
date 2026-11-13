@@ -1,0 +1,282 @@
+/* set_to_unit_group: deploy group g into the 9-unit slot u (leader + 8 followers placed on the
+   formation around it).  wave6/big5 first draft from m2c; layouts after include/026_unitalgo.h. */
+#include "ee_macros.h"
+typedef unsigned char u8;
+typedef struct { float v[4]; } __attribute__((aligned(16))) SgVec;
+typedef struct { SgVec m[4]; } SgMat;
+typedef struct SgDef {
+    unsigned short x, z;        /* 0x00 */
+    u8 direction, dest, pad6[2];/* 0x04 */
+    unsigned short hp;          /* 0x08 */
+    u8 character, sub;          /* 0x0a */
+    u8 attack, defense;         /* 0x0c */
+    u8 units, leader, category, kind, type, behavior, pad14, target, morale, rank; /* 0x0e */
+} SgDef;
+typedef struct SgGroup {
+    float x, z, oldx, oldz, targetx, targetz, angle; /* 0x00 */
+    u8 direction, pad1d, from[2], near[2], dest[2], oldDest[2], units, pad27; /* 0x1c */
+    short timer, hp, current, max;                   /* 0x28 */
+    u8 side, move, wait, killer, index, slot, flags, field, target, inactive, army, kills; /* 0x30 */
+    short timer2, totalKills;                        /* 0x3c */
+    int score;                                       /* 0x40 */
+    short a44, a46, a48;                             /* 0x44 */
+    u8 a4a, level;                                   /* 0x4a */
+    SgDef *def;                                      /* 0x4c */
+} SgGroup;
+typedef struct SgUnit {
+    float dst[2];               /* 0x00: formation target x,z (leader: heading) */
+    signed char cell[2];        /* 0x08 */
+    signed char block[2];       /* 0x0a */
+    short hp, hpmax;            /* 0x0c */
+    unsigned short life, lifemax; /* 0x10 */
+    u8 index, side, kind, action, target, enemy, mode, slot, dead, visible; /* 0x14 */
+    signed char attack, defense;/* 0x1e */
+    u8 a20, a21, level;         /* 0x20 */
+    signed char a23, a24;       /* 0x23 */
+    u8 a25, a26, a27, a28;      /* 0x25 */
+    signed char locus;          /* 0x29 */
+    u8 a2a, a2b, a2c, kills, a2e, a2f; /* 0x2a */
+    unsigned short totalKills;  /* 0x30 */
+    short wait;                 /* 0x32 */
+    char pad34[2];
+    short a36, a38, a3a;        /* 0x36 */
+    float range, face, pitch;   /* 0x3c */
+    int value;                  /* 0x48 */
+    u8 flags, army;             /* 0x4c */
+    char pad4e[2];
+    u8 motion[0x0c];            /* 0x50 */
+    float heading;              /* 0x5c */
+    char pad60[0x34];
+    float desiredHeading;       /* 0x94 */
+    char pad98[8];
+    float wx, wy, wz, ww;       /* 0xa0 */
+    char padb0[0x130];
+    int active;                 /* 0x1e0 */
+    char pad1e4[0x6c];
+} SgUnit;                       /* 0x250 */
+typedef struct SgUnits {
+    SgUnit unit[9];
+    u8 side, leader;            /* 0x14d0 */
+    short index, enabled;       /* 0x14d2 */
+    char pad14d6[6];
+    SgDef *def;                 /* 0x14dc */
+} SgUnits;
+typedef struct { u8 attack, p1, defense, kind, level, speed, sub; } SgUnitData;
+extern SgUnitData unit_data_table[];
+extern u8 mem_lev_to[][3];
+extern SgVec formation_data[][9];
+extern struct {
+    char pad[0x3e14];
+    int life, attack, hp, power, guard; /* 0x3e14 */
+    char pad2[0x3e90 - 0x3e28];
+    u8 stage, pad3e91, difficulty;      /* 0x3e90 */
+} maindata;
+extern int fptosi(float), get_locus_id(void);
+extern void can_put_block(SgGroup *, int, int), init_motion_table(void *, int), InitItemResult(SgUnit *);
+extern void set_unit_kind(SgUnit *, int), sceVu0ApplyMatrix(SgVec *, SgMat *, SgVec *);
+
+#define SG_PI 3.1415927f
+static __inline__ float sg_wrap(float a)
+{
+    if (a > SG_PI) a -= 2.0f * SG_PI;
+    else if (a <= -SG_PI) a += 2.0f * SG_PI;
+    return a;
+}
+
+void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
+{
+    SgVec v;
+    SgMat m;
+    SgUnit *u, *lead = &us->unit[0];
+    int locus, n, rest, j, type, k;
+
+    locus = get_locus_id();
+    us->side = g->side;
+    us->leader = 0;
+    us->index = g->index;
+    us->enabled = 0;
+    us->def = g->def;
+    lead->hp = lead->hpmax = g->hp;
+    lead->cell[0] = g->from[0];
+    n = g->units - 1;
+    rest = g->current - g->hp;
+    if (rest < n) rest = n;
+    lead->cell[1] = g->from[1];
+    if (g->def->type != 4) {
+        can_put_block(g, place, g->flags);
+        lead->desiredHeading = g->angle;
+    } else {
+        lead->desiredHeading = sg_wrap(g->def->direction * 45.0f * SG_PI / 180.0f);
+    }
+    lead->wx = g->x;
+    lead->wy = -100000.0f;
+    lead->ww = 1.0f;
+    lead->wz = g->z;
+    lead->block[0] = fptosi(g->x) / 1000;
+    lead->block[1] = fptosi(g->z) / 1000;
+    lead->dst[0] = sg_wrap(g->direction * 45.0f * SG_PI / 180.0f);
+    lead->slot = g->slot;
+    lead->index = 0;
+    lead->action = us->def->category;
+    lead->visible = 1;
+    lead->side = g->side;
+    lead->target = 9;
+    lead->enemy = 145;
+    lead->dead = 0;
+    lead->a21 = 0;
+    lead->a20 = 4;
+    lead->wait = 0;
+    lead->range = 1000000.0f;
+    lead->face = 0.0f;
+    lead->totalKills = g->totalKills;
+    lead->pitch = 0.0f;
+    lead->kills = g->kills;
+    lead->value = g->score;
+    switch (g->move) {
+    case 0: lead->mode = 0; break;
+    case 3: lead->mode = 4; break;
+    case 1: case 2: lead->mode = g->move; break;
+    }
+    lead->a25 = unit_data_table[us->def->character].attack;
+    lead->a26 = unit_data_table[us->def->character].defense;
+    lead->a27 = unit_data_table[us->def->character].kind;
+    lead->a28 = unit_data_table[us->def->character].level;
+    lead->locus = locus;
+    lead->a2a = unit_data_table[us->def->character].speed;
+    lead->level = g->level;
+    lead->a2c = 0;
+    lead->a2b = g->def->morale;
+    lead->army = g->army;
+    lead->a2e = 0;
+    lead->flags = g->flags;
+    lead->attack = us->def->attack;
+    lead->defense = us->def->defense;
+    lead->a2f = 0;
+    lead->life = us->def->hp;
+    if (g->def->type != 0) {
+        k = us->def->rank;
+        j = (k & 15) + (maindata.difficulty - 1) * 2;
+        lead->a23 = j < 0 ? 0 : (j >= 10 ? 9 : j);
+        lead->a24 = k >> 4;
+        lead->lifemax = lead->life;
+    } else {
+        lead->a23 = 9;
+        lead->a24 = 7;
+        lead->lifemax = 0;
+    }
+    lead->a36 = 640;
+    lead->a38 = 640;
+    lead->a3a = 640;
+    ee_unit_matrix(&m);
+    ee_vu0_rot_matrix_y(&m, &m, lead->desiredHeading);
+    lead->heading = lead->desiredHeading;
+    init_motion_table(lead->motion, lead->a28);
+    InitItemResult(lead);
+    set_unit_kind(lead, us->def->kind);
+    type = (unsigned)(lead->kind - 2) < 2;
+    for (j = 1, u = &us->unit[1]; j < 9; j++, u++, n--) {
+        if (n > 0) {
+            float x, z;
+            u->dead = 0;
+            u->visible = 1;
+            u->desiredHeading = us->unit[us->leader].desiredHeading;
+            sceVu0ApplyMatrix(&v, &m, &formation_data[type][j]);
+            x = us->unit[us->leader].wx + v.v[0];
+            u->dst[0] = x;
+            u->wy = -100000.0f;
+            z = us->unit[us->leader].wz + v.v[2];
+            u->ww = 1.0f;
+            u->dst[1] = z;
+            if (g->def->type != 4 && !place) {
+                u->wx = g->x;
+                u->wz = g->z;
+            } else {
+                u->wx = x;
+                u->wz = z;
+            }
+            u->cell[0] = g->from[0];
+            u->cell[1] = g->from[1];
+            u->block[0] = fptosi(u->wx) / 1000;
+            u->block[1] = fptosi(u->wz) / 1000;
+            u->index = j;
+            u->action = 6;
+            u->enemy = 145;
+            u->a20 = 4;
+            u->target = 9;
+            u->side = g->side;
+            u->a21 = 0;
+            u->range = 1000000.0f;
+            u->face = 0.0f;
+            u->wait = 0;
+            u->pitch = 0.0f;
+            u->mode = us->unit[us->leader].mode;
+            u->kills = 0;
+            u->slot = g->slot;
+            u->totalKills = 0;
+            u->locus = locus;
+            u->value = 0;
+            u->a2a = unit_data_table[us->def->sub].speed;
+            u->level = unit_data_table[us->def->sub].sub;
+            if (us->unit[us->leader].action < 5) u->a2b = 0;
+            else u->a2b = 255;
+            u->a2c = 0;
+            u->army = g->army;
+            u->a2e = 0;
+            u->flags = g->flags;
+            if (g->def->type != 0) {
+                int share = rest / n, a, b, c;
+                rest -= share;
+                a = us->def->attack;
+                c = a * a * a / 50000;
+                u->attack = a - (c < 51 ? c : 50);
+                b = us->def->defense;
+                c = b * b * b / 50000;
+                u->defense = b - (c < 51 ? c : 50);
+                u->lifemax = u->life = us->def->hp * 2 / 3;
+                u->hp = share;
+                u->hpmax = share;
+                u->a25 = unit_data_table[us->def->sub].attack;
+                u->a26 = unit_data_table[us->def->sub].defense;
+                u->a28 = unit_data_table[us->def->sub].level;
+                u->action = 6;
+                u->a27 = unit_data_table[us->def->sub].kind;
+                k = us->def->rank;
+                c = (k & 15) + (maindata.difficulty - 1) * 2;
+                u->a23 = c < 0 ? 0 : (c >= 10 ? 9 : c);
+                u->a24 = k >> 4;
+            } else {
+                int hp;
+                if (maindata.stage == 13 && g->index < 251) u->a27 = 3;
+                else if (maindata.stage == 27 && g->index < 251) u->a27 = 12;
+                else u->a27 = unit_data_table[us->def->sub].kind;
+                u->action = 5;
+                u->attack = maindata.power * 30 + 80;
+                u->defense = maindata.guard * 30 + 80;
+                u->a25 = 127;
+                hp = maindata.hp * 30 + (maindata.life * 10 + 150);
+                u->lifemax = hp;
+                u->hp = hp;
+                u->hpmax = hp;
+                u->life = hp;
+                u->a26 = mem_lev_to[maindata.life][1];
+                u->a28 = mem_lev_to[maindata.attack][2];
+                u->a23 = maindata.attack * 2 + 2;
+                u->a24 = (u8)maindata.attack + 3;
+            }
+            u->a2f = 0;
+            u->a36 = 640;
+            u->heading = u->desiredHeading;
+            u->a38 = 640;
+            u->a3a = 640;
+            init_motion_table(u->motion, u->a28);
+            InitItemResult(u);
+            set_unit_kind(u, us->def->kind);
+        } else {
+            u->visible = 0;
+            u->dead = 1;
+            u->active = 0;
+            u->index = j;
+            u->side = g->side;
+        }
+    }
+}
