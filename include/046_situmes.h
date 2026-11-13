@@ -190,6 +190,13 @@ extern struct {
 } maindata;
 extern SituGroupInfo group_info[2][255];
 
+/* Army entry of a side (inlined at the call sites in the original: it makes the
+   index product come before the maindata base in the address sum). */
+static __inline__ SituArmy *situ_army(int side, int army)
+{
+    return &maindata.army[side][army];
+}
+
 typedef struct SituMapInfo {
     unsigned char visit[2];         /* 0x00 */
     unsigned char pad2[6];
