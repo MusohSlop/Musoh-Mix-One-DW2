@@ -19,6 +19,17 @@ extern int _copyright_number_1, _copyright_number_2, _copyright_number_3;
 extern int _load_intra_quantizer_matrix, _load_non_intra_quantizer_matrix;
 extern int _picture_coding_type, _temporal_reference;
 extern _RefImage *_curFrame, *_curTop, *_curBot;
+extern int _vbv_delay, _full_pel_forward_vector, _forward_f_code, _full_pel_backward_vector, _backward_f_code;
+extern int _f_code[2][2];
+extern int _intra_dc_precision, _top_field_first, _frame_pred_frame_dct, _concealment_motion_vectors;
+extern int _q_scale_type, _intra_vlc_format, _alternate_scan, _repeat_first_field, _chroma_420_type;
+extern int _progressive_frame, _composite_display_flag, _v_axis, _field_sequence, _sub_carrier;
+extern int _burst_amplitude, _sub_carrier_phase;
+extern int _isMpeg2, _sp_dcr, _progressive_sequence, _isError;
+extern int _widthMB, _heightMB;
+extern int _display_horizontal_size, _display_vertical_size;
+extern void _nextStartCode(void);
+extern void _updateTempTackData(void);
 extern void _extensionAndUserData(void);
 extern void _sendIpuCommand(u_int cmd);
 extern void _dispRefImage(_RefImage *ref, int n);
@@ -31,5 +42,30 @@ extern void _flushBuf(int n);
 extern int _ipuVdec(int type);
 extern int _extrainfo(void);
 extern void _waitIpuIdle(void);
+extern long _waitIpuIdle64(void);
+extern int _dispatchMpegCbNodata(sceMpeg *mp);
+
+extern u_int _top32;
+extern int _top32len;
+
+/* mpc.c inlines its own small IPU helpers (_waitIpuIdle, _sendIpuCommand) into the bit reader;
+   these are the same bodies as the out-of-line copies at 0x313850/0x313838. */
+static __inline__ void _waitIpuIdle_inl(void)
+{
+    int i = 0;
+
+    while ((*IPU_CTRL & 0x80004000) == 0x80000000) {
+        if (i++ > 5000) {
+            _dispatchMpegCbNodata(_theSceMpeg);
+            i = 0;
+        }
+    }
+}
+
+static __inline__ void _sendIpuCommand_inl(u_int cmd)
+{
+    *IPU_CMD = cmd;
+    _isTop32dirty = _isDirty[cmd >> 28];
+}
 
 #endif
