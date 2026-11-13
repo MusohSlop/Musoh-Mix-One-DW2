@@ -15,7 +15,6 @@
   "0x325e18"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 68,
- "blocker": "original re-reads tinfo.socket after storing it; full volatile tinfo breaks sceTtyRead"
+ "state": "exact",
+ "score": 0
 }

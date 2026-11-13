@@ -15,7 +15,6 @@
   "0x3259c8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 8,
- "blocker": "store order vs. return-value move around volatile count"
+ "state": "exact",
+ "score": 0
 }

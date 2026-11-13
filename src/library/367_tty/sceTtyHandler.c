@@ -17,8 +17,8 @@ void sceTtyHandler(int event, int param, TtyInfo *ti)
             ti->rlen += param;
         } else {
             hdr = (TtyHdr *)ti->rbuf;
-            for (i = 12; i < hdr->deci2.len; i++) {
-                *ti->queue->wp = ti->rbuf[i];
+            for (param = 12; param < hdr->deci2.len; param++) {
+                *ti->queue->wp = ti->rbuf[param];
                 QueuePeekWriteDone(ti->queue);
             }
             ti->rlen = 0;
