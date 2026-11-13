@@ -249,8 +249,7 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         float t = vm->angle - angle;
         WRAP_ANGLE(a, t);
         if (ee_fabs_mask(a) >= 1.5707964f) {
-            t = angle + 3.1415927f;
-            WRAP_ANGLE(vm->knockdir, t);
+            WRAP_ANGLE(vm->knockdir, angle + 3.1415927f);
         } else {
             vm->knockdir = angle;
         }
