@@ -64,7 +64,7 @@ void STGTL_MoveDraw(int t)
     spr->x0 = (gScreenX - t) << 4;
     spr->y0 = (gScreenY + -t / gResV_div) << 4;
     spr->z0 = 1;
-    spr->x1 = (gScreenX + 640 + t) << 4;
+    spr->x1 = (gScreenX + t + 640) << 4;
     spr->y1 = (gScreenY + (t + 432) / gResV_div) << 4;
     spr->z1 = 1;
     spr->rgbaq = ((u64)a << 24) | 0x100808080ULL;
