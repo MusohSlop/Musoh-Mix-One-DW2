@@ -10,7 +10,7 @@ static int _lf_bind(void)
                 return -1;
             if (cd.serve != 0) {
                 _bind_check = 0;
-                break;
+                return 0;
             }
             i = 0x100000;
             while (i--)
