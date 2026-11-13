@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 2030,
- "blocker": "first draft: inline uv/clamp helper shape (orig keeps rect on stack, larger code)"
+ "score": 85,
+ "blocker": "uv[2][4] stack rect + per-digit spr variable; remaining: frame/regalloc (TDspMode spill), see diff"
 }
