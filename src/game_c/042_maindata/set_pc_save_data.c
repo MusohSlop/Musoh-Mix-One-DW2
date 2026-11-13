@@ -27,6 +27,14 @@ typedef struct MainData {
 } MainData;
 
 extern MainData maindata;
+extern void *memcpy(void *, const void *, unsigned int);
+
+static __inline__ int clamp(int v, int lo, int hi)
+{
+    if (v > hi)
+        v = hi;
+    return v < lo ? lo : v;
+}
 
 void set_pc_save_data(PcSave *save)
 {
@@ -37,8 +45,7 @@ void set_pc_save_data(PcSave *save)
     save->level = maindata.level;
     save->character = maindata.character;
     score = maindata.bonus + maindata.score;
-    score = score > 99999 ? 99999 : score;
-    save->score = score > -1 ? score : 0;
+    save->score = clamp(score, 0, 99999);
     save->time = maindata.time;
-    save->record = maindata.record;
+    memcpy(&save->record, &maindata.record, sizeof(Record32));
 }
