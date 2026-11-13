@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 352
+ "score": 79,
+ "blocker": "regalloc only: time/half/rest/a pseudos get a0/s1/s3/s0 vs original v1/s0/s1/s2 (cleaned from m2c draft)"
 }

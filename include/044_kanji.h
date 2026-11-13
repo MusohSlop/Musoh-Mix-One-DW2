@@ -60,7 +60,11 @@ extern KanjiContext kc;
 /* Sprite packet returned by KspbufSelect: GIF tag + 4 vertices of 3 dwords. Not a union:
    the XYZ2 halfword stores must not alias the int fields of SpAnim (type-based aliasing). */
 typedef struct SpVertex {
-    u64 word0;
+    struct {
+        unsigned short u;       /* UV u (12.4 fixed point) */
+        unsigned short v;
+        int pad;
+    } uv;
     struct {
         struct {
             unsigned short x;   /* XYZ2 x (12.4 fixed point) */
