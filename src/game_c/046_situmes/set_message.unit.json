@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 122,
- "blocker": "regalloc/scheduling only: kind load scheduled first, situ_mes_data[id][2] address form, save-block text/pos addresses hoisted before the shift loop in the original"
+ "score": 107,
+ "blocker": "save block: original hoists text/text+256/&pos/hi(situ_save_data+256) before the shift loop (extra t-regs shift the tail situation_data temp t7 vs t3); kind load order"
 }

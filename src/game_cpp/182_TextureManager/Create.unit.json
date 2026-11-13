@@ -21,5 +21,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 105,
- "blocker": "rewritten from asm (packet structs, GS bitfields, new[] ctor loops); scheduling/structure diffs remain"
+ "blocker": "header reload at clut/final loop tops (ours CSEs it), final-loop packet +80 folded into displacements, relocation-loop index register, clut DBW constant order"
 }

@@ -20,5 +20,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 4,
- "blocker": "InitStage argument load order (orig a0,a3,a2,a1; ours a2,a3,a0,a1)"
+ "blocker": "InitStage argument load order only (orig a0,a3,a2,a1; ours a2,a3,a0,a1); enum/bool/default-arg/oinfo forms tried"
 }
