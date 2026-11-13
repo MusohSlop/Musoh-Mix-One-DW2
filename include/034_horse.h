@@ -26,14 +26,22 @@ typedef struct HorseUnit {
     HorseFrame frame;                   /* 0x50 */
 } HorseUnit;
 
+typedef struct HorseMotion { unsigned int flags; } HorseMotion;
+
 typedef struct HorseInfo {
-    char pad0[0x40];
+    char pad0[0x24];
+    HorseMotion *motion;                /* 0x24 */
+    char pad28[0x18];
     HorseVector rotation;               /* 0x40 */
     HorseVector position;               /* 0x50 */
     char pad60[0xf0];
     HorseVector previous;               /* 0x150 */
     HorseVector older;                  /* 0x160 */
-    char pad170[0x80];
+    char pad170[0x10];
+    float height;                       /* 0x180 */
+    char pad184[0xc];
+    unsigned char displayed;            /* 0x190 */
+    char pad191[0x5f];
     HorseUnit *rider;                   /* 0x1f0 */
     int used;                           /* 0x1f4 */
     char pad1f8[6];
