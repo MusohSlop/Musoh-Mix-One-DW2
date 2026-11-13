@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 80,
- "blocker": "busy-wait on _cscDma.count needs a volatile read but _ch3dmaCSC (exact) needs it plain; D_STAT store in jal delay slot (as 2.10)"
+ "score": 26,
+ "blocker": "toolchain: original fills the jal EnableDmac delay slot with the volatile D_STAT store (as 2.10 does) yet keeps gcc-filled noreorder short loops padded (as 991111a does); no available assembler does both (2.10 rejects the loops). Rest matches with volatile _cscDma.count"
 }

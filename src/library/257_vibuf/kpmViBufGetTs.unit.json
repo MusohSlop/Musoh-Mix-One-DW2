@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 34,
- "blocker": "in-loop size-modulo keeps its div-by-zero trap (original has none); trap zero in t3 vs t5"
+ "score": 8,
+ "blocker": "loop preheader order: i=0 / hoisted pos+size / trap zero placed differently (permuter 10 min: no gain)"
 }

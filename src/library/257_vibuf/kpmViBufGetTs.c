@@ -1,5 +1,11 @@
 #include "257_vibuf.h"
 
+static inline int IsPtsInRegion(int tgt, int pos, int len, int size)
+{
+	int tgt1 = (tgt + size - pos) % size;
+	return tgt1 < len;
+}
+
 int kpmViBufGetTs(ViBuf *f, TimeStamp *ts)
 {
 	u_int d4madr = *D4_MADR;
@@ -20,7 +26,7 @@ int kpmViBufGetTs(ViBuf *f, TimeStamp *ts)
 	count = f->count_ts;
 	for (i = 0; i < count && !isGot; i++) {
 		t = f->ts + (f->wt_ts - count + f->n_ts + i) % f->n_ts;
-		if ((pos + size - t->pos) % size < t->len) {
+		if (IsPtsInRegion(pos, t->pos, t->len, size)) {
 			isGot = 1;
 			ts->pts = t->pts;
 			ts->dts = t->dts;
