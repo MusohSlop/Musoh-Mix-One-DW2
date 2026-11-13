@@ -77,9 +77,9 @@ void init_texture_buffer(void)
     w = gResH / 64 * 64;
     h = gResV / 64 * 64;
     fb[0] = w;
-    fb[1] = h;
     gulTexData = game_gulTexData;
     gulClutData = main_gulClutData;
+    fb[1] = h;
     clut_buff_num = 0;
     get_buff_w(2, &fb[0], &fb[1]);
     fbsize = fb[0] * fb[1] / 2;
