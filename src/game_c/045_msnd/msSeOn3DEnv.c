@@ -16,7 +16,7 @@ static __inline__ U32 NoteWord(Byte volume, Byte pitch)
     return body | 0x20000000;
 }
 
-static __inline__ int SpatialParams(SoundParams *params, U32 id, const SndVector *position)
+static __inline__ int SpatialParams(Byte *volume, Byte *pan_out, U32 id, const SndVector *position)
 {
     SndVector view;
     float angle, pan, x, z, distance, factor;
@@ -25,7 +25,7 @@ static __inline__ int SpatialParams(SoundParams *params, U32 id, const SndVector
     if (angle < -PI) pan = -PI;
     else if (angle > PI) pan = PI;
     else pan = angle;
-    params->pan = fptoui((((pan + PI) * 63.0f) / (PI)));
+    *pan_out = fptoui((((pan + PI) * 63.0f) / (PI)));
     x = ee_fabs_mask(view.x);
     z = ee_fabs_mask(view.z);
     if (x < z) distance = x + z - x * 0.5f;
@@ -33,7 +33,7 @@ static __inline__ int SpatialParams(SoundParams *params, U32 id, const SndVector
     if (distance > 4000.0f) return 0;
     if (distance < 500.0f) factor = 1.0f;
     else factor = ((3000.0f) / (distance + 2500.0f));
-    params->volume = fptoui((float)seVol[5][id] * factor);
+    *volume = fptoui((float)seVol[5][id] * factor);
     return 1;
 }
 
@@ -50,5 +50,5 @@ static __inline__ void PlayEnv(U32 id, Byte volume, Byte pan)
 void msSeOn3DEnv(U32 id, const SndVector *position)
 {
     SoundParams params;
-    if (SpatialParams(&params, id, position)) PlayEnv(id, params.volume, params.pan);
+    if (SpatialParams(&params.volume, &params.pan, id, position)) PlayEnv(id, params.volume, params.pan);
 }
