@@ -4,18 +4,19 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
 {
     SNodeArray *active;
     SNodeArray *inactive;
-    int i, j, k, next;
+    int i, j, k, next, nextPlane;
 
     active = set->active;
     active->count = 3;
     inactive = set->inactive;
-    for (i = 0; i < g_scissorPlane.count; i++) {
+    for (i = 0; i < g_scissorPlane.count; i = nextPlane) {
         SPlane *plane = &g_scissorPlane.planes[i];
         float sign = 1.0f;
         int mask, axis;
 
         if (plane->direction & 0x10)
             sign = -1.0f;
+        nextPlane = i + 1;
         mask = plane->mask;
         axis = plane->direction & 0xf;
         for (j = 0; j < active->count; j = next) {
