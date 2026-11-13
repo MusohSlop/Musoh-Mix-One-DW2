@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a",
   "--language",
@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 246,
- "blocker": "register numbering (s3/s4 a/b swap, case-2 ExchangeModel temps), case-3 model loop temps; jump table data follows code layout"
+ "score": 210,
+ "blocker": "register numbering (s3/s4 a/b swap, case-2 ExchangeModel temps), case-3 model loop temps; jump table data follows code layout | (big3f) profile --compiler-version 2.9-ee-990721-divnop: 210"
 }

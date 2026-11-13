@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a",
+  "2.9-ee-991111-01-swap",
   "--language",
   "c++",
   "--flag=-fno-exceptions"
@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 291,
- "blocker": "loops 1-2 nearly exact; loop 3 packet givs: original spills pkt+12 giv (frame slot 11312) where ours keeps it in s8; div.s lacks nop;nop (divnop profile fixes it but loses the spill layout, 384); alpha clamp movz vs movn"
+ "score": 285,
+ "blocker": "loops 1-2 nearly exact; loop 3 packet givs: original spills pkt+12 giv (frame slot 11312) where ours keeps it in s8; div.s lacks nop;nop (divnop profile fixes it but loses the spill layout, 384); alpha clamp movz vs movn | (big3f) profile --assembler-version 2.9-ee-991111-01-swap: 285"
 }
