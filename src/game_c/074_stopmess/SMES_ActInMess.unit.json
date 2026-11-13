@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 106,
- "blocker": "one w temp reused for t*80, t*4, t*8, (32-T)*64 (orig shares t8); orig keeps block-local t copies in a0 (gcse-style copies) where cse propagates ours"
+ "score": 79,
+ "blocker": "second block (Timer 8..24): store order/regalloc of the Line/Base stores; blocks 1 and 3 byte-exact"
 }

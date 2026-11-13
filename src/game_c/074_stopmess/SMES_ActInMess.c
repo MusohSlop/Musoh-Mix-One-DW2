@@ -10,8 +10,8 @@ void SMES_ActInMess(void)
 
     if (SMES_Timer >= 0 && SMES_Timer <= 8) {
         t = SMES_Timer;
-        a = t * 16;
         w = t * 80;
+        a = t * 16;
         SMES_LineXY[1] = 223;
         SMES_LineCol[1] = 255;
         SMES_LineXY[0] = 320 - w / 2;
