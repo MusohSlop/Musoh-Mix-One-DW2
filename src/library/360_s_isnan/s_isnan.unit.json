@@ -5,7 +5,8 @@
   "--assembler-version",
   "2.9-ee-991111a",
   "--small-data",
-  "0"
+  "0",
+  "--flag=-fno-builtin"
  ],
  "check": [
   "--relocate"
