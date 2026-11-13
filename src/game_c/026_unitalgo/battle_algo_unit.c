@@ -106,7 +106,7 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
    u->flags|=0x80;shift_move_90_same_dir(u);
    if(!u->timer){
     if(u->weapon<5){u->timer=0;u->flags&=0xfd;}
-    else{int random;u->flags|=2;random=rand();u->timer=(random%40+(10-u->skill)*15)/(special+1);}
+    else{int random;u->flags|=2;random=rand();u->timer=((10-u->skill)*15+random%40)/(special+1);}
    }
   }
   return;
