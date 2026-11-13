@@ -186,8 +186,34 @@ static __inline__ long stage_bbox_clip2(void)
 }
 
 /* Classify a box from its CLIP flags against both matrices: 0 = outside, 1 = draw,
-   2 = draw with scissoring (unless attr bit 0x1000 forbids it). */
+   2 = draw with scissoring (unless attr bit 0x1000 forbids it). One scissor assignment per
+   condition, as in the exact set_drawing_mode (out-of-line copy of this classification). */
 static __inline__ int stage_bbox_type(long clip1, long clip2, unsigned int attr)
+{
+    int type = 0;
+
+    if ((clip1 | 0xffffbefbefbefbefL) != -1 && (clip1 | 0xffff7df7df7df7dfL) != -1 &&
+        (clip1 | 0xfffffbefbefbefbeL) != -1 && (clip1 | 0xfffff7df7df7df7dL) != -1 &&
+        (clip1 | 0xffffefbefbefbefbL) != -1 && (clip1 | 0xffffdf7df7df7df7L) != -1) {
+        if ((clip1 & 0x820820820820L) && clip2)
+            type = (attr & 0x1000) ? 1 : 2;
+        else if ((clip1 & 0x041041041041L) && (clip2 & 0x041041041041L))
+            type = (attr & 0x1000) ? 1 : 2;
+        else if ((clip1 & 0x082082082082L) && (clip2 & 0x082082082082L))
+            type = (attr & 0x1000) ? 1 : 2;
+        else if ((clip1 & 0x104104104104L) && (clip2 & 0x104104104104L))
+            type = (attr & 0x1000) ? 1 : 2;
+        else if ((clip1 & 0x208208208208L) && (clip2 & 0x208208208208L))
+            type = (attr & 0x1000) ? 1 : 2;
+        else
+            type = 1;
+    }
+    return type;
+}
+
+/* Same classification written with one || chain and a single scissor assignment
+   (general_object_clip2 scores 30 with it, 41 with the per-condition form above). */
+static __inline__ int stage_bbox_type_or(long clip1, long clip2, unsigned int attr)
 {
     int type = 0;
 

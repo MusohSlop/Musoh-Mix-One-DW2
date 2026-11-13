@@ -15,7 +15,7 @@
   "0x253468"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 18,
- "note": "wave5/g7b: global-alloc order: original mode(a3) > -1 const(t0) > code2(t1); ours -1(0.41) > code2(0.27) > mode(0.25); per-branch returns / else mode=0 change the code | wave6/big7c: mode=1 default + if(!(flags&0x1000)) mode=2 form: 39."
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g7b: global-alloc order: original mode(a3) > -1 const(t0) > code2(t1); ours -1(0.41) > code2(0.27) > mode(0.25); per-branch returns / else mode=0 change the code | wave6/big7c: mode=1 default + if(!(flags&0x1000)) mode=2 form: 39. | wave6/big7d: exact. Each of the five scissor conditions gets its own `mode = (flags & 0x1000) ? 1 : 2;` (else-if chain; jump.c cross-jumps the copies), which raises mode's reference count so global-alloc takes it first (a3), then -1 (t0), code2 (t1). Found by the permuter (duplicated ternary), reduced to the else-if form."
 }

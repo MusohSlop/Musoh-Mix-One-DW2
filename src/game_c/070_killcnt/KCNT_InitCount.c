@@ -31,17 +31,15 @@ void KCNT_InitCount(void)
     for (i = 0; i < 2; i++) {
         p = &KCntPkt[i];
         GSPRM_InitVif1Code(p, 299);
-        s = p->sprite;
-        t = KCntTexInfo;
         for (j = 0; j < 23; j++) {
+            s = &p->sprite[j];
+            t = &KCntTexInfo[j];
             GSPRM_InitSprtPacket(s, texture_word(t->palette), t, 65535);
             if (j >= 3 && j < 19) {
                 s->data[6] = 0x8000000044ULL;
             } else if (j >= 19 && j < 23) {
                 s->data[6] = 0x8000000048ULL;
             }
-            s++;
-            t++;
         }
     }
 }

@@ -15,6 +15,7 @@
   "0x2befc8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 73
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big7d: exact. Sprite and texture-info pointers formed per iteration from j (&p->sprite[j], &KCntTexInfo[j]) instead of pointer increments: loop.c then hoists the full &KCntTexInfo into s8 and inits the reduced givs from it, and the j/t increments stay after the if chain (73 -> 0; t indexed only: 32)."
 }
