@@ -13,7 +13,8 @@ extern void *stgclear_unit;
 extern unsigned char gVif1Packet[];
 extern long pad_data, pad_tr;
 extern void stgclear0_init(void), stgclear1_init(void), stgclear2_init(void), stgclear3_init(void);
-extern void stgclear0_set(int), stgclear1_set(int), stgclear2_set(int), stgclear3_set(int);
+extern void stgclear0_set(int), stgclear1_set(int), stgclear2_set(int);
+extern void stgclear3_set(void);
 extern void stgclear0_draw(void), stgclear1_draw(void), stgclear2_draw(void), stgclear3_draw(void);
 extern void g_kPutsLoop(char *), g_kPutsLoopClear(void), KPutsVifTrans(void), kSndWrapFlush(int);
 extern void fade_start(int, int, int), wait_vsync(void);
@@ -35,7 +36,7 @@ extern void ClearDispUnitAll(void), free(void *), g_exit_font_moji(void *, int);
     case 0: stgclear0_set(1); stgclear0_draw(); break; \
     case 1: stgclear1_set(0); stgclear1_draw(); break; \
     case 2: stgclear2_set(0); stgclear2_draw(); break; \
-    case 3: stgclear3_set(0); stgclear3_draw(); break; \
+    case 3: stgclear3_set(); stgclear3_draw(); break; \
     }
 
 int StageClear(int mode)
@@ -62,10 +63,10 @@ int StageClear(int mode)
         break;
     case 3:
         stgclear3_init();
-        if (maindata.result != 6)
-            msg = (maindata.mode == 4) ? 6 : 5;
-        else
+        if (maindata.result == 6)
             msg = 7;
+        else
+            msg = (maindata.mode == 4) ? 6 : 5;
         break;
     }
     skip = 0;
@@ -102,11 +103,11 @@ int StageClear(int mode)
             stgclear2_draw();
             break;
         case 3:
-            stgclear3_set(1);
+            stgclear3_set();
             stgclear3_draw();
             break;
         case 4:
-            stgclear3_set(1);
+            stgclear3_set();
             stgclear3_draw();
             if (asked == 0) {
                 asked = 1;
@@ -116,7 +117,7 @@ int StageClear(int mode)
             InpYNVifTrans(BUF);
             break;
         case 5:
-            stgclear3_set(1);
+            stgclear3_set();
             stgclear3_draw();
             if (opened == 0) {
                 opened = 1;
@@ -130,7 +131,7 @@ int StageClear(int mode)
             InpYNVifTrans(BUF);
             break;
         case 6:
-            stgclear3_set(1);
+            stgclear3_set();
             stgclear3_draw();
             break;
         }

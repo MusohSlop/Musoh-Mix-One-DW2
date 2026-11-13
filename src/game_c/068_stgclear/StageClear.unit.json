@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 662,
- "blocker": "draw switch now a macro (inline was emitted out of line); remaining: msg ternary layout, pad_data re-read, stgclear3_set arg, regalloc"
+ "score": 628,
+ "blocker": "original re-loads pad_data/pad_tr at every test (ld per operand of && / ||; ours CSEs and merges andi 0x2008) - volatile-like, no async writer shown yet; also regalloc and loop entry layout"
 }
