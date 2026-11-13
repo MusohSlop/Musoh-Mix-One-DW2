@@ -4,14 +4,17 @@
    "section": ".rodata",
    "offset": 53792
   },
-  ".rodata.model2ftx": {
-   "section": ".rodata",
-   "offset": 54552
+  ".sdata": {
+   "section": ".sdata",
+   "offset": 4624
   }
  },
  "symbols": {
   "Trace__FPCce": {
    "address": "0x2d36b8"
+  },
+  "MODEL2FTX_TABLE": {
+   "address": "0x3b3e18"
   }
  }
 }
