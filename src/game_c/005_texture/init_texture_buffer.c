@@ -35,15 +35,18 @@ static __inline__ long calc(int format, unsigned short width, unsigned short hei
 
 static __inline__ long set_clut(unsigned short *sz, long adr, int psm, int w, int h)
 {
+    long size;
+
     sz[0] = w;
     sz[1] = h;
     get_buff_w(psm, &sz[0], &sz[1]);
+    size = calc(psm, sz[0], sz[1]);
     gulClutData[clut_buff_num].w = sz[0];
     gulClutData[clut_buff_num].h = sz[1];
     gulClutData[clut_buff_num].psm = psm;
     gulClutData[clut_buff_num].adr = adr;
     clut_buff_num++;
-    return adr + calc(psm, sz[0], sz[1]);
+    return adr + size;
 }
 
 static __inline__ long set_tex(unsigned short *sz, long adr, int psm, int w, int h)
