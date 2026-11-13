@@ -59,12 +59,13 @@ void stgclear2_set(int active) {
     cl2buf->values[0]=next;
     if(!more){cl2buf->values[0]=target;cl2buf->counter++;}
    }
+  refresh:
    refresh_result();
    break;
   case 3:case 11:cl2buf->counter=-1;break;
-  case 10:cl2buf->counter++;cl2buf->values[0]=cl2buf->total;refresh_result();break;
+  case 10:cl2buf->counter++;cl2buf->values[0]=cl2buf->total;goto refresh;
   }
-  stgclear2_set_gauge((((struct Scratchpad*)0x70000000)->activeFrame));
-  g_set_briefing_back(cl2buf->backs[(((struct Scratchpad*)0x70000000)->activeFrame)]);
+  stgclear2_set_gauge((*(volatile int *)0x70003ffc));
+  g_set_briefing_back(cl2buf->backs[(*(volatile int *)0x70003ffc)]);
  }
 }
