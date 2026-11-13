@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 55,
+ "score": 49,
  "note": "first draft (m2c + cleanup, 4 iterations): control flow matches; the original keeps i/count/id/number in stack slots and walks position/rotation through record+12/+24 pointers, so register allocation and the field-store order differ",
  "blocker": "w6/big5f: goto fail/done layout, separate failure ifs, pos/rot pointers; remaining: original keeps record->position pointer in s5 across NewCobject and spills number/subtype (ours spills id); i/count stack slots swapped"
 }
