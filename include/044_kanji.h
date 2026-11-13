@@ -42,7 +42,8 @@ typedef struct KanjiContext {
     int x;                      /* 0x12e2c */
     int y;                      /* 0x12e30 */
     int field_12e34;            /* 0x12e34 */
-    unsigned int loop_state;    /* 0x12e38 */
+    unsigned short loop_id;     /* 0x12e38: string id of the loop (0x100: none) */
+    unsigned short loop_mode;   /* 0x12e3a */
     unsigned int table_max;     /* 0x12e3c */
     struct {
         int used;

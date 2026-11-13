@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 468
+ "score": 386,
+ "blocker": "cleaned with KanjiContext/SpPacket layouts"
 }
