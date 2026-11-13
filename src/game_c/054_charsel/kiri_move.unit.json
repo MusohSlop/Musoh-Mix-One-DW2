@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 75,
- "blocker": "legacy C124: color/index temporaries allocation and ordering"
+ "score": 2,
+ "blocker": "legacy C124: color/index temporaries allocation and ordering",
+ "note": "wave5/g5: colour via SCE_GS_SET_RGBAQ at the store (75->2); left: sched of 'addiu s5,a3,1' (i+1) vs the inner-loop fogdata0 pointer init."
 }
