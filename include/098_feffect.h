@@ -20,7 +20,15 @@ public:
     void SetFlash();
     void SetFade(int type);
     void ClearFade();
+    unsigned int *SetZTestGSReg(unsigned int *pkt);
+    unsigned int *ResetZTestGSReg(unsigned int *pkt);
+    unsigned int *SetAlphaGSReg(unsigned int *pkt);
+    unsigned int *ResetAlphaGSReg(unsigned int *pkt);
+    unsigned int *SetFrameBuffGSReg(unsigned int *pkt);
+    unsigned int *ResetFrameBuffGSReg(unsigned int *pkt);
 };
+
+typedef unsigned long long u64;
 
 extern int _nHalfOffset;
 extern int _nActiveBuff;
