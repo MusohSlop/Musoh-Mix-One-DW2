@@ -45,12 +45,17 @@ extern void battle_algo_unit_range1_cavarly_attack(void *, Unit *, Unit *);
 #define PI_F 3.1415927410125732f
 #define PI2_F 6.2831854820251465f
 
+static __inline__ void SetDir(Unit *u, float s, float c)
+{
+    u->dx = fptosi(s * 127.0f);
+    u->dz = fptosi(c * 127.0f);
+}
+
 void battle_algo_unit_cavarly(void *group, Unit *u, void *obstacles, Unit *target)
 {
     float delta, wrapped, s, c, angle;
     Vec probe;
     Vec *tp;
-    B flags;
     int keep, mask;
 
     set_now_range(u);
@@ -61,9 +66,8 @@ void battle_algo_unit_cavarly(void *group, Unit *u, void *obstacles, Unit *targe
         if (delta <= -PI_F) wrapped = delta + PI2_F;
     }
     delta = wrapped;
-    flags = u->flags;
-    if (flags & 2) {
-        if (!u->timer) u->flags = flags & 0xfd;
+    if (u->flags & 2) {
+        if (!u->timer) u->flags &= 0xfd;
         else {
             int timer = u->timer - 8;
             u->timer = timer < 0 ? 0 : timer;
@@ -71,22 +75,22 @@ void battle_algo_unit_cavarly(void *group, Unit *u, void *obstacles, Unit *targe
         return;
     }
     if (u->motionId >= 128) {
-        if (flags & 4) {
+        if (u->flags & 4) {
             if (sdk_abs(delta) < 1.3962634801864624f) rotate_to_target_cavarly(u, &target->position);
             else {
                 u->dx = tmp_key_x;
                 u->dz = tmp_key_y;
                 ee_vu0_sincos(u->angle, &s, &c);
                 if (!u->dx && !u->dz) {
-                    u->dx = fptosi(s * 127.0f);
-                    u->dz = fptosi(c * 127.0f);
+                    SetDir(u, s, c);
                 }
                 mask = u->moveMode == 1 ? 46 : 30;
                 probe.x = u->position.x + s * 100.0f;
                 probe.y = u->position.y;
                 probe.z = u->position.z + c * 100.0f;
                 probe.w = u->position.w;
-                if (CollisionDetectUnitLine(&u->position, &probe, 0) & mask) {
+                mask &= CollisionDetectUnitLine(&u->position, &probe, 0);
+                if (mask) {
                     u->dx = 0;
                     u->dz = 0;
                 }
@@ -101,23 +105,22 @@ void battle_algo_unit_cavarly(void *group, Unit *u, void *obstacles, Unit *targe
         u->dz = tmp_key_y;
         ee_vu0_sincos(u->angle, &s, &c);
         if (!u->dx && !u->dz) {
-            u->dx = fptosi(s * 127.0f);
-            u->dz = fptosi(c * 127.0f);
+            SetDir(u, s, c);
         }
         mask = u->moveMode == 1 ? 46 : 30;
         probe.x = u->position.x + s * 100.0f;
         probe.y = u->position.y;
         probe.z = u->position.z + c * 100.0f;
         probe.w = u->position.w;
-        if (CollisionDetectUnitLine(&u->position, &probe, 0) & mask) {
+        mask &= CollisionDetectUnitLine(&u->position, &probe, 0);
+                if (mask) {
             u->dx = 0;
             keep = 0;
             u->dz = 0;
         }
         if (!keep) {
             ee_vu0_sincos(u->angle + PI_F, &s, &c);
-            u->dx = fptosi(s * 127.0f);
-            u->dz = fptosi(c * 127.0f);
+            SetDir(u, s, c);
         }
         return;
     }
