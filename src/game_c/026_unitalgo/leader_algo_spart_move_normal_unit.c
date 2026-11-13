@@ -1,0 +1,52 @@
+#include "ee_macros.h"
+#include "026_unitalgo.h"
+
+typedef struct { char pad[0x3e64]; int time; } LasmMain;
+extern LasmMain maindata;
+extern int check_field_cant_move(Group *, unsigned char *, int, int, unsigned char);
+
+void leader_algo_spart_move_normal_unit(Group *g, Unit *u, Units *units, int enemy)
+{
+    float target[4];
+    float center[2];
+    float dst[2];
+    unsigned char found;
+
+    target[0] = g->x;
+    target[2] = g->z;
+    dst[0] = g->x;
+    dst[1] = g->z;
+    if (get_move_target(g, dst, 1)) {
+        target[0] = g->ex;
+        target[2] = g->ez;
+        if (move_leader_to(u, target, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f))) {
+            if ((units->data[5] >> 4) == g->cell[0] && (units->data[5] & 0xf) == g->cell[1]) {
+                g->unknown = 1;
+                g->data[19] = 0;
+            }
+            if (maindata.time >= *(unsigned short *)(g->data + 24) * 60) {
+                if (!check_field_cant_move(g, g->base, 1, 0, g->health)) {
+                    int i, ok = 1;
+                    Unit *p;
+                    for (p = units->unit, i = 0; i < 9; i++, p++) {
+                        if (units->leader != i && !p->dead && p->stance) {
+                            ok = 0;
+                            break;
+                        }
+                    }
+                    if (ok) move_base(g, g->base, 1);
+                } else if (check_near_group_detour(g, enemy, &g->target, &found, 0, 9000000.0f) && found == 255) {
+                    g->mode = 1;
+                    u->mode = 1;
+                    u->enemy = group_info[enemy][g->target].unit_index;
+                }
+            }
+        }
+    } else {
+        move_base(g, g->cell, 1);
+    }
+    center[0] = u->pos[0];
+    center[1] = u->pos[2];
+    set_formation_target(units, center, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f),
+                         units->unit[0].kind == 2 || units->unit[0].kind == 3);
+}
