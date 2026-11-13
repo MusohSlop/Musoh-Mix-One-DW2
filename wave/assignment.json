@@ -1,0 +1,633 @@
+{
+ "wave": 3,
+ "agent": "c1",
+ "lever": "near-miss closing: nonmatching units of these files, lowest score first",
+ "tu_dirs": [
+  "016_comalgo",
+  "026_unitalgo",
+  "058_mobcon",
+  "059_evefunc",
+  "049_item",
+  "046_situmes",
+  "155_HorseObj",
+  "157_HumanObj"
+ ],
+ "units": [
+  {
+   "unit": "src/game_c/058_mobcon/NewBobjList",
+   "score": 1,
+   "functions": [
+    "0x29a630"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/kill_unit",
+   "score": 2,
+   "functions": [
+    "0x231d68"
+   ]
+  },
+  {
+   "unit": "src/game_c/058_mobcon/NewMobjList",
+   "score": 2,
+   "functions": [
+    "0x29a590"
+   ]
+  },
+  {
+   "unit": "src/game_c/058_mobcon/SetUpDownMobj",
+   "score": 2,
+   "functions": [
+    "0x29abb8"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_SetEventSuper",
+   "score": 2,
+   "functions": [
+    "0x29ec10"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_SetEventName",
+   "score": 2,
+   "functions": [
+    "0x29ee10"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/result_refrection",
+   "score": 2,
+   "functions": [
+    "0x21fdb8"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/init_player_for_algo",
+   "score": 2,
+   "functions": [
+    "0x21cbd0"
+   ]
+  },
+  {
+   "unit": "src/game_cpp/155_HorseObj/Update__9CHorseObj",
+   "score": 3,
+   "functions": [
+    "0x2ec338"
+   ]
+  },
+  {
+   "unit": "src/game_cpp/157_HumanObj/Update",
+   "score": 3,
+   "functions": [
+    "0x2ecb10"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/leader_algo_evacuate_unit",
+   "score": 4,
+   "functions": [
+    "0x238b00"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/base_field_calc",
+   "score": 4,
+   "functions": [
+    "0x219850"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/force_move_base",
+   "score": 4,
+   "functions": [
+    "0x21f6a0"
+   ]
+  },
+  {
+   "unit": "src/game_c/058_mobcon/LinkMobjList",
+   "score": 5,
+   "functions": [
+    "0x29aa08"
+   ]
+  },
+  {
+   "unit": "src/game_c/058_mobcon/LinkBobjList",
+   "score": 5,
+   "functions": [
+    "0x29b0d8"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/common_algo_battle2_unit",
+   "score": 7,
+   "functions": [
+    "0x238190"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/search_target_point",
+   "score": 10,
+   "functions": [
+    "0x2180e8"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_kill_group_3_4",
+   "score": 11,
+   "functions": [
+    "0x263970"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/check_start_battle",
+   "score": 11,
+   "functions": [
+    "0x2213a0"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/move_to_target_org",
+   "score": 12,
+   "functions": [
+    "0x233830"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/battle_algo_unit_range1_cavarly_attack",
+   "score": 12,
+   "functions": [
+    "0x235028"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/check_field_over_unit",
+   "score": 12,
+   "functions": [
+    "0x21a840"
+   ]
+  },
+  {
+   "unit": "src/game_c/049_item/DrawItem",
+   "score": 12,
+   "functions": [
+    "0x2865c0"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/check_jump_attack",
+   "score": 15,
+   "functions": [
+    "0x2349e8"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/rotate_to_target_cavarly",
+   "score": 16,
+   "functions": [
+    "0x233f50"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/rotate_direction_unit",
+   "score": 20,
+   "functions": [
+    "0x2322a0"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/_EventLightReflect",
+   "score": 21,
+   "functions": [
+    "0x29c228"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/check_wall",
+   "score": 29,
+   "functions": [
+    "0x217d50"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/check_influence",
+   "score": 32,
+   "functions": [
+    "0x21b7e8"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_ClearEventName",
+   "score": 34,
+   "functions": [
+    "0x29fa08"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/can_put_block",
+   "score": 35,
+   "functions": [
+    "0x219c00"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/get_opposite_player_base_point",
+   "score": 36,
+   "functions": [
+    "0x21a028"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/set_from_unit_block_check",
+   "score": 36,
+   "functions": [
+    "0x220178"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_EventSetElse",
+   "score": 37,
+   "functions": [
+    "0x29f918"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/common_algo_battle1_unit",
+   "score": 39,
+   "functions": [
+    "0x237cc0"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_EventFlagSwing",
+   "score": 41,
+   "functions": [
+    "0x29dfc0"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_SetEventNameDynamic",
+   "score": 48,
+   "functions": [
+    "0x29ef58"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/check_can_action",
+   "score": 50,
+   "functions": [
+    "0x2326f8"
+   ]
+  },
+  {
+   "unit": "src/game_c/058_mobcon/SetFragment",
+   "score": 50,
+   "functions": [
+    "0x29a868"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/change_map_info_status",
+   "score": 53,
+   "functions": [
+    "0x218ad0"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/get_locus_id",
+   "score": 54,
+   "functions": [
+    "0x21d098"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/set_from_unit_group",
+   "score": 61,
+   "functions": [
+    "0x220348"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_sekiheki_gi",
+   "score": 70,
+   "functions": [
+    "0x26f3e8"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/rotate_force",
+   "score": 72,
+   "functions": [
+    "0x232128"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/check_wall_and_breakable",
+   "score": 77,
+   "functions": [
+    "0x217ea0"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/check_obstacle_unit",
+   "score": 79,
+   "functions": [
+    "0x233600"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/set_situation_morale_dead",
+   "score": 85,
+   "functions": [
+    "0x265120"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/group_resurrection",
+   "score": 85,
+   "functions": [
+    "0x21b0b0"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/_EventMoveShipUnit",
+   "score": 87,
+   "functions": [
+    "0x29bd70"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/set_situation_kill_fifty",
+   "score": 95,
+   "functions": [
+    "0x2657f8"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_apear_army",
+   "score": 109,
+   "functions": [
+    "0x263ad8"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_chouhan_enemy",
+   "score": 110,
+   "functions": [
+    "0x26cd90"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/army_under_battle",
+   "score": 113,
+   "functions": [
+    "0x276190"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_SetEventSpecial",
+   "score": 120,
+   "functions": [
+    "0x29e500"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/calc_block_cnt",
+   "score": 127,
+   "functions": [
+    "0x21c6c0"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/_EventSetMeteor",
+   "score": 135,
+   "functions": [
+    "0x29caf0"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/check_contact_group",
+   "score": 141,
+   "functions": [
+    "0x21f0e0"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/get_move_target",
+   "score": 143,
+   "functions": [
+    "0x21ebb0"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/end_comalgo",
+   "score": 145,
+   "functions": [
+    "0x220c00"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/army_leader_dead_check_and_mes",
+   "score": 155,
+   "functions": [
+    "0x266288"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_EventInitCinemaScope",
+   "score": 170,
+   "functions": [
+    "0x29e900"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_EventSetCinemaScope",
+   "score": 174,
+   "functions": [
+    "0x29eae0"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/_EventCatapultExec",
+   "score": 175,
+   "functions": [
+    "0x29c420"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_gappi_gi",
+   "score": 189,
+   "functions": [
+    "0x270fa0"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/check_near_group_detour",
+   "score": 191,
+   "functions": [
+    "0x21baf0"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_EventRunArc",
+   "score": 192,
+   "functions": [
+    "0x29da40"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/set_player_num",
+   "score": 195,
+   "functions": [
+    "0x21ccf0"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/player_isolation_check_and_mes",
+   "score": 201,
+   "functions": [
+    "0x266600"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/default_data_revision",
+   "score": 227,
+   "functions": [
+    "0x21dd38"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_ClearEventData",
+   "score": 234,
+   "functions": [
+    "0x29d398"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/battle_algo_unit",
+   "score": 264,
+   "functions": [
+    "0x235998"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/g_EventShowShip",
+   "score": 289,
+   "functions": [
+    "0x29dcb8"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/get_next_field",
+   "score": 298,
+   "functions": [
+    "0x21ab30"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/close_io_field",
+   "score": 303,
+   "functions": [
+    "0x2179c8"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/get_shortest_root",
+   "score": 304,
+   "functions": [
+    "0x2192c0"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_sekiheki_go",
+   "score": 349,
+   "functions": [
+    "0x26df18"
+   ]
+  },
+  {
+   "unit": "src/game_c/059_evefunc/_EventMeteorAnim",
+   "score": 360,
+   "functions": [
+    "0x29cd78"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/move_comalgo",
+   "score": 390,
+   "functions": [
+    "0x220668"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_koukin_enemy",
+   "score": 436,
+   "functions": [
+    "0x267ae0"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/init_comalgo",
+   "score": 471,
+   "functions": [
+    "0x21e330"
+   ]
+  },
+  {
+   "unit": "src/game_c/026_unitalgo/check_near_unit",
+   "score": 494,
+   "functions": [
+    "0x233090"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_gojougen_gi",
+   "score": 516,
+   "functions": [
+    "0x275200"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_iryou_shoku",
+   "score": 534,
+   "functions": [
+    "0x272e40"
+   ]
+  },
+  {
+   "unit": "src/game_c/016_comalgo/get_target_unit",
+   "score": 565,
+   "functions": [
+    "0x218508"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_kanto_allies",
+   "score": 601,
+   "functions": [
+    "0x269748"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_gappi_go",
+   "score": 608,
+   "functions": [
+    "0x26fd58"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_gojougen_shoku",
+   "score": 622,
+   "functions": [
+    "0x274118"
+   ]
+  },
+  {
+   "unit": "src/game_c/046_situmes/scenario_kanto_enemy",
+   "score": 1241,
+   "functions": [
+    "0x26aa00"
+   ]
+  }
+ ]
+}
