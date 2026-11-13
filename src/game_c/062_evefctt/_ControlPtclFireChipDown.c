@@ -31,6 +31,7 @@ extern void sceVu0ScaleVector(float *, float *, float);
 
 void _ControlPtclFireChipDown(FireChipPtcl *ptcl)
 {
+    FireChipGroup *group;
     FireChip *chip;
     int i, j;
 
@@ -46,8 +47,9 @@ void _ControlPtclFireChipDown(FireChipPtcl *ptcl)
         ptcl->alpha = ptcl->alpha > 8 ? ptcl->alpha - 8 : 0;
     ptcl->life--;
     for (i = 0; i < ptcl->count; i++) {
+        group = &ptcl->group[i];
         for (j = 0; j < 4; j++) {
-            chip = &ptcl->group[i].chip[j];
+            chip = &group->chip[j];
             sceVu0ScaleVector(chip->velocity, chip->velocity, 0.95f);
             chip->velocity[1] += ptcl->gravity * 0.2f;
             chip->alpha = ptcl->alpha;

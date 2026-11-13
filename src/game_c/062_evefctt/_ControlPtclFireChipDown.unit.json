@@ -15,6 +15,7 @@
   "0x2b07d0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 15
+ "state": "exact",
+ "score": 0,
+ "note": "w6/big5g: struct source, group pointer per i, chip by index"
 }
