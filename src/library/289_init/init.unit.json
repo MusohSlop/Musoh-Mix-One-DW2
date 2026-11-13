@@ -1,0 +1,33 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/289_init/init.bindings.json",
+ "functions": [
+  "0x310020",
+  "0x310060",
+  "0x310030",
+  "0x310198",
+  "0x30ffb0",
+  "0x30fef0",
+  "0x30ff00",
+  "0x310930",
+  "0x310940",
+  "0x310898",
+  "0x310760",
+  "0x310910",
+  "0x3106a8",
+  "0x310920"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

@@ -54,9 +54,9 @@ int sceMpegCreate(sceMpeg *mp, u_char *work_area, int work_area_size)
     sys->cb[6].func = 0;
     sys->wbuf = _alalcAlloc(&sys->alalc, 1536, 8);
     sys->i48 = 0;
-    sys->ifc = 0;
-    sys->i100 = 0;
-    sys->i104 = 0;
+    sys->refBuf[0] = 0;
+    sys->refBuf[1] = 0;
+    sys->refBuf[2] = 0;
     sys->isPtsGap = 0;
     sys->ptsGap = 0;
     sys->l88 = 0;

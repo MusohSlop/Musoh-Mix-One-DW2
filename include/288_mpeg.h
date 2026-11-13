@@ -95,9 +95,7 @@ typedef struct _sceMpegSys {
     int padec;
     long ptm;           /* 0xf0 */
     int isPtm;          /* 0xf8 */
-    int ifc;            /* 0xfc */
-    int i100;           /* 0x100 */
-    int i104;           /* 0x104 */
+    u_char *refBuf[3];  /* 0xfc */
     _alalc alalc;       /* 0x108 */
 } _sceMpegSys;          /* 0x118 */
 
@@ -112,7 +110,8 @@ extern int _isOutputPicture;
 typedef struct _RefImage _RefImage;
 struct _RefImage {
     u_long128 *buf;     /* 0x00 */
-    int pad04[2];
+    int width;          /* 0x04 */
+    int height;         /* 0x08 */
     int mbw;            /* 0x0c */
     int mbh;            /* 0x10 */
     int pad14[5];
@@ -140,9 +139,9 @@ extern u_char *_alalcAlloc(_alalc *a, int size, int align);
 extern void _alalcInit(_alalc *a, u_char *top, int size);
 extern void _alalcSetDynamic(_alalc *a);
 extern int _dispatchMpegCallback(sceMpeg *mp, sceMpegCbData *cbdata);
-extern void _Error(const char *msg);
-extern void _Error1(const char *fmt, ...);
-extern int _lastFrame(int n);
+extern void _Error(char *msg);
+extern void _Error1(const char *fmt, int arg);
+extern void _lastFrame(int n);
 extern int _nextHeader(void);
 extern int _decodeOrSkipFrame(sceMpeg *mp, int count, int mode);
 extern int _decodeOrSkipField(sceMpeg *mp, int count, int mode);
