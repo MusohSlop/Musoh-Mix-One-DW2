@@ -1,0 +1,38 @@
+typedef unsigned long long u64;
+struct Message639 {int active,style,packet,animation[20];struct Message639 *next;};
+struct Vertex639 {u64 rgba,uv,xyz;};
+struct Payload639 {u64 texture,primitive;struct Vertex639 vertex[4];};
+struct Packet639 {char header[32];struct Payload639 payload;};
+struct List639 {int active;struct Message639 *head;};
+struct Option639 {char header[320];struct Packet639 packets[2][754];char gap[0x38eec-0x35180];struct List639 lists[173];struct Message639 pool[754];};
+struct Command639 {int count,id,type,y,width,height;unsigned short flags,special;};
+extern struct Option639 *ocp;
+extern struct {char prefix[0x1e1c];int unlocked,opening;}gstatus;
+extern void OCommandMsgSetPos(int,int,int,int,int),OCommandMsgSetPosMcps2(int,int,int,int,int,int);
+static __inline__ void Clone639(int frame,int source_id,int target_id,int first){
+ struct Message639 *source=ocp->lists[source_id].head;
+ struct Message639 *destination=&ocp->pool[first],*last=destination;
+ struct List639 *target=&ocp->lists[target_id];
+ target->head=destination;target->active=1;
+ for(;source;source=source->next,destination=destination->next){
+  struct Packet639 *base=ocp->packets[frame];
+  struct Packet639 *from=&base[source->packet],*to=&base[destination->packet];
+  last=destination;destination->next=destination+1;destination->active=1;destination->style=1;
+  *to=*from;
+ }
+ last->next=0;
+}
+static __inline__ void Shade639(struct Payload639*p,u64 color){p->vertex[0].rgba=color;p->vertex[1].rgba=color;p->vertex[2].rgba=color;p->vertex[3].rgba=color;}
+void OCommandKageMake(int frame,struct Command639 *command){
+ int width,height;struct Message639 *message;
+ Clone639(frame,command->id+97,96,96);
+ width=command->width;height=command->height;
+ if(!gstatus.opening&&command->id<9&&command->id>=7)height-=28;
+ if(!gstatus.unlocked&&command->id<32&&command->id>=29)height-=28;
+ OCommandMsgSetPos(frame,command->id+97,width-1,height-1,command->type);
+ OCommandMsgSetPosMcps2(frame,96,width+2,height+2,command->type,command->id+97==102);
+ for(message=ocp->lists[96].head;message;message=message->next){
+  struct Payload639 *payload=&ocp->packets[frame][message->packet].payload;
+  Shade639(payload,0x180101010ULL);
+ }
+}

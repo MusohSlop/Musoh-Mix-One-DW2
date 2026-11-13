@@ -1,0 +1,3 @@
+{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111"], "check": ["--relocate"], "bindings": null,
+ "functions": ["0x2614d0"], "tier": "exact", "state": "nonmatching", "score": 13,
+ "note": "regalloc: channel and offset swap s0/s1 (13 register-only words); otherwise identical. From legacy slot-C C70 with the rand term in its own local"}

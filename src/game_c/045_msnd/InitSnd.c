@@ -1,0 +1,45 @@
+typedef unsigned int U;
+typedef struct {int core;U mask;short left,right;int delay,feedback;short depthleft,depthright;} EffectAttr;
+typedef struct {U lsn,size;char name[16];unsigned char date[8];} FileInfo;
+typedef struct {char*name;U size,pad[2];} SoundFile;
+typedef union {char*name;U lsn;} MovieId;
+typedef struct {MovieId id;U size;} Movie;
+typedef struct {U pad[2];char*iop;U spu;} Bank;
+extern int g_fInitialized,g_fMonoral,g_fBgmEnable,g_fSeEnable,g_iBgmVolume,stageNo,selectPlayer;
+extern U g_seLocation,g_bgmLocation,uSndBatchCnt;
+extern char*pSeName,*pBgmName,*pIOPbuffer;
+extern U gBgmReq[4],snd_init_batch[];
+extern Movie sMovieInfo[17];extern Bank bankData[7];
+extern SoundFile msMenuHdFile[],msMenuBdFile[],msCommonHdFile[],msCommonBdFile[],msEnvHdFile[],msEnvBdFile[],msPlHdFile[],msPlBdFile[];
+extern int kesSndInit(int),kesSndHSynReserveVoice(int,int,U),koeiAdsInit(int),sceSifInitIopHeap(void),koeiAdsAlloc(int,int,int,int),koeiAdsDefChannel(int,int,int,int),kesSndHSynSetEffectAttr(int,EffectAttr*),kesSndSdProcBatch(int,void*,int),sceCdSearchFile(FileInfo*,char*),koeiAdsStop(int),koeiAdsSetVolume(int,int);
+extern char*sceSifAllocIopHeap(int);
+extern void kSndWrapSetMasterVolume(int),msSeAllOff(void),msSeSetVolume(int),set_movie_abortfunc(void*),set_movie_appfunc(void*),FlushSndReq(int);
+static __inline__ void NextBank(Bank*next,U spu,char* iop,U bytes,U header){next->spu=spu+bytes;next->iop=iop+header;}
+int InitSnd(int mode){
+ int result,i;EffectAttr attr;FileInfo file;
+ if(!g_fInitialized){
+  result=kesSndInit(0);if(result<0)return result;
+  kSndWrapSetMasterVolume(0);
+  result=kesSndHSynReserveVoice(1,0,0xc00000);if(result<0)return result;
+  result=koeiAdsInit(1);if(result<0)return result;
+  sceSifInitIopHeap();pIOPbuffer=sceSifAllocIopHeap(30000);if(!pIOPbuffer)return -1;
+  result=koeiAdsAlloc(1,0x5010,0x800,0x20);if(result<0)return result;
+  result=koeiAdsDefChannel(1,1,22,23);if(result<0)return result;
+  attr.core=0;attr.mask=0x103;attr.right=20000;attr.left=20000;attr.feedback=0;attr.delay=0;attr.depthright=0xfff;attr.depthleft=0xfff;
+  kesSndHSynSetEffectAttr(1,&attr);
+  attr.core=1;attr.mask=0x100;attr.right=0;attr.left=0;attr.depthright=0;attr.depthleft=0;
+  kesSndHSynSetEffectAttr(1,&attr);
+  kesSndSdProcBatch(1,snd_init_batch,11);
+  sceCdSearchFile(&file,pSeName);g_seLocation=file.lsn;
+  sceCdSearchFile(&file,pBgmName);g_bgmLocation=file.lsn;
+  for(i=0;i<17;i++){if(!sceCdSearchFile(&file,sMovieInfo[i].id.name))break;sMovieInfo[i].id.lsn=file.lsn;sMovieInfo[i].size=file.size;}
+  g_fInitialized=1;
+ }else{kSndWrapSetMasterVolume(0);uSndBatchCnt=0;gBgmReq[0]=0;koeiAdsStop(1);msSeAllOff();}
+ g_fMonoral=0;g_fBgmEnable=1;g_fSeEnable=1;g_iBgmVolume=0;
+ koeiAdsSetVolume(1,0);msSeSetVolume(0);
+ bankData[0].iop=pIOPbuffer+0x800;bankData[0].spu=0x26010;
+ if(mode==0){int j=0;for(i=2;i>=0;i--,j++){NextBank(&bankData[j+1],bankData[j].spu,bankData[j].iop,msMenuBdFile[j].size,msMenuHdFile[j].size);}}
+ else if(mode==1){bankData[1].iop=pIOPbuffer+0x1040;bankData[1].spu=0x4a530;}
+ else{int j;for(j=0;j<6;j++){U h,b;if(j<4){b=msCommonBdFile[j].size;h=msCommonHdFile[j].size;}else if(j==4){b=msEnvBdFile[stageNo].size;h=msEnvHdFile[stageNo].size;}else{b=msPlBdFile[selectPlayer].size;h=msPlHdFile[selectPlayer].size;}bankData[j+1].spu=bankData[j].spu+b;bankData[j+1].iop=bankData[j].iop+h;}}
+ set_movie_abortfunc(0);set_movie_appfunc(0);FlushSndReq(1);return 0;
+}

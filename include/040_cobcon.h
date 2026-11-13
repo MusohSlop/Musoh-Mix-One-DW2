@@ -5,11 +5,12 @@
 
 typedef struct __attribute__((aligned(16))) { float x, y, z, w; } Vector;
 typedef struct { Vector columns[4]; } Matrix;
+typedef float FVector[4] __attribute__((aligned(16)));   /* libvu0 sceVu0FVECTOR */
 
 typedef struct {
     Vector normal;              /* 0x00 */
     Vector *vertices;           /* 0x10 */
-    int count;                  /* 0x14 */
+    unsigned int count;         /* 0x14 */
     Vector *original;           /* 0x18 */
     int reserved;               /* 0x1c */
 } Polygon;                      /* 0x20 */
@@ -23,13 +24,85 @@ typedef struct {
     int more[2];
     Vector position;            /* 0x20 */
     Vector rotation;            /* 0x30 */
+    float minimum[4];           /* 0x40 bounding box */
+    float maximum[4];           /* 0x50 */
 } Object;
+
+typedef struct CobjGobj {
+    struct CobjGobj *prev;      /* 0x00 */
+    struct CobjGobj *next;      /* 0x04 */
+    unsigned char pad[4];
+    unsigned short id;          /* 0x0c */
+    unsigned char pad2[2];
+    unsigned char no;           /* 0x10 */
+    unsigned char pad3;
+    unsigned char connect[2];   /* 0x12 numbers of the connected objects */
+} CobjGobj;
+
+typedef struct Cobject {
+    struct Cobject *prev;       /* 0x00 */
+    struct Cobject *next;       /* 0x04 */
+    unsigned char pad[4];
+    CobjGobj *link;             /* 0x0c */
+    void *polygons;             /* 0x10 */
+    unsigned short count;       /* 0x14 */
+    unsigned short flags;       /* 0x16 */
+    unsigned short id;          /* 0x18 */
+    unsigned short state;       /* 0x1a */
+    unsigned char type;         /* 0x1c */
+    unsigned char kind;         /* 0x1d */
+    unsigned char subtype;      /* 0x1e */
+    unsigned char number;       /* 0x1f */
+    float position[4];          /* 0x20 */
+    float rotation[4];          /* 0x30 */
+    float minimum[4];           /* 0x40 */
+    float maximum[4];           /* 0x50 */
+} Cobject;                      /* 0x60 */
+
+typedef struct {
+    int sector;
+    int sectors;
+    int pad[2];
+} CobjFile;
+
+typedef struct {
+    short count;                /* 0x00 -> Cobject.count */
+    short id;                   /* 0x02 */
+    unsigned short flags;       /* 0x04 */
+    short pad;
+    unsigned char type, kind, number, subtype;  /* 0x08 */
+    float position[3];          /* 0x0c */
+    float rotation[3];          /* 0x18 */
+} CobjRecord;                   /* 0x24, followed by the polygon data */
+
+typedef struct CobjMobj {
+    unsigned char pad[0x44];
+    struct CobjMobj *next;      /* 0x44 */
+    Cobject *cobj[3];           /* 0x48 [0] owner, [1..2] connected objects */
+    unsigned char number;       /* 0x54 */
+    unsigned char kind;         /* 0x55 */
+} CobjMobj;
+
+extern Cobject *pCobjHead, *pCobjTail;
+extern CobjFile cobjFile[];
+extern unsigned char *pCobjHeap, *pCobjHeapHead;
+extern void *sec_read(int, int);
+extern void *malloc(unsigned int);
+extern void free(void *);
+extern Cobject *NewCobject(int);
+extern void FreeAllCobject(void);
+extern void *SetCobjPoly(Cobject *, void *);
+extern void SetCobj2Others(Cobject *);
+extern void SetCobj2MobjConnect(void);
+extern CobjMobj *pMobjHead;
 
 extern void sceVu0TransMatrix(Matrix *, const Matrix *, const Vector *);
 extern void sceVu0ApplyMatrix(Vector *, const Matrix *, const Vector *);
 extern void sceVu0OuterProduct(Vector *, const Vector *, const Vector *);
 extern void sceVu0Normalize(Vector *, const Vector *);
 extern void *memcpy(void *, const void *, unsigned int);
-extern void SetBoundingBox(Object *, int);
+extern int SetBoundingBox(Object *, int);
+extern int SetCobjList(Object *, int, int);
+extern int fptosi(float);
 
 #endif

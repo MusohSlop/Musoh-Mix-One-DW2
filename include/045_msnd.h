@@ -15,8 +15,20 @@ extern int g_fSeEnable;
 extern U32 uSndBatchCnt;
 extern U32 uSndBatchBuf[];
 
+extern int msSeIdTable[3];
+
+extern void kesSndHSynChNoteOff(int, int, int, unsigned char);
+extern void kesSndHSynAllSoundOff(int, int);
 extern void sceVu0ApplyMatrix(SndVector *, float (*)[4], const SndVector *);
 extern U32 fptoui(float);
 extern int kesSndProcessBatch(int, U32, void *);
+
+
+static __inline__ void QueueSound(U32 word)
+{
+    if (uSndBatchCnt >= 127)
+        kesSndProcessBatch(1, uSndBatchCnt, uSndBatchBuf);
+    uSndBatchBuf[uSndBatchCnt++] = word;
+}
 
 #endif

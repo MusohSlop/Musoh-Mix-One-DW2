@@ -3,12 +3,6 @@
 
 #define PI 3.1415927410125732f
 
-static __inline__ void QueueSound(U32 word)
-{
-    if (uSndBatchCnt >= 127) kesSndProcessBatch(1, uSndBatchCnt, uSndBatchBuf);
-    uSndBatchBuf[uSndBatchCnt++] = word;
-}
-
 static __inline__ U32 ProgramWord(U32 id, Byte volume, Byte pan)
 {
     U32 program = (id << 14) | pan;

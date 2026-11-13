@@ -1,0 +1,96 @@
+typedef unsigned long long u64;
+typedef struct Message {int active,style,packet,animation[20];struct Message*next;} Message;
+typedef struct List {int flags;Message*head;} List;
+typedef struct Vertex {u64 rgba,uv;unsigned short x,y;int z;} Vertex;
+typedef struct Graphic {u64 tag,mode;Vertex v[4];} Graphic;
+typedef struct Packet {char header[32];Graphic graphic;} Packet;
+typedef struct Option {char header[0x140];Packet packet[2][754];char gap[0x3c30];int bgm,text;char gap1[0x134];List list[173];Message pool[754];} Option;
+typedef struct Command {int unused,id,arg,y,xpos,ypos;unsigned short type,special;} Command;
+typedef struct Menu {Command title;Command row[8][8];} Menu;
+typedef struct Image {int type,blend,unused,x,y,w,h,tail[4];} Image;
+extern Option*ocp;
+extern Menu ost[8];extern Image oid[96];extern char bgmtest_title[19][23];
+extern struct {int value[8][8];char pad[0x1e1c-256];int unlocked,opening;} gstatus;
+extern int gScreenX,gScreenY,gResV_div;
+extern void OCommandMsgSetPos(int,int,int,int,int),OCommandKageMake(int,Command*),OBGMTestKPutsEria(int);
+extern int KPuts(const char*);
+static __inline__ void Enable(int id,int enabled){
+ if(id>=173)return;
+ if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}
+ if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}
+ ocp->list[id].flags=enabled;
+}
+static __inline__ void Mode(int frame,int id,int on){
+ Message*m;Option*base;if(id>=173)return;m=ocp->list[id].head;base=ocp;
+ if(m){Packet*array=base->packet[frame];do{Packet*p=&array[m->packet];p->graphic.mode=on?796:860;m=m->next;}while(m);}
+}
+static __inline__ void Color(Graphic*p,u64 alpha){
+ u64 a=p->v[0].rgba,b=p->v[1].rgba,c=p->v[2].rgba,d=p->v[3].rgba;
+ a=(a&0xffffffff00ffffffULL)|(alpha<<24);b=(b&0xffffffff00ffffffULL)|(alpha<<24);
+ c=(c&0xffffffff00ffffffULL)|(alpha<<24);d=(d&0xffffffff00ffffffULL)|(alpha<<24);
+ p->v[3].rgba=d;p->v[0].rgba=a;p->v[1].rgba=b;p->v[2].rgba=c;
+}
+static __inline__ void Alpha(int frame,int id,u64 alpha){
+ Message*m;Option*base;if(id>=173)return;m=ocp->list[id].head;base=ocp;
+ if(m){Packet*array=base->packet[frame];do{Graphic*p=&array[m->packet].graphic;Color(p,alpha);m=m->next;}while(m);}
+}
+static __inline__ int Value(int menu,unsigned int row,Command*command){
+ unsigned int type;int valid=0;if(menu>=8||row>=8)return 0;
+ type=command->type;if(type<5)valid=type>=2;
+ if(valid)return gstatus.value[menu][row];return 0;
+}
+static __inline__ void ImageEnable(int id,int on){if(id<96)ocp->list[id].flags=on;}
+static __inline__ void ImagePos(int frame,int id,int x,int y,int w,int h){
+ Graphic*p;int x0,y0,x1,y1;if(id>=96)return;
+ p=&ocp->packet[frame][ocp->list[id].head->packet].graphic;
+ x0=(x+gScreenX)<<4;y0=(y/gResV_div+gScreenY)<<4;
+ x1=(x+gScreenX+w)<<4;y1=(y/gResV_div+gScreenY+h/gResV_div)<<4;
+ p->v[1].y=y0;p->v[2].x=x0;p->v[3].x=x1;p->v[3].y=y1;p->v[3].z=0;
+ p->v[0].x=x0;p->v[0].y=y0;p->v[0].z=0;p->v[1].x=x1;p->v[1].z=0;p->v[2].y=y1;p->v[2].z=0;
+}
+static __inline__ void ImageMode(int frame,int id,unsigned int blend){
+ int index;if(id>=96)return;index=ocp->list[id].head->packet;
+ ocp->packet[frame][index].graphic.mode=((u64)oid[index].type<<4)|512|((u64)blend<<6)|12|256;
+}
+static __inline__ void ImageAlpha(int frame,int id,u64 alpha){if(id<96)Color(&ocp->packet[frame][ocp->list[id].head->packet].graphic,alpha);}
+static __inline__ void ClearShadow(void){
+ int n;Message*m;ocp->list[96].head=0;ocp->list[96].flags=0;m=&ocp->pool[96];
+ for(n=17;n>=0;n--,m++){m->active=0;m->style=0;m->next=0;}
+}
+void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
+ Menu*table;Command*command,*first;unsigned int row,sub;int x,y,value,id;
+ if(menu>=8)return;
+ table=&ost[menu];command=&table->title;
+ Enable(command->id+97,on);OCommandMsgSetPos(frame,command->id+97,command->xpos,command->ypos,command->arg);
+ first=&table->row[0][0];
+ Mode(frame,command->id+97,on);Alpha(frame,command->id+97,on?128:0);
+ command=first;
+ for(row=0;row<8&&command->id!=76;row++,command=&table->row[row][0]){
+  Enable(command->id+97,on);x=command->xpos;y=command->ypos;
+  if(!gstatus.opening&&menu==0&&row>=6){if(row==6)continue;y-=28;}
+  if(!gstatus.unlocked&&menu==3&&row>=3){if(row==3)continue;y-=28;}
+  if(row==selected)OCommandMsgSetPos(frame,command->id+97,x-1,y-1,command->arg);
+  else OCommandMsgSetPos(frame,command->id+97,x,y,command->arg);
+  Mode(frame,command->id+97,on);Alpha(frame,command->id+97,on?128:0);
+  value=Value(menu,row,command);
+  for(sub=0;sub<7;sub++){
+   Command*c=&table->row[row][sub+1];x=c->xpos;y=c->ypos;
+   if(!gstatus.opening&&menu==0&&row>=6)y-=28;
+   if(!gstatus.unlocked&&menu==3&&row>=3)y-=28;
+   switch(c->type){
+   case 1:
+    Enable(c->id+97,on?(value==sub):0);OCommandMsgSetPos(frame,c->id+97,x,y,c->arg);
+    Mode(frame,c->id+97,on);Alpha(frame,c->id+97,on?128:0);break;
+   case 5:case 9:
+    id=c->type+4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,value*8+1,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
+   case 10:
+    if(on){if(ocp->bgm!=gstatus.value[3][3]&&(unsigned int)gstatus.value[3][3]<19){
+     OBGMTestKPutsEria(2);OBGMTestKPutsEria(0);ocp->text=KPuts(bgmtest_title[gstatus.value[3][3]]);ocp->bgm=gstatus.value[3][3];OBGMTestKPutsEria(1);
+    }}else OBGMTestKPutsEria(2);
+   case 2:case 3:case 4:case 6:case 7:case 8:
+    id=c->type+4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,oid[id].w,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
+   }
+  }
+ }
+ if(shadow){if(on)OCommandKageMake(frame,&table->row[selected][0]);else ClearShadow();}
+}
