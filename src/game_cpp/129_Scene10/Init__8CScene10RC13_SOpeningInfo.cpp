@@ -144,9 +144,9 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
   if(n){
    Pot*p=GetPotPosition__2SRv();CMatrix m;
    Unit__7CMatrix(&m);RotateX__7CMatrixf(&m,g_fPI);RotateY__7CMatrixf(&m,GetPotRotate__2SRv());
-   for(i=0;i<n;i++,p++){
+   for(i=0;i<n;i++){
     float v[4] __attribute__((aligned(16)));memset(v,0,16);
-    v[3]=1.0f;v[0]=p->pos[0];v[1]=p->pos[1];v[2]=p->pos[2];
+    v[3]=1.0f;v[0]=p[i].pos[0];v[1]=p[i].pos[1];v[2]=p[i].pos[2];
     sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;
     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);
    }
