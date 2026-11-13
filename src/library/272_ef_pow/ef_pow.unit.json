@@ -1,7 +1,7 @@
 {
  "compile": [
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a",
   "--small-data",
@@ -15,8 +15,8 @@
  "functions": [
   "0x30b798"
  ],
- "tier": "exact-macro",
+ "tier": "exact",
  "state": "nonmatching",
- "score": 10,
- "blocker": "mixed profile: 990721+ee_div_s misses one dead mfc1 a0 (t1) before the last divide that 991111-01 native reproduces; 991111-01 instead differs in GCSE of (hx>>31) (score 18 with -fno-gcse, 92 with gcse)"
+ "score": 8,
+ "blocker": "divnop + native '/': only diff is one dead `mfc1 a0,$f0` (t1, allocated to a0) before the last divide; in 991111-01 the reload copy-back survives flow2 so the copy stays, 990721 reload_cse kills it and flow2 drops it. Compiler-pass difference, no source lever found"
 }

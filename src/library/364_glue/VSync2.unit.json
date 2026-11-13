@@ -3,9 +3,9 @@
   "--small-data",
   "0",
   "--compiler-version",
-  "2.9-ee-991111",
+  "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,6 @@
   "0x3252a8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 17,
- "blocker": "GS_CSR address folded into lui/offset by ours; original keeps it in v1"
+ "state": "exact",
+ "score": 0
 }
