@@ -945,6 +945,40 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
         "lqc2 vf5, 0(%1)\n\tlqc2 vf6, 16(%1)\n\tlqc2 vf7, 32(%1)\n\tlqc2 vf8, 48(%1)" \
         : : "r"(m1), "r"(m2) : "memory")
 
+/* EE_VU0_XZ_BOUNDS5(out, p0, p1, p2, p3, p4) (statement macro): x/z bounding rectangle of five
+   points (stage_clip_and_draw: the four far-plane corners and the camera position).
+   out = (max x, min z, max z, min x): x/z of out are the max over p0..p4, y/w are taken from the
+   min vector by VMR32.yw. Bases are compiler-allocated "r" operands (sp, a0, v1, v0, s1 and out
+   a1 in the original; out is the last operand because its address is formed last, 0x252b04).
+   Models: lqc2 vf1,0(p0) ; lqc2 vf2,0(p1) ; lqc2 vf3,0(p2) ; lqc2 vf4,0(p3) ; lqc2 vf5,0(p4) ;
+           vmax.xz vf6,vf1,vf2 ; vmax.xz vf6,vf6,vf3 ; vmax.xz vf6,vf6,vf4 ; vmax.xz vf6,vf6,vf5 ;
+           vmini.xz vf7,vf1,vf2 ; vmini.xz vf7,vf7,vf3 ; vmini.xz vf7,vf7,vf4 ;
+           vmini.xz vf7,vf7,vf5 ; vmr32.yw vf6,vf7 ; sqc2 vf6,0(out)
+   Evidence: 1 occurrence (stage_clip_and_draw 0x252b08-0x252b44); `vmax.xz`, `vmini.xz` and
+   `vmr32.yw` occur nowhere else in .text.
+   Proved by: stage_clip_and_draw 0x2529e0 (byte-identical, wave 6 big7c). */
+#define EE_VU0_XZ_BOUNDS5(out, p0, p1, p2, p3, p4) \
+    __asm__ volatile( \
+        "lqc2 vf1, 0(%0)\n\tlqc2 vf2, 0(%1)\n\tlqc2 vf3, 0(%2)\n\tlqc2 vf4, 0(%3)\n\tlqc2 vf5, 0(%4)\n\t" \
+        "vmax.xz vf6, vf1, vf2\n\tvmax.xz vf6, vf6, vf3\n\tvmax.xz vf6, vf6, vf4\n\tvmax.xz vf6, vf6, vf5\n\t" \
+        "vmini.xz vf7, vf1, vf2\n\tvmini.xz vf7, vf7, vf3\n\tvmini.xz vf7, vf7, vf4\n\tvmini.xz vf7, vf7, vf5\n\t" \
+        "vmr32.yw vf6, vf7\n\tsqc2 vf6, 0(%5)" \
+        : : "r"(p0), "r"(p1), "r"(p2), "r"(p3), "r"(p4), "r"(out) : "memory")
+
+/* EE_VU0_SCALE_CLAMP_FTOI0(out, in, k) (statement macro): out = ftoi0(clamp(in * k.x, 0, k.y))
+   on all four fields (stage_clip_and_draw: world bounds to draw-cell indices); out is an int[4].
+   Bases are compiler-allocated "r" operands (in a1, k v0, out v1 in the original).
+   Models: lqc2 vf1,0(in) ; lqc2 vf2,0(k) ; vmulx.xyzw vf1,vf1,vf2x ; vmaxx.xyzw vf1,vf1,vf0x ;
+           vminiy.xyzw vf1,vf1,vf2y ; vftoi0.xyzw vf1,vf1 ; sqc2 vf1,0(out)
+   Evidence: 1 occurrence (stage_clip_and_draw 0x252b60-0x252b7c); `vminiy.xyzw` occurs nowhere
+   else in .text.
+   Proved by: stage_clip_and_draw 0x2529e0 (byte-identical, wave 6 big7c). */
+#define EE_VU0_SCALE_CLAMP_FTOI0(out, in, k) \
+    __asm__ volatile( \
+        "lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\tvmulx.xyzw vf1, vf1, vf2x\n\tvmaxx.xyzw vf1, vf1, vf0x\n\t" \
+        "vminiy.xyzw vf1, vf1, vf2y\n\tvftoi0.xyzw vf1, vf1\n\tsqc2 vf1, 0(%0)" \
+        : : "r"(out), "r"(in), "r"(k) : "memory")
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -1100,6 +1134,8 @@ void ee_probe_vcallmsr_vi27(void) { EE_VCALLMSR_VI27(); }
 void ee_probe_sqc2_vf0_vf31(void *p) { EE_SQC2_VF0_VF31(p); }
 unsigned int ee_probe_cfc2_vi_poll(void) { unsigned int v; EE_CFC2_VI_POLL(v, 29); return v; }
 void ee_probe_vu0_load_wc_matrices_stmt(const void *a, const void *b) { EE_VU0_LOAD_WC_MATRICES(a, b); }
+void ee_probe_vu0_xz_bounds5(void *o, const void *a, const void *b, const void *c, const void *d, const void *e) { EE_VU0_XZ_BOUNDS5(o, a, b, c, d, e); }
+void ee_probe_vu0_scale_clamp_ftoi0(void *o, const void *i, const void *k) { EE_VU0_SCALE_CLAMP_FTOI0(o, i, k); }
 void ee_probe_vu0_normal_pipe_init(void) { EE_VU0_NORMAL_PIPE_INIT(); }
 void ee_probe_vu0_normal_pipe_step(void *o, const void *a, const void *b, const void *c, const void *d) { EE_VU0_NORMAL_PIPE_STEP(o, a, b, c, d); }
 void ee_probe_vu0_normal_pipe_drain(void *o) { EE_VU0_NORMAL_PIPE_DRAIN(o); }

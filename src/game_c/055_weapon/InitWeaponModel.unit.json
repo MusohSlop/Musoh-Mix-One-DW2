@@ -15,7 +15,7 @@
   "0x298120"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 59,
- "note": "wave6/big7b: profile shortloop (--compiler-version 2.9-ee-990721-shortloop --assembler-version 2.9-ee-991111a)."
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big7c: exact on 2.9-ee-990721-shortloop. Index loops (i = 0..MAX-1, loop.c reverses them to the down-counting s1 and reduces &weapon_mdl_sec[i].count to a pointer giv) plus a model pointer for the data chain (model[-1].data, offsets -24/8) and the init loop."
 }

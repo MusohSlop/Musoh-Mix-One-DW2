@@ -15,7 +15,7 @@
   "0x2529e0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 436,
- "note": "wave6/big7b draft (990721-divnop, native / in the inlined calc_wview_clip_corner). Score 436 with the two VU0 blocks in plain C; with the requested statement macros (xz-bounds 0x252b08: 5 lqc2, 4 vmax.xz, 4 vmini.xz, vmr32.yw, sqc2; scale/clamp/ftoi 0x252b60: 2 lqc2, vmulx, vmaxx vf0x, vminiy, vftoi0, sqc2) both blocks were byte-identical and the unit scored 85 (91 with 990721 + ee_div_s); they were left out of ee_macros.h because no unit using them is exact yet. Remaining at 85 (divnop fixed the divide schedule): Draw_cell[2]/[3] load order, and callee-saved pressure: the original keeps a loop-preheader copy of &Draw_cell (move s0,s3) and so rematerialises hi(GsWCMATRIX2) (lui) where ours keeps it in s8"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big7c: exact with EE_VU0_XZ_BOUNDS5 / EE_VU0_SCALE_CLAMP_FTOI0 (ee_macros.h) on 2.9-ee-990721-divnop. Keys: Draw_cell stores and divides in natural index order; base = Stg_basep then base += Draw_cell[0] + z*161 (base pseudo set twice: ties the Stg_basep load to s1 and drops its priority below the loop-hoisted &Draw_cell copy, giving the preheader move s0,s3 and the re-created hi(GsWCMATRIX2)); z0/z1 declared before x0/x1 (equal-priority tie broken by pseudo number)."
 }
