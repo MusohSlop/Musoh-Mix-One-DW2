@@ -13,11 +13,11 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/182_TextureManager/AddTextureFromDIB.bindings.json",
  "functions": [
   "0x2f9388"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 835
+ "score": 813
 }
