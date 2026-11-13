@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 3,
- "blocker": "w6/big5g: clean source; rand()%2 quotient temp gets s1 (side) where the original reuses v1"
+ "blocker": "w6/big5g: side = rand() % 2 expands its quotient into side (s1); the original's fresh quotient (v1) comes from side = rand(); side %= 2, which matches the mod but adds one insn to the j loop (129 > 128 = loop.c threshold*savings*lifetime), so the 1.0f invariant is no longer hoisted first; a source with one insn less in the j loop is needed"
 }
