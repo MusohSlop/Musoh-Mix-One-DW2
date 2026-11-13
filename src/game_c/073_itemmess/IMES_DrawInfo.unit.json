@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1005,
+ "score": 925,
  "blocker": "draft: FP register allocation (f20-f25 live across calls in original), vertex/texture store scheduling"
 }

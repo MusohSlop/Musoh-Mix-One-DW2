@@ -34,7 +34,8 @@ void IMES_DrawInfo(void)
  float w[2];
  int col[2];
  FVec v;
- float sx,sy,q,f,hw,x1,x2,rx,ry;
+ float ofs[2];
+ float q,f,hw,x1,x2,rx,ry;
  int i,j,t;
  ImesInfo *m;
  ImesPkt *pkt;
@@ -53,8 +54,8 @@ void IMES_DrawInfo(void)
   pkt=&IMES_InfoPkt[FRAME][i];
   if(m->active==0)continue;
   t=m->timer;
-  if(t>64)sx=(96-t)*2;else sx=64.0f;
-  if(t>56)sy=(88-t)*2;else sy=64.0f;
+  if(t>64)ofs[0]=(96-t)*2;else ofs[0]=64.0f;
+  if(t>56)ofs[1]=(88-t)*2;else ofs[1]=64.0f;
   if(t<16){col[0]=t*8;col[1]=t*8;}
   else if(t<89){col[1]=128;col[0]=128;}
   else{col[1]=0;col[0]=128;}
@@ -67,14 +68,14 @@ void IMES_DrawInfo(void)
   hw=((float)IMES_Tex[d[0]].w+(float)IMES_Tex[d[1]].w)*0.5f;
   x1=-hw+(float)IMES_Tex[d[0]].w;
   x2=hw-w[1];
-  IMES_InfoVert[0][0]=-hw;IMES_InfoVert[0][1]=0.0f-sy;
-  IMES_InfoVert[1][0]=x1;IMES_InfoVert[1][1]=16.0f-sy;
-  IMES_InfoVert[2][0]=x1;IMES_InfoVert[2][1]=0.0f-sy;
-  IMES_InfoVert[3][0]=hw;IMES_InfoVert[3][1]=16.0f-sy;
-  IMES_InfoVert[4][0]=x2-w[0];IMES_InfoVert[4][1]=16.0f-sy;
-  IMES_InfoVert[5][0]=x2;IMES_InfoVert[5][1]=32.0f-sy;
-  IMES_InfoVert[6][0]=x2;IMES_InfoVert[6][1]=16.0f-sy;
-  IMES_InfoVert[7][0]=hw;IMES_InfoVert[7][1]=32.0f-sy;
+  IMES_InfoVert[0][0]=-hw;IMES_InfoVert[0][1]=0.0f-ofs[0];
+  IMES_InfoVert[1][0]=x1;IMES_InfoVert[1][1]=16.0f-ofs[0];
+  IMES_InfoVert[2][0]=x1;IMES_InfoVert[2][1]=0.0f-ofs[0];
+  IMES_InfoVert[3][0]=hw;IMES_InfoVert[3][1]=16.0f-ofs[0];
+  IMES_InfoVert[4][0]=x2-w[0];IMES_InfoVert[4][1]=16.0f-ofs[1];
+  IMES_InfoVert[5][0]=x2;IMES_InfoVert[5][1]=32.0f-ofs[1];
+  IMES_InfoVert[6][0]=x2;IMES_InfoVert[6][1]=16.0f-ofs[1];
+  IMES_InfoVert[7][0]=hw;IMES_InfoVert[7][1]=32.0f-ofs[1];
   if(sceVu0ClipAll(GSPRM_ClipMinv,GSPRM_ClipMaxv,world,IMES_InfoVert[0],2))continue;
   for(j=0;j<4;j++){
    qd=&pkt->quad[j];
