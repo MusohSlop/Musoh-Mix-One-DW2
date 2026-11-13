@@ -105,11 +105,10 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
             uv0[1] = v0->v + m_vOffset;
             uv1[0] = v1->u + m_uOffset;
             uv1[1] = v1->v + m_vOffset;
-            p[0] = *(unsigned int *)&uv0[0];
-            p[1] = *(unsigned int *)&uv0[1];
-            p[2] = *(unsigned int *)&uv1[0];
-            p[3] = *(unsigned int *)&uv1[1];
-            p += 4;
+            *p++ = *(unsigned int *)&uv0[0];
+            *p++ = *(unsigned int *)&uv0[1];
+            *p++ = *(unsigned int *)&uv1[0];
+            *p++ = *(unsigned int *)&uv1[1];
         }
         v0 = base;
         v1 = base + n;
