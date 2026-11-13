@@ -42,7 +42,10 @@ extern "C" void Cut3Change__8CScene07i(Scene207 *s, int step)
                 _10CBaseScene$m_horseArray[7 + i]->secondary.current = _13CSceneManager$m_nCurrentTick;
         }
         for (i = nMaxSoldier + 7; i < 33; i++)
-            _10CBaseScene$m_horseArray[i]->Show(false);
+        {
+            _10CBaseScene$m_horseArray[i]->Visible(false);
+            _10CBaseScene$m_horseArray[i]->active = false;
+        }
         InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(13, _10CBaseScene$m_clothArray);
         break;
     case 2:
