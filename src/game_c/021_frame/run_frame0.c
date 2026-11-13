@@ -54,9 +54,9 @@ void run_frame0(Frame *f)
                 body->x -= ddx;
                 body->z -= ddz;
             }
-            horse->moved = 0;
-            horse->dx = 0.0f;
             horse->dz = 0.0f;
+            horse->dx = 0.0f;
+            horse->moved = 0;
         }
         if (!(gGameMode & 4) && f->kind != 26) {
             if (!f->rider && m != 82 && m >= 79 && m < 103)
