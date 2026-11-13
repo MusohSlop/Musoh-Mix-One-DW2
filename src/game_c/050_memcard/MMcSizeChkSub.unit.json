@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 54
+ "score": 54,
+ "note": "wave5/g7b: register-only rotation s1/s2/s3 (orig card > hi(Mc2Data) > const 3); reusing card for the case -4 pointer shares its reg but card priority stays lowest"
 }

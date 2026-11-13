@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 5,
- "blocker": "register choice: alpha<<24 in a1 vs a0 inside pack_color; operand orders/locals tried"
+ "blocker": "register choice: alpha<<24 in a1 vs a0 inside pack_color; operand orders/locals tried",
+ "note": "wave5/g7b: pack_color operand orders, param types and alpha locals tried: alpha<<24 must land in a1 (b<<16|r in a0)"
 }

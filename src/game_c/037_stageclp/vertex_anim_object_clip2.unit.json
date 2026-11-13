@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 16,
- "note": "wave5/g7 draft: only regalloc: original copies the NowDtLink load (v1, used for the node field stores) into a0 for the list/advance part and keeps the object in a1; link-local, global-direct and param-inline forms all give one pseudo"
+ "note": "wave5/g7 draft: only regalloc: original copies the NowDtLink load (v1, used for the node field stores) into a0 for the list/advance part and keeps the object in a1; link-local, global-direct and param-inline forms all give one pseudo | wave5/g7b: same link-copy shape in water/general_object_clip2 originals (field stores via the NowDtLink load, list ops via a copy); stores-then-copy and copy-first inline forms still coalesce to one reg"
 }
