@@ -5,16 +5,20 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/123_Scene07/Init__8CScene07RC13_SOpeningInfo.bindings.json",
  "functions": [
   "0x2da3e0"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1280
+ "score": 302,
+ "blocker": "soldier loop: m_soldierArray pointer / s->soldiers pointer register split (orig spills &soldiers[0] to the stack), rand test sense"
 }
