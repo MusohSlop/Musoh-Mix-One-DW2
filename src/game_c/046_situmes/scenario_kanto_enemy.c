@@ -46,20 +46,19 @@ void scenario_kanto_enemy(void)
         }
     }
     if (!algo_buff.flag[6]) {
-        SituGroupInfo *leader = &group_info[1][18];
-
-        if (!check_dead_for_leader(leader) && !check_dead_for_leader(&group_info[0][12])
+        other = &group_info[1][18];
+        if (!check_dead_for_leader(other) && !check_dead_for_leader(&group_info[0][12])
             && !check_dead_for_leader(&group_info[0][13])) {
             SituGroupInfo *group = &group_info[0][0];
 
             for (i = 0; i < 255; i++, group++) {
                 if (!group->hidden && (group->data->parent == 12 || group->data->parent == 13)) {
-                    dx = leader->x - group->x;
-                    dz = leader->z - group->z;
+                    dx = other->x - group->x;
+                    dz = other->z - group->z;
                     if (dx * dx + dz * dz <= 64000000.0f) {
                         algo_buff.flag[6] = 1;
                         situ_push_message(260, 7, 1, 0, 0);
-                        situ_push_message(250, 1, leader->army, 0, 0);
+                        situ_push_message(250, 1, other->army, 0, 0);
                         situ_push_message(103, 0, 0, 0, 0);
                         situ_push_message(104, 0, 0, 0, 0);
                         situ_push_message(97, 1, 0, 0, 0);
@@ -70,10 +69,11 @@ void scenario_kanto_enemy(void)
     }
     if (algo_buff.flag[7]) {
         SituGroupInfo *leader = &group_info[1][18];
+        int army = leader->army;
         SituGroupInfo *group = &group_info[1][0];
 
         for (i = 0; i < 255; i++, group++) {
-            if (!group->hidden && group->army == leader->army && group->data->cell)
+            if (!group->hidden && group->army == army && group->data->cell)
                 group->mode = 4;
         }
     }
@@ -99,14 +99,15 @@ void scenario_kanto_enemy(void)
         }
     }
     if (!algo_buff.flag[9]) {
-        SituGroupInfo *group = &group_info[0][6];
-
         if (maindata.map != 18) {
+            SituGroupInfo *group = &group_info[0][6];
+
             if (!check_dead_for_leader(group)) {
                 SituGroupInfo *leader = group - 6;
 
                 if (leader->unit == 145) {
-                    other = leader;
+                    SituGroupInfo *other = leader;
+
                     for (i = 0; i < 255; i++, other++) {
                         if (!other->hidden && leader->army == other->army
                             && other->map_x == 9 && other->map_y == 3) {
