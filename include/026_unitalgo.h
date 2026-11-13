@@ -102,7 +102,10 @@ typedef struct {
     unsigned char index;        /* 0x34 */
     unsigned char unit_index;   /* 0x35 */
     unsigned char health;       /* 0x36 */
-    char pad37[5];
+    unsigned char locked;       /* 0x37 */
+    unsigned char lock_target;  /* 0x38 */
+    unsigned char lost;         /* 0x39 */
+    char pad3a[2];
     short timer;                /* 0x3c */
     char pad3e[2];
     int value;                  /* 0x40 */
