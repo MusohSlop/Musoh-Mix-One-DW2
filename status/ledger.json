@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-13T02:37:16+00:00",
+ "generated_utc": "2026-11-13T03:38:00+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -23822,8 +23822,8 @@
    "size": 104,
    "tu": "195_graphdev.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/195_graphdev/sceGsResetPath.c"
   },
   {
    "address": "0x2fc848",
@@ -24193,8 +24193,8 @@
    "size": 20,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0CheckBusy.c"
   },
   {
    "address": "0x2ff298",
@@ -24202,8 +24202,8 @@
    "size": 20,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0Reset.c"
   },
   {
    "address": "0x2ff2b0",
@@ -24211,8 +24211,8 @@
    "size": 96,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0Pause.c"
   },
   {
    "address": "0x2ff310",
@@ -24229,8 +24229,8 @@
    "size": 48,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0PutDBit.c"
   },
   {
    "address": "0x2ff390",
@@ -24238,8 +24238,8 @@
    "size": 48,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0PutTBit.c"
   },
   {
    "address": "0x2ff3c0",
@@ -24247,8 +24247,8 @@
    "size": 16,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0GetDBit.c"
   },
   {
    "address": "0x2ff3d0",
@@ -24256,8 +24256,8 @@
    "size": 16,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0GetTBit.c"
   },
   {
    "address": "0x2ff3e0",
@@ -24265,8 +24265,8 @@
    "size": 64,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0Sync.c"
   },
   {
    "address": "0x2ff420",
@@ -24283,8 +24283,8 @@
    "size": 12,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0GetTpc.c"
   },
   {
    "address": "0x2ff440",
@@ -24292,8 +24292,8 @@
    "size": 224,
    "tu": "216_devvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/216_devvu0/sceDevVu0GetCnd.c"
   },
   {
    "address": "0x2ff520",
@@ -24310,8 +24310,8 @@
    "size": 44,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceVuCheckBusy.c"
   },
   {
    "address": "0x2ff6c0",
@@ -24319,8 +24319,8 @@
    "size": 64,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceVu0MemWriteQ.c"
   },
   {
    "address": "0x2ff700",
@@ -24328,8 +24328,8 @@
    "size": 68,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceVu0MemReadQ.c"
   },
   {
    "address": "0x2ff748",
@@ -24337,8 +24337,8 @@
    "size": 20,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceDevVu1Reset.c"
   },
   {
    "address": "0x2ff760",
@@ -24346,8 +24346,8 @@
    "size": 96,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceDevVu1Pause.c"
   },
   {
    "address": "0x2ff7c0",
@@ -24364,8 +24364,8 @@
    "size": 48,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceDevVu1PutDBit.c"
   },
   {
    "address": "0x2ff840",
@@ -24373,8 +24373,8 @@
    "size": 48,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceDevVu1PutTBit.c"
   },
   {
    "address": "0x2ff870",
@@ -24382,8 +24382,8 @@
    "size": 16,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceDevVu1GetDBit.c"
   },
   {
    "address": "0x2ff880",
@@ -24391,8 +24391,8 @@
    "size": 16,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceDevVu1GetTBit.c"
   },
   {
    "address": "0x2ff890",
@@ -24400,8 +24400,8 @@
    "size": 72,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceDevVu1Sync.c"
   },
   {
    "address": "0x2ff8d8",
@@ -24409,8 +24409,8 @@
    "size": 16,
    "tu": "217_devvu1.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/217_devvu1/sceDevVu1Exec.c"
   },
   {
    "address": "0x2ff8e8",
@@ -25214,8 +25214,8 @@
    "size": 92,
    "tu": "247_libvu0.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/247_libvu0/sceVpu0Reset.c"
   },
   {
    "address": "0x301838",
@@ -25223,8 +25223,8 @@
    "size": 60,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdCallback.c"
   },
   {
    "address": "0x301878",
@@ -25268,8 +25268,9 @@
    "size": 136,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/cmd_sem_init.c",
+   "score": 13
   },
   {
    "address": "0x301ba0",
@@ -25277,8 +25278,8 @@
    "size": 80,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/cdvd_exit.c"
   },
   {
    "address": "0x301bf0",
@@ -25313,8 +25314,9 @@
    "size": 324,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/ncmd_prechk.c",
+   "score": 5
   },
   {
    "address": "0x302120",
@@ -25331,8 +25333,8 @@
    "size": 48,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdGetReadPos.c"
   },
   {
    "address": "0x3021e8",
@@ -25367,8 +25369,9 @@
    "size": 228,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/sceCdSeek.c",
+   "score": 18
   },
   {
    "address": "0x302858",
@@ -25376,8 +25379,9 @@
    "size": 192,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/sceCdStandby.c",
+   "score": 18
   },
   {
    "address": "0x302918",
@@ -25385,8 +25389,9 @@
    "size": 196,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/sceCdStop.c",
+   "score": 18
   },
   {
    "address": "0x3029e0",
@@ -25394,8 +25399,9 @@
    "size": 192,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/sceCdPause.c",
+   "score": 18
   },
   {
    "address": "0x302aa0",
@@ -25403,8 +25409,8 @@
    "size": 168,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdSync.c"
   },
   {
    "address": "0x302b48",
@@ -25412,8 +25418,8 @@
    "size": 100,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdSyncS.c"
   },
   {
    "address": "0x302bb0",
@@ -25421,8 +25427,9 @@
    "size": 324,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/scmd_prechk.c",
+   "score": 5
   },
   {
    "address": "0x302cf8",
@@ -25448,8 +25455,9 @@
    "size": 148,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/sceCdBreak.c",
+   "score": 13
   },
   {
    "address": "0x303170",
@@ -25457,8 +25465,9 @@
    "size": 148,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/sceCdGetDiskType.c",
+   "score": 13
   },
   {
    "address": "0x303208",
@@ -25466,8 +25475,8 @@
    "size": 180,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdStatus.c"
   },
   {
    "address": "0x3032c0",
@@ -25475,8 +25484,9 @@
    "size": 148,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/sceCdGetError.c",
+   "score": 13
   },
   {
    "address": "0x303358",
@@ -25538,8 +25548,8 @@
    "size": 36,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdStInit.c"
   },
   {
    "address": "0x3038f8",
@@ -25547,8 +25557,8 @@
    "size": 40,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdStStart.c"
   },
   {
    "address": "0x303920",
@@ -25556,8 +25566,8 @@
    "size": 44,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdStSeek.c"
   },
   {
    "address": "0x303950",
@@ -25565,8 +25575,8 @@
    "size": 48,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdStStop.c"
   },
   {
    "address": "0x303980",
@@ -25583,8 +25593,8 @@
    "size": 72,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdStStat.c"
   },
   {
    "address": "0x303b30",
@@ -25601,8 +25611,8 @@
    "size": 344,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcInit.c"
   },
   {
    "address": "0x303de8",
@@ -25610,8 +25620,8 @@
    "size": 32,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/_lmcGetClientPtr.c"
   },
   {
    "address": "0x303e08",
@@ -25619,8 +25629,8 @@
    "size": 216,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcOpen.c"
   },
   {
    "address": "0x303ee0",
@@ -25628,8 +25638,8 @@
    "size": 48,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcMkdir.c"
   },
   {
    "address": "0x303f10",
@@ -25637,8 +25647,8 @@
    "size": 128,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcClose.c"
   },
   {
    "address": "0x303f90",
@@ -25646,8 +25656,8 @@
    "size": 132,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcSeek.c"
   },
   {
    "address": "0x304018",
@@ -25655,8 +25665,8 @@
    "size": 144,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/mceIntrReadFixAlign.c"
   },
   {
    "address": "0x3040a8",
@@ -25664,8 +25674,8 @@
    "size": 204,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcRead.c"
   },
   {
    "address": "0x304178",
@@ -25673,8 +25683,8 @@
    "size": 296,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcWrite.c"
   },
   {
    "address": "0x3042a0",
@@ -25682,8 +25692,8 @@
    "size": 228,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcSync.c"
   },
   {
    "address": "0x304388",
@@ -25691,8 +25701,8 @@
    "size": 72,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/mceGetInfoApdx.c"
   },
   {
    "address": "0x3043d0",
@@ -25700,8 +25710,8 @@
    "size": 292,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcGetInfo.c"
   },
   {
    "address": "0x3044f8",
@@ -25709,8 +25719,8 @@
    "size": 220,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcGetDir.c"
   },
   {
    "address": "0x3045d8",
@@ -25718,8 +25728,8 @@
    "size": 136,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/mceStorePwd.c"
   },
   {
    "address": "0x304660",
@@ -25727,8 +25737,8 @@
    "size": 220,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcChdir.c"
   },
   {
    "address": "0x304740",
@@ -25736,8 +25746,8 @@
    "size": 132,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcFormat.c"
   },
   {
    "address": "0x3047c8",
@@ -25745,8 +25755,8 @@
    "size": 204,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcDelete.c"
   },
   {
    "address": "0x304898",
@@ -25754,8 +25764,8 @@
    "size": 128,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcFlush.c"
   },
   {
    "address": "0x304918",
@@ -25763,8 +25773,9 @@
    "size": 328,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/249_libmc/sceMcSetFileInfo.c",
+   "score": 82
   },
   {
    "address": "0x304a60",
@@ -25772,8 +25783,8 @@
    "size": 240,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcRename.c"
   },
   {
    "address": "0x304b50",
@@ -25781,8 +25792,8 @@
    "size": 132,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcUnformat.c"
   },
   {
    "address": "0x304bd8",
@@ -25790,8 +25801,8 @@
    "size": 172,
    "tu": "249_libmc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/249_libmc/sceMcGetEntSpace.c"
   },
   {
    "address": "0x304c88",
@@ -25799,8 +25810,8 @@
    "size": 160,
    "tu": "250_playmov.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/250_playmov/koeiPlayMovie.c"
   },
   {
    "address": "0x304d28",
@@ -25808,8 +25819,8 @@
    "size": 100,
    "tu": "250_playmov.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/250_playmov/CheckAbort.c"
   },
   {
    "address": "0x304d90",
@@ -25826,8 +25837,8 @@
    "size": 8,
    "tu": "250_playmov.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/250_playmov/kpmSwitchThread.c"
   },
   {
    "address": "0x3050a0",
@@ -25835,8 +25846,8 @@
    "size": 8,
    "tu": "250_playmov.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/250_playmov/kpmCdStrWait.c"
   },
   {
    "address": "0x3050a8",
@@ -25853,8 +25864,8 @@
    "size": 284,
    "tu": "250_playmov.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/250_playmov/termAll.c"
   },
   {
    "address": "0x305690",
@@ -25862,8 +25873,8 @@
    "size": 24,
    "tu": "250_playmov.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/250_playmov/defMain.c"
   },
   {
    "address": "0x3056a8",
@@ -25871,8 +25882,8 @@
    "size": 272,
    "tu": "251_read.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/251_read/kpmVideoCallback.c"
   },
   {
    "address": "0x3057b8",
@@ -25880,8 +25891,8 @@
    "size": 220,
    "tu": "251_read.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/251_read/kpmAudioCallback.c"
   },
   {
    "address": "0x305898",
@@ -25889,8 +25900,8 @@
    "size": 304,
    "tu": "251_read.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/251_read/copy2area.c"
   },
   {
    "address": "0x3059c8",
@@ -26159,9 +26170,8 @@
    "size": 112,
    "tu": "254_videodec.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/254_videodec/kpmVideoDecMain.c",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/254_videodec/kpmVideoDecMain.c"
   },
   {
    "address": "0x306250",
@@ -26250,9 +26260,8 @@
    "size": 68,
    "tu": "255_vobuf.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/255_vobuf/kpmVoBufCreate.c",
-   "score": 6
+   "state": "exact",
+   "unit": "main:src/library/255_vobuf/kpmVoBufCreate.c"
   },
   {
    "address": "0x306848",
@@ -26260,9 +26269,8 @@
    "size": 12,
    "tu": "255_vobuf.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/255_vobuf/kpmVoBufReset.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/library/255_vobuf/kpmVoBufReset.c"
   },
   {
    "address": "0x306858",
@@ -26279,8 +26287,8 @@
    "size": 116,
    "tu": "255_vobuf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/255_vobuf/kpmVoBufIncCount.c"
   },
   {
    "address": "0x3068e8",
@@ -26306,9 +26314,8 @@
    "size": 100,
    "tu": "255_vobuf.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/255_vobuf/kpmVoBufGetTag.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/library/255_vobuf/kpmVoBufGetTag.c"
   },
   {
    "address": "0x3069a8",
@@ -26316,9 +26323,8 @@
    "size": 32,
    "tu": "255_vobuf.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/255_vobuf/kpmVoBufDecCount.c",
-   "score": 8
+   "state": "exact",
+   "unit": "main:src/library/255_vobuf/kpmVoBufDecCount.c"
   },
   {
    "address": "0x3069c8",
@@ -26344,8 +26350,8 @@
    "size": 8,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/kpmDispSwitch.c"
   },
   {
    "address": "0x306ff0",
@@ -26362,8 +26368,8 @@
    "size": 176,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setFlatRect.c"
   },
   {
    "address": "0x307238",
@@ -26371,8 +26377,8 @@
    "size": 84,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setDMAscTag.c"
   },
   {
    "address": "0x307290",
@@ -26380,8 +26386,8 @@
    "size": 84,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setGIFtag.c"
   },
   {
    "address": "0x3072e8",
@@ -26389,8 +26395,8 @@
    "size": 48,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setGIFad.c"
   },
   {
    "address": "0x307318",
@@ -26398,8 +26404,8 @@
    "size": 132,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setPRIM.c"
   },
   {
    "address": "0x3073a0",
@@ -26407,8 +26413,8 @@
    "size": 80,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setRGBAQ.c"
   },
   {
    "address": "0x3073f0",
@@ -26416,8 +26422,8 @@
    "size": 56,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setXYZ2.c"
   },
   {
    "address": "0x307428",
@@ -26425,8 +26431,8 @@
    "size": 68,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setFRAME_1.c"
   },
   {
    "address": "0x307470",
@@ -26434,8 +26440,8 @@
    "size": 64,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setSCISSOR_1.c"
   },
   {
    "address": "0x3074b0",
@@ -26443,8 +26449,8 @@
    "size": 44,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setXYOFFSET_1.c"
   },
   {
    "address": "0x3074e0",
@@ -26452,8 +26458,8 @@
    "size": 48,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setBITBLTBUF.c"
   },
   {
    "address": "0x307510",
@@ -26461,8 +26467,8 @@
    "size": 48,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setTRXPOS.c"
   },
   {
    "address": "0x307540",
@@ -26470,8 +26476,8 @@
    "size": 44,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setTRXREG.c"
   },
   {
    "address": "0x307570",
@@ -26479,8 +26485,8 @@
    "size": 36,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/setTRXDIR.c"
   },
   {
    "address": "0x307598",
@@ -26488,8 +26494,8 @@
    "size": 56,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/kpmDispLoadImage.c"
   },
   {
    "address": "0x3075d0",
@@ -26506,8 +26512,8 @@
    "size": 68,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/kpmStartDisplay.c"
   },
   {
    "address": "0x3076b0",
@@ -26515,8 +26521,8 @@
    "size": 12,
    "tu": "256_disp.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/256_disp/kpmEndDisplay.c"
   },
   {
    "address": "0x3076c0",
@@ -26534,8 +26540,8 @@
    "size": 104,
    "tu": "257_vibuf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/257_vibuf/setD3_CHCR.c"
   },
   {
    "address": "0x307768",
@@ -26543,8 +26549,8 @@
    "size": 104,
    "tu": "257_vibuf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/257_vibuf/setD4_CHCR.c"
   },
   {
    "address": "0x3077d0",
@@ -27563,9 +27569,8 @@
    "size": 176,
    "tu": "286_libpad.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/286_libpad/scePadGetState.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/library/286_libpad/scePadGetState.c"
   },
   {
    "address": "0x30dda0",
@@ -27582,9 +27587,8 @@
    "size": 108,
    "tu": "286_libpad.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/286_libpad/scePadSetReqState.c",
-   "score": 22
+   "state": "exact",
+   "unit": "main:src/library/286_libpad/scePadSetReqState.c"
   },
   {
    "address": "0x30de48",
@@ -27592,9 +27596,8 @@
    "size": 92,
    "tu": "286_libpad.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/286_libpad/scePadGetReqState.c",
-   "score": 15
+   "state": "exact",
+   "unit": "main:src/library/286_libpad/scePadGetReqState.c"
   },
   {
    "address": "0x30dea8",
@@ -27611,9 +27614,8 @@
    "size": 92,
    "tu": "286_libpad.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/286_libpad/scePadGetFrameCount.c",
-   "score": 15
+   "state": "exact",
+   "unit": "main:src/library/286_libpad/scePadGetFrameCount.c"
   },
   {
    "address": "0x30df40",
@@ -27657,8 +27659,8 @@
    "size": 160,
    "tu": "286_libpad.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/286_libpad/scePadSetActDirect.c"
   },
   {
    "address": "0x30e238",
@@ -27747,8 +27749,9 @@
    "size": 144,
    "tu": "287_pack.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/287_pack/_type2id.c",
+   "score": 13
   },
   {
    "address": "0x30e720",
@@ -27774,8 +27777,8 @@
    "size": 32,
    "tu": "287_pack.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/287_pack/sceMpegDemuxPss.c"
   },
   {
    "address": "0x30ec10",
@@ -27783,8 +27786,8 @@
    "size": 252,
    "tu": "287_pack.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/287_pack/sceMpegAddStrCallback.c"
   },
   {
    "address": "0x30ed10",
@@ -27792,8 +27795,8 @@
    "size": 336,
    "tu": "287_pack.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/287_pack/_pack_header.c"
   },
   {
    "address": "0x30ee60",
@@ -27801,8 +27804,8 @@
    "size": 108,
    "tu": "287_pack.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/287_pack/_system_header.c"
   },
   {
    "address": "0x30eed0",
@@ -28127,9 +28130,8 @@
    "size": 104,
    "tu": "288_mpeg.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/288_mpeg/_sceMpegFlush.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/library/288_mpeg/_sceMpegFlush.c"
   },
   {
    "address": "0x30fef0",
@@ -28358,8 +28360,8 @@
    "size": 408,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_doMC.c"
   },
   {
    "address": "0x3118b8",
@@ -28367,8 +28369,8 @@
    "size": 116,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x311930",
@@ -28376,8 +28378,8 @@
    "size": 148,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x3119c8",
@@ -28385,8 +28387,8 @@
    "size": 180,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x311a80",
@@ -28394,8 +28396,8 @@
    "size": 204,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x311b50",
@@ -28403,8 +28405,8 @@
    "size": 172,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x311c00",
@@ -28412,8 +28414,8 @@
    "size": 184,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x311cb8",
@@ -28421,8 +28423,8 @@
    "size": 248,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x311db0",
@@ -28430,8 +28432,8 @@
    "size": 252,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x311eb0",
@@ -28439,8 +28441,8 @@
    "size": 164,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x311f58",
@@ -28448,8 +28450,8 @@
    "size": 172,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x312008",
@@ -28457,8 +28459,8 @@
    "size": 228,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x3120f0",
@@ -28466,8 +28468,8 @@
    "size": 228,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x3121d8",
@@ -28475,8 +28477,8 @@
    "size": 220,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x3122b8",
@@ -28484,8 +28486,8 @@
    "size": 208,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x312388",
@@ -28493,8 +28495,8 @@
    "size": 296,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x3124b0",
@@ -28502,8 +28504,8 @@
    "size": 276,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x3125c8",
@@ -28511,8 +28513,8 @@
    "size": 92,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x312628",
@@ -28520,8 +28522,8 @@
    "size": 96,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/291_mpc/_rix_000.c"
   },
   {
    "address": "0x312688",
@@ -28538,8 +28540,8 @@
    "size": 416,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_waitBdecOut.c"
   },
   {
    "address": "0x312850",
@@ -28556,8 +28558,8 @@
    "size": 384,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_dualPrimeVector.c"
   },
   {
    "address": "0x3129f0",
@@ -28565,8 +28567,8 @@
    "size": 248,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_mbAddressIncrement.c"
   },
   {
    "address": "0x312ae8",
@@ -28574,8 +28576,8 @@
    "size": 280,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_pictureData0.c"
   },
   {
    "address": "0x312c00",
@@ -28583,8 +28585,8 @@
    "size": 272,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_sliceA0.c"
   },
   {
    "address": "0x312d10",
@@ -28592,8 +28594,8 @@
    "size": 460,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_slice0.c"
   },
   {
    "address": "0x312ee0",
@@ -28601,8 +28603,8 @@
    "size": 196,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_skipMB0.c"
   },
   {
    "address": "0x312fa8",
@@ -28610,8 +28612,8 @@
    "size": 1208,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_decMB0.c"
   },
   {
    "address": "0x313460",
@@ -28619,8 +28621,8 @@
    "size": 136,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/decode_motion_vector.c"
   },
   {
    "address": "0x3134e8",
@@ -28628,8 +28630,8 @@
    "size": 380,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_motionVectors.c"
   },
   {
    "address": "0x313668",
@@ -28637,8 +28639,8 @@
    "size": 316,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_motionVector.c"
   },
   {
    "address": "0x3137a8",
@@ -28673,8 +28675,8 @@
    "size": 372,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_ipuVdec.c"
   },
   {
    "address": "0x313a90",
@@ -28682,8 +28684,8 @@
    "size": 248,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_peepBit.c"
   },
   {
    "address": "0x313b88",
@@ -28691,8 +28693,8 @@
    "size": 236,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_flushBuf.c"
   },
   {
    "address": "0x313c78",
@@ -28700,8 +28702,9 @@
    "size": 328,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/291_mpc/_nextBit.c",
+   "score": 11
   },
   {
    "address": "0x313dc0",
@@ -28727,8 +28730,8 @@
    "size": 252,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_nextHeader.c"
   },
   {
    "address": "0x313f80",
@@ -28736,8 +28739,8 @@
    "size": 152,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_pictureHeader.c"
   },
   {
    "address": "0x314018",
@@ -28745,8 +28748,8 @@
    "size": 188,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_extensionAndUserData.c"
   },
   {
    "address": "0x3140d8",
@@ -28754,8 +28757,8 @@
    "size": 452,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_pictureCodingExtension.c"
   },
   {
    "address": "0x3142a0",
@@ -28799,8 +28802,8 @@
    "size": 192,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_pictureDisplayExtension.c"
   },
   {
    "address": "0x314558",
@@ -28835,8 +28838,9 @@
    "size": 716,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/291_mpc/_updateRefImage.c",
+   "score": 112
   },
   {
    "address": "0x314a00",
@@ -28844,8 +28848,8 @@
    "size": 152,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_isOutSizeOK.c"
   },
   {
    "address": "0x314a98",
@@ -28853,8 +28857,8 @@
    "size": 532,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_cpr8.c"
   },
   {
    "address": "0x314cb0",
@@ -28871,8 +28875,8 @@
    "size": 400,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_getPtsDtsFlags.c"
   },
   {
    "address": "0x314e70",
@@ -28880,8 +28884,8 @@
    "size": 264,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_dispRefImage.c"
   },
   {
    "address": "0x314f78",
@@ -28889,8 +28893,8 @@
    "size": 428,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_dispRefImageField.c"
   },
   {
    "address": "0x315128",
@@ -29063,9 +29067,8 @@
    "size": 1740,
    "tu": "297_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/297_libgcc2/__divdi3.c",
-   "score": 47
+   "state": "exact-macro",
+   "unit": "main:src/library/297_libgcc2/__divdi3.c"
   },
   {
    "address": "0x3163d0",
@@ -29303,9 +29306,8 @@
    "size": 1584,
    "tu": "300_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/300_libgcc2/__moddi3.c",
-   "score": 37
+   "state": "exact-macro",
+   "unit": "main:src/library/300_libgcc2/__moddi3.c"
   },
   {
    "address": "0x317950",
@@ -29313,9 +29315,8 @@
    "size": 96,
    "tu": "301_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/301_libgcc2/__muldi3.c",
-   "score": 39
+   "state": "exact-macro",
+   "unit": "main:src/library/301_libgcc2/__muldi3.c"
   },
   {
    "address": "0x3179b0",
@@ -29332,9 +29333,8 @@
    "size": 1472,
    "tu": "303_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/303_libgcc2/__udivdi3.c",
-   "score": 47
+   "state": "exact-macro",
+   "unit": "main:src/library/303_libgcc2/__udivdi3.c"
   },
   {
    "address": "0x317f78",
@@ -29342,9 +29342,8 @@
    "size": 1304,
    "tu": "304_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/304_libgcc2/__umoddi3.c",
-   "score": 37
+   "state": "exact-macro",
+   "unit": "main:src/library/304_libgcc2/__umoddi3.c"
   },
   {
    "address": "0x318490",
@@ -32998,8 +32997,8 @@
    "size": 32,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/iEnableIntc.c"
   },
   {
    "address": "0x325888",
@@ -33007,8 +33006,8 @@
    "size": 32,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/iDisableIntc.c"
   },
   {
    "address": "0x3258a8",
@@ -33016,8 +33015,8 @@
    "size": 32,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/iEnableDmac.c"
   },
   {
    "address": "0x3258c8",
@@ -33025,8 +33024,8 @@
    "size": 32,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/iDisableDmac.c"
   },
   {
    "address": "0x3258e8",
@@ -33034,8 +33033,8 @@
    "size": 32,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/iSetAlarm.c"
   },
   {
    "address": "0x325908",
@@ -33043,8 +33042,8 @@
    "size": 32,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/iReleaseAlarm.c"
   },
   {
    "address": "0x325928",
@@ -33052,8 +33051,8 @@
    "size": 160,
    "tu": "366_thread.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/366_thread/iWakeupThread.c"
   },
   {
    "address": "0x3259c8",
@@ -33061,8 +33060,9 @@
    "size": 36,
    "tu": "367_tty.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/367_tty/QueueInit.c",
+   "score": 8
   },
   {
    "address": "0x3259f0",
@@ -33070,8 +33070,8 @@
    "size": 60,
    "tu": "367_tty.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/367_tty/QueuePeekWriteDone.c"
   },
   {
    "address": "0x325a30",
@@ -33079,8 +33079,8 @@
    "size": 60,
    "tu": "367_tty.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/367_tty/QueuePeekReadDone.c"
   },
   {
    "address": "0x325a70",
@@ -33088,8 +33088,9 @@
    "size": 380,
    "tu": "367_tty.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/367_tty/sceTtyHandler.c",
+   "score": 177
   },
   {
    "address": "0x325bf0",
@@ -33106,8 +33107,8 @@
    "size": 216,
    "tu": "367_tty.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/367_tty/sceTtyRead.c"
   },
   {
    "address": "0x325e18",
@@ -33115,8 +33116,9 @@
    "size": 188,
    "tu": "367_tty.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/367_tty/sceTtyInit.c",
+   "score": 68
   },
   {
    "address": "0x325ed8",
@@ -33343,8 +33345,8 @@
    "size": 176,
    "tu": "369_sifcmd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-asm",
+   "unit": "main:src/library/369_sifcmd/sceSifWriteBackDCache.c"
   },
   {
    "address": "0x327028",
@@ -33494,8 +33496,9 @@
    "size": 120,
    "tu": "370_sifrpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/370_sifrpc/sceSifSetRpcQueue.c",
+   "score": 8
   },
   {
    "address": "0x327a80",
@@ -33530,8 +33533,8 @@
    "size": 80,
    "tu": "370_sifrpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/370_sifrpc/sceSifGetNextRequest.c"
   },
   {
    "address": "0x327c68",
@@ -33557,8 +33560,8 @@
    "size": 112,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/371_filestub/new_iob.c"
   },
   {
    "address": "0x327ef8",
@@ -33566,8 +33569,8 @@
    "size": 36,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/371_filestub/get_iob.c"
   },
   {
    "address": "0x327f20",
@@ -33575,8 +33578,8 @@
    "size": 232,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/371_filestub/sceFsInit.c"
   },
   {
    "address": "0x328008",
@@ -33584,8 +33587,8 @@
    "size": 16,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/371_filestub/sceFsReset.c"
   },
   {
    "address": "0x328018",
@@ -33593,8 +33596,8 @@
    "size": 344,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/371_filestub/sceOpen.c"
   },
   {
    "address": "0x328170",
@@ -33602,8 +33605,8 @@
    "size": 184,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/371_filestub/sceClose.c"
   },
   {
    "address": "0x328228",
@@ -33611,8 +33614,8 @@
    "size": 224,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/371_filestub/sceLseek.c"
   },
   {
    "address": "0x328308",
@@ -33620,8 +33623,8 @@
    "size": 144,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/371_filestub/fs_read_intr.c"
   },
   {
    "address": "0x328398",
@@ -33629,8 +33632,8 @@
    "size": 304,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/371_filestub/sceRead.c"
   },
   {
    "address": "0x3284c8",
@@ -33638,8 +33641,9 @@
    "size": 380,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/371_filestub/sceWrite.c",
+   "score": 19
   },
   {
    "address": "0x328648",
@@ -33647,8 +33651,9 @@
    "size": 152,
    "tu": "371_filestub.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/371_filestub/sceIoctl.c",
+   "score": 8
   },
   {
    "address": "0x3286e0",
