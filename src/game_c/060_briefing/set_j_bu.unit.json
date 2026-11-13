@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2a5af0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 216,
+ "blocker": "regalloc: original spills leader/unit/counters to the stack (sw 0(sp), lw 4(sp)) and keeps different s-registers; legacy E247 draft, 1044/1028 B"
+}
