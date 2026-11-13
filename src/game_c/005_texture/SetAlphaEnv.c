@@ -6,7 +6,7 @@
 
 int SetAlphaEnv(u64 *packet, int mode, unsigned char ta1, unsigned char ta0, int context)
 {
-    int a, b, c, d;
+    u64 a, b, c, d;
 
     switch (mode) {
     case 0:

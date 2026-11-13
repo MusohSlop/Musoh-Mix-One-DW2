@@ -16,6 +16,6 @@
   "0x20c630"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4
+ "state": "exact",
+ "score": 0
 }
