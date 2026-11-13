@@ -26,7 +26,7 @@ typedef struct {
     u_char *start;      /* 0x08 */
     u_char *cur;        /* 0x0c */
     u_int n;            /* 0x10 valid bits in buffer */
-    long total;         /* 0x18 bits consumed */
+    u_long total;       /* 0x18 bits consumed (unsigned: sltu against the byte limit in sceMpegDemuxPssRing) */
     u_char *top;        /* 0x20 ring top */
     u_char *end;        /* 0x24 ring end */
     int size;           /* 0x28 ring size */
@@ -47,5 +47,18 @@ typedef struct {
 } _PackHeader;
 extern int _system_header(_sysbit *bp, _PackHeader *ph);
 extern int _pack_header(_sysbit *bp, _PackHeader *ph);
+
+/* one PES packet as parsed by _PES_packet (bit positions are relative to the _sysbit start) */
+typedef struct {
+    u_long id;          /* 0x00 stream id << 32 | sub-stream bits */
+    int len;            /* 0x08 PES_packet_length */
+    int i0c;            /* 0x0c */
+    long pts;           /* 0x10 */
+    long dts;           /* 0x18 */
+    int dataPos;        /* 0x20 bit position of the payload */
+    int dataLen;        /* 0x24 payload bytes */
+    int hdrPos;         /* 0x28 bit position of the packet header */
+} _PESPacket;           /* 0x30 */
+extern int _PES_packet(_sysbit *bp, _PESPacket *pes);
 
 #endif
