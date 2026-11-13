@@ -21,7 +21,7 @@ void leader_algo_normal_unit(Group *g, Unit *u, Units *units, int enemy)
         if (get_move_target(g, dst, 1)) {
             target[0] = g->ex;
             target[2] = g->ez;
-            if (move_leader_to(u, target, group_angle(g))) {
+            if (move_leader_to(u, target, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f))) {
                 if ((units->data[5] >> 4) == g->cell[0] && (units->data[5] & 0xf) == g->cell[1])
                     g->unknown = 1;
                 if (maindata.time >= *(unsigned short *)(g->data + 24) * 60
@@ -29,8 +29,8 @@ void leader_algo_normal_unit(Group *g, Unit *u, Units *units, int enemy)
                     if (check_can_move_base_supgene(g, enemy, 1)) {
                         int i, ok = 1;
                         Unit *p;
-                        for (i = 0, p = units->unit; i < 9; i++, p++) {
-                            if (i != units->leader && !p->dead && p->stance) {
+                        for (p = units->unit, i = 0; i < 9; i++, p++) {
+                            if (units->leader != i && !p->dead && p->stance) {
                                 ok = 0;
                                 break;
                             }
@@ -44,7 +44,7 @@ void leader_algo_normal_unit(Group *g, Unit *u, Units *units, int enemy)
         }
         center[0] = u->pos[0];
         center[1] = u->pos[2];
-        set_formation_target(units, center, group_angle(g),
+        set_formation_target(units, center, normalize_angle(g->dir * 45.0f * UA_PI / 180.0f),
                              units->unit[0].kind == 2 || units->unit[0].kind == 3);
     }
     if (g->data[18] == 8) range = 2250000.0f;
