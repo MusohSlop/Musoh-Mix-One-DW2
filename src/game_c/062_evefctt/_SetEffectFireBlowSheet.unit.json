@@ -10,11 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/062_evefctt/_SetEffectFireBlowSheet.bindings.json",
  "functions": [
   "0x2b10e0"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 309
+ "score": 15,
+ "blocker": "w6/big5f: set_sheet_obj argument setup order (ld FIRE1_TEX scheduled first; original after the float args)"
 }
