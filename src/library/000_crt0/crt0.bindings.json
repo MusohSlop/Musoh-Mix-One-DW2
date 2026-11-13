@@ -1,0 +1,1 @@
+{"symbols": {"main": {"address": "0x2006a0"}}, "sections": {".text": {"symbol": "_start"}, ".bss": {"symbol": "_args"}}}
