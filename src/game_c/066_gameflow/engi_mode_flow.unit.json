@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 31,
- "blocker": "clean C: orig hoists the count==4 constant into s7 (ours loads it in place) and its loop exit jumps over a duplicated li v0,1"
+ "score": 8,
+ "blocker": "reorg: orig loop bottom bne has li v0,1 stolen from a separate fall-through 'li v0,1; b L2' exit copy (ours falls straight into the break target)"
 }
