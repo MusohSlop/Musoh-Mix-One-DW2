@@ -15,6 +15,6 @@
   "0x23ebc0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 7
+ "state": "exact",
+ "score": 0
 }

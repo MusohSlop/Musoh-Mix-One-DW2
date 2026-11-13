@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 4
+ "score": 4,
+ "blocker": "loop giv increment order (min,max,line in original); comparison forms change load order but not giv order"
 }

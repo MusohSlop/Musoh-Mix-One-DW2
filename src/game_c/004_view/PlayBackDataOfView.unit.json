@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 8
+ "score": 8,
+ "blocker": "reorg: second unsigned->float cvt.s.w not moved into the b delay slot in ours"
 }

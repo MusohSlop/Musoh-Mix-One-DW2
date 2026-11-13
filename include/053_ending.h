@@ -71,7 +71,7 @@ typedef struct EndingWork {
 extern EndingWork *ecp;
 extern int still_wxy[][2];
 extern u64 VGT_TAG[2];
-extern int gScreenX, gScreenY, gResV_div;
+extern volatile int gScreenX, gScreenY, gResV_div;
 extern int Kajyuu(int from, int rest, int to, int done);
 
 static __inline__ void still_init_packet(StillPacket *packet)

@@ -15,6 +15,6 @@
   "0x200920"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 9
+ "state": "exact",
+ "score": 0
 }

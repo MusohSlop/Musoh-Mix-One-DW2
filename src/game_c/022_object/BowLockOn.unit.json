@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 8
+ "score": 8,
+ "blocker": "x>0.5 compare scheduled above the second ee_div_s asm; original computes both divides first (asm div cost)"
 }
