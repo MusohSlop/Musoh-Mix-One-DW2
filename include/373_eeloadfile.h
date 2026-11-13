@@ -22,6 +22,12 @@ typedef union {                 /* _senddata: the file's shared RPC send/receive
         char path[252];         /* 0x08 */
         char secname[252];      /* 0x104 */
     } elf;
+    struct {                    /* _sceSifLoadModule */
+        int argsize;            /* 0x00: argument length on send, module id reply */
+        int pad;                /* 0x04 */
+        char path[252];         /* 0x08 */
+        char args[252];         /* 0x104 */
+    } mod;
 } sceLfSendData;
 extern sceLfSendData _senddata;
 extern int _bind_check;
