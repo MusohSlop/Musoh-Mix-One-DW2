@@ -13,7 +13,7 @@ extern int STGTL_Main(int stage);
 extern void InitSound(unsigned int stage, int a, int b);
 extern void LoadBankSet(int bank);
 extern int g_Briefing(int mode);
-extern int GameMain(int mode);
+extern int GameMain(void);
 extern void InitResultModel(void);
 extern void kSndWrapBGMplay(int no, int ch);
 extern int g_StageClear(int mode);
@@ -29,8 +29,8 @@ int free_mode_flow(void)
     int result = 0;
     int next;
 
-    int difficulty = gstatus.difficulty;
-    maindata.difficulty = difficulty;
+    int difficulty;
+    maindata.difficulty = difficulty = gstatus.difficulty;
     maindata.flag3e93 = 0;
     init_start_player_data(maindata.player, difficulty);
     army_rand_set();
@@ -39,7 +39,7 @@ int free_mode_flow(void)
         InitSound(maindata.stage, 0, 1);
         LoadBankSet(1);
         if (g_Briefing(0)) {
-            result = GameMain(0);
+            result = GameMain();
             if (!(gGameMode & 0x200)) {
                 next = 1;
                 InitResultModel();
