@@ -1,0 +1,3 @@
+{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/040_cobcon/UpdateCobj.bindings.json",
+ "functions": ["0x254840"], "tier": "exact-macro", "state": "nonmatching", "score": 17,
+ "note": "scheduling: lw count lands in beq delay slot (orig before beq, delay = lw original); &first/&second get s3/s4 swapped"}
