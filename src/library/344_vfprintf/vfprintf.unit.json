@@ -11,11 +11,13 @@
  "check": [
   "--relocate"
  ],
- "bindings": "src/library/344_vfprintf/vfprintf_small.bindings.json",
+ "bindings": "src/library/344_vfprintf/vfprintf.bindings.json",
  "functions": [
   "0x31fc38",
   "0x31fc80",
-  "0x31fd38"
+  "0x31fd38",
+  "0x321308",
+  "0x3214b0"
  ],
  "tier": "exact",
  "state": "exact",
