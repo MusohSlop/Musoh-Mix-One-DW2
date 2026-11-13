@@ -114,32 +114,29 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
         v1 = base + n;
         *p++ = (n2 + 1) | 0x6e000000 | ((n2 << 16) | 0x8000);
         for (i = 0; i < n; i++, v0++, v1++) {
-            p[0] = v0->r | (v0->g << 8) | (v0->b << 16) | (v0->a << 24);
-            p[1] = v1->r | (v1->g << 8) | (v1->b << 16) | (v1->a << 24);
-            p += 2;
+            *p++ = v0->r | (v0->g << 8) | (v0->b << 16) | (v0->a << 24);
+            *p++ = v1->r | (v1->g << 8) | (v1->b << 16) | (v1->a << 24);
         }
         v0 = base;
         v1 = base + n;
         *p++ = (n2 * 2) | 0x68000001 | ((n2 << 17) | 0x8000);
         for (i = 0; i < n; i++, v0++, v1++) {
-            p[0] = *(unsigned int *)&v0->pos.x;
-            p[1] = *(unsigned int *)&v0->pos.y;
-            p[2] = *(unsigned int *)&v0->pos.z;
-            p[3] = *(unsigned int *)&v1->pos.x;
-            p[4] = *(unsigned int *)&v1->pos.y;
-            p[5] = *(unsigned int *)&v1->pos.z;
-            p += 6;
+            *p++ = *(unsigned int *)&v0->pos.x;
+            *p++ = *(unsigned int *)&v0->pos.y;
+            *p++ = *(unsigned int *)&v0->pos.z;
+            *p++ = *(unsigned int *)&v1->pos.x;
+            *p++ = *(unsigned int *)&v1->pos.y;
+            *p++ = *(unsigned int *)&v1->pos.z;
         }
         v0 = base;
         v1 = base + n;
         for (i = 0; i < n; i++, v0++, v1++) {
-            p[0] = *(unsigned int *)&v0->normal.x;
-            p[1] = *(unsigned int *)&v0->normal.y;
-            p[2] = *(unsigned int *)&v0->normal.z;
-            p[3] = *(unsigned int *)&v1->normal.x;
-            p[4] = *(unsigned int *)&v1->normal.y;
-            p[5] = *(unsigned int *)&v1->normal.z;
-            p += 6;
+            *p++ = *(unsigned int *)&v0->normal.x;
+            *p++ = *(unsigned int *)&v0->normal.y;
+            *p++ = *(unsigned int *)&v0->normal.z;
+            *p++ = *(unsigned int *)&v1->normal.x;
+            *p++ = *(unsigned int *)&v1->normal.y;
+            *p++ = *(unsigned int *)&v1->normal.z;
         }
         p = PostsetChunk(p);
     }
