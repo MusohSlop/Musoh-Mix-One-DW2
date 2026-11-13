@@ -660,8 +660,12 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
                "d" ((unsigned int) (v)))
 
 /* ==========================================================================================
- * wave 5 lib-LA: further Sony SDK eekernel.h sequences (EE_MFC0_STATUS, ...).
+ * wave 5 lib-LA: further Sony SDK eekernel.h sequences (EE_MFC0_STATUS).
  * Same documentation standard as the wave-4 section above.
+ * Not added: EE_NOPDELAY. The libcdvd/libkernel bind-retry wait (lui 0x10 ; li -1 ; addiu -1 ;
+ * 5 x nop ; bne ; addiu) is the plain C loop `i = 0x100000; while (i--);`: its 2-insn noreorder
+ * body is padded to 7 insns by as 2.9-ee-991111a's short-loop workaround, exactly the five NOPs
+ * (sceSifExecRequest reaches score 14 with it, the remaining diff being register allocation).
  * ========================================================================================== */
 
 /* EE_MFC0_STATUS(dst) (statement macro): read the COP0 Status register ($12) into the lvalue
