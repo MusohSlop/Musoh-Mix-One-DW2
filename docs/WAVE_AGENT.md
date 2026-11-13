@@ -127,10 +127,16 @@ progress.json `reconstructed_toolchain`.
   then (sched1 only) register-pressure weight — an insn that is the last use of a value wins, a store counts as a
   set — then dependence on the last scheduled insn, then dependent count (anti-deps included), then original order
   (sched2's original order is sched1's output). sched2 runs before jump2's tail merging, so stores duplicated in if/else
-  arms are scheduled separately. Alias sets: every pointer type has its own set; union, char, struct-copy and bitfield
-  accesses are set 0 (conflict with everything) — a union member is the natural way to make a store depend on a
+  arms are scheduled separately. Alias sets: every pointer type has its own set; union, aggregate (struct copy) and bitfield
+  accesses are set 0 (conflict with everything) — a plain struct field has its field type's set (NM2 correction) — a union member is the natural way to make a store depend on a
   vtable/other load (CreateFromSDF, SetBaseFrame). local-alloc ties `r = op(a,b)` to operand 1 first; a dying parameter
   register pins the result; a block-local value never ties to a cross-block one.
+
+- (wave 6, NM2) sched2 gives a value live out of a block +1 priority only if the block ends in a jump (an if/else whose
+  else arm is one insn makes that jump; dbr removes it later). gcse PRE insertions are emitted in the order each
+  expression first occurs in the code. A store in each switch case plus a case falling into `default:` reproduces
+  cross-jumped switch tails. sched1's pressure weight uses pre-scheduling REG_DEAD notes (read .combine, not .sched).
+  Giv increment order is the reverse of the order the representative givs were found.
 
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
