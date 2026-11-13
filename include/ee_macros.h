@@ -832,6 +832,94 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
         "sqc2 vf12, 0(%0)\n\tvaddy.x vf8, vf8, vf8y" \
         : : "r"(out))
 
+/* ==========================================================================================
+ * wave 6 big2: EulerClothObj.cpp interaction blocks (root authority for this task; analysis by
+ * wave-5 g2c). Each primitive is the single inline-asm statement of one CEuler*Interaction
+ * method; VF registers are fixed, every GPR and FPR is an operand allocated by the compiler.
+ * Occurrence counts are over the whole original .text (objdump -m mips:5900).
+ * ROOT REVIEW: EE_VU0_EULER_SPRING is proven (Calculate__23CEulerSpringInteraction exact-macro).
+ * EE_VU0_EULER_GLOBAL_FORCE is PROVISIONAL: its only user (CEulerGlobalInteraction, 24) does not match yet.
+ * ========================================================================================== */
+
+/* EE_VU0_EULER_GLOBAL_FORCE (statement macro): force[i].xyz = gravity.xyz
+       + coef.y * (wind - position[i]).xyz
+       + velocity[i].xyz * coef.x * (velocity[i] . (wind - position[i])).xyz,  i = 0 .. count-1
+   (CEulerGlobalInteraction::Calculate: gravity plus wind drag on every particle).
+   Models: lqc2 vf29,0(gravity) ; lqc2 vf30,0(wind) ; lqc2 vf31,0(coef) ;
+           lqc2 vf2,0(position) ; lqc2 vf3,0(velocity) ;
+       1:  vsub.xyz vf5,vf30,vf2 ; addi count,count,-1 ; vmulx.xyz vf7,vf3,vf31x ;
+           addi position,position,16 ; vnop ; addi velocity,velocity,16 ;
+           vmulaw.xyz ACC,vf29,vf0w ; vmul.xyz vf6,vf3,vf5 ; vmadday.xyz ACC,vf5,vf31y ;
+           vmaddax.xyz ACC,vf7,vf6x ; vmadday.xyz ACC,vf7,vf6y ; vmaddz.xyz vf4,vf7,vf6z ;
+           lqc2 vf2,0(position) ; lqc2 vf3,0(velocity) ; sqc2 vf4,0(force) ;
+           bnez count,1b ; addi force,force,16 (delay slot) ; vnop
+   Evidence: 1 occurrence, CEulerGlobalInteraction::Calculate 0x2eaa68 (block 0x2eab00-0x2eab58;
+   vmulaw.xyz ACC,vf29,vf0w occurs nowhere else). Original operands: count t0, position a2,
+   velocity v1, force v0, gravity t1, wind sp, coef a3.
+   Hand-scheduled noreorder block (PROCESS.md 3, single asm block): the loop uses `addi` (GCC
+   emits addiu), interleaves the counter/pointer bumps with VU0 ops, puts the force bump in the
+   bnez delay slot and ends with a VNOP no compiler emits. It is the one primitive with a branch.
+   The pointer and counter operands are inputs that the block advances, as in the original (a
+   7-operand asm cannot declare them "+r": GCC 2.9 allows at most 10 operands): the statement
+   must be the last use of force, position, velocity and count. */
+#define EE_VU0_EULER_GLOBAL_FORCE(force, position, velocity, count, gravity, wind, coef) \
+    __asm__ volatile( \
+        "lqc2 vf29, 0(%4)\n\tlqc2 vf30, 0(%5)\n\tlqc2 vf31, 0(%6)\n\t" \
+        "lqc2 vf2, 0(%1)\n\tlqc2 vf3, 0(%2)\n\t" \
+        ".set noreorder\n" \
+        "1:\n\t" \
+        "vsub.xyz vf5, vf30, vf2\n\taddi %3, %3, -1\n\t" \
+        "vmulx.xyz vf7, vf3, vf31x\n\taddi %1, %1, 16\n\t" \
+        "vnop\n\taddi %2, %2, 16\n\t" \
+        "vmulaw.xyz ACC, vf29, vf0w\n\tvmul.xyz vf6, vf3, vf5\n\t" \
+        "vmadday.xyz ACC, vf5, vf31y\n\tvmaddax.xyz ACC, vf7, vf6x\n\t" \
+        "vmadday.xyz ACC, vf7, vf6y\n\tvmaddz.xyz vf4, vf7, vf6z\n\t" \
+        "lqc2 vf2, 0(%1)\n\tlqc2 vf3, 0(%2)\n\tsqc2 vf4, 0(%0)\n\t" \
+        "bnez %3, 1b\n\taddi %0, %0, 16\n\t" \
+        "vnop\n\t" \
+        ".set reorder" \
+        : : "r"(force), "r"(position), "r"(velocity), "r"(count), \
+            "r"(gravity), "r"(wind), "r"(coef) : "memory")
+
+/* EE_VU0_EULER_SPRING (statement macro): damped spring between particles 0 and 1.
+   d = pos1 - pos0, dv = vel1 - vel0, coef = (-rest length, stiffness, damping, -1);
+   F.xyz = stiffness * d * (1 - length / |d|) + damping * d * (d . dv) / |d|^2;
+   force0.xyz += F, force1.xyz -= F. `coef` is also the 16-byte scratch for 1/|d|^2.
+   Models: lqc2 vf1,0(pos0) ; lqc2 vf3,0(pos1) ; lqc2 vf2,0(vel0) ; lqc2 vf4,0(vel1) ;
+           vsub.xyzw vf5,vf3,vf1 ; lqc2 vf31,0(coef) ; vsub.xyzw vf6,vf4,vf2 ;
+           vmul.xyz vf7,vf5,vf5 ; vmul.xyz vf8,vf5,vf6 ; vmulz.xyz vf10,vf5,vf31z ; vnop ;
+           vaddy.x vf7,vf7,vf7y ; vmulax.xyz ACC,vf10,vf8x ; vmadday.xyz ACC,vf10,vf8y ;
+           vmaddz.xyz vf10,vf10,vf8z ; vaddz.x vf7,vf7,vf7z ; vmulay.xyz ACC,vf5,vf31y ;
+           vmuly.xyz vf11,vf5,vf31y ; vrsqrt Q,vf31x,vf7x ;
+           sqc2 vf7,0(coef) ; lwc1 fd,0(coef) ; div.s fq,one,fd ; swc1 fq,0(coef) ;
+           lqc2 vf7,0(coef) ; vmaddax.xyz ACC,vf10,vf7x ; vwaitq ; vmaddq.xyz vf11,vf11,Q ;
+           lqc2 vf12,0(force0) ; lqc2 vf13,0(force1) ; vadd.xyz vf12,vf12,vf11 ;
+           vsub.xyz vf13,vf13,vf11 ; sqc2 vf12,0(force0) ; sqc2 vf13,0(force1)
+   Evidence: 1 occurrence, CEulerSpringInteraction::Calculate 0x2eab70 (block 0x2eabf0-0x2eac70;
+   vrsqrt Q,vf31x,vf7x and vmaddq.xyz vf11,vf11,Q occur nowhere else). Original operands:
+   pos0 t1, pos1 t2, vel0 t0, vel1 a1, coef sp, force0 v1, force1 v0, one f0 (lui/mtc1 1.0
+   before the block), fd f1, fq f2. The div.s at 0x2eac44 is the only one of the 431 div.s in
+   .text without the `nop; nop` prefix (see ee_div_s), so it is part of the asm text, not
+   compiler output; fd/fq are early-clobber FPR outputs (quotient first). */
+#define EE_VU0_EULER_SPRING(pos0, pos1, vel0, vel1, coef, force0, force1, one) \
+    { \
+        float ee_spring_q, ee_spring_d; \
+        __asm__ volatile( \
+            "lqc2 vf1, 0(%2)\n\tlqc2 vf3, 0(%3)\n\tlqc2 vf2, 0(%4)\n\tlqc2 vf4, 0(%5)\n\t" \
+            "vsub.xyzw vf5, vf3, vf1\n\tlqc2 vf31, 0(%6)\n\tvsub.xyzw vf6, vf4, vf2\n\t" \
+            "vmul.xyz vf7, vf5, vf5\n\tvmul.xyz vf8, vf5, vf6\n\tvmulz.xyz vf10, vf5, vf31z\n\tvnop\n\t" \
+            "vaddy.x vf7, vf7, vf7y\n\tvmulax.xyz ACC, vf10, vf8x\n\tvmadday.xyz ACC, vf10, vf8y\n\t" \
+            "vmaddz.xyz vf10, vf10, vf8z\n\tvaddz.x vf7, vf7, vf7z\n\tvmulay.xyz ACC, vf5, vf31y\n\t" \
+            "vmuly.xyz vf11, vf5, vf31y\n\tvrsqrt Q, vf31x, vf7x\n\t" \
+            "sqc2 vf7, 0(%6)\n\tlwc1 %1, 0(%6)\n\tdiv.s %0, %9, %1\n\tswc1 %0, 0(%6)\n\tlqc2 vf7, 0(%6)\n\t" \
+            "vmaddax.xyz ACC, vf10, vf7x\n\tvwaitq\n\tvmaddq.xyz vf11, vf11, Q\n\t" \
+            "lqc2 vf12, 0(%7)\n\tlqc2 vf13, 0(%8)\n\tvadd.xyz vf12, vf12, vf11\n\tvsub.xyz vf13, vf13, vf11\n\t" \
+            "sqc2 vf12, 0(%7)\n\tsqc2 vf13, 0(%8)" \
+            : "=&f"(ee_spring_q), "=&f"(ee_spring_d) \
+            : "r"(pos0), "r"(pos1), "r"(vel0), "r"(vel1), "r"(coef), "r"(force0), "r"(force1), "f"(one) \
+            : "memory"); \
+    }
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -989,6 +1077,8 @@ unsigned int ee_probe_cfc2_vi_poll(void) { unsigned int v; EE_CFC2_VI_POLL(v, 29
 void ee_probe_vu0_normal_pipe_init(void) { EE_VU0_NORMAL_PIPE_INIT(); }
 void ee_probe_vu0_normal_pipe_step(void *o, const void *a, const void *b, const void *c, const void *d) { EE_VU0_NORMAL_PIPE_STEP(o, a, b, c, d); }
 void ee_probe_vu0_normal_pipe_drain(void *o) { EE_VU0_NORMAL_PIPE_DRAIN(o); }
+void ee_probe_vu0_euler_global_force(void *f, void *p, void *v, int n, void *g, void *w, void *k) { EE_VU0_EULER_GLOBAL_FORCE(f, p, v, n, g, w, k); }
+void ee_probe_vu0_euler_spring(void *p0, void *p1, void *v0, void *v1, void *k, void *f0, void *f1) { EE_VU0_EULER_SPRING(p0, p1, v0, v1, k, f0, f1, 1.0f); }
 #endif
 
 #endif /* DW2_EE_MACROS_H */

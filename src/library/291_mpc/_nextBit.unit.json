@@ -15,6 +15,6 @@
   "0x313c78"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 11
+ "state": "exact",
+ "score": 0
 }

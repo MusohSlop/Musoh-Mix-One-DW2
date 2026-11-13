@@ -20,9 +20,9 @@ void OptionEditAnime(int frame){
  }
  switch(ocp->state){
  case 0:ocp->model->position=43.0f;ocp->model->angle=1.57079637f;ocp->model->dirty=0;break;
- case 1:ocp->model->position=(float)Kajyuu(43,16-ocp->frame,36,ocp->frame);ocp->model->angle=ee_div_s((float)Kajyuu(90,16-ocp->frame,117,ocp->frame)*3.14159265f, 180.0f);ocp->model->dirty=0;break;
+ case 1:ocp->model->position=(float)Kajyuu(43,16-ocp->frame,36,ocp->frame);ocp->model->angle=(((float)Kajyuu(90,16-ocp->frame,117,ocp->frame)*3.14159265f) / (180.0f));ocp->model->dirty=0;break;
  case 2:ocp->model->position=36.0f;ocp->model->angle=2.05076194f;ocp->model->dirty=0;break;
- case 3:ocp->model->position=(float)Kajyuu(36,16-ocp->frame,43,ocp->frame);ocp->model->angle=ee_div_s((float)Kajyuu(117,16-ocp->frame,90,ocp->frame)*3.14159265f, 180.0f);ocp->model->dirty=0;break;
+ case 3:ocp->model->position=(float)Kajyuu(36,16-ocp->frame,43,ocp->frame);ocp->model->angle=(((float)Kajyuu(117,16-ocp->frame,90,ocp->frame)*3.14159265f) / (180.0f));ocp->model->dirty=0;break;
  }
  if(++ocp->frame>16){switch(ocp->state){case 1:ocp->state=2;break;case 3:ocp->state=0;break;}ocp->frame=0;}
 }

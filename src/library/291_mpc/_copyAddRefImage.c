@@ -1,13 +1,13 @@
 #include "291_mpc.h"
 
 /* Whole-function asm (exact-asm, PROCESS.md 3): the original body is one hand-scheduled
-   `.set noreorder` MMI block: 24 iterations of two 8x16-bit lines, src0 + src1 (paddh), clamped
+   `.set noreorder` MMI block: 24 iterations of two 8x16-bit lines, src + add (paddh), clamped
    to [0, _maxval] (pminh/pmaxh) and packed to bytes (ppacb), with the store in the bnez delay
    slot; t0-t5 ($8-$13) are used as in the original, which no compiler allocation produces.
    _maxval is the local data label (0x00ff00ff x4) inside _copyRefImage's asm (0x312670).
    The trailing `jr $31; nop` is the compiler's return. Instruction text from the SLPM_620.05
    listing at 0x3125c8. */
-void _copyAddRefImage(u_char *dst, short *src0, short *src1)
+void _copyAddRefImage(u_long128 *dst, u_long128 *src, u_long128 *add)
 {
 	__asm__ __volatile__("\n\
 	.set noreorder\n\

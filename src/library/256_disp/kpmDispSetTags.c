@@ -65,9 +65,7 @@ void kpmDispSetTags(KpmDisp *d, QWORD *tags, unsigned char *image, int page, int
 	for (i = 0; i < t.mb[0]; i++) {
 		for (j = 0; j < t.mb[1]; j++) {
 			if (i >= t.skip[0] && i < endx && j >= t.skip[1] && j < endy) {
-				eop = 0;
-				if (j == endy - 1)
-					eop = (i == endx - 1);
+				eop = (i == endx - 1 && j == endy - 1);
 				q = setDMAscTag(q, 0, 0, 0, 1, 0, 4);
 				q = setGIFtag(q, 0xe, 1, 0, 0, 0, 0, 2);
 				q = setTRXPOS(q, 0, t.off[0] + i * 16, t.off[1] + j * 16);

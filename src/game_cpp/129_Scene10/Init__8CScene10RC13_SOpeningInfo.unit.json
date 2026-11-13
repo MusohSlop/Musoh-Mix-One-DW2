@@ -5,17 +5,22 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/129_Scene10/Init__8CScene10RC13_SOpeningInfo.bindings.json",
  "functions": [
   "0x2de188"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 4355,
- "blocker": "m2c mechanical draft compiled as C (mangled name as C identifier); needs C++ class recovery"
+ "score": 564,
+ "blocker": "first leader loop: ours strength-reduces the three index givs (original keeps i*4, hoists actors base), which shifts this/info/actors into other s-regs everywhere; ee_div_s scheduling vs native div.s; pot loop pointer/counter regs",
+ "note": "wave6/big5: C++ rewrite after 110_Scene02 layout; 990721+as991111a (short-loop signature A) with -fno-gcse (per-block lui of m_motionArray); 4355 -> 591."
 }

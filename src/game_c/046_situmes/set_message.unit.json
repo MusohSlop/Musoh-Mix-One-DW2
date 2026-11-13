@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 280,
- "blocker": "first draft from asm/m2c: control flow complete; kind/timer regalloc swapped, group_info[1] loops fold the 20400 offset into the symbol, message/save block scheduling; size 3196 vs 3148"
+ "score": 155,
+ "blocker": "regalloc/scheduling only: kind load scheduled first, situ_mes_data[id][2] address form, save-block text/pos addresses hoisted before the shift loop in the original"
 }

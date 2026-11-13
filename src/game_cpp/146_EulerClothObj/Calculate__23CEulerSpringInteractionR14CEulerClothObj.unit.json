@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions",
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2eab70"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big2: EE_VU0_EULER_SPRING (one asm block with the un-prefixed div.s); element pointers via the inline Data() accessor (separate base adds, no CSE of 0x8000)"
+}
