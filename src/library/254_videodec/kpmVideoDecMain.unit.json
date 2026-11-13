@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "busy-wait re-reads pPlayMovWork->voBuf.count every iteration (volatile field; no async writer shown)"
+ "blocker": "register choice v0/v1 for pPlayMovWork in the prologue (volatile VoBuf.write/count now applied: 10 -> 2)"
 }
