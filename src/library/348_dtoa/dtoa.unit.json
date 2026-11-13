@@ -1,0 +1,10 @@
+{
+ "compile": ["--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a", "--small-data", "0", "--flag=-fno-builtin"],
+ "check": ["--relocate"],
+ "bindings": "src/library/348_dtoa/dtoa.bindings.json",
+ "functions": ["0x321978"],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 448,
+ "blocker": "newlib-1.9.0 dtoa.c source: stack frame layout off by one 4-byte slot (locals order/extra local in the PS2 version) and register allocation; quorem (same file) is exact in quorem.c"
+}

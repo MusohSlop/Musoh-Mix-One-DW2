@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/318_findfp/findfp.bindings.json",
+ "functions": [
+  "0x31cc78",
+  "0x31ccd0",
+  "0x31cd40",
+  "0x31ce20",
+  "0x31ce30",
+  "0x31ce40"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

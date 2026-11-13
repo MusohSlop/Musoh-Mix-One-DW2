@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x31f3c8",
+  "0x31f430",
+  "0x31f4b0",
+  "0x31f518"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

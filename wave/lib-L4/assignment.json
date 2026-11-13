@@ -1,0 +1,1050 @@
+{
+ "wave": "lib",
+ "agent": "L4",
+ "lever": "library matching: establish the library build profile, then match",
+ "tus": [
+  "260_sf_atan.c",
+  "261_sf_fabs.c",
+  "262_sf_sin.c",
+  "263_sf_tan.c",
+  "264_wf_acos.c",
+  "265_wf_asin.c",
+  "266_wf_fmod.c",
+  "267_wf_pow.c",
+  "268_wf_sqrt.c",
+  "269_ef_acos.c",
+  "270_ef_asin.c",
+  "271_ef_fmod.c",
+  "272_ef_pow.c",
+  "273_ef_rem_pio2.c",
+  "274_ef_sqrt.c",
+  "275_kf_cos.c",
+  "276_kf_rem_pio2.c",
+  "277_kf_sin.c",
+  "278_kf_tan.c",
+  "279_s_matherr.c",
+  "280_s_rint.c",
+  "281_sf_finite.c",
+  "282_sf_floor.c",
+  "283_sf_isnan.c",
+  "284_sf_scalbn.c",
+  "285_sf_copysign.c",
+  "316_abort.c",
+  "317_errno.c",
+  "318_findfp.c",
+  "319_fwalk.c",
+  "320_malign.c",
+  "321_mallocr.c",
+  "322_malloc.c",
+  "323_mallocr.c",
+  "324_memcpy.S",
+  "325_memmove.S",
+  "326_memset.S",
+  "327_mlock.c",
+  "328_printf.c",
+  "329_qsort.c",
+  "330_rand.c",
+  "331_realloc.c",
+  "332_mallocr.c",
+  "333_sbrkr.c",
+  "334_signal.c",
+  "335_signalr.c",
+  "336_sprintf.c",
+  "337_stdio.c",
+  "338_strcat.S",
+  "339_strcmp.S",
+  "340_strcpy.S",
+  "341_strlen.S",
+  "342_strncpy.S",
+  "343_strstr.c",
+  "344_vfprintf.c",
+  "345_writer.c",
+  "346_wsetup.c",
+  "347_closer.c",
+  "348_dtoa.c",
+  "349_fflush.c",
+  "350_mallocr.c",
+  "351_fvwrite.c",
+  "352_locale.c",
+  "353_lseekr.c",
+  "354_makebuf.c",
+  "355_mbtowc_r.c",
+  "356_memchr.S",
+  "357_mprec.c",
+  "358_readr.c",
+  "359_s_isinf.c",
+  "360_s_isnan.c",
+  "361_mallocr.c",
+  "362_fstatr.c"
+ ],
+ "functions": [
+  {
+   "address": "0x31ddf0",
+   "name": "__malloc_lock",
+   "size": 8,
+   "tu": "327_mlock.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mlock.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ddf8",
+   "name": "__malloc_unlock",
+   "size": 8,
+   "tu": "327_mlock.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mlock.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cc68",
+   "name": "__errno",
+   "size": 12,
+   "tu": "317_errno.c",
+   "file": "../../../../../src/newlib/libc/errno/errno.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ce20",
+   "name": "_cleanup_r",
+   "size": 12,
+   "tu": "318_findfp.c",
+   "file": "../../../../../src/newlib/libc/stdio/findfp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ce30",
+   "name": "_cleanup",
+   "size": 12,
+   "tu": "318_findfp.c",
+   "file": "../../../../../src/newlib/libc/stdio/findfp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3234e0",
+   "name": "_localeconv_r",
+   "size": 12,
+   "tu": "352_locale.c",
+   "file": "../../../../../src/newlib/libc/locale/locale.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31d190",
+   "name": "free",
+   "size": 16,
+   "tu": "322_malloc.c",
+   "file": "../../../../../src/newlib/libc/stdlib/malloc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31e898",
+   "name": "srand",
+   "size": 16,
+   "tu": "330_rand.c",
+   "file": "../../../../../src/newlib/libc/stdlib/rand.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30a280",
+   "name": "fabsf",
+   "size": 28,
+   "tu": "261_sf_fabs.c",
+   "file": "../../../../../src/newlib/libm/math/sf_fabs.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f2b0",
+   "name": "_getpid_r",
+   "size": 28,
+   "tu": "335_signalr.c",
+   "file": "../../../../../src/newlib/libc/reent/signalr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cc48",
+   "name": "abort",
+   "size": 32,
+   "tu": "316_abort.c",
+   "file": "../../../../../src/newlib/libc/stdlib/abort.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f518",
+   "name": "__sclose",
+   "size": 32,
+   "tu": "337_stdio.c",
+   "file": "../../../../../src/newlib/libc/stdio/stdio.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d378",
+   "name": "matherr",
+   "size": 36,
+   "tu": "279_s_matherr.c",
+   "file": "../../../../../src/newlib/libm/common/s_matherr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d5a0",
+   "name": "finitef",
+   "size": 36,
+   "tu": "281_sf_finite.c",
+   "file": "../../../../../src/newlib/libm/common/sf_finite.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d6b0",
+   "name": "isnanf",
+   "size": 36,
+   "tu": "283_sf_isnan.c",
+   "file": "../../../../../src/newlib/libm/math/sf_isnan.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f200",
+   "name": "_init_signal",
+   "size": 36,
+   "tu": "334_signal.c",
+   "file": "../../../../../src/newlib/libc/signal/signal.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323520",
+   "name": "localeconv",
+   "size": 36,
+   "tu": "352_locale.c",
+   "file": "../../../../../src/newlib/libc/locale/locale.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31d168",
+   "name": "malloc",
+   "size": 40,
+   "tu": "322_malloc.c",
+   "file": "../../../../../src/newlib/libc/stdlib/malloc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f1a8",
+   "name": "raise",
+   "size": 40,
+   "tu": "334_signal.c",
+   "file": "../../../../../src/newlib/libc/signal/signal.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f228",
+   "name": "__sigtramp",
+   "size": 40,
+   "tu": "334_signal.c",
+   "file": "../../../../../src/newlib/libc/signal/signal.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cf68",
+   "name": "memalign",
+   "size": 44,
+   "tu": "320_malign.c",
+   "file": "../../../../../src/newlib/libc/stdlib/malign.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31e8d8",
+   "name": "realloc",
+   "size": 44,
+   "tu": "331_realloc.c",
+   "file": "../../../../../src/newlib/libc/stdlib/realloc.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f1d0",
+   "name": "signal",
+   "size": 44,
+   "tu": "334_signal.c",
+   "file": "../../../../../src/newlib/libc/signal/signal.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3234f0",
+   "name": "setlocale",
+   "size": 44,
+   "tu": "352_locale.c",
+   "file": "../../../../../src/newlib/libc/locale/locale.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3238b8",
+   "name": "_Bfree",
+   "size": 44,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d838",
+   "name": "copysignf",
+   "size": 48,
+   "tu": "285_sf_copysign.c",
+   "file": "../../../../../src/newlib/libm/common/sf_copysign.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31e8a8",
+   "name": "rand",
+   "size": 48,
+   "tu": "330_rand.c",
+   "file": "../../../../../src/newlib/libc/stdlib/rand.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31fd38",
+   "name": "vfprintf",
+   "size": 48,
+   "tu": "344_vfprintf.c",
+   "file": "../../../../../src/newlib/libc/stdio/vfprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323c70",
+   "name": "_i2b",
+   "size": 56,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x324880",
+   "name": "isnan",
+   "size": 56,
+   "tu": "360_s_isnan.c",
+   "file": "../../../../../src/newlib/libm/math/s_isnan.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3236f0",
+   "name": "_mbtowc_r",
+   "size": 60,
+   "tu": "355_mbtowc_r.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mbtowc_r.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31fc38",
+   "name": "__sprint",
+   "size": 68,
+   "tu": "344_vfprintf.c",
+   "file": "../../../../../src/newlib/libc/stdio/vfprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x324838",
+   "name": "isinf",
+   "size": 72,
+   "tu": "359_s_isinf.c",
+   "file": "../../../../../src/newlib/libm/math/s_isinf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31de00",
+   "name": "_printf_r",
+   "size": 76,
+   "tu": "328_printf.c",
+   "file": "../../../../../src/newlib/libc/stdio/printf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cc78",
+   "name": "std",
+   "size": 88,
+   "tu": "318_findfp.c",
+   "file": "../../../../../src/newlib/libc/stdio/findfp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x321700",
+   "name": "_close_r",
+   "size": 88,
+   "tu": "347_closer.c",
+   "file": "../../../../../src/newlib/libc/reent/closer.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ee88",
+   "name": "_sbrk_r",
+   "size": 92,
+   "tu": "333_sbrkr.c",
+   "file": "../../../../../src/newlib/libc/reent/sbrkr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f250",
+   "name": "_kill_r",
+   "size": 92,
+   "tu": "335_signalr.c",
+   "file": "../../../../../src/newlib/libc/reent/signalr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x324978",
+   "name": "_fstat_r",
+   "size": 92,
+   "tu": "362_fstatr.c",
+   "file": "../../../../../src/newlib/libc/reent/fstatr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31de50",
+   "name": "printf",
+   "size": 96,
+   "tu": "328_printf.c",
+   "file": "../../../../../src/newlib/libc/stdio/printf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x321590",
+   "name": "_write_r",
+   "size": 96,
+   "tu": "345_writer.c",
+   "file": "../../../../../src/newlib/libc/reent/writer.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323548",
+   "name": "_lseek_r",
+   "size": 96,
+   "tu": "353_lseekr.c",
+   "file": "../../../../../src/newlib/libc/reent/lseekr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3247d8",
+   "name": "_read_r",
+   "size": 96,
+   "tu": "358_readr.c",
+   "file": "../../../../../src/newlib/libc/reent/readr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f3c8",
+   "name": "__sread",
+   "size": 100,
+   "tu": "337_stdio.c",
+   "file": "../../../../../src/newlib/libc/stdio/stdio.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f4b0",
+   "name": "__sseek",
+   "size": 104,
+   "tu": "337_stdio.c",
+   "file": "../../../../../src/newlib/libc/stdio/stdio.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x324118",
+   "name": "__mcmp",
+   "size": 104,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31fbc8",
+   "name": "strstr",
+   "size": 108,
+   "tu": "343_strstr.c",
+   "file": "../../../../../src/newlib/libc/string/strstr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x324768",
+   "name": "_mprec_log10",
+   "size": 108,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ccd0",
+   "name": "__sfmoreglue",
+   "size": 112,
+   "tu": "318_findfp.c",
+   "file": "../../../../../src/newlib/libc/stdio/findfp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31eee8",
+   "name": "_init_signal_r",
+   "size": 112,
+   "tu": "334_signal.c",
+   "file": "../../../../../src/newlib/libc/signal/signal.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f2d0",
+   "name": "_sprintf_r",
+   "size": 120,
+   "tu": "336_sprintf.c",
+   "file": "../../../../../src/newlib/libc/stdio/sprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323460",
+   "name": "_setlocale_r",
+   "size": 124,
+   "tu": "352_locale.c",
+   "file": "../../../../../src/newlib/libc/locale/locale.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f348",
+   "name": "sprintf",
+   "size": 128,
+   "tu": "336_sprintf.c",
+   "file": "../../../../../src/newlib/libc/stdio/sprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f430",
+   "name": "__swrite",
+   "size": 128,
+   "tu": "337_stdio.c",
+   "file": "../../../../../src/newlib/libc/stdio/stdio.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323b28",
+   "name": "_hi0bits",
+   "size": 132,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30a390",
+   "name": "tanf",
+   "size": 136,
+   "tu": "263_sf_tan.c",
+   "file": "../../../../../src/newlib/libm/math/sf_tan.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ce40",
+   "name": "__sinit",
+   "size": 140,
+   "tu": "318_findfp.c",
+   "file": "../../../../../src/newlib/libc/stdio/findfp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ef58",
+   "name": "_signal_r",
+   "size": 140,
+   "tu": "334_signal.c",
+   "file": "../../../../../src/newlib/libc/signal/signal.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31ced0",
+   "name": "_fwalk",
+   "size": 148,
+   "tu": "319_fwalk.c",
+   "file": "../../../../../src/newlib/libc/stdio/fwalk.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x324310",
+   "name": "_ulp",
+   "size": 152,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323810",
+   "name": "_Balloc",
+   "size": 168,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31db78",
+   "name": "memcpy",
+   "size": 176,
+   "tu": "324_memcpy.S",
+   "file": "../../../../../../src/newlib/libc/machine/r5900/memcpy.S",
+   "state": "todo"
+  },
+  {
+   "address": "0x31fc80",
+   "name": "__sbprintf",
+   "size": 180,
+   "tu": "344_vfprintf.c",
+   "file": "../../../../../src/newlib/libc/stdio/vfprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3248b8",
+   "name": "_calloc_r",
+   "size": 188,
+   "tu": "361_mallocr.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mallocr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31dd2c",
+   "name": "memset",
+   "size": 192,
+   "tu": "326_memset.S",
+   "file": "../../../../../../src/newlib/libc/machine/r5900/memset.S",
+   "state": "todo"
+  },
+  {
+   "address": "0x323bb0",
+   "name": "_lo0bits",
+   "size": 192,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3246a8",
+   "name": "_ratio",
+   "size": 192,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f0e0",
+   "name": "__sigtramp_r",
+   "size": 196,
+   "tu": "334_signal.c",
+   "file": "../../../../../src/newlib/libc/signal/signal.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cd40",
+   "name": "__sfp",
+   "size": 224,
+   "tu": "318_findfp.c",
+   "file": "../../../../../src/newlib/libc/stdio/findfp.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3214b0",
+   "name": "exponent",
+   "size": 224,
+   "tu": "344_vfprintf.c",
+   "file": "../../../../../src/newlib/libc/stdio/vfprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x32372c",
+   "name": "memchr",
+   "size": 224,
+   "tu": "356_memchr.S",
+   "file": "../../../../../../src/newlib/libc/machine/r5900/memchr.S",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d5c8",
+   "name": "floorf",
+   "size": 228,
+   "tu": "282_sf_floor.c",
+   "file": "../../../../../src/newlib/libm/math/sf_floor.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30a2a0",
+   "name": "sinf",
+   "size": 240,
+   "tu": "262_sf_sin.c",
+   "file": "../../../../../src/newlib/libm/math/sf_sin.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31efe8",
+   "name": "_raise_r",
+   "size": 248,
+   "tu": "334_signal.c",
+   "file": "../../../../../src/newlib/libc/signal/signal.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30a418",
+   "name": "acosf",
+   "size": 252,
+   "tu": "264_wf_acos.c",
+   "file": "../../../../../src/newlib/libm/math/wf_acos.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30a518",
+   "name": "asinf",
+   "size": 252,
+   "tu": "265_wf_asin.c",
+   "file": "../../../../../src/newlib/libm/math/wf_asin.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323eb0",
+   "name": "_pow5mult",
+   "size": 256,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31dc28",
+   "name": "memmove",
+   "size": 260,
+   "tu": "325_memmove.S",
+   "file": "../../../../../../src/newlib/libc/machine/r5900/memmove.S",
+   "state": "todo"
+  },
+  {
+   "address": "0x3238e8",
+   "name": "_multadd",
+   "size": 264,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x322af0",
+   "name": "fflush",
+   "size": 268,
+   "tu": "349_fflush.c",
+   "file": "../../../../../src/newlib/libc/stdio/fflush.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3215f0",
+   "name": "__swsetup",
+   "size": 272,
+   "tu": "346_wsetup.c",
+   "file": "../../../../../src/newlib/libc/stdio/wsetup.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f7b8",
+   "name": "strcpy",
+   "size": 276,
+   "tu": "340_strcpy.S",
+   "file": "../../../../../../src/newlib/libc/machine/r5900/strcpy.S",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ac68",
+   "name": "sqrtf",
+   "size": 280,
+   "tu": "268_wf_sqrt.c",
+   "file": "../../../../../src/newlib/libm/math/wf_sqrt.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30c418",
+   "name": "__ieee754_sqrtf",
+   "size": 300,
+   "tu": "274_ef_sqrt.c",
+   "file": "../../../../../src/newlib/libm/math/ef_sqrt.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30cf80",
+   "name": "__kernel_sinf",
+   "size": 308,
+   "tu": "277_kf_sin.c",
+   "file": "../../../../../src/newlib/libm/math/kf_sin.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3239f0",
+   "name": "_s2b",
+   "size": 308,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f8cc",
+   "name": "strlen",
+   "size": 312,
+   "tu": "341_strlen.S",
+   "file": "../../../../../../src/newlib/libc/machine/r5900/strlen.S",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f538",
+   "name": "strcat",
+   "size": 316,
+   "tu": "338_strcat.S",
+   "file": "../../../../../../src/newlib/libc/machine/r5900/strcat.S",
+   "state": "todo"
+  },
+  {
+   "address": "0x30a618",
+   "name": "fmodf",
+   "size": 320,
+   "tu": "266_wf_fmod.c",
+   "file": "../../../../../src/newlib/libm/math/wf_fmod.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31f674",
+   "name": "strcmp",
+   "size": 324,
+   "tu": "339_strcmp.S",
+   "file": "../../../../../../src/newlib/libc/machine/r5900/strcmp.S",
+   "state": "todo"
+  },
+  {
+   "address": "0x3235a8",
+   "name": "__smakebuf",
+   "size": 328,
+   "tu": "354_makebuf.c",
+   "file": "../../../../../src/newlib/libc/stdio/makebuf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d6d8",
+   "name": "scalbnf",
+   "size": 352,
+   "tu": "284_sf_scalbn.c",
+   "file": "../../../../../src/newlib/libm/common/sf_scalbn.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323fb0",
+   "name": "_lshift",
+   "size": 360,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x322f28",
+   "name": "_malloc_trim_r",
+   "size": 368,
+   "tu": "350_mallocr.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mallocr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x3243a8",
+   "name": "_b2d",
+   "size": 380,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x324528",
+   "name": "_d2b",
+   "size": 380,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30c548",
+   "name": "__kernel_cosf",
+   "size": 388,
+   "tu": "275_kf_cos.c",
+   "file": "../../../../../src/newlib/libm/math/kf_cos.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x324180",
+   "name": "__mdiff",
+   "size": 400,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x321308",
+   "name": "cvt",
+   "size": 420,
+   "tu": "344_vfprintf.c",
+   "file": "../../../../../src/newlib/libc/stdio/vfprintf.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31fa08",
+   "name": "strncpy",
+   "size": 444,
+   "tu": "342_strncpy.S",
+   "file": "../../../../../../src/newlib/libc/machine/r5900/strncpy.S",
+   "state": "todo"
+  },
+  {
+   "address": "0x31cf98",
+   "name": "_memalign_r",
+   "size": 464,
+   "tu": "321_mallocr.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mallocr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d3a0",
+   "name": "rint",
+   "size": 508,
+   "tu": "280_s_rint.c",
+   "file": "../../../../../src/newlib/libm/common/s_rint.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323ca8",
+   "name": "_multiply",
+   "size": 520,
+   "tu": "357_mprec.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mprec.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x321758",
+   "name": "quorem",
+   "size": 544,
+   "tu": "348_dtoa.c",
+   "file": "../../../../../src/newlib/libc/stdlib/dtoa.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30b550",
+   "name": "__ieee754_fmodf",
+   "size": 584,
+   "tu": "271_ef_fmod.c",
+   "file": "../../../../../src/newlib/libm/math/ef_fmod.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31d1a0",
+   "name": "malloc_extend_top",
+   "size": 612,
+   "tu": "323_mallocr.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mallocr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x309fd8",
+   "name": "atanf",
+   "size": 680,
+   "tu": "260_sf_atan.c",
+   "file": "../../../../../src/newlib/libm/math/sf_atan.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30d0b8",
+   "name": "__kernel_tanf",
+   "size": 704,
+   "tu": "278_kf_tan.c",
+   "file": "../../../../../src/newlib/libm/math/kf_tan.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x322c00",
+   "name": "_free_r",
+   "size": 804,
+   "tu": "350_mallocr.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mallocr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30b1b0",
+   "name": "__ieee754_asinf",
+   "size": 924,
+   "tu": "270_ef_asin.c",
+   "file": "../../../../../src/newlib/libm/math/ef_asin.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x323098",
+   "name": "__sfvwrite",
+   "size": 968,
+   "tu": "351_fvwrite.c",
+   "file": "../../../../../src/newlib/libc/stdio/fvwrite.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30c020",
+   "name": "__ieee754_rem_pio2f",
+   "size": 1016,
+   "tu": "273_ef_rem_pio2.c",
+   "file": "../../../../../src/newlib/libm/math/ef_rem_pio2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30ad80",
+   "name": "__ieee754_acosf",
+   "size": 1072,
+   "tu": "269_ef_acos.c",
+   "file": "../../../../../src/newlib/libm/math/ef_acos.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30a758",
+   "name": "powf",
+   "size": 1292,
+   "tu": "267_wf_pow.c",
+   "file": "../../../../../src/newlib/libm/math/wf_pow.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31e908",
+   "name": "_realloc_r",
+   "size": 1404,
+   "tu": "332_mallocr.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mallocr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31d408",
+   "name": "_malloc_r",
+   "size": 1904,
+   "tu": "323_mallocr.c",
+   "file": "../../../../../src/newlib/libc/stdlib/mallocr.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30b798",
+   "name": "__ieee754_powf",
+   "size": 2180,
+   "tu": "272_ef_pow.c",
+   "file": "../../../../../src/newlib/libm/math/ef_pow.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x30c6d0",
+   "name": "__kernel_rem_pio2f",
+   "size": 2220,
+   "tu": "276_kf_rem_pio2.c",
+   "file": "../../../../../src/newlib/libm/math/kf_rem_pio2.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31deb0",
+   "name": "qsort",
+   "size": 2532,
+   "tu": "329_qsort.c",
+   "file": "../../../../../src/newlib/libc/stdlib/qsort.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x321978",
+   "name": "_dtoa_r",
+   "size": 4468,
+   "tu": "348_dtoa.c",
+   "file": "../../../../../src/newlib/libc/stdlib/dtoa.c",
+   "state": "todo"
+  },
+  {
+   "address": "0x31fd68",
+   "name": "_vfprintf_r",
+   "size": 5536,
+   "tu": "344_vfprintf.c",
+   "file": "../../../../../src/newlib/libc/stdio/vfprintf.c",
+   "state": "todo"
+  }
+ ]
+}

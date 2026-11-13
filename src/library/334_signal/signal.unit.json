@@ -1,0 +1,28 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/334_signal/signal.bindings.json",
+ "functions": [
+  "0x31eee8",
+  "0x31ef58",
+  "0x31efe8",
+  "0x31f0e0",
+  "0x31f1a8",
+  "0x31f1d0",
+  "0x31f200",
+  "0x31f228"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}
