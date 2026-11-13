@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 285
+ "score": 292,
+ "blocker": "cleaned with KanjiContext entry table; found flag kept as 0/1 pseudo (orig sets 1 only), arg register priorities"
 }

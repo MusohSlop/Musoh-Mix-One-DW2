@@ -50,9 +50,16 @@ typedef struct KanjiContext {
         int unk8;
         int color;
     } seat[4];                  /* 0x12e40 */
-    unsigned char unknown_12e80[0x176c4 - 0x12e80];
+    struct {
+        unsigned int active;
+        unsigned int pad;
+        unsigned int start;     /* first sprite of the string */
+        unsigned int end;       /* last sprite of the string */
+    } entry[256];               /* 0x12e80 */
+    unsigned char unknown_13e80[0x176c4 - 0x13e80];
     int sp_enabled;             /* 0x176c4 */
     SpAnim sp_anim[256][2];     /* 0x176c8: [0] move, [1] fade/up-down */
+    SpAnim str_anim[256];       /* 0x1c6c8 */
 } KanjiContext;
 
 extern KanjiContext kc;
@@ -103,5 +110,6 @@ extern int KPutsSeatSub(int, int, int, int, int, int);
 extern int KPutsMain(char *, int, int);
 extern void KWindowCentering(char *);
 extern unsigned int KPutsStrLen(char *);
+extern void KPutsSpAnimeSet(unsigned int, int, int, int, int, int, int, int, int);
 
 #endif
