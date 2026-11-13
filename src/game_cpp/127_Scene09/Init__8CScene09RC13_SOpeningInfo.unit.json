@@ -19,7 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 302,
+ "score": 271,
  "blocker": "scheduling/regalloc: Motion::Assign this-pointer placement, spilled loop counter store slot, per-case register choice",
  "note": "wave6/big5: first draft from the 129_Scene10 Init helpers."
 }

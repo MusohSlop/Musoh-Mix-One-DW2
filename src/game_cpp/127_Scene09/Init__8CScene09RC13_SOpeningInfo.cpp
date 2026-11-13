@@ -9,7 +9,7 @@ struct Actor09:BaseObj09{char pad2[128];Actor09*parent;int bone;Motion09 motion;
  void Attach(Actor09*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData09*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};
 struct Cloth09{char pad0[86];unsigned char visible;char pad[0x80b0-87];int reset;void Visible(bool b){visible=b;}};
 struct Human09:Actor09{Motion09 secondary;Actor09 weapon[2];int pad6;Cloth09*cloth[4];int count;
- void ResetCloth(){int n=count;if(n>0){Cloth09**p=cloth;do{(*p++)->reset=1;}while(--n);}}};
+ void ResetCloth(){int n=count;for(int i=0;i<n;i++)cloth[i]->reset=1;}};
 extern MotionData09 *_13CSceneManager$m_motionArray[515];
 extern ModelData09 *_13CSceneManager$m_modelArray[515];
 extern Cloth09 *_10CBaseScene$m_clothArray[4099];
@@ -20,7 +20,7 @@ extern "C" void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int,voi
 #define MDL(n) _13CSceneManager$m_modelArray[n]
 static __inline__ Actor09*Shown(Actor09*r){if(!r->visible)r=0;return r;}
 static __inline__ bool IsSmall(Human09*a){return a->model->data->bones<33;}
-static __inline__ void HideL(Human09*owner){Actor09*w=&owner->weapon[1];w->Visible(false);w->SetActive(false);}
+static __inline__ void HideL(Human09*owner){Actor09*w=&owner->weapon[1];w->SetActive(false);w->Visible(false);}
 static __inline__ void AttachR(Human09*owner,ModelData09*model,MotionData09*motion,int bone){
  if(model){Actor09*w=&owner->weapon[0];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
  else{Actor09*w=&owner->weapon[0];w->SetActive(false);w->Visible(false);w->Detach();}
@@ -34,7 +34,7 @@ static __inline__ void Single(Human09*a,ModelData09*model,MotionData09*motion){
 }
 static __inline__ void Left(Human09*a,ModelData09*model,MotionData09*motion){
  int bone=IsSmall(a)?16:23;
- Actor09*r=&a->weapon[0];r->Detach();r->SetActive(false);r->Visible(false);
+ Actor09*r=&a->weapon[0];r->Detach();r->Visible(false);r->SetActive(false);
  AttachL(a,model,motion,bone);
 }
 static __inline__ void Dual(Human09*a,ModelData09*mr,ModelData09*ml,MotionData09*wr,MotionData09*wl){
