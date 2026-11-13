@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 void SetRootMotion(s32 *arg0, void *arg1, f32 fparg0) {
     f32 *temp_a3;
     f32 *var_a0;
@@ -74,7 +75,7 @@ loop_2:
             if (var_a5 != 0) {
                 switch (temp_v1) {
                 case 0:
-                    *M2C_FIELD(arg1, void **, 0xC) = var_f0;
+                    *(f32 *)M2C_FIELD(arg1, void **, 0xC) = var_f0;
                     break;
                 case 1:
                     M2C_FIELD(M2C_FIELD(arg1, void **, 0xC), f32 *, 4) = var_f0;

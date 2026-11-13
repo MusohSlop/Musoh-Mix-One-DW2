@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 void *KspbufSelect();         /* extern */
 extern s8 D_0041e538[];
 extern volatile s32 gScreenX;
@@ -40,7 +41,7 @@ void KPutsLoopPlConvert(s32 arg0, u32 arg1) {
     u32 var_s0;
     u32 var_s0_2;
     u32 var_v0;
-    void *temp_a0;
+    s8 *temp_a0;
     void *temp_a0_2;
     void *temp_a0_5;
     void *temp_v0_2;

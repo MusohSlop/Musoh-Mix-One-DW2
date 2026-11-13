@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 M2C_UNK AttachHorse__9CHumanObjP9CHorseObj(); /* extern */
 M2C_UNK ClearFrameBuffEffect__9CEffect2D();      /* extern */
 M2C_UNK ClearSmoke__9CEffect3D();                /* extern */
@@ -49,7 +50,7 @@ void SetupCut4__8CScene07(s32 arg0) {
     void *temp_a0_2;
     void *temp_a0_3;
     void *temp_a1_2;
-    void *temp_s0;
+    s8 *temp_s0;
     void *temp_s0_2;
     void *temp_v0;
     void *temp_v0_2;

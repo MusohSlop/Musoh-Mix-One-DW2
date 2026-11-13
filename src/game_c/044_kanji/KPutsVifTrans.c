@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 M2C_UNK KPutsPlconClear();                       /* extern */
 M2C_UNK KPutsSeatControlCaution();          /* extern */
 M2C_UNK KPutsSeatControlFade();             /* extern */
@@ -34,7 +35,7 @@ extern s8 D_00423538[];
 extern s8 gDither[];
 extern s8 gVif1Packet[];
 extern s8 kc[];
-extern M2C_UNK msk.451;
+extern s8 msk_451[];
 
 void KPutsVifTrans(void) {
     s32 sp0;
@@ -113,7 +114,7 @@ void KPutsVifTrans(void) {
     if (M2C_FIELD(kc, s32 *, 0x17620) != 0) {
         sceVif1PkRef(temp_s7, kc, 0xA, 0, 0, 0);
         spC = sp0 * 8;
-        M2C_FIELD(temp_s2, s128 *, 0x10) = (s128) M2C_ERROR_(/* unknown instruction: por $v0, $zero, $zero */);
+        M2C_FIELD(temp_s2, s128 *, 0x10) = (s128) M2C_ERROR(/* unknown instruction: por $v0, $zero, $zero */);
         var_s3_2 = 0;
         M2C_FIELD(temp_s2, s32 *, 0xC) = 0x50000002;
         M2C_FIELD(temp_s2, s64 *, 0x18) = (s64) ((M2C_FIELD(temp_s2, s64 *, 0x18) & ~0xF) | 0xE);
@@ -138,7 +139,7 @@ void KPutsVifTrans(void) {
             var_s3_2 += 1;
             var_v0 = var_s3_2 * 0x10;
         } while (var_s3_2 < 4);
-        M2C_FIELD(temp_s6, s128 *, 0x10) = (s128) M2C_ERROR_(/* unknown instruction: por $a1, $zero, $zero */);
+        M2C_FIELD(temp_s6, s128 *, 0x10) = (s128) M2C_ERROR(/* unknown instruction: por $a1, $zero, $zero */);
         M2C_FIELD(temp_s6, s32 *, 0xC) = 0x50000002;
         M2C_FIELD(temp_s6, s64 *, 0x18) = (s64) ((M2C_FIELD(temp_s6, s64 *, 0x18) & ~0xF) | 0xE);
         M2C_FIELD(temp_s6, s64 *, 0x20) = (s64) *(spC + gDither);
@@ -163,7 +164,7 @@ void KPutsVifTrans(void) {
                     var_a0 = (M2C_UNK *)0x410000;
                 } else {
                     if ((var_s6 == 0) && (*(sp4 + var_v1) == 1)) {
-                        M2C_FIELD(temp_s4, s128 *, 0x10) = (s128) M2C_ERROR_(/* unknown instruction: por $a1, $zero, $zero */);
+                        M2C_FIELD(temp_s4, s128 *, 0x10) = (s128) M2C_ERROR(/* unknown instruction: por $a1, $zero, $zero */);
                         temp_a0 = M2C_FIELD(D_0041ee70, s32 *, 0x6EC8) & 0xF;
                         M2C_FIELD(temp_s4, s32 *, 4) = 0;
                         M2C_FIELD(temp_s4, s32 *, 0) = 0x11000000;
@@ -172,7 +173,7 @@ void KPutsVifTrans(void) {
                         M2C_FIELD(temp_s4, s128 *, 0x10) = (s64) (((((s64) M2C_FIELD(temp_s4, s128 *, 0x10) & ~0x7FFF) | 1 | 0x8000) & (-1U >> 4)) | (0x8000 << 0x2D));
                         M2C_FIELD(temp_s4, s32 *, 0xC) = 0x50000002;
                         if (temp_a0 != 0) {
-                            temp_v0 = (u64) ((0x3FF - *((temp_a0 * 4) + &msk.451)) << 0x20) >> 0x20;
+                            temp_v0 = (u64) ((0x3FF - *((temp_a0 * 4) + msk_451)) << 0x20) >> 0x20;
                             M2C_FIELD(temp_s4, s64 *, 0x20) = (s64) ((temp_v0 * 0x10) | ((temp_v0 << 0x18) | 0xF));
                         } else {
                             M2C_FIELD(temp_s4, s64 *, 0x20) = 5;
@@ -186,7 +187,7 @@ void KPutsVifTrans(void) {
                     if (var_s6 == 1) {
                         var_a0 = (M2C_UNK *)0x410000;
                         if (*(sp4 + var_v1) == 0) {
-                            M2C_FIELD(temp_s5, s128 *, 0x10) = (s128) M2C_ERROR_(/* unknown instruction: por $a1, $zero, $zero */);
+                            M2C_FIELD(temp_s5, s128 *, 0x10) = (s128) M2C_ERROR(/* unknown instruction: por $a1, $zero, $zero */);
                             M2C_FIELD(temp_s5, s32 *, 0) = 0x11000000;
                             var_a1 = temp_s5;
                             M2C_FIELD(temp_s5, s32 *, 4) = 0;

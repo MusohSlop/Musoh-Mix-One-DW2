@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 s32 GetHeightCobj(s32, s32, M2C_UNK *, void *, f32 *); /* extern */
 f32 GetHeightFobj(s32, s32, f32 *, void *, s32);    /* extern */
 M2C_UNK sceVu0FTOI0Vector(s32 *, f32 *);            /* extern */
@@ -35,7 +36,7 @@ f32 get_height2(f32 *arg0, void *arg1, s32 *arg2, s32 arg3) {
     f32 sp1C;
     s32 sp20;
     s32 sp28;
-    M2C_UNK sp30;
+    f32 sp30[2];
     s32 sp40;
     s32 sp44;
     f32 temp_f1;
@@ -71,13 +72,13 @@ f32 get_height2(f32 *arg0, void *arg1, s32 *arg2, s32 arg3) {
                 sceVu0FTOI0Vector(&sp20, &sp10);
                 temp_s1 = Stg_basep + ((sp44 + (sp28 * 0xA1)) * 0x18);
                 if (arg2 != NULL) {
-                    temp_v0 = GetHeightCobj(sp20, sp28, &sp30, arg1, arg0);
+                    temp_v0 = GetHeightCobj(sp20, sp28, sp30, arg1, arg0);
                     if (temp_v0 == 0) {
                         *arg2 = 0;
                         goto block_9;
                     }
                     *arg2 = temp_v0;
-                    var_f0 = sp34;
+                    var_f0 = sp30[1];
                 } else {
 block_9:
                     if (!(M2C_FIELD(temp_s1, u16 *, 0x16) & 7)) {

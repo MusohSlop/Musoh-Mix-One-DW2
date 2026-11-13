@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 M2C_UNK SetMotion__13CBaseModelObjP11CMotionData(); /* extern */
 M2C_UNK SetupCut1__8CScene07();               /* extern */
 M2C_UNK Trace__FPCce(); /* extern */
@@ -99,7 +100,7 @@ void Init__8CScene07RC13_SOpeningInfo(void *arg0, s32 arg1) {
     var_s0 = 0 * 4;
     do {
         temp_s0 = arg0 + 4 + var_s0;
-        temp_v1 = *((*(arg1 + 0x64 + var_s0) * 4) + _10CBaseScene$m_leaderArray);
+        temp_v1 = *(s32 *)((*(s32 *)(arg1 + 0x64 + var_s0) * 4) + _10CBaseScene$m_leaderArray);
         *temp_s0 = temp_v1;
         Unit__7CMatrix(temp_v1);
         temp_a0 = var_s4 == 0;

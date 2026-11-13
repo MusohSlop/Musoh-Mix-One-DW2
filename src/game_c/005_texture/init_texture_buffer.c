@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 M2C_UNK get_buff_w(); /* extern */
 extern s32 clut_buff_num;
 extern s8 csel_gulTexData[];
@@ -32,9 +33,7 @@ extern s8 main_gulClutData[];
 extern u32 tex_buff_num;
 
 void init_texture_buffer(void) {
-    f32 sp[4] __attribute__((aligned(16)));
-    u16 sp[0];
-    u16 sp2;
+    u16 sp[8] __attribute__((aligned(16)));
     u16 sp10;
     u16 sp12;
     u16 sp20;
@@ -199,24 +198,24 @@ void init_texture_buffer(void) {
     var_s3 = 0;
     gulTexData = game_gulTexData;
     gulClutData = main_gulClutData;
-    sp2 = temp_a3;
+    sp[1] = temp_a3;
     clut_buff_num = 0;
-    get_buff_w(2, sp, &sp2, temp_a3, game_gulTexData);
+    get_buff_w(2, sp, &sp[1], temp_a3, game_gulTexData);
     temp_a3_2 = sp[0];
     sp[0] = 0x40;
-    temp_a3_3 = temp_a3_2 * sp2;
+    temp_a3_3 = temp_a3_2 * sp[1];
     temp_v1 = gResV - (((s32) ((gResV > -1) ? gResV : (gResV + 0x3F)) >> 6) << 6);
     temp_a4 = temp_v1 > -1;
     temp_a5 = temp_a3_3 >> 0x1F;
     temp_a3_4 = (s32) (temp_a3_3 + temp_a5) >> 1;
     temp_s2 = temp_a3_4;
-    sp2 = ((temp_a4 != 0) ? temp_v1 : (temp_v1 + 0x1F)) & 0xFFE0;
+    sp[1] = ((temp_a4 != 0) ? temp_v1 : (temp_v1 + 0x1F)) & 0xFFE0;
     var_s5 = temp_s2;
-    get_buff_w(2, sp, &sp2, (u16) temp_a3_4, (M2C_UNK *) temp_a4, temp_a5);
+    get_buff_w(2, sp, &sp[1], (u16) temp_a3_4, (M2C_UNK *) temp_a4, temp_a5);
     if (((s32) ((gResH > -1) ? gResH : (gResH + 0x3F)) >> 6) > 0) {
         do {
             var_s0 = 7;
-            var_s5 += (s32) (sp[0] * sp2) / 2;
+            var_s5 += (s32) (sp[0] * sp[1]) / 2;
 loop_3:
             sp10 = 0x10;
             sp12 = 0x10;
@@ -241,7 +240,7 @@ loop_3:
     if (((s32) ((gResH > -1) ? gResH : (gResH + 0x3F)) >> 6) > 0) {
         do {
             var_s0_2 = 0xF;
-            var_s5_2 += (s32) (sp[0] * sp2) / 2;
+            var_s5_2 += (s32) (sp[0] * sp[1]) / 2;
 loop_8:
             sp10 = 8;
             sp12 = 2;
@@ -299,15 +298,15 @@ loop_8:
                 } while (var_s0_4 >= 0);
             }
             var_s3_3 += 1;
-            temp_a1 = sp[0] * sp2;
+            temp_a1 = sp[0] * sp[1];
             var_s5_3 += (s32) (temp_a1 + (temp_a1 >> 0x1F)) >> 1;
         } while (var_s3_3 < ((s32) ((gResH > -1) ? gResH : (gResH + 0x3F)) >> 6));
     }
     sp[0] = (u16) gResH;
-    sp2 = (u16) gResV;
-    get_buff_w(0x32, sp, &sp2);
+    sp[1] = (u16) gResV;
+    get_buff_w(0x32, sp, &sp[1]);
     var_s3_4 = 0x13F;
-    temp_v0_5 = (s32) (sp[0] * sp2) / 2;
+    temp_v0_5 = (s32) (sp[0] * sp[1]) / 2;
     var_s5_4 = ((s64) temp_v0_5 * 2) + temp_v0_5;
     do {
         sp10 = 0x10;

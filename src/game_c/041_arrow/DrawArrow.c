@@ -54,7 +54,7 @@ void DrawArrow(void) {
             var_v0 = var_s1 << 6;
             if (bInViewVolume(var_s0 + 0x10) != 0) {
                 M2C_FIELD(var_s0, s16 *, 0x3E) = 1;
-                M2C_FIELD((var_v0 + (*(void *)0x70003FFC * 0xFD0) + gArrowLW), f32 *, 0x5C) = 1.0f;
+                M2C_FIELD((var_v0 + (*(s32 *)0x70003FFC * 0xFD0) + gArrowLW), f32 *, 0x5C) = 1.0f;
             } else {
                 M2C_FIELD(var_s0, s16 *, 0x3E) = 0;
                 goto block_10;
@@ -62,14 +62,14 @@ void DrawArrow(void) {
         } else {
             var_v0 = var_s1 << 6;
 block_10:
-            var_v1 = *(void *)0x70003FFC * 0xFD0;
+            var_v1 = *(s32 *)0x70003FFC * 0xFD0;
 block_11:
             M2C_FIELD((var_v0 + var_v1 + gArrowLW), s32 *, 0x5C) = 0;
         }
         var_s1 += 1;
         var_s0 += 0x40;
     } while (var_s1 < 0x32);
-    temp_s0 = (*(void *)0x70003FFC << 5) + gVif1Packet;
+    temp_s0 = (*(s32 *)0x70003FFC << 5) + gVif1Packet;
     sceVif1PkCnt(temp_s0, 0);
     sceVif1PkAlign(temp_s0, 2, 0);
     sceVif1PkAddCode(temp_s0, 0x11000000);
@@ -82,5 +82,5 @@ block_11:
     sceVif1PkCloseDirectCode(temp_s0);
     sceVif1PkTerminate(temp_s0);
     sceVif1PkRef(temp_s0, gArrowModel, 0x85, 0, 0, 0);
-    sceVif1PkRef(temp_s0, (*(void *)0x70003FFC * 0xFD0) + gArrowLW, 0xFD, 0, 0, 0);
+    sceVif1PkRef(temp_s0, (*(s32 *)0x70003FFC * 0xFD0) + gArrowLW, 0xFD, 0, 0, 0);
 }

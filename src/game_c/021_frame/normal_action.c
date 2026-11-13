@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 s32 CollisionDetectLine(f32 *, M2C_UNK *, void *, f32 *, M2C_UNK); /* extern */
 M2C_UNK GetViewAtp(f32 *);                          /* extern */
 M2C_UNK PushOfViewData();             /* extern */
@@ -110,39 +111,39 @@ s32 normal_action(void *arg0, s32 arg6) {
     var_f21 = M2C_FIELD(arg0, f32 *, 0x50);
     var_s8 = 1;
     if ((var_s6 != 0) && ((M2C_FIELD(M2C_FIELD(temp_s1, s32 **, 0x24), s64 *, 0) & 0x420) == 0x20)) {
-        M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR_(/* unknown instruction: vcallms 0x20 */);
-        M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR_(/* unknown instruction: vcallms 0x20 */);
+        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
+        M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
+        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
+        M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
         temp_f0 = M2C_FIELD(temp_s1, f32 *, 0x10);
-        sp28 = (temp_f0 * M2C_ERROR_(/* unknown instruction: qmfc2 $a5, $vf2 */)) + (M2C_ERROR_(/* unknown instruction: qmfc2 $a5, $vf2 */) * 0.2f);
-        sp20 = (temp_f0 * M2C_ERROR_(/* unknown instruction: qmfc2.i $a5, $vf1 */)) + (M2C_ERROR_(/* unknown instruction: qmfc2.i $a5, $vf1 */) * 0.2f);
-        M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf2 */);
-        M2C_ERROR_(/* unknown instruction: vcallms 0x30 */);
-        M2C_FIELD(temp_s1, f32 *, 0xC) = (f32) M2C_ERROR_(/* unknown instruction: qmfc2.i $a5, $vf1 */);
-        M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR_(/* unknown instruction: vsqrt $q, $vf1x */);
-        M2C_ERROR_(/* unknown instruction: vwaitq */);
-        if (!(M2C_ERROR_(/* unknown instruction: cfc2 $a5, $vi22 */) < 12.0f)) {
+        sp28 = (temp_f0 * M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */)) + (M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * 0.2f);
+        sp20 = (temp_f0 * M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */)) + (M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * 0.2f);
+        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
+        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf2 */);
+        M2C_ERROR(/* unknown instruction: vcallms 0x30 */);
+        M2C_FIELD(temp_s1, f32 *, 0xC) = (f32) M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */);
+        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
+        M2C_ERROR(/* unknown instruction: vsqrt $q, $vf1x */);
+        M2C_ERROR(/* unknown instruction: vwaitq */);
+        if (!(M2C_ERROR(/* unknown instruction: cfc2 $a5, $vi22 */) < 12.0f)) {
             var_f0 = 12.0f;
         } else {
-            M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf1 */);
-            M2C_ERROR_(/* unknown instruction: vsqrt $q, $vf1x */);
-            M2C_ERROR_(/* unknown instruction: vwaitq */);
-            var_f0 = M2C_ERROR_(/* unknown instruction: cfc2 $a5, $vi22 */);
+            M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
+            M2C_ERROR(/* unknown instruction: vsqrt $q, $vf1x */);
+            M2C_ERROR(/* unknown instruction: vwaitq */);
+            var_f0 = M2C_ERROR(/* unknown instruction: cfc2 $a5, $vi22 */);
         }
         M2C_FIELD(temp_s1, f32 *, 0x10) = var_f0;
     }
     if ((M2C_FIELD(temp_s1, s32 *, 0x194) & 0x20) && ((s32) M2C_FIELD(M2C_FIELD(temp_s1, s32 **, 0x24), s64 *, 0) & 8)) {
-        M2C_ERROR_(/* unknown instruction: lqc2 $vf4, ($v1) */);
-        M2C_ERROR_(/* unknown instruction: lqc2 $vf5, ($v0) */);
-        M2C_ERROR_(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
-        M2C_ERROR_(/* unknown instruction: sqc2 $vf6, ($a0) */);
-        M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR_(/* unknown instruction: vsqrt $q, $vf1x */);
-        M2C_ERROR_(/* unknown instruction: vwaitq */);
-        temp_a5 = M2C_ERROR_(/* unknown instruction: cfc2 $a5, $vi22 */);
+        M2C_ERROR(/* unknown instruction: lqc2 $vf4, ($v1) */);
+        M2C_ERROR(/* unknown instruction: lqc2 $vf5, ($v0) */);
+        M2C_ERROR(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
+        M2C_ERROR(/* unknown instruction: sqc2 $vf6, ($a0) */);
+        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
+        M2C_ERROR(/* unknown instruction: vsqrt $q, $vf1x */);
+        M2C_ERROR(/* unknown instruction: vwaitq */);
+        temp_a5 = M2C_ERROR(/* unknown instruction: cfc2 $a5, $vi22 */);
         M2C_FIELD(temp_s1, f32 *, 0x10) = temp_a5;
         var_a6 = M2C_BITWISE(s32, temp_a5) & 0x7FFFFFFF;
         if (M2C_BITWISE(f32, var_a6) < 1.0f) {
@@ -150,10 +151,10 @@ s32 normal_action(void *arg0, s32 arg6) {
         }
         temp_f2_3 = M2C_FIELD(temp_s1, f32 *, 0x10);
         if (temp_f2_3 != 0.0f) {
-            M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf1 */);
-            M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf2 */);
-            M2C_ERROR_(/* unknown instruction: vcallms 0x30 */);
-            M2C_FIELD(temp_s1, f32 *, 0xC) = (f32) M2C_ERROR_(/* unknown instruction: qmfc2.i $a5, $vf1 */);
+            M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
+            M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf2 */);
+            M2C_ERROR(/* unknown instruction: vcallms 0x30 */);
+            M2C_FIELD(temp_s1, f32 *, 0xC) = (f32) M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */);
         }
         if (var_s6 != 0) {
             M2C_FIELD(temp_s1, f32 *, 0xC) = (f32) M2C_FIELD(temp_s1, f32 *, 0x1BC);
@@ -201,14 +202,14 @@ block_38:
                 if ((temp_v0 != NULL) && (RideHorse(arg0, temp_v0) != 0)) {
                     sp30 = M2C_FIELD(&D_003a7290, s64 *, 0);
                     sp38 = M2C_FIELD(&D_003a7290, s64 *, 8);
-                    M2C_ERROR_(/* unknown instruction: lqc2 $vf4, ($a2) */);
-                    M2C_ERROR_(/* unknown instruction: lqc2 $vf5, ($v0) */);
-                    M2C_ERROR_(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
-                    M2C_ERROR_(/* unknown instruction: sqc2 $vf6, ($sp) */);
-                    M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf1 */);
-                    M2C_ERROR_(/* unknown instruction: qmtc2 $a5, $vf2 */);
-                    M2C_ERROR_(/* unknown instruction: vcallms 0x30 */);
-                    temp_f2_4 = M2C_ERROR_(/* unknown instruction: qmfc2.i $a5, $vf1 */) - M2C_FIELD(temp_v0, f32 *, 0x44);
+                    M2C_ERROR(/* unknown instruction: lqc2 $vf4, ($a2) */);
+                    M2C_ERROR(/* unknown instruction: lqc2 $vf5, ($v0) */);
+                    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
+                    M2C_ERROR(/* unknown instruction: sqc2 $vf6, ($sp) */);
+                    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
+                    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf2 */);
+                    M2C_ERROR(/* unknown instruction: vcallms 0x30 */);
+                    temp_f2_4 = M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) - M2C_FIELD(temp_v0, f32 *, 0x44);
                     if (temp_f2_4 > 3.1415927f) {
                         var_f1 = temp_f2_4 - 6.2831855f;
                     } else {
@@ -231,10 +232,10 @@ block_38:
                     if (CollisionDetectLine(&sp10, &sp40, temp_s1 + 0x150, &sp30, (M2C_FIELD(arg0, u8 *, 0x17) != 0) ? 1 : 2) != 0) {
                         sp30 = (s128) sp10;
                     }
-                    M2C_ERROR_(/* unknown instruction: lqc2 $vf4, ($s0) */);
-                    M2C_ERROR_(/* unknown instruction: lqc2 $vf5, ($s5) */);
-                    M2C_ERROR_(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
-                    M2C_ERROR_(/* unknown instruction: sqc2 $vf6, ($s0) */);
+                    M2C_ERROR(/* unknown instruction: lqc2 $vf4, ($s0) */);
+                    M2C_ERROR(/* unknown instruction: lqc2 $vf5, ($s5) */);
+                    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
+                    M2C_ERROR(/* unknown instruction: sqc2 $vf6, ($s0) */);
                     M2C_FIELD(temp_s1, void **, 0x38) = temp_v0;
                     M2C_FIELD(temp_s1, f32 *, 0x1C) = (f32) M2C_FIELD(temp_s1, f32 *, 0x44);
                     M2C_FIELD(temp_s1, s128 *, 0x50) = (f32) (M2C_BITWISE(f32, M2C_FIELD(temp_s1, s128 *, 0x50)) + sp30);

@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 M2C_UNK TransMatrix();                /* extern */
 M2C_UNK sceVu0ApplyMatrix(void *, void *, void *, M2C_UNK, M2C_UNK, s64, s32, f32); /* extern */
 extern s8 gArrowBuf[];
@@ -60,18 +61,18 @@ s32 SetArrow2(void *arg0, void *arg2, s32 arg3) {
     M2C_FIELD(temp_s1, f32 *, 0x2C) = 1.0f;
     M2C_FIELD(temp_s1, f32 *, 0x28) = (f32) M2C_FIELD(arg0, f32 *, 8);
     gArrowNowNum = temp_hi;
-    M2C_ERROR_(/* unknown instruction: lqc2 $vf1, ($a1) */);
-    M2C_ERROR_(/* unknown instruction: vcallms 0x40 */);
-    M2C_ERROR_(/* unknown instruction: sqc2 $vf16, ($v1) */);
-    M2C_ERROR_(/* unknown instruction: sqc2 $vf17, 0x10($v1) */);
-    M2C_ERROR_(/* unknown instruction: sqc2 $vf18, 0x20($v1) */);
-    M2C_ERROR_(/* unknown instruction: sqc2 $vf19, 0x30($v1) */);
+    M2C_ERROR(/* unknown instruction: lqc2 $vf1, ($a1) */);
+    M2C_ERROR(/* unknown instruction: vcallms 0x40 */);
+    M2C_ERROR(/* unknown instruction: sqc2 $vf16, ($v1) */);
+    M2C_ERROR(/* unknown instruction: sqc2 $vf17, 0x10($v1) */);
+    M2C_ERROR(/* unknown instruction: sqc2 $vf18, 0x20($v1) */);
+    M2C_ERROR(/* unknown instruction: sqc2 $vf19, 0x30($v1) */);
     var_f0 = 64.0f;
     if ((gGameMode & 0x12) == 2) {
         var_f0 = 36.0f;
     }
     temp_s0 = temp_s3 + 0x20 + gArrowLW;
-    sceVu0ApplyMatrix(temp_s1, temp_s0, sp, 0x32, M2C_ERROR_(/* unknown instruction: qmfc2.i $a5, $vf1 */), M2C_FIELD(&D_003a7aa0, s64 *, 0), temp_hi, var_f0);
+    sceVu0ApplyMatrix(temp_s1, temp_s0, sp, 0x32, M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */), M2C_FIELD(&D_003a7aa0, s64 *, 0), temp_hi, var_f0);
     M2C_FIELD(temp_s1, s32 *, 0xC) = 0;
     TransMatrix(temp_s0, temp_s1 + 0x10);
     temp_v0 = temp_s3 + gArrowLW;

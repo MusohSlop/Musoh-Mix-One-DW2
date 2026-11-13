@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 M2C_UNK FlushCache();                        /* extern */
 M2C_UNK SetDraw();                           /* extern */
 M2C_UNK WaitLoadImage();                            /* extern */
@@ -30,10 +31,7 @@ M2C_UNK sceGsSetDefLoadImage(); /* extern */
 extern s8 LoadImageEnv[];
 
 s32 LoadClut0ToAdr(void *arg0, s32 arg1, s16 arg2, u64 arg3, s64 arg4, u64 *arg5) {
-    f32 sp[4] __attribute__((aligned(16)));
-    u16 sp[0];
-    u16 sp2;
-    s64 sp[2];
+    u16 sp[8] __attribute__((aligned(16)));
     u64 *sp10;
     void *sp14;
     s64 sp18;
@@ -71,7 +69,7 @@ s32 LoadClut0ToAdr(void *arg0, s32 arg1, s16 arg2, u64 arg3, s64 arg4, u64 *arg5
     var_s8 = 0;
     temp_s3 = M2C_FIELD(arg0, s32 *, 0);
     sp20 = (s32) M2C_FIELD(arg0, s16 *, 0xA);
-    sp[2] = arg4;
+    sp[4] = arg4;
     sp10 = arg5;
     if (temp_a1 != 0) {
         var_s0 = temp_s3 - 0xC;
@@ -80,18 +78,18 @@ s32 LoadClut0ToAdr(void *arg0, s32 arg1, s16 arg2, u64 arg3, s64 arg4, u64 *arg5
         } else {
             var_s8 = 0x10;
             sp[0] = 0x10;
-            temp_s0 = (s64) (sp[2] << 0x20) >> 0x20;
-            sp2 = 0x10;
-            get_buff_w(temp_s0, sp, &sp2);
+            temp_s0 = (s64) (sp[4] << 0x20) >> 0x20;
+            sp[1] = 0x10;
+            get_buff_w(temp_s0, sp, &sp[1]);
             var_s1 = temp_s0;
             goto block_5;
         }
     } else {
         sp[0] = 8;
-        temp_s0_2 = (s64) (sp[2] << 0x20) >> 0x20;
-        sp2 = 2;
+        temp_s0_2 = (s64) (sp[4] << 0x20) >> 0x20;
+        sp[1] = 2;
         var_s1 = temp_s0_2;
-        get_buff_w(temp_s0_2, sp, &sp2);
+        get_buff_w(temp_s0_2, sp, &sp[1]);
         var_s8 = 1;
 block_5:
         var_s0 = temp_s3 - 0xC;
@@ -106,7 +104,7 @@ block_5:
     case 0x1:
     case 0x30:
     case 0x31:
-        var_v0 = sp[0] * sp2;
+        var_v0 = sp[0] * sp[1];
 block_12:
         var_a3 = var_v0;
         break;
@@ -114,15 +112,15 @@ block_12:
     case 0xA:
     case 0x32:
     case 0x3A:
-        temp_v0_2 = sp[0] * sp2;
+        temp_v0_2 = sp[0] * sp[1];
         var_v0 = (s32) (temp_v0_2 + (temp_v0_2 >> 0x1F)) >> 1;
         goto block_12;
     case 0x13:
-        temp_a0 = sp[0] * sp2;
+        temp_a0 = sp[0] * sp[1];
         var_v0 = (s32) ((temp_a0 > -1) ? temp_a0 : (temp_a0 + 3)) >> 2;
         goto block_12;
     case 0x14:
-        temp_a0_2 = sp[0] * sp2;
+        temp_a0_2 = sp[0] * sp[1];
         var_v0 = (s32) ((temp_a0_2 > -1) ? temp_a0_2 : (temp_a0_2 + 7)) >> 3;
         goto block_12;
     }
@@ -133,7 +131,7 @@ block_12:
     var_a0 = 0;
     sp40 = var_s0_2 >> 6;
     sp48 = (s64) arg2 << 0x30;
-    sp38 = sp[2] << 0x33;
+    sp38 = sp[4] << 0x33;
     if (sp20 > 0) {
         sp30 = var_s8 * 2;
         do {
@@ -151,7 +149,7 @@ block_12:
                     temp_v0_3 = M2C_FIELD(var_s0_3, s64 *, 0x18);
                     var_s0_3 += 0x20;
                     M2C_FIELD(temp_s2, s64 *, 0x18) = temp_v0_3;
-                    sceGsSetDefLoadImage(LoadImageEnv, (s16) ((var_s0_2 >> 6) & 0xFFFF), (s16) (sp28 & 0xFFFF), (s16) (sp[2] & 0xFFFF), temp_a4, temp_a5_2, 8, 2);
+                    sceGsSetDefLoadImage(LoadImageEnv, (s16) ((var_s0_2 >> 6) & 0xFFFF), (s16) (sp28 & 0xFFFF), (s16) (sp[4] & 0xFFFF), temp_a4, temp_a5_2, 8, 2);
                     FlushCache(0);
                     SetDraw(0);
                     sceGsExecLoadImage(LoadImageEnv, temp_s2);

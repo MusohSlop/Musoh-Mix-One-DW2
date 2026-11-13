@@ -1,4 +1,5 @@
 /* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -7,6 +8,7 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
+typedef unsigned int s128 __attribute__((mode(TI)));
 typedef float f32;
 typedef double f64;
 typedef s32 M2C_UNK;
@@ -17,7 +19,6 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
 M2C_UNK FlushCache();                        /* extern */
 M2C_UNK SetDraw();                           /* extern */
 M2C_UNK WaitLoadImage();                            /* extern */
@@ -76,7 +77,7 @@ s32 LoadPixel(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     temp_s1 = arg4 << 5;
     temp_v0_2 = pMalloc(temp_s0, temp_a1);
     memcpy(temp_v0_2, temp_s4 + 4, temp_s0);
-    sceGsSetDefLoadImage(LoadImageEnv, (s16) (((u64) *(temp_s1 + gulTexData) >> 6) & 0xFFFF), (s16) sp0, var_s5, (s16) (arg2 & 0xFFFF), (s16) (arg3 & 0xFFFF), var_s3, temp_s8);
+    sceGsSetDefLoadImage(LoadImageEnv, (s16) (((u64) *(s32 *)(temp_s1 + gulTexData) >> 6) & 0xFFFF), (s16) sp0, var_s5, (s16) (arg2 & 0xFFFF), (s16) (arg3 & 0xFFFF), var_s3, temp_s8);
     FlushCache(0);
     SetDraw(0);
     sceGsExecLoadImage(LoadImageEnv, temp_v0_2);
@@ -110,5 +111,5 @@ loop_12:
             }
         }
     }
-    return ((u64) *(temp_s1 + gulTexData) >> 6) | (0x8000 << 0x13) | (((s64) ((s64) var_v1 << 0x30) >> 0x16) | ((u64) (var_s5 << 0x30) >> 0x1C)) | (((sp0 & 0xFFFF) << 0xE) | ((s64) ((s64) var_v1_2 << 0x30) >> 0x12));
+    return ((u64) *(s32 *)(temp_s1 + gulTexData) >> 6) | (0x8000 << 0x13) | (((s64) ((s64) var_v1 << 0x30) >> 0x16) | ((u64) (var_s5 << 0x30) >> 0x1C)) | (((sp0 & 0xFFFF) << 0xE) | ((s64) ((s64) var_v1_2 << 0x30) >> 0x12));
 }
