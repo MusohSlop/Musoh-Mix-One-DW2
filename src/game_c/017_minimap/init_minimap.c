@@ -235,7 +235,7 @@ void init_minimap(void)
                 blk = fb->packet + j * 0x60;
                     MM_SPTEX_HEADER(blk);
                     init_spritex(blk + 32, tex0, 1);
-                    P64(blk + 32, 0x10) = ((u64)((k << 7) / 3) << 24) | 0x140408040ULL;
+                    P64(blk + 32, 0x10) = ((u64)((k << 7) / 3) << 24) | 0x100408040ULL;
                     v.v[0] = 448.0f; v.v[1] = 48.0f; v.v[2] = 512.0f; v.v[3] = 112.0f;
                     sceVu0FTOI4Vector((MiniFixed *)&f, &v);
                     MM_UV(blk + 32, 0x18, 0x1a, 0x28, 0x2a);
