@@ -32,6 +32,7 @@ class CVector3N {
 public:
     CVector *data, *last;
     int count;
+    CVector &operator[](int i) { return data[i]; }
     void MulAdd(float, const CVector3N &);
     void ZeroClear();
 };
@@ -40,6 +41,7 @@ class CDiagonalHalfProjectionMatrix3N {
 public:
     SDegree *data, *last;
     int count;
+    void SetFreedom(int i, int freedom) { data[i].freedom = freedom; }
     void Set(int i, CVector direction, int freedom)
     {
         data[i].direction = direction;
@@ -49,25 +51,25 @@ public:
     {
         SDegree *d = data;
         CVector *f = v.data;
-        for (unsigned int k = 0; k < (unsigned int)count; k++, d++, f++) {
+        unsigned int n = count;
+        for (unsigned int k = 0; k < n; k++, f++, d++) {
             switch (d->freedom) {
             case 0:
-                f->x = 0.0f;
-                f->y = 0.0f;
-                f->z = 0.0f;
-                break;
-            case 1:
-                EE_VU0_PROJECT_XYZ(&d->direction, f);
+                f->x = f->y = f->z = 0.0f;
                 break;
             case 2: {
                 int flag;
+                CVector *out = f;
                 EE_VU0_HALF_PROJECT_FLAG(flag, &d->direction, f);
                 if (flag)
-                    EE_SQC2_VF(5, f, 0);
+                    EE_SQC2_VF(5, out, 0);
                 else
-                    EE_SQC2_VF(2, f, 0);
+                    EE_SQC2_VF(2, out, 0);
                 break;
             }
+            case 1:
+                EE_VU0_PROJECT_XYZ(&d->direction, f);
+                break;
             }
         }
     }
@@ -162,7 +164,7 @@ void CEulerClothObj::Tick(float time)
             for (i = 0; i < count; i++) {
                 if (data->flags[i] & 1)
                     continue;
-                degree.data[i].freedom = 3;
+                degree.SetFreedom(i, 3);
             }
             for (CCollisionObject **p = collisions.begin(); p != collisions.end(); p++) {
                 (*p)->Tick();
@@ -170,9 +172,9 @@ void CEulerClothObj::Tick(float time)
                 for (i = 0; i < count; i++) {
                     if (data->flags[i] & 1)
                         continue;
-                    sceVu0ScaleVectorXYZ(&move, &velocity.data[i], step);
-                    if ((*p)->Collide(position.data[i], move, hit, scale)) {
-                        sceVu0DivVectorXYZ(&velocity.data[i], &move, step);
+                    sceVu0ScaleVectorXYZ(&move, &velocity[i], step);
+                    if ((*p)->Collide(position[i], move, hit, scale)) {
+                        sceVu0DivVectorXYZ(&velocity[i], &move, step);
                         degree.Set(i, hit, 2);
                     }
                 }
@@ -185,7 +187,7 @@ void CEulerClothObj::Tick(float time)
         } else {
             for (int i = 0; i < count; i++) {
                 if (data->flags[i] & 1)
-                    force.data[i] = zero;
+                    force[i] = zero;
             }
         }
         position.MulAdd(step, velocity);
@@ -195,6 +197,6 @@ void CEulerClothObj::Tick(float time)
     }
     for (int i = 0; i < count; i++) {
         if (data->flags[i] & 1)
-            velocity.data[i] = zero;
+            velocity[i] = zero;
     }
 }
