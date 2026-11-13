@@ -10,7 +10,8 @@ typedef struct Animation {
     unsigned short flags;        /* 0x04 */
     unsigned char from;          /* 0x06: motion this entry chains from */
     unsigned char window;        /* 0x07 */
-    unsigned char pad8[3];
+    unsigned char pad8[2];
+    unsigned char start_frame;   /* 0x0a */
     unsigned char first_frame;   /* 0x0b */
     unsigned char pad0c[20];
 } Animation;                     /* 32 bytes */
