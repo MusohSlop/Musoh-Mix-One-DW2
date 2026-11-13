@@ -136,10 +136,9 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         }
     } else {
         if (um->kind != 136 && !(atk->flags & 0x8008) && v->maxhp) {
-            int pct = v->hp * 100 / v->maxhp;
-            int sp;
-            if (pct < 30) sp = d.damage * 4;
-            else if (pct < 60) sp = d.damage * 2;
+            int sp = v->hp * 100 / v->maxhp;
+            if (sp < 30) sp = d.damage * 4;
+            else if (sp < 60) sp = d.damage * 2;
             else sp = d.damage;
             IncreaseSpecialPower(v, sp);
             IncreaseSpecialPower(u, d.damage / 8);

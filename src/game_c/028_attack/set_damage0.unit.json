@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 54,
+ "score": 39,
  "blocker": "w6/big5d draft: damage/rate stores go through callee-saved pointers sp+16/sp+20 in the original (inline-helper pointer params not folded); div1/mflo1 for the hp percentage; register allocation of the SpecialPower temp and the state pointer copy"
 }
