@@ -11,7 +11,7 @@ extern char _vt$28CEulerFixedNormalInteraction[];
 struct CVector {
     float x, y, z, w;
     CVector(const CVector &s) { sceVu0CopyVector(this, __opRA3_f__7CVector((void *)&s)); }
-    CVector &operator-=(const CVector &);
+    void operator-=(const CVector &);
     float Length() { return sqrtf(x * x + y * y + z * z); }
 } __attribute__((aligned(16)));
 static inline float Damping(float k, float mass) { return sqrtf(k * 8.0f / mass); }

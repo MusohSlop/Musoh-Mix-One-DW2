@@ -18,7 +18,7 @@
   "0x2e9fa8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "regalloc: v0/v1 swap for self->data vs second<<4 in the second CVector copy (Get(second))"
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g2b: CVector::operator-= returns void (frees v0 for the data pointer)"
 }
