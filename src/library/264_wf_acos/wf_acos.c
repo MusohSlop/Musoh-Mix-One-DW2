@@ -20,12 +20,7 @@
 #include "newlib_math.h"
 
 
-#ifdef _HAVE_STDC
 	float acosf(float x)		/* wrapper acosf */
-#else
-	float acosf(x)			/* wrapper acosf */
-	float x;
-#endif
 {
 	float z;
 	struct exception exc;

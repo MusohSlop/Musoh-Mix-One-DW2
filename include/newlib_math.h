@@ -131,7 +131,8 @@ struct exception {
 #define ERANGE 34
 
 int matherr (struct exception *);
-extern int errno;
+int *__errno (void);
+#define errno (*__errno())
 
 float __ieee754_sqrtf (float);
 float __ieee754_acosf (float);

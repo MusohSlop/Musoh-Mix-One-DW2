@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x30ad80"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 68,
+ "blocker": "float divide: ee_div_s asm blocks change instruction scheduling around div.s"
+}

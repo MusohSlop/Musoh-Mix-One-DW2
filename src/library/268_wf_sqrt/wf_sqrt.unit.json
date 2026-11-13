@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/268_wf_sqrt/wf_sqrt.bindings.json",
+ "functions": [
+  "0x30ac68"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 28,
+ "blocker": "old-style matherr wrapper (newlib-1.9.0 source): frame 112 vs 96, extra saved s1"
+}

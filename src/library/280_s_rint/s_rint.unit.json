@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--small-data",
+  "0",
+  "--flag=-fno-builtin"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x30d3a0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 25,
+ "blocker": "double (soft-float) rint from newlib-1.9.0: register/ordering differences"
+}
