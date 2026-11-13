@@ -21,10 +21,11 @@ extern void get_replaydata1(int,int),set_leader_index(int,int);
 static inline Group *get_group(int side,int index){return (Group*)((char*)group_info+(side*sizeof(group_info[0])+index*sizeof(Group)));}
 static inline int FirstPlayerRecord(void){
  int index=0;
+ if(!get_group(0,maindata.records[0][0].group)->state->special)return 0;
 again:
- if(!get_group(0,maindata.records[0][index].group)->state->special)return index;
- if(++index<11)goto again;
- return 11;
+ if(++index>=11)return 11;
+ if(get_group(0,maindata.records[0][index].group)->state->special)goto again;
+ return index;
 }
 static inline int HasReplayRecord(int side,int index,ReplayRecord *record){
  int valid=1,first=11;

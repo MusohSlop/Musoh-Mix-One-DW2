@@ -16,6 +16,6 @@
  "functions": [
   "0x2b8c80"
  ],
- "score": 623,
+ "score": 557,
  "blocker": "FirstPlayerRecord is a goto loop (original: no loop.c hoisting/strength reduction, madd per iteration, index 0 checked before the loop); remaining: frame==0 register allocation/spill slots"
 }
