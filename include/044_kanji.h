@@ -37,7 +37,8 @@ typedef struct KanjiContext {
     unsigned int frame_color;   /* 0x12e14 */
     unsigned int moji_w;        /* 0x12e18 */
     unsigned int moji_h;        /* 0x12e1c */
-    unsigned char unknown_12e20[8];
+    int last_x;                 /* 0x12e20 */
+    int last_y;                 /* 0x12e24 */
     void *sub_table;            /* 0x12e28 */
     int x;                      /* 0x12e2c */
     int y;                      /* 0x12e30 */
@@ -57,7 +58,13 @@ typedef struct KanjiContext {
         unsigned int start;     /* first sprite of the string */
         unsigned int end;       /* last sprite of the string */
     } entry[256];               /* 0x12e80 */
-    unsigned char unknown_13e80[0x176c4 - 0x13e80];
+    struct {
+        int used;
+        int pad[3];
+        int first;              /* first glyph cell */
+        int last;               /* last glyph cell */
+    } sprite[256];              /* 0x13e80 */
+    unsigned char unknown_15680[0x176c4 - 0x15680];
     int sp_enabled;             /* 0x176c4 */
     SpAnim sp_anim[256][2];     /* 0x176c8: [0] move, [1] fade/up-down */
     SpAnim str_anim[256];       /* 0x1c6c8 */
@@ -111,6 +118,10 @@ extern int KPutsSeatSub(int, int, int, int, int, int);
 extern int KPutsMain(char *, int, int);
 extern void KWindowCentering(char *);
 extern unsigned int KPutsStrLen(char *);
+extern void KPutsSetRGBAll(void *vertex, unsigned int color);
+extern u64 VGT_TAG[2];
+extern u64 *gulTexData;
+extern u64 (*gulClutData)[4];
 extern void KPutsSpAnimeSet(unsigned int, int, int, int, int, int, int, int, int);
 
 #endif
