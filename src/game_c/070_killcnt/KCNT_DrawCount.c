@@ -19,11 +19,10 @@ extern void sceVif1PkRef(void *, void *, int, int, int, int);
     ((u64)(wms) | ((u64)(wmt) << 2) | ((u64)(minu) << 4) | ((u64)(maxu) << 14) | \
      ((u64)(minv) << 24) | ((u64)(maxv) << 34))
 
-static __inline__ void set_position(Corner *c, int x, int y, int z)
-{
-    c->x = (gScreenX + x) << 4;
-    c->y = (gScreenY + y / gResV_div) << 4;
-    c->z = z;
+#define set_position(s, c, X, Y, Z) { \
+    (s)->corners[c].x = (gScreenX + (X)) << 4; \
+    (s)->corners[c].y = (gScreenY + (Y) / gResV_div) << 4; \
+    (s)->corners[c].z = (Z); \
 }
 
 static __inline__ void set_texture(Sprite *s, Coord *a, Coord *b)
@@ -46,15 +45,16 @@ void KCNT_DrawCount(void)
     int left, right, expand;
     u64 color;
 
-    pulse = KCntTimer;
-    if (pulse >= 9)
-        pulse = 16 - pulse;
+    timer = KCntTimer;
+    pulse = 16 - timer;
+    if (timer < 9)
+        pulse = timer;
     offset = pulse * 2;
     packet = &KCntPkt[*(int *)0x70003ffc];
     s = &packet->sprite[0];
     t = &KCntTexInfo[0];
-    set_position(&s->corners[0], (unsigned short)t->x - offset, t->y - offset, 0xffff);
-    set_position(&s->corners[1], (unsigned short)t->x + (unsigned short)t->width + offset,
+    set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
+    set_position(s, 1, (unsigned short)t->x + (unsigned short)t->width + offset,
                  t->y + t->height + offset, 0xffff);
     alpha = pulse * 12 + 128;
     s->color = (u64)alpha | ((u64)alpha << 8) | 0x180800000ULL;
@@ -80,8 +80,8 @@ void KCNT_DrawCount(void)
             } else {
                 offset = KCntTimer * (8 - j);
                 alpha = (j + 1) * 32 - KCntTimer * 2 * (j + 1);
-                set_position(&s->corners[0], (unsigned short)t->x - offset, t->y - offset, 0xffff);
-                set_position(&s->corners[1], (unsigned short)t->x + (unsigned short)t->width,
+                set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
+                set_position(s, 1, (unsigned short)t->x + (unsigned short)t->width,
                              t->y + t->height, 0xffff);
                 a.i[0] = t->u + t->width * digit;
                 a.i[1] = t->v;
@@ -144,8 +144,8 @@ void KCNT_DrawCount(void)
                 s->corners[1].y = 0;
                 s->corners[1].z = 0;
             } else {
-                set_position(&s->corners[0], left, t->y - expand, 0xffff);
-                set_position(&s->corners[1], right + 120, t->y + expand + 144, 0xffff);
+                set_position(s, 0, left, t->y - expand, 0xffff);
+                set_position(s, 1, right + 120, t->y + expand + 144, 0xffff);
                 a.i[1] = t->v;
                 b.i[1] = a.i[1] + t->height;
                 a.i[0] = t->u + t->width * digit;
