@@ -76,6 +76,13 @@ typedef struct {
     void *pkt_addr;                 /* 0x14 */
     unsigned int rpc_id;            /* 0x18 */
 } RpcPktHeader;
+typedef struct {                    /* one 64-byte slot of RpcDataTable.pkt_table */
+    sceSifCmdHdr hdr;
+    unsigned int rec_id;            /* 0x10: (index << 16) | 5 while allocated */
+    void *pkt_addr;                 /* 0x14 */
+    unsigned int rpc_id;            /* 0x18 */
+    int body[9];                    /* 0x1c */
+} RpcPacket;
 typedef struct {
     sceSifCmdHdr hdr;
     unsigned int rec_id;
