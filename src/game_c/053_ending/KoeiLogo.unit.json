@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 82,
- "note": "wave5/g5: SCE_GS_SET_RGBAQ and while(count++<300) forms 107-116."
+ "note": "wave5/g5: SCE_GS_SET_RGBAQ and while(count++<300) forms 107-116.",
+ "blocker": "w6/big5f: loops match in shape; inner tile pointer built as (klp+672)+frame*288 where the original does klp+(frame*288+672), colour/pointer v0/v1 swapped"
 }
