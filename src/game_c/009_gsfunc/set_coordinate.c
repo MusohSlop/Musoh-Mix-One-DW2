@@ -15,15 +15,14 @@ void set_coordinate(GsDraw *draw)
     GsCoord *coordinate;
 
     if (!(gGameMode & 4) && *draw->motion->flags < 0) {
-        GsMotion *motion = draw->motion;
-        float angle = motion->direction[1] - motion->coordinate.angles[1];
+        float angle = draw->motion->direction[1] - draw->motion->coordinate.angles[1];
         coordinate = draw->coordinates + 10;
         if (angle > 3.1415927410125732f)
             angle -= 6.2831854820251465f;
         else if (angle <= -3.1415927410125732f)
             angle += 6.2831854820251465f;
         coordinate->angles[0] = -1.5707963705062866f - angle;
-        coordinate->angles[2] = motion->direction[0];
+        coordinate->angles[2] = draw->motion->direction[0];
         coordinate->dirty = 0;
     }
     coordinate = draw->coordinates;

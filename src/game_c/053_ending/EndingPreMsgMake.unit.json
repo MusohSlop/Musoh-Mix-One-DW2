@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 45
+ "score": 45,
+ "note": "wave5/g5: second append_message instance swaps dest/source registers (first instance matches); msg/text locals 67."
 }

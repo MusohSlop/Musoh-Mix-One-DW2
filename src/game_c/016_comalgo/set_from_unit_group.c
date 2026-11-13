@@ -7,10 +7,11 @@ extern struct Battle*unit_group;
 extern void dead_check(struct Unit*,int),set_from_unit_block_check(struct Unit*),KillHorse(void*);
 void set_from_unit_group(struct Unit*p,struct Battle*b){
  struct Actor*a=&b->actors[b->selected];float angle;int i;
- if(p->definition->character==4){angle=p->direction*45.0f*3.1415927410125732f/180.0f;p->x=p->targetx;p->z=p->targetz;p->from[0]=p->dest[0];p->from[1]=p->dest[1];}
- else{p->x=a->x;p->z=a->z;p->from[0]=a->grid[0];p->from[1]=a->grid[1];angle=a->angle;}
- p->angle=angle>3.1415927410125732f?angle-6.2831854820251465f:angle<=-3.1415927410125732f?angle+6.2831854820251465f:angle;p->hp=a->hp;
+ if(p->definition->character==4){angle=p->direction*45.0f*3.1415927410125732f/180.0f;p->x=p->targetx;p->z=p->targetz;p->from[0]=p->dest[0];p->from[1]=p->dest[1];
+  if(angle>3.1415927410125732f)angle-=6.2831854820251465f;else if(angle<=-3.1415927410125732f)angle+=6.2831854820251465f;p->angle=angle;}
+ else{p->x=a->x;p->z=a->z;p->from[0]=a->grid[0];p->from[1]=a->grid[1];angle=a->angle;
+  if(angle>3.1415927410125732f)angle-=6.2831854820251465f;else if(angle<=-3.1415927410125732f)angle+=6.2831854820251465f;p->angle=angle;}p->hp=a->hp;
  if(b->selected){p->count=0;p->current=0;p->hp=0;p->killer=unit_group[b->actors[0].target].killer;}
  dead_check(p,b->selected);b->killer=255;b->status=1;p->mode=145;p->flag=((u8*)b)[34];set_from_unit_block_check(p);
- for(i=8,a=b->actors;i>=0;i--,a++){if(!a->dead&&a->type==4)KillHorse(a->horse);}
+ for(i=0,a=b->actors;i<9;i++,a++){if(!a->dead&&a->type==4)KillHorse(a->horse);}
 }

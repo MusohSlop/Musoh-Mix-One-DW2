@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 37
+ "score": 37,
+ "note": "wave5/g5: original has the nop;nop div.s prefix; ee_div_s (990721) 107 with block reorder, 991111-01 native 250; ternary operand swaps worse."
 }

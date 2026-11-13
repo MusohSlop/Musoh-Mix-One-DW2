@@ -15,7 +15,8 @@
   "0x293fc0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 75,
- "blocker": "legacy C124: color/index temporaries allocation and ordering"
+ "state": "exact",
+ "score": 0,
+ "blocker": "legacy C124: color/index temporaries allocation and ordering",
+ "note": "wave5/g5: MATCH. Colour via SCE_GS_SET_RGBAQ(0x70,0x70,0x70,alpha,1) at the store; UV record index i+frame*3 inline (no image local; found by permuter, reduced)."
 }

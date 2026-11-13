@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 89,
- "blocker": "legacy C121: field-update temporaries, branch-likely choices"
+ "blocker": "legacy C121: field-update temporaries, branch-likely choices",
+ "note": "wave5/g5: void msSeOnMenu (confirmed void in the binary) and store-order variants: no change (89)."
 }
