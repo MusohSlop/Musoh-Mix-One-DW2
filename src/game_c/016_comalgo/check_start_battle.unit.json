@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 11,
- "note": "wave3/c1: prologue scheduling only (move s2,a2 before move s1,a0 in original); found/declaration forms and profiles all 11"
+ "note": "wave3/c1: prologue scheduling only (move s2,a2 before move s1,a0 in original); found/declaration forms and profiles all 11 | wave5/g5: 10-min permuter found nothing (only semantic changes)."
 }

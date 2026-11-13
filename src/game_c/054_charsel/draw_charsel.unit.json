@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 12,
- "blocker": "prologue constant hoist order (s4/s5/s2 li placement)"
+ "blocker": "prologue constant hoist order (s4/s5/s2 li placement)",
+ "note": "wave5/g5: prologue constant order (orig 9,3424,1296; ours 9,1296,3424); qwc=9 init, address-form variants 12-35."
 }

@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 4,
- "blocker": "needs native div.s latency: with native / (990721) the slope mul/div/sub schedule matches exactly but lacks the nop;nop prefix; ee_div_s asm has cost 1; 991111-01 changes the whole function"
+ "blocker": "needs native div.s latency: with native / (990721) the slope mul/div/sub schedule matches exactly but lacks the nop;nop prefix; ee_div_s asm has cost 1; 991111-01 changes the whole function",
+ "note": "wave5/g5: sched: original has native div.s latency (sub.s intercept after add.s, before the VSQRT block); ee_div_s asm has none. Reordered statements 32; 991111-01 native 262."
 }

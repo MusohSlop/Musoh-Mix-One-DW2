@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x218ad0"], "tier": "exact", "state": "nonmatching", "score": 53, "note": "row address: original computes (2i+1)*33 via ((x+1)<<5)+(x+2) and steps the wall pointer before the map pointer; ours folds differently"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x218ad0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 53,
+ "note": "row address: original computes (2i+1)*33 via ((x+1)<<5)+(x+2) and steps the wall pointer before the map pointer; ours folds differently | wave5/g5: y=(i<<1)+1 hoisted 72, row/col pointer walking 250."
+}

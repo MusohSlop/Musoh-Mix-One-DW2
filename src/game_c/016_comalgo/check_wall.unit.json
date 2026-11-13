@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x217d50"], "tier": "exact", "state": "nonmatching", "score": 29, "note": "to[1] copy: original keeps the bounds-check load in a separate register and reloads to[0]/to[1] for the wall index; allocation follows"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x217d50"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 29,
+ "note": "to[1] copy: original keeps the bounds-check load in a separate register and reloads to[0]/to[1] for the wall index; allocation follows | wave5/g5: ty from the bounds check ((ty=to[1])>=16) 50, ty before the test 57, -fno-gcse 49."
+}

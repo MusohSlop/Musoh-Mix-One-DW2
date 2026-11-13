@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 11
+ "score": 11,
+ "note": "wave5/g5: original inner loop has an unexplained nop before the counter decrement (addu; nop; addiu t0,-1; bne; addiu t1,4); not a short loop (12 words); all cc1 profiles 11/97."
 }

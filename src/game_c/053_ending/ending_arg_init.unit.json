@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 8,
- "blocker": "reorg: inner char==14 branch filled as bnel from target (NE predicted taken); original fills from fallthrough"
+ "blocker": "reorg: inner char==14 branch filled as bnel from target (NE predicted taken); original fills from fallthrough",
+ "note": "wave5/g5: reorg fills the char==14 bne from the target (bnel) where the original fills from the fallthrough; switch/else-if/sequential ifs 8-39; profiles 990721 only."
 }
