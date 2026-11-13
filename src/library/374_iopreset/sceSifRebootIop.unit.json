@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/374_iopreset/sceSifRebootIop.bindings.json",
+ "functions": [
+  "0x3290a0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 43,
+ "blocker": "strlen prologue: original tests *arg through the copied pointer (lb v0,0(a0)) and forms the length check as p-(arg-11); ours tests via s0 and (p-arg)+11"
+}
