@@ -39,8 +39,9 @@ extern int KPutsR2L(char *, int);
 extern void KPutsBCol(int, int);
 extern void KPutsSeatCaution(int, int);
 
-static __inline__ void situ_kill_area(SituGroupInfo *group, int area0, int area1)
+static __inline__ void situ_kill_area(int side, int area0, int area1)
 {
+    SituGroupInfo *group = group_info[side];
     int x0 = area0 >> 4, y0 = area0 & 15, x1 = area1 >> 4, y1 = area1 & 15;
     int i;
 
@@ -51,8 +52,9 @@ static __inline__ void situ_kill_area(SituGroupInfo *group, int area0, int area1
     }
 }
 
-static __inline__ void situ_wake_army(SituGroupInfo *group, int army, int guard)
+static __inline__ void situ_wake_army(int side, int army, int guard)
 {
+    SituGroupInfo *group = group_info[side];
     int i;
 
     for (i = 0; i < 255; i++, group++) {
@@ -89,9 +91,9 @@ int set_message(int line)
     } else if (id == 242) {
         scenario_kill_group_3_4(kind);
     } else if (id == 243) {
-        situ_kill_area(group_info[0], kind, timer);
+        situ_kill_area(0, kind, timer);
     } else if (id == 244) {
-        situ_kill_area(group_info[1], kind, timer);
+        situ_kill_area(1, kind, timer);
     } else if (id == 245) {
         SituGroupInfo *group = group_info[kind];
         int i;
@@ -121,9 +123,9 @@ int set_message(int line)
         group->data->appear = 3;
         group->alert = 0;
     } else if (id == 252) {
-        situ_wake_army(group_info[0], kind, timer);
+        situ_wake_army(0, kind, timer);
     } else if (id == 253) {
-        situ_wake_army(group_info[1], kind, timer);
+        situ_wake_army(1, kind, timer);
     } else if (id == 254) {
         scenario_power_up(kind, timer, 0);
     } else if (id == 255) {
