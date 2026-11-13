@@ -3,8 +3,8 @@
 #include "042_maindata.h"
 typedef unsigned long long u64;
 #define CB(off) ((char *)csel_buff + (off))
-#define CI(off) (*(int *)CB(off))
-#define CF(off) (*(float *)CB(off))
+#define CI(off) (((struct{char p_[off];int v_;}*)csel_buff)->v_)
+#define CF(off) (((struct{char p_[off];float v_;}*)csel_buff)->v_)
 #define U64(p,off) (*(u64 *)((char *)(p) + (off)))
 #define U16(p,off) (*(unsigned short *)((char *)(p) + (off)))
 #define I16(p,off) (*(short *)((char *)(p) + (off)))
@@ -45,11 +45,11 @@ void set_charsel(void)
  chara=g_csel_char_table[CI(0x7aa4)][0];
  pk=CB(*(int *)0x70003ffc*0xd60+0x1d70);
  CI(0x7a80)=gstatus.record[chara].kills*21/400*6;
- U16(pk,0x250)=(unsigned short)(CI(0x7a80)+gScreenX+cs_init_data[0x48])<<4;
+ U16(pk,0x250)=(unsigned short)(gScreenX+cs_init_data[0x48]+CI(0x7a80))<<4;
  CI(0x7a80)=gstatus.record[chara].level*21/255*6;
- U16(pk,0x290)=(unsigned short)(CI(0x7a80)+gScreenX+cs_init_data[0x51])<<4;
+ U16(pk,0x290)=(unsigned short)(gScreenX+cs_init_data[0x51]+CI(0x7a80))<<4;
  CI(0x7a80)=gstatus.record[chara].b3*21/255*6;
- U16(pk,0x2d0)=(unsigned short)(CI(0x7a80)+gScreenX+cs_init_data[0x5a])<<4;
+ U16(pk,0x2d0)=(unsigned short)(gScreenX+cs_init_data[0x5a]+CI(0x7a80))<<4;
  U64(pk,0x320)=(U64(pk,0x320)&0xfff8001fffffffffULL)|(U64(gulClutData,(chara<<5)+0x1120)>>6<<37);
  row=chara/8;col=chara-row*8;
  du=(cs_init_data[0x72]-cs_init_data[0x70])*col;dv=(cs_init_data[0x73]-cs_init_data[0x71])*row;
