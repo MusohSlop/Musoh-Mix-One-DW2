@@ -115,6 +115,13 @@ struct SColor {
     unsigned char r, g, b, a;
 };
 
+struct SDisplayInfo {
+    int pad0[2];
+    int offsetX;                        /* 0x08 */
+    int offsetY;                        /* 0x0c */
+};
+extern SDisplayInfo *g_pDisplayInfo;
+
 class CSprite {
 public:
     struct SSpritePacket {              /* 0x70 bytes */
@@ -144,8 +151,8 @@ public:
         m_width = width;
         m_bVisible = 1;
         m_height = height;
-        m_y = y;
-        m_x = x;
+        m_x = x + g_pDisplayInfo->offsetX;
+        m_y = y + g_pDisplayInfo->offsetY;
     }
     void MakePacket();
     void ChangeActiveBuff();
@@ -157,13 +164,6 @@ public:
     char pad4004[8];
     CU::CPtrArray<CSprite, 4096> m_sprites;     /* 0x400c */
 };
-
-struct SDisplayInfo {
-    int pad0[2];
-    int offsetX;                        /* 0x08 */
-    int offsetY;                        /* 0x0c */
-};
-extern SDisplayInfo *g_pDisplayInfo;
 
 class CSceneManager {
 public:

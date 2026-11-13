@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 30,
- "blocker": "draft from legacy slot_D349.cpp; not yet iterated"
+ "score": 20,
+ "blocker": "GS CSR field: orig andi 1 then andi 0xffff (u16 of the masked bit), ours mask order swapped; tail: orig copies aborted into s0 before MEMFREE (beql fills lw a0 from the MEMFREE block) while ours reloads it after the CGrayOut dtor; sceGsSyncV wait loop has an extra nop in orig"
 }

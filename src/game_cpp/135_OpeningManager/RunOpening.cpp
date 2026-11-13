@@ -32,11 +32,11 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
     _16_GLOBAL_$N$g_pad$g_pScene=_16_GLOBAL_$N$g_pad$g_sceneTable[g_nSceneID];_16_GLOBAL_$N$g_pad$g_pScene->Setup(info);
    }
    running=_16_GLOBAL_$N$g_pad$g_pScene->Update();
-   U*p=_16_GLOBAL_$N$g_pad$g_pScene->Render(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);p[0]=0x70000000;p[1]=p[2]=p[3]=0;
+   U*p=_16_GLOBAL_$N$g_pad$g_pScene->Render(_16_GLOBAL_$N$g_pad$g_pDisplayList[g_nActiveBuff]);p[0]=0x70000000;p[1]=0;p[2]=0;p[3]=0;
    if(sceGsSyncPath(0,0)<0){sceDmaReset(1);sceVpu0Reset();sceGsResetPath();}
    int count=_16_GLOBAL_$N$g_pad$g_nVSyncCount;
    while(count==_16_GLOBAL_$N$g_pad$g_nVSyncCount||_16_GLOBAL_$N$g_pad$g_nVSyncCount>0){}
-   unsigned short field=Field349((*(volatile U64*)0x12001000>>13)&1);
+   unsigned short field=(U)(*(volatile U64*)0x12001000>>13)&1;
    sceGsSetHalfOffset((char*)&g_gsDBuff+(g_nActiveBuff?96:336),0x800,0x800,field);
    if(gray.IsGrayStart()){gray.GrayGetScene(Frame348(g_gsDBuff.Display(g_nActiveBuff).frame));g_pDmaVif[0]|=0x40;}
    if(gray.Active())gray.GrayOut(Frame348(g_gsDBuff.Display(g_nActiveBuff).frame));

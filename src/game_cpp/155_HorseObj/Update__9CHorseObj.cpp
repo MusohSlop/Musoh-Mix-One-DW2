@@ -19,11 +19,11 @@ void CHorseObj::Update()
     saved = &prev[buffer];
     saved->root = root;
     for (i = 0; i < model->header->node_count; i++) {
-        node = &nodes[buffer][i];
+        node = (HorseNodeMatrix *)(i * 192 + (int)nodes[buffer]);
         sceVu0MulMatrix(node->composed, (float (*)[4])saved, node->world);
         desc = &model->nodes[i];
         if (desc->ref->parent != 0xffff)
-            sceVu0MulMatrix(nodes[buffer][i].local,
+            sceVu0MulMatrix(((HorseNodeMatrix *)(i * 192 + (int)nodes[buffer]))->local,
                             nodes[buffer][desc->ref->parent].world, desc->local);
     }
     frame_a++;

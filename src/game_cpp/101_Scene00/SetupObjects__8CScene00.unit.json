@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 985,
- "blocker": "C++ rewrite on the inline ModelObj/HumanObj ctors (big1c): leader-loop model pointer not strength-reduced (orig walks &m_modelArray[i]); sprite x/y 0.0f params live in f20/f21 before Trace(Cloth)/CreateStage (orig) vs folded at use; stack-slot/s-register numbering of the inlined ctors"
+ "score": 929,
+ "blocker": "C++ rewrite on the inline ModelObj/HumanObj ctors: leader-loop &m_modelArray[i] giv is 'not worth while' (198 vs 464 loop insns) in ours; a reference-returning inline accessor (T *&Ref(i)) makes loop.c reduce it (orig slot 380) but shifts the spill-slot numbering of the inlined ctor temps (orig has the weapon matrices-loop i*4 pseudos high-numbered, ours low) -> 1011; sprite x/y solved (CSprite ctor adds g_pDisplayInfo offsets, m_sprites reference); stack-slot/s-register numbering of the inlined ctors"
 }

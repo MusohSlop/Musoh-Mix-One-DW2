@@ -13,7 +13,7 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.bindings.json",
  "functions": [
   "0x2e2068"
  ],

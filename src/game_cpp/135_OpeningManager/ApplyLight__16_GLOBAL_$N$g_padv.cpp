@@ -21,10 +21,11 @@ extern "C" void ApplyLight__16_GLOBAL_$N$g_padv(){
  case 2:SetParallelLight__13CSceneManager(_16_GLOBAL_$N$g_pad$g_pScene);break;
  }
  if(_16_GLOBAL_$N$g_pad$g_viewInfo.mode!=2){
-  _13CSceneManager$m_pLightManager->Color(0,_16_GLOBAL_$N$g_pad$g_viewInfo.color[0].X(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[0].Y(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[0].Z());
-  _13CSceneManager$m_pLightManager->Color(1,_16_GLOBAL_$N$g_pad$g_viewInfo.color[1].X(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[1].Y(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[1].Z());
-  _13CSceneManager$m_pLightManager->Color(2,_16_GLOBAL_$N$g_pad$g_viewInfo.color[2].X(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[2].Y(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[2].Z());
-  _13CSceneManager$m_pLightManager->Ambient(_16_GLOBAL_$N$g_pad$g_viewInfo.ambient.X(),_16_GLOBAL_$N$g_pad$g_viewInfo.ambient.Y(),_16_GLOBAL_$N$g_pad$g_viewInfo.ambient.Z());
+  Light299 *l=_13CSceneManager$m_pLightManager;
+  l->Color(0,_16_GLOBAL_$N$g_pad$g_viewInfo.color[0].X(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[0].Y(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[0].Z());
+  l->Color(1,_16_GLOBAL_$N$g_pad$g_viewInfo.color[1].X(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[1].Y(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[1].Z());
+  l->Color(2,_16_GLOBAL_$N$g_pad$g_viewInfo.color[2].X(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[2].Y(),_16_GLOBAL_$N$g_pad$g_viewInfo.color[2].Z());
+  l->Ambient(_16_GLOBAL_$N$g_pad$g_viewInfo.ambient.X(),_16_GLOBAL_$N$g_pad$g_viewInfo.ambient.Y(),_16_GLOBAL_$N$g_pad$g_viewInfo.ambient.Z());
  }else{
   _13CSceneManager$m_pLightManager->Color(0,0,0,0);_13CSceneManager$m_pLightManager->Color(1,0,0,0);_13CSceneManager$m_pLightManager->Color(2,0,0,0);
   _13CSceneManager$m_pLightManager->Ambient(_16_GLOBAL_$N$g_pad$g_viewInfo.ambient.X(),_16_GLOBAL_$N$g_pad$g_viewInfo.ambient.Y(),_16_GLOBAL_$N$g_pad$g_viewInfo.ambient.Z());

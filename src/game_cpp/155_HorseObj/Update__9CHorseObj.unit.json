@@ -19,7 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 3,
+ "score": 2,
  "note": "wave3/c1: strength-reduced giv i*192 is added base-first (orig giv-first, addu a0,s1,base); index/pointer/char-offset/array-type forms and loop forms all unchanged",
- "blocker": "addu operand order for nodes[buffer]+i*192 (orig giv+base, ours base+giv); &a[i], i[a], i+a, (char*) form, inline GetNode all 3; C++ so no permuter"
+ "blocker": "regalloc: node base (nodes[buffer]) load gets a0 in ours (local-alloc ties it to the node sum) vs a2 in orig. giv-first addu solved by integer address arithmetic (i*192 + (int)nodes[buffer]): pointer_int_sum always puts the pointer first, cse/loop keep the int PLUS order"
 }
