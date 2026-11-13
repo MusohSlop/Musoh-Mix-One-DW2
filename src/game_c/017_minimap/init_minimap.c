@@ -229,8 +229,7 @@ void init_minimap(void)
         for (i = 0; i < 8; i++) {
             for (k = 0; k < 3; k++) {
                 fb->active = 0;
-                fb->z = 0.0f;
-                fb->x = 0.0f;
+                fb->x = fb->z = 0.0f;
                 fb->timer = 0;
                 for (j = 0; j < 2; j++) {
                 blk = fb->packet + j * 0x60;

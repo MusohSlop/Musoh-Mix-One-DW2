@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1174,
+ "score": 1171,
  "note": "wave6/big7b first draft from m2c (2.9-ee-990721-shortloop: the mm_data.xy clear loop has the class-B short-loop padding). Packet layouts through byte offsets; structure follows the original section by section (mm_data, map tim, alpha env, map_buff sprites, group/unit/focus/compass packets). Not yet tuned: loop shapes/reversal, GIF tag bitfield updates, register allocation"
 }
