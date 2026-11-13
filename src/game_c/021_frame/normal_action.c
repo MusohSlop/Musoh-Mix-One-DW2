@@ -8,7 +8,7 @@
 #define FRAMES(f) ((float)(f)->motion_set->frames)
 
 extern void msSeOnId(int, int, int, int, int, int);
-extern void msSeOn3D(int, int, int, float *);
+extern void msSeOn3D(int, int, unsigned char, float *);
 extern Frame *SearchHorse(float *pos);
 extern int RideHorse(FrameUnit *unit, Frame *horse);
 extern void dismount_horse(FrameUnit *unit);
@@ -57,8 +57,8 @@ int normal_action(FrameUnit *u)
         ee_vu0_sincos(f->input_direction, &is, &ic);
         z = f->move_speed * mc + ic * 0.2f;
         x = f->move_speed * ms + is * 0.2f;
-        v[0] = x;
         v[2] = z;
+        v[0] = x;
         f->move_angle = ee_vu0_atan2(x, z);
         d = x * x + z * z;
         f->move_speed = (ee_vu0_sqrt(d) < 12.0f) ? ee_vu0_sqrt(d) : 12.0f;
@@ -177,8 +177,8 @@ int normal_action(FrameUnit *u)
                 PushOfViewData();
             next = 67;
             f->view_count = 0;
-            f->view_angle = f->angle;
             f->view_base = f->angle;
+            f->view_angle = f->angle;
             f->view_time = 0;
         }
     }
