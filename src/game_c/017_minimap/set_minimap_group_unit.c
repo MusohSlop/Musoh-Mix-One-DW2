@@ -39,7 +39,7 @@ void set_minimap_group_unit(float *pos, float *scale)
     GroupBuff *g;
     unsigned char *q;
     float *md;
-    float o;
+    float o, mx, mz;
     int k, side, i;
 
     if (pgroup_buff.visible) {
@@ -78,10 +78,12 @@ void set_minimap_group_unit(float *pos, float *scale)
                 info = g->info;
                 md = mini_map_data[mm_data.size];
                 q = g->packet + MM_BUFFER * 0x60 + 32;
-                t.v[0] = pos[0] + -3.5f + info->x * md[0] / 80000.0f;
-                t.v[1] = pos[1] + -1.75f + (md[1] - info->z * md[1] / 80000.0f);
-                t.v[2] = pos[0] + 3.5f + info->x * md[0] / 80000.0f;
-                t.v[3] = pos[1] + 1.75f + (md[1] - info->z * md[1] / 80000.0f);
+                mx = md[0];
+                mz = md[1];
+                t.v[0] = pos[0] + -3.5f + info->x * mx / 80000.0f;
+                t.v[1] = pos[1] + -1.75f + (mz - info->z * mz / 80000.0f);
+                t.v[2] = pos[0] + 3.5f + info->x * mx / 80000.0f;
+                t.v[3] = pos[1] + 1.75f + (mz - info->z * mz / 80000.0f);
                 sceVu0FTOI4Vector((MiniFixed *)&f, &t);
                 P16(q, 0x20) = f.v[0];
                 P16(q, 0x22) = f.v[1];
