@@ -40,11 +40,11 @@ void GDISP_DrawEnemy(void)
     info = &tex[7];
     packet = &GdEnPkt[*(int *)0x70003ffc];
     sprite = &packet->sprites[7];
+    texture = gdisp_texture_word(model + info->palette);
     uv[0].x = info->u + (model % 8) * info->width;
     uv[0].y = info->v + (model / 8) * info->height;
     uv[1].x = uv[0].x + info->width;
     uv[1].y = uv[0].y + info->height;
-    texture = gdisp_texture_word(model + info->palette);
     clamp = 10 | ((u64)uv[0].x << 4) | ((u64)(uv[1].x - 1) << 14) | ((u64)uv[0].y << 24) | ((u64)(uv[1].y - 1) << 34);
     sprite->tex0 = texture;
     set_uv(sprite, uv);
