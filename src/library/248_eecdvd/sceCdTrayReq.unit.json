@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/248_eecdvd/sceCdTrayReq.bindings.json",
+ "functions": [
+  "0x3037f0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 6,
+ "blocker": "semid delay-slot family: after `bgez v0 ; lui v0,%hi(scmd_semid)` the original leaves lw a0,scmd_semid out of the SignalSema jal slot (nop); ours fills it"
+}
