@@ -313,7 +313,6 @@ int normal_action(FrameUnit *u)
         case 68: case 70: case 71: case 72: case 73:
             next = 68;
             if ((f->controls & 0x4000) && input) {
-                next = 70;
                 if (!(ee_fabs_mask(diff) <= 0.7853982f)) {
                     if (ee_fabs_mask(diff) >= 2.3561945f)
                         next = 71;
@@ -321,6 +320,8 @@ int normal_action(FrameUnit *u)
                         next = 73;
                     else
                         next = 72;
+                } else {
+                    next = 70;
                 }
                 f->move_angle = f->input_direction;
             }
