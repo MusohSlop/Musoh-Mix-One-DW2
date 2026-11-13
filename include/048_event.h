@@ -1,0 +1,49 @@
+#ifndef DW2_048_EVENT_H
+#define DW2_048_EVENT_H
+/* event.c: event robots (evrob), event camera playback and the event scheduler. */
+
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef signed char s8;
+
+typedef struct EvMotionData {
+    int reserved;
+    int frames;                 /* 0x04 */
+} EvMotionData;
+
+typedef struct EvMotion {
+    float frame;                /* 0x00 */
+    char pad04[0x2c];
+    EvMotionData *data;         /* 0x30 */
+    char pad34[4];
+    struct EvMotion *weapon;    /* 0x38: horse / weapon motion */
+    char gap3c[8];
+    float angle;                /* 0x44 */
+    char gap48[8];
+    float position[4];          /* 0x50 */
+} EvMotion;
+
+typedef struct EvModel {
+    char pad[0x14];
+    u8 id, pad15, visible, kind, pad18, pad19, state, pad1b, flag1c, flag1d;   /* 0x14 */
+    char pad1e[7];
+    u8 model, a, b, type, flag29, c;                                           /* 0x25 */
+    char gap[0x25];
+    EvMotion motion;            /* 0x50 */
+} EvModel;
+
+typedef struct Evrob {
+    char header[0x10];
+    EvModel model;              /* 0x10 */
+} Evrob;
+
+extern Evrob *EvrobLiveID[50];
+extern u8 EndEventDeadFlag_rob;
+
+extern int fptosi(float value);
+extern void KillHorse(EvMotion *horse);
+extern void UnlinkList(void *object);
+extern void run_frame(EvMotion *motion);
+extern void set_motion_effect(EvModel *model);
+
+#endif

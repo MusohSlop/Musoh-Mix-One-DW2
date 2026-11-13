@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x283f08"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 5,
+ "blocker": "switch decision tree: original tests ==2, <3, !=3 (case set not recovered)"
+}
