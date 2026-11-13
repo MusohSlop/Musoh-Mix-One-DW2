@@ -86,6 +86,7 @@ struct SPlane {
 struct SPlanes {
     SPlane planes[6];
     int count;                  /* 0x30 */
+    SPlane *Get(int i) { return &planes[i]; }
 };
 extern SPlanes g_scissorPlane;
 extern float g_matL2C[4][4];

@@ -10,7 +10,7 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
     active->count = 3;
     inactive = set->inactive;
     for (i = 0; i < g_scissorPlane.count; i = nextPlane) {
-        SPlane *plane = &g_scissorPlane.planes[i];
+        SPlane *plane = g_scissorPlane.Get(i);
         float sign = 1.0f;
         int mask, axis;
 
