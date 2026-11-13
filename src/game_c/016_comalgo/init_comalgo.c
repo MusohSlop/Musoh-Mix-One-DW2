@@ -44,7 +44,7 @@ void init_comalgo(void){
     else if((d->dest>>4)==g->from[0]&&(d->dest&15)==g->from[1])g->wait=1;else g->wait=0;
     if(d->type!=3&&d->target==maindata.playerIndex)d->target=0;
     if(!g->units||d->behavior==1||d->behavior==2||d->behavior==4)g->inactive=1;
-    else g->inactive=(field_wall_data[g->from[0]*2+1][g->from[1]*2+1]&4)?1:0;
+    else if(field_wall_data[g->from[0]*2+1][g->from[1]*2+1]&4)g->inactive=1;else g->inactive=0;
    }
    if(d->leader==i){g->army=army;init_army_data(side,army,i);army++;}
   }
