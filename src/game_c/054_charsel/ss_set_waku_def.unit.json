@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x293e98"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 8,
+ "blocker": "gResV_div reloaded for 2nd div with no second zero-trap; ours CSEs the load (alias/trap CSE)"
+}

@@ -12,7 +12,7 @@ void init_tsuba_poli(const Vector *position)
 
     sheet = getList(2);
     if (sheet) {
-        set_sheet_obj(sheet, position, 0, 300, 128.0f, 32.0f);
+        set_sheet_obj(sheet, position, 128.0f, 32.0f, 0, 300);
         sheet->state[5] = 0;
         for (i = 0, packet = sheet->packet; i < 2; i++, packet++) {
             if (packet->body.texture) {

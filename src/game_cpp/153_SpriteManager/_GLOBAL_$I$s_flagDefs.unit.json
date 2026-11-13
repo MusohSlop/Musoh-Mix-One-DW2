@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_cpp/153_SpriteManager/_GLOBAL_$I$s_flagDefs.bindings.json",
+ "functions": [
+  "0x2ebb50"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 2,
+ "blocker": "epilogue restore order (orig ld s0 before ld ra/s1); body exact"
+}

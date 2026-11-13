@@ -1,0 +1,548 @@
+{
+ "wave": 2,
+ "agent": "n8",
+ "lever": "file completion: every remaining function of these original files (todo and nonmatching), using all levers in docs/WAVE_AGENT.md",
+ "tus": [
+  "054_charsel.c",
+  "029_effect.c",
+  "141_ClothObj.cpp",
+  "042_maindata.c",
+  "063_evefcty.c",
+  "052_farscene.c",
+  "127_Scene09.cpp",
+  "110_Scene02.cpp",
+  "011_light.c",
+  "073_itemmess.c",
+  "027_grpalgo.c",
+  "043_miyalist.c",
+  "156_HorseObj.h",
+  "153_SpriteManager.h"
+ ],
+ "functions": [
+  {
+   "address": "0x293e98",
+   "name": "ss_set_waku_def",
+   "size": 96,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x293ef8",
+   "name": "ss_set_stname_marker_def",
+   "size": 200,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x293fc0",
+   "name": "kiri_move",
+   "size": 448,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x297600",
+   "name": "draw_charsel",
+   "size": 484,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x294b18",
+   "name": "pad_stagesel",
+   "size": 488,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x2973b8",
+   "name": "set_end_charsel",
+   "size": 580,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x296668",
+   "name": "pad_charsel",
+   "size": 852,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x295980",
+   "name": "set_pc_pos",
+   "size": 1352,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x294d00",
+   "name": "set_stagesel",
+   "size": 1604,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x295ec8",
+   "name": "init_charsel",
+   "size": 1948,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x294180",
+   "name": "init_stagesel",
+   "size": 2456,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x2969c0",
+   "name": "set_charsel",
+   "size": 2552,
+   "state": "todo",
+   "tu": "054_charsel.c"
+  },
+  {
+   "address": "0x246a30",
+   "name": "set_rambuPIKA",
+   "size": 232,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2456c0",
+   "name": "effect_hit",
+   "size": 300,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2457f0",
+   "name": "effect_hit_light",
+   "size": 300,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x241c90",
+   "name": "init_ef_smoke",
+   "size": 380,
+   "state": "todo",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x244de0",
+   "name": "effect_piyo",
+   "size": 384,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x241e10",
+   "name": "init_ef_sibuki",
+   "size": 404,
+   "state": "todo",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2409f8",
+   "name": "init_thunder",
+   "size": 640,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x244f90",
+   "name": "effect_miyasp_02",
+   "size": 680,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x240720",
+   "name": "Setsheet_objST",
+   "size": 724,
+   "state": "todo",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x244810",
+   "name": "set_effect_rambu",
+   "size": 908,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x240eb8",
+   "name": "init_tsuba_poli",
+   "size": 932,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x243b78",
+   "name": "setup_set_REG",
+   "size": 1000,
+   "state": "todo",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2400e8",
+   "name": "draw_sheet2D",
+   "size": 1040,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2414a0",
+   "name": "init_rambu_poli",
+   "size": 1100,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x23fc08",
+   "name": "draw_sheet_light",
+   "size": 1248,
+   "state": "todo",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x23f4c0",
+   "name": "draw_sheet",
+   "size": 1864,
+   "state": "nonmatching",
+   "tu": "029_effect.c"
+  },
+  {
+   "address": "0x2e8b18",
+   "name": "vu0LoadMatrix__16CCollisionObject",
+   "size": 132,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x2e82f0",
+   "name": "CorrectScale__24CCylinderCollisionObjectf",
+   "size": 276,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x2e6178",
+   "name": "CalcNormalVector__9CClothObj",
+   "size": 548,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x2e71d0",
+   "name": "AddChunk__9CClothObjPUiRQ22CUt9CPtrArray2ZQ29CClothObj10CClothPrimi4096P15CTextureManager",
+   "size": 560,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x2e5c78",
+   "name": "_$_9CClothObj",
+   "size": 572,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x2e5188",
+   "name": "GetCurrentFixedVertex__C10CClothDataRC13CBaseModelObjR9CVector3NT2b",
+   "size": 1208,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x2e8628",
+   "name": "CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f",
+   "size": 1260,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x2e4a50",
+   "name": "CreateFlagData__10CClothDataiiffib",
+   "size": 1420,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x2e5688",
+   "name": "__9CClothObjRC10CClothDataPC13CBaseModelObjf",
+   "size": 1516,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x2e63a0",
+   "name": "Update__9CClothObj",
+   "size": 3632,
+   "state": "todo",
+   "tu": "141_ClothObj.cpp"
+  },
+  {
+   "address": "0x258560",
+   "name": "set_pc_save_data",
+   "size": 136,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x256a48",
+   "name": "init_maindata_for_algo",
+   "size": 208,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x2563e8",
+   "name": "calc_army_morale_for_dead_unit",
+   "size": 212,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x256228",
+   "name": "change_to_army_morale",
+   "size": 376,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x256b18",
+   "name": "get_rand_army",
+   "size": 424,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x256078",
+   "name": "init_army_data",
+   "size": 432,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x255d48",
+   "name": "load_start_player_data",
+   "size": 600,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x257970",
+   "name": "get_can_use_demo",
+   "size": 664,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x2574e0",
+   "name": "check_can_use_charactor",
+   "size": 904,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x2564c0",
+   "name": "army_data_calc",
+   "size": 1256,
+   "state": "todo",
+   "tu": "042_maindata.c"
+  },
+  {
+   "address": "0x2b5b00",
+   "name": "g_InitEvBlast",
+   "size": 208,
+   "state": "todo",
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b4f90",
+   "name": "g_InitStageEffectWeather",
+   "size": 376,
+   "state": "nonmatching",
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b5718",
+   "name": "SetEvBlast",
+   "size": 524,
+   "state": "nonmatching",
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b43e8",
+   "name": "_InitThunder",
+   "size": 568,
+   "state": "nonmatching",
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b2d00",
+   "name": "_SetDispPosAll",
+   "size": 684,
+   "state": "nonmatching",
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b3c80",
+   "name": "_SetAllStgEfctObjPos",
+   "size": 712,
+   "state": "nonmatching",
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x2b2fb0",
+   "name": "_SetDispPosAll2",
+   "size": 1168,
+   "state": "todo",
+   "tu": "063_evefcty.c"
+  },
+  {
+   "address": "0x290440",
+   "name": "calcOffsetFScene",
+   "size": 116,
+   "state": "todo",
+   "tu": "052_farscene.c"
+  },
+  {
+   "address": "0x28f520",
+   "name": "init_farscene",
+   "size": 1156,
+   "state": "nonmatching",
+   "tu": "052_farscene.c"
+  },
+  {
+   "address": "0x28f9a8",
+   "name": "draw_farscene",
+   "size": 2268,
+   "state": "nonmatching",
+   "tu": "052_farscene.c"
+  },
+  {
+   "address": "0x2dce98",
+   "name": "Init__8CScene09RC13_SOpeningInfo",
+   "size": 2800,
+   "state": "todo",
+   "tu": "127_Scene09.cpp"
+  },
+  {
+   "address": "0x2d4570",
+   "name": "Init__8CScene02RC13_SOpeningInfo",
+   "size": 2524,
+   "state": "todo",
+   "tu": "110_Scene02.cpp"
+  },
+  {
+   "address": "0x213cf8",
+   "name": "InitLocalLight",
+   "size": 52,
+   "state": "todo",
+   "tu": "011_light.c"
+  },
+  {
+   "address": "0x213ea0",
+   "name": "EraseLocalLight",
+   "size": 52,
+   "state": "todo",
+   "tu": "011_light.c"
+  },
+  {
+   "address": "0x213d30",
+   "name": "SetLocalLight",
+   "size": 148,
+   "state": "todo",
+   "tu": "011_light.c"
+  },
+  {
+   "address": "0x213dc8",
+   "name": "SetLocalLightType",
+   "size": 216,
+   "state": "todo",
+   "tu": "011_light.c"
+  },
+  {
+   "address": "0x214008",
+   "name": "set_stage_effect_light_for_stage",
+   "size": 300,
+   "state": "todo",
+   "tu": "011_light.c"
+  },
+  {
+   "address": "0x213588",
+   "name": "SetLightWithLocal",
+   "size": 416,
+   "state": "todo",
+   "tu": "011_light.c"
+  },
+  {
+   "address": "0x213960",
+   "name": "stage_eff_light_anim",
+   "size": 444,
+   "state": "todo",
+   "tu": "011_light.c"
+  },
+  {
+   "address": "0x213728",
+   "name": "set_stage_light",
+   "size": 564,
+   "state": "todo",
+   "tu": "011_light.c"
+  },
+  {
+   "address": "0x2c1608",
+   "name": "IMES_DrawInfo",
+   "size": 1816,
+   "state": "todo",
+   "tu": "073_itemmess.c"
+  },
+  {
+   "address": "0x23b938",
+   "name": "common_algo_retreat",
+   "size": 348,
+   "state": "todo",
+   "tu": "027_grpalgo.c"
+  },
+  {
+   "address": "0x23ab18",
+   "name": "move_to_target",
+   "size": 560,
+   "state": "todo",
+   "tu": "027_grpalgo.c"
+  },
+  {
+   "address": "0x23ad48",
+   "name": "battle_algo",
+   "size": 800,
+   "state": "todo",
+   "tu": "027_grpalgo.c"
+  },
+  {
+   "address": "0x258790",
+   "name": "getList",
+   "size": 1076,
+   "state": "todo",
+   "tu": "043_miyalist.c"
+  },
+  {
+   "address": "0x2ec718",
+   "name": "__9CHorseObjP10CModelDatai",
+   "size": 588,
+   "state": "todo",
+   "tu": "156_HorseObj.h"
+  },
+  {
+   "address": "0x2ebb50",
+   "name": "_GLOBAL_$I$s_flagDefs",
+   "size": 204,
+   "state": "todo",
+   "tu": "153_SpriteManager.h"
+  }
+ ]
+}
