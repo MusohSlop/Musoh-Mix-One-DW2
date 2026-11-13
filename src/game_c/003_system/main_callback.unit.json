@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x200c40"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 296,
+ "blocker": "macro: needs sync;ei (ExitHandler) primitive; modelled as call"
+}

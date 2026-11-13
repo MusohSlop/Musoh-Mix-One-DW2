@@ -1,0 +1,37 @@
+#include "003_system.h"
+
+typedef struct GifPacket { u32 word[4]; } GifPacket;
+typedef struct Vif1Packet { void *base; void *current; u32 rest[6]; } Vif1Packet;
+extern GifPacket gPacket[2];
+extern Vif1Packet gVif1Packet[2];
+extern int giIntcHandlerID;
+extern int sceGsSyncV(int);
+extern void DisableIntc(int), EnableIntc(int), FlushCache(int);
+extern void sceGifPkInit(GifPacket *, void *), sceVif1PkInit(Vif1Packet *, void *);
+extern int AddIntcHandler(int, int (*)(int), int);
+extern int main_callback(int);
+
+void set_main_callback(void)
+{
+    int field;
+
+    sceGsSyncV(0);
+    sceGsSyncV(0);
+    DisableIntc(2);
+    sceGifPkInit(&gPacket[0], (void *)0x100000);
+    sceGifPkInit(&gPacket[1], (void *)0x110000);
+    sceVif1PkInit(&gVif1Packet[0], (void *)0x120000);
+    sceVif1PkInit(&gVif1Packet[1], (void *)0x190000);
+    FlushCache(0);
+    *(volatile int *)0x10000800 = 0;
+    *(volatile int *)0x10000010 = 0x83;
+    *(volatile int *)0x10000810 = 0x83;
+    field = sceGsSyncV(0);
+    gbMainRun = 0;
+    gbDrawFlag = 1;
+    giFrameCnt = 0;
+    *(int *)0x70003ffc = !field;
+    giVSyncCnt = (*(volatile u64 *)0x12001000 >> 13) & 1;
+    giIntcHandlerID = AddIntcHandler(2, main_callback, 0);
+    EnableIntc(2);
+}

@@ -1,0 +1,534 @@
+{
+ "wave": 2,
+ "agent": "n4",
+ "lever": "file completion: every remaining function of these original files (todo and nonmatching), using all levers in docs/WAVE_AGENT.md",
+ "tus": [
+  "017_minimap.c",
+  "101_Scene00.cpp",
+  "177_ModelObj.cpp",
+  "166_CoreShader.cpp",
+  "025_dispunit.c",
+  "003_system.c",
+  "008_mdlview.c",
+  "033_locus.c",
+  "035_particle.c",
+  "098_feffect.cpp",
+  "024_ddinit.c",
+  "118_Scene05.cpp",
+  "015_fade.c",
+  "187_FileUtils.cpp"
+ ],
+ "functions": [
+  {
+   "address": "0x2215f0",
+   "name": "set_u_info",
+   "size": 220,
+   "state": "todo",
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x2216d0",
+   "name": "set_situation_minimap",
+   "size": 484,
+   "state": "todo",
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x224fd0",
+   "name": "move_minimap_group_focus",
+   "size": 528,
+   "state": "todo",
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x2251e0",
+   "name": "set_minimap_group_focus",
+   "size": 644,
+   "state": "todo",
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x2256f0",
+   "name": "draw_minimap",
+   "size": 1540,
+   "state": "nonmatching",
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x222ba8",
+   "name": "set_minimap_group_unit",
+   "size": 2176,
+   "state": "todo",
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x224248",
+   "name": "set_minimap_unit_unit",
+   "size": 2612,
+   "state": "todo",
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x223428",
+   "name": "set_minimap_unit_map",
+   "size": 3156,
+   "state": "todo",
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x2218b8",
+   "name": "init_minimap",
+   "size": 3748,
+   "state": "todo",
+   "tu": "017_minimap.c"
+  },
+  {
+   "address": "0x2cfd18",
+   "name": "OnHandleVSync__Fi",
+   "size": 412,
+   "state": "todo",
+   "tu": "101_Scene00.cpp"
+  },
+  {
+   "address": "0x2cfeb8",
+   "name": "CreateLoadingRange__Fv",
+   "size": 504,
+   "state": "todo",
+   "tu": "101_Scene00.cpp"
+  },
+  {
+   "address": "0x2d00b0",
+   "name": "SelectUseData__FRC13_SOpeningInfo",
+   "size": 4004,
+   "state": "todo",
+   "tu": "101_Scene00.cpp"
+  },
+  {
+   "address": "0x2d10f8",
+   "name": "SetupObjects__8CScene00",
+   "size": 6828,
+   "state": "todo",
+   "tu": "101_Scene00.cpp"
+  },
+  {
+   "address": "0x2f3948",
+   "name": "SetUseFog__10CModelDatab",
+   "size": 208,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f5fb0",
+   "name": "SetBaseFrame__13CBaseModelObj",
+   "size": 456,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f4090",
+   "name": "ModifyVertex__10CModelDatabiiRQ210CModelData7SVertex",
+   "size": 516,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f4f50",
+   "name": "AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+   "size": 544,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f4298",
+   "name": "Update__13CBaseModelObj",
+   "size": 612,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f4b80",
+   "name": "InitEnvelope__14CLightModelObj",
+   "size": 648,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f5170",
+   "name": "AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+   "size": 740,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f3660",
+   "name": "Create__10CModelDatai",
+   "size": 744,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f5c98",
+   "name": "SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader",
+   "size": 788,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f57d0",
+   "name": "AddChunkShadowPacket__14CLightModelObjPUiPA3_f",
+   "size": 828,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f5458",
+   "name": "AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+   "size": 884,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2f3ca0",
+   "name": "InitEnvelope__10CModelData",
+   "size": 960,
+   "state": "todo",
+   "tu": "177_ModelObj.cpp"
+  },
+  {
+   "address": "0x2ef718",
+   "name": "ClipCheck__2CSPQ22CS5SNodeT1",
+   "size": 48,
+   "state": "todo",
+   "tu": "166_CoreShader.cpp"
+  },
+  {
+   "address": "0x2ef748",
+   "name": "sceVu0ViewVolumeClip__2CSPfPA3_fT1",
+   "size": 72,
+   "state": "todo",
+   "tu": "166_CoreShader.cpp"
+  },
+  {
+   "address": "0x2ef668",
+   "name": "InterpolateNode__2CSPQ22CS5SNodeT1T1fi",
+   "size": 172,
+   "state": "todo",
+   "tu": "166_CoreShader.cpp"
+  },
+  {
+   "address": "0x2f0a10",
+   "name": "AddChunkFixObj__2CSPUiP12CFixModelObjPQ210CModelData9SPrimDatai",
+   "size": 968,
+   "state": "todo",
+   "tu": "166_CoreShader.cpp"
+  },
+  {
+   "address": "0x2efd08",
+   "name": "RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData",
+   "size": 1204,
+   "state": "todo",
+   "tu": "166_CoreShader.cpp"
+  },
+  {
+   "address": "0x2ef830",
+   "name": "ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet",
+   "size": 1236,
+   "state": "todo",
+   "tu": "166_CoreShader.cpp"
+  },
+  {
+   "address": "0x2f01c0",
+   "name": "RenderTriangle3__2CSPUiPQ210CModelData9SPrimData",
+   "size": 2120,
+   "state": "todo",
+   "tu": "166_CoreShader.cpp"
+  },
+  {
+   "address": "0x231630",
+   "name": "InitDispList",
+   "size": 52,
+   "state": "todo",
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x230268",
+   "name": "FreeDispBuffer",
+   "size": 132,
+   "state": "todo",
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x2317e0",
+   "name": "InitDispData",
+   "size": 184,
+   "state": "todo",
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x22fa88",
+   "name": "change_motion_type",
+   "size": 376,
+   "state": "todo",
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x2302f0",
+   "name": "set_draw_model",
+   "size": 444,
+   "state": "nonmatching",
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x230b30",
+   "name": "SetDispHorse",
+   "size": 564,
+   "state": "nonmatching",
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x22fc00",
+   "name": "init_motion_table",
+   "size": 744,
+   "state": "todo",
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x231058",
+   "name": "CheckDispUnit",
+   "size": 840,
+   "state": "todo",
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x2304b0",
+   "name": "set_disp_model",
+   "size": 1188,
+   "state": "todo",
+   "tu": "025_dispunit.c"
+  },
+  {
+   "address": "0x201d70",
+   "name": "StopFeedBack",
+   "size": 60,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x201c80",
+   "name": "SetDisplaySizeH",
+   "size": 172,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x201788",
+   "name": "movie_endingfunc",
+   "size": 224,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x200a70",
+   "name": "init_pad",
+   "size": 236,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x2010a0",
+   "name": "set_main_callback",
+   "size": 264,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x201868",
+   "name": "InitFeedBack",
+   "size": 276,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x201488",
+   "name": "set_main_graph",
+   "size": 368,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x2015f8",
+   "name": "init_system",
+   "size": 396,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x2011e0",
+   "name": "SetGraphicMode",
+   "size": 652,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x200c40",
+   "name": "main_callback",
+   "size": 1116,
+   "state": "todo",
+   "tu": "003_system.c"
+  },
+  {
+   "address": "0x20ff88",
+   "name": "SetFogOff",
+   "size": 100,
+   "state": "todo",
+   "tu": "008_mdlview.c"
+  },
+  {
+   "address": "0x20ed40",
+   "name": "draw_model_vu1",
+   "size": 1356,
+   "state": "todo",
+   "tu": "008_mdlview.c"
+  },
+  {
+   "address": "0x20f548",
+   "name": "set_effects",
+   "size": 1596,
+   "state": "todo",
+   "tu": "008_mdlview.c"
+  },
+  {
+   "address": "0x249b70",
+   "name": "InitTraceData",
+   "size": 332,
+   "state": "todo",
+   "tu": "033_locus.c"
+  },
+  {
+   "address": "0x2499d0",
+   "name": "make_approx_func",
+   "size": 416,
+   "state": "todo",
+   "tu": "033_locus.c"
+  },
+  {
+   "address": "0x24a5a0",
+   "name": "SetWeaponLocus",
+   "size": 760,
+   "state": "todo",
+   "tu": "033_locus.c"
+  },
+  {
+   "address": "0x249cc0",
+   "name": "InitLocusData",
+   "size": 1036,
+   "state": "todo",
+   "tu": "033_locus.c"
+  },
+  {
+   "address": "0x24d568",
+   "name": "init_converge_id",
+   "size": 64,
+   "state": "todo",
+   "tu": "035_particle.c"
+  },
+  {
+   "address": "0x24d850",
+   "name": "init_converge_vu1_part",
+   "size": 356,
+   "state": "nonmatching",
+   "tu": "035_particle.c"
+  },
+  {
+   "address": "0x24c280",
+   "name": "set_vu1_part_obj",
+   "size": 604,
+   "state": "nonmatching",
+   "tu": "035_particle.c"
+  },
+  {
+   "address": "0x24c4e0",
+   "name": "set_vu1_part_data",
+   "size": 1228,
+   "state": "nonmatching",
+   "tu": "035_particle.c"
+  },
+  {
+   "address": "0x2ce158",
+   "name": "AddStripSpr__9CEffect2DPUiUi",
+   "size": 1996,
+   "state": "todo",
+   "tu": "098_feffect.cpp"
+  },
+  {
+   "address": "0x22f830",
+   "name": "init_common_motion",
+   "size": 68,
+   "state": "todo",
+   "tu": "024_ddinit.c"
+  },
+  {
+   "address": "0x22ed80",
+   "name": "init_disp_model",
+   "size": 72,
+   "state": "todo",
+   "tu": "024_ddinit.c"
+  },
+  {
+   "address": "0x22f130",
+   "name": "FreeSelectCharaModels",
+   "size": 112,
+   "state": "todo",
+   "tu": "024_ddinit.c"
+  },
+  {
+   "address": "0x22ece8",
+   "name": "release_chara_data",
+   "size": 152,
+   "state": "todo",
+   "tu": "024_ddinit.c"
+  },
+  {
+   "address": "0x22edf0",
+   "name": "ReadSelectCharaModels",
+   "size": 296,
+   "state": "todo",
+   "tu": "024_ddinit.c"
+  },
+  {
+   "address": "0x22e878",
+   "name": "init_motion_data2",
+   "size": 300,
+   "state": "todo",
+   "tu": "024_ddinit.c"
+  },
+  {
+   "address": "0x22ef18",
+   "name": "InitSelectCharaModels",
+   "size": 532,
+   "state": "todo",
+   "tu": "024_ddinit.c"
+  },
+  {
+   "address": "0x2d7dc8",
+   "name": "Init__8CScene05RC13_SOpeningInfo",
+   "size": 1240,
+   "state": "todo",
+   "tu": "118_Scene05.cpp"
+  },
+  {
+   "address": "0x217148",
+   "name": "init_fade",
+   "size": 524,
+   "state": "nonmatching",
+   "tu": "015_fade.c"
+  },
+  {
+   "address": "0x2fa710",
+   "name": "Open__Q22FU5CFilePCc",
+   "size": 124,
+   "state": "todo",
+   "tu": "187_FileUtils.cpp"
+  }
+ ]
+}
