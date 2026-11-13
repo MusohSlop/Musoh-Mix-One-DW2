@@ -26,7 +26,7 @@ void set_situation_kill_fifty(int side, int kind, int rank, int kills, float *po
             return;
         if (maindata.leader) {
             id = rand() % 3 + 20;
-        situ_push_message(id, leader, name, pos[0], pos[1]);
+            situ_push_message(id, leader, name, pos[0], pos[1]);
             change_total_morale(0, 50);
             return;
         }
