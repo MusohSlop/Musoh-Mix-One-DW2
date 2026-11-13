@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.10-ee-001003-1"
  ],
  "check": [
   "--relocate"
@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 252,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered"
+ "score": 242,
+ "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered | (big3f) profile --assembler-version 2.10-ee-001003-1: 242"
 }

@@ -3,9 +3,10 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111-01",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -16,6 +17,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 609,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered"
+ "score": 434,
+ "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered | (big3f) -fno-gcse: 609 -> 559 | (big3f) profile --compiler-version 2.9-ee-991111-01: 434"
 }

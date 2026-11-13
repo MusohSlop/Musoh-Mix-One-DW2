@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 113,
- "blocker": "s-register numbering (object/list/mode/ref/size): orig s5/s1/s2/s1/s0, ours s3/s2/s1/s0/s2"
+ "score": 86,
+ "blocker": "s-register order: object s5 / list s1 / mode s2 / i,entry s3,s4 (ours s3/s2/s1/s4,s5); second flags pseudo v1 vs a0 (beq vs beql)"
 }

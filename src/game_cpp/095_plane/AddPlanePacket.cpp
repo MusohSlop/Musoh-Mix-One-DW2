@@ -19,19 +19,20 @@ u32*CEffect3D::AddPlanePacket(u32*packet,CTextureManager*textures){
  Plane*plane=planes;PlaneType*type=types;
  for(int remaining=19;remaining>=0;remaining--,plane++,type++){
   if(plane->scale<=0||!plane->alpha)continue;
-  sceVu0UnitMatrix(transform.value);sceVu0UnitMatrix(rotation.value);
+  CMatrix*t=&transform;
+  sceVu0UnitMatrix(t->value);sceVu0UnitMatrix(rotation.value);
   sceVu0RotMatrixZ(rotation.value,rotation.value,plane->rotation);
-  transform.value[0][0]=transform.value[1][1]=plane->scale;
-  sceVu0MulMatrix(transform.value,rotation.value,transform.value);
-  sceVu0MulMatrix(transform.value,view.value,transform.value);
-  sceVu0CopyVector(transform.value[3],plane->position);
+  t->value[0][0]=t->value[1][1]=plane->scale;
+  sceVu0MulMatrix(t->value,rotation.value,t->value);
+  sceVu0MulMatrix(t->value,view.value,t->value);
+  sceVu0CopyVector(t->value[3],plane->position);
   switch(type->type){
    case 0:color.r=color.g=color.b=128;color.a=64;packet=textures->AddChunk(packet,7,0);packet=g_MakeParticleDataPacketCNT(packet,vNormalStq,vPlane);break;
    case 2:color.r=color.g=color.b=128;color.a=64;packet=textures->AddChunk(packet,8,0);packet=g_MakeParticleDataPacketCNT(packet,vNormalStq,vPlane);break;
    case 1:case 3:{color.r=color.g=color.b=128;int frame=15-fptosi((float)plane->alpha*inv*frames);color.a=64;packet=textures->AddChunk(packet,9,0);packet=g_MakeParticleDataPacketCNT(packet,vHitStq[frame],vPlane);break;}
    default:continue;
   }
-  packet=g_MakeParticlePacketCNT(packet,transform,(unsigned char*)&color);
+  packet=g_MakeParticlePacketCNT(packet,*t,(unsigned char*)&color);
  }
  return packet;
 }

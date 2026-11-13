@@ -17,7 +17,7 @@ struct EventMotion {
     short num;
     int *buf;
     struct EventMotEnt *list;
-    int flag;
+    char *flag;                 /* 0x0c: Motion.attacks in 024_ddinit/025_dispunit */
 };
 extern struct EventSec event_motion_sec[][2];
 extern struct EventSec event_mov_sec[][2];
