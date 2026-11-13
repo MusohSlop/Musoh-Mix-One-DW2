@@ -23,6 +23,7 @@ extern int sceSifCallRpc(sceSifClientData *, unsigned int, unsigned int, void *,
 extern _sceIob *get_iob(int);
 extern _sceIob *new_iob(void);
 extern int sceFsInit(void);
+extern void fs_read_intr(void *);
 typedef struct { int mode; char name[1024]; } FsOpenParam;
 extern void sceSifInitRpc(unsigned int);
 extern int sceSifBindRpc(sceSifClientData *, unsigned int, unsigned int);

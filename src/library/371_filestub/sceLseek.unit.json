@@ -15,6 +15,6 @@
   "0x328228"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 16
+ "state": "exact",
+ "score": 0
 }

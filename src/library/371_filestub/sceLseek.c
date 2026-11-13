@@ -4,6 +4,7 @@ int sceLseek(int fd, int offset, int whence)
 {
     int *sd = _send_data;
     _sceIob *io = get_iob(fd);
+    int nowait;
 
     if (!_fs_init)
         return -1;
@@ -14,7 +15,11 @@ int sceLseek(int fd, int offset, int whence)
     sd[0] = io->fd;
     sd[1] = offset;
     sd[2] = whence;
-    if (sceSifCallRpc(&_cd, 4, (io->flags >> 15) & 1, sd, 12, _rcv_data, 4, 0, 0) < 0)
+    if (io->flags & 0x8000)
+        nowait = 1;
+    else
+        nowait = 0;
+    if (sceSifCallRpc(&_cd, 4, nowait, sd, 12, _rcv_data, 4, 0, 0) < 0)
         return -1;
     if (io->flags & 0x8000)
         return 0;
