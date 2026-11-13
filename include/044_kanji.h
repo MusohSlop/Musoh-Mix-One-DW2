@@ -76,6 +76,15 @@ typedef struct SpPacket {
 extern SpPacket *KspbufSelect(int mode, int id);
 extern int Kajyuu(int from, int rest, int to, int done);
 
+/* Weighted step of a sprite animation toward its target, ending 4 frames early (the last
+   frames shake around the target). */
+static __inline__ int KSpKajyuu(int from, int to, SpAnim *p)
+{
+    int done = p->counter + 4;
+
+    return Kajyuu(from, p->time - done, to, p->counter);
+}
+
 
 /* Seat colour table entry (r, g, b). */
 typedef struct SeatRGB { unsigned int r, g, b; } SeatRGB;
