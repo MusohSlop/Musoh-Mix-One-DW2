@@ -20,5 +20,5 @@
  "tier": "exact",
  "state": "exact",
  "score": 0,
- "note": "wave6/big7g: MATCH as C++ (real CFixModelObj virtual calls from include/131_StageRender.h, loop-local object, chunked branch first, SR_MODEL statement macro keeps the per-store increments). Camera near/far bits: float local, one store, then *(U *)& copy before the next load (lwc1/mfc1 with f0 reused)."
+ "note": "wave6/big7g: MATCH as C++ (real CFixModelObj virtual calls from include/131_StageRender.h, loop-local object, chunked branch first, SR_MODEL statement macro keeps the per-store increments). Camera floats as locals, far read first, stored as bit patterns (lwc1/mfc1)."
 }

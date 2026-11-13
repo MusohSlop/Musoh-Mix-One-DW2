@@ -1,7 +1,6 @@
 /* StageRender.cpp: SR::RenderStage(unsigned int *) - DMA chain for the stage ground models
    (no-light engine for the sea/sky parts [2..5], fixed engine for the land [0] and [1]).
-   The camera near/far words are read as floats and moved to integer registers one at a time
-   (lwc1/mfc1, f0 reused): each bit copy is taken before the next load. */
+   The camera near/far words are float locals stored as their bit patterns (lwc1/mfc1). */
 #include "131_StageRender.h"
 
 extern "C" U *RenderStage__2SRPUi(U *p)
@@ -26,16 +25,14 @@ extern "C" U *RenderStage__2SRPUi(U *p)
     }
     p = SetupFogColor__2PUPUiUcUcUc(p, g_fogColor[0], g_fogColor[1], g_fogColor[2]);
     p = Engine(p, FixEngine, 0x50000001);
+    ffar = _13CSceneManager$m_pCamera->m_far;
     fnear = _13CSceneManager$m_pCamera->m_near;
     *p++ = 0x10000000;
-    U near_bits = *(U *)&fnear;
-    ffar = _13CSceneManager$m_pCamera->m_far;
     *p++ = 0x6c010013;
-    U far_bits = *(U *)&ffar;
     *p++ = 0;
     *p++ = 0;
-    *p++ = near_bits;
-    *p++ = far_bits;
+    *p++ = *(U *)&fnear;
+    *p++ = *(U *)&ffar;
     obj = arr[0];
     SR_MODEL(p, obj, 0)
     p = DisableAlphaBlend__2PUPUi(p);

@@ -1,0 +1,43 @@
+/* StageRender.cpp: SR::RenderObject(unsigned int *) - DMA chain for the stage objects [6..n)
+   drawn with the fixed VU1 engine; n depends on the stage. */
+#include "131_StageRender.h"
+
+extern "C" U *RenderObject__2SRPUi(U *p)
+{
+    CFixModelObj **arr;
+    float fnear, ffar;
+    int n;
+
+    if (g_nStageID == -1 || !g_bVisible)
+        return p;
+    arr = _10CBaseScene$m_stageArray;
+    int start = 6;
+    switch (g_nStageID) {
+    case 55: n = 39; break;
+    case 56: n = 12; break;
+    case 58: n = 25; break;
+    case 60: n = 17; break;
+    case 59: n = 19; break;
+    case 61: n = 16; break;
+    default: return p;
+    }
+    p = SetupFogColor__2PUPUiUcUcUc(p, g_fogColor[0], g_fogColor[1], g_fogColor[2]);
+    p = Engine(p, FixEngine, 0x50000001);
+    ffar = _13CSceneManager$m_pCamera->m_far;
+    fnear = _13CSceneManager$m_pCamera->m_near;
+    *p++ = 0x6c010013;
+    *p++ = 0;
+    *p++ = 0;
+    *p++ = *(U *)&fnear;
+    *p++ = *(U *)&ffar;
+    *p++ = 0;
+    for (int i = start; i < n; i++) {
+        CFixModelObj *obj = arr[i];
+        SR_MODEL(p, obj, 0x10000000)
+        p = DisableAlphaBlend__2PUPUi(p);
+        p = obj->Render(p, _13CSceneManager$m_pTexManager);
+        p = EnableAlphaBlend__2PUPUi(p);
+        p = obj->RenderAlpha(p, _13CSceneManager$m_pTexManager);
+    }
+    return p;
+}
