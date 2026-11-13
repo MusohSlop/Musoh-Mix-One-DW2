@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 24,
- "blocker": "block layout: return-(dy-20) block moved before loop by jump opt; last bounds test inverted (beq loop + b epilogue)"
+ "score": 13,
+ "blocker": "block layout: loop.c moves the in-loop return(dy-20) exit block to the barrier after the loop (original keeps it inline before the increment); bounds test now nested as in original"
 }
