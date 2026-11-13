@@ -1,0 +1,109 @@
+/* stopmess.c: SMES_ActOutMess */
+extern int SMES_Timer, SMES_Type;
+extern int SMES_LineXY[4], SMES_LineWH[2], SMES_LineCol[4];
+extern int SMES_BaseXY[2], SMES_BaseWH[2], SMES_BaseCol[4];
+extern int SMES_HideXY[4], SMES_HideWH[2], SMES_HideCol[4];
+extern int SMES_FontXY[2], SMES_FontWH[2], SMES_FontCol[4];
+
+void SMES_ActOutMess(void)
+{
+    int t, c, a, w, h;
+
+    if (SMES_Timer >= 0 && SMES_Timer <= 64) {
+        c = SMES_Timer * 2;
+        SMES_HideCol[2] = 255;
+        SMES_HideWH[0] = 640;
+        SMES_HideWH[1] = 160;
+        SMES_HideXY[3] = 288;
+        SMES_HideCol[3] = c <= 128 ? c : 128;
+        SMES_HideXY[0] = 0;
+        SMES_HideXY[1] = 0;
+        SMES_HideCol[0] = 255;
+        SMES_HideXY[2] = 0;
+        SMES_HideCol[1] = 255;
+        if (SMES_Type == 1) {
+            a = SMES_Timer;
+            c = SMES_Timer * 3;
+        } else {
+            a = SMES_Timer * 3;
+        }
+        a += 64;
+        SMES_BaseCol[3] = a <= 255 ? a : 255;
+        SMES_BaseWH[1] = 128;
+        SMES_BaseXY[1] = 160;
+        SMES_BaseCol[0] = c;
+        SMES_BaseCol[2] = c;
+        SMES_BaseWH[0] = 640;
+        SMES_BaseCol[1] = c;
+        SMES_BaseXY[0] = 0;
+    }
+    if (SMES_Timer >= 64 && SMES_Timer <= 72) {
+        w = (SMES_Timer - 64) * 64;
+        a = (72 - SMES_Timer) * 16;
+        SMES_FontCol[2] = 128;
+        SMES_FontWH[0] = a ? w + 384 : 0;
+        SMES_FontXY[0] = 128 - w / 2;
+        SMES_FontCol[3] = a;
+        SMES_FontXY[1] = 176;
+        SMES_FontWH[1] = 96;
+        SMES_FontCol[0] = 128;
+        SMES_FontCol[1] = 128;
+    }
+    if (SMES_Timer >= 72 && SMES_Timer <= 88) {
+        t = 88 - SMES_Timer;
+        SMES_LineXY[3] = 223 + t * 4;
+        SMES_LineXY[0] = 0;
+        SMES_LineXY[1] = 223 - t * 4;
+        SMES_LineCol[0] = 255;
+        SMES_LineWH[1] = 2;
+        SMES_LineCol[2] = 255;
+        SMES_LineWH[0] = 640;
+        SMES_LineXY[2] = 0;
+        h = t * 8;
+        SMES_LineCol[3] = 128;
+        SMES_LineCol[1] = 255;
+        if (SMES_Type == 1) {
+            SMES_BaseCol[3] = 128;
+            SMES_BaseCol[0] = 255;
+            SMES_BaseXY[1] = 224 - h / 2;
+            SMES_BaseCol[2] = 255;
+            SMES_BaseWH[0] = 640;
+            SMES_BaseWH[1] = h;
+            SMES_BaseCol[1] = 255;
+        } else {
+            SMES_BaseCol[3] = 255;
+            SMES_BaseXY[1] = 224 - h / 2;
+            SMES_BaseCol[0] = 128;
+            SMES_BaseCol[2] = 128;
+            SMES_BaseWH[0] = 640;
+            SMES_BaseWH[1] = h;
+            SMES_BaseCol[1] = 128;
+        }
+        SMES_BaseXY[0] = 0;
+        t = (SMES_Timer - 72) * 4;
+        SMES_HideCol[2] = 255;
+        SMES_HideWH[0] = 640;
+        SMES_HideWH[1] = t + 160;
+        SMES_HideXY[3] = 288 - t;
+        SMES_HideCol[3] = 128;
+        SMES_HideXY[0] = 0;
+        SMES_HideXY[1] = 0;
+        SMES_HideCol[0] = 255;
+        SMES_HideXY[2] = 0;
+        SMES_HideCol[1] = 255;
+    }
+    if (SMES_Timer >= 88 && SMES_Timer <= 96) {
+        t = 96 - SMES_Timer;
+        w = t * 80;
+        SMES_LineXY[3] = 223;
+        SMES_LineCol[2] = 255;
+        SMES_LineXY[0] = 320 - w / 2;
+        SMES_LineXY[2] = 320 - w / 2;
+        SMES_LineCol[3] = t * 16;
+        SMES_LineWH[1] = 2;
+        SMES_LineCol[0] = 255;
+        SMES_LineWH[0] = w;
+        SMES_LineXY[1] = 223;
+        SMES_LineCol[1] = 255;
+    }
+}
