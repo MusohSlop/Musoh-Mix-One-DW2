@@ -58,17 +58,19 @@ typedef struct SituData {
 } SituData;                         /* 0xa10 */
 extern SituData situation_data;
 
-/* Queue one situation message (the original repeats this sequence inline). */
-#define SITU_PUSH_MESSAGE(msg_id, msg_kind, pos_x, pos_z)                              \
-    if (situation_data.count < 32) {                                                   \
-        situation_data.id[situation_data.count] = (msg_id);                            \
-        situation_data.kind[situation_data.count] = (msg_kind);                        \
-        situation_data.timer[situation_data.count] = 0;                                \
-        situation_data.pending = 1;                                                    \
-        situation_data.message[situation_data.count].x = (pos_x);                      \
-        situation_data.message[situation_data.count].z = (pos_z);                      \
-        situation_data.count++;                                                        \
+/* Queue one situation message; inlined at every call site in the original. */
+static __inline__ void situ_push_message(int id, int kind, int timer, float x, float z)
+{
+    if (situation_data.count < 32) {
+        situation_data.id[situation_data.count] = id;
+        situation_data.kind[situation_data.count] = kind;
+        situation_data.timer[situation_data.count] = timer;
+        situation_data.pending = 1;
+        situation_data.message[situation_data.count].x = x;
+        situation_data.message[situation_data.count].z = z;
+        situation_data.count++;
     }
+}
 /* group_info[side][255]: one entry per field group (80 bytes). */
 typedef struct SituGroupData {
     unsigned char pad0[6];
@@ -123,7 +125,9 @@ extern struct {
     SituArmy army[2][12];
     unsigned char pad3d80[0xb8];
     unsigned char leader;           /* 0x3e38 */
-    unsigned char pad3e39[0x27];
+    unsigned char pad3e39;
+    unsigned short isolation_timer; /* 0x3e3a */
+    unsigned char pad3e3c[0x24];
     unsigned char alive[2];         /* 0x3e60: armies with a living leader */
     unsigned char pad3e62[2];
     int time;                       /* 0x3e64 */
@@ -146,6 +150,16 @@ extern int rand(void);
 extern int check_dead_for_leader(SituGroupInfo *group);
 extern int check_dead_for_leader_down(SituGroupInfo *group);
 extern void change_army_morale(int side, int army, int amount);
+extern int get_rand_army(int side, int army);
+
+typedef struct SituPlayer {
+    unsigned char pad0[0xc];
+    short life;                     /* 0x0c */
+    unsigned char pade[2];
+    short life_max;                 /* 0x10 */
+    unsigned char pad12[0x13];
+    unsigned char mes_timer;        /* 0x25 */
+} SituPlayer;
 extern float get_height2(float *, float *, int, int);
 extern void msSeOn(int, int, int, int, int);
 extern void g_InitEvScheduler(void *, int);

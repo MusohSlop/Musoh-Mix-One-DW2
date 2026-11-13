@@ -40,10 +40,10 @@ void army_leader_dead_check_and_mes(void)
             for (j = 0; j < 255; j++, group++) {
                 if ((group->data->state == 3 || group->data->state == 4) && group->army == i
                     && j != army->leader && !check_dead_for_leader(group)) {
-                    SITU_PUSH_MESSAGE(id, group->data->name, group->x, group->z);
+                    situ_push_message(id, group->data->name, 0, group->x, group->z);
                 }
             }
-            SITU_PUSH_MESSAGE(leader_id, leader->data->name, leader->x, leader->z);
+            situ_push_message(leader_id, leader->data->name, 0, leader->x, leader->z);
         }
     }
 }
