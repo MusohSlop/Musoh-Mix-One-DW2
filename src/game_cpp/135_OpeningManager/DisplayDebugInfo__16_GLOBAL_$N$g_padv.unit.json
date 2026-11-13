@@ -13,12 +13,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/135_OpeningManager/DisplayDebugInfo__16_GLOBAL_$N$g_padv.bindings.json",
  "functions": [
   "0x2e1250"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 429,
- "blocker": "draft from legacy slot_D531.cpp; not yet iterated"
+ "score": 180,
+ "blocker": "string/jump-table section bindings added; frame 192 vs 176, size +20"
 }
