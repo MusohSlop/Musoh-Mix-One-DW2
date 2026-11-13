@@ -64,8 +64,9 @@ Changed:
 - Encoding exception: `.word` may appear only inside `include/ee_macros.h`, only to emit the canonical
   encoding of one named instruction that every period assembler mis-encodes, and only when binutils
   2.44 (mips:5900) decodes that word as exactly the instruction named next to it. First and only case
-  so far: `vsqrt Q, vf1x` = 0x4a2103bd (`EE_VSQRT_Q_VF1X`). Functions whose bytes rely on it are
-  exact-macro; nothing else may use `.word`.
+  so far: `vsqrt Q, vf1x` = 0x4a2103bd (`EE_VSQRT_Q_VF1X`), vf4x = 0x4a2403bd, vf5x = 0x4a2503bd. Functions whose
+  bytes rely on it are exact-macro. Inside an exact-asm function, data words that the original hand-written asm
+  itself contained (e.g. a constant table at the end of the routine) may be written with `.word`.
 - `volatile` is accepted on an object only when the binary shows an asynchronous writer (callback,
   interrupt or RPC end function) of that object, and the qualifier is declared once in the file's
   shared header and used identically by every function of that file. Per-function toggling of
@@ -78,6 +79,12 @@ Changed:
   gResV_div (13 units), gSecReadListNow, gSecReadListCnt, gLockTime (4 units), gbMainRun, gbDrawFlag,
   giFrameCnt, giVSyncCnt (3 units). Every declaration of such an
   object must carry the qualifier.
+- `volatile` on hardware registers (DMAC, VIF, GS, IPU, SIO, INTC) is always allowed: the hardware is the
+  asynchronous writer, as in Sony `eeregs.h`. Locals or struct fields registered with the kernel/an interrupt
+  (e.g. VSync2's flag via SetVSyncFlag) count as having an async writer. Struct fields (route B for fields):
+  allowed when the binary busy-waits on the field with no store or call in the loop (VoBuf.write/count).
+- SDK header inline asm (Sony eekernel.h DI()/EI()/ExitHandler(), sync, cfc2/ctc2 of VU integer registers,
+  libgcc longlong.h umul_ppmm, ...) is modelled as reviewed primitives in `include/ee_macros.h`.
 - Whole-function asm: a function whose original body is evidently one hand-scheduled inline-asm block (a
   noreorder region, VU0 loops, register use no compiler emits) may be written as a single asm block in its
   C/C++ file, with the evidence in a comment. Tier `exact-asm`, reported separately. Not for compiler code.
