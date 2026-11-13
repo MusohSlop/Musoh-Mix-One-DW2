@@ -118,8 +118,8 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
  {float rot=0;
  if(!opening.skip){
   if(info.stage==61&&(info.leader==13||GetWeaponType__Fii(w,0)==0||GetWeaponType__Fii(w,0)==1))rot=0;
-  else if(info.stage==55){int r=rand()%3*2;rot=-g_fPI+(float)r*ee_div_s(g_fPI,9.0f);}
-  else{int r=rand()%9;rot=-g_fPI+(float)r*ee_div_s(g_fPI,9.0f);}
+  else if(info.stage==55)rot=-g_fPI+(float)(rand()%3*2)*ee_div_s(g_fPI,9.0f);
+  else rot=-g_fPI+(float)(rand()%9)*ee_div_s(g_fPI,9.0f);
  }
  InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage,info.time,info.weather,rot,false);}
  if((unsigned)(info.time-2)<2){
@@ -127,9 +127,9 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
   if(n){
    Pot*p=GetPotPosition__2SRv();CMatrix m;
    Unit__7CMatrix(&m);RotateX__7CMatrixf(&m,g_fPI);RotateY__7CMatrixf(&m,GetPotRotate__2SRv());
-   for(int i=0;i<n;i++,p++){
+   for(int i=0;i<n;i++){
     float v[4] __attribute__((aligned(16)));memset(v,0,16);
-    v[3]=1.0f;v[0]=p->pos[0];v[1]=p->pos[1];v[2]=p->pos[2];
+    v[3]=1.0f;v[0]=p[i].pos[0];v[1]=p[i].pos[1];v[2]=p[i].pos[2];
     sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;
     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);
    }
