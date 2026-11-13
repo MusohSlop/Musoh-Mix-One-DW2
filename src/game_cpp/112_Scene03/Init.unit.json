@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 155,
- "blocker": "hi(0x39xxxx) of leaderArray/clothArray CSEd into s7 (+s8) across calls (orig rematerializes lui), frames[] pointer load order"
+ "score": 101,
+ "blocker": "bones chain temps v1/a0/v0 vs ours a0/v0/v1; frames[] pointer/deref scheduling and CVector constant registers (f0/f1 swapped)"
 }
