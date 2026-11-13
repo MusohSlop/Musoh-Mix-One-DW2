@@ -38,10 +38,10 @@ void run_frame_motion(int *motion, FrameMotionModel *model, unsigned int first, 
                         n += stride;
                     } while (*p <= frame);
                 }
-                key = (float *)data + n;
-                t = ((frame - prev) / (key[0] - prev));
+                key = (float *)data;
+                t = ((frame - prev) / (key[n] - prev));
                 t2 = t * t;
-                value = t2 * t * key[1] + t2 * key[2] + t * key[3] + key[4];
+                value = t2 * t * key[n + 1] + t2 * key[n + 2] + t * key[n + 3] + key[n + 4];
             }
             bone = &model->bones[bone_no];
             bone->dirty = 0;
