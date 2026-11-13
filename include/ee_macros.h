@@ -582,19 +582,27 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
            : "=r"(__ee_sc_ret) : "i"(num) : "$3", "memory"); \
        __ee_sc_ret; })
 
-/* EE_CFC2_VI (expression macro) / EE_CTC2_VI (statement macro): read / write VU0 integer or
+/* EE_CFC2_VI(dst, n) / EE_CTC2_VI(x, n) (statement macros): read / write VU0 integer or
    control register $vi<n> (vi0-vi15 integers; vi16 status, vi17 MAC, vi18 clipping, vi20 R,
    vi21 I, vi22 Q, vi26 TPC, vi27 CMSAR0, vi28 FBRST, vi29 VPU-STAT, vi31 CMSAR1).
-   n must be a literal number. Models: cfc2 rX,$vi<n> / ctc2 rX,$vi<n>  (rX allocated)
+   n must be a literal number; dst is an lvalue the asm writes directly (as `"=r"(var)` in the SDK
+   source: an expression form through a temporary costs an extra register copy in sceDevVu0Sync).
+   Models: cfc2 rX,$vi<n> / ctc2 rX,$vi<n>  (rX allocated)
+   The read is a plain (non-volatile) asm with an output, as in the original: the scheduler moves
+   it across unrelated stores (sceVu0MemWriteQ has `cfc2 a2,$vi1` between the two `sd` of its stack
+   copy, and sceVu0MemReadQ keeps the vlqi result in a register past the restore), which a volatile
+   asm, a scheduling barrier in GCC 2.9, cannot reproduce (scores 11 and 4 with volatile). A
+   non-volatile read is CSE'd and hoisted out of loops, so it is not for polling a register in a
+   loop. The write has no outputs and is therefore volatile.
    Evidence: devvu0.c / devvu1.c (vi0-vi22, vi26, vi28, vi29, vi31), graphdev sceGsSyncPath
    (vi29), sceVu0MemWriteQ/ReadQ (vi1). Proved by: sceDevVu0CheckBusy, sceDevVu0Reset,
    sceDevVu0GetCnd, sceDevVu1Reset, sceDevVu1Exec, ... (see the lib proving units). */
-#define EE_CFC2_VI(n) \
-    ({ unsigned int __ee_cfc2; __asm__ volatile("cfc2 %0, $vi" #n : "=r"(__ee_cfc2)); __ee_cfc2; })
+#define EE_CFC2_VI(dst, n) __asm__("cfc2 %0, $vi" #n : "=r"(dst))
 #define EE_CTC2_VI(x, n) __asm__ volatile("ctc2 %0, $vi" #n : : "r"(x))
 
-/* EE_QMFC2_VF (expression macro) / EE_QMTC2_VF (statement macro): 128-bit move from / to VU0
-   float register $vf<n> through an allocated EE GPR (n literal).
+/* EE_QMFC2_VF(dst, n) / EE_QMTC2_VF(x, n) (statement macros): 128-bit move from / to VU0
+   float register $vf<n> through an allocated EE GPR (n literal; dst a 128-bit lvalue, read as
+   a non-volatile asm like EE_CFC2_VI).
    Models: qmfc2 rX,$vf<n> / qmtc2 rX,$vf<n>
    EE_VSQI_VF1_VI1 / EE_VLQI_VF1_VI1 (statement macros): store / load $vf1 to / from VU0 data
    memory at $vi1, post-incrementing $vi1.  Models: vsqi.xyzw $vf1,($vi1++) / vlqi.xyzw $vf1,($vi1++)
@@ -602,8 +610,7 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
    address are compiler-allocated (a2, a1, v0, a0) and compiler code (stack copy, andi of the
    u_short address) is scheduled between the COP2 moves, so the body is separate asm statements
    (not one block). Proved by: sceVu0MemWriteQ, sceVu0MemReadQ. */
-#define EE_QMFC2_VF(n) \
-    ({ ee_u128 __ee_qmfc2; __asm__ volatile("qmfc2 %0, $vf" #n : "=r"(__ee_qmfc2)); __ee_qmfc2; })
+#define EE_QMFC2_VF(dst, n) __asm__("qmfc2 %0, $vf" #n : "=r"(dst))
 #define EE_QMTC2_VF(x, n) __asm__ volatile("qmtc2 %0, $vf" #n : : "r"(x))
 #define EE_VSQI_VF1_VI1() __asm__ volatile("vsqi.xyzw $vf1, ($vi1++)" : : : "memory")
 #define EE_VLQI_VF1_VI1() __asm__ volatile("vlqi.xyzw $vf1, ($vi1++)" : : : "memory")
