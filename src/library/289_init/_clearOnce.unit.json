@@ -15,6 +15,6 @@
   "0x30ff68"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2
+ "state": "exact",
+ "score": 0
 }

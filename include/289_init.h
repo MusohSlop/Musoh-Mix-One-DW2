@@ -32,7 +32,6 @@ extern int _matrix_coefficients, _display_horizontal_size, _display_vertical_siz
 extern int _frame_pred_frame_dct, _progressive_frame;
 extern int _widthMB, _heightMB, _picWidth, _picHeight, _cWidth, _cHeight;
 extern u_long128 defIQM[4], defNIQM[4];
-extern u_char *_mbcont[162];
 
 extern void _ipuSetMPEG1(int mpeg1);
 extern u_int _nextBit(int n);

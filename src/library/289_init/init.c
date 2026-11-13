@@ -24,11 +24,11 @@ void _lastFrame(int n)
 void _clearOnce(void)
 {
     _ipuSetMPEG1(1);
-    _mbcont[0] = _buffbase;
-    _mbcont[1] = _buffbase + 6144;
-    _mbcont[80] = _buffbase + 6912;
-    _mbcont[81] = _buffbase + 13056;
-    _mbcont[160] = 0;
+    _mbcont.e[0].buf = _buffbase;
+    _mbcont.e[0].dct = (u_long128 *)(_buffbase + 6144);
+    _mbcont.e[1].buf = _buffbase + 6912;
+    _mbcont.e[1].dct = (u_long128 *)(_buffbase + 13056);
+    _mbcont.cur = 0;
 }
 
 void _clearEach(void)

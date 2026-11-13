@@ -19,40 +19,6 @@ extern int _copyright_number_1, _copyright_number_2, _copyright_number_3;
 extern int _load_intra_quantizer_matrix, _load_non_intra_quantizer_matrix;
 extern int _picture_coding_type, _temporal_reference;
 extern _RefImage *_curFrame, *_curTop, *_curBot;
-/* motion-compensation kernel argument (the _rix_* / _ri0_* MMI routines), 28 bytes */
-typedef struct {
-    u_long128 *dst;     /* 0x00 */
-    int shift;          /* 0x04 byte alignment for qfsrv */
-    int count;          /* 0x08 */
-    int flags;          /* 0x0c */
-    int stride;         /* 0x10 */
-    u_char *src0;       /* 0x14 */
-    u_char *src1;       /* 0x18 */
-} _MCArg;
-typedef void (*_MCFunc)(_MCArg *a);
-
-/* macroblock work area: two 320-byte entries (double-buffered) and the current index */
-typedef struct {
-    u_char *buf;        /* 0x000 */
-    u_long128 *dct;     /* 0x004 IPU DMA source */
-    int pad08[8];
-    _MCFunc mc0[4];     /* 0x028 */
-    _MCFunc mc1[4];     /* 0x038 */
-    _MCArg arg0[4];     /* 0x048 */
-    _MCArg arg1[4];     /* 0x0b8 */
-    u_long128 *dst;     /* 0x128 */
-    int nmc;            /* 0x12c */
-    int intra;          /* 0x130 */
-    int pad134;
-    int hasMC;          /* 0x138 */
-    int isSkipped;      /* 0x13c */
-} _MbContEntry;         /* 0x140 */
-typedef struct {
-    _MbContEntry e[2];  /* 0x000 */
-    int cur;            /* 0x280 */
-    int last;           /* 0x284 */
-} _MbCont;
-extern _MbCont _mbcont;
 
 extern int _vbv_delay, _full_pel_forward_vector, _forward_f_code, _full_pel_backward_vector, _backward_f_code;
 extern int _f_code[2][2];
