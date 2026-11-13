@@ -134,7 +134,7 @@ static __inline__ float norm_angle(float a)
 /* Target inside the horizontal view cone. */
 static __inline__ int view_in_xz(View *view, VuVector target)
 {
-    VuVector t, d;
+    VuVector d, t;
 
     ee_copy16(t, target);
     ee_vsub_xyzw(d, t, &view->pos);

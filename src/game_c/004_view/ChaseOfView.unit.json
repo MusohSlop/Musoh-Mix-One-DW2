@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 872,
+ "score": 866,
  "blocker": "MoveRearOfTarget as call-site macro (no cross-jump of its vector add); remaining: stack slot layout of block temps, regalloc"
 }
