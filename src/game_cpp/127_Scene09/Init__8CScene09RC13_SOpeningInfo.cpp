@@ -86,8 +86,8 @@ extern "C" void Init__8CScene09RC13_SOpeningInfo(Scene09*s,const Info09&opening)
  case 2:SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(230));break;
  }
  if(info.leader[0]==2){
-  Actor09*r=&s->actors[0]->weapon[0];r->SetActive(false);r->Visible(false);r->Detach();
-  HideL(s->actors[0]);
+  Human09*a=s->actors[0];Actor09*r=&a->weapon[0];r->SetActive(false);r->Visible(false);r->Detach();
+  HideL(a);
  }else{
   Single(s->actors[0],MDL(w[0]),MOT(231));
  }
