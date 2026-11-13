@@ -97,9 +97,8 @@ void battle_algo_unit_renkei(void *group, Unit *u, Unit *target)
                 int n = battle_percentage[special][u->skill][6] + battle_percentage[special][u->skill][7];
 
                 if (n > 0) {
-                    int r = rand() % n;
-
-                    if (follow || r <= battle_percentage[special][u->skill][6]) u->control |= 0x401;
+                    k = rand() % n;
+                    if (follow || k <= battle_percentage[special][u->skill][6]) u->control |= 0x401;
                     else u->control |= 0x802;
                 }
             }
