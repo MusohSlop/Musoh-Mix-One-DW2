@@ -4,7 +4,7 @@
 void UpdateCobj(Object *object, int mode)
 {
     Matrix matrix;
-    Vector first, second;
+    Vector second, first;
     int polygon_count = object->count;
     int i, j;
     Polygon *polygon;

@@ -25,9 +25,9 @@ static __inline__ void Enable(int id,int enabled){
 }
 void OptionRecordEnd(int frame,int category)
 {
- unsigned int i=56;int first;Command131 *command;
+ unsigned int i;int first;Command131 *command;
  OptionCsr23FreePut(frame,0,416,24,184);OptionAdviceOnOff(frame,0,65535);
- for(;i<62;i++)Enable(i+97,0);
+ for(i=56;i<62;i++)Enable(i+97,0);
  for(i=0;i<10;i++){
   KPutsPlAnimeSet(ocp->text[i],2,i+16);KPutsPlAnimeSet(ocp->text[i],3,i+16);ocp->text[i]=256;
  }

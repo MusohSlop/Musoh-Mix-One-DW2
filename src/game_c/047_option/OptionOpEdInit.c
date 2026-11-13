@@ -31,6 +31,6 @@ void OptionOpEdInit(int frame){
  ocp->list[2].flags=1;
  for(index=44;index<72;index++)Enable(index,1);
  for(index=72;index<96;index++)Enable(index,1);
- Enable(172,1);Enable(159,1);Enable(170,1);Enable(171,1);
+ Enable(159,1);Enable(170,1);Enable(171,1);Enable(172,1);
  counter=0;while(counter<18){frame=wait_vsync();if(Abort())break;OptionOpEdCommonPut(frame);OptionOpEdInitAnime(frame,1,counter,16);counter++;OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);}
 }
