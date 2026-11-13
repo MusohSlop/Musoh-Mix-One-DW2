@@ -15,7 +15,6 @@
   "0x2341b0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 3,
- "blocker": "register-only: last roll (r) gets a0 where the original has a1; one shared roll variable is required for the found-path copy/layout (separate or block-local variables lose it)"
+ "state": "exact",
+ "score": 0
 }

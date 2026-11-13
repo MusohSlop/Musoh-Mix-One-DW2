@@ -26,14 +26,16 @@ void set_motion_effect_horse(HorseInfo *h)
     float pos[2][4];
     SmehLink *link = (SmehLink *)h->link;
     unsigned int ground;
-    int se, bone, frame;
+    int se, bone, frame, id;
     unsigned short size;
     float *m;
 
     if (!h->displayed || !link || link->life <= 0) return;
     ground = (link->flags & 0x60) >> 5;
-    if (fptosi(h->frame) == ((SmehMotion *)h->motion)->se_frame)
-        msSeOn3D(0, ((SmehMotion *)h->motion)->se, rand() % 4 + 58, h->previous);
+    if (fptosi(h->frame) == ((SmehMotion *)h->motion)->se_frame) {
+        id = ((SmehMotion *)h->motion)->se;
+        msSeOn3D(0, id, rand() % 4 + 58, h->previous);
+    }
     if ((unsigned short)(h->current - 8) < 2) {
         frame = fptosi(h->frame);
         if (frame >= 5) if (frame < 30) if (!(rand() & 3)) {
@@ -70,27 +72,32 @@ void set_motion_effect_horse(HorseInfo *h)
         default: se = -1; bone = 0; break;
         }
         if (se == -1) return;
-        size = 96;
-        if (link->depth < 128.0f) size = 48;
-        m = link->model->bone[bone].matrix[*(int *)0x70003ffc ^ 1] + 12;
+        {
+        unsigned short size2 = 96;
+
+        if (link->depth < 128.0f) size2 = 48;
+        {
+        SmehBone *b = &link->model->bone[bone];
+        m = b->matrix[*(int *)0x70003ffc ^ 1] + 12;
+        }
         pos[0][0] = m[0];
         pos[0][1] = m[1];
         pos[0][2] = m[2];
         pos[0][3] = 1.0f;
         switch (ground) {
         case 0:
-            effect_smoke(pos[0], 166, 153, 134, size, 60.0f);
+            effect_smoke(pos[0], 166, 153, 134, size2, 60.0f);
             break;
         case 3:
-            effect_sibuki(pos[0], 150, 160, 180, size, 60.0f);
+            effect_sibuki(pos[0], 150, 160, 180, size2, 60.0f);
             break;
         }
+        }
     } else if (h->motion->flags & 0x100) {
-        frame = fptosi(h->frame);
-        if (frame == 1) se = 61;
-        else {
-            se = -1;
-            if (frame == 21) se = 62;
+        switch (fptosi(h->frame)) {
+        case 21: se = 62; break;
+        default: se = -1; break;
+        case 1: se = 61; break;
         }
     } else {
         if (h->current == 3) {
@@ -129,5 +136,8 @@ void set_motion_effect_horse(HorseInfo *h)
             se = -1;
         }
     }
-    if (se != -1) msSeOn3D(2, ground == 3 ? 12 : 10, se, h->previous);
+    if (se != -1) {
+        id = ground == 3 ? 12 : 10;
+        msSeOn3D(2, id, se, h->previous);
+    }
 }
