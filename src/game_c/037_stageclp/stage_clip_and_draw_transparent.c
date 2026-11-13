@@ -1,16 +1,9 @@
 #include "037_stageclp.h"
 
-extern void *NowDtLink;
-extern void *StLink;
-extern void *StSciLink;
-extern void *BsStLink;
-extern void *BsSciLink;
-extern VuMatrix GsWCMATRIX1;
-extern VuMatrix GsWCMATRIX2;
 extern int Draw_cell[4];
 extern void water_object_clip2(int);
 extern void general_object_clip2(int, int, int, int, int);
-extern void draw_stage_by_link_object(void *, int);
+extern void draw_stage_by_link_object(StageLink *, int);
 
 void stage_clip_and_draw_transparent(void)
 {

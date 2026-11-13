@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x253738"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 16,
+ "note": "wave5/g7 draft: only regalloc: original copies the NowDtLink load (v1, used for the node field stores) into a0 for the list/advance part and keeps the object in a1; link-local, global-direct and param-inline forms all give one pseudo"
+}

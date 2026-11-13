@@ -15,4 +15,48 @@ extern float PROJECTION;
 extern volatile int gResV;
 extern VuMatrix GsVWMATRIX;
 
+/* Draw-link node in scratchpad (0x70000000..0x70002260), 20 bytes. */
+typedef struct StageLink {
+    void *object;               /* 0x00 */
+    int type;                   /* 0x04 */
+    struct StageLink *next;     /* 0x08 */
+    int pad[2];
+} StageLink;
+
+extern StageLink *NowDtLink;
+extern StageLink *StLink;
+extern StageLink *StSciLink;
+extern StageLink *BsStLink;
+extern StageLink *BsSciLink;
+extern VuMatrix GsWCMATRIX1;
+extern VuMatrix GsWCMATRIX2;
+extern void draw_stage_by_link_base(StageLink *, StageLink *);
+
+/* Append object to the opaque draw list; flush the scratchpad list when full. */
+static __inline__ void stage_push_link(void *object, int type)
+{
+    StageLink *link = NowDtLink;
+
+    link->object = object;
+    link->next = 0;
+    link->type = type;
+    if (StLink == 0) {
+        StLink = link;
+        BsStLink = link;
+    } else {
+        StLink->next = link;
+        StLink = link;
+    }
+    NowDtLink = link + 1;
+    if ((unsigned int)NowDtLink > 0x70002260) {
+        draw_stage_by_link_base(BsStLink, BsSciLink);
+        NowDtLink = (StageLink *)0x70000000;
+        StLink = 0;
+        StSciLink = 0;
+        BsStLink = 0;
+        BsSciLink = 0;
+        ee_vu0_load_wc_matrices(GsWCMATRIX1, GsWCMATRIX2);
+    }
+}
+
 #endif
