@@ -45,7 +45,7 @@ extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WE
 extern "C" int GetPotNum__2SRv(void);extern "C" Pot*GetPotPosition__2SRv(void);extern "C" float GetPotRotate__2SRv(void);
 extern "C" void Unit__7CMatrix(CMatrix*),RotateX__7CMatrixf(CMatrix*,float),RotateY__7CMatrixf(CMatrix*,float),sceVu0ApplyMatrix(float*,CMatrix*,float*);
 extern "C" void *memset(void*,int,unsigned int);
-static __inline__ int Bone(Human251*a){return a->model->data->bones<33?18:25;}
+static __inline__ int Bone(Human251*a){int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;return bone;}
 static __inline__ int Locus(int n,int w,Actor251*a){return CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,n,w,a->visible?a:0,0,1)?n+1:n;}
 extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening){
  const Scene02Info&info=opening.scene02;
@@ -70,9 +70,9 @@ extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening)
   a->weapon[1].visible=false;a->weapon[1].active=false;pat=0;break;
  case 3:{
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],_13CSceneManager$m_motionArray[28]);
-  a=s->actors[0];bool small=a->model->data->bones<33;
-  Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[30],small?18:25);
-  Attach389(a,_13CSceneManager$m_modelArray[opp],_13CSceneManager$m_motionArray[29],small?16:23);
+  a=s->actors[0];int bone=25,bone2=16;bool small=a->model->data->bones<33;if(small)bone=18;if(!small)bone2=23;
+  Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[30],bone);
+  Attach389(a,_13CSceneManager$m_modelArray[opp],_13CSceneManager$m_motionArray[29],bone2);
   pat=3;break;}
  }
  locus=Locus(locus,w,&s->actors[0]->weapon[0]);
@@ -93,9 +93,9 @@ extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening)
   break;
  case 3:{
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[1],_13CSceneManager$m_motionArray[31]);
-  a=s->actors[1];bool small=a->model->data->bones<33;
-  Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[33],small?18:25);
-  Attach389(a,_13CSceneManager$m_modelArray[opp],_13CSceneManager$m_motionArray[32],small?16:23);
+  a=s->actors[1];int bone=25,bone2=16;bool small=a->model->data->bones<33;if(small)bone=18;if(!small)bone2=23;
+  Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[33],bone);
+  Attach389(a,_13CSceneManager$m_modelArray[opp],_13CSceneManager$m_motionArray[32],bone2);
   switch(pat){case 0:_nPairPatern=5;break;case 2:_nPairPatern=2;break;case 3:_nPairPatern=8;break;}
   break;}
  }
