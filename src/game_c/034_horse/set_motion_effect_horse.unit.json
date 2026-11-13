@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/034_horse/set_motion_effect_horse.bindings.json", "functions": ["0x24b038"], "tier": "exact", "state": "nonmatching", "score": 117, "blocker": "s-register assignment (h s2/se-id s1 in original); effect_* arg setup order vs mov.s; frame==1 path jumps to the shared se=61 label in the original"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/034_horse/set_motion_effect_horse.bindings.json",
+ "functions": [
+  "0x24b038"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 88,
+ "blocker": "s-register order: se-id/frame share (s0 here, s1 in the original) and the trigger-frame test keeps frame in a callee-saved reg; effect_* arg setup order vs mov.s; frame==1 path jumps to the shared se=61 label in the original"
+}
