@@ -144,4 +144,21 @@ int __swrite(void *, const char *, int);
 _fpos_t __sseek(void *, _fpos_t, int);
 int __sclose(void *);
 
+
+typedef char *va_list;
+#define va_start(ap,last) ((ap)=(char*)__builtin_next_arg(last)-(__builtin_args_info(2)>=8?0:(8-__builtin_args_info(2))*8))
+#define va_arg(ap,T) (*(T*)((ap+=8)-8))
+#define va_end(ap)
+
+#define SEEK_SET 0
+#define SEEK_CUR 1
+#define SEEK_END 2
+
+long _read_r(struct _reent *, int, void *, size_t);
+long _write_r(struct _reent *, int, const void *, size_t);
+off_t _lseek_r(struct _reent *, int, off_t, int);
+int _close_r(struct _reent *, int);
+int _vfprintf_r(struct _reent *, FILE *, const char *, va_list);
+int vfprintf(FILE *, const char *, va_list);
+
 #endif
