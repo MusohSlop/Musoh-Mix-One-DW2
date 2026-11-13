@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 36,
- "note": "wave6/big7 draft"
+ "score": 5,
+ "note": "wave6/big7 draft: only f0/f1 swap in the prologue (z+500 vs the 1.0 constant) plus the resulting store order 24/28; statement orders tried"
 }

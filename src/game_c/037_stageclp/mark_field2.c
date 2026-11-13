@@ -21,8 +21,7 @@ void mark_field2(BaseCell *cell, float x, float z)
     clip2 = 0;
     next = cell + 161;
     clip1 = 0;
-    v0[3] = 1.0f;
-    v1[3] = 1.0f;
+    v0[3] = v1[3] = 1.0f;
     v1[2] = z + 500.0f;
     v0[0] = x;
     v0[2] = z;
@@ -59,8 +58,10 @@ void mark_field2(BaseCell *cell, float x, float z)
             if (type && (cell[-1].flags & 7))
                 stage_push_link_zw(cell - 1, 1, type & 2, x - 500.0f, z);
         } else {
-            clip1 = (clip1 << 12) + 0xfff;
-            clip2 = (clip2 << 12) + 0xfff;
+            clip1 <<= 12;
+            clip2 <<= 12;
+            clip1 += 0xfff;
+            clip2 += 0xfff;
         }
     }
 }
