@@ -7,7 +7,6 @@
 #define P64(p, o) (*(u64 *)((char *)(p) + (o)))
 typedef struct MiniIVector { int v[4]; } MiniIVector __attribute__((aligned(16)));
 typedef struct MiniPlayer { unsigned char pad[416]; float x, pad1a4, z; } MiniPlayer;
-typedef union MiniQ { float f; unsigned int i; } MiniQ;
 
 #define MM_XYZ(o, src) \
     sceVu0FTOI4Vector((MiniFixed *)&f, src); \
@@ -22,7 +21,7 @@ typedef union MiniQ { float f; unsigned int i; } MiniQ;
     P16(q, (o)) = f.v[0]; \
     P16(q, (o) + 2) = f.v[1];
 #define MM_RGBAQ(c, q) \
-    ((u64)(c)[0] | ((u64)(c)[1] << 8) | ((u64)(c)[2] << 16) | ((u64)(c)[3] << 24) | ((u64)(q).i << 32))
+    ((u64)(c)[0] | ((u64)(c)[1] << 8) | ((u64)(c)[2] << 16) | ((u64)(c)[3] << 24) | ((u64)*(unsigned int *)&(q) << 32))
 
 void set_minimap_unit_map(float *pos, float angle)
 {
@@ -34,10 +33,10 @@ void set_minimap_unit_map(float *pos, float angle)
     unsigned char *base, *base4, *q;
     float r;
     float s, co;
-    MiniQ one;
+    float one;
     int i;
 
-    one.f = 1.0f;
+    one = 1.0f;
     base = map_u_buff[MM_BUFFER];
     ee_unit_matrix(&m);
     ee_vu0_rot_matrix_z(&m, &m, angle);
