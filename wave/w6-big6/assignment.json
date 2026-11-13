@@ -1,0 +1,708 @@
+{
+ "wave": 5,
+ "agent": "g6",
+ "lever": "file completion: nonmatching lowest score first (diff.py + permuter + profile matrix), then todo smallest first; m2c drafts for todo",
+ "tu_dirs": [
+  "026_unitalgo",
+  "068_stgclear",
+  "021_frame",
+  "005_texture",
+  "177_ModelObj",
+  "025_dispunit",
+  "034_horse",
+  "051_inpyn",
+  "125_Scene08",
+  "110_Scene02",
+  "007_gmain",
+  "077_stgtitle",
+  "081_title",
+  "027_grpalgo",
+  "067_stage_init",
+  "031_vu0lib"
+ ],
+ "remaining_bytes": 82592,
+ "nonmatching": [
+  {
+   "symbol": "InitDispList",
+   "address": "0x231630",
+   "size": 52,
+   "tu": "025_dispunit.c",
+   "score": 2,
+   "unit": "src/game_c/025_dispunit/InitDispList"
+  },
+  {
+   "symbol": "init_stage_fog",
+   "address": "0x2b8018",
+   "size": 140,
+   "tu": "067_stage_init.c",
+   "score": 2,
+   "unit": "src/game_c/067_stage_init/init_stage_fog"
+  },
+  {
+   "symbol": "revise_angle",
+   "address": "0x22a0a0",
+   "size": 360,
+   "tu": "021_frame.c",
+   "score": 6,
+   "unit": "src/game_c/021_frame/revise_angle"
+  },
+  {
+   "symbol": "SetupCut6__8CScene08",
+   "address": "0x2dc5e8",
+   "size": 372,
+   "tu": "125_Scene08.cpp",
+   "score": 6,
+   "unit": "src/game_cpp/125_Scene08/SetupCut6__8CScene08"
+  },
+  {
+   "symbol": "set_next_motion",
+   "address": "0x22d030",
+   "size": 132,
+   "tu": "021_frame.c",
+   "score": 8,
+   "unit": "src/game_c/021_frame/set_next_motion"
+  },
+  {
+   "symbol": "move_to_target_org",
+   "address": "0x233830",
+   "size": 900,
+   "tu": "026_unitalgo.c",
+   "score": 12,
+   "unit": "src/game_c/026_unitalgo/move_to_target_org"
+  },
+  {
+   "symbol": "battle_algo_unit_range1_cavarly_attack",
+   "address": "0x235028",
+   "size": 904,
+   "tu": "026_unitalgo.c",
+   "score": 12,
+   "unit": "src/game_c/026_unitalgo/battle_algo_unit_range1_cavarly_attack"
+  },
+  {
+   "symbol": "load_stage_texture",
+   "address": "0x2b6f18",
+   "size": 532,
+   "tu": "067_stage_init.c",
+   "score": 13,
+   "unit": "src/game_c/067_stage_init/load_stage_texture"
+  },
+  {
+   "symbol": "check_jump_attack",
+   "address": "0x2349e8",
+   "size": 512,
+   "tu": "026_unitalgo.c",
+   "score": 15,
+   "unit": "src/game_c/026_unitalgo/check_jump_attack"
+  },
+  {
+   "symbol": "rotate_to_target_cavarly",
+   "address": "0x233f50",
+   "size": 604,
+   "tu": "026_unitalgo.c",
+   "score": 16,
+   "unit": "src/game_c/026_unitalgo/rotate_to_target_cavarly"
+  },
+  {
+   "symbol": "rotate_direction_unit",
+   "address": "0x2322a0",
+   "size": 436,
+   "tu": "026_unitalgo.c",
+   "score": 20,
+   "unit": "src/game_c/026_unitalgo/rotate_direction_unit"
+  },
+  {
+   "symbol": "get_replaydata1",
+   "address": "0x2b85b8",
+   "size": 1732,
+   "tu": "068_stgclear.c",
+   "score": 30,
+   "unit": "src/game_c/068_stgclear/get_replaydata1"
+  },
+  {
+   "symbol": "load_color",
+   "address": "0x20cb30",
+   "size": 100,
+   "tu": "005_texture.c",
+   "score": 31,
+   "unit": "src/game_c/005_texture/load_color"
+  },
+  {
+   "symbol": "change_motion_type",
+   "address": "0x22fa88",
+   "size": 376,
+   "tu": "025_dispunit.c",
+   "score": 33,
+   "unit": "src/game_c/025_dispunit/change_motion_type"
+  },
+  {
+   "symbol": "TITLE_ModeManage",
+   "address": "0x2c6e00",
+   "size": 480,
+   "tu": "081_title.c",
+   "score": 34,
+   "unit": "src/game_c/081_title/TITLE_ModeManage"
+  },
+  {
+   "symbol": "SetUseFog__10CModelDatab",
+   "address": "0x2f3948",
+   "size": 208,
+   "tu": "177_ModelObj.cpp",
+   "score": 36,
+   "unit": "src/game_cpp/177_ModelObj/SetUseFog__10CModelDatab"
+  },
+  {
+   "symbol": "set_draw_model",
+   "address": "0x2302f0",
+   "size": 444,
+   "tu": "025_dispunit.c",
+   "score": 37,
+   "unit": "src/game_c/025_dispunit/set_draw_model"
+  },
+  {
+   "symbol": "common_algo_battle1_unit",
+   "address": "0x237cc0",
+   "size": 1232,
+   "tu": "026_unitalgo.c",
+   "score": 39,
+   "unit": "src/game_c/026_unitalgo/common_algo_battle1_unit"
+  },
+  {
+   "symbol": "check_can_action",
+   "address": "0x2326f8",
+   "size": 1436,
+   "tu": "026_unitalgo.c",
+   "score": 50,
+   "unit": "src/game_c/026_unitalgo/check_can_action"
+  },
+  {
+   "symbol": "load_color_to_adr",
+   "address": "0x20cac0",
+   "size": 112,
+   "tu": "005_texture.c",
+   "score": 54,
+   "unit": "src/game_c/005_texture/load_color_to_adr"
+  },
+  {
+   "symbol": "InpYNInput",
+   "address": "0x28eb78",
+   "size": 512,
+   "tu": "051_inpyn.c",
+   "score": 66,
+   "unit": "src/game_c/051_inpyn/InpYNInput"
+  },
+  {
+   "symbol": "SetupCut4__8CScene08",
+   "address": "0x2dc2d0",
+   "size": 372,
+   "tu": "125_Scene08.cpp",
+   "score": 68,
+   "unit": "src/game_cpp/125_Scene08/SetupCut4__8CScene08"
+  },
+  {
+   "symbol": "GameLoop",
+   "address": "0x20dfa0",
+   "size": 2152,
+   "tu": "007_gmain.c",
+   "score": 68,
+   "unit": "src/game_c/007_gmain/GameLoop"
+  },
+  {
+   "symbol": "rotate_force",
+   "address": "0x232128",
+   "size": 372,
+   "tu": "026_unitalgo.c",
+   "score": 72,
+   "unit": "src/game_c/026_unitalgo/rotate_force"
+  },
+  {
+   "symbol": "check_move",
+   "address": "0x22bc88",
+   "size": 2024,
+   "tu": "021_frame.c",
+   "score": 75,
+   "unit": "src/game_c/021_frame/check_move"
+  },
+  {
+   "symbol": "check_obstacle_unit",
+   "address": "0x233600",
+   "size": 560,
+   "tu": "026_unitalgo.c",
+   "score": 79,
+   "unit": "src/game_c/026_unitalgo/check_obstacle_unit"
+  },
+  {
+   "symbol": "SetBaseFrame__13CBaseModelObj",
+   "address": "0x2f5fb0",
+   "size": 456,
+   "tu": "177_ModelObj.cpp",
+   "score": 93,
+   "unit": "src/game_cpp/177_ModelObj/SetBaseFrame__13CBaseModelObj"
+  },
+  {
+   "symbol": "stgclear2_set",
+   "address": "0x2bc058",
+   "size": 876,
+   "tu": "068_stgclear.c",
+   "score": 105,
+   "unit": "src/game_c/068_stgclear/stgclear2_set"
+  },
+  {
+   "symbol": "init_motion_table",
+   "address": "0x22fc00",
+   "size": 744,
+   "tu": "025_dispunit.c",
+   "score": 105,
+   "unit": "src/game_c/025_dispunit/init_motion_table"
+  },
+  {
+   "symbol": "set_leader_name",
+   "address": "0x2b9468",
+   "size": 688,
+   "tu": "068_stgclear.c",
+   "score": 106,
+   "unit": "src/game_c/068_stgclear/set_leader_name"
+  },
+  {
+   "symbol": "InpYNPutFadeIn",
+   "address": "0x28e290",
+   "size": 668,
+   "tu": "051_inpyn.c",
+   "score": 106,
+   "unit": "src/game_c/051_inpyn/InpYNPutFadeIn"
+  },
+  {
+   "symbol": "stgclear2_set_go_param",
+   "address": "0x2bb848",
+   "size": 388,
+   "tu": "068_stgclear.c",
+   "score": 127,
+   "unit": "src/game_c/068_stgclear/stgclear2_set_go_param"
+  },
+  {
+   "symbol": "SetDispHorse",
+   "address": "0x230b30",
+   "size": 564,
+   "tu": "025_dispunit.c",
+   "score": 136,
+   "unit": "src/game_c/025_dispunit/SetDispHorse"
+  },
+  {
+   "symbol": "check_status",
+   "address": "0x22c470",
+   "size": 528,
+   "tu": "021_frame.c",
+   "score": 141,
+   "unit": "src/game_c/021_frame/check_status"
+  },
+  {
+   "symbol": "set_complement_rot",
+   "address": "0x2b9ab0",
+   "size": 552,
+   "tu": "068_stgclear.c",
+   "score": 151,
+   "unit": "src/game_c/068_stgclear/set_complement_rot"
+  },
+  {
+   "symbol": "STGTL_Main",
+   "address": "0x2c4108",
+   "size": 552,
+   "tu": "077_stgtitle.c",
+   "score": 155,
+   "unit": "src/game_c/077_stgtitle/STGTL_Main"
+  },
+  {
+   "symbol": "set_leader_index",
+   "address": "0x2b83d0",
+   "size": 484,
+   "tu": "068_stgclear.c",
+   "score": 165,
+   "unit": "src/game_c/068_stgclear/set_leader_index"
+  },
+  {
+   "symbol": "CheckDispUnit",
+   "address": "0x231058",
+   "size": 840,
+   "tu": "025_dispunit.c",
+   "score": 165,
+   "unit": "src/game_c/025_dispunit/CheckDispUnit"
+  },
+  {
+   "symbol": "InpYNPutFadeOut",
+   "address": "0x28e530",
+   "size": 424,
+   "tu": "051_inpyn.c",
+   "score": 173,
+   "unit": "src/game_c/051_inpyn/InpYNPutFadeOut"
+  },
+  {
+   "symbol": "battle_algo",
+   "address": "0x23ad48",
+   "size": 800,
+   "tu": "027_grpalgo.c",
+   "score": 174,
+   "unit": "src/game_c/027_grpalgo/battle_algo"
+  },
+  {
+   "symbol": "set_complement_pos",
+   "address": "0x2b9718",
+   "size": 920,
+   "tu": "068_stgclear.c",
+   "score": 189,
+   "unit": "src/game_c/068_stgclear/set_complement_pos"
+  },
+  {
+   "symbol": "InpYNPutAnimeShinpuku",
+   "address": "0x28e6d8",
+   "size": 372,
+   "tu": "051_inpyn.c",
+   "score": 211,
+   "unit": "src/game_c/051_inpyn/InpYNPutAnimeShinpuku"
+  },
+  {
+   "symbol": "set_motion",
+   "address": "0x22a270",
+   "size": 428,
+   "tu": "021_frame.c",
+   "score": 212,
+   "unit": "src/game_c/021_frame/set_motion"
+  },
+  {
+   "symbol": "battle_algo_unit",
+   "address": "0x235998",
+   "size": 2100,
+   "tu": "026_unitalgo.c",
+   "score": 264,
+   "unit": "src/game_c/026_unitalgo/battle_algo_unit"
+  },
+  {
+   "symbol": "load_tim_clut_to_adr",
+   "address": "0x20bd70",
+   "size": 496,
+   "tu": "005_texture.c",
+   "score": 274,
+   "unit": "src/game_c/005_texture/load_tim_clut_to_adr"
+  },
+  {
+   "symbol": "Update__13CBaseModelObj",
+   "address": "0x2f4298",
+   "size": 612,
+   "tu": "177_ModelObj.cpp",
+   "score": 297,
+   "unit": "src/game_cpp/177_ModelObj/Update__13CBaseModelObj"
+  },
+  {
+   "symbol": "run_frame0",
+   "address": "0x22c680",
+   "size": 1396,
+   "tu": "021_frame.c",
+   "score": 312,
+   "unit": "src/game_c/021_frame/run_frame0"
+  },
+  {
+   "symbol": "InitEnvelope__14CLightModelObj",
+   "address": "0x2f4b80",
+   "size": 648,
+   "tu": "177_ModelObj.cpp",
+   "score": 399,
+   "unit": "src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj"
+  },
+  {
+   "symbol": "LoadTim2Clt",
+   "address": "0x20bf60",
+   "size": 480,
+   "tu": "005_texture.c",
+   "score": 412,
+   "unit": "src/game_c/005_texture/LoadTim2Clt"
+  },
+  {
+   "symbol": "Create__10CModelDatai",
+   "address": "0x2f3660",
+   "size": 744,
+   "tu": "177_ModelObj.cpp",
+   "score": 415,
+   "unit": "src/game_cpp/177_ModelObj/Create__10CModelDatai"
+  },
+  {
+   "symbol": "renew_frame_horse",
+   "address": "0x24bb68",
+   "size": 1104,
+   "tu": "034_horse.c",
+   "score": 432,
+   "unit": "src/game_c/037_stageclp/renew_frame_horse"
+  },
+  {
+   "symbol": "LoadTim2ImgToAdr",
+   "address": "0x20c140",
+   "size": 512,
+   "tu": "005_texture.c",
+   "score": 448,
+   "unit": "src/game_c/005_texture/LoadTim2ImgToAdr"
+  },
+  {
+   "symbol": "attack_action",
+   "address": "0x22a420",
+   "size": 1124,
+   "tu": "021_frame.c",
+   "score": 455,
+   "unit": "src/game_c/021_frame/attack_action"
+  },
+  {
+   "symbol": "LoadClut0",
+   "address": "0x20b618",
+   "size": 604,
+   "tu": "005_texture.c",
+   "score": 493,
+   "unit": "src/game_c/005_texture/LoadClut0"
+  },
+  {
+   "symbol": "check_near_unit",
+   "address": "0x233090",
+   "size": 1388,
+   "tu": "026_unitalgo.c",
+   "score": 494,
+   "unit": "src/game_c/026_unitalgo/check_near_unit"
+  },
+  {
+   "symbol": "LoadPixelToAdr",
+   "address": "0x20b878",
+   "size": 604,
+   "tu": "005_texture.c",
+   "score": 501,
+   "unit": "src/game_c/005_texture/LoadPixelToAdr"
+  },
+  {
+   "symbol": "SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader",
+   "address": "0x2f5c98",
+   "size": 788,
+   "tu": "177_ModelObj.cpp",
+   "score": 505,
+   "unit": "src/game_cpp/177_ModelObj/SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader"
+  },
+  {
+   "symbol": "stgclear0_init",
+   "address": "0x2b9cd8",
+   "size": 1580,
+   "tu": "068_stgclear.c",
+   "score": 508,
+   "unit": "src/game_c/068_stgclear/stgclear0_init"
+  },
+  {
+   "symbol": "LoadPixel",
+   "address": "0x20bad8",
+   "size": 664,
+   "tu": "005_texture.c",
+   "score": 508,
+   "unit": "src/game_c/005_texture/LoadPixel"
+  },
+  {
+   "symbol": "AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+   "address": "0x2f4f50",
+   "size": 544,
+   "tu": "177_ModelObj.cpp",
+   "score": 556,
+   "unit": "src/game_cpp/177_ModelObj/AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager"
+  },
+  {
+   "symbol": "InitEnvelope__10CModelData",
+   "address": "0x2f3ca0",
+   "size": 960,
+   "tu": "177_ModelObj.cpp",
+   "score": 569,
+   "unit": "src/game_cpp/177_ModelObj/InitEnvelope__10CModelData"
+  },
+  {
+   "symbol": "LoadClut0ToAdr",
+   "address": "0x20b2b0",
+   "size": 868,
+   "tu": "005_texture.c",
+   "score": 586,
+   "unit": "src/game_c/005_texture/LoadClut0ToAdr"
+  },
+  {
+   "symbol": "TITLE_Init",
+   "address": "0x2c7300",
+   "size": 1044,
+   "tu": "081_title.c",
+   "score": 615,
+   "unit": "src/game_c/081_title/TITLE_Init"
+  },
+  {
+   "symbol": "ModifyVertex__10CModelDatabiiRQ210CModelData7SVertex",
+   "address": "0x2f4090",
+   "size": 516,
+   "tu": "177_ModelObj.cpp",
+   "score": 681,
+   "unit": "src/game_cpp/177_ModelObj/ModifyVertex__10CModelDatabiiRQ210CModelData7SVertex"
+  },
+  {
+   "symbol": "IYNMake",
+   "address": "0x28de18",
+   "size": 964,
+   "tu": "051_inpyn.c",
+   "score": 774,
+   "unit": "src/game_c/051_inpyn/IYNMake"
+  },
+  {
+   "symbol": "StageClear",
+   "address": "0x2bce80",
+   "size": 2192,
+   "tu": "068_stgclear.c",
+   "score": 864,
+   "unit": "src/game_c/068_stgclear/StageClear"
+  },
+  {
+   "symbol": "AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+   "address": "0x2f5170",
+   "size": 740,
+   "tu": "177_ModelObj.cpp",
+   "score": 909,
+   "unit": "src/game_cpp/177_ModelObj/AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager"
+  },
+  {
+   "symbol": "AddChunkShadowPacket__14CLightModelObjPUiPA3_f",
+   "address": "0x2f57d0",
+   "size": 828,
+   "tu": "177_ModelObj.cpp",
+   "score": 959,
+   "unit": "src/game_cpp/177_ModelObj/AddChunkShadowPacket__14CLightModelObjPUiPA3_f"
+  },
+  {
+   "symbol": "set_motion_effect",
+   "address": "0x229860",
+   "size": 2108,
+   "tu": "021_frame.c",
+   "score": 985,
+   "unit": "src/game_c/021_frame/set_motion_effect"
+  },
+  {
+   "symbol": "set_disp_model",
+   "address": "0x2304b0",
+   "size": 1188,
+   "tu": "025_dispunit.c",
+   "score": 1011,
+   "unit": "src/game_c/025_dispunit/set_disp_model"
+  },
+  {
+   "symbol": "Init__8CScene02RC13_SOpeningInfo",
+   "address": "0x2d4570",
+   "size": 2524,
+   "tu": "110_Scene02.cpp",
+   "score": 1044,
+   "unit": "src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo"
+  },
+  {
+   "symbol": "AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+   "address": "0x2f5458",
+   "size": 884,
+   "tu": "177_ModelObj.cpp",
+   "score": 1180,
+   "unit": "src/game_cpp/177_ModelObj/AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager"
+  },
+  {
+   "symbol": "init_texture_buffer",
+   "address": "0x20a060",
+   "size": 4688,
+   "tu": "005_texture.c",
+   "score": 6858,
+   "unit": "src/game_c/005_texture/init_texture_buffer"
+  }
+ ],
+ "todo": [
+  {
+   "symbol": "FreeDispBuffer",
+   "address": "0x230268",
+   "size": 132,
+   "tu": "025_dispunit.c"
+  },
+  {
+   "symbol": "InitDispData",
+   "address": "0x2317e0",
+   "size": 184,
+   "tu": "025_dispunit.c"
+  },
+  {
+   "symbol": "RideHorse",
+   "address": "0x24ab48",
+   "size": 388,
+   "tu": "034_horse.c"
+  },
+  {
+   "symbol": "init_vu0_regs",
+   "address": "0x247bd8",
+   "size": 472,
+   "tu": "031_vu0lib.c"
+  },
+  {
+   "symbol": "run_frame_horse",
+   "address": "0x24b958",
+   "size": 524,
+   "tu": "034_horse.c"
+  },
+  {
+   "symbol": "SearchHorse",
+   "address": "0x24ada8",
+   "size": 656,
+   "tu": "034_horse.c"
+  },
+  {
+   "symbol": "STGTL_MoveDraw",
+   "address": "0x2c3c50",
+   "size": 1208,
+   "tu": "077_stgtitle.c"
+  },
+  {
+   "symbol": "battle_algo_unit_renkei",
+   "address": "0x2341b0",
+   "size": 1236,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "symbol": "leader_algo_spart_move_normal_unit",
+   "address": "0x237488",
+   "size": 1244,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "symbol": "set_motion_effect_horse",
+   "address": "0x24b038",
+   "size": 1312,
+   "tu": "034_horse.c"
+  },
+  {
+   "symbol": "leader_algo_normal_unit",
+   "address": "0x236e80",
+   "size": 1540,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "symbol": "battle_algo_unit_cavarly",
+   "address": "0x2361d0",
+   "size": 1596,
+   "tu": "026_unitalgo.c"
+  },
+  {
+   "symbol": "stgclear3_init",
+   "address": "0x2bc4a0",
+   "size": 1916,
+   "tu": "068_stgclear.c"
+  },
+  {
+   "symbol": "get_replaydata",
+   "address": "0x2b8c80",
+   "size": 2020,
+   "tu": "068_stgclear.c"
+  },
+  {
+   "symbol": "Init__8CScene08RC13_SOpeningInfo",
+   "address": "0x2db720",
+   "size": 2044,
+   "tu": "125_Scene08.cpp"
+  },
+  {
+   "symbol": "normal_action",
+   "address": "0x22a888",
+   "size": 3888,
+   "tu": "021_frame.c"
+  }
+ ]
+}

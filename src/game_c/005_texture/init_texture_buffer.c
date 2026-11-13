@@ -1,738 +1,189 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
-#define NULL 0
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
-typedef unsigned long long u64;
-typedef unsigned int s128 __attribute__((mode(TI)));
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
+#include "005_texture.h"
 
-M2C_UNK get_buff_w(); /* extern */
-extern s32 clut_buff_num;
-extern s8 csel_gulTexData[];
-extern s8 ending_gulClutData[];
-extern s8 ending_gulTexData[];
-extern volatile s32 gResH;
-extern volatile s32 gResV;
-extern s8 game_gulTexData[];
-extern M2C_UNK *gulClutData;
-extern M2C_UNK *gulTexData;
-extern s8 main_gulClutData[];
-extern u32 tex_buff_num;
+typedef struct {
+    u64 adr;
+    int w;
+    int h;
+    int psm;
+    int pad[3];
+} TexBuffData;
 
-void init_texture_buffer(void) {
-    u16 sp[8] __attribute__((aligned(16)));
-    u16 sp10;
-    u16 sp12;
-    u16 sp20;
-    u16 sp22;
-    u16 sp30;
-    u16 sp32;
-    s64 sp40;
-    M2C_UNK *var_a3_4;
-    s32 temp_a0;
-    s32 temp_a0_3;
-    s32 temp_a0_5;
-    s32 temp_a0_7;
-    s32 temp_a0_9;
-    s32 temp_a1_3;
-    s32 temp_a1_4;
-    s32 temp_a1_5;
-    s32 temp_a1_6;
-    s32 temp_a1_8;
-    s32 temp_a1_9;
-    s32 temp_a2;
-    s32 temp_a2_7;
-    s32 temp_a3_11;
-    s32 temp_a3_13;
-    s32 temp_a3_14;
-    s32 temp_a3_4;
-    s32 temp_a3_7;
-    s32 temp_a3_9;
-    s32 temp_a4;
-    s32 temp_a4_4;
-    s32 temp_a4_6;
-    s32 temp_a4_8;
-    s32 temp_s2;
-    s32 temp_v0_5;
-    s32 temp_v1;
-    s32 var_s0;
-    s32 var_s0_2;
-    s32 var_s0_3;
-    s32 var_s0_4;
-    s32 var_s3;
-    s32 var_s3_10;
-    s32 var_s3_11;
-    s32 var_s3_12;
-    s32 var_s3_13;
-    s32 var_s3_2;
-    s32 var_s3_3;
-    s32 var_s3_4;
-    s32 var_s3_5;
-    s32 var_s3_6;
-    s32 var_s3_7;
-    s32 var_s3_8;
-    s32 var_s3_9;
-    s32 var_s5;
-    s64 temp_s5;
-    s64 temp_s5_10;
-    s64 temp_s5_11;
-    s64 temp_s5_12;
-    s64 temp_s5_13;
-    s64 temp_s5_2;
-    s64 temp_s5_3;
-    s64 temp_s5_4;
-    s64 temp_s5_5;
-    s64 temp_s5_6;
-    s64 temp_s5_7;
-    s64 temp_s5_8;
-    s64 temp_s5_9;
-    s64 var_s5_10;
-    s64 var_s5_2;
-    s64 var_s5_3;
-    s64 var_s5_4;
-    s64 var_s5_5;
-    s64 var_s5_6;
-    s64 var_s5_7;
-    s64 var_s5_8;
-    s64 var_s5_9;
-    u16 temp_a3;
-    u16 temp_a3_17;
-    u16 temp_a3_2;
-    u16 temp_a3_5;
-    u16 temp_a4_11;
-    u16 temp_a4_12;
-    u16 temp_a4_13;
-    u16 temp_a4_2;
-    u16 temp_a5_10;
-    u16 temp_a5_11;
-    u16 temp_a5_2;
-    u16 temp_a5_4;
-    u16 temp_a5_6;
-    u16 temp_a5_8;
-    u16 temp_a5_9;
-    u16 temp_a6;
-    u16 temp_a6_2;
-    u16 temp_a6_3;
-    u16 temp_a6_4;
-    u16 temp_a6_5;
-    u16 temp_a7;
-    u16 var_a3;
-    u16 var_a3_2;
-    u16 var_a3_3;
-    u16 var_a3_5;
-    u16 var_a3_6;
-    u16 var_a3_7;
-    u32 temp_a1;
-    u32 temp_a3_15;
-    u32 temp_a3_16;
-    u32 temp_a3_3;
-    u32 temp_a3_6;
-    u32 temp_a4_10;
-    u32 temp_a4_3;
-    u32 temp_a4_5;
-    u32 temp_a4_7;
-    u32 temp_a4_9;
-    u32 temp_a5;
-    u32 temp_a5_12;
-    u32 temp_a5_3;
-    u32 temp_a5_5;
-    u32 temp_a5_7;
-    u32 temp_v0_11;
-    u32 temp_v0_12;
-    u32 temp_v0_6;
-    u32 temp_v1_2;
-    u32 temp_v1_3;
-    u32 temp_v1_4;
-    u32 temp_v1_5;
-    void *temp_a0_10;
-    void *temp_a0_2;
-    void *temp_a0_4;
-    void *temp_a0_6;
-    void *temp_a0_8;
-    void *temp_a1_2;
-    void *temp_a1_7;
-    void *temp_a2_2;
-    void *temp_a2_3;
-    void *temp_a2_4;
-    void *temp_a2_5;
-    void *temp_a2_6;
-    void *temp_a3_10;
-    void *temp_a3_12;
-    void *temp_a3_8;
-    void *temp_v0;
-    void *temp_v0_10;
-    void *temp_v0_13;
-    void *temp_v0_14;
-    void *temp_v0_15;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
-    void *temp_v0_7;
-    void *temp_v0_8;
-    void *temp_v0_9;
-    void *temp_v1_10;
-    void *temp_v1_11;
-    void *temp_v1_12;
-    void *temp_v1_13;
-    void *temp_v1_14;
-    void *temp_v1_6;
-    void *temp_v1_7;
-    void *temp_v1_8;
-    void *temp_v1_9;
+extern volatile int gResH;
+extern volatile int gResV;
+extern TexBuffData *gulTexData;
+extern TexBuffData *gulClutData;
+extern TexBuffData game_gulTexData[];
+extern TexBuffData csel_gulTexData[];
+extern TexBuffData ending_gulTexData[];
+extern TexBuffData main_gulClutData[];
+extern TexBuffData ending_gulClutData[];
+extern int clut_buff_num;
+extern int tex_buff_num;
+extern void get_buff_w(int format, unsigned short *width, unsigned short *height);
 
-    temp_a3 = ((gResV > -1) ? gResV : (gResV + 0x3F)) & 0xFFC0;
-    sp[0] = ((gResH > -1) ? gResH : (gResH + 0x3F)) & 0xFFC0;
-    var_s3 = 0;
+static __inline__ long calc(int format, unsigned short width, unsigned short height)
+{
+    long size = 0;
+    switch (format) {
+    case 0: case 1: case 48: case 49: size = width * height; break;
+    case 2: case 10: case 50: case 58: size = width * height / 2; break;
+    case 19: size = width * height / 4; break;
+    case 20: size = width * height / 8; break;
+    }
+    return size;
+}
+
+static __inline__ long set_clut(unsigned short *sz, long adr, int psm, int w, int h)
+{
+    long size;
+
+    sz[0] = w;
+    sz[1] = h;
+    get_buff_w(psm, &sz[0], &sz[1]);
+    size = calc(psm, sz[0], sz[1]);
+    gulClutData[clut_buff_num].w = sz[0];
+    gulClutData[clut_buff_num].h = sz[1];
+    gulClutData[clut_buff_num].psm = psm;
+    gulClutData[clut_buff_num].adr = adr;
+    clut_buff_num++;
+    return adr + size;
+}
+
+static __inline__ long set_tex(unsigned short *sz, long adr, int psm, int w, int h)
+{
+    sz[0] = w;
+    sz[1] = h;
+    get_buff_w(psm, &sz[0], &sz[1]);
+    gulTexData[tex_buff_num].w = sz[0];
+    gulTexData[tex_buff_num].h = sz[1];
+    gulTexData[tex_buff_num].adr = adr;
+    gulTexData[tex_buff_num].psm = psm;
+    tex_buff_num++;
+    return adr + calc(psm, sz[0], sz[1]);
+}
+
+void init_texture_buffer(void)
+{
+    unsigned short fb[2];
+    unsigned short sz[2];
+    unsigned short cs[2];
+    unsigned short ed[2];
+    long fbsize;
+    long adr;
+    long tex_adr;
+    int i, j;
+    unsigned short w, h;
+
+    w = gResH / 64 * 64;
+    h = gResV / 64 * 64;
+    fb[0] = w;
     gulTexData = game_gulTexData;
     gulClutData = main_gulClutData;
-    sp[1] = temp_a3;
+    fb[1] = h;
     clut_buff_num = 0;
-    get_buff_w(2, sp, &sp[1], temp_a3, game_gulTexData);
-    temp_a3_2 = sp[0];
-    sp[0] = 0x40;
-    temp_a3_3 = temp_a3_2 * sp[1];
-    temp_v1 = gResV - (((s32) ((gResV > -1) ? gResV : (gResV + 0x3F)) >> 6) << 6);
-    temp_a4 = temp_v1 > -1;
-    temp_a5 = temp_a3_3 >> 0x1F;
-    temp_a3_4 = (s32) (temp_a3_3 + temp_a5) >> 1;
-    temp_s2 = temp_a3_4;
-    sp[1] = ((temp_a4 != 0) ? temp_v1 : (temp_v1 + 0x1F)) & 0xFFE0;
-    var_s5 = temp_s2;
-    get_buff_w(2, sp, &sp[1], (u16) temp_a3_4, (M2C_UNK *) temp_a4, temp_a5);
-    if (((s32) ((gResH > -1) ? gResH : (gResH + 0x3F)) >> 6) > 0) {
-        do {
-            var_s0 = 7;
-            var_s5 += (s32) (sp[0] * sp[1]) / 2;
-loop_3:
-            sp10 = 0x10;
-            sp12 = 0x10;
-            var_s0 -= 1;
-            get_buff_w(2, &sp10, &sp12);
-            temp_v1_2 = sp10 * sp12;
-            temp_v0 = (clut_buff_num << 5) + gulClutData;
-            M2C_FIELD(temp_v0, s32 *, 8) = (s32) sp10;
-            M2C_FIELD(temp_v0, s32 *, 0xC) = (s32) sp12;
-            M2C_FIELD(temp_v0, s64 *, 0) = (s64) var_s5;
-            M2C_FIELD(temp_v0, s32 *, 0x10) = 2;
-            clut_buff_num += 1;
-            var_s5 += (s32) (temp_v1_2 + (temp_v1_2 >> 0x1F)) >> 1;
-            if (var_s0 >= 0) {
-                goto loop_3;
-            }
-            var_s3 += 1;
-        } while (var_s3 < ((s32) ((gResH > -1) ? gResH : (gResH + 0x3F)) >> 6));
+    get_buff_w(2, &fb[0], &fb[1]);
+    fbsize = fb[0] * fb[1] / 2;
+    fb[0] = 64;
+    h = gResV % 64 / 32 * 32;
+    fb[1] = h;
+    get_buff_w(2, &fb[0], &fb[1]);
+    adr = fbsize;
+    for (i = 0; i < gResH / 64; i++) {
+        adr += fb[0] * fb[1] / 2;
+        for (j = 0; j < 8; j++) {
+            adr = set_clut(sz, adr, 2, 16, 16);
+        }
     }
-    var_s5_2 = var_s5 + temp_s2;
-    var_s3_2 = 0;
-    if (((s32) ((gResH > -1) ? gResH : (gResH + 0x3F)) >> 6) > 0) {
-        do {
-            var_s0_2 = 0xF;
-            var_s5_2 += (s32) (sp[0] * sp[1]) / 2;
-loop_8:
-            sp10 = 8;
-            sp12 = 2;
-            var_s0_2 -= 1;
-            get_buff_w(2, &sp10, &sp12);
-            temp_v1_3 = sp10 * sp12;
-            temp_v0_2 = (clut_buff_num << 5) + gulClutData;
-            M2C_FIELD(temp_v0_2, s32 *, 8) = (s32) sp10;
-            M2C_FIELD(temp_v0_2, s32 *, 0xC) = (s32) sp12;
-            M2C_FIELD(temp_v0_2, s64 *, 0) = var_s5_2;
-            M2C_FIELD(temp_v0_2, s32 *, 0x10) = 2;
-            clut_buff_num += 1;
-            var_s5_2 += (s32) (temp_v1_3 + (temp_v1_3 >> 0x1F)) >> 1;
-            if (var_s0_2 >= 0) {
-                goto loop_8;
-            }
-            var_s3_2 += 1;
-        } while (var_s3_2 < ((s32) ((gResH > -1) ? gResH : (gResH + 0x3F)) >> 6));
+    adr += fbsize;
+    for (i = 0; i < gResH / 64; i++) {
+        adr += fb[0] * fb[1] / 2;
+        for (j = 0; j < 16; j++) {
+            adr = set_clut(sz, adr, 2, 8, 2);
+        }
     }
-    var_s5_3 = var_s5_2 + temp_s2;
-    var_s3_3 = 0;
-    if (((s32) ((gResH > -1) ? gResH : (gResH + 0x3F)) >> 6) > 0) {
-        do {
-            if (var_s3_3 < ((s32) ((gResH > -1) ? gResH : (gResH + 0x7F)) >> 7)) {
-                var_s0_3 = 7;
-                do {
-                    sp10 = 0x10;
-                    sp12 = 0x10;
-                    var_s0_3 -= 1;
-                    get_buff_w(2, &sp10, &sp12);
-                    temp_v1_4 = sp10 * sp12;
-                    temp_v0_3 = (clut_buff_num << 5) + gulClutData;
-                    M2C_FIELD(temp_v0_3, s32 *, 8) = (s32) sp10;
-                    M2C_FIELD(temp_v0_3, s32 *, 0xC) = (s32) sp12;
-                    M2C_FIELD(temp_v0_3, s64 *, 0) = var_s5_3;
-                    M2C_FIELD(temp_v0_3, s32 *, 0x10) = 2;
-                    clut_buff_num += 1;
-                    var_s5_3 += (s32) (temp_v1_4 + (temp_v1_4 >> 0x1F)) >> 1;
-                } while (var_s0_3 >= 0);
-            } else {
-                var_s0_4 = 0xF;
-                do {
-                    sp10 = 8;
-                    sp12 = 2;
-                    var_s0_4 -= 1;
-                    get_buff_w(2, &sp10, &sp12);
-                    temp_v1_5 = sp10 * sp12;
-                    temp_v0_4 = (clut_buff_num << 5) + gulClutData;
-                    M2C_FIELD(temp_v0_4, s32 *, 8) = (s32) sp10;
-                    M2C_FIELD(temp_v0_4, s32 *, 0xC) = (s32) sp12;
-                    M2C_FIELD(temp_v0_4, s64 *, 0) = var_s5_3;
-                    M2C_FIELD(temp_v0_4, s32 *, 0x10) = 2;
-                    clut_buff_num += 1;
-                    var_s5_3 += (s32) (temp_v1_5 + (temp_v1_5 >> 0x1F)) >> 1;
-                } while (var_s0_4 >= 0);
+    adr += fbsize;
+    for (i = 0; i < gResH / 64; i++) {
+        if (i < gResH / 128) {
+            for (j = 0; j < 8; j++) {
+                adr = set_clut(sz, adr, 2, 16, 16);
             }
-            var_s3_3 += 1;
-            temp_a1 = sp[0] * sp[1];
-            var_s5_3 += (s32) (temp_a1 + (temp_a1 >> 0x1F)) >> 1;
-        } while (var_s3_3 < ((s32) ((gResH > -1) ? gResH : (gResH + 0x3F)) >> 6));
+        } else {
+            for (j = 0; j < 16; j++) {
+                adr = set_clut(sz, adr, 2, 8, 2);
+            }
+        }
+        adr += fb[0] * fb[1] / 2;
     }
-    sp[0] = (u16) gResH;
-    sp[1] = (u16) gResV;
-    get_buff_w(0x32, sp, &sp[1]);
-    var_s3_4 = 0x13F;
-    temp_v0_5 = (s32) (sp[0] * sp[1]) / 2;
-    var_s5_4 = ((s64) temp_v0_5 * 2) + temp_v0_5;
-    do {
-        sp10 = 0x10;
-        sp12 = 0x10;
-        var_s3_4 -= 1;
-        get_buff_w(2, &sp10, &sp12);
-        temp_a3_5 = sp10;
-        temp_v0_6 = temp_a3_5 * sp12;
-        temp_v1_6 = (clut_buff_num << 5) + gulClutData;
-        M2C_FIELD(temp_v1_6, s32 *, 8) = (s32) temp_a3_5;
-        M2C_FIELD(temp_v1_6, s32 *, 0xC) = (s32) sp12;
-        M2C_FIELD(temp_v1_6, s64 *, 0) = var_s5_4;
-        M2C_FIELD(temp_v1_6, s32 *, 0x10) = 2;
-        clut_buff_num += 1;
-        var_s5_4 += (s32) (temp_v0_6 + (temp_v0_6 >> 0x1F)) >> 1;
-    } while (var_s3_4 >= 0);
-    var_s3_5 = 7;
-    do {
-        sp10 = 0x10;
-        sp12 = 0x10;
-        var_s3_5 -= 1;
-        get_buff_w(0, &sp10, &sp12, temp_a3_5);
-        var_a3 = sp10;
-        temp_v0_7 = (clut_buff_num << 5) + gulClutData;
-        M2C_FIELD(temp_v0_7, s32 *, 8) = (s32) var_a3;
-        M2C_FIELD(temp_v0_7, s32 *, 0xC) = (s32) sp12;
-        M2C_FIELD(temp_v0_7, s64 *, 0) = var_s5_4;
-        M2C_FIELD(temp_v0_7, s32 *, 0x10) = 0;
-        var_s5_4 += var_a3 * sp12;
-        clut_buff_num += 1;
-    } while (var_s3_5 >= 0);
-    var_s3_6 = 0x1F;
-    do {
-        sp10 = 8;
-        sp12 = 2;
-        var_s3_6 -= 1;
-        get_buff_w(0, &sp10, &sp12, var_a3);
-        var_a3 = sp10;
-        temp_v0_8 = (clut_buff_num << 5) + gulClutData;
-        M2C_FIELD(temp_v0_8, s32 *, 8) = (s32) var_a3;
-        M2C_FIELD(temp_v0_8, s32 *, 0xC) = (s32) sp12;
-        M2C_FIELD(temp_v0_8, s64 *, 0) = var_s5_4;
-        M2C_FIELD(temp_v0_8, s32 *, 0x10) = 0;
-        var_s5_4 += var_a3 * sp12;
-        clut_buff_num += 1;
-    } while (var_s3_6 >= 0);
-    sp10 = 0x300;
+    fb[0] = gResH;
+    fb[1] = gResV;
+    get_buff_w(50, &fb[0], &fb[1]);
+    fbsize = fb[0] * fb[1] / 2;
+    adr = fbsize * 3;
+    for (j = 0; j < 320; j++) {
+        adr = set_clut(sz, adr, 2, 16, 16);
+    }
+    for (j = 0; j < 8; j++) {
+        adr = set_clut(sz, adr, 0, 16, 16);
+    }
+    for (j = 0; j < 32; j++) {
+        adr = set_clut(sz, adr, 0, 8, 2);
+    }
+
     tex_buff_num = 0;
-    sp12 = 0x100;
-    get_buff_w(0x14, &sp10, &sp12, var_a3);
-    temp_a2 = sp10 * sp12;
-    temp_a1_2 = (tex_buff_num << 5) + gulTexData;
-    sp40 = var_s5_4;
-    temp_a4_2 = sp12;
-    temp_a3_6 = tex_buff_num + 1;
-    M2C_FIELD(temp_a1_2, s32 *, 8) = (s32) sp10;
-    M2C_FIELD(temp_a1_2, s32 *, 0xC) = (s32) temp_a4_2;
-    M2C_FIELD(temp_a1_2, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_a1_2, s64 *, 0) = var_s5_4;
-    temp_s5 = ((s32) ((temp_a2 > -1) ? temp_a2 : (temp_a2 + 7)) >> 3) + var_s5_4;
-    tex_buff_num = temp_a3_6;
-    sp10 = 0x100;
-    sp12 = 0x100;
-    get_buff_w(0x14, &sp10, &sp12, (u16) temp_a3_6, (M2C_UNK *) temp_a4_2);
-    var_s3_7 = 0x17;
-    temp_a3_7 = sp10 * sp12;
-    temp_a2_2 = (tex_buff_num << 5) + gulTexData;
-    temp_a5_2 = sp12;
-    M2C_FIELD(temp_a2_2, s32 *, 8) = (s32) sp10;
-    temp_a4_3 = tex_buff_num + 1;
-    M2C_FIELD(temp_a2_2, s32 *, 0xC) = (s32) temp_a5_2;
-    M2C_FIELD(temp_a2_2, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_a2_2, s64 *, 0) = temp_s5;
-    temp_s5_2 = ((s32) ((temp_a3_7 > -1) ? temp_a3_7 : (temp_a3_7 + 7)) >> 3) + temp_s5;
-    tex_buff_num = temp_a4_3;
-    sp10 = 0x400;
-    sp12 = 0x100;
-    get_buff_w(0x14, &sp10, &sp12, (u16) temp_a3_7, (M2C_UNK *) temp_a4_3, (u32) temp_a5_2, 0x400U);
-    temp_a0 = sp10 * sp12;
-    var_a3_2 = sp10;
-    temp_v1_7 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v1_7, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_v1_7, s32 *, 8) = (s32) var_a3_2;
-    M2C_FIELD(temp_v1_7, s32 *, 0xC) = (s32) sp12;
-    M2C_FIELD(temp_v1_7, s64 *, 0) = temp_s5_2;
-    tex_buff_num += 1;
-    var_s5_5 = ((s32) ((temp_a0 > -1) ? temp_a0 : (temp_a0 + 7)) >> 3) + temp_s5_2;
-    do {
-        sp10 = 0x100;
-        sp12 = 0x100;
-        var_s3_7 -= 1;
-        get_buff_w(0x13, &sp10, &sp12, var_a3_2);
-        temp_a1_3 = sp10 * sp12;
-        temp_a0_2 = (tex_buff_num << 5) + gulTexData;
-        var_a3_2 = sp12;
-        M2C_FIELD(temp_a0_2, s32 *, 8) = (s32) sp10;
-        M2C_FIELD(temp_a0_2, s32 *, 0xC) = (s32) var_a3_2;
-        M2C_FIELD(temp_a0_2, s32 *, 0x10) = 0x13;
-        M2C_FIELD(temp_a0_2, s64 *, 0) = var_s5_5;
-        tex_buff_num += 1;
-        var_s5_5 += (s32) ((temp_a1_3 > -1) ? temp_a1_3 : (temp_a1_3 + 3)) >> 2;
-    } while (var_s3_7 >= 0);
-    sp12 = 0x80;
-    sp10 = 0x100;
-    get_buff_w(0x13, &sp10, &sp12, var_a3_2);
-    temp_a4_4 = sp10 * sp12;
-    temp_a6 = sp12;
-    temp_a3_8 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_a3_8, s32 *, 8) = (s32) sp10;
-    temp_a5_3 = tex_buff_num + 1;
-    M2C_FIELD(temp_a3_8, s32 *, 0xC) = (s32) temp_a6;
-    M2C_FIELD(temp_a3_8, s32 *, 0x10) = 0x13;
-    M2C_FIELD(temp_a3_8, s64 *, 0) = var_s5_5;
-    temp_s5_3 = ((s32) ((temp_a4_4 > -1) ? temp_a4_4 : (temp_a4_4 + 3)) >> 2) + var_s5_5;
-    sp12 = 0x80;
-    tex_buff_num = temp_a5_3;
-    sp10 = 0x100;
-    get_buff_w(0x13, &sp10, &sp12, (u16) temp_a3_8, (M2C_UNK *) temp_a4_4, temp_a5_3, temp_a6);
-    temp_a3_9 = sp10 * sp12;
-    temp_a2_3 = (tex_buff_num << 5) + gulTexData;
-    temp_a5_4 = sp12;
-    M2C_FIELD(temp_a2_3, s32 *, 8) = (s32) sp10;
-    temp_a4_5 = tex_buff_num + 1;
-    M2C_FIELD(temp_a2_3, s32 *, 0xC) = (s32) temp_a5_4;
-    M2C_FIELD(temp_a2_3, s32 *, 0x10) = 0x13;
-    M2C_FIELD(temp_a2_3, s64 *, 0) = temp_s5_3;
-    var_s3_8 = 0xB;
-    temp_s5_4 = ((s32) ((temp_a3_9 > -1) ? temp_a3_9 : (temp_a3_9 + 3)) >> 2) + temp_s5_3;
-    tex_buff_num = temp_a4_5;
-    sp12 = 0x40;
-    sp10 = 0x100;
-    get_buff_w(0x13, &sp10, &sp12, (u16) temp_a3_9, (M2C_UNK *) temp_a4_5, (u32) temp_a5_4, 0x40U);
-    temp_a7 = sp12;
-    temp_a4_6 = sp10 * sp12;
-    temp_a6_2 = sp10;
-    temp_a3_10 = (tex_buff_num << 5) + gulTexData;
-    temp_a5_5 = tex_buff_num + 1;
-    M2C_FIELD(temp_a3_10, s32 *, 0x10) = 0x13;
-    M2C_FIELD(temp_a3_10, s32 *, 8) = (s32) temp_a6_2;
-    M2C_FIELD(temp_a3_10, s32 *, 0xC) = (s32) temp_a7;
-    M2C_FIELD(temp_a3_10, s64 *, 0) = temp_s5_4;
-    temp_s5_5 = ((s32) ((temp_a4_6 > -1) ? temp_a4_6 : (temp_a4_6 + 3)) >> 2) + temp_s5_4;
-    tex_buff_num = temp_a5_5;
-    sp12 = 0x100;
-    sp10 = 0x100;
-    get_buff_w(0x14, &sp10, &sp12, (u16) temp_a3_10, (M2C_UNK *) temp_a4_6, temp_a5_5, temp_a6_2, temp_a7);
-    temp_a0_3 = sp10 * sp12;
-    var_a3_3 = sp10;
-    temp_v1_8 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v1_8, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_v1_8, s32 *, 8) = (s32) var_a3_3;
-    M2C_FIELD(temp_v1_8, s32 *, 0xC) = (s32) sp12;
-    M2C_FIELD(temp_v1_8, s64 *, 0) = temp_s5_5;
-    tex_buff_num += 1;
-    var_s5_6 = ((s32) ((temp_a0_3 > -1) ? temp_a0_3 : (temp_a0_3 + 7)) >> 3) + temp_s5_5;
-    do {
-        sp10 = 0x100;
-        sp12 = 0x100;
-        var_s3_8 -= 1;
-        get_buff_w(0x13, &sp10, &sp12, var_a3_3);
-        temp_a1_4 = sp10 * sp12;
-        temp_a0_4 = (tex_buff_num << 5) + gulTexData;
-        var_a3_3 = sp12;
-        M2C_FIELD(temp_a0_4, s32 *, 8) = (s32) sp10;
-        M2C_FIELD(temp_a0_4, s32 *, 0xC) = (s32) var_a3_3;
-        M2C_FIELD(temp_a0_4, s32 *, 0x10) = 0x13;
-        M2C_FIELD(temp_a0_4, s64 *, 0) = var_s5_6;
-        tex_buff_num += 1;
-        var_s5_6 += (s32) ((temp_a1_4 > -1) ? temp_a1_4 : (temp_a1_4 + 3)) >> 2;
-    } while (var_s3_8 >= 0);
-    sp10 = 0x200;
-    sp12 = 0x80;
-    get_buff_w(0x13, &sp10, &sp12, var_a3_3);
-    temp_a0_5 = sp10 * sp12;
-    var_a3_4 = gulTexData;
-    temp_v1_9 = (tex_buff_num << 5) + var_a3_4;
-    M2C_FIELD(temp_v1_9, s32 *, 0x10) = 0x13;
-    M2C_FIELD(temp_v1_9, s32 *, 8) = (s32) sp10;
-    M2C_FIELD(temp_v1_9, s32 *, 0xC) = (s32) sp12;
-    M2C_FIELD(temp_v1_9, s64 *, 0) = var_s5_6;
-    var_s3_9 = 3;
-    tex_buff_num += 1;
-    var_s5_7 = ((s32) ((temp_a0_5 > -1) ? temp_a0_5 : (temp_a0_5 + 3)) >> 2) + var_s5_6;
-    do {
-        sp10 = 0x100;
-        sp12 = 0x100;
-        var_s3_9 -= 1;
-        get_buff_w(0x14, &sp10, &sp12, (u16) var_a3_4);
-        temp_a1_5 = sp10 * sp12;
-        temp_a0_6 = (tex_buff_num << 5) + gulTexData;
-        var_a3_4 = (M2C_UNK *) sp12;
-        M2C_FIELD(temp_a0_6, s32 *, 8) = (s32) sp10;
-        M2C_FIELD(temp_a0_6, M2C_UNK **, 0xC) = var_a3_4;
-        M2C_FIELD(temp_a0_6, s32 *, 0x10) = 0x14;
-        M2C_FIELD(temp_a0_6, s64 *, 0) = var_s5_7;
-        tex_buff_num += 1;
-        var_s5_7 += (s32) ((temp_a1_5 > -1) ? temp_a1_5 : (temp_a1_5 + 7)) >> 3;
-    } while (var_s3_9 >= 0);
-    sp12 = 0x80;
-    sp10 = 0x100;
-    get_buff_w(0x13, &sp10, &sp12, (u16) var_a3_4);
-    temp_a6_3 = sp12;
-    temp_a3_11 = sp10 * sp12;
-    temp_a5_6 = sp10;
-    temp_a2_4 = (tex_buff_num << 5) + gulTexData;
-    temp_a4_7 = tex_buff_num + 1;
-    M2C_FIELD(temp_a2_4, s32 *, 0x10) = 0x13;
-    M2C_FIELD(temp_a2_4, s32 *, 8) = (s32) temp_a5_6;
-    M2C_FIELD(temp_a2_4, s32 *, 0xC) = (s32) temp_a6_3;
-    M2C_FIELD(temp_a2_4, s64 *, 0) = var_s5_7;
-    temp_s5_6 = ((s32) ((temp_a3_11 > -1) ? temp_a3_11 : (temp_a3_11 + 3)) >> 2) + var_s5_7;
-    tex_buff_num = temp_a4_7;
-    sp10 = 0x200;
-    sp12 = 0x100;
-    get_buff_w(0x14, &sp10, &sp12, (u16) temp_a3_11, (M2C_UNK *) temp_a4_7, (u32) temp_a5_6, temp_a6_3, 0x13U);
-    var_s3_10 = 0x1C;
-    temp_v0_9 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v0_9, s32 *, 0xC) = (s32) sp12;
-    M2C_FIELD(temp_v0_9, s32 *, 8) = (s32) sp10;
-    M2C_FIELD(temp_v0_9, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_v0_9, s64 *, 0) = temp_s5_6;
+    tex_adr = adr;
+    adr = set_tex(sz, adr, 20, 768, 256);
+    adr = set_tex(sz, adr, 20, 256, 256);
+    adr = set_tex(sz, adr, 20, 1024, 256);
+    for (j = 0; j < 24; j++) {
+        adr = set_tex(sz, adr, 19, 256, 256);
+    }
+    adr = set_tex(sz, adr, 19, 256, 128);
+    adr = set_tex(sz, adr, 19, 256, 128);
+    adr = set_tex(sz, adr, 19, 256, 64);
+    adr = set_tex(sz, adr, 20, 256, 256);
+    for (j = 0; j < 12; j++) {
+        adr = set_tex(sz, adr, 19, 256, 256);
+    }
+    adr = set_tex(sz, adr, 19, 512, 128);
+    for (j = 0; j < 4; j++) {
+        adr = set_tex(sz, adr, 20, 256, 256);
+    }
+    adr = set_tex(sz, adr, 19, 256, 128);
+    adr = set_tex(sz, adr, 20, 512, 256);
+
     gulTexData = csel_gulTexData;
     gulClutData = main_gulClutData;
-    sp20 = 0x300;
     tex_buff_num = 0;
-    sp22 = 0x100;
-    get_buff_w(0x14, &sp20, &sp22, (u16) csel_gulTexData, (M2C_UNK *)0x300, (u32) main_gulClutData);
-    temp_a4_8 = sp20 * sp22;
-    temp_a6_4 = sp22;
-    temp_a3_12 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_a3_12, s32 *, 8) = (s32) sp20;
-    temp_a5_7 = tex_buff_num + 1;
-    M2C_FIELD(temp_a3_12, s32 *, 0xC) = (s32) temp_a6_4;
-    M2C_FIELD(temp_a3_12, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_a3_12, s64 *, 0) = sp40;
-    temp_s5_7 = ((s32) ((temp_a4_8 > -1) ? temp_a4_8 : (temp_a4_8 + 7)) >> 3) + sp40;
-    tex_buff_num = temp_a5_7;
-    sp20 = 0x100;
-    sp22 = 0x100;
-    get_buff_w(0x14, &sp20, &sp22, (u16) temp_a3_12, (M2C_UNK *) temp_a4_8, temp_a5_7, temp_a6_4);
-    temp_a3_13 = sp20 * sp22;
-    temp_a2_5 = (tex_buff_num << 5) + gulTexData;
-    temp_a5_8 = sp22;
-    M2C_FIELD(temp_a2_5, s32 *, 8) = (s32) sp20;
-    temp_a4_9 = tex_buff_num + 1;
-    M2C_FIELD(temp_a2_5, s32 *, 0xC) = (s32) temp_a5_8;
-    M2C_FIELD(temp_a2_5, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_a2_5, s64 *, 0) = temp_s5_7;
-    temp_s5_8 = ((s32) ((temp_a3_13 > -1) ? temp_a3_13 : (temp_a3_13 + 7)) >> 3) + temp_s5_7;
-    tex_buff_num = temp_a4_9;
-    sp20 = 0x400;
-    sp22 = 0x100;
-    get_buff_w(0x14, &sp20, &sp22, (u16) temp_a3_13, (M2C_UNK *) temp_a4_9, (u32) temp_a5_8, 0x400U);
-    temp_a0_7 = sp20 * sp22;
-    var_a3_5 = sp20;
-    temp_v1_10 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v1_10, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_v1_10, s32 *, 8) = (s32) var_a3_5;
-    M2C_FIELD(temp_v1_10, s32 *, 0xC) = (s32) sp22;
-    M2C_FIELD(temp_v1_10, s64 *, 0) = temp_s5_8;
-    tex_buff_num += 1;
-    var_s5_8 = ((s32) ((temp_a0_7 > -1) ? temp_a0_7 : (temp_a0_7 + 7)) >> 3) + temp_s5_8;
-    do {
-        sp20 = 0x100;
-        sp22 = 0x100;
-        var_s3_10 -= 1;
-        get_buff_w(0x13, &sp20, &sp22, var_a3_5);
-        temp_a1_6 = sp20 * sp22;
-        temp_a0_8 = (tex_buff_num << 5) + gulTexData;
-        var_a3_5 = sp22;
-        M2C_FIELD(temp_a0_8, s32 *, 8) = (s32) sp20;
-        M2C_FIELD(temp_a0_8, s32 *, 0xC) = (s32) var_a3_5;
-        M2C_FIELD(temp_a0_8, s32 *, 0x10) = 0x13;
-        M2C_FIELD(temp_a0_8, s64 *, 0) = var_s5_8;
-        tex_buff_num += 1;
-        var_s5_8 += (s32) ((temp_a1_6 > -1) ? temp_a1_6 : (temp_a1_6 + 3)) >> 2;
-    } while (var_s3_10 >= 0);
-    sp20 = 0x280;
-    sp22 = 0x1C0;
-    get_buff_w(0x13, &sp20, &sp22, var_a3_5);
-    temp_a3_14 = sp20 * sp22;
-    temp_a2_6 = (tex_buff_num << 5) + gulTexData;
-    temp_a5_9 = sp22;
-    M2C_FIELD(temp_a2_6, s32 *, 8) = (s32) sp20;
-    temp_a4_10 = tex_buff_num + 1;
-    M2C_FIELD(temp_a2_6, s32 *, 0xC) = (s32) temp_a5_9;
-    M2C_FIELD(temp_a2_6, s32 *, 0x10) = 0x13;
-    M2C_FIELD(temp_a2_6, s64 *, 0) = var_s5_8;
-    temp_s5_9 = ((s32) ((temp_a3_14 > -1) ? temp_a3_14 : (temp_a3_14 + 3)) >> 2) + var_s5_8;
-    tex_buff_num = temp_a4_10;
-    sp22 = 0x40;
-    sp20 = 0x40;
-    get_buff_w(0x13, &sp20, &sp22, (u16) temp_a3_14, (M2C_UNK *) temp_a4_10, (u32) temp_a5_9, 0x40U);
-    var_s3_11 = 7;
-    temp_a2_7 = sp20 * sp22;
-    temp_a1_7 = (tex_buff_num << 5) + gulTexData;
-    temp_a4_11 = sp22;
-    M2C_FIELD(temp_a1_7, s32 *, 8) = (s32) sp20;
-    temp_a3_15 = tex_buff_num + 1;
-    M2C_FIELD(temp_a1_7, s32 *, 0xC) = (s32) temp_a4_11;
-    M2C_FIELD(temp_a1_7, s32 *, 0x10) = 0x13;
-    M2C_FIELD(temp_a1_7, s64 *, 0) = temp_s5_9;
-    temp_s5_10 = ((s32) ((temp_a2_7 > -1) ? temp_a2_7 : (temp_a2_7 + 3)) >> 2) + temp_s5_9;
-    tex_buff_num = temp_a3_15;
-    sp20 = 0x200;
-    sp22 = 0x180;
-    get_buff_w(0x13, &sp20, &sp22, (u16) temp_a3_15, (M2C_UNK *) temp_a4_11, 0x200U, 0x180U);
-    temp_a0_9 = sp20 * sp22;
-    var_a3_6 = sp20;
-    temp_v1_11 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v1_11, s32 *, 0x10) = 0x13;
-    M2C_FIELD(temp_v1_11, s32 *, 8) = (s32) var_a3_6;
-    M2C_FIELD(temp_v1_11, s32 *, 0xC) = (s32) sp22;
-    M2C_FIELD(temp_v1_11, s64 *, 0) = temp_s5_10;
-    tex_buff_num += 1;
-    var_s5_9 = ((s32) ((temp_a0_9 > -1) ? temp_a0_9 : (temp_a0_9 + 3)) >> 2) + temp_s5_10;
-    do {
-        sp20 = 0x100;
-        sp22 = 0x80;
-        var_s3_11 -= 1;
-        get_buff_w(0x13, &sp20, &sp22, var_a3_6);
-        temp_a1_8 = sp20 * sp22;
-        temp_a0_10 = (tex_buff_num << 5) + gulTexData;
-        var_a3_6 = sp22;
-        M2C_FIELD(temp_a0_10, s32 *, 8) = (s32) sp20;
-        M2C_FIELD(temp_a0_10, s32 *, 0xC) = (s32) var_a3_6;
-        M2C_FIELD(temp_a0_10, s32 *, 0x10) = 0x13;
-        M2C_FIELD(temp_a0_10, s64 *, 0) = var_s5_9;
-        tex_buff_num += 1;
-        var_s5_9 += (s32) ((temp_a1_8 > -1) ? temp_a1_8 : (temp_a1_8 + 3)) >> 2;
-    } while (var_s3_11 >= 0);
-    sp20 = 0xA0;
-    sp22 = 0xE0;
-    get_buff_w(0x14, &sp20, &sp22, var_a3_6);
-    temp_a1_9 = sp20 * sp22;
-    temp_a5_10 = sp22;
-    temp_v1_12 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v1_12, s32 *, 8) = (s32) sp20;
-    temp_a3_16 = tex_buff_num + 1;
-    M2C_FIELD(temp_v1_12, s32 *, 0xC) = (s32) temp_a5_10;
-    M2C_FIELD(temp_v1_12, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_v1_12, s64 *, 0) = var_s5_9;
-    temp_s5_11 = ((s32) ((temp_a1_9 > -1) ? temp_a1_9 : (temp_a1_9 + 7)) >> 3) + var_s5_9;
-    tex_buff_num = temp_a3_16;
-    sp22 = 0x100;
-    sp20 = 0x100;
-    get_buff_w(0x14, &sp20, &sp22, (u16) temp_a3_16, gulTexData, (u32) temp_a5_10, 0x100U);
-    var_s3_12 = 0x117;
-    var_a3_7 = sp22;
-    temp_v0_10 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v0_10, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_v0_10, s32 *, 8) = (s32) sp20;
-    M2C_FIELD(temp_v0_10, s32 *, 0xC) = (s32) var_a3_7;
-    M2C_FIELD(temp_v0_10, s64 *, 0) = temp_s5_11;
-    tex_buff_num += 1;
-    var_s5_10 = 0x90000;
+    adr = tex_adr;
+    adr = set_tex(cs, adr, 20, 768, 256);
+    adr = set_tex(cs, adr, 20, 256, 256);
+    adr = set_tex(cs, adr, 20, 1024, 256);
+    for (j = 0; j < 29; j++) {
+        adr = set_tex(cs, adr, 19, 256, 256);
+    }
+    adr = set_tex(cs, adr, 19, 640, 448);
+    adr = set_tex(cs, adr, 19, 64, 64);
+    adr = set_tex(cs, adr, 19, 512, 384);
+    for (j = 0; j < 8; j++) {
+        adr = set_tex(cs, adr, 19, 256, 128);
+    }
+    adr = set_tex(cs, adr, 20, 160, 224);
+    adr = set_tex(cs, adr, 20, 256, 256);
+
+    adr = 0x90000;
     gulTexData = ending_gulTexData;
     gulClutData = ending_gulClutData;
     clut_buff_num = 0;
-    do {
-        sp30 = 8;
-        sp32 = 2;
-        var_s3_12 -= 1;
-        get_buff_w(2, &sp30, &sp32, var_a3_7);
-        var_a3_7 = sp30;
-        temp_v0_11 = var_a3_7 * sp32;
-        temp_v1_13 = (clut_buff_num << 5) + gulClutData;
-        M2C_FIELD(temp_v1_13, s32 *, 8) = (s32) var_a3_7;
-        M2C_FIELD(temp_v1_13, s32 *, 0xC) = (s32) sp32;
-        M2C_FIELD(temp_v1_13, s64 *, 0) = var_s5_10;
-        M2C_FIELD(temp_v1_13, s32 *, 0x10) = 2;
-        clut_buff_num += 1;
-        var_s5_10 += (s32) (temp_v0_11 + (temp_v0_11 >> 0x1F)) >> 1;
-    } while (var_s3_12 >= 0);
-    var_s3_13 = 0xF;
-    do {
-        sp30 = 8;
-        sp32 = 2;
-        var_s3_13 -= 1;
-        get_buff_w(2, &sp30, &sp32, var_a3_7);
-        var_a3_7 = sp30;
-        temp_v0_12 = var_a3_7 * sp32;
-        temp_v1_14 = (clut_buff_num << 5) + gulClutData;
-        M2C_FIELD(temp_v1_14, s32 *, 8) = (s32) var_a3_7;
-        M2C_FIELD(temp_v1_14, s32 *, 0xC) = (s32) sp32;
-        M2C_FIELD(temp_v1_14, s64 *, 0) = var_s5_10;
-        M2C_FIELD(temp_v1_14, s32 *, 0x10) = 2;
-        clut_buff_num += 1;
-        var_s5_10 += (s32) (temp_v0_12 + (temp_v0_12 >> 0x1F)) >> 1;
-    } while (var_s3_13 >= 0);
+    for (j = 0; j < 280; j++) {
+        adr = set_clut(ed, adr, 2, 8, 2);
+    }
+    for (j = 0; j < 16; j++) {
+        adr = set_clut(ed, adr, 2, 8, 2);
+    }
     tex_buff_num = 0;
-    sp30 = 0x140;
-    sp32 = 0x140;
-    get_buff_w(0, &sp30, &sp32, var_a3_7);
-    temp_a6_5 = sp30 * sp32;
-    temp_a4_12 = sp30;
-    temp_a5_11 = sp32;
-    temp_v0_13 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v0_13, s32 *, 8) = (s32) temp_a4_12;
-    M2C_FIELD(temp_v0_13, s32 *, 0xC) = (s32) temp_a5_11;
-    M2C_FIELD(temp_v0_13, s32 *, 0x10) = 0;
-    M2C_FIELD(temp_v0_13, s64 *, 0) = var_s5_10;
-    temp_s5_12 = temp_a6_5 + var_s5_10;
-    sp32 = 0x140;
-    sp30 = 0x140;
-    tex_buff_num += 1;
-    get_buff_w(0, &sp30, &sp32, (u16) gulTexData, (M2C_UNK *) temp_a4_12, (u32) temp_a5_11, temp_a6_5);
-    temp_a5_12 = sp30 * sp32;
-    temp_a3_17 = sp30;
-    temp_a4_13 = sp32;
-    temp_v0_14 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v0_14, s32 *, 8) = (s32) temp_a3_17;
-    M2C_FIELD(temp_v0_14, s32 *, 0xC) = (s32) temp_a4_13;
-    M2C_FIELD(temp_v0_14, s32 *, 0x10) = 0;
-    M2C_FIELD(temp_v0_14, s64 *, 0) = temp_s5_12;
-    temp_s5_13 = temp_a5_12 + temp_s5_12;
-    tex_buff_num += 1;
-    sp32 = 0x400;
-    sp30 = 0x400;
-    get_buff_w(0x14, &sp30, &sp32, temp_a3_17, (M2C_UNK *) temp_a4_13, temp_a5_12, 0x400U);
-    temp_v0_15 = (tex_buff_num << 5) + gulTexData;
-    M2C_FIELD(temp_v0_15, s32 *, 0x10) = 0x14;
-    M2C_FIELD(temp_v0_15, s64 *, 0) = temp_s5_13;
-    M2C_FIELD(temp_v0_15, s32 *, 8) = (s32) sp30;
-    M2C_FIELD(temp_v0_15, s32 *, 0xC) = (s32) sp32;
-    tex_buff_num += 1;
+    adr = set_tex(ed, adr, 0, 320, 320);
+    adr = set_tex(ed, adr, 0, 320, 320);
+    adr = set_tex(ed, adr, 20, 1024, 1024);
     gulTexData = game_gulTexData;
     gulClutData = main_gulClutData;
 }
