@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/208_graphdev/sceGsSetDefDispEnv.bindings.json",
+ "functions": [
+  "0x2fde38"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 335,
+ "blocker": "first draft: DISPLAY DX computed with a 64-bit daddiu after the dx*magh mult (original), per-branch scheduling/regalloc differs"
+}

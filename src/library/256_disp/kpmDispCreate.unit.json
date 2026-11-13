@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x3069c8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 316,
+ "blocker": "scheduling/register allocation of the bitfield update block after sceGsSetDefDBuffDc (original uses s1-s6 for loaded words)"
+}
