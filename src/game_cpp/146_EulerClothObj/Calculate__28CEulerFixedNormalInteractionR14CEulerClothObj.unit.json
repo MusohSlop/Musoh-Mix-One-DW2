@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111-01",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2eac80"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 86,
+ "blocker": "regalloc: original keeps &normal in s5 (copy from s0) and reuses s0/s1 for &force and the normal-array base; ours needs s7"
+}
