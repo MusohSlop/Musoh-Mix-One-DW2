@@ -9,7 +9,7 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     StageRefList *list;
     StageRefEntry *entry;
     float *env;
-    unsigned int flags, *ref, size;
+    unsigned int mflags, flags, *ref, size;
     int mode, lights, i, j, n, total;
     unsigned int size2;
 
@@ -18,16 +18,16 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     object = pEvent_flags;
     object->flags |= 0x8000;
     model = object->model;
-    flags = model->flags | 0x2001;
+    mflags = model->flags | 0x2001;
     list = Stg_free_objp->list[model->object];
     mode = 0;
-    lights = (flags & 0x10) >> 4;
+    lights = (mflags & 0x10) >> 4;
     lights++;
-    if (flags & 0x2000) {
+    if (mflags & 0x2000) {
         mode = 2;
         lights = 0;
     }
-    if (flags & 2)
+    if (mflags & 2)
         mode++;
     env = sceVif1PkReserve(packet, 76);
     init_env_packet(env, matrix, mode, lights);
