@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 33,
- "blocker": "branch layout (key remap) + tail load/store order"
+ "score": 29,
+ "blocker": "layout: original has no jump over the outer else (key = type sits in the delay slot, inner arm falls into the join); tail: frames store scheduled first (orig last); key-init/if/ternary/reload forms tried"
 }
