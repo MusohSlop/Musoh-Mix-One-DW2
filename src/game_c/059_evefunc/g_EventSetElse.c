@@ -21,8 +21,8 @@ short *g_EventSetElse(short *cmd)
     int found;
     int depth;
 
-    if (_sMotEveData.else_flag[_sMotEveData.nest]) {
-        _sMotEveData.else_flag[_sMotEveData.nest] = 0;
+    if (_sMotEveData.else_flag[_sMotEveData.nest - 1]) {
+        _sMotEveData.else_flag[_sMotEveData.nest - 1] = 0;
         codes[0] = 0x20;
         codes[1] = 0x22;
         depth = 0;

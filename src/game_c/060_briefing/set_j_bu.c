@@ -54,7 +54,8 @@ static inline int find_leader(int side,int unit) {
 static inline int troop_count(int side,int index,int active) {
  int unit=maindata.corps[side][index].unit,result,i,leader;
  if(!active)result=get_group(side,unit)->data->troops;else result=get_group(side,unit)->troops;
- leader=find_leader(side,unit);
+ leader=12;
+ for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.corps[side][i].unit==unit){leader=i;break;}
  for(i=0;i<255;i++) {
   if(i==unit)continue;
   if(!active){if(get_group(side,i)->leader==leader)result+=get_group(side,i)->data->troops;}
@@ -65,7 +66,8 @@ static inline int troop_count(int side,int index,int active) {
 int set_j_bu(int side) {
  int leader,unit=maindata.corps[side][brbuf->selected[side]].unit;
  int i,count;
- leader=find_leader(side,unit);
+ leader=12;
+ for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.corps[side][i].unit==unit){leader=i;break;}
  KWindowPutType(2);count=0;
  for(i=0;i<255;i++) {
   Unit *entry;

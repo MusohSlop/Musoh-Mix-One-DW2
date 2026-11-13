@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 53,
- "blocker": "float copies: original keeps two registers each for x/z (f2/f4, f1/f3) and sets z in each quarter branch",
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330; wave6/big2c: rewritten from the asm, .lit4 binding 330->53"
+ "score": 33,
+ "blocker": "float copies: original has a second copy level per coordinate (loop compares use f2/f4 and f1/f3) and the z copy inside each quarter branch",
+ "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330; wave6/big2c: rewritten from the asm, .lit4 binding 330->53; wave6/big2d: list scan as inline CheckList(link,x,z) 53->33"
 }
