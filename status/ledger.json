@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-13T03:38:00+00:00",
+ "generated_utc": "2026-11-13T04:54:10+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1708,9 +1708,8 @@
    "size": 236,
    "tu": "009_gsfunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/009_gsfunc/set_coordinate.c",
-   "score": 62
+   "state": "exact-macro",
+   "unit": "main:src/game_c/009_gsfunc/set_coordinate.c"
   },
   {
    "address": "0x2121b8",
@@ -1962,8 +1961,9 @@
    "size": 52,
    "tu": "011_light.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/011_light/InitLocalLight.c",
+   "score": 2
   },
   {
    "address": "0x213d30",
@@ -1971,8 +1971,9 @@
    "size": 148,
    "tu": "011_light.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/011_light/SetLocalLight.c",
+   "score": 14
   },
   {
    "address": "0x213dc8",
@@ -1980,8 +1981,9 @@
    "size": 216,
    "tu": "011_light.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/011_light/SetLocalLightType.c",
+   "score": 23
   },
   {
    "address": "0x213ea0",
@@ -1989,8 +1991,9 @@
    "size": 52,
    "tu": "011_light.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/011_light/EraseLocalLight.c",
+   "score": 2
   },
   {
    "address": "0x213ed8",
@@ -2174,7 +2177,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/013_padfunc/StartActuator.c",
-   "score": 46
+   "score": 41
   },
   {
    "address": "0x2151a8",
@@ -3282,9 +3285,8 @@
    "size": 464,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/016_comalgo/set_from_unit_group.c",
-   "score": 61
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/set_from_unit_group.c"
   },
   {
    "address": "0x220518",
@@ -3484,8 +3486,9 @@
    "size": 220,
    "tu": "017_minimap.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/017_minimap/set_u_info.c",
+   "score": 44
   },
   {
    "address": "0x2216d0",
@@ -3807,8 +3810,9 @@
    "size": 988,
    "tu": "020_stage.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/020_stage/draw_one_cell.c",
+   "score": 387
   },
   {
    "address": "0x2273c8",
@@ -3862,8 +3866,9 @@
    "size": 888,
    "tu": "020_stage.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/020_stage/draw_general_object_one.c",
+   "score": 501
   },
   {
    "address": "0x227d00",
@@ -4037,9 +4042,8 @@
    "size": 200,
    "tu": "020_stage.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/020_stage/init_stbase_head.c",
-   "score": 95
+   "state": "exact",
+   "unit": "main:src/game_c/020_stage/init_stbase_head.c"
   },
   {
    "address": "0x229208",
@@ -4353,9 +4357,8 @@
    "size": 572,
    "tu": "022_object.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/022_object/BowLockOn.c",
-   "score": 8
+   "state": "exact-macro",
+   "unit": "main:src/game_c/022_object/BowLockOn.c"
   },
   {
    "address": "0x22d780",
@@ -4685,8 +4688,9 @@
    "size": 132,
    "tu": "025_dispunit.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/025_dispunit/FreeDispBuffer.c",
+   "score": 17
   },
   {
    "address": "0x2302f0",
@@ -4807,8 +4811,9 @@
    "size": 184,
    "tu": "025_dispunit.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/025_dispunit/InitDispData.c",
+   "score": 26
   },
   {
    "address": "0x231898",
@@ -4897,9 +4902,8 @@
    "size": 372,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/026_unitalgo/rotate_force.c",
-   "score": 72
+   "state": "exact",
+   "unit": "main:src/game_c/026_unitalgo/rotate_force.c"
   },
   {
    "address": "0x2322a0",
@@ -5632,7 +5636,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/029_effect/init_thunder.c",
-   "score": 9
+   "score": 4
   },
   {
    "address": "0x240c78",
@@ -5651,7 +5655,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/029_effect/init_tsuba_poli.c",
-   "score": 46
+   "score": 44
   },
   {
    "address": "0x241260",
@@ -5670,7 +5674,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/029_effect/init_rambu_poli.c",
-   "score": 91
+   "score": 89
   },
   {
    "address": "0x2418f0",
@@ -5705,9 +5709,8 @@
    "size": 380,
    "tu": "029_effect.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/029_effect/init_ef_smoke.c",
-   "score": 36
+   "state": "exact-macro",
+   "unit": "main:src/game_c/029_effect/init_ef_smoke.c"
   },
   {
    "address": "0x241e10",
@@ -5715,9 +5718,8 @@
    "size": 404,
    "tu": "029_effect.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/029_effect/init_ef_sibuki.c",
-   "score": 20
+   "state": "exact-macro",
+   "unit": "main:src/game_c/029_effect/init_ef_sibuki.c"
   },
   {
    "address": "0x241fa8",
@@ -6099,7 +6101,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/029_effect/effect_miyasp_02.c",
-   "score": 97
+   "score": 51
   },
   {
    "address": "0x245238",
@@ -6636,8 +6638,8 @@
    "size": 472,
    "tu": "031_vu0lib.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/game_c/031_vu0lib/init_vu0_regs.c"
   },
   {
    "address": "0x247db0",
@@ -7124,8 +7126,8 @@
    "size": 388,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/game_c/034_horse/RideHorse.c"
   },
   {
    "address": "0x24acd0",
@@ -7142,8 +7144,8 @@
    "size": 656,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/game_c/034_horse/SearchHorse.c"
   },
   {
    "address": "0x24b038",
@@ -7169,8 +7171,8 @@
    "size": 524,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/game_c/034_horse/run_frame_horse.c"
   },
   {
    "address": "0x24bb68",
@@ -7352,9 +7354,8 @@
    "size": 64,
    "tu": "035_particle.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/035_particle/init_converge_id.c",
-   "score": 32
+   "state": "exact",
+   "unit": "main:src/game_c/035_particle/init_converge_id.c"
   },
   {
    "address": "0x24d5a8",
@@ -7545,7 +7546,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CollisionDetectUnitLine.c",
-   "score": 7
+   "score": 5
   },
   {
    "address": "0x2509f8",
@@ -7692,7 +7693,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/DetectULine.c",
-   "score": 12
+   "score": 10
   },
   {
    "address": "0x251870",
@@ -7763,8 +7764,8 @@
    "size": 264,
    "tu": "037_stageclp.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/game_c/037_stageclp/stage_clip_and_draw_transparent.c"
   },
   {
    "address": "0x2530a0",
@@ -7872,8 +7873,9 @@
    "size": 316,
    "tu": "037_stageclp.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/037_stageclp/vertex_anim_object_clip2.c",
+   "score": 16
   },
   {
    "address": "0x253878",
@@ -8095,8 +8097,9 @@
    "size": 300,
    "tu": "041_arrow.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/041_arrow/InitArrow.c",
+   "score": 2
   },
   {
    "address": "0x255268",
@@ -8720,9 +8723,8 @@
    "size": 340,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KPutsSPControlMove.c",
-   "score": 48
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSPControlMove.c"
   },
   {
    "address": "0x259b00",
@@ -8730,9 +8732,8 @@
    "size": 408,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KPutsSPControlMove2.c",
-   "score": 310
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSPControlMove2.c"
   },
   {
    "address": "0x259c98",
@@ -8749,9 +8750,8 @@
    "size": 392,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KPutsSPControlLoop.c",
-   "score": 211
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSPControlLoop.c"
   },
   {
    "address": "0x25a0a0",
@@ -8770,7 +8770,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsSPControlExtFade.c",
-   "score": 151
+   "score": 42
   },
   {
    "address": "0x25a3e0",
@@ -8789,7 +8789,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsSPControlLeftFade.c",
-   "score": 352
+   "score": 79
   },
   {
    "address": "0x25a7c0",
@@ -9025,7 +9025,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsStandard.c",
-   "score": 92
+   "score": 27
   },
   {
    "address": "0x25dc50",
@@ -9450,9 +9450,8 @@
    "size": 156,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KPutsSeatXYWHT.c",
-   "score": 13
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSeatXYWHT.c"
   },
   {
    "address": "0x260050",
@@ -9534,7 +9533,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/045_msnd/InitSnd.c",
-   "score": 59
+   "score": 18
   },
   {
    "address": "0x260758",
@@ -10016,7 +10015,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_apear_army.c",
-   "score": 109
+   "score": 81
   },
   {
    "address": "0x263cc0",
@@ -10240,7 +10239,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_chouhan_enemy.c",
-   "score": 110
+   "score": 46
   },
   {
    "address": "0x26df18",
@@ -10250,7 +10249,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_sekiheki_go.c",
-   "score": 349
+   "score": 327
   },
   {
    "address": "0x26f3e8",
@@ -10260,7 +10259,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_sekiheki_gi.c",
-   "score": 67
+   "score": 17
   },
   {
    "address": "0x26fd58",
@@ -10270,7 +10269,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_gappi_go.c",
-   "score": 608
+   "score": 605
   },
   {
    "address": "0x270fa0",
@@ -10280,7 +10279,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_gappi_gi.c",
-   "score": 189
+   "score": 185
   },
   {
    "address": "0x271d08",
@@ -10319,7 +10318,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_gojougen_gi.c",
-   "score": 516
+   "score": 471
   },
   {
    "address": "0x275e08",
@@ -10363,9 +10362,8 @@
    "size": 204,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/army_under_battle.c",
-   "score": 113
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/army_under_battle.c"
   },
   {
    "address": "0x276260",
@@ -10642,7 +10640,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionInit.c",
-   "score": 43
+   "score": 20
   },
   {
    "address": "0x27b0c8",
@@ -10745,9 +10743,8 @@
    "size": 844,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionEditInit.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditInit.c"
   },
   {
    "address": "0x27c0e0",
@@ -10755,9 +10752,8 @@
    "size": 868,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionEditEnd.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditEnd.c"
   },
   {
    "address": "0x27c448",
@@ -10841,9 +10837,8 @@
    "size": 376,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionEditLoop.c",
-   "score": 43
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditLoop.c"
   },
   {
    "address": "0x27d4a0",
@@ -10870,9 +10865,8 @@
    "size": 828,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionRecordsInit.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionRecordsInit.c"
   },
   {
    "address": "0x27dd78",
@@ -10880,9 +10874,8 @@
    "size": 736,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionRecordEnd.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionRecordEnd.c"
   },
   {
    "address": "0x27e058",
@@ -10909,9 +10902,8 @@
    "size": 728,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionRecordsLoop.c",
-   "score": 28
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionRecordsLoop.c"
   },
   {
    "address": "0x27e988",
@@ -10919,9 +10911,8 @@
    "size": 1164,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionScreenAdjustInit.c",
-   "score": 6
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionScreenAdjustInit.c"
   },
   {
    "address": "0x27ee18",
@@ -10931,7 +10922,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionScreenAdjustEnd.c",
-   "score": 53
+   "score": 14
   },
   {
    "address": "0x27f208",
@@ -11002,9 +10993,8 @@
    "size": 436,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionPlayStart.c",
-   "score": 13
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionPlayStart.c"
   },
   {
    "address": "0x27fdd8",
@@ -11023,7 +11013,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionOpEdInitAnime.c",
-   "score": 46
+   "score": 45
   },
   {
    "address": "0x280150",
@@ -11080,9 +11070,8 @@
    "size": 340,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionEditPlayStart.c",
-   "score": 30
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditPlayStart.c"
   },
   {
    "address": "0x281428",
@@ -11090,9 +11079,8 @@
    "size": 1112,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionEditPlayLoop.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditPlayLoop.c"
   },
   {
    "address": "0x281880",
@@ -11136,9 +11124,8 @@
    "size": 1512,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionOpEdInit.c",
-   "score": 6
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdInit.c"
   },
   {
    "address": "0x2827a0",
@@ -11146,9 +11133,8 @@
    "size": 1176,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionOpEdEnd.c",
-   "score": 6
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdEnd.c"
   },
   {
    "address": "0x282c38",
@@ -11156,9 +11142,8 @@
    "size": 336,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionOpEdLoop.c",
-   "score": 39
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdLoop.c"
   },
   {
    "address": "0x282d88",
@@ -11194,9 +11179,8 @@
    "size": 404,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionLoop.c",
-   "score": 48
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionLoop.c"
   },
   {
    "address": "0x283790",
@@ -11504,9 +11488,8 @@
    "size": 596,
    "tu": "049_item.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/049_item/DrawItem.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_c/049_item/DrawItem.c"
   },
   {
    "address": "0x286818",
@@ -11687,9 +11670,8 @@
    "size": 1004,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/050_memcard/Mc2ExtSysMakeOpen.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtSysMakeOpen.c"
   },
   {
    "address": "0x288000",
@@ -11706,9 +11688,8 @@
    "size": 708,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/050_memcard/Mc2ExtIcoMakeOpen.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtIcoMakeOpen.c"
   },
   {
    "address": "0x288470",
@@ -11735,9 +11716,8 @@
    "size": 808,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/050_memcard/Mc2ExtGameMakeOpen.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/Mc2ExtGameMakeOpen.c"
   },
   {
    "address": "0x288b68",
@@ -11766,7 +11746,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/050_memcard/Mc2ExtGameLoadOpen.c",
-   "score": 38
+   "score": 35
   },
   {
    "address": "0x2891c0",
@@ -12726,9 +12706,8 @@
    "size": 200,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/054_charsel/ss_set_stname_marker_def.c",
-   "score": 136
+   "state": "exact",
+   "unit": "main:src/game_c/054_charsel/ss_set_stname_marker_def.c"
   },
   {
    "address": "0x293fc0",
@@ -12736,9 +12715,8 @@
    "size": 448,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/054_charsel/kiri_move.c",
-   "score": 75
+   "state": "exact",
+   "unit": "main:src/game_c/054_charsel/kiri_move.c"
   },
   {
    "address": "0x294180",
@@ -12851,9 +12829,8 @@
    "size": 580,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/054_charsel/set_end_charsel.c",
-   "score": 63
+   "state": "exact",
+   "unit": "main:src/game_c/054_charsel/set_end_charsel.c"
   },
   {
    "address": "0x297600",
@@ -13834,7 +13811,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/g_SetEventNameDynamic.c",
-   "score": 48
+   "score": 16
   },
   {
    "address": "0x29f068",
@@ -14095,9 +14072,8 @@
    "size": 76,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/g_ClearEventName.c",
-   "score": 34
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_ClearEventName.c"
   },
   {
    "address": "0x29fa58",
@@ -14464,7 +14440,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/set_BriLoopMoji.c",
-   "score": 198
+   "score": 190
   },
   {
    "address": "0x2a8070",
@@ -14643,9 +14619,8 @@
    "size": 56,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/060_briefing/g_kPutsLoop.c",
-   "score": 8
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/g_kPutsLoop.c"
   },
   {
    "address": "0x2aa3e0",
@@ -14681,9 +14656,8 @@
    "size": 308,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/060_briefing/g_SelLR_move.c",
-   "score": 18
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/g_SelLR_move.c"
   },
   {
    "address": "0x2aa750",
@@ -16214,7 +16188,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/get_replaydata1.c",
-   "score": 30
+   "score": 2
   },
   {
    "address": "0x2b8c80",
@@ -16587,7 +16561,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/071_gagedisp/GDISP_MoveEnemy.c",
-   "score": 292
+   "score": 268
   },
   {
    "address": "0x2c0118",
@@ -16595,8 +16569,9 @@
    "size": 856,
    "tu": "071_gagedisp.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_c/071_gagedisp/GDISP_DrawEnemy.c",
+   "score": 643
   },
   {
    "address": "0x2c0470",
@@ -16974,7 +16949,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/079_crystal/CRYSTAL_SetPlatePacket.c",
-   "score": 86
+   "score": 78
   },
   {
    "address": "0x2c5840",
@@ -17787,7 +17762,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/095_plane/UpdatePlane.cpp",
-   "score": 34
+   "score": 18
   },
   {
    "address": "0x2cb138",
@@ -17836,7 +17811,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/095_plane/CheckLenzFlareDisp.cpp",
-   "score": 38
+   "score": 24
   },
   {
    "address": "0x2cbc00",
@@ -20584,8 +20559,9 @@
    "size": 612,
    "tu": "146_EulerClothObj.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_cpp/146_EulerClothObj/CreateFixedNormalInteraction__14CEulerClothObjiiiiif.cpp",
+   "score": 4
   },
   {
    "address": "0x2ea210",
@@ -20666,8 +20642,9 @@
    "size": 608,
    "tu": "146_EulerClothObj.cpp",
    "group": "game_cpp",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/game_cpp/146_EulerClothObj/Calculate__28CEulerFixedNormalInteractionR14CEulerClothObj.cpp",
+   "score": 86
   },
   {
    "address": "0x2eb018",
@@ -23010,7 +22987,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/WriteFrameBufferImmediate.cpp",
-   "score": 62
+   "score": 6
   },
   {
    "address": "0x2f9250",
@@ -25232,8 +25209,9 @@
    "size": 128,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/cd_callback.c",
+   "score": 22
   },
   {
    "address": "0x3018f8",
@@ -25241,8 +25219,9 @@
    "size": 176,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/_Cdvd_cbLoop.c",
+   "score": 41
   },
   {
    "address": "0x3019a8",
@@ -25250,8 +25229,8 @@
    "size": 212,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdInitEeCB.c"
   },
   {
    "address": "0x301a80",
@@ -25259,8 +25238,8 @@
    "size": 152,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/cd_read_intr.c"
   },
   {
    "address": "0x301b18",
@@ -25287,8 +25266,9 @@
    "size": 200,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/sceCdIntToPos.c",
+   "score": 103
   },
   {
    "address": "0x301cb8",
@@ -25296,8 +25276,8 @@
    "size": 96,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdPosToInt.c"
   },
   {
    "address": "0x301d18",
@@ -25494,8 +25474,8 @@
    "size": 212,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/_sceCdRI.c"
   },
   {
    "address": "0x303430",
@@ -25503,8 +25483,8 @@
    "size": 228,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/_sceCdRM.c"
   },
   {
    "address": "0x303518",
@@ -25512,8 +25492,8 @@
    "size": 228,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/_sceCdWI.c"
   },
   {
    "address": "0x303600",
@@ -25521,8 +25501,8 @@
    "size": 244,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/_sceCdWM.c"
   },
   {
    "address": "0x3036f8",
@@ -25530,8 +25510,8 @@
    "size": 244,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/248_eecdvd/sceCdReadClock.c"
   },
   {
    "address": "0x3037f0",
@@ -25539,8 +25519,9 @@
    "size": 224,
    "tu": "248_eecdvd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/248_eecdvd/sceCdTrayReq.c",
+   "score": 6
   },
   {
    "address": "0x3038d0",
@@ -27269,9 +27250,8 @@
    "size": 680,
    "tu": "260_sf_atan.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/260_sf_atan/sf_atan.c",
-   "score": 22
+   "state": "exact",
+   "unit": "main:src/library/260_sf_atan/sf_atan.c"
   },
   {
    "address": "0x30a280",
@@ -27306,9 +27286,8 @@
    "size": 252,
    "tu": "264_wf_acos.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/264_wf_acos/wf_acos.c",
-   "score": 38
+   "state": "exact",
+   "unit": "main:src/library/264_wf_acos/wf_acos.c"
   },
   {
    "address": "0x30a518",
@@ -27316,9 +27295,8 @@
    "size": 252,
    "tu": "265_wf_asin.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/265_wf_asin/wf_asin.c",
-   "score": 38
+   "state": "exact",
+   "unit": "main:src/library/265_wf_asin/wf_asin.c"
   },
   {
    "address": "0x30a618",
@@ -27326,9 +27304,8 @@
    "size": 320,
    "tu": "266_wf_fmod.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/266_wf_fmod/wf_fmod.c",
-   "score": 30
+   "state": "exact",
+   "unit": "main:src/library/266_wf_fmod/wf_fmod.c"
   },
   {
    "address": "0x30a758",
@@ -27336,8 +27313,8 @@
    "size": 1292,
    "tu": "267_wf_pow.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/267_wf_pow/wf_pow.c"
   },
   {
    "address": "0x30ac68",
@@ -27345,9 +27322,8 @@
    "size": 280,
    "tu": "268_wf_sqrt.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/268_wf_sqrt/wf_sqrt.c",
-   "score": 28
+   "state": "exact",
+   "unit": "main:src/library/268_wf_sqrt/wf_sqrt.c"
   },
   {
    "address": "0x30ad80",
@@ -27355,9 +27331,8 @@
    "size": 1072,
    "tu": "269_ef_acos.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/269_ef_acos/ef_acos.c",
-   "score": 68
+   "state": "exact",
+   "unit": "main:src/library/269_ef_acos/ef_acos.c"
   },
   {
    "address": "0x30b1b0",
@@ -27365,9 +27340,8 @@
    "size": 924,
    "tu": "270_ef_asin.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/270_ef_asin/ef_asin.c",
-   "score": 181
+   "state": "exact",
+   "unit": "main:src/library/270_ef_asin/ef_asin.c"
   },
   {
    "address": "0x30b550",
@@ -27458,9 +27432,8 @@
    "size": 508,
    "tu": "280_s_rint.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/280_s_rint/s_rint.c",
-   "score": 25
+   "state": "exact",
+   "unit": "main:src/library/280_s_rint/s_rint.c"
   },
   {
    "address": "0x30d5a0",
@@ -27668,8 +27641,9 @@
    "size": 220,
    "tu": "286_libpad.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/286_libpad/scePadSetActAlign.c",
+   "score": 63
   },
   {
    "address": "0x30e318",
@@ -27722,8 +27696,8 @@
    "size": 216,
    "tu": "286_libpad.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/286_libpad/scePadSetVrefParam.c"
   },
   {
    "address": "0x30e5a0",
@@ -29085,9 +29059,8 @@
    "size": 36,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/298_libgcc2/__eh_datablocked.c",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316408",
@@ -29122,9 +29095,8 @@
    "size": 36,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/298_libgcc2/__eh_datablocked.c",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x3164b8",
@@ -29132,9 +29104,8 @@
    "size": 40,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/298_libgcc2/__eh_datablocked.c",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x3164e0",
@@ -29142,9 +29113,8 @@
    "size": 40,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/298_libgcc2/__eh_datablocked.c",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316508",
@@ -29161,9 +29131,8 @@
    "size": 40,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/298_libgcc2/__eh_datablocked.c",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316590",
@@ -29171,8 +29140,8 @@
    "size": 376,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316708",
@@ -29180,8 +29149,8 @@
    "size": 264,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316810",
@@ -29189,8 +29158,8 @@
    "size": 72,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316858",
@@ -29198,8 +29167,8 @@
    "size": 8,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316860",
@@ -29207,8 +29176,8 @@
    "size": 8,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316868",
@@ -29216,8 +29185,8 @@
    "size": 216,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316940",
@@ -29225,8 +29194,8 @@
    "size": 324,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316a88",
@@ -29234,8 +29203,8 @@
    "size": 140,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316b18",
@@ -29243,8 +29212,8 @@
    "size": 124,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316b98",
@@ -29252,8 +29221,8 @@
    "size": 140,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316c28",
@@ -29261,8 +29230,8 @@
    "size": 8,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316c30",
@@ -29270,8 +29239,8 @@
    "size": 796,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x316f50",
@@ -29279,8 +29248,8 @@
    "size": 452,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x317118",
@@ -29288,8 +29257,8 @@
    "size": 472,
    "tu": "298_libgcc2.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/298_libgcc2/__eh.c"
   },
   {
    "address": "0x3172f0",
@@ -29513,9 +29482,8 @@
    "size": 16,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/306_exception/exception_datablocked.cpp",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x3191d0",
@@ -29523,9 +29491,8 @@
    "size": 24,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/306_exception/exception_datablocked.cpp",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x3191e8",
@@ -29614,8 +29581,8 @@
    "size": 448,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x319660",
@@ -29623,8 +29590,8 @@
    "size": 128,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x3196e0",
@@ -29632,8 +29599,8 @@
    "size": 128,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x319760",
@@ -29650,8 +29617,8 @@
    "size": 64,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x3197d8",
@@ -29659,8 +29626,8 @@
    "size": 48,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x319808",
@@ -29668,8 +29635,8 @@
    "size": 20,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x319820",
@@ -29677,8 +29644,8 @@
    "size": 80,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x319870",
@@ -29686,8 +29653,8 @@
    "size": 48,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x3198a0",
@@ -29695,8 +29662,8 @@
    "size": 20,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x3198b8",
@@ -29704,8 +29671,8 @@
    "size": 64,
    "tu": "306_exception.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/306_exception/exception.cpp"
   },
   {
    "address": "0x3198f8",
@@ -30010,9 +29977,8 @@
    "size": 16,
    "tu": "309_new.cc",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/309_new/set_new_handler__FPFv_v.cpp",
-   "score": 5
+   "state": "exact",
+   "unit": "main:src/library/309_new/new.cpp"
   },
   {
    "address": "0x31b4d0",
@@ -30038,9 +30004,8 @@
    "size": 12,
    "tu": "309_new.cc",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/309_new/new_datablocked.cpp",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/309_new/new.cpp"
   },
   {
    "address": "0x31b4f0",
@@ -30048,9 +30013,8 @@
    "size": 80,
    "tu": "309_new.cc",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/309_new/new_datablocked.cpp",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/309_new/new.cpp"
   },
   {
    "address": "0x31b540",
@@ -30103,9 +30067,8 @@
    "size": 48,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/314_tinfo/tinfo_datablocked.cpp",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31b830",
@@ -30122,8 +30085,8 @@
    "size": 36,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31b898",
@@ -30131,8 +30094,8 @@
    "size": 32,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31b8b8",
@@ -30140,8 +30103,8 @@
    "size": 28,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31b8d8",
@@ -30149,8 +30112,8 @@
    "size": 44,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31b908",
@@ -30158,8 +30121,8 @@
    "size": 148,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31b9a0",
@@ -30167,8 +30130,8 @@
    "size": 464,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bb70",
@@ -30176,8 +30139,8 @@
    "size": 32,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bb90",
@@ -30185,8 +30148,8 @@
    "size": 80,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bbe0",
@@ -30194,8 +30157,8 @@
    "size": 28,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bc00",
@@ -30203,8 +30166,8 @@
    "size": 28,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bc20",
@@ -30212,8 +30175,8 @@
    "size": 80,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bc70",
@@ -30221,8 +30184,8 @@
    "size": 28,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bc90",
@@ -30230,8 +30193,8 @@
    "size": 24,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bca8",
@@ -30239,8 +30202,8 @@
    "size": 80,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bcf8",
@@ -30248,8 +30211,8 @@
    "size": 28,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bd18",
@@ -30257,8 +30220,8 @@
    "size": 48,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bd48",
@@ -30266,8 +30229,8 @@
    "size": 20,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bd60",
@@ -30275,8 +30238,8 @@
    "size": 80,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bdb0",
@@ -30284,8 +30247,8 @@
    "size": 48,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bde0",
@@ -30293,8 +30256,8 @@
    "size": 20,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bdf8",
@@ -30302,8 +30265,8 @@
    "size": 80,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31be48",
@@ -30329,9 +30292,8 @@
    "size": 24,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/314_tinfo/tinfo_datablocked.cpp",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31be88",
@@ -30339,8 +30301,8 @@
    "size": 64,
    "tu": "314_tinfo.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/314_tinfo/tinfo.cpp"
   },
   {
    "address": "0x31bec8",
@@ -30357,8 +30319,8 @@
    "size": 1224,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c3b8",
@@ -30366,8 +30328,8 @@
    "size": 80,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c408",
@@ -30375,8 +30337,8 @@
    "size": 32,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c428",
@@ -30384,8 +30346,8 @@
    "size": 36,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c450",
@@ -30393,8 +30355,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c470",
@@ -30402,8 +30364,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c490",
@@ -30411,8 +30373,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c4b0",
@@ -30420,8 +30382,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c4d0",
@@ -30429,8 +30391,8 @@
    "size": 172,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c580",
@@ -30438,8 +30400,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c5b8",
@@ -30447,8 +30409,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c5f0",
@@ -30456,8 +30418,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c628",
@@ -30465,8 +30427,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c660",
@@ -30474,8 +30436,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c698",
@@ -30483,8 +30445,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c6d0",
@@ -30492,8 +30454,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c708",
@@ -30501,8 +30463,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c740",
@@ -30510,8 +30472,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c778",
@@ -30519,8 +30481,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c7b0",
@@ -30528,8 +30490,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c7e8",
@@ -30537,8 +30499,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c820",
@@ -30546,8 +30508,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c858",
@@ -30555,8 +30517,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c890",
@@ -30564,8 +30526,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c8c8",
@@ -30573,8 +30535,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c900",
@@ -30582,8 +30544,8 @@
    "size": 56,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c938",
@@ -30591,8 +30553,8 @@
    "size": 80,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c988",
@@ -30600,8 +30562,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c9a8",
@@ -30609,8 +30571,8 @@
    "size": 80,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31c9f8",
@@ -30618,8 +30580,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31ca18",
@@ -30627,8 +30589,8 @@
    "size": 80,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31ca68",
@@ -30636,8 +30598,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31ca88",
@@ -30645,8 +30607,8 @@
    "size": 80,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31cad8",
@@ -30654,8 +30616,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31caf8",
@@ -30663,8 +30625,8 @@
    "size": 80,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31cb48",
@@ -30672,8 +30634,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31cb68",
@@ -30681,8 +30643,8 @@
    "size": 80,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31cbb8",
@@ -30690,8 +30652,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31cbd8",
@@ -30699,8 +30661,8 @@
    "size": 80,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31cc28",
@@ -30708,8 +30670,8 @@
    "size": 28,
    "tu": "315_tinfo2.cc",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/315_tinfo2/tinfo2.cpp"
   },
   {
    "address": "0x31cc48",
@@ -31168,7 +31130,7 @@
    "tu": "344_vfprintf.c",
    "group": "library",
    "state": "exact",
-   "unit": "main:src/library/344_vfprintf/vfprintf_small.c"
+   "unit": "main:src/library/344_vfprintf/vfprintf.c"
   },
   {
    "address": "0x31fc80",
@@ -31177,7 +31139,7 @@
    "tu": "344_vfprintf.c",
    "group": "library",
    "state": "exact",
-   "unit": "main:src/library/344_vfprintf/vfprintf_small.c"
+   "unit": "main:src/library/344_vfprintf/vfprintf.c"
   },
   {
    "address": "0x31fd38",
@@ -31186,7 +31148,7 @@
    "tu": "344_vfprintf.c",
    "group": "library",
    "state": "exact",
-   "unit": "main:src/library/344_vfprintf/vfprintf_small.c"
+   "unit": "main:src/library/344_vfprintf/vfprintf.c"
   },
   {
    "address": "0x31fd68",
@@ -31194,8 +31156,9 @@
    "size": 5536,
    "tu": "344_vfprintf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/344_vfprintf/vfprintf_r.c",
+   "score": 10
   },
   {
    "address": "0x321308",
@@ -31203,8 +31166,8 @@
    "size": 420,
    "tu": "344_vfprintf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/344_vfprintf/vfprintf.c"
   },
   {
    "address": "0x3214b0",
@@ -31212,8 +31175,8 @@
    "size": 224,
    "tu": "344_vfprintf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/344_vfprintf/vfprintf.c"
   },
   {
    "address": "0x321590",
@@ -31249,7 +31212,7 @@
    "tu": "348_dtoa.c",
    "group": "library",
    "state": "exact",
-   "unit": "main:src/library/348_dtoa/quorem.c"
+   "unit": "main:src/library/348_dtoa/dtoa.c"
   },
   {
    "address": "0x321978",
@@ -31257,9 +31220,8 @@
    "size": 4468,
    "tu": "348_dtoa.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/348_dtoa/dtoa.c",
-   "score": 448
+   "state": "exact",
+   "unit": "main:src/library/348_dtoa/dtoa.c"
   },
   {
    "address": "0x322af0",
@@ -32862,8 +32824,8 @@
    "size": 168,
    "tu": "364_glue.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/364_glue/sbrk.c"
   },
   {
    "address": "0x3254e0",
@@ -32943,8 +32905,8 @@
    "size": 100,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/DisableIntc.c"
   },
   {
    "address": "0x325658",
@@ -32952,8 +32914,8 @@
    "size": 100,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/EnableIntc.c"
   },
   {
    "address": "0x3256c0",
@@ -32961,8 +32923,8 @@
    "size": 100,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/DisableDmac.c"
   },
   {
    "address": "0x325728",
@@ -32970,8 +32932,8 @@
    "size": 100,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/EnableDmac.c"
   },
   {
    "address": "0x325790",
@@ -32979,8 +32941,8 @@
    "size": 108,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/SetAlarm.c"
   },
   {
    "address": "0x325800",
@@ -32988,8 +32950,8 @@
    "size": 100,
    "tu": "365_intr.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/365_intr/ReleaseAlarm.c"
   },
   {
    "address": "0x325868",
@@ -33098,8 +33060,9 @@
    "size": 336,
    "tu": "367_tty.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/367_tty/sceTtyWrite.c",
+   "score": 51
   },
   {
    "address": "0x325d40",
@@ -33155,8 +33118,8 @@
    "size": 144,
    "tu": "368_kprintf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/368_kprintf/ftoi.c"
   },
   {
    "address": "0x326088",
@@ -33164,8 +33127,8 @@
    "size": 200,
    "tu": "368_kprintf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/368_kprintf/itof.c"
   },
   {
    "address": "0x326150",
@@ -33191,8 +33154,8 @@
    "size": 72,
    "tu": "368_kprintf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/368_kprintf/kprintf.c"
   },
   {
    "address": "0x326890",
@@ -33200,8 +33163,8 @@
    "size": 112,
    "tu": "368_kprintf.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/368_kprintf/scePrintf.c"
   },
   {
    "address": "0x326900",
@@ -33336,8 +33299,9 @@
    "size": 280,
    "tu": "369_sifcmd.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/369_sifcmd/_sceSifCmdIntrHdlr.c",
+   "score": 155
   },
   {
    "address": "0x326f78",
@@ -33354,8 +33318,8 @@
    "size": 400,
    "tu": "370_sifrpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/370_sifrpc/sceSifInitRpc.c"
   },
   {
    "address": "0x3271b8",
@@ -33372,8 +33336,9 @@
    "size": 164,
    "tu": "370_sifrpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/370_sifrpc/_sceRpcGetPacket.c",
+   "score": 4
   },
   {
    "address": "0x327288",
@@ -33506,8 +33471,9 @@
    "size": 144,
    "tu": "370_sifrpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/370_sifrpc/sceSifRegisterRpc.c",
+   "score": 8
   },
   {
    "address": "0x327b10",
@@ -33515,8 +33481,8 @@
    "size": 124,
    "tu": "370_sifrpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/370_sifrpc/sceSifRemoveRpc.c"
   },
   {
    "address": "0x327b90",
@@ -33524,8 +33490,8 @@
    "size": 132,
    "tu": "370_sifrpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact-macro",
+   "unit": "main:src/library/370_sifrpc/sceSifRemoveRpcQueue.c"
   },
   {
    "address": "0x327c18",
@@ -33542,8 +33508,9 @@
    "size": 476,
    "tu": "370_sifrpc.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/370_sifrpc/sceSifExecRequest.c",
+   "score": 14
   },
   {
    "address": "0x327e48",
@@ -33735,8 +33702,8 @@
    "size": 240,
    "tu": "373_eeloadfile.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/373_eeloadfile/_sceSifLoadElfPart.c"
   },
   {
    "address": "0x328ce8",
@@ -33762,8 +33729,8 @@
    "size": 236,
    "tu": "373_eeloadfile.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/373_eeloadfile/sceSifGetIopAddr.c"
   },
   {
    "address": "0x328e20",
@@ -33771,8 +33738,8 @@
    "size": 224,
    "tu": "373_eeloadfile.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/373_eeloadfile/sceSifSetIopAddr.c"
   },
   {
    "address": "0x328f00",
@@ -33780,8 +33747,8 @@
    "size": 300,
    "tu": "374_iopreset.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "exact",
+   "unit": "main:src/library/374_iopreset/sceSifResetIop.c"
   },
   {
    "address": "0x329030",
@@ -33808,8 +33775,9 @@
    "size": 248,
    "tu": "374_iopreset.c",
    "group": "library",
-   "state": "todo",
-   "unit": null
+   "state": "nonmatching",
+   "unit": "main:src/library/374_iopreset/sceSifRebootIop.c",
+   "score": 43
   },
   {
    "address": "0x329198",
