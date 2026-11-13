@@ -17,5 +17,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 22
+ "score": 22,
+ "blocker": "radius=180.0f reuses the hoisted /180.0f constant register (mov.s in bc1tl delay); original rematerialises lui/mtc1 after bc1f+nop"
 }
