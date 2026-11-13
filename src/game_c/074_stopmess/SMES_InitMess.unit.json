@@ -15,6 +15,6 @@
   "0x2c2a40"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 14
+ "state": "exact",
+ "score": 0
 }

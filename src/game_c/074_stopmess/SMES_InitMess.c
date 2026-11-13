@@ -62,7 +62,8 @@ void SMES_InitMess(void)
             GSPRM_InitSprtPacket(sprt, SMES_Tex0[j], &SMesFontTexInfo[j], 0xffff);
             *(u64 *)&sprt->data[48] = SMES_ALPHA(0x48);
         }
-        for (j = 0, line = p->line; j < 2; j++, line++) {
+        for (j = 0; j < 2; j++) {
+            line = &p->line[j];
             GSPRM_InitTilePacket(line, SMES_LineXY[j], 0xffff, SMES_LineWH, SMES_LineCol);
             *(u64 *)&line->data[48] = SMES_ALPHA(0x48);
         }
