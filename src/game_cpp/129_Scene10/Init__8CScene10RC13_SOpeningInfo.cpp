@@ -137,7 +137,7 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
  s->actors[2]->draw=1;
  SetParallelLight__13CSceneManager(s);
  SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,10);
- {float rot=0;if(!opening.skip)rot=-g_fPI+(float)(rand()%9)*ee_div_s(g_fPI,9.0f);
+ {float rot=0;if(!opening.skip){int r=rand()%9;rot=-g_fPI+(float)r*ee_div_s(g_fPI,9.0f);}
  InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage,info.time,info.weather,rot,false);}
  if((unsigned)(info.time-2)<2){
   int n=GetPotNum__2SRv();
