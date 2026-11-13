@@ -10,11 +10,11 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/062_evefctt/_ControlPtclFireChipDown.bindings.json",
  "functions": [
   "0x2b07d0"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 227
+ "score": 15
 }

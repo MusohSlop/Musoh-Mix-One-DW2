@@ -1,79 +1,59 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
-typedef unsigned long long u64;
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
+/* Fire chips falling: each group holds four chips (position, velocity, alpha). */
+typedef struct FireChip {
+    float position[4];
+    float velocity[4];
+    int pad20[3];
+    int alpha;              /* 0x2c */
+} FireChip;
 
-#define NULL 0
-M2C_UNK UnlinkList();                         /* extern */
-M2C_UNK sceVu0ScaleVector(void *, void *, f32);     /* extern */
-extern s32 g_bEventNow;
+typedef struct FireChipGroup {
+    char head[32];
+    FireChip chip[4];
+} FireChipGroup;            /* 0xe0 */
 
-void _ControlPtclFireChipDown(void *arg0) {
-    f32 temp_f1;
-    s32 var_a2;
-    s32 var_s2;
-    s32 var_v1;
-    u16 temp_v0;
-    u16 temp_v1;
-    u16 var_v0;
-    u16 var_v0_2;
-    void *var_s0;
+typedef struct FireChipPtcl {
+    char prefix[0xb0];
+    FireChipGroup group[11];    /* 0xb0 */
+    char padab0[0xa0];
+    unsigned short alpha;       /* 0xaf0 */
+    unsigned short life;        /* 0xaf2 */
+    unsigned short count;       /* 0xaf4 */
+    char padaf6[6];
+    float gravity;              /* 0xafc */
+    float speed;                /* 0xb00 */
+    char padb04[0x3c];
+    int limit;                  /* 0xb40 */
+} FireChipPtcl;
 
-    if (g_bEventNow == 0) {
-        UnlinkList();
+extern int g_bEventNow;
+extern void UnlinkList(void *);
+extern void sceVu0ScaleVector(float *, float *, float);
+
+void _ControlPtclFireChipDown(FireChipPtcl *ptcl)
+{
+    FireChip *chip;
+    int i, j;
+
+    if (!g_bEventNow) {
+        UnlinkList(ptcl);
         return;
     }
-    temp_v0 = M2C_FIELD(arg0, u16 *, 0xAF2);
-    if (temp_v0 == 0) {
-        UnlinkList(arg0);
+    if (!ptcl->life) {
+        UnlinkList(ptcl);
         return;
     }
-    var_v0 = temp_v0 - 1;
-    if ((s32) M2C_FIELD(arg0, u16 *, 0xAF2) < M2C_FIELD(arg0, s32 *, 0xB40)) {
-        temp_v1 = M2C_FIELD(arg0, u16 *, 0xAF0);
-        var_v0_2 = 0;
-        if (temp_v1 >= 9U) {
-            var_v0_2 = temp_v1 - 8;
+    if (ptcl->life < ptcl->limit)
+        ptcl->alpha = ptcl->alpha > 8 ? ptcl->alpha - 8 : 0;
+    ptcl->life--;
+    for (i = 0; i < ptcl->count; i++) {
+        for (j = 0; j < 4; j++) {
+            chip = &ptcl->group[i].chip[j];
+            sceVu0ScaleVector(chip->velocity, chip->velocity, 0.95f);
+            chip->velocity[1] += ptcl->gravity * 0.2f;
+            chip->alpha = ptcl->alpha;
+            chip->position[0] += chip->velocity[0] * ptcl->speed;
+            chip->position[1] += chip->velocity[1] * ptcl->speed;
+            chip->position[2] += chip->velocity[2] * ptcl->speed;
         }
-        M2C_FIELD(arg0, u16 *, 0xAF0) = var_v0_2;
-        var_v0 = temp_v0 - 1;
-    }
-    M2C_FIELD(arg0, u16 *, 0xAF2) = var_v0;
-    var_a2 = 0;
-    if (M2C_FIELD(arg0, u16 *, 0xAF4) != 0) {
-        var_v1 = 0 * 0xE0;
-        do {
-            var_s2 = 3;
-            var_s0 = var_v1 + arg0 + 0xE0;
-loop_13:
-            var_s2 -= 1;
-            sceVu0ScaleVector(var_s0, var_s0, 0.95f);
-            temp_f1 = M2C_FIELD(var_s0, f32 *, 4) + (M2C_FIELD(arg0, f32 *, 0xAFC) * 0.2f);
-            M2C_FIELD(var_s0, f32 *, 4) = temp_f1;
-            M2C_FIELD(var_s0, s32 *, 0x1C) = (s32) M2C_FIELD(arg0, u16 *, 0xAF0);
-            M2C_FIELD(var_s0, f32 *, -0x10) = (f32) (M2C_FIELD(var_s0, f32 *, -0x10) + (M2C_FIELD(var_s0, f32 *, 0) * M2C_FIELD(arg0, f32 *, 0xB00)));
-            M2C_FIELD(var_s0, f32 *, -0xC) = (f32) (M2C_FIELD(var_s0, f32 *, -0xC) + (temp_f1 * M2C_FIELD(arg0, f32 *, 0xB00)));
-            M2C_FIELD(var_s0, f32 *, -8) = (f32) (M2C_FIELD(var_s0, f32 *, -8) + (M2C_FIELD(var_s0, f32 *, 8) * M2C_FIELD(arg0, f32 *, 0xB00)));
-            var_s0 += 0x30;
-            if (var_s2 >= 0) {
-                goto loop_13;
-            }
-            var_a2 += 1;
-            var_v1 = var_a2 * 0xE0;
-        } while (var_a2 < (s32) M2C_FIELD(arg0, u16 *, 0xAF4));
     }
 }
