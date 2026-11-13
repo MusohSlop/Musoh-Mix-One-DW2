@@ -20,6 +20,13 @@ extern void init_spritex(void *, u64, int);
 extern void init_flat3(void *, int);
 
 typedef unsigned int u128 __attribute__((mode(TI)));
+typedef struct MiniGifTag {
+    u64 NLOOP:15, EOP:1, pad16:16, id:14, PRE:1, PRIM:11, FLG:2, NREG:4;
+    u64 REGS0:4, REGS1:4, REGS2:4, REGS3:4, REGS4:4, REGS5:4, REGS6:4, REGS7:4,
+        REGS8:4, REGS9:4, REGS10:4, REGS11:4, REGS12:4, REGS13:4, REGS14:4, REGS15:4;
+} MiniGifTag;
+/* m_a_env_on[i]: VIF header, GIF tag (A+D), alpha environment registers */
+typedef struct MiniEnv { unsigned int vif[4]; MiniGifTag tag; u64 data[16]; } MiniEnv;
 #define P8(p, o) (*(unsigned char *)((char *)(p) + (o)))
 #define P16(p, o) (*(unsigned short *)((char *)(p) + (o)))
 #define P32(p, o) (*(unsigned int *)((char *)(p) + (o)))
@@ -60,6 +67,7 @@ void init_minimap(void)
     GroupBuff *g;
     UnitBuff *u;
     FocusBuff *fb;
+    MiniEnv *e;
     int i, j, k, side;
 
     mm_data.toggle = 1;
@@ -83,22 +91,25 @@ void init_minimap(void)
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[436] >> 6) << 37);
 
     for (i = 0; i < 2; i++) {
-        *(u128 *)(m_a_env_on[i] + 16) = 0;
-        P64(m_a_env_on[i], 24) = (P64(m_a_env_on[i], 24) & ~0xfULL) | 0xe;
-        P64(m_a_env_on[i], 16) = (((P64(m_a_env_on[i], 16) & ~0x7fffULL) | 8 | 0x8000) & (~0ULL >> 4)) | (1ULL << 60);
-        P32(m_a_env_on[i], 0) = 0x11000000;
-        P32(m_a_env_on[i], 4) = 0;
-        P32(m_a_env_on[i], 8) = 0;
-        P32(m_a_env_on[i], 12) = 0x50000009;
-        SetAlphaEnv(m_a_env_on[i] + 32, 2, 0x80, 0x80, 1, -0x8000);
-        P64(m_a_env_on[i] + 32, 0x40) = 1;
-        P64(m_a_env_on[i] + 32, 0x48) = 0x45;
-        P64(m_a_env_on[i] + 32, 0x50) = 0x1213030212130302ULL;
-        P64(m_a_env_on[i] + 32, 0x58) = 0x44;
-        P64(m_a_env_on[i] + 32, 0x68) = 9;
-        P64(m_a_env_on[i] + 32, 0x70) = 0x61;
-        P64(m_a_env_on[i] + 32, 0x78) = 0x15;
-        P64(m_a_env_on[i] + 32, 0x60) = 0;
+        e = (MiniEnv *)m_a_env_on[i];
+        *(u128 *)&e->tag = 0;
+        e->tag.NLOOP = 8;
+        e->tag.EOP = 1;
+        e->tag.NREG = 1;
+        e->tag.REGS0 = 0xe;
+        e->vif[0] = 0x11000000;
+        e->vif[1] = 0;
+        e->vif[2] = 0;
+        e->vif[3] = 0x50000009;
+        SetAlphaEnv(e->data, 2, 0x80, 0x80, 1, -0x8000);
+        e->data[8] = 1;
+        e->data[9] = 0x45;
+        e->data[10] = 0x1213030212130302ULL;
+        e->data[11] = 0x44;
+        e->data[13] = 9;
+        e->data[14] = 0x61;
+        e->data[15] = 0x15;
+        e->data[12] = 0;
     }
 
     for (side = 0; side < 2; side++) {
