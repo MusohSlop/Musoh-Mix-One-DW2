@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 16,
- "blocker": "regalloc/scheduling (sincos/atan2 result registers, case 76/6 branch-likely forms, set_motion f12 delay slot); .lit4 constants unmerged in the original",
+ "score": 8,
+ "blocker": "case 68: beq/bc1t delay slots annulled (beql/bc1tl) where the original fills them unannulled; assembler 991111-01-swap fills the FRAMES conversion jump slot as the original does",
  "note": "diff/check need --original-address 0x22a888 (034_horse also has a normal_action)"
 }
