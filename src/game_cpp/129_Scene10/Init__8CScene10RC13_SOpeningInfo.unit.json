@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 4355,
- "blocker": "m2c mechanical draft compiled as C (mangled name as C identifier); needs C++ class recovery"
+ "score": 2901,
+ "blocker": "C++ structure recovered (wave6/big5); first loop strength-reduced by ours, regalloc/scheduling of weapon attach paths",
+ "note": "wave6/big5: rewritten from m2c C draft into C++ after 110_Scene02 layout, 4355 -> 2901."
 }
