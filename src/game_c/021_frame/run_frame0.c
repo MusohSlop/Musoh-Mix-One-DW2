@@ -34,7 +34,7 @@ void run_frame0(Frame *f)
         if (f->active && !(f->entry->flags & 0x800000)) {
             RideInfo *ride = f->ride;
             Frame *body = ride->body;
-            RideHorse *horse;
+            RideMount *horse;
             float s, c;
 
             ee_vu0_sincos(body->angle, &s, &c);
@@ -72,7 +72,7 @@ void run_frame0(Frame *f)
             RideInfo *ride = f->ride;
 
             if (ride->locked == 0) {
-                RideHorse *horse = ride->horse;
+                RideMount *horse = ride->horse;
 
                 horse->angle = wrap_angle(horse->angle - add);
                 horse->head_angle = wrap_angle(horse->head_angle + add);
