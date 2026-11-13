@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 563,
+ "score": 561,
  "blocker": "regalloc/gcse: orig PRE-hoists hi(GsWVMATRIX)/zd/yd into s3/s8/s1, so v_ addresses (sp+96) are rematerialized instead of held in s0; v70 address CSE'd into s1 across LevelContOfView (orig rematerializes); circle inline get_height2 result in f3. Tried: sharing one 'VuVector v; float y' block across the far/near clamp fixes all stack offsets (immediate diffs 54->8, similarity .82->.87) but scores 586"
 }

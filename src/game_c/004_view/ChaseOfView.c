@@ -15,7 +15,7 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
     int ground;
     int *groundp;
     float r = view->fac;
-    float y, dist, dx, dz;
+    float y, dist, dx;
 
     ee_copy16(v, &view->zd);
     sceVu0Normalize(v, v);
@@ -32,10 +32,10 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
         view->pos.v.y = y;
     ee_vsub_xyzw(d, &view->at, &view->pos);
     dx = d[0];
-    dz = d[2];
-    dist = ee_vu0_sqrt(dx * dx + dz * dz);
+    y = d[2];
+    dist = ee_vu0_sqrt(dx * dx + y * y);
     view->rot.v.x = -ee_vu0_atan2(d[1], dist);
-    view->rot.v.y = ee_vu0_atan2(dx, dz);
+    view->rot.v.y = ee_vu0_atan2(dx, y);
     if (view->mode == 1)
         PushOfViewData();
 }
