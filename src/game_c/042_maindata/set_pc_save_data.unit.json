@@ -15,7 +15,6 @@
   "0x258560"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 73,
- "blocker": "clamp 0..99999 movz form and 32-byte record copy via address register"
+ "state": "exact",
+ "score": 0
 }

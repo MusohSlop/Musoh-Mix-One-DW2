@@ -15,7 +15,6 @@
   "0x256a48"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 19,
- "blocker": "regalloc: loop counter/constant registers swapped (v1/a1, a2/a1)"
+ "state": "exact",
+ "score": 0
 }

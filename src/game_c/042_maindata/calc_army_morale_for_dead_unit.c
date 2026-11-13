@@ -27,20 +27,17 @@ extern void change_army_morale(int team, int army, int amount);
 
 void calc_army_morale_for_dead_unit(Unit *unit, int no_penalty, int count)
 {
-    int i;
+    unsigned int i;
 
-    if (maindata.army[unit->team][unit->army].dead) {
-        return;
-    }
-    for (i = 0; i < 12; i++) {
-    }
-    if (!no_penalty) {
-        if (unit->definition->rank >= 5) {
-            change_army_morale(unit->team, unit->army, -4);
+    if (!maindata.army[unit->team][unit->army].dead) {
+        for (i = 0; i < 12; i++) {
         }
-        count--;
-    }
-    if (count > 0) {
-        change_army_morale(unit->team, unit->army, -2);
+        if (!no_penalty) {
+            if (unit->definition->rank >= 5)
+                change_army_morale(unit->team, unit->army, -4);
+            count--;
+        }
+        if (count > 0)
+            change_army_morale(unit->team, unit->army, -2);
     }
 }

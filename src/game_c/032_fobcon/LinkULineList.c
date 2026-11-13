@@ -13,12 +13,13 @@ LineHeader *LinkULineList(LineSeg *lines)
         list->previous = 0;
         list->next = 0;
         pULineListHead = list;
+        pULineListTail = list;
     } else {
         list->previous = pULineListTail;
         list->next = 0;
         pULineListTail->next = list;
+        pULineListTail = list;
     }
-    pULineListTail = list;
     list->lines = lines;
     return list;
 }

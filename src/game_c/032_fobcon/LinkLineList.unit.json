@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 21
+ "score": 14,
+ "blocker": "regalloc: list in v1/head in a1 swapped; else-arm prev/next store order (sched fills the tail load latency)"
 }

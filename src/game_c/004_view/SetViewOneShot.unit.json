@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/004_view/SetViewOneShot.bindings.json",
+ "functions": [
+  "0x207430"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 34,
+ "blocker": "regalloc/CSE: in the dist>100 arm the original rematerializes norm (sp+32) per call and stores ground before groundp; ours keeps sp+32 in s0 and the TImode copy addresses 48(s2) not the pos pointer"
+}
