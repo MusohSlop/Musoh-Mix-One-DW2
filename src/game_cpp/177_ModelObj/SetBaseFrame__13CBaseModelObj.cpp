@@ -15,7 +15,11 @@ struct SNodeData {
 };
 struct SSkeletonObj { CMatrix matrix; char pad40[0x40]; SNodeData *node; char pad84[0xc]; };
 struct SModelHeaderB { char pad0[0xc]; unsigned char fixed; char pad0d[3]; int node_count; };
-struct CModelDataB { SModelHeaderB *header; int pad4; SSkeletonObj *skeleton; };
+struct CModelDataB {
+    SModelHeaderB *header; int pad4; SSkeletonObj *skeleton;
+    int GetNodeCount() { return header->node_count; }
+    SSkeletonObj *GetSkeleton(int i) { return &skeleton[i]; }
+};
 struct SMatrixSetB { CMatrix local, related, world; };
 struct CBaseModelObjB {
     char pad0[0x108];
@@ -23,6 +27,7 @@ struct CBaseModelObjB {
     void *base;                         /* 0x110 */
     CModelDataB *model;                 /* 0x114 */
     int current;                        /* 0x118 */
+    CModelDataB *GetModel() { return model; }
 };
 
 extern int _10CModelData$ROOT_OBJ_ID;
@@ -35,10 +40,8 @@ extern "C" void sceVu0CopyMatrix(float (*)[4], float (*)[4]);
 
 extern "C" void SetBaseFrame__13CBaseModelObj(CBaseModelObjB *self)
 {
-    int i;
-
-    for (i = 0; i < self->model->header->node_count; i++) {
-        SSkeletonObj *obj = &self->model->skeleton[i];
+    for (int i = 0; i < self->GetModel()->GetNodeCount(); i++) {
+        SSkeletonObj *obj = self->GetModel()->GetSkeleton(i);
         SNodeData *node = obj->node;
         float sx = node->scale[0], sy = node->scale[1], sz = node->scale[2];
         memset(&obj->matrix, 0, sizeof(CMatrix));
@@ -55,8 +58,8 @@ extern "C" void SetBaseFrame__13CBaseModelObj(CBaseModelObjB *self)
     }
     if (!self->model->header->fixed) {
         SMatrixSetB *set = self->matrices[self->current];
-        for (i = 0; i < self->model->header->node_count; i++) {
-            SSkeletonObj *obj = &self->model->skeleton[i];
+        for (int i = 0; i < self->GetModel()->GetNodeCount(); i++) {
+            SSkeletonObj *obj = self->GetModel()->GetSkeleton(i);
             unsigned short parent = obj->node->parent;
             if (parent != _10CModelData$ROOT_OBJ_ID)
                 sceVu0MulMatrix(set[i].local.m, set[parent].local.m, set[i].local.m);
