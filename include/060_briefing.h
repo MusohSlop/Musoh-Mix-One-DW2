@@ -38,4 +38,22 @@ extern void SetCameraPos(float *position);
 extern void SetCameraInt(float *target);
 extern void SetView(void);
 extern void make_stage_clip_matrix(void);
+#ifdef DW2_EE_MACROS_H
+/* Body of g_set_Matrix (0x2aa860); g_set_objMatrix expands it inline. */
+static __inline__ void bri_set_matrix(float m[4][4], float *rot, float *trans, float scale)
+{
+    float s[4];
+
+    ee_unit_matrix(m);
+    s[0] = scale;
+    s[1] = scale;
+    s[2] = scale;
+    s[3] = 1.0f;
+    ScaleMatrix(m, s);
+    sceVu0RotMatrix(m, m, rot);
+    sceVu0TransMatrix(m, m, trans);
+}
+
+#endif
+
 #endif
