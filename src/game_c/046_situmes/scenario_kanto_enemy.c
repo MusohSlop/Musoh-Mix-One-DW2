@@ -151,11 +151,11 @@ void scenario_kanto_enemy(void)
         }
     }
     if (!algo_buff.flag[12] && (algo_buff.flag[10] || algo_buff.flag[11])) {
-        SituGroupInfo *group;
+        SituGroupInfo *group = &group_info[0][0];
 
         algo_buff.flag[12] = 1;
-        situ_push_message(109, 0, 0, group_info[0][0].x, group_info[0][0].z);
-        situ_push_message(110, 0, 0, group_info[0][0].x, group_info[0][0].z);
+        situ_push_message(109, 0, 0, group->x, group->z);
+        situ_push_message(110, 0, 0, group->x, group->z);
         group = &group_info[1][0];
         for (i = 0; i < 255; i++, group++) {
             if (!group->hidden && group->data->kind != 4 && group->data->kind != 5) {
