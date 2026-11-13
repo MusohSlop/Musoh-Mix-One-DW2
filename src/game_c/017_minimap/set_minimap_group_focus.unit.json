@@ -15,7 +15,7 @@
   "0x2251e0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 1,
- "note": "wave6/big7f: clean rewrite (shortloop, native / with divnop); &mini_map_data/&mm_data held in locals for the entry-block order. Remaining (1): addu operand order of map + size*16 (original shift first)."
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big7g: MATCH. Entry-block order via &mini_map_data/&mm_data in locals; map row address as integer arithmetic (size << 4) + (int)map (shift-first addu, per big1d/NM1)."
 }
