@@ -59,9 +59,10 @@ void GDISP_DrawEnemy(void)
     sprite->u1 = (GdEnMaxLenNow + (info->u + info->width)) << 4;
     sprite = &packet->sprites[4];
     sprite->x0 = (gScreenX + (tex[4].x + GdEnMaxLenNow)) << 4;
-    sprite->x1 = (gScreenX + tex[4].x + (GdEnMaxLenNow + tex[4].width)) << 4;
+    sprite->x1 = (gScreenX + (tex[4].x + (GdEnMaxLenNow + tex[4].width))) << 4;
     packet->sprites[6].x1 = (gScreenX + (tex[6].x + GdEnLifeLenNow)) << 4;
-    packet->sprites[5].x1 = (gScreenX + (tex[5].x + (GdEnLifeLenNow + GdEnLifeLenTimer / 2))) << 4;
+    x = GdEnLifeLenNow + GdEnLifeLenTimer / 2;
+    packet->sprites[5].x1 = (gScreenX + (tex[5].x + x)) << 4;
     MKNJ_ChgCharaName(packet->name, GdEnNameID, 72, 24, 0);
     MKNJ_ChgCharaName(packet->corps, GdEnCorpsNameID, 72, 16, 3);
 
