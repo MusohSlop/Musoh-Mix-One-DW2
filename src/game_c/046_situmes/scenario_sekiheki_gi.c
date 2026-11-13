@@ -53,8 +53,7 @@ void scenario_sekiheki_gi(void)
         situ_push_message(241, 0, -200, 0, 0);
         situ_push_message(241, 1, 200, 0, 0);
         group = &group_info[0][0];
-        group->data->order = 93;
-        group->alert = 0;
+        situ_change_order(group, 93);
         group->data->appear = 3;
         algo_buff.time = maindata.time;
       }
