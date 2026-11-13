@@ -51,11 +51,38 @@ typedef struct MotEveData {
         int pad34[5];
         int launched;
     } catapult[7];
-    unsigned char pad604[464];
+    struct SeFade {                   /* 0x604, 20 bytes each */
+        int active;
+        int frames;
+        int count;
+        unsigned char id;
+        unsigned char start;
+        unsigned char pan;
+        unsigned char group;
+        unsigned char volume;
+        unsigned char target;
+        unsigned char pad12[2];
+    } se_fade[8];
+    int bgm_fade;                     /* 0x6a4 */
+    int bgm_count;                    /* 0x6a8 */
+    int bgm_target;                   /* 0x6ac */
+    int bgm_start;                    /* 0x6b0 */
+    unsigned char pad6b4[32];
+    int name_stage;                   /* 0x6d4 */
+    unsigned char pad6d8[32];
+    void *common_data[5];             /* 0x6f8 */
+    void *stage_data[12];             /* 0x70c */
+    void *common_file[23];            /* 0x73c */
+    void *stage_file[12];             /* 0x798 */
+    struct EventNameFile { int count; int offset[196]; int name[1]; } *name_file;  /* 0x7c8 */
+    unsigned char pad7cc[4];
+    void *common_work;                /* 0x7d0 */
     int plcon_id[2];                  /* 0x7d4 */
     int plcon_on[2];                  /* 0x7dc */
-    int pad7e4;
+    int nest;                         /* 0x7e4: if/else nesting level */
     int meteor_active;                /* 0x7e8 */
+    unsigned char pad7ec[3];
+    unsigned char else_flag[1];       /* 0x7ef, indexed by nest */
 } MotEveData;
 
 typedef unsigned long long u64;
@@ -121,6 +148,36 @@ typedef struct Evrob {
     sceVu0FVECTOR position;           /* 0x1b0 */
 } Evrob;
 extern Evrob *EvrobLiveID[];
+
+/* Model block at Evrob+0x60 (only the fields used here). */
+typedef struct EvrobModel {
+    unsigned char pad[56];
+    struct EvrobModel *parent;        /* 0x38 */
+    unsigned char pad3c[8];
+    float rot_y;                      /* 0x44 */
+} EvrobModel;
+
+typedef struct RunArc {
+    int id;
+    int count;
+    float speed;
+} RunArc;
+
+extern RunArc _sRunArc[20];
+/* Aim block at Evrob+0x10 (only the fields used here). */
+typedef struct EvrobAim {
+    unsigned char pad[144];
+    float base_x;                     /* 0x90 */
+    float base_y;                     /* 0x94 */
+    unsigned char pad98[392];
+    float aim_x;                      /* 0x220 */
+    float aim_y;                      /* 0x224 */
+    unsigned char pad228[8];
+    float target_x;                   /* 0x230 */
+    float target_y;                   /* 0x234 */
+} EvrobAim;
+#define EVROB_AIM(evrob) ((EvrobAim *)((char *)(evrob) + 0x10))
+#define EVROB_MODEL(evrob) ((EvrobModel *)((char *)(evrob) + 0x60))
 
 void g_InitEvSandSmoke0(void);
 void g_InitEvSandSmoke1(void);

@@ -101,7 +101,7 @@ void Setsheet_objST(Sheet *sheet);
 
 void draw_sheet(Sheet *sheet, int index);
 void draw_sheet2D(Sheet *sheet, int index);
-void set_sheet_obj(Sheet *sheet, const Vector *position, u64 texture, u16 alpha, float width, float height);
+void set_sheet_obj(Sheet *sheet, const Vector *position, float width, float height, u64 texture, u16 alpha);
 void set_piyo(Sheet *sheet);
 void set_hit(Sheet *sheet);
 void set_thunder(Sheet *sheet);

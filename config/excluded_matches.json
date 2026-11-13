@@ -1,10 +1,1 @@
-{
-  "0x25f850": {
-    "symbol": "KPuts2",
-    "reason": "FAKEMATCH: unproven volatile qualifier; raw byte match retained, excluded from accepted progress"
-  },
-  "0x20dd48": {
-    "symbol": "StopSectorReadList",
-    "reason": "Unproven volatile Now/Cnt qualifiers: SectorReadListCallback runs from wait_vsync; targeted call, address and writer traces found no asynchronous sharing. Frozen raw exact proof retained, excluded from accepted progress."
-  }
-}
+{}

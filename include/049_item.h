@@ -39,4 +39,44 @@ extern float get_height2(float *, float *, int *, int);
 extern void TransMatrix(void *, float *);
 extern unsigned char maindata[];
 
+typedef unsigned long long u_long64;
+
+typedef struct ItemResultEntry {
+    short remaining;
+    short value;
+} ItemResultEntry;
+
+typedef struct ItemResultState {
+    unsigned char prefix[0x240];
+    ItemResultEntry result[3];
+} ItemResultState;
+
+#define ITEM_DBUF_ID (*(int *)0x70003ffc)
+extern u_long64 gVif1Packet[][4];
+extern void disp_item_shadow(void);
+extern int bInViewVolume(float *);
+extern void draw_model2(void *, void *, int, void *, float);
+extern void sceVif1PkCnt(void *, int);
+extern void sceVif1PkAlign(void *, int, int);
+extern void sceVif1PkAddCode(void *, int);
+extern void sceVif1PkOpenDirectCode(void *, int);
+extern void sceVif1PkAddDirectDataN(void *, void *, int);
+extern void sceVif1PkCloseDirectCode(void *);
+extern void sceVif1PkTerminate(void *);
+
+
+typedef struct ItemPickerUnit {
+    unsigned char pad[0x150];
+    ItemVector pos;                 /* 0x150 */
+} ItemPickerUnit;
+
+typedef struct ItemPicker {
+    unsigned char pad[0x20];
+    int id;                         /* 0x20 */
+    ItemPickerUnit *unit;           /* 0x24 */
+} ItemPicker;
+
+extern void msSeOn(int, int, int, int, int);
+extern void SetItemResult(int, int);
+
 #endif

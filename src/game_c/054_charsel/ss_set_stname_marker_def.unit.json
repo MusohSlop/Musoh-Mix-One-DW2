@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x293ef8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 146,
+ "blocker": "same gResV_div reload/single-trap pattern as ss_set_waku_def; init-row address copies"
+}

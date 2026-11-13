@@ -71,6 +71,15 @@ Changed:
   shared header and used identically by every function of that file. Per-function toggling of
   qualifiers is FAKEMATCH. Evidence goes in the file's audit note (first case: `Mc2Data`, written by
   `mceGetInfoApdx` via the SIF command interrupt handler; see wave/w1-m7/mc2data_volatile_audit.md).
+- `volatile`, route B (evidence in the binary itself): allowed on an object when the original shows code only a
+  volatile object produces (a load whose value is unused, or repeated loads in one basic block with no aliasing
+  store or call between them) AND `tools/volatile_test.py SYMBOL...` shows that every exact unit referencing the
+  object still MATCHes with it declared volatile. Passed so far: gScreenX, gScreenY, gResH, gResV (6 units),
+  gResV_div (13 units), gSecReadListNow, gSecReadListCnt, gLockTime (4 units). Every declaration of such an
+  object must carry the qualifier.
+- Whole-function asm: a function whose original body is evidently one hand-scheduled inline-asm block (a
+  noreorder region, VU0 loops, register use no compiler emits) may be written as a single asm block in its
+  C/C++ file, with the evidence in a comment. Tier `exact-asm`, reported separately. Not for compiler code.
 - Work is owned by original source file, not by address band.
 - Attempt limits are counted in compile/diff iterations (8 per function per wave), not minutes.
 - Prose claims files are replaced by a machine-readable ledger written by the verifier.
