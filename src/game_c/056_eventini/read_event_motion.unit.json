@@ -15,8 +15,7 @@
   "0x298600"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "sched2 after call: addu (mov address) issued after lw motion.ofs; permuter 10 min (base 60) and field-type/statement-order variants no gain",
+ "state": "exact",
+ "score": 0,
  "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched2 t=16 tie (prio 10): lw ofs wins on dependent count 5 vs 4; its extra dependent is the anti-dep to the m->flag=0 store (int/int after reload). | wave6/NM2: header (root): EventMotion field at 0x0c typed char * (it is Motion.attacks in the 024_ddinit/025_dispunit view of gEventMotion) removes the int/int anti-dep of the ofs load on the 'm->flag = 0' store; scratch: read_event_motion MATCH, release_event_motion still MATCH, init_event_motion unchanged (64)"
 }
