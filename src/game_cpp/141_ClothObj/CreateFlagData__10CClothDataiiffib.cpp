@@ -1,7 +1,6 @@
 /* ClothObj.cpp: CClothData::CreateFlagData(int w, int h, float width, float height, int tex, bool vertical).
    Builds a w x h flag mesh in one memalign block: header (5 qw), fixed flags, neighbour quads,
    positions, normals, per-row chunk descriptors and per-row VIF/GIF strip packets. */
-#include "ee_macros.h"
 
 extern "C" void *memalign(unsigned int, unsigned int);
 extern "C" void *memset(void *, int, unsigned int);
@@ -67,8 +66,8 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     d->m_flags = p;
     d->m_20 = 0;
     p += flagq * 16;
-    d->m_dx = ee_div_s(width, (float)w);
-    d->m_dy = ee_div_s(height, (float)h);
+    d->m_dx = (width) / ((float)w);
+    d->m_dy = (height) / ((float)h);
     memset(d->m_flags, 0, flagq * 16);
     d->m_flags[0] = 1;
     d->m_flags[(h - 1) * w] = 1;
@@ -92,10 +91,10 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     for (row = 0; row < h; row++) {
         for (col = 0; col < w; col++) {
             CVector *v = &d->m_pos[k];
-            v->y = ee_div_s(height * (float)row, (float)(h - 1));
+            v->y = (height * (float)row) / ((float)(h - 1));
             v->z = 0.0f;
             v->w = 1.0f;
-            v->x = ee_div_s(width * (float)col, (float)(w - 1));
+            v->x = (width * (float)col) / ((float)(w - 1));
             k++;
         }
     }
@@ -136,11 +135,11 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
         pkt[7] = 0;
         uv = (float *)(pkt + 8);
         for (col = 0; col < w; col++) {
-            uv[1] = ee_div_s((float)row, (float)rows);
+            uv[1] = ((float)row) / ((float)rows);
             uv[2] = 0.0f;
             uv[3] = 0.0f;
-            uv[5] = ee_div_s((float)(row + 1), (float)rows);
-            uv[4] = uv[0] = ee_div_s((float)col, (float)(w - 1));
+            uv[5] = ((float)(row + 1)) / ((float)rows);
+            uv[4] = uv[0] = ((float)col) / ((float)(w - 1));
             uv[6] = 0.0f;
             uv[7] = 0.0f;
             uv += 8;

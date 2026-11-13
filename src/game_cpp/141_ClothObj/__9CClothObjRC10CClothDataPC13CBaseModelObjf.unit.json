@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2e5688"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 40,
+ "blocker": "third (collision) loop: original reloads m_data at the loop top (ours reuses the exit-test load); n register in the second prim loop"
+}

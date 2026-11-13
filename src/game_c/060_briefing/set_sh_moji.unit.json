@@ -15,8 +15,7 @@
   "0x2a4bd8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 12,
- "blocker": "data binding only: instructions identical except the %lo of three .sdata string literals. Original \"EOF\" is at 0x3bc2a0, the two name strings at 0x3bc350/0x3bc368 (initialisers of briefing.c's sonkenJr_str/sonkenPp_str, whose reads cc1 folds to the literal); one unit's .sdata is contiguous, so one section binding cannot place all three. Needs a per-literal binding mechanism (root)",
- "note": "wave6/big2 from legacy slot_D403 (201): volatile screen globals 123, group address form 38, .sdata binding at EOF 12"
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big2 from legacy slot_D403 (201): volatile screen globals 123, group address form 38, .sdata binding at EOF 12; wave6/big2b: the three .sdata literals as section-attributed arrays bound to 0x3bc2a0/0x3bc350/0x3bc368 (sceCdStream precedent)"
 }

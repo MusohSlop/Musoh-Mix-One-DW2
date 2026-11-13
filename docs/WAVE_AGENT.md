@@ -110,6 +110,11 @@ progress.json `reconstructed_toolchain`.
   one helper whose asm text is identical get cross-jumped; where the original keeps two copies use a statement macro.
   C++ strings in per-string sections need .rodata bindings (offset = address - 0x3a6900). bool is 4 bytes in this g++.
 
+- (wave 6) BEFORE drafting any function, check its state in `status/ledger.json` (state + unit). Many functions are
+  already exact through imported legacy units (`unit` starts with `legacy:`) and have no file under src/game_*: they are
+  done; do not rewrite them. Work only on state `nonmatching` or `todo`. Units committed after the last root verify are
+  not yet in the ledger; their sidecar `state` is then the reference.
+
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
 - Per-TU shared header: `include/<tu>.h` (e.g. `include/004_view.h`) for structs/externs of that file. Only the owner of that TU edits it.

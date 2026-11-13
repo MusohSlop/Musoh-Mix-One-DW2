@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 241
+ "score": 229,
+ "blocker": "store order mostly fixed; block 2 computes t*8 before t*4 and needs s0 (orig keeps SMES_Timer copies in t9/t4)"
 }

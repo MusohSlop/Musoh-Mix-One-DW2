@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a",
   "--language",
@@ -17,8 +17,8 @@
  "functions": [
   "0x2c78c0"
  ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 16,
- "blocker": "delay slots: original fills the RotateY/RotateX jal slots with the `this` addiu after the div.s; with the ee_div_s asm the scheduler hoists the addiu above it (third divide wants the prefix too, ee_div_s there 93). 991111-01 native `/` matches the whole divide area but differs in s-register numbering (58)"
+ "tier": "exact",
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big2b: exact with 2.9-ee-990721-divnop and native / in CLightManager()"
 }

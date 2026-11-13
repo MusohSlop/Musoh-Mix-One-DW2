@@ -107,7 +107,7 @@ void CheckInvolve(void)
         for (j = 27; j > 0; j--, target--) {
             if (i == j) continue;
             if (!target->active) continue;
-            if (*target->motion->flags & 0x2420) continue;
+            if (*(int *)target->motion->flags & 0x2420) continue;
             if (!target->info->rank) continue;
             m = target->coords->world[IV_FRAME ^ 1];
             other[0] = m[3][0];
@@ -119,8 +119,10 @@ void CheckInvolve(void)
                 set_damage2(unit->info, target->info, &gAtkDataInvolve, gPlayerData.info);
                 set_motion(37, target->motion, 0.0f);
                 ee_vsub_xyzw(delta, own, other);
-                angle = -ee_vu0_atan2(delta[0], delta[2]);
-                IV_WRAP(turn, angle - unit->motion->angle);
+                angle = ee_vu0_atan2(delta[0], delta[2]);
+                angle = -angle;
+                y = angle - unit->motion->angle;
+                IV_WRAP(turn, y);
                 angle = turn;
                 if (angle > IV_PI / 6.0f) angle = IV_PI / 6.0f;
                 else if (angle < -IV_PI / 6.0f) angle = -IV_PI / 6.0f;
@@ -147,7 +149,7 @@ void CheckInvolve(void)
             if (!target->active) continue;
             motion = target->motion;
             if (motion->busy) continue;
-            if (*motion->flags & 0x420) continue;
+            if (*(int *)motion->flags & 0x420) continue;
             m = target->coords->world[IV_FRAME ^ 1];
             other[0] = m[3][0];
             other[1] = m[3][1];
