@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x24a5a0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 311,
+ "blocker": "raw m2c draft: types/struct layout not reconstructed"
+}
