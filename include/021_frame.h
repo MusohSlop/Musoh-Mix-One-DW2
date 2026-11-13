@@ -10,11 +10,13 @@ typedef struct Animation {
     unsigned short flags;        /* 0x04 */
     unsigned char pad6[5];
     unsigned char first_frame;   /* 0x0b */
-} Animation;
+    unsigned char pad0c[20];
+} Animation;                     /* 32 bytes */
 
 typedef union FrameInput {
     unsigned long long bits;
     struct { unsigned int other; short y, x; } axes;
+    unsigned short half[4];
 } FrameInput;
 
 /* One entry of a unit's motion table (16 bytes). */
@@ -72,7 +74,7 @@ typedef struct Frame {
     float direction;             /* 0x01c */
     MotionEntry *motions;        /* 0x020 */
     MotionEntry *entry;          /* 0x024 */
-    unsigned char pad28[4];
+    Animation *animations;       /* 0x028: motions >= 128 index from it */
     Animation *animation;        /* 0x02c */
     struct MotionSet *motion_set; /* 0x030 */
     RideInfo *ride;              /* 0x034 */
@@ -95,7 +97,8 @@ typedef struct Frame {
     signed char kind;            /* 0x18e */
     unsigned char pad18f;
     unsigned char active;        /* 0x190 */
-    unsigned char pad191[2];
+    unsigned char pad191;
+    unsigned char motion_flags;  /* 0x192 */
     unsigned char alt_motion;    /* 0x193 */
     unsigned int controls;       /* 0x194 */
     FrameInput input;            /* 0x198 */
