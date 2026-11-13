@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/293_bit/bit.bindings.json",
+ "functions": [
+  "0x3155e0",
+  "0x315668",
+  "0x315588",
+  "0x315700",
+  "0x3156b8",
+  "0x3155c0",
+  "0x315758"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

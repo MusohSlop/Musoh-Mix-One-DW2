@@ -63,7 +63,7 @@ typedef struct _sceMpegSys {
     _MpegCbEntry cb[7]; /* 0x0c */
     void *wbuf;         /* 0x44 */
     int i48;            /* 0x48 */
-    int pad4c[9];       /* 0x4c */
+    u_int dmaEnv[9];    /* 0x4c sceIpuDmaEnv */
     int isPtsGap;       /* 0x70 */
     int pad74;
     long ptsGap;        /* 0x78 */
