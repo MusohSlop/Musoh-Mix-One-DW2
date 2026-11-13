@@ -1,0 +1,288 @@
+typedef struct SCMainData {
+    unsigned char pad0[0x3e88];
+    int mcard;
+    unsigned char pad3e8c[0x3e93 - 0x3e8c];
+    unsigned char mode;
+    int result;
+} SCMainData;
+
+extern SCMainData maindata;
+extern char *stgclear_explain[];
+extern unsigned char *cl0buf, *cl1buf, *cl2buf, *cl3buf;
+extern void *stgclear_unit;
+extern unsigned char gVif1Packet[];
+extern long pad_data, pad_tr;
+extern void stgclear0_init(void), stgclear1_init(void), stgclear2_init(void), stgclear3_init(void);
+extern void stgclear0_set(int), stgclear1_set(int), stgclear2_set(int), stgclear3_set(int);
+extern void stgclear0_draw(void), stgclear1_draw(void), stgclear2_draw(void), stgclear3_draw(void);
+extern void g_kPutsLoop(char *), g_kPutsLoopClear(void), KPutsVifTrans(void), kSndWrapFlush(int);
+extern void fade_start(int, int, int), wait_vsync(void);
+extern int fade_proc(void *, int);
+extern void InpYnReset(void), InpYN2Wait(char *, int, int, int), InpYNVifTrans(int), InpYNClose(void);
+extern int InpYNRet(int);
+extern void MCardInitGame(int, int, int), MCardEndGame(int, int), MCardKPutsClearGame(int);
+extern unsigned int MemoryCardProcessGame(int);
+extern void KWindowBCol(int), KPutsSeatFlagChg(int, int);
+extern int KPutsSeatXYWHT(int, int, int, int, int);
+extern void MusouMCardKPutsEria(int, int, int, int, int, int, int, int, int);
+extern int set_save_data(int);
+extern void ClearDispUnitAll(void), free(void *), g_exit_font_moji(void *, int);
+
+#define BUF (*(int *)0x70003ffc)
+
+static __inline__ void stgclear_draw(int mode)
+{
+    switch (mode) {
+    case 0:
+        stgclear0_set(1);
+        stgclear0_draw();
+        break;
+    case 1:
+        stgclear1_set(0);
+        stgclear1_draw();
+        break;
+    case 2:
+        stgclear2_set(0);
+        stgclear2_draw();
+        break;
+    case 3:
+        stgclear3_set(0);
+        stgclear3_draw();
+        break;
+    }
+}
+
+int StageClear(int mode)
+{
+    static int snum[3] = {4, 3, 5};
+    int msg = 0;
+    int seat = 0;
+    unsigned int wait = 0;
+    int skip, end, opened, asked, sno;
+    unsigned int mc;
+
+    switch (mode) {
+    case 0:
+        stgclear0_init();
+        msg = 0;
+        break;
+    case 1:
+        stgclear1_init();
+        msg = 3;
+        break;
+    case 2:
+        stgclear2_init();
+        msg = 4;
+        break;
+    case 3:
+        stgclear3_init();
+        if (maindata.result != 6)
+            msg = (maindata.mode == 4) ? 6 : 5;
+        else
+            msg = 7;
+        break;
+    }
+    skip = 0;
+    g_kPutsLoop(stgclear_explain[msg]);
+    fade_start(10, 0, 0);
+    do {
+        stgclear_draw(mode);
+        KPutsVifTrans();
+        kSndWrapFlush(1);
+        end = fade_proc(gVif1Packet + BUF * 32, BUF);
+        wait_vsync();
+        if ((pad_data & 8) && (int)(pad_data & 1)) {
+            skip = 1;
+            break;
+        }
+    } while (end != 1);
+    end = skip;
+    opened = 0;
+    asked = 0;
+    sno = snum[0];
+    mc = 0;
+    while (end == 0) {
+        switch (mode) {
+        case 0:
+            stgclear0_set(1);
+            stgclear0_draw();
+            break;
+        case 1:
+            stgclear1_set(1);
+            stgclear1_draw();
+            break;
+        case 2:
+            stgclear2_set(1);
+            stgclear2_draw();
+            break;
+        case 3:
+            stgclear3_set(1);
+            stgclear3_draw();
+            break;
+        case 4:
+            stgclear3_set(1);
+            stgclear3_draw();
+            if (asked == 0) {
+                asked = 1;
+                InpYnReset();
+                InpYN2Wait("\x82\x72\x82\x60\x82\x75\x82\x64\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48", 376, 300, 1);
+            }
+            InpYNVifTrans(BUF);
+            break;
+        case 5:
+            stgclear3_set(1);
+            stgclear3_draw();
+            if (opened == 0) {
+                opened = 1;
+                MCardInitGame(BUF, sno, maindata.mcard);
+                KWindowBCol(10);
+                seat = KPutsSeatXYWHT(360, 110, 276, 178, 0);
+                KWindowBCol(0);
+                MusouMCardKPutsEria(1, 1, 14, 372, 110, 252, 89, 376, 300);
+            }
+            mc = MemoryCardProcessGame(sno);
+            InpYNVifTrans(BUF);
+            break;
+        case 6:
+            stgclear3_set(1);
+            stgclear3_draw();
+            break;
+        }
+        KPutsVifTrans();
+        kSndWrapFlush(1);
+        wait_vsync();
+        if ((unsigned)(mode - 4) >= 3 && (pad_data & 8)) {
+            if (pad_data & 1)
+                end = 1;
+        }
+        switch (mode) {
+        case 1:
+            if ((pad_tr & 0x2000) || (pad_tr & 8)) {
+                if (*(int *)(cl1buf + 0x125c) != -1) {
+                    *(int *)(cl1buf + 0x125c) = 10;
+                    end = 0;
+                } else {
+                    end = 2;
+                }
+            }
+            break;
+        case 2:
+            if ((pad_tr & 0x2000) || (pad_tr & 8)) {
+                if (*(int *)(cl2buf + 0x1b18) != -1) {
+                    *(int *)(cl2buf + 0x1b18) = 10;
+                    end = 0;
+                } else {
+                    end = 2;
+                }
+            }
+            break;
+        case 3:
+            if ((pad_tr & 0x2000) || (pad_tr & 8)) {
+                mode = 4;
+                sno = snum[set_save_data(0) % 3];
+            }
+            break;
+        case 4:
+            switch (InpYNRet(0)) {
+            case 1:
+                mode = 5;
+                InpYNClose();
+                opened = 0;
+                asked = 0;
+                mc = 0;
+                break;
+            case 2:
+                end = 2;
+                InpYnReset();
+                asked = 0;
+                mode = 3;
+                break;
+            }
+            break;
+        case 5:
+            if (mc != 0 && mc < 3) {
+                mode = 6;
+                wait = 0;
+            }
+            break;
+        case 6:
+            if (++wait >= 60) {
+                switch (mc) {
+                case 1:
+                    opened = 0;
+                    MCardKPutsClearGame(0);
+                    KPutsSeatFlagChg(seat, 0);
+                    end = 2;
+                    InpYnReset();
+                    mode = 3;
+                    MCardEndGame(BUF, sno);
+                    break;
+                case 2:
+                    opened = 0;
+                    MCardKPutsClearGame(0);
+                    KPutsSeatFlagChg(seat, 0);
+                    mode = 4;
+                    InpYnReset();
+                    MCardEndGame(BUF, sno);
+                    break;
+                }
+            }
+            break;
+        default:
+            if (pad_tr & 0x2000)
+                end = 2;
+            else if (pad_tr & 8)
+                end = 2;
+            break;
+        }
+    }
+    skip = 0;
+    fade_start(10, 0, 1);
+    do {
+        stgclear_draw(mode);
+        KPutsVifTrans();
+        kSndWrapFlush(1);
+        end = fade_proc(gVif1Packet + BUF * 32, BUF);
+        wait_vsync();
+        if ((pad_data & 8) && (int)(pad_data & 1)) {
+            skip = 1;
+            break;
+        }
+    } while (end != 1);
+    kSndWrapFlush(1);
+    wait_vsync();
+    wait_vsync();
+    g_kPutsLoopClear();
+    switch (mode) {
+    case 0:
+        g_exit_font_moji(cl0buf + 0x7820, 1);
+        free(cl0buf);
+        cl0buf = 0;
+        break;
+    case 1:
+        ClearDispUnitAll();
+        free(stgclear_unit);
+        stgclear_unit = 0;
+        g_exit_font_moji(cl1buf + 0xf60, 1);
+        free(cl1buf);
+        cl1buf = 0;
+        break;
+    case 2:
+        ClearDispUnitAll();
+        free(stgclear_unit);
+        stgclear_unit = 0;
+        g_exit_font_moji(cl2buf + 0x1880, 1);
+        free(cl2buf);
+        cl2buf = 0;
+        break;
+    default:
+        ClearDispUnitAll();
+        free(stgclear_unit);
+        stgclear_unit = 0;
+        g_exit_font_moji(cl3buf + 0xec0, 1);
+        free(cl3buf);
+        cl3buf = 0;
+        break;
+    }
+    return skip != 1;
+}
