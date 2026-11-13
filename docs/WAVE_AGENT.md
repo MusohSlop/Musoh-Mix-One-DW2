@@ -27,6 +27,18 @@ Your assignment is in `wave/assignment.json` of your worktree.
   Dead temps, `do{}while(0)` wrappers, odd loop conditions or semantic changes are FAKEMATCH and do not count.
 - Score the profile matrix (compiler x assembler x `-G`) before permuting: a wrong `-G` alone can hide a near match.
 
+## Reconstructed toolchain profiles (wave 6; status/toolchain_b.md)
+Opt-in, hash-pinned profiles rebuilt from the Sony/Cygnus GPL sources. Matches with them are reported in
+progress.json `reconstructed_toolchain`.
+- `--compiler-version 2.9-ee-990721-divnop`: 990721 cc1 whose float div/sqrt/rsqrt print the `nop; nop` prefix
+  itself. Use a plain `/` instead of `ee_div_s` (the scheduler then models the divide). Try it first wherever the
+  original's div.s has the prefix.
+- `--compiler-version 2.9-ee-990721-shortloop` (+ `--assembler-version 2.9-ee-991111a`): divnop plus the class-B
+  short-loop pass, only for the B TUs (009_gsfunc 010_motion 011_light 017_minimap 024_ddinit 025_dispunit
+  041_arrow 049_item 055_weapon 056_eventini).
+- `--assembler-version 2.9-ee-991111-01-swap`: fills reorder-mode delay slots like 2.10 but keeps 991111a's
+  short-loop padding and the FP-compare NOP. Use it where the original needs both.
+
 ## Known levers (learned in wave 1; check these before iterating)
 - Float division: original div.s always carries a `nop; nop` prefix. With 990721 write `a / b` as `ee_div_s(a, b)`
   (non-volatile on purpose). Only some units of a file may prefer 991111-01, which emits the prefix itself.
