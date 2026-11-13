@@ -136,7 +136,7 @@ static __inline__ void stage_init_link(void)
 
 /* Inline copy of the exact calc_wview_clip_corner (inlined into stage_clip_and_draw; the
    out-of-line copy is emitted after it, as for the other inline helpers of this file).
-   Written for the 990721 units: the division goes through ee_div_s. */
+   Native division: built with 2.9-ee-990721-divnop, which prints the nop;nop prefix. */
 static __inline__ void stage_calc_wview_clip_corner(VuMatrix out)
 {
     VuVector corner;
@@ -144,7 +144,7 @@ static __inline__ void stage_calc_wview_clip_corner(VuMatrix out)
     float half = GetViewFov() * 0.5f;
     float z = Far_plus + 5000.0f;
     float x = z * tanf(half);
-    float y = ee_div_s(z, PROJECTION) * (gResV + 2);
+    float y = z / PROJECTION * (gResV + 2);
 
     ee_unit_matrix(m);
     corner[0] = x;
