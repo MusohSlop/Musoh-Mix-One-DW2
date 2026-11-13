@@ -6,7 +6,7 @@ typedef struct ImesInfo {int active,type,timer,pad;FVec pos;} ImesInfo;
 typedef struct ImesTex {int u,v,w,h;} ImesTex;
 typedef struct ImesQuad {
  unsigned char pad0[0x20];u64 tex0;unsigned char pad28[0x78];
- u64 rgbaq;short u0,v0;int pada4;unsigned short x0,y0;int z0;short u1,v1;int padbc;unsigned short x1,y1;int z1;
+ u64 rgbaq;unsigned short u0,v0;int pada4;unsigned short x0,y0;int z0;unsigned short u1,v1;int padbc;unsigned short x1,y1;int z1;
  unsigned char padc8[8];
 } ImesQuad;
 typedef struct ImesPkt {unsigned char head[0x10];ImesQuad quad[4];} ImesPkt;
@@ -99,7 +99,7 @@ void IMES_DrawInfo(void)
    tex=&IMES_Tex[IMES_DispTable[m->type][j]];
    iv0[0]=tex->u;iv0[1]=tex->v;
    iv1[0]=iv0[0]+tex->w;iv1[1]=iv0[1]+tex->h;
-   qd->u0=iv0[0]*16;qd->v0=iv0[1]*16;qd->u1=iv1[0]*16;qd->v1=iv1[1]*16;
+   qd->u0=(unsigned short)iv0[0]<<4;qd->v0=(unsigned short)iv0[1]<<4;qd->u1=(unsigned short)iv1[0]<<4;qd->v1=(unsigned short)iv1[1]<<4;
    qd->tex0=(u64)(iv0[0]*16)|((u64)(iv1[1]-1)<<34)|(((iv1[0]-1)<<14)|10)|((u64)iv0[1]<<24);
    qd->z0=iv0[2];
    qd->rgbaq=((u64)col[j/2]<<24)|0x100808080ULL;
