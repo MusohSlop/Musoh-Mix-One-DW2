@@ -25,6 +25,7 @@ public:
     SClothQuad *m_quads;        /* 0x30 */
     unsigned int Count() const { return m_count; }
     int FixedNormal(unsigned int i) const { return m_flags[i].fixedNormal; }
+    int Quad(unsigned int i, int k) const { return m_quads[i].v[k]; }
 };
 
 class CVector3N {
@@ -59,10 +60,10 @@ void CClothObj::CalcNormalVector()
         int q0, q1, q2, q3;
         if (m_data->FixedNormal(i))
             continue;
-        q0 = m_data->m_quads[i].v[0];
-        q1 = m_data->m_quads[i].v[1];
-        q2 = m_data->m_quads[i].v[2];
-        q3 = m_data->m_quads[i].v[3];
+        q0 = m_data->Quad(i, 0);
+        q1 = m_data->Quad(i, 1);
+        q2 = m_data->Quad(i, 2);
+        q3 = m_data->Quad(i, 3);
         if (q0 != -1) {
             p0 = &m_pos[q0];
             if (q1 != -1)

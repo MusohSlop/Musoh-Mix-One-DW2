@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 217
+ "score": 201,
+ "blocker": "original keeps j as an up-counter (slti 8; ours reversed to bgez) and loads gScreenY before gResV_div"
 }

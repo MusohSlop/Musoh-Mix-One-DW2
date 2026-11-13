@@ -15,7 +15,7 @@
   "0x27a440"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 5,
+ "state": "exact",
+ "score": 0,
  "note": "regalloc: the id loaded in OldId/NewId lands in a0 (original reuses the address register v0); +97 folded per return path and case-1 store order fixed this wave; 7 inline forms tried"
 }

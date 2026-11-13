@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 219,
- "blocker": "draft: this+0x80b8 re-materialized after delete loop in original; s2/s3 swapped"
+ "score": 121,
+ "blocker": "inline this-param copies: first loop uses a0 then s1 copy; third delete loop not rotated in original (jump to bottom test)"
 }

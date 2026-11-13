@@ -34,10 +34,11 @@ static __inline__ void Arm207(Human207 *owner, ModelData207 *model, MotionData20
 
 extern "C" void Init__8CScene07RC13_SOpeningInfo(Scene207 *s, const OpeningInfo207 &info)
 {
-    Human207 **soldiers = s->soldiers;
+    Human207 **soldiers;
     int i;
 
     _13CSceneManager$m_nCurrentTick = 0;
+    soldiers = s->soldiers;
     for (i = 0; i < 7; i++) {
         s->actors[i] = _10CBaseScene$m_leaderArray[info.leader[i]];
         Unit__7CMatrix(s->actors[i]);
