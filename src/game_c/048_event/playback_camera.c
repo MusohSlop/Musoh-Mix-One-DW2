@@ -6,14 +6,14 @@ extern float normalize_ang(float);
 static __inline__ float Curve(float *c,float t){return c[0]*t*t*t+c[1]*t*t+c[2]*t+c[3];}
 void playback_camera(const unsigned char *data,Camera155*view,float frame){
  float coefficient[4];unsigned int count,i;float length;Manager155*manager;
- data+=4;manager=g_EventGetManagerPtr();count=*(unsigned int*)data;data+=4;length=*(unsigned int*)data;data+=4;
+ manager=g_EventGetManagerPtr();data+=4;count=*(unsigned int*)data;data+=4;{unsigned int n=*(unsigned int*)data;data+=4;length=n;}
  if(frame>length)frame=length-1.0f;
  for(i=0;i<count;i++){
-  int kind=data[1],stride=data[2],keys=data[3];const float*values;float start=0,end,t,value;unsigned int index=0;
+  int kind=data[1],stride=data[2],keys=data[3];const float*values;float start=0,end,t,value;unsigned int index;
   data+=4;values=(const float*)data;
   if(stride==1){coefficient[0]=0;coefficient[1]=0;coefficient[2]=0;coefficient[3]=values[0];end=length;}
   else{
-   {const float *key=values;while(*key<=frame){key+=stride;index+=stride;}}
+   {const float *key=values;index=0;while(*key<=frame){key+=stride;index+=stride;}}
    if(index)start=values[index-stride];
    {float d=values[index+4],a=values[index+1],b=values[index+2],c=values[index+3];coefficient[0]=a;coefficient[1]=b;coefficient[2]=c;coefficient[3]=d;}end=values[index];
   }
