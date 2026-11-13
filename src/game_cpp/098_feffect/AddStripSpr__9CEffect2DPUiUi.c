@@ -16,7 +16,7 @@ static s8 sp[1024];
 #define M2C_UNK32 s32
 #define M2C_UNK64 s64
 #define M2C_STRUCT_COPY(dst, src, size) (dst = src)
-static s32 sp2BF0;
+static s32 sp2BF0[16];
 s32 SetFrameBuffTexReg__9CEffect2DPUiUi(); /* extern */
 s32 fptoui();        /* extern */
 s32 rand();                             /* extern */
@@ -135,10 +135,9 @@ loop_2:
         temp_v1_2 = M2C_FIELD(g_pDisplayInfo, s32 *, 4);
         *var_a6 = var_s7 * ((s32) ((temp_v1_2 > -1) ? temp_v1_2 : (temp_v1_2 + 0xF)) >> 4);
         if ((var_s7 != 0) && (var_s7 != 0x10)) {
-            switch (var_t6) {                       /* irregular */
-            case 32:
-                goto block_8;
-            default:
+            if (var_t6 == 32) goto block_8;
+            if (var_t6 == 0) goto case_0;
+            {
                 temp_v0 = M2C_FIELD(g_pDisplayInfo, s32 *, 0);
                 if (*var_a7 < 4.0f) {
                     temp_v0_2 = *var_a5 + (M2C_FIELD(g_pDisplayInfo, s32 *, 8) - ((s32) (temp_v0 + ((u32) temp_v0 >> 0x1F)) >> 1));
@@ -196,7 +195,7 @@ block_8:
 block_39:
                 *var_t5 = var_f0_2;
             } else {
-            case 0:
+case_0:
                 temp_v0_12 = M2C_FIELD(g_pDisplayInfo, s32 *, 0);
                 temp_v0_13 = *var_a5 + (M2C_FIELD(g_pDisplayInfo, s32 *, 8) - ((s32) (temp_v0_12 + ((u32) temp_v0_12 >> 0x1F)) >> 1));
                 if (temp_v0_13 >= 0) {
