@@ -25,6 +25,43 @@ typedef struct {
     Vector rotation;            /* 0x30 */
 } Object;
 
+typedef struct CobjGobj {
+    struct CobjGobj *prev;      /* 0x00 */
+    struct CobjGobj *next;      /* 0x04 */
+    unsigned char pad[4];
+    unsigned short id;          /* 0x0c */
+    unsigned char pad2[2];
+    unsigned char no;           /* 0x10 */
+    unsigned char pad3;
+    unsigned char connect[2];   /* 0x12 numbers of the connected objects */
+} CobjGobj;
+
+typedef struct Cobject {
+    struct Cobject *prev;       /* 0x00 */
+    struct Cobject *next;       /* 0x04 */
+    unsigned char pad[4];
+    CobjGobj *link;             /* 0x0c */
+    unsigned char pad2[6];
+    unsigned short flags;       /* 0x16 */
+    unsigned short id;          /* 0x18 */
+    unsigned char pad3[3];
+    unsigned char kind;         /* 0x1d */
+    unsigned char subtype;      /* 0x1e */
+    unsigned char number;       /* 0x1f */
+    unsigned char rest[64];
+} Cobject;                      /* 0x60 */
+
+typedef struct CobjMobj {
+    unsigned char pad[0x44];
+    struct CobjMobj *next;      /* 0x44 */
+    Cobject *cobj[3];           /* 0x48 [0] owner, [1..2] connected objects */
+    unsigned char number;       /* 0x54 */
+    unsigned char kind;         /* 0x55 */
+} CobjMobj;
+
+extern Cobject *pCobjHead, *pCobjTail;
+extern CobjMobj *pMobjHead;
+
 extern void sceVu0TransMatrix(Matrix *, const Matrix *, const Vector *);
 extern void sceVu0ApplyMatrix(Vector *, const Matrix *, const Vector *);
 extern void sceVu0OuterProduct(Vector *, const Vector *, const Vector *);
