@@ -4,6 +4,7 @@
 void effect_piyo(const Vector *position)
 {
     Sheet *sheet;
+    float size = 12.0f;
     SheetPacket *packet;
     unsigned int i;
 
@@ -17,7 +18,7 @@ void effect_piyo(const Vector *position)
     if (!sheet) {
         return;
     }
-    set_sheet_obj(sheet, position, 12.0f, 12.0f, PIYO_TEX, 128);
+    set_sheet_obj(sheet, position, size, size, PIYO_TEX, 128);
     sheet->state[5] = 0;
     for (i = 0, packet = sheet->packet; i < 2; i++, packet++) {
         if (packet->body.texture) {

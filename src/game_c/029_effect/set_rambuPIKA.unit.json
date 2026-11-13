@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 13
+ "score": 13,
+ "note": "wave5/g7b: original loads state[6] with lhu into an unpromoted HI value (copy + andi per compare); short/u16/int count locals and direct field forms all give lh or drop the andi"
 }

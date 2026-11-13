@@ -1,21 +1,23 @@
 #include "050_memcard.h"
 
 /* Checksum over the first 0x1f98 bytes: stored sum and its complement follow. */
-static __inline__ int ValidSave(void *data)
+static __inline__ int ValidSave(unsigned short *data)
 {
-    unsigned short *p = data;
     unsigned short *end = (unsigned short *)((char *)data + 0x1f98);
-    unsigned short sum = 0;
-    if (p < end) {
+    unsigned short *check = (unsigned short *)((char *)data + 0x1f9a);
+    int ok = 0;
+    if (data < end) {
+        unsigned short *p = data;
+        unsigned short sum = 0;
         unsigned short expected = *end;
+        unsigned short inv;
         do {
             sum += *p++;
         } while (p < end);
-        if (expected == sum && end[1] == (unsigned short)~sum) {
-            return 1;
-        }
+        inv = ~sum;
+        ok = expected == sum && *check == inv;
     }
-    return 0;
+    return ok;
 }
 
 int Mc2ExtGameLoadRead(int step)

@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2216d0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 4,
+ "note": "wave5/g7b m2c draft: all but the 3-iteration focus timer loop match; original has the interleaved short-loop NOP layout (sw; nop; nop; addiu ptr; addiu count; bgez) that no toolchain reproduces (as set_u_info)"
+}

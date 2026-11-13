@@ -15,7 +15,7 @@
   "0x288f38"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 35,
- "note": "wave5/g7: HandleResult for the handle store (38->35); left: s2/s3 swap of result vs the %hi(Mc2Data) pseudo, same as Mc2Ext*Close"
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g7b: HandleResult for the handle store; each case returns result (global-alloc priority, s2/s3 as original)"
 }

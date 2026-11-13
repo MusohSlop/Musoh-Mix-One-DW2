@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 51
+ "score": 12,
+ "note": "wave5/g7b: checksum helper with data/p split, check pointer, ~sum local, && value (51->12); left: sched1 hoists ok=0 to the block start (original keeps it next to the p<end branch, in its delay slot). Per-case return / early-return / else forms worse."
 }

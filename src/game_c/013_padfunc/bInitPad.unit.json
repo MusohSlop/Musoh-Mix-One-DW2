@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 31,
- "blocker": "draft from legacy slot_E249.c; not yet iterated"
+ "blocker": "draft from legacy slot_E249.c; not yet iterated",
+ "note": "wave5/g7b: ours hoists the actuator base (work+304) above the act/oldact loop (extra t-reg); InitActuators index/pointer/param forms unchanged"
 }

@@ -15,7 +15,7 @@
   "0x29a590"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 2,
- "note": "wave3/c1: sched2 tie: original issues the return copy move v0,s0 before the first store; all 120 store orders, result-var/inline/if-forms, profile matrix, alias flags and a 10-min permuter run do not move it"
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g7b: result copy local to the if block (cse keeps object canonical for later stores)"
 }

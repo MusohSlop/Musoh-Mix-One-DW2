@@ -15,6 +15,7 @@
   "0x2457f0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 4
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g7b: sheet size held in a float local (as init_ef_sibuki) orders the f13 copy before a3"
 }

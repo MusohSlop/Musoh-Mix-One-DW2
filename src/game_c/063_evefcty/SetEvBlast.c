@@ -9,7 +9,7 @@ typedef struct {char pad[16];SheetPacket packet[2];char pad2[128];Vector velocit
 extern int g_bEventNow;
 extern u64 SMOKE1_TEX;
 extern Vector gZeroVector;
-extern void UnlinkList(void),UpdateEvBlast(void),draw_sheet(void);
+extern void UnlinkList(EventBlast*),UpdateEvBlast(void),draw_sheet(void);
 extern Sheet *getList(int);
 extern int rand(void);
 extern void *memcpy(void*,const void*,unsigned);
@@ -17,9 +17,9 @@ extern void set_sheet_obj(Sheet*,Vector*,float,float,u64,unsigned short);
 extern void SHEET_VERTEXsetRGBA(SheetVertices*,int,int,int,int,unsigned short);
 void SetEvBlast(EventBlast *event) {
  int alpha=48,i,j;
- Sheet *sheet; EventBlast *ev2 = event;
+ Sheet *sheet;
  Vector position;
- if(!g_bEventNow){UnlinkList();return;}
+ if(!g_bEventNow){UnlinkList(event);return;}
  sheet=getList(2);
  if(sheet) {
   if(event->mode==1){alpha=64-(event->counter>>2);if(alpha<0)alpha=0;}
@@ -30,7 +30,7 @@ void SetEvBlast(EventBlast *event) {
   for(i=0;i<2;i++){SheetVertices *vertices=&sheet->packet[i].vertices;for(j=0;j<4;j++)SHEET_VERTEXsetRGBA(vertices,j,166,153,134,(unsigned short)alpha);}
   sheet->frame=rand()%32;sheet->subframe=0;sheet->width=32;sheet->x=0;sheet->y=0;sheet->limit=32;sheet->height=32;
   ee_copy16(&sheet->velocity,&gZeroVector);
-  sheet->mode=ev2->mode;
+  sheet->mode=event->mode;
   sheet->update=UpdateEvBlast;sheet->draw=draw_sheet;
   event->counter++;
  }

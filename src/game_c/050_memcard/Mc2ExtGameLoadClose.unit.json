@@ -15,7 +15,7 @@
   "0x2894c8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 32,
- "note": "wave5/g7: register-only s2/s3 swap: original gives result s2 and the %hi(Mc2Data) pseudo s3 (global-alloc priority); decl order, loop/assignment forms, inline variants, profile matrix and a 10-min permuter run (best = do{}while(0)/temp fakes) do not swap them"
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g7b: each case returns result (extra uses raise its global-alloc priority over the %hi(Mc2Data) pseudo: s2/s3 as original)"
 }

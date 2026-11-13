@@ -25,7 +25,7 @@ int Mc2ExtGameLoadOpen(int step)
         } else {
             Mc2Data.state++;
         }
-        break;
+        return result;
     case 1:
         if (SyncMemoryCard() == 1) {
             if (PlainResult() < 0 && Mc2Data.retries < 2) {
@@ -42,7 +42,7 @@ int Mc2ExtGameLoadOpen(int step)
                 }
             }
         }
-        break;
+        return result;
     case 2:
         break;
     }

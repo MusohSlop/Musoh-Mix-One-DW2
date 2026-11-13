@@ -4,12 +4,13 @@
 void effect_hit_light(const Vector *position, Vector *direction)
 {
     Sheet *sheet;
+    float size = 120.0f;
     unsigned int i;
     SheetPacket *packet;
 
     sheet = getList(2);
     if (sheet) {
-        set_sheet_obj(sheet, position, 120.0f, 120.0f, HIT_TEX, 80);
+        set_sheet_obj(sheet, position, size, size, HIT_TEX, 80);
         sheet->state[5] = 0;
         for (i = 0, packet = sheet->packet; i < 2; i++, packet++) {
             if (packet->body.texture) {
