@@ -5,7 +5,7 @@ int ncmd_prechk(void)
     int i;
 
     cmd_sem_init();
-    if (PollSema(ncmd_semid) != ncmd_semid)
+    if (ncmd_semid != PollSema(ncmd_semid))
         return 0;
     ReferThreadStatus(my_thid, &my_th_info);
     if (sceCdSync(1)) {
