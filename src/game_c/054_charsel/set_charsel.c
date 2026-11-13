@@ -106,7 +106,7 @@ void set_charsel(void)
  if(CI(0x7abc)==0){for(k=5,p0=pk+0xb80;k>=0;k--,p0+=0x50){U64(p0,0x38)=0x100000000ULL;U64(p0,0x28)=0x100000000ULL;U64(p0,0x18)=0x100000000ULL;U64(p0,0x8)=0x100000000ULL;}return;}
  KWindowPutType(2);g_kWindowCol(15,15);
  g_set_font_moji(CB(0x3830),D_003bc1c8,0x12a,0x122,0x2c,0x16,1);
- if(maindata.stage!=6)stage=maindata.scenario;else stage=ssel_buff->current;
+ if(maindata.stage==6)stage=ssel_buff->current;else stage=maindata.scenario;
  if(chara==15&&CI(0x7ac0)==1)g_set_font_moji(CB(0x3830),g_stage_name(0,stage,16,0),0xc6,0x11e,0x60,0x1c,1);
  else g_set_font_moji(CB(0x3830),g_stage_name(0,stage,chara,0),0xc6,0x11e,0x60,0x1c,1);
  g_set_font_moji(CB(0x3830),g_stage_name(1,stage,chara,0),0x166,0x11e,0x60,0x1c,1);
@@ -117,7 +117,7 @@ void set_charsel(void)
   set_ps_cursor(p0,k);
   t=CI(0x7ab8)*16%448;
   t=t>223?479-t:t+32;
-  c64=(t<<8)|((t<<16)|0x20)|0x180000000ULL;
+  c64=(u64)0x20|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
   U64(p0,0x8)=c64;U64(p0,0x38)=c64;U64(p0,0x28)=c64;U64(p0,0x18)=c64;
  }
 }
