@@ -91,11 +91,10 @@ void set_motion_effect_horse(HorseInfo *h)
         }
         }
     } else if (h->motion->flags & 0x100) {
-        frame = fptosi(h->frame);
-        if (frame == 1) se = 61;
-        else {
-            se = -1;
-            if (frame == 21) se = 62;
+        switch (fptosi(h->frame)) {
+        case 21: se = 62; break;
+        default: se = -1; break;
+        case 1: se = 61; break;
         }
     } else {
         if (h->current == 3) {
