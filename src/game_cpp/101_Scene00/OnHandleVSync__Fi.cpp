@@ -1,0 +1,51 @@
+typedef unsigned int u32;
+typedef unsigned long long u64;
+struct Vertex { int u, v, pad0, pad1; int color[4]; int x, y, z, w; };
+struct Sprite { u64 tag, regs; Vertex vertex[4]; };
+struct PacketBlock { u32 words[64]; };
+struct GsDBuff { char disp[0x60]; char draw0[0xf0]; char draw1[0xf0]; };
+extern "C" {
+int sceGsSyncPath(int mode, unsigned short timeout);
+int sceGsSwapDBuff(GsDBuff *db, int id);
+void sceGsSetHalfOffset(void *draw, int centerx, int centery, unsigned short half);
+void iFlushCache(int);
+void sceDmaSend(void *channel, void *tag);
+}
+extern Sprite g_sprite;
+extern PacketBlock g_displayList;
+extern GsDBuff g_gsDBuff;
+extern int g_nActiveBuff, g_nFadeIn, g_nFadeOut, g_nFadeStep;
+extern void *g_pDmaVif;
+
+static inline void add_colors(int *a, int *b, int *c, int *d, int step)
+{
+    int i;
+    for (i = 0; i < 3; i++) { a[i] += step; b[i] += step; c[i] += step; d[i] += step; }
+}
+static inline void sub_colors(int *a, int *b, int *c, int *d, int step)
+{
+    int i;
+    for (i = 0; i < 3; i++) { a[i] -= step; b[i] -= step; c[i] -= step; d[i] -= step; }
+}
+
+int OnHandleVSync(int cause)
+{
+    if (cause == 2) {
+        Sprite *sprite;
+
+        sceGsSyncPath(0, 0);
+        sceGsSwapDBuff(&g_gsDBuff, g_nActiveBuff);
+        sprite = &g_sprite;
+        if (g_nFadeIn)
+            add_colors(sprite->vertex[0].color, sprite->vertex[1].color, sprite->vertex[2].color, sprite->vertex[3].color, g_nFadeStep);
+        else if (g_nFadeOut)
+            sub_colors(sprite->vertex[0].color, sprite->vertex[1].color, sprite->vertex[2].color, sprite->vertex[3].color, g_nFadeStep);
+        sceGsSetHalfOffset(g_nActiveBuff ? g_gsDBuff.draw0 : g_gsDBuff.draw1, 2048, 2048,
+                           (int)(*(volatile u64 *)0x12001000 >> 13) & 1);
+        g_nActiveBuff ^= 1;
+        iFlushCache(0);
+        sceGsSyncPath(0, 0);
+        sceDmaSend(g_pDmaVif, &g_displayList);
+    }
+    return -1;
+}
