@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -15,7 +18,7 @@
   "0x2e0aa8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 114,
- "note": "wave6/big7f: clean rewrite as C with mangled names (DMA words, g++ 2.9 vtable calls, switch order 55,56,58,60,59,61). Remaining: camera floats go lwc1+mfc1 in the original (ours lw); loop start i=6 not constant-folded in the original (sll/subu from a register)."
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big7g: MATCH as C++ (CFixModelObj virtual calls, include/131_StageRender.h). Loop start held in a variable set before the switch (loop.c then takes the biv start from a register: sll/subu); camera floats as locals, far read first, stored as bit patterns (lwc1/mfc1)."
 }

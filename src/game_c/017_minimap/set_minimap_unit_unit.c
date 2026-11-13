@@ -44,6 +44,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     short c[4];
     MiniIVector f;
     MiniVector w;
+    MiniVector tri[3];
     MiniMatrix m;
     float ks[2];
     float *md;
@@ -58,12 +59,10 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     ks[1] = md[1] / 10000.0f;
     if (player_buff.visible) {
         for (k = 0; k < 2; k++) {
-            MiniVector tri[3];
-
             o = 0.0f;
             if (k == 0)
                 o = 3.0f;
-            q = player_buff.packet + k * 0x60 + MM_BUFFER * 0xc0 + 32;
+            q = player_buff.packet + MM_BUFFER * 0xc0 + k * 0x60 + 32;
             tri[0].v[0] = 0.0f;
             tri[0].v[1] = -(o + 3.0f);
             tri[0].v[2] = 0.0f;

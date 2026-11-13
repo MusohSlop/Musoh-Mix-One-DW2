@@ -28,7 +28,7 @@ void set_minimap_group_focus(float *pos, float *scale)
         for (i = 0; i < 8; i++) {
             for (k = 0; k < 3; k++) {
                 if (fb->active) {
-                    md = map[mm->size];
+                    md = (float *)((mm->size << 4) + (int)map);
                     c.v[0] = pos[0] + fb->x * md[0] / 80000.0f;
                     c.v[1] = pos[1] + (80000.0f - fb->z) * md[1] / 80000.0f;
                     t = fb->timer;

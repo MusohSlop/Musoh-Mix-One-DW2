@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -15,7 +18,7 @@
   "0x2e0788"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 428,
- "note": "wave6/big7f: clean rewrite as C with mangled names (same DMA/vtable helpers as RenderObject). Remaining: packet pointer register (t0 in the original), loop shape of the no-light objects, camera floats."
+ "state": "exact",
+ "score": 0,
+ "note": "wave6/big7g: MATCH as C++ (real CFixModelObj virtual calls from include/131_StageRender.h, loop-local object, chunked branch first, SR_MODEL statement macro keeps the per-store increments). Camera floats as locals, far read first, stored as bit patterns (lwc1/mfc1)."
 }
