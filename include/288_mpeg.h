@@ -174,7 +174,8 @@ typedef void (*_MCFunc)(_MCArg *a);
 typedef struct {
     u_char *buf;        /* 0x000 */
     u_long128 *dct;     /* 0x004 IPU DMA source */
-    int pad08[8];
+    u_int ref0[4];      /* 0x008 to-SPR DMA source addresses of the reference blocks */
+    u_int ref1[4];      /* 0x018 */
     _MCFunc mc0[4];     /* 0x028 */
     _MCFunc mc1[4];     /* 0x038 */
     _MCArg arg0[4];     /* 0x048 */
@@ -182,7 +183,7 @@ typedef struct {
     u_long128 *dst;     /* 0x128 */
     int nmc;            /* 0x12c */
     int intra;          /* 0x130 */
-    int pad134;
+    int skipFwd;        /* 0x134 set by _motionComp0 (MBAinc == 1 && motion_forward) */
     int hasMC;          /* 0x138 */
     int isSkipped;      /* 0x13c */
 } _MbContEntry;         /* 0x140 */

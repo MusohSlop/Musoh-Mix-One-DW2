@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/291_mpc/_motionComp0.bindings.json",
+ "functions": [
+  "0x310970"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 2,
+ "blocker": "loop-invariant hoist order: li t7,3 (id constant) placed before the 0x0fffffff mask instead of after"
+}
