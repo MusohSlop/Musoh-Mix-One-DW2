@@ -46,13 +46,13 @@ void set_minimap_unit_map(float *pos, float angle)
     v[0].v[0] = pos[0];
     v[0].v[1] = pos[1];
     v[0].v[2] = 0;
-    v[0].v[3] = one.f;
+    v[0].v[3] = 1.0f;
     ee_vu0_sincos(v[0].v[2], &s, &co);
     md = mini_map_data[mm_data.size];
     v[2].v[0] = pos[0] + s * md[0] * 0.5f * 0.9f;
     v[2].v[1] = pos[1] + co * md[0] * 0.5f * 0.9f * 0.5f;
     v[2].v[2] = v[0].v[2];
-    v[2].v[3] = one.f;
+    v[2].v[3] = 1.0f;
     q = base + 32;
     for (i = 0; i < 32;) {
         v[1] = v[2];
