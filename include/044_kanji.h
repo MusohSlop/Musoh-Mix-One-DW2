@@ -59,10 +59,15 @@ extern KanjiContext kc;
 /* Sprite packet returned by KspbufSelect: GIF tag + 4 vertices of 3 dwords. */
 typedef struct SpVertex {
     u64 word0;
-    int pos : 16;               /* low half of the second dword */
-    int pos_hi : 16;
-    int pos_pad;
-    u64 color;
+    union {
+        u64 reg;                /* vertex[0]: PRIM-style word */
+        struct {
+            unsigned int x : 16; /* XYZ2 x (12.4 fixed point) */
+            unsigned int y : 16; /* XYZ2 y */
+            int pad;
+        } pos;
+    } w1;
+    u64 color;                  /* RGBAQ, alpha in bits 24-31 */
 } SpVertex;
 typedef struct SpPacket {
     unsigned char tag[0x20];
