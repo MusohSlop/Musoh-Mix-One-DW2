@@ -68,10 +68,10 @@ void GDISP_DrawEnemy(void)
     info = &tex[9];
     sprite = &packet->sprites[9];
     for (i = 0; i < 8; i++, info++, sprite++, level += 100) {
-        if (GdEnCorpsMorale < level)
-            sprite->x1 = sprite->x0;
-        else
+        if (GdEnCorpsMorale >= level)
             sprite->x1 = sprite->x0 + (info->width << 4);
+        else
+            sprite->x1 = sprite->x0;
     }
     x = (gScreenX + ((GdEnCorpsMorale % 100) << 6) / 100 + 154) << 4;
     *(unsigned short *)&packet->gage[0xd0] = x;
