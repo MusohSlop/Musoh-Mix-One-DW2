@@ -9,7 +9,8 @@
   "--language",
   "c++",
   "--flag=-fno-exceptions",
-  "--flag=-fno-strict-aliasing"
+  "--flag=-fno-strict-aliasing",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -20,6 +21,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 414,
+ "score": 305,
  "blocker": "rewritten with real layouts (include/166_CoreShader.h); remaining: outer plane loop invariants, register allocation"
 }
