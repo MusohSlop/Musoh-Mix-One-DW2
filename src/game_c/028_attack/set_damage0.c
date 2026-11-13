@@ -1,6 +1,14 @@
 /* set_damage0: apply one attack hit of unit u on unit v (damage, reaction motion, knock-back).
    wave6/big5d: first draft from m2c, layouts from kill_unit (026) and the 028 Motion block. */
 #include "ee_macros.h"
+#define WRAP_ANGLE(result, value)              \
+    if ((value) > 3.1415927f)                  \
+        result = (value) - 6.2831855f;         \
+    else {                                     \
+        result = (value);                      \
+        if (result <= -3.1415927f)             \
+            result += 6.2831855f;              \
+    }
 typedef struct DmgAnim { unsigned int flags; int pad[3]; } DmgAnim;
 typedef struct DmgClip { int pad; unsigned int length; } DmgClip;
 typedef struct DmgMotion {
@@ -125,9 +133,9 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         if (um->kind != 136 && !(atk->flags & 0x8008) && v->maxhp) {
             int pct = v->hp * 100 / v->maxhp;
             int sp;
-            sp = d.damage;
-            if (pct < 30) sp *= 4;
-            else if (pct < 60) sp *= 2;
+            if (pct < 30) sp = d.damage * 4;
+            else if (pct < 60) sp = d.damage * 2;
+            else sp = d.damage;
             IncreaseSpecialPower(v, sp);
             IncreaseSpecialPower(u, d.damage / 8);
         }
@@ -235,16 +243,13 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         }
     }
     if (!(atk->flags & 0x4000) && !(vm->anims[anim].flags & 0x40020)) {
-        a = vm->angle - angle;
-        if (a > 3.1415927f) a -= 6.2831855f;
-        else if (a <= -3.1415927f) a += 6.2831855f;
-        if (ee_fabs_mask(a) < 1.5707964f) {
-            vm->knockdir = angle;
+        float t = vm->angle - angle;
+        WRAP_ANGLE(a, t);
+        if (ee_fabs_mask(a) >= 1.5707964f) {
+            t = angle + 3.1415927f;
+            WRAP_ANGLE(vm->knockdir, t);
         } else {
-            a = angle + 3.1415927f;
-            if (a > 3.1415927f) a -= 6.2831855f;
-            else if (a <= -3.1415927f) a += 6.2831855f;
-            vm->knockdir = a;
+            vm->knockdir = angle;
         }
         vm->knock = 10.0f;
     } else {
@@ -253,9 +258,8 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
     }
     if (!dead && !(atk->flags & 0xc000)) {
         float dist;
-        a = angle - um->angle;
-        if (a > 3.1415927f) a -= 6.2831855f;
-        else if (a <= -3.1415927f) a += 6.2831855f;
+        float t = angle - um->angle;
+        WRAP_ANGLE(a, t);
         dist = ee_vu0_dist2d(vm->pos, um->pos);
         if (dist < um->nearest && a >= -0.7853982f && a <= 0.7853982f) {
             um->nearestdir = angle;
