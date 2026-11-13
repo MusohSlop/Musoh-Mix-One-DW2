@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 52,
- "note": "wave6/big7b first draft: inline copies of CheckMobjEventFlag, GetFreeFrag*Table, InitFragment, SetFragment (for loop: reversed to 15..0 as in the original). Blockers: owned .rodata layout (the {20,20,20,1} initializer at 0x3aee40 is a constant-pool entry shared with SetFragment, emitted before FragmentCont's jump table, so one .rodata binding cannot place both it and the jump table at 0x3aee70); cobj load a2 vs a1; offset-pointer copy (move s7,s6); spill slot order"
+ "score": 16,
+ "note": "wave6/big7b: inline copies of CheckMobjEventFlag, GetFreeFrag*Table, InitFragment, SetFragment (for loop over pos[i]: reversed 15..0 and giv copy as in the original); cobj local per case. Remaining: (1) owned .rodata layout: the {20,20,20,1} initializer at 0x3aee40 is a constant-pool entry shared with SetFragment and emitted before FragmentCont's jump table, so one .rodata section binding cannot place it and BobjCont's jump table (0x3aee70) together; needs a multi-function unit (FragmentCont..BobjCont) or a per-symbol binding; (2) spill-slot order (sp+32/36/40: pot stride, base, box stride in the original)"
 }

@@ -26,7 +26,7 @@ static __inline__ void mobcon_set_fragment(FragEntry *frag, int count, MobjVecto
                 SetTableState(frag->table, index);
                 gobj->gap18[2] = 128;
                 gobj->attr &= ~0x20000U;
-                ee_vadd_xyzw(gobj->pos, *pos, base);
+                ee_vadd_xyzw(gobj->pos, pos[i], base);
                 ee_copy16(gobj->rot, rot);
                 ee_copy16(gobj->min, base);
                 ee_copy16(gobj->max, base);
@@ -34,7 +34,6 @@ static __inline__ void mobcon_set_fragment(FragEntry *frag, int count, MobjVecto
                 ee_vsub_xyzw(gobj->min, gobj->min, bounds);
                 ResetGobjPos(gobj);
             }
-            pos++;
             frag += stride;
         }
     }
@@ -43,6 +42,7 @@ static __inline__ void mobcon_set_fragment(FragEntry *frag, int count, MobjVecto
 void BobjCont(void)
 {
     Bobj *bobj;
+    Cobj *cobj;
     Gobj *gobj;
     int index;
 
@@ -50,14 +50,16 @@ void BobjCont(void)
         switch (bobj->flag) {
         case 0:
             if (mobcon_check_event_flag(bobj->type)) {
-                gobj = bobj->cobj->gobj;
-                bobj->cobj->flags |= 1;
+                cobj = bobj->cobj;
+                gobj = cobj->gobj;
+                cobj->flags |= 1;
                 gobj->attr &= ~0x20000;
                 bobj->flag = 1;
             }
             break;
         case 2:
-            gobj = bobj->cobj->gobj;
+            cobj = bobj->cobj;
+            gobj = cobj->gobj;
             gobj->attr |= 0x20000;
             switch (bobj->kind) {
             case 0:
@@ -87,8 +89,9 @@ void BobjCont(void)
             break;
         case 3:
             if (bobj->count++ >= 31) {
+                cobj = bobj->cobj;
                 bobj->flag = 4;
-                bobj->cobj->flags &= ~1;
+                cobj->flags &= ~1;
             }
             break;
         case 4:
