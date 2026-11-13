@@ -15,7 +15,6 @@
   "0x3069a8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 8,
- "blocker": "original re-reads count after the test (matches with volatile count; no async writer shown)"
+ "state": "exact",
+ "score": 0
 }

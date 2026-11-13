@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 6,
- "blocker": "store order of count/write (Sony vobuf.h volatile fields; no async writer shown, so not used)"
+ "score": 4,
+ "blocker": "2 reordered instructions (short-loop NOP block needs as 991111a; volatile write/count already applied)"
 }

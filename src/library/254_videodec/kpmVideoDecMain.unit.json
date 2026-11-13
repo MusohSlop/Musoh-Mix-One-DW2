@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 10,
+ "score": 2,
  "blocker": "busy-wait re-reads pPlayMovWork->voBuf.count every iteration (volatile field; no async writer shown)"
 }

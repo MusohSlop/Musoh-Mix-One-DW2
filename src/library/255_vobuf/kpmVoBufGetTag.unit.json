@@ -15,7 +15,6 @@
   "0x306940"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "load order write/count (matches with volatile count+write; no async writer shown)"
+ "state": "exact",
+ "score": 0
 }

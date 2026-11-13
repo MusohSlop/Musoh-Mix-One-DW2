@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.10-ee-001003-1"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,6 @@
   "0x306848"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "store order/delay slot of count/write (volatile-field signature, no async writer shown)"
+ "state": "exact",
+ "score": 0
 }
