@@ -10,11 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/131_StageRender/RenderObject__2SRPUi.bindings.json",
  "functions": [
   "0x2e0aa8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 664
+ "score": 114,
+ "note": "wave6/big7f: clean rewrite as C with mangled names (DMA words, g++ 2.9 vtable calls, switch order 55,56,58,60,59,61). Remaining: camera floats go lwc1+mfc1 in the original (ours lw); loop start i=6 not constant-folded in the original (sll/subu from a register)."
 }

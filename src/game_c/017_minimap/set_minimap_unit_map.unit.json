@@ -3,20 +3,19 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721-divnop",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/017_minimap/set_minimap_unit_map.bindings.json",
  "functions": [
   "0x223428"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 3841,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts",
- "note": "wave6/big7b: 2.9-ee-990721-divnop with native /."
+ "score": 696,
+ "note": "wave6/big7f: clean rewrite (shortloop; VU0 sincos fan/strip, ee_copy16 vertex copies, q word from float bits through *(u_int*)&). Remaining: multiply order in the fan loop, hoisted &player_buff in the strip-uv loop, register allocation."
 }

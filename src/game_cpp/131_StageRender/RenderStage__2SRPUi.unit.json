@@ -10,11 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/131_StageRender/RenderStage__2SRPUi.bindings.json",
  "functions": [
   "0x2e0788"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 759
+ "score": 428,
+ "note": "wave6/big7f: clean rewrite as C with mangled names (same DMA/vtable helpers as RenderObject). Remaining: packet pointer register (t0 in the original), loop shape of the no-light objects, camera floats."
 }

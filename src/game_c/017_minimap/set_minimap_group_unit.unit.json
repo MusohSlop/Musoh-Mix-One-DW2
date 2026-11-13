@@ -3,20 +3,19 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721-divnop",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/017_minimap/set_minimap_group_unit.bindings.json",
  "functions": [
   "0x222ba8"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 2344,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts",
- "note": "wave6/big7b: 2.9-ee-990721-divnop with native /."
+ "score": 952,
+ "note": "wave6/big7f: clean rewrite (shortloop; ee_unit_matrix + ee_vu0_rot_matrix_z; MiniGroupInfo from access offsets; map scale held in locals). Remaining: arrow vertex schedule, original hoists 0xffff/colour constants (sq spills around FTOI4), uv load grouping."
 }
