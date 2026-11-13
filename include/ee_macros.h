@@ -702,6 +702,19 @@ static __inline__ void ee_vu0_apply_matrix_trans(void *out, const void *m, const
         : : "r"(out), "r"(m), "r"(n) : "memory");
 }
 
+/* EE_COPY_MATRIX3_VF0ROW(dst, src) (statement macro): copy rows 0-2 of a 4x4 float matrix and set
+   row 3 to VF0 = (0,0,0,1), as one block in the style of sceVu0CopyMatrix (lq/sq through fixed
+   a2,a3,t0,t1 in the asm text).
+   Models: lq $6,0(src) ; lq $7,16(src) ; lq $8,32(src) ; qmfc2 $9,$vf0 ;
+           sq $6,0(dst) ; sq $7,16(dst) ; sq $8,32(dst) ; sq $9,48(dst)
+   Evidence: 1 occurrence (init_env_packet 0x2273fc; dst = sp, src = s0); the fixed $6-$9 and the
+   argument setup staying after the stores show a single volatile asm block.
+   Proved by: init_env_packet. */
+#define EE_COPY_MATRIX3_VF0ROW(dst, src) \
+    __asm__ volatile("lq $6, 0(%1)\n\tlq $7, 16(%1)\n\tlq $8, 32(%1)\n\tqmfc2 $9, $vf0\n\t" \
+        "sq $6, 0(%0)\n\tsq $7, 16(%0)\n\tsq $8, 32(%0)\n\tsq $9, 48(%0)" \
+        : : "r"(dst), "r"(src) : "$6", "$7", "$8", "$9", "memory")
+
 /* ee_vu0_store_vumem_viadd (PROVISIONAL: no byte-identical user yet; requested by wave-6 big5d):
    the ee_vu0_store_vumem sequence with `viadd vi1,vi0,vi1` and two vnops in place of the
    second three-vnop run.
@@ -1236,6 +1249,7 @@ void ee_probe_vu0_fbrst_reset(void) { EE_VU0_FBRST_RESET(); }
 void ee_probe_vu0_init_regs(void) { float a[4], b[4], c[4], d[12], e[4], f[4], g[4], h[4]; EE_VU0_INIT_REGS(a, b, c, d, e, f, g, h); }
 void ee_probe_vu0_apply_matrix_trans(void *o, const void *m, const void *n) { ee_vu0_apply_matrix_trans(o, m, n); }
 void ee_probe_vu0_store_vumem_viadd(const void *v, float a) { ee_vu0_store_vumem_viadd(v, a); }
+void ee_probe_copy_matrix3_vf0row(void *d, const void *s) { EE_COPY_MATRIX3_VF0ROW(d, s); }
 void ee_probe_vu1_fbrst_reset(void) { unsigned int r = 0; EE_VU1_FBRST_RESET(r); }
 unsigned int ee_probe_mfc0_status(void) { unsigned int s; EE_MFC0_STATUS(s); return s; }
 void ee_probe_vcallmsr_vi27(void) { EE_VCALLMSR_VI27(); }

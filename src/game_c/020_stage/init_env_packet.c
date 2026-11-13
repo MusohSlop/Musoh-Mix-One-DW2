@@ -32,14 +32,7 @@ void init_env_packet(void *env, StageMatrix matrix, int mode, int light)
 
     if (matrix) {
         sceVu0CopyMatrix(packet->world, matrix);
-        ((StageQuad *)inverse)[0] = ((StageQuad *)matrix)[0];
-        ((StageQuad *)inverse)[1] = ((StageQuad *)matrix)[1];
-        ((StageQuad *)inverse)[2] = ((StageQuad *)matrix)[2];
-        {
-            StageQuad row;
-            EE_QMFC2_VF(row, 0);
-            ((StageQuad *)inverse)[3] = row;
-        }
+        EE_COPY_MATRIX3_VF0ROW(inverse, matrix);
         sceVu0InversMatrix(inverse, inverse);
     } else {
         ee_unit_matrix(packet->world);
