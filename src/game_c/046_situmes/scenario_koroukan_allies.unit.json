@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/046_situmes/scenario_koroukan_allies.bindings.json",
+ "functions": [
+  "0x267e98"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 234,
+ "blocker": "first draft from asm: flag[7]/flag[8] blocks need the original's shared flag=1 tails (cross-jump), block-local pointer regalloc; size 4344 vs 4336"
+}
