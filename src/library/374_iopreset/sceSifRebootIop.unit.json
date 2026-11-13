@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 43,
- "blocker": "strlen prologue: original tests *arg through the copied pointer (lb v0,0(a0)) and forms the length check as p-(arg-11); ours tests via s0 and (p-arg)+11"
+ "score": 29,
+ "blocker": "length check matches as p + 11 - arg (combine 3->2 split into addiu -11/subu); remaining: first strlen test loads through the saved copy (cse canonical = longer-lived reg) and the copy loops allocate q to v1 instead of a0"
 }
