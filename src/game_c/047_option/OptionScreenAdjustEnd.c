@@ -7,9 +7,9 @@ typedef struct {Command main,sub[7];} Row;
 typedef struct {Command title;Row rows[8];} Menu;
 extern Menu ost[8];
 typedef struct {char pad[12];int x0,y0;char tail[24];} Image;extern Image oid[96];
-extern int wait_vsync(void);extern void kSndWrapFlush(int);extern volatile int g_bSoftReset;
+extern int wait_vsync(void);extern void kSndWrapFlush(int);extern int g_bSoftReset;
 extern void KPutsPlconClear(int),KPutsSeatFlagChg(int,int),OptionAdviceOnOff(int,int,int),OCommandMsgSetAnime(int,int,int,int,int,int,int),OptionSetAnimeCommandFade(int,int,int,int),OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),KPutsVifTrans(void);
-static inline int Abort(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)return 0;return 1;}
+static inline int Abort(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)goto z;return 1;z:return 0;}
 static inline Command *GetCommand(Menu *menu,int row){return &menu->rows[row].main;}
 void OptionScreenAdjustEnd(int frame){
  int i,first;Command *command;List *list;

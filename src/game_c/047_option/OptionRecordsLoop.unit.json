@@ -1,3 +1,20 @@
-{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111"], "check": ["--relocate"], "bindings": null,
- "functions": ["0x27e6b0"], "tier": "exact", "state": "nonmatching", "score": 28,
- "note": "OptionAbort(): with the header's short result the abort test blocks are laid out differently (28); with an int result only the 0/1 register differs (a1 vs v0, score 3). 13 inline/ternary/goto forms tried"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x27e6b0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

@@ -16,8 +16,12 @@ extern int OptionCommandChenger(int),OptionMainInput(int);
 extern void OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),InpYNVifTrans(int),KPutsVifTrans(void),kSndWrapFlush(int);
 static __inline__ int Abort(void)
 {
-    if (g_bSoftReset) { ocp->abort=1; return 1; }
-    if (ocp->abort) return 1;
+    if (g_bSoftReset)
+        ocp->abort = 1;
+    else if (!ocp->abort)
+        goto z;
+    return 1;
+z:
     return 0;
 }
 int OptionLoop(void)

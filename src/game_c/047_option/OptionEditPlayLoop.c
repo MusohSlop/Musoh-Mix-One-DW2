@@ -12,9 +12,9 @@ typedef struct {char prefix[0x1e1c];int unlocked,opening;char gap[16];int edit[2
 extern Status gstatus;
 extern int oe_scsel_max[12],oped_char2modelno[28],wait_vsync(void);
 extern void kSndWrapFlush(int);
-extern volatile int g_bSoftReset;
+extern int g_bSoftReset;
 extern void OptionCsr1Put(int,int),OptionCsr23Put(int,int),OptionAdviceOnOff(int,int,int),OptionSetAnimeCommandFade(int,int,int,int),OCommandMsgSetAnime(int,int,int,int,int,int,int),OptionOpEdInitAnime(int,int,unsigned int,int),OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),KPutsVifTrans(void),OCommandMsgOnOff(int,int,int,int,int),OptionOpEdCommonPut(int);
-static inline int Abort(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)return 0;return 1;}
+static inline int Abort(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)goto z;return 1;z:return 0;}
 static inline Command *GetCommand(Menu *menu,int row){return &menu->rows[row].main;}
 static inline void Enable(int id,int enabled){if(id>=173)return;if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}ocp->list[id].flags=enabled;}
 static inline Packet *GetPacket(int frame,int packet){return (Packet *)((char *)ocp+(frame*0x1a820+0x140))+packet;}

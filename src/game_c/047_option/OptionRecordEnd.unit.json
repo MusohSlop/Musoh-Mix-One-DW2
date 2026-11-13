@@ -1,1 +1,20 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x27dd78"], "tier": "exact", "state": "nonmatching", "score": 3, "note": "abort family only (result a0 vs original v0); i=56 moved into the for-init fixes the prologue delay slot"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x27dd78"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}

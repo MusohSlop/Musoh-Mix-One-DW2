@@ -6,7 +6,7 @@ extern struct {char pad[256];unsigned int key[32];} gstatus;
 extern int cote_key_conv[8],g_bSoftReset;
 extern int wait_vsync(void),Kajyuu(int,int,int,int),kSndWrapFlush(int);
 extern void OCameraInit(void),OptionAdviceOnOff(int,int,int),OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),OModelPut(void),KPutsVifTrans(void);
-static __inline__ int Abort405(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)return 0;return 1;}
+static __inline__ int Abort405(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)goto z;return 1;z:return 0;}
 static __inline__ int Key405(unsigned int key){int n=0;switch(key){case 0x8000:n=4;break;case 0x400:n=1;break;case 0x800:n=2;break;case 0x2000:n=6;break;case 0x4000:n=5;break;case 0x1000:n=3;break;case 0x40000:n=7;break;case 0x80000:n=8;break;}return n;}
 static __inline__ unsigned int Max406(unsigned int a,unsigned int b){if(a>b)return a;return b;}
 void OptionEditInit(int frame){
