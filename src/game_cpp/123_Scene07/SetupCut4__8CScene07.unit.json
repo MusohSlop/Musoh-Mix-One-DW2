@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 550
+ "score": 63,
+ "blocker": "sched: horse secondary.Assign data store sinks to the AttachHorse delay slot (orig right after m->data load)"
 }
