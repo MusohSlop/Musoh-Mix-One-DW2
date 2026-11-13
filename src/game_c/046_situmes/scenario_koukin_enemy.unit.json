@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 411,
- "note": "wave3/c1: base[i].f -> (base + i)->f form lowers score"
+ "score": 12,
+ "note": "wave3/c1: base[i].f -> (base + i)->f form lowers score",
+ "blocker": "flag5 alert loop: constant 1 and loop counter get v1/a0 swapped"
 }
