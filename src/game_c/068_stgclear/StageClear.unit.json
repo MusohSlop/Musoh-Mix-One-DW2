@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 864,
- "blocker": "first draft: state-machine layout, rodata string/table binding unverified"
+ "score": 662,
+ "blocker": "draw switch now a macro (inline was emitted out of line); remaining: msg ternary layout, pad_data re-read, stgclear3_set arg, regalloc"
 }

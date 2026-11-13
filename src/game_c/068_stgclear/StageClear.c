@@ -30,27 +30,13 @@ extern void ClearDispUnitAll(void), free(void *), g_exit_font_moji(void *, int);
 
 #define BUF (*(int *)0x70003ffc)
 
-static __inline__ void stgclear_draw(int mode)
-{
-    switch (mode) {
-    case 0:
-        stgclear0_set(1);
-        stgclear0_draw();
-        break;
-    case 1:
-        stgclear1_set(0);
-        stgclear1_draw();
-        break;
-    case 2:
-        stgclear2_set(0);
-        stgclear2_draw();
-        break;
-    case 3:
-        stgclear3_set(0);
-        stgclear3_draw();
-        break;
+#define stgclear_draw(m) \
+    switch (m) { \
+    case 0: stgclear0_set(1); stgclear0_draw(); break; \
+    case 1: stgclear1_set(0); stgclear1_draw(); break; \
+    case 2: stgclear2_set(0); stgclear2_draw(); break; \
+    case 3: stgclear3_set(0); stgclear3_draw(); break; \
     }
-}
 
 int StageClear(int mode)
 {
