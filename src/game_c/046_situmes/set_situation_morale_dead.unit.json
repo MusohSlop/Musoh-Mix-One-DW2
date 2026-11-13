@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 85,
- "blocker": "regalloc: name gets s0 (reuses dead enemy reg) where original uses s4; group->side reload scheduled differently"
+ "score": 5,
+ "blocker": "tail: army*656 must be computed before side*7872 (v0/v1 swap) and beq operand order; pointer form (maindata.army[s] + a) fixed the rest"
 }

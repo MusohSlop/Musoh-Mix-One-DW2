@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 387,
- "blocker": "first draft: loop reversed/givs reduced in ours (orig keeps i, recomputes i*16 uv offsets); Blk_num++ placement"
+ "score": 269,
+ "blocker": "loop structure fixed (uv[4][2] with i*2 / i*2+1 index keeps i; break-in-middle form); remaining: pointer regalloc (xyz/top/uv/rgb) and tail zero-quad register reuse, size 984 vs 988"
 }

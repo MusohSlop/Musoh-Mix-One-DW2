@@ -21,7 +21,7 @@ typedef struct CellVertex {
 typedef struct StageTexInfo {
     int id, pad4;
     u64 tex0;
-    float uv[2][4];
+    float uv[4][2];
 } StageTexInfo;
 
 extern PacketInfo Pinf;
@@ -67,8 +67,8 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
     int i;
 
     if (!Blk_num) {
-        Pinf.b = 1;
         Pinf.start = sceVif1PkReserve(packet, 12);
+        Pinf.b = 1;
     }
     head = stage_base_head(packet, 4);
     q = (unsigned int *)sceVif1PkReserve(packet, 48);
@@ -86,7 +86,7 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
     Blk_num++;
     head[3].l[0] = tex->tex0;
     head[4].l[0] = Stg_tex0_buff[tex->id];
-    for (i = 0; i < 2; i++) {
+    for (i = 0; ; ) {
         xyz[0] = x;
         xyz[2] = z;
         xyz[1] = v0->h;
@@ -95,8 +95,8 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
         top[1] = v0->y;
         top[2] = v0->z;
         top += 3;
-        uv[0] = tex->uv[i][0];
-        uv[1] = tex->uv[i][1];
+        uv[0] = tex->uv[i * 2][0];
+        uv[1] = tex->uv[i * 2][1];
         uv += 2;
         rgb[0] = v0->r;
         rgb[1] = v0->g;
@@ -111,14 +111,16 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
         top[1] = v1->y;
         top[2] = v1->z;
         top += 3;
-        uv[0] = tex->uv[i][2];
-        uv[1] = tex->uv[i][3];
+        uv[0] = tex->uv[i * 2 + 1][0];
+        uv[1] = tex->uv[i * 2 + 1][1];
         uv += 2;
         rgb[0] = v1->r;
         rgb[1] = v1->g;
         rgb[2] = v1->b;
         rgb += 3;
         v1++;
+        if (++i >= 2)
+            break;
         x += 500.0f;
     }
     if ((unsigned int)(Pinf.b + 21) > 262) {

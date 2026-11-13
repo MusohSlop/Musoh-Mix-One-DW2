@@ -1,0 +1,164 @@
+#include "046_situmes.h"
+
+/* Unit fields not yet named in SituUnit (byte offsets). */
+#define UNIT_U8(u, o) (((unsigned char *)(u))[o])
+#define UNIT_S8(u, o) (((signed char *)(u))[o])
+
+extern void scenario_apear_army(int side, int army, int appear);
+
+void scenario_koroukan_allies(void)
+{
+    int enemies[5] = { 3, 9, 10, 11, 12 };
+    int allies[5] = { 8, 8, 13, 0, 4 };
+    SituGroupInfo *group, *ally, *unit;
+    SituUnit *player;
+    int i, count, target, morale, found;
+
+    if (!algo_buff.flag[6]) {
+        group = &group_info[1][2];
+        situ_push_message(63, 0, 0, group->x, group->z);
+        group += 2;
+        situ_push_message(64, 0, 0, group->x, group->z);
+        algo_buff.flag[6] = 1;
+    }
+    if (!algo_buff.flag[7]) {
+        group = &group_info[1][2];
+        if (check_dead_for_leader(group)) {
+            algo_buff.flag[14] = 1;
+            algo_buff.flag[7] = 1;
+        } else if (check_dead_for_leader_down(group + 6)) {
+            situ_push_message(65, 0, 0, (group + 6 - 255)->x, (group + 6 - 255)->z);
+            algo_buff.flag[7] = 1;
+        }
+    }
+    if (!algo_buff.flag[8]) {
+        if (maindata.map != 3 || check_dead_for_leader(&group_info[1][3])) {
+            algo_buff.flag[8] = 1;
+        } else {
+            player = maindata.player;
+            if (*(unsigned short *)&player->cell_x == 0x20a) {
+                algo_buff.flag[8] = 1;
+            } else if (*(unsigned short *)&player->cell_x == 0x30a
+                       && !(**(unsigned int **)((char *)player + 0x74) & 0x08000000)) {
+                algo_buff.flag[8] = 1;
+                situ_push_message(271, 0, 0, 0, 0);
+            }
+        }
+    }
+    if (!algo_buff.flag[9]) {
+        player = maindata.player;
+        if ((unsigned int)(UNIT_U8(player, 10) - 13) < 9 && UNIT_S8(player, 11) == 17) {
+            algo_buff.flag[9] = 1;
+            situ_push_message(272, 0, 0, 0, 0);
+        }
+    }
+    if (!algo_buff.flag[10]) {
+        found = 1;
+        unit = group_info[0];
+        for (i = 0; i < 255; i++, unit++) {
+            if (unit->hidden)
+                continue;
+            if ((unit->map_x == 4 && unit->map_y == 6) || (unit->map_x == 5 && unit->map_y == 5)) {
+                found = 0;
+                break;
+            }
+        }
+        if (algo_buff.flag[17] || !found) {
+            algo_buff.flag[10] = 1;
+            situ_push_message(254, 1, 200, 0, 0);
+        } else if (maindata.player->kills >= 100) {
+            algo_buff.flag[10] = 1;
+            situ_push_message(66, maindata.map, 0, 0, 0);
+            situ_push_message(67, 0, 0, 0, 0);
+            situ_push_message(273, 0, 0, 18250.0f, 13750.0f);
+            situ_push_message(254, 1, 200, 0, 0);
+        }
+    }
+    if (!algo_buff.flag[11]) {
+        group = &group_info[1][2];
+        if (check_dead_for_leader(group)) {
+            algo_buff.flag[11] = 1;
+        } else {
+            player = maindata.player;
+            if ((unsigned int)(player->cell_x - 5) < 3 && player->cell_y == 7) {
+                algo_buff.flag[11] = 1;
+                scenario_apear_army(1, group->army, 1);
+            } else {
+                found = 0;
+                unit = group_info[0];
+                for (i = 0; i < 255; i++, unit++) {
+                    if (i == maindata.leader)
+                        continue;
+                    if (unit->x >= 28000.0f && unit->x <= 38000.0f && unit->z >= 46000.0f
+                        && unit->z <= 47000.0f) {
+                        found = 1;
+                        break;
+                    }
+                }
+                if (found) {
+                    algo_buff.flag[11] = 1;
+                    situ_push_message(274, 0, 0, 32200.0f, 41400.0f);
+                    situ_push_message(68, 0, 0, 0, 0);
+                    situ_push_message(246, 1, group_info[1][2].army, 0, 0);
+                }
+            }
+        }
+    }
+    if (!algo_buff.flag[12] && algo_buff.flag[0]) {
+        algo_buff.time = maindata.time;
+        count = 0;
+        for (i = 0; i < 5; i++) {
+            if (!check_dead_for_leader(&group_info[1][enemies[i]]))
+                count++;
+        }
+        if (count > 0) {
+            target = rand() % count;
+            count = 0;
+            for (i = 0; i < 5; i++) {
+                group = &group_info[1][enemies[i]];
+                if (check_dead_for_leader(group))
+                    continue;
+                if (count == target) {
+                    situ_push_message(69, group->data->name, 0, 0, 0);
+                    break;
+                }
+                count++;
+            }
+            for (i = 0; i < 5; i++) {
+                group = &group_info[1][enemies[i]];
+                ally = &group_info[0][allies[i]];
+                if (i == 0)
+                    morale = maindata.army[0][ally->army].flag;
+                else
+                    morale = (short)(maindata.army[0][ally->army].flag - 100);
+                if (morale < maindata.army[1][group->army].flag)
+                    situ_push_message(238, group->army, morale, 0, 0);
+                algo_buff.flag[12] = 1;
+            }
+        } else {
+            algo_buff.flag[12] = 1;
+        }
+    }
+    if (!algo_buff.flag[13] && group_info[0][0].map_x == 7 && group_info[0][0].map_y == 10) {
+        algo_buff.flag[13] = 1;
+        situ_push_message(70, 0, 0, 0, 0);
+        situ_push_message(71, 0, 0, 0, 0);
+        situ_push_message(246, 1, group_info[1][0].army, 0, 0);
+        situ_push_message(72, 0, 0, 39500.0f, 72500.0f);
+    }
+    if (!algo_buff.flag[14] && algo_buff.flag[12]) {
+        if (!algo_buff.flag[7]) {
+            algo_buff.flag[14] = 1;
+        } else if (maindata.time >= algo_buff.time + 3600) {
+            algo_buff.flag[14] = 1;
+            situ_push_message(73, 0, 0, 0, 0);
+        }
+    }
+    if (!algo_buff.flag[15] && algo_buff.flag[17]) {
+        algo_buff.flag[15] = 1;
+        if (maindata.map != 18) {
+            situ_push_message(74, 0, 0, 0, 0);
+            situ_push_message(75, maindata.map, 0, 0, 0);
+        }
+    }
+}

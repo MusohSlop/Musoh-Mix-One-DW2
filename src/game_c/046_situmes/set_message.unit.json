@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/046_situmes/set_message.bindings.json",
+ "functions": [
+  "0x264258"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 1264,
+ "blocker": "first draft from asm/m2c: control flow complete; kind/timer regalloc swapped, group_info[1] loops fold the 20400 offset into the symbol, message/save block scheduling; size 3196 vs 3148"
+}

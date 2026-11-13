@@ -15,7 +15,7 @@
   "0x2657f8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 95,
- "blocker": "regalloc shift: side/name/pos/leader one s-reg lower than original (loop pseudos s1/s4 in original)"
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g3c: one id local for the message ids after the first; up-counting rivals loop"
 }

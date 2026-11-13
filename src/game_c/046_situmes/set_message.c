@@ -1,0 +1,223 @@
+#include "046_situmes.h"
+
+/* Fields of situation_data past the queue (not yet named in SituData). */
+#define SITU_TIMER (*(int *)&situation_data.pad3[1])           /* 0x004 */
+#define SITU_LAST (*(int *)&situation_data.tail[0])             /* 0x8f4 */
+#define SITU_NAME ((char *)&situation_data.tail[4])             /* 0x8f8 */
+#define SITU_TEXT ((char *)&situation_data.tail[0x1c])          /* 0x910 */
+
+typedef struct SituText { char text[256]; } SituText;
+typedef struct SituPair { int a, b; } SituPair;
+typedef struct SituSave {
+    SituText text;
+    SituPoint pos;
+    SituPair extra;
+} SituSave;
+
+extern SituSave situ_save_data[4];
+extern unsigned char situ_mes_data[][6];
+extern char *situation_message[];
+extern char *point_name[];
+extern char *chara_name[];
+extern char *name_table[];
+extern int sprintf(char *, const char *, ...);
+extern void change_to_army_morale(int side, int army, int morale);
+extern void scenario_kill_group_3_4(int side);
+extern void scenario_apear_army(int side, int army, int appear);
+extern void scenario_treason(int side, int army);
+extern void scenario_power_up(int side, int army, int kind);
+extern void SetMobjEventFlag(int);
+extern void ResetMobjEventFlag(int);
+extern void scenario_game_clear(void);
+extern void scenario_game_over(void);
+extern void set_situation_minimap(int, SituPoint *);
+extern void start_event(int, SituGroupInfo *, int);
+extern void KPutsStandard(void);
+extern void KWindowMojiSize(int);
+extern void KWindowSetCentering(int);
+extern int KPutsR2L(char *, int);
+extern void KPutsBCol(int, int);
+extern void KPutsSeatCaution(int, int);
+
+static __inline__ void situ_kill_area(SituGroupInfo *group, int area0, int area1)
+{
+    int x0 = area0 >> 4, y0 = area0 & 15, x1 = area1 >> 4, y1 = area1 & 15;
+    int i;
+
+    for (i = 0; i < 255; i++, group++) {
+        if (!group->hidden && group->data->state == 6 && group->map_x >= x0 && group->map_x <= x1
+            && group->map_y >= y0 && group->map_y <= y1)
+            scenario_kill_group_one(group);
+    }
+}
+
+static __inline__ void situ_wake_army(SituGroupInfo *group, int army, int guard)
+{
+    int i;
+
+    for (i = 0; i < 255; i++, group++) {
+        if (group->hidden && (unsigned int)(group->data->kind - 1) < 2 && group->army == army) {
+            group->data->kind = 1;
+            group->data->guard = guard;
+        }
+    }
+}
+
+int set_message(int line)
+{
+    SituPoint pos;
+    SituPair extra;
+    SituGroupInfo *group;
+    unsigned char *mes;
+    char *name;
+    int id, kind, timer, color, se, type, i, j, ret;
+
+    timer = situation_data.timer[0];
+    id = (unsigned short)situation_data.id[0];
+    kind = situation_data.kind[0];
+    ret = line;
+    extra.a = 0;
+    extra.b = 0;
+    if (id == 237) {
+        change_to_army_morale(0, kind, timer);
+    } else if (id == 238) {
+        change_to_army_morale(1, kind, timer);
+    } else if (id == 239) {
+        change_army_morale(0, kind, timer);
+    } else if (id == 240) {
+        change_army_morale(1, kind, timer);
+    } else if (id == 241) {
+        change_total_morale(kind, timer);
+    } else if (id == 242) {
+        scenario_kill_group_3_4(kind);
+    } else if (id == 243) {
+        situ_kill_area(group_info[0], kind, timer);
+    } else if (id == 244) {
+        situ_kill_area(group_info[1], kind, timer);
+    } else if (id == 245) {
+        group = group_info[kind];
+        for (i = 0; i < 255; i++, group++) {
+            if (!group->hidden && group->army == timer)
+                scenario_kill_group_one(group);
+        }
+    } else if (id == 246) {
+        scenario_apear_army(kind, timer, 1);
+    } else if (id == 247) {
+        scenario_apear_army(kind, timer, 2);
+    } else if (id == 249) {
+        scenario_treason(kind, timer);
+    } else if (id == 250) {
+        group = group_info[kind];
+        for (i = 0; i < 255; i++, group++) {
+            if (!group->hidden && group->army == timer && group->data->cell)
+                group->mode = 4;
+        }
+    } else if (id == 251) {
+        group = &group_info[kind][timer];
+        group->data->appear = 3;
+        group->alert = 0;
+    } else if (id == 252) {
+        situ_wake_army(group_info[0], kind, timer);
+    } else if (id == 253) {
+        situ_wake_army(group_info[1], kind, timer);
+    } else if (id == 254) {
+        scenario_power_up(kind, timer, 0);
+    } else if (id == 255) {
+        scenario_power_up(kind, timer, 1);
+    } else if (id == 256) {
+        scenario_power_up(kind, timer, 2);
+    } else if (id == 257) {
+        scenario_power_up(kind, timer, 3);
+    } else if (id == 258) {
+        scenario_power_up(kind, timer, 4);
+    } else if (id == 259) {
+        if (kind == 1)
+            SetMobjEventFlag(timer & 0xff);
+        else
+            ResetMobjEventFlag(timer & 0xff);
+    } else if (id == 260) {
+        algo_buff.flag[kind] = timer;
+    } else if (id == 261) {
+        *(int *)&maindata.pad3e68[0x24] = kind;
+    } else if (id == 262) {
+        field_wall_data[kind][timer] &= 3;
+    } else if (id == 263) {
+        scenario_game_clear();
+    } else if (id == 264) {
+        scenario_game_over();
+    } else if (id >= 265) {
+        set_situation_minimap(1, &situation_data.point[0][0]);
+        start_event(id - 265, &group_info[kind][timer], 16);
+    } else {
+        set_situation_minimap(1, &situation_data.point[0][0]);
+        SITU_TIMER = 150;
+        mes = situ_mes_data[id];
+        se = mes[2];
+        color = mes[0];
+        if (se != 13)
+            msSeOn(8, se, 127, 64, 60);
+        type = mes[1];
+        if (type == 1) {
+            sprintf(SITU_TEXT, situation_message[id], point_name[timer]);
+        } else if (type == 2) {
+            sprintf(SITU_TEXT, situation_message[id], chara_name[kind], timer / 50 * 50);
+        } else if (type == 0) {
+            if (mes[4] != 1) {
+                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], chara_name[timer]);
+            } else {
+                if (timer == 14 && (kind == 1 || kind == 2))
+                    name = name_table[0];
+                else if (timer == 1 && kind == 2)
+                    name = name_table[0];
+                else if (timer == 2 && (kind == 1 || kind == 14))
+                    name = name_table[1];
+                else if (timer == 11 && kind == 3)
+                    name = name_table[2];
+                else if (timer == 3 && kind == 21)
+                    name = name_table[3];
+                else
+                    name = 0;
+                if (name)
+                    sprintf(SITU_NAME, name);
+                else if (unit_data_table[timer][1] >= unit_data_table[kind][1])
+                    sprintf(SITU_NAME, name_table[4], chara_name[timer]);
+                else
+                    sprintf(SITU_NAME, chara_name[timer]);
+                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], SITU_NAME);
+            }
+        }
+        if (situ_mes_data[id][5] == 1) {
+            pos = situation_data.point[0][0];
+            for (i = 3; i > 0; i--)
+                situ_save_data[i] = situ_save_data[i - 1];
+            situ_save_data[0].text = *(SituText *)SITU_TEXT;
+            situ_save_data[0].pos = pos;
+            situ_save_data[0].extra = extra;
+        }
+        KPutsStandard();
+        if (situ_mes_data[id][3])
+            KWindowMojiSize(situ_mes_data[id][3]);
+        KWindowSetCentering(1);
+        ret = KPutsR2L(SITU_TEXT, line);
+        KPutsBCol(ret >> 8, color);
+        if (color == 0 || color == 4)
+            KPutsSeatCaution(0, 0);
+        else
+            KPutsSeatCaution(0, 30);
+    }
+    SITU_LAST = situation_data.id[0];
+    for (i = 0; i < situation_data.count - 1; i++) {
+        situation_data.id[i] = situation_data.id[i + 1];
+        situation_data.kind[i] = situation_data.kind[i + 1];
+        situation_data.timer[i] = situation_data.timer[i + 1];
+        for (j = 0; j < 8; j++)
+            situation_data.point[i][j] = situation_data.point[i + 1][j];
+    }
+    situation_data.count--;
+    situation_data.id[situation_data.count] = 236;
+    for (j = 0; j < 8; j++) {
+        situation_data.point[situation_data.count][j].x = 0;
+        situation_data.point[situation_data.count][j].z = 0;
+    }
+    return ret;
+}

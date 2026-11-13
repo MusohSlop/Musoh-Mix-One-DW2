@@ -38,9 +38,10 @@ void set_situation_morale_dead(SituGroupInfo *group, int target)
                 home = group_info[0][target].army;
                 army = get_rand_army(0, home);
                 if (army != home) {
-                    helper = &group_info[0][maindata.army[0][army].leader];
+                    helper = &group_info[0][(maindata.army[0] + army)->leader];
                     if (!check_dead_for_leader(helper)) {
-                        situ_push_message(13, helper->data->name, enemy_name, helper->x, helper->z);
+                        name = helper->data->name;
+                        situ_push_message(13, name, enemy_name, helper->x, helper->z);
                         change_army_morale(0, army, 50);
                     }
                 }
@@ -48,7 +49,7 @@ void set_situation_morale_dead(SituGroupInfo *group, int target)
         }
     }
     change_army_morale(group->side ^ 1, group_info[group->side ^ 1][target].army, 100);
-    if (maindata.army[group->side][group->army].leader == group->index)
+    if (group->index == (maindata.army[group->side] + group->army)->leader)
         return;
     change_army_morale(group->side, group->army, -100);
 }
