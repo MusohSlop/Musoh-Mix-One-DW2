@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 97
+ "score": 51,
+ "note": "wave5/g7: indexed packet loop (97->51); loop-invariant choice differs: original hoists &velocity (s8=sp) and keeps 150.0f in the loop, ours hoists &position and 150.0f (f23)"
 }
