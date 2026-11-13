@@ -137,7 +137,7 @@ public:
     SClothTex *m_tex;               /* 0x40 */
     SCollisionObjData *m_collision; /* 0x44 */
     unsigned int Count() const { return m_count; }
-    const SCollisionObjData &Collision(unsigned int i) const { return m_collision[i]; }
+    SClothTex *Tex(unsigned int i) const { return &m_tex[i]; }
     unsigned int CollisionCount() const { return m_collisionCount; }
     bool IsSkinned() const { return m_blockCount >= 2; }
     int FixedPosition(unsigned int i) const { return m_flags[i].fixedPosition; }

@@ -9,9 +9,9 @@ CClothObj::CClothObj(const CClothData &data, const CBaseModelObj *parent, float 
     unsigned int i;
 
     for (i = 0; i < m_data->m_primCount; i++)
-        m_prim.Add(new CClothPrim(&m_data->m_tex[i]));
+        m_prim.Add(new CClothPrim(m_data->Tex(i)));
     for (i = 0; i < m_data->m_primCount2; i++)
-        m_prim2.Add(new CClothPrim(&m_data->m_tex[i + m_data->m_primCount]));
+        m_prim2.Add(new CClothPrim(m_data->Tex(i + m_data->m_primCount)));
     for (i = 0; i < m_data->CollisionCount(); i++) {
         CCollisionObject *obj = CCollisionObject::CreateCollisionObject(m_data->m_collision[i]);
         if (obj)

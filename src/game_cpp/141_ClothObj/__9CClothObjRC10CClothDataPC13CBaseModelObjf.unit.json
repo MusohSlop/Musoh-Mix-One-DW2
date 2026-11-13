@@ -18,7 +18,6 @@
   "0x2e5688"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 34,
- "blocker": "third (collision) loop: original reloads m_data at the loop top (ours reuses the exit-test load); n register in the second prim loop"
+ "state": "exact",
+ "score": 0
 }
