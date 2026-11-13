@@ -1,0 +1,79 @@
+#ifndef DW2_034_HORSE_H
+#define DW2_034_HORSE_H
+/* horse.c: horse objects (gHorseInfoTop[64], 0x200 bytes each) and the rider's frame. */
+typedef float HorseVector[4] __attribute__((aligned(16)));
+
+struct HorseUnit;
+
+typedef struct HorseFrame {             /* embedded in a unit at +0x50 */
+    char pad0[0x38];
+    struct HorseInfo *horse;            /* 0x38 */
+    char pad3c[4];
+    HorseVector rotation;               /* 0x40 */
+    HorseVector position;               /* 0x50 */
+    char pad60[0xf0];
+    HorseVector previous;               /* 0x150 */
+    char pad160[0x30];
+    unsigned char locked;               /* 0x190 */
+} HorseFrame;
+
+typedef struct HorseUnit {
+    char pad0[0x16];
+    unsigned char kind;                 /* 0x16 */
+    char pad17[0x13];
+    unsigned char id;                   /* 0x2a */
+    char pad2b[0x25];
+    HorseFrame frame;                   /* 0x50 */
+} HorseUnit;
+
+typedef struct HorseMotion { unsigned int flags; char pad4[4]; unsigned char next; } HorseMotion;
+typedef struct HorseMotionEntry { unsigned int flags; char pad4[4]; unsigned char link, blend; char pada[6]; } HorseMotionEntry;
+typedef struct HorseLink {              /* the rider-side motion object; model is the same type */
+    char pad0[0xc];
+    struct HorseLink *model;            /* 0x0c */
+    char pad10[8];
+    int active;                         /* 0x18 */
+    char pad1c[6];
+    short frames;                       /* 0x22 */
+    char pad24[0x74];
+    float yaw;                          /* 0x98 */
+    char pad9c[0x50c];
+    float neck;                         /* 0x5a8 */
+} HorseLink;
+
+typedef struct HorseInfo {
+    float frame;                        /* 0x00 */
+    float end;                          /* 0x04 */
+    float speed;                        /* 0x08 */
+    char padc[0x14];
+    HorseMotionEntry *table;            /* 0x20 */
+    HorseMotion *motion;                /* 0x24 */
+    char pad28[8];
+    int motion_data;                    /* 0x30 */
+    HorseLink *link;                    /* 0x34 */
+    char pad38[4];
+    short current;                      /* 0x3c */
+    short next;                         /* 0x3e */
+    HorseVector rotation;               /* 0x40 */
+    HorseVector position;               /* 0x50 */
+    char pad60[0xf0];
+    HorseVector previous;               /* 0x150 */
+    HorseVector older;                  /* 0x160 */
+    char pad170[0x10];
+    float height;                       /* 0x180 */
+    char pad184[0xc];
+    unsigned char displayed;            /* 0x190 */
+    char pad191[0x5f];
+    HorseUnit *rider;                   /* 0x1f0 */
+    int used;                           /* 0x1f4 */
+    char pad1f8[6];
+    short number;                       /* 0x1fe */
+} HorseInfo;
+
+extern HorseInfo *gHorseInfoTop;
+extern int gGameMode;
+/* frame.c set_motion as horse.c declares it. The EE ABI passes the float in $f12 whichever
+   position it has; the call sites here load $f12 before the frame pointer, i.e. the start
+   argument precedes the frame in this file's prototype (RideHorse, run_frame_horse). */
+extern void set_motion(short motion, float start, void *frame);
+#endif

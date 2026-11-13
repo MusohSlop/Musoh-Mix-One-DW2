@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 66,
- "blocker": "draft from legacy slot_E311.c; not yet iterated"
+ "blocker": "switch: original keeps the empty case 0x400 node (beq + sltiu<1025); gcc drops an empty minimum case; also frame 112 vs 128 (s6=0x2000)"
 }

@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 37
+ "score": 37,
+ "blocker": "regalloc: data pointer s3 / counter s2 swapped (TU has B short-loop signature); decl order and for-loop forms tried"
 }

@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 6
+ "score": 6,
+ "blocker": "register-only: secondary-motion block (h a1/m v0 in orig, v1/a0 ours); Assign/inline/member/reload forms tried"
 }

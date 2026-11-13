@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2317e0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 26,
+ "blocker": "toolchain: B short-loop signature (interleaved NOPs, shortloop_study) + movn/copy regalloc of gMaxDispCnt"
+}

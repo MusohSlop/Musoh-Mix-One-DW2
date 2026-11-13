@@ -10,7 +10,7 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/051_inpyn/InpYNPutFadeIn.bindings.json",
  "functions": [
   "0x28e290"
  ],

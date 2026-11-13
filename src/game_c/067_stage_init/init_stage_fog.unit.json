@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 2
+ "score": 2,
+ "blocker": "scheduling: alpha store (f2) placed first in original; all 720 statement orders tried (best 2 = current)"
 }
