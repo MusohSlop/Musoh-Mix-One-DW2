@@ -29,7 +29,7 @@ typedef struct _sif_client_data {
     void *cbuff;                    /* 0x18 */
     sceSifEndFunc func;             /* 0x1c */
     void *para;                     /* 0x20 */
-    struct _sif_serve_data *serve;  /* 0x24 */
+    void *serve;                    /* 0x24: sceSifServeData * (alias set: _request_end) */
 } sceSifClientData;
 
 typedef struct _sif_receive_data {
