@@ -82,7 +82,7 @@ typedef s64 M2C_UNK64;
 
 #endif
 s32 g_get_blink(s32, s32);
-s32 get_locus_id(void *, s32, M2C_UNK, M2C_UNK, u8 *, s32 *); /* extern */
+s32 get_locus_id(); /* extern */
 extern M2C_UNK bf_g_xy;
 extern M2C_UNK bf_gaiyo_xy;
 extern M2C_UNK bf_seiryoku_color;
