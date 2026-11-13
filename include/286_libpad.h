@@ -40,6 +40,7 @@ extern int scePadSetReqState(int, int, int);
 extern int scePadGetButtonMask(int, int);
 extern int scePadSetButtonInfo(int, int, int);
 #define PAD_AREA(port, slot) ((struct PadArea *)PadData[port][slot].addr)
+#define PAD_FRAME(p, i) ((struct PadArea *)((unsigned char *)(p) + ((i) << 7)))
 #define PAD_CUR(p) ((struct PadArea *)((unsigned char *)(p) + (((p)[0].frame < (p)[1].frame) << 7)))
 
 #endif

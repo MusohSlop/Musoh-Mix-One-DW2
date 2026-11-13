@@ -3,7 +3,9 @@
 int scePadGetReqState(int port, int slot)
 {
     struct PadArea *p = PAD_AREA(port, slot);
+    int i;
 
     sceSifWriteBackDCache(p, 256);
-    return PAD_CUR(p)->reqState;
+    i = p[0].frame < p[1].frame;
+    return PAD_FRAME(p, i)->reqState;
 }

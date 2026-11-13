@@ -15,7 +15,6 @@
   "0x30dee0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 15,
- "blocker": "current-frame select: original sltu+sll 7+addu, ours if-converts to movz"
+ "state": "exact",
+ "score": 0
 }
