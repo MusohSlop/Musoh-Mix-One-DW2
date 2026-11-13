@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 292
+ "score": 268,
+ "blocker": "early-return ClearEnemy tail fixed; abs() if-converted to movz (orig bltzl), show/life block regalloc"
 }
