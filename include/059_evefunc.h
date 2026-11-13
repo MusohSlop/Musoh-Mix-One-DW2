@@ -164,6 +164,19 @@ typedef struct RunArc {
 } RunArc;
 
 extern RunArc _sRunArc[20];
+/* Aim block at Evrob+0x10 (only the fields used here). */
+typedef struct EvrobAim {
+    unsigned char pad[144];
+    float base_x;                     /* 0x90 */
+    float base_y;                     /* 0x94 */
+    unsigned char pad98[392];
+    float aim_x;                      /* 0x220 */
+    float aim_y;                      /* 0x224 */
+    unsigned char pad228[8];
+    float target_x;                   /* 0x230 */
+    float target_y;                   /* 0x234 */
+} EvrobAim;
+#define EVROB_AIM(evrob) ((EvrobAim *)((char *)(evrob) + 0x10))
 #define EVROB_MODEL(evrob) ((EvrobModel *)((char *)(evrob) + 0x60))
 
 void g_InitEvSandSmoke0(void);
