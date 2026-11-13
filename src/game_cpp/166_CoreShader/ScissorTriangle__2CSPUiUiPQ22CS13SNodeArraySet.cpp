@@ -49,7 +49,7 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
     }
     if (active->count != 0) {
         CCamera *camera;
-        float fogNear, fogScale, eps;
+        float fogNear, fogScale;
         int qwc = active->count * 3 + 1;
 
         p[1] = 0;
@@ -61,9 +61,8 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         ((u64 *)p)[1] = 0x412;
         p += 4;
         camera = CSceneManager::m_pCamera;
-        fogNear = camera->m_fFogNear;
         fogScale = camera->m_fFogScale;
-        eps = g_fEpsilon;
+        fogNear = camera->m_fFogNear;
         for (k = 0; k < active->count; k++) {
             float vec[4] __attribute__((aligned(16)));
             SNode *node = &active->nodes[k];
@@ -75,7 +74,7 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
             sceVu0ApplyMatrix(vec, CSceneManager::m_pCamera->m_matW2S, vec);
             fog = 255.0f - fogScale * (z - fogNear);
             vec[3] = fog;
-            if (fog < eps)
+            if (fog < g_fEpsilon)
                 vec[3] = 0.0f;
             else if (255.0f < fog)
                 vec[3] = 255.0f;

@@ -28,7 +28,7 @@ public:
     static CCamera *m_pCamera;
 };
 
-extern float g_fEpsilon;
+extern const float g_fEpsilon;
 
 namespace CS {
 
