@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,8 +15,7 @@
   "0x24faa8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 16,
- "blocker": "sched: fptosi delay slots (any=0, x=v0) filled in the original; ee_div_s asm keeps them out (991111-01 native / fills them but breaks the list[] loop: 60)",
- "note": "wave5/g2b: 21->16 with object->minimum[1] > maximum[1] (load order)"
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g2b: 21->16 with object->minimum[1] > maximum[1] (load order) Matches with reconstructed toolchain profile (2.9-ee-990721-divnop); see status/toolchain_b.md."
 }

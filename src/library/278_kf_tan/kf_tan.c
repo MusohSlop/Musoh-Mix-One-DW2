@@ -43,8 +43,8 @@ T[] =  {
 	ix = hx&0x7fffffff;	/* high word of |x| */
 	if(ix<0x31800000)			/* x < 2**-28 */
 	    {if((int)x==0) {			/* generate inexact */
-		if((ix|(iy+1))==0) return ee_div_s(one,fabsf(x));
-		else return (iy==1)? x: ee_div_s(-one,x);
+		if((ix|(iy+1))==0) return ((one) / (fabsf(x)));
+		else return (iy==1)? x: ((-one) / (x));
 	    }
 	    }
 	if(ix>=0x3f2ca140) { 			/* |x|>=0.6744 */
@@ -67,7 +67,7 @@ T[] =  {
 	w = x+r;
 	if(ix>=0x3f2ca140) {
 	    v = (float)iy;
-	    return (float)(1-((hx>>30)&2))*(v-(float)2.0*(x-(ee_div_s(w*w,w+v)-r)));
+	    return (float)(1-((hx>>30)&2))*(v-(float)2.0*(x-(((w*w) / (w+v))-r)));
 	}
 	if(iy==1) return w;
 	else {		/* if allow error up to 2 ulp, 
@@ -79,7 +79,7 @@ T[] =  {
 	    GET_FLOAT_WORD(i,z);
 	    SET_FLOAT_WORD(z,i&0xfffff000);
 	    v  = r-(z - x); 	/* z+v = r+x */
-	    t = a  = ee_div_s(-(float)1.0,w);	/* a = -1.0/w */
+	    t = a  = ((-(float)1.0) / (w));	/* a = -1.0/w */
 	    GET_FLOAT_WORD(i,t);
 	    SET_FLOAT_WORD(t,i&0xfffff000);
 	    s  = (float)1.0+t*z;
