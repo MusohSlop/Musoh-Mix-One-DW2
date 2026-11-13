@@ -149,6 +149,23 @@ typedef struct Evrob {
 } Evrob;
 extern Evrob *EvrobLiveID[];
 
+/* Model block at Evrob+0x60 (only the fields used here). */
+typedef struct EvrobModel {
+    unsigned char pad[56];
+    struct EvrobModel *parent;        /* 0x38 */
+    unsigned char pad3c[8];
+    float rot_y;                      /* 0x44 */
+} EvrobModel;
+
+typedef struct RunArc {
+    int id;
+    int count;
+    float speed;
+} RunArc;
+
+extern RunArc _sRunArc[20];
+#define EVROB_MODEL(evrob) ((EvrobModel *)((char *)(evrob) + 0x60))
+
 void g_InitEvSandSmoke0(void);
 void g_InitEvSandSmoke1(void);
 void g_InitEventPolyFog(int a, int b);
