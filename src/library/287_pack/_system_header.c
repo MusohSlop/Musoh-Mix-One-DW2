@@ -1,6 +1,6 @@
 #include "287_pack.h"
 
-int _system_header(_sysbit *bp)
+int _system_header(_sysbit *bp, _PackHeader *ph)
 {
     _sysbitGet(bp, 56);
     _sysbitGet(bp, 40);

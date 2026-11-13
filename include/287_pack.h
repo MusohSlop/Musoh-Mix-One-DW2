@@ -9,6 +9,15 @@ typedef struct {
 } _StrMap;
 extern _StrMap _strmap[10];
 
+/* registered stream callback (sys->wbuf, sys->i48 entries, at most 64), 24 bytes */
+typedef struct {
+    u_long id;          /* 0x00 */
+    u_long mask;        /* 0x08 */
+    sceMpegCallback func; /* 0x10 */
+    void *data;         /* 0x14 */
+} _StrEntry;
+extern u_long _type2id(int type, u_long ch);
+
 extern int sceMpegDemuxPssRing(sceMpeg *mp, u_char *pss, int size, u_char *buf, int bufsize);
 /* bit.c reader state (same layout as include/293_bit.h, which repeats the base typedefs) */
 typedef struct {
@@ -28,5 +37,14 @@ extern int _sysbitGet(_sysbit *bp, int n);
 extern int _sysbitMarker(_sysbit *bp);
 extern void _sysbitJump(_sysbit *bp, int bytes);
 extern u_char *_sysbitPtr(_sysbit *bp, int bits);
+
+typedef struct {
+    u_int muxRate;      /* 0x00 */
+    u_int scr;          /* 0x04 SCR bits 31..0 */
+    u_int scr32;        /* 0x08 SCR bit 32 */
+    int hasSystemHeader; /* 0x0c */
+} _PackHeader;
+extern int _system_header(_sysbit *bp, _PackHeader *ph);
+extern int _pack_header(_sysbit *bp, _PackHeader *ph);
 
 #endif
