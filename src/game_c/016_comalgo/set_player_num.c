@@ -1,0 +1,46 @@
+typedef struct {unsigned short x,y,pad4,pad6,hp;unsigned char leader,pad11[3],flags,pad15[4],kind,pad20[12];} __attribute__((aligned(8))) Group;
+typedef struct {Group groups[255];} Army;
+extern Army group_def_data[2];
+typedef struct {char pad[0x3e10];int controller;char pad1[0x3e38-0x3e14];unsigned char player;char pad2[0x3e90-0x3e39];union{unsigned short battle;unsigned char leader;} selected;char pad3[6];int side;} Main;
+extern Main maindata;
+extern unsigned char algo_buff[80],char_homeland[28];
+extern void *memcpy(void*,const void*,unsigned);extern void *memalign(int,int);extern void free(void*);
+void set_player_num(void) {
+ int found=0,i,home;Group *g;Army *temp;
+ if(maindata.side==0) {
+  if(maindata.selected.battle==0x116) {
+   unsigned char flags;
+   g=&group_def_data[1].groups[201];flags=g->flags;
+   *g=g[49];
+   g->flags=flags;
+   maindata.player=251;group_def_data[0].groups[251].leader=maindata.selected.leader;
+   algo_buff[38]=algo_buff[35]=1;found=1;
+  } else {
+   g=group_def_data[0].groups;for(i=0;i<255;i++,g++) {
+    if(maindata.selected.leader==15 || maindata.selected.leader==16) {
+     if(g->leader==15 || g->leader==16) {
+      maindata.player=i;group_def_data[0].groups[i].leader=maindata.selected.leader;found=1;break;
+     }
+    } else if(maindata.selected.leader==g->leader && g->kind!=4 && g->kind!=1) {maindata.player=i;found=1;break;}
+   }
+  }
+ } else {
+  g=group_def_data[1].groups;for(i=0;i<255;i++,g++) {
+   if(maindata.selected.leader==15 || maindata.selected.leader==16) {
+    if(g->leader==15 || g->leader==16) {
+     maindata.player=i;group_def_data[1].groups[i].leader=maindata.selected.leader;found=1;break;
+    }
+   } else if(maindata.selected.leader==g->leader && g->kind!=4 && g->kind!=1) {maindata.player=i;found=1;break;}
+  }
+ }
+ if(!found) {
+  home=char_homeland[maindata.selected.leader]<3?char_homeland[maindata.selected.leader]:3;
+  maindata.player=home-5;
+  group_def_data[maindata.side].groups[maindata.player].leader=maindata.selected.leader;
+ }
+ g=&group_def_data[maindata.side].groups[maindata.player];
+ g->flags=maindata.controller*2+3;
+ if(maindata.side==1) {
+  temp=memalign(16,sizeof(Army));*temp=group_def_data[0];group_def_data[0]=group_def_data[1];group_def_data[1]=*temp;free(temp);
+ }
+}
