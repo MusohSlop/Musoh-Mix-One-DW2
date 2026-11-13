@@ -9,7 +9,7 @@
   "--language",
   "c++",
   "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-strict-aliasing"
  ],
  "check": [
   "--relocate"
@@ -20,6 +20,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1033,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 573,
+ "blocker": "rewritten with real layouts (include/166_CoreShader.h); remaining: outer plane loop invariants, register allocation"
 }
