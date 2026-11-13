@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1869,
- "note": "wave6/big7: legacy E284 draft imported with volatile gScreenX/gScreenY/gResV_div (route B); same size, whole-function schedule differs (first block interleaves packet setup with the pulse/offset math)"
+ "score": 1722,
+ "note": "wave6/big7: legacy E284 draft imported with volatile gScreenX/gScreenY/gResV_div (route B); same size, whole-function schedule differs (first block interleaves packet setup with the pulse/offset math) | wave6/big7e: rewritten (inline set_position X,Y,div volatile order, SCE_GS_SET_CLAMP, per-iteration sprite/texinfo pointers) 1869 -> 1722."
 }
