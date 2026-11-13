@@ -7,11 +7,11 @@ void TITLE_CrystalDecide(int disp)
     float t, radius, angle;
 
     for (frame = 0; frame < 31; frame++) {
-        select = TitleCrystalSelect;
         sum = 0;
         for (i = 0; i < frame; i++)
             sum += i;
         t = sum;
+        select = TitleCrystalSelect;
         if (disp == 0) {
             for (i = 0; i < 3; i++) {
                 angle = i * 2.0943952f + 5.2359881f;

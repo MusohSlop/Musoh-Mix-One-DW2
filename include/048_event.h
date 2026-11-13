@@ -45,5 +45,7 @@ extern void KillHorse(EvMotion *horse);
 extern void UnlinkList(void *object);
 extern void run_frame(EvMotion *motion);
 extern void set_motion_effect(EvModel *model);
+extern void change_motion_type(EvMotion *motion, int type);
+extern void set_next_motion(float frame, int motion, EvMotion *work);
 
 #endif
