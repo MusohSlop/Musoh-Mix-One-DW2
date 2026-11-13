@@ -211,11 +211,13 @@ void CScene00::SetupObjects()
     SR::CreateStage();
     Trace("(CBaseScene::Create) Stage ... OK\n");
 
-    CU::CPtrArray<CSprite, 4096> &sprites = CSceneManager::m_pSpriteManager->m_sprites;
+    CSpriteManager *spriteManager = CSceneManager::m_pSpriteManager;
     STextureHeader *texture = CSceneManager::m_pTexManager->m_textures[1]->header;
     short width = texture->width;
     short height = texture->height;
     CSprite *sprite = new CSprite(0.0f, 0.0f, 640.0f, 224.0f);
+
+    CU::CPtrArray<CSprite, 4096> &sprites = spriteManager->m_sprites;
 
     for (int i = 0; i < 2; i++) {
         SColor color = { 128, 128, 128, 127 };
