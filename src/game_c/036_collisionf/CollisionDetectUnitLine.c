@@ -40,7 +40,7 @@ int CollisionDetectUnitLine(const float *start, const float *end, int mode)
             blocks = (&fieldObj[0][0] + cx + cz * 16)->uline;
             if (blocks) {
                 oz = z % 5;
-                block = blocks[oz * 5 + ox];
+                block = *(void **)((char *)blocks + ((oz * 5 + ox) << 2));
             }
             if (blocks && block) {
                 hit = DetectULineBlock(start, end, direction, ox, oz, block);
