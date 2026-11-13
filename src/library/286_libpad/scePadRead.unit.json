@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 28,
- "blocker": "current-frame select: original sltu+sll 7+addu, ours if-converts to movz"
+ "blocker": "frame-select address: original computes &length and data separately (p+40)+off and (off+p)+8"
 }

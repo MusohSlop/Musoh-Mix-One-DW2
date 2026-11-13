@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 5
+ "score": 5,
+ "blocker": "PollSema(ncmd_semid) delay slot unfilled in original + SDK nopdelay loop shape (needs a 5-nop macro)"
 }

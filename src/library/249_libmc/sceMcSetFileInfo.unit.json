@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 82
+ "score": 82,
+ "blocker": "register allocation around the 64-byte struct copy (original keeps info in a3)"
 }

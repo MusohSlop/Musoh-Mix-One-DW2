@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 13
+ "score": 13,
+ "blocker": "SignalSema(scmd_semid) delay slots unfilled in original; matches with volatile semids, which breaks sceCdStatus/cdvd_exit"
 }

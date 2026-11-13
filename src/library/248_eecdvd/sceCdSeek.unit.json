@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 25
+ "score": 18,
+ "blocker": "semid delay-slot family (see sceCdStandby)"
 }

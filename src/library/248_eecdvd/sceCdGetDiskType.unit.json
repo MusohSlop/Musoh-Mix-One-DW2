@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 13
+ "score": 13,
+ "blocker": "same as sceCdBreak (semid delay slots)"
 }

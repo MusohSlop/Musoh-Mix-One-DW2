@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 13
+ "score": 13,
+ "blocker": "scheduling: CreateSema result store and c_cb_sem store placement/register"
 }

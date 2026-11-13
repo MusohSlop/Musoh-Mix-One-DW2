@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 18
+ "score": 18,
+ "blocker": "SignalSema(ncmd_semid) delay slot unfilled + bgezl vs bgez (semid delay-slot family)"
 }

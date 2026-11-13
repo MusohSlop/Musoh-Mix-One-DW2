@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 177
+ "score": 177,
+ "blocker": "s0/s1 swap for param/ti and likely-branch delay-slot fills"
 }
