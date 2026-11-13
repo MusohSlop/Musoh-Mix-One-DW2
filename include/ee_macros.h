@@ -659,6 +659,31 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
              : "d" ((unsigned int) (u)), \
                "d" ((unsigned int) (v)))
 
+/* ==========================================================================================
+ * Wave 5 (root): game-code VU0 sequences requested by wave-5 agents.
+ * ========================================================================================== */
+
+/* EE_VU0_INIT_REGS(sc, cc, m1, at, pi2, pi, mpi, hpi) (statement macro): vu0lib.c init_vu0_regs's
+   preload of the VU0 constant registers used by the sin/cos/atan2 macros: vf31 = (0,0,0,1),
+   vf28 sin coefficients, vf29 cos coefficients, vf30 = -1, vf25-27 atan coefficients (3 rows),
+   vf21 = 2pi, vf22 = pi, vf23 = -pi, vf24 = pi/2. Each argument is the address of a 16-byte
+   row (at: 3 rows); the base registers are compiler-allocated "r" operands (sp, a4, a3, a2, a1,
+   a0, v1, v0 in the original), the VF registers are fixed by the VU0 register convention the
+   other vu0 macros rely on.
+   Models: vsub.xyzw vf31,vf0,vf0 ; lqc2 vf28,0(r0) ; lqc2 vf29,0(r1) ; lqc2 vf30,0(r2) ;
+           lqc2 vf25,0(r3) ; lqc2 vf26,16(r3) ; lqc2 vf27,32(r3) ; lqc2 vf21,0(r4) ;
+           lqc2 vf22,0(r5) ; lqc2 vf23,0(r6) ; lqc2 vf24,0(r7) ; vaddw.xyzw vf31,vf31,vf0w
+   Evidence: 1 occurrence (init_vu0_regs 0x247d78-0x247da4; `vaddw.xyzw $vf31` occurs once in
+   .text). Proved by: init_vu0_regs (byte-identical, owned .rodata MATCH). */
+#define EE_VU0_INIT_REGS(sc, cc, m1, at, pi2, pi, mpi, hpi) \
+    __asm__ volatile( \
+        "vsub.xyzw $vf31, $vf0, $vf0\n\t" \
+        "lqc2 $vf28, 0(%0)\n\tlqc2 $vf29, 0(%1)\n\tlqc2 $vf30, 0(%2)\n\t" \
+        "lqc2 $vf25, 0(%3)\n\tlqc2 $vf26, 16(%3)\n\tlqc2 $vf27, 32(%3)\n\t" \
+        "lqc2 $vf21, 0(%4)\n\tlqc2 $vf22, 0(%5)\n\tlqc2 $vf23, 0(%6)\n\tlqc2 $vf24, 0(%7)\n\t" \
+        "vaddw.xyzw $vf31, $vf31, $vf0w" \
+        : : "r"(sc), "r"(cc), "r"(m1), "r"(at), "r"(pi2), "r"(pi), "r"(mpi), "r"(hpi))
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -807,6 +832,7 @@ void ee_probe_qmtc2_vf(ee_u128 x) { EE_QMTC2_VF(x, 1); }
 void ee_probe_vsqi_vf1_vi1(void) { EE_VSQI_VF1_VI1(); }
 void ee_probe_vlqi_vf1_vi1(void) { EE_VLQI_VF1_VI1(); }
 void ee_probe_vu0_fbrst_reset(void) { EE_VU0_FBRST_RESET(); }
+void ee_probe_vu0_init_regs(void) { float a[4], b[4], c[4], d[12], e[4], f[4], g[4], h[4]; EE_VU0_INIT_REGS(a, b, c, d, e, f, g, h); }
 void ee_probe_vu1_fbrst_reset(void) { unsigned int r = 0; EE_VU1_FBRST_RESET(r); }
 #endif
 

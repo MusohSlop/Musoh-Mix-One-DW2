@@ -1,0 +1,1 @@
+{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/031_vu0lib/init_vu0_regs.bindings.json", "functions": ["0x247bd8"], "tier": "exact-macro", "state": "exact", "score": 0}
