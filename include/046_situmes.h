@@ -82,6 +82,8 @@ typedef struct SituGroupData {
     unsigned char pad11;
     unsigned char kind;             /* 0x12 */
     unsigned char appear;           /* 0x13: appearance trigger id */
+    unsigned char pad14;
+    unsigned char guard;            /* 0x15 */
 } SituGroupData;
 
 typedef struct SituGroupInfo {
@@ -95,7 +97,9 @@ typedef struct SituGroupInfo {
     unsigned char goal_bit;         /* 0x27 */
     unsigned char pad28[8];
     unsigned char side;             /* 0x30 */
-    unsigned char pad31[3];
+    unsigned char pad31;
+    unsigned char alert;            /* 0x32 */
+    unsigned char pad33;
     unsigned char index;            /* 0x34 */
     unsigned char unit;             /* 0x35 */
     unsigned char pad36[3];
@@ -131,7 +135,9 @@ extern struct {
     unsigned char alive[2];         /* 0x3e60: armies with a living leader */
     unsigned char pad3e62[2];
     int time;                       /* 0x3e64 */
-    unsigned char pad3e68[0x2c];
+    unsigned char pad3e68[0x28];
+    unsigned char map;              /* 0x3e90 */
+    unsigned char pad3e91[3];
     int stage;                      /* 0x3e94 */
 } maindata;
 extern SituGroupInfo group_info[2][255];
@@ -151,6 +157,12 @@ extern int check_dead_for_leader(SituGroupInfo *group);
 extern int check_dead_for_leader_down(SituGroupInfo *group);
 extern void change_army_morale(int side, int army, int amount);
 extern int get_rand_army(int side, int army);
+
+/* algo_buff scenario flags (each event fires once). */
+extern struct {
+    unsigned char pad0[0x15];
+    unsigned char done[5];          /* 0x15 */
+} algo_buff;
 
 typedef struct SituPlayer {
     unsigned char pad0[0xc];
