@@ -42,17 +42,31 @@ typedef struct Mobj {
     MobjVector vel;                 /* 0x10 */
     MobjVector min;                 /* 0x20 */
     MobjVector max;                 /* 0x30 */
-    unsigned char gap40[8];
+    struct Mobj *prev;              /* 0x40 */
+    struct Mobj *next;              /* 0x44 */
     Cobj *cobj;                     /* 0x48 */
     unsigned char gap4c[8];
     unsigned char index;            /* 0x54 */
     unsigned char type;             /* 0x55 */
     unsigned char landed;           /* 0x56 */
     unsigned char state;            /* 0x57 */
-    unsigned char gap58[2];
+    unsigned char gap58;
+    unsigned char b59;              /* 0x59 */
     unsigned short phase;           /* 0x5a */
     unsigned short timer;           /* 0x5c */
 } Mobj;
+
+/* Bullet/burst object list node (16 bytes). */
+typedef struct Bobj {
+    struct Bobj *next;              /* 0x00 */
+    int gap4;
+    unsigned char type;             /* 0x08 */
+    unsigned char gap9;
+    unsigned char flag;             /* 0x0a */
+    unsigned char active;           /* 0x0b */
+    short gapc;
+    short count;                    /* 0x0e */
+} Bobj;
 
 extern void sceVu0TransMatrix(void *, void *, void *);
 extern void UpdateCobj(Cobj *, int);
