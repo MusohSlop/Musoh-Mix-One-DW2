@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 454,
+ "score": 307,
  "blocker": "first draft from asm/m2c: control flow complete; kind/timer regalloc swapped, group_info[1] loops fold the 20400 offset into the symbol, message/save block scheduling; size 3196 vs 3148"
 }

@@ -93,7 +93,10 @@ int set_message(int line)
     } else if (id == 244) {
         situ_kill_area(group_info[1], kind, timer);
     } else if (id == 245) {
-        group = group_info[kind];
+        SituGroupInfo *group = group_info[kind];
+        int i;
+
+
         for (i = 0; i < 255; i++, group++) {
             if (!group->hidden && group->army == timer)
                 scenario_kill_group_one(group);
@@ -105,7 +108,10 @@ int set_message(int line)
     } else if (id == 249) {
         scenario_treason(kind, timer);
     } else if (id == 250) {
-        group = group_info[kind];
+        SituGroupInfo *group = group_info[kind];
+        int i;
+
+
         for (i = 0; i < 255; i++, group++) {
             if (!group->hidden && group->army == timer && group->data->cell)
                 group->mode = 4;
@@ -181,10 +187,10 @@ int set_message(int line)
             break;
         }
         if (situ_mes_data[id][5] == 1) {
-            pos.x = situation_data.point[0][0].x;
             pos.z = situation_data.point[0][0].z;
+            pos.x = situation_data.point[0][0].x;
             for (i = 3; i > 0; i--)
-                situ_save_data[i] = situ_save_data[i - 1];
+                *(situ_save_data + i) = *(situ_save_data + i - 1);
             situ_save_data[0].text = *(SituText *)SITU_TEXT;
             situ_save_data[0].pos = pos;
             situ_save_data[0].extra = extra;
@@ -200,7 +206,7 @@ int set_message(int line)
         else
             KPutsSeatCaution(0, 30);
     }
-    SITU_LAST = situation_data.id[0];
+    SITU_LAST = (unsigned short)situation_data.id[0];
     for (i = 0; i < situation_data.count - 1; i++) {
         situation_data.id[i] = situation_data.id[i + 1];
         situation_data.kind[i] = situation_data.kind[i + 1];
