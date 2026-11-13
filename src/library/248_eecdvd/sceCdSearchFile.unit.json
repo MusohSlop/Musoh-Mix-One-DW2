@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/248_eecdvd/sceCdSearchFile.bindings.json",
+ "functions": [
+  "0x301d18"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 12,
+ "blocker": "regalloc: the three long-lived %hi pseudos (ncmd_semid copy, _sf_bind, sfrdata) rotate through s6/s7/s8"
+}
