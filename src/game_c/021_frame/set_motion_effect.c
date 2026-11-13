@@ -37,16 +37,14 @@ void set_motion_effect(FrameUnit *u)
     unsigned short size;
     float *p;
     int se, t, bone;
+    float cur;
 
     if (u->bytes[40] == 26)
         return;
     if (f->current == f->speed
         && (f->motion == 100 || f->motion == 74 || f->motion == 75 || f->motion == 76)) {
-        float *rot;
-
         ee_unit_matrix(m);
-        rot = (float *)&f->view_count;
-        ee_vu0_rotzyx_trans(m, rot, &f->x);
+        ee_vu0_rotzyx_trans(m, &f->view_count, &f->x);
         if (!u->bytes[23]) {
             use_player_bow();
             sceVu0ApplyMatrix(arrow, m, gShootPosition);
@@ -58,15 +56,16 @@ void set_motion_effect(FrameUnit *u)
             p = arrow;
             ee_copy16(p, &f->pivot_x);
         }
-        SetArrow2(p, rot, u, f->motion == 100 ? 0 : f->motion - 74);
+        SetArrow2(p, &f->view_count, u, f->motion == 100 ? 0 : f->motion - 74);
     }
     if (!f->active)
         return;
     ride = f->ride;
     ground = (ride->flags & 0x60) >> 5;
-    if ((f->motion == 110 && f->current == f->speed)
-        || (f->motion == 103 && f->current == FRAMES(f) - f->speed)
-        || (f->motion == 105 && f->current == FRAMES(f) - f->speed)
+    cur = f->current;
+    if ((f->motion == 110 && cur == f->speed)
+        || (f->motion == 103 && cur == FRAMES(f) - f->speed)
+        || (f->motion == 105 && cur == FRAMES(f) - f->speed)
         || (f->motion == 107 && f->current == 27.0f)) {
         pos[0][0] = 0.0f;
         pos[0][1] = -50.0f;
