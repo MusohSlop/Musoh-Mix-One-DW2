@@ -15,6 +15,6 @@
   "0x30fe88"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4
+ "state": "exact",
+ "score": 0
 }
