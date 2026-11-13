@@ -26,12 +26,34 @@ typedef struct HorseUnit {
     HorseFrame frame;                   /* 0x50 */
 } HorseUnit;
 
-typedef struct HorseMotion { unsigned int flags; } HorseMotion;
+typedef struct HorseMotion { unsigned int flags; char pad4[4]; unsigned char next; } HorseMotion;
+typedef struct HorseMotionEntry { unsigned int flags; char pad4[4]; unsigned char link, blend; char pada[6]; } HorseMotionEntry;
+typedef struct HorseLink {              /* the rider-side motion object; model is the same type */
+    char pad0[0xc];
+    struct HorseLink *model;            /* 0x0c */
+    char pad10[8];
+    int active;                         /* 0x18 */
+    char pad1c[6];
+    short frames;                       /* 0x22 */
+    char pad24[0x74];
+    float yaw;                          /* 0x98 */
+    char pad9c[0x50c];
+    float neck;                         /* 0x5a8 */
+} HorseLink;
 
 typedef struct HorseInfo {
-    char pad0[0x24];
+    float frame;                        /* 0x00 */
+    float end;                          /* 0x04 */
+    float speed;                        /* 0x08 */
+    char padc[0x14];
+    HorseMotionEntry *table;            /* 0x20 */
     HorseMotion *motion;                /* 0x24 */
-    char pad28[0x18];
+    char pad28[8];
+    int motion_data;                    /* 0x30 */
+    HorseLink *link;                    /* 0x34 */
+    char pad38[4];
+    short current;                      /* 0x3c */
+    short next;                         /* 0x3e */
     HorseVector rotation;               /* 0x40 */
     HorseVector position;               /* 0x50 */
     char pad60[0xf0];
@@ -50,5 +72,5 @@ typedef struct HorseInfo {
 
 extern HorseInfo *gHorseInfoTop;
 extern int gGameMode;
-extern void set_motion(int motion, HorseFrame *frame, float start);
+extern void set_motion(short motion, void *frame, float start);
 #endif

@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/034_horse/run_frame_horse.bindings.json",
+ "functions": [
+  "0x24b958"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 4,
+ "blocker": "scheduling: set_motion arg moves (orig mov.s f12 before jal, a1 in delay; ours a1 first, f12 in delay)"
+}
