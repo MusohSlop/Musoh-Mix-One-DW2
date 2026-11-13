@@ -1,0 +1,59 @@
+typedef unsigned long long u64;
+typedef struct Animation92 {int enabled,type,x0,y0,x1,y1,half,pad,duration,time;} Animation92;
+typedef struct Message92 {int pad[2],packet;Animation92 fade,move;struct Message92 *next;} Message92;
+typedef struct Packet92 {char pad[8];u64 alpha;char gap[16];unsigned short x,y;} Packet92;
+typedef struct FullPacket92 {char pad[0x20];Packet92 data;char tail[0x48];} FullPacket92;
+typedef struct Option92 {char header[0x140];FullPacket92 packet[2][754];char gap[0x3d70];struct {Message92 *head;int other;} message[173];} Option92;
+extern Option92 *ocp;
+extern unsigned int OFontSize[3];
+extern int gScreenX,gScreenY,gResV_div;
+void OCommandMsgSetAnime(int frame,int id,int type,int x0,int y0,int x1,int y1)
+{
+ Message92 *message;
+ int count,offset0,offset1,small;
+ Option92 *base;
+ if(id>=173)return;
+ message=ocp->message[id].head;
+ base=ocp;
+ count=0;offset1=0;small=id==102;offset0=0;
+ while(message) {
+  Packet92 *packet=&base->packet[frame][message->packet].data;
+  int start_y,end_y;
+  switch(type) {
+  case 1:case 2: {
+   Animation92 *anime;
+   if(id==x0)return;
+   anime=&message->fade;
+   anime->enabled=1;
+   anime->x0=type==1?128:0;
+   anime->y0=type==1?0:128;
+   anime->x1=packet->alpha&2047;
+   anime->duration=16;anime->time=0;anime->type=type;
+   break;}
+  case 3:case 4: {
+   Animation92 *anime;
+   message->fade.enabled=0;
+   anime=&message->move;
+   anime->half=small&&count>=11;
+   if(anime->half) {start_y=y0+(type==3?16:10);end_y=y1+(type==3?10:16);}
+   else {start_y=y0;end_y=y1;}
+   anime->enabled=1;
+   anime->x0=x0+offset0;anime->y0=start_y;
+   anime->x1=x1+offset1;anime->y1=end_y;
+   anime->duration=16;anime->type=type;anime->time=0;
+   if(anime->half) {offset1+=OFontSize[type==3?1:2]>>1;offset0+=OFontSize[type==3?2:1]>>1;}
+   else {offset1+=OFontSize[type==3?1:2];offset0+=OFontSize[type==3?2:1];}
+   count++;break;}
+  case 5: {
+   Animation92 *anime;
+   anime=&message->move;
+   anime->enabled=1;anime->type=type;
+   anime->x0=x0==65535?(packet->x>>4)-gScreenX:x0;
+   anime->y0=y0==65535?((packet->y>>4)-gScreenY)*gResV_div:y0;
+   anime->x1=x0==65535?anime->x0+x1:x1;
+   anime->y1=y0==65535?anime->y0+y1:y1;
+   anime->duration=16;anime->time=0;break;}
+  }
+  message=message->next;
+ }
+}

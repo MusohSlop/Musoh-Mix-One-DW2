@@ -1,0 +1,51 @@
+typedef unsigned long long u64;
+typedef struct Message103 {int active,style,packet;int animation[20];struct Message103 *next;} Message103;
+typedef struct List103 {int flags;Message103 *head;} List103;
+typedef struct Graphic103 {char pad[8];u64 mode;struct {u64 rgba;char pad[16];} vertex[3];u64 last;char tail[16];} Graphic103;
+typedef struct Packet103 {char header[32];Graphic103 graphic;} Packet103;
+typedef struct Option103 {char header[0x140];Packet103 packet[2][754];char gap[0x3bfc];int menu;char gap1[4];int selected;char gap2[0x164];List103 list[173];} Option103;
+extern Option103 *ocp;
+extern struct {char pad[0x1e1c];int unlocked,opening;} gstatus;
+typedef struct Command103 {int unused,id,x,y,width,height;unsigned short type,special;} Command103;
+typedef struct Menu103 {Command103 title;Command103 rows[8][8];} Menu103;
+extern Menu103 ost[8];
+extern int zahyou_454[3][6][2] __asm__("zahyou.454");
+extern void OCommandMsgSetPos(int,int,int,int,int),OCommandMsgOnOff(int,int,int,int,int),OptionCsr23FreePut(int,int,int,int,int);
+static __inline__ void Enable(int id,int enabled)
+{
+ if(id>=173)return;
+ if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}
+ if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}
+ ocp->list[id].flags=enabled;
+}
+static __inline__ void SetMode(int frame,int id,u64 mode)
+{
+ Message103 *message;Option103 *base;
+ if(id>=173)return;
+ message=ocp->list[id].head;base=ocp;
+ if(message){Packet103 *array=base->packet[frame];do{Packet103 *p=&array[message->packet];p->graphic.mode=mode;message=message->next;}while(message);}
+}
+static __inline__ void SetAlpha(int frame,int id,u64 alpha)
+{
+ Message103 *message;Option103 *base;
+ if(id>=173)return;
+ message=ocp->list[id].head;base=ocp;
+ if(message){Packet103 *array=base->packet[frame];do{
+  Graphic103 *p=&array[message->packet].graphic;
+  u64 a=p->vertex[0].rgba,b=p->vertex[1].rgba,c=p->vertex[2].rgba,d=p->last;
+  a=(a&0xffffffff00ffffffULL)|(alpha<<24);b=(b&0xffffffff00ffffffULL)|(alpha<<24);
+  c=(c&0xffffffff00ffffffULL)|(alpha<<24);d=(d&0xffffffff00ffffffULL)|(alpha<<24);
+  p->last=d;p->vertex[0].rgba=a;p->vertex[1].rgba=b;p->vertex[2].rgba=c;
+  message=message->next;
+ }while(message);}
+}
+void OptionRecordCommonPut(int frame,int mode)
+{
+ unsigned int i;Command103 *command;
+ Enable(mode+129,1);OCommandMsgSetPos(frame,mode+129,16,20,2);SetMode(frame,mode+129,796);
+ for(i=56;i<62;i++){Enable(i+97,1);OCommandMsgSetPos(frame,i+97,zahyou_454[mode][i-56][0],zahyou_454[mode][i-56][1],0);}
+ command=&ost[4].rows[mode][0];
+ OCommandMsgOnOff(frame,ocp->menu,ocp->selected,0,1);
+ Enable(command->id+97,1);OCommandMsgSetPos(frame,command->id+97,16,20,2);SetMode(frame,command->id+97,796);SetAlpha(frame,command->id+97,128);
+ OptionCsr23FreePut(frame,1,416,24,184);
+}

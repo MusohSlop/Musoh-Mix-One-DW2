@@ -1,0 +1,1 @@
+{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x279638"], "tier": "exact", "state": "nonmatching", "score": 1014, "note": "first complete draft imported from legacy slot_A222_tried.c; not yet iterated this wave"}

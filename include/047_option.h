@@ -16,6 +16,8 @@ extern u8 *ocp;
 
 #define OC_TICKS      0x38d74   /* int: frame counter, incremented by every loop */
 #define OC_ENDED      0x38d70   /* int */
+#define OC_PAGE       0x38d7c   /* int: menu page */
+#define OC_TIP        0x38d84   /* int: menu row */
 #define OC_DIRTY      0x38dc4   /* u32: redraw state, kept to 4 bits */
 #define OC_TEXT       0x38dcc   /* int[11]: KPuts handles */
 #define OC_ABORT      0x38ee8   /* int: soft-reset abort flag */
@@ -40,6 +42,12 @@ extern void *memalign(unsigned int, unsigned int);
 extern void *memset(void *, int, unsigned int);
 
 extern void OptionAdviceOnOff(int, int, u32);
+extern void OCommandMsgOnOff(int, int, int, int, int);
+extern void OptionCsr1Put(int, int);
+extern void OptionCsr23Put(int, int);
+extern void fade_start(int, int, int);
+extern int fade_proc(void *, int);
+extern u8 gVif1Packet[2][32];
 extern void OptionRecordsInit(int, int);
 extern void OptionRecordEnd(int, int);
 extern void OptionRecordCommonPut(int, int);

@@ -1,0 +1,9 @@
+typedef unsigned long long u64;
+struct Packet617{u64 word[16];};
+struct Frame617{unsigned char prefix[0x800];struct Packet617 packet[8];};
+struct Message617{int value,previous,handle;};
+struct Option617{unsigned char pad[0x35180];struct Frame617 frame[2];unsigned char gap[0x23f4];unsigned tick;unsigned char gap2[0xac];struct Message617 message[8];};
+extern struct Option617 *ocp;
+extern int Kajyuu(int,int,int,int);
+extern int KPutsPlRGBSet(int,int,int,int);
+void OptionEditAnimeSub(int frame,unsigned index){if(index<8){struct Packet617 *packet=&ocp->frame[frame].packet[index];int phase=ocp->tick%160;int alpha;int complement;int red,green;u64 color;struct Message617*message;if(phase>80)alpha=160-phase;else alpha=phase;complement=80-alpha;red=Kajyuu(0,complement,255,alpha);green=Kajyuu(255,complement,0,alpha);message=&ocp->message[index];color=(u64)red;color|=0x100000000ULL;color|=(u64)green<<8;color|=0x80000000ULL;packet->word[13]=color;packet->word[5]=color;packet->word[7]=color;packet->word[9]=color;packet->word[11]=color;KPutsPlRGBSet(message->handle,red,green,0);}}
