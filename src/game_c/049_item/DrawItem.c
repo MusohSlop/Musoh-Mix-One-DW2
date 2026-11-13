@@ -37,7 +37,6 @@ void DrawItem(void)
             continue;
         if (bInViewVolume(item->pos)) {
             sceVif1PkCnt(packet, 0);
-            scale = 128.0f;
             sceVif1PkAlign(packet, 2, 0);
             sceVif1PkAlign(packet, 2, 3);
             sceVif1PkOpenDirectCode(packet, 0);
@@ -46,10 +45,10 @@ void DrawItem(void)
             sceVif1PkAddDirectDataN(packet, data, 1);
             if (item->timer >= 120) {
                 data[0] = 136;
+                scale = 128.0f;
             } else {
                 data[0] = 68;
-                scale = item->timer;
-                scale = scale * 128.0f / 120.0f;
+                scale = item->timer * 128.0f / 120.0f;
             }
             data[1] = 67;
             sceVif1PkAddDirectDataN(packet, data, 1);
