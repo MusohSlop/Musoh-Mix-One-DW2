@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1054,
+ "score": 985,
  "blocker": "C++ rewrite on the inline ModelObj/HumanObj ctors (big1c): leader-loop model pointer not strength-reduced (orig walks &m_modelArray[i]); sprite x/y 0.0f params live in f20/f21 before Trace(Cloth)/CreateStage (orig) vs folded at use; stack-slot/s-register numbering of the inlined ctors"
 }

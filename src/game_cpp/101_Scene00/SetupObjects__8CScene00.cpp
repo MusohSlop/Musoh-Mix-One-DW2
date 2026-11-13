@@ -36,7 +36,8 @@ void CScene00::SetupObjects()
     g_pCurrentArena = g_pArena;
     for (int i = 0; i < 57; i++) {
         if (bUseTexture[i]) {
-            int size = g_sdfTexInfo[i].size << 11;
+            const int &sectors = g_sdfTexInfo[i].size;
+            int size = sectors << 11;
 
             texIndex[i] = CSceneManager::m_pTexManager->m_textures.m_num;
             CSceneManager::m_pTexManager->AddTextureFromFTX((UI80 *)g_pCurrentArena);
@@ -50,7 +51,8 @@ void CScene00::SetupObjects()
 
         if (bUseModel[i]) {
             UI80 *data = (UI80 *)g_pCurrentArena;
-            int size = g_sdfModelInfo[i].size << 11;
+            const int &sectors = g_sdfModelInfo[i].size;
+            int size = sectors << 11;
 
             model = new CModelData;
             model->Create(data, texIndex[MODEL2FTX_TABLE[i]]);
@@ -65,7 +67,8 @@ void CScene00::SetupObjects()
 
         if (bUseMotion[i]) {
             UI80 *data = (UI80 *)g_pCurrentArena;
-            int size = g_sdfMotionInfo[i].size << 11;
+            const int &sectors = g_sdfMotionInfo[i].size;
+            int size = sectors << 11;
 
             motion = new CMotionData;
             motion->Create(data);
@@ -92,7 +95,8 @@ void CScene00::SetupObjects()
     m_clothDataArray.Add(flagData);
     Trace("nClothDataNum = %d\n", 22);
     for (int i = 0; i < 22; i++) {
-        int size = g_sdfUserDataInfo[i].size << 11;
+        const int &sectors = g_sdfUserDataInfo[i].size;
+        int size = sectors << 11;
 
         m_clothDataArray.Add(CClothData::CreateFromSDF((UI80 *)g_pCurrentArena, 0));
         g_pCurrentArena = (char *)g_pCurrentArena + size;
