@@ -41,7 +41,7 @@ extern DMesPacket DMesPktFont[2];
 
 extern DMesClut *gulClutData;
 extern u_long64 sprt_tex0;
-extern int gScreenX, gScreenY, gResV_div;
+extern volatile int gScreenX, gScreenY, gResV_div;  /* volatile per route B (docs/PROCESS.md) */
 
 extern void GSPRM_InitVif1Code(void *packet, int size);
 extern void GSPRM_InitSprtPacket(void *sprite, u_long64 tex0, DMesTexInfo *info, int z);
