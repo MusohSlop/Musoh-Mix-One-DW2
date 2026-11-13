@@ -10,11 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/062_evefctt/_SetEffectFireBlowSheet.bindings.json",
  "functions": [
   "0x2b10e0"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 309
+ "score": 4,
+ "blocker": "w6/big5f: ld FIRE1_TEX lands in the getList-check delay slot (original: after the float args)"
 }

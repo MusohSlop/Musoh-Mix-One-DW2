@@ -1,5 +1,6 @@
 /* set_damage0: apply one attack hit of unit u on unit v (damage, reaction motion, knock-back).
-   wave6/big5d: first draft from m2c, layouts from kill_unit (026) and the 028 Motion block. */
+   wave6/big5d: first draft from m2c, layouts from kill_unit (026) and the 028 Motion block.
+   big5f: damage/rate are separate addressable scalars and stagger a register local (reload spills it to 24(sp)). */
 #include "ee_macros.h"
 #define WRAP_ANGLE(result, value)              \
     if ((value) > 3.1415927f)                  \
@@ -59,7 +60,6 @@ typedef struct DmgAttack {
     int damage;
 } DmgAttack;
 typedef struct DmgPlayer { char pad0[0x16]; short maxhits; char pad18[8]; DmgUnit *unit; } DmgPlayer;
-typedef struct DmgResult { int damage; float rate; int stagger; } DmgResult;
 extern DmgPlayer gPlayerData;
 extern int gGameMode;
 extern int fptosi(float), rand(void);
@@ -95,12 +95,13 @@ static __inline__ void calc_damage(DmgUnit *u, DmgUnit *v, DmgAttack *atk, int b
 void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
 {
     float diff[4] __attribute__((aligned(16)));
-    DmgResult d;
+    int damage;
+    float rate;
     DmgMotion *um = &u->motion, *vm = &v->motion;
     float angle, a;
-    int back, guard, dead, anim, bit;
+    int back, guard, dead, anim, bit, stagger;
 
-    d.stagger = 0;
+    stagger = 0;
     ee_vsub_xyzw(diff, vm->pos, point);
     angle = ee_vu0_atan2(diff[0], diff[2]);
     a = angle - vm->angle;
@@ -111,43 +112,41 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
 
     bit = atk->flags & 0x100;
     if (bit) {
-        d.damage = atk->damage;
-        d.rate = 1.0f;
+        damage = atk->damage;
+        rate = 1.0f;
     } else {
-        int *pdamage = &d.damage;
-        float *prate = &d.rate;
-        calc_damage(u, v, atk, bit, pdamage, prate);
+        calc_damage(u, v, atk, bit, &damage, &rate);
     }
-    if ((u->charid == 12 || u->charid == 20) && (atk->flags & 0x4000)) d.damage *= 2;
+    if ((u->charid == 12 || u->charid == 20) && (atk->flags & 0x4000)) damage *= 2;
     if (!(atk->flags & 0x8000)) {
         change_attack_target(u, v);
         um->hitflags |= 2;
     }
     if (!u->type && u->side != v->side) set_player_target(v);
     dead = 0;
-    if (!(atk->flags & 0x8000) && (*vm->state & 0x10) && back && d.damage <= 80) {
+    if (!(atk->flags & 0x8000) && (*vm->state & 0x10) && back && damage <= 80) {
         guard = 1;
         anim = 96;
         if (!(*vm->state & 0x8000000)) {
-            anim = d.damage <= 40 ? 16 : 49;
+            anim = damage <= 40 ? 16 : 49;
             vm->velocity = atk->guardvel;
             vm->dir = angle;
         }
     } else {
         if (um->kind != 136 && !(atk->flags & 0x8008) && v->maxhp) {
             int sp = v->hp * 100 / v->maxhp;
-            if (sp < 30) sp = d.damage * 4;
-            else if (sp < 60) sp = d.damage * 2;
-            else sp = d.damage;
+            if (sp < 30) sp = damage * 4;
+            else if (sp < 60) sp = damage * 2;
+            else sp = damage;
             IncreaseSpecialPower(v, sp);
-            IncreaseSpecialPower(u, d.damage / 8);
+            IncreaseSpecialPower(u, damage / 8);
         }
         if (!u->type) {
             v->hits++;
             if (v->hits > gPlayerData.maxhits) gPlayerData.maxhits = v->hits;
         }
         guard = 0;
-        if (!(gGameMode & 0x10)) ChangeHP(v, -d.damage);
+        if (!(gGameMode & 0x10)) ChangeHP(v, -damage);
         vm->dir = angle;
         vm->velocity = atk->velocity;
         vm->height = atk->height;
@@ -225,12 +224,12 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
                         vm->velocity = 10.0f;
                         vm->height = 8.0f;
                     }
-                } else if (d.rate >= 2.0f || (*vm->state & 0x8000000)) {
+                } else if (rate >= 2.0f || (*vm->state & 0x8000000)) {
                     anim = back ? 35 : 36;
                     vm->velocity = 10.0f;
                     vm->height = 8.0f;
                 }
-            } else if (d.rate <= 0.5f && !(*vm->state & 0x8040020) && !(fl & 0xc000)) {
+            } else if (rate <= 0.5f && !(*vm->state & 0x8040020) && !(fl & 0xc000)) {
                 if ((fl & 1) || (vm->anims[atk->anim].flags & 0x400)) {
                     anim = back ? 17 : 18;
                     vm->velocity = 30.0f;
@@ -240,7 +239,7 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
                     vm->stun = 5.0f;
                 }
                 vm->height = 0.0f;
-                d.stagger = 1;
+                stagger = 1;
             }
         }
     }
@@ -276,11 +275,11 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         }
         if (!(vm->anims[anim].flags & 0x400)) {
             float len = vm->clip->length;
-            float s = d.damage * 0.5f;
+            float s = damage * 0.5f;
             if (guard) { s *= 0.5f; if (s < 0.0f) s = 0.0f; s = s > 10.0f ? 10.0f : s; }
             else { s = s < 0.0f ? 0.0f : s; s = s > 25.0f ? 25.0f : s; }
             vm->speed = len / (s + len);
         }
     }
-    set_damage_effects(u, v, atk, guard, d.stagger);
+    set_damage_effects(u, v, atk, guard, stagger);
 }

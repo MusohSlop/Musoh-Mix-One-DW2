@@ -17,7 +17,7 @@ void KoeiLogo(void)
 {
     void *data;
     u64 left, right;
-    int alpha, frame, half, count;
+    int alpha, frame, half;
 
     data = sec_read(0xee4f, 211);
     left = load_tim_to_adr(data, gulTexData[12], 360, 0);
@@ -39,7 +39,7 @@ void KoeiLogo(void)
         KLVifTrans(frame);
         kSndWrapFlush(1);
     }
-    for (count = 0; count < 300; count++) {
+    for (alpha = 0; alpha < 300; alpha++) {
         frame = wait_vsync();
         if (g_bSoftReset)
             break;
