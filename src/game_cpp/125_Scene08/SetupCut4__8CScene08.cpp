@@ -20,7 +20,9 @@ static __inline__ void Attach251(Human251 *owner, ModelData251 *model, MotionDat
 
 extern "C" void SetupCut4__8CScene08(Scene251 *s)
 {
-    for (int i = 0; i < 3; i++) {
+    Actor251 **others = s->others;
+    int i;
+    for (i = 0; i < 3; i++) {
         s->actors[i]->Visible(i == 1);
         s->actors[i]->Enable(i == 1);
         s->actors[i]->ResetCloth();
@@ -35,8 +37,8 @@ extern "C" void SetupCut4__8CScene08(Scene251 *s)
     if (small) bone = 18;
     Attach251(a, model, motion, bone);
     a->weapon[1].Show(false);
-    for (int i = 0; i < 12; i++) {
-        s->others[i]->Visible(false);
-        s->others[i]->Enable(false);
+    for (i = 0; i < 12; i++) {
+        others[i]->Visible(false);
+        others[i]->Enable(false);
     }
 }
