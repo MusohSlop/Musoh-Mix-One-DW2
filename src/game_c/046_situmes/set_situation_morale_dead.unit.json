@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 62,
- "blocker": "regalloc: maindata high-part pseudo alternates a0/a1/v1 differently across the map else-if chain; tail army address addu operand order"
+ "score": 5,
+ "blocker": "tail: army*656 must be computed before side*7872 (v0/v1 swap) and beq operand order; pointer form (maindata.army[s] + a) fixed the rest"
 }
