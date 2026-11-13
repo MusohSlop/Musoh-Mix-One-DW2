@@ -263,8 +263,8 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         WRAP_ANGLE(a, t);
         dist = ee_vu0_dist2d(vm->pos, um->pos);
         if (dist < um->nearest && a >= -0.7853982f && a <= 0.7853982f) {
-            um->nearestdir = angle;
             um->nearest = dist;
+            um->nearestdir = angle;
         }
     }
     if (anim != -1) {
