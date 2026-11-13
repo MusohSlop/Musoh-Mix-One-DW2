@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 51
+ "score": 2,
+ "blocker": "scheduling tie: sll of short halfoff placed before dsll ofy<<4 (original after); same as sceGsSetHalfOffset"
 }

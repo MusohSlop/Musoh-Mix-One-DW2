@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x308470"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 8,
+ "blocker": "loop preheader order: i=0 / hoisted pos+size / trap zero placed differently (permuter 10 min: no gain)"
+}

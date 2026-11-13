@@ -3,10 +3,11 @@
 /* Shared declarations for Sony libmpeg csc.c (TU 292): IPU colour-space conversion. */
 #include "288_mpeg.h"
 
-/* Written by the DMA channel 3 handler _ch3dmaCSC; the original accesses are plain (the handler fills
-   its jr delay slot with the isCSCerror store), so no volatile here. */
+/* count is written by the DMA channel 3 handler _ch3dmaCSC and busy-waited by _doCSC2 with no store or
+   call in the loop (PROCESS.md: struct field route B), so it is volatile. _ch3dmaCSC's original has the
+   volatile count store in its jr delay slot, which the 2.10-ee-001003-1 assembler reproduces. */
 typedef struct {
-    int count;          /* 0x00 */
+    volatile int count; /* 0x00 */
     u_int madr;         /* 0x04 */
     u_int qwc;          /* 0x08 */
     u_int mbs;          /* 0x0c */

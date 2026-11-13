@@ -1,6 +1,6 @@
 #include "287_pack.h"
 
-u_long _type2id(int type, u_long ch)
+u_long _type2id(int type, int ch)
 {
     u_long ret = 0;
     int sh = 0;
@@ -17,8 +17,7 @@ u_long _type2id(int type, u_long ch)
             sh = 32;
             break;
         }
-        ch <<= sh;
-        ret = _strmap[type].id | ch;
+        ret = _strmap[type].id | ((u_long)ch << sh);
     }
     return ret;
 }

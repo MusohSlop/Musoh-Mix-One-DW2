@@ -1,0 +1,431 @@
+{
+ "wave": 5,
+ "agent": "LB",
+ "tu_dirs": [
+  "194_graphdev",
+  "196_graphdev",
+  "198_graphdev",
+  "199_graphdev",
+  "200_graphdev",
+  "201_graphdev",
+  "202_graphdev",
+  "203_graphdev",
+  "204_graphdev",
+  "205_graphdev",
+  "206_graphdev",
+  "208_graphdev",
+  "211_graphdev",
+  "212_graphdev",
+  "214_graphdev",
+  "216_devvu0",
+  "218_devvif0",
+  "219_devvif1",
+  "236_libvifpk",
+  "247_libvu0",
+  "250_playmov",
+  "254_videodec",
+  "256_disp",
+  "257_vibuf",
+  "287_pack",
+  "288_mpeg",
+  "289_init",
+  "291_mpc",
+  "292_csc",
+  "295_ipuinit"
+ ],
+ "remaining_bytes": 26860,
+ "nonmatching": [
+  {
+   "symbol": "_clearOnce",
+   "address": "0x30ff68",
+   "size": 72,
+   "tu": "289_init.c",
+   "score": 2,
+   "unit": "src/library/289_init/_clearOnce",
+   "blocker": null
+  },
+  {
+   "symbol": "sceDevVif0PutErr",
+   "address": "0x2ffcb8",
+   "size": 32,
+   "tu": "218_devvif0.c",
+   "score": 5,
+   "unit": "src/library/218_devvif0/sceDevVif0PutErr",
+   "blocker": null
+  },
+  {
+   "symbol": "sceDevVif1PutErr",
+   "address": "0x2fffe8",
+   "size": 32,
+   "tu": "219_devvif1.c",
+   "score": 5,
+   "unit": "src/library/219_devvif1/sceDevVif1PutErr",
+   "blocker": null
+  },
+  {
+   "symbol": "_doCSC",
+   "address": "0x315128",
+   "size": 220,
+   "tu": "292_csc.c",
+   "score": 6,
+   "unit": "src/library/292_csc/_doCSC",
+   "blocker": null
+  },
+  {
+   "symbol": "sceVif1PkOpenUpkCode",
+   "address": "0x3007f0",
+   "size": 144,
+   "tu": "236_libvifpk.c",
+   "score": 8,
+   "unit": "src/library/236_libvifpk/sceVif1PkOpenUpkCode",
+   "blocker": null
+  },
+  {
+   "symbol": "getFIFOindex",
+   "address": "0x3076c0",
+   "size": 64,
+   "tu": "257_vibuf.c",
+   "score": 10,
+   "unit": "src/library/257_vibuf/getFIFOindex",
+   "blocker": "address arithmetic association (tag + n*16 + 16 order)"
+  },
+  {
+   "symbol": "_nextBit",
+   "address": "0x313c78",
+   "size": 328,
+   "tu": "291_mpc.c",
+   "score": 11,
+   "unit": "src/library/291_mpc/_nextBit",
+   "blocker": null
+  },
+  {
+   "symbol": "_type2id",
+   "address": "0x30e690",
+   "size": 144,
+   "tu": "287_pack.c",
+   "score": 13,
+   "unit": "src/library/287_pack/_type2id",
+   "blocker": null
+  },
+  {
+   "symbol": "_decodeOrSkipFrame",
+   "address": "0x30fbf0",
+   "size": 260,
+   "tu": "288_mpeg.c",
+   "score": 19,
+   "unit": "src/library/288_mpeg/_decodeOrSkipFrame",
+   "blocker": null
+  },
+  {
+   "symbol": "sceIpuInit",
+   "address": "0x3159d8",
+   "size": 524,
+   "tu": "295_ipuinit.c",
+   "score": 25,
+   "unit": "src/library/295_ipuinit/ipuinit",
+   "blocker": null
+  },
+  {
+   "symbol": "_initSeq",
+   "address": "0x3102d0",
+   "size": 760,
+   "tu": "289_init.c",
+   "score": 30,
+   "unit": "src/library/289_init/_initSeq",
+   "blocker": null
+  },
+  {
+   "symbol": "_sequenceHeader",
+   "address": "0x3101b8",
+   "size": 276,
+   "tu": "289_init.c",
+   "score": 45,
+   "unit": "src/library/289_init/_sequenceHeader",
+   "blocker": null
+  },
+  {
+   "symbol": "sceGsSetHalfOffset",
+   "address": "0x2fd9f8",
+   "size": 136,
+   "tu": "204_graphdev.c",
+   "score": 51,
+   "unit": "src/library/204_graphdev/sceGsSetHalfOffset",
+   "blocker": null
+  },
+  {
+   "symbol": "sceGsSetHalfOffset2",
+   "address": "0x2fda80",
+   "size": 136,
+   "tu": "205_graphdev.c",
+   "score": 51,
+   "unit": "src/library/205_graphdev/sceGsSetHalfOffset2",
+   "blocker": null
+  },
+  {
+   "symbol": "_sendDataToIPU",
+   "address": "0x3100b8",
+   "size": 220,
+   "tu": "289_init.c",
+   "score": 89,
+   "unit": "src/library/289_init/_sendDataToIPU",
+   "blocker": null
+  },
+  {
+   "symbol": "_doCSC2",
+   "address": "0x3152a8",
+   "size": 404,
+   "tu": "292_csc.c",
+   "score": 91,
+   "unit": "src/library/292_csc/_doCSC2",
+   "blocker": null
+  },
+  {
+   "symbol": "_decodeOrSkipField",
+   "address": "0x30fd30",
+   "size": 340,
+   "tu": "288_mpeg.c",
+   "score": 93,
+   "unit": "src/library/288_mpeg/_decodeOrSkipField",
+   "blocker": null
+  },
+  {
+   "symbol": "_updateRefImage",
+   "address": "0x314730",
+   "size": 716,
+   "tu": "291_mpc.c",
+   "score": 112,
+   "unit": "src/library/291_mpc/_updateRefImage",
+   "blocker": null
+  },
+  {
+   "symbol": "_initRefImages",
+   "address": "0x3105c8",
+   "size": 224,
+   "tu": "289_init.c",
+   "score": 140,
+   "unit": "src/library/289_init/_initRefImages",
+   "blocker": null
+  },
+  {
+   "symbol": "sceVu0DropShadowMatrix",
+   "address": "0x301408",
+   "size": 400,
+   "tu": "247_libvu0.c",
+   "score": 664,
+   "unit": "src/library/247_libvu0/sceVu0DropShadowMatrix",
+   "blocker": null
+  }
+ ],
+ "todo": [
+  {
+   "symbol": "sceDevVu0Exec",
+   "address": "0x2ff420",
+   "size": 16,
+   "tu": "216_devvu0.c"
+  },
+  {
+   "symbol": "sceGsSyncV",
+   "address": "0x2fcb30",
+   "size": 120,
+   "tu": "198_graphdev.c"
+  },
+  {
+   "symbol": "kpmVblankHandler",
+   "address": "0x3075d0",
+   "size": 152,
+   "tu": "256_disp.c"
+  },
+  {
+   "symbol": "kpmViBufBeginPut",
+   "address": "0x3079b0",
+   "size": 232,
+   "tu": "257_vibuf.c"
+  },
+  {
+   "symbol": "kpmViBufPutTs",
+   "address": "0x308380",
+   "size": 236,
+   "tu": "257_vibuf.c"
+  },
+  {
+   "symbol": "sceGsSetDefClear",
+   "address": "0x2fe390",
+   "size": 260,
+   "tu": "212_graphdev.c"
+  },
+  {
+   "symbol": "sceGsResetGraph",
+   "address": "0x2fc6d0",
+   "size": 272,
+   "tu": "194_graphdev.c"
+  },
+  {
+   "symbol": "kpmViBufReset",
+   "address": "0x307870",
+   "size": 316,
+   "tu": "257_vibuf.c"
+  },
+  {
+   "symbol": "sceGsSetDefStoreImage",
+   "address": "0x2fd0a8",
+   "size": 320,
+   "tu": "201_graphdev.c"
+  },
+  {
+   "symbol": "kpmViBufModifyPts",
+   "address": "0x308228",
+   "size": 344,
+   "tu": "257_vibuf.c"
+  },
+  {
+   "symbol": "sceDevVu0PutCnd",
+   "address": "0x2ff520",
+   "size": 364,
+   "tu": "216_devvu0.c"
+  },
+  {
+   "symbol": "sceGsExecLoadImage",
+   "address": "0x2fd1e8",
+   "size": 380,
+   "tu": "202_graphdev.c"
+  },
+  {
+   "symbol": "kpmViBufGetTs",
+   "address": "0x308470",
+   "size": 400,
+   "tu": "257_vibuf.c"
+  },
+  {
+   "symbol": "kpmDispClear",
+   "address": "0x306ff0",
+   "size": 408,
+   "tu": "256_disp.c"
+  },
+  {
+   "symbol": "sceGsSetDefDrawEnv2",
+   "address": "0x2fe580",
+   "size": 480,
+   "tu": "214_graphdev.c"
+  },
+  {
+   "symbol": "sceGsSetDefLoadImage",
+   "address": "0x2fcec0",
+   "size": 484,
+   "tu": "200_graphdev.c"
+  },
+  {
+   "symbol": "sceGsSetDefDrawEnv",
+   "address": "0x2fe1a8",
+   "size": 484,
+   "tu": "211_graphdev.c"
+  },
+  {
+   "symbol": "kpmViBufAddDMA",
+   "address": "0x307ae8",
+   "size": 492,
+   "tu": "257_vibuf.c"
+  },
+  {
+   "symbol": "_id2type",
+   "address": "0x30e720",
+   "size": 508,
+   "tu": "287_pack.c"
+  },
+  {
+   "symbol": "sceGsSetDefDispEnv",
+   "address": "0x2fde38",
+   "size": 576,
+   "tu": "208_graphdev.c"
+  },
+  {
+   "symbol": "kpmDispCreate",
+   "address": "0x3069c8",
+   "size": 604,
+   "tu": "256_disp.c"
+  },
+  {
+   "symbol": "sceGsSetDefDBuff",
+   "address": "0x2fc848",
+   "size": 644,
+   "tu": "196_graphdev.c"
+  },
+  {
+   "symbol": "sceMpegDemuxPssRing",
+   "address": "0x30e920",
+   "size": 716,
+   "tu": "287_pack.c"
+  },
+  {
+   "symbol": "sceGsSetDefDBuffDc",
+   "address": "0x2fdb08",
+   "size": 720,
+   "tu": "206_graphdev.c"
+  },
+  {
+   "symbol": "readMpeg",
+   "address": "0x304d90",
+   "size": 772,
+   "tu": "250_playmov.c"
+  },
+  {
+   "symbol": "sceGsSyncPath",
+   "address": "0x2fcba8",
+   "size": 788,
+   "tu": "199_graphdev.c"
+  },
+  {
+   "symbol": "decBs0",
+   "address": "0x306250",
+   "size": 788,
+   "tu": "254_videodec.c"
+  },
+  {
+   "symbol": "_motionComp0",
+   "address": "0x310970",
+   "size": 788,
+   "tu": "291_mpc.c"
+  },
+  {
+   "symbol": "kpmViBufRestartDMA",
+   "address": "0x307dd8",
+   "size": 792,
+   "tu": "257_vibuf.c"
+  },
+  {
+   "symbol": "kpmDispSetTags",
+   "address": "0x306c28",
+   "size": 956,
+   "tu": "256_disp.c"
+  },
+  {
+   "symbol": "_getRef0",
+   "address": "0x3112f0",
+   "size": 1072,
+   "tu": "291_mpc.c"
+  },
+  {
+   "symbol": "initAll",
+   "address": "0x3050a8",
+   "size": 1224,
+   "tu": "250_playmov.c"
+  },
+  {
+   "symbol": "_PES_packet",
+   "address": "0x30eed0",
+   "size": 1404,
+   "tu": "287_pack.c"
+  },
+  {
+   "symbol": "_getAllRefs",
+   "address": "0x310c88",
+   "size": 1640,
+   "tu": "291_mpc.c"
+  },
+  {
+   "symbol": "sceGsExecStoreImage",
+   "address": "0x2fd368",
+   "size": 1676,
+   "tu": "203_graphdev.c"
+  }
+ ]
+}
