@@ -12,6 +12,10 @@ the symbols it defines: each named symbol must bind (explicit symbol binding,
 global name, or - for a file-local static - the unique same-named static of the
 selected function's original file in the original ELF's .mdebug, cross-checked
 against the ELF symbol table), and all must agree on one section base.
+A COMMON symbol binds to the unique same-named original object of its size,
+inside one zero-initialized (NOBITS) data section (Resolver.common).
+A data word pointing into this object's code binds through the object function
+containing it (Resolver.code_target): V = orig(F) + (S + A - F.st_value).
 """
 import hashlib
 import re
@@ -132,7 +136,7 @@ class Resolver:
                 base,source=self.derived_section(sym['section'])
                 return u32(base+sym['value'],'section symbol binding'),source
             return u32(self.explicit(maps[section])+sym['value'],'section symbol binding'),'explicit_section:'+section
-        if sym['section']==0xfff2:raise RelocationError('COMMON symbol unsupported: '+name)
+        if sym['section']==0xfff2:return self.common(sym)
         if sym['section']==0xfff1:
             # Absolute constants must still be grounded against the original ELF.
             return reference_value(self.ref,self.symbols,name,sym['value']),'observed_absolute:'+name
@@ -146,6 +150,67 @@ class Resolver:
             except RelocationError:pass
             else:return u32(base+sym['value'],'local symbol binding'),source
             raise
+
+    def common(self,sym):
+        """Original address of a COMMON (SHN_COMMON) symbol, by name.
+
+        st_size of a COMMON symbol is its size; the linker allocates it in
+        zero-initialized memory. The unique same-named original symbol must be
+        an object of that size wholly inside one allocated, writable,
+        non-executable NOBITS section (.bss/.sbss). st_value (the requested
+        alignment) is not checked: the original linker placed 16-requesting
+        type_info commons (__ti9bad_alloc at 0x474848) on 8-byte boundaries.
+        Only the address is taken; a COMMON symbol has no bytes to compare.
+        """
+        name=sym['name']
+        if not name:raise RelocationError('unnamed COMMON symbol unsupported')
+        try:address=reference_value(self.ref,self.symbols,name=name)
+        except RelocationError as exc:raise RelocationError('COMMON symbol unsupported: %s (%s)'%(name,exc))
+        hosts=[r for r in self.symbols if r['name']==name and r['value']==address and r['type'] in (0,1)
+               and 0<r['section']<len(self.ref.sections)]
+        if not hosts:raise RelocationError('COMMON symbol %s: original is not a data object'%name)
+        if not sym['size'] or not any(r['size']==sym['size'] for r in hosts):
+            raise RelocationError('COMMON symbol %s: original size differs'%name)
+        homes=[i for i,r in enumerate(self.ref.sections) if r[1]==8 and r[2]&3==3 and not r[2]&4
+               and r[3]<=address and address+sym['size']<=r[3]+r[5]]
+        if len(homes)!=1:raise RelocationError('COMMON symbol %s: original not in one zero-initialized data section'%name)
+        return address,'common_symbol:%s@%s'%(name,section_name(self.ref,homes[0]))
+
+    def code_target(self,sym,addend):
+        """Original address of a data word that points into this object's code.
+
+        D = st_value + A is an offset in object code section X. Inside the
+        selected function: V = T + (D - start), T its original address. Else D
+        must lie in exactly one sized FUNC extent F of X (aliases allowed);
+        a named FUNC relocation symbol must itself contain D. F resolves like a
+        code relocation symbol (explicit symbol binding, else unique original
+        name), its original must be a FUNC of more than D - F.value bytes in
+        executable memory, and V = orig(F) + (D - F.value).
+        """
+        index=sym['section'];destination=sym['value']+addend
+        start=self.candidate['offset'];end=start+self.candidate['size']
+        if index==self.candidate['section'] and start<=destination<end:
+            return u32(self.target['value']+destination-start,'owned-data code target'),'selected_function'
+        if sym['type']==2 and sym['name'] and not sym['value']<=destination<sym['value']+sym['size']:
+            raise RelocationError('owned-data code target outside selected function and outside its symbol '+sym['name'])
+        funcs=[s for s in self.object_symbols() if s['section']==index and s['type']==2 and s['name']
+               and s['size'] and s['value']<=destination<s['value']+s['size']]
+        if not funcs:
+            raise RelocationError('owned-data code target outside selected function and every sized object function')
+        if len({(s['value'],s['size']) for s in funcs})!=1:
+            raise RelocationError('owned-data code target in overlapping object functions')
+        delta=destination-funcs[0]['value'];addresses=set();sources=[]
+        for s in funcs:
+            try:address,source=self.resolve(s)
+            except RelocationError as exc:
+                raise RelocationError('owned-data code target %s+0x%x unbound: %s'%(s['name'],delta,exc))
+            if not any(r['value']==address and r['type']==2 and r['size']>delta
+                       and 0<r['section']<len(self.ref.sections) and self.ref.sections[r['section']][2]&6==6
+                       for r in self.symbols):
+                raise RelocationError('owned-data code target %s+0x%x: bound address is not an original function that long'%(s['name'],delta))
+            addresses.add(address);sources.append(source)
+        if len(addresses)!=1:raise RelocationError('owned-data code target aliases bind to different original functions')
+        return u32(addresses.pop()+delta,'owned-data code target'),'object_function:%s+0x%x(%s)'%(funcs[0]['name'],delta,sources[0])
 
     def object_symbols(self):
         if not hasattr(self,'_object_symbols'):self._object_symbols=all_symbols(self.obj)

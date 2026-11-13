@@ -3,6 +3,10 @@
 Exit 0: exact match. Exit 1: byte/size mismatch. Exit 2: invalid or unsupported.
 Candidate relocations are rejected by default. --relocate applies only supported
 MIPS REL/RELA formulas with grounded symbol bindings before comparing every byte.
+With --relocate, every data section the function reaches is compared in full;
+a data word pointing into this object's code binds to the original address of
+the object function containing it (by name, as for code relocations), and a
+COMMON symbol to its same-named, same-size original in .bss/.sbss.
 """
 import argparse
 import json
@@ -139,7 +143,7 @@ def main():
     ap.add_argument('--object-symbol',help='candidate name override; single --symbol only')
     ap.add_argument('--original-address',type=lambda x:int(x,0),help='original function address; single --symbol only')
     ap.add_argument('--address-map',type=Path,help='JSON object mapping function names to original addresses')
-    ap.add_argument('--relocate',action='store_true',help='apply supported grounded MIPS REL/RELA relocations before comparison')
+    ap.add_argument('--relocate',action='store_true',help='apply supported grounded MIPS REL/RELA relocations (code, owned data, COMMON) before comparison')
     ap.add_argument('--bindings',type=Path,help='JSON explicit symbols/sections relocation bindings; requires --relocate')
     a=ap.parse_args()
     try:
