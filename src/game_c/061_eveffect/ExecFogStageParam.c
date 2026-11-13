@@ -26,7 +26,8 @@ void ExecFogStageParam(Fog *fog){
  ++fog->ticks;
  get_fog_param(&range.near,&range.far);
  if(g_bEventNow){
-  enabled=g_IsStgEfctEvent(fog->sheet) && fog->time>=60;
+  if(!g_IsStgEfctEvent(fog->sheet))enabled=0;
+  else enabled=fog->time>=60;
  }else{
   int active=0,time;
   float target;
@@ -37,11 +38,12 @@ void ExecFogStageParam(Fog *fog){
   }
   fog->target=target;
   time=fog->time*active+active;
-  fog->time=time<=60?time:60;
+  if(time>60)time=60;
+  fog->time=time;
   enabled=fog->time>=60;
  }
- if(enabled){if(sheet->alpha<44)++sheet->alpha;}
- else if(sheet->alpha)--sheet->alpha;
+ if(!enabled){if(sheet->alpha)--sheet->alpha;}
+ else if(sheet->alpha<44)++sheet->alpha;
  MoveFogRange(&range,fog->target,fog->speed);
  if(fog->other)fog->other->alpha=sheet->alpha;
  if(!g_bEventNow)set_sight_stage_range(range.near,range.far);
