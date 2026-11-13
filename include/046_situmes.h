@@ -134,7 +134,9 @@ typedef struct SituGroupInfo {
     unsigned char pad24[2];
     unsigned char soldiers;         /* 0x26 */
     unsigned char goal_bit;         /* 0x27 */
-    unsigned char pad28[6];
+    unsigned char pad28[2];
+    unsigned short count2a;         /* 0x2a: cleared when the group is killed */
+    unsigned short count2c;         /* 0x2c */
     unsigned short wait;            /* 0x2e */
     unsigned char side;             /* 0x30 */
     unsigned char mode;             /* 0x31 */
