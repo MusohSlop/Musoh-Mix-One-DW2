@@ -32,13 +32,13 @@ void check_move(Frame *f)
                 else
                     k = 11.0f;
                 ee_vu0_sincos(f->angle, &s, &c);
-                mv[2] += c * k;
                 mv[0] += s * k;
+                mv[2] += c * k;
             } else if (f->input_direction != 6.2831855f && (e->flags & 0x100)) {
                 k = 8.0f;
                 ee_vu0_sincos(f->input_direction, &s, &c);
-                mv[2] += c * k;
                 mv[0] += s * k;
+                mv[2] += c * k;
             } else if (f->input_direction != 6.2831855f && (e->flags & 0x200000)) {
                 ee_vu0_sincos(f->input_direction, &s, &c);
                 mv[0] += s + s;
@@ -65,8 +65,8 @@ void check_move(Frame *f)
             if (horiz > ay || f->vy >= 0.0f) {
                 float push = ay * (f->y - h);
 
-                mv[2] += push * nz * 1.2f;
                 mv[0] += push * nx * 1.2f;
+                mv[2] += push * nz * 1.2f;
                 if (f->vy >= 0.0f)
                     f->vy = -1.0f;
                 else
@@ -122,13 +122,13 @@ void check_move(Frame *f)
         az = ee_fabs_mask(f->normal[2]);
         horiz = ee_vu0_sqrt(ax * ax + az * az);
         if (horiz > ay) {
-            mv[2] = ((f->normal[2] * 4.0f) / (horiz));
             mv[0] = ((f->normal[0] * 4.0f) / (horiz));
+            mv[2] = ((f->normal[2] * 4.0f) / (horiz));
         } else if (ay != mv[1]) {
             float r = 1.0f - ((horiz * 0.5f) / (ay));
 
-            mv[2] *= r;
             mv[0] *= r;
+            mv[2] *= r;
         }
         f->x += mv[0];
         f->z += mv[2];
