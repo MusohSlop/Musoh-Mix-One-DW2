@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 81,
- "blocker": "prologue: army entry address associates (side*7872+army*656)+base in original; loop body matches"
+ "score": 28,
+ "blocker": "army entry: original computes army*656 before side*7872 (mult operand order) and copies side to t1; pointer form (maindata.army[side] + army) fixed the base association"
 }

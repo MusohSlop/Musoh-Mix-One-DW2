@@ -2,14 +2,13 @@
 
 void scenario_apear_army(int side, int army, int appear)
 {
-    SituArmy *entry = &maindata.army[side][army];
     SituGroupInfo *group;
     int cell[2];
     int mask;
     int i;
 
-    if (group_info[side][entry->leader].data->appear == appear)
-        entry->appeared = maindata.time;
+    if (group_info[side][(maindata.army[side] + army)->leader].data->appear == appear)
+        (maindata.army[side] + army)->appeared = maindata.time;
     mask = side == 0 ? 16 : 32;
     group = group_info[side];
     for (i = 254; i >= 0; i--, group++) {
