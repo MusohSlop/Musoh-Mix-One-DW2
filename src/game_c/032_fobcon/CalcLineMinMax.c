@@ -1,16 +1,5 @@
 #include "032_fobcon.h"
 
-typedef struct LineRef {
-    unsigned char pad[48];
-    LineHeader *header;     /* 0x30 */
-    unsigned short start;   /* 0x34 */
-    unsigned short count;   /* 0x36 */
-    unsigned short kind;    /* 0x38 */
-    unsigned short pad3a;
-    short first;            /* 0x3c */
-    short last;             /* 0x3e */
-} LineRef;
-
 void CalcLineMinMax(LineRef *ref, float *minimum, float *maximum, int mode)
 {
     LineHeader *header = ref->header;

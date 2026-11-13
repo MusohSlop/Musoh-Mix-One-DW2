@@ -62,9 +62,30 @@ typedef struct LineInfo {
     int count;          /* number of points */
 } LineInfo;
 
+/* Per-cell reference to a run of line segments (NewLineHeader). */
+typedef struct LineRef {
+    struct LineRef *previous, *next;
+    FVector *link_a;        /* 0x08 */
+    FVector *link_b;        /* 0x0c */
+    unsigned char pad10[32];
+    LineHeader *header;     /* 0x30 */
+    unsigned short start;   /* 0x34 */
+    unsigned short count;   /* 0x36 */
+    unsigned short kind;    /* 0x38 */
+    unsigned short id;      /* 0x3a */
+    short first;            /* 0x3c */
+    short last;             /* 0x3e */
+} LineRef;
+
+/* Line file record (12 bytes). */
+typedef struct LineRecord {
+    unsigned short column, row, count, id, first, last;
+} LineRecord;
+
 extern unsigned char *pLineHeap;
+extern LineRef *NewLineHeader(LineRef *head);
 extern LineHeader *LinkLineList(LineSeg *lines);
-extern void *SetLineHeader(void *data, LineHeader *header, int index, LineInfo *info);
+extern struct LineRecord *SetLineHeader(struct LineRecord *data, LineHeader *header, int index, int *next);
 
 /* ---- unit lines (SetULine) ---- */
 typedef struct ULineBlock {
@@ -77,7 +98,8 @@ typedef struct ULineBlock {
 } ULineBlock;
 
 typedef struct FobCell {
-    unsigned char head[0x1c];
+    unsigned char head[0x18];
+    struct LineRef *lines;  /* 0x18 */
     ULineBlock **ublocks;   /* 0x1c: 5x5 sub-cells */
 } FobCell;
 
