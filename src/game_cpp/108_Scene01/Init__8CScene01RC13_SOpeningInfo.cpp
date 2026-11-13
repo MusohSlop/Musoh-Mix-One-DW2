@@ -127,12 +127,7 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
   if(n){
    Pot*p=GetPotPosition__2SRv();CMatrix m;
    Unit__7CMatrix(&m);RotateX__7CMatrixf(&m,g_fPI);RotateY__7CMatrixf(&m,GetPotRotate__2SRv());
-   for(int i=0;i<n;i++,p++){
-    float*pos=p->pos;float v[4] __attribute__((aligned(16)));memset(v,0,16);
-    v[3]=1.0f;v[0]=pos[0];v[1]=pos[1];v[2]=pos[2];
-    sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;
-    SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);
-   }
+   float*pos=p->pos;for(int i=0;i<n;i++){float v[4] __attribute__((aligned(16)));memset(v,0,16);v[3]=1.0f; v[0]=pos[0];v[1]=pos[1];v[2]=pos[2];p++;pos=p->pos;sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);}
   }
  }
  SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,1);
