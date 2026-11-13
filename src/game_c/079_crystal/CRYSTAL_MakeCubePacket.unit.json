@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/079_crystal/CRYSTAL_MakeCubePacket.bindings.json",
+ "functions": [
+  "0x2c4db0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 1103,
+ "note": "wave6/big7 first draft (ee_vdot3 for both dot products; .rodata/.lit4 bound). Original spills ~20 values (stack addresses, index*2592, and the packet A+D pair addresses computed before the vertex loop) - 44 B short, register pressure/schedule far off"
+}
