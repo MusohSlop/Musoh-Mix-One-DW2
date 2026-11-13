@@ -1,7 +1,8 @@
 /* gcc 2.9-ee-991111 C++ runtime headers (gcc/cp/inc/exception, new, typeinfo), shared by
  * the libgcc C++ objects exception.cc, new*.cc, tinfo*.cc.  std is not honoured
  * (-fno-honor-std): everything lives in the global namespace, as the mangled names show.
- * Sections are selected with CP_RT_NEW / CP_RT_TYPEINFO.
+ * Sections are selected with CP_RT_NEW / CP_RT_TYPEINFO (typeinfo after exception, as
+ * the original typeinfo header includes <exception>).
  *
  * The originals are separate headers with `#pragma interface "<header>"`, and each .cc that
  * implements one says `#pragma implementation "<header>"` (inline members, vtables and type
@@ -76,6 +77,59 @@ void operator delete[] (void *, const nothrow_t&) throw();
 // default placement versions of operator new
 inline void *operator new(size_t, void *place) throw() { return place; }
 inline void *operator new[](size_t, void *place) throw() { return place; }
+} // extern "C++"
+#endif
+
+#ifdef CP_RT_TYPEINFO
+/* ---- typeinfo ---- */
+/* Named pragmas: an earlier bare #pragma implementation (exception) must not make this
+   header implemented too. */
+#ifdef CP_RT_IMPL_TYPEINFO
+#pragma implementation "typeinfo"
+#endif
+#pragma interface "typeinfo"
+extern "C++" {
+
+class type_info {
+private:
+  // assigning type_info is not supported.  made private.
+  type_info& operator= (const type_info&);
+  type_info (const type_info&);
+
+protected:
+  explicit type_info (const char *n): _name (n) { }
+
+  const char *_name;
+
+public:
+  // destructor
+  virtual ~type_info ();
+    
+  bool before (const type_info& arg) const;
+  const char* name () const
+    { return _name; }
+  bool operator== (const type_info& arg) const;
+  bool operator!= (const type_info& arg) const;
+};
+
+inline bool type_info::
+operator!= (const type_info& arg) const
+{
+  return !operator== (arg);
+}
+
+class bad_cast : public exception {
+public:
+  bad_cast() { }
+  virtual ~bad_cast() { }
+};
+
+class bad_typeid : public exception {
+ public:
+  bad_typeid () { }
+  virtual ~bad_typeid () { }
+};
+
 } // extern "C++"
 #endif
 
