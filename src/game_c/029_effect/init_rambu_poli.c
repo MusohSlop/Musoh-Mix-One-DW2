@@ -55,10 +55,11 @@ void init_rambu_poli(const Vector *position, unsigned int type)
             body->vertex[1].q = 1.0f;
             if (r2 > 0.5f) {
                 body->vertex[2].color = sheet_rgba(r, g, b, 0);
+                body->vertex[2].q = 1.0f;
             } else {
                 body->vertex[2].color = sheet_rgba(255, 192, 255, 0);
+                body->vertex[2].q = 1.0f;
             }
-            body->vertex[2].q = 1.0f;
             if (r3 > 0.5f) {
                 body->vertex[2].color = sheet_rgba(r, g, b, 0);
                 body->vertex[2].q = 1.0f;
