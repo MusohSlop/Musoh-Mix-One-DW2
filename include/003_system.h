@@ -5,7 +5,9 @@ typedef unsigned long long u64;
 typedef unsigned int u32;
 typedef struct Config {
     unsigned enabled:1;
-    unsigned pad:7;
+    unsigned pad:4;
+    unsigned mode:2;
+    unsigned flag7:1;
     unsigned alpha:8;
     unsigned rest:16;
     u32 prefix[3];
@@ -15,6 +17,11 @@ typedef struct Config {
     unsigned dw:12, dh:11, spare2:9;                /* DISPLAY high word */
     u32 tail[2];
 } Config;
+
+/* The same 40-byte record seen as GS register images (DISPFB at 0x10, DISPLAY at 0x18). */
+typedef struct ConfigRegs { u32 head[4]; u64 dispfb, display; u32 tail[2]; } ConfigRegs;
+typedef struct GsDispFb { u64 fbp:9, fbw:6, psm:5, pad0:12, dbx:11, dby:11, pad1:10; } GsDispFb;
+typedef struct DispEnv { GsDispFb dispfb; u64 display; } DispEnv;
 extern Config *gpDBuffPtr;
 
 /* Shared with the VBlank interrupt handler main_callback (0x200c40, registered by
