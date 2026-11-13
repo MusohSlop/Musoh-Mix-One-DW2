@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 122,
- "blocker": "legacy D09: unsigned->float conversion blocks and div ordering"
+ "score": 95,
+ "blocker": "legacy D09: unsigned->float conversion blocks and div ordering",
+ "note": "wave6/big7b: profile divnop (--compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a)."
 }
