@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 58,
  "note": "legacy draft from battle_unit_special.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated",
- "blocker": "IsSpecial now branchy (special=1; if(!special||weapon!=6) special=0). Remaining: timer reload/regalloc in else arm, 0x1c8 FP wrap mov.s, 0x55c range lbu copy"
+ "blocker": "remaining: get_direction delay slot (orig keeps control store last before the first jal), timer reload in the flags&2 else arm (orig re-reads u->timer; ours reuses the test load), timer/control register choice in the timer>0 arm, second face/move copy keeps &target->position in s3 and copies to s2"
 }
