@@ -20,7 +20,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 2618,
+ "score": 702,
  "blocker": "C++ structure recovered (wave6/big5); first loop strength-reduced by ours, regalloc/scheduling of weapon attach paths",
  "note": "wave6/big5: rewritten from m2c C draft into C++ after 110_Scene02 layout, 4355 -> 2901."
 }

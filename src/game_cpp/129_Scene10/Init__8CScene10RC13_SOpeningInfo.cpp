@@ -21,11 +21,11 @@ extern "C" void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int,voi
 static __inline__ bool IsSmall(Human10*a){return a->model->data->bones<33;}
 static __inline__ void HideL(Human10*owner){Actor10*w=&owner->weapon[1];w->Visible(false);w->SetActive(false);}
 static __inline__ void AttachR(Human10*owner,ModelData10*model,MotionData10*motion,int bone){
- if(model){Actor10*w=&owner->weapon[0];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->Attach(owner,bone);w->Visible(true);w->SetActive(true);}
+ if(model){Actor10*w=&owner->weapon[0];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
  else{Actor10*w=&owner->weapon[0];w->Detach();w->SetActive(false);w->Visible(false);}
 }
 static __inline__ void AttachL(Human10*owner,ModelData10*model,MotionData10*motion,int bone){
- if(model){Actor10*w=&owner->weapon[1];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->Attach(owner,bone);w->Visible(true);w->SetActive(true);}
+ if(model){Actor10*w=&owner->weapon[1];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
  else HideL(owner);
 }
 static __inline__ void Single(Human10*a,ModelData10*model,MotionData10*motion){
