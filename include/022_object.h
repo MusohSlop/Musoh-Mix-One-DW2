@@ -63,4 +63,11 @@ extern void ChargeOfView_Target(ObjVec *, ObjVec *);
 extern void ChaseOfView_Target(ObjVec *, ObjVec *);
 extern void ChaseOfView_Target_h(ObjVec *, ObjVec *);
 
+
+/* Vibration (actuator) state, 3 bytes per pad port. */
+typedef struct ActuatorData { unsigned char small, big, pad; } ActuatorData;
+extern ActuatorData gActuatorData[2];
+extern struct GameStatus { char pad[0x44]; int vibration; } gstatus;
+extern int SetActuator(int, int, ActuatorData *);
+
 #endif
