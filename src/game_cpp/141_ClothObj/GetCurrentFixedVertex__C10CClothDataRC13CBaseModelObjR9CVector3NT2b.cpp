@@ -7,6 +7,7 @@ bool CClothData::GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &po
 {
     if (!m_blockCount)
         return false;
+    unsigned int i;
     CMatrix inv;
     if (local) {
         sceVu0CopyMatrix(inv.m, model.JointMatrix(m_rootJoint));
@@ -27,7 +28,7 @@ bool CClothData::GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &po
             m *= inv;
     }
     if (m_blockCount == 1) {
-        for (unsigned int i = 0; i < m_count; i++) {
+        for (i = 0; i < m_count; i++) {
             if (FixedPosition(i))
                 sceVu0ApplyMatrix(pos[i].v, m.m, m_basePos[i].v);
             if (FixedNormal(i))
@@ -35,9 +36,9 @@ bool CClothData::GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &po
         }
         return true;
     }
-    unsigned int n = p[1];
+    unsigned int n = p[1], k;
     p += 2;
-    for (unsigned int k = 0; k < n; k++) {
+    for (k = 0; k < n; k++) {
         unsigned int idx = p[0];
         float w = *(const float *)&p[1];
         p += 2;
@@ -53,7 +54,7 @@ bool CClothData::GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &po
     if (n % 2 == 0)
         p += 2;
     CVector tmp;
-    for (unsigned int j = 1; j < m_blockCount; j++) {
+    for (i = 1; i < m_blockCount; i++) {
         const int *base = p;
         p += 16;
         if (p[0] == m_rootJoint) {
@@ -68,7 +69,7 @@ bool CClothData::GetCurrentFixedVertex(const CBaseModelObj &model, CVector3N &po
         }
         n = p[1];
         p += 2;
-        for (unsigned int k = 0; k < n; k++) {
+        for (k = 0; k < n; k++) {
             unsigned int idx = p[0];
             float w = *(const float *)&p[1];
             p += 2;
