@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 68
+ "score": 45,
+ "blocker": "regalloc s6/s7 (winCamera vs &gVif1Packet) and where the 0x70003ffc frame address is kept in s0 vs rebuilt with lui (and &gVif1Packet rebuilt in the cinema branch)"
 }
