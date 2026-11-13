@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 8
+ "score": 8,
+ "blocker": "assembler: original has both the 991111a short-loop nop and a volatile store in the jr delay slot (only 001003-1 fills it, and it rejects the short loop)"
 }

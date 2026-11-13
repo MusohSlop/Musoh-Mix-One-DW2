@@ -71,6 +71,13 @@ extern CVector normalUL;
 /* Unnamed original .sdata object read as a 32-bit sample step count. */
 extern int camera_sample_steps[];
 
+/* Stage base cell grid: 161 x 161 cells of 500 units (stage.c). */
+typedef struct StageCell {
+    unsigned char data[22];
+    unsigned short flags;       /* 0x16: bits 0-2 walk attribute */
+} StageCell;
+extern StageCell *Stg_basep;
+
 extern int fptosi(float value);
 extern int CheckInBox(CollisionObject *object, const float *minimum, const float *maximum);
 extern int CheckInFobj(const float *position);

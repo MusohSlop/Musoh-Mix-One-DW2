@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/036_collisionf/CollisionDetectLine.bindings.json",
+ "functions": [
+  "0x24e298"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 426,
+ "blocker": "draft from SDK-assisted slot-D collision_line_order.c (1864/1996 B)"
+}

@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 12
+ "score": 12,
+ "blocker": "delay slots (reorg): original fills first early-exit bc1t non-annulled with v0=0, later exits steal ld ra and target 0x164; ours uses bc1tl"
 }

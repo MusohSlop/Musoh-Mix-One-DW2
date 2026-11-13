@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x285e90"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 104,
+ "blocker": "frame: original saves f20/f21 (unused in body) and does not tail-call set_next_motion; s0/s1 roles swapped"
+}

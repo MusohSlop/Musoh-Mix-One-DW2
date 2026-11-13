@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2c6e00"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 34,
+ "blocker": "control flow: exit blocks placed between the entry test and the loop body; loop shape not recovered"
+}

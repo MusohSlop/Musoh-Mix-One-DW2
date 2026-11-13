@@ -1,0 +1,548 @@
+{
+ "wave": 2,
+ "agent": "n5",
+ "lever": "file completion: every remaining function of these original files (todo and nonmatching), using all levers in docs/WAVE_AGENT.md",
+ "tus": [
+  "050_memcard.c",
+  "036_collisionf.c",
+  "135_OpeningManager.cpp",
+  "048_event.c",
+  "129_Scene10.cpp",
+  "072_mainknj.c",
+  "051_inpyn.c",
+  "013_padfunc.c",
+  "081_title.c",
+  "168_SceneManager.cpp",
+  "039_shadow.c",
+  "006_cdlib.c",
+  "185_PacketUtils.cpp",
+  "165_NdimGeometry.cpp"
+ ],
+ "functions": [
+  {
+   "address": "0x286c38",
+   "name": "Mc2InitData",
+   "size": 212,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x288610",
+   "name": "Mc2ExtIcoMakeClose",
+   "size": 560,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x288d08",
+   "name": "Mc2ExtGameMakeClose",
+   "size": 560,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x2894c8",
+   "name": "Mc2ExtGameLoadClose",
+   "size": 560,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28a4e0",
+   "name": "CalcMcSize",
+   "size": 604,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28c3b8",
+   "name": "MusouMCardGameStart",
+   "size": 620,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x288f38",
+   "name": "Mc2ExtGameLoadOpen",
+   "size": 648,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28ac20",
+   "name": "MMcMkDirSub",
+   "size": 676,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28aec8",
+   "name": "MMcOpenSub",
+   "size": 676,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28c100",
+   "name": "MusouMCardGameStartKakunin",
+   "size": 696,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x2881a8",
+   "name": "Mc2ExtIcoMakeOpen",
+   "size": 708,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28bc18",
+   "name": "MMcLoadGame2",
+   "size": 760,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x2891c0",
+   "name": "Mc2ExtGameLoadRead",
+   "size": 776,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x288840",
+   "name": "Mc2ExtGameMakeOpen",
+   "size": 808,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x287c10",
+   "name": "Mc2ExtSysMakeOpen",
+   "size": 1004,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x28a740",
+   "name": "MMcSizeChkSub",
+   "size": 1244,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x289f20",
+   "name": "MMcChDirSub",
+   "size": 1472,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x289920",
+   "name": "MMcCardChkSub",
+   "size": 1532,
+   "state": "nonmatching",
+   "tu": "050_memcard.c"
+  },
+  {
+   "address": "0x24dbe8",
+   "name": "CollisionDetectFobj",
+   "size": 16,
+   "state": "todo",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x250e00",
+   "name": "CheckInFobj",
+   "size": 204,
+   "state": "todo",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x2516f8",
+   "name": "DetectULine",
+   "size": 372,
+   "state": "nonmatching",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x2509f8",
+   "name": "CheckInCobj",
+   "size": 440,
+   "state": "todo",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24ef80",
+   "name": "CollisionDetectCobj",
+   "size": 476,
+   "state": "nonmatching",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x2501c8",
+   "name": "CollisionDetectCobjUnit",
+   "size": 652,
+   "state": "nonmatching",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24dbf8",
+   "name": "CollisionDetectFobjCamera",
+   "size": 784,
+   "state": "nonmatching",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24faa8",
+   "name": "CollisionDetectCobjCameraTrans",
+   "size": 836,
+   "state": "nonmatching",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x250690",
+   "name": "CollisionDetectUnitLine",
+   "size": 872,
+   "state": "nonmatching",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24df08",
+   "name": "SearchPoly2",
+   "size": 912,
+   "state": "nonmatching",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24fdf0",
+   "name": "CalcPolyCamera",
+   "size": 984,
+   "state": "nonmatching",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24ea68",
+   "name": "SearchLine",
+   "size": 1304,
+   "state": "nonmatching",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24f160",
+   "name": "CalcPolyVert",
+   "size": 1920,
+   "state": "todo",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x24e298",
+   "name": "CollisionDetectLine",
+   "size": 1996,
+   "state": "todo",
+   "tu": "036_collisionf.c"
+  },
+  {
+   "address": "0x2e1fa8",
+   "name": "InitOpening__16_GLOBAL_$N$g_padv",
+   "size": 188,
+   "state": "todo",
+   "tu": "135_OpeningManager.cpp"
+  },
+  {
+   "address": "0x2e1af0",
+   "name": "ApplyLight__16_GLOBAL_$N$g_padv",
+   "size": 548,
+   "state": "todo",
+   "tu": "135_OpeningManager.cpp"
+  },
+  {
+   "address": "0x2e2068",
+   "name": "InitGraphics__16_GLOBAL_$N$g_padbib",
+   "size": 876,
+   "state": "todo",
+   "tu": "135_OpeningManager.cpp"
+  },
+  {
+   "address": "0x2e23d8",
+   "name": "RunOpening",
+   "size": 1320,
+   "state": "todo",
+   "tu": "135_OpeningManager.cpp"
+  },
+  {
+   "address": "0x2e4198",
+   "name": "_GLOBAL_$I$g_pad",
+   "size": 1488,
+   "state": "todo",
+   "tu": "135_OpeningManager.cpp"
+  },
+  {
+   "address": "0x2e1250",
+   "name": "DisplayDebugInfo__16_GLOBAL_$N$g_padv",
+   "size": 2020,
+   "state": "todo",
+   "tu": "135_OpeningManager.cpp"
+  },
+  {
+   "address": "0x2e36b8",
+   "name": "SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi",
+   "size": 2124,
+   "state": "todo",
+   "tu": "135_OpeningManager.cpp"
+  },
+  {
+   "address": "0x283f08",
+   "name": "set_evrob",
+   "size": 228,
+   "state": "todo",
+   "tu": "048_event.c"
+  },
+  {
+   "address": "0x285e90",
+   "name": "set_motion_evrob_obj",
+   "size": 288,
+   "state": "todo",
+   "tu": "048_event.c"
+  },
+  {
+   "address": "0x284050",
+   "name": "playback_camera",
+   "size": 712,
+   "state": "todo",
+   "tu": "048_event.c"
+  },
+  {
+   "address": "0x284318",
+   "name": "_SetEvScheduler",
+   "size": 5180,
+   "state": "todo",
+   "tu": "048_event.c"
+  },
+  {
+   "address": "0x2de188",
+   "name": "Init__8CScene10RC13_SOpeningInfo",
+   "size": 4432,
+   "state": "todo",
+   "tu": "129_Scene10.cpp"
+  },
+  {
+   "address": "0x2c1228",
+   "name": "MKNJ_SetCharaName",
+   "size": 220,
+   "state": "todo",
+   "tu": "072_mainknj.c"
+  },
+  {
+   "address": "0x2c1308",
+   "name": "MKNJ_ChgCharaName",
+   "size": 316,
+   "state": "todo",
+   "tu": "072_mainknj.c"
+  },
+  {
+   "address": "0x2c0818",
+   "name": "MKNJ_InitName",
+   "size": 428,
+   "state": "todo",
+   "tu": "072_mainknj.c"
+  },
+  {
+   "address": "0x2c0608",
+   "name": "MKNJ_InitTex",
+   "size": 516,
+   "state": "todo",
+   "tu": "072_mainknj.c"
+  },
+  {
+   "address": "0x2c09c8",
+   "name": "MKNJ_DrawName",
+   "size": 2144,
+   "state": "todo",
+   "tu": "072_mainknj.c"
+  },
+  {
+   "address": "0x28e6d8",
+   "name": "InpYNPutAnimeShinpuku",
+   "size": 372,
+   "state": "todo",
+   "tu": "051_inpyn.c"
+  },
+  {
+   "address": "0x28e530",
+   "name": "InpYNPutFadeOut",
+   "size": 424,
+   "state": "todo",
+   "tu": "051_inpyn.c"
+  },
+  {
+   "address": "0x28eb78",
+   "name": "InpYNInput",
+   "size": 512,
+   "state": "todo",
+   "tu": "051_inpyn.c"
+  },
+  {
+   "address": "0x28e290",
+   "name": "InpYNPutFadeIn",
+   "size": 668,
+   "state": "todo",
+   "tu": "051_inpyn.c"
+  },
+  {
+   "address": "0x28de18",
+   "name": "IYNMake",
+   "size": 964,
+   "state": "todo",
+   "tu": "051_inpyn.c"
+  },
+  {
+   "address": "0x215110",
+   "name": "StartActuator",
+   "size": 148,
+   "state": "todo",
+   "tu": "013_padfunc.c"
+  },
+  {
+   "address": "0x215bb8",
+   "name": "CheckPadDataSub",
+   "size": 452,
+   "state": "todo",
+   "tu": "013_padfunc.c"
+  },
+  {
+   "address": "0x215228",
+   "name": "PadFlush",
+   "size": 500,
+   "state": "todo",
+   "tu": "013_padfunc.c"
+  },
+  {
+   "address": "0x215d80",
+   "name": "CheckPadData",
+   "size": 672,
+   "state": "todo",
+   "tu": "013_padfunc.c"
+  },
+  {
+   "address": "0x215460",
+   "name": "bInitPad",
+   "size": 844,
+   "state": "todo",
+   "tu": "013_padfunc.c"
+  },
+  {
+   "address": "0x2c6e00",
+   "name": "TITLE_ModeManage",
+   "size": 480,
+   "state": "todo",
+   "tu": "081_title.c"
+  },
+  {
+   "address": "0x2c6b18",
+   "name": "TITLE_CrystalDecide",
+   "size": 744,
+   "state": "nonmatching",
+   "tu": "081_title.c"
+  },
+  {
+   "address": "0x2c7300",
+   "name": "TITLE_Init",
+   "size": 1044,
+   "state": "todo",
+   "tu": "081_title.c"
+  },
+  {
+   "address": "0x2f19a8",
+   "name": "CreateFromSDF__13CSceneManagerPUI80",
+   "size": 108,
+   "state": "todo",
+   "tu": "168_SceneManager.cpp"
+  },
+  {
+   "address": "0x2f1ce8",
+   "name": "RenderSceneSetup__13CSceneManagerPUi",
+   "size": 496,
+   "state": "todo",
+   "tu": "168_SceneManager.cpp"
+  },
+  {
+   "address": "0x2f2148",
+   "name": "SetLightMotion__13CSceneManagerP11CMotionDatai",
+   "size": 516,
+   "state": "todo",
+   "tu": "168_SceneManager.cpp"
+  },
+  {
+   "address": "0x2f13e0",
+   "name": "Create__13CSceneManagerss",
+   "size": 1028,
+   "state": "todo",
+   "tu": "168_SceneManager.cpp"
+  },
+  {
+   "address": "0x253b10",
+   "name": "DispShadow",
+   "size": 588,
+   "state": "nonmatching",
+   "tu": "039_shadow.c"
+  },
+  {
+   "address": "0x253d60",
+   "name": "DispShadow2",
+   "size": 800,
+   "state": "nonmatching",
+   "tu": "039_shadow.c"
+  },
+  {
+   "address": "0x20dce0",
+   "name": "WaitSectorReadList",
+   "size": 100,
+   "state": "todo",
+   "tu": "006_cdlib.c"
+  },
+  {
+   "address": "0x20dc10",
+   "name": "SetSectorReadList",
+   "size": 164,
+   "state": "todo",
+   "tu": "006_cdlib.c"
+  },
+  {
+   "address": "0x20dd48",
+   "name": "StopSectorReadList",
+   "size": 168,
+   "state": "todo",
+   "tu": "006_cdlib.c"
+  },
+  {
+   "address": "0x20d6e0",
+   "name": "BlockSectorReadList",
+   "size": 288,
+   "state": "todo",
+   "tu": "006_cdlib.c"
+  },
+  {
+   "address": "0x20d530",
+   "name": "SectorReadListCallback",
+   "size": 428,
+   "state": "todo",
+   "tu": "006_cdlib.c"
+  },
+  {
+   "address": "0x2fa320",
+   "name": "_GLOBAL_$I$_2PU$g_enableAlphaEnv",
+   "size": 604,
+   "state": "todo",
+   "tu": "185_PacketUtils.cpp"
+  },
+  {
+   "address": "0x2ef5e0",
+   "name": "MulAdd__9CVector3NfRC9CVector3N",
+   "size": 136,
+   "state": "todo",
+   "tu": "165_NdimGeometry.cpp"
+  }
+ ]
+}
