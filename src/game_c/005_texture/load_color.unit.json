@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 31,
- "blocker": "is8 = (psm==0x13) becomes sltiu/movz; original keeps a bne with li a1,0/1 and a 64-bit compare without truncation"
+ "blocker": "is8 test: original keeps bne + li a1,1 with 64-bit compare; every if/else/switch/type form becomes movz or sltiu"
 }

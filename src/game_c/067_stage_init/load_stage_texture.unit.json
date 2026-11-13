@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 13
+ "score": 13,
+ "blocker": "regalloc: gulTexData pointer gets v1 (orig v0), so its load schedules above the data copy; statement order/types/profiles tried"
 }

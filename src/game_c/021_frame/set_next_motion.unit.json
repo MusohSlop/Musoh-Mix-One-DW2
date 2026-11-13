@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 8
+ "score": 8,
+ "blocker": "toolchain: signature S (shortloop_study) - floatuns cvt.s.w in b delay slot; no available assembler"
 }

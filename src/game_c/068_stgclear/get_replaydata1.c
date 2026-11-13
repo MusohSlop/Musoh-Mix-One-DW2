@@ -23,7 +23,7 @@ void get_replaydata1(int frame,int update){int j;int i;int k;int total;int count
  for(k=frame;k<=cl0buf->time;k++)if(r->point[k]!=total){total=g_get_smallmap_dir((float)((r->point[k]>>4)-((total>>4)&15))*50.0f,(float)((r->point[k]&15)-(total&15))*50.0f);if(total>=0)cl0buf->direction[i][j]=total;break;}
  if(!g->state->special){cl0buf->models[index]=4;cl0buf->scale[index]=1.0f;}
  else{cl0buf->models[index]=bf_team[i];if(!g->flag)cl0buf->scale[index]=1.0f;else cl0buf->scale[index]=0.7f;}
- count++;cl0buf->position[index][1]=g_get_smallmap_height(cl0buf->models[index],cl0buf->position[index][0],cl0buf->position[index][2]);
+ count++;{float x=cl0buf->position[index][0],z=cl0buf->position[index][2];cl0buf->position[index][1]=g_get_smallmap_height(cl0buf->models[index],x,z);}
  cl0buf->rotation[index][0]=0;cl0buf->rotation[index][1]=bf_obj_dir[cl0buf->direction[i][j]];cl0buf->rotation[index][2]=0;cl0buf->rotation[index][3]=1.0f;
  g_set_objMatrix(cl0buf->matrices[index],cl0buf->rotation[index],cl0buf->position[index],cl0buf->objects[index],cl0buf->scale[index]);
  switch(cl0buf->ranks[i][j]){

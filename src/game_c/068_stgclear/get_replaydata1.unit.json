@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 30
+ "score": 2,
+ "blocker": "scheduling: sll t3 (index*64) vs addiu t1 (count+1) order at the k-loop head; count++ position tried"
 }

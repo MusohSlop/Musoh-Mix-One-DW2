@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 54
+ "score": 54,
+ "blocker": "same as load_color: is8 test branch vs movz/sltiu"
 }
