@@ -48,7 +48,8 @@ void DrawItem(void)
                 data[0] = 136;
             } else {
                 data[0] = 68;
-                scale = item->timer * 128.0f / 120.0f;
+                scale = item->timer;
+                scale = scale * 128.0f / 120.0f;
             }
             data[1] = 67;
             sceVif1PkAddDirectDataN(packet, data, 1);

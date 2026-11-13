@@ -4,8 +4,8 @@ static void scenario_kill_group_3_4(int side)
 {
     SituGroupInfo *group = group_info[side];
     int cell[2];
-    int mask = side != 0 ? 32 : 16;
-    int i;
+    int mask = side ? 32 : 16;
+    int i, r;
 
     for (i = 254; i >= 0; i--, group++) {
         if (group->hidden)
@@ -21,7 +21,8 @@ static void scenario_kill_group_3_4(int side)
                 if (group->map_x < 10) {
                     if (group->map_y >= 8) {
                         if (group->map_y < 12) {
-                            if (rand() % 4 < 3)
+                            r = rand() % 4;
+                            if (r < 3)
                                 scenario_kill_group_one(group);
                         }
                     }
