@@ -53,7 +53,7 @@ struct SRegEnv {
 };
 
 struct THeader {
-    unsigned short mipnum;      /* 0: mipmap levels - 1 */
+    short mipnum;      /* 0: mipmap levels - 1 */
     short clutnum;              /* 2 */
     short psm;                  /* 4 */
     short clutpsm;              /* 6 */
@@ -99,10 +99,11 @@ static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
         SLoadPacket *p = &env->mip[i];
         THeader *h = s->header;
         int w = h->width, ht = h->height, psm = h->psm;
+        GsBitbltbuf *bb = &p->bitbltbuf.f;
         p->trxreg = (u64)w | ((u64)ht << 32);
-        p->bitbltbuf.f.DBP = 0;
-        p->bitbltbuf.f.DBW = TrxBufWidth(w);
-        p->bitbltbuf.f.DPSM = psm;
+        bb->DBP = 0;
+        bb->DBW = TrxBufWidth(w);
+        bb->DPSM = psm;
     }
     if (s->header->clutnum) {
         env->clut = new SLoadPacket[s->header->clutnum];
@@ -163,15 +164,16 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
         if (s->header->u.s.tbw[i] == 1)
             s->header->u.s.tbw[i] = 2;
     }
-    for (j = 0; j < 2; j++) {
-        for (i = 0; i < s->header->mipnum; i++) {
-            SLoadPacket *p = &s->env[j].mip[i + 1];
+    for (int k = 0; k < 2; k++) {
+        for (int m = 0; m < s->header->mipnum; m++) {
+            SLoadPacket *p = &s->env[k].mip[m + 1];
             THeader *h = s->header;
-            int w = h->width >> (i + 1), ht = h->height >> (i + 1), psm = h->psm;
+            int w = h->width >> (m + 1), ht = h->height >> (m + 1), psm = h->psm;
+            GsBitbltbuf *bb = &p->bitbltbuf.f;
             p->trxreg = (u64)w | ((u64)ht << 32);
-            p->bitbltbuf.f.DBP = 0;
-            p->bitbltbuf.f.DBW = TrxBufWidth(w);
-            p->bitbltbuf.f.DPSM = psm;
+            bb->DBP = 0;
+            bb->DBW = TrxBufWidth(w);
+            bb->DPSM = psm;
         }
     }
     return true;
