@@ -7,8 +7,9 @@
 
 extern char *advice_msg[9][8];
 extern int KPutsLoopChk(void);
-extern void KPutsLoopClear(void);
-extern void KPutsLoop(char *);
+/* Both return the value they store last (v0 set before jr ra in the binary). */
+extern int KPutsLoopClear(void);
+extern int KPutsLoop(char *);
 extern void OptionAdviceStandard(void);
 
 void OptionAdviceOnOff(int frame, int enabled, u32 tip)
@@ -26,8 +27,8 @@ void OptionAdviceOnOff(int frame, int enabled, u32 tip)
                 return;
             OptionAdviceStandard();
             KPutsLoop(advice_msg[8][tip]);
-            OC(u32, OC_PREV_TIP) = tip;
             OC(int, OC_PREV_PAGE) = 8;
+            OC(u32, OC_PREV_TIP) = tip;
         }
     } else if (KPutsLoopChk()) {
         KPutsLoopClear();
