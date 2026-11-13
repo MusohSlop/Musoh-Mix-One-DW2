@@ -1,334 +1,175 @@
-/* First draft (m2c --valid-syntax), not yet cleaned up: types are placeholders. */
-typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
-typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_SYNC() (0)
-#define M2C_BREAK() (0)
-#define M2C_TRAP_IF(cond) (0)
-#define NULL 0
-#define M2C_UNK s32
-typedef long long s128;
-static s8 sp[1024];
-#define M2C_UNK8 s8
-#define M2C_UNK16 s16
-#define M2C_UNK32 s32
-#define M2C_UNK64 s64
-#define M2C_STRUCT_COPY(dst, src, size) (dst = src)
-static s32 sp14[64];
-M2C_UNK sceVu0ApplyMatrix(); /* extern */
-M2C_UNK sceVu0FTOI4Vector();            /* extern */
-extern M2C_UNK map_u_buff;
-extern M2C_UNK map_u_buff4;
-extern M2C_UNK mini_map_data;
-extern M2C_UNK mm_data;
-extern M2C_UNK player_buff;
+#include "017_minimap.h"
+/* minimap.c: set_minimap_unit_map - circular unit map: filled disc and ring (map texture
+   coordinates) as 32-segment triangle fan and quad strip. */
 
-void set_minimap_unit_map(void *arg0, f32 fparg0) {
-    s16 sp4;
-    u16 sp6;
-    u16 sp10;
-    f32 sp20;
-    f32 sp24;
-    f32 sp30;
-    f32 sp34;
-    f32 sp38;
-    f32 sp3C;
-    f32 sp40;
-    f32 sp44;
-    M2C_UNK32 sp48;
-    f32 sp4C;
-    f32 sp50;
-    f32 sp54;
-    f32 sp58;
-    f32 sp5C;
-    f32 sp60;
-    f32 sp64;
-    M2C_UNK32 sp68;
-    f32 sp6C;
-    M2C_UNK sp70;
-    s8 *spB0;
-    s8 *spB4;
-    f32 *spB8;
-    f32 *spBC;
-    f32 *spC0;
-    u16 *spC4;
-    f32 *spC8;
-    f32 *spCC;
-    f32 *spD0;
-    f32 *spD4;
-    f32 *spD8;
-    f32 temp_f0;
-    f32 temp_f0_2;
-    f32 temp_f0_3;
-    f32 temp_f0_4;
-    f32 temp_f0_5;
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f1_3;
-    f32 temp_f1_4;
-    f32 temp_f1_5;
-    f32 temp_f2;
-    f32 temp_f4;
-    f32 temp_f5;
-    f32 temp_f5_2;
-    f32 temp_f5_3;
-    f32 temp_f6;
-    f32 temp_f6_2;
-    f32 temp_f7;
-    s32 temp_lo;
-    s32 temp_lo_2;
-    s32 temp_s3;
-    s32 var_s0;
-    s32 var_s0_2;
-    s32 var_s0_3;
-    s32 var_s0_4;
-    s64 temp_s6;
-    s64 temp_v1;
-    s64 temp_v1_2;
-    s8 *var_s1;
-    s8 *var_s1_2;
-    s8 *var_s1_3;
-    s8 *var_s1_4;
+#define P16(p, o) (*(unsigned short *)((char *)(p) + (o)))
+#define P32(p, o) (*(unsigned int *)((char *)(p) + (o)))
+#define P64(p, o) (*(u64 *)((char *)(p) + (o)))
+typedef struct MiniIVector { int v[4]; } MiniIVector __attribute__((aligned(16)));
+typedef struct MiniPlayer { unsigned char pad[416]; float x, pad1a4, z; } MiniPlayer;
+typedef union MiniQ { float f; unsigned int i; } MiniQ;
 
-    spB0 = (*(s32 *)0x70003FFC * 0xC20) + &map_u_buff;
-    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf4xyzw, $vf0xyzw, $vf0xyzw */);
-    M2C_ERROR(/* unknown instruction: vadd.w $vf4w, $vf4w, $vf0w */);
-    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf5xyzw, $vf4xyzw */);
-    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf6xyzw, $vf5xyzw */);
-    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf7xyzw, $vf6xyzw */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf4, 0x30($a0) */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf5, 0x20($a0) */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf6, 0x10($a0) */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf7, ($a0) */);
-    M2C_ERROR(/* unknown instruction: lqc2 $vf16, ($a0) */);
-    M2C_ERROR(/* unknown instruction: lqc2 $vf17, 0x10($a0) */);
-    M2C_ERROR(/* unknown instruction: lqc2 $vf18, 0x20($a0) */);
-    M2C_ERROR(/* unknown instruction: lqc2 $vf19, 0x30($a0) */);
-    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-    M2C_ERROR(/* unknown instruction: vcallms 0x80 */);
-    M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf16, ($a0) */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf17, 0x10($a0) */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf18, 0x20($a0) */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf19, 0x30($a0) */);
-    temp_f5 = M2C_FIELD(arg0, f32 *, 0);
-    temp_f6 = M2C_FIELD(arg0, f32 *, 4);
-    sp38 = 0.0f;
-    sp30 = temp_f5;
-    sp34 = temp_f6;
-    sp3C = 1.0f;
-    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-    M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-    spD0 = &sp40;
-    spD4 = &sp50;
-    spC4 = &sp10;
-    spCC = &sp30;
-    spC8 = &sp20;
-    spD8 = &sp60;
-    temp_f1 = *((M2C_FIELD(&mm_data, s32 *, 8) * 0x10) + &mini_map_data);
-    sp58 = sp38;
-    sp5C = 1.0f;
-    var_s1 = spB0 + 0x20;
-    var_s0 = 0;
-    sp50 = temp_f5 + (M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * temp_f1 * 0.5f * 0.9f);
-    sp54 = temp_f6 + (M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * temp_f1 * 0.5f * 0.9f * 0.5f);
-    do {
-        *spD0 = (s128) *spD4;
-        var_s0 += 1;
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-        sp58 = 0.0f;
-        temp_f0 = *((M2C_FIELD(&mm_data, s32 *, 8) * 0x10) + &mini_map_data);
-        sp5C = 1.0f;
-        sp50 = M2C_FIELD(arg0, f32 *, 0) + (M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * temp_f0 * 0.5f * 0.9f);
-        sp54 = M2C_FIELD(arg0, f32 *, 4) + (M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * temp_f0 * 0.5f * 0.9f * 0.5f);
-        sceVu0FTOI4Vector(spC4, spCC);
-        M2C_FIELD(var_s1, u16 *, 0x20) = sp10;
-        M2C_FIELD(var_s1, s32 *, 0x24) = 0xFFFF;
-        M2C_FIELD(var_s1, u16 *, 0x22) = sp14;
-        sceVu0FTOI4Vector(spC4, spD0);
-        M2C_FIELD(var_s1, u16 *, 0x38) = sp10;
-        M2C_FIELD(var_s1, s32 *, 0x3C) = 0xFFFF;
-        M2C_FIELD(var_s1, u16 *, 0x3A) = sp14;
-        sceVu0FTOI4Vector(spC4, spD4);
-        M2C_FIELD(var_s1, u16 *, 0x50) = sp10;
-        M2C_FIELD(var_s1, s32 *, 0x54) = 0xFFFF;
-        M2C_FIELD(var_s1, u16 *, 0x52) = sp14;
-        var_s1 += 0x60;
-    } while (var_s0 < 0x20);
-    sp30 = 0.0f;
-    sp34 = 0.0f;
-    sp38 = 0.0f;
-    sp3C = 1.0f;
-    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-    M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-    temp_s3 = (0x3F800000 << 0x20) | 0x80 | 0x808000;
-    var_s1_2 = spB0 + 0x20;
-    var_s0_2 = 0;
-    sp58 = sp30;
-    sp50 = M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * 10.0f * 0.9f;
-    sp54 = -M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * 10.0f * 0.9f;
-    sp5C = 1.0f;
-    do {
-        *spD0 = (s128) *spD4;
-        var_s0_2 += 1;
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-        sp58 = 0.0f;
-        sp5C = 1.0f;
-        sp50 = M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * 10.0f * 0.9f;
-        sp54 = -M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * 10.0f * 0.9f;
-        sceVu0ApplyMatrix(spC8, &sp70, spCC);
-        sp20 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0xA0) * 1.975f) / 1000.0f) + 769.0f;
-        sp24 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A8) * 1.975f) / 1000.0f) + 1.0f;
-        sceVu0FTOI4Vector(spC4, spC8);
-        M2C_FIELD(var_s1_2, u16 *, 0x18) = sp10;
-        M2C_FIELD(var_s1_2, u16 *, 0x1A) = sp14;
-        sceVu0ApplyMatrix(spC8, &sp70, spD0);
-        sp20 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A0) * 1.975f) / 1000.0f) + 769.0f;
-        sp24 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A8) * 1.975f) / 1000.0f) + 1.0f;
-        sceVu0FTOI4Vector(spC4, spC8);
-        M2C_FIELD(var_s1_2, u16 *, 0x30) = sp10;
-        M2C_FIELD(var_s1_2, u16 *, 0x32) = sp14;
-        sceVu0ApplyMatrix(spC8, &sp70, spD4);
-        sp20 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A0) * 1.975f) / 1000.0f) + 769.0f;
-        sp24 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A8) * 1.975f) / 1000.0f) + 1.0f;
-        sceVu0FTOI4Vector(spC4, spC8);
-        M2C_FIELD(var_s1_2, u16 *, 0x48) = sp10;
-        M2C_FIELD(var_s1_2, u16 *, 0x4A) = sp14;
-        sp4 = 0x80;
-        temp_lo = (s32) (M2C_FIELD(&mm_data, u8 *, 0xC) * 0x50) / 30;
-        sp6 = (u16) temp_lo;
-        temp_v1 = temp_lo & 0xFFFF;
-        M2C_FIELD(var_s1_2, s64 *, 0x10) = (s64) (temp_s3 | (temp_v1 << 0x18));
-        M2C_FIELD(var_s1_2, s64 *, 0x28) = (s64) (temp_s3 | (temp_v1 << 0x18));
-        M2C_FIELD(var_s1_2, s64 *, 0x40) = (s64) (temp_s3 | ((s64) sp6 << 0x18));
-        var_s1_2 += 0x60;
-    } while (var_s0_2 < 0x20);
-    spB4 = (*(s32 *)0x70003FFC * 0xE20) + &map_u_buff4;
-    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-    M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-    temp_f7 = M2C_FIELD(arg0, f32 *, 0);
-    temp_f6_2 = M2C_FIELD(arg0, f32 *, 4);
-    temp_f1_2 = *((M2C_FIELD(&mm_data, s32 *, 8) * 0x10) + &mini_map_data);
-    sp68 = 0;
-    sp48 = 0;
-    temp_f0_2 = M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * temp_f1_2 * 0.5f;
-    temp_f1_3 = M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * temp_f1_2 * 0.5f;
-    var_s1_3 = spB4 + 0x20;
-    sp4C = 1.0f;
-    sp6C = 1.0f;
-    var_s0_3 = 0;
-    sp60 = temp_f7 + temp_f1_3;
-    sp64 = temp_f6_2 + (temp_f0_2 * 0.5f);
-    sp40 = temp_f7 + (temp_f1_3 * 0.9f);
-    sp44 = temp_f6_2 + (temp_f0_2 * 0.9f * 0.5f);
-    do {
-        *spCC = (s128) *spD0;
-        *spD4 = (s128) *spD8;
-        var_s0_3 += 1;
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-        temp_f5_2 = M2C_FIELD(arg0, f32 *, 0);
-        temp_f4 = M2C_FIELD(arg0, f32 *, 4);
-        sp48 = 0;
-        sp4C = 1.0f;
-        temp_f0_3 = *((M2C_FIELD(&mm_data, s32 *, 8) * 0x10) + &mini_map_data);
-        sp68 = 0;
-        sp6C = 1.0f;
-        temp_f1_4 = M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * temp_f0_3 * 0.5f;
-        temp_f0_4 = M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * temp_f0_3 * 0.5f;
-        sp60 = temp_f5_2 + temp_f0_4;
-        sp64 = temp_f4 + (temp_f1_4 * 0.5f);
-        sp40 = temp_f5_2 + (temp_f0_4 * 0.9f);
-        sp44 = temp_f4 + (temp_f1_4 * 0.9f * 0.5f);
-        sceVu0FTOI4Vector(spC4, spCC);
-        M2C_FIELD(var_s1_3, u16 *, 0x20) = sp10;
-        M2C_FIELD(var_s1_3, s32 *, 0x24) = 0xFFFF;
-        M2C_FIELD(var_s1_3, u16 *, 0x22) = sp14;
-        sceVu0FTOI4Vector(spC4, spD0);
-        M2C_FIELD(var_s1_3, u16 *, 0x38) = sp10;
-        M2C_FIELD(var_s1_3, s32 *, 0x3C) = 0xFFFF;
-        M2C_FIELD(var_s1_3, u16 *, 0x3A) = sp14;
-        sceVu0FTOI4Vector(spC4, spD4);
-        M2C_FIELD(var_s1_3, u16 *, 0x50) = sp10;
-        M2C_FIELD(var_s1_3, s32 *, 0x54) = 0xFFFF;
-        M2C_FIELD(var_s1_3, u16 *, 0x52) = sp14;
-        sceVu0FTOI4Vector(spC4, spD8);
-        M2C_FIELD(var_s1_3, u16 *, 0x68) = sp10;
-        M2C_FIELD(var_s1_3, s32 *, 0x6C) = 0xFFFF;
-        M2C_FIELD(var_s1_3, u16 *, 0x6A) = sp14;
-        var_s1_3 += 0x70;
-    } while (var_s0_3 < 0x20);
-    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-    M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-    spB8 = spCC;
-    var_s0_4 = 0;
-    temp_f5_3 = M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * 10.0f;
-    spC0 = spD4;
-    temp_f2 = -M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * 10.0f;
-    spBC = spD0;
-    temp_s6 = (0x3F800000 << 0x20) | 0x80 | 0x808000;
-    var_s1_4 = spB4 + 0x20;
-    sp40 = temp_f5_3 * 0.9f;
-    sp44 = temp_f2 * 0.9f;
-    sp60 = temp_f5_3;
-    sp64 = temp_f2;
-    sp68 = 0;
-    sp48 = 0;
-    sp4C = 1.0f;
-    sp6C = 1.0f;
-    do {
-        *spB8 = (s128) *spBC;
-        *spC0 = (s128) *spD8;
-        var_s0_4 += 1;
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-        sp48 = 0;
-        temp_f0_5 = M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * 10.0f;
-        sp4C = 1.0f;
-        sp68 = 0;
-        temp_f1_5 = -M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * 10.0f;
-        sp6C = 1.0f;
-        sp60 = temp_f0_5;
-        sp64 = temp_f1_5;
-        sp40 = temp_f0_5 * 0.9f;
-        sp44 = temp_f1_5 * 0.9f;
-        sceVu0ApplyMatrix(spC8, &sp70, spB8);
-        sp20 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A0) * 1.975f) / 1000.0f) + 769.0f;
-        sp24 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A8) * 1.975f) / 1000.0f) + 1.0f;
-        sceVu0FTOI4Vector(spC4, spC8);
-        M2C_FIELD(var_s1_4, u16 *, 0x18) = sp10;
-        M2C_FIELD(var_s1_4, u16 *, 0x1A) = sp14;
-        sceVu0ApplyMatrix(spC8, &sp70, spBC);
-        sp20 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A0) * 1.975f) / 1000.0f) + 769.0f;
-        sp24 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A8) * 1.975f) / 1000.0f) + 1.0f;
-        sceVu0FTOI4Vector(spC4, spC8);
-        M2C_FIELD(var_s1_4, u16 *, 0x30) = sp10;
-        M2C_FIELD(var_s1_4, u16 *, 0x32) = sp14;
-        sceVu0ApplyMatrix(spC8, &sp70, spC0);
-        sp20 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A0) * 1.975f) / 1000.0f) + 769.0f;
-        sp24 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A8) * 1.975f) / 1000.0f) + 1.0f;
-        sceVu0FTOI4Vector(spC4, spC8);
-        M2C_FIELD(var_s1_4, u16 *, 0x48) = sp10;
-        M2C_FIELD(var_s1_4, u16 *, 0x4A) = sp14;
-        sceVu0ApplyMatrix(spC8, &sp70, spD8);
-        sp20 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A0) * 1.975f) / 1000.0f) + 769.0f;
-        sp24 += ((M2C_FIELD(M2C_FIELD(&player_buff, void **, 0x180), f32 *, 0x1A8) * 1.975f) / 1000.0f) + 1.0f;
-        sceVu0FTOI4Vector(spC4, spC8);
-        M2C_FIELD(var_s1_4, u16 *, 0x60) = sp10;
-        M2C_FIELD(var_s1_4, u16 *, 0x62) = sp14;
-        sp4 = 0x80;
-        M2C_FIELD(var_s1_4, s64 *, 0x40) = temp_s6;
-        temp_lo_2 = (s32) (M2C_FIELD(&mm_data, u8 *, 0xC) * 0x50) / 30;
-        M2C_FIELD(var_s1_4, s64 *, 0x58) = temp_s6;
-        sp6 = (u16) temp_lo_2;
-        temp_v1_2 = temp_lo_2 & 0xFFFF;
-        sp6 = 0;
-        M2C_FIELD(var_s1_4, s64 *, 0x10) = (s64) (temp_s6 | (temp_v1_2 << 0x18));
-        M2C_FIELD(var_s1_4, s64 *, 0x28) = (s64) (temp_s6 | (temp_v1_2 << 0x18));
-        var_s1_4 += 0x70;
-    } while (var_s0_4 < 0x20);
+#define MM_XYZ(o, src) \
+    sceVu0FTOI4Vector((MiniFixed *)&f, src); \
+    P16(q, (o)) = f.v[0]; \
+    P16(q, (o) + 2) = f.v[1]; \
+    P32(q, (o) + 4) = 0xffff;
+#define MM_UV(o, src) \
+    sceVu0ApplyMatrix(&w, &m, src); \
+    w.v[0] = ((MiniPlayer *)player_buff.unit)->x * 1.975f / 1000.0f + 769.0f + w.v[0]; \
+    w.v[1] = ((MiniPlayer *)player_buff.unit)->z * 1.975f / 1000.0f + 1.0f + w.v[1]; \
+    sceVu0FTOI4Vector((MiniFixed *)&f, &w); \
+    P16(q, (o)) = f.v[0]; \
+    P16(q, (o) + 2) = f.v[1];
+#define MM_RGBAQ(c, q) \
+    ((u64)(c)[0] | ((u64)(c)[1] << 8) | ((u64)(c)[2] << 16) | ((u64)(c)[3] << 24) | ((u64)(q).i << 32))
+
+void set_minimap_unit_map(float *pos, float angle)
+{
+    unsigned short c[4];
+    MiniIVector f;
+    MiniVector w;
+    MiniVector v[4];
+    MiniMatrix m;
+    unsigned char *base, *base4, *q;
+    float *md;
+    float s, co;
+    MiniQ one;
+    int i;
+
+    one.f = 1.0f;
+    base = map_u_buff[MM_BUFFER];
+    ee_unit_matrix(&m);
+    ee_vu0_rot_matrix_z(&m, &m, angle);
+
+    /* disc: triangle fan around the player */
+    v[0].v[0] = pos[0];
+    v[0].v[1] = pos[1];
+    v[0].v[2] = 0;
+    v[0].v[3] = one.f;
+    ee_vu0_sincos(v[0].v[2], &s, &co);
+    md = mini_map_data[mm_data.size];
+    v[2].v[0] = pos[0] + s * md[0] * 0.5f * 0.9f;
+    v[2].v[1] = pos[1] + co * md[0] * 0.5f * 0.9f * 0.5f;
+    v[2].v[2] = v[0].v[2];
+    v[2].v[3] = one.f;
+    q = base + 32;
+    for (i = 0; i < 32;) {
+        v[1] = v[2];
+        i++;
+        ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
+        md = mini_map_data[mm_data.size];
+        v[2].v[2] = 0;
+        v[2].v[3] = 1.0f;
+        v[2].v[0] = pos[0] + s * md[0] * 0.5f * 0.9f;
+        v[2].v[1] = pos[1] + co * md[0] * 0.5f * 0.9f * 0.5f;
+        MM_XYZ(32, &v[0])
+        MM_XYZ(56, &v[1])
+        MM_XYZ(80, &v[2])
+        q += 0x60;
+    }
+
+    v[0].v[0] = 0;
+    v[0].v[1] = 0;
+    v[0].v[2] = 0;
+    v[0].v[3] = 1.0f;
+    ee_vu0_sincos(v[0].v[0], &s, &co);
+    v[2].v[0] = s * 10.0f * 0.9f;
+    v[2].v[1] = -co * 10.0f * 0.9f;
+    v[2].v[2] = v[0].v[0];
+    v[2].v[3] = 1.0f;
+    q = base + 32;
+    for (i = 0; i < 32;) {
+        v[1] = v[2];
+        i++;
+        ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
+        v[2].v[2] = 0;
+        v[2].v[3] = 1.0f;
+        v[2].v[0] = s * 10.0f * 0.9f;
+        v[2].v[1] = -co * 10.0f * 0.9f;
+        MM_UV(24, &v[0])
+        MM_UV(48, &v[1])
+        MM_UV(72, &v[2])
+        c[0] = 128;
+        c[1] = 128;
+        c[2] = 128;
+        c[3] = mm_data.alpha * 80 / 30;
+        P64(q, 16) = MM_RGBAQ(c, one);
+        P64(q, 40) = MM_RGBAQ(c, one);
+        P64(q, 64) = MM_RGBAQ(c, one);
+        q += 0x60;
+    }
+
+    /* ring: quad strip between 0.9 and 1.0 of the radius */
+    base4 = map_u_buff4[MM_BUFFER];
+    ee_vu0_sincos(0.0f, &s, &co);
+    md = mini_map_data[mm_data.size];
+    v[3].v[2] = 0.0f;
+    v[1].v[2] = 0.0f;
+    v[1].v[3] = 1.0f;
+    v[3].v[3] = 1.0f;
+    v[3].v[0] = pos[0] + s * md[0] * 0.5f;
+    v[3].v[1] = pos[1] + co * md[0] * 0.5f * 0.5f;
+    v[1].v[0] = pos[0] + s * md[0] * 0.5f * 0.9f;
+    v[1].v[1] = pos[1] + co * md[0] * 0.5f * 0.9f * 0.5f;
+    q = base4 + 32;
+    for (i = 0; i < 32;) {
+        v[0] = v[1];
+        v[2] = v[3];
+        i++;
+        ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
+        md = mini_map_data[mm_data.size];
+        v[1].v[2] = 0;
+        v[1].v[3] = 1.0f;
+        v[3].v[2] = 0;
+        v[3].v[3] = 1.0f;
+        v[3].v[0] = pos[0] + s * md[0] * 0.5f;
+        v[3].v[1] = pos[1] + co * md[0] * 0.5f * 0.5f;
+        v[1].v[0] = pos[0] + s * md[0] * 0.5f * 0.9f;
+        v[1].v[1] = pos[1] + co * md[0] * 0.5f * 0.9f * 0.5f;
+        MM_XYZ(32, &v[0])
+        MM_XYZ(56, &v[1])
+        MM_XYZ(80, &v[2])
+        MM_XYZ(104, &v[3])
+        q += 0x70;
+    }
+
+    ee_vu0_sincos(0.0f, &s, &co);
+    v[1].v[0] = s * 10.0f * 0.9f;
+    v[1].v[1] = -co * 10.0f * 0.9f;
+    v[3].v[0] = s * 10.0f;
+    v[3].v[1] = -co * 10.0f;
+    v[3].v[2] = 0.0f;
+    v[1].v[2] = 0.0f;
+    v[1].v[3] = 1.0f;
+    v[3].v[3] = 1.0f;
+    q = base4 + 32;
+    for (i = 0; i < 32;) {
+        v[0] = v[1];
+        v[2] = v[3];
+        i++;
+        ee_vu0_sincos(i * 6.2831855f / 32.0f, &s, &co);
+        v[1].v[2] = 0;
+        v[1].v[3] = 1.0f;
+        v[3].v[2] = 0;
+        v[3].v[3] = 1.0f;
+        v[3].v[0] = s * 10.0f;
+        v[3].v[1] = -co * 10.0f;
+        v[1].v[0] = s * 10.0f * 0.9f;
+        v[1].v[1] = -co * 10.0f * 0.9f;
+        MM_UV(24, &v[0])
+        MM_UV(48, &v[1])
+        MM_UV(72, &v[2])
+        MM_UV(96, &v[3])
+        c[0] = 128;
+        c[1] = 128;
+        c[2] = 128;
+        c[3] = mm_data.alpha * 80 / 30;
+        P64(q, 16) = MM_RGBAQ(c, one);
+        P64(q, 40) = MM_RGBAQ(c, one);
+        c[3] = 0;
+        P64(q, 64) = MM_RGBAQ(c, one);
+        P64(q, 88) = MM_RGBAQ(c, one);
+        q += 0x70;
+    }
 }
