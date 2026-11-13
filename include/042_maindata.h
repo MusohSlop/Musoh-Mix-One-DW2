@@ -5,13 +5,26 @@
 typedef struct GroupData {
     unsigned char pad0[0xa];
     unsigned char name;             /* 0x0a */
-    unsigned char padb[8];
+    unsigned char padb[5];
+    unsigned char side;             /* 0x10 */
+    unsigned char pad11[2];
     unsigned char appear;           /* 0x13 */
 } GroupData;
 
 typedef struct GroupInfo {
     float x, z;                     /* 0x00 */
-    unsigned char pad8[0x44];
+    unsigned char pad8[0x16];
+    unsigned char rank, force;      /* 0x1e */
+    unsigned char pad20[6];
+    unsigned char level;            /* 0x26 */
+    unsigned char pad27[5];
+    short power;                    /* 0x2c */
+    unsigned char pad2e[3];
+    unsigned char type;             /* 0x31 */
+    unsigned char pad32[7];
+    unsigned char dead;             /* 0x39 */
+    unsigned char army;             /* 0x3a */
+    unsigned char pad3b[0x11];
     GroupData *data;                /* 0x4c */
 } GroupInfo;
 extern GroupInfo group_info[2][255];
@@ -78,6 +91,7 @@ extern struct {
 
 extern void set_situation_data(int id, int kind, int timer, float x, float z);
 extern int rand(void);
+
 
 
 

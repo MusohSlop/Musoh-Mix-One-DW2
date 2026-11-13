@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/042_maindata/check_can_use_charactor.bindings.json",
+ "functions": [
+  "0x2574e0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 638,
+ "blocker": "gstatus fields addressed as base(lo_sum)+offset in original vs folded %lo(sym+off); first test as ?: value"
+}
