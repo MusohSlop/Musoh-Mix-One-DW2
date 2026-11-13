@@ -32,22 +32,22 @@ extern VuMatrix GsWCMATRIX1;
 extern VuMatrix GsWCMATRIX2;
 extern void draw_stage_by_link_base(StageLink *, StageLink *);
 
-/* Append object to the opaque draw list; flush the scratchpad list when full. */
+/* Append object to the opaque draw list; flush the scratchpad list when full.
+   Written against the global (not a local copy): 990721 gcse then keeps the
+   NowDtLink load for the node stores and a reaching copy for the list ops. */
 static __inline__ void stage_push_link(void *object, int type)
 {
-    StageLink *link = NowDtLink;
-
-    link->object = object;
-    link->next = 0;
-    link->type = type;
+    NowDtLink->object = object;
+    NowDtLink->next = 0;
+    NowDtLink->type = type;
     if (StLink == 0) {
-        StLink = link;
-        BsStLink = link;
+        StLink = NowDtLink;
+        BsStLink = NowDtLink;
     } else {
-        StLink->next = link;
-        StLink = link;
+        StLink->next = NowDtLink;
+        StLink = NowDtLink;
     }
-    NowDtLink = link + 1;
+    NowDtLink++;
     if ((unsigned int)NowDtLink > 0x70002260) {
         draw_stage_by_link_base(BsStLink, BsSciLink);
         NowDtLink = (StageLink *)0x70000000;
