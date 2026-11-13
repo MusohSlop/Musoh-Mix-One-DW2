@@ -58,6 +58,10 @@ Your assignment is in `wave/assignment.json` of your worktree.
   share the scratchpad root and may overwrite files there.
 - After `git merge main`, your assignment may appear as `wave/w2-<agent>/assignment.json` instead of `wave/assignment.json`
   (root files interim-merged wave notes per agent); both are the same assignment.
+- (wave 2) Type-based aliasing is active: the declared type of a field or pointer decides whether a load may move
+  above a store (e.g. a pointer-typed member, or an int array read through `unsigned short*`). When only load/store
+  order differs, try the field/pointer types from the original's access widths before reordering statements.
+- (wave 2) C++ names: the template is `CU::CPtrArray<T,N>` (namespace CU), not `CUt::CPtrArray2`.
 
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
