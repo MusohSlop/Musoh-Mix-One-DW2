@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/060_briefing/Bri_set.bindings.json",
+ "functions": [
+  "0x2a68b0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 4975,
+ "blocker": "m2c --valid-syntax mechanical draft (wave6/big2d): types/fields not recovered"
+}
