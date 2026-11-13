@@ -615,6 +615,27 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
 #define EE_VSQI_VF1_VI1() __asm__ volatile("vsqi.xyzw $vf1, ($vi1++)" : : : "memory")
 #define EE_VLQI_VF1_VI1() __asm__ volatile("vlqi.xyzw $vf1, ($vi1++)" : : : "memory")
 
+/* EE_VU0_FBRST_RESET (statement macro): libvu0.c sceVpu0Reset's VU0 reset: set FBRST.RS0
+   (bit 1) of $vi28 and wait for COP2 with sync.p.
+   Models: cfc2 t0,$vi28 ; ori t0,t0,0x2 ; ctc2 t0,$vi28 ; sync.p
+   t0 ($8) is written in the SDK asm text, not allocated: with an allocated scratch GCC picks
+   a different register (score 3). Evidence: 1 occurrence (sceVpu0Reset 0x3017d8; single-site,
+   like EE_VU0_LOAD_MATRIX_BLOCK19). Proved by: sceVpu0Reset. */
+#define EE_VU0_FBRST_RESET() \
+    __asm__ volatile("cfc2 $8, $vi28\n\tori $8, $8, 0x2\n\tctc2 $8, $vi28\n\tsync.p" : : : "$8")
+
+/* EE_VU1_FBRST_RESET(reg) (statement macro): graphdev.c sceGsResetPath's VU1 reset: set
+   FBRST.RS1 (bit 9) of $vi28 and wait for COP2 with sync.p, through the C variable reg, which
+   the SDK asm uses as both input and output (the original initialises it to 0 first: the
+   `move a0,zero` before the sequence).
+   Models: cfc2 rX,$vi28 ; ori rX,rX,0x200 ; ctc2 rX,$vi28 ; sync.p   (rX allocated: a0)
+   The SYNC before it in sceGsResetPath is a separate EE_SYNC (a single asm with both does not
+   reproduce the register choice). Evidence: 1 occurrence (sceGsResetPath 0x2fc7e0).
+   Proved by: sceGsResetPath. */
+#define EE_VU1_FBRST_RESET(reg) \
+    __asm__ volatile("cfc2 %0, $vi28\n\tori %0, %0, 0x200\n\tctc2 %0, $vi28\n\tsync.p" \
+        : "=r"(reg) : "0"(reg))
+
 /* EE_UMUL_PPMM (statement macro): gcc 2.95 longlong.h umul_ppmm for MIPS:
    (w1:w0) = u * v, unsigned 32x32->64, result read from HI/LO by the compiler.
    Models: multu u,v ; (compiler) mflo w0 ; mfhi w1   - the asm text, constraints ("=l", "=h",
