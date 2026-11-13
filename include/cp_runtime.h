@@ -19,7 +19,9 @@ typedef unsigned int size_t;
 #ifdef CP_RT_IMPL_EXCEPTION
 #pragma implementation
 #endif
+#ifndef CP_RT_NO_INTERFACE
 #pragma interface
+#endif
 extern "C++" {
 
 class exception {
@@ -87,7 +89,9 @@ inline void *operator new[](size_t, void *place) throw() { return place; }
 #ifdef CP_RT_IMPL_TYPEINFO
 #pragma implementation "typeinfo"
 #endif
+#ifndef CP_RT_NO_INTERFACE
 #pragma interface "typeinfo"
+#endif
 extern "C++" {
 
 class type_info {
