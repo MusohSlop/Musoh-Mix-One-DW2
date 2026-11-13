@@ -2,9 +2,9 @@
 
 static void scenario_kill_group_3_4(int side)
 {
+    int mask = !side ? 16 : 32;
     SituGroupInfo *group = group_info[side];
     int cell[2];
-    int mask = side ? 32 : 16;
     int i, r;
 
     for (i = 254; i >= 0; i--, group++) {

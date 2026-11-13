@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 12
+ "score": 4,
+ "note": "wave3/c1: scale=128 moved into the >=120 arm (12->4); remaining v1/v0 choice for &gItemBuf hi and the item->active pointer load"
 }

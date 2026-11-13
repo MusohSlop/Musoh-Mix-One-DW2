@@ -25,7 +25,7 @@ int check_field_over_unit(struct Unit424*p,unsigned char*point,int check)
   }
  }
  if(!result&&(p->from[0]!=point[0]||p->from[1]!=point[1])){
-  if(map_info[point[0]*16+point[1]].units[p->team]+p->units>27){if(p->moveMask!=3)result=1;else if(map_info[point[0]*16+point[1]].units[0]+map_info[point[0]*16+point[1]].units[1]+p->units>36)result=1;}else if(map_info[point[0]*16+point[1]].units[0]+map_info[point[0]*16+point[1]].units[1]+p->units>36)result=1;
+  if((map_info[point[0]*16+point[1]].units[p->team]+p->units>27&&p->moveMask!=3)||map_info[point[0]*16+point[1]].units[0]+map_info[point[0]*16+point[1]].units[1]+p->units>36)result=1;
  }
  }
  return result;

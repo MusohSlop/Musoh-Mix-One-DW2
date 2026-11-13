@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 70
+ "score": 67,
+ "note": "wave3/c1: base[i].f -> (base + i)->f form lowers score"
 }

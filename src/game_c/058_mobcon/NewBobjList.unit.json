@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1
+ "score": 1,
+ "note": "wave3/c1: register-only: last store uses v0 (result copy) instead of s0; all 24 store orders and profile matrix tried; legacy return-object form gives the s0 base but moves the copy one slot later (score 2)"
 }

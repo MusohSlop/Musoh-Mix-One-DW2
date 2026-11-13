@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 5
+ "score": 5,
+ "note": "wave3/c1: sched/alias: ours hoists pMobjTail=object above the stores through pMobjTail->next (strict-aliasing COMPONENT_REF vs global), original keeps order; head load in v1; -fno-strict-aliasing worse (21)"
 }

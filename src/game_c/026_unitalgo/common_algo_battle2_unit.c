@@ -17,8 +17,8 @@ void common_algo_battle2_unit(Group *g, Unit *u, Units *units, int enemy)
             u->attack = 4;
             u->range = 1000000.0f;
             u->face = 0.0f;
-            center[0] = group_info[enemy][g->target].px;
-            center[1] = group_info[enemy][g->target].pz;
+            center[0] = (group_info[enemy] + g->target)->px;
+            center[1] = (group_info[enemy] + g->target)->pz;
             set_formation_target(units, center, u->desiredHeading,
                                  units->unit[0].kind == 2 || units->unit[0].kind == 3);
             return;
@@ -44,7 +44,7 @@ void common_algo_battle2_unit(Group *g, Unit *u, Units *units, int enemy)
                 center[0] = g->x;
                 center[1] = g->z;
                 set_formation_target(units, center,
-                                     normalize_angle(ee_div_s(g->dir * 45.0f * UA_PI, 180.0f)),
+                                     normalize_angle(((g->dir * 45.0f * UA_PI) / (180.0f))),
                                      units->unit[0].kind == 2 || units->unit[0].kind == 3);
             }
         }

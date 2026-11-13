@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 2
+ "score": 2,
+ "note": "wave3/c1: sched: lbu state is hoisted above sh phase; if/else per-arm phase stores fix the order but add a dsrl (score 4); bitfield/local-flag forms worse"
 }

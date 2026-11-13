@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/016_comalgo/base_field_calc.bindings.json", "functions": ["0x219850"], "tier": "exact-macro", "state": "nonmatching", "score": 4, "note": "scheduling only: z*5000 mul.s and the andi of the stored z move across the ee_div_s; source from legacy sweep with ee_div_s"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/016_comalgo/base_field_calc.bindings.json",
+ "functions": [
+  "0x219850"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 4,
+ "note": "wave3/c1: 990721+ee_div_s: z*5000 mul.s scheduled after the div asm (4); 991111-01 native / fixes that block but regalloc of block index/found differs (67)"
+}
