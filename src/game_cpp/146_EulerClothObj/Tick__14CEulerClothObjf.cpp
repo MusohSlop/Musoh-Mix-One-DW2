@@ -59,15 +59,15 @@ public:
             case 2: {
                 int flag;
                 CVector *out = f;
-                EE_VU0_HALF_PROJECT_FLAG(flag, &d->direction, f);
+                EE_VU0_HALF_PROJECT_FLAG_NM(flag, &d->direction, f);
                 if (flag)
-                    EE_SQC2_VF(5, out, 0);
+                    EE_SQC2_VF_NM(5, out, 0);
                 else
-                    EE_SQC2_VF(2, out, 0);
+                    EE_SQC2_VF_NM(2, out, 0);
                 break;
             }
             case 1:
-                EE_VU0_PROJECT_XYZ(&d->direction, f);
+                EE_VU0_PROJECT_XYZ_NM(&d->direction, f);
                 break;
             }
         }
@@ -157,7 +157,10 @@ void CEulerClothObj::Tick(float time)
     }
     move.Unit();
     hit.Unit();
-    move.w = hit.w = 0.0f;
+    {
+        CVector *pm = &move, *ph = &hit;
+        pm->w = ph->w = 0.0f;
+    }
     for (int n = 0; n < calcPerFrame; n++) {
         if (collision) {
             for (i = 0; i < count; i++) {

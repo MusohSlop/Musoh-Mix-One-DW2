@@ -1054,6 +1054,33 @@ static __inline__ void ee_vu0_store_vumem_viadd(const void *vec, float addr)
         "vnop\n\tvnop\n\tvnop\n\tsqc2 vf2, 0(%1)" \
         : : "r"(dir), "r"(vec) : "memory")
 
+/* wave 6 big2f: no-memory-clobber variants (PROCESS.md 3, wave-6 ruling on `_NM` macros).
+   Same instruction text as EE_VU0_HALF_PROJECT_FLAG / EE_VU0_PROJECT_XYZ / EE_SQC2_VF, without the
+   "memory" clobber. Evidence: in CEulerClothObj::Tick 0x2ea488 the original keeps the Apply loop
+   count (lw 0x8(a2) once, before the loop) and the force base (a3 copy) in registers across both
+   VU0 blocks and across the sqc2 vf5/vf2 stores of the freedom-2 case; with the clobbering forms
+   cc1 reloads both after every block. The asm still reads memory through its "r" pointer
+   operands (lqc2) and writes 0(vec) (sqc2): callers must not keep *vec / *base in registers across
+   these macros (Tick only touches them through the asm).
+   ROOT REVIEW: PROVISIONAL - counts only once Tick__14CEulerClothObjf is byte-identical. */
+#define EE_VU0_HALF_PROJECT_FLAG_NM(flag, dir, vec) \
+    __asm__ volatile( \
+        "lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\tvmul.xyz vf4, vf1, vf2\n\tvmove.xyzw vf5, vf2\n\tvnop\n\t" \
+        "vadda.xyz ACC, vf2, vf0\n\tvaddz.x vf6, vf4, vf4z\n\tvmsubax.xyz ACC, vf1, vf4x\n\t" \
+        "vmsubay.xyz ACC, vf1, vf4y\n\tvmsubz.xyz vf5, vf1, vf4z\n\tvaddy.x vf6, vf6, vf4y\n\t" \
+        "vnop\n\tvnop\n\tvnop\n\tvnop\n\tvnop\n\tcfc2 %0, $vi17" \
+        : "=r"(flag) : "r"(dir), "r"(vec))
+#define EE_VU0_PROJECT_XYZ_NM(dir, vec) \
+    __asm__ volatile( \
+        "lqc2 vf1, 0(%0)\n\tlqc2 vf2, 0(%1)\n\tvmul.xyz vf4, vf1, vf2\n\tvnop\n\tvnop\n\tvnop\n\t" \
+        "vmulax.xyz ACC, vf1, vf4x\n\tvmadday.xyz ACC, vf1, vf4y\n\tvmaddz.xyz vf2, vf1, vf4z\n\t" \
+        "vnop\n\tvnop\n\tvnop\n\tsqc2 vf2, 0(%1)" \
+        : : "r"(dir), "r"(vec))
+/* EE_SQC2_VF_NM(n, base, off): EE_SQC2_VF without the "memory" clobber.
+   Models: sqc2 $vf<n>,off(rB). Evidence: Tick 0x2ea488 sqc2 vf5,0(a0) / sqc2 vf2,0(a0) in the
+   freedom-2 case, with the Apply count/force base live in registers across them (see above). */
+#define EE_SQC2_VF_NM(n, base, off) __asm__ volatile("sqc2 $vf" #n ", " #off "(%0)" : : "r"(base))
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
