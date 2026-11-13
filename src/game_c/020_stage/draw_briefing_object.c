@@ -27,8 +27,8 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
         if (entry->flags & 0x30000000)
             continue;
         count = entry->flags & 0xff;
+        base = ((float *)entry->refs)[3];
         ref = entry->refs;
-        base = ((float *)ref)[3];
         for (j = 0; j < count; j++) {
             size = ref[0];
             sceVif1PkRef(packet, ref + 4, size, 0, 0, 0);
