@@ -6,6 +6,7 @@ typedef unsigned long long u64;
 #define CI(off) (*(int *)CB(off))
 #define CF(off) (*(float *)CB(off))
 #define U64(p,off) (*(u64 *)((char *)(p) + (off)))
+#define U16(p,off) (*(unsigned short *)((char *)(p) + (off)))
 #define I16(p,off) (*(short *)((char *)(p) + (off)))
 #define F32(p,off) (*(float *)((char *)(p) + (off)))
 extern char *csel_buff;
@@ -21,14 +22,15 @@ extern void ClearDispModel(void *),GetOriginalWeaponID(int,int *,int *),SetDispM
 extern void g_all_clear_font_moji(void *),KWindowPutType(int),g_kWindowCol(int,int),g_set_font_moji(void *,char *,int,int,int,int,int);
 extern char *g_stage_name(int,int,int,int);
 extern void set_ps_cursor(void *,int);
-static __inline__ void place_chars(float count)
+#define BF(off) (*(float *)(buf + (off)))
+static __inline__ void place_chars(char *buf,float count)
 {
  int i,n;float a,s,c,r;char *m;
- n=0;m=CB(0x3a10);
+ n=0;m=buf+0x3a10;
  for(i=0;i<28;i++,m+=0x250){
-  a=3.1415927f-ee_div_s((float)n*6.2831855f,count)+CF(0x7a98);
+  a=3.1415927f-(float)n*6.2831855f/count+BF(0x7a98);
   ee_vu0_sincos(a,&s,&c);
-  r=CF(0x7ab0);
+  r=BF(0x7ab0);
   F32(m,0x44)=a;F32(m,0x54)=0;F32(m,0x5c)=1.0f;F32(m,0x40)=0;
   F32(m,0x58)=r*c;F32(m,0x50)=r*s;F32(m,0x48)=0;F32(m,0x4c)=1.0f;
   if(can_use_char[g_csel_char_table[i][0]])n++;
@@ -43,12 +45,12 @@ void set_charsel(void)
  chara=g_csel_char_table[CI(0x7aa4)][0];
  pk=CB(*(int *)0x70003ffc*0xd60+0x1d70);
  CI(0x7a80)=gstatus.record[chara].kills*21/400*6;
- I16(pk,0x250)=(CI(0x7a80)+gScreenX+cs_init_data[0x48])*16;
+ U16(pk,0x250)=(unsigned short)(CI(0x7a80)+gScreenX+cs_init_data[0x48])<<4;
  CI(0x7a80)=gstatus.record[chara].level*21/255*6;
- I16(pk,0x290)=(CI(0x7a80)+gScreenX+cs_init_data[0x51])*16;
+ U16(pk,0x290)=(unsigned short)(CI(0x7a80)+gScreenX+cs_init_data[0x51])<<4;
  CI(0x7a80)=gstatus.record[chara].b3*21/255*6;
- U64(pk,0x320)=(U64(pk,0x320)&0xfff8001fffffffffULL)|((u64)((unsigned)gulClutData[(chara<<5)/4+0x1120/4]>>6)<<37);
- I16(pk,0x2d0)=(CI(0x7a80)+gScreenX+cs_init_data[0x5a])*16;
+ U16(pk,0x2d0)=(unsigned short)(CI(0x7a80)+gScreenX+cs_init_data[0x5a])<<4;
+ U64(pk,0x320)=(U64(pk,0x320)&0xfff8001fffffffffULL)|(U64(gulClutData,(chara<<5)+0x1120)>>6<<37);
  row=chara/8;col=chara-row*8;
  du=(cs_init_data[0x72]-cs_init_data[0x70])*col;dv=(cs_init_data[0x73]-cs_init_data[0x71])*row;
  CI(0x7a80)=cs_init_data[0x70]+du;CI(0x7a84)=cs_init_data[0x71]+dv;CI(0x7a88)=cs_init_data[0x72]+du;CI(0x7a8c)=cs_init_data[0x73]+dv;
@@ -56,7 +58,7 @@ void set_charsel(void)
  g_set_SprtUV(pk+0x320,(int *)CB(0x7a80));
  wp=g_csel_char_table[CI(0x7aa4)][1];
  row=wp/4;col=wp-row*4;
- U64(pk,0x2e0)=(U64(pk,0x2e0)&0xfff8001fffffffffULL)|((u64)((unsigned)gulClutData[(wp<<5)/4+0x2620/4]>>6)<<37);
+ U64(pk,0x2e0)=(U64(pk,0x2e0)&0xfff8001fffffffffULL)|(U64(gulClutData,(wp<<5)+0x2620)>>6<<37);
  du=(cs_init_data[0x69]-cs_init_data[0x67])*col;dv=(cs_init_data[0x6a]-cs_init_data[0x68])*row;
  CI(0x7a80)=cs_init_data[0x67]+du;CI(0x7a84)=cs_init_data[0x68]+dv;CI(0x7a88)=cs_init_data[0x69]+du;CI(0x7a8c)=cs_init_data[0x6a]+dv;
  g_ivector_SLL_4((int *)CB(0x7a80));
@@ -66,28 +68,27 @@ void set_charsel(void)
   n=--CI(0x7a90);
   if(n>=6)a=10-n;else a=n;
   t=a*192/5+64;
-  c64=t|((t<<16)|(t<<8))|0x180000000ULL;
+  c64=(u64)t|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
   for(k=0;k<2;k++){
    p0=pk+0x4f0+k*0x70;p1=pk+0x5d0+k*0x70;
-   if(CI(0x7aa8)==2){char *x=p0;p0=p1;p1=x;}
+   if(CI(0x7aa8)==2){p0=pk+0x5d0+k*0x70;p1=pk+0x4f0+k*0x70;}
    U64(p0,0x10)=c64;U64(p0,0x58)=c64;U64(p0,0x40)=c64;U64(p0,0x28)=c64;
    U64(p1,0x10)=0x180404040ULL;U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;
   }
   f=(float)CI(0x7a90);
-  target=ee_div_s((float)CI(0x7aa0)*6.2831855f,(float)CI(0x7aac));
+  target=(float)CI(0x7aa0)*6.2831855f/(float)CI(0x7aac);
   d=CF(0x7a94)-target;
-  if(d>3.1415927f)d=(d-6.2831855f)*f;
-  else if(d>-3.1415927f)d=d*f;
-  else d=(d+6.2831855f)*f;
-  CF(0x7a98)=ee_div_s(d,10.0f)+target;
-  place_chars((float)CI(0x7aac));
+  if(d>3.1415927f)CF(0x7a98)=(d-6.2831855f)*f/10.0f+target;
+  else if(d<=-3.1415927f)CF(0x7a98)=(d+6.2831855f)*f/10.0f+target;
+  else CF(0x7a98)=d*f/10.0f+target;
+  place_chars(csel_buff,(float)CI(0x7aac));
  }
  else{
   float cnt=(float)CI(0x7aac);
   CI(0x7aa8)=0;
-  target=ee_div_s((float)CI(0x7aa0)*6.2831855f,cnt);
-  CF(0x7a94)=target;CF(0x7a98)=target;
-  place_chars(cnt);
+  target=(float)CI(0x7aa0)*6.2831855f/cnt;
+  CF(0x7a98)=target;CF(0x7a94)=target;
+  place_chars(csel_buff,cnt);
   for(k=3,p0=pk+0x4f0;k>=0;k--,p0+=0x70){U64(p0,0x58)=0x180404040ULL;U64(p0,0x40)=0x180404040ULL;U64(p0,0x28)=0x180404040ULL;U64(p0,0x10)=0x180404040ULL;}
  }
  m=CB(0x39c0);

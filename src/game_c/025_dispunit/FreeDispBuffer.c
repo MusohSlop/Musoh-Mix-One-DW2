@@ -8,17 +8,19 @@ extern void free(void *);
 void FreeDispBuffer(void)
 {
     int i;
-    DispData *data = gDData + 55;
+    DispData *data;
 
-    for (i = 55; i >= 0; i--) {
+    i = 55;
+    data = gDData + i;
+
+    for (; i >= 0; i--) {
         if (data->used)
             ClearDispModel(data);
         data--;
     }
     data = gDData;
-    for (i = 55; i >= 0; i--) {
+    for (i = 55; i >= 0; i--, data++) {
         FreeDispData(data);
-        data++;
     }
     free(gDData);
 }

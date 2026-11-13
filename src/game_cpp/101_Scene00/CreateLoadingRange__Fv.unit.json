@@ -5,17 +5,20 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/101_Scene00/CreateLoadingRange__Fv.bindings.json",
  "functions": [
   "0x2cfeb8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 444,
- "blocker": "raw m2c draft compiled as C (placeholder for C++ function; literal mangled symbol)"
+ "score": 76,
+ "blocker": "loop.c promotes g_nLoadRangeNum into a register across the inner loop (store sunk to exit); orig keeps the memory increment and reloads it"
 }

@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/037_stageclp/stage_clip_and_draw.bindings.json",
+ "functions": [
+  "0x2529e0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 436,
+ "note": "wave6/big7b draft (990721-divnop, native / in the inlined calc_wview_clip_corner). Score 436 with the two VU0 blocks in plain C; with the requested statement macros (xz-bounds 0x252b08: 5 lqc2, 4 vmax.xz, 4 vmini.xz, vmr32.yw, sqc2; scale/clamp/ftoi 0x252b60: 2 lqc2, vmulx, vmaxx vf0x, vminiy, vftoi0, sqc2) both blocks were byte-identical and the unit scored 85 (91 with 990721 + ee_div_s); they were left out of ee_macros.h because no unit using them is exact yet. Remaining at 85 (divnop fixed the divide schedule): Draw_cell[2]/[3] load order, and callee-saved pressure: the original keeps a loop-preheader copy of &Draw_cell (move s0,s3) and so rematerialises hi(GsWCMATRIX2) (lui) where ours keeps it in s8"
+}

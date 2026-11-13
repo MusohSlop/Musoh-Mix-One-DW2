@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/030_gobcon/OpenGobjectFile.bindings.json", "functions": ["0x247090"], "tier": "exact-macro", "state": "nonmatching", "score": 680, "note": "m2c draft cleaned (record 0x60 layout, Gobject/Pobject/Sobject bodies, frag counters). Size -96: original keeps pno/flags copies in s4/s3, spills b16/b17 as bytes (sp+128/129, so probably a 2-byte local array/struct), and addresses each record vector through a fresh rec+K pointer; an inline vector helper or per-branch rec++ made loop.c reduce givs (1158/1519)."}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/030_gobcon/OpenGobjectFile.bindings.json",
+ "functions": [
+  "0x247090"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 672,
+ "note": "m2c draft cleaned (record 0x60 layout, Gobject/Pobject/Sobject bodies, frag counters). Size -96: original keeps pno/flags copies in s4/s3, spills b16/b17 as bytes (sp+128/129, so probably a 2-byte local array/struct), and addresses each record vector through a fresh rec+K pointer; an inline vector helper or per-branch rec++ made loop.c reduce givs (1158/1519). wave6/big7b: 2.9-ee-990721-divnop with native /."
+}
