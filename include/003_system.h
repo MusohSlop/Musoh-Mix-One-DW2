@@ -29,4 +29,10 @@ extern Config *gpDBuffPtr;
    giFrameCnt and gbMainRun and reads gbDrawFlag. Audit: wave/w2-n4/003_system_volatile_audit.md.
    The legacy exact units SyncVSync, SetDraw, SetSwap, wait_vsync declare the same objects volatile. */
 extern volatile int gbMainRun, gbDrawFlag, giFrameCnt, giVSyncCnt;
+/* Proven volatile by tools/volatile_test.py (route B, docs/PROCESS.md); defined in 003_system.c. */
+extern volatile int gScreenX, gScreenY, gResH, gResV, gResV_div;
+/* Route B: set_main_graph stores gInterraceMode (0x2014a0) and reloads it (0x2014b0) with no store
+   between; read by the VBlank handler main_callback. volatile_test.py gInterraceMode: no exact unit
+   touched, no failures. */
+extern volatile int gInterraceMode;
 #endif
