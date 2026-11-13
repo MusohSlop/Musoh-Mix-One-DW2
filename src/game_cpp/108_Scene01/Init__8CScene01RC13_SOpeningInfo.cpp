@@ -113,7 +113,7 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
   }
  }
  locus=0;
- locus=Locus(locus,w,&s->actors[0]->weapon[0]);
+ if(CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,0,w,Shown(&s->actors[0]->weapon[0]),0,1))locus=1;
  Locus(locus,w,&s->actors[0]->weapon[1]);
  {float rot=0;
  if(!opening.skip){

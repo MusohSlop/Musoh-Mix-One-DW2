@@ -19,7 +19,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 183,
+ "score": 159,
  "blocker": "draft: rand/ee_div_s scheduling, pot loop pointer/counter regs, dual bone constant order",
  "note": "wave6/big5: first draft from the 129_Scene10 Init helpers."
 }
