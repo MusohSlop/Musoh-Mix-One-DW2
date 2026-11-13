@@ -114,15 +114,15 @@ static __inline__ void still_coordinates(StillBody *p, int x, int y, int width, 
     y <<= 4;
     p->vertex[0].x = x;
     p->vertex[0].y = y;
+    p->vertex[0].z = 65535;
     p->vertex[1].x = x1;
     p->vertex[1].y = y;
+    p->vertex[1].z = 65535;
     p->vertex[2].x = x;
     p->vertex[2].y = y1;
+    p->vertex[2].z = 65535;
     p->vertex[3].x = x1;
     p->vertex[3].y = y1;
-    p->vertex[0].z = 65535;
-    p->vertex[1].z = 65535;
-    p->vertex[2].z = 65535;
     p->vertex[3].z = 65535;
 }
 

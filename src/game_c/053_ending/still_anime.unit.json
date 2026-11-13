@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 96,
+ "score": 88,
  "note": "wave5/g5: SCE_GS_SET_RGBAQ colour, chained vertex stores, no anim/p locals: 96-460."
 }
