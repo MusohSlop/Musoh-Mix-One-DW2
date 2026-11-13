@@ -10,7 +10,7 @@ extern "C" U *RenderObject__2SRPUi(U *p)
 
     if (g_nStageID == -1 || !g_bVisible)
         return p;
-    arr = _10CBaseScene$m_stageArray;
+    arr = _10CBaseScene$m_stageArray.m_data;
     int start = 6;
     switch (g_nStageID) {
     case 55: n = 39; break;
@@ -21,7 +21,7 @@ extern "C" U *RenderObject__2SRPUi(U *p)
     case 61: n = 16; break;
     default: return p;
     }
-    p = SetupFogColor__2PUPUiUcUcUc(p, g_fogColor[0], g_fogColor[1], g_fogColor[2]);
+    p = SetupFogColor__2PUPUiUcUcUc(p, g_fogColor.r, g_fogColor.g, g_fogColor.b);
     p = Engine(p, FixEngine, 0x50000001);
     ffar = _13CSceneManager$m_pCamera->m_far;
     fnear = _13CSceneManager$m_pCamera->m_near;

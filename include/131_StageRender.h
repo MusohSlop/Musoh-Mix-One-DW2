@@ -6,7 +6,31 @@
 typedef unsigned int U;
 typedef unsigned char u_char;
 
-class CTextureManager;
+extern float g_fPI;
+
+class CTextureManager {
+public:
+    char pad0[0x8030];
+    int m_baseTexture;          /* 0x8030 */
+};
+
+class CModelData;
+
+class CMatrix {
+public:
+    float m[4][4];
+    CMatrix() { Unit(); }
+    void Unit();
+    void RotateX(float angle);
+    void RotateY(float angle);
+} __attribute__((aligned(16)));
+
+class CVector {
+public:
+    float x, y, z, w;
+    CVector(float vx, float vy, float vz, float vw) { x = vx; y = vy; z = vz; w = vw; }
+    void Set(float vx, float vy, float vz) { x = vx; y = vy; z = vz; }
+} __attribute__((aligned(16)));
 
 class CCamera {
 public:
@@ -16,20 +40,113 @@ public:
     float m_far;                /* 0x1cc */
 };
 
-/* old g++ places the vtable pointer after the members of the first polymorphic class (0x4c) */
+/* old g++ places the vtable pointer after the members of the first polymorphic class */
 class CFixModelObj {
 public:
-    char pad0[68];
+    CMatrix m_matrix;           /* 0x00 */
+    CModelData *m_pModel;       /* 0x40 */
     int m_bVisible;             /* 0x44 */
     int m_bChunk;               /* 0x48 */
+                                /* vtable 0x4c */
     virtual ~CFixModelObj();
     virtual U *Render(U *, CTextureManager *);
     virtual U *RenderAlpha(U *, CTextureManager *);
+    CFixModelObj()
+    {
+        m_pModel = 0;
+        m_bVisible = 1;
+        m_bChunk = 0;
+        m_matrix.RotateX(g_fPI);
+    }
+};
+
+class CFixModelObj2 : public CFixModelObj {
+public:
+    int m_chunk;                /* 0x50 */
+    virtual ~CFixModelObj2();
+    CFixModelObj2() { m_chunk = 0; }
+};
+
+class CBaseObj {
+public:
+    CMatrix root;               /* 0x00 */
+    CVector position;           /* 0x40 */
+    float scale;                /* 0x50 */
+    short texture;              /* 0x54 */
+    unsigned char visible;      /* 0x56 */
+    unsigned char active;       /* 0x57 */
+    unsigned char flags;        /* 0x58 */
+    char padding[3];
+                                /* vtable 0x5c */
+    virtual ~CBaseObj();
+    CBaseObj(int material) : position(0, 0, 0, 1)
+    {
+        scale = 1;
+        texture = material;
+        visible = 1;
+        active = 1;
+        flags = 0;
+    }
+    CMatrix &GetMatrix() { return root; }
+    void SetTexture(int id) { texture = id; }
+    void RotateX(float angle);
+};
+
+struct CPlaneVertex;
+
+class CPlaneData2 {
+public:
+    CPlaneVertex *m_vertex;     /* 0x00 */
+    int m_rows;                 /* 0x04 */
+    int m_cols;                 /* 0x08 */
+                                /* vtable 0x0c */
+    virtual ~CPlaneData2();
+    CPlaneData2() { m_vertex = 0; }
+    void SetRowColumn(int rows, int cols, float width, float depth);
+};
+
+class CPlaneObj2 : public CBaseObj {
+public:
+    CPlaneData2 *m_pData;       /* 0x60 */
+    float m_u, m_v;             /* 0x64 */
+    float m_du, m_dv;           /* 0x6c */
+    virtual ~CPlaneObj2();
+    CPlaneObj2(CPlaneData2 &data, int material) : CBaseObj(material)
+    {
+        m_pData = &data;
+        m_du = 1.0f / 600.0f;
+        m_dv = 1.0f / 600.0f;
+        m_u = m_v = 0;
+    }
+    void SetAccel(float du, float dv) { m_du = du; m_dv = dv; }
+};
+
+template <class T, int N> struct CPtrArray {
+    T *m_data[N];
+    int m_count;
+    T *operator[](int i) { return m_data[i]; }
+    void Add(T *p) { m_data[m_count++] = p; }
+};
+
+struct SFogColor {
+    u_char r, g, b;
+    SFogColor(u_char cr, u_char cg, u_char cb) { r = cr; g = cg; b = cb; }
 };
 
 extern int g_nStageID, g_bVisible;
-extern u_char g_fogColor[3];
-extern CFixModelObj *_10CBaseScene$m_stageArray[];
+/* file-static objects of StageRender.cpp (local .bss/.sbss symbols in the original); the unit that
+   holds the static initializer defines them */
+#ifdef SR_DEFINE_OBJECTS
+static SFogColor g_fogColor(0x80, 0x80, 0x80);
+static CPlaneData2 g_planeData;
+static CPlaneObj2 g_planeObj(g_planeData, 0);
+#else
+extern SFogColor g_fogColor;
+extern CPlaneData2 g_planeData;
+extern CPlaneObj2 g_planeObj;
+#endif
+extern CPtrArray<CFixModelObj, 4096> _10CBaseScene$m_stageArray;
+extern CPtrArray<CModelData, 4096> _13CSceneManager$m_modelArray;
 extern CCamera *_13CSceneManager$m_pCamera;
 extern CTextureManager *_13CSceneManager$m_pTexManager;
 extern "C" {

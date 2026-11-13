@@ -11,7 +11,7 @@ extern "C" U *RenderStage__2SRPUi(U *p)
 
     if (g_nStageID == -1 || !g_bVisible)
         return p;
-    arr = _10CBaseScene$m_stageArray;
+    arr = _10CBaseScene$m_stageArray.m_data;
     if (arr[2]->m_bVisible) {
         p = Engine(p, NoLightEngine, 0x50000000);
         *p++ = 0x10000000;
@@ -23,7 +23,7 @@ extern "C" U *RenderStage__2SRPUi(U *p)
             p = o->Render(p, _13CSceneManager$m_pTexManager);
         }
     }
-    p = SetupFogColor__2PUPUiUcUcUc(p, g_fogColor[0], g_fogColor[1], g_fogColor[2]);
+    p = SetupFogColor__2PUPUiUcUcUc(p, g_fogColor.r, g_fogColor.g, g_fogColor.b);
     p = Engine(p, FixEngine, 0x50000001);
     ffar = _13CSceneManager$m_pCamera->m_far;
     fnear = _13CSceneManager$m_pCamera->m_near;
