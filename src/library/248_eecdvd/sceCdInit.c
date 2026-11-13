@@ -50,8 +50,7 @@ int sceCdInit(int mode)
         break;
     case 5:
         if (CD_debug > 0)
-            printf("Libcdvd Exit
-");
+            printf("Libcdvd Exit\n");
         cdvd_exit();
         ncmd_semid = -1;
         scmd_semid = -1;
