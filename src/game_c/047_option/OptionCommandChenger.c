@@ -6,8 +6,8 @@ extern Menu ost[8];
 typedef struct {char prefix[0x38d74];int frame,previous,menu,next;u32 row;int history[15];u32 state;int timer;} Option;
 extern Option *ocp;
 extern void OptionSetAnimeCommandFade(int,int,int,int),OCommandMsgSetAnime(int,int,int,int,int,int,int),OCommandMsgOnOff(int,int,int,int,int);
-static inline int OldId(int menu,u32 row){if(menu>=8||row>=8)return 0;if(menu==0)return ost[0].rows[row].main.id;return ost[menu].title.id;}
-static inline int NewId(int menu,int oldmenu,u32 row){if(menu>=8||row>=8)return 0;if(menu==0)return ost[oldmenu].title.id;return ost[menu].title.id;}
+static inline int OldId(int menu,u32 row){if(menu>=8||row>=8)return 97;if(menu==0)return ost[0].rows[row].main.id+97;return ost[menu].title.id+97;}
+static inline int NewId(int menu,int oldmenu,u32 row){if(menu>=8||row>=8)return 97;if(menu==0)return ost[oldmenu].title.id+97;return ost[menu].title.id+97;}
 static inline Command *GetCommand(Menu *menu,int row){int offset=row*sizeof(Row)+sizeof(Command);return (Command *)((char *)menu+offset);}
 static inline void MoveOld(int frame,int menu,u32 row){Menu *data;if(menu>=8||row>=8)return;data=&ost[menu];if(menu){int id=data->title.id;OCommandMsgSetAnime(frame,id+97,3,16,20,48,(id-1)*28+80);}else{Command *command=GetCommand(data,row);int id=command->id;if(id!=76)OCommandMsgSetAnime(frame,id+97,4,48,row*28+80,16,20);}}
 int OptionCommandChenger(int frame){
@@ -15,17 +15,17 @@ int OptionCommandChenger(int frame){
  switch(ocp->state){
  case 0:
   if(ocp->previous==ocp->next)break;
-  id=OldId(ocp->menu,ocp->row)+97;
+  id=OldId(ocp->menu,ocp->row);
   OptionSetAnimeCommandFade(frame,1,ocp->menu,id);
   MoveOld(frame,ocp->menu,ocp->row);
   ocp->history[ocp->menu]=ocp->row;ocp->timer=16;ocp->state++;changed=1;break;
  case 1:
   if(!ocp->timer){
    OCommandMsgOnOff(frame,ocp->menu,ocp->row,0,1);
-   id=NewId(ocp->next,ocp->menu,ocp->row)+97;
+   id=NewId(ocp->next,ocp->menu,ocp->row);
    OCommandMsgOnOff(frame,ocp->next,ocp->history[ocp->next],1,0);
    OptionSetAnimeCommandFade(frame,2,ocp->next,id);
-   ocp->menu=ocp->next;ocp->state++;ocp->row=ocp->history[ocp->menu];ocp->timer=16;
+   ocp->menu=ocp->next;ocp->row=ocp->history[ocp->menu];ocp->timer=16;ocp->state++;
   }else ocp->timer--;
   changed=1;break;
  case 2:

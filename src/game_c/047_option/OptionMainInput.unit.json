@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x2830e8"], "tier": "exact", "state": "nonmatching", "score": 99, "note": "first complete draft imported from legacy slot_D419.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2830e8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 99,
+ "note": "switch tree: the original 64-bit pad switch decision tree is rooted at the lowest case (0x400, as in OptionEditInputSub1 at 256) where ours balances at 0x2000; plus regalloc. Not yet explained by stmt.c balance_case_nodes"
+}

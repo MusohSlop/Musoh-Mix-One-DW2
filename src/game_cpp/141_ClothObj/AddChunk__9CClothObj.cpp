@@ -91,8 +91,11 @@ unsigned int *CClothObj::AddChunk(unsigned int *packet, CU::CPtrArray<CClothPrim
         packet[1] = (unsigned int)(*it)->tex->addr;
         packet[2] = 0;
         packet[3] = 0;
-        packet[4] = (*it)->addr[2] | 0x40000000;
-        packet[5] = (*it)->addr[(*it)->index];
+        {
+        unsigned int head = (*it)->addr[2], body = (*it)->addr[(*it)->index];
+        packet[4] = head | 0x40000000;
+        packet[5] = body;
+        }
         packet[6] = 0;
         packet[7] = 0;
         packet += 8;

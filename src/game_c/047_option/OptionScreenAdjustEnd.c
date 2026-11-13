@@ -24,7 +24,7 @@ void OptionScreenAdjustEnd(int frame){
  }
  list=&ocp->list[15];for(i=23;i>=0;i--,list++)list->flags=0;
  list=&ocp->list[39];for(i=4;i>=0;i--,list++)list->flags=0;
- {unsigned int index;Command *row=GetCommand(&ost[6],0);for(index=0;index<8&&row->id!=76;index++,row=(Command *)((char *)row+sizeof(Row)))ocp->list[row->id+97].flags=0;}
+ {unsigned int index;for(index=0;index<8&&(command=GetCommand(&ost[6],index))->id!=76;index++)ocp->list[command->id+97].flags=0;}
  command=GetCommand(&ost[0],5);
  OptionSetAnimeCommandFade(frame,2,0,command->id+97);
  OCommandMsgSetAnime(frame,command->id+97,3,112,48,command->width-1,command->height-1);

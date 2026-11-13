@@ -11,7 +11,7 @@ int OptionEditInput(int unused){
   if(!input){switch(ocp->button){
    case 1:case 8:case 16:case 32:case 64:case 128:break;
    case 0x1000:case 0x4000:case 0x8000:case 0x2000:OSeMaru();OptionEditInputSub1(ocp->button);ocp->button=0;break;
-   case 0x100:case 0x200:case 0x400:case 0x800:if(ocp->state==2){OSeMaru();OptionEditInputSub1(ocp->button);ocp->state=3;ocp->button=0;ocp->frame=0;}break;
+   case 0x100:case 0x200:case 0x400:case 0x800:if(ocp->state==2){OSeMaru();OptionEditInputSub1(ocp->button);ocp->state=3;ocp->frame=0;ocp->button=0;}break;
   }}
  }
  if(!ocp->button){
@@ -21,7 +21,7 @@ int OptionEditInput(int unused){
    switch(input){
    case 1:case 16:case 32:case 64:case 128:break;
    case 0x1000:case 0x4000:case 0x8000:case 0x2000:OSeMaru();ocp->button=input;ocp->selected=OptionEditInputSub2(input);done=1;break;
-   case 0x100:case 0x200:case 0x400:case 0x800:if(!ocp->state){OSeMaru();ocp->button=input;ocp->selected=OptionEditInputSub2(input);ocp->frame=0;ocp->state=1;}done=1;break;
+   case 0x100:case 0x200:case 0x400:case 0x800:if(!ocp->state){OSeMaru();ocp->button=input;ocp->selected=OptionEditInputSub2(input);ocp->state=1;ocp->frame=0;}done=1;break;
    case 8:OSeMaru();return 1;
    }
   }

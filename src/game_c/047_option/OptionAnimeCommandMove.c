@@ -7,24 +7,38 @@ void OptionAnimeCommandMove(int frame,struct Anim59 *animation,struct Packet59 *
  if(animation->time<=animation->total) {
   x=Kajyuu(animation->x0,animation->total-animation->time,animation->x1,animation->time);
   y=Kajyuu(animation->y0,animation->total-animation->time,animation->y1,animation->time);
-  x=gScreenX+x;y=gScreenY+y/gResV_div;
-  width=(packet->v[3].x>>4)-(packet->v[0].x>>4);
+  x=gScreenX+x;
   height=(packet->v[3].y>>4)-(packet->v[0].y>>4);
-  packet->v[3].z=packet->v[1].z=packet->v[2].z=packet->v[0].z;
-  packet->v[2].x=packet->v[0].x=x<<4;
-  packet->v[3].x=packet->v[1].x=(x+width)<<4;
-  packet->v[1].y=packet->v[0].y=y<<4;
-  packet->v[3].y=packet->v[2].y=(y+height)<<4;
+  y=gScreenY+y/gResV_div;
+  width=(packet->v[3].x>>4)-(packet->v[0].x>>4);
+  packet->v[0].y=y<<4;
+  packet->v[1].x=(x+width)<<4;
+  packet->v[1].z=packet->v[0].z;
+  packet->v[0].x=x<<4;
+  packet->v[1].y=y<<4;
+  packet->v[3].x=(x+width)<<4;
+  packet->v[2].z=packet->v[0].z;
+  packet->v[2].x=x<<4;
+  packet->v[2].y=(y+height)<<4;
+  packet->v[3].z=packet->v[0].z;
+  packet->v[3].y=(y+height)<<4;
   animation->time++;
  } else {
-  x=gScreenX+animation->x1;y=gScreenY+animation->y1/gResV_div;
+  y=gScreenY+animation->y1/gResV_div;
+  x=gScreenX+animation->x1;
   width=(packet->v[3].x>>4)-(packet->v[0].x>>4);
   height=(packet->v[3].y>>4)-(packet->v[0].y>>4);
-  packet->v[3].z=packet->v[1].z=packet->v[2].z=packet->v[0].z;
-  packet->v[2].x=packet->v[0].x=x<<4;
-  packet->v[3].x=packet->v[1].x=(x+width)<<4;
-  packet->v[1].y=packet->v[0].y=y<<4;
-  packet->v[3].y=packet->v[2].y=(y+height)<<4;
+  packet->v[1].z=packet->v[0].z;
+  packet->v[0].y=y<<4;
+  packet->v[2].z=packet->v[0].z;
+  packet->v[3].z=packet->v[0].z;
+  packet->v[2].y=(y+height)<<4;
+  packet->v[3].y=(y+height)<<4;
+  packet->v[1].x=(x+width)<<4;
+  packet->v[0].x=x<<4;
+  packet->v[3].x=(x+width)<<4;
+  packet->v[1].y=y<<4;
+  packet->v[2].x=x<<4;
   animation->enabled=0;
  }
 }
