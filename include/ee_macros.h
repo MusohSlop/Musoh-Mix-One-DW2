@@ -787,37 +787,6 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
         "lqc2 vf5, 0(%1)\n\tlqc2 vf6, 16(%1)\n\tlqc2 vf7, 32(%1)\n\tlqc2 vf8, 48(%1)" \
         : : "r"(m1), "r"(m2) : "memory")
 
-/* EE_VU0_XZ_BOUNDS5(out, p0, p1, p2, p3, p4) (statement macro): x/z bounding rectangle of five
-   points (stage_clip_and_draw: the four far-plane corners and the camera position).
-   out = (max x, min z, max z, min x); y and w of out are taken from the min vector by VMR32.yw.
-   Bases are compiler-allocated "r" operands (sp, a0, v1, v0, s1 and out a1 in the original).
-   Models: lqc2 vf1,0(p0) ; lqc2 vf2,0(p1) ; lqc2 vf3,0(p2) ; lqc2 vf4,0(p3) ; lqc2 vf5,0(p4) ;
-           vmax.xz vf6,vf1,vf2 ; vmax.xz vf6,vf6,vf3 ; vmax.xz vf6,vf6,vf4 ; vmax.xz vf6,vf6,vf5 ;
-           vmini.xz vf7,vf1,vf2 ; vmini.xz vf7,vf7,vf3 ; vmini.xz vf7,vf7,vf4 ;
-           vmini.xz vf7,vf7,vf5 ; vmr32.yw vf6,vf7 ; sqc2 vf6,0(out)
-   Evidence: 1 occurrence (stage_clip_and_draw 0x252b08-0x252b40); `vmini.xz` and `vmr32.yw`
-   occur nowhere else in .text. */
-#define EE_VU0_XZ_BOUNDS5(out, p0, p1, p2, p3, p4) \
-    __asm__ volatile( \
-        "lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\tlqc2 vf3, 0(%3)\n\tlqc2 vf4, 0(%4)\n\tlqc2 vf5, 0(%5)\n\t" \
-        "vmax.xz vf6, vf1, vf2\n\tvmax.xz vf6, vf6, vf3\n\tvmax.xz vf6, vf6, vf4\n\tvmax.xz vf6, vf6, vf5\n\t" \
-        "vmini.xz vf7, vf1, vf2\n\tvmini.xz vf7, vf7, vf3\n\tvmini.xz vf7, vf7, vf4\n\tvmini.xz vf7, vf7, vf5\n\t" \
-        "vmr32.yw vf6, vf7\n\tsqc2 vf6, 0(%0)" \
-        : : "r"(out), "r"(p0), "r"(p1), "r"(p2), "r"(p3), "r"(p4) : "memory")
-
-/* EE_VU0_SCALE_CLAMP_FTOI0(out, in, k) (statement macro): out = ftoi0(clamp(in * k.x, 0, k.y))
-   on all four fields (stage_clip_and_draw: world bounds to draw-cell indices). out is an int[4].
-   Bases are compiler-allocated "r" operands (in a1, k v0, out v1 in the original).
-   Models: lqc2 vf1,0(in) ; lqc2 vf2,0(k) ; vmulx.xyzw vf1,vf1,vf2x ; vmaxx.xyzw vf1,vf1,vf0x ;
-           vminiy.xyzw vf1,vf1,vf2y ; vftoi0.xyzw vf1,vf1 ; sqc2 vf1,0(out)
-   Evidence: 1 occurrence (stage_clip_and_draw 0x252b60-0x252b78); `vminiy.xyzw` occurs nowhere
-   else in .text. */
-#define EE_VU0_SCALE_CLAMP_FTOI0(out, in, k) \
-    __asm__ volatile( \
-        "lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\tvmulx.xyzw vf1, vf1, vf2x\n\tvmaxx.xyzw vf1, vf1, vf0x\n\t" \
-        "vminiy.xyzw vf1, vf1, vf2y\n\tvftoi0.xyzw vf1, vf1\n\tsqc2 vf1, 0(%0)" \
-        : : "r"(out), "r"(in), "r"(k) : "memory")
-
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.

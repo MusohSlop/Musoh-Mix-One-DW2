@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 91,
- "note": "wave6/big7b first draft (990721 + ee_div_s in the inlined calc_wview_clip_corner). Corner/bounds/scale blocks (EE_VU0_XZ_BOUNDS5, EE_VU0_SCALE_CLAMP_FTOI0) byte-identical. Remaining: gResV load scheduled before PROJECTION/sp+128 (asm div model), callee-saved pressure: original keeps a loop copy of &Draw_cell (s0) and rematerialises hi(GsWCMATRIX2), ours keeps it in s8"
+ "score": 442,
+ "note": "wave6/big7b draft (990721; ee_div_s in the inlined calc_wview_clip_corner). Score 442 with the two VU0 blocks in plain C; with the requested statement macros (xz-bounds 0x252b08: 5 lqc2, 4 vmax.xz, 4 vmini.xz, vmr32.yw, sqc2; scale/clamp/ftoi 0x252b60: 2 lqc2, vmulx, vmaxx vf0x, vminiy, vftoi0, sqc2) both blocks were byte-identical and the unit scored 91; they were left out of ee_macros.h because no unit using them is exact yet. Remaining at 91: gResV load scheduled before PROJECTION/sp+128 (asm divide has no latency), and callee-saved pressure: the original keeps a loop-preheader copy of &Draw_cell (move s0,s3) and so rematerialises hi(GsWCMATRIX2) (lui) where ours keeps it in s8"
 }

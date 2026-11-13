@@ -27,10 +27,24 @@ void stage_clip_and_draw(VuVector pos)
     float x, zf;
 
     stage_calc_wview_clip_corner(corner);
-    EE_VU0_XZ_BOUNDS5(bounds, corner[0], corner[1], corner[2], corner[3], pos);
+    /* Original: one VU0 block (5 lqc2, vmax.xz x4, vmini.xz x4, vmr32.yw, sqc2) and one
+       (vmulx, vmaxx vf0x, vminiy, vftoi0); no ee_macros.h primitive yet, so plain C here. */
+    bounds[0] = bounds[3] = pos[0];
+    bounds[2] = bounds[1] = pos[2];
+    for (z = 0; z < 4; z++) {
+        if (corner[z][0] > bounds[0]) bounds[0] = corner[z][0];
+        if (corner[z][0] < bounds[3]) bounds[3] = corner[z][0];
+        if (corner[z][2] > bounds[2]) bounds[2] = corner[z][2];
+        if (corner[z][2] < bounds[1]) bounds[1] = corner[z][2];
+    }
     scale[0] = 0.002f;
     scale[1] = 159.0f;
-    EE_VU0_SCALE_CLAMP_FTOI0(cell, bounds, scale);
+    for (z = 0; z < 4; z++) {
+        x = bounds[z] * scale[0];
+        if (x < 0.0f) x = 0.0f;
+        if (x > scale[1]) x = scale[1];
+        cell[z] = x;
+    }
     Draw_cell[0] = cell[3];
     Draw_cell[1] = cell[0];
     Draw_cell[3] = cell[2];
