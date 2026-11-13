@@ -15,7 +15,6 @@
   "0x283f08"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 5,
- "blocker": "switch decision tree: original tests ==2, <3, !=3 (case set not recovered)"
+ "state": "exact",
+ "score": 0
 }

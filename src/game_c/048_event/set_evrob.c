@@ -18,7 +18,8 @@ void set_evrob(Evrob *object)
         set_motion_effect(model);
     }
     switch (model->state) {
-    case 1:
+    case 0:
+        break;
     case 2:
         break;
     case 3:
