@@ -766,6 +766,64 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
         EE_SQC2_VF(30, base, 0x1e0); EE_SQC2_VF(31, base, 0x1f0); \
     } while (0)
 
+/* ==========================================================================================
+ * wave 6 big4: CClothObj::CalcNormalVector (ClothObj.cpp) software-pipelined VU0 normal loop.
+ * Same documentation standard as the wave-4/5 sections above. VF registers are fixed by the
+ * VU0 convention of the loop (vf1-vf4 corners, vf5/vf6 edges, vf7 cross product, vf8/vf9 squared
+ * length, vf10/vf11 delay line, vf12 normal); every GPR is a compiler-allocated "r" operand.
+ * The loop is a 4-stage pipeline: iteration k loads/subtracts quad k, crosses quad k-1, takes
+ * the rsqrt of quad k-2 and stores the normal of quad k-3 through `out` (a 4-entry ring of
+ * destination pointers kept in C). The C loop, ring indexing and address setup are compiler code.
+ * ========================================================================================== */
+
+/* EE_VU0_NORMAL_PIPE_INIT (statement macro): clear the pipeline's output register.
+   Models: vmulx.xyzw vf12,vf0,vf0x   (4be00318)
+   Evidence: 1 occurrence in .text (CalcNormalVector__9CClothObj 0x2e61cc, before the loop);
+   no GPR.
+   Proved by: CalcNormalVector__9CClothObj. */
+#define EE_VU0_NORMAL_PIPE_INIT() __asm__ volatile("vmulx.xyzw vf12, vf0, vf0x")
+
+/* EE_VU0_NORMAL_PIPE_STEP(out, p0, p1, p2, p3) (statement macro): one steady-state iteration.
+   vf5 = *p1 - *p0, vf6 = *p3 - *p2 (new quad); vf7 = vf5' x vf6' (previous quad);
+   vf8 = vf7*vf7 with vf8.x += vf8.y; vf9.x = vf8'.x + vf8'.z; Q = 1/sqrt(vf9'.x);
+   vf12 = vf11 * Q (vf11 = vf10' = vf7'' delay line); *out = vf12 (normal of quad k-3).
+   Models: vopmula.xyz ACC,vf6,vf5 ; lqc2 vf1,0(p0) ; vopmsub.xyz vf7,vf5,vf6 ; lqc2 vf2,0(p1) ;
+           vaddz.x vf9,vf8,vf8z ; lqc2 vf3,0(p2) ; vmulq.xyz vf12,vf11,Q ; lqc2 vf4,0(p3) ;
+           vsub.xyzw vf5,vf2,vf1 ; vmul.xyz vf8,vf7,vf7 ; vrsqrt Q,vf0w,vf9x ;
+           vmove.xyz vf11,vf10 ; vsub.xyzw vf6,vf4,vf3 ; vmove.xyz vf10,vf7 ;
+           sqc2 vf12,0(out) ; vaddy.x vf8,vf8,vf8y
+   Evidence: 1 occurrence in .text (CalcNormalVector__9CClothObj 0x2e62b4-0x2e62f0; out = v1,
+   p0..p3 = t6, a2, a3, a1 as allocated). vopmula occurs 3 times in .text, two of them here.
+   Proved by: CalcNormalVector__9CClothObj. */
+#define EE_VU0_NORMAL_PIPE_STEP(out, p0, p1, p2, p3) \
+    __asm__ volatile( \
+        "vopmula.xyz ACC, vf6, vf5\n\tlqc2 vf1, 0(%1)\n\t" \
+        "vopmsub.xyz vf7, vf5, vf6\n\tlqc2 vf2, 0(%2)\n\t" \
+        "vaddz.x vf9, vf8, vf8z\n\tlqc2 vf3, 0(%3)\n\t" \
+        "vmulq.xyz vf12, vf11, Q\n\tlqc2 vf4, 0(%4)\n\t" \
+        "vsub.xyzw vf5, vf2, vf1\n\tvmul.xyz vf8, vf7, vf7\n\t" \
+        "vrsqrt Q, vf0w, vf9x\n\tvmove.xyz vf11, vf10\n\t" \
+        "vsub.xyzw vf6, vf4, vf3\n\tvmove.xyz vf10, vf7\n\t" \
+        "sqc2 vf12, 0(%0)\n\tvaddy.x vf8, vf8, vf8y" \
+        : : "r"(out), "r"(p0), "r"(p1), "r"(p2), "r"(p3))
+
+/* EE_VU0_NORMAL_PIPE_DRAIN(out) (statement macro): one drain iteration after the last quad
+   (no new loads; waits for the rsqrt of the previous iteration).
+   Models: vopmula.xyz ACC,vf6,vf5 ; vopmsub.xyz vf7,vf5,vf6 ; vaddz.x vf9,vf8,vf8z ; vwaitq ;
+           vmulq.xyz vf12,vf11,Q ; vmul.xyz vf8,vf7,vf7 ; vrsqrt Q,vf0w,vf9x ;
+           vmove.xyz vf11,vf10 ; vmove.xyz vf10,vf7 ; sqc2 vf12,0(out) ; vaddy.x vf8,vf8,vf8y
+   Evidence: 1 occurrence in .text (CalcNormalVector__9CClothObj 0x2e634c-0x2e6374; out = v1
+   as allocated); the vwaitq is in the original at this (only) occurrence.
+   Proved by: CalcNormalVector__9CClothObj. */
+#define EE_VU0_NORMAL_PIPE_DRAIN(out) \
+    __asm__ volatile( \
+        "vopmula.xyz ACC, vf6, vf5\n\tvopmsub.xyz vf7, vf5, vf6\n\t" \
+        "vaddz.x vf9, vf8, vf8z\n\tvwaitq\n\tvmulq.xyz vf12, vf11, Q\n\t" \
+        "vmul.xyz vf8, vf7, vf7\n\tvrsqrt Q, vf0w, vf9x\n\t" \
+        "vmove.xyz vf11, vf10\n\tvmove.xyz vf10, vf7\n\t" \
+        "sqc2 vf12, 0(%0)\n\tvaddy.x vf8, vf8, vf8y" \
+        : : "r"(out))
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -920,6 +978,9 @@ unsigned int ee_probe_mfc0_status(void) { unsigned int s; EE_MFC0_STATUS(s); ret
 void ee_probe_vcallmsr_vi27(void) { EE_VCALLMSR_VI27(); }
 void ee_probe_sqc2_vf0_vf31(void *p) { EE_SQC2_VF0_VF31(p); }
 unsigned int ee_probe_cfc2_vi_poll(void) { unsigned int v; EE_CFC2_VI_POLL(v, 29); return v; }
+void ee_probe_vu0_normal_pipe_init(void) { EE_VU0_NORMAL_PIPE_INIT(); }
+void ee_probe_vu0_normal_pipe_step(void *o, const void *a, const void *b, const void *c, const void *d) { EE_VU0_NORMAL_PIPE_STEP(o, a, b, c, d); }
+void ee_probe_vu0_normal_pipe_drain(void *o) { EE_VU0_NORMAL_PIPE_DRAIN(o); }
 #endif
 
 #endif /* DW2_EE_MACROS_H */
