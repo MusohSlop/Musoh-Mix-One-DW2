@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 1,
- "blocker": "same as SetRootMotion: key loads hoisted above div asm in original; addu operand order"
+ "blocker": "near: commutative addu operand order of key = data + n (divnop profile)"
 }

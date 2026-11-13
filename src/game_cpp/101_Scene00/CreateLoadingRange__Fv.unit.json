@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 444,
- "blocker": "raw m2c draft compiled as C (placeholder for C++ function; literal mangled symbol)"
+ "score": 76,
+ "blocker": "loop.c promotes g_nLoadRangeNum into a register across the inner loop (store sunk to exit); orig keeps the memory increment and reloads it"
 }
