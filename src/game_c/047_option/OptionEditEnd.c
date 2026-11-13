@@ -20,7 +20,7 @@ void OptionEditEnd(int frame){
   SetKey409(cote_key_conv[i],ocp->edit[i].key);ocp->edit[i].selected=0;
   KPutsPlconClear(ocp->edit[i].font);ocp->edit[i].font=256;
  }
- ocp->state90=0;ocp->state88=0;ocp->state98=0;ocp->state94=0;
+ ocp->state88=0;ocp->state98=0;ocp->state94=0;ocp->state90=0;
  OptionAdviceOnOff(frame,0,65535);ocp->active=0;
  ocp->model->rx=1.5707963705062866f;ocp->model->ry=0;ocp->model->rz=0;
  ocp->model->x=48;ocp->model->y=43;ocp->model->z=-40;ocp->model->dirty=0;
