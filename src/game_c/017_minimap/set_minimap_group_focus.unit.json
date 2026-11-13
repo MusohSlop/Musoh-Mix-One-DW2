@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 6,
- "note": "wave6/big7f: clean rewrite (shortloop, native / with divnop). Remaining (6): entry-block order of the hoisted &mini_map_data/&mm_data (sched1)."
+ "score": 1,
+ "note": "wave6/big7f: clean rewrite (shortloop, native / with divnop); &mini_map_data/&mm_data held in locals for the entry-block order. Remaining (1): addu operand order of map + size*16 (original shift first)."
 }

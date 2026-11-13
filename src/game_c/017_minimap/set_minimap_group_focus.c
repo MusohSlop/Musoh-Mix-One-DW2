@@ -14,17 +14,21 @@ void set_minimap_group_focus(float *pos, float *scale)
     FocusBuff *fb;
     unsigned char *q;
     float *md;
+    float (*map)[4];
+    MiniMapData *mm;
     float t, sx, sy;
     int side, i, k;
 
+    map = mini_map_data;
     fb = focus_buff[0][0];
+    mm = &mm_data;
     scale[0] *= 0.5f;
     scale[1] *= 0.5f;
     for (side = 0; side < 2; side++) {
         for (i = 0; i < 8; i++) {
             for (k = 0; k < 3; k++) {
                 if (fb->active) {
-                    md = mini_map_data[mm_data.size];
+                    md = map[mm->size];
                     c.v[0] = pos[0] + fb->x * md[0] / 80000.0f;
                     c.v[1] = pos[1] + (80000.0f - fb->z) * md[1] / 80000.0f;
                     t = fb->timer;
@@ -44,7 +48,7 @@ void set_minimap_group_focus(float *pos, float *scale)
                     P16(q, 0x30) = f.v[2];
                     P16(q, 0x32) = f.v[3];
                     P32(q, 0x34) = 0xffff;
-                    P64(q, 0x10) = ((u64)((fb->timer << 7) / 60 * mm_data.alpha / 30) << 24) | 0x100608080ULL;
+                    P64(q, 0x10) = ((u64)((fb->timer << 7) / 60 * mm->alpha / 30) << 24) | 0x100608080ULL;
                 }
                 fb++;
             }
