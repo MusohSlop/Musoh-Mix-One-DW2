@@ -57,14 +57,13 @@ void SMES_DrawMess(void)
     }
     for (i = 0; i < 2; i++) {
         d = p->font[i].data;
+        *(int *)&d[180] = 0xffff;
         *(short *)&d[176] = (gScreenX + SMES_FontXY[0]) << 4;
         *(short *)&d[178] = (gScreenY + SMES_FontXY[1] / gResV_div) << 4;
-        *(int *)&d[180] = 0xffff;
         *(short *)&d[192] = (gScreenX + (SMES_FontXY[0] + SMES_FontWH[0])) << 4;
         *(short *)&d[194] = (gScreenY + (SMES_FontXY[1] + SMES_FontWH[1]) / gResV_div) << 4;
         *(int *)&d[196] = 0xffff;
-        *(u64 *)&d[160] = GS_SET_RGBAQ(SMES_FontCol[0], SMES_FontCol[1], SMES_FontCol[2],
-                                       SMES_FontCol[3] / (2 - i), 1);
+        *(u64 *)&d[160] = GS_SET_RGBAQ(SMES_FontCol[0], SMES_FontCol[1], SMES_FontCol[2], SMES_FontCol[3] / (2 - i), 1);
     }
     for (i = 0; i < 2; i++) {
         d = p->line[i].data;
