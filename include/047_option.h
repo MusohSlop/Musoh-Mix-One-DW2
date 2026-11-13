@@ -1,0 +1,71 @@
+#ifndef DW2_047_OPTION_H
+#define DW2_047_OPTION_H
+/* Shared declarations for /home/asuzuki/act3/sc/option.c (TU 047). Names are reconstructions;
+   offsets are evidenced by the original code.
+
+   ocp points to the option-screen work area (0x4af80 bytes, memalign'ed by OptionOcInit). Its
+   layout is only partly known, so fields are reached by offset through OC(type, offset). */
+
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef unsigned long long u64;
+
+extern u8 *ocp;
+#define OC(type, offset) (*(type *)(ocp + (offset)))
+
+#define OC_TICKS      0x38d74   /* int: frame counter, incremented by every loop */
+#define OC_ENDED      0x38d70   /* int */
+#define OC_DIRTY      0x38dc4   /* u32: redraw state, kept to 4 bits */
+#define OC_TEXT       0x38dcc   /* int[11]: KPuts handles */
+#define OC_ABORT      0x38ee8   /* int: soft-reset abort flag */
+typedef struct { u8 pad[OC_TEXT]; int text[11]; } OcTextArea;
+#define OC_TEXTS(i)   (((OcTextArea *)ocp)->text[i])
+
+typedef struct {
+    u8 header[0x80];
+    u32 record[3];              /* 0x80 */
+    u8 pad[0x15e0 - 0x8c];
+    int x, y;                   /* 0x15e0 display position */
+} GStatus;
+extern GStatus gstatus, gstatus_init;
+extern char *ostage_name[11];
+
+extern int g_bSoftReset;
+
+extern int wait_vsync(void);
+extern void kSndWrapFlush(int);
+extern void KPutsVifTrans(void);
+extern void *memalign(unsigned int, unsigned int);
+extern void *memset(void *, int, unsigned int);
+
+extern void OptionAdviceOnOff(int, int, u32);
+extern void OptionRecordsInit(int, int);
+extern void OptionRecordEnd(int, int);
+extern void OptionRecordCommonPut(int, int);
+extern int OptionRecordInput(int, int);
+extern void ORecordKPutsEria(int, int);
+extern void ORecordKPuts(int, int);
+extern void KPutsPlconClear(int);
+extern void KPutsPlMozaikuOnOff(int, int);
+extern int KPuts(const char *);
+extern void KWindowSetMozaiku(int);
+extern void OptionAnimeBackElastic(int);
+extern void OptionAnimeCommandMsg(int);
+extern void OptionVifTrans(int);
+extern void OptionScreenAdjustInit(void);
+extern void OptionScreenAdjustCommonPut(int);
+extern int OptionScreenAdjustInput(int);
+extern void OptionScreenAdjustEnd(int);
+
+/* Soft reset check shared by the option loops (a short result reproduces the original v0 use). */
+static __inline__ short OptionAbort(void)
+{
+    if (g_bSoftReset)
+        OC(int, OC_ABORT) = 1;
+    else if (!OC(int, OC_ABORT))
+        return 0;
+    return 1;
+}
+
+#endif
