@@ -121,7 +121,7 @@ void TITLE_Init(int mode, int flag)
             tex.v = (*chara / 8) * 32;
             chara++;
             GSPRM_InitSprtPacket(spr, tex0, &tex, 0x8000);
-            spr->x1 = (gScreenX + 24 + (unsigned short)tex.x) << 4;
+            spr->x1 = (gScreenX + (unsigned short)tex.x + 24) << 4;
             spr->y1 = (gScreenY + (tex.y + 24) / gResV_div) << 4;
             spr->z1 = 0x8000;
             spr->alpha = alpha;

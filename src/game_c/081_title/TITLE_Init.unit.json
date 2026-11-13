@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 132,
+ "score": 128,
  "blocker": "gcse PRE hoists outer i+1 (costs an s-reg, so the fade &TitleBgTexInfo is not hoisted to s8); x1 operand order (gScreenX+24)+u"
 }
