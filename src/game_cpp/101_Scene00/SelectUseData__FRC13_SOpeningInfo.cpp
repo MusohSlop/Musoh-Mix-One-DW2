@@ -147,19 +147,6 @@ void SelectUseData(const _SOpeningInfo &info)
         bUseMotion[2] = 1;
     } else {
         switch (GetWeaponType(GetWeaponID(info.player, 1), 0)) {
-        case 3:
-            if (info.player == 4 || info.player == 20) {
-                bUseMotion[3] = 1;
-                bUseMotion[4] = 1;
-                bUseMotion[5] = 1;
-                bUseMotion[6] = 1;
-            } else {
-                bUseMotion[7] = 1;
-                bUseMotion[8] = 1;
-                bUseMotion[9] = 1;
-                bUseMotion[10] = 1;
-            }
-            break;
         case 0:
             bUseMotion[17] = 1;
             bUseMotion[18] = 1;
@@ -175,6 +162,19 @@ void SelectUseData(const _SOpeningInfo &info)
             bUseMotion[15] = 1;
             bUseMotion[16] = 1;
             break;
+        case 3:
+            if (info.player == 4 || info.player == 20) {
+                bUseMotion[3] = 1;
+                bUseMotion[5] = 1;
+                bUseMotion[4] = 1;
+                bUseMotion[6] = 1;
+            } else {
+                bUseMotion[7] = 1;
+                bUseMotion[9] = 1;
+                bUseMotion[8] = 1;
+                bUseMotion[10] = 1;
+            }
+            break;
         }
     }
     switch (GetWeaponType(GetWeaponID(info.weapon[0], 2), 0)) {
@@ -189,8 +189,8 @@ void SelectUseData(const _SOpeningInfo &info)
         break;
     case 3:
         bUseMotion[28] = 1;
-        bUseMotion[29] = 1;
         bUseMotion[30] = 1;
+        bUseMotion[29] = 1;
         break;
     }
     switch (GetWeaponType(GetWeaponID(info.weapon[1], 2), 0)) {
@@ -205,8 +205,8 @@ void SelectUseData(const _SOpeningInfo &info)
         break;
     case 3:
         bUseMotion[31] = 1;
-        bUseMotion[32] = 1;
         bUseMotion[33] = 1;
+        bUseMotion[32] = 1;
         break;
     }
     bUseMotion[34] = 1;
@@ -218,33 +218,43 @@ void SelectUseData(const _SOpeningInfo &info)
     }
     switch (info.general) {
     case 5:
+        bUseMotion[46] = 1;
         bUseMotion[49] = 1;
         break;
     case 10:
+        bUseMotion[46] = 1;
         bUseMotion[50] = 1;
         break;
     case 16:
+        bUseMotion[46] = 1;
         bUseMotion[52] = 1;
         break;
     case 13:
+        bUseMotion[46] = 1;
         bUseMotion[51] = 1;
         break;
     case 4:
+        bUseMotion[46] = 1;
         bUseMotion[54] = 1;
         break;
     case 20:
+        bUseMotion[46] = 1;
         bUseMotion[55] = 1;
         break;
     case 11:
+        bUseMotion[46] = 1;
         bUseMotion[56] = 1;
         break;
     case 21:
+        bUseMotion[46] = 1;
         bUseMotion[57] = 1;
         break;
     case 19:
+        bUseMotion[46] = 1;
         bUseMotion[58] = 1;
         break;
     case 15:
+        bUseMotion[46] = 1;
         bUseMotion[59] = 1;
         break;
     case 0:
@@ -253,13 +263,14 @@ void SelectUseData(const _SOpeningInfo &info)
     case 24:
     case 25:
     case 27:
+        bUseMotion[46] = 1;
         bUseMotion[47] = 1;
         break;
     default:
+        bUseMotion[46] = 1;
         bUseMotion[48] = 1;
         break;
     }
-    bUseMotion[46] = 1;
     if (info.officer[0] == 13) {
         for (i = 60; i < 81; i++)
             bUseMotion[i] = 1;
@@ -281,9 +292,9 @@ void SelectUseData(const _SOpeningInfo &info)
         break;
     case 3:
         bUseMotion[99] = 1;
-        bUseMotion[109] = 1;
-        bUseMotion[110] = 1;
         bUseMotion[111] = 1;
+        bUseMotion[110] = 1;
+        bUseMotion[109] = 1;
         break;
     }
     for (i = 102; i < 108; i++)
@@ -346,8 +357,8 @@ void SelectUseData(const _SOpeningInfo &info)
             break;
         case 4:
             bUseMotion[237] = 1;
-            bUseMotion[260] = 1;
             bUseMotion[261] = 1;
+            bUseMotion[260] = 1;
             break;
         case 5:
             bUseMotion[238] = 1;
@@ -371,8 +382,8 @@ void SelectUseData(const _SOpeningInfo &info)
             break;
         case 15:
             bUseMotion[247] = 1;
-            bUseMotion[260] = 1;
             bUseMotion[261] = 1;
+            bUseMotion[260] = 1;
             break;
         case 16:
             bUseMotion[248] = 1;
@@ -380,8 +391,8 @@ void SelectUseData(const _SOpeningInfo &info)
             break;
         case 20:
             bUseMotion[250] = 1;
-            bUseMotion[260] = 1;
             bUseMotion[261] = 1;
+            bUseMotion[260] = 1;
             break;
         case 21:
             bUseMotion[231] = 1;
@@ -389,8 +400,8 @@ void SelectUseData(const _SOpeningInfo &info)
             break;
         case 25:
             bUseMotion[252] = 1;
-            bUseMotion[260] = 1;
             bUseMotion[261] = 1;
+            bUseMotion[260] = 1;
             break;
         case 26:
             bUseMotion[231] = 1;
