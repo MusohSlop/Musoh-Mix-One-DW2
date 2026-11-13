@@ -19,7 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 478,
+ "score": 423,
  "note": "wave6/big2c: written from the asm",
  "blocker": "draft: member-init order/temps (count load before the CVector temp, frame 304 with f21), loop shapes"
 }
