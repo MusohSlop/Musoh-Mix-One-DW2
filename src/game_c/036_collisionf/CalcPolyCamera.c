@@ -19,7 +19,6 @@ int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const
                    const CVector *direction, CamPolygon *polygon, unsigned char kind)
 {
     CVector edge[4], relative[4], cross, face, minimum, maximum;
-    CVector *vertex;
     int count = polygon->count, i, j, n;
     float first, dot, offset;
 
@@ -34,7 +33,7 @@ int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const
     if (!CrossPoint(&cross, start, direction, &polygon->plane, first))
         return 0;
     if (kind == 5) {
-        vertex = polygon->vertex;
+        CVector *vertex = polygon->vertex;
         ee_copy16(&minimum, &vertex[0]);
         ee_copy16(&maximum, &vertex[0]);
         for (i = 0; i < 3; i++) {
@@ -45,13 +44,17 @@ int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const
                     maximum.v[i] = vertex[j].v[i];
             }
         }
-        if (polygon->plane.v[2] != 0.0f
-            && !(minimum.v[0] <= cross.v[0] && cross.v[0] <= maximum.v[0]))
-            return 0;
-        if (polygon->plane.v[0] != 0.0f
-            && !(minimum.v[2] <= cross.v[2] && cross.v[2] <= maximum.v[2]))
-            return 0;
+        {
+            float zero = 0.0f;
+            if (polygon->plane.v[2] != zero
+                && !(minimum.v[0] <= cross.v[0] && cross.v[0] <= maximum.v[0]))
+                return 0;
+            if (polygon->plane.v[0] != zero
+                && !(minimum.v[2] <= cross.v[2] && cross.v[2] <= maximum.v[2]))
+                return 0;
+        }
     } else {
+        CVector *vertex;
         n = count == 3 ? 2 : 3;
         vertex = polygon->vertex;
         for (i = 0; i < n; i++) {

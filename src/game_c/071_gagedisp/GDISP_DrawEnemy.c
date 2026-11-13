@@ -59,9 +59,10 @@ void GDISP_DrawEnemy(void)
     sprite->u1 = (GdEnMaxLenNow + (info->u + info->width)) << 4;
     sprite = &packet->sprites[4];
     sprite->x0 = (gScreenX + (tex[4].x + GdEnMaxLenNow)) << 4;
-    sprite->x1 = (gScreenX + tex[4].x + (GdEnMaxLenNow + tex[4].width)) << 4;
+    sprite->x1 = (gScreenX + (tex[4].x + (GdEnMaxLenNow + tex[4].width))) << 4;
     packet->sprites[6].x1 = (gScreenX + (tex[6].x + GdEnLifeLenNow)) << 4;
-    packet->sprites[5].x1 = (gScreenX + (tex[5].x + (GdEnLifeLenNow + GdEnLifeLenTimer / 2))) << 4;
+    level = GdEnLifeLenNow + GdEnLifeLenTimer / 2;
+    packet->sprites[5].x1 = (gScreenX + (tex[5].x + level)) << 4;
     MKNJ_ChgCharaName(packet->name, GdEnNameID, 72, 24, 0);
     MKNJ_ChgCharaName(packet->corps, GdEnCorpsNameID, 72, 16, 3);
 
@@ -76,6 +77,6 @@ void GDISP_DrawEnemy(void)
     }
     gage = packet->gage;
     level = ((GdEnCorpsMorale % 100) << 6) / 100 + 154;
-    *(unsigned short *)(gage + 0xb0) = *(unsigned short *)(gage + 0xd0) = (gScreenX + level) << 4;
+    *(unsigned short *)(gage + 0xd0) = *(unsigned short *)(gage + 0xb0) = (gScreenX + level) << 4;
     sceVif1PkRef(gVif1Packet[*(int *)0x70003ffc], packet, 268, 0, 0, 0);
 }
