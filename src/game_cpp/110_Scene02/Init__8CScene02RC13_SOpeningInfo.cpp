@@ -49,7 +49,7 @@ static __inline__ int Bone(Human251*a){int bone=25;bool small=a->model->data->bo
 static __inline__ int Locus(int n,int w,Actor251*a){return CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,n,w,a->visible?a:0,0,1)?n+1:n;}
 extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening){
  const Scene02Info&info=opening.scene02;
- int locus,w,opp,type,pat=0;Human251*a;
+ int locus,w,opp,type,pat;Human251*a;
  _13CSceneManager$m_nCurrentTick=0;
  _nHitCnt=0;
  s->actors[0]=_10CBaseScene$m_leaderArray[info.leader[0]];
@@ -74,6 +74,7 @@ extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening)
   Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[30],bone);
   Attach389(a,_13CSceneManager$m_modelArray[opp],_13CSceneManager$m_motionArray[29],bone2);
   pat=3;break;}
+ default:pat=0;break;
  }
  locus=Locus(locus,w,&s->actors[0]->weapon[0]);
  locus=Locus(locus,w,&s->actors[0]->weapon[1]);
