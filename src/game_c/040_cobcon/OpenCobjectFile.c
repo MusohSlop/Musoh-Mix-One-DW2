@@ -5,7 +5,7 @@ void OpenCobjectFile(int stage)
     unsigned char *data;
     CobjRecord *record;
     Cobject *c;
-    int size, count, i;
+    int size, i, count;
     short polygons, id;
     unsigned short flags;
     unsigned char type, kind, number, subtype;
