@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111",
+  "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,6 +15,7 @@
   "0x2120c8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 62
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g5: MATCH with 990721; no motion local (draw->motion re-read at each use, CSE keeps the copy as in the original)."
 }
