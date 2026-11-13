@@ -24,6 +24,7 @@ public:
     void ClearFrameBuffEffect();
     unsigned int *AddFrameBuffEffectShake(unsigned int *pkt);
     unsigned int *AddFrameBuffEffectScale(unsigned int *pkt);
+    unsigned int *AddFrameBuffEffectDefocus(unsigned int *pkt);
     void SetFade(int type);
     void ClearFade();
     unsigned int *SetZTestGSReg(unsigned int *pkt);
@@ -49,12 +50,16 @@ typedef unsigned long long u64;
 
 struct CDisplayInfo {
     unsigned int width;
-    int pad4[4];
-    float height;                   /* 0x14 */
+    unsigned int height;
+    int pad8[3];
+    float fHeight;                  /* 0x14 */
 };
 extern CDisplayInfo *g_pDisplayInfo;
 
 extern "C" int rand(void);
+extern unsigned int uiUV[4];        /* u0, v0, u1, v1 */
+extern unsigned int uiBordPos[4];   /* x0, y0, x1, y1 */
+extern unsigned char vcRgba[4];
 extern int _nHalfOffset;
 extern int _nActiveBuff;
 #endif
