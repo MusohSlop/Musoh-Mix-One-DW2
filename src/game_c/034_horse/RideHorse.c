@@ -20,12 +20,12 @@ int RideHorse(HorseUnit *unit, HorseInfo *horse)
         }
         if (i >= 64) {
             if (free != 64) {
-            horse = &gHorseInfoTop[free];
-            horse->number = unit->id % 10;
-            ee_copy16(horse->older, frame->previous);
-            ee_copy16(horse->previous, frame->previous);
-            ee_copy16(horse->position, frame->position);
-            ee_copy16(horse->rotation, frame->rotation);
+                horse = &gHorseInfoTop[free];
+                horse->number = unit->id % 10;
+                ee_copy16(horse->older, frame->previous);
+                ee_copy16(horse->previous, frame->previous);
+                ee_copy16(horse->position, frame->position);
+                ee_copy16(horse->rotation, frame->rotation);
             }
         } else
             horse = h;
