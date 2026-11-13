@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 41,
- "blocker": "draft from legacy slot_C155.c; not yet iterated",
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 142->96; wave6/big2c: rodata/lit4 bindings, length via unsigned temp, manager call before data+=4, index=0 in else 96->41"
+ "score": 34,
+ "blocker": "regalloc: s4/s5 manager/keys swap, index/values/kind-9 a-reg order",
+ "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 142->96; wave6/big2c: rodata/lit4 bindings, length via unsigned temp, manager call before data+=4, index=0 in else 96->41; start=*(values+index-stride) 41->34"
 }
