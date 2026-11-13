@@ -105,7 +105,9 @@ enum __fdlibm_version
 };
 #define _LIB_VERSION_TYPE enum __fdlibm_version
 #define _LIB_VERSION __fdlib_version
-extern _LIB_VERSION_TYPE _LIB_VERSION;
+/* const: the original __fdlib_version is in .rodata (s_lib_ver.c), so its reads are
+   not repeated across calls. */
+extern const _LIB_VERSION_TYPE _LIB_VERSION;
 #define _IEEE_  __fdlibm_ieee
 #define _SVID_  __fdlibm_svid
 #define _XOPEN_ __fdlibm_xopen
