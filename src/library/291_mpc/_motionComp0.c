@@ -19,6 +19,7 @@ int _motionComp0(int MBA, int MBAinc, int macroblock_type, int motion_type, int 
     int i;
     int id;
     int nmc;
+    u_int r0;
 
     if (intra) {
         while ((*SPRTO_CHCR >> 8) & 1)
@@ -36,8 +37,9 @@ int _motionComp0(int MBA, int MBAinc, int macroblock_type, int motion_type, int 
         tag = (u_long *)(((u_int)_sprtag & 0x0fffffff) | 0x20000000);
         nmc = _mbcont.e[_mbcont.cur].nmc;
         for (i = 0; i < nmc; i++) {
+            r0 = _mbcont.e[_mbcont.cur].ref0[i] & 0x0fffffff;
             id = (i == nmc - 1) ? 0 : 3;
-            tag[0] = ((u_long)(_mbcont.e[_mbcont.cur].ref0[i] & 0x0fffffff) << 32) | 0x30000030;
+            tag[0] = ((u_long)r0 << 32) | 0x30000030;
             tag[2] = ((u_long)(_mbcont.e[_mbcont.cur].ref1[i] & 0x0fffffff) << 32) | ((u_long)id << 28) | 0x30;
             tag += 4;
         }
