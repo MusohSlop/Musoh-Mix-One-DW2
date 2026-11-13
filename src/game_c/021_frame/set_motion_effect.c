@@ -107,8 +107,12 @@ void set_motion_effect(FrameUnit *u)
         }
     }
     if (f->motion >= 128) {
-        if (fptosi(f->current) == f->animation->voice_frame) {
-            int voice = f->animation->voice;
+        Animation *a;
+
+        t = fptosi(f->current);
+        a = f->animation;
+        if (t == a->voice_frame) {
+            int voice = a->voice;
 
             switch (voice) {
             case 0:
@@ -125,8 +129,9 @@ void set_motion_effect(FrameUnit *u)
             if (voice >= 0)
                 SetCharaVoice(u, voice);
             f->voice = voice;
+            a = f->animation;
         }
-        if ((f->animation->flags & 1) && fptosi(f->current) == 1)
+        if ((a->flags & 1) && fptosi(f->current) == 1)
             msSeOn3D(u->bytes[23] != 0, 22, 60, &f->pivot_x);
     }
     {
