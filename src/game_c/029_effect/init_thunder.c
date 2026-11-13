@@ -26,7 +26,7 @@ void init_thunder(const Vector *position)
         sheet->state[16] = 32;
         sheet->state[13] = 0;
         sheet->state[14] = 0;
-        ee_copy16_split(&sheet->anchor, position);
+        ee_copy16(&sheet->anchor, position);
         angle = rand() * (1.0f / 2147483648.0f) * 6.2831854820251465f;
         sheet->phase = angle;
         if (angle > 3.1415927410125732f) {

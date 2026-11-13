@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2215f0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 44,
+ "note": "wave5/g7 draft: group/unit scan matches; tail loop: original eliminates the biv (signed slt of &unit_buff[i] against unit_buff+0x10740, two givs) and has the 'interleaved' short-loop NOP layout (sw; nop; nop; addiu; slt; bnez) that no toolchain reproduces"
+}

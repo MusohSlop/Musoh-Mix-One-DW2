@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.10-ee-001003-1"
  ],
  "check": [
   "--relocate"
@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 9
+ "score": 4,
+ "note": "wave5/g7: ee_copy16 + as 2.10 puts the sq in the rand delay slot with the s2 base; only the FP-compare NOP before bc1f (c.lt.s angle>pi) is dropped by 2.10; with 991111a + ee_copy16_split the sq address folds to 544(s0) (score 9)"
 }
