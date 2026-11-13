@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 190,
- "blocker": "tail fixed (returns KPutsLoop value -> no sibcall); text-select/strcpy block layout differs"
+ "score": 24,
+ "blocker": "stage arm: original shifts stage+8 / stage+7 in each arm (two pseudos) before a shared base add; ours one index pseudo",
+ "note": "wave5/g2c: brbuf-> direct (no local), arm order A,C,B, conditional index 190->24; if/else strcpy copies 90, pointer-select 47-51"
 }

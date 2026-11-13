@@ -39,24 +39,19 @@ static __inline__ void bri_strcat(char *dst, const char *src)
 
 int set_BriLoopMoji(void)
 {
-    BriefingBuf *b = brbuf;
     char *text;
 
-    if (b->stage6628 == 0) {
-        if (b->cursor == 0 && b->mode6618 == 0) {
-            bri_strcpy(b->text, bf_stage[maindata.stage]);
+    if (brbuf->stage6628 == 0) {
+        if (brbuf->cursor == 0 && brbuf->mode6618 == 0) {
+            bri_strcpy(brbuf->text, bf_stage[maindata.stage]);
             bri_strcat(brbuf->text, bf_explain[0]);
-        } else if (b->mode6618 != 0) {
-            bri_strcpy(b->text, bf_explain[b->cursor + 1]);
+        } else if (brbuf->mode6618 == 0) {
+            bri_strcpy(brbuf->text, bf_explain[brbuf->cursor == 5 ? 7 : brbuf->cursor]);
         } else {
-            bri_strcpy(b->text, bf_explain[b->cursor == 5 ? 7 : b->cursor]);
+            bri_strcpy(brbuf->text, bf_explain[brbuf->cursor + 1]);
         }
     } else {
-        if (b->mode6618 == 1) {
-            bri_strcpy(b->text, bf_explain[b->stage6628 + 8]);
-        } else {
-            bri_strcpy(b->text, bf_explain[b->stage6628 + 7]);
-        }
+        bri_strcpy(brbuf->text, bf_explain[brbuf->mode6618 == 1 ? brbuf->stage6628 + 8 : brbuf->stage6628 + 7]);
     }
     text = brbuf->text;
     KPutsStandard();

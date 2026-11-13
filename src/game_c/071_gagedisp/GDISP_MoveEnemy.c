@@ -6,6 +6,7 @@ extern GdGroupInfo group_info[];
 extern int GdEnNameID, GdEnModelID, GdEnTeamID, GdEnUnitID, GdEnGroupeID, GdEnDispFlag;
 extern int GdEnMaxLenNow, GdEnLifeLenNow, GdEnLifeLenTimer, GdEnCorpsNameID, GdEnCorpsMorale;
 extern void GDISP_ClearEnemy(void);
+extern int abs(int);
 
 void GDISP_MoveEnemy(void)
 {
@@ -18,16 +19,8 @@ void GDISP_MoveEnemy(void)
 
         unit = &group->units[player->index];
         if (unit->active && unit->team == 1) {
-            int dx = player->x - unit->x;
-            int dy;
-
-            if (dx < 0)
-                dx = -dx;
-            if (dx < 2) {
-                dy = player->y - unit->y;
-                if (dy < 0)
-                    dy = -dy;
-                if (dy < 2) {
+            if (abs(player->x - unit->x) < 2) {
+                if (abs(player->y - unit->y) < 2) {
                     show = unit->team;
                     if (maindata.side != group->side)
                         show = 0;
@@ -40,11 +33,10 @@ void GDISP_MoveEnemy(void)
         return;
     }
     {
-        short raw = unit->max;
-        short max, life;
+        int max, life;
 
         GdEnNameID = unit->name;
-        max = raw < 2 ? 1 : raw;
+        max = unit->max < 2 ? 1 : unit->max;
         GdEnModelID = unit->model;
         life = max < unit->life ? max : unit->life;
         GdEnMaxLenNow = max;
@@ -52,16 +44,11 @@ void GDISP_MoveEnemy(void)
         if (life <= -1)
             life = 0;
         if (unit->unit_id != GdEnUnitID || unit->group_id != GdEnGroupeID) {
-            short back;
-
             GdEnUnitID = unit->unit_id;
-            back = unit->life_back;
             GdEnGroupeID = unit->group_id;
-            if (raw < back)
-                back = unit->max;
-            GdEnLifeLenTimer = (back - life) * 2;
+            GdEnLifeLenTimer = ((unit->max < unit->life_back ? unit->max : unit->life_back) - life) * 2;
         } else if (GdEnLifeLenNow != life) {
-            GdEnLifeLenTimer += ((raw < GdEnLifeLenNow ? raw : GdEnLifeLenNow) - life) * 2;
+            GdEnLifeLenTimer += ((unit->max < GdEnLifeLenNow ? unit->max : GdEnLifeLenNow) - life) * 2;
         }
         if (GdEnLifeLenTimer < 0)
             GdEnLifeLenTimer = 0;
