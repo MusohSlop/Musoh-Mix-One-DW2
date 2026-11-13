@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 15,
- "blocker": "w6/big5f: set_sheet_obj argument setup order (ld FIRE1_TEX scheduled first; original after the float args)"
+ "score": 4,
+ "blocker": "w6/big5f: ld FIRE1_TEX lands in the getList-check delay slot (original: after the float args)"
 }

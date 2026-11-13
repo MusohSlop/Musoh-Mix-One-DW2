@@ -18,10 +18,11 @@ static inline void SetStripColor(Sheet *sheet,int k,unsigned int rgba){
 void _SetEffectFireBlowSheet(Vector *position,int mode){
  int i;
  Sheet *sheet;
+ u64 texture;
  for(i=0;i<10;i++){
-  sheet=getList(0);if(!sheet)return;
+  sheet=getList(0);texture=FIRE1_TEX;if(!sheet)return;
   position->element[1]+=40.0f;
-  set_sheet_obj(sheet,position,960.0f,1240.0f,FIRE1_TEX,128);
+  set_sheet_obj(sheet,position,960.0f,1240.0f,texture,128);
   SetStripColor(sheet,0,0xffffffffU);
   SetStripColor(sheet,1,0xffffffffU);
   SetStripColor(sheet,2,0);
