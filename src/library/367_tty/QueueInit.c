@@ -5,8 +5,8 @@ Queue *QueueInit(int size)
     static Queue q;
 
     q.size = size;
-    q.rp = q.buf;
     q.count = 0;
     q.wp = q.buf;
+    q.rp = q.buf;
     return &q;
 }

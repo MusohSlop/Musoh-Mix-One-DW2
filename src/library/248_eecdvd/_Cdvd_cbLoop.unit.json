@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.10-ee-001003-1"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,6 @@
   "0x3018f8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 41,
- "blocker": "original reads sceCdCbfunc_number twice (test and call arg, arg load in the jalr slot); volatile reproduces the reload (31) but then no load goes into a delay slot; source shape unknown"
+ "state": "exact",
+ "score": 0
 }

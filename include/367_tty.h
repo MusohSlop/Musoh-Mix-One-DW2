@@ -1,6 +1,10 @@
 #ifndef DW2_367_TTY_H
 #define DW2_367_TTY_H
-/* tty.c (Sony EE libkernl DECI2 tty). Profile: -G0, cc 2.9-ee-990721, as 2.9-ee-991111a. */
+/* tty.c (Sony EE libkernl DECI2 tty). Profile: -G0, cc 2.9-ee-990721, as 2.9-ee-991111a.
+   wave 5 (LA2): TtyInfo.socket/wlen/rlen/wflag are volatile (route A/A2: tinfo is passed to sceDeci2Open as the
+   sceTtyHandler callback argument; the handler writes wlen/rlen/wflag and reads socket). The original shows it:
+   sceTtyInit re-reads socket right after storing it, sceTtyWrite reloads wlen as a full word and keeps the wflag
+   test out of the likely slot. wbuf/rbuf/queue stay plain (volatile wbuf breaks sceTtyWrite, volatile queue sceTtyRead). */
 typedef struct {
     int size;             /* 0x00 */
     volatile int count;   /* 0x04: filled by sceTtyHandler (DECI2 callback), busy-waited in sceTtyRead */
@@ -9,10 +13,10 @@ typedef struct {
     unsigned char buf[256];
 } Queue;
 typedef struct {
-    int socket;           /* 0x00 */
-    int wlen;             /* 0x04 */
-    int rlen;             /* 0x08 */
-    int wflag;            /* 0x0c */
+    volatile int socket;  /* 0x00: read by sceTtyHandler (DECI2 event callback registered by sceDeci2Open) */
+    volatile int wlen;    /* 0x04: read/written by sceTtyHandler (events 3/4) */
+    volatile int rlen;    /* 0x08: written by sceTtyHandler (events 1/2) */
+    volatile int wflag;   /* 0x0c: cleared by sceTtyHandler; busy-waited in sceTtyWrite */
     unsigned char *wbuf;  /* 0x10 */
     unsigned char *rbuf;  /* 0x14 */
     Queue *queue;         /* 0x18 */

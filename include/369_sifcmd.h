@@ -2,6 +2,7 @@
 #define DW2_369_SIFCMD_H
 /* sifcmd.c (Sony EE libkernel, SIF command layer).
    Profile: cc 2.9-ee-990721 (only build that reproduces _sceSifSendCmd scheduling: score 5 vs 93), as 991111.
+   wave 5 (LA2): every exact unit also matches with as 991111a, which sceSifInitCmd needs (noreorder short-loop padding).
    Build profile: -G0 (sif0_handleid lives in .bss among the file's other statics). */
 typedef void (*sceSifCmdHandler)(void *, void *);
 typedef struct { sceSifCmdHandler func; void *data; } sceSifCmdData;

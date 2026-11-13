@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/248_eecdvd/sceCdDiskReady.bindings.json",
+ "functions": [
+  "0x302ef0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 8,
+ "blocker": "regalloc: s6/s7 swap between the mode argument and the _scmd_dr_bind base (permuter 10 min: nothing)"
+}

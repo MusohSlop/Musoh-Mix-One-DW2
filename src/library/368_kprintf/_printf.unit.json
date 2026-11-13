@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/368_kprintf/_printf.bindings.json",
+ "functions": [
+  "0x3262f0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 251,
+ "blocker": "regalloc (fmt/pad s3<->s4, value/pointer s1<->s0), '%0NN' width-parse temps, 'x' digit select and 's' block order; structure and case bodies otherwise right"
+}

@@ -15,7 +15,6 @@
   "0x3272a8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 19,
- "blocker": "regalloc: mfhi result register swapped (v0/v1)"
+ "state": "exact",
+ "score": 0
 }

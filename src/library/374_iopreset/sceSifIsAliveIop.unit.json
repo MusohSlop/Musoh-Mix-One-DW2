@@ -15,7 +15,6 @@
   "0x329030"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 12,
- "blocker": "boolean result form (and/sltu)"
+ "state": "exact",
+ "score": 0
 }

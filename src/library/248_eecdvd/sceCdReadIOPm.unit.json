@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/248_eecdvd/sceCdReadIOPm.bindings.json",
+ "functions": [
+  "0x3023b8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 2,
+ "blocker": "scheduling: original stores _rd_data.lbn before forming &_rd_data in s0 (one insn swapped; permuter 10 min found nothing)"
+}

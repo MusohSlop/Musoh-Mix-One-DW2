@@ -17,8 +17,8 @@ int sceTtyInit(void)
     hdr->deci2.proto = 0x210;
     hdr->deci2.src = 'E';
     hdr->deci2.dst = 'H';
-    hdr->ttyp = 0;
     hdr->deci2.rsvd = 0;
+    hdr->ttyp = 0;
     tinfo.queue = QueueInit(256);
     return 1;
 }
