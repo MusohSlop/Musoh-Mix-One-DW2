@@ -64,16 +64,19 @@ int normal_action(FrameUnit *u)
         f->move_speed = (ee_vu0_sqrt(d) < 12.0f) ? ee_vu0_sqrt(d) : 12.0f;
     }
     if ((f->controls & 0x20) && (f->entry->flags & 8)) {
-        float speed;
+        float speed, x, y, z;
 
         ee_vsub_xyzw(v, &f->pivot_x, f->prev);
-        speed = ee_vu0_sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]);
+        x = v[0];
+        y = v[1];
+        z = v[2];
+        speed = ee_vu0_sqrt(x * x + y * y + z * z);
         f->move_speed = speed;
         if (ee_fabs_mask(speed) < 1.0f)
             f->move_speed = 0.0f;
         speed = f->move_speed;
         if (speed != 0.0f)
-            f->move_angle = ee_vu0_atan2(v[0], v[2]);
+            f->move_angle = ee_vu0_atan2(x, z);
         if (input) {
             f->move_angle = f->input_direction;
             f->move_speed = speed + 4.0f;
