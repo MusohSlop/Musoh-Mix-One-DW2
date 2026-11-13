@@ -41,7 +41,7 @@ void run_frame_horse(HorseInfo *horse)
             start = 0.0f;
         if (horse->displayed && !(horse->motion->flags & 0x800000) && horse->link && horse->link->active)
             revise_motion_pos(horse->link);
-        set_motion(motion, horse, start);
+        set_motion(motion, start, horse);
         dir = revise_motion_dir(horse);
         if (horse->displayed) {
             link = horse->link;
