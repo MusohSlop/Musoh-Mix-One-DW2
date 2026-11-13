@@ -9,8 +9,8 @@ typedef struct { int status; int dummy[0x34a40 / 4 - 1]; } VoTag; /* 0x34a40 */
 typedef struct {
     VoData *data;   /* 0x00 */
     VoTag *tag;     /* 0x04 */
-    int write;      /* 0x08 */
-    int count;      /* 0x0c */
+    volatile int write; /* 0x08: busy-waited by kpmVideoDecMain (PROCESS.md VoBuf ruling) */
+    volatile int count; /* 0x0c */
     int size;       /* 0x10 */
 } VoBuf;
 extern int kpmVoBufIsFull(VoBuf *f);

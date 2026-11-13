@@ -21,7 +21,7 @@ typedef struct {
     ViBuf vibuf;        /* 0x48 */
     int state;          /* 0xa8 */
 } VideoDec;
-typedef struct { void *data; void *tag; int write; int count; int size; } VoBuf;
+typedef struct { void *data; void *tag; volatile int write; volatile int count; int size; } VoBuf; /* write/count volatile: busy-waited (PROCESS.md VoBuf ruling) */
 typedef struct { unsigned char pad[0x54]; } AudioDec;
 typedef struct {
     unsigned char pad0[0x344600];
