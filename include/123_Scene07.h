@@ -25,7 +25,7 @@ struct Actor207 {
     char pad4[28];
     ModelData207 *model;        /* 0x114 */
     int pad5;
-    bool active;                /* 0x11c */
+    int active;                /* 0x11c */
     char pad6[32];
     void Visible(bool b) { visible = b; }
     void Enable(bool b) { active = b; draw = b; }

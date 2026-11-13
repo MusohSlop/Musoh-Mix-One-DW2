@@ -1,3 +1,21 @@
-{"compile": ["--small-data","8","--compiler-version","2.9-ee-990721","--assembler-version","2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/045_msnd/msSeOn3DEnv.bindings.json",
- "functions": ["0x261668"], "tier": "exact-macro", "state": "nonmatching", "score": 16,
- "note": "990721 + ee_div_s. Left: params.pan stored via the &params copy in s1 (orig via sp, CSE knew s1==sp), view.x/z loaded into swapped FP regs, and a redundant lui seVol after the second divide that reorg removes in the original (the asm divide seems to block that)"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/045_msnd/msSeOn3DEnv.bindings.json",
+ "functions": [
+  "0x261668"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 12,
+ "note": "990721 + ee_div_s. Left: params.pan stored via the &params copy in s1 (orig via sp, CSE knew s1==sp), view.x/z loaded into swapped FP regs, and a redundant lui seVol after the second divide that reorg removes in the original (the asm divide seems to block that)"
+}
