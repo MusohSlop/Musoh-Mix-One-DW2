@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/060_briefing/set_menu_VS.bindings.json",
+ "functions": [
+  "0x2a3870"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 504,
+ "note": "wave6/big2c: written from the asm with the set_jr_moji font helpers",
+ "blocker": "loop: original keeps i*12 / i<<2 address arithmetic per iteration (no strength reduction), i+1 store index merged into the counter"
+}
