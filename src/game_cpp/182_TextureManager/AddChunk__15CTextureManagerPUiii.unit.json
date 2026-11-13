@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2f9ab8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 89,
+ "blocker": "param registers s1/s2 swapped; m_nEnv load and cur-texture stores scheduled differently"
+}
