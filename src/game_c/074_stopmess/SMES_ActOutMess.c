@@ -10,7 +10,8 @@ void SMES_ActOutMess(void)
     int t, c, a, w, h;
 
     if (SMES_Timer >= 0 && SMES_Timer <= 64) {
-        c = SMES_Timer * 2;
+        t = SMES_Timer;
+        c = t * 2;
         SMES_HideCol[2] = 255;
         SMES_HideWH[0] = 640;
         SMES_HideWH[1] = 160;
@@ -22,10 +23,10 @@ void SMES_ActOutMess(void)
         SMES_HideXY[2] = 0;
         SMES_HideCol[1] = 255;
         if (SMES_Type == 1) {
-            a = SMES_Timer;
-            c = SMES_Timer * 3;
+            a = t;
+            c = t * 3;
         } else {
-            a = SMES_Timer * 3;
+            a = t * 3;
         }
         a += 64;
         SMES_BaseCol[3] = a <= 255 ? a : 255;
@@ -39,7 +40,8 @@ void SMES_ActOutMess(void)
     }
     if (SMES_Timer >= 64 && SMES_Timer <= 72) {
         w = (SMES_Timer - 64) * 64;
-        a = (72 - SMES_Timer) * 16;
+        t = 72 - SMES_Timer;
+        a = t * 16;
         SMES_FontCol[2] = 128;
         SMES_FontWH[0] = a ? w + 384 : 0;
         SMES_FontXY[0] = 128 - w / 2;

@@ -15,7 +15,6 @@
   "0x2c44f0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2030,
- "blocker": "first draft: inline uv/clamp helper shape (orig keeps rect on stack, larger code)"
+ "state": "exact",
+ "score": 0
 }

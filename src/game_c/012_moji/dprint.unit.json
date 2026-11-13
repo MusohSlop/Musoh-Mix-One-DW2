@@ -10,11 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/012_moji/dprint.bindings.json",
  "functions": [
   "0x214718"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 106
+ "score": 92,
+ "blocker": "regalloc/const-reuse in the width/precision digit update and the precision>-1 compare; '%f' string now bound (.sdata+240)"
 }

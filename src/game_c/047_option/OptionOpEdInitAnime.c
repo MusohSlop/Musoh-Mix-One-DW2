@@ -21,11 +21,12 @@ static __inline__ void FadeMessage640(int frame,int id,unsigned alpha){
 }
 static __inline__ void FadeLine640(int frame,unsigned index,int enabled,int alpha){
  if(index<24){
-  struct Line640 *p=&ocp->lines[frame][index];u64 bits=alpha<<24;
-  u64 a,b,c,d,e;
+  struct Line640 *p;u64 bits,a,b,c,d,e;
+  ocp->visible[index]=enabled;
+  p=&ocp->lines[frame][index];bits=alpha<<24;
+
   a=(p->vertex[0].color&0xffffffff00ffffffULL)|bits;b=(p->vertex[1].color&0xffffffff00ffffffULL)|bits;c=(p->vertex[2].color&0xffffffff00ffffffULL)|bits;d=(p->vertex[3].color&0xffffffff00ffffffULL)|bits;e=(p->vertex[4].color&0xffffffff00ffffffULL)|bits;
   p->vertex[0].color=a;p->vertex[1].color=b;p->vertex[2].color=c;p->vertex[3].color=d;p->vertex[4].color=e;
-  ocp->visible[index]=enabled;
  }
 }
 void OptionOpEdInitAnime(int frame,int show,unsigned current,unsigned duration){

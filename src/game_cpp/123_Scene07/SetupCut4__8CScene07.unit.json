@@ -18,7 +18,6 @@
   "0x2d9a90"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 63,
- "blocker": "sched: original keeps pointer loads (actors[i]) and the Motion data store ordered against the int Motion stores as if they alias (alias set 0?); ours schedules them freely. -fno-strict-aliasing worse (120); Assign store order unchanged"
+ "state": "exact",
+ "score": 0
 }

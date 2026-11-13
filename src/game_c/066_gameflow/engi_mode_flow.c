@@ -53,9 +53,10 @@ int engi_mode_flow(int load)
                         maindata.score = score > 99999 ? 99999 : score;
                         if (g_StageClear(3)) {
                             int count = maindata.flag3e93;
+                            int last_stage = 4;
 
                             next = 0;
-                            if (count == 4)
+                            if (count == last_stage)
                                 next = (gGameMode & 0x80) ? 3 : 0;
                             maindata.flag3e93 = count + 1;
                         }

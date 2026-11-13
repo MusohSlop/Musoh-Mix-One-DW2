@@ -77,9 +77,9 @@ extern "C" void Init__8CScene07RC13_SOpeningInfo(Scene207 *s, const OpeningInfo2
     }
     SetupCut1__8CScene07(s);
     s->cut = 0;
-    s->ticks[0] = _13CSceneManager$m_motionArray[141]->data->frames;
-    s->ticks[1] = _13CSceneManager$m_motionArray[142]->data->frames;
-    s->ticks[2] = _13CSceneManager$m_motionArray[175]->data->frames;
-    s->ticks[3] = _13CSceneManager$m_motionArray[178]->data->frames;
+    s->ticks[0] = _13CSceneManager$m_motionArray[141]->Header()->frames;
+    s->ticks[1] = _13CSceneManager$m_motionArray[142]->Header()->frames;
+    s->ticks[2] = _13CSceneManager$m_motionArray[175]->Header()->frames;
+    s->ticks[3] = _13CSceneManager$m_motionArray[178]->Header()->frames;
     Trace__FPCce("(Scene07::Init) ... OK\n");
 }

@@ -18,7 +18,6 @@
   "0x2e5c78"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 121,
- "blocker": "inline this-param copies: first loop uses a0 then s1 copy; third delete loop not rotated in original (jump to bottom test)"
+ "state": "exact",
+ "score": 0
 }
