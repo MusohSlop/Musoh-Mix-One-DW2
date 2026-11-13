@@ -88,6 +88,13 @@ struct SClothTex {
     unsigned int size;          /* 0x04 */
     char pad8[6];
     unsigned short texture;     /* 0x0e */
+    int VertexCount() const
+    {
+        int n = addr[1] & 0x7fff;
+        if (!n)
+            n = addr[4] & 0x7fff;
+        return n;
+    }
 };
 
 struct SCollisionObjData { char data[0x60]; };
@@ -227,11 +234,8 @@ public:
         CClothPrim *prim = *it;                                                 \
         prim->index = (prim->index + 1) % 2;                                    \
         SClothTex *tex = prim->tex;                                             \
-        unsigned int *pk = tex->addr;                                           \
-        int n = pk[1] & 0x7fff;                                                 \
-        if (!n)                                                                 \
-            n = pk[4] & 0x7fff;                                                 \
-        unsigned int *index = pk + tex->size * 4;                               \
+        int n = tex->VertexCount();                                             \
+        unsigned int *index = tex->addr + tex->size * 4;                        \
         int k;
 #define CLOTH_PACKET_END }
 
