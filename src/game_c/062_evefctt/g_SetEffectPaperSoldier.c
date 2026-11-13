@@ -1,107 +1,80 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
+/* Paper soldiers: 20 force positions x 5 x 5 sheets on the ground. */
 typedef unsigned long long u64;
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
+typedef unsigned int u128 __attribute__((mode(TI)));
+typedef union { u128 value; float element[4]; } Vector;
+typedef struct Sheet {
+    char prefix[0x1b0];
+    float rotation[3];          /* 0x1b0 */
+    int pad1bc;
+    float texcoord[4][2];       /* 0x1c0 */
+    char pad1e0[0x10];
+    unsigned short kind;        /* 0x1f0 */
+    unsigned short pad1f2;
+    unsigned short enabled;     /* 0x1f4 */
+    char pad1f6[0xe];
+    unsigned short frame, start, end, width, x, height, limit; /* 0x204 */
+    char pad212[0x4e];
+    void (*update)(struct Sheet *); /* 0x260 */
+} Sheet;
 
-#define NULL 0
-void *getList();                             /* extern */
-f32 get_height2(); /* extern */
-s32 rand();                                         /* extern */
-M2C_UNK set_sheet_obj(); /* extern */
-extern s64 HEI_TEX;
-extern s8 _arnForcePos[];
-static M2C_UNK _ControlEffectPaperSoldier;          /* unable to generate initializer: unknown type; const */
+extern u64 HEI_TEX;
+extern int _arnForcePos[20][2];
+extern int rand(void);
+extern Sheet *getList(int);
+extern float get_height2(Vector *, Vector *, int, int);
+extern void set_sheet_obj(Sheet *, Vector *, float, float, u64, unsigned short);
+extern void _ControlEffectPaperSoldier(Sheet *);
 
-void g_SetEffectPaperSoldier(void *arg0) {
-    f32 sp[4] __attribute__((aligned(16)));
-    M2C_UNK sp10;
-    s32 sp20;
-    M2C_UNK *var_v1_2;
-    f32 temp_f0;
-    f32 temp_f1;
-    s32 temp_hi;
-    s32 temp_s1;
-    s32 temp_v0_3;
-    s32 var_a0;
-    s32 var_s3;
-    s32 var_s5;
-    s32 var_v1;
-    u32 temp_v0;
-    void *temp_v0_2;
+void g_SetEffectPaperSoldier(const float *base)
+{
+    Vector position, normal;
+    Sheet *sheet;
+    int i, j, k, side;
+    float u0, u1;
 
-    var_a0 = 0;
-    var_s5 = 0 * 8;
-    do {
-        sp20 = var_a0 + 1;
-        var_v1 = 0;
-loop_2:
-        sp[1] = 1.0f;
-        sp[3] = 1.0f;
-        var_s3 = 0;
-        var_v1_2 = _arnForcePos;
-loop_3:
-        sp[0] = (f32) *(var_s5 + var_v1_2) + ((f32) var_v1 * 165.0f) + M2C_FIELD(arg0, f32 *, 0);
-        temp_hi = rand() % 100;
-        sp[2] = (f32) *(var_s5 + (_arnForcePos + 4)) + ((f32) (var_s3 * 2) * 181.0f) + M2C_FIELD(arg0, f32 *, 8);
-        sp[0] += (f32) (temp_hi - 0x32);
-        sp[2] += (f32) ((rand() % 100) - 0x32);
-        sp[1] = get_height2(sp, &sp10, 0, 1);
-        temp_v0 = rand();
-        temp_s1 = temp_v0 - (((s32) (temp_v0 + (temp_v0 >> 0x1F)) >> 1) * 2);
-        temp_v0_2 = getList(2);
-        if (temp_v0_2 != NULL) {
-            sp[0] += 100.0f;
-            sp[1] -= 100.0f;
-            set_sheet_obj(temp_v0_2, sp, HEI_TEX, 0xFF, 0x43960000, 0x43480000);
-            temp_v0_3 = temp_s1 << 5;
-            M2C_FIELD(temp_v0_2, s16 *, 0x20E) = 0x20;
-            M2C_FIELD(temp_v0_2, s16 *, 0x1F4) = 1;
-            temp_f0 = ((f32) temp_v0_3 * 0.00390625f) + 0.001953125f;
-            M2C_FIELD(temp_v0_2, s16 *, 0x210) = 0x40;
-            temp_f1 = ((f32) (temp_v0_3 + 0x60) * 0.00390625f) + 0.001953125f;
-            M2C_FIELD(temp_v0_2, f32 *, 0x1DC) = 0.7519531f;
-            M2C_FIELD(temp_v0_2, s16 *, 0x1F0) = 0;
-            M2C_FIELD(temp_v0_2, s32 *, 0x1B0) = 0;
-            M2C_FIELD(temp_v0_2, s32 *, 0x1B4) = 0;
-            M2C_FIELD(temp_v0_2, f32 *, 0x1C8) = temp_f0;
-            M2C_FIELD(temp_v0_2, f32 *, 0x1D8) = temp_f1;
-            M2C_FIELD(temp_v0_2, s32 *, 0x1B8) = 0;
-            M2C_FIELD(temp_v0_2, s16 *, 0x204) = 0;
-            M2C_FIELD(temp_v0_2, s16 *, 0x206) = 0;
-            M2C_FIELD(temp_v0_2, s16 *, 0x208) = 0;
-            M2C_FIELD(temp_v0_2, s16 *, 0x20A) = 0;
-            M2C_FIELD(temp_v0_2, s16 *, 0x20C) = 0;
-            M2C_FIELD(temp_v0_2, M2C_UNK **, 0x260) = &_ControlEffectPaperSoldier;
-            M2C_FIELD(temp_v0_2, f32 *, 0x1C0) = temp_f0;
-            M2C_FIELD(temp_v0_2, f32 *, 0x1C4) = 0.5019531f;
-            M2C_FIELD(temp_v0_2, f32 *, 0x1CC) = 0.7519531f;
-            M2C_FIELD(temp_v0_2, f32 *, 0x1D0) = temp_f1;
-            M2C_FIELD(temp_v0_2, f32 *, 0x1D4) = 0.5019531f;
+    for (i = 0; i < 20; i++) {
+        for (j = 0; j < 5; j++) {
+            position.element[1] = 1.0f;
+            position.element[3] = 1.0f;
+            for (k = 0; k < 5; k++) {
+                int r;
+                position.element[0] = (float)_arnForcePos[i][0] + (float)j * 165.0f + base[0];
+                r = rand() % 100;
+                position.element[2] = (float)_arnForcePos[i][1] + (float)(k * 2) * 181.0f + base[2];
+                position.element[0] += (float)(r - 50);
+                position.element[2] += (float)(rand() % 100 - 50);
+                position.element[1] = get_height2(&position, &normal, 0, 1);
+                side = rand() % 2;
+                sheet = getList(2);
+                if (sheet) {
+                    position.element[0] += 100.0f;
+                    position.element[1] -= 100.0f;
+                    set_sheet_obj(sheet, &position, 300.0f, 200.0f, HEI_TEX, 255);
+                    u0 = (float)(side * 32) * 0.00390625f + 0.001953125f;
+                    u1 = (float)(side * 32 + 96) * 0.00390625f + 0.001953125f;
+                    sheet->enabled = 1;
+                    sheet->height = 32;
+                    sheet->limit = 64;
+                    sheet->kind = 0;
+                    sheet->rotation[0] = 0.0f;
+                    sheet->rotation[1] = 0.0f;
+                    sheet->rotation[2] = 0.0f;
+                    sheet->frame = 0;
+                    sheet->start = 0;
+                    sheet->end = 0;
+                    sheet->width = 0;
+                    sheet->x = 0;
+                    sheet->update = _ControlEffectPaperSoldier;
+                    sheet->texcoord[0][0] = u0;
+                    sheet->texcoord[0][1] = 0.501953125f;
+                    sheet->texcoord[1][0] = u0;
+                    sheet->texcoord[1][1] = 0.751953125f;
+                    sheet->texcoord[2][0] = u1;
+                    sheet->texcoord[2][1] = 0.501953125f;
+                    sheet->texcoord[3][0] = u1;
+                    sheet->texcoord[3][1] = 0.751953125f;
+                }
+            }
         }
-        var_s3 += 1;
-        var_v1_2 = (M2C_UNK *)0x380000;
-        if (var_s3 < 5) {
-            goto loop_3;
-        }
-        var_v1 += 1;
-        var_a0 = sp20;
-        if (var_v1 < 5) {
-            goto loop_2;
-        }
-        var_s5 = var_a0 * 8;
-    } while (var_a0 < 0x14);
+    }
 }

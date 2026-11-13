@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 423,
- "blocker": "loop copies i to a second register and reloads static i after loop; top/end register swap"
+ "blocker": "loop copies i to a second register and reloads static i after loop; top/end register swap. w6/big5g: the EE gcse load-PREs the post-loop read of static i (copy of the loop register) while the original reloads it with lw; for(;cond&&active;) and for(;;) forms do not help; end=p coalesced with p (original keeps end in a2)"
 }

@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 517
+ "score": 193,
+ "blocker": "w6/big5g: colour/texture before the coordinates; remaining: loop giv is &packet->body (ecp+index*144+0x160) where the original's is ecp+index*144 with 0x140.. field offsets, header store order"
 }
