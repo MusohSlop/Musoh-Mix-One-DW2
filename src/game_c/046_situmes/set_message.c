@@ -119,9 +119,8 @@ int set_message(int line)
                 group->mode = 4;
         }
     } else if (id == 251) {
-        group = &group_info[kind][timer];
-        group->data->appear = 3;
-        group->alert = 0;
+        group_info[kind][timer].data->appear = 3;
+        group_info[kind][timer].alert = 0;
     } else if (id == 252) {
         situ_wake_army(0, kind, timer);
     } else if (id == 253) {
