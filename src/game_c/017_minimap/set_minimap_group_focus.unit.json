@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 16,
+ "score": 6,
  "note": "wave6/big7f: clean rewrite (shortloop profile, native / with divnop). Remaining: hoisting order of mini_map_data/mm_data and 80000/8.0"
 }

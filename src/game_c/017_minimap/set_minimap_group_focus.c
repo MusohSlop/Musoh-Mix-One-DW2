@@ -24,12 +24,12 @@ void set_minimap_group_focus(float *pos, float *scale)
         for (i = 0; i < 8; i++) {
             for (k = 0; k < 3; k++) {
                 if (fb->active) {
-                    t = fb->timer;
-                    sx = scale[0] * 8.0f;
-                    sy = scale[1] * 8.0f;
                     md = mini_map_data[mm_data.size];
                     c.v[0] = pos[0] + fb->x * md[0] / 80000.0f;
                     c.v[1] = pos[1] + (80000.0f - fb->z) * md[1] / 80000.0f;
+                    t = fb->timer;
+                    sx = scale[0] * 8.0f;
+                    sy = scale[1] * 8.0f;
                     sx -= sx * t / 60.0f;
                     sy -= sy * t / 60.0f;
                     v.v[0] = c.v[0] - sx;
