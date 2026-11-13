@@ -1,731 +1,461 @@
-/* Bri_set: m2c --valid-syntax mechanical draft (wave6/big2d); field accesses still raw offsets, types not recovered. */
-typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
-typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64;
-typedef float f32; typedef double f64;
-typedef int s128 __attribute__((mode(TI))); typedef unsigned int u128 __attribute__((mode(TI)));
-#define NULL ((void *)0)
-/*
- * This header contains macros emitted by m2c in "valid syntax" mode,
- * which can be enabled by passing `--valid-syntax` on the command line.
- *
- * In this mode, unhandled types and expressions are emitted as macros so
- * that the output is compilable without human intervention.
- */
+/* briefing.c: Bri_set (per-frame update of the briefing GS packets: menu cursors, gauges,
+   army-strength bars, general-label frames, selection blink). wave6/big2g typed rewrite of the
+   big2d m2c draft. Packet layouts follow the out-of-line helpers of this file
+   (g_set_SprtXYZ / g_set_GourXYZ / g_ivector_SetInitData / g_ivector_ADD_gScreen / g_ivector_SLL_4,
+   legacy slot-D02/D03), expanded inline here. */
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned long long u64;
 
-#ifndef M2C_MACROS_H
-#define M2C_MACROS_H
+typedef struct BriSprt {            /* 0x40: GIF tag, RGBAQ, UV/XYZ2 x2 */
+    u64 tag[2];
+    u64 rgba;                       /* 0x10 */
+    u16 u0, v0;                     /* 0x18 */
+    int pad1c;
+    u16 x0, y0;                     /* 0x20 */
+    int z0;
+    u16 u1, v1;                     /* 0x28 */
+    int pad2c;
+    u16 x1, y1;                     /* 0x30 */
+    int z1;
+    u64 pad38;
+} BriSprt;
 
-/* Unknown types */
-typedef s32 M2C_UNK;
-typedef s8  M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
+typedef struct BriGVtx {
+    u64 rgba;
+    u16 x, y;
+    int z;
+} BriGVtx;
 
-/* Unknown field access, like `*(type_ptr) &expr->unk_offset` */
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
+typedef struct BriGour {            /* 0x50: 4-vertex gouraud strip */
+    u64 tag;
+    BriGVtx v[4];                   /* 0x08 */
+    u64 pad48;
+} BriGour;
 
-/* Bitwise (reinterpret) cast */
-#define M2C_BITWISE(type, expr) ((type)(expr))
+typedef struct BriLine {            /* 0x80: closed 5-vertex line strip */
+    u64 tag[5];
+    BriGVtx v[5];                   /* 0x28 */
+    u64 pad78;
+} BriLine;
 
-/* Unaligned reads */
-#define M2C_LWL(expr) (expr)
-#define M2C_FIRST3BYTES(expr) (expr)
-#define M2C_UNALIGNED32(expr) (expr)
+typedef struct BriPacket {          /* 0xd10 bytes per frame at brbuf+0x21c0 */
+    u8 head[0x20];
+    BriSprt spr[14];                /* 0x020 */
+    u8 tag3a0[0x10];
+    BriSprt bar[18];                /* 0x3b0 */
+    u8 tag830[0x10];
+    BriGour gour[9];                /* 0x840 */
+    u8 tagb10[0x10];
+    BriGour sel[2];                 /* 0xb20 */
+    u8 tagbc0[0x10];
+    BriGour jr[4];                  /* 0xbd0 */
+} BriPacket;
 
-/* Unhandled instructions */
-#define M2C_ERROR(desc) (0)
-#define M2C_TRAP_IF(cond) (0)
-#define M2C_BREAK() (0)
-#define M2C_SYNC() (0)
-#define M2C_DCACHE_CLEAN(addr) (0)
-#define M2C_DCACHE_INVALIDATE(addr) (0)
-#define M2C_DCACHE_CLEAN_INVALIDATE(addr) (0)
-#define M2C_DCACHE_BLOCK_SETZERO(addr) (0)
-#define M2C_DCACHE_BLOCK_SETZERO_LOCKED(addr) (0)
-#define M2C_ICACHE_INVALIDATE(addr) (0)
-#define M2C_PREFETCH(addr) (0)
-#define M2C_PREFETCH_STORE(addr) (0)
+typedef struct BriRect {
+    short x, y0, w, y;
+} BriRect;
 
-#define GLUE_F64(a, b) (0.0)
-#define MULT_HI(a, b) (0)
-#define MULTU_HI(a, b) (0)
-#define DMULT_HI(a, b) (0)
-#define DMULTU_HI(a, b) (0)
-#define CLZ(x) (0)
-#define REVERSE_BITS(x) (0)
-#define ROTATE_RIGHT(x, shift) (0)
-#define ARM_RRX(x, carry) (0)
-#define BSWAP32(x) (0)
-#define BSWAP16(x) (0)
-#define BSWAP16X2(x) (0)
+typedef struct BriefingBuf {
+    u8 pad0[0x21c0];
+    BriPacket pk[2];                /* 0x21c0 */
+    u8 pad3be0[0x3c00 - 0x3be0];
+    BriGour back[2];                /* 0x3c00: 0x70 per frame */
+    u8 pad3ca0[0x3cc0 - 0x3ca0];
+    BriLine line[2][2];             /* 0x3cc0: 0x100 per frame */
+    u8 pad3ec0[0x63b0 - 0x3ec0];
+    BriRect rect[4];                /* 0x63b0 */
+    short col[4];                   /* 0x63d0 */
+    u8 pad63d8[0x6618 - 0x63d8];
+    int mode;                       /* 0x6618 */
+    int time;                       /* 0x661c */
+    u8 pad6620[0x6628 - 0x6620];
+    int stage;                      /* 0x6628 */
+    u8 pad662c[0x6634 - 0x662c];
+    int sel_anim;                   /* 0x6634 */
+    int sel;                        /* 0x6638 */
+    u8 pad663c[4];
+    int wait;                       /* 0x6640 */
+    int limit;                      /* 0x6644 */
+    int start;                      /* 0x6648 */
+    int page;                       /* 0x664c */
+    u8 pad6650[4];
+    int okuri;                      /* 0x6654 */
+    u8 pad6658[0x667c - 0x6658];
+    int power;                      /* 0x667c */
+    int scroll;                     /* 0x6680 */
+    u8 pad6684[0x6690 - 0x6684];
+    int count;                      /* 0x6690 */
+    u8 pad6694[0x66a8 - 0x6694];
+    int leader[2];                  /* 0x66a8 */
+    u8 pad66b0[0x66b8 - 0x66b0];
+    int lines[2];                   /* 0x66b8 */
+    u8 pad66c0[0x6a38 - 0x66c0];
+    int okuri_x, okuri_y;           /* 0x6a38 */
+    int okuri_a, okuri_b;           /* 0x6a40 */
+} BriefingBuf;
 
-/* Carry/overflow bits from partially-implemented instructions */
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
+typedef struct BriGeneral {         /* maindata general, 0x290 */
+    u8 pad0[0x258];
+    int group;                      /* 0x258 */
+    u8 pad25c[0x270 - 0x25c];
+    short hp;                       /* 0x270 */
+    u8 pad272[0x290 - 0x272];
+} BriGeneral;
 
-/* Memcpy patterns */
-#define M2C_MEMCPY_ALIGNED memcpy
-#define M2C_MEMCPY_UNALIGNED memcpy
-#define M2C_STRUCT_COPY memcpy
+typedef struct BriSide {
+    BriGeneral general[12];         /* 0x1ec0 */
+} BriSide;
 
-/* Sh2 control register loads/stores */
-#define M2C_LOAD_SR() (0)
-#define M2C_LOAD_GBR() (0)
-#define M2C_LOAD_VBR() (0)
-#define M2C_STORE_SR(a)
-#define M2C_STORE_GBR(a)
-#define M2C_STORE_VBR(a)
+typedef struct BriGroup {
+    u8 pad[0x50];
+} BriGroup;
 
-#define M2C_CMP_STR(a, b) (0)
-#define M2C_TAS_B(a) (0)
+extern BriefingBuf *brbuf;
+extern BriSide maindata[2];
+extern BriGroup group_info[2][255];
+extern short bf_sp_data[];
+extern short bf_gaiyo_xy[];
+extern short bf_g_xy[];
+extern u8 bf_seiryoku_color[][4];
+extern int selgifcnt;
+extern int counter_345;
+extern volatile int gScreenX, gScreenY, gResV_div;
+extern int get_locus_id(BriGroup *group);
+extern int g_get_blink(int frame, int period);
 
-#endif
-s32 g_get_blink(s32, s32);
-s32 get_locus_id(); /* extern */
-extern M2C_UNK bf_g_xy;
-extern M2C_UNK bf_gaiyo_xy;
-extern M2C_UNK bf_seiryoku_color;
-extern M2C_UNK bf_sp_data;
-extern s32 *brbuf;
-extern s32 counter_345;
-extern s32 gResV_div;
-extern s32 gScreenX;
-extern s32 gScreenY;
-extern M2C_UNK group_info;
-extern M2C_UNK maindata;
-extern s32 selgifcnt;
+#define SPR_FRAME (*(int *)0x70003ffc)
+#define SCE_GS_SET_RGBAQ(r, g, b, a, q) \
+    ((u64)(r) | ((u64)(g) << 8) | ((u64)(b) << 16) | ((u64)(a) << 24) | ((u64)(q) << 32))
+#define RGBAQ(r, g, b, a) SCE_GS_SET_RGBAQ(r, g, b, a, 1)
+#define BLACK 0x100000000ULL
 
-void Bri_set(void) {
-    s32 sp0;                                        /* compiler-managed */
-    s32 sp4;
-    s32 sp8;
-    s32 spC;
-    s32 sp10;
-    void *sp14;
-    void *sp18;
-    void *sp1C;
-    void *sp20;
-    void *sp24;
-    s32 var_t4_3;
-    s32 var_t5;
-    s32 var_t9;
-    s16 temp_a0_6;
-    s16 temp_v0_10;
-    s16 temp_v0_11;
-    s16 temp_v0_12;
-    s16 temp_v0_17;
-    s16 temp_v0_18;
-    s16 temp_v1_4;
-    s16 temp_v1_5;
-    s16 var_v0_10;
-    s16 var_v0_3;
-    s16 var_v0_6;
-    s16 var_v0_7;
-    s16 var_v0_8;
-    s16 var_v0_9;
-    s16 var_v1_4;
-    s16 var_v1_5;
-    s16 var_v1_6;
-    s32 *temp_a2_5;
-    s32 *temp_t6;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
-    s32 temp_a0_4;
-    s32 temp_a0_7;
-    s32 temp_a1;
-    s32 temp_a1_4;
-    s32 temp_a1_5;
-    s32 temp_a2_2;
-    s32 temp_a2_4;
-    s32 temp_a3;
-    s32 temp_a7;
-    s32 temp_a7_2;
-    s32 temp_hi;
-    s32 temp_lo;
-    s32 temp_lo_2;
-    s32 temp_lo_3;
-    s32 temp_s1_2;
-    s32 temp_s2;
-    s32 temp_s2_2;
-    s32 temp_s2_3;
-    s32 temp_s2_4;
-    s32 temp_v0_13;
-    s32 temp_v0_14;
-    s32 temp_v0_19;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_7;
-    s32 temp_v0_8;
-    s32 temp_v0_9;
-    s32 temp_v1_2;
-    s32 temp_v1_3;
-    s32 var_a0;
-    s32 var_a0_2;
-    s32 var_a2;
-    s32 var_a3;
-    s32 var_a4_2;
-    s32 var_a5_2;
-    s32 var_a7;
-    s32 var_a7_2;
-    s32 var_a7_3;
-    s32 var_a7_4;
-    s32 var_a7_5;
-    s32 var_a7_6;
-    s32 var_a7_7;
-    s32 var_a7_8;
-    s32 var_s2_2;
-    s32 var_v0;
-    s32 var_v0_2;
-    s32 var_v1_3;
-    s64 *var_a1_2;
-    s64 *var_v1_2;
-    s64 temp_a0;
-    s64 temp_a0_8;
-    s64 temp_a1_2;
-    s64 temp_a2_3;
-    s64 temp_s2_5;
-    s64 temp_t5;
-    s64 temp_v0;
-    s64 temp_v0_15;
-    s64 temp_v0_16;
-    s64 temp_v0_2;
-    s64 temp_v0_3;
-    s64 temp_v1;
-    s64 temp_v1_10;
-    s64 temp_v1_7;
-    s64 temp_v1_9;
-    u8 *var_a4;
-    s32 *var_a5;
-    s64 var_a6;
-    s64 var_a6_2;
-    s64 var_s2;
-    s64 var_v0_4;
-    s64 var_v0_5;
-    s8 *temp_a2_6;
-    s8 *temp_v1_8;
-    u8 *temp_a1_3;
-    void *temp_a0_5;
-    void *temp_a2;
-    void *temp_a5;
-    void *temp_s0;
-    void *temp_s0_2;
-    void *temp_s0_3;
-    void *temp_s0_4;
-    void *temp_s0_5;
-    void *temp_s1;
-    void *temp_s3;
-    void *temp_s8;
-    void *temp_t4;
-    void *temp_t4_2;
-    void *temp_t4_3;
-    void *temp_v0_6;
-    void *temp_v1_6;
-    void *var_a1;
-    void *var_a6_3;
-    void *var_t4;
-    void *var_t4_2;
-    void *var_t5_2;
-    void *var_t7;
-    void *var_v0_11;
-    void *var_v1;
-
-    temp_v1 = 0x8000 << 0x11;
-    var_a7 = 7;
-    temp_t6 = brbuf;
-    temp_s3 = brbuf + ((*(s32 *)0x70003FFC * 0xD10) + 0x21C0);
-    temp_t4 = temp_s3 + 0xE0;
-    M2C_FIELD(temp_s3, s64 *, 0x370) = temp_v1;
-    M2C_FIELD(temp_t4, s64 *, 0x50) = temp_v1;
-    M2C_FIELD(temp_t4, s64 *, 0x10) = temp_v1;
-    var_t4 = temp_s3 + 0x160;
-    do {
-        M2C_FIELD(var_t4, s64 *, 0x10) = (s64) (0x8000 << 0x11);
-        var_a7 -= 1;
-        var_t4 += 0x40;
-    } while (var_a7 >= 0);
-    temp_v0 = 0x8000 << 0x11;
-    temp_s0 = temp_s3 + 0x9D0;
-    var_a7_2 = 0;
-    M2C_FIELD(temp_s0, s64 *, 8) = temp_v0;
-    M2C_FIELD(temp_s0, s64 *, 0x38) = temp_v0;
-    M2C_FIELD(temp_s0, s64 *, 0x28) = temp_v0;
-    M2C_FIELD(temp_s0, s64 *, 0x18) = temp_v0;
-    var_a1 = temp_t6 + ((*(s32 *)0x70003FFC << 8) + 0x3CC0);
-    temp_s0_2 = temp_s3 + 0x840;
-    M2C_FIELD(temp_s0_2, s64 *, 8) = temp_v0;
-    temp_a2 = temp_s3 + 0xA20;
-    M2C_FIELD(temp_s0_2, s64 *, 0x38) = temp_v0;
-    sp1C = temp_s3 + 0x20;
-    temp_s8 = temp_s3 + 0x980;
-    M2C_FIELD(temp_s0_2, s64 *, 0x28) = temp_v0;
-    sp20 = temp_s3 + 0x60;
-    temp_a0 = 0x8000 << 0x11;
-    M2C_FIELD(temp_s0_2, s64 *, 0x18) = temp_v0;
-    sp18 = temp_s3 + 0x930;
-    sp24 = temp_s3 + 0xA0;
-    var_v1 = temp_s3 + 0xA70;
-    sp14 = temp_s3 + 0xB20;
-    do {
-        M2C_FIELD(var_v1, s64 *, 0x38) = temp_a0;
-        var_a7_2 += 1;
-        M2C_FIELD(var_v1, s64 *, 0x28) = temp_a0;
-        M2C_FIELD(var_v1, s64 *, 0x18) = temp_a0;
-        M2C_FIELD(var_v1, s64 *, 8) = temp_a0;
-        M2C_FIELD(var_a1, s64 *, 0x28) = temp_a0;
-        var_v1 += 0x50;
-        M2C_FIELD(var_a1, s64 *, 0x38) = temp_a0;
-        M2C_FIELD(var_a1, s64 *, 0x48) = temp_a0;
-        M2C_FIELD(var_a1, s64 *, 0x58) = temp_a0;
-        M2C_FIELD(var_a1, s64 *, 0x68) = temp_a0;
-        var_a1 += 0x80;
-    } while (var_a7_2 < 2);
-    temp_v0_2 = 0x8000 << 0x11;
-    M2C_FIELD(temp_a2, s64 *, 8) = temp_v0_2;
-    M2C_FIELD(temp_a2, s64 *, 0x38) = temp_v0_2;
-    var_a7_3 = 0x11;
-    M2C_FIELD(temp_a2, s64 *, 0x28) = temp_v0_2;
-    var_v1_2 = temp_s3 + 0x800;
-    M2C_FIELD(temp_a2, s64 *, 0x18) = temp_v0_2;
-    do {
-        *var_v1_2 = 0x8000 << 0x11;
-        var_a7_3 -= 1;
-        var_v1_2 -= 0x40;
-    } while (var_a7_3 >= 0);
-    temp_v0_3 = 0x8000 << 0x11;
-    var_v1_3 = 0xBD0;
-    var_a7_4 = 3;
-    do {
-        temp_s0_3 = temp_s3 + var_v1_3;
-        var_a7_4 -= 1;
-        M2C_FIELD(temp_s0_3, s64 *, 8) = temp_v0_3;
-        var_v1_3 += 0x50;
-        M2C_FIELD(temp_s0_3, s64 *, 0x38) = temp_v0_3;
-        M2C_FIELD(temp_s0_3, s64 *, 0x28) = temp_v0_3;
-        M2C_FIELD(temp_s0_3, s64 *, 0x18) = temp_v0_3;
-    } while (var_a7_4 >= 0);
-    temp_v1_2 = M2C_FIELD(temp_t6, s32 *, 0x6628);
-    var_v0 = 0;
-    if (temp_v1_2 > 0) {
-        var_v0 = M2C_FIELD(temp_t6, s32 *, 0x6618) == 1;
+static __inline__ void set_init_data(int *out, short *in, int type)
+{
+    out[0] = in[0];
+    out[2] = in[2];
+    if (type < 1)
+        type = 1;
+    if (type == 1) {
+        out[1] = in[1];
+        out[3] = in[3];
+    } else {
+        out[1] = in[1] >> 1;
+        out[3] = in[3] >> 1;
     }
-    temp_v0_4 = temp_v1_2 + var_v0;
-    switch (temp_v0_4) {
+}
+
+static __inline__ void add_gscreen(int *v)
+{
+    v[0] += gScreenX;
+    v[1] += gScreenY;
+    v[2] += gScreenX;
+    v[3] += gScreenY;
+}
+
+static __inline__ void sll_4(int *v)
+{
+    v[0] <<= 4;
+    v[1] <<= 4;
+    v[2] <<= 4;
+    v[3] <<= 4;
+}
+
+static __inline__ void set_sprt_xyz(BriSprt *p, int *v, int z)
+{
+    p->x0 = v[0];
+    p->y0 = v[1];
+    p->z0 = z;
+    p->x1 = v[2];
+    p->y1 = v[3];
+    p->z1 = z;
+}
+
+static __inline__ void set_gour_xyz(BriGour *p, int *v, int z)
+{
+    p->v[0].x = v[0];
+    p->v[0].y = v[1];
+    p->v[0].z = z;
+    p->v[1].x = v[2];
+    p->v[1].y = v[1];
+    p->v[1].z = z;
+    p->v[2].x = v[0];
+    p->v[2].y = v[3];
+    p->v[2].z = z;
+    p->v[3].x = v[2];
+    p->v[3].y = v[3];
+    p->v[3].z = z;
+}
+
+static __inline__ void set_gour_col(BriGour *p, u64 c)
+{
+    p->v[3].rgba = c;
+    p->v[2].rgba = c;
+    p->v[1].rgba = c;
+    p->v[0].rgba = c;
+}
+
+static __inline__ int get_blink(int frame, int period)
+{
+    int r = frame % period;
+
+    return (frame / period) & 1 ? period - r : r;
+}
+
+void Bri_set(void)
+{
+    int rect[4];
+    BriPacket *pk;
+    BriSprt *spr;
+    BriGour *sel;
+    BriGour *g;
+    BriLine *l;
+    int i, side, n, a, b, alpha, shade, id, x;
+
+    pk = &brbuf->pk[SPR_FRAME];
+    pk->spr[13].rgba = BLACK;
+    spr = &pk->spr[3];
+    spr[0].rgba = BLACK;
+    spr[1].rgba = BLACK;
+    spr = &pk->spr[5];
+    for (i = 0; i < 8; i++, spr++)
+        spr->rgba = BLACK;
+    g = &pk->gour[5];
+    set_gour_col(g, BLACK);
+    g = &pk->gour[0];
+    set_gour_col(g, BLACK);
+    for (i = 0; i < 2; i++) {
+        set_gour_col(&pk->gour[7 + i], BLACK);
+        l = &brbuf->line[SPR_FRAME][i];
+        l->v[0].rgba = BLACK;
+        l->v[1].rgba = BLACK;
+        l->v[2].rgba = BLACK;
+        l->v[3].rgba = BLACK;
+        l->v[4].rgba = BLACK;
+    }
+    g = &pk->gour[6];
+    set_gour_col(g, BLACK);
+    for (i = 0; i < 18; i++)
+        pk->bar[i].rgba = BLACK;
+    for (i = 0; i < 4; i++) {
+        g = &pk->jr[i];
+        set_gour_col(g, BLACK);
+    }
+
+    switch (brbuf->stage + (brbuf->stage > 0 && brbuf->mode == 1)) {
     case 1:
-        temp_v0_5 = M2C_FIELD(temp_t6, s32 *, 0x6640);
-        if (temp_v0_5 != 0) {
-            M2C_FIELD(temp_t6, s32 *, 0x6640) = (s32) (temp_v0_5 - 1);
-        }
-        if (M2C_FIELD(temp_t6, s32 *, 0x6648) == 0) {
-            goto block_21;
-        }
-        if (M2C_FIELD(temp_t6, s32 *, 0x6640) != 0) {
-block_21:
-            if ((s64) M2C_FIELD(temp_t6, s32 *, 0x6640) != (0xA000 << 0x14)) {
-                M2C_FIELD(temp_t6, s32 *, 0x6654) = 0;
-                var_a6 = 0;
-            } else {
-                var_v0_2 = 1;
-                goto block_25;
-            }
+        if (brbuf->wait != 0)
+            brbuf->wait--;
+        if (brbuf->start != 0 && brbuf->wait == 0) {
+            brbuf->okuri = 2;
+            alpha = 128;
+        } else if (*(long long *)&brbuf->wait == 0xa00000000LL) {
+            brbuf->okuri = 1;
+            alpha = 128;
         } else {
-            var_v0_2 = 2;
-block_25:
-            var_a6 = 0x80;
-            M2C_FIELD(temp_t6, s32 *, 0x6654) = var_v0_2;
+            brbuf->okuri = 0;
+            alpha = 0;
         }
-        temp_v0_6 = &bf_sp_data + 0xEA;
-        temp_t4_2 = temp_s3 + 0x360;
-        sp0 = (s32) M2C_FIELD(&bf_sp_data, s16 *, 0xEA);
-        sp8 = (s32) M2C_FIELD(temp_v0_6, s16 *, 4);
-        if (((gResV_div > 0) ? gResV_div : 1) == 1) {
-            var_v0_3 = M2C_FIELD(temp_v0_6, s16 *, 6);
-            var_v1_4 = M2C_FIELD(temp_v0_6, s16 *, 2);
-        } else {
-            var_v0_3 = (s16) ((s32) ((u16) M2C_FIELD(temp_v0_6, s16 *, 6) << 0x10) >> 0x11);
-            var_v1_4 = (s16) ((s32) ((u16) M2C_FIELD(temp_v0_6, s16 *, 2) << 0x10) >> 0x11);
-        }
-        spC = (s32) var_v0_3;
-        sp4 = (s32) var_v1_4;
-        temp_a7 = M2C_FIELD(temp_t6, s32 *, 0x664C);
-        temp_v0_7 = sp4 + ((s32) (M2C_FIELD(&bf_gaiyo_xy, s16 *, 6) * ((temp_a7 >= 0xA) ? 9 : temp_a7)) / (s32) gResV_div);
-        sp4 = temp_v0_7;
-        temp_v0_8 = temp_v0_7 + (0x18 / (s32) gResV_div);
-        spC = temp_v0_8;
-        M2C_FIELD(temp_t6, s32 *, 0x6A38) = sp0;
-        M2C_FIELD(temp_t6, s32 *, 0x6A3C) = (s32) (sp4 * gResV_div);
-        sp0 = (gScreenX + (sp0)) * 0x10;
-        sp4 = (sp4 + gScreenY) * 0x10;
-        M2C_FIELD(temp_t4_2, u16 *, 0x20) = (u16) sp0;
-        spC = (temp_v0_8 + gScreenY) * 0x10;
-        sp8 = (gScreenX + (sp8)) * 0x10;
-        M2C_FIELD(temp_t4_2, u16 *, 0x22) = (u16) sp4;
-        M2C_FIELD(temp_t4_2, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(temp_t4_2, u16 *, 0x30) = (u16) sp8;
-        M2C_FIELD(temp_t4_2, s32 *, 0x34) = 0xFFF8;
-        M2C_FIELD(temp_t4_2, u16 *, 0x32) = (u16) spC;
-        if (var_a6 > 0) {
-            temp_v0_9 = M2C_FIELD(temp_t6, s32 *, 0x661C) * 8;
-            temp_hi = temp_v0_9 % 128;
-            var_s2 = (!((temp_v0_9 / 128) & 1) ? temp_hi : (0x80 - temp_hi)) + 0x20;
-        } else {
-            var_s2 = 0;
-        }
-        M2C_FIELD(temp_t6, s32 *, 0x6A40) = (s32) var_a6;
-        M2C_FIELD(temp_t6, s32 *, 0x6A44) = (s32) var_s2;
-        M2C_FIELD(temp_t4_2, s64 *, 0x10) = (s64) (var_a6 | (0x8000 << 0x11) | ((var_a6 << 0x10) | (var_a6 << 8)) | (var_s2 << 0x18));
+        spr = &pk->spr[13];
+        set_init_data(rect, &bf_sp_data[117], gResV_div);
+        n = brbuf->page;
+        if (n >= 10)
+            n = 9;
+        rect[1] += bf_gaiyo_xy[3] * n / gResV_div;
+        rect[3] = rect[1] + 24 / gResV_div;
+        brbuf->okuri_x = rect[0];
+        brbuf->okuri_y = rect[1] * gResV_div;
+        add_gscreen(rect);
+        sll_4(rect);
+        set_sprt_xyz(spr, rect, 0xfff8);
+        if (alpha > 0)
+            shade = get_blink(brbuf->time * 8, 128) + 32;
+        else
+            shade = 0;
+        brbuf->okuri_a = alpha;
+        brbuf->okuri_b = shade;
+        spr->rgba = RGBAQ(alpha, alpha, alpha, shade);
         break;
     case 3:
-        var_t9 = 0;
-block_36:
-        temp_a0_2 = M2C_FIELD(temp_t6, s32 *, 0x6634);
-        if (temp_a0_2 != 0) {
-            if (temp_a0_2 >= 6) {
-                var_a6_2 = ((0xA - temp_a0_2) * 0x19) + 0x40;
-            } else {
-                var_a6_2 = (temp_a0_2 * 0x19) + 0x40;
-            }
-        } else {
-            var_a6_2 = 0x40;
-        }
-        temp_t4_3 = temp_s3 + 0xE0;
-        if (M2C_FIELD(temp_t6, s32 *, 0x6638) == 1) {
-            var_v0_4 = var_a6_2 | (0x8000 << 0x11) | ((var_a6_2 << 0x10) | (var_a6_2 << 8)) | (0x8000 << 0x10);
-        } else {
-            var_v0_4 = (((1 << 0x10) | 0x8040) << 0x10) | 0x4040;
-        }
-        M2C_FIELD(temp_t4_3, s64 *, 0x10) = var_v0_4;
-        if (M2C_FIELD(temp_t6, s32 *, 0x6638) == 2) {
-            var_v0_5 = var_a6_2 | (0x8000 << 0x11) | ((var_a6_2 << 0x10) | (var_a6_2 << 8)) | (0x8000 << 0x10);
-        } else {
-            var_v0_5 = (((1 << 0x10) | 0x8040) << 0x10) | 0x4040;
-        }
-        M2C_FIELD((temp_t4_3 + 0x40), s64 *, 0x10) = var_v0_5;
-        var_t5 = var_t9 * 4;
-        var_t4_2 = temp_s3 + 0x160;
-        temp_lo = (s16) M2C_FIELD((((temp_t6 + 0x66A8)[var_t9] * 0x290) + (var_t9 * 0x1EC0) + &maindata), s16 *, 0x270) / 100;
-        temp_s2 = (temp_lo > 8) ? 8 : temp_lo;
-        temp_s2_2 = (temp_s2 <= -1) ? 0 : temp_s2;
-        temp_a5 = &bf_g_xy + 8;
-        if (temp_s2_2 > 0) {
-            var_a7_5 = temp_s2_2;
-            do {
-                M2C_FIELD(var_t4_2, s64 *, 0x10) = (s64) ((((1 << 0x10) | 0x8080) << 0x10) | 0x8080);
-                var_a7_5 -= 1;
-                var_t4_2 += 0x40;
-            } while (var_a7_5 != 0);
-        }
-        sp0 = (s32) M2C_FIELD(&bf_g_xy, s16 *, 8);
-        sp8 = (s32) M2C_FIELD(temp_a5, s16 *, 4);
-        if (((gResV_div > 0) ? gResV_div : 1) == 1) {
-            var_v0_6 = M2C_FIELD(temp_a5, s16 *, 6);
-            var_v1_5 = M2C_FIELD(temp_a5, s16 *, 2);
-        } else {
-            var_v0_6 = (s16) ((s32) ((u16) M2C_FIELD(temp_a5, s16 *, 6) << 0x10) >> 0x11);
-            var_v1_5 = (s16) ((s32) ((u16) M2C_FIELD(temp_a5, s16 *, 2) << 0x10) >> 0x11);
-        }
-        spC = (s32) var_v0_6;
-        sp4 = (s32) var_v1_5;
-        temp_a0_3 = sp0;
-        temp_a1 = M2C_FIELD(temp_t6, s32 *, 0x667C);
-        temp_s2_3 = (temp_a1 < 0x101) ? temp_a1 : 0x100;
-        sp0 = (gScreenX + (temp_a0_3)) * 0x10;
-        temp_s2_4 = (s32) (temp_s2_3 + ((u32) temp_s2_3 >> 0x1F)) >> 1;
-        M2C_FIELD(temp_s0, u16 *, 0x10) = (u16) sp0;
-        temp_a2_2 = temp_s2_4 * 0x50;
-        sp4 = (sp4 + gScreenY) * 0x10;
-        sp8 = (gScreenX + (temp_a0_3 + temp_s2_4)) * 0x10;
-        spC = (var_v0_6 + gScreenY) * 0x10;
-        M2C_FIELD(temp_s0, u16 *, 0x12) = (u16) sp4;
-        M2C_FIELD(temp_s0, s32 *, 0x14) = 0xFFF8;
-        var_a5 = (((1 << 0x10) | 0x80A0) << 0x10) | 0x8000;
-        temp_v1_3 = (s32) ((temp_a2_2 > -1) ? temp_a2_2 : (temp_a2_2 + 0x7F)) >> 7;
-        M2C_FIELD(temp_s0, u16 *, 0x20) = (u16) sp8;
-        M2C_FIELD(temp_s0, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(temp_s0, u16 *, 0x22) = (u16) sp4;
-        var_a4 = (((1 << 0x10) | 0x8040) << 0x10) | 0x2000;
-        sp10 = var_t9 * 0x4FB0;
-        M2C_FIELD(temp_s0, u16 *, 0x30) = (u16) sp0;
-        temp_a2_3 = (((1 << 0x10) | 0x80FF) << 0x10) | 0xA0A0;
-        temp_a1_2 = 0xC030 << 0x11;
-        var_s2_2 = 0;
-        var_a7_6 = 0;
-        M2C_FIELD(temp_s0, s32 *, 0x34) = 0xFFF8;
-        var_t7 = &bf_g_xy + 0x20;
-        M2C_FIELD(temp_s0, u16 *, 0x32) = (u16) spC;
-        var_t4_3 = 0x1C;
-        M2C_FIELD(temp_s0, u16 *, 0x40) = (u16) sp8;
-        M2C_FIELD(temp_s0, s32 *, 0x44) = 0xFFF8;
-        M2C_FIELD(temp_s0, u16 *, 0x42) = (u16) spC;
-        M2C_FIELD(temp_s0, s64 *, 8) = var_a5;
-        M2C_FIELD(temp_s0, s64 *, 0x18) = (s64) (((temp_v1_3 + 0x80) << 8) | ((temp_v1_3 + 0xA0) << 0x10) | (0xC000 << 0x11));
-        M2C_FIELD(temp_s0, s64 *, 0x38) = var_a4;
-        M2C_FIELD(temp_s0, s64 *, 0x28) = var_a4;
-        M2C_FIELD(temp_s0_2, s64 *, 0x38) = temp_a1_2;
-        M2C_FIELD(temp_s0_2, s64 *, 0x28) = temp_a2_3;
-        M2C_FIELD(temp_s0_2, s64 *, 8) = temp_a2_3;
-        M2C_FIELD(temp_s0_2, s64 *, 0x18) = temp_a1_2;
-        do {
-            temp_s1 = temp_t6 + ((*(s32 *)0x70003FFC << 8) + 0x3CC0) + (var_a7_6 << 7);
-            temp_s0_4 = temp_s3 + ((var_a7_6 * 0x50) + 0xA70);
-            if (var_a7_6 == 1) {
-                sp8 = (s32) M2C_FIELD(var_t7, s16 *, 4);
-                sp0 = (s32) M2C_FIELD(var_t7, s16 *, 0);
-                if (((gResV_div > 0) ? gResV_div : var_a7_6) == var_a7_6) {
-                    var_v0_7 = M2C_FIELD(var_t7, s16 *, 6);
-                    var_v1_6 = M2C_FIELD(var_t7, s16 *, 2);
-                } else {
-                    var_v0_7 = (s16) ((s32) ((u16) M2C_FIELD(var_t7, s16 *, 6) << 0x10) >> 0x11);
-                    var_v1_6 = (s16) ((s32) ((u16) M2C_FIELD(var_t7, s16 *, 2) << 0x10) >> 0x11);
-                }
-                spC = (s32) var_v0_7;
-                sp4 = (s32) var_v1_6;
-                var_a5 = (s32 *) (temp_t6 + 0x66B8 + var_t5);
-                var_a4 = (u8 *) gScreenX;
-                temp_a1_3 = (gScreenX + (sp0));
-                temp_a2_4 = sp4 + gScreenY;
-                temp_a3 = sp8 + var_a4;
-                sp0 = temp_a1_3;
-                temp_a0_4 = spC + gScreenY;
-                sp4 = temp_a2_4;
-                sp8 = temp_a3;
-                spC = temp_a0_4;
-                sp0 = (s32) temp_a1_3 * 0x10;
-                sp4 = temp_a2_4 * 0x10;
-                sp8 = temp_a3 * 0x10;
-                M2C_FIELD(temp_s0_4, u16 *, 0x10) = (u16) sp0;
-                M2C_FIELD(temp_s0_4, u16 *, 0x12) = (u16) sp4;
-                spC = (temp_a0_4 + ((s32) (*var_a5 * var_t4_3) / (s32) gResV_div)) * 0x10;
-                M2C_FIELD(temp_s0_4, s32 *, 0x14) = 0xFFF0;
-                M2C_FIELD(temp_s0_4, u16 *, 0x20) = (u16) sp8;
-                M2C_FIELD(temp_s0_4, s32 *, 0x24) = 0xFFF0;
-                M2C_FIELD(temp_s0_4, u16 *, 0x22) = (u16) sp4;
-                M2C_FIELD(temp_s0_4, u16 *, 0x30) = (u16) sp0;
-                M2C_FIELD(temp_s0_4, s32 *, 0x34) = 0xFFF0;
-                M2C_FIELD(temp_s0_4, u16 *, 0x32) = (u16) spC;
-                M2C_FIELD(temp_s0_4, u16 *, 0x40) = (u16) sp8;
-                M2C_FIELD(temp_s0_4, s32 *, 0x44) = 0xFFF0;
-                M2C_FIELD(temp_s0_4, u16 *, 0x42) = (u16) spC;
-                temp_a1_4 = *var_a5;
-                M2C_FIELD(temp_t6, u16 *, 0x63D0) = (u16) M2C_FIELD(&bf_g_xy, u16 *, 0x20);
-                M2C_FIELD(temp_t6, u16 *, 0x63D2) = (u16) M2C_FIELD(&bf_g_xy, u16 *, 0x22);
-                M2C_FIELD(temp_t6, u16 *, 0x63D4) = (u16) M2C_FIELD(&bf_g_xy, u16 *, 0x24);
-                temp_v0_10 = M2C_FIELD(&bf_g_xy, u16 *, 0x26) + (temp_a1_4 * var_t4_3);
-                M2C_FIELD(temp_t6, s16 *, 0x63D6) = temp_v0_10;
-                if (temp_a1_4 == 0) {
-                    M2C_FIELD(temp_t6, s16 *, 0x63D6) = (s16) (temp_v0_10 - 2);
-                }
-                temp_a2_5 = temp_t6 + 0x63D0;
-                temp_v0_11 = (gScreenX + ((s16) M2C_FIELD(temp_t6, u16 *, 0x63D0))) * 0x10;
-                M2C_FIELD(temp_s1, s32 *, 0x34) = 0xFFF8;
-                M2C_FIELD(temp_s1, s16 *, 0x70) = temp_v0_11;
-                M2C_FIELD(temp_s1, s16 *, 0x30) = temp_v0_11;
-                M2C_FIELD(temp_s1, s32 *, 0x74) = 0xFFF8;
-                temp_v0_12 = (gScreenY + ((s16) M2C_FIELD(temp_a2_5, s16 *, 2) / (s32) gResV_div)) * 0x10;
-                M2C_FIELD(temp_s1, s16 *, 0x32) = temp_v0_12;
-                M2C_FIELD(temp_s1, s16 *, 0x72) = temp_v0_12;
-                M2C_FIELD(temp_s1, s16 *, 0x42) = temp_v0_12;
-                M2C_FIELD(temp_s1, s32 *, 0x44) = 0xFFF8;
-                temp_v1_4 = (gScreenX + (M2C_FIELD(temp_a2_5, s16 *, 4))) * 0x10;
-                M2C_FIELD(temp_s1, s16 *, 0x40) = temp_v1_4;
-                M2C_FIELD(temp_s1, s16 *, 0x50) = temp_v1_4;
-                M2C_FIELD(temp_s1, s32 *, 0x54) = 0xFFF8;
-                temp_v1_5 = (gScreenY + ((s16) M2C_FIELD(temp_a2_5, s16 *, 6) / (s32) gResV_div)) * 0x10;
-                M2C_FIELD(temp_s1, s16 *, 0x52) = temp_v1_5;
-                M2C_FIELD(temp_s1, s16 *, 0x62) = temp_v1_5;
-                M2C_FIELD(temp_s1, s32 *, 0x64) = 0xFFF8;
-                M2C_FIELD(temp_s1, s16 *, 0x60) = (s16) ((gScreenX + ((s16) M2C_FIELD(temp_t6, u16 *, 0x63D0))) * 0x10);
-            }
-            temp_a7_2 = get_locus_id(sp10 + ((M2C_FIELD(((*(brbuf + 0x66A8 + var_t5) * 0x290) + (var_t9 * 0x1EC0) + &maindata), s32 *, 0x258) * 0x50) + &group_info), sp10, 0x290, 0x50, (u8 *) var_a4, (s32 *) var_a5);
-            temp_v0_13 = temp_a7_2 * 4;
-            var_a5 = (s32 *) brbuf;
-            temp_v1_6 = &bf_seiryoku_color + temp_v0_13;
-            var_a4 = (u8 *) (temp_v0_13 + &bf_seiryoku_color);
-            temp_v1_7 = *var_a4 | (0x8000 << 0x11) | (((s64) M2C_FIELD(temp_v1_6, u8 *, 2) << 0x10) | ((s64) M2C_FIELD(temp_v1_6, u8 *, 1) << 8)) | ((s64) *(temp_v0_13 + (&bf_seiryoku_color + 3)) << 0x18);
-            M2C_FIELD(temp_s0_4, s64 *, 8) = temp_v1_7;
-            M2C_FIELD(temp_s0_4, s64 *, 0x38) = temp_v1_7;
-            M2C_FIELD(temp_s0_4, s64 *, 0x28) = temp_v1_7;
-            M2C_FIELD(temp_s0_4, s64 *, 0x18) = temp_v1_7;
-            if ((s8) *var_a4 >= 0) {
-                var_v0_8 = *var_a4 * 2;
-            } else {
-                var_v0_8 = 0xFF;
-            }
-            M2C_FIELD(var_a5, s16 *, 0x63D0) = var_v0_8;
-            temp_v0_14 = temp_a7_2 * 4;
-            temp_a2_6 = temp_v0_14 + (&bf_seiryoku_color + 1);
-            if (*temp_a2_6 >= 0) {
-                var_v0_9 = (u8) *temp_a2_6 * 2;
-            } else {
-                var_v0_9 = 0xFF;
-            }
-            M2C_FIELD(brbuf, s16 *, 0x63D2) = var_v0_9;
-            temp_v1_8 = temp_v0_14 + (&bf_seiryoku_color + 2);
-            if (*temp_v1_8 >= 0) {
-                var_v0_10 = (u8) *temp_v1_8 * 2;
-            } else {
-                var_v0_10 = 0xFF;
-            }
-            M2C_FIELD(brbuf, s16 *, 0x63D4) = var_v0_10;
-            var_s2_2 += 1;
-            var_a7_6 = var_s2_2;
-            temp_v0_15 = M2C_FIELD(brbuf, s16 *, 0x63D0) | (0x8000 << 0x11) | (((s64) M2C_FIELD(brbuf, s16 *, 0x63D4) << 0x10) | ((s64) M2C_FIELD(brbuf, s16 *, 0x63D2) << 8)) | (0x8000 << 0x10);
-            M2C_FIELD(temp_s1, s64 *, 0x68) = temp_v0_15;
-            M2C_FIELD(temp_s1, s64 *, 0x28) = temp_v0_15;
-            M2C_FIELD(temp_s1, s64 *, 0x38) = temp_v0_15;
-            M2C_FIELD(temp_s1, s64 *, 0x48) = temp_v0_15;
-            M2C_FIELD(temp_s1, s64 *, 0x58) = temp_v0_15;
-        } while (var_a7_6 < 2);
-        break;
+        side = 0;
+        goto army;
     case 4:
-        var_t9 = 1;
-        goto block_36;
+        side = 1;
+    army:
+        if (brbuf->sel_anim != 0) {
+            if (brbuf->sel_anim >= 6)
+                shade = (10 - brbuf->sel_anim) * 25 + 64;
+            else
+                shade = brbuf->sel_anim * 25 + 64;
+        } else
+            shade = 64;
+        spr = &pk->spr[3];
+        if (brbuf->sel == 1)
+            spr->rgba = RGBAQ(shade, shade, shade, 128);
+        else
+            spr->rgba = RGBAQ(64, 64, 64, 128);
+        spr++;
+        if (brbuf->sel == 2)
+            spr->rgba = RGBAQ(shade, shade, shade, 128);
+        else
+            spr->rgba = RGBAQ(64, 64, 64, 128);
+        n = maindata[side].general[brbuf->leader[side]].hp / 100;
+        if (n > 8)
+            n = 8;
+        if (n < 0)
+            n = 0;
+        spr = &pk->spr[5];
+        for (i = 0; i < n; i++, spr++)
+            spr->rgba = RGBAQ(128, 128, 128, 128);
+        set_init_data(rect, &bf_g_xy[4], gResV_div);
+        n = brbuf->power;
+        if (n > 256)
+            n = 256;
+        n /= 2;
+        rect[2] = rect[0] + n;
+        add_gscreen(rect);
+        sll_4(rect);
+        g = &pk->gour[5];
+        set_gour_xyz(g, rect, 0xfff8);
+        n = n * 80 / 128;
+        g->v[0].rgba = RGBAQ(0, 128, 160, 128);
+        g->v[1].rgba = RGBAQ(0, n + 128, n + 160, 128);
+        g->v[3].rgba = RGBAQ(0, 32, 64, 128);
+        g->v[2].rgba = RGBAQ(0, 32, 64, 128);
+        g = &pk->gour[0];
+        g->v[3].rgba = RGBAQ(0, 0, 96, 128);
+        g->v[2].rgba = RGBAQ(160, 160, 255, 128);
+        g->v[0].rgba = RGBAQ(160, 160, 255, 128);
+        g->v[1].rgba = RGBAQ(0, 0, 96, 128);
+        for (i = 0; i < 2; i++) {
+            l = &brbuf->line[SPR_FRAME][i];
+            g = &pk->gour[7 + i];
+            if (i == 1) {
+                int *lines;
+
+                set_init_data(rect, &bf_g_xy[16], gResV_div);
+                lines = &brbuf->lines[side];
+                add_gscreen(rect);
+                rect[3] += *lines * 28 / gResV_div;
+                sll_4(rect);
+                g->v[0].x = rect[0];
+                g->v[0].y = rect[1];
+                g->v[0].z = 0xfff0;
+                g->v[1].x = rect[2];
+                g->v[1].y = rect[1];
+                g->v[1].z = 0xfff0;
+                g->v[2].x = rect[0];
+                g->v[2].y = rect[3];
+                g->v[2].z = 0xfff0;
+                g->v[3].x = rect[2];
+                g->v[3].y = rect[3];
+                g->v[3].z = 0xfff0;
+                brbuf->col[0] = bf_g_xy[16];
+                brbuf->col[1] = bf_g_xy[17];
+                brbuf->col[2] = bf_g_xy[18];
+                brbuf->col[3] = bf_g_xy[19] + *lines * 28;
+                if (*lines == 0)
+                    brbuf->col[3] -= 2;
+                x = (gScreenX + brbuf->col[0]) << 4;
+                l->v[0].z = 0xfff8;
+                l->v[4].x = x;
+                l->v[0].x = x;
+                l->v[4].z = 0xfff8;
+                x = (gScreenY + brbuf->col[1] / gResV_div) << 4;
+                l->v[0].y = x;
+                l->v[4].y = x;
+                l->v[1].y = x;
+                l->v[1].z = 0xfff8;
+                x = (gScreenX + brbuf->col[2]) << 4;
+                l->v[1].x = x;
+                l->v[2].x = x;
+                l->v[2].z = 0xfff8;
+                x = (gScreenY + brbuf->col[3] / gResV_div) << 4;
+                l->v[2].y = x;
+                l->v[3].y = x;
+                l->v[3].z = 0xfff8;
+                l->v[3].x = (gScreenX + brbuf->col[0]) << 4;
+            }
+            id = get_locus_id(&group_info[side][maindata[side].general[brbuf->leader[side]].group]);
+            set_gour_col(g, RGBAQ(bf_seiryoku_color[id][0], bf_seiryoku_color[id][1],
+                          bf_seiryoku_color[id][2], bf_seiryoku_color[id][3]));
+            brbuf->col[0] = (signed char)bf_seiryoku_color[id][0] < 0 ? 255 : bf_seiryoku_color[id][0] * 2;
+            brbuf->col[1] = (signed char)bf_seiryoku_color[id][1] < 0 ? 255 : bf_seiryoku_color[id][1] * 2;
+            brbuf->col[2] = (signed char)bf_seiryoku_color[id][2] < 0 ? 255 : bf_seiryoku_color[id][2] * 2;
+            l->v[4].rgba = l->v[0].rgba = l->v[1].rgba = l->v[2].rgba = l->v[3].rgba =
+                RGBAQ(brbuf->col[0], brbuf->col[1], brbuf->col[2], 128);
+        }
+        break;
     case 5:
-        temp_v0_16 = (((1 << 0x10) | 0x80FF) << 0x10) | 0xA0A0;
-        temp_v1_9 = 0xC030 << 0x11;
-        M2C_FIELD(temp_a2, s64 *, 0x28) = temp_v0_16;
-        M2C_FIELD(temp_a2, s64 *, 8) = temp_v0_16;
-        var_a1_2 = temp_s3 + 0x800;
-        M2C_FIELD(temp_a2, s64 *, 0x38) = temp_v1_9;
-        M2C_FIELD(temp_a2, s64 *, 0x18) = temp_v1_9;
-        var_a7_7 = 0x11;
-        do {
-            *var_a1_2 = (((1 << 0x10) | 0x8080) << 0x10) | 0x8080;
-            var_a7_7 -= 1;
-            var_a1_2 -= 0x40;
-        } while (var_a7_7 >= 0);
+        g = &pk->gour[6];
+        g->v[2].rgba = RGBAQ(160, 160, 255, 128);
+        g->v[0].rgba = RGBAQ(160, 160, 255, 128);
+        g->v[3].rgba = RGBAQ(0, 0, 96, 128);
+        g->v[1].rgba = RGBAQ(0, 0, 96, 128);
+        for (i = 0; i < 18; i++)
+            pk->bar[i].rgba = RGBAQ(128, 128, 128, 128);
         break;
     case 6:
-        var_a7_8 = 0;
-        if (M2C_FIELD(temp_t6, s32 *, 0x6690) > 0) {
-            var_a6_3 = temp_s3 + 0xBD0;
-            temp_t5 = 0x9800 << 0x11;
-            do {
-                temp_a0_5 = temp_t6 + (var_a7_8 * 8);
-                var_a7_8 += 1;
-                if (gResV_div == 0) {
-                }
-                temp_lo_2 = (s16) M2C_FIELD(temp_a0_5, s16 *, 0x63B6) / (s32) gResV_div;
-                temp_a0_6 = M2C_FIELD(temp_a0_5, s16 *, 0x63B0);
-                if (gResV_div == 0) {
-                }
-                sp0 = (gScreenX + (temp_a0_6)) * 0x10;
-                sp8 = (gScreenX + (temp_a0_6 + M2C_FIELD(temp_a0_5, s16 *, 0x63B4))) * 0x10;
-                M2C_FIELD(var_a6_3, u16 *, 0x10) = (u16) sp0;
-                sp4 = (temp_lo_2 + gScreenY) * 0x10;
-                spC = (temp_lo_2 + (0x12 / (s32) gResV_div) + 1 + gScreenY) * 0x10;
-                M2C_FIELD(var_a6_3, s32 *, 0x14) = 0xFFF8;
-                M2C_FIELD(var_a6_3, u16 *, 0x12) = (u16) sp4;
-                M2C_FIELD(var_a6_3, u16 *, 0x20) = (u16) sp8;
-                M2C_FIELD(var_a6_3, s32 *, 0x24) = 0xFFF8;
-                M2C_FIELD(var_a6_3, u16 *, 0x22) = (u16) sp4;
-                M2C_FIELD(var_a6_3, u16 *, 0x30) = (u16) sp0;
-                M2C_FIELD(var_a6_3, s32 *, 0x34) = 0xFFF8;
-                M2C_FIELD(var_a6_3, u16 *, 0x32) = (u16) spC;
-                M2C_FIELD(var_a6_3, u16 *, 0x40) = (u16) sp8;
-                M2C_FIELD(var_a6_3, s32 *, 0x44) = 0xFFF8;
-                M2C_FIELD(var_a6_3, u16 *, 0x42) = (u16) spC;
-                M2C_FIELD(var_a6_3, s64 *, 0x38) = temp_t5;
-                M2C_FIELD(var_a6_3, s64 *, 0x28) = temp_t5;
-                M2C_FIELD(var_a6_3, s64 *, 0x18) = temp_t5;
-                M2C_FIELD(var_a6_3, s64 *, 8) = temp_t5;
-                var_a6_3 += 0x50;
-            } while (var_a7_8 < M2C_FIELD(temp_t6, s32 *, 0x6690));
+        for (i = 0; i < brbuf->count; i++) {
+            BriRect *r = &brbuf->rect[i];
+
+            rect[1] = r->y / gResV_div;
+            rect[0] = r->x;
+            rect[2] = r->x + r->w;
+            rect[3] = rect[1] + 18 / gResV_div + 1;
+            add_gscreen(rect);
+            sll_4(rect);
+            g = &pk->jr[i];
+            set_gour_xyz(g, rect, 0xfff8);
+            set_gour_col(g, RGBAQ(0, 0, 0, 48));
         }
         break;
     }
-    temp_a0_7 = M2C_FIELD(temp_t6, s32 *, 0x6680);
-    var_t5_2 = sp14;
-    temp_v0_17 = (gScreenY + ((s32) (temp_a0_7 + 0x3C) / (s32) gResV_div)) * 0x10;
-    M2C_FIELD(sp24, s16 *, 0x22) = temp_v0_17;
-    M2C_FIELD(sp20, s16 *, 0x22) = temp_v0_17;
-    M2C_FIELD(sp1C, s16 *, 0x22) = temp_v0_17;
-    temp_v0_18 = (gScreenY + ((s32) (temp_a0_7 + 0x5C) / (s32) gResV_div)) * 0x10;
-    M2C_FIELD(sp24, s16 *, 0x32) = temp_v0_18;
-    M2C_FIELD(sp20, s16 *, 0x32) = temp_v0_18;
-    M2C_FIELD(sp1C, s16 *, 0x32) = temp_v0_18;
-    sp0 = M2C_FIELD(&bf_sp_data, s16 *, 0) + 2;
-    temp_lo_3 = (s32) (M2C_FIELD(&bf_sp_data, s16 *, 2) + (M2C_FIELD(temp_t6, s32 *, 0x6680) + 4)) / (s32) gResV_div;
-    sp8 = M2C_FIELD(&bf_sp_data, s16 *, 0x28) - 2;
-    sp4 = temp_lo_3;
-    var_a5_2 = gScreenY;
-    sp0 = (s32) &M2C_FIELD((gScreenX + (M2C_FIELD(&bf_sp_data, s16 *, 0))), M2C_UNK *, 2) * 0x10;
-    M2C_FIELD(sp18, u16 *, 0x10) = (u16) sp0;
-    sp4 = (temp_lo_3 + var_a5_2) * 0x10;
-    sp8 = (s32) &M2C_FIELD((gScreenX + (M2C_FIELD(&bf_sp_data, s16 *, 0x28))), M2C_UNK *, -2) * 0x10;
-    var_a3 = gResV_div;
-    M2C_FIELD(sp18, u16 *, 0x12) = (u16) sp4;
-    spC = (((s32) (M2C_FIELD(&bf_sp_data, s16 *, 2) + (M2C_FIELD(temp_t6, s32 *, 0x6680) + 0x10)) / (s32) gResV_div) + gScreenY) * 0x10;
-    M2C_FIELD(sp18, s32 *, 0x14) = 0xFFF8;
-    M2C_FIELD(sp18, u16 *, 0x20) = (u16) sp8;
-    M2C_FIELD(sp18, s32 *, 0x24) = 0xFFF8;
-    M2C_FIELD(sp18, u16 *, 0x22) = (u16) sp4;
-    M2C_FIELD(sp18, u16 *, 0x30) = (u16) sp0;
-    M2C_FIELD(sp18, s32 *, 0x34) = 0xFFF8;
-    M2C_FIELD(sp18, u16 *, 0x32) = (u16) spC;
-    M2C_FIELD(sp18, u16 *, 0x40) = (u16) sp8;
-    M2C_FIELD(sp18, s32 *, 0x44) = 0xFFF8;
-    M2C_FIELD(sp18, u16 *, 0x42) = (u16) spC;
-    sp4 = (((s32) (M2C_FIELD(&bf_sp_data, s16 *, 6) + (M2C_FIELD(temp_t6, s32 *, 0x6680) - 0x10)) / var_a3) + gScreenY) * 0x10;
-    var_a2 = gScreenY;
-    M2C_FIELD(temp_s8, u16 *, 0x10) = (u16) sp0;
-    M2C_FIELD(temp_s8, u16 *, 0x12) = (u16) sp4;
-    spC = (((s32) (M2C_FIELD(&bf_sp_data, s16 *, 6) + (M2C_FIELD(temp_t6, s32 *, 0x6680) - 2)) / (s32) gResV_div) + var_a2) * 0x10;
-    M2C_FIELD(temp_s8, s32 *, 0x14) = 0xFFF8;
-    M2C_FIELD(temp_s8, u16 *, 0x20) = (u16) sp8;
-    M2C_FIELD(temp_s8, s32 *, 0x24) = 0xFFF8;
-    M2C_FIELD(temp_s8, u16 *, 0x22) = (u16) sp4;
-    M2C_FIELD(temp_s8, u16 *, 0x30) = (u16) sp0;
-    M2C_FIELD(temp_s8, s32 *, 0x34) = 0xFFF8;
-    M2C_FIELD(temp_s8, u16 *, 0x32) = (u16) spC;
-    M2C_FIELD(temp_s8, u16 *, 0x40) = (u16) sp8;
-    M2C_FIELD(temp_s8, s32 *, 0x44) = 0xFFF8;
-    M2C_FIELD(temp_s8, u16 *, 0x42) = (u16) spC;
-    temp_a1_5 = M2C_FIELD(temp_t6, s32 *, 0x6634);
-    temp_v0_19 = selgifcnt * 2;
-    var_a4_2 = M2C_FIELD(temp_t6, s32 *, 0x6638);
-    if (temp_v0_19 > 0) {
-        var_a0 = temp_v0_19;
-        temp_v1_10 = 0x8000 << 0x11;
-        var_v0_11 = var_t5_2;
-        do {
-            M2C_FIELD(var_v0_11, s64 *, 0x38) = temp_v1_10;
-            var_a0 -= 1;
-            M2C_FIELD(var_v0_11, s64 *, 0x28) = temp_v1_10;
-            M2C_FIELD(var_v0_11, s64 *, 0x18) = temp_v1_10;
-            M2C_FIELD(var_v0_11, s64 *, 8) = temp_v1_10;
-            var_v0_11 += 0x50;
-        } while (var_a0 != 0);
-    }
-    if (((u32) (var_a4_2 - 1) < 2U) && (temp_a1_5 != 0)) {
-        var_a3 = selgifcnt;
-        var_a5_2 = (s32) (temp_a1_5 << 7) / 9;
-        temp_a0_8 = var_a5_2 - 0x40;
-        var_a2 = (s32) ((0xA - temp_a1_5) << 7) / 9;
-        if (var_a4_2 == 2) {
-            var_t5_2 += var_a3 * 0x50;
-        }
-        var_a4_2 = var_a3;
-        if (var_a4_2 > 0) {
-            var_a3 = (((temp_a0_8 <= -1) ? 0 : temp_a0_8) << 0x18) | ((((1 << 0x10) | 0xFF) << 0x10) | 0xE0E0);
-            var_a2 = (s32) ((s64) var_a2 << 0x18);
-            var_a0_2 = var_a4_2;
-            do {
-                M2C_FIELD(var_t5_2, s64 *, 8) = (s64) var_a3;
-                var_a0_2 -= 1;
-                M2C_FIELD(var_t5_2, s64 *, 0x18) = (s64) (((s64) var_a5_2 << 0x18) | ((((1 << 0x10) | 0xFF) << 0x10) | 0xF0F0));
-                M2C_FIELD(var_t5_2, s64 *, 0x28) = (s64) (var_a2 | ((((1 << 0x10) | 0xFF) << 0x10) | 0xFFFF));
-                M2C_FIELD(var_t5_2, s64 *, 0x38) = (s64) var_a3;
-                var_t5_2 += 0x50;
-            } while (var_a0_2 != 0);
+
+    spr = &pk->spr[0];
+    a = (gScreenY + (brbuf->scroll + 60) / gResV_div) << 4;
+    spr[0].y0 = spr[1].y0 = spr[2].y0 = a;
+    a = (gScreenY + (brbuf->scroll + 92) / gResV_div) << 4;
+    spr[0].y1 = spr[1].y1 = spr[2].y1 = a;
+    rect[0] = bf_sp_data[0] + 2;
+    rect[1] = (bf_sp_data[1] + (brbuf->scroll + 4)) / gResV_div;
+    rect[2] = bf_sp_data[20] - 2;
+    rect[3] = (bf_sp_data[1] + (brbuf->scroll + 16)) / gResV_div;
+    add_gscreen(rect);
+    sll_4(rect);
+    g = &pk->gour[3];
+    set_gour_xyz(g, rect, 0xfff8);
+    rect[1] = ((bf_sp_data[3] + (brbuf->scroll - 16)) / gResV_div + gScreenY) << 4;
+    rect[3] = ((bf_sp_data[3] + (brbuf->scroll - 2)) / gResV_div + gScreenY) << 4;
+    set_gour_xyz(&pk->gour[4], rect, 0xfff8);
+
+    a = brbuf->sel_anim;
+    b = brbuf->sel;
+    sel = pk->sel;
+    for (i = 0; i < selgifcnt * 2; i++)
+        set_gour_col(&sel[i], BLACK);
+    if ((unsigned)(b - 1) < 2 && a != 0) {
+        int c0 = (a << 7) / 9;
+        int c1 = ((10 - a) << 7) / 9;
+        int c2 = c0 - 64;
+
+        if (c2 < 0)
+            c2 = 0;
+        if (b == 2)
+            sel += selgifcnt;
+        for (i = 0; i < selgifcnt; i++, sel++) {
+            sel->v[0].rgba = RGBAQ(224, 224, 255, c2);
+            sel->v[1].rgba = RGBAQ(240, 240, 255, c0);
+            sel->v[2].rgba = RGBAQ(255, 255, 255, c1);
+            sel->v[3].rgba = RGBAQ(224, 224, 255, c2);
         }
     }
-    temp_s1_2 = (s32) counter_345 >> 3;
-    temp_s2_5 = 0xC000 << 0x11;
-    temp_s0_5 = (*(s32 *)0x70003FFC * 0x70) + temp_t6 + 0x3C00;
-    M2C_FIELD(temp_s0_5, s64 *, 8) = (s64) (((g_get_blink(temp_s1_2, 0x40) + 0x10) << 0x10) | temp_s2_5);
-    M2C_FIELD(temp_s0_5, s64 *, 0x18) = (s64) (((g_get_blink(temp_s1_2 + 0x20, 0x40) + 0x10) << 0x10) | temp_s2_5);
-    M2C_FIELD(temp_s0_5, s64 *, 0x28) = (s64) (((g_get_blink(temp_s1_2 + 0x40, 0x40) + 0x10) << 0x10) | temp_s2_5);
-    M2C_FIELD(temp_s0_5, s64 *, 0x38) = (s64) (((g_get_blink(temp_s1_2 + 0x60, 0x40) + 0x10) << 0x10) | temp_s2_5);
-    counter_345 += 1;
+
+    x = counter_345 >> 3;
+    g = (BriGour *)((char *)brbuf + 0x3c00 + SPR_FRAME * 0x70);
+    g->v[0].rgba = (u64)(g_get_blink(x, 64) + 16) << 16 | RGBAQ(0, 0, 0, 128);
+    g->v[1].rgba = (u64)(g_get_blink(x + 32, 64) + 16) << 16 | RGBAQ(0, 0, 0, 128);
+    g->v[2].rgba = (u64)(g_get_blink(x + 64, 64) + 16) << 16 | RGBAQ(0, 0, 0, 128);
+    g->v[3].rgba = (u64)(g_get_blink(x + 96, 64) + 16) << 16 | RGBAQ(0, 0, 0, 128);
+    counter_345++;
 }

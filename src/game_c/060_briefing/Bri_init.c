@@ -114,31 +114,31 @@ M2C_UNK set_briefing_model();                /* extern */
 M2C_UNK set_general_name_id(); /* extern */
 M2C_UNK set_objalpha();                      /* extern */
 M2C_UNK setup_View();                   /* extern */
-extern M2C_UNK GR_TAG;
+extern s8 GR_TAG;
 extern s64 LS5_TAG;
-extern M2C_UNK SPTEX_TAG;
-extern M2C_UNK bf_color0;
-extern M2C_UNK bf_color1;
-extern M2C_UNK bf_color2;
+extern s8 SPTEX_TAG;
+extern s8 bf_color0;
+extern s8 bf_color1;
+extern s8 bf_color2;
 extern s32 bf_data_max;
-extern M2C_UNK bf_g_xy;
-extern M2C_UNK bf_light0;
-extern M2C_UNK bf_light1;
-extern M2C_UNK bf_light2;
-extern M2C_UNK bf_obj_dir;
-extern M2C_UNK bf_s_xy;
-extern M2C_UNK bf_sp_data;
-extern M2C_UNK bf_team;
+extern s8 bf_g_xy;
+extern s8 bf_light0;
+extern s8 bf_light1;
+extern s8 bf_light2;
+extern s8 bf_obj_dir;
+extern s8 bf_s_xy;
+extern s8 bf_sp_data;
+extern s8 bf_team;
 extern void *brbuf;
 extern s32 gResV_div;
 extern s32 gScreenX;
 extern M2C_UNK *gScreenY;
-extern M2C_UNK group_info;
-extern M2C_UNK gstatus;
-extern M2C_UNK maindata;
-extern M2C_UNK mem_lev_to;
+extern s8 group_info;
+extern s8 gstatus;
+extern s8 maindata;
+extern s8 mem_lev_to;
 extern s32 selgifcnt;
-extern M2C_UNK situ_save_data;
+extern s8 situ_save_data;
 
 void Bri_init(s32 arg0) {
     s8 sp[0x40] __attribute__((aligned(16)));
@@ -931,7 +931,7 @@ block_118:
         M2C_FIELD(temp_s2_4, s16 *, 0x20) = (s16) var_a5;
         sp8 = (sp8 + gScreenX) * 0x10;
         spC = (s32) (spC + gScreenY) * 0x10;
-        var_a4 = (s32) (0x8000 << 0x11);
+        var_a4 = (s32) (((s64)0x8000 << 0x11));
         M2C_FIELD(temp_s2_4, u16 *, 0x22) = (u16) sp4;
         M2C_FIELD(temp_s2_4, s32 *, 0x24) = 0xFFF8;
         M2C_FIELD(temp_s2_4, u16 *, 0x30) = (u16) sp8;
@@ -964,7 +964,7 @@ block_118:
         spC = (s32) var_v0_9;
         sp4 = M2C_BITWISE(f32, var_v1_4);
         var_a5_2 = 0xFFF8;
-        var_a6_2 = 0x8000 << 0x11;
+        var_a6_2 = ((s64)0x8000 << 0x11);
         var_a7 = &bf_g_xy + 0x18;
         sp0 = (M2C_BITWISE(s32, sp0) + gScreenX) * 0x10;
         var_a2_3 = (u16) sp0;
@@ -980,7 +980,7 @@ block_118:
         var_t5 = &LS5_TAG;
         M2C_FIELD(temp_s4, s32 *, 0x14) = 0xFFF8;
         var_s6_4 = 0;
-        temp_s2_5 = 0x8000 << 0x11;
+        temp_s2_5 = ((s64)0x8000 << 0x11);
         M2C_FIELD(temp_s4, u16 *, 0x20) = (u16) sp8;
         M2C_FIELD(temp_s4, s32 *, 0x24) = 0xFFF8;
         M2C_FIELD(temp_s4, u16 *, 0x22) = (u16) sp4;
@@ -1077,7 +1077,7 @@ loop_124:
         sp0 = 0.0f;
         temp_a2_3 = (((1 << 0x10) | 0x8060) << 0x10) | 0x6060;
         sp4 = 0.0f;
-        temp_a0_7 = 0xC010 << 0x11;
+        temp_a0_7 = ((s64)0xC010 << 0x11);
         spC = 0;
         M2C_FIELD(sp1AC, u16 *, 0x10) = M2C_BITWISE(u16, sp0);
         sp8 = 0.0f;
@@ -1128,7 +1128,7 @@ loop_124:
         }
         spC = (s32) var_v0_11;
         sp4 = M2C_BITWISE(f32, var_v1_6);
-        temp_a6 = 0x8000 << 0x11;
+        temp_a6 = ((s64)0x8000 << 0x11);
         sp0 = (M2C_BITWISE(s32, sp0) + gScreenX) * 0x10;
         temp_a2_5 = (s32) (M2C_BITWISE(s32, sp4) + gScreenY) * 0x10;
         M2C_FIELD(sp1B4, u16 *, 0x10) = (u16) sp0;
@@ -1164,9 +1164,9 @@ loop_124:
         spC = (s32) var_v0_12;
         sp4 = M2C_BITWISE(f32, var_v1_7);
         sp0 = (M2C_BITWISE(s32, sp0) + gScreenX) * 0x10;
-        temp_a5 = 0x8000 << 0x11;
+        temp_a5 = ((s64)0x8000 << 0x11);
         M2C_FIELD(sp1B8, u16 *, 0x10) = (u16) sp0;
-        temp_s0_7 = 0x8000 << 0x11;
+        temp_s0_7 = ((s64)0x8000 << 0x11);
         sp4 = (s32) (M2C_BITWISE(s32, sp4) + gScreenY) * 0x10;
         sp8 = (M2C_BITWISE(s32, sp8) + gScreenX) * 0x10;
         spC = (s32) (spC + gScreenY) * 0x10;
@@ -1221,7 +1221,7 @@ loop_135:
         M2C_FIELD(temp_s3_3, s64 *, 0xB10) = (s64) (M2C_FIELD(&GR_TAG, s64 *, 0) + 2);
         var_s2_2 = &bf_sp_data + 0x36;
         var_s1_4 = 0;
-        temp_s3_4 = 0x8000 << 0x11;
+        temp_s3_4 = ((s64)0x8000 << 0x11);
         M2C_FIELD(sp1BC, s64 *, 8) = (s64) M2C_FIELD(&GR_TAG, s64 *, 8);
 loop_137:
         init_gour(var_s0_5, 1);

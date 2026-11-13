@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 3693,
- "blocker": "m2c --valid-syntax mechanical draft (wave6/big2d): types/fields not recovered"
+ "score": 3663,
+ "blocker": "m2c --valid-syntax mechanical draft (wave6/big2d): types/fields not recovered",
+ "note": "wave6/big2f: data externs as byte objects, GS dsll constants as 64-bit 3693->3663"
 }

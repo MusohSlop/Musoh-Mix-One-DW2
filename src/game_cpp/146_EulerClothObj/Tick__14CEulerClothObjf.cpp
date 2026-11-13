@@ -1,7 +1,13 @@
 /* CEulerClothObj::Tick(float) (0x2ea488). Written from the asm (wave6/big2d); layouts from the ctor draft.
  * The two VU0 blocks of the constraint switch (freedom 1: v = d * (d . v); freedom 2: half projection
- * v -= d * (d . v) when the MAC flags of d . v are set) use EE_VU0_PROJECT_XYZ / EE_VU0_HALF_PROJECT_FLAG
- * (ee_macros.h, wave 6 big2e). */
+ * v -= d * (d . v) when the MAC flags of d . v are set) use the no-memory-clobber forms
+ * EE_VU0_PROJECT_XYZ_NM / EE_VU0_HALF_PROJECT_FLAG_NM / EE_SQC2_VF_NM (ee_macros.h, wave 6 big2e/big2f):
+ * the original keeps the Apply count and the force base in registers across them.
+ * wave6/big2f: move/hit are declared after the parent block (default ctor -> Unit() with the address
+ * substituted, so Unit gets addiu a0,sp,16 directly); their w stores go through pointers, which makes
+ * &move/&hit anticipated there so gcse's PRE inserts the 104/108(sp) pseudos before `if (parent)` as in
+ * the original. Apply indexes the force vector through operator[] inside its loop, so loop.c hoists
+ * &force for MulAdd/ZeroClear and not for Apply (velocity/force spill slots 88/92 as in the original). */
 #include "ee_macros.h"
 
 extern "C" {
@@ -16,7 +22,6 @@ class CVector {
 public:
     float x, y, z, w;
     void Unit();
-    CVector(int) {}
     CVector() { Unit(); }
     CVector(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
     CVector(const CVector &s) { sceVu0CopyVector(this, __opRA3_f__7CVector((void *)&s)); }
@@ -40,7 +45,7 @@ class CDiagonalHalfProjectionMatrix3N {
 public:
     SDegree *data, *last;
     int count;
-    void SetFreedom(int i, int freedom) { data[i].freedom = freedom; }
+    void SetFreedom(int i, int freedom) { SDegree &d = data[i]; d.freedom = freedom; }
     void Set(int i, const CVector &direction, int freedom)
     {
         SDegree &d = data[i];
@@ -50,8 +55,8 @@ public:
     void Apply(CVector3N &v)
     {
         SDegree *d = data;
-        CVector *f = v.data;
-        for (unsigned int k = 0; k < (unsigned int)count; k++, f++, d++) {
+        for (unsigned int k = 0; k < (unsigned int)count; k++, d++) {
+            CVector *f = &v[k];
             switch (d->freedom) {
             case 0:
                 f->x = f->y = f->z = 0.0f;
@@ -59,15 +64,15 @@ public:
             case 2: {
                 int flag;
                 CVector *out = f;
-                EE_VU0_HALF_PROJECT_FLAG(flag, &d->direction, f);
+                EE_VU0_HALF_PROJECT_FLAG_NM(flag, &d->direction, f);
                 if (flag)
-                    EE_SQC2_VF(5, out, 0);
+                    EE_SQC2_VF_NM(5, out, 0);
                 else
-                    EE_SQC2_VF(2, out, 0);
+                    EE_SQC2_VF_NM(2, out, 0);
                 break;
             }
             case 1:
-                EE_VU0_PROJECT_XYZ(&d->direction, f);
+                EE_VU0_PROJECT_XYZ_NM(&d->direction, f);
                 break;
             }
         }
@@ -149,15 +154,14 @@ void CEulerClothObj::Tick(float time)
     int i;
     float step = time / calcPerFrame;
     CVector zero(0.0f, 0.0f, 0.0f, 0.0f);
-    CVector move(0), hit(0);
 
     if (parent) {
         for (CCollisionObject **p = collisions.begin(); p != collisions.end(); p++)
             (*p)->SetNextFrame(*parent, calcPerFrame);
     }
-    move.Unit();
-    hit.Unit();
-    move.w = hit.w = 0.0f;
+    CVector move, hit;
+    CVector *pm = &move, *ph = &hit;
+    pm->w = ph->w = 0.0f;
     for (int n = 0; n < calcPerFrame; n++) {
         if (collision) {
             for (i = 0; i < count; i++) {

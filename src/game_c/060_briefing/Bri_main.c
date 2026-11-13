@@ -123,13 +123,13 @@ M2C_UNK set_objalpha();             /* extern */
 M2C_UNK set_seigenjikan();                   /* extern */
 M2C_UNK set_sh_moji();                              /* extern */
 M2C_UNK wait_vsync();                               /* extern */
-extern M2C_UNK OFontSize;
-extern M2C_UNK bf_sh_cam;
+extern s8 OFontSize;
+extern s8 bf_sh_cam;
 extern void *brbuf;
 extern s32 counter_345;
-extern M2C_UNK gVif1Packet;
+extern s8 gVif1Packet;
 extern void *gulClutData;
-extern M2C_UNK maindata;
+extern s8 maindata;
 extern s64 pad_data;
 extern s64 pad_tr;
 static const s8 D_003b1828[0x58] = {
@@ -953,7 +953,7 @@ block_194:
                 temp_a1_3 = var_s5_2 << 0x18;
                 temp_a4 = temp_a6 + 0x930;
                 temp_v0_7 = temp_a1_3 | ((((1 << 0x10) | 0x60) << 0x10) | 0x6060);
-                temp_a0_5 = temp_a1_3 | (0x8010 << 0x11);
+                temp_a0_5 = temp_a1_3 | (((s64)0x8010 << 0x11));
                 M2C_FIELD(temp_a6, s64 *, 0x30) = temp_v0_7;
                 M2C_FIELD(temp_a6, s64 *, 0x70) = temp_v0_7;
                 M2C_FIELD(temp_a6, s64 *, 0xB0) = temp_v0_7;
@@ -1155,7 +1155,7 @@ loop_220:
                 M2C_FIELD(brbuf, f32 *, 0x62F8) = (f32) (M2C_FIELD(brbuf, f32 *, 0x62F8) + (temp_f2 * 0.0005454154f * temp_f2));
                 break;
             }
-            temp_s2_4 = 0xC000 << 0x11;
+            temp_s2_4 = ((s64)0xC000 << 0x11);
             M2C_FIELD(brbuf, s32 *, 0x6A54) = (s32) (M2C_FIELD(brbuf, s32 *, 0x6A54) + 1);
             set_briefing_model(1);
             temp_s1 = (s32) counter_345 >> 3;
