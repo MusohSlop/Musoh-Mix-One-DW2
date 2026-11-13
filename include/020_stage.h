@@ -62,4 +62,11 @@ extern float Light_cof[4][4];
 extern float no_ambient[4];
 extern void sceVu0MulVector(float *dst, float *v0, float *v1);
 
+/* One packet qword, written as a whole, as two dwords or as four words. */
+typedef union StageQword {
+    StageQuad q;
+    unsigned long long d[2];
+    unsigned int w[4];
+} StageQword;
+
 #endif
