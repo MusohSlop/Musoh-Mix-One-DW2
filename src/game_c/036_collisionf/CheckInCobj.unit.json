@@ -10,13 +10,13 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/036_collisionf/CheckInCobj.bindings.json",
  "functions": [
   "0x2509f8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 330,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered",
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330"
+ "score": 53,
+ "blocker": "float copies: original keeps two registers each for x/z (f2/f4, f1/f3) and sets z in each quarter branch",
+ "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330; wave6/big2c: rewritten from the asm, .lit4 binding 330->53"
 }
