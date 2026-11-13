@@ -1,470 +1,389 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
-#define NULL 0
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
-typedef unsigned long long u64;
-typedef unsigned int s128 __attribute__((mode(TI)));
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
+/* frame.c: normal_action. Rewritten from the wave-2 m2c draft on the original control flow
+   (switch on the current motion through a 125-entry jump table). */
+#include "021_frame.h"
 
-s32 CollisionDetectLine(f32 *, M2C_UNK *, void *, f32 *, M2C_UNK); /* extern */
-M2C_UNK GetViewAtp(f32 *);                          /* extern */
-M2C_UNK PushOfViewData();             /* extern */
-s32 RideHorse();                      /* extern */
-void *SearchHorse(f32 *, u16);                      /* extern */
-M2C_UNK SetVibration();    /* extern */
-s32 check_player_arrow();                           /* extern */
-M2C_UNK dismount_horse();                /* extern */
-M2C_UNK effect_rambu_color(f32 *, u8);              /* extern */
-M2C_UNK msSeOn3D();        /* extern */
-M2C_UNK msSeOnId(); /* extern */
-s32 rand();                                         /* extern */
-M2C_UNK sceVu0ApplyMatrix(f32 *, void *, f32 *);    /* extern */
-M2C_UNK set_motion(s16, void *, f32);               /* extern */
-static M2C_UNK D_003a7290;                          /* unable to generate initializer: unknown type; const */
+#define BUF (*(int *)0x70003ffc)
+#define PI 3.1415927f
+#define PI2 6.2831855f
+#define FRAMES(f) ((float)(f)->motion_set->frames)
 
-s32 normal_action(void *arg0, s32 arg6) {
-    f32 sp[4] __attribute__((aligned(16)));
-    f32 sp10;
-    f32 sp14;
-    f32 sp18;
-    f32 sp20;
-    f32 sp28;
-    s64 sp30;                                       /* compiler-managed */
-    s64 sp38;
-    M2C_UNK sp40;
-    f32 temp_a5;
-    f32 temp_f0;
-    f32 temp_f0_2;
-    f32 temp_f1;
-    f32 temp_f2;
-    f32 temp_f2_2;
-    f32 temp_f2_3;
-    f32 temp_f2_4;
-    f32 var_f0;
-    f32 var_f0_2;
-    f32 var_f0_3;
-    f32 var_f12;
-    f32 var_f1;
-    f32 var_f1_2;
-    f32 var_f20;
-    f32 var_f21;
-    f32 var_f2;
-    s16 temp_v1_4;
-    s16 temp_v1_5;
-    s32 *temp_v1;
-    s32 *temp_v1_2;
-    s32 temp_a0;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
-    s32 temp_s0;
-    s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 temp_v0_5;
-    s32 temp_v0_7;
-    s32 temp_v0_8;
-    s32 temp_v1_3;
-    s32 var_a6;
-    s32 var_s6;
-    s32 var_s8;
-    s32 var_v0;
-    s32 var_v0_2;
-    s32 var_v0_3;
-    s32 var_v0_4;
-    u16 temp_a1;
-    u16 temp_a1_2;
-    u8 var_s3;
-    u8 var_s3_2;
-    void *temp_s1;
-    void *temp_s2;
-    void *temp_v0;
-    void *temp_v0_6;
+extern void msSeOnId(int, int, int, int, int, int);
+extern void msSeOn3D(int, int, unsigned char, float *);
+extern Frame *SearchHorse(float *pos);
+extern int RideHorse(FrameUnit *unit, Frame *horse);
+extern void dismount_horse(FrameUnit *unit);
+extern void GetViewAtp(float *pos);
+extern void effect_rambu_color(float *pos, int color);
+extern void SetVibration(int, int, int);
+extern int check_player_arrow(void);
+extern void IncreaseSpecialPower(FrameUnit *unit, int);
+extern void PushOfViewData(void);
+extern void sceVu0ApplyMatrix(float *out, float (*m)[4], float *in);
+extern int rand(void);
 
-    var_a6 = arg6;
-    var_s6 = 1;
-    temp_s1 = arg0 + 0x50;
-    temp_f2 = M2C_FIELD(temp_s1, f32 *, 0x1BC);
-    var_s3 = 0x1FF;
-    if (temp_f2 == 6.2831855f) {
-        var_s6 = 0;
+typedef float NaVector[4] __attribute__((aligned(16)));
+
+#define LIFE(u) (*(short *)&(u)->bytes[18])
+#define LIFE_MAX(u) (*(short *)&(u)->bytes[16])
+
+int normal_action(FrameUnit *u)
+{
+    NaVector d, pos, v;
+    Frame *f = &u->frame;
+    int input = 1;
+    int next = 511;
+    int change;
+    float diff, blend;
+
+    if (f->input_direction == PI2)
+        input = 0;
+    {
+        float t = f->input_direction - f->angle;
+
+        if (t > PI)
+            diff = t - PI2;
+        else {
+            diff = t;
+            if (diff <= -PI)
+                diff += PI2;
+        }
     }
-    temp_f2_2 = temp_f2 - M2C_FIELD(temp_s1, f32 *, 0x44);
-    var_f20 = temp_f2_2;
-    if (temp_f2_2 > 3.1415927f) {
-        var_f20 = temp_f2_2 - 6.2831855f;
-    } else if (var_f20 <= -3.1415927f) {
-        var_f20 += 6.2831855f;
+    blend = f->current;
+    change = 1;
+    if (input && (((MotionBits *)f->entry)->bits & 0x420) == 0x20) {
+        float ms, mc, is, ic, x, z, d;
+
+        ee_vu0_sincos(f->move_angle, &ms, &mc);
+        ee_vu0_sincos(f->input_direction, &is, &ic);
+        x = f->move_speed * ms + is * 0.2f;
+        z = f->move_speed * mc + ic * 0.2f;
+        v[0] = x;
+        v[2] = z;
+        f->move_angle = ee_vu0_atan2(x, z);
+        d = x * x + z * z;
+        f->move_speed = (ee_vu0_sqrt(d) < 12.0f) ? ee_vu0_sqrt(d) : 12.0f;
     }
-    var_f21 = M2C_FIELD(arg0, f32 *, 0x50);
-    var_s8 = 1;
-    if ((var_s6 != 0) && ((M2C_FIELD(M2C_FIELD(temp_s1, s32 **, 0x24), s64 *, 0) & 0x420) == 0x20)) {
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x20 */);
-        temp_f0 = M2C_FIELD(temp_s1, f32 *, 0x10);
-        sp28 = (temp_f0 * M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */)) + (M2C_ERROR(/* unknown instruction: qmfc2 $a5, $vf2 */) * 0.2f);
-        sp20 = (temp_f0 * M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */)) + (M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * 0.2f);
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf2 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x30 */);
-        M2C_FIELD(temp_s1, f32 *, 0xC) = (f32) M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vsqrt $q, $vf1x */);
-        M2C_ERROR(/* unknown instruction: vwaitq */);
-        if (!(M2C_ERROR(/* unknown instruction: cfc2 $a5, $vi22 */) < 12.0f)) {
-            var_f0 = 12.0f;
+    if ((f->controls & 0x20) && (f->entry->flags & 8)) {
+        float speed, x, y, z;
+
+        ee_vsub_xyzw(v, &f->pivot_x, f->prev);
+        x = v[0];
+        y = v[1];
+        z = v[2];
+        f->move_speed = ee_vu0_sqrt(x * x + y * y + z * z);
+        if (ee_fabs_mask(f->move_speed) < 1.0f)
+            f->move_speed = 0.0f;
+        speed = f->move_speed;
+        if (speed != 0.0f)
+            f->move_angle = ee_vu0_atan2(x, z);
+        if (input) {
+            f->move_angle = f->input_direction;
+            f->move_speed = speed + 4.0f;
+        }
+        next = 11;
+        f->vy = 14.0f;
+    }
+    if ((f->controls & 4) && LIFE(u) < LIFE_MAX(u)) {
+        if (f->entry->flags & 8) {
+            next = 123;
+            f->charge = 0;
+        } else if ((((MotionBits *)f->entry)->bits & 0x08000004) == 0x08000004) {
+            f->charge = 0;
+            next = 124;
         } else {
-            M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-            M2C_ERROR(/* unknown instruction: vsqrt $q, $vf1x */);
-            M2C_ERROR(/* unknown instruction: vwaitq */);
-            var_f0 = M2C_ERROR(/* unknown instruction: cfc2 $a5, $vi22 */);
+            goto no_charge;
         }
-        M2C_FIELD(temp_s1, f32 *, 0x10) = var_f0;
+        if (!u->bytes[23])
+            msSeOnId(0, 30, 80, 64, 60, 1);
+    no_charge:;
     }
-    if ((M2C_FIELD(temp_s1, s32 *, 0x194) & 0x20) && ((s32) M2C_FIELD(M2C_FIELD(temp_s1, s32 **, 0x24), s64 *, 0) & 8)) {
-        M2C_ERROR(/* unknown instruction: lqc2 $vf4, ($v1) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf5, ($v0) */);
-        M2C_ERROR(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf6, ($a0) */);
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vsqrt $q, $vf1x */);
-        M2C_ERROR(/* unknown instruction: vwaitq */);
-        temp_a5 = M2C_ERROR(/* unknown instruction: cfc2 $a5, $vi22 */);
-        M2C_FIELD(temp_s1, f32 *, 0x10) = temp_a5;
-        var_a6 = M2C_BITWISE(s32, temp_a5) & 0x7FFFFFFF;
-        if (M2C_BITWISE(f32, var_a6) < 1.0f) {
-            M2C_FIELD(temp_s1, f32 *, 0x10) = 0.0f;
-        }
-        temp_f2_3 = M2C_FIELD(temp_s1, f32 *, 0x10);
-        if (temp_f2_3 != 0.0f) {
-            M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-            M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf2 */);
-            M2C_ERROR(/* unknown instruction: vcallms 0x30 */);
-            M2C_FIELD(temp_s1, f32 *, 0xC) = (f32) M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */);
-        }
-        if (var_s6 != 0) {
-            M2C_FIELD(temp_s1, f32 *, 0xC) = (f32) M2C_FIELD(temp_s1, f32 *, 0x1BC);
-            M2C_FIELD(temp_s1, f32 *, 0x10) = (f32) (temp_f2_3 + 4.0f);
-        }
-        var_s3 = 0xB;
-        M2C_FIELD(temp_s1, f32 *, 0x14) = 14.0f;
-    }
-    if ((M2C_FIELD(temp_s1, s32 *, 0x194) & 4) && (M2C_FIELD(arg0, s16 *, 0x12) < M2C_FIELD(arg0, s16 *, 0x10))) {
-        temp_v1 = M2C_FIELD(temp_s1, s32 **, 0x24);
-        if (!((s32) M2C_FIELD(temp_v1, s64 *, 0) & 8)) {
-            if ((M2C_FIELD(temp_v1, s64 *, 0) & 0x08000004) == 0x08000004) {
-                M2C_FIELD(temp_s1, s16 *, 0x1B6) = 0;
-                var_s3 = 0x7C;
-                goto block_30;
-            }
-        } else {
-            var_s3 = 0x7B;
-            M2C_FIELD(temp_s1, s16 *, 0x1B6) = 0;
-block_30:
-            if (M2C_FIELD(arg0, u8 *, 0x17) == 0) {
-                msSeOnId(0, 0x1E, 0x50, 0x40, 0x3C, 1, var_a6);
-            }
-        }
-    }
-    if (M2C_FIELD(temp_s1, s32 *, 0x194) & 0x20) {
-        temp_s2 = M2C_FIELD(temp_s1, void **, 0x38);
-        temp_a1 = M2C_FIELD(temp_s1, u16 *, 0x3C);
-        if (temp_s2 != NULL) {
-            if (((s16) temp_a1 == 0x51) && (*M2C_FIELD(temp_s2, s32 **, 0x24) & 1)) {
-                sp10 = (s128) M2C_FIELD(temp_s2, s128 *, 0x50);
-                dismount_horse(arg0, temp_a1);
-                M2C_FIELD(temp_s1, s128 *, 0x50) = (s128) sp10;
-                var_s3 = 0x52;
-            } else if (temp_s2 == NULL) {
-                goto block_38;
-            }
-        } else {
-block_38:
-            if (temp_a1 == 0) {
-                sp10 = M2C_FIELD(temp_s1, f32 *, 0x150);
-                sp14 = M2C_FIELD(temp_s1, f32 *, 0x180);
-                sp18 = M2C_FIELD(temp_s1, f32 *, 0x158);
-                temp_v0 = SearchHorse(&sp10, temp_a1);
-                if ((temp_v0 != NULL) && (RideHorse(arg0, temp_v0) != 0)) {
-                    sp30 = M2C_FIELD(&D_003a7290, s64 *, 0);
-                    sp38 = M2C_FIELD(&D_003a7290, s64 *, 8);
-                    M2C_ERROR(/* unknown instruction: lqc2 $vf4, ($a2) */);
-                    M2C_ERROR(/* unknown instruction: lqc2 $vf5, ($v0) */);
-                    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf6, ($sp) */);
-                    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-                    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf2 */);
-                    M2C_ERROR(/* unknown instruction: vcallms 0x30 */);
-                    temp_f2_4 = M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) - M2C_FIELD(temp_v0, f32 *, 0x44);
-                    if (temp_f2_4 > 3.1415927f) {
-                        var_f1 = temp_f2_4 - 6.2831855f;
-                    } else {
-                        var_f1 = temp_f2_4;
-                        if (var_f1 <= -3.1415927f) {
-                            var_f1 += 6.2831855f;
-                        }
+    if (f->controls & 0x20) {
+        Frame *horse = f->rider;
+
+        if (horse && f->motion == 81 && (horse->entry->flags & 1)) {
+            ee_copy16(pos, &horse->x);
+            dismount_horse(u);
+            ee_copy16(&f->x, pos);
+            next = 82;
+        } else if (!horse && f->motion == 0) {
+            pos[0] = f->pivot_x;
+            pos[1] = f->base_y;
+            pos[2] = f->pivot_z;
+            horse = SearchHorse(pos);
+            if (horse && RideHorse(u, horse)) {
+                NaVector ofs = {100.0f, 0.0f, -12.55f, 1.0f};
+                NaVector normal;
+                float t;
+
+                ee_vsub_xyzw(d, &f->pivot_x, &horse->pivot_x);
+                diff = ee_vu0_atan2(d[0], d[2]);
+                {
+                    float w = diff - horse->angle;
+
+                    if (w > PI)
+                        t = w - PI2;
+                    else {
+                        t = w;
+                        if (t <= -PI)
+                            t += PI2;
                     }
-                    var_f20 = var_f1;
-                    var_s3 = 0x4F;
-                    if (var_f20 < 0.0f) {
-                        var_f0_2 = M2C_FIELD(temp_v0, f32 *, 0x44) + 1.5707964f;
-                    } else {
-                        var_s3 = 0x50;
-                        var_f0_2 = M2C_FIELD(temp_v0, f32 *, 0x44) - 1.5707964f;
-                        sp30 = -M2C_BITWISE(f32, sp30);
-                    }
-                    M2C_FIELD(temp_s1, f32 *, 0x44) = var_f0_2;
-                    sceVu0ApplyMatrix(&sp30, temp_v0 + ((*(s32 *)0x70003FFC << 6) + 0xD0), &sp30);
-                    if (CollisionDetectLine(&sp10, &sp40, temp_s1 + 0x150, &sp30, (M2C_FIELD(arg0, u8 *, 0x17) != 0) ? 1 : 2) != 0) {
-                        sp30 = (s128) sp10;
-                    }
-                    M2C_ERROR(/* unknown instruction: lqc2 $vf4, ($s0) */);
-                    M2C_ERROR(/* unknown instruction: lqc2 $vf5, ($s5) */);
-                    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf6xyzw, $vf4xyzw, $vf5xyzw */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf6, ($s0) */);
-                    M2C_FIELD(temp_s1, void **, 0x38) = temp_v0;
-                    M2C_FIELD(temp_s1, f32 *, 0x1C) = (f32) M2C_FIELD(temp_s1, f32 *, 0x44);
-                    M2C_FIELD(temp_s1, s128 *, 0x50) = (f32) (M2C_BITWISE(f32, M2C_FIELD(temp_s1, s128 *, 0x50)) + sp30);
-                    M2C_FIELD(temp_s1, f32 *, 0x58) = (f32) (M2C_FIELD(temp_s1, f32 *, 0x58) + M2C_BITWISE(f32, sp38));
-                    M2C_FIELD(temp_s1, M2C_UNK32 *, 0x18) = 0;
                 }
-            }
-        }
-    }
-    temp_v1_2 = M2C_FIELD(temp_s1, s32 **, 0x24);
-    temp_a0 = (s32) M2C_FIELD(temp_v1_2, s64 *, 0);
-    if ((temp_a0 & 2) && (M2C_FIELD(temp_s1, s32 *, 0x194) & 0x4000)) {
-        var_s3 = (temp_a0 & 0x08000000) ? 0x58U : 6U;
-    }
-    temp_v1_3 = (s32) M2C_FIELD(temp_v1_2, s64 *, 0);
-    if (temp_v1_3 & 0x80) {
-        if (var_s6 == 0) {
-            var_s3 = !(temp_v1_3 & 0x08000000) ? 0U : 0x51U;
-        } else {
-            var_f1_2 = 0.17453294f;
-            if (!(var_f20 > 0.17453294f)) {
-                var_f1_2 = var_f20;
-                if (var_f20 < -0.17453294f) {
-                    var_f1_2 = -0.17453294f;
+                diff = t;
+                next = 79;
+                if (diff < 0.0f) {
+                    f->angle = horse->angle + 1.5707964f;
+                } else {
+                    next = 80;
+                    f->angle = horse->angle - 1.5707964f;
+                    ofs[0] = -ofs[0];
                 }
+                sceVu0ApplyMatrix(ofs, horse->matrix[BUF], ofs);
+                if (CollisionDetectLine(pos, normal, &f->pivot_x, ofs, !u->bytes[23] ? 2 : 1))
+                    ee_copy16(ofs, pos);
+                ee_vsub_xyzw(ofs, ofs, &f->pivot_x);
+                f->rider = horse;
+                f->direction = f->angle;
+                f->x += ofs[0];
+                f->z += ofs[2];
+                f->step = 0.0f;
             }
-            M2C_FIELD(temp_s1, f32 *, 0x44) = (f32) (M2C_FIELD(temp_s1, f32 *, 0x44) + var_f1_2);
         }
     }
-    var_v0_2 = (s32) M2C_FIELD(temp_v1_2, s64 *, 0);
-    if ((M2C_FIELD(temp_v1_2, s64 *, 0) & 0x0A000000) == 0x02000000) {
-        temp_v0_2 = M2C_FIELD(temp_s1, s32 *, 0x194);
-        if (var_v0_2 < 0) {
-            var_s3 = !(temp_v0_2 & 0x2000) ? 0x45U : var_s3;
-        } else if (temp_v0_2 & 0x2000) {
-            if (M2C_FIELD(arg0, u8 *, 0x17) == 0) {
-                PushOfViewData(0x02000000, temp_v1_2);
-            }
-            temp_f0_2 = M2C_FIELD(temp_s1, f32 *, 0x44);
-            var_s3 = 0x43;
-            M2C_FIELD(temp_s1, s32 *, 0x1E0) = 0;
-            M2C_FIELD(temp_s1, f32 *, 0x1D4) = temp_f0_2;
-            M2C_FIELD(temp_s1, f32 *, 0x1E4) = temp_f0_2;
-            M2C_FIELD(temp_s1, s32 *, 0x1D0) = 0;
+    if ((f->entry->flags & 2) && (f->controls & 0x4000))
+        next = (f->entry->flags & 0x08000000) ? 88 : 6;
+    if (f->entry->flags & 0x80) {
+        if (input) {
+            float t;
+
+            if (diff > 0.17453294f)
+                t = 0.17453294f;
+            else if (diff < -0.17453294f)
+                t = -0.17453294f;
+            else
+                t = diff;
+            f->angle += t;
+        } else {
+            next = (f->entry->flags & 0x08000000) ? 81 : 0;
         }
-        var_v0_2 = M2C_FIELD(M2C_FIELD(temp_s1, s32 **, 0x24), s32 *, 0);
     }
-    if ((var_v0_2 & 0x04000000) && (M2C_FIELD(temp_s1, s32 *, 0x194) & 7) && ((M2C_FIELD(arg0, u8 *, 0x17) != 0) || (check_player_arrow() != 0))) {
-        if (!(M2C_FIELD(M2C_FIELD(temp_s1, s32 **, 0x24), s32 *, 0) & 0x08000000)) {
-            temp_v0_3 = M2C_FIELD(temp_s1, s32 *, 0x194);
-            if (!(temp_v0_3 & 1)) {
-                if ((M2C_FIELD(temp_s1, s16 *, 0x3E) != 0x4B) && (temp_v0_3 & 2)) {
-                    var_s3 = 0x4B;
-                    M2C_FIELD(temp_s1, f32 *, 8) = 0.02f;
-                    var_f21 = M2C_FIELD(arg0, f32 *, 0x50) + 1.0f;
-                    msSeOn3D(M2C_FIELD(arg0, u8 *, 0x17) != 0, 0x16, 0x3C, temp_s1 + 0x150);
-                } else if ((M2C_FIELD(arg0, s16 *, 0x12) == M2C_FIELD(arg0, s16 *, 0x10)) && (temp_v0_3 & 4)) {
-                    M2C_FIELD(temp_s1, f32 *, 8) = 2.5f;
-                    var_s3 = 0x4C;
-                    if (M2C_FIELD(arg0, u8 *, 0x17) == 0) {
-                        GetViewAtp(&sp30);
-                        effect_rambu_color(&sp30, M2C_FIELD(arg0, u8 *, 0x29));
-                        SetVibration(1, 0x28, 0xFF);
-                        SetVibration(0, 0x3C, 1);
+    if ((((MotionBits *)f->entry)->bits & 0x0a000000) == 0x02000000) {
+        if (f->entry->flags < 0) {
+            if (!(f->controls & 0x2000))
+                next = 69;
+        } else if (f->controls & 0x2000) {
+            if (!u->bytes[23])
+                PushOfViewData();
+            next = 67;
+            f->view_count = 0;
+            f->view_base = f->angle;
+            f->view_angle = f->angle;
+            f->view_time = 0;
+        }
+    }
+    if ((f->entry->flags & 0x04000000) && (f->controls & 7) && (u->bytes[23] || check_player_arrow())) {
+        if (f->entry->flags & 0x08000000) {
+            next = 100;
+        } else if (f->controls & 1) {
+            next = 74;
+        } else if (f->next_motion != 75 && (f->controls & 2)) {
+            next = 75;
+            f->speed = 0.02f;
+            blend = f->current + 1.0f;
+            msSeOn3D(u->bytes[23] != 0, 22, 60, &f->pivot_x);
+        } else if (LIFE(u) == LIFE_MAX(u) && (f->controls & 4)) {
+            f->speed = 2.5f;
+            next = 76;
+            if (!u->bytes[23]) {
+                NaVector atp;
+
+                GetViewAtp(atp);
+                effect_rambu_color(atp, u->bytes[41]);
+                SetVibration(1, 40, 255);
+                SetVibration(0, 60, 1);
+            }
+            LIFE(u) -= 100;
+            msSeOn3D(u->bytes[23] != 0, 23, rand() % 4 + 58, &f->pivot_x);
+        }
+    }
+    if (next == 511) {
+        switch (f->motion) {
+        case 0: case 120: case 121: case 122:
+            if (input) {
+                next = 1;
+                if (!(ee_fabs_mask(diff) <= 0.7853982f)) {
+                    if (ee_fabs_mask(diff) >= 2.3561945f)
+                        next = 2;
+                    else if (diff > 0.7853982f)
+                        next = 4;
+                    else
+                        next = 3;
+                }
+                f->direction = f->input_direction;
+                f->step = 3.0f;
+            }
+            break;
+        case 81:
+            if (f->rider && input && (f->rider->entry->flags & 1)) {
+                next = 83;
+                if (!(ee_fabs_mask(diff) <= 0.7853982f)) {
+                    if (ee_fabs_mask(diff) >= 2.3561945f)
+                        next = 84;
+                    else if (diff > 0.7853982f)
+                        next = 86;
+                    else
+                        next = 85;
+                }
+                f->direction = f->input_direction;
+                f->step = 3.0f;
+            }
+            break;
+        case 1: case 2: case 3: case 4:
+            if (!input)
+                next = 0;
+            break;
+        case 6:
+            if (f->controls & 0x4000) {
+                if (input) {
+                    next = (f->controls & 0x10000) ? 112 : 7;
+                    if (!(ee_fabs_mask(diff) <= 0.7853982f)) {
+                        if (ee_fabs_mask(diff) >= 2.3561945f)
+                            next += 1;
+                        else if (diff > 0.7853982f)
+                            next += 3;
+                        else
+                            next += 2;
                     }
-                    temp_s0 = M2C_FIELD(arg0, u8 *, 0x17) != 0;
-                    M2C_FIELD(arg0, s16 *, 0x12) = (s16) ((u16) M2C_FIELD(arg0, s16 *, 0x12) - 0x64);
-                    temp_v0_4 = rand();
-                    msSeOn3D(temp_s0, 0x17, ((temp_v0_4 - (((s32) ((temp_v0_4 > -1) ? temp_v0_4 : (temp_v0_4 + 3)) >> 2) * 4)) + 0x3A) & 0xFF, temp_s1 + 0x150);
                 }
             } else {
-                var_s3 = 0x4A;
-            }
-        } else {
-            var_s3 = 0x64;
-        }
-    }
-    if (var_s3 == 0x1FF) {
-        temp_v1_4 = (s16) M2C_FIELD(temp_s1, u16 *, 0x3C);
-        temp_a1_2 = M2C_FIELD(temp_s1, u16 *, 0x3C);
-        switch ((u32) temp_v1_4) {                  /* irregular */
-        case 0x0:
-            if (var_s6 != 0) {
-                var_s3 = 1;
-                if (!(M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f20) & 0x7FFFFFFF)) <= 0.7853982f)) {
-                    var_s3 = 2;
-                    if (!(M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f20) & 0x7FFFFFFF)) >= 2.3561945f)) {
-                        var_s3 = 3;
-                        if (var_f20 > 0.7853982f) {
-                            var_s3 = 4;
-                        }
-                    }
-                }
-                M2C_FIELD(temp_s1, f32 *, 0x1C) = (f32) M2C_FIELD(temp_s1, f32 *, 0x1BC);
-                M2C_FIELD(temp_s1, M2C_UNK32 *, 0x18) = 0x40400000;
+                next = 0;
             }
             break;
-        case 0x1:
-        case 0x2:
-        case 0x3:
-        case 0x4:
-            var_s3 = (var_s6 == 0) ? 0U : var_s3;
-            break;
-        case 0x6:
-            temp_a0_2 = M2C_FIELD(temp_s1, s32 *, 0x194);
-            if (!(temp_a0_2 & 0x4000)) {
-                var_s3 = 0;
-            } else if (var_s6 != 0) {
-                var_s3 = (temp_a0_2 & 0x10000) ? 0x70U : 7U;
-                if (!(M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f20) & 0x7FFFFFFF)) <= 0.7853982f)) {
-                    if (M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f20) & 0x7FFFFFFF)) >= 2.3561945f) {
-                        var_s3 += 1;
-                    } else if (!(var_f20 > 0.7853982f)) {
-                        var_s3 += 2;
-                    } else {
-                        var_s3 += 3;
+        case 7: case 8: case 9: case 10:
+        case 112: case 113: case 114: case 115:
+            next = 0;
+            if (f->controls & 0x4000) {
+                if (input) {
+                    next = (f->controls & 0x10000) ? 112 : 7;
+                    if (!(ee_fabs_mask(diff) <= 0.7853982f)) {
+                        if (ee_fabs_mask(diff) >= 2.3561945f)
+                            next += 1;
+                        else if (diff > 0.7853982f)
+                            next += 3;
+                        else
+                            next += 2;
                     }
-                }
-            }
-            break;
-        case 0x7:
-        case 0x8:
-        case 0x9:
-        case 0xA:
-            temp_a0_3 = M2C_FIELD(temp_s1, s32 *, 0x194);
-            var_s3 = 0;
-            if (temp_a0_3 & 0x4000) {
-                if (var_s6 != 0) {
-                    var_s3_2 = (temp_a0_3 & 0x10000) ? 0x70U : 7U;
-                    var_v0_3 = temp_a1_2 << 0x10;
-                    if (!(M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f20) & 0x7FFFFFFF)) <= 0.7853982f)) {
-                        if (M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f20) & 0x7FFFFFFF)) >= 2.3561945f) {
-                            var_s3_2 += 1;
-                        } else {
-                            if (!(var_f20 > 0.7853982f)) {
-                                var_s3_2 += 2;
-                            } else {
-                                var_s3_2 += 3;
-                            }
-                            var_v0_3 = temp_a1_2 << 0x10;
-                        }
-                    }
-                    M2C_FIELD(temp_s1, f32 *, 0xC) = (f32) M2C_FIELD(temp_s1, f32 *, 0x1BC);
-                    var_s3 = ((var_s3_2 ^ (var_v0_3 >> 0x10)) == 0) ? 0x1FFU : var_s3_2;
+                    f->move_angle = f->input_direction;
+                    if (next == f->motion)
+                        next = 511;
                 } else {
-                    var_s3 = 6;
+                    next = 6;
                 }
             }
             break;
-        case 0xB:
-            if ((M2C_FIELD(temp_s1, f32 *, 0x14) == 13.0f) && (M2C_FIELD(temp_s1, s32 *, 0x194) & 0x8000)) {
-                M2C_FIELD(temp_s1, f32 *, 0x14) = 14.0f;
+        case 11:
+            if (f->vy == 13.0f && (f->controls & 0x8000))
+                f->vy = 14.0f;
+            if (f->current == FRAMES(f) - f->speed) {
+                change = 0;
+                next = f->entry->next;
+                blend = -f->vy;
             }
-            temp_v0_5 = M2C_FIELD(M2C_FIELD(temp_s1, void **, 0x30), s32 *, 4);
-            if (temp_v0_5 >= 0) {
-                var_f2 = (f32) temp_v0_5;
+            break;
+        case 51:
+            if ((float)f->hold >= 15300.0f || f->count >= 10)
+                next = 52;
+            break;
+        case 47: case 48:
+            if (!u->bytes[28]) {
+                if (f->hold < 300) {
+                    float hold;
+
+                    if (!(f->controls & 0x3f) && !input)
+                        break;
+                    hold = f->hold;
+                    if (!(hold >= 30.0f)) {
+                        if (!(hold >= 10.0f) || f->count < 10)
+                            break;
+                    }
+                }
+                next = (f->motion == 47) ? 53 : 55;
+            }
+            break;
+        case 68: case 70: case 71: case 72: case 73:
+            next = 68;
+            if ((f->controls & 0x4000) && input) {
+                if (ee_fabs_mask(diff) <= 0.7853982f)
+                    next = 70;
+                else if (ee_fabs_mask(diff) >= 2.3561945f)
+                    next = 71;
+                else if (diff > 0.7853982f)
+                    next = 73;
+                else
+                    next = 72;
+                f->move_angle = f->input_direction;
+            }
+            if (next == f->motion)
+                next = 511;
+            break;
+        case 89:
+            if (!input)
+                next = 88;
+            /* fall through */
+        case 88:
+            if (!(f->controls & 0x4000))
+                next = 81;
+            else if (input)
+                next = 89;
+            break;
+        case 123: case 124:
+            if ((f->controls & 0x1000) && LIFE(u) < LIFE_MAX(u)) {
+                if (++f->charge >= 31 && !((f->charge - 30) & 3))
+                    IncreaseSpecialPower(u, 1);
             } else {
-                var_f2 = 2.0f * (f32) ((temp_v0_5 & 1) | ((u32) temp_v0_5 >> 1));
-            }
-            if (M2C_FIELD(arg0, f32 *, 0x50) == (var_f2 - M2C_FIELD(temp_s1, f32 *, 8))) {
-                var_s8 = 0;
-                var_s3 = M2C_FIELD(M2C_FIELD(temp_s1, s32 **, 0x24), u8 *, 8);
-                var_f21 = -M2C_FIELD(temp_s1, f32 *, 0x14);
+                next = (f->entry->flags & 0x08000000) ? 81 : f->alt_motion;
             }
             break;
-        case 0x33:
-            if ((f32) M2C_FIELD(temp_s1, s16 *, 0x1B2) >= 15300.0f) {
-                var_s3 = 0x34;
-            } else if (M2C_FIELD(temp_s1, s16 *, 0x1B4) >= 0xA) {
-                var_s3 = 0x34;
-            }
+        case 76:
+            if (!LIFE(u))
+                next = 77;
+            else if (!(f->controls & 0x1000))
+                next = 77;
+            else if (!u->bytes[23] && f->current == f->speed && !check_player_arrow())
+                next = 77;
             break;
-        case 0x2F:
-        case 0x30:
-            if (M2C_FIELD(arg0, u8 *, 0x1C) == 0) {
-                temp_v1_5 = M2C_FIELD(temp_s1, s16 *, 0x1B2);
-                var_v0_4 = temp_a1_2 << 0x10;
-                if (temp_v1_5 < 0x12C) {
-                    if ((M2C_FIELD(temp_s1, s32 *, 0x194) & 0x3F) || (var_s6 != 0)) {
-                        temp_f1 = (f32) temp_v1_5;
-                        var_v0_4 = temp_a1_2 << 0x10;
-                        if (!(temp_f1 >= 30.0f)) {
-                            if ((temp_f1 >= 10.0f) && (M2C_FIELD(temp_s1, s16 *, 0x1B4) >= 0xA)) {
-                                var_v0_4 = temp_a1_2 << 0x10;
-                                goto block_153;
-                            }
-                        } else {
-                            goto block_153;
-                        }
-                    }
-                } else {
-block_153:
-                    var_s3 = (((var_v0_4 >> 0x10) ^ 0x2F) == 0) ? 0x35U : 0x37U;
-                }
+        case 108:
+            if (f->current == FRAMES(f) - f->speed) {
+                Frame *p = f->partner;
+
+                next = (p->count < f->count) ? 109 : 110;
+                f->partner = 0;
+                break;
             }
+            if (f->controls & 7)
+                f->count++;
+            break;
+        case 107:
+            if (f->current == 27.0f) {
+                Frame *p = f->partner;
+
+                if (f->count < p->count)
+                    next = 110;
+                f->partner = 0;
+            }
+            /* fall through */
+        case 103: case 105:
+            if (f->controls & 7)
+                f->count++;
             break;
         }
-        var_v0 = 0;
-        if (var_s3 != 0x1FF) {
-            goto block_199;
-        }
+        if (next == 511)
+            return 0;
+    }
+    if (change) {
+        f->next_motion = next;
+        f->end = (FRAMES(f) < blend) ? FRAMES(f) : blend;
     } else {
-block_199:
-        if (var_s8 != 0) {
-            temp_v0_6 = M2C_FIELD(temp_s1, void **, 0x30);
-            M2C_FIELD(temp_s1, s16 *, 0x3E) = (s16) var_s3;
-            temp_v0_7 = M2C_FIELD(temp_v0_6, s32 *, 4);
-            if (temp_v0_7 >= 0) {
-                var_f0_3 = (f32) temp_v0_7;
-            } else {
-                var_f0_3 = 2.0f * (f32) ((temp_v0_7 & 1) | ((u32) temp_v0_7 >> 1));
-            }
-            var_f12 = var_f21;
-            if (var_f0_3 < var_f21) {
-                temp_v0_8 = M2C_FIELD(temp_v0_6, s32 *, 4);
-                if (temp_v0_8 >= 0) {
-                    M2C_FIELD(temp_s1, f32 *, 4) = (f32) temp_v0_8;
-                } else {
-                    var_f12 = 2.0f * (f32) ((temp_v0_8 & 1) | ((u32) temp_v0_8 >> 1));
-                    goto block_207;
-                }
-            } else {
-block_207:
-                M2C_FIELD(temp_s1, f32 *, 4) = var_f12;
-            }
-        } else {
-            set_motion((s16) var_s3, temp_s1, var_f21);
-        }
-        var_v0 = 1;
+        set_motion(blend, next, f);
     }
-    return var_v0;
+    return 1;
 }

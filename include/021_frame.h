@@ -26,8 +26,14 @@ typedef struct MotionEntry {
     unsigned char pad0a[6];
 } MotionEntry;
 
+/* 64-bit view of an entry's flag words (normal_action's mask == value tests read it with ld). */
+typedef union MotionBits {
+    MotionEntry e;
+    unsigned long bits;
+} MotionBits;
+
 /* Ride link of a mounted unit (fields used here). */
-typedef struct RideHorse {
+typedef struct RideMount {
     unsigned char pad0[16];
     float dx;                    /* 0x10 */
     unsigned char pad14[4];
@@ -38,11 +44,11 @@ typedef struct RideHorse {
     float angle;                 /* 0x90 */
     unsigned char pad94[1292];
     float head_angle;            /* 0x5a0 */
-} RideHorse;
+} RideMount;
 struct Frame;
 typedef struct RideInfo {
     unsigned char pad0[12];
-    RideHorse *horse;            /* 0x0c */
+    RideMount *horse;            /* 0x0c */
     unsigned char pad10[8];
     struct Frame *body;          /* 0x18 */
     unsigned char pad1c[0x21d8 - 0x1c];
@@ -77,11 +83,13 @@ typedef struct Frame {
     float angle;                 /* 0x044 */
     unsigned char pad48[8];
     float x, y, z, w;            /* 0x050 */
-    unsigned char pad60[240];
+    unsigned char pad60[0x70];
+    float matrix[2][4][4];       /* 0x0d0: local matrices, double-buffered by *(int *)0x70003ffc */
     float pivot_x, pivot_y, pivot_z, pivot_w; /* 0x150 */
     float prev[4];               /* 0x160 */
     float normal[4];             /* 0x170 */
-    unsigned char pad180[8];
+    float base_y;                /* 0x180 */
+    unsigned char pad184[4];
     float ground_y;              /* 0x188 */
     unsigned char pad18c[2];
     signed char kind;            /* 0x18e */
@@ -93,11 +101,21 @@ typedef struct Frame {
     FrameInput input;            /* 0x198 */
     unsigned char pad1a0[12];
     void *ground;                /* 0x1ac */
-    unsigned char pad1b0[12];
+    unsigned char pad1b0[2];
+    short hold;                  /* 0x1b2 */
+    short count;                 /* 0x1b4 */
+    short charge;                /* 0x1b6 */
+    unsigned char pad1b8[4];
     float input_direction;       /* 0x1bc */
     float wait;                  /* 0x1c0 */
     float distance;              /* 0x1c4 */
     float target_direction;      /* 0x1c8 */
+    struct Frame *partner;       /* 0x1cc */
+    int view_time;               /* 0x1d0 */
+    float view_angle;            /* 0x1d4 */
+    unsigned char pad1d8[8];
+    int view_count;              /* 0x1e0 */
+    float view_base;             /* 0x1e4 */
 } Frame;
 
 typedef struct FrameUnit {
@@ -107,7 +125,7 @@ typedef struct FrameUnit {
 
 extern int gGameMode;
 extern void bow_action(Frame *frame);
-extern void normal_action(FrameUnit *unit);
+extern int normal_action(FrameUnit *unit);
 extern void run_frame(Frame *frame);
 extern void set_motion_effect(FrameUnit *unit);
 extern void msSeOffId(int, int);
@@ -116,7 +134,8 @@ extern void check_status(FrameUnit *unit);
 extern int attack_action(FrameUnit *unit);
 extern int CheckOfViewEmergency(void);
 extern void revise_angle(Frame *frame);
-extern void set_motion(int motion, Frame *frame, float blend);
+/* Callers load $f12 (blend) before a0 (normal_action) and pass the motion without extension. */
+extern void set_motion(float blend, int motion, Frame *frame);
 extern void set_interpolate_motion(MotionSet *set, RideInfo *ride, int, int, int);
 extern void check_move(Frame *frame);
 extern float fmodf(float, float);
