@@ -51,12 +51,15 @@ typedef struct MotEveData {
         int pad34[5];
         int launched;
     } catapult[7];
-    unsigned char pad604[244];
+    unsigned char pad604[208];
+    int name_stage;                   /* 0x6d4 */
+    unsigned char pad6d8[32];
     void *common_data[5];             /* 0x6f8 */
     void *stage_data[12];             /* 0x70c */
     void *common_file[23];            /* 0x73c */
     void *stage_file[12];             /* 0x798 */
-    unsigned char pad7c8[8];
+    struct EventNameFile { int count; int offset[196]; int name[1]; } *name_file;  /* 0x7c8 */
+    unsigned char pad7cc[4];
     void *common_work;                /* 0x7d0 */
     int plcon_id[2];                  /* 0x7d4 */
     int plcon_on[2];                  /* 0x7dc */
