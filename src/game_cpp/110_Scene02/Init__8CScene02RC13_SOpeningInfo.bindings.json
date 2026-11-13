@@ -1,1 +1,1 @@
-{"sections": {".lit4": {"section": ".lit4", "offset": 6176}, ".rodata": {"section": ".rodata", "offset": 55184}}, "symbols": {"Trace__FPCce": {"symbol": "Trace__FPCce", "address": "0x2d5420"}}}
+{"sections": {".lit4": {"section": ".lit4", "offset": 6176}, ".rodata": {"section": ".rodata", "offset": 55184}}, "symbols": {"Trace__FPCce": {"symbol": "Trace__FPCce", "address": "0x2d5420"}, "_nHitCnt": {"symbol": "_nHitCnt", "address": "0x3bcf08"}, "_nPairPatern": {"symbol": "_nPairPatern", "address": "0x3bcf0c"}}}
