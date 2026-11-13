@@ -17,7 +17,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 5,
- "blocker": "fieldObj cell .uline offset folded into lo16 (orig lw 28(base)); blocks+idx addu operand order; one sched tie",
- "note": "wave5/g2b: original never folds the FieldCell field offset into %lo(fieldObj) in any 036 function (lw 28(base)); &fieldObj[cz][cx] in a local fixes that but reassociates (cx*32+sym)+cz*512 (20); (&a[i][j])->uline 7; profile matrix worse"
+ "score": 3,
+ "blocker": "blocks+idx addu operand order (orig blocks first) and one sched tie (OuterProduct a1 move vs swc1)",
+ "note": "wave5/g2b: original never folds the FieldCell field offset into %lo(fieldObj) in any 036 function (lw 28(base)); &fieldObj[cz][cx] in a local fixes that but reassociates (cx*32+sym)+cz*512 (20); (&a[i][j])->uline 7; profile matrix worse | 5->3: (&fieldObj[0][0] + cx + cz * 16)->uline keeps .uline out of %lo and the cx*32+cz*512 order"
 }
