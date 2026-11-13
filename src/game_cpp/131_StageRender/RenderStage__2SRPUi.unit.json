@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 428,
+ "score": 212,
  "note": "wave6/big7f: clean rewrite as C with mangled names (same DMA/vtable helpers as RenderObject). Remaining: packet pointer register (t0 in the original), loop shape of the no-light objects, camera floats."
 }

@@ -38,12 +38,14 @@ static __inline__ u_int sr_bits(float f) { return *(u_int *)&f; }
 
 u_int *RenderStage__2SRPUi(u_int *p)
 {
+    SRObject **arr;
     SRObject *obj;
+    float a, b;
     int i;
 
     if (g_nStageID == -1 || !g_bVisible)
         return p;
-    if (_10CBaseScene$m_stageArray[2]->visible) {
+    if ((arr = _10CBaseScene$m_stageArray)[2]->visible) {
         p[0] = 0x50000000;
         p[1] = (u_int)NoLightEngine;
         p += 2;
@@ -51,37 +53,39 @@ u_int *RenderStage__2SRPUi(u_int *p)
         *p++ = 0;
         p = DisableAlphaBlend__2PUPUi(p);
         for (i = 2; i < 6; i++) {
-            obj = _10CBaseScene$m_stageArray[i];
-            SR_OBJECT(p, obj, 0x11000000)
-            p = SR_CALL(obj, 2, p);
+            SRObject *o = arr[i];
+            SR_OBJECT(p, o, 0x11000000)
+            p = SR_CALL(o, 2, p);
         }
     }
     p = SetupFogColor__2PUPUiUcUcUc(p, g_fogColor[0], g_fogColor[1], g_fogColor[2]);
     p[0] = 0x50000001;
     p[1] = (u_int)FixEngine;
     p += 2;
+    a = _13CSceneManager$m_pCamera->a;
+    b = _13CSceneManager$m_pCamera->b;
     *p++ = 0x10000000;
     *p++ = 0x6c010013;
     *p++ = 0;
     *p++ = 0;
-    *p++ = sr_bits(_13CSceneManager$m_pCamera->a);
-    *p++ = sr_bits(_13CSceneManager$m_pCamera->b);
-    obj = _10CBaseScene$m_stageArray[0];
+    *p++ = *(u_int *)&a;
+    *p++ = *(u_int *)&b;
+    obj = arr[0];
     SR_OBJECT(p, obj, 0)
     p = DisableAlphaBlend__2PUPUi(p);
     p = SR_CALL(obj, 2, p);
     p = EnableAlphaBlend__2PUPUi(p);
     p = SR_CALL(obj, 3, p);
-    obj = _10CBaseScene$m_stageArray[1];
+    obj = arr[1];
     if (obj->visible) {
-        if (!obj->chunked) {
+        if (obj->chunked) {
+            p = AddChunkNormalPacket__2CSPUiP12CFixModelObj(p, obj);
+        } else {
             SR_OBJECT(p, obj, 0)
             p = DisableAlphaBlend__2PUPUi(p);
             p = SR_CALL(obj, 2, p);
             p = EnableAlphaBlend__2PUPUi(p);
             p = SR_CALL(obj, 3, p);
-        } else {
-            p = AddChunkNormalPacket__2CSPUiP12CFixModelObj(p, obj);
         }
     }
     return p;
