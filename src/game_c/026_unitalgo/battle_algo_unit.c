@@ -17,7 +17,7 @@ static __inline__ float WrappedAbs(float angle){
  else if(angle<=-3.1415927410125732f)wrapped=angle+6.2831854820251465f;else wrapped=angle;
  return sdk_abs(wrapped);
 }
-static __inline__ int IsSpecial(Unit*u){int r=0;if(u->special&&u->weapon==6)r=1;return r;}
+static __inline__ int IsSpecial(Unit*u){int r=1;if(!u->special||u->weapon!=6)r=0;return r;}
 static __inline__ void MoveToward(Unit*u,Vec*target){
  float angle;
  if(get_direction(&angle,&u->position,target))angle=0.0f;
@@ -66,7 +66,8 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
   shift_move_90_same_dir(u);return;
  }
  if(u->range==3){
-  int special=IsSpecial(u);int allow;U flags;
+  int special=1;int allow;U flags;
+  if(!u->special||u->weapon!=6)special=0;
   move_to_target_org(u,&target->position,target->moveMode);
   if((u->special&&u->weapon==6))u->control|=0x14000;
   flags=*target->motionFlags;allow=1;
@@ -98,7 +99,7 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
   }else battle_algo_unit_range1(group,u,target);
  }else{
   int timer=u->timer-8;int special;
-  u->control|=0x14000;u->timer=timer<0?0:timer;special=IsSpecial(u);
+  u->control|=0x14000;u->timer=timer<0?0:timer;special=1;if(!u->special||u->weapon!=6)special=0;
   if(u->motionId<128){
    u->flags|=0x80;shift_move_90_same_dir(u);
    if(!u->timer){
