@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2be208"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 1869,
+ "note": "wave6/big7: legacy E284 draft imported with volatile gScreenX/gScreenY/gResV_div (route B); same size, whole-function schedule differs (first block interleaves packet setup with the pulse/offset math)"
+}
