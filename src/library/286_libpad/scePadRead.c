@@ -3,10 +3,13 @@
 int scePadRead(int port, int slot, unsigned char *rdata)
 {
     struct PadArea *p = PAD_AREA(port, slot);
-    struct PadArea *q;
+    int off;
+    int *len;
 
     sceSifWriteBackDCache(p, 256);
-    q = PAD_CUR(p);
-    memcpy(rdata, q->data, q->length);
-    return q->length;
+    off = (p[0].frame < p[1].frame) << 7;
+    len = &p->length;
+    len = (int *)((unsigned char *)len + off);
+    memcpy(rdata, ((struct PadArea *)(off + (unsigned int)p))->data, *len);
+    return *len;
 }
