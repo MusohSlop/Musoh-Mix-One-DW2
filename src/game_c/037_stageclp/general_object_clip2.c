@@ -67,7 +67,7 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
             continue;
         }
         stage_bbox_vec(object->lo, object->hi);
-        type = stage_bbox_type(stage_bbox_clip1(), stage_bbox_clip2(), attr);
+        type = stage_bbox_type_or(stage_bbox_clip1(), stage_bbox_clip2(), attr);
         if (type) {
             object->attr = attr | type;
             STAGE_PUSH_LINK(object, mode + 3)
