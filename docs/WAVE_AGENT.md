@@ -71,6 +71,17 @@ Your assignment is in `wave/assignment.json` of your worktree.
   around div.s (BowLockOn).
 - (wave 5) volatile route A2: objects read by a registered callback (gClearColor, gbCrtOnFlag) — see PROCESS.md.
 
+- (wave 5) Boolean helpers whose result jump.c rewrites as `r=0; if(c) r=1` (then sched1 moves it): write the int inline
+  with explicit control flow, e.g. 047 OptionAbort `if (g_bSoftReset) abort = 1; else if (!abort) goto z; return 1; z: return 0;`.
+- (wave 5) Re-read a struct field at each use instead of caching it in a local when the original shows repeated loads
+  (CSE copies); re-form `&array[n*K]` per access via a macro. Angle wraps: a statement macro with a fresh block-local
+  float reproduces the extra `mov.s` an inline function coalesces away (034_horse WRAP_ANGLE).
+- (wave 5) GS register words: build them from separate fields with SCE_GS_SET_* (separate constant a/q) to get the original
+  OR tree. Declare callees void when the binary shows no use of v0.
+- (wave 5) Rejected forms (FAKEMATCH): assigning an integer offset to a pointer variable and then adding the base to the same
+  variable (result_refrection). Per-TU prototypes that differ from another TU's are accepted only with call-site evidence
+  (argument evaluation order / extension) in that TU (034_horse set_motion).
+
 ## Where to write
 - Sources: `src/<group>/<tu>/<name>.c` (or `.cpp`), group = `game_c` / `game_cpp` / `library`, `<tu>` as in tu_map (e.g. `004_view.c` becomes directory `004_view`).
 - Per-TU shared header: `include/<tu>.h` (e.g. `include/004_view.h`) for structs/externs of that file. Only the owner of that TU edits it.
