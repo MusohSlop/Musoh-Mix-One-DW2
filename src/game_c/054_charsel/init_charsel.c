@@ -1,8 +1,5 @@
 /* init_charsel: build the character select work area (packets, sprites, fog layers).
-   wave6/big5d first draft (m2c + init_stagesel layout).
-   BLOCKER: the VU0 store at 0x295ffc is `lqc2 vf1 ; mfc1 t1 ; qmtc2 t1,vf2 ; vftoi0 vf2,vf2 ; vnop x3 ;
-   vmtir vi1,vf2x ; viadd vi1,vi0,vi1 ; vnop x2 ; vsqi vf1,(vi1++)`, which ee_vu0_store_vumem (vnop x3 in place
-   of viadd + vnop x2) does not model; ee_vu0_store_vumem stands in for it here. */
+   wave6/big5d first draft (m2c + init_stagesel layout). */
 #include "ee_macros.h"
 #include "054_charsel.h"
 typedef unsigned long long u64;
@@ -56,7 +53,7 @@ void init_charsel(void)
     InitSelectCharaModels();
     memset(col, 0, 16);
     col[2] = 255.0f;
-    ee_vu0_store_vumem(col, 1054.0f);
+    ee_vu0_store_vumem_viadd(col, 1054.0f);
     for (f = 0; f < 2; f++) {
         g_set_DefMenuEnv(CB(f * 0x90 + 0x30));
         g_make_moji_vifgt(CB(f * 0x510 + 0x150), 2, 0x10, 0x14, "CHARACTER", 9, 0x51);

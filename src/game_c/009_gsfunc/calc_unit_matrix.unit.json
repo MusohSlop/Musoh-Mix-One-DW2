@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 593,
- "blocker": "macro: position transform lqc2 vf1..vf4,0..48(m); lqc2 vf8,48(n); vmulax/vmadday/vmaddaz/vmaddw vf12 (vf1..vf4); vnop x3; sqc2 vf12 is not in ee_macros.h (ee_vu0_apply_matrix stands in). Also: f20-f22 constant hoisting, velocity clamp layout, loop-4 coords temps, pt pointer hoisted into s6"
+ "score": 577,
+ "blocker": "f20-f22 constant hoisting (orig hoists 2PI/0.5/20.0 into f22/f21/f20, frame 240), velocity clamp layout, loop-4 coords temps, pt pointer hoisted into s6; ee_vu0_apply_matrix_trans bytes match"
 }

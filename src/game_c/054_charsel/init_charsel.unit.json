@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 590,
- "blocker": "macro: VU0 store at 0x295ffc uses viadd vi1,vi0,vi1 ; vnop x2 where ee_vu0_store_vumem has vnop x3 (stand-in used). Also: fog/col pointers kept in s-regs, gour-loop d givs"
+ "score": 586,
+ "blocker": "col address kept in s4 (ours spills to stack), cs_init_data pointer layout, fog/col pointers in s-regs, gour-loop d givs; ee_vu0_store_vumem_viadd bytes match"
 }
