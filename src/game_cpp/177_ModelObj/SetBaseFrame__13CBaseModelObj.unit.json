@@ -1,1 +1,24 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721-divnop", "--assembler-version", "2.9-ee-991111a", "--language", "c++", "--flag=-fno-exceptions"], "check": ["--relocate"], "bindings": null, "functions": ["0x2f5fb0"], "tier": "exact", "state": "nonmatching", "score": 96, "blocker": "typed rewrite (178_ModelObj.h layouts; raw m2c draft scored 93 at size +24, this one is size -4): original reloads self->model at the loop head every iteration, ours carries it across the back edge; s2/s3 swap"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2f5fb0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 46,
+ "blocker": "inline accessors reload model per iteration and per-loop counters fixed regalloc; remaining: original first loop is not loop-aligned (no .p2align nop at its head; second loop is) and its translate copy interleaves the latch model load (f1/f0 alternation)"
+}
