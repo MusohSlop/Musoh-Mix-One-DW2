@@ -1,0 +1,280 @@
+#include "030_gobcon.h"
+#include "ee_macros.h"
+
+typedef struct __attribute__((aligned(16))) { float x, y, z, w; } GVector;
+typedef struct { GVector m[4]; } GMatrix;
+
+typedef struct {
+    short no;                   /* 0x00 */
+    short sno;                  /* 0x02 -1: no Sobject number */
+    short sid;                  /* 0x04 */
+    short pobj;                 /* 0x06 */
+    short pno;                  /* 0x08 -1: no Pobject number */
+    short id;                   /* 0x0a */
+    unsigned short flags;       /* 0x0c */
+    unsigned char pad0e;
+    unsigned char b0f, b10, b11, type, sub, b14, b15, b16, b17;  /* 0x0f */
+    float pos[3];               /* 0x18 */
+    float rot[3];               /* 0x24 */
+    float v30[3];               /* 0x30 */
+    float v3c[3];               /* 0x3c */
+    float min[3];               /* 0x48 */
+    float max[3];               /* 0x54 */
+} GobjRecord;                   /* 0x60 */
+
+typedef struct {
+    struct Gobject *prev, *next;
+    int pobj;                   /* 0x08 */
+    unsigned short id;          /* 0x0c */
+    short no;                   /* 0x0e */
+    unsigned char b0f, b10, b16, b17;   /* 0x10 */
+    unsigned char pad14[4];
+    unsigned char type, sub, b15, b11;  /* 0x18 */
+    unsigned int attr;          /* 0x1c */
+    GVector pos;                /* 0x20 */
+    GVector rot;                /* 0x30 */
+    GVector min, max;           /* 0x40 */
+    GMatrix matrix;             /* 0x60 */
+} GobjBody;
+
+typedef struct {
+    struct Pobject *prev, *next;
+    unsigned short id;          /* 0x08 */
+    unsigned short no;          /* 0x0a */
+    unsigned char gx, gz;       /* 0x0c */
+    short zero;                 /* 0x0e */
+    GVector pos;                /* 0x10 */
+    GVector rot;                /* 0x20 */
+    GVector min, max;           /* 0x30 */
+    GMatrix matrix;             /* 0x50 */
+} PobjBody;
+
+typedef struct {
+    struct Sobject *prev, *next;
+    short sno;                  /* 0x08 */
+    short sid;                  /* 0x0a */
+    short zero;                 /* 0x0c */
+    short no;                   /* 0x0e */
+    GVector pos;                /* 0x10 */
+    GVector min, max;           /* 0x20 */
+} SobjBody;
+
+typedef struct { int sector, sectors, pad[2]; } GobjFile;
+
+extern GobjFile gobjFile[];
+extern unsigned char *pGobjHeap, *pGobjHeapHead;
+extern int fragBoxNum, fragPotNum, fragRockNum;
+extern void *pFragBoxHead, *pFragPotHead, *pFragRockHead;
+extern void *sec_read(int, int);
+extern void *malloc(unsigned int);
+extern void free(void *);
+extern GobjBody *NewGobject(int, int, int);
+extern PobjBody *NewPobject(int, int, int);
+extern SobjBody *NewSobject(int, int, int);
+extern int SetBoundingBox(GobjBody *, GVector *, GVector *);
+extern void SetPobjAddr(void);
+extern void *SetfragmentData(int, int);
+extern unsigned int fptoui(float);
+extern void sceVu0RotMatrix(GMatrix *, GMatrix *, GVector *);
+extern void sceVu0TransMatrix(GMatrix *, GMatrix *, GVector *);
+
+void OpenGobjectFile(int stage)
+{
+    GMatrix m;
+    GVector v[4];
+    unsigned char *data;
+    GobjRecord *rec;
+    GobjBody *g;
+    PobjBody *pb;
+    SobjBody *sb;
+    int size, count, i;
+    int pno, sno, box, pot, rock;
+    short no, snum, sid, pnum, id;
+    int pobj;
+    unsigned short flags;
+    int b0f, b10, b11, type, b15;
+    unsigned char sub, b14, b16, b17;
+    unsigned int attr;
+    int bit2, bit9;
+
+    pno = 0;
+    sno = 0;
+    box = 0;
+    pot = 0;
+    data = sec_read(gobjFile[stage].sector, 1);
+    rock = 0;
+    size = ((int *)data)[1];
+    free(data);
+    pGobjHeapHead = malloc(size);
+    if (pGobjHeapHead == 0)
+        return;
+    pGobjHeap = pGobjHeapHead;
+    data = sec_read(gobjFile[stage].sector, gobjFile[stage].sectors);
+    count = ((int *)data)[3];
+    rec = (GobjRecord *)(data + 16);
+    for (i = 0; i < count; i++) {
+        pobj = rec->pobj;
+        pnum = rec->pno;
+        flags = rec->flags;
+        no = rec->no;
+        snum = rec->sno;
+        sid = rec->sid;
+        id = rec->id;
+        b0f = rec->b0f;
+        b10 = rec->b10;
+        b11 = rec->b11;
+        type = rec->type;
+        sub = rec->sub;
+        b14 = rec->b14;
+        b16 = rec->b16;
+        b15 = rec->b15;
+        b17 = rec->b17;
+        if (pnum == -1 && snum == -1) {
+            if (!(flags & 1)) {
+                g = NewGobject(id & 0xffff, pnum, flags);
+                g->no = no;
+                g->pos.x = rec->pos[0];
+                g->pos.y = rec->pos[1];
+                g->pos.z = rec->pos[2];
+                g->pos.w = 1.0f;
+                g->rot.x = rec->rot[0];
+                g->rot.y = rec->rot[1];
+                g->rot.z = rec->rot[2];
+                g->rot.w = 1.0f;
+                v[0].x = rec->v30[0];
+                v[0].y = rec->v30[1];
+                v[0].z = rec->v30[2];
+                v[0].w = 1.0f;
+                v[1].x = rec->v3c[0];
+                v[1].y = rec->v3c[1];
+                v[1].z = rec->v3c[2];
+                v[1].w = 1.0f;
+                v[2].x = rec->min[0];
+                v[2].y = rec->min[1];
+                v[2].z = rec->min[2];
+                v[2].w = 1.0f;
+                v[3].x = rec->max[0];
+                v[3].y = rec->max[1];
+                v[3].z = rec->max[2];
+                v[3].w = 1.0f;
+                attr = (flags & 2) ? 0 : 0x1000;
+                bit2 = (flags >> 2) & 1;
+                if (bit2)
+                    attr |= 0x4000;
+                bit9 = (flags >> 9) & 1;
+                if (bit9)
+                    attr |= 0x8000;
+                if (!(flags & 8))
+                    attr |= 0x2000;
+                attr |= (b14 & 1) << 4;
+                attr |= (b14 & 0xfe) << 6;
+                g->attr = attr;
+                if (flags & 0x10)
+                    attr |= 0x10000;
+                g->attr = attr;
+                if (type == 3)
+                    g->attr = attr | 0x20000;
+                ee_unit_matrix(&m);
+                sceVu0RotMatrix(&m, &m, &g->rot);
+                sceVu0TransMatrix(&g->matrix, &m, &g->pos);
+                SetBoundingBox(g, &v[2], &v[3]);
+                g->pobj = pobj;
+                g->b11 = b11;
+                g->b15 = b15;
+                g->sub = sub;
+                g->type = type;
+                if (bit2 | bit9)
+                    g->b15 = 0;
+                g->b0f = b0f;
+                g->b10 = b10;
+                g->b16 = b16;
+                g->b17 = b17;
+                if (type == 4) {
+                    switch (sub) {
+                    case 0:
+                        box = 1;
+                        fragBoxNum++;
+                        break;
+                    case 1:
+                        pot = 1;
+                        fragPotNum++;
+                        break;
+                    case 2:
+                        rock = 1;
+                        fragRockNum++;
+                        break;
+                    }
+                    g->b11 = 100;
+                    g->attr |= 0x20000;
+                }
+                if (type == 2 && sub < 2)
+                    g->attr |= 0x400000;
+            }
+        } else if (snum == -1) {
+            pb = NewPobject(pno++ & 0xffff, pnum, flags);
+            pb->no = pnum;
+            pb->pos.x = rec->pos[0];
+            pb->pos.y = rec->pos[1];
+            pb->pos.z = rec->pos[2];
+            pb->pos.w = 1.0f;
+            pb->rot.x = rec->rot[0];
+            pb->rot.y = rec->rot[1];
+            pb->rot.z = rec->rot[2];
+            pb->rot.w = 1.0f;
+            v[0].x = rec->v30[0];
+            v[0].y = rec->v30[1];
+            v[0].z = rec->v30[2];
+            v[0].w = 1.0f;
+            v[1].x = rec->v3c[0];
+            v[1].y = rec->v3c[1];
+            v[1].z = rec->v3c[2];
+            v[1].w = 1.0f;
+            v[2].x = rec->min[0];
+            v[2].y = rec->min[1];
+            v[2].z = rec->min[2];
+            v[2].w = 1.0f;
+            pb->zero = 0;
+            v[3].x = rec->max[0];
+            v[3].y = rec->max[1];
+            v[3].z = rec->max[2];
+            v[3].w = 1.0f;
+            ee_unit_matrix(&m);
+            sceVu0RotMatrix(&m, &m, &pb->rot);
+            sceVu0TransMatrix(&pb->matrix, &m, &pb->pos);
+            ee_copy16(&pb->min, &v[2]);
+            ee_copy16(&pb->max, &v[3]);
+            pb->gx = fptoui(ee_div_s(pb->pos.x, 5000.0f));
+            pb->gz = fptoui(ee_div_s(pb->pos.z, 5000.0f));
+        } else {
+            sb = NewSobject(id, pnum, flags);
+            sb->no = sno;
+            sno += sno < 31;
+            sb->sno = snum;
+            sb->sid = sid;
+            sb->zero = 0;
+            sb->pos.x = rec->pos[0];
+            sb->pos.y = rec->pos[1];
+            sb->pos.z = rec->pos[2];
+            sb->pos.w = 1.0f;
+            v[2].x = rec->min[0];
+            v[2].y = rec->min[1];
+            v[2].z = rec->min[2];
+            v[2].w = 1.0f;
+            v[3].x = rec->max[0];
+            v[3].y = rec->max[1];
+            v[3].z = rec->max[2];
+            v[3].w = 1.0f;
+            ee_copy16(&sb->min, &v[2]);
+            ee_copy16(&sb->max, &v[3]);
+        }
+        rec++;
+    }
+    free(data);
+    SetPobjAddr();
+    if (box)
+        pFragBoxHead = SetfragmentData(fragBoxNum, 0);
+    if (pot)
+        pFragPotHead = SetfragmentData(fragPotNum, 1);
+    if (rock)
+        pFragRockHead = SetfragmentData(fragRockNum, 2);
+}
