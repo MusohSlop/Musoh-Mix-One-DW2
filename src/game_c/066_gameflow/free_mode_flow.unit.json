@@ -15,7 +15,6 @@
   "0x2b6c40"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 6,
- "blocker": "difficulty copied a2->a1 for the call after sched1 puts the arg copy before the byte store (orig loads straight into a1)"
+ "state": "exact",
+ "score": 0
 }
