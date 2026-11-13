@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 73,
- "note": "wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap)."
+ "note": "wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap). | wave6/big7c: index-form Clear loop gives identical code (73); card-> for all Mc2Data. accesses 298. Left: s3/s4 swap (const 3 vs card) and a0/v0/v1 rotation of the Clear loop counter/pointers."
 }
