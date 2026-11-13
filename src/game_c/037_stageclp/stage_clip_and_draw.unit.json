@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/037_stageclp/stage_clip_and_draw.bindings.json",
+ "functions": [
+  "0x2529e0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 91,
+ "note": "wave6/big7b first draft (990721 + ee_div_s in the inlined calc_wview_clip_corner). Corner/bounds/scale blocks (EE_VU0_XZ_BOUNDS5, EE_VU0_SCALE_CLAMP_FTOI0) byte-identical. Remaining: gResV load scheduled before PROJECTION/sp+128 (asm div model), callee-saved pressure: original keeps a loop copy of &Draw_cell (s0) and rematerialises hi(GsWCMATRIX2), ours keeps it in s8"
+}

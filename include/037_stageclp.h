@@ -123,6 +123,45 @@ static __inline__ void stage_push_link_zw(void *object, int type, int scissor, f
     }
 }
 
+/* Inline copy of the exact init_stglink_pointer: empty draw lists, matrices into VF1..VF8. */
+static __inline__ void stage_init_link(void)
+{
+    NowDtLink = (StageLink *)0x70000000;
+    StLink = 0;
+    StSciLink = 0;
+    BsStLink = 0;
+    BsSciLink = 0;
+    ee_vu0_load_wc_matrices(GsWCMATRIX1, GsWCMATRIX2);
+}
+
+/* Inline copy of the exact calc_wview_clip_corner (inlined into stage_clip_and_draw; the
+   out-of-line copy is emitted after it, as for the other inline helpers of this file).
+   Written for the 990721 units: the division goes through ee_div_s. */
+static __inline__ void stage_calc_wview_clip_corner(VuMatrix out)
+{
+    VuVector corner;
+    VuMatrix m;
+    float half = GetViewFov() * 0.5f;
+    float z = Far_plus + 5000.0f;
+    float x = z * tanf(half);
+    float y = ee_div_s(z, PROJECTION) * (gResV + 2);
+
+    ee_unit_matrix(m);
+    corner[0] = x;
+    corner[1] = y;
+    corner[2] = z;
+    corner[3] = 1.0f;
+    ee_copy16(m[0], corner);
+    m[0][0] = -x;
+    m[0][1] = 0.0f;
+    ee_copy16(m[1], corner);
+    m[1][1] = 0.0f;
+    ee_copy16(m[2], corner);
+    m[2][0] = -x;
+    ee_copy16(m[3], corner);
+    sceVu0MulMatrix(out, GsVWMATRIX, m);
+}
+
 /* Inline copies of the exact vu0_getBoundingBoxVec / vu0_clip4boundingBox4WCMATRIX1/2
    (inlined into fix_object_clip2 and general_object_clip2). */
 static __inline__ void stage_bbox_vec(void *lo, void *hi)
