@@ -10,25 +10,20 @@ int attack_action(FrameUnit *unit)
     Frame *f = &unit->frame;
     int flags = f->entry->flags;
     int buffered;
-    float limit, speed, cur;
+    float limit;
     int done;
     int i;
     Animation *a;
 
     buffered = LIFE(unit) >= LIFE_MAX(unit) && (flags & 0x400000);
-    if (f->motion >= 128) {
+    if (f->motion >= 128)
         limit = (float)f->animation->window;
-        speed = f->speed;
-    } else if (flags & 4) {
-        speed = f->speed;
-        limit = f->current + speed;
-    } else {
+    else if (flags & 4)
+        limit = f->current + f->speed;
+    else
         limit = f->current;
-        speed = f->speed;
-    }
-    cur = f->current;
     done = 0;
-    if (cur < limit || buffered) {
+    if (f->current < limit || buffered) {
         a = &f->animations[63];
         for (i = 63; i >= 0; i--, a--) {
             if (a->flags & 0x80)
@@ -54,7 +49,7 @@ int attack_action(FrameUnit *unit)
             if ((a->flags & 8) && a->cond >= 0) {
                 if (!buffered)
                     continue;
-                limit = cur + speed;
+                limit = f->current + f->speed;
                 LIFE(unit) -= 100;
                 break;
             }
@@ -88,7 +83,7 @@ int attack_action(FrameUnit *unit)
             if (f->motion < 128)
                 break;
         }
-        if (i >= 0 && cur < limit && ((a->flags & 9) || f->next_motion == 511)) {
+        if (i >= 0 && f->current < limit && ((a->flags & 9) || f->next_motion == 511)) {
             f->next_motion = i + 128;
             if ((float)f->motion_set->frames < limit)
                 f->end = (float)f->motion_set->frames;
@@ -107,7 +102,7 @@ int attack_action(FrameUnit *unit)
             }
         }
     }
-    if (f->end == cur + speed && f->next_motion != 511
+    if (f->end == f->current + f->speed && f->next_motion != 511
         && (f->animations[f->next_motion - 128].flags & 0x2000) && !(f->input.half[0] & 2)) {
         f->next_motion = 511;
         f->end = (float)f->motion_set->frames;
