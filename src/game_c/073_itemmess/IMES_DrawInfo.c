@@ -100,7 +100,7 @@ void IMES_DrawInfo(void)
    iv0[0]=tex->u;iv0[1]=tex->v;
    iv1[0]=iv0[0]+tex->w;iv1[1]=iv0[1]+tex->h;
    qd->u0=(unsigned short)iv0[0]<<4;qd->v0=(unsigned short)iv0[1]<<4;qd->u1=(unsigned short)iv1[0]<<4;qd->v1=(unsigned short)iv1[1]<<4;
-   qd->tex0=(u64)(iv0[0]*16)|((u64)(iv1[1]-1)<<34)|(((iv1[0]-1)<<14)|10)|((u64)iv0[1]<<24);
+   qd->tex0=((u64)iv0[0]<<4)|((u64)(iv1[1]-1)<<34)|(((u64)(iv1[0]-1)<<14)|10)|((u64)iv0[1]<<24);
    qd->z0=iv0[2];
    qd->rgbaq=((u64)col[j/2]<<24)|0x100808080ULL;
   }
