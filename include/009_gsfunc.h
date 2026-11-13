@@ -6,7 +6,7 @@ typedef struct GsCoord {
     float translation[4];       /* 0x10 */
     char pad20[32];             /* 0x20 */
     float matrix[4][4];         /* 0x40 */
-    char pad80[8];              /* 0x80 */
+    float (*workm[2])[4];       /* 0x80: world matrix per frame buffer */
     struct GsCoord *parent;     /* 0x88 */
     unsigned char dirty;        /* 0x8c */
     char tail[3];
