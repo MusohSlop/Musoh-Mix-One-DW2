@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1085,
- "blocker": "first unit from legacy D481 (1224/1344 B): body incomplete/shape differs (size -120); 948 with non-volatile screen globals, which the file's route-B volatile forbids"
+ "score": 1004,
+ "blocker": "first unit from legacy D481 (1224/1344 B): body incomplete/shape differs (size -120); 948 with non-volatile screen globals, which the file's route-B volatile forbids",
+ "note": "; wave6/big2b: sprite-2 helper and percent after it, tex base local 1085->1004"
 }
