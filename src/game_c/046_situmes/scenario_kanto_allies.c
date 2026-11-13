@@ -10,9 +10,10 @@ void scenario_kanto_allies(void)
         algo_buff.flag[3] = 1;
         group = &group_info[0][15];
         situ_push_message(85, 0, 0, group->x, group->z);
-        other = group - 14;
-        situ_push_message(86, 0, 0, other->x, other->z);
-        situ_push_message(87, 0, 0, other[1].x, other[1].z);
+        group -= 14;
+        situ_push_message(86, 0, 0, group->x, group->z);
+        group++;
+        situ_push_message(87, 0, 0, group->x, group->z);
     }
     if (!algo_buff.flag[4]) {
         group = &group_info[1][2];
