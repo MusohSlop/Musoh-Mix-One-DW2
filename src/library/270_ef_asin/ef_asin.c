@@ -14,7 +14,6 @@
  */
 
 #include "newlib_math.h"
-#include "ee_macros.h"
 
 static const float 
 one =  1.0000000000e+00, /* 0x3F800000 */
@@ -44,17 +43,16 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
 		/* asin(1)=+-pi/2 with inexact */
 	    return x*pio2_hi+x*pio2_lo;	
 	} else if(ix> 0x3f800000) {	/* |x|>= 1 */
-	    return ee_div_s(x-x,x-x);		/* asin(|x|>1) is NaN */   
+	    return (x-x)/(x-x);		/* asin(|x|>1) is NaN */   
 	} else if (ix<0x3f000000) {	/* |x|<0.5 */
 	    if(ix<0x32000000) {		/* if |x| < 2**-27 */
 		if(huge+x>one) return x;/* return x with inexact if x!=0*/
-          } else {
+	    } else 
 		t = x*x;
 		p = t*(pS0+t*(pS1+t*(pS2+t*(pS3+t*(pS4+t*pS5)))));
 		q = one+t*(qS1+t*(qS2+t*(qS3+t*qS4)));
-		w = ee_div_s(p,q);
+		w = p/q;
 		return x+x*w;
-          }
 	}
 	/* 1> |x|>= 0.5 */
 	w = one-fabsf(x);
@@ -63,15 +61,15 @@ qS4 =  7.7038154006e-02; /* 0x3d9dc62e */
 	q = one+t*(qS1+t*(qS2+t*(qS3+t*qS4)));
 	s = __ieee754_sqrtf(t);
 	if(ix>=0x3F79999A) { 	/* if |x| > 0.975 */
-	    w = ee_div_s(p,q);
+	    w = p/q;
 	    t = pio2_hi-((float)2.0*(s+s*w)-pio2_lo);
 	} else {
 	    __int32_t iw;
 	    w  = s;
 	    GET_FLOAT_WORD(iw,w);
 	    SET_FLOAT_WORD(w,iw&0xfffff000);
-	    c  = ee_div_s(t-w*w,s+w);
-	    r  = ee_div_s(p,q);
+	    c  = (t-w*w)/(s+w);
+	    r  = p/q;
 	    p  = (float)2.0*s*r-(pio2_lo-(float)2.0*c);
 	    q  = pio4_hi-(float)2.0*w;
 	    t  = pio4_hi-(p-q);
