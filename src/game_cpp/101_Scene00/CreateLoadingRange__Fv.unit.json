@@ -18,7 +18,6 @@
   "0x2cfeb8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 76,
- "blocker": "loop.c promotes g_nLoadRangeNum into a register across the inner loop (store sunk to exit); orig keeps the memory increment and reloads it"
+ "state": "exact",
+ "score": 0
 }
