@@ -54,11 +54,13 @@ void scenario_kanto_allies(void)
                         found = 1;
                 }
                 if (maindata.time >= algo_buff.time + 7200 && found) {
+                    other = &group_info[1][0];
                     algo_buff.time = maindata.time;
                     algo_buff.flag[6] = 1;
                     situ_push_message(273, 0, 0, 47500.0f, 17500.0f);
                     if (!algo_buff.flag[7]) {
-                        situ_push_message(90, 0, 0, group_info[1][6].x, group_info[1][6].z);
+                        other += 6;
+                        situ_push_message(90, 0, 0, other->x, other->z);
                         algo_buff.flag[7] = 1;
                     }
                 }
