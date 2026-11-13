@@ -1,0 +1,32 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/305_dp-bit/dp-bit.bindings.json",
+ "functions": [
+  "0x319100",
+  "0x3190c8",
+  "0x318e88",
+  "0x319130",
+  "0x318898",
+  "0x3188f0",
+  "0x318f90",
+  "0x3185c0",
+  "0x319028",
+  "0x318ed8",
+  "0x318d70",
+  "0x318490",
+  "0x318c10",
+  "0x318660",
+  "0x318958"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}
