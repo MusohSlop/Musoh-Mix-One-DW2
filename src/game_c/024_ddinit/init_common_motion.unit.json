@@ -16,7 +16,6 @@
   "0x22f830"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "regalloc: a0/a1 swap for flag constant vs count load"
+ "state": "exact",
+ "score": 0
 }
