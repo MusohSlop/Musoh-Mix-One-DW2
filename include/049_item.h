@@ -62,7 +62,7 @@ extern void sceVif1PkAddCode(void *, int);
 extern void sceVif1PkOpenDirectCode(void *, int);
 extern void sceVif1PkAddDirectDataN(void *, void *, int);
 extern void sceVif1PkCloseDirectCode(void *);
-extern void sceVif1PkTerminate(void *);
+extern unsigned int *sceVif1PkTerminate(void *);
 
 
 typedef struct ItemPickerUnit {
