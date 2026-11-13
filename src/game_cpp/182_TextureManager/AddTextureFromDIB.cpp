@@ -8,9 +8,10 @@ struct Header{short zero,hasPalette,format,zero2,width,height,imageSize,paletteS
 static inline void CopyPalette(Byte*&dst,RGBA*&src){for(int i=7;i>=0;i--){RGBA*p=src++;dst[0]=p->r;dst[1]=p->g;dst[2]=p->b;dst[3]=p->a;dst+=4;}}
 static inline void SetEnv(U64*env,U64 tex0){env[0]=97;env[1]=20;env[2]=tex0;env[3]=6;env[4]=0;env[5]=52;env[6]=0;env[7]=54;}
 static inline void SetSize(Header*h,int width,int height){h->width=width;h->height=height;}
+static inline short TexBufWidth(int w){return w>64?w/64:1;}
 extern "C" int AddTextureFromDIB__15CTextureManagerPCc(Manager*s,const char*name){
  CWinDib dib;if(!dib.Read(name))return 0;
- short tbw=dib.width>64?dib.width/64:1;
+ short tbw=TexBufWidth(dib.width);
  short tw=0;
  while(tw<11){if((dib.width>>tw)==2){tw++;break;}tw++;}if(tw>=11)return 0;
  short th=0;while(th<11){if((dib.height>>th)==2){th++;break;}th++;}if(th>=11)return 0;

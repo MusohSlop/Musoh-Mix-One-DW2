@@ -1,402 +1,322 @@
-/* Draft imported from legacy /tmp/claude-0/-home-user-HWDE-decomp/c508ecbf-d377-5b40-9ebe-3b4f4d7fde18/scratchpad/md_MKNJ_DrawName.c (wave 2, n5c). */
-/* m2c --valid-syntax draft (wave 2, n5c): mechanical first draft, field accesses still raw offsets. */
-typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
-typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64;
-typedef float f32; typedef double f64;
-typedef int s128 __attribute__((mode(TI))); typedef unsigned int u128 __attribute__((mode(TI)));
-#define NULL ((void *)0)
-/*
- * This header contains macros emitted by m2c in "valid syntax" mode,
- * which can be enabled by passing `--valid-syntax` on the command line.
- *
- * In this mode, unhandled types and expressions are emitted as macros so
- * that the output is compilable without human intervention.
- */
+/* mainknj.c: MKNJ_DrawName. Rewritten from the asm (wave 6, big3d); replaces the m2c draft. */
+#include "ee_macros.h"
+#include "072_mainknj.h"
 
-#ifndef M2C_MACROS_H
-#define M2C_MACROS_H
+typedef union MknjIVec {
+    int i[4];
+    u16 h[8];
+} MknjIVec;
 
-/* Unknown types */
-typedef s32 M2C_UNK;
-typedef s8  M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
+/* GIF packed vertex: RGBAQ, UV, XYZ2 (24 bytes). */
+typedef struct MknjVtx {
+    u64 rgbaq;
+    u16 u, v;
+    u32 pad_uv;
+    u16 x, y;
+    u32 z;
+} MknjVtx;
 
-/* Unknown field access, like `*(type_ptr) &expr->unk_offset` */
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
+typedef struct MknjXyz {
+    u16 x, y;
+    u32 z;
+} MknjXyz;
 
-/* Bitwise (reinterpret) cast */
-#define M2C_BITWISE(type, expr) ((type)(expr))
+/* Name plate: CLAMP_1 + a gouraud strip of 4 vertices (256 bytes). */
+typedef struct MknjNameSpr {
+    u64 head[4];
+    u64 clamp;                  /* 0x20 */
+    u64 regs[15];
+    MknjVtx v[4];               /* 0xa0 */
+} MknjNameSpr;
 
-/* Unaligned reads */
-#define M2C_LWL(expr) (expr)
-#define M2C_FIRST3BYTES(expr) (expr)
-#define M2C_UNALIGNED32(expr) (expr)
+/* Icon sprite (208 bytes). */
+typedef struct MknjIcon {
+    u64 head[18];
+    u64 tex0;                   /* 0x90 */
+    u64 pad98;
+    u64 rgbaq;                  /* 0xa0 */
+    u64 uv0;
+    MknjXyz xyz0;               /* 0xb0 */
+    u64 uv1;
+    MknjXyz xyz1;               /* 0xc0 */
+    u64 padc8;
+} MknjIcon;
 
-/* Unhandled instructions */
-#define M2C_ERROR(desc) (0)
-#define M2C_TRAP_IF(cond) (0)
-#define M2C_BREAK() (0)
-#define M2C_SYNC() (0)
-#define M2C_DCACHE_CLEAN(addr) (0)
-#define M2C_DCACHE_INVALIDATE(addr) (0)
-#define M2C_DCACHE_CLEAN_INVALIDATE(addr) (0)
-#define M2C_DCACHE_BLOCK_SETZERO(addr) (0)
-#define M2C_DCACHE_BLOCK_SETZERO_LOCKED(addr) (0)
-#define M2C_ICACHE_INVALIDATE(addr) (0)
-#define M2C_PREFETCH(addr) (0)
-#define M2C_PREFETCH_STORE(addr) (0)
+typedef struct MknjNamePacket {
+    u64 tag[2];
+    MknjNameSpr name;           /* 0x10 */
+    MknjIcon icon[4];           /* 0x110 */
+} MknjNamePacket;
 
-#define GLUE_F64(a, b) (0.0)
-#define MULT_HI(a, b) (0)
-#define MULTU_HI(a, b) (0)
-#define DMULT_HI(a, b) (0)
-#define DMULTU_HI(a, b) (0)
-#define CLZ(x) (0)
-#define REVERSE_BITS(x) (0)
-#define ROTATE_RIGHT(x, shift) (0)
-#define ARM_RRX(x, carry) (0)
-#define BSWAP32(x) (0)
-#define BSWAP16(x) (0)
-#define BSWAP16X2(x) (0)
+typedef struct MknjCharInfo {
+    u8 pad0[12];
+    short icon0;                /* 0x0c */
+    short pad0e;
+    short icon1;                /* 0x10 */
+    u8 pad12[3];
+    u8 color;                   /* 0x15 */
+    u8 pad16[15];
+    u8 kind;                    /* 0x25 */
+} MknjCharInfo;
 
-/* Carry/overflow bits from partially-implemented instructions */
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
+typedef struct MknjModel {
+    u8 pad0[1584];
+    u8 sub[128];                /* 0x630 */
+    float (*world[2])[4];       /* 0x6b0 */
+} MknjModel;
 
-/* Memcpy patterns */
-#define M2C_MEMCPY_ALIGNED memcpy
-#define M2C_MEMCPY_UNALIGNED memcpy
-#define M2C_STRUCT_COPY memcpy
+typedef struct MknjChar {
+    u8 pad0[8];
+    MknjCharInfo *info;         /* 0x08 */
+    MknjModel *model;           /* 0x0c */
+    u8 pad10[22];
+    signed char active;         /* 0x26 */
+    u8 pad27[5];
+    short timer;                /* 0x2c */
+    u8 pad2e[8626];
+} MknjChar;
 
-/* Sh2 control register loads/stores */
-#define M2C_LOAD_SR() (0)
-#define M2C_LOAD_GBR() (0)
-#define M2C_LOAD_VBR() (0)
-#define M2C_STORE_SR(a)
-#define M2C_STORE_GBR(a)
-#define M2C_STORE_VBR(a)
+typedef struct MknjFog {
+    u8 prefix[16];
+    float base, scale;
+} MknjFog;
 
-#define M2C_CMP_STR(a, b) (0)
-#define M2C_TAS_B(a) (0)
+extern int gGameMode;
+extern struct { u8 pad[0x3e30]; MknjCharInfo *player; } maindata;
+extern MknjChar *gDData;
+extern u64 sprt_tex0;
+extern int MKNJ_NameDisp;
+extern volatile int gResV_div;
+extern MknjNamePacket MKNJ_NamePkt[2][28];
+extern float MKNJ_NamePoint[4];
+extern float GsWSMATRIX[4][4];
+extern float GSPRM_ClipMinv[4], GSPRM_ClipMaxv[4];
+extern MknjFog Fog_inf;
+extern u8 gVif1Packet[2][32];
 
-#endif
+extern void GetViewRot(float *);
+extern void sceVu0TransMatrix(float (*)[4], float (*)[4], float *);
+extern void sceVu0MulMatrix(float (*)[4], float (*)[4], float (*)[4]);
+extern int sceVu0ClipAll(float *, float *, float (*)[4], float *, int);
+extern void sceVu0ApplyMatrix(float *, float (*)[4], float *);
+extern void sceVu0ScaleVector(float *, float *, float);
+extern void sceVu0FTOI4Vector(int *, float *);
+extern void sceVif1PkRef(void *, void *, int, int, int, int);
 
-extern M2C_UNK Fog_inf;
-extern M2C_UNK GSPRM_ClipMaxv;
-extern M2C_UNK GSPRM_ClipMinv;
-extern M2C_UNK GsWSMATRIX;
-extern M2C_UNK MKNJ_NameColor;
-extern s32 MKNJ_NameDisp;
-extern M2C_UNK MKNJ_NamePkt;
-extern M2C_UNK MKNJ_NamePoint;
-extern M2C_UNK MKNJ_Tex;
-extern s32 gDData;
-extern s32 gGameMode;
-extern s32 gResV_div;
-extern M2C_UNK gVif1Packet;
-extern void *gulClutData;
-extern M2C_UNK maindata;
-extern s64 sprt_tex0;
+#define MKNJ_DBUF (*(int *)0x70003ffc)
 
-void MKNJ_DrawName(void) {
-    s8 sp[0x400];
-    M2C_UNK64 sp2C[8];
-    M2C_UNK64 sp28[8];
-    M2C_UNK64 sp24[8];
-    M2C_UNK32 sp8;
-    f32 spC;
-    f32 sp10;
-    f32 sp14;
-    f32 sp18;
-    f32 sp1C;
-    s32 sp20;
-    s32 sp30;
-    s32 sp34;
-    s32 sp40;
-    s32 sp44;
-    s32 sp50;
-    s32 sp54;
-    M2C_UNK sp60;
-    M2C_UNK spA0;
-    M2C_UNK spE0;
-    s64 sp120;
-    s64 sp128;
-    M2C_UNK sp130;
-    f32 sp138;
-    f32 sp13C;
-    s32 sp140;
-    M2C_UNK *sp144;
-    M2C_UNK *var_a5;
-    M2C_UNK *var_v0;
-    f32 temp_f1;
-    f32 temp_f20;
-    s16 temp_a0_4;
-    s16 temp_a3_3;
-    s16 temp_v0_5;
-    s16 temp_v1_3;
-    s16 temp_v1_4;
-    s32 temp_a0;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
-    s32 temp_a1_4;
-    s32 temp_a3;
-    s32 temp_a3_2;
-    s32 temp_a6;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
-    s32 var_s0;
-    s32 var_s6;
-    s32 var_t5;
-    s32 var_v1;
-    s64 temp_a4;
-    s64 temp_a5;
-    u32 temp_v0_2;
-    u8 temp_a1;
-    u8 temp_v1;
-    void *temp_a1_2;
-    void *temp_a1_3;
-    void *temp_a6_2;
-    void *temp_a6_3;
-    void *temp_a6_4;
-    void *temp_a6_5;
-    void *temp_s2;
-    void *temp_s3;
-    void *temp_s4;
-    void *temp_s5;
-    void *temp_t4;
-    void *temp_v0;
-    void *temp_v1_2;
-    void *var_v0_2;
+void MKNJ_DrawName(void)
+{
+    float rot[4] __attribute__((aligned(16)));
+    float pos[4] __attribute__((aligned(16)));
+    int iv[4];
+    MknjIVec p0, p1, p2;
+    float rotm[4][4] __attribute__((aligned(16)));
+    float local[4][4] __attribute__((aligned(16)));
+    float screen[4][4] __attribute__((aligned(16)));
+    u64 tex0[2];
+    float v[4] __attribute__((aligned(16)));
+    int player;
+    float (*lm)[4];
+    int i;
 
-    if (!(gGameMode & 0x802)) {
-        sp140 = (s32) M2C_FIELD(M2C_FIELD(&maindata, void **, 0x3E30), u8 *, 0x25);
-        GetViewRot(&sp10);
-        spC = 1.0f;
-        sp8 = 0;
-        M2C_ERROR(/* unknown instruction: vsub.xyzw $vf4xyzw, $vf0xyzw, $vf0xyzw */);
-        M2C_ERROR(/* unknown instruction: vadd.w $vf4w, $vf4w, $vf0w */);
-        M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf5xyzw, $vf4xyzw */);
-        M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf6xyzw, $vf5xyzw */);
-        M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf7xyzw, $vf6xyzw */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf4, 0x30($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf5, 0x20($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf6, 0x10($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf7, ($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf16, ($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf17, 0x10($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf18, 0x20($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf19, 0x30($v0) */);
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x80 */);
-        M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf16, ($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf17, 0x10($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf18, 0x20($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf19, 0x30($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf16, ($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf17, 0x10($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf18, 0x20($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf19, 0x30($v0) */);
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x60 */);
-        M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf16, ($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf17, 0x10($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf18, 0x20($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf19, 0x30($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf16, ($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf17, 0x10($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf18, 0x20($v0) */);
-        M2C_ERROR(/* unknown instruction: lqc2 $vf19, 0x30($v0) */);
-        M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: vcallms 0x70 */);
-        M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf16, ($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf17, 0x10($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf18, 0x20($v0) */);
-        M2C_ERROR(/* unknown instruction: sqc2 $vf19, 0x30($v0) */);
-        sp144 = &spA0;
-        var_s6 = 0;
-        temp_a0 = sprt_tex0 & ((((0xFFF8001F << 0x10) | 0xFFFF) << 0x10) | 0xFFFF);
-        sp120 = temp_a0 | (((u64) M2C_FIELD(gulClutData, u64 *, 0x1020) >> 6) << 0x25);
-        sp128 = temp_a0 | (((u64) M2C_FIELD(gulClutData, u64 *, 0x1040) >> 6) << 0x25);
-        do {
-            temp_a3 = *(s32 *)0x70003FFC;
-            var_s0 = var_s6 + 1;
-            temp_s2 = gDData + (var_s6 * 0x21E0);
-            temp_s5 = (temp_a3 * 0x78C0) + ((var_s6 * 0x450) + &MKNJ_NamePkt);
-            if ((M2C_FIELD(temp_s2, s8 *, 0x26) != 0) && ((temp_s3 = M2C_FIELD(temp_s2, void **, 8), temp_v1 = M2C_FIELD(temp_s3, u8 *, 0x25), var_v0 = (M2C_UNK *)0x450000, (temp_v1 != sp140)) || (var_v0 = &MKNJ_Tex, (M2C_FIELD(temp_s3, u8 *, 0x15) != 0)))) {
-                temp_a0_2 = M2C_FIELD(temp_s2, s32 *, 0xC);
-                temp_s4 = (temp_v1 * 4) + var_v0;
-                var_s0 = var_s6 + 1;
-                if ((temp_a0_2 != 0) && ((temp_a0_2 + 0x630) != 0)) {
-                    temp_v0 = M2C_FIELD((temp_a0_2 + (temp_a3 * 4)), void **, 0x6B0);
-                    temp_v1_2 = temp_v0 + 0x30;
-                    if ((temp_v0 != NULL) && (temp_v1_2 != NULL)) {
-                        sp10 = M2C_FIELD(temp_v0, f32 *, 0x30);
-                        sp14 = M2C_FIELD(temp_v1_2, f32 *, 4) - 40.0f;
-                        sp1C = 1.0f;
-                        sp18 = M2C_FIELD(temp_v1_2, f32 *, 8);
-                        sceVu0TransMatrix(sp144, &sp60, &sp10, temp_a3, &MKNJ_NamePkt);
-                        sceVu0MulMatrix(&spE0, &GsWSMATRIX, sp144);
-                        if (sceVu0ClipAll(&GSPRM_ClipMinv, &GSPRM_ClipMaxv, &GsWSMATRIX, &sp10, 1) == 0) {
-                            sceVu0ApplyMatrix(&sp130, &spE0, &MKNJ_NamePoint);
-                            temp_f20 = 1.0f / sp13C;
-                            sceVu0ScaleVector(&sp130, &sp130, temp_f20);
-                            temp_f1 = M2C_FIELD(&Fog_inf, f32 *, 0x10) + (M2C_FIELD(&Fog_inf, f32 *, 0x14) * temp_f20);
-                            sp13C = temp_f1;
-                            if (temp_f1 > 255.0f) {
-                                M2C_FIELD(&sp130, f32 *, 0xC) = 255.0f;
-                            } else if (temp_f1 < 0.0f) {
-                                sp13C = 0.0f;
-                            }
-                            sp13C *= 0.0625f;
-                            sp138 *= 0.0625f;
-                            sceVu0FTOI4Vector(&sp20, &sp130);
-                            temp_t4 = temp_s5 + 0x10;
-                            temp_a1 = M2C_FIELD(temp_s3, u8 *, 0x25);
-                            temp_v0_2 = sp2C + 1;
-                            var_t5 = (s32) (temp_v0_2 + (temp_v0_2 >> 0x1F)) >> 1;
-                            if (temp_a1 < 0xC8U) {
-                                if (MKNJ_NameDisp == 0) {
-                                    if ((temp_a1 == 0x7F) || (temp_v1_3 = M2C_FIELD(temp_s2, s16 *, 0x2C), ((temp_v1_3 < 0xB5) == 0))) {
-                                        goto block_18;
-                                    }
-                                    if (temp_v1_3 >= 0x95) {
-                                        temp_v0_3 = (0xB4 - temp_v1_3) * var_t5;
-                                        var_t5 = (s32) ((temp_v0_3 > -1) ? temp_v0_3 : (temp_v0_3 + 0x1F)) >> 5;
-                                    }
-                                    goto block_21;
-                                }
-block_21:
-                                temp_a6 = (((-1 << 0x10) | 0xFF) << 0x10) | 0xFFFF;
-                                sp30 = sp20;
-                                temp_a5 = (s64) var_t5 << 0x18;
-                                sp44 = sp24;
-                                sp40 = sp20 + (M2C_FIELD(temp_s4, u8 *, 1) * 0x18 * 0x10);
-                                M2C_FIELD(temp_t4, u16 *, 0xE0) = (u16) sp30;
-                                M2C_FIELD(temp_t4, u16 *, 0xFA) = (u16) sp44;
-                                M2C_FIELD(temp_t4, s32 *, 0xFC) = sp28;
-                                M2C_FIELD(temp_t4, u16 *, 0xB0) = (u16) sp30;
-                                M2C_FIELD(temp_t4, s32 *, 0xB4) = sp28;
-                                M2C_FIELD(temp_t4, s32 *, 0xCC) = sp28;
-                                M2C_FIELD(temp_t4, u16 *, 0xE2) = (u16) sp44;
-                                M2C_FIELD(temp_t4, s32 *, 0xE4) = sp28;
-                                M2C_FIELD(temp_t4, u16 *, 0xF8) = (u16) sp40;
-                                M2C_FIELD(temp_t4, u16 *, 0xC8) = (u16) sp40;
-                                sp34 = sp24 - (0x180 / (s32) gResV_div);
-                                M2C_FIELD(temp_t4, u16 *, 0xCA) = (u16) sp34;
-                                M2C_FIELD(temp_t4, u16 *, 0xB2) = (u16) sp34;
-                                temp_a3_2 = ((u16) M2C_FIELD(temp_s4, u16 *, 2) % 42U) * 0x18;
-                                temp_a0_3 = ((u16) M2C_FIELD(temp_s4, u16 *, 2) / 42U) * 0x18;
-                                sp30 = temp_a3_2;
-                                temp_v0_4 = (M2C_FIELD(temp_s4, u8 *, 1) * 0x18) + temp_a3_2;
-                                sp40 = temp_v0_4;
-                                temp_a3_3 = (u16) sp30 * 0x10;
-                                M2C_FIELD(temp_t4, s64 *, 0xB8) = (s64) ((M2C_FIELD(temp_t4, s64 *, 0xB8) & temp_a6) | temp_a5);
-                                temp_v0_5 = (u16) sp40 * 0x10;
-                                M2C_FIELD(temp_t4, s16 *, 0xD8) = temp_a3_3;
-                                M2C_FIELD(temp_t4, s16 *, 0xF0) = temp_v0_5;
-                                M2C_FIELD(temp_t4, s16 *, 0xC0) = temp_v0_5;
-                                M2C_FIELD(temp_t4, s64 *, 0xA0) = (s64) ((M2C_FIELD(temp_t4, s64 *, 0xA0) & temp_a6) | temp_a5);
-                                M2C_FIELD(temp_t4, s16 *, 0xA8) = temp_a3_3;
-                                sp34 = temp_a0_3;
-                                sp44 = temp_a0_3 + 0x18;
-                                temp_v1_4 = (u16) sp34 * 0x10;
-                                temp_a0_4 = (u16) sp44 * 0x10;
-                                M2C_FIELD(temp_t4, s16 *, 0xC2) = temp_v1_4;
-                                M2C_FIELD(temp_t4, s16 *, 0xF2) = temp_a0_4;
-                                M2C_FIELD(temp_t4, s16 *, 0xAA) = temp_v1_4;
-                                M2C_FIELD(temp_t4, s16 *, 0xDA) = temp_a0_4;
-                                M2C_FIELD(temp_t4, s64 *, 0x20) = (s64) (((s64) temp_a3_2 * 0x10) | ((temp_a0_3 + 0x17) << 0x22) | (((temp_v0_4 - 1) << 0xE) | 0xA) | ((s64) sp34 << 0x18));
-                                temp_a1_2 = (M2C_FIELD(temp_s3, u8 *, 0x15) << 6) + (&MKNJ_NameColor + 0x20);
-                                M2C_FIELD(temp_t4, s64 *, 0xD0) = (s64) (M2C_FIELD(temp_a1_2, s32 *, 0) | (0x8000 << 0x11) | (((s64) M2C_FIELD(temp_a1_2, s32 *, 8) << 0x10) | ((s64) M2C_FIELD(temp_a1_2, s32 *, 4) << 8)) | temp_a5);
-                                temp_a1_3 = (M2C_FIELD(temp_s3, u8 *, 0x15) << 6) + (&MKNJ_NameColor + 0x30);
-                                M2C_FIELD(temp_t4, s64 *, 0xE8) = (s64) (M2C_FIELD(temp_a1_3, s32 *, 0) | (0x8000 << 0x11) | (((s64) M2C_FIELD(temp_a1_3, s32 *, 8) << 0x10) | ((s64) M2C_FIELD(temp_a1_3, s32 *, 4) << 8)) | temp_a5);
-                            } else {
-block_18:
-                                M2C_FIELD(temp_t4, s32 *, 0xFC) = 0;
-                                M2C_FIELD(temp_t4, s32 *, 0xB4) = 0;
-                                M2C_FIELD(temp_t4, s32 *, 0xCC) = 0;
-                                M2C_FIELD(temp_t4, s32 *, 0xE4) = 0;
-                                M2C_FIELD(temp_t4, u16 *, 0xB0) = 0U;
-                                M2C_FIELD(temp_t4, u16 *, 0xB2) = 0U;
-                                M2C_FIELD(temp_t4, u16 *, 0xC8) = 0U;
-                                M2C_FIELD(temp_t4, u16 *, 0xCA) = 0U;
-                                M2C_FIELD(temp_t4, u16 *, 0xE0) = 0U;
-                                M2C_FIELD(temp_t4, u16 *, 0xE2) = 0U;
-                                M2C_FIELD(temp_t4, u16 *, 0xF8) = 0U;
-                                M2C_FIELD(temp_t4, u16 *, 0xFA) = 0U;
-                            }
-                            var_s0 = var_s6 + 1;
-                            if ((MKNJ_NameDisp == 0) || (((u8) M2C_FIELD(temp_s3, u8 *, 0x25) >= 0xC8U) && (M2C_FIELD(temp_s3, u8 *, 0x15) == 0))) {
-                                var_a5 = (M2C_UNK *)0x330000;
-                                var_v0_2 = temp_s5 + 0x110;
-                                var_v1 = 3;
-                                do {
-                                    M2C_FIELD(var_v0_2, s16 *, 0xB0) = 0;
-                                    var_v1 -= 1;
-                                    M2C_FIELD(var_v0_2, s16 *, 0xB2) = 0;
-                                    M2C_FIELD(var_v0_2, s32 *, 0xB4) = 0;
-                                    M2C_FIELD(var_v0_2, s16 *, 0xC0) = 0;
-                                    M2C_FIELD(var_v0_2, s16 *, 0xC2) = 0;
-                                    M2C_FIELD(var_v0_2, s32 *, 0xC4) = 0;
-                                    var_v0_2 += 0xD0;
-                                } while (var_v1 >= 0);
-                            } else {
-                                sp30 = sp20;
-                                temp_a4 = ((s64) var_t5 << 0x18) | ((((1 << 0x10) | 0x80) << 0x10) | 0x8080);
-                                temp_a6_2 = temp_s5 + 0x110;
-                                var_s0 = var_s6 + 1;
-                                var_a5 = &gVif1Packet;
-                                sp40 = sp20 + (M2C_FIELD(temp_s3, s16 *, 0xC) * 4);
-                                sp34 = sp24;
-                                sp50 = sp20 + (M2C_FIELD(temp_s3, s16 *, 0x10) * 4);
-                                M2C_FIELD(temp_a6_2, s16 *, 0xB0) = (s16) ((u16) sp30 - 0x40);
-                                M2C_FIELD(temp_a6_2, u16 *, 0xB2) = (u16) sp34;
-                                temp_a1_4 = sp24 + (0x60 / (s32) gResV_div);
-                                sp54 = temp_a1_4;
-                                sp44 = temp_a1_4;
-                                M2C_FIELD(temp_a6_2, s32 *, 0xB4) = sp28;
-                                M2C_FIELD(temp_a6_2, u16 *, 0xC0) = (u16) sp30;
-                                M2C_FIELD(temp_a6_2, s32 *, 0xC4) = sp28;
-                                M2C_FIELD(temp_a6_2, u16 *, 0xC2) = (u16) sp44;
-                                M2C_FIELD(temp_a6_2, s64 *, 0xA0) = temp_a4;
-                                temp_a6_3 = temp_s5 + 0x1E0;
-                                M2C_FIELD(temp_a6_3, u16 *, 0xB0) = (u16) sp50;
-                                M2C_FIELD(temp_a6_3, s32 *, 0xB4) = sp28;
-                                M2C_FIELD(temp_a6_3, u16 *, 0xB2) = (u16) sp34;
-                                M2C_FIELD(temp_a6_3, s16 *, 0xC0) = (s16) ((u16) sp50 + 0x40);
-                                M2C_FIELD(temp_a6_3, s32 *, 0xC4) = sp28;
-                                M2C_FIELD(temp_a6_3, u16 *, 0xC2) = (u16) sp54;
-                                M2C_FIELD(temp_a6_3, s64 *, 0xA0) = temp_a4;
-                                temp_a6_4 = temp_s5 + 0x2B0;
-                                M2C_FIELD(temp_a6_4, u16 *, 0xB0) = (u16) sp30;
-                                M2C_FIELD(temp_a6_4, u16 *, 0xB2) = (u16) sp34;
-                                M2C_FIELD(temp_a6_4, s32 *, 0xB4) = sp28;
-                                M2C_FIELD(temp_a6_4, u16 *, 0xC0) = (u16) sp50;
-                                M2C_FIELD(temp_a6_4, s64 *, 0xA0) = temp_a4;
-                                M2C_FIELD(temp_a6_4, s32 *, 0xC4) = sp28;
-                                M2C_FIELD(temp_a6_4, u16 *, 0xC2) = (u16) sp54;
-                                temp_a6_5 = temp_s5 + 0x380;
-                                M2C_FIELD(temp_a6_5, u16 *, 0xB0) = (u16) sp30;
-                                M2C_FIELD(temp_a6_5, s32 *, 0xB4) = sp28;
-                                M2C_FIELD(temp_a6_5, u16 *, 0xB2) = (u16) sp34;
-                                M2C_FIELD(temp_a6_5, u16 *, 0xC0) = (u16) sp40;
-                                M2C_FIELD(temp_a6_5, s32 *, 0xC4) = sp28;
-                                M2C_FIELD(temp_a6_5, u16 *, 0xC2) = (u16) sp44;
-                                M2C_FIELD(temp_a6_5, s64 *, 0xA0) = temp_a4;
-                                M2C_FIELD(temp_a6_5, s64 *, 0x90) = (s64) M2C_FIELD((sp + (M2C_FIELD(temp_s3, u8 *, 0x15) * 8)), s64 *, 0x120);
-                            }
-                            sceVif1PkRef((*(s32 *)0x70003FFC << 5) + var_a5, temp_s5, 0x45, 0, 0, 0);
-                        }
-                    }
-                }
+    if (gGameMode & 0x802)
+        return;
+    player = maindata.player->kind;
+    GetViewRot(pos);
+    {
+        float rx = pos[0], ry = pos[1];
+
+        rot[0] = rx;
+        rot[3] = 1.0f;
+        rot[1] = ry;
+        rot[2] = 0.0f;
+        ee_unit_matrix(rotm);
+        ee_vu0_rot_matrix_z(rotm, rotm, rot[2]);
+        ee_vu0_rot_matrix_x(rotm, rotm, rx);
+        ee_vu0_rot_matrix_y(rotm, rotm, ry);
+    }
+    lm = local;
+    {
+        u64 base = sprt_tex0 & 0xfff8001fffffffffULL;
+
+        tex0[0] = base | ((gulClutData[516] >> 6) << 37);
+        tex0[1] = base | ((gulClutData[520] >> 6) << 37);
+    }
+    for (i = 0; i < 28; i++) {
+        int dbuf = MKNJ_DBUF;
+        MknjChar *cd = &gDData[i];
+        MknjNamePacket *pkt = &MKNJ_NamePkt[dbuf][i];
+        MknjCharInfo *info;
+        MknjTex *tex;
+        MknjModel *model;
+        float (*world)[4];
+        float *trans;
+        float q;
+        MknjNameSpr *ns;
+        unsigned int kind;
+        int alpha, t;
+
+        if (!cd->active)
+            continue;
+        info = cd->info;
+        if (info->kind == player && !info->color)
+            continue;
+        tex = &MKNJ_Tex[info->kind];
+        model = cd->model;
+        if (!model || !model->sub)
+            continue;
+        world = model->world[dbuf];
+        if (!world)
+            continue;
+        trans = world[3];
+        if (!trans)
+            continue;
+        pos[0] = trans[0];
+        pos[1] = trans[1] - 40.0f;
+        pos[3] = 1.0f;
+        pos[2] = trans[2];
+        sceVu0TransMatrix(lm, rotm, pos);
+        sceVu0MulMatrix(screen, GsWSMATRIX, lm);
+        if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, pos, 1))
+            continue;
+        sceVu0ApplyMatrix(v, screen, MKNJ_NamePoint);
+        q = ee_div_s(1.0f, v[3]);
+        sceVu0ScaleVector(v, v, q);
+        v[3] = Fog_inf.base + Fog_inf.scale * q;
+        if (v[3] > 255.0f)
+            v[3] = 255.0f;
+        else if (v[3] < 0.0f)
+            v[3] = 0.0f;
+        v[2] *= 0.0625f;
+        v[3] *= 0.0625f;
+        sceVu0FTOI4Vector(iv, v);
+        ns = &pkt->name;
+        kind = info->kind;
+        alpha = (iv[3] + 1) / 2;
+        if (kind >= 200 || (!MKNJ_NameDisp && (kind == 127 || (t = cd->timer) > 180))) {
+            ns->v[3].z = 0;
+            ns->v[0].z = 0;
+            ns->v[1].z = 0;
+            ns->v[2].z = 0;
+            ns->v[0].x = 0;
+            ns->v[0].y = 0;
+            ns->v[1].x = 0;
+            ns->v[1].y = 0;
+            ns->v[2].x = 0;
+            ns->v[2].y = 0;
+            ns->v[3].y = 0;
+            ns->v[3].x = 0;
+        } else {
+            if (!MKNJ_NameDisp && t > 148)
+                alpha = (180 - t) * alpha / 32;
+            {
+                u64 mask = 0xffffffff00ffffffULL;
+                u64 a;
+                int u0, v0, u1, dy;
+                int *c;
+
+                p0.i[0] = iv[0];
+                a = (u64)alpha << 24;
+                p1.i[1] = iv[1];
+                p1.i[0] = iv[0] + (tex->width * 24 << 4);
+                dy = iv[1] - 384 / gResV_div;
+                u0 = tex->code % 42 * 24;
+                ns->v[2].x = p0.h[0];
+                ns->v[3].y = p1.h[2];
+                ns->v[3].z = iv[2];
+                ns->v[0].x = p0.h[0];
+                ns->v[0].z = iv[2];
+                ns->v[1].z = iv[2];
+                ns->v[2].y = p1.h[2];
+                ns->v[2].z = iv[2];
+                ns->v[3].x = p1.h[0];
+                ns->v[1].x = p1.h[0];
+                p0.i[1] = dy;
+                ns->v[1].y = p0.h[2];
+                ns->v[0].y = p0.h[2];
+                v0 = tex->code / 42 * 24;
+                p0.i[0] = u0;
+                u1 = tex->width * 24 + u0;
+                p1.i[0] = u1;
+                ns->v[1].rgbaq = (ns->v[1].rgbaq & mask) | a;
+                ns->v[2].u = p0.h[0] << 4;
+                ns->v[3].u = p1.h[0] << 4;
+                ns->v[1].u = p1.h[0] << 4;
+                ns->v[0].rgbaq = (ns->v[0].rgbaq & mask) | a;
+                ns->v[0].u = p0.h[0] << 4;
+                p0.i[1] = v0;
+                p1.i[1] = v0 + 24;
+                ns->v[1].v = p0.h[2] << 4;
+                ns->v[3].v = p1.h[2] << 4;
+                ns->v[0].v = p0.h[2] << 4;
+                ns->v[2].v = p1.h[2] << 4;
+                ns->clamp = ((u64)u0 << 4) | ((u64)(v0 + 23) << 34) | (((u64)(u1 - 1) << 14) | 10)
+                    | ((u64)p0.i[1] << 24);
+                c = (int *)&MKNJ_NameColor[info->color].rgba[8];
+                ns->v[2].rgbaq = (u64)c[0] | ((u64)1 << 32) | (((u64)c[2] << 16) | ((u64)c[1] << 8)) | a;
+                c = (int *)&MKNJ_NameColor[info->color].rgba[12];
+                ns->v[3].rgbaq = (u64)c[0] | ((u64)1 << 32) | (((u64)c[2] << 16) | ((u64)c[1] << 8)) | a;
             }
-            var_s6 = var_s0;
-        } while (var_s6 < 0x1C);
+        }
+        if (!MKNJ_NameDisp || (info->kind >= 200 && !info->color)) {
+            MknjIcon *ic = pkt->icon;
+            int j;
+
+            for (j = 3; j >= 0; j--, ic++) {
+                ic->xyz0.x = 0;
+                ic->xyz0.y = 0;
+                ic->xyz0.z = 0;
+                ic->xyz1.x = 0;
+                ic->xyz1.y = 0;
+                ic->xyz1.z = 0;
+            }
+        } else {
+            u64 rgba = ((u64)alpha << 24) | 0x100808080ULL;
+            MknjIcon *ic;
+            int y1;
+
+            p0.i[0] = iv[0];
+            p1.i[0] = iv[0] + info->icon0 * 4;
+            p0.i[1] = iv[1];
+            p2.i[0] = iv[0] + info->icon1 * 4;
+            y1 = iv[1] + 96 / gResV_div;
+            ic = &pkt->icon[0];
+            ic->xyz0.x = p0.h[0] - 64;
+            ic->xyz0.y = p0.h[2];
+            p1.i[1] = y1;
+            p2.i[1] = y1;
+            ic->xyz0.z = iv[2];
+            ic->xyz1.x = p0.h[0];
+            ic->xyz1.z = iv[2];
+            ic->xyz1.y = p1.h[2];
+            ic->rgbaq = rgba;
+            ic = &pkt->icon[1];
+            ic->xyz0.x = p2.h[0];
+            ic->xyz0.z = iv[2];
+            ic->xyz0.y = p0.h[2];
+            ic->xyz1.x = p2.h[0] + 64;
+            ic->xyz1.z = iv[2];
+            ic->xyz1.y = p2.h[2];
+            ic->rgbaq = rgba;
+            ic = &pkt->icon[2];
+            ic->xyz0.x = p0.h[0];
+            ic->xyz0.y = p0.h[2];
+            ic->xyz0.z = iv[2];
+            ic->xyz1.x = p2.h[0];
+            ic->rgbaq = rgba;
+            ic->xyz1.z = iv[2];
+            ic->xyz1.y = p2.h[2];
+            ic = &pkt->icon[3];
+            ic->xyz0.x = p0.h[0];
+            ic->xyz0.z = iv[2];
+            ic->xyz0.y = p0.h[2];
+            ic->xyz1.x = p1.h[0];
+            ic->xyz1.z = iv[2];
+            ic->xyz1.y = p1.h[2];
+            ic->tex0 = tex0[info->color];
+            ic->rgbaq = rgba;
+        }
+        sceVif1PkRef(gVif1Packet[MKNJ_DBUF], pkt, 69, 0, 0, 0);
     }
 }
-

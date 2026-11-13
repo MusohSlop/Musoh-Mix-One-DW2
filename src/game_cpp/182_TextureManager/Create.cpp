@@ -137,8 +137,8 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
 
     s->header = (THeader *)data;
     if (relocate) {
-        for (i = 0; i < s->header->MipNum() + s->header->clutnum; i++)
-            s->header->offset[i] = (int)(data + s->header->offset[i]);
+        for (int r = 0; r < s->header->MipNum() + s->header->clutnum; r++)
+            s->header->offset[r] = (int)(data + s->header->offset[r]);
     }
     for (j = 0; j < 2; j++) {
         if (!CreateEnv(s, &s->env[j]))
