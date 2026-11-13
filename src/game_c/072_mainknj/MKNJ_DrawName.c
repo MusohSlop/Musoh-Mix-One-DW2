@@ -214,7 +214,7 @@ void MKNJ_DrawName(void)
                 u64 mask = 0xffffffff00ffffffULL;
                 u64 a;
                 int u0, v0, u1, dy;
-                MknjColor *c;
+                int *c;
 
                 p0.i[0] = iv[0];
                 a = (u64)alpha << 24;
@@ -253,10 +253,10 @@ void MKNJ_DrawName(void)
                 ns->v[2].v = p1.h[2] << 4;
                 ns->clamp = ((u64)u0 << 4) | ((u64)(v0 + 23) << 34) | (((u64)(u1 - 1) << 14) | 10)
                     | ((u64)p0.i[1] << 24);
-                c = &MKNJ_NameColor[info->color];
-                ns->v[2].rgbaq = (u64)c->rgba[8] | ((u64)1 << 32) | (((u64)c->rgba[10] << 16) | ((u64)c->rgba[9] << 8)) | a;
-                c = &MKNJ_NameColor[info->color];
-                ns->v[3].rgbaq = (u64)c->rgba[12] | ((u64)1 << 32) | (((u64)c->rgba[14] << 16) | ((u64)c->rgba[13] << 8)) | a;
+                c = (int *)&MKNJ_NameColor[info->color].rgba[8];
+                ns->v[2].rgbaq = (u64)c[0] | ((u64)1 << 32) | (((u64)c[2] << 16) | ((u64)c[1] << 8)) | a;
+                c = (int *)&MKNJ_NameColor[info->color].rgba[12];
+                ns->v[3].rgbaq = (u64)c[0] | ((u64)1 << 32) | (((u64)c[2] << 16) | ((u64)c[1] << 8)) | a;
             }
         }
         if (!MKNJ_NameDisp || (info->kind >= 200 && !info->color)) {
