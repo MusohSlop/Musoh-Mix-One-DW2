@@ -16,6 +16,6 @@
  "functions": [
   "0x2c3c50"
  ],
- "score": 1185,
- "blocker": "legacy draft: packet field layout, alpha/branch structure and register use all differ; not iterated"
+ "score": 271,
+ "blocker": "rewrite: scheduling of the bg branch and font range tails"
 }
