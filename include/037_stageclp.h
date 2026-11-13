@@ -20,7 +20,8 @@ typedef struct StageLink {
     void *object;               /* 0x00 */
     int type;                   /* 0x04 */
     struct StageLink *next;     /* 0x08 */
-    int pad[2];
+    float z;                    /* 0x0c */
+    int pad;
 } StageLink;
 
 extern StageLink *NowDtLink;
