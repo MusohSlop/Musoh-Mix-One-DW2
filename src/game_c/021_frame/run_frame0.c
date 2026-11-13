@@ -87,18 +87,16 @@ void run_frame0(Frame *f)
             RideInfo *ride = f->ride;
 
             if (ride->locked == 0) {
-                {
-                    float t = ride->horse->angle - add, r;
+                RideMount *horse = ride->horse;
+                float t, r;
 
-                    WRAP_ANGLE(r, t);
-                    ride->horse->angle = r;
-                }
-                {
-                    float t = ride->horse->head_angle + add, r;
-
-                    WRAP_ANGLE(r, t);
-                    ride->horse->head_angle = r;
-                }
+                t = horse->angle - add;
+                WRAP_ANGLE(r, t);
+                horse->angle = r;
+                horse = ride->horse;
+                t = horse->head_angle + add;
+                WRAP_ANGLE(r, t);
+                horse->head_angle = r;
             }
             if (blend < 0.0f)
                 set_interpolate_motion(f->motion_set, ride, 0, 42, f->entry->flags & 0x4000);
