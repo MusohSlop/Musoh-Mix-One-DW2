@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/370_sifrpc/370_sifrpc.bindings.json",
+ "functions": [
+  "0x327c68"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 14,
+ "blocker": "regalloc: s2/s3 swapped between the reply pointer (rec) and the DMA count; everything else identical"
+}

@@ -2,7 +2,15 @@
 #define DW2_248_EECDVD_H
 /* eecdvd.c (Sony EE libcdvd, RPC client of the IOP cdvdfsv). Profile: -G0 (all data %hi/%lo),
    cc 2.9-ee-990721, as 2.9-ee-991111a (short-loop NOP blocks in the bind-retry delay loops).
-   printf strings are bound per unit to the original .rodata. */
+   printf strings are bound per unit to the original .rodata.
+   wave 5 (LA) notes: (1) the "nopdelay" bind-retry wait (lui 0x10; li -1; addiu -1; 5 nops; bne;
+   addiu) is NOT an asm macro: it is the empty C loop `i = 0x100000; while (i--);` whose 3-insn
+   noreorder body as 991111a pads to 7 insns (same padding as sceSifSetRpcQueue's lw loop); no
+   EE_NOPDELAY primitive exists for that reason. (2) semid delay-slot family (sceCdBreak, ...
+   sceCdTrayReq, cd_callback, ncmd/scmd_prechk): whenever the semid load directly follows a branch
+   whose slot took its `lui` (or follows a call), the original leaves it out of the SignalSema /
+   PollSema jal slot; elsewhere (`lui; jal; lw a0`) it is moved in. A volatile semid reproduces the
+   first case only, so the cause is still open. */
 typedef void (*sceSifEndFunc)(void *);
 typedef struct { void *paddr; unsigned int pid; int tid; unsigned int mode; } sceSifRpcData;
 typedef struct {
@@ -38,7 +46,11 @@ extern int _lbn_prm[];
 extern int _Read_cur_pos[];
 extern sceCdRMode dum_mode;
 
+extern int sceCdCbfunc_number;
 extern int printf(const char *, ...);
+extern int iSignalSema(int);
+extern int WaitSema(int);
+extern void ExitThread(void);
 extern void sceSifInitRpc(unsigned int);
 extern int sceSifBindRpc(sceSifClientData *, unsigned int, unsigned int);
 extern int sceSifCallRpc(sceSifClientData *, unsigned int, unsigned int, void *, int, void *, int, sceSifEndFunc, void *);

@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "0",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/370_sifrpc/370_sifrpc.bindings.json",
+ "functions": [
+  "0x3271e0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 4,
+ "blocker": "pid==1 path: original rematerialises `li v1,1` for the rpc_id value after the second increment; ours reuses v1 (cse)"
+}

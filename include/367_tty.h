@@ -17,7 +17,7 @@ typedef struct {
     unsigned char *rbuf;  /* 0x14 */
     Queue *queue;         /* 0x18 */
 } TtyInfo;
-typedef struct { unsigned short len; unsigned short rsvd; unsigned short proto; unsigned char src; unsigned char dst; } sceDeci2Hdr;
+typedef struct { unsigned short len; unsigned short rsvd; unsigned short proto; char src; char dst; } sceDeci2Hdr;
 typedef struct { sceDeci2Hdr deci2; int ttyp; } TtyHdr;
 
 extern TtyInfo tinfo;
@@ -28,6 +28,8 @@ extern int FlushCache(int);
 extern int sceDeci2Open(unsigned short, void *, void (*)(int, int, TtyInfo *));
 extern int sceDeci2ExRecv(int, void *, unsigned short);
 extern int sceDeci2ExSend(int, void *, unsigned short);
+extern int sceDeci2ReqSend(int, char);
+extern void sceDeci2Poll(int);
 extern Queue *QueueInit(int);
 extern void QueuePeekWriteDone(Queue *);
 extern void QueuePeekReadDone(Queue *);

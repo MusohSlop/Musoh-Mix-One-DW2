@@ -1,0 +1,642 @@
+{
+ "wave": 5,
+ "agent": "LA",
+ "tu_dirs": [
+  "248_eecdvd",
+  "249_libmc",
+  "286_libpad",
+  "364_glue",
+  "365_intr",
+  "367_tty",
+  "368_kprintf",
+  "369_sifcmd",
+  "370_sifrpc",
+  "371_filestub",
+  "372_iopheap",
+  "373_eeloadfile",
+  "374_iopreset"
+ ],
+ "remaining_bytes": 20656,
+ "nonmatching": [
+  {
+   "symbol": "ncmd_prechk",
+   "address": "0x301fd8",
+   "size": 324,
+   "tu": "248_eecdvd.c",
+   "score": 5,
+   "unit": "src/library/248_eecdvd/ncmd_prechk",
+   "blocker": "PollSema(ncmd_semid) delay slot unfilled in original + SDK nopdelay loop shape (needs a 5-nop macro)"
+  },
+  {
+   "symbol": "scmd_prechk",
+   "address": "0x302bb0",
+   "size": 324,
+   "tu": "248_eecdvd.c",
+   "score": 5,
+   "unit": "src/library/248_eecdvd/scmd_prechk",
+   "blocker": "PollSema(scmd_semid) delay slot unfilled in original + SDK nopdelay loop shape (needs a 5-nop macro)"
+  },
+  {
+   "symbol": "_sceSifSendCmd",
+   "address": "0x326ca0",
+   "size": 320,
+   "tu": "369_sifcmd.c",
+   "score": 5,
+   "unit": "src/library/369_sifcmd/_sceSifSendCmd",
+   "blocker": "scheduling: dmat[0].addr store issued before dmat[0].data/h->dsize"
+  },
+  {
+   "symbol": "deci2Putchar",
+   "address": "0x325f10",
+   "size": 176,
+   "tu": "368_kprintf.c",
+   "score": 6,
+   "unit": "src/library/368_kprintf/deci2Putchar",
+   "blocker": "count reload / store order in the newline branch"
+  },
+  {
+   "symbol": "scePadInit2",
+   "address": "0x30d978",
+   "size": 164,
+   "tu": "286_libpad.c",
+   "score": 8,
+   "unit": "src/library/286_libpad/scePadInit2",
+   "blocker": "loop/store scheduling (unchanged from previous wave)"
+  },
+  {
+   "symbol": "QueueInit",
+   "address": "0x3259c8",
+   "size": 36,
+   "tu": "367_tty.c",
+   "score": 8,
+   "unit": "src/library/367_tty/QueueInit",
+   "blocker": "store order vs. return-value move around volatile count"
+  },
+  {
+   "symbol": "kputchar",
+   "address": "0x325ed8",
+   "size": 52,
+   "tu": "368_kprintf.c",
+   "score": 8,
+   "unit": "src/library/368_kprintf/kputchar",
+   "blocker": "TX FIFO store in return delay slot in original (volatile store not moved by ours; plain store scores 10)"
+  },
+  {
+   "symbol": "sceSifSetRpcQueue",
+   "address": "0x327a08",
+   "size": 120,
+   "tu": "370_sifrpc.c",
+   "score": 8,
+   "unit": "src/library/370_sifrpc/sceSifSetRpcQueue",
+   "blocker": "assembler: the original has both 991111a's NOP padding of the noreorder short loop and 2.10-ee-001003-1's ei moved into the jr delay slot; no available assembler does both (2.10 rejects the loop)"
+  },
+  {
+   "symbol": "sceIoctl",
+   "address": "0x328648",
+   "size": 152,
+   "tu": "371_filestub.c",
+   "score": 8,
+   "unit": "src/library/371_filestub/sceIoctl",
+   "blocker": "original frame is 16 bytes larger (unexplained outgoing-args area)"
+  },
+  {
+   "symbol": "sceSifInitIopHeap",
+   "address": "0x3286e0",
+   "size": 144,
+   "tu": "372_iopheap.c",
+   "score": 9,
+   "unit": "src/library/372_iopheap/sceSifInitIopHeap",
+   "blocker": "register choice for the _bind store after the bind loop"
+  },
+  {
+   "symbol": "sceSifIsAliveIop",
+   "address": "0x329030",
+   "size": 40,
+   "tu": "374_iopreset.c",
+   "score": 12,
+   "unit": "src/library/374_iopreset/sceSifIsAliveIop",
+   "blocker": "boolean result form (and/sltu)"
+  },
+  {
+   "symbol": "cmd_sem_init",
+   "address": "0x301b18",
+   "size": 136,
+   "tu": "248_eecdvd.c",
+   "score": 13,
+   "unit": "src/library/248_eecdvd/cmd_sem_init",
+   "blocker": "scheduling: CreateSema result store and c_cb_sem store placement/register"
+  },
+  {
+   "symbol": "sceCdBreak",
+   "address": "0x3030d8",
+   "size": 148,
+   "tu": "248_eecdvd.c",
+   "score": 13,
+   "unit": "src/library/248_eecdvd/sceCdBreak",
+   "blocker": "SignalSema(scmd_semid) delay slots unfilled in original; matches with volatile semids, which breaks sceCdStatus/cdvd_exit"
+  },
+  {
+   "symbol": "sceCdGetDiskType",
+   "address": "0x303170",
+   "size": 148,
+   "tu": "248_eecdvd.c",
+   "score": 13,
+   "unit": "src/library/248_eecdvd/sceCdGetDiskType",
+   "blocker": "same as sceCdBreak (semid delay slots)"
+  },
+  {
+   "symbol": "sceCdGetError",
+   "address": "0x3032c0",
+   "size": 148,
+   "tu": "248_eecdvd.c",
+   "score": 13,
+   "unit": "src/library/248_eecdvd/sceCdGetError",
+   "blocker": "same as sceCdBreak (semid delay slots)"
+  },
+  {
+   "symbol": "VSync2",
+   "address": "0x3252a8",
+   "size": 88,
+   "tu": "364_glue.c",
+   "score": 17,
+   "unit": "src/library/364_glue/VSync2",
+   "blocker": "GS_CSR address folded into lui/offset by ours; original keeps it in v1"
+  },
+  {
+   "symbol": "sceCdSeek",
+   "address": "0x302770",
+   "size": 228,
+   "tu": "248_eecdvd.c",
+   "score": 18,
+   "unit": "src/library/248_eecdvd/sceCdSeek",
+   "blocker": "semid delay-slot family (see sceCdStandby)"
+  },
+  {
+   "symbol": "sceCdStandby",
+   "address": "0x302858",
+   "size": 192,
+   "tu": "248_eecdvd.c",
+   "score": 18,
+   "unit": "src/library/248_eecdvd/sceCdStandby",
+   "blocker": "SignalSema(ncmd_semid) delay slot unfilled + bgezl vs bgez (semid delay-slot family)"
+  },
+  {
+   "symbol": "sceCdStop",
+   "address": "0x302918",
+   "size": 196,
+   "tu": "248_eecdvd.c",
+   "score": 18,
+   "unit": "src/library/248_eecdvd/sceCdStop",
+   "blocker": "semid delay-slot family (see sceCdStandby)"
+  },
+  {
+   "symbol": "sceCdPause",
+   "address": "0x3029e0",
+   "size": 192,
+   "tu": "248_eecdvd.c",
+   "score": 18,
+   "unit": "src/library/248_eecdvd/sceCdPause",
+   "blocker": "semid delay-slot family (see sceCdStandby)"
+  },
+  {
+   "symbol": "_sceRpcGetFPacket",
+   "address": "0x3272a8",
+   "size": 48,
+   "tu": "370_sifrpc.c",
+   "score": 19,
+   "unit": "src/library/370_sifrpc/_sceRpcGetFPacket",
+   "blocker": "regalloc: mfhi result register swapped (v0/v1)"
+  },
+  {
+   "symbol": "sceWrite",
+   "address": "0x3284c8",
+   "size": 380,
+   "tu": "371_filestub.c",
+   "score": 19,
+   "unit": "src/library/371_filestub/sceWrite",
+   "blocker": "s4/s5 swap between the send pointer and the 0x20000000 constant"
+  },
+  {
+   "symbol": "_request_rdata",
+   "address": "0x3273c8",
+   "size": 96,
+   "tu": "370_sifrpc.c",
+   "score": 20,
+   "unit": "src/library/370_sifrpc/_request_rdata",
+   "blocker": "scheduling: both source loads hoisted above stores in original (aliasing of packet field types)"
+  },
+  {
+   "symbol": "VSync",
+   "address": "0x325270",
+   "size": 56,
+   "tu": "364_glue.c",
+   "score": 21,
+   "unit": "src/library/364_glue/VSync",
+   "blocker": "GS_CSR address kept in one register in original (991111 + -fno-gcse gives 4; not the file profile)"
+  },
+  {
+   "symbol": "sceSifCheckStatRpc",
+   "address": "0x3279c8",
+   "size": 60,
+   "tu": "370_sifrpc.c",
+   "score": 24,
+   "unit": "src/library/370_sifrpc/sceSifCheckStatRpc",
+   "blocker": "branch layout (nop-filled bne chain vs ours)"
+  },
+  {
+   "symbol": "scePadRead",
+   "address": "0x30dc68",
+   "size": 136,
+   "tu": "286_libpad.c",
+   "score": 28,
+   "unit": "src/library/286_libpad/scePadRead",
+   "blocker": "frame-select address: original computes &length and data separately (p+40)+off and (off+p)+8"
+  },
+  {
+   "symbol": "_request_bind",
+   "address": "0x3275b0",
+   "size": 176,
+   "tu": "370_sifrpc.c",
+   "score": 60,
+   "unit": "src/library/370_sifrpc/_request_bind",
+   "blocker": "scheduling/aliasing of packet field types around _search_svdata call"
+  },
+  {
+   "symbol": "sceTtyInit",
+   "address": "0x325e18",
+   "size": 188,
+   "tu": "367_tty.c",
+   "score": 68,
+   "unit": "src/library/367_tty/sceTtyInit",
+   "blocker": "original re-reads tinfo.socket after storing it; full volatile tinfo breaks sceTtyRead"
+  },
+  {
+   "symbol": "_lf_bind",
+   "address": "0x328938",
+   "size": 164,
+   "tu": "373_eeloadfile.c",
+   "score": 70,
+   "unit": "src/library/373_eeloadfile/_lf_bind",
+   "blocker": "bind-retry loop layout (block order of the serve test / delay loop)"
+  },
+  {
+   "symbol": "sceMcSetFileInfo",
+   "address": "0x304918",
+   "size": 328,
+   "tu": "249_libmc.c",
+   "score": 82,
+   "unit": "src/library/249_libmc/sceMcSetFileInfo",
+   "blocker": "register allocation around the 64-byte struct copy (original keeps info in a3)"
+  },
+  {
+   "symbol": "sceSifCallRpc",
+   "address": "0x327810",
+   "size": 436,
+   "tu": "370_sifrpc.c",
+   "score": 87,
+   "unit": "src/library/370_sifrpc/sceSifCallRpc",
+   "blocker": "control flow of nowait/sema branches and rmode select"
+  },
+  {
+   "symbol": "_request_call",
+   "address": "0x327780",
+   "size": 140,
+   "tu": "370_sifrpc.c",
+   "score": 89,
+   "unit": "src/library/370_sifrpc/_request_call",
+   "blocker": "scheduling: original keeps strict source order of field copies (alias sets of packet/serve fields)"
+  },
+  {
+   "symbol": "_request_end",
+   "address": "0x327318",
+   "size": 176,
+   "tu": "370_sifrpc.c",
+   "score": 96,
+   "unit": "src/library/370_sifrpc/_request_end",
+   "blocker": "regalloc: request and client share s0 in original; ours keeps request live in s1"
+  },
+  {
+   "symbol": "sceTtyHandler",
+   "address": "0x325a70",
+   "size": 380,
+   "tu": "367_tty.c",
+   "score": 177,
+   "unit": "src/library/367_tty/sceTtyHandler",
+   "blocker": "s0/s1 swap for param/ti and likely-branch delay-slot fills"
+  }
+ ],
+ "todo": [
+  {
+   "symbol": "kprintf",
+   "address": "0x326848",
+   "size": 72,
+   "tu": "368_kprintf.c"
+  },
+  {
+   "symbol": "sceCdPosToInt",
+   "address": "0x301cb8",
+   "size": 96,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "DisableIntc",
+   "address": "0x3255f0",
+   "size": 100,
+   "tu": "365_intr.c"
+  },
+  {
+   "symbol": "EnableIntc",
+   "address": "0x325658",
+   "size": 100,
+   "tu": "365_intr.c"
+  },
+  {
+   "symbol": "DisableDmac",
+   "address": "0x3256c0",
+   "size": 100,
+   "tu": "365_intr.c"
+  },
+  {
+   "symbol": "EnableDmac",
+   "address": "0x325728",
+   "size": 100,
+   "tu": "365_intr.c"
+  },
+  {
+   "symbol": "ReleaseAlarm",
+   "address": "0x325800",
+   "size": 100,
+   "tu": "365_intr.c"
+  },
+  {
+   "symbol": "SetAlarm",
+   "address": "0x325790",
+   "size": 108,
+   "tu": "365_intr.c"
+  },
+  {
+   "symbol": "scePrintf",
+   "address": "0x326890",
+   "size": 112,
+   "tu": "368_kprintf.c"
+  },
+  {
+   "symbol": "sceSifRemoveRpc",
+   "address": "0x327b10",
+   "size": 124,
+   "tu": "370_sifrpc.c"
+  },
+  {
+   "symbol": "cd_callback",
+   "address": "0x301878",
+   "size": 128,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceSifRemoveRpcQueue",
+   "address": "0x327b90",
+   "size": 132,
+   "tu": "370_sifrpc.c"
+  },
+  {
+   "symbol": "ftoi",
+   "address": "0x325ff8",
+   "size": 144,
+   "tu": "368_kprintf.c"
+  },
+  {
+   "symbol": "sceSifRegisterRpc",
+   "address": "0x327a80",
+   "size": 144,
+   "tu": "370_sifrpc.c"
+  },
+  {
+   "symbol": "sceCdNcmdDiskReady",
+   "address": "0x302120",
+   "size": 148,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "cd_read_intr",
+   "address": "0x301a80",
+   "size": 152,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "_sceRpcGetPacket",
+   "address": "0x3271e0",
+   "size": 164,
+   "tu": "370_sifrpc.c"
+  },
+  {
+   "symbol": "sbrk",
+   "address": "0x325438",
+   "size": 168,
+   "tu": "364_glue.c"
+  },
+  {
+   "symbol": "_Cdvd_cbLoop",
+   "address": "0x3018f8",
+   "size": 176,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceCdIntToPos",
+   "address": "0x301bf0",
+   "size": 200,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "itof",
+   "address": "0x326088",
+   "size": 200,
+   "tu": "368_kprintf.c"
+  },
+  {
+   "symbol": "sceCdInitEeCB",
+   "address": "0x3019a8",
+   "size": 212,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "_sceCdRI",
+   "address": "0x303358",
+   "size": 212,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "scePadSetVrefParam",
+   "address": "0x30e4c8",
+   "size": 216,
+   "tu": "286_libpad.c"
+  },
+  {
+   "symbol": "scePadSetActAlign",
+   "address": "0x30e238",
+   "size": 220,
+   "tu": "286_libpad.c"
+  },
+  {
+   "symbol": "sceCdTrayReq",
+   "address": "0x3037f0",
+   "size": 224,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceSifSetIopAddr",
+   "address": "0x328e20",
+   "size": 224,
+   "tu": "373_eeloadfile.c"
+  },
+  {
+   "symbol": "_sceCdRM",
+   "address": "0x303430",
+   "size": 228,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "_sceCdWI",
+   "address": "0x303518",
+   "size": 228,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceSifGetIopAddr",
+   "address": "0x328d30",
+   "size": 236,
+   "tu": "373_eeloadfile.c"
+  },
+  {
+   "symbol": "_sceSifLoadElfPart",
+   "address": "0x328bf8",
+   "size": 240,
+   "tu": "373_eeloadfile.c"
+  },
+  {
+   "symbol": "_sceCdWM",
+   "address": "0x303600",
+   "size": 244,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceCdReadClock",
+   "address": "0x3036f8",
+   "size": 244,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceSifRebootIop",
+   "address": "0x3290a0",
+   "size": 248,
+   "tu": "374_iopreset.c"
+  },
+  {
+   "symbol": "_sceSifCmdIntrHdlr",
+   "address": "0x326e60",
+   "size": 280,
+   "tu": "369_sifcmd.c"
+  },
+  {
+   "symbol": "sceSifResetIop",
+   "address": "0x328f00",
+   "size": 300,
+   "tu": "374_iopreset.c"
+  },
+  {
+   "symbol": "scePadPortOpen",
+   "address": "0x30daa8",
+   "size": 320,
+   "tu": "286_libpad.c"
+  },
+  {
+   "symbol": "sceCdReadIOPm",
+   "address": "0x3023b8",
+   "size": 328,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceTtyWrite",
+   "address": "0x325bf0",
+   "size": 336,
+   "tu": "367_tty.c"
+  },
+  {
+   "symbol": "sceCdStream",
+   "address": "0x303b30",
+   "size": 348,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceCdStRead",
+   "address": "0x303980",
+   "size": 360,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceSifInitRpc",
+   "address": "0x327028",
+   "size": 400,
+   "tu": "370_sifrpc.c"
+  },
+  {
+   "symbol": "printfloat",
+   "address": "0x326150",
+   "size": 416,
+   "tu": "368_kprintf.c"
+  },
+  {
+   "symbol": "sceCdRead",
+   "address": "0x3021e8",
+   "size": 464,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceSifExecRequest",
+   "address": "0x327c68",
+   "size": 476,
+   "tu": "370_sifrpc.c"
+  },
+  {
+   "symbol": "_sceSifLoadModule",
+   "address": "0x3289f8",
+   "size": 476,
+   "tu": "373_eeloadfile.c"
+  },
+  {
+   "symbol": "sceCdDiskReady",
+   "address": "0x302ef0",
+   "size": 488,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceCdInit",
+   "address": "0x302cf8",
+   "size": 504,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceCdGetToc",
+   "address": "0x302500",
+   "size": 620,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "sceSifInitCmd",
+   "address": "0x326978",
+   "size": 632,
+   "tu": "369_sifcmd.c"
+  },
+  {
+   "symbol": "sceCdSearchFile",
+   "address": "0x301d18",
+   "size": 704,
+   "tu": "248_eecdvd.c"
+  },
+  {
+   "symbol": "_printf",
+   "address": "0x3262f0",
+   "size": 1368,
+   "tu": "368_kprintf.c"
+  }
+ ]
+}

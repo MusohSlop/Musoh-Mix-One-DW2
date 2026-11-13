@@ -76,6 +76,13 @@ typedef struct {
     void *pkt_addr;                 /* 0x14 */
     unsigned int rpc_id;            /* 0x18 */
 } RpcPktHeader;
+typedef struct {                    /* one 64-byte slot of RpcDataTable.pkt_table */
+    sceSifCmdHdr hdr;
+    unsigned int rec_id;            /* 0x10: (index << 16) | 5 while allocated */
+    void *pkt_addr;                 /* 0x14 */
+    unsigned int rpc_id;            /* 0x18 */
+    int body[9];                    /* 0x1c */
+} RpcPacket;
 typedef struct {
     sceSifCmdHdr hdr;
     unsigned int rec_id;
@@ -141,6 +148,11 @@ extern RpcDataTable _data_table;
 extern void sceSifExitCmd(void);
 extern unsigned int sceSifSendCmd(unsigned int, void *, int, void *, void *, int);
 extern unsigned int isceSifSendCmd(unsigned int, void *, int, void *, void *, int);
+extern void sceSifInitCmd(void);
+extern void sceSifAddCmdHandler(unsigned int, void (*)(void *, void *), void *);
+extern unsigned int sceSifGetReg(unsigned int);
+extern unsigned int sceSifSetReg(unsigned int, unsigned int);
+extern int sceSifGetSreg(int);
 extern unsigned int sceSifSetDma(sceSifDmaData *, int);
 extern void sceSifWriteBackDCache(void *, int);
 extern int CreateSema(struct SemaParam *);
