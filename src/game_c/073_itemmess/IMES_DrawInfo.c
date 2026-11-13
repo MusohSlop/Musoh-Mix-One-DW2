@@ -78,7 +78,7 @@ void IMES_DrawInfo(void)
   for(j=0;j<4;j++){
    qd=&pkt->quad[j];
    sceVu0ApplyMatrix(v,world,IMES_InfoVert[j*2]);
-   q=ee_div_s(1.0f,v[3]);
+   q=1.0f/v[3];
    sceVu0ScaleVector(v,v,q);
    f=Fog_inf.a+Fog_inf.b*q;
    v[3]=f;
@@ -86,7 +86,7 @@ void IMES_DrawInfo(void)
    v[2]*=0.0625f;v[3]*=0.0625f;
    sceVu0FTOI4Vector(iv0,v);
    sceVu0ApplyMatrix(v,world,IMES_InfoVert[j*2+1]);
-   q=ee_div_s(1.0f,v[3]);
+   q=1.0f/v[3];
    sceVu0ScaleVector(v,v,q);
    f=Fog_inf.a+Fog_inf.b*q;
    v[3]=f;
