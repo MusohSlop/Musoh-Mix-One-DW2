@@ -63,7 +63,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             o = 0.0f;
             if (k == 0)
                 o = 3.0f;
-            q = player_buff.packet + k * 0x60 + MM_BUFFER * 0xc0 + 32;
+            q = player_buff.packet + MM_BUFFER * 0xc0 + k * 0x60 + 32;
             tri[0].v[0] = 0.0f;
             tri[0].v[1] = -(o + 3.0f);
             tri[0].v[2] = 0.0f;
