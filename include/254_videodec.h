@@ -23,13 +23,20 @@ typedef struct {
 } VideoDec;
 typedef struct { void *data; void *tag; volatile int write; volatile int count; int size; } VoBuf; /* write/count volatile: busy-waited (PROCESS.md VoBuf ruling) */
 typedef struct { unsigned char pad[0x54]; } AudioDec;
+#include "252_readbuf.h"
 typedef struct {
-    unsigned char pad0[0x344600];
+    unsigned char pad0[0x2b3a80];
+    ReadBuf readBuf;                /* 0x2b3a80 */
+    unsigned char pad0b[0x344600 - 0x2b3a80 - sizeof(ReadBuf)];
     VoBuf voBuf;                    /* 0x344600 */
     int pad1;
     VideoDec videoDec;              /* 0x344618 */
     unsigned char pad2[0x3446d0 - 0x3446c8];
     AudioDec audioDec;              /* 0x3446d0 */
+    int strMode;                    /* 0x344724 */
+    int pad3[3];
+    int (*abortFunc)(void);         /* 0x344734 */
+    int abortArg;                   /* 0x344738 */
 } PlayMovWork;
 typedef int (*sceMpegCallback)(sceMpeg *, void *, void *);
 typedef struct { int type; long pts; long dts; } sceMpegCbDataTimeStamp;
