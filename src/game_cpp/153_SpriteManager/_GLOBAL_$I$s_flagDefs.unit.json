@@ -20,5 +20,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "epilogue restore order (orig ld s0 before ld ra/s1); body exact"
+ "blocker": "epilogue: orig restores s0 first (ld s0; ld ra; ld s1), ours ld s0 last; only 991111-01 gives the body; Clear() void form 22"
 }

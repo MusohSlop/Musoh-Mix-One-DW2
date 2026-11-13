@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 4,
- "blocker": "sched2 tie in loop header: first+1, bone+1, i=0, p order (original) vs ours; init-order and loop-form variants all 4"
+ "blocker": "sched2 tie in loop header (first+1, bone+1, i=0, p order); 10-min permuter (prelude harness) found nothing; 991111-01 native / worse"
 }

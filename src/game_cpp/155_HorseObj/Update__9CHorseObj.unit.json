@@ -20,5 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 3,
- "note": "wave3/c1: strength-reduced giv i*192 is added base-first (orig giv-first, addu a0,s1,base); index/pointer/char-offset/array-type forms and loop forms all unchanged"
+ "note": "wave3/c1: strength-reduced giv i*192 is added base-first (orig giv-first, addu a0,s1,base); index/pointer/char-offset/array-type forms and loop forms all unchanged",
+ "blocker": "addu operand order for nodes[buffer]+i*192 (orig giv+base, ours base+giv); &a[i], i[a], i+a, (char*) form, inline GetNode all 3; C++ so no permuter"
 }
