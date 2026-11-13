@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 198
+ "score": 190,
+ "blocker": "tail fixed (returns KPutsLoop value -> no sibcall); text-select/strcpy block layout differs"
 }

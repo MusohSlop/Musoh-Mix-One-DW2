@@ -17,10 +17,14 @@ typedef struct Sprite {
     u64 tex0;           /* 0x90 */
     char pad4[8];
     u64 color;          /* 0xa0 */
-    unsigned short u0, v0;
-    char pad5[12];
-    unsigned short u1, v1;
-    char pad6[20];
+    unsigned short u0, v0;      /* 0xa8 */
+    char pad5[4];
+    unsigned short x0, y0;      /* 0xb0 */
+    char pad5b[4];
+    unsigned short u1, v1;      /* 0xb8 */
+    char pad6[4];
+    unsigned short x1, y1;      /* 0xc0 */
+    char pad6b[12];
 } Sprite;
 
 /* Enemy gauge packet (0x10c0 bytes). */
@@ -100,6 +104,7 @@ typedef struct GdGroupInfo {
 } GdGroupInfo;
 
 extern u64 (*gulClutData)[4], sprt_tex0;
+extern volatile int gScreenX;      /* route B volatile (PROCESS.md 3) */
 extern void GSPRM_InitVif1Code(void *, int);
 extern void GSPRM_InitSprtPacket(void *, u64, void *, int);
 extern void GSPRM_InitGourPacket(void *packet, void *xy, int z, void *color);

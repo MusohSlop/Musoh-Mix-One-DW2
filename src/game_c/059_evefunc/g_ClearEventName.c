@@ -1,14 +1,15 @@
 #include "059_evefunc.h"
+/* KPuts* return their plcon id; returning it keeps the plain jal (this cc1 only sibcalls void-valued calls) */
 
-void KPutsFade(int id, int mode, int frames);
+int KPutsFade(int id, int mode, int frames);
 
-void g_ClearEventName(int fade)
+int g_ClearEventName(int fade)
 {
     if (_sMotEveData.plcon_on[1]) {
         if (fade) {
-            KPutsFade(_sMotEveData.plcon_id[1], 1, fade);
+            return KPutsFade(_sMotEveData.plcon_id[1], 1, fade);
         } else {
-            KPutsPlconClear(_sMotEveData.plcon_id[1]);
+            return KPutsPlconClear(_sMotEveData.plcon_id[1]);
         }
     }
 }

@@ -3,9 +3,10 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111-01",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -16,6 +17,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 7,
- "blocker": "fieldObj cell field offset folded into lo16 (orig lw 28(base)); blocks+idx addu operand order; 500.0/1.0 literal load order"
+ "score": 5,
+ "blocker": "fieldObj cell .uline offset folded into lo16 (orig lw 28(base)); blocks+idx addu operand order; one sched tie"
 }

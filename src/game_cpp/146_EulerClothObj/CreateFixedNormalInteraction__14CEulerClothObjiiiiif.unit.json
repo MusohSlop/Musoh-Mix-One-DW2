@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111-01",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2e9fa8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 4,
+ "blocker": "regalloc: v0/v1 swap for self->data vs second<<4 in the second CVector copy (Get(second))"
+}

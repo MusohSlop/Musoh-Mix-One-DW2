@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "scheduling: final sd gClearColor / sw gbCrtOnFlag order"
+ "blocker": "scheduling: final sd gClearColor / sw gbCrtOnFlag order",
+ "note": "wave5/g2: MATCHES (score 0) with gClearColor, gbCrtOnFlag, gbCrtBCol_R/G/B volatile (original stores in strict source order); init_system drops 20->2 the same way. No route-B evidence form yet (gbCrtBCol is write-only; reader main_callback is the async side) -> volatile request reported"
 }

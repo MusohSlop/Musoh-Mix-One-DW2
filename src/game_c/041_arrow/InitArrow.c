@@ -1,0 +1,64 @@
+#include "041_arrow.h"
+
+typedef unsigned long long u64;
+
+/* VIF/GIF packet templates for the arrow models and their two draw lists. */
+typedef struct ArrowModelPacket {
+    unsigned int vif[4];        /* 0x000 */
+    u64 tag[210];               /* 0x010 */
+    u64 tag2[6];                /* 0x6a0 */
+} ArrowModelPacket;
+
+typedef struct ArrowListPacket {
+    unsigned int head[8];       /* 0x000 */
+    unsigned int body[1000];
+    unsigned int tail[4];       /* 0xfc0 */
+} ArrowListPacket;
+
+extern ArrowModelPacket gArrowModel;
+extern ArrowListPacket gArrowLW[2];
+extern u64 gWeaponTex0, gLocusTex0;
+extern int gArrowNowNum;
+
+void InitArrow(void)
+{
+    int i;
+    Arrow *arrow = gArrowBuf;
+
+    for (i = 0; i < ARROW_MAX; i++, arrow++) {
+        arrow->active = 0;
+        arrow->pad3e = 0;
+        arrow->frame = 0;
+    }
+    gArrowModel.vif[0] = 0x11000000;
+    gArrowModel.vif[1] = 0;
+    gArrowModel.vif[2] = 0;
+    gArrowModel.vif[3] = 0x6c8401a8;
+    gArrowModel.tag[0] = 0x1000000000000001ULL;
+    gArrowModel.tag[1] = 0xe;
+    gArrowModel.tag[2] = gWeaponTex0;
+    gArrowModel.tag[3] = 7;
+    gArrowModel.tag[4] = 0x311dc00000000033ULL;
+    gArrowModel.tag[5] = 0x412;
+    gArrowModel.tag2[0] = 0x1000000000000001ULL;
+    gArrowModel.tag2[1] = 0xe;
+    gArrowModel.tag2[2] = gLocusTex0;
+    gArrowModel.tag2[3] = 7;
+    gArrowModel.tag2[4] = 0x313dc0000000800cULL;
+    gArrowModel.tag2[5] = 0x412;
+    for (i = 0; i < 2; i++) {
+        gArrowLW[i].head[0] = 0x11000000;
+        gArrowLW[i].head[1] = 0;
+        gArrowLW[i].head[2] = 0;
+        gArrowLW[i].head[3] = 0x6cfb000d;
+        gArrowLW[i].head[4] = ARROW_MAX;
+        gArrowLW[i].head[5] = 0;
+        gArrowLW[i].head[6] = 0;
+        gArrowLW[i].head[7] = 0;
+        gArrowLW[i].tail[0] = 0x14000004;
+        gArrowLW[i].tail[1] = 0;
+        gArrowLW[i].tail[2] = 0;
+        gArrowLW[i].tail[3] = 0;
+    }
+    gArrowNowNum = 0;
+}

@@ -15,6 +15,6 @@
   "0x2aa618"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 18
+ "state": "exact",
+ "score": 0
 }

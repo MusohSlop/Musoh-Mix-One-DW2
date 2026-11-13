@@ -1,0 +1,682 @@
+{
+ "wave": 5,
+ "agent": "g2",
+ "lever": "file completion: nonmatching lowest score first (diff.py + permuter + profile matrix), then todo smallest first; m2c drafts for todo",
+ "tu_dirs": [
+  "060_briefing",
+  "036_collisionf",
+  "059_evefunc",
+  "048_event",
+  "146_EulerClothObj",
+  "115_Scene04",
+  "003_system",
+  "071_gagedisp",
+  "082_BaseScene",
+  "022_object",
+  "041_arrow",
+  "024_ddinit",
+  "019_stage2",
+  "156_HorseObj",
+  "164_effctlow",
+  "006_cdlib"
+ ],
+ "remaining_bytes": 82688,
+ "nonmatching": [
+  {
+   "symbol": "g_SetEventSuper",
+   "address": "0x29ec10",
+   "size": 508,
+   "tu": "059_evefunc.c",
+   "score": 2,
+   "unit": "src/game_c/059_evefunc/g_SetEventSuper"
+  },
+  {
+   "symbol": "g_SetEventName",
+   "address": "0x29ee10",
+   "size": 328,
+   "tu": "059_evefunc.c",
+   "score": 2,
+   "unit": "src/game_c/059_evefunc/g_SetEventName"
+  },
+  {
+   "symbol": "set_main_graph",
+   "address": "0x201488",
+   "size": 368,
+   "tu": "003_system.c",
+   "score": 2,
+   "unit": "src/game_c/003_system/set_main_graph"
+  },
+  {
+   "symbol": "CollisionDetectUnitLine",
+   "address": "0x250690",
+   "size": 872,
+   "tu": "036_collisionf.c",
+   "score": 7,
+   "unit": "src/game_c/036_collisionf/CollisionDetectUnitLine"
+  },
+  {
+   "symbol": "g_kPutsLoop",
+   "address": "0x2aa3a8",
+   "size": 56,
+   "tu": "060_briefing.c",
+   "score": 8,
+   "unit": "src/game_c/060_briefing/g_kPutsLoop"
+  },
+  {
+   "symbol": "BowLockOn",
+   "address": "0x22d540",
+   "size": 572,
+   "tu": "022_object.c",
+   "score": 8,
+   "unit": "src/game_c/022_object/BowLockOn"
+  },
+  {
+   "symbol": "get_jh_id",
+   "address": "0x2a0f00",
+   "size": 352,
+   "tu": "060_briefing.c",
+   "score": 11,
+   "unit": "src/game_c/060_briefing/get_jh_id"
+  },
+  {
+   "symbol": "DetectULine",
+   "address": "0x2516f8",
+   "size": 372,
+   "tu": "036_collisionf.c",
+   "score": 12,
+   "unit": "src/game_c/036_collisionf/DetectULine"
+  },
+  {
+   "symbol": "FreeSelectCharaModels",
+   "address": "0x22f130",
+   "size": 112,
+   "tu": "024_ddinit.c",
+   "score": 12,
+   "unit": "src/game_c/024_ddinit/FreeSelectCharaModels"
+  },
+  {
+   "symbol": "CollisionDetectCobj",
+   "address": "0x24ef80",
+   "size": 476,
+   "tu": "036_collisionf.c",
+   "score": 14,
+   "unit": "src/game_c/036_collisionf/CollisionDetectCobj"
+  },
+  {
+   "symbol": "g_SelLR_move",
+   "address": "0x2aa618",
+   "size": 308,
+   "tu": "060_briefing.c",
+   "score": 18,
+   "unit": "src/game_c/060_briefing/g_SelLR_move"
+  },
+  {
+   "symbol": "init_system",
+   "address": "0x2015f8",
+   "size": 396,
+   "tu": "003_system.c",
+   "score": 20,
+   "unit": "src/game_c/003_system/init_system"
+  },
+  {
+   "symbol": "CollisionDetectCobjCameraTrans",
+   "address": "0x24faa8",
+   "size": 836,
+   "tu": "036_collisionf.c",
+   "score": 21,
+   "unit": "src/game_c/036_collisionf/CollisionDetectCobjCameraTrans"
+  },
+  {
+   "symbol": "_EventLightReflect",
+   "address": "0x29c228",
+   "size": 500,
+   "tu": "059_evefunc.c",
+   "score": 21,
+   "unit": "src/game_c/059_evefunc/_EventLightReflect"
+  },
+  {
+   "symbol": "release_chara_data",
+   "address": "0x22ece8",
+   "size": 152,
+   "tu": "024_ddinit.c",
+   "score": 22,
+   "unit": "src/game_c/024_ddinit/release_chara_data"
+  },
+  {
+   "symbol": "__9CHorseObjP10CModelDatai",
+   "address": "0x2ec718",
+   "size": 588,
+   "tu": "156_HorseObj.h",
+   "score": 23,
+   "unit": "src/game_cpp/156_HorseObj/__9CHorseObjP10CModelDatai"
+  },
+  {
+   "symbol": "Calculate__23CEulerGlobalInteractionR14CEulerClothObj",
+   "address": "0x2eaa68",
+   "size": 264,
+   "tu": "146_EulerClothObj.cpp",
+   "score": 24,
+   "unit": "src/game_cpp/146_EulerClothObj/Calculate__23CEulerGlobalInteractionR14CEulerClothObj"
+  },
+  {
+   "symbol": "init_pad",
+   "address": "0x200a70",
+   "size": 236,
+   "tu": "003_system.c",
+   "score": 28,
+   "unit": "src/game_c/003_system/init_pad"
+  },
+  {
+   "symbol": "WaitSectorReadList",
+   "address": "0x20dce0",
+   "size": 100,
+   "tu": "006_cdlib.c",
+   "score": 29,
+   "unit": "src/game_c/006_cdlib/WaitSectorReadList"
+  },
+  {
+   "symbol": "CheckInFobj",
+   "address": "0x250e00",
+   "size": 204,
+   "tu": "036_collisionf.c",
+   "score": 32,
+   "unit": "src/game_c/036_collisionf/CheckInFobj"
+  },
+  {
+   "symbol": "SetDisplaySizeH",
+   "address": "0x201c80",
+   "size": 172,
+   "tu": "003_system.c",
+   "score": 33,
+   "unit": "src/game_c/003_system/SetDisplaySizeH"
+  },
+  {
+   "symbol": "g_ClearEventName",
+   "address": "0x29fa08",
+   "size": 76,
+   "tu": "059_evefunc.c",
+   "score": 34,
+   "unit": "src/game_c/059_evefunc/g_ClearEventName"
+  },
+  {
+   "symbol": "CollisionDetectCobjUnit",
+   "address": "0x2501c8",
+   "size": 652,
+   "tu": "036_collisionf.c",
+   "score": 35,
+   "unit": "src/game_c/036_collisionf/CollisionDetectCobjUnit"
+  },
+  {
+   "symbol": "set_objalpha",
+   "address": "0x2a1060",
+   "size": 432,
+   "tu": "060_briefing.c",
+   "score": 37,
+   "unit": "src/game_c/060_briefing/set_objalpha"
+  },
+  {
+   "symbol": "g_EventSetElse",
+   "address": "0x29f918",
+   "size": 168,
+   "tu": "059_evefunc.c",
+   "score": 37,
+   "unit": "src/game_c/059_evefunc/g_EventSetElse"
+  },
+  {
+   "symbol": "g_EventFlagSwing",
+   "address": "0x29dfc0",
+   "size": 308,
+   "tu": "059_evefunc.c",
+   "score": 41,
+   "unit": "src/game_c/059_evefunc/g_EventFlagSwing"
+  },
+  {
+   "symbol": "set_camera_player",
+   "address": "0x22d128",
+   "size": 860,
+   "tu": "022_object.c",
+   "score": 44,
+   "unit": "src/game_c/022_object/set_camera_player"
+  },
+  {
+   "symbol": "g_SetEventNameDynamic",
+   "address": "0x29ef58",
+   "size": 272,
+   "tu": "059_evefunc.c",
+   "score": 48,
+   "unit": "src/game_c/059_evefunc/g_SetEventNameDynamic"
+  },
+  {
+   "symbol": "CollisionDetectFobjCamera",
+   "address": "0x24dbf8",
+   "size": 784,
+   "tu": "036_collisionf.c",
+   "score": 63,
+   "unit": "src/game_c/036_collisionf/CollisionDetectFobjCamera"
+  },
+  {
+   "symbol": "set_j_gun",
+   "address": "0x2a5790",
+   "size": 444,
+   "tu": "060_briefing.c",
+   "score": 68,
+   "unit": "src/game_c/060_briefing/set_j_gun"
+  },
+  {
+   "symbol": "g_SelLR_init",
+   "address": "0x2aa470",
+   "size": 424,
+   "tu": "060_briefing.c",
+   "score": 73,
+   "unit": "src/game_c/060_briefing/g_SelLR_init"
+  },
+  {
+   "symbol": "_EventMoveShipUnit",
+   "address": "0x29bd70",
+   "size": 808,
+   "tu": "059_evefunc.c",
+   "score": 87,
+   "unit": "src/game_c/059_evefunc/_EventMoveShipUnit"
+  },
+  {
+   "symbol": "CalcPolyCamera",
+   "address": "0x24fdf0",
+   "size": 984,
+   "tu": "036_collisionf.c",
+   "score": 90,
+   "unit": "src/game_c/036_collisionf/CalcPolyCamera"
+  },
+  {
+   "symbol": "set_motion_evrob_obj",
+   "address": "0x285e90",
+   "size": 288,
+   "tu": "048_event.c",
+   "score": 104,
+   "unit": "src/game_c/048_event/set_motion_evrob_obj"
+  },
+  {
+   "symbol": "init_vertex_anim",
+   "address": "0x226028",
+   "size": 492,
+   "tu": "019_stage2.c",
+   "score": 108,
+   "unit": "src/game_c/019_stage2/init_vertex_anim"
+  },
+  {
+   "symbol": "init_motion_data2",
+   "address": "0x22e878",
+   "size": 300,
+   "tu": "024_ddinit.c",
+   "score": 118,
+   "unit": "src/game_c/024_ddinit/init_motion_data2"
+  },
+  {
+   "symbol": "g_SetEventSpecial",
+   "address": "0x29e500",
+   "size": 1020,
+   "tu": "059_evefunc.c",
+   "score": 120,
+   "unit": "src/game_c/059_evefunc/g_SetEventSpecial"
+  },
+  {
+   "symbol": "_EventSetMeteor",
+   "address": "0x29caf0",
+   "size": 644,
+   "tu": "059_evefunc.c",
+   "score": 135,
+   "unit": "src/game_c/059_evefunc/_EventSetMeteor"
+  },
+  {
+   "symbol": "playback_camera",
+   "address": "0x284050",
+   "size": 712,
+   "tu": "048_event.c",
+   "score": 142,
+   "unit": "src/game_c/048_event/playback_camera"
+  },
+  {
+   "symbol": "anim_move_vertex_main",
+   "address": "0x226490",
+   "size": 724,
+   "tu": "019_stage2.c",
+   "score": 154,
+   "unit": "src/game_c/019_stage2/anim_move_vertex_main"
+  },
+  {
+   "symbol": "ReadSelectCharaModels",
+   "address": "0x22edf0",
+   "size": 296,
+   "tu": "024_ddinit.c",
+   "score": 163,
+   "unit": "src/game_c/024_ddinit/ReadSelectCharaModels"
+  },
+  {
+   "symbol": "g_EventInitCinemaScope",
+   "address": "0x29e900",
+   "size": 480,
+   "tu": "059_evefunc.c",
+   "score": 170,
+   "unit": "src/game_c/059_evefunc/g_EventInitCinemaScope"
+  },
+  {
+   "symbol": "g_EventSetCinemaScope",
+   "address": "0x29eae0",
+   "size": 304,
+   "tu": "059_evefunc.c",
+   "score": 174,
+   "unit": "src/game_c/059_evefunc/g_EventSetCinemaScope"
+  },
+  {
+   "symbol": "_EventCatapultExec",
+   "address": "0x29c420",
+   "size": 1196,
+   "tu": "059_evefunc.c",
+   "score": 175,
+   "unit": "src/game_c/059_evefunc/_EventCatapultExec"
+  },
+  {
+   "symbol": "g_EventRunArc",
+   "address": "0x29da40",
+   "size": 392,
+   "tu": "059_evefunc.c",
+   "score": 192,
+   "unit": "src/game_c/059_evefunc/g_EventRunArc"
+  },
+  {
+   "symbol": "set_BriLoopMoji",
+   "address": "0x2a7e88",
+   "size": 484,
+   "tu": "060_briefing.c",
+   "score": 198,
+   "unit": "src/game_c/060_briefing/set_BriLoopMoji"
+  },
+  {
+   "symbol": "DrawArrow",
+   "address": "0x2555b0",
+   "size": 592,
+   "tu": "041_arrow.c",
+   "score": 224,
+   "unit": "src/game_c/041_arrow/DrawArrow"
+  },
+  {
+   "symbol": "BowAiming",
+   "address": "0x22d780",
+   "size": 676,
+   "tu": "022_object.c",
+   "score": 232,
+   "unit": "src/game_c/022_object/BowAiming"
+  },
+  {
+   "symbol": "g_ClearEventData",
+   "address": "0x29d398",
+   "size": 1336,
+   "tu": "059_evefunc.c",
+   "score": 234,
+   "unit": "src/game_c/059_evefunc/g_ClearEventData"
+  },
+  {
+   "symbol": "g_FeedBackPCRTC__Fi",
+   "address": "0x2eef18",
+   "size": 264,
+   "tu": "164_effctlow.cpp",
+   "score": 257,
+   "unit": "src/game_cpp/164_effctlow/g_FeedBackPCRTC__Fi"
+  },
+  {
+   "symbol": "SearchPoly2",
+   "address": "0x24df08",
+   "size": 912,
+   "tu": "036_collisionf.c",
+   "score": 268,
+   "unit": "src/game_c/036_collisionf/SearchPoly2"
+  },
+  {
+   "symbol": "InitFeedBack",
+   "address": "0x201868",
+   "size": 276,
+   "tu": "003_system.c",
+   "score": 278,
+   "unit": "src/game_c/003_system/InitFeedBack"
+  },
+  {
+   "symbol": "g_EventShowShip",
+   "address": "0x29dcb8",
+   "size": 772,
+   "tu": "059_evefunc.c",
+   "score": 289,
+   "unit": "src/game_c/059_evefunc/g_EventShowShip"
+  },
+  {
+   "symbol": "g_kPutNum",
+   "address": "0x29ff48",
+   "size": 616,
+   "tu": "060_briefing.c",
+   "score": 292,
+   "unit": "src/game_c/060_briefing/g_kPutNum"
+  },
+  {
+   "symbol": "GDISP_MoveEnemy",
+   "address": "0x2bfef0",
+   "size": 552,
+   "tu": "071_gagedisp.c",
+   "score": 292,
+   "unit": "src/game_c/071_gagedisp/GDISP_MoveEnemy"
+  },
+  {
+   "symbol": "main_callback",
+   "address": "0x200c40",
+   "size": 1116,
+   "tu": "003_system.c",
+   "score": 296,
+   "unit": "src/game_c/003_system/main_callback"
+  },
+  {
+   "symbol": "SetGraphicMode",
+   "address": "0x2011e0",
+   "size": 652,
+   "tu": "003_system.c",
+   "score": 312,
+   "unit": "src/game_c/003_system/SetGraphicMode"
+  },
+  {
+   "symbol": "_EventMeteorAnim",
+   "address": "0x29cd78",
+   "size": 1372,
+   "tu": "059_evefunc.c",
+   "score": 360,
+   "unit": "src/game_c/059_evefunc/_EventMeteorAnim"
+  },
+  {
+   "symbol": "MoveArrow",
+   "address": "0x255440",
+   "size": 368,
+   "tu": "041_arrow.c",
+   "score": 396,
+   "unit": "src/game_c/041_arrow/MoveArrow"
+  },
+  {
+   "symbol": "CheckInCobj",
+   "address": "0x2509f8",
+   "size": 440,
+   "tu": "036_collisionf.c",
+   "score": 419,
+   "unit": "src/game_c/036_collisionf/CheckInCobj"
+  },
+  {
+   "symbol": "CollisionDetectLine",
+   "address": "0x24e298",
+   "size": 1996,
+   "tu": "036_collisionf.c",
+   "score": 426,
+   "unit": "src/game_c/036_collisionf/CollisionDetectLine"
+  },
+  {
+   "symbol": "g_set_smallmap_kyoten",
+   "address": "0x2a08f0",
+   "size": 1264,
+   "tu": "060_briefing.c",
+   "score": 428,
+   "unit": "src/game_c/060_briefing/g_set_smallmap_kyoten"
+  },
+  {
+   "symbol": "SearchLine",
+   "address": "0x24ea68",
+   "size": 1304,
+   "tu": "036_collisionf.c",
+   "score": 443,
+   "unit": "src/game_c/036_collisionf/SearchLine"
+  },
+  {
+   "symbol": "g_init_briefing_stagename_back",
+   "address": "0x2a01e8",
+   "size": 512,
+   "tu": "060_briefing.c",
+   "score": 585,
+   "unit": "src/game_c/060_briefing/g_init_briefing_stagename_back"
+  },
+  {
+   "symbol": "CalcPolyVert",
+   "address": "0x24f160",
+   "size": 1920,
+   "tu": "036_collisionf.c",
+   "score": 1886,
+   "unit": "src/game_c/036_collisionf/CalcPolyVert"
+  },
+  {
+   "symbol": "_SetEvScheduler",
+   "address": "0x284318",
+   "size": 5180,
+   "tu": "048_event.c",
+   "score": 4148,
+   "unit": "src/game_c/048_event/_SetEvScheduler"
+  }
+ ],
+ "todo": [
+  {
+   "symbol": "Calculate__23CEulerSpringInteractionR14CEulerClothObj",
+   "address": "0x2eab70",
+   "size": 268,
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "symbol": "InitArrow",
+   "address": "0x255138",
+   "size": 300,
+   "tu": "041_arrow.c"
+  },
+  {
+   "symbol": "SetArrow2",
+   "address": "0x255268",
+   "size": 464,
+   "tu": "041_arrow.c"
+  },
+  {
+   "symbol": "InitSelectCharaModels",
+   "address": "0x22ef18",
+   "size": 532,
+   "tu": "024_ddinit.c"
+  },
+  {
+   "symbol": "Calculate__28CEulerFixedNormalInteractionR14CEulerClothObj",
+   "address": "0x2eac80",
+   "size": 608,
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "symbol": "CreateFixedNormalInteraction__14CEulerClothObjiiiiif",
+   "address": "0x2e9fa8",
+   "size": 612,
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "symbol": "Bri_draw",
+   "address": "0x2a7a20",
+   "size": 704,
+   "tu": "060_briefing.c"
+  },
+  {
+   "symbol": "RenderShadow__10CBaseScenePUi",
+   "address": "0x2c81d8",
+   "size": 724,
+   "tu": "082_BaseScene.cpp"
+  },
+  {
+   "symbol": "GDISP_DrawEnemy",
+   "address": "0x2c0118",
+   "size": 856,
+   "tu": "071_gagedisp.c"
+  },
+  {
+   "symbol": "set_jr_moji",
+   "address": "0x2a5ef8",
+   "size": 900,
+   "tu": "060_briefing.c"
+  },
+  {
+   "symbol": "set_j_bu",
+   "address": "0x2a5af0",
+   "size": 1028,
+   "tu": "060_briefing.c"
+  },
+  {
+   "symbol": "GDISP_DrawPlayer",
+   "address": "0x2bf7a8",
+   "size": 1344,
+   "tu": "071_gagedisp.c"
+  },
+  {
+   "symbol": "__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs",
+   "address": "0x2e9730",
+   "size": 1448,
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "symbol": "Tick__14CEulerClothObjf",
+   "address": "0x2ea488",
+   "size": 1468,
+   "tu": "146_EulerClothObj.cpp"
+  },
+  {
+   "symbol": "set_menu_VS",
+   "address": "0x2a3870",
+   "size": 1640,
+   "tu": "060_briefing.c"
+  },
+  {
+   "symbol": "Create__10CBaseSceness",
+   "address": "0x2c78c0",
+   "size": 1748,
+   "tu": "082_BaseScene.cpp"
+  },
+  {
+   "symbol": "set_sh_moji",
+   "address": "0x2a4bd8",
+   "size": 2036,
+   "tu": "060_briefing.c"
+  },
+  {
+   "symbol": "Init__8CScene04RC13_SOpeningInfo",
+   "address": "0x2d6368",
+   "size": 4308,
+   "tu": "115_Scene04.cpp"
+  },
+  {
+   "symbol": "Bri_set",
+   "address": "0x2a68b0",
+   "size": 4460,
+   "tu": "060_briefing.c"
+  },
+  {
+   "symbol": "Bri_main",
+   "address": "0x2a8070",
+   "size": 6324,
+   "tu": "060_briefing.c"
+  },
+  {
+   "symbol": "Bri_init",
+   "address": "0x2a1578",
+   "size": 7480,
+   "tu": "060_briefing.c"
+  }
+ ]
+}

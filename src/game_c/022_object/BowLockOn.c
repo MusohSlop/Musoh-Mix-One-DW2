@@ -25,8 +25,8 @@ void BowLockOn(BowPlayer *player)
         for (i = 0; i < 28; i++, unit++) {
             if (unit->active && unit->info->kind && unit->info->side != self->info->side
                 && !(*unit->actor->state & 0x2440)) {
-                float x = ee_div_s(ee_fabs_mask(unit->screen[0]), unit->screen[2]);
-                float y = ee_div_s(ee_fabs_mask(unit->screen[1]), unit->screen[2]);
+                float x = ee_fabs_mask(unit->screen[0]) / unit->screen[2];
+                float y = ee_fabs_mask(unit->screen[1]) / unit->screen[2];
 
                 if (!(x > 0.5f) && !(y > 0.7f) && x + y < best) {
                     best = x + y;

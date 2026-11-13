@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 48
+ "score": 16,
+ "blocker": "sched: strstr \\n literal lui/addiu placement and the plcon_on sw / memcpy a1 tie (same tie as g_SetEventName); v0/v1 for the offset address"
 }

@@ -39,7 +39,7 @@ typedef struct Arrow {
     float pos[4];               /* 0x10 */
     unsigned char pad20[16];
     ArrowUnitInfo *owner;       /* 0x30 */
-    unsigned char pad34[4];
+    int frame;                  /* 0x34 */
     int attack;                 /* 0x38 */
     unsigned short active;      /* 0x3c */
     unsigned short pad3e;

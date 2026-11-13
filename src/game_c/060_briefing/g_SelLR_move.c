@@ -32,8 +32,8 @@ void g_SelLR_move(SelGour *gour, int pos, int count, int mode)
     }
     if (mode == 1 || mode == 2) {
         if (pos != 0) {
-            left = (pos << 7) / (count - 1);
             right = ((count - pos) << 7) / (count - 1);
+            left = (pos << 7) / (count - 1);
             fade = left - 64;
             if (fade < 0)
                 fade = 0;

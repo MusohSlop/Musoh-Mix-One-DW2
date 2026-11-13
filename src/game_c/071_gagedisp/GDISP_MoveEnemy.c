@@ -27,12 +27,19 @@ void GDISP_MoveEnemy(void)
                 dy = player->y - unit->y;
                 if (dy < 0)
                     dy = -dy;
-                if (dy < 2)
-                    show = maindata.side == group->side ? unit->team : 0;
+                if (dy < 2) {
+                    show = unit->team;
+                    if (maindata.side != group->side)
+                        show = 0;
+                }
             }
         }
     }
-    if (show) {
+    if (!show) {
+        GDISP_ClearEnemy();
+        return;
+    }
+    {
         short raw = unit->max;
         short max, life;
 
@@ -64,7 +71,5 @@ void GDISP_MoveEnemy(void)
         GdEnCorpsNameID = group_info[unit->team].entry[maindata.corps[unit->team][unit->corps].leader].info->name;
         GdEnDispFlag = 1;
         GdEnCorpsMorale = maindata.corps[unit->team][unit->corps].morale;
-    } else {
-        GDISP_ClearEnemy();
     }
 }
