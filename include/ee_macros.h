@@ -1011,6 +1011,49 @@ static __inline__ void ee_vu0_store_vumem_viadd(const void *vec, float addr)
         "vminiy.xyzw vf1, vf1, vf2y\n\tvftoi0.xyzw vf1, vf1\n\tsqc2 vf1, 0(%0)" \
         : : "r"(out), "r"(in), "r"(k) : "memory")
 
+/* ==========================================================================================
+ * wave 6 big2e: CDiagonalHalfProjectionMatrix3N::Apply blocks inlined into CEulerClothObj::Tick
+ * (EulerClothObj.cpp; root authority for this task; analysis by wave-6 big2d). VF registers are
+ * fixed, every GPR is an operand allocated by the compiler. Occurrence counts are over the whole
+ * original .text (objdump -m mips:5900).
+ * ROOT REVIEW: PROVISIONAL - no byte-identical user yet (Tick__14CEulerClothObjf nonmatching).
+ * ========================================================================================== */
+
+/* EE_VU0_HALF_PROJECT_FLAG(flag, dir, vec) (statement macro): freedom-2 constraint of one particle.
+   VF1 = *dir, VF2 = *vec, VF5.xyz = vec.xyz - dir.xyz * (dir . vec), VF5.w = vec.w,
+   VF6.x = dir . vec; flag = the MAC flags of that last add (non-zero when dir . vec <= 0).
+   The caller then stores VF5 (flag set) or VF2 (flag clear) back with EE_SQC2_VF.
+   Models: lqc2 vf1,0(dir) ; lqc2 vf2,0(vec) ; vmul.xyz vf4,vf1,vf2 ; vmove.xyzw vf5,vf2 ; vnop ;
+           vadda.xyz ACC,vf2,vf0 ; vaddz.x vf6,vf4,vf4z ; vmsubax.xyz ACC,vf1,vf4x ;
+           vmsubay.xyz ACC,vf1,vf4y ; vmsubz.xyz vf5,vf1,vf4z ; vaddy.x vf6,vf6,vf4y ;
+           vnop x5 ; cfc2 flag,$vi17
+   Evidence: 1 occurrence, CEulerClothObj::Tick 0x2ea488 (block 0x2ea868-0x2ea8a8; dir a1,
+   vec a0, flag v0). vmove.xyzw vf5,vf2, vadda.xyz ACC,vf2,vf0 and vmsubz.xyz vf5,vf1,vf4z occur
+   nowhere else; cfc2 $vi17 occurs twice (the other is devvu0.c 0x2ff468). The flag is read in
+   the block itself (five vnop then cfc2), and the stores after it are separate compiler-placed
+   sqc2 (a branch on the flag between them), so the block ends at the cfc2. */
+#define EE_VU0_HALF_PROJECT_FLAG(flag, dir, vec) \
+    __asm__ volatile( \
+        "lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\tvmul.xyz vf4, vf1, vf2\n\tvmove.xyzw vf5, vf2\n\tvnop\n\t" \
+        "vadda.xyz ACC, vf2, vf0\n\tvaddz.x vf6, vf4, vf4z\n\tvmsubax.xyz ACC, vf1, vf4x\n\t" \
+        "vmsubay.xyz ACC, vf1, vf4y\n\tvmsubz.xyz vf5, vf1, vf4z\n\tvaddy.x vf6, vf6, vf4y\n\t" \
+        "vnop\n\tvnop\n\tvnop\n\tvnop\n\tvnop\n\tcfc2 %0, $vi17" \
+        : "=r"(flag) : "r"(dir), "r"(vec) : "memory")
+
+/* EE_VU0_PROJECT_XYZ(dir, vec) (statement macro): freedom-1 constraint of one particle,
+   vec.xyz = dir.xyz * (dir . vec) (vec.w kept).
+   Models: lqc2 vf1,0(dir) ; lqc2 vf2,0(vec) ; vmul.xyz vf4,vf1,vf2 ; vnop x3 ;
+           vmulax.xyz ACC,vf1,vf4x ; vmadday.xyz ACC,vf1,vf4y ; vmaddz.xyz vf2,vf1,vf4z ;
+           vnop x3 ; sqc2 vf2,0(vec)
+   Evidence: 1 occurrence, CEulerClothObj::Tick 0x2ea488 (block 0x2ea8cc-0x2ea8fc; dir a1,
+   vec a0); vmaddz.xyz vf2,vf1,vf4z occurs nowhere else. */
+#define EE_VU0_PROJECT_XYZ(dir, vec) \
+    __asm__ volatile( \
+        "lqc2 vf1, 0(%0)\n\tlqc2 vf2, 0(%1)\n\tvmul.xyz vf4, vf1, vf2\n\tvnop\n\tvnop\n\tvnop\n\t" \
+        "vmulax.xyz ACC, vf1, vf4x\n\tvmadday.xyz ACC, vf1, vf4y\n\tvmaddz.xyz vf2, vf1, vf4z\n\t" \
+        "vnop\n\tvnop\n\tvnop\n\tsqc2 vf2, 0(%1)" \
+        : : "r"(dir), "r"(vec) : "memory")
+
 /* ------------------------------------------------------------------------------------------
  * Legacy spellings used by the SDK-assisted track, so its sources rebuild with only their
  * include line changed (tools/rebuild_sdk_assisted.py). New code uses the ee_* names.
@@ -1175,6 +1218,8 @@ void ee_probe_vu0_normal_pipe_step(void *o, const void *a, const void *b, const 
 void ee_probe_vu0_normal_pipe_drain(void *o) { EE_VU0_NORMAL_PIPE_DRAIN(o); }
 void ee_probe_vu0_euler_global_force(void *f, void *p, void *v, int n, void *g, void *w, void *k) { EE_VU0_EULER_GLOBAL_FORCE(f, p, v, n, g, w, k); }
 void ee_probe_vu0_euler_spring(void *p0, void *p1, void *v0, void *v1, void *k, void *f0, void *f1) { EE_VU0_EULER_SPRING(p0, p1, v0, v1, k, f0, f1, 1.0f); }
+int ee_probe_vu0_half_project_flag(const void *d, void *v) { int f; EE_VU0_HALF_PROJECT_FLAG(f, d, v); return f; }
+void ee_probe_vu0_project_xyz(const void *d, void *v) { EE_VU0_PROJECT_XYZ(d, v); }
 #endif
 
 #endif /* DW2_EE_MACROS_H */

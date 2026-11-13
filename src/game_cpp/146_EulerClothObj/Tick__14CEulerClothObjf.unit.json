@@ -17,9 +17,9 @@
  "functions": [
   "0x2ea488"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 945,
- "note": "wave6/big2d: first draft from the asm (VU0 blocks of Apply in C pending macros)",
- "blocker": "draft: VU0 freedom-1/2 blocks need macros; s-reg order (this in s4), loop shapes"
+ "score": 691,
+ "note": "wave6/big2d: first draft from the asm (VU0 blocks of Apply in C pending macros); wave6/big2e: Apply VU0 blocks via EE_VU0_PROJECT_XYZ / EE_VU0_HALF_PROJECT_FLAG + EE_SQC2_VF (945->811), move/hit declared at the top with explicit Unit() (811->691)",
+ "blocker": "s-reg order (this s4, count s7), &move/&hit address pseudos in the first block, loop shapes"
 }

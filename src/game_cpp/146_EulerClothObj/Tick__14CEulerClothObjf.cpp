@@ -1,7 +1,9 @@
 /* CEulerClothObj::Tick(float) (0x2ea488). Written from the asm (wave6/big2d); layouts from the ctor draft.
  * The two VU0 blocks of the constraint switch (freedom 1: v = d * (d . v); freedom 2: half projection
- * v -= d * (d . v) when the MAC flags of d . v are set) have no macro in ee_macros.h yet: they are written
- * in C here and are requested (see the sidecar). */
+ * v -= d * (d . v) when the MAC flags of d . v are set) use EE_VU0_PROJECT_XYZ / EE_VU0_HALF_PROJECT_FLAG
+ * (ee_macros.h, wave 6 big2e). */
+#include "ee_macros.h"
+
 extern "C" {
 void Unit__7CVector(void *);
 void *__opRA3_f__7CVector(void *);
@@ -14,6 +16,8 @@ void ZeroClear__9CVector3N(void *);
 class CVector {
 public:
     float x, y, z, w;
+    void Unit() { Unit__7CVector(this); }
+    CVector(int) {}
     CVector() { Unit__7CVector(this); }
     CVector(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {}
     CVector(const CVector &s) { sceVu0CopyVector(this, __opRA3_f__7CVector((void *)&s)); }
@@ -52,20 +56,16 @@ public:
                 f->y = 0.0f;
                 f->z = 0.0f;
                 break;
-            case 1: {
-                float dot = d->direction.x * f->x + d->direction.y * f->y + d->direction.z * f->z;
-                f->x = d->direction.x * dot;
-                f->y = d->direction.y * dot;
-                f->z = d->direction.z * dot;
+            case 1:
+                EE_VU0_PROJECT_XYZ(&d->direction, f);
                 break;
-            }
             case 2: {
-                float dot = d->direction.x * f->x + d->direction.y * f->y + d->direction.z * f->z;
-                if (dot <= 0.0f) {
-                    f->x -= d->direction.x * dot;
-                    f->y -= d->direction.y * dot;
-                    f->z -= d->direction.z * dot;
-                }
+                int flag;
+                EE_VU0_HALF_PROJECT_FLAG(flag, &d->direction, f);
+                if (flag)
+                    EE_SQC2_VF(5, f, 0);
+                else
+                    EE_SQC2_VF(2, f, 0);
                 break;
             }
             }
@@ -147,12 +147,14 @@ void CEulerClothObj::Tick(float time)
     int count = data->count;
     float step = time / calcPerFrame;
     CVector zero(0.0f, 0.0f, 0.0f, 0.0f);
+    CVector move(0), hit(0);
 
     if (parent) {
         for (CCollisionObject **p = collisions.begin(); p != collisions.end(); p++)
             (*p)->SetNextFrame(*parent, calcPerFrame);
     }
-    CVector move, hit;
+    move.Unit();
+    hit.Unit();
     move.w = hit.w = 0.0f;
     for (int n = 0; n < calcPerFrame; n++) {
         if (collision) {
