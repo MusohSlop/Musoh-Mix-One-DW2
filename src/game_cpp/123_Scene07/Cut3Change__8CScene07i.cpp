@@ -86,8 +86,9 @@ extern "C" void Cut3Change__8CScene07i(Scene207 *s, int step)
             s->actors[i]->SetDraw(on, on);
             if (on)
                 s->actors[i]->ResetCloth();
+            bool draw = on;
             _10CBaseScene$m_horseArray[i]->Visible(on);
-            _10CBaseScene$m_horseArray[i]->SetDraw(on, on);
+            _10CBaseScene$m_horseArray[i]->SetDraw(draw, on);
             if (on)
                 _10CBaseScene$m_horseArray[i]->secondary.current = _13CSceneManager$m_nCurrentTick;
         }

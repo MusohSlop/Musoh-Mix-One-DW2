@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 108,
- "blocker": "regalloc: s/i get s1/s2 (orig s2/s1); soldier-horse motion index arithmetic (i-(half-155), i-8) folded differently"
+ "score": 68,
+ "blocker": "regalloc: s/i get s1/s2 (orig s2/s1); soldier-horse motion index arithmetic folded differently"
 }

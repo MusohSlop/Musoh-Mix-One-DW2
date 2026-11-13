@@ -10,7 +10,7 @@ struct Motion207 {
     MotionData207 *data;
     int first, end, current;
     void Current(int n) { current = n; }
-    void Assign(MotionData207 *m) { data = m; current = 0; first = 0; end = m->data->frames - 1; }
+    void Assign(MotionData207 *m) { MotionHeader207 *h = m->data; data = m; int last = h->frames - 1; current = 0; first = 0; end = last; }
 };
 struct Cloth207 { char pad[0x80b0]; bool reset; };
 struct Actor207 {
@@ -41,7 +41,7 @@ struct Human207 : Actor207 {
     int pad7;
     Cloth207 *cloth[4];         /* 0x3d4 */
     int count;                  /* 0x3e4 */
-    void ResetCloth() { int n = count; if (n > 0) { Cloth207 **p = cloth; do { (*p++)->reset = true; } while (--n); } }
+    void ResetCloth() { for (int i = 0; i < count; i++) cloth[i]->reset = true; }
 };
 struct Scene207 { int unknown; Human207 *actors[7]; Human207 *soldiers[16]; int ticks[4]; int cut; };
 
