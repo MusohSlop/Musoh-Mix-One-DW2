@@ -3,9 +3,10 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111-01",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -15,7 +16,6 @@
   "0x23ab18"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 28,
- "blocker": "FP scheduling of ee_div_s (scale/dz/dx divides ordered and allocated differently)"
+ "state": "exact",
+ "score": 0
 }
