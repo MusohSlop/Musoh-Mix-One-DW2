@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x201c80"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 33,
+ "blocker": "regalloc: a2/a3 swap (pointer vs height*2)"
+}
