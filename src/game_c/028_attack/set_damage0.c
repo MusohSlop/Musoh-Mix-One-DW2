@@ -125,9 +125,9 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
         if (um->kind != 136 && !(atk->flags & 0x8008) && v->maxhp) {
             int pct = v->hp * 100 / v->maxhp;
             int sp;
-            if (pct < 30) sp = d.damage * 4;
-            else if (pct < 60) sp = d.damage * 2;
-            else sp = d.damage;
+            sp = d.damage;
+            if (pct < 30) sp *= 4;
+            else if (pct < 60) sp *= 2;
             IncreaseSpecialPower(v, sp);
             IncreaseSpecialPower(u, d.damage / 8);
         }
@@ -154,19 +154,19 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
                     vm->height = 3.0f;
                 }
             }
-        } else if (!(*state & 0x20)) {
-            anim = atk->anim;
-        } else {
+        } else if (*state & 0x20) {
             anim = atk->anim2;
             if (atk->flags & 0x800) {
                 vm->velocity = vm->velocity / 10.0f;
                 vm->height = !u->type ? 7.0f : 2.0f;
             } else if ((unsigned)(atk->anim - 25) < 2) {
-                vm->velocity = 16.0f;
                 vm->height = vm->height - 20.0f;
+                vm->velocity = 16.0f;
             } else {
                 vm->height = atk->height * 0.5f;
             }
+        } else {
+            anim = atk->anim;
         }
         if (!back) anim++;
         if (v->hp <= 0) {
@@ -209,7 +209,13 @@ void set_damage0(DmgUnit *u, DmgUnit *v, DmgAttack *atk, float *point)
                     vm->velocity = 3.0f;
                     if ((unsigned)((unsigned short)vm->kind - 37) < 2) vm->height = 3.0f;
                     else vm->height = 8.0f;
-                } else if ((fl & 1) ? (*state & 0x40020) : (d.rate >= 2.0f || (*state & 0x8000000))) {
+                } else if (fl & 1) {
+                    if (*state & 0x40020) {
+                        anim = back ? 35 : 36;
+                        vm->velocity = 10.0f;
+                        vm->height = 8.0f;
+                    }
+                } else if (d.rate >= 2.0f || (*state & 0x8000000)) {
                     anim = back ? 35 : 36;
                     vm->velocity = 10.0f;
                     vm->height = 8.0f;
