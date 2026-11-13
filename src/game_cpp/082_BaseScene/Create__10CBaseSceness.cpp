@@ -1,6 +1,5 @@
 /* CBaseScene::Create(short, short) (0x2c78c0). From legacy slot_D535; wave6/big2: effect array first[10][20]
- * (outer loop count 9 in the original), ee_div_s for the two RotateY/RotateX angles. */
-#include "ee_macros.h"
+ * (outer loop count 9 in the original), native / for the two RotateY/RotateX angles (wave6/big2b: 990721-divnop cc1plus). */
 inline void*operator new(unsigned,void*p){return p;}
 inline void*operator new[](unsigned,void*p){return p;}
 extern "C" {void*memset(void*,int,unsigned);void Unit__7CVector(void*),Unit__7CMatrix(void*);void* sceDmaGetChan(int);void FlushCache(int);}
@@ -10,7 +9,7 @@ class CTextureManager{public:Array textures,files;short current,frame,context,ba
 class CMatrix;
 class CVector{public:float x,y,z,w;CVector(){Unit__7CVector(this);}CVector(float a,float b,float c):x(a),y(b),z(c),w(1){}CVector&operator*=(const CMatrix&);void Negate(){x=-x;y=-y;z=-z;}} __attribute__((aligned(16)));
 class CMatrix{public:float m[16];CMatrix(){Unit__7CMatrix(this);}void RotateY(float),RotateX(float);};
-class CLightManager{public:char direction[48],color[48],matrix[64];int enabled;void SetLightDirection(int,float,float,float),SetLightColor(int,float,float,float),SetAmbientColor(float,float,float);CLightManager(){new(direction)CVector[3];new(color)CVector[3];new(matrix)CMatrix;enabled=0;CVector v(0,0,-1);CMatrix rotation;rotation.RotateY(ee_div_s(g_fPI,6.0f));rotation.RotateX(ee_div_s(g_fPI,3.0f));v*=rotation;SetLightDirection(0,v.x,v.y,v.z);v.Negate();SetLightDirection(1,v.x,v.y,v.z);SetLightColor(0,0.6f,0.6f,0.6f);SetLightColor(1,0.2f,0.2f,0.2f);SetLightColor(2,0,0,0);SetAmbientColor(0.1f,0.1f,0.1f);}} __attribute__((aligned(16)));
+class CLightManager{public:char direction[48],color[48],matrix[64];int enabled;void SetLightDirection(int,float,float,float),SetLightColor(int,float,float,float),SetAmbientColor(float,float,float);CLightManager(){new(direction)CVector[3];new(color)CVector[3];new(matrix)CMatrix;enabled=0;CVector v(0,0,-1);CMatrix rotation;rotation.RotateY(g_fPI/6.0f);rotation.RotateX(g_fPI/3.0f);v*=rotation;SetLightDirection(0,v.x,v.y,v.z);v.Negate();SetLightDirection(1,v.x,v.y,v.z);SetLightColor(0,0.6f,0.6f,0.6f);SetLightColor(1,0.2f,0.2f,0.2f);SetLightColor(2,0,0,0);SetAmbientColor(0.1f,0.1f,0.1f);}} __attribute__((aligned(16)));
 class CCamera{public:CVector position,target;CMatrix view,projection,clip,screen,combined,inverse;int mode;float angle,nearClip,farClip,unused;int active;float scale,nearZ,farZ,fogNear,fogFar,fogScale;virtual~CCamera();void SetFog(float,float,unsigned char),MakeViewMatrix(),MakeClipMatrix(),MakeScreenMatrix();CCamera(){nearClip=8;angle=g_fPI*25.0f/180.0f;farClip=65535;position.y=100;position.z=200;target.y=50;active=0;scale=1;mode=0;SetFog(5000,20000,128);MakeViewMatrix();MakeClipMatrix();MakeScreenMatrix();}};
 struct SpriteManager{Array sprites,textures;};
 class CSdfReader{public:void*data;int unused;virtual~CSdfReader();CSdfReader():data(0){}};
