@@ -1,0 +1,32 @@
+{
+ "compile": [
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/library/306_exception/exception.bindings.json",
+ "functions": [
+  "0x3191a0",
+  "0x3191b0",
+  "0x319188",
+  "0x319290",
+  "0x319210",
+  "0x3191e8",
+  "0x319268",
+  "0x319470",
+  "0x319760",
+  "0x319230",
+  "0x3192b0",
+  "0x319320",
+  "0x3193b0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "score": 0
+}
