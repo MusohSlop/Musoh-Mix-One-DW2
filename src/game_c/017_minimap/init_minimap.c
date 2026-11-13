@@ -45,17 +45,18 @@ typedef struct MiniEnv { unsigned int vif[4]; MiniGifTag tag; u64 data[16]; } Mi
 #define MM_FLAT3(blk, k) \
     { \
         MM_HEADER(blk, 0x50000005, FL3_TAG[0] + 1, FL3_TAG[1]); \
-        init_flat3(blk + 32, 1); \
-        P64(blk + 32, 0) = 0x34b; \
+        q = blk + 32; \
+        init_flat3(q, 1); \
+        P64(q, 0) = 0x34b; \
         if ((k) == 0) { \
             c.r = 0; c.g = 0x60; c.b = 0; \
         } else { \
             c.r = 0; c.g = 0xff; c.b = 0; \
         } \
         c.a = 0x80; \
-        P64(blk + 32, 8) = MM_RGBAQ(c); \
-        P64(blk + 32, 0x18) = MM_RGBAQ(c); \
-        P64(blk + 32, 0x28) = MM_RGBAQ(c); \
+        P64(q, 8) = MM_RGBAQ(c); \
+        P64(q, 0x18) = MM_RGBAQ(c); \
+        P64(q, 0x28) = MM_RGBAQ(c); \
     }
 
 void init_minimap(void)
@@ -65,7 +66,7 @@ void init_minimap(void)
     MiniColor c;
     u64 tim, tex0;
     void *data;
-    unsigned char *blk;
+    unsigned char *blk, *q;
     float *xy;
     GroupBuff *g;
     UnitBuff *u;
@@ -160,7 +161,8 @@ void init_minimap(void)
             g->visible = 1;
             g->timer = 0;
             g->info = ((unsigned char (*)[255][0x50])group_info)[side][i];
-            for (blk = g->packet, j = 0; j < 2; j++, blk += 0x60) {
+            for (j = 0; j < 2; j++) {
+                blk = g->packet + j * 0x60;
                 MM_SPTEX_HEADER(blk);
                 init_spritex(blk + 32, tex0, 1);
                 v.v[0] = 168.0f; v.v[1] = 240.0f; v.v[2] = 184.0f; v.v[3] = 256.0f;
@@ -197,7 +199,8 @@ void init_minimap(void)
     u = player_buff_child;
     for (i = 0; i < 8; i++) {
         u->unit = (MiniUnit *)&unit_group[i * 0x250 + 0xbc050];
-        for (blk = u->packet, j = 0; j < 2; j++, blk += 0x60) {
+        for (j = 0; j < 2; j++) {
+                blk = u->packet + j * 0x60;
             MM_SPTEX_HEADER(blk);
             init_spritex(blk + 32, tex0, 1);
             P64(blk + 32, 0x10) = 0x160004000ULL;
@@ -209,7 +212,8 @@ void init_minimap(void)
     }
     u = unit_buff;
     for (i = 0; i < 324; i++) {
-        for (blk = u->packet, j = 0; j < 2; j++, blk += 0x60) {
+        for (j = 0; j < 2; j++) {
+                blk = u->packet + j * 0x60;
             MM_SPTEX_HEADER(blk);
             init_spritex(blk + 32, tex0, 1);
             v.v[0] = 168.0f; v.v[1] = 240.0f; v.v[2] = 184.0f; v.v[3] = 256.0f;
@@ -226,7 +230,8 @@ void init_minimap(void)
                 fb->z = 0.0f;
                 fb->x = 0.0f;
                 fb->timer = 0;
-                for (blk = fb->packet, j = 0; j < 2; j++, blk += 0x60) {
+                for (j = 0; j < 2; j++) {
+                blk = fb->packet + j * 0x60;
                     MM_SPTEX_HEADER(blk);
                     init_spritex(blk + 32, tex0, 1);
                     P64(blk + 32, 0x10) = ((u64)((k << 7) / 3) << 24) | 0x140408040ULL;
