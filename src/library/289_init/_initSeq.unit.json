@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 30
+ "score": 10,
+ "blocker": "register pair: original computes _picHeight (h<<4) into a1 and _picWidth into a2 and stores _picWidth first; computing height first gives the registers but swaps the two global stores (and the mp->width/height stores); MPEG1-default store block fixed by statement order"
 }

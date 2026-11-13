@@ -11,12 +11,12 @@ void _initSeq(sceMpeg *mp)
     u_int size;
 
     if (!_isMpeg2) {
-        _progressive_frame = 1;
-        _chroma_format = 1;
         _progressive_sequence = 1;
-        _matrix_coefficients = 5;
-        _frame_pred_frame_dct = 1;
+        _chroma_format = 1;
+        _progressive_frame = 1;
         _picture_structure = 3;
+        _frame_pred_frame_dct = 1;
+        _matrix_coefficients = 5;
     }
     _widthMB = (_horizontal_size + 15) >> 4;
     if (_isMpeg2 && !_progressive_sequence)
@@ -24,8 +24,8 @@ void _initSeq(sceMpeg *mp)
     else
         h = (_vertical_size + 15) >> 4;
     _heightMB = h;
-    _picWidth = _widthMB << 4;
     _picHeight = h << 4;
+    _picWidth = _widthMB << 4;
     if (_picWidth == mp->width && _picHeight == mp->height)
         return;
     mp->height = _picHeight;
