@@ -41,13 +41,8 @@ void MoveArrow(void) {
             M2C_FIELD(var_s1, f32 *, 0x14) = (f32) M2C_FIELD(var_s1, f32 *, 4);
             M2C_FIELD(var_s1, f32 *, 0x18) = (f32) M2C_FIELD(var_s1, f32 *, 8);
             M2C_FIELD(var_s1, f32 *, 0x1C) = (f32) M2C_FIELD(var_s1, f32 *, 0xC);
-            M2C_ERROR_(/* unknown instruction: lqc2 $vf1, ($s1) */);
-            M2C_ERROR_(/* unknown instruction: lqc2 $vf2, ($s2) */);
-            M2C_ERROR_(/* unknown instruction: vadd.xyzw $vf1xyzw, $vf1xyzw, $vf2xyzw */);
-            M2C_ERROR_(/* unknown instruction: vnop */);
-            M2C_ERROR_(/* unknown instruction: vnop */);
-            M2C_ERROR_(/* unknown instruction: vnop */);
-            M2C_ERROR_(/* unknown instruction: sqc2 $vf1, ($s1) */);
+            /* VU0 vadd.xyzw vf1 sequence (macro requested); C equivalent */
+            { int k; for (k = 0; k < 4; k++) ((f32 *)var_s1)[k] += ((f32 *)var_s2)[k]; }
             if (CollisionDetectFobj(sp, &sp10, var_s2 + 0x20, var_s1) != 0) {
                 M2C_FIELD(var_s1, s32 *, 0x24) = 0xF0;
                 M2C_FIELD(var_s1, s32 *, -0x10) = 0;
