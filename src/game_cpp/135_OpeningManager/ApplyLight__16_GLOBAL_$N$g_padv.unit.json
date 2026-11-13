@@ -18,7 +18,6 @@
   "0x2e1af0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 24,
- "blocker": "draft from legacy slot_D301.cpp; not yet iterated"
+ "state": "exact",
+ "score": 0
 }
