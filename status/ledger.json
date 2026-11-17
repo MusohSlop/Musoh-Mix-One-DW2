@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T21:44:00+00:00",
+ "generated_utc": "2026-11-17T21:45:59+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1149,7 +1149,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadPixelToAdr.c",
-   "score": 54
+   "score": 40
   },
   {
    "address": "0x20bad8",
@@ -3158,7 +3158,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/default_data_revision.c",
-   "score": 168
+   "score": 72
   },
   {
    "address": "0x21dfb0",
@@ -7126,9 +7126,8 @@
    "size": 1104,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/037_stageclp/renew_frame_horse.c",
-   "score": 31
+   "state": "exact-macro",
+   "unit": "main:src/game_c/037_stageclp/renew_frame_horse.c"
   },
   {
    "address": "0x24bfb8",
