@@ -15,32 +15,36 @@ typedef struct {
 } Dialog;
 typedef struct { short x, y; int z; int pad[4]; } Vertex;   /* 24-byte GS XYZ2 block */
 
+typedef struct {
+    int prefix[3];
+    int x, y, width, height;
+    int suffix[5];
+} Image;
+
 extern Dialog *iyncp;
-extern int iynid[14][12];
+extern Image iynid[14];
 extern volatile int gScreenX, gScreenY, gResV_div;
 
 void InpYNPutAnimeShinpuku(int frame, u32 index, Anim *a, u64 *packet)
 {
     Vertex *v = (Vertex *)((char *)packet + 0x20);
-    int *id;
     int x, y;
 
     if (index < 14 && iyncp->visible[index] && a->active) {
         if (a->time < a->period / 2) {
-            id = iynid[index];
-            x = gScreenX + a->x + (iyncp->x + id[3]);
-            y = gScreenY + a->y / gResV_div + (iyncp->y / gResV_div + id[4] / gResV_div);
+            x = gScreenX + a->x + (iyncp->x + iynid[index].x);
+            y = gScreenY + a->y / gResV_div + (iyncp->y / gResV_div + iynid[index].y / gResV_div);
             v[0].x = x * 16;
             v[0].y = y * 16;
             v[0].z = 0xffff;
-            v[1].x = (x + id[5]) * 16;
+            v[1].x = (x + iynid[index].width) * 16;
             v[1].y = y * 16;
             v[1].z = 0xffff;
-            y += id[6] / gResV_div;
+            y += iynid[index].height / gResV_div;
             v[2].x = x * 16;
             v[2].y = y * 16;
             v[2].z = 0xffff;
-            v[3].x = (x + id[5]) * 16;
+            v[3].x = (x + iynid[index].width) * 16;
             v[3].y = y * 16;
             v[3].z = 0xffff;
         }

@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 211,
- "blocker": "regalloc/scheduling: original keeps several copies of &iynid[index] (macro expansions) and 4 volatile gResV_div loads"
+ "score": 176,
+ "blocker": "Repeated native descriptor access recovers several original copies. The candidate has an extra saved register and misplaced coordinate writes at 400/372 bytes.",
+ "note": "Recover 14 image descriptors of 48 bytes each from the original iynid extent and verified field loads. Direct member indexing improves 211 to 176. Original-order coordinate writes scored worse."
 }
