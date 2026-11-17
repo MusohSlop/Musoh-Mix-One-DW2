@@ -20,12 +20,13 @@ typedef struct MotionPlayer {
 } MotionPlayer;
 
 extern void set_interpolate_motion(int *motion, RunMotionModel *model, int first, int last, int flag, float rate);
-extern void run_frame_motion(int *motion, RunMotionModel *model, int first, int last, int flag, float frame);
+/* The float precedes integer setup at this call site; the EE uses separate argument banks. */
+extern void run_frame_motion(float frame, int *motion, RunMotionModel *model, int first, int last, int flag);
 extern void RunFaceMotion(RunMotionModel *model);
 
 void run_motion(MotionPlayer *player, RunMotionModel *model)
 {
-    int done, first, last, flag;
+    int done, first, last, flag, interpolated;
     float frame;
     int *data;
 
@@ -40,9 +41,10 @@ void run_motion(MotionPlayer *player, RunMotionModel *model)
     }
     frame = player->frame;
     done = 0;
+    interpolated = model->interpolated;
     data = player->data;
     if (frame < 0.0f) {
-        if (model->interpolated == 0) {
+        if (interpolated == 0) {
             set_interpolate_motion(data, model, first, last, flag, 0.0f);
             done = 1;
         }
@@ -52,19 +54,23 @@ void run_motion(MotionPlayer *player, RunMotionModel *model)
             MotionBone *bone = &model->bones[index];
             for (; index <= last; index++, bone++) {
                 float *p, *q;
+                float divisor;
                 for (component = 0, p = bone->rot; component < 3; p++) {
                     if ((bone->mask >> (component++ + 3)) & 1)
                         *p += ee_div_s(p[8] - *p, -frame);
                 }
-                for (component = 0, q = bone->trans; component < 3; q++) {
+                component = 0;
+                divisor = -frame;
+                q = bone->trans;
+                for (; component < 3; q++) {
                     if ((bone->mask >> component++) & 1)
-                        *q += ee_div_s(q[8] - *q, -frame);
+                        *q += ee_div_s(q[8] - *q, divisor);
                 }
                 bone->dirty = 0;
             }
         }
     } else {
-        run_frame_motion(data, model, first, last, flag, frame);
+        run_frame_motion(frame, data, model, first, last, flag);
     }
     if (done)
         model->interpolated = 1;

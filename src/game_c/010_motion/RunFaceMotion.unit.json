@@ -15,9 +15,8 @@
  "functions": [
   "0x2129b8"
  ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 48,
- "blocker": "register allocation: done/next-face registers differ; interpolator base/index and loop-header order",
- "note": "wave091/D: cache interpolated and rate before the inner frame test;59\u219248. Shared next-bone helper variant57, native-div profiles unchanged, run_pose extraction62, explicit next-face iterator48; kept header unchanged. Final eighth trial: deferred faces initialization and local bone-index/address temporaries score59 versus48; baseline retained. Later run_motion local C-loop expansion is a future-wave lead (not trialed here after cap)."
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091-D: authoritative MATCH 516 B at 0x2129b8, unchanged 990721/as991111a/G8/no-strict-aliasing profile. Root-authorized distinct sibling/RTL phase after exact run_motion: six compiler invocations, baseline48, local C-loop expansion10, defer faces initialization2, explicit next-bone6, initialize component before next-bone4, explicit outer next-index0. Local interpolation expansion restores index-before-address and removes nested helper argument lifetimes; faces initialized after the early return fixes the prologue and first loop setup. Explicit next-bone after component initialization reproduces the exact interpolation sibling ordering. RTL showed equal outer next-index/next-face allocation priorities with PRE pseudo-order selecting s6/s7; a natural next_index local created before the body restores original allocation. Callee signatures unchanged; no owned local data, no shared/header/tool/macro edits."
 }
