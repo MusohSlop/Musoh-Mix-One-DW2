@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T21:36:22+00:00",
+ "generated_utc": "2026-11-17T21:37:49+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1139,7 +1139,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadClut0.c",
-   "score": 297
+   "score": 264
   },
   {
    "address": "0x20b878",
@@ -3118,9 +3118,8 @@
    "size": 932,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/016_comalgo/set_player_num.c",
-   "score": 22
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/set_player_num.c"
   },
   {
    "address": "0x21d098",
