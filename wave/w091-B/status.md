@@ -9,3 +9,5 @@
 - nonmatching 0x327810 sceSifCallRpc: 90 -> 52 with the shared packet representation and zero-callback arm first.
 - parked _initRefImages140, sceSifRebootIop29, sceGsSetDefDispEnv299 and sceSifCheckStatRpc24 after bounded pointer/loop/union/branch trials; details in sidecars.
 - nonmatching _updateRefImage:108 ->106 with a cached initial picture type; final metadata store still reloads. _getAllRefs14 and decBs014 stay parked after bounded table/profile checks.
+- nonmatching _sceSifCmdIntrHdlr:56 ->40 with advancing source/destination pointers; existing qualifier issue remains unruled and no exact claim.
+- nonmatching _printf:251 ->200 with a local second width digit and inverted hex digit choice. sceMpegDemuxPssRing remains84 after seven bounded forms.

@@ -8,7 +8,7 @@
 int _sceSifCmdIntrHdlr(int ca)
 {
     sceSifQword pkt[7];
-    sceSifQword *src;
+    sceSifQword *src, *dst;
     volatile sceSifCmdHdr *hdr;
     sceSifCmdData *cd;
     CmdDataTable *table;
@@ -23,8 +23,9 @@ int _sceSifCmdIntrHdlr(int ca)
     n = (size + 15) / 16;
     src = (sceSifQword *)hdr;
     hdr->psize = 0;
+    dst = pkt;
     for (i = 0; i < n; i++)
-        pkt[i] = src[i];
+        *dst++ = *src++;
     isceSifSetDChain();
     hdr = (sceSifCmdHdr *)pkt;
     if (hdr->cid < 0) {
