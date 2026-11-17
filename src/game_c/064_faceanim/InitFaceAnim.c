@@ -1,9 +1,9 @@
 /* faceanim.c: InitFaceAnim */
 typedef struct FaceAnim {
-    int current;            /* 0x00 */
-    int target;             /* 0x04 */
+    float current;          /* 0x00 */
+    float target;           /* 0x04 */
     int *data;              /* 0x08 */
-    int elapsed;            /* 0x0c */
+    int interpolated;       /* 0x0c */
     int start;              /* 0x10 */
     int end;                /* 0x14 */
     char *schedule;         /* 0x18 */
@@ -12,24 +12,29 @@ typedef struct FaceAnim {
 
 typedef struct FaceAnimSet {
     FaceAnim part[4];
-    int face;               /* 0x80 */
+    int count;              /* 0x80 */
 } FaceAnimSet;
 
-void InitFaceAnim(FaceAnimSet *set, int face, int *data)
+typedef struct FaceMotionData {
+    int clip_count;
+    int clip_size[0];
+} FaceMotionData;
+
+void InitFaceAnim(FaceAnimSet *set, int count, FaceMotionData *data)
 {
     int i, j, offset;
     FaceAnim *anim;
 
     for (i = 0; i < 4; i++) {
         anim = set->part + i;
-        offset = (data[0] + 4) / 4 * 16;
+        offset = (data->clip_count + 4) / 4 * 16;
         for (j = 0; j < i; j++) {
-            offset += (data[j + 1] + 15) / 16 * 16;
+            offset += (data->clip_size[j] + 15) / 16 * 16;
         }
-        anim->current = 0;
-        anim->target = 0;
-        anim->elapsed = 0;
-        anim->data = data + offset / 4;
+        anim->current = 0.0f;
+        anim->target = 0.0f;
+        anim->interpolated = 0;
+        anim->data = (int *)data + offset / 4;
         switch (i) {
         case 0:
             anim->start = 38;
@@ -55,5 +60,5 @@ void InitFaceAnim(FaceAnimSet *set, int face, int *data)
         anim->schedule = anim->buffer;
         anim->buffer[0] = 0;
     }
-    set->face = face;
+    set->count = count;
 }
