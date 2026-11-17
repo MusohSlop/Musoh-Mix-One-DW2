@@ -22,7 +22,8 @@ typedef struct LoopContext {
 int KPutsLoop(char *text)
 {
     int seat = ((LoopContext *)&kc)->handle.halves.seat;
-    unsigned int id, i, count, oldest, maximum, previous;
+    unsigned int id, i, count, oldest, maximum;
+    unsigned short previous;
     if (seat >= 4) seat = FindFreeSeat();
     id = KPutsMain(text, 0, 256);
     seat = KPutsSeatSub(seat, 0, (kc.y * gResV_div - 16) / gResV_div,
