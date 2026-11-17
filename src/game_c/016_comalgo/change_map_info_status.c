@@ -6,8 +6,8 @@ void change_map_info_status(void)
     int i, j, y;
     for (i = 0; i < 16; i++) {
         for (j = 0; j < 16; j++) {
-            unsigned char *w = &field_wall_data[(i << 1) + 1][(j << 1) + 1];
             MapInfo *m = &map_info[i][j];
+            unsigned char *w = &field_wall_data[(i << 1) + 1][(j << 1) + 1];
             if (!(*w & 4)) {
                 if (!m->a) {
                     if (!m->b) m->status = 3;

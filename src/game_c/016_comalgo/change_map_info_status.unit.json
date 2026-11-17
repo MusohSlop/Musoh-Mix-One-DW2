@@ -1,21 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x218ad0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 53,
- "note": "row address: original computes (2i+1)*33 via ((x+1)<<5)+(x+2) and steps the wall pointer before the map pointer; ours folds differently | wave5/g5: y=(i<<1)+1 hoisted 72, row/col pointer walking 250."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x218ad0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 28,
+  "note": "row address: original computes (2i+1)*33 via ((x+1)<<5)+(x+2) and steps the wall pointer before the map pointer; ours folds differently | wave5/g5: y=(i<<1)+1 hoisted 72, row/col pointer walking 250. | nov17/E (8 attempts): declare map pointer before wall pointer improves 53->28 and exactly aligns inner loop. Split row pointers, WallAt inline helper, unsigned indices and no-gcse do not fix outer-loop multiplication/constant folding (28-154). Remaining field_wall_data +34 folding into base versus original row calculation."
 }
