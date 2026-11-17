@@ -15,8 +15,7 @@
   "0x240720"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 79,
- "blocker": "legacy D09: unsigned->float conversion blocks and div ordering",
- "note": "wave6/big7b: profile divnop + 991111-01-swap (--compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap)."
+ "state": "exact",
+ "score": 0,
+ "note": "wave091/C: load the sheet index after computing texture columns/rows to preserve original scalar register allocation; existing divnop/swap profile. Whole-function check MATCH (724 bytes; no owned relocatable data)."
 }
