@@ -5,7 +5,7 @@
 extern float acosf(float value);
 
 static __inline__ int CrossPoint(CVector *result, const CVector *start,
-                                 const CVector *direction, const CVector *normal,
+                                 const CVector *direction, const float *normal,
                                  float distance)
 {
     CVector offset;
@@ -24,7 +24,7 @@ int CalcPolyVert(float *position, float *normal, const float *from, const float 
 {
     CVector cross, minimum, maximum, projection, radial, shifted_from, shifted_to;
     CVector outward[2], delta, expanded[2], edge[3], relative[3], face;
-    const CVector *plane = (const CVector *)plane_data;
+    const float *plane = plane_data;
     const CVector *vertex = (const CVector *)vertices;
     int i, j;
     float radius = 50.0f;
@@ -35,7 +35,7 @@ int CalcPolyVert(float *position, float *normal, const float *from, const float 
     ee_vscale_xyz(&radial, plane, -radius);
     ee_vadd_xyzw(&shifted_to, to, &radial);
     dot = ee_vdot3(&shifted_to, plane);
-    offset = plane->v[3];
+    offset = plane[3];
     end_distance = dot + offset;
     dot = ee_vdot3(from, plane);
     if (!(dot + offset >= 0.0f && end_distance <= 0.0f))
@@ -57,10 +57,10 @@ int CalcPolyVert(float *position, float *normal, const float *from, const float 
     }
     if (count != 2 && (minimum.v[1] > cross.v[1] || maximum.v[1] < cross.v[1]))
         return 0;
-    sceVu0ScaleVector(&projection, plane, -end_distance);
+    sceVu0ScaleVector(&projection, (const CVector *)plane, -end_distance);
     ee_vadd_xyzw(&cross, &projection, &shifted_to);
-    if ((plane->v[2] == 0.0f || (minimum.v[0] <= cross.v[0] && cross.v[0] <= maximum.v[0]))
-        && (plane->v[0] == 0.0f || (minimum.v[2] <= cross.v[2] && cross.v[2] <= maximum.v[2]))) {
+    if ((plane[2] == 0.0f || (minimum.v[0] <= cross.v[0] && cross.v[0] <= maximum.v[0]))
+        && (plane[0] == 0.0f || (minimum.v[2] <= cross.v[2] && cross.v[2] <= maximum.v[2]))) {
         ee_copy16(normal, plane);
         ee_vscale_xyz(&radial, plane, radius);
         ee_vadd_xyzw(position, &cross, &radial);
@@ -90,7 +90,7 @@ int CalcPolyVert(float *position, float *normal, const float *from, const float 
             ee_vadd_xyzw(&expanded[i], &vertex[i], &outward[i]);
         }
         {
-            float normal_z = plane->v[2];
+            float normal_z = plane[2];
             for (j = 0; j < 2; j++) {
                 ee_copy16(&minimum, &vertex[j]);
                 ee_copy16(&maximum, &vertex[j]);
@@ -101,12 +101,12 @@ int CalcPolyVert(float *position, float *normal, const float *from, const float 
                         maximum.v[i] = expanded[j].v[i];
                 }
                 if ((normal_z == 0.0f || (minimum.v[0] <= cross.v[0] && cross.v[0] <= maximum.v[0]))
-                    && (plane->v[0] == 0.0f || (minimum.v[2] <= cross.v[2] && cross.v[2] <= maximum.v[2]))) {
+                    && (plane[0] == 0.0f || (minimum.v[2] <= cross.v[2] && cross.v[2] <= maximum.v[2]))) {
                     float distance;
                     ee_vsub_xyzw(&delta, &vertex[j], to);
                     delta.v[1] = 0.0f;
                     distance = ee_vu0_sqrt(ee_vdot3(&delta, &delta));
-                    if (radius < distance && ee_vdot3(to, plane) + plane->v[3] > 0.0f)
+                    if (radius < distance && ee_vdot3(to, plane) + plane[3] > 0.0f)
                         return 0;
                     ee_copy16(normal, plane);
                     ee_vsub_xyzw(&delta, &vertex[j], &cross);
