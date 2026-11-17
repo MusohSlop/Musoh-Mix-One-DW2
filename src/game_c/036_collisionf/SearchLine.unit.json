@@ -16,6 +16,7 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 443,
-  "note": " | nov17/E (7 attempts): total-1 address retention435 versus443; explicit count reloads440; no-gcse788,991111539,no-strict-aliasing443. No source retained; larger return-flow and register allocation differences remain."
+  "score": 401,
+  "note": " | nov17/E (7 attempts): total-1 address retention435 versus443; explicit count reloads440; no-gcse788,991111539,no-strict-aliasing443. No source retained; larger return-flow and register allocation differences remain. D fresh typed-count/geometry phase: original uses both lhu raw count and lh adjusted count; explicit unsigned available snapshot421. Native normalize_segment helper scopes transient delta and restores normal-output s8,401. Whole MISMATCH1232/1304 B,15relocs. Five checks inclbaseline443: statement primitives421neutral; shared-delta4argument helper not inlined, INVALID, rejected. No shared/exact edits.",
+  "blocker": "Remaining signed-count/last-index spill layout, transient segment-vector address lifetime, and merged return/call blocks. Normal-output parameter now stays in original s8."
 }

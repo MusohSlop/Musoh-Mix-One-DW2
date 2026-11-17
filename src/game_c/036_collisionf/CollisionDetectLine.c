@@ -25,8 +25,9 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  if((unsigned)x>=16||z<0||z>=16)return 0;
  line=fieldObj[z][x].line;
  sdk_copy16(rayStart,start);sdk_copy16(rayEnd,end);
- center[0]=(x+0.5f)*5000.0f;center[2]=(z+0.5f)*5000.0f;
+ center[2]=(z+0.5f)*5000.0f;
  rayEnd[1]=rayStart[1]=start[1]-5.0f;
+ center[0]=(x+0.5f)*5000.0f;
  if(endX<center[0])quadrant=endZ<center[2]?0:2;
  else quadrant=endZ<center[2]?1:3;
  radius=50.0f;
@@ -47,8 +48,8 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
    if(*hi<*a)*hi=*a;
   }
  }
- if(large){sdk_sub_vector(minimum,minimum,radiusVectorL);sdk_add_vector(maximum,maximum,radiusVectorL);}
- else{sdk_sub_vector(minimum,minimum,radiusVectorS);sdk_add_vector(maximum,maximum,radiusVectorS);}
+ if(large){EE_VSUB_XYZW(minimum,minimum,radiusVectorL);EE_VADD_XYZW(maximum,maximum,radiusVectorL);}
+ else{EE_VSUB_XYZW(minimum,minimum,radiusVectorS);EE_VADD_XYZW(maximum,maximum,radiusVectorS);}
  for(;line;line=line->next){
   if(!(flags&2)&&line->type==1)continue;
   if(!(short)large&&line->type==2)continue;
@@ -87,8 +88,8 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
    if(*hi<*a)*hi=*a;
   }
  }
- if(large){sdk_sub_vector(minimum,minimum,radiusVectorL);sdk_add_vector(maximum,maximum,radiusVectorL);}
- else{sdk_sub_vector(minimum,minimum,radiusVectorS);sdk_add_vector(maximum,maximum,radiusVectorS);}
+ if(large){EE_VSUB_XYZW(minimum,minimum,radiusVectorL);EE_VADD_XYZW(maximum,maximum,radiusVectorL);}
+ else{EE_VSUB_XYZW(minimum,minimum,radiusVectorS);EE_VADD_XYZW(maximum,maximum,radiusVectorS);}
  line=fieldObj[z][x].line;
  for(;line;line=line->next){
   if(!(flags&2)&&line->type==1)continue;

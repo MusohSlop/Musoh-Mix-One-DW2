@@ -16,7 +16,7 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 410,
-  "blocker": "draft from SDK-assisted slot-D collision_line_order.c (1864/1996 B)",
-  "note": "wave6/big2b: profile 2.9-ee-990721-divnop/same 426->410 | wave091/E second pass: baseline410; no-gcse930 and separate radius sub/add condition blocks485. No source retained. Original duplicates large/small VU bodies while current joins their radius-pointer choice; additional bounds-pointer/boolean lifetimes remain."
+  "score": 247,
+  "blocker": "Remaining bounds-pointer aliases, large-flag spill slot, return boolean branch folding and coordinate address schedules; duplicated VU radius arms and center FP registers now match.",
+  "note": "wave6/big2b: profile 2.9-ee-990721-divnop/same 426->410 | wave091/E second pass: baseline410; no-gcse930 and separate radius sub/add condition blocks485. No source retained. Original duplicates large/small VU bodies while current joins their radius-pointer choice; additional bounds-pointer/boolean lifetimes remain. D follow-up: existing statement VU add/sub macros restore both duplicated radius-arm bodies (410->285); z/height/x source order restores center FP allocation (285->247). Whole MISMATCH1952/1996 B. Seven checks includingbaseline: bounds pointer order292/helper383, no-thread-jumps285, collAttr maskneutral247 rejected. No shared or exact changes."
 }
