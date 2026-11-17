@@ -62,3 +62,6 @@ Assigned095_plane/096_locus/098_feffect. AddPlane earlier A probes excluded; exa
 
 Transferred164_effctlow/166_CoreShader plus private headers from A; main sources reconciled first.164 FeedBackPCRTC53 stays capped and frozen.
 - nonmatching AddChunkFixObj (0x2f0a10):1260 ->2, equal968-byte body/240-byte frame. Native classes, sixteen-byte primitive records, camera/light layouts,128-byte micro-matrix memcpy, inverse translation clears and packet helpers replace malformed C draft. Eight builds; only count reload scheduling remains. No preexisting exact unit depends on private166 header.
+- parked ScissorTriangle224 after six bounded profile/swap-helper/second-array/index-local forms; no source/profile retained.
+- nonmatching RenderTriangleScissor:851 ->400. Native SNodeArray local accounts for original13056-byte frame, vector setters, scoped initialization counter, repeated node fields and color cursors recover source structure. Eight builds; remaining outer-loop allocation and constant hoists.
+- nonmatching RenderTriangle3:2086 ->769. Replaced placeholder/static-stack draft with native vector/matrix/camera layouts, correct reflected/diffuse lighting, complete GIF output, basis helpers and owned12-byte specular RGB initializer. Eight builds; pinned divnop plus no-rerun profile. Remaining allocation/spills and clipping schedule;2116B versus2120B.
