@@ -14,3 +14,10 @@
 - nonmatching _getRef0:861 ->842 with early luma buffer pointer; vfprintf stays10 after seven scratch-only forms/profiles.
 - nonmatching kpmDispCreate:316 ->309 by ordering the horizontal offset product; kpmDispSetTags remains240 after seven variants.
 - powf remains8 after optimization/profile checks; reload CSE has no independent disable option in the original GPL frontend. sceIoctl remains parked at8: only known close requires unsupported dead RPC code/extra frame space, so no such code added.
+
+## Follow-on game C scope
+
+Assigned 034_horse,063_evefcty,077_stgtitle,079_crystal,081_title; renew_frame_horse excluded (root-owned037).
+- nonmatching TITLE_ModeManage:34 ->10; recovered Continue/options exit block layout. Seven builds including baseline/one unsupported flag failure.
+- nonmatching g_InitStageEffectWeather:98 ->18; explicit A+D cursor and packet field store order. Original376-byte text size restored. Eight builds; residual scheduling only.
+- exact set_motion_effect_horse (0x24b038):1312 text bytes plus552 owned .rodata MATCH. Bone offset before model address and recovered interleaved effect scale argument; eight source trials.
