@@ -77,3 +77,5 @@
 - Exact `MKNJ_ChgCharaName`0x2c1308,316 bytes, plain C. Cache the glyph descriptor pointer (165->79), pack CLAMP fields in native field order (16), snapshot four scaled UV values as ints and preserve per-vertex stores (MATCH). Full checker MATCH after eight bounded checks. No shared types or exact functions modified. `SMES_ActInMess` remains46 after baseline and one address-priority store probe77; complete first/third blocks preserved.
 
 - Exact `SMES_ReadMessData`0x2c27d0,624 bytes, plain C. Native indexed `(group*2+i)*5+base` sector addresses restore all three loop inductions and grouped force scaling (126->12); explicit side/stage snapshots recover initial load scheduling (MATCH). Full checker MATCH after four checks. No header changes.
+
+- Improved `SMES_StartMess`239->210 after four fresh checks: explicit outer frame owner restores the original separate font-base addition and body length. UV/texture cursor registers and state-initialization stores remain; expanded chained-color/coordinate forms regress306/325, so stop rather than repeat statement sweeps. No exact-count claim.
