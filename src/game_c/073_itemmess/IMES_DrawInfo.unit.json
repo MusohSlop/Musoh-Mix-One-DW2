@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 523,
- "blocker": "w6/big5c: divnop native /, rx/ry locals, per-row offsets ofs[2], stack decl order, u16 narrowing, tex0 widening, direct DispTable reads. Remaining: scheduling/regalloc in vertex setup and loop tail"
+ "score": 407,
+ "blocker": "vertex construction scheduling and coordinate/texture packet tail allocation; 1808/1816 bytes, original 560-byte frame preserved",
+ "note": "wave091-A: typed inline project_fog_vertex models both original Apply/Scale/FTOI sequences, matching the recovered draw_sheet_light helper; native sprite position/texture helpers and word/halfword coordinate union. Six attempts: projection424; sprite/CLAMP helpers+alpha branch426; typed coordinates+original CLAMP grouping407; vertex_xy helper453 rejected; explicit coordinate union407; texture-width getter590 rejected. Kept407, valid whole MISMATCH with no owned data. Parked without another concrete semantic lever; two attempts remain."
 }
