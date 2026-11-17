@@ -21,39 +21,46 @@ static __inline__ void advance_meteor(MeteorMger *m)
     m->angle = angle;
     m->speed += 4.0f;
     m->count++;
-    if (angle > 3.1415927410125732f)
-        angle -= 6.2831854820251465f;
-    else if (angle <= -3.1415927410125732f)
-        angle += 6.2831854820251465f;
-    m->angle = angle;
+    {
+        float *stored_angle = &_sMeteorMger.angle;
+
+        if (angle > 3.1415927410125732f)
+            angle -= 6.2831854820251465f;
+        else if (angle <= -3.1415927410125732f)
+            angle += 6.2831854820251465f;
+        *stored_angle = angle;
+    }
 }
 
 void _EventMeteorAnim(void)
 {
     sceVu0FVECTOR v;
+    MeteorMger *meteor;
     u64 rgba;
     float angle, sx, sy, c, s;
-    int alpha;
+    int frame, gray;
 
-    if (!_sMotEveData.meteor_active || _sMeteorMger.count >= 46) {
+    if (!_sMotEveData.meteor_active)
         return;
-    }
-    if (_sMeteorMger.count < 15) {
-        alpha = ((_sMeteorMger.count + 1) * 16) & 0xff;
+    frame = _sMeteorMger.count;
+    if (frame >= 46)
+        return;
+    if (frame < 15) {
+        gray = ((frame + 1) * 16) & 0xff;
         _sMeteorMger.size += 1.0f;
-    } else if (_sMeteorMger.count < 30) {
-        alpha = 255;
+    } else if (frame < 30) {
+        gray = 255;
     } else {
-        alpha = ((45 - _sMeteorMger.count) * 16) & 0xff;
-        if (alpha < 0) {
-            alpha = 0;
+        gray = ((45 - frame) * 16) & 0xff;
+        if (gray < 0) {
+            gray = 0;
         }
         _sMeteorMger.size -= 1.0f;
         if (_sMeteorMger.size < 0.0f) {
             _sMeteorMger.size = 0.0f;
         }
     }
-    rgba = meteor_rgbaq(alpha);
+    rgba = meteor_rgbaq(gray);
     {
         GourTex *tile = &_sMeteorData[SCRATCH_BUFFER].tile;
         tile->vertex[0].rgba = rgba;
@@ -67,6 +74,7 @@ void _EventMeteorAnim(void)
     sceVu0ApplyMatrix(v, GsWSMATRIX, _sMeteorMger.start);
     sceVu0DivVectorXYZ(v, v, v[3]);
 
+    /* XYZ2 uses a 12.4 coordinate in each 16-bit screen lane. */
     angle = _sMeteorMger.angle;
     {
         float size;
@@ -75,11 +83,11 @@ void _EventMeteorAnim(void)
     }
     {
         GourTex *tile = &_sMeteorData[SCRATCH_BUFFER].tile;
-        tile->vertex[0].x = fptosi(v[0] + s) << 4;
+        tile->vertex[0].x = (unsigned int)fptosi(v[0] + s) << 4;
     }
     {
         GourTex *tile = &_sMeteorData[SCRATCH_BUFFER].tile;
-        tile->vertex[0].y = fptosi(v[1] + c * 0.5f) << 4;
+        tile->vertex[0].y = (unsigned int)fptosi(v[1] + c * 0.5f) << 4;
     }
     _sMeteorData[SCRATCH_BUFFER].tile.vertex[0].z = 0xffff;
 
@@ -103,11 +111,11 @@ void _EventMeteorAnim(void)
     {
         GourTex *tile = &_sMeteorData[SCRATCH_BUFFER].tile;
         float x = v[0];
-        tile->vertex[1].x = fptosi(x + s) << 4;
+        tile->vertex[1].x = (unsigned int)fptosi(x + s) << 4;
         sx = x;
         {
             float y = v[1];
-            tile->vertex[1].y = fptosi(y + c * 0.5f) << 4;
+            tile->vertex[1].y = (unsigned int)fptosi(y + c * 0.5f) << 4;
             sy = y;
         }
         tile->vertex[1].z = 0xffff;
@@ -132,8 +140,8 @@ void _EventMeteorAnim(void)
     }
     {
         GourTex *tile = &_sMeteorData[SCRATCH_BUFFER].tile;
-        tile->vertex[2].x = fptosi(sx + s) << 4;
-        tile->vertex[2].y = fptosi(sy + c * 0.5f) << 4;
+        tile->vertex[2].x = (unsigned int)fptosi(sx + s) << 4;
+        tile->vertex[2].y = (unsigned int)fptosi(sy + c * 0.5f) << 4;
         tile->vertex[2].z = 0xffff;
     }
 
@@ -150,17 +158,21 @@ void _EventMeteorAnim(void)
         angle = result;
     }
     {
+        float sine = ee_vu0_sin(angle);
         float size;
-        s = ee_vu0_sin(angle) * (size = _sMeteorMger.size);
+
+        meteor = &_sMeteorMger;
+        size = meteor->size;
+        s = sine * size;
         c = ee_vu0_cos(angle) * size;
     }
     {
         GourTex *tile = &_sMeteorData[SCRATCH_BUFFER].tile;
-        tile->vertex[3].x = fptosi(sx + s) << 4;
-        tile->vertex[3].y = fptosi(sy + c * 0.5f) << 4;
+        tile->vertex[3].x = (unsigned int)fptosi(sx + s) << 4;
+        tile->vertex[3].y = (unsigned int)fptosi(sy + c * 0.5f) << 4;
         tile->vertex[3].z = 0xffff;
     }
 
     sceVif1PkRef(&gVif1Packet[SCRATCH_BUFFER], &_sMeteorData[SCRATCH_BUFFER], 13, 0, 0, 0);
-    advance_meteor(&_sMeteorMger);
+    advance_meteor(meteor);
 }
