@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 58,
- "note": "Checkpoint 112: retain native left-coordinate snapshot and write it after starting the first vertical divide, as in the original. Score 73 to 58, whole 424/424 B MISMATCH, no owned data. Three origin-shaping probes, narrowed coordinates, and alternate vertical store scheduling did not improve the retained draft."
+ "note": "Checkpoint 112: retain native left-coordinate snapshot and write it after starting the first vertical divide, as in the original. Score 73 to 58, whole 424/424 B MISMATCH, no owned data. Three origin-shaping probes, narrowed coordinates, and alternate vertical store scheduling did not improve the retained draft. Checkpoint 125: original init_gour RGBAQ offsets and exact g_SelLR_move confirm the interleaved GS vertices and trailing packet pad. Shared GS vertex and init_gour declarations retain score 58."
 }
