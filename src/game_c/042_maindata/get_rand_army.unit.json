@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111-01",
+  "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 53,
+ "score": 42,
  "blocker": "group_info side/base address association and register allocation in both loops",
- "note": "wave091/D: reuse n as first traversal counter (matches original s0 lifetime), explicit row/leader byte offsets prevent +76 base folding;86\u219253. Eight iterations; scoped counters, pointer/flat-array/helper variants tried."
+ "note": "wave091/D: reuse n as first traversal counter (matches original s0 lifetime), explicit row/leader byte offsets prevent +76 base folding;86\u219253. Eight iterations; scoped counters, pointer/flat-array/helper variants tried. | TU042 990721 profile recovers the original selection counter register through the second loop. 53→42 at 424/424 B."
 }

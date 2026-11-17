@@ -24,7 +24,11 @@ void init_army_data(int side, int index, int leader)
         army->soldier[i] = 0;
     }
     army->deadtime = 360000;
-    kind = ((GroupInfo *)((char *)group_info + side * sizeof(group_info[0]) + leader * sizeof(GroupInfo)))->data->appear;
+    {
+        int leader_offset = leader * (int)sizeof(GroupInfo);
+        int side_offset = side * (int)sizeof(group_info[0]);
+        kind = ((GroupInfo *)((unsigned char *)&group_info + (leader_offset + side_offset)))->data->appear;
+    }
     if (kind == 1 || kind == 2 || kind == 4) {
         if (side == 0 && leader == maindata.leader) {
             army->appeared = 0;

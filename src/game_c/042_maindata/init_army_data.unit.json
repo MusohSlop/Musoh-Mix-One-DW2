@@ -16,7 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 22,
-  "blocker": "Remaining group side/leader multiplication allocation, appeared branch layout and contact/engaged zero-store scheduling.",
-  "note": "wave091/D: explicit byte offsets for group_info side/leader reproduce original pointer association; moving engaged reset before remaining zero stores improves42\u219224. Eight iterations; condition/ternary/direct-tail/no-gcse alternatives worse. | B: native unsigned-short morale intermediate before +100 and bonus recovers original load association,24->22. Baseline plus one fresh source check; whole432B remains MISMATCH."
+  "score": 18,
+  "blocker": "Remaining appeared branch layout and zero-store scheduling.",
+  "note": "wave091/D: explicit byte offsets for group_info side/leader reproduce original pointer association; moving engaged reset before remaining zero stores improves42\u219224. Eight iterations; condition/ternary/direct-tail/no-gcse alternatives worse. | B: native unsigned-short morale intermediate before +100 and bonus recovers original load association,24->22. Baseline plus one fresh source check; whole432B remains MISMATCH. | Separate signed native offsets for the leader record and side row recover both original products before the table address is added. 22→18 at 432/432 B."
 }

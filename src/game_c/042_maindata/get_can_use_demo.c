@@ -1,10 +1,15 @@
 #include "042_maindata.h"
 
 extern unsigned char demo_use_stage_table[8];
-extern unsigned char demo_use_pc_stage[][10];
-extern unsigned char demo_use_pc_table[][10];
-extern unsigned char char_homeland[];
-extern unsigned char stage_homeland[][6];
+typedef struct DemoRoster {
+    unsigned char count;
+    unsigned char characters[9];
+} DemoRoster;
+
+extern DemoRoster demo_use_pc_stage[8];
+extern unsigned char demo_use_pc_table[8][10];
+extern unsigned char char_homeland[28];
+extern unsigned char stage_homeland[8][6];
 extern int calc_reset_stage_demo_table(void);
 extern void srand(unsigned int seed);
 
@@ -34,13 +39,13 @@ void get_can_use_demo(int *character, int *stage_out, int *homeland)
         }
     }
     count = 0;
-    for (i = 0; i < demo_use_pc_stage[stage][0]; i++) {
+    for (i = 0; i < demo_use_pc_stage[stage].count; i++) {
         if (!demo_use_pc_table[stage][i]) {
             count++;
         }
     }
     if (count == 0) {
-        for (i = count; i < demo_use_pc_stage[stage][0]; i++) {
+        for (i = count; i < demo_use_pc_stage[stage].count; i++) {
             demo_use_pc_table[stage][i] = 0;
             count++;
         }
@@ -51,11 +56,11 @@ void get_can_use_demo(int *character, int *stage_out, int *homeland)
         pick = rand() % n;
     }
     n = 0;
-    for (i = 0; i < demo_use_pc_stage[stage][0]; i++) {
+    for (i = 0; i < demo_use_pc_stage[stage].count; i++) {
         if (!demo_use_pc_table[stage][i] && i != 4) {
             if (n == pick) {
                 demo_use_pc_table[stage][i] = 1;
-                chara = demo_use_pc_stage[stage][i + 1];
+                chara = demo_use_pc_stage[stage].characters[i];
             }
             n++;
         }
