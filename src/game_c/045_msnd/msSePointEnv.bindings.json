@@ -1,0 +1,14 @@
+{
+  "symbols": {
+    "CheckPosInBox": {
+      "symbol": "CheckPosInBox",
+      "address": "0x263500"
+    }
+  },
+  "sections": {
+    ".lit4": {
+      "section": ".lit4",
+      "offset": "0xedc"
+    }
+  }
+}

@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x261f90"], "tier": "exact", "state": "nonmatching", "score": 163, "note": "first complete draft imported from legacy slot_C156.c; not yet iterated this wave"}
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/045_msnd/msSeAreaEnv.bindings.json",
+  "functions": [
+    "0x261f90"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 40,
+  "note": "resume091-root: INVALID163->valid MISMATCH40, equal1252B. Four static aliases bound from original GP loads/stores to vol.330,volMax.331,cnt.332,fadeInFlag.333. Divnop/991111a fixes FP prefix; unsigned volume and int/ternary tone helper recover comparisons/branch-likely. Eight attempts capped. Repeated seAreaNo loads remain: volatile rejected because volatile_test.py fails existing exact PauseSeAreaEnv; no qualifiers changed."
+}

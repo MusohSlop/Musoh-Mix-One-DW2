@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x2618c0"], "tier": "exact-macro", "state": "nonmatching", "score": 147, "note": "first complete draft imported from SDK-assisted point_env_widepan.c (sdk headers replaced by ee_macros.h); not yet iterated; .lit4 binding missing"}
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/045_msnd/msSePointEnv.bindings.json",
+  "functions": [
+    "0x2618c0"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 99,
+  "note": "resume091-root: INVALID147 -> valid MISMATCH99, exactly1428 B. Original jal0x2619b0 resolves CheckPosInBox0x263500; literal loads bind six contiguous .lit4 words at0x3bab5c. Pinned divnop frontend and991111a assembler reproduce FP instruction schedules; all24 owned literal bytes MATCH. Eight compile/diff attempts including word helper/type/order variants capped; sound command register allocation remains."
+}
