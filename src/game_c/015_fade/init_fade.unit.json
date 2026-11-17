@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x217148"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 130
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x217148"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 130,
+  "note": "resume091-root: correct int SetAlphaEnv(u64*,int,unsigned char,unsigned char,int) and u64 alpha storage; all five exact015 header consumers rechecked MATCH. init_fade remains130 (532/524B). Native tile helper130 and explicit tile cursor183 rejected; no source changed. Loop chooses alpha pointer as controlling GIV and folds tile stores to packet base; original retains tile cursor."
 }
