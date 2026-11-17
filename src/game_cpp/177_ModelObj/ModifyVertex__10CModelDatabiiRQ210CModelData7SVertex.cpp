@@ -11,17 +11,17 @@ void CModelData::ModifyVertex(bool read, int primitive, int vertex, SVertex &val
     float *uv = (float *)(p + vertex * 8);
     unsigned char *color = 0;
     p += count * sizeof(float[2]) + 4;
-    if ((prim->flags >> 4) & 1) goto skipColor;
+    if ((prim->state.fields.flags >> 4) & 1) goto skipColor;
     {
         color = p + vertex * 4;
         p += count * sizeof(unsigned int) + 4;
     }
 skipColor:
     float *position = 0, *normal = 0;
-    if ((prim->flags >> 3) & 1) goto transfer;
+    if ((prim->state.fields.flags >> 3) & 1) goto transfer;
     {
         int normalOffset;
-        if ((prim->flags >> 1) & 1) {
+        if ((prim->state.fields.flags >> 1) & 1) {
             normalOffset = vertex * 12;
             position = (float *)(p + vertex * 16);
             p += count * sizeof(float[4]) + 4;
@@ -37,7 +37,7 @@ transfer:
         memcpy(value.uv, uv, sizeof(value.uv));
         if (color) memcpy(value.color, color, sizeof(value.color));
         if (position) {
-            if ((prim->flags >> 1) & 1) memcpy(value.position, position, 16);
+            if ((prim->state.fields.flags >> 1) & 1) memcpy(value.position, position, 16);
             else memcpy(value.position, position, 12);
         }
         if (normal) memcpy(value.normal, normal, 12);
@@ -45,7 +45,7 @@ transfer:
         memcpy(uv, value.uv, sizeof(value.uv));
         if (color) memcpy(color, value.color, sizeof(value.color));
         if (position) {
-            if ((prim->flags >> 1) & 1) memcpy(position, value.position, 16);
+            if ((prim->state.fields.flags >> 1) & 1) memcpy(position, value.position, 16);
             else memcpy(position, value.position, 12);
         }
         if (normal) memcpy(normal, value.normal, 12);

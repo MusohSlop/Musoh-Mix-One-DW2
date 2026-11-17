@@ -8,12 +8,15 @@ typedef unsigned int UI80 __attribute__((mode(TI)));
 
 struct CMatrix { float m[4][4]; };
 
+extern "C" void Unit__7CMatrix(CMatrix *);
+
 /* Skeleton node record of the model file (0x40+ bytes). */
 struct SNodeData {
-    char pad0[4];
+    int qwc;
     unsigned short parent;              /* 0x04 */
     unsigned short base;                /* 0x06 */
-    char pad8[8];
+    unsigned short targets, shapes;
+    int vertices;
     float scale[3];                     /* 0x10 */
     char pad1c[4];
     float rotate[3];                    /* 0x20 */
@@ -26,7 +29,12 @@ struct SSkeletonObj {
     CMatrix matrix;                     /* 0x00 */
     CMatrix inverse;                    /* 0x40 */
     SNodeData *node;                    /* 0x80 */
-    char pad84[0xc];
+    void *targets;
+    int reserved[2];
+    SSkeletonObj() {
+        Unit__7CMatrix(&matrix); Unit__7CMatrix(&inverse);
+        node=0; targets=0; reserved[0]=0; reserved[1]=0;
+    }
 };
 
 /* Model file header. */
@@ -35,16 +43,12 @@ struct SModelHeader {
     unsigned char fixed;                /* 0x0c: nodes independent of their parents */
     char pad0d[3];
     int node_count;                     /* 0x10 */
-    char pad14[0x14];
+    unsigned int node_offset;
+    char pad18[0x10];
     int prim_count;                     /* 0x28 */
-};
-
-/* CModelData::SPrimData, 0x10 bytes. */
-struct SPrimData {
-    unsigned int *packet;               /* 0x00 */
-    unsigned int qwc;                  /* 0x04 */
-    unsigned short flags, unused;      /* 0x08 */
-    unsigned int reserved;             /* 0x0c */
+    unsigned int prim_offset;
+    int color_count, color_offset, material_count, material_offset;
+    int alpha_color_count, alpha_color_offset, alpha_material_count, alpha_material_offset;
 };
 
 /* 0x30 bytes. header and the raw model block share the first word (Create(UI80 *data, int) keeps the
@@ -52,15 +56,25 @@ struct SPrimData {
    the header member is read through a union (alias set 0). */
 class CModelData {
 public:
+    struct SPrimData {
+        unsigned int *packet;
+        unsigned int qwc;
+        union {
+            unsigned int key;
+            struct { unsigned short flags, node; } fields;
+        } state;
+        unsigned short material, texture;
+    };
+
     union {
         SModelHeader *header;           /* 0x00 */
         UI80 *data;
     };
     SPrimData *prims;                   /* 0x04 */
     SSkeletonObj *skeleton;             /* 0x08 */
-    char pad0c[0xc];
+    void *shapeData, *envelopeData, *vertexData;
     int envelopeCount;                 /* 0x18 */
-    char pad1c[0xc];
+    int vertexCount, shapeCount, skinnedCount;
     int useFog;                         /* 0x28 */
     char pad2c[4];
 
@@ -69,10 +83,19 @@ public:
         unsigned char color[4];
     };
     void ModifyVertex(bool read, int primitive, int vertex, SVertex &value);
+    bool Create(int textureBase);
+    bool InitEnvelope();
+    void CalcL2GMatrix();
     void SetUseFog(bool b);
     int GetNodeCount() { return header->node_count; }
     int GetPrimCount() const { return header->prim_count; }
     SSkeletonObj *GetSkeleton(int i) { return &skeleton[i]; }
+};
+
+typedef CModelData::SPrimData SPrimData;
+class CTextureManager {
+public:
+    unsigned int *AddChunk(unsigned int *, int, int);
 };
 
 struct SMatrixSet { CMatrix local, related, world; };   /* 0xc0 bytes per node */
@@ -116,13 +139,66 @@ public:
     CModelData *model;                  /* 0x114 */
     int current;                        /* 0x118 */
     int activeFlag;                     /* 0x11c */
+    int fog;                            /* 0x120 */
     virtual void Update();
     virtual void Virtual7();
     virtual void SetBaseFrame();
     virtual void SetCurrentFrame(CMotionData::SFrameHeader *);
     virtual void SetCurrentFrameNoCalc(CMotionData::SFrameHeader *);
     void SetPrevMatrix();
+    unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
     CModelData *GetModel() { return model; }
+    SMatrixSet *GetMatrix(int index) { return &matrices[current][index]; }
+};
+
+extern "C" void *memalign(unsigned, unsigned);
+extern "C" void *memset(void *, int, unsigned);
+
+class CLightModelObj : public CBaseModelObj {
+public:
+    virtual ~CLightModelObj();
+    class CEnvelopePrim {
+    public:
+        SPrimData *prim;
+        unsigned int *vertices;
+        int count;
+        unsigned int qwc;
+        unsigned int *packets[2];
+        CEnvelopePrim() { memset(this, 0, sizeof(*this)); }
+        ~CEnvelopePrim();
+        bool Create(SPrimData *source) {
+            prim = source;
+            count = source->packet[1] & 0x7fff;
+            unsigned int words = count * 6;
+            int padding = 4 - ((words + 2) & 3);
+            if (padding == 4) padding = 0;
+            qwc = (unsigned)(words + (padding + 2)) >> 2;
+            vertices = source->packet + source->qwc * 4;
+            unsigned int unpack = 0x68000000;
+            for (int buffer = 0; buffer < 2; buffer++) {
+                packets[buffer] = (unsigned int *)memalign(16, qwc * 16);
+                if (!packets[buffer]) return false;
+                unsigned int *p = packets[buffer];
+                *p = (count * 2 + 1) | unpack | ((count << 17) | 0x8000);
+                p += count * 6 + 1;
+                *p++ = 0x17000000;
+                for (int i=0; i<padding; i++) *p++ = 0;
+            }
+            return true;
+        }
+    };
+    char pad124[0xc];
+    CEnvelopePrim *envPrimTable;
+    CEnvelopePrim *envelope;
+    bool InitEnvelope();
+    unsigned int *AddChunkShadowPacket(unsigned int *, float (*)[4]);
+    unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
+};
+
+class CModelObj : public CLightModelObj {
+public:
+    virtual ~CModelObj();
+    unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
 };
 
 #endif

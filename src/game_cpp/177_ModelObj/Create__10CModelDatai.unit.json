@@ -8,18 +8,18 @@
   "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/177_ModelObj/Create__10CModelDatai.bindings.json",
  "functions": [
   "0x2f3660"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 415,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 7,
+ "blocker": "Seven attempts: only final skeleton-loop header/qwc/count/comparison registers differ (v0/v1/a0 allocation). Getter, pointer-step spelling, qwc signedness and captured do-loop bound do not change score.",
+ "note": "wave091 A: native skeleton construction, node/file layouts, primitive pointer/texture relocation and diagnostics recovered.415 ->7,744/744bytes. Move i++ into Object ID trace call keeps node index unreduced, closing initial loop-shape gap. Whole checker valid MISMATCH; all294 owned diagnostic bytes MATCH. Both exact177 header dependents remain MATCH."
 }

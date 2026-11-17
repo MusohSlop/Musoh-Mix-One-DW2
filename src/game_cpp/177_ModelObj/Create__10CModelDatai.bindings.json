@@ -1,0 +1,18 @@
+{
+ "sections": {
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 66944
+  },
+  ".trace_newline": {
+   "section": ".sdata",
+   "offset": 5088
+  }
+ },
+ "symbols": {
+  "Trace__FPCce": {
+   "symbol": "Trace__FPCce",
+   "address": "0x2f75a0"
+  }
+ }
+}

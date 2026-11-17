@@ -8,8 +8,7 @@
   "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -20,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1180,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 68,
+ "blocker": "Native textured packet writer, original884-byte size. Six attempts including final verification; remaining matrix address expression, packet constant scheduling and repeat-counter register allocation."
 }
