@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 49,
- "note": "first draft (m2c + cleanup, 4 iterations): control flow matches; the original keeps i/count/id/number in stack slots and walks position/rotation through record+12/+24 pointers, so register allocation and the field-store order differ",
- "blocker": "w6/big5g: pos taken before NewCobject, number read first, kind/number/subtype stored after the float copies (char stores alias the float loads); remaining: global-alloc keeps subtype (refs 6: load, a0 arg, store) in s8 and spills kind, the original spills number+subtype and keeps kind"
+ "score": 4,
+ "note": "first draft (m2c + cleanup, 4 iterations): control flow matches; the original keeps i/count/id/number in stack slots and walks position/rotation through record+12/+24 pointers, so register allocation and the field-store order differ A exact-callee ABI recovery: NewCobject(void), rather than unsupported subtype argument, improves49->4 and restores original size/register allocation. Root authorized shared declaration repair. Both previously exact header consumers rebuilt against corrected private header: SetBoundingBox at0x2545f8 MATCH with owned.rodata/.lit4 MATCH; SetCobj2MobjConnect MATCH. Natural adjacent byte identity struct161 rejected; no scheduling fences/volatile used. Four caller checks incl baseline/final; whole valid MISMATCH, no owned data.",
+ "blocker": "560/560 B: only number-byte spill and subtype-byte load are scheduled earlier than original."
 }

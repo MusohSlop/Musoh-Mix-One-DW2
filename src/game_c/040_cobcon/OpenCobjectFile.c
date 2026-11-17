@@ -31,7 +31,7 @@ void OpenCobjectFile(int stage)
         kind = record->kind;
         subtype = record->subtype;
         pos = record->position;
-        c = NewCobject(subtype);
+        c = NewCobject();
         if (c == 0)
             goto fail;
         c->type = type;
