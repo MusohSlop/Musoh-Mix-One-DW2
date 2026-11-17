@@ -77,10 +77,10 @@ void scenario_gojougen_shoku(void)
         }
     }
     if (!algo_buff.flag[9]) {
-        group = &group_info[0][3];
         if (algo_buff.flag[7]) {
-            if (!check_dead_for_leader(group)) {
-                if (maindata.map != 14 && maindata.army[0][group->army].state != 2) {
+            group = &group_info[0][3];
+            if (!check_dead_for_leader(group) && maindata.map != 14) {
+                if (maindata.army[0][group->army].state != 2) {
                     algo_buff.flag[9] = 1;
                     situ_push_message(225, maindata.map, 0, group->x, group->z);
                 }
@@ -126,8 +126,10 @@ void scenario_gojougen_shoku(void)
         }
     }
     if (algo_buff.flag[13] && !algo_buff.flag[14] && !(maindata.time & 1)) {
+        int waiting_group;
+
         group = group_info[0];
-        for (i = 0; i < 255; i++, group++) {
+        for (waiting_group = 0; waiting_group < 255; waiting_group++, group++) {
             if (!group->hidden && group->unit == 145 && group->map_x == 7 && group->map_y == 12)
                 group->wait--;
         }
