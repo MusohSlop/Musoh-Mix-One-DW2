@@ -1,10 +1,20 @@
 typedef unsigned long long u64;
-typedef struct SpAnim {int active,mode,from_x,to_x,from_y,to_y,pad18,step,time,counter;} SpAnim;
+
+typedef struct {
+    int active, mode;
+    int from_alpha, to_alpha;
+    int clear_on_finish;
+    int reserved[3];
+    int time, counter;
+} SeatFade;
+
 typedef struct SeatContext {
     char pad0[0x12e10]; unsigned int back_color;
     char pad1[0x12e40-0x12e14];
     struct {int used,unk4,unk8,color;} seat[4];
-    char pad2[0x17620-0x12e80]; unsigned int seat_count; SpAnim seat_animation[4];
+    char pad2[0x17620 - 0x12e80];
+    unsigned int seat_count;
+    SeatFade seat_fade[4];
 } SeatContext;
 extern SeatContext kc;
 extern volatile int gScreenX,gScreenY;
@@ -16,7 +26,7 @@ typedef struct SeatBand {
     SeatPacket body;
 } SeatBand;
 /* SeatspSelect returns one packet containing three 112-byte bands. */
-typedef struct Packet { u64 data[42]; } Packet;
+typedef struct Packet { SeatBand band[3]; } Packet;
 extern Packet *SeatspSelect(unsigned int, unsigned int);
 extern u64 KGR_TAG[2];
 extern void KPutsSeatColor(unsigned int, int);
@@ -35,6 +45,17 @@ static inline void SetSeatRectangle(SeatPacket *packet,int left,int top,int righ
     packet->vertex[3].y=bottom<<4;
     packet->vertex[3].z=0xffff;
 }
+static inline void SetSeatFadeIn(SeatFade *p, int time, int active)
+{
+    p->active = active;
+    p->mode = 0;
+    p->from_alpha = 0;
+    p->to_alpha = 48;
+    p->clear_on_finish = 0;
+    p->time = time;
+    p->counter = 0;
+}
+
 int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
 {
     int is_new,i,used;
@@ -44,7 +65,7 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
     used=kc.seat[id].used;
     is_new=used==0;
     if(used==0 && kc.seat_count>=4) return 0;
-    band = (SeatBand *)SeatspSelect(!is_new, id);
+    band = SeatspSelect(!is_new, id)->band;
     inner_height=height-6;
     kc.seat[id].used=1;
     for (i = 0; i < 3; i++, band++) {
@@ -67,17 +88,13 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
         }
     }
     KPutsSeatColor(id,kc.back_color);
-    if(is_new==1 && time) {
-        SpAnim *p=&kc.seat_animation[kc.seat_count];
-        p->to_x=48;
-        p->time=time;
-        p->counter=0;
-        p->active=is_new;
-        p->mode=0;
-        p->from_x=0;
-        p->from_y=0;
+    if (is_new == 1 && time) {
+        SeatFade *fade = &kc.seat_fade[kc.seat_count];
+
+        SetSeatFadeIn(fade, time, is_new);
     }
-    if(!is_new) kc.seat_animation[id].active=0;
-    kc.seat_count+=is_new;
+    if (!is_new)
+        kc.seat_fade[id].active = 0;
+    kc.seat_count += is_new;
     return id;
 }

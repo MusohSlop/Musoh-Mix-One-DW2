@@ -16,7 +16,8 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 139,
+  "score": 128,
   "continue_b_phase": "B height-lifetime phase: baseline247; initialize inner_height after SeatspSelect162, recovering original160B stack frame and initial parameter registers. Two checks. Remaining packet origin, rectangle parameter copies and scheduling;716/728B.",
- "wave117": "Exact SeatspSelect allocation and KPutsSeatColor traversal establish three 112-byte bands. Model each as a 32-byte header and 80-byte body. Correct the local selector return and seat-color argument declarations. Body-relative accesses match the original and improve 162 to 139. Whole check MISMATCH, 716/728 bytes, 16 relocations. Eight checks including baseline and final rebuild."
+ "wave117": "Exact SeatspSelect allocation and KPutsSeatColor traversal establish three 112-byte bands. Model each as a 32-byte header and 80-byte body. Correct the local selector return and seat-color argument declarations. Body-relative accesses match the original and improve 162 to 139. Whole check MISMATCH, 716/728 bytes, 16 relocations. Eight checks including baseline and final rebuild.",
+ "checkpoint130": "Original KPutsSeatControlFade and exact KPutsSeatFade confirm the 40-byte seat fade record and fade-in setup. SeatspSelect exposes the three verified bands directly. The exact sibling setter order improves score 139 to 128. Final 716/728-byte MISMATCH, 16 relocations. Rectangle coordinate store variants were rejected."
 }
