@@ -1,20 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-991111-01",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/059_evefunc/g_EventFlagSwing.bindings.json",
- "functions": [
-  "0x29dfc0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 41
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-991111-01",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--flag=-fno-gcse"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/059_evefunc/g_EventFlagSwing.bindings.json",
+  "functions": [
+    "0x29dfc0"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "wave091/C: explicit angle wrapping blocks reuse each angle variable for its raw and wrapped values; disabling GCSE preserves the original result-copy registers."
 }
