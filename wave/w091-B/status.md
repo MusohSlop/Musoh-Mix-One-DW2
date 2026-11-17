@@ -11,3 +11,6 @@
 - nonmatching _updateRefImage:108 ->106 with a cached initial picture type; final metadata store still reloads. _getAllRefs14 and decBs014 stay parked after bounded table/profile checks.
 - nonmatching _sceSifCmdIntrHdlr:56 ->40 with advancing source/destination pointers; existing qualifier issue remains unruled and no exact claim.
 - nonmatching _printf:251 ->200 with a local second width digit and inverted hex digit choice. sceMpegDemuxPssRing remains84 after seven bounded forms.
+- nonmatching _getRef0:861 ->842 with early luma buffer pointer; vfprintf stays10 after seven scratch-only forms/profiles.
+- nonmatching kpmDispCreate:316 ->309 by ordering the horizontal offset product; kpmDispSetTags remains240 after seven variants.
+- powf remains8 after optimization/profile checks; reload CSE has no independent disable option in the original GPL frontend. sceIoctl remains parked at8: only known close requires unsupported dead RPC code/extra frame space, so no such code added.

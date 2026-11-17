@@ -18,5 +18,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 8,
- "blocker": "divnop + native '/': only diff is one dead `mfc1 a0,$f0` (t1, allocated to a0) before the last divide; in 991111-01 the reload copy-back survives flow2 so the copy stays, 990721 reload_cse kills it and flow2 drops it. Compiler-pass difference, no source lever found"
+ "blocker": "divnop + native '/': only diff is one dead `mfc1 a0,$f0` (t1, allocated to a0) before the last divide; in 991111-01 the reload copy-back survives flow2 so the copy stays, 990721 reload_cse kills it and flow2 drops it. Compiler-pass difference, no source lever found",
+ "wave091": "Remaining optimization controls tested on native division/divnop: no-expensive359, no-rerun-cse745, no-cse-follow-jumps17, no-cse-skip-blocks51, no-gcse26, no-peephole8;991111-01=92. Retained8. GPL toplev.c confirms reload_cse_regs runs whenever optimize>0; no-expensive only skips its second pass."
 }
