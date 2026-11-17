@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 90
+ "score": 90,
+ "note": "Nov17 B: seven bounded builds, retained90. Count increment order, native vector/fixed arrays and no-expensive neutral90; no-gcse230. Remaining aggregate constant-copy register/order and written counter motion across FTOI4 call."
 }

@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 92
+ "score": 73,
+ "note": "Nov17 B:92 ->73 by setting depth alongside width within each mode arm. Restores distinct original literal loads and712-byte text size. Eight bounded builds: dimension/declaration order neutral, separate bound offsets141, no-gcse239. Remaining dimension/minimum-coordinate FP allocation and setup scheduling; original profile retained."
 }

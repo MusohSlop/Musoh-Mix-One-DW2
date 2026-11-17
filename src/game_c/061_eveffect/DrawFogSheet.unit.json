@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 36,
- "note": "wave5/g7b: original re-loads sheet->alpha in the else arm into the alpha reg (if(alpha>=sheet->alpha)alpha=sheet->alpha fixes regs, 51) but then the final andi is lost; ternary keeps the andi (36)"
+ "note": "wave5/g7b: original re-loads sheet->alpha in the else arm into the alpha reg (if(alpha>=sheet->alpha)alpha=sheet->alpha fixes regs, 51) but then the final andi is lost; ternary keeps the andi (36)",
+ "wave091_c": "Eight conservative wave attempts capped. Earlier unsigned/short clamp forms36/51; latest baseline36, alpha helper with native types94, alpha helper with old layout94, vertex-loop helper94, native sheet layout with original ternary36. Original source retained; no shared header edits."
 }
