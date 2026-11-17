@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111"
+  "2.10-ee-001003-1"
  ],
  "check": [
   "--relocate"
@@ -15,7 +15,5 @@
   "0x27ca68"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 8,
- "note": "Recover the decision tree from exact OptionEditInputSub2 and the original caller-side store paths. The first 344 bytes match. Remaining last store precedes the JR instead of filling its delay slot, adding a 4-byte NOP."
+ "state": "exact"
 }
