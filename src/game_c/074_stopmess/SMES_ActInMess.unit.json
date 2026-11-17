@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 46,
- "blocker": "second block (Timer 8..24): store order/regalloc of the Line/Base stores (statement-order search reached a local minimum); blocks 1 and 3 byte-exact"
+ "blocker": "second block (Timer 8..24): store order/regalloc of the Line/Base stores (statement-order search reached a local minimum); blocks 1 and 3 byte-exact",
+ "native_line_positions": "SMES_InitMess passes two consecutive 8-byte XY pairs to the tile builder. Represent the line positions as two pairs and calculate both line positions from the same elapsed frame value before reusing the width for the expanding base height. The inclusive 0..8, 8..24 and 24..32 guards agree with the original. Pinned score remains 46."
 }
