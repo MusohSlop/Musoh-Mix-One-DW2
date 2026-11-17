@@ -229,24 +229,23 @@ public:
 
 /* packet refresh over one primitive array (written out per array in Update) */
 #define CLOTH_PACKET_BEGIN(prims)                                               \
-    for (CClothPrim **it = (prims).Begin(); it != (prims).End();) {             \
-        CClothPrim *prim = *it++;                                               \
+    for (it = (prims).Begin(); it != (prims).End(); it++) {                     \
+        CClothPrim *prim = *it;                                                 \
         prim->index = (prim->index + 1) % 2;                                    \
         SClothTex *tex = prim->tex;                                             \
         int n = tex->VertexCount();                                             \
-        unsigned int *index = tex->addr + tex->size * 4;                        \
-        int k;
+        unsigned int *index = tex->addr + tex->size * 4;
 #define CLOTH_PACKET_END }
 
 #define CLOTH_UPDATE_PACKET(prims)                                              \
     CLOTH_PACKET_BEGIN(prims)                                                   \
         float *p = (float *)prim->buf[prim->index];                             \
         p++;                                                                    \
-        for (k = 0; k < n; k++) {                                               \
+        for (int k = 0; k < n; k++) {                                           \
             const CVector &v = GetPosition(index[k]);                           \
             *p++ = v.v[0]; *p++ = v.v[1]; *p++ = v.v[2];                        \
         }                                                                       \
-        for (k = 0; k < n; k++) {                                               \
+        for (int k = 0; k < n; k++) {                                           \
             const CVector &v = GetNormal(index[k]);                             \
             *p++ = v.v[0]; *p++ = v.v[1]; *p++ = v.v[2];                        \
         }                                                                       \
@@ -255,12 +254,12 @@ public:
 #define CLOTH_UPDATE_FIXED_PACKET(prims)                                        \
     CLOTH_PACKET_BEGIN(prims)                                                   \
         SPacketVertex *p = (SPacketVertex *)(prim->buf[prim->index] + 1);       \
-        for (k = 0; k < n; k++) {                                               \
+        for (int k = 0; k < n; k++) {                                           \
             if (IsVertexFixed(index[k]))                                        \
                 p[k] = *(const SPacketVertex *)&GetPosition(index[k]);          \
         }                                                                       \
         p += n;                                                                 \
-        for (k = 0; k < n; k++) {                                               \
+        for (int k = 0; k < n; k++) {                                           \
             if (IsNormalFixed(index[k]))                                        \
                 p[k] = *(const SPacketVertex *)&GetNormal(index[k]);            \
         }                                                                       \

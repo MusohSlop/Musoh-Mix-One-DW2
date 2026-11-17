@@ -3,6 +3,7 @@
 
 void CClothObj::Update()
 {
+    CClothPrim **it;
     if (m_parent && !m_parent->m_active) {
         m_reset = true;
         return;
