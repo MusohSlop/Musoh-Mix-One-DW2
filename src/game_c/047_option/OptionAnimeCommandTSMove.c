@@ -34,9 +34,14 @@ a->time++;
   switch(a->type){case 3:width=height=OFontSize[1]/divisor;break;case 4:width=height=OFontSize[2]/divisor;break;}
   
  x+=gScreenX;y=gScreenY+y/gResV_div;
- p->vertex[3].z=65535;p->vertex[0].z=65535;p->vertex[1].z=65535;p->vertex[2].z=65535;
- p->vertex[2].x=x<<4;p->vertex[3].x=(x+width)<<4;
- p->vertex[0].x=x<<4;p->vertex[1].x=(x+width)<<4;
+ p->vertex[3].z = 65535;
+ p->vertex[2].x = x << 4;
+ p->vertex[3].x = (x + width) << 4;
+ p->vertex[0].x = x << 4;
+ p->vertex[0].z = 65535;
+ p->vertex[1].x = (x + width) << 4;
+ p->vertex[1].z = 65535;
+ p->vertex[2].z = 65535;
  p->vertex[0].y=y<<4;p->vertex[1].y=y<<4;
  bottom=y+height/gResV_div;
  p->vertex[2].y=bottom<<4;p->vertex[3].y=bottom<<4;

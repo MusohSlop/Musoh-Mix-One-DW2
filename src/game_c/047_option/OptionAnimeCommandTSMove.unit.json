@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 107,
- "note": "Known volatile screen declarations, direct rectangle setup, cached lower Y coordinate, and explicit depth stores recover original argument lifetimes; packet store scheduling remains."
+ "score": 97,
+ "note": "Known volatile screen declarations, direct rectangle setup, cached lower Y coordinate, and explicit depth stores recover original argument lifetimes; packet store scheduling remains. The completed animation branch interleaves native vertex depth and horizontal coordinates in the original source order."
 }
