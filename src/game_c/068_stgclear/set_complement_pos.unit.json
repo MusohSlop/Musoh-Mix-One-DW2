@@ -16,7 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 122,
-  "blocker": "Register allocation and coordinate-address scheduling remain; world-position destination now re-evaluated after height call as in original.",
-  "note": "wave091 F: native divide profile and statement-form WorldPos with scalar x/z locals (189 -> 122). D follow-up: local p uses the actual aligned16B vector required by exact g_set_objMatrix -> sceVu0TransMatrix lqc2 input; code-neutral score122, whole MISMATCH924/920 B. Post-height position-pointer capture136 rejected. Three checks includingbaseline."
+  "score": 52,
+  "blocker": "Remaining differences are in world-position coordinate extraction and floating-point argument allocation.",
+  "note": "wave091 F recovered the native divide profile and world-position destination reload. D aligned the local position vector for sceVu0TransMatrix. Align the replay vectors from get_replaydata1 and declare the matrix arguments of g_set_objMatrix as 4x4 arrays. Whole 920/920 B MISMATCH, with no owned data."
 }
