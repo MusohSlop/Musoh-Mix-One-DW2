@@ -16,7 +16,9 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 23,
+ "score": 11,
  "note": "m2c draft cleaned: original keeps 0.0f in $f21 (hoisted out of the polygon loop) and reloads normal.y for the second compare; ours shares one load/zero and threads the bc1t into the second test. -fno-gcse worse (117).",
- "wave091_c": "Latest three C attempts: baseline23, pointer-output vertical/flat helpers23, scalar normal-equals helper66. Retained23; zero hoist and normal reload order remain."
+ "wave091_c": "Latest three C attempts: baseline23, pointer-output vertical/flat helpers23, scalar normal-equals helper66. Retained23; zero hoist and normal reload order remain.",
+ "blocker": "The vertical-test arms keep separate plane-distance stores; the branch, duplicated store and neg.s scheduling differ from the original shared delay slot.",
+ "wave114": "Per-arm native plane-distance stores preserve the hoisted f21 zero and the second original normal.y load, improving 23 to 11. Whole 800/792-byte MISMATCH with no owned data. Moving the store between tests scores 46, a single y snapshot 23, reversed arms 14, and shared-tail or arm-local y forms 11."
 }
