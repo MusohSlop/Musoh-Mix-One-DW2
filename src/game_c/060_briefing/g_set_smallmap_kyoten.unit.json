@@ -15,6 +15,7 @@
   "0x2a08f0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 428
+ "state": "exact",
+ "score": 0,
+ "note": "Exact g_set_objMatrix sibling body, post-write list increment, and rotation-axis store order; owned .lit4 constant verified."
 }
