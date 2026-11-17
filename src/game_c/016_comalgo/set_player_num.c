@@ -41,6 +41,6 @@ void set_player_num(void) {
  g=&group_def_data[maindata.side].groups[maindata.player];
  g->flags=maindata.controller*2+3;
  if(maindata.side==1) {
-  temp=memalign(16,sizeof(Army));*temp=group_def_data[0];group_def_data[0]=group_def_data[1];group_def_data[1]=*temp;free(temp);
+  temp=memalign(16,sizeof(Army));memcpy(temp,&group_def_data[0],sizeof(Army));memcpy(&group_def_data[0],&group_def_data[1],sizeof(Army));memcpy(&group_def_data[1],temp,sizeof(Army));free(temp);
  }
 }
