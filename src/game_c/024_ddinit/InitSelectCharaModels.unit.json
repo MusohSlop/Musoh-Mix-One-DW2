@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 28,
  "blocker": "Original hoists84 to t6 rather than slti, swaps base-rounding v1/a0 and has two extra inner-loop NOPs. Shared frame and indexed sizes restore all other motion allocation; model/texture prefix exact. Target532/candidate524 B.",
- "note": "wave091/D: six compile/diff iterations. Inline texture helper restores original i+3 scheduling. Count-index/pointer loops and variable bound tested; best pointer loop 100, array-index loop 187. Last two trials: shared frame with retained data154, direct shared frame/count/sizes and indexed size loop28 accepted. Eight trials total; fresh check.py MISMATCH first byte0x12e."
+ "note": "wave091/D: six compile/diff iterations. Inline texture helper restores original i+3 scheduling. Count-index/pointer loops and variable bound tested; best pointer loop 100, array-index loop 187. Last two trials: shared frame with retained data154, direct shared frame/count/sizes and indexed size loop28 accepted. Eight trials total; fresh check.py MISMATCH first byte0x12e.",
+ "native_model_and_motion": "The exact init_model_data2 and original selection initializer agree on the 16-byte model part and output record, including the payload pointer at output +8. Motion entries point four bytes into each motion block, at the MotionSet consumed by set_motion. The TIM loader takes a word pointer and two unsigned halfword coordinates. Pinned score remains 28."
 }

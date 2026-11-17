@@ -6,29 +6,50 @@ typedef struct SelectMotionFile {
     u32 sizes[0];
 } SelectMotionFile;
 
+typedef struct SelectMotionFrame {
+    u32 header;
+    MotionSet set;
+} SelectMotionFrame;
+
+typedef struct SelectModelHeader {
+    u32 word0, offset4, parts_offset, reserved;
+} SelectModelHeader;
+
+typedef struct SelectModelPart {
+    u32 word0, word1, blocks, reserved;
+} SelectModelPart;
+
+typedef struct SelectModelItem {
+    u32 word0, word1;
+    void *data;
+    u32 reserved;
+} SelectModelItem;
+
 extern File tim_file_sec[39];
 extern void *pMemAlign(int alignment, unsigned int size);
-extern u64 load_tim(void *data, int, int, int, int, int);
+extern u64 load_tim(u32 *data, unsigned short x, unsigned short y,
+                    int flags, int clut, int skip);
 extern void InitWeaponTexture2(int), InitDispBuffer(Model *), SetMaxDispCnt(int);
 
 static inline void init_select_model(Model *model)
 {
-    Block *data = model->data;
-    Block *part, *out;
+    SelectModelHeader *data = (SelectModelHeader *)model->data;
+    SelectModelPart *part;
+    SelectModelItem *out;
     u32 i;
 
-    data->word[1] += (u32)data;
-    data->word[2] += (u32)data;
-    part = (Block *)data->word[2];
-    model->count = part->word[0];
+    data->offset4 += (u32)data;
+    data->parts_offset += (u32)data;
+    part = (SelectModelPart *)data->parts_offset;
+    model->count = part->word0;
     part++;
-    model->parts = pMemAlign(16, model->count * 16);
-    out = model->parts;
+    model->parts = pMemAlign(16, model->count * sizeof(*out));
+    out = (SelectModelItem *)model->parts;
     for (i = 0; i < model->count; i++, out++) {
-        out->word[0] = part->word[0];
-        out->word[2] = (u32)(part + 1);
-        out->word[1] = part->word[1];
-        part += part->word[2];
+        out->word0 = part->word0;
+        out->data = part + 1;
+        out->word1 = part->word1;
+        part += part->blocks;
     }
 }
 
@@ -52,9 +73,9 @@ static inline void init_select_motion(Motion *motion)
             index = 0;
         for (j = 0; j < index; j++)
             frame += size[j] / 4 * 4;
-        if (((int *)frame)[1] == 0)
+        if (((SelectMotionFrame *)frame)->set.pad0 == 0)
             frame = base;
-        entry->param = (int)(frame + 4);
+        entry->param = (int)&((SelectMotionFrame *)frame)->set;
     }
     motion->count = i;
     motion->flag = 1;
@@ -62,7 +83,7 @@ static inline void init_select_motion(Motion *motion)
 
 static inline u64 init_select_texture(File *file, int id, int texture)
 {
-    void *tim = sec_read(file->sector, file->count);
+    u32 *tim = sec_read(file->sector, file->count);
     u64 tex = load_tim(tim, 0, 0, id, texture, 0);
     free(tim);
     return tex;
