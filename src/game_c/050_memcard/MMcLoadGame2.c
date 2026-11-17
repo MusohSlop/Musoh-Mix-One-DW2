@@ -1,13 +1,16 @@
 #include "050_memcard.h"
 
-/* Checksum over the first 0x1f98 bytes: stored sum and its complement follow. */
-static __inline__ int ValidSave(unsigned short *data)
+/* Two 16-bit checksum words follow the save payload. */
+enum { SavePayloadWords = 0x1f98 / sizeof(unsigned short) };
+
+static __inline__ int ValidSave(const MUSOU_SAVE *image)
 {
-    unsigned short *end = (unsigned short *)((char *)data + 0x1f98);
-    unsigned short *check = (unsigned short *)((char *)data + 0x1f9a);
+    const unsigned short *data = (const unsigned short *)image;
+    const unsigned short *end = data + SavePayloadWords;
+    const unsigned short *check = data + SavePayloadWords + 1;
     int ok = 0;
     if (data < end) {
-        unsigned short *p = data;
+        const unsigned short *p = data;
         unsigned short sum = 0;
         unsigned short expected = *end;
         unsigned short inv;
@@ -34,13 +37,13 @@ int MMcLoadGame2(int result)
         case 0:
             Mc2Data.state++;
             if (CardResult(card) >= 0) {
-                if (!ValidSave((unsigned short*)musou_loadp)) Mc2Data.result = -5;
+                if (!ValidSave(musou_loadp)) Mc2Data.result = -5;
             }
             return PlainResult();
         case 1:
             MMcOpenSub(2);
             if (CardResult(card) >= 0) {
-                if (!ValidSave((unsigned short*)musou_loadp)) {
+                if (!ValidSave(musou_loadp)) {
                     Mc2Data.result = -5;
                     Mc2Data.message2 = 25;
                     MusouMCardKPuts();

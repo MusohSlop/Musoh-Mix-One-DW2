@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 24,
- "note": "wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap)."
+ "note": "wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap).",
+ "save_checksum": "Read the two original 16-bit checksum fields through the native MUSOU_SAVE input. Both inlined checksum paths have identical relocated code to baseline, MISMATCH score 24 at 760/760 bytes."
 }
