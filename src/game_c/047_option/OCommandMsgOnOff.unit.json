@@ -16,9 +16,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 179,
- "note": "wave091 A:1014 INVALID ->179 valid MISMATCH,3572/3588bytes. Exact sibling packet getter, int-mode selection inside guarded list traversal, ascending alpha/rectangle stores, documented volatile screen globals, GS PRIM field helper, native command word/halfword union and bounded row traversal. Restore low-half command reread after BGM calls. Whole indexed10-entry jump table bound to original0x3ab320 from dispatch address at0x279c6c/0x279c74; all40bytes compared, no entries ignored.",
- "blocker": "Eight-attempt cap. Initial command guard scheduling, submenu tag/branch joining, image coordinate/info allocation, and final alpha registers remain. Code and owned switch-table target offsets are MISMATCH; no exact claim.",
+ "score": 165,
+ "note": "wave091 A:1014 INVALID ->179 valid MISMATCH,3572/3588bytes. Exact sibling packet getter, int-mode selection inside guarded list traversal, ascending alpha/rectangle stores, documented volatile screen globals, GS PRIM field helper, native command word/halfword union and bounded row traversal. Restore low-half command reread after BGM calls. Whole indexed10-entry jump table bound to original0x3ab320 from dispatch address at0x279c6c/0x279c74; all40bytes compared, no entries ignored. Native animation records and GS vertices preserve the packet and command-byte layout. The selection default and shadow-list store order improve 179 to 165. The same complete 40-byte jump table is checked.",
+ "blocker": "Initial command guard scheduling, submenu tag/branch joining, image coordinate/info allocation and final alpha registers remain. Code and owned switch-table target offsets are MISMATCH.",
  "attempts_2026_11_17": [
   "packet getter/mode/alpha and volatile rectangle recovery638 valid",
   "word/halfword command tag and guarded primitive choice456",

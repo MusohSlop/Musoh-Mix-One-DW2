@@ -1,20 +1,75 @@
-/* Option message/image activation. Native144-byte packet traversal and GS
+/* Option message/image activation. Native 144-byte packet traversal and GS
    primitive/alpha/rectangle helpers follow the exact option-screen siblings.
    Command.code preserves both the original word tag reads and low-half type reads. */
-typedef unsigned long long u64;
-typedef struct Message {int active,style,packet,animation[20];struct Message*next;} Message;
-typedef struct List {int flags;Message*head;} List;
-typedef struct Vertex {u64 rgba,uv;unsigned short x,y;int z;} Vertex;
-typedef struct Graphic {u64 tag,mode;Vertex v[4];} Graphic;
-typedef struct Packet {char header[32];Graphic graphic;} Packet;
-typedef struct Option {char header[0x140];Packet packet[2][754];char gap[0x3c30];int bgm,text;char gap1[0x134];List list[173];Message pool[754];} Option;
-typedef struct Command {int unused,id,arg,y,xpos,ypos;union {unsigned flags;struct {unsigned short type,special;} part;} code;} Command;
-typedef struct Menu {Command title;Command row[8][8];} Menu;
-typedef struct Image {int type,blend,unused,x,y,w,h,tail[4];} Image;
-extern Option*ocp;
-extern Menu ost[8];extern Image oid[96];extern char bgmtest_title[19][23];
-extern struct {int value[8][8];char pad[0x1e1c-256];int unlocked,opening;} gstatus;
-extern volatile int gScreenX,gScreenY,gResV_div;
+#include "003_system.h"
+#include "069_setprim.h"
+
+typedef struct OptionAnimation {
+    int active, type, data[8];
+} OptionAnimation;
+
+typedef struct Message {
+    int active, style, packet;
+    OptionAnimation animation[2];
+    struct Message *next;
+} Message;
+
+typedef struct List {
+    int flags;
+    Message *head;
+} List;
+
+typedef struct Graphic {
+    u64 texture, primitive;
+    GsprmGourTexVtx vertex[4];
+} Graphic;
+
+typedef struct Packet {
+    unsigned char header[32];
+    Graphic graphic;
+} Packet;
+
+typedef struct Option {
+    unsigned char header[0x140];
+    Packet packets[2][754];
+    unsigned char gap[0x38db0 - 0x35180];
+    int bgm;
+    unsigned int text;
+    unsigned char gap1[0x38eec - 0x38db8];
+    List list[173];
+    Message pool[754];
+} Option;
+
+typedef struct Command {
+    int unused, id, arg, y, xpos, ypos;
+    union {
+        unsigned int flags;
+        struct { unsigned short type, special; } part;
+    } code;
+} Command;
+
+typedef struct Menu {
+    Command title;
+    Command row[8][8];
+} Menu;
+
+typedef struct Image {
+    int type, blend, unused, x, y, w, h;
+    int tail[4];
+} Image;
+
+typedef struct OptionStatus {
+    int value[8][8];
+    unsigned char gap[0x1e1c - 0x100];
+    int unlocked, opening;
+    unsigned char tail[0x1fa0 - 0x1e24];
+} OptionStatus;
+
+extern Option *ocp;
+extern Menu ost[8];
+extern Image oid[96];
+extern char bgmtest_title[19][23];
+extern OptionStatus gstatus;
 extern void OCommandMsgSetPos(int,int,int,int,int),OCommandKageMake(int,Command*),OBGMTestKPutsEria(int);
 extern int KPuts(const char*);
 static inline Packet *GetPacket(int frame,int index){return (Packet*)((char*)ocp+(frame*0x1a820+0x140))+index;}
@@ -26,30 +81,40 @@ static __inline__ void Enable(int id,int enabled){
 }
 static __inline__ void Mode(int frame,int id,int on){
  Message*m;if(id>=173)return;m=ocp->list[id].head;
- while(m){Packet*p=GetPacket(frame,m->packet);p->graphic.mode=!on?860ULL:796ULL;m=m->next;}
+ while(m){Packet*p=GetPacket(frame,m->packet);p->graphic.primitive=!on?860ULL:796ULL;m=m->next;}
 }
 static __inline__ void Color(Graphic*p,u64 alpha){
- u64 a=p->v[0].rgba,b=p->v[1].rgba,c=p->v[2].rgba,d=p->v[3].rgba;
+ u64 a=p->vertex[0].rgbaq,b=p->vertex[1].rgbaq,c=p->vertex[2].rgbaq,d=p->vertex[3].rgbaq;
  a=(a&0xffffffff00ffffffULL)|(alpha<<24);b=(b&0xffffffff00ffffffULL)|(alpha<<24);
  c=(c&0xffffffff00ffffffULL)|(alpha<<24);d=(d&0xffffffff00ffffffULL)|(alpha<<24);
- p->v[0].rgba=a;p->v[1].rgba=b;p->v[2].rgba=c;p->v[3].rgba=d;
+ p->vertex[0].rgbaq=a;p->vertex[1].rgbaq=b;p->vertex[2].rgbaq=c;p->vertex[3].rgbaq=d;
 }
 static __inline__ void Alpha(int frame,int id,u64 alpha){
  Message*m;if(id>=173)return;m=ocp->list[id].head;
  while(m){Graphic*p=&GetPacket(frame,m->packet)->graphic;Color(p,alpha);m=m->next;}
 }
-static __inline__ int Value(int menu,unsigned int row,Command*command){
- unsigned int type;int valid;if(menu>=8||row>=8)return 0;
- type=command->code.part.type;if(type<5)valid=type>=2;else valid=0;
- if(valid)return gstatus.value[menu][row];return 0;
+static __inline__ int Value(int menu, unsigned int row, Command *command)
+{
+    unsigned int type;
+    int valid;
+
+    if (menu >= 8 || row >= 8)
+        return 0;
+    type = command->code.part.type;
+    valid = 0;
+    if (type < 5)
+        valid = type >= 2;
+    if (valid)
+        return gstatus.value[menu][row];
+    return 0;
 }
 static __inline__ void ImageEnable(int id,int on){if(id<96)ocp->list[id].flags=on;}
 static __inline__ void SetSpritePos(Graphic*p,int x,int y,int w,int h,int z){
  int x0=gScreenX+x,x1=x0+w,y0=gScreenY+y/gResV_div,y1=y0+h/gResV_div;
- p->v[0].x=x0<<4;p->v[0].y=y0<<4;p->v[0].z=z;
- p->v[1].x=x1<<4;p->v[1].y=y0<<4;p->v[1].z=z;
- p->v[2].x=x0<<4;p->v[2].y=y1<<4;p->v[2].z=z;
- p->v[3].x=x1<<4;p->v[3].y=y1<<4;p->v[3].z=z;
+ p->vertex[0].xyz.x=x0<<4;p->vertex[0].xyz.y=y0<<4;p->vertex[0].xyz.z=z;
+ p->vertex[1].xyz.x=x1<<4;p->vertex[1].xyz.y=y0<<4;p->vertex[1].xyz.z=z;
+ p->vertex[2].xyz.x=x0<<4;p->vertex[2].xyz.y=y1<<4;p->vertex[2].xyz.z=z;
+ p->vertex[3].xyz.x=x1<<4;p->vertex[3].xyz.y=y1<<4;p->vertex[3].xyz.z=z;
 }
 static __inline__ void ImagePos(int frame,int id,int x,int y,int w,int h){
  if(id<96)SetSpritePos(&GetPacket(frame,ocp->list[id].head->packet)->graphic,x,y,w,h,0);
@@ -59,12 +124,23 @@ static __inline__ u64 Prim(int primitive,int shading,int texture,int fog,unsigne
 }
 static __inline__ void ImageMode(int frame,int id,unsigned int blend){
  int index;if(id>=96)return;index=ocp->list[id].head->packet;
- GetPacket(frame,index)->graphic.mode=Prim(4,1,oid[index].type,0,blend,0,1,1,0);
+ GetPacket(frame,index)->graphic.primitive=Prim(4,1,oid[index].type,0,blend,0,1,1,0);
 }
 static __inline__ void ImageAlpha(int frame,int id,u64 alpha){if(id<96)Color(&GetPacket(frame,ocp->list[id].head->packet)->graphic,alpha);}
-static __inline__ void ClearShadow(void){
- int n;Message*m;List*list=&ocp->list[96];list->head=0;list->flags=0;m=&ocp->pool[96];
- for(n=17;n>=0;n--,m++){m->active=0;m->style=0;m->next=0;}
+static __inline__ void ClearShadow(void)
+{
+    int n;
+    Message *message;
+    List *list = &ocp->list[96];
+
+    list->flags = 0;
+    list->head = 0;
+    message = &ocp->pool[96];
+    for (n = 17; n >= 0; n--, message++) {
+        message->active = 0;
+        message->style = 0;
+        message->next = 0;
+    }
 }
 void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
  Menu*table;Command*command,*first;unsigned int row,sub;int x,y,value,id;
