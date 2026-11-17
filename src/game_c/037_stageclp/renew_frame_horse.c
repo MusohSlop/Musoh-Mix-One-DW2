@@ -153,10 +153,18 @@ void renew_frame_horse(RHorse *h)
             h->pos.z += line[0][2];
         }
     }
-    if (horse->rider) {
+    {
         HorseUnit *rider = horse->rider;
-        short motion = ((const HorseRiderState *)rider)->motion;
-        if (motion != 80 && motion != 79) {
+        int motion;
+
+        if (!rider)
+            return;
+        motion = ((const HorseRiderState *)rider)->motion;
+        if (motion == 80)
+            return;
+        if (motion == 79)
+            return;
+        {
             HorseFrame *dst = &rider->frame;
             dst->position[0] = h->pos.x;
             dst->position[1] = h->pos.y;
