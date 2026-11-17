@@ -65,3 +65,8 @@ Transferred164_effctlow/166_CoreShader plus private headers from A; main sources
 - parked ScissorTriangle224 after six bounded profile/swap-helper/second-array/index-local forms; no source/profile retained.
 - nonmatching RenderTriangleScissor:851 ->400. Native SNodeArray local accounts for original13056-byte frame, vector setters, scoped initialization counter, repeated node fields and color cursors recover source structure. Eight builds; remaining outer-loop allocation and constant hoists.
 - nonmatching RenderTriangle3:2086 ->769. Replaced placeholder/static-stack draft with native vector/matrix/camera layouts, correct reflected/diffuse lighting, complete GIF output, basis helpers and owned12-byte specular RGB initializer. Eight builds; pinned divnop plus no-rerun profile. Remaining allocation/spills and clipping schedule;2116B versus2120B.
+
+## Texture manager and plane transfer
+
+Reconciled main exact159 SetRowColumn and182 AddChunk, fresh whole MATCH; retained main WriteFrameBuffer213 (already capped by A).
+- nonmatching AddTextureFromDIB:813 ->777. Native CTextureManager/CPtrArray/CTexture declarations, unsigned address-word header fields and grouped TEX0 expression;11 grounded relocations and owned61-byte error string MATCH. A used four getter/union/noalias probes; B native conversion813, address words942, TEX0 grouping777, targeted no-rerun777. Eight total, parked; original1624B versus1608B.
