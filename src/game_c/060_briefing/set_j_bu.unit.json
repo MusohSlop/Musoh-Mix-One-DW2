@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 114,
  "blocker": "Original1028B size restored; initial lookup/register scheduling and spill-slot ordering remain.",
- "note": "Fresh phase177->114: signed entry-base grouping removes unwanted MADD from group lookup; explicit next_count commits label count after font call, shortening its global lifetime196->102 and restoring saved-register use. Seven checks inclbaseline:177,leaderinit177,entrybase152,countresult152,nextcount114,nextentry119,leaderhelper164. Wholecheck valid MISMATCH; no owned data."
+ "note": "Fresh phase177->114: signed entry-base grouping removes unwanted MADD from group lookup; explicit next_count commits label count after font call, shortening its global lifetime196->102 and restoring saved-register use. Seven checks inclbaseline:177,leaderinit177,entrybase152,countresult152,nextcount114,nextentry119,leaderhelper164. Wholecheck valid MISMATCH; no owned data. Checkpoint 139: exact briefing sibling records and g_kWindowCol verify the group definition fields and six signed coordinate/color halfwords of bf_j_xy. Identical diff at score 114. The exact troop cursor form scored 119."
 }
