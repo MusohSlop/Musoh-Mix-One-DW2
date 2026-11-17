@@ -17,7 +17,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 333,
- "blocker": "Remaining header/format and allocation lifetimes, row-width range folding, exponent/descriptor register allocation and scheduling. Correct64-bit result/TCC bit and allocator type/arity. Target664 B, candidate648 B; authoritative MISMATCH at0x4.",
- "note": "Wave091-D eight trials: 432;64-bit result/constant, full64-bit descriptor load and allocator type/arity476; short-return do/while exponent helper368; header base/native row width358; no-strict-aliasing358;64-bit mode333; no-expensive-optimizations341;991111-01 profile333. Retained990721/no-gcse profile. No macros or volatile; no extra unused call arguments."
+ "score": 329,
+ "blocker": "Remaining header/format allocation and descriptor scheduling; corrected actual callee APIs. Whole MISMATCH648/664B.",
+ "note": "Wave091-D eight trials: 432;64-bit result/constant, full64-bit descriptor load and allocator type/arity476; short-return do/while exponent helper368; header base/native row width358; no-strict-aliasing358;64-bit mode333; no-expensive-optimizations341;991111-01 profile333. Retained990721/no-gcse profile. No macros or volatile; no extra unused call arguments. Resume A: actual void game/free helpers, pointer memcpy, unsigned pMalloc and exact short SDK arguments improve333->329; native header rewrite460 and stream form503 rejected. Four probes plus final whole check."
 }

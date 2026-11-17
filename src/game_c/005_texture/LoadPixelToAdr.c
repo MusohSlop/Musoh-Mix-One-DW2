@@ -1,106 +1,24 @@
-/* m2c draft: preserves64-bit texture descriptors/TCC and uses a pointer
-   allocator result. Capped exponent helper; remaining register matching work. */
-#define NULL 0
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
 typedef unsigned long long u64;
-typedef unsigned int s128 __attribute__((mode(TI)));
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-
-M2C_UNK FlushCache();                        /* extern */
-M2C_UNK SetDraw();                           /* extern */
-M2C_UNK WaitLoadImage();                            /* extern */
-M2C_UNK free();                                  /* extern */
-M2C_UNK get_buff_w();             /* extern */
-M2C_UNK memcpy();                   /* extern */
-void *pMalloc();                              /* extern */
-M2C_UNK sceGsExecLoadImage();         /* extern */
-M2C_UNK sceGsSetDefLoadImage(); /* extern */
-extern s8 LoadImageEnv[];
-
-static __inline__ s16 pixel_exponent(s16 dimension)
-{
-    int exponent = 0, size = 1;
-    if (size < dimension) {
-        do {
-            exponent++;
-            size *= 2;
-        } while (exponent < 10 && size < dimension);
-    }
-    return exponent;
-}
-
-u64 LoadPixelToAdr(void *arg0, s32 arg1, u64 arg2) {
-    void *env = LoadImageEnv;
-    u16 sp[8] __attribute__((aligned(16)));
-    s16 temp_s7;
-    s16 var_s3;
-    s16 var_v1;
-    s16 var_v1_2;
-    u64 temp_a1;
-    s32 temp_a1_2;
-    s32 temp_s1;
-    s32 temp_s1_2;
-    void *temp_v0;
-    s32 var_a1;
-    s32 var_a4;
-    s64 var_s5;
-    u32 temp_s6;
-    u64 temp_s2;
-    void *temp_s4;
-
-    temp_a1 = arg1 & 7;
-    temp_s1 = M2C_FIELD(arg0, s32 *, 0);
-    temp_s4 = arg0;
-    temp_s7 = M2C_FIELD(temp_s4, s16 *, 10);
-    var_s3 = M2C_FIELD(arg0, s16 *, 8);
-    switch (temp_a1) {                              /* irregular */
-    default:
-        var_s5 = 1;
-        var_s3 = (s16) ((s32) (var_s3 * 2) / 3);
-        break;
-    case 0:
-        var_s5 = 0x14;
-        var_s3 *= 4;
-        break;
-    case 1:
-        var_s5 = 0x13;
-        var_s3 *= 2;
-        break;
-    case 2:
-        var_s5 = 2;
-        break;
-    }
-    sp[0] = (u16) var_s3;
-    sp[1] = temp_s7 & 0xFFFF;
-    get_buff_w(var_s5, sp, &sp[1]);
-    temp_s1_2 = temp_s1 - 0xC;
-    temp_s2 = arg2 >> 6;
-    temp_a1_2 = sp[0] + 0x3F;
-    temp_s6 = (u32) ((temp_a1_2 > -1) ? temp_a1_2 : (sp[0] + 0x7E)) >> 6;
-    temp_v0 = pMalloc(temp_s1_2);
-    memcpy(temp_v0, temp_s4 + 12, temp_s1_2);
-    sceGsSetDefLoadImage(env, (s16) (temp_s2 & 0xFFFF), temp_s6, var_s5, 0, 0, (u16) var_s3, temp_s7);
-    FlushCache(0);
-    SetDraw(0);
-    sceGsExecLoadImage(env, temp_v0);
-    WaitLoadImage();
-    SetDraw(1);
-    free(temp_v0);
-    var_v1 = pixel_exponent((s16)sp[0]);
-    var_v1_2 = pixel_exponent((s16)sp[1]);
-    return temp_s2 | (0x8000ULL << 0x13) | (((s64) ((s64) var_v1 << 0x30) >> 0x16) | ((u64) (var_s5 << 0x30) >> 0x1C)) | (((temp_s6 & 0xFFFF) << 0xE) | ((s64) ((s64) var_v1_2 << 0x30) >> 0x12));
+typedef struct {unsigned size;unsigned short x,y;short width,height;} TimImage;
+extern void FlushCache(int),SetDraw(int),WaitLoadImage(void),free(void*),get_buff_w(int,unsigned short*,unsigned short*);
+extern void *pMalloc(unsigned),*memcpy(void*,const void*,unsigned);
+extern int sceGsSetDefLoadImage(void*,short,short,short,short,short,short,short),sceGsExecLoadImage(void*,void*);
+extern char LoadImageEnv[];
+static __inline__ short TexturePower(short size){int power=0,value=1;while(power<10&&value<size){power++;value<<=1;}return power;}
+u64 LoadPixelToAdr(TimImage *image,int type,u64 address){
+ void *env=LoadImageEnv,*pixels;
+ unsigned short dimensions[2];unsigned blocks;
+ short *dimensions_in=(short*)((char*)image+8);
+ short width=dimensions_in[0],height=dimensions_in[1];
+ unsigned short psm;
+ u64 format=type&7;
+ unsigned size=image->size;
+ switch(format){case 0:psm=20;width*=4;break;case 1:psm=19;width*=2;break;case 2:psm=2;break;default:psm=1;width=width*2/3;break;}
+ dimensions[0]=width;dimensions[1]=height;
+ get_buff_w(psm,dimensions,dimensions+1);
+ address>>=6;blocks=(dimensions[0]+63)/64;
+ size-=12;pixels=pMalloc(size);memcpy(pixels,dimensions_in+2,size);
+ sceGsSetDefLoadImage(env,address,blocks,psm,0,0,width,height);
+ FlushCache(0);SetDraw(0);sceGsExecLoadImage(env,pixels);WaitLoadImage();SetDraw(1);free(pixels);
+ {short tw=TexturePower(dimensions[0]),th=TexturePower(dimensions[1]);return address|((u64)(unsigned short)blocks<<14)|((u64)psm<<20)|((u64)tw<<26)|((u64)th<<30)|(1ULL<<34);}
 }

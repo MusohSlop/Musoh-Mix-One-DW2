@@ -20,14 +20,14 @@ typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
-M2C_UNK FlushCache();                        /* extern */
-M2C_UNK SetDraw();                           /* extern */
-M2C_UNK WaitLoadImage();                            /* extern */
-M2C_UNK free();                                  /* extern */
-M2C_UNK memcpy();                   /* extern */
-void *pMalloc();                              /* extern */
-M2C_UNK sceGsExecLoadImage();         /* extern */
-M2C_UNK sceGsSetDefLoadImage(); /* extern */
+void FlushCache(int);
+void SetDraw(int);
+void WaitLoadImage(void);
+void free(void*);
+void *memcpy(void*,const void*,unsigned);
+void *pMalloc(unsigned);
+int sceGsExecLoadImage(void*,void*);
+int sceGsSetDefLoadImage(void*,short,short,short,short,short,short,short);
 extern s8 LoadImageEnv[];
 extern unsigned char *gulTexData;
 
