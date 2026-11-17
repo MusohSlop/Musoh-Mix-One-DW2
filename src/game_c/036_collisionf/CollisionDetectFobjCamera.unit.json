@@ -1,21 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/036_collisionf/CollisionDetectFobjCamera.bindings.json",
- "functions": [
-  "0x24dbf8"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 61,
- "note": " | wave5/g2b: cell=&fieldObj[0][0]+x+z*16 (63->61)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/036_collisionf/CollisionDetectFobjCamera.bindings.json",
+  "functions": [
+    "0x24dbf8"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 61,
+  "note": " | wave5/g2b: cell=&fieldObj[0][0]+x+z*16 (63->61) | wave091/E: divnop with native division, with or without swap assembler, leaves score 61."
 }

@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/036_collisionf/CheckInFobj.bindings.json",
- "functions": [
-  "0x250e00"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 32,
- "blocker": "register allocation: z copied f20->f1 for the bound compare, cell address in s0/a3"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/036_collisionf/CheckInFobj.bindings.json",
+  "functions": [
+    "0x250e00"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 29,
+  "blocker": "register allocation: z copied f20->f1 for the bound compare, cell address in s0/a3",
+  "note": "wave091/E: 32->29 with cell base initialized then incremented; eight coordinate-copy/address variants exhausted. Remaining omitted z copy and cell-address registers."
 }

@@ -1,22 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/026_unitalgo/check_jump_attack.bindings.json",
- "functions": [
-  "0x2349e8"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 15,
- "note": "angle normalize: original keeps angles[1]-yaw (f3) and a separate copy for the compares, and loads yaw first (beql delay); ours coalesces the copy",
- "blocker": "angle normalize: original loads yaw first (beql delay) and keeps a copy of angles[1]-yaw for the compares; macro/inline/local forms tried"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/026_unitalgo/check_jump_attack.bindings.json",
+  "functions": [
+    "0x2349e8"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 15,
+  "note": "angle normalize: original keeps angles[1]-yaw (f3) and a separate copy for the compares, and loads yaw first (beql delay); ours coalesces the copy | wave091/E: named yaw/raw locals and block wrap forms no improvement (15-29).",
+  "blocker": "angle normalize: original loads yaw first (beql delay) and keeps a copy of angles[1]-yaw for the compares; macro/inline/local forms tried"
 }
