@@ -58,7 +58,10 @@ static __inline__ int colli_check_transparent(VuVector from, VuVector to, VuVect
             obj = 0;
     }
     if (found && obj) {
-        if (DistVector3D(from, hit0) < DistVector3D(from, hit1)) {
+        float field_dist = DistVector3D(from, hit0);
+        float object_dist = DistVector3D(from, hit1);
+
+        if (field_dist < object_dist) {
             ee_copy16(pos, hit0);
             ee_copy16(normal, norm0);
         } else {
