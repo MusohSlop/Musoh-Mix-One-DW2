@@ -18,7 +18,7 @@ typedef s64 M2C_UNK64;
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
 #define NULL 0
-M2C_UNK BowLockOn();                  /* extern */
+extern void BowLockOn(void *player);
 extern s8 gstatus[];
 
 void BowAiming(void *arg0) {
@@ -34,6 +34,7 @@ void BowAiming(void *arg0) {
     f32 var_f1_3;
     f32 var_f1_4;
     f32 var_f2;
+    f32 negative_limit;
     void *temp_a1;
 
     temp_a1 = M2C_FIELD(arg0, void **, 0x24);
@@ -67,6 +68,7 @@ block_8:
                 var_f1_3 = temp_f2_2 - 6.2831855f;
             } else {
                 var_f1_3 = temp_f2_2;
+                negative_limit = -3.1415927f;
                 goto block_23;
             }
             goto block_25;
@@ -76,8 +78,9 @@ block_8:
             if (var_f1_3 > 3.1415927f) {
                 var_f1_3 -= 6.2831855f;
             } else {
+                negative_limit = -3.1415927f;
 block_23:
-                if (var_f1_3 <= -3.1415927f) {
+                if (var_f1_3 <= negative_limit) {
                     var_f1_3 += 6.2831855f;
                 }
             }
@@ -98,11 +101,9 @@ block_25:
         }
         if (var_f1_4 < -0.7853982f) {
             var_f2 = temp_f2_3 - 0.7853982f;
-            if (!(var_f2 > 3.1415927f)) {
-                goto block_36;
-            }
-            goto block_35;
-            goto block_38;
+            if (var_f2 > 3.1415927f)
+                goto block_35;
+            goto block_36;
         }
         if (var_f1_4 > 0.7853982f) {
             var_f2 = temp_f2_3 + 0.7853982f;
@@ -120,5 +121,5 @@ block_38:
         }
         return;
     }
-    BowLockOn(temp_a1, arg0);
+    BowLockOn(arg0);
 }

@@ -33,16 +33,17 @@ void GDISP_MoveEnemy(void)
         return;
     }
     {
-        int max, life;
+        int max, life, team_id;
 
         GdEnNameID = unit->name;
         max = unit->max < 2 ? 1 : unit->max;
         GdEnModelID = unit->model;
         life = max < unit->life ? max : unit->life;
-        GdEnMaxLenNow = max;
-        GdEnTeamID = unit->team_id;
+        team_id = unit->team_id;
         if (life <= -1)
             life = 0;
+        GdEnMaxLenNow = max;
+        GdEnTeamID = team_id;
         if (unit->unit_id != GdEnUnitID || unit->group_id != GdEnGroupeID) {
             GdEnUnitID = unit->unit_id;
             GdEnGroupeID = unit->group_id;

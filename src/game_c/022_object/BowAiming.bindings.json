@@ -1,0 +1,16 @@
+{
+ "section_ranges": {
+  ".lit4": [
+   {
+    "offset": "0x0",
+    "size": "0x28",
+    "address": "0x3ba280"
+   },
+   {
+    "offset": "0x28",
+    "size": "0x44",
+    "address": "0x3ba2ac"
+   }
+  ]
+ }
+}
