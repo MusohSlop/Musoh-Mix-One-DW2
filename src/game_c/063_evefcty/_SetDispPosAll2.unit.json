@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 99,
  "blocker": "remaining initial mode/source register roles, two outer spill slots, FTOI4 result load/store scheduling and projected pointer reload",
- "note": "Nov17 B:333 ->99. Indexed corners recover inner loop pointer roles; fixed int array plus ushort views hoists z loads; count/written declaration order recovers their stack slots; source-pointer increments moved into directory loop clause. Eight builds: explicit x/y/z locals355, indexed locals159, indexed plain137, int array122, loop/declaration104, reversed component locals99, inline writer333. Retained original profile."
+ "note": "Use indexed corners and the native 32-byte quad packet entry, after a 64-byte command header and 16-byte GIF tag. The recovered packet layout is byte-neutral at score 99. Whole 1168/1168 B MISMATCH, 35 grounded relocations, owned .rodata 224 B MATCH."
 }
