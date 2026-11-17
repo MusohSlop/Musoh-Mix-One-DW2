@@ -16,9 +16,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1990,
- "note": "wave091 A: whole comparison repaired from INVALID baseline. The two 96-entry indexed jump tables are bound contiguously to original .rodata 0x3aafa0/0x3ab120, established by original scalar dispatch loads at0x277184 and0x2775bc. Separate default arms retain both complete 96-entry tables; no table entries or code bytes are ignored. Volatile screen globals follow existing003_system/044_kanji declarations; packet getter matches exact OptionRecordCommonPut.",
- "blocker": "Eight bounded attempts plus one root-authorized point-parameter correction. Valid MISMATCH,1624/2216bytes,score1990 including owned-table mismatch. Original independently packs all four RGBAQ colors while this helper shares the value; remaining descriptor CFG, image-address and XY/UV evaluation scheduling. No exact gain; original1890 score was INVALID and is not directly comparable.",
+ "score": 1844,
+ "note": "wave091 A: whole comparison repaired from INVALID baseline. The two 96-entry indexed jump tables are bound contiguously to original .rodata 0x3aafa0/0x3ab120, established by original scalar dispatch loads at0x277184 and0x2775bc. Separate default arms retain both complete 96-entry tables; no table entries or code bytes are ignored. Volatile screen globals follow existing003_system/044_kanji declarations; packet getter matches exact OptionRecordCommonPut. Recovered the 96-byte option message pool and 8-byte list from exact OMsg2Vifgt and OptionOcInit. The original at 0x277728 reads the selected portrait model from gstatus.edit at 0x1e34 before scanning the model table, as in exact OTexGet.",
+ "blocker": "Direct valid MISMATCH, 1620/2216 bytes, score 1844, both complete owned tables still compared (768 bytes, 192 relocations, MISMATCH). Independent RGBAQ packing, descriptor control flow, and per-case image evaluation remain. Seven bounded builds plus final direct comparison.",
  "attempts_2026_11_17": [
   "volatile globals, packet getter, SDK color helper and descriptor branch form1958INVALID",
   "64-bit color helper parameters unchanged1958",
@@ -28,6 +28,10 @@
   "991111 compiler2160 rejected",
   "native vertex RGB setter and complete table bindings1997 valid retained",
   "image-value getter2055 rejected",
-  "root-authorized XY(y,x) with reordered calls preserves semantics and follows original volatile-load order:1997->1990; parked"
+  "root-authorized XY(y,x) with reordered calls preserves semantics and follows original volatile-load order:1997->1990; parked",
+  "native message pool, list and named edit field 2004",
+  "one-time selected model load with native message/list retained 1844",
+  "native image overlays and canonical GS fields 1886",
+  "direct mirrored UV endpoints 1943 and shared atlas path 1919"
  ]
 }
