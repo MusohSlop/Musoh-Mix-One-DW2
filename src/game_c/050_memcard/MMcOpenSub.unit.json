@@ -16,5 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 93
+ "score": 40,
+ "blocker": "Original676B restored; remaining card/HI(Mc2Data) register swap and64/80B frame difference.",
+ "note": "F continuation: native message output helper preserves original branch-based message selection through inlining instead of conditional move and shared3 constant. Three fresh checks inclbaseline; helper with explicit card argument canonical40. Whole valid MISMATCH, no owned data; shared asynchronous qualifiers unchanged."
 }
