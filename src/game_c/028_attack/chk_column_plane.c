@@ -5,20 +5,25 @@
 typedef struct Rect2 { float x, y, width, height; } Rect2;
 typedef struct Point2 { float x, y; } Point2;
 typedef float CpVec[4];
+typedef struct ProjectedVertex {
+    Point2 point;
+    float unused[2];
+} ProjectedVertex;
 
 extern int check_line_rect(Rect2 *rect, Point2 *start, Point2 *end);
 
 #define CP_MIN(a, b) ((a) > (b) ? (b) : (a))
 #define CP_MAX(a, b) ((a) < (b) ? (b) : (a))
-#define CP_MIN4(f) CP_MIN(p[0][f], CP_MIN(p[1][f], CP_MIN(p[2][f], p[3][f])))
-#define CP_MAX4(f) CP_MAX(p[0][f], CP_MAX(p[1][f], CP_MAX(p[2][f], p[3][f])))
+#define CP_MIN4(f) CP_MIN(p[0].point.f, CP_MIN(p[1].point.f, CP_MIN(p[2].point.f, p[3].point.f)))
+#define CP_MAX4(f) CP_MAX(p[0].point.f, CP_MAX(p[1].point.f, CP_MAX(p[2].point.f, p[3].point.f)))
 
 int chk_column_plane(CpVec *poly, float *center, float height, float radius)
 {
-    CpVec p[5];
+    ProjectedVertex p[5];
     Rect2 rect;
     int i, hit = 0;
-    CpVec *src, *dst;
+    CpVec *src;
+    ProjectedVertex *dst;
     float cx, cz, lo, a, b;
 
     rect.height = height;
@@ -28,43 +33,43 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
     for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
         a = (*src)[0];
         b = (*src)[1];
-        (*dst)[0] = a;
-        (*dst)[1] = b;
+        dst->point.x = a;
+        dst->point.y = b;
     }
     for (i = 0; i < 4; i++)
-        if (check_line_rect(&rect, (Point2 *)p[i], (Point2 *)p[i + 1])) break;
-    if (i < 4 || (CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
-            && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0))) {
+        if (check_line_rect(&rect, &p[i].point, &p[i + 1].point)) break;
+    if (i < 4 || (CP_MIN4(y) < rect.y && rect.y + rect.height < CP_MAX4(y)
+            && CP_MIN4(x) < rect.x && rect.x + rect.width < CP_MAX4(x))) {
     rect.x = center[2] - radius;
     for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
         a = (*src)[2];
         b = (*src)[1];
-        (*dst)[0] = a;
-        (*dst)[1] = b;
+        dst->point.x = a;
+        dst->point.y = b;
     }
     for (i = 0; i < 4; i++)
-        if (check_line_rect(&rect, (Point2 *)p[i], (Point2 *)p[i + 1])) break;
-    if (i < 4 || (CP_MIN4(1) < rect.y && rect.y + rect.height < CP_MAX4(1)
-            && CP_MIN4(0) < rect.x && rect.x + rect.width < CP_MAX4(0))) {
+        if (check_line_rect(&rect, &p[i].point, &p[i + 1].point)) break;
+    if (i < 4 || (CP_MIN4(y) < rect.y && rect.y + rect.height < CP_MAX4(y)
+            && CP_MIN4(x) < rect.x && rect.x + rect.width < CP_MAX4(x))) {
     cx = center[0];
     cz = center[2];
     for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
         a = (*src)[0];
         b = (*src)[2];
-        (*dst)[0] = a;
-        (*dst)[1] = b;
+        dst->point.x = a;
+        dst->point.y = b;
     }
     lo = cz - radius;
-    if (CP_MIN4(1) < lo && cz + radius < CP_MAX4(1)) {
+    if (CP_MIN4(y) < lo && cz + radius < CP_MAX4(y)) {
         lo = cx - radius;
-        if (CP_MIN4(0) < lo && cx + radius < CP_MAX4(0))
+        if (CP_MIN4(x) < lo && cx + radius < CP_MAX4(x))
             return 1;
     }
     rect.height = rect.width = 2.0f * radius;
     rect.x = cx - radius;
     rect.y = cz - radius;
     for (i = 0; i < 4; i++)
-        if (check_line_rect(&rect, (Point2 *)p[i], (Point2 *)p[i + 1])) {
+        if (check_line_rect(&rect, &p[i].point, &p[i + 1].point)) {
             hit = 1;
             break;
         }
