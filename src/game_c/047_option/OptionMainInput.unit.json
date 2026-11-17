@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 7,
- "note": "Recover the 64-bit trigger decision tree, three adjustable command types, and snapshot order of ISR-shared pad masks. Seven instruction words differ only in allocation of the result and repeat index."
+ "note": "Recover the 64-bit trigger decision tree, three adjustable command types, and snapshot order of ISR-shared pad masks. Seven instruction words differ only in allocation of the result and repeat index.",
+ "native_pad_snapshot": "The original reads pad_tr and pad_rp as 64-bit values before storing the snapshots at ocp+0x38ed8/+0x38ee0. The shared controller declaration matches the registered VBlank writer. The original opad table contains 14 quadword masks, with Circle and Cross dispatch confirmed by OSeMaru and OSeBatsu. Use named direction masks and the signed result type. Direct MISMATCH 1296/1296 bytes, score 7, 41 resolved relocations, no owned data, and every comparison row identical to baseline."
 }

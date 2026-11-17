@@ -1,13 +1,23 @@
-typedef unsigned long long u64;
+#include "003_system.h"
+
 typedef struct Command416 {unsigned count;int id,x,y,width,height;unsigned short type,special;} Command416;
 typedef struct Row416 {Command416 main,sub[7];} Row416;
 typedef struct Menu416 {Command416 title;Row416 rows[8];} Menu416;
 typedef struct Option416 {char pad[0x38d70];int ended,ticks,unused,menu,pending;unsigned selected;char gap[0x38ed8-0x38d88];u64 trigger,repeat;} Option416;
 extern Option416 *ocp;extern Menu416 ost[];
 extern struct {unsigned values[8][8];char gap[0x1e1c-256];int enabled3,enabled6;} gstatus;
-/* The pad interrupt callback updates both masks. */
-extern volatile u64 pad_tr, pad_rp;
-extern u64 opad[14];
+enum {
+    OPTION_PAD_COUNT = 14,
+    OPTION_PAD_UP = 0x10,
+    OPTION_PAD_RIGHT = 0x20,
+    OPTION_PAD_DOWN = 0x40,
+    OPTION_PAD_LEFT = 0x80,
+    OPTION_PAD_L1 = 0x400,
+    OPTION_PAD_CIRCLE = 0x2000,
+    OPTION_PAD_CROSS = 0x4000
+};
+
+extern u64 opad[OPTION_PAD_COUNT];
 extern void OptionMCardKPutsClear(void), OSeBatsu(void), OSeMaru(void), OSeMove(void);
 extern void kSndWrapBGMstop(void), OBGMTestPlayingKPuts(int), kSndWrapFlush(int);
 extern int OptionSpecialCommand(int, Command416 *), OptionSpecialCommand2(int, Command416 *);
@@ -40,25 +50,27 @@ int OptionMainInput(int frame)
 {
     unsigned count = ost[ocp->menu].title.count;
     Command416 *command = &ost[ocp->menu].rows[ocp->selected].main;
-    unsigned i = 0;
-    unsigned result;
+    unsigned pad_index = 0;
+    int result;
+    u64 triggered = pad_tr;
+    u64 repeated = pad_rp;
 
-    ocp->trigger = pad_tr;
-    ocp->repeat = pad_rp;
+    ocp->trigger = triggered;
+    ocp->repeat = repeated;
     result = 0;
-    for (; i < 14; i++) {
-        u64 trigger = ocp->trigger & opad[i];
+    for (; pad_index < OPTION_PAD_COUNT; pad_index++) {
+        u64 trigger = ocp->trigger & opad[pad_index];
 
-        /* This trigger goes straight to repeat handling. */
-        if (trigger == 0x400)
+        /* An L1 trigger goes straight to repeat handling. */
+        if (trigger == OPTION_PAD_L1)
             goto repeat_input;
-        if (trigger < 0x401)
+        if (trigger < OPTION_PAD_L1 + 1)
             goto repeat_input;
-        if (trigger == 0x2000)
+        if (trigger == OPTION_PAD_CIRCLE)
             goto confirm_input;
-        if (trigger < 0x2001)
+        if (trigger < OPTION_PAD_CIRCLE + 1)
             goto repeat_input;
-        if (trigger != 0x4000)
+        if (trigger != OPTION_PAD_CROSS)
             goto repeat_input;
 
         OptionMCardKPutsClear();
@@ -83,8 +95,8 @@ confirm_input:
         break;
 
 repeat_input:
-        switch (ocp->repeat & opad[i]) {
-        case 0x10:
+        switch (ocp->repeat & opad[pad_index]) {
+        case OPTION_PAD_UP:
             OptionMCardKPutsClear();
             OSeMove();
             ocp->selected = ocp->selected ? ocp->selected - 1 : count - 1;
@@ -93,7 +105,7 @@ repeat_input:
             if (!gstatus.enabled3 && ocp->menu == 3 && ocp->selected == 3)
                 ocp->selected = 2;
             return 0;
-        case 0x40:
+        case OPTION_PAD_DOWN:
             OptionMCardKPutsClear();
             OSeMove();
             ocp->selected = (ocp->selected + 1) % count;
@@ -102,7 +114,7 @@ repeat_input:
             if (!gstatus.enabled3 && ocp->menu == 3 && ocp->selected == 3)
                 ocp->selected = 4;
             return 0;
-        case 0x80:
+        case OPTION_PAD_LEFT:
             if (Adjustable416(command->type)) {
                 unsigned value;
                 OSeMove();
@@ -120,7 +132,7 @@ repeat_input:
                 OptionSpecialCommand2(frame, command);
             }
             return 0;
-        case 0x20:
+        case OPTION_PAD_RIGHT:
             if (Adjustable416(command->type)) {
                 unsigned value;
                 OSeMove();
