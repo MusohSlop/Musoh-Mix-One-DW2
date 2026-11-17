@@ -1,6 +1,12 @@
 /* stage.c: draw_briefing_object */
 #include "020_stage.h"
 
+typedef struct BriefingRef {
+    int qwc;
+    unsigned int reserved[2];
+    float light_value;
+} __attribute__((aligned(16))) BriefingRef;
+
 extern StageFreeObjects *Briefing_objp;
 extern void sceVu0CopyMatrix(StageMatrix dst, StageMatrix src);
 
@@ -11,7 +17,8 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
     float *env = sceVif1PkReserve(packet, 76);
     StageRefEntry *entry;
     int i, j, n, count;
-    unsigned int *ref, size;
+    BriefingRef *ref;
+    int size;
     float base = 0.0f;
 
     init_env_packet(env, world, 0, 0);
@@ -22,12 +29,15 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
         if (entry->flags & 0x30000000)
             continue;
         count = entry->flags & 0xff;
-        base = ((float *)entry->refs)[3];
-        ref = entry->refs;
+        {
+            BriefingRef *header = (BriefingRef *)entry->refs;
+            base = header->light_value;
+            ref = header;
+        }
         for (j = 0; j < count; j++) {
-            size = ref[0];
-            sceVif1PkRef(packet, ref + 4, size, 0, 0, 0);
-            ref = ref + size * 4 + 4;
+            size = ref->qwc;
+            sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+            ref = ref + size + 1;
         }
     }
     env[36] = base;
