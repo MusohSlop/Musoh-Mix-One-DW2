@@ -58,3 +58,5 @@ tried:28e6d8 InpYNPutAnimeShinpuku native per-property descriptor accessor phase
 tried:210660 CheckInvolve native ABI corrections178->172: real float-first set_motion, three-argument set_damage2, unsigned/byte sound signature. Four compiles; final whole MISMATCH,44B literals MATCH. Motion-only170 kept spurious fourth damage argument, rejected for complete known signature recovery; shared/exact sources unchanged.
 
 corrected:009 calc_unit_matrix466 and025 init_motion_table11 retain scores after real float-first set_motion ABI; two compiles each plus canonical whole check. Exact set_next_motion remains int-first and unchanged. No shared/exact edits.
+
+tried:22fc00 signed-byte motion-type parameter (suggested by stored field and -1 sentinel) adds input extension8B and worsens11->26; rejected. Original int API retained. No further source priority sweep.
