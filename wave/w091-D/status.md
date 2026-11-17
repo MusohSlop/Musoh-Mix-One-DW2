@@ -33,3 +33,5 @@ CheckInvolve178 unchanged after eight trials. ShiftOfView99→66 retained: local
 LevelContOfView INVALID44→valid MISMATCH29 by correcting two draft literals to the original .lit4 values; owned data now MATCH, code1140/1140 B. Five trials, no further retained changes. This is a literal/verification repair, not a new exact function.
 
 LoadClut0ToAdr INVALID586→valid MISMATCH391: corrected64-bit format storage/return and shifts, native dimension divisions, explicit format narrowing and owned jump-table binding. Fresh check860/868 B, .rodata remains MISMATCH due label offsets. Eight trials; retained no-gcse/no-strength-reduce/no-strict-aliasing profile. This is still a draft and adds no exact function.
+
+SetView262 and ChaseOfView527: repaired stale zd/yd local-symbol bindings using original .data section bases. Both now valid MISMATCH under accepted profiles; all owned data MATCH. Source/profile unchanged; no exact gain.

@@ -1,1 +1,16 @@
-{"sections": {".lit4": {"section": ".lit4", "offset": 8}, ".rodata": {"section": ".rodata", "offset": 320}}, "symbols": {"zd.111": {"symbol": "zd.228", "address": "0x32db60"}, "yd.112": {"symbol": "yd.229", "address": "0x32db70"}}}
+{
+ "sections": {
+  ".lit4": {
+   "section": ".lit4",
+   "offset": 8
+  },
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 320
+  },
+  ".data": {
+   "symbol": "zd.228",
+   "address": "0x32db60"
+  }
+ }
+}

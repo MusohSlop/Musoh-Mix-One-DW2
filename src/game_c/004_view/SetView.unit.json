@@ -18,5 +18,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 262,
- "blocker": "regalloc/addressing: vc/cm [2][2],[3][2],[2][3] stored via the matrix base register in the original; one more callee-saved reg; div scheduling"
+ "blocker": "regalloc/addressing: vc/cm [2][2],[3][2],[2][3] stored via the matrix base register in the original; one more callee-saved reg; div scheduling",
+ "note": " Wave091-D: repaired stale zd/yd symbol names using stable .data section binding to original static base. Authoritative check now valid MISMATCH; all owned data MATCH. Source/profile unchanged; no exact gain. Two trials: alternate990721 profile324, accepted991111-01/no-gcse262."
 }
