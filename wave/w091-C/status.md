@@ -6,3 +6,5 @@
 - Note: duplicate file-local `SetBoundingBox` must be address-qualified; unqualified diff gives INVALID rather than a useful score.
 - Exact: `0x29dfc0 g_EventFlagSwing`, 308 bytes, plain C; explicit angle wrap blocks and `-fno-gcse` preserve result copies. Full checker and owned data MATCH.
 - Tried: `DrawFogSheet` retains 36 (unsigned clamp variants lose the HI truncation or change registers); `set_rambuPIKA` retains 13 (u16 plus no-GCSE removes required truncations); `SetFragment` retains 50 (for-loop form worsens allocation).
+- Exact: `0x29a868 SetFragment`, 380 bytes, shared VU0 macros; reuse the BobjCont inline family with shared array-vector types, for-header stride, and attr-before-alpha order. Full checker and owned data MATCH.
+- Tried: `BobjCont` retains 10; updated sibling source remains identical except the known three spill slots. Explicit byte-stride calculation worsens scheduling.
