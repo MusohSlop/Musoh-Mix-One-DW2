@@ -4,7 +4,14 @@ extern u64 STGTL_BgTex0;
 extern u64 STGTL_FontTex0[2];
 extern StgTexInfo StgTLBgTexInfo;
 extern StgTexInfo StgTLFontTexInfo[2];
-extern u64 game_gulTexData[];
+
+typedef struct StgTextureBuffer {
+    u64 address;
+    int width, height, psm;
+    int pad[3];
+} StgTextureBuffer;
+
+extern StgTextureBuffer game_gulTexData[50];
 extern int g_bSoftReset;
 extern void change_gulbufdata(int);
 extern void STGTL_ReadData(int);
@@ -15,7 +22,7 @@ extern void StopFeedBack(void);
 extern void SetClearColor(int, int, int);
 extern int wait_vsync(void);
 extern void kSndWrapFlush(int);
-extern void msSeOn(int, int, int, int, int);
+extern void msSeOn(unsigned int, unsigned int, unsigned char, unsigned char, unsigned char);
 extern void msSeAllOff(void);
 
 int STGTL_Main(int stage)
@@ -38,7 +45,7 @@ int STGTL_Main(int stage)
         }
 
     }
-    InitFeedBack(game_gulTexData[12] >> 11);
+    InitFeedBack(game_gulTexData[3].address >> 11);
     wait_vsync();
     SetClearColor(0, 0, 0);
     for (i = 0; i < 6; i++) {
