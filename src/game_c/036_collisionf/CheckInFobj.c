@@ -1,20 +1,34 @@
 #include "036_collisionf.h"
 
-int CheckInFobj(const float *position)
+enum {
+    STAGE_SAMPLE_SPACING = 500,
+    STAGE_SAMPLE_COUNT = 161,
+    STAGE_MAX_COORDINATE = (STAGE_SAMPLE_COUNT - 1) * STAGE_SAMPLE_SPACING,
+    STAGE_WALK_ATTRIBUTE_MASK = 7
+};
+
+typedef StageCell StageBaseRow[STAGE_SAMPLE_COUNT];
+typedef StageBaseRow StageBaseGrid[STAGE_SAMPLE_COUNT];
+
+int CheckInFobj(const CVec4 position)
 {
     float z;
-    StageCell *cell;
+    const StageCell *cell;
+    const StageBaseGrid *grid;
+    const unsigned char *address;
     int ix, iz;
     int result = 0;
 
     if (position[0] >= 0.0f && (z = position[2]) >= 0.0f) {
-        if (position[0] <= 80000.0f && z <= 80000.0f) {
+        if (position[0] <= (float)STAGE_MAX_COORDINATE && z <= (float)STAGE_MAX_COORDINATE) {
             ix = fptosi(position[0]);
             iz = fptosi(z);
-            cell = Stg_basep;
-            cell += ix / 500;
-            cell += (iz / 500) * 161;
-            result = !(cell->flags & 7);
+            grid = (const StageBaseGrid *)Stg_basep;
+            address = (const unsigned char *)grid;
+            address += (ix / STAGE_SAMPLE_SPACING) * (int)sizeof(StageCell);
+            address += (iz / STAGE_SAMPLE_SPACING) * (int)sizeof(StageBaseRow);
+            cell = (const StageCell *)address;
+            result = !(cell->flags & STAGE_WALK_ATTRIBUTE_MASK);
         }
     }
     return result;
