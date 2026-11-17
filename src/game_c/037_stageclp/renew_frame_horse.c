@@ -56,6 +56,7 @@ void renew_frame_horse(RHorse *h)
     HVec line[2];
     HVec move;
     int type;
+    float angle;
 
     if (h->dirword & 0xffffffff00000000ULL) {
         short *d = (short *)((char *)h + 0x19c);
@@ -80,10 +81,20 @@ void renew_frame_horse(RHorse *h)
             h->angle = normalize_angle(h->rot.y + 3.1415927f);
             break;
         case 12:
-            h->angle = normalize_angle(h->rot.y + -1.5707964f);
+            angle = h->rot.y + -1.5707964f;
+            if (angle > 3.1415927f)
+                angle -= 6.2831855f;
+            else if (angle <= -3.1415927f)
+                angle += 6.2831855f;
+            h->angle = angle;
             break;
         case 13:
-            h->angle = normalize_angle(h->rot.y + 1.5707964f);
+            angle = h->rot.y + 1.5707964f;
+            if (angle > 3.1415927f)
+                angle -= 6.2831855f;
+            else if (angle <= -3.1415927f)
+                angle += 6.2831855f;
+            h->angle = angle;
             break;
         default:
             h->angle = 6.2831855f;
@@ -109,7 +120,6 @@ void renew_frame_horse(RHorse *h)
     h->pos.z += move.z;
     if (h->fixed == 0) {
         HVec *dir = &line[0];
-        float len;
         ee_copy16(&h->prev, &h->old);
         ee_copy16(&h->old, &h->pos);
         if (h->rider)
@@ -117,11 +127,8 @@ void renew_frame_horse(RHorse *h)
         else
             type = 1;
         ee_vsub_xyzw(dir, &h->old, &h->prev);
-        len = ee_vu0_sqrt(dir->x * dir->x + dir->y * dir->y + dir->z * dir->z);
-        dir->x /= len;
-        dir->y /= len;
-        dir->z /= len;
-        ee_vscale_xyz(dir, dir, 180.0f);
+        ee_vu0_normalize3(dir, dir);
+        ee_vscale_xyzw(dir, dir, 180.0f);
         ee_copy16(&line[1], &h->prev);
         line[1].y = h->height;
         ee_vadd_xyzw(dir, &h->old, dir);

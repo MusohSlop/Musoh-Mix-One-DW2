@@ -1,1 +1,14 @@
-{"sections": {".lit4": {"section": ".lit4", "offset": 3540}}}
+{
+ "sections": {
+  ".lit4": {
+   "section": ".lit4",
+   "offset": 3540
+  }
+ },
+ "symbols": {
+  "normal_action": {
+   "symbol": "normal_action",
+   "address": "0x24b558"
+  }
+ }
+}

@@ -9,3 +9,4 @@ tried: 260398 InitSnd (bank helper argument order, locals, no-alias; remains 18)
 tried: 213588 SetLightWithLocal (B profile, positive arm, index loop; remains 20).
 tried: 20dfa0 GameLoop (frame/packet pointer scopes, initializer order; remains 45).
 tried: 213960 stage_eff_light_anim (phase association/local, clamp order; remains 24).
+tried: 24bb68 renew_frame_horse (432→251; restored shared normalize/scale macros, repaired binding path and ambiguous call target; still INVALID due owned literal ordering, no exact claim).

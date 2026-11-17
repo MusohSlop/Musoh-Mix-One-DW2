@@ -10,12 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": "src/game_c/034_horse/renew_frame_horse.bindings.json",
+ "bindings": "src/game_c/037_stageclp/renew_frame_horse.bindings.json",
  "functions": [
   "0x24bb68"
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 432,
- "blocker": "missing VU0 macros: normalize (vmul.xyz/vaddy/vaddz/vsqrt vf5x/vdiv/vmulq.xyz) and vmulx.xyzw scale by qmtc2 t0"
+ "score": 251,
+ "blocker": "Still INVALID: owned .lit4 order/extent differs. Shared normalize3 and full-vector scale now match VU instruction runs; remaining angle-wrap tail merging, register allocation and rider branches. Stale binding path fixed; normal_action grounded at original jal target 0x24b558."
 }
