@@ -20,8 +20,13 @@ typedef struct SMesPacket {
 } SMesPacket;
 
 extern int gGameMode, SMES_Type;
-extern int SMES_TexUV[3][2];
-extern u64 SMES_Tex0[3][2];
+typedef struct SMesTexUV {
+    int u, v;
+} SMesTexUV;
+
+extern SMesTexUV SMES_TexUV[4];
+/* The stage texture pair occupies the fourth row. */
+extern u64 SMES_Tex0[4][2];
 extern SMesPacket SMMesPkt[2];
 extern int SMES_BaseXY[2], SMES_BaseWH[2], SMES_BaseCol[4];
 extern int SMES_HideXY[2][2], SMES_HideWH[2], SMES_HideCol[4];
@@ -52,18 +57,19 @@ void SMES_StartMess(void)
         type = 0;
     else
         type = 2;
-    u = SMES_TexUV[type][0];
-    v = SMES_TexUV[type][1];
+    u = SMES_TexUV[type].u;
+    v = SMES_TexUV[type].v;
     SMES_Type = type;
     for (i = 0; i < 2; i++) {
         SMesPacket *frame = &SMMesPkt[i];
-        for (j = 0; j < 2; j++) {
+        const u64 *texture = SMES_Tex0[type];
+        for (j = 0; j < 2; j++, texture++) {
             sprt = &frame->font[j];
             uv[0][0] = u + j * 256;
             uv[0][1] = v;
             uv[1][0] = u + j * 256 + 256;
             uv[1][1] = v + 64;
-            sprt->tex0 = SMES_Tex0[type][j];
+            sprt->tex0 = *texture;
             smes_set_uv(sprt, uv);
             sprt->clamp = GS_SET_CLAMP(2, 2, uv[0][0], uv[1][0] - 1, uv[0][1], uv[1][1] - 1);
         }

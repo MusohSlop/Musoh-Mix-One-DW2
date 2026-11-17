@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 210,
- "blocker": "Explicit frame owner restores separate font-base addition and original body length. Remaining UV/texture cursor registers and initial-state store/constant scheduling; four fresh checks."
+ "score": 196,
+ "blocker": "Remaining UV and texture cursor allocation and initial-state store scheduling. Whole code is a valid equal-size mismatch.",
+ "note": "Recover the four original UV rows and texture pairs, including the pair used by the stage renderer, and walk the selected texture row inside each frame."
 }
