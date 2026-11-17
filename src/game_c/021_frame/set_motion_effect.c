@@ -14,15 +14,18 @@ typedef struct SmeBone {
 extern float gShootPosition[];
 extern int use_player_bow(void);
 extern void sceVu0ApplyMatrix(float *out, float (*m)[4], float *in);
-extern void SetArrow2(float *pos, void *rot, FrameUnit *unit, int type);
+struct Vector;
+struct ArrowOwner;
+extern int SetArrow2(struct Vector *position, struct Vector *angles,
+                     struct ArrowOwner *owner, int mode);
 extern void effect_hajiki(float *pos, float *dir);
 extern void effect_hajiki_light(float *pos, float *dir);
 extern void effect_smoke(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
 extern void effect_sibuki(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
 extern int fptosi(float);
 extern int rand(void);
-extern void msSeOn3D(int, int, unsigned char, float *);
-extern void SetCharaVoice(FrameUnit *unit, int voice);
+extern void msSeOn3D(unsigned int channel, unsigned int id, unsigned char pitch, float *position);
+extern void SetCharaVoice(unsigned char *unit, int voice);
 
 typedef float SmeVector[4] __attribute__((aligned(16)));
 
@@ -56,7 +59,8 @@ void set_motion_effect(FrameUnit *u)
             p = arrow;
             ee_copy16(p, &f->pivot_x);
         }
-        SetArrow2(p, &f->view_count, u, f->motion == 100 ? 0 : f->motion - 74);
+        SetArrow2((struct Vector *)p, (struct Vector *)&f->view_count,
+                  (struct ArrowOwner *)u, f->motion == 100 ? 0 : f->motion - 74);
     }
     if (!f->active)
         return;
@@ -127,7 +131,7 @@ void set_motion_effect(FrameUnit *u)
                 break;
             }
             if (voice >= 0)
-                SetCharaVoice(u, voice);
+                SetCharaVoice(u->bytes, voice);
             f->voice = voice;
             a = f->animation;
         }

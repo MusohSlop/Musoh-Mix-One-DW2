@@ -27,5 +27,6 @@
   ],
   "retained": "effect_smoke/effect_sibuki scale argument moved from last to fourth position, matching verified exact034horse caller.",
   "rejected": "Verified pure fptosi declaration has no effect144; not retained."
- }
+ },
+ "wave119": "Original SetArrow2 returns one in v0. Use its typed vector/owner pointers, exact unsigned msSeOn3D channel/id, and the byte-unit SetCharaVoice argument. Seven checks, whole MISMATCH 2116/2108 bytes, all emitted words and relocations unchanged at score 144. The six original smoke/splash call windows already match interleaved FP and integer argument setup."
 }
