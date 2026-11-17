@@ -36,6 +36,7 @@ static __inline__ void set_name_back(GourPacket *p, int *v, int side, u64 edge, 
 
 }
 
+static __inline__ int StageX(int x, int delta) { int origin = gScreenX + delta; return (x + origin) * 16; }
 void g_init_briefing_stagename_back(GourPacket *packet)
 {
     int v[4];
@@ -43,12 +44,12 @@ void g_init_briefing_stagename_back(GourPacket *packet)
     u64 edge = GS_SET_RGBAQ(0x50, 0x50, 0x50, 0x40, 1);
     u64 centre = GS_SET_RGBAQ(0x80, 0x80, 0xb0, 0x80, 1);
 
-    xcenter = (bf_stageXY[0] + (bf_stageXY[2] >> 1) + gScreenX) * 16;
+    xcenter = StageX(bf_stageXY[0] + (bf_stageXY[2] >> 1), 0);
     ycenter = ((bf_stageXY[1] + (bf_stageXY[3] >> 1)) / gResV_div + gScreenY) * 16;
     top = ((bf_stageXY[1] - 12) / gResV_div + gScreenY) * 16;
     bottom = ((bf_stageXY[1] + bf_stageXY[3] + 12) / gResV_div + gScreenY) * 16;
-    left = (bf_stageXY[0] + (gScreenX - 20)) * 16;
-    right = (bf_stageXY[0] + bf_stageXY[2] + (gScreenX + 20)) * 16;
+    left = StageX(bf_stageXY[0], -20);
+    right = StageX(bf_stageXY[0] + bf_stageXY[2], 20);
     v[0]=xcenter;v[1]=ycenter;v[2]=top;v[3]=bottom;
     set_name_back(packet, v, left, edge, centre);
     packet++;

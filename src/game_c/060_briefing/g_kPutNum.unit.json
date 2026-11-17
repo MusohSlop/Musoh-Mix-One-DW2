@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 262,
- "note": "owned blank/minus strings placed in distinct data sections, explicit absolute-value selection and separate padding counter; saved-register/helper result lifetimes remain after 8 search iterations"
+ "score": 117,
+ "note": "Fresh native phase262->117: group suffix index as digits+(i+1), reuse consumed index for font result, and take absolute value in place. Original abs predicate/most dataflow restored; saved-register lifetime and helper-result copies remain (620B versus616B). Six fresh checks including baseline; explicit sibling helper arguments canonicalize117, suffix-magnitude reuse223 rejected. Both owned strings MATCH under full check."
 }
