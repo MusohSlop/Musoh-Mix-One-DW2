@@ -16,7 +16,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 358,
- "blocker": "remaining packet store alias/order, integer divisor conversion, and general-register allocation",
- "note": "wave091-C: restore seven shared VU0 add/sub sequences and three aligned ambient vectors, typed SDK float prototypes, native round-trip conversions, signed timer division, four-byte clamp stride, wide packet-address shift and count narrowing at comparisons. Bind private ambient arrays from named original references and the owned 254.72f literal. 877->358; eight attempts capped."
+ "score": 226,
+ "blocker": "Native mixed-width packet union restores field reloads. Remaining ambient divisor constant conversion/lifetimes, packet allocation/store scheduling and argument conversion moves.",
+ "note": "wave091-C: restore seven shared VU0 add/sub sequences and three aligned ambient vectors, typed SDK float prototypes, native round-trip conversions, signed timer division, four-byte clamp stride, wide packet-address shift and count narrowing at comparisons. Bind private ambient arrays from named original references and the owned 254.72f literal. 877->358; eight attempts capped.",
+ "continue_e_phase": "Eight checks: baseline358; native ambient helper305; typed packet union252; explicit float conversion helper359 rejected; packet store source ordering226; shared period300 rejected; shared period without helper313 rejected; minimal two-view packet union226 retained. Shared period recovers cvt.s.w divisor but worsens frame/register allocation. Authoritative MISMATCH1340/1356; owned4-byte literal MATCH. No exact gain."
 }

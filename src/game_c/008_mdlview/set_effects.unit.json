@@ -16,7 +16,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 302,
- "blocker": "remaining loop register allocation, motion table address grouping, and branch layout",
- "note": "wave091-C: restore three reviewed ee_vu0_apply_matrix sequences, aligned local position/direction vectors and missing matrix inputs; correct byte-array tables and call prototypes/arguments. Native float-to-unsigned conversion, shared outer counter update and original arm order give 875->302. Eight attempts capped."
+ "score": 133,
+ "blocker": "Native rambu/clash arm order, typed bone matrix accessor and conversion-first comparison restore control flow and lifetime; remaining inner-loop table/matrix register allocation, FP temporary scheduling and final converge branch layout.",
+ "note": "wave091-C: restore three reviewed ee_vu0_apply_matrix sequences, aligned local position/direction vectors and missing matrix inputs; correct byte-array tables and call prototypes/arguments. Native float-to-unsigned conversion, shared outer counter update and original arm order give 875->302. Eight attempts capped.",
+ "continue_e_phase": "Six compiler checks: baseline302; native arm order249; typed model table249 neutral/rejected; typed bone/matrix accessor143; explicit fptoui143; conversion-first comparison133. Authoritative MISMATCH1584/1596. Typed bone matrix accesses also replace the raw piyo pointer arithmetic. No exact gain."
 }

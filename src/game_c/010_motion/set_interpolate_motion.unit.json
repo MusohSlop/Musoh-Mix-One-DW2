@@ -16,7 +16,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 88,
- "blocker": "Original and candidate1612 B; first0x40c differs. Remaining direct-angle-distance f12/f2 allocation shifts two absolute-value temporaries; final three-axis loop pointer allocation and update scheduling. Eight compiler invocations completed.",
- "note": "Wave091-D: recovered raw m2c draft INVALID974 to valid88. Typed model/bone/curve records restore stack layout and original272-byte frame. Corrected double-scaled float-pointer increments, channel-mask source, and numeric bitcasts; shared ee_fabs_mask restores all six absolute values. Native division under shortloop, polynomial before mask update, shared range counter and direct curve preparation recover exact prefix0x40c. Owned .rodata24 B/6 relocations and .lit4 40 B MATCH. Trials: raw974; parse failure; typed351(unbound), direct preparation243(unbound)/209 bound, field/counter lifetimes189, polynomial/angle-helper/loop90, final-loop helper94, curve initialization/nested helper88. Authoritative MISMATCH1612/1612. No exact gain."
+ "score": 86,
+ "blocker": "Original and candidate1612 B; first0x40c bytes exact. Remaining direct-angle-distance f12/f2 allocation, absolute-value temporaries and final three-axis pointer/update scheduling.",
+ "note": "Wave091-D: recovered raw m2c draft INVALID974 to valid88. Typed model/bone/curve records restore stack layout and original272-byte frame. Corrected double-scaled float-pointer increments, channel-mask source, and numeric bitcasts; shared ee_fabs_mask restores all six absolute values. Native division under shortloop, polynomial before mask update, shared range counter and direct curve preparation recover exact prefix0x40c. Owned .rodata24 B/6 relocations and .lit4 40 B MATCH. Trials: raw974; parse failure; typed351(unbound), direct preparation243(unbound)/209 bound, field/counter lifetimes189, polynomial/angle-helper/loop90, final-loop helper94, curve initialization/nested helper88. Authoritative MISMATCH1612/1612. No exact gain.",
+ "continue_e_phase": "Three checks: baseline88; target/base/output pointer initialization order86 retained; natural postincrement axis loop96 rejected. Authoritative MISMATCH1612/1612; owned .rodata24 B/6 relocations and .lit4 40 B MATCH. No exact gain."
 }

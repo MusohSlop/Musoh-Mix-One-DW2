@@ -138,9 +138,9 @@ void set_interpolate_motion(int *motion, InterpolateModel *model, int first, int
             bone->trans[1] = fmodf(bone->trans[1], 6.2831855f);
             bone->trans[2] = fmodf(bone->trans[2], 6.2831855f);
             choose_motion_base(motion_angle_distance(bone, bone->trans), bone, base);
-            p = bone->trans;
-            q = base;
             r = bone->target_trans;
+            q = base;
+            p = bone->trans;
             for (j = 2; j >= 0; r++) {
                 float target = *r;
                 *p = target - wrap_motion_angle(target - *q);

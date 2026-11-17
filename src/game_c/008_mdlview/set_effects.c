@@ -26,15 +26,27 @@ void effect_tsubazeri_part(void *, void *);
 void effect_tsubazeri_part_light(void *, void *);
 s8 init_converge_id(void);
 int rand(void);
+unsigned int fptoui(float);
 extern void *gDData;
 extern s32 gGameModeSet;
 extern signed char gHitPartID[];
 extern char gMotionModelID[];
 
+typedef struct EffectBone {
+    unsigned char prefix[0x80];
+    float *matrix[2];
+    unsigned char tail[8];
+} EffectBone;
+
+static __inline__ float *effect_bone_matrix(EffectBone *bones, int bone)
+{
+    return bones[bone].matrix[*(int *)0x70003FFC];
+}
+
 void set_effects(void) {
     float sp[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
-    char *matrix;
+    float *matrix;
     s8 *sp20;
     s32 sp24;
     M2C_UNK var_a2;
@@ -91,10 +103,10 @@ void set_effects(void) {
                             sp[1] = 0.0f;
                             sp[2] = 0.0f;
                             sp[3] = 1.0f;
-                            matrix = M2C_FIELD(((var_v1_2 * 0x90) + M2C_FIELD(var_s1, s32 *, 0xC) + (*(s32 *)0x70003FFC * 4)), char **, 0x80);
+                            matrix = effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), var_v1_2);
                             ee_vu0_apply_matrix(sp, matrix, sp);
                             temp_a0 = M2C_FIELD(temp_s2, void **, 0x2C);
-                            temp_s0 = matrix + 0x30;
+                            temp_s0 = (s8 *)(matrix + 12);
                             temp_v1 = M2C_FIELD(temp_a0, u16 *, 4);
                             if ((temp_v1 & 1) && !(temp_v1 & 0x4000)) {
                                 temp_f0 = M2C_FIELD(temp_s2, f32 *, 0);
@@ -117,7 +129,7 @@ void set_effects(void) {
                             temp_s0_2 = M2C_FIELD(temp_s2, void **, 0x2C);
                             if (M2C_FIELD(temp_s0_2, u16 *, 4) & 8) {
                                 temp_v1_2 = M2C_FIELD(temp_s2, s16 *, 0x3C);
-                                if ((temp_v1_2 != 0x8D) && (temp_v1_2 != 0x99) && ((u8) M2C_FIELD(temp_s0_2, u8 *, 0xB) >= (u32)M2C_FIELD(temp_s2, f32 *, 0))) {
+                                if ((temp_v1_2 != 0x8D) && (temp_v1_2 != 0x99) && (fptoui(M2C_FIELD(temp_s2, f32 *, 0)) <= (u8) M2C_FIELD(temp_s0_2, u8 *, 0xB))) {
                                     effect_rambu_part(sp);
                                 }
                             }
@@ -157,9 +169,7 @@ void set_effects(void) {
                             var_a2 = 1;
                         }
                         temp_v1_4 = M2C_FIELD(var_s1, s32 *, 8);
-                        if (M2C_FIELD(temp_v1_4, u8 *, 0x17) != 0) {
-                            effect_rambu_color(temp_s2 + 0x150, M2C_FIELD(temp_v1_4, u8 *, 0x29));
-                        } else {
+                        if (M2C_FIELD(temp_v1_4, u8 *, 0x17) == 0) {
                             temp_a0_5 = temp_s2 + 0x150;
                             if (SetViewOfRambu_Spot(temp_a0_5, temp_s2 + 0x40, var_a2) != 0) {
                                 gGameModeSet |= 0x400;
@@ -169,6 +179,8 @@ void set_effects(void) {
                                 SetVibration(0, 0x3C, 1);
                             }
                             effect_rambu_color(temp_a0_5, M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x29));
+                        } else {
+                            effect_rambu_color(temp_s2 + 0x150, M2C_FIELD(temp_v1_4, u8 *, 0x29));
                         }
                     } else {
                         goto block_60;
@@ -176,17 +188,9 @@ void set_effects(void) {
                 } else {
                     var_v0 = (u16) M2C_FIELD(temp_s2, s16 *, 0x3C) << 0x10;
 block_60:
-                    if ((var_v0 >> 0x10) != 0x6C) {
-                        goto block_73;
-                    }
-                    if (rand() & 0xF) {
-block_73:
-                        if (M2C_FIELD(temp_s2, s16 *, 0x3C) == 0x33) {
-                            effect_piyo(M2C_FIELD((M2C_FIELD(var_s1, s32 *, 0xC) + (*(s32 *)0x70003FFC * 4)), s32 *, 0x6B0) + 0x30);
-                        }
-                    } else {
+                    if ((var_v0 >> 0x10) == 0x6C && !(rand() & 0xF)) {
                         var_v1_2 = M2C_FIELD(var_s1, s32 *, 0x1264) ? M2C_FIELD(var_s1, s32 *, 0x1268) : M2C_FIELD(var_s1, s32 *, 0x2128);
-                        matrix = M2C_FIELD(((var_v1_2 * 0x90) + M2C_FIELD(var_s1, s32 *, 0xC) + (*(s32 *)0x70003FFC * 4)), char **, 0x80);
+                        matrix = effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), var_v1_2);
                         sp[0] = 30.0f;
                         sp[1] = 0.0f;
                         sp[2] = 0.0f;
@@ -201,6 +205,10 @@ block_73:
                             effect_tsubazeri_part(sp, direction);
                         } else {
                             effect_tsubazeri_part_light(sp, direction);
+                        }
+                    } else {
+                        if (M2C_FIELD(temp_s2, s16 *, 0x3C) == 0x33) {
+                            effect_piyo(effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), 11) + 12);
                         }
                     }
                 }

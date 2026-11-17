@@ -11,6 +11,8 @@ typedef long long s128;
 #define M2C_UNK16 s16
 #define M2C_UNK32 s32
 #define M2C_UNK64 s64
+/* VIF packets expose the same 16-byte word as GS doublewords and command words. */
+typedef union MdlPacketWord { s64 d[2]; s32 w[4]; } MdlPacketWord;
 void GetAmbient(float *);
 void SetAmbient(float *);
 void SetLightWithLocal(void *, void *, void *);
@@ -20,6 +22,13 @@ void set_stage_light(int, void *, void *);
 extern s32 gGameMode;
 extern char gVif1Packet[2][32];
 extern float amb_item_atk[4], amb_item_def[4], amb_item_musou[4];
+
+static __inline__ void add_item_ambient(float *ambient, float *item, float *base, float *difference, int value, int period)
+{
+    ee_vsub_xyzw(difference, item, base);
+    sceVu0ScaleVector(difference, difference, ee_div_s((float)value, (float)period));
+    ee_vadd_xyzw(ambient, ambient, difference);
+}
 
 void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     float sp[4] __attribute__((aligned(16)));
@@ -58,24 +67,24 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     if ((short)temp_v1 < 3) {
         var_a3 = 0x7FFE0;
         var_a2 = 0x80;
-        M2C_FIELD(temp_s4, s64 *, 0x30) = 0x88;
         var_a1 = 0x6C000004;
-        M2C_FIELD(temp_s4, s64 *, 0x20) = (s64) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s64 *, 0);
-        M2C_FIELD(temp_s4, s32 *, 0xDC) = 0x80;
-        M2C_FIELD(temp_s4, s32 *, 0xD4) = (s32) (((s64) (((u64)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u32 *, 4) & 0x7FFE0) << 0x20) >> 0x20) + (M2C_FIELD(arg0, s16 *, 0x21D4) << 6));
-        M2C_FIELD(temp_s4, s32 *, 0x4C) = (s32) ((((M2C_FIELD(arg0, s16 *, 0x22) * 4) + 9) << 0x10) | 0x6C000004);
-        M2C_FIELD(temp_s4, s32 *, 0xD8) = (s32) M2C_FIELD(arg0, s16 *, 0x22);
+        ((MdlPacketWord *)temp_s4)[2].d[0] = (s64) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s64 *, 0);
+        ((MdlPacketWord *)temp_s4)[3].d[0] = 0x88;
+        ((MdlPacketWord *)temp_s4)[13].w[1] = (s32) (((s64) (((u64)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u32 *, 4) & 0x7FFE0) << 0x20) >> 0x20) + (M2C_FIELD(arg0, s16 *, 0x21D4) << 6));
+        ((MdlPacketWord *)temp_s4)[13].w[3] = 0x80;
+        ((MdlPacketWord *)temp_s4)[4].w[3] = (s32) ((((M2C_FIELD(arg0, s16 *, 0x22) * 4) + 9) << 0x10) | 0x6C000004);
+        ((MdlPacketWord *)temp_s4)[13].w[2] = (s32) M2C_FIELD(arg0, s16 *, 0x22);
     } else if ((short)temp_v1 >= 0x708) {
         M2C_FIELD(arg0, u16 *, 0x2C) = 0x708U;
     }
     if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u8 *, 0x191) != 0) {
         temp_v1_2 = (s16) M2C_FIELD(arg0, u16 *, 0x2C);
         if (temp_v1_2 < 0x1E) {
-            M2C_FIELD(temp_s4, s64 *, 0x30) = 0x44;
-            M2C_FIELD(temp_s4, s32 *, 0xDC) = (s32) ((s32) ((s16) M2C_FIELD(arg0, u16 *, 0x2C) << 7) / 30);
+            ((MdlPacketWord *)temp_s4)[3].d[0] = 0x44;
+            ((MdlPacketWord *)temp_s4)[13].w[3] = (s32) ((s32) ((s16) M2C_FIELD(arg0, u16 *, 0x2C) << 7) / 30);
         } else if (temp_v1_2 == 0x1E) {
-            M2C_FIELD(temp_s4, s64 *, 0x30) = 0x88;
-            M2C_FIELD(temp_s4, s32 *, 0xDC) = 0x80;
+            ((MdlPacketWord *)temp_s4)[3].d[0] = 0x88;
+            ((MdlPacketWord *)temp_s4)[13].w[3] = 0x80;
             M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u8 *, 0x191) = 0U;
         }
     }
@@ -100,10 +109,7 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 } else {
                     var_v0 = temp_a0_2 & 0x1F;
                 }
-                converted = (int)(float)var_v0;
-                ee_vsub_xyzw(difference, amb_item_atk, sp);
-                sceVu0ScaleVector(difference, difference, ee_div_s((float)converted, (float)0x20));
-                ee_vadd_xyzw(ambient, ambient, difference);
+                add_item_ambient(ambient, amb_item_atk, sp, difference, (float)var_v0, 32);
             }
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u16 *, 0x198) & 8) {
                 var_a0 = var_s1;
@@ -116,10 +122,7 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 } else {
                     var_v0_2 = var_a0 & 0x1F;
                 }
-                converted = (int)(float)var_v0_2;
-                ee_vsub_xyzw(difference, amb_item_def, sp);
-                sceVu0ScaleVector(difference, difference, ee_div_s((float)converted, (float)0x20));
-                ee_vadd_xyzw(ambient, ambient, difference);
+                add_item_ambient(ambient, amb_item_def, sp, difference, (float)var_v0_2, 32);
             }
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u16 *, 0x198) & 0x10) {
                 var_a0_2 = var_s1;
@@ -131,10 +134,7 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 } else {
                     var_v0_3 = var_a0_2 & 0x1F;
                 }
-                converted = (int)(float)var_v0_3;
-                ee_vsub_xyzw(difference, amb_item_musou, sp);
-                sceVu0ScaleVector(difference, difference, ee_div_s((float)converted, (float)0x20));
-                ee_vadd_xyzw(ambient, ambient, difference);
+                add_item_ambient(ambient, amb_item_musou, sp, difference, (float)var_v0_3, 32);
             }
             ee_vadd_xyzw(ambient, ambient, sp);
             var_v0_4 = ambient;
