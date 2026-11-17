@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 2,
  "blocker": "The character-14 increment and its store allocate v1 instead of v0.",
- "note": "Use a scoped next flag value before the character-14 test. The ordinary branch and add delay slot match, with two register operands remaining."
+ "note": "Use a scoped next flag value before the character-14 test. The ordinary branch and add delay slot match, with two register operands remaining.",
+ "ending_records": "The original character-to-kingdom object has 28 signed bytes and the kingdom leader object has three words. Original officer stride 0x50 is one score and nineteen member IDs. In the third kingdom branch, the original loads the character at ecp+0xe90 once and retains the base flag for both adjustments at ecp+0xec8. Direct MISMATCH 584/584 bytes, score 2, 13 resolved relocations, no owned data, and all comparison rows unchanged."
 }

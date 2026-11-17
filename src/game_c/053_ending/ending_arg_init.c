@@ -1,9 +1,16 @@
 #include "053_ending.h"
 
+enum {
+    ENDING_CHARACTER_COUNT = 28,
+    ENDING_KINGDOM_COUNT = 3,
+    OFFICER_SLOTS = 5,
+    OFFICER_MEMBER_COUNT = 19
+};
+
 /* Officer record of the game status (0x50 bytes). */
 typedef struct EndingOfficer {
     int score;
-    int member[19];
+    int member[OFFICER_MEMBER_COUNT];
 } EndingOfficer;
 
 /* Game status, only the part read by the ending. */
@@ -13,44 +20,44 @@ typedef struct EndingStatus {
     unsigned char gap15f1[3];
     unsigned char flag[3];          /* 0x15f4 */
     unsigned char gap15f7;
-    int kills[5];                   /* 0x15f8 */
+    int kills[OFFICER_SLOTS];                   /* 0x15f8 */
     unsigned char gap160c[0x60];
-    EndingOfficer officer[5];       /* 0x166c */
+    EndingOfficer officer[OFFICER_SLOTS];       /* 0x166c */
 } EndingStatus;
 
 extern EndingStatus gstatus;
-extern signed char e_jinbutsu_kuni[];
-extern unsigned e_kunshu_num[];
+extern signed char e_jinbutsu_kuni[ENDING_CHARACTER_COUNT];
+extern unsigned e_kunshu_num[ENDING_KINGDOM_COUNT];
 
 void ending_arg_init(void)
 {
     unsigned char character;
     int i;
 
-    character = gstatus.character % 28;
+    character = gstatus.character % ENDING_CHARACTER_COUNT;
     ecp->character = character;
-    ecp->kingdom = e_jinbutsu_kuni[character] % 3;
-    ecp->leader = e_kunshu_num[ecp->kingdom] % 28;
+    ecp->kingdom = e_jinbutsu_kuni[character] % ENDING_KINGDOM_COUNT;
+    ecp->leader = e_kunshu_num[ecp->kingdom] % ENDING_CHARACTER_COUNT;
     if (character == 15)
         ecp->leader = character;
     ecp->kills = 0;
     ecp->score = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < OFFICER_SLOTS; i++) {
         int score = gstatus.officer[i].score;
 
         ecp->officer_score[i] = score;
         ecp->kills += score;
         ecp->score += gstatus.kills[i];
     }
-    for (i = 0; i < 19; i++)
+    for (i = 0; i < OFFICER_MEMBER_COUNT; i++)
         if (gstatus.officer[0].member[i] == 12)
             break;
-    ecp->flag[0] = i < 19;
+    ecp->flag[0] = i < OFFICER_MEMBER_COUNT;
     if (ecp->kingdom == 0) {
-        for (i = 0; i < 19; i++)
+        for (i = 0; i < OFFICER_MEMBER_COUNT; i++)
             if (gstatus.officer[1].member[i] == 51)
                 break;
-        ecp->flag[1] = i < 19;
+        ecp->flag[1] = i < OFFICER_MEMBER_COUNT;
     } else {
         ecp->flag[1] = 0;
     }
@@ -70,13 +77,15 @@ void ending_arg_init(void)
     else
         ecp->flag[4] = 0;
     if (ecp->kingdom == 2) {
-        ecp->flag[5] = gstatus.flag[1] ? 3 : 0;
-        if (ecp->character != 2) {
-            int successor = ecp->flag[5] + 1;
-            if (ecp->character == 14)
+        int base_flag = gstatus.flag[1] ? 3 : 0;
+        int ending_character = ecp->character;
+        ecp->flag[5] = base_flag;
+        if (ending_character != 2) {
+            int successor = base_flag + 1;
+            if (ending_character == 14)
                 ecp->flag[5] = successor;
         } else {
-            ecp->flag[5] += 2;
+            ecp->flag[5] = base_flag + 2;
         }
     } else {
         ecp->flag[5] = 0;
