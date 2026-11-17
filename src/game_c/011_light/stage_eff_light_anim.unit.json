@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 24,
- "blocker": "legacy D448: s1/s2 swap (random vs flags), clamp branch delay slot unfilled, phase add order"
+ "score": 8,
+ "blocker": "The positive clamp literal load stays before the unconditional branch. The original places that load in the branch delay slot.",
+ "note": "Compute the per-light phase step before adding the previous phase. This restores the native phase arithmetic and saved registers. Direct 448/444-byte MISMATCH, 18 grounded relocations, owned .lit4 and .rodata 16 bytes each MATCH."
 }
