@@ -57,3 +57,8 @@ Assigned095_plane/096_locus/098_feffect. AddPlane earlier A probes excluded; exa
 - UpdatePlane was already exact in main c1e3e210; its stale B source/sidecar were reconciled from main and frozen. Two scratch-only checks had used the stale source, with no retained source edit.
 - parked _SetDazzleSprPacket212 after packet union259 and neutral helper/integer-address/no-gcse forms; five builds.
 - parked AddStripSpr285 after six bounded division, vertex-helper, qword-cursor and alpha-selection forms; no retained source/header change.
+
+## Core shader source recovery
+
+Transferred164_effctlow/166_CoreShader plus private headers from A; main sources reconciled first.164 FeedBackPCRTC53 stays capped and frozen.
+- nonmatching AddChunkFixObj (0x2f0a10):1260 ->2, equal968-byte body/240-byte frame. Native classes, sixteen-byte primitive records, camera/light layouts,128-byte micro-matrix memcpy, inverse translation clears and packet helpers replace malformed C draft. Eight builds; only count reload scheduling remains. No preexisting exact unit depends on private166 header.

@@ -3,10 +3,15 @@
 #define INCLUDE_166_CORESHADER_H
 
 typedef unsigned char u8;
+typedef unsigned short u16;
 typedef unsigned int u32;
 typedef unsigned long long u64;
 
 extern "C" {
+void sceVu0CopyMatrix(void *, const void *);
+void sceVu0InversMatrix(void *, const void *);
+void sceVu0MulMatrix(void *, const void *, const void *);
+void *memcpy(void *, const void *, unsigned int);
 void sceVu0ScaleVector(float *v0, float *v1, float t);
 void sceVu0ApplyMatrix(float *v0, float m0[4][4], float *v1);
 void sceVu0FTOI0Vector(int *v0, float *v1);
@@ -16,10 +21,24 @@ void sceVu0ScaleVectorXYZ(float *v0, float *v1, float t);
 void sceVu0CopyVector(float *v0, float *v1);
 }
 
+class CMatrix {
+public:
+    typedef float Rows[4][4];
+    Rows data __attribute__((aligned(16)));
+    void Unit();
+    operator Rows&();
+    CMatrix() { Unit(); }
+    CMatrix &operator=(const CMatrix &other) {
+        sceVu0CopyMatrix(data, const_cast<CMatrix &>(other));
+        return *this;
+    }
+};
+
 class CVector {
 public:
     float x, y, z, w;
     CVector &operator+=(const CVector &v);
+    CVector &operator*=(const CMatrix &m);
 };
 
 class CModelData {
@@ -27,23 +46,52 @@ public:
     struct SPrimData {
         u32 *data;              /* 0x00 */
         u32 size;               /* 0x04 */
+        u16 flags, node, material, texture; /* 0x08..0x0e */
     };
 };
 
 /* Fields used by the shader (offsets from the binary). */
 class CCamera {
 public:
-    char pad0[0x160];
+    char pad0[0x20];
+    CMatrix view;              /* 0x20 */
+    char pad60[0xc0];
+    CMatrix projection;        /* 0x120 */
     float m_matW2S[4][4];       /* 0x160 */
     char pad1[0x1bc - 0x1a0];
     float m_fFogNear;           /* 0x1bc */
     char pad2[0x1cc - 0x1c0];
     float m_fFogScale;          /* 0x1cc */
+    u32 *AddChunk(u32 *packet);
 };
+
+class CTextureManager {
+public:
+    u32 *AddChunk(u32 *packet, int texture, int mode);
+};
+class CLightManager {
+public:
+    float parallel[3][4];
+    float point[3][4];
+    CVector color[4];           /* 0x60 */
+    CVector *GetColors() { return color; }
+};
+class CFixModelObj {
+public:
+    CMatrix world;
+};
+struct SDisplayInfo {
+    int width, height, x, y;
+    float scale, depth;
+};
+extern SDisplayInfo *g_pDisplayInfo;
+void GetClipScreenMatrix(CMatrix &, float, float, float, float, float);
 
 class CSceneManager {
 public:
     static CCamera *m_pCamera;
+    static CTextureManager *m_pTexManager;
+    static CLightManager *m_pLightManager;
 };
 
 extern const float g_fEpsilon;
@@ -90,6 +138,21 @@ struct SPlanes {
 };
 extern SPlanes g_scissorPlane;
 extern float g_matL2C[4][4];
+extern CMatrix g_matL2W, g_matW2L;
+struct SMicroMatrix {
+    struct Slot {
+        float viewClip[4][4];
+        CMatrix clipScreen;
+    } slots[2];
+    int index;                 /* 0x100 */
+    u32 *AddChunk(u32 *packet) {
+        memcpy(packet, &slots[index], 128);
+        packet += 32;
+        index = !index;
+        return packet;
+    }
+};
+extern SMicroMatrix g_microMatrix;
 extern CVector g_vecLightDir[3];
 extern CVector g_vecLightColor[3];
 extern CVector g_vecAmbient;
@@ -99,6 +162,7 @@ void InterpolateNode(SNode *out, SNode *a, SNode *b, float t, int rot);
 u32 *ScissorTriangle(u32 *packet, u32 prim, SNodeArraySet *set);
 int sceVu0ViewVolumeClip(float *out, float m[][4], float *v);
 u32 *RenderTriangleScissor(u32 *packet, CModelData::SPrimData *prim);
+u32 *AddChunkFixObj(u32 *, CFixModelObj *, CModelData::SPrimData *, int);
 
 }
 

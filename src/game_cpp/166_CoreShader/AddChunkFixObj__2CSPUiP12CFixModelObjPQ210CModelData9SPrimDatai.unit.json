@@ -3,9 +3,12 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111-01",
+  "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1260,
- "blocker": "raw m2c draft compiled as C (placeholder for C++ method; literal mangled symbol)"
+ "score": 2,
+ "blocker": "Native C++ body, complete 128-byte matrix copy, inverse translation clears and packet construction; one count reload is scheduled after packet stores instead of before them. Whole text 968B, all relocations grounded; nonmatching.",
+ "wave091": "Eight bounded builds: native layout/copy329, packet word groups201, micro-matrix helper74, 991111-01 profile335 rejected, ambient getter/direction address54, separate payload helper/chained zeros4, natural xyz zero chain2 retained, countdown20 rejected. SMicroMatrix holds two128-byte matrix slots and index0x100; SPrimData corrected to16bytes. No preexisting exact main units include166 header; existing exact sources remain frozen."
 }
