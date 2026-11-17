@@ -29,3 +29,9 @@ Assigned 034_horse,063_evefcty,077_stgtitle,079_crystal,081_title; renew_frame_h
 - parked TITLE_Init124 after four new source trials; prior GCSe-PRE blocker still applies.
 - nonmatching _SetDispPosAll2:333 ->99; indexed corners, fixed integer array, component reads and loop/declaration order. Eight builds.
 - nonmatching CRYSTAL_MakeCubePacket:1103 ->579; A+D register cursors, early face cursor, cached work page and native divnop division restore592-byte frame. Eight builds.
+
+## Second game C scope
+
+Assigned011_light,033_locus,037_stageclp,039_shadow. Skip main-exact make_approx_func/DispShadow2; root-owned prior trial notes read.
+- parked InitTraceData67 after four direct-field/source-index forms.
+- exact set_stage_effect_light_for_stage (0x214008):300 text bytes,14 relocations whole MATCH. Separate next-entry and selected-light pointers recover addressing; three builds.
