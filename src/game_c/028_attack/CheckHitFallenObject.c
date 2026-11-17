@@ -3,13 +3,58 @@
 #include "058_mobcon.h"
 
 typedef unsigned long long U64;
-typedef struct {float x,y,z,w;} Vec;
-typedef struct {char prefix[32];Vec position;char pad48[16];Vec minimum,maximum;} Collision;
-typedef struct {char prefix[336];Vec position;} Model;
-typedef struct {char prefix[12];short hp;} Unit;
-typedef struct {char pad0[8];Unit*unit;char pad12[12];Model*model;char pad28[10];signed char active;char pad39[8633];} Display;
-typedef struct Moving Moving;struct Moving{char pad0[68];Moving*next;Collision*object;int pad76;U64 flags;};
-typedef struct {char prefix[28];int damage;} Attack;
+
+enum {
+    FALLING_FRAGMENT = 2,
+    HIT_FRAGMENT = 3,
+    FALLEN_OBJECT_TYPE = 5,
+    FALLEN_OBJECT_LANDED = 2
+};
+typedef struct Collision {
+    unsigned char pad0[0x20];
+    MobjVector position;
+    unsigned char pad30[0x10];
+    MobjVector minimum, maximum;
+} Collision;
+
+typedef struct Model {
+    unsigned char pad0[0x150];
+    MobjVector pivot;
+} Model;
+
+typedef struct Unit {
+    unsigned char pad0[0x0c];
+    short hp;
+} Unit;
+
+typedef struct Display {
+    unsigned char pad0[8];
+    Unit *unit;
+    unsigned char pad0c[0x0c];
+    Model *model;
+    unsigned char pad1c[0x0a];
+    signed char active;
+    unsigned char pad27[0x21e0 - 0x27];
+} Display;
+
+typedef struct Moving {
+    unsigned char pad0[0x44];
+    struct Moving *next;
+    Collision *object;
+    Collision *first_link;
+    union {
+        U64 word;
+        struct {
+            Collision *second_link;
+            unsigned char index, type, landed, state;
+        } bytes;
+    } control;
+} Moving;
+
+typedef struct Attack {
+    unsigned char pad0[0x1c];
+    int power;
+} Attack;
 
 extern Display *gDData;
 extern Moving *pMobjHead;
@@ -45,44 +90,45 @@ void CheckHitFallenObject(void)
             Moving *m;
 
             for (i = 0; i < fragRockNum; i++, f++) {
-                if (f->active == 2) {
+                if (f->active == FALLING_FRAGMENT) {
                     Gobj *o = f->gobj;
                     Model *model = d->model;
                     float width = (o->max[0] + 50.0f - o->min[0]) * 0.5f;
                     float height = (o->max[1] + 170.0f - o->min[1]) * 0.5f;
 
-                    if (Magnitude(o->pos[0] - model->position.x) < width &&
-                        Magnitude(o->pos[2] - model->position.z) < width &&
-                        Magnitude(o->pos[1] - model->position.y) < height) {
+                    if (Magnitude(o->pos[0] - model->pivot[0]) < width &&
+                        Magnitude(o->pos[2] - model->pivot[2]) < width &&
+                        Magnitude(o->pos[1] - model->pivot[1]) < height) {
                         int hp = d->unit->hp;
                         int cap = hp - 1;
                         int amount = hp / 2;
                         if (cap > amount)
                             cap = amount;
-                        gAtkDataFallen.damage = cap;
+                        gAtkDataFallen.power = cap;
                         set_damage2(d->unit, d->unit, &gAtkDataFallen);
-                        f->active = 3;
+                        f->active = HIT_FRAGMENT;
                         break;
                     }
                 }
             }
 
             for (m = pMobjHead; m; m = m->next) {
-                if ((m->flags & (0xffffULL << 40)) == (0x8140ULL << 34)) {
+                if (m->control.bytes.type == FALLEN_OBJECT_TYPE &&
+                    m->control.bytes.landed == FALLEN_OBJECT_LANDED) {
                     Collision *o = m->object;
                     Model *model = d->model;
-                    float width = (o->maximum.x + 50.0f - o->minimum.x) * 0.5f;
-                    float height = (o->maximum.y + 170.0f - o->minimum.y) * 0.5f;
+                    float width = (o->maximum[0] + 50.0f - o->minimum[0]) * 0.5f;
+                    float height = (o->maximum[1] + 170.0f - o->minimum[1]) * 0.5f;
 
-                    if (Magnitude(o->position.x - model->position.x) < width &&
-                        Magnitude(o->position.z - model->position.z) < width &&
-                        Magnitude(o->position.y - model->position.y) < height) {
+                    if (Magnitude(o->position[0] - model->pivot[0]) < width &&
+                        Magnitude(o->position[2] - model->pivot[2]) < width &&
+                        Magnitude(o->position[1] - model->pivot[1]) < height) {
                         int hp = d->unit->hp;
                         int cap = hp - 1;
                         int amount = hp * 3 / 4;
                         if (cap > amount)
                             cap = amount;
-                        gAtkDataFallen.damage = cap;
+                        gAtkDataFallen.power = cap;
                         set_damage2(d->unit, d->unit, &gAtkDataFallen);
                         break;
                     }

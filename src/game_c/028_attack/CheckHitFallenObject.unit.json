@@ -25,5 +25,6 @@
    9
   ],
   "diagnosis": "All residual instructions are the same first-fragment-loop a1/a2/a3 permutation: count versus state constant2 versus attack address. Prior cached-count/counter-scope/address trials cover available causal leads; no repeat variants."
- }
+ },
+ "native_moving_object": "Original 64-bit test at +0x218 compares type 5 and landed state 2 at moving-object offsets 0x55/0x56. The native byte members compile to the same combined load and test. Attack power, pivot, collision extents and fragment state use the corresponding established records. Final binding-aware whole 888/888 B mismatch at score9, relocated bytes unchanged."
 }
