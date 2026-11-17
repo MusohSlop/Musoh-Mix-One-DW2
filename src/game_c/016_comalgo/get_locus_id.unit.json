@@ -17,5 +17,5 @@
   "tier": "exact",
   "state": "nonmatching",
   "score": 54,
-  "note": "operand order of the maindata slot address add and v0/v1 choice for the reloaded group data pointer; control flow matches | wave091/E: eight attempts: area helper/local/byte return, integer slot address, no-gcse and 991111 profiles do not improve 54."
+  "note": "operand order of the maindata slot address add and v0/v1 choice for the reloaded group data pointer; control flow matches | wave091/E: eight attempts: area helper/local/byte return, integer slot address, no-gcse and 991111 profiles do not improve 54. | Native callers pass the same 80-byte group record used by group_info. Its side, index and army bytes and the 12-entry side roster agree with the original, and the leader field agrees with the exact init_maindata_for_algo layout. This typed lookup retains identical relocated code at score 54. The slot-address operand order and division scheduling and narrowing remain."
 }
