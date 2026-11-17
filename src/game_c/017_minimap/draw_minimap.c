@@ -3,12 +3,15 @@ void draw_minimap(void)
 {
  float origin[2],step[2];
  VifPacket *packet;
+ GroupBuff *leader;
  int side,i,j;
  if(!mm_data.force&&(gGameMode&0x12)==2)return;
  if(mm_data.toggle||mm_data.enabled){
   float *data=mini_map_data[mm_data.size];
-  {float w=data[0]*0.0625f,h=data[1]*0.0625f,x=data[2]+1728.0f,y=data[3]+1940.0f;
-  origin[0]=x;origin[1]=y;step[0]=w;step[1]=h;}
+  origin[0]=data[2]+1728.0f;
+  step[0]=data[0]*0.0625f;
+  origin[1]=data[3]+1940.0f;
+  step[1]=data[1]*0.0625f;
   set_minimap_group_map(origin,step);
   set_minimap_group_unit(origin,step);
   set_minimap_group_focus(origin,step);
@@ -26,8 +29,10 @@ void draw_minimap(void)
    GroupBuff *b=&group_buff[side][1];
    for(i=0;i<254;i++,b++)if(b->visible)sceVif1PkRef(packet,b->packet+MM_BUFFER*96,6,0,0,0);
   }
-  if(group_buff[0][0].visible)sceVif1PkRef(packet,group_buff[0][0].packet+MM_BUFFER*96,6,0,0,0);
-  if(group_buff[1][0].visible)sceVif1PkRef(packet,group_buff[1][0].packet+MM_BUFFER*96,6,0,0,0);
+  leader=group_buff[0];
+  if(leader->visible)sceVif1PkRef(packet,leader->packet+MM_BUFFER*96,6,0,0,0);
+  leader=group_buff[1];
+  if(leader->visible)sceVif1PkRef(packet,leader->packet+MM_BUFFER*96,6,0,0,0);
   if(pgroup_buff.visible)
    for(i=0;i<2;i++){unsigned char *q=&pgroup_buff.packet[i*96];sceVif1PkRef(packet,q+MM_BUFFER*192,6,0,0,0);}
   for(i=0;i<2;i++)
