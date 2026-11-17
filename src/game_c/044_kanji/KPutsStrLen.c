@@ -7,7 +7,8 @@ unsigned int KPutsStrLen(char *text)
     unsigned int count = 0;
     unsigned char c;
 
-    while ((c = *text) != 0) {
+    while (*text != 0) {
+        c = (unsigned char)*text;
         if ((signed char)c < 0 && c < 0xa0) {
             text++;
             count++;
@@ -15,11 +16,14 @@ unsigned int KPutsStrLen(char *text)
             text++;
             count++;
         } else if (c == 0x1b) {
-            int code = ToUpper(text[1]);
-            if (code >= 'B' && code < 'D')
+            int code = ToUpper((unsigned char)text[1]);
+            switch (code) {
+            case 'B':
+            case 'C':
+            case 'F':
                 text += 2;
-            else if (code == 'F')
-                text += 2;
+                break;
+            }
         } else {
             count++;
         }

@@ -1,20 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x25fb00"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 146
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x25fb00"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 53,
+  "blocker": "Lead-byte test folds to a range; original separately sign-extends/tests c. Initial count scheduling and loop branch-likely remain.",
+  "note": "wave091 F: separate signed terminator load and unsigned character load, unsigned ToUpper argument, and escape-code switch reproduce escape handling (146 -> 53)."
 }
