@@ -1,7 +1,7 @@
 typedef unsigned char u8;
 struct Point {u8 x,z;};
-struct Definition {unsigned short x,z;u8 facing,p5,spawn,p7;unsigned short hp;u8 character,type,attack,defence,units,parent,kind,style,active,behavior;};
-struct Group {float x,z,oldX,oldZ,targetX,targetZ;u8 p24[6];struct Point from;u8 p32[2];struct Point destination;u8 p36[2],units,bit;unsigned short timer,hp,current,max;u8 team,moveMask,wait,morale,p52,mode,flags,unknown,targetUnit,dead,p58,kills;unsigned short timer2,totalKills;int score;u8 p68[8];struct Definition *definition;};
+struct Definition {unsigned short x,z;u8 facing,p5,spawn,p7;unsigned short hp;u8 character,type,attack,defence,units,parent,kind,style,active,behavior,pad14[12];};
+struct Group {float x,z,oldX,oldZ,targetX,targetZ;u8 p24[6];struct Point from;u8 p32[2];struct Point destination;u8 p36[2],units,spawnCell;unsigned short timer;short hp,current,max;u8 team,moveMask,wait,morale,p52,mode,flags,unknown,targetUnit,dead,p58,kills;unsigned short timer2,totalKills;int score;u8 p68[8];struct Definition *definition;};
 struct MainData {u8 state[0x3e40];int reserve[2];};
 struct Cell {u8 departures[2],arrivals[2],counts[4],groups[2],units[2];unsigned mask;};
 extern struct MainData maindata;
@@ -9,7 +9,7 @@ extern struct Group group_info[2][255];
 extern struct Cell map_info[256];
 extern u8 field_wall_data[33][33];
 extern int check_field_over_unit(struct Group*,struct Point*,int);
-extern void get_opposite_player_base_point(struct Group*,struct Point*);
+extern void get_opposite_player_base_point(struct Group*,const struct Point*);
 static __inline__ int *Reserves(struct MainData *data){return data->reserve;}
 static __inline__ int OwnsWall(struct Point *point,unsigned mask){return field_wall_data[point->x*2+1][point->z*2+1]&mask;}
 void group_resurrection(struct Group *group){
@@ -44,5 +44,5 @@ void group_resurrection(struct Group *group){
  map_info[group->from.x*16+group->from.z].groups[group->team]++;
  map_info[group->from.x*16+group->from.z].units[group->team]+=group->units;
  map_info[group->destination.x*16+group->destination.z].departures[group->team]++;
- (&map_info[group->destination.x*16+group->destination.z])->mask|=1<<group->bit;
+ (&map_info[group->destination.x*16+group->destination.z])->mask|=1<<group->spawnCell;
 }
