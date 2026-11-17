@@ -17,9 +17,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 54,
- "blocker": "472/480 bytes. The palette kind uses a different register. Transfer argument narrowing and final descriptor scheduling still differ. No owned data.",
+ "score": 15,
+ "blocker": "472/480 bytes. GS transfer width narrowing still folds two instructions and changes the relative address/width scheduling. The initial bank cursor copy also moves across the signed-width divisor bias.",
  "note": "Wave091-D eight trials: baseline410; restored fifth force argument/read-t0 ABI, u64 result/literal and pointer globals351; mode switch/native width division/per-iteration palette-base reload168; explicit environment pointer91; count-slot reuse and saved linear flag75; short-argument SDK prototype139 rejected; explicit next offset109 rejected; named u64 return fields75 retained. Original reads t0 at0x48 while a3 is reset0 at0x34; five-argument calls confirmed in legacy exact A99/A100/A102. No extra parameter inferred solely from an unused register.",
  "texture120": "Verified TIM2 header offsets and 32-byte CLUT rows replace byte-offset casts. Original-instruction mismatch score and 476-byte candidate are unchanged.",
- "native_palette_transfer": "Preserve the 32-byte palette bank offset as an integer, count the completed CLUT uploads at the loop latch, and use native halfword block values for the SDK call. The original row advance and countdown delay slot are recovered. Score 75 to 54, whole MISMATCH with 11 resolved relocations."
+ "native_palette_transfer": "Preserve the 32-byte palette bank offset as an integer, count the completed CLUT uploads at the loop latch, and use native halfword block values for the SDK call. The original row advance and countdown delay slot are recovered. Score 75 to 54, whole MISMATCH with 11 resolved relocations.",
+ "native_clut_descriptor": "Quantize the original palette base to 64-byte blocks and form its TEX0 base/CLD fields before composing CSM and CPSM. The native SDK halfword extents and unsigned 32-byte bank offsets are byte-neutral on top of this recovery. Valid relocation-aware score 54 to 15 with 11 resolved relocations and no owned data."
 }
