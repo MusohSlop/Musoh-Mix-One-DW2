@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:03:27+00:00",
+ "generated_utc": "2026-11-17T19:06:13+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1767,7 +1767,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/010_motion/GetRootTrans.c",
-   "score": 19
+   "score": 16
   },
   {
    "address": "0x212ef8",
@@ -3427,9 +3427,8 @@
    "size": 228,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/016_comalgo/check_start_battle.c",
-   "score": 11
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/check_start_battle.c"
   },
   {
    "address": "0x221488",
@@ -13505,7 +13504,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventMoveShipUnit.c",
-   "score": 54
+   "score": 17
   },
   {
    "address": "0x29c098",
@@ -13533,7 +13532,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventCatapultExec.c",
-   "score": 65
+   "score": 38
   },
   {
    "address": "0x29c8d0",
@@ -14082,7 +14081,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/g_kPutNum.c",
-   "score": 117
+   "score": 51
   },
   {
    "address": "0x2a01b0",
@@ -14548,7 +14547,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/g_SelLR_init.c",
-   "score": 73
+   "score": 58
   },
   {
    "address": "0x2aa618",
@@ -21954,7 +21953,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/Update__13CBaseModelObj.cpp",
-   "score": 3
+   "score": 2
   },
   {
    "address": "0x2f4500",
@@ -26426,7 +26425,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/257_vibuf/kpmViBufAddDMA.c",
-   "score": 54
+   "score": 44
   },
   {
    "address": "0x307cd8",
@@ -33588,7 +33587,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/374_iopreset/sceSifRebootIop.c",
-   "score": 29
+   "score": 5
   },
   {
    "address": "0x329198",
