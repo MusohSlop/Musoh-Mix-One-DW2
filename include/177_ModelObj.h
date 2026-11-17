@@ -24,18 +24,39 @@ struct SNodeData {
     float translate[3];                 /* 0x30 */
 };
 
+struct SShapeData;
+struct SEnvelopeData;
+
 /* CModelData::SSkeletonObj, 0x90 bytes. */
 struct SSkeletonObj {
     CMatrix matrix;                     /* 0x00 */
     CMatrix inverse;                    /* 0x40 */
     SNodeData *node;                    /* 0x80 */
     void *targets;
-    int reserved[2];
+    SShapeData *shape;
+    SEnvelopeData *envelope;
     SSkeletonObj() {
         Unit__7CMatrix(&matrix); Unit__7CMatrix(&inverse);
-        node=0; targets=0; reserved[0]=0; reserved[1]=0;
+        node=0; targets=0; shape=0; envelope=0;
     }
 };
+
+struct SShapeData {
+    CMatrix *matrices;
+    int node;
+    SShapeData() { matrices=0; node=0; }
+    ~SShapeData() { delete[] matrices; }
+};
+
+struct SBlendVertex { float position[4], normal[4]; };
+struct SEnvelopeData {
+    CMatrix matrix;
+    int node;
+    SBlendVertex *source, *output;
+    SEnvelopeData() { Unit__7CMatrix(&matrix); node=0; output=0; source=0; }
+} __attribute__((aligned(16)));
+
+struct STargetData { int node, count; };
 
 /* Model file header. */
 struct SModelHeader {
@@ -72,7 +93,9 @@ public:
     };
     SPrimData *prims;                   /* 0x04 */
     SSkeletonObj *skeleton;             /* 0x08 */
-    void *shapeData, *envelopeData, *vertexData;
+    SShapeData *shapeData;
+    SEnvelopeData *envelopeData;
+    SBlendVertex *vertexData;
     int envelopeCount;                 /* 0x18 */
     int vertexCount, shapeCount, skinnedCount;
     int useFog;                         /* 0x28 */
