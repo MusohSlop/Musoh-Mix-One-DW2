@@ -16,7 +16,7 @@
   "0x2b43e8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 93,
- "note": "Nov17 B: eight bounded builds, retained93. Else operand order neutral, double forms introduce software FP helpers150/188 (rejected), reused random-value local133/115; 990721/no-gcse117 and991111-01 with gcse93. Remaining distance-arm store merge and angle constant allocation. Existing profile retained."
+ "state": "exact",
+ "score": 0,
+ "note": "Branch-local distance ranges and the staged azimuth sample restore the native random call stores and float register allocation. Direct 568-byte MATCH, 15 grounded relocations, owned .lit4 32 B MATCH."
 }

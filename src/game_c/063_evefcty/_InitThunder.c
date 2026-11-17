@@ -15,11 +15,21 @@ void _InitThunder(SplashSheet *sheet,Thunder *thunder,int big)
  thunder->type=big?3:4;
  thunder->height=(float)rand()*350.0f*4.656612873077392578125e-10f+50.0f;
  thunder->frame=0;
- if(thunder->type==4)
-  thunder->distance=(float)rand()*100000.0f*4.656612873077392578125e-10f+100000.0f;
- else
-  thunder->distance=(float)rand()*97000.0f*4.656612873077392578125e-10f+3000.0f;
- angle=(float)rand()*6.2831854820251465f*4.656612873077392578125e-10f+-3.1415927410125732f;
+ if (thunder->type == 4) {
+  float minimum = 100000.0f;
+  thunder->distance = (float)rand() * minimum * 4.656612873077392578125e-10f + minimum;
+ } else {
+  float span = 97000.0f;
+  float minimum = 3000.0f;
+  thunder->distance = (float)rand() * span * 4.656612873077392578125e-10f + minimum;
+ }
+ {
+  float turn = 6.2831854820251465f;
+  float offset_angle = -3.1415927410125732f;
+  angle = (float)rand() * turn;
+  angle *= 4.656612873077392578125e-10f;
+  angle += offset_angle;
+ }
  sine=ee_vu0_sin(angle);
  distance=thunder->distance;
  offset.v[0]=distance*sine;
