@@ -1,5 +1,10 @@
 #include "056_eventini.h"
 
+typedef struct EventMotionFile {
+    int count;
+    unsigned int sizes[0];
+} EventMotionFile;
+
 void init_event_motion(void)
 {
     int i;
@@ -13,13 +18,13 @@ void init_event_motion(void)
 
     e = gEventMotion.list;
     p = (char *)gEventMotion.buf;
-    n = *(int *)p;
+    n = ((EventMotionFile *)p)->count;
     base = p + ((n + 4) / 4) * 16;
     for (i = 0; i < gEventMotion.num; i++, e++) {
         j = e->data;
         if (j >= n) j = 0;
         p = base;
-        q = (unsigned int *)gEventMotion.buf + 1;
+        q = ((EventMotionFile *)gEventMotion.buf)->sizes;
         for (k = 0; k < j; k++) {
             p += (q[k] >> 2) * 4;
         }
