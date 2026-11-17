@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T21:39:58+00:00",
+ "generated_utc": "2026-11-17T21:41:43+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -2837,7 +2837,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/close_io_field.c",
-   "score": 158
+   "score": 149
   },
   {
    "address": "0x217d50",
@@ -7413,7 +7413,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/SearchLine.c",
-   "score": 401
+   "score": 387
   },
   {
    "address": "0x24ef80",
@@ -13655,9 +13655,8 @@
    "size": 480,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/g_EventInitCinemaScope.c",
-   "score": 54
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_EventInitCinemaScope.c"
   },
   {
    "address": "0x29eae0",
@@ -22843,7 +22842,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/AddTextureFromDIB.cpp",
-   "score": 758
+   "score": 686
   },
   {
    "address": "0x2f99e0",
