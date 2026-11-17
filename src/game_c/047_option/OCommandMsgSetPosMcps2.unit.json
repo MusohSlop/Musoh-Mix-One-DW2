@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 91,
- "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function. C continuation: Apply sibling native packet/frame layout134->128; baseline and native two checks. Flag/width/height/zero lifetimes remain. Keep width and height separately across the compact-glyph branches and preserve the original position-helper axes. This recovers the width-to-height copies, loop x-step, and one saved register.",
+ "score": 65,
+ "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function. C continuation: Apply sibling native packet/frame layout134->128; baseline and native two checks. Flag/width/height/zero lifetimes remain. Keep width and height separately across the compact-glyph branches and preserve the original position-helper axes. This recovers the width-to-height copies, loop x-step, and one saved register. Native message and sprite records preserve the baseline. Selecting the font after the nonempty-list guard restores its original lifetime (91 to 70). Explicitly normalizing the caller flag before that guard restores the original sltu and reduces the score to 65.",
  "blocker": "The second divide guard still suppresses its output. In the EE compiler div_trap pattern, the prior trap anti-dependency suppresses it if the comparison uses hard $0. The original retains a loop-local zero register. Compact glyph flag/prologue scheduling also differs."
 }
