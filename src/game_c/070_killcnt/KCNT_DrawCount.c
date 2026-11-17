@@ -2,7 +2,7 @@
 typedef unsigned long long u64;
 
 typedef struct TextureInfo { int x, y, u, v, width, height, palette, other; } TextureInfo;
-typedef struct Corner { unsigned short u, v; int unused; unsigned short x, y; int z; } Corner;
+typedef struct Corner { unsigned short u, v; int unused; unsigned short x, y; unsigned int z; } Corner;
 typedef struct Sprite { u64 header[20]; u64 color; Corner corners[2]; u64 tail; } Sprite;
 typedef struct Packet { char header[16]; Sprite sprite[23]; } Packet;
 typedef union Coord { int i[4]; unsigned short h[8]; } Coord;
@@ -85,12 +85,12 @@ void KCNT_DrawCount(void)
             s = &packet->sprite[3 + i * 4 + j];
             t = &KCntTexInfo[3 + i * 4 + j];
             if (digit == 10 || (!timer && j != 3)) {
-                s->corners[1].z = 0;
                 s->corners[0].x = 0;
                 s->corners[0].y = 0;
                 s->corners[0].z = 0;
                 s->corners[1].x = 0;
                 s->corners[1].y = 0;
+                s->corners[1].z = 0;
             } else {
                 offset = KCntTimer * (8 - j);
                 alpha = (j + 1) * 32 - KCntTimer * 2 * (j + 1);
@@ -161,12 +161,12 @@ void KCNT_DrawCount(void)
                 bottom = info->y + expand + 144;
                 set_position(sp, 0, left, top, 0xffff);
                 set_xy(sp, 1, right + 120, bottom);
+                sp->corners[1].z = 0xffff;
                 a.i[1] = info->v;
                 b.i[1] = a.i[1] + info->height;
                 a.i[0] = info->u + info->width * digit;
                 b.i[0] = a.i[0] + info->width;
                 set_texture_clamp_first(sp, &a, &b);
-                sp->corners[1].z = 0xffff;
                 sp->color = color;
             }
             power /= 10;
