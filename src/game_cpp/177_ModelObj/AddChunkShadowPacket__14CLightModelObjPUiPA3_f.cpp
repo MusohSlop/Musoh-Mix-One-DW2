@@ -2,6 +2,18 @@
 #include "177_ModelObj.h"
 extern "C" void sceVu0MulMatrix(float (*)[4], const float (*)[4], const float (*)[4]);
 
+namespace {
+enum {
+    MatrixQwc = sizeof(CMatrix) / sizeof(UI80),
+    JointMatricesQwc = 2 * MatrixQwc, // Local and related matrices precede the world matrix.
+    MatrixCnt = 0x10000000 | MatrixQwc,
+    JointMatricesRef = 0x40000000 | JointMatricesQwc,
+    UnpackWorldMatrix = 0x6c008112 | (MatrixQwc << 16),
+    UnpackJointMatrices = 0x6c008112 | (JointMatricesQwc << 16),
+    UnpackProjectedRoot = 0x6c00811a | (MatrixQwc << 16)
+};
+}
+
 unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*projection)[4])
 {
     SPrimData *end;
@@ -20,12 +32,12 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
                 *p++=0x60018111;
                 unsigned short node=prim->state.fields.node;
                 *p++=1;
-                SMatrixSet *matrix=GetMatrix(node);
-                p[0]=0x40000008;p[1]=(unsigned int)matrix;p+=2;
-                *p++=0;*p++=0x6c088112;
-                p[0]=0x10000004;p[1]=0;p+=2;
-                *p++=0;*p++=0x6c04811a;
-                CMatrix *out=(CMatrix *)p;p+=16;
+                const CMatrix *local=&GetMatrix(node)->local;
+                p[0]=JointMatricesRef;p[1]=(unsigned int)local;p+=2;
+                *p++=0;*p++=UnpackJointMatrices;
+                p[0]=MatrixCnt;p[1]=0;p+=2;
+                *p++=0;*p++=UnpackProjectedRoot;
+                CMatrix *out=(CMatrix *)p;p=(unsigned int *)(out+1);
                 sceVu0MulMatrix(out->m,projection,currentWorld[current].m);
             }
             break;
@@ -34,9 +46,9 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
                 unsigned short node=prim->state.fields.node;
                 p[0]=0x10000000;p[1]=0;p+=2;
                 *p++=0x60018111;*p++=0;
-                p[0]=0x10000004;p[1]=0;p+=2;
-                *p++=0;*p++=0x6c048112;
-                CMatrix *out=(CMatrix *)p;p+=16;
+                p[0]=MatrixCnt;p[1]=0;p+=2;
+                *p++=0;*p++=UnpackWorldMatrix;
+                CMatrix *out=(CMatrix *)p;p=(unsigned int *)(out+1);
                 sceVu0MulMatrix(out->m,projection,GetMatrix(node)->world.m);
             }
             p[0]=prim->qwc|0x40000000;p[1]=(unsigned int)prim->packet;
@@ -53,9 +65,9 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
                 unsigned short node=prim->state.fields.node;
                 p[0]=0x10000000;p[1]=0;p+=2;
                 *p++=0x60018111;*p++=0;
-                p[0]=0x10000004;p[1]=0;p+=2;
-                *p++=0;*p++=0x6c048112;
-                CMatrix *out=(CMatrix *)p;p+=16;
+                p[0]=MatrixCnt;p[1]=0;p+=2;
+                *p++=0;*p++=UnpackWorldMatrix;
+                CMatrix *out=(CMatrix *)p;p=(unsigned int *)(out+1);
                 sceVu0MulMatrix(out->m,projection,GetMatrix(node)->world.m);
             }
             break;

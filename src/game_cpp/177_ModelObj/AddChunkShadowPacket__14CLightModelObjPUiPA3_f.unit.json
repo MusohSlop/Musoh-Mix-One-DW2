@@ -21,5 +21,6 @@
   "state": "nonmatching",
   "score": 190,
   "blocker": "Native shadow DMA writer and matrix calls recovered;816/828bytes, eight attempts. Remaining call-path merging, matrix pointer arithmetic and spilled repeat-counter allocation.",
-  "continue_e_phase": "Baseline-only190,816/828 bytes. Prior native DMA/matrix eight-check phase already covers remaining call-path merge/matrix address and repeat-counter spill. No new grounded cause; no redundant source probes."
+  "continue_e_phase": "Baseline-only190,816/828 bytes. Prior native DMA/matrix eight-check phase already covers remaining call-path merge/matrix address and repeat-counter spill. No new grounded cause; no redundant source probes.",
+  "native_shadow_extents": "Derive the DMA qword and VIF unpack counts from the projected CMatrix payload and the two contiguous joint matrices. Start the joint REF at SMatrixSet::local and advance each projected output by one matrix. Original packet offsets and the exact cloth shadow setup establish the sizes. Fresh raw code and relocation-aware comparison are byte-neutral at score 190."
 }
