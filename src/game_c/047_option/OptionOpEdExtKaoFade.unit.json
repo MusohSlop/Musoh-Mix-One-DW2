@@ -16,7 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 119,
-  "note": "wave091 F: explicit PRIM fields in inline helper, direct color updates, and fade condition before selected boolean (165 -> 119).",
+  "score": 114,
+  "note": "Recover the option position, linked message list and RGBAQ sprite packet layouts. Advance the parallel list, map and image-info cursors as each is read.",
   "blocker": "Loop setup/register allocation and primitive packing schedule remain."
 }
