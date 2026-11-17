@@ -29,3 +29,5 @@ init_texture_buffer273 unchanged after eight trials (height aliases, counter sco
 CheckDispUnit165→60 retained: inline view helper returns int with explicit zero fallback, and no-strict-aliasing restores fade-field reload after packet write. Fresh check MISMATCH848/840 B; eight trials. Extra hoisted matrix address/callee-save register remains.
 
 CheckInvolve178 unchanged after eight trials. ShiftOfView99→66 retained: local angle/distance lifetimes and no-thread-jumps; fresh check MISMATCH3512/3504 B, .lit4/.data MATCH. Repaired stale zd/yd local-symbol binding with the original .data section base; no exact gain from repair. Eight trials completed.
+
+LevelContOfView INVALID44→valid MISMATCH29 by correcting two draft literals to the original .lit4 values; owned data now MATCH, code1140/1140 B. Five trials, no further retained changes. This is a literal/verification repair, not a new exact function.
