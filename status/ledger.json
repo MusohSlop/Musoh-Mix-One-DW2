@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T18:34:44+00:00",
+ "generated_utc": "2026-11-17T19:03:27+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -191,7 +191,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/SetGraphicMode.c",
-   "score": 234
+   "score": 209
   },
   {
    "address": "0x201470",
@@ -6706,9 +6706,8 @@
    "size": 276,
    "tu": "032_fobcon.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/032_fobcon/CalcLineMinMax.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_c/032_fobcon/CalcLineMinMax.c"
   },
   {
    "address": "0x248bb0",
@@ -8176,9 +8175,8 @@
    "size": 212,
    "tu": "042_maindata.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/042_maindata/calc_army_morale_for_dead_unit.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_c/042_maindata/calc_army_morale_for_dead_unit.c"
   },
   {
    "address": "0x2564c0",
@@ -13608,9 +13606,8 @@
    "size": 392,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/g_EventRunArc.c",
-   "score": 53
+   "state": "exact-macro",
+   "unit": "main:src/game_c/059_evefunc/g_EventRunArc.c"
   },
   {
    "address": "0x29dbc8",
@@ -14195,7 +14192,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_init.c",
-   "score": 3747
+   "score": 3624
   },
   {
    "address": "0x2a32b0",
@@ -21428,9 +21425,8 @@
    "size": 968,
    "tu": "166_CoreShader.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/166_CoreShader/AddChunkFixObj__2CSPUiP12CFixModelObjPQ210CModelData9SPrimDatai.cpp",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_cpp/166_CoreShader/AddChunkFixObj__2CSPUiP12CFixModelObjPQ210CModelData9SPrimDatai.cpp"
   },
   {
    "address": "0x2f0dd8",
