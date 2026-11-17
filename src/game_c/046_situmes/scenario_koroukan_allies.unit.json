@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 176,
- "blocker": "flag[12] loop push(69): original forms each situation_data field address from its own symbol+offset base (-226/-192/-64/-60), ours reuses one base (size -8); flag[8] bnel vs bne; later register rotation"
+ "score": 170,
+ "blocker": "flag[12] loop push(69): original forms each situation_data field address from its own symbol+offset base (-226/-192/-64/-60), ours reuses one base (size -8); flag[8] bnel vs bne; later register rotation",
+ "note": "scenario_koroukan_allies: nonmatching 176 -> 170; corrected enemy-selection comparison to preserve the original skip-on-equality behavior. Register/queue-address scheduling remains; pointer-scope, selector-helper, scalar queue and assembler variants did not improve it, parked after 6 attempts."
 }

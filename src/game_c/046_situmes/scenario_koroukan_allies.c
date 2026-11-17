@@ -120,7 +120,7 @@ void scenario_koroukan_allies(void)
                 group = &group_info[1][enemies[i]];
                 if (check_dead_for_leader(group))
                     continue;
-                if (count == target) {
+                if (count != target) {
                     situ_push_message(69, group->data->name, 0, 0, 0);
                     break;
                 }
