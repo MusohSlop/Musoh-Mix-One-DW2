@@ -30,5 +30,6 @@
   "typed iterator advancement helper 895",
   "shortloop compiler 691 unchanged",
   "function-wide outer iterator with scoped inner counters 199 retained; eight-attempt cap"
- ]
+ ],
+ "rtl_phase_resume": "Four fresh checks: baseline199, shared function-wide packet index464 rejected, index initialized after buffer199, after buffer advance199. Global allocation narrowly ranks PRE next-iterator32refs/346life above first packet index6/26; both late index forms canonicalize to the same scheduled lifetime. All early simulation/vector code already matches; repeated packet iterator/index allocation and loop-entry scheduling remain. No source or header change retained; no extra/artificial uses."
 }

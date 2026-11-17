@@ -19,9 +19,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 48,
+ "score": 29,
  "note": "wave6/big2c: written from the asm; wave6/big2e: profile 990721-divnop/991111a (as Tick) 423->229; bending test as if (flag2 && bending) .. else if (bending) 229->136; wave6/big2f tried (no gain): original frame is force temp sp+0, SDegree init sp+16, CVector(0,0,0) sp+48, SDegree by-value v sp+64 (count loads precede both temps); SDegree init(CVector(0,0,0),3) local gives that layout but elides the v copy (167); SDegree default-arg reference (181), by-value matrix param (136), SDegree defaults (167/181), CVector3N with a local init (count first, but &init rematerialized, 166); CVector3N(int n) { const CVector &init = CVector(); ... } reproduces the force part (count first, &temp spilled at 112) but scores 152 overall (force address now before Unit, degree temps still in the wrong slots)",
- "blocker": "Same size; FullFreedom temporary pointers swap at +0x88/+0x94, calcPerFrame/collision scheduling, and global-interaction vector temporary slots/member-address registers. Count and indexed degree accessors restore constructor/loop shape.",
+ "blocker": "Same1448-byte size. FullFreedom temporary pointer scheduling, reversed calcPerFrame/collision load order, and global-interaction member-copy address-register/scheduling differences remain. Gravity/wind argument order and collision-before-store lifetime recovered.",
  "attempts_2026_11_17": [
   "baseline 136",
   "explicit gravity/wind locals 194",
@@ -31,5 +31,15 @@
   "FullFreedom factory with named direction 65; restores by-value vector copy",
   "Count accessor in final loop and indexed degree access 48 retained",
   "Gravity accessor 48 unchanged; eight-attempt cap"
- ]
+ ],
+ "rtl_phase_resume": {
+  "checks": 3,
+  "scores": [
+   48,
+   41,
+   29
+  ],
+  "retained": "Global interaction parameters/call use gravity then wind, preserving member values and recovering original argument-temporary slots. Capture collision before calcPerFrame store to recover original branch delay-slot.",
+  "remaining": "Independent scheduler ties and inlined member-copy pointer allocation; no unsupported permutations attempted."
+ }
 }

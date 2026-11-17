@@ -17,8 +17,8 @@ extern void sceVu0ApplyMatrix(float *out, float (*m)[4], float *in);
 extern void SetArrow2(float *pos, void *rot, FrameUnit *unit, int type);
 extern void effect_hajiki(float *pos, float *dir);
 extern void effect_hajiki_light(float *pos, float *dir);
-extern void effect_smoke(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
-extern void effect_sibuki(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+extern void effect_smoke(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
+extern void effect_sibuki(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
 extern int fptosi(float);
 extern int rand(void);
 extern void msSeOn3D(int, int, unsigned char, float *);
@@ -97,12 +97,12 @@ void set_motion_effect(FrameUnit *u)
         pos[1][3] = 1.0f;
         switch (ground) {
         case 0:
-            effect_smoke(pos[0], 166, 153, 134, size, 40.0f);
-            effect_smoke(pos[1], 166, 153, 134, size, 40.0f);
+            effect_smoke(pos[0], 166, 153, 40.0f, 134, size);
+            effect_smoke(pos[1], 166, 153, 40.0f, 134, size);
             break;
         case 3:
-            effect_sibuki(pos[0], 150, 160, 180, size, 40.0f);
-            effect_sibuki(pos[1], 150, 160, 180, size, 40.0f);
+            effect_sibuki(pos[0], 150, 160, 40.0f, 180, size);
+            effect_sibuki(pos[1], 150, 160, 40.0f, 180, size);
             break;
         }
     }
@@ -180,10 +180,10 @@ void set_motion_effect(FrameUnit *u)
             pos[0][3] = 1.0f;
             switch (ground) {
             case 0:
-                effect_smoke(pos[0], 166, 153, 134, size, 40.0f);
+                effect_smoke(pos[0], 166, 153, 40.0f, 134, size);
                 break;
             case 3:
-                effect_sibuki(pos[0], 150, 160, 180, size, 40.0f);
+                effect_sibuki(pos[0], 150, 160, 40.0f, 180, size);
                 break;
             }
         }

@@ -1,22 +1,31 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x229860"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 144,
+ "blocker": "Saved-register allocation and arrow/ride temporary lifetimes remain; compiled2116 versus original2108bytes. Verified interleaved effect scale ABI from exact horse sibling closes smoke/splash call argument ordering.",
+ "note": "wave091/E second pass: eight bounded attempts. Baseline156; function-wide npc156, direct current reads170, sound helper outlined/rejected, CopyPosition helper176, reuse t158 (correct stack size but rotates frame/matrix), reuse bone167. Swap assembler156; no source retained.",
+ "abi_phase_resume": {
+  "checks": 2,
+  "scores": [
+   144,
+   144
   ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x229860"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 156,
-  "blocker": "s-register allocation: original reuses s4 for the rot copy and the ride pointer and s2 for m/npc/const 3 (ours needs s6, 16 more stack bytes); effect_smoke/sibuki arg order (mov.s f12 before a3, as in 034 set_motion_effect_horse)",
-  "note": "wave091/E second pass: eight bounded attempts. Baseline156; function-wide npc156, direct current reads170, sound helper outlined/rejected, CopyPosition helper176, reuse t158 (correct stack size but rotates frame/matrix), reuse bone167. Swap assembler156; no source retained."
+  "retained": "effect_smoke/effect_sibuki scale argument moved from last to fourth position, matching verified exact034horse caller.",
+  "rejected": "Verified pure fptosi declaration has no effect144; not retained."
+ }
 }

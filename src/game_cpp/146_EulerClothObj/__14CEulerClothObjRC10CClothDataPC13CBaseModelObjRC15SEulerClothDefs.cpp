@@ -115,7 +115,7 @@ class CEulerGlobalInteraction : public CEulerInteraction {
 public:
     float drag, damping;
     CVector wind, gravity;
-    CEulerGlobalInteraction(float d, float k, const CVector &w, const CVector &g)
+    CEulerGlobalInteraction(float d, float k, const CVector &g, const CVector &w)
         : drag(d), damping(k), wind(w), gravity(g)
     {
     }
@@ -155,16 +155,17 @@ public:
 CEulerClothObj::CEulerClothObj(const CClothData &cloth, const CBaseModelObj *parent, const SEulerClothDefs &defs)
     : CClothObj(cloth, parent, 1.0f / defs.iterations), force(cloth.Count()), degree(cloth.Count())
 {
+    int collision = defs.collision;
     calcPerFrame = defs.calcPerFrame;
-    if (defs.collision) {
+    if (collision) {
         float radius = (data->width * data->width + data->height * data->height) * 0.5f;
         for (CCollisionObject **p = collisions.begin(); p != collisions.end(); p++)
             (*p)->SetRadius(radius);
     }
     ZeroClear__9CVector3N(&force);
     interactions.Append(new CEulerGlobalInteraction(
-        defs.drag - defs.damping, defs.damping, CVector(0.0f, 0.0f, 0.0f, 0.0f),
-        CVector(0.0f, defs.gravity * 980.0f, 0.0f, 0.0f)));
+        defs.drag - defs.damping, defs.damping, CVector(0.0f, defs.gravity * 980.0f, 0.0f, 0.0f),
+        CVector(0.0f, 0.0f, 0.0f, 0.0f)));
     for (unsigned int i = 0; i < data->Count(); i++) {
         if (data->flags[i] & 1)
             degree[i].freedom = 0;

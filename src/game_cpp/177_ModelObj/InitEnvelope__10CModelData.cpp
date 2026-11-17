@@ -26,7 +26,8 @@ bool CModelData::InitEnvelope()
     SShapeData *shape=shapeData;
     SEnvelopeData *envelope=envelopeData;
     SBlendVertex *vertices=vertexData;
-    for (int i=0;i<GetNodeCount();i++) {
+    SModelHeader *model;
+    for (int i=0;i<(model=header)->node_count;i++) {
         SSkeletonObj *object=GetSkeleton(i);
         SNodeData *node=object->node;
         if (node->vertices*node->shapes) {
@@ -37,8 +38,8 @@ bool CModelData::InitEnvelope()
             envelope++;
             vertices+=node->vertices;
         }
-        int count=object->node->targets;
-        if (count) {
+        if (object->node->targets) {
+            int count=object->node->targets;
             shape->node=i;
             object->shape=shape;
             CMatrix *matrices=new CMatrix[count];
@@ -61,7 +62,9 @@ bool CModelData::InitEnvelope()
     }
     envelopeCount=0;
     SPrimData *prim=prims;
-    for (unsigned int i=0;i<(unsigned int)header->prim_count;i++,prim++) {
+    for (unsigned int i=0;i<(unsigned int)model->prim_count;) {
+        unsigned int nextIndex=i+1;
+        SPrimData *nextPrim=prim+1;
         if ((prim->state.fields.flags>>3)&1) goto process_envelope;
         goto next_primitive;
 process_envelope:
@@ -76,7 +79,10 @@ process_envelope:
             }
             prim->qwc=(count*3+10)/4;
         }
-next_primitive:;
+next_primitive:
+        model=header;
+        i=nextIndex;
+        prim=nextPrim;
     }
     return true;
 }
