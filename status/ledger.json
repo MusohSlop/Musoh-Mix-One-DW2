@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T21:59:09+00:00",
+ "generated_utc": "2026-11-17T22:01:58+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1159,7 +1159,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadPixel.c",
-   "score": 203
+   "score": 202
   },
   {
    "address": "0x20bd70",
@@ -2167,7 +2167,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/013_padfunc/StartActuator.c",
-   "score": 41
+   "score": 27
   },
   {
    "address": "0x2151a8",
@@ -2186,7 +2186,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/013_padfunc/PadFlush.c",
-   "score": 11
+   "score": 2
   },
   {
    "address": "0x215420",
@@ -2886,7 +2886,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/get_target_unit.c",
-   "score": 189
+   "score": 180
   },
   {
    "address": "0x218a10",
@@ -3092,7 +3092,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/calc_block_cnt.c",
-   "score": 124
+   "score": 89
   },
   {
    "address": "0x21c870",
@@ -3148,7 +3148,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/set_to_unit_group.c",
-   "score": 912
+   "score": 767
   },
   {
    "address": "0x21dd38",
@@ -9459,9 +9459,8 @@
    "size": 956,
    "tu": "045_msnd.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/045_msnd/InitSnd.c",
-   "score": 18
+   "state": "exact",
+   "unit": "main:src/game_c/045_msnd/InitSnd.c"
   },
   {
    "address": "0x260758",
@@ -14192,7 +14191,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/set_menu_VS.c",
-   "score": 233
+   "score": 228
   },
   {
    "address": "0x2a3ed8",
@@ -14265,7 +14264,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/set_j_bu.c",
-   "score": 114
+   "score": 74
   },
   {
    "address": "0x2a5ef8",
@@ -20377,7 +20376,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/146_EulerClothObj/__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs.cpp",
-   "score": 29
+   "score": 6
   },
   {
    "address": "0x2e9cd8",
