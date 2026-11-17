@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 329
+ "score": 32,
+ "note": "typed 96-byte GS load-image command, full-width glyph search bounds/table values, and inline search with explicit empty-range exit; register allocation remains after 8 search iterations"
 }
