@@ -147,9 +147,10 @@ void scenario_kanto_enemy(void)
         }
     }
     if (!algo_buff.flag[12] && (algo_buff.flag[10] || algo_buff.flag[11])) {
-        SituGroupInfo *group = &group_info[0][0];
+        SituGroupInfo *group;
 
         algo_buff.flag[12] = 1;
+        group = group_info[0];
         situ_push_message(109, 0, 0, group->x, group->z);
         situ_push_message(110, 0, 0, group->x, group->z);
         group = &group_info[1][0];
@@ -161,12 +162,10 @@ void scenario_kanto_enemy(void)
         }
     }
     if (!algo_buff.flag[13] && algo_buff.flag[12]) {
-        SituGroupInfo *group;
-
         algo_buff.flag[13] = 1;
-        group = &group_info[0][200];
-        situ_push_message(249, 0, group->army, 0, 0);
-        situ_push_message(111, 0, 0, group->x, group->z);
+        leader = &group_info[0][200];
+        situ_push_message(249, 0, leader->army, 0, 0);
+        situ_push_message(111, 0, 0, leader->x, leader->z);
     }
     if (!algo_buff.flag[14] && algo_buff.flag[15]) {
         algo_buff.flag[14] = 1;

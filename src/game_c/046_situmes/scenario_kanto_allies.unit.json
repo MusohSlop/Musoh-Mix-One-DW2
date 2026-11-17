@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 155,
  "blocker": "Remaining group/iterator register rotation, FP argument lifetimes and late scheduling after 8 attempts; original array-base saved lifetime recovered.",
- "note": "scenario_kanto_allies: nonmatching 306 -> 155; preserving the group-array base across leader checks restores the original extra saved register. Cached army value, fixed-target/iterator roles, guarded pointer setup, flag-store ordering and shared X scalar improve remaining loops. Parked after 8 attempts with register/FP scheduling differences."
+ "note": "scenario_kanto_allies: nonmatching 306 -> 155; preserving the group-array base across leader checks restores the original extra saved register. Cached army value, fixed-target/iterator roles, guarded pointer setup, flag-store ordering and shared X scalar improve remaining loops. Parked after 8 attempts with register/FP scheduling differences. Original offsets 21360 and 21440 from group_info identify side 1 records 12 and 13. Native row indexing avoids crossing the side 0 subarray and preserves every relocated instruction."
 }

@@ -105,9 +105,9 @@ void scenario_kanto_allies(void)
     if (!algo_buff.flag[9]) {
         SituGroupInfo *target;
 
-        other = &group_info[0][0];
-        group = other + 267;
-        target = other + 268;
+        other = group_info[0];
+        group = &group_info[1][12];
+        target = &group_info[1][13];
         if (!check_dead_for_leader(group) && !check_dead_for_leader(target)
             && !check_dead_for_leader(other + 18)) {
             for (i = 0; i < 255; i++, other++) {
