@@ -36,3 +36,9 @@ Assigned011_light,033_locus,037_stageclp,039_shadow. Skip main-exact make_approx
 - parked InitTraceData67 after four direct-field/source-index forms.
 - exact set_stage_effect_light_for_stage (0x214008):300 text bytes,14 relocations whole MATCH. Separate next-entry and selected-light pointers recover addressing; three builds.
 - exact DispShadow (0x253b10):588 text bytes,12 relocations whole MATCH. Signed counter plus no-rerun-loop-opt recovers forward signed comparison. Four builds. Targeted same-pass check on InitTraceData227 rejected.
+- nonmatching set_stage_light:184 ->79; one-past light pointer, component snapshots and block-local output pair recover prefix/frame. Eight builds. Targeted no-rerun SetLightWithLocal41 rejected; retain20.
+- nonmatching SetWeaponLocus:307 ->223; recovered float ABI, symbol addresses, history strides and integer address association. Eight builds.
+- exact InitLocusData (0x249cc0):1036 text bytes,11 relocations whole MATCH. Typed coefficient tables, 64-bit packet constants, native divnop division and sequential qword cursor. Seven builds.
+- nonmatching InitTraceData:67 ->45 with coefficient/packet cursors rooted at the trace base; final three trials include neutral float-type header probe. Eight builds total, shared header unchanged.
+- parked InitFaceAnim11 after targeted no-rerun125; existing loop-nop blocker remains. Two builds.
+- engi_mode_flow remains8 after no-rerun113 and neutral guarded-do/common-goto forms. Four builds; source unchanged and four attempts left for bounded source search.
