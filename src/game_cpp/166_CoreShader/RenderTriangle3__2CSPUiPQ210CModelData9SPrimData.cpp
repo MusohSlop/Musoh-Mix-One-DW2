@@ -28,8 +28,9 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
     CVector eye;
     u32 *data = prim->data;
     int count = data[1] & 0x7fff;
-    u8 *colors = (u8 *)data + count * 8 + 28;
-    float (*positions)[3] = (float (*)[3])(colors + count * 4 + 4);
+    float (*textureCoords)[2] = (float (*)[2])(data + 6);
+    u8 (*colors)[4] = (u8 (*)[4])((u8 *)(textureCoords + count) + sizeof(u32));
+    float (*positions)[3] = (float (*)[3])((u8 *)(colors + count) + sizeof(u32));
     float (*normals)[3] = positions + count;
     u32 clip = 0;
     int i, j;
@@ -41,10 +42,12 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
     packet += 2;
     *packet++ = 0;
     *packet++ = qwc | 0x50000000;
-    ((u64 *)packet)[0] = (u64)(count | 0x8000) | ((u64)0xc039 << 46);
+    // The GIF tag sets the triangle-strip PRIM and selects ST, RGBAQ and XYZF2.
+    ((u64 *)packet)[0] = (u64)(count | 0x8000) | ((u64)1 << 46)
+        | ((u64)0x1c << 47) | ((u64)3 << 60);
     ((u64 *)packet)[1] = 0x412;
     packet += 4;
-    for (i = 0; i < count; i++, colors += 4, positions++, normals++) {
+    for (i = 0; i < count; i++, colors++, positions++, normals++) {
         CVector position, color, texture, scaled, rgba;
         position.Set((*positions)[0], (*positions)[1], (*positions)[2], 1.0f);
         clip <<= 6;
@@ -87,7 +90,7 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
         color += g_vecAmbient;
         float *component = &color.x;
         float *output = &rgba.x;
-        u8 *input = colors;
+        u8 *input = *colors;
         for (int c = 0; c < 4; c++) {
             *output = *component > 1.0f ? *input : *input * *component;
             component++; output++; input++;

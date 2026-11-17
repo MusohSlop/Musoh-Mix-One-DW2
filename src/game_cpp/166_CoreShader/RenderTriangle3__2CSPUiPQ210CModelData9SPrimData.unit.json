@@ -32,5 +32,6 @@
   "rejected": "Single deferred output cursor replacing simultaneously live color/XYZ pointers842,frame656 unchanged; baseline769 retained.",
   "remaining": "Independent shader register/spill allocation, clipping and scheduling; local objects and owned constants already recovered."
  },
- "wave116": "Typed reference for the transformed normal matches its address materialization and reuse across the transform and acosf. Verified owned 12-byte specular initializer. Separate diffuse counter/cursor forms and earlier normal pointer declaration were worse."
+ "wave116": "Typed reference for the transformed normal matches its address materialization and reuse across the transform and acosf. Verified owned 12-byte specular initializer. Separate diffuse counter/cursor forms and earlier normal pointer declaration were worse.",
+ "native_primitive_stream": "Recover the two-float texture and four-byte color rows separated by VIF words, and express the GIF PRE, PRIM and NREG fields independently. Code and 12-byte owned initializer are byte-neutral at score 751. Separate color/XYZ output lifetimes and diffuse/specular loops remain pending."
 }
