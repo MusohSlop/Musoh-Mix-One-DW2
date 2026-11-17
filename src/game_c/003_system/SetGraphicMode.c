@@ -1,22 +1,15 @@
 #include "003_system.h"
-
-/* Partial register views; untouched middle/upper fields retain their bits. */
-typedef union GsModeReg {
-    u64 raw;
-    struct { u64 fbp:9, reserved0:15, psm:8, reserved1:32; } frame;
-    struct { u64 prefix:44, dh:11, reserved:9; } display;
-} GsModeReg;
+#include "194_graphdev.h"
 
 typedef struct GsStatus { char pad[0x15e0]; int offset_x; int offset_y; } GsStatus;
 extern GsStatus gstatus;
-extern short sceGsFFMode;
 extern int sceGsSyncV(int);
-extern void sceGsSetDefDBuffDc(Config *, short, short, short, int, int, int);
+extern void sceGsSetDefDBuffDc(sceGsDBuffDc *, short, short, short, short, short, short);
 extern void FlushCache(int);
 
 void SetGraphicMode(int width, int height, int psm, int ffmode)
 {
-    GsModeReg *regs;
+    sceGsDBuffDc *buffer;
     Config *disp;
     int w, h, fbp;
     u64 dh;
@@ -31,20 +24,24 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
     gResV_div = (gInterraceMode ^ 1) ? 1 : 2;
     gScreenX = 0x800 - gResH / 2;
     gScreenY = 0x800 - gResV / 2;
-    sceGsSetDefDBuffDc(gpDBuffPtr, psm, width, height, 2, 50, 1);
+    sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, psm, width, height, 2, 50, 1);
     if (ffmode == 0) {
-        regs = (GsModeReg *)gpDBuffPtr;
+        unsigned char zpsm;
+
+        buffer = (sceGsDBuffDc *)gpDBuffPtr;
         w = (width + 63) / 64 * 64;
-        if (regs[14].frame.psm & 2)
+        zpsm = (unsigned char)(buffer->draw01.zbuf1 >> 24);
+        if (zpsm & 2)
             h = (height + 63) / 64;
         else
             h = (height + 31) / 32;
-        fbp = (int)regs[14].frame.fbp + ((w * (h << 5)) >> 11);
-        regs[8].display.dh = height - 1;
-        regs[12].frame.fbp = fbp;
-        regs[28].frame.fbp = fbp;
-        regs[7].frame.fbp = (u64)fbp;
-        regs[3].display.dh = height - 1;
+        fbp = (int)(buffer->draw01.zbuf1 & 0x1ff) + ((w * (h << 5)) >> 11);
+        dh = (u64)((height - 1) & 0x7ff) << 44;
+        buffer->disp[1].display = (buffer->disp[1].display & 0xff800fffffffffffUL) | dh;
+        buffer->draw01.frame1 = (buffer->draw01.frame1 & ~0x1ffUL) | (fbp & 0x1ff);
+        buffer->draw02.frame2 = (buffer->draw02.frame2 & ~0x1ffUL) | (fbp & 0x1ff);
+        buffer->disp[1].dispfb = (buffer->disp[1].dispfb & ~0x1ffUL) | ((u64)fbp & 0x1ff);
+        buffer->disp[0].display = (buffer->disp[0].display & 0xff800fffffffffffUL) | dh;
     }
     {
         int i;

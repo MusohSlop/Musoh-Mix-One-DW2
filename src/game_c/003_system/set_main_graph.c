@@ -1,9 +1,10 @@
 #include "003_system.h"
+#include "194_graphdev.h"
 
 extern Config gDBuff;
 extern char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
-extern void sceGsResetGraph(int, int, int, short);
-extern void sceGsSetDefDBuffDc(Config *, int, short, short, int, int, int);
+extern void sceGsResetGraph(short, short, short, short);
+extern void sceGsSetDefDBuffDc(sceGsDBuffDc *, short, short, short, short, short, short);
 extern void SetGsRegster(u64, u64);
 extern void set_dimx(int);
 extern void init_texture_buffer(void);
@@ -18,7 +19,7 @@ void set_main_graph(void)
     gScreenX = 0x800 - gResH / 2;
     gScreenY = 0x800 - gResV / 2;
     sceGsResetGraph(0, 1, 2, gInterraceMode);
-    sceGsSetDefDBuffDc(gpDBuffPtr, 2, gResH, gResV, 2, 50, 1);
+    sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, 2, gResH, gResV, 2, 50, 1);
     ((u64 *)gpDBuffPtr)[0] &= ~2;
     ((u64 *)gpDBuffPtr)[5] &= ~2;
     SetGsRegster(20, 97);
