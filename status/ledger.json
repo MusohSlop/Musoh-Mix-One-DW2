@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:46:45+00:00",
+ "generated_utc": "2026-11-17T19:49:16+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1159,7 +1159,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadPixel.c",
-   "score": 329
+   "score": 294
   },
   {
    "address": "0x20bd70",
@@ -2204,9 +2204,8 @@
    "size": 844,
    "tu": "013_padfunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/013_padfunc/bInitPad.c",
-   "score": 31
+   "state": "exact",
+   "unit": "main:src/game_c/013_padfunc/bInitPad.c"
   },
   {
    "address": "0x2157b0",
@@ -8997,7 +8996,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsVifTrans.c",
-   "score": 740
+   "score": 667
   },
   {
    "address": "0x25ea98",
@@ -10415,7 +10414,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionAnimeBackElastic.c",
-   "score": 278
+   "score": 248
   },
   {
    "address": "0x277eb0",
@@ -12188,7 +12187,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/051_inpyn/IYNMake.c",
-   "score": 774
+   "score": 653
   },
   {
    "address": "0x28e1e0",
