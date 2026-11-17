@@ -1,21 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x220668"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 383,
- "note": "legacy draft from move_comalgo.0.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave3/c1: base[i].f -> (base + i)->f form lowers score"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x220668"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 383,
+  "note": "legacy draft from move_comalgo.0.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave3/c1: base[i].f -> (base + i)->f form lowers score | wave091/E second pass: four attempts. Baseline383; no-rerun-loop-opt477, explicit snapshot countdown counters415, indexed first-loop group over frozen base424. No source retained; mixed original loop reversals and counter/GIV lifetimes remain."
 }
