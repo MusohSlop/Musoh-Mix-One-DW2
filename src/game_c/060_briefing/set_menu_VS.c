@@ -98,6 +98,11 @@ static __inline__ int set_font(FontSlots *slots, const char *text, int x, int y,
     return index;
 }
 
+static __inline__ int set_font_col(FontSlots *slots,const char *text,const short *rect,int center) {
+    g_kWindowCol(rect[4],rect[5]);
+    return set_font(slots,text,rect[0],rect[1],rect[2],rect[3],center);
+}
+
 static __inline__ void clear_font(FontSlots *s, int n)
 {
     if ((unsigned)n < 50 && s->used[n] > 0) {
@@ -106,30 +111,33 @@ static __inline__ void clear_font(FontSlots *s, int n)
     }
 }
 
+static __inline__ const char *army_name(int side) {
+    int army, stage, chara;
+    const char *name;
+    stage = maindata.stage;
+    chara = maindata.leader;
+    if (maindata.mode != 1)
+        army = side;
+    else
+        army = side ^ 1;
+    name = bf_guntaiC[stage][army];
+    if (maindata.mode == 0 && stage < 7 && stage >= 4 && army == 0 && chara == 15)
+        name = "\x91\xb7\x8c\x98\x1b" "F3\x8c" "R";
+    return name;
+}
+
 void set_menu_VS(int on)
 {
-    int i, side, j, k;
-    const char *text;
-    MenuRect *rect;
+    int i, side, j;
 
     if (on) {
         KWindowPutType(2);
         for (i = 0; i < 3;) {
-            BriefingBuf *buf = brbuf;
-            rect = &bf_menu_VS_xy[i];
-            text = bf_menu_VS[i];
-            g_kWindowCol(rect->color0, rect->color1);
-            brbuf->menu[++i] = set_font(&buf->fonts, text, rect->x, rect->y, rect->w, rect->h, 0);
+            int index=i++;
+            brbuf->menu[i]=set_font_col(&brbuf->fonts, bf_menu_VS[index], (const short *)&bf_menu_VS_xy[index], 0);
         }
         for (side = 0; side < 2; side++) {
-            BriefingBuf *buf = brbuf;
-            k = maindata.mode == 1 ? side ^ 1 : side;
-            text = bf_guntaiC[maindata.stage][k];
-            if (maindata.mode == 0 && maindata.stage < 7 && maindata.stage >= 4 && k == 0 && maindata.leader == 15)
-                text = "\x91\xb7\x8c\x98\x1b\x46\x33\x8c\x52";
-            rect = &bf_menu_VS_xy[3 + side];
-            g_kWindowCol(rect->color0, rect->color1);
-            brbuf->menu[side + 4] = set_font(&buf->fonts, text, rect->x, rect->y, rect->w, rect->h, 0);
+            brbuf->menu[side+4]=set_font_col(&brbuf->fonts, army_name(side), (const short *)&bf_menu_VS_xy[3+side], 0);
             if (side == 0)
                 g_kWindowCol(15, 5);
             else

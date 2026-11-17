@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 475,
+ "score": 437,
  "blocker": "outer group/sort loops now step i = m (m = i + 1, no giv reduction, i*20400 per pass as in the original) but i and m share one register (original: i a3, m s2 with a t7 copy); stable-sort loop index forms; size 1932 vs 1916"
 }

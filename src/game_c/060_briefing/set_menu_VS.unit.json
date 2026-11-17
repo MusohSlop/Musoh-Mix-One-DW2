@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 480,
- "note": "wave6/big2c: written from the asm with the set_jr_moji font helpers; wave6/big2d: menu[++i] store 504->480",
- "blocker": "loop: original keeps i*12 / i<<2 address arithmetic per iteration (no strength reduction), i+1 store index merged into the counter"
+ "score": 373,
+ "note": "Shared exact army-name and colored-font helpers recover argument lifetimes; separate current/next menu index improves loop allocation.",
+ "blocker": "Remaining loop strength reduction and pointer/register scheduling after 8 attempts."
 }
