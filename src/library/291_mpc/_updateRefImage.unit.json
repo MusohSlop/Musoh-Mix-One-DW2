@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 108,
- "blocker": "dispWidth/dispHeight store order fixed; remaining: original loads _picture_coding_type once into two registers (t4 + copy t2) and reloads it only in the final switch, ours lets gcse PRE insert reloads at the end of each I-picture path and keeps it in t3"
+ "score": 106,
+ "blocker": "dispWidth/dispHeight store order fixed; remaining: original loads _picture_coding_type once into two registers (t4 + copy t2) and reloads it only in the final switch, ours lets gcse PRE insert reloads at the end of each I-picture path and keeps it in t3",
+ "wave091": "Initial picture_type local for branch decisions (final flag still reloads global) lowers108 ->106. Later declaration108, before lim106, no-gcse124, 991111246/276. Remaining register/scheduling differences."
 }

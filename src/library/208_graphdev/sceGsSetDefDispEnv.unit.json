@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 299,
- "blocker": "load/store order: original keeps every lh of sceGsInterMode/sceGsOutMode after the preceding sd to *disp (ours hoists them; -fno-strict-aliasing breaks the lhu CSE instead); per-arm regalloc of w+2559/dy terms. DX as ((u_long)(dx*magh)+636)&0xfff reproduces the daddiu"
+ "blocker": "load/store order: original keeps every lh of sceGsInterMode/sceGsOutMode after the preceding sd to *disp (ours hoists them; -fno-strict-aliasing breaks the lhu CSE instead); per-arm regalloc of w+2559/dy terms. DX as ((u_long)(dx*magh)+636)&0xfff reproduces the daddiu",
+ "wave091": "Wave 091: raw/bitfield register union views (all fields or selective pmode/smode2/dispfb) give 346, worse than299. No type/source change retained."
 }

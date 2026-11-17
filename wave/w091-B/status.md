@@ -7,3 +7,5 @@
 - parked sceSifExecRequest at 14 (four new count forms) and _decodeOrSkipField at 64 (seven profile/boolean forms); no improvement.
 - exact 0x327780 _request_call (140 bytes): typed call/raw 64-byte packet union and paired packet/client loads. All 17 preexisting exact 370 units MATCH; new _request_call MATCH.
 - nonmatching 0x327810 sceSifCallRpc: 90 -> 52 with the shared packet representation and zero-callback arm first.
+- parked _initRefImages140, sceSifRebootIop29, sceGsSetDefDispEnv299 and sceSifCheckStatRpc24 after bounded pointer/loop/union/branch trials; details in sidecars.
+- nonmatching _updateRefImage:108 ->106 with a cached initial picture type; final metadata store still reloads. _getAllRefs14 and decBs014 stay parked after bounded table/profile checks.
