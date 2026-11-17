@@ -19,7 +19,8 @@ void draw_sheet2D(Sheet *sheet, int index)
     SheetPacket *packet;
     SheetVertexList *body;
     int i;
-    u32 size, colorMask;
+    u32 size;
+    u64 colorMask;
 
     pk = &gVif1Packet[index];
     packet = &sheet->packet[index];
