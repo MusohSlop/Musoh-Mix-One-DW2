@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 96
+ "score": 96,
+ "wave091_c": "Fresh baseline/RTL triage retains96: original has an unexplained unused16-byte region before direction (sp64 versus draftsp48), plus zero-F21 hoist and count reload differences. Frame is304 in both. No padding or source changes added without layout evidence."
 }
