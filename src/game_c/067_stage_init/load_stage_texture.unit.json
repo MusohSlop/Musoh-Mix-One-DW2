@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 13,
  "blocker": "regalloc: gulTexData pointer gets v1 (orig v0), so its load schedules above the data copy; statement order/types/profiles tried",
- "note": "wave091/D: baseline13 confirmed; struct-backed file-count view and inline initial-texture-address accessor each13. Existing source retained."
+ "note": "wave091/D: baseline13 confirmed; struct-backed file-count view and inline initial-texture-address accessor each13. Existing source retained. Wave 116 uses the native 32-byte texture descriptor and the file count followed by 16-byte entries. Fresh whole-function check remains score 13 at 532/532 bytes and all 128 owned table bytes match. Explicit narrow loader addresses add truncation instructions to the caller, so the draft keeps the observed 64-bit argument flow."
 }

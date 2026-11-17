@@ -16,14 +16,22 @@ typedef struct TexEntry {
     unsigned short pad0e;
 } TexEntry;
 
-typedef struct TexData {
-    unsigned char pad0[992];
-    u64 tex0add;                /* 0x3e0 */
-} TexData;
+typedef struct TexBuffData {
+    u64 adr;
+    int width;
+    int height;
+    int psm;
+    int reserved[3];
+} TexBuffData;
 
-extern TexData *gulTexData;
+typedef struct StageTextureImage {
+    int count;
+    TexEntry entries[0];
+} StageTextureImage;
+
+extern TexBuffData *gulTexData;
 extern u64 Stage_last_tex0add;
-extern int *sec_read(int sector, int size);
+extern void *sec_read(int sector, int size);
 extern u64 load_tim2_to_adr(void *tim, u64 adr, int id);
 extern u64 load_tim_clut_to_adr(void *tim, u64 adr, u64 *next);
 extern u64 load_tim_to_adr(void *tim, u64 adr, int mode, int flag);
@@ -36,7 +44,7 @@ void load_stage_texture(int stage, u64 *tex)
         { 0x6ade, 0x18a }, { 0x50d3, 0x190 }, { 0x92df, 0x13c }, { 0xa065, 0x167 },
         { 0x81c1, 0x181 }, { 0x5c46, 0x196 }, { 0xac8d, 0x167 }, { 0x76eb, 0x17d },
     };
-    int *data;
+    StageTextureImage *data;
     TexEntry *entry;
     int i, count, limit, tim2;
     u64 adr, result;
@@ -44,9 +52,9 @@ void load_stage_texture(int stage, u64 *tex)
     limit = (stage == 6) ? 64 : 66;
     tim2 = 0;
     data = sec_read(files[stage].sector, files[stage].size);
-    entry = (TexEntry *)(data + 1);
-    adr = gulTexData->tex0add;
-    count = *data;
+    entry = data->entries;
+    adr = gulTexData[31].adr;
+    count = data->count;
     for (i = 0; i < count; i++, entry++) {
         void *tim = (char *)data + entry->offset;
         if (entry->type == 6) {
