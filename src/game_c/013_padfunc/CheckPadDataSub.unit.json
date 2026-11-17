@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 59,
- "blocker": "draft from legacy slot_D192.c; not yet iterated"
+ "blocker": "register allocation: old-input pointer copied out of a1 at entry; shifts all cross-block pad-state registers and adds loop alignment NOP",
+ "note": "wave091/D: eight iterations; OR-of-AND reset condition, declaration/load order, typed SetAnalogData prototype, inline pressure helper and no-gcse/no-expensive profiles do not beat59. Retained baseline."
 }
