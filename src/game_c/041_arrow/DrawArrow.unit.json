@@ -15,6 +15,7 @@
   "0x2555b0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 224
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091 B: typed arrow stride and visibility record, native VIF tag data writes, explicit index-byte offset before scratchpad bank load in inline address helper. Eight trials. Full check.py MATCH: 592 text bytes, 23 relocations."
 }

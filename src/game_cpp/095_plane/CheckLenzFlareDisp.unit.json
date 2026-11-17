@@ -20,5 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 13,
- "blocker": "loop.c find_and_verify_loops moves the in-loop return(dy-20) block to the last depth-0 barrier (after return 32). Removing every depth-0 barrier (single result variable, no early returns) keeps it inline but puts result in s2 (43). -G 0 is not an option: the original loads m_pCamera gp-relative."
+ "blocker": "loop.c find_and_verify_loops moves the in-loop return(dy-20) block to the last depth-0 barrier (after return 32). Removing every depth-0 barrier (single result variable, no early returns) keeps it inline but puts result in s2 (43). -G 0 is not an option: the original loads m_pCamera gp-relative.",
+ "note": "Nov17 B: baseline13; targeted no-rerun-loop-opt13; explicit goto loop with actor/type cursors85 restores return-block order but loses cached count-base register and frame size. Three builds; original13 retained."
 }
