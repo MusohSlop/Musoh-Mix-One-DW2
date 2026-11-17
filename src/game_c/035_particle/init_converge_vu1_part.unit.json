@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 9,
- "blocker": "sched2: flags=0 int store sinks below the float colorRows stores; part_convP/origin temps v0/v1 swapped (field types, statement order, if(p) form tried); wave091 root five successful scalar/row-helper trials plus one syntax failure, B grouped whole-Part UV helper neutral9; restored baseline after six successful builds total."
+ "score": 7,
+ "blocker": "Only part_convP base/index-result and origin destination v0/v1 allocation remains (seven register-only differences). Whole356B MISMATCH; owned4B literal MATCH,10 grounded relocations.",
+ "rtl_followup": "Two fresh targeted checks after prior scalar/row-helper pass: whole-record helper9 (CSE merges pointer, no flags REG_DEAD); initialize flags/speed before reciprocal life7 retained. Moving speed store before duration division makes division the last duration use, removing speed store priority; earlier flags source order then matches original store schedule. Local-alloc still ranks short index/slot quantity before longer table base; no supported native allocation correction found. Header/profile unchanged."
 }

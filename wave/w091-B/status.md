@@ -118,3 +118,7 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 ## Arrow translation last-use recovery
 
 - exact-macro MoveArrow:6 ->0 on one fresh RTL-guided check; whole368B MATCH,6 relocations, no owned data. Baseline source Z/X/Y stores gave Y both REG_DEAD(value) and REG_DEAD(destination); sched1 weight-2 scheduled it first, shortening its FP lifetime so it gotf0. Natural XYZ loads and XYZ stores place destination last-use on Z: sched1 emits Z/X/Y stores and local-alloc assigns Z=f0, X=f1, Y=f2, matching original. Prior closing XYZ check changed declarations only and was not repeated. Reviewed VU helper/profile unchanged; no shared-header edits.
+
+## Converge initialization last-use recovery
+
+- init_converge_vu1_part:9 ->7, whole356B MISMATCH with4B literal MATCH,10 relocations. Two fresh checks: whole-record helper9 (CSE merges pointer, flags still has no death); flags/speed initialized before reciprocal life7. Division now owns duration REG_DEAD instead of speed store, removing that store priority and allowing earlier flags source order to reproduce every original store. Remaining seven differences are only table-base/index-result and origin v0/v1 allocation: local-alloc gives short index/slot quantity first free v0 ahead of longer table-base quantity. No additional supported native lifetime/type lever; header/profile unchanged.
