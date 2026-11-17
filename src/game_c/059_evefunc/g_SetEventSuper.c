@@ -9,11 +9,21 @@ char *strstr(const char *, const char *);
 int rand(void);
 void g_EventSetMakeMouth(unsigned char chara, int mode, int no, int frames);
 
+enum {
+    SUPER_LINES_PER_GROUP = 7,
+    FIXED_SUPER_BASE = 196
+};
+
+struct EventNameOffsetTable {
+    int count;
+    int offsets[0];
+};
+
 void g_SetEventSuper(int no, int mode, int group, int range, int chara, int fade, int frames)
 {
     char buffer[272];
-    char *text;
-    int *entry;
+    const char *text;
+    const int *entry;
     int length;
     int pick = 0;
 
@@ -30,15 +40,15 @@ void g_SetEventSuper(int no, int mode, int group, int range, int chara, int fade
     if (_sMotEveData.plcon_on[0]) {
         KPutsPlconClear(_sMotEveData.plcon_id[0]);
     }
-    text = (char *)_sMotEveData.name_file;
-    entry = ((struct EventNameFile *)text)->offset;
+    text = (const char *)_sMotEveData.name_file;
+    entry = ((const struct EventNameOffsetTable *)text)->offsets;
     switch (mode) {
     case 0:
-        pick = group * 7 + no + rand() % range;
+        pick = group * SUPER_LINES_PER_GROUP + no + rand() % range;
         entry += pick;
         break;
     case 1:
-        entry += no + 196;
+        entry += no + FIXED_SUPER_BASE;
         break;
     }
     text += *entry;

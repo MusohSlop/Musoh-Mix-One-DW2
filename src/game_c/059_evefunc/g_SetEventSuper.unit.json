@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "note": "wave3/c1: sched2 tie between sw plcon_on and memcpy a1 arg move | wave5/g2b: permuter 10 min (-j1) no improvement | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): mirror of g_SetEventName: here li co-issues with the base address and the store wins the LUID tie over the a1 move; the original has a1 first."
+ "note": "wave3/c1: sched2 tie between sw plcon_on and memcpy a1 arg move | wave5/g2b: permuter 10 min (-j1) no improvement | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): mirror of g_SetEventName: here li co-issues with the base address and the store wins the LUID tie over the a1 move; the original has a1 first.",
+ "native_super_offsets": "Use the count followed by a variable-length table of signed offsets. The original forms the common entry base at +0xb4 and adds 784 bytes for mode 1 at +0x100, which starts at entry 196. Keep the file address and resulting read-only string in one lifetime. The pinned build keeps all 508 bytes and all 18 relocations identical to the prior source. The whole-function score remains 2, with the two-byte newline literal matching."
 }
