@@ -10,4 +10,8 @@ Draw_vertex_anim_object_one matches 504 bytes with five grounded relocations. Th
 
 Init_converge_vu1_part retains score 7 at 356/356 bytes. The exact 20-slot table extent from init_converge_id and native quad-member or scoped origin-pointer views leave its table and origin register assignment unchanged. The original 4-byte literal matches.
 
-Draw_event_flag improves 86 to 32 using the complete environment setup helper and the direct native model flags argument. The cached-flags helper reaches 76 and halfword object flags alone remain 86. Register assignment remains incomplete, but branch and delay-slot layout now agree. The tracked-source pinned check is a valid 692/692-byte mismatch with nine relocations.
+Draw_event_flag improves 86 to 32 using the complete environment setup helper and the direct native model flags argument. The cached-flags helper reaches 76 and halfword object flags alone remain 86. Register assignment remains incomplete, but branch and delay-slot layout now agree. The tracked-source pinned check is a valid 692/692-byte mismatch with nine relocations. A native table slot selector and a separate inlined model-list traversal each stay at score 32 on the retained source.
+
+Draw_model2 retains score 20 at 292/292 bytes. The original reuses the table slot address register for the loaded list. The exact environment helper with constant flags scores 29, a native slot selector 24 and the combination 43.
+
+CollisionDetectCobj retains score 9 at 476/476 bytes. Explicit memory operands on the first, second or both aligned copies score 28, 32 and 53. The same three copy variants in CollisionDetectCobjUnit leave score 27 at 648/652 bytes and preserve the 4-byte literal match. Both copy audits used a scratch header.
