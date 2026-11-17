@@ -19,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 354,
- "blocker": "default profile (strict aliasing) is the original one: SetupCut4 matches with the for-loop ResetCloth, which only becomes the count-down loop the original Init shows under strict aliasing (-fno-strict-aliasing reloads count). Remaining: s-register/scheduling in the Attach blocks and soldier loop (constants 3/7/11 order, others[i] owner reuse)"
+ "score": 332,
+ "blocker": "default profile (strict aliasing) is the original one: SetupCut4 matches with the for-loop ResetCloth, which only becomes the count-down loop the original Init shows under strict aliasing (-fno-strict-aliasing reloads count). Remaining: s-register/scheduling in the Attach blocks and soldier loop (constants 3/7/11 order, others[i] owner reuse)",
+ "note": "wave091-C: recovered native CScene08::Init, suppressed unrelated RTTI, retained soldier owner and paired attachment helper. Private header and exact SetupCut4 unchanged. Frame snapshots and hide/accessor probes did not affect code; no-GCSE worsened to 381, special-soldier helper 379. Eight attempts capped."
 }
