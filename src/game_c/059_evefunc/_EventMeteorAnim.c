@@ -3,9 +3,14 @@
 
 #define SCRATCH_BUFFER (*(int *)0x70003ffc)
 
-static __inline__ u64 meteor_rgbaq(u64 r, u64 g, u64 b)
+static __inline__ u64 meteor_rgbaq(u64 gray)
 {
-    return (r | 0x100000000ULL) | ((b << 16) | (g << 8)) | 0x80000000ULL;
+    u64 green = gray << 8;
+    u64 blue = gray << 16;
+    u64 rgba = gray | 0x100000000ULL;
+
+    rgba |= blue | green;
+    return rgba | 0x80000000ULL;
 }
 
 static __inline__ void advance_meteor(MeteorMger *m)
@@ -46,7 +51,7 @@ void _EventMeteorAnim(void)
             _sMeteorMger.size = 0.0f;
         }
     }
-    rgba = meteor_rgbaq(alpha, alpha, alpha);
+    rgba = meteor_rgbaq(alpha);
     {
         GourTex *tile = &_sMeteorData[SCRATCH_BUFFER].tile;
         tile->vertex[0].rgba = rgba;

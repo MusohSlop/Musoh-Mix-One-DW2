@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 91,
- "wave091_c": "Eight attempts capped. Scoped per-vertex packet pointers preserve addresses across conversion calls; short-lived size snapshots retain the scale across both VU sine/cosine operations. Nested angle-wrap blocks and typed manager update helper. 360 ->91, code1360/1372 bytes; owned .lit4 76 bytes at0x3baf84 MATCH. Remaining color pack allocation, saved coordinate copies and final update allocation. Snapshot-only615, FlagSwing profile562, scoped pointers142, embedded size snapshot126, short size scopes102, update helper/color store order91."
+ "score": 79,
+ "wave091_c": "Eight attempts capped. Scoped per-vertex packet pointers preserve addresses across conversion calls; short-lived size snapshots retain the scale across both VU sine/cosine operations. Nested angle-wrap blocks and typed manager update helper. 360 ->91, code1360/1372 bytes; owned .lit4 76 bytes at0x3baf84 MATCH. Remaining color pack allocation, saved coordinate copies and final update allocation. Snapshot-only615, FlagSwing profile562, scoped pointers142, embedded size snapshot126, short size scopes102, update helper/color store order91.",
+ "wave118": "The packet repeats the same gray channel three times. Use one input and separate the channel shifts, recovering the original first two shifts and their registers. Whole MISMATCH1360/1372 B, 47 relocations, owned76-byte .lit4 MATCH. Saved projection copies and final manager update still differ."
 }
