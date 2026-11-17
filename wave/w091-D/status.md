@@ -63,3 +63,5 @@ check_can_use_charactor638→8: typed unlock-status view and inline eligibility 
 army_data_calc552→90 retained: explicit army iterators, deferred signed morale narrowing, early group iterator and private aggregate field helpers. Eight trials; fresh check MISMATCH1248/1256 B. Remaining snapshot address/register association, enemy-base reuse and notification temporary.
 
 calc_unit_matrix577→506 retained: scoped constants and direct to-vector restore240-byte frame; cached mounted flag, scaled wall-grid indices and no-expensive-optimizations improve scheduling. Eight trials, fresh check MISMATCH3320/3340 B; owned .lit4 MATCH. load_start_player_data295 unchanged after final four trials (8 total).
+
+- `init_charsel` 582→573: corrected `init_gour` prototype/calls from three arguments to two, grounded in its a0/a1-only original body. Eight trials; scoped counters/indexed table forms and no-gcse did not improve it. Retain minimal repair under unchanged default profile. Authoritative MISMATCH; constant/string ownership verified by check. Remaining table GIV count, fog loop reversal and register allocation are parked.
