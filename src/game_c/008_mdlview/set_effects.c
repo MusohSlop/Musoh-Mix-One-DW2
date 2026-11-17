@@ -1,5 +1,5 @@
 /* Effect dispatch draft with the original VU0 transform family restored. */
-#include "ee_macros.h"
+#include "004_view.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
@@ -13,7 +13,7 @@ typedef long long s128;
 #define M2C_UNK64 s64
 void GetViewAtp(void *);
 void SetVibration(int, int, int);
-int SetViewOfRambu_Spot(void *, void *, int);
+int SetViewOfRambu_Spot(const ViewVec *, const ViewVec *, int);
 void effect_charge(void *);
 void effect_charge_converge(int, void *);
 void effect_charge_converge_bow(int, void *);
@@ -32,6 +32,42 @@ extern s32 gGameModeSet;
 extern signed char gHitPartID[];
 extern char gMotionModelID[];
 
+typedef struct EffectAnimation {
+    unsigned char prefix[4];
+    unsigned short flags;
+    unsigned char pad06[2];
+    unsigned char effect_parts;
+    unsigned char pad09[2];
+    unsigned char particle_end_frame;
+    unsigned char pad0c[12];
+    unsigned char particle_start_frame;
+} EffectAnimation;
+
+typedef struct EffectActor {
+    float current;
+    unsigned char pad04[0x20];
+    struct { int flags; } *entry;
+    unsigned char pad28[4];
+    EffectAnimation *animation;
+    unsigned char pad30[12];
+    short motion, next_motion;
+    ViewVec rotation;
+    unsigned char pad50[0x80];
+    float matrix[2][4][4];
+    ViewVec pivot;
+    unsigned char pad160[0x34];
+    unsigned int controls;
+    unsigned char pad198[0x28];
+    float wait;
+} EffectActor;
+
+typedef struct EffectModelInfo {
+    unsigned char prefix[0x17];
+    unsigned char kind;
+    unsigned char pad18[0x11];
+    unsigned char effect_color;
+} EffectModelInfo;
+
 typedef struct EffectBone {
     unsigned char prefix[0x80];
     float *matrix[2];
@@ -49,12 +85,12 @@ void set_effects(void) {
     float *matrix;
     s8 *sp20;
     s32 sp24;
-    M2C_UNK var_a2;
+    int enable_rambu_camera;
     f32 temp_f0;
     s16 temp_v1_2;
     s16 temp_v1_3;
     s32 temp_a3;
-    s32 temp_v1_4;
+    EffectModelInfo *rambu_model;
     s32 var_a1;
     s32 var_s4;
     s32 var_v0;
@@ -66,11 +102,11 @@ void set_effects(void) {
     s8 temp_a0_6;
     u16 temp_a0_4;
     u16 temp_v1;
-    s8 *temp_a0;
-    s8 *temp_a0_5;
+    EffectAnimation *action;
+    ViewVec *effect_origin;
     s8 *temp_s0;
-    s8 *temp_s0_2;
-    s8 *temp_s2;
+    EffectAnimation *particle_action;
+    EffectActor *frame;
     s8 *temp_v0;
     s8 *var_a0;
     s8 *var_s1;
@@ -81,13 +117,13 @@ void set_effects(void) {
         sp24 = var_v1 + 1;
         sp20 = var_s1 + 0x21E0;
         if (M2C_FIELD(var_s1, s8 *, 0x26) != 0) {
-            temp_s2 = M2C_FIELD(var_s1, void **, 0x18);
-            if (M2C_FIELD(temp_s2, s16 *, 0x3C) >= 0x80) {
+            frame = M2C_FIELD(var_s1, EffectActor **, 0x18);
+            if (frame->motion >= 0x80) {
                 var_s4 = 0;
                 var_s3 = var_s1 + 0x2A;
                 do {
                     var_a1 = var_s4 * 4;
-                    temp_a3 = ((s32) M2C_FIELD(M2C_FIELD(M2C_FIELD(var_s1, void **, 0x18), void **, 0x2C), u8 *, 8) >> var_a1) & 0xF;
+                    temp_a3 = ((s32) M2C_FIELD(var_s1, EffectActor **, 0x18)->animation->effect_parts >> var_a1) & 0xF;
                     if (temp_a3 != 0) {
                         if (temp_a3 == 1) {
                             temp_v0 = (var_s4 * 0xEC0) + var_s1;
@@ -105,17 +141,17 @@ void set_effects(void) {
                             sp[3] = 1.0f;
                             matrix = effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), var_v1_2);
                             ee_vu0_apply_matrix(sp, matrix, sp);
-                            temp_a0 = M2C_FIELD(temp_s2, void **, 0x2C);
+                            action = frame->animation;
                             temp_s0 = (s8 *)(matrix + 12);
-                            temp_v1 = M2C_FIELD(temp_a0, u16 *, 4);
+                            temp_v1 = action->flags;
                             if ((temp_v1 & 1) && !(temp_v1 & 0x4000)) {
-                                temp_f0 = M2C_FIELD(temp_s2, f32 *, 0);
-                                if (((f32) M2C_FIELD(temp_a0, u8 *, 0x18) <= temp_f0) && (temp_f0 <= (f32) M2C_FIELD(temp_a0, u8 *, 0xB))) {
+                                temp_f0 = frame->current;
+                                if (((f32) action->particle_start_frame <= temp_f0) && (temp_f0 <= (f32) action->particle_end_frame)) {
                                     effect_charge_part(sp);
                                 } else {
                                     if ((u8) M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) < 4U && *var_s3 == -1) {
                                         *var_s3 = init_converge_id();
-                                    } else if (temp_f0 < (f32) M2C_FIELD(M2C_FIELD(temp_s2, void **, 0x2C), u8 *, 0x18)) {
+                                    } else if (temp_f0 < (f32) frame->animation->particle_start_frame) {
                                         temp_a0_2 = *var_s3;
                                         if (temp_a0_2 != -1) {
                                             effect_charge_converge(temp_a0_2, temp_s0);
@@ -126,10 +162,10 @@ void set_effects(void) {
                             } else {
                                 *var_s3 = -1;
                             }
-                            temp_s0_2 = M2C_FIELD(temp_s2, void **, 0x2C);
-                            if (M2C_FIELD(temp_s0_2, u16 *, 4) & 8) {
-                                temp_v1_2 = M2C_FIELD(temp_s2, s16 *, 0x3C);
-                                if ((temp_v1_2 != 0x8D) && (temp_v1_2 != 0x99) && (fptoui(M2C_FIELD(temp_s2, f32 *, 0)) <= (u8) M2C_FIELD(temp_s0_2, u8 *, 0xB))) {
+                            particle_action = frame->animation;
+                            if (particle_action->flags & 8) {
+                                temp_v1_2 = frame->motion;
+                                if ((temp_v1_2 != 0x8D) && (temp_v1_2 != 0x99) && (fptoui(frame->current) <= (u8) particle_action->particle_end_frame)) {
                                     effect_rambu_part(sp);
                                 }
                             }
@@ -142,7 +178,7 @@ void set_effects(void) {
                 M2C_FIELD(var_s1, s8 *, 0x2A) = -1;
                 M2C_FIELD(var_s1, s8 *, 0x2B) = -1;
             }
-            if ((u32) ((u16) M2C_FIELD(temp_s2, s16 *, 0x3C) - 0x7B) < 2U) {
+            if ((u32) ((u16) frame->motion - 0x7B) < 2U) {
                 temp_a0_3 = M2C_FIELD(var_s1, s8 *, 0x29);
                 if (temp_a0_3 == -1) {
                     M2C_FIELD(var_s1, s8 *, 0x29) = init_converge_id();
@@ -152,7 +188,7 @@ void set_effects(void) {
                         goto block_75;
                     }
                 } else {
-                    effect_charge_converge_slow(temp_a0_3, temp_s2 + 0x150);
+                    effect_charge_converge_slow(temp_a0_3, &frame->pivot);
                     if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
                         SetVibration(0, 0x28, 0x40);
                         goto block_75;
@@ -160,33 +196,33 @@ void set_effects(void) {
                 }
             } else {
                 M2C_FIELD(var_s1, s8 *, 0x29) = -1;
-                if (M2C_FIELD(temp_s2, f32 *, 0x1C0) == 0.0f) {
-                    temp_v1_3 = M2C_FIELD(temp_s2, s16 *, 0x3C);
-                    temp_a0_4 = (u16) M2C_FIELD(temp_s2, s16 *, 0x3C);
-                    if (((temp_v1_3 == 0x8D) || (var_v0 = temp_a0_4 << 0x10, (temp_v1_3 == 0x99))) && (var_v0 = temp_a0_4 << 0x10, (M2C_FIELD(temp_s2, f32 *, 0) == 1.0f))) {
-                        var_a2 = 0;
-                        if (!(M2C_FIELD(temp_s2, s32 *, 0x194) & 0x4000) || !(*M2C_FIELD(temp_s2, s32 **, 0x24) & 0x08000000)) {
-                            var_a2 = 1;
+                if (frame->wait == 0.0f) {
+                    temp_v1_3 = frame->motion;
+                    temp_a0_4 = (u16) frame->motion;
+                    if (((temp_v1_3 == 0x8D) || (var_v0 = (u32)temp_a0_4 << 0x10, (temp_v1_3 == 0x99))) && (var_v0 = (u32)temp_a0_4 << 0x10, (frame->current == 1.0f))) {
+                        enable_rambu_camera = 0;
+                        if (!(frame->controls & 0x4000) || !(frame->entry->flags & 0x08000000)) {
+                            enable_rambu_camera = 1;
                         }
-                        temp_v1_4 = M2C_FIELD(var_s1, s32 *, 8);
-                        if (M2C_FIELD(temp_v1_4, u8 *, 0x17) == 0) {
-                            temp_a0_5 = temp_s2 + 0x150;
-                            if (SetViewOfRambu_Spot(temp_a0_5, temp_s2 + 0x40, var_a2) != 0) {
+                        rambu_model = M2C_FIELD(var_s1, EffectModelInfo **, 8);
+                        if (rambu_model->kind == 0) {
+                            effect_origin = &frame->pivot;
+                            if (SetViewOfRambu_Spot(effect_origin, &frame->rotation, enable_rambu_camera) != 0) {
                                 gGameModeSet |= 0x400;
                             } else {
                                 gGameModeSet |= 0x1000;
                                 SetVibration(1, 0x28, 0xFF);
                                 SetVibration(0, 0x3C, 1);
                             }
-                            effect_rambu_color(temp_a0_5, M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x29));
+                            effect_rambu_color(effect_origin, M2C_FIELD(var_s1, EffectModelInfo **, 8)->effect_color);
                         } else {
-                            effect_rambu_color(temp_s2 + 0x150, M2C_FIELD(temp_v1_4, u8 *, 0x29));
+                            effect_rambu_color(&frame->pivot, rambu_model->effect_color);
                         }
                     } else {
                         goto block_60;
                     }
                 } else {
-                    var_v0 = (u16) M2C_FIELD(temp_s2, s16 *, 0x3C) << 0x10;
+                    var_v0 = (u32)(u16)frame->motion << 0x10;
 block_60:
                     if ((var_v0 >> 0x10) == 0x6C && !(rand() & 0xF)) {
                         var_v1_2 = M2C_FIELD(var_s1, s32 *, 0x1264) ? M2C_FIELD(var_s1, s32 *, 0x1268) : M2C_FIELD(var_s1, s32 *, 0x2128);
@@ -200,21 +236,21 @@ block_60:
                         direction[1] = 0;
                         direction[2] = 1.0f;
                         direction[3] = 1.0f;
-                        ee_vu0_apply_matrix(direction, temp_s2 + 0xD0 + (*(s32 *)0x70003FFC * 64), direction);
+                        ee_vu0_apply_matrix(direction, frame->matrix[*(s32 *)0x70003FFC], direction);
                         if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
                             effect_tsubazeri_part(sp, direction);
                         } else {
                             effect_tsubazeri_part_light(sp, direction);
                         }
                     } else {
-                        if (M2C_FIELD(temp_s2, s16 *, 0x3C) == 0x33) {
+                        if (frame->motion == 0x33) {
                             effect_piyo(effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), 11) + 12);
                         }
                     }
                 }
 block_75:
                 if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
-                    if (M2C_FIELD(temp_s2, s16 *, 0x3E) != 0x4B) {
+                    if (frame->next_motion != 0x4B) {
                         M2C_FIELD(var_s1, s8 *, 0x28) = -1;
                     } else if (M2C_FIELD(var_s1, s8 *, 0x28) == -1) {
                         M2C_FIELD(var_s1, s8 *, 0x28) = init_converge_id();
