@@ -23,9 +23,9 @@ int OMakeMsgVifgt(int character,Packet611*p,unsigned size,int font,int x,int y){
  q->v[2].x=q->v[0].x=left<<4;q->v[3].x=q->v[1].x=(left+size)<<4;
  q->v[1].y=q->v[0].y=top<<4;q->v[3].y=q->v[2].y=(top+height)<<4;
  }
- {unsigned step=OFontUVSize[font];int width=step-2;
-  unsigned u=mojitb[font].u+(glyph%mojitb[font].columns)*step;
-  unsigned v=mojitb[font].v+(glyph/mojitb[font].columns)*step;
+ {Font611 *ft=&mojitb[font];unsigned step=OFontUVSize[font];int width=step-2;
+  unsigned u=ft->u+(glyph%ft->columns)*step;
+  unsigned v=ft->v+(glyph/ft->columns)*step;
   y=v+1;x=u+1;
   q->v[3].v=(y+width)<<4;q->v[1].v=y<<4;q->v[2].u=x<<4;q->v[3].u=(x+width)<<4;
   q->v[0].u=x<<4;q->v[0].v=y<<4;q->v[1].u=(x+width)<<4;q->v[2].v=(y+width)<<4;

@@ -1,22 +1,22 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x278f50"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 137,
-  "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function.",
-  "blocker": "Special-glyph flag materialization and loop setup register allocation remain."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x278f50"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 125,
+ "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function. C continuation: Native 144-byte font packets and 754-packet frame indexing restore base offset grouping;137->125. Fresh baseline/native/profile991111 three checks; alternate frontend unchanged. Special flag and separate width/height/zero lifetimes remain.",
+ "blocker": "Special-glyph flag materialization and loop setup register allocation remain."
 }

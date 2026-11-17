@@ -1,9 +1,11 @@
 struct Node83 {unsigned char pad0[8];int index;unsigned char pad1[80];struct Node83 *next;};
-struct Vertex83 {unsigned short x,y;unsigned z;unsigned char pad[16];};
-struct Sprite83 {unsigned char pad[32];struct Vertex83 vertex[4];};
+struct Vertex83 {unsigned char pad[16];unsigned short x,y;unsigned z;};
+struct Sprite83 {unsigned char pad[16];struct Vertex83 vertex[4];};
+struct FontPacket83 {unsigned char pad[32];struct Sprite83 sprite;};
+struct Frame83 {struct FontPacket83 packet[754];};
 struct Entry83 {int active;struct Node83 *head;};
-struct Option83 {unsigned char pad[0x38eec];struct Entry83 lists[173];};
-extern unsigned char *ocp;
+struct Option83 {unsigned char pad[0x140];struct Frame83 frame[2];unsigned char gap[0x38eec-0x140-2*0x1a820];struct Entry83 lists[173];};
+extern struct Option83 *ocp;
 extern unsigned OFontSize[3];
 extern volatile int gScreenX,gScreenY,gResV_div;
 static __inline__ void SetSpritePos(struct Sprite83 *s,int x,int y,int width,int height,int z) {
@@ -13,5 +15,6 @@ static __inline__ void SetSpritePos(struct Sprite83 *s,int x,int y,int width,int
  s->vertex[2].x=x0<<4;s->vertex[2].y=y1<<4;s->vertex[2].z=z;
  s->vertex[3].x=x1<<4;s->vertex[3].y=y1<<4;s->vertex[3].z=z;
 }
-void OCommandMsgSetPosMcps2(int frame,int index,int startx,int starty,int fontindex,int special){if(index<173){struct Node83 *p=((struct Option83*)ocp)->lists[index].head;unsigned *font=&OFontSize[fontindex];int count=0;if(p){unsigned char *base=ocp+frame*0x1a820+0x140;do{struct Sprite83 *s=(struct Sprite83*)(base+p->index*144+32);int width,y;int small=0;if(special){small=special;if(count<11)small=0;}if(small){width=*font>>1;y=starty+width;}else{width=*font;y=starty;}SetSpritePos(s,startx,y,width,width,65535);startx+=width;count++;p=p->next;}while(p);}}}
+
+void OCommandMsgSetPosMcps2(int frame,int index,int startx,int starty,int fontindex,int special){if(index<173){struct Node83 *p=ocp->lists[index].head;unsigned *font=&OFontSize[fontindex];int count=0;if(p){struct Frame83 *base=&ocp->frame[frame];do{struct Sprite83 *s=&base->packet[p->index].sprite;int width,y;int small=0;if(special){small=special;if(count<11)small=0;}if(small){width=*font>>1;y=starty+width;}else{width=*font;y=starty;}SetSpritePos(s,startx,y,width,width,65535);startx+=width;count++;p=p->next;}while(p);}}}
 
