@@ -20,7 +20,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 497,
+ "score": 486,
  "blocker": "outer leader loop: original keeps i unreduced (i*4 index givs, actors base spilled) while ours strength-reduces; spill/register allocation and relocated jump table",
- "note": "wave6/big5: C++ rewrite after 110_Scene02 layout; 990721+as991111a (short-loop signature A) with -fno-gcse (per-block lui of m_motionArray); 4355 -> 591.; wave091-C: native CScene10::Init and native division with divnop, score unchanged 497. Postincrement loop spelling and typed fixed-array accessor unchanged. Three attempts; parked without speculative index/alias changes."
+ "note": "wave6/big5: C++ rewrite after 110_Scene02 layout; 990721+as991111a (short-loop signature A) with -fno-gcse (per-block lui of m_motionArray); 4355 -> 591.; wave091-C: native CScene10::Init and native division with divnop, score unchanged 497. Postincrement loop spelling and typed fixed-array accessor unchanged. Three attempts; parked without speculative index/alias changes. A native matrix/position phase: CMatrix default constructor and typed PotPosition pointer iteration improve497->486; outer leader induction/spills remain. Eight checks including reused baseline and final whole check; native virtual base neutral, raw iterator501, vector constructor507, native matrix methods497, matrix constructor491. Jump table remains nonmatching."
 }
