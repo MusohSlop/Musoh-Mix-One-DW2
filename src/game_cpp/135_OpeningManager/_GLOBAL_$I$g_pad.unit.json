@@ -5,17 +5,19 @@
   "--compiler-version",
   "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/135_OpeningManager/_GLOBAL_$I$g_pad.bindings.json",
  "functions": [
   "0x2e4198"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 1211,
- "blocker": "m2c mechanical draft compiled as C (mangled name as C identifier); needs C++ class recovery"
+ "state": "exact",
+ "score": 0
 }
