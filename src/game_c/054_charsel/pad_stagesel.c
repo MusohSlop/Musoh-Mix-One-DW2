@@ -6,70 +6,88 @@ enum {
     PAD_RIGHT = 0x0020,
     PAD_LEFT = 0x0080,
     PAD_CIRCLE = 0x2000,
-    STAGE_COUNT = 8
+    PAD_STAGE_CONFIRM = PAD_CIRCLE | PAD_START
+};
+
+enum {
+    STAGE_CONFIRMED = 0,
+    STAGE_SOFT_RESET = 2,
+    STAGE_SELECTING = 3
+};
+
+enum {
+    STAGE_COUNT = 8,
+    TRANSITION_FRAMES = 10,
+    STAGE_MOVE_LEFT = 1,
+    STAGE_MOVE_RIGHT = 2
 };
 
 typedef struct StageSelectWork {
-    char pad[0x2e70];
-    int timer, previous, current, direction;
+    unsigned char pad[0x2e70];
+    int transition_frames;
+    int previous_stage;
+    int current_stage;
+    int direction;
 } StageSelectWork;
 
 extern StageSelectWork *ssel_buff;
+/* init_stagesel fills these bytes from the saved stage progress. */
 extern unsigned char can_use_stage[STAGE_COUNT];
 extern void msSeOnMenu(unsigned int sound, unsigned char id);
 
-static __inline__ int ResetPressed(void)
+static __inline__ int SelectHeld(void)
 {
     return pad_data & PAD_SELECT;
 }
 
 int pad_stagesel(void)
 {
-    int result = 3, index, i;
+    int result = STAGE_SELECTING, index, attempt;
 
+    /* VBlank publishes held buttons in pad_data and new presses in pad_tr. */
     if (pad_data & PAD_START) {
-        if (ResetPressed()) {
-            result = 2;
-            goto reset_timer;
+        if (SelectHeld()) {
+            result = STAGE_SOFT_RESET;
+            goto clear_transition;
         }
     }
-    if (ssel_buff->timer > 0)
+    if (ssel_buff->transition_frames > 0)
         return result;
     if (pad_data & PAD_LEFT) {
         msSeOnMenu(0, 112);
-        ssel_buff->timer = 10;
-        ssel_buff->previous = ssel_buff->current;
-        ssel_buff->direction = 1;
-        index = ssel_buff->current;
-        for (i = 0; i < STAGE_COUNT; i++) {
+        ssel_buff->transition_frames = TRANSITION_FRAMES;
+        ssel_buff->previous_stage = ssel_buff->current_stage;
+        ssel_buff->direction = STAGE_MOVE_LEFT;
+        index = ssel_buff->current_stage;
+        for (attempt = 0; attempt < STAGE_COUNT; attempt++) {
             int candidate = index - 1;
 
             index = candidate < 0 ? STAGE_COUNT - 1 : candidate;
             if (can_use_stage[index]) {
-                ssel_buff->current = index;
+                ssel_buff->current_stage = index;
                 break;
             }
         }
     } else if (pad_data & PAD_RIGHT) {
         msSeOnMenu(0, 112);
-        ssel_buff->direction = 2;
-        ssel_buff->timer = 10;
-        ssel_buff->previous = ssel_buff->current;
-        index = ssel_buff->current;
-        for (i = 0; i < STAGE_COUNT; i++) {
+        ssel_buff->direction = STAGE_MOVE_RIGHT;
+        ssel_buff->transition_frames = TRANSITION_FRAMES;
+        ssel_buff->previous_stage = ssel_buff->current_stage;
+        index = ssel_buff->current_stage;
+        for (attempt = 0; attempt < STAGE_COUNT; attempt++) {
             int candidate = index + 1;
 
             index = candidate % STAGE_COUNT;
             if (can_use_stage[index]) {
-                ssel_buff->current = index;
+                ssel_buff->current_stage = index;
                 break;
             }
         }
-    } else if (pad_tr & (PAD_CIRCLE | PAD_START)) {
+    } else if (pad_tr & PAD_STAGE_CONFIRM) {
         msSeOnMenu(7, 112);
-        result = 0;
-reset_timer:
-        ssel_buff->timer = 0;
+        result = STAGE_CONFIRMED;
+clear_transition:
+        ssel_buff->transition_frames = 0;
     }
     return result;
 }
