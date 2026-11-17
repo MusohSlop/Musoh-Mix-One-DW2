@@ -31,6 +31,7 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     off = tx - (mx << 4);
     fy = mvx & 1;
     flags = mvxx & 1;
+    buf = _mbcont.e[_mbcont.cur].buf + n * 0x600;
     ay->dst = blk + (row + by) * 2;
     if (flags) {
         if (off + (h << fld) > 15) {
@@ -53,7 +54,6 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     }
     flagsc = sel * 4;
     mcidx = flagsc | fy * 2 | flags;
-    buf = _mbcont.e[_mbcont.cur].buf + n * 0x600;
     ay->stride = 16 << fld;
     ay->src0 = buf + off * 16;
     ay->src1 = buf + off * 16 + 0x300;

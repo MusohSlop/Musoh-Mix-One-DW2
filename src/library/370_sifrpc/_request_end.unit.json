@@ -17,6 +17,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 5,
- "blocker": "regalloc in the 0x8000000a case: original holds the client in a0 and func in v0, ours client v0 / func v1 (with -fno-gcse, u_int RpcRendPkt.client and void * serve: 96 -> 5)"
+ "score": 3,
+ "blocker": "Wave 091: callback local loaded through REQ_CLIENT(request) lowers 5 to 3. Remaining client allocation: original holds client in a0, candidate uses v1; callback now correctly uses v0. 8 iterations including baseline: local callback/argument, common client, inline helper, scoped callback and void argument reuse tested."
 }

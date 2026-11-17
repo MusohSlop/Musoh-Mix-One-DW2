@@ -112,19 +112,24 @@ typedef struct {
     sceSifClientData *client;       /* 0x1c */
     unsigned int sid;               /* 0x20 */
 } RpcBindPkt;
-typedef struct {
+/* Call packets occupy the same 64-byte slots as RpcPacket and are sent as 64-byte
+   command packets; retain both the typed payload and raw packet views. */
+typedef union {
+  struct {
     sceSifCmdHdr hdr;
     unsigned int rec_id;
-    void *pkt_addr;
+    unsigned int pkt_addr;
     unsigned int rpc_id;
-    sceSifClientData *client;       /* 0x1c */
+    unsigned int client;           /* 0x1c */
     unsigned int rpc_number;        /* 0x20 */
     unsigned int send_size;         /* 0x24 */
-    void *receive;                  /* 0x28 */
+    unsigned int receive;          /* 0x28 */
     unsigned int recv_size;         /* 0x2c */
     unsigned int rmode;             /* 0x30 */
-    sceSifServeData *server;        /* 0x34 */
-} RpcCallPkt;
+    unsigned int server;           /* 0x34 */
+  } call;
+  RpcPacket raw;
+} RpcCallPkt; /* Addresses in the transferred packet are unsigned RPC words. */
 
 typedef struct {
     int pid;                        /* 0x00 */

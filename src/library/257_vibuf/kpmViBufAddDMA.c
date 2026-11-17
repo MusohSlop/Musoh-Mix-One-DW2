@@ -31,7 +31,8 @@ int kpmViBufAddDMA(ViBuf *f)
 		isNewData = 1;
 	}
 	for (i = 0; i < n; i++) {
-		scTag2(f->tag + last, f->data + last * (VIBUF_ELM_SIZE / 16), (i == n - 1) ? 0 : 3, VIBUF_ELM_SIZE / 16);
+		int tagid = i == n - 1 ? 0 : 3;
+        scTag2(f->tag + last, f->data + last * (VIBUF_ELM_SIZE / 16), tagid, VIBUF_ELM_SIZE / 16);
 		last = (last + 1) % f->n;
 	}
 	f->dmaN += n;

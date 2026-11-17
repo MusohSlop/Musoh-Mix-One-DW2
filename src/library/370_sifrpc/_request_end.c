@@ -9,9 +9,9 @@ static void _request_end(RpcRendPkt *request, void *data)
     switch (request->cid) {
     case 0x8000000a:
         {
-            sceSifClientData *c = REQ_CLIENT(request);
-            if (c->func)
-                c->func(c->para);
+            sceSifEndFunc func = REQ_CLIENT(request)->func;
+            if (func)
+                func(REQ_CLIENT(request)->para);
         }
         break;
     case 0x80000009:

@@ -30,8 +30,9 @@ int _printf(const char *fmt, va_list ap)
                 case '0':
                     n = fmt[1] - '0';
                     if ((unsigned char)n < 10) {
-                        if ((unsigned int)(fmt[2] - '0') < 10) {
-                            n = n * 10 + (fmt[2] - '0');
+                        int digit = fmt[2] - '0';
+                        if ((unsigned int)digit < 10) {
+                            n = n * 10 + digit;
                             fmt += 2;
                             if (n > 31)
                                 n = 31;
@@ -80,7 +81,7 @@ int _printf(const char *fmt, va_list ap)
                         *--p = '0';
                     else {
                         while (v) {
-                            *--p = (v & 0xf) < 10 ? (v & 0xf) + '0' : (v & 0xf) + 'a' - 10;
+                            *--p = (v & 0xf) >= 10 ? (v & 0xf) + 'a' - 10 : (v & 0xf) + '0';
                             v >>= 4;
                         }
                     }

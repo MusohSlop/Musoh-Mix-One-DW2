@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 2,
  "blocker": "same as sceGsSetHalfOffset (sched2 priority of the halfoff sll vs dsll ofy<<4); profile matrix and permuter on the twin: no change",
- "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): same as sceGsSetHalfOffset (sched1 reg weight of the halfoff sll vs y<<4)."
+ "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): same as sceGsSetHalfOffset (sched1 reg weight of the halfoff sll vs y<<4).",
+ "wave091": "Twin screened via HalfOffset: signed y, add-then-shift, per-arm stores, int/unsigned-short halfoff, multiplication and 32-bit y input; best remains 2. No retained source change."
 }

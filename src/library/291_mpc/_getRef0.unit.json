@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 861,
- "blocker": "rewritten in orig statement order (inverted count tests give the cross-jumped then-blocks; fy/cfy locals); remaining: original spills 7 pseudos (row,mvy,blk,mcidx,idx,n,flagsc at 0..24(sp), frame 176) where ours spills 4 (frame 160), plus tx reassociation (orig adds by+bx first) and end-store order"
+ "score": 842,
+ "blocker": "rewritten in orig statement order (inverted count tests give the cross-jumped then-blocks; fy/cfy locals); remaining: original spills 7 pseudos (row,mvy,blk,mcidx,idx,n,flagsc at 0..24(sp), frame 176) where ours spills 4 (frame 160), plus tx reassociation (orig adds by+bx first) and end-store order",
+ "wave091": "Move luma buffer pointer calculation before destination/count setup:861 ->842. Early interpolation index889, combined896, coordinate regroup861, coordinate local895, early selector997, parameter chroma reuse861. Still missing original seven-spill frame."
 }

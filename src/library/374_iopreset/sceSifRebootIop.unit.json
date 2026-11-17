@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 29,
- "blocker": "length check matches as p + 11 - arg (combine 3->2 split into addiu -11/subu); remaining: first strlen test loads through the saved copy (cse canonical = longer-lived reg) and the copy loops allocate q to v1 instead of a0"
+ "blocker": "length check matches as p + 11 - arg (combine 3->2 split into addiu -11/subu); remaining: first strlen test loads through the saved copy (cse canonical = longer-lived reg) and the copy loops allocate q to v1 instead of a0",
+ "wave091": "Wave 091: local scan pointer 32, reused parameter as output pointer 40, for/split-increment copies 29, for scan 32, deferred prefix 85, for prefix 29. Retained baseline29."
 }

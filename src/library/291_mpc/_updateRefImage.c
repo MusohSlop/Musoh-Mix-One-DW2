@@ -6,13 +6,14 @@ extern int _frame_center_vertical_offset[3];
 
 int _updateRefImage(int flag)
 {
+    int picture_type = _picture_coding_type;
     _sceMpegSys *sys = _theSceMpeg->sys;
     _RefImage *ref = 0;
     _RefImage *tmp;
     int lim = (_picture_structure == 3) ? 2 : 4;
     int ret = 0;
 
-    if (_picture_coding_type == 3) {
+    if (picture_type == 3) {
         _curFrame = _zFrame;
         _curTop = _zTop;
         _curBot = _zBot;
@@ -53,11 +54,11 @@ int _updateRefImage(int flag)
         _curTop = _backTop;
         _curBot = _backBot;
         if (_picture_structure == 3) {
-            if (_picture_coding_type != 2 || _forwFrame->isValid == 1)
+            if (picture_type != 2 || _forwFrame->isValid == 1)
                 ret = 1;
         } else {
             tmp = (_picture_structure == 1) ? _backBot : _backTop;
-            if (_picture_coding_type != 2 || (flag && tmp->isValid == 1)
+            if (picture_type != 2 || (flag && tmp->isValid == 1)
                 || (_forwTop->isValid == 1 && _forwBot->isValid == 1))
                 ret = 1;
         }
