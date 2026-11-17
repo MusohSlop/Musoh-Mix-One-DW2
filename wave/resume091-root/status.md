@@ -30,3 +30,4 @@ matched:25c8a8 KPrintf1772B plain C, F native draft19->0 in seven fresh roottria
 tried:24f160 CalcPolyVert remains9 after six fresh roottrials: shared distance accumulator9,deferred end-distance21,scalar declaration order9,in-place distances34,shared endpoint scalar13,separate plane guards18. No new source retained; initial FP allocation remains.
 tried:20dfa0 GameLoop shared frame index remains45; prior four pointer/order probes also rejected, no source change.
 tried:2bce80 StageClear four fresh structural probes do not improve37: inline dispatch416,skip predicate103,explicit input-mode switch64,fade loop flag240. Retain F native draft; no forced allocation/padding and no header changes.
+retained:2ae780 DrawFireTorch11->4, explicit clip rows in original order; whole916B MISMATCH solely addiu-versus-ori on natural w cursor,owned32B .data MATCH. Eight fresh trials capped; no address-bit tricks or forcedregisters.
