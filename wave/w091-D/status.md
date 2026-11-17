@@ -114,3 +114,5 @@ calc_unit_matrix577→506 retained: scoped constants and direct to-vector restor
 - Unit-map follow-up: seventh check, existing split-copy only at final UV first vertex, regresses22→130 with spill-slot shifts/native sp store. Rejected. Retained22, one phase check unused.
 
 - `048_event` narrow follow-up: set_motion_evrob_obj unused f20/f21 saves remain unsupported; no fresh checks. `_SetEvScheduler`1351→1325: preserve normalized command0 angle through matrix identity and snapshot command1 dynamic angle before primitives/calls. Eight phase attempts incl2 generation/compile failures. Shared actor locals1336, typed-model fields neutral1325, delayed model-index arithmetic1349 (restores original512B frame), normalizer helper1925 rejected. Final extra actor-angle snapshot did not compile, no invalid source retained. Best whole MISMATCH5156/5180,205relocs,lit4(64)MATCH; switch rodata1024B/256relocs differs with code destinations. No shared/exact changes.
+
+- Preserved source-only `_SetEvScheduler-frame512-candidate.c`: valid1349 alternate computes model-id×7 after get_height2, restoring512B frame and model/actor allocation; accepted source remains lower-score1325.
