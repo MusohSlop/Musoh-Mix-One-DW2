@@ -1,14 +1,21 @@
 /* stage.c: draw_model2 */
 #include "020_stage.h"
 
-void draw_model2(void *packet, StageFreeObjects *objects, int index, StageMatrix world, float alpha)
+typedef struct DrawModelEnvironment {
+    StageQword head, unpack;
+    StageMatrix world, light, clip, color;
+    StageQword tail;
+} DrawModelEnvironment;
+
+void draw_model2(StageVif1Packet *packet, StageFreeObjects *objects, int index, StageMatrix world, float alpha)
 {
     StageRefList **slot = &objects->list[index];
     StageRefList *list = *slot;
-    float *env = sceVif1PkReserve(packet, 76);
+    DrawModelEnvironment *env = sceVif1PkReserve(packet, sizeof(DrawModelEnvironment) / sizeof(unsigned int));
     StageRefEntry *entry;
     int i, j, n, count;
-    unsigned int *ref, size;
+    StageQword *ref;
+    unsigned int qwc;
 
     init_env_packet(env, world, 0, 1);
     n = list->count;
@@ -17,12 +24,12 @@ void draw_model2(void *packet, StageFreeObjects *objects, int index, StageMatrix
         if (entry->flags & 0x30000000)
             continue;
         count = entry->flags & 0xff;
-        ref = entry->refs;
+        ref = (StageQword *)entry->refs;
         for (j = 0; j < count; j++) {
-            size = ref[0];
-            sceVif1PkRef(packet, ref + 4, size, 0, 0, 0);
-            ref = ref + size * 4 + 4;
+            qwc = ref->w[0];
+            sceVif1PkRef(packet, ref + 1, qwc, 0, 0, 0);
+            ref = ref + qwc + 1;
         }
     }
-    env[36] = alpha;
+    env->light[3][0] = alpha;
 }
