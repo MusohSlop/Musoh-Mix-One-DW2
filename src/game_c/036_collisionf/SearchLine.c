@@ -1,31 +1,36 @@
 #include "ee_macros.h"
 #include "036_collisionf.h"
 
-#define UPDATE_DIRECTION() do { ee_copy16(to,position); ee_vsub_xyzw(delta,to,from); sceVu0Normalize(direction,delta); } while(0)
+static __inline__ void normalize_segment(float *direction,const float *to,const float *from) {
+ CVec4 delta;
+ ee_vsub_xyzw(delta,to,from);
+ sceVu0Normalize(direction,delta);
+}
+#define UPDATE_DIRECTION() do { ee_copy16(to,position); normalize_segment(direction,to,from); } while(0)
 int SearchLine(float *position,float *normal,LineSelection *selection,const float *from,float *to,int part) {
- CVec4 delta,direction;
+ CVec4 direction;
  LineData *data=selection->data;
  int total=data->count;
  short first=selection->first,count=selection->count;
+ unsigned short available=selection->count;
  LineRecord *line;
  int last,index,i,result;
  if(selection->mode!=1){
   switch(part){
    case 0:count=selection->start;break;
    case 1:
-    if(selection->mode==2)count-=selection->start;
+    if(selection->mode==2)count=available-selection->start;
     else count=selection->end-selection->start;
     first+=selection->start;
     break;
-   case 2:first+=selection->end;count-=selection->end;break;
+   case 2:first+=selection->end;count=available-selection->end;break;
   }
  }
  if(first>0){first--;count++;}
  last=total-1;
  if(first+count<last)count++;
  line=data->lines+first;
- ee_vsub_xyzw(delta,to,from);
- sceVu0Normalize(direction,delta);
+ normalize_segment(direction,to,from);
  for(i=0,index=first;i<count;i++,index++,line++){
   result=CalcPolyVert(position,normal,from,to,direction,line->vertex[2],line,2,selection->closed==0);
   if(!result)continue;
