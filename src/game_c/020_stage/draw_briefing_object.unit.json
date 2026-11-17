@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x228c78"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 59,
- "blocker": "prologue scheduling/regalloc: original loads Briefing_objp late (after saves) with list in s0, world in s1, base=0 after PkReserve; ours hoists list load to entry"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x228c78"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 59,
+  "blocker": "prologue scheduling/regalloc: original loads Briefing_objp late (after saves) with list in s0, world in s1, base=0 after PkReserve; ours hoists list load to entry",
+  "note": "wave091/E: first pass slot/objects pointer forms59; deferred list load54 but not retained. Second pass: baseline59; inline reserve/init helper68, later base-zero initialization59, no-gcse107, separately advanced list-slot pointer63. Parked; all body after +0xa8 exact in baseline."
 }

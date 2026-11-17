@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-991111-01",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x225d10"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 429
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/018_stagechk/get_height2.bindings.json",
+  "functions": [
+    "0x225d10"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 92,
+  "note": "wave091-C: restore complete vector arrays, snapshot world/tile/cell coordinates across SDK calls, reuse world offsets and float intermediates, and flatten collision early return. Fixes draft triangle arithmetic; frame 272 bytes recovered. Grounded contiguous .lit4 12 bytes at 0x3ba0bc. Remaining FP/general registers and vertex-store ordering; eight attempts capped. | B resume: Native terrain-base pointer snapshot then byte advance restores the original saved-register load. Correct void SDK prototypes confirmed against exact libvu0 implementations; prototype correction alone neutral. Remaining FP allocation and vector-store scheduling. Fresh bounded phase: baseline, void prototypes96, pointer snapshot92."
 }
