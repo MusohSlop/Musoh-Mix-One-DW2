@@ -77,13 +77,17 @@ public:
 };
 }
 
+struct ClothNeighbors {
+    int left, right, previousRow, nextRow;
+};
+
 struct CClothData {
     char pad0[16];
     unsigned int count;         /* 0x10 */
     char pad14[0x24 - 0x14];
-    float width, height;        /* 0x24 */
+    float spacingX, spacingY;  /* 0x24 */
     unsigned char *flags;       /* 0x2c */
-    int (*links)[4];            /* 0x30 */
+    ClothNeighbors *links;      /* 0x30 */
     unsigned int Count() const { return count; }
 };
 class CBaseModelObj;
@@ -95,14 +99,24 @@ struct SEulerClothDefs {
     int collision;              /* 0x2c */
 };
 
+typedef float CollisionMatrix[4][4];
+struct SCollisionObjData;
+
 class CCollisionObject {
+    CollisionMatrix m_local[2];
+    CollisionMatrix m_localInverse[2];
+    CollisionMatrix m_world[2];
+    CollisionMatrix m_inverse[2];
+    CollisionMatrix m_target;
+    int m_frames, m_current;
+    const SCollisionObjData *m_data;    /* 0x248 */
+
 public:
-    char pad0[0x24c];
     virtual ~CCollisionObject();
-    virtual void Tick();
-    virtual void Unknown16();
-    virtual void Unknown24();
-    virtual void SetRadius(float);
+    virtual float GetScale(unsigned int axis) const;
+    virtual void CheckConsistencyInInitialState(CVector &position) = 0;
+    virtual bool CollideWithParticle(CVector &position, CVector &velocity, CVector &normal, float damping) = 0;
+    virtual void CorrectScale(float scale) = 0;
 };
 
 class CEulerInteraction {
@@ -115,8 +129,8 @@ class CEulerGlobalInteraction : public CEulerInteraction {
 public:
     float drag, damping;
     CVector wind, gravity;
-    CEulerGlobalInteraction(float d, float k, const CVector &g, const CVector &w)
-        : drag(d), damping(k), wind(w), gravity(g)
+    CEulerGlobalInteraction(const CVector &g, float d, float k, CVector w)
+        : drag(d - k), damping(k), wind(w), gravity(g)
     {
     }
     virtual ~CEulerGlobalInteraction();
@@ -158,36 +172,38 @@ CEulerClothObj::CEulerClothObj(const CClothData &cloth, const CBaseModelObj *par
     int collision = defs.collision;
     calcPerFrame = defs.calcPerFrame;
     if (collision) {
-        float radius = (data->width * data->width + data->height * data->height) * 0.5f;
+        float spacingX = data->spacingX;
+        float spacingY = data->spacingY;
+        float collisionScale = (spacingX * spacingX + spacingY * spacingY) * 0.5f;
         for (CCollisionObject **p = collisions.begin(); p != collisions.end(); p++)
-            (*p)->SetRadius(radius);
+            (*p)->CorrectScale(collisionScale);
     }
     ZeroClear__9CVector3N(&force);
     interactions.Append(new CEulerGlobalInteraction(
-        defs.drag - defs.damping, defs.damping, CVector(0.0f, defs.gravity * 980.0f, 0.0f, 0.0f),
+        CVector(0.0f, defs.gravity * 980.0f, 0.0f, 0.0f), defs.drag, defs.damping,
         CVector(0.0f, 0.0f, 0.0f, 0.0f)));
     for (unsigned int i = 0; i < data->Count(); i++) {
         if (data->flags[i] & 1)
             degree[i].freedom = 0;
         if (defs.stretch != 0.0f) {
-            CreateVertexConnection(i, data->links[i][0], defs.stretch);
-            CreateVertexConnection(i, data->links[i][1], defs.stretch);
+            CreateVertexConnection(i, data->links[i].left, defs.stretch);
+            CreateVertexConnection(i, data->links[i].right, defs.stretch);
         }
         if (defs.compress != 0.0f) {
-            CreateVertexConnection(i, data->links[i][2], defs.compress);
-            CreateVertexConnection(i, data->links[i][3], defs.compress);
+            CreateVertexConnection(i, data->links[i].previousRow, defs.compress);
+            CreateVertexConnection(i, data->links[i].nextRow, defs.compress);
         }
         if (((data->flags[i] >> 1) & 1) && defs.bending != 0.0f) {
-            CreateFixedNormalInteraction(i, data->links[i][0], data->links[i][1], data->links[i][2],
-                                         data->links[i][3], defs.bending);
-            CreateFixedNormalInteraction(i, data->links[i][2], data->links[i][3], data->links[i][1],
-                                         data->links[i][0], defs.bending);
+            CreateFixedNormalInteraction(i, data->links[i].left, data->links[i].right, data->links[i].previousRow,
+                                         data->links[i].nextRow, defs.bending);
+            CreateFixedNormalInteraction(i, data->links[i].previousRow, data->links[i].nextRow, data->links[i].right,
+                                         data->links[i].left, defs.bending);
         } else if (defs.bending != 0.0f) {
-            CreateBendingStress(i, data->links[i][0], data->links[i][1], defs.bending, defs.flat);
-            CreateBendingStress(i, data->links[i][2], data->links[i][3], defs.bending, defs.flat);
+            CreateBendingStress(i, data->links[i].left, data->links[i].right, defs.bending, defs.flat);
+            CreateBendingStress(i, data->links[i].previousRow, data->links[i].nextRow, defs.bending, defs.flat);
         }
         if (defs.shearing != 0.0f)
-            CreateShearingStress(i, data->links[i][0], data->links[i][1], data->links[i][2], data->links[i][3],
+            CreateShearingStress(i, data->links[i].left, data->links[i].right, data->links[i].previousRow, data->links[i].nextRow,
                                  defs.shearing);
     }
     scale = defs.scale;
