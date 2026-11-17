@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 105,
- "blocker": "scheduling/branch layout: type remap ternary, tail store order"
+ "score": 13,
+ "blocker": "Eleven a1/a2 register swaps in motion remap/table search; one height[2] store scheduled after frame/scale instead of before them. All other bytes match.",
+ "notes": "2026-11-17: eight trials. Corrected copy/store ordering, set key=21 then override when type!=20, preload moves/attacks locals, chain variant-to-motionIndex assignment, simplify direct vector copies and move frame/scale after them. Scores105\u2192155\u219297\u219287\u219273\u219230\u219213. Final loop-local index/separate height2 store21, rejected. Fresh check MISMATCH744/744 B, firstdiff0x12c."
 }

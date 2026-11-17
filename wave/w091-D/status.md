@@ -17,3 +17,5 @@ get_can_use_demo126→41: corrected an actual eligibility-count off-by-one from 
 Parked at eight trials each: pad_stagesel89 and SetDispHorse84 (sources unchanged). Explicit slot-loop gotos fix the latter's loop shape but swap s0/s1 and worsen the total; notes retain the evidence.
 
 CheckPadData144→4 retained: shared loop counters, separate pressure iterator and neutral-value locals restore all except one three-instruction setup order at0x88–0x90. Fresh check MISMATCH672/672 B. Eight trials; no macros or volatile added.
+
+init_motion_table105→13 retained: exact initialization prefix and corrected remap branch shape, simpler direct copies restore FP allocation. Remaining11 register swaps in search plus one height-store ordering. Fresh check MISMATCH744/744 B; eight trials done.
