@@ -11,9 +11,11 @@ extern struct {char prefix[0x1e1c];int unlocked,opening;}gstatus;
 extern void OCommandMsgSetPos(int,int,int,int,int),OCommandMsgSetPosMcps2(int,int,int,int,int,int);
 static __inline__ void Clone639(int frame,int source_id,int target_id,int first){
  struct Message639 *source=ocp->lists[source_id].head;
- struct Message639 *destination=&ocp->pool[first],*last;
+ struct Message639 *destination,*last;
  struct List639 *target=&ocp->lists[target_id];
- target->head=last=destination;target->active=1;
+ target->head=&ocp->pool[first];target->active=1;
+ destination=target->head;
+ last=destination;
  for(;source;source=source->next,destination=destination->next){
   struct Packet639 *base=ocp->packets[frame];
   struct Packet639 *from=&base[source->packet],*to=&base[destination->packet];
