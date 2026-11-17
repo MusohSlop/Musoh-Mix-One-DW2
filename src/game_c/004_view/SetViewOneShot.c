@@ -1,9 +1,9 @@
 #include "004_view.h"
 
-void SetViewOneShot(View *view, VuVector target, VuVector dir, float angle, float dist)
+void SetViewOneShot(View *view, VuVector target, VuVector dir, float angle, float height_offset)
 {
     VuVector v;
-    VuVector hit;
+    ViewVec hit;
     float a;
 
     a = dir[1] + angle;
@@ -19,7 +19,7 @@ void SetViewOneShot(View *view, VuVector target, VuVector dir, float angle, floa
     v[3] = 0.0f;
     sceVu0ScaleVector(v, v, -250.0f);
     ee_vadd_xyzw(&view->pos, target, v);
-    if (dist > 100.0f) {
+    if (height_offset > 100.0f) {
         {
         VuVector norm;
         int ground;
@@ -31,23 +31,23 @@ void SetViewOneShot(View *view, VuVector target, VuVector dir, float angle, floa
         }
         {
         VuVector norm;
-        if (ColliSetTransparent(view, target, view->pos.f, hit, norm, 1))
-            ee_copy16_split(&view->pos, hit);
+        if (ColliSetTransparent(view, target, view->pos.f, hit.f, norm, 1))
+            ee_copy16_split(&view->pos, &hit);
         }
     } else {
         VuVector norm;
-        if (ColliSetTransparent(view, target, view->pos.f, hit, norm, 1)) {
-            hit[1] -= ee_vu0_dist2d(hit, &view->pos);
-            ee_copy16(&view->pos, hit);
+        if (ColliSetTransparent(view, target, view->pos.f, hit.f, norm, 1)) {
+            hit.v.y -= ee_vu0_dist2d(&hit, &view->pos);
+            ee_copy16(&view->pos, &hit);
         } else {
             int ground = 1;
             int *groundp = &ground;
 
             view->pos.v.y = get_height2(view->pos.f, norm, &groundp, 1);
         }
-        view->pos.v.y += dist;
+        view->pos.v.y += height_offset;
         if (target[1] < view->pos.v.y)
-            view->pos.v.y = target[1] + dist;
+            view->pos.v.y = target[1] + height_offset;
     }
     ee_copy16(&view->at, target);
     view_atp2rt(view);
