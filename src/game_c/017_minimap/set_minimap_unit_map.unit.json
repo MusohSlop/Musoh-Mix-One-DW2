@@ -28,5 +28,6 @@
   "recover first UV position-x field and local ring radius452",
   "SetXY helper452 unchanged",
   "angle uses i+1 and increment in loop header106 retained; eight-attempt cap"
- ]
+ ],
+ "stage136": "Native VIF/GIF headers and Gouraud-texture records follow the matching init_gourtex3 and init_gourtex constructors. Each vertex spans 24 bytes, the fan has eight bytes of trailing padding, and the fan and strip records occupy 96 and 112 bytes. The player view spans 592 bytes and uses the native MiniFixed conversion output. Eight pinned builds retain identical relocated instructions at score 22 and 3156 bytes. The 48-byte literal pool matches. The first strip UV pointer still reloads from the stack."
 }

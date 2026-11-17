@@ -2,36 +2,73 @@
 /* minimap.c: set_minimap_unit_map - circular unit map: filled disc and ring (map texture
    coordinates) as 32-segment triangle fan and quad strip. */
 
-#define P16(p, o) (*(unsigned short *)((char *)(p) + (o)))
-#define P32(p, o) (*(unsigned int *)((char *)(p) + (o)))
-#define P64(p, o) (*(u64 *)((char *)(p) + (o)))
-typedef struct MiniIVector { int v[4]; } MiniIVector __attribute__((aligned(16)));
+typedef struct MiniMapVertex {
+    u64 rgbaq;
+    unsigned short u, v;
+    unsigned int uv_padding;
+    unsigned short x, y;
+    unsigned int z;
+} MiniMapVertex;
+
+typedef struct MiniMapPrimitive {
+    u64 tex0, prim;
+} MiniMapPrimitive;
+
+typedef struct MiniMapFan {
+    MiniMapPrimitive primitive;
+    MiniMapVertex vertex[3];
+    u64 padding;                 /* Round the GIF register list to a quadword. */
+} MiniMapFan;
+
+typedef struct MiniMapStrip {
+    MiniMapPrimitive primitive;
+    MiniMapVertex vertex[4];
+} MiniMapStrip;
+
+typedef struct MiniMapPacketHeader {
+    unsigned int vif[4];
+    u64 gif[2];
+} MiniMapPacketHeader;
+
+typedef struct MiniMapFanPacket {
+    MiniMapPacketHeader header;
+    MiniMapFan fan[32];
+} MiniMapFanPacket;
+
+typedef struct MiniMapStripPacket {
+    MiniMapPacketHeader header;
+    MiniMapStrip strip[32];
+} MiniMapStripPacket;
+
 typedef struct MiniPlayer {
-    unsigned char pad[160];
-    float position_x;             /* 0xa0 */
-    unsigned char gap[252];
-    float x, pad1a4, z;            /* 0x1a0 */
+    MiniUnit unit;
+    unsigned char pad1d[0xa0 - sizeof(MiniUnit)];
+    float world[4];               /* 0xa0 */
+    unsigned char padb0[0xf0];
+    float position[4];            /* 0x1a0 */
+    unsigned char pad1b0[0xa0];
 } MiniPlayer;
 
-#define MM_XYZ(o, src) \
-    sceVu0FTOI4Vector((MiniFixed *)&f, src); \
-    P16(q, (o)) = f.v[0]; \
-    P16(q, (o) + 2) = f.v[1]; \
-    P32(q, (o) + 4) = 0xffff;
-#define MM_UV(o, src, xfield) \
+#define MM_VERTEX(n) (((MiniMapVertex *)(q + sizeof(MiniMapPrimitive)))[n])
+#define MM_XYZ(n, src) \
+    sceVu0FTOI4Vector(&f, src); \
+    MM_VERTEX(n).x = f.v[0]; \
+    MM_VERTEX(n).y = f.v[1]; \
+    MM_VERTEX(n).z = 0xffff;
+#define MM_UV(n, src, xfield) \
     sceVu0ApplyMatrix(&w, &m, src); \
     w.v[0] = ((MiniPlayer *)player_buff.unit)->xfield * 1.975f / 1000.0f + 769.0f + w.v[0]; \
-    w.v[1] = ((MiniPlayer *)player_buff.unit)->z * 1.975f / 1000.0f + 1.0f + w.v[1]; \
-    sceVu0FTOI4Vector((MiniFixed *)&f, &w); \
-    P16(q, (o)) = f.v[0]; \
-    P16(q, (o) + 2) = f.v[1];
+    w.v[1] = ((MiniPlayer *)player_buff.unit)->position[2] * 1.975f / 1000.0f + 1.0f + w.v[1]; \
+    sceVu0FTOI4Vector(&f, &w); \
+    MM_VERTEX(n).u = f.v[0]; \
+    MM_VERTEX(n).v = f.v[1];
 #define MM_RGBAQ(c, q) \
     ((u64)(c)[0] | ((u64)(c)[1] << 8) | ((u64)(c)[2] << 16) | ((u64)(c)[3] << 24) | ((u64)*(unsigned int *)&(q) << 32))
 
 void set_minimap_unit_map(float *pos, float angle)
 {
     unsigned short c[4];
-    MiniIVector f;
+    MiniFixed f;
     MiniVector w;
     MiniVector v[4];
     MiniMatrix m;
@@ -59,7 +96,7 @@ void set_minimap_unit_map(float *pos, float angle)
         v[2].v[2] = z;
         v[2].v[3] = 1.0f;
     }
-    q = base + 32;
+    q = (unsigned char *)((MiniMapFanPacket *)base)->fan;
     for (i = 0; i < 32; i++) {
         ee_copy16(&v[1], &v[2]);
         ee_vu0_sincos((i + 1) * 6.2831855f / 32.0f, &s, &co);
@@ -67,10 +104,10 @@ void set_minimap_unit_map(float *pos, float angle)
         v[2].v[3] = 1.0f;
         v[2].v[0] = pos[0] + s * mini_map_data[mm_data.size][0] * 0.5f * 0.9f;
         v[2].v[1] = pos[1] + co * mini_map_data[mm_data.size][0] * 0.5f * 0.9f * 0.5f;
-        MM_XYZ(32, &v[0])
-        MM_XYZ(56, &v[1])
-        MM_XYZ(80, &v[2])
-        q += 0x60;
+        MM_XYZ(0, &v[0])
+        MM_XYZ(1, &v[1])
+        MM_XYZ(2, &v[2])
+        q += sizeof(MiniMapFan);
     }
 
     {
@@ -86,7 +123,7 @@ void set_minimap_unit_map(float *pos, float angle)
         v[2].v[2] = zero;
         v[2].v[3] = 1.0f;
     }
-    q = base + 32;
+    q = (unsigned char *)((MiniMapFanPacket *)base)->fan;
     for (i = 0; i < 32; i++) {
         ee_copy16(&v[1], &v[2]);
         ee_vu0_sincos((i + 1) * 6.2831855f / 32.0f, &s, &co);
@@ -95,17 +132,17 @@ void set_minimap_unit_map(float *pos, float angle)
         v[2].v[0] = s * 10.0f * 0.9f;
         v[2].v[1] = -co * 10.0f * 0.9f;
         /* The first fan UV uses the unit position; later UVs use the 0x1a0 coordinates. */
-        MM_UV(24, &v[0], position_x)
-        MM_UV(48, &v[1], x)
-        MM_UV(72, &v[2], x)
+        MM_UV(0, &v[0], world[0])
+        MM_UV(1, &v[1], position[0])
+        MM_UV(2, &v[2], position[0])
         c[0] = 128;
         c[1] = 128;
         c[2] = 128;
         c[3] = mm_data.alpha * 80 / 30;
-        P64(q, 16) = MM_RGBAQ(c, one);
-        P64(q, 40) = MM_RGBAQ(c, one);
-        P64(q, 64) = MM_RGBAQ(c, one);
-        q += 0x60;
+        MM_VERTEX(0).rgbaq = MM_RGBAQ(c, one);
+        MM_VERTEX(1).rgbaq = MM_RGBAQ(c, one);
+        MM_VERTEX(2).rgbaq = MM_RGBAQ(c, one);
+        q += sizeof(MiniMapFan);
     }
 
     /* ring: quad strip between 0.9 and 1.0 of the radius */
@@ -119,7 +156,7 @@ void set_minimap_unit_map(float *pos, float angle)
     v[1].v[1] = pos[1] + co * mini_map_data[mm_data.size][0] * 0.5f * 0.9f * 0.5f;
     v[3].v[0] = pos[0] + s * mini_map_data[mm_data.size][0] * 0.5f;
     v[3].v[1] = pos[1] + co * mini_map_data[mm_data.size][0] * 0.5f * 0.5f;
-    q = base4 + 32;
+    q = (unsigned char *)((MiniMapStripPacket *)base4)->strip;
     for (i = 0; i < 32; i++) {
         ee_copy16(&v[0], &v[1]);
         ee_copy16(&v[2], &v[3]);
@@ -135,11 +172,11 @@ void set_minimap_unit_map(float *pos, float angle)
             v[3].v[0] = pos[0] + s * radius * 0.5f;
             v[3].v[1] = pos[1] + co * radius * 0.5f * 0.5f;
         }
-        MM_XYZ(32, &v[0])
-        MM_XYZ(56, &v[1])
-        MM_XYZ(80, &v[2])
-        MM_XYZ(104, &v[3])
-        q += 0x70;
+        MM_XYZ(0, &v[0])
+        MM_XYZ(1, &v[1])
+        MM_XYZ(2, &v[2])
+        MM_XYZ(3, &v[3])
+        q += sizeof(MiniMapStrip);
     }
 
     ee_vu0_sincos(0.0f, &s, &co);
@@ -151,7 +188,7 @@ void set_minimap_unit_map(float *pos, float angle)
     v[3].v[2] = 0.0f;
     v[1].v[3] = 1.0f;
     v[3].v[3] = 1.0f;
-    q = base4 + 32;
+    q = (unsigned char *)((MiniMapStripPacket *)base4)->strip;
     for (i = 0; i < 32; i++) {
         ee_copy16(&v[0], &v[1]);
         ee_copy16(&v[2], &v[3]);
@@ -164,19 +201,19 @@ void set_minimap_unit_map(float *pos, float angle)
         v[3].v[1] = -co * 10.0f;
         v[1].v[0] = s * 10.0f * 0.9f;
         v[1].v[1] = -co * 10.0f * 0.9f;
-        MM_UV(24, &v[0], x)
-        MM_UV(48, &v[1], x)
-        MM_UV(72, &v[2], x)
-        MM_UV(96, &v[3], x)
+        MM_UV(0, &v[0], position[0])
+        MM_UV(1, &v[1], position[0])
+        MM_UV(2, &v[2], position[0])
+        MM_UV(3, &v[3], position[0])
         c[0] = 128;
         c[1] = 128;
         c[2] = 128;
         c[3] = mm_data.alpha * 80 / 30;
-        P64(q, 16) = MM_RGBAQ(c, one);
-        P64(q, 40) = MM_RGBAQ(c, one);
+        MM_VERTEX(0).rgbaq = MM_RGBAQ(c, one);
+        MM_VERTEX(1).rgbaq = MM_RGBAQ(c, one);
         c[3] = 0;
-        P64(q, 64) = MM_RGBAQ(c, one);
-        P64(q, 88) = MM_RGBAQ(c, one);
-        q += 0x70;
+        MM_VERTEX(2).rgbaq = MM_RGBAQ(c, one);
+        MM_VERTEX(3).rgbaq = MM_RGBAQ(c, one);
+        q += sizeof(MiniMapStrip);
     }
 }
