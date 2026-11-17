@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 66,
- "note": "Recover the four 3-byte member level rows and the six stat words followed by experience level. Apply ranking thresholds in the native sequence and read the base HP level before updating skill. Whole 388/388 B MISMATCH, 16 grounded relocations, no owned data."
+ "note": "The exact experience updater identifies six contiguous member grade words at maindata+0x3e10. The exact stage-clear initialization and gauge rendering establish consecutive previous and current combat-stat triplets. The exact member-label updater reads the first byte of each 3-byte row as a character-name index. Byte-neutral at score 66. Whole 388/388 B MISMATCH, 16 grounded relocations, no owned data. Ranking and base HP scheduling remain."
 }
