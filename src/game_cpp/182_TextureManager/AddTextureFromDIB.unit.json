@@ -19,8 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 758,
- "blocker": "1640/1624 bytes. DIB pixel loop register allocation, header store scheduling, and the palette loop still differ. The 61-byte diagnostic string matches.",
+ "score": 686,
+ "blocker": "1632/1624 bytes. Texture-header and TEX0 store scheduling, DIB pixel loop setup, and palette alpha scan and copying differ. The 61-byte diagnostic string matches.",
  "rtl_phase_resume": {
   "checks": 2,
   "scores": [
@@ -31,5 +31,6 @@
   "remaining": "Independent initial header stores, persistent size/header register roles and palette-loop layout; no new common type/ABI defect established. Owned61-byte diagnostic remains MATCH."
  },
  "wave119": "Compute the native header qword count and group the allocation with the palette. Initialize the first environment word separately and publish the image addresses after setting up the image tag. Score 777 to 763, whole 1608/1624-byte MISMATCH with 11 resolved relocations and 61 owned bytes MATCH.",
- "dib_channel_strides": "The exact CWinDib reader supplies tightly packed source rows. The 24- and 32-bit loops use separate blue and alpha output byte cursors, as in the original. Score 763 to 758, whole MISMATCH with 11 resolved relocations and 61 owned bytes MATCH."
+ "dib_channel_strides": "The exact CWinDib reader supplies tightly packed source rows. The 24- and 32-bit loops use separate blue and alpha output byte cursors, as in the original. Score 763 to 758, whole MISMATCH with 11 resolved relocations and 61 owned bytes MATCH.",
+ "native_texture_image_packets": "Seven pinned builds. The DIB-created 96-byte texture header embeds the 64-byte STexInfo at +16 and publishes typed image slots at +80/+84. Original +0x230/+0x254/+0x270 establishes the image start and the 16-byte stride to the palette, +0x294..0x2a0 writes the image tag and saves both pointers, and +0x3dc..0x3f4 reloads the palette packet and writes its two tag words. The constructor clears the actual header pointer before the bool Create call with relocation disabled. Score 758 to 686. Direct relocated MISMATCH, 11 resolved relocations and the owned 61-byte diagnostic string matching."
 }

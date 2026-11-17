@@ -1,9 +1,21 @@
+/* TextureManager.cpp: build a GS texture and image packets from a DIB. */
 typedef unsigned char Byte;
 typedef unsigned long U64;
 typedef unsigned int UI80 __attribute__((mode(TI)));
 struct RGBA{Byte b,g,r,a;};
 class CWinDib{public:int headerSize,width,height;short planes,bits;char headerRest[24];RGBA palette[256];Byte*pixels;int extra;CWinDib();~CWinDib();bool Read(const char*);};
-class CTexture{public:struct SRegEnv{char data[112];SRegEnv();};int a,b,c,flags;SRegEnv env[2];CTexture(){a=0;c=0;b=0;flags=0;}~CTexture();int Create(UI80 *,bool);};
+struct Header;
+class CTexture {
+public:
+ struct SRegEnv { char data[112]; SRegEnv(); };
+ Header *header;
+ int field4, field8;
+ unsigned flags;
+ SRegEnv env[2];
+ CTexture() { header = 0; field8 = 0; field4 = 0; flags = 0; }
+ ~CTexture();
+ bool Create(UI80 *, bool);
+};
 namespace CU { template<class T, int N> struct CPtrArray {
  T *items[N]; int count, pad[2];
  void Add(T *p) { items[count++] = p; }
@@ -15,9 +27,34 @@ class CTextureManager { public:
 };
 extern "C" void*memalign(unsigned,unsigned);
 void Trace(const char*,...);
-struct Header{short zero,hasPalette,format,zero2,width,height,imageSize,paletteSize;U64 env[8];unsigned image,palette;int pad[2];};
+struct STexInfo {
+ U64 tex1, addrTex1;
+ U64 tex0, addrTex0;
+ U64 mip1, addrMip1;
+ U64 mip2, addrMip2;
+};
+/* Each GIF image tag occupies the quadword before its payload. */
+struct ImagePacket {
+ U64 tag, regs;
+};
+struct Header {
+ short additionalMipCount, paletteCount, psm, palettePsm;
+ short width, height, imageSize, paletteSize;
+ STexInfo texture;
+ ImagePacket *image, *palette;
+ int pad[2];
+};
 static inline void CopyPalette(Byte*&dst,RGBA*&src){for(int i=7;i>=0;i--){RGBA*p=src++;dst[0]=p->r;dst[1]=p->g;dst[2]=p->b;dst[3]=p->a;dst+=4;}}
-static inline void SetEnv(U64*env,U64 tex0){env[1]=20;env[2]=tex0;env[3]=6;env[4]=0;env[5]=52;env[6]=0;env[7]=54;}
+static inline void SetEnv(STexInfo *texture, U64 tex0)
+{
+ texture->addrTex1 = 20;
+ texture->tex0 = tex0;
+ texture->addrTex0 = 6;
+ texture->mip1 = 0;
+ texture->addrMip1 = 52;
+ texture->mip2 = 0;
+ texture->addrMip2 = 54;
+}
 static inline void SetSize(Header*h,int width,int height){h->width=width;h->height=height;}
 static inline short TexBufWidth(int w){return w>64?w/64:1;}
 int CTextureManager::AddTextureFromDIB(const char*name){
@@ -34,22 +71,22 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  U64 buffer=((U64)tbw<<14)|0x4000000000000000UL;
  U64 mode=((U64)format<<20)|0x400000000UL;
  U64 tex0=(buffer|dimensions)|mode;
- h->env[0]=97;
- h->hasPalette=paletteQwords!=0;
+ h->texture.tex1=97;
+ h->paletteCount=paletteQwords!=0;
  SetSize(h,dib.width,dib.height);
  h->paletteSize=paletteQwords-1;
- h->zero=0;
- h->format=format;
- h->zero2=0;
+ h->additionalMipCount=0;
+ h->psm=format;
+ h->palettePsm=0;
  h->imageSize=textureQwords-1;
- SetEnv(h->env,tex0);
- U64 *image=(U64 *)(h+1);
- U64 *paletteImage=(U64 *)((Byte *)image+textureQwords*16);
- image[0]=((textureQwords-1)|0x8000)|0x800000000000000ULL;
- h->palette=(unsigned)paletteImage;
- h->image=(unsigned)image;
- image[1]=0;
- Byte*dst=(Byte*)(image+2),*src=dib.pixels;int count=dib.width*dib.height;
+ SetEnv(&h->texture,tex0);
+ ImagePacket *image = reinterpret_cast<ImagePacket *>(h + 1);
+ ImagePacket *paletteImage = image + textureQwords;
+ image->tag = ((textureQwords - 1) | 0x8000) | 0x800000000000000ULL;
+ h->palette = paletteImage;
+ h->image = image;
+ image->regs = 0;
+ Byte*dst=(Byte*)(image+1),*src=dib.pixels;int count=dib.width*dib.height;
  switch(dib.bits){
  case 8:
   for(int i=count-1;i!=-1;i--) *dst++=*src++;
@@ -81,10 +118,15 @@ int CTextureManager::AddTextureFromDIB(const char*name){
   }
   break;}
  }
- if(paletteQwords){U64*pal=(U64*)h->palette;pal[0]=((paletteQwords-1)|0x8000)|0x800000000000000ULL;pal[1]=0;int i;RGBA*p=dib.palette;
+ if(paletteQwords){
+  ImagePacket *pal = h->palette;
+  pal->tag = ((paletteQwords - 1) | 0x8000) | 0x800000000000000ULL;
+  pal->regs = 0;
+  int i;
+  RGBA *p = dib.palette;
   for(i=0;i<256;i++,p++)if(p->a)break;
   if(i>=256){p=dib.palette;for(i=255;i>=0;i--,p++)p->a=128;}
-  dst=(Byte*)(pal+2);p=dib.palette;
+  dst=(Byte*)(pal+1);p=dib.palette;
   for(i=0;i<8;i++){{for(int j=7;j>=0;j--){RGBA*q=p++;dst[0]=q->r;dst[1]=q->g;dst[2]=q->b;dst[3]=q->a;dst+=4;}}dst+=32;{for(int j=7;j>=0;j--){RGBA*q=p++;dst[0]=q->r;dst[1]=q->g;dst[2]=q->b;dst[3]=q->a;dst+=4;}}dst-=64;{for(int j=7;j>=0;j--){RGBA*q=p++;dst[0]=q->r;dst[1]=q->g;dst[2]=q->b;dst[3]=q->a;dst+=4;}}dst+=32;{for(int j=7;j>=0;j--){RGBA*q=p++;dst[0]=q->r;dst[1]=q->g;dst[2]=q->b;dst[3]=q->a;dst+=4;}}}
  }
  files.Add((UI80 *)h);
