@@ -4,14 +4,16 @@
 #define BUF (*(int *)0x70003ffc)
 #define FRAMES(f) ((float)(f)->motion_set->frames)
 
+typedef float SmeVector[4] __attribute__((aligned(16)));
+
 /* Bones of the mounted horse's model (0x90 bytes, double-buffered matrices). */
 typedef struct SmeBone {
     unsigned char pad0[0x80];
-    float *matrix[2];
+    SmeVector *matrix[2];
     unsigned char pad88[8];
 } SmeBone;
 
-extern float gShootPosition[];
+extern SmeVector gShootPosition[2];
 extern int use_player_bow(void);
 extern void sceVu0ApplyMatrix(float *out, float (*m)[4], float *in);
 struct Vector;
@@ -26,8 +28,6 @@ extern int fptosi(float);
 extern int rand(void);
 extern void msSeOn3D(unsigned int channel, unsigned int id, unsigned char pitch, float *position);
 extern void SetCharaVoice(unsigned char *unit, int voice);
-
-typedef float SmeVector[4] __attribute__((aligned(16)));
 
 void set_motion_effect(FrameUnit *u)
 {
@@ -50,10 +50,10 @@ void set_motion_effect(FrameUnit *u)
         ee_vu0_rotzyx_trans(m, &f->view_count, &f->x);
         if (!u->bytes[23]) {
             use_player_bow();
-            sceVu0ApplyMatrix(arrow, m, gShootPosition);
+            sceVu0ApplyMatrix(arrow, m, gShootPosition[0]);
             p = arrow;
         } else if (f->active) {
-            sceVu0ApplyMatrix(arrow, m, &gShootPosition[4]);
+            sceVu0ApplyMatrix(arrow, m, gShootPosition[1]);
             p = arrow;
         } else {
             p = arrow;
@@ -89,12 +89,12 @@ void set_motion_effect(FrameUnit *u)
 
         size = ride->depth < 128.0f ? 48 : 96;
         bones = (SmeBone *)ride->horse;
-        p = bones[9].matrix[BUF ^ 1] + 12;
+        p = bones[9].matrix[BUF ^ 1][3];
         pos[0][0] = p[0];
         pos[0][1] = p[1];
         pos[0][2] = p[2];
         pos[0][3] = 1.0f;
-        p = bones[8].matrix[BUF ^ 1] + 12;
+        p = bones[8].matrix[BUF ^ 1][3];
         pos[1][0] = p[0];
         pos[1][1] = p[1];
         pos[1][2] = p[2];
@@ -177,7 +177,7 @@ void set_motion_effect(FrameUnit *u)
             bone = -1;
         if (bone != -1) {
             size = ride->depth < 128.0f ? 48 : 96;
-            p = ((SmeBone *)ride->horse)[bone].matrix[BUF ^ 1] + 12;
+            p = ((SmeBone *)ride->horse)[bone].matrix[BUF ^ 1][3];
             pos[0][0] = p[0];
             pos[0][1] = p[1];
             pos[0][2] = p[2];
