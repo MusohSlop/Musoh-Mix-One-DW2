@@ -1,29 +1,52 @@
+enum {
+    OPENING_EDIT_GROUPS = 10,
+    OPENING_GROUPS = 11,
+    OPENING_SLOTS = 24,
+    OPENING_PORTRAITS = 28,
+    RESTRICTED_GROUP = 8,
+    RESTRICTED_SLOT = 18
+};
+
+typedef struct OpeningCast {
+    int restricted;
+    int other[2];
+} OpeningCast;
+
 typedef struct OptionOpening {
-    unsigned char prefix[0x38ea8];
-    unsigned int group;
-    int pad38eac;
+    unsigned char prefix[0x38ea4];
+    unsigned int mode, group;
+    int previous_group;
     unsigned int position;
-    int character;
+    int character, previous_character;
+    int group_text, character_text;
 } OptionOpening;
 
 typedef struct OpeningStatus {
     unsigned char prefix[0x1e34];
-    int edit[24];
+    union {
+        int edit[OPENING_SLOTS];
+        struct {
+            int before[RESTRICTED_SLOT];
+            OpeningCast cast;
+            int after[OPENING_SLOTS - RESTRICTED_SLOT - 3];
+        } groups;
+    } roster;
     unsigned char rest[0x10c];
 } OpeningStatus;
 
 extern OptionOpening *ocp;
 extern OpeningStatus gstatus;
-extern int oe_scsel_max[12], oe_extinpmap[28], oped_char2modelno[28];
+extern int oe_scsel_max[OPENING_GROUPS + 1];
+extern int oe_extinpmap[OPENING_PORTRAITS], oped_char2modelno[OPENING_PORTRAITS];
 
 static __inline__ int FindCharacter(int model)
 {
     int i;
 
-    for (i = 0; i < 28; i++)
+    for (i = 0; i < OPENING_PORTRAITS; i++)
         if (model == oped_char2modelno[i])
             break;
-    if (i == 28)
+    if (i == OPENING_PORTRAITS)
         i = 0;
     return i;
 }
@@ -37,10 +60,10 @@ static __inline__ void SwapDuplicate(int model, int start, int end)
         i = start;
         if (i < end) {
             OpeningStatus *status = &gstatus;
-            entry = &status->edit[i];
+            entry = &status->roster.edit[i];
             do {
-                if (model == status->edit[i]) {
-                    *entry = status->edit[ocp->position];
+                if (model == status->roster.edit[i]) {
+                    *entry = status->roster.edit[ocp->position];
                     break;
                 }
                 i++;
@@ -59,37 +82,39 @@ int OptionOpEdKaoChg(void)
 {
     int start, end, model, i;
 
-    if (ocp->group >= 10)
+    if (ocp->group >= OPENING_EDIT_GROUPS)
         return 0;
-    if (ocp->position == 18 && !oe_extinpmap[ocp->character])
+    if (ocp->position == RESTRICTED_SLOT && !oe_extinpmap[ocp->character])
         return 0;
 
     start = oe_scsel_max[ocp->group];
     end = oe_scsel_max[ocp->group + 1];
     model = oped_char2modelno[ocp->character];
     SwapDuplicate(model, start, end);
-    gstatus.edit[ocp->position] = model;
+    gstatus.roster.edit[ocp->position] = model;
 
-    if (ocp->group == 8 && !IsSelectable(FindCharacter(gstatus.edit[18]))) {
-        for (i = 0; i < 28; i++) {
+    if (ocp->group == RESTRICTED_GROUP &&
+        !IsSelectable(FindCharacter(gstatus.roster.groups.cast.restricted))) {
+        for (i = 0; i < OPENING_PORTRAITS; i++) {
             if (oe_extinpmap[i] == 1 &&
-                i != FindCharacter(gstatus.edit[19]) && i != FindCharacter(gstatus.edit[20])) {
-                gstatus.edit[18] = oped_char2modelno[i];
+                i != FindCharacter(gstatus.roster.groups.cast.other[0]) &&
+                i != FindCharacter(gstatus.roster.groups.cast.other[1])) {
+                gstatus.roster.groups.cast.restricted = oped_char2modelno[i];
                 break;
             }
         }
     }
 
     ocp->position++;
-    for (i = 0; i < 11; i++)
+    for (i = 0; i < OPENING_GROUPS; i++)
         if (ocp->position < (unsigned int)oe_scsel_max[i + 1])
             break;
-    ocp->group = i % 11;
-    if (ocp->group >= 10) {
-        ocp->position = 24;
-        ocp->character = 28;
+    ocp->group = i % OPENING_GROUPS;
+    if (ocp->group >= OPENING_EDIT_GROUPS) {
+        ocp->position = OPENING_SLOTS;
+        ocp->character = OPENING_PORTRAITS;
     } else {
-        ocp->character = FindCharacter(gstatus.edit[ocp->position]);
+        ocp->character = FindCharacter(gstatus.roster.edit[ocp->position]);
     }
     return 1;
 }
