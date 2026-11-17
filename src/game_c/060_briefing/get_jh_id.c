@@ -24,8 +24,10 @@ void get_jh_id(int side, int dir)
     int n = 0;
     int group;
 
-    if (dir == 0)
-        brbuf->leader[side] = -1;
+    if (dir != 0)
+        goto next;
+    brbuf->leader[side] = -1;
+    do {
 next:
         n++;
         if (dir >= 0) {
@@ -39,12 +41,10 @@ next:
         if (side != 1) {
             group = (&maindata.general[0][0] + brbuf->leader[side] + side * 12)->group;
             if ((&group_info[0][0] + group + side * 255)->def->alive == 0 && maindata.debug >= 251)
-                goto again;
+                continue;
         }
         if (check_on_game(side, brbuf->leader[side]) == 5)
             return;
-again:
-        if (n < 12)
-            goto next;
+    } while (n < 12);
     brbuf->leader[side] = -1;
 }
