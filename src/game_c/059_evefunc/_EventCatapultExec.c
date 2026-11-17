@@ -7,7 +7,7 @@ void _EventCatapultExec(void)
     sceVu0FVECTOR zero;
     sceVu0FMATRIX m;
     struct Catapult *c;
-    Gobj *arm, *bucket, *stone;
+    Gobj *arm, *bucket, *stone, *base;
     int i, n, d;
     float a, b;
 
@@ -16,45 +16,63 @@ void _EventCatapultExec(void)
             continue;
         }
         n = c->count++;
+        base = c->base;
         arm = c->arm;
         bucket = c->bucket;
         stone = c->stone;
         if (n < 31) {
             a = (float)(n * n) * 2.0f;
             b = 15.0f;
-            arm->rotation[2] = ee_div_s(ee_div_s(a, b) * 3.1415927410125732f, 180.0f);
+            goto arm_angle_ready;
         } else if (n > 32) {
             if (n < 73) {
-            d = 72 - n;
-            a = (float)(d * d) * 3.0f;
-            b = 40.0f;
-            arm->rotation[2] = ee_div_s(ee_div_s(a, b) * 3.1415927410125732f, 180.0f);
+                d = 72 - n;
+                a = (float)(d * d) * 3.0f;
+                b = 40.0f;
+                goto arm_angle_ready;
             }
         }
+        goto arm_angle_done;
+arm_angle_ready:
+        arm->rotation[2] = (a / b) * 3.1415927410125732f / 180.0f;
+arm_angle_done:
         arm->rotation[2] = eve_normalize_angle(arm->rotation[2]);
         if (n < 21) {
             bucket->rotation[2] = 0.0f;
         } else if (n < 36) {
             d = n - 20;
-            bucket->rotation[2] = ee_div_s(ee_div_s((float)(d * d) * 2.0f, 3.0f) * 3.1415927410125732f, 180.0f);
+            bucket->rotation[2] = (((float)(d * d) * 2.0f / 3.0f) * 3.1415927410125732f / 180.0f);
             if (n == 31) {
                 c->launched = 1;
             }
         } else if (n > 65) {
             if (n < 96) {
             d = n - 65;
-            bucket->rotation[2] = ee_div_s((150.0f - ee_div_s((float)(d * d), 6.0f)) * 3.1415927410125732f, 180.0f);
+            bucket->rotation[2] = ((150.0f - ((float)(d * d) / 6.0f)) * 3.1415927410125732f / 180.0f);
             }
         }
-        bucket->rotation[2] = eve_wrap_angle(bucket->rotation[2]);
+        {
+            float angle = bucket->rotation[2];
+            float result;
+            if (angle > 3.1415927410125732f)
+                result = angle - 6.2831854820251465f;
+            else {
+                result = angle;
+                if (result <= -3.1415927410125732f)
+                    result += 6.2831854820251465f;
+            }
+            bucket->rotation[2] = result;
+        }
         v[0] = 0.0f;
         v[1] = -372.0f;
         v[2] = 0.0f;
+        v[3] = 1.0f;
         ee_vu0_rotzyx_trans(arm->matrix, arm->rotation, v);
-        sceVu0MulMatrix(arm->matrix, c->base->matrix, arm->matrix);
+        sceVu0MulMatrix(arm->matrix, base->matrix, arm->matrix);
         v[0] = -376.5f;
         v[1] = 184.5f;
         v[2] = 0.0f;
+        v[3] = 1.0f;
         ee_vu0_rotzyx_trans(bucket->matrix, bucket->rotation, v);
         sceVu0MulMatrix(bucket->matrix, arm->matrix, bucket->matrix);
         if (c->timer) {
@@ -69,6 +87,7 @@ void _EventCatapultExec(void)
             v[0] = 0.0f;
             v[1] = 100.0f;
             v[2] = 0.0f;
+            v[3] = 1.0f;
             zero[0] = 0.0f;
             zero[1] = 0.0f;
             zero[2] = 0.0f;
