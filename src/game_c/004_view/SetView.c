@@ -47,7 +47,7 @@ void SetView(void)
     VuMatrix m1;
     VuMatrix m2;
     float w, h, rx, ry, zero, y, proj, clip_height;
-    float *position, *forward;
+    float *position;
     float (*world)[4], (*inverse)[4], (*camera)[4];
 
     w = 320.0f;
@@ -64,15 +64,17 @@ void SetView(void)
     ee_vu0_rot_matrix_z(m2, m2, view->rot.v.z);
     ee_vu0_rot_matrix_x(m2, m2, rx);
     ee_vu0_rot_matrix_y(m2, m2, ry);
-    forward = view->zd.f;
-    sceVu0ApplyMatrix(forward, m1, zd);
+    sceVu0ApplyMatrix(view->zd.f, m1, zd);
     position = view->pos.f;
     sceVu0ApplyMatrix(view->up.f, m2, yd);
     world = GsWVMATRIX;
     inverse = GsVWMATRIX;
     ee_unit_matrix(world);
-    set_right_axis(world, view->up.f, forward);
-    ee_copy16(world[2], forward);
+    {
+        float *const forward_axis = view->zd.f;
+        set_right_axis(world, view->up.f, forward_axis);
+        ee_copy16(world[2], forward_axis);
+    }
     ee_copy16(world[1], &view->up);
     zero = 0.0f;
     sceVu0TransMatrix(inverse, world, position);
