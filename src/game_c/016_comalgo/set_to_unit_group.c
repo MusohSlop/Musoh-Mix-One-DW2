@@ -78,9 +78,13 @@ extern void set_unit_kind(SgUnit *, int), sceVu0ApplyMatrix(SgVec *, SgMat *, Sg
 #define SG_PI 3.1415927f
 static __inline__ float sg_wrap(float a)
 {
-    if (a > SG_PI) a -= 2.0f * SG_PI;
-    else if (a <= -SG_PI) a += 2.0f * SG_PI;
-    return a;
+    float result;
+    if (a > SG_PI) result = a - 2.0f * SG_PI;
+    else {
+        result = a;
+        if (result <= -SG_PI) result += 2.0f * SG_PI;
+    }
+    return result;
 }
 
 void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
@@ -169,8 +173,11 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     lead->a38 = 640;
     lead->a3a = 640;
     ee_unit_matrix(&m);
-    ee_vu0_rot_matrix_y(&m, &m, lead->desiredHeading);
-    lead->heading = lead->desiredHeading;
+    {
+        float heading = lead->desiredHeading;
+        ee_vu0_rot_matrix_y(&m, &m, heading);
+        lead->heading = heading;
+    }
     init_motion_table(lead->motion, lead->a28);
     InitItemResult(lead);
     set_unit_kind(lead, us->def->kind);
@@ -188,12 +195,12 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
             z = us->unit[us->leader].wz + v.v[2];
             u->ww = 1.0f;
             u->dst[1] = z;
-            if (g->def->type != 4 && !place) {
-                u->wx = g->x;
-                u->wz = g->z;
-            } else {
+            if (g->def->type == 4 || place) {
                 u->wx = x;
                 u->wz = z;
+            } else {
+                u->wx = g->x;
+                u->wz = g->z;
             }
             u->cell[0] = g->from[0];
             u->cell[1] = g->from[1];

@@ -16,6 +16,17 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1170,
- "note": "wave6/big7b first draft; big7f rewrite: GIF tag bitfields (MiniEnv), counted sprite loops with blk = packet + j*0x60 (biv elimination gives the signed slt), colour set in both if-arms (cross-jumped stores, CSE loses r/g/b), int FTOI4 output, running pointers for map_u_buff/group/unit/focus. Remaining: register allocation (s-reg swaps), loop-invariant hoisting in the env loop (original hoists only the VIF words), mm_data.xy outer loop not strength-reduced, focus side loop reversed in ours, compass loop shape, 512.0 reuse."
+ "score": 1139,
+ "note": "wave6/big7b first draft; big7f rewrite: GIF tag bitfields (MiniEnv), counted sprite loops with blk = packet + j*0x60 (biv elimination gives the signed slt), colour set in both if-arms (cross-jumped stores, CSE loses r/g/b), int FTOI4 output, running pointers for map_u_buff/group/unit/focus. Remaining: register allocation (s-reg swaps), loop-invariant hoisting in the env loop (original hoists only the VIF words), mm_data.xy outer loop not strength-reduced, focus side loop reversed in ours, compass loop shape, 512.0 reuse.",
+ "blocker": "Environment-tag constants hoisted differently, saved-register allocation, first clear loop direction, focus/compass loop shape; retained direct coordinate indexing and consistent nesting counters recover some loop control.",
+ "attempts_2026_11_17": [
+  "baseline1170",
+  "direct indexed coordinate clear1146",
+  "continuous float cursor1305",
+  "independent indexed tag clear1150",
+  "shared outer/inner counters by nesting1139 retained",
+  "inline environment tag helper1139 unchanged",
+  "no-rerun-loop-opt2164",
+  "scoped coordinate pointer1163; eight-attempt cap"
+ ]
 }
