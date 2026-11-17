@@ -9,7 +9,7 @@ typedef struct StgTitleSprite {
 
 typedef struct StgTitlePacket {
     unsigned int vif[4];
-    StgTitleSprite sprite[3];
+    StgTitleSprite background, font[2];
 } StgTitlePacket;
 
 extern StgTitlePacket StgTL_Pkt[2];
@@ -28,7 +28,8 @@ typedef struct StgTextureBuffer {
 } StgTextureBuffer;
 
 extern StgTextureBuffer game_gulTexData[50];
-extern int g_bSoftReset;
+/* CheckPadData sets this flag from the VBlank callback. */
+extern volatile int g_bSoftReset;
 extern void change_gulbufdata(int);
 extern void STGTL_ReadData(int);
 extern void STGTL_MoveDraw(int);
@@ -41,6 +42,13 @@ extern void kSndWrapFlush(int);
 extern void msSeOn(unsigned int, unsigned int, unsigned char, unsigned char, unsigned char);
 extern void msSeAllOff(void);
 
+enum {
+    PAD_START = 0x0008,
+    PAD_CROSS = 0x4000,
+    TITLE_FEEDBACK_WARMUP = 6,
+    TITLE_FRAME_LIMIT = 352
+};
+
 int STGTL_Main(int stage)
 {
     int i, j, frame;
@@ -51,13 +59,14 @@ int STGTL_Main(int stage)
     i = 0;
     do {
         StgTitlePacket *packet = &StgTL_Pkt[i];
-        StgTitleSprite *sprite = packet->sprite;
+        StgTitleSprite *background, *sprite;
         int next = i + 1;
 
         GSPRM_InitVif1Code(packet->vif, sizeof(*packet) / sizeof(packet->vif) - 1);
-        GSPRM_InitSprtPacket(&sprite->gs, STGTL_BgTex0, &StgTLBgTexInfo, 1);
-        sprite->gs.env.alpha.data = 0x8000000048ULL;
-        sprite++;
+        background = &packet->background;
+        sprite = packet->font;
+        GSPRM_InitSprtPacket(&background->gs, STGTL_BgTex0, &StgTLBgTexInfo, 1);
+        background->gs.env.alpha.data = 0x8000000048ULL;
         for (j = 0; j < 2; j++, sprite++) {
             GSPRM_InitSprtPacket(&sprite->gs, STGTL_FontTex0[j], &StgTLFontTexInfo[j], 65535);
             sprite->gs.env.alpha.data = 0x8000000048ULL;
@@ -67,7 +76,7 @@ int STGTL_Main(int stage)
     InitFeedBack(game_gulTexData[3].address >> 11);
     wait_vsync();
     SetClearColor(0, 0, 0);
-    for (i = 0; i < 6; i++) {
+    for (i = 0; i < TITLE_FEEDBACK_WARMUP; i++) {
         SetFeedBack(0, 0);
         wait_vsync();
     }
@@ -78,7 +87,7 @@ int STGTL_Main(int stage)
         kSndWrapFlush(0);
         if (g_bSoftReset)
             break;
-        if ((pad_tr & 0x4008) || frame >= 352) {
+        if ((pad_tr & (PAD_START | PAD_CROSS)) || frame >= TITLE_FRAME_LIMIT) {
             result = 1;
             break;
         }
