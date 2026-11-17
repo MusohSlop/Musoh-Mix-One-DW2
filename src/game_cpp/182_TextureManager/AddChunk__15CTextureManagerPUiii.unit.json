@@ -18,7 +18,7 @@
   "0x2f9ab8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 89,
- "blocker": "param registers s1/s2 swapped; m_nEnv load and cur-texture stores scheduled differently"
+ "state": "exact",
+ "score": 0,
+ "note": "wave091 A: capture environment address before packet stores, direct resident-texture skip, cache texture before chunk; whole check.py MATCH with original profile."
 }
