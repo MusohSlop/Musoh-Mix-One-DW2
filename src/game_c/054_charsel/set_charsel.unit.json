@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 591,
+ "score": 579,
  "blocker": "w091-D: INVALID605 was an unbound external label D_003bc1c8. Original bytes are VS\\0; recovered literal and owned .sdata binding, valid score591 (not an exact gain). Eight trials: baseline invalid605/valid591; shared main counters/target and explicit model/object iterators653; no-expensive954; model/object iterators632; explicit table iterators/container access no-strength651; default622; literal baseline no-alias1100; literal baseline default591. Retain original loop source. Remaining original ascending placement/visibility loops, two object/model GIVs, FP/GPR allocation.",
- "note": " A ABI audit: exact E120 g_set_font_moji returns int and accepts const text; corrected owner-local declaration, neutral score. Whole checker remains valid MISMATCH; no exact gain."
+ "note": "Use the six 80-byte side-selection Gouraud packets initialized by init_charsel and their RGBAQ vertex fields. Apply the callee-verified SetDispModelWeapon pointer return and cs_set_rgb0 packet input. Whole code remains a valid mismatch and all owned literal data matches."
 }
