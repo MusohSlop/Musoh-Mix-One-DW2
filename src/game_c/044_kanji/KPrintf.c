@@ -47,7 +47,7 @@ void KPrintf(unsigned char *out,const signed char *format,...){
  unsigned char *text;
  va_list args;
  signed char ch,code;
- int width,precision,left,limited,longarg;
+ int width,precision,left,limited,longarg,value;
  va_start(args,format);
  padding[0]=-127;padding[1]=0x40;padding[2]=0;
  while((ch=*format++)){
@@ -62,26 +62,26 @@ void KPrintf(unsigned char *out,const signed char *format,...){
    ch=*format++;
    if(ch=='.'){precision=Number(&format)*2;limited=1;ch=*format++;}
    code=ToUpper(ch);
-   if(code=='L'){unsigned char next=*format;longarg=1;ch=*format++;code=ToUpper(next);}
+   if(code=='L'){const signed char *p=format;unsigned char next=*p;longarg=1;ch=*p++;format=p;code=ToUpper(next);}
    switch(code){
     case 0:return;
     case 'D':
      if(longarg){
-      int value=va_arg(args,long long);
+      value=va_arg(args,long long);
       if(value<0){value=-value;*(signed char *)text++=-127;*text++=0x7c;width-=2;}
       width-=Decimal(&text,value);
      }else{
-      int value=va_arg(args,int);
+      value=va_arg(args,int);
       if(value<0){value=-value;*(signed char *)text++=-127;*text++=0x7c;width-=2;}
       width-=Decimal(&text,value);
      }
      goto number_done;
     case 'U':
-     if(longarg){int value=va_arg(args,long long);width-=Decimal(&text,value);}
+     if(longarg){value=va_arg(args,long long);width-=Decimal(&text,value);}
      else width-=Decimal(&text,va_arg(args,int));
      goto number_done;
     case 'X':
-     if(longarg){int value=va_arg(args,long long);width-=Hex(&text,value);}
+     if(longarg){value=va_arg(args,long long);width-=Hex(&text,value);}
      else width-=Hex(&text,va_arg(args,int));
      goto number_done;
     case 'S':text=va_arg(args,unsigned char *);width-=KPutsStrLen(text)*2;goto text_done;

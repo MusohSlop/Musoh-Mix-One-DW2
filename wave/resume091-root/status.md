@@ -20,7 +20,10 @@ shared:093 whole-project regression passed: zero failed claims, no prior exact f
 retained:261f90 msSeAreaEnv INVALID163->40,equal1252B; static aliases,divnop, unsigned volume/ternary tone; eight capped. seAreaNo volatile rejected: exact PauseSeAreaEnv fails consistency test; leave unchanged.
 retained:2b13e0 _AddEffectSyokuFireSmoke86->9,equal360B,owned literal4B MATCH; paired-vertex helper (eight trials capped).
 tried:2b0e38 _SetEffectFirePillarSheet color-first/first-pair/no-rerun-loop-opt remain42; no retention.
-shared:ee_vadd_inplace_xyzw_wait models sole original MoveArrow VU sequence0x2554a4..0x2554bc, compiler GPRs,three original pipeline waits; all-header probe compiles and VU sequence comparison passes. Full095 regression pending.
+shared:ee_vadd_inplace_xyzw_wait models sole original MoveArrow VU sequence0x2554a4..0x2554bc, compiler GPRs,three original pipeline waits; all-header probe compiles and VU sequence comparison passes. Full095 and SDK regressions passed; no prior matches lost.
 permuter: InitSnd bounded600s/1255 iterations,40 rejected compilations. Best heuristic335->315 candidate is worse under authoritative diff18->28,so no source retained. Ordinary C passes only; runtime/source/wheels backed up to Drive.
 permuter: engi_mode_flow bounded600s,926 iterations,17 rejected compilations; no improved candidates, source unchanged.
 retained:24c4e0 set_vu1_part_data147->144, one block pointer lifetime; eight exploratory trials capped, no exact claim.
+permuter: PaperSoldier bounded600s,959 iterations,10 rejected compilations; no improved candidate. Three search pilots produced no acceptable match, so additional unguided searches are paused.
+tried:24d850 init_converge_vu1_part native UV-row inline helper worsens9->212; no source retained, five successful exploratory builds total plus one rejected compile this wave.
+matched:25c8a8 KPrintf1772B plain C, F native draft19->0 in seven fresh roottrials. One function-scope integer for numeric cases restores both long-value register ties; local format cursor restores final uppercase load/increment order. Whole check MATCH,21 grounded relocations,no owned data.
