@@ -1,0 +1,4 @@
+# Weapon trails and particle packets
+
+- SetWeaponLocus improved from 145 to 53. Exact check_hit and the original `gCharaParam` size establish 39 character rows with nine 32-byte hit shapes per row. Native indexing recovers the original shape-table multiply-add while keeping the pointer inside the array. The per-part matrix row contains two frame-buffer pointers at +0x80 and advances by 144 bytes. The trace call uses the exact `float[2][3][8]` history output.
+- Eight builds including baseline and final source. Direct verification returns MISMATCH at 744/760 bytes with eight relocations and no owned data. Native character rows alone score 55. A byte offset scores 160 and additional typed attack fields are code-neutral. The remaining differences are in the motion and hand-index lifetimes and one history-loop NOP.
