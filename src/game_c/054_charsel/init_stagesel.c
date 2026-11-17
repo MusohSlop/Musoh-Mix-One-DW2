@@ -17,7 +17,7 @@ extern u64 load_tim(void *,int,int,int,int,int);
 extern int check_can_play_stage(int);
 extern void g_set_DefMenuEnv(void *),g_make_moji_vifgt(void *,int,int,int,char *,int,int),g_make_mode_moji_vifgt(void *);
 extern void g_set_vifcode4(void *,int),init_spritex(void *,u64,int),g_ivector_SetInitData(int *,short *,int),g_ivector_SLL_4(int *);
-extern void g_set_SprtXYZ(void *,int *,int),g_set_SprtUV(void *,int *),init_gour(void *,int,u64 *),ss_set_waku_def(int *);
+extern void g_set_SprtXYZ(void *,int *,int),g_set_SprtUV(void *,int *),init_gour(void *,int),ss_set_waku_def(int *);
 extern void g_set_GourXYZ(void *,int *,int),g_init_SpriTex(void *,int),ss_set_stname_marker_def(int *,int);
 extern void g_init_GourTex(void *,int),g_set_GourtXYZ(void *,int *,int),g_set_GourtUV(void *,int *);
 extern void g_SelLR_init(void *,void *,short *,int,int),g_init_font_moji(void *);
@@ -66,7 +66,7 @@ void init_stagesel(void)
   U64(p,0x10)=0x180b0b0b0ULL;
   U64(pk,0x60)=GR_TAG[0]+1;U64(pk,0x68)=GR_TAG[1];
   p=pk+0x70;
-  init_gour(p,1,GR_TAG);
+  init_gour(p,1);
   ss_set_waku_def(iv);g_ivector_SLL_4(iv);
   g_set_GourXYZ(p,iv,0xfff8);
   U64(p,0x38)=0x14080ffffULL;U64(p,0x28)=0x14080ffffULL;U64(p,0x18)=0x14080ffffULL;U64(p,0x8)=0x14080ffffULL;
