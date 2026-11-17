@@ -8,12 +8,18 @@ typedef struct SeatContext {
 } SeatContext;
 extern SeatContext kc;
 extern volatile int gScreenX,gScreenY;
-extern void *SeatspSelect(unsigned int,unsigned int);
 typedef struct SeatVertex { u64 color; unsigned short x,y; unsigned int z; } SeatVertex;
 typedef struct SeatPacket { u64 prim; SeatVertex vertex[4]; u64 tail; } SeatPacket;
 typedef struct SeatHeader {unsigned int dma[4];u64 tag[2];} SeatHeader;
+typedef struct SeatBand {
+    SeatHeader header;
+    SeatPacket body;
+} SeatBand;
+/* SeatspSelect returns one packet containing three 112-byte bands. */
+typedef struct Packet { u64 data[42]; } Packet;
+extern Packet *SeatspSelect(unsigned int, unsigned int);
 extern u64 KGR_TAG[2];
-extern void KPutsSeatColor(int,unsigned int);
+extern void KPutsSeatColor(unsigned int, int);
 static inline void SetSeatRectangle(SeatPacket *packet,int left,int top,int right,int bottom)
 {
     packet->vertex[0].x=left<<4;
@@ -33,16 +39,17 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
 {
     int is_new,i,used;
     int inner_height;
-    SeatPacket *packet;
+    SeatBand *band;
     if((unsigned int)id>=4) return 0;
     used=kc.seat[id].used;
     is_new=used==0;
     if(used==0 && kc.seat_count>=4) return 0;
-    packet=(SeatPacket *)((char *)SeatspSelect(!is_new,id)+32);
+    band = (SeatBand *)SeatspSelect(!is_new, id);
     inner_height=height-6;
     kc.seat[id].used=1;
-    for(i=0;i<3;i++,packet=(SeatPacket *)((char *)packet+112)) {
-        SeatHeader *header=((SeatHeader *)packet)-1;
+    for (i = 0; i < 3; i++, band++) {
+        SeatHeader *header = &band->header;
+        SeatPacket *packet = &band->body;
         int left,top,upper,lower;
         header->tag[0]=KGR_TAG[0];
         left=gScreenX+x; top=gScreenY+y;
