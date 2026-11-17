@@ -6,16 +6,16 @@ int get_rand_army(int side, int army)
     Army *a;
 
     count = 0;
-    for (i = 0; i < maindata.alive[side]; i++) {
-        a = &maindata.army[side][i];
+    for (n = 0; n < maindata.alive[side]; n++) {
+        a = &maindata.army[side][n];
         if (a->inactive) {
             continue;
         }
-        kind = group_info[side][a->leader].data->appear;
+        kind = ((GroupInfo *)((char *)group_info + a->leader * sizeof(GroupInfo) + side * sizeof(group_info[0])))->data->appear;
         if (kind == 4 || kind == 2 || kind == 1) {
             continue;
         }
-        if (army != i) {
+        if (army != n) {
             count++;
         }
     }
@@ -28,7 +28,7 @@ int get_rand_army(int side, int army)
             if (a->inactive) {
                 continue;
             }
-            kind = group_info[side][a->leader].data->appear;
+            kind = ((GroupInfo *)((char *)group_info + a->leader * sizeof(GroupInfo) + side * sizeof(group_info[0])))->data->appear;
             if (kind == 4 || kind == 2 || kind == 1) {
                 continue;
             }

@@ -37,15 +37,17 @@ void RunFaceMotion(FaceMotionModel *model)
         return;
     for (i = 0, face = faces->face; i < faces->count; i++, face++) {
         if (face->frame < 0.0f) {
+            int interpolated = face->interpolated;
             float frame = face->frame;
+            float rate = face->rate;
             int done = 0;
             int *data = face->data;
             int first = face->first;
             int last = face->last;
 
             if (frame < 0.0f) {
-                if (face->interpolated == 0) {
-                    set_interpolate_motion(data, model, first, last, 0, face->rate);
+                if (interpolated == 0) {
+                    set_interpolate_motion(data, model, first, last, 0, rate);
                     done = 1;
                 }
                 motion_interpolate_bones(&model->bones[first], first, last, frame);
