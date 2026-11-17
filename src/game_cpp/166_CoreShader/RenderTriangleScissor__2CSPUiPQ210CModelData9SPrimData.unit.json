@@ -19,6 +19,18 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 851,
- "blocker": "rewritten with CS layouts; frame differs (16-byte local before pos), clip mask kept in s8 in orig"
+ "score": 369,
+ "blocker": "1180/1204bytes, native13056-byte frame. Capture source primitive size/data before output DMA stores restores alias-sensitive packet tail; remaining outer xyz/counter allocation, clip-constant hoists/spills and triangle-copy loop.",
+ "wave091": "Eight builds: baseline851; native vector product690 rejected due temporary layout; actual SNodeArray local772; vector setters/initialization counter/copy-index ordering669; explicit color cursors/no node-base local513; repeated node field expressions and xyz snapshots440; count/prim/UV declaration order400 retained; shared light/color/copy counter472 rejected. No invented padding; nodeArray includes grounded count/tail fields from shared layout.",
+ "rtl_phase_resume": {
+  "checks": 4,
+  "scores": [
+   400,
+   369,
+   387,
+   395
+  ],
+  "retained": "Snapshot primitive size and data before packet stores, matching original load order.",
+  "rejected": "Three-node decrementing cursor gather387; pointer-before-index triangle expression395. Both rejected."
+ }
 }

@@ -4,7 +4,7 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
 {
     SNodeArray *active;
     SNodeArray *inactive;
-    int i, j, k, next, nextPlane;
+    int i, j, next, nextPlane;
 
     active = set->active;
     active->count = 3;
@@ -68,9 +68,9 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         camera = CSceneManager::m_pCamera;
         fogScale = camera->m_fFogScale;
         fogNear = camera->m_fFogNear;
-        for (k = 0; k < active->count; k++) {
+        for (i = 0; i < active->count; i++) {
             float vec[4] __attribute__((aligned(16)));
-            SNode *node = &active->nodes[k];
+            SNode *node = &active->nodes[i];
             float q = 1.0f / node->v.pos[3];
             float z, fog;
 

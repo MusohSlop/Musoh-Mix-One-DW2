@@ -21,6 +21,17 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 224,
- "blocker": "orig computes &set->arrays[1] at the plane-loop top (before the inner loop test) and spills it; ours computes it in the swap block, which shifts the s-register assignment (p s4/s6, axis s6/s7)"
+ "score": 199,
+ "blocker": "1228/1236bytes. Shared sequential plane/output counter improves224to199; second-array spill and saved-register/pointer allocation remain. Previously capped swap/index-snapshot/profile forms not repeated.",
+ "wave091": "Six bounded builds: baseline224, native divnop238, inline Swap253, explicit second-array pointer227, index snapshot/conditional output270, native default divnop335. No source/profile retained. Second-array pointer recreates original sp+0x54 spill but saved-register and loop allocation still differ; avoid repeating these forms.",
+ "rtl_phase_resume": {
+  "checks": 3,
+  "scores": [
+   224,
+   199,
+   233
+  ],
+  "retained": "Reuse outer plane counter for subsequent output-vertex loop.",
+  "rejected": "Reuse inner clipping counter for output233; not retained."
+ }
 }
