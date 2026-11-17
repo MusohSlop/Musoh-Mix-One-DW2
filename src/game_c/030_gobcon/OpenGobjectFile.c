@@ -73,11 +73,12 @@ extern PobjBody *NewPobject(unsigned short);
 extern SobjBody *NewSobject(void);
 extern int SetBoundingBox(GobjBody *, GVector *, GVector *);
 extern void SetPobjAddr(void);
-extern void *SetfragmentData(int, int);
+extern void *SetfragmentData(unsigned int, unsigned char);
 extern unsigned int fptoui(float);
 extern void sceVu0RotMatrix(GMatrix *, GMatrix *, GVector *);
 extern void sceVu0TransMatrix(GMatrix *, GMatrix *, GVector *);
 
+typedef union {unsigned short value;struct {unsigned short bit0:1,bit1:1,bit2:1,bit3:1,bit4:1,bit5:1,bit6:1,bit7:1,bit8:1,bit9:1,bit10:1,bit11:1,bit12:1,bit13:1,bit14:1,bit15:1;} bits;} GobjFlags;
 void OpenGobjectFile(int stage)
 {
     GMatrix m;
@@ -92,7 +93,7 @@ void OpenGobjectFile(int stage)
     int pno, sno, box, pot, rock;
     short no, snum, sid, pnum, id;
     int pobj;
-    unsigned short flags;
+    GobjFlags flags;
     int b0f, b10, b11, type, b15;
     unsigned char sub, b14, b16, b17;
     unsigned int attr;
@@ -117,7 +118,7 @@ void OpenGobjectFile(int stage)
         point = rec->pos;
         pobj = rec->pobj;
         pnum = rec->pno;
-        flags = rec->flags;
+        flags.value = rec->flags;
         no = rec->no;
         snum = rec->sno;
         sid = rec->sid;
@@ -132,7 +133,7 @@ void OpenGobjectFile(int stage)
         b15 = rec->b15;
         b17 = rec->b17;
         if (pnum == -1 && snum == -1) {
-            if (!(flags & 1)) {
+            if (!(flags.bits.bit0)) {
                 g = NewGobject(id);
                 g->no = no;
                 g->pos.x = point[0];
@@ -164,19 +165,19 @@ void OpenGobjectFile(int stage)
                 v[3].y = point[1];
                 v[3].z = point[2];
                 v[3].w = 1.0f;
-                attr = (flags & 2) ? 0 : 0x1000;
-                bit2 = (flags >> 2) & 1;
+                attr = (flags.bits.bit1) ? 0 : 0x1000;
+                bit2 = flags.bits.bit2;
                 if (bit2)
                     attr |= 0x4000;
-                bit9 = (flags >> 9) & 1;
+                bit9 = flags.bits.bit9;
                 if (bit9)
                     attr |= 0x8000;
-                if (!(flags & 8))
+                if (!(flags.bits.bit3))
                     attr |= 0x2000;
                 attr |= (b14 & 1) << 4;
                 attr |= (b14 & 0xfe) << 6;
                 g->attr = attr;
-                if (flags & 0x10)
+                if (flags.bits.bit4)
                     attr |= 0x10000;
                 g->attr = attr;
                 if (type == 3)
