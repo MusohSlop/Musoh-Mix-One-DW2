@@ -17,7 +17,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 262,
- "blocker": "Correct64-bit result/TCC bit and owned jump-table binding. Remaining extra saved register/frame, unsigned row-width range folding, exponent return narrowing and register allocation. Target512 B, candidate492 B, authoritative MISMATCH0x0; .rodata MISMATCH from local label offsets.",
- "note": "Wave091-D eight trials: baseline331 INVALID; u64 return/literal342 INVALID; explicit environment pointer plus int exponent loops342 valid after table binding; short-return exponent helper/address reuse262 retained; row-width helper263; no-cse-follow-jumps262; no-expensive-optimizations332;991111-01 profile262. Original table at0x3a6d50. Extra caller parameter remains omitted because this callee never reads it; no unused-register inference."
+ "score": 95,
+ "blocker": "Native exact-sibling Image header, short format/exponents, ushort block count and logical descriptor recover128B frame;496/512B. Remaining format/address and height/width register swaps, redundant short masks, final exponent loop schedule. Complete20B switch table now MATCH.",
+ "note": "Fresh seven-check phase including final:262 baseline; full get_buff_w ABI270 rejected; void returns262; SDK shorts262; native exact LoadTim2Img sibling shape95 retained; sibling void SDK declaration95 neutral rejected in favor of actual int SDK returns; final95. No extra caller parameter inferred."
 }
