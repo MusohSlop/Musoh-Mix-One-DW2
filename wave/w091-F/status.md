@@ -53,3 +53,5 @@ SMES_ActOutMess: nonmatching 172 -> 49; reused timer/size scalars and explicit l
 KPutsVifcodeSort: MATCH, 748 bytes; recovered shared kc layouts and tmpno array fix malformed strides/aliases. Natural selection sort and sprite/animation compaction match on the first typed reconstruction (2 attempts including baseline).
 MMcLoadGame2: nonmatching 271 -> 24; card-local result checks, established save checksum helper, and explicit no-op case returns recover full control flow. Two checksum pointer/boolean setup ties remain.
 OptionAnimeCommandTSMove: nonmatching 268 -> 107; known screen declarations, direct coordinate setup, cached lower edge, and explicit depth stores restore interpolation lifetimes; packet store scheduling remains.
+Parked KMakeSp (639) after 8 search iterations; corrected coordinate/packet types and established TEX0 constants did not improve the retained draft.
+OptionOpEdKaoChg: nonmatching 131 -> 36; deferred duplicate-swap context and inline selection helper recover conditional address/character lifetimes; final scene loop and temporary allocation remain.
