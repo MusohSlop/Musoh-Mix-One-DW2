@@ -1,26 +1,56 @@
 #include "035_particle.h"
-void set_vu1_part_data(VuPart *p,PVector *direction,float spread,float speed)
+
+typedef struct {
+ unsigned int cycle, nop[2], unpack;
+} VifUnpackHeader;
+
+typedef struct {
+ unsigned int run, nop[3];
+} VifRunTail;
+
+void set_vu1_part_data(VuPart *p, float direction[4], float spread, float speed)
 {
  PMatrix matrix;
- PVector offset,normal;
- unsigned int i,j;
- if(spread<1.0f){
-  float x,z,length;
-  sceVu0Normalize(normal.v,direction->v);
+ PVector offset, normal;
+ unsigned int i, j;
+ if (spread < 1.0f) {
+  float x, z, length;
+  sceVu0Normalize(normal.v, direction);
   ee_unit_matrix(&matrix);
-  ee_vu0_rot_matrix_z(&matrix,&matrix,0.0f);
-  x=normal.v[0];z=normal.v[2];
-  length=ee_vu0_sqrt(x*x+z*z);
-  ee_vu0_rot_matrix_x(&matrix,&matrix,-ee_vu0_atan2(normal.v[1],length));
-  ee_vu0_rot_matrix_y(&matrix,&matrix,ee_vu0_atan2(x,z));
+  ee_vu0_rot_matrix_z(&matrix, &matrix, 0.0f);
+  x = normal.v[0];
+  z = normal.v[2];
+  length = ee_vu0_sqrt(x * x + z * z);
+  ee_vu0_rot_matrix_x(&matrix, &matrix, -ee_vu0_atan2(normal.v[1], length));
+  ee_vu0_rot_matrix_y(&matrix, &matrix, ee_vu0_atan2(x, z));
  }
- for(i=0;i<p->count;i++){
-  float *pos,*velocity;int *color;
-  PBlock *b=&p->block[i];
-  b->header[3]=0x6c0c8001;b->header[1]=0;b->header[0]=0x01000404;b->header[2]=0;
-  if(i==0)p->block[0].tail[0]=0x14000300;else b->tail[0]=0x17000000;
-  b->tail[3]=0;b->tail[1]=0;b->tail[2]=0;
-  pos=b->vertex[0].pos;velocity=b->vertex[0].velocity;color=b->vertex[0].color;
+ for (i = 0; i < p->count; i++) {
+  float *pos, *velocity;
+  int *color;
+
+  {
+   VifUnpackHeader *header = (VifUnpackHeader *)p->block[i].header;
+
+   header->unpack = 0x6c0c8001;
+   header->nop[0] = 0;
+   header->cycle = 0x01000404;
+   header->nop[1] = 0;
+   if (i == 0)
+    ((VifRunTail *)p->block[0].tail)->run = 0x14000300;
+   else
+    ((VifRunTail *)p->block[i].tail)->run = 0x17000000;
+  }
+  {
+   VifRunTail *tail = (VifRunTail *)p->block[i].tail;
+   PVertex *first = p->block[i].vertex;
+
+   tail->nop[2] = 0;
+   color = first->color;
+   tail->nop[0] = 0;
+   pos = first->pos;
+   tail->nop[1] = 0;
+   velocity = first->velocity;
+  }
   for(j=0;j<4;j++,pos+=12,velocity+=12,color+=12){
    if(1.0f<spread){
     float c,b,a,r;
