@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 174,
- "note": "wave091 C earlier helper/temporary/unsigned-divisor probes conservatively3 attempts, source unchanged174. Clean transfer to A: native144-byte frame/48-byte tile getter174; typed ushort XYZ point helper with canonical XYZ store order246 rejected. Restored original174; total5/8. Remaining manager-load vs packet-store lifetime/scheduling; no fresh semantic gap identified."
+ "score": 126,
+ "note": "wave091 C earlier helper/temporary/unsigned-divisor probes conservatively3 attempts, source unchanged174. Clean transfer to A: native144-byte frame/48-byte tile getter174; typed ushort XYZ point helper with canonical XYZ store order246 rejected. Restored original174; total5/8.",
+ "wave118": "Compute the vertical offset before binding the two scoped tile views. The original issues both unsigned divisions before the first tile write, and the resulting source recovers that dataflow. Whole MISMATCH308/304 B, 10 grounded relocations, no owned data. Remaining packet-store order and caller-side register allocation."
 }

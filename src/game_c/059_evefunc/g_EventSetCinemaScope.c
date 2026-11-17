@@ -28,29 +28,25 @@ extern CineManager _sCineMger;
 
 void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
 {
-    unsigned int offset;
-    CineTile *upper;
-    CineTile *lower;
-
     if (_sCineMger.step) {
         if (_sCineMger.mode)
             _sCineMger.mode--;
         if (_sCineMger.active) {
-            upper = &_sCineData[index].tile[0];
-            lower = &_sCineData[index].tile[1];
+            unsigned int offset = (_sCineMger.mode * 32 / _sCineMger.step) * 16;
+            CineTile *upper = &_sCineData[index].tile[0];
+            CineTile *lower = &_sCineData[index].tile[1];
             upper->x1 = 0x9400;
             upper->z1 = 0xffff;
-            offset = (_sCineMger.mode * 32 / _sCineMger.step) * 16;
             upper->y1 = 0x7b40 - offset;
             lower->x0 = 0x6c00;
             lower->z0 = 0xffff;
             lower->y0 = 0x84c0 + offset;
         } else {
-            upper = &_sCineData[index].tile[0];
-            lower = &_sCineData[index].tile[1];
+            unsigned int offset = (_sCineMger.mode * 32 / _sCineMger.step) * 16;
+            CineTile *upper = &_sCineData[index].tile[0];
+            CineTile *lower = &_sCineData[index].tile[1];
             upper->x1 = 0x6c00;
             upper->z1 = 0xffff;
-            offset = (_sCineMger.mode * 32 / _sCineMger.step) * 16;
             upper->y1 = 0x7940 + offset;
             lower->x0 = 0x6c00;
             lower->z0 = 0xffff;
