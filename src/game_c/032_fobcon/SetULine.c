@@ -90,6 +90,8 @@ void *SetULine(void *data)
             sceVu0FTOI0Vector(integral, current.f);
             sceVu0ITOF0Vector(current.f, integral);
         } else {
+            float vertical_zero;
+
             ee_copy16(&previous, &current);
             current.f[0] = point->x;
             current.f[1] = point->y;
@@ -101,10 +103,10 @@ void *SetULine(void *data)
             direction.f[1] = 0.0f;
             ee_copy16(&line->start, &previous);
             ee_copy16(&line->end, &current);
-            up.f[0] = 0.0f;
+            vertical_zero = (up.f[0] = 0.0f);
             up.f[1] = 1.0f;
             sceVu0OuterProduct(cross.f, direction.f, up.f);
-            cross.f[1] = 0.0f;
+            cross.f[1] = vertical_zero;
             sceVu0Normalize(line->normal.f, cross.f);
             line->normal.f[3] = -ee_vdot3(&line->normal, &previous);
             line++;

@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 183,
- "wave118": "The unit-line image uses a signed point count, distinct 8-byte cell and block records, and 12-byte position records. The byte cursor recovers one allocation difference, and the native 25-pointer aligned grid retains the 112-byte allocation. Direct MISMATCH at 804/816 bytes with 14 relocations and no owned data. Eight compiler checks including baseline."
+ "score": 155,
+ "wave118": "The unit-line image uses a signed point count, distinct 8-byte cell and block records, and 12-byte position records. The byte cursor recovers one allocation difference, and the native 25-pointer aligned grid retains the 112-byte allocation. Direct MISMATCH at 804/816 bytes with 14 relocations and no owned data. Eight compiler checks including baseline.",
+ "stage149": "Original SetULine and SetLine retain a shared floating-point zero for up X and cross-product Y across the outer-product call. Preserving it restores the float save and restore and the original 816-byte extent. Whole MISMATCH at 816 of 816 bytes with 14 resolved relocations. Cell grid selection, signed subcell remainder scheduling and loop register allocation still differ."
 }
