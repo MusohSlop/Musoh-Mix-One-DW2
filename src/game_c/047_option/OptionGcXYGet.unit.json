@@ -16,7 +16,13 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 70,
-  "note": "wave091 F: typed 144-byte packet array, separate first-node local, and nested subgroup fallback paths (335 -> 70). Original message packet index and link offsets agree with the 96-byte two-animation record in exact OptionAnimeCommandMsg. Native message and list layouts preserve the baseline instructions. Subgroup byte-offset selection was checked and scored 71.",
-  "blocker": "Entry/head register allocation and shared-tail scheduling remain."
+  "score": 68,
+  "note": "wave091 F: typed 144-byte packet array, separate first-node local, and nested subgroup fallback paths (335 -> 70). Original message packet index and link offsets agree with the 96-byte two-animation record in exact OptionAnimeCommandMsg. Native message and list layouts preserve the baseline instructions. Subgroup byte-offset selection was checked and scored 71. Use the native GS vertex and VIF/GIF packet header established by OMakeMsgVifgt. Read the top-left coordinate pair before either output store, as at 0x27b488 and 0x27b48c, and follow each message link before sampling its top-right corner. The original halfword loads are unsigned and use four fractional bits. Direct MISMATCH 360/352 bytes, one relocation, no owned data or literal mismatch.",
+  "blocker": "Entry/head register allocation and shared-tail scheduling remain.",
+  "attempts_2026_11_17": [
+    "native GS position and packet header 70",
+    "stage first corner coordinates together 68",
+    "follow the native next field before sampling the current packet 68",
+    "direct position getter 95, aggregate point 284, isolated raw first corner 70"
+  ]
 }

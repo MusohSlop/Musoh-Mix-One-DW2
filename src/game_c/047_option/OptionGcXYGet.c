@@ -1,3 +1,5 @@
+#include "069_setprim.h"
+
 typedef struct OptionAnimation {
     int active, type, data[8];
 } OptionAnimation;
@@ -13,19 +15,14 @@ typedef struct OptionMessageList {
     OptionMessage *head;
 } OptionMessageList;
 
-typedef struct OptionVertex {
-    unsigned long long rgba, uv;
-    unsigned short x, y;
-    unsigned int z;
-} OptionVertex;
-
 typedef struct OptionSprite {
-    unsigned long long texture, primitive;
-    OptionVertex vertex[4];
+    u_long64 texture, primitive;
+    GsprmGourTexVtx vertex[4];
 } OptionSprite;
 
 typedef struct OptionPacket {
-    unsigned char header[32];
+    unsigned int vif[4];
+    u_long64 tag[2];
     OptionSprite sprite;
 } OptionPacket;
 
@@ -35,6 +32,11 @@ typedef struct OptionWork {
     unsigned char gap[0x38eec - 0x35180];
     OptionMessageList lists[173];
 } OptionWork;
+
+enum {
+    GLYPH_TOP_LEFT,
+    GLYPH_TOP_RIGHT
+};
 
 extern OptionWork *ocp;
 
@@ -57,26 +59,31 @@ void OptionGcXYGet(int frame, int index, int *outx, int *outy, int first)
             if (first) {
                 OptionMessage *head = entry->head;
                 sprite = sprite_at(base, frame, head->packet);
-                *outx = sprite->vertex[0].x >> 4;
-                *outy = sprite->vertex[0].y >> 4;
+                x = (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4;
+                y = (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.y >> 4;
+                *outx = x;
+                *outy = y;
                 return;
             }
-            for (message = entry->head; message; message = message->next) {
-                sprite = sprite_at(base, frame, message->packet);
-                x = sprite->vertex[1].x >> 4;
-                y = sprite->vertex[1].y >> 4;
+            for (message = entry->head; message;) {
+                int packet = message->packet;
+
+                message = message->next;
+                sprite = sprite_at(base, frame, packet);
+                x = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.x >> 4;
+                y = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.y >> 4;
             }
             if (index >= 6) {
                 if (index < 10) {
                     message = base->lists[8].head;
                     sprite = sprite_at(base, frame, message->packet);
-                    x = sprite->vertex[1].x >> 4;
-                    y = sprite->vertex[1].y >> 4;
+                    x = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.x >> 4;
+                    y = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.y >> 4;
                 } else if (index < 14) {
                     message = base->lists[12].head;
                     sprite = sprite_at(base, frame, message->packet);
-                    x = sprite->vertex[1].x >> 4;
-                    y = sprite->vertex[1].y >> 4;
+                    x = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.x >> 4;
+                    y = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.y >> 4;
                 }
             }
             *outx = x;
