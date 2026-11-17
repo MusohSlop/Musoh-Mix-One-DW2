@@ -33,10 +33,14 @@ typedef struct {
 extern struct Clear3 *cl3buf;
 extern Cl3Group group_info[2][255];
 extern int cl3_data_max[3];
-/* The eight 12-byte rectangles share one eight-byte-aligned table. */
-extern union {
-    Cl3Pos rows[8];
-    u64 words64[12];
+typedef union {
+    Cl3Pos rows[2];
+    u64 words64[3];
+} Cl3RectPair;
+
+extern struct {
+    Cl3Pos headings[4];
+    Cl3RectPair values[2];
 } cl3_mj_xy;
 extern const char *cl3_moji[4], *cl3_data[3], *chara_name[256];
 extern u64 GR_TAG[2];
@@ -150,24 +154,25 @@ void stgclear3_init(void)
         g_init_briefing_back(cl3buf->backs[i]);
     }
     g_set_briefing_stagename(&cl3buf->font);
-    for (i = 0; i < 4; i++) g_set_font_moji3(&cl3buf->font, cl3_moji[i], cl3_mj_xy.rows[i].v, 0);
+    for (i = 0; i < 4; i++) g_set_font_moji3(&cl3buf->font, cl3_moji[i], cl3_mj_xy.headings[i].v, 0);
     for (i = 0; i < cl3buf->shown; i++) {
+        const Cl3RectPair *glyphs = cl3_mj_xy.values;
         tmp = i * 28;
         g_strcpy2(cl3buf->text, cl3_data[0]);
-        xy.head = cl3_mj_xy.words64[4 * sizeof(Cl3Pos) / sizeof(u64)];
-        xy.rect.words[2] = cl3_mj_xy.rows[4].words[2];
+        xy.head = glyphs[0].words64[0];
+        xy.rect.words[2] = glyphs[0].rows[0].words[2];
         xy.rect.v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->order[i]);
-        xy.rect = cl3_mj_xy.rows[5];
+        xy.rect = glyphs[0].rows[1];
         xy.rect.v[1] += tmp;
         g_set_font_moji3(&cl3buf->font, chara_name[cl3buf->rank[i * 3]], xy.rect.v, 0);
         g_strcpy2(cl3buf->text, cl3_data[1]);
-        xy.head = cl3_mj_xy.words64[6 * sizeof(Cl3Pos) / sizeof(u64)];
-        xy.rect.words[2] = cl3_mj_xy.rows[6].words[2];
+        xy.head = glyphs[1].words64[0];
+        xy.rect.words[2] = glyphs[1].rows[0].words[2];
         xy.rect.v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->rank[i * 3 + 1]);
         g_strcpy2(cl3buf->text, cl3_data[2]);
-        xy.rect = cl3_mj_xy.rows[7];
+        xy.rect = glyphs[1].rows[1];
         xy.rect.v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->rank[i * 3 + 2]);
     }

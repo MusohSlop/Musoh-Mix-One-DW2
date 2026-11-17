@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 314,
- "note": "Recover the stage-3 font, model and group record views. The 96-byte rectangle table contains eight 12-byte rows. Copy the aligned halves for rows 4 and 6 using the native eight-byte loads. Whole 1884/1916 B MISMATCH, 61 grounded code relocations, no owned data.",
+ "score": 294,
+ "note": "Recover four heading rectangles and two 24-byte ranked-display rectangle pairs. Use the shared pair base at cl3_mj_xy+0x30 and the original aligned eight-byte heads of the first rectangle in each pair. Whole 1884/1916 B MISMATCH, 62 grounded code relocations, no owned data.",
  "blocker": "Remaining saved-register assignments, rank and tie-scan loops, and rectangle-copy scheduling."
 }
