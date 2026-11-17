@@ -12,6 +12,7 @@ void make_approx_func(float *samples, float *coefficients)
     int i, j;
 
     for (i = 0; i < 4; i++) {
+        int j;
         b[i] = 0.0f;
         for (j = 0; j < 8; j++)
             b[i] += samples[j] * ApproxCoeffB[i][j];

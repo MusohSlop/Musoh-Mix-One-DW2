@@ -15,7 +15,7 @@
   "0x2499d0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 8,
- "blocker": "regalloc: a2/a3 swap in first loop (b pointer vs counter)"
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091: inner accumulation counter has local block scope; full check.py MATCH, 416 bytes."
 }
