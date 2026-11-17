@@ -10,16 +10,17 @@ extern void srand(unsigned int seed);
 
 void get_can_use_demo(int *character, int *stage_out, int *homeland)
 {
-    int i, n, pick, stage, count, num, home;
+    int i, n, pick, stage, count, home;
     unsigned char chara;
 
     chara = 0;
     stage = 0;
-    srand(*(int *)0x10000800);
-    count = calc_reset_stage_demo_table();
+    /* EE timer 1 COUNT is a memory-mapped hardware register. */
+    srand(*(volatile int *)0x10000800);
+    n = calc_reset_stage_demo_table();
     pick = 0;
-    if (count > 0) {
-        pick = rand() % count;
+    if (n > 0) {
+        pick = rand() % n;
     }
     n = 0;
     for (i = 0; i < 8; i++) {
@@ -39,24 +40,24 @@ void get_can_use_demo(int *character, int *stage_out, int *homeland)
         }
     }
     if (count == 0) {
-        for (i = 0; i < demo_use_pc_stage[stage][0]; i++) {
+        for (i = count; i < demo_use_pc_stage[stage][0]; i++) {
             demo_use_pc_table[stage][i] = 0;
             count++;
         }
     }
+    n = count;
     pick = 0;
-    if (count > 0) {
-        pick = rand() % count;
+    if (n > 0) {
+        pick = rand() % n;
     }
     n = 0;
-    num = demo_use_pc_stage[stage][0];
-    for (i = 0; i < num; i++) {
+    for (i = 0; i < demo_use_pc_stage[stage][0]; i++) {
         if (!demo_use_pc_table[stage][i] && i != 4) {
-            n++;
             if (n == pick) {
                 demo_use_pc_table[stage][i] = 1;
                 chara = demo_use_pc_stage[stage][i + 1];
             }
+            n++;
         }
     }
     home = stage_homeland[stage][char_homeland[chara]];

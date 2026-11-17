@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 89,
  "blocker": "legacy C121: field-update temporaries, branch-likely choices",
- "note": "wave5/g5: void msSeOnMenu (confirmed void in the binary) and store-order variants: no change (89)."
+ "note": "wave5/g5: void msSeOnMenu (confirmed void in the binary) and store-order variants: no change (89). 2026-11-17: 8 trials including baseline89. Separate branch-local counters89; no-expensive89; using counter for timer assignment202 (combined expression/store variant253); no-gcse100; 991111-01 264; explicit previous-field local89. Original retained; branch-likely/store scheduling and a2 loop-counter allocation unresolved."
 }

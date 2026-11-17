@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 84,
- "blocker": "loop layout: original enters the slot-search loop with b to the test (incr; test; body; b incr), ours duplicates the exit test"
+ "blocker": "loop layout: original enters the slot-search loop with b to the test (incr; test; body; b incr), ours duplicates the exit test",
+ "notes": "2026-11-17: 8 trials: baseline84; no-rerun-loop-opt84; no-strength-reduce84; normal990721164; canonical for84; no-gcse84; explicit goto test134 (fixes first-loop top-test layout but swaps s0/s1 throughout and leaves delay/padding differences); early unit initialization/equality operand reversal134. Baseline retained."
 }

@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 29,
- "blocker": "layout: original has no jump over the outer else (key = type sits in the delay slot, inner arm falls into the join); tail: frames store scheduled first (orig last); key-init/if/ternary/reload forms tried"
+ "score": 6,
+ "blocker": "Only tail instruction scheduling: count/attacks loads reverse across sll; frame pointer store occurs before frameCount/attacks stores. Registers and all control flow match.",
+ "notes": "2026-11-17: eight trials. Initialize key=type outside conditional, then key=21; if(type!=20)key=(type==22)?23:type, removes remap jump/alignment gap. Tail preloads and frames-first source ordering give29\u219221\u21926. Alternative preload order/helper23; store order/explicit index6; no-schedule-insns2 21. Fresh check MISMATCH376/376 B, firstdiff0x144."
 }

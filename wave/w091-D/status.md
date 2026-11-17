@@ -7,3 +7,17 @@ Retained nonmatching improvements: calc_army_morale_for_dead_unit 8→4; GetRoot
 Parked without improvement: bInitPad31, StartActuator41, CheckPadDataSub59, run_motion81. Sidecars record tested alternatives. Shared helper next-bone change improves one caller but regresses another, so it was not retained. No macro requests or shared-header changes.
 
 Further retained: SetViewOneShot34→31 and set_draw_model37→31 (both still MISMATCH). set_pc_pos repaired actual duplicate-type compile failure, corrected0x250 character stride/header-vs-model fields, and native division: valid MISMATCH508 (prior stored952). .lit4 and .rodata both check MATCH; no exact count increase from this repair.
+
+Latest: InitDispData26→2 after correcting init_stage_model to its two actual arguments (exact callee and caller evidence); only short-loop NOP placement remains. PadFlush164→107 by preserving the outer next-index and pressure-base lifetimes. Both fresh check.py MISMATCH. load_stage_texture remains13 after grounded record/accessor experiments.
+
+New exact texture wrappers: load_color_to_adr (0x20cac0,112 B) and load_color (0x20cb30,100 B), both fresh check.py MATCH under991111-01/as991111a. u64 format, explicit PSMT4 branch, header advance before extraction. Total this branch:3 new exact functions,436 B. load_tim_clut_to_adr274→87 retained with correct64-bit return/masks and owned-rodata binding; six-argument call retained, unproven seventh-argument experiment rejected.
+
+get_can_use_demo126→41: corrected an actual eligibility-count off-by-one from the draft, restored shared random-count lifetime, direct final-loop bound. Timer1 COUNT read marked volatile as hardware MMIO; fresh check MISMATCH664/664 B. Eight trials completed; final choice loop/tail byte-identical. draw_charsel12 reconfirmed; loop-local index18, source unchanged.
+
+Parked at eight trials each: pad_stagesel89 and SetDispHorse84 (sources unchanged). Explicit slot-loop gotos fix the latter's loop shape but swap s0/s1 and worsen the total; notes retain the evidence.
+
+CheckPadData144→4 retained: shared loop counters, separate pressure iterator and neutral-value locals restore all except one three-instruction setup order at0x88–0x90. Fresh check MISMATCH672/672 B. Eight trials; no macros or volatile added.
+
+init_motion_table105→13 retained: exact initialization prefix and corrected remap branch shape, simpler direct copies restore FP allocation. Remaining11 register swaps in search plus one height-store ordering. Fresh check MISMATCH744/744 B; eight trials done.
+
+change_motion_type29→6: same remap pattern plus key initialization outside the condition removes the branch/alignment gap; frames-first source ordering restores registers. Three tail scheduling differences remain, fresh check MISMATCH376/376 B. Eight trials done.

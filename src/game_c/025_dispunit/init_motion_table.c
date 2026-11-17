@@ -50,19 +50,19 @@ void init_motion_table(DispUnit *unit, int type)
     gInitMotTblData.pos[1] = unit->pos[1];
     gInitMotTblData.pos[2] = unit->pos[2];
     gInitMotTblData.pos[3] = unit->pos[3];
-    unit->height[2] = unit->height[0] = unit->height[1] = unit->pos[1];
+    unit->height[2] = unit->height[1] = unit->height[0] = unit->pos[1];
     *unit = gInitMotTblData;
     GsInitCoordinate2(0, unit->coord);
     unit->work0 = unit->buf0;
     unit->work1 = unit->buf1;
-    unit->coord0[0] = unit->coord[0];
-    unit->coord0[1] = unit->coord[1];
-    unit->coord0[2] = unit->coord[2];
-    unit->coord0[3] = unit->coord[3];
     unit->coord1[0] = unit->coord[0];
     unit->coord1[1] = unit->coord[1];
     unit->coord1[2] = unit->coord[2];
     unit->coord1[3] = unit->coord[3];
+    unit->coord0[0] = unit->coord[0];
+    unit->coord0[1] = unit->coord[1];
+    unit->coord0[2] = unit->coord[2];
+    unit->coord0[3] = unit->coord[3];
     unit->motionType = type;
     if (type == -1) {
         unit->variant = 0;
@@ -75,7 +75,8 @@ void init_motion_table(DispUnit *unit, int type)
         int i, index;
 
         if (!(gGameMode & 4) && maindata[0x3e91] == 5) {
-            key = (type == 20) ? 21 : (type == 22) ? 23 : type;
+            key = 21;
+            if (type != 20) key = (type == 22) ? 23 : type;
         }
         index = 0;
         for (i = 0; i < 24 && gMotionTable[i] != -1; i++) {
@@ -89,8 +90,11 @@ void init_motion_table(DispUnit *unit, int type)
         if (unit->variant)
             unit->variant += 119;
     }
-    unit->frames = motion->moves;
-    unit->attacks = motion->attacks;
+    {
+        char *moves = motion->moves, *attacks = motion->attacks;
+        unit->frames = moves;
+        unit->attacks = attacks;
+    }
     if (gGameMode & 4)
         unit->pos[1] = 0.0f;
     else if ((gGameMode & 0x12) == 2)
@@ -98,29 +102,21 @@ void init_motion_table(DispUnit *unit, int type)
     else
         unit->pos[1] = get_height2(unit->pos, unit->ground, work, 0);
     {
-        int v = unit->variant;
-        float x, y, z, w;
+        int v;
         unsigned short count;
-
-        unit->motionIndex = v;
-        y = unit->pos[1];
-        count = motion->count;
-        x = unit->pos[0];
-        z = unit->pos[2];
-        w = unit->pos[3];
-        unit->pos1[0] = x;
-        unit->pos1[2] = z;
-        unit->pos1[3] = w;
-        unit->height[2] = y;
+        v = unit->motionIndex = unit->variant;
+        unit->pos0[0] = unit->pos[0];
+        unit->pos0[1] = unit->pos[1];
+        unit->pos0[2] = unit->pos[2];
+        unit->pos0[3] = unit->pos[3];
+        unit->pos1[0] = unit->pos[0];
+        unit->pos1[1] = unit->pos[1];
+        unit->pos1[2] = unit->pos[2];
+        unit->pos1[3] = unit->pos[3];
         unit->frame = unit->frames + v * 16;
         unit->scale = 1.0f;
-        unit->pos0[0] = x;
-        unit->pos0[1] = y;
-        unit->pos0[2] = z;
-        unit->pos0[3] = w;
-        unit->pos1[1] = y;
-        unit->height[0] = y;
-        unit->height[1] = y;
+        unit->height[2] = unit->height[1] = unit->height[0] = unit->pos[1];
+        count = motion->count;
         unit->frameCount = count;
         if (v < (short)count)
             set_motion(v, unit, 0.0f);

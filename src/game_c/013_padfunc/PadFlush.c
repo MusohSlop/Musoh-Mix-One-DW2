@@ -5,11 +5,12 @@ extern struct Data220 g_aPadData[2];
 extern struct Work220 g_aPadWorkData[2];
 extern int g_bSoftReset;
 static __inline__ void clear_data220(struct Data220*d){
- int k;unsigned char *p;
+ int k;unsigned char *p,*pressure;
  d->held=0;d->pressed=0;d->repeated=0;d->analogHeld=0;d->analogPressed=0;d->analogRepeated=0;
  p=&d->analog[7];for(k=7;k>=0;k--)*p--=0;
+ pressure=d->pressure;
  p=&d->extra[3];for(k=3;k>=0;k--)*p--=127;
- p=&d->pressure[11];for(k=11;k>=0;k--)*p--=0;
+ p=pressure+11;for(k=11;k>=0;k--)*p--=0;
 }
 static __inline__ void clear_work220(struct Work220*w){
  unsigned j;
@@ -20,7 +21,7 @@ static __inline__ void clear_work220(struct Work220*w){
 }
 void PadFlush(void){
  unsigned i;
- for(i=0;i<2;i++)clear_data220(&g_aPadData[i]);
+ for(i=0;i<2;) {unsigned next=i+1; clear_data220(&g_aPadData[i]);i=next;}
  g_bSoftReset=0;
  for(i=0;i<2;i++)clear_work220(&g_aPadWorkData[i]);
  {int port,k;

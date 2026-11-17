@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111-01",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,7 +15,7 @@
   "0x20cac0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 54,
- "blocker": "same as load_color: is8 test branch vs movz/sltiu"
+ "state": "exact",
+ "score": 0,
+ "notes": "2026-11-17: fresh check.py MATCH112 B. u64 psm, explicit PSMT4 else branch, data header advance before format extraction, 991111-01 compiler. No macros or shared-header edits."
 }

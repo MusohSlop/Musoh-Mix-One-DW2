@@ -5,7 +5,7 @@ extern int gDispListCnt;
 extern int gMaxDispCnt;
 extern int gMaxDispUnitGame[];
 extern char gModelData[];
-extern void init_stage_model(int, int, int, int, int);
+extern void init_stage_model(int, int);
 extern void init_stage_motion(int, int, int);
 extern void InitDispBuffer(void *);
 
@@ -19,7 +19,7 @@ void InitDispData(int mode, int stage, int option)
         count = 0;
     max = count < 29 ? count : 28;
     gMaxDispCnt = max;
-    init_stage_model(mode, stage, option, count, max);
+    init_stage_model(mode, stage);
     init_stage_motion(mode, stage, option);
     InitDispBuffer(gModelData);
     entry = gDispList;

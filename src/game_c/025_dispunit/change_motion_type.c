@@ -37,18 +37,15 @@ void change_motion_type(DispUnit *unit, int type)
         unit->variant = 0;
         motion = &gEventMotion;
     } else {
-        int key;
+        int key = type;
         int i, index;
 
         if (!(gGameMode & 4) && maindata[0x3e91] == 5)
         {
-            if (type == 20)
-                key = 21;
-            else
-                key = (type == 22) ? 23 : type;
+            key = 21;
+            if (type != 20) key = (type == 22) ? 23 : type;
         }
-        else
-            key = type;
+
         index = 0;
         for (i = 0; i < 24 && gMotionTable[i] != -1; i++) {
             if (gMotionTable[i] == key) {
@@ -63,9 +60,13 @@ void change_motion_type(DispUnit *unit, int type)
     }
     if (unit->moving && !(*unit->frame & 0x800000))
         revise_motion_pos(unit->position);
-    moves = motion->moves;
-    unit->frameCount = motion->count;
-    unit->attacks = motion->attacks;
-    unit->frame = (U *)(moves + unit->motionIndex * 16);
-    unit->frames = moves;
+    {
+        unsigned short count = motion->count;
+        char *attacks = motion->attacks;
+        moves = motion->moves;
+        unit->frames = moves;
+        unit->frameCount = count;
+        unit->attacks = attacks;
+        unit->frame = (U *)(moves + unit->motionIndex * 16);
+    }
 }
