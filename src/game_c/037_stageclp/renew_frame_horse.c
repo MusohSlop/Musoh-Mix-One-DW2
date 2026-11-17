@@ -22,8 +22,8 @@ typedef struct RHorse {
     HVec old;
     HVec prev;
     unsigned char pad170[0x180 - 0x170];
-    float radius;
-    float height;
+    float end_height;
+    float start_height;
     unsigned char pad188[0x190 - 0x188];
     unsigned char fixed;
     unsigned char pad191[0x198 - 0x191];
@@ -36,6 +36,14 @@ typedef struct RHorse {
     HorseUnit *rider;
     unsigned char tail[0xc];
 } RHorse;
+
+/* Unit type at 0x17 and the embedded frame motion at 0x50 + 0x3c. */
+typedef struct HorseRiderState {
+    unsigned char pad0[0x17];
+    unsigned char type;
+    unsigned char pad18[0x8c - 0x18];
+    short motion;
+} HorseRiderState;
 
 extern int normal_action(RHorse *);
 extern void run_frame_horse(HorseInfo *), set_motion_effect_horse(HorseInfo *);
@@ -126,7 +134,7 @@ void renew_frame_horse(RHorse *h)
         ee_copy16(&h->old, &h->pos);
         if (horse->rider) {
             type = 4;
-            if (!((const unsigned char *)horse->rider)[0x17])
+            if (!((const HorseRiderState *)horse->rider)->type)
                 type = 6;
         }
         else
@@ -136,9 +144,9 @@ void renew_frame_horse(RHorse *h)
         ee_vu0_normalize3(dir, dir);
         ee_vscale_xyzw(dir, dir, 180.0f);
         ee_copy16(line[1], &h->prev);
-        line[1][1] = h->height;
+        line[1][1] = h->start_height;
         ee_vadd_xyzw(dir, &h->old, dir);
-        line[0][1] = h->radius;
+        line[0][1] = h->end_height;
         if ((short)CollisionDetectLine(hit, hitf, line[1], dir, type)) {
             ee_vsub_xyzw(dir, hit, &h->old);
             h->pos.x += line[0][0];
@@ -147,8 +155,8 @@ void renew_frame_horse(RHorse *h)
     }
     if (horse->rider) {
         HorseUnit *rider = horse->rider;
-        short st = *(short *)((char *)rider + 0x8c);
-        if (st != 80 && st != 79) {
+        short motion = ((const HorseRiderState *)rider)->motion;
+        if (motion != 80 && motion != 79) {
             HorseFrame *dst = &rider->frame;
             dst->position[0] = h->pos.x;
             dst->position[1] = h->pos.y;
