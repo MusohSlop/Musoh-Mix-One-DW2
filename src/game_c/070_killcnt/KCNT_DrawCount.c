@@ -1,5 +1,6 @@
 /* killcnt.c: KCNT_DrawCount */
 #include "069_setprim.h"
+#include "230_libvifpk.h"
 
 typedef unsigned long long u64;
 
@@ -13,8 +14,7 @@ extern Packet KCntPkt[2];
 extern TextureInfo KCntTexInfo[23];
 extern int KCntTimer, KCntBackUp;
 extern unsigned int KCntFlushTime, KCntFlushNum;
-extern char gVif1Packet[2][32];
-extern void sceVif1PkRef(void *, void *, int, int, int, int);
+extern sceVif1Packet gVif1Packet[2];
 
 #define SCE_GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv) \
     ((u64)(wms) | ((u64)(wmt) << 2) | ((u64)(minu) << 4) | ((u64)(maxu) << 14) | \
@@ -55,7 +55,7 @@ void KCNT_DrawCount(void)
     Sprite *s, *sp;
     TextureInfo *t, *info;
     Coord a, b;
-    int pulse, offset, alpha, number, power, digit, timer, i, j;
+    int pulse, offset, alpha, number, power, digit, timer, trail_timer, trail_step, i, j;
     unsigned int flush, count;
     int left, right, expand, top, bottom;
     u64 color;
@@ -93,8 +93,10 @@ void KCNT_DrawCount(void)
                 s->corners[1].y = 0;
                 s->corners[1].z = 0;
             } else {
-                offset = KCntTimer * (8 - j);
-                alpha = (j + 1) * 32 - KCntTimer * 2 * (j + 1);
+                trail_timer = KCntTimer;
+                offset = trail_timer * (8 - j);
+                trail_step = j + 1;
+                alpha = trail_step * 32 - (trail_timer * 2) * trail_step;
                 set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
                 set_position(s, 1, (unsigned short)t->x + (unsigned short)t->w,
                              t->y + t->h, 0xffff);
@@ -167,7 +169,7 @@ void KCNT_DrawCount(void)
                 b.i[1] = a.i[1] + info->h;
                 a.i[0] = info->u + info->w * digit;
                 b.i[0] = a.i[0] + info->w;
-                set_texture_clamp_first(sp, &a, &b);
+                set_texture(sp, &a, &b);
                 sp->rgbaq = color;
             }
             power /= 10;
@@ -177,5 +179,6 @@ void KCNT_DrawCount(void)
             right += 120;
         }
     }
-    sceVif1PkRef(gVif1Packet[*(int *)0x70003ffc], packet, 300, 0, 0, 0);
+    sceVif1PkRef(&gVif1Packet[*(int *)0x70003ffc], (u_long128 *)packet,
+                 sizeof(*packet) / sizeof(u_long128), 0, 0, 0);
 }
