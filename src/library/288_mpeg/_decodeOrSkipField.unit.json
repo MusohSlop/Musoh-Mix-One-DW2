@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 64,
- "blocker": "second-field tail: original movz-reuses the constant-1 register for the _decPicture result and keeps the return -1 block inline (beq over b end); ours converts ret via movn and branches straight to the epilogue (was 93) | LF: original's && result starts from the constant-1 register and is cleared with movz (T=1; if(!c) T=0); ?:, if/else and !(...) forms all give movn/T=0"
+ "blocker": "second-field tail: original movz-reuses the constant-1 register for the _decPicture result and keeps the return -1 block inline (beq over b end); ours converts ret via movn and branches straight to the epilogue (was 93) | LF: original's && result starts from the constant-1 register and is cleared with movz (T=1; if(!c) T=0); ?:, if/else and !(...) forms all give movn/T=0",
+ "wave091": "Wave 091: no-gcse, 991111, 991111-01, no-cse-follow-jumps, regrouped &&, explicit if/else assignment, unsigned ret tried (64/83/83/64/64/70/64). Still 64; initial boolean materialization and final movz remain absent."
 }

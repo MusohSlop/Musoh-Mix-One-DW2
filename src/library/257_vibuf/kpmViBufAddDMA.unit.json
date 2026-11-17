@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 81
+ "score": 54,
+ "blocker": "Wave 091: loop-local tagid makes tag argument evaluation precede pointer arguments (81 -> 54). Remaining arithmetic grouping of prev, initial last remainder copy and saved-register allocation. Eight builds incl. baseline: prev order/split, last split, id reuse, for-header increment, loop tagid, do-loop."
 }
