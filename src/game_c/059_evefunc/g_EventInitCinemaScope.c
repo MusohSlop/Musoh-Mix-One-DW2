@@ -11,13 +11,23 @@ typedef struct CineTile {
 typedef struct CineData {
     unsigned int header[4];
     GifTag giftag;
-    u64 alpha, alpha_reg;
+    u64 alpha, alpha_reg;             /* TEST_2 value and GIF A+D selector. */
     CineTile tile[2];
 } CineData;
 
 typedef struct CineManager {
     unsigned int active, count, mode, step;
 } CineManager;
+
+enum {
+    VIF_FLUSH = 0x11000000,
+    VIF_DIRECT = 0x50000000,
+    CINE_GIF_QWORDS = sizeof(CineData) / sizeof(u128) - 1,
+    GIF_REG_AD = 14,
+    GS_REG_TEST_2 = 0x48,
+    GS_TEST_DEPTH_ALWAYS = (1 << 16) | (1 << 17),
+    GS_TEST_ATST_NE = 7 << 1
+};
 
 extern CineData _sCineData[2];
 extern CineManager _sCineMger;
@@ -31,14 +41,14 @@ void g_EventInitCinemaScope(void)
         CineData *frame = &_sCineData[i];
 
         *(u128 *)&_sCineData[i].giftag = 0;
-        frame->header[2] = 0x11000000;
+        frame->header[2] = VIF_FLUSH;
         frame->giftag.nloop = 1;
         frame->giftag.eop = 1;
+        frame->header[3] = VIF_DIRECT | CINE_GIF_QWORDS;
         frame->giftag.nreg = 1;
-        frame->header[3] = 0x50000008;
-        frame->giftag.reg0 = 14;
-        frame->alpha = 0x3000e;
-        frame->alpha_reg = 0x48;
+        frame->giftag.reg0 = GIF_REG_AD;
+        frame->alpha = GS_TEST_DEPTH_ALWAYS | GS_TEST_ATST_NE;
+        frame->alpha_reg = GS_REG_TEST_2;
         frame->header[0] = 0;
         frame->header[1] = 0;
         {
