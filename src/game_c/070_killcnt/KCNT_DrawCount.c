@@ -4,16 +4,25 @@
 
 typedef unsigned long long u64;
 
+enum {
+    COUNT_DIGITS = 4,
+    TRAIL_SPRITES = 4,
+    LABEL_SPRITES = 3,
+    FLASH_START = LABEL_SPRITES + COUNT_DIGITS * TRAIL_SPRITES,
+    SPRITE_COUNT = FLASH_START + COUNT_DIGITS,
+    BLANK_DIGIT = 10
+};
+
 typedef GsprmTexInfo TextureInfo;
 typedef struct Corner { unsigned short u, v; int unused; unsigned short x, y; unsigned int z; } Corner;
 typedef struct Sprite { GsprmEnv env; u64 tex0, prim, rgbaq; Corner corners[2]; u64 padding; } Sprite;
-typedef struct Packet { unsigned int vif[4]; Sprite sprite[23]; } Packet;
+typedef struct Packet { unsigned int vif[4]; Sprite sprite[SPRITE_COUNT]; } Packet;
 typedef union Coord { int i[4]; unsigned short h[8]; } Coord;
 
 extern Packet KCntPkt[2];
-extern TextureInfo KCntTexInfo[23];
-extern int KCntTimer, KCntBackUp;
-extern unsigned int KCntFlushTime, KCntFlushNum;
+extern TextureInfo KCntTexInfo[SPRITE_COUNT];
+extern int KCntTimer, KCntBackUp, KCntFlushTime;
+extern unsigned int KCntFlushNum;
 extern sceVif1Packet gVif1Packet[2];
 
 #define SCE_GS_SET_CLAMP(wms, wmt, minu, maxu, minv, maxv) \
@@ -24,11 +33,6 @@ extern sceVif1Packet gVif1Packet[2];
     (s)->corners[c].x = (gScreenX + (X)) << 4; \
     (s)->corners[c].y = (gScreenY + (Y) / gResV_div) << 4; \
     (s)->corners[c].z = (Z); \
-}
-
-#define set_xy(s, c, X, Y) { \
-    (s)->corners[c].x = (gScreenX + (X)) << 4; \
-    (s)->corners[c].y = (gScreenY + (Y) / gResV_div) << 4; \
 }
 
 static __inline__ void set_texture(Sprite *s, Coord *a, Coord *b)
@@ -76,16 +80,16 @@ void KCNT_DrawCount(void)
 
     number = KCntBackUp;
     power = 1000;
-    for (i = 0; i < 4; i++) {
+    for (i = 0; i < COUNT_DIGITS; i++) {
         if (number > power - 1)
             digit = number / power % 10;
         else
-            digit = (i == 3) ? 0 : 10;
+            digit = (i == COUNT_DIGITS - 1) ? 0 : BLANK_DIGIT;
         timer = KCntTimer;
-        for (j = 0; j < 4; j++) {
-            s = &packet->sprite[3 + i * 4 + j];
-            t = &KCntTexInfo[3 + i * 4 + j];
-            if (digit == 10 || (!timer && j != 3)) {
+        for (j = 0; j < TRAIL_SPRITES; j++) {
+            s = &packet->sprite[LABEL_SPRITES + i * TRAIL_SPRITES + j];
+            t = &KCntTexInfo[LABEL_SPRITES + i * TRAIL_SPRITES + j];
+            if (digit == BLANK_DIGIT || (!timer && j != TRAIL_SPRITES - 1)) {
                 s->corners[0].x = 0;
                 s->corners[0].y = 0;
                 s->corners[0].z = 0;
@@ -113,8 +117,8 @@ void KCNT_DrawCount(void)
 
     flush = KCntFlushTime;
     if (flush == 0) {
-        for (i = 0; i < 4; i++) {
-            s = &packet->sprite[19 + i];
+        for (i = 0; i < COUNT_DIGITS; i++) {
+            s = &packet->sprite[FLASH_START + i];
             s->corners[0].x = 0;
             s->corners[0].y = 0;
             s->corners[0].z = 0;
@@ -145,14 +149,14 @@ void KCNT_DrawCount(void)
         right = offset - expand * 2;
         expand *= 4;
         power = 1000;
-        sp = &packet->sprite[19];
-        info = &KCntTexInfo[19];
-        for (i = 0; i < 4; i++) {
+        sp = &packet->sprite[FLASH_START];
+        info = &KCntTexInfo[FLASH_START];
+        for (i = 0; i < COUNT_DIGITS; i++) {
             if (KCntFlushNum > (unsigned int)(power - 1))
                 digit = KCntFlushNum / (unsigned int)power % 10;
             else
-                digit = (i == 3) ? 0 : 10;
-            if (digit == 10) {
+                digit = (i == COUNT_DIGITS - 1) ? 0 : BLANK_DIGIT;
+            if (digit == BLANK_DIGIT) {
                 sp->corners[0].x = 0;
                 sp->corners[0].y = 0;
                 sp->corners[0].z = 0;
@@ -160,16 +164,22 @@ void KCNT_DrawCount(void)
                 sp->corners[1].y = 0;
                 sp->corners[1].z = 0;
             } else {
+                int top_y;
+
                 top = info->y - expand;
                 bottom = info->y + expand + 144;
-                set_position(sp, 0, left, top, 0xffff);
-                set_xy(sp, 1, right + 120, bottom);
-                sp->corners[1].z = 0xffff;
+                sp->corners[0].x = (gScreenX + left) << 4;
+                top_y = (gScreenY + top / gResV_div) << 4;
+                sp->corners[0].z = 0xffff;
+                sp->corners[1].x = (gScreenX + right + 120) << 4;
+                sp->corners[0].y = top_y;
+                sp->corners[1].y = (gScreenY + bottom / gResV_div) << 4;
                 a.i[1] = info->v;
                 b.i[1] = a.i[1] + info->h;
                 a.i[0] = info->u + info->w * digit;
                 b.i[0] = a.i[0] + info->w;
                 set_texture(sp, &a, &b);
+                sp->corners[1].z = 0xffff;
                 sp->rgbaq = color;
             }
             power /= 10;
