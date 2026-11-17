@@ -30,6 +30,7 @@ void DrawFireTorch(SplashSheet *sheet, int buf)
     SheetVertices *vertices;
     float q;
     int i;
+    EffectVector *row2, *row1;
 
     if (sceVu0ClipAll(&vMin, &vMax, GsWSMATRIX, &sheet->position, 1))
         return;
@@ -41,9 +42,11 @@ void DrawFireTorch(SplashSheet *sheet, int buf)
     sceVu0TransMatrix(work, work, &sheet->position);
     sceVu0MulMatrix(work, GsWSMATRIX, work);
     sceVu0MulMatrix(screen, work, (float (*)[4])sheet->f170);
+    row1 = (EffectVector *)screen[1];
+    row2 = (EffectVector *)screen[2];
     for (i = 0; i < 4; i++)
         sceVu0DivVectorXYZ((EffectVector *)screen[i], (EffectVector *)screen[i], screen[i][3]);
-    if (sceVu0ClipScreen3((EffectVector *)screen[0], (EffectVector *)screen[1], (EffectVector *)screen[2]))
+    if (sceVu0ClipScreen3((EffectVector *)screen[0], row1, row2))
         return;
     if (sceVu0ClipScreen((EffectVector *)screen[3]))
         return;
