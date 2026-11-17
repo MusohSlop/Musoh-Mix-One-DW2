@@ -15,7 +15,8 @@
   "0x2c2cf8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 58,
- "blocker": "regalloc in the font loop (rgb/x+w/zero pseudos get t8/s2/s0 vs s2/t8/t7); base, hide and line blocks byte-exact"
+ "state": "exact",
+ "score": 0,
+ "blocker": "",
+ "note": "Resume A native typed sprite vertex fields58->8, canonical x/y/z vertex store ordering -> whole checker MATCH. Actual unsigned sceVif1PkRef scalar arguments corrected; five checks incl baseline/final."
 }

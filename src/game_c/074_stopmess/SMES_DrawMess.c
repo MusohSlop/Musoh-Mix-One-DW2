@@ -5,7 +5,13 @@ typedef struct TilePacket {
     unsigned char data[176];
 } TilePacket;
 typedef struct SprtPacket {
-    unsigned char data[208];
+ unsigned char prefix[160];
+ u64 rgba;
+ unsigned short u0,v0;unsigned uvpad;
+ unsigned short x0,y0;unsigned z0;
+ unsigned short u1,v1;unsigned uvpad1;
+ unsigned short x1,y1;unsigned z1;
+ unsigned char tail[8];
 } SprtPacket;
 typedef struct SMesPacket {
     unsigned char vif[16];
@@ -29,7 +35,7 @@ extern int SMES_HideXY[2][2], SMES_HideWH[2], SMES_HideCol[4];
 extern int SMES_FontXY[2], SMES_FontWH[2], SMES_FontCol[4];
 extern int SMES_LineXY[2][2], SMES_LineWH[2], SMES_LineCol[4];
 extern Vif1Packet gVif1Packet[2];
-extern void sceVif1PkRef(void *packet, void *data, int qwc, int opt1, int opt2, int irq);
+extern void sceVif1PkRef(void *packet, void *data, unsigned qwc, unsigned opt1, unsigned opt2, unsigned irq);
 
 #define SMES_SET_TILE(d, xy, wh, col) \
     { \
@@ -56,14 +62,14 @@ void SMES_DrawMess(void)
         SMES_SET_TILE(d, SMES_HideXY[i], SMES_HideWH, SMES_HideCol)
     }
     for (i = 0; i < 2; i++) {
-        d = p->font[i].data;
-        *(int *)&d[180] = 0xffff;
-        *(short *)&d[176] = (gScreenX + SMES_FontXY[0]) << 4;
-        *(short *)&d[178] = (gScreenY + SMES_FontXY[1] / gResV_div) << 4;
-        *(short *)&d[192] = (gScreenX + (SMES_FontXY[0] + SMES_FontWH[0])) << 4;
-        *(short *)&d[194] = (gScreenY + (SMES_FontXY[1] + SMES_FontWH[1]) / gResV_div) << 4;
-        *(int *)&d[196] = 0xffff;
-        *(u64 *)&d[160] = GS_SET_RGBAQ(SMES_FontCol[0], SMES_FontCol[1], SMES_FontCol[2], SMES_FontCol[3] / (2 - i), 1);
+        SprtPacket *sprt=&p->font[i];
+        sprt->x0 = (gScreenX + SMES_FontXY[0]) << 4;
+        sprt->y0 = (gScreenY + SMES_FontXY[1] / gResV_div) << 4;
+        sprt->z0 = 0xffff;
+        sprt->x1 = (gScreenX + (SMES_FontXY[0] + SMES_FontWH[0])) << 4;
+        sprt->y1 = (gScreenY + (SMES_FontXY[1] + SMES_FontWH[1]) / gResV_div) << 4;
+        sprt->z1 = 0xffff;
+        sprt->rgba = GS_SET_RGBAQ(SMES_FontCol[0], SMES_FontCol[1], SMES_FontCol[2], SMES_FontCol[3] / (2 - i), 1);
     }
     for (i = 0; i < 2; i++) {
         d = p->line[i].data;
