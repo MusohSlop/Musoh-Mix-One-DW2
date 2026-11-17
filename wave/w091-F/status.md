@@ -65,3 +65,4 @@ ORecordKPuts: nonmatching 1168 -> 974; known static data bindings remove unresol
 Parked OptionMainInput (99) after 8 attempts; sequential/nested switch and explicit zero-input cases do not reproduce the original decision tree.
 g_set_smallmap_kyoten: MATCH, 1,264 code bytes plus 4 owned .lit4 bytes; reused exact g_set_objMatrix body, post-write list increment, and natural rotation-axis store order recover all matrix/loop scheduling (8 attempts). Existing shared EE matrix macro only.
 MMcChDirSub: nonmatching 73 -> 31; clear-loop count initialization restores most pointer/counter allocation. Saved-register swap and two loop ties remain after 8 attempts.
+KPutsMain: nonmatching 878 -> 288; shared context layout removes malformed pointers/unbound alias, and inline handle/cell searches recover allocation and occupancy addressing. Remaining span-loop and character-dispatch scheduling parked after 8 attempts.
