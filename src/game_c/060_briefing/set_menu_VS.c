@@ -144,7 +144,9 @@ void set_menu_VS(int on)
                 g_kWindowCol(15, 4);
             for (j = 0; j < 12; j++) {
                 if (check_on_game(side, j) > 0) {
-                    Group *group = &group_info[side].entry[maindata.general[side][j].group];
+                    const General *general = &maindata.general[side][j];
+                    int group_id = general->group;
+                    Group *group = &group_info[side].entry[group_id];
                     if (!group->state) {
                         brbuf->menu[side + 6] = set_font(&brbuf->fonts, chara_name[group->def->character],
                                                          side * 160 + 44, 120, 72, 24, 1);

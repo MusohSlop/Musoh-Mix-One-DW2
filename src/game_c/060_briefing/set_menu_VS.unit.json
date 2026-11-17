@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 373,
+ "score": 306,
  "note": "Shared exact army-name and colored-font helpers recover argument lifetimes; separate current/next menu index improves loop allocation.",
- "blocker": "Remaining loop strength reduction and pointer/register scheduling after 8 attempts."
+ "blocker": "Early menu loop strength reduction and remaining packet/font local-register scheduling.",
+ "checkpoint_followup": "Explicit selected-general and group index separates lookup scopes. Original inner lookup multiply-add returns and score improves 373 to 306. Whole valid MISMATCH 1656/1640 B, owned 10 B literal MATCH. Native group array and initial do-while were neutral, alternate clear-loop 311 and guarded font reservation 837 rejected. Six bounded checks."
 }
