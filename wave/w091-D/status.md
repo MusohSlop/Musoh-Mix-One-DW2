@@ -59,3 +59,5 @@ init_event_motion64→14 retained: shared initial/frame pointer fixes every regi
 InitSelectCharaModels100→28: direct shared frame/count/sizes and indexed size loop restore motion allocation. Eight trials completed, fresh check MISMATCH524/532 B. Remaining hoisted84, base-rounding register pair and two inner-loop NOPs.
 
 check_can_use_charactor638→8: typed unlock-status view and inline eligibility helper restore original address construction and every byte from0x34 onward. Fresh check MISMATCH904/904 B, owned .rodata MATCH; only first eligibility-arm order remains. Eight trials completed. bInitPad31 unchanged after final four trials (8 total).
+
+army_data_calc552→90 retained: explicit army iterators, deferred signed morale narrowing, early group iterator and private aggregate field helpers. Eight trials; fresh check MISMATCH1248/1256 B. Remaining snapshot address/register association, enemy-base reuse and notification temporary.
