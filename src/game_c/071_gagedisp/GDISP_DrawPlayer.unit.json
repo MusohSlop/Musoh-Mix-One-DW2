@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 986,
- "blocker": "structure: original second loop keeps (i+11)*208 / (i+14)*208 / (i+11)<<5 multiplies (no strength reduction except the GdPlTimeLen pointer, counter not reversed); ours reduces them; also 6 s-regs (frame 144) vs ours 4, re-read of GdPlLifeLenNow after the texture branch",
- "note": "; wave6/big2b: sprite-2 helper and percent after it, tex base local 1085->1004"
+ "score": 454,
+ "blocker": "remaining loop strength reduction and register lifetimes; 1308/1344 bytes, frame176 vs144",
+ "note": "wave091-A: recover native208-byte sprite getter, documented volatile X/Y/resolution statement order in Rect, RGBA helper, original lower-halfword timer/life fields, and shared function-local sprite/texture cursor as in exact DrawEnemy. Eight attempts: getter+lower-halfword reads999; Rect/RGBA824; int length plus raw-packet union788; texture word/halfword union788; plain structs with shared cursor454 retained; scoped texture cursors560; CLAMP/width expression649; timed-gauge inline helper549. No flag/profile sweep. Whole checker valid MISMATCH with no owned data; capped."
 }

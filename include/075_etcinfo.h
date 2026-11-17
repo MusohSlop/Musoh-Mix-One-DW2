@@ -60,7 +60,7 @@ extern EVec4 EInf_BanVert;
 extern EinfFog Fog_inf;
 extern EVec4 GSPRM_ClipMinv, GSPRM_ClipMaxv;
 extern float GsWSMATRIX[4][4];
-extern int gResV_div;
+extern volatile int gResV_div; /* PROCESS v2 route B; same screen register as003_system/044_kanji. */
 extern u_long64 gVif1Packet[][4];
 extern EinfClut *gulClutData;
 extern u_long64 sprt_tex0;

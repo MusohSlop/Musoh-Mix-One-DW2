@@ -1,6 +1,24 @@
 #include "ee_macros.h"
 #include "075_etcinfo.h"
 
+static __inline__ float project_fog_vertex(int *screen, float world[4][4], float *position, float zero)
+{
+    EVec4 vertex;
+    float q;
+    sceVu0ApplyMatrix(vertex, world, position);
+    q = 1.0f / vertex[3];
+    sceVu0ScaleVector(vertex, vertex, q);
+    vertex[3] = Fog_inf.f[4] + Fog_inf.f[5] * q;
+    if (vertex[3] > 255.0f)
+        vertex[3] = 255.0f;
+    else if (vertex[3] < zero)
+        vertex[3] = zero;
+    vertex[2] *= 0.0625f;
+    vertex[3] *= 0.0625f;
+    sceVu0FTOI4Vector(screen, vertex);
+    return q;
+}
+
 void EINF_DrawBan(void)
 {
     EVec4 axis, position;
@@ -11,12 +29,11 @@ void EINF_DrawBan(void)
     float local[4][4] __attribute__((aligned(16)));
     float world[4][4] __attribute__((aligned(16)));
     int tex[4] __attribute__((aligned(16)));
-    EVec4 vertex;
     BanPacket *packet = &EInf_BanPkt[EINF_DBUF_ID];
     BanManager *man = &EInf_BanMan;
     BanSprite *sprite;
     int alpha, frame, offset0, offset1;
-    float q, zero, ax, ay;
+    float zero, ax, ay;
     u_long64 tex0;
 
     if (man->active == 0)
@@ -45,17 +62,7 @@ void EINF_DrawBan(void)
     sceVu0MulMatrix(world, GsWSMATRIX, local);
     if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, position, 1))
         return;
-    sceVu0ApplyMatrix(vertex, world, EInf_BanVert);
-    q = ee_div_s(1.0f, vertex[3]);
-    sceVu0ScaleVector(vertex, vertex, q);
-    vertex[3] = Fog_inf.f[4] + Fog_inf.f[5] * q;
-    if (vertex[3] > 255.0f)
-        vertex[3] = 255.0f;
-    else if (vertex[3] < zero)
-        vertex[3] = zero;
-    vertex[2] *= 0.0625f;
-    vertex[3] *= 0.0625f;
-    sceVu0FTOI4Vector(screen, vertex);
+    project_fog_vertex(screen, world, EInf_BanVert, zero);
 
     sprite = &packet->sprite[0];
     corner1[0] = screen[0] + 384;
