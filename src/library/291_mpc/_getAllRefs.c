@@ -43,9 +43,14 @@ void _getAllRefs(int x, int y, int macroblock_type, int motion_type, int PMV[2][
             ref[0][1] = _forwBot;
             ref[1][0] = _backTop;
             ref[1][1] = _backBot;
-            sel = 0;
-            if (_picture_coding_type == 2 && _isSecondField)
-                sel = bot != motion_vertical_field_select[0][0];
+            {
+                int predictive_picture = 2;
+                int coding_type;
+                coding_type = _picture_coding_type;
+                sel = 0;
+                if (coding_type == predictive_picture && _isSecondField)
+                    sel = bot != motion_vertical_field_select[0][0];
+            }
             if (motion_type == 1 || !(macroblock_type & 8)) {
                 _getRef0(ref[sel][motion_vertical_field_select[0][0]], 0, 0, 0, 16, x, y,
                          PMV[0][0][0], PMV[0][0][1], fld, 0);
