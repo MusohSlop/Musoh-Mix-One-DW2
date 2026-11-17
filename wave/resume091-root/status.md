@@ -1,0 +1,1 @@
+DispShadow2253d60:800B whole MATCH with14 groundedrelocations and8Bliterals; recovered retained pre-Claude source with native inline geometry helper, redirected to existing shared macros. No macro/header/profile default changes.

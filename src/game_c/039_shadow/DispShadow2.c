@@ -1,57 +1,45 @@
 #include "ee_macros.h"
-#include "039_shadow.h"
-
-void DispShadow2(float *pos, Shadow *shadow, float rot_x, float rot_y)
-{
-    ShadowMatrix work;
-    ShadowVector center;
-    void *pk = gVif1Packet + SHADOW_DBUF_ID * 32;
-    ShadowPacket *packet = &shadow->packets[SHADOW_DBUF_ID];
-    ShadowQuad *q;
-    float depth, angle, radius, s, c;
-    int fog, i;
-
-    ee_copy16(center, pos);
-    center[1] -= 5.0f;
-    center[3] = 1.0f;
-    ee_unit_matrix(work);
-    ee_vu0_rot_matrix_x(work, work, rot_x);
-    ee_vu0_rot_matrix_y(work, work, rot_y);
-    sceVu0TransMatrix(work, work, center);
-    sceVu0MulMatrix(work, GsWSMATRIX, work);
-    fog = (unsigned int)(Fog_inf.base + Fog_inf.scale / work[3][3]);
-    if (fog >= 256)
-        fog = 255;
-    else if (fog < 0)
-        fog = 0;
-    center[0] = 0.0f;
-    center[1] = 0.0f;
-    center[2] = 0.0f;
-    center[3] = 1.0f;
-    q = &packet->quad[3];
-    sceVu0RotTransPers(q, work, center, 0);
-    fog <<= 4;
-    depth = work[3][3];
-    q->w[3] = fog;
-    if (depth < 200.0f)
-        q->w[3] = fog | 0x8000;
-    q = &packet->quad[4];
-    for (i = 0; i < 9; i++) {
-        q++;
-        angle = ((float)i * 360.0f * 0.125f) * 3.1415927410125732f / 180.0f;
-        if (ee_fabs_mask(angle) < 1.5707963705062866f)
-            radius = 180.0f;
-        else
-            radius = 100.0f;
-        ee_vu0_sincos(angle, &s, &c);
-        center[2] = radius * s;
-        center[0] = c * 50.0f;
-        sceVu0RotTransPers(q, work, center, 0);
-        depth = work[3][3];
-        q->w[3] = fog;
-        if (depth < 200.0f)
-            q->w[3] = fog | 0x8000;
-        q++;
-    }
-    sceVif1PkRef(pk, packet, 22, 0, 0, 0);
+typedef unsigned int U;
+typedef struct __attribute__((aligned(16))) {float x,y,z,w;} Vector;
+typedef struct {Vector columns[4];} Matrix;
+typedef union {U words[4];float f[4];} Q;
+extern unsigned char gVif1Packet[2][32];
+extern Matrix GsWSMATRIX;
+extern float Fog_inf[6];
+extern U fptoui(float);
+extern void sceVu0TransMatrix(Matrix*,const Matrix*,const Vector*);
+extern void sceVu0MulMatrix(Matrix*,const Matrix*,const Matrix*);
+extern void sceVu0RotTransPers(Q*,const Matrix*,const void*,int);
+extern void sceVif1PkRef(void*,void*,int,int,int,int);
+static __inline__ void draw_shadow_geometry(Vector *position,Q *draw,float xangle,float yangle){
+ Matrix matrix;Vector point;int alpha,i;Q *vertex;
+ sdk_copy16(&point,position);point.y-=5.0f;point.w=1.0f;
+ sdk_identity_matrix(&matrix);
+ sdk_rotate_matrix_x_micro(&matrix,&matrix,xangle);
+ sdk_rotate_matrix_y_micro(&matrix,&matrix,yangle);
+ sceVu0TransMatrix(&matrix,&matrix,&point);
+ sceVu0MulMatrix(&matrix,&GsWSMATRIX,&matrix);
+ alpha=fptoui(Fog_inf[4]+Fog_inf[5]/matrix.columns[3].w);
+ if(alpha>255)alpha=255;else if(alpha<0)alpha=0;
+ vertex=draw+3;
+ point.x=0;point.y=0;point.z=0;point.w=1;
+ sceVu0RotTransPers(vertex,&matrix,&point,0);
+ alpha<<=4;
+ {float depth=matrix.columns[3].w;vertex->words[3]=alpha;if(depth<200.0f)vertex->words[3]=alpha|0x8000;}
+ vertex=draw+4;
+ for(i=0;i<9;i++,vertex++){
+  float angle,s,c,radius;
+  vertex++;
+  angle=(float)i*360.0f*0.125f*3.1415927410125732f/180.0f;
+  radius=sdk_abs(angle)<1.5707963705062866f?180.0f:100.0f;
+  sdk_sincos_micro(angle,&s,&c);
+  point.z=radius*s;point.x=c*50.0f;
+  sceVu0RotTransPers(vertex,&matrix,&point,0);
+  {float depth=matrix.columns[3].w;vertex->words[3]=alpha;if(depth<200.0f)vertex->words[3]=alpha|0x8000;}
+ }
+}
+void DispShadow2(Vector *position,Q *shadow,float xangle,float yangle){
+ int frame=*(int*)0x70003ffc;void *packet=&gVif1Packet[frame];Q *draw=shadow+frame*22;
+ draw_shadow_geometry(position,draw,xangle,yangle);
+ sceVif1PkRef(packet,draw,22,0,0,0);
 }
