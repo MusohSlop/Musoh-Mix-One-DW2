@@ -18,7 +18,7 @@
     "0x2e5188"
   ],
   "tier": "exact",
-  "state": "matched",
+  "state": "exact",
   "score": 0,
   "note": "Targeted RTL pass: whole MATCH1208 B in two checks, no owned data. Share idx across the unweighted and both weighted vertex traversals; keep i as the block counter. The vertex index now has36 weighted references/live91 and ranks above the temporary address20/live46, producing the original s1 index and s2 temporary. Shared header unchanged."
 }

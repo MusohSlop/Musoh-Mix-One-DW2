@@ -15,7 +15,7 @@
     "0x226fe8"
   ],
   "tier": "exact",
-  "state": "matched",
+  "state": "exact",
   "score": 0,
   "blocker": "",
   "note": " | nov17/E (8 attempts):269->112. Initialize texture base then index it, and advance packet q by25/13 words as each command is emitted; all code through+0x1a4 now exact. Remaining block-count load scheduling, vertex field copy scheduling, and final packet zero allocation. no-strict-aliasing125, explicit u128 zero112, cached blocks143; best pointer-walking source retained. Second bounded pass:112->7 same988 B. Emit xyz in x/y/z order; advance q by9 before terminal zero; name packet tag separately from size in inline FlushCells. All code through+0x340 exact. Remaining seven words: size/tag versus 0x01000404 register assignment and two header-store offsets/order. Eight attempts including baseline; extra packet-head helper55, no-gcse404, scoped explicit zero7. Parked. Nov17 E targeted RTL pass: 7 -> MATCH988B. Write p->w[0]=tag before p->w[3]=0x01000404; disjoint packet fields preserve semantics. Reversed source last-use order changes local tag/VIF-code live ranges and register assignment, removes the VIF-code reload spill, and emits the original store schedule. Five checks: baseline7/dumps, DMA-tag helper7, early VIF-code local55, VIF local after size55, swapped header storesMATCH. Whole checker --all --relocate MATCH; no owned data. Header unchanged."
