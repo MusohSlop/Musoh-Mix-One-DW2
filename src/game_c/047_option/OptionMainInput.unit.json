@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 99,
- "note": "switch tree: the original 64-bit pad switch decision tree is rooted at the lowest case (0x400, as in OptionEditInputSub1 at 256) where ours balances at 0x2000; plus regalloc. Not yet explained by stmt.c balance_case_nodes"
+ "score": 7,
+ "note": "Recover the 64-bit trigger decision tree, three adjustable command types, and snapshot order of ISR-shared pad masks. Seven instruction words differ only in allocation of the result and repeat index."
 }
