@@ -64,3 +64,8 @@
 - `sceMpegDemuxPssRing` retained84 after seven fresh checks. Diagnosed GCSE insertion before loop entry preventing invariant motion; long-limit/no-GCSE restores hoisting but constant6 is still spilled by global allocation. Pointer comparisons and callback helper are worse; no source/profile changes.
 
 - `sceSifExecRequest` closed at eight conservative C checks, retained14. Pointer-to-array append helper still collapses six target address operations; later rec store only reaches6refs/56life (17), and split final count48 changes loop layout. Source unchanged.
+
+- Continued `kpmViBufAddDMA` RTL phase stopped at four checks: baseline54, pointer-output54, return-value54, split remainder62. Initial remainder still uses a block-local modulo result then copies to global last; original uses mfhi directly into last. Retained54 source unchanged.
+- Fresh `g_SetEventNameDynamic` phase stopped at three checks: baseline16, text-return helper18, helper parameter reuse28. String materialization scheduling, offset address/result coalescing and plcon_on/memcpy argument scheduling remain; related transferred Name/Super untouched.
+- Fresh `init_fade` phase stopped at six checks, retained130. Original has tile cursor plus byte-offset induction, while candidate adds an alpha cursor that displaces DMA constant hoisting. Tile/full-packet helpers130/268, p->alpha266, explicit packet/tile cursors307 and no-GCSE284 do not recover original induction selection. Source unchanged.
+- `still_gtmake` fresh native array-address and direct inline-body probes233/334 regress retained193. Loop optimizer picks the body-pointer induction at offset0x160 rather than original work-base induction with field offsets0x140+. No header edits or padding.
