@@ -19,19 +19,19 @@ typedef struct LoopContext {
     LoopHandle handle;
 } LoopContext;
 
-void KPutsLoop(char *text)
+int KPutsLoop(char *text)
 {
     int seat = ((LoopContext *)&kc)->handle.halves.seat;
-    unsigned int id, i, count, oldest, maximum;
+    unsigned int id, i, count, oldest, maximum, previous;
     if (seat >= 4) seat = FindFreeSeat();
     id = KPutsMain(text, 0, 256);
     seat = KPutsSeatSub(seat, 0, (kc.y * gResV_div - 16) / gResV_div,
                        640, (kc.moji_h + 32) / (unsigned int)gResV_div, 16);
     if (id < 256 && kc.entry[id].active)
         KPutsLoopPlConvert(id, 180);
-    if (((LoopContext *)&kc)->handle.halves.id != 256) {
-        unsigned int previous;
-        KPutsFade(((LoopContext *)&kc)->handle.halves.id, 1, 16);
+    previous = ((LoopContext *)&kc)->handle.halves.id;
+    if (previous != 256) {
+        KPutsFade(previous, 1, 16);
         previous = ((LoopContext *)&kc)->handle.halves.id;
         if (previous < 256 && kc.entry[previous].active) {
             SpAnim *p = &kc.str_anim[previous];
@@ -61,5 +61,5 @@ void KPutsLoop(char *text)
             p->counter = p->time;
         }
     }
-    ((LoopContext *)&kc)->handle.packed = (seat << 16) | id;
+    return ((LoopContext *)&kc)->handle.packed = ((unsigned int)seat << 16) | id;
 }
