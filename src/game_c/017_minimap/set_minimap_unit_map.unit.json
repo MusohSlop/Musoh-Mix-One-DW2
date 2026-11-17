@@ -16,9 +16,9 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 106,
- "note": "wave6/big7f: clean rewrite (shortloop; VU0 sincos fan/strip, ee_copy16 vertex copies, q word from float bits through *(u_int*)&). Remaining: multiply order in the fan loop, hoisted &player_buff in the strip-uv loop, register allocation.",
- "blocker": "Same 3156-byte text; remaining ring-loop multiply/store scheduling, RGBA packing, and final strip player-buffer base hoist/register allocation. Initial fan setup and most projection code now exact.",
+ "score": 22,
+ "note": "wave6/big7f: clean rewrite (shortloop; VU0 sincos fan/strip, ee_copy16 vertex copies, q word from float bits through *(u_int*)&). Remaining: multiply order in the fan loop, hoisted &player_buff in the strip-uv loop, register allocation. D source-order/RTL phase: baseline106, missing-file preprocessing failure, ring order22, named first pointer22, existing split-copy primitive482 rejected, destination-returning copy helper22. Inner-radius coordinates before outer coordinates and reversed shared zero-store source order recover all FP choices. Retained plain source-order candidate; six attempted checks, stop with two unused rather than fabricate pointer uses. Whole3156/3156 MISMATCH; owned literal section MATCH. Parent-requested seventh check: split-copy only at final UV first vertex scores130, changes spill slots and uses native sp-relative store; rejected. Six successful compiles plus one missing-file failure; one check unused.",
+ "blocker": "Final strip UV first-vertex spilled pointer reload at0x97c replaces original v1 reuse at0x9a4; associated four store/call-argument scheduling differences. All earlier bytes exact.",
  "attempts_2026_11_17": [
   "baseline696",
   "direct radius-table expressions690",

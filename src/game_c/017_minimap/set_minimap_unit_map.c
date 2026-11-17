@@ -111,14 +111,14 @@ void set_minimap_unit_map(float *pos, float angle)
     /* ring: quad strip between 0.9 and 1.0 of the radius */
     base4 = map_u_buff4[MM_BUFFER];
     ee_vu0_sincos(0.0f, &s, &co);
-    v[3].v[2] = 0.0f;
     v[1].v[2] = 0.0f;
+    v[3].v[2] = 0.0f;
     v[1].v[3] = 1.0f;
     v[3].v[3] = 1.0f;
-    v[3].v[0] = pos[0] + s * mini_map_data[mm_data.size][0] * 0.5f;
-    v[3].v[1] = pos[1] + co * mini_map_data[mm_data.size][0] * 0.5f * 0.5f;
     v[1].v[0] = pos[0] + s * mini_map_data[mm_data.size][0] * 0.5f * 0.9f;
     v[1].v[1] = pos[1] + co * mini_map_data[mm_data.size][0] * 0.5f * 0.9f * 0.5f;
+    v[3].v[0] = pos[0] + s * mini_map_data[mm_data.size][0] * 0.5f;
+    v[3].v[1] = pos[1] + co * mini_map_data[mm_data.size][0] * 0.5f * 0.5f;
     q = base4 + 32;
     for (i = 0; i < 32; i++) {
         ee_copy16(&v[0], &v[1]);
@@ -130,10 +130,10 @@ void set_minimap_unit_map(float *pos, float angle)
             v[1].v[3] = 1.0f;
             v[3].v[2] = 0;
             v[3].v[3] = 1.0f;
-            v[3].v[0] = pos[0] + s * radius * 0.5f;
-            v[3].v[1] = pos[1] + co * radius * 0.5f * 0.5f;
             v[1].v[0] = pos[0] + s * radius * 0.5f * 0.9f;
             v[1].v[1] = pos[1] + co * radius * 0.5f * 0.9f * 0.5f;
+            v[3].v[0] = pos[0] + s * radius * 0.5f;
+            v[3].v[1] = pos[1] + co * radius * 0.5f * 0.5f;
         }
         MM_XYZ(32, &v[0])
         MM_XYZ(56, &v[1])
@@ -147,8 +147,8 @@ void set_minimap_unit_map(float *pos, float angle)
     v[1].v[1] = -co * 10.0f * 0.9f;
     v[3].v[0] = s * 10.0f;
     v[3].v[1] = -co * 10.0f;
-    v[3].v[2] = 0.0f;
     v[1].v[2] = 0.0f;
+    v[3].v[2] = 0.0f;
     v[1].v[3] = 1.0f;
     v[3].v[3] = 1.0f;
     q = base4 + 32;
