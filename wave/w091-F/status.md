@@ -60,3 +60,5 @@ player_isolation_check_and_mes: nonmatching 201 -> 186; separate neighborhood of
 set_j_bu: nonmatching 185 -> 177; signed group-index products and sibling font-helper signature improve address allocation. Counter spill placement remains after 8 attempts.
 OptionAnimeBackElastic: nonmatching 304 -> 278; separate frame/list access and reuse of the 600-tick phase remainder improve setup. Palette stores and RGBA scheduling remain after 8 attempts.
 OptionRecordCommonPut: MATCH, 1,196 code bytes plus 144 owned .data bytes; exact sibling packet getter and integer primitive argument recover pointer lifetimes; vertex-order alpha writes close scheduling. Reconstructed record coordinate table matches at .data+0x43490 (6 search attempts).
+Parked MMcSizeChkSub (54) after 7 fresh attempts; context scopes, phase helper, and compiler variants leave the three saved-register rotation unresolved.
+ORecordKPuts: nonmatching 1168 -> 974; known static data bindings remove unresolved aliases; fixed selector/category distinction and rank-string/variadic declarations. Eight attempts leave substantial tail-merging/allocation differences; owned format data remains unreconstructed.
