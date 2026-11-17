@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 196,
  "blocker": "Remaining UV and texture cursor allocation and initial-state store scheduling. Whole code is a valid equal-size mismatch.",
- "note": "Recover the four original UV rows and texture pairs, including the pair used by the stage renderer, and walk the selected texture row inside each frame."
+ "note": "Recover the four original UV rows and texture pairs, including the pair used by the stage renderer, and walk the selected texture row inside each frame.",
+ "native_packets": "Exact SMES_InitMess initializes the base and paired line and hide records as 176-byte GS tiles and the two font records as 208-byte padded GS sprites. The native layout preserves the original 0x520-byte frame stride and the font pair at 0x220. The initial XY pairs and zero-sized tiles agree with the entrance animation. Pinned score remains 196."
 }
