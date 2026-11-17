@@ -11,9 +11,14 @@ struct CCamera {
   CVector near(0,0,nearValue),far(0,0,farValue);
   __aml__7CVectorRC7CMatrix(&near,projection);
   __aml__7CVectorRC7CMatrix(&far,projection);
-  near.z/=near.w;far.z/=far.w;
-  nearDistance=nearValue;farDistance=farValue;
-  fogNear=near.z;fogFar=far.z;density=densityValue/(far.z-near.z);
+  float nearZ=near.z/near.w, farZ=far.z/far.w;
+  fogNear=nearZ;
+  fogFar=farZ;
+  near.z=nearZ;
+  far.z=farZ;
+  farDistance=farValue;
+  nearDistance=nearValue;
+  density=densityValue/(far.z-near.z);
  }
 };
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*m,CCamera*c,int time,int weather,int stage){
