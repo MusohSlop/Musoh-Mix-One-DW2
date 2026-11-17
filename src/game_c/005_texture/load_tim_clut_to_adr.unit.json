@@ -10,11 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/005_texture/load_tim_clut_to_adr.bindings.json",
  "functions": [
   "0x20bd70"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 274
+ "score": 87,
+ "blocker": "Correct u64 palette return/masks and initialized is8; exact next-address helper logic reduces 274\u219287. Eight trials: inline/flattened 87, seven-argument call 67 (scratch only; unused a6 evidence insufficient), no-gcse 83, widened loop counters156, 991111-01 135. Remaining allocation, branch shape and first width-loop alignment. Fresh check MISMATCH, 488/496 B; owned rodata differs with code offsets."
 }
