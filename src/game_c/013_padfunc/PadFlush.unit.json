@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 107,
- "blocker": "first clear loop register allocation; work-data loop hoists actuator base before analog-count clearing",
- "note": "wave091/D: explicit next-index local preserves original outer mult-by34 instead of strength-reduced pointer loop. Separate pressure base improves164\u2192107. Array-index/postincrement/scoped-counter variants tried; eight iterations."
+ "score": 46,
+ "blocker": "First clear-loop constant scheduling and the early sample-base address in the work-data loop remain.",
+ "note": "wave091/D: explicit next-index local preserves original outer mult-by34 instead of strength-reduced pointer loop. Separate pressure base improves164\u2192107. Array-index/postincrement/scoped-counter variants tried; eight iterations. Direct output clearing follows the matching clear-loop structure in CheckPadData and restores its register allocation. Typed 32-byte samples expose the error byte read by the exact pad callback. Whole 508/500 B MISMATCH, with no owned data."
 }
