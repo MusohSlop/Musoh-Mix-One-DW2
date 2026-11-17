@@ -18,5 +18,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 67,
- "blocker": "Shared texture cursor and loop counter recover group allocation and required group-data reload. Remaining first-loop scheduling, retained MKNJ_Tex high address and final name/setup scheduling; six fresh checks."
+ "blocker": "Shared texture cursor and loop counter recover group allocation and required group-data reload. Remaining first-loop scheduling, retained MKNJ_Tex high address and final name/setup scheduling; six fresh checks.",
+ "note": "Checkpoint 138: original group-definition offsets and 7-byte unit data records establish the character/subordinate names and the units gate. Explicit 24-pixel glyph origins use the same unsigned cell code as the name renderer. Identical diff at score 67, 508/516 B MISMATCH. Eight bounded checks."
 }

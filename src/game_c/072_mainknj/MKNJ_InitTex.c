@@ -1,23 +1,42 @@
 #include "072_mainknj.h"
-struct TexUnit{unsigned char pad[10],unit1,unit2,pad12[2],active;};
-struct TexGroup{unsigned char pad[76];struct TexUnit*data;};
-extern struct TexGroup group_info[2][255];
-extern unsigned char unit_data_table[256][7];
+
+typedef struct {
+    u8 prefix[10];
+    u8 character, sub;
+    u8 pad0c[2];
+    u8 units;
+} NameGroupDefinition;
+
+typedef struct {
+    u8 prefix[76];
+    NameGroupDefinition *definition;
+} NameGroup;
+
+typedef struct {
+    u8 name;
+    u8 rest[6];
+} UnitName;
+
+extern NameGroup group_info[2][255];
+extern UnitName unit_data_table[256];
 extern char *chara_name[256];
 extern unsigned int strlen(const char*);
 extern void KPutsReStart(int);
-extern void KanjiLoadUV(char*,int,int);
+extern void KanjiLoadUV(char *, int, int);
+
+enum { GLYPH_ATLAS_COLUMNS = 42, GLYPH_CELL_SIZE = 24 };
+
 void MKNJ_InitTex(void){
  int i,side,cursor;MknjTex *tex;char **name;
  tex=MKNJ_Tex;i=255;
  do{tex->flag=0;i--;tex++;}while(i>=0);
  tex=MKNJ_Tex;
  for(i=0;i<2;i++){
-  struct TexGroup *group=group_info[i];int n=254;
+  NameGroup *group=group_info[i];int n=254;
   do{
-   if(group->data->active){
-    tex[unit_data_table[group->data->unit1][0]].flag=1;
-    tex[unit_data_table[group->data->unit2][0]].flag=1;
+   if(group->definition->units){
+    tex[unit_data_table[group->definition->character].name].flag=1;
+    tex[unit_data_table[group->definition->sub].name].flag=1;
    }
    n--;group++;
   }while(n>=0);
@@ -27,14 +46,21 @@ void MKNJ_InitTex(void){
   tex->width=strlen(*name)>>1;
   if(tex->flag){
    int width=tex->width;
-   if(cursor/42!=(cursor+width)/42)cursor=(cursor/42)*42+42;
+   if (cursor / GLYPH_ATLAS_COLUMNS != (cursor + width) / GLYPH_ATLAS_COLUMNS)
+    cursor = (cursor / GLYPH_ATLAS_COLUMNS) * GLYPH_ATLAS_COLUMNS + GLYPH_ATLAS_COLUMNS;
    tex->code=cursor;cursor+=width;
   }else tex->code=0;
   name++;i--;tex++;
  }while(i>=0);
  tex=MKNJ_Tex;KPutsReStart(cursor);i=255;name=chara_name;
  do{
-  if(tex->flag){unsigned int code=tex->code;KanjiLoadUV(*name,(code%42)*24,(code/42)*24);}
+  if (tex->flag) {
+   unsigned int code = tex->code;
+   int glyph_y = (code / GLYPH_ATLAS_COLUMNS) * GLYPH_CELL_SIZE;
+   int glyph_x = (code % GLYPH_ATLAS_COLUMNS) * GLYPH_CELL_SIZE;
+
+   KanjiLoadUV(*name, glyph_x, glyph_y);
+  }
   name++;i--;tex++;
  }while(i>=0);
 }
