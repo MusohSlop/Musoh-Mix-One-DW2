@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 97
+ "score": 93,
+ "note": "string equality helper initializes its result before counter, restoring loop-entry scheduling; saved-register/outer-loop pressure remains after 8 search iterations"
 }
