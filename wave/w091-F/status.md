@@ -38,3 +38,16 @@ g_init_briefing_stagename_back: nonmatching 585 -> 31; scalar coordinate calcula
 OptionCsr23FreePut: nonmatching 640 -> 163; established volatile screen globals and ascending list activation; Y expression scheduling remains.
 OMakeMsgVifgt: nonmatching 510 -> 230; cached glyph-search limit/pointer, known volatile screen globals, 990721 profile.
 g_kPutNum: nonmatching 292 -> 262; owned blank/minus strings bound separately, explicit magnitude selection and padding counter; code still MISMATCH.
+SMES_ReadMessData: nonmatching 232 -> 126; cached character, direct texture-result stores, and grouped CLUT offsets restore original loop structure; register allocation remains.
+SMES_StartMess: nonmatching 477 -> 239; vector-based CLAMP, indexed font packet selection, and grouped initializations recover UV operations and initialization order; allocation remains.
+KPutsLoop: nonmatching 461 -> 202; shared kc layouts correct seat/entry/animation strides and remove an unresolved alias; cached previous id and conditional animation lookup recover loads. Scan retains the original 257 entries, including its sentinel.
+KPutsLoopPlConvert: nonmatching 206 -> 141; cached loop id and reuse of accumulated width/remaining travel restore setup and final-loop lifetimes; original first-loop pointer/cursor copies remain unexplained.
+Parked MMcOpenSub (93) after 8 search iterations; phase-expression, helper, and profile hypotheses did not improve it.
+MMcMkDirSub: nonmatching 145 -> 36; distinct plain-result conditions and renewed card pointer scopes match complete control flow; only saved-register allocation remains.
+set_leader_name: bound its 24-byte switch table at original .rodata+0xc920; owned data MATCH and code MISMATCH (106 -> 92). Eight bounded trials found no source gain.
+OptionSetAnimeCommandFade: nonmatching 115 -> 84; corrected list-clear order and non-strength-reduced loop profile restore entry argument lifetimes; remaining loop allocation differs.
+Parked OptionCsr23Put (283) after 8 search iterations; known volatile declaration, coordinate helper, and profile variants did not improve the existing draft.
+KPutsSeatSub: nonmatching 555 -> 247; recovered seat count/animation layout, typed packet vertices, and shared lower-band rectangle code remove invalid aliases and byte/word access errors; packet-base scheduling remains.
+Ls5Make: nonmatching 776 -> 558; established volatile screen declarations restore screen reads/divisions. Parked after 2 attempts because the remaining fivefold RGB packing is the already-investigated Ls5MakeRGB blocker.
+SMES_ActOutMess: nonmatching 172 -> 49; reused timer/size scalars and explicit line displacement restore division/lifetime behavior; corrected equal-value store ordering across later timer blocks.
+KPutsVifcodeSort: MATCH, 748 bytes; recovered shared kc layouts and tmpno array fix malformed strides/aliases. Natural selection sort and sprite/animation compaction match on the first typed reconstruction (2 attempts including baseline).

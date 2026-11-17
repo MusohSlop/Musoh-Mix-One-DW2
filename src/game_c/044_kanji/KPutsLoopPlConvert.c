@@ -3,13 +3,14 @@
 void KPutsLoopPlConvert(int id, unsigned int time)
 {
     int left;
-    int top, bottom, x, total, rest;
+    int top, bottom, x;
     unsigned int i;
+    unsigned int loop_id = kc.loop_id;
 
-    if (kc.loop_id == 0x100) {
+    if (loop_id == 0x100) {
         left = (KspbufSelect(1, kc.entry[id].start)->vertex[1].w1.pos.x >> 4) - gScreenX;
     } else {
-        SpAnim *a = &kc.sp_anim[kc.entry[kc.loop_id].start][0];
+        SpAnim *a = &kc.sp_anim[kc.entry[loop_id].start][0];
 
         left = a->time - a->counter;
     }
@@ -41,14 +42,14 @@ void KPutsLoopPlConvert(int id, unsigned int time)
         p->counter = 0;
         x = x + w + 1;
     }
-    total = x + 640;
-    rest = total - (total < left ? total : left);
+    x += 640;
+    left = x - (x < left ? x : left);
     for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
         SpAnim *p = &kc.sp_anim[i][0];
 
-        p->pad18 = total;
+        p->pad18 = x;
         p->step = time ? 640 / time : 640;
-        p->time = total;
-        p->counter = rest;
+        p->time = x;
+        p->counter = left;
     }
 }

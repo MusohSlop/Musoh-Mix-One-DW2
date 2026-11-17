@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 206,
+ "score": 141,
  "blocker": "orig stores the sprite fields through a copy of the strength-reduced pointer (move a0,s2) and copies x, giving lower priority to the giv; ours stores through the giv (s-register permutation)"
 }
