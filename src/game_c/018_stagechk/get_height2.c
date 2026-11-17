@@ -15,12 +15,25 @@ typedef struct TerrainCell {
 } TerrainCell;
 extern TerrainCell *Stg_basep;
 
-float get_height2(float *position, float *normal, void **ground, int mode)
+enum {
+    TERRAIN_SAMPLE_SPACING = 500,
+    TERRAIN_SAMPLE_COUNT = 161,
+    TERRAIN_MAX_COORDINATE = (TERRAIN_SAMPLE_COUNT - 1) * TERRAIN_SAMPLE_SPACING,
+    COLLISION_CELL_SPACING = 5000,
+    TERRAIN_WALK_ATTRIBUTE_MASK = 7
+};
+
+typedef TerrainCell TerrainSampleRow[TERRAIN_SAMPLE_COUNT];
+
+typedef float TerrainVector[4] __attribute__((aligned(16)));
+typedef int TerrainIntVector[4] __attribute__((aligned(16)));
+
+float get_height2(TerrainVector position, TerrainVector normal, void **ground, int mode)
 {
-    float tile_vector[4] __attribute__((aligned(16)));
-    float edge[4] __attribute__((aligned(16)));
-    int coordinate[4] __attribute__((aligned(16)));
-    float hit_position[4] __attribute__((aligned(16)));
+    TerrainVector tile_vector;
+    TerrainVector edge;
+    TerrainIntVector coordinate;
+    TerrainVector hit_position;
     int world_x, world_z, tile_z, cell_x, cell_z;
     int height_mode;
     int tile_x;
@@ -32,9 +45,9 @@ float get_height2(float *position, float *normal, void **ground, int mode)
     float offset_x;
     float base_height;
     CollisionObject *hit;
-    int tile_origin_x;
-    TerrainCell *cell;
-    TerrainCell *next_row;
+    int tile_origin_x, tile_origin_z;
+    const TerrainCell *cell;
+    const TerrainCell *next_row;
 
     normal[0] = 0.0f;
     normal[1] = -1.0f;
@@ -46,9 +59,9 @@ float get_height2(float *position, float *normal, void **ground, int mode)
     if (height <= pos_x) {
         pos_z = position[2];
         if (height <= pos_z) {
-            if ((pos_x <= 80000.0f) && (pos_z <= 80000.0f)) {
-                sceVu0ScaleVector(tile_vector, position, 0.002f);
-                sceVu0ScaleVector(&edge[0], position, 0.0002f);
+            if ((pos_x <= (float)TERRAIN_MAX_COORDINATE) && (pos_z <= (float)TERRAIN_MAX_COORDINATE)) {
+                sceVu0ScaleVector(tile_vector, position, (1.0f / TERRAIN_SAMPLE_SPACING));
+                sceVu0ScaleVector(&edge[0], position, (1.0f / COLLISION_CELL_SPACING));
                 sceVu0FTOI0Vector(coordinate, position);
                 world_x = coordinate[0];
                 world_z = coordinate[2];
@@ -59,7 +72,7 @@ float get_height2(float *position, float *normal, void **ground, int mode)
                 cell_x = coordinate[0];
                 cell_z = coordinate[2];
                 cell = Stg_basep;
-                cell += tile_x + tile_z * 161;
+                cell += tile_x + tile_z * TERRAIN_SAMPLE_COUNT;
                 if (ground != 0) {
                     hit = GetHeightCobj(cell_x, cell_z, hit_position, normal, position);
                     if (hit != 0) {
@@ -69,36 +82,37 @@ float get_height2(float *position, float *normal, void **ground, int mode)
                     *ground = 0;
                 }
                 {
-                    if (!(cell->flags & 7)) {
+                    if (!(cell->flags & TERRAIN_WALK_ATTRIBUTE_MASK)) {
                         height = GetHeightFobj(cell_x, cell_z, position, normal, height_mode);
                     } else {
-                        tile_origin_x = tile_x * 0x1F4;
-                        next_row = cell + 161;
+                        tile_origin_x = tile_x * TERRAIN_SAMPLE_SPACING;
+                        next_row = cell + sizeof(TerrainSampleRow) / sizeof(TerrainCell);
                         world_x = world_x - tile_origin_x;
                         coordinate[0] = tile_origin_x;
-                        world_z = world_z - tile_z * 0x1F4;
-                        coordinate[2] = tile_z * 0x1F4;
+                        tile_origin_z = tile_z * TERRAIN_SAMPLE_SPACING;
+                        world_z = world_z - tile_origin_z;
+                        coordinate[2] = tile_origin_z;
                         sceVu0ITOF0Vector(tile_vector, &coordinate[0]);
-                        world_x -= 500;
+                        world_x -= TERRAIN_SAMPLE_SPACING;
                         offset_x = tile_vector[0];
                         offset_z = tile_vector[2];
                         edge[3] = tile_vector[3] = 1.0f;
-                        if (((-world_z * -0x1F4) + (world_x * 0x1F4)) <= 0) {
-                            tile_vector[0] = 500.0f;
+                        if (((-world_z * -TERRAIN_SAMPLE_SPACING) + (world_x * TERRAIN_SAMPLE_SPACING)) <= 0) {
+                            tile_vector[0] = (float)TERRAIN_SAMPLE_SPACING;
                             tile_vector[2] = 0.0f;
                             tile_vector[1] = cell[1].height - cell->height;
                             edge[0] = 0.0f;
-                            edge[2] = 500.0f;
+                            edge[2] = (float)TERRAIN_SAMPLE_SPACING;
                             edge[1] = next_row->height - cell->height;
                             base_height = cell->height;
                         } else {
-                            tile_vector[0] = -500.0f;
-                            offset_z += 500.0f;
-                            offset_x += 500.0f;
+                            tile_vector[0] = -(float)TERRAIN_SAMPLE_SPACING;
+                            offset_z += (float)TERRAIN_SAMPLE_SPACING;
+                            offset_x += (float)TERRAIN_SAMPLE_SPACING;
                             tile_vector[2] = 0.0f;
                             tile_vector[1] = next_row->height - next_row[1].height;
                             edge[0] = 0.0f;
-                            edge[2] = -500.0f;
+                            edge[2] = -(float)TERRAIN_SAMPLE_SPACING;
                             edge[1] = cell[1].height - next_row[1].height;
                             base_height = next_row[1].height;
                         }
