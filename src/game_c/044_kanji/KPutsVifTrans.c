@@ -1,16 +1,50 @@
 #include "044_kanji.h"
+#include "069_setprim.h"
 #include "230_libvifpk.h"
-typedef unsigned int u128 __attribute__((mode(TI)));
+
 typedef union {
- u128 q;
+ u_long128 q;
  struct {u64 nloop:15,eop:1,pad:30,pre:1,prim:11,flg:2,nreg:4;u64 reg0:4,regs:60;} b;
 } GifTag;
-typedef struct {unsigned int vif[4];GifTag tag;u64 value,reg;} RegisterPacket;
+
 typedef struct {
- char env[160];RegisterPacket fixed_dither[2];char before_restore[0xb80-0x100];
- RegisterPacket restore_dither[2];char sprite_env[160];RegisterPacket mosaic[2],normal[2];
+    unsigned int vif[4];
+    GifTag tag;
+    GsprmAD write;
+} RegisterPacket;
+
+typedef struct {
+    unsigned int vif[4];
+    u64 tag[2];
+    GsprmAD writes[8];  /* setup tag sends eight A+D writes */
+} EnvironmentPacket;
+
+typedef struct {
+    unsigned int vif[4];
+    u64 tag[2], prim;
+    GsprmGourVtx vertex[4];
+    u64 pad;
+} SeatBand;
+
+typedef struct {
+    unsigned int vif[4];
+    u64 tag[2], tex0, prim;
+    GsprmGourTexVtx vertex[4];
+} GlyphPacket;
+
+typedef struct {
+    EnvironmentPacket seat_env;
+    RegisterPacket fixed_dither[2];
+    char before_restore[0xb80 - 0x100];
+    RegisterPacket restore_dither[2];
+    EnvironmentPacket sprite_env;
+    RegisterPacket mosaic[2], normal[2];
+    char before_final[0x12d40 - 0xd40];
+    EnvironmentPacket final_env;
 } PacketView;
-typedef struct { u_long128 words[7]; } SeatBand;
+
+#define PACKET_QWORDS(type) (sizeof(type) / sizeof(u_long128))
+
 extern sceVif1Packet gVif1Packet[2];
 extern u64 gDither[2];
 extern void KPutsPlconClear(unsigned),KPutsVifcodeSort(void),KPutsSeatControlFade(int),KPutsSeatControlCaution(int,int),KPutsSpControl(void);
@@ -20,10 +54,39 @@ static inline void InitRegister(RegisterPacket *p){
  p->tag.q=0;
  p->tag.b.nloop=1;p->tag.b.eop=1;p->tag.b.nreg=1;p->tag.b.reg0=14;
 }
-typedef struct {char prefix[0x17620];int seats_enabled;SpAnim seat_anim[4];char gap[0x1eec8-0x176c4];int mosaic;} ExtendedContext;
-static inline int SeatsEnabled(void){return ((ExtendedContext*)&kc)->seats_enabled;}
-static inline SpAnim *SeatControl(int i){return &((ExtendedContext*)&kc)->seat_anim[i];}
-static inline int Mosaic(void){return ((ExtendedContext*)&kc)->mosaic;}
+typedef struct {
+    int active, mode;
+    int from_alpha, to_alpha, clear_on_finish;
+    int params[3];
+    int time, counter;
+} SeatAnimation;
+
+typedef struct {
+    unsigned char prefix[0x12e28];
+    unsigned int first_cell;
+    unsigned char before_occupancy[0x15a90 - 0x12e2c];
+    unsigned int occupied[1764];  /* 42 x 42 atlas cells */
+    unsigned int seat_count;
+    SeatAnimation seat_anim[4];
+    unsigned char before_mosaic[0x1eec8 - 0x176c4];
+    int mosaic;
+} ExtendedContext;
+
+static inline int SeatsEnabled(void)
+{
+    return ((ExtendedContext *)&kc)->seat_count != 0;
+}
+
+static inline SeatAnimation *SeatControl(int i)
+{
+    return &((ExtendedContext *)&kc)->seat_anim[i];
+}
+
+static inline int Mosaic(void)
+{
+    return ((ExtendedContext *)&kc)->mosaic;
+}
+
 static inline RegisterPacket *FramePacket(RegisterPacket *base,int frame){return base+frame;}
 void KPutsVifTrans(void){
  int frame=*(int*)0x70003ffc;
@@ -41,7 +104,7 @@ void KPutsVifTrans(void){
  }
  KPutsVifcodeSort();
  {
-  SpAnim *animation = SeatControl(0);
+  SeatAnimation *animation = SeatControl(0);
   int seat;
   for (seat = 0; seat < 4; seat++, animation++) {
    if (animation->active) {
@@ -57,19 +120,19 @@ void KPutsVifTrans(void){
  }
  KPutsSpControl();
  if(SeatsEnabled()){
-  sceVif1PkRef(packet,(u_long128 *)&kc,10,0,0,0);
-  InitRegister(fixed);fixed->value=0x2121121221211212ULL;fixed->reg=0x44;
-  sceVif1PkRef(packet,(u_long128 *)fixed,3,0,0,0);
+  sceVif1PkRef(packet,(u_long128 *)&view->seat_env,PACKET_QWORDS(EnvironmentPacket),0,0,0);
+  InitRegister(fixed);fixed->write.data=0x2121121221211212ULL;fixed->write.addr=0x44;
+  sceVif1PkRef(packet,(u_long128 *)fixed,PACKET_QWORDS(RegisterPacket),0,0,0);
   for(i=0;i<4;i++)if(kc.seat[i].used==1){
    SeatBand *band = SeatspSelect(2, i);
    for (j = 0; j < 3; j++, band++)
-    sceVif1PkRef(packet, band->words, 7, 0, 0, 0);
+    sceVif1PkRef(packet, (u_long128 *)band, PACKET_QWORDS(SeatBand), 0, 0, 0);
   }
-  InitRegister(restore);restore->value=gDither[frame];restore->reg=0x44;
-  sceVif1PkRef(packet,(u_long128 *)restore,3,0,0,0);
+  InitRegister(restore);restore->write.data=gDither[frame];restore->write.addr=0x44;
+  sceVif1PkRef(packet,(u_long128 *)restore,PACKET_QWORDS(RegisterPacket),0,0,0);
  }
  if(kc.sp_enabled){
-  sceVif1PkRef(packet,(u_long128 *)view->sprite_env,10,0,0,0);
+  sceVif1PkRef(packet,(u_long128 *)&view->sprite_env,PACKET_QWORDS(EnvironmentPacket),0,0,0);
   mode=0;
   for(i=0;i<256;i++){
    if(kc.entry[i].active==1){
@@ -77,21 +140,21 @@ void KPutsVifTrans(void){
      if(mode==0&&kc.entry[i].pad==1){
       int level=Mosaic()&15;
       InitRegister(mosaic);
-      if(level){u64 mask=(unsigned int)(0x3ff-mosaic_masks[level]);mosaic->value=(mask<<4)|((mask<<24)|15);}
-      else mosaic->value=5;
-      mosaic->reg=9;mode=1;sceVif1PkRef(packet,(u_long128 *)mosaic,3,0,0,0);
+      if(level){u64 mask=(unsigned int)(0x3ff-mosaic_masks[level]);mosaic->write.data=(mask<<4)|((mask<<24)|15);}
+      else mosaic->write.data=5;
+      mosaic->write.addr=9;mode=1;sceVif1PkRef(packet,(u_long128 *)mosaic,PACKET_QWORDS(RegisterPacket),0,0,0);
      }else if(mode==1&&kc.entry[i].pad==0){
-      InitRegister(normal);normal->reg=9;normal->value=5;
-      mode=0;sceVif1PkRef(packet,(u_long128 *)normal,3,0,0,0);
+      InitRegister(normal);normal->write.addr=9;normal->write.data=5;
+      mode=0;sceVif1PkRef(packet,(u_long128 *)normal,PACKET_QWORDS(RegisterPacket),0,0,0);
      }
     }
-    for(j=(int)kc.entry[i].start;j<=(int)kc.entry[i].end;j++)sceVif1PkRef(packet,(u_long128 *)KspbufSelect(2,j),9,0,0,0);
+    for(j=(int)kc.entry[i].start;j<=(int)kc.entry[i].end;j++)sceVif1PkRef(packet,(u_long128 *)KspbufSelect(2,j),PACKET_QWORDS(GlyphPacket),0,0,0);
    }
   }
-  sceVif1PkRef(packet,(u_long128 *)((char*)&kc+0x12d40),10,0,0,0);
+  sceVif1PkRef(packet,(u_long128 *)&view->final_env,PACKET_QWORDS(EnvironmentPacket),0,0,0);
  }
- for(id=(unsigned)kc.sub_table;id<kc.table_max;id++){
-  unsigned *used=(unsigned*)((char*)&kc+0x15a90)+id;
+ for(id=((ExtendedContext *)&kc)->first_cell;id<kc.table_max;id++){
+  unsigned int *used=&((ExtendedContext *)&kc)->occupied[id];
   if(*used==2)*used=0;
  }
  kc.field_12e34=(kc.field_12e34+1)&0xffff;

@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 667,
- "note": "Typed shared kanji context, GIF bitfields and recovered mosaic mask table remove malformed pointers and data aliases. Use a separate seat animation slot and cursor, the verified one-argument fade declaration, and a typed SDK VIF descriptor and three-seat-band traversal. The original 64-byte mosaic table still matches. Score 740 to 667."
+ "score": 627,
+ "note": "Typed shared kanji context, GIF bitfields and recovered mosaic mask table remove malformed pointers and data aliases. Use a separate seat animation slot and cursor, the verified one-argument fade declaration, and a typed SDK VIF descriptor and three-seat-band traversal. The original 64-byte mosaic table still matches. Score 740 to 667. Checkpoint 137: original KPutsInitSub establishes the three 160-byte environment packets, and the seat/glyph producers establish 112-byte bands and 144-byte glyph packets. Derive SDK transfer sizes from those types and use the verified atlas occupancy and seat animation records. Score 667 to 627, 1832/1856 B MISMATCH; 64-byte mosaic table MATCH."
 }
