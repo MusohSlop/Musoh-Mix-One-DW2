@@ -27,7 +27,8 @@ void scenario_koroukan_allies(void)
             algo_buff.flag[7] = 1;
             algo_buff.flag[14] = 1;
         } else if (check_dead_for_leader_down(group + 6)) {
-            situ_push_message(65, 0, 0, (group + 6 - 255)->x, (group + 6 - 255)->z);
+            SituGroupInfo *ally_group = &group_info[0][8];
+            situ_push_message(65, 0, 0, ally_group->x, ally_group->z);
             algo_buff.flag[7] = 1;
         }
     }
