@@ -4,7 +4,15 @@ extern struct {char p[0x38dcc];int text[10];}*ocp;
 extern char *chara_name[256];extern const char *numalp[10];
 extern char msg172[];
 extern char name172[8];
-extern const char *fmt172[6];
+/* Original Shift-JIS color controls and fixed-width rank formats. */
+static const char *fmt172[6] = {
+ "\033FB%s\201@\033FA%-3s\201@\033FF%6d\201@%5d",
+ "\033FB%s\201@\033FC%-3s\201@\033FF%6d\201@%5d",
+ "\033FB%s\201@\033FA%-3s\201@\033FF%5d\201@%6d",
+ "\033FB%s\201@\033FC%-3s\201@\033FF%5d\201@%6d",
+ "\033FB%s\201@\033FA%-3s\201@\033FF%3d\201f%02d\201h%02d",
+ "\033FB%s\201@\033FC%-3s\201@\033FF%3d\201f%02d\201h%02d"
+};
 extern unsigned strlen(const char*);extern char*strcpy(char*,const char*);
 extern int KPrintf(char*,const char*,...),KPuts(const char*);
 extern void KPutsPlMozaikuOnOff(int,int);

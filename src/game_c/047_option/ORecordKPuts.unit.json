@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 974,
- "note": "Known original static data symbols bound; fixed selector/category distinction and rank-string/variadic declarations. Code remains nonmatching; owned format data not reconstructed yet."
+ "note": "F capped code draft preserved at974. Wave091 A reconstructs six original Shift-JIS format literals and fmt.438 pointer table. Whole checker verifies24.data bytes at0x3708f8 and204.rodata bytes at0x3ab3a0 MATCH, including all six relocations and complete emitted string/padding bytes. Original pointer table establishes literal order; no value-only binding. msg.436/name.437 remain external bindings because their original symbols have zero recorded sizes. One data reconstruction/verification compile; no new code search."
 }
