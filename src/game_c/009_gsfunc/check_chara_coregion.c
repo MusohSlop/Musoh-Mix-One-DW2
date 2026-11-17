@@ -45,28 +45,31 @@ extern CcUnit *gDData;
 void check_chara_coregion(void)
 {
     CVec own, other, delta;
-    CcUnit *base = gDData, *unit, *target;
-    CcMotion *motion, *opponent;
+    CcUnit *base, *unit, *target;
+    CcMotion *opponent;
     float angle = 0.0f;
     float range, own_radius, other_radius, distance, push, a, d, s, c, r, x, z;
     int i, count, own_fixed, other_fixed;
 
     unit = &gDData[55];
+    base = gDData;
     for (i = 55; i >= 0; i--, unit--) {
+        CcMotion *motion;
         if (!unit->active) continue;
-        motion = unit->motion;
-        if (motion->busy) continue;
-        if (motion->motion == 82 || motion->motion == 79 || motion->motion == 80
-            || (unsigned short)(motion->motion - 103) < 7)
+        opponent = unit->motion;
+        if (opponent->busy) continue;
+        if (opponent->motion == 82 || opponent->motion == 79 || opponent->motion == 80
+            || (unsigned short)(opponent->motion - 103) < 7)
             continue;
-        own[0] = motion->position[0];
-        own[1] = motion->position[1];
-        own[2] = motion->position[2];
-        own[3] = motion->position[3];
+        own[0] = opponent->position[0];
+        own[1] = opponent->position[1];
+        own[2] = opponent->position[2];
+        own[3] = opponent->position[3];
         if (i >= 28 || !unit->info->allied) count = 28;
         else count = 56;
         target = &base[55];
         for (; count > 0; count--, target--) {
+            motion = unit->motion;
             if (unit == target) continue;
             if (!target->active) continue;
             opponent = target->motion;
