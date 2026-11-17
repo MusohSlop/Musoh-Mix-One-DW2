@@ -24,43 +24,76 @@ extern unsigned int strlen(const char*);
 extern void KPutsReStart(int);
 extern void KanjiLoadUV(char *, int, int);
 
-enum { GLYPH_ATLAS_COLUMNS = 42, GLYPH_CELL_SIZE = 24 };
+enum {
+    NAME_TEXTURE_COUNT = sizeof(MKNJ_Tex) / sizeof(MKNJ_Tex[0]),
+    NAME_GROUP_SIDES = (int)(sizeof(group_info) / sizeof(group_info[0])),
+    NAME_GROUPS_PER_SIDE = sizeof(group_info[0]) / sizeof(group_info[0][0]),
+    GLYPH_ATLAS_COLUMNS = 42,
+    GLYPH_CELL_SIZE = 24
+};
 
-void MKNJ_InitTex(void){
- int i,side,cursor;MknjTex *tex;char **name;
- tex=MKNJ_Tex;i=255;
- do{tex->flag=0;i--;tex++;}while(i>=0);
- tex=MKNJ_Tex;
- for(i=0;i<2;i++){
-  NameGroup *group=group_info[i];int n=254;
-  do{
-   if(group->definition->units){
-    tex[unit_data_table[group->definition->character].name].flag=1;
-    tex[unit_data_table[group->definition->sub].name].flag=1;
-   }
-   n--;group++;
-  }while(n>=0);
- }
- tex=MKNJ_Tex;name=chara_name;cursor=0;i=255;
- do{
-  tex->width=strlen(*name)>>1;
-  if(tex->flag){
-   int width=tex->width;
-   if (cursor / GLYPH_ATLAS_COLUMNS != (cursor + width) / GLYPH_ATLAS_COLUMNS)
-    cursor = (cursor / GLYPH_ATLAS_COLUMNS) * GLYPH_ATLAS_COLUMNS + GLYPH_ATLAS_COLUMNS;
-   tex->code=cursor;cursor+=width;
-  }else tex->code=0;
-  name++;i--;tex++;
- }while(i>=0);
- tex=MKNJ_Tex;KPutsReStart(cursor);i=255;name=chara_name;
- do{
-  if (tex->flag) {
-   unsigned int code = tex->code;
-   int glyph_y = (code / GLYPH_ATLAS_COLUMNS) * GLYPH_CELL_SIZE;
-   int glyph_x = (code % GLYPH_ATLAS_COLUMNS) * GLYPH_CELL_SIZE;
+void MKNJ_InitTex(void)
+{
+    int i, cursor;
+    MknjTex *tex;
+    char **name;
 
-   KanjiLoadUV(*name, glyph_x, glyph_y);
-  }
-  name++;i--;tex++;
- }while(i>=0);
+    tex = MKNJ_Tex;
+    i = NAME_TEXTURE_COUNT - 1;
+    do {
+        tex->flag = 0;
+        i--;
+        tex++;
+    } while (i >= 0);
+
+    tex = MKNJ_Tex;
+    for (i = 0; i < NAME_GROUP_SIDES; i++) {
+        NameGroup *group = group_info[i];
+        int n = NAME_GROUPS_PER_SIDE - 1;
+        do {
+            if (group->definition->units) {
+                tex[unit_data_table[group->definition->character].name].flag = 1;
+                tex[unit_data_table[group->definition->sub].name].flag = 1;
+            }
+            n--;
+            group++;
+        } while (n >= 0);
+    }
+
+    tex = MKNJ_Tex;
+    name = chara_name;
+    cursor = 0;
+    i = NAME_TEXTURE_COUNT - 1;
+    do {
+        tex->width = strlen(*name) >> 1;
+        if (tex->flag) {
+            int width = tex->width;
+            if (cursor / GLYPH_ATLAS_COLUMNS != (cursor + width) / GLYPH_ATLAS_COLUMNS)
+                cursor = (cursor / GLYPH_ATLAS_COLUMNS) * GLYPH_ATLAS_COLUMNS + GLYPH_ATLAS_COLUMNS;
+            tex->code = cursor;
+            cursor += width;
+        } else {
+            tex->code = 0;
+        }
+        name++;
+        i--;
+        tex++;
+    } while (i >= 0);
+
+    tex = MKNJ_Tex;
+    KPutsReStart(cursor);
+    i = NAME_TEXTURE_COUNT - 1;
+    name = chara_name;
+    do {
+        if (tex->flag) {
+            unsigned int code = tex->code;
+            int glyph_y = (code / GLYPH_ATLAS_COLUMNS) * GLYPH_CELL_SIZE;
+            int glyph_x = (code % GLYPH_ATLAS_COLUMNS) * GLYPH_CELL_SIZE;
+
+            KanjiLoadUV(*name, glyph_x, glyph_y);
+        }
+        name++;
+        i--;
+        tex++;
+    } while (i >= 0);
 }
