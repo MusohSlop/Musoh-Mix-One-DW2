@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 51,
- "blocker": "natural seat helper and result reuse restore division argument and saved-register lifetimes; initial rescaling and final animation stores remain after 8 search iterations"
+ "score": 28,
+ "blocker": "Fresh exact KWindowPos sibling inline body recovers initial rescale allocation/schedule (51->28); remaining animation-tail constant/address allocation. Baseline plus one grounded helper check; header unchanged."
 }

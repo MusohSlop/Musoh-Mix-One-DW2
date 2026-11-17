@@ -32,7 +32,7 @@ static __inline__ void Delta481(struct Sprite481*s,struct Tex481*t,int delta){s-
 void GDISP_DrawPlayer(void){
  struct Coord481 uv[2];
  struct Sprite481 *s;struct Tex481 *t;
- int life=GdPlLifeLenNow,percent,delta=GdPlMaxLenNow-64,i,place;
+ int life=GdPlLifeLenNow,percent,delta=GdPlMaxLenNow-64,i,place,index;
  struct Packet481*p=&GdPlPkt[*(int*)0x70003ffc];u64 texture;struct Tex481*tex=GdPlTexInfo;
  s=GetSprite(p,1);t=&tex[1];Width481(s,t,delta);
  s=GetSprite(p,2);t=&tex[2];Delta481(s,t,delta);
@@ -51,8 +51,8 @@ void GDISP_DrawPlayer(void){
   place/=10;
  }
  for(i=0;i<3;i++){
-  if(!GdPlTimeLen[i]){s=GetSprite(p,i+11);s->x1=s->x0;s=GetSprite(p,i+14);s->x1=s->x0;}
-  else{t=&tex[i+11];s=GetSprite(p,i+11);s->x1=(gScreenX+56+(unsigned short)t->x)<<4;t=&tex[i+14];s=GetSprite(p,i+14);s->x1=(gScreenX+((unsigned short)t->x+(unsigned short)GdPlTimeLen[i]))<<4;}
+  if(!GdPlTimeLen[i]){index=i+11;s=&p->sprite[index];s->x1=s->x0;index=i+14;s=&p->sprite[index];s->x1=s->x0;}
+  else{index=i+11;t=&GdPlTexInfo[index];s=&p->sprite[index];s->x1=(gScreenX+56+(unsigned short)t->x)<<4;index=i+14;t=&GdPlTexInfo[index];s=&p->sprite[index];s->x1=(gScreenX+((unsigned short)t->x+(unsigned short)GdPlTimeLen[i]))<<4;}
  }
  sceVif1PkRef(gVif1Packet[*(int*)0x70003ffc],p,238,0,0,0);
 }

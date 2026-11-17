@@ -1,6 +1,6 @@
 #include "044_kanji.h"
 
-extern int ToUpper(int c);
+extern unsigned char ToUpper(unsigned char c);
 
 unsigned int KPutsStrLen(char *text)
 {
