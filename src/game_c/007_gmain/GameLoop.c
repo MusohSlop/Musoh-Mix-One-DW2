@@ -74,8 +74,8 @@ int GameLoop(void)
    }
   }
   GetViewPos((Quad*)view);draw_stage((Quad*)view);draw_farscene();if(!(gGameMode&2))DrawItem();disp_shadows();disp_unit();DrawArrow();draw_stage_transparent();
+  if(gGameMode&0x1400){int f=Frame();fade_set_alpha_fixed(&gVif1Packet[f],f,48);}
   {int *fp=(int*)0x70003ffc;
-  if(gGameMode&0x1400){int f=*fp;fade_set_alpha_fixed(&gVif1Packet[f],f,48);}
   draw_List_control(*fp);draw_minimap();DMES_MoveDrawFont();
   if((gGameMode&0x12)!=2){
    MKNJ_DrawName();EINF_DrawBan();IMES_DrawInfo();draw_mainsprt();KPutsVifTrans();
