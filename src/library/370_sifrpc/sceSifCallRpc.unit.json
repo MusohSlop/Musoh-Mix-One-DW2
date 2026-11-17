@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 52,
- "blocker": "control flow of nowait/sema branches and rmode select (90 after the u_int packet words; was 87)",
- "wave091": "RPC addresses as unsigned words, typed/raw packet union and zero-callback arm first lower 90 -> 52. Union also closes _request_call; all 17 preexisting exact 370 units remain check.py MATCH. Remaining client setup order, branch likely choices and nowait return layout."
+ "score": 2,
+ "blocker": "Equal 436-byte body: only cd->rpcd.paddr and cd->rpcd.pid stores at offsets 0x74/0x78 are swapped.",
+ "wave091": "RPC addresses as unsigned words, typed/raw packet union and zero-callback arm first lower 90 -> 52. Union also closes _request_call; all 17 preexisting exact 370 units remain check.py MATCH. Remaining client setup order, branch likely choices and nowait return layout.",
+ "wave091_C": "52->2: common success return after nowait/blocking arms, packet RPC id read through common RpcPktHeader, server field before client field. Typed payload/raw address/helper variations did not close remaining store scheduling. Eight fresh attempts capped."
 }

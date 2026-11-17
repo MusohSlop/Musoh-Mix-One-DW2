@@ -13,7 +13,7 @@ struct BaseMatrix247{Matrix247 matrix;Vector247 vector;};
 struct BaseModel247:BaseObj247{Matrix247 world[2];BaseModel247*parent;int bone;PrimaryMotion247 primary,previous;MatrixSet247*matrices[2];BaseMatrix247*base;CModelData*model;int current;bool active;virtual~BaseModel247();void SetActive(bool b){active=b;}BaseModel247&ExchangeModel(CModelData*&previous,CModelData*replacement){previous=model;model=replacement;return*this;}};
 struct Part:BaseModel247{char lightTail[32];};
 struct Actor:Part{MotionState motion;Part sub[2];int pad976;Model*models[4];int count;void SetExtra(Motion*m){motion.data=m;if(m){Header*h=m->header;MotionState*p=&motion;int last=h->frames-1;p->other=0;p->current=0;p->end=last;}}};
-struct Scene {int unknown,phase,deadlines[3],finish,type;Actor*a,*b;};
+class CScene03 { public: int unknown,phase,deadlines[3],finish,type;Actor*a,*b;int Update(); };
 struct Vector {float x,y,z,w;Vector(){}Vector(float X,float Y,float Z,float W){x=X;y=Y;z=Z;w=W;}} __attribute__((aligned(16)));
 struct Color {unsigned char r,g,b,a;};
 /* Original local color constants occupy separate initialized data spans. */
@@ -21,7 +21,7 @@ static const Color yellow __attribute__((section(".color0")))={255,255,32,128};
 static const Color white __attribute__((section(".color1")))={255,255,255,64};
 extern Obj *effect2d,*effect3d,*locus;extern void* camera;extern Motion* motions[515];extern CModelData* models[515];extern void* cloth[4099];extern CModelData* savedModel;extern int tick;
 extern "C" {
-int Update__10CBaseScene(Scene*);
+int Update__10CBaseScene(CScene03*);
 void SetMotion__13CBaseModelObjP11CMotionData(Actor*,Motion*);
 void SetFrameBuffEffectInfo__9CEffect2DUcUci(Obj*,unsigned char,unsigned char,int);
 void SetStageVisible__2SRb(bool);
@@ -29,14 +29,15 @@ void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int,void*);
 int CreateLocus__6CLocusiiP13CBaseModelObjii(Obj*,int,int,Actor*,int,int);
 void SetLocusColor__6CLocusiPUcT2(Obj*,int,Color*,Color*);
 void SetFlash__9CEffect2D(Obj*);void DeleteLocus__6CLocusi(Obj*,int);
-void SetCameraMotion__13CSceneManagerP11CMotionDatai(Scene*,Motion*,int);
+void SetCameraMotion__13CSceneManagerP11CMotionDatai(CScene03*,Motion*,int);
 void SetCamera__7CCameraR7CVectorT1f(void*,Vector&,Vector&,float);
 void SetLocusEdgePosition__6CLocusiPfT2(Obj*,int,Vector*,Vector*);
 void GetWeaponPosition__6CLocusiPf(Obj*,int,Vector*);
 void CreateSun__9CEffect3DPf(Obj*,Vector*);void SetSunColor__9CEffect3DPUc(Obj*,Color*);
 void SetPlane__9CEffect3DPfiP13CBaseModelObj(Obj*,Vector*,int,Actor*);
 }
-extern "C" int Update__8CScene03(Scene*s){
+int CScene03::Update(){
+ CScene03*s=this;
  if(s->phase==0){if(tick==1)s->a->primary.counter=0;else if(tick==2)s->a->primary.counter=2;}
  Color c=yellow,z={0};Vector p(68.2f,-337.1f,358.5f,1),at(50.3f,-95,141.9f,1);
  if(tick==s->deadlines[s->phase]){

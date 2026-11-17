@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 240,
  "blocker": "register allocation/scheduling of the argument/local setup (t.mb stores, imagew in t1 vs t4) and inner-loop pseudo assignment; eop as (i == endx-1 && j == endy-1) keeps the xor in the inner loop",
- "wave091": "Late q251, reused tags parameter240, late macroblock dimensions288/272, image pointer in loop header240, bitwise EOP287, split arrays306. Retain240."
+ "wave091": "Late q251, reused tags parameter240, late macroblock dimensions288/272, image pointer in loop header240, bitwise EOP287, split arrays306. Retain240.",
+ "wave091_C": "Targeted no-rerun-loop-opt remains240; no source change."
 }
