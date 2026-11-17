@@ -5,16 +5,21 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse",
+  "--flag=-fno-strength-reduce",
+  "--flag=-fno-strict-aliasing"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/005_texture/LoadClut0ToAdr.bindings.json",
  "functions": [
   "0x20b2b0"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 586
+ "score": 391,
+ "blocker": "Nonmatching draft after repairing64-bit return/format/literal shifts and jump-table binding. Remaining mode setup, stack temporaries, switch/rounding shape and load-image loop allocation. Target868 B, candidate860 B, authoritative MISMATCH0x50; owned .rodata MISMATCH due local label offsets.",
+ "note": "Wave091-D eight trials: baseline586 INVALID;64-bit format record/return plus fno-gcse564 INVALID; dimension locals/native switch divides474 INVALID; explicit32-bit format narrowing and mode switch467 with binding; add no-strength-reduce/no-strict-aliasing391 retained; default optimizer410; no-strict-aliasing alone467; signed inner counter/native rounded-width divides403. .rodata binding comes from original switch table at0x3a6b70. Source stays a draft; no exact gain from validity repair."
 }
