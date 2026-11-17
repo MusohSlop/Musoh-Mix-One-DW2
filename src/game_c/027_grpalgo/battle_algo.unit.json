@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 153,
- "blocker": "Typed army-first flattened army lookup restores original index/base/side address association (174->153). Remaining morale/damage setup scheduling, pointer copies and saved register allocation (784/800B). Baseline plus2 checks; stats-before-pointer snapshots253 rejected. Existing side-first army helper and broad snapshot/profile probes not repeated."
+ "score": 130,
+ "blocker": "The draft remains 16 bytes shorter, with differences in the saved frame, damage setup scheduling and pointer registers.",
+ "note": "Snapshot the defending army selectors before the timer reset and use the original signed army and side displacements from the full roster. The 784-byte draft resolves all four relocations."
 }

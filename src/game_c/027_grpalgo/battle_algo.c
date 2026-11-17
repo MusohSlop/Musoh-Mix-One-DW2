@@ -39,6 +39,14 @@ typedef struct Group {
 
 extern int get_direction(float *direction, float *from, float *to);
 
+static __inline__ short battle_army_morale(int side_stride, int army)
+{
+    int army_stride = army * (int)sizeof(Army);
+    const unsigned char *entry = (const unsigned char *)&maindata.army + army_stride;
+
+    return ((const Army *)(entry + side_stride))->morale;
+}
+
 void battle_algo(Group *group, Group *enemy)
 {
     float from[4], to[4];
@@ -51,12 +59,15 @@ void battle_algo(Group *group, Group *enemy)
     to[2] = group->targetZ;
     get_direction(&group->direction, from, to);
     if (group->timer >= 240) {
+    int enemy_army = enemy->army;
+    int enemy_side = enemy->side;
+
     power = group->soldiers * 8 / 9;
     group->timer = 0;
     other = enemy->data;
     mine = group->data;
-    diff = maindata.army[group->side][group->army].morale / 100
-         - maindata.army[enemy->side][enemy->army].morale / 100;
+    diff = battle_army_morale(group->side * (int)sizeof(maindata.army[0]), group->army) / 100
+         - battle_army_morale(enemy_side * (int)sizeof(maindata.army[0]), enemy_army) / 100;
     if (power < 2) {
         power = 2;
     }
