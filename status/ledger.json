@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:36:07+00:00",
+ "generated_utc": "2026-11-17T20:40:39+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -11237,7 +11237,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/048_event/_SetEvScheduler.c",
-   "score": 1310
+   "score": 1187
   },
   {
    "address": "0x285758",
@@ -13491,9 +13491,8 @@
    "size": 808,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/_EventMoveShipUnit.c",
-   "score": 17
+   "state": "exact-macro",
+   "unit": "main:src/game_c/059_evefunc/_EventMoveShipUnit.c"
   },
   {
    "address": "0x29c098",
@@ -16432,7 +16431,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/071_gagedisp/GDISP_MoveEnemy.c",
-   "score": 54
+   "score": 29
   },
   {
    "address": "0x2c0118",
@@ -16749,7 +16748,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/077_stgtitle/STGTL_Main.c",
-   "score": 113
+   "score": 54
   },
   {
    "address": "0x2c4330",
@@ -21372,7 +21371,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/166_CoreShader/ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet.cpp",
-   "score": 199
+   "score": 175
   },
   {
    "address": "0x2efd08",
