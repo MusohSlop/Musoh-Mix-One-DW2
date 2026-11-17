@@ -36,10 +36,10 @@ int g_kPutNum(FontSlots *slots, char *digits, const short *rect, int value)
 {
     char text[32];
     short box[4];
-    int n, i, j, result;
+    int n, i, j;
 
-    n = -value;
-    if(value>=0)n=value;
+    n = value;
+    if(n < 0)n = -n;
     i = g_strlen2(digits) - 1;
     do {
         digits[i--] += n % 10;
@@ -55,14 +55,14 @@ int g_kPutNum(FontSlots *slots, char *digits, const short *rect, int value)
             text[j] = ' ';
         text[j] = 0;
         g_strcat2(text, minus);
-        g_strcat2(text, digits + i + 1);
+        g_strcat2(text, digits + (i + 1));
     }
     box[0] = rect[0] - rect[3];
     box[1] = rect[1];
     box[2] = rect[2] + rect[3];
     box[3] = rect[3];
     KWindowPutType(2);
-    result = set_font(slots, text, box, 0);
+    i = set_font(slots, text, box, 0);
     KWindowPutType(0);
-    return result;
+    return i;
 }
