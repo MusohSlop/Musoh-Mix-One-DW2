@@ -19,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 851,
- "blocker": "rewritten with CS layouts; frame differs (16-byte local before pos), clip mask kept in s8 in orig"
+ "score": 400,
+ "blocker": "Native SNodeArray buffer recovers 13056-byte frame and all local data offsets. Remaining: outer xyz/counter allocation, clip-constant hoists and spill scheduling; 1184B candidate versus1204B original.",
+ "wave091": "Eight builds: baseline851; native vector product690 rejected due temporary layout; actual SNodeArray local772; vector setters/initialization counter/copy-index ordering669; explicit color cursors/no node-base local513; repeated node field expressions and xyz snapshots440; count/prim/UV declaration order400 retained; shared light/color/copy counter472 rejected. No invented padding; nodeArray includes grounded count/tail fields from shared layout."
 }

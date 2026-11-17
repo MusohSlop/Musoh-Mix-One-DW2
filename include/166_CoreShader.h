@@ -37,6 +37,9 @@ public:
 class CVector {
 public:
     float x, y, z, w;
+    void Set(float vx, float vy, float vz, float vw) {
+        x = vx; y = vy; z = vz; w = vw;
+    }
     CVector &operator+=(const CVector &v);
     CVector &operator*=(const CMatrix &m);
 };

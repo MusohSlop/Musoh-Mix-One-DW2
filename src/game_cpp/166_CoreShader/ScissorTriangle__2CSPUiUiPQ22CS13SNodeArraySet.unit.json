@@ -22,5 +22,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 224,
- "blocker": "orig computes &set->arrays[1] at the plane-loop top (before the inner loop test) and spills it; ours computes it in the swap block, which shifts the s-register assignment (p s4/s6, axis s6/s7)"
+ "blocker": "orig computes &set->arrays[1] at the plane-loop top (before the inner loop test) and spills it; ours computes it in the swap block, which shifts the s-register assignment (p s4/s6, axis s6/s7)",
+ "wave091": "Six bounded builds: baseline224, native divnop238, inline Swap253, explicit second-array pointer227, index snapshot/conditional output270, native default divnop335. No source/profile retained. Second-array pointer recreates original sp+0x54 spill but saved-register and loop allocation still differ; avoid repeating these forms."
 }
