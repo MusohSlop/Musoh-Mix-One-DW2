@@ -6,3 +6,4 @@ Parked after 8 iterations: OCommandKageMake (15), KPutsStandard (27).
 KPutsSeatColor: MATCH, 312 bytes; inline RGB-packing helper fixes setup scheduling/register allocation.
 set_BriLoopMoji: nonmatching 24 -> 13; separate stage indices restore branch-local shifts; setup scheduling remains.
 Parked unchanged after 8 iterations: MusouMCardGameStartKakunin (18).
+OptionEditAnimeSub: MATCH, 356 bytes; RGBAQ helper and vertex-order stores fix packing/scheduling.
