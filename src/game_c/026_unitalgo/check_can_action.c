@@ -1,15 +1,157 @@
 typedef unsigned long long U64;
-typedef union Flags{U64 all;unsigned int word[2];}Flags;
-typedef struct Attack{unsigned int p;unsigned short flags;}Attack;
-typedef struct Unit{unsigned char p[12];short hp;unsigned char p1[2];short max,charge;unsigned char active,p2,kind,type,source_unit,source_group,p3[4],power,toughness,p4,flags,p5,skill,weapon,index,p6[8],recovery,anger,p7[2];short timer;unsigned char p8[0x1c];float frame;unsigned char p9[0x20];Flags*status;unsigned char p10[4];Attack*attack;unsigned char p11[12];short motion;unsigned char p12[0x156];unsigned int action;unsigned char p13[0x1a];short age;unsigned char p14[0x4c];}Unit;
-typedef struct Group{Unit unit[9];unsigned char p[16];}Group;
-extern Group*unit_group;extern unsigned short available_flag[2][8];typedef struct Main{unsigned char p[0x3e30];Unit*player;}Main;extern Main maindata;extern int fptosi(float),rand(void);
-static __inline__ int mounted(Unit*u){if(!u->active||u->type!=6)return 0;return 1;}
-static __inline__ int clamp_recovery(int n){return n<256?n:255;}
-static inline int Limit(int count,int value){return value<count?value:count-1;}
-int check_can_action(Unit*u){int can=1;if(u->kind==4&&(u->status->word[0]&0x08000000)&&u->motion==124)u->action=0;if(u->motion==6&&u->frame<0.0f){u->action|=0x4000;goto done;}if((u->status->word[0]&1)&&u->frame<0.0f){can=0;goto done;}if((u->status->word[0]&0xa640001fU)||u->motion>=128){if(!(u->status->word[0]&0x800))goto done;}can=0;if((u->status->word[0]&0x800)&&u->active&&u->type==6){u->timer=0;u->flags&=0x8c;}if((u->status->all&0x400800ULL)==0x400800ULL){int horse=mounted(u);Unit*t;if(u->anger<4||u->hp<=0||!(available_flag[horse][u->weapon]&0x100)||u->index>=28||fptosi(u->frame)/8!=1||u->source_group>=145||u->source_unit>=9)goto done;t=&unit_group[u->source_group].unit[u->source_unit];if((t->status->word[0]&0x2000)&&(t->motion<128||!(t->attack->flags&8)))goto done;{int r=rand()%100, factor=u->max*100;if(r<(u->anger-3)*u->skill*factor/(u->hp*54)&&u->charge>=u->max){u->charge=u->max;u->action|=0x1004;}}}
-else if(u->status->word[0]&0x40){u->action=0;if(u->age<9){if(u->toughness){u->recovery=Limit(256,(rand()%20+40)*10000/(u->toughness*u->toughness));}else u->recovery=255;}else if(u->age>=u->recovery)u->action=0x401;}
-else if(u->motion==51){u->action=0;if(u->age<9){if(u->source_group<145&&u->source_unit<9){Unit*t=&unit_group[u->source_group].unit[u->source_unit];if(u->toughness){int toughness=u->toughness,power=t->power;int denominator=toughness*toughness*toughness;int numerator=3*power*power*power;int n=numerator/denominator;if(n>255)n=255;u->recovery=n;}else u->recovery=255;}else u->recovery=255;}else if(u->age>=u->recovery*60)u->action=0x401;}
-else if((unsigned short)(u->motion-17)<6)u->timer=0;
-else if((unsigned short)(u->motion-103)<6){if(fptosi(u->frame)<9){if(u->power)u->recovery=(maindata.player->power*80/u->power+rand()%50)/10;else u->recovery=(maindata.player->power*80+rand()%50)/10;}if(u->recovery&&fptosi(u->frame)%u->recovery<8)u->action|=0x401;}
-done:if((u->motion==54||u->motion==56)&&u->type<4){u->action|=0x4000;u->flags|=8;}return can;}
+
+typedef union Flags {
+    U64 all;
+    unsigned int word[2];
+} Flags;
+
+typedef struct Attack {
+    unsigned int p;
+    unsigned short flags;
+} Attack;
+
+typedef struct Unit {
+    unsigned char p[12];
+    short hp;
+    unsigned char p1[2];
+    short max, charge;
+    unsigned char active, p2, kind, type, source_unit, source_group, p3[4];
+    unsigned char power, toughness, p4, flags, p5, skill, weapon, index;
+    unsigned char p6[8], recovery, anger, p7[2];
+    short timer;
+    unsigned char p8[0x1c];
+    float frame;
+    unsigned char p9[0x20];
+    Flags *status;
+    unsigned char p10[4];
+    Attack *attack;
+    unsigned char p11[12];
+    short motion;
+    unsigned char p12[0x156];
+    unsigned int action;
+    unsigned char p13[0x1a];
+    short age;
+    unsigned char p14[0x4c];
+} Unit;
+
+typedef struct Group {
+    Unit unit[9];
+    unsigned char p[16];
+} Group;
+
+typedef struct Main {
+    unsigned char p[0x3e30];
+    Unit *player;
+} Main;
+
+extern Group *unit_group;
+extern unsigned short available_flag[2][8];
+extern Main maindata;
+extern int fptosi(float), rand(void);
+
+static __inline__ int mounted(Unit *unit)
+{
+    if (!unit->active || unit->type != 6)
+        return 0;
+    return 1;
+}
+
+static inline int Limit(int count, int value)
+{
+    return value < count ? value : count - 1;
+}
+
+int check_can_action(Unit *u)
+{
+    int can = 1;
+
+    if (u->kind == 4 && (u->status->word[0] & 0x08000000) && u->motion == 124)
+        u->action = 0;
+    if (u->motion == 6 && u->frame < 0.0f) {
+        u->action |= 0x4000;
+        goto done;
+    }
+    if ((u->status->word[0] & 1) && u->frame < 0.0f) {
+        can = 0;
+        goto done;
+    }
+    if ((u->status->word[0] & 0xa640001fU) || u->motion >= 128) {
+        if (!(u->status->word[0] & 0x800))
+            goto done;
+    }
+    can = 0;
+    if ((u->status->word[0] & 0x800) && u->active && u->type == 6) {
+        u->timer = 0;
+        u->flags &= 0x8c;
+    }
+    if ((u->status->all & 0x400800ULL) == 0x400800ULL) {
+        int horse = mounted(u);
+        Unit *source;
+
+        if (u->anger < 4 || u->hp <= 0 || !(available_flag[horse][u->weapon] & 0x100) ||
+            u->index >= 28 || fptosi(u->frame) / 8 != 1 || u->source_group >= 145 || u->source_unit >= 9)
+            goto done;
+        source = &unit_group[u->source_group].unit[u->source_unit];
+        if ((source->status->word[0] & 0x2000) && (source->motion < 128 || !(source->attack->flags & 8)))
+            goto done;
+        {
+            int chance = rand() % 100;
+            int factor = u->max * 100;
+
+            if (chance < (u->anger - 3) * u->skill * factor / (u->hp * 54) && u->charge >= u->max) {
+                u->charge = u->max;
+                u->action |= 0x1004;
+            }
+        }
+    } else if (u->status->word[0] & 0x40) {
+        u->action = 0;
+        if (u->age < 9) {
+            if (u->toughness)
+                u->recovery = Limit(256, (rand() % 20 + 40) * 10000 / (u->toughness * u->toughness));
+            else
+                u->recovery = 255;
+        } else if (u->age >= u->recovery) {
+            u->action = 0x401;
+        }
+    } else if (u->motion == 51) {
+        u->action = 0;
+        if (u->age < 9) {
+            if (u->source_group < 145 && u->source_unit < 9) {
+                Unit *source = &unit_group[u->source_group].unit[u->source_unit];
+                int toughness = u->toughness;
+                if (toughness) {
+                    int power = source->power;
+                    int denominator = toughness * toughness * toughness;
+                    int numerator = 3 * power * power * power;
+                    int n = numerator / denominator;
+                    if (n > 255)
+                        n = 255;
+                    u->recovery = n;
+                } else {
+                    u->recovery = 255;
+                }
+            } else {
+                u->recovery = 255;
+            }
+        } else if (u->age >= u->recovery * 60) {
+            u->action = 0x401;
+        }
+    } else if ((unsigned short)(u->motion - 17) < 6) {
+        u->timer = 0;
+    } else if ((unsigned short)(u->motion - 103) < 6) {
+        if (fptosi(u->frame) < 9) {
+            if (u->power)
+                u->recovery = (maindata.player->power * 80 / u->power + rand() % 50) / 10;
+            else
+                u->recovery = (maindata.player->power * 80 + rand() % 50) / 10;
+        }
+        if (u->recovery && fptosi(u->frame) % u->recovery < 8)
+            u->action |= 0x401;
+    }
+done:
+    if ((u->motion == 54 || u->motion == 56) && u->type < 4) {
+        u->action |= 0x4000;
+        u->flags |= 8;
+    }
+    return can;
+}

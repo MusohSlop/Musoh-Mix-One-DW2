@@ -16,8 +16,9 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 50,
+  "score": 35,
   "note": "legacy draft from check_can_action.0.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | nov17/E (8 iterations): clamp local/result forms, direct quotient expression, divnop, 991111, no-strict-aliasing and no-gcse did not improve 50. Duplicate mflo1 and quotient copy remain; source/profile retained.",
   "blocker": "regalloc+CSE: original reads LO1 twice (mflo1 v1; mflo1 a1) for the recovery clamp and copies the 3p^3/t^3 quotient; Limit/macro/if forms tried",
-  "continue_e_phase": "Two checks: baseline50; native power/toughness recovery-delay inline helper50 neutral/rejected. Existing clamp, quotient and profile forms remain capped. No source change or exact gain."
+  "continue_e_phase": "Two checks: baseline50; native power/toughness recovery-delay inline helper50 neutral/rejected. Existing clamp, quotient and profile forms remain capped. No source change or exact gain.",
+  "recovery_state": "Expand the recovery cases and retain the original single unsigned toughness read across the motion-51 guard and cube. Whole MISMATCH 1428/1436 bytes, 15 resolved relocations, no owned sections. The two quotient/clamp schedules still differ."
 }
