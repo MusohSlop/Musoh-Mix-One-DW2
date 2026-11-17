@@ -81,14 +81,13 @@ float get_height2(float *position, float *normal, void **ground, int mode)
                         sceVu0ITOF0Vector(tile_vector, &coordinate[0]);
                         world_x -= 500;
                         offset_x = tile_vector[0];
-                        tile_vector[3] = 1.0f;
                         offset_z = tile_vector[2];
-                        edge[3] = 1.0f;
+                        edge[3] = tile_vector[3] = 1.0f;
                         if (((-world_z * -0x1F4) + (world_x * 0x1F4)) <= 0) {
                             tile_vector[0] = 500.0f;
                             tile_vector[2] = 0.0f;
-                            edge[0] = 0.0f;
                             tile_vector[1] = cell[1].height - cell->height;
+                            edge[0] = 0.0f;
                             edge[2] = 500.0f;
                             edge[1] = next_row->height - cell->height;
                             base_height = cell->height;
@@ -97,8 +96,8 @@ float get_height2(float *position, float *normal, void **ground, int mode)
                             offset_z += 500.0f;
                             offset_x += 500.0f;
                             tile_vector[2] = 0.0f;
-                            edge[0] = 0.0f;
                             tile_vector[1] = next_row->height - next_row[1].height;
+                            edge[0] = 0.0f;
                             edge[2] = -500.0f;
                             edge[1] = cell[1].height - next_row[1].height;
                             base_height = next_row[1].height;
