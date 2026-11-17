@@ -10,12 +10,13 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/054_charsel/set_stagesel.bindings.json",
  "functions": [
   "0x294d00"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 238,
- "blocker": "legacy E382 + volatile gResV_div/gScreen: scheduling/allocation"
+ "score": 186,
+ "blocker": "w091 D: bind blink to original counter.213; shared shade/dy lifetime, RGBA construction and explicit triangle resets. Valid MISMATCH1620/1604 B first0x4. Remaining pointer allocation/hoisting, color loop branch and scheduler differences.",
+ "trial_notes": "Eight trials:222 baseline (stored238 invalid),215 pointer init/if-else,200 shared shade+RGBA order,394 no-gcse,208 early pointer init+direct frame address,186 explicit reset stores accepted,226 no-expensive-optimizations,224 no-strict-aliasing. Original990721/as991111a profile retained."
 }

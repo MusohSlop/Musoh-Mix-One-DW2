@@ -47,3 +47,5 @@ LoadPixelToAdr472→229 and LoadPixel432→333 retained after correcting64-bit d
 SetGraphicMode312→234: cached display offsets before the two-record update and partial GS frame/display register views. Fresh check MISMATCH636/652 B; eight trials. Remaining stack/register, reload and scheduling differences; no volatile/header/padding changes.
 
 pad_charsel384→89 retained: VBlank-written pad_data/pad_tr qualifiers, search updates at loop heads, candidate lifetimes and shared return join. Eight trials, fresh check MISMATCH852/852 B; remaining loop allocation/wrap scheduling and initial reset branch. No exact gain.
+
+set_stagesel INVALID238→valid MISMATCH186: bound blink to original counter.213, shared shade/offset lifetime, RGBA ordering and explicit triangle reset stores. Eight trials; fresh check1620/1604 B. Remaining pointer allocation/hoisting and color-loop branch/scheduling; no exact gain.
