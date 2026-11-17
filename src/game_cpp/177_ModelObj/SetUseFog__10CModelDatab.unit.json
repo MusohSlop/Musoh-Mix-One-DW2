@@ -21,5 +21,6 @@
  "state": "nonmatching",
  "score": 36,
  "blocker": "scheduling: loop preheader order (i=0 vs prims load)",
- "note": "uses include/177_ModelObj.h (shared CModelData layout); score unchanged at 36"
+ "note": "uses include/177_ModelObj.h (shared CModelData layout); score unchanged at 36",
+ "gif_tag_layout": "Name the two GIF tag words and preserve the original ten-bit primitive update and separate FIX bit. Identical relocated code, MISMATCH score 36 at 208/208 bytes."
 }

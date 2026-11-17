@@ -1,7 +1,15 @@
 /* ModelObj.cpp: CModelData::SetUseFog. Layouts in include/177_ModelObj.h. */
 #include "177_ModelObj.h"
 
-struct GifTag { unsigned int nloop; unsigned pad:15, prim:10, rest:7; };
+struct GifTag {
+    unsigned int tag_low;
+    unsigned int reserved : 14;
+    unsigned int pre : 1;
+    unsigned int prim : 10;
+    unsigned int fix : 1;
+    unsigned int format : 2;
+    unsigned int count : 4;
+};
 
 void CModelData::SetUseFog(bool b)
 {
