@@ -17,11 +17,12 @@ void DrawFogSheet(Sheet *sheet, int frame)
     int i;
 
     final_alpha = alpha < sheet->state[FogAlpha] ? alpha : sheet->state[FogAlpha];
+    i = 0;
     clamp = &sheet->clamp;
-    for (i = 0; i < 4; i++) {
+    do {
         SHEET_VERTEXsetAlpha(vertices, i, final_alpha);
         SHEET_VERTEXsetSTQ(sheet, vertices, i, 1.0f);
-    }
+    } while (++i < 4);
     sceVif1PkRef(vif, SheetAlphaADD2, 6, 0, 0, 0);
     sceVif1PkRef(vif, TestReg, 3, 0, 0, 0);
     sceVif1PkRef(vif, clamp, 3, 0, 0, 0);

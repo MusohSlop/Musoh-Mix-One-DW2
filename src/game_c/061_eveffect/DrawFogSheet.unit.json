@@ -16,8 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 36,
- "note": "wave5/g7b: original re-loads sheet->alpha in the else arm into the alpha reg (if(alpha>=sheet->alpha)alpha=sheet->alpha fixes regs, 51) but then the final andi is lost; ternary keeps the andi (36)",
+ "score": 29,
+ "note": "Initialize the first vertex index before preparing the clamp packet and use the fixed four-vertex loop. Direct 392/392 B MISMATCH with 18 grounded relocations and no owned data. Remaining differences are the alpha-selection branch and two saved registers.",
  "wave091_c": "Eight conservative wave attempts capped. Earlier unsigned/short clamp forms36/51; latest baseline36, alpha helper with native types94, alpha helper with old layout94, vertex-loop helper94, native sheet layout with original ternary36. Original source retained; no shared header edits.",
  "wave117": "Use the existing sheet packet, clamp and VIF types. The exact vertex helpers corroborate the 32-byte packet-body offset, and the original lhu operands verify state[3] at 0x1f6 and state[7] at 0x1fe. Final 392-byte object has the same instructions and relocations as the baseline, score 36."
 }
