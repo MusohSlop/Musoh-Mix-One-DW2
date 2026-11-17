@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/035_particle/set_vu1_part_data.bindings.json",
- "functions": [
-  "0x24c4e0"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 147
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/035_particle/set_vu1_part_data.bindings.json",
+  "functions": [
+    "0x24c4e0"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 144,
+  "note": "resume091-root:147->144 retaining one native block pointer across its header/tail/vertex setup. Eight exploratory source variants capped; trig temporary/sequence/declaration forms emitted unchanged bytes. Packet address order and float-register allocation remain."
 }
