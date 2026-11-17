@@ -18,7 +18,8 @@ extern void stgclear0_set(int), stgclear1_set(int), stgclear2_set(int);
 extern void stgclear3_set(void);
 extern void stgclear0_draw(void), stgclear1_draw(void), stgclear2_draw(void), stgclear3_draw(void);
 extern void g_kPutsLoop(char *), g_kPutsLoopClear(void), KPutsVifTrans(void), kSndWrapFlush(int);
-extern void fade_start(int, int, int), wait_vsync(void);
+extern void fade_start(int, int, int);
+extern int wait_vsync(void);
 extern int fade_proc(void *, int);
 extern void InpYnReset(void), InpYN2Wait(char *, int, int, int), InpYNVifTrans(int), InpYNClose(void);
 extern int InpYNRet(void);
@@ -73,7 +74,8 @@ int StageClear(int mode)
     skip = 0;
     g_kPutsLoop(stgclear_explain[msg]);
     fade_start(10, 0, 0);
-    do {
+    fade = 0;
+    while (fade != 1) {
         stgclear_draw(mode);
         KPutsVifTrans();
         kSndWrapFlush(1);
@@ -83,7 +85,7 @@ int StageClear(int mode)
             skip = 1;
             break;
         }
-    } while (fade != 1);
+    }
     end = skip;
     opened = 0;
     asked = 0;
@@ -235,7 +237,8 @@ int StageClear(int mode)
     }
     skip = 0;
     fade_start(10, 0, 1);
-    do {
+    fade = 0;
+    while (fade != 1) {
         stgclear_draw(mode);
         KPutsVifTrans();
         kSndWrapFlush(1);
@@ -245,7 +248,7 @@ int StageClear(int mode)
             skip = 1;
             break;
         }
-    } while (fade != 1);
+    }
     end = skip;
     kSndWrapFlush(1);
     wait_vsync();

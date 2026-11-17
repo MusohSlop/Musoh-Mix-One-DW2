@@ -1,22 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111-01-swap"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/068_stgclear/StageClear.bindings.json",
- "functions": [
-  "0x2bce80"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 37,
- "blocker": "Remaining pad-input and fade-setup register/scheduling ties after 8 attempts; all owned data MATCH.",
- "note": "Correct no-argument signatures, separate fade result, final skip-to-end handoff and explicit card states recover controller behavior/lifetimes."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/068_stgclear/StageClear.bindings.json",
+  "functions": [
+    "0x2bce80"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "Correct no-argument signatures, separate fade result, final skip-to-end handoff and explicit card states recover controller behavior/lifetimes. | wave091/F: whole2192B MATCH,144 code relocations,owned12B data and88B rodata/13relocs MATCH. Correct wait_vsync to int, grounded in exact legacy slot_A135 definition and include047/050 declarations, closes all9 register differences. Initialize fade=0 and use while(fade!=1) for both fades; native pre-test expansion changes loop-entry marker scheduling to original startup/fadeout order. Five fresh checks including baseline; boolean skip helper116 and infinite for-loop221 rejected. Headers unchanged."
 }
