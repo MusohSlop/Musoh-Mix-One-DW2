@@ -1,6 +1,15 @@
 #include "ee_macros.h"
 #include "029_effect.h"
 
+struct SheetReg { u32 vif[4]; u64 tag[2]; u64 data, address; };
+typedef struct SheetInfo { unsigned char prefix[0x1c0]; float st[4][2]; } SheetInfo;
+static __inline__ void vertex_stq(SheetInfo *sheet, SheetVertexList *p, int n, float q)
+{
+    p->vertex[n].s = sheet->st[n][0] * q;
+    p->vertex[n].t = sheet->st[n][1] * q;
+    p->vertex[n].q = q;
+}
+
 void draw_sheet2D(Sheet *sheet, int index)
 {
     int iv[4] __attribute__((aligned(16)));
@@ -10,13 +19,14 @@ void draw_sheet2D(Sheet *sheet, int index)
     SheetPacket *packet;
     SheetVertexList *body;
     int i;
-    u32 size;
+    u32 size, colorMask;
 
     pk = &gVif1Packet[index];
     packet = &sheet->packet[index];
     body = &packet->body;
     ee_unit_matrix(matrix);
     ee_vu0_rot_matrix_z(matrix, matrix, sheet->rotation.v[2]);
+    colorMask = 0xffffff;
     for (i = 0; i < 4; i++) {
         sceVu0ApplyMatrix(v, matrix, sheet->corner[i]);
         v[1] *= 0.5f;
@@ -26,12 +36,10 @@ void draw_sheet2D(Sheet *sheet, int index)
         body->vertex[i].x = iv[0];
         body->vertex[i].z = 0xff00ffff;
         if (sheet->state[3] < 256) {
-            body->vertex[0].color = (body->vertex[0].color & 0xffffff) | (sheet->state[3] << 24);
+            body->vertex[0].color = (body->vertex[0].color & colorMask) | (sheet->state[3] << 24);
             body->vertex[0].q = 1.0f;
         }
-        body->vertex[i].s = sheet->uv[i * 2];
-        body->vertex[i].t = sheet->uv[i * 2 + 1];
-        body->vertex[i].q = 1.0f;
+        vertex_stq((SheetInfo *)sheet, body, i, 1.0f);
     }
     switch (sheet->state[0]) {
     case 1:
@@ -60,17 +68,19 @@ void draw_sheet2D(Sheet *sheet, int index)
     case 1:
         sceVif1PkRef(pk, EffDimxRegD, size, 0, 0, 0);
         break;
+    case 2:
     default:
-        ((u64 *)RetDimxReg)[4] = gDither[index];
+        ((struct SheetReg *)RetDimxReg)->data = gDither[index];
         sceVif1PkRef(pk, RetDimxReg, size, 0, 0, 0);
         break;
     }
     switch (sheet->state[4]) {
-    case 1:
-        sceVif1PkRef(pk, Tex1RegOff, size, 0, 0, 0);
-        break;
+    case 0:
     default:
         sceVif1PkRef(pk, Tex1RegOn, size, 0, 0, 0);
+        break;
+    case 1:
+        sceVif1PkRef(pk, Tex1RegOff, size, 0, 0, 0);
         break;
     }
     sceVif1PkRef(pk, &sheet->clamp, size, 0, 0, 0);
