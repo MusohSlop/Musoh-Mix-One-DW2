@@ -16,8 +16,6 @@
   "0x2563e8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "register allocation: original computes army offset plus maindata before adding team offset; candidate combines offsets first (four register-only differences)",
- "note": "wave091/D: signed loop with -fno-strength-reduce restores the original slti loop (8 -> 4). Cast/short/!= loop forms, no-rerun-loop and 991111 profile worse; offset-pointer expression 22. Eight iterations; parked."
+ "state": "exact",
+ "note": "wave091/D: signed loop with -fno-strength-reduce restores the original slti loop (8 -> 4). Cast/short/!= loop forms, no-rerun-loop and 991111 profile worse; offset-pointer expression 22. Eight iterations; parked. Wave 112: indexing the existing Army layout through its own pointer reproduces the original base and offset association. Whole-function MATCH 212 B; no profile or binding changes."
 }
