@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:40:39+00:00",
+ "generated_utc": "2026-11-17T20:45:07+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -7462,7 +7462,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CalcPolyCamera.c",
-   "score": 35
+   "score": 33
   },
   {
    "address": "0x2501c8",
@@ -13520,7 +13520,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventCatapultExec.c",
-   "score": 32
+   "score": 30
   },
   {
    "address": "0x29c8d0",

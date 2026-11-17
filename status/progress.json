@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-11-17T20:40:39+00:00",
-  "verification": "Checkpoint 135 freshly rebuilt all 214 isolated wave units changed since full checkpoint 114 (2ca04be0). All new exact claims passed. Unchanged inputs retain the previous full verification. No build configuration, shared header or function ownership changes.",
+  "generated_utc": "2026-11-17T20:45:07+00:00",
+  "verification": "Checkpoint 136 rebuilt all 220 isolated units changed since full checkpoint 114. Each carried-forward exact claim passed. Unchanged inputs retain that full rebuild result.",
   "trees": [
     "."
   ],
@@ -139,9 +139,9 @@
   "seconds_scope": "last_full_verification",
   "incremental_verification": {
     "baseline": "a2c115e3c8c20b92d18194ae857ee42f70383088",
-    "head": "83fa4559f4b87735ac2872d686832ebf166a6885",
-    "checked_units": 214,
-    "report": "status/checkpoint135_incremental.json",
+    "head": "be1f698d16f6cc27ffe0037a4d70488013be0ef1",
+    "checked_units": 220,
+    "report": "status/checkpoint136_incremental.json",
     "result": "PASS"
   }
 }
