@@ -1,9 +1,5 @@
 #include "004_view.h"
-
-extern struct {
-    char prefix[0x3e91];
-    unsigned char stage;        /* 0x3e91 */
-} maindata;
+#include "042_maindata.h"
 
 void LevelContOfView(View *view, VuVector target, float off, float range)
 {
@@ -31,7 +27,7 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
 
         dy = get_height2(d, normal, &groundp, 1);
     }
-    if (maindata.stage != 0 && maindata.stage != 2 && maindata.stage != 5) {
+    if (maindata.scenario != 0 && maindata.scenario != 2 && maindata.scenario != 5) {
         if (h == 0.0f)
             h = target[1];
         if (dy == 0.0f)
@@ -41,7 +37,7 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
     if (dy > 100.0f)
         dy = 100.0f;
     else {
-        lim = maindata.stage == 4 ? -10.0f : -400.0f;
+        lim = maindata.scenario == 4 ? -10.0f : -400.0f;
         if (dy < lim)
             dy = lim;
     }
