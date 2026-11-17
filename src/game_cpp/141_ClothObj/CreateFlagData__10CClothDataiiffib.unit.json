@@ -32,5 +32,6 @@
   "helper plus typed qword cursor advance 683 retained; eight-attempt cap"
  ],
  "continue_e_phase": "Four checks: baseline683; native Qword pointer cursor713 rejected; unsigned vertex count consistent with read-only shared type683 neutral; final chunk cursor advance helper687 rejected. Original count copies/spills and stream register roles remain. No source change.",
- "wave118": "Separate typed top and bottom UV cursors recover both original 32-byte advances and bottom-before-top U stores. Score 683 to 652. Whole 1368/1420-byte MISMATCH, two resolved relocations, no owned data."
+ "wave118": "Separate typed top and bottom UV cursors recover both original 32-byte advances and bottom-before-top U stores. Score 683 to 652. Whole 1368/1420-byte MISMATCH, two resolved relocations, no owned data.",
+ "native_strip_header": "The original writes a 16-byte strip descriptor and a 32-byte packet header at 0x2e4e18\u20130x2e4e68. Model the four VIF words, four GIF-tag words, and unsigned halfword texture reference used by the exact cloth constructor. All relocated words are unchanged at score 652. Direct checker MISMATCH at 1368/1420 bytes with two relocations and no owned data."
 }

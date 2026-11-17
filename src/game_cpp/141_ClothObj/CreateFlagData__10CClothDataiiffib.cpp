@@ -13,10 +13,16 @@ struct SClothQuad {
     int v[4];
 };
 
+struct SFlagStripHeader {
+    unsigned int vif[4];
+    unsigned int gif[4];
+};
+
 struct SClothChunk {
-    unsigned int *packet;
+    SFlagStripHeader *packet;
     int qwc;
-    short pad8, pad10, pad12, tex;
+    unsigned short reserved[3];
+    unsigned short texture;
 };
 
 class CClothData {
@@ -130,27 +136,27 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     AdvanceQwords(p, nv);
     d->m_chunks = (SClothChunk *)p;
     SClothChunk *c = d->m_chunks;
-    unsigned int *pkt = (unsigned int *)(p + rows * 16);
+    SFlagStripHeader *pkt = (SFlagStripHeader *)(p + rows * sizeof(SClothChunk));
     for (row = 0; row < rows; row++) {
         CVector *top, *bottom;
         unsigned int *col4;
         int *idx;
         c->qwc = qwc;
-        pkt[5] = vertical ? 0x302e4000 : 0x300e4000;
-        c->tex = tex;
-        c->pad8 = 0;
-        c->pad10 = 0;
-        c->pad12 = 0;
+        pkt->gif[1] = vertical ? 0x302e4000 : 0x300e4000;
+        c->texture = tex;
+        c->reserved[0] = 0;
+        c->reserved[1] = 0;
+        c->reserved[2] = 0;
         c->packet = pkt;
-        pkt[0] = 0;
-        pkt[1] = 0;
-        pkt[2] = 0;
-        pkt[3] = 0x6c008000 | ((w * 4 + 1) << 16);
-        pkt[4] = (w * 2) | 0x8000;
-        pkt[6] = 0x412;
-        pkt[7] = 0;
+        pkt->vif[0] = 0;
+        pkt->vif[1] = 0;
+        pkt->vif[2] = 0;
+        pkt->vif[3] = 0x6c008000 | ((w * 4 + 1) << 16);
+        pkt->gif[0] = (w * 2) | 0x8000;
+        pkt->gif[2] = 0x412;
+        pkt->gif[3] = 0;
         // The strip interleaves vertices from the top and bottom rows.
-        top = (CVector *)(pkt + 8);
+        top = (CVector *)(pkt + 1);
         bottom = top + 1;
         for (col = 0; col < w; col++) {
             top->y = ((float)row) / ((float)rows);
@@ -183,7 +189,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
             *idx++ = 0;
             *idx++ = 0;
         }
-        pkt = (unsigned int *)idx;
+        pkt = (SFlagStripHeader *)idx;
         c++;
     }
     d->m_44 = 0;
