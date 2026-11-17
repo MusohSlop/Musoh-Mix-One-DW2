@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 68,
- "note": "typed kc entries/string animation and seat animation address resolve legacy unbound aliases; handle decomposition restores saved-register lifetimes; animation-store scheduling remains after 8 search iterations"
+ "score": 51,
+ "note": "typed kc entries/string animation and seat animation address resolve legacy unbound aliases; handle decomposition restores saved-register lifetimes; animation-store scheduling remains after 8 search iterations. Checkpoint 129: exact KPutsSeatClear and original KPutsSeatControlFade confirm alpha endpoints and clear-on-finish in the 40-byte seat record. Inline fade setup in original store order improves score 68 to 51 (416/416 B MISMATCH). The string animation branch and sprite loop already agree with the original."
 }
