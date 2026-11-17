@@ -15,7 +15,8 @@ extern volatile int gScreenX;
 extern char *chara_name[];
 extern void g_ivector_SLL_4(int *),g_set_SprtUV(void *,int *),cs_set_rgb0(void *);
 extern void ClearDispModel(void *),GetOriginalWeaponID(int,int *,int *),SetDispModelWeapon(void *,int,int),run_frame0(void *);
-extern void g_all_clear_font_moji(void *),KWindowPutType(int),g_kWindowCol(int,int),g_set_font_moji(void *,char *,int,int,int,int,int);
+extern void g_all_clear_font_moji(void *),KWindowPutType(int),g_kWindowCol(int,int);
+extern int g_set_font_moji(void *,const char *,int,int,int,int,int);
 extern char *g_stage_name(int,int,int,int);
 extern void set_ps_cursor(void *,int);
 static __inline__ void place_chars(CselBuff *buf,float count)

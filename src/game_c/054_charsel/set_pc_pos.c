@@ -26,8 +26,9 @@ extern float gZeroVector[4];
 extern int check_can_use_charactor(int,int);
 extern void setup_View(void),SetCameraPos(float *),SetCameraInt(float *),SetView(void);
 extern void set_light_vector(int,float *),set_light_color(int,float *),SetAmbient(float *),SetLocalLight(float *,float *,int,float);
-extern void init_motion_table(CselMotion *,int),set_motion(int,CselMotion *,float),GetOriginalWeaponID(int,int *,int *);
-extern void SetDispModelWeapon(void *,int,int),ClearDispModel(void *),clearList(void),setup_set_REG(void),init_csel_poli(float *);
+extern void init_motion_table(CselMotion *,int),set_motion(float,int,CselMotion *),GetOriginalWeaponID(int,int *,int *);
+extern void *SetDispModelWeapon(void *,int,int);
+extern void ClearDispModel(void *),clearList(void),setup_set_REG(void),init_csel_poli(float *);
 void set_pc_pos(void)
 {
  int i,id,minid,sel,n;
@@ -105,7 +106,7 @@ void set_pc_pos(void)
   header->b1c=0;header->b28=0;header->b27=0;
   header->chara=tbl[0];
   init_motion_table(m,0);
-  set_motion(header->chara*3,m,0.0f);
+  set_motion(0.0f,header->chara*3,m);
   GetOriginalWeaponID(header->chara,&w0,&w1);
   SetDispModelWeapon(obj,w0,w1);
   if(can_use_char[tbl[0]])n++;

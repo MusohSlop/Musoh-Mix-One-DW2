@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 186,
  "blocker": "w091 D: bind blink to original counter.213; shared shade/dy lifetime, RGBA construction and explicit triangle resets. Valid MISMATCH1620/1604 B first0x4. Remaining pointer allocation/hoisting, color loop branch and scheduler differences.",
- "trial_notes": "Eight trials:222 baseline (stored238 invalid),215 pointer init/if-else,200 shared shade+RGBA order,394 no-gcse,208 early pointer init+direct frame address,186 explicit reset stores accepted,226 no-expensive-optimizations,224 no-strict-aliasing. Original990721/as991111a profile retained."
+ "trial_notes": "Eight trials:222 baseline (stored238 invalid),215 pointer init/if-else,200 shared shade+RGBA order,394 no-gcse,208 early pointer init+direct frame address,186 explicit reset stores accepted,226 no-expensive-optimizations,224 no-strict-aliasing. Original990721/as991111a profile retained.",
+ "note": " A ABI audit: exact E120 g_set_font_moji returns int and accepts const text; corrected owner-local declaration, neutral score. Whole checker remains valid MISMATCH; no exact gain."
 }
