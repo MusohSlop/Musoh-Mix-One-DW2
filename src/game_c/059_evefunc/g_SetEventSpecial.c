@@ -1,16 +1,29 @@
 #include "ee_macros.h"
 #include "059_evefunc.h"
 
+static __inline__ void init_fix_fire(EveFire *fire, int id, int counter)
+{
+    Evrob *actor = EvrobLiveID[id];
+    int frame = *(int *)0x70003ffc;
+    EvrobRef *ref = actor->info->ref;
+    EveObj *target;
+    fire->counter = counter;
+    fire->object[0] = ref->object[0];
+    fire->object[1] = ref->object[1];
+    target = (EveObj *)ref->object[frame];
+    fire->position[0] = target->position[0];
+    fire->position[1] = target->position[1];
+    fire->position[2] = target->position[2];
+}
+
 void g_SetEventSpecial(EveObj *obj, short *cmd, float angle)
 {
     sceVu0FVECTOR v;
     EveFire fire;
     Gobj *gobj;
-    EvrobRef *ref;
     int i, id;
     float *p;
     float d;
-    EveObj *target;
 
     switch (cmd[0]) {
     case 0:
@@ -26,13 +39,17 @@ void g_SetEventSpecial(EveObj *obj, short *cmd, float angle)
     case 4:
         g_InitEvBlast();
         break;
-    case 7:
-        fire.position[0] = cmd[1] + obj->position[0];
-        fire.position[1] = -(float)cmd[2] + obj->position[1];
-        fire.position[2] = -(float)cmd[3] + obj->position[2];
+    case 7: {
+        float y = obj->position[1];
+        float x = obj->position[0];
+        float z = obj->position[2];
+        fire.position[0] = cmd[1] + x;
+        fire.position[1] = -(float)cmd[2] + y;
+        fire.position[2] = -(float)cmd[3] + z;
         fire.counter = cmd[4];
         g_SetEffectFirePillarBlowUp(&fire, cmd[1]);
         break;
+    }
     case 16:
         id = cmd[1];
         for (gobj = pGobjHead; gobj; gobj = gobj->next) {
@@ -61,21 +78,36 @@ void g_SetEventSpecial(EveObj *obj, short *cmd, float angle)
         start_fire_gobject(cmd[1]);
         break;
     case 20:
-        ref = EvrobLiveID[cmd[1]]->info->ref;
-        fire.counter = cmd[2];
-        fire.object[0] = ref->object[0];
-        fire.object[1] = ref->object[1];
-        target = (EveObj *)ref->object[*(int *)0x70003ffc];
-        fire.position[0] = target->position[0];
-        fire.position[1] = target->position[1];
-        fire.position[2] = target->position[2];
+        init_fix_fire(&fire, cmd[1], cmd[2]);
         g_SetEffectFixFire(&fire);
         break;
     case 23:
     case 25:
-        d = -ee_div_s(cmd[1] * 3.1415927410125732f, 180.0f);
-        angle = eve_normalize_angle(angle + d);
-        angle = eve_normalize_angle(angle + 3.1415927410125732f);
+        d = -((cmd[1] * 3.1415927410125732f) / 180.0f);
+        angle = angle + d;
+        {
+            float result;
+            if (angle > 3.1415927410125732f)
+                result = angle - 6.2831854820251465f;
+            else {
+                result = angle;
+                if (result <= -3.1415927410125732f)
+                    result += 6.2831854820251465f;
+            }
+            angle = result;
+        }
+        angle = angle + 3.1415927410125732f;
+        {
+            float result;
+            if (angle > 3.1415927410125732f)
+                result = angle - 6.2831854820251465f;
+            else {
+                result = angle;
+                if (result <= -3.1415927410125732f)
+                    result += 6.2831854820251465f;
+            }
+            angle = result;
+        }
         _sMotEveData.light_angle = angle;
         _sMotEveData.light_reflect = 1;
         _sMotEveData.light_count = 0;

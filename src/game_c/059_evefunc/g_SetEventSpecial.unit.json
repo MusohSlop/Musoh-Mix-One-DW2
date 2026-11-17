@@ -3,9 +3,10 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111-01",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -16,5 +17,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 120
+ "score": 4,
+ "blocker": "Case7 x/y position snapshot registers swapped across two loads and two additions; equal1020 bytes, all owned data MATCH.",
+ "note": "Wave091 C: eight attempts. Typed init_fix_fire helper matches reference/frame lookup; native division and explicit nested angle-wrap blocks follow exact g_EventFlagSwing. Case7 coordinate snapshots reduce final register/schedule differences to four instructions. Reversing x/y snapshot declaration returns13; broad case20 locals/shared id and regular wrap helper regress. Best .rodata128B/.lit4 32B MATCH."
 }
