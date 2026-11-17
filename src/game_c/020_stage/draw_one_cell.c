@@ -63,8 +63,8 @@ static inline void FlushCells(void *packet)
     unsigned int tag = size | 0x10000000;
     ((unsigned int *)Pinf.last)[20] |= 0x8000;
     p->q = 0;
-    p->w[3] = 0x01000404;
     p->w[0] = tag;
+    p->w[3] = 0x01000404;
     p++;
     p->q = 0;
     p->w[3] = 0x6c018000;
