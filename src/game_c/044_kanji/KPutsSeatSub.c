@@ -32,13 +32,14 @@ static inline void SetSeatRectangle(SeatPacket *packet,int left,int top,int righ
 int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
 {
     int is_new,i,used;
-    int inner_height=height-6;
+    int inner_height;
     SeatPacket *packet;
     if((unsigned int)id>=4) return 0;
     used=kc.seat[id].used;
     is_new=used==0;
     if(used==0 && kc.seat_count>=4) return 0;
     packet=(SeatPacket *)((char *)SeatspSelect(!is_new,id)+32);
+    inner_height=height-6;
     kc.seat[id].used=1;
     for(i=0;i<3;i++,packet=(SeatPacket *)((char *)packet+112)) {
         SeatHeader *header=((SeatHeader *)packet)-1;

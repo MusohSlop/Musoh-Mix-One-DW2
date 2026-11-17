@@ -2,28 +2,37 @@
 extern void KPutsLoopPlConvert(int, unsigned int);
 extern void KPutsFade(unsigned int, int, int);
 
+static __inline__ int FindFreeSeat(void)
+{
+    unsigned int i;
+    for (i=0;i<4;i++)
+        if (!kc.seat[i].used) return i;
+    return 4;
+}
+
+typedef union LoopHandle {
+    unsigned int packed;
+    struct { unsigned short id, seat; } halves;
+} LoopHandle;
+typedef struct LoopContext {
+    unsigned char prefix[0x12e38];
+    LoopHandle handle;
+} LoopContext;
+
 void KPutsLoop(char *text)
 {
-    int seat = kc.loop_mode;
+    int seat = ((LoopContext *)&kc)->handle.halves.seat;
     unsigned int id, i, count, oldest, maximum;
-    if (seat >= 4) {
-        for (i = 0; i < 4; i++) {
-            if (!kc.seat[i].used) {
-                seat = i;
-                break;
-            }
-        }
-        if (i == 4) seat = 4;
-    }
+    if (seat >= 4) seat = FindFreeSeat();
     id = KPutsMain(text, 0, 256);
     seat = KPutsSeatSub(seat, 0, (kc.y * gResV_div - 16) / gResV_div,
                        640, (kc.moji_h + 32) / (unsigned int)gResV_div, 16);
     if (id < 256 && kc.entry[id].active)
         KPutsLoopPlConvert(id, 180);
-    if (kc.loop_id != 256) {
+    if (((LoopContext *)&kc)->handle.halves.id != 256) {
         unsigned int previous;
-        KPutsFade(kc.loop_id, 1, 16);
-        previous = kc.loop_id;
+        KPutsFade(((LoopContext *)&kc)->handle.halves.id, 1, 16);
+        previous = ((LoopContext *)&kc)->handle.halves.id;
         if (previous < 256 && kc.entry[previous].active) {
             SpAnim *p = &kc.str_anim[previous];
             p->active = 1;
@@ -47,8 +56,10 @@ void KPutsLoop(char *text)
             }
         }
         }
-        if (count >= 4)
-            kc.str_anim[oldest].counter = kc.str_anim[oldest].time;
+        if (count >= 4) {
+            SpAnim *p = &kc.str_anim[oldest];
+            p->counter = p->time;
+        }
     }
-    *(unsigned int *)&kc.loop_id = (seat << 16) | id;
+    ((LoopContext *)&kc)->handle.packed = (seat << 16) | id;
 }

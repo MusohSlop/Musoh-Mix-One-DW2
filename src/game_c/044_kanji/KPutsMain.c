@@ -25,7 +25,7 @@ static inline unsigned int FindSpan(char *text){
 
  for(;i<limit;i++){
   if(i%42==0)run=0;
-  if(!CellUsed(i)){if(run==0)start=i;run++;if(run>=length)return start;}else run=0;
+  if(!CellUsed(i)){if(run==0){start=i;run=1;}else run++;if(run>=length)return start;}else run=0;
  }
  return (unsigned int)kc.sub_table;
 }
@@ -40,7 +40,7 @@ int KPutsMain(char *text,int mode,int requested)
  if(kc.put_type==2)first=FindSpan(text);else first=FirstCell();
  kc.last_x=kc.offset_x;kc.last_y=kc.offset_y;
  next=first;previous=first;
- while(*text){
+ while(*(unsigned char *)text){
   c=(unsigned char)text[0];c1=(unsigned char)text[1];c2=(unsigned char)text[2];
   if(next-previous>=2||next/42!=previous/42)KMakeSp(handle,mode,0);
   previous=next;
