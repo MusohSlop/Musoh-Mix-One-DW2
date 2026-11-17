@@ -4,6 +4,15 @@
 extern signed char g_cShipIdx[];
 extern void ExecEvSplashShipOne(SplashSheet *);
 
+static __inline__ void setup_splash_sheet(SplashSheet *sheet, EffectVector *v)
+{
+    set_sheet_obj(sheet, v, 300.0f, 300.0f, SMOKE1_TEX, 240);
+    set_fog_sheet_obj(sheet);
+    sheet->rotation = 0.0f;
+    sheet->f1f2 = 1;
+    ee_copy16(&sheet->velocity, v);
+}
+
 static __inline__ void splash_ring(int no, ShipPart *part, float mx, float mz, float tz, float mul, float add, float h)
 {
     EffectMatrix work;
@@ -28,11 +37,7 @@ static __inline__ void splash_ring(int no, ShipPart *part, float mx, float mz, f
         v.v[3] = 1.0f;
         sceVu0ApplyMatrix(&v, work, &v);
         v.v[3] = 0.0f;
-        set_sheet_obj(sheet, &v, 300.0f, 300.0f, SMOKE1_TEX, 240);
-        set_fog_sheet_obj(sheet);
-        sheet->rotation = 0.0f;
-        sheet->f1f2 = 1;
-        ee_copy16(&sheet->velocity, &v);
+        setup_splash_sheet(sheet, &v);
         sheet->fade_count = no;
         sheet->unused200 = part->id;
         sheet->frame = rand() % 30;

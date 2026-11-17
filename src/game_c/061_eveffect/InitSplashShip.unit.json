@@ -15,7 +15,7 @@
   "0x2acd50"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 75,
- "blocker": "callee-saved assignment: &v pseudo (s6) vs ExecEvSplashShipOne address (s7) swapped"
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091 C: exact after six attempts. Factored common initial sheet setup into a typed inline helper so the vector parameter remains live across set_sheet_obj, set_fog_sheet_obj and the shared 16-byte copy. Whole 2960-byte function MATCH; owned .rodata 20 bytes at 0x3b1940 and .lit4 176 bytes at 0x3bb164 MATCH. Macro-copy, explicit pointer, native float-array and no-rerun-loop-opt probes did not improve baseline."
 }
