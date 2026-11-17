@@ -213,6 +213,9 @@ void Bri_set(void)
     int i, side, n, a, b, alpha, shade, id, x;
 
     pk = &brbuf->pk[SPR_FRAME];
+    {
+        int i;
+
     pk->spr[13].rgba = BLACK;
     spr = &pk->spr[3];
     spr[0].rgba = BLACK;
@@ -242,6 +245,7 @@ void Bri_set(void)
         set_gour_col(g, BLACK);
     }
 
+    }
     switch (brbuf->stage + (brbuf->stage > 0 && brbuf->mode == 1)) {
     case 1:
         if (brbuf->wait != 0)

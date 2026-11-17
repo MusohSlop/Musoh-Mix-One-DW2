@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 952,
- "note": "wave6/big7f: clean rewrite (shortloop; ee_unit_matrix + ee_vu0_rot_matrix_z; MiniGroupInfo from access offsets; map scale held in locals). Remaining: arrow vertex schedule, original hoists 0xffff/colour constants (sq spills around FTOI4), uv load grouping."
+ "score": 515,
+ "note": "nov17 E: 952->515 after eight bounded builds. Share side counter between arrow and group loops, scope projection pointers per arrow vertex, and cache converted coordinate shorts before packet stores. Same arrow projection arithmetic; residual triangle setup/alpha scheduling, depth and colour invariant spills, packet stores. Native XYZ struct fields neutral; inline alpha helper worsened. Whole function remains nonmatching."
 }

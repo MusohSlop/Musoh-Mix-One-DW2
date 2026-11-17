@@ -17,6 +17,7 @@ typedef struct MiniGroupInfo {
 } MiniGroupInfo;
 
 #define MM_TRI_VERTEX(n, src) \
+    { float *md; MiniGroupInfo *info; \
     sceVu0ApplyMatrix(&t, &m, src); \
     md = mini_map_data[mm_data.size]; \
     info = pgroup_buff.info; \
@@ -24,9 +25,10 @@ typedef struct MiniGroupInfo {
     t.v[1] *= 0.5f; \
     t.v[1] += pos[1] + (md[1] - info->z * md[1] / 80000.0f); \
     sceVu0FTOI4Vector((MiniFixed *)&f, &t); \
-    P16(q, (n) * 16 + 16) = f.v[0]; \
-    P16(q, (n) * 16 + 18) = f.v[1]; \
-    P32(q, (n) * 16 + 20) = 0xffff;
+    { unsigned short x = f.v[0], y = f.v[1]; \
+      P16(q, (n) * 16 + 16) = x; \
+      P16(q, (n) * 16 + 18) = y; \
+      P32(q, (n) * 16 + 20) = 0xffff; } }
 
 void set_minimap_group_unit(float *pos, float *scale)
 {
@@ -40,14 +42,14 @@ void set_minimap_group_unit(float *pos, float *scale)
     unsigned char *q;
     float *md;
     float o, mx, mz;
-    int k, side, i;
+    int side, i;
 
     if (pgroup_buff.visible) {
-        for (k = 0; k < 2; k++) {
+        for (side = 0; side < 2; side++) {
             o = 0.0f;
-            if (k == 0)
+            if (side == 0)
                 o = 3.0f;
-            q = pgroup_buff.packet + k * 0x60 + MM_BUFFER * 0xc0 + 32;
+            q = pgroup_buff.packet + side * 0x60 + MM_BUFFER * 0xc0 + 32;
             tri[0].v[0] = 0.0f;
             tri[0].v[1] = -(o + 6.0f);
             tri[0].v[2] = 0.0f;
@@ -85,10 +87,13 @@ void set_minimap_group_unit(float *pos, float *scale)
                 t.v[2] = pos[0] + 3.5f + info->x * mx / 80000.0f;
                 t.v[3] = pos[1] + 1.75f + (mz - info->z * mz / 80000.0f);
                 sceVu0FTOI4Vector((MiniFixed *)&f, &t);
-                P16(q, 0x20) = f.v[0];
-                P16(q, 0x22) = f.v[1];
-                P16(q, 0x30) = f.v[2];
-                P16(q, 0x32) = f.v[3];
+                {
+                    unsigned short x0 = f.v[0], y0 = f.v[1], x1 = f.v[2], y1 = f.v[3];
+                    P16(q, 0x20) = x0;
+                    P16(q, 0x22) = y0;
+                    P16(q, 0x30) = x1;
+                    P16(q, 0x32) = y1;
+                }
                 info = g->info;
                 P32(q, 0x24) = 0xffff;
                 P32(q, 0x34) = 0xffff;
