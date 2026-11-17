@@ -1,21 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2c2038"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "sched: the no-op sign extension of alpha*2 (extendsidi2) takes a cycle, so 'lui a0,%hi(gVif1Packet)' co-issues with the dsll; original orders dsll/or/lui as if there were no extension; u64/long/unsigned forms and +/| forms tried (2..10)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2c2038"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "wave091 F: double alpha in each branch; jump2 merges the shifts after scheduling. Fresh check.py MATCH."
 }
