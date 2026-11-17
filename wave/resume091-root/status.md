@@ -31,3 +31,4 @@ tried:24f160 CalcPolyVert remains9 after six fresh roottrials: shared distance a
 tried:20dfa0 GameLoop shared frame index remains45; prior four pointer/order probes also rejected, no source change.
 tried:2bce80 StageClear four fresh structural probes do not improve37: inline dispatch416,skip predicate103,explicit input-mode switch64,fade loop flag240. Retain F native draft; no forced allocation/padding and no header changes.
 retained:2ae780 DrawFireTorch11->4, explicit clip rows in original order; whole916B MISMATCH solely addiu-versus-ori on natural w cursor,owned32B .data MATCH. Eight fresh trials capped; no address-bit tricks or forcedregisters.
+tried:264258 set_message retains2: localushortid6,earlyextra initialization2,aggregateinitializer49,typedPeekMessage74; five invocations includingone corrected initializer syntax failure. Initial kind-load scheduling unchanged; no source retained.
