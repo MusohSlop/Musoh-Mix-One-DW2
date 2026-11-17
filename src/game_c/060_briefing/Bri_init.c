@@ -54,6 +54,7 @@ typedef struct BriPacket {          /* 0xd10 bytes per frame at brbuf+0x21c0 */
 
 typedef float BriMatrix[4][4] __attribute__((aligned(16)));
 typedef struct BriModels {
+    unsigned char prefix[0x4050];
     BriMatrix stage, stage_light, stage_color;
     BfVec4 stage_rot, stage_pos;
     BriMatrix model[54];
@@ -96,7 +97,7 @@ extern void g_init_briefing_stagename_back(BriGour*), g_init_briefing_back(void*
 #define BLACK 0x100000000ULL
 #define MD_INT(off) (*(int *)(maindata+(off)))
 
-static __inline__ BriModels *models(void) { return (BriModels *)((char *)brbuf+0x4050); }
+static __inline__ BriModels *models(void) { return (BriModels *)brbuf; }
 static __inline__ void init_stage(float m[4][4],float *rot,float *trans,float light[4][4],float color[4][4])
 {
     BriMatrix work, unit, normal;
@@ -294,6 +295,7 @@ void Bri_init(int mode)
         }
     }
     if(brbuf->player<0){
+        float player_height = -12.0f;
         for(i=0;i<255;i++){
             BriGroup *g=&group_info[0][i];
             if(g->leader->player==0){
@@ -309,7 +311,7 @@ void Bri_init(int mode)
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
                     models()->pos[n][0]=g->x/100.0f-400.0f;models()->pos[n][2]=g->z/100.0f-400.0f;
                 }
-                brbuf->object_scale[n]=1.0f;models()->pos[n][1]=-12.0f;brbuf->object_kind[n]=4;
+                brbuf->object_scale[n]=1.0f;models()->pos[n][1]=player_height;brbuf->object_kind[n]=4;
                 set_object(models()->model[n],models()->rot[n],models()->pos[n],models()->light[n],brbuf->object_scale[n]);
                 break;
             }
