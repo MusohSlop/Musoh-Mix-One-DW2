@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 8,
  "blocker": "reorg: orig loop bottom bne has li v0,1 stolen from a separate fall-through 'li v0,1; b L2' exit copy (ours falls straight into the break target)",
- "note": "Nov17 B: five builds, retained baseline8. Targeted no-rerun-loop-opt113 rejected; guarded do/while and explicit common goto from both breaks each remain8. Only final loop-exit copy/reorg remains. Three source attempts left in bounded pass. Combined !next loop condition24 rejected; root subsequently reported its related prior variant19. Parked for bounded permuter queue."
+ "note": "Recover the 30-byte campaign route table as three faction rows of five stage/substage byte pairs and the 28-byte homeland table. Name the original reset, player death, game over, and clear bits and the resulting campaign transitions. The saved-clock loader writes minutes, seconds, and centiseconds at consecutive offsets. The save writer and KO incrementer identify the stage and total KO counts. Pinned code unchanged at 768/776 B MISMATCH with 39 grounded relocations. Earlier guarded do/while and common goto builds stayed at 8, while combined loop conditions and no-rerun-loop-opt were worse."
 }
