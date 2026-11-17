@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
+ "score": 26,
  "score": 42,
- "blocker": "Native signed/unsigned HI animation snapshot restores original second range-test truncation (44->42,848/860B). Remaining snapshot result register, Actor pointer copies and target/state scheduling. Baseline plus3 source checks: HI42, chase helper INVALID local call, second-test-only HI44; original helper/profile attempts not repeated."
+ "blocker": "Native signed/unsigned HI animation snapshot restores original second range-test truncation (44->42,848/860B). Remaining snapshot result register and Actor pointer copies. Baseline plus3 source checks: HI42, chase helper INVALID local call, second-test-only HI44; original helper/profile attempts not repeated."
 }

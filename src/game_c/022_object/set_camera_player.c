@@ -33,6 +33,7 @@ void set_camera_player(Player *p)
     }
     {
         Actor *b = p->actor;
+        int state_flags;
 
         if (b->mount && b->motion != 80 && b->motion != 79) {
             if (!(gGameMode & 1024)
@@ -45,14 +46,15 @@ void set_camera_player(Player *p)
         else if ((gGameMode & 1024) || (b->keys & 0xffffffff00000000ULL))
             p->shift = 0;
         target.f[0] = b->pos.f[0];
+        state_flags = b->state->flags;
         target.f[1] = b->pos.f[1] - 100.0f;
         target.f[2] = b->pos.f[2];
         target.f[3] = 1.0f;
-        if (b->state->flags < 0) {
+        if (state_flags < 0) {
             BowOfView_Target(&b->aim, &b->bow);
             return;
         }
-        if (!(b->state->flags & 0x08000000) && b->motion >= 128 && b->frame < b->action->frame
+        if (!(state_flags & 0x08000000) && b->motion >= 128 && b->frame < b->action->frame
             && (b->action->flags & 1)) {
             target.f[0] = b->aim.f[0];
             target.f[2] = b->aim.f[2];
