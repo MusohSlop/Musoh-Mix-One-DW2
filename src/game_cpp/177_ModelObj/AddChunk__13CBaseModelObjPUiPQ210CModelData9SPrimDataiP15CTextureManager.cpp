@@ -1,6 +1,25 @@
 /* ModelObj.cpp: append shared matrices and DMA references for a primitive run. */
 #include "177_ModelObj.h"
 
+enum {
+    QWORD_BYTES = 16,
+    MATRIX_QWORDS = sizeof(CMatrix) / QWORD_BYTES,
+    SKINNED_NODE_MATRICES = 2,
+    DMA_CNT = 0x10000000,
+    DMA_REF = 0x40000000,
+    VIF_FLUSH = 0x11000000,
+    VIF_UNPACK_S32_ONE = 0x60010000,
+    VIF_UNPACK_V4_32 = 0x6c000000,
+    VIF_TOPS = 0x8000,
+    VU_FOG = 0x13,
+    VU_VERTEX_MODE = 0x111,
+    VU_NODE_MATRIX = 0x112,
+    VU_WORLD_MATRIX = 0x11a
+};
+
+#define MATRIX_UNPACK(qwords, address) \
+    (VIF_UNPACK_V4_32 | ((qwords) << 16) | VIF_TOPS | (address))
+
 static inline SMatrixSet *MatrixSetAt(SMatrixSet *buffer, unsigned index)
 {
     unsigned address = index * sizeof(SMatrixSet) + reinterpret_cast<unsigned>(buffer);
@@ -11,43 +30,66 @@ unsigned int *CBaseModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *pr
                                      int count, CTextureManager *)
 {
     if (model->useFog) {
-        p[0]=0x10000001;p[1]=0;p+=2;
-        *p++=0x11000000;*p++=0x60010013;
-        *p++=fog;*p++=0;*p++=0;*p++=0;
+        p[0] = DMA_CNT | 1;
+        p[1] = 0;
+        p += 2;
+        *p++ = VIF_FLUSH;
+        *p++ = VIF_UNPACK_S32_ONE | VU_FOG;
+        *p++ = fog;
+        *p++ = 0;
+        *p++ = 0;
+        *p++ = 0;
     }
-    SPrimData *end=prim+count;
-    unsigned int key=0xffffffff;
-    int repeats=0;
-    for (;prim!=end;prim++) {
+    SPrimData *end = prim + count;
+    unsigned int key = 0xffffffff;
+    int repeats = 0;
+    for (; prim != end; prim++) {
         repeats++;
-        if (prim->state.key!=key) {key=prim->state.key;repeats=0;}
-        if (repeats<2) {
-            bool skinned=(prim->state.fields.flags>>1)&1;
-            p[0]=0x10000000;
+        if (prim->state.key != key) {
+            key = prim->state.key;
+            repeats = 0;
+        }
+        if (repeats < 2) {
+            bool skinned = (prim->state.fields.flags >> 1) & 1;
+            p[0] = DMA_CNT;
             if (skinned) {
-                p[1]=0;p+=2;
-                unsigned short node=prim->state.fields.node;
-                *p++=0x60018111;*p++=1;
-                SMatrixSet *matrix=MatrixSetAt(matrices[current], node);
-                p[0]=0x40000008;p[1]=(unsigned int)matrix;p+=2;
-                *p++=0;*p++=0x6c088112;
+                p[1] = 0;
+                p += 2;
+                unsigned short node = prim->state.fields.node;
+                *p++ = VIF_UNPACK_S32_ONE | VIF_TOPS | VU_VERTEX_MODE;
+                *p++ = 1;
+                SMatrixSet *matrix = MatrixSetAt(matrices[current], node);
+                p[0] = DMA_REF | (MATRIX_QWORDS * SKINNED_NODE_MATRICES);
+                p[1] = reinterpret_cast<unsigned int>(matrix);
+                p += 2;
+                *p++ = 0;
+                *p++ = MATRIX_UNPACK(MATRIX_QWORDS * SKINNED_NODE_MATRICES, VU_NODE_MATRIX);
                 unsigned int worldAddress = current * sizeof(currentWorld[0]) +
                                             reinterpret_cast<unsigned int>(currentWorld);
-                p[0] = 0x40000004;
+                p[0] = DMA_REF | MATRIX_QWORDS;
                 p[1] = worldAddress;
                 p += 2;
-                *p++=0;*p++=0x6c04811a;
+                *p++ = 0;
+                *p++ = MATRIX_UNPACK(MATRIX_QWORDS, VU_WORLD_MATRIX);
             } else {
-                p[1]=0;p+=2;
-                unsigned short node=prim->state.fields.node;
-                *p++=0x60018111;*p++=0;
-                CMatrix *matrix=&MatrixSetAt(matrices[current], node)->world;
-                p[0]=0x40000004;p[1]=(unsigned int)matrix;p+=2;
-                *p++=0;*p++=0x6c048112;
+                p[1] = 0;
+                p += 2;
+                unsigned short node = prim->state.fields.node;
+                *p++ = VIF_UNPACK_S32_ONE | VIF_TOPS | VU_VERTEX_MODE;
+                *p++ = 0;
+                CMatrix *matrix = &MatrixSetAt(matrices[current], node)->world;
+                p[0] = DMA_REF | MATRIX_QWORDS;
+                p[1] = reinterpret_cast<unsigned int>(matrix);
+                p += 2;
+                *p++ = 0;
+                *p++ = MATRIX_UNPACK(MATRIX_QWORDS, VU_NODE_MATRIX);
             }
         }
-        p[0]=prim->qwc|0x40000000;p[1]=(unsigned int)prim->packet;
-        p[2]=0;p[3]=0;p+=4;
+        p[0] = prim->qwc | DMA_REF;
+        p[1] = reinterpret_cast<unsigned int>(prim->packet);
+        p[2] = 0;
+        p[3] = 0;
+        p += 4;
     }
     return p;
 }

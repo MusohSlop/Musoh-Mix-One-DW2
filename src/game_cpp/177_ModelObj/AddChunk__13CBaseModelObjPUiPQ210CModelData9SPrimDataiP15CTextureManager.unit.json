@@ -23,5 +23,6 @@
  "blocker": "Repeat-counter and DMA constant register allocation, and current-world matrix address scheduling.",
  "note": "wave091 A: native model DMA writer, recovered nested SPrimData flags/node union and base fog field. Four attempts. Captures flags/node/matrix address before corresponding packet writes; writes complete final tag before advancing cursor.556 ->76,544/544bytes, valid whole MISMATCH. Both exact177 header dependents still MATCH; InitEnvelope remains105 and ModifyVertex remains79.",
  "wave117": "Reuse the typed index-first node matrix address from CBaseModelObj::Update. Score 76 to 65, whole 544/544-byte MISMATCH with 0 resolved relocations and no owned data.",
- "world_dma_address": "Form the original 32-bit DMA reference from the indexed current-world matrix offset and the buffer base. Pinned MISMATCH at the original code extent, with the original address operand order recovered."
+ "world_dma_address": "Form the original 32-bit DMA reference from the indexed current-world matrix offset and the buffer base. Pinned MISMATCH at the original code extent, with the original address operand order recovered.",
+ "native_dma_vif": "Two skinned node matrices are eight quadwords and the world matrix is four. Both DMA REF and VIF UNPACK counts derive from their native CMatrix extent, and the original TOPS-relative VU addresses remain explicit. Whole pinned MISMATCH 544/544 bytes at score59, all normalized rows equal baseline."
 }
