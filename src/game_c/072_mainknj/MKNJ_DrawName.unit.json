@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 824,
+ "score": 798,
  "blocker": "rewritten from asm (big3d, 10 iterations): original reloads tex->code (u16) after the u16 vertex stores (ours CSEs it: base alias analysis separates MKNJ_Tex/MKNJ_NamePkt), keeps 24/42 multipliers and &v in s-regs; name-plate store scheduling",
- "note": "Native division with the pinned hazard-prefix profile and natural position-axis store order improve projection scheduling."
+ "note": "Native division with the pinned hazard-prefix profile and natural position-axis store order improve projection scheduling. Fresh C exact-family phase: canonical GS CLAMP field order from exact MKNJ_ChgCharaName improves824->798; integer UV snapshots neutral798 rejected. Three exploratory checks including baseline plus final fresh whole check MISMATCH; no data owned. Prior F raw-buffer/no-alias/projection probes not repeated."
 }

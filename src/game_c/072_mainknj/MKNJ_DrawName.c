@@ -251,8 +251,7 @@ void MKNJ_DrawName(void)
                 ns->v[3].v = p1.h[2] << 4;
                 ns->v[0].v = p0.h[2] << 4;
                 ns->v[2].v = p1.h[2] << 4;
-                ns->clamp = ((u64)u0 << 4) | ((u64)(v0 + 23) << 34) | (((u64)(u1 - 1) << 14) | 10)
-                    | ((u64)p0.i[1] << 24);
+                ns->clamp = 10 | ((u64)u0 << 4) | ((u64)(u1 - 1) << 14) | ((u64)p0.i[1] << 24) | ((u64)(v0 + 23) << 34);
                 c = (int *)&MKNJ_NameColor[info->color].rgba[8];
                 ns->v[2].rgbaq = (u64)c[0] | ((u64)1 << 32) | (((u64)c[2] << 16) | ((u64)c[1] << 8)) | a;
                 c = (int *)&MKNJ_NameColor[info->color].rgba[12];
