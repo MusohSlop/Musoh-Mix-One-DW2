@@ -5,11 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a",
+  "2.9-ee-991111-01-swap",
   "--language",
   "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -20,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 681,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 79,
+ "blocker": "Eight-attempt park. Original retains a separate count copy and different address arithmetic in the four-component branch; that shifts global registers and block-copy scratch registers. Native990721 and991111-01 produce the same79. Typed cursor trial274; widened count108.",
+ "note": "wave091 A: recovered native SVertex and VIF stream layout; restored missing UV/color/position/normal transfers in both read/write directions. Score681 ->79,512/516bytes; valid whole MISMATCH. Direct skip guards avoid extra boolean inversion; pinned swap assembler restores unaligned store delay slots. Shared177 SetBaseFrame remains whole MATCH."
 }

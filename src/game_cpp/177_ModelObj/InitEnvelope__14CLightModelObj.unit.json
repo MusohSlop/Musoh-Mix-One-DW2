@@ -3,9 +3,12 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111-01",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 399,
- "blocker": "raw m2c draft compiled as C (placeholder for a C++ method; symbol is the literal mangled name); needs class layouts"
+ "score": 105,
+ "blocker": "Eight-attempt park: native array delete/new require991111-01 for original16-byte cookie; 990721 has8-byte cookie (score27 but incompatible with original destructor). Remaining pointer reload/control-flow scheduling, padding/qwc expression association, and packet bit expression ordering.",
+ "note": "wave091 A: recovered native C++ class, array construction/destruction and inline envelope packet creation; 399 ->105,644/648bytes. Whole checker valid MISMATCH. Shared177 model/primitive layouts preserve offsets; sole exact dependent SetBaseFrame remains whole MATCH. No cookie emulation or padding."
 }

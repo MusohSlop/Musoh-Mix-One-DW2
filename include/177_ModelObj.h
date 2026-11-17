@@ -42,7 +42,9 @@ struct SModelHeader {
 /* CModelData::SPrimData, 0x10 bytes. */
 struct SPrimData {
     unsigned int *packet;               /* 0x00 */
-    unsigned int pad[3];
+    unsigned int qwc;                  /* 0x04 */
+    unsigned short flags, unused;      /* 0x08 */
+    unsigned int reserved;             /* 0x0c */
 };
 
 /* 0x30 bytes. header and the raw model block share the first word (Create(UI80 *data, int) keeps the
@@ -56,10 +58,17 @@ public:
     };
     SPrimData *prims;                   /* 0x04 */
     SSkeletonObj *skeleton;             /* 0x08 */
-    char pad0c[0x1c];
+    char pad0c[0xc];
+    int envelopeCount;                 /* 0x18 */
+    char pad1c[0xc];
     int useFog;                         /* 0x28 */
     char pad2c[4];
 
+    struct SVertex {
+        float position[4], normal[4], uv[2];
+        unsigned char color[4];
+    };
+    void ModifyVertex(bool read, int primitive, int vertex, SVertex &value);
     void SetUseFog(bool b);
     int GetNodeCount() { return header->node_count; }
     int GetPrimCount() const { return header->prim_count; }
@@ -68,14 +77,51 @@ public:
 
 struct SMatrixSet { CMatrix local, related, world; };   /* 0xc0 bytes per node */
 
-class CBaseModelObj {
+class CMotionData {
 public:
-    char pad0[0x108];
+    struct SFrameHeader { int unknown; unsigned int count; int reserved[2]; };
+    struct SHeader { char pad0[32]; SFrameHeader *frames[1]; } *header;
+};
+
+struct SBaseMatrix { CMatrix matrix; float scale[4]; };
+
+class CBaseObj {
+public:
+    CMatrix root;
+    float position[4];
+    float scale;
+    short texture;
+    unsigned char visible, active, flags;
+    char padding[3];
+    virtual ~CBaseObj();
+    virtual void Update();
+    virtual void Render3();
+    virtual void Render4();
+    virtual void Virtual5();
+    virtual void Virtual6();
+};
+
+class CBaseModelObj : public CBaseObj {
+public:
+    struct SMotionInfo {
+        CMotionData *data;
+        int first, last, current;
+    };
+    CMatrix currentWorld[2];           /* 0x060 */
+    CBaseModelObj *parent;             /* 0x0e0 */
+    int parentIndex;                   /* 0x0e4 */
+    SMotionInfo motion, previousMotion;/* 0x0e8,0x0f8 */
     SMatrixSet *matrices[2];            /* 0x108 */
-    void *base;                         /* 0x110 */
+    SBaseMatrix *base;                  /* 0x110 */
     CModelData *model;                  /* 0x114 */
     int current;                        /* 0x118 */
     int activeFlag;                     /* 0x11c */
+    virtual void Update();
+    virtual void Virtual7();
+    virtual void SetBaseFrame();
+    virtual void SetCurrentFrame(CMotionData::SFrameHeader *);
+    virtual void SetCurrentFrameNoCalc(CMotionData::SFrameHeader *);
+    void SetPrevMatrix();
     CModelData *GetModel() { return model; }
 };
 
