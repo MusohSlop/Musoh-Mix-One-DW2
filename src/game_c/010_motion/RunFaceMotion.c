@@ -29,13 +29,15 @@ extern void run_frame_motion(int *motion, FaceMotionModel *model, int first, int
 
 void RunFaceMotion(FaceMotionModel *model)
 {
-    FaceMotionSet *faces = &model->faces;
+    FaceMotionSet *faces;
     FaceMotion *face;
     int i;
 
     if (model->custom == 1)
         return;
-    for (i = 0, face = faces->face; i < faces->count; i++, face++) {
+    faces = &model->faces;
+    for (i = 0, face = faces->face; i < faces->count; face++) {
+        int next_index = i + 1;
         if (face->frame < 0.0f) {
             int interpolated = face->interpolated;
             float frame = face->frame;
@@ -50,7 +52,27 @@ void RunFaceMotion(FaceMotionModel *model)
                     set_interpolate_motion(data, model, first, last, 0, rate);
                     done = 1;
                 }
-                motion_interpolate_bones(&model->bones[first], first, last, frame);
+                {
+                    int index = first;
+                    int component;
+                    MotionBone *bone = &model->bones[index];
+                    for (; index <= last; index++) {
+                        MotionBone *next;
+                        float *p, *q;
+                        component = 0;
+                        next = bone + 1;
+                        for (p = bone->rot; component < 3; p++) {
+                            if ((bone->mask >> (component++ + 3)) & 1)
+                                *p += ee_div_s(p[8] - *p, -frame);
+                        }
+                        for (component = 0, q = bone->trans; component < 3; q++) {
+                            if ((bone->mask >> component++) & 1)
+                                *q += ee_div_s(q[8] - *q, -frame);
+                        }
+                        bone->dirty = 0;
+                        bone = next;
+                    }
+                }
             } else {
                 run_frame_motion(data, model, first, last, frame);
             }
@@ -58,5 +80,6 @@ void RunFaceMotion(FaceMotionModel *model)
                 face->interpolated = 1;
             face->frame += 1.0f;
         }
+        i = next_index;
     }
 }
