@@ -122,3 +122,5 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 ## Converge initialization last-use recovery
 
 - init_converge_vu1_part:9 ->7, whole356B MISMATCH with4B literal MATCH,10 relocations. Two fresh checks: whole-record helper9 (CSE merges pointer, flags still has no death); flags/speed initialized before reciprocal life7. Division now owns duration REG_DEAD instead of speed store, removing that store priority and allowing earlier flags source order to reproduce every original store. Remaining seven differences are only table-base/index-result and origin v0/v1 allocation: local-alloc gives short index/slot quantity first free v0 ahead of longer table-base quantity. No additional supported native lifetime/type lever; header/profile unchanged.
+
+- Resume HI-copy pass: set_rambuPIKA remains7. Input-age scalar snapshot20 changes promotion/truncations; two-union snapshot/copy7 collapses to baseline. Two hypotheses plus one corrected C89 declaration failure. No source retained, no further concrete copy boundary.
