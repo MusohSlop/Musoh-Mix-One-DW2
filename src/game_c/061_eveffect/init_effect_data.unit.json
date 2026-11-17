@@ -15,7 +15,7 @@
   "0x2af630"
  ],
  "tier": "exact-macro",
- "state": "matching",
+ "state": "exact",
  "score": 0,
  "blocker": "",
  "notes": "F continuation: separate fire-sheet setup from typed object scan. Scan kind argument now begins after setup calls, restoring t4, frame80 and all original scheduling. Two fresh checks including baseline. Whole1572B plus32B rodata and24B lit4 MATCH."
