@@ -23,11 +23,11 @@ typedef struct Part {
  float positionData[16];
  Vector position;
  unsigned short opacity,frame,kind,mode;
- float size,speed,life,rate;unsigned char gap[8];Vector origin;unsigned char tail[32];int id,flags;unsigned char gap2[16];void (*update)(),(*draw)();
+ float size,speed,life,rate;unsigned char gap[8];Vector origin;unsigned char tail[32];int id,flags;unsigned char gap2[16];void (*update)(struct Part *);void (*draw)(struct Part *,int);
 } Part;
 extern Part* getList(int);
-extern Part* part_convP[];
-extern void converge_vu1_part_cont(Part*),draw_vu1_part(Part*);
+extern Part* part_convP[20];
+extern void converge_vu1_part_cont(Part*),draw_vu1_part(Part*,int);
 extern void set_vu1_part_obj(Part*,const Vector*,U64,unsigned short,unsigned short);
 extern void set_vu1_part_data(Part*,Vector*,float,float);
 void init_converge_vu1_part(const Vector*position,int id,U64 color,unsigned short kind,float duration,float size,float rate){
