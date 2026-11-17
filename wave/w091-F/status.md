@@ -30,3 +30,4 @@ KanjiLoadUV: nonmatching 329 -> 32; recovered full-width binary-search bounds/ta
 set_leader_index: nonmatching 165 -> 10; direct index writes and index increment before cap check restore setup/loop allocation; tail scheduling remains.
 KPutsR2L: nonmatching 278 -> 51; 990721 profile, handle decomposition, seat result reuse and inline seat-dimension calculation; initial rescale/final animation stores remain.
 Next bounded pass authorized after checkpoint092: OptionOpEdSelKaoPut MATCH, 388 bytes; previously untried selected-first equality closes both branch differences on first new attempt.
+Next-pass Bri_draw: MATCH, 704 bytes; typed 256-byte frame view closes third packet address and unsigned frame-base arithmetic closes final addition order (4 attempts).
