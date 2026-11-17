@@ -24,7 +24,7 @@ void effect_rambu_color(void *, int);
 void effect_rambu_part(void *);
 void effect_tsubazeri_part(void *, void *);
 void effect_tsubazeri_part_light(void *, void *);
-s8 init_converge_id(void);
+int init_converge_id(void);
 int rand(void);
 unsigned int fptoui(float);
 extern void *gDData;
