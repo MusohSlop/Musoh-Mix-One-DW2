@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 774,
- "blocker": "m2c draft; packet store order/regalloc"
+ "score": 653,
+ "blocker": "Remaining packet-base and image-row lifetimes, color branch join registers, and coordinate write scheduling. Whole MISMATCH872/964 B.",
+ "note": "Original image offsets and symbol extent establish 14 native 48-byte rows. Original frame and sprite offsets establish 144-byte packets and a typed sprite member. Native 32-byte palette rows and per-vertex color expressions recover part of the original color code. Direct check.py resolved all 19 relocations."
 }
