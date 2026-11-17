@@ -56,3 +56,4 @@ OptionAnimeCommandTSMove: nonmatching 268 -> 107; known screen declarations, dir
 Parked KMakeSp (639) after 8 search iterations; corrected coordinate/packet types and established TEX0 constants did not improve the retained draft.
 OptionOpEdKaoChg: nonmatching 131 -> 36; deferred duplicate-swap context and inline selection helper recover conditional address/character lifetimes; final scene loop and temporary allocation remain.
 army_leader_dead_check_and_mes: nonmatching 155 -> 104; scalar float view of queued positions restores final message addressing and saved-register assignment; inner coordinate-base hoisting and morale-loop scheduling remain.
+player_isolation_check_and_mes: nonmatching 201 -> 186; separate neighborhood offsets improve grid arithmetic. Parked at 8 attempts with merged queue tails and coordinate copies unresolved.
