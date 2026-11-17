@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:56:07+00:00",
+ "generated_utc": "2026-11-17T19:59:05+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1139,7 +1139,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadClut0.c",
-   "score": 332
+   "score": 297
   },
   {
    "address": "0x20b878",
@@ -2187,7 +2187,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/013_padfunc/PadFlush.c",
-   "score": 46
+   "score": 11
   },
   {
    "address": "0x215420",
@@ -2250,9 +2250,8 @@
    "size": 672,
    "tu": "013_padfunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/013_padfunc/CheckPadData.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_c/013_padfunc/CheckPadData.c"
   },
   {
    "address": "0x216020",
@@ -10198,7 +10197,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_gappi_go.c",
-   "score": 71
+   "score": 26
   },
   {
    "address": "0x270fa0",
@@ -10433,7 +10432,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionAnimeCommandTSMove.c",
-   "score": 107
+   "score": 97
   },
   {
    "address": "0x278360",
