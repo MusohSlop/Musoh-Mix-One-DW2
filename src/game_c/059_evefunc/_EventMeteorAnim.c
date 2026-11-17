@@ -7,23 +7,25 @@ static __inline__ u64 meteor_rgbaq(u64 gray)
 {
     u64 green = gray << 8;
     u64 blue = gray << 16;
+    u64 rgb = blue | green;
     u64 rgba = gray | 0x100000000ULL;
 
-    rgba |= blue | green;
+    rgba |= rgb;
     return rgba | 0x80000000ULL;
 }
 
 static __inline__ void advance_meteor(MeteorMger *m)
 {
-    m->angle += 0.13962633907794952f;
+    float angle = m->angle + 0.13962633907794952f;
+
+    m->angle = angle;
     m->speed += 4.0f;
     m->count++;
-    if (m->angle > 3.1415927410125732f)
-        m->angle -= 6.2831854820251465f;
-    else {
-        if (m->angle <= -3.1415927410125732f)
-            m->angle += 6.2831854820251465f;
-    }
+    if (angle > 3.1415927410125732f)
+        angle -= 6.2831854820251465f;
+    else if (angle <= -3.1415927410125732f)
+        angle += 6.2831854820251465f;
+    m->angle = angle;
 }
 
 void _EventMeteorAnim(void)
@@ -100,8 +102,14 @@ void _EventMeteorAnim(void)
     }
     {
         GourTex *tile = &_sMeteorData[SCRATCH_BUFFER].tile;
-        tile->vertex[1].x = fptosi((sx = v[0]) + s) << 4;
-        tile->vertex[1].y = fptosi((sy = v[1]) + c * 0.5f) << 4;
+        float x = v[0];
+        tile->vertex[1].x = fptosi(x + s) << 4;
+        sx = x;
+        {
+            float y = v[1];
+            tile->vertex[1].y = fptosi(y + c * 0.5f) << 4;
+            sy = y;
+        }
         tile->vertex[1].z = 0xffff;
     }
 

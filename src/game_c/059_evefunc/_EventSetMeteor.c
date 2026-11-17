@@ -26,8 +26,8 @@ void _EventSetMeteor(short *pos, float *offset)
         *(u128 *)&_sMeteorData[i].giftag = 0;
         p->dma[3] = 0x5000000c;
         p->dma[2] = 0x11000000;
-        p->giftag.nloop = 3;
         p->giftag.eop = 1;
+        p->giftag.nloop = 3;
         p->giftag.nreg = 1;
         p->giftag.reg0 = 14;
         p->ad[0] = 0x8000008000ULL;
