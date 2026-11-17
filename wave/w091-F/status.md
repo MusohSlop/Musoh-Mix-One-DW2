@@ -3,3 +3,4 @@ Bri_draw: nonmatching 12 -> 4; separate final packet-loop counter; remaining add
 Parked after 8 iterations each: init_situation (5), playback_camera (9), Mc2ExtGameLoadRead (12), get_jh_id (11).
 KPutsStrLen: nonmatching 146 -> 53; signed terminator/unsigned character loads and escape switch now follow binary.
 Parked after 8 iterations: OCommandKageMake (15), KPutsStandard (27).
+KPutsSeatColor: MATCH, 312 bytes; inline RGB-packing helper fixes setup scheduling/register allocation.
