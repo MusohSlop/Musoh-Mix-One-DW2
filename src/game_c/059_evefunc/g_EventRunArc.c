@@ -19,9 +19,7 @@ void g_EventRunArc(short *cmd)
     if (cmd[1]) {
         step = 8.0f;
     } else {
-        step = 12.0f;
-        if (model->parent)
-            step = 20.0f;
+        step = model->parent ? 20.0f : 12.0f;
     }
     length = length * 6.2831854820251465f * angle / 360.0f;
     length /= step;
