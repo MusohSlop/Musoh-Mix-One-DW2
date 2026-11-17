@@ -7,14 +7,31 @@ struct GsBitbltbuf {
 struct GsTex0 {
  Q TBP0:14, TBW:6, PSM:6, TW:4, TH:4, TCC:1, TFX:2, CBP:14, CPSM:4, CSM:1, CSA:5, CLD:3;
 };
-struct Header {
- short type,clut; char pad[44]; unsigned short offsets[6]; char pad2[20]; U images[0];
+struct MipLevels {
+ union {
+  short tbp[6];
+  unsigned short offsets[6];
+ };
+ char pad[4];
+ short tbw[6];
+ char tail[4];
 };
-struct TexInfo { char pad[32]; short tbp[6]; char pad2[4]; short width[6]; };
+struct Header {
+ short type,clut;
+ char pad[44];
+ MipLevels mip;
+ U *images[0];
+};
+struct TexInfo { char pad[32]; MipLevels mip; };
 struct Transfer {
  Q tag,regs;
  union { Q bits; GsBitbltbuf fields; } bitblt;
  Q addressBitblt,trxpos,addressTrxpos,trxreg,addressTrxreg,trxdir,addressTrxdir;
+};
+enum {
+ TransferQwc = sizeof(Transfer) / 16,
+ TransferRefTag = 0x40000000 | TransferQwc,
+ TransferDirectCode = 0x50000000 | TransferQwc
 };
 struct RegEnv {
  Q tag,regs,texflush,addressTexflush,tex1,addressTex1;
@@ -38,30 +55,30 @@ U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame)
  regEnv->tex0.fields.CBP=clut;
  if(header->type) {
   TexInfo*t=GetTexInfo();
-  regEnv->mip1=Mip(t->tbp[0]+base,t->width[0],t->tbp[1]+base,t->width[1],t->tbp[2]+base,t->width[2]);
-  regEnv->mip2=Mip(t->tbp[3]+base,t->width[3],t->tbp[4]+base,t->width[4],t->tbp[5]+base,t->width[5]);
+  regEnv->mip1=Mip(t->mip.tbp[0]+base,t->mip.tbw[0],t->mip.tbp[1]+base,t->mip.tbw[1],t->mip.tbp[2]+base,t->mip.tbw[2]);
+  regEnv->mip2=Mip(t->mip.tbp[3]+base,t->mip.tbw[3],t->mip.tbp[4]+base,t->mip.tbw[4],t->mip.tbp[5]+base,t->mip.tbw[5]);
  }
  env[context].transfer->bitblt.fields.DBP=base;
- p[0]=0x40000005;p[1]=(U)env[context].transfer;p+=2;*p++=0;*p++=0x50000005;
+ p[0]=TransferRefTag;p[1]=(U)env[context].transfer;p+=2;*p++=0;*p++=TransferDirectCode;
  {
-  U*image=(U*)header->images[0];
+  U*image=header->images[0];
   p[0]=0x40000000|((image[0]&0x7fff)+1);p[1]=(U)image;p+=2;
   *p++=0;*p++=0x50000000|((image[0]&0x7fff)+1);
  }
  for(int i=0;i<header->type;i++) {
   Transfer *transfer=RecordAt(env[context].transfer, i)+1;
-  short address=base+header->offsets[i];
+  short address=base+header->mip.offsets[i];
   transfer->bitblt.fields.DBP=address;
-  p[0]=0x40000005;p[1]=(U)(RecordAt(env[context].transfer, i)+1);p+=2;*p++=0;*p++=0x50000005;
-  U*image=(U*)header->images[i+1];
+  p[0]=TransferRefTag;p[1]=(U)(RecordAt(env[context].transfer, i)+1);p+=2;*p++=0;*p++=TransferDirectCode;
+  U*image=header->images[i+1];
   p[0]=0x40000000|((image[0]&0x7fff)+1);p[1]=(U)image;p+=2;
   *p++=0;*p++=0x50000000|((image[0]&0x7fff)+1);
  }
  if(header->clut) {
   Transfer *transfer=(Transfer*)env[context].clut+frame;
   transfer->bitblt.fields.DBP=clut;
-  p[0]=0x40000005;p[1]=(U)transfer;p+=2;*p++=0;*p++=0x50000005;
-  U*image=(U*)header->images[(short)(header->type+1)+frame];
+  p[0]=TransferRefTag;p[1]=(U)transfer;p+=2;*p++=0;*p++=TransferDirectCode;
+  U*image=header->images[(short)(header->type+1)+frame];
   p[0]=0x40000000|((image[0]&0x7fff)+1);p[1]=(U)image;p+=2;
   *p++=0;*p++=0x50000000|((image[0]&0x7fff)+1);
  }

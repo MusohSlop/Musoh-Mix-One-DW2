@@ -31,5 +31,6 @@
   "rejected": "Native inline SetFrameBuffer helper enclosing register and mip setup (same duplicated setup in exact Immediate) canonicalizes unchanged; no source change retained.",
   "remaining": "Context*112 CSE across GetTexInfo plus independent packet-loop allocation; no new causal type evidence."
  },
- "wave119": "Use typed index-first addresses for the register environment and mipmap transfers. Score 213 to 206. Whole 1064/1088-byte MISMATCH, one resolved relocation, no owned data. GIF-tag bitfields altered the source word loads, and typed output tags changed the loop allocation."
+ "wave119": "Use typed index-first addresses for the register environment and mipmap transfers. Score 213 to 206. Whole 1064/1088-byte MISMATCH, one resolved relocation, no owned data. GIF-tag bitfields altered the source word loads, and typed output tags changed the loop allocation.",
+ "native_framebuffer_layout": "Use the common mipmap record for the TBP and TBW halfword arrays and the unsigned transfer-offset view of TBP. Model the relocated image table as pointers. Size the transfer REF and DIRECT commands from the 80-byte GIF transfer record. Fresh raw code and relocation-aware comparison are byte-neutral at score 206."
 }
