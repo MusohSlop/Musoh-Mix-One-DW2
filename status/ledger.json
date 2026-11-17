@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T11:45:33+00:00",
+ "generated_utc": "2026-11-17T12:10:08+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1685,7 +1685,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/009_gsfunc/calc_unit_matrix.c",
-   "score": 577
+   "score": 506
   },
   {
    "address": "0x212048",
@@ -7455,7 +7455,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CalcPolyVert.c",
-   "score": 1886
+   "score": 9
   },
   {
    "address": "0x24f8e0",
@@ -8201,7 +8201,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/042_maindata/army_data_calc.c",
-   "score": 552
+   "score": 90
   },
   {
    "address": "0x2569a8",
@@ -8275,7 +8275,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/042_maindata/check_can_use_charactor.c",
-   "score": 638
+   "score": 8
   },
   {
    "address": "0x257868",
@@ -8876,9 +8876,8 @@
    "size": 1772,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KPrintf.c",
-   "score": 1667
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPrintf.c"
   },
   {
    "address": "0x25cf98",
@@ -9018,7 +9017,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsVifTrans.c",
-   "score": 1833
+   "score": 740
   },
   {
    "address": "0x25ea98",
@@ -12655,7 +12654,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/054_charsel/init_stagesel.c",
-   "score": 685
+   "score": 673
   },
   {
    "address": "0x294b18",
@@ -12731,7 +12730,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/054_charsel/init_charsel.c",
-   "score": 582
+   "score": 573
   },
   {
    "address": "0x296668",
@@ -14233,7 +14232,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/set_menu_VS.c",
-   "score": 480
+   "score": 373
   },
   {
    "address": "0x2a3ed8",
@@ -16274,7 +16273,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/stgclear3_init.c",
-   "score": 475
+   "score": 437
   },
   {
    "address": "0x2bcc20",
@@ -19695,7 +19694,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.cpp",
-   "score": 1558
+   "score": 1118
   },
   {
    "address": "0x2e40d8",
@@ -19813,7 +19812,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp",
-   "score": 719
+   "score": 683
   },
   {
    "address": "0x2e4fe0",
@@ -19896,7 +19895,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/141_ClothObj/Update__9CClothObj.cpp",
-   "score": 1147
+   "score": 199
   },
   {
    "address": "0x2e71d0",
@@ -20438,7 +20437,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/146_EulerClothObj/__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs.cpp",
-   "score": 136
+   "score": 48
   },
   {
    "address": "0x2e9cd8",
@@ -21465,8 +21464,8 @@
    "tu": "166_CoreShader.cpp",
    "group": "game_cpp",
    "state": "nonmatching",
-   "unit": "main:src/game_cpp/166_CoreShader/AddChunkFixObj__2CSPUiP12CFixModelObjPQ210CModelData9SPrimDatai.c",
-   "score": 1260
+   "unit": "main:src/game_cpp/166_CoreShader/AddChunkFixObj__2CSPUiP12CFixModelObjPQ210CModelData9SPrimDatai.cpp",
+   "score": 2
   },
   {
    "address": "0x2f0dd8",
@@ -22875,7 +22874,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/WriteFrameBuffer.cpp",
-   "score": 297
+   "score": 213
   },
   {
    "address": "0x2f8fb8",
@@ -33009,7 +33008,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/368_kprintf/_printf.c",
-   "score": 200
+   "score": 78
   },
   {
    "address": "0x326848",
@@ -33300,7 +33299,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/370_sifrpc/sceSifCallRpc.c",
-   "score": 52
+   "score": 2
   },
   {
    "address": "0x3279c8",
