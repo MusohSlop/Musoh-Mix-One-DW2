@@ -1,7 +1,7 @@
-/* Draft from legacy slot-C C153 (self-contained layout). */
+/* Far-scene GS packets, with native qword/dword/word DMA header views. */
 typedef unsigned long long u64;
 typedef unsigned int u128 __attribute__((mode(TI)));
-typedef union {u128 quad;unsigned int code[4];} Header152;
+typedef union {u128 quad;u64 dword[2];unsigned int code[4];} Header152;
 typedef struct {unsigned short x,y;unsigned int z;} XY152;
 typedef struct {u64 color;XY152 xy;} Vertex152;
 typedef struct {u64 tag[3];Vertex152 vertex[4];u64 end;} Gour152;
@@ -18,12 +18,19 @@ extern void GetViewRot(float*),sceVu0FTOI4Vector(int*,const float*),sceVu0ITOF0V
 extern void *sceVif1PkReserve(void*,int);
 static __inline__ u64 RGBA(u64 r,u64 g,u64 b){return (r|0x100000000ULL)|((b<<16)|(g<<8))|0x80000000ULL;}
 static __inline__ void SetXY(Sprite152*p,int*v){p->xy0.x=v[0];p->xy0.y=v[1];p->xy0.z=1;p->xy1.x=v[2];p->xy1.y=v[3];p->xy1.z=1;}
+/* Inlined body of the established calcOffsetFScene helper. */
+static __inline__ void CalcOffset(float *x,float *y){
+ float rotation[4];float delta;
+ GetViewRot(rotation);
+ delta=Fscene_base_ang-rotation[0];
+ *y=delta*1024.0f*0.31830987334251404f;
+ delta=rotation[1]+3.1415927410125732f;
+ *x=delta*1024.0f*0.15915493667125702f;
+}
 void draw_farscene(void){
  float v[4] __attribute__((aligned(16)));
- int fixed[4] __attribute__((aligned(16)));float rotation[4] __attribute__((aligned(16)));float horizontal,vertical,shifted,xoff,bottomoff,height,screenx,screeny,width,resv,upper,lower,cutoff;int phase,texture,count;void*packet;
- GetViewRot(rotation);
- vertical=(Fscene_base_ang-rotation[0])*1024.0f*0.31830987334251404f;
- horizontal=(rotation[1]+3.1415927410125732f)*1024.0f*0.15915493667125702f;
+ int fixed[4] __attribute__((aligned(16)));float horizontal,vertical,shifted,xoff,bottomoff,height,screenx,screeny,width,resv,upper,lower,cutoff;int phase,texture,count;void*packet;
+ CalcOffset(&horizontal,&vertical);
  shifted=horizontal+FsOfsx;if(shifted>1024.0f)shifted-=1024.0f;
  screenx=gScreenX;screeny=gScreenY;
  texture=0;
@@ -38,10 +45,11 @@ void draw_farscene(void){
   v[0]=lower;v[1]=bottomoff*0.00390625f;v[2]=clipped;v[3]=xoff*0.00390625f;
   sceVu0FTOI4Vector(fixed,v);
   {
-   u64*p=sceVif1PkReserve(packet,16);Header152*h;
-   p[0]=0;p[1]=0;((unsigned int*)p)[0]=0x10000003;
-   h=(Header152*)(p+2);h->quad=0;h->code[0]=0x11000000;h->code[3]=0x50000002;
-   p+=4;p[0]=0x1000000000008001ULL;p[1]=14;p[2]=5;p[3]=9;
+   Header152 *h=sceVif1PkReserve(packet,16);
+   h->dword[0]=0;h->code[0]=0x10000003;h->dword[1]=0;
+   h++;h->quad=0;h->code[0]=0x11000000;h->code[3]=0x50000002;
+   h++;h->dword[0]=0x1000000000008001ULL;h->dword[1]=14;
+   h++;h->dword[0]=5;h->dword[1]=9;
   }
   cutoff=height-96.0f;
   if(cutoff>0){
@@ -66,7 +74,7 @@ void draw_farscene(void){
      p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
     }
     Fscenes[*(int*)0x70003ffc].h3.code[3]=0x50000000|((count*80)>>4);
-    {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+16)>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
+    {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+sizeof(Header152))>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
    }
    {
     float sun_y=cutoff+24.0f;
@@ -94,7 +102,7 @@ void draw_farscene(void){
     p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
    }
    Fscenes[*(int*)0x70003ffc].h1.code[3]=0x50000000|((count*80)>>4);
-   {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+16)>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}
+   {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+sizeof(Header152))>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}
   }
  }
 }
