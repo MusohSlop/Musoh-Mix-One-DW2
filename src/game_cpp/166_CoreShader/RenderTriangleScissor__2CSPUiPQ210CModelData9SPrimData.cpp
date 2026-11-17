@@ -80,9 +80,11 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
     next:
         clip <<= 6;
     }
+    u32 size = prim->size;
+    u32 *chunk = prim->data;
     p[2] = 0;
-    p[0] = prim->size | 0x40000000;
-    p[1] = (u32)prim->data;
+    p[0] = size | 0x40000000;
+    p[1] = (u32)chunk;
     p[3] = 0;
     return p + 4;
 }

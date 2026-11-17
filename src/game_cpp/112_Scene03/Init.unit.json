@@ -20,5 +20,15 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 101,
- "blocker": "bones chain temps v1/a0/v0 vs ours a0/v0/v1; frames[] pointer/deref scheduling and CVector constant registers (f0/f1 swapped)"
+ "blocker": "bones chain temps v1/a0/v0 vs ours a0/v0/v1; frames[] pointer/deref scheduling and CVector constant registers (f0/f1 swapped)",
+ "rtl_phase_resume": {
+  "checks": 3,
+  "scores": [
+   101,
+   101,
+   101
+  ],
+  "rejected": "Snapshot all four motion descriptors before frame stores101; native model/bone-count getters101. Both canonicalize unchanged.",
+  "remaining": "Descriptor-chain allocation and frame-load/constant scheduling; no evidence supports changing memory qualifiers or field widths."
+ }
 }

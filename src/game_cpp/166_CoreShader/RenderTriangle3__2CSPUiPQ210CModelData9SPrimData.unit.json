@@ -22,5 +22,14 @@
  "state": "nonmatching",
  "score": 769,
  "blocker": "Complete native C++ lighting and reflected-light shader with correct matrix/vector calls, packet construction and owned12-byte specular constants. Remaining saved-register/spill allocation and clipping/scheduling; candidate2116B/frame656 versus original2120B/frame640.",
- "wave091": "Eight bounded builds: native984; captured zero and specular cursors956; basis row cursor/packet cursor/clip zmask931; old991111-01 profile1226 rejected; shared lighting counters907; scoped color counters/nextClip834; native basis row/column helpers773; targeted no-rerun-loop-opt769 retained. Original local vector/matrix offsets and 255.0f RGB initialization recovered; no static fake stack, placeholder intrinsics, raw mangled calls or invented padding remain."
+ "wave091": "Eight bounded builds: native984; captured zero and specular cursors956; basis row cursor/packet cursor/clip zmask931; old991111-01 profile1226 rejected; shared lighting counters907; scoped color counters/nextClip834; native basis row/column helpers773; targeted no-rerun-loop-opt769 retained. Original local vector/matrix offsets and 255.0f RGB initialization recovered; no static fake stack, placeholder intrinsics, raw mangled calls or invented padding remain.",
+ "rtl_phase_resume": {
+  "checks": 2,
+  "scores": [
+   769,
+   842
+  ],
+  "rejected": "Single deferred output cursor replacing simultaneously live color/XYZ pointers842,frame656 unchanged; baseline769 retained.",
+  "remaining": "Independent shader register/spill allocation, clipping and scheduling; local objects and owned constants already recovered."
+ }
 }

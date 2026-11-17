@@ -21,5 +21,12 @@
  "state": "nonmatching",
  "score": 108,
  "blocker": "register numbering (s3/s4 a/b swap, case-2 ExchangeModel temps), case-3 model loop temps; jump table data follows code layout | (big3f) profile --compiler-version 2.9-ee-990721-divnop: 210",
- "note": "wave091-C: native CScene03::Update recovery, same 108 and 1752-byte size. Counted reset/model accessor probes unchanged; motion.Set helper worsened to 194. Four attempts. Owned .rodata/.color0/.color1/.lit4 MATCH."
+ "note": "wave091-C: native CScene03::Update recovery, same 108 and 1752-byte size. Counted reset/model accessor probes unchanged; motion.Set helper worsened to 194. Four attempts. Owned .rodata/.color0/.color1/.lit4 MATCH.",
+ "rtl_phase_resume": {
+  "checks": 1,
+  "scores": [
+   108
+  ],
+  "diagnosis": "Fresh baseline/RTL only. Remaining ExchangeModel and counted-reset/motion setter allocation matches already-covered prior probes; no fresh native cause established, so no repeat variants."
+ }
 }

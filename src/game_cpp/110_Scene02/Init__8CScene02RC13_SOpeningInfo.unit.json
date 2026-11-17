@@ -21,5 +21,14 @@
  "state": "nonmatching",
  "score": 110,
  "blocker": "2520/2524 B: dual-weapon model/motion register allocation and pot-loop induction/matrix-base scheduling",
- "note": "wave091-C: native scene and matrix member declarations; counted cloth reset, two-model attachment snapshots, matched hide helpers, pot-position local and corrected CScene02 trace string. .lit4/.rodata MATCH. Eight attempts capped."
+ "note": "wave091-C: native scene and matrix member declarations; counted cloth reset, two-model attachment snapshots, matched hide helpers, pot-position local and corrected CScene02 trace string. .lit4/.rodata MATCH. Eight attempts capped.",
+ "rtl_phase_resume": {
+  "checks": 2,
+  "scores": [
+   110,
+   110
+  ],
+  "rejected": "Paired model/motion argument ordering in native AttachPair helper is neutral110; retained baseline.",
+  "remaining": "Dual-model operand scheduling/register choices and pot-loop matrix-address/induction lifetime; prior reset/attachment/hide forms not repeated."
+ }
 }
