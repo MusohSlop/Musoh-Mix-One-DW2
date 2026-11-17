@@ -33,11 +33,11 @@ extern void set_vu1_part_data(Part*,Vector*,float,float);
 void init_converge_vu1_part(const Vector*position,int id,U64 color,unsigned short kind,float duration,float size,float rate){
  Vector scratch;Part*p=getList(3);if(!p)return;
  set_vu1_part_obj(p,position,color,255,kind);
- part_convP[id]=p;p->size=size;p->rate=rate;p->life=1.0f/duration;
+ part_convP[id]=p;p->size=size;p->rate=rate;p->flags=0;p->speed=duration;p->life=1.0f/duration;
  p->colorRows[0][0]=0.001953125f;p->colorRows[0][1]=0.001953125f;p->colorRows[0][2]=1.0f;p->colorRows[0][3]=0.0f;
  p->colorRows[1][0]=0.001953125f;p->colorRows[1][1]=0.123046875f;p->colorRows[1][2]=1.0f;p->colorRows[1][3]=0.0f;
  p->colorRows[2][0]=0.123046875f;p->colorRows[2][1]=0.001953125f;p->colorRows[2][2]=1.0f;p->colorRows[2][3]=0.0f;
  p->colorRows[3][0]=0.123046875f;p->colorRows[3][1]=0.123046875f;p->colorRows[3][2]=1.0f;p->colorRows[3][3]=0.0f;
- p->update=converge_vu1_part_cont;p->draw=draw_vu1_part;p->id=id;p->flags=0;p->speed=duration;
+ p->update=converge_vu1_part_cont;p->draw=draw_vu1_part;p->id=id;
  ee_copy16(&p->origin,position);set_vu1_part_data(p,&scratch,1.100000023841858f,15.0f);
 }
