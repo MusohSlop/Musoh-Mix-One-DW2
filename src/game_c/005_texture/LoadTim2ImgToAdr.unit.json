@@ -17,7 +17,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 95,
- "blocker": "Native exact-sibling Image header, short format/exponents, ushort block count and logical descriptor recover128B frame;496/512B. Remaining format/address and height/width register swaps, redundant short masks, final exponent loop schedule. Complete20B switch table now MATCH.",
- "note": "Fresh seven-check phase including final:262 baseline; full get_buff_w ABI270 rejected; void returns262; SDK shorts262; native exact LoadTim2Img sibling shape95 retained; sibling void SDK declaration95 neutral rejected in favor of actual int SDK returns; final95. No extra caller parameter inferred."
+ "score": 94,
+ "blocker": "Read the two signed image axes in their native record order and narrow transfer blocks and format at descriptor packing. Whole MISMATCH496/512 B; owned20 B jump table MATCH. Width/height input and exponent-loop allocation remain.",
+ "note": "Fresh seven-check phase including final:262 baseline; full get_buff_w ABI270 rejected; void returns262; SDK shorts262; native exact LoadTim2Img sibling shape95 retained; sibling void SDK declaration95 neutral rejected in favor of actual int SDK returns; final95. No extra caller parameter inferred.",
+ "texture120": "Read the two signed image axes in their native record order and narrow transfer blocks and format at descriptor packing. Whole MISMATCH496/512 B; owned20 B jump table MATCH. Width/height input and exponent-loop allocation remain."
 }

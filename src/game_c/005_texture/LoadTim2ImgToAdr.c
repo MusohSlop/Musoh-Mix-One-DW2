@@ -12,16 +12,16 @@ u64 LoadTim2ImgToAdr(void *pixels,Tim2Image *image,u64 address)
  void *env=LoadImageEnv;
  unsigned short dimensions[2];
  short psm=0;
- short height=image->height,width=image->width;
+ short width=image->width,height=image->height;
  switch(image->image_type){case 1:psm=2;break;case 2:psm=1;break;case 3:psm=0;break;case 4:psm=20;break;case 5:psm=19;break;}
  dimensions[0]=width;dimensions[1]=height;
  get_buff_w(psm,dimensions,dimensions+1);
  address>>=6;
  {
- unsigned short blocks=(dimensions[0]+63)/64;
+ unsigned int blocks=(dimensions[0]+63)/64;
  sceGsSetDefLoadImage(env,address,blocks,psm,0,0,width,height);
  FlushCache(0);SetDraw(0);sceGsExecLoadImage(env,pixels);WaitLoadImage();SetDraw(1);
  {short tw=TexturePower(dimensions[0]);short th=TexturePower(dimensions[1]);
- return address|((u64)blocks<<14)|((u64)psm<<20)|((u64)tw<<26)|((u64)th<<30)|((u64)1<<34);}
+ return address|((u64)(unsigned short)blocks<<14)|((u64)(unsigned short)psm<<20)|((u64)tw<<26)|((u64)th<<30)|((u64)1<<34);}
  }
 }
