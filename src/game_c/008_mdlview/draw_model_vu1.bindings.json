@@ -1,0 +1,22 @@
+{
+ "section_ranges": {
+  ".lit4": [
+   {
+    "offset": "0x0",
+    "size": "0x4",
+    "address": "0x3b9ed0"
+   }
+  ]
+ },
+ "symbols": {
+  "amb_item_atk": {
+   "address": "0x3368e0"
+  },
+  "amb_item_def": {
+   "address": "0x3368f0"
+  },
+  "amb_item_musou": {
+   "address": "0x336900"
+  }
+ }
+}

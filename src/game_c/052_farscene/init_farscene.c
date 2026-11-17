@@ -15,25 +15,27 @@ extern volatile int gScreenX,gScreenY,gResH,gResV;extern int FsOfsx;
 extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
 extern void init_gour_tag(Gour152*,int),init_spritex_tag(Sprite152*,u64,int);
 static __inline__ u64 RGBA(u64 r,u64 g,u64 b){return (r|0x100000000ULL)|((b<<16)|(g<<8))|0x80000000ULL;}
+static __inline__ void SetColor(Vertex152 *v, unsigned char *rgb) { v->color=RGBA(rgb[0],rgb[1],rgb[2]); }
 void init_farscene(void){
- int x=gScreenX,y=gScreenY,w=gResH,h=gResV/2;int stage=maindata.stage;int texture=stage==6?2:0;int frame,j;
- for(frame=0;frame<2;frame++){
+ int x=gScreenX,y=gScreenY,w=gResH,h=gResV/2;int stage=maindata.stage;int texture=stage==6?2:0;int frame,nextframe;
+ for(frame=0;frame<2;frame=nextframe){
   Scene152*s=&Fscenes[frame];Gour152*g=&s->sky;
+  nextframe=frame+1;
   s->h0.quad=0;s->h1.quad=0;s->h2.quad=0;s->h3.quad=0;
   s->h0.code[3]=0x50000006;s->h2.code[3]=0x50000005;
   s->h3.code[3]=0x5000000f;s->h1.code[3]=0x5000000f;
   x=gScreenX;
   init_gour_tag(g,1);
-  g->vertex[0].color=RGBA(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2]);
-  g->vertex[1].color=RGBA(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2]);
-  g->vertex[2].color=RGBA(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2]);
-  g->vertex[3].color=RGBA(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2]);
+  SetColor(&g->vertex[0],sky_col[stage]);
+  SetColor(&g->vertex[1],sky_col[stage]);
+  SetColor(&g->vertex[2],sky_col[stage]);
+  SetColor(&g->vertex[3],sky_col[stage]);
   g->vertex[0].xy.x=x<<4;g->vertex[0].xy.y=y<<4;g->vertex[0].xy.z=1;
   g->vertex[1].xy.x=(x+w)<<4;g->vertex[1].xy.y=y<<4;g->vertex[1].xy.z=1;
   g->vertex[2].xy.x=x<<4;g->vertex[2].xy.y=(y+h)<<4;g->vertex[2].xy.z=1;
   g->vertex[3].xy.x=(x+w)<<4;g->vertex[3].xy.y=(y+h)<<4;g->vertex[3].xy.z=1;
-  for(j=0;j<4;j++){
-   Sprite152*p=&s->top[j];init_spritex_tag(p,Fscene_tex0[texture+j%2],1);
+  for(frame=0;frame<4;frame++){
+   Sprite152*p=&s->top[frame];init_spritex_tag(p,Fscene_tex0[texture+frame%2],1);
    p->u0=0;p->v0=0;p->u1=255<<4;p->v1=127<<4;
    p->xy0.x=x<<4;p->xy0.y=y<<4;p->xy0.z=1;
    p->xy1.x=(x+256)<<4;p->xy1.y=(y+96)<<4;p->xy1.z=1;
@@ -42,7 +44,7 @@ void init_farscene(void){
    Sprite152*p=&s->corner;
    if(stage==6)init_spritex_tag(p,Fscene_tex0[1],1);else init_spritex_tag(p,Fscene_tex0[0],1);
    p->u0=0;p->v0=0;p->u1=63<<4;p->v1=63<<4;
-   for(j=3,p=s->bottom;j>=0;j--,p++){
+   for(frame=3,p=s->bottom;frame>=0;frame--,p++){
     if(stage==6)init_spritex_tag(p,Fscene_tex0[0],1);else init_spritex_tag(p,Fscene_tex0[1],1);
     p->u0=0;p->v0=0;p->u1=255<<4;p->v1=127<<4;
     p->xy0.x=x<<4;p->xy0.y=y<<4;p->xy0.z=1;
