@@ -3,6 +3,23 @@
 
 extern unsigned char *g_pFalls;
 
+static __inline__ float project_fog_vertex(int *iv, EffectMatrix work, EffectVector *position)
+{
+    EffectVector v;
+    float q, fog;
+    sceVu0ApplyMatrix(&v, work, position);
+    q = 1.0f / v.v[3];
+    sceVu0ScaleVector(&v, &v, q);
+    fog = Fog_inf.base + Fog_inf.scale * q;
+    if (fog > 255.0f)
+        fog = 255.0f;
+    else if (fog < 0.0f)
+        fog = 0.0f;
+    v.v[3] = fog * 0.0625f;
+    sceVu0FTOI4Vector(iv, &v);
+    return q;
+}
+
 void DrawFireRotateOne1(SplashSheet *sheet, int buf)
 {
     static EffectVector vMin = {{1688.0f, 1936.0f, 0.0f, 64.0f}};
@@ -11,12 +28,11 @@ void DrawFireRotateOne1(SplashSheet *sheet, int buf)
     EffectMatrix screen;
     EffectMatrix work;
     unsigned char *falls;
-    EffectVector v;
     int iv[4];
     void *pk;
     SheetPacket *packet;
     SheetVertices *vertices;
-    float q, fog;
+    float q;
     int i;
 
     if (sceVu0ClipAll(&vMin, &vMax, GsWSMATRIX, &sheet->position, 1))
@@ -42,17 +58,8 @@ void DrawFireRotateOne1(SplashSheet *sheet, int buf)
     if (sceVu0ClipScreen((EffectVector *)screen[3]))
         return;
     for (i = 0; i < 4; i++) {
-        sceVu0ApplyMatrix(&v, view, (EffectVector *)&sheet->f170[i * 4]);
-        q = 1.0f / v.v[3];
-        sceVu0ScaleVector(&v, &v, q);
-        fog = Fog_inf.base + Fog_inf.scale * q;
-        if (fog > 255.0f)
-            fog = 255.0f;
-        else if (fog < 0.0f)
-            fog = 0.0f;
-        v.v[3] = fog * 0.0625f;
-        sceVu0FTOI4Vector(iv, &v);
-        SHEET_VERTEXsetAlpha(vertices, i, (unsigned char)((sheet->alpha * iv[3]) >> 8));
+        q = project_fog_vertex(iv, view, (EffectVector *)&sheet->f170[i * 4]);
+        SHEET_VERTEXsetAlpha(vertices, i, (unsigned char)((unsigned int)(sheet->alpha * iv[3]) >> 8));
         SHEET_VERTEXsetXYZF(vertices, i, iv[0], iv[1], (unsigned short)(unsigned int)screen[i][2], (unsigned char)iv[3]);
         SHEET_VERTEXsetSTQ(sheet, vertices, i, q);
     }

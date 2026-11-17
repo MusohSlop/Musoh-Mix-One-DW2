@@ -15,8 +15,7 @@
   "0x2ae380"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 139,
- "blocker": "DrawFireTorch family: loop induction/stack slot order, f21 constant hoist",
- "note": "wave6/big7b: profile divnop (--compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a)."
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091 C: exact after five attempts. Typed inline project_fog_vertex follows recovered sheetRotTransPersLow family, restoring vector local scope and layout; unsigned alpha shift. Existing divnop profile and indexed matrix loops retained. Explicit cursors and clip wrapper were less accurate. Whole 1020-byte function and owned .data 32 bytes at 0x379100 MATCH."
 }
