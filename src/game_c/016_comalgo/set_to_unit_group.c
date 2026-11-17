@@ -2,6 +2,9 @@
    formation around it).  wave6/big5 first draft from m2c; layouts after include/026_unitalgo.h. */
 #include "ee_macros.h"
 typedef unsigned char u8;
+
+enum { ACTORS_PER_GROUP = 9, FORMATION_COUNT = 2, MEMBER_LEVEL_COUNT = 4,
+       UNIT_DATA_COUNT = 256, FIRST_RESERVED_GROUP = 251 };
 typedef struct { float v[4]; } __attribute__((aligned(16))) SgVec;
 typedef struct { SgVec m[4]; } SgMat;
 typedef struct SgDef {
@@ -10,7 +13,8 @@ typedef struct SgDef {
     unsigned short hp;          /* 0x08 */
     u8 character, sub;          /* 0x0a */
     u8 attack, defense;         /* 0x0c */
-    u8 units, leader, category, kind, type, behavior, pad14, target, morale, rank; /* 0x0e */
+    u8 units, leader, category, kind, type, appearance, pad14, target, morale, rank; /* 0x0e */
+    u8 pad18[8];
 } SgDef;
 typedef struct SgGroup {
     float x, z, oldx, oldz, targetx, targetz, angle; /* 0x00 */
@@ -55,21 +59,29 @@ typedef struct SgUnit {
     char pad1e1[0x6f];
 } SgUnit;                       /* 0x250 */
 typedef struct SgUnits {
-    SgUnit unit[9];
+    SgUnit unit[ACTORS_PER_GROUP];
     u8 side, leader;            /* 0x14d0 */
-    short index, enabled;       /* 0x14d2 */
+    short index, inactive;       /* 0x14d2 */
     char pad14d6[6];
     SgDef *def;                 /* 0x14dc */
 } SgUnits;
 typedef struct { u8 attack, p1, defense, kind, level, speed, sub; } SgUnitData;
-extern SgUnitData unit_data_table[];
-extern u8 mem_lev_to[][3];
-extern SgVec formation_data[][9];
+typedef struct {
+    int capacity, level, skill;
+    int hp, attack, defense;
+} MemberGrades;
+typedef struct {
+    u8 name_id;
+    u8 attributes[2];
+} MemberLevel;
+extern SgUnitData unit_data_table[UNIT_DATA_COUNT];
+extern MemberLevel mem_lev_to[MEMBER_LEVEL_COUNT];
+extern SgVec formation_data[FORMATION_COUNT][ACTORS_PER_GROUP];
 extern struct {
-    char pad[0x3e14];
-    int life, attack, hp, power, guard; /* 0x3e14 */
-    char pad2[0x3e90 - 0x3e28];
-    u8 stage, pad3e91, difficulty;      /* 0x3e90 */
+    char pad[0x3e10];
+    MemberGrades member;
+    char pad3e28[0x3e90 - 0x3e28];
+    u8 character, scenario, difficulty;
 } maindata;
 extern int fptosi(float);
 extern int get_locus_id(const SgGroup *group);
@@ -94,13 +106,14 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     SgVec v;
     SgMat m;
     SgUnit *u, *lead = &us->unit[0];
-    int locus, n, rest, j, type, k;
+    int locus, n, rest, j, type;
+    unsigned int rank;
 
     locus = get_locus_id(g);
     us->side = g->side;
     us->leader = 0;
     us->index = g->index;
-    us->enabled = 0;
+    us->inactive = 0;
     us->def = g->def;
     lead->hpmax = lead->hp = g->hp;
     lead->cell[0] = g->from[0];
@@ -160,16 +173,20 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     lead->defense = us->def->defense;
     lead->a2f = 0;
     lead->life = us->def->hp;
-    if (g->def->type != 0) {
-        k = us->def->rank;
-        j = (k & 15) + (maindata.difficulty - 1) * 2;
-        lead->a23 = j < 0 ? 0 : (j >= 10 ? 9 : j);
-        lead->a24 = k >> 4;
-        lead->lifemax = lead->life;
-    } else {
+    if (g->def->type == 0) {
         lead->a23 = 9;
         lead->a24 = 7;
         lead->lifemax = 0;
+    } else {
+        rank = us->def->rank;
+        j = (int)(rank & 15) + (maindata.difficulty - 1) * 2;
+        if (j < 0)
+            j = 0;
+        else if (j > 9)
+            j = 9;
+        lead->a23 = j;
+        lead->a24 = rank >> 4;
+        lead->lifemax = lead->life;
     }
     lead->a36 = 640;
     lead->a38 = 640;
@@ -184,7 +201,7 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     InitItemResult(lead);
     set_unit_kind(lead, us->def->kind);
     type = (unsigned)(lead->kind - 2) < 2;
-    for (j = 1, u = &us->unit[1]; j < 9; j++, u++, n--) {
+    for (j = 1, u = &us->unit[1]; j < ACTORS_PER_GROUP; j++, u++, n--) {
         if (n > 0) {
             float x, z;
             u->dead = 0;
@@ -235,22 +252,22 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
             u->flags = g->flags;
             if (g->def->type == 0) {
                 int hp;
-                if (maindata.stage == 13 && g->index < 251) u->a27 = 3;
-                else if (maindata.stage == 27 && g->index < 251) u->a27 = 12;
+                if (maindata.character == 13 && g->index < FIRST_RESERVED_GROUP) u->a27 = 3;
+                else if (maindata.character == 27 && g->index < FIRST_RESERVED_GROUP) u->a27 = 12;
                 else u->a27 = unit_data_table[us->def->sub].kind;
                 u->action = 5;
-                u->attack = maindata.power * 30 + 80;
-                u->defense = maindata.guard * 30 + 80;
+                u->attack = maindata.member.attack * 30 + 80;
+                u->defense = maindata.member.defense * 30 + 80;
                 u->a25 = 127;
-                hp = maindata.hp * 30 + (maindata.life * 10 + 150);
+                hp = maindata.member.hp * 30 + (maindata.member.level * 10 + 150);
                 u->lifemax = hp;
                 u->hp = hp;
                 u->hpmax = hp;
                 u->life = hp;
-                u->a26 = mem_lev_to[maindata.life][1];
-                u->a28 = mem_lev_to[maindata.attack][2];
-                u->a23 = maindata.attack * 2 + 2;
-                u->a24 = (u8)maindata.attack + 3;
+                u->a26 = mem_lev_to[maindata.member.level].attributes[0];
+                u->a28 = mem_lev_to[maindata.member.skill].attributes[1];
+                u->a23 = maindata.member.skill * 2 + 2;
+                u->a24 = (u8)maindata.member.skill + 3;
             } else {
                 short share = rest / n;
                 int a, b, c;
@@ -269,10 +286,14 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                 u->a28 = unit_data_table[us->def->sub].level;
                 u->action = 6;
                 u->a27 = unit_data_table[us->def->sub].kind;
-                k = us->def->rank;
-                c = (k & 15) + (maindata.difficulty - 1) * 2;
-                u->a23 = c < 0 ? 0 : (c >= 10 ? 9 : c);
-                u->a24 = k >> 4;
+                rank = us->def->rank;
+                c = (int)(rank & 15) + (maindata.difficulty - 1) * 2;
+                if (c < 0)
+                    c = 0;
+                else if (c > 9)
+                    c = 9;
+                u->a23 = c;
+                u->a24 = rank >> 4;
             }
             u->a2f = 0;
             u->a36 = 640;

@@ -1,33 +1,34 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/016_comalgo/set_to_unit_group.bindings.json",
- "functions": [
-  "0x21d2d0"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 912,
- "note": "wave6/big5: first draft from m2c.",
- "blocker": "Leader/unit pointer aliasing, interleaved initialization stores and follower-loop allocation remain; separate wrap result, cached heading across VU matrix rotation and positive placement branch reduce 1279 to 1254.",
- "attempts_2026_11_17": [
-  "baseline 1279",
-  "shared leader/follower cursor 1318",
-  "no-strict-aliasing 1379",
-  "separate angle-wrap result 1272",
-  "shared ClampRange helper 1288",
-  "leader pointer initialized after locus call 1272 unchanged",
-  "cache leader heading across VU rotation 1265",
-  "positive placement branch 1254 retained; eight-attempt cap"
- ],
- "checkpoint171": "The original passes the group to get_locus_id and stores leader zero separately from the group index. The inactive follower flag is a byte, and the HP quotient is converted to signed 16 bits before deducting it from the pool. Putting the zero-type branch ahead of the regular follower setup recovers the native branch order. Eight pinned builds reduced 1254 to 912. The 2640-byte build is 24 bytes shorter than the original, and the 48-byte literal pool matches. Register allocation and store order remain."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/016_comalgo/set_to_unit_group.bindings.json",
+  "functions": [
+    "0x21d2d0"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 767,
+  "note": "wave6/big5: first draft from m2c.",
+  "blocker": "Leader/follower pointer allocation, world-position setup, and interleaved initialization stores remain different.",
+  "attempts_2026_11_17": [
+    "baseline 1279",
+    "shared leader/follower cursor 1318",
+    "no-strict-aliasing 1379",
+    "separate angle-wrap result 1272",
+    "shared ClampRange helper 1288",
+    "leader pointer initialized after locus call 1272 unchanged",
+    "cache leader heading across VU rotation 1265",
+    "positive placement branch 1254 retained; eight-attempt cap"
+  ],
+  "checkpoint171": "The original passes the group to get_locus_id and stores leader zero separately from the group index. The inactive follower flag is a byte, and the HP quotient is converted to signed 16 bits before deducting it from the pool. Putting the zero-type branch ahead of the regular follower setup recovers the native branch order. Eight pinned builds reduced 1254 to 912. The 2640-byte build is 24 bytes shorter than the original, and the 48-byte literal pool matches. Register allocation and store order remain.",
+  "checkpoint158": "The native leader setup takes the zero-type branch first at +0x3bc. The adjusted low rank nibble is clamped in a signed working value before the byte write, and the high nibble uses a logical shift, for both leader (+0x3f8\u2013+0x41c) and followers (+0x99c\u2013+0x9bc). The 32-byte group definition, four three-byte member-level entries, 256 seven-byte unit records and two nine-vector formations match the original layouts. The follower overrides compare the selected character at maindata +0x3e90 and read the same member grades as the stage-clear function. Eight pinned builds improve 912 to 767 at 2648 of 2664 code bytes, 49 resolved relocations and a matching 48-byte literal pool."
 }
