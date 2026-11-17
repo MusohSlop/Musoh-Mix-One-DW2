@@ -41,3 +41,4 @@ g_kPutNum: nonmatching 292 -> 262; owned blank/minus strings bound separately, e
 SMES_ReadMessData: nonmatching 232 -> 126; cached character, direct texture-result stores, and grouped CLUT offsets restore original loop structure; register allocation remains.
 SMES_StartMess: nonmatching 477 -> 239; vector-based CLAMP, indexed font packet selection, and grouped initializations recover UV operations and initialization order; allocation remains.
 KPutsLoop: nonmatching 461 -> 202; shared kc layouts correct seat/entry/animation strides and remove an unresolved alias; cached previous id and conditional animation lookup recover loads. Scan retains the original 257 entries, including its sentinel.
+KPutsLoopPlConvert: nonmatching 206 -> 141; cached loop id and reuse of accumulated width/remaining travel restore setup and final-loop lifetimes; original first-loop pointer/cursor copies remain unexplained.
