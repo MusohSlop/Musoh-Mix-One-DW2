@@ -188,7 +188,9 @@ extern "C" void Init__8CScene05RC13_SOpeningInfo(Scene205 *s, const OpeningInfo2
     SetFrameBuffEffectInfo__9CEffect2DUcUci(_10CBaseScene$m_pEffect2D, 3, 5, 1);
     SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,
         _13CSceneManager$m_pCamera, info.time, info.weather, 5);
+    const int &stageField = info.stage;
+    int stage = stageField;
     _nHitCnt = 0;
-    InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage, info.time, info.weather, 0.0f, false);
+    InitStage__2SRi7OP_TIME10OP_WEATHERfb(stage, info.time, info.weather, 0.0f, false);
     Trace__FPCce("(Scene05::Init) ... OK\n");
 }
