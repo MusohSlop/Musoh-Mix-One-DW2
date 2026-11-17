@@ -70,7 +70,7 @@ void scenario_kanto_enemy(void)
         SituGroupInfo *group;
         leader = &group_info[1][18];
         army = leader->army;
-        group = &group_info[1][0];
+        group = leader - 18;
 
         for (i = 0; i < 255; i++, group++) {
             if (!group->hidden && group->army == army && group->data->cell)
@@ -115,6 +115,8 @@ void scenario_kanto_enemy(void)
                         }
                     }
                 }
+            } else {
+                algo_buff.flag[9] = 1;
             }
         } else {
             algo_buff.flag[9] = 1;
