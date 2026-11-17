@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 271,
+ "score": 24,
  "note": "wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap)."
 }

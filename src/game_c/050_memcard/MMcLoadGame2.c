@@ -1,42 +1,28 @@
 #include "050_memcard.h"
 
-static __inline__ int CheckSum16(int mode, unsigned short *begin, unsigned short *end,
-                                 unsigned short *sum_out, unsigned short *complement_out)
+/* Checksum over the first 0x1f98 bytes: stored sum and its complement follow. */
+static __inline__ int ValidSave(unsigned short *data)
 {
-    unsigned short sum = 0;
-    unsigned short complement;
-    if (begin < end) {
+    unsigned short *end = (unsigned short *)((char *)data + 0x1f98);
+    unsigned short *check = (unsigned short *)((char *)data + 0x1f9a);
+    int ok = 0;
+    if (data < end) {
+        unsigned short *p = data;
+        unsigned short sum = 0;
+        unsigned short expected = *end;
+        unsigned short inv;
         do {
-            sum += *begin++;
-        } while (begin < end);
-        complement = ~sum;
-        switch (mode) {
-        case 0:
-            if (*sum_out == sum && *complement_out == complement) return 1;
-            break;
-        case 1:
-            *sum_out = sum;
-            *complement_out = complement;
-            return 1;
-        }
+            sum += *p++;
+        } while (p < end);
+        inv = ~sum;
+        ok = expected == sum && *check == inv;
     }
-    return 0;
-}
-
-typedef struct {
-    unsigned short data[0xfcc];
-    unsigned short sum, complement;
-    int tail;
-} MUSOU_SAVE_SUM;
-
-static __inline__ int Valid(void)
-{
-    MUSOU_SAVE_SUM *p = (MUSOU_SAVE_SUM *)musou_loadp;
-    return CheckSum16(0, p->data, &p->sum, &p->sum, &p->complement);
+    return ok;
 }
 
 int MMcLoadGame2(int result)
 {
+    MC2DATA *card=&Mc2Data;
     int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
     Mc2ExtGameLoadRead(phase);
     switch (phase) {
@@ -47,14 +33,14 @@ int MMcLoadGame2(int result)
         switch (result) {
         case 0:
             Mc2Data.state++;
-            if (PlainResult() >= 0) {
-                if (!Valid()) Mc2Data.result = -5;
+            if (CardResult(card) >= 0) {
+                if (!ValidSave((unsigned short*)musou_loadp)) Mc2Data.result = -5;
             }
             return PlainResult();
         case 1:
             MMcOpenSub(2);
-            if (PlainResult() >= 0) {
-                if (!Valid()) {
+            if (CardResult(card) >= 0) {
+                if (!ValidSave((unsigned short*)musou_loadp)) {
                     Mc2Data.result = -5;
                     Mc2Data.message2 = 25;
                     MusouMCardKPuts();
@@ -65,7 +51,7 @@ int MMcLoadGame2(int result)
         case 3:
         case 4:
         case 5:
-            break;
+            return 0;
         }
     }
     return 0;
