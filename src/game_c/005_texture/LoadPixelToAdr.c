@@ -24,5 +24,11 @@ u64 LoadPixelToAdr(TimImage *image,int type,u64 address){
  size-=12;pixels=pMalloc(size);memcpy(pixels,cursor,size);
  sceGsSetDefLoadImage(env,address,blocks,psm,0,0,width,height);
  FlushCache(0);SetDraw(0);sceGsExecLoadImage(env,pixels);WaitLoadImage();SetDraw(1);free(pixels);
- {short tw=TexturePower(dimensions[0]),th=TexturePower(dimensions[1]);return address|((u64)(unsigned short)blocks<<14)|((u64)psm<<20)|((u64)tw<<26)|((u64)th<<30)|(1ULL<<34);}
+ {
+  u64 psm_bits = (u64)psm << 20;
+  short tw = TexturePower(dimensions[0]);
+  u64 block_bits = (u64)blocks << 14;
+  short th = TexturePower(dimensions[1]);
+  return address | block_bits | psm_bits | ((u64)tw << 26) | ((u64)th << 30) | (1ULL << 34);
+ }
 }

@@ -17,8 +17,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 111,
- "blocker": "Use one native TIM header cursor for the size, signed dimensions, and image payload. Keep the rounded transfer block count in its SDK halfword type. Whole MISMATCH588/604 B. The original logical block-count shift is recovered; exponent-loop padding and several register assignments remain.",
+ "score": 110,
+ "blocker": "588/604 bytes. Saved-register allocation, alignment of the exponent loops, and final GS descriptor scheduling still differ.",
  "note": "Wave091-D eight trials: 472;64-bit result/constant and allocator type/arity471; short-return do/while exponent helper363; header-base/environment lifetimes239; no-strict-aliasing239;64-bit mode229; no-expensive-optimizations307;991111-01 profile229. Retained990721/no-gcse profile. No macros or volatile; no extra unused call arguments. Resume A: exact-callee API234; return-only229; native TIM header275; u64 mode selector/streamed dimensions162; native ushort format and unsigned block count155. Six probes plus final whole check; no extra arguments/macros.",
- "texture120": "Use one native TIM header cursor for the size, signed dimensions, and image payload. Keep the rounded transfer block count in its SDK halfword type. Whole MISMATCH588/604 B. The original logical block-count shift is recovered; exponent-loop padding and several register assignments remain."
+ "texture120": "Use one native TIM header cursor for the size, signed dimensions, and image payload. Keep the rounded transfer block count in its SDK halfword type. Whole MISMATCH588/604 B. The original logical block-count shift is recovered; exponent-loop padding and several register assignments remain.",
+ "texture_descriptor_fields": "Prepare the PSM and block-width values before the corresponding exponent loops, in original order. Height and block-count allocations and the second exponent loop check improve. Score 111 to 110, whole MISMATCH with 12 resolved relocations and no owned data."
 }
