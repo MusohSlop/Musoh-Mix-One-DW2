@@ -84,6 +84,19 @@ static __inline__ void ee_vadd_xyzw(void *out, const void *left, const void *rig
         : : "r"(out), "r"(left), "r"(right) : "memory");
 }
 
+/* ee_vadd_inplace_xyzw_wait: add a four-lane vector to aligned destination.
+   Models lqc2 vf1,dst; lqc2 vf2,addend; vadd.xyzw vf1,vf1,vf2;
+   vnop x3; sqc2 vf1,dst. The waits belong to this original VU pipeline form.
+   Evidence: the sole in-place occurrence of this seven-instruction sequence
+   in .text is MoveArrow 0x2554a4..0x2554bc. GPR addresses remain compiler allocated;
+   VF1/VF2 are scratch, both inputs are read before the 16-byte result is stored. */
+static __inline__ void ee_vadd_inplace_xyzw_wait(void *destination, const void *addend)
+{
+    __asm__ volatile("lqc2 vf1, 0(%0)\n\tlqc2 vf2, 0(%1)\n\tvadd.xyzw vf1, vf1, vf2\n\t"
+        "vnop\n\tvnop\n\tvnop\n\tsqc2 vf1, 0(%0)"
+        : : "r"(destination), "r"(addend) : "memory");
+}
+
 /* ee_vadd_clamp02: out = clamp(left + right, 0, 2) per lane (VF0 = (0,0,0,1)).
    Models: lqc2 vf4 ; lqc2 vf5 ; vadd.xyzw vf6,vf4,vf5 ; vadd.xyzw vf2,vf0,vf0 ;
            vmaxx.xyzw vf6,vf6,vf0x ; vminiw.xyzw vf6,vf6,vf2w ; sqc2 vf6
@@ -466,6 +479,20 @@ static __inline__ void ee_vu0_normalize3(void *out, const void *in)
         EE_VSQRT_Q_VF5X "\n\tvwaitq\n\tvaddq.x vf5, vf0, Q\n\tvdiv Q, vf0w, vf5x\n\t"
         "vsub.xyzw vf7, vf0, vf0\n\tvwaitq\n\tvmulq.xyz vf7, vf4, Q\n\tsqc2 vf7, 0(%0)"
         : : "r"(out), "r"(in) : "memory");
+}
+
+/* ee_vu0_rotzyx: homogeneous Rz*Ry*Rx from the original resident VU entry 0x40.
+   InitVU loads the routine; init_vu0_regs establishes VF21..24 and VF28..31.
+   VF1.xyz holds angles, VF16..19 return matrix columns; QMFC2.I synchronizes.
+   Evidence: resident ROTZYX_MATRIX at VU byte 0xb08 and SetArrow2's caller
+   at 0x25533c..0x255354. Matrix/angles are 16-byte aligned. The resident VU
+   scratch state is outside the EE allocator; CPU t1 and memory are clobbered. */
+static __inline__ void ee_vu0_rotzyx(void *matrix, const void *angles)
+{
+    __asm__ volatile(
+        "lqc2 vf1, 0(%1)\n\tvcallms 0x40\n\tqmfc2.i $9, vf1\n\t"
+        "sqc2 vf16, 0(%0)\n\tsqc2 vf17, 16(%0)\n\tsqc2 vf18, 32(%0)\n\tsqc2 vf19, 48(%0)"
+        : : "r"(matrix), "r"(angles) : "$9", "memory");
 }
 
 /* ee_vu0_copy_matrix: dst = src (4x4) through VF1, row by row.
@@ -1200,16 +1227,126 @@ static __inline__ float ee_vu0_dist2d(const void *a, const void *b)
 #define sdk_rotate_matrix_z_micro ee_vu0_rot_matrix_z
 #endif
 
+/* Shared moving-cylinder collision primitives (reviewed root addition).
+ * Original: CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f, 0x2e8628.
+ * Every pointer and scalar bit pattern is a compiler-allocated GPR operand.
+ * Matrix state is the established EE_VU0_LOAD_MATRIX_BLOCK19 convention:
+ * VF10..13 current inverse, VF14..17 current world, VF18..21 previous inverse,
+ * VF22..25 previous world, VF26..28 normal transform. Blocks preserve those matrices.
+ * Memory clobbers cover pointer reads/stores; all scratch VF and ACC/I/CLIP state is explicit below.
+ */
+
+/* 0x2e8650..0x2e86a0: VF4=previousInverse*position;
+ * VF5=currentInverse*(position+velocity); VF6=VF4-VF5; VF7=VF5.
+ * Store these to previous/current/delta; clip = concatenated VF4/VF5 AABB clip flags
+ * (current in low six bits, previous in bits 6..11). Clobbers VF1,2,4,5,6,7,8, ACC, CLIP.
+ */
+#define EE_VU0_COLLISION_PROJECT(clip, position, velocity, previous, current, delta) \
+ __asm__ volatile( \
+ "lqc2 vf1, 0(%1)\n\tlqc2 vf2, 0(%2)\n\t" \
+ "vmulax.xyzw ACC, vf18, vf1x\n\tvadd.xyz vf8, vf1, vf2\n\t" \
+ "vmadday.xyzw ACC, vf19, vf1y\n\tvmaddaz.xyzw ACC, vf20, vf1z\n\tvmaddw.xyzw vf4, vf21, vf0w\n\t" \
+ "vmulax.xyzw ACC, vf10, vf8x\n\tvmadday.xyzw ACC, vf11, vf8y\n\tvmaddaz.xyzw ACC, vf12, vf8z\n\tvmaddw.xyzw vf5, vf13, vf0w\n\t" \
+ "sqc2 vf4, 0(%3)\n\tvclipw.xyz vf4, vf0w\n\tvclipw.xyz vf5, vf0w\n\tvsub.xyzw vf6, vf4, vf5\n\t" \
+ "sqc2 vf5, 0(%4)\n\tvnop\n\tvmove.xyzw vf7, vf5\n\tvnop\n\tsqc2 vf6, 0(%5)\n\tcfc2 %0, $vi18" \
+ : "=r"(clip) : "r"(position), "r"(velocity), "r"(previous), "r"(current), "r"(delta) : "memory")
+
+/* Precise-memory variant: the three 16-byte outputs and both 16-byte inputs
+ * are explicit operands. No blanket memory clobber. The original cylinder
+ * prologue moves unrelated register-save stores across this sequence; the
+ * conservative PROJECT form prevents that. Coprocessor instructions are unchanged. */
+#define EE_VU0_COLLISION_PROJECT_NM(clip, position, velocity, previous, current, delta) \
+ __asm__ volatile( \
+ "lqc2 vf1, 0(%4)\n\tlqc2 vf2, 0(%5)\n\t" \
+ "vmulax.xyzw ACC, vf18, vf1x\n\tvadd.xyz vf8, vf1, vf2\n\t" \
+ "vmadday.xyzw ACC, vf19, vf1y\n\tvmaddaz.xyzw ACC, vf20, vf1z\n\tvmaddw.xyzw vf4, vf21, vf0w\n\t" \
+ "vmulax.xyzw ACC, vf10, vf8x\n\tvmadday.xyzw ACC, vf11, vf8y\n\tvmaddaz.xyzw ACC, vf12, vf8z\n\tvmaddw.xyzw vf5, vf13, vf0w\n\t" \
+ "sqc2 vf4, %1\n\tvclipw.xyz vf4, vf0w\n\tvclipw.xyz vf5, vf0w\n\tvsub.xyzw vf6, vf4, vf5\n\t" \
+ "sqc2 vf5, 0(%6)\n\tvnop\n\tvmove.xyzw vf7, vf5\n\tvnop\n\tsqc2 vf6, 0(%7)\n\tcfc2 %0, $vi18" \
+ : "=r"(clip), "=m"(*(ee_u128 *)(previous)), "=m"(*(ee_u128 *)(current)), "=m"(*(ee_u128 *)(delta)) \
+ : "r"(position), "r"(velocity), "r"(current), "r"(delta), \
+   "m"(*(const ee_u128 *)(position)), "m"(*(const ee_u128 *)(velocity)))
+
+/* 0x2e8810..0x2e8834, excluding CPU branch: scale VF5.yz into contact VF7.yz,
+ * keep VF7.xw, clear normal VF3.xw through vmr32, store contact. Bits are float scale bits.
+ * Clobbers I, VF7.yz, VF3.xw; reads VF5 and old VF7.xw. */
+#define EE_VU0_CYLINDER_RADIAL_PROJECT(contact, scale_bits) \
+ __asm__ volatile("vnop\n\tctc2 %1, $vi21\n\tvnop\n\tvmuli.yz vf7, vf5, I\n\t" \
+ "vmr32.xw vf3, vf0\n\tvnop\n\tvnop\n\tvnop\n\tsqc2 vf7, 0(%0)" \
+ : : "r"(contact), "r"(scale_bits) : "memory")
+
+/* 0x2e8848,0x2e8850: original negative cap projection.
+ * VF7.x=-1 and VF3=VF0-VF0.w=(-1,-1,-1,0), literally as the original.
+ * Do not replace the normal's y/z with zero: that would change original behavior. */
+#define EE_VU0_CYLINDER_NEGATIVE_CAP() \
+ __asm__ volatile("vsubw.x vf7, vf0, vf0w\n\tvsubw.xyzw vf3, vf0, vf0w")
+
+/* 0x2e886c,0x2e8874: VF7.x=+1; normal VF3=*normal (16-byte aligned). */
+#define EE_VU0_CYLINDER_POSITIVE_CAP(normal) \
+ __asm__ volatile("vaddw.x vf7, vf0, vf0w\n\tlqc2 vf3, 0(%0)" : : "r"(normal) : "memory")
+
+/* 0x2e88e0..0x2e88f8, repeated 0x2e8960..0x2e8978 and 0x2e89c8..0x2e89e0:
+ * VF7 = VF4*t + VF5*(1-t). Inputs are IEEE float bit patterns; clobbers I,ACC,VF7.
+ */
+#define EE_VU0_COLLISION_LERP(t_bits, complement_bits) \
+ __asm__ volatile("vnop\n\tctc2 %0, $vi21\n\tvnop\n\tvmulai.xyzw ACC, vf4, I\n\t" \
+ "ctc2 %1, $vi21\n\tvnop\n\tvmaddi.xyzw vf7, vf5, I" : : "r"(t_bits), "r"(complement_bits))
+
+/* 0x2e88fc..0x2e890c: clear VF3.xw (radial-normal x and w), store candidate VF7.
+ * Clobbers VF3.xw, writes 16 bytes; VF7 unchanged. */
+#define EE_VU0_CYLINDER_RADIAL_CANDIDATE(contact) \
+ __asm__ volatile("vmr32.xw vf3, vf0\n\tvnop\n\tvnop\n\tvnop\n\tsqc2 vf7, 0(%0)" \
+ : : "r"(contact) : "memory")
+
+/* 0x2e8980 and 0x2e89e4: normal VF3=*normal. */
+#define EE_VU0_COLLISION_LOAD_NORMAL(normal) \
+ __asm__ volatile("lqc2 vf3, 0(%0)" : : "r"(normal) : "memory")
+
+/* 0x2e8a3c..0x2e8a48: normal VF3.yz = contact VF7.yz * inverse radius;
+ * preserve VF3.xw established by RADIAL_PROJECT/CANDIDATE. Clobbers I,VF3.yz. */
+#define EE_VU0_CYLINDER_RADIAL_NORMAL(scale_bits) \
+ __asm__ volatile("vnop\n\tctc2 %0, $vi21\n\tvnop\n\tvmuli.yz vf3, vf7, I" : : "r"(scale_bits))
+
+/* 0x2e8a50..0x2e8adc: transform local contact through current/previous world matrices;
+ * collider motion=worldCurrent-worldPrevious. Transform local normal through VF26..28.
+ * position=worldPrevious; normal=transformed normal;
+ * velocity=colliderMotion + damping*(oldVelocity-colliderMotion), with its normal component removed.
+ * Reads VF7 contact, VF3 local normal and loaded matrix convention; clobbers I,ACC,VF1,2,3,8,9.
+ * All three output vectors are aligned and receive 16-byte stores; damping is float bits.
+ */
+#define EE_VU0_COLLISION_RESPONSE(position, velocity, normal, damping_bits) \
+ __asm__ volatile( \
+ "lqc2 vf9, 0(%1)\n\tvmulax.xyzw ACC, vf14, vf7x\n\tctc2 %3, $vi21\n\t" \
+ "vmadday.xyzw ACC, vf15, vf7y\n\tvmaddaz.xyzw ACC, vf16, vf7z\n\tvmaddw.xyzw vf8, vf17, vf0w\n\t" \
+ "vmulax.xyzw ACC, vf22, vf7x\n\tvmadday.xyzw ACC, vf23, vf7y\n\tvmaddaz.xyzw ACC, vf24, vf7z\n\tvmaddw.xyzw vf1, vf25, vf0w\n\t" \
+ "vsub.xyz vf2, vf8, vf1\n\tvmulax.xyz ACC, vf26, vf3x\n\tvmadday.xyz ACC, vf27, vf3y\n\tvmaddz.xyz vf3, vf28, vf3z\n\t" \
+ "vsub.xyz vf9, vf9, vf2\n\tsqc2 vf1, 0(%0)\n\tvnop\n\tvnop\n\tvnop\n\tsqc2 vf3, 0(%2)\n\t" \
+ "vmuli.xyz vf9, vf9, I\n\tvnop\n\tvnop\n\tvnop\n\tvmul.xyz vf8, vf9, vf3\n\tvnop\n\tvnop\n\t" \
+ "vadda.xyz ACC, vf2, vf9\n\tvmsubax.xyz ACC, vf3, vf8x\n\tvmsubay.xyz ACC, vf3, vf8y\n\tvmsubz.xyz vf2, vf3, vf8z\n\t" \
+ "vnop\n\tvnop\n\tvnop\n\tvnop\n\tsqc2 vf2, 0(%1)" \
+ : : "r"(position), "r"(velocity), "r"(normal), "r"(damping_bits) : "memory")
+
 /* ------------------------------------------------------------------------------------------
  * Probe functions: tools/cop2_census.py compiles this header with -DEE_MACROS_PROBE and
  * reads each primitive's emitted instruction sequence back to mark census coverage.
  * Never defined in game builds.
  * ------------------------------------------------------------------------------------------ */
 #ifdef EE_MACROS_PROBE
+unsigned int ee_probe_collision_project(const void *p,const void *v,void *a,void *b,void *d) { unsigned int c; EE_VU0_COLLISION_PROJECT(c,p,v,a,b,d); return c; }
+unsigned int ee_probe_collision_project_nm(const void *p,const void *v,void *a,void *b,void *d) { unsigned int c; EE_VU0_COLLISION_PROJECT_NM(c,p,v,a,b,d); return c; }
+void ee_probe_cylinder_radial_project(void *c,unsigned int s) { EE_VU0_CYLINDER_RADIAL_PROJECT(c,s); }
+void ee_probe_cylinder_negative_cap(void) { EE_VU0_CYLINDER_NEGATIVE_CAP(); }
+void ee_probe_cylinder_positive_cap(const void *n) { EE_VU0_CYLINDER_POSITIVE_CAP(n); }
+void ee_probe_collision_lerp(unsigned int t,unsigned int c) { EE_VU0_COLLISION_LERP(t,c); }
+void ee_probe_cylinder_radial_candidate(void *c) { EE_VU0_CYLINDER_RADIAL_CANDIDATE(c); }
+void ee_probe_collision_load_normal(const void *n) { EE_VU0_COLLISION_LOAD_NORMAL(n); }
+void ee_probe_cylinder_radial_normal(unsigned int s) { EE_VU0_CYLINDER_RADIAL_NORMAL(s); }
+void ee_probe_collision_response(void *p,void *v,void *n,unsigned int d) { EE_VU0_COLLISION_RESPONSE(p,v,n,d); }
 void ee_probe_copy16(void *d, const void *s) { ee_copy16(d, s); }
 void ee_probe_copy16_split(void *d, const void *s) { ee_copy16_split(d, s); }
 void ee_probe_vsub_xyzw(void *o, const void *l, const void *r) { ee_vsub_xyzw(o, l, r); }
 void ee_probe_vadd_xyzw(void *o, const void *l, const void *r) { ee_vadd_xyzw(o, l, r); }
+void ee_probe_vadd_inplace_xyzw_wait(void *d, const void *a) { ee_vadd_inplace_xyzw_wait(d, a); }
 void ee_probe_vadd_clamp02(void *o, const void *l, const void *r) { ee_vadd_clamp02(o, l, r); }
 void ee_probe_vscale_xyz(void *o, const void *s, float f) { ee_vscale_xyz(o, s, f); }
 float ee_probe_vdot3(const void *l, const void *r) { return ee_vdot3(l, r); }
@@ -1221,6 +1358,7 @@ float ee_probe_vu0_cos(float a) { return ee_vu0_cos(a); }
 void ee_probe_vu0_sincos(float a, float *s, float *c) { ee_vu0_sincos(a, s, c); }
 float ee_probe_vu0_atan2(float y, float x) { return ee_vu0_atan2(y, x); }
 void ee_probe_vu0_rotzyx_trans(void *m, const void *a, const void *t) { ee_vu0_rotzyx_trans(m, a, t); }
+void ee_probe_vu0_rotzyx(void *m, const void *a) { ee_vu0_rotzyx(m, a); }
 void ee_probe_vu0_rot_matrix_x(void *d, const void *s, float a) { ee_vu0_rot_matrix_x(d, s, a); }
 void ee_probe_vu0_rot_matrix_y(void *d, const void *s, float a) { ee_vu0_rot_matrix_y(d, s, a); }
 void ee_probe_vu0_rot_matrix_z(void *d, const void *s, float a) { ee_vu0_rot_matrix_z(d, s, a); }
