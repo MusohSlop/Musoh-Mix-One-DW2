@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 66,
- "blocker": "Remaining busy-check temporary/branch scheduling, inner motion load versus hoisted copy, fixed-flag v0/v1 assignment, and second angle-wrap f0/f1 coalescing; target 1304 B, candidate 1300 B, first difference 0x48. Shared VU macros and owned .lit4 match.",
- "note": "wave5/g5b: first draft from m2c, 990721/G8/as991111a; 331 -> 117. Wave091-D: 8 trials: baseline117; delayed base initialization plus block-local motion83; busy-check load then assignment82; inner opponent scope82; shared work pointer77; shared work pointer with post-check assignment97; reload own motion inside inner loop66 retained; early angle copy77. Fresh authoritative check MISMATCH, .lit4 MATCH; no macro changes."
+ "score": 56,
+ "blocker": "Checked nonmatching partial; see note for fresh bounded phase and remaining allocation/scheduling.",
+ "note": "Native load_motion output helper for inner targets restores original pointer/status copy and branch delay slot. Eight fresh checks: baseline66,bothloads64,targetonly56,ownsnapshot67,wraphelper58,fixedaccessor58,excludedhelper149,earlywrapsnapshot56. Retained simplest56/1300B. Wrap helper late-result variant independently restores original FP copy and1304B atscore58 but shifts integer constants; not retained. Owned16B lit4 MATCH."
 }
