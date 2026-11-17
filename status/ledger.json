@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T13:20:57+00:00",
+ "generated_utc": "2026-11-17T13:40:20+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1748,9 +1748,8 @@
    "size": 516,
    "tu": "010_motion.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/010_motion/RunFaceMotion.c",
-   "score": 48
+   "state": "exact-macro",
+   "unit": "main:src/game_c/010_motion/RunFaceMotion.c"
   },
   {
    "address": "0x212bc0",
@@ -1758,9 +1757,8 @@
    "size": 460,
    "tu": "010_motion.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/010_motion/run_motion.c",
-   "score": 7
+   "state": "exact-macro",
+   "unit": "main:src/game_c/010_motion/run_motion.c"
   },
   {
    "address": "0x212d90",
@@ -3498,7 +3496,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/017_minimap/init_minimap.c",
-   "score": 1139
+   "score": 1135
   },
   {
    "address": "0x222760",
@@ -3803,7 +3801,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/020_stage/draw_one_cell.c",
-   "score": 7
+   "score": 0
   },
   {
    "address": "0x2273c8",
@@ -5886,9 +5884,8 @@
    "size": 1000,
    "tu": "029_effect.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/029_effect/setup_set_REG.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_c/029_effect/setup_set_REG.c"
   },
   {
    "address": "0x243f60",
@@ -7218,7 +7215,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/035_particle/set_vu1_part_obj.c",
-   "score": 70
+   "score": 68
   },
   {
    "address": "0x24c4e0",
@@ -13637,9 +13634,8 @@
    "size": 772,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/g_EventShowShip.c",
-   "score": 10
+   "state": "exact-macro",
+   "unit": "main:src/game_c/059_evefunc/g_EventShowShip.c"
   },
   {
    "address": "0x29dfc0",
@@ -15297,9 +15293,8 @@
    "size": 360,
    "tu": "062_evefctt.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/062_evefctt/_AddEffectSyokuFireSmoke.c",
-   "score": 9
+   "state": "exact-macro",
+   "unit": "main:src/game_c/062_evefctt/_AddEffectSyokuFireSmoke.c"
   },
   {
    "address": "0x2b1548",
@@ -17873,9 +17868,8 @@
    "size": 1332,
    "tu": "096_locus.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/096_locus/MakeLocusPacket.cpp",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_cpp/096_locus/MakeLocusPacket.cpp"
   },
   {
    "address": "0x2cd2a8",
