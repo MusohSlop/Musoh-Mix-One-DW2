@@ -2,9 +2,17 @@
 #include "034_horse.h"
 
 typedef struct __attribute__((aligned(16))) HVec { float x, y, z, w; } HVec;
+typedef union HorseInput {
+    unsigned long long bits;
+    struct {
+        unsigned int other;
+        short y, x;
+    } axes;
+} HorseInput;
+
 typedef struct RHorse {
     unsigned char pad0[0x24];
-    int *flags;
+    HorseMotion *motion;
     unsigned char pad28[0x3c - 0x28];
     short kind;
     unsigned char pad3e[2];
@@ -19,44 +27,44 @@ typedef struct RHorse {
     unsigned char pad188[0x190 - 0x188];
     unsigned char fixed;
     unsigned char pad191[0x198 - 0x191];
-    unsigned long long dirword;
+    HorseInput input;
     unsigned char pad1a0[0x1b0 - 0x1a0];
     unsigned short count;
     unsigned char pad1b2[0x1bc - 0x1b2];
     float angle;
     unsigned char pad1c0[0x1f0 - 0x1c0];
     HorseUnit *rider;
+    unsigned char tail[0xc];
 } RHorse;
 
 extern int normal_action(RHorse *);
-extern void run_frame_horse(RHorse *), set_motion_effect_horse(RHorse *);
-extern int CollisionDetectLine(HVec *, float *, const HVec *, const HVec *, short);
+extern void run_frame_horse(HorseInfo *), set_motion_effect_horse(HorseInfo *);
+extern int CollisionDetectLine(float *, float *, const float *, const float *, short);
 
 void renew_frame_horse(RHorse *h)
 {
-    HVec hit;
+    HorseVector hit;
     float hitf[4];
-    HVec line[2];
+    HorseVector line[2];
     HVec move;
     int type;
     float angle;
     float s, c, speed;
     HorseInfo *horse = (HorseInfo *)h;
 
-    if (h->dirword & 0xffffffff00000000ULL) {
-        short *d = (short *)((char *)h + 0x19c);
-        h->angle = ee_vu0_atan2((float)d[0], (float)d[1]);
+    if (h->input.bits & 0xffffffff00000000ULL) {
+        h->angle = ee_vu0_atan2((float)h->input.axes.y, (float)h->input.axes.x);
     } else {
         h->angle = 6.2831855f;
     }
     if (!(gGameMode & 6) || (gGameMode & 0x10))
         normal_action(h);
-    if (*h->flags & 0x80)
+    if (h->motion->flags & 0x80)
         h->count++;
     else
         h->count = 0;
-    run_frame_horse(h);
-    set_motion_effect_horse(h);
+    run_frame_horse((HorseInfo *)h);
+    set_motion_effect_horse((HorseInfo *)h);
     if (gGameMode & 2) {
         switch (h->kind) {
         case 10:
@@ -99,12 +107,12 @@ void renew_frame_horse(RHorse *h)
     move.y = 0;
     move.z = 0;
     move.w = 0;
-    if (*h->flags & 0x80) {
+    if (h->motion->flags & 0x80) {
         speed = 20.0f;
         ee_vu0_sincos(h->rot.y, &s, &c);
         move.x = s * speed;
         move.z = c * speed;
-    } else if (h->angle != 6.2831855f && (*h->flags & 0x100)) {
+    } else if (h->angle != 6.2831855f && (h->motion->flags & 0x100)) {
         speed = 8.0f;
         ee_vu0_sincos(h->angle, &s, &c);
         move.x = s * speed;
@@ -113,7 +121,7 @@ void renew_frame_horse(RHorse *h)
     h->pos.x += move.x;
     h->pos.z += move.z;
     if (h->fixed == 0) {
-        HVec *dir;
+        float *dir;
         ee_copy16(&h->prev, &h->old);
         ee_copy16(&h->old, &h->pos);
         if (horse->rider) {
@@ -123,18 +131,18 @@ void renew_frame_horse(RHorse *h)
         }
         else
             type = 1;
-        dir = &line[0];
+        dir = line[0];
         ee_vsub_xyzw(dir, &h->old, &h->prev);
         ee_vu0_normalize3(dir, dir);
         ee_vscale_xyzw(dir, dir, 180.0f);
-        ee_copy16(&line[1], &h->prev);
-        line[1].y = h->height;
+        ee_copy16(line[1], &h->prev);
+        line[1][1] = h->height;
         ee_vadd_xyzw(dir, &h->old, dir);
-        line[0].y = h->radius;
-        if ((short)CollisionDetectLine(&hit, hitf, &line[1], dir, type)) {
-            ee_vsub_xyzw(dir, &hit, &h->old);
-            h->pos.x += line[0].x;
-            h->pos.z += line[0].z;
+        line[0][1] = h->radius;
+        if ((short)CollisionDetectLine(hit, hitf, line[1], dir, type)) {
+            ee_vsub_xyzw(dir, hit, &h->old);
+            h->pos.x += line[0][0];
+            h->pos.z += line[0][2];
         }
     }
     if (horse->rider) {
