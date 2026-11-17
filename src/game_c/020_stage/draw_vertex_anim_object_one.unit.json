@@ -16,7 +16,7 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 22,
-  "blocker": "world pointer lifetime: original reuses s6 for world and returned env; explicit pointer pairs increase register pressure or change allocation",
-  "note": " | nov17/E (8 iterations): split lights extraction/increment before mode initialization improves 59->22; explicit/scoped pointers, reuse env local, inline reserve+init wrapper and scoped packet copy score 24-72. Best simple lights ordering retained."
+  "score": 10,
+  "blocker": "Instruction scheduling: world address at entry rather than after MulMatrix, and returned env assignment in call delay slot.",
+  "note": " | nov17/E (8 iterations): split lights extraction/increment before mode initialization improves 59->22; explicit/scoped pointers, reuse env local, inline reserve+init wrapper and scoped packet copy score 24-72. Best simple lights ordering retained. | B resume: Native world/env pointer reuse initialized at declaration extends its allocation lifetime and recovers all original registers; only instruction scheduling remains. Earlier late initialization was24. Fresh phase: baseline22, nested assignment31 canonicalizes prior v3, early lifetime10, captured matrix argument54."
 }

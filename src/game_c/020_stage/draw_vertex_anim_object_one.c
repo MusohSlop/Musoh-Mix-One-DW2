@@ -8,7 +8,7 @@ void draw_vertex_anim_object_one(void *packet, VertexAnimObject *object)
     unsigned short oflags = object->flags;
     StageModel *model = object->model;
     void *light;
-    float *env;
+    float *env = &world[0][0];
     unsigned int flags, *ref, size;
     int mode, lights, level, i, n;
 
@@ -37,8 +37,9 @@ void draw_vertex_anim_object_one(void *packet, VertexAnimObject *object)
     }
     if (flags & 2)
         mode++;
-    env = sceVif1PkReserve(packet, 76);
-    init_env_packet(env, world, mode, lights);
+    { float *buffer = sceVif1PkReserve(packet, 76);
+      init_env_packet(buffer, (float (*)[4])env, mode, lights);
+      env = buffer; }
     n = object->count;
     ref = object->refs;
     for (i = 0; i < n; i++) {

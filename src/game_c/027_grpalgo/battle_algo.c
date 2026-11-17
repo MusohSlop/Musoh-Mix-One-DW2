@@ -60,8 +60,8 @@ void battle_algo(Group *group, Group *enemy)
     group->timer = 0;
     other = enemy->data;
     mine = group->data;
-    diff = maindata.army[group->side][group->army].morale / 100
-         - maindata.army[enemy->side][enemy->army].morale / 100;
+    diff = (maindata.army[0] + group->army + group->side * 12)->morale / 100
+         - (maindata.army[0] + enemy->army + enemy->side * 12)->morale / 100;
     if (power < 2) {
         power = 2;
     }

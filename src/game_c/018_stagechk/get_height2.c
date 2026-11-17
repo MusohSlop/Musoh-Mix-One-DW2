@@ -22,12 +22,12 @@ typedef s64 M2C_UNK64;
 
 s32 GetHeightCobj(s32, s32, M2C_UNK *, void *, f32 *); /* extern */
 f32 GetHeightFobj(s32, s32, f32 *, void *, s32);    /* extern */
-M2C_UNK sceVu0FTOI0Vector(s32 *, f32 *);            /* extern */
-M2C_UNK sceVu0ITOF0Vector(f32 *, s32 *);            /* extern */
-M2C_UNK sceVu0Normalize();            /* extern */
-M2C_UNK sceVu0OuterProduct(void *, f32 *, f32 *);   /* extern */
-M2C_UNK sceVu0ScaleVector(f32 *, f32 *, f32);       /* extern */
-extern s32 Stg_basep;
+void sceVu0FTOI0Vector(s32 *, f32 *);            /* extern */
+void sceVu0ITOF0Vector(f32 *, s32 *);            /* extern */
+void sceVu0Normalize(f32 *, f32 *);            /* extern */
+void sceVu0OuterProduct(void *, f32 *, f32 *);   /* extern */
+void sceVu0ScaleVector(f32 *, f32 *, f32);       /* extern */
+extern unsigned char *Stg_basep;
 
 f32 get_height2(f32 *arg0, void *arg1, s32 *arg2, s32 arg3) {
     f32 sp[4] __attribute__((aligned(16)));
@@ -71,7 +71,8 @@ f32 get_height2(f32 *arg0, void *arg1, s32 *arg2, s32 arg3) {
                 sceVu0FTOI0Vector(coordinate, edge);
                 cell_x = coordinate[0];
                 cell_z = coordinate[2];
-                temp_s1 = Stg_basep + ((sp44 + (tile_z * 0xA1)) * 0x18);
+                temp_s1 = Stg_basep;
+                temp_s1 += (sp44 + tile_z * 0xA1) * 0x18;
                 if (arg2 != NULL) {
                     temp_v0 = GetHeightCobj(cell_x, cell_z, sp30, arg1, arg0);
                     if (temp_v0 != 0) {
