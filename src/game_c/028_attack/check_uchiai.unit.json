@@ -1,22 +1,32 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/028_attack/check_uchiai.bindings.json",
+ "functions": [
+  "0x23e4e8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 153,
+ "blocker": "Common result lifetime and one failure exit improve156to153;1124/1132bytes. Independent motion-versus-position pointer allocation, first normalization result copy, branch layout and angle-store scheduling remain.",
+ "note": "nov17/E (8 iterations): 258->156. Grounded original sh at +0x398/+0x3c4 makes p1b4 short with two padding bytes; original VU operands separate mb position minus ma position, corrected subtract/dist2/center-add ordering. Reuse distance for push and angle for normalized direction, preserve common hit return, and keep original strict dist<340 test. Macro normalization/predeclared positions/no-strict alias variants give 180-218 and .lit4 mismatch, rejected. Retained inline normalization owns matching .lit4.",
+ "rtl_phase_resume": {
+  "checks": 3,
+  "scores": [
+   156,
+   153,
+   153
   ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/028_attack/check_uchiai.bindings.json",
-  "functions": [
-    "0x23e4e8"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 156,
-  "blocker": "ma/mb versus position pointer s-register allocation; first normalize result copy; early-return/branch shape; repeated angle-field store scheduling",
-  "note": "nov17/E (8 iterations): 258->156. Grounded original sh at +0x398/+0x3c4 makes p1b4 short with two padding bytes; original VU operands separate mb position minus ma position, corrected subtract/dist2/center-add ordering. Reuse distance for push and angle for normalized direction, preserve common hit return, and keep original strict dist<340 test. Macro normalization/predeclared positions/no-strict alias variants give 180-218 and .lit4 mismatch, rejected. Retained inline normalization owns matching .lit4."
+  "retained": "Initialize common hit result at function entry and route all failed guards through existing final return.",
+  "rejected": "Delaying mb attack pointer acquisition until after flags guard is neutral153; not retained. Previously capped normalization/predeclared-position/alias variants not repeated."
+ }
 }

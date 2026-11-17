@@ -20,6 +20,18 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 38,
- "blocker": "combine narrows (short)>>4 to lhu+sll16+sra20 where original keeps lh+sra4; reloads need -fno-strict-aliasing"
+ "score": 9,
+ "blocker": "Packed signed16 size fields recover both palette-size lh+sra4 sequences and all following register/schedule bytes. Lower-half textureSize still combines to lhu+sll16+sra20 rather than lh+sra4;220/216bytes.",
+ "rtl_phase_resume": {
+  "checks": 5,
+  "scores": [
+   38,
+   38,
+   9,
+   38,
+   38
+  ],
+  "retained": "Adjacent signed16 size components represented as a packed signed bitfield word at the same12/14byte offsets. Native type hypothesis; original source form is not uniquely determined by accesses.",
+  "rejected": "Int size accessors, shifted block-count accessors, and explicit promoted local sizes all38. No width casts, padding, volatile, flags or tools changed."
+ }
 }

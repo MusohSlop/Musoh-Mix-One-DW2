@@ -65,32 +65,31 @@ int check_uchiai(UInfo *a, UInfo *b)
     UAttack *atk;
     float d, dist, back;
     int motion;
-    int hit;
+    int hit = 0;
 
     if (*ma->flags & 0x08000000)
-        return 0;
+        goto done;
     if (*mb->flags & 0x08000000)
-        return 0;
+        goto done;
     if (!(ma->attack->flags & 2))
-        return 0;
+        goto done;
     if (mb->kind < 0x80)
-        return 0;
+        goto done;
     atk = mb->attack;
     if (!(atk->flags & 2))
-        return 0;
-    hit = 0;
+        goto done;
     d = normalize_angle(ma->dir + mb->dir);
     dist = ee_vu0_dist3d(&ma->position, &mb->position);
     if (!(dist < 340.0f))
-        return hit;
+        goto done;
     if (!(d < 0.78539819f))
-        return hit;
+        goto done;
     if (!(d > -0.78539819f))
-        return hit;
+        goto done;
     if (!((float)atk->start <= mb->frame))
-        return hit;
+        goto done;
     if (!(mb->frame <= (float)atk->end))
-        return hit;
+        goto done;
     if (a->type < 5 && b->type >= 5) {
         set_motion(110, mb, 0.0f);
         hit = 1;

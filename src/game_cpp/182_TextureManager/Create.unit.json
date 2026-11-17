@@ -21,5 +21,15 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 101,
- "blocker": "header reload at clut/final loop tops (ours CSEs it; accessor and pointer-type forms tried), final-loop packet +80 fold (p=mip+m; p++ unfolds it but costs scheduling, 114), clut DBW constant order"
+ "blocker": "header reload at clut/final loop tops (ours CSEs it; accessor and pointer-type forms tried), final-loop packet +80 fold (p=mip+m; p++ unfolds it but costs scheduling, 114), clut DBW constant order",
+ "rtl_phase_resume": {
+  "checks": 3,
+  "scores": [
+   101,
+   178,
+   101
+  ],
+  "rejected": "Advance mip counter before width/height shifts178; load/declare height before width neutral101. Earlier pointer-postincrement/nativeunsignedlong/clut-helper phases not repeated.",
+  "remaining": "Loop-top header reloads, final packet offset fold, and constant/register scheduling; retained101."
+ }
 }

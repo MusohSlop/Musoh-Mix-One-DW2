@@ -1,22 +1,29 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a",
-    "--flag=-fno-strict-aliasing"
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-strict-aliasing"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x23edf0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 9,
+ "note": "wave091/E: 635->9. Shared sdk_abs restores six original bit-mask absolute sequences; -fno-strict-aliasing restores d->unit reload after damage store; compute cap then if(cap>amount)cap=amount restores min clamp. Eight attempts; remaining clamp registers and gAtkDataFallen address aliasing. Second bounded pass: eight new attempts. Counter scopes/initialization, scoped Moving pointer, explicit Attack pointer and count assignment in loop test unchanged9. Cached fragRockNum produces exact register allocation after +0xd0 but changes entry load/copy/scheduling (19); guarded cache adds branch (16). No source retained; parked.",
+ "rtl_phase_resume": {
+  "checks": 1,
+  "scores": [
+   9
   ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x23edf0"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 9,
-  "note": "wave091/E: 635->9. Shared sdk_abs restores six original bit-mask absolute sequences; -fno-strict-aliasing restores d->unit reload after damage store; compute cap then if(cap>amount)cap=amount restores min clamp. Eight attempts; remaining clamp registers and gAtkDataFallen address aliasing. Second bounded pass: eight new attempts. Counter scopes/initialization, scoped Moving pointer, explicit Attack pointer and count assignment in loop test unchanged9. Cached fragRockNum produces exact register allocation after +0xd0 but changes entry load/copy/scheduling (19); guarded cache adds branch (16). No source retained; parked."
+  "diagnosis": "All residual instructions are the same first-fragment-loop a1/a2/a3 permutation: count versus state constant2 versus attack address. Prior cached-count/counter-scope/address trials cover available causal leads; no repeat variants."
+ }
 }

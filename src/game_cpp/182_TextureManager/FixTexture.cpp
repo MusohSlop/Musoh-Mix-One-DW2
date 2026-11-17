@@ -1,5 +1,6 @@
 #pragma interface
-struct TextureHeader{short kind,hasPalette;char pad[8];short textureSize,paletteSize;};
+/* The size pair occupies one packed word; both components are signed16 values. */
+struct TextureHeader{short kind,hasPalette;char pad[8];signed int textureSize:16,paletteSize:16;};
 class CTexture{public:TextureHeader*header;char pad[8];unsigned flags;void WriteFrameBufferImmediate(short,short,short);};
 class CTextureManager {
 public:
