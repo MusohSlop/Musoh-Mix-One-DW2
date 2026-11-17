@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -14,8 +14,18 @@
  "functions": [
   "0x24f160"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1886,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered"
+ "score": 9,
+ "blocker": "Same 1920-byte text and 512-byte frame; nine FP-register differences in initial plane-distance calculation only. Remaining offset f1 versus original f2, from-dot f0 versus f1, zero f2 versus f3.",
+ "attempts_2026_11_17": [
+  "typed vectors and existing reviewed VU primitives 1886->129",
+  "separate from-dot and direct final scale 132",
+  "reuse j as endpoint counter and i as component counter 59",
+  "minimum-first relational expressions 42",
+  "cached endpoint plane-z and explicit endpoint returns 18",
+  "accumulate shifted-plane distance before CrossPoint and direct final scale 9 retained",
+  "separate from-dot on retained base 14",
+  "direct from-dot expression 14; eight-attempt cap"
+ ]
 }
