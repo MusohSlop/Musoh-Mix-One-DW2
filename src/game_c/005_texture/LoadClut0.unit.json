@@ -17,8 +17,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 297,
- "blocker": "Native records and signed tile coordinates reduce the mismatch. Palette-row loop induction, LoadImageEnv rematerialization, and descriptor scheduling remain. Whole MISMATCH592/604 B.",
+ "score": 264,
+ "blocker": "Whole MISMATCH588/604 B. Palette-row loop induction, LoadImageEnv rematerialization, saved registers and call scheduling remain.",
  "note": "Wave091-D eight trials: baseline493;64-bit return/constant plus removal of spurious pMalloc/free arguments483; pointer-typed gulClutData, preloaded size, direct outer index and native width division with no-gcse/no-strength-reduce/no-strict-aliasing367;991111-01 profile367; add mno-split-addresses359;64-bit mode and split size subtraction346; no-gcse alone332 retained; no-gcse/no-strength-reduce402. No extra argument inferred from live unused registers.",
- "native_clut_records": "Verified original 12-byte TIM block and 32-byte palette records, established SDK and memory helper signatures, and native signed tile quotient recover part of the original setup. Score332 to297, eight builds including baseline and final."
+ "native_clut_records": "Verified original 12-byte TIM block and 32-byte palette records, established SDK and memory helper signatures, and native signed tile quotient recover part of the original setup. Score332 to297, eight builds including baseline and final.",
+ "clut_tiles_and_tex0": "The 32-byte tile is copied as four 64-bit words and keeps the original byte stride. DBW is captured once per palette. DBP and PSM reload from gulClutData after each tile copy, preserving the original timing. Pass the original halfword DBP/DBW and group the raw TEX0 address/load and index/format fields. Score 297 to 264, with 16 resolved relocations and no owned data. Eight pinned builds including baseline and final."
 }
