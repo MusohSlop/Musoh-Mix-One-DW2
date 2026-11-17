@@ -2,9 +2,17 @@
 #include "061_eveffect.h"
 
 extern unsigned char *g_pFalls;
-extern float sheetRotTransPersLow(int *, EffectMatrix, float *);
+extern float sheetRotTransPersLow(int *, const EffectMatrix, const float *);
 extern void sceVif1PkCnt(void *, int), sceVif1PkAlign(void *, int, int);
-extern void sceVif1PkAddDataN(void *, void *, int), sceVif1PkTerminate(void *);
+extern void sceVif1PkAddDataN(void *, unsigned int *, unsigned int);
+extern unsigned int *sceVif1PkTerminate(void *);
+
+typedef union FireProjection {
+    int word[4];
+    struct {
+        int x, y, z, fog;
+    } fixed;
+} FireProjection __attribute__((aligned(16)));
 
 void DrawFireRotateOne4(SplashSheet *sheet, int buf)
 {
@@ -15,11 +23,11 @@ void DrawFireRotateOne4(SplashSheet *sheet, int buf)
     EffectMatrix work;
     EffectMatrix world;
     EffectVector center;
-    int iv[4];
+    FireProjection projected;
     void *pk;
     EffectVector *fpos;
     EffectVector *position = &sheet->position;
-    unsigned char *falls;
+    SplashSheet *falls;
     SheetPacket *packet;
     SheetVertices *vertices;
     float q;
@@ -27,18 +35,17 @@ void DrawFireRotateOne4(SplashSheet *sheet, int buf)
 
     if (sceVu0ClipAll(&vMin, &vMax, GsWSMATRIX, position, 1))
         return;
-    falls = g_pFalls;
+    falls = (SplashSheet *)g_pFalls;
     if (falls == 0)
         return;
-    fpos = (EffectVector *)(falls + 0x240);
+    fpos = &falls->direction;
     ee_copy16(&center, fpos);
     pk = gVif1Packet + buf * 32;
     sceVif1PkRef(pk, SheetAlphaADD1, 6, 0, 0, 0);
     sceVif1PkRef(pk, TestReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, EffDimxReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, Tex1RegOn, 3, 0, 0, 0);
-    /* The clamp packet follows the two frame packets. */
-    sceVif1PkRef(pk, (unsigned char *)sheet + 0x130, 3, 0, 0, 0);
+    sceVif1PkRef(pk, SHEET_PACKET(sheet, 2), 3, 0, 0, 0);
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
     ee_unit_matrix(work);
@@ -58,12 +65,16 @@ void DrawFireRotateOne4(SplashSheet *sheet, int buf)
         if (sceVu0ClipScreen3((EffectVector *)screen[0], (EffectVector *)screen[1], (EffectVector *)screen[2]) == 0
             && sceVu0ClipScreen((EffectVector *)screen[3]) == 0) {
             for (i = 0; i < 4; i++) {
-                q = sheetRotTransPersLow(iv, view, &sheet->f170[i * 4]);
-                SHEET_VERTEXsetAlpha(vertices, i, (unsigned char)((unsigned)(sheet->alpha * iv[3]) >> 8));
-                SHEET_VERTEXsetXYZF(vertices, i, iv[0], iv[1], (unsigned short)(unsigned int)screen[i][2], (unsigned char)iv[3]);
+                unsigned int alpha;
+
+                q = sheetRotTransPersLow(projected.word, view, &sheet->f170[i * 4]);
+                alpha = (unsigned int)sheet->alpha * projected.fixed.fog;
+                SHEET_VERTEXsetAlpha(vertices, i, (unsigned char)(alpha >> 8));
+                SHEET_VERTEXsetXYZF(vertices, i, (unsigned short)projected.fixed.x, (unsigned short)projected.fixed.y,
+                                    (unsigned short)(unsigned int)screen[i][2], (unsigned char)projected.fixed.fog);
                 SHEET_VERTEXsetSTQ(sheet, vertices, i, q);
             }
-            sceVif1PkAddDataN(pk, packet, 36);
+            sceVif1PkAddDataN(pk, (unsigned int *)packet, sizeof(*packet) / sizeof(unsigned int));
         }
         ee_vu0_rot_matrix_y(work, work, 0.78539819f);
     }
