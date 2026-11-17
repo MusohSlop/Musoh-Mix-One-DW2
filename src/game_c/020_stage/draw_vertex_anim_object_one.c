@@ -1,16 +1,37 @@
 #include "ee_macros.h"
 #include "020_stage.h"
 
+static __inline__ void *InitializeEnvironment(void *pk, StageMatrix matrix, void *light, unsigned int flags)
+{
+    int lights = (flags & 0x10) >> 4;
+    int type = (flags & 0xf80) >> 7;
+    int mode;
+    void *env;
+    lights++;
+    mode = 0;
+
+    if (flags & 0x2000) {
+        mode = 2;
+        lights = 0;
+    } else if (light) {
+        set_stage_effect_light_for_stage(light, type);
+    }
+    if (flags & 2)
+        mode++;
+    env = sceVif1PkReserve(pk, 76);
+    init_env_packet(env, matrix, mode, lights);
+    return env;
+}
+
 void draw_vertex_anim_object_one(void *packet, VertexAnimObject *object)
 {
     StageMatrix world;
     StageMatrix local;
     unsigned short oflags = object->flags;
     StageModel *model = object->model;
-    void *light;
-    float *env = &world[0][0];
-    unsigned int flags, *ref, size;
-    int mode, lights, level, i, n;
+    float *env;
+    unsigned int *ref, size;
+    int i, n;
 
     if (oflags & 2) {
         ee_unit_matrix(local);
@@ -23,23 +44,7 @@ void draw_vertex_anim_object_one(void *packet, VertexAnimObject *object)
         local[3][2] = object->pos[2];
         sceVu0MulMatrix(world, model->matrix, local);
     }
-    flags = model->flags;
-    light = model->light;
-    lights = (flags & 0x10) >> 4;
-    lights++;
-    mode = 0;
-    level = (flags & 0xf80) >> 7;
-    if (flags & 0x2000) {
-        mode = 2;
-        lights = 0;
-    } else if (light) {
-        set_stage_effect_light_for_stage(light, level);
-    }
-    if (flags & 2)
-        mode++;
-    { float *buffer = sceVif1PkReserve(packet, 76);
-      init_env_packet(buffer, (float (*)[4])env, mode, lights);
-      env = buffer; }
+    env = InitializeEnvironment(packet, world, model->light, model->flags);
     n = object->count;
     ref = object->refs;
     for (i = 0; i < n; i++) {

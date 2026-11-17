@@ -1,22 +1,21 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x227ff0"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 10,
-  "blocker": "Instruction scheduling: world address at entry rather than after MulMatrix, and returned env assignment in call delay slot.",
-  "note": " | nov17/E (8 iterations): split lights extraction/increment before mode initialization improves 59->22; explicit/scoped pointers, reuse env local, inline reserve+init wrapper and scoped packet copy score 24-72. Best simple lights ordering retained. | B resume: Native world/env pointer reuse initialized at declaration extends its allocation lifetime and recovers all original registers; only instruction scheduling remains. Earlier late initialization was24. Fresh phase: baseline22, nested assignment31 canonicalizes prior v3, early lifetime10, captured matrix argument54."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x227ff0"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "note": " | nov17/E (8 iterations): split lights extraction/increment before mode initialization improves 59->22; explicit/scoped pointers, reuse env local, inline reserve+init wrapper and scoped packet copy score 24-72. Best simple lights ordering retained. | B resume: Native world/env pointer reuse initialized at declaration extends its allocation lifetime and recovers all original registers; only instruction scheduling remains. Earlier late initialization was24. Fresh phase: baseline22, nested assignment31 canonicalizes prior v3, early lifetime10, captured matrix argument54.",
+ "wave114": "The full exact init_draw_env inline body separates the native world matrix and returned environment packet lifetimes. Both prologue and init_env_packet delay slot reproduce the original. Whole MATCH, 504 bytes."
 }
