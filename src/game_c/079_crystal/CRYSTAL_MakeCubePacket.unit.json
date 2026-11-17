@@ -16,8 +16,10 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 574,
+ "score": 361,
  "note": "wave6/big7 first draft (ee_vdot3 for both dot products; .rodata/.lit4 bound). Original spills ~20 values (stack addresses, index*2592, and the packet A+D pair addresses computed before the vertex loop) - 44 B short, register pressure/schedule far off Nov17 B:1103 ->579 with live A+D register pointers (data retains packet-base addressing), early face-table cursor, cached work-buffer page, pointer declaration consistent with079_crystal.h, and native division under reviewed divnop. Restores592-byte frame. Eight source/profile builds: native1103, all-field cursors857, register-only cursors683, early face664, cached pointer579, vertex address neutral579, bitblt data cursor594. Remaining spill ordering/loop base hoist and packet scheduling.",
  "continue_e_phase": "Use the exact VU SDK prototypes and snapshot the 32-bit work-buffer address before widening into the GS registers. The previous compiler pointer-width warning is resolved. Whole code is a valid 1640/1616-byte mismatch with all 20 owned literal bytes matching; the existing read-only dot-product variant is neutral.",
- "gs_register_layout": "Use the native GS address/data record for the eight named transfer and texture register writes. Whole MISMATCH 1640/1616 bytes, score 574, with identical relocated code and both owned tables matching."
+ "gs_register_layout": "Use the native GS address/data record for the eight named transfer and texture register writes. Whole MISMATCH 1640/1616 bytes, score 574, with identical relocated code and both owned tables matching.",
+ "blocker": "1632/1616 bytes. A+D register spills, transfer-position packing, and vertex write scheduling still differ.",
+ "native_transfer_registers": "Eight pinned attempts. Select the source frame page independently, as the original does at +0x414..0x430. The signed 32-bit work-buffer word restores lw at +0x428 and feeds both the 64-bit BITBLTBUF copy and TEX0. The GS local copy uses PSMCT16 and a 640-pixel stride at both ends, and the two strip tags describe the original packed vertex and alpha register streams. These field definitions preserve the emitted bytes when added to the recovered source-page setup. Score 574 to 361. Direct binding-aware MISMATCH with 31 resolved relocations and both owned sections matching."
 }

@@ -5,18 +5,69 @@
    GS packet (local->local transfer of the work buffer area + textured strip). */
 typedef unsigned long long U64;
 typedef unsigned int U128 __attribute__((mode(TI)));
+
+/* The source and work pages both use PSMCT16 and a 640-pixel buffer stride. */
+enum {
+    CrystalPsmct16 = 2,
+    CrystalGsStride = 640 / 64,
+    CrystalTextureWidth = 10,
+    CrystalTextureHeight = 8,
+    CrystalAlternateFrameBase = 0x500,
+    GsTrxdirLocalToLocal = 2
+};
+
+static const U64 CrystalSourceLayout =
+    ((U64)CrystalGsStride << 16) | ((U64)CrystalPsmct16 << 24);
+static const U64 CrystalDestinationLayout =
+    ((U64)CrystalGsStride << 48) | ((U64)CrystalPsmct16 << 56);
+static const U64 CrystalTex0WidthFormat =
+    ((U64)CrystalGsStride << 14) | ((U64)CrystalPsmct16 << 20) | ((U64)CrystalTextureWidth << 26);
+static const U64 CrystalTex0HeightColor = ((U64)CrystalTextureHeight << 30) | (1ULL << 34);
+
+typedef struct {
+    U64 control, registers;
+} CubeGifTag;
+
+enum {
+    CubeVertexCount = 4,
+    GsTriangleStrip = 4,
+    GsGouraud = 1 << 3,
+    GsTexture = 1 << 4,
+    GsAlphaBlend = 1 << 6,
+    GsContext2 = 1 << 9,
+    GifRgbaq = 1,
+    GifStq = 2,
+    GifXyzf2 = 4,
+    GifAd = 14
+};
+
+static const U64 CubeTransferTag = 8ULL | (1ULL << 60);
+static const U64 CubeTextureTag = 1ULL | (1ULL << 15) | (1ULL << 46) |
+    ((U64)(GsTriangleStrip | GsGouraud | GsTexture | GsContext2) << 47) |
+    ((U64)(1 + 2 * CubeVertexCount) << 60);
+static const U64 CubeTextureRegisters = GifRgbaq |
+    ((U64)GifStq << 4) | ((U64)GifXyzf2 << 8) |
+    ((U64)GifStq << 12) | ((U64)GifXyzf2 << 16) |
+    ((U64)GifStq << 20) | ((U64)GifXyzf2 << 24) |
+    ((U64)GifStq << 28) | ((U64)GifXyzf2 << 32);
+static const U64 CubeSpecularTag = 1ULL | (1ULL << 15) | (1ULL << 46) |
+    ((U64)(GsTriangleStrip | GsGouraud | GsAlphaBlend | GsContext2) << 47) |
+    ((U64)(2 + CubeVertexCount) << 60);
+static const U64 CubeSpecularRegisters = GifAd | (GifRgbaq << 4) |
+    (GifXyzf2 << 8) | (GifXyzf2 << 12) | (GifXyzf2 << 16) | (GifXyzf2 << 20);
+
 typedef GsprmAD CubeAD;
 typedef int CubeIVec[4] __attribute__((aligned(16)));
 typedef float CubeFVec[4] __attribute__((aligned(16)));
 typedef struct {
     U64 vif[2];                 /* 0x000 */
-    U64 tag0[2];                /* 0x010 */
+    CubeGifTag transfer_tag;                /* 0x010 */
     CubeAD bitblt, transfer_position, transfer_size, transfer_direction;
     CubeAD tex0, texa, clamp, test;  /* 0x020–0x09f GS register writes */
-    U64 tag1[2];                /* 0x0a0 */
+    CubeGifTag texture_tag;                /* 0x0a0 */
     U128 color;                 /* 0x0b0 */
     struct { U128 st, xyz; } v[4];  /* 0x0c0 */
-    U64 tag2[2];                /* 0x140 */
+    CubeGifTag specular_tag;                /* 0x140 */
     CubeAD alpha;               /* 0x150 */
     U128 spec;                  /* 0x160 */
     U128 xyz[4];                /* 0x170 */
@@ -49,6 +100,7 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
     CubeAD *tex0, *texa, *clamp, *test, *alpha;
     float bright, gloss, x, y;
     int face, v;
+    unsigned int source_page;
     int *vert;
     U64 work;
 
@@ -115,21 +167,23 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
             ibox[2] = 637;
         if (ibox[3] >= 214)
             ibox[3] = 213;
-        /* The transfer and texture descriptors share the same work-buffer page. */
-        work = (unsigned int)CrystalWorkBufferAddr;
-        pkt->tag0[0] = 0x1000000000000008ULL;
-        pkt->bitblt.data = 0x20a0000 | (frame ? 0x500 : 0) | (work << 32) |
-                          ((U64)0x8280 << 42);
-        pkt->tag0[1] = 14;
+        /* Select the source frame page before setting up the copy to the work page. */
+        source_page = frame ? CrystalAlternateFrameBase : 0;
+        /* The signed work-page word feeds both BITBLTBUF and TEX0. */
+        work = (int)CrystalWorkBufferAddr;
+        pkt->transfer_tag.control = CubeTransferTag;
+        pkt->bitblt.data = CrystalSourceLayout | source_page |
+                           (work << 32) | CrystalDestinationLayout;
+        pkt->transfer_tag.registers = GifAd;
         bitblt->addr = 0x50;
         pkt->transfer_position.data = (U64)(ibox[0] - 1) | ((U64)(ibox[1] - 1) << 48) |
                           (((U64)(ibox[0] - 1) << 32) | ((U64)(ibox[1] - 1) << 16));
         trxpos->addr = 0x51;
         pkt->transfer_size.data = (U64)(ibox[2] - ibox[0] + 3) | ((U64)(ibox[3] - ibox[1] + 3) << 32);
         trxreg->addr = 0x52;
-        pkt->transfer_direction.data = 2;
+        pkt->transfer_direction.data = GsTrxdirLocalToLocal;
         trxdir->addr = 0x53;
-        pkt->tex0.data = work | 0x28228000 | ((U64)0xc000 << 19);
+        pkt->tex0.data = work | CrystalTex0WidthFormat | CrystalTex0HeightColor;
         tex0->addr = 7;
         pkt->texa.data = 1;
         texa->addr = 0x3f;
@@ -137,16 +191,16 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         clamp->addr = 9;
         pkt->test.data = 0x50000;
         test->addr = 0x48;
-        pkt->tag1[0] = 0x910e400000008001ULL;
-        pkt->tag1[1] = 0x424242421ULL;
+        pkt->texture_tag.control = CubeTextureTag;
+        pkt->texture_tag.registers = CubeTextureRegisters;
         pkt->color = *(U128 *)icolor;
         pkt->v[0].st = *(U128 *)st[0];
         pkt->v[1].st = *(U128 *)st[1];
         pkt->v[0].xyz = *(U128 *)xyz[0];
         pkt->v[1].xyz = *(U128 *)xyz[1];
-        pkt->tag2[0] = 0x6126400000008001ULL;
+        pkt->specular_tag.control = CubeSpecularTag;
         pkt->alpha.data = 0x48;
-        pkt->tag2[1] = 0x44441e;
+        pkt->specular_tag.registers = CubeSpecularRegisters;
         alpha->addr = 0x43;
         pkt->v[2].st = *(U128 *)st[2];
         pkt->v[3].st = *(U128 *)st[3];
