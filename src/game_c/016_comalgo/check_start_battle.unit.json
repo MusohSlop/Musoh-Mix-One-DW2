@@ -15,7 +15,6 @@
   "0x2213a0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 11,
- "note": "wave3/c1: prologue scheduling only (move s2,a2 before move s1,a0 in original); found/declaration forms and profiles all 11 | wave5/g5: 10-min permuter found nothing (only semantic changes)."
+ "state": "exact",
+ "note": "Pass mode to check_around_field as the original check_near_group_detour call also does. Keeping the incoming third argument live through caller setup reproduces the original save and move order."
 }
