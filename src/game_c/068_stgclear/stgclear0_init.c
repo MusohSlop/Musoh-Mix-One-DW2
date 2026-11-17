@@ -81,25 +81,27 @@ void stgclear0_init(void){
   packet->tag[0]=SPTEX_TAG[0]+192;
   packet->tag[1]=(SPTEX_TAG[1]&~15ULL)|7;
   sprite=packet->sprites;
-  for(side=0;side<2;++side){
-   for(j=0;j<12;++j){
-    for(column=0;column<8;++column){
-     
- g_init_SpriTex(sprite,cl0_star_xy[side].texture+80);
- g_ivector_SetInitData(xy,cl0_star_xy[side].xy,gResV_div);
- if(side==0){xy[0]+=column*8;xy[2]+=column*8;}
- else{xy[0]-=column*8;xy[2]-=column*8;}
- xy[1]+=j*24/gResV_div;
- xy[3]+=j*24/gResV_div;
- g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);
- g_set_SprtXYZ(sprite,xy,0xfff8);
- g_ivector_SetInitData(xy,cl0_star_xy[side].uv,1);g_ivector_SLL_4(xy);
- g_set_SprtUV(sprite,xy);
- sprite->color=0x100000000ULL;
-
-     ++sprite;
+  {
+   int next_side = 0;
+   do {
+    side = next_side++;
+    for(j=0;j<12;++j){
+     for(column=0;column<8;++column){
+      g_init_SpriTex(sprite,cl0_star_xy[side].texture+80);
+      g_ivector_SetInitData(xy,cl0_star_xy[side].xy,gResV_div);
+      if(side==0){xy[0]+=column*8;xy[2]+=column*8;}
+      else{xy[0]-=column*8;xy[2]-=column*8;}
+      xy[1]+=j*24/gResV_div;
+      xy[3]+=j*24/gResV_div;
+      g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);
+      g_set_SprtXYZ(sprite,xy,0xfff8);
+      g_ivector_SetInitData(xy,cl0_star_xy[side].uv,1);g_ivector_SLL_4(xy);
+      g_set_SprtUV(sprite,xy);
+      sprite->color=0x100000000ULL;
+      ++sprite;
+     }
     }
-   }
+   } while (next_side < 2);
   }
   g_init_briefing_back(cl0buf->back[i]);
  }

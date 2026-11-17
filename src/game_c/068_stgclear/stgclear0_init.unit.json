@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 338
+ "score": 273,
+ "note": "Advance the next side on entry to the star loop so the frame counter stays in a saved register, as in the original. Whole 1628/1580 B MISMATCH with no owned data."
 }
