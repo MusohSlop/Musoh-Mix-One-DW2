@@ -19,7 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 3,
- "blocker": "Three differences: first matrix-buffer load takes a0 rather than a2, and two node-address additions reverse commutative operands. After the initial source phase, authorized RTL phase used one baseline diagnostic and two native checks: direct GetMatrix arguments remain3; a refreshed common buffer pointer separates base/sum but regresses13. The baseline base pseudo178 dies into sum167, so local allocation ties them to output-argument a0. Pointer sums are already base+index in initial RTL; loop reduction preserves that order. Baseline restored; no further grounded lifetime/layout evidence.",
- "note": "wave091 A: recovered native class hierarchy/virtual dispatch, missing48-byte orientation copy, scaling, bone composition and frame advance. 297 ->3,612/612bytes, valid whole MISMATCH. Captured parentIndex before parent matrix lookup. Uses pinned divnop for original float division latency. Shared177 SetBaseFrame stays whole MATCH; LightModel InitEnvelope stays105."
+ "score": 2,
+ "blocker": "The first matrix-buffer load and its use still allocate a0 instead of a2. The buffer pseudo dies into the node address, and local allocation gives both the output-argument register. No remaining scheduling or relocation differences.",
+ "note": "wave091 A: recovered native class hierarchy, virtual dispatch, 48-byte orientation copy, scaling, bone composition and frame advance. 297 ->3. Capturing parentIndex before matrix lookup and using the pinned divnop profile reproduce the original ordering and float division latency. Earlier refreshed buffer pointer separated the allocation but scored 13.",
+ "wave113": "The inlined typed matrix-set accessor computes the 32-bit byte address from an unsigned index. This preserves the original index-first operand order through loop reduction, improving 3 to 2. Eight bounded builds: diagnostic baseline, direct address and matrix-reference forms both 4, accessor and its const-parameter and explicit-displacement forms 2, extracted compose helper invalid due to its unresolved local call, and a clean final pinned compile. Whole checker MISMATCH, 612/612 bytes, 5 grounded relocations, no owned data. Shared definitions unchanged."
 }
