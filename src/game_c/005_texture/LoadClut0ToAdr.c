@@ -54,7 +54,7 @@ u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u
     s32 width, height;
     s32 temp_a0;
     s32 temp_a0_2;
-    s32 temp_a0_3;
+    s32 biased_width, rounded_width;
     s32 temp_a1;
     s32 temp_a5;
     s32 temp_s3;
@@ -124,9 +124,12 @@ u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u
         break;
     }
     var_s0_2 = arg3;
-    temp_a0_3 = sp.width + 0x3F;
+    biased_width = sp.width + 0x3F;
     sp18 = (s64) var_a3;
-    sp28 = (u64) ((temp_a0_3 > -1) ? temp_a0_3 : (sp.width + 0x7E)) >> 6;
+    rounded_width = biased_width;
+    if (rounded_width < 0)
+        rounded_width = sp.width + 126;
+    sp28 = (u64)rounded_width >> 6;
     var_a0 = 0;
     sp40 = var_s0_2 >> 6;
     sp48 = (s64) arg2 << 0x30;
