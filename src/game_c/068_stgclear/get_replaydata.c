@@ -1,11 +1,11 @@
-/* get_replaydata: legacy slot-E draft, copy loops rewritten on the original structure. */
+/* Preserve the displayed and sampled replay rows across frame updates. */
 typedef unsigned char u8;
 typedef unsigned short u16;
-typedef struct {float values[16];} Matrix;
-typedef struct {float values[4];} Vector;
+typedef float Matrix[4][4] __attribute__((aligned(16)));
+typedef float Vector[4] __attribute__((aligned(16)));
 typedef struct {
  char prefix[0x7ab0];
- Matrix matrices[54];Vector rotation[54],position[54];Matrix objects[54];float scale[54];
+ Matrix matrices[54];Vector rotation[54],position[54];Matrix light_matrices[54];float scale[54];
  int state,x,y,time,has_player,counts[2];
  int replay_index[2][12],leaders[2][12],indices[2][12],ranks[2][12],opponent[2][12];
  int stars[6][12],code[4][12],direction[4][12],power[6],flags[54],models[54];
@@ -18,7 +18,7 @@ extern ReplayView *cl0buf;
 extern MainData maindata;
 extern Group group_info[2][255];
 extern void get_replaydata1(int,int),set_leader_index(int,int);
-static inline Group *get_group(int side,int index){return (Group*)((char*)group_info+(side*sizeof(group_info[0])+index*sizeof(Group)));}
+static inline Group *get_group(int side,int index){return (Group*)((unsigned char *)&group_info+(side*sizeof(group_info[0])+index*sizeof(Group)));}
 static inline int FirstPlayerRecord(void){
  int index=0;
  if(!get_group(0,maindata.records[0][0].group)->state->special)return 0;
@@ -34,12 +34,6 @@ static inline int HasReplayRecord(int side,int index,ReplayRecord *record){
  else if(record->group==255)valid=0;
  else if(!record->leave)valid=0;
  return valid;
-}
-static inline void CopyReplayRows(int from,int to){
- int side,index;
- for(side=0;side<2;++side){
-  for(index=0;index<cl0buf->counts[side];++index)cl0buf->direction[to+side][index]=cl0buf->direction[from+side][index];
- }
 }
 static inline void CopyReplayCode(int from,int to){
  int side,index;
@@ -100,11 +94,13 @@ void get_replaydata(int frame){
    set_leader_index(side,frame);
   }
  }
+ /* Keep the previous stars and facing before reading the next cell sample. */
  CopyReplayStars(2,4);
  for(side=0;side<2;++side){
   int index;
   for(index=0;index<cl0buf->counts[side];++index)cl0buf->direction[side+2][index]=cl0buf->direction[side][index];
  }
+ /* Save the next cells before updating the models for the current frame. */
  get_replaydata1(frame+1,0);
  CopyReplayCode(0,2);
  get_replaydata1(frame,1);
