@@ -1,4 +1,5 @@
 #include "ee_macros.h"
+#include "247_libvu0.h"
 /* crystal.c: CRYSTAL_MakeCubePacket - per face: lighting, screen projection and the
    GS packet (local->local transfer of the work buffer area + textured strip). */
 typedef unsigned long long U64;
@@ -28,10 +29,6 @@ extern int CrystalCubeFace[6][4];
 extern float CrystalEyeDir[4], CrystalReflectDir[4];
 extern float CrystalLocalRotMatrix[4][4], CrystalLocalScrMatrixReal[4][4];
 extern void *CrystalWorkBufferAddr;
-extern void sceVu0ApplyMatrix(float *, const float *, const float *);
-extern void sceVu0ScaleVector(float *, const float *, float);
-extern void sceVu0FTOI0Vector(int *, const float *);
-extern void sceVu0FTOI4Vector(int *, const float *);
 
 void CRYSTAL_MakeCubePacket(int frame, int index)
 {
@@ -59,7 +56,7 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
     base[3] = CrystalManage[index].color[3];
     for (face = 0; face < 6; face++) {
         pkt = &CrystalCubePkt[*(int *)0x70003ffc][index][face];
-        sceVu0ApplyMatrix(normal, CrystalLocalRotMatrix[0], CrystalNormals[face]);
+        sceVu0ApplyMatrix(normal, CrystalLocalRotMatrix, CrystalNormals[face]);
         bright = ee_vdot3(normal, CrystalEyeDir);
         if (bright < 0.5f)
             bright = 0.5f;
@@ -87,7 +84,7 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         bbox[3] = 0.0f;
         bbox[2] = 0.0f;
         for (v = 0; v < 4; v++) {
-            sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal[0], CrystalCubeVert[*vert]);
+            sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[*vert]);
             sceVu0ScaleVector(scr[v], scr[v], (1.0f / scr[v][3]));
             x = scr[v][0] - 2048.0f + 320.0f - normal[0] * 4.0f;
             y = scr[v][1] - 2048.0f + 108.0f - normal[1] * 4.0f;
@@ -117,7 +114,7 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         if (ibox[3] >= 214)
             ibox[3] = 213;
         /* The transfer and texture descriptors share the same work-buffer page. */
-        work = (U64)CrystalWorkBufferAddr;
+        work = (unsigned int)CrystalWorkBufferAddr;
         pkt->tag0[0] = 0x1000000000000008ULL;
         pkt->ad[0].data = 0x20a0000 | (frame ? 0x500 : 0) | (work << 32) |
                           ((U64)0x8280 << 42);
