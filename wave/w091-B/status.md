@@ -108,3 +108,5 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 ## Sheet packet RTL pass
 
 - draw_sheet remains28 after four fresh checks: SDK unsigned-long size55, unsigned16 size28, signed16 plus unsigned argument conversion43, shared size6/3 lifetime28. Baseline restored. CSE folds the first two TestReg constants; GCSE explicitly replaces size91 in all six later calls. Type-boundary forms block that propagation but add narrowing instructions; the no-longer-live count also frees the branch delay slot for TestReg lui. No supported natural propagation boundary recovered.
+
+- draw_sheet2D remains40 after two fresh checks: native depth24/fog8 overlay60, typed projection helper74; restored baseline. Detailed loop dump shows first pass63 real insns rejects XYZF constant hoisting, second pass55 accepts it under threshold*savings*lifetime. This makes XYZF occupy s8 and spills RGB mask; old no-rerun292 was not repeated because required stride strength reduction also depends on second pass. No supported natural threshold/lifetime correction recovered.

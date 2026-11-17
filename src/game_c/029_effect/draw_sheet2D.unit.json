@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 40,
- "blocker": "Eight wave091 builds: native vertex helpers/explicit tail cases139;991111-01 profile448 rejected; direct alpha139; no-rerun292 rejected; direct base geometry+tail124; named color mask44; direct XYZ writes40 retained; declaration initializer81 rejected. Original and candidate1040B/frame288, remaining mask-versus-XYZ constant hoisting/spills and loop setup; exact legacy SheetInfo ST[4][2] overlay retained."
+ "blocker": "Eight wave091 builds: native vertex helpers/explicit tail cases139;991111-01 profile448 rejected; direct alpha139; no-rerun292 rejected; direct base geometry+tail124; named color mask44; direct XYZ writes40 retained; declaration initializer81 rejected. Original and candidate1040B/frame288, remaining mask-versus-XYZ constant hoisting/spills and loop setup; exact legacy SheetInfo ST[4][2] overlay retained.",
+ "rtl_followup": "Two fresh RTL checks: native depth24/fog8 overlay60; typed projection helper74; both rejected, baseline40 restored. First loop pass has63 real insns and rejects constant XYZF motion; second pass has55 and hoists the same lifetime1/savings1 constant. XYZF occupies s8 and forces predeclared RGB mask to stack, unlike original. Old no-rerun292 was not repeated because second-pass strength reduction is otherwise required. No padding, volatile or register forcing."
 }
