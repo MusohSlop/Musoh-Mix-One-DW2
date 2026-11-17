@@ -40,8 +40,8 @@ static __inline__ void Dual(Human10*a,ModelData10*mr,ModelData10*ml,MotionData10
  bool small=IsSmall(a);int br=small?18:25,bl=!small?23:16;
  AttachR(a,mr,wr,br);AttachL(a,ml,wl,bl);
 }
-struct CMatrix{float m[4][4];};
-struct Pot{char pad[12];float pos[3];};
+struct CMatrix{float m[4][4];void Unit();void RotateX(float);void RotateY(float);CMatrix(){Unit();}};
+struct PotPosition{float x,y,z;};struct Pot{char pad[12];PotPosition pos;};
 struct Scene10Info{int leader[3],stage,time,weather;};
 struct _SOpeningInfo{char pad[184];Scene10Info scene10;char pad2[208-184-sizeof(Scene10Info)];int skip;};
 class CScene10 { public: int unknown;Human10*actors[3];int step;int frames[3];void Init(const _SOpeningInfo&); };
@@ -59,7 +59,7 @@ extern "C" void SetIndelible__9CEffect3DPfi(CEffect3D*,float*,int),InitStage__2S
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
 extern "C" void SetParallelLight__13CSceneManager(CScene10*);
 extern "C" int GetPotNum__2SRv(void);extern "C" Pot*GetPotPosition__2SRv(void);extern "C" float GetPotRotate__2SRv(void);
-extern "C" void Unit__7CMatrix(CMatrix*),RotateX__7CMatrixf(CMatrix*,float),RotateY__7CMatrixf(CMatrix*,float),sceVu0ApplyMatrix(float*,CMatrix*,float*);
+extern "C" void sceVu0ApplyMatrix(float*,CMatrix*,float*);
 extern "C" void *memset(void*,int,unsigned int);
 #define SINGLE(i,am,wm) \
  SetMotion__13CBaseModelObjP11CMotionData(s->actors[i],MOT(am)); \
@@ -142,10 +142,10 @@ void CScene10::Init(const _SOpeningInfo&opening){
   int n=GetPotNum__2SRv();
   if(n){
    Pot*p=GetPotPosition__2SRv();CMatrix m;
-   Unit__7CMatrix(&m);RotateX__7CMatrixf(&m,g_fPI);RotateY__7CMatrixf(&m,GetPotRotate__2SRv());
-   for(i=0;i<n;i++){
-    float*pos=p[i].pos;float v[4] __attribute__((aligned(16)));memset(v,0,16);
-    v[3]=1.0f;v[0]=pos[0];v[1]=pos[1];v[2]=pos[2];
+   m.RotateX(g_fPI);m.RotateY(GetPotRotate__2SRv());
+   for(i=0;i<n;p++,i++){
+    PotPosition*pos=&p->pos;float v[4] __attribute__((aligned(16)));memset(v,0,16);
+    v[3]=1.0f;v[0]=pos->x;v[1]=pos->y;v[2]=pos->z;
     sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;
     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);
    }

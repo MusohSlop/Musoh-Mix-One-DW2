@@ -5,7 +5,8 @@ typedef struct{u64 texture,pad,color;char rest[40];}Sprite;
 typedef struct{char pad[16];u16 x0,y0;unsigned z0;char pad1[8];u16 x1,y1;unsigned z1;char pad2[8];u16 x2,y2;unsigned z2;}Triangle;
 typedef struct{char pad[11888];int timer,previous,current,direction;char pad2[8];u64 texture[8];}Select;
 extern Select*ssel_buff;extern u8 can_use_stage[8];extern int blink;extern volatile int gResV_div,gScreenX,gScreenY;extern short ss_init_data[144],stage_point_data[8][2];extern char*stage_team_data[8];
-extern void ss_set_stname_marker_def(int*,int),g_ivector_SLL_4(int*),g_set_SprtXYZ(void*,int*,int),g_ivector_SetInitData(int*,short*,int),g_set_SprtUV(void*,int*),g_ivector_ADD_gScreen(int*),ss_set_waku_def(int*),g_set_GourXYZ(void*,int*,int),g_all_clear_font_moji(void*),KWindowPutType(int),g_kWindowCol(int,int),g_set_font_moji(void*,char*,int,int,int,int,int);
+extern void ss_set_stname_marker_def(int*,int),g_ivector_SLL_4(int*),g_set_SprtXYZ(void*,int*,int),g_ivector_SetInitData(int*,short*,int),g_set_SprtUV(void*,int*),g_ivector_ADD_gScreen(int*),ss_set_waku_def(int*),g_set_GourXYZ(void*,int*,int),g_all_clear_font_moji(void*),KWindowPutType(int),g_kWindowCol(int,int);
+extern int g_set_font_moji(void *,const char *,int,int,int,int,int);
 static __inline__ void colors(Gour*p,u64 color){p->v[3].color=color;p->v[2].color=color;p->v[1].color=color;p->v[0].color=color;}
 static __inline__ u64 rgba(int value,int alpha){return (u64)value|((u64)value<<8)|((u64)value<<16)|((u64)alpha<<24)|0x100000000ULL;}
 static __inline__ void triangle_rect(int*triangle){triangle[0]=stage_point_data[ssel_buff->current][0];triangle[1]=stage_point_data[ssel_buff->current][1]/gResV_div;triangle[2]=ss_init_data[99]-8;triangle[3]=(ss_init_data[100]-8)/gResV_div;}

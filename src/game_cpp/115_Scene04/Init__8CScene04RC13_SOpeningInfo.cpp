@@ -54,6 +54,8 @@ extern "C" int CreateLocus__6CLocusiiP13CBaseModelObjii(CLocus*,int,int,Actor251
 extern "C" void SetLocusColor__6CLocusiPUcT2(CLocus*,int,unsigned char*,unsigned char*);
 extern "C" int GetWeaponID__Fii(int,int);
 extern "C" void SetParallelLight__13CSceneManager(void*),SetSparkType__9CEffect3DUc(CEffect3D*,unsigned char);
+static __inline__ bool SoldierShown(CScene04*s,int i){return i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2);}
+static __inline__ void DrawSoldier(CScene04*s,Human251*a,int i){a->SetActive(true);a->SetDraw(SoldierShown(s,i));}
 void CScene04::Init(const _SOpeningInfo&info){
  CScene04*s=this;
  const Cast573&cast=info.cast;int leader=cast.leader,leader2=cast.leader2;
@@ -64,8 +66,8 @@ void CScene04::Init(const _SOpeningInfo&info){
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(7,_10CBaseScene$m_clothArray);
 if(cast.leader==13){
 for(int i=0;i<S04_SOLDIER_NUM;++i){
- Human251*p=_10CBaseScene$m_soldierArray[i];p->Visible(i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2));
- Human251*a=_10CBaseScene$m_soldierArray[i];a->Enable(i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2));
+ Human251*p=_10CBaseScene$m_soldierArray[i];p->Visible(SoldierShown(s,i));
+ Human251*a=_10CBaseScene$m_soldierArray[i];DrawSoldier(s,a,i);
 }
 SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[0],_13CSceneManager$m_motionArray[61]);
 SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[1],_13CSceneManager$m_motionArray[62]);
@@ -90,8 +92,8 @@ SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[9],_13CSce
 }
 else{
 for(int i=0;i<S04_SOLDIER_NUM;++i){
- Human251*p=_10CBaseScene$m_soldierArray[i];p->Visible(i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2));
- Human251*a=_10CBaseScene$m_soldierArray[i];a->Enable(i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2));
+ Human251*p=_10CBaseScene$m_soldierArray[i];p->Visible(SoldierShown(s,i));
+ Human251*a=_10CBaseScene$m_soldierArray[i];DrawSoldier(s,a,i);
 }
 SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[0],_13CSceneManager$m_motionArray[83]);
 SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[1],_13CSceneManager$m_motionArray[84]);
