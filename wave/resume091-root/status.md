@@ -17,3 +17,4 @@ tried:24c280 set_vu1_part_obj four DMA/row helper/order trials remain70; 24c4e0 
 retained:2618c0 msSePointEnv INVALID147->99, grounded callee/literal bindings + pinned divnop profile; six literal words MATCH,1428B; eight attempts capped.
 retained:2b1548 g_SetEffectFixFire96->90 with shared029 layout and no-alias; six attempts capped.
 shared:093 whole-project regression passed: zero failed claims, no prior exact functions lost.
+retained:261f90 msSeAreaEnv INVALID163->40,equal1252B; static aliases,divnop, unsigned volume/ternary tone; eight capped. seAreaNo volatile rejected: exact PauseSeAreaEnv fails consistency test; leave unchanged.
