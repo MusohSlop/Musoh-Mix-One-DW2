@@ -1,0 +1,8 @@
+wave091 A / game_cpp
+MATCH 0x2caf58 UpdatePlane__9CEffect3D 480 bytes (18 -> 0), c1e3e210.
+MATCH 0x2d7dc8 Init__8CScene05RC13_SOpeningInfo 1240 bytes (4 -> 0), b44a9800.
+Both confirmed with tools/check.py whole-function and owned-data comparison; profiles unchanged.
+PI evidence: original .text has 59 gp-20940 references, all lwc1; no store or address-taking addiu, no absolute caa4 low-half reference. Literal address 0x003bcaa4 occurs only in .mdebug/.symtab, never allocated data. Retained source has no writer. The local const declaration removes false anti-dependencies in UpdatePlane.
+Scene05: read stage through const scalar reference into int before resetting _nHitCnt; preserves scalar read/store anti-dependence and the original call-argument order.
+Parked unchanged: Horse Update (array/reference forms 2/4); flagDefs (const/ref/helper forms 2); SetUseFog (guard/do/index forms 36/128/82); Horse ctor (member-pointer/order/pointer-field variants 22-35); InitScene01 (pot scope / Dual variable-order forms 56/43); GetCurrentFixedVertex (index declaration scopes 19/13); FixTexture (16-bit bitfield probe 9, reverted because available texture header evidence uses short members).
+Const-PI family probes unchanged: InitScene01, Horse ctor, InitScene08, InitScene02, InitScene10. No shared headers, tools, config, macros, or previously exact sources changed.
