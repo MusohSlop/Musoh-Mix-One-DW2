@@ -16,3 +16,4 @@ Parked unchanged: g_SelLR_init (73), stgclear2_set_go_param (127), OptionEditInp
 OptionOpEdExtKaoFade: nonmatching 165 -> 119; PRIM helper, direct color updates, and fade boolean ordering.
 Parked MKNJ_SetCharaName (184) and Ls5MakeRGB (341) after 8 iterations; latter retains unexplained fivefold RGB packing in original.
 OptionGcXYGet: nonmatching 335 -> 70; typed packet addressing and first/subgroup control flow.
+OCommandMsgSetPos: nonmatching 336 -> 137; Mcps2 sibling 325 -> 134; established volatile globals, typed lists, rectangle helper; duplicate companion definitions removed.
