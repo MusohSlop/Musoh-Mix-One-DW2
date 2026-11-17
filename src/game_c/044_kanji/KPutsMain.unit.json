@@ -16,6 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 271,
-  "continue_b_phase": "B span/character phase: baseline288; explicit run initialization branch277; unsigned terminating byte271; context-parameter helpers canonical271 rejected. Four checks. Remaining kc-base lifetimes and glyph dispatch allocation;1404/1420B."
+  "score": 185,
+  "continue_b_phase": "B span/character phase: baseline288; explicit run initialization branch277; unsigned terminating byte271; context-parameter helpers canonical271 rejected. Four checks. Remaining kc-base lifetimes and glyph dispatch allocation;1404/1420B.",
+  "checkpoint135": "Verified the integer start cell through KPutsStbSet callers and the 1764 occupancy words through KPutsTbmaxSet and PutKanji. Recover the C/F/B escape dispatch and evaluate the color before advancing the text cursor. Combined score 271 to 185. Whole 1404/1420 B MISMATCH, 32 relocations. Shared glyph-call tail and newline store variants were rejected."
 }

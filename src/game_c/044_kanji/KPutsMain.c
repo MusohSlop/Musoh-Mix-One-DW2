@@ -3,7 +3,10 @@ extern void KPutsPlconClear(unsigned int);
 extern void KMakeSp(unsigned int,int,int);
 extern unsigned int PutKanji(int,unsigned int,unsigned int,int);
 extern unsigned char ToUpper(unsigned char);
-extern void KWindowBCol(int),KWindowMCol(int),KWindowFCol(int);
+extern void KWindowBCol(unsigned int color);
+extern void KWindowMCol(unsigned int color);
+extern void KWindowFCol(unsigned int color);
+
 static inline int HexDigit(unsigned char c)
 {
  int value=c-'0';
@@ -17,17 +20,38 @@ static inline void NewLine(void)
  kc.last_x=0;
  kc.last_y=kc.offset_y;
 }
-/* Glyph cell occupancy words begin at kc+0x15a90. */
-static inline unsigned int CellUsed(unsigned int i){return *(unsigned int*)((char*)&kc+(i*4+0x15a90));}
-static inline unsigned int FirstCell(void){unsigned int i=(unsigned int)kc.sub_table,limit=kc.table_max;for(;i<limit;i++)if(!CellUsed(i))return i;return 0;}
+enum { GLYPH_ATLAS_COLUMNS = 42, GLYPH_ATLAS_CELLS = 1764 };
+
+typedef struct GlyphCellContext {
+    unsigned char prefix[0x12e28];
+    unsigned int start_cell;
+    unsigned char gap[0x15a90 - 0x12e2c];
+    unsigned int used[GLYPH_ATLAS_CELLS];
+} GlyphCellContext;
+
+static inline unsigned int CellUsed(unsigned int i)
+{
+    return ((GlyphCellContext *)&kc)->used[i];
+}
+
+static inline unsigned int FirstCell(void)
+{
+    unsigned int i = ((GlyphCellContext *)&kc)->start_cell, limit = kc.table_max;
+
+    for (; i < limit; i++)
+        if (!CellUsed(i))
+            return i;
+    return 0;
+}
+
 static inline unsigned int FindSpan(char *text){
- unsigned int length=KPutsStrLen(text),i=(unsigned int)kc.sub_table,limit=kc.table_max,run=0,start=i;
+ unsigned int length=KPutsStrLen(text),i=((GlyphCellContext *)&kc)->start_cell,limit=kc.table_max,run=0,start=i;
 
  for(;i<limit;i++){
-  if(i%42==0)run=0;
+  if(i%GLYPH_ATLAS_COLUMNS==0)run=0;
   if(!CellUsed(i)){if(run==0){start=i;run=1;}else run++;if(run>=length)return start;}else run=0;
  }
- return (unsigned int)kc.sub_table;
+ return ((GlyphCellContext *)&kc)->start_cell;
 }
 
 static inline unsigned int FindHandle(void){unsigned int i;for(i=0;i<256;i++)if(!kc.entry[i].active)return i;return 0;}
@@ -42,7 +66,7 @@ int KPutsMain(char *text,int mode,int requested)
  next=first;previous=first;
  while(*(unsigned char *)text){
   c=(unsigned char)text[0];c1=(unsigned char)text[1];c2=(unsigned char)text[2];
-  if(next-previous>=2||next/42!=previous/42)KMakeSp(handle,mode,0);
+  if(next-previous>=2||next/GLYPH_ATLAS_COLUMNS!=previous/GLYPH_ATLAS_COLUMNS)KMakeSp(handle,mode,0);
   previous=next;
   if(c=='\n'){KMakeSp(handle,mode,0);NewLine();}
   else{
@@ -50,9 +74,31 @@ int KPutsMain(char *text,int mode,int requested)
    if((unsigned int)kc.offset_y>=kc.rows){KMakeSp(handle,mode,0);kc.offset_x=0;kc.offset_y=0;kc.last_x=0;kc.last_y=0;}
    if(c==0x1b){
     switch(ToUpper(c1)){
-    case 'B':text+=2;KWindowBCol(HexDigit(c2));break;
-    case 'C':KMakeSp(handle,mode,0);text+=2;KWindowMCol(HexDigit(c2));break;
-    case 'F':KMakeSp(handle,mode,0);text+=2;KWindowFCol(HexDigit(c2));break;
+    case 'C': {
+     int color;
+
+     KMakeSp(handle, mode, 0);
+     color = HexDigit(c2);
+     text += 2;
+     KWindowMCol(color);
+     break;
+    }
+    case 'F': {
+     int color;
+
+     KMakeSp(handle, mode, 0);
+     color = HexDigit(c2);
+     text += 2;
+     KWindowFCol(color);
+     break;
+    }
+    case 'B': {
+     int color = HexDigit(c2);
+
+     text += 2;
+     KWindowBCol(color);
+     break;
+    }
     }
    }else if(c==' '){next=PutKanji(0x8140,handle,next,mode);kc.offset_x++;}
    else if((unsigned int)(c-'0')<10){next=PutKanji(c+0x821f,handle,next,mode);kc.offset_x++;}
