@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 8297,
- "blocker": "m2c --valid-syntax mechanical draft (wave6/big2d): types/fields not recovered",
- "note": "wave6/big2f: data externs as byte objects (m2c guessed int), GS dsll constants as 64-bit 8555->8297"
+ "score": 3884,
+ "blocker": "Native matrix/camera and packet helpers recovered; remaining register allocation, branch and helper-local lifetime differences (704B frame vs 688B original).",
+ "note": "Nov17 E: eight bounded builds, retain native7. Mechanical 8297 -> native1 4082; divnop/no-gcse 5221; counter scope3 syntax failure; counter scope4 4244; scoped packet vector and native camera initializer5 3915; shared main counter6 4141; divnop7 3884 retained; VIF sibling initializer8 3902 rejected. Text 7524B vs original7480B; all 28B owned .lit4 at0x3bb0b8 MATCH, 24B .rodata switch table at0x3b1840 MISMATCH. Restored five identity sequences, VU sin/cos, typed54-object arrays, integer packet vectors and full64-bit RGBAQ. Expanded060 private header checked against six exact current-main consumers; all MATCH. Capped."
 }

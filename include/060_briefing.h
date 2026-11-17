@@ -5,7 +5,13 @@ typedef struct BriefingBuf {
     unsigned char pad0[0x62f0];
     float camera[4], target[4], saved_camera[4], saved_target[4];
     float from_camera[4], from_target[4], to_camera[4], to_target[4];
-    unsigned char gap6370[0x6618 - 0x6370];
+    float event_position[4][4]; /* 0x6370 */
+    short frame_rect[4][4];     /* 0x63b0 */
+    short frame_color[4];       /* 0x63d0 */
+    unsigned char gap63d8[0x6458 - 0x63d8];
+    void *event_data[4];        /* 0x6458 */
+    unsigned char gap6468[0x6540 - 0x6468];
+    float object_scale[54];     /* 0x6540 */
     int mode6618; /* 0x6618 */
     int time; /* 0x661c */
     int menu_count; /* 0x6620 */
@@ -40,12 +46,21 @@ typedef struct BriefingBuf {
     int general_state; /* 0x6694 */
     unsigned char gap6698[16];
     int leader[2], player, enemy_player, lines[2], menu[6];
-    unsigned char gap66d8[0x6720 - 0x66d8];
-    int state[24];              /* 0x6720: per-general marker */
-    unsigned char gap6780[0x6a48 - 0x6780];
+    int old_menu[6];            /* 0x66d8 */
+    int general_name[12];       /* 0x66f0 */
+    int state[54];              /* 0x6720: general and base markers */
+    int object_kind[54];        /* 0x67f8 */
+    struct { int x, z; } bases[29]; /* 0x68d0 */
+    int group_id[24];           /* 0x69b8 */
+    int text_handle[8];         /* 0x6a18 */
+    int send_x, send_y, send_alpha, send_shade; /* 0x6a38 */
     int fade_active, fade_done, loading_state, loading_time, loading_fade;
     float loading_rate;
     int unknown6a60, bgm_volume, fade_volume;
+    int experience, level, next_experience, next_level, general; /* 0x6a6c */
+    int hp, attack, defense, soldier; /* 0x6a80 */
+    int rank, memory_count, next_hp, next_attack, next_defense; /* 0x6a90 */
+    int memory_level, memory_value, unknown6aac;
 } BriefingBuf;
 
 extern BriefingBuf *brbuf;
