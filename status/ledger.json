@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:08:05+00:00",
+ "generated_utc": "2026-11-17T20:11:23+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1149,7 +1149,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadPixelToAdr.c",
-   "score": 111
+   "score": 110
   },
   {
    "address": "0x20bad8",
@@ -1159,7 +1159,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadPixel.c",
-   "score": 294
+   "score": 272
   },
   {
    "address": "0x20bd70",
@@ -1179,7 +1179,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadTim2Clt.c",
-   "score": 75
+   "score": 54
   },
   {
    "address": "0x20c140",
@@ -4900,7 +4900,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/026_unitalgo/check_can_action.c",
-   "score": 50
+   "score": 35
   },
   {
    "address": "0x232c98",
@@ -7502,7 +7502,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CheckInCobj.c",
-   "score": 33
+   "score": 22
   },
   {
    "address": "0x250bb0",
@@ -8819,7 +8819,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsSeatSub.c",
-   "score": 139
+   "score": 128
   },
   {
    "address": "0x25c428",
@@ -8920,7 +8920,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsLoop.c",
-   "score": 104
+   "score": 98
   },
   {
    "address": "0x25d7c8",
@@ -10955,7 +10955,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionOpEdExtKaoFade.c",
-   "score": 114
+   "score": 107
   },
   {
    "address": "0x280660",
@@ -16232,7 +16232,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/stgclear3_init.c",
-   "score": 358
+   "score": 314
   },
   {
    "address": "0x2bcc20",
