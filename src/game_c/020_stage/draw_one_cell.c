@@ -55,6 +55,27 @@ static __inline__ Quad *stage_base_head(void *packet, int addr)
     return p;
 }
 
+static inline void FlushCells(void *packet)
+{
+    Quad *p = Pinf.start;
+    Quad *end = sceVif1PkReserve(packet, 4);
+    int size = end - p;
+    unsigned int tag = size | 0x10000000;
+    ((unsigned int *)Pinf.last)[20] |= 0x8000;
+    p->q = 0;
+    p->w[3] = 0x01000404;
+    p->w[0] = tag;
+    p++;
+    p->q = 0;
+    p->w[3] = 0x6c018000;
+    p++;
+    p->q = 0;
+    p->w[0] = Blk_num;
+    end->q = 0;
+    end->w[0] = 0x17000000;
+    Blk_num = 0;
+}
+
 void draw_one_cell(CellVertex *v0, float *pos, void *packet)
 {
     CellVertex *v1 = v0 + 161;
@@ -85,14 +106,15 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
     q[0] = Pinf.b | 0x64048000;
     uv = (float *)(q + 1);
     Pinf.b += 4;
-    q[9] = 0;
+    q += 9;
+    q[0] = 0;
     Blk_num++;
     head[3].l[0] = tex->tex0;
     head[4].l[0] = Stg_tex0_buff[tex->id];
     for (i = 0; ; ) {
         xyz[0] = x;
-        xyz[2] = z;
         xyz[1] = v0->h;
+        xyz[2] = z;
         xyz += 3;
         top[0] = v0->x;
         top[1] = v0->y;
@@ -107,8 +129,8 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
         rgb += 3;
         v0++;
         xyz[0] = x;
-        xyz[2] = z + 500.0f;
         xyz[1] = v1->h;
+        xyz[2] = z + 500.0f;
         xyz += 3;
         top[0] = v1->x;
         top[1] = v1->y;
@@ -127,21 +149,6 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
         x += 500.0f;
     }
     if ((unsigned int)(Pinf.b + 21) > 262) {
-        Quad *p = Pinf.start;
-        Quad *end = sceVif1PkReserve(packet, 4);
-        int size = end - p;
-        ((unsigned int *)Pinf.last)[20] |= 0x8000;
-        p->q = 0;
-        p->w[3] = 0x01000404;
-        p->w[0] = size | 0x10000000;
-        p++;
-        p->q = 0;
-        p->w[3] = 0x6c018000;
-        p++;
-        p->q = 0;
-        p->w[0] = Blk_num;
-        end->q = 0;
-        end->w[0] = 0x17000000;
-        Blk_num = 0;
+        FlushCells(packet);
     }
 }

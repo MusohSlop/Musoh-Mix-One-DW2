@@ -17,5 +17,5 @@
   "tier": "exact",
   "state": "nonmatching",
   "score": 36,
-  "note": "legacy draft from boundaries.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E: 75->36 via current-before-max assignment, timer2 initialization before mode, and address-of Cell mask access. Eight attempts; remaining spawn stores, reserve branch shape, final flag-store schedule."
+  "note": "legacy draft from boundaries.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E: 75->36 via current-before-max assignment, timer2 initialization before mode, and address-of Cell mask access. Eight attempts; remaining spawn stores, reserve branch shape, final flag-store schedule. Second bounded pass: eight attempts; current baseline36. Reverse spawn stores36, chained coordinates36, struct Point copies62, reverse reserve arm57, explicit goto arm57, no-strict-aliasing241, no-thread-jumps36. No source retained."
 }

@@ -35,6 +35,6 @@ void end_comalgo(void){
  {int other=maindata.timeBonus+maindata.otherBonus;total+=other;}
  maindata.serviceBonus=service;
  {int points=Clamp(99999,total);
- (group_info[0] + maindata.player)->score=points;maindata.total=points;}
+ maindata.total=points;(group_info[0] + maindata.player)->score=points;}
  free(unit_group);
 }

@@ -42,13 +42,35 @@ static inline StagePkQuad *BeginTest(void *packet)
         return test;
 }
 
+static inline void *InitializeEnvironment(void *pk, StageMatrix matrix, void *light, unsigned int flags)
+{
+    int lights = (flags & 0x10) >> 4;
+    int type = (flags & 0xf80) >> 7;
+    int mode;
+    void *env;
+    lights++;
+    mode = 0;
+
+    if (flags & 0x2000) {
+        mode = 2;
+        lights = 0;
+    } else if (light) {
+        set_stage_effect_light_for_stage(light, type);
+    }
+    if (flags & 2)
+        mode++;
+    env = sceVif1PkReserve(pk, 76);
+    init_env_packet(env, matrix, mode, lights);
+    return env;
+}
+
 void draw_general_object_one(void *packet, StageModel *model, int mode)
 {
     StageRefList *list = Stg_free_objp->list[model->object];
     StagePkQuad *test = 0;
     StageRefEntry *entry;
-    unsigned int flags, *ref, size, alpha_test;
-    int env_mode, lights, i, j, n, count;
+    unsigned int *ref, size, alpha_test;
+    int i, j, n, count;
     float *env;
     float base;
 
@@ -58,21 +80,8 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
     if (model->flags & 0x8000) {
         test = BeginTest(packet);
     }
-    flags = model->flags;
-    lights = (flags & 0x10) >> 4;
-    lights++;
-    env_mode = 0;
-    if (flags & 0x2000) {
-        env_mode = 2;
-        lights = 0;
-    } else if (model->light) {
-        set_stage_effect_light_for_stage(model->light, (flags & 0xf80) >> 7);
-    }
-    if (flags & 2)
-        env_mode++;
+    env = InitializeEnvironment(packet, model->matrix, model->light, model->flags);
     base = 0.0f;
-    env = sceVif1PkReserve(packet, 76);
-    init_env_packet(env, model->matrix, env_mode, lights);
     entry = list->entry;
     n = list->count;
     alpha_test = (entry->flags & 0x80000000) ? entry->flags >> 8 : 0;
@@ -80,8 +89,12 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
         if (entry->flags & 0x30000000)
             continue;
         count = entry->flags & 0xff;
-        ref = entry->refs;
-        base = ((float *)ref)[3];
+        {
+            unsigned int *data = entry->refs;
+
+            base = ((float *)data)[3];
+            ref = data;
+        }
         for (j = 0; j < count; j++) {
             size = ref[0];
             sceVif1PkRef(packet, ref + 4, size, 0, 0, 0);

@@ -5,7 +5,7 @@
     "--compiler-version",
     "2.9-ee-991111",
     "--assembler-version",
-    "2.9-ee-991111"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,7 +15,7 @@
     "0x21f0e0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 129,
-  "note": "legacy draft from slot_D242.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E: grounded .text binding to same-named original function fixes recursive local-section INVALID. Whole check now MISMATCH with owned literals MATCH; score129 (no source gain)."
+  "state": "exact",
+  "score": 0,
+  "note": "legacy draft from slot_D242.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E: grounded .text binding to same-named original function fixes recursive local-section INVALID. Whole check now MISMATCH with owned literals MATCH; score129 (no source gain). Second bounded pass:129->MATCH600 B in seven attempts. Separate ContactAllowed/HasWall helpers reproduce flag lifetimes and boolean lowering; named squared distance and explicit style2/style3/default limit arms reproduce FP flow; swap assembler places default literal load into branch delay. Grounded .text recursive binding retained. Fresh whole object and owned .lit4 verified."
 }
