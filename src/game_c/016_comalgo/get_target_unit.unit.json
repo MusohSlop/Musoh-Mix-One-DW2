@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/016_comalgo/get_target_unit.bindings.json", "functions": ["0x218508"], "tier": "exact-macro", "state": "nonmatching", "score": 565, "note": "legacy draft from targetunit_sdk.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated"}
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/016_comalgo/get_target_unit.bindings.json",
+  "functions": [
+    "0x218508"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 476,
+  "note": "legacy draft from targetunit_sdk.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit signed absolute delta565->541; found=0/conditional found=1 forms541->524; retained fromZ quotient for later hybrid coordinate524->476. Scoped invalid565, previous pointer / CopyVector return603, reversed temporary z/x stores561 rejected. Remaining collision-mask spill choice, vector pointer lifetime and branch scheduling; no exact claim."
+}

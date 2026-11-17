@@ -33,16 +33,16 @@ void group_resurrection(struct Group *group){
  definition=group->definition;
  group->x=group->targetX;group->z=group->targetZ;
  group->oldX=group->targetX;group->oldZ=group->targetZ;
- group->max=definition->hp+((definition->hp*2)/3)*(definition->units-1);
- group->current=group->max;group->hp=definition->hp;
+ group->current=definition->hp+((definition->hp*2)/3)*(definition->units-1);
+ group->max=group->current;group->hp=definition->hp;
  if(reserve[group->team]<definition->units){
   group->units=reserve[group->team];reserve[group->team]=0;
  }else{
   reserve[group->team]-=definition->units;group->units=definition->units;
  }
- group->mode=145;group->targetUnit=255;group->moveMask=0;group->dead=0;group->unknown=0;group->timer2=240;group->timer=0;
+ group->timer2=240;group->mode=145;group->targetUnit=255;group->moveMask=0;group->dead=0;group->unknown=0;group->timer=0;
  map_info[group->from.x*16+group->from.z].groups[group->team]++;
  map_info[group->from.x*16+group->from.z].units[group->team]+=group->units;
  map_info[group->destination.x*16+group->destination.z].departures[group->team]++;
- map_info[group->destination.x*16+group->destination.z].mask|=1<<group->bit;
+ (&map_info[group->destination.x*16+group->destination.z])->mask|=1<<group->bit;
 }
