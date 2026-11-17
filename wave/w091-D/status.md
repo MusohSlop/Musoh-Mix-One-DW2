@@ -29,3 +29,17 @@ init_texture_buffer273 unchanged after eight trials (height aliases, counter sco
 CheckDispUnit165→60 retained: inline view helper returns int with explicit zero fallback, and no-strict-aliasing restores fade-field reload after packet write. Fresh check MISMATCH848/840 B; eight trials. Extra hoisted matrix address/callee-save register remains.
 
 CheckInvolve178 unchanged after eight trials. ShiftOfView99→66 retained: local angle/distance lifetimes and no-thread-jumps; fresh check MISMATCH3512/3504 B, .lit4/.data MATCH. Repaired stale zd/yd local-symbol binding with the original .data section base; no exact gain from repair. Eight trials completed.
+
+LevelContOfView INVALID44→valid MISMATCH29 by correcting two draft literals to the original .lit4 values; owned data now MATCH, code1140/1140 B. Five trials, no further retained changes. This is a literal/verification repair, not a new exact function.
+
+LoadClut0ToAdr INVALID586→valid MISMATCH391: corrected64-bit format storage/return and shifts, native dimension divisions, explicit format narrowing and owned jump-table binding. Fresh check860/868 B, .rodata remains MISMATCH due label offsets. Eight trials; retained no-gcse/no-strength-reduce/no-strict-aliasing profile. This is still a draft and adds no exact function.
+
+SetView262 and ChaseOfView527: repaired stale zd/yd local-symbol bindings using original .data section bases. Both now valid MISMATCH under accepted profiles; all owned data MATCH. Source/profile unchanged; no exact gain.
+
+LoadClut0493→332 retained: full64-bit result/high-bit literal, correct allocator/free call arity, byte-pointer palette base, native width division and mode/size lifetimes. Eight trials; accepted990721/no-gcse, fresh check MISMATCH584/604 B. LevelContOfView final three allocation flags each29; ColliSetTransparent no-thread-jumps29 vs baseline28, unchanged.
+
+LoadTim2Clt410→75: fixed missing fifth force-argument slot (original reads t0, exact callers pass five),64-bit result/high-bit literal and per-iteration palette-base reload; explicit environment pointer, mode switch and width division. Eight trials, fresh check MISMATCH476/480 B. Remaining mode/count registers, narrowing and scheduling.
+
+LoadTim2ImgToAdr INVALID331→valid MISMATCH262:64-bit result/TCC bit, owned jump-table binding, explicit environment pointer and capped short-return exponent helper. Eight trials; fresh check492/512 B, .rodata MISMATCH from label offsets. Remaining frame/register and range-folding differences.
+
+LoadPixelToAdr472→229 and LoadPixel432→333 retained after correcting64-bit descriptor/TCC handling, allocator pointer results and call arity, capped exponent helpers and header/mode lifetimes. Each completed eight trials. Fresh checks MISMATCH564/604 B and648/664 B respectively; accepted990721/no-gcse profiles unchanged.

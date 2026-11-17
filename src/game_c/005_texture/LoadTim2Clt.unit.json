@@ -17,6 +17,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 410,
- "blocker": "file profile -fno-gcse (005_texture)"
+ "score": 75,
+ "blocker": "Remaining kind/count/linear-flag register choices, width narrowing fold, loop increment scheduling and return merge ordering. Target480 B, candidate476 B; authoritative MISMATCH at byte0xd (instruction0xc).",
+ "note": "Wave091-D eight trials: baseline410; restored fifth force argument/read-t0 ABI, u64 result/literal and pointer globals351; mode switch/native width division/per-iteration palette-base reload168; explicit environment pointer91; count-slot reuse and saved linear flag75; short-argument SDK prototype139 rejected; explicit next offset109 rejected; named u64 return fields75 retained. Original reads t0 at0x48 while a3 is reset0 at0x34; five-argument calls confirmed in legacy exact A99/A100/A102. No extra parameter inferred solely from an unused register."
 }

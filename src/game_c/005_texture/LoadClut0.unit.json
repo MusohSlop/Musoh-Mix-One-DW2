@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
@@ -16,5 +17,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 493
+ "score": 332,
+ "blocker": "Draft loop/register allocation: retained LoadImageEnv address pushes palette index to stack; mode branch shape and argument/temporary lifetimes. Correct64-bit return and 0x8000ULL high-bit literal; pMalloc/free use actual argument counts. Target604 B, candidate584 B, authoritative MISMATCH0x8.",
+ "note": "Wave091-D eight trials: baseline493;64-bit return/constant plus removal of spurious pMalloc/free arguments483; pointer-typed gulClutData, preloaded size, direct outer index and native width division with no-gcse/no-strength-reduce/no-strict-aliasing367;991111-01 profile367; add mno-split-addresses359;64-bit mode and split size subtraction346; no-gcse alone332 retained; no-gcse/no-strength-reduce402. No extra argument inferred from live unused registers."
 }
