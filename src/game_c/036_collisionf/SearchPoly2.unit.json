@@ -15,7 +15,6 @@
     "0x24df08"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 8,
-  "note": "nov17/E (8 compile attempts, including two prototype error corrections): 268->8, same912 B. Grounded sibling SearchPoly: reuse i across loops, cache count and reload at loop bottom, relative[3] only for quadrilateral, vertex offset arithmetic before base addition. Cache plane.w across dot products and use void* vertices argument directly. Remaining only +0x180 bc1tl/addiu s5 versus bc1t/lw outer counter; next wave test swap profile or continue shape. Shared headers/macros unchanged. Second bounded pass: eight new attempts. Swap assembler, reverse compare, goto continue, combined OR, named second dot product, scoped outer n, -fno-thread-jumps remain8. -fno-gcse192. No source retained; parked."
+  "state": "exact",
+  "note": "nov17/E (8 compile attempts, including two prototype error corrections): 268->8, same912 B. Grounded sibling SearchPoly: reuse i across loops, cache count and reload at loop bottom, relative[3] only for quadrilateral, vertex offset arithmetic before base addition. Cache plane.w across dot products and use void* vertices argument directly. Remaining only +0x180 bc1tl/addiu s5 versus bc1t/lw outer counter; next wave test swap profile or continue shape. Shared headers/macros unchanged. Second bounded pass: eight new attempts. Swap assembler, reverse compare, goto continue, combined OR, named second dot product, scoped outer n, -fno-thread-jumps remain8. -fno-gcse192. No source retained; parked. Wave 114: the second VU dot guard uses two explicit 16-byte memory reads. No memory store is performed. This retains the unrelated outer counter and restores the original branch delay slot. Whole MATCH 912 B with four grounded relocations."
 }

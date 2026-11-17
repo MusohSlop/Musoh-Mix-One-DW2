@@ -33,7 +33,7 @@ int SearchPoly2(void *out0, void *out1, FobjPolygon *block, void *vertices,
         first += offset;
         if (first <= 0.0f)
             continue;
-        if (ee_vdot3(&to, &polygon->plane) + offset >= 0.0f)
+        if (ee_vdot3_readonly(&to, &polygon->plane) + offset >= 0.0f)
             continue;
         if (!CalcCrossPoint(&cross, &from, &unit, &polygon->plane, first))
             continue;

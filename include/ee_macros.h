@@ -132,6 +132,21 @@ static __inline__ float ee_vdot3(const void *left, const void *right)
     return result;
 }
 
+/* This dot product loads exactly two quadwords and only writes registers.
+   A byte record keeps both read operands in the alias-all memory class in
+   EE GCC 2.9. The SearchPoly2 second guard keeps an unrelated counter live. */
+typedef struct __attribute__((aligned(16))) {
+    unsigned char bytes[16];
+} ee_dot3_memory;
+static __inline__ float ee_vdot3_readonly(const void *left, const void *right)
+{
+    float result;
+    __asm__ volatile("lqc2 vf4, 0(%1)\n\tlqc2 vf5, 0(%2)\n\tvmul.xyz vf5, vf4, vf5\n\tvaddy.x vf5, vf5, vf5\n\tvaddz.x vf5, vf5, vf5\n\tqmfc2 $8, vf5\n\tmtc1 $8, %0"
+        : "=f"(result) : "r"(left), "r"(right),
+          "m"(*(const ee_dot3_memory *)left), "m"(*(const ee_dot3_memory *)right) : "$8");
+    return result;
+}
+
 /* ee_unit_matrix: store the 4x4 identity (VF0 = (0,0,0,1) rotated by VMR32).
    Models: vsub.xyzw vf4,vf0,vf0 ; vadd.w vf4,vf4,vf0 ; vmr32.xyzw vf5,vf4 ;
            vmr32.xyzw vf6,vf5 ; vmr32.xyzw vf7,vf6 ; sqc2 vf4,48 ; sqc2 vf5,32 ;
