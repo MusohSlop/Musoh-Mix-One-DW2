@@ -1,6 +1,14 @@
 #include "ee_macros.h"
 #include "026_unitalgo.h"
 
+typedef struct BattleUnitDefinition {
+    unsigned char pad00[0x12];
+    unsigned char type;
+    unsigned char pad13[0x0d];
+} BattleUnitDefinition;
+
+#define BATTLE_UNIT_TYPE(units) (((const BattleUnitDefinition *)(units)->data)->type)
+
 static __inline__ void reset_unit_attack(Unit *u)
 {
     u->mode = 1;
@@ -47,7 +55,7 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
         }
     }
     if (found) {
-        if (units->data[18] != 4) {
+        if (BATTLE_UNIT_TYPE(units) != 4) {
             t = &unit_group[u->enemy].unit[u->target];
             move_to_target_org(u, t->pos, t->speed);
         }
@@ -60,7 +68,7 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
     u->enemy = ei;
     switch (check_near_unit(u, units, ei)) {
     case 0:
-        if (units->data[18] == 4) return;
+        if (BATTLE_UNIT_TYPE(units) == 4) return;
         t = &unit_group[ei].unit[u->target];
         if (u->kind != 2 && u->kind != 3) {
             if (u->attack < 3 || (u->index && u->action == 6)) u->order |= 0x14000;
@@ -78,10 +86,11 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
         return;
     case 1:
     case 2:
-        if (units->data[18] == 4) return;
+        if (BATTLE_UNIT_TYPE(units) == 4) return;
         {
-            float *tpos = unit_group[ei].unit[u->target].pos;
-            int tspeed = unit_group[ei].unit[u->target].speed;
+            Unit *target = &unit_group[ei].unit[u->target];
+            float *tpos = target->pos;
+            unsigned char tspeed = target->speed;
             float a2;
             if (u->motion >= 128) return;
             u->order |= 0x4000;
@@ -93,7 +102,7 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
         }
         return;
     case 3:
-        if (units->data[18] == 4) return;
+        if (BATTLE_UNIT_TYPE(units) == 4) return;
         t = &unit_group[ei].unit[u->target];
         move_to_target_org(u, t->pos, t->speed);
         return;
