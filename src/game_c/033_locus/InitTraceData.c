@@ -4,17 +4,17 @@ void InitTraceData(TraceData *trace, int type)
 {
     int i, j, k;
     int *point;
-    LocusVertex *vertex;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 3; j++) {
             for (k = 7; k >= 0; k--)
                 trace->history[i][j][k] = 0;
-            point = trace->point[i][j];
-            point[0] = 0;
-            point[1] = 0;
-            point[2] = 0;
-            point[3] = 0;
+            /* Coefficients start 48 words beyond the trace base. */
+            point = (int *)trace + i*12 + j*4;
+            point[48] = 0;
+            point[49] = 0;
+            point[50] = 0;
+            point[51] = 0;
         }
     }
     trace->count = 0;
@@ -23,12 +23,14 @@ void InitTraceData(TraceData *trace, int type)
     trace->color[2] = gLocusColor[type][2];
     trace->color[3] = gLocusColor[type][3];
     for (i = 0; i < 2; i++) {
-        trace->locus[i].tbp = (int)(gLocusTex0 >> 32) + (type << 6);
+        /* TEX0 upper word is at trace offset 0x144 in each packet. */
+        ((int *)((unsigned int)trace + i*sizeof(Locus)))[81] = (int)(gLocusTex0 >> 32) + (type << 6);
         for (j = 0; j < 34; j++) {
-            vertex = &trace->locus[i].vertex[j];
-            vertex->r = gLocusColor[type][0];
-            vertex->g = gLocusColor[type][1];
-            vertex->b = gLocusColor[type][2];
+            /* The packet vertex payload starts at trace offset 0x180. */
+            point = (int *)((unsigned int)trace + 16 + i*sizeof(Locus) + j*sizeof(LocusVertex));
+            point[96] = gLocusColor[type][0];
+            point[97] = gLocusColor[type][1];
+            point[98] = gLocusColor[type][2];
         }
     }
 }

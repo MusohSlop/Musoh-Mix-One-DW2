@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 8,
- "blocker": "reorg: orig loop bottom bne has li v0,1 stolen from a separate fall-through 'li v0,1; b L2' exit copy (ours falls straight into the break target)"
+ "blocker": "reorg: orig loop bottom bne has li v0,1 stolen from a separate fall-through 'li v0,1; b L2' exit copy (ours falls straight into the break target)",
+ "note": "Nov17 B: four builds, retained baseline8. Targeted no-rerun-loop-opt113 rejected; guarded do/while and explicit common goto from both breaks each remain8. Only final loop-exit copy/reorg remains. Four source attempts left in bounded pass."
 }

@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 11,
- "note": "wave5/g5: original inner loop has an unexplained nop before the counter decrement (addu; nop; addiu t0,-1; bne; addiu t1,4); not a short loop (12 words); all cc1 profiles 11/97. | wave5/g5b: all assembler versions 11; j from 1 11; &~15 form 155."
+ "note": "wave5/g5: original inner loop has an unexplained nop before the counter decrement (addu; nop; addiu t0,-1; bne; addiu t1,4); not a short loop (12 words); all cc1 profiles 11/97. | wave5/g5b: all assembler versions 11; j from 1 11; &~15 form 155. Nov17 B: baseline11; targeted -fno-rerun-loop-opt125 rejected. Two builds; original12-word loop nop still unexplained, no padding added."
 }
