@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 552,
- "blocker": "draft: loop induction/base register layout differs (maindata/group_info bases, sp-spilled side offsets)"
+ "score": 90,
+ "blocker": "Remaining first snapshot-loop address association/register allocation, enemy-loop base reuse and one notification temporary. Pointer-driven main/final loops, morale narrowing and aggregate field addressing now match.",
+ "note": "wave091/D eight trials:552baseline,204explicit pointers/deferred signed morale,116local snapshot/continuous final iterator,128helpers+flattened group index,103typed helpers,90separate aggregate update helpers/direct soldier field accepted,90no-strict-aliasing,203no-expensive-optimizations. Original profile retained; authoritative MISMATCH."
 }

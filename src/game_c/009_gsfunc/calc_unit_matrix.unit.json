@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-expensive-optimizations"
  ],
  "check": [
   "--relocate"
@@ -16,6 +17,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 577,
- "blocker": "f20-f22 constant hoisting (orig hoists 2PI/0.5/20.0 into f22/f21/f20, frame 240), velocity clamp layout, loop-4 coords temps, pt pointer hoisted into s6; ee_vu0_apply_matrix_trans bytes match"
+ "score": 506,
+ "blocker": "Restored240-byte frame and removed redundant to-pointer lifetime. Remaining FP constant allocation, velocity-clamp branches, local matrix pointer allocation and scheduling; native VU macro regions retained.",
+ "note": "wave091/D eight trials:577baseline,609global named constants/direct to,528loop-scoped constants,544constant declaration order,528literal full-turn/nested clamp,522no-expensive-optimizations,799no-gcse,506cached mounted flag and scaled wall-grid indices accepted. Fresh authoritative MISMATCH with owned lit4 MATCH."
 }

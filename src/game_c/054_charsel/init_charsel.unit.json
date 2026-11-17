@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 582,
- "blocker": "w6/big5e: ee_vu0_store_vumem_viadd bytes match; col/fog vec share one slot via inline helpers (frame 240). Remaining: col[2] store goes through s4 (orig sp+40), fog loop alpha/fogdata1 givs and s-reg assignment, cs_init_data pointer layout"
+ "score": 573,
+ "blocker": "w091-D: corrected init_gour to two arguments (callee reads only a0/a1), 582->573. Eight trials: baseline582; scoped first i + indexed j gour + vec order674; two-argument correction640; baseline two args no-expensive573; no-gcse707; default573; k+19 indexed gour + vec order640; no-gcse816. Retain minimal prototype repair. Remaining: shared counter/pointer allocation, three original gour table GIVs vs one, unreversed fog loop and original constant allocation; macro/frame already match."
 }

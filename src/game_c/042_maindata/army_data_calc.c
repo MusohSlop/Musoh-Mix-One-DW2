@@ -1,9 +1,17 @@
 #include "042_maindata.h"
 extern int check_dead_for_leader(GroupInfo *group);
+static inline void clear_army_totals(Army *army)
+{army->w27c=0;army->w25c=0;}
+static inline void add_army_power(Army *army, int power)
+{army->w27c+=power;}
+static inline void add_army_member(Army *army)
+{army->w25c++;}
+static inline int group_state(int side, int leader)
+{GroupInfo *group=&group_info[side][leader];return group->force|(group->rank<<4);}
 void army_data_calc(void)
 {
  int side,i,t,k,max,eng;
- short mor;
+ unsigned short mor;
  Army *a,*e;
  GroupInfo *g;
  if(maindata.time%1800==0){
@@ -11,30 +19,29 @@ void army_data_calc(void)
   if(t<200){
    for(side=0;side<2;side++){
     for(i=0;i<11;i++){
-     a=&maindata.army[side][i];
-     g=&group_info[side][a->leader];
-     a->state[t]=g->force|(g->rank<<4);
-     a->soldier[t]=a->morale;
+     Army *a=&maindata.army[side][i];
+     a->state[t]=group_state(side,a->leader);
+     maindata.army[side][i].soldier[t]=a->morale;
     }
    }
    maindata.army[0][11].state[t]=((unsigned char *)maindata.w3e30)[9]|(((unsigned char *)maindata.w3e30)[8]<<4);
   }
  }
- for(side=0;side<2;side++)
-  for(i=0;i<12;i++){maindata.army[side][i].w27c=0;maindata.army[side][i].w25c=0;}
  g=group_info[0];
  for(side=0;side<2;side++)
+  for(i=0;i<12;i++)clear_army_totals(&maindata.army[side][i]);
+ for(side=0;side<2;side++)
   for(i=0;i<255;i++,g++)
-   if(g->dead==0){maindata.army[side][g->army].w27c+=g->power;maindata.army[side][g->army].w25c++;}
+   if(g->dead==0){add_army_power(&maindata.army[side][g->army],g->power);add_army_member(&maindata.army[side][g->army]);}
  for(side=0;side<2;side++){
-  for(i=0;i<12;i++){
-   a=&maindata.army[side][i];
+  a=maindata.army[side];
+  for(i=0;i<12;i++,a++){
    if(a->inactive==0&&a->leader!=maindata.leader){
     g=&group_info[side][a->leader];
     eng=a->engaged;mor=a->morale;max=0;
     e=maindata.army[side^1];
     for(k=0;k<12;k++,e++)if((eng>>k)&1)if(e->morale>=max)max=e->morale;
-    if(max/100-mor/100>=3&&g->type==2){
+    if(max/100-(short)mor/100>=3&&g->type==2){
      if(a->w26c==0&&check_dead_for_leader(g)==0){
       if(side==0)set_situation_data((g->data->side^1)?26:27,g->data->name,0,g->x,g->z);
       a->kind=1;
@@ -50,9 +57,9 @@ void army_data_calc(void)
    }
   }
  }
+ a=maindata.army[0];
  for(side=0;side<2;side++){
-  for(i=0;i<12;i++){
-   a=&maindata.army[side][i];
+  for(i=0;i<12;i++,a++){
    if(a->engaged){
     a->w268++;
     if(a->w268>a->w25c*120)a->w268-=a->w25c*120;

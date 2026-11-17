@@ -57,3 +57,13 @@ New exact: init_motion_data2 (0x22e878,300 B), fresh check.py MATCH under990721-
 init_event_motion64→14 retained: shared initial/frame pointer fixes every register difference. Fresh check MISMATCH180/188 B; only two missing loop NOPs and their scheduler/branch effects remain. Original profile retained. FreeSelectCharaModels remains12 under shortloop and countdown trials; source unchanged.
 
 InitSelectCharaModels100→28: direct shared frame/count/sizes and indexed size loop restore motion allocation. Eight trials completed, fresh check MISMATCH524/532 B. Remaining hoisted84, base-rounding register pair and two inner-loop NOPs.
+
+check_can_use_charactor638→8: typed unlock-status view and inline eligibility helper restore original address construction and every byte from0x34 onward. Fresh check MISMATCH904/904 B, owned .rodata MATCH; only first eligibility-arm order remains. Eight trials completed. bInitPad31 unchanged after final four trials (8 total).
+
+army_data_calc552→90 retained: explicit army iterators, deferred signed morale narrowing, early group iterator and private aggregate field helpers. Eight trials; fresh check MISMATCH1248/1256 B. Remaining snapshot address/register association, enemy-base reuse and notification temporary.
+
+calc_unit_matrix577→506 retained: scoped constants and direct to-vector restore240-byte frame; cached mounted flag, scaled wall-grid indices and no-expensive-optimizations improve scheduling. Eight trials, fresh check MISMATCH3320/3340 B; owned .lit4 MATCH. load_start_player_data295 unchanged after final four trials (8 total).
+
+- `init_charsel` 582→573: corrected `init_gour` prototype/calls from three arguments to two, grounded in its a0/a1-only original body. Eight trials; scoped counters/indexed table forms and no-gcse did not improve it. Retain minimal repair under unchanged default profile. Authoritative MISMATCH; constant/string ownership verified by check. Remaining table GIV count, fog loop reversal and register allocation are parked.
+
+- `init_stagesel` 685→673: the same grounded two-argument `init_gour` correction. Eight trials exhausted; separate sprite pointers, table bases, scoped vectors/helpers and alias/GCSE flags were worse. Minimal repair retained under unchanged default profile. Authoritative MISMATCH, owned strings MATCH; pointer spills, loop-counter allocation and fog-loop reversal remain.
