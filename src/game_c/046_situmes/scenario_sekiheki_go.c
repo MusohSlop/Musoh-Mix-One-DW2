@@ -67,7 +67,7 @@ void scenario_sekiheki_go(void)
         target = group + 1;
         if (!check_dead_for_leader(group) && !check_dead_for_leader(target)
             && !check_dead_for_leader(group - 4)) {
-            if (maindata.army[1][group_info[1][6].army].state != 2) {
+            if (maindata.army[1][group[-4].army].state != 2) {
                 index = situ_push_message_index(138, 0, 0, group[1].x, target->z);
                 situ_push_point(index, group->x, group->z);
                 algo_buff.flag[3] = 1;
@@ -119,12 +119,13 @@ void scenario_sekiheki_go(void)
         }
     }
     if (!algo_buff.flag[6] && algo_buff.flag[5]) {
+        int current_time = maindata.time;
 
         group = &group_info[1][0];
-        if (maindata.time >= algo_buff.time + 18000 && group->map_x == 5 && group->map_y == 13
+        if (current_time >= algo_buff.time + 18000 && group->map_x == 5 && group->map_y == 13
             && maindata.army[1][group->army].state != 2 && group->unit == 145) {
             algo_buff.flag[6] = 1;
-            algo_buff.time = maindata.time;
+            algo_buff.time = current_time;
             situ_push_message(273, 0, 0, 0, 0);
             group += 8;
             situ_push_message(247, 1, group->army, 0, 0);
