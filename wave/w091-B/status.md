@@ -230,3 +230,7 @@ No earlier same-draft search found. Existing permuter300s,nice19,j1 with fixed99
 ### Continue B: bounded set_rambuPIKA permutation
 
 No earlier same-draft search found. Existing permuter300s,nice19,j1 fixed990721/991111a/G8;566 iterations,36 rejected generated compiles,normal timeout124,no saved improvement. Canonical and parser-roundtrip7,228/232B,20B literals+16B initializer MATCH9 relocs. Original HI union,header/VU code and compiler profile fixed; expression-temporary/type/ABI/padding/mask/literal/fake-use generators disabled. Retained current-main source unchanged. Private setup/results build/continue_b1/perm_rambu7.
+
+### Continue B: 053 still_load callee/layout audit
+
+Read whole364B original and exact legacy slot_A385 sec_read: void*(int sector,int count), a0/a1 at all three read sites; current declaration matches. Exact ending_arg_init and original loads/stores agree with character0xe90,kingdom0xe98,still_data0xb0c..0xb28;32-bit tables and24B kingdom row stride correct. Source preserves required ecp reloads across calls. No new width/argument/control-flow discrepancy; retained44 without compiler probes. Earlier i0/temp-index/signed-index/size-local/pointer/signed-byte-offset variants not repeated. No shared/other053 edits.
