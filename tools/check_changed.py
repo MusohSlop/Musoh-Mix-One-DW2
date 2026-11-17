@@ -95,7 +95,13 @@ def select(base):
         raise FullVerification('--base must be an ancestor of HEAD')
     dirty = set(git('diff', '--name-only', '-z', 'HEAD').split('\0')) - {''}
     untracked = set(git('ls-files', '--others', '--exclude-standard', '-z').split('\0')) - {''}
-    relevant = sorted(p for p in dirty | untracked if not notes(p) or PurePosixPath(p).suffix in HEADERS)
+    ignored = set(git('ls-files', '--others', '--ignored', '--exclude-standard', '-z',
+                      '--', 'src/', 'include/').split('\0')) - {''}
+    build_suffixes = HEADERS | set(verify.SRC_EXT) | {'.s', '.asm', '.i', '.ii'}
+    ignored_inputs = {p for p in ignored if PurePosixPath(p).suffix.lower() in build_suffixes
+                      or p.endswith(('.unit.json', '.bindings.json'))}
+    relevant = sorted(p for p in dirty | untracked | ignored_inputs
+                      if not notes(p) or PurePosixPath(p).suffix in HEADERS)
     if relevant:
         raise FullVerification('dirty or untracked build input; commit changes or run full verification: ' + ', '.join(relevant))
     before_paths = set(git('ls-tree', '-r', '--name-only', '-z', base).split('\0')) - {''}
@@ -131,6 +137,31 @@ def select(base):
             raise FullVerification('changed source/sidecar/bindings has no wave owner: ' + path)
         selected.update(affected)
     return before, current, selected
+
+
+def validate_includes(source, tracked, visited):
+    """Follow the preprocessor's first existing quoted-include candidate."""
+    source = Path(os.path.abspath(source))
+    if (source != source.resolve() or not source.is_relative_to(ROOT)
+            or str(source.relative_to(ROOT)) not in tracked):
+        raise FullVerification('untracked or external include dependency: ' + str(source))
+    if source in visited:
+        return
+    visited.add(source)
+    for target in re.findall(r'^\s*#\s*include\s+([^\n]+)', source.read_text(), re.M):
+        match = re.fullmatch(r'"([^"]+)"\s*(?://.*)?', target)
+        if not match or PurePosixPath(match[1]).suffix not in HEADERS:
+            raise FullVerification('unsupported include dependency: ' + target)
+        name = Path(match[1])
+        if name.is_absolute():
+            raise FullVerification('external include dependency: ' + target)
+        candidates = [source.parent / name, ROOT / 'include' / name]
+        chosen = next((p for p in candidates if p.exists() or p.is_symlink()), None)
+        if chosen is None:
+            raise FullVerification('missing include dependency: ' + target)
+        # A source-local untracked header must never fall through to a tracked
+        # include/ header with the same name, even if Git normally ignores it.
+        validate_includes(chosen, tracked, visited)
 
 
 def guarded_checker_run(*args, **kwargs):
@@ -185,20 +216,10 @@ def main(argv=None):
         if warnings:
             raise FullVerification('; '.join(warnings))
         tracked = set(git('ls-files', '-z').split('\0'))
+        visited = set()
         for unit in units:
-            if unit['sidecar'] not in selected:
-                continue
-            for target in re.findall(r'^\s*#\s*include\s+([^\n]+)', Path(unit['source']).read_text(), re.M):
-                match = re.fullmatch(r'"([^"]+)"\s*(?://.*)?', target)
-                if not match or PurePosixPath(match[1]).suffix not in HEADERS:
-                    raise FullVerification('unsupported include dependency: ' + target)
-                name = Path(match[1])
-                candidates = [Path(unit['source']).parent / name, ROOT / 'include' / name]
-                if name.is_absolute() or not any(
-                        c.is_file() and c.resolve().is_relative_to(ROOT) and
-                        str(c.resolve().relative_to(ROOT)) in tracked
-                        for c in candidates):
-                    raise FullVerification('untracked or external include dependency: ' + target)
+            if unit['sidecar'] in selected:
+                validate_includes(Path(unit['source']), tracked, visited)
         out.mkdir(parents=True, exist_ok=True)
         # The existing verifier sets this fallback for worktrees without binaries.
         verify.TOOLCHAIN = Path(os.environ.get('DW2_EE_TOOLCHAIN', verify.TOOLCHAIN)).resolve()
