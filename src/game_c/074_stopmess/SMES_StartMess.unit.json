@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 477
+ "score": 210,
+ "blocker": "Explicit frame owner restores separate font-base addition and original body length. Remaining UV/texture cursor registers and initial-state store/constant scheduling; four fresh checks."
 }
