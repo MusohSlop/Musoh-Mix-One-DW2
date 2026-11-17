@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 959,
- "blocker": "raw m2c draft compiled as C (placeholder for a C++ method; symbol is the literal mangled name); needs class layouts"
+ "score": 190,
+ "blocker": "Native shadow DMA writer and matrix calls recovered;816/828bytes, eight attempts. Remaining call-path merging, matrix pointer arithmetic and spilled repeat-counter allocation."
 }

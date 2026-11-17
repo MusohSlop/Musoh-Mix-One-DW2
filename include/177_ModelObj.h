@@ -191,6 +191,7 @@ public:
     CEnvelopePrim *envPrimTable;
     CEnvelopePrim *envelope;
     bool InitEnvelope();
+    unsigned int *AddChunkShadowPacket(unsigned int *, float (*)[4]);
     unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
 };
 
