@@ -3,20 +3,11 @@ typedef struct Animation142 {int enabled,type,x0,y0,x1,y1,half,pad,duration,time
 typedef struct Vertex142 {u64 color,uv;unsigned short x,y;unsigned int z;} Vertex142;
 typedef struct Sprite142 {u64 texture,primitive;Vertex142 vertex[4];} Sprite142;
 extern unsigned int OFontSize[3];
-extern int gScreenX,gScreenY,gResV_div;
+extern volatile int gScreenX,gScreenY,gResV_div;
 extern int Kajyuu(int,int,int,int);
-static __inline__ void SetRect(Sprite142 *p,int x,int y,int w,int h)
-{
- x+=gScreenX;y=gScreenY+y/gResV_div;
- p->vertex[3].z=p->vertex[0].z=p->vertex[1].z=p->vertex[2].z=65535;
- p->vertex[2].x=x<<4;p->vertex[3].x=(x+w)<<4;
- p->vertex[0].x=x<<4;p->vertex[1].x=(x+w)<<4;
- p->vertex[1].y=y<<4;p->vertex[0].y=y<<4;
- p->vertex[3].y=(y+h/gResV_div)<<4;p->vertex[2].y=(y+h/gResV_div)<<4;
-}
 void OptionAnimeCommandTSMove(int frame,Animation142 *a,Sprite142 *p)
 {
- int width=0,height=0,x,y;unsigned int divisor;
+ int width=0,height=0,x,y,bottom;unsigned int divisor;
  if(a->time<=a->duration){
   x=Kajyuu(a->x0,a->duration-a->time,a->x1,a->time);
   y=Kajyuu(a->y0,a->duration-a->time,a->y1,a->time);
@@ -29,10 +20,26 @@ void OptionAnimeCommandTSMove(int frame,Animation142 *a,Sprite142 *p)
    width=Kajyuu(OFontSize[1]/divisor,a->duration-a->time,OFontSize[2]/divisor,a->time);
    height=Kajyuu(OFontSize[1]/divisor,a->duration-a->time,OFontSize[2]/divisor,a->time);break;
   }
-  SetRect(p,x,y,width,height);a->time++;
+  
+ x+=gScreenX;y=gScreenY+y/gResV_div;
+ p->vertex[3].z=65535;p->vertex[0].z=65535;p->vertex[1].z=65535;p->vertex[2].z=65535;
+ p->vertex[2].x=x<<4;p->vertex[3].x=(x+width)<<4;
+ p->vertex[0].x=x<<4;p->vertex[1].x=(x+width)<<4;
+ p->vertex[0].y=y<<4;p->vertex[1].y=y<<4;
+ bottom=y+height/gResV_div;
+ p->vertex[2].y=bottom<<4;p->vertex[3].y=bottom<<4;
+a->time++;
  }else{
   divisor=1;if(a->half)divisor=2;a->enabled=0;x=a->x1;y=a->y1;
   switch(a->type){case 3:width=height=OFontSize[1]/divisor;break;case 4:width=height=OFontSize[2]/divisor;break;}
-  SetRect(p,x,y,width,height);
+  
+ x+=gScreenX;y=gScreenY+y/gResV_div;
+ p->vertex[3].z=65535;p->vertex[0].z=65535;p->vertex[1].z=65535;p->vertex[2].z=65535;
+ p->vertex[2].x=x<<4;p->vertex[3].x=(x+width)<<4;
+ p->vertex[0].x=x<<4;p->vertex[1].x=(x+width)<<4;
+ p->vertex[0].y=y<<4;p->vertex[1].y=y<<4;
+ bottom=y+height/gResV_div;
+ p->vertex[2].y=bottom<<4;p->vertex[3].y=bottom<<4;
+
  }
 }

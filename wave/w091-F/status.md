@@ -52,3 +52,4 @@ Ls5Make: nonmatching 776 -> 558; established volatile screen declarations restor
 SMES_ActOutMess: nonmatching 172 -> 49; reused timer/size scalars and explicit line displacement restore division/lifetime behavior; corrected equal-value store ordering across later timer blocks.
 KPutsVifcodeSort: MATCH, 748 bytes; recovered shared kc layouts and tmpno array fix malformed strides/aliases. Natural selection sort and sprite/animation compaction match on the first typed reconstruction (2 attempts including baseline).
 MMcLoadGame2: nonmatching 271 -> 24; card-local result checks, established save checksum helper, and explicit no-op case returns recover full control flow. Two checksum pointer/boolean setup ties remain.
+OptionAnimeCommandTSMove: nonmatching 268 -> 107; known screen declarations, direct coordinate setup, cached lower edge, and explicit depth stores restore interpolation lifetimes; packet store scheduling remains.
