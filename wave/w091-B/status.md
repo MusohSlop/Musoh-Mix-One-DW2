@@ -212,3 +212,7 @@ anim_move_vertex_main145: baseline plus explicit12B StreamVertex XYZ representat
 ### Continue B: 182 native member boundary
 
 Create101: baseline plus native CTexture::Create(UI80*,bool), preserving body/helper/layout/flags, canonical101. Existing extern-C surrogate therefore not the source of loop-top header reload differences. Two checks; rejected. AddTextureFromDIB777 read-only review of exact CWinDib Read/Write/destructor and manager AddChunk confirms bitmap40B header, palette1024B, pixel pointer+1064 and existing texture/environment layouts; no new supported cause beyond capped getter/union/word-address/TEX0/palette-lifetime phases. Zero DIB checks. No source/shared/exact changes.
+
+### Continue B: bounded init_motion_table permuter phase
+
+init_motion_table11->3. Existing decomp-permuter, pinned990721/991111a/G8,300s timeout,nice19,j1;409 iterations and13 generated compile failures. Native scenario pointer snapshot during setup (maindata+0x3e91, named field verified in042 header) fixes key/table allocation. Clean minimal source rebuild744/744B valid MISMATCH,20 relocations; only three scenario-load/constant register differences remain. Heuristic65 candidate64-bit boolean rejected. No exact claim. Baseline and parser-roundtrip11 confirmed before search; target export verified. Search setup/results private build/continue_b1/perm_initmotion11; no tools/shared/exact edits.
