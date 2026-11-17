@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 81,
- "note": "Reuse the shared 656-byte Army and 80-byte GroupInfo layouts. Check the original side argument before copying it into the render scope, which restores the raw argument range check and the early branch layout. Whole MISMATCH688/688 B with 24 code relocations. The 24-byte jump table and all six of its relocations MATCH. Remaining register allocation and name-call operand scheduling."
+ "note": "Use the shared Army and GroupInfo records, matched replay selection/count/rank fields, and exact font slot ABI. The 256-entry name table follows the original symbol extent. Both passes still read cl0buf after font calls. Whole 688/688 B MISMATCH at score 81 with 24 grounded code relocations. The 24-byte switch table and its six relocations MATCH."
 }

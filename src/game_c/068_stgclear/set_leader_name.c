@@ -1,11 +1,28 @@
 #include "042_maindata.h"
 
-typedef struct {char pad[30752];char font[400];char pad2[9132];int count[2],corps[2][12],handles[2][12],slots[2][12],types[2][12];} StageClear;
+typedef struct { int handles[50], used[50]; } FontSlots;
+typedef float ReplayVector[4] __attribute__((aligned(16)));
+typedef float ReplayMatrix[4][4] __attribute__((aligned(16)));
+
+typedef struct {
+    char pad[0x7820];
+    FontSlots font;
+    char pad2[0x7ab0 - 0x79b0];
+    ReplayMatrix matrix[54];
+    ReplayVector rotation[54], position[54];
+    ReplayMatrix light_matrix[54];
+    float scale[54];
+    int state, x, y, time, has_player;
+    int counts[2];
+    int replay_index[2][12], handles[2][12], indices[2][12], ranks[2][12];
+} StageClear;
 extern StageClear *cl0buf;
-extern char *chara_name[];
+extern const char *chara_name[256];
 extern short cl0_leader_xy[2][2];
-extern void g_clear_font_moji(void*,int),KWindowPutType(int),g_kWindowCol(int,int);
-extern int g_set_font_moji(void*,char*,int,int,int,int,int);
+extern void g_clear_font_moji(FontSlots *, int);
+extern void KWindowPutType(int), g_kWindowCol(int, int);
+extern int g_set_font_moji(FontSlots *, const char *, int, int, int, int, int);
+
 void set_leader_name(int army)
 {
     if ((unsigned)army > 1)
@@ -16,15 +33,15 @@ void set_leader_name(int army)
 
         for (i = 0; i < 12; i++) {
             if (cl0buf->handles[side][i] >= 0) {
-                g_clear_font_moji(cl0buf->font, cl0buf->handles[side][i]);
+                g_clear_font_moji(&cl0buf->font, cl0buf->handles[side][i]);
                 cl0buf->handles[side][i] = -1;
             }
         }
         KWindowPutType(2);
-        for (i = 0; i < cl0buf->count[side]; i++) {
-            slot = cl0buf->slots[side][i];
+        for (i = 0; i < cl0buf->counts[side]; i++) {
+            slot = cl0buf->indices[side][i];
             if (slot >= 0) {
-                switch (cl0buf->types[side][i]) {
+                switch (cl0buf->ranks[side][i]) {
                 case 0:
                     g_kWindowCol(7, 7);
                     goto draw_name;
@@ -38,8 +55,8 @@ void set_leader_name(int army)
                     g_kWindowCol(15, 15);
                 draw_name:
                     cl0buf->handles[side][slot] = g_set_font_moji(
-                        cl0buf->font,
-                        chara_name[group_info[side][maindata.army[side][cl0buf->corps[side][i]].leader].data->name],
+                        &cl0buf->font,
+                        chara_name[group_info[side][maindata.army[side][cl0buf->replay_index[side][i]].leader].data->name],
                         cl0_leader_xy[side][0], cl0_leader_xy[side][1] + slot * 24, 66, 22, 1);
                     break;
                 }
