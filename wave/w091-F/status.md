@@ -45,3 +45,4 @@ KPutsLoopPlConvert: nonmatching 206 -> 141; cached loop id and reuse of accumula
 Parked MMcOpenSub (93) after 8 search iterations; phase-expression, helper, and profile hypotheses did not improve it.
 MMcMkDirSub: nonmatching 145 -> 36; distinct plain-result conditions and renewed card pointer scopes match complete control flow; only saved-register allocation remains.
 set_leader_name: bound its 24-byte switch table at original .rodata+0xc920; owned data MATCH and code MISMATCH (106 -> 92). Eight bounded trials found no source gain.
+OptionSetAnimeCommandFade: nonmatching 115 -> 84; corrected list-clear order and non-strength-reduced loop profile restore entry argument lifetimes; remaining loop allocation differs.
