@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 184,
- "blocker": "scheduling/allocation of the glyph-cell divide and TEX0 constant (statement-order sweep best 178)"
+ "blocker": "scheduling/allocation of the glyph-cell divide and TEX0 constant (statement-order sweep best 178)",
+ "note": "Use the exact void GS packet-builder prototype, native sprite texture descriptor, and signed four-component colors. Generated instructions are unchanged at 184."
 }
