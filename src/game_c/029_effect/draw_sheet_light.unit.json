@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -14,8 +14,8 @@
  "functions": [
   "0x23fc08"
  ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 620,
- "blocker": "draft: original keeps packet/vif pointers live across calls (stack spills, s8..s4 vertex bases); store scheduling"
+ "tier": "exact",
+ "state": "exact",
+ "score": 0,
+ "notes": "Native inline sheetRotTransPers/vertex helpers recover coordinate narrowing and all-four-XYZF-before-alpha/STQ ordering. Packet-before-vif declaration and vif-before-packet initialization reproduce spills/prologue. Five wave091 builds; whole1248B text plus owned data MATCH."
 }
