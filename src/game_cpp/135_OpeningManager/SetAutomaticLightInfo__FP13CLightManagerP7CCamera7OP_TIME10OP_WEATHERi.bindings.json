@@ -1,1 +1,296 @@
-{"sections": {".lit4": {"section": ".lit4", "offset": 6268}}}
+{
+ "section_ranges": {
+  ".lit4": [
+   {
+    "offset": 0,
+    "size": 4,
+    "address": "0x3bb500"
+   },
+   {
+    "offset": 4,
+    "size": 4,
+    "address": "0x3bb508"
+   },
+   {
+    "offset": 8,
+    "size": 4,
+    "address": "0x3bb504"
+   },
+   {
+    "offset": 12,
+    "size": 4,
+    "address": "0x3bb4fc"
+   },
+   {
+    "offset": 16,
+    "size": 4,
+    "address": "0x3bb50c"
+   },
+   {
+    "offset": 20,
+    "size": 4,
+    "address": "0x3bb510"
+   },
+   {
+    "offset": 24,
+    "size": 4,
+    "address": "0x3bb514"
+   },
+   {
+    "offset": 28,
+    "size": 4,
+    "address": "0x3bb520"
+   },
+   {
+    "offset": 32,
+    "size": 4,
+    "address": "0x3bb518"
+   },
+   {
+    "offset": 36,
+    "size": 4,
+    "address": "0x3bb51c"
+   },
+   {
+    "offset": 40,
+    "size": 4,
+    "address": "0x3bb524"
+   },
+   {
+    "offset": 44,
+    "size": 4,
+    "address": "0x3bb530"
+   },
+   {
+    "offset": 48,
+    "size": 4,
+    "address": "0x3bb528"
+   },
+   {
+    "offset": 52,
+    "size": 4,
+    "address": "0x3bb52c"
+   },
+   {
+    "offset": 56,
+    "size": 4,
+    "address": "0x3bb534"
+   },
+   {
+    "offset": 60,
+    "size": 4,
+    "address": "0x3bb538"
+   },
+   {
+    "offset": 64,
+    "size": 4,
+    "address": "0x3bb53c"
+   },
+   {
+    "offset": 68,
+    "size": 4,
+    "address": "0x3bb540"
+   },
+   {
+    "offset": 72,
+    "size": 4,
+    "address": "0x3bb544"
+   },
+   {
+    "offset": 76,
+    "size": 4,
+    "address": "0x3bb548"
+   },
+   {
+    "offset": 80,
+    "size": 4,
+    "address": "0x3bb554"
+   },
+   {
+    "offset": 84,
+    "size": 4,
+    "address": "0x3bb54c"
+   },
+   {
+    "offset": 88,
+    "size": 4,
+    "address": "0x3bb550"
+   },
+   {
+    "offset": 92,
+    "size": 4,
+    "address": "0x3bb558"
+   },
+   {
+    "offset": 96,
+    "size": 4,
+    "address": "0x3bb564"
+   },
+   {
+    "offset": 100,
+    "size": 4,
+    "address": "0x3bb560"
+   },
+   {
+    "offset": 104,
+    "size": 4,
+    "address": "0x3bb55c"
+   },
+   {
+    "offset": 108,
+    "size": 4,
+    "address": "0x3bb568"
+   },
+   {
+    "offset": 112,
+    "size": 4,
+    "address": "0x3bb56c"
+   },
+   {
+    "offset": 116,
+    "size": 4,
+    "address": "0x3bb570"
+   },
+   {
+    "offset": 120,
+    "size": 4,
+    "address": "0x3bb574"
+   },
+   {
+    "offset": 124,
+    "size": 4,
+    "address": "0x3bb578"
+   },
+   {
+    "offset": 128,
+    "size": 4,
+    "address": "0x3bb57c"
+   },
+   {
+    "offset": 132,
+    "size": 4,
+    "address": "0x3bb580"
+   },
+   {
+    "offset": 136,
+    "size": 4,
+    "address": "0x3bb584"
+   },
+   {
+    "offset": 140,
+    "size": 4,
+    "address": "0x3bb588"
+   },
+   {
+    "offset": 144,
+    "size": 4,
+    "address": "0x3bb58c"
+   },
+   {
+    "offset": 148,
+    "size": 4,
+    "address": "0x3bb590"
+   },
+   {
+    "offset": 152,
+    "size": 4,
+    "address": "0x3bb594"
+   },
+   {
+    "offset": 156,
+    "size": 4,
+    "address": "0x3bb598"
+   },
+   {
+    "offset": 160,
+    "size": 4,
+    "address": "0x3bb59c"
+   },
+   {
+    "offset": 164,
+    "size": 4,
+    "address": "0x3bb5a0"
+   },
+   {
+    "offset": 168,
+    "size": 4,
+    "address": "0x3bb5a8"
+   },
+   {
+    "offset": 172,
+    "size": 4,
+    "address": "0x3bb5a4"
+   },
+   {
+    "offset": 176,
+    "size": 4,
+    "address": "0x3bb5ac"
+   },
+   {
+    "offset": 180,
+    "size": 4,
+    "address": "0x3bb5b0"
+   },
+   {
+    "offset": 184,
+    "size": 4,
+    "address": "0x3bb5b4"
+   },
+   {
+    "offset": 188,
+    "size": 4,
+    "address": "0x3bb5b8"
+   },
+   {
+    "offset": 192,
+    "size": 4,
+    "address": "0x3bb5bc"
+   },
+   {
+    "offset": 196,
+    "size": 4,
+    "address": "0x3bb5c0"
+   },
+   {
+    "offset": 200,
+    "size": 4,
+    "address": "0x3bb5c4"
+   },
+   {
+    "offset": 204,
+    "size": 4,
+    "address": "0x3bb5c8"
+   },
+   {
+    "offset": 208,
+    "size": 4,
+    "address": "0x3bb5cc"
+   },
+   {
+    "offset": 212,
+    "size": 4,
+    "address": "0x3bb5d0"
+   },
+   {
+    "offset": 216,
+    "size": 4,
+    "address": "0x3bb5d4"
+   },
+   {
+    "offset": 220,
+    "size": 4,
+    "address": "0x3bb5d8"
+   },
+   {
+    "offset": 224,
+    "size": 4,
+    "address": "0x3bb5dc"
+   },
+   {
+    "offset": 228,
+    "size": 4,
+    "address": "0x3bb5e0"
+   }
+  ]
+ }
+}

@@ -20,6 +20,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 297,
- "blocker": "(-fno-strict-aliasing like the TU's exact unit) remaining: orig re-multiplies ctx*112 (112 held in s6) after the mip block; loop giv layout"
+ "score": 213,
+ "blocker": "Native CTexture member and SDK GS TEX0/BITBLTBUF bitfields reduce 297 to 213; 1064/1088 bytes. Eight scoped attempts. Remaining context*112 reuse across GetTexInfo versus original recomputation, loop induction/pointer layout and register allocation. Noalias profile preserved; whole check.py valid MISMATCH."
 }

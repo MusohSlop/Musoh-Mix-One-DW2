@@ -19,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1558,
- "blocker": "draft from legacy slot_D524.cpp; .lit4 binding added; store order of inlined Set() and literal order differ"
+ "score": 1118,
+ "blocker": "Native aligned vectors, light layout and float-parameter camera fog helper;2076/2124bytes. Eight attempts. Remaining preset store/literal-load scheduling, local allocation and branch layout. Whole checker valid MISMATCH; all232 scalar-literal bytes MATCH.",
+ "note": "Independent scalar .lit4 words use complete section_ranges grounded in the corresponding stage/weather branch and original scalar load. Each pool word has one mapping for every use; no indexed/aggregate block is split. All object/original load addresses are recorded in status/autolight_literals091_A.json. Baseline1558 was INVALID because its contiguous .lit4 binding assumed the wrong order."
 }
