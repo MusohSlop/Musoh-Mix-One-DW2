@@ -16,6 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 87,
- "blocker": "Correct u64 palette return/masks and initialized is8; exact next-address helper logic reduces 274\u219287. Eight trials: inline/flattened 87, seven-argument call 67 (scratch only; unused a6 evidence insufficient), no-gcse 83, widened loop counters156, 991111-01 135. Remaining allocation, branch shape and first width-loop alignment. Fresh check MISMATCH, 488/496 B; owned rodata differs with code offsets."
+ "score": 71,
+ "blocker": "488/496 bytes. The texture-buffer base and first exponent-loop guard still schedule differently. Palette flag, address and pointer allocation still differ. The 236-byte jump table has different case offsets.",
+ "typed_tim_commands": "The caller uses the native TIM CLUT and image records. Decode the two dimensions ahead of the PSM as in the original. The PSM extraction, signed widening and switch index use their original registers. Score 87 to 71, whole MISMATCH with four resolved relocations and 236 owned bytes MISMATCH.",
+ "prior_trials": "Inline and flattened next-address helper forms stayed at 87. No-gcse scored 83, widened counters 156, 991111-01 scored 135. The extra argument scored 67 but lacks callee evidence."
 }

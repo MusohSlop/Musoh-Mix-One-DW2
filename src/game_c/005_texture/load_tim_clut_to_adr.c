@@ -1,11 +1,14 @@
 typedef unsigned long long u64;
 typedef unsigned int u32;
-extern u64 LoadPixelToAdr(u32 *data, int type, u64 address);
-extern u64 LoadClut0ToAdr(void *data, int is8, short index, u64 address, long long mode, u64 *next);
+typedef struct { u32 size; unsigned short x, y; short width, height; } TimImage;
+typedef struct { u32 size; unsigned short x, y, width; short height; } TimClutBlock;
+
+extern u64 LoadPixelToAdr(TimImage *data, int type, u64 address);
+extern u64 LoadClut0ToAdr(TimClutBlock *data, u32 is8, short index, u64 address, long long mode, u64 *next);
 
 u64 load_tim_clut_to_adr(u32 *data, u64 address, u64 *next)
 {
-    u32 *palette = 0;
+    TimClutBlock *palette = 0;
     int is8 = 0;
     u32 type;
     int has_palette;
@@ -14,15 +17,14 @@ u64 load_tim_clut_to_adr(u32 *data, u64 address, u64 *next)
     type = *data++;
     has_palette = type & 8;
     if (has_palette) {
-        u32 length = *data;
-        palette = data;
-        data += length / 4;
+        palette = (TimClutBlock *)data;
+        data += palette->size / sizeof(*data);
     }
-    tex = LoadPixelToAdr(data, type, address);
+    tex = LoadPixelToAdr((TimImage *)data, type, address);
     {
-        u64 format_bits = tex >> 20;
-        int tw = (tex >> 26) & 15, th = (tex >> 30) & 15;
-        int format = format_bits & 63;
+        int tw = (tex >> 26) & 15;
+        int th = (tex >> 30) & 15;
+        int format = (tex >> 20) & 63;
         u64 base = (tex & 0x3fff) << 6;
         unsigned short width = 1, height;
         u64 size;
