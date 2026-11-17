@@ -19,8 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 683,
- "blocker": "Allocation count copies and w/h/data/stream register roles; original spills rows and independently advances repeated vertex counts. Allocation-size and qword-advance helpers reduce 719 to 683; still 52 bytes short.",
+ "score": 652,
+ "blocker": "Still 52 bytes short. Allocation-count copies, stack argument reloads, and the packet loop register allocation differ.",
  "attempts_2026_11_17": [
   "baseline 719",
   "independent w*h initializers 719",
@@ -31,5 +31,6 @@
   "helper plus no-rerun-loop-opt 811",
   "helper plus typed qword cursor advance 683 retained; eight-attempt cap"
  ],
- "continue_e_phase": "Four checks: baseline683; native Qword pointer cursor713 rejected; unsigned vertex count consistent with read-only shared type683 neutral; final chunk cursor advance helper687 rejected. Original count copies/spills and stream register roles remain. No source change."
+ "continue_e_phase": "Four checks: baseline683; native Qword pointer cursor713 rejected; unsigned vertex count consistent with read-only shared type683 neutral; final chunk cursor advance helper687 rejected. Original count copies/spills and stream register roles remain. No source change.",
+ "wave118": "Separate typed top and bottom UV cursors recover both original 32-byte advances and bottom-before-top U stores. Score 683 to 652. Whole 1368/1420-byte MISMATCH, two resolved relocations, no owned data."
 }

@@ -132,7 +132,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     SClothChunk *c = d->m_chunks;
     unsigned int *pkt = (unsigned int *)(p + rows * 16);
     for (row = 0; row < rows; row++) {
-        float *uv;
+        CVector *top, *bottom;
         unsigned int *col4;
         int *idx;
         c->qwc = qwc;
@@ -149,18 +149,23 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
         pkt[4] = (w * 2) | 0x8000;
         pkt[6] = 0x412;
         pkt[7] = 0;
-        uv = (float *)(pkt + 8);
+        // The strip interleaves vertices from the top and bottom rows.
+        top = (CVector *)(pkt + 8);
+        bottom = top + 1;
         for (col = 0; col < w; col++) {
-            uv[1] = ((float)row) / ((float)rows);
-            uv[2] = 0.0f;
-            uv[3] = 0.0f;
-            uv[5] = ((float)(row + 1)) / ((float)rows);
-            uv[4] = uv[0] = ((float)col) / ((float)(w - 1));
-            uv[6] = 0.0f;
-            uv[7] = 0.0f;
-            uv += 8;
+            top->y = ((float)row) / ((float)rows);
+            top->z = 0.0f;
+            top->w = 0.0f;
+            bottom->y = ((float)(row + 1)) / ((float)rows);
+            float u = (float)col / (float)(w - 1);
+            bottom->x = u;
+            top->x = u;
+            bottom->z = 0.0f;
+            bottom->w = 0.0f;
+            top += 2;
+            bottom += 2;
         }
-        col4 = (unsigned int *)uv;
+        col4 = (unsigned int *)top;
         for (col = 0; col < w * 2; col++) {
             col4[0] = 128;
             col4[1] = 128;
