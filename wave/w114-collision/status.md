@@ -9,3 +9,5 @@ CollisionDetectFobjCamera stays at score 61. The original sample integer at .sda
 Draw_vertex_anim_object_one matches 504 bytes with five grounded relocations. The full exact init_draw_env body, inlined as in draw_general_object_one, separates the matrix input and packet result lifetimes. It preserves the original matrix acquisition after MulMatrix and the reserve-result move in the init_env_packet delay slot. StageMatrix pointer, native reserve return and alpha field type views were code-neutral. A prebound matrix pointer still scored 4.
 
 Init_converge_vu1_part retains score 7 at 356/356 bytes. The exact 20-slot table extent from init_converge_id and native quad-member or scoped origin-pointer views leave its table and origin register assignment unchanged. The original 4-byte literal matches.
+
+Draw_event_flag improves 86 to 32 using the complete environment setup helper and the direct native model flags argument. The cached-flags helper reaches 76 and halfword object flags alone remain 86. Register assignment remains incomplete, but branch and delay-slot layout now agree. The tracked-source pinned check is a valid 692/692-byte mismatch with nine relocations.

@@ -1,6 +1,28 @@
 #include "ee_macros.h"
 #include "020_stage.h"
 
+static __inline__ void *InitializeEnvironment(void *pk, StageMatrix matrix, void *light, unsigned int flags)
+{
+    int lights = (flags & 0x10) >> 4;
+    int type = (flags & 0xf80) >> 7;
+    int mode;
+    void *env;
+    lights++;
+    mode = 0;
+
+    if (flags & 0x2000) {
+        mode = 2;
+        lights = 0;
+    } else if (light) {
+        set_stage_effect_light_for_stage(light, type);
+    }
+    if (flags & 2)
+        mode++;
+    env = sceVif1PkReserve(pk, 76);
+    init_env_packet(env, matrix, mode, lights);
+    return env;
+}
+
 void draw_event_flag(void *packet, StageMatrix matrix)
 {
     StageMatrix local;
@@ -9,8 +31,8 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     StageRefList *list;
     StageRefEntry *entry;
     float *env;
-    unsigned int mflags, flags, *ref, size;
-    int mode, lights, i, j, n, total;
+    unsigned int flags, *ref, size;
+    int i, j, n, total;
     unsigned int size2;
 
     if (!pEvent_flags)
@@ -18,19 +40,8 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     object = pEvent_flags;
     object->flags |= 0x8000;
     model = object->model;
-    mflags = model->flags | 0x2001;
     list = Stg_free_objp->list[model->object];
-    mode = 0;
-    lights = (mflags & 0x10) >> 4;
-    lights++;
-    if (mflags & 0x2000) {
-        mode = 2;
-        lights = 0;
-    }
-    if (mflags & 2)
-        mode++;
-    env = sceVif1PkReserve(packet, 76);
-    init_env_packet(env, matrix, mode, lights);
+    env = InitializeEnvironment(packet, matrix, 0, model->flags | 0x2001);
     entry = list->entry;
     total = list->count;
     for (i = 0; i < total; i++, entry++) {

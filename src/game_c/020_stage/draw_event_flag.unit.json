@@ -1,22 +1,23 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x2281e8"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 86,
-  "blocker": "s-register order: object s5 / list s1 / mode s2 / i,entry s3,s4 (ours s3/s2/s1/s4,s5); second flags pseudo v1 vs a0 (beq vs beql)",
-  "note": " | nov17/E (8 iterations): lights-before-mode, explicit list slot pointer, DrawModelList inline scopes with either argument order, shared final counter and no-strict-aliasing score 86-100; baseline86 retained."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2281e8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 32,
+ "blocker": "The packet/control-flow sequence matches. Object, list, mode and outer-loop cursor registers still rotate, with one difference in the mode-zero move position.",
+ "note": " | nov17/E (8 iterations): lights-before-mode, explicit list slot pointer, DrawModelList inline scopes with either argument order, shared final counter and no-strict-aliasing score 86-100; baseline86 retained.",
+ "wave114": "Full exact init_draw_env helper with direct model flags branch argument improves 86 to 32. The cached flags helper scores 76 and native halfword flags alone 86. Valid 692/692-byte MISMATCH with nine grounded relocations and no owned data."
 }
