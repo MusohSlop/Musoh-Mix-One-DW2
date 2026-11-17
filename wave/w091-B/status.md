@@ -226,3 +226,7 @@ Read-only:003/019/022/025/028/033/042/044/046/182 remaining metadata and earlier
 ### Continue B: bounded revise_angle permutation
 
 No earlier same-draft search found. Existing permuter300s,nice19,j1 with fixed991111-01 compiler/assembler,-fno-gcse; shared VU code protected. Baseline and parser-roundtrip canonical6,356/360B,32B .lit4 MATCH8 relocations. Expression-temporary generation disabled after confirming implementation can emit volatile; type/ABI/mask/padding/fake-expression/literal mutations disabled. No improved candidate saved; retained current-main source unchanged. Search ended by normal timeout124; private setup/results build/continue_b1/perm_revise6.
+
+### Continue B: bounded set_rambuPIKA permutation
+
+No earlier same-draft search found. Existing permuter300s,nice19,j1 fixed990721/991111a/G8;566 iterations,36 rejected generated compiles,normal timeout124,no saved improvement. Canonical and parser-roundtrip7,228/232B,20B literals+16B initializer MATCH9 relocs. Original HI union,header/VU code and compiler profile fixed; expression-temporary/type/ABI/padding/mask/literal/fake-use generators disabled. Retained current-main source unchanged. Private setup/results build/continue_b1/perm_rambu7.
