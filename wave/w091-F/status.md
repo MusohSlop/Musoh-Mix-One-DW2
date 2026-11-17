@@ -34,3 +34,4 @@ Next-pass Bri_draw: MATCH, 704 bytes; typed 256-byte frame view closes third pac
 Next pass: ExtFade remains 2 after 8 fresh hypotheses; set_leader_index remains 10 after 6 fresh counter/guard hypotheses, parked without more concrete leads.
 MKNJ_InitTex: nonmatching 434 -> 143; corrected arrays, 7-byte unit records, name pointer strides, and signed integer glyph cursor; invalid GP relocations removed.
 CalcMcSize: nonmatching 97 -> 93; equality-helper result initialization order restores loop-entry scheduling; outer-loop register pressure remains.
+g_init_briefing_stagename_back: nonmatching 585 -> 31; scalar coordinate calculation before vector stores restores parallel divisions; halfword coordinate capture and packet increment fix packet allocation/stores.
