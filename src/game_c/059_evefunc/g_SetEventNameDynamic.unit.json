@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 16,
  "blocker": "sched: strstr \\n literal lui/addiu placement and the plcon_on sw / memcpy a1 tie (same tie as g_SetEventName); v0/v1 for the offset address",
- "note": "Wave 116 reads the original variable-length offset table through its header and corrects the KPuts string parameter. This removes the out-of-bounds indexing through the former 196-entry fixed view. Score stays 16 at 272/272 bytes and the owned two-byte string matches."
+ "note": "Wave 116 reads the original variable-length offset table through its header and corrects the KPuts string parameter. This removes the out-of-bounds indexing through the former 196-entry fixed view. Score stays 16 at 272/272 bytes and the owned two-byte string matches. The original reads the offset behind the four-byte file header, starting at entry 296 with an eight-offset stage stride. Keep the source read-only through the name lookup, newline search and copy into the stack buffer. Relocated code is unchanged."
 }

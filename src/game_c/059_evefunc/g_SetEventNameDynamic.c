@@ -7,28 +7,31 @@ void KWindowPos(int x, int y);
 void *memcpy(void *, const void *, unsigned int);
 char *strstr(const char *, const char *);
 
+enum {
+    DYNAMIC_NAME_BASE = 296,
+    NAME_OFFSETS_PER_STAGE = 8
+};
+
 struct EventNameOffsetTable {
     int count;
     int offsets[0];
 };
 
-static __inline__ int event_name_offset(const struct EventNameFile *file, int no)
+static __inline__ int event_name_offset(const struct EventNameOffsetTable *file, int slot)
 {
-    /* Dynamic offsets follow the fixed index groups in the same file. */
-    const struct EventNameOffsetTable *names = (const struct EventNameOffsetTable *)file;
-    return names->offsets[_sMotEveData.name_stage * 8 + no];
+    return file->offsets[_sMotEveData.name_stage * NAME_OFFSETS_PER_STAGE + slot];
 }
 
 void g_SetEventNameDynamic(int fade, int unused, int index)
 {
     char buffer[288];
-    char *text;
+    const char *text;
 
     if (_sMotEveData.plcon_on[1]) {
         KPutsPlconClear(_sMotEveData.plcon_id[1]);
     }
-    text = (char *)_sMotEveData.name_file;
-    text += event_name_offset((struct EventNameFile *)text, index + 296);
+    text = (const char *)_sMotEveData.name_file;
+    text += event_name_offset((const struct EventNameOffsetTable *)text, index + DYNAMIC_NAME_BASE);
     index = strstr(text, "\n") - text + 1;
     if (index >= 3) {
         _sMotEveData.plcon_on[1] = 1;
