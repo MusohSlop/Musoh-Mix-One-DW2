@@ -1,21 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/062_evefctt/g_SetEffectPaperSoldier.bindings.json",
- "functions": [
-  "0x2b1a08"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 3,
- "blocker": "w6/big5g: side = rand() % 2 expands its quotient into side (s1); the original's fresh quotient (v1) comes from side = rand(); side %= 2, which matches the mod but adds one insn to the j loop (129 > 128 = loop.c threshold*savings*lifetime), so the 1.0f invariant is no longer hoisted first; a source with one insn less in the j loop is needed"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/062_evefctt/g_SetEffectPaperSoldier.bindings.json",
+  "functions": [
+    "0x2b1a08"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "resume091-root: whole760B MATCH with all owned literals. Targeted loop.c phase four compiles inclbaseline: split rand/remainder gives correct quotient lifetime but129-insn jloop exceeds invariant1.0 threshold128. Move existing k=0 assignment between two homogeneous-coordinate stores, preserving constant165 computation in innerloop; 1.0 lifetime increases naturally and both hoisting and quotient allocation match. Earlycontinue11 and explicit column41 rejected. No flags, padding, fixed registers or fake arithmetic."
 }
