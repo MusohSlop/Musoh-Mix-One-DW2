@@ -17,10 +17,11 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 46,
- "blocker": "508/512 bytes. Address/PSM register allocation and the final TEX0 PSM shift/OR still differ. The 20-byte jump table matches.",
+ "score": 16,
+ "blocker": "512/512 bytes. Sixteen register operands still differ in the PSM/address allocation and width exponent input. The owned 20-byte jump table matches.",
  "note": "Fresh seven-check phase including final:262 baseline; full get_buff_w ABI270 rejected; void returns262; SDK shorts262; native exact LoadTim2Img sibling shape95 retained; sibling void SDK declaration95 neutral rejected in favor of actual int SDK returns; final95. No extra caller parameter inferred.",
  "texture120": "Read the two signed image axes in their native record order and narrow transfer blocks and format at descriptor packing. Whole MISMATCH496/512 B; owned20 B jump table MATCH. Width/height input and exponent-loop allocation remain.",
  "native_transfer_width": "Use the native unsigned halfword transfer count and prepare the TEX0 inputs in original exponent-loop order. The original logical width shift and several height-loop instructions align. Score 94 to 81, whole MISMATCH with 11 resolved relocations and 20 owned bytes MATCH.",
- "native_adjusted_axes": "Use two independent halfword destinations for get_buff_w. Retain the full-width block count and narrow it independently into the GS call and TEX0 stride field. Compose the original address/color, width/format and height/stride fields separately. The original pre-upload stack access and adjusted-axis placement align. Score 81 to 46 with 11 resolved relocations and the 20-byte owned jump table matching."
+ "native_adjusted_axes": "Use two independent halfword destinations for get_buff_w. Retain the full-width block count and narrow it independently into the GS call and TEX0 stride field. Compose the original address/color, width/format and height/stride fields separately. The original pre-upload stack access and adjusted-axis placement align. Score 81 to 46 with 11 resolved relocations and the 20-byte owned jump table matching.",
+ "native_transfer_and_tex0_psm": "Eight pinned builds. Store the transfer stride in its native halfword, recovering the logical block-width shift at +0xd4 and the independent TEX0 stride at +0x16c. Carry the PSM in the high halfword at +0x128 and shift it into TEX0 beside TW at +0x1a8/+0x1b8, as in LoadPixel. Score 46 to 16 with identical instruction opcodes and extent. Direct relocated checker MISMATCH with 11 resolved relocations and all owned jump-table bytes matching."
 }
