@@ -78,7 +78,16 @@ int check_uchiai(UInfo *a, UInfo *b)
     atk = mb->attack;
     if (!(atk->flags & 2))
         goto done;
-    d = normalize_angle(ma->dir + mb->dir);
+    {
+        float angle = ma->dir + mb->dir;
+        if (angle > 3.1415927f)
+            d = angle - 6.2831855f;
+        else {
+            d = angle;
+            if (d <= -3.1415927f)
+                d += 6.2831855f;
+        }
+    }
     dist = ee_vu0_dist3d(&ma->position, &mb->position);
     if (!(dist < 340.0f))
         goto done;
