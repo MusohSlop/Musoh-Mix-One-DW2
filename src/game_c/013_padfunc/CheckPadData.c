@@ -1,7 +1,12 @@
 /* Draft imported from legacy dw2-worktrees/slot-D/src/slot_D468.c (wave 2, n5c). */
 struct Input463 {unsigned char error,mode;unsigned short buttons;unsigned char analog[4],pressure[12],pad[12];};
-struct Work463 {unsigned char work[0x130];struct Input463 samples[4];};
-struct Output463 {unsigned short held,pressed,repeated;unsigned char analogHeld,analogPressed,analogRepeated,analog[8],extra[4],pressure[12];};
+struct Work463 {
+    unsigned int padArea[64];
+    unsigned char digitalCount[16], digitalRepeat[16];
+    unsigned char analogCount[8], analogRepeat[8];
+    struct Input463 samples[3], latest;
+};
+struct Output463 {unsigned short held,pressed,repeated;unsigned char analogHeld,analogPressed,analogRepeated,analog[8],sticks[4],pressure[12];};
 extern struct Output463 g_aPadData[2];
 extern struct Work463 g_aPadWorkData[2];
 extern int g_bSoftReset,g_n32VSyncPadCounter;
@@ -14,8 +19,12 @@ void CheckPadData(void)
   int k;unsigned char *p,*pressure;
   out->held=0;out->pressed=0;out->repeated=0;out->analogHeld=0;out->analogPressed=0;out->analogRepeated=0;
   p=out->analog+7;for(k=7;k>=0;k--,p--)*p=0;
-  pressure=out->pressure;p=out->extra+3;
-  for(k=3;k>=0;k--,p--)*p=127;
+  pressure=out->pressure;
+  {
+   unsigned char neutral = 127;
+   p = out->sticks + 3;
+   for(k=3;k>=0;k--,p--)*p=neutral;
+  }
   pressure+=11;for(k=11;k>=0;k--,pressure--)*pressure=0;
  }
  count=(g_n32VSyncPadCounter+1)%2;g_bSoftReset=0;
