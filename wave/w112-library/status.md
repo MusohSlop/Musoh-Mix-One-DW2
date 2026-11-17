@@ -6,3 +6,9 @@
 - `sceSifCheckStatRpc` stays at score 24 (44/60 B). Seven isolated canonical comparisons covered the pinned profile, July and November frontends, 001003 assembler, size optimization and the public PS2SDK client-record view under two profiles. All reproduced the same score and size. The original tests the allocation bit with a branch to distinct return sites, whereas all tested profiles simplify the equivalent C to the bit itself. The public API produces the same branch simplification from the nested client header. No new access qualifiers or compiler settings were retained.
 
 Sources, ownership, and match totals were unchanged. Archival references are the Sourceware newlib release tarballs, the corresponding public EE GCC tags and the PS2SDK EE SIF RPC implementation.
+
+## Checkpoint 113 follow-up
+
+- The HalfOffset pair still has the same documented scheduler tie. Prior type, branch, compiler and order probes covered each available cause. No additional compilation was necessary.
+- `_getAllRefs` reaches exact match with the scoped predicted/actual picture type values after the reference pointer setup. An initial wider-scope prediction value reproduced the loads in v1 and v0 but placed its constant in a2 too early. Five narrower positions recovered the original a0 constant and full field-selector block. The canonical retained form is 1,640/1,640 B, 54 grounded relocations and 94 B matching owned rodata. Adding const to both snapshots restored the old mismatch, so the ordinary local spelling is retained.
+- `_updateRefImage` stays at score 106 (724/716 B) after eight checks including baseline. A named B type, a scoped field P type, a distinct field snapshot, a final metadata snapshot, per-case metadata snapshots and a shared field tail all reproduce score 106. A function-scope named P type worsened to 119. The same-source sibling's scoped constant technique does not move the PRE reloads out of the earlier branches in this unit. No source change.
