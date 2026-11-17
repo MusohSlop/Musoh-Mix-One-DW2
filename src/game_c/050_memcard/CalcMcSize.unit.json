@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 93,
- "note": "string equality helper initializes its result before counter, restoring loop-entry scheduling; saved-register/outer-loop pressure remains after 8 search iterations"
+ "note": "string equality helper initializes its result before counter, restoring loop-entry scheduling; saved-register/outer-loop pressure remains after 8 search iterations",
+ "native_directory_layout": "The original name table begins with . and .., then the icon descriptor, icon, and save image. The exact Mc2GetDir requests five directory entries. The original size scan reads signed names at +32 and byte sizes at +16 of 64-byte entries. It preserves the signed result threshold, reclaims four clusters for an existing directory, and rounds file sizes to 1024-byte clusters. The generated instructions are identical to the prior candidate at 588/604 bytes with 18 relocations."
 }

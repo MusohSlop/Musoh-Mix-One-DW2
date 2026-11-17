@@ -1,5 +1,12 @@
 #include "050_memcard.h"
 
+enum {
+    FIRST_SAVE_FILE = 2,
+    DIRECTORY_ENTRIES = 5,
+    DIRECTORY_OVERHEAD = 4,
+    CLUSTER_BYTES = 1024
+};
+
 static __inline__ int SameName(const char *a, const char *b)
 {
     int same = 1;
@@ -21,10 +28,10 @@ int CalcMcSize(void)
 {
     unsigned int i, j;
     int free;
-    for (i = 2; i < 5; i++) {
+    for (i = FIRST_SAVE_FILE; i < DIRECTORY_ENTRIES; i++) {
         Mc2Data.first[i] = 0;
         Mc2Data.second[i] = 0;
-        for (j = 0; j < (PlainResult() < 6 ? PlainResult() : 5); j++) {
+        for (j = 0; j < (PlainResult() < DIRECTORY_ENTRIES + 1 ? PlainResult() : DIRECTORY_ENTRIES); j++) {
             if (SameName(mc_file[j].name, fchkname[i])) {
                 Mc2Data.first[i] = 1;
                 Mc2Data.second[i] = mc_file[j].size;
@@ -33,9 +40,9 @@ int CalcMcSize(void)
         }
     }
     free = Mc2Data.free;
-    if (Mc2Data.add_directory) free += 4;
-    for (i = 2; i < 5; i++) {
-        if (Mc2Data.first[i]) free += (Mc2Data.second[i] + 1023) / 1024;
+    if (Mc2Data.add_directory) free += DIRECTORY_OVERHEAD;
+    for (i = FIRST_SAVE_FILE; i < DIRECTORY_ENTRIES; i++) {
+        if (Mc2Data.first[i]) free += (Mc2Data.second[i] + CLUSTER_BYTES - 1) / CLUSTER_BYTES;
     }
     Mc2Data.free_true = free;
     return free;
