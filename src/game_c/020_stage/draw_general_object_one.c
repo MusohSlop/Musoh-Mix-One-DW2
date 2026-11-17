@@ -16,18 +16,9 @@ typedef struct StageShadowBox {
 extern int Boxpot_cnt;
 extern StageShadowBox Object_shadow[32];
 
-void draw_general_object_one(void *packet, StageModel *model, int mode)
+static inline void BeginAlpha(void *packet)
 {
-    StageRefList *list = Stg_free_objp->list[model->object];
-    StagePkQuad *p, *test = 0;
-    StageRefEntry *entry;
-    unsigned int flags, *ref, size, alpha_test;
-    int env_mode, lights, i, j, n, count;
-    float *env;
-    float base;
-
-    if (mode == 1 && model->alpha > 90) {
-        p = sceVif1PkReserve(packet, 28);
+        StagePkQuad *p = sceVif1PkReserve(packet, 28);
         p->l[0] = 0; p->l[1] = 0; p->w[0] = 0x10000006; p++;
         p->l[0] = 0; p->l[1] = 0; p->w[3] = 0x6c048000; p++;
         p->l[0] = 0x1000000000008003ULL; p->l[1] = 14; p++;
@@ -35,9 +26,12 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
         p->l[0] = 0x5000f; p->l[1] = 72; p++;
         p->l[0] = 0; p->l[1] = 69; p++;
         p->l[0] = 0; p->l[1] = 0; p->w[0] = 0x14000408;
-    }
-    if (model->flags & 0x8000) {
-        p = sceVif1PkReserve(packet, 24);
+}
+
+static inline StagePkQuad *BeginTest(void *packet)
+{
+        StagePkQuad *test;
+        StagePkQuad *p = sceVif1PkReserve(packet, 24);
         p->l[0] = 0; p->l[1] = 0; p->w[0] = 0x10000005; p++;
         p->l[0] = 0; p->l[1] = 0; p->w[3] = 0x6c038000; p++;
         p->l[0] = 0x1000000000008002ULL; p->l[1] = 14; p++;
@@ -45,10 +39,29 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
         p->l[0] = 0; p->l[1] = 67; p++;
         p->l[0] = 0; p->l[1] = 61; p++;
         p->l[0] = 0; p->l[1] = 0; p->w[0] = 0x14000408;
+        return test;
+}
+
+void draw_general_object_one(void *packet, StageModel *model, int mode)
+{
+    StageRefList *list = Stg_free_objp->list[model->object];
+    StagePkQuad *test = 0;
+    StageRefEntry *entry;
+    unsigned int flags, *ref, size, alpha_test;
+    int env_mode, lights, i, j, n, count;
+    float *env;
+    float base;
+
+    if (mode == 1 && model->alpha > 90) {
+        BeginAlpha(packet);
+    }
+    if (model->flags & 0x8000) {
+        test = BeginTest(packet);
     }
     flags = model->flags;
+    lights = (flags & 0x10) >> 4;
+    lights++;
     env_mode = 0;
-    lights = ((flags & 0x10) >> 4) + 1;
     if (flags & 0x2000) {
         env_mode = 2;
         lights = 0;

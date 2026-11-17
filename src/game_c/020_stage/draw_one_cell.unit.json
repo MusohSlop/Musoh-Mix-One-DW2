@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x226fe8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 269,
- "blocker": "loop structure fixed (uv[4][2] with i*2 / i*2+1 index keeps i; break-in-middle form); remaining: pointer regalloc (xyz/top/uv/rgb) and tail zero-quad register reuse, size 984 vs 988"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x226fe8"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 112,
+  "blocker": "loop structure fixed (uv[4][2] with i*2 / i*2+1 index keeps i; break-in-middle form); remaining: pointer regalloc (xyz/top/uv/rgb) and tail zero-quad register reuse, size 984 vs 988",
+  "note": " | nov17/E (8 attempts):269->112. Initialize texture base then index it, and advance packet q by25/13 words as each command is emitted; all code through+0x1a4 now exact. Remaining block-count load scheduling, vertex field copy scheduling, and final packet zero allocation. no-strict-aliasing125, explicit u128 zero112, cached blocks143; best pointer-walking source retained."
 }
