@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 20,
- "blocker": "scheduling: epilogue gbCrtBCol_* stores keep source order interleaved with ld s*; needs gbCrtBCol volatile (not accepted)",
- "note": "wave5/g2b: gClearColor+gbCrtOnFlag volatile (route A2, header) -> still 20; all 48 store-order permutations tried (set_main_graph best 2), inline/macro SetCrtOnOff, profile matrix: no gain"
+ "score": 13,
+ "blocker": "Remaining epilogue scheduling: CRT enable/color stores are ordered differently around saved-register restores. The wait_vsync return-type mismatch is corrected; old store-order/profile trials are not reopened.",
+ "note": "wave5/g2b: gClearColor+gbCrtOnFlag volatile (route A2, header) -> still 20; all 48 store-order permutations tried (set_main_graph best 2), inline/macro SetCrtOnOff, profile matrix: no gain | wave091 A: one grounded prototype check changes local wait_vsync from void to int, matching exact legacy slot_A135 return of the active packet index;20 ->13 at396B. Whole check valid MISMATCH; all52 owned bytes MATCH. No other body/header changes."
 }
