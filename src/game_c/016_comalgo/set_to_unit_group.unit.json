@@ -16,7 +16,17 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 1279,
+ "score": 1254,
  "note": "wave6/big5: first draft from m2c.",
- "blocker": "draft: store order in the per-unit initialisation, follower-loop register allocation"
+ "blocker": "Leader/unit pointer aliasing, interleaved initialization stores and follower-loop allocation remain; separate wrap result, cached heading across VU matrix rotation and positive placement branch reduce 1279 to 1254.",
+ "attempts_2026_11_17": [
+  "baseline 1279",
+  "shared leader/follower cursor 1318",
+  "no-strict-aliasing 1379",
+  "separate angle-wrap result 1272",
+  "shared ClampRange helper 1288",
+  "leader pointer initialized after locus call 1272 unchanged",
+  "cache leader heading across VU rotation 1265",
+  "positive placement branch 1254 retained; eight-attempt cap"
+ ]
 }
