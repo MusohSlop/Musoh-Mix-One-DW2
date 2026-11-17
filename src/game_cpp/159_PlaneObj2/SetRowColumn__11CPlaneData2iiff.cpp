@@ -4,6 +4,8 @@
 struct CVector {
     float x, y, z, w;
     void Unit();
+    CVector() { Unit(); }
+    void Set(float a,float b,float c,float d) { x=a; y=b; z=c; w=d; }
 };
 
 struct CPlaneVertex {
@@ -12,7 +14,7 @@ struct CPlaneVertex {
     float u, v;                 /* 0x20 */
     unsigned char r, g, b, a;   /* 0x28 */
     int pad;
-    CPlaneVertex() { pos.Unit(); normal.Unit(); }
+    CPlaneVertex() {}
 };
 
 class CPlaneData2 {
@@ -26,31 +28,28 @@ public:
 void CPlaneData2::SetRowColumn(int rows, int cols, float width, float height)
 {
     int count = (rows + 1) * (cols + 1);
-    float frows = rows;
-    float fcols = cols;
 
     m_rows = rows;
     m_cols = cols;
     if (m_vertex)
         delete[] m_vertex;
     m_vertex = new CPlaneVertex[count];
+    float invRows = 1.0f / rows;
+    float invCols = 1.0f / cols;
     for (int i = 0; i <= rows; i++) {
         for (int j = 0; j <= cols; j++) {
             CPlaneVertex *v = &m_vertex[i * (m_cols + 1) + j];
-            v->pos.x = width * ((1.0f / fcols) * j - 0.5f);
-            v->pos.y = height * ((1.0f / frows) * i - 0.5f);
+            v->pos.x = width * (invCols * j - 0.5f);
+            v->pos.y = height * (invRows * i - 0.5f);
             v->pos.z = 0.0f;
             v->pos.w = 1.0f;
-            v->normal.x = 0.0f;
-            v->normal.w = 1.0f;
-            v->normal.y = 0.0f;
-            v->normal.z = -1.0f;
+            v->normal.Set(0,0,-1,1);
             v->u = j * 0.5f;
-            v->a = 0x80;
             v->v = i * 0.5f;
             v->r = 0x7f;
             v->g = 0x7f;
             v->b = 0x7f;
+            v->a = 0x80;
         }
     }
 }

@@ -17,7 +17,8 @@
  "functions": [
   "0x2edc10"
  ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 149
+ "tier": "exact",
+ "state": "exact",
+ "score": 0,
+ "note": "wave091 A: native CVector constructors and normal.Set; calculate inverse rows/columns after allocation, outside loops; color alpha assigned after RGB. Original divnop profile. Whole check.py MATCH."
 }
