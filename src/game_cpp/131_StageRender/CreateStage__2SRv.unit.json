@@ -19,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 29,
- "note": "wave6/big7g: C++ rewrite (CFixModelObj/CFixModelObj2 ctors inline, CPtrArray Add, 16-byte aligned CMatrix/CVector give the new sizes 0x50/0x60, file-static plane objects). Remaining (29): register/schedule of the texture id load against the plane position stores at the end."
+ "score": 2,
+ "note": "wave6/big7g: C++ rewrite (CFixModelObj/CFixModelObj2 ctors inline, CPtrArray Add, 16-byte aligned CMatrix/CVector give the new sizes 0x50/0x60, file-static plane objects). Remaining (29): register/schedule of the texture id load against the plane position stores at the end.",
+ "blocker": "wave091 A: eight-attempt park. All scheduling/registers match; const scalar reference emits add 0x8030/lw 0 instead of add 0x8000/lw 0x30. SetAccel stores v before u; source behavior unchanged. Both exact StageRender callers rechecked MATCH."
 }

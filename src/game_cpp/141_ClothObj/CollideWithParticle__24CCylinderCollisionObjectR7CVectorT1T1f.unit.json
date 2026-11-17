@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2e8628"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "note": "wave091 A: recovered scalar cylinder intersection and original VU pipeline through nine shared primitives reviewed and added by root. Compiled via root tools/cc.py against its shared header; whole checker MISMATCH (valid), 1228 vs 1260 bytes. Original negative-cap normal behavior preserved.",
+ "score": 172,
+ "blocker": "Callee saves move before VU block; cap zero stores use SW rather than SWC1; early-return layout and register allocation. Eight attempts (three 990721-divnop emit_move_insn ICEs). Explicit-memory PROJECT_NM scores207; kept original PROJECT. Native aligned CVector scratch objects preserve best172. Uses exact sibling CorrectScale profile."
+}

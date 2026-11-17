@@ -23,17 +23,20 @@ public:
 unsigned int *CTextureManager::AddChunk(unsigned int *pkt, int no, int chunk)
 {
     if (m_nCurTexture != no || m_nCurChunk != chunk) {
-        if (!(m_pTexture[no]->m_nFlags & 1)) {
+        if (m_pTexture[no]->m_nFlags & 1) goto environment;
+        {
             m_nBank ^= 1;
             pkt = m_pTexture[no]->WriteFrameBuffer(pkt, m_nEnv, m_aStart[m_nBank], m_aEnd[m_nBank], chunk);
         }
+    environment:
+        CTexture::SRegEnv *env = &m_pTexture[no]->m_env[m_nEnv];
         pkt[0] = 0x40000006;
-        pkt[1] = (unsigned int)&m_pTexture[no]->m_env[m_nEnv];
+        pkt[1] = (unsigned int)env;
         pkt += 2;
         *pkt++ = 0x13000000;
         *pkt++ = 0x50000006;
-        m_nCurChunk = chunk;
         m_nCurTexture = no;
+        m_nCurChunk = chunk;
     }
     return pkt;
 }

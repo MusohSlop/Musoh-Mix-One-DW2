@@ -8,7 +8,6 @@
   "2.9-ee-991111",
   "--language",
   "c++",
-  "--flag=-fno-strict-aliasing",
   "--flag=-fno-exceptions"
  ],
  "check": [
@@ -20,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 269,
- "blocker": "loop strength reduction: key pointer biased by one element (+32) vs original plain biv; this pointer in s0 vs s1"
+ "score": 13,
+ "blocker": "wave091 A: eight-attempt park, only 13 point-light register differences. Scalar light/color setter arguments, block color setter, default strict aliasing and direct manager calls restore parallel path exactly. Shared-header exact CreateFromSDF rechecked MATCH."
 }
