@@ -33,7 +33,8 @@ typedef struct BriGour {            /* 0x50: 4-vertex gouraud strip */
 } BriGour;
 
 typedef struct BriLine {            /* 0x80: closed 5-vertex line strip */
-    u64 tag[5];
+    unsigned int vif[4];
+    u64 gif[3];
     BriGVtx v[5];                   /* 0x28 */
     u64 pad78;
 } BriLine;
@@ -394,8 +395,8 @@ void Bri_init(int mode)
             short *xy=bf_g_xy[3+i];
             init_gour(g,1);set_init_data(rect,xy,gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff0);set_gour_col(g,BLACK);
             line=(BriLine *)((char *)brbuf+0x3cc0+frame*0x100+i*0x80);
-            ((unsigned int *)line)[0]=0x11000000;((unsigned int *)line)[1]=0;((unsigned int *)line)[2]=0;((unsigned int *)line)[3]=0x50000007;
-            line->tag[2]=LS5_TAG[0];line->tag[3]=LS5_TAG[1];line->tag[4]=0x30a;
+            line->vif[0]=0x11000000;line->vif[1]=0;line->vif[2]=0;line->vif[3]=0x50000007;
+            line->gif[0]=LS5_TAG[0];line->gif[1]=LS5_TAG[1];line->gif[2]=0x30a;
             line->v[0].x=line->v[4].x=(gScreenX+xy[0])<<4;
             line->v[0].y=line->v[4].y=line->v[1].y=(gScreenY+xy[1]/gResV_div)<<4;
             line->v[1].x=line->v[2].x=(gScreenX+xy[2])<<4;
@@ -418,18 +419,31 @@ void Bri_init(int mode)
             init_gour(&p->jr[i],1);rect[0]=rect[1]=rect[2]=rect[3]=0;set_gour_xyz(&p->jr[i],rect,0xfff8);set_gour_col(&p->jr[i],BLACK);
         }
         selgifcnt=1;p->tagb10[0]=GR_TAG[0]+2;p->tagb10[1]=GR_TAG[1];
-        for(i=0;i<2;i++){
-            BriGour *g=&p->sel[i];int x;short left;
-            init_gour(g,1);
-            x=gScreenX+(i>=selgifcnt?bf_sp_data[3+i][0]+16:bf_sp_data[3+i][0]);
-            g->v[0].x=(i<selgifcnt?x+16:x)<<4;
-            left=(i>=selgifcnt?x+16:x)<<4;
-            g->v[0].y=(bf_sp_data[3+i][1]/gResV_div+gScreenY)<<4;
-            g->v[2].x=left;g->v[3].x=g->v[1].x=g->v[0].x;
-            g->v[0].z=g->v[1].z=g->v[2].z=g->v[3].z=0xffff;
-            set_gour_col(g,BLACK);
-            g->v[1].y=g->v[2].y=((bf_sp_data[3+i][1]+16)/gResV_div+gScreenY)<<4;
-            g->v[3].y=((bf_sp_data[3+i][1]+32)/gResV_div+gScreenY)<<4;
+        {
+            BriGour *g = p->sel;
+            short (*style)[9] = bf_sp_data + 3;
+
+            for (i = 0; i < 2; i++, g++, style++) {
+                int x, x0, x2, y0, y1, y3;
+
+                init_gour(g, 1);
+                x = gScreenX + (i >= selgifcnt ? (*style)[0] + 16 : (*style)[0]);
+                x0 = (i < selgifcnt ? x + 16 : x) << 4;
+                x2 = (i >= selgifcnt ? x + 16 : x) << 4;
+                y0 = (*style)[1] / gResV_div;
+                g->v[0].x = x0;
+                g->v[0].z = 0xffff;
+                g->v[0].y = (y0 + gScreenY) << 4;
+                y1 = (((*style)[1] + 16) / gResV_div + gScreenY) << 4;
+                y3 = (((*style)[1] + 32) / gResV_div + gScreenY) << 4;
+                g->v[2].x = x2;
+                g->v[3].x = g->v[1].x = g->v[0].x;
+                g->v[1].z = g->v[2].z = g->v[3].z = 0xffff;
+                set_gour_col(g, BLACK);
+                g->v[2].y = y1;
+                g->v[3].y = y3;
+                g->v[1].y = y1;
+            }
         }
         g_init_briefing_back((char *)brbuf+0x3be0+frame*0x70);
     }
