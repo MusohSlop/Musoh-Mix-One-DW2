@@ -53,6 +53,13 @@ The script extracts only `inputs/extracted/SLPM_620.05` from the reference ZIP a
 
 ## 3. Verify the checkpoint and start matching
 
+Check each candidate address against the latest verified ledger. Run the check again before integrating a lane. A protected address exits with status 1.
+
+```bash
+python3 docs/local/check_targets.py --status-ref main 0x218508
+python3 docs/local/check_targets.py --status-ref main --range main local/lane
+```
+
 Use the local verifier for committed changes against the full checkpoint 138 baseline. The first run builds the selected units. Subsequent runs reuse objects with unchanged inputs and run the authoritative checker again. Use a new empty output directory for every run and keep the cache outside the repository.
 
 ```bash
@@ -83,4 +90,4 @@ python3 tools/rebuild_sdk_assisted.py --jobs 2 --report "$full/sdk.md"
 python3 tools/verify_all.py --jobs 2 --out "$full/build" --status "$full/status"
 ```
 
-Compare the totals and check failures in `$full/status/progress.json` against the checkpoint status. Follow `AGENTS.md` and `docs/PROCESS.md` for isolated function matching and exact-byte accounting. Open `~/src/dw2-decomp` in your local Codex workspace and use the restored `main` as the starting point for new worktrees. Keep commits local.
+Compare the totals and check failures in `$full/status/progress.json` against the checkpoint status. Follow `AGENTS.md` and `docs/PROCESS.md` for isolated function matching and exact-byte accounting. Open the restored folder in your local Codex workspace. On Windows, run Codex from the WSL Linux environment so builds use the Linux toolchain and filesystem. Reuse a small set of sparse worktrees for active matching lanes. Save verified checkpoints in local Git and keep any backup copies on your PC.

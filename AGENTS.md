@@ -6,10 +6,16 @@ User supplied the HW:DE fast-matching workflow. This new PS2 target has no inher
 - No inline assembly or byte emission to claim C matches. Tag intent-distorting tricks FAKEMATCH.
 - No full game linking/builds, emulator work, additional asset extraction, or speculative data/vtable reconstruction. Compile function objects only.
 - Local commits only, never push. Do not merge slots. Never commit game data, extracted binaries, vendor tools or absolute local paths.
-- Original inputs remain untouched. Root handles private Drive synchronization. Tooling agents finish minimal checker/compiler setup, then freeze shared checker and global flags for matching.
+- Original inputs remain untouched. Save all ongoing work and checkpoints on the PC. A Google Drive upload requires a new user request. Tooling agents finish minimal checker/compiler setup, then freeze shared checker and global flags for matching.
 - Claims and statuses must distinguish exact, mismatch, invalid and blocked. Tool crashes are failures, never zero matches.
 - The user requests sustained matching until usage runs out or they stop the work. A checkpoint or an exhausted short list is not a stopping point: move to another grounded candidate, missing compiler combination, or newly proven source family. Do not report quota exhaustion without an actual limit being observed.
 - Screen for actual function definitions, not mentions in claims, declarations, or call sites. Match balanced parameter parentheses before the definition body; `if (function(...)) {` is not a function definition. A prior inspection without a retained complete body does not make a function fully attempted.
 
 ## User authorization after checkpoint 003
-The user explicitly authorized whatever is necessary to continue decompilation. Focused checker improvements, supported object relocation/linking, address-qualified symbol selection, toolchain fixes and additional required tooling are now authorized. Preserve exact-byte proof, the existing exact sources, original inputs, honest failure states, local-only Git, and Drive backups. Never force a match by copying original instruction bytes or guessing unresolved bindings. New defaults require regression checks of all existing exact units. Six agents should be used whenever their tasks are independently productive.
+The user explicitly authorized whatever is necessary to continue decompilation. Focused checker improvements, supported object relocation/linking, address-qualified symbol selection, toolchain fixes and additional required tooling are now authorized. Preserve exact-byte proof, the existing exact sources, original inputs, honest failure states, local-only Git, and PC checkpoint backups. Never force a match by copying original instruction bytes or guessing unresolved bindings. New defaults require regression checks of all existing exact units. Six agents should be used whenever their tasks are independently productive.
+
+## Local Codex workflow
+
+Start with [the PC handoff guide](docs/LOCAL_HANDOFF.md). Keep six independently useful translation-unit lanes and reuse their sparse worktrees. Check candidate addresses against the latest committed ledger before assignment and integration. Start with a concrete source hypothesis backed by the original or a verified sibling. Use the rest of the bounded search when the first results narrow the remaining difference.
+
+Use the local verifier to cache compiled objects and rerun byte comparison. Accept status only from the passing report for the current source commit. Keep reports and caches local. The handoff guide describes restoring historical Drive dependencies and supersedes the upload steps in older workflow notes.

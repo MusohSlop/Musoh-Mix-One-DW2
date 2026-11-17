@@ -2,9 +2,11 @@
 
 An exact function-matching project for the PS2 executable `SLPM_620.05`: 3,704 functions and 1,183,728 function bytes. `status/progress.json` and `status/ledger.json` contain the latest full rebuild totals. Only whole-function equality from `tools/check.py`, including referenced owned data, counts. Plain C/C++, reviewed shared macros and original assembly are reported separately.
 
-Follow [docs/PROCESS.md](docs/PROCESS.md) and [docs/WAVE_AGENT.md](docs/WAVE_AGENT.md). The v2 process replaces the original slot/address-band process. Existing exact sources stay frozen; agents own original translation units in separate local worktrees. Local commits and Drive backups only; no remote Git pushes.
+Follow [docs/PROCESS.md](docs/PROCESS.md) and [docs/WAVE_AGENT.md](docs/WAVE_AGENT.md). The v2 process replaces the original slot/address-band process. Existing exact sources stay frozen; agents own original translation units in separate local worktrees. Keep ongoing work, checkpoints, and Git commits on the PC.
 
-## Restore a compact checkpoint
+[Run DW2 matching on your PC](docs/LOCAL_HANDOFF.md) for the checkpoint 147 handoff and local verification workflow.
+
+## Restore an earlier compact checkpoint
 
 The [decomp folder](https://drive.google.com/drive/folders/1Afvl8346InFtaWv7yTGqfZg0WLlbfUSs) contains reference, toolchain and checkpoints folders. Download the newest verified `dw2-japan-compact-NNN.zip` and its summary/checksum. Compact archives contain source history and worker branches, not compiler executables or game inputs.
 
