@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:26:46+00:00",
+ "generated_utc": "2026-11-17T20:31:43+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -3120,7 +3120,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/set_player_num.c",
-   "score": 55
+   "score": 22
   },
   {
    "address": "0x21d098",
@@ -3149,7 +3149,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/set_to_unit_group.c",
-   "score": 1254
+   "score": 912
   },
   {
    "address": "0x21dd38",
@@ -10391,7 +10391,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OBackMake.c",
-   "score": 1990
+   "score": 1844
   },
   {
    "address": "0x277808",
@@ -11292,7 +11292,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/048_event/set_motion_evrob_obj.c",
-   "score": 65
+   "score": 26
   },
   {
    "address": "0x285fb0",
@@ -16321,7 +16321,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/070_killcnt/KCNT_DrawCount.c",
-   "score": 721
+   "score": 694
   },
   {
    "address": "0x2be8b0",
@@ -16413,7 +16413,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/071_gagedisp/GDISP_DrawPlayer.c",
-   "score": 299
+   "score": 298
   },
   {
    "address": "0x2bfce8",
@@ -18017,7 +18017,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp",
-   "score": 285
+   "score": 143
   },
   {
    "address": "0x2ce928",
