@@ -12,7 +12,7 @@ typedef struct SmeBone {
 } SmeBone;
 
 extern float gShootPosition[];
-extern void use_player_bow(void);
+extern int use_player_bow(void);
 extern void sceVu0ApplyMatrix(float *out, float (*m)[4], float *in);
 extern void SetArrow2(float *pos, void *rot, FrameUnit *unit, int type);
 extern void effect_hajiki(float *pos, float *dir);

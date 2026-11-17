@@ -14,7 +14,7 @@ extern int sceSifLoadModule(const char *, int, const char *);
 extern char *strcpy(char *, const char *);
 extern char *strcat(char *, const char *);
 extern void sceDevVif0Reset(void), sceDevVu0Reset(void), sceDevVif1Reset(void), sceDevVu1Reset(void);
-extern void sceDmaReset(int);
+extern int sceDmaReset(int);
 extern void sceGsResetPath(void);
 extern DmaChan *sceDmaGetChan(int);
 extern void set_main_graph(void), McInit(void), init_pad(void), set_main_callback(void);

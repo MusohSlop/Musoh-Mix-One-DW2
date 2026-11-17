@@ -4,7 +4,7 @@ extern Config gDBuff;
 extern char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
 extern void sceGsResetGraph(int, int, int, short);
 extern void sceGsSetDefDBuffDc(Config *, int, short, short, int, int, int);
-extern void SetGsRegster(int, int);
+extern void SetGsRegster(u64, u64);
 extern void set_dimx(int);
 extern void init_texture_buffer(void);
 

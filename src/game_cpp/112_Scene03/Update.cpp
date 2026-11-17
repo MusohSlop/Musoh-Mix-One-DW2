@@ -32,7 +32,7 @@ void SetFlash__9CEffect2D(Obj*);void DeleteLocus__6CLocusi(Obj*,int);
 void SetCameraMotion__13CSceneManagerP11CMotionDatai(CScene03*,Motion*,int);
 void SetCamera__7CCameraR7CVectorT1f(void*,Vector&,Vector&,float);
 void SetLocusEdgePosition__6CLocusiPfT2(Obj*,int,Vector*,Vector*);
-void GetWeaponPosition__6CLocusiPf(Obj*,int,Vector*);
+int GetWeaponPosition__6CLocusiPf(Obj*,int,Vector*);
 void CreateSun__9CEffect3DPf(Obj*,Vector*);void SetSunColor__9CEffect3DPUc(Obj*,Color*);
 void SetPlane__9CEffect3DPfiP13CBaseModelObj(Obj*,Vector*,int,Actor*);
 }

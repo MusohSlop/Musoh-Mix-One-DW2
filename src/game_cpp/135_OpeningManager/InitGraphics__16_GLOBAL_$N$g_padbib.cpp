@@ -1,5 +1,6 @@
 /* OpeningManager.cpp: configure the GS buffers, depth format and display offsets. */
 #pragma interface
+#include "168_SceneManager.h"
 typedef unsigned long U64;
 extern "C" {
     int sceGsSyncV(int),sceGsSyncPath(int,unsigned short),sceGsResetPath(void);
@@ -53,12 +54,7 @@ struct GSDBuff {
     } registers;
 };
 extern "C" GSDBuff g_gsDBuff;
-class CBaseScene {
-public:
-    virtual ~CBaseScene();
-    virtual void Setup(int,int,int,int,float,float,short);
-};
-extern "C" CBaseScene*_16_GLOBAL_$N$g_pad$g_pScene;
+extern "C" CSceneManager*_16_GLOBAL_$N$g_pad$g_pScene;
 extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool depth32) {
     int mode;
     int field;
@@ -95,7 +91,7 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     Trace__FPCce("ZBP %d (%d KB)\n",g_gsDBuff.registers.draw0.depth.fields.base,(g_gsDBuff.registers.draw0.depth.fields.base)*8);
     Trace__FPCce("Texture Buffer %d KB\n",bytes/1024);
     g_gsDBuff.registers.clear1.words[4]=g_gsDBuff.registers.clear0.words[4]=0x3f80000080000000ULL;
-    _16_GLOBAL_$N$g_pad$g_pScene->Setup(640,_16_GLOBAL_$N$g_pad$g_nScreenHeight,2048,2048,_16_GLOBAL_$N$g_pad$g_fAspect,_16_GLOBAL_$N$g_pad$g_fMaxZ,_16_GLOBAL_$N$g_pad$g_nPixelFormat);
+    _16_GLOBAL_$N$g_pad$g_pScene->SetDisplayInfo(640,_16_GLOBAL_$N$g_pad$g_nScreenHeight,2048,2048,_16_GLOBAL_$N$g_pad$g_fAspect,_16_GLOBAL_$N$g_pad$g_fMaxZ,_16_GLOBAL_$N$g_pad$g_nPixelFormat);
     if(!depth32) {
         unsigned*p=(unsigned*)SetupDefaultDTHE__2PUPUi(_16_GLOBAL_$N$g_pad$g_pDisplayList);
         p[0]=0x70000000;
