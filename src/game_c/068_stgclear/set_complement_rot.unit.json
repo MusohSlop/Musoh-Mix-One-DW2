@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 151
+ "score": 135,
+ "note": "Use the aligned replay vectors from get_replaydata1 and the matrix argument types from g_set_objMatrix. Whole 552/552 B MISMATCH and 12 owned literal bytes MATCH."
 }
