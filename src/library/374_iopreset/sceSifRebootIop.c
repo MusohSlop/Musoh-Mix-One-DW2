@@ -1,25 +1,27 @@
 #include "374_iopreset.h"
 
-int sceSifRebootIop(const char *p)
+#define IOP_LOADER_PREFIX "rom0:UDNL "
+
+int sceSifRebootIop(const char *img)
 {
     char param[80];
-    const char *s = "rom0:UDNL ";
-    const char *arg = p;
-    char *q;
+    const char *s = IOP_LOADER_PREFIX;
+    char *p;
 
+    p = (char *)img;
     while (*p)
         p++;
-    if ((unsigned int)(p + 11 - arg) > 80) {
-        printf("too long parameter '%s'\n", arg);
+    if ((unsigned int)p + sizeof(IOP_LOADER_PREFIX) - (unsigned int)img > sizeof(param)) {
+        printf("too long parameter '%s'\n", img);
         return 0;
     }
     sceSifInitRpc(0);
     sceSifExitRpc();
-    q = param;
+    p = param;
     while (*s)
-        *q++ = *s++;
-    while (*arg)
-        *q++ = *arg++;
-    *q = 0;
+        *p++ = *s++;
+    while (*img)
+        *p++ = *img++;
+    *p = 0;
     return sceSifResetIop(param, 0);
 }
