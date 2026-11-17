@@ -70,3 +70,4 @@ Transferred164_effctlow/166_CoreShader plus private headers from A; main sources
 
 Reconciled main exact159 SetRowColumn and182 AddChunk, fresh whole MATCH; retained main WriteFrameBuffer213 (already capped by A).
 - nonmatching AddTextureFromDIB:813 ->777. Native CTextureManager/CPtrArray/CTexture declarations, unsigned address-word header fields and grouped TEX0 expression;11 grounded relocations and owned61-byte error string MATCH. A used four getter/union/noalias probes; B native conversion813, address words942, TEX0 grouping777, targeted no-rerun777. Eight total, parked; original1624B versus1608B.
+- parked159 AddChunkNormalPacket251: targeted no-rerun-loop-opt311 rejected after A four qwc/helper/no-GCSE trials (five total);182 Create101 retained after read-only audit, no distinct lever beyond A six trials.
