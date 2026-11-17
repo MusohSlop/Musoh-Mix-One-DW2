@@ -48,16 +48,31 @@ void GDISP_MoveEnemy(void)
             GdEnUnitID = unit->unit_id;
             GdEnGroupeID = unit->group_id;
             GdEnLifeLenTimer = ((unit->max < unit->life_back ? unit->max : unit->life_back) - life) * 2;
-        } else if (GdEnLifeLenNow != life) {
-            GdEnLifeLenTimer += ((unit->max < GdEnLifeLenNow ? unit->max : GdEnLifeLenNow) - life) * 2;
+        } else {
+            int previous = GdEnLifeLenNow;
+            if (previous != life) {
+                if (unit->max < previous)
+                    previous = unit->max;
+                GdEnLifeLenTimer += (previous - life) * 2;
+            }
         }
         if (GdEnLifeLenTimer < 0)
             GdEnLifeLenTimer = 0;
         if (GdEnLifeLenTimer > 0)
             GdEnLifeLenTimer--;
         GdEnLifeLenNow = life;
-        GdEnCorpsNameID =
-            group_info[unit->team][maindata.corps[unit->team][unit->corps].leader].info->name;
+        {
+            int team = unit->team;
+            int corps_offset = unit->corps * (int)sizeof(GdCorps);
+            int corps_side_offset = team * (int)sizeof(maindata.corps[0]);
+            const GdCorps *corps = (const GdCorps *)((const unsigned char *)&maindata
+                + (corps_offset + corps_side_offset));
+            int side_offset = team * (int)sizeof(group_info[0]);
+            int leader_offset = corps->leader * (int)sizeof(GdGroupEntry);
+            const GdGroupEntry *leader = (const GdGroupEntry *)((const unsigned char *)&group_info
+                + (leader_offset + side_offset));
+            GdEnCorpsNameID = leader->info->name;
+        }
         GdEnDispFlag = 1;
         GdEnCorpsMorale = maindata.corps[unit->team][unit->corps].morale;
     }
