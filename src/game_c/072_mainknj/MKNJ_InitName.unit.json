@@ -15,7 +15,7 @@
   "0x2c0818"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 47,
- "blocker": "typed packet and texture-info arrays plus correct 64-bit TEX0 fields remove malformed m2c expressions; outer address and inner saved-register allocation remain after 8 search iterations"
+ "state": "exact",
+ "score": 0,
+ "note": "Native indexed four-sprite loop restores outer address construction and inner saved-register allocation; full check.py MATCH."
 }

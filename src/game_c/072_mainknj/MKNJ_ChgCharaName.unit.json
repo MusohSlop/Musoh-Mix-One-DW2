@@ -15,7 +15,7 @@
   "0x2c1308"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 165,
- "blocker": "coordinate expression and tile reload improved; division/CLAMP packing scheduling remains after 8 search iterations"
+ "state": "exact",
+ "score": 0,
+ "note": "Cached glyph pointer, canonical CLAMP field order and four integer UV snapshots with endpoint stores recover original addresses, packing and scheduling; full check.py MATCH."
 }

@@ -56,8 +56,9 @@ void SMES_StartMess(void)
     v = SMES_TexUV[type][1];
     SMES_Type = type;
     for (i = 0; i < 2; i++) {
+        SMesPacket *frame = &SMMesPkt[i];
         for (j = 0; j < 2; j++) {
-            sprt = &SMMesPkt[i].font[j];
+            sprt = &frame->font[j];
             uv[0][0] = u + j * 256;
             uv[0][1] = v;
             uv[1][0] = u + j * 256 + 256;

@@ -16,19 +16,19 @@ void MKNJ_InitName(void)
   name=0;packet=MKNJ_NamePkt[frame];
   do {
    GSPRM_InitVif1Code(packet,68);
-   text=packet+16;sprite=packet+272;
+   text=packet+16;
    GSPRM_InitGourTexPacket(text,SCE_GS_SET_TEX0(gulTexData[8]>>6,16,20,10,10,1,0,gulClutData[0x24e0/8]>>6,2,0,0,4),&MKNJ_NameTexInfo,65535,MKNJ_NameColor);
-   info=MKNJ_HPTexInfo;
    *(u64*)(text+48)=prim;
-   i=3;
-   do {
-    MknjTexInfo *current=info;
-    u64 clut=*(u64*)((char*)gulClutData+info->pad[0]*32+0xa00);
-    info++;i--;
+   for(i=0;i<4;i++) {
+    MknjTexInfo *current;
+    u64 clut;
+    info=&MKNJ_HPTexInfo[i];
+    current=info;
+    sprite=packet+272+i*208;
+    clut=*(u64*)((char*)gulClutData+info->pad[0]*32+0xa00);
     GSPRM_InitSprtPacket(sprite,(sprt_tex0&0xfff8001fffffffffULL)|((clut>>6)<<37),current,65535);
     *(u64*)(sprite+48)=prim;
-    sprite+=208;
-   }while(i>=0);
+   }
    name++;packet+=1104;
   }while(name<28);
   frame++;

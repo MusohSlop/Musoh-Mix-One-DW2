@@ -15,6 +15,7 @@
   "0x2c27d0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 126
+ "state": "exact",
+ "score": 0,
+ "note": "Native two-page, five-sector indexed reads restore loop induction and force scaling; side/stage snapshots restore initial load scheduling. Full check.py MATCH."
 }

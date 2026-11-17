@@ -27,28 +27,30 @@ void SMES_ReadMessData(void)
 {
     int work[4];
     int force, sector, i;
+    int side = maindata.side;
+    int stage = maindata.stage;
     int character=maindata.character;
     int *data;
 
-    force = SMES_ForceExchageTable[maindata.stage][maindata.side];
+    force = SMES_ForceExchageTable[stage][side];
     if (character == 15) {
         if (force == 7)
             force = 8;
     }
-    for (i = 0, sector = character * 10 + 0xe833; i < 2; i++, sector += 5) {
-        data = sec_read(sector, 5);
+    for (i = 0; i < 2; i++) {
+        data = sec_read((character * 2 + i) * 5 + 0xe833, 5);
         SMES_Tex0[i] = load_tim(data, (i << 8) & 0xff00, 64, 49, 0, 1);
         SMES_Tex0[i] = load_color_to_adr(data, game_gulTexData.clut + (i << 6), SMES_Tex0[i], work);
         free(data);
     }
-    for (i = 0, sector = force * 10 + 0xe94b; i < 2; i++, sector += 5) {
-        data = sec_read(sector, 5);
+    for (i = 0; i < 2; i++) {
+        data = sec_read((force * 2 + i) * 5 + 0xe94b, 5);
         SMES_Tex0[2 + i] = load_tim(data, (i << 8) & 0xff00, 128, 49, 0, 1);
         SMES_Tex0[2 + i] = load_color_to_adr(data, game_gulTexData.clut + (128 + (i << 6)), SMES_Tex0[2 + i], work);
         free(data);
     }
-    for (i = 0, sector = force * 10 + 0xe9a5; i < 2; i++, sector += 5) {
-        data = sec_read(sector, 5);
+    for (i = 0; i < 2; i++) {
+        data = sec_read((force * 2 + i) * 5 + 0xe9a5, 5);
         SMES_Tex0[4 + i] = load_tim(data, (i << 8) & 0xff00, 192, 49, 0, 1);
         SMES_Tex0[4 + i] = load_color_to_adr(data, game_gulTexData.clut + (256 + (i << 6)), SMES_Tex0[4 + i], work);
         free(data);
