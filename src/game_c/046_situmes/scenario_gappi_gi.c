@@ -38,12 +38,13 @@ void scenario_gappi_gi(void)
 
         target = &group_info[1][2];
         leader = target + 3;
-        if (maindata.army[1][target->army].state != 2 || maindata.army[1][leader->army].state != 2
+        /* This trigger checks both army IDs in the first army row. */
+        if (maindata.army[0][target->army].state != 2 || maindata.army[0][leader->army].state != 2
             || maindata.time >= 18000) {
             algo_buff.flag[6] = 1;
             if (algo_buff.flag[5])
                 algo_buff.time = maindata.time;
-            if (maindata.army[1][leader->army].state != 2 && maindata.map != 24)
+            if (maindata.army[0][leader->army].state != 2 && maindata.map != 24)
                 target = &group_info[1][5];
             leader = &group_info[1][7];
             situ_push_message(181, 0, 0, leader->x, leader->z);

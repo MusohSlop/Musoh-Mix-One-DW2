@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 126,
- "blocker": "regalloc: whole-function a2/a3/t0/t1 rotation from 0x14 (group pointer gets a2 where original gives it t1); one lw base at 0x654"
+ "score": 123,
+ "blocker": "Opening message and reinforcement scans still use different registers and delay-slot scheduling.",
+ "note": "All three flag-6 state loads address the first army row at maindata + army index * 656 + 627. The original flag-5 trigger uses the second row. Correcting the flag-6 row restores the state-check addresses at the same 3432-byte extent. All 16 owned literal bytes match."
 }
