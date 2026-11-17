@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 527,
- "blocker": "regalloc/gcse: orig PRE-hoists hi(GsWVMATRIX)/zd/yd into s3/s8/s1, so v_ addresses (sp+96) are rematerialized instead of held in s0; v70 address CSE'd into s1 across LevelContOfView (orig rematerializes); circle inline get_height2 result in f3. Tried: sharing one 'VuVector v; float y' block across the far/near clamp fixes all stack offsets (immediate diffs 54->8, similarity .82->.87) but scores 586 [w6 big1b: divnop native / profile]",
- "note": " Wave091-D: repaired stale zd/yd symbol names using stable .data section binding to original static base. Authoritative check now valid MISMATCH; all owned data MATCH. Source/profile unchanged; no exact gain. Accepted divnop/swap profile reconfirmed527."
+ "score": 226,
+ "blocker": "Remaining matrix/basis address PRE, v70 lifetime across LevelContOfView, FP register allocation and scheduling. Original 7980 B versus candidate 7928 B; frame is original 512 B. Parked after eight compiler/diff iterations.",
+ "note": "Wave091-D: prior stale static binding repair retained; all owned .lit4/.data MATCH. New clamp_view_range inline helper shares the original vector stack slot. Corrected both far/near displacements and near distance test to current view position, grounded in original loads. Inlined angle wrapping inside norm_angle avoids the extra nested helper copy. Trials: baseline527, clamp helper256, current-position correction243, height helper/local normalization248, shared world pointer625, local normalization246, single angle helper226, early matrix/basis aliases335. Retain v6 under unchanged divnop/swap profile. Authoritative MISMATCH7928/7980, first difference0x2c; no exact gain."
 }
