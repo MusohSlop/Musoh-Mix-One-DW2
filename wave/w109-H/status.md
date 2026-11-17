@@ -92,3 +92,10 @@ prefix with existing PERM_IGNORE/PERM_PRETEND; roundtrip retains that prefix.
 All37 pass weights are explicit: only statement and declaration ordering enabled;
 volatile/temp generation, type/ABI/literal/padding/fake-expression changes disabled.
 No search launched; awaiting root's CPU release behind B/D.
+
+Root released the queue for one300s nice19 single-worker run, stop-on-zero.
+Completed542 iterations with66 generated compile failures; normal timeout124,
+no saved improvements or candidates. Only the two prepared ordering passes ran.
+Fresh canonical source rebuild and full checker retain score4,568/568B,
+six grounded relocations and no owned-data ranges. Source unchanged; CPU released.
+Private setup, search log and final actual checker JSON remain in the queue.
