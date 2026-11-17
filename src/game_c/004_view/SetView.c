@@ -14,6 +14,29 @@ extern void sceVu0ViewScreenMatrix(VuMatrix sc, float scrz, float ax, float ay, 
 extern void GetViewRvec(VuVector out);
 extern void init_sun(VuVector pos);
 
+static __inline__ void set_clip_depth(VuMatrix matrix, float depth, float bias, float zero)
+{
+    matrix[2][2] = depth;
+    matrix[3][2] = bias;
+    matrix[2][3] = 1.0f;
+    matrix[3][3] = zero;
+}
+
+static __inline__ void set_camera_depth(VuMatrix matrix, float zero)
+{
+    matrix[3][2] = zero * -2.0f;
+    matrix[2][2] = 1.0f;
+    matrix[2][3] = 1.0f;
+    matrix[3][3] = zero;
+}
+
+static __inline__ void set_right_axis(VuMatrix matrix, VuVector up, VuVector forward)
+{
+    VuVector temp;
+    sceVu0OuterProduct(temp, up, forward);
+    sceVu0Normalize(matrix[0], temp);
+}
+
 void SetView(void)
 {
     static VuVector zd = { 0.0f, 0.0f, 1.0f, 0.0f };
@@ -24,9 +47,9 @@ void SetView(void)
     VuMatrix cm;
     VuMatrix m1;
     VuMatrix m2;
-    VuVector s;
-    VuVector r;
-    float w, h, rx, ry, zero, y, proj;
+    float w, h, rx, ry, zero, y, proj, clip_height;
+    float *position, *forward;
+    float (*world)[4], (*inverse)[4];
 
     w = 320.0f;
     h = 216.0f;
@@ -42,38 +65,37 @@ void SetView(void)
     ee_vu0_rot_matrix_z(m2, m2, view->rot.v.z);
     ee_vu0_rot_matrix_x(m2, m2, rx);
     ee_vu0_rot_matrix_y(m2, m2, ry);
-    sceVu0ApplyMatrix(view->zd.f, m1, zd);
+    forward = view->zd.f;
+    sceVu0ApplyMatrix(forward, m1, zd);
+    position = view->pos.f;
     sceVu0ApplyMatrix(view->up.f, m2, yd);
-    ee_unit_matrix(GsWVMATRIX);
-    sceVu0OuterProduct(s, view->up.f, view->zd.f);
-    sceVu0Normalize(GsWVMATRIX[0], s);
-    ee_copy16(GsWVMATRIX[2], &view->zd);
-    ee_copy16(GsWVMATRIX[1], &view->up);
+    world = GsWVMATRIX;
+    inverse = GsVWMATRIX;
+    ee_unit_matrix(world);
+    set_right_axis(world, view->up.f, forward);
+    ee_copy16(world[2], forward);
+    ee_copy16(world[1], &view->up);
     zero = 0.0f;
-    sceVu0TransMatrix(GsVWMATRIX, GsWVMATRIX, view->pos.f);
-    sceVu0InversMatrix(GsWVMATRIX, GsVWMATRIX);
+    sceVu0TransMatrix(inverse, world, position);
+    sceVu0InversMatrix(world, inverse);
     sceVu0ViewScreenMatrix(sc, PROJECTION, ((float)gResH / 640.0f), ((float)gResV / 480.0f),
                            2048.0f, 2048.0f, zero, 65535.0f, 64.0f, 12000.0f);
+    clip_height = 236.0f;
     proj = PROJECTION;
     ee_unit_matrix(vc);
     w = (proj / w);
+    clip_height = proj / clip_height;
     vc[0][0] = w;
-    vc[1][1] = (proj / 236.0f);
-    vc[2][2] = 1.0000305f;
-    vc[3][2] = -2.0000305f;
-    vc[2][3] = 1.0f;
-    vc[3][3] = zero;
+    vc[1][1] = clip_height;
+    set_clip_depth(vc, 1.0000305f, -2.0000305f, zero);
     ee_unit_matrix(cm);
     cm[0][0] = w;
     cm[1][1] = (proj / h);
-    cm[3][2] = zero * -2.0f;
-    cm[2][3] = 1.0f;
-    cm[2][2] = 1.0f;
-    cm[3][3] = zero;
-    sceVu0MulMatrix(GsVCMATRIX, cm, GsWVMATRIX);
-    sceVu0MulMatrix(GsWSMATRIX, sc, GsWVMATRIX);
-    sceVu0MulMatrix(GsWCMATRIX, vc, GsWVMATRIX);
-    ee_copy16(&view->v50, &view->pos);
+    set_camera_depth(cm, zero);
+    sceVu0MulMatrix(GsVCMATRIX, cm, world);
+    sceVu0MulMatrix(GsWSMATRIX, sc, world);
+    sceVu0MulMatrix(GsWCMATRIX, vc, world);
+    ee_copy16(&view->v50, position);
     ee_copy16(&view->v60, &view->rot);
     if (!(gGameMode & 3)) {
         if (view->mode) {
@@ -93,15 +115,18 @@ void SetView(void)
         view->i9c = 0;
     if (view->ia0)
         view->ia0--;
-    y = -3500.0f;
-    ee_copy16(s, &view->zd);
-    s[1] = 0.0f;
-    sceVu0Normalize(s, s);
-    sceVu0ScaleVector(s, s, 2275.0f);
-    ee_vadd_xyzw(s, s, &view->pos);
-    GetViewRvec(r);
-    sceVu0ScaleVector(r, r, 525.0f);
-    ee_vadd_xyzw(s, s, r);
-    s[1] = view->pos.v.y + y;
-    init_sun(s);
+    {
+        VuVector s, r;
+        y = -3500.0f;
+        ee_copy16(s, &view->zd);
+        s[1] = 0.0f;
+        sceVu0Normalize(s, s);
+        sceVu0ScaleVector(s, s, 2275.0f);
+        ee_vadd_xyzw(s, s, &view->pos);
+        GetViewRvec(r);
+        sceVu0ScaleVector(r, r, 525.0f);
+        ee_vadd_xyzw(s, s, r);
+        s[1] = view->pos.v.y + y;
+        init_sun(s);
+    }
 }
