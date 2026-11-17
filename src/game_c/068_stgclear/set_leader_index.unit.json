@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 10,
- "note": "direct indexed output writes and increment before cap check restore nearly all setup and loop allocation; tail scheduling remains after 8 search iterations"
+ "note": "Recover the replay selection, death and leader fields from the matched replay reader and maindata layout. Byte-neutral at score 10. Whole 484/484 B MISMATCH with five grounded relocations. The 12-entry cap delay slot and scan cursor updates still schedule differently."
 }
