@@ -45,3 +45,5 @@ LoadTim2ImgToAdr INVALID331→valid MISMATCH262:64-bit result/TCC bit, owned jum
 LoadPixelToAdr472→229 and LoadPixel432→333 retained after correcting64-bit descriptor/TCC handling, allocator pointer results and call arity, capped exponent helpers and header/mode lifetimes. Each completed eight trials. Fresh checks MISMATCH564/604 B and648/664 B respectively; accepted990721/no-gcse profiles unchanged.
 
 SetGraphicMode312→234: cached display offsets before the two-record update and partial GS frame/display register views. Fresh check MISMATCH636/652 B; eight trials. Remaining stack/register, reload and scheduling differences; no volatile/header/padding changes.
+
+pad_charsel384→89 retained: VBlank-written pad_data/pad_tr qualifiers, search updates at loop heads, candidate lifetimes and shared return join. Eight trials, fresh check MISMATCH852/852 B; remaining loop allocation/wrap scheduling and initial reset branch. No exact gain.
