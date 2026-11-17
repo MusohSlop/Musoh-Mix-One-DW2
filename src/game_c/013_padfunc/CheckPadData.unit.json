@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 144,
- "blocker": "draft from legacy slot_D468.c; not yet iterated"
+ "score": 4,
+ "blocker": "Only three-instruction setup order at0x88\u20130x90: original li a2,127; addiu v1,v1,21; li a1,3; current li a1,3; addiu v1,v1,21; li a2,127. All other bytes match.",
+ "notes": "2026-11-17: eight trials. Shared clear counters plus distinct pressure pointer144\u219245\u219210; explicit neutral input value and preinitialized mode-loop count\u21924. Making output neutral value explicit restores setup order but swaps v1/a0 throughout output clearing (104/108); explicit next-port local104. Fresh check.py MISMATCH672/672 B, firstdiff0x88. No volatile/macros added."
 }

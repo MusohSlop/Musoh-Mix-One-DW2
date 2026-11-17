@@ -11,18 +11,21 @@ void CheckPadData(void)
  unsigned int port;int j,i,count;
  for(port=0;port<2;port++){
   struct Output463*out=&g_aPadData[port];
+  int k;unsigned char *p,*pressure;
   out->held=0;out->pressed=0;out->repeated=0;out->analogHeld=0;out->analogPressed=0;out->analogRepeated=0;
-  {int k;unsigned char*p=out->analog+7;for(k=7;k>=0;k--,p--)*p=0;}
-  {int k;unsigned char*p=out->extra+3;for(k=3;k>=0;k--,p--)*p=127;}
-  {int k;unsigned char*p=out->pressure+11;for(k=11;k>=0;k--,p--)*p=0;}
+  p=out->analog+7;for(k=7;k>=0;k--,p--)*p=0;
+  pressure=out->pressure;p=out->extra+3;
+  for(k=3;k>=0;k--,p--)*p=127;
+  pressure+=11;for(k=11;k>=0;k--,pressure--)*pressure=0;
  }
  count=(g_n32VSyncPadCounter+1)%2;g_bSoftReset=0;
  for(j=0;j<2;j++){
   struct Work463*work=&g_aPadWorkData[j];
   for(i=0;i<=count+1;i++){
    struct Input463*in=&work->samples[i];
-   if((in->mode&15)<3){{int k;unsigned char*p=in->analog+3;for(k=3;k>=0;k--,p--)*p=127;}}
-   if(in->error){in->buttons=65535;{int k;unsigned char*p=in->analog+3;for(k=3;k>=0;k--,p--)*p=127;}{int k;unsigned char*p=in->pressure+11;for(k=11;k>=0;k--,p--)*p=0;}}
+   int k;unsigned char *p,*pressure;
+   if((in->mode&15)<3){int neutral=127;k=3;p=in->analog+3;for(;k>=0;k--,p--)*p=neutral;}
+   if(in->error){int neutral;p=in->analog+3;pressure=in->pressure;in->buttons=65535;neutral=127;for(k=3;k>=0;k--,p--)*p=neutral;p=pressure+11;for(k=11;k>=0;k--,p--)*p=0;}
   }
   for(i=0;i<=count;i++)CheckPadDataSub(&work->samples[i+1],&work->samples[i],work,&g_aPadData[j]);
  }

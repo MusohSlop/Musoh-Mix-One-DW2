@@ -15,3 +15,5 @@ New exact texture wrappers: load_color_to_adr (0x20cac0,112 B) and load_color (0
 get_can_use_demo126→41: corrected an actual eligibility-count off-by-one from the draft, restored shared random-count lifetime, direct final-loop bound. Timer1 COUNT read marked volatile as hardware MMIO; fresh check MISMATCH664/664 B. Eight trials completed; final choice loop/tail byte-identical. draw_charsel12 reconfirmed; loop-local index18, source unchanged.
 
 Parked at eight trials each: pad_stagesel89 and SetDispHorse84 (sources unchanged). Explicit slot-loop gotos fix the latter's loop shape but swap s0/s1 and worsen the total; notes retain the evidence.
+
+CheckPadData144→4 retained: shared loop counters, separate pressure iterator and neutral-value locals restore all except one three-instruction setup order at0x88–0x90. Fresh check MISMATCH672/672 B. Eight trials; no macros or volatile added.
