@@ -1,8 +1,7 @@
 #include "059_evefunc.h"
 
 typedef struct CineTile {
-    unsigned long long head[3];
-    unsigned long long color;
+    u64 tag[2], primitive, color;
     unsigned short x0, y0;
     unsigned int z0;
     unsigned short x1, y1;
@@ -11,16 +10,13 @@ typedef struct CineTile {
 
 typedef struct CineData {
     unsigned int header[4];
-    unsigned long long giftag[2];
-    unsigned long long alpha, alpha_reg;
+    GifTag giftag;
+    u64 alpha, alpha_reg;
     CineTile tile[2];
 } CineData;
 
 typedef struct CineManager {
-    unsigned int active;
-    unsigned int count;
-    unsigned int mode;
-    unsigned int step;
+    unsigned int active, count, mode, step;
 } CineManager;
 
 extern CineData _sCineData[2];
