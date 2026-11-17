@@ -55,7 +55,7 @@ extern "C" void SetLocusColor__6CLocusiPUcT2(CLocus*,int,unsigned char*,unsigned
 extern "C" int GetWeaponID__Fii(int,int);
 extern "C" void SetParallelLight__13CSceneManager(void*),SetSparkType__9CEffect3DUc(CEffect3D*,unsigned char);
 static __inline__ bool SoldierShown(CScene04*s,int i){return i<S04_SOLDIER_NUM/2-1||(s->leader==13?i==S04_SOLDIER_NUM/2+1:i==S04_SOLDIER_NUM/2);}
-static __inline__ void DrawSoldier(CScene04*s,Human251*a,int i){a->SetActive(true);a->SetDraw(SoldierShown(s,i));}
+static __inline__ void DrawSoldier(CScene04*s,BaseModel246*model,int i){model->SetActive(true);BaseObj251*obj=model;obj->SetDraw(SoldierShown(s,i));}
 void CScene04::Init(const _SOpeningInfo&info){
  CScene04*s=this;
  const Cast573&cast=info.cast;int leader=cast.leader,leader2=cast.leader2;
