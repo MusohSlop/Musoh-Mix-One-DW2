@@ -10,11 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/044_kanji/KPutsVifTrans.bindings.json",
  "functions": [
   "0x25e358"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1833
+ "score": 740,
+ "note": "Typed shared kanji context, GIF bitfields and recovered mosaic mask table remove malformed pointers and data aliases."
 }
