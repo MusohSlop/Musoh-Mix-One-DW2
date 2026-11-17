@@ -123,7 +123,7 @@ public:
         m_dv = 1.0f / 600.0f;
         m_u = m_v = 0;
     }
-    void SetAccel(float du, float dv) { m_du = du; m_dv = dv; }
+    void SetAccel(float du, float dv) { m_dv = dv; m_du = du; }
 };
 
 /* stage object placement table entry (POSTBL_*): rotation, then translation */
