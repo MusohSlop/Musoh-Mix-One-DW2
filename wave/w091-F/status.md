@@ -22,3 +22,4 @@ Volatile declaration basis: screen globals follow preexisting include/003_system
 Parked OptionAnimeCommandMove (152) after 8 search iterations; helper and vertex-order variants did not improve the existing draft.
 Parked scenario_apear_army (19) after 8 search iterations; mask/group pointer expressions did not close register swaps.
 set_j_gun: MATCH, 444 bytes plus 10 owned .rodata bytes; inline army-name selection at the font call restores register lifetimes.
+OptionOpEdSelKaoPut: nonmatching 237 -> 2; typed layouts, UV getters, and bounded for-loop search. Remaining branch equality operands reversed at 0xb4/0xd8; row parked at 8-iteration limit.

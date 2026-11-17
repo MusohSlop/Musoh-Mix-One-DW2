@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x280388"], "tier": "exact", "state": "nonmatching", "score": 237, "note": "first complete draft imported from legacy slot_D88.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x280388"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 2,
+ "note": "typed packet/list/status fields plus inline UV getters and bounded model search; only equality-branch operand order remains after 8 search iterations"
+}
