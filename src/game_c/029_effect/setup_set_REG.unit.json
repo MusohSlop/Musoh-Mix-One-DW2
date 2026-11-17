@@ -15,7 +15,7 @@
   "0x243b78"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 187,
- "blocker": "global store order (scheduler reorders independent stores; source order unknown)"
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091 six builds: baseline187; native register helper187; initialize Tex1RegOn before Off with native copied register address4; aggregate GIF tag copy110 rejected; typed tag scalar fields4; low/high snapshots4. Retained simple native register helper and corrected source order. Equal1000B/frame160, only REGSET_TAG high/base v0/v1 exchanged in four instructions (offsets13c,144,148,14c). Final two native SDK sceGifTag/unsigned-long and cached tag-pointer forms stay4; both restored. Eight successful compile/diff trials total plus one corrected declaration-edit syntax failure, capped. Nov17 A authorized RTL follow-up: three native checks. Reverse tag copying56 and scalar tag inputs4 rejected. Correct SetAlphaEnv prototype from its exact005 definition: int return, u64* packet and unsigned-char alpha arguments. The return adds REG_UNUSED(v0) to call RTL and restores original REGSET_TAG high/base local-register allocation. Final ordinary pinned compile and whole check.py MATCH1000B,67 grounded relocations, no owned data. No headers or tools changed."
 }
