@@ -18,8 +18,7 @@
   "0x2eef18"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 53,
- "note": "wave091 A: DBuffEntry union preserves the mixed register views and prevents display-info pointer hoisting across the loop. Decode DISPLAY low word explicitly and use signed do/while traversal of the two entries. Score 245 -> 53.",
- "blocker": "Eight bounded iterations: function size/loop and prefix exact; remaining EXTDATA operand/register scheduling from offset 0xa8."
+ "state": "exact",
+ "score": 0,
+ "note": "Native incremental EXTDATA construction preserves the original OR tree; a width_field local declared after height insertion prevents front-end reassociation and gives the width load the display-info pointer last use. Whole264B MATCH with8 grounded relocations. Four targeted RTL-guided probes."
 }

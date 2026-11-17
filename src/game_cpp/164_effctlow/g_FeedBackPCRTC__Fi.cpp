@@ -52,10 +52,12 @@ void g_FeedBackPCRTC(int frame)
     *GS_DISPLAY1 = sSysDisp1[frame].display.value;
     *GS_EXTBUF = 0x01429a40;
     unsigned int display = sSysDisp1[frame].display.words[0];
-    *GS_EXTDATA = (u_long64)((display & 0xfff) + 8)
-                | ((u_long64)(g_pDisplayInfo->height - 1) << 44)
-                | (0x01800000 | ((u_long64)(g_pDisplayInfo->width - 1) << 32))
-                | ((u_long64)((display >> 13) & 0x3ff) << 12);
+    u_long64 extdata = (u_long64)((display & 0xfff) + 8);
+    extdata |= (u_long64)(g_pDisplayInfo->height - 1) << 44;
+    u_long64 width_field = 0x01800000 | ((u_long64)(g_pDisplayInfo->width - 1) << 32);
+    extdata |= width_field;
+    extdata |= (u_long64)((display >> 13) & 0x3ff) << 12;
+    *GS_EXTDATA = extdata;
     *GS_EXTWRITE = 1;
     _uiFrameNum++;
 }
