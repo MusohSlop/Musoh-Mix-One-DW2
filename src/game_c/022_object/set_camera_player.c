@@ -4,12 +4,16 @@ void set_camera_player(Player *p)
 {
     Actor *a = p->actor;
     ObjVec target;
+    union { short motion; unsigned short code; } animation;
 
-    if ((unsigned)(unsigned short)a->motion - 57 < 4) {
+    animation.motion = a->motion;
+
+    if ((unsigned)animation.code - 57 < 4) {
         StartWinOfView();
         return;
     }
-    if ((unsigned short)(a->motion - 61) < 2) {
+    animation.motion -= 61;
+    if (animation.code < 2) {
         StartLoseOfView();
         return;
     }
