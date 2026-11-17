@@ -1,13 +1,19 @@
 /* ModelObj.cpp: read or replace one vertex in the VIF primitive streams. */
 #include "177_ModelObj.h"
 extern "C" void *memcpy(void *, const void *, unsigned);
-struct SVertexPacketHeader { unsigned int command; unsigned int count:15, control:17; };
+struct SVertexPacketHeader {
+    unsigned int command;
+    unsigned int count : 15;
+    unsigned int control : 17;
+    unsigned int stream_header[4];
+};
 
 void CModelData::ModifyVertex(bool read, int primitive, int vertex, SVertex &value)
 {
     SPrimData *prim = &prims[primitive];
-    int count = ((SVertexPacketHeader *)prim->packet)->count;
-    unsigned char *p = (unsigned char *)prim->packet + 24;
+    const SVertexPacketHeader *header = reinterpret_cast<const SVertexPacketHeader *>(prim->packet);
+    int count = header->count;
+    unsigned char *p = reinterpret_cast<unsigned char *>(prim->packet) + sizeof(*header);
     float *uv = (float *)(p + vertex * 8);
     unsigned char *color = 0;
     p += count * sizeof(float[2]) + 4;
