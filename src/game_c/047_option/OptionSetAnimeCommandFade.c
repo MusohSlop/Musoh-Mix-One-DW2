@@ -21,7 +21,7 @@ static __inline__ int Selected(int menu,unsigned int row,Command98 *command)
 static __inline__ void ClearMessages(void)
 {
  Message98 *message=&ocp->pool[96];List98 *list=&ocp->list[96];int i;
- list->head=0;list->flags=0;
+ list->flags=0;list->head=0;
  for(i=17;i>=0;i--,message++){message->active=0;message->style=0;message->next=0;}
 }
 void OptionSetAnimeCommandFade(int frame,int type,int menu,int selected)
