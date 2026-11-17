@@ -22,12 +22,12 @@ typedef s64 M2C_UNK64;
 #define M2C_BITWISE(type, expr) ((type)(expr))
 
 M2C_UNK FlushCache();                        /* extern */
-M2C_UNK SetDraw();                           /* extern */
-M2C_UNK WaitLoadImage();                            /* extern */
-M2C_UNK free();                               /* extern */
-M2C_UNK get_buff_w();             /* extern */
-M2C_UNK memcpy();                /* extern */
-void *pMalloc();                                 /* extern */
+void SetDraw(int);                           /* extern */
+void WaitLoadImage(void);                            /* extern */
+void free(void*);                               /* extern */
+void get_buff_w();             /* extern */
+void *memcpy(void*,const void*,unsigned int);                /* extern */
+void *pMalloc(unsigned int);                                 /* extern */
 M2C_UNK sceGsExecLoadImage();      /* extern */
 M2C_UNK sceGsSetDefLoadImage(); /* extern */
 extern s8 LoadImageEnv[];
