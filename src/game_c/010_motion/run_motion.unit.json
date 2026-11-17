@@ -15,8 +15,7 @@
   "0x212bc0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 7,
- "blocker": "Three scheduling groups remain: interpolated byte load before FP branch, trans-vector base versus divisor copy, and run_frame_motion float argument placement. Original/candidate460 B, all registers and loop control now match.",
- "note": "wave091/D: baseline81; shared next-bone helper99, native divisions unchanged, run_pose/preloaded flag86, last-before-first source88. No source retained; seven compile iterations. Final eighth trial: expand the existing bone interpolation C loop in the local block, with index initialized before bone address formation;81\u21927. This removes the extra nested helper parameter lifetime and restores first/last registers and every interpolation-loop register. Shared header unchanged. Fresh authoritative MISMATCH460/460, first0x64. Parked at eight."
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091-D: authoritative MATCH 460 B at 0x212bc0, unchanged 990721/as991111a/G8 exact-macro profile. Original broad phase restored local interpolation loop and all allocation, 81->7. Root-authorized distinct RTL phase used seven compiler invocations: baseline7, preload-after-data12, preload-before-data4, FP-first call2, indexed translation8, indexed with early increment19, named divisor0. RTL: interpolated load belonged to the later basic block; caching it before data gives the original load order and branch delay slot. Call argument moves tie on REG_DEAD/LUID; FP-first run_frame_motion declaration preserves the same EE register banks and reproduces this call-site order. The loop pass appended its divisor copy after q initialization; explicit component=0, divisor=-frame, q=bone->trans keeps the natural initialization order and matches the last pair. No shared header/tool/macro changes."
 }
