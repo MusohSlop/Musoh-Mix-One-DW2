@@ -17,6 +17,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 434,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered | (big3f) -fno-gcse: 609 -> 559 | (big3f) profile --compiler-version 2.9-ee-991111-01: 434"
+ "score": 143,
+ "blocker": "recovered texture/name/group/unit array strides and signed integer packing cursor remove malformed m2c arithmetic and invalid GP relocations; short-loop scheduling and group data reload remain after 8 search iterations"
 }
