@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x276b20"], "tier": "exact", "state": "nonmatching", "score": 776, "note": "first complete draft imported from legacy slot_C175.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x276b20"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 558,
+ "note": "Screen global declarations follow existing shared headers. Original retains five separate RGB packing chains, as in parked Ls5MakeRGB; no new hypothesis for that blocker."
+}

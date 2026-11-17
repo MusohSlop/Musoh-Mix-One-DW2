@@ -7,11 +7,11 @@ typedef struct Font611{int u,v;unsigned columns;} Font611;
 extern unsigned char mojimember[3][48];
 extern unsigned mojinummax[3],OFontUVSize[3];
 extern Font611 mojitb[3];
-extern int gScreenX,gScreenY,gResV_div;
+extern volatile int gScreenX,gScreenY,gResV_div;
 extern u64 VGT_TAG[2];
 extern u64 OTexGet(int,int);
 extern void KPutsSetRGBAll(Quad611*,int);
-static inline unsigned FindGlyph(unsigned char character,int font){unsigned i;for(i=0;i<mojinummax[font];i++)if(mojimember[font][i]==character)break;return i<mojinummax[font]?i:48;}
+static inline unsigned FindGlyph(unsigned char character,int font){unsigned i,limit=mojinummax[font];unsigned char *chars=mojimember[font];for(i=0;i<limit;i++,chars++)if(character==*chars)break;return i<limit?i:48;}
 int OMakeMsgVifgt(int character,Packet611*p,unsigned size,int font,int x,int y){
  unsigned glyph=FindGlyph(character,font);
  Quad611*q;

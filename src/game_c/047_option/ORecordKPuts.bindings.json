@@ -1,0 +1,16 @@
+{
+ "symbols": {
+  "msg172": "msg.436",
+  "name172": "name.437"
+ },
+ "sections": {
+  ".data": {
+   "section": ".data",
+   "offset": 275576
+  },
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 19104
+  }
+ }
+}

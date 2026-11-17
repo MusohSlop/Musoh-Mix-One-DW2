@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-991111", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x27d578"], "tier": "exact", "state": "nonmatching", "score": 1168, "note": "first complete draft imported from legacy slot_C172.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/047_option/ORecordKPuts.bindings.json",
+ "functions": [
+  "0x27d578"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 974,
+ "note": "F capped code draft preserved at974. Wave091 A reconstructs six original Shift-JIS format literals and fmt.438 pointer table. Whole checker verifies24.data bytes at0x3708f8 and204.rodata bytes at0x3ab3a0 MATCH, including all six relocations and complete emitted string/padding bytes. Original pointer table establishes literal order; no value-only binding. msg.436/name.437 remain external bindings because their original symbols have zero recorded sizes. One data reconstruction/verification compile; no new code search."
+}
