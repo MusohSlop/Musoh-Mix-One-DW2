@@ -13,7 +13,7 @@ extern void g_set_objMatrix(float*,float*,float*,float*,float);
         (p)[1] = g_get_smallmap_height((map), x, z); \
     }
 
-void set_complement_pos(int time){int group,i;float p[3];g_IntMinMaxClip(&time,1,89);for(group=0;group<2;group++){int index=group*12;float ftime=(float)time;
+void set_complement_pos(int time){int group,i;float p[4] __attribute__((aligned(16))); /* g_set_objMatrix passes this to sceVu0TransMatrix, which loads a full vector. */g_IntMinMaxClip(&time,1,89);for(group=0;group<2;group++){int index=group*12;float ftime=(float)time;
  for(i=0;i<cl0buf->count[group];i++,index++){
  int cell;
  cl0buf->frame[group][i]=cl0buf->frame[group+4][i]+(cl0buf->frame[group+2][i]-cl0buf->frame[group+4][i])*time/90;
