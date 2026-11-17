@@ -18,5 +18,5 @@ retained:2618c0 msSePointEnv INVALID147->99, grounded callee/literal bindings + 
 retained:2b1548 g_SetEffectFixFire96->90 with shared029 layout and no-alias; six attempts capped.
 shared:093 whole-project regression passed: zero failed claims, no prior exact functions lost.
 retained:261f90 msSeAreaEnv INVALID163->40,equal1252B; static aliases,divnop, unsigned volume/ternary tone; eight capped. seAreaNo volatile rejected: exact PauseSeAreaEnv fails consistency test; leave unchanged.
-retained:2b13e0 _AddEffectSyokuFireSmoke86->9,equal360B,owned literal8B MATCH; paired-vertex helper (eight trials capped).
+retained:2b13e0 _AddEffectSyokuFireSmoke86->9,equal360B,owned literal4B MATCH; paired-vertex helper (eight trials capped).
 tried:2b0e38 _SetEffectFirePillarSheet color-first/first-pair/no-rerun-loop-opt remain42; no retention.
