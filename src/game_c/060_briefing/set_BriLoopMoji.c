@@ -51,7 +51,8 @@ int set_BriLoopMoji(void)
             bri_strcpy(brbuf->text, bf_explain[brbuf->cursor + 1]);
         }
     } else {
-        bri_strcpy(brbuf->text, bf_explain[brbuf->mode6618 == 1 ? brbuf->stage6628 + 8 : brbuf->stage6628 + 7]);
+        int first = brbuf->stage6628 + 8, second = brbuf->stage6628 + 7;
+        bri_strcpy(brbuf->text, bf_explain[brbuf->mode6618 == 1 ? first : second]);
     }
     text = brbuf->text;
     KPutsStandard();

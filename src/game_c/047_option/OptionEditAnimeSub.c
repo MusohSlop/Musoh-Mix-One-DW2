@@ -6,6 +6,11 @@ struct Option617{unsigned char pad[0x35180];struct Frame617 frame[2];unsigned ch
 extern struct Option617 *ocp;
 extern int Kajyuu(int,int,int,int);
 extern int KPutsPlRGBSet(int,int,int,int);
+static __inline__ u64 rgba(int r, int g, int b, int a, int q)
+{
+    return (u64)r | ((u64)g << 8) | ((u64)b << 16) |
+           ((u64)a << 24) | ((u64)q << 32);
+}
 void OptionEditAnimeSub(int frame,unsigned index){
 if(index<8){
 struct Packet617 *packet=&ocp->frame[frame].packet[index];
@@ -20,14 +25,11 @@ else alpha=phase;
 complement=80-alpha;
 red=Kajyuu(0,complement,255,alpha);
 green=Kajyuu(255,complement,0,alpha);
-color=(u64)red;
-color|=(u64)green<<8;
-color|=0x100000000ULL;
-color|=0x80000000ULL;
+color=rgba(red,green,0,128,1);
+packet->word[5]=color;
 packet->word[7]=color;
 packet->word[9]=color;
 packet->word[11]=color;
-packet->word[5]=color;
 packet->word[13]=color;
 KPutsPlRGBSet(ocp->message[index].handle,red,green,0);
 }}

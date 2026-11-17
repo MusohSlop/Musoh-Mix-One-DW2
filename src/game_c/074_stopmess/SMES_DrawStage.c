@@ -23,10 +23,10 @@ void SMES_DrawStage(void)
     phase = SMES_StgTime % 128;
     packet = SMStgPkt[*(int *)0x70003ffc];
     if (phase < 64) {
-        alpha = 64 - phase;
+        alpha = (64 - phase) * 2;
     } else {
-        alpha = phase - 64;
+        alpha = (phase - 64) * 2;
     }
-    *(u64 *)(packet + 352) = GS_SET_RGBAQ(0x80, 0x80, 0x80, alpha * 2, 1);
+    *(u64 *)(packet + 352) = GS_SET_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
     sceVif1PkRef(&gVif1Packet[*(int *)0x70003ffc], packet, 38, 0, 0, 0);
 }

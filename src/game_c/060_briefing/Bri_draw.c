@@ -30,7 +30,7 @@ extern void sceVif1PkRef(void *packet, void *addr, int size, int opt1, int opt2,
 
 void Bri_draw(void)
 {
-    int i;
+    int i, j;
     char *packet;
     char *p;
     float alpha;
@@ -70,6 +70,6 @@ void Bri_draw(void)
     sceVif1PkRef(packet, (char *)brbuf + SPR_FRAME * 256 + 0x3d40, 8, 0, 0, 0);
     sceVif1PkRef(packet, (char *)brbuf + 0x21c0 + SPR_FRAME * 3344, 209, 0, 0, 0);
     p = SPR_FRAME * 1440 + (char *)brbuf;
-    for (i = 0; i < 10; i++, p += 144)
+    for (j = 0; j < 10; j++, p += 144)
         sceVif1PkRef(packet, p, 9, 0, 0, 0);
 }

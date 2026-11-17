@@ -1,22 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2a7a20"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 12,
- "blocker": "regalloc: loop down-counter and the case-3 constant swap s0/s5",
- "note": "wave5/g2c: new draft; int v + if for movz, case order 1,2,3 (others 17-155)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2a7a20"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 4,
+  "blocker": "Two address-expression allocation differences: packet + 0x3d40 uses v0/a1 reversed; final packet-list base add has reversed operands.",
+  "note": "wave5/g2c: new draft; int v + if for movz, case order 1,2,3 (others 17-155); wave091 F: separate j for the final packet loop fixes both loop-counter register assignments (12->4)."
 }

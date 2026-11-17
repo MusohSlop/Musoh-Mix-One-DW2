@@ -1,22 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2a7e88"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 24,
- "blocker": "stage arm: original shifts stage+8 / stage+7 in each arm (two pseudos) before a shared base add; ours one index pseudo",
- "note": "wave5/g2c: brbuf-> direct (no local), arm order A,C,B, conditional index 190->24; if/else strcpy copies 90, pointer-select 47-51"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2a7e88"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 13,
+  "blocker": "Stage arm first-index add is hoisted; original retains stage+8 in the then arm. Two shifts and copy loop now match.",
+  "note": "wave5/g2c: brbuf-> direct (no local), arm order A,C,B, conditional index 190->24; if/else strcpy copies 90, pointer-select 47-51 wave091 F: separate first/second indices restore the two branch-local shifts (24 -> 13)."
 }
