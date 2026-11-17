@@ -3,9 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721-shortloop",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 84,
- "blocker": "loop layout: original enters the slot-search loop with b to the test (incr; test; body; b incr), ours duplicates the exit test",
- "notes": "2026-11-17: 8 trials: baseline84; no-rerun-loop-opt84; no-strength-reduce84; normal990721164; canonical for84; no-gcse84; explicit goto test134 (fixes first-loop top-test layout but swaps s0/s1 throughout and leaves delay/padding differences); early unit initialization/equality operand reversal134. Baseline retained."
+ "score": 43,
+ "blocker": "slot-search prologue scheduling, limit-copy lifetime and back-edge branch shape; rider loop has one padding NOP and reversed compare operands",
+ "notes": "2026-11-17: 8 trials: baseline84; no-rerun-loop-opt84; no-strength-reduce84; normal990721164; canonical for84; no-gcse84; explicit goto test134 (fixes first-loop top-test layout but swaps s0/s1 throughout and leaves delay/padding differences); early unit initialization/equality operand reversal134. Baseline retained. Fresh RTL phase: 8 checks84,134,58,63,89,87,58,43. Natural do-loop with top-test entry preserves unit/model global allocation unlike bare goto; native while rotates the loop incorrectly. Recovered FP-first GetRootTrans declaration from exact set_disp_model; adopted that same TU sibling divnop/swap profile. Whole check valid MISMATCH572/564,9 relocations,no owned data. No exact/shared changes."
 }
