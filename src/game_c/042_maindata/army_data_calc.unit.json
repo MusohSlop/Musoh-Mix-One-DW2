@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 90,
- "blocker": "Remaining first snapshot-loop address association/register allocation, enemy-loop base reuse and one notification temporary. Pointer-driven main/final loops, morale narrowing and aggregate field addressing now match.",
- "note": "wave091/D eight trials:552baseline,204explicit pointers/deferred signed morale,116local snapshot/continuous final iterator,128helpers+flattened group index,103typed helpers,90separate aggregate update helpers/direct soldier field accepted,90no-strict-aliasing,203no-expensive-optimizations. Original profile retained; authoritative MISMATCH."
+ "score": 64,
+ "blocker": "The opposing-army scan still reuses the maindata base and the morale message uses different registers. The draft is eight bytes shorter.",
+ "note": "Derive snapshot leader positions with separate signed side and record strides. The snapshot loop now agrees aside from one commuted add and the later player-state base register. All 28 relocations resolved."
 }

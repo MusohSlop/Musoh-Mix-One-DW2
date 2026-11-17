@@ -6,8 +6,14 @@ static inline void add_army_power(Army *army, int power)
 {army->w27c+=power;}
 static inline void add_army_member(Army *army)
 {army->w25c++;}
-static inline int group_state(int side, int leader)
-{GroupInfo *group=&group_info[side][leader];return group->force|(group->rank<<4);}
+static inline int group_state(int side_offset, int leader)
+{
+    int leader_offset = leader * (int)sizeof(GroupInfo);
+    const GroupInfo *group = (const GroupInfo *)((const unsigned char *)&group_info
+                                                + (leader_offset + side_offset));
+
+    return group->force | (group->rank << 4);
+}
 void army_data_calc(void)
 {
  int side,i,t,k,max,eng;
@@ -20,7 +26,7 @@ void army_data_calc(void)
    for(side=0;side<2;side++){
     for(i=0;i<11;i++){
      Army *a=&maindata.army[side][i];
-     a->state[t]=group_state(side,a->leader);
+     a->state[t]=group_state(side * (int)sizeof(group_info[0]), a->leader);
      maindata.army[side][i].soldier[t]=a->morale;
     }
    }
