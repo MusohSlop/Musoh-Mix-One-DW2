@@ -35,3 +35,4 @@ Assigned 034_horse,063_evefcty,077_stgtitle,079_crystal,081_title; renew_frame_h
 Assigned011_light,033_locus,037_stageclp,039_shadow. Skip main-exact make_approx_func/DispShadow2; root-owned prior trial notes read.
 - parked InitTraceData67 after four direct-field/source-index forms.
 - exact set_stage_effect_light_for_stage (0x214008):300 text bytes,14 relocations whole MATCH. Separate next-entry and selected-light pointers recover addressing; three builds.
+- exact DispShadow (0x253b10):588 text bytes,12 relocations whole MATCH. Signed counter plus no-rerun-loop-opt recovers forward signed comparison. Four builds. Targeted same-pass check on InitTraceData227 rejected.

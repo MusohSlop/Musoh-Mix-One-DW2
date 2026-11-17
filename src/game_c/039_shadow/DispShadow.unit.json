@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-991111-01",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-rerun-loop-opt"
  ],
  "check": [
   "--relocate"
@@ -15,7 +16,7 @@
   "0x253b10"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 4,
- "blocker": "signed int i is reversed by check_dbra_loop even with i-based q address or i used after loop (i*2+4); unsigned gives sltiu"
+ "state": "exact",
+ "score": 0,
+ "note": "Nov17 B: signed loop counter with no-rerun-loop-opt preserves forward induction and signed slti9. Four source/profile builds, authoritative whole check.py MATCH (588 bytes,12 grounded relocations). Existing compiler/assembler versions and macros retained."
 }
