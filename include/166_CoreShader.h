@@ -19,6 +19,8 @@ void sceVu0FTOI4Vector(int *v0, float *v1);
 float sceVu0InnerProduct(float *v0, float *v1);
 void sceVu0ScaleVectorXYZ(float *v0, float *v1, float t);
 void sceVu0CopyVector(float *v0, float *v1);
+void sceVu0SubVector(float *, const float *, const float *);
+float acosf(float), asinf(float), sinf(float), powf(float, float);
 }
 
 class CMatrix {
@@ -36,12 +38,17 @@ public:
 
 class CVector {
 public:
+    typedef float Components[4];
     float x, y, z, w;
+    operator Components&();
+    void Unit();
+    void Normalize();
     void Set(float vx, float vy, float vz, float vw) {
         x = vx; y = vy; z = vz; w = vw;
     }
     CVector &operator+=(const CVector &v);
     CVector &operator*=(const CMatrix &m);
+    CVector &operator*=(float scale);
 };
 
 class CModelData {
@@ -56,9 +63,12 @@ public:
 /* Fields used by the shader (offsets from the binary). */
 class CCamera {
 public:
-    char pad0[0x20];
+    CVector position;          /* 0x00 */
+    char pad10[0x10];
     CMatrix view;              /* 0x20 */
-    char pad60[0xc0];
+    char pad60[0x40];
+    CMatrix screen;            /* 0xa0 */
+    char pade0[0x40];
     CMatrix projection;        /* 0x120 */
     float m_matW2S[4][4];       /* 0x160 */
     char pad1[0x1bc - 0x1a0];
@@ -98,6 +108,8 @@ public:
 };
 
 extern const float g_fEpsilon;
+extern const float g_fPI;
+void OuterProduct(CVector::Components &, const CVector::Components &, const CVector::Components &);
 
 namespace CS {
 
@@ -166,6 +178,7 @@ u32 *ScissorTriangle(u32 *packet, u32 prim, SNodeArraySet *set);
 int sceVu0ViewVolumeClip(float *out, float m[][4], float *v);
 u32 *RenderTriangleScissor(u32 *packet, CModelData::SPrimData *prim);
 u32 *AddChunkFixObj(u32 *, CFixModelObj *, CModelData::SPrimData *, int);
+u32 *RenderTriangle3(u32 *, CModelData::SPrimData *);
 
 }
 
