@@ -7,7 +7,6 @@ void KPutsSPControlLeftFade(int id)
     SpAnim *p = &kc.sp_anim[id][1];
     SpVertex *v;
     int time, counter, half, rest, a, b, n;
-    u64 c0, c1, c2, c3;
 
     if (kc.sp_enabled && p->active) {
         v = KspbufSelect(1, id)->vertex;
@@ -22,22 +21,18 @@ void KPutsSPControlLeftFade(int id)
             half = time - half;
             a = Kajyuu(0, time - counter, 128, counter);
             b = Kajyuu(0, half - rest, 128, rest);
-            c0 = (v[0].color & ALPHA_MASK) | a << 24;
-            c1 = (v[1].color & ALPHA_MASK) | b << 24;
-            c2 = (v[2].color & ALPHA_MASK) | a << 24;
-            c3 = (v[3].color & ALPHA_MASK) | b << 24;
-            v[0].color = c0;
-            v[1].color = c1;
-            v[2].color = c2;
-            v[3].color = c3;
+            v[0].color = (v[0].color & ALPHA_MASK) | a << 24;
+            v[1].color = (v[1].color & ALPHA_MASK) | b << 24;
+            v[2].color = (v[2].color & ALPHA_MASK) | a << 24;
+            v[3].color = (v[3].color & ALPHA_MASK) | b << 24;
             n = p->time / 2;
-            rest = p->counter;
-            if (n >= rest) {
-                half = n - rest;
-                a = Kajyuu(p->from_x, half, p->to_x, rest) * 16;
+            counter = p->counter;
+            if (n >= counter) {
+                half = n - counter;
+                a = Kajyuu(p->from_x, half, p->to_x, counter) * 16;
                 v[2].uv.u = a;
                 v[4].uv.u = a;
-                a = Kajyuu(p->from_y, half, p->to_y, rest) * 16;
+                a = Kajyuu(p->from_y, half, p->to_y, counter) * 16;
                 v[2].w1.pos.x = a;
                 v[4].w1.pos.x = a;
             }

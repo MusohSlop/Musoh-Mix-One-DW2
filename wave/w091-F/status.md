@@ -9,3 +9,5 @@ Parked unchanged after 8 iterations: MusouMCardGameStartKakunin (18).
 OptionEditAnimeSub: MATCH, 356 bytes; RGBAQ helper and vertex-order stores fix packing/scheduling.
 KPutsSPControlExtFade: nonmatching 42 -> 2; direct vertex-order color updates; only first-call delay-slot scheduling remains.
 Parked SMES_DrawMess (58) after 8 iterations; RGBAQ helpers and separate counters do not improve it.
+KPutsSPControlLeftFade: nonmatching 79 -> 39; counter reuse fixes vertex base/color allocation; initial half/rest/alpha allocation remains.
+Parked SMES_ActInMess (46) after 8 iterations.

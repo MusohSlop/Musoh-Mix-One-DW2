@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x25a5b0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 79,
- "blocker": "regalloc only: time/half/rest/a pseudos get a0/s1/s3/s0 vs original v1/s0/s1/s2 (cleaned from m2c draft)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x25a5b0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 39,
+  "blocker": "Initial time/half/rest/alpha allocation and half-clamp setup scheduling; vertex base and color-store blocks now match.",
+  "note": " wave091 F: reuse counter for UV interpolation and direct vertex-order colors (79 -> 39)."
 }
