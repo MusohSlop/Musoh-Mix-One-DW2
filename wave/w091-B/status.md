@@ -122,3 +122,11 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 ## Converge initialization last-use recovery
 
 - init_converge_vu1_part:9 ->7, whole356B MISMATCH with4B literal MATCH,10 relocations. Two fresh checks: whole-record helper9 (CSE merges pointer, flags still has no death); flags/speed initialized before reciprocal life7. Division now owns duration REG_DEAD instead of speed store, removing that store priority and allowing earlier flags source order to reproduce every original store. Remaining seven differences are only table-base/index-result and origin v0/v1 allocation: local-alloc gives short index/slot quantity first free v0 ahead of longer table-base quantity. No additional supported native lifetime/type lever; header/profile unchanged.
+
+- Resume HI-copy pass: set_rambuPIKA remains7. Input-age scalar snapshot20 changes promotion/truncations; two-union snapshot/copy7 collapses to baseline. Two hypotheses plus one corrected C89 declaration failure. No source retained, no further concrete copy boundary.
+
+## PCRTC register-field expression recovery
+
+- exact g_FeedBackPCRTC (264B):53 ->0 after four fresh RTL-guided checks. Initial RTL already reassociated the source OR tree from DX|height|widthconstant|DY into DX|height|DY|widthconstant. Incremental EXTDATA construction prevents that reassociation; declare native width_field after height insertion to preserve its grouped constant and give the width load the g_pDisplayInfo last use. Width-field-only47, early-width incremental68, direct incremental122, scoped late-width incremental0. Fresh whole MATCH with8 grounded relocations, no owned data; profile/header unchanged.
+
+- AddChunkNormalPacket remains251 after one fresh typed-subpacket check. Baseline initial RTL folds the packet total to9*n2+13 before loop motion. Native PlanePacketWords(texture,color,position) keeps separate expressions but GCC2.9 leaves the aggregate in memory: score691 and261 versus254 outer-loop RTL instructions, with additional invariant motion. Rejected; scalar locals/helper/no-GCSE/no-rerun probes already covered the remaining obvious boundaries. No source/profile retained and no further supported representation lead.
