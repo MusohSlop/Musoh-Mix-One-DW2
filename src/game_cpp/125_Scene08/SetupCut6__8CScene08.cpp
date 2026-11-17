@@ -18,17 +18,21 @@ static __inline__ void Attach251(Human251 *owner, ModelData251 *model, MotionDat
     }
 }
 
-extern "C" void SetupCut6__8CScene08(Scene251 *s)
+struct CScene08 : Scene251 {
+    void SetupCut6();
+};
+
+void CScene08::SetupCut6()
 {
     for (int i = 0; i < 3; i++) {
-        s->actors[i]->Visible(i == 0);
-        s->actors[i]->Enable(i == 0);
-        s->actors[i]->ResetCloth();
+        actors[i]->Visible(i == 0);
+        actors[i]->Enable(i == 0);
+        actors[i]->ResetCloth();
     }
     InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(21, _10CBaseScene$m_clothArray);
-    SetMotion__13CBaseModelObjP11CMotionData(s->actors[0], _13CSceneManager$m_motionArray[220]);
+    SetMotion__13CBaseModelObjP11CMotionData(actors[0], _13CSceneManager$m_motionArray[220]);
     {
-        Human251 *h = s->actors[0];
+        Human251 *h = actors[0];
         MotionData251 *m = _13CSceneManager$m_motionArray[223];
         h->secondary.data = m;
         if (m) {
@@ -39,7 +43,7 @@ extern "C" void SetupCut6__8CScene08(Scene251 *s)
             sm->end = last;
         }
     }
-    Human251 *a = s->actors[0];
+    Human251 *a = actors[0];
     ModelData251 *model = _13CSceneManager$m_modelArray[44];
     MotionData251 *motion = _13CSceneManager$m_motionArray[221];
     int bone = 25;

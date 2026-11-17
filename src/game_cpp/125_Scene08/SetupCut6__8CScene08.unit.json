@@ -20,5 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 6,
- "blocker": "register-only: secondary-motion block (h a1/m v0 in orig, v1/a0 ours); Assign/inline/member/reload forms tried"
+ "blocker": "register-only: secondary-motion block (h a1/m v0 in orig, v1/a0 ours); Assign/inline/member/reload forms tried",
+ "member_function": "Use the original compiler-mangled CScene08 member symbol and the scene layout from the neighboring cut setup. Identical relocated rows to the existing source, MISMATCH 6 at 372/372 bytes; remaining secondary-motion state allocation."
 }
