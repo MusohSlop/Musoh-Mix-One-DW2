@@ -1,0 +1,25 @@
+{
+ "sections": {
+  ".lit4": {
+   "section": ".lit4",
+   "offset": 6500
+  },
+  ".sbss": {
+   "address": "0x3bcf24"
+  }
+ },
+ "section_ranges": {
+  ".data": [
+   {
+    "offset": 0,
+    "size": 656,
+    "address": "0x39d890"
+   },
+   {
+    "offset": 656,
+    "size": 240,
+    "address": "0x39db50"
+   }
+  ]
+ }
+}

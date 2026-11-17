@@ -5,17 +5,20 @@
   "--compiler-version",
   "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/168_SceneManager/Create__13CSceneManagerss.bindings.json",
  "functions": [
   "0x2f13e0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 497,
- "blocker": "m2c mechanical draft compiled as C (mangled name as C identifier); needs C++ class recovery"
+ "state": "exact",
+ "score": 0,
+ "note": "wave091 A: C++ constructor recovery from exact CBaseScene::Create; camera scale initialized first; texture virtual Init(int,int) returns int. Six .lit4 constants grounded at original loads, whole check.py MATCH."
 }

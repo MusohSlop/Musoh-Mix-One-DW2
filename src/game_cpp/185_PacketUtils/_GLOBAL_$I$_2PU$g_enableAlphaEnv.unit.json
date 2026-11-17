@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -15,7 +18,7 @@
   "0x2fa320"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 727,
- "blocker": "m2c mechanical draft compiled as C (mangled name as C identifier); needs C++ class recovery"
+ "state": "exact",
+ "score": 0,
+ "note": "wave091 A: recover correctly sized VIF/GIF packet unions (32-bit command and 64-bit/raw views), group field initialization by packet, and use 64-bit GIF constants. C++ profile; whole check.py MATCH."
 }
