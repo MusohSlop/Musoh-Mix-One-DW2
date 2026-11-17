@@ -1,4 +1,4 @@
-Checkpoint104: 3,331/3,704 functions (89.930%); 768,532/1,183,728 function bytes (64.924%) byte-identical.
+Checkpoint104: 3,331/3,704 functions (89.930%); 768,532/1,183,728 function bytes (64.925%) byte-identical.
 
 All 2,658 units freshly rebuilt. Zero failed builds/bindings/claims, zero unexpected matches, no previously exact functions lost. Plain C/C++: 2,772/601,256B; shared macros:354/156,348B; original assembly:205/10,928B.
 
