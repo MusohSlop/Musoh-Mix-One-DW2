@@ -18,27 +18,31 @@ void DrawFireRotateOne4(SplashSheet *sheet, int buf)
     int iv[4];
     void *pk;
     EffectVector *fpos;
+    EffectVector *position = &sheet->position;
+    unsigned char *falls;
     SheetPacket *packet;
     SheetVertices *vertices;
     float q;
     int i, j;
 
-    if (sceVu0ClipAll(&vMin, &vMax, GsWSMATRIX, &sheet->position, 1))
+    if (sceVu0ClipAll(&vMin, &vMax, GsWSMATRIX, position, 1))
         return;
-    if (g_pFalls == 0)
+    falls = g_pFalls;
+    if (falls == 0)
         return;
-    fpos = (EffectVector *)(g_pFalls + 0x240);
+    fpos = (EffectVector *)(falls + 0x240);
     ee_copy16(&center, fpos);
     pk = gVif1Packet + buf * 32;
     sceVif1PkRef(pk, SheetAlphaADD1, 6, 0, 0, 0);
     sceVif1PkRef(pk, TestReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, EffDimxReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, Tex1RegOn, 3, 0, 0, 0);
-    sceVif1PkRef(pk, SHEET_PACKET(sheet, 2), 3, 0, 0, 0);
+    /* The clamp packet follows the two frame packets. */
+    sceVif1PkRef(pk, (unsigned char *)sheet + 0x130, 3, 0, 0, 0);
     sceVif1PkCnt(pk, 0);
     sceVif1PkAlign(pk, 2, 0);
     ee_unit_matrix(work);
-    sceVu0TransMatrix(world, work, &sheet->position);
+    sceVu0TransMatrix(world, work, position);
     sceVu0MulMatrix(world, GsWSMATRIX, world);
     ee_vu0_rot_matrix_z(work, work, sheet->rotation);
     ee_vu0_rot_matrix_y(work, work, 0.39269909f);

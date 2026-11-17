@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 80,
- "blocker": "spill slot order of loop-invariant addresses; fpos pseudo (s2) vs spilled copy"
+ "blocker": "spill slot order of loop-invariant addresses; fpos pseudo (s2) vs spilled copy",
+ "note": "Snapshot the guarded falls pointer and reference the clamp packet at its native offset. The source recovery is byte-neutral at score 80. Direct 1056/1056 B MISMATCH, 43 grounded relocations, owned .data 32 B and .lit4 8 B MATCH."
 }
