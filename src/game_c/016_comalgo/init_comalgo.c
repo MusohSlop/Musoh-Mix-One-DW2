@@ -61,10 +61,19 @@ void init_comalgo(void){
  a->initial=360000;a->unknown=0;}
  g=&group_info[0][0];
  for(side=0;side<2;side++)for(i=254;i>=0;i--,g=AdvanceRecord(g,sizeof(*g))){
-  Group*leader=&group_info[side][g->def->leader];
+  int leader_offset = g->def->leader * (int)sizeof(Group);
+  int side_offset = side * (int)sizeof(group_info[0]);
+  Group *leader = (Group *)((u8 *)&group_info + (leader_offset + side_offset));
   g->army=leader->def->leader==g->def->leader?leader->army:get_army_id(side,leader->def->leader);
-  maindata.army[side][g->army].hp+=g->current;
-  maindata.army[side][g->army].count++;
+  {
+   int army_side_offset = side * (int)sizeof(maindata.army[0]);
+   int army_offset = g->army * (int)sizeof(Army);
+   Army *roster = (Army *)((u8 *)&maindata + (army_offset + army_side_offset));
+   roster->hp += g->current;
+   army_offset = g->army * (int)sizeof(Army);
+   roster = (Army *)((u8 *)&maindata + (army_offset + army_side_offset));
+   roster->count++;
+  }
  }
  set_map_info();change_map_info_status();g=&group_info[0][0];
  for(side=0;side<2;side++)for(i=0;i<255;i++,g=AdvanceRecord(g,sizeof(*g))){
