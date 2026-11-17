@@ -73,7 +73,8 @@ extern struct {
 } maindata;
 extern int fptosi(float);
 extern int get_locus_id(const SgGroup *group);
-extern void can_put_block(SgGroup *, int, int), init_motion_table(void *, int), InitItemResult(SgUnit *);
+extern int can_put_block(SgGroup *, int, int);
+extern void init_motion_table(void *, int), InitItemResult(SgUnit *);
 extern void set_unit_kind(SgUnit *, int), sceVu0ApplyMatrix(SgVec *, SgMat *, SgVec *);
 
 #define SG_PI 3.1415927f
