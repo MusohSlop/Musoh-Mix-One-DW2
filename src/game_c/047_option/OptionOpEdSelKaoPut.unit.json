@@ -15,7 +15,7 @@
   "0x280388"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "note": "typed packet/list/status fields plus inline UV getters and bounded model search; only equality-branch operand order remains after 8 search iterations"
+ "state": "exact",
+ "score": 0,
+ "note": "typed layouts, UV getters, and bounded model search; selected-first equality matches branch operand order; fresh full MATCH"
 }

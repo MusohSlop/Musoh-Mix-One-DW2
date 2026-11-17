@@ -32,7 +32,7 @@ void OptionOpEdSelKaoPut(int frame)
         sprite->tex = OTexGet(slot, 2);
         selected = gstatus.selected[slot - 72];
         for (i = 0; i < 28; i++)
-            if (oped_char2modelno[i] == selected)
+            if (selected == oped_char2modelno[i])
                 break;
         if (i == 28)
             i = 0;
