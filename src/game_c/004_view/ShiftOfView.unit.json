@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-thread-jumps"
  ],
  "check": [
   "--relocate"
@@ -16,6 +17,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 99,
- "blocker": "regalloc: FP temp registers and a hoff-arm pitch/yaw kept in registers across the rotation matrix; inline-helper structure (CircleOfView_Target/ColliCheckTransparent bodies) reproduced [w6 big1b: divnop native / profile]"
+ "score": 66,
+ "blocker": "FP registers and ground/groundp ordering; hoff-arm pitch/yaw reloads across matrix setup. Collision branch shortcut restored with -fno-thread-jumps. Target3504 B, candidate3512 B, authoritative MISMATCH at0x7c; .lit4/.data MATCH.",
+ "note": "Wave091-D eight trials: baseline99 (after fixing stale local-data binding); expanded cached rotations266 INVALID due duplicate statics; shared static vectors326; block-local output angle72; block-local input distance/direction70; no-thread-jumps66 retained; optional cached-angle matrix helper275; reused collision distance66. Stable .data section binding replaces stale zd.117/yd.118 names; this INVALID repair is not an exact gain. No shared helper/header changes."
 }

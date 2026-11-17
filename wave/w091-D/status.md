@@ -27,3 +27,5 @@ No retained source changes after further grounded trials: InitFeedBack278 (8 tri
 init_texture_buffer273 unchanged after eight trials (height aliases, counter scopes/order, dimensions, optimizer switches). check_chara_coregion117→66 retained: delayed base initialization and clearer work/own motion pointer lifetimes; target1304/candidate1300 B, fresh check MISMATCH with owned .lit4 MATCH. Eight trials; remaining branches/registers and angle-wrap copy.
 
 CheckDispUnit165→60 retained: inline view helper returns int with explicit zero fallback, and no-strict-aliasing restores fade-field reload after packet write. Fresh check MISMATCH848/840 B; eight trials. Extra hoisted matrix address/callee-save register remains.
+
+CheckInvolve178 unchanged after eight trials. ShiftOfView99→66 retained: local angle/distance lifetimes and no-thread-jumps; fresh check MISMATCH3512/3504 B, .lit4/.data MATCH. Repaired stale zd/yd local-symbol binding with the original .data section base; no exact gain from repair. Eight trials completed.
