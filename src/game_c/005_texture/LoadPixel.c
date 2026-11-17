@@ -1,37 +1,28 @@
-/* m2c draft: preserves64-bit texture descriptors/TCC and uses a pointer
-   allocator result. Capped exponent helper; remaining register matching work. */
-#define NULL 0
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
+/* texture.c: upload a TIM image to a texture-bank slot and return TEX0. */
 typedef unsigned long long u64;
-typedef unsigned int s128 __attribute__((mode(TI)));
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
 
-void FlushCache(int);
-void SetDraw(int);
-void WaitLoadImage(void);
-void free(void*);
-void *memcpy(void*,const void*,unsigned);
-void *pMalloc(unsigned);
-int sceGsExecLoadImage(void*,void*);
-int sceGsSetDefLoadImage(void*,short,short,short,short,short,short,short);
-extern s8 LoadImageEnv[];
-extern unsigned char *gulTexData;
+typedef struct {
+    unsigned int size;
+    unsigned short x, y;
+    short width, height;
+} TimImage;
 
-static __inline__ s16 pixel_exponent(s16 dimension)
+typedef struct {
+    u64 address;
+    int width, height;
+    int psm;
+    int pad[3];
+} TexBuffData;
+
+extern signed char LoadImageEnv[];
+extern TexBuffData *gulTexData;
+
+extern void FlushCache(int), SetDraw(int), WaitLoadImage(void), free(void *);
+extern void *memcpy(void *, const void *, unsigned int), *pMalloc(unsigned int);
+extern int sceGsExecLoadImage(void *, void *);
+extern int sceGsSetDefLoadImage(void *, short, short, short, short, short, short, short);
+
+static __inline__ short pixel_exponent(short dimension)
 {
     int exponent = 0, size = 1;
     if (size < dimension) {
@@ -43,65 +34,69 @@ static __inline__ s16 pixel_exponent(s16 dimension)
     return exponent;
 }
 
-u64 LoadPixel(void *arg0, u32 arg1, u16 arg2, u16 arg3, s32 texture) {
-    u16 blocks;
-    s16 temp_a4;
-    s16 temp_a4_2;
-    s16 temp_s8;
-    s16 var_s3;
-    s16 var_v1;
-    s16 var_v1_2;
-    u64 temp_a1;
-    s32 temp_s0;
-    s32 temp_v0;
-    void *temp_v0_2;
-    s32 temp_v1;
-    s32 var_a0;
-    s32 var_a0_2;
-    s64 var_s5;
-    void *temp_s4;
+u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
+              unsigned short y, int texture)
+{
+    unsigned short blocks;
+    short width, height;
+    u64 format;
+    int payload_size;
+    int buffer_width;
+    void *pixels;
+    long long psm;
+    const unsigned char *cursor = (const unsigned char *)image;
+    unsigned int size = image->size;
 
-    temp_a1 = arg1 & 7;
-    temp_v0 = M2C_FIELD(((texture << 5) + gulTexData), s32 *, 8);
-    temp_s4 = arg0;
-    temp_s8 = M2C_FIELD(temp_s4, s16 *, 10);
-    temp_v1 = temp_v0 + 0x3F;
-    var_s3 = M2C_FIELD(arg0, s16 *, 8);
-    blocks = (temp_v0 + 63) / 64;
-    switch (temp_a1) {                              /* irregular */
+    format = type & 7;
+    buffer_width = gulTexData[texture].width;
+    cursor += sizeof(image->size) + sizeof(image->x) + sizeof(image->y);
+    height = ((const short *)cursor)[1];
+    width = ((const short *)cursor)[0];
+    blocks = (buffer_width + 63) / 64;
+    cursor += sizeof(width) + sizeof(height);
+    switch (format) {
     default:
-        var_s5 = 1;
-        var_s3 = (s16) ((s32) (var_s3 * 2) / 3);
+        psm = 1;
+        width = (short)((int)(width * 2) / 3);
         break;
     case 0:
-        var_s5 = 0x14;
-        var_s3 *= 4;
+        psm = 20;
+        width *= 4;
         break;
     case 1:
-        var_s5 = 0x13;
-        var_s3 *= 2;
+        psm = 19;
+        width *= 2;
         break;
     case 2:
-        var_s5 = 2;
+        psm = 2;
         break;
     }
-    temp_s0 = M2C_FIELD(arg0, s32 *, 0) - 0xC;
-    texture <<= 5;
-    temp_v0_2 = pMalloc(temp_s0);
-    memcpy(temp_v0_2, temp_s4 + 12, temp_s0);
-    sceGsSetDefLoadImage(LoadImageEnv, (s16) ((*(u64 *)(texture + gulTexData) >> 6) & 0xFFFF), (s16)blocks, var_s5, (s16) (arg2 & 0xFFFF), (s16) (arg3 & 0xFFFF), var_s3, temp_s8);
+
+    payload_size = size - sizeof(*image);
+    /* Convert the slot index to its byte offset before the upload calls. */
+    texture *= sizeof(*gulTexData);
+    pixels = pMalloc(payload_size);
+    memcpy(pixels, cursor, payload_size);
+    sceGsSetDefLoadImage(LoadImageEnv,
+        ((const TexBuffData *)((const unsigned char *)gulTexData + texture))->address >> 6,
+        (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
     FlushCache(0);
     SetDraw(0);
-    sceGsExecLoadImage(LoadImageEnv, temp_v0_2);
+    sceGsExecLoadImage(LoadImageEnv, pixels);
     WaitLoadImage();
     SetDraw(1);
-    free(temp_v0_2);
-    var_v1 = pixel_exponent(M2C_FIELD(texture + gulTexData, s16 *, 8));
+    free(pixels);
     {
-        unsigned char *texture_bank = gulTexData;
-        var_v1_2 = pixel_exponent(M2C_FIELD(texture + texture_bank, s16 *, 12));
-        return (*(u64 *)(texture + texture_bank) >> 6) | (0x8000ULL << 0x13)
-            | (((s64)((s64)var_v1 << 0x30) >> 0x16) | ((u64)(var_s5 << 0x30) >> 0x1C))
-            | (((u64)blocks << 14) | ((s64)((s64)var_v1_2 << 0x30) >> 0x12));
+        u64 psm_high = (u64)psm << 48;
+        u64 block_field = blocks;
+        short tw = pixel_exponent(
+            ((const TexBuffData *)((const unsigned char *)gulTexData + texture))->width);
+        const unsigned char *texture_bank = (const unsigned char *)gulTexData;
+        short th = pixel_exponent(((const TexBuffData *)(texture_bank + texture))->height);
+        u64 address_and_color =
+            (((const TexBuffData *)(texture_bank + texture))->address >> 6) | (1ULL << 34);
+        u64 width_format = ((u64)tw << 26) | (psm_high >> 28);
+        u64 height_stride = (block_field << 14) | ((u64)th << 30);
+        return (address_and_color | width_format) | height_stride;
     }
 }
