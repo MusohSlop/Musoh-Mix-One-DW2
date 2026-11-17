@@ -61,6 +61,7 @@ void get_replaydata(int frame){
   cl0buf->has_player=0;
   for(side=0;side<2;++side){
    int index,used=0;
+   int side_offset = side * (int)sizeof(group_info[0]);
    ReplayRecord *record=maindata.records[side];
    view=cl0buf;
    for(index=0;index<12;++index,++record){
@@ -70,9 +71,11 @@ void get_replaydata(int frame){
     view->ranks[side][used]=0;
     view->replay_index[side][used]=index;
     view->opponent[side][used]=-1;
-    state=group_info[side][record->group].state;
+    state = ((Group *)((unsigned char *)&group_info
+        + (record->group * (int)sizeof(Group) + side_offset)))->state;
     if(!state->special)view->has_player=1;
-    state=group_info[side][record->group].state;
+    state = ((Group *)((unsigned char *)&group_info
+        + (record->group * (int)sizeof(Group) + side_offset)))->state;
     view->direction[side][used]=state->direction;
     identity=state->identity;
     if(record->death>0){
