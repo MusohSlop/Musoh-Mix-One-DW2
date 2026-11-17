@@ -32,6 +32,7 @@ void get_next_field(struct Unit370*p){
   else if(wall370(point)&8)copy370(p->cache.v,point);
   else if(p->cache.whole)copy370(point,p->cache.v);
  }
- if(!get_shortest_root(p->dest.v,point,p->next.v,&p->nextDir,p->flags))p->failed=1;
- delta[1]=p->next.v[1]-p->dest.v[1];delta[0]=p->next.v[0]-p->dest.v[0];d=direction370(delta);if(d!=8)p->dir=d;
+ {U8*from=p->dest.v;U8*next=p->next.v;
+ if(!get_shortest_root(from,point,next,&p->nextDir,p->flags))p->failed=1;
+ delta[1]=next[1]-from[1];delta[0]=p->next.v[0]-p->dest.v[0];d=direction370(delta);if(d!=8)p->dir=d;}
 }

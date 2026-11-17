@@ -19,7 +19,7 @@ static inline float DistanceXZ(const float*a,const float*b){float x=a[0]-b[0],z=
 int check_near_unit(Unit*unit,UnitGroup*ownGroup,int targetGroup){
  UnitGroup*enemy=&unit_group[targetGroup];Unit*target;int longRange=0,selected=9,result,i;
  float nearest=360000.0f,angle;
- switch(unit->mode){case 2:case 3:nearest=36000000.0f;longRange=1;break;}
+ if(unit->mode==2){nearest=36000000.0f;longRange=1;}else if(unit->mode==3){nearest=36000000.0f;longRange=1;}else{nearest=360000.0f;longRange=0;}
  result=2;
  target=enemy->units;
  for(i=0;i<9;i++,target++){

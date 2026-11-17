@@ -7,11 +7,7 @@ extern unsigned char mutual_dist_low[54][54],mutual_dist_high[54][54];
 extern int check_between_wall(struct Point *,struct Point *,unsigned char);
 extern int check_wall(struct Point *,struct Point *,unsigned char),rand(void);
 static __inline__ int Step(unsigned first,unsigned last){if(first==last)return 0;return first<last?1:-1;}
-static __inline__ int Direction(int *d){
- if(d[0]==0){if(d[1]==0)return 8;return d[1]>0?0:4;}
- if(d[0]>0){if(d[1]==0)return 2;return d[1]>0?1:3;}
- if(d[1]==0)return 6;return d[1]>0?7:5;
-}
+static __inline__ int Direction(int*d){int r;if(d[0]==0){if(d[1]==0)r=8;else r=d[1]>0?0:4;}else if(d[0]>0){r=2;if(d[1]!=0)r=d[1]>0?1:3;}else{r=6;if(d[1]!=0)r=d[1]>0?7:5;}return r;}
 int get_shortest_root(struct Point *start,struct Point *end,struct Point *out,unsigned char *direction,unsigned char mode){
  struct Point path[2],point,trial;int delta[2];
  unsigned char (*distance)[54];struct SearchNode *node;
@@ -47,7 +43,7 @@ int get_shortest_root(struct Point *start,struct Point *end,struct Point *out,un
  if(success){
   current=0;steps=0;
   do{
-   point.x=search_map_data[current].point.x;point.z=search_map_data[current].point.z;
+   point.z=search_map_data[current].point.z;point.x=search_map_data[current].point.x;
    next=search_map_data[current].previous;
    do{
     int dx=Step(point.x,search_map_data[next].point.x),dz=Step(point.z,search_map_data[next].point.z);

@@ -15,8 +15,7 @@
     "0x2322a0"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 16,
-  "note": "FP regalloc: wrapped angle gets $f0 (orig $f1, so bc1fl instead of bc1f+delay mov); declaring s,c at function scope fixes the f20/f21 swap (variant v8 score 32) | wave091/E: 20->16 with common Wrap helper, function-scoped s/c and scale assigned after sincos. Eight variants exhausted.",
-  "blocker": "second angle-wrap copy hoisted before first compare; first wrap and sincos/scale blocks exact"
+  "state": "exact",
+  "score": 0,
+  "note": "FP regalloc: wrapped angle gets $f0 (orig $f1, so bc1fl instead of bc1f+delay mov); declaring s,c at function scope fixes the f20/f21 swap (variant v8 score 32) | wave091/E: 20->16 with common Wrap helper, function-scoped s/c and scale assigned after sincos. Eight variants exhausted. Second bounded pass:16->MATCH436 B in four attempts. Reuse diff for second wrapped absolute magnitude instead of scoped d2; this keeps original source-angle value live through lower-bound comparison and restores delay-slot copy. Hybrid macro/raw second wraps stayed16. Fresh whole-object and owned literals verified."
 }
