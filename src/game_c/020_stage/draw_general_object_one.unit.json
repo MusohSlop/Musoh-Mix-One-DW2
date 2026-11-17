@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x227988"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 501,
- "blocker": "first draft (m2c + sibling packet style): packet/test pointer spill choice and scheduling differ"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x227988"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 160,
+  "blocker": "matrix/light setup lifetime and packet/env saved registers; entry/ref loop allocation",
+  "note": "nov17/E (8 iterations):501->160. Scope packet writers into inline BeginAlpha/BeginTest helpers, retaining test pointer return, and split lights extraction/increment before env_mode initialization. Both packet bodies now exact except saved packet register. Remaining matrix lifetime and light/level precomputation before mode branch, loop register allocation and packet/env s7/s8 swap. Local list slot and no-strict-aliasing unchanged. Same helpers compile inline; no shared files changed."
 }

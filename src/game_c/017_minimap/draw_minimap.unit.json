@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/017_minimap/draw_minimap.bindings.json",
- "functions": [
-  "0x2256f0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 172
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/017_minimap/draw_minimap.bindings.json",
+  "functions": [
+    "0x2256f0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 172,
+  "note": " | nov17/E (7 attempts): reordered origin/step stores and scalar initialization173; no-gcse392, no-strict-aliasing172 and shortloop172; DrawGroup helper not inlined/rejected. Baseline172 retained. Main blockers matrix setup FP allocation, same-global base CSE for second group, and packet loop constants."
 }

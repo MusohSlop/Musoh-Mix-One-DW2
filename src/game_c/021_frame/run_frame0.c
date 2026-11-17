@@ -1,18 +1,13 @@
 #include "021_frame.h"
 
-static inline float Wrap(float value)
-{
-    float result;
-
-    if (value > 3.1415927f)
-        result = value - 6.2831855f;
-    else {
-        result = value;
-        if (result <= -3.1415927f)
-            result += 6.2831855f;
+#define WRAP_ANGLE(result, value)              \
+    if ((value) > 3.1415927f)                  \
+        result = (value) - 6.2831855f;         \
+    else {                                     \
+        result = (value);                      \
+        if (result <= -3.1415927f)             \
+            result += 6.2831855f;              \
     }
-    return result;
-}
 
 static inline float Remainder(float angle)
 {
@@ -84,23 +79,27 @@ void run_frame0(Frame *f)
         else
             add = 0.0f;
         f->angle = Remainder(f->angle + add);
-        if (f->active) {
-            RideInfo *ride = f->ride;
+        {
+            float adjustment = add;
 
-            if (ride->locked == 0) {
-                RideMount *horse = ride->horse;
-                float t, r;
+            if (f->active) {
+                RideInfo *ride = f->ride;
 
-                t = horse->angle - add;
-                r = Wrap(t);
-                horse->angle = r;
-                horse = ride->horse;
-                t = horse->head_angle + add;
-                r = Wrap(t);
-                horse->head_angle = r;
+                if (ride->locked == 0) {
+                    RideMount *horse = ride->horse;
+                    float t, r;
+
+                    t = horse->angle - adjustment;
+                    WRAP_ANGLE(r, t);
+                    horse->angle = r;
+                    horse = ride->horse;
+                    t = horse->head_angle + adjustment;
+                    WRAP_ANGLE(r, t);
+                    horse->head_angle = r;
+                }
+                if (blend < 0.0f)
+                    set_interpolate_motion(f->motion_set, ride, 0, 42, f->entry->flags & 0x4000, 0.0f);
             }
-            if (blend < 0.0f)
-                set_interpolate_motion(f->motion_set, ride, 0, 42, f->entry->flags & 0x4000);
         }
     } else
         revise_angle(f);
@@ -116,7 +115,7 @@ void run_frame0(Frame *f)
                 {
                     float t = f->angle + 3.1415927f, r;
 
-                    r = Wrap(t);
+                    WRAP_ANGLE(r, t);
                     f->input_direction = r;
                 }
                 break;
@@ -125,7 +124,7 @@ void run_frame0(Frame *f)
                 {
                     float t = f->angle + -1.5707964f, r;
 
-                    r = Wrap(t);
+                    WRAP_ANGLE(r, t);
                     f->input_direction = r;
                 }
                 break;
@@ -134,7 +133,7 @@ void run_frame0(Frame *f)
                 {
                     float t = f->angle + 1.5707964f, r;
 
-                    r = Wrap(t);
+                    WRAP_ANGLE(r, t);
                     f->input_direction = r;
                 }
                 break;

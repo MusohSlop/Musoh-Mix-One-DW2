@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x24ea68"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 443
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x24ea68"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 443,
+  "note": " | nov17/E (7 attempts): total-1 address retention435 versus443; explicit count reloads440; no-gcse788,991111539,no-strict-aliasing443. No source retained; larger return-flow and register allocation differences remain."
 }

@@ -5,7 +5,8 @@
     "--compiler-version",
     "2.9-ee-990721",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111a",
+    "--flag=-fno-strict-aliasing"
   ],
   "check": [
     "--relocate"
@@ -16,6 +17,6 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 87,
-  "note": "wave091/E: 104->87 with per-arm motion reload after hit result. Eight variants; remaining pre-attack motion/float copies, loop-hoisted result==2 constant, combo narrowing."
+  "score": 5,
+  "note": "wave091/E: 104->87 with per-arm motion reload after hit result. Eight variants; remaining pre-attack motion/float copies, loop-hoisted result==2 constant, combo narrowing. Second bounded pass: 87->5 with no-strict-aliasing, separate initial/motion pointer lifetimes, explicit stop=2 in inner-loop initializer, and preloaded unsigned-short combo. Same852 B; remaining prologue sd s0 scheduling, cooldown store using v1 versus a2, and order of loop constants1/2. Eight attempts; named hit constant worsens43, extra branch pointer alias unchanged5."
 }

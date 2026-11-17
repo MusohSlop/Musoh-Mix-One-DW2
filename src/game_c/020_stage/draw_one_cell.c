@@ -60,12 +60,13 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
     CellVertex *v1 = v0 + 161;
     float z = pos[2];
     float x = pos[0];
-    StageTexInfo *tex = Stg_texinfp + v0->tex;
+    StageTexInfo *tex = Stg_texinfp;
     Quad *head;
     unsigned int *q;
     float *xyz, *top, *rgb, *uv;
     int i;
 
+    tex += v0->tex;
     if (!Blk_num) {
         Pinf.start = sceVif1PkReserve(packet, 12);
         Pinf.b = 1;
@@ -76,13 +77,15 @@ void draw_one_cell(CellVertex *v0, float *pos, void *packet)
     xyz = (float *)(q + 1);
     top = (float *)(q + 13);
     Pinf.b += 8;
-    q[25] = Pinf.b | 0x68048000;
-    rgb = (float *)(q + 26);
+    q += 25;
+    q[0] = Pinf.b | 0x68048000;
+    rgb = (float *)(q + 1);
     Pinf.b += 4;
-    q[38] = Pinf.b | 0x64048000;
-    uv = (float *)(q + 39);
+    q += 13;
+    q[0] = Pinf.b | 0x64048000;
+    uv = (float *)(q + 1);
     Pinf.b += 4;
-    q[47] = 0;
+    q[9] = 0;
     Blk_num++;
     head[3].l[0] = tex->tex0;
     head[4].l[0] = Stg_tex0_buff[tex->id];
