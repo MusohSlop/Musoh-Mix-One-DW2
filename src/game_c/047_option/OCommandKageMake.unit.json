@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 15,
- "note": "regalloc/sched: target->head stored from the last copy (t1) instead of destination (a2), and the lists address add issues before sd s0; loop now matches (last=destination after the copy)"
+ "note": "regalloc/sched: target->head stored from the last copy (t1) instead of destination (a2), and the lists address add issues before sd s0; loop now matches (last=destination after the copy); fresh RTL phase: grounded callees already void, no ABI gap. Publishing head before initializing last fixes store source but changes active-store critical path/prologue, score27 in two native checks; restored15."
 }

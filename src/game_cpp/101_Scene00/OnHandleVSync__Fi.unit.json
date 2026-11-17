@@ -1,24 +1,25 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2cfd18"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "expr: u16 conversion order (andi 1/andi 0xffff) + load order"
+  "compile": [
+    "--small-data",
+    "8",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2cfd18"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 4,
+  "blocker": "expr: u16 conversion order (andi 1/andi 0xffff) + load order",
+  "note": " Resumed A: two typed CSR checks rejected. Direct volatile bitfield12 changes 64-bit hardware read to byte (not retained); whole-word union snapshot7 preserves ld but removes redundant ushort mask. Neither gives original mask order; baseline4 unchanged."
 }

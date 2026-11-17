@@ -1,24 +1,25 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2e23d8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 20,
- "blocker": "GS CSR field: orig andi 1 then andi 0xffff (u16 of the masked bit), ours mask order swapped; tail: orig copies aborted into s0 before MEMFREE (beql fills lw a0 from the MEMFREE block) while ours reloads it after the CGrayOut dtor; sceGsSyncV wait loop has an extra nop in orig"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2e23d8"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 20,
+  "blocker": "GS CSR field: orig andi 1 then andi 0xffff (u16 of the masked bit), ours mask order swapped; tail: orig copies aborted into s0 before MEMFREE (beql fills lw a0 from the MEMFREE block) while ours reloads it after the CGrayOut dtor; sceGsSyncV wait loop has an extra nop in orig",
+  "note": " Resumed ABI audit: corrected local sceGsSyncV to verified int return and sceGsSyncPath timeout to unsigned short. Whole valid MISMATCH1316/1320B stays20; removing the pre-mask u32 CSR cast worsens28 and was rejected. No shared header changes."
 }
