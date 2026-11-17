@@ -1,20 +1,30 @@
 typedef unsigned int U;
 typedef struct {int core;U mask;short left,right;int delay,feedback;short depthleft,depthright;} EffectAttr;
 typedef struct {U lsn,size;char name[16];unsigned char date[8];} FileInfo;
-typedef struct {char*name;U size,pad[2];} SoundFile;
+typedef struct SoundFile {
+    unsigned int sector, size;
+    unsigned int reserved[2];
+} SoundFile;
 typedef union {char*name;U lsn;} MovieId;
 typedef struct {MovieId id;U size;} Movie;
-typedef struct {U pad[2];char*iop;U spu;} Bank;
+typedef struct Bank {
+    unsigned int count, first_voice;
+    char *iop;
+    unsigned int spu;
+} Bank;
 extern int g_fInitialized,g_fMonoral,g_fBgmEnable,g_fSeEnable,g_iBgmVolume,stageNo,selectPlayer;
 extern U g_seLocation,g_bgmLocation,uSndBatchCnt;
 extern char*pSeName,*pBgmName,*pIOPbuffer;
 extern U gBgmReq[4],snd_init_batch[];
-extern Movie sMovieInfo[17];extern Bank bankData[7];
-extern SoundFile msMenuHdFile[],msMenuBdFile[],msCommonHdFile[],msCommonBdFile[],msEnvHdFile[],msEnvBdFile[],msPlHdFile[],msPlBdFile[];
+extern Movie sMovieInfo[17];
+extern Bank bankData[7];
+extern const SoundFile msMenuHdFile[6], msMenuBdFile[6];
+extern SoundFile msCommonHdFile[4], msCommonBdFile[4];
+extern SoundFile msEnvHdFile[8], msEnvBdFile[8];
+extern SoundFile msPlHdFile[28], msPlBdFile[28];
 extern int kesSndInit(int),kesSndHSynReserveVoice(int,int,int),koeiAdsInit(int),sceSifInitIopHeap(void),koeiAdsAlloc(int,int,int,int),koeiAdsDefChannel(int,int,int,int),kesSndHSynSetEffectAttr(int,EffectAttr*),kesSndSdProcBatch(int,void*,U),sceCdSearchFile(FileInfo*,char*),koeiAdsStop(int),koeiAdsSetVolume(int,int);
 extern void*sceSifAllocIopHeap(U);
 extern void kSndWrapSetMasterVolume(int),msSeAllOff(void),msSeSetVolume(int),set_movie_abortfunc(void*),set_movie_appfunc(void*),FlushSndReq(int);
-static __inline__ void NextBank(Bank*next,U spu,char* iop,U bytes,U header){next->spu=spu+bytes;next->iop=iop+header;}
 int InitSnd(int mode){
  int result,i;EffectAttr attr;FileInfo file;
  if(!g_fInitialized){
