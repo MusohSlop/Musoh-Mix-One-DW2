@@ -13,83 +13,112 @@ typedef struct OptionSprite {
     GsprmGourTexVtx vertex[4];
 } OptionSprite;
 
+enum {
+    GLYPH_TOP_LEFT,
+    GLYPH_TOP_RIGHT,
+    GLYPH_BOTTOM_LEFT,
+    GLYPH_BOTTOM_RIGHT
+};
+
+enum {
+    SHRINK_GLYPH = 3,
+    ENLARGE_GLYPH = 4,
+    MEDIUM_FONT = 1,
+    LARGE_FONT = 2,
+    GLYPH_DEPTH = 65535
+};
+
 extern unsigned int OFontSize[3];
 
 void OptionAnimeCommandTSMove(int frame, OptionAnimation *animation, OptionSprite *sprite)
 {
     int width = 0, height = 0;
     int x, y, bottom;
-    unsigned int divisor;
+    unsigned int font_divisor;
 
     if (animation->time <= animation->duration) {
+        int scaled_y, origin_y, height_divisor;
+
         x = Kajyuu(animation->x0, animation->duration - animation->time,
                    animation->x1, animation->time);
         y = Kajyuu(animation->y0, animation->duration - animation->time,
                    animation->y1, animation->time);
-        divisor = 1;
+        font_divisor = 1;
         if (animation->half_size)
-            divisor = 2;
+            font_divisor = 2;
         switch (animation->type) {
-        case 3:
-            width = Kajyuu(OFontSize[2] / divisor, animation->duration - animation->time,
-                           OFontSize[1] / divisor, animation->time);
-            height = Kajyuu(OFontSize[2] / divisor, animation->duration - animation->time,
-                            OFontSize[1] / divisor, animation->time);
+        case SHRINK_GLYPH:
+            width = Kajyuu(OFontSize[LARGE_FONT] / font_divisor,
+                           animation->duration - animation->time,
+                           OFontSize[MEDIUM_FONT] / font_divisor, animation->time);
+            height = Kajyuu(OFontSize[LARGE_FONT] / font_divisor,
+                            animation->duration - animation->time,
+                            OFontSize[MEDIUM_FONT] / font_divisor, animation->time);
             break;
-        case 4:
-            width = Kajyuu(OFontSize[1] / divisor, animation->duration - animation->time,
-                           OFontSize[2] / divisor, animation->time);
-            height = Kajyuu(OFontSize[1] / divisor, animation->duration - animation->time,
-                            OFontSize[2] / divisor, animation->time);
+        case ENLARGE_GLYPH:
+            width = Kajyuu(OFontSize[MEDIUM_FONT] / font_divisor,
+                           animation->duration - animation->time,
+                           OFontSize[LARGE_FONT] / font_divisor, animation->time);
+            height = Kajyuu(OFontSize[MEDIUM_FONT] / font_divisor,
+                            animation->duration - animation->time,
+                            OFontSize[LARGE_FONT] / font_divisor, animation->time);
             break;
         }
 
         x += gScreenX;
-        y = gScreenY + y / gResV_div;
-        sprite->vertex[3].xyz.z = 65535;
-        sprite->vertex[0].xyz.z = 65535;
-        sprite->vertex[1].xyz.z = 65535;
-        sprite->vertex[2].xyz.z = 65535;
-        sprite->vertex[2].xyz.x = x << 4;
-        sprite->vertex[3].xyz.x = (x + width) << 4;
-        sprite->vertex[0].xyz.x = x << 4;
-        sprite->vertex[1].xyz.x = (x + width) << 4;
-        sprite->vertex[0].xyz.y = y << 4;
-        sprite->vertex[1].xyz.y = y << 4;
-        bottom = y + height / gResV_div;
-        sprite->vertex[2].xyz.y = bottom << 4;
-        sprite->vertex[3].xyz.y = bottom << 4;
+        scaled_y = y / gResV_div;
+        origin_y = gScreenY;
+        height_divisor = gResV_div;
+        y = origin_y + scaled_y;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.x = (unsigned int)x << 4;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = (unsigned int)x << 4;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.y = (unsigned int)y << 4;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.y = (unsigned int)y << 4;
+        bottom = y + height / height_divisor;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.y = (unsigned int)bottom << 4;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y = (unsigned int)bottom << 4;
         animation->time++;
     } else {
-        divisor = 1;
+        int scaled_y, origin_y, height_divisor;
+
+        font_divisor = 1;
         if (animation->half_size)
-            divisor = 2;
+            font_divisor = 2;
         animation->active = 0;
         x = animation->x1;
         y = animation->y1;
         switch (animation->type) {
-        case 3:
-            width = height = OFontSize[1] / divisor;
+        case SHRINK_GLYPH:
+            width = height = OFontSize[MEDIUM_FONT] / font_divisor;
             break;
-        case 4:
-            width = height = OFontSize[2] / divisor;
+        case ENLARGE_GLYPH:
+            width = height = OFontSize[LARGE_FONT] / font_divisor;
             break;
         }
 
         x += gScreenX;
-        y = gScreenY + y / gResV_div;
-        sprite->vertex[3].xyz.z = 65535;
-        sprite->vertex[2].xyz.x = x << 4;
-        sprite->vertex[3].xyz.x = (x + width) << 4;
-        sprite->vertex[0].xyz.x = x << 4;
-        sprite->vertex[0].xyz.z = 65535;
-        sprite->vertex[1].xyz.x = (x + width) << 4;
-        sprite->vertex[1].xyz.z = 65535;
-        sprite->vertex[2].xyz.z = 65535;
-        sprite->vertex[0].xyz.y = y << 4;
-        sprite->vertex[1].xyz.y = y << 4;
-        bottom = y + height / gResV_div;
-        sprite->vertex[2].xyz.y = bottom << 4;
-        sprite->vertex[3].xyz.y = bottom << 4;
+        scaled_y = y / gResV_div;
+        origin_y = gScreenY;
+        height_divisor = gResV_div;
+        y = origin_y + scaled_y;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.x = (unsigned int)x << 4;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = (unsigned int)x << 4;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.y = (unsigned int)y << 4;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.y = (unsigned int)y << 4;
+        bottom = y + height / height_divisor;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.y = (unsigned int)bottom << 4;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y = (unsigned int)bottom << 4;
     }
 }
