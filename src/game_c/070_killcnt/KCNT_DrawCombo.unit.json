@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1102,
- "note": "wave6/big7: legacy A226 draft + volatile gScreenX/gScreenY/gResV_div; 56 B short, original spills ~20 loop values to the stack (sp0..sp60), schedule far off"
+ "score": 852,
+ "note": "wave091-A: native typed vertex positions,256-byte digit sprite getter, ascending four-color source writes, scalar RGBA helper and shared function-local packet cursor. Four trials: typed helper/store recovery1146; scalar RGBA/shared cursor852 retained; exact sibling990721 profile859 rejected; no-rerun-cse-after-loop904 rejected. Keep original991111-01 pinned profile; no broad sweep. Whole checker valid MISMATCH with no owned data. Parked pending new semantic lever, four attempts remain.",
+ "blocker": "loop induction/register lifetimes and redundant color-pointer copies, 1388/1428 bytes"
 }
