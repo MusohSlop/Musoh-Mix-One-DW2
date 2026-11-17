@@ -1,41 +1,108 @@
-typedef unsigned long long u64;
-typedef unsigned int u32;
-typedef unsigned short u16;
-struct Node630 {int flags,style,index,animation[20];struct Node630 *next;};
-struct List630 {int enabled;struct Node630 *head;};
-struct QuadVertex630 {u64 rgba;u16 u,v;u32 pad;u16 x,y;u32 z;};
-struct Graphic630 {u64 texture,prim;struct QuadVertex630 vertex[4];};
-struct Sprite630 {char header[32];struct Graphic630 graphic;};
-struct LineVertex630 {u64 rgba;u16 x,y;u32 z;};
-struct Line630 {char header[40];struct LineVertex630 vertex[5];char tail[8];};
-struct Option630 {
- char header[320];struct Sprite630 packets[2][754];struct Line630 lines[2][24];
- char gap0[0x38d70-0x36980];int ended;unsigned ticks;int unused,menu,pending;unsigned selected;
- char gap1[0x38ea4-0x38d88];unsigned mode,group;int unused2;unsigned position;int character,timer;
- char gap2[0x38eec-0x38ebc];struct List630 lists[173];char gap3[0x4af14-0x39454];int effect[24];
-};
-struct Oid630 {int words[3],x,y,words2[6];};
-struct Command630 {int count,id,arg,y,xpos,ypos;u16 type,special;};
-struct Menu630 {struct Command630 title,row[8][8];};
-extern struct Option630 *ocp;
-extern struct Oid630 oid[96];extern struct Menu630 ost[8];
-extern struct {char prefix[0x1e1c];int unlocked,opening;} gstatus;
-extern volatile int gScreenX,gScreenY,gResV_div;
-extern int Kajyuu(int,int,int,int);
+#include "044_kanji.h"
+#include "069_setprim.h"
+
+typedef struct OptionAnimation {
+    int active, type, data[8];
+} OptionAnimation;
+
+typedef struct OptionMessage {
+    int active, style, packet;
+    OptionAnimation animation[2];
+    struct OptionMessage *next;
+} OptionMessage;
+
+typedef struct OptionMessageList {
+    int enabled;
+    OptionMessage *head;
+} OptionMessageList;
+
+typedef struct OptionSprite {
+    u64 texture, primitive;
+    GsprmGourTexVtx vertex[4];
+} OptionSprite;
+
+typedef struct OptionPacket {
+    unsigned char header[32];
+    OptionSprite sprite;
+} OptionPacket;
+
+typedef struct LineVertex {
+    u64 rgbaq;
+    unsigned short x, y;
+    unsigned int z;
+} LineVertex;
+
+typedef struct LinePacket {
+    unsigned int vif[4];
+    u64 tag[2];
+    u64 primitive;
+    LineVertex vertex[5];
+    u64 padding;
+} LinePacket;
+
+typedef struct OptionWork {
+    unsigned char header[0x140];
+    OptionPacket packets[2][754];
+    LinePacket lines[2][24];
+    unsigned char gap0[0x38d70 - 0x36980];
+    int ended;
+    unsigned int ticks;
+    int previous_menu, menu, pending;
+    unsigned int selected;
+    unsigned char gap1[0x38ea4 - 0x38d88];
+    unsigned int mode, group;
+    int pad38eac;
+    unsigned int position;
+    int character, timer;
+    unsigned char gap2[0x38eec - 0x38ebc];
+    OptionMessageList lists[173];
+    unsigned char gap3[0x4af14 - 0x39454];
+    int effect[24];
+} OptionWork;
+
+typedef struct PortraitImage {
+    int textured, blend, unused;
+    int x, y, width, height;
+    int u, v, uv_width, uv_height;
+} PortraitImage;
+
+typedef struct OptionCommand {
+    int count, id, arg, y, xpos, ypos;
+    unsigned short type, special;
+} OptionCommand;
+
+typedef struct OptionMenu {
+    OptionCommand title;
+    OptionCommand row[8][8];
+} OptionMenu;
+
+typedef struct OptionStatus {
+    unsigned char prefix[0x1e1c];
+    int unlocked, opening;
+    unsigned char rest[0x1fa0 - 0x1e24];
+} OptionStatus;
+
+extern OptionWork *ocp;
+extern PortraitImage oid[96];
+extern OptionMenu ost[8];
+extern OptionStatus gstatus;
 extern void Ls5MakeRGB(int,unsigned,int),OptionOpEdSelKaoPut(int),OptionOpEdExtKaoFade(int),OptionOpEdKPuts(int),OCommandMsgOnOff(int,int,int,int,int),OCommandMsgSetPos(int,int,int,int,int);
 static __inline__ u64 Color630(u64 r,u64 g,u64 b,u64 a,u64 q){return r|(g<<8)|(b<<16)|(a<<24)|(q<<32);}
+static inline LinePacket *GetLine(int frame, int index)
+{
+    return (LinePacket *)((char *)ocp + (frame * 0xc00 + 0x35180)) + index;
+}
 static __inline__ void Pulse630(int frame,unsigned index,int r0,int g0,int b0,int r1,int g1,int b1){
- if(index<16){struct Line630 *p=&ocp->lines[frame][index];int n=ocp->ticks%160;int part=n<=80?n:160-n;int rest=80-part;int r,g,b;u64 color;
+ if(index<16){LinePacket *p=GetLine(frame,index);int n=ocp->ticks%160;int part=n<=80?n:160-n;int rest=80-part;int r,g,b;u64 color;
  r=Kajyuu(r0,rest,r1,part);g=Kajyuu(g0,rest,g1,part);b=Kajyuu(b0,rest,b1,part);
  color=Color630(r,g,b,128,1);
- p->vertex[4].rgba=p->vertex[3].rgba=p->vertex[2].rgba=p->vertex[1].rgba=p->vertex[0].rgba=color;
+ p->vertex[4].rgbaq=p->vertex[3].rgbaq=p->vertex[2].rgbaq=p->vertex[1].rgbaq=p->vertex[0].rgbaq=color;
  }
 }
-static inline struct Line630 *GetLine(int frame,int index){return (struct Line630 *)((char*)ocp+(frame*0xc00+0x35180))+index;}
-static inline void FirstPoint(struct Line630*p,int y,int x){p->vertex[4].x=p->vertex[0].x=x<<4;p->vertex[4].y=p->vertex[0].y=y<<4;p->vertex[0].z=65535;p->vertex[4].z=65535;}
-static inline void LinePoint(struct Line630*p,int i,int y,int x){p->vertex[i].x=x<<4;p->vertex[i].y=y<<4;p->vertex[i].z=65535;}
+static inline void FirstPoint(LinePacket*p,int y,int x){p->vertex[4].x=p->vertex[0].x=x<<4;p->vertex[4].y=p->vertex[0].y=y<<4;p->vertex[0].z=65535;p->vertex[4].z=65535;}
+static inline void LinePoint(LinePacket*p,int i,int y,int x){p->vertex[i].x=x<<4;p->vertex[i].y=y<<4;p->vertex[i].z=65535;}
 static inline void Position630(int frame,int index,int x,int y,int width,int height){
- struct Line630 *p=GetLine(frame,index);
+ LinePacket *p=GetLine(frame,index);
  int right=x+width,bottom=y+height;
  FirstPoint(p,gScreenY+y/gResV_div,gScreenX+x);
  LinePoint(p,1,gScreenY+y/gResV_div,gScreenX+right);
@@ -48,32 +115,32 @@ static __inline__ void Enable630(int id,int on){
  if(!gstatus.unlocked&&(id==14||id==126)){ocp->lists[id].enabled=0;return;}
  ocp->lists[id].enabled=on;
 }
-static inline struct Sprite630 *GetPacket(int frame,int packet){return (struct Sprite630 *)((char *)ocp+(frame*0x1a820+0x140))+packet;}
-static inline void SetMode(int frame,int id,int mode){if(id<173){struct Node630 *node=ocp->lists[id].head;while(node){struct Sprite630 *p=GetPacket(frame,node->index);p->graphic.prim=mode;node=node->next;}}}
+static inline OptionPacket *GetPacket(int frame,int packet){return (OptionPacket *)((char *)ocp+(frame*0x1a820+0x140))+packet;}
+static inline void SetMode(int frame,int id,int mode){if(id<173){OptionMessage *node=ocp->lists[id].head;while(node){OptionPacket *p=GetPacket(frame,node->packet);p->sprite.primitive=mode;node=node->next;}}}
 static inline void SetAlpha(int frame,int id,u64 alpha){
- struct Node630 *node;
+ OptionMessage *node;
  if(id>=173)return;
  node=ocp->lists[id].head;
  while(node){
-  struct Graphic630 *p=&GetPacket(frame,node->index)->graphic;
-  u64 a=p->vertex[0].rgba,b=p->vertex[1].rgba,c=p->vertex[2].rgba,d=p->vertex[3].rgba;
+  OptionSprite *p=&GetPacket(frame,node->packet)->sprite;
+  u64 a=p->vertex[0].rgbaq,b=p->vertex[1].rgbaq,c=p->vertex[2].rgbaq,d=p->vertex[3].rgbaq;
   a=(a&0xffffffff00ffffffULL)|(alpha<<24);b=(b&0xffffffff00ffffffULL)|(alpha<<24);
   c=(c&0xffffffff00ffffffULL)|(alpha<<24);d=(d&0xffffffff00ffffffULL)|(alpha<<24);
-  p->vertex[0].rgba=a;p->vertex[1].rgba=b;p->vertex[2].rgba=c;p->vertex[3].rgba=d;
+  p->vertex[0].rgbaq=a;p->vertex[1].rgbaq=b;p->vertex[2].rgbaq=c;p->vertex[3].rgbaq=d;
   node=node->next;
  }
 }
 
-static inline struct Oid630 *GetInfo(int index){return &oid[index];}
+static inline PortraitImage *GetInfo(int index){return &oid[index];}
 void OptionOpEdCommonPut(int frame){
- int i,x,y;struct Command630 *command;
+ int i,x,y;OptionCommand *command;
  for(i=3;i<14;i++){
   if(ocp->group==i-3)Pulse630(frame,i,128,0,0,255,0,255);
   else Ls5MakeRGB(frame,i,0);
  }
  if(ocp->group==10){ocp->effect[15]=0;ocp->effect[14]=0;}
  else {
-  struct Oid630 *info;
+  PortraitImage *info;
   if(ocp->mode){ocp->effect[15]=1;Pulse630(frame,15,128,128,128,255,255,255);}
   else ocp->effect[15]=0;
   info=GetInfo(ocp->position+72);y=info->y;x=info->x;Position630(frame,15,x,y,32,32);
