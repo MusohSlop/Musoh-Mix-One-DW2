@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 240,
- "blocker": "draft from legacy slot_D124.c; not yet iterated"
+ "score": 165,
+ "blocker": "coordinate expression and tile reload improved; division/CLAMP packing scheduling remains after 8 search iterations"
 }

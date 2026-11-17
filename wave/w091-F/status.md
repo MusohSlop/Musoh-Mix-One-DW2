@@ -17,3 +17,4 @@ OptionOpEdExtKaoFade: nonmatching 165 -> 119; PRIM helper, direct color updates,
 Parked MKNJ_SetCharaName (184) and Ls5MakeRGB (341) after 8 iterations; latter retains unexplained fivefold RGB packing in original.
 OptionGcXYGet: nonmatching 335 -> 70; typed packet addressing and first/subgroup control flow.
 OCommandMsgSetPos: nonmatching 336 -> 137; Mcps2 sibling 325 -> 134; established volatile globals, typed lists, rectangle helper; duplicate companion definitions removed.
+MKNJ_ChgCharaName: nonmatching 240 -> 165; position expression grouping and direct tile reload; packing/division scheduling remains.
