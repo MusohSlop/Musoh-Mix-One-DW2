@@ -27,7 +27,7 @@ extern float CrystalCubeVert[8][4] __attribute__((aligned(16)));
 extern int CrystalCubeFace[6][4];
 extern float CrystalEyeDir[4], CrystalReflectDir[4];
 extern float CrystalLocalRotMatrix[4][4], CrystalLocalScrMatrixReal[4][4];
-extern unsigned int CrystalWorkBufferAddr;
+extern void *CrystalWorkBufferAddr;
 extern void sceVu0ApplyMatrix(float *, const float *, const float *);
 extern void sceVu0ScaleVector(float *, const float *, float);
 extern void sceVu0FTOI0Vector(int *, const float *);
@@ -46,9 +46,12 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
     float normal[4] __attribute__((aligned(16)));
     float base[4] __attribute__((aligned(16)));
     CubePacket *pkt;
+    CubeAD *bitblt, *trxpos, *trxreg, *trxdir;
+    CubeAD *tex0, *texa, *clamp, *test, *alpha;
     float bright, gloss, x, y;
     int face, v;
     int *vert;
+    U64 work;
 
     base[0] = CrystalManage[index].color[0];
     base[1] = CrystalManage[index].color[1];
@@ -68,15 +71,24 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         if (gloss < 0.0f)
             gloss = 0.0f;
         sceVu0FTOI0Vector(icolor, color);
+        vert = CrystalCubeFace[face];
+        bitblt = &pkt->ad[0];
+        trxpos = &pkt->ad[1];
+        trxreg = &pkt->ad[2];
+        trxdir = &pkt->ad[3];
+        tex0 = &pkt->ad[4];
+        texa = &pkt->ad[5];
+        clamp = &pkt->ad[6];
+        test = &pkt->ad[7];
+        alpha = &pkt->alpha;
         spec[3] = gloss * 255.0f;
         bbox[0] = 639.0f;
         bbox[1] = 215.0f;
         bbox[3] = 0.0f;
         bbox[2] = 0.0f;
-        vert = CrystalCubeFace[face];
         for (v = 0; v < 4; v++) {
             sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal[0], CrystalCubeVert[*vert]);
-            sceVu0ScaleVector(scr[v], scr[v], ee_div_s(1.0f, scr[v][3]));
+            sceVu0ScaleVector(scr[v], scr[v], (1.0f / scr[v][3]));
             x = scr[v][0] - 2048.0f + 320.0f - normal[0] * 4.0f;
             y = scr[v][1] - 2048.0f + 108.0f - normal[1] * 4.0f;
             if (frame == 0)
@@ -104,26 +116,28 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
             ibox[2] = 637;
         if (ibox[3] >= 214)
             ibox[3] = 213;
+        /* The transfer and texture descriptors share the same work-buffer page. */
+        work = (U64)CrystalWorkBufferAddr;
         pkt->tag0[0] = 0x1000000000000008ULL;
-        pkt->ad[0].data = 0x20a0000 | (frame ? 0x500 : 0) | ((U64)CrystalWorkBufferAddr << 32) |
+        pkt->ad[0].data = 0x20a0000 | (frame ? 0x500 : 0) | (work << 32) |
                           ((U64)0x8280 << 42);
         pkt->tag0[1] = 14;
-        pkt->ad[0].reg = 0x50;
+        bitblt->reg = 0x50;
         pkt->ad[1].data = (U64)(ibox[0] - 1) | ((U64)(ibox[1] - 1) << 48) |
                           (((U64)(ibox[0] - 1) << 32) | ((U64)(ibox[1] - 1) << 16));
-        pkt->ad[1].reg = 0x51;
+        trxpos->reg = 0x51;
         pkt->ad[2].data = (U64)(ibox[2] - ibox[0] + 3) | ((U64)(ibox[3] - ibox[1] + 3) << 32);
-        pkt->ad[2].reg = 0x52;
+        trxreg->reg = 0x52;
         pkt->ad[3].data = 2;
-        pkt->ad[3].reg = 0x53;
-        pkt->ad[4].data = CrystalWorkBufferAddr | 0x28228000 | ((U64)0xc000 << 19);
-        pkt->ad[4].reg = 7;
+        trxdir->reg = 0x53;
+        pkt->ad[4].data = work | 0x28228000 | ((U64)0xc000 << 19);
+        tex0->reg = 7;
         pkt->ad[5].data = 1;
-        pkt->ad[5].reg = 0x3f;
+        texa->reg = 0x3f;
         pkt->ad[6].data = 0;
-        pkt->ad[6].reg = 9;
+        clamp->reg = 9;
         pkt->ad[7].data = 0x50000;
-        pkt->ad[7].reg = 0x48;
+        test->reg = 0x48;
         pkt->tag1[0] = 0x910e400000008001ULL;
         pkt->tag1[1] = 0x424242421ULL;
         pkt->color = *(U128 *)icolor;
@@ -134,7 +148,7 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         pkt->tag2[0] = 0x6126400000008001ULL;
         pkt->alpha.data = 0x48;
         pkt->tag2[1] = 0x44441e;
-        pkt->alpha.reg = 0x43;
+        alpha->reg = 0x43;
         pkt->v[2].st = *(U128 *)st[2];
         pkt->v[3].st = *(U128 *)st[3];
         pkt->spec = *(U128 *)spec;
