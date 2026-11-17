@@ -5,12 +5,17 @@ typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef float f32;
 #define NULL ((void *)0)
 #define FIELD(p,t,off) (*(t)((char *)(p)+(off)))
+typedef struct EventBaseParameters {
+    s32 x, y, z, angle;
+} EventBaseParameters;
+
 typedef struct EventScript {
     u16 reserved00, id;
     char reserved04[12];
     u16 frame, next_frame;
     char reserved14[0x48];
-    void *command, *camera;
+    s16 *command;
+    void *camera;
 } EventScript;
 
 typedef struct EventManager {
@@ -32,7 +37,8 @@ extern float EvBaseYANG;
 extern void *EvrobLiveID[];
 extern int _nGeneHorseMot[], _nGeneMot[];
 extern int gGameModeSet;
-extern u8 maindata[], unit_data_table[];
+extern u8 maindata[];
+extern u8 unit_data_table[256][7];
 typedef void (*EventCallback)(void *);
 extern void set_evrob(void *), draw_evrob(void *);
 extern EventManager *g_EventGetManagerPtr(void);
@@ -51,8 +57,8 @@ extern void msVoiceOn(int,int,int,unsigned char,unsigned char), msSeOnIdEvent(in
 extern void g_EventSoundStopID(void *), msSeOff(int), g_EventSoundFadeSet(void *), msSetBgmFading(int,int), kSndWrapBGMstop(void);
 extern void set_sight_stage_range(float,float), g_EventShootArrowTarget(int,int,int,int,int,int), g_EventShowShip(int,int,int), g_EventMoveShip(int,float), g_EventShootCatapult(void *), SetMobjEventFlag(int), g_EventShowObject(int,int,int);
 extern int fptosi(float);
-extern void *g_EventSetIf(void *), *g_EventSetElse(void *);
-extern void g_EventSetEndIf(void *), SetVibration(int,int,int), event_flag_on(int), event_flag_off(void), g_EventFlagSwing(void *), g_EventSetMakeMouth(unsigned char,int,int,int), set_face_anim(unsigned char,unsigned char,unsigned char), SetMobjEventMobj(void *,float *);
+extern s16 *g_EventSetIf(s16 *), *g_EventSetElse(s16 *);
+extern void g_EventSetEndIf(s16 *), SetVibration(int,int,int), event_flag_on(int), event_flag_off(void), g_EventFlagSwing(void *), g_EventSetMakeMouth(unsigned char,int,int,int), set_face_anim(unsigned char,unsigned char,unsigned char), SetMobjEventMobj(void *,float *);
 extern void g_SetEventName(int,int), g_SetEventNameDynamic(int,int,int), g_ClearEventName(int), g_EventChangeLight(float,float);
 extern void playback_camera(void *,View *,float), SetCameraPos(float *), SetCameraInt(float *), SetCameraVsAng(float), SetCameraZAng(float), g_EventExecuteData(void);
 
@@ -129,8 +135,6 @@ void _SetEvScheduler(EventScript *arg0) {
     s32 temp_s3_7;
     s32 temp_s4_6;
     s32 temp_s5_4;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
     s32 temp_v0_6;
     s32 var_a0;
     s32 var_v0_4;
@@ -164,8 +168,6 @@ void _SetEvScheduler(EventScript *arg0) {
     void *temp_a0_2;
     void *temp_a0_7;
     void *temp_a1_3;
-    void *temp_a2;
-    void *temp_a2_3;
     void *temp_s0_3;
     void *temp_s0_4;
     void *temp_s0_5;
@@ -175,11 +177,12 @@ void _SetEvScheduler(EventScript *arg0) {
     void *temp_s1_7;
     void *temp_s1_8;
     EventManager *manager;
-    void *temp_v0_2;
+    EventBaseParameters *base;
     void *temp_v0_5;
+    u8 *unit_record;
     void *model;
     void *actor;
-    char *command;
+    s16 *command;
 
     event = arg0;
     if (gGameMode & 2) {
@@ -217,15 +220,15 @@ void _SetEvScheduler(EventScript *arg0) {
             } else {
                 camera_pos = camera.pos.f;
                 camera_at = camera.at.f;
-                while (event->next_frame < event->frame) {
-                    switch (FIELD(command, s16 *, 0)) {
+                while (event->frame > event->next_frame) {
+                    switch (command[0]) {
                         case 0x0:
-                            temp_v0_2 = command + 4;
+                            base = (EventBaseParameters *) (command + 2);
                             basepos[3] = 1.0f;
-                            basepos[1] = -(f32) FIELD(temp_v0_2, s32 *, 4);
-                            basepos[0] = (f32) FIELD(command, s32 *, 4);
-                            basepos[2] = -(f32) FIELD(temp_v0_2, s32 *, 8);
-                            var_f3 = -(((f32) FIELD(temp_v0_2, s32 *, 0xC) * 3.1415927f) / 180.0f);
+                            basepos[1] = -(f32) base->y;
+                            basepos[0] = (f32) base->x;
+                            basepos[2] = -(f32) base->z;
+                            var_f3 = -(((f32) base->angle * 3.1415927f) / 180.0f);
                             angle = var_f3;
                             if (var_f3 > 3.1415927f) {
                                 var_f3 -= 6.2831855f;
@@ -309,15 +312,14 @@ block_30:
                                 FIELD(model, s8 *, 0x17) = 6;
                                 FIELD(model, s8 *, 0x1D) = 1;
                                 FIELD(model, s8 *, 0x16) = 1;
-                                temp_v0_3 = temp_s4 * 7;
+                                unit_record = unit_data_table[temp_s4];
                                 FIELD(model, f32 *, 0xA4) = get_height2(actor + 0xB0, normal, &ground0, 1);
                                 FIELD(model, f32 *, 0x94) = angle;
-                                temp_a2 = unit_data_table + temp_v0_3;
-                                FIELD(model, u8 *, 0x25) = (u8) *(temp_v0_3 + unit_data_table);
-                                FIELD(model, u8 *, 0x26) = (u8) FIELD(temp_a2, u8 *, 2);
-                                FIELD(model, u8 *, 0x27) = (u8) FIELD(temp_a2, u8 *, 3);
-                                FIELD(model, u8 *, 0x2A) = (u8) FIELD(temp_a2, u8 *, 5);
-                                FIELD(model, u8 *, 0x28) = (u8) FIELD(temp_a2, u8 *, 4);
+                                FIELD(model, u8 *, 0x25) = unit_record[0];
+                                FIELD(model, u8 *, 0x26) = unit_record[2];
+                                FIELD(model, u8 *, 0x27) = unit_record[3];
+                                FIELD(model, u8 *, 0x2A) = unit_record[5];
+                                FIELD(model, u8 *, 0x28) = unit_record[4];
                                 if (temp_s5 > 0) {
                                     FIELD(model, u8 *, 0x28) = (u8) temp_s5;
                                     init_motion_table(temp_s1, temp_s5 & 0xFF);
@@ -398,15 +400,14 @@ block_57:
                                 FIELD(model, s8 *, 0x17) = 6;
                                 FIELD(model, s8 *, 0x1D) = 1;
                                 FIELD(model, s8 *, 0x16) = 1;
-                                temp_v0_4 = temp_s4_2 * 7;
+                                unit_record = unit_data_table[temp_s4_2];
                                 FIELD(model, f32 *, 0xA4) = get_height2(actor + 0xB0, normal, &ground1, 1);
                                 FIELD(model, f32 *, 0x94) = var_f1;
-                                temp_a2_3 = unit_data_table + temp_v0_4;
-                                FIELD(model, u8 *, 0x25) = (u8) *(temp_v0_4 + unit_data_table);
-                                FIELD(model, u8 *, 0x26) = (u8) FIELD(temp_a2_3, u8 *, 2);
-                                FIELD(model, u8 *, 0x27) = (u8) FIELD(temp_a2_3, u8 *, 3);
-                                FIELD(model, u8 *, 0x2A) = (u8) FIELD(temp_a2_3, u8 *, 5);
-                                FIELD(model, u8 *, 0x28) = (u8) FIELD(temp_a2_3, u8 *, 4);
+                                FIELD(model, u8 *, 0x25) = unit_record[0];
+                                FIELD(model, u8 *, 0x26) = unit_record[2];
+                                FIELD(model, u8 *, 0x27) = unit_record[3];
+                                FIELD(model, u8 *, 0x2A) = unit_record[5];
+                                FIELD(model, u8 *, 0x28) = unit_record[4];
                                 if (temp_s5_2 > 0) {
                                     FIELD(model, u8 *, 0x28) = (u8) temp_s5_2;
                                     init_motion_table(temp_s1_3, temp_s5_2 & 0xFF);
@@ -474,7 +475,7 @@ block_57:
                         case 0x5:
                             temp_a2_4 = (s32) manager->name_stage;
                             temp_s1_6 = EvrobLiveID[(u8) FIELD(command, u16 *, 2)];
-                            temp_v1_2 = FIELD((unit_data_table + (temp_a2_4 * 7)), s8 *, 4);
+                            temp_v1_2 = (s8) unit_data_table[temp_a2_4][4];
                             temp_s3_4 = (u8) FIELD(command, s32 *, 4);
                             temp_s4_4 = (u8) FIELD(command, s16 *, 6);
                             if (temp_s1_6 != NULL) {
@@ -545,7 +546,7 @@ block_112:
                             var_a3 = (u8) weapon0;
                             goto block_112;
                         case 0xA:
-                            g_EventRunArc(command + 2);
+                            g_EventRunArc(command + 1);
                             break;
                         case 0xB:
                             temp_f12 = -(((f32) (s16) FIELD(command, s32 *, 4) * 3.1415927f) / 180.0f);
@@ -590,7 +591,7 @@ block_112:
                             g_EventArrowAim(FIELD(command, u16 *, 2), -(f32) (s16) FIELD(command, s32 *, 4), temp_f0);
                             break;
                         case 0xE:
-                            g_SetEventSpecial(EvBaseMATRIX, command + 2, EvBaseYANG);
+                            g_SetEventSpecial(EvBaseMATRIX, command + 1, EvBaseYANG);
                             break;
                         case 0xF:
                             g_SetEventSuper((s16) FIELD(command, u16 *, 2), 1, (s32) manager->name_stage, 1, -1, (s16) FIELD(command, s32 *, 4), 0);
@@ -747,7 +748,7 @@ block_112:
                     }
                     if (EndEventDeadFlag_evcont[event->id])
                         break;
-                    command += 0x20;
+                    command += 16;
                     event->command = command;
                 }
             }
