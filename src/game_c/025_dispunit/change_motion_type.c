@@ -1,12 +1,16 @@
 typedef unsigned int U;
-typedef struct Motion { short count, flag; char *data, *moves, *attacks; } Motion;
+/* MotionEntry and Animation follow the established TU021 frame layout. */
+typedef struct MotionEntry { U flags; char pad[12]; } MotionEntry;
+typedef struct Animation Animation;
+typedef struct RideInfo RideInfo;
+typedef struct Motion { short count, flag; char *data; MotionEntry *moves; Animation *attacks; } Motion;
 typedef struct DispUnit {
     char pad0[0x20];
-    char *frames;
-    U *frame;
-    char *attacks;
+    MotionEntry *frames;
+    MotionEntry *frame;
+    Animation *attacks;
     char pad1[8];
-    int position;
+    RideInfo *position;
     char pad2[4];
     short motionIndex;
     char pad3[0x18c - 0x3e];
@@ -22,12 +26,12 @@ extern int gMotionTable[];
 extern U gGameMode;
 extern unsigned char maindata[];
 extern int rand(void);
-extern void revise_motion_pos(int);
+extern void revise_motion_pos(RideInfo *);
 
 void change_motion_type(DispUnit *unit, int type)
 {
     Motion *motion;
-    char *moves;
+    MotionEntry *moves;
 
     unit->motionType = type;
     if (type == -1) {
@@ -58,15 +62,15 @@ void change_motion_type(DispUnit *unit, int type)
         if (unit->variant)
             unit->variant += 119;
     }
-    if (unit->moving && !(*unit->frame & 0x800000))
+    if (unit->moving && !(unit->frame->flags & 0x800000))
         revise_motion_pos(unit->position);
     {
         unsigned short count = motion->count;
-        char *attacks = motion->attacks;
+        Animation *attacks = motion->attacks;
         moves = motion->moves;
         unit->frames = moves;
-        unit->frameCount = count;
         unit->attacks = attacks;
-        unit->frame = (U *)(moves + unit->motionIndex * 16);
+        unit->frame = moves + unit->motionIndex;
+        unit->frameCount = count;
     }
 }
