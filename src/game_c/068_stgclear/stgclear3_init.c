@@ -1,5 +1,5 @@
 typedef unsigned long long u64;
-typedef struct { short v[6]; } Cl3Pos;
+typedef union { short v[6]; unsigned int words[3]; } Cl3Pos;
 struct Cl3Packet { char vif[16]; u64 tag[2]; char background[160]; };
 struct Clear3 {
     char modes[2][1440], env[2][144];
@@ -15,7 +15,7 @@ typedef struct { char pad[0x3e]; short kills; int value; char pad44[8]; unsigned
 extern struct Clear3 *cl3buf;
 extern Cl3Group group_info[2][255];
 extern int cl3_data_max[];
-extern Cl3Pos cl3_mj_xy[];
+extern Cl3Pos cl3_mj_xy[] __attribute__((aligned(8)));
 extern const char *cl3_moji[4], *cl3_data[3], *chara_name[];
 extern u64 GR_TAG[2];
 extern void *memalign(unsigned, unsigned);
