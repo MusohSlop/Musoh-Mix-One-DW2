@@ -15,8 +15,7 @@
   "0x29dcb8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 10,
- "note": "Wave091 C: eight attempts. Typed xyz copy/restore helpers, index-based restore scope, reverse type comparison and counted removal search recover body. In-place normalization helper with local value recovers original shared tail. Separate result variable regresses; explicit ship-table pointer regresses; no-GCSE unchanged. Best default divnop retained.",
- "blocker": "One extra floating result copy before angle normalization, causing a loop alignment nop; 780/772 bytes."
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091 C native xyz/restore recovery plus B targeted RTL lifetime pass: the angle value is declared before generation and mutated across normalization branches, so division directly targets the global FP pseudo. A scoped destination pointer declared after the initial store preserves the original address copy. Whole772B and12B literal section MATCH,10 relocations. Three fresh B checks: generation helper33, addressed value44, scoped value/pointer0; unchanged divnop profile and read-only header."
 }

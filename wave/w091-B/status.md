@@ -96,3 +96,15 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 
 - set_rambuPIKA:13 ->7 after RTL-guided unsigned/signed16-bit union snapshot. Period expand_decl promotes scalar short toSI but leaves this native aggregate snapshot inHI; restores original lhu and all repeated truncations. Remaining initial register copy is absent,228B versus232B. Assignment-in-first-comparison23 and native unsigned getter7 rejected, union snapshot retained. C3 + B5 =8 exploratory checks, capped; owned16B initializer and20B literals MATCH,9 relocations grounded.
 - Read-only capped166 AddChunkFixObj audit: count reload is introduced by reload with alias set0; sched2 depends on all five earlier packet/index stores (alias61). This is a conservative memory dependency, not the set_message register-pressure tie. No new source variant attempted.
+
+## Horse node allocation audit
+
+- parked155 CHorseObj::Update2 after four fresh checks: typed void ComposeNode helper refused inlining (62/INVALID local call), pointer-return helper2, direct call address expressions2, valid pointer base-load/advance2. Baseline restored. RTL lreg confirms dying base and node sum share a0; the original base briefly usesa2 before node sum entersa0. Native pointer reuse preserves two user-register definitions but does not separate allocation. Header read-only, no exact dependents edited; four of eight available trials used, no further concrete source lead.
+
+## Ship angle lifetime recovery
+
+- exact-macro g_EventShowShip:10 ->0, whole772B +12B literals MATCH,10 relocations. Prior helper forwarded a block-local division result (r125, tied to numerator f0 by local-alloc) into a cross-block mutable value (r131,f1), leaving an extra mov.s and alignmentNOP. Declare value before generation and use it through normalization; declare the destination pointer in a scope after the initial store. Division now directly sets the cross-block pseudo while original pointer setup remains. Three fresh checks: generation/normalization helper33 proves FP fix but changes pointer setup; addressed local-value helper44 adds stack traffic; scoped native value+pointer0. Header/profile unchanged.
+
+## Sheet packet RTL pass
+
+- draw_sheet remains28 after four fresh checks: SDK unsigned-long size55, unsigned16 size28, signed16 plus unsigned argument conversion43, shared size6/3 lifetime28. Baseline restored. CSE folds the first two TestReg constants; GCSE explicitly replaces size91 in all six later calls. Type-boundary forms block that propagation but add narrowing instructions; the no-longer-live count also frees the branch delay slot for TestReg lui. No supported natural propagation boundary recovered.

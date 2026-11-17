@@ -28,16 +28,6 @@ static __inline__ void restore_ship_position(Gobj *obj, int index)
     }
 }
 
-static __inline__ void normalize_ship_angle(float *angle)
-{
-    float value = *angle;
-    if (value > 3.1415927410125732f)
-        value -= 6.2831854820251465f;
-    else if (value <= -3.1415927410125732f)
-        value += 6.2831854820251465f;
-    *angle = value;
-}
-
 void g_EventShowShip(int type, int show, int create)
 {
     Gobj *obj;
@@ -56,9 +46,18 @@ void g_EventShowShip(int type, int show, int create)
                     }
                 }
                 if (i < 20) {
+                    float value;
                     _sMotEveData.ship[i] = obj;
-                    _sMotEveData.ship_angle[i] = ((rand() % 360) * 3.1415927410125732f) / 180.0f;
-                    normalize_ship_angle(&_sMotEveData.ship_angle[i]);
+                    value = ((rand() % 360) * 3.1415927410125732f) / 180.0f;
+                    _sMotEveData.ship_angle[i] = value;
+                    {
+                        float *angle = &_sMotEveData.ship_angle[i];
+                        if (value > 3.1415927410125732f)
+                            value -= 6.2831854820251465f;
+                        else if (value <= -3.1415927410125732f)
+                            value += 6.2831854820251465f;
+                        *angle = value;
+                    }
                     copy_xyz(_sMotEveData.ship_position[i], obj->position);
                 }
             }
