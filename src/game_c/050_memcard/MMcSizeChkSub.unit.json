@@ -17,5 +17,10 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 54,
- "note": "wave5/g7b: register-only rotation s1/s2/s3 (orig card > hi(Mc2Data) > const 3); reusing card for the case -4 pointer shares its reg but card priority stays lowest"
+ "note": "wave5/g7b: register-only rotation s1/s2/s3 (orig card > hi(Mc2Data) > const 3); reusing card for the case -4 pointer shares its reg but card priority stays lowest. The exact MMcSizeChk caller verifies quiet and reporting modes. Original mcmsg entries 1, 4, 6, 7, and 9 identify the error states, CalcMcSize verifies 1024-byte clusters, and mmc_func02[21/3] enters MMcMkdir after the size check. Direct MISMATCH 1244/1244 bytes, 53 relocations, no owned data. All comparison rows equal the baseline.",
+ "attempts_2026_11_17": [
+  "named card statuses, modes, and capacity transition 54 with identical function bytes",
+  "common missing-save path 185",
+  "common post-listing capacity path 85"
+ ]
 }
