@@ -15,6 +15,7 @@
   "0x2ab998"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 192
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091 C: exact after three attempts. Shared typed creation helper follows exact InitEventFog74 family; failed getList returns from helper so outer iteration continues, matching original branches. Write mode before f1f2 to recover short-store allocation/order. Whole 1360-byte function and owned .lit4 4 bytes at 0x3bb138 MATCH."
 }
