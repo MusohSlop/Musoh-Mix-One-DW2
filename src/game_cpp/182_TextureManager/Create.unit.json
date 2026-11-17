@@ -20,8 +20,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 101,
- "blocker": "header reload at clut/final loop tops (ours CSEs it; accessor and pointer-type forms tried), final-loop packet +80 fold (p=mip+m; p++ unfolds it but costs scheduling, 114), clut DBW constant order",
+ "score": 57,
+ "blocker": "1836/1848 bytes. The final mipmap loop reloads the texture header at loop entry. Its packet address still folds the 80-byte advance into later accesses. The CLUT loop retains its header reload and constant scheduling differences.",
  "rtl_phase_resume": {
   "checks": 3,
   "scores": [
@@ -31,5 +31,6 @@
   ],
   "rejected": "Advance mip counter before width/height shifts178; load/declare height before width neutral101. Earlier pointer-postincrement/nativeunsignedlong/clut-helper phases not repeated.",
   "remaining": "Loop-top header reloads, final packet offset fold, and constant/register scheduling; retained101."
- }
+ },
+ "wave117": "Index-first transfer address arithmetic restores the original operand order. The final guarded do-while retains the separate loop-top header read and increment schedule. Whole MISMATCH, 3 resolved relocations, no owned data."
 }

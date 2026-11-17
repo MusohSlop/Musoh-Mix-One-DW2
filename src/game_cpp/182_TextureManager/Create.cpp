@@ -81,6 +81,12 @@ static __inline__ int TrxBufWidth(int w)
     return w < 65 ? 2 : w / 64;
 }
 
+static inline SLoadPacket *TransferAt(SLoadPacket *packets, unsigned index)
+{
+    unsigned address = index * sizeof(SLoadPacket) + reinterpret_cast<unsigned>(packets);
+    return reinterpret_cast<SLoadPacket *>(address);
+}
+
 static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
 {
     env->tag = 0x1000000000008005ULL;
@@ -96,7 +102,7 @@ static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
     if (!env->mip)
         return false;
     for (int i = 0; i < s->header->MipNum(); i++) {
-        SLoadPacket *p = &env->mip[i];
+        SLoadPacket *p = TransferAt(env->mip, i);
         THeader *h = s->header;
         int w = h->width, ht = h->height, psm = h->psm;
         GsBitbltbuf *bb = &p->bitbltbuf.f;
@@ -112,14 +118,14 @@ static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
         for (int i = 0; i < s->header->clutnum; i++) {
             THeader *h = s->header;
             if (h->psm == 19) {
-                SLoadPacket *p = &env->clut[i];
+                SLoadPacket *p = TransferAt(env->clut, i);
                 int psm = h->clutpsm;
                 p->trxreg = (u64)16 | ((u64)16 << 32);
                 p->bitbltbuf.f.DBP = 0;
                 p->bitbltbuf.f.DBW = 2;
                 p->bitbltbuf.f.DPSM = psm;
             } else if (h->psm == 20) {
-                SLoadPacket *p = &env->clut[i];
+                SLoadPacket *p = TransferAt(env->clut, i);
                 int psm = h->clutpsm;
                 p->trxreg = (u64)8 | ((u64)2 << 32);
                 p->bitbltbuf.f.DBP = 0;
@@ -165,15 +171,18 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
             s->header->u.s.tbw[i] = 2;
     }
     for (int k = 0; k < 2; k++) {
-        for (int m = 0; m < s->header->mipnum; m++) {
-            SLoadPacket *p = s->env[k].mip + m + 1;
-            THeader *h = s->header;
-            int w = h->width >> (m + 1), ht = h->height >> (m + 1), psm = h->psm;
-            GsBitbltbuf *bb = &p->bitbltbuf.f;
-            p->trxreg = (u64)w | ((u64)ht << 32);
-            bb->DBP = 0;
-            bb->DBW = TrxBufWidth(w);
-            bb->DPSM = psm;
+        int m = 0;
+        if (s->header->mipnum > 0) {
+            do {
+                SLoadPacket *p = TransferAt(s->env[k].mip, m) + 1;
+                THeader *h = s->header;
+                int w = h->width >> (m + 1), ht = h->height >> (m + 1), psm = h->psm;
+                GsBitbltbuf *bb = &p->bitbltbuf.f;
+                p->trxreg = (u64)w | ((u64)ht << 32);
+                bb->DBP = 0;
+                bb->DBW = TrxBufWidth(w);
+                bb->DPSM = psm;
+            } while (++m < s->header->mipnum);
         }
     }
     return true;
