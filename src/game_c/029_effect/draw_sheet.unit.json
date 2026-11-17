@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721-divnop",
+  "2.9-ee-991111-01",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 549,
- "note": "wave6/big7b: 2.9-ee-990721-divnop with native /."
+ "score": 28,
+ "blocker": "Eight wave091 builds: native projection/vertex helpers549->361; pointer declarations/UV view340; no-rerun340; early991111-01 probe404; exact legacy SheetInfo ST[4][2] overlay131; explicit dither/texture switch cases and native register overlay30; no-GCSE407 rejected; final991111-01 profile28 retained. All geometry/loop bytes match; remaining packet-tail size3 rematerialization versus original hoisted s0 and one shared TestReg lui (1860B versus1864B).",
+ "rtl_followup": "Four fresh RTL checks after prior native recovery: SDK unsigned-long size55 (preserves global count but adds narrowing), unsigned16 size28, signed16/unsigned argument conversion43 (preserves count but adds andi), shared size6/3 lifetime28. Baseline28 restored. CSE folds only first two TestReg call constants; GCSE explicitly propagates size91 into all six later calls, deleting the original shared count initialization. TestReg high address then fills its empty branch delay slot. No natural propagation-boundary recovery found; no header/profile changes."
 }
