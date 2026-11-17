@@ -38,8 +38,9 @@ void stgclear3_init(void)
     setup_View();
     stgclear_model_init(cl3buf->model2, cl3buf->model3, cl3buf->model0, cl3buf->model1);
     cl3buf->count = 0;
-    for (i = 0; i < 2; i = m) {
-        m = i + 1;
+    m = 0;
+    do {
+        i = m++;
         for (j = 0; j < 255; j++) {
             g = &group_info[i][j];
             if (g->data[16] < 5) {
@@ -53,7 +54,7 @@ void stgclear3_init(void)
                 cl3buf->count++;
             }
         }
-    }
+    } while (m < 2);
     cl3buf->shown = cl3buf->count > 10 ? 10 : cl3buf->count;
     for (i = 0; i < cl3buf->count - 1; i = m) {
         m = i + 1;
@@ -74,7 +75,14 @@ void stgclear3_init(void)
     }
     for (i = 0; i < cl3buf->count - 1; i = end + 1) {
         tmp = cl3buf->rank[i * 3 + 1];
-        for (n = 0, k = i + 1; k < cl3buf->count && cl3buf->rank[k * 3 + 1] == tmp; k++) n++;
+        n = 0;
+        k = i + 1;
+        if (k < cl3buf->count && cl3buf->rank[k * 3 + 1] == tmp) {
+            do {
+                n++;
+                k++;
+            } while (k < cl3buf->count && cl3buf->rank[k * 3 + 1] == tmp);
+        }
         end = i + n;
         for (k = i; k < end; k++) {
             for (j = i; j < end - (k - i); j++) {

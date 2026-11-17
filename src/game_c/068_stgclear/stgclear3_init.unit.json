@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 437,
- "blocker": "outer group/sort loops now step i = m (m = i + 1, no giv reduction, i*20400 per pass as in the original) but i and m share one register (original: i a3, m s2 with a t7 copy); stable-sort loop index forms; size 1932 vs 1916"
+ "score": 358,
+ "note": "Postincrement the army cursor on entry and test the first tied score before advancing the tie scan. The pinned profile produces a valid whole 1900/1916 B MISMATCH with 61 grounded code relocations and no owned data.",
+ "blocker": "Remaining saved-register assignments, sort-loop indices, and tie-scan branch delays."
 }
