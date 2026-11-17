@@ -1,7 +1,8 @@
 #include "044_kanji.h"
 extern void KPutsPlconClear(unsigned int);
 extern void KMakeSp(unsigned int,int,int);
-extern unsigned int PutKanji(int,unsigned int,unsigned int,int);
+extern unsigned int PutKanji(unsigned int code, unsigned int handle,
+                             unsigned int cell, unsigned int mode);
 extern unsigned char ToUpper(unsigned char);
 extern void KWindowBCol(unsigned int color);
 extern void KWindowMCol(unsigned int color);
@@ -102,11 +103,20 @@ int KPutsMain(char *text,int mode,int requested)
     }
    }else if(c==' '){next=PutKanji(0x8140,handle,next,mode);kc.offset_x++;}
    else if((unsigned int)(c-'0')<10){next=PutKanji(c+0x821f,handle,next,mode);kc.offset_x++;}
-   else if((unsigned char)(c-'A')<58){
-    if((unsigned char)(c-'A')<26){next=PutKanji(c+0x821f,handle,previous,mode);kc.offset_x++;}
-    else if((unsigned int)(c-'a')<26){next=PutKanji(c+0x8220,handle,previous,mode);kc.offset_x++;}
+   else if ((unsigned char)(c - 'A') < 58) {
+    unsigned int glyph;
+
+    if ((unsigned char)(c - 'A') < 26)
+     glyph = c + 0x821f;
+    else if ((unsigned int)(c - 'a') < 26)
+     glyph = c + 0x8220;
+    else
+     goto advance;
+    next = PutKanji(glyph, handle, previous, mode);
+    kc.offset_x++;
    }else if((unsigned char)(c+0x80)<32||(unsigned char)(c+0x20)<29){text++;next=PutKanji((c<<8)|c1,handle,next,mode);kc.offset_x++;}
   }
+advance:
   text++;
  }
  if(kc.sprite[kc.sp_enabled].used)KMakeSp(handle,mode,0);

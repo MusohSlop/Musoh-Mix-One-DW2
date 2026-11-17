@@ -16,7 +16,8 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 185,
+  "score": 116,
   "continue_b_phase": "B span/character phase: baseline288; explicit run initialization branch277; unsigned terminating byte271; context-parameter helpers canonical271 rejected. Four checks. Remaining kc-base lifetimes and glyph dispatch allocation;1404/1420B.",
-  "checkpoint135": "Verified the integer start cell through KPutsStbSet callers and the 1764 occupancy words through KPutsTbmaxSet and PutKanji. Recover the C/F/B escape dispatch and evaluate the color before advancing the text cursor. Combined score 271 to 185. Whole 1404/1420 B MISMATCH, 32 relocations. Shared glyph-call tail and newline store variants were rejected."
+  "checkpoint135": "Verified the integer start cell through KPutsStbSet callers and the 1764 occupancy words through KPutsTbmaxSet and PutKanji. Recover the C/F/B escape dispatch and evaluate the color before advancing the text cursor. Combined score 271 to 185. Whole 1404/1420 B MISMATCH, 32 relocations. Shared glyph-call tail and newline store variants were rejected.",
+  "glyph_dispatch": "The original maps uppercase and lowercase ASCII glyphs through a single PutKanji call with the previous atlas cell, separate from the space, digit and two-byte paths. The gap between Z and a advances the cursor without emitting a glyph. Use the exact unsigned PutKanji declaration. The input reads are unsigned and the two lead-byte ranges and B, C and F escape semantics remain as in the original. Score 185 to 116, MISMATCH 1420/1420 bytes."
 }
