@@ -71,6 +71,7 @@ typedef struct SLightBlock3 {
 } SLightBlock3;
 typedef struct SLightBlock4 {
     float m[4][4];
+    void Set(int index, float r, float g, float b) { float *v=m[index]; v[0]=r; v[1]=g; v[2]=b; }
 } SLightBlock4;
 
 class CLightManager {
@@ -80,23 +81,22 @@ public:
     SLightBlock4 m_color;       /* 0x60: rows of xyzw per light */
     int m_mode;                 /* 0xa0: 0 parallel, else point lights */
 
-    void SetParallel(int index, const CVector &direction)
+    void SetParallel(int index, float x, float y, float z)
     {
-        m_parallel.m[0][index] = -direction.x;
-        m_parallel.m[1][index] = -direction.y;
-        m_parallel.m[2][index] = -direction.z;
+        float *direction = m_parallel.m[0];
+        *(index + direction) = -x;
+        m_parallel.m[1][index] = -y;
+        m_parallel.m[2][index] = -z;
     }
-    void SetPoint(int index, const CVector &position)
+    void SetPoint(int index, float x, float y, float z)
     {
-        m_point.m[index][0] = position.x;
-        m_point.m[index][1] = position.y;
-        m_point.m[index][2] = position.z;
+        index[m_point.m][0] = x;
+        index[m_point.m][1] = y;
+        index[m_point.m][2] = z;
     }
-    void SetColor(int index, const float *color)
+    void SetColor(int index, float r, float g, float b)
     {
-        m_color.m[index][0] = color[0];
-        m_color.m[index][1] = color[1];
-        m_color.m[index][2] = color[2];
+        m_color.Set(index, r, g, b);
     }
 };
 
