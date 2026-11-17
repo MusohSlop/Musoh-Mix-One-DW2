@@ -18,8 +18,7 @@
   "0x2dfb28"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "note": "wave6/big7g: C++ rewrite (CFixModelObj/CFixModelObj2 ctors inline, CPtrArray Add, 16-byte aligned CMatrix/CVector give the new sizes 0x50/0x60, file-static plane objects). Remaining (29): register/schedule of the texture id load against the plane position stores at the end.",
- "blocker": "wave091 A: eight-attempt park. All scheduling/registers match; const scalar reference emits add 0x8030/lw 0 instead of add 0x8000/lw 0x30. SetAccel stores v before u; source behavior unchanged. Both exact StageRender callers rechecked MATCH."
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091 native class/array recovery29->2 was capped after8 checks. Nov17 A authorized RTL phase: baseline diagnostic plus one native getter check solves2->0. Local inline GetEffectTexNum is grounded by exact CM2TexManager getter0x2ee998, which returns the int at8030 (derived field after base CTextureManager size802c); uses existing131 layout view without header edits. Replacing scalar reference with this value getter gives compiler-native8000+30 address decomposition and original lifetime/schedule. Final ordinary pinned compile and whole check.py MATCH800B plus180 owned bytes (24.rodata,144.bss,12.lit4),44 grounded relocations. No explicit offset arithmetic or shared changes."
 }

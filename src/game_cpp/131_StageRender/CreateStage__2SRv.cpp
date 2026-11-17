@@ -6,6 +6,12 @@
 #define SR_DEFINE_OBJECTS
 #include "131_StageRender.h"
 
+/* CM2TexManager::GetEffectTexNum, using this TU's existing layout view. */
+static inline int GetEffectTexNum(const CTextureManager *manager)
+{
+    return manager->m_baseTexture;
+}
+
 extern "C" void CreateStage__2SRv()
 {
     CPtrArray<CFixModelObj, 4096> &stage = _10CBaseScene$m_stageArray;
@@ -56,8 +62,7 @@ extern "C" void CreateStage__2SRv()
     g_planeData.SetRowColumn(32, 32, 6000.0f, 6000.0f);
     g_planeObj.GetMatrix().Unit();
     g_planeObj.RotateX(-pi * 0.5f);
-    const int &baseTexture = _13CSceneManager$m_pTexManager->m_baseTexture;
-    g_planeObj.SetTexture(baseTexture + 8);
+    g_planeObj.SetTexture(GetEffectTexNum(_13CSceneManager$m_pTexManager) + 8);
     g_planeObj.position.Set(-1600.0f, 15.0f, -600.0f);
     g_planeObj.SetAccel(0, 0.05f);
 }
