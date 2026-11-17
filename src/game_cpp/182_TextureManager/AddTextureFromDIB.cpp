@@ -17,7 +17,7 @@ extern "C" void*memalign(unsigned,unsigned);
 void Trace(const char*,...);
 struct Header{short zero,hasPalette,format,zero2,width,height,imageSize,paletteSize;U64 env[8];unsigned image,palette;int pad[2];};
 static inline void CopyPalette(Byte*&dst,RGBA*&src){for(int i=7;i>=0;i--){RGBA*p=src++;dst[0]=p->r;dst[1]=p->g;dst[2]=p->b;dst[3]=p->a;dst+=4;}}
-static inline void SetEnv(U64*env,U64 tex0){env[0]=97;env[1]=20;env[2]=tex0;env[3]=6;env[4]=0;env[5]=52;env[6]=0;env[7]=54;}
+static inline void SetEnv(U64*env,U64 tex0){env[1]=20;env[2]=tex0;env[3]=6;env[4]=0;env[5]=52;env[6]=0;env[7]=54;}
 static inline void SetSize(Header*h,int width,int height){h->width=width;h->height=height;}
 static inline short TexBufWidth(int w){return w>64?w/64:1;}
 int CTextureManager::AddTextureFromDIB(const char*name){
@@ -28,15 +28,27 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  short th=0;while(th<11){if((dib.height>>th)==2){th++;break;}th++;}if(th>=11)return 0;
  int paletteQwords=0,format=0;unsigned imageQwords;
  switch(dib.bits){case 8:paletteQwords=65;format=19;imageQwords=((unsigned)(dib.width*dib.height)>>4);break;case 24:case 32:imageQwords=((unsigned)(dib.width*dib.height)>>2);break;default:return 0;}
- short textureQwords=imageQwords+1;int total=6+textureQwords+paletteQwords;
+ short textureQwords=imageQwords+1;int total=textureQwords+(paletteQwords+sizeof(Header)/16);
  Header*h=(Header*)memalign(16,total*16);if(!h){Trace("(CTexture::ReadFromDIB) Cannot allocate memory 0x%0x qword.\n",total);return 0;}
  U64 dimensions=((U64)th<<30)|((U64)tw<<26);
  U64 buffer=((U64)tbw<<14)|0x4000000000000000UL;
  U64 mode=((U64)format<<20)|0x400000000UL;
  U64 tex0=(buffer|dimensions)|mode;
- h->zero=0;h->hasPalette=paletteQwords!=0;h->format=format;h->zero2=0;SetSize(h,dib.width,dib.height);h->imageSize=textureQwords-1;h->paletteSize=paletteQwords-1;
+ h->env[0]=97;
+ h->hasPalette=paletteQwords!=0;
+ SetSize(h,dib.width,dib.height);
+ h->paletteSize=paletteQwords-1;
+ h->zero=0;
+ h->format=format;
+ h->zero2=0;
+ h->imageSize=textureQwords-1;
  SetEnv(h->env,tex0);
- U64*image=(U64*)(h+1);h->image=(unsigned)image;h->palette=(unsigned)((Byte*)image+textureQwords*16);image[0]=((textureQwords-1)|0x8000)|0x800000000000000ULL;image[1]=0;
+ U64 *image=(U64 *)(h+1);
+ U64 *paletteImage=(U64 *)((Byte *)image+textureQwords*16);
+ image[0]=((textureQwords-1)|0x8000)|0x800000000000000ULL;
+ h->palette=(unsigned)paletteImage;
+ h->image=(unsigned)image;
+ image[1]=0;
  Byte*dst=(Byte*)(image+2),*src=dib.pixels;int count=dib.width*dib.height;
  switch(dib.bits){case 8:for(int i=count-1;i!=-1;i--)*dst++=*src++;break;case 24:for(int i=count-1;i!=-1;i--){dst[0]=src[2];dst[1]=src[1];dst[2]=src[0];dst[3]=128;src+=3;dst+=4;}break;case 32:for(int i=count-1;i!=-1;i--){dst[0]=src[2];dst[1]=src[1];dst[2]=src[0];dst[3]=src[3];src+=4;dst+=4;}break;}
  if(paletteQwords){U64*pal=(U64*)h->palette;pal[0]=((paletteQwords-1)|0x8000)|0x800000000000000ULL;pal[1]=0;int i;RGBA*p=dib.palette;
