@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 2,
  "blocker": "sched2 priority: the halfoff sll (feeds the branch, priority 2) outranks dsll ofy<<4 (uses only in successor blocks); original issues the dsll first. wave6: 4 source forms, profile matrix (all cc/as) and 10-min permuter: no change",
- "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1 reg weight: halfoff sll kills a3 (weight 0) and beats y=ofy<<4 (ofy live for the cse-folded else ofy<<36, weight +1); sched2 then ties on LUID. int halfoff+(short) cast moves the sll LUID but weight still wins."
+ "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1 reg weight: halfoff sll kills a3 (weight 0) and beats y=ofy<<4 (ofy live for the cse-folded else ofy<<36, weight +1); sched2 then ties on LUID. int halfoff+(short) cast moves the sll LUID but weight still wins.",
+ "wave091": "Twin screened via HalfOffset: signed y, add-then-shift, per-arm stores, int/unsigned-short halfoff, multiplication and 32-bit y input; best remains 2. No retained source change."
 }
