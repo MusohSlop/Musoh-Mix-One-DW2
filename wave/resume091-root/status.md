@@ -26,3 +26,4 @@ permuter: engi_mode_flow bounded600s,926 iterations,17 rejected compilations; no
 retained:24c4e0 set_vu1_part_data147->144, one block pointer lifetime; eight exploratory trials capped, no exact claim.
 permuter: PaperSoldier bounded600s,959 iterations,10 rejected compilations; no improved candidate. Three search pilots produced no acceptable match, so additional unguided searches are paused.
 tried:24d850 init_converge_vu1_part native UV-row inline helper worsens9->212; no source retained, five successful exploratory builds total plus one rejected compile this wave.
+matched:25c8a8 KPrintf1772B plain C, F native draft19->0 in seven fresh roottrials. One function-scope integer for numeric cases restores both long-value register ties; local format cursor restores final uppercase load/increment order. Whole check MATCH,21 grounded relocations,no owned data.
