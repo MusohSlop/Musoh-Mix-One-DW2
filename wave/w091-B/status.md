@@ -222,3 +222,7 @@ init_motion_table residual3 bounded comparison phase: constant-left equality3 an
 ### Continue B: checkpoint109 owner-scope queue triage
 
 Read-only:003/019/022/025/028/033/042/044/046/182 remaining metadata and earlier phases. No new compile justified. KMakeSp639 raw argument/constants discrepancies already covered by F signatures/native packet8-check phase.025 display callee ABI corrections already retained; get_can_use_demo41 MMIO/store-order limits documented.182 Init22 exact sibling env/bank/start/end arrays clarify names only; original algebra end-(start+8) is already present and remaining issue is compiler CSE.095 AddPlane81 latest F five-check phase and178/177 typed-loop phases also already bounded. No repeated compiler variants, shared edits, or semantic rewrites.
+
+### Continue B: bounded revise_angle permutation
+
+No earlier same-draft search found. Existing permuter300s,nice19,j1 with fixed991111-01 compiler/assembler,-fno-gcse; shared VU code protected. Baseline and parser-roundtrip canonical6,356/360B,32B .lit4 MATCH8 relocations. Expression-temporary generation disabled after confirming implementation can emit volatile; type/ABI/mask/padding/fake-expression/literal mutations disabled. No improved candidate saved; retained current-main source unchanged. Search ended by normal timeout124; private setup/results build/continue_b1/perm_revise6.
