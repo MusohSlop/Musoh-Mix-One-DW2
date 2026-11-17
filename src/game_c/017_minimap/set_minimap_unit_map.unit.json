@@ -16,6 +16,17 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 696,
- "note": "wave6/big7f: clean rewrite (shortloop; VU0 sincos fan/strip, ee_copy16 vertex copies, q word from float bits through *(u_int*)&). Remaining: multiply order in the fan loop, hoisted &player_buff in the strip-uv loop, register allocation."
+ "score": 106,
+ "note": "wave6/big7f: clean rewrite (shortloop; VU0 sincos fan/strip, ee_copy16 vertex copies, q word from float bits through *(u_int*)&). Remaining: multiply order in the fan loop, hoisted &player_buff in the strip-uv loop, register allocation.",
+ "blocker": "Same 3156-byte text; remaining ring-loop multiply/store scheduling, RGBA packing, and final strip player-buffer base hoist/register allocation. Initial fan setup and most projection code now exact.",
+ "attempts_2026_11_17": [
+  "baseline696",
+  "direct radius-table expressions690",
+  "cache initial center and zero across VU sincos620",
+  "first loop counter scope619 (not retained for one word)",
+  "cache UV fan zero453",
+  "recover first UV position-x field and local ring radius452",
+  "SetXY helper452 unchanged",
+  "angle uses i+1 and increment in loop header106 retained; eight-attempt cap"
+ ]
 }
