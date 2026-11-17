@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 54,
- "blocker": "Wave 091: loop-local tagid makes tag argument evaluation precede pointer arguments (81 -> 54). Remaining arithmetic grouping of prev, initial last remainder copy and saved-register allocation. Eight builds incl. baseline: prev order/split, last split, id reuse, for-header increment, loop tagid, do-loop."
+ "score": 44,
+ "blocker": "Wave 091: loop-local tagid makes tag argument evaluation precede pointer arguments (81 -> 54). Initial last remainder copy and saved-register allocation still differ. Eight builds incl. baseline: prev order/split, last split, id reuse, for-header increment, loop tagid, do-loop.",
+ "wave113": "Combined the independently rebuilt n-1 grouping from be3e48b9 with one raw pending-end snapshot for both ring indices and explicit last modulo assignment. The original keeps the divisor in a3, now reproduced. Baseline 54; old and current-tag n-1 forms 51; normalized last assignment 44. Whole valid MISMATCH 500/492 B and seven grounded relocations, with two extra instructions and persistent saved-register differences."
 }
