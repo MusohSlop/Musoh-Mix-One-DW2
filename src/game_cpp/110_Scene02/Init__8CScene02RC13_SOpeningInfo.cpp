@@ -23,12 +23,8 @@ static __inline__ void Attach389(Human251*owner,ModelData251*model,MotionData251
  if(model){Actor251*w=&owner->weapon[1];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
  else{Actor251*w=&owner->weapon[1];w->SetActive(false);w->Visible(false);}
 }
-static __inline__ void AttachPair(Human251*a,ModelData251*mr,ModelData251*ml,MotionData251*wr,MotionData251*wl){
- int bone=25,bone2=16;bool small=a->model->data->bones<33;if(small)bone=18;if(!small)bone2=23;
- Attach251(a,mr,wr,bone);Attach389(a,ml,wl,bone2);
-}
 struct CVector{typedef float Row[4];Row v;CVector(float x,float y,float z,float w=1){v[0]=x;v[1]=y;v[2]=z;v[3]=w;}operator Row&(){return v;}};
-struct CMatrix{float m[4][4];void Unit();void RotateX(float);void RotateY(float);};
+struct CMatrix{float m[4][4];void Unit();void RotateX(float);void RotateY(float);CMatrix(){Unit();}};
 struct PotPosition { float x,y,z; };struct Pot{char pad[12];PotPosition pos;};
 struct Scene02Info{int leader[2],stage,time,weather;};
 struct _SOpeningInfo{char pad[16];Scene02Info scene02;char pad2[0xd0-16-sizeof(Scene02Info)];int skip;};
@@ -77,7 +73,17 @@ void CScene02::Init(const _SOpeningInfo&opening){
   a->weapon[1].Show(false);pat=2;break;
  case 3:{
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],_13CSceneManager$m_motionArray[28]);
-  a=s->actors[0];AttachPair(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_modelArray[opp],_13CSceneManager$m_motionArray[30],_13CSceneManager$m_motionArray[29]);
+  Human251 *owner = s->actors[0];
+  ModelData251 *right = _13CSceneManager$m_modelArray[w];
+  ModelData251 *left = _13CSceneManager$m_modelArray[opp];
+  MotionData251 *rightMotion = _13CSceneManager$m_motionArray[30];
+  MotionData251 *leftMotion = _13CSceneManager$m_motionArray[29];
+  int rightBone = 25, leftBone = 16;
+  bool small = owner->model->data->bones < 33;
+  if (small) rightBone = 18;
+  if (!small) leftBone = 23;
+  Attach251(owner, right, rightMotion, rightBone);
+  Attach389(owner, left, leftMotion, leftBone);
   pat=3;break;}
  default:pat=0;break;
  }
@@ -99,7 +105,17 @@ void CScene02::Init(const _SOpeningInfo&opening){
   break;
  case 3:{
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[1],_13CSceneManager$m_motionArray[31]);
-  a=s->actors[1];AttachPair(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_modelArray[opp],_13CSceneManager$m_motionArray[33],_13CSceneManager$m_motionArray[32]);
+  Human251 *owner = s->actors[1];
+  ModelData251 *right = _13CSceneManager$m_modelArray[w];
+  ModelData251 *left = _13CSceneManager$m_modelArray[opp];
+  MotionData251 *rightMotion = _13CSceneManager$m_motionArray[33];
+  MotionData251 *leftMotion = _13CSceneManager$m_motionArray[32];
+  int rightBone = 25, leftBone = 16;
+  bool small = owner->model->data->bones < 33;
+  if (small) rightBone = 18;
+  if (!small) leftBone = 23;
+  Attach251(owner, right, rightMotion, rightBone);
+  Attach389(owner, left, leftMotion, leftBone);
   switch(pat){case 0:_nPairPatern=5;break;case 2:_nPairPatern=2;break;case 3:_nPairPatern=8;break;}
   break;}
  default:_nPairPatern=0;break;
@@ -118,7 +134,7 @@ void CScene02::Init(const _SOpeningInfo&opening){
   int n=GetPotNum__2SRv();
   if(n){
    Pot*p=GetPotPosition__2SRv();CMatrix m;
-   m.Unit();m.RotateX(g_fPI);m.RotateY(GetPotRotate__2SRv());
+   m.RotateX(g_fPI);m.RotateY(GetPotRotate__2SRv());
    for(int i=0;i<n;p++,i++){
     float v[4] __attribute__((aligned(16)));PotPosition*pos=&p->pos;memset(v,0,16);
     v[3]=1.0f;v[0]=pos->x;v[1]=pos->y;v[2]=pos->z;
