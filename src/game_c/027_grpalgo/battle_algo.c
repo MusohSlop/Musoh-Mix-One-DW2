@@ -11,6 +11,7 @@ typedef struct BattleGroupData {
     u8 move;                    /* 0x11 */
     u8 type;                    /* 0x12 */
     u8 appear;                  /* 0x13 */
+    u8 tail[0x20 - 0x14];
 } BattleGroupData;
 
 typedef struct Group {
@@ -42,7 +43,7 @@ void battle_algo(Group *group, Group *enemy)
 {
     float from[4], to[4];
     int power, diff, damage, type;
-    BattleGroupData *mine, *other;
+    const BattleGroupData *mine, *other;
 
     from[0] = group->x;
     from[2] = group->z;
