@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 169,
- "note": "Use the established volatile display divider at each vertex. Independent horizontal and vertical values preserve the four original reads and restore the 412-byte size. The remaining differences are vertex-field scheduling and temporary registers."
+ "note": "Use the established volatile display divider at each vertex. Independent horizontal and vertical values preserve the four original reads and restore the 412-byte size. The remaining differences are vertex-field scheduling and temporary registers. Native menu, sprite and message-list records plus the two-word returned cursor position preserve all baseline instructions. Separate coordinate snapshots and earlier fixed-coordinate conversion worsened register and store scheduling."
 }
