@@ -20,5 +20,17 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 31
+ "score": 31,
+ "rtl_phase_resume": {
+  "checks": 5,
+  "scores": [
+   31,
+   31,
+   31,
+   38,
+   34
+  ],
+  "rejected": "No-GCSE and no-CSE-follow-jumps independently remain31; explicit positive guard/do-while recovers original body model reload but rotates index/stride registers and removes loop padding (38); inner index initialization34. Original31 source retained.",
+  "remaining": "First CSE reuses the rotated loop condition model pointer in the body; independent motion-state pointer allocation, loop-base addition order and tail reload schedule remain. No unsupported volatile or padding."
+ }
 }

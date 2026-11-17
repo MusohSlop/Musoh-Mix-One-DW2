@@ -48,3 +48,5 @@ tried:2b4f90 g_InitStageEffectWeather targeted RTL phase: current18 baseline, ea
 tried:2ebb50 static flag defaults constructor targeted RTL phase stays2: baseline plus native Clear().SetDefaults() chaining identical. Epilogue s0 restore depends on final field store, while ra/s1 restores ready first. No source change or unsupported scheduling fence retained.
 
 tried:2e0f78 stage static initializer targeted color-layout phase: baseline45, unsupported anonymous-union syntax INVALID, native rgb[3] constructor45. GP-relative folding identical; all-header changes stayed scratch-only and no exact131 source was edited. Three checks total.
+
+tried:2f6df0 SetMotion targeted RTL phase retains31. Baseline plus no-GCSE31, no-CSE-follow-jumps31, guarded do38, index-inside-guard34. Guarded form restores body model reload but loses loop padding and rotates saved index/stride; no source or flag change retained. Five checks; original source/header untouched.
