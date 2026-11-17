@@ -1,6 +1,16 @@
 #include "ee_macros.h"
 #include "020_stage.h"
 
+typedef struct EventEnvPacket {
+    StageQword head;
+    StageQword unpack;
+    StageMatrix world;
+    StageMatrix light;
+    StageMatrix clip;
+    StageMatrix color;
+    StageQword tail;
+} EventEnvPacket;
+
 static __inline__ void *InitializeEnvironment(void *pk, StageMatrix matrix, void *light, unsigned int flags)
 {
     int lights = (flags & 0x10) >> 4;
@@ -30,8 +40,9 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     StageModel *model;
     StageRefList *list;
     StageRefEntry *entry;
-    float *env;
-    unsigned int flags, *ref, size;
+    EventEnvPacket *env;
+    StageQword *ref;
+    unsigned int flags, size;
     int i, j, n, total;
     unsigned int size2;
 
@@ -47,15 +58,15 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     for (i = 0; i < total; i++, entry++) {
         if (!(entry->flags & 0x30000000)) {
             n = entry->flags & 0xff;
-            ref = entry->refs;
+            ref = (StageQword *)entry->refs;
             for (j = 0; j < n; j++) {
-                size = ref[0];
-                sceVif1PkRef(packet, ref + 4, size, 0, 0, 0);
-                ref = ref + size * 4 + 4;
+                size = ref->w[0];
+                sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+                ref = ref + size + 1;
             }
         }
     }
-    env[36] = 128.0f;
+    env->light[3][0] = 128.0f;
     flags = object->flags;
     if (flags & 2) {
         ee_unit_matrix(local);
@@ -71,10 +82,10 @@ void draw_event_flag(void *packet, StageMatrix matrix)
     env = sceVif1PkReserve(packet, 76);
     init_env_packet(env, matrix, 2, 0);
     n = object->count;
-    ref = object->refs;
+    ref = (StageQword *)object->refs;
     for (j = 0; j < n; j++) {
-        size2 = ref[0];
-        sceVif1PkRef(packet, ref + 4, size2, 0, 0, 0);
-        ref = ref + size2 * 4 + 4;
+        size2 = ref->w[0];
+        sceVif1PkRef(packet, ref + 1, size2, 0, 0, 0);
+        ref = ref + size2 + 1;
     }
 }
