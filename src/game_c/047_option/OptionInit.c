@@ -17,8 +17,39 @@ typedef struct {
     ORow row[8];
 } OStage;                       /* 0x71c */
 
-typedef struct { int v[9]; } OLs5;      /* 0x24 */
-typedef struct { u64 d[0x1a820 / 8]; } OcSave;
+enum {
+    OPTION_INIT_MAIN = 0,
+    OPTION_INIT_OPENING_RETURN = 1,
+    OPTION_INIT_EDITED_OPENING_RETURN = 2,
+    OPENING_MENU = 7,
+    OPTION_MENU_COUNT = 8,
+    OPTION_MENU_END = 76,
+    OPTION_LINE_SHAPES = 16,
+    OPTION_LINE_COUNT = 24,
+    OPTION_MESSAGE_COUNT = 754
+};
+
+typedef struct {
+    int x0, y0, x1, y1, x2, y2, x3, y3;
+    int color;
+} OptionLineShape;
+
+typedef struct {
+    int x, y;
+} OptionLinePosition;
+
+typedef struct {
+    u64 words[18];
+} OptionMessagePacket;
+
+typedef struct {
+    OptionMessagePacket message[OPTION_MESSAGE_COUNT];
+} OptionMessageBank;
+
+typedef struct {
+    u8 environment[2][0xa0];
+    OptionMessageBank bank[2];
+} OptionPacketWork;
 typedef struct {
     int active, mode;
     int data[7];
@@ -41,10 +72,10 @@ static __inline__ OptionMessage *OMsgNode(int index)
     return ((OptionMessageList *)(ocp + 0x38eec))[index].head;
 }
 
-extern OStage ost[8];
+extern OStage ost[OPTION_MENU_COUNT];
 extern char *omenu[];
-extern OLs5 opedl_xy[16];
-extern int cote_msg_xy[8][2];
+extern OptionLineShape opedl_xy[OPTION_LINE_SHAPES];
+extern OptionLinePosition cote_msg_xy[OPTION_LINE_COUNT - OPTION_LINE_SHAPES];
 
 extern void OptionOcInit(void);
 extern void OptionGrpRead(void);
@@ -56,7 +87,7 @@ extern void KPutsSeatClearFast(void);
 extern void KPutsClear(void);
 extern void KPutsStandard(void);
 extern void OBGMTestKPutsEria(int);
-extern void Ls5Make(int, int, int, int, int, int, int, int, int, int, int, int, int);
+extern void Ls5Make(int, unsigned int, int, int, int, int, int, int, int, int, int, int, int);
 
 #define OMSG(item) OMsg2Vifgt(0, omenu[(item)->msg], (item)->font_size, (item)->font, (item)->x, (item)->y, 0, 1, (item)->msg + 97, 114)
 
@@ -64,7 +95,6 @@ void OptionInit(u32 mode)
 {
     u32 i, j, k;
     OStage *st;
-    OItem *it;
     int fadein;
 
     OptionOcInit();
@@ -75,16 +105,20 @@ void OptionInit(u32 mode)
     for (i = 0; i < 96; i++)
         OBackMake(i);
 
-    fadein = mode < 2;
+    fadein = mode < OPTION_INIT_EDITED_OPENING_RETURN;
     st = ost;
-    for (i = 0; i < 8; i++, st++) {
+    for (i = 0; i < OPTION_MENU_COUNT; i++, st++) {
         OMSG(&st->head);
-        for (j = 0; j < 8 && (it = &st->row[j].main)->msg != 76; j++) {
-            if (i != 0 || it->msg == 8)
-                OMSG(it);
+        for (j = 0; j < 8; j++) {
+            OItem *item = &st->row[j].main;
+
+            if (item->msg == OPTION_MENU_END)
+                break;
+            if (i != 0 || item->msg == 8)
+                OMSG(item);
             for (k = 0; k < 7; k++) {
                 OItem *current = &st->row[j].sub[k];
-                if (current->msg == 76)
+                if (current->msg == OPTION_MENU_END)
                     break;
                 OMSG(current);
             }
@@ -110,38 +144,44 @@ void OptionInit(u32 mode)
     KPutsStandard();
     OBGMTestKPutsEria(1);
     switch (mode) {
-    case 0:
+    case OPTION_INIT_MAIN:
         break;
-    case 1:
-        OC(int, 0x38d80) = 7;
-        OC(int, OC_PAGE) = 7;
-        OC(int, 0x38d78) = 7;
+    case OPTION_INIT_OPENING_RETURN:
+        OC(int, 0x38d80) = OPENING_MENU;
+        OC(int, OC_PAGE) = OPENING_MENU;
+        OC(int, 0x38d78) = OPENING_MENU;
         OC(int, OC_TIP) = mode;
         break;
-    case 2:
-        OC(int, 0x38d80) = 7;
-        OC(int, OC_PAGE) = 7;
-        OC(int, 0x38d78) = 7;
+    case OPTION_INIT_EDITED_OPENING_RETURN:
+        OC(int, 0x38d80) = OPENING_MENU;
+        OC(int, OC_PAGE) = OPENING_MENU;
+        OC(int, 0x38d78) = OPENING_MENU;
         OC(int, OC_TIP) = 0;
         break;
     }
     OCommandMsgOnOff(0, OC(int, OC_PAGE), OC(int, OC_TIP), 1, 1);
-    OC(OcSave, 0x1a960) = OC(OcSave, 0x140);
+    {
+        OptionPacketWork *packets = (OptionPacketWork *)ocp;
 
-    for (i = 0; i < 16; i++) {
-        Ls5Make(0, i, 0, opedl_xy[i].v[0], opedl_xy[i].v[1], opedl_xy[i].v[2], opedl_xy[i].v[3],
-                opedl_xy[i].v[4], opedl_xy[i].v[5], opedl_xy[i].v[6], opedl_xy[i].v[7], opedl_xy[i].v[8], 128);
-        Ls5Make(1, i, 0, opedl_xy[i].v[0], opedl_xy[i].v[1], opedl_xy[i].v[2], opedl_xy[i].v[3],
-                opedl_xy[i].v[4], opedl_xy[i].v[5], opedl_xy[i].v[6], opedl_xy[i].v[7], opedl_xy[i].v[8], 128);
+        packets->bank[1] = packets->bank[0];
     }
-    for (; i < 24; i++) {
-        int x = cote_msg_xy[i - 16][0];
-        int y = cote_msg_xy[i - 16][1];
+
+    for (i = 0; i < OPTION_LINE_SHAPES; i++) {
+        Ls5Make(0, i, 0, opedl_xy[i].x0, opedl_xy[i].y0, opedl_xy[i].x1, opedl_xy[i].y1,
+                opedl_xy[i].x2, opedl_xy[i].y2, opedl_xy[i].x3, opedl_xy[i].y3,
+                opedl_xy[i].color, 128);
+        Ls5Make(1, i, 0, opedl_xy[i].x0, opedl_xy[i].y0, opedl_xy[i].x1, opedl_xy[i].y1,
+                opedl_xy[i].x2, opedl_xy[i].y2, opedl_xy[i].x3, opedl_xy[i].y3,
+                opedl_xy[i].color, 128);
+    }
+    for (; i < OPTION_LINE_COUNT; i++) {
+        int x = cote_msg_xy[i - OPTION_LINE_SHAPES].x;
+        int y = cote_msg_xy[i - OPTION_LINE_SHAPES].y;
         Ls5Make(0, i, 0, x - 1, y - 2, x + 85, y - 2, x + 85, y + 14, x - 1, y + 14, 14, 128);
         Ls5Make(1, i, 0, x - 1, y - 2, x + 85, y - 2, x + 85, y + 14, x - 1, y + 14, 14, 128);
     }
 
-    if (fadein || mode != 2) {
+    if (fadein || mode != OPTION_INIT_EDITED_OPENING_RETURN) {
         OptionAnimation *fade;
 
         fade_start(16, 0, 0);

@@ -24,6 +24,10 @@
   "native menu row and native fade control independently 4",
   "scoped fade predicate and explicit mode cases independently 4",
   "next-stage pointer assigned after title emission 107",
-  "combined native row, message, and glyph-call ABI 4, identical function bytes"
- ]
+  "combined native row, message, and glyph-call ABI 4, identical function bytes",
+  "return-mode labels, line shape rows, typed message bank copy, and explicit main-row sentinel 4, identical function bytes",
+  "early fade predicate 31, early no-fade return 4, reverse loop increments 4, scoped packet owner 4",
+  "cached page selection pointer 222"
+ ],
+ "init_packet_and_modes": "Exact OptionLoop, OptionPlayLoop, and OptionEditPlayLoop dispatch ordinary entry, opening playback return, and edited opening playback return. Exact OptionVifTrans establishes two 754-by-144-byte message banks after the two 160-byte environment packets. The original copy at +0x54c through +0x594 copies 0x1a820 bytes from frame 0 to frame 1. Original opedl_xy has 16 nine-word line shapes and cote_msg_xy has eight XY pairs. The pinned MISMATCH remains score 4, 2128/2128 bytes, 63 resolved relocations, and no owned data. Raw function bytes and all 532 comparison rows equal baseline."
 }
