@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 127
+ "score": 66,
+ "note": "Recover the four 3-byte member level rows and the six stat words followed by experience level. Apply ranking thresholds in the native sequence and read the base HP level before updating skill. Whole 388/388 B MISMATCH, 16 grounded relocations, no owned data."
 }

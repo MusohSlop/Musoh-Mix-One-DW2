@@ -1,29 +1,66 @@
-typedef struct {char pad[15888];int member_count,member_level,member_skill,member_hp,member_attack,member_defense;char tail[120];} MainData;
+typedef struct {
+    char pad[0x3e10];
+    int member_count, member_level, member_skill;
+    int member_hp, member_attack, member_defense;
+    int experience_level;
+} MainData;
+
+typedef struct {
+    char pad[0x1ad0];
+    int exp, count, unused, countcopy;
+    char pad2[16];
+    int level, skill, member_class, ranking;
+    char pad3[12];
+    int hp, attack, defense;
+} ClearState;
+
 extern MainData maindata;
-typedef struct {char pad[6864];int exp,count,unused,countcopy;char pad2[12];int rank,level,skill,member_class,ranking,a,b,c,hp,attack,defense;} ClearState;
 extern ClearState *cl2buf;
-extern unsigned char mem_lev_to[][3];
+extern unsigned char mem_lev_to[4][3];
 extern int mem_lev_up(int);
-extern void g_IntMinMaxClip(int*,int,int);
-static __inline__ int update_value(int *target,int value){int old=*target;*target=value;return old!=value;}
-int stgclear2_set_go_param(int changed) {
-    int value,old;
+extern void g_IntMinMaxClip(int *, int, int);
+
+static __inline__ int update_value(int *target, int value)
+{
+    int old = *target;
+    *target = value;
+    return old != value;
+}
+
+int stgclear2_set_go_param(int changed)
+{
+    int value, old;
+
     mem_lev_up(cl2buf->exp);
-    cl2buf->member_class=maindata.member_count;
-    g_IntMinMaxClip(&cl2buf->member_class,0,3);
-    value=cl2buf->member_class*2+2;
-    g_IntMinMaxClip(&value,2,9);
-    old=cl2buf->count;
-    if((cl2buf->countcopy=cl2buf->count=value)!=old)changed=1;
-    if(update_value(&cl2buf->level,maindata.member_level))changed=1;
-    value=mem_lev_to[cl2buf->level][0];
-    cl2buf->ranking=(value>mem_lev_to[2][0])+(value>mem_lev_to[1][0])+(value>mem_lev_to[3][0]);
-    if(update_value(&cl2buf->skill,maindata.member_skill))changed=1;
-    cl2buf->hp=cl2buf->level*10+150+maindata.member_hp*30;
-    cl2buf->attack=80+maindata.member_attack*30;
-    cl2buf->defense=80+maindata.member_defense*30;
-    g_IntMinMaxClip(&cl2buf->hp,0,400);
-    g_IntMinMaxClip(&cl2buf->attack,0,255);
-    g_IntMinMaxClip(&cl2buf->defense,0,255);
+    cl2buf->member_class = maindata.member_count;
+    g_IntMinMaxClip(&cl2buf->member_class, 0, 3);
+    value = cl2buf->member_class * 2 + 2;
+    g_IntMinMaxClip(&value, 2, 9);
+
+    old = cl2buf->count;
+    if ((cl2buf->countcopy = cl2buf->count = value) != old)
+        changed = 1;
+    if (update_value(&cl2buf->level, maindata.member_level))
+        changed = 1;
+
+    value = mem_lev_to[cl2buf->level][0];
+    {
+        int ranking = mem_lev_to[2][0] < value;
+        ranking += mem_lev_to[1][0] < value;
+        ranking += mem_lev_to[3][0] < value;
+        cl2buf->ranking = ranking;
+    }
+    {
+        int base_hp = cl2buf->level * 10 + 150;
+        if (update_value(&cl2buf->skill, maindata.member_skill))
+            changed = 1;
+        cl2buf->hp = maindata.member_hp * 30 + base_hp;
+    }
+    cl2buf->attack = 80 + maindata.member_attack * 30;
+    cl2buf->defense = 80 + maindata.member_defense * 30;
+
+    g_IntMinMaxClip(&cl2buf->hp, 0, 400);
+    g_IntMinMaxClip(&cl2buf->attack, 0, 255);
+    g_IntMinMaxClip(&cl2buf->defense, 0, 255);
     return changed;
 }
