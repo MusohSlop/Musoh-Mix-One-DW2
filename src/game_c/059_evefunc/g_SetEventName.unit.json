@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "note": "wave3/c1: sched2 tie between sw plcon_on and the memcpy a1 arg move (opposite of g_SetEventSuper); 10-min permuter run found nothing | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1/2: the memcpy a1 move (text dies, weight 0) co-issues with li 1; the original pairs li with the a2 move (later moved into the jal slot)."
+ "note": "wave3/c1: sched2 tie between sw plcon_on and the memcpy a1 arg move (opposite of g_SetEventSuper); 10-min permuter run found nothing | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1/2: the memcpy a1 move (text dies, weight 0) co-issues with li 1; the original pairs li with the a2 move (later moved into the jal slot).",
+ "native_name_offsets": "Use the fixed-name portion of the native signed offset table, like the subtitle reader. The original load at +0x94 uses offset 788 for the count word and 196 preceding entries. Address fixed names through a pointer into the variable-length table and preserve the read-only string. The pinned build preserves the prior 328 bytes and all 15 relocations at score 2. The two-byte newline literal matches."
 }
