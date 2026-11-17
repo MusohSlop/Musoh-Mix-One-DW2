@@ -1,6 +1,6 @@
 #pragma interface
 extern "C" void sceVu0CopyMatrix(float(*)[4],const float(*)[4]),sceVu0CopyVector(void*,const void*);
-extern "C" float g_fPI;
+extern "C" const float g_fPI;
 typedef float MatrixRaw[4][4];
 struct CMatrix{MatrixRaw v __attribute__((aligned(16)));CMatrix(const CMatrix&);operator MatrixRaw&();};
 inline CMatrix::CMatrix(const CMatrix&o){sceVu0CopyMatrix(v,const_cast<CMatrix&>(o));}
