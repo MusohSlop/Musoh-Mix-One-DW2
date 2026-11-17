@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 224,
- "note": "glyph search keeps limit and character pointer, screen globals follow shared volatile declarations, 990721 frontend; packet coordinate/UV scheduling remains after 8 search iterations C continuation: Native cached Font611 descriptor230->224. Six fresh checks: baseline230,int UV snapshots234,descriptor224,parameter-result249,pointer-result270,quotient-before-remainder227. Retain descriptor; search/coordinate/UV scheduling remains."
+ "note": "glyph search keeps limit and character pointer, screen globals follow shared volatile declarations, 990721 frontend; packet coordinate/UV scheduling remains after 8 search iterations C continuation: Native cached Font611 descriptor230->224. Six fresh checks: baseline230,int UV snapshots234,descriptor224,parameter-result249,pointer-result270,quotient-before-remainder227. Retain descriptor; search/coordinate/UV scheduling remains. Verified GS vertex records, VGT_TAG payload boundaries and the shared KPutsSetRGBAll declaration preserve all baseline instructions. Alternate SDK tag word type and early coordinate or atlas-column temporaries worsened scheduling."
 }

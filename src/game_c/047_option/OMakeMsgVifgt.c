@@ -1,34 +1,88 @@
-typedef unsigned long long u64;
-typedef unsigned short u16;
-typedef struct Vertex611{u64 color;u16 u,v;unsigned pad;u16 x,y;unsigned z;} Vertex611;
-typedef struct Quad611{u64 texture,primitive;Vertex611 v[4];} Quad611;
-typedef struct Packet611{unsigned header[4];u64 tag[2];Quad611 quad;} Packet611;
-typedef struct Font611{int u,v;unsigned columns;} Font611;
+#include "044_kanji.h"
+#include "069_setprim.h"
+
+typedef struct GlyphSprite {
+    u64 texture, primitive;
+    GsprmGourTexVtx vertex[4];
+} GlyphSprite;
+
+typedef struct GlyphPacket {
+    unsigned int vif[4];
+    u64 tag[2];
+    GlyphSprite sprite;
+} GlyphPacket;
+
+typedef struct OptionFont {
+    int u, v;
+    unsigned int columns;
+} OptionFont;
+
 extern unsigned char mojimember[3][48];
-extern unsigned mojinummax[3],OFontUVSize[3];
-extern Font611 mojitb[3];
-extern volatile int gScreenX,gScreenY,gResV_div;
-extern u64 VGT_TAG[2];
-extern u64 OTexGet(int,int);
-extern void KPutsSetRGBAll(Quad611*,int);
-static inline unsigned FindGlyph(unsigned char character,int font){unsigned i,limit=mojinummax[font];unsigned char *chars=mojimember[font];for(i=0;i<limit;i++,chars++)if(character==*chars)break;return i<limit?i:48;}
-int OMakeMsgVifgt(int character,Packet611*p,unsigned size,int font,int x,int y){
- unsigned glyph=FindGlyph(character,font);
- Quad611*q;
- if(glyph==48)return 0;
- p->tag[0]=VGT_TAG[0];p->header[1]=0;p->header[2]=0;p->header[0]=0x11000000;p->header[3]=0x50000008;p->tag[1]=VGT_TAG[1];q=&p->quad;
- q->texture=OTexGet(97,font);q->primitive=0x31c;KPutsSetRGBAll(q,15);
- {int left=gScreenX+x,top=gScreenY+y/gResV_div;unsigned height=size/gResV_div;
- q->v[3].z=65535;q->v[0].z=65535;q->v[1].z=65535;q->v[2].z=65535;
- q->v[2].x=q->v[0].x=left<<4;q->v[3].x=q->v[1].x=(left+size)<<4;
- q->v[1].y=q->v[0].y=top<<4;q->v[3].y=q->v[2].y=(top+height)<<4;
- }
- {Font611 *ft=&mojitb[font];unsigned step=OFontUVSize[font];int width=step-2;
-  unsigned u=ft->u+(glyph%ft->columns)*step;
-  unsigned v=ft->v+(glyph/ft->columns)*step;
-  y=v+1;x=u+1;
-  q->v[3].v=(y+width)<<4;q->v[1].v=y<<4;q->v[2].u=x<<4;q->v[3].u=(x+width)<<4;
-  q->v[0].u=x<<4;q->v[0].v=y<<4;q->v[1].u=(x+width)<<4;q->v[2].v=(y+width)<<4;
- }
- return 1;
+extern unsigned int mojinummax[3], OFontUVSize[3];
+extern OptionFont mojitb[3];
+extern u64 OTexGet(int id, int font);
+
+static inline unsigned int FindGlyph(unsigned char character, int font)
+{
+    unsigned int i, limit = mojinummax[font];
+    unsigned char *chars = mojimember[font];
+
+    for (i = 0; i < limit; i++, chars++)
+        if (character == *chars)
+            break;
+    return i < limit ? i : 48;
+}
+
+int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
+                 int font, int x, int y)
+{
+    unsigned int glyph = FindGlyph(character, font);
+    GlyphSprite *sprite;
+
+    if (glyph == 48)
+        return 0;
+    packet->tag[0] = VGT_TAG[0];
+    packet->vif[1] = 0;
+    packet->vif[2] = 0;
+    packet->vif[0] = 0x11000000;
+    packet->vif[3] = 0x50000008;
+    packet->tag[1] = VGT_TAG[1];
+    sprite = &packet->sprite;
+
+    sprite->texture = OTexGet(97, font);
+    sprite->primitive = 0x31c;
+    KPutsSetRGBAll(sprite, 15);
+    {
+        int left = gScreenX + x;
+        int top = gScreenY + y / gResV_div;
+        unsigned int height = size / gResV_div;
+
+        sprite->vertex[3].xyz.z = 65535;
+        sprite->vertex[0].xyz.z = 65535;
+        sprite->vertex[1].xyz.z = 65535;
+        sprite->vertex[2].xyz.z = 65535;
+        sprite->vertex[2].xyz.x = sprite->vertex[0].xyz.x = left << 4;
+        sprite->vertex[3].xyz.x = sprite->vertex[1].xyz.x = (left + size) << 4;
+        sprite->vertex[1].xyz.y = sprite->vertex[0].xyz.y = top << 4;
+        sprite->vertex[3].xyz.y = sprite->vertex[2].xyz.y = (top + height) << 4;
+    }
+    {
+        OptionFont *layout = &mojitb[font];
+        unsigned int step = OFontUVSize[font];
+        int width = step - 2;
+        unsigned int u = layout->u + (glyph % layout->columns) * step;
+        unsigned int v = layout->v + (glyph / layout->columns) * step;
+
+        y = v + 1;
+        x = u + 1;
+        sprite->vertex[3].uv.v = (y + width) << 4;
+        sprite->vertex[1].uv.v = y << 4;
+        sprite->vertex[2].uv.u = x << 4;
+        sprite->vertex[3].uv.u = (x + width) << 4;
+        sprite->vertex[0].uv.u = x << 4;
+        sprite->vertex[0].uv.v = y << 4;
+        sprite->vertex[1].uv.u = (x + width) << 4;
+        sprite->vertex[2].uv.v = (y + width) << 4;
+    }
+    return 1;
 }
