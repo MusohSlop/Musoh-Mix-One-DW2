@@ -15,3 +15,4 @@ set_complement_pos: nonmatching 189 -> 122; divnop/swap profile and statement-fo
 Parked unchanged: g_SelLR_init (73), stgclear2_set_go_param (127), OptionEditInputSub1 (38), set_complement_rot (151), each after 8 search iterations.
 OptionOpEdExtKaoFade: nonmatching 165 -> 119; PRIM helper, direct color updates, and fade boolean ordering.
 Parked MKNJ_SetCharaName (184) and Ls5MakeRGB (341) after 8 iterations; latter retains unexplained fivefold RGB packing in original.
+OptionGcXYGet: nonmatching 335 -> 70; typed packet addressing and first/subgroup control flow.
