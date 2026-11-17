@@ -17,6 +17,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 472,
- "blocker": "file profile -fno-gcse (005_texture)"
+ "score": 229,
+ "blocker": "Remaining header/format and allocation lifetimes, row-width range folding, exponent/descriptor register allocation and scheduling. Correct64-bit result/TCC bit and allocator type/arity. Target604 B, candidate564 B; authoritative MISMATCH at0x10.",
+ "note": "Wave091-D eight trials: 472;64-bit result/constant and allocator type/arity471; short-return do/while exponent helper363; header-base/environment lifetimes239; no-strict-aliasing239;64-bit mode229; no-expensive-optimizations307;991111-01 profile229. Retained990721/no-gcse profile. No macros or volatile; no extra unused call arguments."
 }

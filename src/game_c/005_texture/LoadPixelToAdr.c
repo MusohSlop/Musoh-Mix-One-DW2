@@ -1,4 +1,5 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+/* m2c draft: preserves64-bit texture descriptors/TCC and uses a pointer
+   allocator result. Capped exponent helper; remaining register matching work. */
 #define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
@@ -25,22 +26,35 @@ M2C_UNK WaitLoadImage();                            /* extern */
 M2C_UNK free();                                  /* extern */
 M2C_UNK get_buff_w();             /* extern */
 M2C_UNK memcpy();                   /* extern */
-s32 pMalloc();                              /* extern */
+void *pMalloc();                              /* extern */
 M2C_UNK sceGsExecLoadImage();         /* extern */
 M2C_UNK sceGsSetDefLoadImage(); /* extern */
 extern s8 LoadImageEnv[];
 
-s32 LoadPixelToAdr(void *arg0, s32 arg1, u64 arg2) {
+static __inline__ s16 pixel_exponent(s16 dimension)
+{
+    int exponent = 0, size = 1;
+    if (size < dimension) {
+        do {
+            exponent++;
+            size *= 2;
+        } while (exponent < 10 && size < dimension);
+    }
+    return exponent;
+}
+
+u64 LoadPixelToAdr(void *arg0, s32 arg1, u64 arg2) {
+    void *env = LoadImageEnv;
     u16 sp[8] __attribute__((aligned(16)));
     s16 temp_s7;
     s16 var_s3;
     s16 var_v1;
     s16 var_v1_2;
-    s32 temp_a1;
+    u64 temp_a1;
     s32 temp_a1_2;
     s32 temp_s1;
     s32 temp_s1_2;
-    s32 temp_v0;
+    void *temp_v0;
     s32 var_a1;
     s32 var_a4;
     s64 var_s5;
@@ -50,8 +64,8 @@ s32 LoadPixelToAdr(void *arg0, s32 arg1, u64 arg2) {
 
     temp_a1 = arg1 & 7;
     temp_s1 = M2C_FIELD(arg0, s32 *, 0);
-    temp_s4 = arg0 + 8;
-    temp_s7 = M2C_FIELD(temp_s4, s16 *, 2);
+    temp_s4 = arg0;
+    temp_s7 = M2C_FIELD(temp_s4, s16 *, 10);
     var_s3 = M2C_FIELD(arg0, s16 *, 8);
     switch (temp_a1) {                              /* irregular */
     default:
@@ -77,40 +91,16 @@ s32 LoadPixelToAdr(void *arg0, s32 arg1, u64 arg2) {
     temp_s2 = arg2 >> 6;
     temp_a1_2 = sp[0] + 0x3F;
     temp_s6 = (u32) ((temp_a1_2 > -1) ? temp_a1_2 : (sp[0] + 0x7E)) >> 6;
-    temp_v0 = pMalloc(temp_s1_2, temp_a1_2);
-    memcpy(temp_v0, temp_s4 + 4, temp_s1_2);
-    sceGsSetDefLoadImage(LoadImageEnv, (s16) (temp_s2 & 0xFFFF), temp_s6, var_s5, 0, 0, (u16) var_s3, temp_s7);
+    temp_v0 = pMalloc(temp_s1_2);
+    memcpy(temp_v0, temp_s4 + 12, temp_s1_2);
+    sceGsSetDefLoadImage(env, (s16) (temp_s2 & 0xFFFF), temp_s6, var_s5, 0, 0, (u16) var_s3, temp_s7);
     FlushCache(0);
     SetDraw(0);
-    sceGsExecLoadImage(LoadImageEnv, temp_v0);
+    sceGsExecLoadImage(env, temp_v0);
     WaitLoadImage();
     SetDraw(1);
     free(temp_v0);
-    var_a1 = 1;
-    var_v1 = 0;
-    if ((s16) sp[0] > 1) {
-        var_v1 = 1;
-loop_9:
-        var_a1 *= 2;
-        if (var_v1 < 0xA) {
-            if (var_a1 < (s16) sp[0]) {
-                var_v1 += 1;
-                goto loop_9;
-            }
-        }
-    }
-    var_a4 = 1;
-    var_v1_2 = 0;
-    if ((s16) sp[1] > 1) {
-        var_v1_2 = 1;
-loop_15:
-        var_a4 *= 2;
-        if (var_v1_2 < 0xA) {
-            if (var_a4 < (s16) sp[1]) {
-                var_v1_2 += 1;
-                goto loop_15;
-            }
-        }
-    }
-    return temp_s2 | (0x8000 << 0x13) | (((s64) ((s64) var_v1 << 0x30) >> 0x16) | ((u64) (var_s5 << 0x30) >> 0x1C)) | (((temp_s6 & 0xFFFF) << 0xE) | ((s64) ((s64) var_v1_2 << 0x30) >> 0x12));
+    var_v1 = pixel_exponent((s16)sp[0]);
+    var_v1_2 = pixel_exponent((s16)sp[1]);
+    return temp_s2 | (0x8000ULL << 0x13) | (((s64) ((s64) var_v1 << 0x30) >> 0x16) | ((u64) (var_s5 << 0x30) >> 0x1C)) | (((temp_s6 & 0xFFFF) << 0xE) | ((s64) ((s64) var_v1_2 << 0x30) >> 0x12));
 }
