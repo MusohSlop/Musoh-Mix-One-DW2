@@ -18,7 +18,6 @@
   "0x2e0f78"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 45,
- "note": "wave6/big7g: generated from the C++ file-static objects (SR_DEFINE_OBJECTS in include/131_StageRender.h) by compiling CreateStage__2SRv.cpp. CPlaneData2/CPlaneObj2/CBaseObj ctors match; remaining: g_fogColor stores (original keeps &g_fogColor in a register, bytes 1-2 via it; ours gp-relative for all three)."
+ "state": "exact",
+ "note": "g++ emits the original static initializer from the native stage plane objects and the one-record fog color array. Whole 200-byte match with all 144 .bss, 3 .sbss and 12 .lit4 owned bytes checked."
 }

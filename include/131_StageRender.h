@@ -144,7 +144,7 @@ template <class T, int N> struct CPtrArray {
 
 struct SFogColor {
     u_char r, g, b;
-    SFogColor(u_char cr, u_char cg, u_char cb) { r = cr; g = cg; b = cb; }
+    SFogColor(u_char cr, u_char cg, u_char cb) { b = cb; g = cg; r = cr; }
 };
 
 extern int g_nStageID, g_bVisible;
@@ -152,10 +152,11 @@ extern float g_fRotate;
 /* file-static objects of StageRender.cpp (local .bss/.sbss symbols in the original); the unit that
    holds the static initializer defines them */
 #ifdef SR_DEFINE_OBJECTS
-static SFogColor g_fogColor(0x80, 0x80, 0x80);
+static SFogColor g_fogColor[1] = { SFogColor(0x80, 0x80, 0x80) };
 static CPlaneData2 g_planeData;
 static CPlaneObj2 g_planeObj(g_planeData, 0);
 #else
+/* The isolated render units address the first RGB record directly. */
 extern SFogColor g_fogColor;
 extern CPlaneData2 g_planeData;
 extern CPlaneObj2 g_planeObj;
