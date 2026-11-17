@@ -23,6 +23,7 @@ void *SetLine(void *data)
     LineInfo info;
     LineEntry *entry = data;
     int i = 0;
+    int point_count;
     unsigned char *record = entry->records;
     LineSeg *line;
     LineHeader *header;
@@ -31,9 +32,11 @@ void *SetLine(void *data)
     info.count = entry->point_count;
     line = AllocLine(info.count * sizeof(LineSeg));
     header = LinkLineList(line);
-    header->count = info.count - 1;
-    for (; i < info.count; i++, record += sizeof(LinePoint), line++) {
+    point_count = info.count;
+    header->count = point_count - 1;
+    for (; i < point_count; i++, record += sizeof(LinePoint), line++) {
         LinePoint *point;
+        float plane_offset;
 
         if (i == 0) {
             record = (unsigned char *)SetLineHeader((LineRecord *)record, header, 0, &info.next);
@@ -66,7 +69,9 @@ void *SetLine(void *data)
         sceVu0OuterProduct(cross.f, direction.f, up.f);
         cross.f[1] = 0.0f;
         sceVu0Normalize(line->normal.f, cross.f);
-        line->normal.f[3] = -ee_vdot3(&line->normal, &previous);
+        plane_offset = -ee_vdot3(&line->normal, &previous);
+        point_count = info.count;
+        line->normal.f[3] = plane_offset;
     }
     return record;
 }
