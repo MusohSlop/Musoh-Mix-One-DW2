@@ -17,3 +17,7 @@
 - Exact: `0x240720 Setsheet_objST`, 724 bytes, plain C; defer index read until after row/column divisions. Full checker MATCH, no owned relocatable data.
 - Tried: `OpenCobjectFile` remains 49; local integer widths, inline record reader, field read order and no-GCSE did not improve subtype/kind spill allocation.
 - Improved nonmatch: `_EventMoveShipUnit` 87 -> 54 by retaining the horizontal scalar across VU0 macro calls. Vector update block now matches; remaining object/loop registers and final angle-wrap copies. Parked after eight attempts.
+- Expanded ownership to TUs 012/015/051/053/076 per root. `still_anime` retains 25 after eight attempts (argument reloads, scalar types, staged rest and inline alpha helper did not solve t/a3 interference). `ending_arg_init` retains 8; no-GCSE worsens, branch-probability flag unsupported.
+- Tried: `still_load`, `EndingPreMsgMake`, `InpYNPutAnimeShinpuku`, and `dprint` retain prior scores. Signed byte offsets, reversed append wrapper, coordinate helper/layout and arithmetic regrouping did not improve them. No shared-header edits.
+- Improved nonmatch: `write_char` 613 -> 496 by reusing the exact `get_character_cnt` implementation family from legacy slot_D134. Remaining branch shape, scalar allocation and sprite stores; parked after eight attempts.
+- Additional unchanged probes: `_EventSetMeteor`, `DrawFireRotateOne4`, `LinkULineList`, and `SetUpDownMobj`; loop pointer forms, scalar reuse and division/branch variants were worse. Existing best source kept.

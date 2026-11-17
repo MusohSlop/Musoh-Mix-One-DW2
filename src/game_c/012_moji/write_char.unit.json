@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 613,
- "blocker": "char-index inline (rodata order matches), idx==11 movz vs branch, sprite store scheduling"
+ "score": 496,
+ "blocker": "wave091/C: use the exact get_character_cnt source family (legacy slot_D134); 613 -> 496. Remaining front-end copy/branch shape, scalar allocation and sprite store scheduling. Parked after eight attempts."
 }
