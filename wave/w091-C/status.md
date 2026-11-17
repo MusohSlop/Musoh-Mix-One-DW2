@@ -60,3 +60,7 @@
 - Continued RTL triage: `sceSifExecRequest` retained14; typed DMA helper fixes count/reply allocation but removes six original address computations, while flush/count helpers regress or remain unchanged (five C checks including earlier profile probe). `UpdateCobj` aggregate restores edge stack order but reverses equal-priority pointer allocation17 vs4. `SetLine` baseline96 still needs evidence for its original unused16-byte local region; `_initRefImages` baseline140 confirms three original identical products versus one CSE product. No sources retained or padding introduced.
 
 - `_vfprintf_r` closed this fresh phase at eight conservative attempts (seven source hypotheses plus one missing scratch input). Duplicated prefix tails restore the missing initial spill at score44, typed pointer-prefix helper77, shared prefix temporary54; none recover the original conditional move. Original10 and exact sibling retained; RTL scratch evidence records the late reload/cross-jump boundary.
+
+- `sceMpegDemuxPssRing` retained84 after seven fresh checks. Diagnosed GCSE insertion before loop entry preventing invariant motion; long-limit/no-GCSE restores hoisting but constant6 is still spilled by global allocation. Pointer comparisons and callback helper are worse; no source/profile changes.
+
+- `sceSifExecRequest` closed at eight conservative C checks, retained14. Pointer-to-array append helper still collapses six target address operations; later rec store only reaches6refs/56life (17), and split final count48 changes loop layout. Source unchanged.
