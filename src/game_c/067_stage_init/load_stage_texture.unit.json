@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 13,
- "blocker": "regalloc: gulTexData pointer gets v1 (orig v0), so its load schedules above the data copy; statement order/types/profiles tried"
+ "blocker": "regalloc: gulTexData pointer gets v1 (orig v0), so its load schedules above the data copy; statement order/types/profiles tried",
+ "note": "wave091/D: baseline13 confirmed; struct-backed file-count view and inline initial-texture-address accessor each13. Existing source retained."
 }

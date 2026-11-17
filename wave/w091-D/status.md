@@ -7,3 +7,5 @@ Retained nonmatching improvements: calc_army_morale_for_dead_unit 8→4; GetRoot
 Parked without improvement: bInitPad31, StartActuator41, CheckPadDataSub59, run_motion81. Sidecars record tested alternatives. Shared helper next-bone change improves one caller but regresses another, so it was not retained. No macro requests or shared-header changes.
 
 Further retained: SetViewOneShot34→31 and set_draw_model37→31 (both still MISMATCH). set_pc_pos repaired actual duplicate-type compile failure, corrected0x250 character stride/header-vs-model fields, and native division: valid MISMATCH508 (prior stored952). .lit4 and .rodata both check MATCH; no exact count increase from this repair.
+
+Latest: InitDispData26→2 after correcting init_stage_model to its two actual arguments (exact callee and caller evidence); only short-loop NOP placement remains. PadFlush164→107 by preserving the outer next-index and pressure-base lifetimes. Both fresh check.py MISMATCH. load_stage_texture remains13 after grounded record/accessor experiments.

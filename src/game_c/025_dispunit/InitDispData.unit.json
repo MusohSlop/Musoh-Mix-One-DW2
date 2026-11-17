@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 26,
- "blocker": "loop now matches under 990721-shortloop; remaining: count/max clamp regalloc (orig count in a3, max in t0 via li 28; movn; ours extra copies)"
+ "score": 2,
+ "blocker": "short-loop NOP interleave only: original nop/addiu/nop, current nop/nop/addiu",
+ "note": "wave091/D: corrected init_stage_model declaration/call to two arguments, consistent with exact legacy slot_A173 and caller instructions;26\u21922, all clamp/prologue/call instructions now match. Postincrement/countdown/inline-list variants leave same padding issue or regress. Seven iterations."
 }
