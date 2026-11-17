@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 268
+ "score": 68,
+ "note": "typed kc entries/string animation and seat animation address resolve legacy unbound aliases; handle decomposition restores saved-register lifetimes; animation-store scheduling remains after 8 search iterations"
 }
