@@ -32,16 +32,21 @@ int OnHandleVSync(int cause)
 {
     if (cause == 2) {
         Sprite *sprite;
+        int active;
 
         sceGsSyncPath(0, 0);
         sceGsSwapDBuff(&g_gsDBuff, g_nActiveBuff);
         sprite = &g_sprite;
-        if (g_nFadeIn)
+        if (g_nFadeIn) {
+            active = g_nActiveBuff;
             add_colors(sprite->vertex[0].color, sprite->vertex[1].color, sprite->vertex[2].color, sprite->vertex[3].color, g_nFadeStep);
-        else if (g_nFadeOut)
-            sub_colors(sprite->vertex[0].color, sprite->vertex[1].color, sprite->vertex[2].color, sprite->vertex[3].color, g_nFadeStep);
+        } else {
+            active = g_nActiveBuff;
+            if (g_nFadeOut)
+                sub_colors(sprite->vertex[0].color, sprite->vertex[1].color, sprite->vertex[2].color, sprite->vertex[3].color, g_nFadeStep);
+        }
         {
-            char *draw = g_nActiveBuff ? g_gsDBuff.draw0 : g_gsDBuff.draw1;
+            char *draw = active ? g_gsDBuff.draw0 : g_gsDBuff.draw1;
             short field = (*(volatile u64 *)0x12001000 >> 13) & 1;
             sceGsSetHalfOffset(draw, 2048, 2048, field);
         }
