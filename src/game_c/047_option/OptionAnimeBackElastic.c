@@ -1,7 +1,18 @@
 typedef unsigned long long u64;
 typedef struct Msg412 {int active,style,packet,animation[20];struct Msg412*next;} Msg412;
 typedef struct List412 {int flags;Msg412*head;} List412;
-typedef struct Option412 {char pad[0x38d70];int ended;unsigned ticks;char gap[0x38eec-0x38d78];List412 list[173];} Option412;
+typedef struct Vertex412 {u64 rgba,uv,xyz;} Vertex412;
+typedef struct Sprite412 {u64 texture,primitive;Vertex412 vertex[4];} Sprite412;
+typedef struct Packet412 {char header[32];Sprite412 sprite;} Packet412;
+typedef struct Option412 {
+ char header[320];
+ Packet412 packets[2][754];
+ char gap[0x38d70-0x35180];
+ int ended;
+ unsigned ticks;
+ char tail[0x38eec-0x38d78];
+ List412 list[173];
+} Option412;
 extern Option412 *ocp;
 extern int Kajyuu(int,int,int,int);
 static __inline__ u64 Color412(unsigned r,unsigned g,unsigned b,int a){return (u64)r|((u64)g<<8)|((u64)b<<16)|((u64)a<<24)|0x100000000ULL;}
@@ -10,8 +21,7 @@ static inline Msg412 *ListHead(List412 *list){return list->head;}
 void OptionAnimeBackElastic(int frame)
 {
  Msg412 *msg=ListHead(&ocp->list[1]);
- char *framebase=(char*)ocp+frame*0x1a820+0x140;
- u64 *packet=(u64*)(framebase+msg->packet*144+32);
+ Sprite412 *sprite = &ocp->packets[frame][msg->packet].sprite;
  unsigned color[6];
  unsigned rem,phase,pulse,r,g,b;
  if(msg->animation[0]!=1)return;
@@ -25,8 +35,10 @@ void OptionAnimeBackElastic(int frame)
  }
  r=Kajyuu(color[0],200-rem,color[3],rem);g=Kajyuu(color[1],200-rem,color[4],rem);b=Kajyuu(color[2],200-rem,color[5],rem);
  r=Kajyuu(r,200-pulse,r/5,pulse);g=Kajyuu(g,200-pulse,g/5,pulse);b=Kajyuu(b,200-pulse,b/5,pulse);
- packet[8]=Color412(r,g,b,Alpha412(packet[8]));packet[11]=Color412(r/2,g/2,b/2,Alpha412(packet[11]));
+ sprite->vertex[2].rgba = Color412(r,g,b,Alpha412(sprite->vertex[2].rgba));
+ sprite->vertex[3].rgba = Color412(r/2,g/2,b/2,Alpha412(sprite->vertex[3].rgba));
  r=Kajyuu(color[0],200-rem,color[3],rem);g=Kajyuu(color[1],200-rem,color[4],rem);b=Kajyuu(color[2],200-rem,color[5],rem);
  r=Kajyuu(r/5,200-pulse,r,pulse);g=Kajyuu(g/5,200-pulse,g,pulse);b=Kajyuu(b/5,200-pulse,b,pulse);
- packet[2]=Color412(r,g,b,Alpha412(packet[2]));packet[5]=Color412(r/2,g/2,b/2,Alpha412(packet[5]));
+ sprite->vertex[0].rgba = Color412(r,g,b,Alpha412(sprite->vertex[0].rgba));
+ sprite->vertex[1].rgba = Color412(r/2,g/2,b/2,Alpha412(sprite->vertex[1].rgba));
 }
