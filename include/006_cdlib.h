@@ -24,7 +24,7 @@ extern unsigned long pad_tr;
 
 extern void *pMemAlign(int align, int size);
 extern void free(void *);
-extern void wait_vsync(void);
+extern int wait_vsync(void);
 extern void SyncVSync(void);
 extern void kSndWrapFlush(int);
 extern int kSndWrapBGMstatus(void);

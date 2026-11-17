@@ -17,7 +17,8 @@ extern void sceDevVif0Reset(void), sceDevVu0Reset(void), sceDevVif1Reset(void), 
 extern void sceDmaReset(int);
 extern void sceGsResetPath(void);
 extern DmaChan *sceDmaGetChan(int);
-extern void set_main_graph(void), McInit(void), init_pad(void), set_main_callback(void), wait_vsync(void);
+extern void set_main_graph(void), McInit(void), init_pad(void), set_main_callback(void);
+extern int wait_vsync(void);
 
 void init_system(void)
 {
