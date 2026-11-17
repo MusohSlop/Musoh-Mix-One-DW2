@@ -19,7 +19,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 4,
-  "blocker": "expr: u16 conversion order (andi 1/andi 0xffff) + load order",
-  "note": " Resumed A: two typed CSR checks rejected. Direct volatile bitfield12 changes 64-bit hardware read to byte (not retained); whole-word union snapshot7 preserves ld but removes redundant ushort mask. Neither gives original mask order; baseline4 unchanged."
+ "score": 2,
+ "blocker": "The adjacent g_nActiveBuff and g_nFadeStep loads in the fade-in path are reversed.",
+ "note": "Resumed A: two typed CSR checks rejected. Direct volatile bitfield12 changes the hardware read to a byte and whole-word union snapshot7 removes the ushort mask. Wave116: select the original draw pointer before sampling the 64-bit CSR, then pass the short field to the callee. This restores both mask instructions and the call slot. Whole MISMATCH412/412 B, 27 grounded relocations, no owned data."
 }

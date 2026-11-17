@@ -7,7 +7,7 @@ struct GsDBuff { char disp[0x60]; char draw0[0xf0]; char draw1[0xf0]; };
 extern "C" {
 int sceGsSyncPath(int mode, unsigned short timeout);
 int sceGsSwapDBuff(GsDBuff *db, int id);
-void sceGsSetHalfOffset(void *draw, int centerx, int centery, unsigned short half);
+void sceGsSetHalfOffset(void *draw, short centerx, short centery, short half);
 void iFlushCache(int);
 void sceDmaSend(void *channel, void *tag);
 }
@@ -40,8 +40,11 @@ int OnHandleVSync(int cause)
             add_colors(sprite->vertex[0].color, sprite->vertex[1].color, sprite->vertex[2].color, sprite->vertex[3].color, g_nFadeStep);
         else if (g_nFadeOut)
             sub_colors(sprite->vertex[0].color, sprite->vertex[1].color, sprite->vertex[2].color, sprite->vertex[3].color, g_nFadeStep);
-        sceGsSetHalfOffset(g_nActiveBuff ? g_gsDBuff.draw0 : g_gsDBuff.draw1, 2048, 2048,
-                           (int)(*(volatile u64 *)0x12001000 >> 13) & 1);
+        {
+            char *draw = g_nActiveBuff ? g_gsDBuff.draw0 : g_gsDBuff.draw1;
+            short field = (*(volatile u64 *)0x12001000 >> 13) & 1;
+            sceGsSetHalfOffset(draw, 2048, 2048, field);
+        }
         g_nActiveBuff ^= 1;
         iFlushCache(0);
         sceGsSyncPath(0, 0);
