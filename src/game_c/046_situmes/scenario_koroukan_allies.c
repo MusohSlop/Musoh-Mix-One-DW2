@@ -1,8 +1,19 @@
 #include "046_situmes.h"
 
-/* Unit fields not yet named in SituUnit (byte offsets). */
-#define UNIT_U8(u, o) (((unsigned char *)(u))[o])
-#define UNIT_S8(u, o) (((signed char *)(u))[o])
+/* The player shares the actor's map cell, block coordinates and status word. */
+typedef struct KoroukanPlayer {
+    unsigned char pad0[8];
+    union {
+        unsigned short packed;
+        struct {
+            unsigned char x;
+            signed char y;
+        } axes;
+    } cell;
+    unsigned char block[2];
+    unsigned char pad0c[0x68];
+    const unsigned int *status;
+} KoroukanPlayer;
 
 extern void scenario_apear_army(int side, int army, int appear);
 
@@ -11,7 +22,7 @@ void scenario_koroukan_allies(void)
     int enemies[5] = { 3, 9, 10, 11, 12 };
     int allies[5] = { 8, 8, 13, 0, 4 };
     SituGroupInfo *group, *ally, *unit;
-    SituUnit *player;
+    const KoroukanPlayer *player;
     int i, count, target, morale, found;
 
     if (!algo_buff.flag[6]) {
@@ -36,10 +47,10 @@ void scenario_koroukan_allies(void)
         if (maindata.map != 3 || check_dead_for_leader(&group_info[1][3])) {
             algo_buff.flag[8] = 1;
         } else {
-            player = maindata.player;
-            if (*(unsigned short *)&player->cell_x != 0x20a) {
-                if (*(unsigned short *)&player->cell_x == 0x30a
-                    && !(**(unsigned int **)((char *)player + 0x74) & 0x08000000)) {
+            player = (const KoroukanPlayer *)maindata.player;
+            if (player->cell.packed != 0x20a) {
+                if (player->cell.packed == 0x30a
+                    && !(*player->status & 0x08000000)) {
                     algo_buff.flag[8] = 1;
                     situ_push_message(271, 0, 0, 0, 0);
                 }
@@ -49,8 +60,8 @@ void scenario_koroukan_allies(void)
         }
     }
     if (!algo_buff.flag[9]) {
-        player = maindata.player;
-        if ((unsigned int)(UNIT_U8(player, 10) - 13) < 9 && UNIT_S8(player, 11) == 17) {
+        player = (const KoroukanPlayer *)maindata.player;
+        if ((unsigned int)(player->block[0] - 13) < 9 && (signed char)player->block[1] == 17) {
             algo_buff.flag[9] = 1;
             situ_push_message(272, 0, 0, 0, 0);
         }
@@ -82,10 +93,11 @@ void scenario_koroukan_allies(void)
         if (check_dead_for_leader(group)) {
             algo_buff.flag[11] = 1;
         } else {
-            player = maindata.player;
-            if ((unsigned int)(player->cell_x - 5) < 3 && player->cell_y == 7) {
+            player = (const KoroukanPlayer *)maindata.player;
+            if ((unsigned int)(player->cell.axes.x - 5) < 3 && player->cell.axes.y == 7) {
+                int army = group->army;
                 algo_buff.flag[11] = 1;
-                scenario_apear_army(1, group->army, 1);
+                scenario_apear_army(1, army, 1);
             } else {
                 found = 0;
                 unit = group_info[0];
@@ -150,11 +162,13 @@ void scenario_koroukan_allies(void)
         situ_push_message(72, 0, 0, 39500.0f, 72500.0f);
     }
     if (!algo_buff.flag[14] && algo_buff.flag[12]) {
-        if (!algo_buff.flag[7]) {
+        if (algo_buff.flag[7]) {
+            if (maindata.time >= algo_buff.time + 3600) {
+                algo_buff.flag[14] = 1;
+                situ_push_message(73, 0, 0, 0, 0);
+            }
+        } else {
             algo_buff.flag[14] = 1;
-        } else if (maindata.time >= algo_buff.time + 3600) {
-            algo_buff.flag[14] = 1;
-            situ_push_message(73, 0, 0, 0, 0);
         }
     }
     if (!algo_buff.flag[15] && algo_buff.flag[17]) {
