@@ -8,7 +8,8 @@ extern unsigned short available_flag[2][8];
 extern int get_direction(float*,Vector*,Vector*),fptosi(float);
 static inline float NormalizeAngle(float angle){if(angle>3.1415927410125732f)return angle-6.2831854820251465f;if(angle<=-3.1415927410125732f)return angle+6.2831854820251465f;return angle;}
 int check_jump_attack(void*unused,Unit*unit,Unit*target){
- float angles[2];int mode,result;
+ float aim_angle, bearing;
+ int mode,result;
  if(unit->role==0 || unit->side!=6)mode=0;else mode=1;
  result=0;
  if(unit->effects && !(*target->attribute&0x2020) && unit->position.v[1]-target->position.v[1]>=80.0f && (available_flag[mode][unit->character]&0x400)){
@@ -17,12 +18,12 @@ int check_jump_attack(void*unused,Unit*unit,Unit*target){
   if(unit->motion<128){
    Vector *unitPos=&unit->position;
    unit->state|=0x4000;
-   if(!get_direction(&angles[0],unitPos,targetPos)){unit->status|=0x80;unit->desired=angles[0];}
-   if(get_direction(&angles[1],unitPos,targetPos))angles[1]=0.0f;
+   if(!get_direction(&aim_angle,unitPos,targetPos)){unit->status|=0x80;unit->desired=aim_angle;}
+   if(get_direction(&bearing,unitPos,targetPos))bearing=0.0f;
    else{
-    angles[1]-=unit->yaw;angles[1]=sdk_abs(NormalizeAngle(angles[1]));
+    bearing-=unit->yaw;bearing=sdk_abs(NormalizeAngle(bearing));
    }
-   if(angles[1]<1.5707963705062866f || !(*unit->attribute&0x80)){
+   if(bearing<1.5707963705062866f || !(*unit->attribute&0x80)){
     unit->dx=fptosi(targetPos->v[0]-unit->position.v[0]);
     unit->dz=fptosi(targetPos->v[2]-unit->position.v[2]);
    }

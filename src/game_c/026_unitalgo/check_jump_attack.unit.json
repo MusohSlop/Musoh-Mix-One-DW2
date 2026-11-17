@@ -15,8 +15,6 @@
     "0x2349e8"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 15,
-  "note": "angle normalize: original keeps angles[1]-yaw (f3) and a separate copy for the compares, and loads yaw first (beql delay); ours coalesces the copy | wave091/E: named yaw/raw locals and block wrap forms no improvement (15-29).",
-  "blocker": "angle normalize: original loads yaw first (beql delay) and keeps a copy of angles[1]-yaw for the compares; macro/inline/local forms tried"
+  "state": "exact",
+  "note": "angle normalize: original keeps angles[1]-yaw (f3) and a separate copy for the compares, and loads yaw first (beql delay); ours coalesces the copy | wave091/E: named yaw/raw locals and block wrap forms no improvement (15-29). Wave 115: get_direction produces two independent scalar outputs. Declaring them separately reproduces the original floating-point allocation and delay slot. Whole MATCH 512 B with the full 20 B literal range; build and bindings unchanged."
 }
