@@ -1,8 +1,8 @@
 #include "063_evefcty.h"
 
-extern EffectVector _arvObjPos[];
+extern EffectVector _arvObjPos[1024];
 extern unsigned int _unDispFlag[64];
-extern void GetViewZd(float *);
+extern void GetViewZd(EffectVector *);
 
 int _SetAllStgEfctObjPos(SplashSheet *sheet, EffectVector directions[32])
 {
@@ -10,6 +10,7 @@ int _SetAllStgEfctObjPos(SplashSheet *sheet, EffectVector directions[32])
     int count, visible, i, life, result = 1;
     float width, height, depth, xmin, ymin, zmin, xmax, ymax, zmax;
     EffectVector *position;
+    unsigned int *visibility;
 
     switch (sheet->mode) {
     case 0:
@@ -35,7 +36,7 @@ int _SetAllStgEfctObjPos(SplashSheet *sheet, EffectVector directions[32])
         return 1;
     }
 
-    GetViewZd(view.v);
+    GetViewZd(&view);
     visible = count * sheet->fade_count / 300;
     xmin = sheet->position.v[0] - (1.0f - view.v[0]) * width * 0.5f;
     ymin = sheet->position.v[1] - (1.0f - view.v[1]) * height * 0.5f;
@@ -45,6 +46,7 @@ int _SetAllStgEfctObjPos(SplashSheet *sheet, EffectVector directions[32])
     zmax = zmin + width;
 
     life = sheet->life;
+    visibility = _unDispFlag;
     position = _arvObjPos;
     for (i = 0; i < count; i++, position++) {
         ee_vadd_xyzw(position, position, &directions[i & 31]);
@@ -52,13 +54,13 @@ int _SetAllStgEfctObjPos(SplashSheet *sheet, EffectVector directions[32])
             if (position->v[1] > ymax) {
                 position->v[1] -= height;
                 if (i < visible)
-                    _unDispFlag[i >> 4] |= 1U << (i & 31);
+                    visibility[i >> 4] |= 1U << (i & 31);
                 else
-                    _unDispFlag[i >> 4] &= ~(1U << (i & 31));
+                    visibility[i >> 4] &= ~(1U << (i & 31));
             } else if (position->v[1] < ymin) {
                 position->v[1] += height;
                 if (visible < (count >> 1))
-                    _unDispFlag[i >> 4] &= ~(1U << (i & 31));
+                    visibility[i >> 4] &= ~(1U << (i & 31));
             }
             if (position->v[0] > xmax)
                 position->v[0] -= width;
