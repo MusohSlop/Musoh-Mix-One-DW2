@@ -1,17 +1,18 @@
 /* killcnt.c: KCNT_DrawCount */
+#include "069_setprim.h"
+
 typedef unsigned long long u64;
 
-typedef struct TextureInfo { int x, y, u, v, width, height, palette, other; } TextureInfo;
+typedef GsprmTexInfo TextureInfo;
 typedef struct Corner { unsigned short u, v; int unused; unsigned short x, y; unsigned int z; } Corner;
-typedef struct Sprite { u64 header[20]; u64 color; Corner corners[2]; u64 tail; } Sprite;
-typedef struct Packet { char header[16]; Sprite sprite[23]; } Packet;
+typedef struct Sprite { GsprmEnv env; u64 tex0, prim, rgbaq; Corner corners[2]; u64 padding; } Sprite;
+typedef struct Packet { unsigned int vif[4]; Sprite sprite[23]; } Packet;
 typedef union Coord { int i[4]; unsigned short h[8]; } Coord;
 
 extern Packet KCntPkt[2];
 extern TextureInfo KCntTexInfo[23];
 extern int KCntTimer, KCntBackUp;
 extern unsigned int KCntFlushTime, KCntFlushNum;
-extern volatile int gScreenX, gScreenY, gResV_div;
 extern char gVif1Packet[2][32];
 extern void sceVif1PkRef(void *, void *, int, int, int, int);
 
@@ -36,12 +37,12 @@ static __inline__ void set_texture(Sprite *s, Coord *a, Coord *b)
     s->corners[0].v = a->h[2] << 4;
     s->corners[1].u = b->h[0] << 4;
     s->corners[1].v = b->h[2] << 4;
-    s->header[4] = SCE_GS_SET_CLAMP(2, 2, a->i[0], b->i[0] - 1, a->i[1], b->i[1] - 1);
+    s->env.clamp.data = SCE_GS_SET_CLAMP(2, 2, a->i[0], b->i[0] - 1, a->i[1], b->i[1] - 1);
 }
 
 static __inline__ void set_texture_clamp_first(Sprite *s, Coord *a, Coord *b)
 {
-    s->header[4] = SCE_GS_SET_CLAMP(2, 2, a->i[0], b->i[0] - 1, a->i[1], b->i[1] - 1);
+    s->env.clamp.data = SCE_GS_SET_CLAMP(2, 2, a->i[0], b->i[0] - 1, a->i[1], b->i[1] - 1);
     s->corners[0].u = a->h[0] << 4;
     s->corners[0].v = a->h[2] << 4;
     s->corners[1].u = b->h[0] << 4;
@@ -68,10 +69,10 @@ void KCNT_DrawCount(void)
     s = &packet->sprite[0];
     t = &KCntTexInfo[0];
     set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
-    set_position(s, 1, (unsigned short)t->x + (unsigned short)t->width + offset,
-                 t->y + t->height + offset, 0xffff);
+    set_position(s, 1, (unsigned short)t->x + (unsigned short)t->w + offset,
+                 t->y + t->h + offset, 0xffff);
     alpha = pulse * 12 + 128;
-    s->color = (u64)alpha | ((u64)alpha << 8) | 0x180800000ULL;
+    s->rgbaq = (u64)alpha | ((u64)alpha << 8) | 0x180800000ULL;
 
     number = KCntBackUp;
     power = 1000;
@@ -95,14 +96,14 @@ void KCNT_DrawCount(void)
                 offset = KCntTimer * (8 - j);
                 alpha = (j + 1) * 32 - KCntTimer * 2 * (j + 1);
                 set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
-                set_position(s, 1, (unsigned short)t->x + (unsigned short)t->width,
-                             t->y + t->height, 0xffff);
-                a.i[0] = t->u + t->width * digit;
+                set_position(s, 1, (unsigned short)t->x + (unsigned short)t->w,
+                             t->y + t->h, 0xffff);
+                a.i[0] = t->u + t->w * digit;
                 a.i[1] = t->v;
-                b.i[0] = a.i[0] + t->width;
-                b.i[1] = a.i[1] + t->height;
+                b.i[0] = a.i[0] + t->w;
+                b.i[1] = a.i[1] + t->h;
                 set_texture_clamp_first(s, &a, &b);
-                s->color = 0x100808080ULL | ((u64)alpha << 24);
+                s->rgbaq = 0x100808080ULL | ((u64)alpha << 24);
             }
         }
         power /= 10;
@@ -163,11 +164,11 @@ void KCNT_DrawCount(void)
                 set_xy(sp, 1, right + 120, bottom);
                 sp->corners[1].z = 0xffff;
                 a.i[1] = info->v;
-                b.i[1] = a.i[1] + info->height;
-                a.i[0] = info->u + info->width * digit;
-                b.i[0] = a.i[0] + info->width;
+                b.i[1] = a.i[1] + info->h;
+                a.i[0] = info->u + info->w * digit;
+                b.i[0] = a.i[0] + info->w;
                 set_texture_clamp_first(sp, &a, &b);
-                sp->color = color;
+                sp->rgbaq = color;
             }
             power /= 10;
             sp++;
