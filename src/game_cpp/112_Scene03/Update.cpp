@@ -44,12 +44,24 @@ int CScene03::Update(){
  ++s->phase;switch(s->phase){
  case 1:{s->a->Visible(false);Actor*a=s->a;a->Enable(false);a->SetActive(false);s->b->Visible(true);Actor*b=s->b;b->Enable(true);b->SetActive(true);
  SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[35]);s->a->motion.data=0;SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[38]);SetFrameBuffEffectInfo__9CEffect2DUcUci(effect2d,3,5,0);break;}
- case 2:{SetStageVisible__2SRb(false);Actor*b=s->b;b->ExchangeModel(savedModel,models[85]);s->a->Visible(false);Actor*a=s->a;a->Enable(false);a->SetActive(false);s->b->Visible(true);s->b->Visible(false);b=s->b;b->Enable(false);b->SetActive(true);
+ case 2:{
+ SetStageVisible__2SRb(false);
+ {
+  BaseModel247 *model = s->b;
+  model->ExchangeModel(savedModel, models[85]);
+ }
+ s->a->Visible(false);Actor*a=s->a;a->Enable(false);a->SetActive(false);s->b->Visible(true);s->b->Visible(false);Actor*b=s->b;b->Enable(false);b->SetActive(true);
  SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[35]);SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[41]);CreateLocus__6CLocusiiP13CBaseModelObjii(locus,0,0,s->b,0,0);SetLocusColor__6CLocusiPUcT2(locus,0,&c,&z);SetFlash__9CEffect2D(effect2d);SetFrameBuffEffectInfo__9CEffect2DUcUci(effect2d,3,5,1);break;}
- case 3:{SetStageVisible__2SRb(true);s->a->Visible(true);Actor*a=s->a;a->SetActive(true);{for(int i=0;i<a->count;i++)a->models[i]->active=true;}
+ case 3:{
+ SetStageVisible__2SRb(true);s->a->Visible(true);
+ {
+  Actor *a = s->a;
+  a->SetActive(true);
+  for (int i = 0; i < a->count; i++) a->models[i]->active = true;
+ }
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(5,cloth);s->a->Enable(true);
  if(s->type==20||s->type==4)SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[53]);else SetMotion__13CBaseModelObjP11CMotionData(s->a,motions[42]);
- a=s->a;Part*p=&a->sub[0];p->Visible(false);p->active=false;p->parent=0;Part*q=&a->sub[1];q->Visible(false);q->active=false;Actor*b=s->b;b->Visible(true);b->model=savedModel;b=s->b;b->Enable(true);b->SetActive(true);SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[43]);DeleteLocus__6CLocusi(locus,0);
+ Actor*a=s->a;Part*p=&a->sub[0];p->Visible(false);p->active=false;p->parent=0;Part*q=&a->sub[1];q->Visible(false);q->active=false;Actor*b=s->b;b->Visible(true);b->model=savedModel;b=s->b;b->Enable(true);b->SetActive(true);SetMotion__13CBaseModelObjP11CMotionData(s->b,motions[43]);DeleteLocus__6CLocusi(locus,0);
  switch(s->type){case 5:s->a->SetExtra(motions[49]);break;case 10:s->a->SetExtra(motions[50]);break;case 16:s->a->SetExtra(motions[52]);break;case 13:s->a->SetExtra(motions[51]);break;case 4:s->a->SetExtra(motions[54]);break;case 20:s->a->SetExtra(motions[55]);break;case 11:s->a->SetExtra(motions[56]);break;case 21:s->a->SetExtra(motions[57]);break;case 19:s->a->SetExtra(motions[58]);break;case 15:s->a->SetExtra(motions[59]);break;case 0:case 6:case 8:case 24:case 25:case 27:s->a->SetExtra(motions[47]);break;default:s->a->SetExtra(motions[48]);break;}break;}
  }tick=0;}
  Update__10CBaseScene(s);

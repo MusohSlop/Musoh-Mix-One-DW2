@@ -19,8 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 108,
- "blocker": "register numbering (s3/s4 a/b swap, case-2 ExchangeModel temps), case-3 model loop temps; jump table data follows code layout | (big3f) profile --compiler-version 2.9-ee-990721-divnop: 210",
+ "score": 64,
+ "blocker": "Remaining case-3 model restore, motion switch input registers and last branch scheduling. The first difference is at +0x30a.",
  "note": "wave091-C: native CScene03::Update recovery, same 108 and 1752-byte size. Counted reset/model accessor probes unchanged; motion.Set helper worsened to 194. Four attempts. Owned .rodata/.color0/.color1/.lit4 MATCH.",
  "rtl_phase_resume": {
   "checks": 1,
@@ -28,5 +28,6 @@
    108
   ],
   "diagnosis": "Fresh baseline/RTL only. Remaining ExchangeModel and counted-reset/motion setter allocation matches already-covered prior probes; no fresh native cause established, so no repeat variants."
- }
+ },
+ "wave117": "Limit the base-model exchange view to the exchange and the cloth owner to its actual activation loop. The case-2 model swap and case-3 cloth traversal restore original registers. Whole MISMATCH1752/1752 B, 103 code relocations, all owned ranges MATCH including 28 grounded jump table relocations."
 }
