@@ -19,7 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 79,
- "blocker": "Eight-attempt park. Original retains a separate count copy and different address arithmetic in the four-component branch; that shifts global registers and block-copy scratch registers. Native990721 and991111-01 produce the same79. Typed cursor trial274; widened count108.",
- "note": "wave091 A: recovered native SVertex and VIF stream layout; restored missing UV/color/position/normal transfers in both read/write directions. Score681 ->79,512/516bytes; valid whole MISMATCH. Direct skip guards avoid extra boolean inversion; pinned swap assembler restores unaligned store delay slots. Shared177 SetBaseFrame remains whole MATCH."
+ "score": 71,
+ "blocker": "separate count copy and corresponding global register allocation",
+ "note": "wave091 A: recovered native SVertex and VIF stream layout; restored missing UV/color/position/normal transfers in both read/write directions. Score681 ->79,512/516bytes; valid whole MISMATCH. Direct skip guards avoid extra boolean inversion; pinned swap assembler restores unaligned store delay slots. Shared177 SetBaseFrame remains whole MATCH.",
+ "continue_e_phase": "Four checks: baseline79; native packet count getter151 rejected; four-component position before normal-offset definition plus separate stream/unpack advance71 retained; unsigned getter combined143 rejected. Remaining separate count copy and corresponding global register allocation; authoritative MISMATCH512/516. No exact gain."
 }

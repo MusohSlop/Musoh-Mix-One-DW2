@@ -19,7 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 61,
- "blocker": "Six attempts: original global repeat count/matrix base/DMA constant registers differ, plus matrix address operand order and envelope packet temporary registers. Integer DMA-address trial57 was reverted in favor of typed matrix pointers; fno-strict-aliasing245 rejected.",
- "note": "wave091 A: native C++ lit primitive and envelope writer,909 ->61,740/740bytes; valid whole MISMATCH. Captures envelope inputs before packet stores, preserves original store/iterator order. CLightModelObj/CEnvelopePrim now shared in177 header with known virtual destructor. Both exact177 functions remain whole MATCH; InitEnvelope remains105."
+ "score": 57,
+ "blocker": "repeat/matrix-base/DMA-constant register roles and matrix operand/scheduling differences",
+ "note": "wave091 A: native C++ lit primitive and envelope writer,909 ->61,740/740bytes; valid whole MISMATCH. Captures envelope inputs before packet stores, preserves original store/iterator order. CLightModelObj/CEnvelopePrim now shared in177 header with known virtual destructor. Both exact177 functions remain whole MATCH; InitEnvelope remains105.",
+ "continue_e_phase": "Four checks: baseline61; commuted typed matrix array indexing61 neutral; separate primitive/envelope packet input locals57 retained; native matrix-table snapshot68 rejected. Typed matrix pointers retained throughout. Remaining repeat/matrix-base/DMA-constant register roles and matrix operand/scheduling differences; authoritative MISMATCH740/740. No exact gain."
 }

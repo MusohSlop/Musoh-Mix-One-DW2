@@ -46,9 +46,9 @@ unsigned int *CLightModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *p
                 p[1]=(unsigned int)data;p[0]=qwc|0x40000000;
                 p[2]=0;p[3]=0;p+=4;
                 CEnvelopePrim *env=envelope;
-                qwc=env->qwc;
-                data=env->packets[current];
-                p[0]=qwc|0x40000000;p[1]=(unsigned int)data;p[2]=0;p[3]=0;
+                unsigned int envelopeQwc=env->qwc;
+                unsigned int *envelopeData=env->packets[current];
+                p[0]=envelopeQwc|0x40000000;p[1]=(unsigned int)envelopeData;p[2]=0;p[3]=0;
                 envelope++;p+=4;
             }
             continue;

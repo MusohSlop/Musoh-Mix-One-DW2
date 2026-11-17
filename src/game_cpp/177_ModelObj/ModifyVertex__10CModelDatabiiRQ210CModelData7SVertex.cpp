@@ -22,9 +22,10 @@ skipColor:
     {
         int normalOffset;
         if ((prim->state.fields.flags >> 1) & 1) {
-            normalOffset = vertex * 12;
             position = (float *)(p + vertex * 16);
-            p += count * sizeof(float[4]) + 4;
+            normalOffset = vertex * 12;
+            p += count * sizeof(float[4]);
+            p += 4;
         } else {
             normalOffset = vertex * 12;
             position = (float *)(p + normalOffset);

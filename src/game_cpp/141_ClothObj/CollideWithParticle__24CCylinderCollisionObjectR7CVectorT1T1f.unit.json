@@ -22,5 +22,6 @@
  "state": "nonmatching",
  "note": "wave091 A: recovered scalar cylinder intersection and original VU pipeline through nine shared primitives reviewed and added by root. Compiled via root tools/cc.py against its shared header; whole checker MISMATCH (valid), 1228 vs 1260 bytes. Original negative-cap normal behavior preserved.",
  "score": 172,
- "blocker": "Callee saves move before VU block; cap zero stores use SW rather than SWC1; early-return layout and register allocation. Eight attempts (three 990721-divnop emit_move_insn ICEs). Explicit-memory PROJECT_NM scores207; kept original PROJECT. Native aligned CVector scratch objects preserve best172. Uses exact sibling CorrectScale profile."
+ "blocker": "Callee saves move before VU block; cap zero stores use SW rather than SWC1; early-return layout and register allocation. Eight attempts (three 990721-divnop emit_move_insn ICEs). Explicit-memory PROJECT_NM scores207; kept original PROJECT. Native aligned CVector scratch objects preserve best172. Uses exact sibling CorrectScale profile.",
+ "continue_e_phase": "Three checks: baseline172; direct current/delta field dataflow191 rejected; native scalar cylinder-radius helper172 neutral. Remaining VU/prologue motion, float zero stores and scalar temporary copies require a fresh cause; no source change."
 }
