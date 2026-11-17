@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T12:50:25+00:00",
+ "generated_utc": "2026-11-17T13:20:57+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1760,7 +1760,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/010_motion/run_motion.c",
-   "score": 81
+   "score": 7
   },
   {
    "address": "0x212d90",
@@ -4689,9 +4689,8 @@
    "size": 1188,
    "tu": "025_dispunit.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/025_dispunit/set_disp_model.c",
-   "score": 1011
+   "state": "exact-macro",
+   "unit": "main:src/game_c/025_dispunit/set_disp_model.c"
   },
   {
    "address": "0x230958",
@@ -5996,9 +5995,8 @@
    "size": 908,
    "tu": "029_effect.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/029_effect/set_effect_rambu.c",
-   "score": 160
+   "state": "exact-macro",
+   "unit": "main:src/game_c/029_effect/set_effect_rambu.c"
   },
   {
    "address": "0x244ba0",
@@ -6069,9 +6067,8 @@
    "size": 680,
    "tu": "029_effect.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/029_effect/effect_miyasp_02.c",
-   "score": 51
+   "state": "exact-macro",
+   "unit": "main:src/game_c/029_effect/effect_miyasp_02.c"
   },
   {
    "address": "0x245238",
@@ -6396,7 +6393,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/029_effect/set_rambuPIKA.c",
-   "score": 13
+   "score": 7
   },
   {
    "address": "0x246b18",
@@ -6478,7 +6475,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/030_gobcon/OpenGobjectFile.c",
-   "score": 672
+   "score": 419
   },
   {
    "address": "0x247788",
@@ -10020,9 +10017,8 @@
    "size": 3148,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/set_message.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/set_message.c"
   },
   {
    "address": "0x264ea8",
@@ -10199,7 +10195,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_sekiheki_go.c",
-   "score": 213
+   "score": 72
   },
   {
    "address": "0x26f3e8",
@@ -10248,7 +10244,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_iryou_shoku.c",
-   "score": 454
+   "score": 41
   },
   {
    "address": "0x274118",
@@ -11320,7 +11316,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/048_event/set_motion_evrob_obj.c",
-   "score": 104
+   "score": 65
   },
   {
    "address": "0x285fb0",
@@ -12719,7 +12715,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/054_charsel/set_pc_pos.c",
-   "score": 508
+   "score": 408
   },
   {
    "address": "0x295ec8",
@@ -13578,7 +13574,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventMeteorAnim.c",
-   "score": 360
+   "score": 91
   },
   {
    "address": "0x29d2d8",
@@ -14211,7 +14207,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_init.c",
-   "score": 8297
+   "score": 3884
   },
   {
    "address": "0x2a32b0",
@@ -14369,7 +14365,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_main.c",
-   "score": 3663
+   "score": 2097
   },
   {
    "address": "0x2a9928",
@@ -15002,9 +14998,8 @@
    "size": 916,
    "tu": "061_eveffect.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/061_eveffect/DrawFireTorch.c",
-   "score": 4
+   "state": "exact-macro",
+   "unit": "main:src/game_c/061_eveffect/DrawFireTorch.c"
   },
   {
    "address": "0x2aeb18",
@@ -16379,7 +16374,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/070_killcnt/KCNT_DrawCombo.c",
-   "score": 1102
+   "score": 852
   },
   {
    "address": "0x2befc8",
@@ -16452,7 +16447,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/071_gagedisp/GDISP_DrawPlayer.c",
-   "score": 986
+   "score": 454
   },
   {
    "address": "0x2bfce8",
@@ -16717,7 +16712,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/075_etcinfo/EINF_DrawBan.c",
-   "score": 352
+   "score": 347
   },
   {
    "address": "0x2c36a0",
