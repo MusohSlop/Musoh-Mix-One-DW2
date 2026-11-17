@@ -17,5 +17,12 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 97,
- "note": "Known volatile screen declarations, direct rectangle setup, cached lower Y coordinate, and explicit depth stores recover original argument lifetimes; packet store scheduling remains. The completed animation branch interleaves native vertex depth and horizontal coordinates in the original source order."
+ "note": "Known volatile screen declarations, direct rectangle setup, cached lower Y coordinate, and explicit depth stores recover original argument lifetimes; packet store scheduling remains. The completed animation branch interleaves native vertex depth and horizontal coordinates in the original source order. Use native GsprmGourTexVtx fields and the movement record initialized by exact OCommandMsgSetAnime. The pinned direct check reports MISMATCH, 820/820 bytes with 22 relocations. Every comparison row remains identical to the prior baseline.",
+ "blocker": "Both paths preserve the original vertex positions and depth. Allocation and store scheduling still differ around the two signed vertical divisions.",
+ "attempts_2026_11_17": [
+  "native GS vertex and movement fields 97, identical function bytes",
+  "paired glyph coordinates and grouped depth 97",
+  "scoped active height and clock 120",
+  "paired vertex rows 124, shared vertical span setter 123"
+ ]
 }

@@ -1,50 +1,95 @@
-typedef unsigned long long u64;
-typedef struct Animation142 {int enabled,type,x0,y0,x1,y1,half,pad,duration,time;} Animation142;
-typedef struct Vertex142 {u64 color,uv;unsigned short x,y;unsigned int z;} Vertex142;
-typedef struct Sprite142 {u64 texture,primitive;Vertex142 vertex[4];} Sprite142;
-extern unsigned int OFontSize[3];
-extern volatile int gScreenX,gScreenY,gResV_div;
-extern int Kajyuu(int,int,int,int);
-void OptionAnimeCommandTSMove(int frame,Animation142 *a,Sprite142 *p)
-{
- int width=0,height=0,x,y,bottom;unsigned int divisor;
- if(a->time<=a->duration){
-  x=Kajyuu(a->x0,a->duration-a->time,a->x1,a->time);
-  y=Kajyuu(a->y0,a->duration-a->time,a->y1,a->time);
-  divisor=1;if(a->half)divisor=2;
-  switch(a->type){
-  case 3:
-   width=Kajyuu(OFontSize[2]/divisor,a->duration-a->time,OFontSize[1]/divisor,a->time);
-   height=Kajyuu(OFontSize[2]/divisor,a->duration-a->time,OFontSize[1]/divisor,a->time);break;
-  case 4:
-   width=Kajyuu(OFontSize[1]/divisor,a->duration-a->time,OFontSize[2]/divisor,a->time);
-   height=Kajyuu(OFontSize[1]/divisor,a->duration-a->time,OFontSize[2]/divisor,a->time);break;
-  }
-  
- x+=gScreenX;y=gScreenY+y/gResV_div;
- p->vertex[3].z=65535;p->vertex[0].z=65535;p->vertex[1].z=65535;p->vertex[2].z=65535;
- p->vertex[2].x=x<<4;p->vertex[3].x=(x+width)<<4;
- p->vertex[0].x=x<<4;p->vertex[1].x=(x+width)<<4;
- p->vertex[0].y=y<<4;p->vertex[1].y=y<<4;
- bottom=y+height/gResV_div;
- p->vertex[2].y=bottom<<4;p->vertex[3].y=bottom<<4;
-a->time++;
- }else{
-  divisor=1;if(a->half)divisor=2;a->enabled=0;x=a->x1;y=a->y1;
-  switch(a->type){case 3:width=height=OFontSize[1]/divisor;break;case 4:width=height=OFontSize[2]/divisor;break;}
-  
- x+=gScreenX;y=gScreenY+y/gResV_div;
- p->vertex[3].z = 65535;
- p->vertex[2].x = x << 4;
- p->vertex[3].x = (x + width) << 4;
- p->vertex[0].x = x << 4;
- p->vertex[0].z = 65535;
- p->vertex[1].x = (x + width) << 4;
- p->vertex[1].z = 65535;
- p->vertex[2].z = 65535;
- p->vertex[0].y=y<<4;p->vertex[1].y=y<<4;
- bottom=y+height/gResV_div;
- p->vertex[2].y=bottom<<4;p->vertex[3].y=bottom<<4;
+#include "044_kanji.h"
+#include "069_setprim.h"
 
- }
+typedef struct OptionAnimation {
+    int active, type;
+    int x0, y0, x1, y1;
+    int half_size, reserved;
+    int duration, time;
+} OptionAnimation;
+
+typedef struct OptionSprite {
+    u64 texture, primitive;
+    GsprmGourTexVtx vertex[4];
+} OptionSprite;
+
+extern unsigned int OFontSize[3];
+
+void OptionAnimeCommandTSMove(int frame, OptionAnimation *animation, OptionSprite *sprite)
+{
+    int width = 0, height = 0;
+    int x, y, bottom;
+    unsigned int divisor;
+
+    if (animation->time <= animation->duration) {
+        x = Kajyuu(animation->x0, animation->duration - animation->time,
+                   animation->x1, animation->time);
+        y = Kajyuu(animation->y0, animation->duration - animation->time,
+                   animation->y1, animation->time);
+        divisor = 1;
+        if (animation->half_size)
+            divisor = 2;
+        switch (animation->type) {
+        case 3:
+            width = Kajyuu(OFontSize[2] / divisor, animation->duration - animation->time,
+                           OFontSize[1] / divisor, animation->time);
+            height = Kajyuu(OFontSize[2] / divisor, animation->duration - animation->time,
+                            OFontSize[1] / divisor, animation->time);
+            break;
+        case 4:
+            width = Kajyuu(OFontSize[1] / divisor, animation->duration - animation->time,
+                           OFontSize[2] / divisor, animation->time);
+            height = Kajyuu(OFontSize[1] / divisor, animation->duration - animation->time,
+                            OFontSize[2] / divisor, animation->time);
+            break;
+        }
+
+        x += gScreenX;
+        y = gScreenY + y / gResV_div;
+        sprite->vertex[3].xyz.z = 65535;
+        sprite->vertex[0].xyz.z = 65535;
+        sprite->vertex[1].xyz.z = 65535;
+        sprite->vertex[2].xyz.z = 65535;
+        sprite->vertex[2].xyz.x = x << 4;
+        sprite->vertex[3].xyz.x = (x + width) << 4;
+        sprite->vertex[0].xyz.x = x << 4;
+        sprite->vertex[1].xyz.x = (x + width) << 4;
+        sprite->vertex[0].xyz.y = y << 4;
+        sprite->vertex[1].xyz.y = y << 4;
+        bottom = y + height / gResV_div;
+        sprite->vertex[2].xyz.y = bottom << 4;
+        sprite->vertex[3].xyz.y = bottom << 4;
+        animation->time++;
+    } else {
+        divisor = 1;
+        if (animation->half_size)
+            divisor = 2;
+        animation->active = 0;
+        x = animation->x1;
+        y = animation->y1;
+        switch (animation->type) {
+        case 3:
+            width = height = OFontSize[1] / divisor;
+            break;
+        case 4:
+            width = height = OFontSize[2] / divisor;
+            break;
+        }
+
+        x += gScreenX;
+        y = gScreenY + y / gResV_div;
+        sprite->vertex[3].xyz.z = 65535;
+        sprite->vertex[2].xyz.x = x << 4;
+        sprite->vertex[3].xyz.x = (x + width) << 4;
+        sprite->vertex[0].xyz.x = x << 4;
+        sprite->vertex[0].xyz.z = 65535;
+        sprite->vertex[1].xyz.x = (x + width) << 4;
+        sprite->vertex[1].xyz.z = 65535;
+        sprite->vertex[2].xyz.z = 65535;
+        sprite->vertex[0].xyz.y = y << 4;
+        sprite->vertex[1].xyz.y = y << 4;
+        bottom = y + height / gResV_div;
+        sprite->vertex[2].xyz.y = bottom << 4;
+        sprite->vertex[3].xyz.y = bottom << 4;
+    }
 }
