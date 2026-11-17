@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 177,
- "blocker": "regalloc: original spills leader/unit/counters to the stack (sw 0(sp), lw 4(sp)) and keeps different s-registers; legacy E247 draft, 1044/1028 B",
- "note": "Signed group-index products improve register allocation; scalar font parameters follow exact set_j_gun sibling. Parked after eight search attempts."
+ "score": 114,
+ "blocker": "Original1028B size restored; initial lookup/register scheduling and spill-slot ordering remain.",
+ "note": "Fresh phase177->114: signed entry-base grouping removes unwanted MADD from group lookup; explicit next_count commits label count after font call, shortening its global lifetime196->102 and restoring saved-register use. Seven checks inclbaseline:177,leaderinit177,entrybase152,countresult152,nextcount114,nextentry119,leaderhelper164. Wholecheck valid MISMATCH; no owned data."
 }

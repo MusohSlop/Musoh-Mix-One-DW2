@@ -43,7 +43,7 @@ extern const char *chara_name[];
 extern short bf_j_xy[15][6];
 extern void KWindowPutType(int);
 extern int check_on_game(int,int);
-static inline Unit *get_group(int side,int index){return (Unit*)((char*)group_info+(index*(int)sizeof(Unit)+side*(int)sizeof(group_info[0])));}
+static inline Unit *get_group(int side,int index){char *entry=(char*)group_info+index*(int)sizeof(Unit); return (Unit*)(entry+side*(int)sizeof(group_info[0]));}
 static inline int find_leader(int side,int unit) {
  int i,leader=12;
  for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.corps[side][i].unit==unit){leader=i;break;}
@@ -75,7 +75,9 @@ int set_j_bu(int side) {
   else if(!entry->troops)continue;
   if(entry->data->type>4)continue;
   if(entry->leader==leader) {
-   set_font_col(&brbuf->fonts,chara_name[entry->data->name],bf_j_xy[7+count++],1);
+   int next_count=count+1;
+   set_font_col(&brbuf->fonts,chara_name[entry->data->name],bf_j_xy[7+count],1);
+   count=next_count;
   }
  }
  KWindowPutType(0);
