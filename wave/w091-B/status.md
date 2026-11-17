@@ -169,3 +169,6 @@ Imported current main source/sidecars/bindings; headers unchanged. Read prior C 
 ## Transferred003 display-height lifetime recovery
 
 - exact SetDisplaySizeH172B:33 ->0 after baseline and one native source check. Snapshot dy/dby from rounded height, then reuse height for doubled display extent before the loop. This joins the native height lifetime across both phases, matching original a3 reuse and freeing a2 for the display pointer; prior declaration/order/separate-local probes did not model this phase reuse. Fresh whole MATCH with1 grounded relocation, no owned data. Source and shared header/profile unchanged except function-local representation.
+
+- SetGraphicMode234 retained after baseline and two fresh native register boundaries: aggregate frame snapshot234 and by-value inline format helper234. Both canonicalize to the same byte-format access and80B frame; no evidence supports padding or new volatile qualifiers. Existing D rawmask/shift/no-GCSE/alias/scheduler phases excluded.
+- InitFeedBack278 baseline/RTL reviewed only. Outer loop retains multiply and is not strength-reduced, while inner loop register construction already agrees. Prior D widened input/base, explicit/countdown/row loops, flattened frame arithmetic and compiler alternatives cover the supported source leads. No redundant source probes or changes retained.

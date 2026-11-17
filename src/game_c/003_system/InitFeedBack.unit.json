@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 278,
- "blocker": "loop: outer-loop strength reduction (mult kept)"
+ "blocker": "loop: outer-loop strength reduction (mult kept)",
+ "notes": "2026-11-17: eight trials. Baseline278; unsigned outer/u64 base plus pointer-final loop218; explicit row/countdown loops173 (scratch, large reg/layout differences remain); 991111-01 264; no-expensive278; flattened frame-index arithmetic303; explicit strength-reduce278; 64-bit input with explicit narrowing280. Baseline retained; no grounded signature change accepted."
 }
