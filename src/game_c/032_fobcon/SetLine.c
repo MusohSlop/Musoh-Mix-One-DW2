@@ -1,45 +1,59 @@
 #include "ee_macros.h"
 #include "032_fobcon.h"
 
+typedef struct LineEntry {
+    int point_count;
+    unsigned char records[0];
+} LineEntry;
+
+typedef struct LinePoint {
+    float x, y, z;
+} LinePoint;
+
 static __inline__ void *AllocLine(int size)
 {
     pLineHeap += size;
     return pLineHeap - size;
 }
 
-void *SetLine(int *data)
+void *SetLine(void *data)
 {
     FVector previous, current, cross, direction, up;
     int integral[4] __attribute__((aligned(16)));
     LineInfo info;
+    LineEntry *entry = data;
     int i = 0;
-    float *point = (float *)(data + 1);
+    unsigned char *record = entry->records;
     LineSeg *line;
     LineHeader *header;
 
     info.next = 0;
-    info.count = data[0];
+    info.count = entry->point_count;
     line = AllocLine(info.count * sizeof(LineSeg));
     header = LinkLineList(line);
     header->count = info.count - 1;
-    for (; i < info.count; i++, point += 3, line++) {
+    for (; i < info.count; i++, record += sizeof(LinePoint), line++) {
+        LinePoint *point;
+
         if (i == 0) {
-            point = SetLineHeader(point, header, 0, &info);
+            record = (unsigned char *)SetLineHeader((LineRecord *)record, header, 0, &info.next);
+            point = (LinePoint *)record;
             i = 1;
-            current.f[0] = point[0];
-            current.f[1] = point[1];
-            current.f[2] = point[2];
+            current.f[0] = point->x;
+            current.f[1] = point->y;
+            current.f[2] = point->z;
             current.f[3] = 1.0f;
-            point += 3;
+            record += sizeof(LinePoint);
             sceVu0FTOI0Vector(integral, current.f);
             sceVu0ITOF0Vector(current.f, integral);
         } else if (i == info.next) {
-            point = SetLineHeader(point, header, i, &info);
+            record = (unsigned char *)SetLineHeader((LineRecord *)record, header, i, &info.next);
         }
+        point = (LinePoint *)record;
         ee_copy16(&previous, &current);
-        current.f[0] = point[0];
-        current.f[1] = point[1];
-        current.f[2] = point[2];
+        current.f[0] = point->x;
+        current.f[1] = point->y;
+        current.f[2] = point->z;
         current.f[3] = 1.0f;
         sceVu0FTOI0Vector(integral, current.f);
         sceVu0ITOF0Vector(current.f, integral);
@@ -54,5 +68,5 @@ void *SetLine(int *data)
         sceVu0Normalize(line->normal.f, cross.f);
         line->normal.f[3] = -ee_vdot3(&line->normal, &previous);
     }
-    return point;
+    return record;
 }

@@ -1,0 +1,4 @@
+# Line file records
+
+- SetLine uses the signed image count, exact 12-byte LineRecord header and 12-byte position record through a byte cursor. Its SetLineHeader calls now pass a LineRecord pointer and the address of the actual int output, removing six incompatible-pointer warnings. Five builds including baseline and final. Direct MISMATCH at 560/572 bytes with 11 relocations and identical score 96. SetLineHeader remains an exact 356-byte MATCH with five relocations.
+- SetULine improved from 184 to 183 with distinct signed cell and block headers, 12-byte position records and a native grid of 25 pointers aligned to the original 112-byte allocation. Eight builds including baseline. Direct MISMATCH at 804/816 bytes with 14 relocations and no owned data. The alternate field-table base calculation and early cursor advances regressed. Remaining differences include the zero hoist and row/loop register lifetimes.

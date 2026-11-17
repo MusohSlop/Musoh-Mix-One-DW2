@@ -1,25 +1,48 @@
 #include "ee_macros.h"
 #include "032_fobcon.h"
 
+typedef struct ULineEntry {
+    int point_count;
+    unsigned char records[0];
+} ULineEntry;
+
+typedef struct ULineCellRecord {
+    short column, row, point_count;
+    unsigned short reserved;
+} ULineCellRecord;
+
+typedef struct ULineBlockRecord {
+    short column, row, point_count, kind;
+} ULineBlockRecord;
+
+typedef struct ULinePoint {
+    float x, y, z;
+} ULinePoint;
+
+typedef struct ULineGrid {
+    ULineBlock *blocks[25];
+} __attribute__((aligned(16))) ULineGrid;
+
 static __inline__ void *AllocULine(int size)
 {
     pUlHeap += size;
     return pUlHeap - size;
 }
 
-void *SetULine(int *data)
+void *SetULine(void *data)
 {
     FVector previous, current, cross, normal, direction, up;
     int integral[4] __attribute__((aligned(16)));
     int count, next;
     LineHeader *header;
     ULineBlock **cell;
+    ULineEntry *entry = data;
     int i = 0, blockEnd = 0, k;
-    short *record = (short *)(data + 1);
-    float *point;
+    unsigned char *record = entry->records;
+    ULinePoint *point;
     LineSeg *line;
 
-    count = data[0];
+    count = entry->point_count;
     next = 0;
     cell = 0;
     line = AllocULine(count * sizeof(LineSeg));
@@ -27,47 +50,50 @@ void *SetULine(int *data)
     header->count = count - 1;
     for (; i < count; i++) {
         if (i == next) {
-            short cx = record[0], cz = record[1];
+            ULineCellRecord *cell_record = (ULineCellRecord *)record;
+            short cx = cell_record->column, cz = cell_record->row;
             blockEnd = i;
-            next = i + record[2];
+            next = i + cell_record->point_count;
             if ((unsigned short)cx >= 16 || cz < 0 || cz >= 16)
                 return 0;
             if (fieldObj[cz][cx].ublocks) {
                 cell = fieldObj[cz][cx].ublocks;
             } else {
-                cell = AllocULine(0x70);
+                ULineGrid *grid = AllocULine(sizeof(ULineGrid));
+                cell = grid->blocks;
                 fieldObj[cz][cx].ublocks = cell;
                 for (k = 0; k < 25; k++)
                     cell[k] = 0;
             }
-            record += 4;
+            record += sizeof(ULineCellRecord);
         }
         if (i == blockEnd) {
-            ULineBlock **slot = &cell[(record[1] % 5) * 5 + record[0] % 5];
-            short count = record[2], kind = record[3];
+            ULineBlockRecord *block_record = (ULineBlockRecord *)record;
+            ULineBlock **slot = &cell[(block_record->row % 5) * 5 + block_record->column % 5];
+            short block_count = block_record->point_count, kind = block_record->kind;
             ULineBlock *block = NewULineBlock(*slot);
             if (*slot == 0)
                 *slot = block;
             block->kind = kind;
-            record += 4;
-            blockEnd = i + count;
-            block->count = count;
+            record += sizeof(ULineBlockRecord);
+            blockEnd = i + block_count;
+            block->count = block_count;
             block->header = header;
             block->start = i;
         }
-        point = (float *)record;
+        point = (ULinePoint *)record;
         if (i == 0) {
-            current.f[0] = point[0];
-            current.f[1] = point[1];
-            current.f[2] = point[2];
+            current.f[0] = point->x;
+            current.f[1] = point->y;
+            current.f[2] = point->z;
             current.f[3] = 1.0f;
             sceVu0FTOI0Vector(integral, current.f);
             sceVu0ITOF0Vector(current.f, integral);
         } else {
             ee_copy16(&previous, &current);
-            current.f[0] = point[0];
-            current.f[1] = point[1];
-            current.f[2] = point[2];
+            current.f[0] = point->x;
+            current.f[1] = point->y;
+            current.f[2] = point->z;
             current.f[3] = 1.0f;
             sceVu0FTOI0Vector(integral, current.f);
             sceVu0ITOF0Vector(current.f, integral);
@@ -83,7 +109,7 @@ void *SetULine(int *data)
             line->normal.f[3] = -ee_vdot3(&line->normal, &previous);
             line++;
         }
-        record = (short *)(point + 3);
+        record += sizeof(ULinePoint);
     }
     return record;
 }
