@@ -1,0 +1,4 @@
+# Wave 113 display follow-up
+
+- battle_algo uses the shared MainData layout and indexes each army within its own side's array. The prior pointer expression stepped past the first side's array when side was one. Canonical direct indexing preserves the previous instructions and relocations at score 153 and 784/800 B. Whole MISMATCH with four relocations and no owned data. Explicit named Army pointers and a reordered damage calculation scored 378 and 385, so the established calculation order remains.
+- Checked the original and freshly compiled TU026 parameter spills against the TU166 immutable-reload finding. Both cavalry attack reloads of the group parameter are already in the original positions, and the remaining score 12 comes from the byte extension and loop alignment. check_near_unit reloads its own-group argument at the rotated loop entry, without a conflicting intervening packet or struct store. The TU166 scheduling mechanism does not explain either residual.

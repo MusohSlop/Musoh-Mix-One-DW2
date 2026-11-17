@@ -1,6 +1,8 @@
+#include "042_maindata.h"
+
 typedef unsigned char u8;
 
-typedef struct GroupData {
+typedef struct BattleGroupData {
     u8 pad0[0xc];
     u8 attack;                  /* 0x0c */
     u8 defense;                 /* 0x0d */
@@ -9,7 +11,7 @@ typedef struct GroupData {
     u8 move;                    /* 0x11 */
     u8 type;                    /* 0x12 */
     u8 appear;                  /* 0x13 */
-} GroupData;
+} BattleGroupData;
 
 typedef struct Group {
     float x, z, targetX, targetZ;
@@ -31,24 +33,16 @@ typedef struct Group {
     u8 pad3b;
     short timer;                /* 0x3c */
     char pad3e[14];
-    GroupData *data;            /* 0x4c */
+    BattleGroupData *data;      /* 0x4c */
 } Group;
 
-typedef struct Army {
-    u8 pad0[0x270];
-    short morale;
-    u8 pad272[0x1e];
-} Army;
-extern struct { Army army[2][12]; } maindata;
-
 extern int get_direction(float *direction, float *from, float *to);
-extern int rand(void);
 
 void battle_algo(Group *group, Group *enemy)
 {
     float from[4], to[4];
     int power, diff, damage, type;
-    GroupData *mine, *other;
+    BattleGroupData *mine, *other;
 
     from[0] = group->x;
     from[2] = group->z;
@@ -60,8 +54,8 @@ void battle_algo(Group *group, Group *enemy)
     group->timer = 0;
     other = enemy->data;
     mine = group->data;
-    diff = (maindata.army[0] + group->army + group->side * 12)->morale / 100
-         - (maindata.army[0] + enemy->army + enemy->side * 12)->morale / 100;
+    diff = maindata.army[group->side][group->army].morale / 100
+         - maindata.army[enemy->side][enemy->army].morale / 100;
     if (power < 2) {
         power = 2;
     }
