@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 178,
  "blocker": "w6/big5c: int flag tests, wrap src local, atan2 then negate. Remaining: /10 constant hoisted into s5 by ours (orig recomputes, keeps i+1 in s7, frame 256 vs 272), target->info reload after power store",
- "note": "wave5/g5b: first draft from m2c (990721/G8/as991111a), 228 -> 200."
+ "note": "wave5/g5b: first draft from m2c (990721/G8/as991111a), 228 -> 200. Wave091-D: eight further trials, no source/profile change retained: baseline178; no-strict-aliasing218; no-strength-reduce178; first-loop block-local counter232; explicit next outer index178; named scalar distance/sqrt temporaries193;991111-01 profile470; no-rerun-cse-after-loop plus no-expensive-optimizations252. Hoisted integer divisor still forces next outer index to stack."
 }

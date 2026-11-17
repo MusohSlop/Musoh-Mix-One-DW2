@@ -18,5 +18,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 273,
- "blocker": "005_texture is a -fno-gcse file (SetAlphaEnv/AddTest exact with it; it keeps the outer i++ at the latch). Remaining: s-register permutation (orig keeps a short-lived &fb[1] temp in s1 copied to s7; i=s3, 16=s1, counter=s0) and a few store orders"
+ "blocker": "005_texture is a -fno-gcse file (SetAlphaEnv/AddTest exact with it; it keeps the outer i++ at the latch). Remaining: s-register permutation (orig keeps a short-lived &fb[1] temp in s1 copied to s7; i=s3, 16=s1, counter=s0) and a few store orders",
+ "notes": "2026-11-17: eight trials including baseline273. Direct height address508; separate short/long-lived height-pointer aliases281; first inner-counter block scope277; declaration order273; cached initial H/V273; no-rerun-cse-after-loop4619; no-expensive273. Original source retained; s1/s7 pointer coalescing and s0/s1/s3 permutation unresolved."
 }

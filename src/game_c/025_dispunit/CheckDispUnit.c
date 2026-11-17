@@ -57,6 +57,27 @@ static __inline__ void release_disp(Disp *disp)
     }
 }
 
+static __inline__ int check_view(float *pos, float *screen)
+{
+    float limit, in[4], w, ylim, xlim, z;
+    limit = 196.0f;
+    if ((gGameMode & 0x12) == 2)
+        limit = 96.0f;
+    in[0] = pos[0];
+    in[1] = pos[1];
+    in[2] = pos[2];
+    in[3] = 1.0f;
+    sceVu0ApplyMatrix(screen, GsVCMATRIX, in);
+    z = screen[2];
+    w = screen[3];
+    ylim = w + PROJECTION * 0.6875f;
+    xlim = w + PROJECTION * 0.4375f;
+    if (limit < z && z < Fog_inf.far && screen[0] < xlim && -xlim < screen[0] &&
+        screen[1] < ylim && -ylim < screen[1])
+        return ((int)(z - limit) >> 6) + 1;
+    return 0;
+}
+
 void CheckDispUnit(void)
 {
     Disp *disp;
@@ -69,36 +90,17 @@ void CheckDispUnit(void)
         if (!disp->visible)
             continue;
         if (i < 28) {
-            float limit, in[4], w, ylim, xlim, z;
-            short level;
+            int level;
             Packet *packet;
-            float *screen, *pos;
 
             if (!disp->owner->check) {
                 if (disp->unit->horse)
                     SetDispHorse(disp->unit->horse);
                 continue;
             }
-            screen = disp->screen;
-            limit = 196.0f;
-            if ((gGameMode & 0x12) == 2)
-                limit = 96.0f;
-            pos = disp->unit->pos;
-            in[0] = pos[0];
-            in[1] = pos[1];
-            in[2] = pos[2];
-            in[3] = 1.0f;
-            sceVu0ApplyMatrix(screen, GsVCMATRIX, in);
-            z = screen[2];
-            w = screen[3];
-            ylim = w + PROJECTION * 0.6875f;
-            xlim = w + PROJECTION * 0.4375f;
-            level = 0;
-            if (limit < z && z < Fog_inf.far && disp->screen[0] < xlim && -xlim < disp->screen[0] &&
-                screen[1] < ylim && -ylim < screen[1])
-                level = ((int)(z - limit) >> 6) + 1;
+            level = check_view(disp->unit->pos, disp->screen);
             disp->level = level;
-            if (level) {
+            if ((short)level) {
                 packet = disp->packet[*(int *)0x70003ffc];
                 if (disp->unit->horse)
                     SetDispHorse(disp->unit->horse);
