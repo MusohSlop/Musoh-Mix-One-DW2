@@ -1,11 +1,30 @@
+enum {
+    MENU_COUNT = 8,
+    MENU_ROW_COUNT = 8,
+    ROW_OPTION_COUNT = 7,
+    END_COMMAND = 76,
+    LABEL_ID_OFFSET = 97,
+    STYLE_ID_OFFSET = 4,
+    FADE_OUT = 1,
+    FADE_FRAMES = 16,
+    NO_TEXT_HANDLE = 256,
+    SHADOW_LIST_INDEX = 96,
+    SHADOW_MESSAGE_COUNT = 18
+};
+
 typedef struct OptionCommand {
-    int count, id, arg, y, xpos, ypos;
+    unsigned int count;
+    int id, x, y, width, height;
     unsigned short type, special;
 } OptionCommand;
 
+typedef struct OptionRow {
+    OptionCommand label, items[ROW_OPTION_COUNT];
+} OptionRow;
+
 typedef struct OptionMenu {
     OptionCommand title;
-    OptionCommand rows[8][8];
+    OptionRow rows[MENU_ROW_COUNT];
 } OptionMenu;
 
 typedef struct OptionAnimation {
@@ -19,36 +38,39 @@ typedef struct OptionMessage {
 } OptionMessage;
 
 typedef struct OptionMessageList {
-    int flags;
+    int active;
     OptionMessage *head;
 } OptionMessageList;
 
+typedef struct OptionBgmTitle {
+    int track, handle;
+} OptionBgmTitle;
+
 typedef struct OptionWork {
     unsigned char prefix[0x38db0];
-    int bgm_track;
-    unsigned int bgm_text;
+    OptionBgmTitle bgm_title;
     unsigned char gap[0x38eec - 0x38db8];
     OptionMessageList list[173];
     OptionMessage pool[754];
 } OptionWork;
 
 typedef struct OptionStatus {
-    int selection[8][8];
+    unsigned int selection[MENU_COUNT][MENU_ROW_COUNT];
     unsigned char rest[0x1fa0 - 0x100];
 } OptionStatus;
 
-extern OptionMenu ost[8];
+extern OptionMenu ost[MENU_COUNT];
 extern OptionStatus gstatus;
 extern OptionWork *ocp;
 extern void OCommandMsgSetAnime(int frame, int id, int type, int x0, int y0, int x1, int y1);
 extern void KPutsFade(unsigned int id, int on, int time);
 
-static __inline__ int Selected(int menu, unsigned int row, OptionCommand *command)
+static __inline__ unsigned int Selected(int menu, unsigned int row, OptionCommand *command)
 {
     int eligible;
     unsigned int type;
 
-    if (menu >= 8 || row >= 8)
+    if (menu >= MENU_COUNT || row >= MENU_ROW_COUNT)
         return 0;
     eligible = 0;
     type = command->type;
@@ -66,41 +88,41 @@ static __inline__ int Selected(int menu, unsigned int row, OptionCommand *comman
 
 static __inline__ void ClearMessages(void)
 {
-    OptionMessage *message = &ocp->pool[96];
-    OptionMessageList *list = &ocp->list[96];
+    OptionMessage *message = &ocp->pool[SHADOW_LIST_INDEX];
+    OptionMessageList *list = &ocp->list[SHADOW_LIST_INDEX];
     int i;
 
-    list->flags = 0;
+    list->active = 0;
     list->head = 0;
-    for (i = 17; i >= 0; i--, message++) {
+    for (i = SHADOW_MESSAGE_COUNT - 1; i >= 0; i--, message++) {
         message->active = 0;
         message->style = 0;
         message->next = 0;
     }
 }
 
-void OptionSetAnimeCommandFade(int frame, int type, int menu, int selected)
+void OptionSetAnimeCommandFade(int frame, int type, int menu, int selected_message)
 {
     OptionMenu *data;
     OptionCommand *command;
-    OptionCommand *rowdata;
+    OptionRow *rowdata;
     unsigned int row, item;
-    int selection;
+    unsigned int selection;
 
-    if (menu >= 8)
+    if (menu >= MENU_COUNT)
         return;
     data = &ost[menu];
-    OCommandMsgSetAnime(frame, data->title.id + 97, type, selected, 0, 0, 0);
-    for (row = 0; row < 8 && (command = &data->rows[row][0])->id != 76; row++) {
-        OCommandMsgSetAnime(frame, command->id + 97, type, selected, 0, 0, 0);
+    OCommandMsgSetAnime(frame, data->title.id + LABEL_ID_OFFSET, type, selected_message, 0, 0, 0);
+    for (row = 0; row < MENU_ROW_COUNT && (command = &data->rows[row].label)->id != END_COMMAND; row++) {
+        OCommandMsgSetAnime(frame, command->id + LABEL_ID_OFFSET, type, selected_message, 0, 0, 0);
         selection = Selected(menu, row, command);
-        rowdata = data->rows[row];
-        for (item = 0; item < 7; item++) {
-            command = &rowdata[item + 1];
+        rowdata = &data->rows[row];
+        for (item = 0; item < ROW_OPTION_COUNT; item++) {
+            command = &rowdata->items[item];
             switch ((unsigned int)command->type) {
             case 1:
                 if (selection == item)
-                    OCommandMsgSetAnime(frame, command->id + 97, type, selected, 0, 0, 0);
+                    OCommandMsgSetAnime(frame, command->id + LABEL_ID_OFFSET, type, selected_message, 0, 0, 0);
                 break;
             case 2:
             case 3:
@@ -110,13 +132,15 @@ void OptionSetAnimeCommandFade(int frame, int type, int menu, int selected)
             case 7:
             case 8:
             case 9:
-                OCommandMsgSetAnime(frame, command->type + 4, type, 0, 0, 0, 0);
+                OCommandMsgSetAnime(frame, command->type + STYLE_ID_OFFSET, type, 0, 0, 0, 0);
                 break;
-            case 10:
-                if (ocp->bgm_text < 256)
-                    KPutsFade(ocp->bgm_text, type == 1, 16);
-                OCommandMsgSetAnime(frame, command->type + 4, type, 0, 0, 0, 0);
+            case 10: {
+                int handle = ocp->bgm_title.handle;
+                if ((unsigned int)handle < NO_TEXT_HANDLE)
+                    KPutsFade(handle, type == FADE_OUT, FADE_FRAMES);
+                OCommandMsgSetAnime(frame, command->type + STYLE_ID_OFFSET, type, 0, 0, 0, 0);
                 break;
+            }
             }
         }
     }
