@@ -12,6 +12,7 @@ extern int Draw_cell[4];
 /* Clip one row of base cells (cell .. Draw_cell[1]) edge by edge and queue visible ones. */
 void mark_field2(BaseCell *cell, float x, float z)
 {
+    float homogeneous;
     VuVector v0, v1;
     BaseCell *next;
     unsigned int clip1, clip2;
@@ -19,9 +20,10 @@ void mark_field2(BaseCell *cell, float x, float z)
 
     seen = 0;
     clip2 = 0;
+    homogeneous = (v1[3] = 1.0f);
     next = cell + 161;
     clip1 = 0;
-    v0[3] = v1[3] = 1.0f;
+    v0[3] = homogeneous;
     v1[2] = z + 500.0f;
     v0[0] = x;
     v0[2] = z;
