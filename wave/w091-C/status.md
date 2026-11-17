@@ -13,3 +13,4 @@
 - Tried: `ExecEvFireSmokeShipOne` remains 5 after wide packing, bitfield packing, and CSE optimization flag hypotheses; `SetUpDownMobj` remains 2 after precomputed high flag bits.
 - Improved nonmatch: `SetFobject` 141 -> 27 with shared count/loop index, float bound arrays, early allocation size, and vertex/count store order. Remaining setup registers and loop-entry scheduling; parked after eight attempts.
 - Tried: `g_EventSetCinemaScope`, `effect_miyasp_02`, and the line/name/link families retain their prior best scores; helper extraction and temporary/layout hypotheses did not improve them.
+- Improved nonmatch: `g_EventCheckStack` 74 -> 8 by retaining scalar snapshots across the copy macro and using a signed byte offset for the previous stack entry. All instructions match except eight frame/local offsets; historical reserved[16] candidate is not allowed without layout evidence.
