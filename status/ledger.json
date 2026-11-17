@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:18:52+00:00",
+ "generated_utc": "2026-11-17T20:22:28+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1866,7 +1866,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/011_light/SetLightWithLocal.c",
-   "score": 20
+   "score": 18
   },
   {
    "address": "0x213728",
@@ -1886,7 +1886,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/011_light/stage_eff_light_anim.c",
-   "score": 24
+   "score": 8
   },
   {
    "address": "0x213b20",
@@ -10382,7 +10382,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/Ls5MakeRGB.c",
-   "score": 341
+   "score": 285
   },
   {
    "address": "0x276f60",
@@ -14816,7 +14816,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/061_eveffect/DrawFogSheet.c",
-   "score": 36
+   "score": 29
   },
   {
    "address": "0x2ac370",
@@ -18278,9 +18278,8 @@
    "size": 412,
    "tu": "101_Scene00.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/101_Scene00/OnHandleVSync__Fi.cpp",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_cpp/101_Scene00/OnHandleVSync__Fi.cpp"
   },
   {
    "address": "0x2cfeb8",
