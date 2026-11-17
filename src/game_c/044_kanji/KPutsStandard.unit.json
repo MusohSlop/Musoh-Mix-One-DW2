@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 27,
- "blocker": "regalloc of constants 28/1/15 (a1/a0/a0 orig vs a0/a1/t0); statement order from line-order search"
+ "score": 25,
+ "blocker": "regalloc of constants 28/1/15 (a1/a0/a0 orig vs a0/a1/t0) and final color/character size store order",
+ "note": "Checkpoint 127: reset centering with cursor positions as in KWindowSetCentering and restore the original later x-origin write. Score 27 to 25, valid 148/148-byte mismatch. Separate window and character geometry/helper variants were rejected."
 }
