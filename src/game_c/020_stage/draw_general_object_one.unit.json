@@ -1,22 +1,23 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x227988"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 18,
-  "blocker": "object list/matrix s3/s4 allocation and list address coalescing",
-  "note": "nov17/E (8 iterations):501->160. Scope packet writers into inline BeginAlpha/BeginTest helpers, retaining test pointer return, and split lights extraction/increment before env_mode initialization. Both packet bodies now exact except saved packet register. Remaining matrix lifetime and light/level precomputation before mode branch, loop register allocation and packet/env s7/s8 swap. Local list slot and no-strict-aliasing unchanged. Same helpers compile inline; no shared files changed. Second bounded pass:160->18 same888 B. Inline exact sibling init_draw_env logic as InitializeEnvironment, initialize base after environment call, and scoped refs/data alias. All drawing-loop code now exact; remaining list versus matrix s3/s4 allocation and list address coalescing/prologue stores. Six exploratory attempts including one C89 declaration-order error, followed by cleanup verification; split slot18, helper argument reorder25. Whole object confirms no outlined helpers. Final two bounded forms: count-before-entry and scoped matrix call alias both18; cap reached with no additional source retained."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x227988"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 18,
+ "blocker": "object list/matrix s3/s4 allocation and list address coalescing",
+ "note": "nov17/E (8 iterations):501->160. Scope packet writers into inline BeginAlpha/BeginTest helpers, retaining test pointer return, and split lights extraction/increment before env_mode initialization. Both packet bodies now exact except saved packet register. Remaining matrix lifetime and light/level precomputation before mode branch, loop register allocation and packet/env s7/s8 swap. Local list slot and no-strict-aliasing unchanged. Same helpers compile inline; no shared files changed. Second bounded pass:160->18 same888 B. Inline exact sibling init_draw_env logic as InitializeEnvironment, initialize base after environment call, and scoped refs/data alias. All drawing-loop code now exact; remaining list versus matrix s3/s4 allocation and list address coalescing/prologue stores. Six exploratory attempts including one C89 declaration-order error, followed by cleanup verification; split slot18, helper argument reorder25. Whole object confirms no outlined helpers. Final two bounded forms: count-before-entry and scoped matrix call alias both18; cap reached with no additional source retained.",
+ "native_packet_layout": "The original 28-word and 24-word reservations cover one DMA tag plus the VIF UNPACK, three- or two-register packed GIF packet, and VIF MSCAL quadwords. Their DMA and VIF counts derive from these extents, and the GS selectors identify ALPHA_2, TEST_2, DTHE and FOGCOL. Fresh pinned MISMATCH 888/888 B score18. All relocated comparison rows match baseline."
 }

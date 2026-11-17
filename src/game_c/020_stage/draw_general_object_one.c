@@ -22,30 +22,55 @@ typedef struct StageShadowBox {
 extern int Boxpot_cnt;
 extern StageShadowBox Object_shadow[32];
 
+enum {
+    STAGE_PACKET_DMA_HEADER_QWORDS = 1,
+    STAGE_PACKET_VIF_TAG_QWORDS = 1,
+    STAGE_PACKET_VIF_CALL_QWORDS = 1,
+    STAGE_GIF_TAG_QWORDS = 1,
+    STAGE_ALPHA_REGS = 3,
+    STAGE_TEST_REGS = 2,
+    STAGE_GIF_AD = 14,
+    STAGE_GS_FOGCOL = 0x3d,
+    STAGE_GS_ALPHA_2 = 0x43,
+    STAGE_GS_DTHE = 0x45,
+    STAGE_GS_TEST_2 = 0x48
+};
+
+#define STAGE_QUAD_WORDS (sizeof(StagePkQuad) / sizeof(unsigned int))
+#define STAGE_DRAW_QWORDS(registers) (STAGE_GIF_TAG_QWORDS + (registers))
+#define STAGE_TRANSFER_QWORDS(registers) \
+    (STAGE_PACKET_VIF_TAG_QWORDS + STAGE_DRAW_QWORDS(registers) + STAGE_PACKET_VIF_CALL_QWORDS)
+#define STAGE_DRAW_PACKET_WORDS(registers) \
+    ((STAGE_PACKET_DMA_HEADER_QWORDS + STAGE_TRANSFER_QWORDS(registers)) * STAGE_QUAD_WORDS)
+#define STAGE_DRAW_DMA_CNT(registers) (0x10000000 | STAGE_TRANSFER_QWORDS(registers))
+#define STAGE_DRAW_VIF_UNPACK(registers) (0x6c008000 | (STAGE_DRAW_QWORDS(registers) << 16))
+#define STAGE_DRAW_GIF_TAG(registers) (0x1000000000008000ULL | (registers))
+#define STAGE_DRAW_VIF_MSCAL 0x14000408
+
 static inline void BeginAlpha(void *packet)
 {
-        StagePkQuad *p = sceVif1PkReserve(packet, 28);
-        p->l[0] = 0; p->l[1] = 0; p->w[0] = 0x10000006; p++;
-        p->l[0] = 0; p->l[1] = 0; p->w[3] = 0x6c048000; p++;
-        p->l[0] = 0x1000000000008003ULL; p->l[1] = 14; p++;
-        p->l[0] = 0x8000000044ULL; p->l[1] = 67; p++;
-        p->l[0] = 0x5000f; p->l[1] = 72; p++;
-        p->l[0] = 0; p->l[1] = 69; p++;
-        p->l[0] = 0; p->l[1] = 0; p->w[0] = 0x14000408;
+    StagePkQuad *p = sceVif1PkReserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_ALPHA_REGS));
+    p->l[0] = 0; p->l[1] = 0; p->w[0] = STAGE_DRAW_DMA_CNT(STAGE_ALPHA_REGS); p++;
+    p->l[0] = 0; p->l[1] = 0; p->w[3] = STAGE_DRAW_VIF_UNPACK(STAGE_ALPHA_REGS); p++;
+    p->l[0] = STAGE_DRAW_GIF_TAG(STAGE_ALPHA_REGS); p->l[1] = STAGE_GIF_AD; p++;
+    p->l[0] = 0x8000000044ULL; p->l[1] = STAGE_GS_ALPHA_2; p++;
+    p->l[0] = 0x5000f; p->l[1] = STAGE_GS_TEST_2; p++;
+    p->l[0] = 0; p->l[1] = STAGE_GS_DTHE; p++;
+    p->l[0] = 0; p->l[1] = 0; p->w[0] = STAGE_DRAW_VIF_MSCAL;
 }
 
 static inline StagePkQuad *BeginTest(void *packet)
 {
-        StagePkQuad *test;
-        StagePkQuad *p = sceVif1PkReserve(packet, 24);
-        p->l[0] = 0; p->l[1] = 0; p->w[0] = 0x10000005; p++;
-        p->l[0] = 0; p->l[1] = 0; p->w[3] = 0x6c038000; p++;
-        p->l[0] = 0x1000000000008002ULL; p->l[1] = 14; p++;
-        test = p;
-        p->l[0] = 0; p->l[1] = 67; p++;
-        p->l[0] = 0; p->l[1] = 61; p++;
-        p->l[0] = 0; p->l[1] = 0; p->w[0] = 0x14000408;
-        return test;
+    StagePkQuad *test;
+    StagePkQuad *p = sceVif1PkReserve(packet, STAGE_DRAW_PACKET_WORDS(STAGE_TEST_REGS));
+    p->l[0] = 0; p->l[1] = 0; p->w[0] = STAGE_DRAW_DMA_CNT(STAGE_TEST_REGS); p++;
+    p->l[0] = 0; p->l[1] = 0; p->w[3] = STAGE_DRAW_VIF_UNPACK(STAGE_TEST_REGS); p++;
+    p->l[0] = STAGE_DRAW_GIF_TAG(STAGE_TEST_REGS); p->l[1] = STAGE_GIF_AD; p++;
+    test = p;
+    p->l[0] = 0; p->l[1] = STAGE_GS_ALPHA_2; p++;
+    p->l[0] = 0; p->l[1] = STAGE_GS_FOGCOL; p++;
+    p->l[0] = 0; p->l[1] = 0; p->w[0] = STAGE_DRAW_VIF_MSCAL;
+    return test;
 }
 
 static inline void *InitializeEnvironment(void *pk, StageMatrix matrix, void *light, unsigned int flags)
