@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 105,
- "blocker": "gobj-table lui/addiu scheduling, loop-top nop alignment, active/visible store order"
+ "score": 79,
+ "blocker": "Four fire-object loop address setup/register differences and helper-local frame placement; 1576/1572 bytes. Both owned ranges MATCH.",
+ "notes": "Wave091 C: eight attempts including baseline and one rejected compile option. Inline entry type parameter, fade-count/global store ordering, visible/exec/active source ordering, and typed start-fire helper reduce 105 to 79. Explicit type-table pointer and reversed entry stores regress; no-rerun-loop-opt unchanged. No padding or forced registers."
 }
