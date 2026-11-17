@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:45:07+00:00",
+ "generated_utc": "2026-11-17T20:50:26+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -2755,7 +2755,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/015_fade/init_fade.c",
-   "score": 130
+   "score": 121
   },
   {
    "address": "0x217358",
@@ -3092,7 +3092,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/calc_block_cnt.c",
-   "score": 127
+   "score": 124
   },
   {
    "address": "0x21c870",
@@ -4286,7 +4286,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/022_object/set_camera_player.c",
-   "score": 42
+   "score": 26
   },
   {
    "address": "0x22d488",
@@ -7202,7 +7202,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/035_particle/set_vu1_part_obj.c",
-   "score": 68
+   "score": 4
   },
   {
    "address": "0x24c4e0",
@@ -10206,7 +10206,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_gappi_gi.c",
-   "score": 126
+   "score": 123
   },
   {
    "address": "0x271d08",
@@ -12635,7 +12635,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/054_charsel/pad_stagesel.c",
-   "score": 89
+   "score": 75
   },
   {
    "address": "0x294d00",

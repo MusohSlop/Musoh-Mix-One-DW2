@@ -1,0 +1,3646 @@
+{
+  "baseline": "a2c115e3c8c20b92d18194ae857ee42f70383088",
+  "head": "55f17951340dc8f3b65ae17e74440b89f1eed52c",
+  "checked_units": [
+    "main:src/game_c/003_system/set_main_graph.c",
+    "main:src/game_c/004_view/LevelContOfView.c",
+    "main:src/game_c/004_view/SetView.c",
+    "main:src/game_c/004_view/SetViewOfRambu_Spot.c",
+    "main:src/game_c/004_view/SetViewOneShot.c",
+    "main:src/game_c/004_view/ShiftOfView.c",
+    "main:src/game_c/005_texture/LoadClut0.c",
+    "main:src/game_c/005_texture/LoadClut0ToAdr.c",
+    "main:src/game_c/005_texture/LoadPixel.c",
+    "main:src/game_c/005_texture/LoadPixelToAdr.c",
+    "main:src/game_c/005_texture/LoadTim2Clt.c",
+    "main:src/game_c/005_texture/LoadTim2ImgToAdr.c",
+    "main:src/game_c/005_texture/init_texture_buffer.c",
+    "main:src/game_c/005_texture/load_tim_clut_to_adr.c",
+    "main:src/game_c/008_mdlview/draw_model_vu1.c",
+    "main:src/game_c/008_mdlview/set_effects.c",
+    "main:src/game_c/009_gsfunc/check_chara_coregion.c",
+    "main:src/game_c/009_gsfunc/swing_object.c",
+    "main:src/game_c/010_motion/GetRootTrans.c",
+    "main:src/game_c/011_light/SetLightWithLocal.c",
+    "main:src/game_c/011_light/set_stage_light.c",
+    "main:src/game_c/011_light/stage_eff_light_anim.c",
+    "main:src/game_c/012_moji/dprint.c",
+    "main:src/game_c/013_padfunc/CheckPadData.c",
+    "main:src/game_c/013_padfunc/PadFlush.c",
+    "main:src/game_c/013_padfunc/bInitPad.c",
+    "main:src/game_c/015_fade/init_fade.c",
+    "main:src/game_c/016_comalgo/calc_block_cnt.c",
+    "main:src/game_c/016_comalgo/can_put_block.c",
+    "main:src/game_c/016_comalgo/change_map_info_status.c",
+    "main:src/game_c/016_comalgo/check_near_group_detour.c",
+    "main:src/game_c/016_comalgo/check_wall.c",
+    "main:src/game_c/016_comalgo/close_io_field.c",
+    "main:src/game_c/016_comalgo/get_locus_id.c",
+    "main:src/game_c/016_comalgo/get_opposite_player_base_point.c",
+    "main:src/game_c/016_comalgo/get_target_unit.c",
+    "main:src/game_c/016_comalgo/group_resurrection.c",
+    "main:src/game_c/016_comalgo/init_comalgo.c",
+    "main:src/game_c/016_comalgo/set_player_num.c",
+    "main:src/game_c/016_comalgo/set_to_unit_group.c",
+    "main:src/game_c/017_minimap/init_minimap.c",
+    "main:src/game_c/017_minimap/set_minimap_group_unit.c",
+    "main:src/game_c/017_minimap/set_minimap_unit_map.c",
+    "main:src/game_c/017_minimap/set_minimap_unit_unit.c",
+    "main:src/game_c/017_minimap/set_u_info.c",
+    "main:src/game_c/018_stagechk/get_height2.c",
+    "main:src/game_c/020_stage/draw_briefing_object.c",
+    "main:src/game_c/020_stage/draw_event_flag.c",
+    "main:src/game_c/020_stage/draw_general_object_one.c",
+    "main:src/game_c/020_stage/draw_model2.c",
+    "main:src/game_c/020_stage/draw_vertex_anim_object_one.c",
+    "main:src/game_c/021_frame/set_motion_effect.c",
+    "main:src/game_c/022_object/BowAiming.c",
+    "main:src/game_c/022_object/set_camera_player.c",
+    "main:src/game_c/024_ddinit/InitSelectCharaModels.c",
+    "main:src/game_c/025_dispunit/CheckDispUnit.c",
+    "main:src/game_c/025_dispunit/SetDispHorse.c",
+    "main:src/game_c/025_dispunit/set_draw_model.c",
+    "main:src/game_c/026_unitalgo/battle_algo_unit_range1_cavarly_attack.c",
+    "main:src/game_c/026_unitalgo/check_can_action.c",
+    "main:src/game_c/026_unitalgo/check_jump_attack.c",
+    "main:src/game_c/026_unitalgo/check_obstacle_unit.c",
+    "main:src/game_c/026_unitalgo/common_algo_battle1_unit.c",
+    "main:src/game_c/026_unitalgo/move_to_target_org.c",
+    "main:src/game_c/027_grpalgo/battle_algo.c",
+    "main:src/game_c/028_attack/chk_column_plane.c",
+    "main:src/game_c/030_gobcon/OpenGobjectFile.c",
+    "main:src/game_c/032_fobcon/SetLine.c",
+    "main:src/game_c/032_fobcon/SetULine.c",
+    "main:src/game_c/033_locus/SetWeaponLocus.c",
+    "main:src/game_c/035_particle/init_converge_vu1_part.c",
+    "main:src/game_c/035_particle/set_vu1_part_data.c",
+    "main:src/game_c/035_particle/set_vu1_part_obj.c",
+    "main:src/game_c/036_collisionf/CalcPolyCamera.c",
+    "main:src/game_c/036_collisionf/CalcPolyVert.c",
+    "main:src/game_c/036_collisionf/CheckInCobj.c",
+    "main:src/game_c/036_collisionf/CollisionDetectFobjCamera.c",
+    "main:src/game_c/036_collisionf/CollisionDetectLine.c",
+    "main:src/game_c/037_stageclp/general_object_clip2.c",
+    "main:src/game_c/037_stageclp/renew_frame_horse.c",
+    "main:src/game_c/040_cobcon/OpenCobjectFile.c",
+    "main:src/game_c/040_cobcon/SetCobjPoly.c",
+    "main:src/game_c/041_arrow/SetArrow2.c",
+    "main:src/game_c/042_maindata/army_data_calc.c",
+    "main:src/game_c/042_maindata/get_can_use_demo.c",
+    "main:src/game_c/042_maindata/get_rand_army.c",
+    "main:src/game_c/042_maindata/init_army_data.c",
+    "main:src/game_c/042_maindata/load_start_player_data.c",
+    "main:src/game_c/044_kanji/KMakeSp.c",
+    "main:src/game_c/044_kanji/KPutsClearL2L.c",
+    "main:src/game_c/044_kanji/KPutsLoop.c",
+    "main:src/game_c/044_kanji/KPutsLoopPlConvert.c",
+    "main:src/game_c/044_kanji/KPutsMain.c",
+    "main:src/game_c/044_kanji/KPutsSPControlLeftFade.c",
+    "main:src/game_c/044_kanji/KPutsSeatSub.c",
+    "main:src/game_c/044_kanji/KPutsStandard.c",
+    "main:src/game_c/044_kanji/KPutsStrLen.c",
+    "main:src/game_c/044_kanji/KPutsVifTrans.c",
+    "main:src/game_c/044_kanji/KanjiLoadUV.c",
+    "main:src/game_c/045_msnd/msSeAreaEnv.c",
+    "main:src/game_c/045_msnd/msSePointEnv.c",
+    "main:src/game_c/046_situmes/army_leader_dead_check_and_mes.c",
+    "main:src/game_c/046_situmes/player_isolation_check_and_mes.c",
+    "main:src/game_c/046_situmes/scenario_apear_army.c",
+    "main:src/game_c/046_situmes/scenario_gappi_gi.c",
+    "main:src/game_c/046_situmes/scenario_gappi_go.c",
+    "main:src/game_c/046_situmes/scenario_gojougen_shoku.c",
+    "main:src/game_c/046_situmes/scenario_iryou_shoku.c",
+    "main:src/game_c/046_situmes/scenario_kanto_allies.c",
+    "main:src/game_c/046_situmes/scenario_kanto_enemy.c",
+    "main:src/game_c/046_situmes/scenario_koroukan_allies.c",
+    "main:src/game_c/047_option/Ls5Make.c",
+    "main:src/game_c/047_option/Ls5MakeRGB.c",
+    "main:src/game_c/047_option/OBackMake.c",
+    "main:src/game_c/047_option/OCommandKageMake.c",
+    "main:src/game_c/047_option/OCommandMsgOnOff.c",
+    "main:src/game_c/047_option/OCommandMsgSetPos.c",
+    "main:src/game_c/047_option/OCommandMsgSetPosMcps2.c",
+    "main:src/game_c/047_option/OMakeMsgVifgt.c",
+    "main:src/game_c/047_option/ORecordKPuts.c",
+    "main:src/game_c/047_option/OptionAnimeBackElastic.c",
+    "main:src/game_c/047_option/OptionAnimeCommandMove.c",
+    "main:src/game_c/047_option/OptionAnimeCommandTSMove.c",
+    "main:src/game_c/047_option/OptionCsr1Put.c",
+    "main:src/game_c/047_option/OptionCsr23FreePut.c",
+    "main:src/game_c/047_option/OptionCsr23Put.c",
+    "main:src/game_c/047_option/OptionEditInputSub1.c",
+    "main:src/game_c/047_option/OptionGcXYGet.c",
+    "main:src/game_c/047_option/OptionInit.c",
+    "main:src/game_c/047_option/OptionMainInput.c",
+    "main:src/game_c/047_option/OptionOpEdCommonPut.c",
+    "main:src/game_c/047_option/OptionOpEdExtKaoFade.c",
+    "main:src/game_c/047_option/OptionOpEdKaoChg.c",
+    "main:src/game_c/047_option/OptionSetAnimeCommandFade.c",
+    "main:src/game_c/048_event/_SetEvScheduler.c",
+    "main:src/game_c/048_event/set_motion_evrob_obj.c",
+    "main:src/game_c/050_memcard/MMcLoadGame2.c",
+    "main:src/game_c/050_memcard/MMcSizeChkSub.c",
+    "main:src/game_c/051_inpyn/IYNMake.c",
+    "main:src/game_c/051_inpyn/InpYNPutAnimeShinpuku.c",
+    "main:src/game_c/053_ending/EndingPreMsgMake.c",
+    "main:src/game_c/053_ending/ending_arg_init.c",
+    "main:src/game_c/053_ending/still_gtmake.c",
+    "main:src/game_c/053_ending/still_load.c",
+    "main:src/game_c/054_charsel/draw_charsel.c",
+    "main:src/game_c/054_charsel/init_charsel.c",
+    "main:src/game_c/054_charsel/init_stagesel.c",
+    "main:src/game_c/054_charsel/pad_charsel.c",
+    "main:src/game_c/054_charsel/pad_stagesel.c",
+    "main:src/game_c/054_charsel/set_charsel.c",
+    "main:src/game_c/054_charsel/set_stagesel.c",
+    "main:src/game_c/056_eventini/init_event_motion.c",
+    "main:src/game_c/058_mobcon/BobjCont.c",
+    "main:src/game_c/059_evefunc/_EventCatapultExec.c",
+    "main:src/game_c/059_evefunc/_EventMeteorAnim.c",
+    "main:src/game_c/059_evefunc/_EventMoveShipUnit.c",
+    "main:src/game_c/059_evefunc/_EventSetMeteor.c",
+    "main:src/game_c/059_evefunc/g_EventInitCinemaScope.c",
+    "main:src/game_c/059_evefunc/g_EventSetCinemaScope.c",
+    "main:src/game_c/059_evefunc/g_SetEventNameDynamic.c",
+    "main:src/game_c/060_briefing/Bri_main.c",
+    "main:src/game_c/060_briefing/Bri_set.c",
+    "main:src/game_c/060_briefing/g_SelLR_init.c",
+    "main:src/game_c/060_briefing/g_kPutNum.c",
+    "main:src/game_c/060_briefing/set_j_bu.c",
+    "main:src/game_c/060_briefing/set_menu_VS.c",
+    "main:src/game_c/061_eveffect/DrawFireRotateOne4.c",
+    "main:src/game_c/061_eveffect/DrawFogSheet.c",
+    "main:src/game_c/062_evefctt/_SetEffectFirePillarSheet.c",
+    "main:src/game_c/062_evefctt/g_SetEffectFixFire.c",
+    "main:src/game_c/063_evefcty/_InitThunder.c",
+    "main:src/game_c/063_evefcty/_SetAllStgEfctObjPos.c",
+    "main:src/game_c/063_evefcty/_SetDispPosAll.c",
+    "main:src/game_c/063_evefcty/_SetDispPosAll2.c",
+    "main:src/game_c/063_evefcty/g_InitStageEffectWeather.c",
+    "main:src/game_c/064_faceanim/InitFaceAnim.c",
+    "main:src/game_c/067_stage_init/load_stage_texture.c",
+    "main:src/game_c/068_stgclear/get_replaydata.c",
+    "main:src/game_c/068_stgclear/set_complement_pos.c",
+    "main:src/game_c/068_stgclear/set_complement_rot.c",
+    "main:src/game_c/068_stgclear/set_leader_index.c",
+    "main:src/game_c/068_stgclear/set_leader_name.c",
+    "main:src/game_c/068_stgclear/stgclear0_init.c",
+    "main:src/game_c/068_stgclear/stgclear2_set_go_param.c",
+    "main:src/game_c/068_stgclear/stgclear3_init.c",
+    "main:src/game_c/070_killcnt/KCNT_DrawCount.c",
+    "main:src/game_c/071_gagedisp/GDISP_DrawPlayer.c",
+    "main:src/game_c/071_gagedisp/GDISP_MoveEnemy.c",
+    "main:src/game_c/072_mainknj/MKNJ_DrawName.c",
+    "main:src/game_c/072_mainknj/MKNJ_InitTex.c",
+    "main:src/game_c/072_mainknj/MKNJ_SetCharaName.c",
+    "main:src/game_c/073_itemmess/IMES_DrawInfo.c",
+    "main:src/game_c/074_stopmess/SMES_ActInMess.c",
+    "main:src/game_c/074_stopmess/SMES_ActOutMess.c",
+    "main:src/game_c/074_stopmess/SMES_StartMess.c",
+    "main:src/game_c/076_demomess/DMES_InitFont.c",
+    "main:src/game_c/077_stgtitle/STGTL_Main.c",
+    "main:src/game_c/077_stgtitle/STGTL_MoveDraw.c",
+    "main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c",
+    "main:src/game_c/079_crystal/CRYSTAL_SetPlatePacket.c",
+    "main:src/game_c/081_title/TITLE_Init.c",
+    "main:src/game_cpp/095_plane/AddPlanePacket.cpp",
+    "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp",
+    "main:src/game_cpp/101_Scene00/OnHandleVSync__Fi.cpp",
+    "main:src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo.cpp",
+    "main:src/game_cpp/112_Scene03/Init.cpp",
+    "main:src/game_cpp/112_Scene03/Update.cpp",
+    "main:src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.cpp",
+    "main:src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.cpp",
+    "main:src/game_cpp/125_Scene08/SetupCut6__8CScene08.cpp",
+    "main:src/game_cpp/131_StageRender/InitStage__2SRi7OP_TIME10OP_WEATHERfb.cpp",
+    "main:src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.cpp",
+    "main:src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp",
+    "main:src/game_cpp/157_HumanObj/Update.cpp",
+    "main:src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.cpp",
+    "main:src/game_cpp/166_CoreShader/ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet.cpp",
+    "main:src/game_cpp/177_ModelObj/AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
+    "main:src/game_cpp/177_ModelObj/AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
+    "main:src/game_cpp/177_ModelObj/AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
+    "main:src/game_cpp/177_ModelObj/ModifyVertex__10CModelDatabiiRQ210CModelData7SVertex.cpp",
+    "main:src/game_cpp/177_ModelObj/SetUseFog__10CModelDatab.cpp",
+    "main:src/game_cpp/182_TextureManager/AddTextureFromDIB.cpp",
+    "main:src/game_cpp/182_TextureManager/Create.cpp",
+    "main:src/game_cpp/182_TextureManager/WriteFrameBuffer.cpp",
+    "main:src/library/256_disp/kpmDispCreate.c",
+    "main:src/library/256_disp/kpmDispSetTags.c",
+    "main:src/library/369_sifcmd/_sceSifCmdIntrHdlr.c"
+  ],
+  "functions": [
+    {
+      "unit": "main:src/game_c/003_system/set_main_graph.c",
+      "address": "0x201488",
+      "symbol": "set_main_graph",
+      "status": "MISMATCH @0x158",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/004_view/LevelContOfView.c",
+      "address": "0x203180",
+      "symbol": "LevelContOfView",
+      "status": "MISMATCH @0x118",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/004_view/SetView.c",
+      "address": "0x2024e8",
+      "symbol": "SetView",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/004_view/SetViewOfRambu_Spot.c",
+      "address": "0x207b30",
+      "symbol": "SetViewOfRambu_Spot",
+      "status": "MISMATCH @0x6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/004_view/SetViewOneShot.c",
+      "address": "0x207430",
+      "symbol": "SetViewOneShot",
+      "status": "MISMATCH @0x120",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/004_view/ShiftOfView.c",
+      "address": "0x203e90",
+      "symbol": "ShiftOfView",
+      "status": "MISMATCH @0x7c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/LoadClut0.c",
+      "address": "0x20b618",
+      "symbol": "LoadClut0",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/LoadClut0ToAdr.c",
+      "address": "0x20b2b0",
+      "symbol": "LoadClut0ToAdr",
+      "status": "MISMATCH @0x50",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/LoadPixel.c",
+      "address": "0x20bad8",
+      "symbol": "LoadPixel",
+      "status": "MISMATCH @0x6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/LoadPixelToAdr.c",
+      "address": "0x20b878",
+      "symbol": "LoadPixelToAdr",
+      "status": "MISMATCH @0x10",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/LoadTim2Clt.c",
+      "address": "0x20bf60",
+      "symbol": "LoadTim2Clt",
+      "status": "MISMATCH @0x3e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/LoadTim2ImgToAdr.c",
+      "address": "0x20c140",
+      "symbol": "LoadTim2ImgToAdr",
+      "status": "MISMATCH @0x22",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/init_texture_buffer.c",
+      "address": "0x20a060",
+      "symbol": "init_texture_buffer",
+      "status": "MISMATCH @0x16",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/load_tim_clut_to_adr.c",
+      "address": "0x20bd70",
+      "symbol": "load_tim_clut_to_adr",
+      "status": "MISMATCH @0x14",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/008_mdlview/draw_model_vu1.c",
+      "address": "0x20ed40",
+      "symbol": "draw_model_vu1",
+      "status": "MISMATCH @0x42",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/008_mdlview/set_effects.c",
+      "address": "0x20f548",
+      "symbol": "set_effects",
+      "status": "MISMATCH @0x58",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/009_gsfunc/check_chara_coregion.c",
+      "address": "0x210e20",
+      "symbol": "check_chara_coregion",
+      "status": "MISMATCH @0x48",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/009_gsfunc/swing_object.c",
+      "address": "0x2101c8",
+      "symbol": "swing_object",
+      "status": "MISMATCH @0x10",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/010_motion/GetRootTrans.c",
+      "address": "0x212d90",
+      "symbol": "GetRootTrans",
+      "status": "MISMATCH @0x74",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/011_light/SetLightWithLocal.c",
+      "address": "0x213588",
+      "symbol": "SetLightWithLocal",
+      "status": "MISMATCH @0x44",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/011_light/set_stage_light.c",
+      "address": "0x213728",
+      "symbol": "set_stage_light",
+      "status": "MISMATCH @0x12e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/011_light/stage_eff_light_anim.c",
+      "address": "0x213960",
+      "symbol": "stage_eff_light_anim",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/012_moji/dprint.c",
+      "address": "0x214718",
+      "symbol": "dprint",
+      "status": "MISMATCH @0x64",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/013_padfunc/CheckPadData.c",
+      "address": "0x215d80",
+      "symbol": "CheckPadData",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/013_padfunc/PadFlush.c",
+      "address": "0x215228",
+      "symbol": "PadFlush",
+      "status": "MISMATCH @0x176",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/013_padfunc/bInitPad.c",
+      "address": "0x215460",
+      "symbol": "bInitPad",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/015_fade/init_fade.c",
+      "address": "0x217148",
+      "symbol": "init_fade",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/calc_block_cnt.c",
+      "address": "0x21c6c0",
+      "symbol": "calc_block_cnt",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/can_put_block.c",
+      "address": "0x219c00",
+      "symbol": "can_put_block",
+      "status": "MISMATCH @0x361",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/change_map_info_status.c",
+      "address": "0x218ad0",
+      "symbol": "change_map_info_status",
+      "status": "MISMATCH @0xc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/check_near_group_detour.c",
+      "address": "0x21baf0",
+      "symbol": "check_near_group_detour",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/check_wall.c",
+      "address": "0x217d50",
+      "symbol": "check_wall",
+      "status": "MISMATCH @0x1d",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/close_io_field.c",
+      "address": "0x2179c8",
+      "symbol": "close_io_field",
+      "status": "MISMATCH @0x6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/get_locus_id.c",
+      "address": "0x21d098",
+      "symbol": "get_locus_id",
+      "status": "MISMATCH @0x46",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/get_opposite_player_base_point.c",
+      "address": "0x21a028",
+      "symbol": "get_opposite_player_base_point",
+      "status": "MISMATCH @0x13d",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/get_target_unit.c",
+      "address": "0x218508",
+      "symbol": "get_target_unit",
+      "status": "MISMATCH @0x14",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/group_resurrection.c",
+      "address": "0x21b0b0",
+      "symbol": "group_resurrection",
+      "status": "MISMATCH @0x142",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/init_comalgo.c",
+      "address": "0x21e330",
+      "symbol": "init_comalgo",
+      "status": "MISMATCH @0x4d0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/set_player_num.c",
+      "address": "0x21ccf0",
+      "symbol": "set_player_num",
+      "status": "MISMATCH @0x4a",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/016_comalgo/set_to_unit_group.c",
+      "address": "0x21d2d0",
+      "symbol": "set_to_unit_group",
+      "status": "MISMATCH @0x14",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/017_minimap/init_minimap.c",
+      "address": "0x2218b8",
+      "symbol": "init_minimap",
+      "status": "MISMATCH @0xc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/017_minimap/set_minimap_group_unit.c",
+      "address": "0x222ba8",
+      "symbol": "set_minimap_group_unit",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/017_minimap/set_minimap_unit_map.c",
+      "address": "0x223428",
+      "symbol": "set_minimap_unit_map",
+      "status": "MISMATCH @0x97c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/017_minimap/set_minimap_unit_unit.c",
+      "address": "0x224248",
+      "symbol": "set_minimap_unit_unit",
+      "status": "MISMATCH @0x68",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/017_minimap/set_u_info.c",
+      "address": "0x2215f0",
+      "symbol": "set_u_info",
+      "status": "MISMATCH @0x3a",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/018_stagechk/get_height2.c",
+      "address": "0x225d10",
+      "symbol": "get_height2",
+      "status": "MISMATCH @0x62",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/020_stage/draw_briefing_object.c",
+      "address": "0x228c78",
+      "symbol": "draw_briefing_object",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/020_stage/draw_event_flag.c",
+      "address": "0x2281e8",
+      "symbol": "draw_event_flag",
+      "status": "MISMATCH @0x3d",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/020_stage/draw_general_object_one.c",
+      "address": "0x227988",
+      "symbol": "draw_general_object_one",
+      "status": "MISMATCH @0x14",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/020_stage/draw_model2.c",
+      "address": "0x228958",
+      "symbol": "draw_model2",
+      "status": "MISMATCH @0xc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/020_stage/draw_vertex_anim_object_one.c",
+      "address": "0x227ff0",
+      "symbol": "draw_vertex_anim_object_one",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/021_frame/set_motion_effect.c",
+      "address": "0x229860",
+      "symbol": "set_motion_effect",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/022_object/BowAiming.c",
+      "address": "0x22d780",
+      "symbol": "BowAiming",
+      "status": "MISMATCH @0x1",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/022_object/set_camera_player.c",
+      "address": "0x22d128",
+      "symbol": "set_camera_player",
+      "status": "MISMATCH @0x2a",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/024_ddinit/InitSelectCharaModels.c",
+      "address": "0x22ef18",
+      "symbol": "InitSelectCharaModels",
+      "status": "MISMATCH @0x12e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/025_dispunit/CheckDispUnit.c",
+      "address": "0x231058",
+      "symbol": "CheckDispUnit",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/025_dispunit/SetDispHorse.c",
+      "address": "0x230b30",
+      "symbol": "SetDispHorse",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/025_dispunit/set_draw_model.c",
+      "address": "0x2302f0",
+      "symbol": "set_draw_model",
+      "status": "MISMATCH @0x42",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/026_unitalgo/battle_algo_unit_range1_cavarly_attack.c",
+      "address": "0x235028",
+      "symbol": "battle_algo_unit_range1_cavarly_attack",
+      "status": "MISMATCH @0x60",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/026_unitalgo/check_can_action.c",
+      "address": "0x2326f8",
+      "symbol": "check_can_action",
+      "status": "MISMATCH @0x74",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/026_unitalgo/check_jump_attack.c",
+      "address": "0x2349e8",
+      "symbol": "check_jump_attack",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/026_unitalgo/check_obstacle_unit.c",
+      "address": "0x233600",
+      "symbol": "check_obstacle_unit",
+      "status": "MISMATCH @0x4e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/026_unitalgo/common_algo_battle1_unit.c",
+      "address": "0x237cc0",
+      "symbol": "common_algo_battle1_unit",
+      "status": "MISMATCH @0x26d",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/026_unitalgo/move_to_target_org.c",
+      "address": "0x233830",
+      "symbol": "move_to_target_org",
+      "status": "MISMATCH @0x16e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/027_grpalgo/battle_algo.c",
+      "address": "0x23ad48",
+      "symbol": "battle_algo",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/028_attack/chk_column_plane.c",
+      "address": "0x23c550",
+      "symbol": "chk_column_plane",
+      "status": "MISMATCH @0x190",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/030_gobcon/OpenGobjectFile.c",
+      "address": "0x247090",
+      "symbol": "OpenGobjectFile",
+      "status": "MISMATCH @0x48",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/032_fobcon/SetLine.c",
+      "address": "0x248460",
+      "symbol": "SetLine",
+      "status": "MISMATCH @0x38",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/032_fobcon/SetULine.c",
+      "address": "0x248cd0",
+      "symbol": "SetULine",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/033_locus/SetWeaponLocus.c",
+      "address": "0x24a5a0",
+      "symbol": "SetWeaponLocus",
+      "status": "MISMATCH @0x48",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/035_particle/init_converge_vu1_part.c",
+      "address": "0x24d850",
+      "symbol": "init_converge_vu1_part",
+      "status": "MISMATCH @0x76",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/035_particle/set_vu1_part_data.c",
+      "address": "0x24c4e0",
+      "symbol": "set_vu1_part_data",
+      "status": "MISMATCH @0x218",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/035_particle/set_vu1_part_obj.c",
+      "address": "0x24c280",
+      "symbol": "set_vu1_part_obj",
+      "status": "MISMATCH @0x1f0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/036_collisionf/CalcPolyCamera.c",
+      "address": "0x24fdf0",
+      "symbol": "CalcPolyCamera",
+      "status": "MISMATCH @0x12e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/036_collisionf/CalcPolyVert.c",
+      "address": "0x24f160",
+      "symbol": "CalcPolyVert",
+      "status": "MISMATCH @0xbe",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/036_collisionf/CheckInCobj.c",
+      "address": "0x2509f8",
+      "symbol": "CheckInCobj",
+      "status": "MISMATCH @0x54",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/036_collisionf/CollisionDetectFobjCamera.c",
+      "address": "0x24dbf8",
+      "symbol": "CollisionDetectFobjCamera",
+      "status": "MISMATCH @0x4c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/036_collisionf/CollisionDetectLine.c",
+      "address": "0x24e298",
+      "symbol": "CollisionDetectLine",
+      "status": "MISMATCH @0x9c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/037_stageclp/general_object_clip2.c",
+      "address": "0x252350",
+      "symbol": "general_object_clip2",
+      "status": "MISMATCH @0x64",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/037_stageclp/renew_frame_horse.c",
+      "address": "0x24bb68",
+      "symbol": "renew_frame_horse",
+      "status": "MISMATCH @0x3b8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/040_cobcon/OpenCobjectFile.c",
+      "address": "0x254080",
+      "symbol": "OpenCobjectFile",
+      "status": "MISMATCH @0xac",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/040_cobcon/SetCobjPoly.c",
+      "address": "0x2542e0",
+      "symbol": "SetCobjPoly",
+      "status": "MISMATCH @0xb4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/041_arrow/SetArrow2.c",
+      "address": "0x255268",
+      "symbol": "SetArrow2",
+      "status": "MISMATCH @0x13d",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/042_maindata/army_data_calc.c",
+      "address": "0x2564c0",
+      "symbol": "army_data_calc",
+      "status": "MISMATCH @0xa2",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/042_maindata/get_can_use_demo.c",
+      "address": "0x257970",
+      "symbol": "get_can_use_demo",
+      "status": "MISMATCH @0x48",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/042_maindata/get_rand_army.c",
+      "address": "0x256b18",
+      "symbol": "get_rand_army",
+      "status": "MISMATCH @0x8a",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/042_maindata/init_army_data.c",
+      "address": "0x256078",
+      "symbol": "init_army_data",
+      "status": "MISMATCH @0x140",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/042_maindata/load_start_player_data.c",
+      "address": "0x255d48",
+      "symbol": "load_start_player_data",
+      "status": "MISMATCH @0xa",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KMakeSp.c",
+      "address": "0x25b448",
+      "symbol": "KMakeSp",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KPutsClearL2L.c",
+      "address": "0x25d3b8",
+      "symbol": "KPutsClearL2L",
+      "status": "MISMATCH @0xe2",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KPutsLoop.c",
+      "address": "0x25d558",
+      "symbol": "KPutsLoop",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KPutsLoopPlConvert.c",
+      "address": "0x25acb0",
+      "symbol": "KPutsLoopPlConvert",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KPutsMain.c",
+      "address": "0x25ba88",
+      "symbol": "KPutsMain",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KPutsSPControlLeftFade.c",
+      "address": "0x25a5b0",
+      "symbol": "KPutsSPControlLeftFade",
+      "status": "MISMATCH @0x6a",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KPutsSeatSub.c",
+      "address": "0x25c150",
+      "symbol": "KPutsSeatSub",
+      "status": "MISMATCH @0x88",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KPutsStandard.c",
+      "address": "0x25dbb8",
+      "symbol": "KPutsStandard",
+      "status": "MISMATCH @0x2",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KPutsStrLen.c",
+      "address": "0x25fb00",
+      "symbol": "KPutsStrLen",
+      "status": "MISMATCH @0x3d",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KPutsVifTrans.c",
+      "address": "0x25e358",
+      "symbol": "KPutsVifTrans",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/044_kanji/KanjiLoadUV.c",
+      "address": "0x25ec80",
+      "symbol": "KanjiLoadUV",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/045_msnd/msSeAreaEnv.c",
+      "address": "0x261f90",
+      "symbol": "msSeAreaEnv",
+      "status": "MISMATCH @0xa4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/045_msnd/msSePointEnv.c",
+      "address": "0x2618c0",
+      "symbol": "msSePointEnv",
+      "status": "MISMATCH @0x25e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/army_leader_dead_check_and_mes.c",
+      "address": "0x266288",
+      "symbol": "army_leader_dead_check_and_mes",
+      "status": "MISMATCH @0x7c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/player_isolation_check_and_mes.c",
+      "address": "0x266600",
+      "symbol": "player_isolation_check_and_mes",
+      "status": "MISMATCH @0xe",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/scenario_apear_army.c",
+      "address": "0x263ad8",
+      "symbol": "scenario_apear_army",
+      "status": "MISMATCH @0x1",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/scenario_gappi_gi.c",
+      "address": "0x270fa0",
+      "symbol": "scenario_gappi_gi",
+      "status": "MISMATCH @0x25",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/scenario_gappi_go.c",
+      "address": "0x26fd58",
+      "symbol": "scenario_gappi_go",
+      "status": "MISMATCH @0x72a",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/scenario_gojougen_shoku.c",
+      "address": "0x274118",
+      "symbol": "scenario_gojougen_shoku",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/scenario_iryou_shoku.c",
+      "address": "0x272e40",
+      "symbol": "scenario_iryou_shoku",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/scenario_kanto_allies.c",
+      "address": "0x269748",
+      "symbol": "scenario_kanto_allies",
+      "status": "MISMATCH @0x146",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/scenario_kanto_enemy.c",
+      "address": "0x26aa00",
+      "symbol": "scenario_kanto_enemy",
+      "status": "MISMATCH @0x398",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/046_situmes/scenario_koroukan_allies.c",
+      "address": "0x267e98",
+      "symbol": "scenario_koroukan_allies",
+      "status": "MISMATCH @0x1b2",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/Ls5Make.c",
+      "address": "0x276b20",
+      "symbol": "Ls5Make",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/Ls5MakeRGB.c",
+      "address": "0x276df8",
+      "symbol": "Ls5MakeRGB",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OBackMake.c",
+      "address": "0x276f60",
+      "symbol": "OBackMake",
+      "status": "MISMATCH @0x18",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OCommandKageMake.c",
+      "address": "0x2790c8",
+      "symbol": "OCommandKageMake",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OCommandMsgOnOff.c",
+      "address": "0x279638",
+      "symbol": "OCommandMsgOnOff",
+      "status": "MISMATCH @0x40",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OCommandMsgSetPos.c",
+      "address": "0x278f50",
+      "symbol": "OCommandMsgSetPos",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OCommandMsgSetPosMcps2.c",
+      "address": "0x278de0",
+      "symbol": "OCommandMsgSetPosMcps2",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OMakeMsgVifgt.c",
+      "address": "0x276560",
+      "symbol": "OMakeMsgVifgt",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/ORecordKPuts.c",
+      "address": "0x27d578",
+      "symbol": "ORecordKPuts",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionAnimeBackElastic.c",
+      "address": "0x277a30",
+      "symbol": "OptionAnimeBackElastic",
+      "status": "MISMATCH @0x6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionAnimeCommandMove.c",
+      "address": "0x278360",
+      "symbol": "OptionAnimeCommandMove",
+      "status": "MISMATCH @0x68",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionAnimeCommandTSMove.c",
+      "address": "0x278028",
+      "symbol": "OptionAnimeCommandTSMove",
+      "status": "MISMATCH @0x19a",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionCsr1Put.c",
+      "address": "0x27b578",
+      "symbol": "OptionCsr1Put",
+      "status": "MISMATCH @0x76",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionCsr23FreePut.c",
+      "address": "0x27b9e8",
+      "symbol": "OptionCsr23FreePut",
+      "status": "MISMATCH @0x78",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionCsr23Put.c",
+      "address": "0x27b718",
+      "symbol": "OptionCsr23Put",
+      "status": "MISMATCH @0x40",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionEditInputSub1.c",
+      "address": "0x27ca68",
+      "symbol": "OptionEditInputSub1",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionGcXYGet.c",
+      "address": "0x27b418",
+      "symbol": "OptionGcXYGet",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionInit.c",
+      "address": "0x27a878",
+      "symbol": "OptionInit",
+      "status": "MISMATCH @0x98",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionMainInput.c",
+      "address": "0x2830e8",
+      "symbol": "OptionMainInput",
+      "status": "MISMATCH @0x1b6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionOpEdCommonPut.c",
+      "address": "0x280660",
+      "symbol": "OptionOpEdCommonPut",
+      "status": "MISMATCH @0x178",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionOpEdExtKaoFade.c",
+      "address": "0x280510",
+      "symbol": "OptionOpEdExtKaoFade",
+      "status": "MISMATCH @0x2",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionOpEdKaoChg.c",
+      "address": "0x280f58",
+      "symbol": "OptionOpEdKaoChg",
+      "status": "MISMATCH @0x6e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/047_option/OptionSetAnimeCommandFade.c",
+      "address": "0x278930",
+      "symbol": "OptionSetAnimeCommandFade",
+      "status": "MISMATCH @0x3c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/048_event/_SetEvScheduler.c",
+      "address": "0x284318",
+      "symbol": "_SetEvScheduler",
+      "status": "MISMATCH @0x50",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/048_event/set_motion_evrob_obj.c",
+      "address": "0x285e90",
+      "symbol": "set_motion_evrob_obj",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/050_memcard/MMcLoadGame2.c",
+      "address": "0x28bc18",
+      "symbol": "MMcLoadGame2",
+      "status": "MISMATCH @0xfc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/050_memcard/MMcSizeChkSub.c",
+      "address": "0x28a740",
+      "symbol": "MMcSizeChkSub",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/051_inpyn/IYNMake.c",
+      "address": "0x28de18",
+      "symbol": "IYNMake",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/051_inpyn/InpYNPutAnimeShinpuku.c",
+      "address": "0x28e6d8",
+      "symbol": "InpYNPutAnimeShinpuku",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/053_ending/EndingPreMsgMake.c",
+      "address": "0x293038",
+      "symbol": "EndingPreMsgMake",
+      "status": "MISMATCH @0x1de",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/053_ending/ending_arg_init.c",
+      "address": "0x293360",
+      "symbol": "ending_arg_init",
+      "status": "MISMATCH @0x20e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/053_ending/still_gtmake.c",
+      "address": "0x2904f0",
+      "symbol": "still_gtmake",
+      "status": "MISMATCH @0x2",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/053_ending/still_load.c",
+      "address": "0x290ef8",
+      "symbol": "still_load",
+      "status": "MISMATCH @0xbc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/054_charsel/draw_charsel.c",
+      "address": "0x297600",
+      "symbol": "draw_charsel",
+      "status": "MISMATCH @0x2c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/054_charsel/init_charsel.c",
+      "address": "0x295ec8",
+      "symbol": "init_charsel",
+      "status": "MISMATCH @0x18",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/054_charsel/init_stagesel.c",
+      "address": "0x294180",
+      "symbol": "init_stagesel",
+      "status": "MISMATCH @0xe0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/054_charsel/pad_charsel.c",
+      "address": "0x296668",
+      "symbol": "pad_charsel",
+      "status": "MISMATCH @0x2c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/054_charsel/pad_stagesel.c",
+      "address": "0x294b18",
+      "symbol": "pad_stagesel",
+      "status": "MISMATCH @0x2c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/054_charsel/set_charsel.c",
+      "address": "0x2969c0",
+      "symbol": "set_charsel",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/054_charsel/set_stagesel.c",
+      "address": "0x294d00",
+      "symbol": "set_stagesel",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/056_eventini/init_event_motion.c",
+      "address": "0x2986b0",
+      "symbol": "init_event_motion",
+      "status": "MISMATCH @0x38",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/058_mobcon/BobjCont.c",
+      "address": "0x299be0",
+      "symbol": "BobjCont",
+      "status": "MISMATCH @0x104",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/059_evefunc/_EventCatapultExec.c",
+      "address": "0x29c420",
+      "symbol": "_EventCatapultExec",
+      "status": "MISMATCH @0x54",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/059_evefunc/_EventMeteorAnim.c",
+      "address": "0x29cd78",
+      "symbol": "_EventMeteorAnim",
+      "status": "MISMATCH @0x38",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/059_evefunc/_EventMoveShipUnit.c",
+      "address": "0x29bd70",
+      "symbol": "_EventMoveShipUnit",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/059_evefunc/_EventSetMeteor.c",
+      "address": "0x29caf0",
+      "symbol": "_EventSetMeteor",
+      "status": "MISMATCH @0x109",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/059_evefunc/g_EventInitCinemaScope.c",
+      "address": "0x29e900",
+      "symbol": "g_EventInitCinemaScope",
+      "status": "MISMATCH @0x62",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/059_evefunc/g_EventSetCinemaScope.c",
+      "address": "0x29eae0",
+      "symbol": "g_EventSetCinemaScope",
+      "status": "MISMATCH @0x5",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/059_evefunc/g_SetEventNameDynamic.c",
+      "address": "0x29ef58",
+      "symbol": "g_SetEventNameDynamic",
+      "status": "MISMATCH @0x44",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/060_briefing/Bri_main.c",
+      "address": "0x2a8070",
+      "symbol": "Bri_main",
+      "status": "MISMATCH @0x10",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/060_briefing/Bri_set.c",
+      "address": "0x2a68b0",
+      "symbol": "Bri_set",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/060_briefing/g_SelLR_init.c",
+      "address": "0x2aa470",
+      "symbol": "g_SelLR_init",
+      "status": "MISMATCH @0x80",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/060_briefing/g_kPutNum.c",
+      "address": "0x29ff48",
+      "symbol": "g_kPutNum",
+      "status": "MISMATCH @0x14c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/060_briefing/set_j_bu.c",
+      "address": "0x2a5af0",
+      "symbol": "set_j_bu",
+      "status": "MISMATCH @0x6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/060_briefing/set_menu_VS.c",
+      "address": "0x2a3870",
+      "symbol": "set_menu_VS",
+      "status": "MISMATCH @0x28",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/061_eveffect/DrawFireRotateOne4.c",
+      "address": "0x2adf60",
+      "symbol": "DrawFireRotateOne4",
+      "status": "MISMATCH @0x10",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/061_eveffect/DrawFogSheet.c",
+      "address": "0x2ac1e8",
+      "symbol": "DrawFogSheet",
+      "status": "MISMATCH @0x24",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/062_evefctt/_SetEffectFirePillarSheet.c",
+      "address": "0x2b0e38",
+      "symbol": "_SetEffectFirePillarSheet",
+      "status": "MISMATCH @0xe0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/062_evefctt/g_SetEffectFixFire.c",
+      "address": "0x2b1548",
+      "symbol": "g_SetEffectFixFire",
+      "status": "MISMATCH @0x30",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/063_evefcty/_InitThunder.c",
+      "address": "0x2b43e8",
+      "symbol": "_InitThunder",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/063_evefcty/_SetAllStgEfctObjPos.c",
+      "address": "0x2b3c80",
+      "symbol": "_SetAllStgEfctObjPos",
+      "status": "MISMATCH @0xc6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/063_evefcty/_SetDispPosAll.c",
+      "address": "0x2b2d00",
+      "symbol": "_SetDispPosAll",
+      "status": "MISMATCH @0x6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/063_evefcty/_SetDispPosAll2.c",
+      "address": "0x2b2fb0",
+      "symbol": "_SetDispPosAll2",
+      "status": "MISMATCH @0x20",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/063_evefcty/g_InitStageEffectWeather.c",
+      "address": "0x2b4f90",
+      "symbol": "g_InitStageEffectWeather",
+      "status": "MISMATCH @0xb0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/064_faceanim/InitFaceAnim.c",
+      "address": "0x2b6028",
+      "symbol": "InitFaceAnim",
+      "status": "MISMATCH @0x5a",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/067_stage_init/load_stage_texture.c",
+      "address": "0x2b6f18",
+      "symbol": "load_stage_texture",
+      "status": "MISMATCH @0x108",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/068_stgclear/get_replaydata.c",
+      "address": "0x2b8c80",
+      "symbol": "get_replaydata",
+      "status": "MISMATCH @0x2c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/068_stgclear/set_complement_pos.c",
+      "address": "0x2b9718",
+      "symbol": "set_complement_pos",
+      "status": "MISMATCH @0x156",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/068_stgclear/set_complement_rot.c",
+      "address": "0x2b9ab0",
+      "symbol": "set_complement_rot",
+      "status": "MISMATCH @0x4e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/068_stgclear/set_leader_index.c",
+      "address": "0x2b83d0",
+      "symbol": "set_leader_index",
+      "status": "MISMATCH @0x17c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/068_stgclear/set_leader_name.c",
+      "address": "0x2b9468",
+      "symbol": "set_leader_name",
+      "status": "MISMATCH @0x35",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/068_stgclear/stgclear0_init.c",
+      "address": "0x2b9cd8",
+      "symbol": "stgclear0_init",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/068_stgclear/stgclear2_set_go_param.c",
+      "address": "0x2bb848",
+      "symbol": "stgclear2_set_go_param",
+      "status": "MISMATCH @0x6e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/068_stgclear/stgclear3_init.c",
+      "address": "0x2bc4a0",
+      "symbol": "stgclear3_init",
+      "status": "MISMATCH @0x20",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/070_killcnt/KCNT_DrawCount.c",
+      "address": "0x2be208",
+      "symbol": "KCNT_DrawCount",
+      "status": "MISMATCH @0x6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/071_gagedisp/GDISP_DrawPlayer.c",
+      "address": "0x2bf7a8",
+      "symbol": "GDISP_DrawPlayer",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/071_gagedisp/GDISP_MoveEnemy.c",
+      "address": "0x2bfef0",
+      "symbol": "GDISP_MoveEnemy",
+      "status": "MISMATCH @0x62",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/072_mainknj/MKNJ_DrawName.c",
+      "address": "0x2c09c8",
+      "symbol": "MKNJ_DrawName",
+      "status": "MISMATCH @0x38",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/072_mainknj/MKNJ_InitTex.c",
+      "address": "0x2c0608",
+      "symbol": "MKNJ_InitTex",
+      "status": "MISMATCH @0xc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/072_mainknj/MKNJ_SetCharaName.c",
+      "address": "0x2c1228",
+      "symbol": "MKNJ_SetCharaName",
+      "status": "MISMATCH @0x14",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/073_itemmess/IMES_DrawInfo.c",
+      "address": "0x2c1608",
+      "symbol": "IMES_DrawInfo",
+      "status": "MISMATCH @0x2b6",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/074_stopmess/SMES_ActInMess.c",
+      "address": "0x2c20e8",
+      "symbol": "SMES_ActInMess",
+      "status": "MISMATCH @0x8e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/074_stopmess/SMES_ActOutMess.c",
+      "address": "0x2c2268",
+      "symbol": "SMES_ActOutMess",
+      "status": "MISMATCH @0x7d",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/074_stopmess/SMES_StartMess.c",
+      "address": "0x2c2558",
+      "symbol": "SMES_StartMess",
+      "status": "MISMATCH @0x8e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/076_demomess/DMES_InitFont.c",
+      "address": "0x2c3848",
+      "symbol": "DMES_InitFont",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/077_stgtitle/STGTL_Main.c",
+      "address": "0x2c4108",
+      "symbol": "STGTL_Main",
+      "status": "MISMATCH @0x50",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/077_stgtitle/STGTL_MoveDraw.c",
+      "address": "0x2c3c50",
+      "symbol": "STGTL_MoveDraw",
+      "status": "MISMATCH @0x46",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c",
+      "address": "0x2c4db0",
+      "symbol": "CRYSTAL_MakeCubePacket",
+      "status": "MISMATCH @0x34",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/079_crystal/CRYSTAL_SetPlatePacket.c",
+      "address": "0x2c5638",
+      "symbol": "CRYSTAL_SetPlatePacket",
+      "status": "MISMATCH @0x16e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/081_title/TITLE_Init.c",
+      "address": "0x2c7300",
+      "symbol": "TITLE_Init",
+      "status": "MISMATCH @0x90",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/095_plane/AddPlanePacket.cpp",
+      "address": "0x2cb2d0",
+      "symbol": "AddPlanePacket__9CEffect3DPUiP15CTextureManager",
+      "status": "MISMATCH @0xc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp",
+      "address": "0x2ce158",
+      "symbol": "AddStripSpr__9CEffect2DPUiUi",
+      "status": "MISMATCH @0x198",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/101_Scene00/OnHandleVSync__Fi.cpp",
+      "address": "0x2cfd18",
+      "symbol": "OnHandleVSync__Fi",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo.cpp",
+      "address": "0x2d4570",
+      "symbol": "Init__8CScene02RC13_SOpeningInfo",
+      "status": "MISMATCH @0x8c4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/112_Scene03/Init.cpp",
+      "address": "0x2d54e8",
+      "symbol": "Init__8CScene03RC13_SOpeningInfo",
+      "status": "MISMATCH @0x25c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/112_Scene03/Update.cpp",
+      "address": "0x2d5888",
+      "symbol": "Update__8CScene03",
+      "status": "MISMATCH @0x30a",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.cpp",
+      "address": "0x2d6368",
+      "symbol": "Init__8CScene04RC13_SOpeningInfo",
+      "status": "MISMATCH @0x68",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.cpp",
+      "address": "0x2db720",
+      "symbol": "Init__8CScene08RC13_SOpeningInfo",
+      "status": "MISMATCH @0xc2",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/125_Scene08/SetupCut6__8CScene08.cpp",
+      "address": "0x2dc5e8",
+      "symbol": "SetupCut6__8CScene08",
+      "status": "MISMATCH @0xb2",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/131_StageRender/InitStage__2SRi7OP_TIME10OP_WEATHERfb.cpp",
+      "address": "0x2dfe80",
+      "symbol": "InitStage__2SRi7OP_TIME10OP_WEATHERfb",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.cpp",
+      "address": "0x2e36b8",
+      "symbol": "SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi",
+      "status": "MISMATCH @0x30",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp",
+      "address": "0x2e4a50",
+      "symbol": "CreateFlagData__10CClothDataiiffib",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/157_HumanObj/Update.cpp",
+      "address": "0x2ecb10",
+      "symbol": "Update__9CHumanObj",
+      "status": "MISMATCH @0x1da",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.cpp",
+      "address": "0x2f01c0",
+      "symbol": "RenderTriangle3__2CSPUiPQ210CModelData9SPrimData",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/166_CoreShader/ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet.cpp",
+      "address": "0x2ef830",
+      "symbol": "ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/177_ModelObj/AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
+      "address": "0x2f4f50",
+      "symbol": "AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+      "status": "MISMATCH @0x7e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/177_ModelObj/AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
+      "address": "0x2f5170",
+      "symbol": "AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+      "status": "MISMATCH @0x85",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/177_ModelObj/AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
+      "address": "0x2f5458",
+      "symbol": "AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager",
+      "status": "MISMATCH @0xa5",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/177_ModelObj/ModifyVertex__10CModelDatabiiRQ210CModelData7SVertex.cpp",
+      "address": "0x2f4090",
+      "symbol": "ModifyVertex__10CModelDatabiiRQ210CModelData7SVertex",
+      "status": "MISMATCH @0x9",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/177_ModelObj/SetUseFog__10CModelDatab.cpp",
+      "address": "0x2f3948",
+      "symbol": "SetUseFog__10CModelDatab",
+      "status": "MISMATCH @0x10",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/182_TextureManager/AddTextureFromDIB.cpp",
+      "address": "0x2f9388",
+      "symbol": "AddTextureFromDIB__15CTextureManagerPCc",
+      "status": "MISMATCH @0x48",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/182_TextureManager/Create.cpp",
+      "address": "0x2f8440",
+      "symbol": "Create__8CTexturePUI80b",
+      "status": "MISMATCH @0x304",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/182_TextureManager/WriteFrameBuffer.cpp",
+      "address": "0x2f8b78",
+      "symbol": "WriteFrameBuffer__8CTexturePUiisss",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/library/256_disp/kpmDispCreate.c",
+      "address": "0x3069c8",
+      "symbol": "kpmDispCreate",
+      "status": "MISMATCH @0x3c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/library/256_disp/kpmDispSetTags.c",
+      "address": "0x306c28",
+      "symbol": "kpmDispSetTags",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/library/369_sifcmd/_sceSifCmdIntrHdlr.c",
+      "address": "0x326e60",
+      "symbol": "_sceSifCmdIntrHdlr",
+      "status": "MISMATCH @0x7e",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    }
+  ],
+  "exact_regressions": [],
+  "invalids": [],
+  "unexpected_matches": [],
+  "scope": "changed committed main wave units only; unchanged units were not rebuilt",
+  "baseline_requirement": "caller asserts baseline passed full verification",
+  "result": "PASS"
+}
