@@ -15,6 +15,7 @@
   "0x25c428"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 316
+ "state": "exact",
+ "score": 0,
+ "note": "Recovered typed kc entries, sprite and animation arrays, and tmpno index array; direct selection sort and compaction reproduce all 748 bytes."
 }
