@@ -16,8 +16,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 196,
+ "score": 178,
  "blocker": "Remaining UV and texture cursor allocation and initial-state store scheduling. Whole code is a valid equal-size mismatch.",
  "note": "Recover the four original UV rows and texture pairs, including the pair used by the stage renderer, and walk the selected texture row inside each frame.",
- "native_packets": "Exact SMES_InitMess initializes the base and paired line and hide records as 176-byte GS tiles and the two font records as 208-byte padded GS sprites. The native layout preserves the original 0x520-byte frame stride and the font pair at 0x220. The initial XY pairs and zero-sized tiles agree with the entrance animation. Pinned score remains 196."
+ "native_packets": "Exact SMES_InitMess initializes the base and paired line and hide records as 176-byte GS tiles and the two font records as 208-byte padded GS sprites. The native layout preserves the original 0x520-byte frame stride and the font pair at 0x220. The initial XY pairs and zero-sized tiles agree with the entrance animation. Pinned score remains 196.",
+ "native_animation": "The original scenario writers and SMES selector establish clear row 1 before player-death row 0, with game-over row 2 as the fallback. The draw and animation code identifies the two-word position and size records and four-word RGBA records. Follow the native per-field initialization sequence before the opening animation. Pinned score 196 to 178. Whole 632/632 B MISMATCH, 41 grounded code relocations, no owned data."
 }

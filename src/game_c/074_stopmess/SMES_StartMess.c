@@ -14,6 +14,9 @@ typedef struct SMesPacket {
     GsprmTilePacket line[2];
 } SMesPacket;
 
+enum { SMES_PLAYER_DEAD, SMES_STAGE_CLEAR, SMES_GAME_OVER };
+enum { GAME_PLAYER_DEAD = 0x20, GAME_SCENARIO_CLEARED = 0x80 };
+
 extern int gGameMode, SMES_Type;
 typedef struct SMesTexUV {
     int u, v;
@@ -23,10 +26,13 @@ extern SMesTexUV SMES_TexUV[4];
 /* The stage texture pair occupies the fourth row. */
 extern u_long64 SMES_Tex0[4][2];
 extern SMesPacket SMMesPkt[2];
-extern int SMES_BaseXY[2], SMES_BaseWH[2], SMES_BaseCol[4];
-extern int SMES_HideXY[2][2], SMES_HideWH[2], SMES_HideCol[4];
-extern int SMES_LineXY[2][2], SMES_LineWH[2], SMES_LineCol[4];
-extern int SMES_FontXY[2], SMES_FontWH[2], SMES_FontCol[4];
+typedef struct { int x, y; } SMesPoint;
+typedef struct { int width, height; } SMesSize;
+typedef struct { int red, green, blue, alpha; } SMesColor;
+
+extern SMesPoint SMES_BaseXY, SMES_HideXY[2], SMES_LineXY[2], SMES_FontXY;
+extern SMesSize SMES_BaseWH, SMES_HideWH, SMES_LineWH, SMES_FontWH;
+extern SMesColor SMES_BaseCol, SMES_HideCol, SMES_LineCol, SMES_FontCol;
 
 static __inline__ void smes_set_uv(SMesFontPacket *p, int uv[2][4])
 {
@@ -42,12 +48,12 @@ void SMES_StartMess(void)
     int type, u, v, i, j;
     SMesFontPacket *sprt;
 
-    if (gGameMode & 0x80)
-        type = 1;
-    else if (gGameMode & 0x20)
-        type = 0;
+    if (gGameMode & GAME_SCENARIO_CLEARED)
+        type = SMES_STAGE_CLEAR;
+    else if (gGameMode & GAME_PLAYER_DEAD)
+        type = SMES_PLAYER_DEAD;
     else
-        type = 2;
+        type = SMES_GAME_OVER;
     u = SMES_TexUV[type].u;
     v = SMES_TexUV[type].v;
     SMES_Type = type;
@@ -65,29 +71,41 @@ void SMES_StartMess(void)
             sprt->gs.env.clamp.data = GSPRM_CLAMP(2, 2, uv[0][0], uv[1][0] - 1, uv[0][1], uv[1][1] - 1);
         }
     }
-    /* Start with zero-width font and line tiles and a zero-height base. */
-    SMES_FontXY[0] = 128;
-    SMES_FontXY[1] = 176;
-    SMES_FontWH[0] = 0;
-    SMES_FontWH[1] = 96;
-    SMES_FontCol[0] = SMES_FontCol[1] = SMES_FontCol[2] = 128;
-    SMES_FontCol[3] = 0;
-    SMES_LineXY[0][0] = SMES_LineXY[1][0] = 320;
-    SMES_LineXY[0][1] = SMES_LineXY[1][1] = 223;
-    SMES_LineWH[0] = 0;
-    SMES_LineWH[1] = 2;
-    SMES_LineCol[0] = SMES_LineCol[1] = SMES_LineCol[2] = 255;
-    SMES_LineCol[3] = 0;
-    SMES_HideXY[0][0] = SMES_HideXY[0][1] = SMES_HideXY[1][0] = 0;
-    SMES_HideXY[1][1] = 288;
-    SMES_HideWH[0] = 0;
-    SMES_HideWH[1] = 160;
-    SMES_HideCol[0] = SMES_HideCol[1] = SMES_HideCol[2] = 255;
-    SMES_HideCol[3] = 0;
-    SMES_BaseXY[0] = 0;
-    SMES_BaseXY[1] = 224;
-    SMES_BaseWH[0] = 640;
-    SMES_BaseWH[1] = 0;
-    SMES_BaseCol[0] = SMES_BaseCol[1] = SMES_BaseCol[2] = 0;
-    SMES_BaseCol[3] = 64;
+    /* Initialize the paired sprites and tiles before the opening animation. */
+    SMES_FontCol.blue = 128;
+    SMES_LineXY[1].y = 223;
+    SMES_HideCol.blue = 255;
+    SMES_FontCol.red = 128;
+    SMES_LineXY[0].x = 320;
+    SMES_FontXY.y = 176;
+    SMES_FontWH.height = 96;
+    SMES_LineXY[1].x = 320;
+    SMES_LineCol.red = 255;
+    SMES_LineWH.height = 2;
+    SMES_LineCol.blue = 255;
+    SMES_HideWH.height = 160;
+    SMES_HideXY[1].y = 288;
+    SMES_HideXY[0].x = 0;
+    SMES_HideXY[0].y = 0;
+    SMES_HideCol.red = 255;
+    SMES_BaseXY.y = 224;
+    SMES_BaseCol.red = 0;
+    SMES_FontXY.x = 128;
+    SMES_FontWH.width = 0;
+    SMES_FontCol.alpha = 0;
+    SMES_FontCol.green = 128;
+    SMES_LineWH.width = 0;
+    SMES_LineXY[0].y = 223;
+    SMES_LineCol.alpha = 0;
+    SMES_LineCol.green = 255;
+    SMES_HideWH.width = 0;
+    SMES_HideCol.alpha = 0;
+    SMES_HideXY[1].x = 0;
+    SMES_HideCol.green = 255;
+    SMES_BaseWH.height = 0;
+    SMES_BaseCol.green = 0;
+    SMES_BaseCol.blue = 0;
+    SMES_BaseCol.alpha = 64;
+    SMES_BaseWH.width = 640;
+    SMES_BaseXY.x = 0;
 }
