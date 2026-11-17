@@ -10,30 +10,33 @@ static __inline__ void color_sheet(SplashSheet *sheet, unsigned int color)
 {
     int i;
     for (i = 1; i >= 0; i--) {
-        FireStrip *strip = &sheet->strip[i];
+        SheetVertices *vertices = &SHEET_PACKET(sheet, i)->v;
         int j;
         for (j = 3; j >= 0; j--)
-            strip->vertex[j].rgba = color;
+            vertices->vertex[j].rgba = color;
     }
 }
 
 void ExecEvFireSmokeShipOne(SplashSheet *sheet)
 {
-    unsigned int life = sheet->life;
+    unsigned int age = sheet->life;
+    unsigned int tint;
 
-    if (life > 120 || !g_bEventNow) {
+    if (age > 120 || !g_bEventNow) {
         UnlinkList(sheet);
         return;
     }
-    sheet->life = life + 1;
+    sheet->life = age + 1;
     sheet->tick++;
     if (sheet->tick >= sheet->delay) {
         unsigned int frame;
-        if (sheet->alpha < 3) {
+        unsigned int alpha = sheet->alpha;
+
+        if (alpha < 3) {
             UnlinkList(sheet);
             return;
         }
-        sheet->alpha -= sheet->fade_count;
+        sheet->alpha = alpha - sheet->fade_count;
         frame = sheet->frame + 1;
         if (frame >= sheet->end)
             frame = sheet->start;
@@ -41,8 +44,10 @@ void ExecEvFireSmokeShipOne(SplashSheet *sheet)
         Setsheet_objST(sheet);
         sheet->tick = 0;
     }
-    if (sheet->unused200 < 253) {
-        unsigned short shade = sheet->unused200 + 1;
+    /* The smoke constructor uses this field for both green and blue. */
+    tint = sheet->unused200;
+    if (tint < 253) {
+        unsigned short shade = tint + 1;
         unsigned int color = pack_color(255, shade, shade, sheet->alpha);
         sheet->unused200 = shade;
         color_sheet(sheet, color);

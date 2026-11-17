@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 5,
  "blocker": "register choice: alpha<<24 in a1 vs a0 inside pack_color; operand orders/locals tried",
- "note": "wave5/g7b: pack_color operand orders, param types and alpha locals tried: alpha<<24 must land in a1 (b<<16|r in a0) | wave6/NM2: at .cse the inlined pack_color is already (g<<8|b<<16)|(a<<24|255) (the 255 pairs with alpha); 16 operand orders/macro forms 5..83"
+ "note": "wave5/g7b: pack_color operand orders, param types and alpha locals tried: alpha<<24 must land in a1 (b<<16|r in a0) | wave6/NM2: at .cse the inlined pack_color is already (g<<8|b<<16)|(a<<24|255) (the 255 pairs with alpha); 16 operand orders/macro forms 5..83. The original smoke constructor identifies the green and blue tint state and the alpha decay step. The matched sheet layout identifies the two native vertex packets. Generated function bytes are unchanged."
 }
