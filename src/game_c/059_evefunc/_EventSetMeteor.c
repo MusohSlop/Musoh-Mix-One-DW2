@@ -1,19 +1,26 @@
 #include "ee_macros.h"
 #include "059_evefunc.h"
 
-void _EventSetMeteor(short *pos, float *offset)
+enum {
+    GS_TEXA = 0x3b,
+    GS_TEST_1 = 0x48,
+    GS_ALPHA_2 = 0x43
+};
+
+void _EventSetMeteor(short endpoints[6], float translation[4])
 {
     MeteorData *p;
     int i;
 
     _sMotEveData.meteor_active = 1;
-    _sMeteorMger.start[0] = pos[0] + offset[0];
-    _sMeteorMger.start[1] = -(float)pos[1] + offset[1];
-    _sMeteorMger.start[2] = -(float)pos[2] + offset[2];
+    /* The command holds two signed XYZ triples relative to the event origin. */
+    _sMeteorMger.start[0] = endpoints[0] + translation[0];
+    _sMeteorMger.start[1] = -(float)endpoints[1] + translation[1];
+    _sMeteorMger.start[2] = -(float)endpoints[2] + translation[2];
     _sMeteorMger.start[3] = 1.0f;
-    _sMeteorMger.end[0] = pos[3] + offset[0];
-    _sMeteorMger.end[1] = -(float)pos[4] + offset[1];
-    _sMeteorMger.end[2] = -(float)pos[5] + offset[2];
+    _sMeteorMger.end[0] = endpoints[3] + translation[0];
+    _sMeteorMger.end[1] = -(float)endpoints[4] + translation[1];
+    _sMeteorMger.end[2] = -(float)endpoints[5] + translation[2];
     _sMeteorMger.end[3] = 1.0f;
     ee_vsub_xyzw(_sMeteorMger.dir, _sMeteorMger.end, _sMeteorMger.start);
     sceVu0Normalize(_sMeteorMger.dir, _sMeteorMger.dir);
@@ -31,11 +38,11 @@ void _EventSetMeteor(short *pos, float *offset)
         p->giftag.nreg = 1;
         p->giftag.reg0 = 14;
         p->ad[0] = 0x8000008000ULL;
-        p->ad[1] = 59;
+        p->ad[1] = GS_TEXA;
         p->ad[2] = 0x3000f;
-        p->ad[3] = 72;
+        p->ad[3] = GS_TEST_1;
         p->ad[4] = 0x4000000068ULL;
-        p->ad[5] = 67;
+        p->ad[5] = GS_ALPHA_2;
         p->dma[0] = 0;
         p->dma[1] = 0;
         init_gourtex_tag(&p->tile, STAR01_TEX, 1);

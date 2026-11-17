@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 123,
  "wave091_c": "Latest four C attempts: baseline135, typed packet setup helper135, GIF fields before DMA fields238, no-gcse135. Earlier pointer-loop form also unchanged; conservatively seven wave attempts total. Retained135.",
- "projection_packet": "Recover the native GIF EOP and NLOOP bitfield initialization together. Whole MISMATCH 640/644 bytes, 10 relocations and no owned sections. The original independent GIF clear and tile loop cursors still differ."
+ "projection_packet": "Recover the native GIF EOP and NLOOP bitfield initialization together. Whole MISMATCH 640/644 bytes, 10 relocations and no owned sections. The original independent GIF clear and tile loop cursors still differ. The original caller provides two signed script coordinate triples and the aligned event translation vector. Named the TEXA, TEST_1 and ALPHA_2 A+D addresses using the original packet and matched texture setup. Generated function bytes are unchanged."
 }
