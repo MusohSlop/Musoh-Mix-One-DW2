@@ -90,7 +90,7 @@ extern unsigned char *pCobjHeap, *pCobjHeapHead;
 extern void *sec_read(int, int);
 extern void *malloc(unsigned int);
 extern void free(void *);
-extern Cobject *NewCobject(int);
+extern Cobject *NewCobject(void);
 extern void FreeAllCobject(void);
 extern void *SetCobjPoly(Cobject *, void *);
 extern void SetCobj2Others(Cobject *);

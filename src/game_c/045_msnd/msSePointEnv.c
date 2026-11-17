@@ -1,7 +1,7 @@
 #include "ee_macros.h"
 extern int g_fSeEnable;
 extern unsigned int uSndBatchCnt,uSndBatchBuf[];
-extern void kesSndProcessBatch(int,unsigned int,void *);
+extern int kesSndProcessBatch(int,unsigned int,unsigned int *);
 static __inline__ void QueueSound(unsigned int word) {
  if(uSndBatchCnt>=127)kesSndProcessBatch(1,uSndBatchCnt,uSndBatchBuf);
  uSndBatchBuf[uSndBatchCnt++]=word;
