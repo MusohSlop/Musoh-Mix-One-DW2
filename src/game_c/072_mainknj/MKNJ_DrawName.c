@@ -174,14 +174,14 @@ void MKNJ_DrawName(void)
             continue;
         pos[0] = trans[0];
         pos[1] = trans[1] - 40.0f;
-        pos[3] = 1.0f;
         pos[2] = trans[2];
+        pos[3] = 1.0f;
         sceVu0TransMatrix(lm, rotm, pos);
         sceVu0MulMatrix(screen, GsWSMATRIX, lm);
         if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, pos, 1))
             continue;
         sceVu0ApplyMatrix(v, screen, MKNJ_NamePoint);
-        q = ee_div_s(1.0f, v[3]);
+        q = 1.0f / v[3];
         sceVu0ScaleVector(v, v, q);
         v[3] = Fog_inf.base + Fog_inf.scale * q;
         if (v[3] > 255.0f)
