@@ -14,7 +14,7 @@ extern int msSeIdTable[3];
 static __inline__ void StopEnv(int index,unsigned char id) {
  if(id<32) {
   if((msSeIdTable[index]>>id)&1) {
-   msSeIdTable[index]&=~(1<<id);
+   msSeIdTable[index]&=~(1U<<id);
    StopId(5,index*32+id);
   }
  }
