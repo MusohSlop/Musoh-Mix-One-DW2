@@ -23,3 +23,5 @@ init_motion_table105→13 retained: exact initialization prefix and corrected re
 change_motion_type29→6: same remap pattern plus key initialization outside the condition removes the branch/alignment gap; frames-first source ordering restores registers. Three tail scheduling differences remain, fresh check MISMATCH376/376 B. Eight trials done.
 
 No retained source changes after further grounded trials: InitFeedBack278 (8 trials; explicit iterator scratch173 still far), load_start_player_data295 (4 trials, candidates348–369), init_pad20 (3 trials, no unproven volatile). Sidecars record limits and results.
+
+init_texture_buffer273 unchanged after eight trials (height aliases, counter scopes/order, dimensions, optimizer switches). check_chara_coregion117→66 retained: delayed base initialization and clearer work/own motion pointer lifetimes; target1304/candidate1300 B, fresh check MISMATCH with owned .lit4 MATCH. Eight trials; remaining branches/registers and angle-wrap copy.
