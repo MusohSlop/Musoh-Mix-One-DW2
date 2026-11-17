@@ -1,9 +1,10 @@
 /* Scene08.cpp: CScene08::Init. Actor/weapon layouts from include/125_Scene08.h. */
+#pragma interface
 #include "125_Scene08.h"
 
 struct Scene08Info { int leader[3], stage, time, weather; };
-struct OpeningInfo08 { char pad0[0x88]; Scene08Info scene; char pad1[0xd0 - 0x88 - sizeof(Scene08Info)]; int skip; };
-struct Scene08 { int unknown; Human251 *actors[3]; Human251 *others[12]; int frames[7]; };
+struct _SOpeningInfo { char pad0[0x88]; Scene08Info scene; char pad1[0xd0 - 0x88 - sizeof(Scene08Info)]; int skip; };
+class CScene08 { public: int unknown; Human251 *actors[3]; Human251 *others[12]; int frames[7]; void Init(const _SOpeningInfo&); };
 struct CVector { typedef float Row[4]; Row v; CVector(float x, float y, float z, float w = 1) { v[0] = x; v[1] = y; v[2] = z; v[3] = w; } operator Row &() { return v; } };
 class CEffect3D; class CLightManager; class CCamera; class CLocus;
 
@@ -19,7 +20,7 @@ extern "C" int rand(void);
 extern "C" int CreateLocus__6CLocusiiP13CBaseModelObjii(CLocus *, int, int, Actor251 *, int, int);
 extern "C" void CreateSun__9CEffect3DPf(CEffect3D *, float *);
 extern "C" void InitStage__2SRi7OP_TIME10OP_WEATHERfb(int, int, int, float, bool);
-extern "C" void SetParallelLight__13CSceneManager(Scene08 *);
+extern "C" void SetParallelLight__13CSceneManager(CScene08 *);
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager *, CCamera *, int, int, int);
 extern "C" void Trace__FPCce(const char *, ...);
 
@@ -54,6 +55,11 @@ static __inline__ void Attach08b(Human251 *owner, ModelData251 *model, MotionDat
         w->Visible(false);
     }
 }
+static __inline__ void AttachPair08(Human251 *a,ModelData251 *model,MotionData251 *right,MotionData251 *left) {
+ int bone=25,bone2=16;bool small=a->model->data->bones<33;if(small)bone=18;if(!small)bone2=23;
+ Attach08(a,model,right,bone);Attach08b(a,model,left,bone2);
+}
+static __inline__ void Hide08(Human251 *a) { Actor251 *w=&a->weapon[1];w->SetActive(false);w->Visible(false); }
 static __inline__ int Bone08(Human251 *a)
 {
     int bone = 25;
@@ -62,8 +68,9 @@ static __inline__ int Bone08(Human251 *a)
     return bone;
 }
 
-extern "C" void Init__8CScene08RC13_SOpeningInfo(Scene08 *s, const OpeningInfo08 &opening)
+void CScene08::Init(const _SOpeningInfo &opening)
 {
+    CScene08 *s = this;
     const Scene08Info &info = opening.scene;
     Human251 **others = s->others;
     int i;
@@ -86,26 +93,16 @@ extern "C" void Init__8CScene08RC13_SOpeningInfo(Scene08 *s, const OpeningInfo08
     {
         Human251 *a = s->actors[0];
         Attach08(a, _13CSceneManager$m_modelArray[weapon[0]], _13CSceneManager$m_motionArray[195], Bone08(a));
-        a->weapon[1].Show(false);
+        Hide08(a);
     }
     SetMotion__13CBaseModelObjP11CMotionData(s->actors[1], _13CSceneManager$m_motionArray[200]);
     {
         Human251 *a = s->actors[1];
         Attach08(a, _13CSceneManager$m_modelArray[weapon[1]], _13CSceneManager$m_motionArray[179], Bone08(a));
-        a->weapon[1].Show(false);
+        Hide08(a);
     }
     SetMotion__13CBaseModelObjP11CMotionData(s->actors[2], _13CSceneManager$m_motionArray[208]);
-    {
-        Human251 *a = s->actors[2];
-        MotionData251 *motion = _13CSceneManager$m_motionArray[180];
-        ModelData251 *model = _13CSceneManager$m_modelArray[weapon[2]];
-        int bone = 25, bone2 = 16;
-        bool small = a->model->data->bones < 33;
-        if (small) bone = 18;
-        if (!small) bone2 = 23;
-        Attach08(a, model, _13CSceneManager$m_motionArray[181], bone);
-        Attach08b(a, model, motion, bone2);
-    }
+    AttachPair08(s->actors[2], _13CSceneManager$m_modelArray[weapon[2]], _13CSceneManager$m_motionArray[181], _13CSceneManager$m_motionArray[180]);
     for (i = 0; i < 3; i++) {
         Actor251 *w0 = &s->actors[i]->weapon[0];
         CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2, weapon[i], w0->visible ? w0 : 0, 0, 1);
@@ -119,37 +116,42 @@ extern "C" void Init__8CScene08RC13_SOpeningInfo(Scene08 *s, const OpeningInfo08
         others[i]->Enable(true);
         SetMotion__13CBaseModelObjP11CMotionData(others[i], _13CSceneManager$m_motionArray[183 + i]);
         if (i != 3 && i != 7 && i != 11) {
-            Attach08(others[i], _13CSceneManager$m_modelArray[45], _13CSceneManager$m_motionArray[179], Bone08(others[i]));
-            others[i]->weapon[1].Show(false);
+            Human251 *a = others[i];
+            Attach08(a, _13CSceneManager$m_modelArray[45], _13CSceneManager$m_motionArray[179], Bone08(a));
+            Hide08(a);
         }
         others[i]->motion.current = _13CSceneManager$m_nCurrentTick;
     }
     {
         Human251 *o = s->others[3];
-        Attach08(o, _13CSceneManager$m_modelArray[43], _13CSceneManager$m_motionArray[196], Bone08(o));
-        o->weapon[1].Show(false);
+        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = _13CSceneManager$m_motionArray[196]; int bone = Bone08(o);
+        Attach08(o, model, motion, bone);
+        Hide08(o);
     }
     {
         Human251 *o = s->others[7];
-        Attach08(o, _13CSceneManager$m_modelArray[43], _13CSceneManager$m_motionArray[197], Bone08(o));
-        o->weapon[1].Show(false);
+        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = _13CSceneManager$m_motionArray[197]; int bone = Bone08(o);
+        Attach08(o, model, motion, bone);
+        Hide08(o);
     }
     {
         Human251 *o = s->others[11];
-        Attach08(o, _13CSceneManager$m_modelArray[43], _13CSceneManager$m_motionArray[198], Bone08(o));
-        o->weapon[1].Show(false);
+        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = _13CSceneManager$m_motionArray[198]; int bone = Bone08(o);
+        Attach08(o, model, motion, bone);
+        Hide08(o);
     }
 
     SetParallelLight__13CSceneManager(s);
     SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,
         _13CSceneManager$m_pCamera, info.time, info.weather, 8);
-    s->frames[1] = _13CSceneManager$m_motionArray[199]->data->frames;
-    s->frames[2] = _13CSceneManager$m_motionArray[207]->data->frames;
-    s->frames[3] = _13CSceneManager$m_motionArray[215]->data->frames;
-    s->frames[4] = _13CSceneManager$m_motionArray[217]->data->frames;
-    s->frames[5] = _13CSceneManager$m_motionArray[219]->data->frames;
+    MotionData251 *m1 = _13CSceneManager$m_motionArray[199], *m2 = _13CSceneManager$m_motionArray[207], *m3 = _13CSceneManager$m_motionArray[215], *m4 = _13CSceneManager$m_motionArray[217], *m5 = _13CSceneManager$m_motionArray[219], *m6 = _13CSceneManager$m_motionArray[222];
+    s->frames[1] = m1->data->frames;
+    s->frames[2] = m2->data->frames;
+    s->frames[3] = m3->data->frames;
+    s->frames[4] = m4->data->frames;
+    s->frames[5] = m5->data->frames;
     s->frames[0] = 0;
-    s->frames[6] = _13CSceneManager$m_motionArray[222]->data->frames;
+    s->frames[6] = m6->data->frames;
 
     float angle = g_fPI * 0.5f;
     if (!opening.skip) {

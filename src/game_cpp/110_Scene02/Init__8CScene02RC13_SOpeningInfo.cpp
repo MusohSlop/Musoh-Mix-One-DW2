@@ -1,3 +1,5 @@
+/* Native CScene02::Init; attachments retain both weapon models across calls. */
+#pragma interface
 struct ModelHeader251{char pad0[16];int bones;};
 struct MotionHeader251{char pad0[28];int frames;};
 struct ModelData251{ModelHeader251*data;};
@@ -5,9 +7,9 @@ struct MotionData251{MotionHeader251*data;};
 struct Motion251{MotionData251*data;int first,end,current;void Assign(MotionData251*m){data=m;if(m){int last=m->data->frames-1;current=0;first=0;end=last;}}};
 struct Actor251;
 struct BaseObj251{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];virtual~BaseObj251();void Visible(bool b){visible=b;}};
-struct Actor251:BaseObj251{char pad2[128];Actor251*parent;int bone;Motion251 motion;char pad3[28];ModelData251*model;int pad4;bool active;char pad5[32];void Attach(Actor251*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData251*p){model=p;}void Show(bool b){visible=b;active=b;}void Enable(bool b){SetActive(b);draw=b;}};
+struct Actor251:BaseObj251{char pad2[128];Actor251*parent;int bone;Motion251 motion;char pad3[28];ModelData251*model;int pad4;bool active;char pad5[32];void Attach(Actor251*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData251*p){model=p;}void Show(bool b){SetActive(b);Visible(b);}void Enable(bool b){SetActive(b);draw=b;}};
 struct Cloth251{char pad[0x80b0];bool reset;};
-struct Human251:Actor251{Motion251 secondary;Actor251 weapon[2];int pad6;Cloth251*cloth[4];int count;void ResetCloth(){int n=count;if(n>0){Cloth251**p=cloth;do{(*p++)->reset=true;}while(--n);}}};
+struct Human251:Actor251{Motion251 secondary;Actor251 weapon[2];int pad6;Cloth251*cloth[4];int count;void ResetCloth(){int n=count;for(int i=0;i<n;i++)cloth[i]->reset=1;}};
 extern MotionData251 *_13CSceneManager$m_motionArray[515];
 extern ModelData251 *_13CSceneManager$m_modelArray[515];
 extern char _10CBaseScene$m_clothArray[16396];
@@ -21,12 +23,16 @@ static __inline__ void Attach389(Human251*owner,ModelData251*model,MotionData251
  if(model){Actor251*w=&owner->weapon[1];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
  else{Actor251*w=&owner->weapon[1];w->SetActive(false);w->Visible(false);}
 }
+static __inline__ void AttachPair(Human251*a,ModelData251*mr,ModelData251*ml,MotionData251*wr,MotionData251*wl){
+ int bone=25,bone2=16;bool small=a->model->data->bones<33;if(small)bone=18;if(!small)bone2=23;
+ Attach251(a,mr,wr,bone);Attach389(a,ml,wl,bone2);
+}
 struct CVector{typedef float Row[4];Row v;CVector(float x,float y,float z,float w=1){v[0]=x;v[1]=y;v[2]=z;v[3]=w;}operator Row&(){return v;}};
-struct CMatrix{float m[4][4];};
-struct Pot{char pad[12];float pos[3];};
+struct CMatrix{float m[4][4];void Unit();void RotateX(float);void RotateY(float);};
+struct PotPosition { float x,y,z; };struct Pot{char pad[12];PotPosition pos;};
 struct Scene02Info{int leader[2],stage,time,weather;};
-struct Info02{char pad[16];Scene02Info scene02;char pad2[0xd0-16-sizeof(Scene02Info)];int skip;};
-struct Scene02{int unknown;Human251*actors[2];};
+struct _SOpeningInfo{char pad[16];Scene02Info scene02;char pad2[0xd0-16-sizeof(Scene02Info)];int skip;};
+class CScene02 { public: int unknown;Human251*actors[2];void Init(const _SOpeningInfo&); };
 extern Human251 *_10CBaseScene$m_leaderArray[4099];
 extern int _13CSceneManager$m_nCurrentTick,_nHitCnt,_nPairPatern;
 extern float g_fPI;
@@ -43,11 +49,12 @@ extern "C" void SetSparkType__9CEffect3DUc(CEffect3D*,unsigned char),CreateSun__
 extern "C" void SetFrameBuffEffectInfo__9CEffect2DUcUci(CEffect2D*,unsigned char,unsigned char,int),InitStage__2SRi7OP_TIME10OP_WEATHERfb(int,int,int,float,bool);
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
 extern "C" int GetPotNum__2SRv(void);extern "C" Pot*GetPotPosition__2SRv(void);extern "C" float GetPotRotate__2SRv(void);
-extern "C" void Unit__7CMatrix(CMatrix*),RotateX__7CMatrixf(CMatrix*,float),RotateY__7CMatrixf(CMatrix*,float),sceVu0ApplyMatrix(float*,CMatrix*,float*);
+extern "C" void sceVu0ApplyMatrix(float*,CMatrix*,float*);
 extern "C" void *memset(void*,int,unsigned int);
 static __inline__ int Bone(Human251*a){int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;return bone;}
 static __inline__ int Locus(int n,int w,Actor251*a){if(CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,n,w,a->visible?a:0,0,1))n++;return n;}
-extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening){
+void CScene02::Init(const _SOpeningInfo&opening){
+ CScene02*s=this;
  const Scene02Info&info=opening.scene02;
  int locus,w,opp,type,pat;Human251*a;
  _13CSceneManager$m_nCurrentTick=0;
@@ -70,10 +77,7 @@ extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening)
   a->weapon[1].Show(false);pat=2;break;
  case 3:{
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],_13CSceneManager$m_motionArray[28]);
-  a=s->actors[0];MotionData251*motion=_13CSceneManager$m_motionArray[29];
-  int bone=25,bone2=16;bool small=a->model->data->bones<33;if(small)bone=18;if(!small)bone2=23;
-  Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[30],bone);
-  Attach389(a,_13CSceneManager$m_modelArray[opp],motion,bone2);
+  a=s->actors[0];AttachPair(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_modelArray[opp],_13CSceneManager$m_motionArray[30],_13CSceneManager$m_motionArray[29]);
   pat=3;break;}
  default:pat=0;break;
  }
@@ -95,10 +99,7 @@ extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening)
   break;
  case 3:{
   SetMotion__13CBaseModelObjP11CMotionData(s->actors[1],_13CSceneManager$m_motionArray[31]);
-  a=s->actors[1];MotionData251*motion=_13CSceneManager$m_motionArray[32];
-  int bone=25,bone2=16;bool small=a->model->data->bones<33;if(small)bone=18;if(!small)bone2=23;
-  Attach251(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_motionArray[33],bone);
-  Attach389(a,_13CSceneManager$m_modelArray[opp],motion,bone2);
+  a=s->actors[1];AttachPair(a,_13CSceneManager$m_modelArray[w],_13CSceneManager$m_modelArray[opp],_13CSceneManager$m_motionArray[33],_13CSceneManager$m_motionArray[32]);
   switch(pat){case 0:_nPairPatern=5;break;case 2:_nPairPatern=2;break;case 3:_nPairPatern=8;break;}
   break;}
  default:_nPairPatern=0;break;
@@ -117,14 +118,14 @@ extern "C" void Init__8CScene02RC13_SOpeningInfo(Scene02*s,const Info02&opening)
   int n=GetPotNum__2SRv();
   if(n){
    Pot*p=GetPotPosition__2SRv();CMatrix m;
-   Unit__7CMatrix(&m);RotateX__7CMatrixf(&m,g_fPI);RotateY__7CMatrixf(&m,GetPotRotate__2SRv());
-   for(int i=0;i<n;i++,p++){
-    float v[4] __attribute__((aligned(16)));memset(v,0,16);
-    v[3]=1.0f;v[0]=p->pos[0];v[1]=p->pos[1];v[2]=p->pos[2];
+   m.Unit();m.RotateX(g_fPI);m.RotateY(GetPotRotate__2SRv());
+   for(int i=0;i<n;p++,i++){
+    float v[4] __attribute__((aligned(16)));PotPosition*pos=&p->pos;memset(v,0,16);
+    v[3]=1.0f;v[0]=pos->x;v[1]=pos->y;v[2]=pos->z;
     sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;
     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);
    }
   }
  }
- Trace__FPCce("(Scene02::Init) ... OK\n");
+ Trace__FPCce("(CScene02::Init) ... OK\n");
 }

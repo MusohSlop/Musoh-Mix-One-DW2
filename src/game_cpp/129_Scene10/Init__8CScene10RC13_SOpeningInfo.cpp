@@ -1,6 +1,4 @@
-/* CScene10::Init(const _SOpeningInfo &) -- three-leader opening scene.
-   wave6/big5: C++ structure recovery after the CScene02::Init draft (110_Scene02) layout. */
-#include "ee_macros.h"
+/* CScene10::Init(const _SOpeningInfo &) -- native three-leader opening scene. */
 struct ModelHeader10{char pad0[16];int bones;};
 struct MotionHeader10{char pad0[28];int frames;};
 struct ModelData10{ModelHeader10*data;};
@@ -45,8 +43,8 @@ static __inline__ void Dual(Human10*a,ModelData10*mr,ModelData10*ml,MotionData10
 struct CMatrix{float m[4][4];};
 struct Pot{char pad[12];float pos[3];};
 struct Scene10Info{int leader[3],stage,time,weather;};
-struct Info10{char pad[184];Scene10Info scene10;char pad2[208-184-sizeof(Scene10Info)];int skip;};
-struct Scene10{int unknown;Human10*actors[3];int step;int frames[3];};
+struct _SOpeningInfo{char pad[184];Scene10Info scene10;char pad2[208-184-sizeof(Scene10Info)];int skip;};
+class CScene10 { public: int unknown;Human10*actors[3];int step;int frames[3];void Init(const _SOpeningInfo&); };
 extern Human10 *_10CBaseScene$m_leaderArray[4099];
 extern int _13CSceneManager$m_nCurrentTick,_nScaleNum;
 extern float g_fPI;
@@ -59,7 +57,7 @@ extern "C" int GetWeaponID__Fii(int,int),GetOppositeWeapon__Fi(int),GetWeaponTyp
 extern "C" int CreateLocus__6CLocusiiP13CBaseModelObjii(CLocus*,int,int,Actor10*,int,int);
 extern "C" void SetIndelible__9CEffect3DPfi(CEffect3D*,float*,int),InitStage__2SRi7OP_TIME10OP_WEATHERfb(int,int,int,float,bool);
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
-extern "C" void SetParallelLight__13CSceneManager(Scene10*);
+extern "C" void SetParallelLight__13CSceneManager(CScene10*);
 extern "C" int GetPotNum__2SRv(void);extern "C" Pot*GetPotPosition__2SRv(void);extern "C" float GetPotRotate__2SRv(void);
 extern "C" void Unit__7CMatrix(CMatrix*),RotateX__7CMatrixf(CMatrix*,float),RotateY__7CMatrixf(CMatrix*,float),sceVu0ApplyMatrix(float*,CMatrix*,float*);
 extern "C" void *memset(void*,int,unsigned int);
@@ -73,7 +71,8 @@ extern "C" void *memset(void*,int,unsigned int);
  SetMotion__13CBaseModelObjP11CMotionData(s->actors[i],MOT(am)); \
  Dual(s->actors[i],MDL(w[i]),MDL(opp),MOT(wr),MOT(wl));
 
-extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening){
+void CScene10::Init(const _SOpeningInfo&opening){
+ CScene10*s=this;
  const Scene10Info&info=opening.scene10;
  int w[3];int i,opp;
  _13CSceneManager$m_nCurrentTick=0;
@@ -137,7 +136,7 @@ extern "C" void Init__8CScene10RC13_SOpeningInfo(Scene10*s,const Info10&opening)
  s->actors[2]->SetDraw(true);
  SetParallelLight__13CSceneManager(s);
  SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,10);
- {float rot=0;if(!opening.skip){int r=rand()%9;rot=-g_fPI+(float)r*ee_div_s(g_fPI,9.0f);}
+ {float rot=0;if(!opening.skip){int r=rand()%9;rot=-g_fPI+(float)r*(g_fPI/9.0f);}
  InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage,info.time,info.weather,rot,false);}
  if((unsigned)(info.time-2)<2){
   int n=GetPotNum__2SRv();
