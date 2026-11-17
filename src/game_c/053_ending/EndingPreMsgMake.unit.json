@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 45,
- "note": "wave5/g5: second append_message instance swaps dest/source registers (first instance matches); msg/text locals 67."
+ "note": "wave5/g5: second append_message instance swaps dest/source registers (first instance matches); msg/text locals 67.",
+ "character_table_layout": "Use the original 28-entry text pointer tables and const string input as required by append_message. Whole MISMATCH 808/808 bytes, score 45, all relocated instructions and owned data unchanged."
 }

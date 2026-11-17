@@ -1,7 +1,7 @@
 #include "053_ending.h"
 
-extern char *e_jinbutsu_msg[];
-extern char *e_jinbutsu2_msg[];
+extern const char *e_jinbutsu_msg[28];
+extern const char *e_jinbutsu2_msg[28];
 extern void EndingPreMsgMake_Gi(void);
 extern void EndingPreMsgMake_Go(void);
 extern void EndingPreMsgMake_Shoku(void);
