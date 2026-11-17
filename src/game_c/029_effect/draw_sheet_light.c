@@ -2,23 +2,55 @@
 #include "029_effect.h"
 extern int gGameMode;
 extern sceVu0FMATRIX ViewRotMatForEffLight;
+static __inline__ float project_fog_vertex(int *iv, sceVu0FMATRIX world, float *position)
+{
+    sceVu0FVECTOR v;
+    float q;
+    sceVu0ApplyMatrix(v, world, position);
+    q = 1.0f / v[3];
+    sceVu0ScaleVector(v, v, q);
+    v[3] = Fog_inf.a + Fog_inf.b * q;
+    if (v[3] > 255.0f) v[3] = 255.0f;
+    else if (v[3] < 0.0f) v[3] = 0.0f;
+    v[2] *= 0.0625f;
+    v[3] *= 0.0625f;
+    sceVu0FTOI4Vector(iv, v);
+    return q;
+}
+static __inline__ void vertex_alpha(SheetVertexList *p, int n, u32 alpha)
+{
+    p->vertex[n].color = (p->vertex[n].color & 0xffffff) | (alpha << 24);
+    p->vertex[n].q = 1.0f;
+}
+static __inline__ void vertex_xyzf(SheetVertexList *p, int n, u16 x, u16 y, u32 z, u32 fog)
+{
+    p->vertex[n].x = x;
+    p->vertex[n].y = y;
+    p->vertex[n].z = (z & 0xffffff) | (fog << 24);
+}
+static __inline__ void vertex_stq(Sheet *sheet, SheetVertexList *p, int n, float q)
+{
+    p->vertex[n].s = sheet->uv[n * 2] * q;
+    p->vertex[n].t = sheet->uv[n * 2 + 1] * q;
+    p->vertex[n].q = q;
+}
+
 void draw_sheet_light(Sheet *sheet, int index)
 {
     sceVu0FMATRIX world;
     int iv0[4] __attribute__((aligned(16)));
     int iv1[4] __attribute__((aligned(16)));
-    sceVu0FVECTOR v;
     static sceVu0FVECTOR minv = { 1728.0f, 1936.0f, 0.0f, 64.0f };
     static sceVu0FVECTOR maxv = { 2368.0f, 2160.0f, 0.0f, 12000.0f };
-    sceVif1Packet *pk;
     SheetPacket *packet;
+    sceVif1Packet *pk;
     SheetVertexList *body;
-    float q, f;
+    float q;
     u32 alpha;
 
+    pk = &gVif1Packet[index];
     packet = &sheet->packet[index];
     body = &packet->body;
-    pk = &gVif1Packet[index];
     if (gGameMode & 2) return;
     sceVu0TransMatrix(world, ViewRotMatForEffLight, sheet->position.v);
     sceVu0ScaleVector(world[0], ViewRotMatForEffLight[0], sheet->scale[0]);
@@ -26,59 +58,21 @@ void draw_sheet_light(Sheet *sheet, int index)
     sceVu0ScaleVector(world[2], ViewRotMatForEffLight[2], sheet->scale[2]);
     sceVu0MulMatrix(world, GsWSMATRIX, world);
     if (sceVu0ClipAll(minv, maxv, GsWSMATRIX, sheet->position.v, 1)) return;
-    sceVu0ApplyMatrix(v, world, sheet->corner[0]);
-    q = ee_div_s(1.0f, v[3]);
-    sceVu0ScaleVector(v, v, q);
-    f = Fog_inf.a + Fog_inf.b * q;
-    v[3] = f;
-    if (f > 255.0f) v[3] = 255.0f;
-    else if (f < 0.0f) v[3] = 0.0f;
-    v[3] *= 0.0625f;
-    v[2] *= 0.0625f;
-    sceVu0FTOI4Vector(iv0, v);
-    sceVu0ApplyMatrix(v, world, sheet->corner[3]);
-    q = ee_div_s(1.0f, v[3]);
-    sceVu0ScaleVector(v, v, q);
-    f = Fog_inf.a + Fog_inf.b * q;
-    v[3] = f;
-    if (f > 255.0f) v[3] = 255.0f;
-    else if (f < 0.0f) v[3] = 0.0f;
-    v[3] *= 0.0625f;
-    v[2] *= 0.0625f;
-    sceVu0FTOI4Vector(iv1, v);
-    alpha = fptoui((float)sheet->state[3] * (float)iv0[3] * 0.003921560011804104f) << 24;
-    body->vertex[0].color = (body->vertex[0].color & 0xffffff) | alpha;
-    body->vertex[0].q = 1.0f;
-    body->vertex[0].s = sheet->uv[0] * q;
-    body->vertex[0].x = iv0[0];
-    body->vertex[0].y = iv0[1];
-    body->vertex[0].z = (iv0[2] & 0xffffff) | (iv0[3] << 24);
-    body->vertex[0].t = sheet->uv[1] * q;
-    body->vertex[0].q = q;
-    body->vertex[1].color = (body->vertex[1].color & 0xffffff) | alpha;
-    body->vertex[1].q = 1.0f;
-    body->vertex[1].s = sheet->uv[2] * q;
-    body->vertex[1].x = iv0[0];
-    body->vertex[1].y = iv1[1];
-    body->vertex[1].z = (iv0[2] & 0xffffff) | (iv0[3] << 24);
-    body->vertex[1].t = sheet->uv[3] * q;
-    body->vertex[1].q = q;
-    body->vertex[2].color = (body->vertex[2].color & 0xffffff) | alpha;
-    body->vertex[2].q = 1.0f;
-    body->vertex[2].s = sheet->uv[4] * q;
-    body->vertex[2].x = iv1[0];
-    body->vertex[2].y = iv0[1];
-    body->vertex[2].z = (iv0[2] & 0xffffff) | (iv0[3] << 24);
-    body->vertex[2].t = sheet->uv[5] * q;
-    body->vertex[2].q = q;
-    body->vertex[3].color = (body->vertex[3].color & 0xffffff) | alpha;
-    body->vertex[3].q = 1.0f;
-    body->vertex[3].s = sheet->uv[6] * q;
-    body->vertex[3].x = iv1[0];
-    body->vertex[3].y = iv1[1];
-    body->vertex[3].z = (iv1[2] & 0xffffff) | (iv1[3] << 24);
-    body->vertex[3].t = sheet->uv[7] * q;
-    body->vertex[3].q = q;
+    project_fog_vertex(iv0, world, sheet->corner[0]);
+    q = project_fog_vertex(iv1, world, sheet->corner[3]);
+    alpha = fptoui((float)sheet->state[3] * (float)iv0[3] * 0.003921560011804104f);
+    vertex_xyzf(body, 0, iv0[0], iv0[1], (u16)iv0[2], (unsigned char)iv0[3]);
+    vertex_xyzf(body, 1, iv0[0], iv1[1], (u16)iv0[2], (unsigned char)iv0[3]);
+    vertex_xyzf(body, 2, iv1[0], iv0[1], (u16)iv0[2], (unsigned char)iv0[3]);
+    vertex_xyzf(body, 3, iv1[0], iv1[1], (u16)iv1[2], (unsigned char)iv1[3]);
+    vertex_alpha(body, 0, alpha);
+    vertex_stq(sheet, body, 0, q);
+    vertex_alpha(body, 1, alpha);
+    vertex_stq(sheet, body, 1, q);
+    vertex_alpha(body, 2, alpha);
+    vertex_stq(sheet, body, 2, q);
+    vertex_alpha(body, 3, alpha);
+    vertex_stq(sheet, body, 3, q);
     sceVif1PkRef(pk, SheetAlphaADD1, 6, 0, 0, 0);
     sceVif1PkRef(pk, TestReg, 3, 0, 0, 0);
     sceVif1PkRef(pk, EffDimxRegD, 3, 0, 0, 0);

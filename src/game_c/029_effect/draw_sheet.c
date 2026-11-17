@@ -1,25 +1,52 @@
 #include "ee_macros.h"
 #include "029_effect.h"
 
-static __inline__ void sheet_xyzf(SheetVertex *vertex, u16 x, u16 y, u16 z, unsigned char fog)
+static __inline__ float project_fog_vertex(int *iv, sceVu0FMATRIX world, float *position)
 {
-    vertex->x = x;
-    vertex->y = y;
-    vertex->z = (z & 0xffffff) | (fog << 24);
+    sceVu0FVECTOR v;
+    float q;
+    sceVu0ApplyMatrix(v, world, position);
+    q = 1.0f / v[3];
+    sceVu0ScaleVector(v, v, q);
+    v[3] = Fog_inf.a + Fog_inf.b * q;
+    if (v[3] > 255.0f) v[3] = 255.0f;
+    else if (v[3] < 0.0f) v[3] = 0.0f;
+    v[2] *= 0.0625f;
+    v[3] *= 0.0625f;
+    sceVu0FTOI4Vector(iv, v);
+    return q;
+}
+static __inline__ void vertex_alpha(SheetVertexList *p, int n, u32 alpha)
+{
+    p->vertex[n].color = (p->vertex[n].color & 0xffffff) | (alpha << 24);
+    p->vertex[n].q = 1.0f;
+}
+static __inline__ void vertex_xyzf(SheetVertexList *p, int n, u16 x, u16 y, u32 z, u32 fog)
+{
+    p->vertex[n].x = x;
+    p->vertex[n].y = y;
+    p->vertex[n].z = (z & 0xffffff) | (fog << 24);
+}
+struct SheetReg { u32 vif[4]; u64 tag[2]; u64 data, address; };
+typedef struct SheetInfo { unsigned char prefix[0x1c0]; float st[4][2]; } SheetInfo;
+static __inline__ void vertex_stq(SheetInfo *sheet, SheetVertexList *p, int n, float q)
+{
+    p->vertex[n].s = sheet->st[n][0] * q;
+    p->vertex[n].t = sheet->st[n][1] * q;
+    p->vertex[n].q = q;
 }
 
 void draw_sheet(Sheet *sheet, int index)
 {
     sceVu0FMATRIX world;
     int iv[4] __attribute__((aligned(16)));
-    sceVu0FVECTOR v;
     static sceVu0FVECTOR minv = { 1728.0f, 1936.0f, 0.0f, 64.0f };
     static sceVu0FVECTOR maxv = { 2368.0f, 2160.0f, 0.0f, 12000.0f };
-    sceVif1Packet *pk;
     SheetPacket *packet;
     SheetVertexList *body;
-    float q, f;
     int i;
+    sceVif1Packet *pk;
+    float q;
     u32 size;
 
     pk = &gVif1Packet[index];
@@ -58,28 +85,11 @@ void draw_sheet(Sheet *sheet, int index)
         }
     }
     for (i = 0; i < 4; i++) {
-        sceVu0ApplyMatrix(v, world, sheet->corner[i]);
-        q = ((1.0f) / (v[3]));
-        sceVu0ScaleVector(v, v, q);
-        f = Fog_inf.a + Fog_inf.b * q;
-        v[3] = f;
-        if (f > 255.0f) {
-            v[3] = 255.0f;
-        } else if (f < 0.0f) {
-            v[3] = 0.0f;
-        }
-        v[2] *= 0.0625f;
-        v[3] *= 0.0625f;
-        sceVu0FTOI4Vector(iv, v);
-        if (sheet->state[3] < 256) {
-            body->vertex[i].color = (body->vertex[i].color & 0xffffff) |
-                (fptoui((float)sheet->state[3] * (float)iv[3] * 0.003921560011804104f) << 24);
-            body->vertex[i].q = 1.0f;
-        }
-        body->vertex[i].s = sheet->uv[i * 2] * q;
-        sheet_xyzf(&body->vertex[i], iv[0], iv[1], iv[2], iv[3]);
-        body->vertex[i].t = sheet->uv[i * 2 + 1] * q;
-        body->vertex[i].q = q;
+        q = project_fog_vertex(iv, world, sheet->corner[i]);
+        if (sheet->state[3] < 256)
+            vertex_alpha(body, i, fptoui((float)sheet->state[3] * (float)iv[3] * 0.003921560011804104f));
+        vertex_xyzf(body, i, iv[0], iv[1], (u16)iv[2], (unsigned char)iv[3]);
+        vertex_stq((SheetInfo *)sheet, body, i, q);
     }
     switch (sheet->state[0]) {
     case 1:
@@ -108,17 +118,19 @@ void draw_sheet(Sheet *sheet, int index)
     case 1:
         sceVif1PkRef(pk, EffDimxRegD, size, 0, 0, 0);
         break;
+    case 2:
     default:
-        ((u64 *)RetDimxReg)[4] = gDither[index];
+        ((struct SheetReg *)RetDimxReg)->data = gDither[index];
         sceVif1PkRef(pk, RetDimxReg, size, 0, 0, 0);
         break;
     }
     switch (sheet->state[4]) {
-    case 1:
-        sceVif1PkRef(pk, Tex1RegOff, size, 0, 0, 0);
-        break;
+    case 0:
     default:
         sceVif1PkRef(pk, Tex1RegOn, size, 0, 0, 0);
+        break;
+    case 1:
+        sceVif1PkRef(pk, Tex1RegOff, size, 0, 0, 0);
         break;
     }
     sceVif1PkRef(pk, &sheet->clamp, size, 0, 0, 0);

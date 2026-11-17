@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 215
+ "score": 40,
+ "blocker": "Eight wave091 builds: native vertex helpers/explicit tail cases139;991111-01 profile448 rejected; direct alpha139; no-rerun292 rejected; direct base geometry+tail124; named color mask44; direct XYZ writes40 retained; declaration initializer81 rejected. Original and candidate1040B/frame288, remaining mask-versus-XYZ constant hoisting/spills and loop setup; exact legacy SheetInfo ST[4][2] overlay retained."
 }

@@ -19,5 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 813
+ "score": 777,
+ "blocker": "Native CTextureManager/CPtrArray/CTexture methods and SDK unsigned long retained; header image/palette are 32-bit address words like Create/WriteFrameBuffer. Grouped TEX0 expression improves813->777; original1624B versus1608B, allocation/header store scheduling and palette-loop layout remain. Eight current-wave attempts across A(4) and B(4); final no-rerun-loop-opt neutral and not retained. Owned61-byte diagnostic string MATCH."
 }

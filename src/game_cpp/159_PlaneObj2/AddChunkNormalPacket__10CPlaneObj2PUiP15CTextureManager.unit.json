@@ -20,5 +20,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 251,
- "blocker": "loop-invariant hoisting of the DMA qwc expression: orig keeps (n2*2+1)+(n2*3+1) on the stack and adds (n2+8)+n2*3 in the loop; ours folds all constants and hoists the whole expression"
+ "blocker": "loop-invariant hoisting of the DMA qwc expression: orig keeps (n2*2+1)+(n2*3+1) on the stack and adds (n2+8)+n2*3 in the loop; ours folds all constants and hoists the whole expression; wave091 A four qwc/helper/no-GCSE probes restored, B targeted no-rerun-loop-opt311 restored (five attempts total); no new concrete source lever."
 }
