@@ -27,7 +27,7 @@ typedef struct Part {
 } Part;
 extern U64 PARTENVSET_TAG[2];
 extern int gGameMode;
-extern void SetAlphaEnv(void*,int,int,int,int);
+extern int SetAlphaEnv(U64*,int,unsigned char,unsigned char,int);
 void set_vu1_part_obj(Part *part,const Vector *position,U64 color,unsigned short opacity,unsigned short kind){
  part->colorHeader.cycle=0x01000404;
  part->colorHeader.zero0=0;part->colorHeader.zero1=0;
@@ -45,7 +45,7 @@ void set_vu1_part_obj(Part *part,const Vector *position,U64 color,unsigned short
  part->environmentTag[0]=PARTENVSET_TAG[0];part->environmentTag[1]=PARTENVSET_TAG[1];
  part->primitive=0x25c;part->primitiveAddress=0;part->color=color;part->colorAddress=7;
  part->unknownRegister=0x61;part->unknownAddress=0x15;part->texture=0x51001;part->textureAddress=0x48;part->alpha=5;part->alphaAddress=9;
- SetAlphaEnv(part->alphaEnvironment,1,128,128,1);
+ SetAlphaEnv((U64 *)part->alphaEnvironment,1,128,128,1);
  ee_copy16(&part->position,position);
  part->opacity=opacity;part->frame=0;
  if(kind>=10)part->kind=9;else part->kind=kind;
