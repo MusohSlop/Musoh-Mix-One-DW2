@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T18:02:43+00:00",
+ "generated_utc": "2026-11-17T18:34:44+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -14195,7 +14195,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_init.c",
-   "score": 3751
+   "score": 3747
   },
   {
    "address": "0x2a32b0",

@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-11-17T18:02:43+00:00",
-  "verification": "Totals retain fully rebuilt checkpoint108 (968a3b13): all2658units compiled and checked. Thirteen isolated changed wave units were freshly rebuilt by tools/check_changed.py against that baseline; all remain valid nonmatching, so exact totals are unchanged. Unchanged units were not rebuilt again for checkpoint110. Shared source/build dependencies and function ownership were unchanged; checker status, owned data and relocations remain authoritative.",
+  "generated_utc": "2026-11-17T18:34:44+00:00",
+  "verification": "Totals retain fully rebuilt checkpoint 108 (968a3b13), with all 2,658 units checked. Checkpoint 111 freshly rebuilt every isolated wave unit changed since that baseline through tools/check_changed.py. All 23 remain valid nonmatching, and the exact totals are unchanged. Build settings, shared headers and function ownership are unchanged.",
   "trees": [
     "."
   ],
@@ -139,9 +139,9 @@
   "seconds_scope": "last_full_verification",
   "incremental_verification": {
     "baseline": "968a3b131d9f21d8a5c58fc4de66f6d19c684d3c",
-    "head": "b6e3f0d5fce22bfb857567754cc4834897d37f3a",
-    "checked_units": 13,
-    "report": "status/checkpoint110_incremental.json",
+    "head": "1ee25ab7eb165625b1a174ddabc750489ba4653e",
+    "checked_units": 23,
+    "report": "status/checkpoint111_incremental.json",
     "result": "PASS"
   }
 }

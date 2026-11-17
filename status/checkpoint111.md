@@ -1,0 +1,19 @@
+# Checkpoint 111
+
+3,339/3,704 functions (90.146%) and 773,736/1,183,728 function bytes (65.364%) remain byte-identical. Plain C/C++ 2,779 functions and 604,888 B, shared macros 355 and 157,920 B, original assembly 205 and 10,928 B. The remaining 365 functions are nonmatching.
+
+Restored checkpoint 110 from Drive with all 15 saved worktrees and revalidated its 13 changed units. This checkpoint corrects isolated declarations in 11 units. The established incremental verifier rebuilt all 23 units changed since full checkpoint 108 (968a3b13). All 23 remain valid MISMATCH with zero invalid checks, exact regressions or unexpected matches. Unchanged units retain the full checkpoint 108 result. Reproduce with `python tools/check_changed.py --base 968a3b13 --out EMPTY_SCRATCH_DIR`. See `status/checkpoint111_incremental.json`.
+
+`Bri_init` improved from 3751 to 3747. The sole original call to `set_army_data` uses no argument setup and has a NOP in its delay slot. The callee unconditionally overwrites the incoming a0 register before reading it. The no-argument call reproduces that NOP, replacing the draft's redundant zero move. The 7,556 B candidate still mismatches the 7,480 B original. All 28 owned literal bytes still match, and the 24 B switch table still mismatches. Other retained declaration changes were code-neutral in paired builds.
+
+- TU003: SetGsRegster consumes both arguments as full 64-bit packet words. sceDmaReset returns the saved D_CTRL enable bit in v0 at 0x2fe86c and 0x2fe884, consistent with the SDK declaration.
+- TU016 and TU021: set_situation_data returns zero for a full queue and the slot index on success. Preserve the caller's integer/float argument order because the EE ABI assigns the two register classes independently. use_player_bow explicitly returns 0 or 1.
+- TU044 and TU048: ToUpper masks its input byte and returns a byte. sceGsSyncPath uses the established unsigned-short timeout declaration. msSeOnIdEvent masks the fifth argument to a byte at 0x2611f4.
+- TU112: GetWeaponPosition returns zero or one at 0x2cd3c4 and 0x2cd400. Scene03 continues to discard the result.
+- TU135: All 13 relevant original vtables resolve the InitGraphics virtual call at 0x2e22f0 to CSceneManager::SetDisplayInfo with zero this adjustment. Reuse the established declaration. RunOpening now uses the return types of the exact DMA, GS, sound and interrupt definitions and the argument widths observed for msSeOn and BGM playback. InitSound has an explicit integer failure return and a success tail call. RunOpening discards the result on both paths.
+- Original callers explicitly supply arguments that reduced exact reconstructions omit for init_stage_motion, SetFobject, check_around_field, SetViewOfTsubazeri, combo_disp_start, fade_proc, g_Briefing, g_init_briefing_stage, g_EventSetEndIf and kpmCdStrWait. Do not infer arity from those callee bodies. The init_minimap sec_read probe regressed from 1135 to 1139, and both original call sites can inherit a2=1.
+- Library follow-up: decBs0 uses the frame callback passed by msPlayMovie through koeiPlayMovie. The original provides frameCount as a0, but the callback return type remains unconfirmed. A typed scratch probe was code-neutral. The field's header has 36 exact consumers, including the writer. The sceGsSwapDBuffDc return correction in the shared display header was also code-neutral in scratch.
+
+The checksum-verified SDK008 archive was restored from Drive. Its separate rebuild reproduced all 123 original-helper matches and 121 compliant macro matches (35,632 B). The rebuilt report matches the existing SDK report byte for byte. These SDK results overlap the project ledger and do not increase the totals above.
+
+Next audit the remaining Bri_init control-flow and switch-table differences together, starting from branch destinations and the original frame. Isolated argument corrections elsewhere in the census did not move the remaining instruction scores.
