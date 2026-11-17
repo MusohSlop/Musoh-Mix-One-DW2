@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T21:48:13+00:00",
+ "generated_utc": "2026-11-17T21:59:09+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -2942,7 +2942,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/get_shortest_root.c",
-   "score": 248
+   "score": 246
   },
   {
    "address": "0x219850",
@@ -3666,7 +3666,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/019_stage2/anim_move_vertex_main.c",
-   "score": 145
+   "score": 140
   },
   {
    "address": "0x226768",
@@ -8925,7 +8925,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsR2L.c",
-   "score": 28
+   "score": 27
   },
   {
    "address": "0x25d9c0",
@@ -16315,7 +16315,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/070_killcnt/KCNT_DrawCount.c",
-   "score": 694
+   "score": 645
   },
   {
    "address": "0x2be8b0",
@@ -16789,7 +16789,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c",
-   "score": 574
+   "score": 361
   },
   {
    "address": "0x2c5400",
