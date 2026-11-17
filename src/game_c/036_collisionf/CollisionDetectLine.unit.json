@@ -1,22 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/036_collisionf/CollisionDetectLine.bindings.json",
- "functions": [
-  "0x24e298"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 410,
- "blocker": "draft from SDK-assisted slot-D collision_line_order.c (1864/1996 B)",
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/same 426->410"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/036_collisionf/CollisionDetectLine.bindings.json",
+  "functions": [
+    "0x24e298"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 410,
+  "blocker": "draft from SDK-assisted slot-D collision_line_order.c (1864/1996 B)",
+  "note": "wave6/big2b: profile 2.9-ee-990721-divnop/same 426->410 | wave091/E second pass: baseline410; no-gcse930 and separate radius sub/add condition blocks485. No source retained. Original duplicates large/small VU bodies while current joins their radius-pointer choice; additional bounds-pointer/boolean lifetimes remain."
 }
