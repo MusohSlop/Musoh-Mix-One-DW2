@@ -12,8 +12,7 @@ void set_camera_player(Player *p)
         StartWinOfView();
         return;
     }
-    animation.motion -= 61;
-    if (animation.code < 2) {
+    if ((unsigned short)(animation.code - 61) < 2) {
         StartLoseOfView();
         return;
     }

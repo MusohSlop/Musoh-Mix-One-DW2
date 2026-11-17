@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 26,
- "blocker": "The native HI animation and actor state snapshots restore range-test truncation and flag reuse. Direct recheck scores 26 at 848/860 B. Remaining snapshot result register and Actor pointer copies. Baseline plus3 source checks: HI42, chase helper INVALID local call, second-test-only HI44; original helper/profile attempts not repeated."
+ "score": 24,
+ "blocker": "The unsigned motion offset restores the lose-camera subtract and narrow pair. Remaining original actor pointer copies in the mounted and chase branches. Pinned whole MISMATCH, 848/860 B, no owned data. Eight checks including baseline. Independent mount guards, state and aim snapshots and chase returns did not restore the missing copies."
 }
