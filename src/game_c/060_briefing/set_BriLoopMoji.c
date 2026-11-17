@@ -37,6 +37,7 @@ static __inline__ void bri_strcat(char *dst, const char *src)
         ;
 }
 
+static inline char *stage_explanation(int stage, int mode) { int second = stage + 7; return bf_explain[mode == 1 ? stage + 8 : second]; }
 int set_BriLoopMoji(void)
 {
     char *text;
@@ -51,8 +52,7 @@ int set_BriLoopMoji(void)
             bri_strcpy(brbuf->text, bf_explain[brbuf->cursor + 1]);
         }
     } else {
-        int first = brbuf->stage6628 + 8, second = brbuf->stage6628 + 7;
-        bri_strcpy(brbuf->text, bf_explain[brbuf->mode6618 == 1 ? first : second]);
+        bri_strcpy(brbuf->text, stage_explanation(brbuf->stage6628, brbuf->mode6618));
     }
     text = brbuf->text;
     KPutsStandard();
