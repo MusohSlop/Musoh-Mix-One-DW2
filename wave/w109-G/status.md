@@ -1,0 +1,7 @@
+Wave109 G: no new exact functions; source/header/profile unchanged, checkpoint108 exact sources frozen.
+
+- move_to_target_org retained12/900B after3 successful compiles (one earlier CLI rejection). Baseline, native output-parameter ApproximateLength12, current-coordinate array89 rejected. RTL: abs-X pseudo171 (5refs/9life) ranks ahead of currentZ163 (4/42), producing f3/f5 cycle; output helper canonicalizes. Whole canonical check valid MISMATCH, owned data valid.
+- battle_algo_unit_range1_cavarly_attack retained12/896B versus904B after2 compiles. Signed-byte field plus unsigned comparisons22 rejected. RTL: GCSE PRE introduces merged QI300; combine removes its redundant zero extension, leaving missing andi and loop alignment nop. Prior E cast/helper forms inspected; no source workaround retained.
+- check_near_group_detour retained191/1376B versus1388B after7 compiles incl one macro-token error and baseline. Shared caller allow output helper301, shared macro481, snapshot macro353, helper-local result copied to shared output297, whole true-default predicate273 rejected. Shared output restores original saved registers and out-pointer spill, but changes evaluation/conditional-move scheduling. Prior E eight forms reviewed first. Whole baseline check valid MISMATCH.
+
+Scratch diagnostic RTL/objects/checker receipts remain untracked in scratch/g109; no original bytes/code or generated binaries committed. No heavy searches or shared changes.
