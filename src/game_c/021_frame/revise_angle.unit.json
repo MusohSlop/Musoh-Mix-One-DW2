@@ -19,5 +19,5 @@
   "state": "nonmatching",
   "score": 6,
   "blocker": "original keeps a copy of remaining (mov.s f4,f3) for the MinFloat compare; inline/ternary/if forms all coalesce it",
-  "note": " | wave091/E: eight bounded variants no gain; MinFloat statement-expression/block/operand/reload forms remain 6-10."
+  "note": " | wave091/E: eight bounded variants no gain; MinFloat statement-expression/block/operand/reload forms remain 6-10. | wave091/E second pass: five bounded attempts; scoped remaining copy, mutable MinFloat parameter, and inner remaining scope stay 6; reusing speed worsens to 49. No new source retained; missing f3->f4 MinFloat copy remains."
 }
