@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 20,
- "blocker": "reload: two spill slots swapped (fadein 52 vs original 56, stage giv 56 vs 52) and inner row loop bnel+lw vs original bne+move; abort part now exact"
+ "score": 4,
+ "blocker": "Two reload stack slots are swapped. The fade flag is at 52 instead of 56, and the next-stage pointer is at 56 instead of 52.",
+ "note": "Use a scoped current-row entry and explicit sentinel break. The branch delay slot and all other instructions match. Both explicit next-stage cursor probes regress."
 }

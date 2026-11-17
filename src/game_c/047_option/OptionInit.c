@@ -65,8 +65,12 @@ void OptionInit(u32 mode)
         for (j = 0; j < 8 && (it = &st->row[j][0])->msg != 76; j++) {
             if (i != 0 || it->msg == 8)
                 OMSG(it);
-            for (k = 0; k < 7 && (it = &st->row[j][k + 1])->msg != 76; k++)
-                OMSG(it);
+            for (k = 0; k < 7; k++) {
+                OItem *current = &st->row[j][k + 1];
+                if (current->msg == 76)
+                    break;
+                OMSG(current);
+            }
         }
     }
 
