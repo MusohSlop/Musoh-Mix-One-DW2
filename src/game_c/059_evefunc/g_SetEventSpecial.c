@@ -16,7 +16,7 @@ static __inline__ void init_fix_fire(EveFire *fire, int id, int counter)
     fire->position[2] = target->position[2];
 }
 
-void g_SetEventSpecial(EveObj *obj, short *cmd, float angle)
+void g_SetEventSpecial(sceVu0FMATRIX transform, short *cmd, float angle)
 {
     sceVu0FVECTOR v;
     EveFire fire;
@@ -40,9 +40,9 @@ void g_SetEventSpecial(EveObj *obj, short *cmd, float angle)
         g_InitEvBlast();
         break;
     case 7: {
-        float y = obj->position[1];
-        float x = obj->position[0];
-        float z = obj->position[2];
+        float y = transform[3][1];
+        float x = transform[3][0];
+        float z = transform[3][2];
         fire.position[0] = cmd[1] + x;
         fire.position[1] = -(float)cmd[2] + y;
         fire.position[2] = -(float)cmd[3] + z;
@@ -70,10 +70,10 @@ void g_SetEventSpecial(EveObj *obj, short *cmd, float angle)
         start_event_fire_tent(cmd[1]);
         break;
     case 19:
-        v[0] = obj->position[0];
-        v[1] = obj->position[1];
-        v[2] = obj->position[2];
-        v[3] = obj->position[3];
+        v[0] = transform[3][0];
+        v[1] = transform[3][1];
+        v[2] = transform[3][2];
+        v[3] = transform[3][3];
         g_SetEffectSyokuFire(v);
         start_fire_gobject(cmd[1]);
         break;
@@ -113,10 +113,10 @@ void g_SetEventSpecial(EveObj *obj, short *cmd, float angle)
         _sMotEveData.light_count = 0;
         break;
     case 24:
-        v[0] = obj->position[0];
-        v[1] = obj->position[1];
-        v[2] = obj->position[2];
-        v[3] = obj->position[3];
+        v[0] = transform[3][0];
+        v[1] = transform[3][1];
+        v[2] = transform[3][2];
+        v[3] = transform[3][3];
         _EventSetMeteor(cmd + 1, v);
         break;
     case 26:
@@ -130,10 +130,10 @@ void g_SetEventSpecial(EveObj *obj, short *cmd, float angle)
         }
         break;
     case 27:
-        v[0] = obj->position[0];
-        v[1] = obj->position[1];
-        v[2] = obj->position[2];
-        v[3] = obj->position[3];
+        v[0] = transform[3][0];
+        v[1] = transform[3][1];
+        v[2] = transform[3][2];
+        v[3] = transform[3][3];
         g_SetEffectPaperSoldier(v);
         break;
     case 28:
