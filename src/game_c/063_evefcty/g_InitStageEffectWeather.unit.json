@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 18,
- "note": "wave6/big7e: view pointer formed after GetViewPos, update/alpha/draw store order, A+D array with blend written first: 162 -> 98. Nov17 B: 98 -> 18 with an explicit A+D cursor and stores ordered by packet fields. Alpha/update order recovered; all packet register allocations now match. Eight builds including baseline; tag aggregate copy neutral, local register constant worsened65. Park remaining template-address/constant/store scheduling."
+ "note": "wave6/big7e: view pointer formed after GetViewPos, update/alpha/draw store order, A+D array with blend written first: 162 -> 98. Nov17 B: 98 -> 18 with an explicit A+D cursor and stores ordered by packet fields. Alpha/update order recovered; all packet register allocations now match. Eight builds including baseline; tag aggregate copy neutral, local register constant worsened65. Park remaining template-address/constant/store scheduling. Wave 116 restores the argument order from exact set_sheet_obj and types the weather update and draw callbacks from their definitions. Fresh 376/376-byte whole check keeps score 18. Three clear-loop and packet-write trials scored 25\u201344."
 }
