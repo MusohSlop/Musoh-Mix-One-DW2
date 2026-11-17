@@ -1,33 +1,20 @@
 /* mainknj.c: MKNJ_DrawName. Rewritten from the asm (wave 6, big3d); replaces the m2c draft. */
 #include "ee_macros.h"
+#include "009_gsfunc.h"
+#include "069_setprim.h"
 #include "072_mainknj.h"
+#include "230_libvifpk.h"
+#include "247_libvu0.h"
 
 typedef union MknjIVec {
     int i[4];
     u16 h[8];
 } MknjIVec;
 
-/* GIF packed vertex: RGBAQ, UV, XYZ2 (24 bytes). */
-typedef struct MknjVtx {
-    u64 rgbaq;
-    u16 u, v;
-    u32 pad_uv;
-    u16 x, y;
-    u32 z;
-} MknjVtx;
-
 typedef struct MknjXyz {
     u16 x, y;
     u32 z;
 } MknjXyz;
-
-/* Name plate: CLAMP_1 + a gouraud strip of 4 vertices (256 bytes). */
-typedef struct MknjNameSpr {
-    u64 head[4];
-    u64 clamp;                  /* 0x20 */
-    u64 regs[15];
-    MknjVtx v[4];               /* 0xa0 */
-} MknjNameSpr;
 
 /* Icon sprite (208 bytes). */
 typedef struct MknjIcon {
@@ -44,7 +31,7 @@ typedef struct MknjIcon {
 
 typedef struct MknjNamePacket {
     u64 tag[2];
-    MknjNameSpr name;           /* 0x10 */
+    GsprmGourTexPacket name;    /* 0x10 */
     MknjIcon icon[4];           /* 0x110 */
 } MknjNamePacket;
 
@@ -59,16 +46,10 @@ typedef struct MknjCharInfo {
     u8 kind;                    /* 0x25 */
 } MknjCharInfo;
 
-typedef struct MknjModel {
-    u8 pad0[1584];
-    u8 sub[128];                /* 0x630 */
-    float (*world[2])[4];       /* 0x6b0 */
-} MknjModel;
-
 typedef struct MknjChar {
     u8 pad0[8];
     MknjCharInfo *info;         /* 0x08 */
-    MknjModel *model;           /* 0x0c */
+    GsCoord *coordinates;       /* 0x0c */
     u8 pad10[22];
     signed char active;         /* 0x26 */
     u8 pad27[5];
@@ -81,41 +62,32 @@ typedef struct MknjFog {
     float base, scale;
 } MknjFog;
 
-extern int gGameMode;
 extern struct { u8 pad[0x3e30]; MknjCharInfo *player; } maindata;
 extern MknjChar *gDData;
 extern u64 sprt_tex0;
 extern int MKNJ_NameDisp;
-extern volatile int gResV_div;
 extern MknjNamePacket MKNJ_NamePkt[2][28];
-extern float MKNJ_NamePoint[4];
-extern float GsWSMATRIX[4][4];
-extern float GSPRM_ClipMinv[4], GSPRM_ClipMaxv[4];
+extern sceVu0FVECTOR MKNJ_NamePoint;
+extern sceVu0FMATRIX GsWSMATRIX;
+extern sceVu0FVECTOR GSPRM_ClipMinv, GSPRM_ClipMaxv;
 extern MknjFog Fog_inf;
-extern u8 gVif1Packet[2][32];
+extern sceVif1Packet gVif1Packet[2];
 
 extern void GetViewRot(float *);
-extern void sceVu0TransMatrix(float (*)[4], float (*)[4], float *);
-extern void sceVu0MulMatrix(float (*)[4], float (*)[4], float (*)[4]);
-extern int sceVu0ClipAll(float *, float *, float (*)[4], float *, int);
-extern void sceVu0ApplyMatrix(float *, float (*)[4], float *);
-extern void sceVu0ScaleVector(float *, float *, float);
-extern void sceVu0FTOI4Vector(int *, float *);
-extern void sceVif1PkRef(void *, void *, int, int, int, int);
 
 #define MKNJ_DBUF (*(int *)0x70003ffc)
 
 void MKNJ_DrawName(void)
 {
-    float rot[4] __attribute__((aligned(16)));
-    float pos[4] __attribute__((aligned(16)));
-    int iv[4];
+    sceVu0FVECTOR rot;
+    sceVu0FVECTOR pos;
+    sceVu0IVECTOR iv;
     MknjIVec p0, p1, p2;
-    float rotm[4][4] __attribute__((aligned(16)));
-    float local[4][4] __attribute__((aligned(16)));
-    float screen[4][4] __attribute__((aligned(16)));
+    sceVu0FMATRIX rotm;
+    sceVu0FMATRIX local;
+    sceVu0FMATRIX screen;
     u64 tex0[2];
-    float v[4] __attribute__((aligned(16)));
+    sceVu0FVECTOR v;
     int player;
     float (*lm)[4];
     int i;
@@ -149,11 +121,12 @@ void MKNJ_DrawName(void)
         MknjNamePacket *pkt = &MKNJ_NamePkt[dbuf][i];
         MknjCharInfo *info;
         MknjTex *tex;
-        MknjModel *model;
+        GsCoord *coordinates;
+        GsCoord *nameCoord;
         float (*world)[4];
         float *trans;
         float q;
-        MknjNameSpr *ns;
+        GsprmGourTexPacket *ns;
         unsigned int kind;
         int alpha, t;
 
@@ -163,10 +136,13 @@ void MKNJ_DrawName(void)
         if (info->kind == player && !info->color)
             continue;
         tex = &MKNJ_Tex[info->kind];
-        model = cd->model;
-        if (!model || !model->sub)
+        coordinates = cd->coordinates;
+        if (!coordinates)
             continue;
-        world = model->world[dbuf];
+        nameCoord = &coordinates[11];
+        if (!nameCoord)
+            continue;
+        world = nameCoord->workm[dbuf];
         if (!world)
             continue;
         trans = world[3];
@@ -178,7 +154,7 @@ void MKNJ_DrawName(void)
         pos[3] = 1.0f;
         sceVu0TransMatrix(lm, rotm, pos);
         sceVu0MulMatrix(screen, GsWSMATRIX, lm);
-        if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, pos, 1))
+        if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, &pos, 1))
             continue;
         sceVu0ApplyMatrix(v, screen, MKNJ_NamePoint);
         q = 1.0f / v[3];
@@ -195,18 +171,18 @@ void MKNJ_DrawName(void)
         kind = info->kind;
         alpha = (iv[3] + 1) / 2;
         if (kind >= 200 || (!MKNJ_NameDisp && (kind == 127 || (t = cd->timer) > 180))) {
-            ns->v[3].z = 0;
-            ns->v[0].z = 0;
-            ns->v[1].z = 0;
-            ns->v[2].z = 0;
-            ns->v[0].x = 0;
-            ns->v[0].y = 0;
-            ns->v[1].x = 0;
-            ns->v[1].y = 0;
-            ns->v[2].x = 0;
-            ns->v[2].y = 0;
-            ns->v[3].y = 0;
-            ns->v[3].x = 0;
+            ns->v[3].xyz.z = 0;
+            ns->v[0].xyz.z = 0;
+            ns->v[1].xyz.z = 0;
+            ns->v[2].xyz.z = 0;
+            ns->v[0].xyz.x = 0;
+            ns->v[0].xyz.y = 0;
+            ns->v[1].xyz.x = 0;
+            ns->v[1].xyz.y = 0;
+            ns->v[2].xyz.x = 0;
+            ns->v[2].xyz.y = 0;
+            ns->v[3].xyz.y = 0;
+            ns->v[3].xyz.x = 0;
         } else {
             if (!MKNJ_NameDisp && t > 148)
                 alpha = (180 - t) * alpha / 32;
@@ -222,36 +198,37 @@ void MKNJ_DrawName(void)
                 p1.i[0] = iv[0] + (tex->width * 24 << 4);
                 dy = iv[1] - 384 / gResV_div;
                 u0 = tex->code % 42 * 24;
-                ns->v[2].x = p0.h[0];
-                ns->v[3].y = p1.h[2];
-                ns->v[3].z = iv[2];
-                ns->v[0].x = p0.h[0];
-                ns->v[0].z = iv[2];
-                ns->v[1].z = iv[2];
-                ns->v[2].y = p1.h[2];
-                ns->v[2].z = iv[2];
-                ns->v[3].x = p1.h[0];
-                ns->v[1].x = p1.h[0];
+                ns->v[2].xyz.x = p0.h[0];
+                ns->v[3].xyz.y = p1.h[2];
+                ns->v[3].xyz.z = iv[2];
+                ns->v[0].xyz.x = p0.h[0];
+                ns->v[0].xyz.z = iv[2];
+                ns->v[1].xyz.z = iv[2];
+                ns->v[2].xyz.y = p1.h[2];
+                ns->v[2].xyz.z = iv[2];
+                ns->v[3].xyz.x = p1.h[0];
+                ns->v[1].xyz.x = p1.h[0];
                 p0.i[1] = dy;
-                ns->v[1].y = p0.h[2];
-                ns->v[0].y = p0.h[2];
+                ns->v[1].xyz.y = p0.h[2];
+                ns->v[0].xyz.y = p0.h[2];
                 v0 = tex->code / 42 * 24;
                 p0.i[0] = u0;
                 u1 = tex->width * 24 + u0;
                 p1.i[0] = u1;
                 ns->v[1].rgbaq = (ns->v[1].rgbaq & mask) | a;
-                ns->v[2].u = p0.h[0] << 4;
-                ns->v[3].u = p1.h[0] << 4;
-                ns->v[1].u = p1.h[0] << 4;
+                ns->v[2].uv.u = p0.h[0] << 4;
+                ns->v[3].uv.u = p1.h[0] << 4;
+                ns->v[1].uv.u = p1.h[0] << 4;
                 ns->v[0].rgbaq = (ns->v[0].rgbaq & mask) | a;
-                ns->v[0].u = p0.h[0] << 4;
+                ns->v[0].uv.u = p0.h[0] << 4;
                 p0.i[1] = v0;
                 p1.i[1] = v0 + 24;
-                ns->v[1].v = p0.h[2] << 4;
-                ns->v[3].v = p1.h[2] << 4;
-                ns->v[0].v = p0.h[2] << 4;
-                ns->v[2].v = p1.h[2] << 4;
-                ns->clamp = 10 | ((u64)u0 << 4) | ((u64)(u1 - 1) << 14) | ((u64)p0.i[1] << 24) | ((u64)(v0 + 23) << 34);
+                ns->v[1].uv.v = p0.h[2] << 4;
+                ns->v[3].uv.v = p1.h[2] << 4;
+                ns->v[0].uv.v = p0.h[2] << 4;
+                ns->v[2].uv.v = p1.h[2] << 4;
+                ns->env.clamp.data = 10 | ((u64)u0 << 4) | ((u64)(u1 - 1) << 14)
+                                     | ((u64)p0.i[1] << 24) | ((u64)(v0 + 23) << 34);
                 c = (int *)&MKNJ_NameColor[info->color].rgba[8];
                 ns->v[2].rgbaq = (u64)c[0] | ((u64)1 << 32) | (((u64)c[2] << 16) | ((u64)c[1] << 8)) | a;
                 c = (int *)&MKNJ_NameColor[info->color].rgba[12];
@@ -316,6 +293,7 @@ void MKNJ_DrawName(void)
             ic->tex0 = tex0[info->color];
             ic->rgbaq = rgba;
         }
-        sceVif1PkRef(gVif1Packet[MKNJ_DBUF], pkt, 69, 0, 0, 0);
+        sceVif1PkRef(&gVif1Packet[MKNJ_DBUF], (u_long128 *)pkt,
+                     sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
     }
 }
