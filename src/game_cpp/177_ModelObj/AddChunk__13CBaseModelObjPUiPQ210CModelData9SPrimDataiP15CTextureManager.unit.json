@@ -19,7 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 76,
- "blocker": "Remaining global constant/counter allocation and matrix pointer arithmetic operand order; fno-strict-aliasing worsens to97. Structural packet flow/length correct.",
- "note": "wave091 A: native model DMA writer, recovered nested SPrimData flags/node union and base fog field. Four attempts. Captures flags/node/matrix address before corresponding packet writes; writes complete final tag before advancing cursor.556 ->76,544/544bytes, valid whole MISMATCH. Both exact177 header dependents still MATCH; InitEnvelope remains105 and ModifyVertex remains79."
+ "score": 65,
+ "blocker": "Repeat-counter and DMA constant register allocation, and current-world matrix address scheduling.",
+ "note": "wave091 A: native model DMA writer, recovered nested SPrimData flags/node union and base fog field. Four attempts. Captures flags/node/matrix address before corresponding packet writes; writes complete final tag before advancing cursor.556 ->76,544/544bytes, valid whole MISMATCH. Both exact177 header dependents still MATCH; InitEnvelope remains105 and ModifyVertex remains79.",
+ "wave117": "Reuse the typed index-first node matrix address from CBaseModelObj::Update. Score 76 to 65, whole 544/544-byte MISMATCH with 0 resolved relocations and no owned data."
 }

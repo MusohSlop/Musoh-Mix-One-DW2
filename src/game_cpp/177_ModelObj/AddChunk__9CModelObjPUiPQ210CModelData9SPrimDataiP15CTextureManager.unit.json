@@ -19,7 +19,8 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 64,
-  "blocker": "Native textured packet writer, original884-byte size. Six attempts including final verification; remaining matrix address expression, packet constant scheduling and repeat-counter register allocation.",
-  "continue_e_phase": "2 checks including baseline. Separate primitive and envelope qwc/data input lifetimes, transferring CLightModelObj::AddChunk family:68->64,884/884 bytes. Native typed matrices retained. Remaining matrix/address constants scheduling and repeat allocation. Whole checker MISMATCH; no owned data."
+  "score": 61,
+  "blocker": "Repeat-counter and DMA constant register allocation, and current-world matrix address scheduling.",
+  "continue_e_phase": "2 checks including baseline. Separate primitive and envelope qwc/data input lifetimes, transferring CLightModelObj::AddChunk family:68->64,884/884 bytes. Native typed matrices retained. Remaining matrix/address constants scheduling and repeat allocation. Whole checker MISMATCH; no owned data.",
+  "wave117": "Reuse the typed index-first node matrix address from CBaseModelObj::Update. Score 64 to 61, whole 884/884-byte MISMATCH with 1 resolved relocations and no owned data."
 }

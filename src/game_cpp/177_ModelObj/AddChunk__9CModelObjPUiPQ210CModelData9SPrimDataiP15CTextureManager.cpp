@@ -1,6 +1,12 @@
 /* ModelObj.cpp: append textured primitive runs and their optional envelope streams. */
 #include "177_ModelObj.h"
 
+static inline SMatrixSet *MatrixSetAt(SMatrixSet *buffer, unsigned index)
+{
+    unsigned address = index * sizeof(SMatrixSet) + reinterpret_cast<unsigned>(buffer);
+    return reinterpret_cast<SMatrixSet *>(address);
+}
+
 unsigned int *CModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *prim,
                                       int count, CTextureManager *textures)
 {
@@ -26,7 +32,7 @@ unsigned int *CModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *prim,
                 p[1]=0;p+=2;
                 unsigned short node=prim->state.fields.node;
                 *p++=0x60018111;*p++=1;
-                SMatrixSet *matrix=GetMatrix(node);
+                SMatrixSet *matrix=MatrixSetAt(matrices[current], node);
                 p[0]=0x40000008;p[1]=(unsigned int)matrix;p+=2;
                 *p++=0;*p++=0x6c088112;
                 CMatrix *world=&currentWorld[current];
@@ -40,7 +46,7 @@ unsigned int *CModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *prim,
                 p[1]=0;p+=2;
                 unsigned short node=prim->state.fields.node;
                 *p++=0x60018111;*p++=0;
-                CMatrix *matrix=&GetMatrix(node)->world;
+                CMatrix *matrix=&MatrixSetAt(matrices[current], node)->world;
                 p[0]=0x40000004;p[1]=(unsigned int)matrix;p+=2;
                 *p++=0;*p++=0x6c048112;
             }
@@ -62,7 +68,7 @@ unsigned int *CModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *prim,
                 p[1]=0;p+=2;
                 unsigned short node=prim->state.fields.node;
                 *p++=0x60018111;*p++=0;
-                CMatrix *matrix=&GetMatrix(node)->world;
+                CMatrix *matrix=&MatrixSetAt(matrices[current], node)->world;
                 p[0]=0x40000004;p[1]=(unsigned int)matrix;p+=2;
                 *p++=0;*p++=0x6c048112;
             }
