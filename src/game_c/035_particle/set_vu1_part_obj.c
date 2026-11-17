@@ -1,9 +1,20 @@
 #include "035_particle.h"
 typedef unsigned int U;
 typedef unsigned long long U64;
-typedef unsigned int Q __attribute__((mode(TI)));
-typedef union Vector { Q value; float component[4]; } Vector;
-typedef struct VifHeader { U cycle,zero0,zero1,unpack; } VifHeader;
+typedef struct VifHeader { U cycle,nop0,nop1,unpack; } VifHeader;
+typedef struct {
+ VifHeader header;
+ PMatrix matrix;
+} MatrixPacket;
+typedef struct {
+ U offset,nop0,base,nop1;
+} VifDoubleBuffer;
+typedef struct {
+ VifHeader header;
+ float texcoords[4][4];
+ U gifTag[4];
+ VifDoubleBuffer buffer;
+} ParticleDrawPacket;
 typedef struct Part {
  unsigned char list[0x10];
  U dma[4];
@@ -12,36 +23,41 @@ typedef struct Part {
  U64 test,testAddress,clamp,clampAddress;
  U64 alphaEnvironment[8];
  PBlock block[10];
- VifHeader colorHeader;
- float colorRows[4][4];
- U gifTag[4];
- U pipeline[4];
- VifHeader matrixHeader;
- float matrix[16];
- VifHeader transformHeader;
- float transform[16];
- VifHeader positionHeader;
- float positionData[16];
- Vector position;
- unsigned short alpha,age,count,mode;
+ ParticleDrawPacket drawPacket;    /* 0x980 */
+ MatrixPacket billboard;           /* 0x9f0 */
+ MatrixPacket worldToScreen;       /* 0xa40 */
+ MatrixPacket worldToCamera;       /* 0xa90 */
+ PVector position;                /* 0xae0 */
+ unsigned short alpha,age,count,visibleInMode2;
  float size,speed,life;
 } Part;
 extern U64 PARTENVSET_TAG[2];
-extern int gGameMode;
 extern int SetAlphaEnv(U64*,int,unsigned char,unsigned char,int);
-void set_vu1_part_obj(Part *part,const Vector *position,U64 tex0,unsigned short opacity,unsigned short count){
- part->colorHeader.cycle=0x01000404;
- part->colorHeader.zero0=0;part->colorHeader.zero1=0;
- part->colorHeader.unpack=0x6c05000c;
- part->colorRows[0][0]=0.0f;part->colorRows[0][1]=0.0f;part->colorRows[0][2]=1.0f;part->colorRows[0][3]=0.0f;
- part->colorRows[1][0]=0.0f;part->colorRows[1][1]=1.0f;part->colorRows[1][2]=1.0f;part->colorRows[1][3]=0.0f;
- part->colorRows[2][0]=1.0f;part->colorRows[2][1]=0.0f;part->colorRows[2][2]=1.0f;part->colorRows[2][3]=0.0f;
- part->colorRows[3][0]=1.0f;part->colorRows[3][1]=1.0f;part->colorRows[3][2]=1.0f;part->colorRows[3][3]=0.0f;
- part->gifTag[3]=4;part->gifTag[2]=0x24242421;part->gifTag[1]=0x912a4000;part->gifTag[0]=0x8028;
- part->pipeline[0]=0x03000014;part->pipeline[1]=0;part->pipeline[2]=0x020001f4;part->pipeline[3]=0;
- part->matrixHeader.cycle=0x01000404;part->matrixHeader.zero0=0;part->matrixHeader.zero1=0;part->matrixHeader.unpack=0x6c040004;
- part->transformHeader.cycle=0x01000404;part->transformHeader.zero0=0;part->transformHeader.zero1=0;part->transformHeader.unpack=0x6c040000;
- part->positionHeader.cycle=0x01000404;part->positionHeader.zero0=0;part->positionHeader.zero1=0;part->positionHeader.unpack=0x6c040008;
+void set_vu1_part_obj(Part *part,const PVector *position,U64 tex0,unsigned short opacity,unsigned short count){
+ part->drawPacket.header.cycle=0x01000404;
+ part->drawPacket.header.nop0=0;part->drawPacket.header.nop1=0;
+ part->drawPacket.header.unpack=0x6c05000c;
+ part->drawPacket.texcoords[0][0]=0.0f;part->drawPacket.texcoords[0][1]=0.0f;part->drawPacket.texcoords[0][2]=1.0f;part->drawPacket.texcoords[0][3]=0.0f;
+ part->drawPacket.texcoords[1][0]=0.0f;part->drawPacket.texcoords[1][1]=1.0f;part->drawPacket.texcoords[1][2]=1.0f;part->drawPacket.texcoords[1][3]=0.0f;
+ part->drawPacket.texcoords[2][0]=1.0f;part->drawPacket.texcoords[2][1]=0.0f;part->drawPacket.texcoords[2][2]=1.0f;part->drawPacket.texcoords[2][3]=0.0f;
+ part->drawPacket.texcoords[3][0]=1.0f;part->drawPacket.texcoords[3][1]=1.0f;part->drawPacket.texcoords[3][2]=1.0f;part->drawPacket.texcoords[3][3]=0.0f;
+ part->drawPacket.gifTag[3]=4;part->drawPacket.gifTag[2]=0x24242421;part->drawPacket.gifTag[1]=0x912a4000;part->drawPacket.gifTag[0]=0x8028;
+ part->drawPacket.buffer.offset = 0x03000014;
+ part->drawPacket.buffer.nop0 = 0;
+ part->drawPacket.buffer.base = 0x020001f4;
+ part->drawPacket.buffer.nop1 = 0;
+ part->billboard.header.cycle=0x01000404;
+ part->billboard.header.nop0=0;
+ part->billboard.header.nop1=0;
+ part->billboard.header.unpack=0x6c040004;
+ part->worldToScreen.header.cycle=0x01000404;
+ part->worldToScreen.header.nop0=0;
+ part->worldToScreen.header.nop1=0;
+ part->worldToScreen.header.unpack=0x6c040000;
+ part->worldToCamera.header.cycle=0x01000404;
+ part->worldToCamera.header.nop0=0;
+ part->worldToCamera.header.nop1=0;
+ part->worldToCamera.header.unpack=0x6c040008;
  part->dma[0]=0;part->dma[1]=0;part->dma[2]=0;part->dma[3]=0x5000000a;
  part->environmentTag[0]=PARTENVSET_TAG[0];part->environmentTag[1]=PARTENVSET_TAG[1];
  part->primitive=0x25c;part->primitiveAddress=0;part->tex0=tex0;part->tex0Address=7;
@@ -51,5 +67,5 @@ void set_vu1_part_obj(Part *part,const Vector *position,U64 tex0,unsigned short 
  part->alpha=opacity;part->age=0;
  if(count>=10)part->count=9;else part->count=count;
  part->size=1.0f;part->speed=0.1f;part->life=10.0f;
- if(gGameMode&2)part->mode=1;else part->mode=0;
+ if(gGameMode&2)part->visibleInMode2=1;else part->visibleInMode2=0;
 }
