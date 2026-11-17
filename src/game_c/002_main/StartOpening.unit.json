@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 195
+ "score": 66,
+ "blocker": "wave091/C: inline the line-clear body explicitly (prior baseline retained a local ClearLine call and was INVALID); use short row counter. Full body now checked, 66 remains in loop induction/register allocation and scheduling; parked after eight attempts."
 }
