@@ -4,6 +4,7 @@
 #include "054_charsel.h"
 typedef unsigned long long u64;
 #define U64(p, off) (*(u64 *)((char *)(p) + (off)))
+typedef struct { unsigned tag, address, pad, vif; } DmaHeader;
 typedef struct GlyphPacket { u64 words[18]; } GlyphPacket;
 typedef struct MenuPacket {
     unsigned command, address, pad, vif;
@@ -25,12 +26,12 @@ extern int *gulClutData;
 extern void *memalign(unsigned int, unsigned int), *memset(void *, int, unsigned int);
 extern void FlushCache(int), free(void *);
 extern void *sec_read(int, int);
-extern u64 load_tim(void *, int, int, int, int, int);
+extern u64 load_tim(unsigned int *, unsigned short, unsigned short, int, int, int);
 extern void InitSelectCharaModels(void), cs_set_rgb0(u64 *), set_ps_cursor(void *, int);
 extern void g_set_DefMenuEnv(MenuPacket *);
 extern void g_make_moji_vifgt(u64 *, int, int, int, const char *, int, u64);
 extern void g_make_mode_moji_vifgt(u64 *);
-extern void g_set_vifcode4(void *, int), init_spritex(void *, u64, int), g_ivector_SetInitData(int *, short *, int), g_ivector_SLL_4(int *);
+extern void g_set_vifcode4(DmaHeader *, unsigned int), init_spritex(void *, u64, int), g_ivector_SetInitData(int *, short *, int), g_ivector_SLL_4(int *);
 extern void g_set_SprtXYZ(void *, int *, int), g_set_SprtUV(void *, int *), init_gour(u64 *, int);
 extern void g_set_GourXYZ(void *, int *, int), g_init_SpriTex(void *, int);
 extern void g_init_GourTex(void *, int), g_set_GourtXYZ(void *, int *, int), g_set_GourtUV(void *, int *);
@@ -90,7 +91,7 @@ void init_charsel(void)
         g_make_moji_vifgt(((CharSelectDma *)csel_buff)->subtitle[f][0].words, 2, 0x80, 0x38, "SELECT", 6, 0x51);
         g_make_mode_moji_vifgt(((CharSelectDma *)csel_buff)->mode[f][0].words);
         pk = csel_buff->pkt[f];
-        g_set_vifcode4(pk, 0xd60);
+        g_set_vifcode4((DmaHeader *)pk, 0xd60);
         U64(pk, 0x6b0) = GR_TAG[0] + 1;
         U64(pk, 0x6b8) = GR_TAG[1];
         p = pk + 0x6c0;
