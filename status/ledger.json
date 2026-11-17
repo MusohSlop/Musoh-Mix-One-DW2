@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:06:13+00:00",
+ "generated_utc": "2026-11-17T19:26:46+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -7399,9 +7399,8 @@
    "size": 912,
    "tu": "036_collisionf.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/036_collisionf/SearchPoly2.c",
-   "score": 8
+   "state": "exact-macro",
+   "unit": "main:src/game_c/036_collisionf/SearchPoly2.c"
   },
   {
    "address": "0x24e298",
@@ -13532,7 +13531,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventCatapultExec.c",
-   "score": 38
+   "score": 32
   },
   {
    "address": "0x29c8d0",
@@ -14161,9 +14160,8 @@
    "size": 352,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/060_briefing/get_jh_id.c",
-   "score": 11
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/get_jh_id.c"
   },
   {
    "address": "0x2a1060",
@@ -14191,7 +14189,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_init.c",
-   "score": 3624
+   "score": 3410
   },
   {
    "address": "0x2a32b0",
@@ -14210,7 +14208,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/set_menu_VS.c",
-   "score": 373
+   "score": 306
   },
   {
    "address": "0x2a3ed8",
@@ -28147,9 +28145,8 @@
    "size": 1640,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/291_mpc/_getAllRefs.c",
-   "score": 14
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_getAllRefs.c"
   },
   {
    "address": "0x3112f0",

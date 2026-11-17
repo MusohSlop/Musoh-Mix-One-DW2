@@ -10,11 +10,10 @@ modern GNU ld. With one range per object the checker must reproduce ld's code
 bytes and compare every range's bytes (MATCH); a single section binding cannot
 (MISMATCH); every malformed range set is INVALID and wrong bytes are MISMATCH.
 
-Part 2: the game units set_sh_moji (060_briefing, three .sdata strings at
-0x3bc350/0x3bc368/0x3bc2a0) and BobjCont (058_mobcon, {20,20,20,1} at 0x3aee40
-and its jump table at 0x3aee70 in .rodata) are compiled with their unit profile:
-every range MATCHes, set_sh_moji as a whole MATCHes, and dropping a range is
-INVALID.
+Part 2: compile two game units with their pinned profiles. The three named
+.sdata sections in set_sh_moji (060_briefing) use their current bindings.
+Dropping its EOF binding is INVALID. BobjCont (058_mobcon) still exercises
+two ranges in one .rodata section, at 0x3aee40 and 0x3aee70.
 
 Nothing is written into the repository.
 """
@@ -237,10 +236,6 @@ def part1(p):
     run('jump_relocation_into_data', ref, obj, 'use', 2, ranges(*GOOD), p=p, mutate=jal, error='R_MIPS_26')
 
 
-SET_SH_MOJI = {'section_ranges': {'.sdata': [
-    {'offset': '0x0', 'size': '0x8', 'address': '0x3bc350'},
-    {'offset': '0x8', 'size': '0x8', 'address': '0x3bc368'},
-    {'offset': '0x10', 'size': '0x4', 'address': '0x3bc2a0'}]}}
 BOBJCONT = {'section_ranges': {'.rodata': [
     {'offset': '0x0', 'size': '0x10', 'address': '0x3aee40'},
     {'offset': '0x10', 'size': '0x14', 'address': '0x3aee70'}]}}
@@ -256,11 +251,14 @@ def compile_unit(p, source, out):
 
 def part2(p):
     obj = compile_unit(p, 'src/game_c/060_briefing/set_sh_moji.c', 'set_sh_moji.o')
-    result = run('game:set_sh_moji', ORIGINAL, obj, 'set_sh_moji', 0, SET_SH_MOJI)
-    assert [(d['original_address'], d['status']) for d in result['owned_data']] == [
-        ('0x3bc350', 'MATCH'), ('0x3bc368', 'MATCH'), ('0x3bc2a0', 'MATCH')], result['owned_data']
-    dropped = {'section_ranges': {'.sdata': SET_SH_MOJI['section_ranges']['.sdata'][:2]}}
-    run('game:set_sh_moji_unbound_EOF', ORIGINAL, obj, 'set_sh_moji', 2, dropped, error='targets unbound offset 0x10')
+    bindings_path = ROOT / 'src/game_c/060_briefing/set_sh_moji.bindings.json'
+    bindings = json.loads(bindings_path.read_text())
+    result = run('game:set_sh_moji', ORIGINAL, obj, 'set_sh_moji', 0, bindings)
+    assert sorted((d['original_address'], d['status']) for d in result['owned_data']) == [
+        ('0x3bc2a0', 'MATCH'), ('0x3bc350', 'MATCH'), ('0x3bc368', 'MATCH')], result['owned_data']
+    del bindings['sections']['.sdata.eof']
+    run('game:set_sh_moji_unbound_EOF', ORIGINAL, obj, 'set_sh_moji', 2, bindings,
+        error='local section requires explicit binding: .sdata.eof')
     obj = compile_unit(p, 'src/game_c/058_mobcon/BobjCont.c', 'BobjCont.o')
     try:
         code, result = compare(ORIGINAL, obj, 'BobjCont', None, relocate=True, bindings=BOBJCONT)
