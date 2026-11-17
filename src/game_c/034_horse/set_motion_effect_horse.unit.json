@@ -15,7 +15,7 @@
   "0x24b038"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 30,
- "blocker": "bone index register (a0 in the original, a1 here) and effect_* arg setup order (mov.s before a3/t0)"
+ "state": "exact",
+ "score": 0,
+ "note": "Nov17 B: bone byte offset evaluated before model address, and effect scale argument recovered between green and blue in the independent EE FP argument bank. Eight source trials, then whole check.py MATCH: 1312 text bytes plus552 owned .rodata bytes. No shared header/profile changes."
 }

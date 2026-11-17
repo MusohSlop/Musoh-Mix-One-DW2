@@ -18,8 +18,9 @@ typedef struct { unsigned int flags; char pad4[6]; unsigned short se; unsigned s
 extern int fptosi(float);
 extern int rand(void);
 extern void msSeOn3D(int, int, unsigned char, float *);
-extern void effect_smoke(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
-extern void effect_sibuki(float *, unsigned short, unsigned short, unsigned short, unsigned short, float);
+/* EE uses independent integer/FP argument banks; scale precedes blue and size. */
+extern void effect_smoke(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
+extern void effect_sibuki(float *, unsigned short, unsigned short, float, unsigned short, unsigned short);
 
 void set_motion_effect_horse(HorseInfo *h)
 {
@@ -53,12 +54,12 @@ void set_motion_effect_horse(HorseInfo *h)
             pos[1][3] = 1.0f;
             switch (ground) {
             case 0:
-                effect_smoke(pos[0], 166, 153, 134, size, 60.0f);
-                effect_smoke(pos[1], 166, 153, 134, size, 60.0f);
+                effect_smoke(pos[0], 166, 153, 60.0f, 134, size);
+                effect_smoke(pos[1], 166, 153, 60.0f, 134, size);
                 break;
             case 3:
-                effect_sibuki(pos[0], 150, 160, 180, size, 60.0f);
-                effect_sibuki(pos[1], 150, 160, 180, size, 60.0f);
+                effect_sibuki(pos[0], 150, 160, 60.0f, 180, size);
+                effect_sibuki(pos[1], 150, 160, 60.0f, 180, size);
                 break;
             }
         }
@@ -77,7 +78,7 @@ void set_motion_effect_horse(HorseInfo *h)
 
         if (link->depth < 128.0f) size2 = 48;
         {
-        SmehBone *b = &link->model->bone[bone];
+        SmehBone *b = (SmehBone *)(bone * sizeof(SmehBone) + (unsigned int)link->model);
         m = b->matrix[*(int *)0x70003ffc ^ 1] + 12;
         }
         pos[0][0] = m[0];
@@ -86,10 +87,10 @@ void set_motion_effect_horse(HorseInfo *h)
         pos[0][3] = 1.0f;
         switch (ground) {
         case 0:
-            effect_smoke(pos[0], 166, 153, 134, size2, 60.0f);
+            effect_smoke(pos[0], 166, 153, 60.0f, 134, size2);
             break;
         case 3:
-            effect_sibuki(pos[0], 150, 160, 180, size2, 60.0f);
+            effect_sibuki(pos[0], 150, 160, 60.0f, 180, size2);
             break;
         }
         }

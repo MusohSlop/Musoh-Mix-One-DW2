@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 151
+ "score": 113,
+ "note": "Nov17 B:151 ->113 with an advancing sprite cursor and a64-bit InitFeedBack argument as evidenced by the original ld/dsrl call sequence. Eight bounded builds; explicit index/inner pointers and no-strength-reduce variants136-185. Remaining outer loop induction elimination and saved-register allocation. No shared header changes."
 }
