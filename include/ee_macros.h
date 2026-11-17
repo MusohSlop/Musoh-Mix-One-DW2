@@ -1238,6 +1238,22 @@ static __inline__ float ee_vu0_dist2d(const void *a, const void *b)
  "sqc2 vf5, 0(%4)\n\tvnop\n\tvmove.xyzw vf7, vf5\n\tvnop\n\tsqc2 vf6, 0(%5)\n\tcfc2 %0, $vi18" \
  : "=r"(clip) : "r"(position), "r"(velocity), "r"(previous), "r"(current), "r"(delta) : "memory")
 
+/* Precise-memory variant: the three 16-byte outputs and both 16-byte inputs
+ * are explicit operands. No blanket memory clobber. The original cylinder
+ * prologue moves unrelated register-save stores across this sequence; the
+ * conservative PROJECT form prevents that. Coprocessor instructions are unchanged. */
+#define EE_VU0_COLLISION_PROJECT_NM(clip, position, velocity, previous, current, delta) \
+ __asm__ volatile( \
+ "lqc2 vf1, 0(%4)\n\tlqc2 vf2, 0(%5)\n\t" \
+ "vmulax.xyzw ACC, vf18, vf1x\n\tvadd.xyz vf8, vf1, vf2\n\t" \
+ "vmadday.xyzw ACC, vf19, vf1y\n\tvmaddaz.xyzw ACC, vf20, vf1z\n\tvmaddw.xyzw vf4, vf21, vf0w\n\t" \
+ "vmulax.xyzw ACC, vf10, vf8x\n\tvmadday.xyzw ACC, vf11, vf8y\n\tvmaddaz.xyzw ACC, vf12, vf8z\n\tvmaddw.xyzw vf5, vf13, vf0w\n\t" \
+ "sqc2 vf4, %1\n\tvclipw.xyz vf4, vf0w\n\tvclipw.xyz vf5, vf0w\n\tvsub.xyzw vf6, vf4, vf5\n\t" \
+ "sqc2 vf5, 0(%6)\n\tvnop\n\tvmove.xyzw vf7, vf5\n\tvnop\n\tsqc2 vf6, 0(%7)\n\tcfc2 %0, $vi18" \
+ : "=r"(clip), "=m"(*(ee_u128 *)(previous)), "=m"(*(ee_u128 *)(current)), "=m"(*(ee_u128 *)(delta)) \
+ : "r"(position), "r"(velocity), "r"(current), "r"(delta), \
+   "m"(*(const ee_u128 *)(position)), "m"(*(const ee_u128 *)(velocity)))
+
 /* 0x2e8810..0x2e8834, excluding CPU branch: scale VF5.yz into contact VF7.yz,
  * keep VF7.xw, clear normal VF3.xw through vmr32, store contact. Bits are float scale bits.
  * Clobbers I, VF7.yz, VF3.xw; reads VF5 and old VF7.xw. */
@@ -1304,6 +1320,7 @@ static __inline__ float ee_vu0_dist2d(const void *a, const void *b)
  * ------------------------------------------------------------------------------------------ */
 #ifdef EE_MACROS_PROBE
 unsigned int ee_probe_collision_project(const void *p,const void *v,void *a,void *b,void *d) { unsigned int c; EE_VU0_COLLISION_PROJECT(c,p,v,a,b,d); return c; }
+unsigned int ee_probe_collision_project_nm(const void *p,const void *v,void *a,void *b,void *d) { unsigned int c; EE_VU0_COLLISION_PROJECT_NM(c,p,v,a,b,d); return c; }
 void ee_probe_cylinder_radial_project(void *c,unsigned int s) { EE_VU0_CYLINDER_RADIAL_PROJECT(c,s); }
 void ee_probe_cylinder_negative_cap(void) { EE_VU0_CYLINDER_NEGATIVE_CAP(); }
 void ee_probe_cylinder_positive_cap(const void *n) { EE_VU0_CYLINDER_POSITIVE_CAP(n); }
