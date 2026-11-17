@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:11:23+00:00",
+ "generated_utc": "2026-11-17T20:14:57+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1129,7 +1129,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadClut0ToAdr.c",
-   "score": 389
+   "score": 380
   },
   {
    "address": "0x20b618",
@@ -1189,7 +1189,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadTim2ImgToAdr.c",
-   "score": 94
+   "score": 81
   },
   {
    "address": "0x20c340",
@@ -8207,7 +8207,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/042_maindata/get_rand_army.c",
-   "score": 42
+   "score": 17
   },
   {
    "address": "0x256cc0",
@@ -8781,7 +8781,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KMakeSp.c",
-   "score": 639
+   "score": 612
   },
   {
    "address": "0x25b790",
@@ -8800,7 +8800,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsMain.c",
-   "score": 271
+   "score": 185
   },
   {
    "address": "0x25c018",
@@ -10065,7 +10065,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/player_isolation_check_and_mes.c",
-   "score": 186
+   "score": 81
   },
   {
    "address": "0x266990",
@@ -10487,7 +10487,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OCommandMsgSetPosMcps2.c",
-   "score": 91
+   "score": 65
   },
   {
    "address": "0x278f50",
@@ -16113,7 +16113,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/stgclear0_init.c",
-   "score": 273
+   "score": 199
   },
   {
    "address": "0x2ba308",
