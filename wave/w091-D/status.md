@@ -19,3 +19,5 @@ Parked at eight trials each: pad_stagesel89 and SetDispHorse84 (sources unchange
 CheckPadData144→4 retained: shared loop counters, separate pressure iterator and neutral-value locals restore all except one three-instruction setup order at0x88–0x90. Fresh check MISMATCH672/672 B. Eight trials; no macros or volatile added.
 
 init_motion_table105→13 retained: exact initialization prefix and corrected remap branch shape, simpler direct copies restore FP allocation. Remaining11 register swaps in search plus one height-store ordering. Fresh check MISMATCH744/744 B; eight trials done.
+
+change_motion_type29→6: same remap pattern plus key initialization outside the condition removes the branch/alignment gap; frames-first source ordering restores registers. Three tail scheduling differences remain, fresh check MISMATCH376/376 B. Eight trials done.
