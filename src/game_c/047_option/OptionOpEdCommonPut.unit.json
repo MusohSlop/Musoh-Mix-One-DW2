@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 657,
- "note": "Exact sibling packet getter/int primitive and vertex-order alpha writes; known screen declarations and typed line/info helpers improve rectangle setup. Nonmatching after eight attempts."
+ "score": 651,
+ "note": "Exact sibling packet getter/int primitive and vertex-order alpha writes; known screen declarations and typed line/info helpers improve rectangle setup. Nonmatching after eight attempts. Fresh C native coordinate phase: baseline657, direct field stores705, quotient-first direct fields720, reused caller x/y snapshots651, typed coordinate getters651. Retained simple shared snapshots; final whole checker valid MISMATCH. Remaining volatile-load scheduling and rectangle helper/base allocation; no shared/exact changes."
 }
