@@ -6,15 +6,18 @@
 #define CU_PI 3.1415927f
 #define CU_2PI 6.2831855f
 
+#define CU_MIN(a,b) ((a)<(b)?(a):(b))
+#define CU_MAX(a,b) ((a)>(b)?(a):(b))
+
 #define CU_STEP() { \
-    float dx_, dz_; \
+    float dx_, dz_, dist; \
     ee_vsub_xyzw(from, m->pos, m->prev); \
     dx_ = from[0]; \
     dz_ = from[2]; \
     dist = ee_vu0_sqrt(dx_ * dx_ + dz_ * dz_); \
     if (dist < 1.0f) m->dir = m->coord.angles[0]; \
     else m->dir = ee_vu0_atan2(dx_, dz_); \
-    m->velocity = dist < 12.0f ? (dist > 4.0f ? dist : 4.0f) : 12.0f; \
+    m->velocity = CU_MAX(CU_MIN(dist,12.0f),4.0f); \
     if (dist == 0.0f) dist = 1.0f; \
     m->coord.trans[0] += from[0] * 20.0f / dist; \
     m->coord.trans[2] += from[2] * 20.0f / dist; \
@@ -104,7 +107,7 @@ void calc_unit_matrix(void)
     CuMotion *m;
     CuCoord *c;
     float (*a)[4], (*b)[4];
-    float h, dist, angle;
+    float h, angle;
     int i, mode, flag;
     unsigned int j;
 

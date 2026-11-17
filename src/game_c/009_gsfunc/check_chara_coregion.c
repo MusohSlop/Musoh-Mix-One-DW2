@@ -42,6 +42,7 @@ typedef struct CcUnit {
 
 extern CcUnit *gDData;
 
+static inline int load_motion(CcUnit *unit, CcMotion **out) { CcMotion *m = unit->motion; int busy = m->busy; *out = m; return busy; }
 void check_chara_coregion(void)
 {
     CVec own, other, delta;
@@ -72,8 +73,7 @@ void check_chara_coregion(void)
             motion = unit->motion;
             if (unit == target) continue;
             if (!target->active) continue;
-            opponent = target->motion;
-            if (opponent->busy) continue;
+            if (load_motion(target, &opponent)) continue;
             if (count >= 28 && motion->motion == 82) continue;
             other[0] = opponent->position[0];
             other[1] = opponent->position[1];

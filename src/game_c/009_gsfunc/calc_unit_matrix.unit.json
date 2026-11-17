@@ -17,7 +17,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 506,
- "blocker": "Restored240-byte frame and removed redundant to-pointer lifetime. Remaining FP constant allocation, velocity-clamp branches, local matrix pointer allocation and scheduling; native VU macro regions retained.",
- "note": "wave091/D eight trials:577baseline,609global named constants/direct to,528loop-scoped constants,544constant declaration order,528literal full-turn/nested clamp,522no-expensive-optimizations,799no-gcse,506cached mounted flag and scaled wall-grid indices accepted. Fresh authoritative MISMATCH with owned lit4 MATCH."
+ "score": 466,
+ "blocker": "Checked nonmatching partial; see note for fresh bounded phase and remaining allocation/scheduling.",
+ "note": "Native MAX(MIN(distance,12),4) reproduces original repeated 12 comparison and both clamp control-flow regions; macro-local distance recovers additional FP allocation. Three fresh checks inclbaseline506, nestedminmax472, scoped-stepdistance466 retained;3344B versus3340B. Owned48B lit4 MATCH. Other FP constants, matrix pointer scheduling and earlier branches remain."
 }
