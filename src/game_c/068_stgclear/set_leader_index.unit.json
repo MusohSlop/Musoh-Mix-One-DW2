@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 10,
- "note": "Recover the replay selection, death and leader fields from the matched replay reader and maindata layout. Byte-neutral at score 10. Whole 484/484 B MISMATCH with five grounded relocations. The 12-entry cap delay slot and scan cursor updates still schedule differently."
+ "note": "Use the established Army and GroupInfo layouts. The original signed replay timestamp load at 0x2b84fc is at army offset 0x260, which is the appearance time. Group data bytes 0x10 and 0x13 hold the side and appearance kind. Byte-neutral at score 10. Whole 484/484 B MISMATCH with five grounded relocations. The 12-entry cap delay slot and scan cursor updates still schedule differently."
 }
