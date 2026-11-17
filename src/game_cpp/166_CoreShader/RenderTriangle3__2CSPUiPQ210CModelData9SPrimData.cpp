@@ -63,8 +63,9 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
         clip = nextClip;
         position *= q;
         color.Set((*normals)[0], (*normals)[1], (*normals)[2], 0.0f);
-        color *= g_matL2W;
-        float angle = acosf(color.y);
+        CVector &worldNormal = color;
+        worldNormal *= g_matL2W;
+        float angle = acosf(worldNormal.y);
         texture.x = asinf(color.x / sinf(angle)) / g_fPI;
         texture.y = 1.0f - (angle / g_fPI - 0.25f);
         texture.z = 1.0f;
