@@ -1,21 +1,21 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/016_comalgo/get_target_unit.bindings.json",
-  "functions": [
-    "0x218508"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 476,
-  "note": "legacy draft from targetunit_sdk.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit signed absolute delta565->541; found=0/conditional found=1 forms541->524; retained fromZ quotient for later hybrid coordinate524->476. Scoped invalid565, previous pointer / CopyVector return603, reversed temporary z/x stores561 rejected. Remaining collision-mask spill choice, vector pointer lifetime and branch scheduling; no exact claim."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/016_comalgo/get_target_unit.bindings.json",
+ "functions": [
+  "0x218508"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 189,
+ "note": "legacy draft from targetunit_sdk.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit signed absolute delta565->541; found=0/conditional found=1 forms541->524; retained fromZ quotient for later hybrid coordinate524->476. Scoped invalid565, previous pointer / CopyVector return603, reversed temporary z/x stores561 rejected. Remaining collision-mask spill choice, vector pointer lifetime and branch scheduling; no exact claim. C native validation-helper phase: baseline476, typed valid_previous189 restores collision mask stack slot. Inverse return394, raw line predicate363, retained previous pointer418, common-result helper292 rejected; six bounded checks. Final whole checker MISMATCH, owned data MATCH. Remaining helper-result normalization and previous-vector/flag/found register allocation."
 }
