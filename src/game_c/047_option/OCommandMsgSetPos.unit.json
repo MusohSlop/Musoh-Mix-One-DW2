@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 125,
- "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function. C continuation: Native 144-byte font packets and 754-packet frame indexing restore base offset grouping;137->125. Fresh baseline/native/profile991111 three checks; alternate frontend unchanged. Special flag and separate width/height/zero lifetimes remain.",
- "blocker": "Special-glyph flag materialization and loop setup register allocation remain."
+ "score": 87,
+ "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function. C continuation: Native 144-byte font packets and 754-packet frame indexing restore base offset grouping;137->125. Fresh baseline/native/profile991111 three checks; alternate frontend unchanged. Special flag and separate width/height/zero lifetimes remain. Keep width and height separately across the compact-glyph branches and preserve the original position-helper axes. This recovers the width-to-height copies, loop x-step, and one saved register.",
+ "blocker": "The second divide guard still suppresses its output. In the EE compiler div_trap pattern, the prior trap anti-dependency suppresses it if the comparison uses hard $0. The original retains a loop-local zero register. Compact glyph flag/prologue scheduling also differs."
 }
