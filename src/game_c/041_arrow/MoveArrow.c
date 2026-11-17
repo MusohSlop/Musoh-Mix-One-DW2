@@ -37,11 +37,11 @@ void MoveArrow(void)
             }
             {
                 float *translation=(float *)(((i<<6)+(*(int*)0x70003ffc*0xfd0))+gArrowLW);
-                float z=p[2],x=p[0],y=p[1];
+                float x=p[0],y=p[1],z=p[2];
                 arrow->frame++;
-                translation[22]=z;
                 translation[20]=x;
                 translation[21]=y;
+                translation[22]=z;
             }
         }
     }

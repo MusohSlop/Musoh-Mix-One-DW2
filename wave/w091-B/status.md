@@ -108,3 +108,13 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 ## Sheet packet RTL pass
 
 - draw_sheet remains28 after four fresh checks: SDK unsigned-long size55, unsigned16 size28, signed16 plus unsigned argument conversion43, shared size6/3 lifetime28. Baseline restored. CSE folds the first two TestReg constants; GCSE explicitly replaces size91 in all six later calls. Type-boundary forms block that propagation but add narrowing instructions; the no-longer-live count also frees the branch delay slot for TestReg lui. No supported natural propagation boundary recovered.
+
+- draw_sheet2D remains40 after two fresh checks: native depth24/fog8 overlay60, typed projection helper74; restored baseline. Detailed loop dump shows first pass63 real insns rejects XYZF constant hoisting, second pass55 accepts it under threshold*savings*lifetime. This makes XYZF occupy s8 and spills RGB mask; old no-rerun292 was not repeated because required stride strength reduction also depends on second pass. No supported natural threshold/lifetime correction recovered.
+
+## Fixed-object count lifetime pass
+
+- AddChunkFixObj remains2 after two authorized fresh checks: native packet/primitive submission helper143; separate local countdown initialized before packet construction70. Both rejected, baseline restored. Helper captures count but promotes it to s8 and rotates other live values; countdown also changes the guard/loop allocation. No natural boundary preserving the original short reload lifetime was recovered. Original968B matrix/packet source remains intact; no alias fences, restrict, pinning or header changes.
+
+## Arrow translation last-use recovery
+
+- exact-macro MoveArrow:6 ->0 on one fresh RTL-guided check; whole368B MATCH,6 relocations, no owned data. Baseline source Z/X/Y stores gave Y both REG_DEAD(value) and REG_DEAD(destination); sched1 weight-2 scheduled it first, shortening its FP lifetime so it gotf0. Natural XYZ loads and XYZ stores place destination last-use on Z: sched1 emits Z/X/Y stores and local-alloc assigns Z=f0, X=f1, Y=f2, matching original. Prior closing XYZ check changed declarations only and was not repeated. Reviewed VU helper/profile unchanged; no shared-header edits.
