@@ -43,7 +43,7 @@ def main():
             dict(name=w.name, commit=head, branch=branch) for w, head, branch in trees
         ], indent=2) + '\n')
         z.writestr('RESTORE.txt', 'Restore: unpack the full toolchain/reference archives as in README.md, then\n'
-                   '  git clone all-branches.bundle dw2-decomp && cd dw2-decomp && git fetch ../all-branches.bundle "refs/heads/*:refs/heads/*"\n'
+                   '  git clone all-branches.bundle dw2-decomp && cd dw2-decomp\n'
                    '  recreate each WORKTREES.json entry: git worktree add --detach ../dw2-worktrees/NAME COMMIT\n'
                    '  copy worktrees/<slot>/... and main/... from this zip over them (untracked sources, bindings, docs).\n'
                    'Objects and checker outputs are not included; rebuild with tools/verify_all.py.\n'
