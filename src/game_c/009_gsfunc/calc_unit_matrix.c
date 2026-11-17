@@ -14,8 +14,7 @@
     dist = ee_vu0_sqrt(dx_ * dx_ + dz_ * dz_); \
     if (dist < 1.0f) m->dir = m->coord.angles[0]; \
     else m->dir = ee_vu0_atan2(dx_, dz_); \
-    if (dist < 12.0f) m->velocity = dist > 4.0f ? dist : 4.0f; \
-    else m->velocity = 12.0f; \
+    m->velocity = dist < 12.0f ? (dist > 4.0f ? dist : 4.0f) : 12.0f; \
     if (dist == 0.0f) dist = 1.0f; \
     m->coord.trans[0] += from[0] * 20.0f / dist; \
     m->coord.trans[2] += from[2] * 20.0f / dist; \
@@ -109,223 +108,229 @@ void calc_unit_matrix(void)
     int i, mode, flag;
     unsigned int j;
 
-    for (i = 55, d = &gDData[55]; i >= 0; i--, d--) {
-        if (!d->active) continue;
-        {
-            CuMotion *m = d->motion;
-            ee_copy16(m->prev, m->pos);
-            m->oldtop = m->top;
-            run_motion(m, d);
-        }
-        {
-            CuCoord *mc = &d->motion->coord;
-            ee_copy16(rot, mc->angles);
-            rot[1] += CU_PI;
-            ee_vu0_rotzyx_trans(mc->matrix, rot, mc->trans);
-            mc->dirty = 0;
-        }
-        if (!(gGameMode & 4)) {
-            CuMotion *m = d->motion;
-            if (*m->flags < 0) {
-                CuCoord *c;
-                angle = m->direction[1] - m->coord.angles[1];
-                c = &d->coords[10];
-                if (angle > CU_PI) angle -= CU_2PI;
-                else if (angle <= -CU_PI) angle += CU_2PI;
-                c->angles[0] = -1.5707964f - angle;
-                c->dirty = 0;
-                c->angles[2] = m->direction[0];
+    {
+            float top_offset=20.0f, half=0.5f;
+            for (i = 55, d = &gDData[55]; i >= 0; i--, d--) {
+                if (!d->active) continue;
+                {
+                    CuMotion *m = d->motion;
+                    ee_copy16(m->prev, m->pos);
+                    m->oldtop = m->top;
+                    run_motion(m, d);
+                }
+                {
+                    CuCoord *mc = &d->motion->coord;
+                    ee_copy16(rot, mc->angles);
+                    rot[1] += CU_PI;
+                    ee_vu0_rotzyx_trans(mc->matrix, rot, mc->trans);
+                    mc->dirty = 0;
+                }
+                if (!(gGameMode & 4)) {
+                    CuMotion *m = d->motion;
+                    if (*m->flags < 0) {
+                        CuCoord *c;
+                        angle = m->direction[1] - m->coord.angles[1];
+                        c = &d->coords[10];
+                        if (angle > CU_PI) angle -= CU_2PI;
+                        else if (angle <= -CU_PI) angle += CU_2PI;
+                        c->angles[0] = -1.5707964f - angle;
+                        c->dirty = 0;
+                        c->angles[2] = m->direction[0];
+                    }
+                }
+                {
+                    CuCoord *c;
+                    for (j = 0, c = d->coords; j < d->count; j++, c++) {
+                        if (c->dirty) c->dirty = 0;
+                        else ee_vu0_rotzyx_trans(c->matrix, c->angles, c->trans);
+                    }
+                }
+                {
+                    CuMotion *m = d->motion;
+                    CuCoord *c = d->coords;
+                    float (*a)[4], (*b)[4];
+                    int mounted;
+                    ee_vu0_apply_matrix_trans(m->pos, m->coord.matrix, c->matrix);
+                    mounted = d->mounted;
+                    if (mounted == 1) {
+                        a = c[16].workm[CU_FRAME];
+                        b = c[7].workm[CU_FRAME];
+                    } else {
+                        a = c[9].workm[CU_FRAME];
+                        b = c[8].workm[CU_FRAME];
+                    }
+                    m->top = (b[3][1] + a[3][1]) * half - top_offset;
+                    if (mounted == 1) get_lw(&c[12]);
+                }
             }
-        }
-        {
-            CuCoord *c;
-            for (j = 0, c = d->coords; j < d->count; j++, c++) {
-                if (c->dirty) c->dirty = 0;
-                else ee_vu0_rotzyx_trans(c->matrix, c->angles, c->trans);
-            }
-        }
-        {
-            CuMotion *m = d->motion;
-            CuCoord *c = d->coords;
-            float (*a)[4], (*b)[4];
-            ee_vu0_apply_matrix_trans(m->pos, m->coord.matrix, c->matrix);
-            if (d->mounted == 1) {
-                a = c[16].workm[CU_FRAME];
-                b = c[7].workm[CU_FRAME];
-            } else {
-                a = c[9].workm[CU_FRAME];
-                b = c[8].workm[CU_FRAME];
-            }
-            m->top = (b[3][1] + a[3][1]) * 0.5f - 20.0f;
-            if (d->mounted == 1) get_lw(&c[12]);
-        }
-    }
 
-    if (!(gGameMode & 6) || (gGameMode & 0x10)) {
-        check_chara_coregion();
-        for (i = 0, d = gDData; i < 56; i++, d++) {
-            float *pt;
-            if (!d->active) continue;
-            m = d->motion;
-            if (m->horse) continue;
-            if (i < 28) {
-                flag = d->info->type ? 1 : 2;
-                ee_copy16(from, m->pos);
-                ee_copy16(to, m->prev);
-                pt = to;
-                if (*m->flags & 0x400) {
-                    from[1] = m->pos[1];
-                    to[1] = m->prev[1];
-                } else {
-                    from[1] = m->top < m->pos[1] ? m->pos[1] : m->top;
-                    to[1] = m->oldtop < m->prev[1] ? m->prev[1] : m->oldtop;
-                }
-                h = m->move[1];
-                if (h != 0.0f && ee_fabs_mask(h) < 0.9f) {
-                    float mx, mz, dx, dz, l1, l2;
-                    ee_vsub_xyzw(hit, m->pos, m->prev);
-                    mx = m->move[0];
-                    mz = m->move[2];
-                    l1 = ee_vu0_sqrt(mx * mx + mz * mz);
-                    dx = hit[0];
-                    dz = hit[2];
-                    l2 = ee_vu0_sqrt(dx * dx + dz * dz);
-                    l1 *= l2 / ee_fabs_mask(h);
-                    if (mx * dx + mz * dz < 0.0f) l1 = -l1;
-                    to[1] -= 30.0f;
-                    from[1] = from[1] + l1 - 30.0f;
-                }
-            } else {
-                int f = 4;
-                CuInfo *rider = d->info->rider;
-                if (rider && !rider->type) f = 6;
-                c = d->coords;
-                a = c[12].workm[CU_FRAME];
-                from[0] = (m->pos[0] + a[3][0]) * 0.5f;
-                from[1] = m->top;
-                from[2] = (m->pos[2] + a[3][2]) * 0.5f;
-                flag = f;
-                if (d->mode <= 0) {
-                    to[0] = m->prev[0];
-                    to[2] = m->prev[2];
-                } else {
-                    a = c[12].workm[CU_FRAME ^ 1];
-                    to[0] = (m->prev[0] + a[3][0]) * 0.5f;
-                    to[2] = (m->prev[2] + a[3][2]) * 0.5f;
-                }
-                to[1] = m->oldtop;
-                pt = to;
-            }
-            if (flag & 2) {
-                int z = fptosi(from[2] / 5000.0f);
-                int x = fptosi(from[0] / 5000.0f);
-                if (field_wall_data[x * 2 + 1][z * 2 + 1] & 4) {
-                    ee_vsub_xyzw(pt, m->prev, m->pos);
-                    to[0] *= 1.6f;
-                    to[2] *= 1.6f;
-                    m->coord.trans[0] += to[0];
-                    m->coord.trans[2] += to[2];
-                    m->pos[0] += to[0];
-                    m->pos[2] += to[2];
-                    continue;
-                }
-            }
-            mode = CollisionDetectLine(hit, normal, pt, from, flag);
-            if (!mode) continue;
-            ee_vsub_xyzw(pt, hit, from);
-            m->coord.trans[0] += to[0];
-            m->coord.trans[2] += to[2];
-            m->pos[0] += to[0];
-            m->pos[2] += to[2];
-            if (mode & 2) {
-                hit[1] = m->pos[1] - 100.0f;
-                hit[3] = 1.0f;
-                EINF_SetBan(hit, 0);
-            } else if ((mode & 4) && d->info->rider && !d->info->rider->type) {
-                hit[1] = m->pos[1] - 140.0f;
-                hit[3] = 1.0f;
-                EINF_SetBan(hit, 1);
-            } else if (*m->flags & 0x400) {
-                if (m->velocity >= 14.0f) {
-                    set_motion(*m->flags & 0x1000000 ? 40 : 39, m, 0.0f);
-                    m->velocity *= 0.125f;
-                    m->height = m->height < 0.0f ? 0.0f : m->height * 0.5f;
-                    angle = ee_vu0_atan2(normal[0], normal[2]);
-                    angle = angle + angle - m->dir;
-                    h = angle - CU_PI;
-                    if (h > CU_PI) h -= CU_2PI;
-                    else if (h <= -CU_PI) h += CU_2PI;
-                    m->dir = h;
-                }
-            }
         }
-    }
 
-    if (!(gGameMode & 4)) {
-        for (i = 55, d = &gDData[55]; i >= 0; i--, d--) {
-            if (!d->active) continue;
-            m = d->motion;
-            if (m->horse) {
-                m->ground = m->horse->ground;
-                continue;
-            }
-            if (*m->flags & 0x20) continue;
-            if (m->kind == 82) continue;
-            h = get_height2(m->pos, m->move, m->hwork, (gGameMode & 0x12) == 2);
-            if (h >= 0.0f) h = m->coord.trans[1];
-            m->ground = h;
-            if ((gGameMode & 0x12) == 2) goto set_y;
-            if (d->mounted == 1) goto set_y;
-            if (m->kind >= 128) {
-                if (*m->flags & 0x40000) {
-                    if (h - m->coord.trans[1] > 100.0f) {
-                        CU_STEP();
+        if (!(gGameMode & 6) || (gGameMode & 0x10)) {
+            check_chara_coregion();
+            for (i = 0, d = gDData; i < 56; i++, d++) {
+                if (!d->active) continue;
+                m = d->motion;
+                if (m->horse) continue;
+                if (i < 28) {
+                    flag = d->info->type ? 1 : 2;
+                    ee_copy16(from, m->pos);
+                    ee_copy16(to, m->prev);
+                    if (*m->flags & 0x400) {
+                        from[1] = m->pos[1];
+                        to[1] = m->prev[1];
+                    } else {
+                        from[1] = m->top < m->pos[1] ? m->pos[1] : m->top;
+                        to[1] = m->oldtop < m->prev[1] ? m->prev[1] : m->oldtop;
+                    }
+                    h = m->move[1];
+                    if (h != 0.0f && ee_fabs_mask(h) < 0.9f) {
+                        float mx, mz, dx, dz, l1, l2;
+                        ee_vsub_xyzw(hit, m->pos, m->prev);
+                        mx = m->move[0];
+                        mz = m->move[2];
+                        l1 = ee_vu0_sqrt(mx * mx + mz * mz);
+                        dx = hit[0];
+                        dz = hit[2];
+                        l2 = ee_vu0_sqrt(dx * dx + dz * dz);
+                        l1 *= l2 / ee_fabs_mask(h);
+                        if (mx * dx + mz * dz < 0.0f) l1 = -l1;
+                        to[1] -= 30.0f;
+                        from[1] = from[1] + l1 - 30.0f;
+                    }
+                } else {
+                    int f = 4;
+                    CuInfo *rider = d->info->rider;
+                    if (rider && !rider->type) f = 6;
+                    c = d->coords;
+                    a = c[12].workm[CU_FRAME];
+                    from[0] = (m->pos[0] + a[3][0]) * 0.5f;
+                    from[1] = m->top;
+                    from[2] = (m->pos[2] + a[3][2]) * 0.5f;
+                    flag = f;
+                    if (d->mode <= 0) {
+                        to[0] = m->prev[0];
+                        to[2] = m->prev[2];
+                    } else {
+                        a = c[12].workm[CU_FRAME ^ 1];
+                        to[0] = (m->prev[0] + a[3][0]) * 0.5f;
+                        to[2] = (m->prev[2] + a[3][2]) * 0.5f;
+                    }
+                    to[1] = m->oldtop;
+                }
+                if (flag & 2) {
+                    int z = fptosi(from[2] / 5000.0f) * 2;
+                    int x = fptosi(from[0] / 5000.0f) * 2;
+                    if (field_wall_data[x + 1][z + 1] & 4) {
+                        ee_vsub_xyzw(to, m->prev, m->pos);
+                        to[0] *= 1.6f;
+                        to[2] *= 1.6f;
+                        m->coord.trans[0] += to[0];
+                        m->coord.trans[2] += to[2];
+                        m->pos[0] += to[0];
+                        m->pos[2] += to[2];
                         continue;
                     }
-                    goto set_y;
                 }
-            } else if (*m->flags & 0x40000) goto set_y;
-            if (h - (gCharaParam[d->info->charid].height + m->pos[1]) > 30.0f) {
-                if (*m->flags & 0x440) {
-                    set_motion(*m->flags & 0x1000000 ? 38 : 37, m, -4.0f);
+                mode = CollisionDetectLine(hit, normal, to, from, flag);
+                if (!mode) continue;
+                ee_vsub_xyzw(to, hit, from);
+                m->coord.trans[0] += to[0];
+                m->coord.trans[2] += to[2];
+                m->pos[0] += to[0];
+                m->pos[2] += to[2];
+                if (mode & 2) {
+                    hit[1] = m->pos[1] - 100.0f;
+                    hit[3] = 1.0f;
+                    EINF_SetBan(hit, 0);
+                } else if ((mode & 4) && d->info->rider && !d->info->rider->type) {
+                    hit[1] = m->pos[1] - 140.0f;
+                    hit[3] = 1.0f;
+                    EINF_SetBan(hit, 1);
+                } else if (*m->flags & 0x400) {
+                    if (m->velocity >= 14.0f) {
+                        set_motion(*m->flags & 0x1000000 ? 40 : 39, m, 0.0f);
+                        m->velocity *= 0.125f;
+                        m->height = m->height < 0.0f ? 0.0f : m->height * 0.5f;
+                        angle = ee_vu0_atan2(normal[0], normal[2]);
+                        angle = angle + angle - m->dir;
+                        h = angle - CU_PI;
+                        if (h > CU_PI) h -= CU_2PI;
+                        else if (h <= -CU_PI) h += CU_2PI;
+                        m->dir = h;
+                    }
+                }
+            }
+        }
+
+        if (!(gGameMode & 4)) {
+            for (i = 55, d = &gDData[55]; i >= 0; i--, d--) {
+                if (!d->active) continue;
+                m = d->motion;
+                if (m->horse) {
+                    m->ground = m->horse->ground;
                     continue;
                 }
-                CU_STEP();
-                continue;
+                if (*m->flags & 0x20) continue;
+                if (m->kind == 82) continue;
+                h = get_height2(m->pos, m->move, m->hwork, (gGameMode & 0x12) == 2);
+                if (h >= 0.0f) h = m->coord.trans[1];
+                m->ground = h;
+                if ((gGameMode & 0x12) == 2) goto set_y;
+                if (d->mounted == 1) goto set_y;
+                if (m->kind >= 128) {
+                    if (*m->flags & 0x40000) {
+                        if (h - m->coord.trans[1] > 100.0f) {
+                            CU_STEP();
+                            continue;
+                        }
+                        goto set_y;
+                    }
+                } else if (*m->flags & 0x40000) goto set_y;
+                if (h - (gCharaParam[d->info->charid].height + m->pos[1]) > 30.0f) {
+                    if (*m->flags & 0x440) {
+                        set_motion(*m->flags & 0x1000000 ? 38 : 37, m, -4.0f);
+                        continue;
+                    }
+                    CU_STEP();
+                    continue;
+                }
+                goto set_y;
+    set_y:
+                m->coord.trans[1] = h;
             }
-            goto set_y;
-set_y:
-            m->coord.trans[1] = h;
         }
-    }
 
-    for (i = 55, d = gDData; i >= 0; i--, d++) {
-        if (!d->active) continue;
         {
-            CuCoord *mc = &d->motion->coord;
-            ee_copy16(rot, mc->angles);
-            rot[1] += CU_PI;
-            ee_vu0_rotzyx_trans(mc->matrix, rot, mc->trans);
-            mc->dirty = 0;
+        float top_offset=20.0f, half=0.5f;
+        for (i = 55, d = gDData; i >= 0; i--, d++) {
+            if (!d->active) continue;
+            {
+                CuCoord *mc = &d->motion->coord;
+                ee_copy16(rot, mc->angles);
+                rot[1] += CU_PI;
+                ee_vu0_rotzyx_trans(mc->matrix, rot, mc->trans);
+                mc->dirty = 0;
+            }
+            calc_lwm(d);
+            {
+            CuCoord *c = d->coords;
+            CuMotion *m = d->motion;
+            float (*a)[4], (*b)[4];
+            a = c[0].workm[CU_FRAME];
+            m->pos[0] = a[3][0];
+            m->pos[1] = a[3][1];
+            m->pos[2] = a[3][2];
+            if (!d->mounted) {
+                a = c[8].workm[CU_FRAME];
+                b = c[9].workm[CU_FRAME];
+            } else {
+                b = c[16].workm[CU_FRAME];
+                a = c[7].workm[CU_FRAME];
+            }
+            m->top = (a[3][1] + b[3][1]) * half - top_offset;
+            }
+            if (!(gGameMode & 4)) d->cell = get_stage_cell_flag(d->motion->pos);
         }
-        calc_lwm(d);
-        {
-        CuCoord *c = d->coords;
-        CuMotion *m = d->motion;
-        float (*a)[4], (*b)[4];
-        a = c[0].workm[CU_FRAME];
-        m->pos[0] = a[3][0];
-        m->pos[1] = a[3][1];
-        m->pos[2] = a[3][2];
-        if (!d->mounted) {
-            a = c[8].workm[CU_FRAME];
-            b = c[9].workm[CU_FRAME];
-        } else {
-            b = c[16].workm[CU_FRAME];
-            a = c[7].workm[CU_FRAME];
-        }
-        m->top = (a[3][1] + b[3][1]) * 0.5f - 20.0f;
-        }
-        if (!(gGameMode & 4)) d->cell = get_stage_cell_flag(d->motion->pos);
     }
 }
