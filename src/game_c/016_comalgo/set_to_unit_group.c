@@ -49,7 +49,7 @@ typedef struct SgUnit {
     char pad60[0x34];
     float desiredHeading;       /* 0x94 */
     char pad98[8];
-    float wx, wy, wz, ww;       /* 0xa0 */
+    SgVec world;               /* 0xa0 */
     char padb0[0x130];
     u8 active;                  /* 0x1e0 */
     char pad1e1[0x6f];
@@ -114,10 +114,10 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     } else {
         lead->desiredHeading = sg_wrap(ee_div_s(g->def->direction * 45.0f * SG_PI, 180.0f));
     }
-    lead->wx = g->x;
-    lead->wy = -100000.0f;
-    lead->ww = 1.0f;
-    lead->wz = g->z;
+    lead->world.v[0] = g->x;
+    lead->world.v[1] = -100000.0f;
+    lead->world.v[3] = 1.0f;
+    lead->world.v[2] = g->z;
     lead->block[0] = fptosi(g->x) / 1000;
     lead->block[1] = fptosi(g->z) / 1000;
     lead->dst[0] = sg_wrap(ee_div_s(g->direction * 45.0f * SG_PI, 180.0f));
@@ -191,23 +191,23 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
             u->visible = 1;
             u->desiredHeading = us->unit[us->leader].desiredHeading;
             sceVu0ApplyMatrix(&v, &m, &formation_data[type][j]);
-            x = us->unit[us->leader].wx + v.v[0];
+            x = us->unit[us->leader].world.v[0] + v.v[0];
             u->dst[0] = x;
-            u->wy = -100000.0f;
-            z = us->unit[us->leader].wz + v.v[2];
-            u->ww = 1.0f;
+            u->world.v[1] = -100000.0f;
+            z = us->unit[us->leader].world.v[2] + v.v[2];
+            u->world.v[3] = 1.0f;
             u->dst[1] = z;
             if (g->def->type == 4 || place) {
-                u->wx = x;
-                u->wz = z;
+                u->world.v[0] = x;
+                u->world.v[2] = z;
             } else {
-                u->wx = g->x;
-                u->wz = g->z;
+                u->world.v[0] = g->x;
+                u->world.v[2] = g->z;
             }
             u->cell[0] = g->from[0];
             u->cell[1] = g->from[1];
-            u->block[0] = fptosi(u->wx) / 1000;
-            u->block[1] = fptosi(u->wz) / 1000;
+            u->block[0] = fptosi(u->world.v[0]) / 1000;
+            u->block[1] = fptosi(u->world.v[2]) / 1000;
             u->index = j;
             u->action = 6;
             u->enemy = 145;
