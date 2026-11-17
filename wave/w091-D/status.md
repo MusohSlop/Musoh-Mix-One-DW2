@@ -43,3 +43,5 @@ LoadTim2Clt410→75: fixed missing fifth force-argument slot (original reads t0,
 LoadTim2ImgToAdr INVALID331→valid MISMATCH262:64-bit result/TCC bit, owned jump-table binding, explicit environment pointer and capped short-return exponent helper. Eight trials; fresh check492/512 B, .rodata MISMATCH from label offsets. Remaining frame/register and range-folding differences.
 
 LoadPixelToAdr472→229 and LoadPixel432→333 retained after correcting64-bit descriptor/TCC handling, allocator pointer results and call arity, capped exponent helpers and header/mode lifetimes. Each completed eight trials. Fresh checks MISMATCH564/604 B and648/664 B respectively; accepted990721/no-gcse profiles unchanged.
+
+SetGraphicMode312→234: cached display offsets before the two-record update and partial GS frame/display register views. Fresh check MISMATCH636/652 B; eight trials. Remaining stack/register, reload and scheduling differences; no volatile/header/padding changes.
