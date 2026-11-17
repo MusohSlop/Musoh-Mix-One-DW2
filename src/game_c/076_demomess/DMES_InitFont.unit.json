@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-strength-reduce"
  ],
  "check": [
   "--relocate"
@@ -16,6 +17,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 169,
- "note": "wave6/big7: gScreenX/gScreenY/gResV_div volatile (route B) 199->169; remaining: original keeps the j counter and recomputes &DMesXYPos[j] each iteration (no giv reduction / loop reversal) | wave6/big7c (4 iterations, 169 stays): loop.c does run on the inner loop in the original (constants 32/1 and hi(DMesXYPos) hoisted to s5/s6/s7 out of both loops, &DMesCharaData[j] reduced to s2 += 4) but leaves &DMesXYPos[j] as j*8 + base and does not reverse j; a goto loop (no loop notes) loses the hoisting (265), a pos pointer local is worse (241). | wave6/big7d (3 iterations): the original increments j (and the &DMesCharaData giv) before the GSPRM_InitSprtPacket call; j++ before the call with DMesXYPos[j - 1] after it gives 168 (XYPos giv still reduced, j still reversed); pos pointer + early j++ 184; texture word through an inline helper (palette 1 or info.palette) 169. In the original, -1 (chara/8 rounding compare) is not hoisted while hi(DMesXYPos) is: the inner loop is longer at loop.c time than ours (loop.c thresholds use insn_count), which is also why its DEST_REG XYPos giv is not reduced."
+ "score": 110,
+ "note": "wave6/big7: gScreenX/gScreenY/gResV_div volatile (route B) 199->169; remaining: original keeps the j counter and recomputes &DMesXYPos[j] each iteration (no giv reduction / loop reversal) | wave6/big7c (4 iterations, 169 stays): loop.c does run on the inner loop in the original (constants 32/1 and hi(DMesXYPos) hoisted to s5/s6/s7 out of both loops, &DMesCharaData[j] reduced to s2 += 4) but leaves &DMesXYPos[j] as j*8 + base and does not reverse j; a goto loop (no loop notes) loses the hoisting (265), a pos pointer local is worse (241). | wave6/big7d (3 iterations): the original increments j (and the &DMesCharaData giv) before the GSPRM_InitSprtPacket call; j++ before the call with DMesXYPos[j - 1] after it gives 168 (XYPos giv still reduced, j still reversed); pos pointer + early j++ 184; texture word through an inline helper (palette 1 or info.palette) 169. In the original, -1 (chara/8 rounding compare) is not hoisted while hi(DMesXYPos) is: the inner loop is longer at loop.c time than ours (loop.c thresholds use insn_count), which is also why its DEST_REG XYPos giv is not reduced.",
+ "blocker": "Native 208-byte sprite slots and a digit cursor recover the 456-byte function size. Remaining loop control, saved register allocation, and texture/coordinate scheduling differ.",
+ "native_font_records": "Exact sprite and VIF callee declarations establish the 200-byte GS sprite, eight-byte slot padding, and four VIF words. An explicit glyph cursor and original unsigned X endpoint with strength reduction disabled improve 169 to 110 and recover 456/456-byte size. Direct checker reports MISMATCH."
 }
