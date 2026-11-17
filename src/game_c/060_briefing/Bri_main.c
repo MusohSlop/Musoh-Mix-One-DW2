@@ -19,7 +19,7 @@ void KPutsPlAlphaSet();         /* extern */
 void KPutsSeatFlagChg();             /* extern */
 void KPutsVifTrans();                            /* extern */
 s32 NowBgmVolumGet();                        /* extern */
-void OMakeMsgVifgt(); /* extern */
+int OMakeMsgVifgt(int, void *, unsigned, int, int, int);
 void briefing_se(); /* extern */
 s32 check_on_game();                        /* extern */
 s32 fade_proc();                         /* extern */
@@ -56,7 +56,7 @@ extern float bf_sh_cam[][4];
 
 extern s32 counter_345;
 extern unsigned char gVif1Packet[2][32];
-extern void *gulClutData;
+extern u64 (*gulClutData)[4];
 extern unsigned char maindata[];
 static const char loading_text[] __attribute__((section(".rodata.loading"))) = "NOW LOADING";
 
@@ -89,6 +89,25 @@ static __inline__ int general_marker(int side, int general)
         }
     }
     return count;
+}
+
+static __inline__ void make_loading_glyphs(u64 *packet, int font, int x, int y,
+                                           const char *text, int count, u64 palette)
+{
+    int i, length;
+    char ch;
+    length = g_strlen2(text);
+    for (i = 0; i < count; i++) {
+        if (i < length) ch = *text++;
+        else ch = 32;
+        FlushCache(0);
+        OMakeMsgVifgt((unsigned char)ch, packet, OFontSize[font], font, x, y);
+        packet[5] = 860;
+        packet[4] = (packet[4] & 0xfff8001fffffffffULL) |
+                    ((gulClutData[(int)palette][0] >> 6) << 37);
+        x += OFontSize[font];
+        packet += 18;
+    }
 }
 
 s32 Bri_main(void) {
@@ -447,15 +466,11 @@ block_112:
                     break;
                 case 3:                             /* switch 3 */
                 case 7:                             /* switch 3 */
-                    var_v0_3 = (char *)temp_v1_6 + 0x6300;
-                    i = 2;
                     temp_f20 = (f32) temp_v1_6->camera_time / 10.0f;
-                    do {
-                        BRI_FIELD(var_v0_3, f32 *, -0x10) = cos_position(BRI_FIELD(var_v0_3, f32 *, 0x30), BRI_FIELD(var_v0_3, f32 *, 0x50), temp_f20);
-                        BRI_FIELD(var_v0_3, f32 *, 0) = cos_position(BRI_FIELD(var_v0_3, f32 *, 0x40), BRI_FIELD(var_v0_3, f32 *, 0x60), temp_f20);
-                        i--;
-                        var_v0_3 += 4;
-                    } while (i >= 0);
+                    for (i=0; i<3; i++) {
+                        temp_v1_6->camera[i] = cos_position(temp_v1_6->from_camera[i], temp_v1_6->to_camera[i], temp_f20);
+                        temp_v1_6->target[i] = cos_position(temp_v1_6->from_target[i], temp_v1_6->to_target[i], temp_f20);
+                    }
                     temp_v0_3 = brbuf->camera_time + 1;
                     brbuf->camera_time = temp_v0_3;
                     if (temp_v0_3 >= 0xB) {
@@ -535,15 +550,11 @@ block_165:
                     /* fallthrough */
                 case 3:                             /* switch 4 */
                 case 7:                             /* switch 4 */
-                    var_v0_5 = (char *)temp_v1_7 + 0x6300;
-                    i = 2;
                     temp_f20_2 = (f32) temp_v1_7->camera_time / 10.0f;
-                    do {
-                        BRI_FIELD(var_v0_5, f32 *, -0x10) = cos_position(BRI_FIELD(var_v0_5, f32 *, 0x30), BRI_FIELD(var_v0_5, f32 *, 0x50), temp_f20_2);
-                        BRI_FIELD(var_v0_5, f32 *, 0) = cos_position(BRI_FIELD(var_v0_5, f32 *, 0x40), BRI_FIELD(var_v0_5, f32 *, 0x60), temp_f20_2);
-                        i--;
-                        var_v0_5 += 4;
-                    } while (i >= 0);
+                    for (i=0; i<3; i++) {
+                        temp_v1_7->camera[i] = cos_position(temp_v1_7->from_camera[i], temp_v1_7->to_camera[i], temp_f20_2);
+                        temp_v1_7->target[i] = cos_position(temp_v1_7->from_target[i], temp_v1_7->to_target[i], temp_f20_2);
+                    }
                     temp_v0_4 = brbuf->camera_time + 1;
                     brbuf->camera_time = temp_v0_4;
                     if (temp_v0_4 >= 0xB) {
@@ -742,27 +753,9 @@ block_223:
                             text_length += 1;
                         } while (*var_v1_4 != 0);
                     }
-                    glyph_packet = temp_a1_5;
-                    character_index = 0;
-                    text = loading_text;
-                    text_x = 0x270 - (text_length * 0x14);
-                    temp_s7 = g_strlen2(loading_text);
-loop_216:
-                    character = 0x20;
-                    if (character_index < temp_s7) {
-                        character = *text;
-                        text += 1;
-                    }
-                    character_index += 1;
-                    FlushCache(0);
-                    OMakeMsgVifgt(character & 0xFF, glyph_packet, OFontSize[1], 1, text_x, 0x190);
-                    BRI_FIELD(glyph_packet, s64 *, 0x28) = 0x35C;
-                    text_x += OFontSize[1];
-                    BRI_FIELD(glyph_packet, s64 *, 0x20) = (s64) ((BRI_FIELD(glyph_packet, s64 *, 0x20) & 0xfff8001fffffffffULL) | (((u64) BRI_FIELD(gulClutData, u64 *, 0xA20) >> 6) << 0x25));
-                    glyph_packet += 0x90;
-                    if (character_index < 0xB) {
-                        goto loop_216;
-                    }
+                    make_loading_glyphs((u64 *)temp_a1_5, 1,
+                                        0x270 - text_length * 0x14, 0x190,
+                                        loading_text, 11, 81);
                     temp_a3_2 = (((1ULL << 0x10) | 0x80) << 0x10) | 0x8080;
                     i = 0xA;
                     var_v0_8 = (frame * 0x630) + ((char *)brbuf + 0x1460);
@@ -802,14 +795,10 @@ loop_220:
                 if (var_f20 > 0.8f) {
                     var_f20 = 0.8f;
                 }
-                var_v0_9 = (char *)temp_a5 + 0x6300;
-                i = 2;
-                do {
-                    BRI_FIELD(var_v0_9, f32 *, -0x10) = line_position(BRI_FIELD(var_v0_9, f32 *, 0x30), BRI_FIELD(var_v0_9, f32 *, 0x50), var_f20);
-                    BRI_FIELD(var_v0_9, f32 *, 0) = sin_position(BRI_FIELD(var_v0_9, f32 *, 0x40), BRI_FIELD(var_v0_9, f32 *, 0x60), var_f20 * 1.5f);
-                    i--;
-                    var_v0_9 += 4;
-                } while (i >= 0);
+                for (i=0; i<3; i++) {
+                    temp_a5->camera[i] = line_position(temp_a5->from_camera[i], temp_a5->to_camera[i], var_f20);
+                    temp_a5->target[i] = sin_position(temp_a5->from_target[i], temp_a5->to_target[i], var_f20 * 1.5f);
+                }
                 if (CheckSectorReadList() != 0) {
                     fade_start(0x3C, 0, 1);
                     brbuf->fade_active = 1;
@@ -828,13 +817,10 @@ loop_220:
                 }
                 temp_a5->loading_fade = (s32) (temp_v0_8 + 1);
                 i = 2;
-                var_v0_10 = (char *)temp_a5 + 0x6300;
-                do {
-                    BRI_FIELD(var_v0_10, f32 *, -0x10) = line_position(BRI_FIELD(var_v0_10, f32 *, 0x30), BRI_FIELD(var_v0_10, f32 *, 0x50), var_f20_2);
-                    BRI_FIELD(var_v0_10, f32 *, 0) = sin_position(BRI_FIELD(var_v0_10, f32 *, 0x40), BRI_FIELD(var_v0_10, f32 *, 0x60), var_f20_2 * 1.5f);
-                    i--;
-                    var_v0_10 += 4;
-                } while (i >= 0);
+                for (i=0; i<3; i++) {
+                    temp_a5->camera[i] = line_position(temp_a5->from_camera[i], temp_a5->to_camera[i], var_f20_2);
+                    temp_a5->target[i] = sin_position(temp_a5->from_target[i], temp_a5->to_target[i], var_f20_2 * 1.5f);
+                }
                 temp_f2 = (f32) brbuf->loading_fade;
                 brbuf->camera[2] = (f32) (brbuf->camera[2] + (temp_f2 * 0.0005454154f * temp_f2));
                 break;

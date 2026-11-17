@@ -17,7 +17,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 2097,
+ "score": 1928,
  "blocker": "Native camera/general-marker helpers recovered; remaining control flow, PRE and packet-lifetime differences. Generated switch tables remain nonmatching.",
- "note": "Nov17 E: eight bounded builds (one syntax failure), 3663->2097 retained (2041 before final correctness cleanup). Restored six VU sine/cosine operations and 128-bit copies, typed camera/state fields and global arrays, recovered callee arities/general-marker helper, divnop/no-gcse. Removed neighboring raw jump tables from loading string; own 12B string and 28B literals verified. Final cleanup restores original +0x1440 packet address and 64-bit RGBAQ constant; six exact header consumers rechecked."
+ "note": "Nov17 E: eight bounded builds (one syntax failure), 3663->2097 retained (2041 before final correctness cleanup). Restored six VU sine/cosine operations and 128-bit copies, typed camera/state fields and global arrays, recovered callee arities/general-marker helper, divnop/no-gcse. Removed neighboring raw jump tables from loading string; own 12B string and 28B literals verified. Final cleanup restores original +0x1440 packet address and 64-bit RGBAQ constant; six exact header consumers rechecked.",
+ "continue_e_phase": "Recovered native loading glyph creation from the exact g_make_moji_vifgt sibling, typed CLUT records and the callee-confirmed OMakeMsgVifgt prototype. Four camera loops now use native named track arrays; the two cosine loops compile identically to the helper-only result. Five checks: baseline2097; loading glyph helper1928; typed text-color helper2049 rejected; native cosine array loops1928; native loading camera arrays1928. Whole MISMATCH6296/6324; owned28B literals and12B string MATCH, generated180B switch tables MISMATCH. No exact gain."
 }
