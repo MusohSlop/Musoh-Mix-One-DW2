@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:49:16+00:00",
+ "generated_utc": "2026-11-17T19:52:22+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -11241,7 +11241,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/048_event/_SetEvScheduler.c",
-   "score": 1325
+   "score": 1310
   },
   {
    "address": "0x285758",
@@ -16076,7 +16076,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/get_replaydata.c",
-   "score": 557
+   "score": 522
   },
   {
    "address": "0x2b9468",
