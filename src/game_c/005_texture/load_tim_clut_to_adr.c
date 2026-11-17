@@ -1,112 +1,50 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
 typedef unsigned long long u64;
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
+typedef unsigned int u32;
+extern u64 LoadPixelToAdr(u32 *data, int type, int address);
+extern u64 LoadClut0ToAdr(u32 *data, int is8, int index, u64 address, int mode, u64 *next);
 
-#define NULL 0
-s32 LoadClut0ToAdr(); /* extern */
-u64 LoadPixelToAdr();                  /* extern */
-
-u64 load_tim_clut_to_adr(void *arg0, s32 arg1, s64 *arg2) {
-    M2C_UNK var_s3;
-    s32 temp_a0_2;
-    s32 temp_a0_3;
-    s32 temp_a1;
-    s32 temp_s1;
-    s32 temp_v0_3;
-    s32 var_a0;
-    s32 var_a1_2;
-    s32 var_a2;
-    s32 var_a3;
-    s32 var_s4;
-    s32 var_v0;
-    s64 temp_a4;
-    s64 temp_a5;
-    s64 var_a0_2;
-    s64 var_a1;
-    u32 temp_v0_2;
-    u64 temp_v0;
-    void *temp_a0;
-
-    temp_a0 = arg0 + 4;
-    var_s4 = 0;
-    temp_a1 = M2C_FIELD(arg0, s32 *, 4);
-    temp_s1 = temp_a1 & 8;
-    var_a0 = temp_a0 + 4;
-    if (temp_s1 != 0) {
-        var_s4 = var_a0;
-        var_a0 = var_s4 + (((u32) M2C_FIELD(temp_a0, u32 *, 4) >> 2) * 4);
+u64 load_tim_clut_to_adr(u32 *data, int address, u64 *next)
+{
+    u32 *palette = 0;
+    int is8 = 0;
+    u32 type;
+    int has_palette;
+    u64 tex, end;
+    data++;
+    type = *data++;
+    has_palette = type & 8;
+    if (has_palette) {
+        u32 length = *data;
+        palette = data;
+        data += length / 4;
     }
-    temp_v0 = LoadPixelToAdr(var_a0, temp_a1, arg1);
-    temp_a5 = (s64) (((temp_v0 >> 0x14) & 0x3F) << 0x20) >> 0x20;
-    var_a0_2 = (s64) (((temp_v0 >> 0x1A) & 0xF) << 0x20) >> 0x20;
-    var_a1 = (s64) (((temp_v0 >> 0x1E) & 0xF) << 0x20) >> 0x20;
-    var_a3 = 1;
-    if (var_a0_2 > 0) {
-        do {
-            var_a0_2 -= 1;
-            var_a3 = (var_a3 * 2) & 0xFFFF;
-        } while (var_a0_2 > 0);
-    }
-    var_a2 = 1;
-    if (var_a1 > 0) {
-        do {
-            var_a1 -= 1;
-            var_a2 = (var_a2 * 2) & 0xFFFF;
-        } while (var_a1 > 0);
-    }
-    var_a1_2 = 0;
-    switch (temp_a5) {
-    case 0x0:
-    case 0x1:
-    case 0x30:
-    case 0x31:
-        var_v0 = var_a3 * var_a2;
-block_13:
-        var_a1_2 = var_v0;
-        break;
-    case 0x2:
-    case 0xA:
-    case 0x32:
-    case 0x3A:
-        temp_v0_2 = var_a3 * var_a2;
-        var_v0 = (s32) (temp_v0_2 + (temp_v0_2 >> 0x1F)) >> 1;
-        goto block_13;
-    case 0x13:
-        temp_a0_2 = var_a3 * var_a2;
-        var_v0 = (s32) ((temp_a0_2 > -1) ? temp_a0_2 : (temp_a0_2 + 3)) >> 2;
-        goto block_13;
-    case 0x14:
-        temp_a0_3 = var_a3 * var_a2;
-        var_v0 = (s32) ((temp_a0_3 > -1) ? temp_a0_3 : (temp_a0_3 + 7)) >> 3;
-        goto block_13;
-    }
-    temp_a4 = ((temp_v0 & 0x3FFF) << 6) + var_a1_2;
-    if (temp_s1 != 0) {
-        temp_v0_3 = (temp_v0 >> 0x14) & 0x3F;
-        if (temp_v0_3 == 0x13) {
-            var_s3 = 1;
-        } else {
-            var_s3 = ((temp_v0_3 ^ 0x14) == 0) ? 0 : 0;
+    tex = LoadPixelToAdr(data, type, address);
+    {
+        u64 format_bits = tex >> 20;
+        int tw = (tex >> 26) & 15, th = (tex >> 30) & 15;
+        int format = format_bits & 63;
+        u64 base = (tex & 0x3fff) << 6;
+        unsigned short width = 1, height;
+        u64 size;
+        while (tw > 0) { width *= 2; tw--; }
+        height = 1;
+        while (th > 0) { height *= 2; th--; }
+        size = 0;
+        switch (format) {
+        case 0: case 1: case 48: case 49: size = width * height; break;
+        case 2: case 10: case 50: case 58: size = width * height / 2; break;
+        case 19: size = width * height / 4; break;
+        case 20: size = width * height / 8; break;
         }
-        return (temp_v0 & (-1U >> 0x1B)) | (LoadClut0ToAdr(var_s4, var_s3, 0, temp_a4, 2, arg2, temp_s1) & (-0x20 << 0x20));
+        end = base + size;
     }
-    if (arg2 != NULL) {
-        *arg2 = temp_a4;
+    if (has_palette) {
+        u64 format = (tex >> 20) & 63;
+        if (format == 19) is8 = 1;
+        else if (format == 20) is8 = 0;
+        return (tex & 0x1fffffffffULL) |
+            (LoadClut0ToAdr(palette, is8, 0, end, 2, next) & 0xffffffe000000000ULL);
     }
-    return temp_v0;
+    if (next) *next = end;
+    return tex;
 }

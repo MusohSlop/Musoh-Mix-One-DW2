@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111-01",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,7 +15,7 @@
   "0x20cb30"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 31,
- "blocker": "is8 test: original keeps bne + li a1,1 with 64-bit compare; every if/else/switch/type form becomes movz or sltiu"
+ "state": "exact",
+ "score": 0,
+ "notes": "2026-11-17: fresh check.py MATCH100 B. u64 psm, explicit PSMT4 else branch, data header advance before format extraction, 991111-01 compiler. No macros or shared-header edits."
 }
