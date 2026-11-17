@@ -42,3 +42,7 @@ matched:2b1a08 g_SetEffectPaperSoldier760B plainC,whole owned literals MATCH. Fo
 rejected:215d80 CheckPadData scratch672B MATCH requires volatile counter but exactcallback216258 fails consistentqualifier(score5,same388B,changedbranch/delayslot). No tracked declaration change or newmatch accepted.
 tried:2b6938 engi_mode_flow targeted baselineRTL+naturalexit-switch both8; source restored. Missing duplicated loop-exit comparison remains, no realprototype discrepancy identified.
 tried:213960 stage_eff_light_anim targeted phase baseline24,amount helper82,clamp-only helper72; sources unchanged. Global random/phase priority and clamp delay-slot differences remain; no speculative extra uses retained.
+
+tried:2b4f90 g_InitStageEffectWeather targeted RTL phase: current18 baseline, early template pointer60 adds loop setup, early timer zero20 preserves unwanted packet ordering. No source retained; constant67 materialization/store lifetime and template-high schedule remain. Three checks total.
+
+tried:2ebb50 static flag defaults constructor targeted RTL phase stays2: baseline plus native Clear().SetDefaults() chaining identical. Epilogue s0 restore depends on final field store, while ra/s1 restores ready first. No source change or unsupported scheduling fence retained.
