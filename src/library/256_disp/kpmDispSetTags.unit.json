@@ -16,9 +16,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 231,
- "blocker": "register allocation/scheduling of the argument/local setup (t.mb stores, imagew in t1 vs t4) and inner-loop pseudo assignment; eop as (i == endx-1 && j == endy-1) keeps the xor in the inner loop",
+ "score": 218,
+ "blocker": "Argument setup, inner-loop register allocation and branch layout remain. The native destination y cursor starts from the display offset and advances per macroblock.",
  "wave091": "Late q251, reused tags parameter240, late macroblock dimensions288/272, image pointer in loop header240, bitwise EOP287, split arrays306. Retain240.",
  "wave091_C": "Targeted no-rerun-loop-opt remains240; no source change.",
- "wave091_F": "Four fresh checks including baseline. Native endy bound calculation after initial DMA tag restores original y-limit setup placement,240->231. Typed crop-axis helper266 and both limits after tag244 rejected. Whole960/956B valid MISMATCH, no owned data. Remaining argument and inner-loop allocation."
+ "wave091_F": "Four fresh checks including baseline. Native endy bound calculation after initial DMA tag restores original y-limit setup placement,240->231. Typed crop-axis helper266 and both limits after tag244 rejected. Whole960/956B valid MISMATCH, no owned data. Remaining argument and inner-loop allocation.",
+ "wave115": "Eight canonical object comparisons including baseline. Original 0x306e5c loads y offset into the inner-loop position register and 0x306f80 advances it by 16 for each macroblock. Retain the corresponding destination cursor, 231 to 218, valid whole MISMATCH 964/956 B, 11 grounded relocations and no owned data. Height-first initialization alone scored 223; native display buffer inclusion was code-neutral and other probes regressed or tied."
 }

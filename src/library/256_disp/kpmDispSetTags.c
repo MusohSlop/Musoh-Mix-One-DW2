@@ -63,17 +63,20 @@ void kpmDispSetTags(KpmDisp *d, QWORD *tags, unsigned char *image, int page, int
 	q = setBITBLTBUF(q, fbp, fbw, 0);
 	q = setTRXREG(q, 16, 16);
 	for (i = 0; i < t.mb[0]; i++) {
+		int destination_y = t.off[1];
+
 		for (j = 0; j < t.mb[1]; j++) {
 			if (i >= t.skip[0] && i < endx && j >= t.skip[1] && j < endy) {
 				eop = (i == endx - 1 && j == endy - 1);
 				q = setDMAscTag(q, 0, 0, 0, 1, 0, 4);
 				q = setGIFtag(q, 0xe, 1, 0, 0, 0, 0, 2);
-				q = setTRXPOS(q, 0, t.off[0] + i * 16, t.off[1] + j * 16);
+				q = setTRXPOS(q, 0, t.off[0] + i * 16, destination_y);
 				q = setTRXDIR(q, 0);
 				q = setGIFtag(q, 0, 0, 2, 0, 0, eop, 64);
 				q = setDMAscTag(q, 0, (unsigned int)image & 0x0fffffff, 0, 3, 0, 64);
 			}
 			image += 1024;
+			destination_y += 16;
 		}
 	}
 	setDMAscTag(q, 0, 0, 0, 7, 0, 0);
