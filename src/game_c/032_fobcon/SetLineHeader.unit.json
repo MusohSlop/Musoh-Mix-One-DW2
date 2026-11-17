@@ -15,7 +15,7 @@
     "0x2486a0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 3,
-  "note": "wave091/C: signed byte offset before adding fieldObj, shared inline bump allocation, and per-arm kind stores reduce 101 to 3. Remaining constant -1 uses v1 instead of a0 at the two link tests. Short kind and no-regmove do not alter this; upfront kind initialization changes control flow."
+  "state": "exact",
+  "score": 0,
+  "note": "wave091/F: whole 356-byte MATCH, five grounded relocations, no owned data. After RTL diagnosis, move existing kind=3 before the last-link test while retaining per-arm kind stores. The kind/sentinel live ranges now overlap, forcing sentinel -1 from v1 to original a0; later jump merging preserves all branches. Three fresh checks including baseline; outer-arm-only store variant 45 rejected. Header unchanged."
 }

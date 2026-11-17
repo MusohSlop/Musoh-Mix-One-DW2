@@ -25,7 +25,12 @@ void playback_camera(const unsigned char *data,Camera155*view,float frame){
    case 12:view->target[0]=value;break;
    case 13:view->target[1]=value;break;
    case 14:view->target[2]=value;break;
-   case 15:if(manager&&!manager->wide)view->fov=value*180.0f/3.1415927410125732f*1.3300000429153442f;else view->fov=value*180.0f/3.1415927410125732f*1.8600000143051147f;break;
+   case 15:
+    if(manager) {
+     if(!manager->wide) view->fov=value*180.0f/3.1415927410125732f*1.3300000429153442f;
+     else view->fov=value*180.0f/3.1415927410125732f*1.8600000143051147f;
+    } else view->fov=value*180.0f/3.1415927410125732f*1.8600000143051147f;
+    break;
    case 16:view->roll=normalize_ang(-value*3.1415927410125732f/180.0f);break;
   }
   data+=stride*keys*4;
