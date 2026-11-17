@@ -16,5 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 619
+ "score": 527,
+ "note": "Explicit opening-message group pointers, one point cursor and guarded leader/target lookup recover coordinate loads and conditional lifetimes.",
+ "blocker": "Remaining saved-register rotation and condition/message scheduling after 8 attempts."
 }
