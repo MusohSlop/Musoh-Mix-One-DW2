@@ -15,8 +15,7 @@
   "0x29bd70"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 17,
- "blocker": "Original copies the checked ship pointer into the saved object register in the first angle branch delay slot. Remaining stored-angle floating-register differences.",
- "note": "Initialize the stored angle through the indexed access, then normalize it through the existing angle helper and a scoped field pointer, following the exact ship-update family. Both loop induction registers and all matrix arguments recover. The body is 808 B, with 16 B of owned literals matching."
+ "state": "exact",
+ "score": 0,
+ "note": "The checked ship slot supplies the object pointer before the first angle test. The stored phase shares its value across the initial store and normalization, as in g_EventShowShip. Whole 808 B MATCH, all 16 owned literal bytes MATCH and seven resolved relocations."
 }

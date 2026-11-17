@@ -8,8 +8,8 @@ void _EventMoveShipUnit(void)
     int i;
 
     for (i = 0; i < 20; i++) {
-        Gobj *obj = _sMotEveData.ship[i];
-        if (obj) {
+        if (_sMotEveData.ship[i]) {
+            Gobj *obj = _sMotEveData.ship[i];
             angle = _sMotEveData.ship_angle[i];
             prev = angle;
             angle -= 0.10471975803375244f;
@@ -37,10 +37,17 @@ void _EventMoveShipUnit(void)
             obj->box[1][1] += v[1];
             obj->box[1][2] += v[2];
             ee_vu0_rotzyx_trans(obj->matrix, obj->rotation, obj->position);
-            _sMotEveData.ship_angle[i] += 0.10471975803375244f;
             {
-                float *stored_angle = &_sMotEveData.ship_angle[i];
-                *stored_angle = eve_normalize_angle(*stored_angle);
+                float value = _sMotEveData.ship_angle[i] + 0.10471975803375244f;
+                _sMotEveData.ship_angle[i] = value;
+                {
+                    float *stored_angle = &_sMotEveData.ship_angle[i];
+                    if (value > 3.1415927410125732f)
+                        value -= 6.2831854820251465f;
+                    else if (value <= -3.1415927410125732f)
+                        value += 6.2831854820251465f;
+                    *stored_angle = value;
+                }
             }
         }
     }
