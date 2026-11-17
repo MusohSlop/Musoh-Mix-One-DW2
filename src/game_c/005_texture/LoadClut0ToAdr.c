@@ -38,6 +38,22 @@ typedef struct {
     s16 height;
 } TimClutBlock;
 
+/* The GS format controls the VRAM address step between palettes. */
+static __inline__ s32 PaletteStride(s32 width, s32 height, s32 format)
+{
+    switch (format) {
+    case 0: case 1: case 0x30: case 0x31:
+        return width * height;
+    case 2: case 0xA: case 0x32: case 0x3A:
+        return width * height / 2;
+    case 0x13:
+        return width * height / 4;
+    case 0x14:
+        return width * height / 8;
+    }
+    return 0;
+}
+
 u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u64 *arg5) {
     struct { u16 width, height; u64 format; } sp __attribute__((aligned(16)));
     u64 *sp10;
@@ -46,12 +62,11 @@ u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u
     s32 sp20;
     u64 sp28;
     s32 sp30;
-    s64 sp38;
+    u64 sp38;
     u64 sp40;
-    s64 sp48;
+    u64 sp48;
     s16 temp_a4;
     s16 temp_a5_2;
-    s32 width, height;
     s32 temp_a0;
     s32 temp_a0_2;
     s32 biased_width, rounded_width;
@@ -106,23 +121,7 @@ u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u
     sp14 = temp_v0;
     memcpy(temp_v0, arg0 + 1, var_s0);
     temp_s2 = pMalloc(0x20);
-    width = sp.width;
-    height = sp.height;
-    var_a3 = 0;
-    switch ((s32)var_s1) {
-    case 0: case 1: case 0x30: case 0x31:
-        var_a3 = width * height;
-        break;
-    case 2: case 0xA: case 0x32: case 0x3A:
-        var_a3 = width * height / 2;
-        break;
-    case 0x13:
-        var_a3 = width * height / 4;
-        break;
-    case 0x14:
-        var_a3 = width * height / 8;
-        break;
-    }
+    var_a3 = PaletteStride(sp.width, sp.height, (s32)var_s1);
     var_s0_2 = arg3;
     biased_width = sp.width + 0x3F;
     sp18 = (s64) var_a3;
@@ -132,13 +131,17 @@ u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u
     sp28 = (u64)rounded_width >> 6;
     var_a0 = 0;
     sp40 = var_s0_2 >> 6;
-    sp48 = (s64) arg2 << 0x30;
+    sp48 = (u64)(s64)arg2 << 48;
     sp38 = sp.format << 0x33;
     if (sp20 > 0) {
         sp30 = var_s8 * 2;
         do {
             var_s1_2 = 0;
             if (var_s8 != 0) {
+                /* These register inputs are fixed for all tiles in this palette. */
+                s16 dest_base = (s16)(var_s0_2 >> 6);
+                s16 dest_blocks = (s16)sp28;
+                s16 dest_format = (s16)sp.format;
                 var_s0_3 = sp14 + (var_a0 * sp30 * 0x10);
                 do {
                     M2C_FIELD(temp_s2, s64 *, 0) = (s64) M2C_FIELD(var_s0_3, s64 *, 0);
@@ -151,7 +154,7 @@ u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u
                     temp_v0_3 = M2C_FIELD(var_s0_3, s64 *, 0x18);
                     var_s0_3 += 0x20;
                     M2C_FIELD(temp_s2, s64 *, 0x18) = temp_v0_3;
-                    sceGsSetDefLoadImage(LoadImageEnv, (s16) ((var_s0_2 >> 6) & 0xFFFF), (s16) (sp28 & 0xFFFF), (s16) (sp.format & 0xFFFF), temp_a4, temp_a5_2, 8, 2);
+                    sceGsSetDefLoadImage(LoadImageEnv, dest_base, dest_blocks, dest_format, temp_a4, temp_a5_2, 8, 2);
                     FlushCache(0);
                     SetDraw(0);
                     sceGsExecLoadImage(LoadImageEnv, temp_s2);
@@ -168,5 +171,9 @@ u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u
     if (sp10 != NULL) {
         *sp10 = var_s0_2;
     }
-    return (sp40 << 0x25) | (0x8000ULL << 0x30) | ((sp48 << 8) | sp38);
+    {
+        u64 base_and_load = (sp40 << 37) | (1ULL << 63);
+        u64 index_and_format = (sp48 << 8) | sp38;
+        return base_and_load | index_and_format;
+    }
 }
