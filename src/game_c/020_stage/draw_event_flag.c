@@ -11,12 +11,12 @@ typedef struct EventEnvPacket {
     StageQword tail;
 } EventEnvPacket;
 
-static __inline__ void *InitializeEnvironment(void *pk, StageMatrix matrix, void *light, unsigned int flags)
+static __inline__ EventEnvPacket *InitializeEnvironment(StageVif1Packet *pk, StageMatrix matrix, void *light, unsigned int flags)
 {
     int lights = (flags & 0x10) >> 4;
     int type = (flags & 0xf80) >> 7;
     int mode;
-    void *env;
+    EventEnvPacket *env;
     lights++;
     mode = 0;
 
@@ -28,12 +28,12 @@ static __inline__ void *InitializeEnvironment(void *pk, StageMatrix matrix, void
     }
     if (flags & 2)
         mode++;
-    env = sceVif1PkReserve(pk, 76);
+    env = sceVif1PkReserve(pk, sizeof(EventEnvPacket) / sizeof(unsigned int));
     init_env_packet(env, matrix, mode, lights);
     return env;
 }
 
-void draw_event_flag(void *packet, StageMatrix matrix)
+void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
 {
     StageMatrix local;
     VertexAnimObject *object;
@@ -79,7 +79,7 @@ void draw_event_flag(void *packet, StageMatrix matrix)
         local[3][2] = object->pos[2];
         sceVu0MulMatrix(matrix, matrix, local);
     }
-    env = sceVif1PkReserve(packet, 76);
+    env = sceVif1PkReserve(packet, sizeof(EventEnvPacket) / sizeof(unsigned int));
     init_env_packet(env, matrix, 2, 0);
     n = object->count;
     ref = (StageQword *)object->refs;
