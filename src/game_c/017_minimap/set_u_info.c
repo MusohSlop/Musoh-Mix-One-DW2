@@ -1,24 +1,34 @@
 #include "017_minimap.h"
 
-/* unit_group as seen from minimap.c: 144 groups of 9 units (0x250 bytes each). */
-typedef struct MiniGroupUnit {unsigned char pad[28];unsigned char dead;unsigned char pad2[563];} MiniGroupUnit;
-typedef struct MiniGroup {MiniGroupUnit unit[9];short pad;short status;unsigned char pad2[12];} MiniGroup;
+/* In the battle unit array, each minimap view starts a 0x250-byte record. */
+typedef struct MiniGroupUnit {
+    MiniUnit unit;
+    unsigned char tail[0x250 - sizeof(MiniUnit)];
+} MiniGroupUnit;
+
+typedef struct MiniGroup {
+    MiniGroupUnit units[9];
+    unsigned char side, leader;
+    short index;
+    unsigned char tail[12];
+} MiniGroup;
+
 extern MiniGroup *unit_group;
 
 void set_u_info(void)
 {
     int count = 0;
     int g, u, i;
-    MiniGroupUnit *unit;
+    MiniUnit *unit;
 
     for (g = 0; g < 144; g++) {
-        if (unit_group[g].status != 255) {
+        if (unit_group[g].index != 255) {
             for (u = 0; u < 9; u++) {
-                unit = &unit_group[g].unit[u];
+                unit = &unit_group[g].units[u].unit;
                 if (!unit->dead) {
                     if (count >= 324)
                         return;
-                    unit_buff[count].unit = (MiniUnit *)unit;
+                    unit_buff[count].unit = unit;
                     count++;
                 }
             }
