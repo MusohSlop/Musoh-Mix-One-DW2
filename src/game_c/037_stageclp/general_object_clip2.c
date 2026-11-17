@@ -43,6 +43,8 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
         object = pGob_tr;
     }
     for (i = 0; object; object = object->next, i++) {
+        long clip1, clip2;
+
         if (mode == 0) {
             if (object == pGob_tr)
                 break;
@@ -75,7 +77,9 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
             continue;
         }
         stage_bbox_vec(object->box[0], object->box[1]);
-        type = stage_bbox_type_or(stage_bbox_clip1(), stage_bbox_clip2(), attr);
+        clip1 = stage_bbox_clip1();
+        clip2 = stage_bbox_clip2();
+        type = stage_bbox_type_or(clip1, clip2, attr);
         if (type) {
             object->attr = attr | type;
             STAGE_PUSH_LINK(object, mode + 3)
