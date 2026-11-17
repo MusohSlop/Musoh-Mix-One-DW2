@@ -44,7 +44,14 @@ static __inline__ void ModifyEnv(int index,unsigned char volume,unsigned int pan
 
 typedef struct {float x,y,z,w;} Vec;
 typedef struct Point Point;
-struct Point {int unused;Point *next;short type;unsigned short tone,active;unsigned char channel,pad;Vec position;};
+struct Point {
+ Point *prev, *next;
+ short type;
+ short tone;
+ unsigned short active;
+ unsigned short channel; /* The queue uses its low byte. */
+ Vec position, min, max;
+};
 extern Point *pSobjHead;
 extern int gGameMode;
 extern int env_timer __asm__("timer.320");
@@ -78,16 +85,16 @@ void msSePointEnv(void) {
  for(i=0;i<32;i++)count+=CheckEnv(1,i);
  for(;point;point=point->next){
   if(CheckPosInBox(point,&view)){
-   if(!PointVolume(&volume,&pan,&point->position,5,point->tone,1.0f,7500.0f)){volume=0;pan=64;}
+   if(!PointVolume(&volume,&pan,&point->position,5,(unsigned short)point->tone,1.0f,7500.0f)){volume=0;pan=64;}
    if(count<2&&!point->active){
-    if(!CheckEnv(1,point->channel)){
-     msSeOnIdEnv(1,point->tone,127,pan,point->channel);
-     ModifyEnv(1,volume,pan,point->channel);
+    if(!CheckEnv(1,(unsigned char)point->channel)){
+     msSeOnIdEnv(1,(unsigned short)point->tone,127,pan,(unsigned char)point->channel);
+     ModifyEnv(1,volume,pan,(unsigned char)point->channel);
      point->active=1;env_timer=6;
     }
-   }else if(CheckEnv(1,point->channel))ModifyEnv(1,volume,pan,point->channel);
+   }else if(CheckEnv(1,(unsigned char)point->channel))ModifyEnv(1,volume,pan,(unsigned char)point->channel);
   }else if(point->active){
-   if(CheckEnv(1,point->channel)){StopEnv(1,point->channel);point->active=0;}
+   if(CheckEnv(1,(unsigned char)point->channel)){StopEnv(1,(unsigned char)point->channel);point->active=0;}
   }
  }
 }
