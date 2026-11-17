@@ -10,13 +10,13 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/048_event/_SetEvScheduler.bindings.json",
  "functions": [
   "0x284318"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 3909,
- "blocker": "m2c --valid-syntax mechanical draft (jump table restored as jtbl_003ab5d0); types/fields not yet recovered",
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 4148->3909"
+ "score": 1351,
+ "blocker": "w091-D: recovered omitted VU identity/rotation/trig/atan2/sqrt/abs, real View camera and vectors, byte/word array strides, typed event/manager records, script dispatch, actor tail helper and grounded call signatures. Now valid MISMATCH5164/5180, 64-byte .lit4 MATCH; 1024-byte switch table bound but differs with code destinations. Remaining saved-register/frame layout, branch/tail merging, and local scheduling.",
+ "note": "Eight compiler invocations including syntax recovery and one unchanged rebuild. Baseline INVALID3909 (unbound legacy jump-table symbol); initial semantic recovery1462; corrected manager/read widths and unsigned camera duration1432; typed manager/dispatch/actor-tail helper1340; no-expensive1416; final1351 restores full-width negation of signed command halfwords and captures event id before flags are cleared. The lower1340 form narrows negated -32768 and is not retained. No exact gain claimed. Shared macros only; headers/tools untouched."
 }
