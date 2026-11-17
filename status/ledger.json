@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:27:53+00:00",
+ "generated_utc": "2026-11-17T19:32:25+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -7032,7 +7032,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/033_locus/SetWeaponLocus.c",
-   "score": 145
+   "score": 53
   },
   {
    "address": "0x24a898",
@@ -10057,7 +10057,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/army_leader_dead_check_and_mes.c",
-   "score": 104
+   "score": 41
   },
   {
    "address": "0x266600",
@@ -16634,7 +16634,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/074_stopmess/SMES_StartMess.c",
-   "score": 210
+   "score": 196
   },
   {
    "address": "0x2c27d0",
@@ -16801,7 +16801,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c",
-   "score": 579
+   "score": 574
   },
   {
    "address": "0x2c5400",
@@ -18285,7 +18285,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/101_Scene00/OnHandleVSync__Fi.cpp",
-   "score": 4
+   "score": 2
   },
   {
    "address": "0x2cfeb8",
@@ -18576,7 +18576,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo.cpp",
-   "score": 110
+   "score": 13
   },
   {
    "address": "0x2d4f50",
@@ -18640,7 +18640,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/112_Scene03/Init.cpp",
-   "score": 101
+   "score": 18
   },
   {
    "address": "0x2d5810",
@@ -18659,7 +18659,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/112_Scene03/Update.cpp",
-   "score": 108
+   "score": 64
   },
   {
    "address": "0x2d6130",
@@ -18714,7 +18714,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.cpp",
-   "score": 117
+   "score": 22
   },
   {
    "address": "0x2d7440",
@@ -21399,7 +21399,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.cpp",
-   "score": 769
+   "score": 751
   },
   {
    "address": "0x2f0a08",
@@ -22816,7 +22816,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/Create.cpp",
-   "score": 101
+   "score": 57
   },
   {
    "address": "0x2f8b78",
