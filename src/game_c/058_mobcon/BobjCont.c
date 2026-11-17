@@ -3,7 +3,7 @@
 
 extern Bobj *pBobjHead;
 extern void SetItem(int, float *, int, int);
-extern void msSeOn3D(int, int, int, float *);
+extern void msSeOn3D(unsigned int, unsigned int, unsigned char, float *);
 
 /* Inline copy of SetFragment. */
 static __inline__ void mobcon_set_fragment(FragEntry *frag, int count, MobjVector base,
