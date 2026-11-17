@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 496,
- "blocker": "wave091/C: use the exact get_character_cnt source family (legacy slot_D134); 613 -> 496. Remaining front-end copy/branch shape, scalar allocation and sprite store scheduling. Parked after eight attempts."
+ "score": 296,
+ "blocker": "native sprite helper phase reduces496->296; remaining glyph branch/register shape and Wides reload/coordinate scheduling",
+ "note": "C continuation: old eight probes addressed glyph lookup. Fresh sprite phase seven checks: baseline496, position+UV helpers296, GS XYZ bitfields475, packed union489, UV-only410, quotient-first514, endpoint UV helper296. Retain ordinary fields and canonical dimension helpers; final source rebuilt, whole checker MISMATCH, owned data MATCH."
 }

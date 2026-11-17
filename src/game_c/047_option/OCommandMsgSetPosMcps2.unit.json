@@ -1,22 +1,22 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x278de0"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 134,
-  "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function.",
-  "blocker": "Special-glyph flag materialization and loop setup register allocation remain."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x278de0"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 128,
+ "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function. C continuation: Apply sibling native packet/frame layout134->128; baseline and native two checks. Flag/width/height/zero lifetimes remain.",
+ "blocker": "Special-glyph flag materialization and loop setup register allocation remain."
 }

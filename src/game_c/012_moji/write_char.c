@@ -27,6 +27,17 @@ static __inline__ int get_char_index(int c,int punctuation){
 }
 
 
+static __inline__ void sprite_position(MojiSprite *s,int x,int y,int width,int height,int z)
+{
+ s->x0=x<<4;s->y0=y<<4;s->z0=z;
+ s->x1=(x+width)<<4;s->y1=(y+height)<<4;s->z1=z;
+}
+static __inline__ void sprite_uv(MojiSprite *s,int u,int v,int width,int height)
+{
+ s->u0=u<<4;s->v0=v<<4;
+ s->u1=(u+width)<<4;s->v1=(v+height)<<4;
+}
+
 void write_char(int c, int font)
 {
     int ofs[3][2] = {{0, 0}, {0, 0}, {0x200, 0xa0}};
@@ -57,20 +68,12 @@ void write_char(int c, int font)
             int py = y + 1948;
             int n = c * w;
             int u, v;
-            s->z1 = 0xffff;
-            s->z0 = 0xffff;
-            s->y0 = py * 16;
-            s->x1 = (px + w) * 16;
-            s->y1 = (py + w / 2) * 16;
-            s->x0 = px * 16;
+            sprite_position(s,px,py,w,w/2,0xffff);
             Sp_cnt++;
             Now_x = x + Wides[font];
             u = n % div[font] + ofs[font][0];
-            s->u0 = u * 16;
-            s->u1 = (u + w) * 16;
             v = n / div[font] * w + ofs[font][1];
-            s->v0 = v * 16;
-            s->v1 = (v + w) * 16;
+            sprite_uv(s,u,v,w,w);
             if (640 - Wides[0] < Now_x) {
                 Now_x = 0;
                 Now_y = y + Wides[font] / 2;
