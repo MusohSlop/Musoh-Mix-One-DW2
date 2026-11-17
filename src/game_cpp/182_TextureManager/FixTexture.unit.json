@@ -19,9 +19,8 @@
   "0x2f99e0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 9,
- "blocker": "Packed signed16 size fields recover both palette-size lh+sra4 sequences and all following register/schedule bytes. Lower-half textureSize still combines to lhu+sll16+sra20 rather than lh+sra4;220/216bytes.",
+ "state": "exact",
+ "score": 0,
  "rtl_phase_resume": {
   "checks": 5,
   "scores": [
@@ -32,6 +31,8 @@
    38
   ],
   "retained": "Adjacent signed16 size components represented as a packed signed bitfield word at the same12/14byte offsets. Native type hypothesis; original source form is not uniquely determined by accesses.",
-  "rejected": "Int size accessors, shifted block-count accessors, and explicit promoted local sizes all38. No width casts, padding, volatile, flags or tools changed."
- }
+  "rejected": "Int size accessors, shifted block-count accessors, and explicit promoted local sizes all38. No width casts, padding, volatile, flags or tools changed.",
+  "remaining_at_that_stage": "Packed signed16 size fields recover both palette-size lh+sra4 sequences and all following register/schedule bytes. Lower-half textureSize still combines to lhu+sll16+sra20 rather than lh+sra4;220/216bytes."
+ },
+ "native_texture_ranges": "Five pinned builds. The header prefix agrees with AddTextureFromDIB; AddChunk establishes the two texture-manager start and end arrays. Converting the signed image qword count to bytes and then to 256-byte GS blocks recovers lh at +0x54 and sra 4 at +0x58. The direct relocated checker reports MATCH on all 216 bytes, with the WriteFrameBufferImmediate relocation resolved to 0x2f8fb8. No owned data."
 }
