@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 909,
- "blocker": "raw m2c draft compiled as C (placeholder for a C++ method; symbol is the literal mangled name); needs class layouts"
+ "score": 61,
+ "blocker": "Six attempts: original global repeat count/matrix base/DMA constant registers differ, plus matrix address operand order and envelope packet temporary registers. Integer DMA-address trial57 was reverted in favor of typed matrix pointers; fno-strict-aliasing245 rejected.",
+ "note": "wave091 A: native C++ lit primitive and envelope writer,909 ->61,740/740bytes; valid whole MISMATCH. Captures envelope inputs before packet stores, preserves original store/iterator order. CLightModelObj/CEnvelopePrim now shared in177 header with known virtual destructor. Both exact177 functions remain whole MATCH; InitEnvelope remains105."
 }
