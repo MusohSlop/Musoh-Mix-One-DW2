@@ -3,18 +3,20 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
   "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/010_motion/set_interpolate_motion.bindings.json",
  "functions": [
   "0x2121e8"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 974
+ "score": 88,
+ "blocker": "Original and candidate1612 B; first0x40c differs. Remaining direct-angle-distance f12/f2 allocation shifts two absolute-value temporaries; final three-axis loop pointer allocation and update scheduling. Eight compiler invocations completed.",
+ "note": "Wave091-D: recovered raw m2c draft INVALID974 to valid88. Typed model/bone/curve records restore stack layout and original272-byte frame. Corrected double-scaled float-pointer increments, channel-mask source, and numeric bitcasts; shared ee_fabs_mask restores all six absolute values. Native division under shortloop, polynomial before mask update, shared range counter and direct curve preparation recover exact prefix0x40c. Owned .rodata24 B/6 relocations and .lit4 40 B MATCH. Trials: raw974; parse failure; typed351(unbound), direct preparation243(unbound)/209 bound, field/counter lifetimes189, polynomial/angle-helper/loop90, final-loop helper94, curve initialization/nested helper88. Authoritative MISMATCH1612/1612. No exact gain."
 }

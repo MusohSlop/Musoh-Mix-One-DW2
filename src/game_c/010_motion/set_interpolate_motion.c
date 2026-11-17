@@ -1,264 +1,154 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
-#define NULL 0
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
-typedef unsigned long long u64;
-typedef unsigned int s128 __attribute__((mode(TI)));
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
+#include "010_motion.h"
 
-f32 fmodf(f32, f32);
+extern float fmodf(float, float);
 
-void set_interpolate_motion(void *arg0, void *arg1, s32 arg2, s32 arg3, f32 fparg0) {
-    u32 sp4;
-    s32 sp8;
-    s32 spC;
-    f32 sp10;
-    f32 sp14;
-    f32 sp18;
-    f32 sp20;
-    f32 sp24;
-    f32 sp28;
-    f32 sp2C;
-    f32 sp30;
-    f32 sp34;
-    f32 sp38;
-    f32 sp3C;
-    s32 sp40;
-    f32 *temp_s1;
-    f32 *var_v0;
-    f32 *var_v0_2;
-    f32 *var_v1_2;
-    f32 temp_a0_2;
-    f32 temp_f12;
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f1_3;
-    f32 var_f0;
-    f32 var_f0_2;
-    f32 var_f0_3;
-    f32 var_f0_4;
-    f32 var_f1;
-    f32 var_f1_2;
-    f32 var_f1_3;
-    f32 var_f1_4;
-    f32 var_f1_5;
-    f32 var_f2;
-    s32 temp_a0;
-    s32 temp_s8;
-    s32 var_a0;
-    s32 var_a1_2;
-    s32 var_s2;
-    s32 var_s2_2;
-    s32 var_s2_3;
-    s32 var_s3;
-    s32 var_v1;
-    u32 temp_a3;
-    u32 temp_v1;
-    u32 var_a1;
-    void *temp_s0;
-    void *temp_v0;
-    void *var_a2;
-    void *var_s0;
-    void *var_s0_2;
-    void *var_s1;
+typedef struct InterpolateModel {
+    unsigned char pad0[12];
+    MotionBone *bones;
+    unsigned char pad10[0x21d0 - 0x10];
+    float root_height;
+} InterpolateModel;
 
-    var_s2 = arg2;
-    var_s0 = M2C_FIELD(arg1, s32 *, 0xC) + (var_s2 * 0x90);
-    if (arg3 >= var_s2) {
-        do {
-            M2C_FIELD(var_s0, s8 *, 0x8D) = 0;
-            var_s2 += 1;
-            var_s0 += 0x90;
-        } while (arg3 >= var_s2);
+/* Decoded channel and current polynomial segment. Coefficients begin at 0x20. */
+typedef struct MotionCurve {
+    float *key;
+    unsigned int channel;
+    unsigned int mode;
+    int stride;
+    float start;
+    float end;
+    float current;
+    float coeff[4] __attribute__((aligned(16)));
+} MotionCurve;
+
+static __inline__ float wrap_motion_angle(float angle)
+{
+    if (angle > 3.1415927f)
+        angle -= 6.2831855f;
+    else if (angle <= -3.1415927f)
+        angle += 6.2831855f;
+    return angle;
+}
+
+static __inline__ float motion_angle_distance(MotionBone *bone, float *base)
+{
+    float x = ee_fabs_mask(wrap_motion_angle(bone->target_trans[0] - base[0]));
+    float y = ee_fabs_mask(wrap_motion_angle(bone->target_trans[1] - base[1]));
+    float z = ee_fabs_mask(wrap_motion_angle(bone->target_trans[2] - base[2]));
+    return x + y + z;
+}
+
+static __inline__ void choose_motion_base(float direct, MotionBone *bone, float *base)
+{
+    float alternate;
+    base[0] = wrap_motion_angle(bone->trans[0] + 3.1415927f);
+    base[1] = wrap_motion_angle(3.1415927f - bone->trans[1]);
+    base[2] = wrap_motion_angle(bone->trans[2] + 3.1415927f);
+    alternate = motion_angle_distance(bone, base);
+    if (direct < alternate) {
+        base[0] = bone->trans[0];
+        base[1] = bone->trans[1];
+        base[2] = bone->trans[2];
+        base[3] = bone->trans[3];
     }
-    temp_s8 = M2C_FIELD(arg0, s32 *, 0);
-    var_s1 = arg0 + 8;
-    var_s2_2 = 0;
-    sp40 = M2C_FIELD(arg0, s32 *, 4);
-    if (temp_s8 > 0) {
-        do {
-            temp_v1 = M2C_FIELD(var_s1, u32 *, 0);
-            temp_s1 = var_s1 + 4;
-            temp_a3 = temp_v1 & 0xFF;
-            var_a1 = (temp_v1 >> 8) & 0x1F;
-            temp_a0 = (temp_v1 >> 0xD) & 7;
-            sp4 = var_a1;
-            spC = temp_a0;
-            sp8 = (temp_v1 >> 0x10) & 3;
-            if (temp_a3 >= (u32) arg2) {
-                if ((u32) arg3 >= temp_a3) {
-                    var_v1 = 0;
-                    sp10 = 0.0f;
-                    if (temp_a0 == 1) {
-                        sp20 = 0.0f;
-                        sp2C = M2C_FIELD(var_s1, f32 *, 4);
-                        sp14 = (f32) sp40;
-                        sp24 = 0.0f;
-                        sp28 = 0.0f;
-                    } else {
-                        if (M2C_FIELD(var_s1, f32 *, 4) <= fparg0) {
-                            var_v0 = temp_s1;
-                            var_a1 = temp_a0 * 4;
-                            do {
-                                temp_f1 = *var_v0;
-                                var_v0 += var_a1;
-                                var_v1 += temp_a0;
-                            } while (*var_v0 <= fparg0);
-                            sp10 = temp_f1;
-                        }
-                        temp_v0 = (var_v1 * 4) + temp_s1;
-                        sp14 = M2C_FIELD(temp_v0, f32 *, 0);
-                        sp20 = M2C_FIELD(temp_v0, f32 *, 4);
-                        sp24 = M2C_FIELD(temp_v0, f32 *, 8);
-                        sp28 = M2C_FIELD(temp_v0, f32 *, 0xC);
-                        sp2C = M2C_FIELD(temp_v0, f32 *, 0x10);
+}
+
+void set_interpolate_motion(int *motion, InterpolateModel *model, int first, int last, float frame)
+{
+    MotionCurve curve;
+    float base[4];
+    int duration;
+    int i, count;
+    float *values;
+    MotionBone *bone;
+
+    i = first;
+    bone = &model->bones[i];
+    for (; i <= last; i++, bone++)
+        bone->mask = 0;
+    count = motion[0];
+    values = (float *)(motion + 2);
+    duration = motion[1];
+    for (i = 0; i < count; i++) {
+        unsigned int packed = *(unsigned int *)values++;
+        unsigned int id = packed & 0xff;
+        int keys = packed >> 18;
+        curve.channel = (packed >> 8) & 0x1f;
+        curve.mode = (packed >> 16) & 3;
+        curve.stride = (packed >> 13) & 7;
+        if (id >= (unsigned int)first && id <= (unsigned int)last) {
+            float t, value;
+            {
+                int index;
+                curve.key = values;
+                index = 0;
+                curve.start = 0.0f;
+                if (curve.stride == 1) {
+                    curve.coeff[0] = 0.0f;
+                    curve.coeff[3] = values[0];
+                    curve.end = duration;
+                    curve.coeff[1] = 0.0f;
+                    curve.coeff[2] = 0.0f;
+                } else {
+                    if (values[0] <= frame) {
+                        float *p = values;
+                        float previous;
+                        do {
+                            previous = *p;
+                            p += curve.stride;
+                            index += curve.stride;
+                        } while (*p <= frame);
+                        curve.start = previous;
                     }
-                    sp18 = sp10;
-                    temp_f1_2 = (fparg0 - sp10) / (sp14 - sp10);
-                    temp_s0 = M2C_FIELD(arg1, s32 *, 0xC) + (temp_a3 * 0x90);
-                    M2C_FIELD(temp_s0, u8 *, 0x8D) = (u8) (M2C_FIELD(temp_s0, u8 *, 0x8D) | (1 << var_a1));
-                    temp_f12 = (sp20 * temp_f1_2 * temp_f1_2 * temp_f1_2) + (sp24 * temp_f1_2 * temp_f1_2) + (sp28 * temp_f1_2) + sp2C;
-                    if (sp4 < 6U) {
-                        switch (sp4) {
-                        case 0:
-                            M2C_FIELD(temp_s0, f32 *, 0x20) = fmodf(temp_f12, 6.2831855f);
-                            break;
-                        case 1:
-                            M2C_FIELD(temp_s0, f32 *, 0x24) = fmodf(temp_f12, 6.2831855f);
-                            break;
-                        case 2:
-                            M2C_FIELD(temp_s0, f32 *, 0x28) = fmodf(temp_f12, 6.2831855f);
-                            break;
-                        case 3:
-                            M2C_FIELD(temp_s0, f32 *, 0x30) = temp_f12;
-                            break;
-                        case 4:
-                            M2C_FIELD(temp_s0, f32 *, 0x34) = temp_f12;
-                            if (temp_a3 == 0) {
-                                M2C_FIELD(temp_s0, f32 *, 0x34) = (f32) (temp_f12 * M2C_FIELD(arg1, f32 *, 0x21D0));
-                            }
-                            break;
-                        case 5:
-                            M2C_FIELD(temp_s0, f32 *, 0x38) = temp_f12;
-                            break;
-                        }
-                    }
+                    curve.key += index;
+                    curve.end = values[index];
+                    curve.coeff[0] = values[index + 1];
+                    curve.coeff[1] = values[index + 2];
+                    curve.coeff[2] = values[index + 3];
+                    curve.coeff[3] = values[index + 4];
                 }
             }
-            var_s2_2 += 1;
-            var_s1 = temp_s1 + (spC * (temp_v1 >> 0x12) * 4);
-        } while (var_s2_2 < temp_s8);
-    }
-    var_s2_3 = arg2;
-    var_a0 = arg3 < var_s2_3;
-    var_s0_2 = M2C_FIELD(arg1, s32 *, 0xC) + (var_s2_3 * 0x90);
-    if (var_a0 == 0) {
-        do {
-            var_s3 = var_s2_3 + 1;
-            var_a2 = var_s0_2 + 0x90;
-            if (M2C_FIELD(var_s0_2, u8 *, 0x8D) & 7) {
-                M2C_FIELD(var_s0_2, f32 *, 0) = fmodf(M2C_FIELD(var_s0_2, f32 *, 0), 6.2831855f);
-                M2C_FIELD(var_s0_2, f32 *, 4) = fmodf(M2C_FIELD(var_s0_2, f32 *, 4), 6.2831855f);
-                var_f2 = M2C_FIELD(var_s0_2, f32 *, 0x20) - M2C_FIELD(var_s0_2, f32 *, 0);
-                M2C_FIELD(var_s0_2, f32 *, 8) = fmodf(M2C_FIELD(var_s0_2, f32 *, 8), 6.2831855f);
-                if (var_f2 > 3.1415927f) {
-                    var_f2 -= 6.2831855f;
-                } else if (var_f2 <= -3.1415927f) {
-                    var_f2 += 6.2831855f;
-                }
-                var_f1 = M2C_FIELD(var_s0_2, f32 *, 0x24) - M2C_FIELD(var_s0_2, f32 *, 4);
-                if (var_f1 > 3.1415927f) {
-                    var_f1 -= 6.2831855f;
-                } else if (var_f1 <= -3.1415927f) {
-                    var_f1 += 6.2831855f;
-                }
-                var_f1_2 = M2C_FIELD(var_s0_2, f32 *, 0x28) - M2C_FIELD(var_s0_2, f32 *, 8);
-                if (var_f1_2 > 3.1415927f) {
-                    var_f1_2 -= 6.2831855f;
-                } else if (var_f1_2 <= -3.1415927f) {
-                    var_f1_2 += 6.2831855f;
-                }
-                var_f1_3 = M2C_FIELD(var_s0_2, f32 *, 0) + 3.1415927f;
-                if (var_f1_3 > 3.1415927f) {
-                    var_f1_3 -= 6.2831855f;
-                } else if (var_f1_3 <= -3.1415927f) {
-                    var_f1_3 += 6.2831855f;
-                }
-                sp30 = var_f1_3;
-                var_f0 = 3.1415927f - M2C_FIELD(var_s0_2, f32 *, 4);
-                if (var_f0 > 3.1415927f) {
-                    var_f0 -= 6.2831855f;
-                } else if (var_f0 <= -3.1415927f) {
-                    var_f0 += 6.2831855f;
-                }
-                sp34 = var_f0;
-                var_f0_2 = M2C_FIELD(var_s0_2, f32 *, 8) + 3.1415927f;
-                if (var_f0_2 > 3.1415927f) {
-                    var_f0_2 -= 6.2831855f;
-                } else if (var_f0_2 <= -3.1415927f) {
-                    var_f0_2 += 6.2831855f;
-                }
-                sp38 = var_f0_2;
-                var_f0_3 = M2C_FIELD(var_s0_2, f32 *, 0x20) - sp30;
-                if (var_f0_3 > 3.1415927f) {
-                    var_f0_3 -= 6.2831855f;
-                } else if (var_f0_3 <= -3.1415927f) {
-                    var_f0_3 += 6.2831855f;
-                }
-                var_f1_4 = M2C_FIELD(var_s0_2, f32 *, 0x24) - sp34;
-                if (var_f1_4 > 3.1415927f) {
-                    var_f1_4 -= 6.2831855f;
-                } else if (var_f1_4 <= -3.1415927f) {
-                    var_f1_4 += 6.2831855f;
-                }
-                var_f1_5 = M2C_FIELD(var_s0_2, f32 *, 0x28) - sp38;
-                if (var_f1_5 > 3.1415927f) {
-                    var_f1_5 -= 6.2831855f;
-                } else if (var_f1_5 <= -3.1415927f) {
-                    var_f1_5 += 6.2831855f;
-                }
-                var_a0 = (s32) var_s0_2;
-                if ((M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f2) & 0x7FFFFFFF)) + M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f1) & 0x7FFFFFFF)) + M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f1_2) & 0x7FFFFFFF))) < (M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f0_3) & 0x7FFFFFFF)) + M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f1_4) & 0x7FFFFFFF)) + M2C_BITWISE(f32, (M2C_BITWISE(s32, var_f1_5) & 0x7FFFFFFF)))) {
-                    sp30 = M2C_FIELD(var_s0_2, f32 *, 0);
-                    sp34 = M2C_FIELD(var_s0_2, f32 *, 4);
-                    sp38 = M2C_FIELD(var_s0_2, f32 *, 8);
-                    sp3C = M2C_FIELD(var_s0_2, f32 *, 0xC);
-                }
-                var_s3 = var_s2_3 + 1;
-                var_a2 = var_s0_2 + 0x90;
-                var_v1_2 = &sp30;
-                var_v0_2 = var_a0 + 0x20;
-                var_a1_2 = 2;
-                do {
-                    temp_f1_3 = *var_v0_2;
-                    var_f0_4 = temp_f1_3 - *var_v1_2;
-                    if (var_f0_4 > 3.1415927f) {
-                        var_f0_4 -= 6.2831855f;
-                    } else if (var_f0_4 <= -3.1415927f) {
-                        var_f0_4 += 6.2831855f;
-                    }
-                    *(f32 *)var_a0 = (f32) (temp_f1_3 - var_f0_4);
-                    var_v1_2 += 4;
-                    var_a0 += 4;
-                    var_a1_2 -= 1;
-                    var_v0_2 += 4;
-                } while (var_a1_2 >= 0);
+            curve.current = curve.start;
+            t = (frame - curve.start) / (curve.end - curve.start);
+            value = curve.coeff[0] * t * t * t + curve.coeff[1] * t * t + curve.coeff[2] * t + curve.coeff[3];
+            bone = &model->bones[id];
+            bone->mask |= 1 << curve.channel;
+            switch (curve.channel) {
+            case 0: bone->target_trans[0] = fmodf(value, 6.2831855f); break;
+            case 1: bone->target_trans[1] = fmodf(value, 6.2831855f); break;
+            case 2: bone->target_trans[2] = fmodf(value, 6.2831855f); break;
+            case 3: bone->target_rot[0] = value; break;
+            case 4:
+                bone->target_rot[1] = value;
+                if (id == 0)
+                    bone->target_rot[1] = value * model->root_height;
+                break;
+            case 5: bone->target_rot[2] = value; break;
             }
-            var_s2_3 = var_s3;
-            var_s0_2 = var_a2;
-        } while (arg3 >= var_s2_3);
+        }
+        values += curve.stride * keys;
+    }
+    i = first;
+    bone = &model->bones[i];
+    for (; i <= last; i++) {
+        if (bone->mask & 7) {
+            float *p, *q, *r;
+            int j;
+            bone->trans[0] = fmodf(bone->trans[0], 6.2831855f);
+            bone->trans[1] = fmodf(bone->trans[1], 6.2831855f);
+            bone->trans[2] = fmodf(bone->trans[2], 6.2831855f);
+            choose_motion_base(motion_angle_distance(bone, bone->trans), bone, base);
+            p = bone->trans;
+            q = base;
+            r = bone->target_trans;
+            for (j = 2; j >= 0; r++) {
+                float target = *r;
+                *p = target - wrap_motion_angle(target - *q);
+                q++;
+                p++;
+                j--;
+            }
+        }
+        bone++;
     }
 }
