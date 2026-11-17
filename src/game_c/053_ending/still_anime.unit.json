@@ -17,6 +17,11 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 25,
- "note": "wave5/g5: SCE_GS_SET_RGBAQ colour, chained vertex stores, no anim/p locals: 96-460.",
- "blocker": "w6/big5f: coordinates match (width read into a local before x += gScreenX); t (anim->time) still in v1 where the original keeps it in a3 (sched1 moves a3=t before 60-t, so t conflicts with a3)"
+ "note": "wave5/g5: SCE_GS_SET_RGBAQ colour, chained vertex stores, no anim/p locals: 96-460. Exact ending_funccall passes an unsigned sequence tick, while still_anime consumes only the per-still time. The original 60-frame fade, 120-frame hold, and fade-out use the native GS RGBAQ word from 0x2907a4. The signed height and its vertical divisor are sampled separately after the Y position, as in the original projection. Direct MISMATCH 520/516 bytes, 11 relocations, no owned data. All comparison rows equal the baseline.",
+ "blocker": "w6/big5f: coordinates match (width read into a local before x += gScreenX); t (anim->time) still in v1 where the original keeps it in a3 (sched1 moves a3=t before 60-t, so t conflicts with a3)",
+ "attempts_2026_11_17": [
+  "unsigned sequence tick and native RGBAQ 25, identical function bytes",
+  "dimension row pointer 44, independent signed height sample 25",
+  "explicit packed tint sample 25"
+ ]
 }

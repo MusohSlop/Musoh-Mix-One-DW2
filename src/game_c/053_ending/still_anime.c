@@ -1,11 +1,19 @@
 #include "053_ending.h"
+#include "069_setprim.h"
 
-void still_anime(int frame, int unused, unsigned index)
+enum {
+    STILL_FADE_FRAMES = 60,
+    STILL_HOLD_FRAMES = 120,
+    STILL_FADE_OUT_START = STILL_FADE_FRAMES + STILL_HOLD_FRAMES,
+    STILL_OPAQUE = 128
+};
+
+void still_anime(int frame, unsigned int sequence_time, unsigned int index)
 {
     StillAnim *anim;
     StillBody *p;
     unsigned alpha;
-    int t, x, y, w;
+    int elapsed, x, y, width, height, height_divisor;
 
     if (index >= 8)
         return;
@@ -13,22 +21,24 @@ void still_anime(int frame, int unused, unsigned index)
     p = &ecp->packet[frame][index].body;
     if (anim->active != 1)
         return;
-    t = anim->time;
-    if (t <= anim->duration) {
+    elapsed = anim->time;
+    if (elapsed <= anim->duration) {
         alpha = 0;
-        if ((unsigned)t < 60)
-            alpha = Kajyuu(0, 60 - t, 128, t);
-        else if ((unsigned)(t - 60) < 120)
-            alpha = 128;
-        else if ((unsigned)(t -= 180) < 60)
-            alpha = Kajyuu(128, 60 - t, 0, t);
-        still_color(p, ((u64)alpha << 24) | 0x100808080ULL);
+        if ((unsigned)elapsed < STILL_FADE_FRAMES)
+            alpha = Kajyuu(0, STILL_FADE_FRAMES - elapsed, STILL_OPAQUE, elapsed);
+        else if ((unsigned)(elapsed - STILL_FADE_FRAMES) < STILL_HOLD_FRAMES)
+            alpha = STILL_OPAQUE;
+        else if ((unsigned)(elapsed -= STILL_FADE_OUT_START) < STILL_FADE_FRAMES)
+            alpha = Kajyuu(STILL_OPAQUE, STILL_FADE_FRAMES - elapsed, 0, elapsed);
+        still_color(p, GSPRM_RGBAQ(128, 128, 128, alpha, 1));
         x = Kajyuu(anim->x0, anim->duration - anim->time, anim->x1, anim->time);
         y = Kajyuu(anim->y0, anim->duration - anim->time, anim->y1, anim->time);
-        w = still_wxy[index][0];
+        width = still_wxy[index][0];
         x += gScreenX;
         y = gScreenY + y / gResV_div;
-        still_coordinates(p, x, y, w, still_wxy[index][1] / gResV_div);
+        height = still_wxy[index][1];
+        height_divisor = gResV_div;
+        still_coordinates(p, x, y, width, height / height_divisor);
     } else {
         anim->active = 0;
     }
