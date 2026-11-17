@@ -19,6 +19,16 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1147,
- "blocker": "regalloc in the six packet loops: original keeps it+1 in s8 with it in a3 (ours: it in s8), inner-loop giv/counter numbering; structure otherwise matches"
+ "score": 199,
+ "blocker": "Remaining packet-loop iterator/index register allocation and loop-entry scheduling; compiled 3608 versus 3632 bytes. Scoped vertex counters plus a function-wide primitive iterator reduce 1147 to 199.",
+ "attempts_2026_11_17": [
+  "baseline 1147",
+  "outer increment in for header 1382",
+  "explicit next iterator 1388",
+  "per-loop inner counter scope 691",
+  "scoped inner counters plus outer for increment 1215",
+  "typed iterator advancement helper 895",
+  "shortloop compiler 691 unchanged",
+  "function-wide outer iterator with scoped inner counters 199 retained; eight-attempt cap"
+ ]
 }

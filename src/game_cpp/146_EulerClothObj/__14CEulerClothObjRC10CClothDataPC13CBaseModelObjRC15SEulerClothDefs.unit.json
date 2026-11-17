@@ -19,7 +19,17 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 136,
+ "score": 48,
  "note": "wave6/big2c: written from the asm; wave6/big2e: profile 990721-divnop/991111a (as Tick) 423->229; bending test as if (flag2 && bending) .. else if (bending) 229->136; wave6/big2f tried (no gain): original frame is force temp sp+0, SDegree init sp+16, CVector(0,0,0) sp+48, SDegree by-value v sp+64 (count loads precede both temps); SDegree init(CVector(0,0,0),3) local gives that layout but elides the v copy (167); SDegree default-arg reference (181), by-value matrix param (136), SDegree defaults (167/181), CVector3N with a local init (count first, but &init rematerialized, 166); CVector3N(int n) { const CVector &init = CVector(); ... } reproduces the force part (count first, &temp spilled at 112) but scores 152 overall (force address now before Unit, degree temps still in the wrong slots)",
- "blocker": "draft: member-init order/temps (count load before the CVector temp, frame 304 with f21), loop shapes"
+ "blocker": "Same size; FullFreedom temporary pointers swap at +0x88/+0x94, calcPerFrame/collision scheduling, and global-interaction vector temporary slots/member-address registers. Count and indexed degree accessors restore constructor/loop shape.",
+ "attempts_2026_11_17": [
+  "baseline 136",
+  "explicit gravity/wind locals 194",
+  "Count accessor in member initializers 119",
+  "Count accessor plus SDegree default argument 116; extra vector copy elided",
+  "no-elide-constructors 116 unchanged",
+  "FullFreedom factory with named direction 65; restores by-value vector copy",
+  "Count accessor in final loop and indexed degree access 48 retained",
+  "Gravity accessor 48 unchanged; eight-attempt cap"
+ ]
 }

@@ -39,6 +39,20 @@ public:
     static CClothData *CreateFlagData(int w, int h, float width, float height, int tex, bool vertical);
 };
 
+static inline void AdvanceQwords(unsigned char *&p, int count)
+{
+    p += count * 16;
+}
+
+static inline int FlagDataQwords(int w, int h)
+{
+    int n = w * h;
+    int qwc = w * 4 + 2;
+    int flagq = (n + 15) / 16;
+    int rows = h - 1;
+    return rows * (qwc + (w + 1) / 2) + 5 + (flagq + n) + n * 2 + rows;
+}
+
 CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, int tex, bool vertical)
 {
     int n = w * h;
@@ -51,7 +65,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     unsigned char *p;
     CClothData *d;
 
-    d = (CClothData *)memalign(16, (rows * (qwc + (w + 1) / 2) + hdr + (flagq + nv) + nv * 2 + rows) * 16);
+    d = (CClothData *)memalign(16, FlagDataQwords(w, h) * 16);
     d->m_type = 2;
     d->m_8 = 0;
     d->m_c = 0;
@@ -67,7 +81,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     p = (unsigned char *)d + hdr * 16;
     d->m_flags = p;
     d->m_20 = 0;
-    p += flagq * 16;
+    AdvanceQwords(p, flagq);
     d->m_dx = (width) / ((float)w);
     d->m_dy = (height) / ((float)h);
     memset(d->m_flags, 0, flagq * 16);
@@ -86,7 +100,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
             k++;
         }
     }
-    p += nq * 16;
+    AdvanceQwords(p, nq);
     d->m_pos0 = (CVector *)p;
     d->m_pos = (CVector *)p;
     k = 0;
@@ -100,7 +114,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
             k++;
         }
     }
-    p += n * 16;
+    AdvanceQwords(p, n);
     d->m_normal = (CVector *)p;
     k = 0;
     for (row = 0; row < h; row++) {
@@ -113,7 +127,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
             k++;
         }
     }
-    p += nv * 16;
+    AdvanceQwords(p, nv);
     d->m_chunks = (SClothChunk *)p;
     SClothChunk *c = d->m_chunks;
     unsigned int *pkt = (unsigned int *)(p + rows * 16);
