@@ -16,3 +16,4 @@
 - Improved nonmatch: `g_EventCheckStack` 74 -> 8 by retaining scalar snapshots across the copy macro and using a signed byte offset for the previous stack entry. All instructions match except eight frame/local offsets; historical reserved[16] candidate is not allowed without layout evidence.
 - Exact: `0x240720 Setsheet_objST`, 724 bytes, plain C; defer index read until after row/column divisions. Full checker MATCH, no owned relocatable data.
 - Tried: `OpenCobjectFile` remains 49; local integer widths, inline record reader, field read order and no-GCSE did not improve subtype/kind spill allocation.
+- Improved nonmatch: `_EventMoveShipUnit` 87 -> 54 by retaining the horizontal scalar across VU0 macro calls. Vector update block now matches; remaining object/loop registers and final angle-wrap copies. Parked after eight attempts.

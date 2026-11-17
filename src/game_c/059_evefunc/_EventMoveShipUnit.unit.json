@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 87
+ "score": 54,
+ "blocker": "wave091/C: x snapshot removes unwanted copy-macro reload and fixes vector update block. Remaining object-copy allocation, loop induction registers/order, and final wrap copies; parked after eight attempts."
 }
