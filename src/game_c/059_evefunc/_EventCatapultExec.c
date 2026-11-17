@@ -1,6 +1,11 @@
 #include "ee_macros.h"
 #include "059_evefunc.h"
 
+enum {
+    GOBJ_HIDDEN = 0x20000,
+    CATAPULT_RELEASE_TICK = 31
+};
+
 static __inline__ void make_attached_stone_matrix(Gobj *stone, Gobj *bucket, float *translation)
 {
     sceVu0FVECTOR zero;
@@ -30,7 +35,7 @@ void _EventCatapultExec(void)
         arm = c->arm;
         bucket = c->bucket;
         stone = c->stone;
-        if (n < 31) {
+        if (n < CATAPULT_RELEASE_TICK) {
             float square;
             denominator = 15.0f;
             square = (float)(n * n);
@@ -61,7 +66,7 @@ arm_angle_done:
             float square = (float)(elapsed * elapsed);
             float degrees = (square + square) / 3.0f;
             bucket->rotation[2] = degrees * 3.1415927410125732f / 180.0f;
-            if (n == 31) {
+            if (n == CATAPULT_RELEASE_TICK) {
                 c->launched = 1;
             }
         } else if (n > 65) {
@@ -97,12 +102,14 @@ arm_angle_done:
         v[3] = 1.0f;
         ee_vu0_rotzyx_trans(bucket->matrix, bucket->rotation, v);
         sceVu0MulMatrix(bucket->matrix, arm->matrix, bucket->matrix);
-        if (c->timer) {
-            if (--c->timer == 0) {
-                stone->flags |= 0x20000;
+        {
+            int timer = c->timer;
+
+            if (timer && (c->timer = timer - 1) == 0) {
+                stone->flags |= GOBJ_HIDDEN;
             }
         }
-        if (stone->flags & 0x20000) {
+        if (stone->flags & GOBJ_HIDDEN) {
             continue;
         }
         if (!c->launched) {
