@@ -6,11 +6,11 @@ typedef struct StgSprtPkt {
     unsigned short u0, v0;  /* 0xa8 */
     int pad0;
     unsigned short x0, y0;  /* 0xb0 */
-    int z0;
+    unsigned z0;
     unsigned short u1, v1;  /* 0xb8 */
     int pad1;
     unsigned short x1, y1;  /* 0xc0 */
-    int z1;
+    unsigned z1;
     char pad2[8];
 } StgSprtPkt;
 
@@ -24,7 +24,7 @@ extern void sceVif1PkRef(void *, void *, int, int, int, int);
 
 #define STGTL_DBUF_ID (*(int *)0x70003ffc)
 
-static __inline__ void STGTL_SetXY(StgSprtPkt *spr, int *r, int z, int a)
+static __inline__ void STGTL_SetXY(StgSprtPkt *spr, int *r, unsigned z, int a)
 {
     spr->x0 = (gScreenX + (unsigned short)r[0]) << 4;
     spr->y0 = (gScreenY + r[1] / gResV_div) << 4;

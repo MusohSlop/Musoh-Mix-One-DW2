@@ -7,7 +7,7 @@ typedef struct ImesInfo {int active,type,timer,pad;FVec pos;} ImesInfo;
 typedef struct ImesTex {int u,v,w,h;} ImesTex;
 typedef struct ImesQuad {
  unsigned char pad0[0x20];u64 tex0;unsigned char pad28[0x78];
- u64 rgbaq;unsigned short u0,v0;int pada4;unsigned short x0,y0;int z0;unsigned short u1,v1;int padbc;unsigned short x1,y1;int z1;
+ u64 rgbaq;unsigned short u0,v0;int pada4;unsigned short x0,y0;unsigned z0;unsigned short u1,v1;int padbc;unsigned short x1,y1;unsigned z1;
  unsigned char padc8[8];
 } ImesQuad;
 typedef struct ImesPkt {unsigned char head[0x10];ImesQuad quad[4];} ImesPkt;

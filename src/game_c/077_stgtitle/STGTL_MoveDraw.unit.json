@@ -18,5 +18,5 @@
  ],
  "score": 36,
  "blocker": "regalloc only: alpha a in a1 vs t1 (original copies a to a1 for the bg rgba; delta then takes a1)",
- "note": "Nov17 B: eight bounded builds, retained36. Expanding helper, alpha-before-delta, declaration order and no-regmove neutral36; per-sprite alpha locals53, ushort alpha244, long-long alpha108. Park shared alpha register allocation."
+ "note": "Nov17 B: eight bounded builds, retained36. Expanding helper, alpha-before-delta, declaration order and no-regmove neutral36; per-sprite alpha locals53, ushort alpha244, long-long alpha108. Park shared alpha register allocation. Resume A: actual GS unsigned Z fields (and stage-title helper parameter) retain score after baseline, one type probe and final valid whole check. Canonical XYZ ordering already present; no repeat alpha/float/cursor variants."
 }
