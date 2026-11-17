@@ -53,6 +53,12 @@ Assigned011_light,033_locus,037_stageclp,039_shadow. Skip main-exact make_approx
 
 Assigned095_plane/096_locus/098_feffect. AddPlane earlier A probes excluded; exact142 untouched.
 - nonmatching MakeLocusPacket:247 ->4; subdivision/endpoint counter roles, unsigned clipping declared before count, U64 tag cursor, integer matrix address and native divnop profile recover1332-byte body/1584-byte frame. Eight builds; only output pointer and remaining-count spill slots are exchanged.
-- parked CheckLenzFlareDisp13 after neutral no-rerun and manual goto-loop85; three builds.
+- CheckLenzFlareDisp retained13 with native CEffect3D/CMatrix/CCamera methods and casts. Eight trials; loop-return block placement remains. Private header method declaration added; all six preexisting exact header users MATCH.
 - UpdatePlane was already exact in main c1e3e210; its stale B source/sidecar were reconciled from main and frozen. Two scratch-only checks had used the stale source, with no retained source edit.
 - parked _SetDazzleSprPacket212 after packet union259 and neutral helper/integer-address/no-gcse forms; five builds.
+- parked AddStripSpr285 after six bounded division, vertex-helper, qword-cursor and alpha-selection forms; no retained source/header change.
+
+## Core shader source recovery
+
+Transferred164_effctlow/166_CoreShader plus private headers from A; main sources reconciled first.164 FeedBackPCRTC53 stays capped and frozen.
+- nonmatching AddChunkFixObj (0x2f0a10):1260 ->2, equal968-byte body/240-byte frame. Native classes, sixteen-byte primitive records, camera/light layouts,128-byte micro-matrix memcpy, inverse translation clears and packet helpers replace malformed C draft. Eight builds; only count reload scheduling remains. No preexisting exact unit depends on private166 header.

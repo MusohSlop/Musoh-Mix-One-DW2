@@ -37,6 +37,7 @@ public:
     void SetSunDisp(int disp);
     void SetSunColor(unsigned char *color);
     void SetObjectForLenzflare(CBaseModelObj *obj, unsigned char flag);
+    int CheckLenzFlareDisp(float *position, int *x, int *y);
     void CreateSun(float *pos);
     void SetIndelible(float *pos, int flag);
     void UpdateIndelible();
