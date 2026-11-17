@@ -1,16 +1,25 @@
 #include "ee_macros.h"
+#include "069_setprim.h"
 typedef unsigned long long u64;
 typedef union IVec { int i[4]; unsigned short h[8]; } IVec;
 typedef float FVec[4] __attribute__((aligned(16)));
 typedef float FMat[4][4] __attribute__((aligned(16)));
-typedef struct ImesInfo {int active,type,timer,pad;FVec pos;} ImesInfo;
+typedef struct ImesInfo {
+ int active, type, timer;
+ void *owner;
+ FVec pos;
+} ImesInfo;
 typedef struct ImesTex {int u,v,w,h;} ImesTex;
+/* Pair each GS sprite with its padding to the next VIF quadword. */
 typedef struct ImesQuad {
- unsigned char pad0[0x20];u64 clamp;unsigned char pad28[0x78];
- u64 rgbaq;unsigned short u0,v0;int pada4;unsigned short x0,y0;unsigned z0;unsigned short u1,v1;int padbc;unsigned short x1,y1;unsigned z1;
- unsigned char padc8[8];
+ GsprmSprtPacket gs;
+ u64 padding;
 } ImesQuad;
-typedef struct ImesPkt {unsigned char head[0x10];ImesQuad quad[4];} ImesPkt;
+
+typedef struct ImesPkt {
+ unsigned int vif[4];
+ ImesQuad quad[4];
+} ImesPkt;
 typedef struct VifPacket {unsigned char data[32];} VifPacket;
 extern ImesInfo IMES_InfoMan[3];
 extern ImesPkt IMES_InfoPkt[2][3];
@@ -41,18 +50,24 @@ static __inline__ float project_fog_vertex(int *iv, FMat world, float *position)
  return q;
 }
 
-static __inline__ void sprite_position(ImesQuad *p, unsigned short x0, unsigned short y0,
+static __inline__ void sprite_position(GsprmSprtPacket *p, unsigned short x0, unsigned short y0,
                                       unsigned short x1, unsigned short y1, unsigned int z)
 {
- p->x0=x0;p->y0=y0;p->z0=z;
- p->x1=x1;p->y1=y1;p->z1=z;
+ p->xyz0.x = x0;
+ p->xyz0.y = y0;
+ p->xyz0.z = z;
+ p->xyz1.x = x1;
+ p->xyz1.y = y1;
+ p->xyz1.z = z;
 }
-static __inline__ void sprite_texture(ImesQuad *p, IVec *a, IVec *b)
+static __inline__ void sprite_texture(GsprmSprtPacket *p, IVec *a, IVec *b)
 {
  u64 clamp=10|((u64)a->i[0]<<4)|((u64)(b->i[0]-1)<<14)|((u64)a->i[1]<<24)|((u64)(b->i[1]-1)<<34);
- p->u0=a->h[0]<<4;p->v0=a->h[2]<<4;
- p->u1=b->h[0]<<4;p->v1=b->h[2]<<4;
- p->clamp=clamp;
+ p->uv0.u = a->h[0] << 4;
+ p->uv0.v = a->h[2] << 4;
+ p->uv1.u = b->h[0] << 4;
+ p->uv1.v = b->h[2] << 4;
+ p->env.clamp.data = clamp;
 }
 
 void IMES_DrawInfo(void)
@@ -68,9 +83,8 @@ void IMES_DrawInfo(void)
  int i,j,t;
  ImesInfo *m;
  ImesPkt *pkt;
- ImesQuad *qd;
+ GsprmSprtPacket *qd;
  ImesTex *tex;
- int *d;
  GetViewRot(view);
  rx=view[0];ry=view[1];
  rot[0]=rx;rot[3]=1.0f;rot[1]=ry;rot[2]=0;
@@ -82,8 +96,11 @@ void IMES_DrawInfo(void)
   m=&IMES_InfoMan[i];
   pkt=&IMES_InfoPkt[FRAME][i];
   if(m->active==0)continue;
-  t=m->timer;
-  if(t>64)ofs[0]=(96-t)*2;else ofs[0]=64.0f;
+  if (m->timer > 64)
+   ofs[0] = (96 - m->timer) * 2;
+  else
+   ofs[0] = 64.0f;
+  t = m->timer;
   if(t>56)ofs[1]=(88-t)*2;else ofs[1]=64.0f;
   if(t<16){col[0]=col[1]=t*8;}
   else if(t>=89){col[1]=0;col[0]=128;}
@@ -106,7 +123,7 @@ void IMES_DrawInfo(void)
   IMES_InfoVert[7][0]=hw;IMES_InfoVert[7][1]=32.0f-ofs[1];
   if(sceVu0ClipAll(GSPRM_ClipMinv,GSPRM_ClipMaxv,world,IMES_InfoVert[0],2))continue;
   for(j=0;j<4;j++){
-   qd=&pkt->quad[j];
+   qd=&pkt->quad[j].gs;
    project_fog_vertex((int *)&iv0,world,IMES_InfoVert[j*2]);
    project_fog_vertex((int *)&iv1,world,IMES_InfoVert[j*2+1]);
    sprite_position(qd,iv0.h[0],iv0.h[2],iv1.h[0],iv1.h[2],iv0.i[2]);
