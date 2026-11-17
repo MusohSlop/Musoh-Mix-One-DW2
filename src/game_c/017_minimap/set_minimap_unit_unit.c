@@ -35,9 +35,10 @@ extern void sceVu0MulMatrix(MiniMatrix *, MiniMatrix *, MiniMatrix *);
 #define MM_ARROW_VERTEX(n) \
     sceVu0ApplyMatrix(&w, &m, &tri[n]); \
     sceVu0FTOI4Vector((MiniFixed *)&f, &w); \
-    P16(q, (n) * 16 + 16) = f.v[0]; \
-    P16(q, (n) * 16 + 18) = f.v[1]; \
-    P32(q, (n) * 16 + 20) = 0xffff;
+    {unsigned short x=f.v[0],y=f.v[1]; \
+    P16(q, (n) * 16 + 16) = x; \
+    P16(q, (n) * 16 + 18) = y; \
+    P32(q, (n) * 16 + 20) = 0xffff;}
 
 void set_minimap_unit_unit(float *pos, MiniMatrix *view)
 {
@@ -171,7 +172,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
                 c[0] = 128; c[1] = 0; c[2] = 0; c[3] = 96;
             }
             if (u->distance >= 20250000.0f)
-                c[3] = c[3] * (5000.0f - ee_vu0_sqrt(u->distance)) / 500.0001f;
+                c[3] = c[3] * (5000.0f - ee_vu0_sqrt(u->distance)) / 500.0001220703125f;
             P64(q, 0x10) = (u64)c[0] | ((u64)c[1] << 8) | ((u64)c[2] << 16) |
                            ((u64)(c[3] * mm_data.alpha / 30) << 24) | ((u64)1 << 32);
         }

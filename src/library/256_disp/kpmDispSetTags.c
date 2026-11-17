@@ -57,8 +57,8 @@ void kpmDispSetTags(KpmDisp *d, QWORD *tags, unsigned char *image, int page, int
 		t.off[1] = (disph - imageh) / 2;
 	}
 	endx = t.skip[0] + nx;
-	endy = t.skip[1] + ny;
 	q = setDMAscTag(q, 0, 0, 0, 1, 0, 3);
+	endy = t.skip[1] + ny;
 	q = setGIFtag(q, 0xe, 1, 0, 0, 0, 0, 2);
 	q = setBITBLTBUF(q, fbp, fbw, 0);
 	q = setTRXREG(q, 16, 16);
