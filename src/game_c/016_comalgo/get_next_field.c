@@ -1,38 +1,155 @@
-typedef unsigned char U8;typedef unsigned short U16;
-union Coord370 { U8 v[2];U16 whole; };
-struct Def370{U8 pad0[5],start,end,pad1[11],type,pad2[2],group;};
-struct Unit370{float pos[2],prev[2],target[2];U8 pad0[4],dir,nextDir;union Coord370 from,cache,dest,next;U8 units,bit;U16 timer,hp,current,max;U8 team,moveMask,wait,moraleType,pad3,mode,flags,unknown,targetUnit,dead,pad4,kills;U16 timer2,totalKills;int score;U8 pad5[6],failed,pad6;struct Def370*definition;};
-extern struct Unit370 group_info[2][255];extern U8 field_wall_data[33][33];
-extern int fptosi(float),get_shortest_root(U8*,U8*,U8*,U8*,U8);
-static __inline__ int wallxy372(int x,int y){return field_wall_data[x*2+1][y*2+1];}
-#define wall370(p) wallxy372((p)[0],(p)[1])
-static __inline__ void copy370(U8*dst,U8*src){dst[0]=src[0];dst[1]=src[1];}
-static __inline__ int direction370(int*d){int r;if(d[0]==0){if(d[1]==0)r=8;else r=d[1]>0?0:4;}else if(d[0]>0){r=2;if(d[1]!=0)r=d[1]>0?1:3;}else{r=6;if(d[1]!=0)r=d[1]>0?7:5;}return r;}
-void get_next_field(struct Unit370*p){
- U8 point[2];int delta[2];struct Unit370*target;int d,flags;
- if(p->moveMask==4){point[0]=p->definition->end>>4;point[1]=p->definition->end&15;if((wall370(point)&p->flags)&&p->cache.whole)copy370(point,p->cache.v);}
- else if(p->unknown){target=&group_info[p->team^1][p->targetUnit];if(target->cache.whole)copy370(point,target->cache.v);else if(p->cache.whole)copy370(point,p->cache.v);else copy370(point,target->from.v);}
- else if(p->targetUnit!=255){point[0]=group_info[p->team^1][p->targetUnit].from.v[0];point[1]=group_info[p->team^1][p->targetUnit].from.v[1];}
- else if(p->definition->type==3){
-  point[0]=group_info[p->team][p->definition->group].from.v[0];point[1]=group_info[p->team][p->definition->group].from.v[1];
-  p->nextDir=group_info[p->team][p->definition->group].dir;
-  if(group_info[p->team][p->definition->group].flags!=p->flags && p->cache.whole)copy370(point,p->cache.v);
- }else if(p->wait==0){point[0]=p->definition->start>>4;point[1]=p->definition->start&15;if((wall370(point)&p->flags)&&p->cache.whole)copy370(point,p->cache.v);}
- else{target=&group_info[p->team^1][p->definition->group];point[0]=fptosi(target->pos[0])/5000;point[1]=fptosi(target->pos[1])/5000;
-  if(target->flags&p->flags){if(p->failed&&target->cache.whole)copy370(point,p->cache.v);}
-  else if(p->flags&1){if(target->cache.whole)copy370(point,target->cache.v);}
-  else if(p->cache.whole)copy370(point,p->cache.v);
- }
- flags=p->flags;
- if(wall370(p->dest.v)&flags){
-  if(p->dest.whole==p->from.whole&&(wall370(p->dest.v)&8)){if(flags==1)p->flags=2;else p->flags=1;}
-  else if(p->cache.whole)copy370(point,p->cache.v);
- }else if(wall370(point)&flags){
-  if(p->dest.whole==p->from.whole&&(wall370(p->dest.v)&8)){if(flags==1)p->flags=2;else p->flags=1;}
-  else if(wall370(point)&8)copy370(p->cache.v,point);
-  else if(p->cache.whole)copy370(point,p->cache.v);
- }
- {U8*from=p->dest.v;U8*next=p->next.v;
- if(!get_shortest_root(from,point,next,&p->nextDir,p->flags))p->failed=1;
- delta[1]=next[1]-from[1];delta[0]=p->next.v[0]-p->dest.v[0];d=direction370(delta);if(d!=8)p->dir=d;}
+typedef unsigned char u8;
+typedef unsigned short u16;
+
+enum { GROUPS_PER_SIDE = 255, NO_TARGET = 255, CELL_SIZE = 5000, NO_DIRECTION = 8 };
+
+typedef struct { u8 x, z; } FieldPoint;
+typedef union {
+    FieldPoint point;
+    u16 packed;
+} FieldCell;
+
+typedef struct {
+    u8 pad0[5];
+    u8 destination, base;
+    u8 pad7[11];
+    u8 order, appearance, pad14, target;
+    u8 pad16[10];
+} GroupDef;
+
+typedef struct {
+    float position[2], previous[2], target[2], angle;
+    u8 direction, next_direction;
+    FieldCell from, fallback, destination, next;
+    u8 unit_count, subcell;
+    short timer, hp, current_hp, max_hp;
+    u8 side, move, wait, killer, index, slot, field_flags, locked, target_index, inactive;
+    u8 army, kills;
+    short timer2, total_kills;
+    int score;
+    u8 pad44[6], route_failed, level;
+    GroupDef *definition;
+} Group;
+
+extern Group group_info[2][GROUPS_PER_SIDE];
+extern u8 field_wall_data[33][33];
+extern int fptosi(float);
+extern int get_shortest_root(FieldPoint *, FieldPoint *, FieldPoint *, u8 *, u8);
+
+static __inline__ int wall_at(int x, int z)
+{
+    return field_wall_data[x * 2 + 1][z * 2 + 1];
+}
+#define WALL(point) wall_at((point).x, (point).z)
+
+static __inline__ void copy_point(FieldPoint *to, const FieldPoint *from)
+{
+    to->x = from->x;
+    to->z = from->z;
+}
+
+static __inline__ int route_direction(int *delta)
+{
+    int direction;
+    if (delta[0] == 0) {
+        if (delta[1] == 0)
+            direction = NO_DIRECTION;
+        else
+            direction = delta[1] > 0 ? 0 : 4;
+    } else if (delta[0] > 0) {
+        direction = 2;
+        if (delta[1] != 0)
+            direction = delta[1] > 0 ? 1 : 3;
+    } else {
+        direction = 6;
+        if (delta[1] != 0)
+            direction = delta[1] > 0 ? 7 : 5;
+    }
+    return direction;
+}
+
+void get_next_field(Group *group)
+{
+    FieldPoint point;
+    int delta[2];
+    Group *target;
+    int direction, flags;
+
+    if (group->move == 4) {
+        point.x = group->definition->base >> 4;
+        point.z = group->definition->base & 15;
+        if ((WALL(point) & group->field_flags) && group->fallback.packed)
+            copy_point(&point, &group->fallback.point);
+    } else if (group->locked) {
+        target = &group_info[group->side ^ 1][group->target_index];
+        if (target->fallback.packed)
+            copy_point(&point, &target->fallback.point);
+        else if (group->fallback.packed)
+            copy_point(&point, &group->fallback.point);
+        else
+            copy_point(&point, &target->from.point);
+    } else if (group->target_index != NO_TARGET) {
+        point.x = group_info[group->side ^ 1][group->target_index].from.point.x;
+        point.z = group_info[group->side ^ 1][group->target_index].from.point.z;
+    } else if (group->definition->order == 3) {
+        point.x = group_info[group->side][group->definition->target].from.point.x;
+        point.z = group_info[group->side][group->definition->target].from.point.z;
+        group->next_direction = group_info[group->side][group->definition->target].direction;
+        if (group_info[group->side][group->definition->target].field_flags != group->field_flags &&
+            group->fallback.packed)
+            copy_point(&point, &group->fallback.point);
+    } else if (group->wait == 0) {
+        point.x = group->definition->destination >> 4;
+        point.z = group->definition->destination & 15;
+        if ((WALL(point) & group->field_flags) && group->fallback.packed)
+            copy_point(&point, &group->fallback.point);
+    } else {
+        target = &group_info[group->side ^ 1][group->definition->target];
+        point.x = fptosi(target->position[0]) / CELL_SIZE;
+        point.z = fptosi(target->position[1]) / CELL_SIZE;
+        if (target->field_flags & group->field_flags) {
+            if (group->route_failed && target->fallback.packed)
+                copy_point(&point, &group->fallback.point);
+        } else if (group->field_flags & 1) {
+            if (target->fallback.packed)
+                copy_point(&point, &target->fallback.point);
+        } else if (group->fallback.packed) {
+            copy_point(&point, &group->fallback.point);
+        }
+    }
+
+    flags = group->field_flags;
+    if (WALL(group->destination.point) & flags) {
+        if (group->destination.packed == group->from.packed && (WALL(group->destination.point) & 8)) {
+            if (flags == 1)
+                group->field_flags = 2;
+            else
+                group->field_flags = 1;
+        } else if (group->fallback.packed) {
+            copy_point(&point, &group->fallback.point);
+        }
+    } else if (WALL(point) & flags) {
+        if (group->destination.packed == group->from.packed && (WALL(group->destination.point) & 8)) {
+            if (flags == 1)
+                group->field_flags = 2;
+            else
+                group->field_flags = 1;
+        } else if (WALL(point) & 8) {
+            copy_point(&group->fallback.point, &point);
+        } else if (group->fallback.packed) {
+            copy_point(&point, &group->fallback.point);
+        }
+    }
+
+    {
+        FieldPoint *from = &group->destination.point;
+        FieldPoint *next = &group->next.point;
+        if (!get_shortest_root(from, &point, next, &group->next_direction, group->field_flags))
+            group->route_failed = 1;
+        delta[1] = next->z - from->z;
+        delta[0] = group->next.point.x - group->destination.point.x;
+        direction = route_direction(delta);
+        if (direction != NO_DIRECTION)
+            group->direction = direction;
+    }
 }
