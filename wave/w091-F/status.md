@@ -7,3 +7,5 @@ KPutsSeatColor: MATCH, 312 bytes; inline RGB-packing helper fixes setup scheduli
 set_BriLoopMoji: nonmatching 24 -> 13; separate stage indices restore branch-local shifts; setup scheduling remains.
 Parked unchanged after 8 iterations: MusouMCardGameStartKakunin (18).
 OptionEditAnimeSub: MATCH, 356 bytes; RGBAQ helper and vertex-order stores fix packing/scheduling.
+KPutsSPControlExtFade: nonmatching 42 -> 2; direct vertex-order color updates; only first-call delay-slot scheduling remains.
+Parked SMES_DrawMess (58) after 8 iterations; RGBAQ helpers and separate counters do not improve it.
