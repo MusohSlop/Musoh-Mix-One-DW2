@@ -24,8 +24,16 @@ struct RegEnv {
 };
 struct CTexture { Header *header; char pad[8]; int flags; RegEnv env[2]; TexInfo *GetTexInfo(); U *WriteFrameBuffer(U*,int,short,short,short); };
 #define Mip(a,b,c,d,e,f) ((Q)(a)|((Q)(b)<<14)|((Q)(c)<<20)|((Q)(d)<<34)|((Q)(e)<<40)|((Q)(f)<<54))
+
+template <class T>
+static inline T *RecordAt(T *records, unsigned index)
+{
+    unsigned address = index * sizeof(T) + reinterpret_cast<unsigned>(records);
+    return reinterpret_cast<T *>(address);
+}
+
 U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame) {
- RegEnv *regEnv=env+context;
+ RegEnv *regEnv=RecordAt(env, context);
  regEnv->tex0.fields.TBP0=base;
  regEnv->tex0.fields.CBP=clut;
  if(header->type) {
@@ -41,10 +49,10 @@ U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame)
   *p++=0;*p++=0x50000000|((image[0]&0x7fff)+1);
  }
  for(int i=0;i<header->type;i++) {
-  Transfer *transfer=(Transfer*)env[context].transfer+i+1;
+  Transfer *transfer=RecordAt(env[context].transfer, i)+1;
   short address=base+header->offsets[i];
   transfer->bitblt.fields.DBP=address;
-  p[0]=0x40000005;p[1]=(U)((Transfer*)env[context].transfer+i+1);p+=2;*p++=0;*p++=0x50000005;
+  p[0]=0x40000005;p[1]=(U)(RecordAt(env[context].transfer, i)+1);p+=2;*p++=0;*p++=0x50000005;
   U*image=(U*)header->images[i+1];
   p[0]=0x40000000|((image[0]&0x7fff)+1);p[1]=(U)image;p+=2;
   *p++=0;*p++=0x50000000|((image[0]&0x7fff)+1);

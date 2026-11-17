@@ -20,8 +20,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 213,
- "blocker": "Native CTexture member and SDK GS TEX0/BITBLTBUF bitfields reduce 297 to 213; 1064/1088 bytes. Eight scoped attempts. Remaining context*112 reuse across GetTexInfo versus original recomputation, loop induction/pointer layout and register allocation. Noalias profile preserved; whole check.py valid MISMATCH.",
+ "score": 206,
+ "blocker": "Still 24 bytes short. The compiler reuses the context stride across GetTexInfo. Mipmap loop register allocation and packet cursor scheduling differ.",
  "rtl_phase_resume": {
   "checks": 2,
   "scores": [
@@ -30,5 +30,6 @@
   ],
   "rejected": "Native inline SetFrameBuffer helper enclosing register and mip setup (same duplicated setup in exact Immediate) canonicalizes unchanged; no source change retained.",
   "remaining": "Context*112 CSE across GetTexInfo plus independent packet-loop allocation; no new causal type evidence."
- }
+ },
+ "wave119": "Use typed index-first addresses for the register environment and mipmap transfers. Score 213 to 206. Whole 1064/1088-byte MISMATCH, one resolved relocation, no owned data. GIF-tag bitfields altered the source word loads, and typed output tags changed the loop allocation."
 }
