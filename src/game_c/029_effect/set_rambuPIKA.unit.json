@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 13,
- "note": "wave5/g7b: original loads state[6] with lhu into an unpromoted HI value (copy + andi per compare); short/u16/int count locals and direct field forms all give lh or drop the andi"
+ "note": "wave5/g7b: original loads state[6] with lhu into an unpromoted HI value (copy + andi per compare); short/u16/int count locals and direct field forms all give lh or drop the andi; wave091 C three u16/no-GCSE probes; B typed-HI tail helper refused inlining due sibling call (INVALID), bool-return helper inlines but45; restored13. Five exploratory source trials total; diagnostic -Winline confirms rejection."
 }
