@@ -1,26 +1,44 @@
 #include "047_option.h"
 
 typedef struct {
-    int pad0;
+    u32 count;
     int msg;                    /* 0x04 index into omenu, 76 ends a list */
-    int a, b, x, y;             /* 0x08 */
-    int pad18;
+    int font_size, font, x, y;  /* 0x08 */
+    u16 type, special;
 } OItem;                        /* 0x1c */
 
 typedef struct {
+    OItem main;
+    OItem sub[7];
+} ORow;
+
+typedef struct {
     OItem head;
-    OItem row[8][8];
+    ORow row[8];
 } OStage;                       /* 0x71c */
 
 typedef struct { int v[9]; } OLs5;      /* 0x24 */
 typedef struct { u64 d[0x1a820 / 8]; } OcSave;
-typedef struct { int flag; int f4; u8 pad[0x1c]; int f24; } OcFade;
-typedef struct { u8 pad[0xc]; OcFade fade; } OcFadeOwner;
-typedef struct { int pad; OcFadeOwner *owner; } OcFadeRef;
+typedef struct {
+    int active, mode;
+    int data[7];
+    int counter;
+} OptionAnimation;
 
-static __inline__ OcFadeOwner *OMsgNode(int index)
+typedef struct OptionMessage {
+    int active, style, packet;
+    OptionAnimation animation[2];
+    struct OptionMessage *next;
+} OptionMessage;
+
+typedef struct {
+    int flags;
+    OptionMessage *head;
+} OptionMessageList;
+
+static __inline__ OptionMessage *OMsgNode(int index)
 {
-    return ((OcFadeRef *)(ocp + 0x38eec))[index].owner;
+    return ((OptionMessageList *)(ocp + 0x38eec))[index].head;
 }
 
 extern OStage ost[8];
@@ -32,7 +50,7 @@ extern void OptionOcInit(void);
 extern void OptionGrpRead(void);
 extern void KPutsInitSub(void *, int);
 extern void OBackMake(int);
-extern void OMsg2Vifgt(int, char *, int, int, int, int, int, int, int, int);
+extern void OMsg2Vifgt(int, char *, int, int, int, int, int, int, int, unsigned int);
 extern void InpYnReset(void);
 extern void KPutsSeatClearFast(void);
 extern void KPutsClear(void);
@@ -40,15 +58,14 @@ extern void KPutsStandard(void);
 extern void OBGMTestKPutsEria(int);
 extern void Ls5Make(int, int, int, int, int, int, int, int, int, int, int, int, int);
 
-#define OMSG(item) OMsg2Vifgt(0, omenu[(item)->msg], (item)->a, (item)->b, (item)->x, (item)->y, 0, 1, (item)->msg + 97, 114)
+#define OMSG(item) OMsg2Vifgt(0, omenu[(item)->msg], (item)->font_size, (item)->font, (item)->x, (item)->y, 0, 1, (item)->msg + 97, 114)
 
 void OptionInit(u32 mode)
 {
     u32 i, j, k;
     OStage *st;
     OItem *it;
-    OcFade *fade;
-    int frame, fadein;
+    int fadein;
 
     OptionOcInit();
     OC(int, OC_ABORT) = 0;
@@ -62,11 +79,11 @@ void OptionInit(u32 mode)
     st = ost;
     for (i = 0; i < 8; i++, st++) {
         OMSG(&st->head);
-        for (j = 0; j < 8 && (it = &st->row[j][0])->msg != 76; j++) {
+        for (j = 0; j < 8 && (it = &st->row[j].main)->msg != 76; j++) {
             if (i != 0 || it->msg == 8)
                 OMSG(it);
             for (k = 0; k < 7; k++) {
-                OItem *current = &st->row[j][k + 1];
+                OItem *current = &st->row[j].sub[k];
                 if (current->msg == 76)
                     break;
                 OMSG(current);
@@ -125,13 +142,15 @@ void OptionInit(u32 mode)
     }
 
     if (fadein || mode != 2) {
+        OptionAnimation *fade;
+
         fade_start(16, 0, 0);
-        fade = &OMsgNode(1)->fade;
-        fade->flag = 1;
-        fade->f4 = 0;
-        fade->f24 = 0;
+        fade = &OMsgNode(1)->animation[0];
+        fade->active = 1;
+        fade->mode = 0;
+        fade->counter = 0;
         for (;;) {
-            frame = wait_vsync();
+            int frame = wait_vsync();
             if (OptionAbort())
                 break;
             OptionAnimeBackElastic(frame);
