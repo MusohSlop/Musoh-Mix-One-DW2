@@ -1,5 +1,20 @@
 #include "046_situmes.h"
 
+
+static __inline__ void PushMessage(int id, int kind, int timer, float x, float z)
+{
+    SituData *s = &situation_data;
+    if (s->count < 32) {
+        s->id[s->count] = id;
+        s->kind[s->count] = kind;
+        s->timer[s->count] = timer;
+        s->points = 1;
+        ((float *)s->point[s->count])[0] = x;
+        ((float *)s->point[s->count])[1] = z;
+        s->count++;
+    }
+}
+
 void army_leader_dead_check_and_mes(void)
 {
     SituArmy *army = maindata.army[0];
@@ -40,10 +55,10 @@ void army_leader_dead_check_and_mes(void)
             for (j = 0; j < 255; j++, group++) {
                 if ((group->data->state == 3 || group->data->state == 4) && group->army == i
                     && j != army->leader && !check_dead_for_leader(group)) {
-                    situ_push_message(id, group->data->name, 0, group->x, group->z);
+                    PushMessage(id, group->data->name, 0, group->x, group->z);
                 }
             }
-            situ_push_message(leader_id, leader->data->name, 0, leader->x, leader->z);
+            PushMessage(leader_id, leader->data->name, 0, leader->x, leader->z);
         }
     }
 }

@@ -1,5 +1,4 @@
-/* briefing.c: set_j_bu (0x2a5af0): subordinate unit labels of the selected corps. From legacy slot_E247,
- * imported by wave6/big2 without changes (first unit). */
+/* briefing.c: subordinate unit labels of the selected corps. */
 typedef struct {int handles[50],used[50];} FontSlots;
 extern void KWindowSetCentering(int);
 extern void KWindowPos(int,int);
@@ -11,8 +10,7 @@ static inline int reserve_font(FontSlots *slots) {
     for(i=0;i<50;++i)if(!slots->used[i]) {result=i;slots->used[i]=1;break;}
     return result;
 }
-static inline int set_font(FontSlots *slots,const char *text,const short *rect,int center) {
-    int x=rect[0],y=rect[1],width=rect[2],height=rect[3];
+static inline int set_font(FontSlots *slots,const char *text,int x,int y,int width,int height,int center) {
     int index;
     int *handle;
     if(!*text)return -1;
@@ -30,7 +28,7 @@ static inline int set_font(FontSlots *slots,const char *text,const short *rect,i
 extern void g_kWindowCol(int,int);
 static __inline__ int set_font_col(FontSlots *slots,const char *text,const short *rect,int center) {
     g_kWindowCol(rect[4],rect[5]);
-    return set_font(slots,text,rect,center);
+    return set_font(slots,text,rect[0],rect[1],rect[2],rect[3],center);
 }
 
 typedef struct {char pad[600];int unit;char tail[52];} Corps;
@@ -45,7 +43,7 @@ extern const char *chara_name[];
 extern short bf_j_xy[15][6];
 extern void KWindowPutType(int);
 extern int check_on_game(int,int);
-static inline Unit *get_group(int side,int index){return (Unit*)((char*)group_info+(side*sizeof(group_info[0])+index*sizeof(Unit)));}
+static inline Unit *get_group(int side,int index){return (Unit*)((char*)group_info+(index*(int)sizeof(Unit)+side*(int)sizeof(group_info[0])));}
 static inline int find_leader(int side,int unit) {
  int i,leader=12;
  for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.corps[side][i].unit==unit){leader=i;break;}

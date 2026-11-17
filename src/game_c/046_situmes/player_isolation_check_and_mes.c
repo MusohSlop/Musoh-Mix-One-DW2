@@ -9,7 +9,8 @@ void player_isolation_check_and_mes(SituGroupInfo *group, SituPlayer *player)
     y = group->map_y;
     side = group->side;
     for (i = 0; i < 9; i++) {
-        if ((signed char)map_info[(x + i % 3 - 1) * 16 + y + i / 3 - 1].groups[side] >= 1)
+        int dx = i % 3 - 1, dy = i / 3 - 1;
+        if ((signed char)map_info[(x + dx) * 16 + y + dy].groups[side] >= 1)
             alone = 1;
     }
     if (alone == 0 && (signed char)map_info[x * 16 + y].groups[group->side ^ 1] >= 3

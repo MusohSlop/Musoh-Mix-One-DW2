@@ -6,14 +6,16 @@ extern Option412 *ocp;
 extern int Kajyuu(int,int,int,int);
 static __inline__ u64 Color412(unsigned r,unsigned g,unsigned b,int a){return (u64)r|((u64)g<<8)|((u64)b<<16)|((u64)a<<24)|0x100000000ULL;}
 static __inline__ int Alpha412(u64 c){return (long long)(c&0xff000000ULL)>>24;}
+static inline Msg412 *ListHead(List412 *list){return list->head;}
 void OptionAnimeBackElastic(int frame)
 {
- Msg412 *msg=ocp->list[1].head;
- u64 *packet=(u64*)((char*)ocp+frame*0x1a820+0x140+msg->packet*144+32);
+ Msg412 *msg=ListHead(&ocp->list[1]);
+ char *framebase=(char*)ocp+frame*0x1a820+0x140;
+ u64 *packet=(u64*)(framebase+msg->packet*144+32);
  unsigned color[6];
  unsigned rem,phase,pulse,r,g,b;
  if(msg->animation[0]!=1)return;
- pulse=ocp->ticks%400;phase=ocp->ticks%600;phase/=200;rem=ocp->ticks%600%200;
+ phase=ocp->ticks%600;pulse=ocp->ticks%400;rem=phase%200;phase/=200;
  if(pulse/200)pulse=400-pulse;
  color[0]=color[1]=color[2]=color[3]=color[4]=color[5]=0;
  switch(phase){
