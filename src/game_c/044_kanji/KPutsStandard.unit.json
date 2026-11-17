@@ -18,5 +18,10 @@
  "state": "nonmatching",
  "score": 25,
  "blocker": "regalloc of constants 28/1/15 (a1/a0/a0 orig vs a0/a1/t0) and final color/character size store order",
- "note": "Checkpoint 127: reset centering with cursor positions as in KWindowSetCentering and restore the original later x-origin write. Score 27 to 25, valid 148/148-byte mismatch. Separate window and character geometry/helper variants were rejected."
+ "note": "Checkpoint 127: reset centering with cursor positions as in KWindowSetCentering and restore the original later x-origin write. Score 27 to 25, valid 148/148-byte mismatch. Separate window and character geometry/helper variants were rejected.",
+ "native_default_style": "Exact KPutsInit, KPutsReStart, and set_message use the standard window setup. Exact KPuts3 restores put type 0 and mode 1 after temporary packet rendering. The original initializes a 640-by-28 window with 28-pixel cells, derives its grid from those extents, and scales top 336 by the signed display divisor. Exact KWindowMCol, KWindowFCol, and KWindowBCol confirm the foreground, frame, and background palette slots. The pinned check reports MISMATCH score 25 at 148/148 bytes, three resolved relocations, and no owned data. Function bytes and comparison rows equal baseline.",
+ "attempts_2026_11_17": [
+  "named print defaults, glyph dimensions, and context-backed grid calculation 25, identical function bytes",
+  "local mode and palette snapshots 25, separate window-height local 25, grouped palette stores 53, inline default setup 25"
+ ]
 }
