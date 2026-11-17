@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+# Restore pinned private inputs into this checkout without overwriting local files.
+set -euo pipefail
+
+if (( $# < 1 || $# > 2 )) || { (( $# == 2 )) && [[ $2 != --full ]]; }; then
+    printf 'Usage: %s ARCHIVE_DIRECTORY [--full]\n' "$0" >&2
+    exit 2
+fi
+
+repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
+archives=$(cd -- "$1" && pwd -P)
+if [[ ! -f $repo/tools/cc.py || ! -f $repo/tools/check.py ]]; then
+    printf 'Run this script from a restored DW2 checkout.\n' >&2
+    exit 2
+fi
+
+archive_path() {
+    local name=$1 extra_extension=${2-}
+    if [[ -f $archives/$name ]]; then
+        printf '%s\n' "$archives/$name"
+    elif [[ -n $extra_extension && -f $archives/$name$extra_extension ]]; then
+        printf '%s\n' "$archives/$name$extra_extension"
+    else
+        printf 'Missing archive: %s\n' "$name" >&2
+        return 1
+    fi
+}
+
+verify_file() {
+    local hash=$1 path=$2
+    printf '%s  %s\n' "$hash" "$path" | sha256sum -c - >&2
+}
+
+base=$(archive_path ee-gcc-2.9-991111-linux-x86_64.tar.gz .tar)
+reloc=$(archive_path toolchain-relocation-addon-v2.tar.gz .tar)
+variants=$(archive_path toolchain-compiler-variants-addon-v3.tar.gz .tar)
+v4=$(archive_path toolchain-compiler-991111-01-addon-v4.tar.gz)
+ref=$(archive_path dw2-japan-reference.zip)
+verify_file c748a6de8b05a1f91257ba5881ea0c44a48c4092dd94f5946dfb05a54811680f "$base"
+verify_file 29c3b3548ae439c9a331ad21348e197b85cb42c2ac8dfc0034bc78ad80fc5545 "$reloc"
+verify_file ec91d8b7796c81daff61a1afc6b9c72b6488ec91a3e17abd84d539b290d1e79d "$variants"
+verify_file 718ead451e68677fe5ca85e8c1b2f65f706a90d69936adf4a3069969f03becea "$v4"
+verify_file 33c5d3207b4901560660106c25279d3d5ab7b6368ce08fe99fd634b2892c34cd "$ref"
+
+sdk=''
+if [[ ${2-} == --full ]]; then
+    sdk=$(archive_path dw2-sdk-assisted-008.zip)
+    verify_file 7db2021a0f4e5388c2c0bf20c60ec7a715d0fb8d09256fb3cd687e464be6fa95 "$sdk"
+fi
+
+stage=$(mktemp -d "${TMPDIR:-/tmp}/dw2-runtime.XXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+rebuilt_name=dw2-rebuilt-toolchain-v2.tar.gz
+if [[ -f $archives/$rebuilt_name ]]; then
+    rebuilt=$archives/$rebuilt_name
+else
+    first=$(archive_path "$rebuilt_name.part00" .gz)
+    second=$(archive_path "$rebuilt_name.part01" .bin)
+    third=$(archive_path "$rebuilt_name.part02" .bin)
+    rebuilt=$stage/$rebuilt_name
+    cat -- "$first" "$second" "$third" > "$rebuilt"
+fi
+verify_file cb5108fee5b1a20ef1ba21783cd83042533c728a0c160dcac529893849702a47 "$rebuilt"
+
+for package in "$base" "$reloc" "$variants" "$v4"; do
+    tar -xf "$package" -C "$stage"
+done
+runtime=$stage/tools
+tar -xf "$rebuilt" -C "$runtime/ee-gcc-variants"
+cp -an "$runtime/ee-gcc/"{ee,lib,runtime,qemu-i386} "$repo/tools/ee-gcc/"
+cp -an "$runtime/ee-gcc-variants/"ee-gcc2.* "$repo/tools/ee-gcc-variants/"
+cp -an "$runtime/mips-binutils/runtime" "$repo/tools/mips-binutils/"
+mkdir -p "$repo/inputs/extracted"
+unzip -nq "$ref" inputs/extracted/SLPM_620.05 -d "$repo"
+if [[ -n $sdk ]]; then
+    mkdir -p "$repo/artifacts/sdk_assisted"
+    unzip -nq "$sdk" -d "$repo/artifacts/sdk_assisted"
+    python3 "$repo/docs/local/local_doctor.py" --full
+else
+    python3 "$repo/docs/local/local_doctor.py"
+fi
