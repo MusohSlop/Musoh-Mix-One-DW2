@@ -49,3 +49,4 @@ OptionSetAnimeCommandFade: nonmatching 115 -> 84; corrected list-clear order and
 Parked OptionCsr23Put (283) after 8 search iterations; known volatile declaration, coordinate helper, and profile variants did not improve the existing draft.
 KPutsSeatSub: nonmatching 555 -> 247; recovered seat count/animation layout, typed packet vertices, and shared lower-band rectangle code remove invalid aliases and byte/word access errors; packet-base scheduling remains.
 Ls5Make: nonmatching 776 -> 558; established volatile screen declarations restore screen reads/divisions. Parked after 2 attempts because the remaining fivefold RGB packing is the already-investigated Ls5MakeRGB blocker.
+SMES_ActOutMess: nonmatching 172 -> 49; reused timer/size scalars and explicit line displacement restore division/lifetime behavior; corrected equal-value store ordering across later timer blocks.
