@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 107,
- "blocker": "save block: original hoists text/text+256/&pos/hi(situ_save_data+256) before the shift loop (extra t-regs shift the tail situation_data temp t7 vs t3); kind load order"
+ "score": 2,
+ "blocker": "Initial message-kind load scheduled before timer/id instead of after; eight attempts exhausted.",
+ "note": "Inline history-save helper with typed point/pair copy helpers restores all copy-address lifetimes, loop registers and full original size."
 }
