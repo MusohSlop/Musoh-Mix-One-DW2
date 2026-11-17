@@ -1,36 +1,62 @@
 #include "098_feffect.h"
 
-/* CEffect2D::AddStripSpr: the frame buffer redrawn as 32 strips of a 33x17 vertex grid whose interior
-   vertices wobble by m_aDefocus. Rewritten from the asm (wave 6, big3c). */
+struct GifTag { u64 control, registers; };
+struct GridTexel { unsigned int u, v; };
+struct GridPosition { float x, y; };
+
+enum {
+    StripCount = 32,
+    StripRows = 17,
+    StripVertexCount = StripRows * 2,
+    StripRegisterCount = 3,
+    StripQwords = sizeof(GifTag) / 16 + StripVertexCount * StripRegisterCount,
+    DmaCnt = 0x10000000,
+    VifFlusha = 0x13000000,
+    VifDirect = 0x50000000,
+    GsTriangleStrip = 4,
+    GsTexture = 1 << 4,
+    GsAlphaBlend = 1 << 6,
+    GsFixedUv = 1 << 8,
+    GifRgbaq = 1,
+    GifUv = 3,
+    GifXyzf2 = 4
+};
+
+/* The GIF tag loops once per vertex over packed RGBAQ, UV, and XYZF2. */
+static const u64 StripTag = StripVertexCount | (1ULL << 15) | (1ULL << 46) |
+    ((u64)(GsTriangleStrip | GsTexture | GsAlphaBlend | GsFixedUv) << 47) |
+    ((u64)StripRegisterCount << 60);
+static const u64 StripRegisters = GifRgbaq | (GifUv << 4) | (GifXyzf2 << 8);
+
+/* Redraw the framebuffer as 32 strips on a 33-by-17 grid with defocused interior vertices. */
 unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
 {
-    unsigned int alpha[33][17];
-    unsigned int uv[33][17][2];
-    float xy[33][17][2];
+    unsigned int alpha[StripCount + 1][StripRows];
+    GridTexel uv[StripCount + 1][StripRows];
+    GridPosition xy[StripCount + 1][StripRows];
     unsigned int z;
-    unsigned long long *p;
     int i, j;
 
-    for (i = 0; i < 33; i++) {
-        for (j = 0; j < 17; j++) {
+    for (i = 0; i <= StripCount; i++) {
+        for (j = 0; j < StripRows; j++) {
             unsigned int a;
 
-            uv[i][j][0] = i * ((int)g_pDisplayInfo->width / 32);
-            uv[i][j][1] = j * ((int)g_pDisplayInfo->height / 16);
-            if (j == 0 || j == 16 || i == 0 || i == 32) {
+            uv[i][j].u = i * ((int)g_pDisplayInfo->width / 32);
+            uv[i][j].v = j * ((int)g_pDisplayInfo->height / 16);
+            if (j == 0 || j == StripRows - 1 || i == 0 || i == StripCount) {
                 if (i == 0) {
-                    xy[i][j][0] = (float)(uv[i][j][0] + (g_pDisplayInfo->pad8[0] - (int)g_pDisplayInfo->width / 2)) - 2.0f;
-                    xy[i][j][1] = (float)(uv[i][j][1] + (g_pDisplayInfo->pad8[1] - (int)g_pDisplayInfo->height / 2));
+                    xy[i][j].x = (float)(uv[i][j].u + (g_pDisplayInfo->pad8[0] - (int)g_pDisplayInfo->width / 2)) - 2.0f;
+                    xy[i][j].y = (float)(uv[i][j].v + (g_pDisplayInfo->pad8[1] - (int)g_pDisplayInfo->height / 2));
                 } else {
-                    xy[i][j][0] = (float)(uv[i][j][0] + (g_pDisplayInfo->pad8[0] - (int)g_pDisplayInfo->width / 2));
-                    xy[i][j][1] = (float)(uv[i][j][1] + (g_pDisplayInfo->pad8[1] - (int)g_pDisplayInfo->height / 2));
+                    xy[i][j].x = (float)(uv[i][j].u + (g_pDisplayInfo->pad8[0] - (int)g_pDisplayInfo->width / 2));
+                    xy[i][j].y = (float)(uv[i][j].v + (g_pDisplayInfo->pad8[1] - (int)g_pDisplayInfo->height / 2));
                 }
             } else if (m_aDefocus[i][j] < 4.0f) {
-                xy[i][j][0] = (float)(uv[i][j][0] + (g_pDisplayInfo->pad8[0] - (int)g_pDisplayInfo->width / 2)) + m_aDefocus[i][j];
-                xy[i][j][1] = (float)(uv[i][j][1] + (g_pDisplayInfo->pad8[1] - (int)g_pDisplayInfo->height / 2)) + m_aDefocus[i][j] / 3.0f;
+                xy[i][j].x = (float)(uv[i][j].u + (g_pDisplayInfo->pad8[0] - (int)g_pDisplayInfo->width / 2)) + m_aDefocus[i][j];
+                xy[i][j].y = (float)(uv[i][j].v + (g_pDisplayInfo->pad8[1] - (int)g_pDisplayInfo->height / 2)) + m_aDefocus[i][j] / 3.0f;
             } else {
-                xy[i][j][0] = (float)(uv[i][j][0] + (g_pDisplayInfo->pad8[0] - (int)g_pDisplayInfo->width / 2)) + 8.0f - m_aDefocus[i][j];
-                xy[i][j][1] = (float)(uv[i][j][1] + (g_pDisplayInfo->pad8[1] - (int)g_pDisplayInfo->height / 2)) + 2.6666667f - m_aDefocus[i][j] / 3.0f;
+                xy[i][j].x = (float)(uv[i][j].u + (g_pDisplayInfo->pad8[0] - (int)g_pDisplayInfo->width / 2)) + 8.0f - m_aDefocus[i][j];
+                xy[i][j].y = (float)(uv[i][j].v + (g_pDisplayInfo->pad8[1] - (int)g_pDisplayInfo->height / 2)) + 2.6666667f - m_aDefocus[i][j] / 3.0f;
             }
             a = j * 30;
             if (a > 128)
@@ -38,8 +64,8 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
             alpha[i][j] = a;
         }
     }
-    for (i = 0; i < 33; i++) {
-        for (j = 0; j < 17; j++) {
+    for (i = 0; i <= StripCount; i++) {
+        for (j = 0; j < StripRows; j++) {
             if (m_aDefocus[i][j] > 8.0f) {
                 m_aDefocus[i][j] = 0;
             } else {
@@ -50,38 +76,38 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
     }
     z = (unsigned int)g_pDisplayInfo->fHeight;
     pkt = SetFrameBuffTexReg(pkt, addr);
-    for (i = 0; i < 32; i++) {
-        *pkt++ = 0x10000067;
+    for (i = 0; i < StripCount; i++) {
+        *pkt++ = DmaCnt | StripQwords;
         *pkt++ = 0;
-        *pkt++ = 0x13000000;
-        *pkt++ = 0x50000067;
-        p = (unsigned long long *)pkt;
-        p[0] = 0x30aa400000008022ULL;
-        p[1] = 0x431;
-        pkt = (unsigned int *)(p + 2);
-        for (j = 0; j < 17; j++) {
+        *pkt++ = VifFlusha;
+        *pkt++ = VifDirect | StripQwords;
+        GifTag *tag = reinterpret_cast<GifTag *>(pkt);
+        tag->control = StripTag;
+        tag->registers = StripRegisters;
+        pkt = reinterpret_cast<unsigned int *>(tag + 1);
+        for (j = 0; j < StripRows; j++) {
             *pkt++ = 128;
             *pkt++ = 128;
             *pkt++ = 128;
             *pkt++ = alpha[i][j];
-            *pkt++ = uv[i][j][0] << 4;
-            *pkt++ = uv[i][j][1] << 4;
+            *pkt++ = uv[i][j].u << 4;
+            *pkt++ = uv[i][j].v << 4;
             *pkt++ = 0;
             *pkt++ = 0;
-            *pkt++ = (unsigned int)xy[i][j][0] << 4;
-            *pkt++ = ((unsigned int)xy[i][j][1] << 4) - _nHalfOffset;
+            *pkt++ = (unsigned int)xy[i][j].x << 4;
+            *pkt++ = ((unsigned int)xy[i][j].y << 4) - _nHalfOffset;
             *pkt++ = z;
             *pkt++ = 0;
             *pkt++ = 128;
             *pkt++ = 128;
             *pkt++ = 128;
             *pkt++ = alpha[i + 1][j];
-            *pkt++ = uv[i + 1][j][0] << 4;
-            *pkt++ = uv[i + 1][j][1] << 4;
+            *pkt++ = uv[i + 1][j].u << 4;
+            *pkt++ = uv[i + 1][j].v << 4;
             *pkt++ = 0;
             *pkt++ = 0;
-            *pkt++ = (unsigned int)xy[i + 1][j][0] << 4;
-            *pkt++ = ((unsigned int)xy[i + 1][j][1] << 4) - _nHalfOffset;
+            *pkt++ = (unsigned int)xy[i + 1][j].x << 4;
+            *pkt++ = ((unsigned int)xy[i + 1][j].y << 4) - _nHalfOffset;
             pkt[0] = z;
             pkt[1] = 0;
             pkt += 2;
