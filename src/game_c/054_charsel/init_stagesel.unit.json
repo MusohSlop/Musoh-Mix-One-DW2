@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 673,
- "blocker": "w091-D: init_gour corrected to two arguments based on callee body, 685->673. Eight trials: baseline685; separate sprite pointer + d+8 + two scoped pt arrays830; inline arrow/fog helpers822; shared pt restored770; baseline two args673; first i scoped + d+8 table805; no-alias678; no-gcse1244. Retain minimal prototype repair with unchanged default profile. Remaining iv/pt address lifetime/spills, pointer/counter allocation and unreversed original fog loop.",
- "note": " A owner-local ABI audit: FlushCache/free return void, memalign takes unsigned sizes, g_make_moji_vifgt palette is u64 per exact E145. Exact load_tim x/y are unsigned short; neutral score. Whole checker remains valid MISMATCH; no exact gain."
+ "score": 591,
+ "blocker": "Remaining stage packet and vector address lifetimes, global register allocation and loop scheduling.",
+ "note": "Recover the original stage work banks and font packet types, keep the fog phase bank across the loop and use the four-short coordinate rows. Whole code is a valid equal-size mismatch and all 15 owned literal bytes match."
 }
