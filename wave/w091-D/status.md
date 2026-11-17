@@ -13,3 +13,5 @@ Latest: InitDispData26→2 after correcting init_stage_model to its two actual a
 New exact texture wrappers: load_color_to_adr (0x20cac0,112 B) and load_color (0x20cb30,100 B), both fresh check.py MATCH under991111-01/as991111a. u64 format, explicit PSMT4 branch, header advance before extraction. Total this branch:3 new exact functions,436 B. load_tim_clut_to_adr274→87 retained with correct64-bit return/masks and owned-rodata binding; six-argument call retained, unproven seventh-argument experiment rejected.
 
 get_can_use_demo126→41: corrected an actual eligibility-count off-by-one from the draft, restored shared random-count lifetime, direct final-loop bound. Timer1 COUNT read marked volatile as hardware MMIO; fresh check MISMATCH664/664 B. Eight trials completed; final choice loop/tail byte-identical. draw_charsel12 reconfirmed; loop-local index18, source unchanged.
+
+Parked at eight trials each: pad_stagesel89 and SetDispHorse84 (sources unchanged). Explicit slot-loop gotos fix the latter's loop shape but swap s0/s1 and worsen the total; notes retain the evidence.
