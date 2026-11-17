@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 92
+ "score": 81,
+ "note": "Reuse the shared 656-byte Army and 80-byte GroupInfo layouts. Check the original side argument before copying it into the render scope, which restores the raw argument range check and the early branch layout. Whole MISMATCH688/688 B with 24 code relocations. The 24-byte jump table and all six of its relocations MATCH. Remaining register allocation and name-call operand scheduling."
 }
