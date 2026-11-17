@@ -104,3 +104,7 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 ## Ship angle lifetime recovery
 
 - exact-macro g_EventShowShip:10 ->0, whole772B +12B literals MATCH,10 relocations. Prior helper forwarded a block-local division result (r125, tied to numerator f0 by local-alloc) into a cross-block mutable value (r131,f1), leaving an extra mov.s and alignmentNOP. Declare value before generation and use it through normalization; declare the destination pointer in a scope after the initial store. Division now directly sets the cross-block pseudo while original pointer setup remains. Three fresh checks: generation/normalization helper33 proves FP fix but changes pointer setup; addressed local-value helper44 adds stack traffic; scoped native value+pointer0. Header/profile unchanged.
+
+## Sheet packet RTL pass
+
+- draw_sheet remains28 after four fresh checks: SDK unsigned-long size55, unsigned16 size28, signed16 plus unsigned argument conversion43, shared size6/3 lifetime28. Baseline restored. CSE folds the first two TestReg constants; GCSE explicitly replaces size91 in all six later calls. Type-boundary forms block that propagation but add narrowing instructions; the no-longer-live count also frees the branch delay slot for TestReg lui. No supported natural propagation boundary recovered.
