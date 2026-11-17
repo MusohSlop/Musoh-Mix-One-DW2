@@ -38,74 +38,96 @@ static __inline__ int set_font_col(FontSlots *slots,const char *text,const FontR
 
 typedef struct {
     char prefix[0x258];
-    int group;
+    int leader_group;
     char tail[0x290 - 0x25c];
-} General;
+} Army;
 
-typedef struct { General general[2][12]; } MainData;
+typedef struct { Army army[2][12]; } MainData;
 
 typedef struct {
     char prefix[0x0a];
     unsigned char character;
     char pad0b[0x0e - 0x0b];
-    unsigned char soldiers, leader, category;
+    unsigned char soldiers;
+    char pad0f;
+    unsigned char category;
 } GroupDefinition;
 
 typedef struct {
     char prefix[0x26];
     unsigned char soldiers;
     char pad27[0x3a - 0x27];
-    unsigned char leader;
+    unsigned char army_index;
     char pad3b[0x4c - 0x3b];
     GroupDefinition *definition;
 } GroupInfo;
 
-typedef struct {char pad[16064];FontSlots fonts;char pad2[9672];int active;char pad3[140];int selected[2];char pad4[8];int name_count[2];} Briefing;
+typedef struct {
+    char pad0[0x3ec0];
+    FontSlots fonts;
+    char pad4050[0x6618 - 0x4050];
+    int mode;
+    char pad661c[0x66a8 - 0x661c];
+    int selected_army[2];
+    char pad66b0[0x66b8 - 0x66b0];
+    int lines[2];
+} Briefing;
 extern Briefing *brbuf;
 extern MainData maindata;
 extern GroupInfo group_info[2][255];
-extern const char *chara_name[];
+extern const char *chara_name[256];
 extern FontRect bf_j_xy[15];
 extern void KWindowPutType(int);
 extern int check_on_game(int,int);
-static inline GroupInfo *get_group(int side,int index){char *entry=(char*)group_info+index*(int)sizeof(GroupInfo); return (GroupInfo*)(entry+side*(int)sizeof(group_info[0]));}
-static inline int find_leader(int side,int unit) {
- int i,leader=12;
- for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.general[side][i].group==unit){leader=i;break;}
- return leader;
+static inline GroupInfo *get_group(int side, int index)
+{
+    char *entry = (char *)group_info + index * (int)sizeof(GroupInfo);
+
+    return (GroupInfo *)(entry + side * (int)sizeof(group_info[0]));
 }
-static inline int troop_count(int side,int index,int active) {
- int unit=maindata.general[side][index].group,result,i,leader;
- if(!active)result=get_group(side,unit)->definition->soldiers;else result=get_group(side,unit)->soldiers;
- leader=12;
- for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.general[side][i].group==unit){leader=i;break;}
+static inline int selected_group(int side, int index)
+{
+    int side_offset = side * (int)sizeof(maindata.army[0]);
+    int army_offset = index * (int)sizeof(Army);
+    const Army *army = (const Army *)((const char *)&maindata + (army_offset + side_offset));
+
+    return army->leader_group;
+}
+static inline int troop_count(int side,int index,int mode) {
+ int unit=selected_group(side,index),result,i,army_index;
+ if(!mode)result=get_group(side,unit)->definition->soldiers;else result=get_group(side,unit)->soldiers;
+ army_index=12;
+ for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.army[side][i].leader_group==unit){army_index=i;break;}
  for(i=0;i<255;i++) {
   if(i==unit)continue;
-  if(!active){if(get_group(side,i)->leader==leader)result+=get_group(side,i)->definition->soldiers;}
-  else {if(get_group(side,i)->leader==leader)result+=get_group(side,i)->soldiers;}
+  if(!mode){if(get_group(side,i)->army_index==army_index)result+=get_group(side,i)->definition->soldiers;}
+  else {if(get_group(side,i)->army_index==army_index)result+=get_group(side,i)->soldiers;}
  }
  return result;
 }
 int set_j_bu(int side) {
- int leader,unit=maindata.general[side][brbuf->selected[side]].group;
+ int army_index,unit=selected_group(side,brbuf->selected_army[side]);
  int i,count;
- leader=12;
- for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.general[side][i].group==unit){leader=i;break;}
+ army_index=12;
+ for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.army[side][i].leader_group==unit){army_index=i;break;}
  KWindowPutType(2);count=0;
  for(i=0;i<255;i++) {
   GroupInfo *entry;
   if(i==unit)continue;
   entry=get_group(side,i);
-  if(!brbuf->active){if(!entry->definition->soldiers)continue;}
+  if(!brbuf->mode){if(!entry->definition->soldiers)continue;}
   else if(!entry->soldiers)continue;
   if(entry->definition->category>4)continue;
-  if(entry->leader==leader) {
+  if(entry->army_index==army_index) {
    int next_count=count+1;
    set_font_col(&brbuf->fonts,chara_name[entry->definition->character],&bf_j_xy[7+count],1);
    count=next_count;
   }
  }
  KWindowPutType(0);
- brbuf->name_count[side]=count;
- return troop_count(side,brbuf->selected[side],brbuf->active);
+ {
+  Briefing *buf = brbuf;
+  buf->lines[side] = count;
+  return troop_count(side, buf->selected_army[side], buf->mode);
+ }
 }
