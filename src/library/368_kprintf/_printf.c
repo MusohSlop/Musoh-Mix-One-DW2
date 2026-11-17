@@ -140,7 +140,6 @@ int _printf(const char *fmt, va_list ap)
                     break;
                 case 's':
                     q = va_arg(ap, char *);
-                    p = q;
                     if (*q == 0) {
                         _putchar('(');
                         _putchar('n');
@@ -148,10 +147,12 @@ int _printf(const char *fmt, va_list ap)
                         _putchar('l');
                         _putchar('l');
                         _putchar(')');
-                    } else
+                    } else {
+                        p=q;
                         do
                             _putchar(*p++);
                         while (*p);
+                    }
                     break;
                 case 'c':
                     v = va_arg(ap, char);

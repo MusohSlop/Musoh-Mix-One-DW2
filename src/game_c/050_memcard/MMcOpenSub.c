@@ -8,15 +8,19 @@ static __inline__ int ShowMessage(int message)
     return CardResult(card);
 }
 
+static inline void OpenMessage(int step,int *message){
+    *message = 9;
+    if (step >= 0) {
+        if (step < 4) {
+            *message = 10;
+        }
+    }
+}
 int MMcOpenSub(int step)
 {
     int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
-    int message = 9;
-    if (step >= 0) {
-        if (step < 4) {
-            message = 10;
-        }
-    }
+    int message;
+    OpenMessage(step,&message);
     switch (step) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
     case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15:
