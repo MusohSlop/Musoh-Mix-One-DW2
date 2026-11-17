@@ -8,12 +8,12 @@ typedef struct FontSlots {
 typedef struct BriefingBuf {
     unsigned char pad0[0x3ec0];
     FontSlots fonts;            /* 0x3ec0 */
-    unsigned char pad3f88[0x6a18 - 0x3f88 - 200];
+    unsigned char pad4050[0x6a18 - 0x4050];
     int menu[8];                /* 0x6a18 */
 } BriefingBuf;
 
 typedef struct MenuRect {
-    short x, y, w, h, color0, color1;
+    short x, y, width, height, main_color, frame_color;
 } MenuRect;
 
 typedef struct General {
@@ -38,7 +38,7 @@ typedef struct GroupDef {
 
 typedef struct Group {
     char pad0[0x34];
-    unsigned char state;        /* 0x34 */
+    unsigned char index;        /* 0x34 */
     char pad35[0x4c - 0x35];
     GroupDef *def;              /* 0x4c */
 } Group;
@@ -52,9 +52,9 @@ extern BriefingBuf *brbuf;
 extern MainVS maindata;
 extern GroupVS group_info[2];
 extern const char *chara_name[];
-extern MenuRect bf_menu_VS_xy[5];
+extern MenuRect bf_menu_VS_xy[6];
 extern const char *bf_menu_VS[3];
-extern const char *bf_guntaiC[][2];
+extern const char *bf_guntaiC[8][2];
 extern void KWindowPutType(int);
 extern void KWindowSetCentering(int);
 extern void KWindowPos(int, int);
@@ -98,9 +98,10 @@ static __inline__ int set_font(FontSlots *slots, const char *text, int x, int y,
     return index;
 }
 
-static __inline__ int set_font_col(FontSlots *slots,const char *text,const short *rect,int center) {
-    g_kWindowCol(rect[4],rect[5]);
-    return set_font(slots,text,rect[0],rect[1],rect[2],rect[3],center);
+static __inline__ int set_font_col(FontSlots *slots, const char *text, const MenuRect *rect, int center)
+{
+    g_kWindowCol(rect->main_color, rect->frame_color);
+    return set_font(slots, text, rect->x, rect->y, rect->width, rect->height, center);
 }
 
 static __inline__ void clear_font(FontSlots *s, int n)
@@ -134,20 +135,23 @@ void set_menu_VS(int on)
         KWindowPutType(2);
         for (i = 0; i < 3;) {
             int index=i++;
-            brbuf->menu[i]=set_font_col(&brbuf->fonts, bf_menu_VS[index], (const short *)&bf_menu_VS_xy[index], 0);
+            brbuf->menu[i]=set_font_col(&brbuf->fonts, bf_menu_VS[index], &bf_menu_VS_xy[index], 0);
         }
         for (side = 0; side < 2; side++) {
-            brbuf->menu[side+4]=set_font_col(&brbuf->fonts, army_name(side), (const short *)&bf_menu_VS_xy[3+side], 0);
+            brbuf->menu[side+4]=set_font_col(&brbuf->fonts, army_name(side), &bf_menu_VS_xy[3+side], 0);
             if (side == 0)
                 g_kWindowCol(15, 5);
             else
                 g_kWindowCol(15, 4);
             for (j = 0; j < 12; j++) {
                 if (check_on_game(side, j) > 0) {
-                    const General *general = &maindata.general[side][j];
+                    const char *general_row = (const char *)maindata.general
+                                          + side * (int)sizeof(maindata.general[0]);
+                    const General *general = (const General *)(general_row + j * (int)sizeof(General));
                     int group_id = general->group;
-                    Group *group = &group_info[side].entry[group_id];
-                    if (!group->state) {
+                    char *group_row = (char *)group_info + side * (int)sizeof(group_info[0]);
+                    Group *group = (Group *)(group_row + group_id * (int)sizeof(Group));
+                    if (!group->index) {
                         brbuf->menu[side + 6] = set_font(&brbuf->fonts, chara_name[group->def->character],
                                                          side * 160 + 44, 120, 72, 24, 1);
                         break;
