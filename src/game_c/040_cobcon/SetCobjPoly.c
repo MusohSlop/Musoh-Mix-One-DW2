@@ -1,14 +1,22 @@
 #include "040_cobcon.h"
 #include "ee_macros.h"
 
+typedef struct CobjImageVertex {
+    float x, y, z;
+} CobjImageVertex;
+
+typedef struct CobjPolygonHeader {
+    unsigned int count;
+} CobjPolygonHeader;
+
 void *SetCobjPoly(Cobject *c, void *data)
 {
     Matrix m;
     int iv[4] __attribute__((aligned(16)));
     Vector e1, e2;
-    unsigned int *src = data;
+    CobjPolygonHeader *src = data;
     Vector *ov = 0;
-    float *in = 0;
+    CobjImageVertex *in = 0;
     Polygon *poly;
     Vector *v, *vt;
     int n, i, vertical, flat;
@@ -24,7 +32,8 @@ void *SetCobjPoly(Cobject *c, void *data)
     if (poly != 0) {
     c->poly = poly;
     for (i = 0; i < n; i++) {
-        poly->count = *src++;
+        poly->count = src->count;
+        src++;
         v = (Vector *)((pCobjHeap += poly->count * sizeof(Vector)) - poly->count * sizeof(Vector));
         if (v == 0)
             return 0;
@@ -37,28 +46,28 @@ void *SetCobjPoly(Cobject *c, void *data)
             poly->original = 0;
         }
         poly->vertices = v;
-        in = (float *)src;
+        in = (CobjImageVertex *)src;
         for (j = 0; j < poly->count; j++) {
-            v->x = in[0];
-            v->y = in[1];
-            v->z = in[2];
+            v->x = in->x;
+            v->y = in->y;
+            v->z = in->z;
             v->w = 1.0f;
             sceVu0FTOI0Vector(iv, v);
             sceVu0ITOF0Vector(v, iv);
             if (c->kind == 1) {
-                ov->x = in[0];
-                ov->y = in[1];
-                ov->z = in[2];
+                ov->x = in->x;
+                ov->y = in->y;
+                ov->z = in->z;
                 ov->w = 1.0f;
                 sceVu0FTOI0Vector(iv, v);
                 ov++;
                 sceVu0ITOF0Vector(v, iv);
             }
             sceVu0ApplyMatrix(v, &m, v);
-            in += 3;
+            in++;
             v++;
         }
-        src = (unsigned int *)in;
+        src = (CobjPolygonHeader *)in;
         vt = poly->vertices;
         ee_vsub_xyzw(&e1, &vt[1], &vt[0]);
         ee_vsub_xyzw(&e2, &vt[2], &vt[1]);
