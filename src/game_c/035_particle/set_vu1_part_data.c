@@ -16,11 +16,11 @@ void set_vu1_part_data(VuPart *p,PVector *direction,float spread,float speed)
  }
  for(i=0;i<p->count;i++){
   float *pos,*velocity;int *color;
-  {PBlock *b=&p->block[i];
+  PBlock *b=&p->block[i];
   b->header[3]=0x6c0c8001;b->header[1]=0;b->header[0]=0x01000404;b->header[2]=0;
-  if(i==0)p->block[0].tail[0]=0x14000300;else b->tail[0]=0x17000000;}
-  p->block[i].tail[3]=0;p->block[i].tail[1]=0;p->block[i].tail[2]=0;
-  pos=p->block[i].vertex[0].pos;velocity=p->block[i].vertex[0].velocity;color=p->block[i].vertex[0].color;
+  if(i==0)p->block[0].tail[0]=0x14000300;else b->tail[0]=0x17000000;
+  b->tail[3]=0;b->tail[1]=0;b->tail[2]=0;
+  pos=b->vertex[0].pos;velocity=b->vertex[0].velocity;color=b->vertex[0].color;
   for(j=0;j<4;j++,pos+=12,velocity+=12,color+=12){
    if(1.0f<spread){
     float c,b,a,r;
