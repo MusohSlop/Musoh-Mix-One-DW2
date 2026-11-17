@@ -46,6 +46,7 @@ extern void set_motion(float, int, DispUnit *);
 void init_motion_table(DispUnit *unit, int type)
 {
     Motion *motion;
+    unsigned char *scenario;
     char work[16];
 
     gInitMotTblData.coord[1] = unit->coord[1];
@@ -57,6 +58,7 @@ void init_motion_table(DispUnit *unit, int type)
     *unit = gInitMotTblData;
     GsInitCoordinate2(0, unit->coord);
     unit->work0 = unit->buf0;
+    scenario = &maindata[0x3e91];
     unit->work1 = unit->buf1;
     unit->coord1[0] = unit->coord[0];
     unit->coord1[1] = unit->coord[1];
@@ -77,7 +79,7 @@ void init_motion_table(DispUnit *unit, int type)
         int key = type;
         int i, index;
 
-        if (!(gGameMode & 4) && maindata[0x3e91] == 5) {
+        if (!(gGameMode & 4) && *scenario == 5) {
             key = 21;
             if (type != 20) key = (type == 22) ? 23 : type;
         }

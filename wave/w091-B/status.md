@@ -204,3 +204,17 @@ Read current constructors, exact CLightModelObj and SMotionInfo implementations,
 KPutsLoop202->104 (6 checks): native word/halfword loop-handle union, inlined free-seat search and final animation pointer. Getter canonical104 and nullable getter220 rejected. Fresh608/624B,20 relocations; remaining animation-state copies/CFG. KPutsMain288->271 (4 checks): explicit span first-run branch and unsigned termination byte; context helper canonical271 rejected. Fresh1404/1420B,36 relocations. KPutsSeatSub247->162 (2 checks): inner-height calculation after SeatspSelect recovers native160B frame/parameter preservation; fresh716/728B,16 relocations. All valid MISMATCH, no new exacts. KPutsVifTrans740 inspected against retained native tag/frame/helper probes; no supported new cause, no checks. Prior exacts/shared headers/tools untouched.
 
 check_uchiai verified ABI correction: exact021 set_motion is (float,int,Frame*); updated private prototype and four calls, neutral146,40B literals MATCH,17 relocations. set_next_motion remains int/pointer/float; absent from this unit. One new isolated check.
+
+### Continue B: 019/022 native representation phase
+
+anim_move_vertex_main145: baseline plus explicit12B StreamVertex XYZ representation (12/24B pointer traversal grounded by original) canonical145. BowAiming120: baseline plus native player packed64/two32-bit input union and typed motion/rotation/aim arrays canonical120. Both rejected; sources remain current-main baseline. Reviewed previous C bow1..4/anim1..5 and B flag overlays; no repeat angle-wrap/helper/flag phases, no fresh exact ABI issue. Two checks each; stop early because native layout did not change output. No exact/shared/tool edits.
+
+### Continue B: 182 native member boundary
+
+Create101: baseline plus native CTexture::Create(UI80*,bool), preserving body/helper/layout/flags, canonical101. Existing extern-C surrogate therefore not the source of loop-top header reload differences. Two checks; rejected. AddTextureFromDIB777 read-only review of exact CWinDib Read/Write/destructor and manager AddChunk confirms bitmap40B header, palette1024B, pixel pointer+1064 and existing texture/environment layouts; no new supported cause beyond capped getter/union/word-address/TEX0/palette-lifetime phases. Zero DIB checks. No source/shared/exact changes.
+
+### Continue B: bounded init_motion_table permuter phase
+
+init_motion_table11->3. Existing decomp-permuter, pinned990721/991111a/G8,300s timeout,nice19,j1;409 iterations and13 generated compile failures. Native scenario pointer snapshot during setup (maindata+0x3e91, named field verified in042 header) fixes key/table allocation. Clean minimal source rebuild744/744B valid MISMATCH,20 relocations; only three scenario-load/constant register differences remain. Heuristic65 candidate64-bit boolean rejected. No exact claim. Baseline and parser-roundtrip11 confirmed before search; target export verified. Search setup/results private build/continue_b1/perm_initmotion11; no tools/shared/exact edits.
+
+init_motion_table residual3 bounded comparison phase: constant-left equality3 and native unsigned-byte snapshot inside game-mode guard3 both canonicalize; two source checks, rejected. Retained e9a8b6e8 source unchanged. No further key/table/body variants or automated run.
