@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 295,
- "blocker": "draft: char-store aliasing reloads (maindata.map/b3e93) and loop register allocation"
+ "blocker": "draft: char-store aliasing reloads (maindata.map/b3e93) and loop register allocation",
+ "notes": "2026-11-17: four trials, baseline295. Cached initial map/count plus direct record accesses369; reordered initial byte stores with cached count361; separately decomposed time conversion348. Baseline retained. Remaining duplicate address multiplications, byte-store alias reloads and HI/LO scheduling need a better source structure. Final four trials: unsigned map/earlier count and block-copy helper356, no-strict-aliasing295, no-gcse320, explicit time iterator319. Eight trials completed; baseline source/profile retained."
 }

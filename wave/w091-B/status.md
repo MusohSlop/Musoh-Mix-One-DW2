@@ -172,3 +172,10 @@ Imported current main source/sidecars/bindings; headers unchanged. Read prior C 
 
 - SetGraphicMode234 retained after baseline and two fresh native register boundaries: aggregate frame snapshot234 and by-value inline format helper234. Both canonicalize to the same byte-format access and80B frame; no evidence supports padding or new volatile qualifiers. Existing D rawmask/shift/no-GCSE/alias/scheduler phases excluded.
 - InitFeedBack278 baseline/RTL reviewed only. Outer loop retains multiply and is not strength-reduced, while inner loop register construction already agrees. Prior D widened input/base, explicit/countdown/row loops, flattened frame arithmetic and compiler alternatives cover the supported source leads. No redundant source probes or changes retained.
+
+## Transferred042 native type and helper pass
+
+Imported current main drafts/sidecars and read all D army/rand/player-data trial sources; shared header identical.
+- init_army_data24 ->22: native unsigned-short morale intermediate is incremented by100 before adding bonus, preserving original morale/bonus load association without changing the final narrow result. Baseline plus one fresh source check; fresh final whole432B MISMATCH. Remaining group multiplication allocation, appeared-branch layout and zero-store scheduling already covered by old structural variants.
+- army_data_calc90 retained: typed strongest-engaged-army helper183 changes loop lifetimes; explicit notification/data snapshot94 changes select polarity, both rejected. Baseline plus2 checks. Existing snapshot pointer/flat-index and field-helper phases excluded.
+- get_rand_army53 and load_start_player_data295 baseline/RTL triage only. D's pointer/flattened/helper variants already cover the former; cached map/count, record/block-copy and time-loop forms cover the latter. No fresh supported cause warrants repeating them. No exact/shared/profile changes.
