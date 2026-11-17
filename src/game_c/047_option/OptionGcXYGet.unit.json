@@ -17,6 +17,6 @@
   "tier": "exact",
   "state": "nonmatching",
   "score": 70,
-  "note": "wave091 F: typed 144-byte packet array, separate first-node local, and nested subgroup fallback paths (335 -> 70).",
+  "note": "wave091 F: typed 144-byte packet array, separate first-node local, and nested subgroup fallback paths (335 -> 70). Original message packet index and link offsets agree with the 96-byte two-animation record in exact OptionAnimeCommandMsg. Native message and list layouts preserve the baseline instructions. Subgroup byte-offset selection was checked and scored 71.",
   "blocker": "Entry/head register allocation and shared-tail scheduling remain."
 }
