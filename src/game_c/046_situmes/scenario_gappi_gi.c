@@ -11,7 +11,7 @@ void scenario_gappi_gi(void)
         index = situ_push_message_index(178, 0, 0, group->x, group->z);
         group = &group_info[0][1];
         situ_push_point(index, group->x, group->z);
-        group = &group_info[0][2];
+        group++;
         situ_push_message(179, 0, 0, group->x, group->z);
     }
     if (!algo_buff.flag[5]) {
@@ -23,8 +23,8 @@ void scenario_gappi_gi(void)
             if (algo_buff.flag[6])
                 algo_buff.time = maindata.time;
             target = leader + 6;
-            situ_push_message(180, 0, 0, target->x, target->z);
-            group = &group_info[1][0];
+            situ_push_message(180, 0, 0, leader[6].x, target->z);
+            group = leader - 3;
             for (i = 0; i < 255; i++, group++) {
                 if (group->army == target->army && group->data->kind == 2) {
                     group->data->appear = 3;
@@ -48,7 +48,7 @@ void scenario_gappi_gi(void)
                 target = &group_info[1][5];
             leader = &group_info[1][7];
             situ_push_message(181, 0, 0, leader->x, leader->z);
-            group = &group_info[1][0];
+            group = leader - 7;
             for (i = 0; i < 255; i++, group++) {
                 if (group->army == leader->army && group->data->kind == 2) {
                     group->data->appear = 3;
@@ -61,9 +61,12 @@ void scenario_gappi_gi(void)
         SituGroupInfo *leader;
 
         if (maindata.map != 22) {
-          if (algo_buff.flag[5] && algo_buff.flag[6] && maindata.time >= algo_buff.time + 3600) {
+          int current_time;
+
+          if (algo_buff.flag[5] && algo_buff.flag[6]
+              && (current_time = maindata.time) >= algo_buff.time + 3600) {
             algo_buff.flag[7] = 1;
-            algo_buff.time = maindata.time;
+            algo_buff.time = current_time;
             situ_push_message(182, 0, 0, 0, 0);
             situ_push_message(271, 0, 0, 33500.0f, 18500.0f);
             leader = &group_info[0][5];
@@ -86,20 +89,24 @@ void scenario_gappi_gi(void)
             algo_buff.flag[7] = 1;
         }
     }
-    if (!algo_buff.flag[8] && algo_buff.flag[7] && maindata.time >= algo_buff.time + 18000) {
-        SituGroupInfo *leader;
+    if (!algo_buff.flag[8] && algo_buff.flag[7]) {
+        int current_time = maindata.time;
 
-        algo_buff.time = maindata.time;
-        algo_buff.flag[8] = 1;
-        situ_push_message(274, 0, 0, 0, 0);
-        situ_push_message(247, 1, group_info[1][0].army, 0, 0);
-        situ_push_message(183, 0, 0, 0, 0);
-        situ_push_message(184, 0, 0, 0, 0);
-        group = &group_info[1][0];
-        leader = group;
-        for (i = 0; i < 255; i++, group++) {
-            if (group->data->kind == 2 && leader->army != group->army)
-                group->data->kind = 1;
+        if (current_time >= algo_buff.time + 18000) {
+            SituGroupInfo *leader;
+
+            algo_buff.time = current_time;
+            algo_buff.flag[8] = 1;
+            situ_push_message(274, 0, 0, 0, 0);
+            situ_push_message(247, 1, group_info[1][0].army, 0, 0);
+            situ_push_message(183, 0, 0, 0, 0);
+            situ_push_message(184, 0, 0, 0, 0);
+            group = &group_info[1][0];
+            leader = group;
+            for (i = 0; i < 255; i++, group++) {
+                if (group->data->kind == 2 && leader->army != group->army)
+                    group->data->kind = 1;
+            }
         }
     }
     if (!algo_buff.flag[9] && algo_buff.flag[8] && maindata.time >= algo_buff.time + 3600) {
