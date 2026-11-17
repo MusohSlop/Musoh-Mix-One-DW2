@@ -15,8 +15,6 @@
   "0x256b18"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "Two commuted ADDU operands remain at offsets 0x88 and 0x138.",
- "note": "Both passes derive separate signed leader and side displacements into the full group table. The selected result preserves the original eligible ordinal. All nine relocations resolved."
+ "state": "exact",
+ "note": "Use the native byte address of the leader slot and the separate signed side displacement in both passes. The selected result preserves the original eligible ordinal. All 424 original code bytes and all nine relocations verified."
 }

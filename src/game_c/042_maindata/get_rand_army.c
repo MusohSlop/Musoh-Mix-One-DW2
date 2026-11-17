@@ -4,8 +4,8 @@ static inline int leader_appearance(const Army *army, int side)
 {
     int group_offset = army->leader * (int)sizeof(GroupInfo);
     int side_offset = side * (int)sizeof(group_info[0]);
-    const unsigned char *group_origin = (const unsigned char *)&group_info + group_offset;
-    const GroupInfo *leader = (const GroupInfo *)(group_origin + side_offset);
+    unsigned int group_address = (unsigned int)&group_info + group_offset;
+    const GroupInfo *leader = (const GroupInfo *)(side_offset + group_address);
 
     return leader->data->appear;
 }
