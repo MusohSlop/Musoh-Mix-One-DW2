@@ -143,3 +143,6 @@ Root integration: withheld candidate2efb62a4; main keeps original048 header/call
 -155 CHorseObj::Update remains native member syntax (CHorseObj::Update, implicit members/this and overloaded root assignment), so no generic parser adapter built.
 -157 CHumanObj::Update has a C-parseable surrogate body despite C++ class-prefix types. Prepared scratch/f091/perm_human3 with verbatim PERM_IGNORE prefix and extern-C linkage, parser-only opaque types, target804 B/7 relocations, pinned990721/991111a C++ profile. Only statement/declaration reorder weights enabled; all type/ABI/macro/qualifier/fake-use transforms disabled.
 -Original baseline and parser roundtrip both score3, valid whole MISMATCH804/804 with no owned data. Raw .text bytes identical; actual queue compiler wrapper also reproduces3. No search launched; CPU awaits root release. Earlier manual integer-address regroupings24/5/4 were read and excluded.
+
+###157 ordering search completed
+-Authorized300s nice19 single-worker run completed562 candidates,267 compile-rejected reorderings, no tool crash and no saved improvement. Heuristic base25 remained best; canonical baseline remains score3,804/804 B, valid MISMATCH with no owned data (previous fresh baseline/roundtrip verified). No candidate source retained and no canonical/exact/shared files changed. Queue scratch and log preserved; CPU released.
