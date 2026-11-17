@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T14:47:06+00:00",
+ "generated_utc": "2026-11-17T15:07:09+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1526,7 +1526,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/007_gmain/GameLoop.c",
-   "score": 45
+   "score": 15
   },
   {
    "address": "0x20e808",
@@ -4120,7 +4120,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/021_frame/set_motion_effect.c",
-   "score": 156
+   "score": 144
   },
   {
    "address": "0x22a0a0",
@@ -4639,7 +4639,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/025_dispunit/init_motion_table.c",
-   "score": 13
+   "score": 11
   },
   {
    "address": "0x22fee8",
@@ -4704,7 +4704,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/025_dispunit/SetDispHorse.c",
-   "score": 84
+   "score": 43
   },
   {
    "address": "0x230d68",
@@ -20411,7 +20411,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/146_EulerClothObj/__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs.cpp",
-   "score": 48
+   "score": 29
   },
   {
    "address": "0x2e9cd8",
@@ -21325,9 +21325,8 @@
    "size": 264,
    "tu": "164_effctlow.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/164_effctlow/g_FeedBackPCRTC__Fi.cpp",
-   "score": 53
+   "state": "exact",
+   "unit": "main:src/game_cpp/164_effctlow/g_FeedBackPCRTC__Fi.cpp"
   },
   {
    "address": "0x2ef020",
@@ -21929,7 +21928,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.cpp",
-   "score": 219
+   "score": 120
   },
   {
    "address": "0x2f4060",
