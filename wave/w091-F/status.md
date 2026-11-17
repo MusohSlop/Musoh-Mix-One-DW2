@@ -138,3 +138,8 @@ Root integration: withheld candidate2efb62a4; main keeps original048 header/call
 ### Engine C++100–173 triage
 - Reviewed31 canonical unresolved rows against main109 ledger/sidecars and prior owner histories;112 Init transferred to D.146 constructor,131 geometry,159 packet and166 shader candidate changes already covered by prior bounded phases.
 -131 static initializer0x2e0f78: after excluding root rgb-array45/invalid anonymous-union attempts, one authorized isolated scratch-header probe changed SFogColor ctor body assignments to native member initializers. Score remains45. No canonical header/exact/source changes retained; no further supported structural hypothesis found.
+
+### Prepared157 automated ordering queue
+-155 CHorseObj::Update remains native member syntax (CHorseObj::Update, implicit members/this and overloaded root assignment), so no generic parser adapter built.
+-157 CHumanObj::Update has a C-parseable surrogate body despite C++ class-prefix types. Prepared scratch/f091/perm_human3 with verbatim PERM_IGNORE prefix and extern-C linkage, parser-only opaque types, target804 B/7 relocations, pinned990721/991111a C++ profile. Only statement/declaration reorder weights enabled; all type/ABI/macro/qualifier/fake-use transforms disabled.
+-Original baseline and parser roundtrip both score3, valid whole MISMATCH804/804 with no owned data. Raw .text bytes identical; actual queue compiler wrapper also reproduces3. No search launched; CPU awaits root release. Earlier manual integer-address regroupings24/5/4 were read and excluded.
