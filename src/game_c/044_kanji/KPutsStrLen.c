@@ -4,30 +4,29 @@ extern unsigned char ToUpper(unsigned char c);
 
 unsigned int KPutsStrLen(char *text)
 {
+    const signed char *scan = (const signed char *)text;
     unsigned int count = 0;
     signed char c;
 
-    while (*text != 0) {
-        c = *text;
-        if (c < 0 && (unsigned char)c < 0xa0) {
-            text++;
-            count++;
-        } else if ((unsigned char)(c + 0x20) < 0x1d) {
-            text++;
+    while (*scan != 0) {
+        c = *scan;
+        /* Both lead-byte ranges consume two bytes for one glyph. */
+        if ((c < 0 && (unsigned char)c < 0xa0) || (unsigned char)(c + 0x20) < 0x1d) {
+            scan++;
             count++;
         } else if (c == 0x1b) {
-            int code = ToUpper((unsigned char)text[1]);
+            unsigned char code = ToUpper((unsigned char)scan[1]);
             switch (code) {
             case 'B':
             case 'C':
             case 'F':
-                text += 2;
+                scan += 2;
                 break;
             }
         } else {
             count++;
         }
-        text++;
+        scan++;
     }
     return count;
 }
