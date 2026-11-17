@@ -46,7 +46,23 @@ void run_motion(MotionPlayer *player, RunMotionModel *model)
             set_interpolate_motion(data, model, first, last, flag, 0.0f);
             done = 1;
         }
-        motion_interpolate_bones(&model->bones[first], first, last, frame);
+        {
+            int index = first;
+            int component;
+            MotionBone *bone = &model->bones[index];
+            for (; index <= last; index++, bone++) {
+                float *p, *q;
+                for (component = 0, p = bone->rot; component < 3; p++) {
+                    if ((bone->mask >> (component++ + 3)) & 1)
+                        *p += ee_div_s(p[8] - *p, -frame);
+                }
+                for (component = 0, q = bone->trans; component < 3; q++) {
+                    if ((bone->mask >> component++) & 1)
+                        *q += ee_div_s(q[8] - *q, -frame);
+                }
+                bone->dirty = 0;
+            }
+        }
     } else {
         run_frame_motion(data, model, first, last, flag, frame);
     }

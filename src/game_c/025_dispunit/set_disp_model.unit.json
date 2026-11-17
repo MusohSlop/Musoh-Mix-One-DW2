@@ -3,19 +3,19 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/025_dispunit/set_disp_model.bindings.json",
  "functions": [
   "0x2304b0"
  ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 1011,
- "blocker": "raw m2c draft: placeholder types; inlined model-table searches and jump table not reconstructed"
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091-D: fresh authoritative MATCH1188 B at0x2304b0; owned .rodata44 B/11 relocations and .lit4 4 B MATCH. Recovered model/motion searches, signed-byte palette table, real one-argument function signature and callee arities, per-character height scaling, root vector and shared VU sincos. Private table/parameter helpers restore original access and stack lifetimes. FP-first GetRootTrans declaration preserves the identical EE argument banks and matches this call-site evaluation order. Face-group range helper with >= arm order restores final cmov. Seven invocations: INVALID raw1011, recovered132, helpers/order41, root update24, face bounds and call order6, explicit else6, reversed range condition0. No shared/header/tool changes."
 }

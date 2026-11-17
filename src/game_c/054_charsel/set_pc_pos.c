@@ -30,8 +30,6 @@ extern void init_motion_table(CselMotion *,int),set_motion(int,CselMotion *,floa
 extern void SetDispModelWeapon(void *,int,int),ClearDispModel(void *),clearList(void),setup_set_REG(void),init_csel_poli(float *);
 void set_pc_pos(void)
 {
- CVec poli;
- int w0,w1;
  int i,id,minid,sel,n;
  float r,s,c,a;
  CselMotion *m;
@@ -40,10 +38,11 @@ void set_pc_pos(void)
  csel_buff->w7ac0=0;
  maindata.swap=0;
  play_side_select=0;
- for(i=0;i<28;i++){if(maindata.stage!=6)id=maindata.scenario;else id=ssel_buff->current;can_use_char[i]=check_can_use_charactor(i,id);}
+ for(i=0;i<28;i++){if(maindata.stage==6)id=ssel_buff->current;else id=maindata.scenario;can_use_char[i]=check_can_use_charactor(i,id);}
  csel_buff->count=0;
  minid=28;sel=0;
- tbl=g_csel_char_table[0];
+ {
+ unsigned char *tbl=g_csel_char_table[0];
  for(i=27;i>=0;i--,tbl+=2){
   id=tbl[0];
   if(can_use_char[id]){
@@ -51,7 +50,11 @@ void set_pc_pos(void)
    csel_buff->count++;
   }
  }
+ }
  setup_View();
+ i=0;
+ n=sel;
+ r=((float)(csel_buff->count-9)*300.0f / 19.0f)+200.0f;
  csel_buff->pos[1]=-260.0f;
  csel_buff->base[0]=0;
  csel_buff->interest[0]=csel_buff->base[0];
@@ -59,7 +62,6 @@ void set_pc_pos(void)
  csel_buff->base[1]=0;
  csel_buff->base[3]=1.0f;
  csel_buff->pos[0]=csel_buff->base[0];
- r=((float)(csel_buff->count-9)*300.0f / 19.0f)+200.0f;
  csel_buff->pos[3]=1.0f;
  csel_buff->interest[3]=1.0f;
  csel_buff->radius=r;
@@ -86,23 +88,25 @@ void set_pc_pos(void)
  SetLocalLight(lpos,lcolor,-1,320.0f);
  }
  gGameMode=4;
- n=sel;
  tbl=g_csel_char_table[0];
- for(i=0;i<28;i++,tbl+=2){
-  obj=&csel_buff->chars[i];
-  m=&obj->m;
-  a=3.1415927f-((float)n*6.2831855f / (float)csel_buff->count);
+ obj=csel_buff->chars;
+ m=&obj->m;
+ for(;i<28;i++,tbl+=2,obj++,m=(CselMotion *)((char *)m+sizeof(CselCharacter))){
+  int w0,w1;
+  CselPositionBuff *buffer=csel_buff;
+  CselCharacter *header=(CselCharacter *)((char *)m-0x50);
+  a=3.1415927f-((float)n*6.2831855f / (float)buffer->count);
   ee_vu0_sincos(a,&s,&c);
-  r=csel_buff->radius;
+  r=buffer->radius;
   m->angle=a;
-  obj->b16=1;obj->b17=6;
+  header->b16=1;header->b17=6;
   m->w54=0;m->z=r*c;m->x=r*s;m->one5c=1.0f;
   m->w40=0;m->w48=0;m->one4c=1.0f;
-  obj->b1c=0;obj->b28=0;obj->b27=0;
-  obj->chara=tbl[0];
+  header->b1c=0;header->b28=0;header->b27=0;
+  header->chara=tbl[0];
   init_motion_table(m,0);
-  set_motion(obj->chara*3,m,0.0f);
-  GetOriginalWeaponID(obj->chara,&w0,&w1);
+  set_motion(header->chara*3,m,0.0f);
+  GetOriginalWeaponID(header->chara,&w0,&w1);
   SetDispModelWeapon(obj,w0,w1);
   if(can_use_char[tbl[0]])n++;
   else ClearDispModel(m->model);
@@ -120,6 +124,9 @@ void set_pc_pos(void)
  csel_buff->w7aa8=0;
  clearList();
  setup_set_REG();
+ {
+ CVec poli;
  poli[0]=csel_buff->base[0];poli[1]=csel_buff->base[1];poli[2]=csel_buff->base[2]-10.0f;poli[3]=csel_buff->base[3];
  init_csel_poli(poli);
+ }
 }
