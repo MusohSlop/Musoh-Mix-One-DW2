@@ -25,7 +25,7 @@ extern void init_gour(GourPacket *packet, int count);
 void g_SelLR_init(u64 *tag, GourPacket *gour, SelPos *pos, int count, int z)
 {
     int i;
-    int x, x2, y1, y3;
+    int x, x0, x2, y0, y1, y3;
 
     tag[0] = GR_TAG[0] + count;
     selgifcnt = count >> 1;
@@ -39,17 +39,19 @@ void g_SelLR_init(u64 *tag, GourPacket *gour, SelPos *pos, int count, int z)
             x += pos->x;
         }
         if (i < selgifcnt) {
-            gour->vertex[0].x = (x + 16) * 16;
+            x0 = (x + 16) * 16;
         } else {
-            gour->vertex[0].x = x * 16;
+            x0 = x * 16;
         }
         if (i < selgifcnt) {
             x2 = x * 16;
         } else {
             x2 = (x + 16) * 16;
         }
+        y0 = pos->y / gResV_div;
+        gour->vertex[0].x = x0;
         gour->vertex[0].z = z;
-        gour->vertex[0].y = (pos->y / gResV_div + gScreenY) * 16;
+        gour->vertex[0].y = (y0 + gScreenY) * 16;
         y1 = ((pos->y + 16) / gResV_div + gScreenY) * 16;
         y3 = ((pos->y + 32) / gResV_div + gScreenY) * 16;
         gour->vertex[2].x = x2;
