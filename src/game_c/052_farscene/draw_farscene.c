@@ -17,7 +17,6 @@ extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
 extern void GetViewRot(float*),sceVu0FTOI4Vector(int*,const float*),sceVu0ITOF0Vector(float*,const int*);
 extern void *sceVif1PkReserve(void*,int);
 static __inline__ u64 RGBA(u64 r,u64 g,u64 b){return (r|0x100000000ULL)|((b<<16)|(g<<8))|0x80000000ULL;}
-static __inline__ void Reference(void*packet,void*data,unsigned int qwords){Header152*h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|qwords;h->code[1]=(unsigned int)data;}
 static __inline__ void SetXY(Sprite152*p,int*v){p->xy0.x=v[0];p->xy0.y=v[1];p->xy0.z=1;p->xy1.x=v[2];p->xy1.y=v[3];p->xy1.z=1;}
 void draw_farscene(void){
  float v[4] __attribute__((aligned(16)));
@@ -48,7 +47,7 @@ void draw_farscene(void){
   if(cutoff>0){
    Gour152*g=&Fscenes[*(int*)0x70003ffc].sky;
    g->vertex[0].xy.y=fixed[2];g->vertex[1].xy.y=fixed[2];g->vertex[2].xy.y=fixed[0];g->vertex[3].xy.y=fixed[0];
-   Reference(packet,&Fscenes[*(int*)0x70003ffc].h0,7);
+   {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|(7);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h0;}
    g->vertex[0].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
    g->vertex[1].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
    g->vertex[2].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
@@ -67,7 +66,7 @@ void draw_farscene(void){
      p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
     }
     Fscenes[*(int*)0x70003ffc].h3.code[3]=0x50000000|((count*80)>>4);
-    Reference(packet,&Fscenes[*(int*)0x70003ffc].h3,(count*80+16)>>4);
+    {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+16)>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
    }
    {
     float sun_y=cutoff+24.0f;
@@ -75,7 +74,7 @@ void draw_farscene(void){
      float right=width-500.0f;
      if(horizontal<564.0f||horizontal>1024.0f-right){
       Sprite152*p=&Fscenes[*(int*)0x70003ffc].corner;
-      Reference(packet,&Fscenes[*(int*)0x70003ffc].h2,6);
+      {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|(6);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h2;}
       p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
       v[0]=screenx+(horizontal>1024.0f-right?1524.0f-horizontal:500.0f-horizontal);
       v[1]=(screeny+height)-96.0f+24.0f;sceVu0FTOI4Vector(fixed,v);
@@ -95,7 +94,7 @@ void draw_farscene(void){
     p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
    }
    Fscenes[*(int*)0x70003ffc].h1.code[3]=0x50000000|((count*80)>>4);
-   Reference(packet,&Fscenes[*(int*)0x70003ffc].h1,(count*80+16)>>4);
+   {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+16)>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}
   }
  }
 }

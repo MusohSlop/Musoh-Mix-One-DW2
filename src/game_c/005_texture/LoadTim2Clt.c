@@ -21,8 +21,8 @@ typedef s64 M2C_UNK64;
 
 #define NULL 0
 M2C_UNK FlushCache();                        /* extern */
-M2C_UNK SetDraw();                           /* extern */
-M2C_UNK WaitLoadImage();                            /* extern */
+void SetDraw(int);                           /* extern */
+void WaitLoadImage(void);                            /* extern */
 M2C_UNK sceGsExecLoadImage();         /* extern */
 M2C_UNK sceGsSetDefLoadImage(); /* extern */
 extern s8 LoadImageEnv[];
