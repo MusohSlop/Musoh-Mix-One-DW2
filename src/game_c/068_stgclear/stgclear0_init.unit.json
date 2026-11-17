@@ -10,12 +10,13 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/068_stgclear/stgclear0_init.bindings.json",
  "functions": [
   "0x2b9cd8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 273,
- "note": "Advance the next side on entry to the star loop so the frame counter stays in a saved register, as in the original. Whole 1628/1580 B MISMATCH with no owned data."
+ "score": 199,
+ "note": "Recover the replay vectors, matrix and fort-list fields from the original initializer and matched readers. The native REPLAY title is an owned seven-byte .sdata literal. Keep row advancement and sprite offsets separate and reset leader handles within their row. Whole 1620/1580 B MISMATCH, 93 grounded relocations, owned .sdata MATCH.",
+ "blocker": "Remaining differences include the packet and panel loop schedules and saved-register allocation."
 }
