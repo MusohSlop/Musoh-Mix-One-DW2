@@ -11,3 +11,5 @@ KPutsSPControlExtFade: nonmatching 42 -> 2; direct vertex-order color updates; o
 Parked SMES_DrawMess (58) after 8 iterations; RGBAQ helpers and separate counters do not improve it.
 KPutsSPControlLeftFade: nonmatching 79 -> 39; counter reuse fixes vertex base/color allocation; initial half/rest/alpha allocation remains.
 Parked SMES_ActInMess (46) after 8 iterations.
+set_complement_pos: nonmatching 189 -> 122; divnop/swap profile and statement-form world-position calculation restore destination reload.
+Parked unchanged: g_SelLR_init (73), stgclear2_set_go_param (127), OptionEditInputSub1 (38), set_complement_rot (151), each after 8 search iterations.
