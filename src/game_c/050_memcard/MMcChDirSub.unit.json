@@ -17,5 +17,10 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 31,
- "note": "Initialize clear-loop count at declaration; remaining constant/card register swap and two loop allocation ties. Parked after eight attempts."
+ "note": "Initialize clear-loop count at declaration; remaining constant/card register swap and two loop allocation ties. Parked after eight attempts. The exact MMcChDir caller distinguishes load, save, and startup. Original mmc_func02 states 6, 12, 15, and 18 enter the format, create, overwrite, and capacity stages. The original mcmsg table identifies the six outcomes. The four reset loops write directory presence at 0x2c and clear five file presence and size entries at 0x30 and 0x44. Keep the original card context through the save messages and preserve the record volatility on both cursors. Direct MISMATCH 1472/1472 bytes, 62 relocations, no owned data. All comparison rows equal the baseline.",
+ "attempts_2026_11_17": [
+  "named directory states and volatile file cursors 31, identical function bytes",
+  "split directory state from cache clear 125, indexed file clear 143",
+  "reuse the save message card context for cache clear 31, identical function bytes"
+ ]
 }

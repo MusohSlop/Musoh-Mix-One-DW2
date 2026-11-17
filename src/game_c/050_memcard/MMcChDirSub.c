@@ -1,6 +1,34 @@
 #include "050_memcard.h"
 
-static __inline__ int Show(int message)
+enum {
+    CHDIR_FOR_LOAD,
+    CHDIR_FOR_SAVE,
+    CHDIR_FOR_STARTUP
+};
+
+enum {
+    CARD_UNFORMATTED = -2,
+    DIRECTORY_MISSING = -4,
+    CARD_UNAVAILABLE = -11
+};
+
+enum {
+    STATE_CONFIRM_FORMAT = 6,
+    STATE_CONFIRM_CREATE = 12,
+    STATE_CONFIRM_OVERWRITE = 15,
+    STATE_CHECK_SPACE = 18
+};
+
+enum {
+    MSG_NO_PS2_CARD = 1,
+    MSG_UNFORMATTED_CARD = 4,
+    MSG_SAVE_FOUND = 5,
+    MSG_NO_SAVE_DATA = 6,
+    MSG_SAVE_FAILED = 9,
+    MSG_LOAD_FAILED = 10
+};
+
+static __inline__ int ShowDirectoryMessage(int message)
 {
     MC2DATA *card = &Mc2Data;
     card->message2 = message;
@@ -8,83 +36,89 @@ static __inline__ int Show(int message)
     return CardResult(card);
 }
 
-static __inline__ void Clear(int present)
+static __inline__ void ResetDirectoryCache(MC2DATA *card, int directory_present)
 {
-    int i=4;
-    int *a = Mc2Data.first;
-    int *b = Mc2Data.second;
-    Mc2Data.add_directory = present;
-    for (; i >= 0; i--) {
-        *a++ = 0;
-        *b++ = 0;
+    int files_left = sizeof(card->first) / sizeof(card->first[0]) - 1;
+    volatile int *file_present = card->first;
+    volatile int *file_size = card->second;
+
+    card->add_directory = directory_present;
+    for (; files_left >= 0; files_left--) {
+        *file_present++ = 0;
+        *file_size++ = 0;
     }
 }
 
-int MMcChDirSub(int step)
+int MMcChDirSub(int action)
 {
     MC2DATA *card = &Mc2Data;
     int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
-    switch (step) {
-    case 0:
+    switch (action) {
+    case CHDIR_FOR_LOAD:
         switch (CardResult(card)) {
-        case -2:
-            return Show(4);
-        case -4:
-            return Show(6);
+        case CARD_UNFORMATTED:
+            return ShowDirectoryMessage(MSG_UNFORMATTED_CARD);
+        case DIRECTORY_MISSING:
+            return ShowDirectoryMessage(MSG_NO_SAVE_DATA);
         default:
             if (PlainResult() >= 0) {
                 Mc2Data.state++;
             } else {
-                if (PlainResult() < -10) {
-                    Mc2Data.message2 = 1;
+                if (PlainResult() <= CARD_UNAVAILABLE) {
+                    Mc2Data.message2 = MSG_NO_PS2_CARD;
                 } else {
-                    Mc2Data.message2 = 10;
+                    Mc2Data.message2 = MSG_LOAD_FAILED;
                 }
                 MusouMCardKPuts();
             }
             return PlainResult();
         }
-    case 1:
+    case CHDIR_FOR_SAVE:
         switch (CardResult(card)) {
-        case -2:
-            Mc2Data.state = 6;
-            Mc2Data.message2 = 4;
+        case CARD_UNFORMATTED:
+            Mc2Data.state = STATE_CONFIRM_FORMAT;
+            Mc2Data.message2 = MSG_UNFORMATTED_CARD;
             MusouMCardKPuts();
             return 0;
-        case -4:
-            Mc2Data.state = 12;
-            Mc2Data.message2 = 6;
+        case DIRECTORY_MISSING: {
+            MC2DATA *save_card = &Mc2Data;
+
+            Mc2Data.state = STATE_CONFIRM_CREATE;
+            save_card->message2 = MSG_NO_SAVE_DATA;
             MusouMCardKPuts();
-            Clear(0);
+            ResetDirectoryCache(save_card, 0);
             return 0;
+        }
         default:
             if (PlainResult() >= 0) {
-                Mc2Data.state = 15;
-                Mc2Data.message = 5;
+                MC2DATA *save_card = &Mc2Data;
+
+                Mc2Data.state = STATE_CONFIRM_OVERWRITE;
+                save_card->message = MSG_SAVE_FOUND;
                 MusouMCardKPuts();
-                Clear(1);
+                ResetDirectoryCache(save_card, 1);
             } else {
-                if (PlainResult() < -10) {
-                    Mc2Data.message2 = 1;
+                if (PlainResult() <= CARD_UNAVAILABLE) {
+                    Mc2Data.message2 = MSG_NO_PS2_CARD;
                 } else {
-                    Mc2Data.message2 = 9;
+                    Mc2Data.message2 = MSG_SAVE_FAILED;
                 }
                 MusouMCardKPuts();
             }
             return PlainResult();
         }
-    case 2:
+    case CHDIR_FOR_STARTUP:
         switch (CardResult(card)) {
-        case -2:
+        case CARD_UNFORMATTED:
             break;
-        case -4:
-            Mc2Data.state = 18;
-            Clear(0);
+        case DIRECTORY_MISSING:
+            Mc2Data.state = STATE_CHECK_SPACE;
+            ResetDirectoryCache(&Mc2Data, 0);
             return 0;
         default:
             if (PlainResult() >= 0) {
-                Mc2Data.state = 18;
-                Clear(1);
+                Mc2Data.state = STATE_CHECK_SPACE;
+                ResetDirectoryCache(&Mc2Data, 1);
             }
             break;
         }
