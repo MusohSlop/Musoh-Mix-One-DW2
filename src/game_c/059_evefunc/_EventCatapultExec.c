@@ -16,7 +16,6 @@ static __inline__ void make_attached_stone_matrix(Gobj *stone, Gobj *bucket, flo
 void _EventCatapultExec(void)
 {
     sceVu0FVECTOR v;
-    sceVu0FMATRIX m;
     struct Catapult *c;
     Gobj *arm, *bucket, *stone, *base;
     int i, n, d;
@@ -101,6 +100,8 @@ arm_angle_done:
             v[3] = 1.0f;
             make_attached_stone_matrix(stone, bucket, v);
         } else {
+            sceVu0FMATRIX m;
+
             v[0] = 1.0f;
             v[1] = 0.0f;
             v[2] = 0.0f;
