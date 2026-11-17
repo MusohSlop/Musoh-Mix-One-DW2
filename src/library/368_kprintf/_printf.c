@@ -24,14 +24,16 @@ int _printf(const char *fmt, va_list ap)
         pad = 0;
         size = 0;
         if (c == '%') {
-            for (;;) {
+        next_spec:
                 fmt++;
                 switch (*fmt) {
-                case '0':
+                case '0': {
+                    char digit;
                     n = fmt[1] - '0';
+                    digit = fmt[2];
                     if ((unsigned char)n < 10) {
-                        if ((unsigned int)(fmt[2] - '0') < 10) {
-                            n = n * 10 + (fmt[2] - '0');
+                        if ((unsigned int)(digit - '0') < 10) {
+                            n = n * 10 - '0' + digit;
                             fmt += 2;
                             if (n > 31)
                                 n = 31;
@@ -41,13 +43,13 @@ int _printf(const char *fmt, va_list ap)
                         for (q = pad; n > 0; n--)
                             *q++ = '0';
                     }
-                    continue;
+                    goto next_spec; }
                 case 'l':
                     size = 'l';
-                    continue;
+                    goto next_spec;
                 case 'h':
                     size = 'h';
-                    continue;
+                    goto next_spec;
                 case 'o':
                     if (size == 'l')
                         v = va_arg(ap, unsigned long);
@@ -80,7 +82,7 @@ int _printf(const char *fmt, va_list ap)
                         *--p = '0';
                     else {
                         while (v) {
-                            *--p = (v & 0xf) < 10 ? (v & 0xf) + '0' : (v & 0xf) + 'a' - 10;
+                            *--p = (v & 0xf) >= 10 ? (v & 0xf) + 'a' - 10 : (v & 0xf) + '0';
                             v >>= 4;
                         }
                     }
@@ -131,14 +133,15 @@ int _printf(const char *fmt, va_list ap)
                 case 'e':
                 case 'f':
                     f = va_arg(ap, float);
-                    if (f != 0)
-                        printfloat(f);
-                    else
+                    if (f == 0)
                         _putchar('0');
+                    else
+                        printfloat(f);
                     break;
                 case 's':
-                    p = va_arg(ap, char *);
-                    if (*p == 0) {
+                    q = va_arg(ap, char *);
+                    p = q;
+                    if (*q == 0) {
                         _putchar('(');
                         _putchar('n');
                         _putchar('u');
@@ -155,8 +158,6 @@ int _printf(const char *fmt, va_list ap)
                     _putchar(v);
                     break;
                 }
-                break;
-            }
         } else
             _putchar(c);
         fmt++;
