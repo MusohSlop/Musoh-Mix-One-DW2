@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 152,
- "note": "sched: vertex z/x/y store and width/height load order; chained stores split, statement order from a 350-step line-swap search (177->152)"
+ "score": 121,
+ "note": "sched: vertex z/x/y store and width/height load order; chained stores split, statement order from a 350-step line-swap search (177->152). Exact animation and 112-byte sprite payload layouts follow the dispatcher and animation setter. Using established volatile screen globals and reading depth once per path restores original depth propagation (152 to 121). The split-axis/depth form reached 132."
 }
