@@ -96,7 +96,11 @@ static __inline__ float norm_angle(float a)
 {
     if (ee_fabs_mask(a) > 6.2831855f)
         a -= (int)((a) / (6.2831855f)) * 6.2831855f;
-    return wrap_angle(a);
+    if (a > 3.1415927f)
+        a -= 6.2831855f;
+    else if (a < -3.1415927f)
+        a += 6.2831855f;
+    return a;
 }
 
 /* Body of MoveRearOfTarget, expanded at the call site (the original keeps one copy of its
@@ -158,6 +162,18 @@ static __inline__ int view_in_yz(View *view, VuVector target)
     return 1;
 }
 
+static __inline__ void clamp_view_range(View *view, VuVector target, float range)
+{
+    VuVector v;
+    float y = view->pos.v.y;
+    ee_vsub_xyzw(v, &view->pos, target);
+    v[1] = 0.0f;
+    sceVu0Normalize(v, v);
+    sceVu0ScaleVector(v, v, range);
+    ee_vadd_xyzw(&view->pos, target, v);
+    view->pos.v.y = y;
+}
+
 void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far, float speed)
 {
     View *view = &GameView;
@@ -215,27 +231,10 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
         } else
             MOVE_REAR_OF_TARGET(view, target, dir, dir[1], (near + far) * 0.5f, 0.008333334f)
     }
-    if (ee_vu0_dist2d(&view->pos, target) > far) {
-        VuVector v;
-        float y = view->pos.v.y;
-
-        ee_vsub_xyzw(v, &GameView.v70, target);
-        v[1] = 0.0f;
-        sceVu0Normalize(v, v);
-        sceVu0ScaleVector(v, v, far);
-        ee_vadd_xyzw(&view->pos, target, v);
-        view->pos.v.y = y;
-    } else if (ee_vu0_dist2d(&GameView.v70, target) < near) {
-        VuVector v;
-        float y = view->pos.v.y;
-
-        ee_vsub_xyzw(v, &GameView.v70, target);
-        v[1] = 0.0f;
-        sceVu0Normalize(v, v);
-        sceVu0ScaleVector(v, v, near);
-        ee_vadd_xyzw(&view->pos, target, v);
-        view->pos.v.y = y;
-    }
+    if (ee_vu0_dist2d(&view->pos, target) > far)
+        clamp_view_range(view, target, far);
+    else if (ee_vu0_dist2d(&view->pos, target) < near)
+        clamp_view_range(view, target, near);
     found = 0;
     GuideOfView(view);
     c0 = ColliSetTransparent(view, target, view->pos.f, hit, n0, 0);
