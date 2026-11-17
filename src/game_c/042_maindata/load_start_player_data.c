@@ -1,5 +1,7 @@
 #include "042_maindata.h"
 
+/* The 28 saved player records end at the clear flags. */
+#define SAVED_PLAYER_RECORDS (*(StageRecord (*)[28])(void *)&gstatus.record)
 #define OFFICER_STAT_OFFSET ((unsigned long)&((GameStatus *)0)->kill[0].w0)
 
 int load_start_player_data(int *clock)
@@ -11,9 +13,9 @@ int load_start_player_data(int *clock)
     maindata.b3e93 = gstatus.count;
     maindata.w3de4 = 0;
     maindata.w3e08 = 0;
-    maindata.w3ddc = gstatus.record[maindata.map].kills;
-    maindata.w3dd4 = gstatus.record[maindata.map].level;
-    maindata.w3dd8 = gstatus.record[maindata.map].b3;
+    maindata.w3ddc = SAVED_PLAYER_RECORDS[maindata.map].kills;
+    maindata.w3dd4 = SAVED_PLAYER_RECORDS[maindata.map].level;
+    maindata.w3dd8 = SAVED_PLAYER_RECORDS[maindata.map].b3;
     if (maindata.b3e93) {
         int sum = 0, kills = 0;
         for (i = 0; i < maindata.b3e93; i++) {
@@ -25,7 +27,7 @@ int load_start_player_data(int *clock)
         maindata.w3e08 = kills;
     }
     maindata.w3e00 = 0;
-    record = &gstatus.record[maindata.map];
+    record = &SAVED_PLAYER_RECORDS[maindata.map];
     maindata.w3de8 = record->score - maindata.w3de4;
     maindata.w3e04 = record->w8;
     maindata.extra = record->extra;

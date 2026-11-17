@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 217,
+ "score": 269,
  "blocker": "Save-record address duplication, byte reload scheduling, and remaining clock divide/register lifetimes.",
- "notes": "The original advances through officer totals at gstatus+0x166c in 80-byte steps. Address the full status object and preserve the seconds carry and elapsed minute quotient separately. Draft 576/600 bytes and all ten relocations resolved."
+ "notes": "The original advances through officer totals at gstatus+0x166c in 80-byte steps. Address the full status object and preserve the seconds carry and elapsed minute quotient separately. Draft 576/600 bytes and all ten relocations resolved.",
+ "stage142": "The character selector stores IDs 0 through 27, and set_engi_save_data persists that byte. The save writer uses 48-byte records at gstatus+0x17b0 and clear flags start at +0x1cf0, so 28 records are valid. The local array view fixes indices 16 through 27 while retaining the original payload and clock operations. One pinned build gives score 269 versus 217 on the old 16-entry view, with 576 compiled bytes against the 600-byte original and ten resolved relocations."
 }
