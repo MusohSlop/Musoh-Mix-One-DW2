@@ -4,6 +4,7 @@ void InitTraceData(TraceData *trace, int type)
 {
     int i, j, k;
     int *point;
+    unsigned char *vertex_base;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 3; j++) {
@@ -22,12 +23,13 @@ void InitTraceData(TraceData *trace, int type)
     trace->color[1] = gLocusColor[type][1];
     trace->color[2] = gLocusColor[type][2];
     trace->color[3] = gLocusColor[type][3];
+    vertex_base = (unsigned char *)trace + 16;
     for (i = 0; i < 2; i++) {
         /* TEX0 upper word is at trace offset 0x144 in each packet. */
         ((int *)((unsigned int)trace + i*sizeof(Locus)))[81] = (int)(gLocusTex0 >> 32) + (type << 6);
         for (j = 0; j < 34; j++) {
             /* The packet vertex payload starts at trace offset 0x180. */
-            point = (int *)((unsigned int)trace + 16 + i*sizeof(Locus) + j*sizeof(LocusVertex));
+            point = (int *)((unsigned int)vertex_base + i*sizeof(Locus) + j*sizeof(LocusVertex));
             point[96] = gLocusColor[type][0];
             point[97] = gLocusColor[type][1];
             point[98] = gLocusColor[type][2];

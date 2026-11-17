@@ -16,43 +16,50 @@ typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsign
 #define M2C_UNK64 s64
 #define M2C_STRUCT_COPY(dst, src, size) (dst = src)
 void TraceVector(const float *, void *, const float *, float);  /* extern */
-M2C_UNK make_approx_func(void *, void *);           /* extern */
-M2C_UNK set_locus_tex_on(void *, s32);              /* extern */
+void make_approx_func(float *, float *);           /* extern */
+void set_locus_tex_on(void *, s32);              /* extern */
 extern void *gDData;
 extern signed char gHitPartID[];
 extern char gCharaParam[];
+
+typedef struct WeaponTrace {
+ float points[2][3][8], coefficients[2][3][4];
+ unsigned char packet[0xd80];
+ int count;
+} WeaponTrace;
+static __inline__ void update_weapon_trace(WeaponTrace *trace, const float *shape,
+                                         const float *matrix, float scale)
+{
+ int end, axis, sample;
+ TraceVector(shape,trace,matrix,scale);
+ if(!trace->count)
+  for(end=0;end<2;end++)
+   for(axis=0;axis<3;axis++)
+    for(sample=1;sample<8;sample++)
+     trace->points[end][axis][sample]=trace->points[end][axis][0];
+ if(trace->count<8)trace->count++;
+ for(end=0;end<2;end++)
+  for(axis=0;axis<3;axis++)
+   make_approx_func(trace->points[end][axis],trace->coefficients[end][axis]);
+}
 
 void SetWeaponLocus(void) {
     s32 sp0;
     void *sp4;
     s32 sp8;
     float var_f20;
-    f32 *temp_a3_2;
-    f32 *var_a0;
-    f32 *var_v0;
     s32 temp_a3;
     s32 temp_v0_3;
-    s32 temp_v1;
-    s32 var_a1;
-    s32 var_a1_2;
-    s32 var_a2;
     s32 var_a4;
-    s32 var_a4_2;
     s32 var_s1;
-    s32 var_s2;
-    s32 var_s2_2;
-    s32 var_v0_2;
     s32 var_v1;
     s32 var_v1_2;
-    s32 var_v1_3;
     void *temp_a0;
     void *temp_s3;
     void *temp_s8;
     void *temp_v0;
     void *temp_v0_2;
     void *var_s0;
-    void *var_s0_2;
-    void *var_s1_2;
     void *var_s5;
 
     var_v1 = 0;
@@ -86,55 +93,7 @@ loop_3:
                             temp_v0_3 = var_a4 * 0xEC0;
                             temp_s3 = temp_v0_3 + var_s5 + 0x3B0;
                             set_locus_tex_on(var_s5 + (temp_v0_3 + 0x3B0), ((u16) M2C_FIELD(temp_v0, u16 *, 4) >> 3) & 1);
-                            TraceVector(var_s0, temp_s3, M2C_FIELD(((var_s1 * 0x90) + M2C_FIELD(var_s5, s32 *, 0xC) + (*(s32 *)0x70003FFC * 4)), const float **, 0x80), var_f20);
-                            if (M2C_FIELD(temp_s3, s32 *, 0xEA0) == 0) {
-                                var_a1 = 0;
-                                var_a4_2 = 0;
-                                do {
-                                    var_a0 = var_a4_2 + temp_s3;
-                                    var_a2 = 0;
-                                    temp_a3_2 = var_a0;
-                                    var_s2 = 2;
-loop_16:
-                                    var_v1_3 = 6;
-                                    var_v0 = (float *)((char *)temp_a3_2 + var_a2 + 4);
-loop_17:
-                                    var_v1_3 -= 1;
-                                    *var_v0 = *var_a0;
-                                    var_v0++;
-                                    if (var_v1_3 >= 0) {
-                                        goto loop_17;
-                                    }
-                                    var_a0 += 8;
-                                    var_s2 -= 1;
-                                    var_a2 += 0x20;
-                                    if (var_s2 >= 0) {
-                                        goto loop_16;
-                                    }
-                                    var_a1 += 1;
-                                    var_a4_2 += 0x60;
-                                } while (var_a1 < 2);
-                            }
-                            temp_v1 = M2C_FIELD(temp_s3, s32 *, 0xEA0);
-                            if (temp_v1 < 8) {
-                                M2C_FIELD(temp_s3, s32 *, 0xEA0) = (s32) (temp_v1 + 1);
-                            }
-                            var_a1_2 = 0;
-                            do {
-                                var_v0_2 = var_a1_2 * 0x30;
-                                var_s2_2 = 2;
-                                var_s1_2 = (var_a1_2 * 0x60) + temp_s3;
-                                var_s0_2 = temp_s3 + (var_v0_2 + 0xC0);
-loop_24:
-                                make_approx_func(var_s1_2, var_s0_2);
-                                var_s0_2 += 0x10;
-                                var_s2_2 -= 1;
-                                var_s1_2 += 0x20;
-                                if (var_s2_2 >= 0) {
-                                    goto loop_24;
-                                }
-                                var_a1_2 += 1;
-                            } while (var_a1_2 < 2);
+                            update_weapon_trace(temp_s3, var_s0, M2C_FIELD(((var_s1 * 0x90) + M2C_FIELD(var_s5, s32 *, 0xC) + (*(s32 *)0x70003FFC * 4)), const float **, 0x80), var_f20);
                         }
                     } else {
                         goto block_28;
