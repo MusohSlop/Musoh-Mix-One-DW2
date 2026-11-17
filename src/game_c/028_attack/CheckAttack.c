@@ -5,21 +5,22 @@ void CheckAttack(void){
  AtkVector difference;DData*unit=gDData;int i;
  gPlayerData.comboCurrent=0;
  for(i=0;i<27;i++,unit++){
-  Motion*motion;Motion*initial;
+  Motion*motion;Motion*initial;int kind;
   if(!unit->active)continue;
   initial=unit->motion;
-  if(initial->kind<128){unit->hitmask=0;initial->cooldown=250.0f;continue;}
+  kind=initial->kind;
   motion=initial;
+  if(kind<128){unit->hitmask=0;motion->cooldown=250.0f;continue;}
   if(motion->frame<=motion->step || motion->frame<motion->attack->start || motion->attack->end<motion->frame)unit->hitmask=0;
   if(motion->attack->start<=motion->frame && motion->frame<=motion->attack->end){
-   DData*target;int j;int stop;
+   DData*target;int j;int hit,stop;
    if(!unit->info->side)CheckHitBrokenObject();
    target=gDData;motion=unit->motion;
-   for(j=0,stop=2;j<28;j++,target++){
+   for(j=0,hit=1,stop=2;j<28;j++,target++){
     Motion*other;int result;
     if(i==j)continue;
     if(!target->active)continue;
-    if(unit->hitmask&(1<<j))continue;
+    if(unit->hitmask&(hit<<j))continue;
     if(unit->info->team==target->info->team)continue;
     if(unit->mode<2)continue;
     other=target->motion;
@@ -32,7 +33,7 @@ void CheckAttack(void){
      if(motion->kind!=136 && !(motion->attack->flags&8))continue;
     }
     result=check_hit(unit,target);
-    if(result==1){unit->hitmask|=result<<j;motion=unit->motion;}
+    if(result==hit){unit->hitmask|=result<<j;motion=unit->motion;}
     else {motion=unit->motion;if(result==stop)break;}
    }
   }
