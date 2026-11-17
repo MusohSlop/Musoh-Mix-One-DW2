@@ -2,11 +2,11 @@
 typedef struct GsRegSet {u32 vif[4];u64 tag[2];u64 data,addr;} GsRegSet;
 extern u64 aREGSET_TAG[2],REGSET_TAG[2],REGSET_TAG_EOP[2];
 extern u128 WaitVU[3],DtheRegON[3],DtheRegOFF[3],EndOfPacket[3];
-extern void SetAlphaEnv(void *reg,int mode,int a,int b,int c);
+extern int SetAlphaEnv(u64 *reg,int mode,unsigned char a,unsigned char b,int c);
 #define ALPHA(x,mode) \
  ((GsRegSet *)(x))->vif[0]=0;((GsRegSet *)(x))->vif[1]=0;((GsRegSet *)(x))->vif[2]=0;((GsRegSet *)(x))->vif[3]=0x50000005; \
  ((GsRegSet *)(x))->tag[0]=aREGSET_TAG[0];((GsRegSet *)(x))->tag[1]=aREGSET_TAG[1]; \
- SetAlphaEnv(&(x)[2],mode,128,128,1);
+ SetAlphaEnv((u64 *)&(x)[2],mode,128,128,1);
 static __inline__ void setup_reg(GsRegSet *p, u64 *tag, u64 data, u64 address, u32 vif)
 {
     p->vif[0] = vif;

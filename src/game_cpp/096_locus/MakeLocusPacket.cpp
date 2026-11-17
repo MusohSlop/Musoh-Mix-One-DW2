@@ -19,6 +19,7 @@ public:
 };
 unsigned* CLocus::MakeLocusPacket(unsigned*out,tagLocasData*data,CMatrix first,CMatrix second,int unused){
  float transformed[4]; int fixed[4]; float raw[10][2][4]; float expanded[27][2][4]; float texture[4];
+ float t;
  unsigned clipping;
  int i,j,k,count;
  for(i=0;i<10;i++)for(j=0;j<2;j++)sceVu0ApplyMatrix(raw[i][j],(const float (*)[4])((i<<6)+(unsigned)data),data->endpoints[j]);
@@ -26,7 +27,7 @@ unsigned* CLocus::MakeLocusPacket(unsigned*out,tagLocasData*data,CMatrix first,C
  for(i=0;i<10;i++){
   for(j=0;j<2;j++)sceVu0CopyVector(expanded[count][j],raw[i][j]);
   count++;
-  float t=0;
+  t=0;
   if(i!=0&&i<8){
    for(j=0;j<2;j++){
     t+=1.0f/3.0f;

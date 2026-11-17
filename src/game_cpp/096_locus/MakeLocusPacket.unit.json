@@ -18,8 +18,7 @@
   "0x2ccd70"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "Two compiler spill slots are exchanged: out+4 at sp+0x510 vs original0x50c, count-i at0x50c vs original0x510.",
- "note": "Nov17 B: 8 trials. Baseline247; native divnop211; reuse j for subdivision and k for endpoints plus unsigned clipping81; early clipping declaration and U64 tag cursor5; integer matrix address4 retained; explicit remaining local36 rejected; top-scope tag declaration4 and scoped packet wordcount4 neutral. Original1332-byte text and1584-byte frame restored; four immediate-only differences remain."
+ "state": "exact",
+ "score": 0,
+ "note": "Nov17 B: 8 trials. Baseline247; native divnop211; reuse j for subdivision and k for endpoints plus unsigned clipping81; early clipping declaration and U64 tag cursor5; integer matrix address4 retained; explicit remaining local36 rejected; top-scope tag declaration4 and scoped packet wordcount4 neutral. Original1332-byte text and1584-byte frame restored; four immediate-only differences remain. Nov17 A authorized RTL follow-up: 3 native checks. Early header reservation63 and named next-word cursor32 rejected. Retained existing interpolation scalar t at function scratch scope, preserving its per-iteration reset. GCSE PRE hash for count-i changes95->97, after out+4 at96; resulting pseudo/spill order matches original. Final ordinary pinned compile and whole check.py MATCH:1332 code bytes and complete4-byte .lit4 at3bb498. No headers or compiler tools changed."
 }
