@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 200,
- "blocker": "regalloc (fmt/pad s3<->s4, value/pointer s1<->s0), '%0NN' width-parse temps, 'x' digit select and 's' block order; structure and case bodies otherwise right",
- "wave091": "Second width digit local lowers251 ->201; inverted hex digit selection lowers to200. Unified signed/unsigned value381, hex local265, width-byte257, pad loop/condition251. Eight bounded source trials."
+ "score": 78,
+ "blocker": "1360/1368 B: width-digit arithmetic still CSE-folded, size/width temporary registers, hex branch shape and string pointer lifetime; jump-table addresses follow code.",
+ "wave091": "Second width digit local lowers251 ->201; inverted hex digit selection lowers to200. Unified signed/unsigned value381, hex local265, width-byte257, pad loop/condition251. Eight bounded source trials.",
+ "wave091_C": "200->78: explicit modifier-parser label, zero-first float arm and string temporary recover body layout; raw second width character read before first-digit test matches unconditional original delay-slot load. Eight attempts including one C89 declaration failure. Shared varargs header unchanged."
 }
