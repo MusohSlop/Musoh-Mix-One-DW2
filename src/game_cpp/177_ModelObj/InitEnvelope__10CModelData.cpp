@@ -8,6 +8,27 @@ void Inverse__7CMatrix(CMatrix *);
 void Trace__FPCce(const char *, ...);
 }
 
+namespace {
+struct SEnvelopeNode {
+    SNodeData header;
+    unsigned char padding[64 - sizeof(SNodeData)];
+    SBlendVertex vertices[0];
+};
+
+struct SEnvelopePacketHeader {
+    unsigned int command;
+    unsigned int count : 15;
+    unsigned int control : 17;
+    unsigned int stream_header[4];
+};
+
+// The loader replaces each file index with a pointer to the blended vertex.
+union SEnvelopeVertexRef {
+    unsigned int index;
+    SBlendVertex *vertex;
+};
+}
+
 bool CModelData::InitEnvelope()
 {
     if (!skinnedCount) return true;
@@ -32,7 +53,7 @@ bool CModelData::InitEnvelope()
         SNodeData *node=object->node;
         if (node->vertices*node->shapes) {
             envelope->node=i;
-            envelope->source=(SBlendVertex *)((char *)node+64);
+            envelope->source=((SEnvelopeNode *)node)->vertices;
             object->envelope=envelope;
             envelope->output=vertices;
             envelope++;
@@ -71,11 +92,11 @@ process_envelope:
         {
             envelopeCount++;
             SEnvelopeData *envelope=GetSkeleton(prim->state.fields.node)->envelope;
-            int count=prim->packet[1]&0x7fff;
-            unsigned int *refs=(unsigned int *)((UI80 *)prim->packet+(count*3+10)/4);
+            int count=((const SEnvelopePacketHeader *)prim->packet)->count;
+            SEnvelopeVertexRef *refs=(SEnvelopeVertexRef *)((UI80 *)prim->packet+(count*3+10)/4);
             if (count) {
                 SBlendVertex *vertices=envelope->output;
-                for (int j=count;j!=0;j--,refs++) *refs=(unsigned int)(vertices+*refs);
+                for (int j=count;j!=0;j--,refs++) refs->vertex=vertices+refs->index;
             }
             prim->qwc=(count*3+10)/4;
         }
