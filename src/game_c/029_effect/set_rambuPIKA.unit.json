@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 13,
- "note": "wave5/g7b: original loads state[6] with lhu into an unpromoted HI value (copy + andi per compare); short/u16/int count locals and direct field forms all give lh or drop the andi"
+ "score": 7,
+ "note": "Wave091 scalar short/u16 and helper probes reached13. RTL-guided signed/unsigned16-bit union snapshot restores unpromoted HI storage, lhu and repeated truncations:13->7. Assignment-in-comparison23 and native unsigned getter7 rejected, union snapshot retained. Eight exploratory source trials total (C3 + B5), capped. Whole228B versus232B; only initial register copy/load allocation remains; 16B initializer and20B literals MATCH,9 grounded relocations."
 }

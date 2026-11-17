@@ -15,7 +15,7 @@
   "0x244f90"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 51,
- "note": "wave5/g7: indexed packet loop (97->51); loop-invariant choice differs: original hoists &velocity (s8=sp) and keeps 150.0f in the loop, ours hoists &position and 150.0f (f23)"
+ "state": "exact",
+ "score": 0,
+ "notes": "Wave091 typed setup_miyasp_sheet(Vector *position, Vector *velocity) recovers pointer lifetimes and loop-invariant choice. Whole680B MATCH; C three prior size/counter/scoped-local trials plus B one helper build, four total."
 }

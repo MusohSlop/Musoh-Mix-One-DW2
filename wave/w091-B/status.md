@@ -79,3 +79,20 @@ Transferred029 from C and synced exact Setsheet_objST with fresh MATCH.
 - nonmatching draw_sheet:549 ->28. Native projection/vertex helpers and exact legacy SheetInfo ST[4][2] overlay recover loop cursors; explicit dither/texture switch cases and typed register packet restore control flow. Eight builds; final991111-01 frontend. All geometry/loop bytes recovered; packet-tail size3 rematerialization remains,1860B versus1864B. Original owned32B clip vectors/20B jump table/4B fog constant MATCH.
 - nonmatching draw_sheet2D:215 ->40. Recovered explicit switch cases, typed GS register write, legacy ST[4][2] accessor and named RGB mask. Eight builds; equal1040B/frame288, remaining allocation between RGB mask and XYZ constant plus loop setup. Whole MISMATCH with39 grounded relocations, no owned data.
 - nonmatching setup_set_REG:187 ->4. Native register helper and texture-on-before-off setup with copied register address restore all stores. Six builds; equal1000B/frame160; only REGSET_TAG high/base v0/v1 allocation differs at four instructions.
+- exact-macro set_effect_rambu (908B):160 ->0. Scoped native smoke-loop and sheet-setup helpers recover vector/position lifetimes and192B frame; scale-before-UV setup restores store schedule. Six builds;32 grounded relocations,16B rotation initializer and32B literals MATCH.
+- exact-macro effect_miyasp_02 (680B):51 ->0. Typed setup_miyasp_sheet(Vector *position, Vector *velocity) recovers native pointer lifetimes and loop-invariant allocation. C three prior local/counter trials plus B one helper build, four total; owned constants MATCH.
+- parked set_rambuPIKA13: after C three u16/no-GCSE trials, typed-HI helper could not inline due sibling call; bool-return helper45 rejected. Original redundant HI truncations remain; five exploratory trials total.
+
+## Particle handoff
+
+Synced main set_vu1_part_data144 unchanged; already capped8.
+- parked set_vu1_part_obj70 after root4 DMA/row/order probes and B4 fresh forms: complete rows after matrix169, typed GS environment201, SDK unsigned long70, whole-Part environment helper70; all restored, eight total.
+- parked init_converge_vu1_part9: grouped whole-Part texture-coordinate helper neutral after root five successful scalar/row-helper probes and one syntax failure; baseline restored, six successful builds total. No header changes or exact-source edits.
+- setup_set_REG closing native SDK sceGifTag/unsigned-long and cached tag pointer checks remain4; restored source, eight successful builds total plus one corrected declaration-edit syntax failure.
+
+## Message scheduler diagnosis
+
+- exact set_message (3148B): main score2 ->0, one new source trial following targeted990721 RTL diagnosis. Imported F typed history-save recovery unchanged, then read id, kind, timer. In `.regmove`, the final common-base load carries REG_DEAD; `find_pre_sched_live` makes its register weight0 versus1 for the other loads. `adjust_priority` raises all three birthing loads to equal priority, so sched1 selects the last read first, then uses stable source order. New RTL confirms timer owns REG_DEAD and the original timer/id/kind order is emitted. Whole MATCH with160 grounded relocations, no owned data, no046 header or profile changes. Diagnostic options `-da -fsched-verbose-5`; compiler scheduler source reviewed at GirianSeed/ee-gcc commit0c1831e7, gcc/haifa-sched.c.
+
+- set_rambuPIKA:13 ->7 after RTL-guided unsigned/signed16-bit union snapshot. Period expand_decl promotes scalar short toSI but leaves this native aggregate snapshot inHI; restores original lhu and all repeated truncations. Remaining initial register copy is absent,228B versus232B. Assignment-in-first-comparison23 and native unsigned getter7 rejected, union snapshot retained. C3 + B5 =8 exploratory checks, capped; owned16B initializer and20B literals MATCH,9 relocations grounded.
+- Read-only capped166 AddChunkFixObj audit: count reload is introduced by reload with alias set0; sched2 depends on all five earlier packet/index stores (alias61). This is a conservative memory dependency, not the set_message register-pressure tie. No new source variant attempted.

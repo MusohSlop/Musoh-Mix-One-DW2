@@ -80,9 +80,9 @@ int set_message(int line)
     SituGroupInfo *group;
     int id, timer, kind, color, type, i, j, ret;
 
-    timer = situation_data.timer[0];
     id = (unsigned short)situation_data.id[0];
     kind = situation_data.kind[0];
+    timer = situation_data.timer[0];
     ret = line;
     extra.a = 0;
     extra.b = 0;
