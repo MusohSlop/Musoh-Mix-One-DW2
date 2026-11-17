@@ -1,1 +1,32 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x279638"], "tier": "exact", "state": "nonmatching", "score": 1014, "note": "first complete draft imported from legacy slot_A222_tried.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/047_option/OCommandMsgOnOff.bindings.json",
+ "functions": [
+  "0x279638"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 179,
+ "note": "wave091 A:1014 INVALID ->179 valid MISMATCH,3572/3588bytes. Exact sibling packet getter, int-mode selection inside guarded list traversal, ascending alpha/rectangle stores, documented volatile screen globals, GS PRIM field helper, native command word/halfword union and bounded row traversal. Restore low-half command reread after BGM calls. Whole indexed10-entry jump table bound to original0x3ab320 from dispatch address at0x279c6c/0x279c74; all40bytes compared, no entries ignored.",
+ "blocker": "Eight-attempt cap. Initial command guard scheduling, submenu tag/branch joining, image coordinate/info allocation, and final alpha registers remain. Code and owned switch-table target offsets are MISMATCH; no exact claim.",
+ "attempts_2026_11_17": [
+  "packet getter/mode/alpha and volatile rectangle recovery638 valid",
+  "word/halfword command tag and guarded primitive choice456",
+  "explicit mode local and sentinel break498 rejected",
+  "command reread after BGM and native64-bit constants439",
+  "SDK-style ascending rectangle helper and GS fields252",
+  "row pointer after bound check, inverse mode conditional and local shadow-list pointer195",
+  "native GS primitive helper and value-selection branches179 retained",
+  "image-info getter expands out-of-line helpers587 rejected"
+ ]
+}
