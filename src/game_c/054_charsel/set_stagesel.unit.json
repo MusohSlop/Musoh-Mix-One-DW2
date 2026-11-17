@@ -16,8 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 172,
+ "score": 166,
  "blocker": "Packet-base register allocation, pre-branch scheduling and the remaining stage color-loop instructions differ.",
  "trial_notes": "Eight trials:222 baseline (stored238 invalid),215 pointer init/if-else,200 shared shade+RGBA order,394 no-gcse,208 early pointer init+direct frame address,186 explicit reset stores accepted,226 no-expensive-optimizations,224 no-strict-aliasing. Original990721/as991111a profile retained.",
- "note": "Use the native sprite and untextured Gouraud packet types, keep frame and marker pointers live across the color pass, and swap the two highlight packets when the direction changes. Whole code is a valid equal-size mismatch."
+ "note": "Use the native sprite and untextured Gouraud packet types, keep frame and marker pointers live across the color pass, and swap the two highlight packets when the direction changes. Whole code is a valid equal-size mismatch. Recover the two 50-entry font tables from the verified font helpers. Initialize sprite, frame and marker pointers in the two timer paths where the original forms their addresses. Score 172 to 166, 1604 bytes on both sides."
 }
