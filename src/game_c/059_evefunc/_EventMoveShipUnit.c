@@ -4,12 +4,11 @@
 void _EventMoveShipUnit(void)
 {
     sceVu0FVECTOR v;
-    Gobj *obj;
-    float prev, angle, scale, d;
+    float prev, angle, scale, d, x;
     int i;
 
     for (i = 0; i < 20; i++) {
-        obj = _sMotEveData.ship[i];
+        Gobj *obj = _sMotEveData.ship[i];
         if (obj) {
             angle = _sMotEveData.ship_angle[i];
             prev = angle;
@@ -24,10 +23,11 @@ void _EventMoveShipUnit(void)
             }
             v[2] = -ee_vu0_cos(obj->rotation[1]);
             sceVu0Normalize(v, v);
-            v[0] = -ee_vu0_sin(obj->rotation[1]) * scale;
+            x = -ee_vu0_sin(obj->rotation[1]) * scale;
+            v[0] = x;
             v[1] = (ee_vu0_sin(prev) - ee_vu0_sin(angle)) * 12.0f;
             v[2] = -ee_vu0_cos(obj->rotation[1]) * scale;
-            obj->position[0] += v[0];
+            obj->position[0] += x;
             obj->position[1] += v[1];
             obj->position[2] += v[2];
             obj->box[0][0] += v[0];

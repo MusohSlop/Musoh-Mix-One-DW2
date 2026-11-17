@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 74,
- "blocker": "macro/frame: original reuses the copied field registers for the _sMotEveData stores after the lq/sq (ee_copy16 memory clobber forces reloads); frame has an extra 16-byte local (112 vs 96)"
+ "score": 8,
+ "blocker": "Eight stack-offset immediates remain: original reserves 48 bytes before normal/ground, current EvStart is 32 bytes. No extra live field or object has been established; historical padded Event candidate is not permitted."
 }

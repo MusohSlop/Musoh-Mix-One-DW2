@@ -13,30 +13,19 @@ typedef struct MojiSprite {
 extern int Sp_cnt, Now_x, Now_y, Cbp;
 extern int Wides[];
 
-static __inline__ int get_char_index(int c, int font)
-{
-    int spc[11] = {'\'', '"', '#', ':', '%', '/', '.', ',', '!', '?', '-'};
-    unsigned int no = c - '0';
-
-    if (no >= 10) {
-        if ((unsigned)(c - 'a') < 26) {
-            no = c - 'a' + 11;
-        } else if ((unsigned)(c - 'A') < 26) {
-            no = c - 'A' + 11;
-        } else {
-            no = 10;
-            if (font != 0) {
-                for (no = 0; no < 11 && spc[no] != c; no++)
-                    ;
-                if (no == 11)
-                    no = 10;
-                else
-                    no += 37;
-            }
-        }
-    }
-    return no;
+static __inline__ int get_char_index(int c,int punctuation){
+ int chars[11]={'\'', '"', '#', ':', '%', '/', '.', ',', '!', '?', '-'};
+ unsigned result;
+ if((unsigned)(c-'0')<10)result=c-'0';
+ else if((unsigned)(c-'a')<26)result=c-'a'+11;
+ else if((unsigned)(c-'A')<26)result=c-'A'+11;
+ else {result=10;if(punctuation){
+  for(result=0;result<11;result++)if(chars[result]==c)break;
+  if(result==11)result=10;else result+=37;
+ }}
+ return result;
 }
+
 
 void write_char(int c, int font)
 {

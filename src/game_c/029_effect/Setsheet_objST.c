@@ -7,9 +7,9 @@ struct SheetObject {
  unsigned short width,height;
 };
 void Setsheet_objST(struct SheetObject *object) {
- unsigned short index=object->index;
  unsigned int columns=256/object->width;
  unsigned int rows=256/object->height;
+ unsigned short index=object->index;
  unsigned int row=(unsigned short)(index/columns);
  unsigned int column=(unsigned short)(index%columns);
  float ds,dt;
