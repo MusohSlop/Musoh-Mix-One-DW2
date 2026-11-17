@@ -15,7 +15,7 @@
     "0x2b13e0"
   ],
   "tier": "exact-macro",
-  "state": "exact-macro",
+  "state": "exact",
   "score": 0,
   "note": "resume091-root: whole360B plus owned4B literal MATCH. Paired strip-color helper recovery86->9, followed by targeted RTL phase baseline+one native check9->0: group size_x,size_y,fifth,fourth stores before update/life. The final same-value store carries REG_DEAD and now has earlier LUID than callback/life, restoring all scheduling without flags, volatile or forced registers."
 }
