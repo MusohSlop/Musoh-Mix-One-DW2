@@ -1,34 +1,38 @@
 typedef unsigned long long U64;
 
-typedef union Flags {
+typedef union MotionStatus {
     U64 all;
-    unsigned int word[2];
-} Flags;
+    struct {
+        unsigned int motion_flags;
+        unsigned int upper_word;
+    } words;
+} MotionStatus;
 
-typedef struct Attack {
-    unsigned int p;
+typedef struct MotionInfo {
+    unsigned char pad00[4];
     unsigned short flags;
-} Attack;
+    unsigned char pad06[4], frames, pad0b;
+} MotionInfo;
 
 typedef struct Unit {
     unsigned char p[12];
     short hp;
     unsigned char p1[2];
     short max, charge;
-    unsigned char active, p2, kind, type, source_unit, source_group, p3[4];
-    unsigned char power, toughness, p4, flags, p5, skill, weapon, index;
+    unsigned char index, p2, kind, action, source_unit, source_group, p3[4];
+    unsigned char power, toughness, p4, flags, p5, skill, weapon, character;
     unsigned char p6[8], recovery, anger, p7[2];
     short timer;
     unsigned char p8[0x1c];
     float frame;
     unsigned char p9[0x20];
-    Flags *status;
+    MotionStatus *status;
     unsigned char p10[4];
-    Attack *attack;
+    MotionInfo *motion_info;
     unsigned char p11[12];
     short motion;
     unsigned char p12[0x156];
-    unsigned int action;
+    unsigned int control;
     unsigned char p13[0x1a];
     short age;
     unsigned char p14[0x4c];
@@ -36,7 +40,10 @@ typedef struct Unit {
 
 typedef struct Group {
     Unit unit[9];
-    unsigned char p[16];
+    unsigned char side, leader;
+    short index, enabled;
+    unsigned char pad14d6[6];
+    unsigned char *definition;
 } Group;
 
 typedef struct Main {
@@ -51,7 +58,7 @@ extern int fptosi(float), rand(void);
 
 static __inline__ int mounted(Unit *unit)
 {
-    if (!unit->active || unit->type != 6)
+    if (!unit->index || unit->action != 6)
         return 0;
     return 1;
 }
@@ -65,22 +72,22 @@ int check_can_action(Unit *u)
 {
     int can = 1;
 
-    if (u->kind == 4 && (u->status->word[0] & 0x08000000) && u->motion == 124)
-        u->action = 0;
+    if (u->kind == 4 && (u->status->words.motion_flags & 0x08000000) && u->motion == 124)
+        u->control = 0;
     if (u->motion == 6 && u->frame < 0.0f) {
-        u->action |= 0x4000;
+        u->control |= 0x4000;
         goto done;
     }
-    if ((u->status->word[0] & 1) && u->frame < 0.0f) {
+    if ((u->status->words.motion_flags & 1) && u->frame < 0.0f) {
         can = 0;
         goto done;
     }
-    if ((u->status->word[0] & 0xa640001fU) || u->motion >= 128) {
-        if (!(u->status->word[0] & 0x800))
+    if ((u->status->words.motion_flags & 0xa640001fU) || u->motion >= 128) {
+        if (!(u->status->words.motion_flags & 0x800))
             goto done;
     }
     can = 0;
-    if ((u->status->word[0] & 0x800) && u->active && u->type == 6) {
+    if ((u->status->words.motion_flags & 0x800) && u->index && u->action == 6) {
         u->timer = 0;
         u->flags &= 0x8c;
     }
@@ -89,10 +96,10 @@ int check_can_action(Unit *u)
         Unit *source;
 
         if (u->anger < 4 || u->hp <= 0 || !(available_flag[horse][u->weapon] & 0x100) ||
-            u->index >= 28 || fptosi(u->frame) / 8 != 1 || u->source_group >= 145 || u->source_unit >= 9)
+            u->character >= 28 || fptosi(u->frame) / 8 != 1 || u->source_group >= 145 || u->source_unit >= 9)
             goto done;
         source = &unit_group[u->source_group].unit[u->source_unit];
-        if ((source->status->word[0] & 0x2000) && (source->motion < 128 || !(source->attack->flags & 8)))
+        if ((source->status->words.motion_flags & 0x2000) && (source->motion < 128 || !(source->motion_info->flags & 8)))
             goto done;
         {
             int chance = rand() % 100;
@@ -100,21 +107,21 @@ int check_can_action(Unit *u)
 
             if (chance < (u->anger - 3) * u->skill * factor / (u->hp * 54) && u->charge >= u->max) {
                 u->charge = u->max;
-                u->action |= 0x1004;
+                u->control |= 0x1004;
             }
         }
-    } else if (u->status->word[0] & 0x40) {
-        u->action = 0;
+    } else if (u->status->words.motion_flags & 0x40) {
+        u->control = 0;
         if (u->age < 9) {
             if (u->toughness)
                 u->recovery = Limit(256, (rand() % 20 + 40) * 10000 / (u->toughness * u->toughness));
             else
                 u->recovery = 255;
         } else if (u->age >= u->recovery) {
-            u->action = 0x401;
+            u->control = 0x401;
         }
     } else if (u->motion == 51) {
-        u->action = 0;
+        u->control = 0;
         if (u->age < 9) {
             if (u->source_group < 145 && u->source_unit < 9) {
                 Unit *source = &unit_group[u->source_group].unit[u->source_unit];
@@ -134,7 +141,7 @@ int check_can_action(Unit *u)
                 u->recovery = 255;
             }
         } else if (u->age >= u->recovery * 60) {
-            u->action = 0x401;
+            u->control = 0x401;
         }
     } else if ((unsigned short)(u->motion - 17) < 6) {
         u->timer = 0;
@@ -146,11 +153,11 @@ int check_can_action(Unit *u)
                 u->recovery = (maindata.player->power * 80 + rand() % 50) / 10;
         }
         if (u->recovery && fptosi(u->frame) % u->recovery < 8)
-            u->action |= 0x401;
+            u->control |= 0x401;
     }
 done:
-    if ((u->motion == 54 || u->motion == 56) && u->type < 4) {
-        u->action |= 0x4000;
+    if ((u->motion == 54 || u->motion == 56) && u->action < 4) {
+        u->control |= 0x4000;
         u->flags |= 8;
     }
     return can;
