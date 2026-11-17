@@ -18,7 +18,7 @@
   "0x2caf58"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 18,
- "blocker": "sched: g_fPI load scheduled before p->rot load (orig rot first) in all 3 cases; .lit4 binding added"
+ "state": "exact",
+ "score": 0,
+ "note": "wave091 A: g_fPI is a const external scalar; removing false store anti-dependences restores rot-before-pi loads and branch delay slots. Whole check.py MATCH."
 }
