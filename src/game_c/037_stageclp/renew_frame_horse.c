@@ -40,15 +40,6 @@ extern int gGameMode;
 extern void normal_action(RHorse *), run_frame_horse(RHorse *), set_motion_effect_horse(RHorse *);
 extern int CollisionDetectLine(void *, void *, void *, void *, int);
 
-static __inline__ float normalize_angle(float a)
-{
-    if (a > 3.1415927f)
-        return a - 6.2831855f;
-    if (a <= -3.1415927f)
-        return a + 6.2831855f;
-    return a;
-}
-
 void renew_frame_horse(RHorse *h)
 {
     HVec hit;
@@ -57,6 +48,7 @@ void renew_frame_horse(RHorse *h)
     HVec move;
     int type;
     float angle;
+    float s, c, speed;
 
     if (h->dirword & 0xffffffff00000000ULL) {
         short *d = (short *)((char *)h + 0x19c);
@@ -66,10 +58,10 @@ void renew_frame_horse(RHorse *h)
     }
     if (!(gGameMode & 6) || (gGameMode & 0x10))
         normal_action(h);
-    if (!(*h->flags & 0x80))
-        h->count = 0;
-    else
+    if (*h->flags & 0x80)
         h->count++;
+    else
+        h->count = 0;
     run_frame_horse(h);
     set_motion_effect_horse(h);
     if (gGameMode & 2) {
@@ -77,9 +69,18 @@ void renew_frame_horse(RHorse *h)
         case 10:
             h->angle = h->rot.y;
             break;
-        case 11:
-            h->angle = normalize_angle(h->rot.y + 3.1415927f);
+        case 11: {
+            float raw = h->rot.y + 3.1415927f;
+            if (raw > 3.1415927f)
+                angle = raw - 6.2831855f;
+            else {
+                angle = raw;
+                if (angle <= -3.1415927f)
+                    angle += 6.2831855f;
+            }
+            h->angle = angle;
             break;
+        }
         case 12:
             angle = h->rot.y + -1.5707964f;
             if (angle > 3.1415927f)
@@ -106,37 +107,41 @@ void renew_frame_horse(RHorse *h)
     move.z = 0;
     move.w = 0;
     if (*h->flags & 0x80) {
-        float s, c;
+        speed = 20.0f;
         ee_vu0_sincos(h->rot.y, &s, &c);
-        move.z = c * 20.0f;
-        move.x = s * 20.0f;
+        move.x = s * speed;
+        move.z = c * speed;
     } else if (h->angle != 6.2831855f && (*h->flags & 0x100)) {
-        float s, c;
+        speed = 8.0f;
         ee_vu0_sincos(h->angle, &s, &c);
-        move.z = c * 8.0f;
-        move.x = s * 8.0f;
+        move.x = s * speed;
+        move.z = c * speed;
     }
     h->pos.x += move.x;
     h->pos.z += move.z;
     if (h->fixed == 0) {
-        HVec *dir = &line[0];
+        HVec *dir;
         ee_copy16(&h->prev, &h->old);
         ee_copy16(&h->old, &h->pos);
-        if (h->rider)
-            type = h->rider[0x17] ? 4 : 6;
+        if (h->rider) {
+            type = 4;
+            if (!h->rider[0x17])
+                type = 6;
+        }
         else
             type = 1;
+        dir = &line[0];
         ee_vsub_xyzw(dir, &h->old, &h->prev);
         ee_vu0_normalize3(dir, dir);
         ee_vscale_xyzw(dir, dir, 180.0f);
         ee_copy16(&line[1], &h->prev);
         line[1].y = h->height;
         ee_vadd_xyzw(dir, &h->old, dir);
-        dir->y = h->radius;
+        line[0].y = h->radius;
         if ((short)CollisionDetectLine(&hit, hitf, &line[1], dir, type)) {
             ee_vsub_xyzw(dir, &hit, &h->old);
-            h->pos.x += dir->x;
-            h->pos.z += dir->z;
+            h->pos.x += line[0].x;
+            h->pos.z += line[0].z;
         }
     }
     if (h->rider) {

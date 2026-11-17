@@ -14,7 +14,9 @@ void init_army_data(int side, int index, int leader)
         if (maindata.level == 1) {
             army->morale = army->morale + army->bonus;
         } else if (maindata.level == 2) {
-            army->morale = army->bonus + (army->morale + 100);
+            unsigned short morale = army->morale;
+            morale += 100;
+            army->morale = morale + army->bonus;
         }
     }
     for (i = 0; i < 200; i++) {

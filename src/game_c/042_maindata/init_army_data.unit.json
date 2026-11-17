@@ -1,22 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x256078"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 24,
- "blocker": "morale+bonus load order; appeared conditional branch polarity; zero-store order (contact/engaged)",
- "note": "wave091/D: explicit byte offsets for group_info side/leader reproduce original pointer association; moving engaged reset before remaining zero stores improves42\u219224. Eight iterations; condition/ternary/direct-tail/no-gcse alternatives worse."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x256078"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 22,
+  "blocker": "Remaining group side/leader multiplication allocation, appeared branch layout and contact/engaged zero-store scheduling.",
+  "note": "wave091/D: explicit byte offsets for group_info side/leader reproduce original pointer association; moving engaged reset before remaining zero stores improves42\u219224. Eight iterations; condition/ternary/direct-tail/no-gcse alternatives worse. | B: native unsigned-short morale intermediate before +100 and bonus recovers original load association,24->22. Baseline plus one fresh source check; whole432B remains MISMATCH."
 }

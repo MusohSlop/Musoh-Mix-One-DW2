@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/037_stageclp/renew_frame_horse.bindings.json",
- "functions": [
-  "0x24bb68"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 251,
- "blocker": "Still INVALID: owned .lit4 order/extent differs. Shared normalize3 and full-vector scale now match VU instruction runs; remaining angle-wrap tail merging, register allocation and rider branches. Stale binding path fixed; normal_action grounded at original jal target 0x24b558."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/037_stageclp/renew_frame_horse.bindings.json",
+  "functions": [
+    "0x24bb68"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 50,
+  "blocker": "Valid native draft: remaining missing preserved rider-base copy (s3), associated frame/save/restore, and rider state range-fold instead of two comparisons. Entire 52B contiguous .lit4 matches. Eight-check phase capped.",
+  "note": "B: exact sibling run_frame_horse angle-wrap shape recovers shared lower-wrap and original literal extent; positive count/type branches, late line pointer/direct vector fields, shared function-local sine/cosine/speed with XYZ writes recover movement/collision instructions. Whole1100/1104B MISMATCH,19 grounded relocations."
 }
