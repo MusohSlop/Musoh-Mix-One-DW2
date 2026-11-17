@@ -1,20 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x23edf0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 635
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--flag=-fno-strict-aliasing"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x23edf0"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 9,
+  "note": "wave091/E: 635->9. Shared sdk_abs restores six original bit-mask absolute sequences; -fno-strict-aliasing restores d->unit reload after damage store; compute cap then if(cap>amount)cap=amount restores min clamp. Eight attempts; remaining clamp registers and gAtkDataFallen address aliasing."
 }

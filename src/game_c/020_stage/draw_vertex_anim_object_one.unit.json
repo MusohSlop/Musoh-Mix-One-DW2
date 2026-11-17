@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x227ff0"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 59,
- "blocker": "original keeps &world in s6 (daddu s6,sp) across calls, sharing s6 with env; a pointer local gets its own reg (68)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x227ff0"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 22,
+  "blocker": "world pointer lifetime: original reuses s6 for world and returned env; explicit pointer pairs increase register pressure or change allocation",
+  "note": " | nov17/E (8 iterations): split lights extraction/increment before mode initialization improves 59->22; explicit/scoped pointers, reuse env local, inline reserve+init wrapper and scoped packet copy score 24-72. Best simple lights ordering retained."
 }

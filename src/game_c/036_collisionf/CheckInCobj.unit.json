@@ -1,22 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111-01-swap"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/036_collisionf/CheckInCobj.bindings.json",
- "functions": [
-  "0x2509f8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 33,
- "blocker": "float copies: original has a second copy level per coordinate (loop compares use f2/f4 and f1/f3) and the z copy inside each quarter branch",
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330; wave6/big2c: rewritten from the asm, .lit4 binding 330->53; wave6/big2d: list scan as inline CheckList(link,x,z) 53->33; wave6/big2e tried (no gain): InsideXZ inline in the loop (98-127), px/pz locals per branch (85), null check in the caller so the CheckList param copies land after it as in the original (35; the original's loop then still uses both copy levels: min compares the param copy, max compares the outer value)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/036_collisionf/CheckInCobj.bindings.json",
+  "functions": [
+    "0x2509f8"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 33,
+  "blocker": "float copies: original has a second copy level per coordinate (loop compares use f2/f4 and f1/f3) and the z copy inside each quarter branch",
+  "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330; wave6/big2c: rewritten from the asm, .lit4 binding 330->53; wave6/big2d: list scan as inline CheckList(link,x,z) 53->33; wave6/big2e tried (no gain): InsideXZ inline in the loop (98-127), px/pz locals per branch (85), null check in the caller so the CheckList param copies land after it as in the original (35; the original's loop then still uses both copy levels: min compares the param copy, max compares the outer value) | wave091/E: no-strict-aliasing leaves score 33."
 }

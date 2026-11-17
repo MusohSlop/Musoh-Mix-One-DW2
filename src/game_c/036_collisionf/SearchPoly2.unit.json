@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x24df08"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 268
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x24df08"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 8,
+  "note": "nov17/E (8 compile attempts, including two prototype error corrections): 268->8, same912 B. Grounded sibling SearchPoly: reuse i across loops, cache count and reload at loop bottom, relative[3] only for quadrilateral, vertex offset arithmetic before base addition. Cache plane.w across dot products and use void* vertices argument directly. Remaining only +0x180 bc1tl/addiu s5 versus bc1t/lw outer counter; next wave test swap profile or continue shape. Shared headers/macros unchanged."
 }

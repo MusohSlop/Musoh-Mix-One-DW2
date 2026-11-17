@@ -25,8 +25,9 @@ void draw_vertex_anim_object_one(void *packet, VertexAnimObject *object)
     }
     flags = model->flags;
     light = model->light;
+    lights = (flags & 0x10) >> 4;
+    lights++;
     mode = 0;
-    lights = ((flags & 0x10) >> 4) + 1;
     level = (flags & 0xf80) >> 7;
     if (flags & 0x2000) {
         mode = 2;

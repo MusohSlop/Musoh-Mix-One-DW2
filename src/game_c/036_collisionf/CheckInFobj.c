@@ -11,7 +11,8 @@ int CheckInFobj(const float *position)
         if (position[0] <= 80000.0f && z <= 80000.0f) {
             ix = fptosi(position[0]);
             iz = fptosi(z);
-            cell = Stg_basep + ix / 500;
+            cell = Stg_basep;
+            cell += ix / 500;
             cell += (iz / 500) * 161;
             result = !(cell->flags & 7);
         }
