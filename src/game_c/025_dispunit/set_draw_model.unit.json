@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 31,
  "blocker": "first-loop next-data copy and register allocation; initialization scheduling; extra8 bytes",
- "note": "wave091/D: explicit next-data pointer before coordinate initialization loop body improves37\u219231. Early counter init40, scoped counter37, postincrement parent50, inline loop helper68. Seven iterations."
+ "note": "wave091/D: explicit next-data pointer before coordinate initialization loop body improves37\u219231. Early counter init40, scoped counter37, postincrement parent50, inline loop helper68. Seven iterations. Final eighth trial: explicit next-coordinate local instead of next-data local scores53; retained31. Original first-loop data/count association remains unresolved."
 }

@@ -19,5 +19,5 @@
  "state": "nonmatching",
  "score": 48,
  "blocker": "register allocation: done/next-face registers differ; interpolator base/index and loop-header order",
- "note": "wave091/D: cache interpolated and rate before the inner frame test;59\u219248. Shared next-bone helper variant57, native-div profiles unchanged, run_pose extraction62, explicit next-face iterator48; kept header unchanged."
+ "note": "wave091/D: cache interpolated and rate before the inner frame test;59\u219248. Shared next-bone helper variant57, native-div profiles unchanged, run_pose extraction62, explicit next-face iterator48; kept header unchanged. Final eighth trial: deferred faces initialization and local bone-index/address temporaries score59 versus48; baseline retained. Later run_motion local C-loop expansion is a future-wave lead (not trialed here after cap)."
 }

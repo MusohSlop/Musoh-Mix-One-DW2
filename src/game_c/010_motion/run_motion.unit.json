@@ -14,9 +14,9 @@
  "functions": [
   "0x212bc0"
  ],
- "tier": "exact",
+ "tier": "exact-macro",
  "state": "nonmatching",
- "score": 81,
- "blocker": "register allocation: first/last s2/s3 swap, interpolation bone/index hard-register choices; flag load scheduling",
- "note": "wave091/D: baseline81; shared next-bone helper99, native divisions unchanged, run_pose/preloaded flag86, last-before-first source88. No source retained; seven compile iterations."
+ "score": 7,
+ "blocker": "Three scheduling groups remain: interpolated byte load before FP branch, trans-vector base versus divisor copy, and run_frame_motion float argument placement. Original/candidate460 B, all registers and loop control now match.",
+ "note": "wave091/D: baseline81; shared next-bone helper99, native divisions unchanged, run_pose/preloaded flag86, last-before-first source88. No source retained; seven compile iterations. Final eighth trial: expand the existing bone interpolation C loop in the local block, with index initialized before bone address formation;81\u21927. This removes the extra nested helper parameter lifetime and restores first/last registers and every interpolation-loop register. Shared header unchanged. Fresh authoritative MISMATCH460/460, first0x64. Parked at eight."
 }
