@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 316,
- "blocker": "scheduling/register allocation of the bitfield update block after sceGsSetDefDBuffDc (original uses s1-s6 for loaded words)"
+ "score": 309,
+ "blocker": "scheduling/register allocation of the bitfield update block after sceGsSetDefDBuffDc (original uses s1-s6 for loaded words)",
+ "wave091": "Put (MAGH+1) before ofx in the horizontal offset product:316 ->309. FBP/ZBP/all chains316, long display386, split DX/DY379, offset local316. Existing bitfield block register allocation remains."
 }
