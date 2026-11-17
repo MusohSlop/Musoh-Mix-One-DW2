@@ -18,3 +18,7 @@ Parked MKNJ_SetCharaName (184) and Ls5MakeRGB (341) after 8 iterations; latter r
 OptionGcXYGet: nonmatching 335 -> 70; typed packet addressing and first/subgroup control flow.
 OCommandMsgSetPos: nonmatching 336 -> 137; Mcps2 sibling 325 -> 134; established volatile globals, typed lists, rectangle helper; duplicate companion definitions removed.
 MKNJ_ChgCharaName: nonmatching 240 -> 165; position expression grouping and direct tile reload; packing/division scheduling remains.
+Volatile declaration basis: screen globals follow preexisting include/003_system.h:33 and include/044_kanji.h:114-115 declarations; no new volatile objects.
+Parked OptionAnimeCommandMove (152) after 8 search iterations; helper and vertex-order variants did not improve the existing draft.
+Parked scenario_apear_army (19) after 8 search iterations; mask/group pointer expressions did not close register swaps.
+set_j_gun: MATCH, 444 bytes plus 10 owned .rodata bytes; inline army-name selection at the font call restores register lifetimes.

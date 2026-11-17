@@ -15,6 +15,7 @@
   "0x2a5790"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 68
+ "state": "exact",
+ "score": 0,
+ "note": "name selection inline helper evaluated at the font call restores text lifetime; full code plus owned .rodata MATCH"
 }
