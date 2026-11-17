@@ -1,1 +1,32 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x276f60"], "tier": "exact", "state": "nonmatching", "score": 1890, "note": "first complete draft imported from legacy slot_D605.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/047_option/OBackMake.bindings.json",
+ "functions": [
+  "0x276f60"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 1997,
+ "note": "wave091 A: whole comparison repaired from INVALID baseline. The two 96-entry indexed jump tables are bound contiguously to original .rodata 0x3aafa0/0x3ab120, established by original scalar dispatch loads at0x277184 and0x2775bc. Separate default arms retain both complete 96-entry tables; no table entries or code bytes are ignored. Volatile screen globals follow existing003_system/044_kanji declarations; packet getter matches exact OptionRecordCommonPut.",
+ "blocker": "Eight attempts. Valid MISMATCH,1624/2216bytes,score1997 including owned-table mismatch. Original independently packs all four RGBAQ colors while this helper shares the value; remaining descriptor CFG, image-address and XY/UV evaluation scheduling. No exact gain; original1890 score was INVALID and is not directly comparable.",
+ "attempts_2026_11_17": [
+  "volatile globals, packet getter, SDK color helper and descriptor branch form1958INVALID",
+  "64-bit color helper parameters unchanged1958",
+  "disable GCSE2038INVALID rejected",
+  "independent color parameters1958 unchanged",
+  "separate default dispatch arms1992INVALID, complete768-byte tables recovered",
+  "991111 compiler2160 rejected",
+  "native vertex RGB setter and complete table bindings1997 valid retained",
+  "image-value getter2055 rejected"
+ ]
+}
