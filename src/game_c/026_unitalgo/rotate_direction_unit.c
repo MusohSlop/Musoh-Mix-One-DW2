@@ -16,21 +16,20 @@ int rotate_direction_unit(Unit *unit, float angle)
             else if (diff < 1.5707963705062866f || !(*unit->status & 0x80)) {
                 float scale;
                 ee_vu0_sincos(angle, &s, &c);
-                scale = 127.0f;
+            scale = 127.0f;
                 unit->moveX = fptosi(s * scale);
                 unit->moveZ = fptosi(c * scale);
             }
         }
     } else if (unit->active) {
-        float d2;
         diff = angle - unit->desiredHeading;
         w = Wrap(diff);
-        d2 = ee_fabs_mask(w);
-        if (d2 < 0.1745329350233078f) result = 1;
-        else if (d2 < 1.5707963705062866f || !(*unit->status & 0x80)) {
+        diff = ee_fabs_mask(w);
+        if (diff < 0.1745329350233078f) result = 1;
+        else if (diff < 1.5707963705062866f || !(*unit->status & 0x80)) {
             float scale;
             ee_vu0_sincos(angle, &s, &c);
-                scale = 127.0f;
+            scale = 127.0f;
             unit->moveX = fptosi(s * scale);
             unit->moveZ = fptosi(c * scale);
         }
