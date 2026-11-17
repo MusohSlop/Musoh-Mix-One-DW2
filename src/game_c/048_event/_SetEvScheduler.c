@@ -234,7 +234,7 @@ void _SetEvScheduler(EventScript *arg0) {
                             }
                             angle = var_f3;
                             ee_unit_matrix(EvBaseMATRIX);
-                            ee_vu0_rot_matrix_y(EvBaseMATRIX, EvBaseMATRIX, angle);
+                            ee_vu0_rot_matrix_y(EvBaseMATRIX, EvBaseMATRIX, var_f3);
                             sceVu0TransMatrix(EvBaseMATRIX, EvBaseMATRIX, basepos);
                             EvBaseYANG = angle;
                             basepos[0] = FIELD(EvBaseMATRIX, f32 *, 0x30);
@@ -243,14 +243,17 @@ void _SetEvScheduler(EventScript *arg0) {
                             basepos[3] = 1.0f;
                             g_SetEventStgEfctStat(0);
                             break;
-                        case 0x1:
+                        case 0x1: {
+                            float dynamic_angle;
                             g_EventSetBaseDynamic(FIELD(maindata, u8 *, 0x3E91), &basepos[0], &angle);
+                            dynamic_angle = angle;
                             ee_unit_matrix(EvBaseMATRIX);
-                            ee_vu0_rot_matrix_y(EvBaseMATRIX, EvBaseMATRIX, angle);
+                            ee_vu0_rot_matrix_y(EvBaseMATRIX, EvBaseMATRIX, dynamic_angle);
                             sceVu0TransMatrix(EvBaseMATRIX, EvBaseMATRIX, &basepos[0]);
-                            EvBaseYANG = angle;
+                            EvBaseYANG = dynamic_angle;
                             g_SetEventStgEfctStat(1);
                             break;
+                        }
                         case 0x2:
                             basepos[0] = (f32) FIELD(command, s16 *, 6);
                             basepos[1] = -(f32) FIELD(command, s16 *, 8);
