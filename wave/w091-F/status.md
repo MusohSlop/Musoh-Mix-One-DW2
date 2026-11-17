@@ -135,3 +135,6 @@ init_minimap1135 and set_minimap_group_unit515 retained after fresh baseline/who
 - Therefore2efb62a4 is an unintegrated candidate, not a justified semantic repair. Preserve main caller65 and its float-first048 declaration; candidate74 is worse matching evidence. Prior exact-consumer regression checks remain valid. Canonical exact callee untouched.
 
 Root integration: withheld candidate2efb62a4; main keeps original048 header/caller and score65. Only this investigation/correction note was integrated.
+### Engine C++100–173 triage
+- Reviewed31 canonical unresolved rows against main109 ledger/sidecars and prior owner histories;112 Init transferred to D.146 constructor,131 geometry,159 packet and166 shader candidate changes already covered by prior bounded phases.
+-131 static initializer0x2e0f78: after excluding root rgb-array45/invalid anonymous-union attempts, one authorized isolated scratch-header probe changed SFogColor ctor body assignments to native member initializers. Score remains45. No canonical header/exact/source changes retained; no further supported structural hypothesis found.
