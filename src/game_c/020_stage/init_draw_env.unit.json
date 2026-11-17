@@ -1,21 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x229328"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 36,
- "blocker": "regalloc: lights/mode get s2/s1 swapped (lights +1 issued late in the original)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x229328"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "wave091/E: MATCH; initialize lights from flag then increment in a separate statement before initializing mode."
 }

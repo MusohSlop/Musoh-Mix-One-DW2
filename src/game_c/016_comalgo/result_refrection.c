@@ -11,9 +11,7 @@ static __inline__ int Min470(int a,int b){if(a>b)return b;return a;}
 static __inline__ void HandleParentLoss(struct Unit469*p){
  if(p->moveMask!=4&&p->definition->linked&&((unsigned)(p->definition->rank-3)<2||(p->definition->character==4&&p->mode==145))){
   struct Unit469*leader;int lost=0;
-  /* offset first, then the table base, in the same pointer variable */
-  leader=(struct Unit469*)(p->team*sizeof(group_info.side[0])+p->definition->parent*sizeof(struct Unit469));
-  leader=(struct Unit469*)((char*)leader+(int)&group_info);
+  { int offset = p->team*sizeof(group_info.side[0]) + p->definition->parent*sizeof(struct Unit469); leader = (struct Unit469*)((char*)&group_info + offset); }
   if(leader->mode<145){struct Battle469*b=&unit_group[leader->mode];if(b->active&&((*b->flags&0x40)||!b->alive))lost=1;}else lost=leader->dead!=0;
   if(lost){unsigned char behavior=leader->definition->behavior;if((unsigned)(behavior-1)<2||behavior==4)lost=0;if(lost)p->moveMask=4;}
  }

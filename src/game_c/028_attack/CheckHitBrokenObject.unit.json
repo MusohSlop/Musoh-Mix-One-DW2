@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x23e958"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 113
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x23e958"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "wave091/E: MATCH with shared i across collection/testing, scoped attack pointer, x before z capture, and (weapon+i)->field access."
 }

@@ -1,22 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x21fdb8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "root ruling (wave 5): the only matching form assigns the integer offset to the leader pointer and then adds &group_info to the same variable; rejected as implausible C (same ruling as wave 3/c1). Needs a natural form.",
- "note": "wave5/g5: MATCH. Leader address built as in the original register flow: the integer offset team*20400+parent*80 is assigned to the leader pointer first, then the group_info base is added to the same variable (one local reused; no dead code, no semantic change). Found independently in wave 3 (c1) and wave 5. | wave5/g5b: natural forms tried (int/unsigned offset local + char* base, single expression, (char*)base+off, q+=off, inline UnitAt/GetLeader, &side[t][p], side[t]+p, IsLost469(leader) arg): all 2 (regalloc: off sum gets a0 instead of the leader register a1) or worse (12-25). | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): local-alloc: natural forms make the offset sum a block-local that dies into global leader, so it ties to t*20400 (a0); original needs the sum to be leader itself or a global pseudo."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x21fdb8"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 2,
+  "blocker": "root ruling (wave 5): the only matching form assigns the integer offset to the leader pointer and then adds &group_info to the same variable; rejected as implausible C (same ruling as wave 3/c1). Needs a natural form.",
+  "note": "wave5/g5: MATCH. Leader address built as in the original register flow: the integer offset team*20400+parent*80 is assigned to the leader pointer first, then the group_info base is added to the same variable (one local reused; no dead code, no semantic change). Found independently in wave 3 (c1) and wave 5. | wave5/g5b: natural forms tried (int/unsigned offset local + char* base, single expression, (char*)base+off, q+=off, inline UnitAt/GetLeader, &side[t][p], side[t]+p, IsLost469(leader) arg): all 2 (regalloc: off sum gets a0 instead of the leader register a1) or worse (12-25). | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): local-alloc: natural forms make the offset sum a block-local that dies into global leader, so it ties to t*20400 (a0); original needs the sum to be leader itself or a global pseudo. | wave091/E: replaced retained rejected pointer-offset form with int offset plus char-base addition; natural source remains score 2, including divnop + swap."
 }

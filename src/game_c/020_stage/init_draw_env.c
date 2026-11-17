@@ -2,10 +2,12 @@
 
 void *init_draw_env(void *pk, StageMatrix matrix, void *light, unsigned int flags)
 {
-    int lights = ((flags & 0x10) >> 4) + 1;
+    int lights = (flags & 0x10) >> 4;
     int type = (flags & 0xf80) >> 7;
-    int mode = 0;
+    int mode;
     void *env;
+    lights++;
+    mode = 0;
 
     if (flags & 0x2000) {
         mode = 2;

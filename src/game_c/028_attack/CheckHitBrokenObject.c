@@ -11,5 +11,60 @@ typedef struct Cobj{unsigned char p[0x20];float pos[4];unsigned char p1[16];floa
 typedef struct Bobj{struct Bobj*next;Cobj*owner;unsigned char p[2],state,p1,x,z;}Bobj;
 extern Player gPlayerData;extern Bobj*pBobjHead;extern signed char gHitPartID[];extern Chara gCharaParam[];
 extern int abs(int);extern int check_hit_part(Part*,Hit*,float*,float);extern void SetBobjBroken(Bobj*);
-static __inline__ void collect_hits(Attack*a,Unit*u,Hit**hits,int*parts){int i;for(i=0;i<2;i++){int kind=(a->mask>>(i*4))&15;if(kind==1){parts[i]=u->weapon[i].part;hits[i]=u->weapon[i].hit;}else if(kind){hits[i]=&gCharaParam[u->info->id].hit[kind-1];parts[i]=gHitPartID[kind-1]+i;}else hits[i]=0;}}
-void CheckHitBrokenObject(void){Hit copy;Hit*hits[2];int parts[2],i,x,z;Unit*u;Attack*a;Bobj*b,*head;float scale=1.0f,height;z=gPlayerData.z;u=gPlayerData.unit;x=gPlayerData.x;a=u->motion->attack;if(a->flags&0x1000)scale=2.0f;head=pBobjHead;collect_hits(a,u,hits,parts);for(b=head;b;b=b->next){Cobj*c;int dx,dz;if(b->state!=1)continue;dx=abs(x-b->x);c=b->owner;if(dx>=2)continue;dz=abs(z-b->z);if(dz>=2)continue;height=c->max[1]-c->min[1];for(i=0;i<2;i++){if(hits[i]){copy=*hits[i];copy.v[3]*=scale;if(check_hit_part(&u->parts[parts[i]],&copy,c->pos,height)){SetBobjBroken(b);break;}}}}}
+void CheckHitBrokenObject(void)
+{
+    Hit copy;
+    Hit *hits[2];
+    int parts[2], i, x, z;
+    Unit *u;
+    Attack *a;
+    Bobj *b, *head;
+    float scale = 1.0f, height;
+
+    x = gPlayerData.x;
+    u = gPlayerData.unit;
+    z = gPlayerData.z;
+    a = u->motion->attack;
+    if (a->flags & 0x1000)
+        scale = 2.0f;
+    head = pBobjHead;
+    {
+        Attack *attack = a;
+        for (i = 0; i < 2; i++) {
+            int kind = (attack->mask >> (i * 4)) & 15;
+            if (kind == 1) {
+                parts[i] = (u->weapon + i)->part;
+                hits[i] = (u->weapon + i)->hit;
+            } else if (kind) {
+                hits[i] = &gCharaParam[u->info->id].hit[kind - 1];
+                parts[i] = gHitPartID[kind - 1] + i;
+            } else {
+                hits[i] = 0;
+            }
+        }
+    }
+    for (b = head; b; b = b->next) {
+        Cobj *c;
+        int dx, dz;
+        if (b->state != 1)
+            continue;
+        dx = abs(x - b->x);
+        c = b->owner;
+        if (dx >= 2)
+            continue;
+        dz = abs(z - b->z);
+        if (dz >= 2)
+            continue;
+        height = c->max[1] - c->min[1];
+        for (i = 0; i < 2; i++) {
+            if (hits[i]) {
+                copy = *hits[i];
+                copy.v[3] *= scale;
+                if (check_hit_part(&u->parts[parts[i]], &copy, c->pos, height)) {
+                    SetBobjBroken(b);
+                    break;
+                }
+            }
+        }
+    }
+}

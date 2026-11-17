@@ -3,7 +3,8 @@
 
 void draw_model2(void *packet, StageFreeObjects *objects, int index, StageMatrix world, float alpha)
 {
-    StageRefList *list = objects->list[index];
+    StageRefList **slot = &objects->list[index];
+    StageRefList *list = *slot;
     float *env = sceVif1PkReserve(packet, 76);
     StageRefEntry *entry;
     int i, j, n, count;
