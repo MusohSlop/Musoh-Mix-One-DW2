@@ -39,8 +39,8 @@ LineRecord *SetLineHeader(LineRecord *data, LineHeader *header, int index, int *
         ref->count = count;
     ref->start = index;
     if (ref->first != -1) {
+        kind = 3;
         if (ref->last != -1) {
-            kind = 3;
             ref->kind = kind;
         } else {
             kind = 2;
