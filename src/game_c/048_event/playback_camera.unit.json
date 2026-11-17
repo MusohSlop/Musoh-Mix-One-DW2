@@ -1,22 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111-01-swap"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/048_event/playback_camera.bindings.json",
- "functions": [
-  "0x284050"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 9,
- "blocker": "regalloc: manager s4 / keys s5 swapped",
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 142->96; wave6/big2c: rodata/lit4 bindings, length via unsigned temp, manager call before data+=4, index=0 in else 96->41; start=*(values+index-stride) 41->34; wave6/big2e: key scan as for(index=0;values[index]<=frame;index+=stride) and end=length first in the stride-1 arm 34->9; wave6/big2f tried: keys*stride order, unsigned char keys (9); permuter ~4 min -j1 (no gain, base 35)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/048_event/playback_camera.bindings.json",
+  "functions": [
+    "0x284050"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 142->96; wave6/big2c: rodata/lit4 bindings, length via unsigned temp, manager call before data+=4, index=0 in else 96->41; start=*(values+index-stride) 41->34; wave6/big2e: key scan as for(index=0;values[index]<=frame;index+=stride) and end=length first in the stride-1 arm 34->9; wave6/big2f tried: keys*stride order, unsigned char keys (9); permuter ~4 min -j1 (no gain, base 35) | wave091/F: whole 712B MATCH plus 32B owned rodata/eight relocations and 20B lit4. Explicit nested manager-null/wide branches preserve both native wide-FOV cases until late tail merging. Global allocation manager 5refs/133life vs keys4/106 becomes 5/141 vs4/114, reversing their priority and restoring manager s4/keys s5. Two fresh checks including baseline; no header edits."
 }
