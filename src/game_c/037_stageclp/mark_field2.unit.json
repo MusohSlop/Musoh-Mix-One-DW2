@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 5,
- "note": "wave6/big7 draft: only f0/f1 swap in the prologue (z+500 vs the 1.0 constant) plus the resulting store order 24/28; statement orders tried"
+ "note": "wave6/big7 draft: only f0/f1 swap in the prologue (z+500 vs the 1.0 constant) plus the resulting store order 24/28; statement orders tried Nov17 A authorized RTL phase: reused root baseline dumps, two fresh native checks. Pointer-walk x/z/w initializer67 rejected (extra early vector address); scalar homogeneous-coordinate setter5 unchanged. Both keep sum ahead of the second1.0 store in sched1; local allocator gives short-lived sum f0 ahead of longer-lived constant. Restored baseline; no new supported lifetime lever, parked. Header/tools unchanged."
 }

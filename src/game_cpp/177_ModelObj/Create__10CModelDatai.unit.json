@@ -20,6 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 7,
- "blocker": "Seven attempts: only final skeleton-loop header/qwc/count/comparison registers differ (v0/v1/a0 allocation). Getter, pointer-step spelling, qwc signedness and captured do-loop bound do not change score.",
+ "blocker": "Seven initial source checks plus authorized RTL phase (baseline diagnostic and one native check): final skeleton-loop header/qwc/count/comparison allocation remains 7. Local allocation combines qwc+shift and count+compare; both outrank the single header load. A header snapshot refreshed each step makes the header global but leaves those local quantities first, regressing to22; restored baseline. Trace void prototype is supported by its implementation and exact callers. No further grounded lifetime change identified.",
  "note": "wave091 A: native skeleton construction, node/file layouts, primitive pointer/texture relocation and diagnostics recovered.415 ->7,744/744bytes. Move i++ into Object ID trace call keeps node index unreduced, closing initial loop-shape gap. Whole checker valid MISMATCH; all294 owned diagnostic bytes MATCH. Both exact177 header dependents remain MATCH."
 }
