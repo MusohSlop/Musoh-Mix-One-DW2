@@ -17,5 +17,6 @@
   "tier": "exact",
   "state": "nonmatching",
   "score": 12,
-  "note": "two extras in original: andi 0xff re-extension of u->type after the cavalry() merge, and a nop before the battle_percentage sum loop head; source from legacy sweep (sw .1) | wave091/E: eight bounded cavalry helper/type-local/narrowing variants remain 12-56; missing andi likely also accounts for missing loop alignment nop."
+  "note": "two extras in original: andi 0xff re-extension of u->type after the cavalry() merge, and a nop before the battle_percentage sum loop head; source from legacy sweep (sw .1) | wave091/E: eight bounded cavalry helper/type-local/narrowing variants remain 12-56; missing andi likely also accounts for missing loop alignment nop.",
+  "checkpoint173": "The 0x250-byte unit model now distinguishes follower index +0x14, action +0x17, motion flags +0x74, and control state +0x1e4. The matching cavalry caller and archer attack support those offsets. The whole relocated output is identical to the previous score-12 build. Paired action results and countdown probability scans regressed. The original action re-extension and loop padding remain."
 }
