@@ -28,7 +28,7 @@ extern void *memalign(unsigned,unsigned);
 extern void FlushCache(int),g_init_font_moji(Font*),setup_View(void),SetView(void),make_stage_clip_matrix(void);
 extern void g_init_briefing_stage(Matrix*,Vector*,Vector*,Matrix*,Matrix*,int),g_init_briefing_camera(Vector*,Vector*),g_rot_briefing_stage(Vector*,Vector*),g_init_MatRotPos(Matrix*,Vector*,Vector*);
 extern void g_set_smallmap_kyoten(Matrix*,Vector*,Vector*,int*,int*,int*,void*,Matrix*);
-extern void g_set_DefMenuEnv(void*),g_make_mode_moji_vifgt(void*),g_make_moji_vifgt(void*,int,int,int,void*,int,int),g_set_vifcode4(void*,unsigned);
+extern void g_set_DefMenuEnv(void*),g_make_mode_moji_vifgt(void*),g_make_moji_vifgt(u64*,int,int,int,const char*,int,u64),g_set_vifcode4(void*,unsigned);
 extern void g_init_briefing_stagename_back(void*),init_gour(Gour*,int),g_ivector_SetInitData(int*,const short*,int),g_ivector_ADD_gScreen(int*),g_ivector_SLL_4(int*),g_set_GourXYZ(Gour*,int*,unsigned);
 extern void g_init_SpriTex(Sprite*,int),g_set_SprtXYZ(Sprite*,int*,unsigned),g_set_SprtUV(Sprite*,int*),g_init_briefing_back(void*),g_set_briefing_stagename(Font*),g_IntMinMaxClip(int*,int,int),get_replaydata(int),set_leader_name(int);
 extern int g_set_font_moji3(Font*,const char*,const short*,int);
@@ -71,7 +71,7 @@ void stgclear0_init(void){
   Sprite *sprite;
   g_set_DefMenuEnv(cl0buf->env[i]);
   g_make_mode_moji_vifgt(cl0buf->mode[i]);
-  g_make_moji_vifgt(cl0buf->moji[i],1,505,48,stgclear_unit+8,6,81);
+  g_make_moji_vifgt((u64 *)cl0buf->moji[i],1,505,48,stgclear_unit+8,6,81);
   packet=&cl0buf->packet[i];
   g_set_vifcode4(packet,sizeof(Packet));
   packet->gour_tag[0]=GR_TAG[0]+6;packet->gour_tag[1]=GR_TAG[1];
