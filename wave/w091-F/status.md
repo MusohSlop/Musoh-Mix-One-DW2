@@ -1,1 +1,3 @@
 SMES_DrawStage: MATCH, 176 bytes; branch-local doubled alpha closes scheduling tie.
+Bri_draw: nonmatching 12 -> 4; separate final packet-loop counter; remaining address-expression allocation.
+Parked after 8 iterations each: init_situation (5), playback_camera (9), Mc2ExtGameLoadRead (12), get_jh_id (11).
