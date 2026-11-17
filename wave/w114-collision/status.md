@@ -15,3 +15,5 @@ Draw_event_flag improves 86 to 32 using the complete environment setup helper an
 Draw_model2 retains score 20 at 292/292 bytes. The original reuses the table slot address register for the loaded list. The exact environment helper with constant flags scores 29, a native slot selector 24 and the combination 43.
 
 CollisionDetectCobj retains score 9 at 476/476 bytes. Explicit memory operands on the first, second or both aligned copies score 28, 32 and 53. The same three copy variants in CollisionDetectCobjUnit leave score 27 at 648/652 bytes and preserve the 4-byte literal match. Both copy audits used a scratch header.
+
+Set_vu1_part_data retains score 144 at 1212/1228 bytes. The exact send_myself_vu1 packet transfer confirms the enclosing particle block stride. Native PVertex indexing, a typed cursor and a late scoped index score 226, 231 and 238. Each check preserves the 16-byte literal match. The original set_vu1_part_obj masks both incoming halfwords and uses an unsigned kind bound, confirming the current parameter widths without another compile.
