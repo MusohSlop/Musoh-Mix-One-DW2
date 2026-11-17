@@ -78,3 +78,17 @@ python3 tools/mips-binutils/run.py objdump -d -z --start-address=0x230268 --stop
 ```
 
 Stopped after ruling out the two hypotheses; existing compiler pins preserved.
+
+## Queued UpdateCobj permutation
+
+Prepared only `040 UpdateCobj` (0x254840), canonical main `06a94e38`; no prior
+same-draft automated search found after reviewing A/C/B histories. Existing C
+normal-helper24, edge-aggregate17 and B scoped-pointer17 rejections were reviewed.
+Canonical baseline and protected parser/generator roundtrip both freshly score4,
+568/568B, six grounded relocations, whole checker valid MISMATCH, no owned-data
+ranges reported. Existing exporter verifies the target object's original bits.
+Private queue `scratch/perm_UpdateCobj4` protects the complete primitive/header
+prefix with existing PERM_IGNORE/PERM_PRETEND; roundtrip retains that prefix.
+All37 pass weights are explicit: only statement and declaration ordering enabled;
+volatile/temp generation, type/ABI/literal/padding/fake-expression changes disabled.
+No search launched; awaiting root's CPU release behind B/D.
