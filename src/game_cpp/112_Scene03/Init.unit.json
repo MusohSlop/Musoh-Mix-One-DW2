@@ -19,8 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 101,
- "blocker": "bones chain temps v1/a0/v0 vs ours a0/v0/v1; frames[] pointer/deref scheduling and CVector constant registers (f0/f1 swapped)",
+ "score": 18,
+ "blocker": "Sun-vector stack stores run too early, and the final frame store occupies the CreateSun delay slot instead of the zero x-coordinate store.",
  "rtl_phase_resume": {
   "checks": 3,
   "scores": [
@@ -31,5 +31,6 @@
   "rejected": "Snapshot all four motion descriptors before frame stores101; native model/bone-count getters101. Both canonicalize unchanged.",
   "remaining": "Descriptor-chain allocation and frame-load/constant scheduling; no evidence supports changing memory qualifiers or field widths."
  },
- "wave091_d": "Native CScene03::Init(const _SOpeningInfo&) declaration recovered locally; CVector 16-byte alignment agrees with exact CreateSun -> sceVu0CopyVector lq consumer and Update sibling. Code-neutral101,804/804B; whole owned data MATCH. Four invocations including one missing-runtime launch failure before compiler, then baseline/native member/alignment. Prior motion snapshots/getters already canonicalized unchanged; no additional scheduling or qualifier probes."
+ "wave091_d": "Native CScene03::Init(const _SOpeningInfo&) declaration recovered locally; CVector 16-byte alignment agrees with exact CreateSun -> sceVu0CopyVector lq consumer and Update sibling. Code-neutral101,804/804B; whole owned data MATCH. Four invocations including one missing-runtime launch failure before compiler, then baseline/native member/alignment. Prior motion snapshots/getters already canonicalized unchanged; no additional scheduling or qualifier probes.",
+ "wave117": "Use the exact Scene07 motion descriptor's unsigned header-address view and the exact Scene05 pattern of scoping the two weapon attachments separately. The original attachment and frame-load registers are recovered. Whole MISMATCH804/804 B with 35 code relocations and both owned data ranges MATCH."
 }

@@ -1,8 +1,11 @@
 struct ModelHeader251{char pad0[16];int bones;};
 struct MotionHeader251{char pad0[28];int frames;};
 struct ModelData251{ModelHeader251*data;};
-struct MotionData251{MotionHeader251*data;};
-struct Motion251{MotionData251*data;int first,end,current;void Assign(MotionData251*m){data=m;if(m){int last=m->data->frames-1;current=0;first=0;end=last;}}};
+struct MotionData251 {
+ unsigned int data;
+ MotionHeader251 *Header() const { return reinterpret_cast<MotionHeader251 *>(data); }
+};
+struct Motion251{MotionData251*data;int first,end,current;void Assign(MotionData251*m){data=m;if(m){int last=m->Header()->frames-1;current=0;first=0;end=last;}}};
 struct Actor251;
 struct BaseObj251{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}};
 struct Actor251:BaseObj251{char pad2[128];Actor251*parent;int bone;Motion251 motion;char pad3[28];ModelData251*model;int pad4;bool active;char pad5[32];void Attach(Actor251*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData251*p){model=p;}void Show(bool b){active=b;visible=b;}void Enable(bool b){SetActive(b);draw=b;}};
@@ -43,16 +46,32 @@ void CScene03::Init(const _SOpeningInfo&opening){
  s->actors[0]->Visible(true);s->actors[0]->Enable(true);s->actors[0]->ResetCloth();
  s->actors[1]->Visible(false);s->actors[1]->Enable(false);s->actors[1]->ResetCloth();
  SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],_13CSceneManager$m_motionArray[35]);
- Human251*a=s->actors[0];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[36];
- int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].Show(false);
- SetMotion__13CBaseModelObjP11CMotionData(s->actors[1],_13CSceneManager$m_motionArray[38]);
- a=s->actors[1];model=_13CSceneManager$m_modelArray[45];motion=_13CSceneManager$m_motionArray[39];bone=25;small=a->model->data->bones<33;if(small)bone=18;
- Attach251(a,model,motion,bone);a->weapon[1].Show(false);
+ {
+  Human251 *a = s->actors[0];
+  ModelData251 *model = _13CSceneManager$m_modelArray[43];
+  MotionData251 *motion = _13CSceneManager$m_motionArray[36];
+  int bone = 25;
+  bool small = a->model->data->bones < 33;
+  if (small) bone = 18;
+  Attach251(a, model, motion, bone);
+  a->weapon[1].Show(false);
+ }
+ SetMotion__13CBaseModelObjP11CMotionData(s->actors[1], _13CSceneManager$m_motionArray[38]);
+ {
+  Human251 *a = s->actors[1];
+  ModelData251 *model = _13CSceneManager$m_modelArray[45];
+  MotionData251 *motion = _13CSceneManager$m_motionArray[39];
+  int bone = 25;
+  bool small = a->model->data->bones < 33;
+  if (small) bone = 18;
+  Attach251(a, model, motion, bone);
+  a->weapon[1].Show(false);
+ }
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(2,_10CBaseScene$m_clothArray);
- s->frames[0]=_13CSceneManager$m_motionArray[37]->data->frames;
- s->frames[1]=_13CSceneManager$m_motionArray[40]->data->frames;
- s->frames[2]=_13CSceneManager$m_motionArray[41]->data->frames;
- s->frames[3]=_13CSceneManager$m_motionArray[45]->data->frames;
+ s->frames[0]=_13CSceneManager$m_motionArray[37]->Header()->frames;
+ s->frames[1]=_13CSceneManager$m_motionArray[40]->Header()->frames;
+ s->frames[2]=_13CSceneManager$m_motionArray[41]->Header()->frames;
+ s->frames[3]=_13CSceneManager$m_motionArray[45]->Header()->frames;
  CVector sun(0,-1900,2800,1);CreateSun__9CEffect3DPf(_10CBaseScene$m_pEffect3D,sun);
  SetObjectForLenzflare__9CEffect3DP13CBaseModelObjUc(_10CBaseScene$m_pEffect3D,s->actors[0],0);
  SetObjectForLenzflare__9CEffect3DP13CBaseModelObjUc(_10CBaseScene$m_pEffect3D,s->actors[1],0);
