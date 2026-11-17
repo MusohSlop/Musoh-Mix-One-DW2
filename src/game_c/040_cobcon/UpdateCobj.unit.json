@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 4,
- "note": "Declaring second before first gives the original s3/s4 assignment (the later-declared edge vector gets s4) but swaps their stack slots (original: the first-written edge at sp+64 in s4); also lw count/beq delay-slot order. Array/inner-block/declaration permutations tried. | wave5/g5: vsub order swaps / declaration splits 29-40."
+ "note": "Declaring second before first gives the original s3/s4 assignment (the later-declared edge vector gets s4) but swaps their stack slots (original: the first-written edge at sp+64 in s4); also lw count/beq delay-slot order. Array/inner-block/declaration permutations tried. | wave5/g5: vsub order swaps / declaration splits 29-40.",
+ "wave091_c": "Three fresh C source checks: baseline4, typed normal helper24, named edge aggregate17. RTL edge pointer pseudos each6refs/17life; GCSE creates second(sp64) r128 before first(sp80) r129, so tie allocates second=s3 then first=s4. Aggregate restores first atsp64 but then creates its pseudo first, yielding first=s3/second=s4. No source change; original4 retained."
 }

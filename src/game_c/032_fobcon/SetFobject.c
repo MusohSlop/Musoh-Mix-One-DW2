@@ -9,25 +9,27 @@ static __inline__ void *Allocate(int size)
 void *SetFobject(void *input)
 {
  int integral[4] __attribute__((aligned(16)));
- FVector maximum,minimum;
+ float maximum[4] __attribute__((aligned(16)));
+ float minimum[4] __attribute__((aligned(16)));
  int *words=input;
  int column=*words++,row=*words++,id=*words++;
- int vertex_count=*words;
+ int count=*words;
  VertexHeader *vertex_header=NewVertexHeader(column,row,id);
  FVector *vertex;
  float *coordinates=(float *)(words+1);
  FobjHeader *object;
  unsigned char *cursor;
- int block_count,block_index;
- minimum.f[0]=80000.0f;minimum.f[1]=80000.0f;
- minimum.f[2]=80000.0f;minimum.f[3]=1.0f;
- maximum.f[0]=-80000.0f;maximum.f[1]=-80000.0f;
- maximum.f[2]=-80000.0f;maximum.f[3]=1.0f;
- vertex=Allocate(vertex_count*sizeof(FVector));
- vertex_header->count=vertex_count;
+ int block_index;
+ int vertex_size=count*sizeof(FVector);
+ minimum[0]=80000.0f;minimum[1]=80000.0f;
+ minimum[2]=80000.0f;minimum[3]=1.0f;
+ maximum[0]=-80000.0f;maximum[1]=-80000.0f;
+ maximum[2]=-80000.0f;maximum[3]=1.0f;
+ vertex=Allocate(vertex_size);
  vertex_header->vertices=vertex;
- if(vertex_count>0){
- int remaining=vertex_count;
+ vertex_header->count=count;
+ if(count>0){
+ block_index=count;
  do {
   vertex->f[0]=coordinates[0];
   vertex->f[1]=coordinates[1];
@@ -36,18 +38,18 @@ void *SetFobject(void *input)
   coordinates+=3;
   sceVu0FTOI0Vector(integral,vertex->f);
   sceVu0ITOF0Vector(vertex->f,integral);
-  SetMinMax(vertex->f,minimum.f,maximum.f);
+  SetMinMax(vertex->f,minimum,maximum);
   ++vertex;
-  --remaining;
- }while(remaining);
+  --block_index;
+ }while(block_index);
  }
  words=(int *)coordinates;
- block_count=*words++;
+ count=*words++;
  object=NewFobjHeader(column,row,id);
- object->block_count=block_count;
+ object->block_count=count;
  object->flags=0;
  cursor=(unsigned char *)words;
- for(block_index=0;block_index<block_count;block_index++){
+ for(block_index=0;block_index<count;block_index++){
   PolyBlock *block=NewPolyBlock(object->blocks);
   Polygon *polygon;
   int polygon_index;
