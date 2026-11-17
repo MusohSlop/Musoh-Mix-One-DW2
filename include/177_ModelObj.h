@@ -64,6 +64,11 @@ public:
     int useFog;                         /* 0x28 */
     char pad2c[4];
 
+    struct SVertex {
+        float position[4], normal[4], uv[2];
+        unsigned char color[4];
+    };
+    void ModifyVertex(bool read, int primitive, int vertex, SVertex &value);
     void SetUseFog(bool b);
     int GetNodeCount() { return header->node_count; }
     int GetPrimCount() const { return header->prim_count; }
