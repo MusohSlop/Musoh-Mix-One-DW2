@@ -16,5 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 27
+ "score": 27,
+ "note": "The original vertex loop at 0x2481a8 reads three floats, advances the file cursor by 12, and advances the aligned runtime vertex by 16. A typed file vertex preserves every relocated instruction at score 27. The checker reports MISMATCH at 628/628 bytes with 12 resolved relocations and 8 matching literal bytes. Allocator and bounds-register differences remain."
 }

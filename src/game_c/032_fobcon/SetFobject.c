@@ -1,6 +1,10 @@
 #include "ee_macros.h"
 #include "032_fobcon.h"
 
+typedef struct FieldVertexImage {
+    float x, y, z;
+} FieldVertexImage;
+
 static __inline__ void *Allocate(int size)
 {
  pFobjHeap+=size;
@@ -16,7 +20,7 @@ void *SetFobject(void *input)
  int count=*words;
  VertexHeader *vertex_header=NewVertexHeader(column,row,id);
  FVector *vertex;
- float *coordinates=(float *)(words+1);
+ const FieldVertexImage *coordinates = (const FieldVertexImage *)(words + 1);
  FobjHeader *object;
  unsigned char *cursor;
  int block_index;
@@ -31,11 +35,11 @@ void *SetFobject(void *input)
  if(count>0){
  block_index=count;
  do {
-  vertex->f[0]=coordinates[0];
-  vertex->f[1]=coordinates[1];
-  vertex->f[2]=coordinates[2];
+  vertex->f[0] = coordinates->x;
+  vertex->f[1] = coordinates->y;
+  vertex->f[2] = coordinates->z;
   vertex->f[3]=1.0f;
-  coordinates+=3;
+  coordinates++;
   sceVu0FTOI0Vector(integral,vertex->f);
   sceVu0ITOF0Vector(vertex->f,integral);
   SetMinMax(vertex->f,minimum,maximum);
