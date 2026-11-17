@@ -3,13 +3,12 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -20,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 297,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 3,
+ "blocker": "Only three register differences: first matrix base load takesa0 rather thana2, and both node offset additions reverse commutative operands. Same local-allocation issue as Horse/Human Update. Six attempts; native matrix wrapper emitted unavailable helper calls and was reverted.",
+ "note": "wave091 A: recovered native class hierarchy/virtual dispatch, missing48-byte orientation copy, scaling, bone composition and frame advance. 297 ->3,612/612bytes, valid whole MISMATCH. Captured parentIndex before parent matrix lookup. Uses pinned divnop for original float division latency. Shared177 SetBaseFrame stays whole MATCH; LightModel InitEnvelope stays105."
 }

@@ -72,14 +72,48 @@ public:
 
 struct SMatrixSet { CMatrix local, related, world; };   /* 0xc0 bytes per node */
 
-class CBaseModelObj {
+class CMotionData {
 public:
-    char pad0[0x108];
+    struct SFrameHeader;
+    struct SHeader { char pad0[32]; SFrameHeader *frames[1]; } *header;
+};
+
+class CBaseObj {
+public:
+    CMatrix root;
+    float position[4];
+    float scale;
+    short texture;
+    unsigned char visible, active, flags;
+    char padding[3];
+    virtual ~CBaseObj();
+    virtual void Update();
+    virtual void Render3();
+    virtual void Render4();
+    virtual void Virtual5();
+    virtual void Virtual6();
+};
+
+class CBaseModelObj : public CBaseObj {
+public:
+    struct SMotionInfo {
+        CMotionData *data;
+        int first, last, current;
+    };
+    CMatrix currentWorld[2];           /* 0x060 */
+    CBaseModelObj *parent;             /* 0x0e0 */
+    int parentIndex;                   /* 0x0e4 */
+    SMotionInfo motion, previousMotion;/* 0x0e8,0x0f8 */
     SMatrixSet *matrices[2];            /* 0x108 */
     void *base;                         /* 0x110 */
     CModelData *model;                  /* 0x114 */
     int current;                        /* 0x118 */
     int activeFlag;                     /* 0x11c */
+    virtual void Update();
+    virtual void Virtual7();
+    virtual void SetBaseFrame();
+    virtual void SetCurrentFrame(CMotionData::SFrameHeader *);
+    void SetPrevMatrix();
     CModelData *GetModel() { return model; }
 };
 
