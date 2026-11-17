@@ -112,14 +112,12 @@ void TITLE_Init(int mode, int flag)
         st->spr.alpha = alpha;
         ld = &TitleLoadPkt[i];
         GSPRM_InitVif1Code(ld, 143);
-        spr = ld->spr;
-        chara = TitleLoadCharaData;
-        for (j = 0; j < 11; j++, spr++) {
+        for (j = 0; j < 11; j++) {
+            spr = &ld->spr[j];
             tex.x = 344 + j * 24;
             tex.y = 384;
-            tex.u = (*chara % 8) * 32;
-            tex.v = (*chara / 8) * 32;
-            chara++;
+            tex.u = (TitleLoadCharaData[j] % 8) * 32;
+            tex.v = (TitleLoadCharaData[j] / 8) * 32;
             GSPRM_InitSprtPacket(spr, tex0, &tex, 0x8000);
             spr->x1 = (gScreenX + (unsigned short)tex.x + 24) << 4;
             spr->y1 = (gScreenY + (tex.y + 24) / gResV_div) << 4;
