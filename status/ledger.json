@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T12:28:05+00:00",
+ "generated_utc": "2026-11-17T12:50:25+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -569,7 +569,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/004_view/ChaseOfView.c",
-   "score": 527
+   "score": 226
   },
   {
    "address": "0x206b70",
@@ -1731,7 +1731,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/010_motion/set_interpolate_motion.c",
-   "score": 974
+   "score": 88
   },
   {
    "address": "0x212838",
@@ -3526,7 +3526,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/017_minimap/set_minimap_group_unit.c",
-   "score": 952
+   "score": 515
   },
   {
    "address": "0x223428",
@@ -5563,7 +5563,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/029_effect/draw_sheet.c",
-   "score": 549
+   "score": 28
   },
   {
    "address": "0x23fc08",
@@ -5571,9 +5571,8 @@
    "size": 1248,
    "tu": "029_effect.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/029_effect/draw_sheet_light.c",
-   "score": 620
+   "state": "exact",
+   "unit": "main:src/game_c/029_effect/draw_sheet_light.c"
   },
   {
    "address": "0x2400e8",
@@ -5583,7 +5582,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/029_effect/draw_sheet2D.c",
-   "score": 215
+   "score": 40
   },
   {
    "address": "0x2404f8",
@@ -5890,7 +5889,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/029_effect/setup_set_REG.c",
-   "score": 187
+   "score": 4
   },
   {
    "address": "0x243f60",
@@ -10143,7 +10142,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_koroukan_allies.c",
-   "score": 176
+   "score": 170
   },
   {
    "address": "0x268f88",
@@ -10162,7 +10161,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_kanto_allies.c",
-   "score": 306
+   "score": 155
   },
   {
    "address": "0x26aa00",
@@ -10172,7 +10171,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_kanto_enemy.c",
-   "score": 188
+   "score": 129
   },
   {
    "address": "0x26bba8",
@@ -10220,7 +10219,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_gappi_go.c",
-   "score": 488
+   "score": 71
   },
   {
    "address": "0x270fa0",
@@ -10259,7 +10258,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_gojougen_shoku.c",
-   "score": 619
+   "score": 527
   },
   {
    "address": "0x275200",
@@ -10560,7 +10559,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OCommandMsgOnOff.c",
-   "score": 1014
+   "score": 179
   },
   {
    "address": "0x27a440",
@@ -11266,7 +11265,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/048_event/_SetEvScheduler.c",
-   "score": 3909
+   "score": 1351
   },
   {
    "address": "0x285758",
@@ -13550,7 +13549,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventCatapultExec.c",
-   "score": 175
+   "score": 65
   },
   {
    "address": "0x29c8d0",
@@ -13605,9 +13604,8 @@
    "size": 1336,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/g_ClearEventData.c",
-   "score": 234
+   "state": "exact-macro",
+   "unit": "main:src/game_c/059_evefunc/g_ClearEventData.c"
   },
   {
    "address": "0x29d8d0",
@@ -13645,7 +13643,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/g_EventShowShip.c",
-   "score": 259
+   "score": 10
   },
   {
    "address": "0x29dfc0",
@@ -13682,7 +13680,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/g_SetEventSpecial.c",
-   "score": 120
+   "score": 4
   },
   {
    "address": "0x29e900",
@@ -14333,7 +14331,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_set.c",
-   "score": 1982
+   "score": 1638
   },
   {
    "address": "0x2a7a20",
@@ -15006,7 +15004,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/061_eveffect/DrawFireTorch.c",
-   "score": 11
+   "score": 4
   },
   {
    "address": "0x2aeb18",
@@ -16596,7 +16594,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/073_itemmess/IMES_DrawInfo.c",
-   "score": 523
+   "score": 407
   },
   {
    "address": "0x2c1d20",
@@ -22899,7 +22897,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/AddTextureFromDIB.cpp",
-   "score": 813
+   "score": 777
   },
   {
    "address": "0x2f99e0",
