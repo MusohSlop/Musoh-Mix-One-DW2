@@ -72,8 +72,9 @@ void ending_arg_init(void)
     if (ecp->kingdom == 2) {
         ecp->flag[5] = gstatus.flag[1] ? 3 : 0;
         if (ecp->character != 2) {
+            int successor = ecp->flag[5] + 1;
             if (ecp->character == 14)
-                ecp->flag[5]++;
+                ecp->flag[5] = successor;
         } else {
             ecp->flag[5] += 2;
         }
