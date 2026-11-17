@@ -1,1 +1,34 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721-divnop", "--assembler-version", "2.9-ee-991111a", "--language", "c++", "--flag=-fno-exceptions"], "check": ["--relocate"], "bindings": "src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo.bindings.json", "functions": ["0x2d4570"], "tier": "exact", "state": "nonmatching", "score": 332, "blocker": "pot loop keeps &p->pos in a separate register; InitClothActivity arg hoist; remaining store/delay-slot order"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo.bindings.json",
+ "functions": [
+  "0x2d4570"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 110,
+ "blocker": "2520/2524 B: dual-weapon model/motion register allocation and pot-loop induction/matrix-base scheduling",
+ "note": "wave091-C: native scene and matrix member declarations; counted cloth reset, two-model attachment snapshots, matched hide helpers, pot-position local and corrected CScene02 trace string. .lit4/.rodata MATCH. Eight attempts capped.",
+ "rtl_phase_resume": {
+  "checks": 2,
+  "scores": [
+   110,
+   110
+  ],
+  "rejected": "Paired model/motion argument ordering in native AttachPair helper is neutral110; retained baseline.",
+  "remaining": "Dual-model operand scheduling/register choices and pot-loop matrix-address/induction lifetime; prior reset/attachment/hide forms not repeated."
+ }
+}
