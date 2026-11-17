@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721-divnop",
+  "2.9-ee-991111-01",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 549,
- "note": "wave6/big7b: 2.9-ee-990721-divnop with native /."
+ "score": 28,
+ "blocker": "Eight wave091 builds: native projection/vertex helpers549->361; pointer declarations/UV view340; no-rerun340; early991111-01 probe404; exact legacy SheetInfo ST[4][2] overlay131; explicit dither/texture switch cases and native register overlay30; no-GCSE407 rejected; final991111-01 profile28 retained. All geometry/loop bytes match; remaining packet-tail size3 rematerialization versus original hoisted s0 and one shared TestReg lui (1860B versus1864B)."
 }
