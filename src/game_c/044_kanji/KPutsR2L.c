@@ -1,13 +1,15 @@
 #include "044_kanji.h"
 
+static __inline__ int SetSeat(int seat,int y,int height){return KPutsSeatSub(seat,0,(y*gResV_div-16)/gResV_div,640,(height+32)/gResV_div,16);}
 int KPutsR2L(char *str, unsigned int arg)
 {
-    unsigned int seat = arg >> 16;
-    unsigned int id = arg & 0xffff;
-    int main, sub;
+    unsigned int id = arg, seat;
+    int main;
     int found = 0;
     unsigned int i;
 
+    seat = id >> 16;
+    id &= 0xffff;
     kc.cursor_x = 0;
     kc.cursor_y = 0;
     kc.offset_x = 0;
@@ -15,8 +17,7 @@ int KPutsR2L(char *str, unsigned int arg)
     kc.y = kc.y * gResV_div / gResV_div;
     KWindowCentering(str);
     main = KPutsMain(str, 12, 256);
-    sub = KPutsSeatSub(seat, 0, (kc.y * gResV_div - 16) / gResV_div, 640,
-                       ((kc.offset_y + 1) * (int)kc.moji_h + 32) / gResV_div, 16);
+    seat = SetSeat(seat,kc.y,(kc.offset_y+1)*(int)kc.moji_h);
     if (id < 256 && kc.entry[id].active) {
         found = 1;
         for (i = kc.entry[id].start; i <= kc.entry[id].end; i++)
@@ -30,5 +31,5 @@ int KPutsR2L(char *str, unsigned int arg)
             p->counter = 0;
         }
     }
-    return (sub << 16) | main;
+    return (seat << 16) | main;
 }

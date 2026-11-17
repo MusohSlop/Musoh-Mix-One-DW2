@@ -10,11 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/060_briefing/g_kPutNum.bindings.json",
  "functions": [
   "0x29ff48"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 292
+ "score": 262,
+ "note": "owned blank/minus strings placed in distinct data sections, explicit absolute-value selection and separate padding counter; saved-register/helper result lifetimes remain after 8 search iterations"
 }

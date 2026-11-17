@@ -28,6 +28,8 @@ extern void sceVif1PkRef(void *packet, void *addr, int size, int opt1, int opt2,
 
 #define SPR_FRAME (*(int *)0x70003ffc)
 
+struct BriFramePackets {char packets[2][10][144];};
+struct BriHeaderPackets {char pad[0x3cc0];char frame[2][256];};
 void Bri_draw(void)
 {
     int i, j;
@@ -67,9 +69,9 @@ void Bri_draw(void)
     }
     sceVif1PkRef(packet, (char *)brbuf + 0x20a0 + SPR_FRAME * 144, 9, 0, 0, 0);
     sceVif1PkRef(packet, (char *)brbuf + 0x3cc0 + SPR_FRAME * 256, 8, 0, 0, 0);
-    sceVif1PkRef(packet, (char *)brbuf + SPR_FRAME * 256 + 0x3d40, 8, 0, 0, 0);
+    sceVif1PkRef(packet, ((struct BriHeaderPackets*)brbuf)->frame[SPR_FRAME]+128, 8, 0, 0, 0);
     sceVif1PkRef(packet, (char *)brbuf + 0x21c0 + SPR_FRAME * 3344, 209, 0, 0, 0);
-    p = SPR_FRAME * 1440 + (char *)brbuf;
+    p = (char *)(SPR_FRAME * sizeof(((struct BriFramePackets*)0)->packets[0]) + (unsigned int)brbuf);
     for (j = 0; j < 10; j++, p += 144)
         sceVif1PkRef(packet, p, 9, 0, 0, 0);
 }

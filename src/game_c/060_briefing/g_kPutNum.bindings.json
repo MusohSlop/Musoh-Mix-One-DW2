@@ -1,0 +1,12 @@
+{
+ "sections": {
+  ".sdata.number_blank": {
+   "section": ".sdata",
+   "offset": 3112
+  },
+  ".sdata.number_minus": {
+   "section": ".sdata",
+   "offset": 3272
+  }
+ }
+}

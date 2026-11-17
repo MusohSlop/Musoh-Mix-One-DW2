@@ -2,8 +2,8 @@
 
 static __inline__ int SameName(const char *a, const char *b)
 {
-    unsigned int i = 0;
     int same = 1;
+    unsigned int i = 0;
     while (i < 32) {
         if (*b != *a) {
             same = 0;

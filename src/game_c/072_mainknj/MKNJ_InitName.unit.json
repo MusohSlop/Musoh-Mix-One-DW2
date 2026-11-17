@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 242,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered | (big3f) profile --assembler-version 2.10-ee-001003-1: 242"
+ "score": 47,
+ "blocker": "typed packet and texture-info arrays plus correct 64-bit TEX0 fields remove malformed m2c expressions; outer address and inner saved-register allocation remain after 8 search iterations"
 }

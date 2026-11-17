@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 585
+ "score": 31,
+ "note": "calculate all coordinates before storing vector; capture coordinate halfwords after init and advance packet pointer explicitly; schedule/register differences remain after 8 search iterations"
 }

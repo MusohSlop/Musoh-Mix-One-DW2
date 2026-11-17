@@ -11,18 +11,19 @@ extern struct MainData maindata;
 extern struct GroupInfo group_info[2][255];
 static inline struct GroupInfo *get_group(int side,int index){return (struct GroupInfo*)((char*)group_info+(side*sizeof(group_info[0])+index*sizeof(struct GroupInfo)));}
 void set_leader_index(int army,int time) {
- int count=0,i=0,j=0;int*out=cl0buf->indices[army];
- for(;i<cl0buf->counts[army];i++) {
+ int count=0,i=0,j=0;
+ for(;i<cl0buf->counts[army];) {
   struct ReplayRecord *record=&maindata.groups[army][cl0buf->leaders[army][i]];
-  *out=-1;
+  cl0buf->indices[army][i]=-1;
   if(army!=1) {
    if(!get_group(army,record->group_id)->unit->active && maindata.mode>=251)goto next;
    if(cl0buf->leaders[army][i]>=11)goto next;
   }
   if(record->frames/1800<=time && get_group(army,record->group_id)->unit->type!=4)
-   *out=count++;
+   cl0buf->indices[army][i]=count++;
  next:
-  out++;
+
+  i++;
   if(++j>=12)break;
  }
  cl0buf->counts[army]=j;

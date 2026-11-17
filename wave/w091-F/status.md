@@ -17,3 +17,24 @@ OptionOpEdExtKaoFade: nonmatching 165 -> 119; PRIM helper, direct color updates,
 Parked MKNJ_SetCharaName (184) and Ls5MakeRGB (341) after 8 iterations; latter retains unexplained fivefold RGB packing in original.
 OptionGcXYGet: nonmatching 335 -> 70; typed packet addressing and first/subgroup control flow.
 OCommandMsgSetPos: nonmatching 336 -> 137; Mcps2 sibling 325 -> 134; established volatile globals, typed lists, rectangle helper; duplicate companion definitions removed.
+MKNJ_ChgCharaName: nonmatching 240 -> 165; position expression grouping and direct tile reload; packing/division scheduling remains.
+Volatile declaration basis: screen globals follow preexisting include/003_system.h:33 and include/044_kanji.h:114-115 declarations; no new volatile objects.
+Parked OptionAnimeCommandMove (152) after 8 search iterations; helper and vertex-order variants did not improve the existing draft.
+Parked scenario_apear_army (19) after 8 search iterations; mask/group pointer expressions did not close register swaps.
+set_j_gun: MATCH, 444 bytes plus 10 owned .rodata bytes; inline army-name selection at the font call restores register lifetimes.
+OptionOpEdSelKaoPut: nonmatching 237 -> 2; typed layouts, UV getters, and bounded for-loop search. Remaining branch equality operands reversed at 0xb4/0xd8; row parked at 8-iteration limit.
+Parked OptionCsr1Put (186) after 8 search iterations; established volatile/global getter variants did not improve scheduling.
+KPutsClearL2L: nonmatching 268 -> 68; removes unbound legacy data aliases and byte/word access errors via established kc layouts, with natural handle decomposition.
+MKNJ_InitName: nonmatching 242 -> 47; correct packet/texture-info arrays, 64-bit signatures/constants, and shared TEX0 field packing remove malformed m2c arithmetic and invalid GP relocations.
+KanjiLoadUV: nonmatching 329 -> 32; recovered full-width binary-search bounds/table, 96-byte GS load-image command, and pre-flush glyph pointer; register allocation remains.
+set_leader_index: nonmatching 165 -> 10; direct index writes and index increment before cap check restore setup/loop allocation; tail scheduling remains.
+KPutsR2L: nonmatching 278 -> 51; 990721 profile, handle decomposition, seat result reuse and inline seat-dimension calculation; initial rescale/final animation stores remain.
+Next bounded pass authorized after checkpoint092: OptionOpEdSelKaoPut MATCH, 388 bytes; previously untried selected-first equality closes both branch differences on first new attempt.
+Next-pass Bri_draw: MATCH, 704 bytes; typed 256-byte frame view closes third packet address and unsigned frame-base arithmetic closes final addition order (4 attempts).
+Next pass: ExtFade remains 2 after 8 fresh hypotheses; set_leader_index remains 10 after 6 fresh counter/guard hypotheses, parked without more concrete leads.
+MKNJ_InitTex: nonmatching 434 -> 143; corrected arrays, 7-byte unit records, name pointer strides, and signed integer glyph cursor; invalid GP relocations removed.
+CalcMcSize: nonmatching 97 -> 93; equality-helper result initialization order restores loop-entry scheduling; outer-loop register pressure remains.
+g_init_briefing_stagename_back: nonmatching 585 -> 31; scalar coordinate calculation before vector stores restores parallel divisions; halfword coordinate capture and packet increment fix packet allocation/stores.
+OptionCsr23FreePut: nonmatching 640 -> 163; established volatile screen globals and ascending list activation; Y expression scheduling remains.
+OMakeMsgVifgt: nonmatching 510 -> 230; cached glyph-search limit/pointer, known volatile screen globals, 990721 profile.
+g_kPutNum: nonmatching 292 -> 262; owned blank/minus strings bound separately, explicit magnitude selection and padding counter; code still MISMATCH.
