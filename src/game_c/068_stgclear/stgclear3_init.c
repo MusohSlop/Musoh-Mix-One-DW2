@@ -1,29 +1,54 @@
 typedef unsigned long long u64;
+typedef float ModelVector[4] __attribute__((aligned(16)));
+typedef struct { int handles[50], used[50]; } FontSlots;
 typedef union { short v[6]; unsigned int words[3]; } Cl3Pos;
 struct Cl3Packet { char vif[16]; u64 tag[2]; char background[160]; };
 struct Clear3 {
     char modes[2][1440], env[2][144];
     struct Cl3Packet packets[2];
-    char backs[2][112], font[464], model0[16], model1[16], model2[16], model3[16], text[64];
+    char backs[2][112];
+    FontSlots font;
+    char font_tail[64];
+    ModelVector direction, position, camera, target;
+    char text[64];
     int rank[510 * 3];
     int order[10];
     int shown, count;
     char pad[8];
 };
-typedef struct { char pad[0x3e]; short kills; int value; char pad44[8]; unsigned char *data; } Cl3Group;
+typedef struct {
+    char pad[10];
+    unsigned char name;
+    char pad2[5];
+    unsigned char side;
+} Cl3GroupData;
+typedef struct {
+    char pad[0x3e];
+    short kills;
+    int score;
+    char pad44[8];
+    Cl3GroupData *data;
+} Cl3Group;
 
 extern struct Clear3 *cl3buf;
 extern Cl3Group group_info[2][255];
-extern int cl3_data_max[];
-extern Cl3Pos cl3_mj_xy[] __attribute__((aligned(8)));
-extern const char *cl3_moji[4], *cl3_data[3], *chara_name[];
+extern int cl3_data_max[3];
+/* The eight 12-byte rectangles share one eight-byte-aligned table. */
+extern union {
+    Cl3Pos rows[8];
+    u64 words64[12];
+} cl3_mj_xy;
+extern const char *cl3_moji[4], *cl3_data[3], *chara_name[256];
 extern u64 GR_TAG[2];
 extern void *memalign(unsigned, unsigned);
-extern void FlushCache(int), setup_View(void), stgclear_model_init(void *, void *, void *, void *);
-extern void g_IntMinMaxClip(int *, int, int), g_init_font_moji(void *), g_set_DefMenuEnv(void *);
+extern void FlushCache(int), setup_View(void);
+extern void stgclear_model_init(float *, float *, float *, float *);
+extern void g_IntMinMaxClip(int *, int, int), g_set_DefMenuEnv(void *);
+extern void g_init_font_moji(FontSlots *), g_set_briefing_stagename(FontSlots *);
 extern void g_make_mode_moji_vifgt(void *), g_set_vifcode4(void *, int), g_init_briefing_stagename_back(void *);
-extern void g_init_briefing_back(void *), g_set_briefing_stagename(void *), g_strcpy2(char *, const char *);
-extern int g_set_font_moji3(void *, const char *, const Cl3Pos *, int), g_kPutNum3(void *, const char *, const Cl3Pos *, int);
+extern void g_init_briefing_back(void *), g_strcpy2(char *, const char *);
+extern int g_set_font_moji3(FontSlots *, const char *, const short *, int);
+extern int g_kPutNum3(void *, char *, const short *, int);
 
 void stgclear3_init(void)
 {
@@ -31,21 +56,24 @@ void stgclear3_init(void)
     int i, j, k, n, m, end;
     Cl3Group *g;
     struct Cl3Packet *p;
-    Cl3Pos xy;
+    union {
+        Cl3Pos rect;
+        u64 head;
+    } xy;
 
     cl3buf = memalign(16, sizeof(struct Clear3));
     FlushCache(0);
     setup_View();
-    stgclear_model_init(cl3buf->model2, cl3buf->model3, cl3buf->model0, cl3buf->model1);
+    stgclear_model_init(cl3buf->camera, cl3buf->target, cl3buf->direction, cl3buf->position);
     cl3buf->count = 0;
     m = 0;
     do {
         i = m++;
         for (j = 0; j < 255; j++) {
             g = &group_info[i][j];
-            if (g->data[16] < 5) {
-                cl3buf->rank[cl3buf->count * 3] = g->data[10];
-                tmp = g->value;
+            if (g->data->side < 5) {
+                cl3buf->rank[cl3buf->count * 3] = g->data->name;
+                tmp = g->score;
                 g_IntMinMaxClip(&tmp, -cl3_data_max[1], cl3_data_max[1]);
                 cl3buf->rank[cl3buf->count * 3 + 1] = tmp;
                 tmp = g->kills;
@@ -110,7 +138,7 @@ void stgclear3_init(void)
         }
         cl3buf->order[i] = k;
     }
-    g_init_font_moji(cl3buf->font);
+    g_init_font_moji(&cl3buf->font);
     for (i = 0; i < 2; i++) {
         g_set_DefMenuEnv(cl3buf->env[i]);
         g_make_mode_moji_vifgt(cl3buf->modes[i]);
@@ -121,24 +149,26 @@ void stgclear3_init(void)
         g_init_briefing_stagename_back(p->background);
         g_init_briefing_back(cl3buf->backs[i]);
     }
-    g_set_briefing_stagename(cl3buf->font);
-    for (i = 0; i < 4; i++) g_set_font_moji3(cl3buf->font, cl3_moji[i], &cl3_mj_xy[i], 0);
+    g_set_briefing_stagename(&cl3buf->font);
+    for (i = 0; i < 4; i++) g_set_font_moji3(&cl3buf->font, cl3_moji[i], cl3_mj_xy.rows[i].v, 0);
     for (i = 0; i < cl3buf->shown; i++) {
         tmp = i * 28;
         g_strcpy2(cl3buf->text, cl3_data[0]);
-        xy = cl3_mj_xy[4];
-        xy.v[1] += tmp;
-        g_kPutNum3(cl3buf->font, cl3buf->text, &xy, cl3buf->order[i]);
-        xy = cl3_mj_xy[5];
-        xy.v[1] += tmp;
-        g_set_font_moji3(cl3buf->font, chara_name[cl3buf->rank[i * 3]], &xy, 0);
+        xy.head = cl3_mj_xy.words64[4 * sizeof(Cl3Pos) / sizeof(u64)];
+        xy.rect.words[2] = cl3_mj_xy.rows[4].words[2];
+        xy.rect.v[1] += tmp;
+        g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->order[i]);
+        xy.rect = cl3_mj_xy.rows[5];
+        xy.rect.v[1] += tmp;
+        g_set_font_moji3(&cl3buf->font, chara_name[cl3buf->rank[i * 3]], xy.rect.v, 0);
         g_strcpy2(cl3buf->text, cl3_data[1]);
-        xy = cl3_mj_xy[6];
-        xy.v[1] += tmp;
-        g_kPutNum3(cl3buf->font, cl3buf->text, &xy, cl3buf->rank[i * 3 + 1]);
+        xy.head = cl3_mj_xy.words64[6 * sizeof(Cl3Pos) / sizeof(u64)];
+        xy.rect.words[2] = cl3_mj_xy.rows[6].words[2];
+        xy.rect.v[1] += tmp;
+        g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->rank[i * 3 + 1]);
         g_strcpy2(cl3buf->text, cl3_data[2]);
-        xy = cl3_mj_xy[7];
-        xy.v[1] += tmp;
-        g_kPutNum3(cl3buf->font, cl3buf->text, &xy, cl3buf->rank[i * 3 + 2]);
+        xy.rect = cl3_mj_xy.rows[7];
+        xy.rect.v[1] += tmp;
+        g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->rank[i * 3 + 2]);
     }
 }

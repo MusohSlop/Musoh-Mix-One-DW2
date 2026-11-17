@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 358,
- "note": "Postincrement the army cursor on entry and test the first tied score before advancing the tie scan. The pinned profile produces a valid whole 1900/1916 B MISMATCH with 61 grounded code relocations and no owned data.",
- "blocker": "Remaining saved-register assignments, sort-loop indices, and tie-scan branch delays."
+ "score": 314,
+ "note": "Recover the stage-3 font, model and group record views. The 96-byte rectangle table contains eight 12-byte rows. Copy the aligned halves for rows 4 and 6 using the native eight-byte loads. Whole 1884/1916 B MISMATCH, 61 grounded code relocations, no owned data.",
+ "blocker": "Remaining saved-register assignments, rank and tie-scan loops, and rectangle-copy scheduling."
 }
