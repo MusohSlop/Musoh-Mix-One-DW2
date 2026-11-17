@@ -23,9 +23,10 @@ void _AddEffectSyokuFireSmoke(const Vector *position){
   ColorPair(sheet,3,0xff4040ffU);
   sheet->rotation[0]=0;sheet->rotation[1]=0;
   sheet->rotation[2]=((float)rand()*0x1p-31f)*3.1415927410125732f;
-  sheet->third=0;sheet->first=64;sheet->second=3;sheet->fifth=32;
+  sheet->third=0;sheet->first=64;sheet->second=3;
+  sheet->size_x=32;sheet->size_y=32;sheet->fifth=32;sheet->fourth=32;
   sheet->update=_ControlEffectSyokuFireSmoke;
-  sheet->life=300;sheet->size_x=32;sheet->size_y=32;sheet->fourth=32;
+  sheet->life=300;
   sheet->left=sheet->life-rand()%10-10;sheet->age=0;
   ee_copy16(&sheet->origin,position);
  }
