@@ -15,7 +15,7 @@
   "0x29dcb8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 259,
- "note": "wave6/big2b: divnop profile with native / (was ee_div_s)"
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091 C native xyz/restore recovery plus B targeted RTL lifetime pass: the angle value is declared before generation and mutated across normalization branches, so division directly targets the global FP pseudo. A scoped destination pointer declared after the initial store preserves the original address copy. Whole772B and12B literal section MATCH,10 relocations. Three fresh B checks: generation helper33, addressed value44, scoped value/pointer0; unchanged divnop profile and read-only header."
 }

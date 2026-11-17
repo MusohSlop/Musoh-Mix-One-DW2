@@ -100,3 +100,7 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 ## Horse node allocation audit
 
 - parked155 CHorseObj::Update2 after four fresh checks: typed void ComposeNode helper refused inlining (62/INVALID local call), pointer-return helper2, direct call address expressions2, valid pointer base-load/advance2. Baseline restored. RTL lreg confirms dying base and node sum share a0; the original base briefly usesa2 before node sum entersa0. Native pointer reuse preserves two user-register definitions but does not separate allocation. Header read-only, no exact dependents edited; four of eight available trials used, no further concrete source lead.
+
+## Ship angle lifetime recovery
+
+- exact-macro g_EventShowShip:10 ->0, whole772B +12B literals MATCH,10 relocations. Prior helper forwarded a block-local division result (r125, tied to numerator f0 by local-alloc) into a cross-block mutable value (r131,f1), leaving an extra mov.s and alignmentNOP. Declare value before generation and use it through normalization; declare the destination pointer in a scope after the initial store. Division now directly sets the cross-block pseudo while original pointer setup remains. Three fresh checks: generation/normalization helper33 proves FP fix but changes pointer setup; addressed local-value helper44 adds stack traffic; scoped native value+pointer0. Header/profile unchanged.
