@@ -40,3 +40,4 @@ OMakeMsgVifgt: nonmatching 510 -> 230; cached glyph-search limit/pointer, known 
 g_kPutNum: nonmatching 292 -> 262; owned blank/minus strings bound separately, explicit magnitude selection and padding counter; code still MISMATCH.
 SMES_ReadMessData: nonmatching 232 -> 126; cached character, direct texture-result stores, and grouped CLUT offsets restore original loop structure; register allocation remains.
 SMES_StartMess: nonmatching 477 -> 239; vector-based CLAMP, indexed font packet selection, and grouped initializations recover UV operations and initialization order; allocation remains.
+KPutsLoop: nonmatching 461 -> 202; shared kc layouts correct seat/entry/animation strides and remove an unresolved alias; cached previous id and conditional animation lookup recover loads. Scan retains the original 257 entries, including its sentinel.
