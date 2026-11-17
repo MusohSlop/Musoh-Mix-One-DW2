@@ -1,22 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-991111-01",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x24ef80"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 14,
- "blocker": "regalloc: original keeps &maximum in v0 for the ee_copy16 asm and copies it to s2 (two pseudos); ours one pseudo in s2",
- "note": "wave5/g2b: EE_COPY16 macro, profile matrix: no gain"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-991111-01",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x24ef80"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 9,
+  "blocker": "maximum address still s2 at copy instead of local v0; returned pointer t0 feeds VU adds instead of s2",
+  "note": "wave5/g2b: EE_COPY16 macro, profile matrix: no gain | wave091/E: inline CopyVector returns destination; retain max for bounds and VU expansion, 14->9. Pointer-only copy/scope/EE_COPY16/FindBounds forms 14-27."
 }

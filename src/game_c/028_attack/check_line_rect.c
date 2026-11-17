@@ -6,7 +6,7 @@ int check_line_rect(Rect2 *rect, Point2 *start, Point2 *end)
     int result = 0;
     float dx, dy, slope, intercept, left, right;
     if ((start->x < end->x ? end->x : start->x) < rect->x ||
-        (end->x < start->x ? end->x : start->x) > rect->x + rect->width ||
+        (start->x > end->x ? end->x : start->x) > rect->x + rect->width ||
         (start->y < end->y ? end->y : start->y) < rect->y ||
         (end->y < start->y ? end->y : start->y) > rect->y + rect->height)
         return 0;

@@ -1,22 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-991111-01",
-  "--assembler-version",
-  "2.9-ee-991111-01",
-  "--flag=-fno-gcse"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/021_frame/revise_angle.bindings.json",
- "functions": [
-  "0x22a0a0"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 6,
- "blocker": "original keeps a copy of remaining (mov.s f4,f3) for the MinFloat compare; inline/ternary/if forms all coalesce it"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-991111-01",
+    "--assembler-version",
+    "2.9-ee-991111-01",
+    "--flag=-fno-gcse"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/021_frame/revise_angle.bindings.json",
+  "functions": [
+    "0x22a0a0"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 6,
+  "blocker": "original keeps a copy of remaining (mov.s f4,f3) for the MinFloat compare; inline/ternary/if forms all coalesce it",
+  "note": " | wave091/E: eight bounded variants no gain; MinFloat statement-expression/block/operand/reload forms remain 6-10."
 }

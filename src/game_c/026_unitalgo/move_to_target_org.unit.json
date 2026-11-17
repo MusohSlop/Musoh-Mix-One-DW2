@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": "src/game_c/026_unitalgo/move_to_target_org.bindings.json", "functions": ["0x233830"], "tier": "exact-macro", "state": "nonmatching", "score": 12, "note": "FP register-only: currentZ and one ApproximateLength abs temp swap f3/f5; source from SDK-assisted move_target_mode.c with ee_div_s"}
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/026_unitalgo/move_to_target_org.bindings.json",
+  "functions": [
+    "0x233830"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 12,
+  "note": "FP register-only: currentZ and one ApproximateLength abs temp swap f3/f5; source from SDK-assisted move_target_mode.c with ee_div_s | wave091/E: eight bounded variants no gain; divnop native division, ApproximateLength value-argument/direct forms, current-coordinate locals/reloads remain 12-28."
+}
