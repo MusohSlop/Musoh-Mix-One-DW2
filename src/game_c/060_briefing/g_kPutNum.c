@@ -1,5 +1,10 @@
 /* briefing.c: g_kPutNum */
 typedef struct {int handles[50],used[50];} FontSlots;
+
+typedef struct {
+    short x, y, width, height;
+} FontRect;
+
 extern void KWindowSetCentering(int);
 extern void KWindowPos(int,int);
 extern void KWindowSize(int,int);
@@ -14,8 +19,9 @@ static inline int reserve_font(FontSlots *slots) {
     for(i=0;i<50;++i)if(!slots->used[i]) {result=i;slots->used[i]=1;break;}
     return result;
 }
-static inline int set_font(FontSlots *slots,const char *text,const short *rect,int center) {
-    int x=rect[0],y=rect[1],width=rect[2],height=rect[3];
+static inline int set_font(FontSlots *slots, const char *text, const FontRect *rect, int center)
+{
+    int x = rect->x, y = rect->y, width = rect->width, height = rect->height;
     int index = -1;
 
     if (*text) {
@@ -33,10 +39,10 @@ static inline int set_font(FontSlots *slots,const char *text,const short *rect,i
 
 static const char blank[] __attribute__((section(".sdata.number_blank")))=" ";
 static const char minus[] __attribute__((section(".sdata.number_minus")))="\x81\x7c";
-int g_kPutNum(FontSlots *slots, char *digits, const short *rect, int value)
+int g_kPutNum(FontSlots *slots, char *digits, const FontRect *rect, int value)
 {
     char text[32];
-    short box[4];
+    FontRect box;
     int n, i, j;
 
     n = value;
@@ -58,12 +64,12 @@ int g_kPutNum(FontSlots *slots, char *digits, const short *rect, int value)
         g_strcat2(text, minus);
         g_strcat2(text, digits + (i + 1));
     }
-    box[0] = rect[0] - rect[3];
-    box[1] = rect[1];
-    box[2] = rect[2] + rect[3];
-    box[3] = rect[3];
+    box.width = rect->width + rect->height;
+    box.x = rect->x - rect->height;
+    box.y = rect->y;
+    box.height = rect->height;
     KWindowPutType(2);
-    i = set_font(slots, text, box, 0);
+    i = set_font(slots, text, &box, 0);
     KWindowPutType(0);
     return i;
 }
