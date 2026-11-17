@@ -8,12 +8,18 @@ typedef struct {
     GsprmGourTexVtx vertex[4];
 } GlyphSprite;
 
+typedef struct LoopGlyphAnimation {
+    int active, mode;
+    int left, top, right, bottom;
+    int extent, step, time, counter;
+} LoopGlyphAnimation;
+
 void KPutsLoopPlConvert(int id, unsigned int time)
 {
     int left;
     int top, bottom, x;
     unsigned int i;
-    unsigned int loop_id = kc.loop_id;
+    unsigned short loop_id = kc.loop_id;
 
     if (loop_id == 0x100) {
         const GlyphSprite *glyph =
@@ -21,7 +27,8 @@ void KPutsLoopPlConvert(int id, unsigned int time)
 
         left = ((unsigned short)glyph->vertex[0].xyz.x >> 4) - gScreenX;
     } else {
-        SpAnim *a = &kc.sp_anim[kc.entry[loop_id].start][0];
+        const LoopGlyphAnimation *a =
+            (const LoopGlyphAnimation *)&kc.sp_anim[kc.entry[loop_id].start][0];
 
         left = a->time - a->counter;
     }
@@ -35,7 +42,7 @@ void KPutsLoopPlConvert(int id, unsigned int time)
         int x1 = ((unsigned short)glyph->vertex[3].xyz.x >> 4) - gScreenX;
         int y1 = ((unsigned short)glyph->vertex[3].xyz.y >> 4) - gScreenY;
         int w = x1 - x0;
-        SpAnim *p = &kc.sp_anim[i][0];
+        LoopGlyphAnimation *p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
 
         if (top == 0) {
             top = y0;
@@ -43,11 +50,11 @@ void KPutsLoopPlConvert(int id, unsigned int time)
         }
         p->active = 1;
         p->mode = 6;
-        p->from_x = x;
-        p->to_x = top;
-        p->from_y = x + w;
-        p->to_y = bottom;
-        p->pad18 = 0;
+        p->left = x;
+        p->top = top;
+        p->right = x + w;
+        p->bottom = bottom;
+        p->extent = 0;
         p->step = 0;
         p->time = time;
         p->counter = 0;
@@ -56,9 +63,9 @@ void KPutsLoopPlConvert(int id, unsigned int time)
     x += 640;
     left = x - (x < left ? x : left);
     for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
-        SpAnim *p = &kc.sp_anim[i][0];
+        LoopGlyphAnimation *p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
 
-        p->pad18 = x;
+        p->extent = x;
         p->step = time ? 640 / time : 640;
         p->time = x;
         p->counter = left;
