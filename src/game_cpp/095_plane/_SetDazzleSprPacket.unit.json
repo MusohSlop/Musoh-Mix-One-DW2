@@ -20,5 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 212,
- "blocker": "v (=p+16) folded into p by CSE: return p+96 and v[0] via p, GIF sd stores sink below v stores (original keeps v opaque, source order)"
+ "blocker": "v (=p+16) folded into p by CSE: return p+96 and v[0] via p, GIF sd stores sink below v stores (original keeps v opaque, source order)",
+ "note": "Nov17 B: five builds. Baseline212; packet union259; extracted inline sprite writer212; integer vertex address212; no-gcse212. Original source retained; local CSE/scheduling issue remains."
 }

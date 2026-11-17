@@ -1,4 +1,4 @@
-/* Draft from legacy slot-B resume053 locus_vector.cpp (self-contained layout). */
+/* CLocus spline expansion and native GIF packet construction. */
 typedef unsigned long long U64;
 extern "C" {
 void sceVu0ApplyMatrix(float*,const float(*)[4],const float*);
@@ -19,26 +19,28 @@ public:
 };
 unsigned* CLocus::MakeLocusPacket(unsigned*out,tagLocasData*data,CMatrix first,CMatrix second,int unused){
  float transformed[4]; int fixed[4]; float raw[10][2][4]; float expanded[27][2][4]; float texture[4];
+ unsigned clipping;
  int i,j,k,count;
- for(i=0;i<10;i++)for(j=0;j<2;j++)sceVu0ApplyMatrix(raw[i][j],data->matrices[i],data->endpoints[j]);
+ for(i=0;i<10;i++)for(j=0;j<2;j++)sceVu0ApplyMatrix(raw[i][j],(const float (*)[4])((i<<6)+(unsigned)data),data->endpoints[j]);
  count=0;
  for(i=0;i<10;i++){
   for(j=0;j<2;j++)sceVu0CopyVector(expanded[count][j],raw[i][j]);
   count++;
   float t=0;
   if(i!=0&&i<8){
-   for(k=0;k<2;k++){
+   for(j=0;j<2;j++){
     t+=1.0f/3.0f;
-    for(j=0;j<2;j++)GetParamPosition(expanded[count][j],t,raw[i-1][j],raw[i][j],raw[i+1][j],raw[i+2][j]);
+    for(k=0;k<2;k++)GetParamPosition(expanded[count][k],t,raw[i-1][k],raw[i][k],raw[i+1][k],raw[i+2][k]);
     count++;
    }
   }
  }
  *out++=0x10000000|(6*count+1);*out++=0;*out++=0x11000000;*out++=0x51000000|(6*count+1);
- if(data->blend) *(U64*)out=((U64)0xc0b9<<46)|((count*2)|0x8000);
- else *(U64*)out=((U64)0xc099<<46)|((count*2)|0x8000);
- out+=2;*(U64*)out=0x412;out+=2;
- int clipping=0;
+ U64 *tag=(U64*)out;
+ if(data->blend) *tag++=((U64)0xc0b9<<46)|((count*2)|0x8000);
+ else *tag++=((U64)0xc099<<46)|((count*2)|0x8000);
+ *tag++=0x412;out=(unsigned*)tag;
+ clipping=0;
  for(i=0;i<count;i++)for(j=0;j<2;j++){
   sceVu0ApplyMatrix(transformed,first,expanded[i][j]);
   clipping |= g_CheckClip(transformed)?1ULL:0ULL;

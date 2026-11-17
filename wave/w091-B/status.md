@@ -48,3 +48,11 @@ Assigned011_light,033_locus,037_stageclp,039_shadow. Skip main-exact make_approx
 - exact DrawArrow (0x2555b0):592 text bytes,23 relocations whole MATCH. Recovered arrow stride, VIF packet tag stores and index-before-bank address helper; eight builds.
 - nonmatching MoveArrow:396 ->6; native arrow/vector layout, collision pointers, reviewed in-place VU add/wait and no-rerun-loop-opt recover368-byte body. Eight exploratory builds plus one root-authorized closing check (xyz22 rejected); only cyclic translation component register allocation remains. Requires shared helper from root53a58cef.
 - engi_mode_flow combined !next condition24 rejected; five local builds total, no source change.
+
+## Native C++ follow-on
+
+Assigned095_plane/096_locus/098_feffect. AddPlane earlier A probes excluded; exact142 untouched.
+- nonmatching MakeLocusPacket:247 ->4; subdivision/endpoint counter roles, unsigned clipping declared before count, U64 tag cursor, integer matrix address and native divnop profile recover1332-byte body/1584-byte frame. Eight builds; only output pointer and remaining-count spill slots are exchanged.
+- parked CheckLenzFlareDisp13 after neutral no-rerun and manual goto-loop85; three builds.
+- parked UpdatePlane18 after neutral no-rerun; two builds.
+- parked _SetDazzleSprPacket212 after packet union259 and neutral helper/integer-address/no-gcse forms; five builds.

@@ -20,5 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 18,
- "blocker": "sched: g_fPI load scheduled before p->rot load (orig rot first) in all 3 cases; .lit4 binding added"
+ "blocker": "sched: g_fPI load scheduled before p->rot load (orig rot first) in all 3 cases; .lit4 binding added",
+ "note": "Nov17 B: baseline18 and targeted no-rerun-loop-opt18. PI/rotation load scheduling unchanged; source/profile retained."
 }
