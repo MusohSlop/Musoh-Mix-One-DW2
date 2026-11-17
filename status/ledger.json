@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T21:34:41+00:00",
+ "generated_utc": "2026-11-17T21:36:22+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -239,7 +239,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/InitFeedBack.c",
-   "score": 278
+   "score": 153
   },
   {
    "address": "0x201980",
@@ -1129,7 +1129,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadClut0ToAdr.c",
-   "score": 380
+   "score": 379
   },
   {
    "address": "0x20b618",
@@ -1149,7 +1149,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadPixelToAdr.c",
-   "score": 110
+   "score": 54
   },
   {
    "address": "0x20bad8",
@@ -1179,7 +1179,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadTim2Clt.c",
-   "score": 54
+   "score": 15
   },
   {
    "address": "0x20c140",
@@ -1189,7 +1189,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadTim2ImgToAdr.c",
-   "score": 81
+   "score": 46
   },
   {
    "address": "0x20c340",
@@ -3130,7 +3130,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/get_locus_id.c",
-   "score": 54
+   "score": 53
   },
   {
    "address": "0x21d1e0",
@@ -3289,7 +3289,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/move_comalgo.c",
-   "score": 383
+   "score": 362
   },
   {
    "address": "0x220c00",
@@ -8122,7 +8122,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/042_maindata/load_start_player_data.c",
-   "score": 217
+   "score": 269
   },
   {
    "address": "0x255fa0",
@@ -8204,9 +8204,8 @@
    "size": 424,
    "tu": "042_maindata.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/042_maindata/get_rand_army.c",
-   "score": 17
+   "state": "exact",
+   "unit": "main:src/game_c/042_maindata/get_rand_army.c"
   },
   {
    "address": "0x256cc0",
@@ -8799,7 +8798,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsMain.c",
-   "score": 185
+   "score": 116
   },
   {
    "address": "0x25c018",
@@ -8919,7 +8918,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsLoop.c",
-   "score": 98
+   "score": 88
   },
   {
    "address": "0x25d7c8",
@@ -9320,7 +9319,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsStrLen.c",
-   "score": 25
+   "score": 12
   },
   {
    "address": "0x25fbe0",
@@ -10119,7 +10118,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_koroukan_allies.c",
-   "score": 170
+   "score": 149
   },
   {
    "address": "0x268f88",
@@ -10607,7 +10606,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionGcXYGet.c",
-   "score": 70
+   "score": 68
   },
   {
    "address": "0x27b578",
@@ -13549,7 +13548,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventMeteorAnim.c",
-   "score": 58
+   "score": 30
   },
   {
    "address": "0x29d2d8",
@@ -15442,7 +15441,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/063_evefcty/_SetAllStgEfctObjPos.c",
-   "score": 56
+   "score": 51
   },
   {
    "address": "0x2b3f48",
