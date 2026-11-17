@@ -1,10 +1,40 @@
 #include "017_minimap.h"
 /* minimap.c: set_minimap_group_unit - the player's group arrow and the group markers of both sides. */
 
-#define P16(p, o) (*(unsigned short *)((char *)(p) + (o)))
-#define P32(p, o) (*(unsigned int *)((char *)(p) + (o)))
-#define P64(p, o) (*(u64 *)((char *)(p) + (o)))
-typedef struct MiniIVector { int v[4]; } MiniIVector __attribute__((aligned(16)));
+typedef struct MarkerXYZ {
+    unsigned short x, y;
+    unsigned int z;
+} MarkerXYZ;
+
+typedef struct ArrowVertex {
+    u64 color;
+    MarkerXYZ position;
+} ArrowVertex;
+
+typedef struct ArrowBody {
+    u64 primitive;
+    ArrowVertex vertex[3];
+    u64 pad;
+} ArrowBody;
+
+typedef struct MarkerBody {
+    u64 texture, primitive, color, uv0;
+    MarkerXYZ xyz0;
+    u64 uv1;
+    MarkerXYZ xyz1;
+    u64 pad;
+} MarkerBody;
+
+typedef struct ArrowPacket {
+    unsigned char header[32];
+    ArrowBody body;
+} ArrowPacket;
+
+typedef struct MarkerPacket {
+    unsigned char header[32];
+    MarkerBody body;
+} MarkerPacket;
+
 /* group_info entry: map position, side, state and the leader's data */
 typedef struct MiniGroupInfo {
     float x, z;
@@ -24,32 +54,34 @@ typedef struct MiniGroupInfo {
     t.v[0] += pos[0] + info->x * md[0] / 80000.0f; \
     t.v[1] *= 0.5f; \
     t.v[1] += pos[1] + (md[1] - info->z * md[1] / 80000.0f); \
-    sceVu0FTOI4Vector((MiniFixed *)&f, &t); \
-    { unsigned short x = f.v[0], y = f.v[1]; \
-      P16(q, (n) * 16 + 16) = x; \
-      P16(q, (n) * 16 + 18) = y; \
-      P32(q, (n) * 16 + 20) = 0xffff; } }
+    sceVu0FTOI4Vector(&f, &t); \
+    { unsigned short x = f.h[0], y = f.h[2]; \
+      arrow->vertex[n].position.x = x; \
+      arrow->vertex[n].position.y = y; \
+      arrow->vertex[n].position.z = 0xffff; } }
 
 void set_minimap_group_unit(float *pos, float *scale)
 {
     short c[4];
-    MiniIVector f;
+    MiniFixed f;
     MiniVector t;
     MiniMatrix m;
     MiniVector tri[3];
     MiniGroupInfo *info;
     GroupBuff *g;
-    unsigned char *q;
+    MarkerBody *marker;
     float *md;
     float o, mx, mz;
     int side, i;
 
     if (pgroup_buff.visible) {
         for (side = 0; side < 2; side++) {
+            ArrowBody *arrow;
+
             o = 0.0f;
             if (side == 0)
                 o = 3.0f;
-            q = pgroup_buff.packet + side * 0x60 + MM_BUFFER * 0xc0 + 32;
+            arrow = &((ArrowPacket (*)[2])pgroup_buff.packet)[MM_BUFFER][side].body;
             tri[0].v[0] = 0.0f;
             tri[0].v[1] = -(o + 6.0f);
             tri[0].v[2] = 0.0f;
@@ -67,9 +99,9 @@ void set_minimap_group_unit(float *pos, float *scale)
             MM_TRI_VERTEX(0, &tri[0])
             MM_TRI_VERTEX(1, &tri[1])
             MM_TRI_VERTEX(2, &tri[2])
-            MM_ALPHA(P64(q, 8), (mm_data.alpha << 7) / 30);
-            MM_ALPHA(P64(q, 24), (mm_data.alpha << 7) / 30);
-            MM_ALPHA(P64(q, 40), (mm_data.alpha << 7) / 30);
+            MM_ALPHA(arrow->vertex[0].color, (mm_data.alpha << 7) / 30);
+            MM_ALPHA(arrow->vertex[1].color, (mm_data.alpha << 7) / 30);
+            MM_ALPHA(arrow->vertex[2].color, (mm_data.alpha << 7) / 30);
         }
     }
 
@@ -79,24 +111,24 @@ void set_minimap_group_unit(float *pos, float *scale)
             if (g->visible) {
                 info = g->info;
                 md = mini_map_data[mm_data.size];
-                q = g->packet + MM_BUFFER * 0x60 + 32;
+                marker = &((MarkerPacket *)g->packet)[MM_BUFFER].body;
                 mx = md[0];
                 mz = md[1];
                 t.v[0] = pos[0] + -3.5f + info->x * mx / 80000.0f;
                 t.v[1] = pos[1] + -1.75f + (mz - info->z * mz / 80000.0f);
                 t.v[2] = pos[0] + 3.5f + info->x * mx / 80000.0f;
                 t.v[3] = pos[1] + 1.75f + (mz - info->z * mz / 80000.0f);
-                sceVu0FTOI4Vector((MiniFixed *)&f, &t);
+                sceVu0FTOI4Vector(&f, &t);
                 {
                     unsigned short x0 = f.v[0], y0 = f.v[1], x1 = f.v[2], y1 = f.v[3];
-                    P16(q, 0x20) = x0;
-                    P16(q, 0x22) = y0;
-                    P16(q, 0x30) = x1;
-                    P16(q, 0x32) = y1;
+                    marker->xyz0.x = x0;
+                    marker->xyz0.y = y0;
+                    marker->xyz1.x = x1;
+                    marker->xyz1.y = y1;
                 }
                 info = g->info;
-                P32(q, 0x24) = 0xffff;
-                P32(q, 0x34) = 0xffff;
+                marker->xyz0.z = 0xffff;
+                marker->xyz1.z = 0xffff;
                 if (info->leader[16] == 1) {
                     if (info->side == 0) {
                         c[0] = 64; c[1] = 64; c[2] = 128;
@@ -140,7 +172,7 @@ void set_minimap_group_unit(float *pos, float *scale)
                         }
                     }
                 }
-                P64(q, 0x10) = (u64)c[0] | ((u64)c[1] << 8) | ((u64)c[2] << 16) | ((u64)c[3] << 24) | ((u64)1 << 32);
+                marker->color = (u64)c[0] | ((u64)c[1] << 8) | ((u64)c[2] << 16) | ((u64)c[3] << 24) | ((u64)1 << 32);
             }
             g++;
         }
