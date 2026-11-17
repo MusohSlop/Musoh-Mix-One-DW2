@@ -1,0 +1,5 @@
+# Wave 112 linked-list and loop audit
+
+All six Link* leaf functions share an original gp-relative head load into v1, a branch on v1 and a delay-slot tail load into v0. The sequence is unique to this family in the original function inventory. Each leaf has one direct New* caller. Every caller overwrites v0 before using it, and no aligned callback pointer to any leaf appears in allocated data. The exact LinkPolyBlock, LinkULineBlock and LinkLine allocation callers establish a different convention for their returned item pointers.
+
+LinkGobj reproduced score 2, 52/52 bytes and all five grounded relocations. The explicit previous-tail lifetime and null-head assignment probes retained the original branch and store sequence but allocated the head to v0 and the tail to v1 (score 19). The join-block previous-pointer store scored 25 and the mirrored locals scored 27. Local allocation gave the branch-local head first choice of v0, even when the tail was live across the branch. No source change is retained for the family.
