@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T13:40:20+00:00",
+ "generated_utc": "2026-11-17T14:47:06+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -220,7 +220,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/init_system.c",
-   "score": 20
+   "score": 13
   },
   {
    "address": "0x201788",
@@ -476,7 +476,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/004_view/SetView.c",
-   "score": 26
+   "score": 18
   },
   {
    "address": "0x202aa8",
@@ -3227,9 +3227,8 @@
    "size": 640,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/016_comalgo/force_move_base.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/force_move_base.c"
   },
   {
    "address": "0x21f920",
@@ -3799,9 +3798,8 @@
    "size": 988,
    "tu": "020_stage.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/020_stage/draw_one_cell.c",
-   "score": 0
+   "state": "exact",
+   "unit": "main:src/game_c/020_stage/draw_one_cell.c"
   },
   {
    "address": "0x2273c8",
@@ -4630,9 +4628,8 @@
    "size": 376,
    "tu": "025_dispunit.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/025_dispunit/change_motion_type.c",
-   "score": 6
+   "state": "exact",
+   "unit": "main:src/game_c/025_dispunit/change_motion_type.c"
   },
   {
    "address": "0x22fc00",
@@ -5550,7 +5547,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/028_attack/CheckAttack.c",
-   "score": 5
+   "score": 2
   },
   {
    "address": "0x23f4c0",
@@ -6692,9 +6689,8 @@
    "size": 356,
    "tu": "032_fobcon.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/032_fobcon/SetLineHeader.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/032_fobcon/SetLineHeader.c"
   },
   {
    "address": "0x248808",
@@ -7370,7 +7366,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/035_particle/init_converge_vu1_part.c",
-   "score": 9
+   "score": 7
   },
   {
    "address": "0x24d9b8",
@@ -8080,9 +8076,8 @@
    "size": 368,
    "tu": "041_arrow.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/041_arrow/MoveArrow.c",
-   "score": 6
+   "state": "exact-macro",
+   "unit": "main:src/game_c/041_arrow/MoveArrow.c"
   },
   {
    "address": "0x2555b0",
@@ -11246,9 +11241,8 @@
    "size": 712,
    "tu": "048_event.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/048_event/playback_camera.c",
-   "score": 9
+   "state": "exact",
+   "unit": "main:src/game_c/048_event/playback_camera.c"
   },
   {
    "address": "0x284318",
@@ -15339,9 +15333,8 @@
    "size": 760,
    "tu": "062_evefctt.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/062_evefctt/g_SetEffectPaperSoldier.c",
-   "score": 3
+   "state": "exact",
+   "unit": "main:src/game_c/062_evefctt/g_SetEffectPaperSoldier.c"
   },
   {
    "address": "0x2b1d00",
@@ -16284,9 +16277,8 @@
    "size": 2192,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/068_stgclear/StageClear.c",
-   "score": 37
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/StageClear.c"
   },
   {
    "address": "0x2bd710",
@@ -19347,9 +19339,8 @@
    "size": 800,
    "tu": "131_StageRender.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/131_StageRender/CreateStage__2SRv.cpp",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_cpp/131_StageRender/CreateStage__2SRv.cpp"
   },
   {
    "address": "0x2dfe48",
@@ -19813,9 +19804,8 @@
    "size": 1208,
    "tu": "141_ClothObj.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/141_ClothObj/GetCurrentFixedVertex__C10CClothDataRC13CBaseModelObjR9CVector3NT2b.cpp",
-   "score": 13
+   "state": "exact",
+   "unit": "main:src/game_cpp/141_ClothObj/GetCurrentFixedVertex__C10CClothDataRC13CBaseModelObjR9CVector3NT2b.cpp"
   },
   {
    "address": "0x2e5640",
