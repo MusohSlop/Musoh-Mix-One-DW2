@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 170,
- "note": "wave091 C3 trials: baseline170, nloop/eop/nreg/reg0 and upper-tile Y order186, whole-tile initializer401, restored. Clean transfer to A: scalar GIF-tag setter259; native SDK unsigned-long bitfields170 unchanged. Restored baseline170; total5/8. Remaining redundant GIF-tag mask ordering and tile stores; no fresh semantic gap identified."
+ "score": 54,
+ "note": "wave091 C3 trials: baseline170, nloop/eop/nreg/reg0 and upper-tile Y order186, whole-tile initializer401, restored. Clean transfer to A: scalar GIF-tag setter259; native SDK unsigned-long bitfields170 unchanged. Restored baseline170; total5/8.",
+ "wave118": "Keep each init_tile_tag receiver in its own scope. Emit the EOP field before NREG and the DMA word before the GIF register selector as in the original setup. Whole MISMATCH480/480 B, 10 grounded relocations, no owned data. The tile calls, stores and final manager initialization match. Remaining initial GIF/DMA constant scheduling and registers."
 }
