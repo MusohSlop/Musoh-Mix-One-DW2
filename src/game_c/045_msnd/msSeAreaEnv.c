@@ -40,23 +40,35 @@ static __inline__ void ModifyEnv(int index,unsigned char volume,unsigned char pa
   if((msSeIdTable[index]>>id)&1)ModifyId(5,volume,pan,60,index*32+id);
  }
 }
-extern unsigned char*pAreaSeHead;
+enum {
+    AREA_GRID_WIDTH = 80,
+    AREA_GRID_CELLS = AREA_GRID_WIDTH * AREA_GRID_WIDTH,
+    AREA_TILE_WORLD_SIZE = 1000,
+    NO_AREA_TONE = 255
+};
+typedef unsigned char AreaToneGrid[AREA_GRID_CELLS];
+extern unsigned char *pAreaSeHead;
 extern int gGameMode,area_count,area_fadein;
 extern unsigned char area_volume,area_maximum;
 extern void PauseSeAreaEnv(void),GetViewPos(float*),msSeOnIdEnv(int,int,unsigned char,unsigned char,unsigned char);
 extern int fptosi(float);
 static __inline__ int AreaTone(int flags){return (flags&1)?2:((flags&2)?3:4);}
 void msSeAreaEnv(void){
- float position[4] __attribute__((aligned(16)));unsigned char*map=pAreaSeHead;unsigned int index;int tone,new_volume;
+ float position[4] __attribute__((aligned(16)));
+ const AreaToneGrid *map = (const AreaToneGrid *)pAreaSeHead;
+ unsigned int index;
+ int tone, new_volume;
  if(!map)return;
  if(gGameMode&3){PauseSeAreaEnv();return;}
- GetViewPos(position);index=80*fptosi(position[0]/1000.0f);index+=fptosi(position[2]/1000.0f);
- if(index>=6400)return;
- tone=map[index];
+ GetViewPos(position);
+ index = AREA_GRID_WIDTH * fptosi(position[0] / AREA_TILE_WORLD_SIZE);
+ index += fptosi(position[2] / AREA_TILE_WORLD_SIZE);
+ if (index >= AREA_GRID_CELLS) return;
+ tone = (*map)[index];
  if(tone&7){
   tone=AreaTone(tone);
   if(tone!=seAreaNo){
-   if(seAreaNo==255)area_fadein=1;
+   if(seAreaNo==NO_AREA_TONE)area_fadein=1;
    if(CheckEnv(0,seAreaNo))StopEnv(0,seAreaNo);
    seAreaNo=tone;area_volume=tone==2?80:96;area_maximum=area_volume;
    msSeOnIdEnv(0,seAreaNo,area_volume,64,seAreaNo);area_count=0;return;
@@ -70,9 +82,9 @@ void msSeAreaEnv(void){
    if(!(area_count++&1)){new_volume=volume+1;goto update_volume;}
   }}
  }else{
-  if(seAreaNo==255)return;
+  if(seAreaNo==NO_AREA_TONE)return;
   {unsigned int volume=area_volume;
-  if(volume<16){if(CheckEnv(0,seAreaNo))StopEnv(0,seAreaNo);seAreaNo=255;return;}
+  if(volume<16){if(CheckEnv(0,seAreaNo))StopEnv(0,seAreaNo);seAreaNo=NO_AREA_TONE;return;}
   if(!(area_count++&1)){new_volume=volume-1;goto update_volume;}}
  }
  return;
