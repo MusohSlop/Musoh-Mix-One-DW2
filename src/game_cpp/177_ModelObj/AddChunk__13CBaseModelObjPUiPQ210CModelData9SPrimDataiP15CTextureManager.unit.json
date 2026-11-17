@@ -5,7 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -16,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 556,
- "blocker": "raw m2c draft compiled as C (placeholder for a C++ method; symbol is the literal mangled name); needs class layouts"
+ "score": 76,
+ "blocker": "Remaining global constant/counter allocation and matrix pointer arithmetic operand order; fno-strict-aliasing worsens to97. Structural packet flow/length correct.",
+ "note": "wave091 A: native model DMA writer, recovered nested SPrimData flags/node union and base fog field. Four attempts. Captures flags/node/matrix address before corresponding packet writes; writes complete final tag before advancing cursor.556 ->76,544/544bytes, valid whole MISMATCH. Both exact177 header dependents still MATCH; InitEnvelope remains105 and ModifyVertex remains79."
 }

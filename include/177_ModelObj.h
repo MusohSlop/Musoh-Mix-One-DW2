@@ -39,19 +39,21 @@ struct SModelHeader {
     int prim_count;                     /* 0x28 */
 };
 
-/* CModelData::SPrimData, 0x10 bytes. */
-struct SPrimData {
-    unsigned int *packet;               /* 0x00 */
-    unsigned int qwc;                  /* 0x04 */
-    unsigned short flags, unused;      /* 0x08 */
-    unsigned int reserved;             /* 0x0c */
-};
-
 /* 0x30 bytes. header and the raw model block share the first word (Create(UI80 *data, int) keeps the
    block there): SetBaseFrame's header load never moves above float stores while self->model does, i.e.
    the header member is read through a union (alias set 0). */
 class CModelData {
 public:
+    struct SPrimData {
+        unsigned int *packet;
+        unsigned int qwc;
+        union {
+            unsigned int key;
+            struct { unsigned short flags, node; } fields;
+        } state;
+        unsigned int reserved;
+    };
+
     union {
         SModelHeader *header;           /* 0x00 */
         UI80 *data;
@@ -74,6 +76,9 @@ public:
     int GetPrimCount() const { return header->prim_count; }
     SSkeletonObj *GetSkeleton(int i) { return &skeleton[i]; }
 };
+
+typedef CModelData::SPrimData SPrimData;
+class CTextureManager;
 
 struct SMatrixSet { CMatrix local, related, world; };   /* 0xc0 bytes per node */
 
@@ -116,13 +121,16 @@ public:
     CModelData *model;                  /* 0x114 */
     int current;                        /* 0x118 */
     int activeFlag;                     /* 0x11c */
+    int fog;                            /* 0x120 */
     virtual void Update();
     virtual void Virtual7();
     virtual void SetBaseFrame();
     virtual void SetCurrentFrame(CMotionData::SFrameHeader *);
     virtual void SetCurrentFrameNoCalc(CMotionData::SFrameHeader *);
     void SetPrevMatrix();
+    unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
     CModelData *GetModel() { return model; }
+    SMatrixSet *GetMatrix(int index) { return &matrices[current][index]; }
 };
 
 #endif

@@ -35,7 +35,7 @@ public:
             return true;
         }
     };
-    char pad120[0x10];
+    char pad124[0xc];
     CEnvelopePrim *envPrimTable;
     bool InitEnvelope();
 };
@@ -51,7 +51,7 @@ bool CLightModelObj::InitEnvelope()
         SPrimData *p = model->prims;
         CEnvelopePrim *env = envPrimTable;
         for (int i=0; i<model->GetPrimCount(); i++,p++) {
-            if ((p->flags >> 3) & 1) {
+            if ((p->state.fields.flags >> 3) & 1) {
                 if (!env->Create(p)) return false;
                 env++;
             }
