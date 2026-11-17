@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -16,8 +16,9 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 40,
- "blocker": "pkt is 7 qwords (frame 144); a volatile hdr pointer reproduces the cid reloads and lbu+andi (not ruled on); remaining: copy-loop guard is beq n==0 (combine knows n>=0) where the original has blez, and src/hdr share one register (original copies hdr into a2)",
+ "score": 8,
+ "blocker": "Two register allocation differences remain for the copied header command and callback pointer. The existing received-header qualifier and void isceSifSetDChain declaration are preserved.",
  "wave091": "Pointer-based forward copy (dst/src advancing) lowers56 ->40. Countdown64, while89, rounded-count79, callback local56, combined64 and table pbuf reload64 do not improve. Existing volatile hdr draft is unchanged and still requires a formal shared declaration/audit before any exact claim.",
- "wave091_C": "Targeted no-rerun-loop-opt remains40; existing local volatile qualification remains unruled. No change."
+ "wave091_C": "Targeted no-rerun-loop-opt remains40; existing local volatile qualification remains unruled. No change.",
+ "wave115": "Rebuilt the archived shared size/index local and indexed packet copy from d95fb53a with the current ABI and without shared header changes. The 991111a assembler is pinned per unit. Whole valid MISMATCH 280/280 B, four resolved relocations and no owned-data spans. The historical int return probe is excluded because the current ABI and public header declare void."
 }

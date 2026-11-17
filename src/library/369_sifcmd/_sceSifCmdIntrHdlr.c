@@ -1,46 +1,38 @@
 #include "369_sifcmd.h"
 #include "ee_macros.h"
 
-/* Draft (nonmatching): hdr is a volatile-qualified header pointer. The original re-reads the
-   packet cid in each branch and keeps lbu+andi for psize, which only volatile accesses give;
-   the receive buffer is written by SIF DMA (IOP), but the qualifier is not ruled on yet. */
-
 int _sceSifCmdIntrHdlr(int ca)
 {
     sceSifQword pkt[7];
-    sceSifQword *src, *dst;
+    sceSifQword *src;
     volatile sceSifCmdHdr *hdr;
-    sceSifCmdData *cd;
     CmdDataTable *table;
-    int size, n, i, id;
+    int n, i;
 
     table = &_data_table;
     EE_EI();
     hdr = (sceSifCmdHdr *)table->pbuf;
-    size = hdr->psize;
-    if (size == 0)
+    n = hdr->psize;
+    if (n == 0)
         return 0;
-    n = (size + 15) / 16;
-    src = (sceSifQword *)hdr;
+    n = (n + 15) / 16;
     hdr->psize = 0;
-    dst = pkt;
+    src = (sceSifQword *)hdr;
     for (i = 0; i < n; i++)
-        *dst++ = *src++;
+        pkt[i] = *src++;
     isceSifSetDChain();
     hdr = (sceSifCmdHdr *)pkt;
     if (hdr->cid < 0) {
-        id = hdr->cid & 0x7fffffff;
-        if (id < table->sys_size) {
-            cd = &table->sys_cmd_buffer[id];
-            if (cd->func != 0)
-                cd->func(pkt, cd->data);
+        n = hdr->cid & 0x7fffffff;
+        if (n < table->sys_size) {
+            if (table->sys_cmd_buffer[n].func != 0)
+                table->sys_cmd_buffer[n].func(pkt, table->sys_cmd_buffer[n].data);
         }
     } else {
-        id = hdr->cid;
-        if (id < table->size) {
-            cd = &table->cmd_buffer[id];
-            if (cd->func != 0)
-                cd->func(pkt, cd->data);
+        n = hdr->cid;
+        if (n < table->size) {
+            if (table->cmd_buffer[n].func != 0)
+                table->cmd_buffer[n].func(pkt, table->cmd_buffer[n].data);
         }
     }
     return 0;
