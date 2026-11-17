@@ -3,10 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111-01",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-gcse"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -17,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 74,
- "blocker": "Saved registers, row-pointer setup, texture packet snapshot and fog-limit hoisting; 920/916 bytes.",
- "note": "Wave091 C: eight attempts. Typed inline projection helper restores vector layout; explicit row w/depth cursors and held clip row pointers restore induction, with unsigned alpha shift. Native-array helper/profile changes unchanged; no-rerun and no-strength-reduce worse; fog-limit argument plus texture snapshot regressed. Best original profile retained."
+ "score": 11,
+ "blocker": "Only two clip row-pointer registers s3/s5 are swapped; equal 916-byte body, owned .data MATCH.",
+ "note": "Wave091 C: eight-attempt first pass 154 -> 74. One parent-authorized targeted reopen grounded by exact DrawFireRotateOne1 used helper-only source, divnop and removal of historical no-GCSE; 74 -> 11. All loops now match automatically. Parked after this single new check; no additional variants."
 }

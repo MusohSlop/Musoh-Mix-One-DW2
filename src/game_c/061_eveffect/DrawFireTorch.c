@@ -30,9 +30,6 @@ void DrawFireTorch(SplashSheet *sheet, int buf)
     SheetVertices *vertices;
     float q;
     int i;
-    float *w, *depth;
-    EffectVector *row;
-    EffectVector *row1, *row2;
 
     if (sceVu0ClipAll(&vMin, &vMax, GsWSMATRIX, &sheet->position, 1))
         return;
@@ -44,20 +41,16 @@ void DrawFireTorch(SplashSheet *sheet, int buf)
     sceVu0TransMatrix(work, work, &sheet->position);
     sceVu0MulMatrix(work, GsWSMATRIX, work);
     sceVu0MulMatrix(screen, work, (float (*)[4])sheet->f170);
-    row1 = (EffectVector *)screen[1];
-    row2 = (EffectVector *)screen[2];
-    row = (EffectVector *)screen;
-    w = &screen[0][3];
-    for (i = 3; i >= 0; i--, row++, w += 4)
-        sceVu0DivVectorXYZ(row, row, *w);
-    if (sceVu0ClipScreen3((EffectVector *)screen[0], row1, row2))
+    for (i = 0; i < 4; i++)
+        sceVu0DivVectorXYZ((EffectVector *)screen[i], (EffectVector *)screen[i], screen[i][3]);
+    if (sceVu0ClipScreen3((EffectVector *)screen[0], (EffectVector *)screen[1], (EffectVector *)screen[2]))
         return;
     if (sceVu0ClipScreen((EffectVector *)screen[3]))
         return;
-    for (i = 0, depth = &screen[0][2]; i < 4; i++, depth += 4) {
+    for (i = 0; i < 4; i++) {
         q = project_fog_vertex(iv, work, (EffectVector *)&sheet->f170[i * 4]);
         SHEET_VERTEXsetAlpha(vertices, i, (unsigned char)((unsigned int)(sheet->alpha * iv[3]) >> 8));
-        SHEET_VERTEXsetXYZF(vertices, i, iv[0], iv[1], (unsigned short)(unsigned int)*depth, (unsigned char)iv[3]);
+        SHEET_VERTEXsetXYZF(vertices, i, iv[0], iv[1], (unsigned short)(unsigned int)screen[i][2], (unsigned char)iv[3]);
         SHEET_VERTEXsetSTQ(sheet, vertices, i, q);
     }
     sceVif1PkRef(pk, SheetAlphaADD1, 6, 0, 0, 0);
