@@ -93,7 +93,10 @@ public:
 };
 
 typedef CModelData::SPrimData SPrimData;
-class CTextureManager;
+class CTextureManager {
+public:
+    unsigned int *AddChunk(unsigned int *, int, int);
+};
 
 struct SMatrixSet { CMatrix local, related, world; };   /* 0xc0 bytes per node */
 
@@ -188,6 +191,12 @@ public:
     CEnvelopePrim *envPrimTable;
     CEnvelopePrim *envelope;
     bool InitEnvelope();
+    unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
+};
+
+class CModelObj : public CLightModelObj {
+public:
+    virtual ~CModelObj();
     unsigned int *AddChunk(unsigned int *, CModelData::SPrimData *, int, CTextureManager *);
 };
 
