@@ -18,5 +18,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 84,
- "note": "List clearing order and non-strength-reduced loop profile restore entry argument lifetimes; source and generated loops remain nonmatching."
+ "note": "List clearing order and non-strength-reduced loop profile restore entry argument lifetimes; source and generated loops remain nonmatching. Exact command-menu and two-animation message layouts, the BGM text handle, and the typed selection table preserve all baseline instructions at score 84. The alternate selection test is worse and the out-of-line text helper is invalid."
 }
