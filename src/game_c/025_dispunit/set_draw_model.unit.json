@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 37,
- "blocker": "regalloc: data pointer s3 / counter s2 swapped (TU has B short-loop signature); decl order and for-loop forms tried"
+ "score": 31,
+ "blocker": "first-loop next-data copy and register allocation; initialization scheduling; extra8 bytes",
+ "note": "wave091/D: explicit next-data pointer before coordinate initialization loop body improves37\u219231. Early counter init40, scoped counter37, postincrement parent50, inline loop helper68. Seven iterations."
 }

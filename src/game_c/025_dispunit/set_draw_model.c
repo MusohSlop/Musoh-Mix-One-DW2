@@ -18,9 +18,10 @@ void set_draw_model(Draw *draw,Model *model,Motion *motion,int mode) {
  count=packed&65535;
  draw->count=count;draw->extra=packed>>16;
  if(count) {coordinate=base;i=count;do {
+  unsigned int *next_data = data + 1;
   if(*data==0xffffffff)GsInitCoordinate2(&motion->coordinate,coordinate);
   else GsInitCoordinate2(base+*data,coordinate);
- coordinate++;data++;
+ coordinate++;data=next_data;
  }while(--i);}
 
  base=draw->coordinates;

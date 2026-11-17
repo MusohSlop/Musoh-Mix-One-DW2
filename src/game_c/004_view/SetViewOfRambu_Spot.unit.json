@@ -16,5 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 60
+ "score": 60,
+ "blocker": "view-copy tail scheduling: GameView base CSE and scalar load/store ordering",
+ "note": "wave091/D: baseline60; inline push/copy helpers60; tail source orders75/100; no-gcse390. Seven iterations, baseline retained."
 }

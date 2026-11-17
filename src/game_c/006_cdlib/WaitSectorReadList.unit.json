@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 29,
  "blocker": "regalloc/cmov: original hoists constant 1 into s0 and builds done with movn; ours folds to slt/xori",
- "note": "wave5/g2b: do/while, while(!done), while(1)+break, ternary, char/short/unsigned done, full compiler matrix +-fno-gcse: always 29 (combine folds done to slt/xori; loop.c never hoists the 1)"
+ "note": "wave5/g2b: do/while, while(!done), while(1)+break, ternary, char/short/unsigned done, full compiler matrix +-fno-gcse: always 29 (combine folds done to slt/xori; loop.c never hoists the 1) | wave091/D: combined soft-reset/else completion flow28, break30, nested else29. Baseline retained: clearer remaining original constant-hoist/cmov blocker."
 }
