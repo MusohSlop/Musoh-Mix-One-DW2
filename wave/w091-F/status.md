@@ -48,3 +48,4 @@ set_leader_name: bound its 24-byte switch table at original .rodata+0xc920; owne
 OptionSetAnimeCommandFade: nonmatching 115 -> 84; corrected list-clear order and non-strength-reduced loop profile restore entry argument lifetimes; remaining loop allocation differs.
 Parked OptionCsr23Put (283) after 8 search iterations; known volatile declaration, coordinate helper, and profile variants did not improve the existing draft.
 KPutsSeatSub: nonmatching 555 -> 247; recovered seat count/animation layout, typed packet vertices, and shared lower-band rectangle code remove invalid aliases and byte/word access errors; packet-base scheduling remains.
+Ls5Make: nonmatching 776 -> 558; established volatile screen declarations restore screen reads/divisions. Parked after 2 attempts because the remaining fivefold RGB packing is the already-investigated Ls5MakeRGB blocker.
