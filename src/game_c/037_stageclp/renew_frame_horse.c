@@ -1,15 +1,7 @@
 #include "ee_macros.h"
+#include "034_horse.h"
 
 typedef struct __attribute__((aligned(16))) HVec { float x, y, z, w; } HVec;
-typedef struct HRider {
-    unsigned char pad0[0x17];
-    unsigned char mounted;
-    unsigned char pad18[0x90 - 0x18];
-    HVec rot;
-    HVec pos;
-    unsigned char pad_b0[0x8c + 0x50 - 0xb0 + 0x100];
-} HRider;
-/* rider fields used: +0x17 (u8), +0x8c (short state), +0x90 rot, +0xa0 pos, +0x1a0 old pos */
 typedef struct RHorse {
     unsigned char pad0[0x24];
     int *flags;
@@ -33,12 +25,12 @@ typedef struct RHorse {
     unsigned char pad1b2[0x1bc - 0x1b2];
     float angle;
     unsigned char pad1c0[0x1f0 - 0x1c0];
-    unsigned char *rider;
+    HorseUnit *rider;
 } RHorse;
 
-extern int gGameMode;
-extern void normal_action(RHorse *), run_frame_horse(RHorse *), set_motion_effect_horse(RHorse *);
-extern int CollisionDetectLine(void *, void *, void *, void *, int);
+extern int normal_action(RHorse *);
+extern void run_frame_horse(RHorse *), set_motion_effect_horse(RHorse *);
+extern int CollisionDetectLine(HVec *, float *, const HVec *, const HVec *, short);
 
 void renew_frame_horse(RHorse *h)
 {
@@ -49,6 +41,7 @@ void renew_frame_horse(RHorse *h)
     int type;
     float angle;
     float s, c, speed;
+    HorseInfo *horse = (HorseInfo *)h;
 
     if (h->dirword & 0xffffffff00000000ULL) {
         short *d = (short *)((char *)h + 0x19c);
@@ -123,9 +116,9 @@ void renew_frame_horse(RHorse *h)
         HVec *dir;
         ee_copy16(&h->prev, &h->old);
         ee_copy16(&h->old, &h->pos);
-        if (h->rider) {
+        if (horse->rider) {
             type = 4;
-            if (!h->rider[0x17])
+            if (!((const unsigned char *)horse->rider)[0x17])
                 type = 6;
         }
         else
@@ -144,22 +137,23 @@ void renew_frame_horse(RHorse *h)
             h->pos.z += line[0].z;
         }
     }
-    if (h->rider) {
-        short st = *(short *)(h->rider + 0x8c);
+    if (horse->rider) {
+        HorseUnit *rider = horse->rider;
+        short st = *(short *)((char *)rider + 0x8c);
         if (st != 80 && st != 79) {
-            float *dst = (float *)(h->rider + 0x50);
-            dst[0x50 / 4] = h->pos.x;
-            dst[0x54 / 4] = h->pos.y;
-            dst[0x58 / 4] = h->pos.z;
-            dst[0x5c / 4] = h->pos.w;
-            dst[0x40 / 4] = h->rot.x;
-            dst[0x44 / 4] = h->rot.y;
-            dst[0x48 / 4] = h->rot.z;
-            dst[0x4c / 4] = h->rot.w;
-            dst[0x150 / 4] = h->old.x;
-            dst[0x154 / 4] = h->old.y;
-            dst[0x158 / 4] = h->old.z;
-            dst[0x15c / 4] = h->old.w;
+            HorseFrame *dst = &rider->frame;
+            dst->position[0] = h->pos.x;
+            dst->position[1] = h->pos.y;
+            dst->position[2] = h->pos.z;
+            dst->position[3] = h->pos.w;
+            dst->rotation[0] = h->rot.x;
+            dst->rotation[1] = h->rot.y;
+            dst->rotation[2] = h->rot.z;
+            dst->rotation[3] = h->rot.w;
+            dst->previous[0] = h->old.x;
+            dst->previous[1] = h->old.y;
+            dst->previous[2] = h->old.z;
+            dst->previous[3] = h->old.w;
         }
     }
 }
