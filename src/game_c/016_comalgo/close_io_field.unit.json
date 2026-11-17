@@ -16,6 +16,6 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 165,
-  "note": "legacy draft from close_io_field.1.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Function-entry hasTarget303->258; natural &group_info[side][id]258->175; exact end_comalgo Clamp shape175->165. ClearWall scalar/pointer helpers unchanged; mutable leader202; transformed-coordinate helper212. Retained only early flag, direct array indexing and Clamp; cleanup removed unused has_target. Remaining coordinate copies and target/leader register lifetimes."
+  "score": 158,
+  "note": "legacy draft from close_io_field.1.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Function-entry hasTarget303->258; natural &group_info[side][id]258->175; exact end_comalgo Clamp shape175->165. ClearWall scalar/pointer helpers unchanged; mutable leader202; transformed-coordinate helper212. Retained only early flag, direct array indexing and Clamp; cleanup removed unused has_target. Remaining coordinate copies and target/leader register lifetimes. | Scope the message target and service-point recipient separately from the wall-group scan cursor. Restores the original a0 for the scan and its six field accesses and increment. Integer-first set_situation_data agrees with the canonical exact TU046 declaration; float-first emits identical code."
 }

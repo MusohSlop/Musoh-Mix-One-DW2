@@ -13,10 +13,18 @@ static inline int Clamp(int maximum,int value){int result=maximum;if(value<=maxi
 void close_io_field(Group*self){int pos[2],mask,message,i,x,y;int hasTarget=1;Group*g;point(self->data,pos);if(self->side==0){mask=16;message=53;}else{mask=32;message=15;}x=pos[0];y=pos[1];field_wall_data[x*2+1][y*2+1]&=~mask;
  g=group_info[self->side];for(i=254;i>=0;i--,g++)if(!g->hidden&&g->data[16]==6&&g->cell[0]==x&&g->cell[1]==y)g->mode=4;
  if(self->unit<145){if(unit_group[self->unit*5344+25]==145)hasTarget=0;}else if(self->target==255)hasTarget=0;
- if(hasTarget){
-  g=leader(target_group(self));
-  if(!dead_down(g))set_situation_data(message,g->data[10],0,self->x,self->z);
-  if(killed_player(self))change_player_service_point(100);
-  else{int value;g=leader(get_group(self->side^1,self->target));value=Clamp(99999,g->points+100);g->points=value;}
- }
+    if (hasTarget) {
+        Group *message_target = leader(target_group(self));
+
+        if (!dead_down(message_target)) {
+            set_situation_data(message, message_target->data[10], 0, self->x, self->z);
+        }
+        if (killed_player(self)) {
+            change_player_service_point(100);
+        } else {
+            Group *opponent_leader = leader(get_group(self->side ^ 1, self->target));
+            int value = Clamp(99999, opponent_leader->points + 100);
+            opponent_leader->points = value;
+        }
+    }
 }
