@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 31,
  "blocker": "draft from legacy slot_E249.c; not yet iterated",
- "note": "wave5/g7b: ours hoists the actuator base (work+304) above the act/oldact loop (extra t-reg); InitActuators index/pointer/param forms unchanged"
+ "note": "wave5/g7b: ours hoists the actuator base (work+304) above the act/oldact loop (extra t-reg); InitActuators index/pointer/param forms unchanged | wave091/D: baseline31 confirmed; no-gcse348, no-rerun-loop89, no-expensive-optimizations31. Retained source."
 }
