@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 248,
- "note": "Separated frame/list access and reused 600-tick phase remainder; palette stores and RGBA scheduling remain. Native 144-byte packet and 24-byte RGBA vertex records recover the original frame and payload address sequence."
+ "score": 234,
+ "note": "Separated frame/list access and reused 600-tick phase remainder; palette stores and RGBA scheduling remain. Native 144-byte packet and 24-byte RGBA vertex records recover the original frame and payload address sequence. Native GS vertices and the first animation active word preserve baseline. A single tick snapshot feeds both cycles, and dividing the 600-tick position at palette selection improves 248 to 234."
 }
