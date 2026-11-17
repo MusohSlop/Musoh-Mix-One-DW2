@@ -17,7 +17,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 68,
+ "score": 4,
  "note": "(big3f) -fno-strict-aliasing: 267 -> 70; wave091 capped8 across root4 DMA/row/order probes and B4: rows after matrix header169, typed GS environment201, SDK unsigned long70, whole-Part environment helper70. All restored; remaining constant live ranges/zero-store scheduling. Nov17 A authorized ABI follow-up: one native check corrects local SetAlphaEnv signature to exact005 definition (int return, U64* packet, uchar alpha parameters), improving70->68 by restoring post-call vector destination v1. Remaining pre-call scheduling and final mode-load order unchanged; no repeat of earlier capped trials. Ordinary pinned compile and whole check.py valid MISMATCH,604B; complete4-byte .lit4 MATCH. No headers/tools changed. Matched particle matrix setup and send routines identify the draw packet and three aligned matrix packets; the matched draw routine identifies the mode-2 visibility field.",
- "blocker": "Remaining constant lifetime/zero-store scheduling before SetAlphaEnv and gGameMode load order in final scalar initialization; ABI follow-up parked after correcting prototype."
+ "blocker": "Only the gGameMode load and mode mask still move ahead of the final float initializers.",
+ "native_packet_store_order": "Port the verified NOP and interleaved DMA/GIF tag initialization to the native packet layout. Capture the GIF register selector word before writing the last DMA command. Direct relocation-aware mismatch improves 68 to 4 at 604/604 bytes with the complete 4-byte .lit4 matching."
 }

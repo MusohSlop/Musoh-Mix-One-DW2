@@ -38,17 +38,18 @@ void set_vu1_part_obj(Part *part,const PVector *position,U64 tex0,unsigned short
  part->drawPacket.header.nop0=0;part->drawPacket.header.nop1=0;
  part->drawPacket.header.unpack=0x6c05000c;
  part->drawPacket.texcoords[0][0]=0.0f;part->drawPacket.texcoords[0][1]=0.0f;part->drawPacket.texcoords[0][2]=1.0f;part->drawPacket.texcoords[0][3]=0.0f;
+ part->drawPacket.buffer.nop0 = 0;
+ part->drawPacket.buffer.nop1 = 0;
+ part->billboard.header.nop0=0;
+ part->billboard.header.nop1=0;
+
  part->drawPacket.texcoords[1][0]=0.0f;part->drawPacket.texcoords[1][1]=1.0f;part->drawPacket.texcoords[1][2]=1.0f;part->drawPacket.texcoords[1][3]=0.0f;
  part->drawPacket.texcoords[2][0]=1.0f;part->drawPacket.texcoords[2][1]=0.0f;part->drawPacket.texcoords[2][2]=1.0f;part->drawPacket.texcoords[2][3]=0.0f;
  part->drawPacket.texcoords[3][0]=1.0f;part->drawPacket.texcoords[3][1]=1.0f;part->drawPacket.texcoords[3][2]=1.0f;part->drawPacket.texcoords[3][3]=0.0f;
  part->drawPacket.gifTag[3]=4;part->drawPacket.gifTag[2]=0x24242421;part->drawPacket.gifTag[1]=0x912a4000;part->drawPacket.gifTag[0]=0x8028;
  part->drawPacket.buffer.offset = 0x03000014;
- part->drawPacket.buffer.nop0 = 0;
  part->drawPacket.buffer.base = 0x020001f4;
- part->drawPacket.buffer.nop1 = 0;
  part->billboard.header.cycle=0x01000404;
- part->billboard.header.nop0=0;
- part->billboard.header.nop1=0;
  part->billboard.header.unpack=0x6c040004;
  part->worldToScreen.header.cycle=0x01000404;
  part->worldToScreen.header.nop0=0;
@@ -58,8 +59,14 @@ void set_vu1_part_obj(Part *part,const PVector *position,U64 tex0,unsigned short
  part->worldToCamera.header.nop0=0;
  part->worldToCamera.header.nop1=0;
  part->worldToCamera.header.unpack=0x6c040008;
- part->dma[0]=0;part->dma[1]=0;part->dma[2]=0;part->dma[3]=0x5000000a;
- part->environmentTag[0]=PARTENVSET_TAG[0];part->environmentTag[1]=PARTENVSET_TAG[1];
+ part->dma[0]=0;
+ part->environmentTag[0]=PARTENVSET_TAG[0];
+ part->dma[1]=0;part->dma[2]=0;
+ {
+  U64 environmentRegisters=PARTENVSET_TAG[1];
+  part->dma[3]=0x5000000a;
+  part->environmentTag[1]=environmentRegisters;
+ }
  part->primitive=0x25c;part->primitiveAddress=0;part->tex0=tex0;part->tex0Address=7;
  part->tex1=0x61;part->tex1Address=0x15;part->test=0x51001;part->testAddress=0x48;part->clamp=5;part->clampAddress=9;
  SetAlphaEnv(part->alphaEnvironment,1,128,128,1);
