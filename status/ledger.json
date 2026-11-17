@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T16:36:28+00:00",
+ "generated_utc": "2026-11-17T17:04:55+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -4638,7 +4638,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/025_dispunit/init_motion_table.c",
-   "score": 11
+   "score": 3
   },
   {
    "address": "0x22fee8",
@@ -16338,7 +16338,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/070_killcnt/KCNT_DrawCount.c",
-   "score": 737
+   "score": 721
   },
   {
    "address": "0x2be8b0",
@@ -16357,7 +16357,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/070_killcnt/KCNT_DrawCombo.c",
-   "score": 852
+   "score": 843
   },
   {
    "address": "0x2befc8",
@@ -19578,7 +19578,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp",
-   "score": 94
+   "score": 92
   },
   {
    "address": "0x2e23d8",
@@ -22031,7 +22031,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp",
-   "score": 105
+   "score": 79
   },
   {
    "address": "0x2f4e08",
@@ -22079,7 +22079,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
-   "score": 68
+   "score": 64
   },
   {
    "address": "0x2f57d0",

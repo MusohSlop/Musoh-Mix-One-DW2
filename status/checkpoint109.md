@@ -1,0 +1,9 @@
+Checkpoint109: unchanged confirmed totals3339/3704 functions (90.146%);773736/1183728 function bytes (65.364%).
+
+Verification is incremental: checkpoint108 fully rebuilt2658units with no failed claims. Nine isolated changed units were freshly rebuilt and checked for109; all nine remain valid nonmatching, with no invalid results, exact regressions or unexpected matches. Unchanged functions were not rebuilt again. The report is status/checkpoint109_incremental.json; reproduce with python tools/check_changed.py --base 968a3b13 --out EMPTY_SCRATCH_DIR. Shared headers/settings/ownership were unchanged.
+
+Retained improvements: init_motion_table11->3, KCNT_DrawCount737->721, KCNT_DrawCombo852->843, InitGraphics94->92, CModelObj::AddChunk68->64, CLightModelObj::InitEnvelope105->79. Other changed units carry verified native GS type/metadata corrections. No new exact functions this checkpoint. The new wrapper rejects shared/dirty/untracked/unsupported input changes and includes recursive include-shadow checks; existing verifier/checker/toolchain untouched.
+
+Bounded searches: object loader445iterations/no gain; motion table409iterations/clean3 retained; stage texture576iterations/no valid gain; vertex animation496iterations/no valid gain. Semantic changes, added volatile and uninitialized-path candidates were rejected. Do not repeat these same-draft searches without new evidence.
+
+Next: G investigates original unused FP-save behavior in048 set_motion_evrob_obj from disassembly/callers and compiler RTL. Parameter order for set_next_motion is ambiguous: both callee definitions MATCH132B. Candidate2efb62a4 is NOT integrated; main retains caller65. Other deferred functions remain in the existing ledger and wave notes. Source branches and tools are preserved in the checkpoint; original inputs, exact bodies, pinned settings and unrelated projects remain untouched.
