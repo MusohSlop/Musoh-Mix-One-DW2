@@ -17,10 +17,11 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 54,
- "blocker": "604/604 bytes. Saved-register allocation, get_buff_w-to-allocation scheduling, and the width-loop entry differ.",
+ "score": 40,
+ "blocker": "604/604 bytes. Remaining differences are saved-register order, register allocation over the transfer, and the width exponent input register.",
  "note": "Wave091-D eight trials: 472;64-bit result/constant and allocator type/arity471; short-return do/while exponent helper363; header-base/environment lifetimes239; no-strict-aliasing239;64-bit mode229; no-expensive-optimizations307;991111-01 profile229. Retained990721/no-gcse profile. No macros or volatile; no extra unused call arguments. Resume A: exact-callee API234; return-only229; native TIM header275; u64 mode selector/streamed dimensions162; native ushort format and unsigned block count155. Six probes plus final whole check; no extra arguments/macros.",
  "texture120": "Use one native TIM header cursor for the size, signed dimensions, and image payload. Keep the rounded transfer block count in its SDK halfword type. Whole MISMATCH588/604 B. The original logical block-count shift is recovered; exponent-loop padding and several register assignments remain.",
  "texture_descriptor_fields": "Prepare the PSM and block-width values before the corresponding exponent loops, in original order. Height and block-count allocations and the second exponent loop check improve. Score 111 to 110, whole MISMATCH with 12 resolved relocations and no owned data.",
- "native_adjusted_axes": "The original passes independent halfword outputs to get_buff_w at sp+0 and sp+2, as in LoadTim2ImgToAdr. The transfer block width keeps the SDK halfword type. The TEX0 format carrier is packed beside TW, and the stride is packed beside TH, matching the original descriptor groups. Score 110 to 54 and full 604-byte extent. Direct MISMATCH with 12 resolved relocations and no owned data."
+ "native_adjusted_axes": "The original passes independent halfword outputs to get_buff_w at sp+0 and sp+2, as in LoadTim2ImgToAdr. The transfer block width keeps the SDK halfword type. The TEX0 format carrier is packed beside TW, and the stride is packed beside TH, matching the original descriptor groups. Score 110 to 54 and full 604-byte extent. Direct MISMATCH with 12 resolved relocations and no owned data.",
+ "native_psm_call_width": "Five pinned builds. A signed halfword PSM feeds get_buff_w at +0xc0 and sceGsSetDefLoadImage at +0x120 directly, as in LoadTim2ImgToAdr. Its separate 64-bit carrier at +0x178 preserves the original TEX0 format field. The TIM size field and 12-byte header extent agree with LoadPixel, and the exact TIM wrapper supplies the unsigned container type word. Score 54 to 40. Direct relocated MISMATCH with 12 resolved relocations and no owned data."
 }
