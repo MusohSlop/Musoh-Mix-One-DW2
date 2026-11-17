@@ -16,7 +16,7 @@ extern u64 OTexGet(int,int);
 static inline void InitDesc(int id,int enable,int type){Descriptor*d=&ocp->desc[id];ocp->list[id].enable=enable;ocp->list[id].desc=d;d->type=type;d->tail=0;d->enable=1;}
 static inline void RGB(Vertex *v,int r,int g,int b){v->color=(u64)r|((u64)g<<8)|((u64)b<<16)|((u64)128<<24)|((u64)1<<32);}
 static inline void SetColors(Quad*q,int r,int g,int b){RGB(&q->v[0],r,g,b);RGB(&q->v[1],r,g,b);RGB(&q->v[2],r,g,b);RGB(&q->v[3],r,g,b);}
-static inline void XY(Vertex*v,int x,int y){v->z=0;v->x=x<<4;v->y=y<<4;}
+static inline void XY(Vertex*v,int y,int x){v->z=0;v->x=x<<4;v->y=y<<4;}
 static inline void UV(Quad*q,int x,int y,int w,int h){q->v[0].u=x<<4;q->v[0].v=y<<4;q->v[1].u=(x+w)<<4;q->v[1].v=y<<4;q->v[2].u=x<<4;q->v[2].v=(y+h)<<4;q->v[3].u=(x+w)<<4;q->v[3].v=(y+h)<<4;}
 static inline Packet *GetPacket(int frame,int index){return (Packet*)((char*)ocp+(frame*0x1a820+0x140))+index;}
 void OBackMake(int id){
@@ -33,10 +33,10 @@ case 3:case 4:case 5:SetColors(q,im->value[0],im->value[1],im->value[2]);break;
 case 14:case 15:case 16:case 17:case 18:case 19:case 20:case 21:case 22:case 23:case 24:case 25:case 26:case 27:case 28:case 29:case 30:case 31:case 32:case 33:case 34:case 35:case 36:case 37:case 38:SetColors(q,im->value[5],im->value[6],im->value[7]);break;
 }
  if(id>=3&&id<6){
-  XY(&q->v[0],gScreenX+im->value[3],gScreenY+im->value[4]/gResV_div);
-  XY(&q->v[1],gScreenX+im->value[5],gScreenY+im->value[6]/gResV_div);
-  XY(&q->v[2],gScreenX+im->value[3],gScreenY+im->value[6]/gResV_div);
-  XY(&q->v[3],gScreenX+im->value[5],gScreenY+im->value[8]/gResV_div);
+  XY(&q->v[0],gScreenY+im->value[4]/gResV_div,gScreenX+im->value[3]);
+  XY(&q->v[1],gScreenY+im->value[6]/gResV_div,gScreenX+im->value[5]);
+  XY(&q->v[2],gScreenY+im->value[6]/gResV_div,gScreenX+im->value[3]);
+  XY(&q->v[3],gScreenY+im->value[8]/gResV_div,gScreenX+im->value[5]);
  }else{int x=gScreenX+im->value[1],y=gScreenY+im->value[2]/gResV_div,w=im->value[3],h=im->value[4]/gResV_div;
   q->v[0].z=0;q->v[1].z=0;q->v[2].z=0;
   q->v[3].x=q->v[1].x=(x+w)<<4;q->v[3].z=0;q->v[2].x=q->v[0].x=x<<4;q->v[1].y=q->v[0].y=y<<4;q->v[3].y=q->v[2].y=(y+h)<<4;
