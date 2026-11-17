@@ -1,20 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2004b0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 195
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2004b0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 66,
+  "blocker": "wave091/C: inline the line-clear body explicitly (prior baseline retained a local ClearLine call and was INVALID); use short row counter. Full body now checked, 66 remains in loop induction/register allocation and scheduling; parked after eight attempts.",
+  "note": " | D API audit: exact kSndWrapBGMstop returns int; exact sceGsSyncPath timeout is unsigned short. Corrected local prototypes, code-neutral66; whole MISMATCH500/496 B,26relocs. Original call instructions explicitly pass four arguments to SetCrtOnOff, so preserved that caller ABI despite one-argument reconstructed callee. Two checks inclbaseline; no further supported ABI change."
 }

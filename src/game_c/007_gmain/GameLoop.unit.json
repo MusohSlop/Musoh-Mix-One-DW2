@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.10-ee-001003-1"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x20dfa0"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 45,
- "blocker": "regalloc s6/s7 (winCamera vs &gVif1Packet) and where the 0x70003ffc frame address is kept in s0 vs rebuilt with lui (and &gVif1Packet rebuilt in the cinema branch)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.10-ee-001003-1"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x20dfa0"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 15,
+  "blocker": "Only winCamera/packet base s6/s7 allocation remains; original and compiled2152B. Recovered frame address scope: fixed alpha uses Frame getter, fp declared after that branch. Two checks before interruption; whole owned-data check completed on resume.",
+  "note": "F targeted phase: four source checks total including two pre-outage. Retained late frame pointer45->15 at2152B. Per-arm winCamera assignment15 canonicalizes to same7refs/772life, packet7/842. Removing redundant inner assignment21 moves winCamera below both packet and maindata and deletes original stores; rejected. No native new lifetime lever remains, no padding/extra uses. | D API audit: exact g_WinCamSetBaseDynamic uses const float input, float position output, scalar float angle output; SetViewBaseMATRIX accepts const float position plus float angle. Corrected pointer domains and scalar rotation local. msSeOn matches exact uint,uint,u8,u8,u8 signature. Code-neutral15; whole MISMATCH2152/2152 B,185relocs. Two checks inclbaseline; remaining winCamera/packet register swap unchanged."
 }

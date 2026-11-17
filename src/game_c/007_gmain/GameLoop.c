@@ -12,13 +12,13 @@ extern struct Packet459 gVif1Packet[2];
 extern unsigned int gGameMode,gGameModeSet,gGameModeClear;
 extern volatile int g_bSoftReset;
 extern volatile unsigned long long pad_tr;
-extern void g_ClearEventStack(void),start_scienario_set(void),set_cof2light(int),SetDraw(int),msSeOn(int,int,int,int,int),fade_start(int,int,int),IntoBriefingPlayer(void),GameBriefingProc(void),ExitBriefingPlayer(void),algo_disp_check(void),CheckDispUnit(void),calc_unit_matrix(void),set_List_control(int),set_camera_player(struct Player459*),SetVibration(int,int,int),SetLight(void),SetView(void),CheckAttack(void),set_effects(void),MoveArrow(void),action(struct Player459*),MoveItem(void),move_comalgo(void),horse_action(void),MobjListCont(void),SetWeaponLocus(void),MKNJ_MoveName(void),EINF_MoveBan(void),IMES_MoveInfo(void),set_minimap(void),set_mainsprt(void),set_situation_disp(void),every_stage_anim_renew(void),dismount_horse(void*),g_WinCamSetBaseDynamic(int,Quad*,Quad*,float*),SetViewBaseMATRIX(Quad*,float),SetPlayerMotion(int),ClipDispUnit(void),g_EventSetFadeFlag(int),g_EventSetEndFlag(int),g_EventSaveFadeType(int),GetViewPos(Quad*),draw_stage(Quad*),draw_farscene(void),DrawItem(void),disp_shadows(void),disp_unit(void),DrawArrow(void),draw_stage_transparent(void),fade_set_alpha_fixed(struct Packet459*,int,int),draw_List_control(int),draw_minimap(void),DMES_MoveDrawFont(void),MKNJ_DrawName(void),EINF_DrawBan(void),IMES_DrawInfo(void),draw_mainsprt(void),KPutsVifTrans(void),fade_set_alpha(struct Packet459*,int),SMES_DrawMess(void),g_EventSetCinemaScope(struct Packet459*,int),msSePointEnv(void),kSndWrapFlush(int),SetClearColor(int,int,int);
+extern void g_ClearEventStack(void),start_scienario_set(void),set_cof2light(int),SetDraw(int),msSeOn(unsigned int,unsigned int,unsigned char,unsigned char,unsigned char),fade_start(int,int,int),IntoBriefingPlayer(void),GameBriefingProc(void),ExitBriefingPlayer(void),algo_disp_check(void),CheckDispUnit(void),calc_unit_matrix(void),set_List_control(int),set_camera_player(struct Player459*),SetVibration(int,int,int),SetLight(void),SetView(void),CheckAttack(void),set_effects(void),MoveArrow(void),action(struct Player459*),MoveItem(void),move_comalgo(void),horse_action(void),MobjListCont(void),SetWeaponLocus(void),MKNJ_MoveName(void),EINF_MoveBan(void),IMES_MoveInfo(void),set_minimap(void),set_mainsprt(void),set_situation_disp(void),every_stage_anim_renew(void),dismount_horse(void*),g_WinCamSetBaseDynamic(int,const float*,float*,float*),SetViewBaseMATRIX(const float*,float),SetPlayerMotion(int),ClipDispUnit(void),g_EventSetFadeFlag(int),g_EventSetEndFlag(int),g_EventSaveFadeType(int),GetViewPos(Quad*),draw_stage(Quad*),draw_farscene(void),DrawItem(void),disp_shadows(void),disp_unit(void),DrawArrow(void),draw_stage_transparent(void),fade_set_alpha_fixed(struct Packet459*,int,int),draw_List_control(int),draw_minimap(void),DMES_MoveDrawFont(void),MKNJ_DrawName(void),EINF_DrawBan(void),IMES_DrawInfo(void),draw_mainsprt(void),KPutsVifTrans(void),fade_set_alpha(struct Packet459*,int),SMES_DrawMess(void),g_EventSetCinemaScope(struct Packet459*,int),msSePointEnv(void),kSndWrapFlush(int),SetClearColor(int,int,int);
 extern int fade_set_time(void),kSndWrapBGMstatus(void),SMES_MoveMess(int),g_EventGetFadeFlag(void),g_EventGetEndFlag(void),g_EventGetCancelFlag(void);
 static __inline__ int Frame(void){return *(int*)0x70003ffc;}
 static __inline__ void Toggle(unsigned int f){if(gGameMode&f)gGameModeClear|=f;else gGameModeSet|=f;}
 int GameLoop(void)
 {
- float view[4],winBase[4],rotation[4];
+ float view[4],winBase[4],rotation;
  int winCamera=0,previousStatus=0,timer=0,done;
  g_ClearEventStack();gGameModeSet=0;gGameModeClear=0;
  start_scienario_set();wait_vsync();set_cof2light(15);SetDraw(1);
@@ -55,8 +55,8 @@ int GameLoop(void)
       winCamera=1;
       if(gGameMode&0xc0){
        struct Actor459*a;
-       dismount_horse(gPlayerData.unit);g_WinCamSetBaseDynamic(maindata.side,&gPlayerData.actor->position,(Quad*)winBase,rotation);
-       a=gPlayerData.actor;ee_copy16(&a->position,winBase);ee_copy16(&a->previous,winBase);ee_copy16(&a->base,winBase);a->state=0;a->angle=rotation[0];SetViewBaseMATRIX((Quad*)winBase,rotation[0]);
+       dismount_horse(gPlayerData.unit);g_WinCamSetBaseDynamic(maindata.side,(const float*)&gPlayerData.actor->position,winBase,&rotation);
+       a=gPlayerData.actor;ee_copy16(&a->position,winBase);ee_copy16(&a->previous,winBase);ee_copy16(&a->base,winBase);a->state=0;a->angle=rotation;SetViewBaseMATRIX(winBase,rotation);
        if(gGameMode&0x40)SetPlayerMotion(61);else SetPlayerMotion(57);winCamera=1;
       }
      }
@@ -74,8 +74,8 @@ int GameLoop(void)
    }
   }
   GetViewPos((Quad*)view);draw_stage((Quad*)view);draw_farscene();if(!(gGameMode&2))DrawItem();disp_shadows();disp_unit();DrawArrow();draw_stage_transparent();
+  if(gGameMode&0x1400){int f=Frame();fade_set_alpha_fixed(&gVif1Packet[f],f,48);}
   {int *fp=(int*)0x70003ffc;
-  if(gGameMode&0x1400){int f=*fp;fade_set_alpha_fixed(&gVif1Packet[f],f,48);}
   draw_List_control(*fp);draw_minimap();DMES_MoveDrawFont();
   if((gGameMode&0x12)!=2){
    MKNJ_DrawName();EINF_DrawBan();IMES_DrawInfo();draw_mainsprt();KPutsVifTrans();
