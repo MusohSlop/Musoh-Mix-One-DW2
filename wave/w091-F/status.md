@@ -64,3 +64,4 @@ Parked MMcSizeChkSub (54) after 7 fresh attempts; context scopes, phase helper, 
 ORecordKPuts: nonmatching 1168 -> 974; known static data bindings remove unresolved aliases; fixed selector/category distinction and rank-string/variadic declarations. Eight attempts leave substantial tail-merging/allocation differences; owned format data remains unreconstructed.
 Parked OptionMainInput (99) after 8 attempts; sequential/nested switch and explicit zero-input cases do not reproduce the original decision tree.
 g_set_smallmap_kyoten: MATCH, 1,264 code bytes plus 4 owned .lit4 bytes; reused exact g_set_objMatrix body, post-write list increment, and natural rotation-axis store order recover all matrix/loop scheduling (8 attempts). Existing shared EE matrix macro only.
+MMcChDirSub: nonmatching 73 -> 31; clear-loop count initialization restores most pointer/counter allocation. Saved-register swap and two loop ties remain after 8 attempts.
