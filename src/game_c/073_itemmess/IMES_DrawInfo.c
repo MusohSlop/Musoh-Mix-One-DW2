@@ -49,7 +49,7 @@ static __inline__ void sprite_position(ImesQuad *p, unsigned short x0, unsigned 
 }
 static __inline__ void sprite_texture(ImesQuad *p, IVec *a, IVec *b)
 {
- u64 clamp=((u64)a->i[0]<<4)|((u64)(b->i[1]-1)<<34)|(((u64)(b->i[0]-1)<<14)|10)|((u64)a->i[1]<<24);
+ u64 clamp=10|((u64)a->i[0]<<4)|((u64)(b->i[0]-1)<<14)|((u64)a->i[1]<<24)|((u64)(b->i[1]-1)<<34);
  p->u0=a->h[0]<<4;p->v0=a->h[2]<<4;
  p->u1=b->h[0]<<4;p->v1=b->h[2]<<4;
  p->tex0=clamp;
@@ -91,9 +91,9 @@ void IMES_DrawInfo(void)
   view[0]=m->pos[0];view[1]=m->pos[1];view[2]=m->pos[2];view[3]=m->pos[3];
   sceVu0TransMatrix(trans,rotm,view);
   sceVu0MulMatrix(world,GsWSMATRIX,trans);
-  w[0]=IMES_Tex[IMES_DispTable[m->type][2]].w;
-  w[1]=IMES_Tex[IMES_DispTable[m->type][3]].w;
   hw=((float)IMES_Tex[IMES_DispTable[m->type][0]].w+(float)IMES_Tex[IMES_DispTable[m->type][1]].w)*0.5f;
+  w[1]=IMES_Tex[IMES_DispTable[m->type][3]].w;
+  w[0]=IMES_Tex[IMES_DispTable[m->type][2]].w;
   x1=-hw+(float)IMES_Tex[IMES_DispTable[m->type][0]].w;
   x2=hw-w[1];
   IMES_InfoVert[0][0]=-hw;IMES_InfoVert[0][1]=0.0f-ofs[0];
