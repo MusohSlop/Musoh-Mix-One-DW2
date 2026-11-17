@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 115,
- "blocker": "Complete typed draft; owned .rodata MATCH. Remaining callee-saved register allocation and packet/copy scheduling. Uses shared resident 0x40 rotzyx; 64-byte copy stays native C with four TImode snapshots (no fixed-register asm)."
+ "score": 46,
+ "blocker": "The bank copy's register allocation and scheduling still differ. The complete candidate is 464/464 B with the 16 owned .rodata bytes matching.",
+ "note": "Typed two-bank packets and direct texture-tag fields recover the original frame, initial register allocation and tag stores. The column/quadword matrix union preserves the W clear before the matrix copy. The lower-score raw-cast probe moved that store after the copy and was discarded. Whole valid MISMATCH with 13 grounded relocations. Shared headers and profile unchanged."
 }
