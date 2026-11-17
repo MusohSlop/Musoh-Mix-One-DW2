@@ -16,17 +16,18 @@ static inline int reserve_font(FontSlots *slots) {
 }
 static inline int set_font(FontSlots *slots,const char *text,const short *rect,int center) {
     int x=rect[0],y=rect[1],width=rect[2],height=rect[3];
-    int index;
-    int *handle;
-    if(!*text)return -1;
-    index=reserve_font(slots);
-    if(index<0)return -1;
-    KWindowSetCentering(center);
-    KWindowPos(x,y);
-    KWindowSize(width,height);
-    KWindowMojiSize(height);
-    handle=&slots->handles[index];
-    *handle=KPuts(text);
+    int index = -1;
+
+    if (*text) {
+        index = reserve_font(slots);
+        if (index < 0)
+            return -1;
+        KWindowSetCentering(center);
+        KWindowPos(x, y);
+        KWindowSize(width, height);
+        KWindowMojiSize(height);
+        slots->handles[index] = KPuts(text);
+    }
     return index;
 }
 
