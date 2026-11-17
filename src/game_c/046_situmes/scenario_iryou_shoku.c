@@ -55,9 +55,9 @@ void scenario_iryou_shoku(void)
         if (!check_dead_for_leader(group) && !check_dead_for_leader(&group_info[0][3])
             && !check_dead_for_leader(&group_info[0][15])) {
             other = &group_info[0][0];
-            if ((maindata.army[0][other[1].army].contact >> group_info[1][5].army) & 1) {
-                algo_buff.flag[3] = 1;
+            if ((situ_army(0, other[1].army)->contact >> group_info[1][5].army) & 1) {
                 algo_buff.time = maindata.time;
+                algo_buff.flag[3] = 1;
                 situ_push_message(246, 1, group_info[1][1].army, 0, 0);
                 situ_push_message(207, 0, 0, 31500.0f, 73500.0f);
                 situ_push_message(208, 0, 0, 0, 0);
