@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x27b718"], "tier": "exact", "state": "nonmatching", "score": 283, "note": "first complete draft imported from legacy slot_E272.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x27b718"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 281,
+ "note": "Verified menu command union, glyph packet, two-animation message, selection table and adjacent coordinate output fields. Correct disabled-list clear order reduces 283 to 281. Frame-address spelling is neutral. Canonical volatile divider declaration recovers four reads and 720-byte code but worsens scheduling (359 to 361), so the prior declaration is retained in this nonmatching draft."
+}
