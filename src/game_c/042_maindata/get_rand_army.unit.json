@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 17,
- "blocker": "The counting pass has one remaining operand order difference. The selection pass still differs in group base scheduling and register assignment.",
- "note": "The counting pass derives the leader record and side displacement separately. Both lookups address the full group table object and the object has all nine relocations resolved."
+ "score": 2,
+ "blocker": "Two commuted ADDU operands remain at offsets 0x88 and 0x138.",
+ "note": "Both passes derive separate signed leader and side displacements into the full group table. The selected result preserves the original eligible ordinal. All nine relocations resolved."
 }
