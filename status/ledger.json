@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:14:57+00:00",
+ "generated_utc": "2026-11-17T20:18:52+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -7405,7 +7405,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CollisionDetectLine.c",
-   "score": 247
+   "score": 244
   },
   {
    "address": "0x24ea68",
@@ -8123,7 +8123,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/042_maindata/load_start_player_data.c",
-   "score": 295
+   "score": 217
   },
   {
    "address": "0x255fa0",
@@ -8179,7 +8179,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/042_maindata/army_data_calc.c",
-   "score": 90
+   "score": 64
   },
   {
    "address": "0x2569a8",
@@ -8995,7 +8995,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsVifTrans.c",
-   "score": 667
+   "score": 627
   },
   {
    "address": "0x25ea98",
@@ -10440,7 +10440,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionAnimeCommandMove.c",
-   "score": 152
+   "score": 121
   },
   {
    "address": "0x278500",
@@ -10534,7 +10534,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OCommandMsgOnOff.c",
-   "score": 179
+   "score": 165
   },
   {
    "address": "0x27a440",
@@ -12470,7 +12470,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/053_ending/still_load.c",
-   "score": 24
+   "score": 16
   },
   {
    "address": "0x291068",
@@ -15388,7 +15388,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/063_evefcty/_SetDispPosAll.c",
-   "score": 90
+   "score": 61
   },
   {
    "address": "0x2b2fb0",
@@ -15444,7 +15444,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/063_evefcty/_SetAllStgEfctObjPos.c",
-   "score": 73
+   "score": 56
   },
   {
    "address": "0x2b3f48",
@@ -15479,9 +15479,8 @@
    "size": 568,
    "tu": "063_evefcty.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/063_evefcty/_InitThunder.c",
-   "score": 93
+   "state": "exact-macro",
+   "unit": "main:src/game_c/063_evefcty/_InitThunder.c"
   },
   {
    "address": "0x2b4620",
@@ -22850,7 +22849,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/AddTextureFromDIB.cpp",
-   "score": 763
+   "score": 758
   },
   {
    "address": "0x2f99e0",
