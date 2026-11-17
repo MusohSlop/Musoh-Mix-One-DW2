@@ -15,7 +15,7 @@ void Bri_set();                                  /* extern */
 s32 CheckSectorReadList(); /* extern */
 void FlushCache();                        /* extern */
 void KPutsFade();           /* extern */
-void KPutsPlAlphaSet();         /* extern */
+void KPutsPlAlphaSet(unsigned int, unsigned int, int);
 void KPutsSeatFlagChg();             /* extern */
 void KPutsVifTrans();                            /* extern */
 s32 NowBgmVolumGet();                        /* extern */
@@ -178,7 +178,7 @@ s32 Bri_main(void) {
     s64 temp_s2_4;
     s64 temp_v0_7;
     s64 temp_v1_10;
-    s64 var_s5_2;
+    int font_alpha;
     const char *text;
     const char *var_v1_4;
     s8 character;
@@ -678,11 +678,11 @@ loop_191:
                 temp_a1_2 = temp_a5->loading_time;
                 temp_a6 = (char *)temp_a5 + ((*(s32 *)0x70003FFC * 0xD10) + 0x21C0);
                 if (temp_a1_2 < 0x1E) {
-                    var_s5_2 = 0x80 - ((s32) (temp_a1_2 << 7) / 30);
+                    font_alpha = 0x80 - ((s32) (temp_a1_2 << 7) / 30);
                 } else {
-                    var_s5_2 = 0;
+                    font_alpha = 0;
                 }
-                temp_a1_3 = var_s5_2 << 0x18;
+                temp_a1_3 = (u64)font_alpha << 0x18;
                 temp_a4 = temp_a6 + 0x930;
                 temp_v0_7 = temp_a1_3 | ((((1ULL << 0x10) | 0x60) << 0x10) | 0x6060);
                 temp_a0_5 = temp_a1_3 | (((s64)0x8010 << 0x11));
@@ -691,7 +691,7 @@ loop_191:
                 BRI_FIELD(temp_a6, s64 *, 0xB0) = temp_v0_7;
                 BRI_FIELD(temp_a4, s64 *, 0x38) = temp_a0_5;
                 BRI_FIELD(temp_a4, s64 *, 0x18) = temp_v0_7;
-                temp_v1_10 = ((s64) (var_s5_2 >> 1) << 0x18) | ((((1ULL << 0x10) | 0x50) << 0x10) | 0x5050);
+                temp_v1_10 = ((u64)(font_alpha >> 1) << 0x18) | ((((1ULL << 0x10) | 0x50) << 0x10) | 0x5050);
                 BRI_FIELD(temp_a4, s64 *, 8) = temp_v0_7;
                 font = (char *)temp_a5 + 0x3EC0;
                 BRI_FIELD(temp_a4, s64 *, 0x28) = temp_a0_5;
@@ -716,12 +716,12 @@ loop_191:
                 BRI_FIELD(temp_a4_4, s64 *, 8) = temp_a0_7;
                 do {
                     if (BRI_FIELD(font, s32 *, 0xC8) > 0) {
-                        KPutsPlAlphaSet(BRI_FIELD(font, s32 *, 0), 1, var_s5_2);
+                        KPutsPlAlphaSet(BRI_FIELD(font, s32 *, 0), 1, font_alpha);
                     }
                     font_count -= 1;
                     font += 4;
                 } while (font_count >= 0);
-                temp_a1_4 = (var_s5_2 << 0x18) | ((((1ULL << 0x10) | 0x80) << 0x10) | 0x8080);
+                temp_a1_4 = ((u64)font_alpha << 0x18) | ((((1ULL << 0x10) | 0x80) << 0x10) | 0x8080);
                 i = 9;
                 var_v0_6 = (*(s32 *)0x70003FFC * 0x5A0) + ((char *)brbuf + 0x20);
                 do {
