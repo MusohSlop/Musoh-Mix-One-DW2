@@ -2,9 +2,10 @@
 #pragma interface
 typedef unsigned long U64;
 extern "C" {
-    int sceGsSyncV(int),sceGsResetPath(),sceGsResetGraph(int,int,int,int),sceGsSetDefDBuff(void*,short,short,short,int,short,short),sceGsSyncPath(int,int);
+    int sceGsSyncV(int),sceGsSyncPath(int,unsigned short),sceGsResetPath(void);
+    void sceGsResetGraph(short,short,short,short),sceGsSetDefDBuff(void*,short,short,short,short,short,short);
     void FlushCache(int),sceDmaSend(void*,void*);
-    void*SetupDefaultDTHE__2PUPUi(void*);
+    unsigned *SetupDefaultDTHE__2PUPUi(unsigned *);
     void Trace__FPCce(const char*,...);
     extern int _16_GLOBAL_$N$g_pad$g_nScreenHeight,_16_GLOBAL_$N$g_pad$g_nWaitCount,_16_GLOBAL_$N$g_pad$nOffsetX,_16_GLOBAL_$N$g_pad$nOffsetY;
     extern short _16_GLOBAL_$N$g_pad$g_nPixelFormat;
