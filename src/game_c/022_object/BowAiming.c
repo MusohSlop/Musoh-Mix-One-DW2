@@ -1,27 +1,21 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+#include "022_object.h"
+
 typedef signed char s8;
-typedef unsigned char u8;
 typedef short s16;
-typedef unsigned short u16;
 typedef int s32;
-typedef unsigned int u32;
 typedef long long s64;
-typedef unsigned long long u64;
 typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
 
-#define NULL 0
-extern void BowLockOn(void *player);
-extern s8 gstatus[];
+typedef struct BowAimSettings {
+    struct GameStatus common;
+    int invert_horizontal;
+} BowAimSettings;
 
-void BowAiming(void *arg0) {
+extern void BowLockOn(BowPlayer *player);
+
+void BowAiming(BowPlayer *player)
+{
     f32 temp_f0;
     f32 temp_f1;
     f32 temp_f1_2;
@@ -35,25 +29,25 @@ void BowAiming(void *arg0) {
     f32 var_f1_4;
     f32 var_f2;
     f32 negative_limit;
-    void *temp_a1;
+    BowActor *actor;
 
-    temp_a1 = M2C_FIELD(arg0, void **, 0x24);
-    if (M2C_FIELD(temp_a1, s16 *, 0x3C) == 0x4C) {
-        M2C_FIELD(arg0, s32 *, 0x1C) = 0;
+    actor = player->actor;
+    if (M2C_FIELD(actor, s16 *, 0x3C) == 0x4C) {
+        player->lock = 0;
         goto block_8;
     }
-    if (M2C_FIELD(arg0, s64 *, 8) != 0) {
-        M2C_FIELD(arg0, s32 *, 0x1C) = 0;
+    if (M2C_FIELD(player, s64 *, 8) != 0) {
+        player->lock = 0;
 block_8:
-        temp_f1 = M2C_FIELD(temp_a1, f32 *, 0x1D0);
-        if (M2C_FIELD(gstatus, s32 *, 0x48) == 1) {
-            var_f1 = temp_f1 - ((((f32) M2C_FIELD(arg0, s32 *, 0xC) / 127.0f) * 3.1415927f) / 180.0f);
+        temp_f1 = actor->aim_x;
+        if (((const BowAimSettings *)&gstatus)->invert_horizontal == 1) {
+            var_f1 = temp_f1 - ((((f32) M2C_FIELD(player, s32 *, 0xC) / 127.0f) * 3.1415927f) / 180.0f);
         } else {
-            var_f1 = temp_f1 + ((((f32) M2C_FIELD(arg0, s32 *, 0xC) / 127.0f) * 3.1415927f) / 180.0f);
+            var_f1 = temp_f1 + ((((f32) M2C_FIELD(player, s32 *, 0xC) / 127.0f) * 3.1415927f) / 180.0f);
         }
-        M2C_FIELD(temp_a1, f32 *, 0x1D0) = var_f1;
-        temp_f0 = M2C_FIELD(temp_a1, f32 *, 0x40);
-        temp_f2 = M2C_FIELD(temp_a1, f32 *, 0x1D0) - temp_f0;
+        actor->aim_x = var_f1;
+        temp_f0 = M2C_FIELD(actor, f32 *, 0x40);
+        temp_f2 = actor->aim_x - temp_f0;
         if (temp_f2 > 3.1415927f) {
             var_f1_2 = temp_f2 - 6.2831855f;
         } else {
@@ -85,12 +79,12 @@ block_23:
                 }
             }
 block_25:
-            M2C_FIELD(temp_a1, f32 *, 0x1D0) = var_f1_3;
+            actor->aim_x = var_f1_3;
         }
-        temp_f2_3 = M2C_FIELD(temp_a1, f32 *, 0x44);
-        temp_f1_2 = M2C_FIELD(temp_a1, f32 *, 0x1D4) + ((((f32) (s32) M2C_FIELD(arg0, s64 *, 8) / 127.0f) * 3.1415927f) / 180.0f);
+        temp_f2_3 = M2C_FIELD(actor, f32 *, 0x44);
+        temp_f1_2 = actor->aim_y + ((((f32) (s32) M2C_FIELD(player, s64 *, 8) / 127.0f) * 3.1415927f) / 180.0f);
         temp_f2_4 = temp_f1_2 - temp_f2_3;
-        M2C_FIELD(temp_a1, f32 *, 0x1D4) = temp_f1_2;
+        actor->aim_y = temp_f1_2;
         if (temp_f2_4 > 3.1415927f) {
             var_f1_4 = temp_f2_4 - 6.2831855f;
         } else {
@@ -117,9 +111,9 @@ block_36:
                 }
             }
 block_38:
-            M2C_FIELD(temp_a1, f32 *, 0x1D4) = var_f2;
+            actor->aim_y = var_f2;
         }
         return;
     }
-    BowLockOn(arg0);
+    BowLockOn(player);
 }
