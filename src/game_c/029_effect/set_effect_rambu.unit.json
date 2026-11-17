@@ -15,6 +15,7 @@
   "0x244810"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 160
+ "state": "exact",
+ "score": 0,
+ "notes": "Six wave091 builds. Native setup_rambu_sheet and smoke-loop helpers recover position/vector lifetimes and192-byte frame; scale initialization precedes UV initialization. Whole908B text and owned constants MATCH on original pinned profile."
 }
