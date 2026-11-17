@@ -16,7 +16,7 @@
   "0x255440"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 6,
- "note": "Wave091 B: recovered 0x40 arrow layout, normal vector/surface locals, native collision/history strides and reviewed ee_vadd_inplace_xyzw_wait helper (root53a58cef). Eight exploratory trials: baseline396, typed110, output integer address89, reviewed VU wait73, early matrix address/helper50, no-rerun22, helper parameter order15, local z/x/y snapshots6. Root-authorized closing x/y/z check22 rejected. Retain6: 368-byte text/frame and all control flow match; six final translation coordinate offsets differ with cyclic FPR allocation."
+ "state": "exact",
+ "score": 0,
+ "note": "Reviewed ee_vadd_inplace_xyzw_wait helper and recovered0x40 arrow layout retained. After eight original trials plus rejected declaration-only XYZ closing check, targeted RTL diagnosis closes6->0 on one new check: XYZ load and store source order places destination REG_DEAD on Z store (sched1 weight-2 versus-1), scheduling stores Z/X/Y. Z has shortest FP lifetime and getsf0; X/Y getf1/f2. Whole368B MATCH,6 relocations,no owned data; no profile or shared-header changes."
 }

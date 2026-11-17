@@ -114,3 +114,7 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 ## Fixed-object count lifetime pass
 
 - AddChunkFixObj remains2 after two authorized fresh checks: native packet/primitive submission helper143; separate local countdown initialized before packet construction70. Both rejected, baseline restored. Helper captures count but promotes it to s8 and rotates other live values; countdown also changes the guard/loop allocation. No natural boundary preserving the original short reload lifetime was recovered. Original968B matrix/packet source remains intact; no alias fences, restrict, pinning or header changes.
+
+## Arrow translation last-use recovery
+
+- exact-macro MoveArrow:6 ->0 on one fresh RTL-guided check; whole368B MATCH,6 relocations, no owned data. Baseline source Z/X/Y stores gave Y both REG_DEAD(value) and REG_DEAD(destination); sched1 weight-2 scheduled it first, shortening its FP lifetime so it gotf0. Natural XYZ loads and XYZ stores place destination last-use on Z: sched1 emits Z/X/Y stores and local-alloc assigns Z=f0, X=f1, Y=f2, matching original. Prior closing XYZ check changed declarations only and was not repeated. Reviewed VU helper/profile unchanged; no shared-header edits.
