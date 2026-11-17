@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 465,
- "blocker": "pad_data/pad_tr volatile via include/068_stgclear.h (main_callback writer); remaining: regalloc (mode s1 vs s2), loop entry layout, mode-switch tests"
+ "score": 37,
+ "blocker": "Remaining pad-input and fade-setup register/scheduling ties after 8 attempts; all owned data MATCH.",
+ "note": "Correct no-argument signatures, separate fade result, final skip-to-end handoff and explicit card states recover controller behavior/lifetimes."
 }
