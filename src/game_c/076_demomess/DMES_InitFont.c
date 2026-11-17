@@ -34,17 +34,20 @@ void DMES_InitFont(void)
     DMesTimer = 0;
     for (i = 0; i < 2; i++) {
         packet = &DMesPktFont[i];
-        GSPRM_InitVif1Code(packet->vif, 117);
+        GSPRM_InitVif1Code(packet->vif, sizeof(packet->sprite) / sizeof(packet->vif));
         sprite = packet->sprite;
         j = 0;
         glyph = DMesCharaData;
         do {
             const DMesXY *position = &DMesXYPos[j];
+            int row;
+
             chara = *glyph++;
+            row = chara / 8;
+            info.u = (chara - row * 8) * 32;
+            info.v = row * 32;
             info.x = position->x;
             info.y = position->y;
-            info.u = (chara % 8) * 32;
-            info.v = (chara / 8) * 32;
             info.w = 32;
             info.h = 32;
             info.clut = 1;
