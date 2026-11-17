@@ -35,8 +35,9 @@ void g_SetEffectPaperSoldier(const float *base)
     for (i = 0; i < 20; i++) {
         for (j = 0; j < 5; j++) {
             position.element[1] = 1.0f;
+            k = 0;
             position.element[3] = 1.0f;
-            for (k = 0; k < 5; k++) {
+            for (; k < 5; k++) {
                 int r;
                 position.element[0] = (float)_arnForcePos[i][0] + (float)j * 165.0f + base[0];
                 r = rand() % 100;
@@ -44,7 +45,7 @@ void g_SetEffectPaperSoldier(const float *base)
                 position.element[0] += (float)(r - 50);
                 position.element[2] += (float)(rand() % 100 - 50);
                 position.element[1] = get_height2(&position, &normal, 0, 1);
-                side = rand() % 2;
+                side = rand(); side %= 2;
                 sheet = getList(2);
                 if (sheet) {
                     position.element[0] += 100.0f;
