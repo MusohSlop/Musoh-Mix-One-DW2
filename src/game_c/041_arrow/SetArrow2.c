@@ -2,6 +2,8 @@
 
 typedef unsigned long long U64;
 
+enum { ARROW_MAX = 50 };
+
 typedef struct __attribute__((aligned(16))) Vector {
     float x, y, z, w;
 } Vector;
@@ -18,8 +20,8 @@ typedef struct ArrowTexTag {
 
 typedef struct ArrowListPacket {
     unsigned int head[8];
-    Matrix transform[50];
-    ArrowTexTag tag[50];
+    Matrix transform[ARROW_MAX];
+    ArrowTexTag tag[ARROW_MAX];
     unsigned int tail[4];
 } ArrowListPacket;
 
@@ -31,10 +33,10 @@ typedef struct Arrow {
     Vector velocity, position, previous;
     ArrowOwner *owner;
     int age, mode;
-    short active, reserved;
+    unsigned short active, visible;
 } Arrow;
 
-extern Arrow gArrowBuf[];
+extern Arrow gArrowBuf[ARROW_MAX];
 extern ArrowListPacket gArrowLW[2];
 extern int gArrowNowNum, gGameMode;
 extern U64 gLocusTex0;
@@ -63,7 +65,7 @@ int SetArrow2(Vector *position, Vector *angles, ArrowOwner *owner, int mode)
 
     Vector velocity = { 0.0f, 0.0f, 64.0f, 1.0f };
 
-    gArrowNowNum = (index + 1) % 50;
+    gArrowNowNum = (index + 1) % ARROW_MAX;
     arrow = &gArrowBuf[index];
 
     arrow->position.x = position->x;
@@ -73,7 +75,7 @@ int SetArrow2(Vector *position, Vector *angles, ArrowOwner *owner, int mode)
     arrow->age = 0;
     arrow->mode = mode;
     arrow->active = 1;
-    arrow->reserved = 0;
+    arrow->visible = 0;
     arrow->owner = owner;
 
     arrow->previous.x = position->x;
