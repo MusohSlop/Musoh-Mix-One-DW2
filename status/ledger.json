@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T21:45:59+00:00",
+ "generated_utc": "2026-11-17T21:48:13+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -3055,7 +3055,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/check_near_group_detour.c",
-   "score": 191
+   "score": 161
   },
   {
    "address": "0x21c060",
@@ -4285,7 +4285,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/022_object/set_camera_player.c",
-   "score": 26
+   "score": 24
   },
   {
    "address": "0x22d488",
@@ -8719,9 +8719,8 @@
    "size": 528,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KPutsSPControlLeftFade.c",
-   "score": 39
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsSPControlLeftFade.c"
   },
   {
    "address": "0x25a7c0",
@@ -16623,7 +16622,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/074_stopmess/SMES_StartMess.c",
-   "score": 196
+   "score": 178
   },
   {
    "address": "0x2c27d0",
