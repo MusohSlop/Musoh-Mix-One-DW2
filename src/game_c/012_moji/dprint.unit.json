@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 92,
- "blocker": "regalloc/const-reuse in the width/precision digit update and the precision>-1 compare; '%f' string now bound (.sdata+240)"
+ "blocker": "regalloc/const-reuse in the width/precision digit update and the precision>-1 compare; '%f' string now bound (.sdata+240)",
+ "variadic_abi": "Use the shared EE variadic declarations. The original consumes eight-byte argument slots with a signed word load for regular numbers and a doubleword load for L-modified numbers and doubles. The signed format byte and integer output loop follow the original loads and countdown. Unsigned magnitude keeps the original 64-bit modular multiplication for the minimum signed value. Pinned score remains 92 and the four-byte format string matches."
 }
