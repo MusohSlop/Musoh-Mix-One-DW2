@@ -82,3 +82,9 @@ Transferred029 from C and synced exact Setsheet_objST with fresh MATCH.
 - exact-macro set_effect_rambu (908B):160 ->0. Scoped native smoke-loop and sheet-setup helpers recover vector/position lifetimes and192B frame; scale-before-UV setup restores store schedule. Six builds;32 grounded relocations,16B rotation initializer and32B literals MATCH.
 - exact-macro effect_miyasp_02 (680B):51 ->0. Typed setup_miyasp_sheet(Vector *position, Vector *velocity) recovers native pointer lifetimes and loop-invariant allocation. C three prior local/counter trials plus B one helper build, four total; owned constants MATCH.
 - parked set_rambuPIKA13: after C three u16/no-GCSE trials, typed-HI helper could not inline due sibling call; bool-return helper45 rejected. Original redundant HI truncations remain; five exploratory trials total.
+
+## Particle handoff
+
+Synced main set_vu1_part_data144 unchanged; already capped8.
+- parked set_vu1_part_obj70 after root4 DMA/row/order probes and B4 fresh forms: complete rows after matrix169, typed GS environment201, SDK unsigned long70, whole-Part environment helper70; all restored, eight total.
+- parked init_converge_vu1_part9: grouped whole-Part texture-coordinate helper neutral after root five successful scalar/row-helper probes and one syntax failure; baseline restored, six successful builds total. No header changes or exact-source edits.

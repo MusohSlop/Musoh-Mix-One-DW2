@@ -17,5 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 9,
- "blocker": "sched2: flags=0 int store sinks below the float colorRows stores; part_convP/origin temps v0/v1 swapped (field types, statement order, if(p) form tried)"
+ "blocker": "sched2: flags=0 int store sinks below the float colorRows stores; part_convP/origin temps v0/v1 swapped (field types, statement order, if(p) form tried); wave091 root five successful scalar/row-helper trials plus one syntax failure, B grouped whole-Part UV helper neutral9; restored baseline after six successful builds total."
 }

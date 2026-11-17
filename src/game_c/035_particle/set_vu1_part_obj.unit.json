@@ -18,5 +18,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 70,
- "blocker": "(big3f) -fno-strict-aliasing: 267 -> 70"
+ "blocker": "(big3f) -fno-strict-aliasing: 267 -> 70; wave091 capped8 across root4 DMA/row/order probes and B4: rows after matrix header169, typed GS environment201, SDK unsigned long70, whole-Part environment helper70. All restored; remaining constant live ranges/zero-store scheduling."
 }
