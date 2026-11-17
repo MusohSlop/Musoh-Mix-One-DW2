@@ -6,7 +6,7 @@ typedef float FMat[4][4] __attribute__((aligned(16)));
 typedef struct ImesInfo {int active,type,timer,pad;FVec pos;} ImesInfo;
 typedef struct ImesTex {int u,v,w,h;} ImesTex;
 typedef struct ImesQuad {
- unsigned char pad0[0x20];u64 tex0;unsigned char pad28[0x78];
+ unsigned char pad0[0x20];u64 clamp;unsigned char pad28[0x78];
  u64 rgbaq;unsigned short u0,v0;int pada4;unsigned short x0,y0;unsigned z0;unsigned short u1,v1;int padbc;unsigned short x1,y1;unsigned z1;
  unsigned char padc8[8];
 } ImesQuad;
@@ -15,8 +15,8 @@ typedef struct VifPacket {unsigned char data[32];} VifPacket;
 extern ImesInfo IMES_InfoMan[3];
 extern ImesPkt IMES_InfoPkt[2][3];
 extern FVec IMES_InfoVert[8];
-extern int IMES_DispTable[][4];
-extern ImesTex IMES_Tex[];
+extern int IMES_DispTable[24][4];
+extern ImesTex IMES_Tex[28];
 extern FVec GSPRM_ClipMinv,GSPRM_ClipMaxv;
 extern FMat GsWSMATRIX;
 extern struct {unsigned char pad[16];float a,b;} Fog_inf;
@@ -52,7 +52,7 @@ static __inline__ void sprite_texture(ImesQuad *p, IVec *a, IVec *b)
  u64 clamp=10|((u64)a->i[0]<<4)|((u64)(b->i[0]-1)<<14)|((u64)a->i[1]<<24)|((u64)(b->i[1]-1)<<34);
  p->u0=a->h[0]<<4;p->v0=a->h[2]<<4;
  p->u1=b->h[0]<<4;p->v1=b->h[2]<<4;
- p->tex0=clamp;
+ p->clamp=clamp;
 }
 
 void IMES_DrawInfo(void)
