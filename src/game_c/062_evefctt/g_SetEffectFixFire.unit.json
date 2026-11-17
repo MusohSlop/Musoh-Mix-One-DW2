@@ -18,5 +18,5 @@
   "tier": "exact-macro",
   "state": "nonmatching",
   "score": 90,
-  "note": "wave5/g5: _pfPos store orders 101-104. | resume091-root:96->90 using existing029 Sheet/Vector layouts, canonical sheet call signature, original _pfPos assignment order and real no-alias flag. Six variants capped; remaining sheet-field scheduling and integer register ordering."
+  "note": "wave5/g5: _pfPos store orders 101-104. | resume091-root:96->90 using existing029 Sheet/Vector layouts, canonical sheet call signature, original _pfPos assignment order and real no-alias flag. Six variants capped; remaining sheet-field scheduling and integer register ordering. Shared EveFire input and typed sheet animation fields agree with the original caller and matched controls. The generated function bytes are unchanged."
 }
