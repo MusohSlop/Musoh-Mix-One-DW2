@@ -27,7 +27,6 @@ static __inline__ void set_camera_depth(VuMatrix matrix, float zero)
     matrix[3][2] = zero * -2.0f;
     matrix[2][2] = 1.0f;
     matrix[2][3] = 1.0f;
-    matrix[3][3] = zero;
 }
 
 static __inline__ void set_right_axis(VuMatrix matrix, VuVector up, VuVector forward)
@@ -49,7 +48,7 @@ void SetView(void)
     VuMatrix m2;
     float w, h, rx, ry, zero, y, proj, clip_height;
     float *position, *forward;
-    float (*world)[4], (*inverse)[4];
+    float (*world)[4], (*inverse)[4], (*camera)[4];
 
     w = 320.0f;
     h = 216.0f;
@@ -91,7 +90,9 @@ void SetView(void)
     ee_unit_matrix(cm);
     cm[0][0] = w;
     cm[1][1] = (proj / h);
-    set_camera_depth(cm, zero);
+    camera = cm;
+    set_camera_depth(camera, zero);
+    cm[3][3] = zero;
     sceVu0MulMatrix(GsVCMATRIX, cm, world);
     sceVu0MulMatrix(GsWSMATRIX, sc, world);
     sceVu0MulMatrix(GsWCMATRIX, vc, world);
