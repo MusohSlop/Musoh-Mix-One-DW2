@@ -21,5 +21,6 @@
  "state": "nonmatching",
  "score": 2,
  "note": "wave3/c1: strength-reduced giv i*192 is added base-first (orig giv-first, addu a0,s1,base); index/pointer/char-offset/array-type forms and loop forms all unchanged",
- "blocker": "regalloc: node base (nodes[buffer]) load gets a0 in ours (local-alloc ties it to the node sum) vs a2 in orig. giv-first addu solved by integer address arithmetic (i*192 + (int)nodes[buffer]): pointer_int_sum always puts the pointer first, cse/loop keep the int PLUS order"
+ "blocker": "regalloc: node base (nodes[buffer]) load gets a0 in ours (local-alloc ties it to the node sum) vs a2 in orig. giv-first addu solved by integer address arithmetic (i*192 + (int)nodes[buffer]): pointer_int_sum always puts the pointer first, cse/loop keep the int PLUS order",
+ "wave091": "Four fresh RTL-guided source checks: ComposeNode void helper refused inlining (62/INVALID local call), pointer-return helper inlines but2, direct matrix argument expressions2, and valid node base-load/advance2. Baseline restored. Local-alloc ties the dying buffer-base pseudo to node sum and then to a0; repeated pointer assignment retains two definitions but still allocates a0. No fixed-register use, shared header edits or exact dependent changes. Parked without additional concrete lifetime lever."
 }
