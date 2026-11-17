@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:04:46+00:00",
+ "generated_utc": "2026-11-17T20:08:05+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1169,7 +1169,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/load_tim_clut_to_adr.c",
-   "score": 87
+   "score": 71
   },
   {
    "address": "0x20bf60",
@@ -6674,7 +6674,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/032_fobcon/SetLine.c",
-   "score": 96
+   "score": 76
   },
   {
    "address": "0x2486a0",
@@ -8910,7 +8910,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsClearL2L.c",
-   "score": 68
+   "score": 51
   },
   {
    "address": "0x25d558",
@@ -8958,7 +8958,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsStandard.c",
-   "score": 27
+   "score": 25
   },
   {
    "address": "0x25dc50",
@@ -9321,7 +9321,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsStrLen.c",
-   "score": 53
+   "score": 25
   },
   {
    "address": "0x25fbe0",
@@ -10197,7 +10197,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_gappi_go.c",
-   "score": 26
+   "score": 10
   },
   {
    "address": "0x270fa0",
@@ -10233,9 +10233,8 @@
    "size": 4328,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/scenario_gojougen_shoku.c",
-   "score": 27
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_gojougen_shoku.c"
   },
   {
    "address": "0x275200",
@@ -13542,7 +13541,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventSetMeteor.c",
-   "score": 135
+   "score": 123
   },
   {
    "address": "0x29cd78",
@@ -13552,7 +13551,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventMeteorAnim.c",
-   "score": 79
+   "score": 58
   },
   {
    "address": "0x29d2d8",
@@ -16187,7 +16186,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/stgclear2_set_go_param.c",
-   "score": 127
+   "score": 66
   },
   {
    "address": "0x2bb9d0",
