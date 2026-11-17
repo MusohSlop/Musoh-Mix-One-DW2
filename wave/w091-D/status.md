@@ -21,3 +21,5 @@ CheckPadData144→4 retained: shared loop counters, separate pressure iterator a
 init_motion_table105→13 retained: exact initialization prefix and corrected remap branch shape, simpler direct copies restore FP allocation. Remaining11 register swaps in search plus one height-store ordering. Fresh check MISMATCH744/744 B; eight trials done.
 
 change_motion_type29→6: same remap pattern plus key initialization outside the condition removes the branch/alignment gap; frames-first source ordering restores registers. Three tail scheduling differences remain, fresh check MISMATCH376/376 B. Eight trials done.
+
+No retained source changes after further grounded trials: InitFeedBack278 (8 trials; explicit iterator scratch173 still far), load_start_player_data295 (4 trials, candidates348–369), init_pad20 (3 trials, no unproven volatile). Sidecars record limits and results.

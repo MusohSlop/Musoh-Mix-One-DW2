@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 20,
  "blocker": "scheduling: pad_old store ordered before volatile pad_* stores",
- "note": "wave5/g2c: pad_data/tr/rp volatile (header) 28->20; pad_old volatile gives MATCH but pad_old is write-only in .text (no async access, not allowed)"
+ "note": "wave5/g2c: pad_data/tr/rp volatile (header) 28->20; pad_old volatile gives MATCH but pad_old is write-only in .text (no async access, not allowed) 2026-11-17: baseline20; no-schedule-insns2 22, no-schedule-insns20. Source retained; pad_old remains nonvolatile."
 }
