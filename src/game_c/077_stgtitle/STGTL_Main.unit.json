@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 113,
+ "score": 54,
  "note": "Nov17 B:151 ->113 with an advancing sprite cursor and a64-bit InitFeedBack argument as evidenced by the original ld/dsrl call sequence. Eight bounded builds; explicit index/inner pointers and no-strength-reduce variants136-185. Remaining outer loop induction elimination and saved-register allocation. No shared header changes.",
- "record_abi": "Exact msSeOn at 0x2625c0 uses unsigned channel/id and masks its final three arguments to bytes. STGTL_Main passes 112/64/60 at 0x2c4260. Exact STGTL_ReadData and the 1600-byte ELF symbol establish fifty 32-byte game texture records; this call loads row 3 at +96. Both changes preserve all 544 relocated bytes, score 113 and 34 relocations. Eight builds: the signed InitFeedBack declaration inferred from its 0x201874/78 sign extension gives 124; native sprite/VIF variants give 160–174. Retained the original call-site and packet code shape."
+ "record_abi": "Exact msSeOn at 0x2625c0 uses unsigned channel/id and masks its final three arguments to bytes. STGTL_Main passes 112/64/60 at 0x2c4260. Exact STGTL_ReadData and the 1600-byte ELF symbol establish fifty 32-byte game texture records; this call loads row 3 at +96. Both changes preserve all 544 relocated bytes, score 113 and 34 relocations. Eight builds: the signed InitFeedBack declaration inferred from its 0x201874/78 sign extension gives 124; native sprite/VIF variants give 160–174. Retained the original call-site and packet code shape.",
+ "native_frame_setup": "Take the next frame index before initializing the current frame and carry it across the sprite loop. The packet has a four-word VIF header and three 208-byte native GS sprite slots. The VIF setup takes the 39-quadword sprite payload. The six-frame feedback warm-up and the 352-frame exit guard agree with the original. Score 113 to 54, 552 bytes on both sides."
 }

@@ -1,9 +1,25 @@
-#include "077_stgtitle.h"
+#include "069_setprim.h"
 
+typedef u_long64 u64;
+
+typedef struct StgTitleSprite {
+    GsprmSprtPacket gs;
+    u64 pad;
+} StgTitleSprite;
+
+typedef struct StgTitlePacket {
+    unsigned int vif[4];
+    StgTitleSprite sprite[3];
+} StgTitlePacket;
+
+extern StgTitlePacket StgTL_Pkt[2];
+extern volatile u64 pad_tr;
+extern void GSPRM_InitVif1Code(unsigned int *, unsigned int);
+extern void GSPRM_InitSprtPacket(GsprmSprtPacket *, u64, GsprmTexInfo *, int);
 extern u64 STGTL_BgTex0;
 extern u64 STGTL_FontTex0[2];
-extern StgTexInfo StgTLBgTexInfo;
-extern StgTexInfo StgTLFontTexInfo[2];
+extern GsprmTexInfo StgTLBgTexInfo;
+extern GsprmTexInfo StgTLFontTexInfo[2];
 
 typedef struct StgTextureBuffer {
     u64 address;
@@ -32,19 +48,22 @@ int STGTL_Main(int stage)
 
     change_gulbufdata(1);
     STGTL_ReadData(stage);
-    for (i = 0; i < 2; i++) {
-        StgSprite *sprite = (StgSprite *)&StgTL_Pkt[i];
-        GSPRM_InitVif1Code(sprite, 39);
-        sprite = (StgSprite *)((char *)sprite + 16);
-        GSPRM_InitSprtPacket(sprite, STGTL_BgTex0, &StgTLBgTexInfo, 1);
-        sprite->alpha = 0x8000000048ULL;
+    i = 0;
+    do {
+        StgTitlePacket *packet = &StgTL_Pkt[i];
+        StgTitleSprite *sprite = packet->sprite;
+        int next = i + 1;
+
+        GSPRM_InitVif1Code(packet->vif, sizeof(*packet) / sizeof(packet->vif) - 1);
+        GSPRM_InitSprtPacket(&sprite->gs, STGTL_BgTex0, &StgTLBgTexInfo, 1);
+        sprite->gs.env.alpha.data = 0x8000000048ULL;
         sprite++;
         for (j = 0; j < 2; j++, sprite++) {
-            GSPRM_InitSprtPacket(sprite, STGTL_FontTex0[j], &StgTLFontTexInfo[j], 65535);
-            sprite->alpha = 0x8000000048ULL;
+            GSPRM_InitSprtPacket(&sprite->gs, STGTL_FontTex0[j], &StgTLFontTexInfo[j], 65535);
+            sprite->gs.env.alpha.data = 0x8000000048ULL;
         }
-
-    }
+        i = next;
+    } while (i < 2);
     InitFeedBack(game_gulTexData[3].address >> 11);
     wait_vsync();
     SetClearColor(0, 0, 0);
