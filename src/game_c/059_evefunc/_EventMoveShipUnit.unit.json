@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 54,
- "blocker": "wave091/C: x snapshot removes unwanted copy-macro reload and fixes vector update block. Remaining object-copy allocation, loop induction registers/order, and final wrap copies; parked after eight attempts."
+ "score": 17,
+ "blocker": "Original copies the checked ship pointer into the saved object register in the first angle branch delay slot. Remaining stored-angle floating-register differences.",
+ "note": "Initialize the stored angle through the indexed access, then normalize it through the existing angle helper and a scoped field pointer, following the exact ship-update family. Both loop induction registers and all matrix arguments recover. The body is 808 B, with 16 B of owned literals matching."
 }
