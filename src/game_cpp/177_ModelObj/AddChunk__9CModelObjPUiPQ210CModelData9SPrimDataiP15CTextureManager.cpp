@@ -35,8 +35,11 @@ unsigned int *CModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *prim,
                 SMatrixSet *matrix=MatrixSetAt(matrices[current], node);
                 p[0]=0x40000008;p[1]=(unsigned int)matrix;p+=2;
                 *p++=0;*p++=0x6c088112;
-                CMatrix *world=&currentWorld[current];
-                p[0]=0x40000004;p[1]=(unsigned int)world;p+=2;
+                unsigned int worldAddress = current * sizeof(currentWorld[0]) +
+                                            reinterpret_cast<unsigned int>(currentWorld);
+                p[0] = 0x40000004;
+                p[1] = worldAddress;
+                p += 2;
                 *p++=0;*p++=0x6c04811a;
             }
             break;

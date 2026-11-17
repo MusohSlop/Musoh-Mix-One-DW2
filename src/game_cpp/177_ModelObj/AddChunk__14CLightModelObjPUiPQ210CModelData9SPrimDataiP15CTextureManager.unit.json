@@ -19,9 +19,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 54,
+ "score": 48,
  "blocker": "Repeat-counter and DMA constant register allocation, and current-world matrix address scheduling.",
  "note": "wave091 A: native C++ lit primitive and envelope writer,909 ->61,740/740bytes; valid whole MISMATCH. Captures envelope inputs before packet stores, preserves original store/iterator order. CLightModelObj/CEnvelopePrim now shared in177 header with known virtual destructor. Both exact177 functions remain whole MATCH; InitEnvelope remains105.",
  "continue_e_phase": "Four checks: baseline61; commuted typed matrix array indexing61 neutral; separate primitive/envelope packet input locals57 retained; native matrix-table snapshot68 rejected. Typed matrix pointers retained throughout. Remaining repeat/matrix-base/DMA-constant register roles and matrix operand/scheduling differences; authoritative MISMATCH740/740. No exact gain.",
- "wave117": "Reuse the typed index-first node matrix address from CBaseModelObj::Update. Score 57 to 54, whole 740/740-byte MISMATCH with 0 resolved relocations and no owned data."
+ "wave117": "Reuse the typed index-first node matrix address from CBaseModelObj::Update. Score 57 to 54, whole 740/740-byte MISMATCH with 0 resolved relocations and no owned data.",
+ "world_dma_address": "Form the original 32-bit DMA reference from the indexed current-world matrix offset and the buffer base. Pinned MISMATCH at the original code extent, with the original address operand order recovered."
 }
