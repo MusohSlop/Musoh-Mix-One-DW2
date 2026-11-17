@@ -37,3 +37,4 @@ CalcMcSize: nonmatching 97 -> 93; equality-helper result initialization order re
 g_init_briefing_stagename_back: nonmatching 585 -> 31; scalar coordinate calculation before vector stores restores parallel divisions; halfword coordinate capture and packet increment fix packet allocation/stores.
 OptionCsr23FreePut: nonmatching 640 -> 163; established volatile screen globals and ascending list activation; Y expression scheduling remains.
 OMakeMsgVifgt: nonmatching 510 -> 230; cached glyph-search limit/pointer, known volatile screen globals, 990721 profile.
+g_kPutNum: nonmatching 292 -> 262; owned blank/minus strings bound separately, explicit magnitude selection and padding counter; code still MISMATCH.

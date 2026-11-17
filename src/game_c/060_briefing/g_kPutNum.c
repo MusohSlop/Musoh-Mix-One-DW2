@@ -30,13 +30,16 @@ static inline int set_font(FontSlots *slots,const char *text,const short *rect,i
     return index;
 }
 
+static const char blank[] __attribute__((section(".sdata.number_blank")))=" ";
+static const char minus[] __attribute__((section(".sdata.number_minus")))="\x81\x7c";
 int g_kPutNum(FontSlots *slots, char *digits, const short *rect, int value)
 {
     char text[32];
     short box[4];
-    int n, i, result;
+    int n, i, j, result;
 
-    n = value >= 0 ? value : -value;
+    n = -value;
+    if(value>=0)n=value;
     i = g_strlen2(digits) - 1;
     do {
         digits[i--] += n % 10;
@@ -45,13 +48,13 @@ int g_kPutNum(FontSlots *slots, char *digits, const short *rect, int value)
     if (value >= 0) {
         for (; i >= 0; i--)
             digits[i] = ' ';
-        g_strcpy2(text, " ");
+        g_strcpy2(text, blank);
         g_strcat2(text, digits);
     } else {
-        for (n = 0; n <= i; n++)
-            text[n] = ' ';
-        text[n] = 0;
-        g_strcat2(text, "\x81\x7c");
+        for (j = 0; j <= i; j++)
+            text[j] = ' ';
+        text[j] = 0;
+        g_strcat2(text, minus);
         g_strcat2(text, digits + i + 1);
     }
     box[0] = rect[0] - rect[3];
