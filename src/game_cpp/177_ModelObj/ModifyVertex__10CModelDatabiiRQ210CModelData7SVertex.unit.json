@@ -5,11 +5,10 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a",
+  "2.9-ee-991111-01-swap",
   "--language",
   "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-exceptions"
  ],
  "check": [
   "--relocate"
@@ -20,6 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 681,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 71,
+ "blocker": "separate count copy and corresponding global register allocation",
+ "note": "wave091 A: recovered native SVertex and VIF stream layout; restored missing UV/color/position/normal transfers in both read/write directions. Score681 ->79,512/516bytes; valid whole MISMATCH. Direct skip guards avoid extra boolean inversion; pinned swap assembler restores unaligned store delay slots. Shared177 SetBaseFrame remains whole MATCH.",
+ "continue_e_phase": "Four checks: baseline79; native packet count getter151 rejected; four-component position before normal-offset definition plus separate stream/unpack advance71 retained; unsigned getter combined143 rejected. Remaining separate count copy and corresponding global register allocation; authoritative MISMATCH512/516. No exact gain."
 }

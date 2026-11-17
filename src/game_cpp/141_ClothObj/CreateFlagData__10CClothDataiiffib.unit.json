@@ -30,5 +30,6 @@
   "inline allocation-size helper 713",
   "helper plus no-rerun-loop-opt 811",
   "helper plus typed qword cursor advance 683 retained; eight-attempt cap"
- ]
+ ],
+ "continue_e_phase": "Four checks: baseline683; native Qword pointer cursor713 rejected; unsigned vertex count consistent with read-only shared type683 neutral; final chunk cursor advance helper687 rejected. Original count copies/spills and stream register roles remain. No source change."
 }
