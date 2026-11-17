@@ -18,9 +18,9 @@
   "0x2f0a10"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "Native C++ body, complete 128-byte matrix copy, inverse translation clears and packet construction; one count reload is scheduled after packet stores instead of before them. Whole text 968B, all relocations grounded; nonmatching.",
+ "state": "exact",
+ "score": 0,
  "wave091": "Eight bounded builds: native layout/copy329, packet word groups201, micro-matrix helper74, 991111-01 profile335 rejected, ambient getter/direction address54, separate payload helper/chained zeros4, natural xyz zero chain2 retained, countdown20 rejected. SMicroMatrix holds two128-byte matrix slots and index0x100; SPrimData corrected to16bytes. No preexisting exact main units include166 header; existing exact sources remain frozen.",
- "rtl_followup": "After earlier eight native recovery builds, two authorized targeted lifetime checks: SubmitFixPrimitives helper143 (inlines but parameter copies retain count in s8 and change pointer allocation); separate local countdown before packet construction70. Both rejected; baseline2 restored. Incoming count is spilled at sp+64; reload introduces alias0 load and sched2 conservatively waits for five packet/index stores (alias61). No causal natural source boundary recovered, no alias fences/restrict/pinning or header changes."
+ "rtl_followup": "After earlier eight native recovery builds, two targeted lifetime checks: SubmitFixPrimitives helper143 (inlines but parameter copies retain count in s8 and change pointer allocation); separate local countdown before packet construction70. Both rejected. Incoming count is spilled at sp+64. The mutable parameter reload had alias set 0 and sched2 waited for five packet/index stores.",
+ "wave112": "Const-qualify the existing read-only count parameter in the definition. GCC marks the stack slot immutable and schedules its reload ahead of the five packet/index stores, as in the original. Whole MATCH 968 B with 36 grounded relocations. The function signature and pinned build profile are unchanged."
 }

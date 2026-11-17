@@ -1,7 +1,7 @@
 #include "166_CoreShader.h"
 
 u32 *CS::AddChunkFixObj(u32 *packet, CFixModelObj *object,
-                       CModelData::SPrimData *prim, int count)
+                       CModelData::SPrimData *prim, const int count)
 {
     CTextureManager *textures = CSceneManager::m_pTexManager;
     CCamera *camera = CSceneManager::m_pCamera;
