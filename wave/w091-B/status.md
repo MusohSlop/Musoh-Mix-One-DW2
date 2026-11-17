@@ -5,3 +5,5 @@
 - parked sceGsSetHalfOffset/2 at 2: seven additional type/control-flow forms on first twin did not improve the scheduler tie.
 - nonmatching 0x307ae8 kpmViBufAddDMA: 81 -> 54; loop-local DMA tag ID improves argument evaluation. Remaining arithmetic grouping and saved-register allocation. Bounded 8 builds.
 - parked sceSifExecRequest at 14 (four new count forms) and _decodeOrSkipField at 64 (seven profile/boolean forms); no improvement.
+- exact 0x327780 _request_call (140 bytes): typed call/raw 64-byte packet union and paired packet/client loads. All 17 preexisting exact 370 units MATCH; new _request_call MATCH.
+- nonmatching 0x327810 sceSifCallRpc: 90 -> 52 with the shared packet representation and zero-callback arm first.
