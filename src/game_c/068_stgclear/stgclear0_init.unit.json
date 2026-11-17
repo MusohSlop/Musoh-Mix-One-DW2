@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 199,
- "note": "Recover the replay vectors, matrix and fort-list fields from the original initializer and matched readers. The native REPLAY title is an owned seven-byte .sdata literal. Keep row advancement and sprite offsets separate and reset leader handles within their row. Whole 1620/1580 B MISMATCH, 93 grounded relocations, owned .sdata MATCH.",
+ "score": 117,
+ "note": "Recover the eight-star column countdown independently of the horizontal displacement and reuse the faction counter to clear signed leader font slots. The original uses MainData.time at 0x3e64 to set the last replay frame and the shared briefing fort layout. Whole 1612/1580 B MISMATCH, 92 grounded relocations, owned seven-byte .sdata MATCH.",
  "blocker": "Remaining differences include the packet and panel loop schedules and saved-register allocation."
 }

@@ -1,7 +1,9 @@
+#include "042_maindata.h"
+#include "060_briefing.h"
+
 typedef unsigned long long u64;
 typedef float Matrix[4][4] __attribute__((aligned(16)));
-typedef float Vector[4] __attribute__((aligned(16)));
-typedef struct {int x,z;} KyotenPos;
+typedef BfVec4 Vector;
 typedef struct {u64 position,color;} GourVertex;
 typedef struct {GourVertex vertex[4];u64 tail[2];} Gour;
 typedef struct {u64 prefix[2],color,tail[5];} Sprite;
@@ -12,15 +14,13 @@ typedef struct {
  Matrix stage,stage_light,stage_color;Vector stage_rotation,stage_translation,camera,target;
  Matrix matrices[54];Vector rotation[54],position[54];Matrix light_matrices[54];
  float scale[54];
- int state,interpolation_tick,replay_frame,time,has_player,counts[2];
- int replay_index[2][12],leader_handles[2][12],indices[2][12],ranks[2][12],opponent[2][12];
+ int state,interpolation_tick,replay_frame,last_replay_frame,has_player,counts[2];
+ int replay_index[2][12],leader_font_slots[2][12],indices[2][12],ranks[2][12],opponent[2][12];
  int stars[6][12],code[4][12],direction[4][12],power[6],flags[54],models[54];
  KyotenPos forts[29];char tail[12];
 } StageClear;
 typedef struct {short xy[4],uv[4],texture;} StarTemplate;
-typedef struct {char prefix[0x3e64];int frames;} MainData;
 extern StageClear *cl0buf;
-extern MainData maindata;
 extern volatile int gResV_div;
 extern short cl0_mj_xy[7][6],cl0_g_xy[4][4];
 extern StarTemplate cl0_star_xy[2];
@@ -93,7 +93,9 @@ void stgclear0_init(void){
      int next_row = j + 1;
      int y = j * 24;
 
-     for (x_offset = 0; x_offset < 64; x_offset += 8) {
+     int stars_left = 7;
+     x_offset = 0;
+     do {
       g_init_SpriTex(sprite, cl0_star_xy[side].texture + 80);
       g_ivector_SetInitData(xy, cl0_star_xy[side].xy, gResV_div);
       if (side == 0) {
@@ -103,6 +105,8 @@ void stgclear0_init(void){
        xy[0] -= x_offset;
        xy[2] -= x_offset;
       }
+      x_offset += 8;
+      --stars_left;
       xy[1] += y / gResV_div;
       xy[3] += y / gResV_div;
       g_ivector_ADD_gScreen(xy);
@@ -113,7 +117,7 @@ void stgclear0_init(void){
       g_set_SprtUV(sprite, xy);
       sprite->color = 0x100000000ULL;
       ++sprite;
-     }
+     } while (stars_left >= 0);
      j = next_row;
     } while (j < 12);
     side = next_side;
@@ -128,11 +132,11 @@ void stgclear0_init(void){
   const char *name=g_stage_name(i,-1,-1,1);
   g_set_font_moji3(font,name,cl0_mj_xy[i+5],0);
  }
- cl0buf->time=maindata.frames/1800;
- g_IntMinMaxClip(&cl0buf->time,0,199);
- for (side = 0; side < 2; ++side) {
+ cl0buf->last_replay_frame=maindata.time/1800;
+ g_IntMinMaxClip(&cl0buf->last_replay_frame,0,199);
+ for (i = 0; i < 2; ++i) {
   for (j = 11; j >= 0; --j)
-   cl0buf->leader_handles[side][j] = -1;
+   cl0buf->leader_font_slots[i][j] = -1;
  }
  get_replaydata(0);set_leader_name(0);set_leader_name(1);
 }
