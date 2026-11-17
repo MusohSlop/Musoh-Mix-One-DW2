@@ -3,10 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111-01",
+  "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-gcse"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -17,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 278,
- "blocker": "cleaned; remaining: s-register priorities (kc base, found flag) and div/div1 order of the two KPutsSeatSub arguments"
+ "score": 51,
+ "blocker": "natural seat helper and result reuse restore division argument and saved-register lifetimes; initial rescaling and final animation stores remain after 8 search iterations"
 }

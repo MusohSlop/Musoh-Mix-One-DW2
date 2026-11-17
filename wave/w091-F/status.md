@@ -28,3 +28,4 @@ KPutsClearL2L: nonmatching 268 -> 68; removes unbound legacy data aliases and by
 MKNJ_InitName: nonmatching 242 -> 47; correct packet/texture-info arrays, 64-bit signatures/constants, and shared TEX0 field packing remove malformed m2c arithmetic and invalid GP relocations.
 KanjiLoadUV: nonmatching 329 -> 32; recovered full-width binary-search bounds/table, 96-byte GS load-image command, and pre-flush glyph pointer; register allocation remains.
 set_leader_index: nonmatching 165 -> 10; direct index writes and index increment before cap check restore setup/loop allocation; tail scheduling remains.
+KPutsR2L: nonmatching 278 -> 51; 990721 profile, handle decomposition, seat result reuse and inline seat-dimension calculation; initial rescale/final animation stores remain.
