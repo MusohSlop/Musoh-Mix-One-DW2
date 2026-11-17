@@ -1,5 +1,15 @@
 #include "046_situmes.h"
 
+static __inline__ void apply_reinforcement_orders(SituGroupInfo *group,
+                                                  unsigned char guard,
+                                                  unsigned int order,
+                                                  unsigned char appear)
+{
+    situ_change_order(group, order);
+    group->data->appear = appear;
+    group->data->guard = guard;
+}
+
 void scenario_iryou_shoku(void)
 {
     SituGroupInfo *other;
@@ -20,7 +30,8 @@ void scenario_iryou_shoku(void)
                 other->data->guard = 5;
         }
         situ_push_message(203, 0, 0, 50000.0f, 45000.0f);
-        situ_push_message(204, 0, 0, group_info[1][2].x, group_info[1][2].z);
+        group = &group_info[1][2];
+        situ_push_message(204, 0, 0, group->x, group->z);
     }
     if (!algo_buff.flag[1]) {
 
@@ -64,9 +75,7 @@ void scenario_iryou_shoku(void)
                 group = other;
                 for (i = 0; i < 255; i++, group++) {
                     if (!group->hidden && (i == 15 || group->data->parent == 15)) {
-                        situ_change_order(group, 30);
-                        group->data->appear = 3;
-                        group->data->guard = 1;
+                        apply_reinforcement_orders(group, 1, 30, 3);
                     }
                 }
             }
@@ -153,8 +162,8 @@ void scenario_iryou_shoku(void)
 
         group = &group_info[0][0];
 
-        if (field_wall_data[1][17] & 0x10) {
-            if (field_wall_data[3][31] & 0x10 && group->map_x == 2 && group->map_y == 13) {
+        if (field_wall_data[1][17] & 0x10 && field_wall_data[3][31] & 0x10) {
+            if (group->map_x == 2 && group->map_y == 13) {
                 other = &group_info[1][0];
                 group = other;
                 for (i = 0; i < 255; i++, group++) {
