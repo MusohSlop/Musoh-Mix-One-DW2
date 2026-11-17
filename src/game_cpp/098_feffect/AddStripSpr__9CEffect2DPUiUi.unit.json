@@ -20,5 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 285,
- "blocker": "loops 1-2 nearly exact; loop 3 packet givs: original spills pkt+12 giv (frame slot 11312) where ours keeps it in s8; div.s lacks nop;nop (divnop profile fixes it but loses the spill layout, 384); alpha clamp movz vs movn | (big3f) profile --assembler-version 2.9-ee-991111-01-swap: 285"
+ "blocker": "loops 1-2 nearly exact; loop 3 packet givs: original spills pkt+12 giv (frame slot 11312) where ours keeps it in s8; div.s lacks nop;nop (divnop profile fixes it but loses the spill layout, 384); alpha clamp movz vs movn | (big3f) profile --assembler-version 2.9-ee-991111-01-swap: 285",
+ "note": "Nov17 B: six builds, original285 retained. Baseline285; reviewed division helper plus ternary clamp705; native-divnop vertex helper731; native-divnop qword cursor945; isolated ternary alpha clamp381; default-alpha/conditional store510. These source variants do not recover the packet GIV spill layout; no retained source/header edits."
 }
