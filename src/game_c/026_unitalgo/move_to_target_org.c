@@ -1,7 +1,8 @@
 /* First complete SDK-assisted body; only IEEE abs is reconstructed SDK assembly. */
 #include "ee_macros.h"
+#include "036_collisionf.h"
 typedef unsigned int U;
-typedef struct { float v[4]; } Vector __attribute__((aligned(16)));
+typedef CVector Vector;
 typedef struct {
     char prefix[0x16];
     unsigned char weapon, type;
@@ -39,7 +40,7 @@ extern void get_target_unit(const Vector *, const Vector *, Vector *, unsigned c
 extern int fptosi(float);
 extern int CollisionDetectUnitLine(const float *, const float *, int);
 extern int CollisionDetectCobjUnit(const Vector *, const Vector *);
-extern int get_direction(float *, const Vector *, const Vector *);
+extern int get_direction(float *, const float *, const float *);
 extern void shift_move_90_same_dir(Unit *);
 static __inline__ float WrappedAbs(float x){float wrapped;if(x>3.1415927410125732f)wrapped=x-6.2831854820251465f;else if(x<=-3.1415927410125732f)wrapped=x+6.2831854820251465f;else wrapped=x;return sdk_abs(wrapped);}
 static __inline__ float ApproximateLength(const Vector *v){float ax=sdk_abs(v->v[0]),az=sdk_abs(v->v[2]);if(ax<az)return ax+az-ax*0.5f;return ax+az-az*0.5f;}
@@ -80,12 +81,12 @@ void move_to_target_org(Unit *unit,const Vector *destination,unsigned char desti
   if(CollisionDetectCobjUnit(position,&probe)){
    unit->state|=0x4000;shift_move_90_same_dir(unit);
   }else{
-   const Vector *targetPosition=&target;
-   if(get_direction(&angle,position,targetPosition))angle=0;
+   const float *targetPosition=target.v;
+   if(get_direction(&angle,position->v,targetPosition))angle=0;
    else{angle-=unit->desiredHeading;angle=WrappedAbs(angle);}
    if(angle<1.5707963705062866f || !(*unit->status&0x80)){
-    unit->moveX=fptosi(targetPosition->v[0]-unit->position.v[0]);
-    unit->moveZ=fptosi(targetPosition->v[2]-unit->position.v[2]);
+    unit->moveX=fptosi(targetPosition[0]-unit->position.v[0]);
+    unit->moveZ=fptosi(targetPosition[2]-unit->position.v[2]);
    }
   }
  }
