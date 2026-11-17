@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 104,
- "blocker": "frame: original saves f20/f21 (unused in body) and does not tail-call set_next_motion; s0/s1 roles swapped"
+ "score": 65,
+ "blocker": "Original saves/restores unused f20/f21, giving frame144 versus candidate128; no artificial FP uses added. Object/model and narrow-type register allocation plus horse-pointer load scheduling remain.",
+ "note": "Wave091-D: original body has a normal final jal. The equivalent early null-object return blocks GCC tail-call conversion naturally (documented WAVE_AGENT behavior), improving104\u219265. Three invocations: baseline104, early guard65, model-relative work pointer/clean guard65. Authoritative MISMATCH268/288, first0x0. Signatures and shared headers unchanged. No attempted workaround for unexplained unused floating-register saves."
 }
