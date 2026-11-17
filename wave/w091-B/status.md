@@ -26,3 +26,6 @@ Assigned 034_horse,063_evefcty,077_stgtitle,079_crystal,081_title; renew_frame_h
 - nonmatching _SetAllStgEfctObjPos:92 ->73; paired dimensions in mode arms recover separate literals and original text size. Eight builds.
 - parked _SetDispPosAll90 after seven aggregate/counter trials and _InitThunder93 after eight branch/FP trials.
 - nonmatching STGTL_Main:151 ->113; advancing sprite cursor and64-bit framebuffer input. Eight builds; outer induction/source allocation remains.
+- parked TITLE_Init124 after four new source trials; prior GCSe-PRE blocker still applies.
+- nonmatching _SetDispPosAll2:333 ->99; indexed corners, fixed integer array, component reads and loop/declaration order. Eight builds.
+- nonmatching CRYSTAL_MakeCubePacket:1103 ->579; A+D register cursors, early face cursor, cached work page and native divnop division restore592-byte frame. Eight builds.
