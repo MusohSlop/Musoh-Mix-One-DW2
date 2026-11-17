@@ -1,34 +1,122 @@
-struct Def429{unsigned short x,y,pad4,pad6,hp;unsigned char pad10[2],leader,kind,pad14[18];};
-extern struct Def429 group_def_data[2][255];
-extern struct {char pad[0x3dd4];int leader,kind;char pad1[0x3e90-0x3ddc];unsigned char character,pad2,difficulty,pad3[5];int scenario;} maindata;
-extern struct {char pad[0x1cf0];int clear[28];} gstatus;
-extern struct {char pad[0x17b2];struct {unsigned char leader,kind,pad[46];} character[28];} gstatus_init;
-extern unsigned char char_homeland[28];extern signed char revision_data[4][3][2];
-extern struct {char pad[60];signed char *data;} algo_buff;
+typedef unsigned char u8;
+typedef unsigned short u16;
+
+enum { GROUPS_PER_SIDE = 255, CHARACTER_COUNT = 28 };
+
+typedef struct GroupDef {
+    u16 x, z, pad4, pad6, hp;
+    u8 character, subordinate, attack, defense, unit_count;
+    u8 pad15[17];
+} GroupDef;
+
+typedef struct {
+    u8 pad0[0x3dd4];
+    int attack, defense;
+    u8 pad3ddc[0x3e90 - 0x3ddc];
+    u8 character, scenario, difficulty, pad3e93[5];
+    int side_swap;
+} MainData;
+
+typedef struct {
+    u16 kills;
+    u8 attack, defense;
+    u8 pad4[44];
+} PlayerStats;
+
+typedef struct {
+    u8 pad0[0x17b0];
+    PlayerStats player[CHARACTER_COUNT];
+    int clear[CHARACTER_COUNT];
+} GameStatus;
+
+typedef struct {
+    u8 pad0[64];
+    signed char combat_bonus[2][3];
+    signed char hp_bonus[2][3];
+} Scenario;
+
+typedef struct {
+    signed char combat, hp;
+} Bonus;
+
+extern GroupDef group_def_data[2][GROUPS_PER_SIDE];
+extern MainData maindata;
+extern GameStatus gstatus, gstatus_init;
+extern u8 char_homeland[CHARACTER_COUNT];
+extern Bonus revision_data[4][3];
+extern struct { u8 pad0[60]; const Scenario *data; } algo_buff;
+
 void default_data_revision(void)
 {
- int bonus,hpBonus,leaderDiff,kindDiff,divisor,i,j;struct Def429 *p;
- if(!gstatus.clear[maindata.character]){
-  bonus=algo_buff.data[64+maindata.scenario*3+maindata.difficulty];
-  hpBonus=algo_buff.data[70+maindata.scenario*3+maindata.difficulty];
- }else switch(char_homeland[maindata.character]){
-  case 0:bonus=revision_data[0][maindata.difficulty][0];hpBonus=revision_data[0][maindata.difficulty][1];break;
-  case 1:bonus=revision_data[1][maindata.difficulty][0];hpBonus=revision_data[1][maindata.difficulty][1];break;
-  case 2:bonus=revision_data[2][maindata.difficulty][0];hpBonus=revision_data[2][maindata.difficulty][1];break;
-  default:bonus=revision_data[3][maindata.difficulty][0];hpBonus=revision_data[3][maindata.difficulty][1];break;
- }
- {
- int leaderBonus=bonus;
- leaderDiff=maindata.leader-gstatus_init.character[maindata.character].leader;
- kindDiff=maindata.kind-gstatus_init.character[maindata.character].kind;
- if(maindata.difficulty==1)divisor=512;else if(maindata.difficulty==2)divisor=256;else divisor=1;
- p=&group_def_data[0][0];
- for(i=0;i<2;i++)for(j=0;j<255;j++,p++){
-  int leader=p->leader+leaderBonus,kind=p->kind+bonus,hp;
-  if(maindata.difficulty){leader+=kindDiff*leader/divisor;kind+=leaderDiff*kind/divisor;}
-  if(leader<0)p->leader=0;else if(leader>255)p->leader=255;else p->leader=leader;
-  if(kind<0)p->kind=0;else if(kind>255)p->kind=255;else p->kind=kind;
-  hp=p->hp+hpBonus;if(hp<0)p->hp=0;else if(hp>400)p->hp=400;else p->hp=hp;
- }
-}
+    int bonus, hp_bonus, attack_diff, defense_diff, divisor, side, i;
+    GroupDef *group;
+
+    if (!gstatus.clear[maindata.character]) {
+        hp_bonus = algo_buff.data->hp_bonus[maindata.side_swap][maindata.difficulty];
+        bonus = algo_buff.data->combat_bonus[maindata.side_swap][maindata.difficulty];
+    } else {
+        switch (char_homeland[maindata.character]) {
+        case 0:
+            hp_bonus = revision_data[0][maindata.difficulty].hp;
+            bonus = revision_data[0][maindata.difficulty].combat;
+            break;
+        case 1:
+            hp_bonus = revision_data[1][maindata.difficulty].hp;
+            bonus = revision_data[1][maindata.difficulty].combat;
+            break;
+        case 2:
+            hp_bonus = revision_data[2][maindata.difficulty].hp;
+            bonus = revision_data[2][maindata.difficulty].combat;
+            break;
+        default:
+            hp_bonus = revision_data[3][maindata.difficulty].hp;
+            bonus = revision_data[3][maindata.difficulty].combat;
+            break;
+        }
+    }
+    {
+        int attack_bonus = bonus;
+        attack_diff = maindata.attack - gstatus_init.player[maindata.character].attack;
+        defense_diff = maindata.defense - gstatus_init.player[maindata.character].defense;
+        if (maindata.difficulty == 1)
+            divisor = 512;
+        else if (maindata.difficulty == 2)
+            divisor = 256;
+        else
+            divisor = 1;
+
+        /* Walk the two contiguous side rows with the native EE address. */
+        group = &group_def_data[0][0];
+        for (side = 0; side < 2; side++) {
+            for (i = 0; i < GROUPS_PER_SIDE; i++, group = (GroupDef *)((unsigned int)group + sizeof(*group))) {
+                int attack = group->attack + attack_bonus;
+                int defense = group->defense + bonus;
+                int hp;
+
+                if (maindata.difficulty) {
+                    attack += defense_diff * attack / divisor;
+                    defense += attack_diff * defense / divisor;
+                }
+                if (attack < 0)
+                    group->attack = 0;
+                else if (attack > 255)
+                    group->attack = 255;
+                else
+                    group->attack = attack;
+                if (defense < 0)
+                    group->defense = 0;
+                else if (defense > 255)
+                    group->defense = 255;
+                else
+                    group->defense = defense;
+                hp = group->hp + hp_bonus;
+                if (hp < 0)
+                    group->hp = 0;
+                else if (hp > 400)
+                    group->hp = 400;
+                else
+                    group->hp = hp;
+            }
+        }
+    }
 }
