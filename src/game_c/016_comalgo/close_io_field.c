@@ -1,30 +1,176 @@
 typedef unsigned char u8;
-typedef struct {float x,z;u8 pre[22],cell[2],gap[16];u8 side,mode,unknown,target,index,unit,health,gap2[2],hidden,gap3[6];int points;u8 tail[8];u8*data;} Group;
-extern Group group_info[2][255];extern u8 field_wall_data[33][33],*unit_group,maindata[];
+typedef unsigned short u16;
+
+enum { NO_UNIT_GROUP = 145, NO_GROUP_INDEX = 255, PLAYER_UNIT_GROUP = 144 };
+
+typedef struct {
+    u8 pad0[6];
+    u8 field_cell;
+    u8 pad7[3];
+    u8 character;
+    u8 pad11[4];
+    u8 leader, state;
+    u8 pad17[2];
+    u8 appearance;
+} GroupDef;
+
+typedef struct {
+    float x, z;
+    u8 pad8[22], cell[2], pad20[16];
+    u8 side, mode, pad32, target, index, unit_slot, pad36[3], inactive;
+    u8 pad3a[6];
+    int points;
+    u8 pad44[8];
+    GroupDef *data;
+} Group;
+
+typedef union {
+    struct { u8 actor, group; } ids;
+    u16 packed;
+} UnitTarget;
+
+typedef struct {
+    u8 pad0[0x18];
+    UnitTarget target;
+    u8 pad1a[2];
+    u8 dead, visible;
+    u8 pad1e[0x74 - 0x1e];
+    unsigned int *status;
+    u8 pad78[0x250 - 0x78];
+} Unit;
+
+typedef struct {
+    Unit unit[9];
+    u8 side, leader;
+    short index;
+    u8 pad14d4[12];
+} UnitGroup;
+
+typedef struct {
+    u8 pad[0x3e38];
+    u8 player_group;
+} MainData;
+
+extern Group group_info[2][255];
+extern u8 field_wall_data[33][33];
+extern UnitGroup *unit_group;
+extern MainData maindata;
 extern int set_situation_data(int,int,int,float,float);
 extern void change_player_service_point(int);
-static inline Group*get_group(int side,int id){return &group_info[side][id];}
-static inline void point(u8*d,int*out){out[0]=d[6]>>4;out[1]=d[6]&15;}
-static inline Group*target_group(Group*g){Group*t;if(g->unit<145){u8*u=unit_group+unit_group[g->unit*5344+25]*5344;int index=*(short*)(u+5330);if(index<255)return get_group(u[5328],index);}t=get_group(g->side^1,g->target);return t;}
-static inline Group*leader(Group*g){if(g->data[16]>=5)return get_group(g->side,g->data[15]);return g;}
-static inline int dead_down(Group*g){int result=0;if(g->unit<145){u8*q=unit_group+g->unit*5344;if(q[28]){unsigned int*r=*(unsigned int**)(q+116);if((*r&64)||q[29]==0)result=1;}}else result=g->hidden!=0;if(result){int kind=g->data[19];if(kind==1||kind==2||kind==4)result=0;}return result;}
-static inline int killed_player(Group*g){int r=1;if(g->unit<145){if(*(unsigned short*)(unit_group+g->unit*5344+24)!=0x9000)r=0;}else r=g->target==maindata[0x3e38];return r;}
-static inline int Clamp(int maximum,int value){int result=maximum;if(value<=maximum)result=value;return result;}
-void close_io_field(Group*self){int pos[2],mask,message,i,x,y;int hasTarget=1;Group*g;point(self->data,pos);if(self->side==0){mask=16;message=53;}else{mask=32;message=15;}x=pos[0];y=pos[1];field_wall_data[x*2+1][y*2+1]&=~mask;
- g=group_info[self->side];for(i=254;i>=0;i--,g++)if(!g->hidden&&g->data[16]==6&&g->cell[0]==x&&g->cell[1]==y)g->mode=4;
- if(self->unit<145){if(unit_group[self->unit*5344+25]==145)hasTarget=0;}else if(self->target==255)hasTarget=0;
-    if (hasTarget) {
+
+static inline Group *get_group(int side, int index)
+{
+    return &group_info[side][index];
+}
+static inline void decode_field_cell(const GroupDef *data, int *out)
+{
+    out[0] = data->field_cell >> 4;
+    out[1] = data->field_cell & 15;
+}
+
+static inline Group *target_group(Group *group)
+{
+    Group *target;
+    if (group->unit_slot < NO_UNIT_GROUP) {
+        UnitGroup *units = &unit_group[unit_group[group->unit_slot].unit[0].target.ids.group];
+        int index = units->index;
+        if (index < NO_GROUP_INDEX)
+            return get_group(units->side, index);
+    }
+    target = get_group(group->side ^ 1, group->target);
+    return target;
+}
+
+static inline Group *leader(Group *group)
+{
+    if (group->data->state >= 5)
+        return get_group(group->side, group->data->leader);
+    return group;
+}
+
+static inline int target_is_down(Group *group)
+{
+    int result = 0;
+    if (group->unit_slot < NO_UNIT_GROUP) {
+        Unit *unit = &unit_group[group->unit_slot].unit[0];
+        if (unit->dead && ((*unit->status & 64) || !unit->visible))
+            result = 1;
+    } else {
+        result = group->inactive != 0;
+    }
+    if (result) {
+        int appearance = group->data->appearance;
+        if (appearance == 1 || appearance == 2 || appearance == 4)
+            result = 0;
+    }
+    return result;
+}
+
+static inline int targets_player(Group *group)
+{
+    int result = 1;
+    if (group->unit_slot < NO_UNIT_GROUP) {
+        if (unit_group[group->unit_slot].unit[0].target.packed != (PLAYER_UNIT_GROUP << 8))
+            result = 0;
+    } else {
+        result = group->target == maindata.player_group;
+    }
+    return result;
+}
+
+static inline int Clamp(int maximum, int value)
+{
+    int result = maximum;
+    if (value <= maximum)
+        result = value;
+    return result;
+}
+
+void close_io_field(Group *self)
+{
+    int pos[2], mask, message, i, x, z;
+    int has_target = 1;
+    Group *group;
+
+    decode_field_cell(self->data, pos);
+    if (self->side == 0) {
+        mask = 16;
+        message = 53;
+    } else {
+        mask = 32;
+        message = 15;
+    }
+    x = pos[0];
+    z = pos[1];
+    field_wall_data[x * 2 + 1][z * 2 + 1] &= ~mask;
+
+    group = group_info[self->side];
+    for (i = 254; i >= 0; i--, group++) {
+        if (!group->inactive && group->data->state == 6 &&
+            group->cell[0] == x && group->cell[1] == z)
+            group->mode = 4;
+    }
+
+    if (self->unit_slot < NO_UNIT_GROUP) {
+        if (unit_group[self->unit_slot].unit[0].target.ids.group == NO_UNIT_GROUP)
+            has_target = 0;
+    } else if (self->target == NO_GROUP_INDEX) {
+        has_target = 0;
+    }
+    if (has_target) {
         Group *message_target = leader(target_group(self));
 
-        if (!dead_down(message_target)) {
-            set_situation_data(message, message_target->data[10], 0, self->x, self->z);
+        if (!target_is_down(message_target)) {
+            set_situation_data(message, message_target->data->character, 0, self->x, self->z);
         }
-        if (killed_player(self)) {
+        if (targets_player(self)) {
             change_player_service_point(100);
         } else {
-            Group *opponent_leader = leader(get_group(self->side ^ 1, self->target));
-            int value = Clamp(99999, opponent_leader->points + 100);
-            opponent_leader->points = value;
+            int opponent_side = self->side ^ 1;
+            Group *opponent_leader = get_group(opponent_side, self->target);
+            if (opponent_leader->data->state >= 5)
+                opponent_leader = get_group(opponent_side, opponent_leader->data->leader);
+            opponent_leader->points = Clamp(99999, opponent_leader->points + 100);
         }
     }
 }
