@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x27b9e8"], "tier": "exact", "state": "nonmatching", "score": 640, "note": "first complete draft imported from legacy slot_D600.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x27b9e8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 163,
+ "note": "screen globals follow established include/003_system.h volatile declarations; list activation in index order restores stores; Y expression scheduling remains after 8 search iterations"
+}
