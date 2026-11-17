@@ -1,0 +1,5 @@
+# Display poses and motion records
+
+- SetDispHorse uses HorseInfo, the native 32-byte Model row, and the rider's motion-entry flags. The original parent write at +0x88 is the horse's coordinate 20, with a 144-byte coordinate stride. The root-motion input uses the int-stream type consumed by GetRootTrans. Seven builds including baseline and final. Direct MISMATCH at 572/564 bytes with nine relocations and identical score 43.
+- set_draw_model uses the same Model and relocated Block word as exact init_draw_model. The original pose loop places rotation at +0 and translation at +24 in a 36-byte record. Typed pose rows alter the cursor and regress to 57, so the current cursor remains. Eight builds including baseline and final. Direct MISMATCH at 452/444 bytes with four relocations and identical score 31.
+- InitSelectCharaModels reads the original signed motion-file count, 32-bit size table and 16-byte MotionEntry rows. The original texture sector table has 39 descriptors. Five builds including baseline and final. Direct MISMATCH at 524/532 bytes with 14 relocations and identical score 28. No shared or exact files changed.

@@ -1,6 +1,12 @@
 #include "024_ddinit.h"
+#include "021_frame.h"
 
-extern File tim_file_sec[];
+typedef struct SelectMotionFile {
+    int count;
+    u32 sizes[0];
+} SelectMotionFile;
+
+extern File tim_file_sec[39];
 extern void *pMemAlign(int alignment, unsigned int size);
 extern u64 load_tim(void *data, int, int, int, int, int);
 extern void InitWeaponTexture2(int), InitDispBuffer(Model *), SetMaxDispCnt(int);
@@ -29,16 +35,17 @@ static inline void init_select_model(Model *model)
 static inline void init_select_motion(Motion *motion)
 {
     char *frame = motion->data;
-    int count = *(int *)frame;
-    u32 *sizes = (u32 *)frame + 1;
+    SelectMotionFile *file = (SelectMotionFile *)frame;
+    int count = file->count;
+    const u32 *sizes = file->sizes;
     char *base = frame + (count + 4) / 4 * 16;
-    int *entry = (int *)motion->moves;
+    MotionEntry *entry = (MotionEntry *)motion->moves;
     int i;
 
-    for (i = 0; i < 84; i++, entry += 4) {
-        int index = entry[1];
+    for (i = 0; i < 84; i++, entry++) {
+        int index = entry->param;
         int j;
-        u32 *size = sizes;
+        const u32 *size = sizes;
         frame = base;
 
         if (index >= count)
@@ -47,7 +54,7 @@ static inline void init_select_motion(Motion *motion)
             frame += size[j] / 4 * 4;
         if (((int *)frame)[1] == 0)
             frame = base;
-        entry[1] = (int)(frame + 4);
+        entry->param = (int)(frame + 4);
     }
     motion->count = i;
     motion->flag = 1;
