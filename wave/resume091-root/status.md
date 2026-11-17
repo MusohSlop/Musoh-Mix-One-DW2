@@ -12,3 +12,8 @@ tried: 213960 stage_eff_light_anim (phase association/local, clamp order; remain
 tried: 24bb68 renew_frame_horse (432→251; restored shared normalize/scale macros, repaired binding path and ambiguous call target; still INVALID due owned literal ordering, no exact claim).
 draft: 255268 SetArrow2 now complete/compilable, score115 with owned .rodata MATCH. Native C TImode snapshots replace the provisional fixed-register copy; only resident VU0 rotation needs a new shared primitive.
 shared: ten new VU primitive probes (rotzyx plus cylinder collision blocks) reproduce every cited original coprocessor sequence; whole-project regression required before checkpoint publication.
+
+tried:24c280 set_vu1_part_obj four DMA/row helper/order trials remain70; 24c4e0 set_vu1_part_data three native cast/block/counter trials remain147.
+retained:2618c0 msSePointEnv INVALID147->99, grounded callee/literal bindings + pinned divnop profile; six literal words MATCH,1428B; eight attempts capped.
+retained:2b1548 g_SetEffectFixFire96->90 with shared029 layout and no-alias; six attempts capped.
+shared:093 whole-project regression passed: zero failed claims, no prior exact functions lost.

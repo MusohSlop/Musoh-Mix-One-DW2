@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2b1548"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 96,
- "note": "wave5/g5: _pfPos store orders 101-104."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--flag=-fno-strict-aliasing"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2b1548"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 90,
+  "note": "wave5/g5: _pfPos store orders 101-104. | resume091-root:96->90 using existing029 Sheet/Vector layouts, canonical sheet call signature, original _pfPos assignment order and real no-alias flag. Six variants capped; remaining sheet-field scheduling and integer register ordering."
 }
