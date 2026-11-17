@@ -50,7 +50,37 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  h->image=(unsigned)image;
  image[1]=0;
  Byte*dst=(Byte*)(image+2),*src=dib.pixels;int count=dib.width*dib.height;
- switch(dib.bits){case 8:for(int i=count-1;i!=-1;i--)*dst++=*src++;break;case 24:for(int i=count-1;i!=-1;i--){dst[0]=src[2];dst[1]=src[1];dst[2]=src[0];dst[3]=128;src+=3;dst+=4;}break;case 32:for(int i=count-1;i!=-1;i--){dst[0]=src[2];dst[1]=src[1];dst[2]=src[0];dst[3]=src[3];src+=4;dst+=4;}break;}
+ switch(dib.bits){
+ case 8:
+  for(int i=count-1;i!=-1;i--) *dst++=*src++;
+  break;
+ case 24:{
+  Byte *blue=dst+2, *alpha=dst+3;
+  for(int i=count-1;i!=-1;i--){
+   alpha[-3]=src[2];
+   alpha[-2]=src[1];
+   Byte blue_value=src[0];
+   src+=3;
+   *blue=blue_value;
+   *alpha=128;
+   blue=(Byte *)((unsigned)blue+4);
+   alpha=(Byte *)((unsigned)alpha+4);
+  }
+  break;}
+ case 32:{
+  Byte *blue=dst+2, *alpha=dst+3;
+  for(int i=count-1;i!=-1;i--){
+   alpha[-3]=src[2];
+   alpha[-2]=src[1];
+   *blue=src[0];
+   blue=(Byte *)((unsigned)blue+4);
+   Byte alpha_value=src[3];
+   src+=4;
+   *alpha=alpha_value;
+   alpha=(Byte *)((unsigned)alpha+4);
+  }
+  break;}
+ }
  if(paletteQwords){U64*pal=(U64*)h->palette;pal[0]=((paletteQwords-1)|0x8000)|0x800000000000000ULL;pal[1]=0;int i;RGBA*p=dib.palette;
   for(i=0;i<256;i++,p++)if(p->a)break;
   if(i>=256){p=dib.palette;for(i=255;i>=0;i--,p++)p->a=128;}

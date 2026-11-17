@@ -19,8 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 763,
- "blocker": "Remaining bitmap pixel and palette loop allocation, header store scheduling and saved-register roles. Still 16 bytes short. The 61-byte diagnostic string matches.",
+ "score": 758,
+ "blocker": "1640/1624 bytes. DIB pixel loop register allocation, header store scheduling, and the palette loop still differ. The 61-byte diagnostic string matches.",
  "rtl_phase_resume": {
   "checks": 2,
   "scores": [
@@ -30,5 +30,6 @@
   "rejected": "Shared pixel/palette loop counter lifetime expands allocation differences1065; retained777.",
   "remaining": "Independent initial header stores, persistent size/header register roles and palette-loop layout; no new common type/ABI defect established. Owned61-byte diagnostic remains MATCH."
  },
- "wave119": "Compute the native header qword count and group the allocation with the palette. Initialize the first environment word separately and publish the image addresses after setting up the image tag. Score 777 to 763, whole 1608/1624-byte MISMATCH with 11 resolved relocations and 61 owned bytes MATCH."
+ "wave119": "Compute the native header qword count and group the allocation with the palette. Initialize the first environment word separately and publish the image addresses after setting up the image tag. Score 777 to 763, whole 1608/1624-byte MISMATCH with 11 resolved relocations and 61 owned bytes MATCH.",
+ "dib_channel_strides": "The exact CWinDib reader supplies tightly packed source rows. The 24- and 32-bit loops use separate blue and alpha output byte cursors, as in the original. Score 763 to 758, whole MISMATCH with 11 resolved relocations and 61 owned bytes MATCH."
 }
