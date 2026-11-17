@@ -109,8 +109,12 @@ public:
     short m_bFlush;             /* 0x801e */
 };
 
+/* SDK eestruct.h CHCR layout, shared in the recovered135/215 declarations. */
+typedef struct sceDmaChcr {
+    u32 DIR:1, pad1:1, MOD:2, ASP:2, TTE:1, TIE:1, STR:1, pad9:7, TAG:16;
+} sceDmaChcr;
 typedef struct sceDmaChan {
-    volatile u32 chcr;
+    sceDmaChcr chcr;
 } sceDmaChan;
 extern "C" sceDmaChan *sceDmaGetChan(int id);
 

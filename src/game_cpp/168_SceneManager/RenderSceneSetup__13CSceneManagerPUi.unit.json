@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a",
+  "2.9-ee-991111-01-swap",
   "--language",
   "c++",
   "--flag=-fno-exceptions"
@@ -18,7 +18,7 @@
   "0x2f1ce8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 379,
- "blocker": "register allocation: light-manager pointer a1 vs v1 and a separate packet copy (v1) around the light block copies"
+ "state": "exact",
+ "score": 0,
+ "note": "wave091 A: inline light packet helper preserves packet cursor, copied light blocks and native SDK CHCR bitfield (same nonvolatile type as135/215). Local noTexture sentinel before flush stores recovers original constant scheduling. Seven attempts; whole check MATCH496bytes. Exact Create/CreateFromSDF rechecked MATCH; SetLightMotion stays13."
 }
