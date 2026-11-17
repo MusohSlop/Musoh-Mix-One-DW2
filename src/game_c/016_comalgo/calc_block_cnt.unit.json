@@ -16,6 +16,6 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 127,
-  "note": "legacy draft from blocks.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E: eight variants (direct flag reads, no strict aliasing, flat address forms, flag helper, 991111-01) no improvement; special-path boolean mask folding remains."
+  "score": 124,
+  "note": "legacy draft from blocks.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E: eight variants (direct flag reads, no strict aliasing, flat address forms, flag helper, 991111-01) no improvement; special-path boolean mask folding remains. | Use the native flat 16-byte map cell index, three adjacent capacities and the original block array column displacement. 432/432 B."
 }
