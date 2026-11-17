@@ -13,7 +13,6 @@ extern short cs_init_data[];
 extern int *gulClutData;
 extern volatile int gScreenX;
 extern char *chara_name[];
-extern char D_003bc1c8[];
 extern void g_ivector_SLL_4(int *),g_set_SprtUV(void *,int *),cs_set_rgb0(void *);
 extern void ClearDispModel(void *),GetOriginalWeaponID(int,int *,int *),SetDispModelWeapon(void *,int,int),run_frame0(void *);
 extern void g_all_clear_font_moji(void *),KWindowPutType(int),g_kWindowCol(int,int),g_set_font_moji(void *,char *,int,int,int,int,int);
@@ -101,7 +100,7 @@ void set_charsel(void)
  KWindowPutType(0);
  if(csel_buff->selecting_side==0){for(k=5,p0=pk+0xb80;k>=0;k--,p0+=0x50){U64(p0,0x38)=0x100000000ULL;U64(p0,0x28)=0x100000000ULL;U64(p0,0x18)=0x100000000ULL;U64(p0,0x8)=0x100000000ULL;}return;}
  KWindowPutType(2);g_kWindowCol(15,15);
- g_set_font_moji(csel_buff->font,D_003bc1c8,0x12a,0x122,0x2c,0x16,1);
+ g_set_font_moji(csel_buff->font,"VS",0x12a,0x122,0x2c,0x16,1);
  if(maindata.stage==6)stage=ssel_buff->current;else stage=maindata.scenario;
  if(chara==15&&csel_buff->side==1)g_set_font_moji(csel_buff->font,g_stage_name(0,stage,16,0),0xc6,0x11e,0x60,0x1c,1);
  else g_set_font_moji(csel_buff->font,g_stage_name(0,stage,chara,0),0xc6,0x11e,0x60,0x1c,1);

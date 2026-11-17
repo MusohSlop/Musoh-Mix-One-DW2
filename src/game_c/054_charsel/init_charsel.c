@@ -18,7 +18,7 @@ extern u64 load_tim(void *, int, int, int, int, int);
 extern void InitSelectCharaModels(void), cs_set_rgb0(void *), set_ps_cursor(void *, int);
 extern void g_set_DefMenuEnv(void *), g_make_moji_vifgt(void *, int, int, int, char *, int, int), g_make_mode_moji_vifgt(void *);
 extern void g_set_vifcode4(void *, int), init_spritex(void *, u64, int), g_ivector_SetInitData(int *, short *, int), g_ivector_SLL_4(int *);
-extern void g_set_SprtXYZ(void *, int *, int), g_set_SprtUV(void *, int *), init_gour(void *, int, u64 *);
+extern void g_set_SprtXYZ(void *, int *, int), g_set_SprtUV(void *, int *), init_gour(void *, int);
 extern void g_set_GourXYZ(void *, int *, int), g_init_SpriTex(void *, int);
 extern void g_init_GourTex(void *, int), g_set_GourtXYZ(void *, int *, int), g_set_GourtUV(void *, int *);
 extern void g_SelLR_init(void *, void *, short *, int, int), g_init_font_moji(void *);
@@ -81,7 +81,7 @@ void init_charsel(void)
         U64(pk, 0x6b0) = GR_TAG[0] + 1;
         U64(pk, 0x6b8) = GR_TAG[1];
         p = pk + 0x6c0;
-        init_gour(p, 1, GR_TAG);
+        init_gour(p, 1);
         csel_buff->vec[0] = 0x82;
         csel_buff->vec[2] = 0x1fe;
         csel_buff->vec[1] = 0x148 / gResV_div;
@@ -149,7 +149,7 @@ void init_charsel(void)
         U64(pk, 0xb78) = GR_TAG[1];
         p = pk + 0xb80;
         for (k = 0; k < 6; k++, p += 0x50) {
-            init_gour(p, 1, GR_TAG);
+            init_gour(p, 1);
             set_ps_cursor(p, k);
             U64(p, 0x38) = 0x100000000ULL;
             U64(p, 0x28) = 0x100000000ULL;

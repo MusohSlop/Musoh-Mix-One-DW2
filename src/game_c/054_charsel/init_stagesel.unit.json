@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 685,
- "blocker": "w6/big5c: iv/pt split, sprite/gour pointers, int z stores. Remaining: iv address spilled once (slot 100) in original, pt rematerialised; d giv base at d+8; fog k loop unreversed"
+ "score": 673,
+ "blocker": "w091-D: init_gour corrected to two arguments based on callee body, 685->673. Eight trials: baseline685; separate sprite pointer + d+8 + two scoped pt arrays830; inline arrow/fog helpers822; shared pt restored770; baseline two args673; first i scoped + d+8 table805; no-alias678; no-gcse1244. Retain minimal prototype repair with unchanged default profile. Remaining iv/pt address lifetime/spills, pointer/counter allocation and unreversed original fog loop."
 }

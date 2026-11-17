@@ -1,1 +1,12 @@
-{"sections": {".lit4": {"section": ".lit4", "offset": 4692}}}
+{
+ "sections": {
+  ".lit4": {
+   "section": ".lit4",
+   "offset": 4692
+  },
+  ".sdata": {
+   "section": ".sdata",
+   "offset": 2888
+  }
+ }
+}

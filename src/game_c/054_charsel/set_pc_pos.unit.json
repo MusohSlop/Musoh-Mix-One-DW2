@@ -3,9 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 952,
- "blocker": "draft: stack-spilled local-vector addresses hoisted to entry in original; loop register layout"
+ "score": 408,
+ "blocker": "Remaining vector-address spill order, character/header/model induction bases, loop reversal and FP/store scheduling. Original304-byte frame restored, candidate1380/target1352. Eight total invocations reached.",
+ "note": "wave091/D: repaired duplicate CselBuff type using a private CselPositionBuff overlay. Split 0x50-byte character header from 0x200-byte model: original model pointer advances0x250 and flags are at -0x3a/-0x34/-0x2a, so stale0x2a0 stride was incorrect. Repair alone526; native divisions508. Fresh compile/check now valid MISMATCH; not an exact gain. Final five invocations: scoped polygon/weapon buffers, branch order, early camera radius, independent table scope and explicit object/motion iterators408; no-strength-reduce442; private placement helper plus scoped initial counter493; syntax failure from mixed declarations; indexed owner-base form424. Retain408 under divnop/swap. Frame304 and owned .lit4/.rodata MATCH; authoritative MISMATCH1380/1352, first0x18. Buffer pointer across sincos avoids an extra global reload. No exact gain."
 }
