@@ -27,7 +27,8 @@ typedef struct UMotion {
     unsigned char pad160[0x190 - 0x160];
     unsigned char active;
     unsigned char pad191[0x1b4 - 0x191];
-    int p1b4;
+    short p1b4;
+    unsigned char pad1b6[2];
     unsigned char pad1b8[0x1c4 - 0x1b8];
     float p1c4, p1c8;
     struct UMotion *partner;
@@ -45,11 +46,15 @@ extern void effect_tsubazeri(UVec *, UVec *), effect_tsubazeri_light(UVec *, UVe
 
 static __inline__ float normalize_angle(float a)
 {
+    float result;
     if (a > 3.1415927f)
-        return a - 6.2831855f;
-    if (a <= -3.1415927f)
-        return a + 6.2831855f;
-    return a;
+        result = a - 6.2831855f;
+    else {
+        result = a;
+        if (result <= -3.1415927f)
+            result += 6.2831855f;
+    }
+    return result;
 }
 
 int check_uchiai(UInfo *a, UInfo *b)
@@ -58,78 +63,88 @@ int check_uchiai(UInfo *a, UInfo *b)
     UMotion *ma = &a->motion;
     UMotion *mb = &b->motion;
     UAttack *atk;
-    float d, dist, push, ang, back;
+    float d, dist, back;
     int motion;
-    int hit;
+    int hit = 0;
 
     if (*ma->flags & 0x08000000)
-        return 0;
+        goto done;
     if (*mb->flags & 0x08000000)
-        return 0;
+        goto done;
     if (!(ma->attack->flags & 2))
-        return 0;
+        goto done;
     if (mb->kind < 0x80)
-        return 0;
+        goto done;
     atk = mb->attack;
     if (!(atk->flags & 2))
-        return 0;
-    hit = 0;
-    d = normalize_angle(ma->dir + mb->dir);
+        goto done;
+    {
+        float angle = ma->dir + mb->dir;
+        if (angle > 3.1415927f)
+            d = angle - 6.2831855f;
+        else {
+            d = angle;
+            if (d <= -3.1415927f)
+                d += 6.2831855f;
+        }
+    }
     dist = ee_vu0_dist3d(&ma->position, &mb->position);
-    if (dist >= 340.0f)
-        return hit;
+    if (!(dist < 340.0f))
+        goto done;
     if (!(d < 0.78539819f))
-        return 0;
+        goto done;
     if (!(d > -0.78539819f))
-        return 0;
+        goto done;
     if (!((float)atk->start <= mb->frame))
-        return 0;
+        goto done;
     if (!(mb->frame <= (float)atk->end))
-        return 0;
+        goto done;
     if (a->type < 5 && b->type >= 5) {
         set_motion(110, mb, 0.0f);
-        return 1;
+        hit = 1;
+        goto done;
     }
     if (b->type < 5 && a->type >= 5) {
         set_motion(110, ma, 0.0f);
-        return 1;
+        hit = 1;
+        goto done;
     }
     motion = 108;
     if (dist < 200.0f) {
-        push = 60.0f;
+        dist = 60.0f;
     } else {
-        push = 160.0f;
+        dist = 160.0f;
         motion = 103;
     }
     set_motion(motion, ma, 0.0f);
     set_motion(motion, mb, 0.0f);
     {
         UVec *pa = &ma->position, *pb = &mb->position;
-        ee_vsub_xyzw(&dir, pa, pb);
-        ee_vu0_dist2d(pa, pb);
+        ee_vsub_xyzw(&dir, pb, pa);
+        ee_vu0_dist2d(pb, pa);
         sceVu0Normalize(&dir, &dir);
-        ang = ee_vu0_atan2(dir.v[0], dir.v[2]);
-        ee_vadd_xyzw(&center, pa, pb);
+        d = ee_vu0_atan2(dir.v[0], dir.v[2]);
+        ee_vadd_xyzw(&center, pb, pa);
         sceVu0ScaleVector(&center, &center, 0.5f);
     }
-    back = normalize_angle(ang + 3.1415927f);
+    back = normalize_angle(d + 3.1415927f);
     ma->partner = mb;
     ma->p1b4 = 0;
     mb->p1c = back;
-    mb->x = center.v[0] + dir.v[0] * push;
-    mb->z = center.v[2] + dir.v[2] * push;
+    mb->x = center.v[0] + dir.v[0] * dist;
+    mb->z = center.v[2] + dir.v[2] * dist;
     mb->p1c4 = 250.0f;
     mb->p1c8 = back;
     mb->dir = back;
     mb->p18 = 0;
     mb->partner = ma;
     mb->p1b4 = 0;
-    ma->x = center.v[0] - dir.v[0] * push;
-    ma->z = center.v[2] - dir.v[2] * push;
+    ma->x = center.v[0] - dir.v[0] * dist;
+    ma->z = center.v[2] - dir.v[2] * dist;
     ma->p1c4 = 250.0f;
-    ma->p1c = ang;
-    ma->p1c8 = ang;
-    ma->dir = ang;
+    ma->p1c = d;
+    ma->p1c8 = d;
+    ma->dir = d;
     ma->p18 = 0;
     if (ma->active && mb->active && motion == 108) {
         if (a->type == 0 || b->type == 0)
@@ -137,5 +152,7 @@ int check_uchiai(UInfo *a, UInfo *b)
         else
             effect_tsubazeri_light(&center, &dir);
     }
-    return 1;
+    hit = 1;
+done:
+    return hit;
 }

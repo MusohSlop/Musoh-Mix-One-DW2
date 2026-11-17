@@ -17,6 +17,13 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 212,
- "note": "wave6/big5: first draft from m2c.",
- "blocker": "third (x/z) projection: cx/cz FP reg swap, 2*radius on fail path, rect store order; w6/big5g: copy loops fixed (both loads first); x-part of projections 1/2 swaps the rect.x/p[0] copy registers (f6/f7); inline min/max helpers or an inside() helper are far worse"
+ "note": "wave6/big5: first draft from m2c. | nov17/E (8 attempts): shared exit/hit assignment, single third-projection containment condition, reversed cx/cz load order and reversed relational spelling of min/max all worsen 212 (222-860). Baseline retained.",
+ "blocker": "third (x/z) projection: cx/cz FP reg swap, 2*radius on fail path, rect store order; w6/big5g: copy loops fixed (both loads first); x-part of projections 1/2 swaps the rect.x/p[0] copy registers (f6/f7); inline min/max helpers or an inside() helper are far worse",
+ "rtl_phase_resume": {
+  "checks": 1,
+  "scores": [
+   212
+  ],
+  "diagnosis": "Third projection CSE retains lower x/z bounds through containment and reuses them in rectangle stores; original recomputes at fallback. Earlier common-exit/condition/load-order/minmax-helper phases already cover direct forms; no unsupported anti-CSE barrier or repeat variant."
+ }
 }

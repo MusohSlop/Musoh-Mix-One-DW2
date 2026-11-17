@@ -1,21 +1,32 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/028_attack/check_uchiai.bindings.json",
- "functions": [
-  "0x23e4e8"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 258,
- "blocker": "first draft: control-flow/early-return shape and register allocation"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/028_attack/check_uchiai.bindings.json",
+  "functions": [
+    "0x23e4e8"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 146,
+  "blocker": "First normalization now writes the native outer angle directly. Remaining independent motion/position pointer allocation, failure/return CFG and partner angle-store scheduling;1116/1132bytes.",
+  "note": "nov17/E (8 iterations): 258->156. Grounded original sh at +0x398/+0x3c4 makes p1b4 short with two padding bytes; original VU operands separate mb position minus ma position, corrected subtract/dist2/center-add ordering. Reuse distance for push and angle for normalized direction, preserve common hit return, and keep original strict dist<340 test. Macro normalization/predeclared positions/no-strict alias variants give 180-218 and .lit4 mismatch, rejected. Retained inline normalization owns matching .lit4. | B: isolate first normalization into outer d lifetime, leaving second existing helper intact.153->146 with40B literals MATCH; prior E dual-macro form also changed second normalization and data extent and was not repeated. Baseline plus1 source check.",
+  "rtl_phase_resume": {
+    "checks": 3,
+    "scores": [
+      156,
+      153,
+      153
+    ],
+    "retained": "Initialize common hit result at function entry and route all failed guards through existing final return.",
+    "rejected": "Delaying mb attack pointer acquisition until after flags guard is neutral153; not retained. Previously capped normalization/predeclared-position/alias variants not repeated."
+  }
 }
