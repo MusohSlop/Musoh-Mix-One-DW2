@@ -16,5 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 81
+ "score": 81,
+ "blocker": "register allocation: first/last s2/s3 swap, interpolation bone/index hard-register choices; flag load scheduling",
+ "note": "wave091/D: baseline81; shared next-bone helper99, native divisions unchanged, run_pose/preloaded flag86, last-before-first source88. No source retained; seven compile iterations."
 }

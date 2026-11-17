@@ -1,0 +1,9 @@
+Wave 091 D: assigned game-C TUs 003/004/005/006/009/010/013/024/025/042/054/056/067.
+
+Exact: interpolate_motion (0x2130a0, 224 B, exact-macro), fresh check.py MATCH, commit 0cfe3f4c. Explicit next-bone local restores scheduler order. Shared helper/header unchanged.
+
+Retained nonmatching improvements: calc_army_morale_for_dead_unit 8→4; GetRootTrans 62→19; init_army_data 42→24; RunFaceMotion 59→48; get_rand_army 86→53. Complete InitSelectCharaModels draft (0x22ef18, 532 B target) score100; first difference0x134. All checked as MISMATCH, never counted exact.
+
+Parked without improvement: bInitPad31, StartActuator41, CheckPadDataSub59, run_motion81. Sidecars record tested alternatives. Shared helper next-bone change improves one caller but regresses another, so it was not retained. No macro requests or shared-header changes.
+
+Further retained: SetViewOneShot34→31 and set_draw_model37→31 (both still MISMATCH). set_pc_pos repaired actual duplicate-type compile failure, corrected0x250 character stride/header-vs-model fields, and native division: valid MISMATCH508 (prior stored952). .lit4 and .rodata both check MATCH; no exact count increase from this repair.

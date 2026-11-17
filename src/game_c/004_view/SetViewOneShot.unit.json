@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 34,
- "blocker": "regalloc/CSE: in the dist>100 arm the original rematerializes norm (sp+32) per call and stores ground before groundp; ours keeps sp+32 in s0 and the TImode copy addresses 48(s2) not the pos pointer"
+ "score": 31,
+ "blocker": "normal-buffer lifetime/stack-slot allocation, ground/groundp store order and position-copy addressing",
+ "note": "wave091/D: per-call block-local normal buffers improve34\u219231, with first get_height2 normal rematerialized. Native division34; single shadow63; no-gcse65; inline temporary helpers126; ground-order swap40. Eight iterations."
 }

@@ -4,7 +4,6 @@ void SetViewOneShot(View *view, VuVector target, VuVector dir, float angle, floa
 {
     VuVector v;
     VuVector hit;
-    VuVector norm;
     float a;
 
     a = dir[1] + angle;
@@ -21,15 +20,22 @@ void SetViewOneShot(View *view, VuVector target, VuVector dir, float angle, floa
     sceVu0ScaleVector(v, v, -250.0f);
     ee_vadd_xyzw(&view->pos, target, v);
     if (dist > 100.0f) {
+        {
+        VuVector norm;
         int ground;
         int *groundp;
 
         groundp = &ground;
         ground = 1;
         view->pos.v.y = get_height2(view->pos.f, norm, &groundp, 1);
+        }
+        {
+        VuVector norm;
         if (ColliSetTransparent(view, target, view->pos.f, hit, norm, 1))
             ee_copy16_split(&view->pos, hit);
+        }
     } else {
+        VuVector norm;
         if (ColliSetTransparent(view, target, view->pos.f, hit, norm, 1)) {
             hit[1] -= ee_vu0_dist2d(hit, &view->pos);
             ee_copy16(&view->pos, hit);
