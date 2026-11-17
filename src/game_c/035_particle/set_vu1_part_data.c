@@ -1,12 +1,8 @@
 #include "035_particle.h"
 
-typedef struct {
- unsigned int cycle, nop[2], unpack;
-} VifUnpackHeader;
-
-typedef struct {
- unsigned int run, nop[3];
-} VifRunTail;
+#define MEMBER_OFFSET(type, member) ((unsigned int)&((type *)0)->member)
+#define BLOCK_WORD(bytes, member) \
+ (*(unsigned int *)((bytes) + MEMBER_OFFSET(VuPart, block) + MEMBER_OFFSET(PBlock, member)))
 
 void set_vu1_part_data(VuPart *p, float direction[4], float spread, float speed)
 {
@@ -29,26 +25,26 @@ void set_vu1_part_data(VuPart *p, float direction[4], float spread, float speed)
   int *color;
 
   {
-   VifUnpackHeader *header = (VifUnpackHeader *)p->block[i].header;
+   unsigned char *byte_base = (unsigned char *)p + i * sizeof(PBlock);
 
-   header->unpack = 0x6c0c8001;
-   header->nop[0] = 0;
-   header->cycle = 0x01000404;
-   header->nop[1] = 0;
+   BLOCK_WORD(byte_base, header[0]) = 0x01000404;
+   BLOCK_WORD(byte_base, header[1]) = 0;
+   BLOCK_WORD(byte_base, header[2]) = 0;
+   BLOCK_WORD(byte_base, header[3]) = 0x6c0c8001;
    if (i == 0)
-    ((VifRunTail *)p->block[0].tail)->run = 0x14000300;
+    p->block[0].tail[0] = 0x14000300;
    else
-    ((VifRunTail *)p->block[i].tail)->run = 0x17000000;
+    BLOCK_WORD(byte_base, tail[0]) = 0x17000000;
   }
   {
-   VifRunTail *tail = (VifRunTail *)p->block[i].tail;
+   unsigned char *byte_base = (unsigned char *)p + i * sizeof(PBlock);
    PVertex *first = p->block[i].vertex;
 
-   tail->nop[2] = 0;
+   BLOCK_WORD(byte_base, tail[3]) = 0;
    color = first->color;
-   tail->nop[0] = 0;
+   BLOCK_WORD(byte_base, tail[1]) = 0;
    pos = first->pos;
-   tail->nop[1] = 0;
+   BLOCK_WORD(byte_base, tail[2]) = 0;
    velocity = first->velocity;
   }
   for(j=0;j<4;j++,pos+=12,velocity+=12,color+=12){

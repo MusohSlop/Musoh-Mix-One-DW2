@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 93,
- "note": "resume091-root:147->144 retaining one native block pointer across its header/tail/vertex setup. Eight exploratory source variants capped; trig temporary/sequence/declaration forms emitted unchanged bytes. Packet address order and float-register allocation remain. Use the SDK direction vector and separate the native VIF unpack and run word views across the first-block branch. Pair the run tail NOP stores with the first vertex addresses. Score 144 to 93. All 16 owned literals match."
+ "score": 47,
+ "note": "resume091-root:147->144 retaining one native block pointer across its header/tail/vertex setup. Eight exploratory source variants capped; trig temporary/sequence/declaration forms emitted unchanged bytes. Packet address order and float-register allocation remain. Use the SDK direction vector and separate the native VIF unpack and run word views across the first-block branch. Pair the run tail NOP stores with the first vertex addresses. Score 144 to 93. Compute the VIF word addresses inside the enclosing object from the matched 224-byte block stride and typed member offsets. Initialize the unpack header in packet order. Score 93 to 47, equal 1228-byte extent. All 16 owned literal bytes match."
 }
