@@ -15,6 +15,7 @@
   "0x29d398"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 234
+ "state": "exact",
+ "score": 0,
+ "note": "Wave091 C: exact after three attempts. Typed xyz-copy helper restores ship position/bounds scheduling; reuse explicit Gobj owner for catapult arm/bucket updates. Frame > wait comparison restores original field-load order. Whole 1336-byte function MATCH; no owned relocatable data."
 }

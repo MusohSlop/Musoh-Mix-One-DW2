@@ -1,6 +1,13 @@
 #include "ee_macros.h"
 #include "059_evefunc.h"
 
+static __inline__ void copy_xyz(float *destination, const float *source)
+{
+    destination[0] = source[0];
+    destination[1] = source[1];
+    destination[2] = source[2];
+}
+
 void g_ClearEventData(EventScript *ev)
 {
     sceVu0FVECTOR w;
@@ -12,7 +19,7 @@ void g_ClearEventData(EventScript *ev)
 
     while (!g_EventGetFinishFlag()) {
         cmd = ev->cmd;
-        while (ev->wait < ev->frame) {
+        while (ev->frame > ev->wait) {
             switch (cmd[0]) {
             case 7:
                 ev->wait = cmd[1] - 2;
@@ -79,16 +86,12 @@ void g_ClearEventData(EventScript *ev)
         if (obj) {
             set_splash_ship(i, 0);
             set_fire_ship(i, 0);
-            v[0] = _sMotEveData.ship_position[i][0];
-            v[1] = _sMotEveData.ship_position[i][1];
-            v[2] = _sMotEveData.ship_position[i][2];
+            copy_xyz(v, _sMotEveData.ship_position[i]);
             _sMotEveData.ship[i] = 0;
             v[0] -= obj->position[0];
             v[1] -= obj->position[1];
             v[2] -= obj->position[2];
-            obj->position[0] = _sMotEveData.ship_position[i][0];
-            obj->position[1] = _sMotEveData.ship_position[i][1];
-            obj->position[2] = _sMotEveData.ship_position[i][2];
+            copy_xyz(obj->position, _sMotEveData.ship_position[i]);
             obj->box[0][0] += v[0];
             obj->box[0][1] += v[1];
             obj->box[0][2] += v[2];
@@ -121,10 +124,12 @@ void g_ClearEventData(EventScript *ev)
     for (i = 0, c = _sMotEveData.catapult; i < 7; i++, c++) {
         if (c->active) {
             c->active = 0;
-            c->arm->rotation[2] = c->arm_angle;
-            ee_vu0_rotzyx_trans(c->arm->matrix, c->arm->rotation, c->arm->position);
-            c->bucket->rotation[2] = c->bucket_angle;
-            ee_vu0_rotzyx_trans(c->bucket->matrix, c->bucket->rotation, c->bucket->position);
+            obj = c->arm;
+            obj->rotation[2] = c->arm_angle;
+            ee_vu0_rotzyx_trans(obj->matrix, obj->rotation, obj->position);
+            obj = c->bucket;
+            obj->rotation[2] = c->bucket_angle;
+            ee_vu0_rotzyx_trans(obj->matrix, obj->rotation, obj->position);
         }
     }
     g_StopStgEfctAllSE();

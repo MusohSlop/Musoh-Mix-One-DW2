@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 259,
- "note": "wave6/big2b: divnop profile with native / (was ee_div_s)"
+ "score": 10,
+ "note": "Wave091 C: eight attempts. Typed xyz copy/restore helpers, index-based restore scope, reverse type comparison and counted removal search recover body. In-place normalization helper with local value recovers original shared tail. Separate result variable regresses; explicit ship-table pointer regresses; no-GCSE unchanged. Best default divnop retained.",
+ "blocker": "One extra floating result copy before angle normalization, causing a loop alignment nop; 780/772 bytes."
 }
