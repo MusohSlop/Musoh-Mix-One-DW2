@@ -1,0 +1,14 @@
+{
+ "sections": {
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 67240
+  }
+ },
+ "symbols": {
+  "Trace__FPCce": {
+   "symbol": "Trace__FPCce",
+   "address": "0x2f75a0"
+  }
+ }
+}

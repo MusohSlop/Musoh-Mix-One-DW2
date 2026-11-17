@@ -3,23 +3,38 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-991111-01",
   "--assembler-version",
-  "2.9-ee-991111a",
+  "2.9-ee-991111-01-swap",
   "--language",
   "c++",
   "--flag=-fno-exceptions",
-  "--flag=-fpermissive"
+  "--flag=-fno-gcse"
  ],
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.bindings.json",
  "functions": [
   "0x2f3ca0"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 569,
- "blocker": "raw m2c draft (--valid-syntax): placeholder types, extern \"C\" symbol; needs real class/struct layouts"
+ "score": 120,
+ "blocker": "Native envelope setup retained956/960bytes. Header snapshot carried from node-loop to primitive-loop, guarded target-count lifetime, and explicit next primitive/index recover shared allocation and CFG; residual array-construction delay slots, matrix-loop scheduling, and primitive address arithmetic/register allocation. Header and exact177consumers unchanged.",
+ "rtl_phase_resume": {
+  "checks": 7,
+  "scores": [
+   219,
+   219,
+   183,
+   183,
+   158,
+   120,
+   120
+  ],
+  "retained": "Header snapshot reused between loops; target count declared inside nonzero guard; next primitive and next index computed before body and assigned at bottom.",
+  "rejected": "Shared outer counter unchanged219; early matrix-loop counter unchanged183; named packet pointer unchanged120.",
+  "limits": "Seven bounded compiler checks; remaining independent scheduling/allocation differences parked. A current177header read-only; no flags/tools/macros changed."
+ }
 }
