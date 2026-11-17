@@ -4,7 +4,16 @@
 
 struct Scene08Info { int leader[3], stage, time, weather; };
 struct _SOpeningInfo { char pad0[0x88]; Scene08Info scene; char pad1[0xd0 - 0x88 - sizeof(Scene08Info)]; int skip; };
-class CScene08 { public: int unknown; Human251 *actors[3]; Human251 *others[12]; int frames[7]; void Init(const _SOpeningInfo&); };
+class CScene08 {
+public:
+    int unknown;
+    Human251 *actors[3];
+    Human251 *others[12];
+    int frames[7];
+
+    void Init(const _SOpeningInfo &);
+    void SetupCut6();
+};
 struct CVector { typedef float Row[4]; Row v; CVector(float x, float y, float z, float w = 1) { v[0] = x; v[1] = y; v[2] = z; v[3] = w; } operator Row &() { return v; } };
 class CEffect3D; class CLightManager; class CCamera; class CLocus;
 

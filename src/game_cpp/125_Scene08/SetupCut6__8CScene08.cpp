@@ -18,7 +18,16 @@ static __inline__ void Attach251(Human251 *owner, ModelData251 *model, MotionDat
     }
 }
 
-struct CScene08 : Scene251 {
+struct _SOpeningInfo;
+
+class CScene08 {
+public:
+    int unknown;
+    Human251 *actors[3];
+    Human251 *others[12];
+    int frames[7];
+
+    void Init(const _SOpeningInfo &);
     void SetupCut6();
 };
 
