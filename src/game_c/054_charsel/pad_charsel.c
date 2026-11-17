@@ -1,10 +1,8 @@
-typedef unsigned long long u64;
-typedef struct {char prefix[31376];int timer;float previous,target;int pad,slot,selected,direction,count,unknown,saved,frame,selecting_side,side;} CharSelect;
-typedef struct {char prefix[16020];int mode;} MainData;
-/* Updated by the VBlank handler main_callback; see the shared003_system.h audit. */
-extern volatile u64 pad_data,pad_tr;
-extern CharSelect *csel_buff;
-extern MainData maindata;
+#include "003_system.h"
+#include "042_maindata.h"
+#include "054_charsel.h"
+
+extern CselBuff *csel_buff;
 extern int play_side_select;
 extern unsigned char can_use_char[28],g_csel_char_table[28][2];
 extern void msSeOnMenu(int,int);
@@ -12,7 +10,7 @@ int pad_charsel(void) {
  int result=3,i,next;
  if((pad_data&8) && (int)(pad_data&1)){result=2;goto reset;}
  if(!csel_buff->selecting_side) {
-  if(maindata.mode==6 && (pad_tr&0x4000)){msSeOnMenu(4,112);result=1;goto reset;}
+  if(maindata.stage==6 && (pad_tr&0x4000)){msSeOnMenu(4,112);result=1;goto reset;}
   if(csel_buff->timer>0)return result;
   if(pad_data&0x80) {
    int i;

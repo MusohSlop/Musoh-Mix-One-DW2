@@ -1,7 +1,7 @@
 #include "003_system.h"
 #include "194_graphdev.h"
 
-extern Config gDBuff;
+extern sceGsDBuffDc gDBuff;
 extern char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
 extern void sceGsResetGraph(short, short, short, short);
 extern void sceGsSetDefDBuffDc(sceGsDBuffDc *, short, short, short, short, short, short);
@@ -20,15 +20,21 @@ void set_main_graph(void)
     gScreenY = 0x800 - gResV / 2;
     sceGsResetGraph(0, 1, 2, gInterraceMode);
     sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, 2, gResH, gResV, 2, 50, 1);
-    ((u64 *)gpDBuffPtr)[0] &= ~2;
-    ((u64 *)gpDBuffPtr)[5] &= ~2;
+    {
+        sceGsDBuffDc *buffer = (sceGsDBuffDc *)gpDBuffPtr;
+        buffer->disp[0].pmode &= ~2;
+        buffer->disp[1].pmode &= ~2;
+    }
     SetGsRegster(20, 97);
     SetGsRegster(21, 97);
     set_dimx(0);
-    ((u64 *)gpDBuffPtr)[24] |= 1;
-    ((u64 *)gpDBuffPtr)[40] |= 1;
-    ((u64 *)gpDBuffPtr)[70] |= 1;
-    ((u64 *)gpDBuffPtr)[86] |= 1;
+    {
+        sceGsDBuffDc *buffer = (sceGsDBuffDc *)gpDBuffPtr;
+        buffer->draw01.dthe |= 1;
+        buffer->draw02.dthe |= 1;
+        buffer->draw11.dthe |= 1;
+        buffer->draw12.dthe |= 1;
+    }
     init_texture_buffer();
     gClearColor = 0x3f80000080000000ULL;
     gbCrtOnFlag = 0;

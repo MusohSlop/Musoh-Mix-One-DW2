@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 89,
  "blocker": "w091 D: grounded VBlank volatile pad globals, search updates inside loop bodies, separate candidate lifetimes and common return join; check MISMATCH852/852 first0x2c. Remaining candidate/counter allocation and wrap scheduling.",
- "trial_notes": "Eight trials:384 baseline,304 volatile,114 loop-head updates,428 explicit infinite-loop limits,139 common tail+split increment,96 local first-loop counter,89 candidate temporaries accepted,92 shared counter/simple left update. Profile unchanged."
+ "trial_notes": "Eight trials:384 baseline,304 volatile,114 loop-head updates,428 explicit infinite-loop limits,139 common tail+split increment,96 local first-loop counter,89 candidate temporaries accepted,92 shared counter/simple left update. Profile unchanged.",
+ "character_select_layout": "Use the shared selection buffer and VBlank pad declarations. The original stage read at maindata +0x3e94 now uses the stage field. Identical relocated code, MISMATCH score 89 at 852/852 bytes."
 }
