@@ -20,6 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 3,
- "blocker": "Only three register differences: first matrix base load takesa0 rather thana2, and both node offset additions reverse commutative operands. Same local-allocation issue as Horse/Human Update. Six attempts; native matrix wrapper emitted unavailable helper calls and was reverted.",
+ "blocker": "Three differences: first matrix-buffer load takes a0 rather than a2, and two node-address additions reverse commutative operands. After the initial source phase, authorized RTL phase used one baseline diagnostic and two native checks: direct GetMatrix arguments remain3; a refreshed common buffer pointer separates base/sum but regresses13. The baseline base pseudo178 dies into sum167, so local allocation ties them to output-argument a0. Pointer sums are already base+index in initial RTL; loop reduction preserves that order. Baseline restored; no further grounded lifetime/layout evidence.",
  "note": "wave091 A: recovered native class hierarchy/virtual dispatch, missing48-byte orientation copy, scaling, bone composition and frame advance. 297 ->3,612/612bytes, valid whole MISMATCH. Captured parentIndex before parent matrix lookup. Uses pinned divnop for original float division latency. Shared177 SetBaseFrame stays whole MATCH; LightModel InitEnvelope stays105."
 }
