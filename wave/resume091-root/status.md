@@ -60,3 +60,7 @@ tried:210660 CheckInvolve native ABI corrections178->172: real float-first set_m
 corrected:009 calc_unit_matrix466 and025 init_motion_table11 retain scores after real float-first set_motion ABI; two compiles each plus canonical whole check. Exact set_next_motion remains int-first and unchanged. No shared/exact edits.
 
 tried:22fc00 signed-byte motion-type parameter (suggested by stored field and -1 sentinel) adds input extension8B and worsens11->26; rejected. Original int API retained. No further source priority sweep.
+
+tried:254080 OpenCobjectFile fresh ABI baseline4; promoted number/subtype locals23, number snapshot last18 rejected. First diff view omitted existing bindings and was INVALID, corrected bind used for both probes; no invalid result counted. No source edits; queued bounded single-worker automated search on original valid4 source.
+
+verified: all366 canonical checkpoint107 nonmatching objects rechecked without recompiling or changing inputs; only INVALID was224248 set_minimap_unit_unit, the already-repaired F literal discrepancy in108. Other365 valid MISMATCH. No extra matches claimed; source/count baseline untouched.
