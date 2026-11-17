@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 135,
- "note": "Use the aligned replay vectors from get_replaydata1 and the matrix argument types from g_set_objMatrix. Whole 552/552 B MISMATCH and 12 owned literal bytes MATCH."
+ "score": 119,
+ "note": "Recover the replay header fields and aligned light-matrix output. Guard the two 48-byte direction row cursors by the active count and reload the replay pointer after matrix calls. Whole 552/552 B MISMATCH, 11 grounded relocations, 12 owned literal bytes MATCH."
 }
