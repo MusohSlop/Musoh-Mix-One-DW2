@@ -2,13 +2,31 @@
 # Restore pinned private inputs into this checkout without overwriting local files.
 set -euo pipefail
 
-if (( $# < 1 || $# > 2 )) || { (( $# == 2 )) && [[ $2 != --full ]]; }; then
-    printf 'Usage: %s ARCHIVE_DIRECTORY [--full]\n' "$0" >&2
+usage() {
+    printf 'Usage: %s ARCHIVE_DIRECTORY [--bundled DIRECTORY] [--full]\n' "$0" >&2
     exit 2
-fi
+}
 
+(( $# >= 1 )) || usage
 repo=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)
 archives=$(cd -- "$1" && pwd -P)
+bundled=$archives
+full=false
+shift
+while (( $# )); do
+    case $1 in
+        --bundled)
+            (( $# >= 2 )) || usage
+            bundled=$(cd -- "$2" && pwd -P)
+            shift 2
+            ;;
+        --full)
+            full=true
+            shift
+            ;;
+        *) usage ;;
+    esac
+done
 if [[ ! -f $repo/tools/cc.py || ! -f $repo/tools/check.py ]]; then
     printf 'Run this script from a restored DW2 checkout.\n' >&2
     exit 2
@@ -43,15 +61,26 @@ verify_file 718ead451e68677fe5ca85e8c1b2f65f706a90d69936adf4a3069969f03becea "$v
 verify_file 33c5d3207b4901560660106c25279d3d5ab7b6368ce08fe99fd634b2892c34cd "$ref"
 
 sdk=''
-if [[ ${2-} == --full ]]; then
-    sdk=$(archive_path dw2-sdk-assisted-008.zip)
-    verify_file 7db2021a0f4e5388c2c0bf20c60ec7a715d0fb8d09256fb3cd687e464be6fa95 "$sdk"
+if $full; then
+    sdk_sources=dw2-sdk-assisted-008-sources.zip
+    if [[ -f $bundled/$sdk_sources ]]; then
+        sdk=$bundled/$sdk_sources
+        verify_file 5265ac3950a7ae933201579c0b47fd01d70d33a70cf4f6c36ca2084222187df5 "$sdk"
+    elif [[ -f $archives/$sdk_sources ]]; then
+        sdk=$archives/$sdk_sources
+        verify_file 5265ac3950a7ae933201579c0b47fd01d70d33a70cf4f6c36ca2084222187df5 "$sdk"
+    else
+        sdk=$(archive_path dw2-sdk-assisted-008.zip)
+        verify_file 7db2021a0f4e5388c2c0bf20c60ec7a715d0fb8d09256fb3cd687e464be6fa95 "$sdk"
+    fi
 fi
 
 stage=$(mktemp -d "${TMPDIR:-/tmp}/dw2-runtime.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 rebuilt_name=dw2-rebuilt-toolchain-v2.tar.gz
-if [[ -f $archives/$rebuilt_name ]]; then
+if [[ -f $bundled/$rebuilt_name ]]; then
+    rebuilt=$bundled/$rebuilt_name
+elif [[ -f $archives/$rebuilt_name ]]; then
     rebuilt=$archives/$rebuilt_name
 else
     first=$(archive_path "$rebuilt_name.part00" .gz)
