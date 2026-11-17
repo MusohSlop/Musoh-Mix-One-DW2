@@ -19,7 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 2988,
- "blocker": "first unit (legacy C249 draft, 4312/4308 B): scheduling/regalloc differ throughout (226 reordered); owned .sdata/.lit4/.rodata and file-static _nHitCnt / Trace bound",
- "note": "; wave6/big2b: cast sub-struct reference (s8 = &info+52) and leader/leader2 read first 3015->2988"
+ "score": 129,
+ "blocker": "4304/4308 B: soldier visibility/draw loop register allocation, leader store scheduling, and two weapon-hide store orders",
+ "note": "; wave6/big2b: cast sub-struct reference (s8 = &info+52) and leader/leader2 read first 3015->2988; wave091-C: 2988->129, native CScene04 member, int active/reset fields following Scene09/10, counted reset loop, accessor/attachment family, explicit bone selection and unguarded secondary motion assignment. Eight attempts capped; .sdata/.lit4/.rodata all MATCH."
 }

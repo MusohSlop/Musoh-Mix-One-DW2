@@ -1,4 +1,5 @@
-/* CScene09::Init(const _SOpeningInfo &) -- wave6/big5 draft, helpers shared with 129_Scene10 Init. */
+/* CScene09::Init(const _SOpeningInfo &), recovered native member.
+ * Weapon helpers share the Scene10 layout. */
 struct ModelHeader09{char pad0[16];int bones;};
 struct MotionHeader09{char pad0[28];int frames;};
 struct ModelData09{ModelHeader09*data;};
@@ -42,8 +43,8 @@ static __inline__ void Dual(Human09*a,ModelData09*mr,ModelData09*ml,MotionData09
  AttachR(a,mr,wr,br);AttachL(a,ml,wl,bl);
 }
 struct Scene09Info{int leader[3],stage,time,weather;};
-struct Info09{char pad[160];Scene09Info scene09;};
-struct Scene09{int unknown;Human09*actors[3];};
+struct _SOpeningInfo{char pad[160];Scene09Info scene09;};
+class CScene09 { public: int unknown;Human09*actors[3];void Init(const _SOpeningInfo&); };
 extern Human09 *_10CBaseScene$m_leaderArray[4099];
 extern int _13CSceneManager$m_nCurrentTick;
 extern unsigned char _vFadeColor[4];
@@ -52,7 +53,7 @@ extern CLightManager*_13CSceneManager$m_pLightManager;
 extern CCamera*_13CSceneManager$m_pCamera;
 extern "C" int GetWeaponID__Fii(int,int),GetOppositeWeapon__Fi(int);
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
-extern "C" void SetParallelLight__13CSceneManager(Scene09*),SetStageVisible__2SRb(bool);
+extern "C" void SetParallelLight__13CSceneManager(CScene09*),SetStageVisible__2SRb(bool);
 
 #define SINGLE(i,am,wm) \
  SetMotion__13CBaseModelObjP11CMotionData(s->actors[i],MOT(am)); \
@@ -64,7 +65,8 @@ extern "C" void SetParallelLight__13CSceneManager(Scene09*),SetStageVisible__2SR
  SetMotion__13CBaseModelObjP11CMotionData(s->actors[i],MOT(am)); \
  Dual(s->actors[i],MDL(w[i]),MDL(GetOppositeWeapon__Fi(w[i])),MOT(wr),MOT(wl));
 
-extern "C" void Init__8CScene09RC13_SOpeningInfo(Scene09*s,const Info09&opening){
+void CScene09::Init(const _SOpeningInfo&opening){
+ CScene09*s=this;
  const Scene09Info&info=opening.scene09;
  int w[3];int i;
  _13CSceneManager$m_nCurrentTick=0;
