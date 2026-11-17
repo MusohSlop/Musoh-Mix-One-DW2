@@ -3,6 +3,14 @@
 Written after checkpoint 074. Replaces the slot/address-band process in AGENTS.md for all new work.
 Numbers below were measured on the restored checkpoint 074 workspace.
 
+## Continuous execution update (2026-11-17)
+
+The latest user instructions prioritize incremental verification for isolated changes and continuous useful work. After a fully verified checkpoint, `python tools/check_changed.py --base COMMIT --out EMPTY_SCRATCH_DIR` rebuilds committed changes to existing wave units through the unchanged verifier/checker. It refuses shared headers, build/checker configuration, inventory, ownership changes, and untracked build inputs; those require full verification. The caller must choose an actually fully verified baseline. The report does not claim unchanged functions were rebuilt and does not update progress automatically. Preserve baseline-confirmed totals separately from newly checked results.
+
+Keep the actionable queue replenished, but do not repeat exhausted hypotheses or spend builds merely to occupy agents. Bound automated searches, reject semantic changes and unsupported qualifiers, and count only a fresh whole-function checker MATCH. Persist validated work and the next queue through the existing Drive checkpoints. Never stop only because a batch or checkpoint finished.
+
+EE ABI caution: integer and floating arguments use separate register sequences. An exact reconstructed callee can match under multiple source parameter orders; its declaration alone does not establish the original order. For example, both orders of `set_next_motion` match its 132-byte body. Do not replace a better caller merely to align an ambiguous reconstructed declaration.
+
 ## 1. Findings that drive the design
 
 1. **The ELF keeps its original source-file map.** `.mdebug` (810 KB, never decoded before) lists 507
