@@ -1,5 +1,11 @@
 #include "032_fobcon.h"
 
+static __inline__ void *line_allocate(int size)
+{
+    pLineHeap += size;
+    return pLineHeap - size;
+}
+
 LineRecord *SetLineHeader(LineRecord *data, LineHeader *header, int index, int *next)
 {
     unsigned short link[2];
@@ -8,13 +14,14 @@ LineRecord *SetLineHeader(LineRecord *data, LineHeader *header, int index, int *
     unsigned short count;
     unsigned short id;
     int end;
-    int kind;
+    int kind, offset;
 
     count = data->count;
     end = index + count;
     link[0] = data->first;
     id = data->id;
-    cell = &fieldObj[data->row][data->column];
+    offset = data->column * 32 + data->row * 512;
+    cell = (FobCell *)((char *)fieldObj + offset);
     *next = end;
     link[1] = data->last;
     data++;
@@ -32,19 +39,22 @@ LineRecord *SetLineHeader(LineRecord *data, LineHeader *header, int index, int *
         ref->count = count;
     ref->start = index;
     if (ref->first != -1) {
-        kind = 3;
-        if (ref->last == -1)
+        if (ref->last != -1) {
+            kind = 3;
+            ref->kind = kind;
+        } else {
             kind = 2;
+            ref->kind = kind;
+        }
     } else {
         kind = 1;
+        ref->kind = kind;
     }
-    ref->kind = kind;
     if (kind == 1) {
         ref->link_b = ref->link_a = 0;
     } else {
-        ref->link_a = (FVector *)pLineHeap;
-        pLineHeap += ref->kind * 16 + ref->kind * 16;
-        ref->link_b = (FVector *)(pLineHeap - ref->kind * 16);
+        ref->link_a = line_allocate(ref->kind * 16);
+        ref->link_b = line_allocate(ref->kind * 16);
     }
     return data;
 }

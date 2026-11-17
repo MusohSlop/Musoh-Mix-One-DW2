@@ -8,3 +8,6 @@
 - Tried: `DrawFogSheet` retains 36 (unsigned clamp variants lose the HI truncation or change registers); `set_rambuPIKA` retains 13 (u16 plus no-GCSE removes required truncations); `SetFragment` retains 50 (for-loop form worsens allocation).
 - Exact: `0x29a868 SetFragment`, 380 bytes, shared VU0 macros; reuse the BobjCont inline family with shared array-vector types, for-header stride, and attr-before-alpha order. Full checker and owned data MATCH.
 - Tried: `BobjCont` retains 10; updated sibling source remains identical except the known three spill slots. Explicit byte-stride calculation worsens scheduling.
+- Improved nonmatch: `SetLineHeader` 101 -> 3 using signed field offset, inline bump allocator, and per-arm kind stores; only -1 constant register v1/a0 remains. Parked after eight attempts.
+- Improved nonmatch: `g_EventRunArc` 168 -> 53 using a C float-to-int cast and staged distance calculation; step-selection branch hoisting remains. Parked after eight attempts.
+- Tried: `ExecEvFireSmokeShipOne` remains 5 after wide packing, bitfield packing, and CSE optimization flag hypotheses; `SetUpDownMobj` remains 2 after precomputed high flag bits.
