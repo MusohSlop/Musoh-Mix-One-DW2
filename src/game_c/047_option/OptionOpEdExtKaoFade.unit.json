@@ -16,7 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 114,
-  "note": "Recover the option position, linked message list and RGBAQ sprite packet layouts. Advance the parallel list, map and image-info cursors as each is read.",
+  "score": 107,
+  "note": "Recover the option position, linked message list and RGBAQ sprite packet layouts. Advance the parallel list, map and image-info cursors as each is read. Native 96-byte message records and a byte cursor over list heads recover the original +0x39050 start and zero-offset head load (114 to 107). The alpha shift preserves signed-word extension.",
   "blocker": "Loop setup/register allocation and primitive packing schedule remain."
 }
