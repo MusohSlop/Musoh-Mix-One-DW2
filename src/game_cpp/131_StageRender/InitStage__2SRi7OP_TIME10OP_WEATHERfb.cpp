@@ -16,14 +16,14 @@ extern const SPosTbl POSTBL_JYOUNAI_OKI_JOUNAI_OKI[10];
 static inline void SetStageObject(CPtrArray<CFixModelObj, 4096> &stage, int first, int count, int model, const SPosTbl *tbl, float rot)
 {
     const float *r = &tbl->rx, *t = &tbl->x;
-    for (int i = 0; i < count; i++, r += 6, t += 6) {
+    for (int i = 0; i < count; i++) {
         CFixModelObj *obj = stage[first + i];
         obj->m_pModel = _13CSceneManager$m_modelArray[model];
         obj->m_matrix.Unit();
-        obj->m_matrix.RotateX(r[0]);
-        obj->m_matrix.RotateY(r[1]);
-        obj->m_matrix.RotateZ(r[2]);
-        obj->m_matrix.Translate(CVector(t[0], t[1], t[2], 0));
+        obj->m_matrix.RotateX(r[i * 6]);
+        obj->m_matrix.RotateY(r[i * 6 + 1]);
+        obj->m_matrix.RotateZ(r[i * 6 + 2]);
+        obj->m_matrix.Translate(CVector(t[i * 6], t[i * 6 + 1], t[i * 6 + 2], 0));
         obj->m_matrix.RotateX(g_fPI);
         obj->m_matrix.RotateY(rot);
     }
