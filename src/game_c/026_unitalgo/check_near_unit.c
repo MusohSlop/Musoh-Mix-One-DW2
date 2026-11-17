@@ -15,7 +15,7 @@ extern int get_direction(float*,const float*,const float*),CollisionDetectUnitLi
 
 static inline float WrapAngle(float a){if(a>3.1415927410125732f)a-=6.2831854820251465f;else if(a<=-3.1415927410125732f)a+=6.2831854820251465f;return a;}
 static inline float Distance3(const float*a,const float*b){float x=a[0]-b[0],y=a[1]-b[1],z=a[2]-b[2];return x*x+y*y+z*z;}
-static inline float DistanceXZ(const float*a,const float*b){float x=a[0]-b[0],z=a[2]-b[2];return x*x+z*z;}
+static inline float DistanceXZ(float ax,float az,float bx,float bz){float x=ax-bx,z=az-bz;return x*x+z*z;}
 int check_near_unit(Unit*unit,UnitGroup*ownGroup,int targetGroup){
  UnitGroup*enemy=&unit_group[targetGroup];Unit*target;int longRange=0,selected=9,result,i;
  float nearest=360000.0f,angle;
@@ -31,7 +31,7 @@ int check_near_unit(Unit*unit,UnitGroup*ownGroup,int targetGroup){
  }
  if(result==1){
   target=&enemy->units[selected];
-  if(DistanceXZ(unit->referencePosition,target->referencePosition)>25000000.0f){int mask=unit->movement==1?0x26:0x16;if(CollisionDetectUnitLine(unit->referencePosition,target->referencePosition,longRange)&mask)result=3;}
+  if(DistanceXZ(unit->referencePosition[0],unit->referencePosition[2],target->referencePosition[0],target->referencePosition[2])>25000000.0f){int mask=unit->movement==1?0x26:0x16;if(CollisionDetectUnitLine(unit->referencePosition,target->referencePosition,longRange)&mask)result=3;}
  }
  if(result!=3&&unit->index){
   target=ownGroup->units;
@@ -58,10 +58,10 @@ int check_near_unit(Unit*unit,UnitGroup*ownGroup,int targetGroup){
    for(i=0;i<9;i++){
     target=&enemy->units[selected];
     if(!target->inactive&&target->dying){unit->targetUnit=selected;found=1;break;}
-    selected=(selected+1)%9;
+    selected++;selected%=9;
    }
   }
-  if(found){target=&enemy->units[unit->targetUnit];if(DistanceXZ(unit->referencePosition,target->referencePosition)>25000000.0f){int mask=unit->movement==1?0x26:0x16;if(CollisionDetectUnitLine(unit->referencePosition,target->referencePosition,longRange)&mask)result=3;}}
+  if(found){target=&enemy->units[unit->targetUnit];if(DistanceXZ(unit->referencePosition[0],unit->referencePosition[2],target->referencePosition[0],target->referencePosition[2])>25000000.0f){int mask=unit->movement==1?0x26:0x16;if(CollisionDetectUnitLine(unit->referencePosition,target->referencePosition,longRange)&mask)result=3;}}
  }
  return result;
 }

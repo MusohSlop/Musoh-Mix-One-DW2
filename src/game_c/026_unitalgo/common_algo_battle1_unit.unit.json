@@ -17,5 +17,6 @@
   "tier": "exact-macro",
   "state": "nonmatching",
   "score": 39,
-  "note": "register-only: the temporaries forming &unit_group[e].unit[t] get v1/v0/a1 instead of a1/v0/v1 in two blocks (found-contact branch and case 0); everything else matches | wave091/E: eight variants (block-local targets, pointer increments, target helper, flat offset, target-field order) remain 39-68."
+  "note": "register-only: the temporaries forming &unit_group[e].unit[t] get v1/v0/a1 instead of a1/v0/v1 in two blocks (found-contact branch and case 0); everything else matches | wave091/E: eight variants (block-local targets, pointer increments, target helper, flat offset, target-field order) remain 39-68.",
+  "continue_e_phase": "Baseline39 reconfirmed. Target address arithmetic and call argument allocation remain the previously capped block-local, helper, pointer increment and field-order patterns; no fresh causal source probe warranted. No source change."
 }
