@@ -3,7 +3,7 @@ typedef struct LoadImage{u64 words[12];} __attribute__((aligned(16))) LoadImage;
 extern void FlushCache(int);
 extern int sceGsSetDefLoadImage(LoadImage*,short,short,short,short,short,short,short);
 extern int sceGsExecLoadImage(LoadImage*,void*);
-extern int sceGsSyncPath(int,int);
+extern int sceGsSyncPath(int,unsigned short);
 extern unsigned char *KanjiFont;
 extern u64 *gulTexData;
 extern unsigned int knjfont[1253];

@@ -2,7 +2,7 @@
 extern void KPutsPlconClear(unsigned int);
 extern void KMakeSp(unsigned int,int,int);
 extern unsigned int PutKanji(int,unsigned int,unsigned int,int);
-extern int ToUpper(int);
+extern unsigned char ToUpper(unsigned char);
 extern void KWindowBCol(int),KWindowMCol(int),KWindowFCol(int);
 static inline int HexDigit(unsigned char c)
 {

@@ -1,7 +1,8 @@
 typedef unsigned char u8;
 typedef struct {float x,z;u8 pre[22],cell[2],gap[16];u8 side,mode,unknown,target,index,unit,health,gap2[2],hidden,gap3[6];int points;u8 tail[8];u8*data;} Group;
 extern Group group_info[2][255];extern u8 field_wall_data[33][33],*unit_group,maindata[];
-extern void set_situation_data(int,int,int,float,float),change_player_service_point(int);
+extern int set_situation_data(int,int,int,float,float);
+extern void change_player_service_point(int);
 static inline Group*get_group(int side,int id){return &group_info[side][id];}
 static inline void point(u8*d,int*out){out[0]=d[6]>>4;out[1]=d[6]&15;}
 static inline Group*target_group(Group*g){Group*t;if(g->unit<145){u8*u=unit_group+unit_group[g->unit*5344+25]*5344;int index=*(short*)(u+5330);if(index<255)return get_group(u[5328],index);}t=get_group(g->side^1,g->target);return t;}

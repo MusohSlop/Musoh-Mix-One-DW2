@@ -86,7 +86,7 @@ extern void *memalign(int,int);
 extern int FlushCache(int);
 extern void g_set_Matrix(float m[4][4],float*,float*,float);
 extern void sceVu0LightColorMatrix(float m[4][4],float*,float*,float*,float*);
-extern void set_army_data(int), g_init_MatRotPos(float m[4][4],float*,float*), get_jh_id(int,int);
+extern void set_army_data(void), g_init_MatRotPos(float m[4][4],float*,float*), get_jh_id(int,int);
 extern void g_set_smallmap_kyoten(BriMatrix*,BfVec4*,BfVec4*,float*,int*,int*,void*,BriMatrix*);
 extern void set_objalpha(int), set_briefing_model(int), set_general_name_id(int), mem_lev_up(int);
 extern void g_set_DefMenuEnv(void*), g_make_mode_moji_vifgt(void*);
@@ -256,7 +256,7 @@ void Bri_init(int mode)
     init_stage(models()->stage,models()->stage_rot,models()->stage_pos,models()->stage_light,models()->stage_color);
     init_camera(brbuf->camera,brbuf->target);
     rotate_camera(brbuf->camera,brbuf->target);
-    if(mode==0)set_army_data(0);
+    if(mode==0)set_army_data();
     brbuf->general=maindata[0x3e90];
     for(i=0;i<54;i++){
         brbuf->state[i]=0;brbuf->object_kind[i]=0;

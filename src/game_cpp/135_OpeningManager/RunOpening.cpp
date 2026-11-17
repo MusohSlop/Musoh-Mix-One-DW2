@@ -12,7 +12,9 @@ extern volatile int _16_GLOBAL_$N$g_pad$g_nVSyncCount;
 extern U*_16_GLOBAL_$N$g_pad$g_pDisplayList[2],*g_pDmaVif;extern char g_pad[];extern DBuff348 g_gsDBuff;extern View348 _16_GLOBAL_$N$g_pad$g_viewInfo;
 extern "C" int InitOpening__16_GLOBAL_$N$g_padv(),sceGsSyncPath(int,unsigned short),sceGsSyncV(int),IsPushStart__6CKzPad(void*),IsPushBatsu__6CKzPad(void*);
 extern "C" int sceDmaReset(int), sceGsSwapDBuff(void*, int), kSndWrapBGMvolume(int), kSndWrapBGMplay(unsigned int, int), kSndWrapBGMstop();
-extern "C" void InitSound(int,int,int),LoadBankSet(int),kSndWrapFlush(int),Update__6CKzPad(void*),sceVpu0Reset(),sceGsResetPath(),sceGsSetHalfOffset(void*,int,int,unsigned short),g_FeedBackPCRTC__Fi(int),FlushCache(int),sceDmaSend(void*,void*),g_SetActiveBuffForEffect__Fii(int,int),ForceBreak__Fv(),DisableIntc(int),RemoveIntcHandler(int,int),msSeOn(int,int,int,int,int),ClearScreen__16_GLOBAL_$N$g_padUc(unsigned char),MEMFREE(void*);
+extern "C" int InitSound(int, int, int), DisableIntc(int), RemoveIntcHandler(int, int);
+extern "C" void msSeOn(unsigned int, unsigned int, unsigned char, unsigned char, unsigned char);
+extern "C" void LoadBankSet(int),kSndWrapFlush(int),Update__6CKzPad(void*),sceVpu0Reset(),sceGsResetPath(),sceGsSetHalfOffset(void*,int,int,unsigned short),g_FeedBackPCRTC__Fi(int),FlushCache(int),sceDmaSend(void*,void*),g_SetActiveBuffForEffect__Fii(int,int),ForceBreak__Fv(),ClearScreen__16_GLOBAL_$N$g_padUc(unsigned char),MEMFREE(void*);
 static inline unsigned short Field349(U64 value){return value;}
 static inline short Frame348(unsigned value){return(value&511)<<5;}
 extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){

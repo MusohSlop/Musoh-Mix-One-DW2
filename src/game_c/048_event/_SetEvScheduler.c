@@ -47,7 +47,7 @@ extern int RideHorse(void *,void *);
 extern void GetOriginalWeaponID(int,int *,int *), g_EventRunArc(void *), g_EventRotateUnit(unsigned short,float), g_EventArrowAim(unsigned short,float,float);
 extern void g_SetEventSpecial(void *,void *,float), g_SetEventSuper(int,int,int,int,int,int,int);
 extern void g_EventSaveFadeType(int), g_EventSetFadeFlag(int), g_EventSetEndFlag(int), g_EventSetCancelFlag(int), g_EventSetFinishFlag(int);
-extern void msVoiceOn(int,int,int,unsigned char,unsigned char), msSeOnIdEvent(int,int,unsigned char,unsigned char,int,unsigned char), g_EventSoundSeData(void *);
+extern void msVoiceOn(int,int,int,unsigned char,unsigned char), msSeOnIdEvent(int,int,unsigned char,unsigned char,unsigned char,unsigned char), g_EventSoundSeData(void *);
 extern void g_EventSoundStopID(void *), msSeOff(int), g_EventSoundFadeSet(void *), msSetBgmFading(int,int), kSndWrapBGMstop(void);
 extern void set_sight_stage_range(float,float), g_EventShootArrowTarget(int,int,int,int,int,int), g_EventShowShip(int,int,int), g_EventMoveShip(int,float), g_EventShootCatapult(void *), SetMobjEventFlag(unsigned char), g_EventShowObject(int,int,int);
 extern int fptosi(float);
