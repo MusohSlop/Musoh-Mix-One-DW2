@@ -12,23 +12,20 @@ extern u64 SMOKE1_TEX;
 extern void set_sheet_obj(Sheet*,const Vector*,float,float,u64,unsigned short);
 extern void _ControlEffectSyokuFireSmoke(Sheet*);
 static inline void Color(Vertex* v,unsigned color){v->q=1.0f;v->color=color;}
+static inline void ColorPair(Sheet* sheet,int n,unsigned color){Vertex* v=&sheet->strip[0].vertices[n];Color(v,color);v=&sheet->strip[1].vertices[n];Color(v,color);}
 void _AddEffectSyokuFireSmoke(const Vector *position){
  Sheet *sheet=getList(2);
  if(sheet){
   set_sheet_obj(sheet,position,500.0f,500.0f,SMOKE1_TEX,128);
-  Color(&sheet->strip[0].vertices[0],0xff4040ffU);
-  Color(&sheet->strip[0].vertices[1],0xff4040ffU);
-  Color(&sheet->strip[0].vertices[2],0xff4040ffU);
-  Color(&sheet->strip[0].vertices[3],0xff4040ffU);
-  Color(&sheet->strip[1].vertices[0],0xff4040ffU);
-  Color(&sheet->strip[1].vertices[1],0xff4040ffU);
-  Color(&sheet->strip[1].vertices[2],0xff4040ffU);
-  Color(&sheet->strip[1].vertices[3],0xff4040ffU);
+  ColorPair(sheet,0,0xff4040ffU);
+  ColorPair(sheet,1,0xff4040ffU);
+  ColorPair(sheet,2,0xff4040ffU);
+  ColorPair(sheet,3,0xff4040ffU);
   sheet->rotation[0]=0;sheet->rotation[1]=0;
   sheet->rotation[2]=((float)rand()*0x1p-31f)*3.1415927410125732f;
-  sheet->third=0;sheet->first=64;sheet->second=3;sheet->fourth=32;
+  sheet->third=0;sheet->first=64;sheet->second=3;sheet->fifth=32;
   sheet->update=_ControlEffectSyokuFireSmoke;
-  sheet->life=300;sheet->size_x=32;sheet->size_y=32;sheet->fifth=32;
+  sheet->life=300;sheet->size_x=32;sheet->size_y=32;sheet->fourth=32;
   sheet->left=sheet->life-rand()%10-10;sheet->age=0;
   ee_copy16(&sheet->origin,position);
  }
