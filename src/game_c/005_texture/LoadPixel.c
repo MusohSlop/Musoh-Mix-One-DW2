@@ -43,7 +43,7 @@ static __inline__ s16 pixel_exponent(s16 dimension)
     return exponent;
 }
 
-u64 LoadPixel(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+u64 LoadPixel(void *arg0, u32 arg1, u16 arg2, u16 arg3, s32 texture) {
     s32 sp0;
     s16 temp_a4;
     s16 temp_a4_2;
@@ -53,7 +53,6 @@ u64 LoadPixel(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     s16 var_v1_2;
     u64 temp_a1;
     s32 temp_s0;
-    s32 temp_s1;
     s32 temp_v0;
     void *temp_v0_2;
     s32 temp_v1;
@@ -63,7 +62,7 @@ u64 LoadPixel(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
     void *temp_s4;
 
     temp_a1 = arg1 & 7;
-    temp_v0 = M2C_FIELD(((arg4 << 5) + gulTexData), s32 *, 8);
+    temp_v0 = M2C_FIELD(((texture << 5) + gulTexData), s32 *, 8);
     temp_s4 = arg0;
     temp_s8 = M2C_FIELD(temp_s4, s16 *, 10);
     temp_v1 = temp_v0 + 0x3F;
@@ -87,17 +86,17 @@ u64 LoadPixel(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
         break;
     }
     temp_s0 = M2C_FIELD(arg0, s32 *, 0) - 0xC;
-    temp_s1 = arg4 << 5;
+    texture <<= 5;
     temp_v0_2 = pMalloc(temp_s0);
     memcpy(temp_v0_2, temp_s4 + 12, temp_s0);
-    sceGsSetDefLoadImage(LoadImageEnv, (s16) ((*(u64 *)(temp_s1 + gulTexData) >> 6) & 0xFFFF), (s16) sp0, var_s5, (s16) (arg2 & 0xFFFF), (s16) (arg3 & 0xFFFF), var_s3, temp_s8);
+    sceGsSetDefLoadImage(LoadImageEnv, (s16) ((*(u64 *)(texture + gulTexData) >> 6) & 0xFFFF), (s16) sp0, var_s5, (s16) (arg2 & 0xFFFF), (s16) (arg3 & 0xFFFF), var_s3, temp_s8);
     FlushCache(0);
     SetDraw(0);
     sceGsExecLoadImage(LoadImageEnv, temp_v0_2);
     WaitLoadImage();
     SetDraw(1);
     free(temp_v0_2);
-    var_v1 = pixel_exponent(M2C_FIELD(temp_s1 + gulTexData, s16 *, 8));
-    var_v1_2 = pixel_exponent(M2C_FIELD(temp_s1 + gulTexData, s16 *, 12));
-    return (*(u64 *)(temp_s1 + gulTexData) >> 6) | (0x8000ULL << 0x13) | (((s64) ((s64) var_v1 << 0x30) >> 0x16) | ((u64) (var_s5 << 0x30) >> 0x1C)) | (((sp0 & 0xFFFF) << 0xE) | ((s64) ((s64) var_v1_2 << 0x30) >> 0x12));
+    var_v1 = pixel_exponent(M2C_FIELD(texture + gulTexData, s16 *, 8));
+    var_v1_2 = pixel_exponent(M2C_FIELD(texture + gulTexData, s16 *, 12));
+    return (*(u64 *)(texture + gulTexData) >> 6) | (0x8000ULL << 0x13) | (((s64) ((s64) var_v1 << 0x30) >> 0x16) | ((u64) (var_s5 << 0x30) >> 0x1C)) | (((sp0 & 0xFFFF) << 0xE) | ((s64) ((s64) var_v1_2 << 0x30) >> 0x12));
 }

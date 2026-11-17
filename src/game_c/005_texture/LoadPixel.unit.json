@@ -17,7 +17,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 329,
- "blocker": "Remaining header/format allocation and descriptor scheduling; corrected actual callee APIs. Whole MISMATCH648/664B.",
+ "score": 294,
+ "blocker": "Retain the verified unsigned format and halfword coordinate inputs, and reuse the original texture index for the byte offset across the allocation call. Remaining header-cursor ordering and exponent scheduling. Whole MISMATCH648/664 B.",
  "note": "Wave091-D eight trials: 432;64-bit result/constant, full64-bit descriptor load and allocator type/arity476; short-return do/while exponent helper368; header base/native row width358; no-strict-aliasing358;64-bit mode333; no-expensive-optimizations341;991111-01 profile333. Retained990721/no-gcse profile. No macros or volatile; no extra unused call arguments. Resume A: actual void game/free helpers, pointer memcpy, unsigned pMalloc and exact short SDK arguments improve333->329; native header rewrite460 and stream form503 rejected. Four probes plus final whole check."
 }
