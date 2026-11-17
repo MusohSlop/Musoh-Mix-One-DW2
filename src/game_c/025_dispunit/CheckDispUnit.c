@@ -1,36 +1,50 @@
+#include "034_horse.h"
+#include "009_gsfunc.h"
+#include "020_stage.h"
+#include "247_libvu0.h"
+
 typedef unsigned int U;
 typedef unsigned long long u64;
 typedef struct Packet { char pad[0x30]; u64 tex; char pad1[0xa4]; int alpha; } Packet;
-typedef struct Coord { char pad[0x88]; void *parent; } Coord;
 typedef struct Owner { char pad[0x15]; unsigned char kind; char pad1[1]; unsigned char check; char pad2[4]; unsigned char fading; unsigned char alive; } Owner;
-typedef struct Unit { char pad[0x34]; void *display; void *horse; unsigned short action; char pad1[0x112]; float pos[4]; char pad2[0x30]; unsigned char visible; } Unit;
-typedef struct Disp {
+typedef struct Disp Disp;
+typedef struct DisplayFrame {
+    char pad[0x34];
+    Disp *display;
+    HorseInfo *horse;
+    unsigned short action;
+    char gap3e[0x150 - 0x3e];
+    sceVu0FVECTOR pos;
+    char gap160[0x30];
+    unsigned char visible;
+} DisplayFrame;
+struct Disp {
     char pad0[8];
     Owner *owner;
-    Coord *coord;
+    GsCoord *coord;
     Packet *packet[2];
-    Unit *unit;
+    union {
+        DisplayFrame *frame;
+        HorseInfo *horse;
+    } actor;
     char pad1c[8];
     unsigned short fade;
     signed char visible;
     char pad27[5];
     short moving;
     short level;
-    float screen[4];
+    sceVu0FVECTOR screen;
     char tail[0x21e0 - 0x40];
-} Disp;
-typedef struct PlayerData { char pad[0x20]; void *unit; Unit *body; char pad1[4]; Disp *disp; } PlayerData;
-typedef struct FogInf { float pad[3]; float far; } FogInf;
+};
+typedef struct PlayerData { char pad[0x20]; Owner *unit; DisplayFrame *body; char pad1[4]; Disp *disp; } PlayerData;
 extern PlayerData gPlayerData;
 extern Disp *gDData;
-extern U gGameMode;
-extern FogInf Fog_inf;
-extern float GsVCMATRIX[4][4];
+extern sceVu0FMATRIX GsVCMATRIX;
 extern float PROJECTION;
-extern Disp *SetDispModel(void *);
-extern Disp *SetDispHorse(void *);
+extern Disp *SetDispModel(Owner *);
+struct HorseDisplay;
+extern struct HorseDisplay *SetDispHorse(HorseInfo *);
 extern int bInViewVolumeHorse(float *);
-extern void sceVu0ApplyMatrix(float *, float (*)[4], float *);
 extern void revise_motion_pos(Disp *);
 extern void AppearUnitItem(Owner *);
 extern void SortDispList(void);
@@ -38,11 +52,11 @@ extern void SortDispList(void);
 static __inline__ void release_disp(Disp *disp)
 {
     if (disp) {
-        Unit *unit;
+        DisplayFrame *unit;
 
         if (disp->moving > 0)
             revise_motion_pos(disp);
-        unit = disp->unit;
+        unit = disp->actor.frame;
         disp->coord->parent = 0;
         disp->visible = 0;
         disp->owner = 0;
@@ -50,16 +64,17 @@ static __inline__ void release_disp(Disp *disp)
         disp->moving = 0;
         if (unit) {
             unit->visible = 0;
-            unit = disp->unit;
-            disp->unit = 0;
+            unit = disp->actor.frame;
+            disp->actor.frame = 0;
             unit->display = 0;
         }
     }
 }
 
-static __inline__ int check_view(float *pos, float *screen)
+static __inline__ int check_view(const sceVu0FVECTOR pos, sceVu0FVECTOR screen)
 {
-    float limit, in[4], w, ylim, xlim, z;
+    float limit, w, ylim, xlim, z;
+    sceVu0FVECTOR in;
     limit = 196.0f;
     if ((gGameMode & 0x12) == 2)
         limit = 96.0f;
@@ -72,7 +87,7 @@ static __inline__ int check_view(float *pos, float *screen)
     w = screen[3];
     ylim = w + PROJECTION * 0.6875f;
     xlim = w + PROJECTION * 0.4375f;
-    if (limit < z && z < Fog_inf.far && screen[0] < xlim && -xlim < screen[0] &&
+    if (limit < z && z < Fog_inf.ffar && screen[0] < xlim && -xlim < screen[0] &&
         screen[1] < ylim && -ylim < screen[1])
         return ((int)(z - limit) >> 6) + 1;
     return 0;
@@ -94,17 +109,17 @@ void CheckDispUnit(void)
             Packet *packet;
 
             if (!disp->owner->check) {
-                if (disp->unit->horse)
-                    SetDispHorse(disp->unit->horse);
+                if (disp->actor.frame->horse)
+                    SetDispHorse(disp->actor.frame->horse);
                 continue;
             }
-            level = check_view(disp->unit->pos, disp->screen);
+            level = check_view(disp->actor.frame->pos, disp->screen);
             disp->level = level;
             if ((short)level) {
                 packet = disp->packet[*(int *)0x70003ffc];
-                if (disp->unit->horse)
-                    SetDispHorse(disp->unit->horse);
-                if (disp->owner->fading && (U)(disp->unit->action - 47) < 2) {
+                if (disp->actor.frame->horse)
+                    SetDispHorse(disp->actor.frame->horse);
+                if (disp->owner->fading && (U)(disp->actor.frame->action - 47) < 2) {
                     if ((short)++disp->fade > 60) {
                         disp->owner->alive = 0;
                         if (disp->owner->kind == 1)
@@ -118,7 +133,7 @@ void CheckDispUnit(void)
                     continue;
             }
         } else {
-            disp->level = bInViewVolumeHorse(disp->unit->pos);
+            disp->level = bInViewVolumeHorse(disp->actor.horse->previous);
             if (disp->level)
                 continue;
         }
