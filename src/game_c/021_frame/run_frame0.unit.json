@@ -1,21 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111-01-swap"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/021_frame/run_frame0.bindings.json",
- "functions": [
-  "0x22c680"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 80,
- "note": "blocker: 2pi literal of the fmodf argument is CSE'd into callee-saved f21 and reused by the horse wraps (original reloads each literal and copies add to f3 before the active test); costs the extra f22 save"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/021_frame/run_frame0.bindings.json",
+  "functions": [
+    "0x22c680"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 31,
+  "note": "blocker: 2pi literal of the fmodf argument is CSE'd into callee-saved f21 and reused by the horse wraps (original reloads each literal and copies add to f3 before the active test); costs the extra f22 save | nov17/E (8 iterations): inline Remainder(angle) isolates fmodf 2pi literal, removes extra f22 save and resolves owned .lit4 INVALID; retained with inline Wrap gives score31, size1388/1396. no-gcse 132; no-cse-follow-jumps/no-cse-skip-blocks 80; Wrap alone 103; AdjustRide alone 80. Next wave test old WRAP_ANGLE macro with Remainder; still missing add f20->f3 copy before active test."
 }

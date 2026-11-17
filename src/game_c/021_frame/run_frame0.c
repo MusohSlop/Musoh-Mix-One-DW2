@@ -1,13 +1,23 @@
 #include "021_frame.h"
 
-#define WRAP_ANGLE(result, value)              \
-    if ((value) > 3.1415927f)                  \
-        result = (value) - 6.2831855f;         \
-    else {                                     \
-        result = (value);                      \
-        if (result <= -3.1415927f)             \
-            result += 6.2831855f;              \
+static inline float Wrap(float value)
+{
+    float result;
+
+    if (value > 3.1415927f)
+        result = value - 6.2831855f;
+    else {
+        result = value;
+        if (result <= -3.1415927f)
+            result += 6.2831855f;
     }
+    return result;
+}
+
+static inline float Remainder(float angle)
+{
+    return fmodf(angle, 6.2831855f);
+}
 
 void run_frame0(Frame *f)
 {
@@ -73,7 +83,7 @@ void run_frame0(Frame *f)
             add = 1.5707964f;
         else
             add = 0.0f;
-        f->angle = fmodf(f->angle + add, 6.2831855f);
+        f->angle = Remainder(f->angle + add);
         if (f->active) {
             RideInfo *ride = f->ride;
 
@@ -82,11 +92,11 @@ void run_frame0(Frame *f)
                 float t, r;
 
                 t = horse->angle - add;
-                WRAP_ANGLE(r, t);
+                r = Wrap(t);
                 horse->angle = r;
                 horse = ride->horse;
                 t = horse->head_angle + add;
-                WRAP_ANGLE(r, t);
+                r = Wrap(t);
                 horse->head_angle = r;
             }
             if (blend < 0.0f)
@@ -106,7 +116,7 @@ void run_frame0(Frame *f)
                 {
                     float t = f->angle + 3.1415927f, r;
 
-                    WRAP_ANGLE(r, t);
+                    r = Wrap(t);
                     f->input_direction = r;
                 }
                 break;
@@ -115,7 +125,7 @@ void run_frame0(Frame *f)
                 {
                     float t = f->angle + -1.5707964f, r;
 
-                    WRAP_ANGLE(r, t);
+                    r = Wrap(t);
                     f->input_direction = r;
                 }
                 break;
@@ -124,7 +134,7 @@ void run_frame0(Frame *f)
                 {
                     float t = f->angle + 1.5707964f, r;
 
-                    WRAP_ANGLE(r, t);
+                    r = Wrap(t);
                     f->input_direction = r;
                 }
                 break;
