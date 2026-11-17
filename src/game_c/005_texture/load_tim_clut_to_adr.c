@@ -1,9 +1,9 @@
 typedef unsigned long long u64;
 typedef unsigned int u32;
-extern u64 LoadPixelToAdr(u32 *data, int type, int address);
-extern u64 LoadClut0ToAdr(u32 *data, int is8, int index, u64 address, int mode, u64 *next);
+extern u64 LoadPixelToAdr(u32 *data, int type, u64 address);
+extern u64 LoadClut0ToAdr(void *data, int is8, short index, u64 address, long long mode, u64 *next);
 
-u64 load_tim_clut_to_adr(u32 *data, int address, u64 *next)
+u64 load_tim_clut_to_adr(u32 *data, u64 address, u64 *next)
 {
     u32 *palette = 0;
     int is8 = 0;
