@@ -12,8 +12,9 @@ extern void get_nearest_ud_point(u8 *from, u8 *to, int side, u8 flags);
 extern int get_army_id(int,int),check_player_around(Group*);
 static inline float NormalAngle(float a){if(a>3.1415927410125732f)a-=6.2831854820251465f;else if(a<=-3.1415927410125732f)a+=6.2831854820251465f;return a;}
 static inline void InitializeGroup(Group*g,int side,int i,float x,float z){g->field=0;g->move=0;g->side=side;g->index=i;g->kills=0;g->totalKills=0;g->score=0;
-   g->targetx=x;g->targetz=z;g->target=255;g->timer2=240;
-   g->oldx=g->x=g->targetx;g->oldz=g->z=g->targetz;}
+   g->targetx = g->x = g->oldx = x;
+   g->targetz = g->z = g->oldz = z;
+   g->target=255;g->timer2=240;}
 static inline void MakePoint(float x,float z,u8*point){point[0]=fptosi(x)/5000;point[1]=fptosi(z)/5000;}
 /* Use 32-bit EE addresses to keep the record scan linear across both rows. */
 static inline void *AdvanceRecord(void *record, unsigned int size){
@@ -70,7 +71,14 @@ void init_comalgo(void){
   if(!g->inactive){g->near[1]=0;g->near[0]=0;get_nearest_ud_point(g->dest,g->near,side,g->flags);}
   if(side==0&&i==maindata.playerIndex){g->slot=144;set_to_unit_group(g,&unit_group[144],1);}
   else if(!g->inactive&&check_player_around(g)){
-   for(j=0;j<144;j++)if(unit_group[j].index==255){g->slot=j;set_to_unit_group(g,&unit_group[j],1);break;}
+   unsigned offset;
+   for (j = 0, offset = 0; j < 144; j++, offset += sizeof(*unit_group)) {
+    if (((Unit *)((u8 *)unit_group + offset))->index == 255) {
+     g->slot = j;
+     set_to_unit_group(g, (Unit *)((u8 *)unit_group + offset), 1);
+     break;
+    }
+   }
   }
  }
  calc_mutual_dist(1);g=&group_info[0][0];
