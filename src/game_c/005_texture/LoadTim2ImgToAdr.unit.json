@@ -17,9 +17,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 81,
- "blocker": "496/512 bytes. Input geometry initialization, PSM/address register allocation, and final exponent-loop scheduling still differ. The 20-byte jump table matches.",
+ "score": 46,
+ "blocker": "508/512 bytes. Address/PSM register allocation and the final TEX0 PSM shift/OR still differ. The 20-byte jump table matches.",
  "note": "Fresh seven-check phase including final:262 baseline; full get_buff_w ABI270 rejected; void returns262; SDK shorts262; native exact LoadTim2Img sibling shape95 retained; sibling void SDK declaration95 neutral rejected in favor of actual int SDK returns; final95. No extra caller parameter inferred.",
  "texture120": "Read the two signed image axes in their native record order and narrow transfer blocks and format at descriptor packing. Whole MISMATCH496/512 B; owned20 B jump table MATCH. Width/height input and exponent-loop allocation remain.",
- "native_transfer_width": "Use the native unsigned halfword transfer count and prepare the TEX0 inputs in original exponent-loop order. The original logical width shift and several height-loop instructions align. Score 94 to 81, whole MISMATCH with 11 resolved relocations and 20 owned bytes MATCH."
+ "native_transfer_width": "Use the native unsigned halfword transfer count and prepare the TEX0 inputs in original exponent-loop order. The original logical width shift and several height-loop instructions align. Score 94 to 81, whole MISMATCH with 11 resolved relocations and 20 owned bytes MATCH.",
+ "native_adjusted_axes": "Use two independent halfword destinations for get_buff_w. Retain the full-width block count and narrow it independently into the GS call and TEX0 stride field. Compose the original address/color, width/format and height/stride fields separately. The original pre-upload stack access and adjusted-axis placement align. Score 81 to 46 with 11 resolved relocations and the 20-byte owned jump table matching."
 }

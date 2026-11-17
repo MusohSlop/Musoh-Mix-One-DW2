@@ -10,15 +10,16 @@ static __inline__ short TexturePower(short size){int power=0,value=1;while(power
 u64 LoadTim2ImgToAdr(void *pixels,Tim2Image *image,u64 address)
 {
  void *env=LoadImageEnv;
- unsigned short dimensions[2];
+ unsigned short adjusted_width, adjusted_height;
  short psm=0;
  short width=image->width,height=image->height;
  switch(image->image_type){case 1:psm=2;break;case 2:psm=1;break;case 3:psm=0;break;case 4:psm=20;break;case 5:psm=19;break;}
- dimensions[0]=width;dimensions[1]=height;
- get_buff_w(psm,dimensions,dimensions+1);
+ adjusted_width=width;
+ adjusted_height=height;
+ get_buff_w(psm,&adjusted_width,&adjusted_height);
  address>>=6;
  {
-  unsigned short blocks = (dimensions[0] + 63) / 64;
+  unsigned int blocks = (adjusted_width + 63) / 64;
   sceGsSetDefLoadImage(env, address, blocks, psm, 0, 0, width, height);
   FlushCache(0);
   SetDraw(0);
@@ -27,10 +28,13 @@ u64 LoadTim2ImgToAdr(void *pixels,Tim2Image *image,u64 address)
   SetDraw(1);
   {
    u64 psm_bits = (u64)(unsigned short)psm << 20;
-   short tw = TexturePower(dimensions[0]);
-   u64 block_bits = (u64)blocks << 14;
-   short th = TexturePower(dimensions[1]);
-   return address | block_bits | psm_bits | ((u64)tw << 26) | ((u64)th << 30) | (1ULL << 34);
+   short tw = TexturePower(adjusted_width);
+   u64 block_field = (unsigned short)blocks;
+   short th = TexturePower(adjusted_height);
+   u64 base = address | (1ULL << 34);
+   u64 width_format = ((u64)tw << 26) | psm_bits;
+   u64 height_stride = (block_field << 14) | ((u64)th << 30);
+   return (base | width_format) | height_stride;
   }
  }
 }
