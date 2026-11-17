@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 639
+ "score": 612,
+ "note": "Checkpoint 136: VGT_TAG and KspbufSelect establish the 144-byte glyph packet. Use verified TEX0 and CLUT address arithmetic, GS vertex fields, and the native selector and color helper arities. Whole 812/840 B MISMATCH, score 639 to 612, 17 relocations. Eight bounded checks. Stack allocation and coordinate scheduling remain."
 }
