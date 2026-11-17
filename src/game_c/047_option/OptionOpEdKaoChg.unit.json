@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 36,
- "note": "Scoped duplicate-swap context and selection helper recover conditional address and character lifetimes; code remains nonmatching."
+ "note": "Scoped duplicate-swap context and selection helper recover conditional address and character lifetimes; code remains nonmatching. Opening group and cursor fields follow exact portrait peers. The edit roster extent is 24 words in the original 0x1fa0-byte gstatus record. Native layout preserves score 36. Alternate duplicate-slot pointers and group-boundary scans raised the score."
 }
