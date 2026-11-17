@@ -9,8 +9,8 @@ extern unsigned short collAttr;
 extern int ioEdge;
 extern LineVector radiusVectorS,radiusVectorL;
 extern int fptosi(float);
-extern int CheckInLineBox(struct Line*,const float*,const float*);
-extern int CheckInLineBoxs(struct Line*,const float*,const float*,int,float);
+extern unsigned char CheckInLineBox(float*,float*,float*);
+extern unsigned char CheckInLineBoxs(const void*,const float*,const float*,int,float);
 extern int SearchLine(float*,float*,struct Line*,const float*,const float*,int);
 extern int CollisionDetectCobj(float*,float*,const float*,const float*,struct CollisionNode*,int);
 int CollisionDetectLine(float *out,float *normal,const float *start,const float *end,short flags) {
@@ -53,7 +53,7 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  for(;line;line=line->next){
   if(!(flags&2)&&line->type==1)continue;
   if(!(short)large&&line->type==2)continue;
-  if(!CheckInLineBox(line,minimum,maximum))continue;
+  if(!CheckInLineBox((float *)line,minimum,maximum))continue;
   if(line->count==1){
    int mode;
    if(!SearchLine(out,normal,line,rayStart,rayEnd,0))continue;
@@ -94,7 +94,7 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  for(;line;line=line->next){
   if(!(flags&2)&&line->type==1)continue;
   if(!(short)large&&line->type==2)continue;
-  if(!CheckInLineBox(line,minimum,maximum))continue;
+  if(!CheckInLineBox((float *)line,minimum,maximum))continue;
   if(line->count==1){
    if(!SearchLine(out,normal,line,rayStart,rayEnd,0))continue;
    if(line->type==1&&ioEdge)return 1;
