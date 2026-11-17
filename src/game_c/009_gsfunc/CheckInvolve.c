@@ -67,9 +67,9 @@ typedef struct IvAttack {
 extern IvUnit *gDData;
 extern IvPlayer gPlayerData;
 extern IvAttack gAtkDataHorse, gAtkDataHorse2, gAtkDataInvolve;
-extern void set_damage2(IvInfo *source, IvInfo *target, IvAttack *attack, ...);
-extern void set_motion(int motion, void *frame, float blend);
-extern void msSeOn3D(int, int, int, float *);
+extern void set_damage2(IvInfo *source, IvInfo *target, IvAttack *attack);
+extern void set_motion(float blend, int motion, void *frame);
+extern void msSeOn3D(unsigned int, unsigned int, unsigned char, float *);
 extern int rand(void);
 
 #define IV_WRAP(dst, src) \
@@ -116,8 +116,8 @@ void CheckInvolve(void)
             if (ee_vu0_dist2d(own, other) <= 100.0f && ee_fabs_mask(own[1] - y) <= 160.0f) {
                 gAtkDataInvolve.power = gPlayerData.info->level * 10 * gPlayerData.info->level
                     / target->info->rank / target->info->rank;
-                set_damage2(unit->info, target->info, &gAtkDataInvolve, gPlayerData.info);
-                set_motion(37, target->motion, 0.0f);
+                set_damage2(unit->info, target->info, &gAtkDataInvolve);
+                set_motion(0.0f, 37, target->motion);
                 ee_vsub_xyzw(delta, own, other);
                 angle = ee_vu0_atan2(delta[0], delta[2]);
                 angle = -angle;
@@ -181,8 +181,8 @@ void CheckInvolve(void)
                     continue;
                 }
                 if (angle >= -IV_PI / 6.0f && angle <= IV_PI / 6.0f) {
-                    set_motion(9, unit->motion, 0.0f);
-                    set_motion(91, (char *)info->rider + 0x50, 0.0f);
+                    set_motion(0.0f, 9, unit->motion);
+                    set_motion(0.0f, 91, (char *)info->rider + 0x50);
                     break;
                 }
             }
