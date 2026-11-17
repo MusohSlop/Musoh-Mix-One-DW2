@@ -28,7 +28,7 @@ extern void InitFogStage(void), g_InitStageEffectWeather(), g_SetEffecrFirePille
 extern void InitSplashFallsSmoke(FallsObj *), ExecSplashFalls(FallsObj *);
 extern void ExecFireGObject(SplashSheet *), DispFireGObject(SplashSheet *, int);
 
-static __inline__ void entry_fire_gobj(FireGobj *g)
+static __inline__ void entry_fire_gobj(FireGobj *g, int type)
 {
     FireGobj **p = g_pFireGObjTable;
     FireGobj **empty = 0;
@@ -45,7 +45,7 @@ static __inline__ void entry_fire_gobj(FireGobj *g)
     }
     if (empty) {
         *empty = g;
-        g_achFireEffectType[no] = 30;
+        g_achFireEffectType[no] = type;
     }
 }
 
@@ -62,19 +62,20 @@ static __inline__ void start_fire_sheet(int stage)
         sheet->update = ExecFireGObject;
         sheet->draw = DispFireGObject;
         sheet->life = 1;
-        g_pFalls = sheet;
         sheet->fade_count = 0;
+        g_pFalls = sheet;
     }
 }
 
-#define START_FIRE_GOBJ(stage, kind) do { \
-    FireGobj *g; \
-    start_fire_sheet(stage); \
-    for (g = pGobjHead; g; g = g->next) { \
-        if (g->type == (kind)) \
-            entry_fire_gobj(g); \
-    } \
-} while (0)
+static __inline__ void start_fire_gobj(int stage, int kind)
+{
+    FireGobj *g;
+    start_fire_sheet(stage);
+    for (g = pGobjHead; g; g = g->next) {
+        if (g->type == kind)
+            entry_fire_gobj(g, 30);
+    }
+}
 
 static __inline__ void start_splash_falls(float x, float y, float z, float angle)
 {
@@ -97,9 +98,9 @@ static __inline__ void start_splash_falls(float x, float y, float z, float angle
         falls->direction.v[2] = ee_vu0_sin(angle);
         falls->direction.v[3] = 0.0f;
         InitSplashFallsSmoke(falls);
-        falls->active = 1;
-        falls->exec = ExecSplashFalls;
         falls->visible = 1;
+        falls->exec = ExecSplashFalls;
+        falls->active = 1;
     }
 }
 
@@ -126,20 +127,20 @@ void init_effect_data(int stage)
         g_SetEffecrFirePillerAll();
         break;
     case 2:
-        START_FIRE_GOBJ(stage, 16);
+        start_fire_gobj(stage, 16);
         break;
     case 4:
-        START_FIRE_GOBJ(stage, 12);
+        start_fire_gobj(stage, 12);
         break;
     case 5:
         start_splash_falls(37000.0f, -950.0f, 72975.0f, -1.5707964f);
         break;
     case 6:
-        START_FIRE_GOBJ(stage, 4);
+        start_fire_gobj(stage, 4);
         break;
     case 7:
         start_splash_falls(11800.0f, -200.0f, 20500.0f, 0.0f);
-        START_FIRE_GOBJ(stage, 9);
+        start_fire_gobj(stage, 9);
         break;
     }
 }
