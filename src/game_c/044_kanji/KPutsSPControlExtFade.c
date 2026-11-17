@@ -2,6 +2,11 @@
 
 #define ALPHA_MASK 0xffffffff00ffffffULL
 
+static __inline__ int alpha_bits(int alpha)
+{
+    return (int)((unsigned int)alpha << 24);
+}
+
 void KPutsSPControlExtFade(int id)
 {
     SpAnim *p = &kc.sp_anim[id][1];
@@ -23,17 +28,17 @@ void KPutsSPControlExtFade(int id)
             half = p->time / 2;
             if (p->counter < half) {
                 a = Kajyuu(from, half - p->counter, to, p->counter);
-                v[0].color = (v[0].color & ALPHA_MASK) | a << 24;
-                v[1].color = (v[1].color & ALPHA_MASK) | a << 24;
-                v[2].color = (v[2].color & ALPHA_MASK) | from << 24;
-                v[3].color = (v[3].color & ALPHA_MASK) | from << 24;
+                v[0].color = (v[0].color & ALPHA_MASK) | alpha_bits(a);
+                v[1].color = (v[1].color & ALPHA_MASK) | alpha_bits(a);
+                v[2].color = (v[2].color & ALPHA_MASK) | alpha_bits(from);
+                v[3].color = (v[3].color & ALPHA_MASK) | alpha_bits(from);
             } else {
                 done = p->counter - half;
                 a = Kajyuu(from, half - done, to, done);
-                v[0].color = (v[0].color & ALPHA_MASK) | to << 24;
-                v[1].color = (v[1].color & ALPHA_MASK) | to << 24;
-                v[2].color = (v[2].color & ALPHA_MASK) | a << 24;
-                v[3].color = (v[3].color & ALPHA_MASK) | a << 24;
+                v[0].color = (v[0].color & ALPHA_MASK) | alpha_bits(to);
+                v[1].color = (v[1].color & ALPHA_MASK) | alpha_bits(to);
+                v[2].color = (v[2].color & ALPHA_MASK) | alpha_bits(a);
+                v[3].color = (v[3].color & ALPHA_MASK) | alpha_bits(a);
             }
             p->counter++;
         } else {

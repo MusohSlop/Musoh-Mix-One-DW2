@@ -1,4 +1,6 @@
 /* stage_init.c: init_stage_fog */
+#include "042_maindata.h"
+
 typedef struct FogInfo {
     int enable;         /* 0x00 */
     float alpha;        /* 0x04 */
@@ -8,14 +10,7 @@ typedef struct FogInfo {
     float scale;        /* 0x14 */
 } FogInfo;
 
-typedef struct MainData {
-    unsigned char pad0[0x3e90];
-    unsigned char character;    /* 0x3e90 */
-    unsigned char stage;        /* 0x3e91 */
-} MainData;
-
 extern FogInfo Fog_inf;
-extern MainData maindata;
 
 void init_stage_fog(void)
 {
@@ -25,9 +20,9 @@ void init_stage_fog(void)
     Fog_inf.scale = 0;
     Fog_inf.alpha = 255.0f;
     Fog_inf.enable = 0;
-    if (maindata.stage == 3) {
+    if (maindata.scenario == 3) {
         Fog_inf.near_z = 3500.0f;
-    } else if (maindata.stage == 4 || maindata.stage == 6 || maindata.stage == 7 || maindata.stage == 2) {
+    } else if (maindata.scenario == 4 || maindata.scenario == 6 || maindata.scenario == 7 || maindata.scenario == 2) {
         Fog_inf.near_z = 2500.0f;
     }
 }
