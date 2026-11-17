@@ -1,24 +1,25 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_cpp/131_StageRender/InitStage__2SRi7OP_TIME10OP_WEATHERfb.bindings.json",
- "functions": [
-  "0x2dfe80"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 332,
- "note": "wave6/big7g: C++ rewrite (CFixModelObj calls, SetStageObject inline per POSTBL table, switch with model per stage). POSTBL_* tables declared extern: the original places them after other files' typeinfo strings at 0x3b4d28 (8 mod 16), which a single-unit object cannot reproduce under the 16-aligned .rodata check; their values are in the original's rodata (not owned here). Remaining: original strength-reduces the table into two pointers (tbl+20, tbl+16; s8 used, frame 192), ours one."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_cpp/131_StageRender/InitStage__2SRi7OP_TIME10OP_WEATHERfb.bindings.json",
+  "functions": [
+    "0x2dfe80"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 282,
+  "note": "wave6/big7g: C++ rewrite (CFixModelObj calls, SetStageObject inline per POSTBL table, switch with model per stage). POSTBL_* tables declared extern: the original places them after other files' typeinfo strings at 0x3b4d28 (8 mod 16), which a single-unit object cannot reproduce under the 16-aligned .rodata check; their values are in the original's rodata (not owned here). Remaining: original strength-reduces the table into two pointers (tbl+20, tbl+16; s8 used, frame 192), ours one. | wave091/E geometry pass: seven exploratory attempts; indexed rotation/translation scalar views332->282 retained, same2288 B. SPosTbl indexed/reference/named-translation and one scalar view617, no-rerun-loop-opt590; no other source retained. Nov17 A grounded getter follow-up: baseline RTL plus two native checks. Exact CM2TexManager GetEffectTexNum value getter neutral282; exact CFixModelObj2 SetTextureID helper284 rejected. Texture accessor has no causal connection to placement-table GIV grouping; existing E direct/reference/named-vector/single-view probes already cover natural alternatives. Restored E282 source. Whole check valid MISMATCH2288B, complete108-byte jump table MATCH. Header/tools unchanged; parked.",
+  "blocker": "Original table GIVs start at +16/+20 and mix rotation/translation loads; retained natural indexed views produce +0/+12. Also two initial texture-loop store/counter instructions reversed. Explicit target-offset pointer rebasing not attempted."
 }
