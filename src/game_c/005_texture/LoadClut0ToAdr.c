@@ -32,7 +32,13 @@ M2C_UNK sceGsExecLoadImage();      /* extern */
 M2C_UNK sceGsSetDefLoadImage(); /* extern */
 extern s8 LoadImageEnv[];
 
-u64 LoadClut0ToAdr(void *arg0, s32 arg1, s16 arg2, u64 arg3, s64 arg4, u64 *arg5) {
+typedef struct {
+    u32 size;
+    u16 x, y, width;
+    s16 height;
+} TimClutBlock;
+
+u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u64 *arg5) {
     struct { u16 width, height; u64 format; } sp __attribute__((aligned(16)));
     u64 *sp10;
     void *sp14;
@@ -70,8 +76,8 @@ u64 LoadClut0ToAdr(void *arg0, s32 arg1, s16 arg2, u64 arg3, s64 arg4, u64 *arg5
 
     temp_a1 = arg1 & 7;
     var_s8 = 0;
-    temp_s3 = M2C_FIELD(arg0, s32 *, 0);
-    sp20 = (s32) M2C_FIELD(arg0, s16 *, 0xA);
+    temp_s3 = arg0->size;
+    sp20 = arg0->height;
     sp.format = arg4;
     sp10 = arg5;
     switch (temp_a1) {
@@ -98,7 +104,7 @@ u64 LoadClut0ToAdr(void *arg0, s32 arg1, s16 arg2, u64 arg3, s64 arg4, u64 *arg5
     var_s0 = temp_s3 - 12;
     temp_v0 = pMalloc(var_s0);
     sp14 = temp_v0;
-    memcpy(temp_v0, arg0 + 0xC, var_s0);
+    memcpy(temp_v0, arg0 + 1, var_s0);
     temp_s2 = pMalloc(0x20);
     width = sp.width;
     height = sp.height;
