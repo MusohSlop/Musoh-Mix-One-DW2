@@ -60,6 +60,19 @@ static __inline__ void situ_wake_army(int side, int army, int guard)
     }
 }
 
+static __inline__ void CopyPoint(SituPoint *dest, SituPoint *src) { *dest = *src; }
+static __inline__ void CopyPair(SituPair *dest, SituPair *src) { *dest = *src; }
+
+static __inline__ void SaveSituation(char *text, SituPoint *pos, SituPair *extra)
+{
+    int i;
+    for (i = 3; i > 0; i--)
+        *(situ_save_data + i) = *(situ_save_data + i - 1);
+    situ_save_data[0].text = *(SituText *)text;
+    CopyPoint(&situ_save_data[0].pos, pos);
+    CopyPair(&situ_save_data[0].extra, extra);
+}
+
 int set_message(int line)
 {
     SituPoint pos;
@@ -184,13 +197,9 @@ int set_message(int line)
         if (situ_mes_data[id][5] == 1) {
             int i;
 
-            pos.z = situation_data.point[0][0].z;
             pos.x = situation_data.point[0][0].x;
-            for (i = 3; i > 0; i--)
-                *(situ_save_data + i) = *(situ_save_data + i - 1);
-            situ_save_data[0].text = *(SituText *)situation_data.text;
-            situ_save_data[0].pos = pos;
-            situ_save_data[0].extra = extra;
+            pos.z = situation_data.point[0][0].z;
+            SaveSituation(situation_data.text, &pos, &extra);
         }
         KPutsStandard();
         if (situ_mes_data[id][3])
