@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T21:41:43+00:00",
+ "generated_utc": "2026-11-17T21:44:00+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -16745,7 +16745,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/077_stgtitle/STGTL_Main.c",
-   "score": 54
+   "score": 47
   },
   {
    "address": "0x2c4330",
@@ -22850,9 +22850,8 @@
    "size": 216,
    "tu": "182_TextureManager.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/182_TextureManager/FixTexture.cpp",
-   "score": 9
+   "state": "exact",
+   "unit": "main:src/game_cpp/182_TextureManager/FixTexture.cpp"
   },
   {
    "address": "0x2f9ab8",
