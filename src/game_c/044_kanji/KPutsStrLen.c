@@ -5,11 +5,11 @@ extern unsigned char ToUpper(unsigned char c);
 unsigned int KPutsStrLen(char *text)
 {
     unsigned int count = 0;
-    unsigned char c;
+    signed char c;
 
     while (*text != 0) {
-        c = (unsigned char)*text;
-        if ((signed char)c < 0 && c < 0xa0) {
+        c = *text;
+        if (c < 0 && (unsigned char)c < 0xa0) {
             text++;
             count++;
         } else if ((unsigned char)(c + 0x20) < 0x1d) {
