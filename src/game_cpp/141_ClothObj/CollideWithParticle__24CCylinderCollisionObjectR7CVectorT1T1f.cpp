@@ -10,18 +10,34 @@ struct CVector {
     void Set(float vx, float vy, float vz) { x=vx; y=vy; z=vz; }
 } __attribute__((aligned(16)));
 
-struct CCylinderData {
-    char pad0[16];
+typedef float CollisionMatrix[4][4];
+
+struct SCollisionObjData {
+    char pad0[0x10];
     float halfLength;
-    float radius, height;
+    float radii[2];
+    char pad1c[4];
+    CollisionMatrix matrix;
 };
 
-class CCylinderCollisionObject {
+class CCollisionObject {
+protected:
+    CollisionMatrix m_local[2];
+    CollisionMatrix m_localInverse[2];
+    CollisionMatrix m_world[2];
+    CollisionMatrix m_inverse[2];
+    CollisionMatrix m_target;
+    int m_frames, m_current;
+    const SCollisionObjData *m_data;  /* 0x248 */
+
 public:
-    char pad0[584];
-    CCylinderData *m_data;
-    char pad24c[4];
-    float m_radius, m_height;
+    virtual ~CCollisionObject();
+};
+
+class CCylinderCollisionObject : public CCollisionObject {
+    float m_radii[2];                /* 0x250: Y and Z */
+
+public:
     bool CollideWithParticle(CVector &position, CVector &velocity, CVector &normal, float damping);
 };
 
@@ -54,9 +70,11 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
     float motionSquared=dy*dy+dz*dz;
     if (!previousClip && previous.y*previous.y+previous.z*previous.z<1.0f) {
         float inverseRadius=1.0f/sqrtf(radiusSquared);
-        float sideDistance=(inverseRadius-1.0f)*sqrtf(m_radius*m_radius*current.y*current.y + m_height*m_height*current.z*current.z);
-        float leftDistance=m_data->halfLength*(current.x+1.0f);
-        float rightDistance=m_data->halfLength*(1.0f-current.x);
+        float sideDistance=(inverseRadius-1.0f)*sqrtf(m_radii[0]*m_radii[0]*current.y*current.y + m_radii[1]*m_radii[1]*current.z*current.z);
+        float x = current.x;
+        float halfLength = m_data->halfLength;
+        float leftDistance = halfLength * (x + 1.0f);
+        float rightDistance = halfLength * (1.0f - x);
         if (sideDistance<leftDistance && sideDistance<rightDistance) {
             EE_VU0_CYLINDER_RADIAL_PROJECT(&contact, FloatBits(inverseRadius));
         } else if (leftDistance<rightDistance) {
