@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:41:10+00:00",
+ "generated_utc": "2026-11-17T19:46:45+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1149,7 +1149,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadPixelToAdr.c",
-   "score": 155
+   "score": 111
   },
   {
    "address": "0x20bad8",
@@ -1189,7 +1189,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadTim2ImgToAdr.c",
-   "score": 95
+   "score": 94
   },
   {
    "address": "0x20c340",
@@ -2840,7 +2840,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/close_io_field.c",
-   "score": 165
+   "score": 158
   },
   {
    "address": "0x217d50",
@@ -8144,7 +8144,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/042_maindata/init_army_data.c",
-   "score": 22
+   "score": 18
   },
   {
    "address": "0x256228",
@@ -8209,7 +8209,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/042_maindata/get_rand_army.c",
-   "score": 53
+   "score": 42
   },
   {
    "address": "0x256cc0",
@@ -10228,7 +10228,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_iryou_shoku.c",
-   "score": 41
+   "score": 29
   },
   {
    "address": "0x274118",
@@ -12650,7 +12650,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/054_charsel/set_stagesel.c",
-   "score": 172
+   "score": 166
   },
   {
    "address": "0x295348",

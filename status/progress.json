@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-11-17T19:41:10+00:00",
-  "verification": "Checkpoint 119 rebuilt all 85 isolated units changed since full checkpoint 114. Each carried-forward exact claim passed. Unchanged inputs retain that full rebuild result.",
+  "generated_utc": "2026-11-17T19:46:45+00:00",
+  "verification": "Checkpoint 120 rebuilt all 102 isolated units changed since full checkpoint 114. Each carried-forward exact claim passed. Unchanged inputs retain that full rebuild result.",
   "trees": [
     "."
   ],
@@ -139,9 +139,9 @@
   "seconds_scope": "last_full_verification",
   "incremental_verification": {
     "baseline": "a2c115e3c8c20b92d18194ae857ee42f70383088",
-    "head": "b2b72ff8e1066d1c9f8f4b35ef39eea52d996bf9",
-    "checked_units": 85,
-    "report": "status/checkpoint119_incremental.json",
+    "head": "dc14974a6ea2e4e9814b676e4eac1361f3c20803",
+    "checked_units": 102,
+    "report": "status/checkpoint120_incremental.json",
     "result": "PASS"
   }
 }
