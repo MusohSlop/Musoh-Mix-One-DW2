@@ -55,3 +55,5 @@ New exact: ReadSelectCharaModels (0x22edf0,296 B), fresh check.py MATCH under990
 New exact: init_motion_data2 (0x22e878,300 B), fresh check.py MATCH under990721-shortloop/as991111a. Counted size loop plus one frame pointer shared by initial/common/base selection restores all allocation and loop shape. Three trials. Branch total:5 new exact functions,1032 B.
 
 init_event_motion64→14 retained: shared initial/frame pointer fixes every register difference. Fresh check MISMATCH180/188 B; only two missing loop NOPs and their scheduler/branch effects remain. Original profile retained. FreeSelectCharaModels remains12 under shortloop and countdown trials; source unchanged.
+
+InitSelectCharaModels100→28: direct shared frame/count/sizes and indexed size loop restore motion allocation. Eight trials completed, fresh check MISMATCH524/532 B. Remaining hoisted84, base-rounding register pair and two inner-loop NOPs.
