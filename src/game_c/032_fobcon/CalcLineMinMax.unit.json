@@ -15,7 +15,6 @@
   "0x248a98"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "loop giv increment order (min,max,line in original); comparison forms change load order but not giv order"
+ "state": "exact",
+ "note": "The native bounds helper retains two alias-sensitive point reads. Advancing minimum and maximum before the counter leaves the point advance in the original branch delay slot."
 }
