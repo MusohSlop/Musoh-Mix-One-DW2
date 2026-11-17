@@ -5,6 +5,7 @@ typedef struct DispRegs {
     u_long64 dispfb;
     union {
         u_long64 value;
+        unsigned int words[2];
         struct {
             unsigned int DX : 12, DY : 11, MAGH : 4, MAGV : 2, pad29 : 3;
             unsigned int DW : 12, DH : 11, pad55 : 9;
@@ -17,9 +18,9 @@ typedef struct DisplayInfo {
 } DisplayInfo;
 
 /* Double-buffer entry (40 bytes); bit 0 of the first word enables the blend. */
-typedef struct DBuffEntry {
-    unsigned int flags;
-    unsigned int pad[9];
+typedef union DBuffEntry {
+    struct { unsigned int flags; unsigned int pad[9]; } fields;
+    u_long64 words[5];
 } DBuffEntry;
 
 #define GS_DISPFB1   ((volatile u_long64 *)0x12000070)
@@ -43,17 +44,18 @@ void g_FeedBackPCRTC(int frame)
     if (_uiFrameNum == 2) {
         DBuffEntry *p;
 
-        for (p = _pgsDBuff; p < _pgsDBuff + 2; p++)
-            p->flags |= 1;
+        p = _pgsDBuff;
+        DBuffEntry *end = p + 2;
+        do { p->fields.flags |= 1; p++; } while ((int)p < (int)end);
     }
     *GS_DISPFB1 = sSysDisp1[frame].dispfb;
     *GS_DISPLAY1 = sSysDisp1[frame].display.value;
     *GS_EXTBUF = 0x01429a40;
-    *GS_EXTDATA = (u_long64)(sSysDisp1[frame].display.f.DX + 8)
-                | ((u_long64)(sSysDisp1[frame].display.f.DY >> 1) << 12)
-                | 0x01800000
-                | ((u_long64)(g_pDisplayInfo->width - 1) << 32)
-                | ((u_long64)(g_pDisplayInfo->height - 1) << 44);
+    unsigned int display = sSysDisp1[frame].display.words[0];
+    *GS_EXTDATA = (u_long64)((display & 0xfff) + 8)
+                | ((u_long64)(g_pDisplayInfo->height - 1) << 44)
+                | (0x01800000 | ((u_long64)(g_pDisplayInfo->width - 1) << 32))
+                | ((u_long64)((display >> 13) & 0x3ff) << 12);
     *GS_EXTWRITE = 1;
     _uiFrameNum++;
 }
