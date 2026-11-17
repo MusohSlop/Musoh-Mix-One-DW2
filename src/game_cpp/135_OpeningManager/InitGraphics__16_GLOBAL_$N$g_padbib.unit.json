@@ -19,6 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 226,
- "blocker": "draft from legacy slot_D521.cpp; not yet iterated"
+ "score": 92,
+ "blocker": "Recovered native GS buffer/register records and two-display do loop;868/876bytes. Seven attempts; residual packed-register scheduling and local allocation. All owned literal/diagnostic data MATCH; no shared header edits.",
+ "wave091_d": "Five checks including baseline. SDK ResetGraph void/four-short and SetDefDBuff void/short-ztest signatures, SyncPath unsigned-short timeout and typed SetupDefaultDTHE pointer recover the pixel-format load register:94->92. Whole868/876B,61relocs; owned .lit4(12B) and .rodata(126B) MATCH. Existing ResetPath declaration retained: changing it to void worsens early temporary allocation to101. Distinct native FRAME/DISPFB fields and chained framebuffer-base assignment neutral101 on full-API candidate; discarded. No exact claim."
 }
