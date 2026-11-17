@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 163,
- "note": "screen globals follow established include/003_system.h volatile declarations; list activation in index order restores stores; Y expression scheduling remains after 8 search iterations"
+ "note": "screen globals follow established include/003_system.h volatile declarations; list activation in index order restores stores; Y expression scheduling remains after 8 search iterations. Native 144-byte sprite packets, 8-byte list records and 44-byte cursor geometry agree with original offsets and preserve all baseline instructions. Separate packet/image cursors, a shared vertex helper and explicit axis temporaries worsened scheduling."
 }
