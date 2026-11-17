@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111"], "check": ["--relocate"], "bindings": null, "functions": ["0x27b578"], "tier": "exact", "state": "nonmatching", "score": 186, "note": "first complete draft imported from legacy slot_C99_nearmiss.c; not yet iterated this wave"}
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x27b578"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 169,
+ "note": "Use the established volatile display divider at each vertex. Independent horizontal and vertical values preserve the four original reads and restore the 412-byte size. The remaining differences are vertex-field scheduling and temporary registers."
+}
