@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:35:44+00:00",
+ "generated_utc": "2026-11-17T19:38:46+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -6731,7 +6731,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/032_fobcon/SetULine.c",
-   "score": 184
+   "score": 183
   },
   {
    "address": "0x249000",
@@ -8821,7 +8821,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsSeatSub.c",
-   "score": 162
+   "score": 139
   },
   {
    "address": "0x25c428",
@@ -12226,7 +12226,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/051_inpyn/InpYNPutAnimeShinpuku.c",
-   "score": 211
+   "score": 176
   },
   {
    "address": "0x28e850",
@@ -13555,7 +13555,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/_EventMeteorAnim.c",
-   "score": 91
+   "score": 79
   },
   {
    "address": "0x29d2d8",
@@ -13665,7 +13665,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/g_EventInitCinemaScope.c",
-   "score": 170
+   "score": 54
   },
   {
    "address": "0x29eae0",
@@ -13675,7 +13675,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/g_EventSetCinemaScope.c",
-   "score": 174
+   "score": 126
   },
   {
    "address": "0x29ec10",
@@ -19767,7 +19767,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp",
-   "score": 683
+   "score": 652
   },
   {
    "address": "0x2e4fe0",
