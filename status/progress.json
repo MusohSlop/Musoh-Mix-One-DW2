@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-11-17T20:22:28+00:00",
-  "verification": "Checkpoint 131 freshly rebuilt all 182 isolated wave units changed since full checkpoint 114 (2ca04be0). All new exact claims passed. Unchanged inputs retain the previous full verification. No build configuration, shared header or function ownership changes.",
+  "generated_utc": "2026-11-17T20:26:46+00:00",
+  "verification": "Checkpoint 132 freshly rebuilt all 189 isolated wave units changed since full checkpoint 114 (2ca04be0). All new exact claims passed. Unchanged inputs retain the previous full verification. No build configuration, shared header or function ownership changes.",
   "trees": [
     "."
   ],
@@ -15,8 +15,8 @@
     "wave": {
       "units": 1548,
       "units_failed": 0,
-      "claimed_functions": 1703,
-      "counted_functions": 1555
+      "claimed_functions": 1704,
+      "counted_functions": 1556
     },
     "sdk": {
       "units": 114,
@@ -29,54 +29,54 @@
   "overall": {
     "functions": 3704,
     "bytes": 1183728,
-    "exact_functions": 2793,
-    "exact_bytes": 622848,
+    "exact_functions": 2794,
+    "exact_bytes": 623292,
     "exact_macro_functions": 361,
     "exact_macro_bytes": 162276,
     "exact_asm_functions": 205,
     "exact_asm_bytes": 10928,
-    "nonmatching_functions": 345,
-    "nonmatching_bytes": 387676,
+    "nonmatching_functions": 344,
+    "nonmatching_bytes": 387232,
     "todo_functions": 0,
     "todo_bytes": 0,
-    "exact_percent_bytes": 52.617,
-    "exact_or_macro_percent_bytes": 66.326,
-    "byte_matched_percent_bytes": 67.25
+    "exact_percent_bytes": 52.655,
+    "exact_or_macro_percent_bytes": 66.364,
+    "byte_matched_percent_bytes": 67.287
   },
   "game": {
     "functions": 2584,
     "bytes": 1001504,
-    "exact_functions": 1964,
-    "exact_bytes": 485676,
+    "exact_functions": 1965,
+    "exact_bytes": 486120,
     "exact_macro_functions": 293,
     "exact_macro_bytes": 145392,
     "exact_asm_functions": 4,
     "exact_asm_bytes": 428,
-    "nonmatching_functions": 323,
-    "nonmatching_bytes": 370008,
+    "nonmatching_functions": 322,
+    "nonmatching_bytes": 369564,
     "todo_functions": 0,
     "todo_bytes": 0,
-    "exact_percent_bytes": 48.495,
-    "exact_or_macro_percent_bytes": 63.012,
-    "byte_matched_percent_bytes": 63.055
+    "exact_percent_bytes": 48.539,
+    "exact_or_macro_percent_bytes": 63.056,
+    "byte_matched_percent_bytes": 63.099
   },
   "groups": {
     "game_c": {
       "functions": 1854,
       "bytes": 813248,
-      "exact_functions": 1290,
-      "exact_bytes": 366716,
+      "exact_functions": 1291,
+      "exact_bytes": 367160,
       "exact_macro_functions": 288,
       "exact_macro_bytes": 142712,
       "exact_asm_functions": 0,
       "exact_asm_bytes": 0,
-      "nonmatching_functions": 276,
-      "nonmatching_bytes": 303820,
+      "nonmatching_functions": 275,
+      "nonmatching_bytes": 303376,
       "todo_functions": 0,
       "todo_bytes": 0,
-      "exact_percent_bytes": 45.093,
-      "exact_or_macro_percent_bytes": 62.641,
-      "byte_matched_percent_bytes": 62.641
+      "exact_percent_bytes": 45.147,
+      "exact_or_macro_percent_bytes": 62.696,
+      "byte_matched_percent_bytes": 62.696
     },
     "game_cpp": {
       "functions": 730,
@@ -118,11 +118,11 @@
   "unexpected_matches": [],
   "excluded": [],
   "reconstructed_toolchain": {
-    "functions": 79,
-    "bytes": 61948,
+    "functions": 80,
+    "bytes": 62392,
     "by_profile": {
       "2.9-ee-990721-divnop": 40,
-      "2.9-ee-991111-01-swap": 30,
+      "2.9-ee-991111-01-swap": 31,
       "2.9-ee-990721-shortloop": 16
     }
   },
@@ -139,9 +139,9 @@
   "seconds_scope": "last_full_verification",
   "incremental_verification": {
     "baseline": "a2c115e3c8c20b92d18194ae857ee42f70383088",
-    "head": "95010586c3179d205fb89e4c0aca6c38e64613ca",
-    "checked_units": 182,
-    "report": "status/checkpoint131_incremental.json",
+    "head": "0c77218d26c90f952b9ebd6a896f028a1fe2da26",
+    "checked_units": 189,
+    "report": "status/checkpoint132_incremental.json",
     "result": "PASS"
   }
 }

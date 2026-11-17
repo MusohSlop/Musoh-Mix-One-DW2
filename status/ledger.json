@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:22:28+00:00",
+ "generated_utc": "2026-11-17T20:26:46+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1884,9 +1884,8 @@
    "size": 444,
    "tu": "011_light.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/011_light/stage_eff_light_anim.c",
-   "score": 8
+   "state": "exact",
+   "unit": "main:src/game_c/011_light/stage_eff_light_anim.c"
   },
   {
    "address": "0x213b20",
@@ -5320,7 +5319,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/027_grpalgo/battle_algo.c",
-   "score": 153
+   "score": 130
   },
   {
    "address": "0x23b068",
@@ -10411,7 +10410,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionAnimeBackElastic.c",
-   "score": 248
+   "score": 234
   },
   {
    "address": "0x277eb0",
@@ -10628,7 +10627,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionCsr23Put.c",
-   "score": 283
+   "score": 281
   },
   {
    "address": "0x27b9e8",
@@ -14199,7 +14198,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/set_menu_VS.c",
-   "score": 306
+   "score": 233
   },
   {
    "address": "0x2a3ed8",
@@ -22040,7 +22039,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
-   "score": 65
+   "score": 59
   },
   {
    "address": "0x2f5170",
@@ -22050,7 +22049,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
-   "score": 54
+   "score": 48
   },
   {
    "address": "0x2f5458",
@@ -22060,7 +22059,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
-   "score": 61
+   "score": 55
   },
   {
    "address": "0x2f57d0",
