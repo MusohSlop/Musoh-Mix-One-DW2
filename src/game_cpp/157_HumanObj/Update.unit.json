@@ -19,6 +19,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 3,
- "note": "wave3/c1: same blocker as Update__9CHorseObj (giv operand order in i+matrices[current])"
+ "score": 2,
+ "note": "wave3/c1: same blocker as Update__9CHorseObj (giv operand order in i+matrices[current])",
+ "blocker": "The first matrix table load uses a0 instead of a2. The local allocator coalesces that pointer with the indexed result in a0.",
+ "wave118": "Use the libvu0 matrix argument types and the typed index-first node address from CBaseModelObj::Update. Score 3 to 2. Whole 804/804-byte MISMATCH, seven resolved relocations and no owned data."
 }
