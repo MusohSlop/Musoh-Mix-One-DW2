@@ -27,5 +27,6 @@
   "accumulate shifted-plane distance before CrossPoint and direct final scale 9 retained",
   "separate from-dot on retained base 14",
   "direct from-dot expression 14; eight-attempt cap"
- ]
+ ],
+ "f_rtl_followup": "Six bounded checks including baseline: baseline9; SignedPlaneDistance helper9; shared from/direction dot passed to crossing helper39; shared signed-distance result36; direct crossing block94; output-parameter PlaneDot helper9. All variants rejected. CSE2 propagates second normal-dot copy into helper temporary and flow deletes shared identity; baseline dot prefers f0/f12 and wins f0, offset takes f1, zero f2. No source/header/profile changes."
 }
