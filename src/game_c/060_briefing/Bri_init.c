@@ -88,7 +88,8 @@ extern void sceVu0LightColorMatrix(float m[4][4],float*,float*,float*,float*);
 extern void set_army_data(int), g_init_MatRotPos(float m[4][4],float*,float*), get_jh_id(int,int);
 extern void g_set_smallmap_kyoten(BriMatrix*,BfVec4*,BfVec4*,float*,int*,int*,void*,BriMatrix*);
 extern void set_objalpha(int), set_briefing_model(int), set_general_name_id(int), mem_lev_up(int);
-extern void g_set_DefMenuEnv(void*), SetAlphaEnv(void*,int,int,int,int), g_make_mode_moji_vifgt(void*);
+extern void g_set_DefMenuEnv(void*), g_make_mode_moji_vifgt(void*);
+extern int SetAlphaEnv(u64 *packet, int mode, unsigned char ta1, unsigned char ta0, int context);
 extern void g_init_SpriTex(BriSprt*,int), init_gour(BriGour*,int);
 extern void g_init_briefing_stagename_back(BriGour*), g_init_briefing_back(void*);
 #define BLACK 0x100000000ULL
@@ -353,7 +354,7 @@ void Bri_init(int mode)
         BriPacket *p;
         int rect[4];
         g_set_DefMenuEnv((char *)brbuf+0x20a0+frame*0x90);
-        SetAlphaEnv((char *)brbuf+0x20e0+frame*0x90,2,128,128,1);
+        SetAlphaEnv((u64 *)((char *)brbuf+0x20e0+frame*0x90),2,128,128,1);
         g_make_mode_moji_vifgt((char *)brbuf+frame*0x5a0);
         p=(BriPacket *)((char *)brbuf+0x21c0+frame*0xd10);FlushCache(0);
         p->vif[0]=0x11000000;p->vif[1]=0;p->vif[2]=0;p->vif[3]=0x500000d0;

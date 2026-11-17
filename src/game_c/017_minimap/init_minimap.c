@@ -13,7 +13,7 @@ extern u64 GT_TAG[2], GT3_TAG[2], FL3_TAG[2], SPTEX_TAG[2];
 extern void *sec_read(int, int, int);
 extern u64 load_tim(void *, int, int, int, int, int);
 extern void free(void *);
-extern void SetAlphaEnv(void *, int, int, int, int, int);
+extern int SetAlphaEnv(u64 *packet, int mode, unsigned char ta1, unsigned char ta0, int context);
 extern void init_gourtex(void *, u64, int);
 extern void init_gourtex3(void *, u64, int);
 extern void init_spritex(void *, u64, int);
@@ -104,7 +104,7 @@ void init_minimap(void)
         e->vif[1] = 0;
         e->vif[2] = 0;
         e->vif[3] = 0x50000009;
-        SetAlphaEnv(e->data, 2, 0x80, 0x80, 1, -0x8000);
+        SetAlphaEnv(e->data, 2, 0x80, 0x80, 1);
         e->data[8] = 1;
         e->data[9] = 0x45;
         e->data[10] = 0x1213030212130302ULL;
