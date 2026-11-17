@@ -36,3 +36,4 @@ MKNJ_InitTex: nonmatching 434 -> 143; corrected arrays, 7-byte unit records, nam
 CalcMcSize: nonmatching 97 -> 93; equality-helper result initialization order restores loop-entry scheduling; outer-loop register pressure remains.
 g_init_briefing_stagename_back: nonmatching 585 -> 31; scalar coordinate calculation before vector stores restores parallel divisions; halfword coordinate capture and packet increment fix packet allocation/stores.
 OptionCsr23FreePut: nonmatching 640 -> 163; established volatile screen globals and ascending list activation; Y expression scheduling remains.
+OMakeMsgVifgt: nonmatching 510 -> 230; cached glyph-search limit/pointer, known volatile screen globals, 990721 profile.
