@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 18,
- "blocker": "sched: mode-0 bank loop loads the two size tables before the bankData spu/iop loads (original loads bankData first, iop add after the spu store); local static batch.189 now bound; field types int/U/char* tried"
+ "blocker": "sched: mode-0 bank loop loads the two size tables before the bankData spu/iop loads (original loads bankData first, iop add after the spu store); local static batch.189 now bound; field types int/U/char* tried",
+ "note": " A exact-callee API audit: kesSndHSynReserveVoice signed voice argument, kesSndSdProcBatch unsigned count and sceSifAllocIopHeap unsigned size/void pointer return. Three checks incl baseline/final whole; neutral score, valid MISMATCH. Prior capped scheduling variants not repeated."
 }

@@ -1,6 +1,6 @@
 extern int g_fSeEnable;
 extern unsigned int uSndBatchCnt,uSndBatchBuf[];
-extern void kesSndProcessBatch(int,unsigned int,void *);
+extern int kesSndProcessBatch(int,unsigned int,unsigned int *);
 static __inline__ void QueueSound(unsigned int word) {
  if(uSndBatchCnt>=127)kesSndProcessBatch(1,uSndBatchCnt,uSndBatchBuf);
  uSndBatchBuf[uSndBatchCnt++]=word;
@@ -43,7 +43,7 @@ static __inline__ void ModifyEnv(int index,unsigned char volume,unsigned char pa
 extern unsigned char*pAreaSeHead;
 extern int gGameMode,area_count,area_fadein;
 extern unsigned char area_volume,area_maximum;
-extern void PauseSeAreaEnv(void),GetViewPos(float*),msSeOnIdEnv(int,unsigned char,unsigned char,unsigned char,unsigned char);
+extern void PauseSeAreaEnv(void),GetViewPos(float*),msSeOnIdEnv(int,int,unsigned char,unsigned char,unsigned char);
 extern int fptosi(float);
 static __inline__ int AreaTone(int flags){return (flags&1)?2:((flags&2)?3:4);}
 void msSeAreaEnv(void){

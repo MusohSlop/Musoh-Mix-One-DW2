@@ -1,21 +1,21 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721-divnop",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/045_msnd/msSePointEnv.bindings.json",
-  "functions": [
-    "0x2618c0"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 99,
-  "note": "resume091-root: INVALID147 -> valid MISMATCH99, exactly1428 B. Original jal0x2619b0 resolves CheckPosInBox0x263500; literal loads bind six contiguous .lit4 words at0x3bab5c. Pinned divnop frontend and991111a assembler reproduce FP instruction schedules; all24 owned literal bytes MATCH. Eight compile/diff attempts including word helper/type/order variants capped; sound command register allocation remains."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/045_msnd/msSePointEnv.bindings.json",
+ "functions": [
+  "0x2618c0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 99,
+ "note": "resume091-root: INVALID147 -> valid MISMATCH99, exactly1428 B. Original jal0x2619b0 resolves CheckPosInBox0x263500; literal loads bind six contiguous .lit4 words at0x3bab5c. Pinned divnop frontend and991111a assembler reproduce FP instruction schedules; all24 owned literal bytes MATCH. Eight compile/diff attempts including word helper/type/order variants capped; sound command register allocation remains. A exact-callee API audit: kesSndProcessBatch returns int and takes unsigned command pointer. Three checks incl baseline/final whole; neutral score, valid MISMATCH. Prior capped scheduling variants not repeated."
 }

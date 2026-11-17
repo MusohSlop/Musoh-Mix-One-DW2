@@ -11,8 +11,8 @@ extern char*pSeName,*pBgmName,*pIOPbuffer;
 extern U gBgmReq[4],snd_init_batch[];
 extern Movie sMovieInfo[17];extern Bank bankData[7];
 extern SoundFile msMenuHdFile[],msMenuBdFile[],msCommonHdFile[],msCommonBdFile[],msEnvHdFile[],msEnvBdFile[],msPlHdFile[],msPlBdFile[];
-extern int kesSndInit(int),kesSndHSynReserveVoice(int,int,U),koeiAdsInit(int),sceSifInitIopHeap(void),koeiAdsAlloc(int,int,int,int),koeiAdsDefChannel(int,int,int,int),kesSndHSynSetEffectAttr(int,EffectAttr*),kesSndSdProcBatch(int,void*,int),sceCdSearchFile(FileInfo*,char*),koeiAdsStop(int),koeiAdsSetVolume(int,int);
-extern char*sceSifAllocIopHeap(int);
+extern int kesSndInit(int),kesSndHSynReserveVoice(int,int,int),koeiAdsInit(int),sceSifInitIopHeap(void),koeiAdsAlloc(int,int,int,int),koeiAdsDefChannel(int,int,int,int),kesSndHSynSetEffectAttr(int,EffectAttr*),kesSndSdProcBatch(int,void*,U),sceCdSearchFile(FileInfo*,char*),koeiAdsStop(int),koeiAdsSetVolume(int,int);
+extern void*sceSifAllocIopHeap(U);
 extern void kSndWrapSetMasterVolume(int),msSeAllOff(void),msSeSetVolume(int),set_movie_abortfunc(void*),set_movie_appfunc(void*),FlushSndReq(int);
 static __inline__ void NextBank(Bank*next,U spu,char* iop,U bytes,U header){next->spu=spu+bytes;next->iop=iop+header;}
 int InitSnd(int mode){
