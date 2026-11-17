@@ -2,7 +2,7 @@
 
 extern GdMainData maindata;
 extern GdGroup *unit_group;
-extern GdGroupInfo group_info[];
+extern GdGroupEntry group_info[2][255];
 extern int GdEnNameID, GdEnModelID, GdEnTeamID, GdEnUnitID, GdEnGroupeID, GdEnDispFlag;
 extern int GdEnMaxLenNow, GdEnLifeLenNow, GdEnLifeLenTimer, GdEnCorpsNameID, GdEnCorpsMorale;
 extern void GDISP_ClearEnemy(void);
@@ -56,7 +56,8 @@ void GDISP_MoveEnemy(void)
         if (GdEnLifeLenTimer > 0)
             GdEnLifeLenTimer--;
         GdEnLifeLenNow = life;
-        GdEnCorpsNameID = group_info[unit->team].entry[maindata.corps[unit->team][unit->corps].leader].info->name;
+        GdEnCorpsNameID =
+            group_info[unit->team][maindata.corps[unit->team][unit->corps].leader].info->name;
         GdEnDispFlag = 1;
         GdEnCorpsMorale = maindata.corps[unit->team][unit->corps].morale;
     }

@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 54,
  "blocker": "regalloc: retained team vs reload; max/life registers and corps lookup tail",
- "note": "wave5/g2c: builtin abs() gives bltzl; MIN/MAX as ?: on unit->max (HImode temp -> lhu); 268->127. ABS macro 204, profile matrix: 990721 best; wave091-C: defer max/team global stores until after life clamp; snapshot team_id before clamp, 127->54. Eight attempts capped."
+ "note": "wave5/g2c: builtin abs() gives bltzl; MIN/MAX as ?: on unit->max (HImode temp -> lhu); 268->127. ABS macro 204, profile matrix: 990721 best; wave091-C: defer max/team global stores until after life clamp; snapshot team_id before clamp, 127->54. Eight attempts capped.",
+ "native_group_table": "The name lookup uses two 255-entry rows of 80-byte group records, as in the exact situation routines. The original uses 20400-byte row and 80-byte entry strides and the group_info symbol spans 40800 bytes. The unit cursor uses 5344-byte groups of 592-byte units. Pinned comparison remains 54."
 }
