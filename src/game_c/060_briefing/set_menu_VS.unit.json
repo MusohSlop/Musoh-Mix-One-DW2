@@ -16,9 +16,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 233,
+ "score": 228,
  "note": "Shared exact army-name and colored-font helpers recover argument lifetimes; separate current/next menu index improves loop allocation.",
  "blocker": "Early menu loop strength reduction and remaining packet/font local-register scheduling.",
  "checkpoint_followup": "Explicit selected-general and group index separates lookup scopes. Original inner lookup multiply-add returns and score improves 373 to 306. Whole valid MISMATCH 1656/1640 B, owned 10 B literal MATCH. Native group array and initial do-while were neutral, alternate clear-loop 311 and guarded font reservation 837 rejected. Six bounded checks.",
- "checkpoint141": "Original symbols establish six menu rectangles and eight army-name pairs. Use signed coordinates and named main and frame colors, and keep the general and group side strides separate from the selected entry offsets as in the original. Score 306 to 233, 1656/1640 B MISMATCH. The owned 10-byte army-name string MATCH. Eight bounded checks."
+ "checkpoint141": "Original symbols establish six menu rectangles and eight army-name pairs. Use signed coordinates and named main and frame colors, and keep the general and group side strides separate from the selected entry offsets as in the original. Score 306 to 233, 1656/1640 B MISMATCH. The owned 10-byte army-name string MATCH. Eight bounded checks.",
+ "native_slot_records": "Read the label and six-short rectangle at the current row before advancing to the corresponding text-slot index. The original stores the reserved slot at briefing offset 0x6a18 after the font call. Use the confirmed 12-entry army rows, 255-entry group rows, 256 character names, and the character and versus fields used by exact set_j_gun. Pinned score 233 to 228, whole 1648/1640 B MISMATCH with 60 grounded relocations, and all ten owned .rodata bytes MATCH."
 }

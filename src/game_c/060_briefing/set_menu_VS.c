@@ -9,26 +9,26 @@ typedef struct BriefingBuf {
     unsigned char pad0[0x3ec0];
     FontSlots fonts;            /* 0x3ec0 */
     unsigned char pad4050[0x6a18 - 0x4050];
-    int menu[8];                /* 0x6a18 */
+    int text_slots[8];          /* 0x6a18 */
 } BriefingBuf;
 
 typedef struct MenuRect {
     short x, y, width, height, main_color, frame_color;
 } MenuRect;
 
-typedef struct General {
+typedef struct Army {
     char pad0[0x258];
-    int group;                  /* 0x258 */
+    int leader_group;           /* 0x258 */
     char pad25c[0x290 - 0x25c];
-} General;
+} Army;
 
 typedef struct MainVS {
-    General general[2][12];     /* 0x0000 */
+    Army army[2][12];           /* 0x0000 */
     char pad3d80[0x3e90 - 0x3d80];
-    unsigned char leader;       /* 0x3e90 */
+    unsigned char character;    /* 0x3e90 */
     unsigned char stage;        /* 0x3e91 */
     char pad3e92[6];
-    int mode;                   /* 0x3e98 */
+    int versus;                 /* 0x3e98 */
 } MainVS;
 
 typedef struct GroupDef {
@@ -43,15 +43,10 @@ typedef struct Group {
     GroupDef *def;              /* 0x4c */
 } Group;
 
-typedef struct GroupVS {
-    Group entry[255];
-    char pad[0x4fb0 - 255 * 0x50];
-} GroupVS;
-
 extern BriefingBuf *brbuf;
 extern MainVS maindata;
-extern GroupVS group_info[2];
-extern const char *chara_name[];
+extern Group group_info[2][255];
+extern const char *chara_name[256];
 extern MenuRect bf_menu_VS_xy[6];
 extern const char *bf_menu_VS[3];
 extern const char *bf_guntaiC[8][2];
@@ -116,13 +111,13 @@ static __inline__ const char *army_name(int side) {
     int army, stage, chara;
     const char *name;
     stage = maindata.stage;
-    chara = maindata.leader;
-    if (maindata.mode != 1)
+    chara = maindata.character;
+    if (maindata.versus != 1)
         army = side;
     else
         army = side ^ 1;
     name = bf_guntaiC[stage][army];
-    if (maindata.mode == 0 && stage < 7 && stage >= 4 && army == 0 && chara == 15)
+    if (maindata.versus == 0 && stage < 7 && stage >= 4 && army == 0 && chara == 15)
         name = "\x91\xb7\x8c\x98\x1b" "F3\x8c" "R";
     return name;
 }
@@ -134,25 +129,28 @@ void set_menu_VS(int on)
     if (on) {
         KWindowPutType(2);
         for (i = 0; i < 3;) {
-            int index=i++;
-            brbuf->menu[i]=set_font_col(&brbuf->fonts, bf_menu_VS[index], &bf_menu_VS_xy[index], 0);
+            const char *label = bf_menu_VS[i];
+            const MenuRect *rect = &bf_menu_VS_xy[i];
+
+            ++i;
+            brbuf->text_slots[i] = set_font_col(&brbuf->fonts, label, rect, 0);
         }
         for (side = 0; side < 2; side++) {
-            brbuf->menu[side+4]=set_font_col(&brbuf->fonts, army_name(side), &bf_menu_VS_xy[3+side], 0);
+            brbuf->text_slots[side+4]=set_font_col(&brbuf->fonts, army_name(side), &bf_menu_VS_xy[3+side], 0);
             if (side == 0)
                 g_kWindowCol(15, 5);
             else
                 g_kWindowCol(15, 4);
             for (j = 0; j < 12; j++) {
                 if (check_on_game(side, j) > 0) {
-                    const char *general_row = (const char *)maindata.general
-                                          + side * (int)sizeof(maindata.general[0]);
-                    const General *general = (const General *)(general_row + j * (int)sizeof(General));
-                    int group_id = general->group;
+                    const char *army_row = (const char *)maindata.army
+                                          + side * (int)sizeof(maindata.army[0]);
+                    const Army *army = (const Army *)(army_row + j * (int)sizeof(Army));
+                    int group_id = army->leader_group;
                     char *group_row = (char *)group_info + side * (int)sizeof(group_info[0]);
                     Group *group = (Group *)(group_row + group_id * (int)sizeof(Group));
                     if (!group->index) {
-                        brbuf->menu[side + 6] = set_font(&brbuf->fonts, chara_name[group->def->character],
+                        brbuf->text_slots[side + 6] = set_font(&brbuf->fonts, chara_name[group->def->character],
                                                          side * 160 + 44, 120, 72, 24, 1);
                         break;
                     }
@@ -164,15 +162,15 @@ void set_menu_VS(int on)
         return;
     }
     for (i = 1; i < 4; i++) {
-        clear_font(&brbuf->fonts, brbuf->menu[i]);
-        brbuf->menu[i] = -1;
+        clear_font(&brbuf->fonts, brbuf->text_slots[i]);
+        brbuf->text_slots[i] = -1;
     }
     for (side = 0; side < 2; side++) {
-        clear_font(&brbuf->fonts, brbuf->menu[side + 4]);
-        brbuf->menu[side + 4] = -1;
-        clear_font(&brbuf->fonts, brbuf->menu[side + 6]);
-        brbuf->menu[side + 6] = -1;
+        clear_font(&brbuf->fonts, brbuf->text_slots[side + 4]);
+        brbuf->text_slots[side + 4] = -1;
+        clear_font(&brbuf->fonts, brbuf->text_slots[side + 6]);
+        brbuf->text_slots[side + 6] = -1;
     }
-    clear_font(&brbuf->fonts, brbuf->menu[0]);
-    brbuf->menu[0] = -1;
+    clear_font(&brbuf->fonts, brbuf->text_slots[0]);
+    brbuf->text_slots[0] = -1;
 }
