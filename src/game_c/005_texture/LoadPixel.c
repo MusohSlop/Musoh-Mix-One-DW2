@@ -1,5 +1,7 @@
 /* texture.c: upload a TIM image to a texture-bank slot and return TEX0. */
 typedef unsigned long long u64;
+typedef unsigned int u128 __attribute__((mode(TI)));
+typedef struct sceGsLoadImage sceGsLoadImage;
 
 typedef struct {
     unsigned int size;
@@ -14,13 +16,13 @@ typedef struct {
     int pad[3];
 } TexBuffData;
 
-extern signed char LoadImageEnv[];
+extern sceGsLoadImage LoadImageEnv;
 extern TexBuffData *gulTexData;
 
 extern void FlushCache(int), SetDraw(int), WaitLoadImage(void), free(void *);
 extern void *memcpy(void *, const void *, unsigned int), *pMalloc(unsigned int);
-extern int sceGsExecLoadImage(void *, void *);
-extern int sceGsSetDefLoadImage(void *, short, short, short, short, short, short, short);
+extern int sceGsExecLoadImage(sceGsLoadImage *, u128 *);
+extern int sceGsSetDefLoadImage(sceGsLoadImage *, short, short, short, short, short, short, short);
 
 static __inline__ short pixel_exponent(short dimension)
 {
@@ -39,11 +41,11 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
 {
     unsigned short blocks;
     short width, height;
-    u64 format;
-    int payload_size;
+    unsigned int format;
+    unsigned int payload_size;
     int buffer_width;
     void *pixels;
-    long long psm;
+    short psm;
     const unsigned char *cursor = (const unsigned char *)image;
     unsigned int size = image->size;
 
@@ -57,7 +59,7 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     switch (format) {
     default:
         psm = 1;
-        width = (short)((int)(width * 2) / 3);
+        width = width * 2 / 3;
         break;
     case 0:
         psm = 20;
@@ -77,12 +79,12 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     texture *= sizeof(*gulTexData);
     pixels = pMalloc(payload_size);
     memcpy(pixels, cursor, payload_size);
-    sceGsSetDefLoadImage(LoadImageEnv,
+    sceGsSetDefLoadImage(&LoadImageEnv,
         ((const TexBuffData *)((const unsigned char *)gulTexData + texture))->address >> 6,
         (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
     FlushCache(0);
     SetDraw(0);
-    sceGsExecLoadImage(LoadImageEnv, pixels);
+    sceGsExecLoadImage(&LoadImageEnv, pixels);
     WaitLoadImage();
     SetDraw(1);
     free(pixels);
