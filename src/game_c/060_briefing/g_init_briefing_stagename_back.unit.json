@@ -15,7 +15,7 @@
   "0x2a01e8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 31,
- "note": "calculate all coordinates before storing vector; capture coordinate halfwords after init and advance packet pointer explicitly; schedule/register differences remain after 8 search iterations"
+ "state": "exact",
+ "score": 0,
+ "note": "Native StageX inline helper snapshots screen origin plus margin before adding input x; restores coordinate expression grouping, volatile load scheduling and allocation. Whole512B/14relocations MATCH. Two fresh checks including baseline; header unchanged."
 }
