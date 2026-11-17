@@ -53,3 +53,5 @@ set_stagesel INVALID238→valid MISMATCH186: bound blink to original counter.213
 New exact: ReadSelectCharaModels (0x22edf0,296 B), fresh check.py MATCH under990721-shortloop/as991111a. Explicit table/model/motion iterators, local first-loop counter and table advance in for header restore allocation and early-loop padding. Five trials. Branch total:4 new exact functions,732 B.
 
 New exact: init_motion_data2 (0x22e878,300 B), fresh check.py MATCH under990721-shortloop/as991111a. Counted size loop plus one frame pointer shared by initial/common/base selection restores all allocation and loop shape. Three trials. Branch total:5 new exact functions,1032 B.
+
+init_event_motion64→14 retained: shared initial/frame pointer fixes every register difference. Fresh check MISMATCH180/188 B; only two missing loop NOPs and their scheduler/branch effects remain. Original profile retained. FreeSelectCharaModels remains12 under shortloop and countdown trials; source unchanged.

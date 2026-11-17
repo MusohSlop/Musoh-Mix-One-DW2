@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 64,
- "blocker": "short-loop padding 'interleaved' (nop;nop then addiu;bne in inner loop): no available toolchain emits it (tools/shortloop_survey.py)"
+ "score": 14,
+ "blocker": "Only inner-loop two missing NOPs and resulting instruction scheduling/branch offsets remain. All registers and remaining instruction stream match; candidate180/target188 B.",
+ "note": "wave091/D: shared initial/frame pointer restores64\u219214. Trials:shortloop baseline64, pointer loop/local k90, named data64, shared frame14, countdown pointer loop53, typed pointer advance14, original profile14. Original990721/as991111 retained; authoritative MISMATCH first0x38."
 }
