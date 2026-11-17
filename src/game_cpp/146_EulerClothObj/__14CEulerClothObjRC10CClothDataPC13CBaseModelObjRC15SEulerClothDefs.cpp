@@ -25,6 +25,12 @@ struct SDegree {
     SDegree(CVector v, int f) : direction(v), freedom(f) {}
 };
 
+static inline SDegree FullFreedom()
+{
+    CVector direction(0.0f, 0.0f, 0.0f);
+    return SDegree(direction, 3);
+}
+
 class CVector3N {
 public:
     CVector *data, *last;
@@ -45,10 +51,9 @@ class CDiagonalHalfProjectionMatrix3N {
 public:
     SDegree *data, *last;
     int count;
-    CDiagonalHalfProjectionMatrix3N(int n, const CVector &direction = CVector(0.0f, 0.0f, 0.0f))
+    SDegree &operator[](unsigned int i) { return data[i]; }
+    CDiagonalHalfProjectionMatrix3N(int n, const SDegree &init = FullFreedom())
     {
-        SDegree init(direction, 3);
-
         count = n;
         if (n > 0) {
             data = (SDegree *)memalign(16, n * sizeof(SDegree));
@@ -79,6 +84,7 @@ struct CClothData {
     float width, height;        /* 0x24 */
     unsigned char *flags;       /* 0x2c */
     int (*links)[4];            /* 0x30 */
+    unsigned int Count() const { return count; }
 };
 class CBaseModelObj;
 struct SEulerClothDefs {
@@ -147,7 +153,7 @@ public:
 };
 
 CEulerClothObj::CEulerClothObj(const CClothData &cloth, const CBaseModelObj *parent, const SEulerClothDefs &defs)
-    : CClothObj(cloth, parent, 1.0f / defs.iterations), force(cloth.count), degree(cloth.count)
+    : CClothObj(cloth, parent, 1.0f / defs.iterations), force(cloth.Count()), degree(cloth.Count())
 {
     calcPerFrame = defs.calcPerFrame;
     if (defs.collision) {
@@ -159,9 +165,9 @@ CEulerClothObj::CEulerClothObj(const CClothData &cloth, const CBaseModelObj *par
     interactions.Append(new CEulerGlobalInteraction(
         defs.drag - defs.damping, defs.damping, CVector(0.0f, 0.0f, 0.0f, 0.0f),
         CVector(0.0f, defs.gravity * 980.0f, 0.0f, 0.0f)));
-    for (unsigned int i = 0; i < data->count; i++) {
+    for (unsigned int i = 0; i < data->Count(); i++) {
         if (data->flags[i] & 1)
-            degree.data[i].freedom = 0;
+            degree[i].freedom = 0;
         if (defs.stretch != 0.0f) {
             CreateVertexConnection(i, data->links[i][0], defs.stretch);
             CreateVertexConnection(i, data->links[i][1], defs.stretch);
