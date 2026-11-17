@@ -1,9 +1,12 @@
 #include "042_maindata.h"
 
+enum { ARMY_TIME_PENDING = 360000 };
+
 void init_army_data(int side, int index, int leader)
 {
     Army *army = &maindata.army[side][index];
-    int i, kind;
+    int i;
+    unsigned char appearance;
 
     if (maindata.swap == 0) {
         army->morale = scenario_data[maindata.scenario].morale[side][index];
@@ -19,21 +22,23 @@ void init_army_data(int side, int index, int leader)
             army->morale = morale + army->bonus;
         }
     }
-    for (i = 0; i < 200; i++) {
+    for (i = 0; i < (int)(sizeof(army->state) / sizeof(army->state[0])); i++) {
         army->state[i] = 0;
         army->soldier[i] = 0;
     }
-    army->deadtime = 360000;
+    army->deadtime = ARMY_TIME_PENDING;
     {
         int leader_offset = leader * (int)sizeof(GroupInfo);
         int side_offset = side * (int)sizeof(group_info[0]);
-        kind = ((GroupInfo *)((unsigned char *)&group_info + (leader_offset + side_offset)))->data->appear;
+        const GroupInfo *group = (const GroupInfo *)((const unsigned char *)&group_info
+                                                     + (leader_offset + side_offset));
+        appearance = group->data->appear;
     }
-    if (kind == 1 || kind == 2 || kind == 4) {
+    if (appearance == 1 || appearance == 2 || appearance == 4) {
         if (side == 0 && leader == maindata.leader) {
             army->appeared = 0;
         } else {
-            army->appeared = 360000;
+            army->appeared = ARMY_TIME_PENDING;
         }
     } else {
         army->appeared = 0;
