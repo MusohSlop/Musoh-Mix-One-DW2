@@ -17,5 +17,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 154
+ "score": 74,
+ "blocker": "Saved registers, row-pointer setup, texture packet snapshot and fog-limit hoisting; 920/916 bytes.",
+ "note": "Wave091 C: eight attempts. Typed inline projection helper restores vector layout; explicit row w/depth cursors and held clip row pointers restore induction, with unsigned alpha shift. Native-array helper/profile changes unchanged; no-rerun and no-strength-reduce worse; fog-limit argument plus texture snapshot regressed. Best original profile retained."
 }
