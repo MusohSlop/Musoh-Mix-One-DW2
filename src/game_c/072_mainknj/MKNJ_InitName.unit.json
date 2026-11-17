@@ -15,7 +15,7 @@
   "0x2c0818"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 242,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered | (big3f) profile --assembler-version 2.10-ee-001003-1: 242"
+ "state": "exact",
+ "score": 0,
+ "note": "Native indexed four-sprite loop restores outer address construction and inner saved-register allocation; full check.py MATCH."
 }
