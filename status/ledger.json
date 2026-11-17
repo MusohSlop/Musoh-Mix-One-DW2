@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:38:46+00:00",
+ "generated_utc": "2026-11-17T19:41:10+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1570,7 +1570,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/008_mdlview/draw_model_vu1.c",
-   "score": 226
+   "score": 222
   },
   {
    "address": "0x20f290",
@@ -1876,7 +1876,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/011_light/set_stage_light.c",
-   "score": 79
+   "score": 48
   },
   {
    "address": "0x213960",
@@ -12418,7 +12418,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/053_ending/still_gtmake.c",
-   "score": 193
+   "score": 165
   },
   {
    "address": "0x2906c8",
@@ -16087,7 +16087,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/set_leader_name.c",
-   "score": 92
+   "score": 81
   },
   {
    "address": "0x2b9718",
@@ -22826,7 +22826,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/WriteFrameBuffer.cpp",
-   "score": 213
+   "score": 206
   },
   {
    "address": "0x2f8fb8",
@@ -22854,7 +22854,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/AddTextureFromDIB.cpp",
-   "score": 777
+   "score": 763
   },
   {
    "address": "0x2f99e0",
