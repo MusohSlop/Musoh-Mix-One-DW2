@@ -17,11 +17,8 @@ static __inline__ void clear_work220(struct Work220*w){
  unsigned j;
  for(j=0;j<16;j++){w->digitalCount[j]=0;w->digitalRepeat[j]=0;}
  for(j=0;j<8;j++){w->analogCount[j]=0;w->analogRepeat[j]=0;}
- {
-  struct PadSample220 *sample = w->data;
-  for (j = 0; j < 3; j++, sample++)
-   sample->error = 255;
- }
+ for (j = 0; j < 3; j++)
+  w->data[j].error = 255;
  w->latest.error=255;
 }
 void PadFlush(void){
@@ -41,9 +38,12 @@ void PadFlush(void){
     for (k = 7; k >= 0; k--, p--)
         *p = 0;
     pressure = out->pressure;
-    p = out->extra + 3;
-    for (k = 3; k >= 0; k--, p--)
-        *p = 127;
+    {
+        unsigned char neutral = 127;
+        p = out->extra + 3;
+        for (k = 3; k >= 0; k--, p--)
+            *p = neutral;
+    }
     pressure += 11;
     for (k = 11; k >= 0; k--, pressure--)
         *pressure = 0;
