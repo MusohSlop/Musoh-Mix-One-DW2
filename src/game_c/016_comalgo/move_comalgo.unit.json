@@ -16,6 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 383,
-  "note": "legacy draft from move_comalgo.0.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave3/c1: base[i].f -> (base + i)->f form lowers score | wave091/E second pass: four attempts. Baseline383; no-rerun-loop-opt477, explicit snapshot countdown counters415, indexed first-loop group over frozen base424. No source retained; mixed original loop reversals and counter/GIV lifetimes remain."
+  "score": 362,
+  "note": "legacy draft from move_comalgo.0.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave3/c1: base[i].f -> (base + i)->f form lowers score | wave091/E second pass: four attempts. Baseline383; no-rerun-loop-opt477, explicit snapshot countdown counters415, indexed first-loop group over frozen base424. No source retained; mixed original loop reversals and counter/GIV lifetimes remain.",
+  "stage139": "Recover the original route counter, resume index and side bytes at algo_buff +0, +2 and +12, the 32-byte group definition and the native 80-byte group and 5344-byte roster layouts. The enemy snapshot has eight byte fields followed by the unchanged aggregate copy of two position floats. Eight pinned builds improve 383 to 362 with 1452 compiled bytes and no owned data. Loop and register differences remain."
 }
