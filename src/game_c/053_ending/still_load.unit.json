@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 44,
- "note": "wave5/g5: loop index forms (i from 0, temp n, int i) 44-86. | wave5/g5b: still_read without local / size local 44, pointer form 135."
+ "score": 24,
+ "note": "Use the three 24-byte kingdom file records documented by the original table and keep the loaded still image before assigning its slot. Intermediate sector address allocation remains."
 }
