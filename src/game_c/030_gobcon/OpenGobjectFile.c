@@ -22,13 +22,21 @@ typedef struct {
     float max[3];               /* 0x54 */
 } GobjRecord;                   /* 0x60 */
 
+typedef struct GobjFileData {
+    unsigned int unknown_00;
+    unsigned int heap_size;
+    unsigned int unknown_08;
+    int record_count;
+    GobjRecord records[0];
+} GobjFileData;
+
 typedef struct {
     struct Gobject *prev, *next;
     int pobj;                   /* 0x08 */
     unsigned short id;          /* 0x0c */
     short no;                   /* 0x0e */
     unsigned char b0f, b10, b16, b17;   /* 0x10 */
-    unsigned char pad14[4];
+    unsigned char cell_x, cell_z, part_x, part_z; /* 0x14 */
     unsigned char type, sub, b15, b11;  /* 0x18 */
     unsigned int attr;          /* 0x1c */
     GVector pos;                /* 0x20 */
@@ -61,7 +69,7 @@ typedef struct {
 
 typedef struct { int sector, sectors, pad[2]; } GobjFile;
 
-extern GobjFile gobjFile[];
+extern GobjFile gobjFile[8];
 extern unsigned char *pGobjHeap, *pGobjHeapHead;
 extern int fragBoxNum, fragPotNum, fragRockNum;
 extern void *pFragBoxHead, *pFragPotHead, *pFragRockHead;
@@ -71,7 +79,7 @@ extern void free(void *);
 extern GobjBody *NewGobject(unsigned short);
 extern PobjBody *NewPobject(unsigned short);
 extern SobjBody *NewSobject(void);
-extern int SetBoundingBox(GobjBody *, GVector *, GVector *);
+extern void SetBoundingBox(GobjBody *, const GVector *, const GVector *);
 extern void SetPobjAddr(void);
 extern void *SetfragmentData(unsigned int, unsigned char);
 extern unsigned int fptoui(float);
@@ -83,13 +91,14 @@ void OpenGobjectFile(int stage)
 {
     GMatrix m;
     GVector v[4];
-    unsigned char *data;
+    GobjFileData *data;
     GobjRecord *rec;
     float *point;
     GobjBody *g;
     PobjBody *pb;
     SobjBody *sb;
-    int size, count, i;
+    unsigned int size;
+    int count, i;
     int pno, sno, box, pot, rock;
     short no, snum, sid, pnum, id;
     int pobj;
@@ -105,15 +114,15 @@ void OpenGobjectFile(int stage)
     pot = 0;
     data = sec_read(gobjFile[stage].sector, 1);
     rock = 0;
-    size = ((int *)data)[1];
+    size = data->heap_size;
     free(data);
     pGobjHeapHead = malloc(size);
     if (pGobjHeapHead == 0)
         return;
     pGobjHeap = pGobjHeapHead;
     data = sec_read(gobjFile[stage].sector, gobjFile[stage].sectors);
-    count = ((int *)data)[3];
-    rec = (GobjRecord *)(data + 16);
+    count = data->record_count;
+    rec = data->records;
     for (i = 0; i < count; i++) {
         point = rec->pos;
         pobj = rec->pobj;
