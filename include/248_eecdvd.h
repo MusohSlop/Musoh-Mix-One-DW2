@@ -59,10 +59,10 @@ extern sceCdRMode dum_mode;
 typedef struct {               /* _rd_data: sceCdRead / sceCdReadIOPm RPC argument (24 bytes) */
     unsigned int lbn;          /* 0x00 */
     unsigned int sectors;      /* 0x04 */
-    void *buf;                 /* 0x08 */
+    unsigned int buf;          /* 0x08: RPC address word */
     sceCdRMode mode;           /* 0x0c */
-    void *intr;                /* 0x10: &_rd_intr_data */
-    int *pos;                  /* 0x14: _Read_cur_pos */
+    unsigned int intr;         /* 0x10: RPC address of _rd_intr_data */
+    unsigned int pos;          /* 0x14: RPC address of _Read_cur_pos */
 } CdReadData;
 extern CdReadData _rd_data;
 extern unsigned char _rd_intr_data[144];
