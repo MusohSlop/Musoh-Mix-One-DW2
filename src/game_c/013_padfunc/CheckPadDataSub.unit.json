@@ -18,5 +18,11 @@
  "state": "nonmatching",
  "score": 59,
  "blocker": "register allocation: old-input pointer copied out of a1 at entry; shifts all cross-block pad-state registers and adds loop alignment NOP",
- "note": "wave091/D: eight iterations; OR-of-AND reset condition, declaration/load order, typed SetAnalogData prototype, inline pressure helper and no-gcse/no-expensive profiles do not beat59. Retained baseline."
+ "note": "wave091/D: eight iterations; OR-of-AND reset condition, declaration/load order, typed SetAnalogData prototype, inline pressure helper and no-gcse/no-expensive profiles do not beat59. Retained baseline.",
+ "native_repeat_and_projection": "The repeat subrecord follows the libpad work area and has 16 digital first-delay and 16 digital interval bytes followed by two 8-byte analog banks, confirmed by exact SetPadRepeatVCount and the original digital-counter offsets 256 and 272 here. The original detects a new Start or Select edge with the other button held. Exact GetAnalogValue and SetAnalogData establish that the low four analog state bits represent left-stick directions. This decoder maps them into digital direction bits 4 through 7. Pinned MISMATCH score 59, 464/452 bytes, seven resolved relocations, no owned data. Raw function bytes and comparison rows equal baseline.",
+ "attempts_2026_11_17": [
+  "native repeat subrecord and input masks 59, identical function bytes",
+  "explicit repeat byte cursors 65, explicit increment samples 63, repeat subrecord local 59",
+  "explicit reset branch 76, alternate latch branches 84, active-low sample helper 59"
+ ]
 }
