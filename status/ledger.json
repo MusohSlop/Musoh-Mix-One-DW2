@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T20:01:42+00:00",
+ "generated_utc": "2026-11-17T20:04:46+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1119,7 +1119,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/init_texture_buffer.c",
-   "score": 273
+   "score": 248
   },
   {
    "address": "0x20b2b0",
@@ -10235,7 +10235,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/046_situmes/scenario_gojougen_shoku.c",
-   "score": 527
+   "score": 27
   },
   {
    "address": "0x275200",
@@ -16104,7 +16104,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/set_complement_rot.c",
-   "score": 135
+   "score": 119
   },
   {
    "address": "0x2b9cd8",
