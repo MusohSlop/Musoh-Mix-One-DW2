@@ -10,8 +10,8 @@ typedef struct CameraFieldObject {
     int flags, reserved[2];
 } CameraFieldObject;
 
-int CollisionDetectFobjCamera(float *position_out, float *normal_out,
-                              const float *start, const float *end)
+int CollisionDetectFobjCamera(CVec4 position_out, CVec4 normal_out,
+                              const CVec4 start, const CVec4 end)
 {
  CVec4 delta,step,position;
  int i,lastx,lastz;
