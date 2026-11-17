@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 165
+ "score": 10,
+ "note": "direct indexed output writes and increment before cap check restore nearly all setup and loop allocation; tail scheduling remains after 8 search iterations"
 }
