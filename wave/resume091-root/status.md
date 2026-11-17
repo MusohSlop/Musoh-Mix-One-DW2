@@ -52,3 +52,5 @@ tried:2e0f78 stage static initializer targeted color-layout phase: baseline45, u
 tried:2f6df0 SetMotion targeted RTL phase retains31. Baseline plus no-GCSE31, no-CSE-follow-jumps31, guarded do38, index-inside-guard34. Guarded form restores body model reload but loses loop padding and rotates saved index/stride; no source or flag change retained. Five checks; original source/header untouched.
 
 tried:223428 minimap memory-contract phase: baseline22; scratch precise16-byte copy memory operands plus CPU-register sincos contract applied consistently across unit287, frame448->464. Rejected; shared primitives and original22 source unchanged. Two checks only; no selective contract changes or artificial uses.
+
+tried:28e6d8 InpYNPutAnimeShinpuku native per-property descriptor accessor phase: baseline211, separate getters280, getters with prior native sprite setter234. Original repeated descriptor copies not recovered; no source retained. Three checks; prior C layout/arithmetic trials not repeated alone.
