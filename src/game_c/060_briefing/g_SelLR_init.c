@@ -7,17 +7,18 @@ typedef struct GourPacket {
     u_long64 pad;            /* packet stride is 0x50 */
 } GourPacket;
 
-typedef struct SelPos {
-    short x, y;
-    char pad[14];
-} SelPos;
+typedef struct SelStyle {
+    short x, y, right, bottom;
+    short uv[4];
+    short texture;
+} SelStyle;
 
 extern int selgifcnt;
 
-void g_SelLR_init(u_long64 *tag, GourPacket *gour, SelPos *pos, int count, int z)
+void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int count, int z)
 {
     int i;
-    int x, x0, x2, y0, y1, y3;
+    int x, x0, x2, y0, y1, y3, origin_y;
 
     tag[0] = GR_TAG[0] + count;
     selgifcnt = count >> 1;
@@ -44,8 +45,11 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, SelPos *pos, int count, int z
         gour->vertex[0].xyz.x = x0;
         gour->vertex[0].xyz.z = z;
         gour->vertex[0].xyz.y = (y0 + gScreenY) * 16;
-        y1 = ((pos->y + 16) / gResV_div + gScreenY) * 16;
-        y3 = ((pos->y + 32) / gResV_div + gScreenY) * 16;
+        origin_y = pos->y;
+        y1 = (origin_y + 16) / gResV_div;
+        y1 += gScreenY;
+        y3 = (origin_y + 32) / gResV_div;
+        y3 += gScreenY;
         gour->vertex[2].xyz.x = x2;
         gour->vertex[3].xyz.x = gour->vertex[1].xyz.x = gour->vertex[0].xyz.x;
         gour->vertex[1].xyz.z = z;
@@ -55,9 +59,9 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, SelPos *pos, int count, int z
         gour->vertex[2].rgbaq = GSPRM_RGBAQ(0, 0, 0, 0, 1);
         gour->vertex[1].rgbaq = GSPRM_RGBAQ(0, 0, 0, 0, 1);
         gour->vertex[0].rgbaq = GSPRM_RGBAQ(0, 0, 0, 0, 1);
-        gour->vertex[2].xyz.y = y1;
-        gour->vertex[3].xyz.y = y3;
-        gour->vertex[1].xyz.y = y1;
+        gour->vertex[2].xyz.y = y1 * 16;
+        gour->vertex[3].xyz.y = y3 * 16;
+        gour->vertex[1].xyz.y = y1 * 16;
         pos++;
         gour++;
     }
