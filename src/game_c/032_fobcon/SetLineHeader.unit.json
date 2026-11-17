@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2486a0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 101
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2486a0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 3,
+  "note": "wave091/C: signed byte offset before adding fieldObj, shared inline bump allocation, and per-arm kind stores reduce 101 to 3. Remaining constant -1 uses v1 instead of a0 at the two link tests. Short kind and no-regmove do not alter this; upfront kind initialization changes control flow."
 }
