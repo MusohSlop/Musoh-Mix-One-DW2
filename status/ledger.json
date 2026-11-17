@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T11:26:45+00:00",
+ "generated_utc": "2026-11-17T11:45:33+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -191,7 +191,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/SetGraphicMode.c",
-   "score": 312
+   "score": 234
   },
   {
    "address": "0x201470",
@@ -2893,7 +2893,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/get_target_unit.c",
-   "score": 565
+   "score": 476
   },
   {
    "address": "0x218a10",
@@ -4441,9 +4441,8 @@
    "size": 300,
    "tu": "024_ddinit.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/024_ddinit/init_motion_data2.c",
-   "score": 118
+   "state": "exact",
+   "unit": "main:src/game_c/024_ddinit/init_motion_data2.c"
   },
   {
    "address": "0x22e9a8",
@@ -4514,9 +4513,8 @@
    "size": 296,
    "tu": "024_ddinit.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/024_ddinit/ReadSelectCharaModels.c",
-   "score": 163
+   "state": "exact",
+   "unit": "main:src/game_c/024_ddinit/ReadSelectCharaModels.c"
   },
   {
    "address": "0x22ef18",
@@ -4526,7 +4524,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/024_ddinit/InitSelectCharaModels.c",
-   "score": 100
+   "score": 28
   },
   {
    "address": "0x22f130",
@@ -7234,7 +7232,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/035_particle/set_vu1_part_data.c",
-   "score": 147
+   "score": 144
   },
   {
    "address": "0x24c9b0",
@@ -8091,7 +8089,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/041_arrow/MoveArrow.c",
-   "score": 396
+   "score": 6
   },
   {
    "address": "0x2555b0",
@@ -8099,9 +8097,8 @@
    "size": 592,
    "tu": "041_arrow.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/041_arrow/DrawArrow.c",
-   "score": 224
+   "state": "exact",
+   "unit": "main:src/game_c/041_arrow/DrawArrow.c"
   },
   {
    "address": "0x255800",
@@ -8825,7 +8822,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsMain.c",
-   "score": 878
+   "score": 288
   },
   {
    "address": "0x25c018",
@@ -10996,7 +10993,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionOpEdCommonPut.c",
-   "score": 934
+   "score": 657
   },
   {
    "address": "0x280f58",
@@ -11721,9 +11718,8 @@
    "size": 1532,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/050_memcard/MMcCardChkSub.c",
-   "score": 192
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcCardChkSub.c"
   },
   {
    "address": "0x289f20",
@@ -11733,7 +11729,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/050_memcard/MMcChDirSub.c",
-   "score": 73
+   "score": 31
   },
   {
    "address": "0x28a4e0",
@@ -12679,7 +12675,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/054_charsel/set_stagesel.c",
-   "score": 238
+   "score": 186
   },
   {
    "address": "0x295348",
@@ -12745,7 +12741,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/054_charsel/pad_charsel.c",
-   "score": 384
+   "score": 89
   },
   {
    "address": "0x2969c0",
@@ -12937,7 +12933,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/056_eventini/init_event_motion.c",
-   "score": 64
+   "score": 14
   },
   {
    "address": "0x298770",
@@ -14161,9 +14157,8 @@
    "size": 1264,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/060_briefing/g_set_smallmap_kyoten.c",
-   "score": 428
+   "state": "exact-macro",
+   "unit": "main:src/game_c/060_briefing/g_set_smallmap_kyoten.c"
   },
   {
    "address": "0x2a0de0",
@@ -16160,7 +16155,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/stgclear0_init.c",
-   "score": 508
+   "score": 338
   },
   {
    "address": "0x2ba308",
@@ -17891,7 +17886,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/096_locus/MakeLocusPacket.cpp",
-   "score": 247
+   "score": 4
   },
   {
    "address": "0x2cd2a8",
@@ -18625,7 +18620,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/110_Scene02/Init__8CScene02RC13_SOpeningInfo.cpp",
-   "score": 332
+   "score": 110
   },
   {
    "address": "0x2d4f50",
@@ -18763,7 +18758,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.cpp",
-   "score": 2988
+   "score": 129
   },
   {
    "address": "0x2d7440",
@@ -19124,7 +19119,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.cpp",
-   "score": 354
+   "score": 332
   },
   {
    "address": "0x2dbf20",
@@ -19390,7 +19385,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/131_StageRender/InitStage__2SRi7OP_TIME10OP_WEATHERfb.cpp",
-   "score": 332
+   "score": 282
   },
   {
    "address": "0x2e0770",
@@ -19617,7 +19612,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp",
-   "score": 226
+   "score": 94
   },
   {
    "address": "0x2e23d8",
@@ -21596,9 +21591,8 @@
    "size": 496,
    "tu": "168_SceneManager.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/168_SceneManager/RenderSceneSetup__13CSceneManagerPUi.cpp",
-   "score": 379
+   "state": "exact",
+   "unit": "main:src/game_cpp/168_SceneManager/RenderSceneSetup__13CSceneManagerPUi.cpp"
   },
   {
    "address": "0x2f1ed8",
@@ -21962,7 +21956,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.cpp",
-   "score": 569
+   "score": 219
   },
   {
    "address": "0x2f4060",
