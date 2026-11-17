@@ -1,23 +1,21 @@
-#include "059_evefunc.h"
 #include "ee_macros.h"
+#include "059_evefunc.h"
 
 extern int g_ExecEvScheduler(EvStart *data, int mode);
-extern float get_height2(float *position, float *normal, void **ground, int mode);
 
 int g_EventCheckStack(void)
 {
     EvStart data;
-    const EvStack *top;
+    EvStack *top;
     sceVu0FVECTOR normal;
-    void *ground;
+    int ground;
     int count = _sMotEveData.stack_count;
     int kind, stage, mode;
     float angle;
 
     if ((_sMotEveData.stack_count = count - 1) == 0)
         return 0;
-    top = (const EvStack *)((const unsigned char *)&_sMotEveData.stack
-                           + (count - 2) * (int)sizeof(EvStack));
+    top = (EvStack *)((char *)_sMotEveData.stack + (count - 2) * 32);
     data.kind = kind = top->kind;
     data.stage = stage = top->stage;
     data.mode = mode = top->mode;

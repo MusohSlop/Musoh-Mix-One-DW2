@@ -17,6 +17,5 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 8,
- "blocker": "Eight stack-offset immediates remain: original reserves 48 bytes before normal/ground, current EvStart is 32 bytes. No extra live field or object has been established; historical padded Event candidate is not permitted.",
- "native_stack_record": "Compute the signed old-count-minus-two byte offset across the whole stack array using its 32-byte entry type, as at +0x2c through +0x34. Pass a collision-object pointer slot to get_height2. The original get_height2 stores the GetHeightCobj result through argument 3 at 0x225e64. The direct checker stays at score 8, 172 bytes and four resolved relocations, byte-identical to the previous build."
+ "blocker": "Eight stack-offset immediates remain: original reserves 48 bytes before normal/ground, current EvStart is 32 bytes. No extra live field or object has been established; historical padded Event candidate is not permitted."
 }
