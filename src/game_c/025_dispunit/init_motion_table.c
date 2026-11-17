@@ -37,7 +37,10 @@ extern DispUnit gInitMotTblData;
 extern Motion gHorseMotion, gEventMotion, gMotionData[];
 extern int gMotionTable[];
 extern U gGameMode;
-extern unsigned char maindata[];
+extern struct MotionScenarioState {
+    unsigned char prefix[0x3e91];
+    unsigned char scenario;
+} maindata;
 extern int rand(void);
 extern void GsInitCoordinate2(void *, void *);
 extern float get_height2(float *, void *, void *, int);
@@ -46,7 +49,7 @@ extern void set_motion(float, int, DispUnit *);
 void init_motion_table(DispUnit *unit, int type)
 {
     Motion *motion;
-    unsigned char *scenario;
+    const unsigned char *scenario;
     char work[16];
 
     gInitMotTblData.coord[1] = unit->coord[1];
@@ -58,7 +61,7 @@ void init_motion_table(DispUnit *unit, int type)
     *unit = gInitMotTblData;
     GsInitCoordinate2(0, unit->coord);
     unit->work0 = unit->buf0;
-    scenario = &maindata[0x3e91];
+    scenario = &maindata.scenario;
     unit->work1 = unit->buf1;
     unit->coord1[0] = unit->coord[0];
     unit->coord1[1] = unit->coord[1];
