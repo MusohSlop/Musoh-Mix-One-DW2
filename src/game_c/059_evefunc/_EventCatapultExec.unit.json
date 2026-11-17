@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 65,
- "blocker": "Arithmetic floating-register allocation, branch scheduling and bucket wrap result registers remain.",
- "note": "Wave091 C: eight attempts. Restore v.w=1 for arm, bucket and attached-stone positions; retain c->base before animation; native division and common arm calculation tail; nested bucket wrap. Separate arm/radians helpers and old division macro do not improve; FlagSwing no-GCSE profile regresses. Best native divnop retained."
+ "score": 38,
+ "blocker": "Original scratch matrix and zero rotation vector use the other stack offsets. Arm and bucket floating-register allocation and initial constant scheduling remain.",
+ "note": "Wave091 C: eight attempts. Restore v.w=1 for arm, bucket and attached-stone positions; retain c->base before animation; native division and common arm calculation tail; nested bucket wrap. Separate arm/radians helpers and old division macro do not improve; FlagSwing no-GCSE profile regresses. Best native divnop retained. Keep the attached-stone rotation vector in its inline matrix helper to restore the 288-byte frame and 1196-byte extent. Owned 20 B literals MATCH."
 }

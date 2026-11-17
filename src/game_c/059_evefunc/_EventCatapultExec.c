@@ -1,10 +1,21 @@
 #include "ee_macros.h"
 #include "059_evefunc.h"
 
+static __inline__ void make_attached_stone_matrix(Gobj *stone, Gobj *bucket, float *translation)
+{
+    sceVu0FVECTOR zero;
+
+    zero[0] = 0.0f;
+    zero[1] = 0.0f;
+    zero[2] = 0.0f;
+    zero[3] = 0.0f;
+    ee_vu0_rotzyx_trans(stone->matrix, zero, translation);
+    sceVu0MulMatrix(stone->matrix, bucket->matrix, stone->matrix);
+}
+
 void _EventCatapultExec(void)
 {
     sceVu0FVECTOR v;
-    sceVu0FVECTOR zero;
     sceVu0FMATRIX m;
     struct Catapult *c;
     Gobj *arm, *bucket, *stone, *base;
@@ -88,12 +99,7 @@ arm_angle_done:
             v[1] = 100.0f;
             v[2] = 0.0f;
             v[3] = 1.0f;
-            zero[0] = 0.0f;
-            zero[1] = 0.0f;
-            zero[2] = 0.0f;
-            zero[3] = 0.0f;
-            ee_vu0_rotzyx_trans(stone->matrix, zero, v);
-            sceVu0MulMatrix(stone->matrix, bucket->matrix, stone->matrix);
+            make_attached_stone_matrix(stone, bucket, v);
         } else {
             v[0] = 1.0f;
             v[1] = 0.0f;
