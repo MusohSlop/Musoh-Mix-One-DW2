@@ -1,22 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/059_evefunc/_EventLightReflect.bindings.json",
- "functions": [
-  "0x29c228"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 10,
- "blocker": "regalloc/sched: 0.9 clamp constant loaded into f2 ahead of the cross-jumped add (ours reuses f1 after it)",
- "note": "wave5/g2b: 21->10 by splitting x = a + b per branch into x/y operands so the add cross-jumps (f0+f1 in both arms)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/059_evefunc/_EventLightReflect.bindings.json",
+  "functions": [
+    "0x29c228"
+  ],
+  "tier": "exact-macro",
+  "state": "exact",
+  "score": 0,
+  "note": "wave091/C: per-arm addition, vector store and clamp are tail-merged after scheduling, retaining the clamp constant in f2; native division on divnop restores the light-base load to the branch delay slot."
 }

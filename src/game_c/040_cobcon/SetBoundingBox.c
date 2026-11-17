@@ -1,4 +1,3 @@
-#include "ee_macros.h"
 #include "040_cobcon.h"
 
 #define FIELD_SIZE 5000.0f
@@ -16,7 +15,7 @@ int SetBoundingBox(Object *object, int link)
         vertex = (float *)polygon->vertices;
         for (j = 0; j < polygon->count; j++, vertex += 4) {
             for (k = 0; k < 3; k++) {
-                if (vertex[k] < minimum[k])
+                if (minimum[k] > vertex[k])
                     minimum[k] = vertex[k];
                 else if (maximum[k] < vertex[k])
                     maximum[k] = vertex[k];
@@ -29,10 +28,10 @@ int SetBoundingBox(Object *object, int link)
     }
     if (!link)
         return 1;
-    x0 = (int)ee_div_s(minimum[0], FIELD_SIZE);
-    z0 = (int)ee_div_s(minimum[2], FIELD_SIZE);
-    x1 = (int)ee_div_s(maximum[0], FIELD_SIZE) + 1;
-    z1 = (int)ee_div_s(maximum[2], FIELD_SIZE) + 1;
+    x0 = (int)(minimum[0] / FIELD_SIZE);
+    z0 = (int)(minimum[2] / FIELD_SIZE);
+    x1 = (int)(maximum[0] / FIELD_SIZE) + 1;
+    z1 = (int)(maximum[2] / FIELD_SIZE) + 1;
     for (i = z0; i < z1; i++) {
         for (j = x0; j < x1; j++) {
             if (!SetCobjList(object, j, i))
