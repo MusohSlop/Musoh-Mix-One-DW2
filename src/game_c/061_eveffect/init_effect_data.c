@@ -67,10 +67,9 @@ static __inline__ void start_fire_sheet(int stage)
     }
 }
 
-static __inline__ void start_fire_gobj(int stage, int kind)
+static __inline__ void start_fire_gobj(int kind)
 {
     FireGobj *g;
-    start_fire_sheet(stage);
     for (g = pGobjHead; g; g = g->next) {
         if (g->type == kind)
             entry_fire_gobj(g, 30);
@@ -127,20 +126,24 @@ void init_effect_data(int stage)
         g_SetEffecrFirePillerAll();
         break;
     case 2:
-        start_fire_gobj(stage, 16);
+        start_fire_sheet(stage);
+        start_fire_gobj(16);
         break;
     case 4:
-        start_fire_gobj(stage, 12);
+        start_fire_sheet(stage);
+        start_fire_gobj(12);
         break;
     case 5:
         start_splash_falls(37000.0f, -950.0f, 72975.0f, -1.5707964f);
         break;
     case 6:
-        start_fire_gobj(stage, 4);
+        start_fire_sheet(stage);
+        start_fire_gobj(4);
         break;
     case 7:
         start_splash_falls(11800.0f, -200.0f, 20500.0f, 0.0f);
-        start_fire_gobj(stage, 9);
+        start_fire_sheet(stage);
+        start_fire_gobj(9);
         break;
     }
 }
