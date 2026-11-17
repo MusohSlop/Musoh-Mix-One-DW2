@@ -18,8 +18,8 @@ void _EventCatapultExec(void)
     sceVu0FVECTOR v;
     struct Catapult *c;
     Gobj *arm, *bucket, *stone, *base;
-    int i, n, d;
-    float a, b;
+    int i, n;
+    float numerator, denominator;
 
     for (i = 0, c = _sMotEveData.catapult; i < 7; i++, c++) {
         if (!c->active) {
@@ -31,34 +31,46 @@ void _EventCatapultExec(void)
         bucket = c->bucket;
         stone = c->stone;
         if (n < 31) {
-            a = (float)(n * n) * 2.0f;
-            b = 15.0f;
+            float square;
+            denominator = 15.0f;
+            square = (float)(n * n);
+            numerator = square + square;
             goto arm_angle_ready;
         } else if (n > 32) {
             if (n < 73) {
-                d = 72 - n;
-                a = (float)(d * d) * 3.0f;
-                b = 40.0f;
+                int remaining;
+                float square;
+                denominator = 40.0f;
+                remaining = 72 - n;
+                square = (float)(remaining * remaining);
+                numerator = square * 3.0f;
                 goto arm_angle_ready;
             }
         }
         goto arm_angle_done;
-arm_angle_ready:
-        arm->rotation[2] = (a / b) * 3.1415927410125732f / 180.0f;
+arm_angle_ready: {
+        float degrees = numerator / denominator;
+        arm->rotation[2] = degrees * 3.1415927410125732f / 180.0f;
+    }
 arm_angle_done:
         arm->rotation[2] = eve_normalize_angle(arm->rotation[2]);
         if (n < 21) {
             bucket->rotation[2] = 0.0f;
         } else if (n < 36) {
-            d = n - 20;
-            bucket->rotation[2] = (((float)(d * d) * 2.0f / 3.0f) * 3.1415927410125732f / 180.0f);
+            int elapsed = n - 20;
+            float square = (float)(elapsed * elapsed);
+            float degrees = (square + square) / 3.0f;
+            bucket->rotation[2] = degrees * 3.1415927410125732f / 180.0f;
             if (n == 31) {
                 c->launched = 1;
             }
         } else if (n > 65) {
             if (n < 96) {
-            d = n - 65;
-            bucket->rotation[2] = ((150.0f - ((float)(d * d) / 6.0f)) * 3.1415927410125732f / 180.0f);
+                int elapsed = n - 65;
+                float square = (float)(elapsed * elapsed);
+                float offset = square / 6.0f;
+                float degrees = 150.0f - offset;
+                bucket->rotation[2] = degrees * 3.1415927410125732f / 180.0f;
             }
         }
         {
