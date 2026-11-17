@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "nonmatching",
  "score": 4,
- "note": "Declaring second before first gives the original s3/s4 assignment (the later-declared edge vector gets s4) but swaps their stack slots (original: the first-written edge at sp+64 in s4); also lw count/beq delay-slot order. Array/inner-block/declaration permutations tried. | wave5/g5: vsub order swaps / declaration splits 29-40."
+ "note": "Declaring second before first gives the original s3/s4 assignment (the later-declared edge vector gets s4) but swaps their stack slots (original: the first-written edge at sp+64 in s4); also lw count/beq delay-slot order. Array/inner-block/declaration permutations tried. | wave5/g5: vsub order swaps / declaration splits 29-40.",
+ "wave091_c": "Two fresh C probes: baseline4; typed normal helper receiving first/second vector pointers24. Existing source retained."
 }
