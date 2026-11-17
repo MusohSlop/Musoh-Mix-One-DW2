@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 90,
- "blocker": "control flow of nowait/sema branches and rmode select (90 after the u_int packet words; was 87)"
+ "score": 52,
+ "blocker": "control flow of nowait/sema branches and rmode select (90 after the u_int packet words; was 87)",
+ "wave091": "RPC addresses as unsigned words, typed/raw packet union and zero-callback arm first lower 90 -> 52. Union also closes _request_call; all 17 preexisting exact 370 units remain check.py MATCH. Remaining client setup order, branch likely choices and nowait return layout."
 }

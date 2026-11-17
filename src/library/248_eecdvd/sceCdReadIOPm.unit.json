@@ -15,7 +15,7 @@
   "0x3023b8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "header (root): with CdReadData.buf/intr/pos typed unsigned int (u_int RPC words, alias set of lbn) the lbn store gets 13 dependents in sched2 and beats 'addiu s0' (12); scratch test: sceCdReadIOPm AND sceCdRead both MATCH (casts (unsigned int) on the three assignments optional). sched2 t=2 tie: prio 20 both, decided by dependent count"
+ "state": "exact",
+ "score": 0,
+ "note": "Wave 091: CdReadData.buf/intr/pos are unsigned RPC address words; same alias set as lbn preserves store ordering. check.py MATCH including 12 owned rodata bytes. All 42 units including 248_eecdvd.h rebuilt and MATCH."
 }

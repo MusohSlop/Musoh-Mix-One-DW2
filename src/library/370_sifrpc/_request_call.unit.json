@@ -15,7 +15,7 @@
   "0x327780"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 89,
- "blocker": "scheduling: original keeps strict source order of field copies (alias sets of packet/serve fields) | LF: with --flag=-fno-schedule-insns the original order appears (score 37; 2 with -fno-strict-aliasing; 8 with all-u_int RpcCallPkt), but sched1 is on for the rest of the TU, so the remaining lever is alias sets of RpcCallPkt/serve fields under sched1"
+ "state": "exact",
+ "score": 0,
+ "note": "Wave 091: typed call/raw 64-byte packet union preserves packet aliasing; packet/client locals preserve initial paired loads. check.py MATCH (140 bytes)."
 }

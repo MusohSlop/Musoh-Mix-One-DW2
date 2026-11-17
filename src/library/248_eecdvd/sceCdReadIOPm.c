@@ -8,12 +8,12 @@ int sceCdReadIOPm(unsigned int lbn, unsigned int sectors, void *buf, sceCdRMode 
         return 0;
     _rd_data.lbn = lbn;
     _rd_data.sectors = sectors;
-    _rd_data.buf = buf;
+    _rd_data.buf = (unsigned int)buf;
     _rd_data.mode.trycount = mode->trycount;
     _rd_data.mode.spindlctrl = mode->spindlctrl;
     _rd_data.mode.datapattern = mode->datapattern;
-    _rd_data.intr = _rd_intr_data;
-    _rd_data.pos = _Read_cur_pos;
+    _rd_data.intr = (unsigned int)_rd_intr_data;
+    _rd_data.pos = (unsigned int)_Read_cur_pos;
     sceSifWriteBackDCache(&_rd_data, 24);
     sceCdCbfunc_num = 1;
     c_cb_sem = 1;
