@@ -1,10 +1,16 @@
 #include "042_maindata.h"
-#define GS(off) (*(int *)((char *)&gstatus + (off)))
+typedef struct { char prefix[0x1d60]; int character[28]; int progress[25]; } UnlockStatus;
+static inline int character_unlocked(const UnlockStatus *status, int chara)
+{
+ return status->progress[23] ? 1 : status->character[chara] != 0;
+}
+#define GS(off) (((const UnlockStatus *)&gstatus)->progress[((off)-0x1dd0)/4])
 #define CAN(st, off) if(stage==(st)&&(GS(off)||GS(0x1e30)))ok=1;
 int check_can_use_charactor(int chara,int stage)
 {
+ const UnlockStatus *status = (const UnlockStatus *)&gstatus;
  int ok=0;
- if(GS(0x1e2c)?1:GS(0x1d60+chara*4)!=0){
+ if(character_unlocked(status,chara)){
   if(maindata.stage==4){
    switch(chara){
    case 9:case 12:case 17:case 18:case 27:ok=0;break;

@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 638,
- "blocker": "gstatus fields addressed as base(lo_sum)+offset in original vs folded %lo(sym+off); first test as ?: value"
+ "score": 8,
+ "blocker": "Only first eligibility helper arm order: original beq then constant1 arm, compiler bne then character-flag arm. All code from0x34 onward matches; target/candidate904 B.",
+ "note": "wave091/D eight trials:638baseline,638no-expensive/no-thread,207typed view/local base/inline helper,13global typed view+explicit return,8ternary helper accepted,13if/else local result,13no-thread on explicit return,8inverted ternary. Authoritative MISMATCH first0x14; owned rodata MATCH."
 }
