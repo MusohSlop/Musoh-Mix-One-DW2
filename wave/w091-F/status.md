@@ -58,3 +58,4 @@ OptionOpEdKaoChg: nonmatching 131 -> 36; deferred duplicate-swap context and inl
 army_leader_dead_check_and_mes: nonmatching 155 -> 104; scalar float view of queued positions restores final message addressing and saved-register assignment; inner coordinate-base hoisting and morale-loop scheduling remain.
 player_isolation_check_and_mes: nonmatching 201 -> 186; separate neighborhood offsets improve grid arithmetic. Parked at 8 attempts with merged queue tails and coordinate copies unresolved.
 set_j_bu: nonmatching 185 -> 177; signed group-index products and sibling font-helper signature improve address allocation. Counter spill placement remains after 8 attempts.
+OptionAnimeBackElastic: nonmatching 304 -> 278; separate frame/list access and reuse of the 600-tick phase remainder improve setup. Palette stores and RGBA scheduling remain after 8 attempts.
