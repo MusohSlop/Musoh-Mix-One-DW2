@@ -15,6 +15,10 @@ static inline void InitializeGroup(Group*g,int side,int i,float x,float z){g->fi
    g->targetx=x;g->targetz=z;g->target=255;g->timer2=240;
    g->oldx=g->x=g->targetx;g->oldz=g->z=g->targetz;}
 static inline void MakePoint(float x,float z,u8*point){point[0]=fptosi(x)/5000;point[1]=fptosi(z)/5000;}
+/* Use 32-bit EE addresses to keep the record scan linear across both rows. */
+static inline void *AdvanceRecord(void *record, unsigned int size){
+ return (void *)((unsigned int)record + size);
+}
 void init_comalgo(void){
  int side,i,j;u8 army;Group*g;Def*d;float position[2];u8 point[2];u8 playerPoint[2];
  unit_group=memalign(16,774880);
@@ -27,7 +31,8 @@ void init_comalgo(void){
  g=&group_info[0][0];d=&group_def_data[0][0];
  for(side=0;side<2;side++){
   army=0;
-  for(i=0;i<255;i++,g++,d++){
+  for(i=0;i<255;i++,
+      g=AdvanceRecord(g,sizeof(*g)),d=AdvanceRecord(d,sizeof(*d))){
    g->def=d;
    position[0]=(float)d->x*100.0f;position[1]=(float)d->z*100.0f;
    MakePoint(position[0],position[1],point);
@@ -54,14 +59,14 @@ void init_comalgo(void){
  for(k=0;k<200;k++){a->modes[k]=0;a->members[k]=0;}
  a->initial=360000;a->unknown=0;}
  g=&group_info[0][0];
- for(side=0;side<2;side++)for(i=254;i>=0;i--,g++){
+ for(side=0;side<2;side++)for(i=254;i>=0;i--,g=AdvanceRecord(g,sizeof(*g))){
   Group*leader=&group_info[side][g->def->leader];
   g->army=leader->def->leader==g->def->leader?leader->army:get_army_id(side,leader->def->leader);
   maindata.army[side][g->army].hp+=g->current;
   maindata.army[side][g->army].count++;
  }
  set_map_info();change_map_info_status();g=&group_info[0][0];
- for(side=0;side<2;side++)for(i=0;i<255;i++,g++){
+ for(side=0;side<2;side++)for(i=0;i<255;i++,g=AdvanceRecord(g,sizeof(*g))){
   if(!g->inactive){g->near[1]=0;g->near[0]=0;get_nearest_ud_point(g->dest,g->near,side,g->flags);}
   if(side==0&&i==maindata.playerIndex){g->slot=144;set_to_unit_group(g,&unit_group[144],1);}
   else if(!g->inactive&&check_player_around(g)){
@@ -69,11 +74,13 @@ void init_comalgo(void){
   }
  }
  calc_mutual_dist(1);g=&group_info[0][0];
- for(side=1;side>=0;side--)for(i=254;i>=0;i--,g++){
+ for(side=1;side>=0;side--)for(i=254;i>=0;i--,g=AdvanceRecord(g,sizeof(*g))){
   if(!g->inactive){int t=g->def->type;if(!((t==2||t==5||t==7||t==4||t==8)&&g->wait&&g->move!=4))get_next_field(g);}
  }
  g=&group_info[0][0];for(side=0;side<2;side++){
-  int n=maindata.unitCounts[side];for(i=254;i>=0;i--,g++)if(!g->inactive)n+=g->units;init_maindata_unit_cnt(side,n);
+  int n=maindata.unitCounts[side];
+  for(i=254;i>=0;i--,g=AdvanceRecord(g,sizeof(*g)))if(!g->inactive)n+=g->units;
+  init_maindata_unit_cnt(side,n);
  }
  scenario_open_door_init();g=&group_info[0][maindata.playerIndex];g->def->state=254;calc_total_morale();g=&group_info[0][maindata.playerIndex];if(g->def->behavior==2)scenario_apear_army(0,g->army,2);
 }
