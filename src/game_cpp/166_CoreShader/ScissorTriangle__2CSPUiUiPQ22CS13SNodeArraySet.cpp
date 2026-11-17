@@ -21,12 +21,12 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         axis = plane->direction & 0xf;
         for (j = 0; j < active->count; j = next) {
             SNode tmp;
+            int nextIndex = (j + 1) % active->count;
             SNode *a = &active->nodes[j];
-            SNode *b;
+            SNode *b = &active->nodes[nextIndex];
             int flag;
 
             next = j + 1;
-            b = &active->nodes[next % active->count];
             flag = mask & ClipCheck(a, b);
 
             if (flag == 0) {

@@ -21,8 +21,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 199,
- "blocker": "1228/1236bytes. Shared sequential plane/output counter improves224to199; second-array spill and saved-register/pointer allocation remain. Previously capped swap/index-snapshot/profile forms not repeated.",
+ "score": 175,
+ "blocker": "1236/1236 bytes. Clip array swap, saved-register roles and packet-cursor scheduling still differ.",
  "wave091": "Six bounded builds: baseline224, native divnop238, inline Swap253, explicit second-array pointer227, index snapshot/conditional output270, native default divnop335. No source/profile retained. Second-array pointer recreates original sp+0x54 spill but saved-register and loop allocation still differ; avoid repeating these forms.",
  "rtl_phase_resume": {
   "checks": 3,
@@ -33,5 +33,6 @@
   ],
   "retained": "Reuse outer plane counter for subsequent output-vertex loop.",
   "rejected": "Reuse inner clipping counter for output233; not retained."
- }
+ },
+ "clip_edge_successor": "Resolve the wrapping edge endpoint before selecting the two native node records. The original divide, current-node indexing and next counter copy now align. Score 199 to 175, whole MISMATCH with 18 resolved relocations and no owned data."
 }
