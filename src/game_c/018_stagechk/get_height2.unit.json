@@ -16,6 +16,6 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 92,
-  "note": "wave091-C: restore complete vector arrays, snapshot world/tile/cell coordinates across SDK calls, reuse world offsets and float intermediates, and flatten collision early return. Fixes draft triangle arithmetic; frame 272 bytes recovered. Grounded contiguous .lit4 12 bytes at 0x3ba0bc. Remaining FP/general registers and vertex-store ordering; eight attempts capped. | B resume: Native terrain-base pointer snapshot then byte advance restores the original saved-register load. Correct void SDK prototypes confirmed against exact libvu0 implementations; prototype correction alone neutral. Remaining FP allocation and vector-store scheduling. Fresh bounded phase: baseline, void prototypes96, pointer snapshot92."
+  "score": 72,
+  "note": "Wave091 recovered the 272-byte frame, triangle arithmetic, SDK prototypes and terrain base load. Direct float normal output recovers the order of the original bounds-check instructions. The collision object pointer and 24-byte terrain cell views are independently code-neutral, including the 161-cell next-row step. Fresh whole MISMATCH at 792/792 B, 14 grounded relocations and all 12 owned literal bytes matching. Remaining FP registers and triangle vector-store order."
 }
