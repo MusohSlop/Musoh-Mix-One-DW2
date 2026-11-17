@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x22fc00"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 105,
- "blocker": "scheduling/branch layout: type remap ternary, tail store order"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x22fc00"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 11,
+  "blocker": "Only eleven a1/a2 key/table-pointer allocation differences remain; all scheduling and code size match.",
+  "notes": "2026-11-17: eight trials. Corrected copy/store ordering, set key=21 then override when type!=20, preload moves/attacks locals, chain variant-to-motionIndex assignment, simplify direct vector copies and move frame/scale after them. Scores105\u2192155\u219297\u219287\u219273\u219230\u219213. Final loop-local index/separate height2 store21, rejected. Fresh check MISMATCH744/744 B, firstdiff0x12d. Targeted typed-stream/RTL phase:13->11 via grounded MotionEntry/Animation pointer types and chained heights before frame/scale. Six exploratory builds including baseline:13,13,11,34,11,20. Early explicit cursor fixes key/table rank but hoists address before remap34; inline lookup helper canonicalizes11; cursor initialized at loop entry20. Key8refs/31life narrowly loses to table7/18. No further natural priority lever; parked with two trials unused. Whole retained MISMATCH744/744; no owned data."
 }

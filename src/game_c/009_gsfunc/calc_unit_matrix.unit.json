@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-expensive-optimizations"
  ],
  "check": [
   "--relocate"
@@ -16,6 +17,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 577,
- "blocker": "f20-f22 constant hoisting (orig hoists 2PI/0.5/20.0 into f22/f21/f20, frame 240), velocity clamp layout, loop-4 coords temps, pt pointer hoisted into s6; ee_vu0_apply_matrix_trans bytes match"
+ "score": 466,
+ "blocker": "Checked nonmatching partial; see note for fresh bounded phase and remaining allocation/scheduling.",
+ "note": "Native MAX(MIN(distance,12),4) reproduces original repeated 12 comparison and both clamp control-flow regions; macro-local distance recovers additional FP allocation. Three fresh checks inclbaseline506, nestedminmax472, scoped-stepdistance466 retained;3344B versus3340B. Owned48B lit4 MATCH. Other FP constants, matrix pointer scheduling and earlier branches remain."
 }
