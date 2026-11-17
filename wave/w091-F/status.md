@@ -44,3 +44,4 @@ KPutsLoop: nonmatching 461 -> 202; shared kc layouts correct seat/entry/animatio
 KPutsLoopPlConvert: nonmatching 206 -> 141; cached loop id and reuse of accumulated width/remaining travel restore setup and final-loop lifetimes; original first-loop pointer/cursor copies remain unexplained.
 Parked MMcOpenSub (93) after 8 search iterations; phase-expression, helper, and profile hypotheses did not improve it.
 MMcMkDirSub: nonmatching 145 -> 36; distinct plain-result conditions and renewed card pointer scopes match complete control flow; only saved-register allocation remains.
+set_leader_name: bound its 24-byte switch table at original .rodata+0xc920; owned data MATCH and code MISMATCH (106 -> 92). Eight bounded trials found no source gain.
