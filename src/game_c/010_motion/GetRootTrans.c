@@ -1,9 +1,15 @@
 #include "010_motion.h"
 
-void GetRootTrans(float time, int *motion, float trans[3])
+typedef struct RootMotionStream {
+    int channel_count;
+    unsigned int frames;
+    unsigned int channel_words[0];
+} RootMotionStream;
+
+void GetRootTrans(float time, const RootMotionStream *motion, float trans[3])
 {
-    int count = motion[0];
-    unsigned int *channel = (unsigned int *)(motion + 2);
+    int count = motion->channel_count;
+    const unsigned int *channel = motion->channel_words;
     int mask = 0, i;
 
     for (i = 0; i < count; i++) {
@@ -15,14 +21,14 @@ void GetRootTrans(float time, int *motion, float trans[3])
         if (!(head & 0xff) && type >= 3 && type < 6) {
             float value;
             if (stride == 1) {
-                value = *(float *)channel;
+                value = *(const float *)channel;
             } else {
-                float *key = (float *)channel;
+                const float *key = (const float *)channel;
                 float prev = 0.0f, u, u2;
                 int j = 0;
 
                 if (key[0] <= time) {
-                    float *k = key;
+                    const float *k = key;
 
                     do {
                         prev = *k;
