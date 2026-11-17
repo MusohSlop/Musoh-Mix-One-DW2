@@ -42,3 +42,5 @@ SMES_ReadMessData: nonmatching 232 -> 126; cached character, direct texture-resu
 SMES_StartMess: nonmatching 477 -> 239; vector-based CLAMP, indexed font packet selection, and grouped initializations recover UV operations and initialization order; allocation remains.
 KPutsLoop: nonmatching 461 -> 202; shared kc layouts correct seat/entry/animation strides and remove an unresolved alias; cached previous id and conditional animation lookup recover loads. Scan retains the original 257 entries, including its sentinel.
 KPutsLoopPlConvert: nonmatching 206 -> 141; cached loop id and reuse of accumulated width/remaining travel restore setup and final-loop lifetimes; original first-loop pointer/cursor copies remain unexplained.
+Parked MMcOpenSub (93) after 8 search iterations; phase-expression, helper, and profile hypotheses did not improve it.
+MMcMkDirSub: nonmatching 145 -> 36; distinct plain-result conditions and renewed card pointer scopes match complete control flow; only saved-register allocation remains.

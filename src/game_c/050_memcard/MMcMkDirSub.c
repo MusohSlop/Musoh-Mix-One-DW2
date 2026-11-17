@@ -8,10 +8,12 @@ int MMcMkDirSub(int step)
     case 0:
         switch (CardResult(card)) {
         case -2:
+            card = &Mc2Data;
             card->message2 = 4;
             MusouMCardKPuts();
             return CardResult(card);
         case -3:
+            card = &Mc2Data;
             card->message2 = 7;
             MusouMCardKPuts();
             return CardResult(card);
@@ -19,17 +21,18 @@ int MMcMkDirSub(int step)
             Mc2Data.state = 24;
             return 0;
         default:
-            if (CardResult(card) >= 0) {
+            if (PlainResult() >= 0) {
+                card = &Mc2Data;
                 Mc2Data.state = 24;
                 return CardResult(card);
             } else {
-                if (CardResult(card) < -10) {
-                    card->message2 = 1;
+                if (PlainResult() < -10) {
+                    Mc2Data.message2 = 1;
                 } else {
-                    card->message2 = 9;
+                    Mc2Data.message2 = 9;
                 }
                 MusouMCardKPuts();
-                return CardResult(card);
+                return PlainResult();
             }
             break;
         }
