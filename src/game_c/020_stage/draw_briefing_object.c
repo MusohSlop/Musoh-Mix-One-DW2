@@ -7,6 +7,12 @@ typedef struct BriefingRef {
     float light_value;
 } __attribute__((aligned(16))) BriefingRef;
 
+typedef struct BriefingEnvironment {
+    StageQword head, unpack;
+    StageMatrix world, light, clip, color;
+    StageQword tail;
+} BriefingEnvironment;
+
 extern StageFreeObjects *Briefing_objp;
 extern void sceVu0CopyMatrix(StageMatrix dst, StageMatrix src);
 
@@ -14,7 +20,7 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
 {
     void *packet = &gVif1Packet[*(int *)0x70003ffc];
     StageRefList *list = Briefing_objp->list[index];
-    float *env = sceVif1PkReserve(packet, 76);
+    BriefingEnvironment *env = sceVif1PkReserve(packet, 76);
     StageRefEntry *entry;
     int i, j, n, count;
     BriefingRef *ref;
@@ -22,7 +28,7 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
     float base = 0.0f;
 
     init_env_packet(env, world, 0, 0);
-    ((unsigned int *)env)[72] = 0x14000380;
+    env->tail.w[0] = 0x14000380;
     n = list->count;
     entry = list->entry;
     for (i = 0; i < n; i++, entry++) {
@@ -40,8 +46,8 @@ void draw_briefing_object(StageMatrix world, int index, StageMatrix light, Stage
             ref = ref + size + 1;
         }
     }
-    env[36] = base;
-    sceVu0CopyMatrix((float (*)[4])(env + 24), light);
-    sceVu0CopyMatrix((float (*)[4])(env + 56), color);
-    env[36] = alpha;
+    env->light[3][0] = base;
+    sceVu0CopyMatrix(env->light, light);
+    sceVu0CopyMatrix(env->color, color);
+    env->light[3][0] = alpha;
 }

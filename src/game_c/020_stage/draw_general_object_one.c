@@ -8,6 +8,12 @@ typedef union StagePkQuad {
     float f[4];
 } StagePkQuad;
 
+typedef struct StagePacketRef {
+    int qwc;
+    unsigned int reserved[2];
+    float light_value;
+} StagePacketRef;
+
 typedef struct StageShadowBox {
     StageModel *model;
     unsigned char rest[0x37c];
@@ -69,7 +75,8 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
     StageRefList *list = Stg_free_objp->list[model->object];
     StagePkQuad *test = 0;
     StageRefEntry *entry;
-    unsigned int *ref, size, alpha_test;
+    StagePacketRef *ref;
+    unsigned int alpha_test;
     int i, j, n, count;
     float *env;
     float base;
@@ -90,15 +97,15 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
             continue;
         count = entry->flags & 0xff;
         {
-            unsigned int *data = entry->refs;
+            StagePacketRef *data = (StagePacketRef *)entry->refs;
 
-            base = ((float *)data)[3];
+            base = data->light_value;
             ref = data;
         }
         for (j = 0; j < count; j++) {
-            size = ref[0];
-            sceVif1PkRef(packet, ref + 4, size, 0, 0, 0);
-            ref = ref + size * 4 + 4;
+            int size = ref->qwc;
+            sceVif1PkRef(packet, ref + 1, size, 0, 0, 0);
+            ref = ref + size + 1;
         }
     }
     env[36] = base;
