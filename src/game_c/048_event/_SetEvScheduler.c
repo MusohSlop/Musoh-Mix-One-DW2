@@ -44,15 +44,15 @@ extern void sceVu0TransMatrix(VuMatrix,VuMatrix,VuVector);
 extern void dismount_horse(void *), init_motion_table(void *,int), change_motion_type(void *,int);
 extern void set_motion(float,int,void *), set_next_motion(int,void *,float);
 extern int RideHorse(void *,void *);
-extern void GetOriginalWeaponID(int,int *,int *), g_EventRunArc(void *), g_EventRotateUnit(unsigned short,float), g_EventArrowAim(unsigned short,float,float);
+extern void GetOriginalWeaponID(int,int *,int *), g_EventRunArc(void *), g_EventRotateUnit(unsigned int,float), g_EventArrowAim(unsigned short,float,float);
 extern void g_SetEventSpecial(void *,void *,float), g_SetEventSuper(int,int,int,int,int,int,int);
 extern void g_EventSaveFadeType(int), g_EventSetFadeFlag(int), g_EventSetEndFlag(int), g_EventSetCancelFlag(int), g_EventSetFinishFlag(int);
 extern void msVoiceOn(int,int,int,unsigned char,unsigned char), msSeOnIdEvent(int,int,unsigned char,unsigned char,unsigned char,unsigned char), g_EventSoundSeData(void *);
 extern void g_EventSoundStopID(void *), msSeOff(int), g_EventSoundFadeSet(void *), msSetBgmFading(int,int), kSndWrapBGMstop(void);
-extern void set_sight_stage_range(float,float), g_EventShootArrowTarget(int,int,int,int,int,int), g_EventShowShip(int,int,int), g_EventMoveShip(int,float), g_EventShootCatapult(void *), SetMobjEventFlag(unsigned char), g_EventShowObject(int,int,int);
+extern void set_sight_stage_range(float,float), g_EventShootArrowTarget(int,int,int,int,int,int), g_EventShowShip(int,int,int), g_EventMoveShip(int,float), g_EventShootCatapult(void *), SetMobjEventFlag(int), g_EventShowObject(int,int,int);
 extern int fptosi(float);
 extern void *g_EventSetIf(void *), *g_EventSetElse(void *);
-extern void g_EventSetEndIf(void *), SetVibration(int,int,int), event_flag_on(int), event_flag_off(void), g_EventFlagSwing(void *), g_EventSetMakeMouth(unsigned char,int,int,int), set_face_anim(unsigned char,int,unsigned char), SetMobjEventMobj(void *,float *);
+extern void g_EventSetEndIf(void *), SetVibration(int,int,int), event_flag_on(int), event_flag_off(void), g_EventFlagSwing(void *), g_EventSetMakeMouth(unsigned char,int,int,int), set_face_anim(unsigned char,unsigned char,unsigned char), SetMobjEventMobj(void *,float *);
 extern void g_SetEventName(int,int), g_SetEventNameDynamic(int,int,int), g_ClearEventName(int), g_EventChangeLight(float,float);
 extern void playback_camera(void *,View *,float), SetCameraPos(float *), SetCameraInt(float *), SetCameraVsAng(float), SetCameraZAng(float), g_EventExecuteData(void);
 
@@ -677,7 +677,7 @@ block_112:
                             g_EventShootCatapult(command);
                             break;
                         case 0x1B:
-                            SetMobjEventFlag((u8) FIELD(command, u16 *, 2));
+                            SetMobjEventFlag(FIELD(command, u8 *, 2));
                             break;
                         case 0x1D:
                             manager->camera_running = 1;
@@ -715,9 +715,9 @@ block_112:
                             g_EventSetMakeMouth((u8) FIELD(command, u16 *, 2), (s16) FIELD(command, s32 *, 4), -1, FIELD(command, s16 *, 6));
                             break;
                         case 0x2A:
-                            set_face_anim((u8) FIELD(command, u16 *, 2), 0, (u8) FIELD(command, s32 *, 4));
-                            set_face_anim((u8) FIELD(command, u16 *, 2), 3, (u8) FIELD(command, s16 *, 6));
-                            set_face_anim((u8) FIELD(command, u16 *, 2), 2, (u8) FIELD(command, s16 *, 8));
+                            set_face_anim(FIELD(command, u8 *, 2), 0, FIELD(command, u8 *, 4));
+                            set_face_anim(FIELD(command, u8 *, 2), 3, FIELD(command, u8 *, 6));
+                            set_face_anim(FIELD(command, u8 *, 2), 2, FIELD(command, u8 *, 8));
                             break;
                         case 0x2C:
                             basepos[0] = FIELD(EvBaseMATRIX, f32 *, 0x30);
