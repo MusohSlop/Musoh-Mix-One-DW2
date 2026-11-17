@@ -1,24 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2e5188"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 13,
- "blocker": "regalloc: &tmp (loop-hoisted sp+128) takes s1 and the weight index s2; original swaps them"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2e5188"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "Targeted RTL pass: whole MATCH1208 B in two checks, no owned data. Share idx across the unweighted and both weighted vertex traversals; keep i as the block counter. The vertex index now has36 weighted references/live91 and ranks above the temporary address20/live46, producing the original s1 index and s2 temporary. Shared header unchanged."
 }
