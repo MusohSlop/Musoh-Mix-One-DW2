@@ -1,7 +1,7 @@
 #include "046_situmes.h"
 
-
-static __inline__ void PushMessage(int id, int kind, int timer, float x, float z)
+static __inline__ void PushMessage(int id, int kind, int timer, float x, float z,
+                                   unsigned char *point_x, unsigned char *point_z)
 {
     SituData *s = &situation_data;
     if (s->count < 32) {
@@ -9,8 +9,8 @@ static __inline__ void PushMessage(int id, int kind, int timer, float x, float z
         s->kind[s->count] = kind;
         s->timer[s->count] = timer;
         s->points = 1;
-        ((float *)s->point[s->count])[0] = x;
-        ((float *)s->point[s->count])[1] = z;
+        *(float *)(point_x + s->count * sizeof(s->point[0])) = x;
+        *(float *)(point_z + s->count * sizeof(s->point[0])) = z;
         s->count++;
     }
 }
@@ -18,7 +18,6 @@ static __inline__ void PushMessage(int id, int kind, int timer, float x, float z
 void army_leader_dead_check_and_mes(void)
 {
     SituArmy *army = maindata.army[0];
-    SituArmy *other;
     SituGroupInfo *leader, *group;
     int side, i, j, enemy, mask;
     short id, leader_id;
@@ -34,10 +33,10 @@ void army_leader_dead_check_and_mes(void)
             army->flag = 1;
             army->deadtime = maindata.time;
             enemy = side ^ 1;
-            other = maindata.army[enemy];
             mask = ~(1 << i);
             maindata.alive[side]--;
-            for (j = 0; j < 12; j++, other++) {
+            for (j = 0; j < 12; j++) {
+                SituArmy *other = &maindata.army[enemy][j];
                 if ((other->engaged >> i) & 1) {
                     change_army_morale(enemy, j, 50);
                     other->engaged &= mask;
@@ -52,13 +51,18 @@ void army_leader_dead_check_and_mes(void)
                 id = 11;
                 leader_id = 12;
             }
-            for (j = 0; j < 255; j++, group++) {
-                if ((group->data->state == 3 || group->data->state == 4) && group->army == i
-                    && j != army->leader && !check_dead_for_leader(group)) {
-                    PushMessage(id, group->data->name, 0, group->x, group->z);
+            {
+                unsigned char *point_x = (unsigned char *)&situation_data.point;
+                unsigned char *point_z = point_x + sizeof(float);
+
+                for (j = 0; j < 255; j++, group++) {
+                    if ((group->data->state == 3 || group->data->state == 4) && group->army == i
+                        && j != army->leader && !check_dead_for_leader(group)) {
+                        PushMessage(id, group->data->name, 0, group->x, group->z, point_x, point_z);
+                    }
                 }
+                PushMessage(leader_id, leader->data->name, 0, leader->x, leader->z, point_x, point_z);
             }
-            PushMessage(leader_id, leader->data->name, 0, leader->x, leader->z);
         }
     }
 }

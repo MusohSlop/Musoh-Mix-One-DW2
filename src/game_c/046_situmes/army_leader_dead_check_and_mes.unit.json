@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 104
+ "score": 41,
+ "note": "Use the enemy army row index for morale updates and keep the two coordinate origins in the message queue. The original 304 B frame is restored. Whole 904/888 B MISMATCH with no owned data."
 }
