@@ -17,6 +17,10 @@
   },
   "amb_item_musou": {
    "address": "0x336900"
+  },
+  "scene_ambient": {
+   "symbol": "ambient.198",
+   "address": "0x336910"
   }
  }
 }

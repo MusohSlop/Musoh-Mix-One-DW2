@@ -1,5 +1,6 @@
 /* Model packet draft; ambient vectors use the original shared VU0 family. */
 #include "ee_macros.h"
+#include "230_libvifpk.h"
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
@@ -15,13 +16,13 @@ typedef long long s128;
 typedef union MdlPacketWord { s64 d[2]; s32 w[4]; } MdlPacketWord;
 void GetAmbient(float *);
 void SetAmbient(float *);
-void SetLightWithLocal(void *, void *, void *);
-void sceVif1PkRef(void *, void *, int, int, int, int);
+void SetLightWithLocal(float (*normal_matrix)[4], float (*color_matrix)[4], float *position);
 void sceVu0ScaleVector(float *, float *, float);
-void set_stage_light(int, void *, void *);
+void set_stage_light(unsigned int flags, float *position, float *scale);
 extern s32 gGameMode;
-extern char gVif1Packet[2][32];
+extern sceVif1Packet gVif1Packet[2];
 extern float amb_item_atk[4], amb_item_def[4], amb_item_musou[4];
+extern float scene_ambient[4];
 
 static __inline__ void add_item_ambient(float *ambient, float *item, float *base, float *difference, int value, int period)
 {
@@ -52,11 +53,11 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     u32 var_s1_3;
     s8 *temp_a0;
     s8 *temp_s4;
-    s8 *temp_s6;
+    sceVif1Packet *temp_s6;
     s8 *temp_v0;
-    s8 *var_s0;
+    float (*color_matrix)[4];
     s8 *var_s0_2;
-    s8 *var_s5;
+    float (*normal_matrix)[4];
 
     var_a1 = arg1;
     var_a2 = arg2;
@@ -88,7 +89,7 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
             M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u8 *, 0x191) = 0U;
         }
     }
-    temp_s6 = gVif1Packet[*(s32 *)0x70003FFC];
+    temp_s6 = &gVif1Packet[*(s32 *)0x70003FFC];
     GetAmbient(sp);
     if (M2C_FIELD(arg0, s32 *, 0x21D8) != 0) {
         goto block_40;
@@ -151,23 +152,23 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     } else {
 block_40:
         if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), f32 *, 0x1C0) > 0.0f) {
-            SetAmbient((f32 *)0x336910);
+            SetAmbient(scene_ambient);
         }
     }
-    var_s5 = temp_s4 + 0x50;
-    var_s0 = temp_s4 + 0x90;
+    normal_matrix = (float (*)[4])(temp_s4 + 0x50);
+    color_matrix = (float (*)[4])(temp_s4 + 0x90);
     if (!(gGameMode & 4) && ((gGameMode & 0x12) != 2)) {
-        set_stage_light(M2C_FIELD(arg0, s32 *, 0x21DC), M2C_FIELD(arg0, void **, 0x18) + 0x150, arg0 + 0x2130);
+        set_stage_light(M2C_FIELD(arg0, u32 *, 0x21DC), (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150), (float *)(arg0 + 0x2130));
     }
     var_s1_3 = 0;
-    SetLightWithLocal(var_s5, var_s0, M2C_FIELD(arg0, void **, 0x18) + 0x150);
+    SetLightWithLocal(normal_matrix, color_matrix, (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150));
     SetAmbient(sp);
-    sceVif1PkRef(temp_s6, temp_s4, (M2C_FIELD(arg0, s16 *, 0x22) * 4) + 0xE, 0, 0, 0);
+    sceVif1PkRef(temp_s6, (u_long128 *)temp_s4, (M2C_FIELD(arg0, s16 *, 0x22) * 4) + 0xE, 0, 0, 0);
     temp_v0 = M2C_FIELD(arg0, void **, 0x1C);
     var_s0_2 = M2C_FIELD(temp_v0, void **, 0x10);
     if (M2C_FIELD(temp_v0, u32 *, 0xC) != 0) {
         do {
-            sceVif1PkRef(temp_s6, M2C_FIELD(var_s0_2, void **, 8), M2C_FIELD(var_s0_2, s32 *, 4), 0, 0, 0);
+            sceVif1PkRef(temp_s6, M2C_FIELD(var_s0_2, void **, 8), M2C_FIELD(var_s0_2, u32 *, 4), 0, 0, 0);
             var_s1_3 += 1;
             var_s0_2 += 0x10;
         } while (var_s1_3 < (u32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u32 *, 0xC));
