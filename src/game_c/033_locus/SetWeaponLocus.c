@@ -1,7 +1,6 @@
 #include "033_locus.h"
 
-/* Recovered TraceVector float ABI, table symbols, and history pointer strides.
- * Remaining model access and loop structure retain the decompiler draft. */
+/* Weapon trail update with native motion, attack, and trace records. */
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef float f32; typedef double f64;
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
@@ -39,6 +38,25 @@ typedef struct WeaponMatrixPart {
     unsigned char tail[8];
 } WeaponMatrixPart;
 
+typedef struct {
+    u32 reserved;
+    u16 flags;
+    u8 reserved6[2];
+    u8 mask;
+    u8 reserved9[2];
+    u8 end_frame;
+} WeaponAttack;
+
+typedef struct {
+    float frame;
+    u8 reserved4[0x20];
+    const s32 *state;
+    u8 reserved28[4];
+    const WeaponAttack *attack;
+    u8 reserved30[12];
+    s16 motion;
+} WeaponMotion;
+
 typedef struct WeaponTrace {
  float points[2][3][8], coefficients[2][3][4];
  Locus packet[2];
@@ -71,10 +89,10 @@ void SetWeaponLocus(void) {
     s32 var_s1;
     s32 var_v1;
     s32 var_v1_2;
-    void *temp_a0;
+    const WeaponMotion *temp_a0;
     void *temp_s3;
-    void *temp_s8;
-    void *temp_v0;
+    const WeaponMotion *temp_s8;
+    const WeaponAttack *temp_v0;
     void *temp_v0_2;
     void *var_s0;
     void *var_s5;
@@ -85,14 +103,20 @@ void SetWeaponLocus(void) {
         sp0 = var_v1 + 1;
         sp4 = var_s5 + 0x21E0;
         if (M2C_FIELD(var_s5, s8 *, 0x26) != 0) {
-            temp_s8 = M2C_FIELD(var_s5, void **, 0x18);
+            temp_s8 = M2C_FIELD(var_s5, const WeaponMotion **, 0x18);
             var_a4 = 0;
 loop_3:
-            if (*M2C_FIELD(temp_s8, s32 **, 0x24) >= 0) {
+            if (*temp_s8->state >= 0) {
                 var_v1_2 = var_a4 * 0xEC0;
-                if (M2C_FIELD(temp_s8, s16 *, 0x3C) >= 0x80) {
-                    temp_v0 = M2C_FIELD(temp_s8, void **, 0x2C);
-                    if ((M2C_FIELD(temp_s8, f32 *, 0) <= ((f32) M2C_FIELD(temp_v0, u8 *, 0xB) + 8.0f)) && (temp_a0 = M2C_FIELD(var_s5, void **, 0x18), temp_a3 = ((s32) M2C_FIELD(M2C_FIELD(temp_a0, void **, 0x2C), u8 *, 8) >> (var_a4 * 4)) & 0xF, (temp_a3 != 0))) {
+                if (temp_s8->motion >= 0x80) {
+                    temp_v0 = temp_s8->attack;
+                    if (!(temp_s8->frame <= ((f32)temp_v0->end_frame + 8.0f)))
+                        goto block_28;
+                    temp_a0 = M2C_FIELD(var_s5, const WeaponMotion **, 0x18);
+                    temp_a3 = ((s32)temp_a0->attack->mask >> (var_a4 * 4)) & 0xF;
+                    if (!temp_a3)
+                        goto block_28;
+                    {
                         if (temp_a3 == 1) {
                             temp_v0_2 = (var_a4 * 0xEC0) + var_s5;
                             var_s0 = M2C_FIELD(temp_v0_2, void **, 0x1260);
@@ -105,19 +129,17 @@ loop_3:
                         sp8 = var_a4 + 1;
                         if (var_s0 != NULL) {
                             var_f20 = 1.0f;
-                            if (M2C_FIELD(M2C_FIELD(temp_a0, void **, 0x2C), u16 *, 4) & 0x1000) {
+                            if (temp_a0->attack->flags & 0x1000) {
                                 var_f20 = 2.0f;
                             }
                             temp_v0_3 = var_a4 * 0xEC0;
                             temp_s3 = temp_v0_3 + var_s5 + 0x3B0;
-                            set_locus_tex_on(var_s5 + (temp_v0_3 + 0x3B0), ((u16) M2C_FIELD(temp_v0, u16 *, 4) >> 3) & 1);
+                            set_locus_tex_on(var_s5 + (temp_v0_3 + 0x3B0), ((u16) temp_v0->flags >> 3) & 1);
                             update_weapon_trace(temp_s3, var_s0,
                                                 M2C_FIELD(var_s5, WeaponMatrixPart **, 0xC)[var_s1]
                                                     .matrix[*(s32 *)0x70003FFC],
                                                 var_f20);
                         }
-                    } else {
-                        goto block_28;
                     }
                 } else {
                     goto block_29;
