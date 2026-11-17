@@ -15,8 +15,6 @@
   "0x274118"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 27,
- "note": "Recovered the fixed army records, shared group scan cursor, retreat guards and map-14 flag-9 update. The 4328-byte draft resolves all 150 relocations and matches all 48 owned .lit4 bytes.",
- "blocker": "Only the flag-11 timer and message-226 setup at +0x938 through +0x95c differs in register assignment and scheduling."
+ "state": "exact",
+ "score": 0
 }

@@ -94,8 +94,8 @@ void scenario_gojougen_shoku(void)
         if (!check_dead_for_leader(group) && !check_dead_for_leader(group + 2)
             && !check_dead_for_leader(&group_info[1][5])) {
             if (!(field_wall_data[1][21] & 0x20)) {
-                algo_buff.flag[11] = 1;
                 algo_buff.time = maindata.time;
+                algo_buff.flag[11] = 1;
                 situ_push_message(226, 0, 0, group->x, group->z);
                 target = group;
                 group = group_info[0];
