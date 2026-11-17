@@ -1,6 +1,6 @@
 #include "010_motion.h"
 
-void GetRootTrans(int *motion, float *trans, float time)
+void GetRootTrans(float time, int *motion, float trans[3])
 {
     int count = motion[0];
     unsigned int *channel = (unsigned int *)(motion + 2);
