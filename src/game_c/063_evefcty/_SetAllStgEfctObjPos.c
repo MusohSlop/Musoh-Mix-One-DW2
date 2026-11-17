@@ -28,12 +28,12 @@ int _SetAllStgEfctObjPos(SplashSheet *sheet,EffectVector *directions){
  float width,height,depth,xmin,ymin,zmin,xmax,ymax,zmax;
  EffectVector *position;
  switch(sheet->mode){
- case 0:width=1414.2;count=512;break;
- case 1:case 2:width=1414.199951171875f;count=512;break;
- case 3:width=1000.0f;count=512;break;
+ case 0:width=1414.2;depth=width;count=512;break;
+ case 1:case 2:width=1414.199951171875f;depth=width;count=512;break;
+ case 3:width=1000.0f;depth=width;count=512;break;
  default:return 1;
  }
- height=600.0f;depth=width;
+ height=600.0f;
  GetViewZd(&view);
  visible=count*sheet->fade_count/300;
  xmin=sheet->position.v[0]-(1.0f-view.v[0])*width*0.5f;

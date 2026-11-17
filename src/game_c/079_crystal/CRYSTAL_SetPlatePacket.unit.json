@@ -16,6 +16,6 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 69,
- "note": "wave5/g7: ee_div_s (86->78); left: a1=s0 not in the ScaleVector jal delay slot (asm div prefix splits the block), tex/row select: original computes row=mode'*48 after the join (li 48 stolen into both arms by reorg) with the tex sd at the join; mode-=3 forms lay the arms out inverted wave6/big7b: profile divnop (--compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a)."
+ "score": 58,
+ "note": "wave5/g7: ee_div_s (86->78); left: a1=s0 not in the ScaleVector jal delay slot (asm div prefix splits the block), tex/row select: original computes row=mode'*48 after the join (li 48 stolen into both arms by reorg) with the tex sd at the join; mode-=3 forms lay the arms out inverted wave6/big7b: profile divnop (--compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a). Nov17 B:69 ->58 with typed manager byte-offset calculation and direct vertex argument before advancing src. All text through0x16c now exact. Eight builds; row-at-join/control-flow forms120/129, clamp grouping63, store-before-row112. Remaining texture/row join and clamp packing."
 }
