@@ -14,12 +14,13 @@ void set_motion_evrob_obj(u8 id, s8 type, u8 motion, u8 loop, s8 horsetype, u8 h
     if (type > 0) {
         if (model->type != type) {
             model->type = type;
-            change_motion_type(work, (u8)type);
+            change_motion_type(work, model->type);
         }
         set_next_motion(object->model.motion.frame, motion, work);
         model->state = loop ? 3 : 2;
     }
-    if (horsetype > 0 && (horse = work->weapon)) {
+    if (horsetype > 0 && work->weapon) {
+        horse = work->weapon;
         if (horsetype == 26) {
             change_motion_type(horse, 26);
         } else {
