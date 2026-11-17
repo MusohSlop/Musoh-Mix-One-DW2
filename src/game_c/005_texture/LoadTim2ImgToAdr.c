@@ -1,4 +1,5 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+/* m2c draft: preserves the64-bit descriptor and TCC bit; size exponents
+   use the original capped iteration. Remaining register/scheduling work. */
 #define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
@@ -27,7 +28,16 @@ M2C_UNK sceGsExecLoadImage();         /* extern */
 M2C_UNK sceGsSetDefLoadImage(); /* extern */
 extern s8 LoadImageEnv[];
 
-s32 LoadTim2ImgToAdr(s32 arg0, void *arg1, u64 arg2) {
+static __inline__ s16 tim2_exponent(s16 dimension)
+{
+    int exponent, size;
+    for (exponent = 0, size = 1; exponent < 10 && size < dimension;
+         exponent++, size *= 2) {}
+    return exponent;
+}
+
+u64 LoadTim2ImgToAdr(void *arg0, void *arg1, u64 arg2) {
+    void *env = LoadImageEnv;
     s16 sp[8] __attribute__((aligned(16)));
     s16 temp_s2_2;
     s16 temp_s3;
@@ -38,7 +48,6 @@ s32 LoadTim2ImgToAdr(s32 arg0, void *arg1, u64 arg2) {
     s32 var_a4;
     s64 var_s1;
     u32 temp_s2;
-    u64 temp_s0;
     u8 temp_v1;
 
     var_s1 = 0;
@@ -65,40 +74,16 @@ s32 LoadTim2ImgToAdr(s32 arg0, void *arg1, u64 arg2) {
     sp[0] = temp_s3;
     sp[1] = temp_s2_2 & 0xFFFF;
     get_buff_w(var_s1, sp, &sp[1]);
-    temp_s0 = arg2 >> 6;
+    arg2 >>= 6;
     temp_a0 = (u16) sp[0] + 0x3F;
     temp_s2 = (u32) ((temp_a0 > -1) ? temp_a0 : ((u16) sp[0] + 0x7E)) >> 6;
-    sceGsSetDefLoadImage(LoadImageEnv, (s16) (temp_s0 & 0xFFFF), temp_s2, var_s1, 0, 0, temp_s3, temp_s2_2);
+    sceGsSetDefLoadImage(env, (s16) (arg2 & 0xFFFF), temp_s2, var_s1, 0, 0, temp_s3, temp_s2_2);
     FlushCache(0);
     SetDraw(0);
-    sceGsExecLoadImage(LoadImageEnv, arg0);
+    sceGsExecLoadImage(env, arg0);
     WaitLoadImage();
     SetDraw(1);
-    var_a1 = 1;
-    var_v1 = 0;
-    if (sp[0] > 1) {
-        var_v1 = 1;
-loop_9:
-        var_a1 *= 2;
-        if (var_v1 < 0xA) {
-            if (var_a1 < sp[0]) {
-                var_v1 += 1;
-                goto loop_9;
-            }
-        }
-    }
-    var_a4 = 1;
-    var_v1_2 = 0;
-    if ((s16) sp[1] > 1) {
-        var_v1_2 = 1;
-loop_15:
-        var_a4 *= 2;
-        if (var_v1_2 < 0xA) {
-            if (var_a4 < (s16) sp[1]) {
-                var_v1_2 += 1;
-                goto loop_15;
-            }
-        }
-    }
-    return temp_s0 | (0x8000 << 0x13) | (((s64) ((s64) var_v1 << 0x30) >> 0x16) | ((u64) (var_s1 << 0x30) >> 0x1C)) | (((temp_s2 & 0xFFFF) << 0xE) | ((s64) ((s64) var_v1_2 << 0x30) >> 0x12));
+    var_v1 = tim2_exponent(sp[0]);
+    var_v1_2 = tim2_exponent(sp[1]);
+    return arg2 | (0x8000ULL << 0x13) | (((s64) ((s64) var_v1 << 0x30) >> 0x16) | ((u64) (var_s1 << 0x30) >> 0x1C)) | (((temp_s2 & 0xFFFF) << 0xE) | ((s64) ((s64) var_v1_2 << 0x30) >> 0x12));
 }

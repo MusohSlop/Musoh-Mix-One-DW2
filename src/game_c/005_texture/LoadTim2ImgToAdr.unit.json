@@ -11,12 +11,13 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/005_texture/LoadTim2ImgToAdr.bindings.json",
  "functions": [
   "0x20c140"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 331,
- "blocker": "file profile -fno-gcse (005_texture)"
+ "score": 262,
+ "blocker": "Correct64-bit result/TCC bit and owned jump-table binding. Remaining extra saved register/frame, unsigned row-width range folding, exponent return narrowing and register allocation. Target512 B, candidate492 B, authoritative MISMATCH0x0; .rodata MISMATCH from local label offsets.",
+ "note": "Wave091-D eight trials: baseline331 INVALID; u64 return/literal342 INVALID; explicit environment pointer plus int exponent loops342 valid after table binding; short-return exponent helper/address reuse262 retained; row-width helper263; no-cse-follow-jumps262; no-expensive-optimizations332;991111-01 profile262. Original table at0x3a6d50. Extra caller parameter remains omitted because this callee never reads it; no unused-register inference."
 }
