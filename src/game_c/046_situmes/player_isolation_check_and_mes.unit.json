@@ -16,5 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 186
+ "score": 81,
+ "note": "Use a fixed reinforcement leader record and preserve the independent unnamed isolation message queue access. All 24 relocations resolved.",
+ "blocker": "The draft is 24 bytes shorter. Remaining differences are map coordinate register lifetimes and part of the unnamed/named message tail still shared by the compiler."
 }

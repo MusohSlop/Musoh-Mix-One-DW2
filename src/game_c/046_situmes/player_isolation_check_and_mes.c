@@ -1,5 +1,18 @@
 #include "046_situmes.h"
 
+static __inline__ void queue_isolation_message(int timer, int id, SituData *queue)
+{
+    if (queue->count < 32) {
+        queue->id[queue->count] = id;
+        queue->kind[queue->count] = 127;
+        queue->timer[queue->count] = timer;
+        queue->points = 1;
+        (*(queue->point + queue->count))[0].x = 0.0f;
+        (*(queue->point + queue->count))[0].z = 0.0f;
+        queue->count++;
+    }
+}
+
 void player_isolation_check_and_mes(SituGroupInfo *group, SituPlayer *player)
 {
     int alone = 0;
@@ -29,12 +42,13 @@ void player_isolation_check_and_mes(SituGroupInfo *group, SituPlayer *player)
             } else {
                 army = get_rand_army(0, group->army);
                 if (army != group->army) {
-                    situ_push_message(47, group_info[0][maindata.army[0][army].leader].data->name,
-                                      player->mes_timer, 0, 0);
+                    SituGroupInfo *speaker = &group_info[0][situ_army(0, army)->leader];
+
+                    situ_push_message(47, speaker->data->name, player->mes_timer, 0, 0);
                 }
             }
         } else {
-            situ_push_message(choice + 44, 127, player->mes_timer, 0, 0);
+            queue_isolation_message(player->mes_timer, choice + 44, &situation_data);
         }
     }
 done:
