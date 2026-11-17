@@ -32,39 +32,47 @@ struct SLoadPacket {
     }
 };
 
-struct STexInfo { u64 d[8]; };
+struct SMipLevels {
+    union {
+        struct { u64 mip1, addr_mip1, mip2, addr_mip2; } packed;
+        struct { short tbp[6]; short pad[2]; short tbw[6]; short tail[2]; } fields;
+    };
+};
+
+/* Shared by the texture header at +0x10 and the register environment at +0x20. */
+struct STexInfo {
+    u64 tex1, addr_tex1;
+    union { u64 d; GsTex0 f; } tex0;
+    u64 addr_tex0;
+    SMipLevels mip;
+};
 
 /* Per-buffer register environment (112 bytes). */
 struct SRegEnv {
     u64 tag, regs;
     u64 texflush, addr_texflush;
-    union {
-        STexInfo info;
-        struct {
-            u64 tex1, addr_tex1;
-            union { u64 d; GsTex0 f; } tex0;
-            u64 addr_tex0;
-            u64 mip1, addr_mip1, mip2, addr_mip2;
-        } r;
-    } u;
+    STexInfo texture;
     SLoadPacket *mip;
     SLoadPacket *clut;
     char pad[8];
 };
 
+/* Each image slot contains a quadword offset until relocation. */
+union SImageRef {
+    int quadword_offset;
+    u128 *image;
+};
+
 struct THeader {
-    short mipnum;      /* 0: mipmap levels - 1 */
-    short clutnum;              /* 2 */
-    short psm;                  /* 4 */
-    short clutpsm;              /* 6 */
-    short width;                /* 8 */
-    short height;               /* 10 */
-    char pad12[36];
-    union {
-        struct { u64 mip1, pad, mip2; } r;
-        struct { short tbp[6]; short pad[2]; short tbw[6]; } s;
-    } u;                        /* 48 */
-    int offset[1];              /* 80 */
+    short mipnum;              /* 0: mipmap levels - 1 */
+    short clutnum;             /* 2 */
+    short psm;                 /* 4 */
+    short clutpsm;             /* 6 */
+    short width;               /* 8 */
+    short height;              /* 10 */
+    char pad12[4];
+    STexInfo texture;          /* 16 */
+    SImageRef images[1];       /* 80 */
     short MipNum() { return mipnum + 1; }
 };
 
@@ -93,11 +101,11 @@ static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
     env->regs = 14;
     env->texflush = 1;
     env->addr_texflush = 0x3f;
-    env->u.info = *GetTexInfo__8CTexture(s);
-    env->u.r.addr_tex0 = 6;
-    env->u.r.addr_tex1 = 20;
-    if (env->u.r.tex0.f.TBW < 2)
-        env->u.r.tex0.f.TBW = 2;
+    env->texture = *GetTexInfo__8CTexture(s);
+    env->texture.addr_tex0 = 6;
+    env->texture.addr_tex1 = 20;
+    if (env->texture.tex0.f.TBW < 2)
+        env->texture.tex0.f.TBW = 2;
     env->mip = new SLoadPacket[s->header->MipNum()];
     if (!env->mip)
         return false;
@@ -144,31 +152,31 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
     s->header = (THeader *)data;
     if (relocate) {
         for (int r = 0; r < s->header->MipNum() + s->header->clutnum; r++)
-            s->header->offset[r] = (int)(data + s->header->offset[r]);
+            s->header->images[r].image = data + s->header->images[r].quadword_offset;
     }
     for (j = 0; j < 2; j++) {
         if (!CreateEnv(s, &s->env[j]))
             return false;
     }
     {
-        u64 m1 = s->header->u.r.mip1, m2 = s->header->u.r.mip2;
+        u64 m1 = s->header->texture.mip.packed.mip1, m2 = s->header->texture.mip.packed.mip2;
 
-        s->header->u.s.tbp[0] = m1 & 0x3fff;
-        s->header->u.s.tbw[0] = (m1 >> 14) & 0x3f;
-        s->header->u.s.tbp[1] = (m1 >> 20) & 0x3fff;
-        s->header->u.s.tbw[1] = (m1 >> 34) & 0x3f;
-        s->header->u.s.tbp[2] = (m1 >> 40) & 0x3fff;
-        s->header->u.s.tbw[2] = (m1 >> 54) & 0x3f;
-        s->header->u.s.tbp[3] = m2 & 0x3fff;
-        s->header->u.s.tbw[3] = (m2 >> 14) & 0x3f;
-        s->header->u.s.tbp[4] = (m2 >> 20) & 0x3fff;
-        s->header->u.s.tbw[4] = (m2 >> 34) & 0x3f;
-        s->header->u.s.tbp[5] = (m2 >> 40) & 0x3fff;
-        s->header->u.s.tbw[5] = (m2 >> 54) & 0x3f;
+        s->header->texture.mip.fields.tbp[0] = m1 & 0x3fff;
+        s->header->texture.mip.fields.tbw[0] = (m1 >> 14) & 0x3f;
+        s->header->texture.mip.fields.tbp[1] = (m1 >> 20) & 0x3fff;
+        s->header->texture.mip.fields.tbw[1] = (m1 >> 34) & 0x3f;
+        s->header->texture.mip.fields.tbp[2] = (m1 >> 40) & 0x3fff;
+        s->header->texture.mip.fields.tbw[2] = (m1 >> 54) & 0x3f;
+        s->header->texture.mip.fields.tbp[3] = m2 & 0x3fff;
+        s->header->texture.mip.fields.tbw[3] = (m2 >> 14) & 0x3f;
+        s->header->texture.mip.fields.tbp[4] = (m2 >> 20) & 0x3fff;
+        s->header->texture.mip.fields.tbw[4] = (m2 >> 34) & 0x3f;
+        s->header->texture.mip.fields.tbp[5] = (m2 >> 40) & 0x3fff;
+        s->header->texture.mip.fields.tbw[5] = (m2 >> 54) & 0x3f;
     }
     for (i = 0; i < 6; i++) {
-        if (s->header->u.s.tbw[i] == 1)
-            s->header->u.s.tbw[i] = 2;
+        if (s->header->texture.mip.fields.tbw[i] == 1)
+            s->header->texture.mip.fields.tbw[i] = 2;
     }
     for (int k = 0; k < 2; k++) {
         int m = 0;

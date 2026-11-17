@@ -32,5 +32,6 @@
   "rejected": "Advance mip counter before width/height shifts178; load/declare height before width neutral101. Earlier pointer-postincrement/nativeunsignedlong/clut-helper phases not repeated.",
   "remaining": "Loop-top header reloads, final packet offset fold, and constant/register scheduling; retained101."
  },
- "wave117": "Index-first transfer address arithmetic restores the original operand order. The final guarded do-while retains the separate loop-top header read and increment schedule. Whole MISMATCH, 3 resolved relocations, no owned data."
+ "wave117": "Index-first transfer address arithmetic restores the original operand order. The final guarded do-while retains the separate loop-top header read and increment schedule. Whole MISMATCH, 3 resolved relocations, no owned data.",
+ "embedded_texture_info": "The exact GetTexInfo returns header +0x10. Create copies this 64-byte texture record into each upload environment at +0x20, then decodes the mipmap registers at header +0x30 into the native TBP/TBW halfwords. The image table at header +0x50 holds quadword offsets until the relocation loop replaces them with pointers. The direct checked candidate preserves every relocated instruction at score 57. MISMATCH1836/1848 B with three resolved relocations and no owned data."
 }
