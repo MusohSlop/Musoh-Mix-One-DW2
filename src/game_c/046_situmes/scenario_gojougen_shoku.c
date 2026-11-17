@@ -22,20 +22,20 @@ void scenario_gojougen_shoku(void)
         situ_push_point(index, group->x, group->z);
     }
     if (!algo_buff.flag[6]) {
-        SituGroupInfo *other;
+        SituGroupInfo *leader;
 
         if (!algo_buff.flag[8] && maindata.map != 2
-            && !check_dead_for_leader(group = &group_info[1][1])
+            && !check_dead_for_leader(leader = &group_info[1][1])
             && !check_dead_for_leader(target = &group_info[0][3]) && !check_dead_for_leader(&group_info[0][4])) {
             if (!map_info[154].groups[1]) {
                 algo_buff.flag[6] = 1;
                 situ_push_message(220, 0, 0, 0, 0);
                 situ_push_message(221, 0, 0, 0, 0);
                 situ_push_message(222, 0, 0, 0, 0);
-                other = &group_info[0][0];
-                for (i = 0; i < 255; i++, other++) {
-                    if (!other->hidden && other->army == target->army && other->data->kind == 2)
-                        other->data->kind = 1;
+                group = &group_info[0][0];
+                for (i = 0; i < 255; i++, group++) {
+                    if (!group->hidden && group->army == target->army && group->data->kind == 2)
+                        group->data->kind = 1;
                 }
             }
         } else {
@@ -43,22 +43,20 @@ void scenario_gojougen_shoku(void)
         }
     }
     if (!algo_buff.flag[8]) {
-        SituGroupInfo *other;
-
-        group = &group_info[0][2];
-        if (check_dead_for_leader(group) || (check_dead_for_leader(group - 1) && check_dead_for_leader(group + 3))) {
-            other = &group_info[1][0];
+        target = &group_info[0][2];
+        if (check_dead_for_leader(target)
+            || (check_dead_for_leader(target - 1) && check_dead_for_leader(target + 3))) {
+            group = group_info[1];
+            target = &group_info[1][1];
             algo_buff.flag[8] = 1;
-            for (i = 0; i < 255; i++, other++) {
-                if (!other->hidden && other->army == group_info[1][1].army
-                    && (other->data->kind == 2 || other->data->kind == 7))
-                    other->data->kind = 1;
+            for (i = 0; i < 255; i++, group++) {
+                if (!group->hidden && group->army == target->army
+                    && (group->data->kind == 2 || group->data->kind == 7))
+                    group->data->kind = 1;
             }
         }
     }
     if (!algo_buff.flag[7]) {
-        SituGroupInfo *other;
-
         group = &group_info[0][3];
         target = &group_info[1][1];
         if (!check_dead_for_leader(group) && !check_dead_for_leader(target)) {
@@ -67,10 +65,10 @@ void scenario_gojougen_shoku(void)
                 situ_push_message(246, 1, target->army, 0, 0);
                 situ_push_message(223, 0, 0, 47500.0f, 52500.0f);
                 situ_push_message(240, target->army, 100, 0, 0);
-                other = &group_info[1][0];
-                for (i = 0; i < 255; i++, other++) {
-                    if (other->army == target->army && (other->data->kind == 2 || other->data->kind == 7))
-                        other->data->kind = 1;
+                group = &group_info[1][0];
+                for (i = 0; i < 255; i++, group++) {
+                    if (group->army == target->army && (group->data->kind == 2 || group->data->kind == 7))
+                        group->data->kind = 1;
                 }
                 situ_push_message(224, 0, 0, 0, 0);
             }
@@ -92,8 +90,6 @@ void scenario_gojougen_shoku(void)
         }
     }
     if (!algo_buff.flag[11]) {
-        SituGroupInfo *other;
-
         group = &group_info[0][2];
         if (!check_dead_for_leader(group) && !check_dead_for_leader(group + 2)
             && !check_dead_for_leader(&group_info[1][5])) {
@@ -101,10 +97,11 @@ void scenario_gojougen_shoku(void)
                 algo_buff.flag[11] = 1;
                 algo_buff.time = maindata.time;
                 situ_push_message(226, 0, 0, group->x, group->z);
-                other = &group_info[0][0];
-                for (i = 0; i < 255; i++, other++) {
-                    if (!other->hidden && other->army == group->army && other->data->kind == 2)
-                        other->data->kind = 1;
+                target = group;
+                group = group_info[0];
+                for (i = 0; i < 255; i++, group++) {
+                    if (!group->hidden && group->army == target->army && group->data->kind == 2)
+                        group->data->kind = 1;
                 }
             }
         } else {
@@ -128,21 +125,17 @@ void scenario_gojougen_shoku(void)
             algo_buff.flag[14] = 1;
         }
     }
-    if (!algo_buff.flag[14]) {
-        SituGroupInfo *other;
-
-        if (algo_buff.flag[13] && !(maindata.time & 1)) {
-            other = &group_info[0][0];
-            for (i = 0; i < 255; i++, other++) {
-                if (!other->hidden && other->unit == 145 && other->map_x == 7 && other->map_y == 12)
-                    other->wait--;
-            }
+    if (algo_buff.flag[13] && !algo_buff.flag[14] && !(maindata.time & 1)) {
+        group = group_info[0];
+        for (i = 0; i < 255; i++, group++) {
+            if (!group->hidden && group->unit == 145 && group->map_x == 7 && group->map_y == 12)
+                group->wait--;
         }
-        if (!algo_buff.flag[14] && check_dead_for_leader(&group_info[1][6])) {
-            algo_buff.flag[14] = 1;
-            situ_push_message(259, 0, 6, 0, 0);
-            situ_push_message(259, 0, 7, 0, 0);
-        }
+    }
+    if (!algo_buff.flag[14] && check_dead_for_leader(&group_info[1][6])) {
+        algo_buff.flag[14] = 1;
+        situ_push_message(259, 0, 6, 0, 0);
+        situ_push_message(259, 0, 7, 0, 0);
     }
     if (!algo_buff.flag[15]) {
         if (maindata.map != 26 && !check_dead_for_leader(&group_info[0][4])) {

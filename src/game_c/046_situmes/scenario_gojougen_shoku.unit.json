@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 527,
- "note": "Explicit opening-message group pointers, one point cursor and guarded leader/target lookup recover coordinate loads and conditional lifetimes.",
- "blocker": "Remaining saved-register rotation and condition/message scheduling after 8 attempts."
+ "score": 49,
+ "note": "Recovered the original fixed army records, reused group scan cursor, and flag-13/14 retreat guard order. The 4320-byte draft resolves all 148 relocations and matches all 48 owned .lit4 bytes.",
+ "blocker": "Flag 9 must latch when maindata.map is 14 per original branch at +0x820. Remaining flag-11 time-store scheduling and retreat-loop register assignment."
 }
