@@ -14,12 +14,15 @@ typedef struct {
     float scale[54];
     int state, x, y, time, has_player;
     int counts[2];
-    int replay_index[2][12], handles[2][12], indices[2][12], ranks[2][12];
+    int replay_index[2][12], leader_font_slots[2][12], indices[2][12], ranks[2][12];
 } StageClear;
 extern StageClear *cl0buf;
 extern const char *chara_name[256];
-extern short cl0_leader_xy[2][2];
-extern void g_clear_font_moji(FontSlots *, int);
+typedef struct {
+    short x, y;
+} LeaderPosition;
+extern LeaderPosition cl0_leader_xy[2];
+extern void g_clear_font_moji(FontSlots *, unsigned int);
 extern void KWindowPutType(int), g_kWindowCol(int, int);
 extern int g_set_font_moji(FontSlots *, const char *, int, int, int, int, int);
 
@@ -32,9 +35,9 @@ void set_leader_name(int army)
         int i, slot;
 
         for (i = 0; i < 12; i++) {
-            if (cl0buf->handles[side][i] >= 0) {
-                g_clear_font_moji(&cl0buf->font, cl0buf->handles[side][i]);
-                cl0buf->handles[side][i] = -1;
+            if (cl0buf->leader_font_slots[side][i] >= 0) {
+                g_clear_font_moji(&cl0buf->font, cl0buf->leader_font_slots[side][i]);
+                cl0buf->leader_font_slots[side][i] = -1;
             }
         }
         KWindowPutType(2);
@@ -48,16 +51,16 @@ void set_leader_name(int army)
                 case 1:
                 case 2:
                 case 3:
-                    cl0buf->handles[side][slot] = -1;
+                    cl0buf->leader_font_slots[side][slot] = -1;
                     break;
                 case 4:
                 case 5:
                     g_kWindowCol(15, 15);
                 draw_name:
-                    cl0buf->handles[side][slot] = g_set_font_moji(
+                    cl0buf->leader_font_slots[side][slot] = g_set_font_moji(
                         &cl0buf->font,
                         chara_name[group_info[side][maindata.army[side][cl0buf->replay_index[side][i]].leader].data->name],
-                        cl0_leader_xy[side][0], cl0_leader_xy[side][1] + slot * 24, 66, 22, 1);
+                        cl0_leader_xy[side].x, cl0_leader_xy[side].y + slot * 24, 66, 22, 1);
                     break;
                 }
             }

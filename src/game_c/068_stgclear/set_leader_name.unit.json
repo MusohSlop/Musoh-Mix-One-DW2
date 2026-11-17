@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 81,
- "note": "Use the shared Army and GroupInfo records, matched replay selection/count/rank fields, and exact font slot ABI. The 256-entry name table follows the original symbol extent. Both passes still read cl0buf after font calls. Whole 688/688 B MISMATCH at score 81 with 24 grounded code relocations. The 24-byte switch table and its six relocations MATCH."
+ "note": "Use shared Army and GroupInfo records and the matched replay selection, count and rank fields. The original uses signed halfword X and Y coordinates in an eight-byte table of two rows. The exact font creation routine returns a font slot, and the exact clear routine consumes an unsigned slot after the caller tests for a negative sentinel. The name table contains 256 pointer entries. Both passes read cl0buf after font calls. Byte-neutral at score 81. Whole 688/688 B MISMATCH with 24 grounded code relocations. The 24-byte switch table and its six relocations MATCH."
 }
