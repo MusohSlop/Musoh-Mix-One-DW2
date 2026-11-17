@@ -1,12 +1,15 @@
 typedef unsigned int U;
-typedef struct Motion { unsigned short count; short flag; char *data, *moves, *attacks; } Motion;
+/* Stream layouts are shared with the established TU021 motion state. */
+typedef struct MotionEntry { U flags; char pad[12]; } MotionEntry;
+typedef struct Animation Animation;
+typedef struct Motion { unsigned short count; short flag; char *data; MotionEntry *moves; Animation *attacks; } Motion;
 typedef struct DispUnit {
     long long pad0;
     float scale;
     char pad1[0x14];
-    char *frames;
-    char *frame;
-    char *attacks;
+    MotionEntry *frames;
+    MotionEntry *frame;
+    Animation *attacks;
     char pad2[0x10];
     short motionIndex;
     char pad3[2];
@@ -91,7 +94,8 @@ void init_motion_table(DispUnit *unit, int type)
             unit->variant += 119;
     }
     {
-        char *moves = motion->moves, *attacks = motion->attacks;
+        MotionEntry *moves = motion->moves;
+        Animation *attacks = motion->attacks;
         unit->frames = moves;
         unit->attacks = attacks;
     }
@@ -113,9 +117,9 @@ void init_motion_table(DispUnit *unit, int type)
         unit->pos1[1] = unit->pos[1];
         unit->pos1[2] = unit->pos[2];
         unit->pos1[3] = unit->pos[3];
-        unit->frame = unit->frames + v * 16;
-        unit->scale = 1.0f;
         unit->height[2] = unit->height[1] = unit->height[0] = unit->pos[1];
+        unit->frame = unit->frames + v;
+        unit->scale = 1.0f;
         count = motion->count;
         unit->frameCount = count;
         if (v < (short)count)

@@ -8,19 +8,23 @@ typedef struct {char pad[496];Unit *rider;char pad2[10];short horseId;} Horse;
 typedef struct {char data[32];} HorseModel;
 extern Model *gDData;extern int gMaxDispCnt;extern U gGameMode;extern HorseModel gModelHorse[2];
 extern void set_draw_model(Model*,HorseModel*,Unit*,int);
-extern void GetRootTrans(void*,float*,float);
+extern void GetRootTrans(float,void*,float*);
 Model *SetDispHorse(Horse *owner){
  Unit *unit;
  int i,freeSlot=28+gMaxDispCnt,count=gMaxDispCnt;
  Model *model=gDData+28,*base=gDData;
  unit=(Unit*)owner;
  i=28;
- for(;;){
-  if(i>=28+count)break;
-  if(!model->visible){if(freeSlot==28+count)freeSlot=i;}
-  else if(model->unit==unit)goto found;
-  i++;model++;
+ goto slot_test;
+ do {
+ i++; model++;
+ slot_test:
+ if(i>=28+count)break;
+ if(!model->visible){
+  if(freeSlot==28+count)freeSlot=i;
  }
+ else if(model->unit==unit)goto found;
+ } while(1);
  if(freeSlot==28+count){model=0;goto found;}
  model=base+freeSlot;
  model->visible=1;model->owner=owner;model->unit=unit;
@@ -36,7 +40,7 @@ Model *SetDispHorse(Horse *owner){
   float root[4],sine,cosine;
   float x,z,dx,dz;
   float frame=unit->frame;
-  GetRootTrans(unit->motion,root,frame);
+  GetRootTrans(frame,unit->motion,root);
   ee_vu0_sincos(unit->heading,&sine,&cosine);
   dz=root[2]*cosine-root[0]*sine;
   dx=root[2]*sine+root[0]*cosine;
