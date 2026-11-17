@@ -1,4 +1,3 @@
-#include "077_stgtitle.h"
 #include "069_setprim.h"
 #include "230_libvifpk.h"
 
@@ -9,7 +8,7 @@ typedef struct {
 
 typedef struct {
     GsprmEnv env;
-    u64 tex0, prim, rgbaq;
+    u_long64 tex0, prim, rgbaq;
     GsprmUV uv0;
     StgGsXYZ xyz0;
     GsprmUV uv1;
@@ -19,7 +18,7 @@ typedef struct {
 /* Each GS sprite slot has an eight-byte pad. */
 typedef struct {
     StgSprtPkt gs;
-    u64 pad;
+    u_long64 pad;
 } StgDrawSprite;
 
 typedef struct {
@@ -27,9 +26,9 @@ typedef struct {
     StgDrawSprite bg, font[2];
 } StgDrawPacket;
 
-extern volatile int gScreenX, gScreenY, gResV_div;
-extern StgTexInfo StgTLBgTexInfo;
-extern StgTexInfo StgTLFontTexInfo[2];
+extern StgDrawPacket StgTL_Pkt[2];
+extern GsprmTexInfo StgTLBgTexInfo;
+extern GsprmTexInfo StgTLFontTexInfo[2];
 extern sceVif1Packet gVif1Packet[2];
 
 #define STGTL_DBUF_ID (*(int *)0x70003ffc)
@@ -42,14 +41,14 @@ static __inline__ void STGTL_SetXY(StgSprtPkt *spr, int *r, unsigned z, int a)
     spr->xyz1.x = (gScreenX + (unsigned short)r[2]) << 4;
     spr->xyz1.y = (gScreenY + r[3] / gResV_div) << 4;
     spr->xyz1.z = z;
-    spr->rgbaq = ((u64)a << 24) | 0x100808080ULL;
+    spr->rgbaq = GSPRM_RGBAQ(128, 128, 128, a, 1);
 }
 
 void STGTL_MoveDraw(int t)
 {
-    StgDrawPacket *pkt = &((StgDrawPacket *)StgTL_Pkt)[STGTL_DBUF_ID];
+    StgDrawPacket *pkt = &StgTL_Pkt[STGTL_DBUF_ID];
     StgSprtPkt *spr = &pkt->bg.gs;
-    StgTexInfo *d = &StgTLBgTexInfo;
+    GsprmTexInfo *d = &StgTLBgTexInfo;
     int r[4];
     int a, delta, k;
 
@@ -63,9 +62,9 @@ void STGTL_MoveDraw(int t)
         r[0] = d->u + delta;
         r[1] = d->v + delta;
         spr->uv0.u = (unsigned short)r[0] << 4;
-        r[2] = d->u + d->width - delta;
+        r[2] = d->u + d->w - delta;
         spr->uv0.v = (unsigned short)r[1] << 4;
-        r[3] = d->v + d->height - delta;
+        r[3] = d->v + d->h - delta;
         spr->uv1.u = (unsigned short)r[2] << 4;
         spr->uv1.v = (unsigned short)r[3] << 4;
     } else {
@@ -77,7 +76,7 @@ void STGTL_MoveDraw(int t)
     spr->xyz1.x = (gScreenX + (t + 640)) << 4;
     spr->xyz1.y = (gScreenY + (t + 432) / gResV_div) << 4;
     spr->xyz1.z = 1;
-    spr->rgbaq = ((u64)a << 24) | 0x100808080ULL;
+    spr->rgbaq = GSPRM_RGBAQ(128, 128, 128, a, 1);
 
     spr = &pkt->font[0].gs;
     d = &StgTLFontTexInfo[0];
@@ -86,22 +85,22 @@ void STGTL_MoveDraw(int t)
         a = 128;
         r[0] = d->x - delta;
         r[1] = d->y - delta;
-        r[2] = d->x + delta + d->width;
-        r[3] = d->y + d->height;
+        r[2] = d->x + delta + d->w;
+        r[3] = d->y + d->h;
     } else if (t >= 64 && t < 256) {
         a = 128;
         r[0] = d->x;
         r[1] = d->y;
-        r[2] = d->x + d->width;
-        r[3] = d->y + d->height;
+        r[2] = d->x + d->w;
+        r[3] = d->y + d->h;
     } else if (t >= 256 && t < 288) {
         k = t - 256;
         delta = k * 5;
         a = (32 - k) * 4;
         r[0] = d->x - delta;
         r[1] = d->y - delta;
-        r[2] = d->x + delta + d->width;
-        r[3] = d->y + d->height;
+        r[2] = d->x + delta + d->w;
+        r[3] = d->y + d->h;
     } else {
         a = 0;
         r[0] = r[1] = 0;
@@ -116,22 +115,22 @@ void STGTL_MoveDraw(int t)
         a = 128;
         r[0] = d->x - delta;
         r[1] = d->y;
-        r[2] = d->x + delta + d->width;
-        r[3] = d->y + delta + d->height;
+        r[2] = d->x + delta + d->w;
+        r[3] = d->y + delta + d->h;
     } else if (t >= 96 && t < 256) {
         a = 128;
         r[0] = d->x;
         r[1] = d->y;
-        r[2] = d->x + d->width;
-        r[3] = d->y + d->height;
+        r[2] = d->x + d->w;
+        r[3] = d->y + d->h;
     } else if (t >= 256 && t < 288) {
         k = t - 256;
         delta = k * 5;
         a = (32 - k) * 4;
         r[0] = d->x - delta;
         r[1] = d->y;
-        r[2] = d->x + delta + d->width;
-        r[3] = d->y + delta + d->height;
+        r[2] = d->x + delta + d->w;
+        r[3] = d->y + delta + d->h;
     } else {
         a = 0;
         r[0] = r[1] = 0;
@@ -139,5 +138,6 @@ void STGTL_MoveDraw(int t)
     }
     STGTL_SetXY(spr, r, 0xffff, a);
 
-    sceVif1PkRef(&gVif1Packet[STGTL_DBUF_ID], (u_long128 *)pkt, 40, 0, 0, 0);
+    sceVif1PkRef(&gVif1Packet[STGTL_DBUF_ID], (u_long128 *)pkt,
+                 sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
 }
