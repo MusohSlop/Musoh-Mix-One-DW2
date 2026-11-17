@@ -19,6 +19,16 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 719,
- "blocker": "copies of w*h per use (size/m_count, quad and normal advances) and a header-qword local (orig keeps li 5; sll); w/h/d/p register roles and stack spills of qwc/rows still differ"
+ "score": 683,
+ "blocker": "Allocation count copies and w/h/data/stream register roles; original spills rows and independently advances repeated vertex counts. Allocation-size and qword-advance helpers reduce 719 to 683; still 52 bytes short.",
+ "attempts_2026_11_17": [
+  "baseline 719",
+  "independent w*h initializers 719",
+  "per-loop row/column counters 741",
+  "group final allocation term 731",
+  "no-strict-aliasing 964",
+  "inline allocation-size helper 713",
+  "helper plus no-rerun-loop-opt 811",
+  "helper plus typed qword cursor advance 683 retained; eight-attempt cap"
+ ]
 }
