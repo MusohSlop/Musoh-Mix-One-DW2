@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-shortloop",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x22ef18"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 100,
+ "blocker": "motion initialization: original hoists 84 and the size-table base, and uses an interleaved padded inner loop; model/texture initialization through offset 0x128 matches",
+ "note": "wave091/D: six compile/diff iterations. Inline texture helper restores original i+3 scheduling. Count-index/pointer loops and variable bound tested; best pointer loop 100, array-index loop 187."
+}

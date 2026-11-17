@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 42,
- "blocker": "store scheduling (engaged store placement), morale+bonus load order"
+ "score": 24,
+ "blocker": "morale+bonus load order; appeared conditional branch polarity; zero-store order (contact/engaged)",
+ "note": "wave091/D: explicit byte offsets for group_info side/leader reproduce original pointer association; moving engaged reset before remaining zero stores improves42\u219224. Eight iterations; condition/ternary/direct-tail/no-gcse alternatives worse."
 }

@@ -30,7 +30,7 @@ void GetRootTrans(int *motion, float *trans, float time)
                     } while (*k <= time);
                 }
                 key += j;
-                u = ee_div_s(time - prev, key[0] - prev);
+                u = ((time - prev) / (key[0] - prev));
                 u2 = u * u;
                 value = u2 * u * key[1] + u2 * key[2] + u * key[3] + key[4];
             }

@@ -5,7 +5,8 @@ void interpolate_motion(MotionModel *model, int first, int last, float rate)
     MotionBone *bone = &model->bones[first];
     int i;
 
-    for (; first <= last; first++, bone++) {
+    for (; first <= last; first++) {
+        MotionBone *next = bone + 1;
         float *p, *q;
 
         for (i = 0, p = bone->rot; i < 3; p++) {
@@ -17,5 +18,6 @@ void interpolate_motion(MotionModel *model, int first, int last, float rate)
                 *q += ee_div_s(q[8] - *q, -rate);
         }
         bone->dirty = 0;
+        bone = next;
     }
 }

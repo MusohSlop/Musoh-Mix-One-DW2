@@ -18,5 +18,5 @@
  "state": "nonmatching",
  "score": 41,
  "blocker": "register allocation: original uses one more temp (t0..t4), aui8OneShot store lands in the tail-call delay slot",
- "note": "wave5/g7b: aui8OneShot[0]=level must stay last (j delay slot) with &aui8OneShot in t0; ours schedules the sb early (symbolic address, no alias); act->data[0] form folds the same"
+ "note": "wave5/g7b: aui8OneShot[0]=level must stay last (j delay slot) with &aui8OneShot in t0; ours schedules the sb early (symbolic address, no alias); act->data[0] form folds the same | wave091/D: moving OneShot store last scores52; target store order59; direct indexed act stores137. Retained41."
 }

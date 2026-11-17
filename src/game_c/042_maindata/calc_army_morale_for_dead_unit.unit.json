@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-strength-reduce"
  ],
  "check": [
   "--relocate"
@@ -16,6 +17,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 8,
- "blocker": "loop: empty 12-step loop must stay ascending with a signed slti; int i is reversed by loop.c (24), unsigned i keeps it ascending but uses sltiu (8). Tail call fixed by removing the early return"
+ "score": 4,
+ "blocker": "register allocation: original computes army offset plus maindata before adding team offset; candidate combines offsets first (four register-only differences)",
+ "note": "wave091/D: signed loop with -fno-strength-reduce restores the original slti loop (8 -> 4). Cast/short/!= loop forms, no-rerun-loop and 991111 profile worse; offset-pointer expression 22. Eight iterations; parked."
 }

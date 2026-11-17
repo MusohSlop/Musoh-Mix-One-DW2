@@ -14,7 +14,7 @@ void init_army_data(int side, int index, int leader)
         if (maindata.level == 1) {
             army->morale = army->morale + army->bonus;
         } else if (maindata.level == 2) {
-            army->morale += 100 + army->bonus;
+            army->morale = army->bonus + (army->morale + 100);
         }
     }
     for (i = 0; i < 200; i++) {
@@ -22,7 +22,7 @@ void init_army_data(int side, int index, int leader)
         army->soldier[i] = 0;
     }
     army->deadtime = 360000;
-    kind = group_info[side][leader].data->appear;
+    kind = ((GroupInfo *)((char *)group_info + side * sizeof(group_info[0]) + leader * sizeof(GroupInfo)))->data->appear;
     if (kind == 1 || kind == 2 || kind == 4) {
         if (side == 0 && leader == maindata.leader) {
             army->appeared = 0;
@@ -34,6 +34,7 @@ void init_army_data(int side, int index, int leader)
     }
     army->leader = leader;
     army->kind = 2;
+    army->engaged = 0;
     army->w268 = 0;
     army->inactive = 0;
     army->w26c = 0;
@@ -41,6 +42,5 @@ void init_army_data(int side, int index, int leader)
     army->w280 = 0;
     army->w25c = 0;
     army->contact = 0;
-    army->engaged = 0;
     maindata.alive[side]++;
 }

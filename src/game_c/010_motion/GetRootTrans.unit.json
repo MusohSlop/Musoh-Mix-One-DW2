@@ -16,5 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 62
+ "score": 19,
+ "blocker": "key-search loop: original reloads previous frame while candidate reuses f0; FP compare/NOP scheduling and one commuted address add",
+ "note": "wave091/D: native / on existing 991111-01 + 2.10 assembler improves62\u219219. divnop/shortloop+swap124; native991111+swap24; no-gcse132; indexed-key loop114. Eight iterations; parked."
 }
