@@ -40,7 +40,7 @@ typedef struct UInfo {
     UMotion motion;
 } UInfo;
 
-extern void set_motion(int, UMotion *, float);
+extern void set_motion(float, int, UMotion *);
 extern void sceVu0Normalize(UVec *, UVec *), sceVu0ScaleVector(UVec *, UVec *, float);
 extern void effect_tsubazeri(UVec *, UVec *), effect_tsubazeri_light(UVec *, UVec *);
 
@@ -100,12 +100,12 @@ int check_uchiai(UInfo *a, UInfo *b)
     if (!(mb->frame <= (float)atk->end))
         goto done;
     if (a->type < 5 && b->type >= 5) {
-        set_motion(110, mb, 0.0f);
+        set_motion(0.0f, 110, mb);
         hit = 1;
         goto done;
     }
     if (b->type < 5 && a->type >= 5) {
-        set_motion(110, ma, 0.0f);
+        set_motion(0.0f, 110, ma);
         hit = 1;
         goto done;
     }
@@ -116,8 +116,8 @@ int check_uchiai(UInfo *a, UInfo *b)
         dist = 160.0f;
         motion = 103;
     }
-    set_motion(motion, ma, 0.0f);
-    set_motion(motion, mb, 0.0f);
+    set_motion(0.0f, motion, ma);
+    set_motion(0.0f, motion, mb);
     {
         UVec *pa = &ma->position, *pb = &mb->position;
         ee_vsub_xyzw(&dir, pb, pa);

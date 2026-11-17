@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x25c150"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 555
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x25c150"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 162,
+  "continue_b_phase": "B height-lifetime phase: baseline247; initialize inner_height after SeatspSelect162, recovering original160B stack frame and initial parameter registers. Two checks. Remaining packet origin, rectangle parameter copies and scheduling;716/728B."
 }
