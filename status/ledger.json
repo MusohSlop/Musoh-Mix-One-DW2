@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:32:25+00:00",
+ "generated_utc": "2026-11-17T19:35:44+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -2187,7 +2187,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/013_padfunc/PadFlush.c",
-   "score": 107
+   "score": 46
   },
   {
    "address": "0x215420",
@@ -3520,7 +3520,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/017_minimap/set_minimap_group_unit.c",
-   "score": 515
+   "score": 181
   },
   {
    "address": "0x223428",
@@ -3549,7 +3549,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/017_minimap/set_minimap_unit_unit.c",
-   "score": 342
+   "score": 175
   },
   {
    "address": "0x224c80",
@@ -6464,7 +6464,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/030_gobcon/OpenGobjectFile.c",
-   "score": 347
+   "score": 334
   },
   {
    "address": "0x247788",
@@ -10622,7 +10622,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionCsr1Put.c",
-   "score": 186
+   "score": 169
   },
   {
    "address": "0x27b718",
@@ -20953,7 +20953,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/157_HumanObj/Update.cpp",
-   "score": 3
+   "score": 2
   },
   {
    "address": "0x2ece38",
@@ -22046,7 +22046,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/AddChunk__13CBaseModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
-   "score": 76
+   "score": 65
   },
   {
    "address": "0x2f5170",
@@ -22056,7 +22056,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/AddChunk__14CLightModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
-   "score": 57
+   "score": 54
   },
   {
    "address": "0x2f5458",
@@ -22066,7 +22066,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
-   "score": 64
+   "score": 61
   },
   {
    "address": "0x2f57d0",
