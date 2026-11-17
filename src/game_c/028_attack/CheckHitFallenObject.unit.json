@@ -18,5 +18,5 @@
   "tier": "exact-macro",
   "state": "nonmatching",
   "score": 9,
-  "note": "wave091/E: 635->9. Shared sdk_abs restores six original bit-mask absolute sequences; -fno-strict-aliasing restores d->unit reload after damage store; compute cap then if(cap>amount)cap=amount restores min clamp. Eight attempts; remaining clamp registers and gAtkDataFallen address aliasing."
+  "note": "wave091/E: 635->9. Shared sdk_abs restores six original bit-mask absolute sequences; -fno-strict-aliasing restores d->unit reload after damage store; compute cap then if(cap>amount)cap=amount restores min clamp. Eight attempts; remaining clamp registers and gAtkDataFallen address aliasing. Second bounded pass: eight new attempts. Counter scopes/initialization, scoped Moving pointer, explicit Attack pointer and count assignment in loop test unchanged9. Cached fragRockNum produces exact register allocation after +0xd0 but changes entry load/copy/scheduling (19); guarded cache adds branch (16). No source retained; parked."
 }

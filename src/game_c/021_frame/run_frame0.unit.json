@@ -15,7 +15,7 @@
     "0x22c680"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 31,
-  "note": "blocker: 2pi literal of the fmodf argument is CSE'd into callee-saved f21 and reused by the horse wraps (original reloads each literal and copies add to f3 before the active test); costs the extra f22 save | nov17/E (8 iterations): inline Remainder(angle) isolates fmodf 2pi literal, removes extra f22 save and resolves owned .lit4 INVALID; retained with inline Wrap gives score31, size1388/1396. no-gcse 132; no-cse-follow-jumps/no-cse-skip-blocks 80; Wrap alone 103; AdjustRide alone 80. Next wave test old WRAP_ANGLE macro with Remainder; still missing add f20->f3 copy before active test."
+  "state": "exact",
+  "score": 0,
+  "note": "blocker: 2pi literal of the fmodf argument is CSE'd into callee-saved f21 and reused by the horse wraps (original reloads each literal and copies add to f3 before the active test); costs the extra f22 save | nov17/E (8 iterations): inline Remainder(angle) isolates fmodf 2pi literal, removes extra f22 save and resolves owned .lit4 INVALID; retained with inline Wrap gives score31, size1388/1396. no-gcse 132; no-cse-follow-jumps/no-cse-skip-blocks 80; Wrap alone 103; AdjustRide alone 80. Next wave test old WRAP_ANGLE macro with Remainder; still missing add f20->f3 copy before active test. Second pass: exact1396 B with original WRAP_ANGLE macro plus Remainder; scoped adjustment=add preserves f20->f3 copy. Corrected missing trailing float rate in set_interpolate_motion declaration/call using original f12 and existing six-argument callers. Whole-object and owned .lit4 verified."
 }

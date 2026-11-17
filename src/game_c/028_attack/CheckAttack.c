@@ -5,16 +5,17 @@ void CheckAttack(void){
  AtkVector difference;DData*unit=gDData;int i;
  gPlayerData.comboCurrent=0;
  for(i=0;i<27;i++,unit++){
-  Motion*motion;
+  Motion*motion;Motion*initial;
   if(!unit->active)continue;
-  motion=unit->motion;
-  if(motion->kind<128){unit->hitmask=0;motion->cooldown=250.0f;continue;}
+  initial=unit->motion;
+  if(initial->kind<128){unit->hitmask=0;initial->cooldown=250.0f;continue;}
+  motion=initial;
   if(motion->frame<=motion->step || motion->frame<motion->attack->start || motion->attack->end<motion->frame)unit->hitmask=0;
   if(motion->attack->start<=motion->frame && motion->frame<=motion->attack->end){
-   DData*target;int j;
+   DData*target;int j;int stop;
    if(!unit->info->side)CheckHitBrokenObject();
    target=gDData;motion=unit->motion;
-   for(j=0;j<28;j++,target++){
+   for(j=0,stop=2;j<28;j++,target++){
     Motion*other;int result;
     if(i==j)continue;
     if(!target->active)continue;
@@ -32,12 +33,12 @@ void CheckAttack(void){
     }
     result=check_hit(unit,target);
     if(result==1){unit->hitmask|=result<<j;motion=unit->motion;}
-    else {motion=unit->motion;if(result==2)break;}
+    else {motion=unit->motion;if(result==stop)break;}
    }
   }
   if(motion->attack->end<=motion->frame)unit->hitmask=0;
  }
  CheckArrowHitUnit();
- if(gPlayerData.comboCurrent){gPlayerData.combo=gPlayerData.comboCurrent;combo_disp_start((unsigned short)gPlayerData.comboCurrent);}
+ {unsigned short combo=gPlayerData.comboCurrent;if(gPlayerData.comboCurrent){gPlayerData.combo=combo;combo_disp_start(combo);}}
  CheckInvolve();CheckHitFallenObject();
 }
