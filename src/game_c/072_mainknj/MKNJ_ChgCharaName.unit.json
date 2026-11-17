@@ -15,7 +15,7 @@
   "0x2c1308"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 240,
- "blocker": "draft from legacy slot_D124.c; not yet iterated"
+ "state": "exact",
+ "score": 0,
+ "note": "Cached glyph pointer, canonical CLAMP field order and four integer UV snapshots with endpoint stores recover original addresses, packing and scheduling; full check.py MATCH."
 }
