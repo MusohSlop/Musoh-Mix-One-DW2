@@ -20,3 +20,4 @@ shared:093 whole-project regression passed: zero failed claims, no prior exact f
 retained:261f90 msSeAreaEnv INVALID163->40,equal1252B; static aliases,divnop, unsigned volume/ternary tone; eight capped. seAreaNo volatile rejected: exact PauseSeAreaEnv fails consistency test; leave unchanged.
 retained:2b13e0 _AddEffectSyokuFireSmoke86->9,equal360B,owned literal4B MATCH; paired-vertex helper (eight trials capped).
 tried:2b0e38 _SetEffectFirePillarSheet color-first/first-pair/no-rerun-loop-opt remain42; no retention.
+shared:ee_vadd_inplace_xyzw_wait models sole original MoveArrow VU sequence0x2554a4..0x2554bc, compiler GPRs,three original pipeline waits; all-header probe compiles and VU sequence comparison passes. Full095 regression pending.

@@ -84,6 +84,19 @@ static __inline__ void ee_vadd_xyzw(void *out, const void *left, const void *rig
         : : "r"(out), "r"(left), "r"(right) : "memory");
 }
 
+/* ee_vadd_inplace_xyzw_wait: add a four-lane vector to aligned destination.
+   Models lqc2 vf1,dst; lqc2 vf2,addend; vadd.xyzw vf1,vf1,vf2;
+   vnop x3; sqc2 vf1,dst. The waits belong to this original VU pipeline form.
+   Evidence: the sole in-place occurrence of this seven-instruction sequence
+   in .text is MoveArrow 0x2554a4..0x2554bc. GPR addresses remain compiler allocated;
+   VF1/VF2 are scratch, both inputs are read before the 16-byte result is stored. */
+static __inline__ void ee_vadd_inplace_xyzw_wait(void *destination, const void *addend)
+{
+    __asm__ volatile("lqc2 vf1, 0(%0)\n\tlqc2 vf2, 0(%1)\n\tvadd.xyzw vf1, vf1, vf2\n\t"
+        "vnop\n\tvnop\n\tvnop\n\tsqc2 vf1, 0(%0)"
+        : : "r"(destination), "r"(addend) : "memory");
+}
+
 /* ee_vadd_clamp02: out = clamp(left + right, 0, 2) per lane (VF0 = (0,0,0,1)).
    Models: lqc2 vf4 ; lqc2 vf5 ; vadd.xyzw vf6,vf4,vf5 ; vadd.xyzw vf2,vf0,vf0 ;
            vmaxx.xyzw vf6,vf6,vf0x ; vminiw.xyzw vf6,vf6,vf2w ; sqc2 vf6
@@ -1333,6 +1346,7 @@ void ee_probe_copy16(void *d, const void *s) { ee_copy16(d, s); }
 void ee_probe_copy16_split(void *d, const void *s) { ee_copy16_split(d, s); }
 void ee_probe_vsub_xyzw(void *o, const void *l, const void *r) { ee_vsub_xyzw(o, l, r); }
 void ee_probe_vadd_xyzw(void *o, const void *l, const void *r) { ee_vadd_xyzw(o, l, r); }
+void ee_probe_vadd_inplace_xyzw_wait(void *d, const void *a) { ee_vadd_inplace_xyzw_wait(d, a); }
 void ee_probe_vadd_clamp02(void *o, const void *l, const void *r) { ee_vadd_clamp02(o, l, r); }
 void ee_probe_vscale_xyz(void *o, const void *s, float f) { ee_vscale_xyz(o, s, f); }
 float ee_probe_vdot3(const void *l, const void *r) { return ee_vdot3(l, r); }
