@@ -1,18 +1,29 @@
 #include "042_maindata.h"
 extern int check_dead_for_leader(GroupInfo *group);
+typedef struct PlayerCell {
+    unsigned char pad0[8];
+    unsigned char cell_x, cell_z;
+} PlayerCell;
+
 static inline void clear_army_totals(Army *army)
 {army->w27c=0;army->w25c=0;}
 static inline void add_army_power(Army *army, int power)
 {army->w27c+=power;}
 static inline void add_army_member(Army *army)
 {army->w25c++;}
-static inline int group_state(int side_offset, int leader)
+static inline int pack_map_cell(unsigned char x, unsigned char z)
+{
+    return z | (x << 4);
+}
+
+static inline int leader_cell(int side_offset, int leader)
 {
     int leader_offset = leader * (int)sizeof(GroupInfo);
     const GroupInfo *group = (const GroupInfo *)((const unsigned char *)&group_info
                                                 + (leader_offset + side_offset));
 
-    return group->force | (group->rank << 4);
+    /* These fields are the map cell coordinates at 0x1e and 0x1f. */
+    return pack_map_cell(group->rank, group->force);
 }
 void army_data_calc(void)
 {
@@ -26,11 +37,14 @@ void army_data_calc(void)
    for(side=0;side<2;side++){
     for(i=0;i<11;i++){
      Army *a=&maindata.army[side][i];
-     a->state[t]=group_state(side * (int)sizeof(group_info[0]), a->leader);
+     a->state[t] = leader_cell(side * (int)sizeof(group_info[0]), a->leader);
      maindata.army[side][i].soldier[t]=a->morale;
     }
    }
-   maindata.army[0][11].state[t]=((unsigned char *)maindata.w3e30)[9]|(((unsigned char *)maindata.w3e30)[8]<<4);
+   {
+    const PlayerCell *player = (const PlayerCell *)maindata.w3e30;
+    maindata.army[0][11].state[t] = pack_map_cell(player->cell_x, player->cell_z);
+   }
   }
  }
  g=group_info[0];
