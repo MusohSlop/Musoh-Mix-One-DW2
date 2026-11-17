@@ -39,3 +39,4 @@ OptionCsr23FreePut: nonmatching 640 -> 163; established volatile screen globals 
 OMakeMsgVifgt: nonmatching 510 -> 230; cached glyph-search limit/pointer, known volatile screen globals, 990721 profile.
 g_kPutNum: nonmatching 292 -> 262; owned blank/minus strings bound separately, explicit magnitude selection and padding counter; code still MISMATCH.
 SMES_ReadMessData: nonmatching 232 -> 126; cached character, direct texture-result stores, and grouped CLUT offsets restore original loop structure; register allocation remains.
+SMES_StartMess: nonmatching 477 -> 239; vector-based CLAMP, indexed font packet selection, and grouped initializations recover UV operations and initialization order; allocation remains.
