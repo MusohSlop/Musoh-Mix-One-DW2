@@ -1,26 +1,34 @@
 #include "040_cobcon.h"
 
+typedef struct CobjImageHeader {
+    unsigned char pad0[8];
+    unsigned int heap_size;
+    short count;
+    unsigned char pad0e[2];
+} CobjImageHeader;
+
 void OpenCobjectFile(int stage)
 {
-    unsigned char *data;
+    CobjImageHeader *data;
     CobjRecord *record;
     Cobject *c;
-    int size, i, count;
+    unsigned int size;
+    int i, count;
     short polygons, id;
     unsigned short flags;
     unsigned char type, kind, number, subtype;
     float *pos, *rot;
 
     data = sec_read(cobjFile[stage].sector, 1);
-    size = ((int *)data)[2];
+    size = data->heap_size;
     free(data);
     pCobjHeapHead = malloc(size);
     if (pCobjHeapHead == 0)
         return;
     pCobjHeap = pCobjHeapHead;
     data = sec_read(cobjFile[stage].sector, cobjFile[stage].sectors);
-    count = ((short *)data)[6];
-    record = (CobjRecord *)(data + 16);
+    count = data->count;
+    record = (CobjRecord *)(data + 1);
     i = 0;
     if (count > 0) do {
         number = record->number;
