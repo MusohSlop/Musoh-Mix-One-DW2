@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 193,
- "blocker": "w6/big5g: colour/texture before the coordinates; remaining: loop giv is &packet->body (ecp+index*144+0x160) where the original's is ecp+index*144 with 0x140.. field offsets, header store order"
+ "score": 165,
+ "blocker": "Compute the still-local right-edge offset before adding the screen origin, following StillControl and the packet setup in KLMake. The original loop retains the work base with 0x140+ field offsets; the compiled loop uses the body pointer and a 112-byte frame instead of 96."
 }
