@@ -1,48 +1,34 @@
 #include "081_title.h"
+#include "069_setprim.h"
 
 typedef unsigned long long u64;
 
-typedef struct TitleTexInfo {
-    int x, y, u, v, w, h, palette, other;
-} TitleTexInfo;
+typedef GsprmTexInfo TitleTexInfo;
 
 typedef struct TitleBuffData {
     u64 adr;
     int w, h, psm, pad[3];
 } TitleBuffData;
 
-/* Sprite packet body (0xd0 bytes), as gagedisp.c / stgtitle.c. */
-typedef struct TitleSprt {
-    char pad[48];
-    u64 alpha;                  /* 0x30 */
-    char pad38[0xc0 - 0x38];
-    unsigned short x1, y1;      /* 0xc0 */
-    int z1;                     /* 0xc4 */
-    char padc8[8];
-} TitleSprt;
-
-typedef struct TitleBgPacket {
-    char vif[16];
-    char spr[112];
-    u64 test;                   /* 0x80 */
-    char tail[224 - 0x88];
-} TitleBgPacket;
+/* Each sprite slot has an eight-byte pad after its GS registers. */
+typedef struct TitleSprite {
+    GsprmSprtPacket gs;
+    u64 pad;
+} TitleSprite;
 
 typedef struct TitleStartPacket {
-    char vif[16];
-    TitleSprt spr;
+    unsigned int vif[4];
+    TitleSprite sprite;
 } TitleStartPacket;
 
 typedef struct TitleLoadPacket {
-    char vif[16];
-    TitleSprt spr[11];
+    unsigned int vif[4];
+    TitleSprite sprites[11];
 } TitleLoadPacket;
 
 typedef struct TitleFadePacket {
-    char vif[16];
-    char tile[48];
-    u64 alpha;                  /* 0x40 */
-    char tail[192 - 0x48];
+    unsigned int vif[4];
+    GsprmTilePacket tile;
 } TitleFadePacket;
 
 extern volatile int gScreenX, gScreenY, gResV_div;
@@ -51,7 +37,7 @@ extern int TitleFadeColor, TitleFadeAlpha;
 extern TitleTexInfo TitleBgTexInfo, TitleStartTexInfo, TitleFontTexInfo;
 extern int TitleLoadCharaData[11];
 extern u64 TitleBgTex0, TitleStartTex0, sprt_tex0;
-extern TitleBgPacket TitleBgPkt[2];
+extern TitleStartPacket TitleBgPkt[2];
 extern TitleStartPacket TitleStartPkt[2];
 extern TitleLoadPacket TitleLoadPkt[2];
 extern TitleFadePacket TitleFadePkt[2];
@@ -61,10 +47,10 @@ extern TitleBuffData game_gulTexData[];
 extern void *memset(void *, int, unsigned int);
 extern void change_gulbufdata(int);
 extern void TITLE_ReadData(void);
-extern void GSPRM_InitVif1Code(void *, int);
-extern void GSPRM_InitSprtPacket(void *, u64, void *, int);
-extern void GSPRM_InitTilePacket(void *, void *, int, void *, int *);
-extern void CRYSTAL_Init(int, TitleTexInfo *);
+extern void GSPRM_InitVif1Code(unsigned int *, unsigned int);
+extern void GSPRM_InitSprtPacket(GsprmSprtPacket *, u64, GsprmTexInfo *, int);
+extern void GSPRM_InitTilePacket(GsprmTilePacket *, int *, int, int *, int *);
+extern void CRYSTAL_Init(void *, TitleTexInfo *);
 
 void TITLE_Init(int mode, int flag)
 {
@@ -73,8 +59,8 @@ void TITLE_Init(int mode, int flag)
     u64 tex0, alpha;
     int i, j, k;
     int *chara;
-    TitleSprt *spr;
-    TitleBgPacket *bg;
+    GsprmSprtPacket *spr;
+    TitleStartPacket *bg;
     TitleStartPacket *st;
     TitleFadePacket *fade;
     TitleLoadPacket *ld;
@@ -100,34 +86,34 @@ void TITLE_Init(int mode, int flag)
     TitleFadeColor = 0;
     alpha = 0x8000000044ULL;
     tex.h = 32;
-    tex.other = 0;
+    tex.filter = 0;
     for (i = 0; i < 2; i++) {
         bg = &TitleBgPkt[i];
-        GSPRM_InitVif1Code(bg, 13);
-        GSPRM_InitSprtPacket(bg->spr, TitleBgTex0, &TitleBgTexInfo, 1);
-        bg->test = 1;
+        GSPRM_InitVif1Code(bg->vif, 13);
+        GSPRM_InitSprtPacket(&bg->sprite.gs, TitleBgTex0, &TitleBgTexInfo, 1);
+        bg->sprite.gs.env.dthe.data = 1;
         st = &TitleStartPkt[i];
-        GSPRM_InitVif1Code(st, 13);
-        GSPRM_InitSprtPacket(&st->spr, TitleStartTex0, &TitleStartTexInfo, 0x8000);
-        st->spr.alpha = alpha;
+        GSPRM_InitVif1Code(st->vif, 13);
+        GSPRM_InitSprtPacket(&st->sprite.gs, TitleStartTex0, &TitleStartTexInfo, 0x8000);
+        st->sprite.gs.env.alpha.data = alpha;
         ld = &TitleLoadPkt[i];
-        GSPRM_InitVif1Code(ld, 143);
+        GSPRM_InitVif1Code(ld->vif, 143);
         for (j = 0; j < 11; j++) {
-            spr = &ld->spr[j];
+            spr = &ld->sprites[j].gs;
             tex.x = 344 + j * 24;
             tex.y = 384;
             tex.u = (TitleLoadCharaData[j] % 8) * 32;
             tex.v = (TitleLoadCharaData[j] / 8) * 32;
             GSPRM_InitSprtPacket(spr, tex0, &tex, 0x8000);
-            spr->x1 = (gScreenX + (unsigned short)tex.x + 24) << 4;
-            spr->y1 = (gScreenY + (tex.y + 24) / gResV_div) << 4;
-            spr->z1 = 0x8000;
-            spr->alpha = alpha;
+            spr->xyz1.x = (gScreenX + (unsigned short)tex.x + 24) << 4;
+            spr->xyz1.y = (gScreenY + (tex.y + 24) / gResV_div) << 4;
+            spr->xyz1.z = 0x8000;
+            spr->env.alpha.data = alpha;
         }
         fade = &TitleFadePkt[i];
-        GSPRM_InitVif1Code(fade, 11);
-        GSPRM_InitTilePacket(fade->tile, &TitleBgTexInfo, 0xffff, &TitleBgTexInfo.w, col);
-        fade->alpha = alpha;
+        GSPRM_InitVif1Code(fade->vif, 11);
+        GSPRM_InitTilePacket(&fade->tile, &TitleBgTexInfo.x, 0xffff, &TitleBgTexInfo.w, col);
+        fade->tile.env.alpha.data = alpha;
     }
     TitleCrystalDisp = 2;
     for (i = 2; i >= 0; i--) {
@@ -157,7 +143,7 @@ void TITLE_Init(int mode, int flag)
         TitleCrystalCol[i][2] = 208.0f;
         TitleCrystalCol[i][3] = 255.0f;
     }
-    CRYSTAL_Init(game_gulTexData[3].adr >> 6, &TitleFontTexInfo);
+    CRYSTAL_Init((void *)(int)(game_gulTexData[3].adr >> 6), &TitleFontTexInfo);
     for (k = 7; k >= 0; k--) {
         TitlePadDataTable[k] = 0;
     }
