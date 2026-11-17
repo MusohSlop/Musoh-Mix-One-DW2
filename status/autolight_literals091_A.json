@@ -1,0 +1,643 @@
+{
+ "note": "Each independent scalar pool word is bound to the literal used by the corresponding lighting branch or fog-distance scalar load. Branch identity and use sites ground the association; values confirm it within that block. No indexed/aggregate constant block; all232 bytes and every use are covered with one mapping per word.",
+ "entries": [
+  {
+   "source_block": "stage7_time1",
+   "object_offset": "0x0",
+   "object_scalar_loads": [
+    "0xdc"
+   ],
+   "original_scalar_loads": [
+    "0x2e379c"
+   ],
+   "original_literal_address": "0x3bb500"
+  },
+  {
+   "source_block": "stage7_time1",
+   "object_offset": "0x4",
+   "object_scalar_loads": [
+    "0xe4"
+   ],
+   "original_scalar_loads": [
+    "0x2e37ac"
+   ],
+   "original_literal_address": "0x3bb508"
+  },
+  {
+   "source_block": "stage7_time1",
+   "object_offset": "0x8",
+   "object_scalar_loads": [
+    "0xec"
+   ],
+   "original_scalar_loads": [
+    "0x2e37a4"
+   ],
+   "original_literal_address": "0x3bb504"
+  },
+  {
+   "source_block": "stage7_time1",
+   "object_offset": "0xc",
+   "object_scalar_loads": [
+    "0xf4"
+   ],
+   "original_scalar_loads": [
+    "0x2e3794"
+   ],
+   "original_literal_address": "0x3bb4fc"
+  },
+  {
+   "source_block": "stage7_time1",
+   "object_offset": "0x10",
+   "object_scalar_loads": [
+    "0x104"
+   ],
+   "original_scalar_loads": [
+    "0x2e37b4"
+   ],
+   "original_literal_address": "0x3bb50c"
+  },
+  {
+   "source_block": "stage7_time1",
+   "object_offset": "0x14",
+   "object_scalar_loads": [
+    "0x118"
+   ],
+   "original_scalar_loads": [
+    "0x2e37ec"
+   ],
+   "original_literal_address": "0x3bb510"
+  },
+  {
+   "source_block": "stage7_time1",
+   "object_offset": "0x18",
+   "object_scalar_loads": [
+    "0x120"
+   ],
+   "original_scalar_loads": [
+    "0x2e37f8"
+   ],
+   "original_literal_address": "0x3bb514"
+  },
+  {
+   "source_block": "stage7_other_time",
+   "object_offset": "0x1c",
+   "object_scalar_loads": [
+    "0x158"
+   ],
+   "original_scalar_loads": [
+    "0x2e3830"
+   ],
+   "original_literal_address": "0x3bb520"
+  },
+  {
+   "source_block": "stage7_other_time",
+   "object_offset": "0x20",
+   "object_scalar_loads": [
+    "0x168"
+   ],
+   "original_scalar_loads": [
+    "0x2e3820"
+   ],
+   "original_literal_address": "0x3bb518"
+  },
+  {
+   "source_block": "stage7_other_time",
+   "object_offset": "0x24",
+   "object_scalar_loads": [
+    "0x16c"
+   ],
+   "original_scalar_loads": [
+    "0x2e3828"
+   ],
+   "original_literal_address": "0x3bb51c"
+  },
+  {
+   "source_block": "stage7_other_time",
+   "object_offset": "0x28",
+   "object_scalar_loads": [
+    "0x180"
+   ],
+   "original_scalar_loads": [
+    "0x2e3860"
+   ],
+   "original_literal_address": "0x3bb524"
+  },
+  {
+   "source_block": "stage3",
+   "object_offset": "0x2c",
+   "object_scalar_loads": [
+    "0x1c4"
+   ],
+   "original_scalar_loads": [
+    "0x2e38a8"
+   ],
+   "original_literal_address": "0x3bb530"
+  },
+  {
+   "source_block": "stage3",
+   "object_offset": "0x30",
+   "object_scalar_loads": [
+    "0x1cc"
+   ],
+   "original_scalar_loads": [
+    "0x2e388c"
+   ],
+   "original_literal_address": "0x3bb528"
+  },
+  {
+   "source_block": "stage3",
+   "object_offset": "0x34",
+   "object_scalar_loads": [
+    "0x1dc"
+   ],
+   "original_scalar_loads": [
+    "0x2e38a0"
+   ],
+   "original_literal_address": "0x3bb52c"
+  },
+  {
+   "source_block": "stage3",
+   "object_offset": "0x38",
+   "object_scalar_loads": [
+    "0x1f0"
+   ],
+   "original_scalar_loads": [
+    "0x2e38d8"
+   ],
+   "original_literal_address": "0x3bb534"
+  },
+  {
+   "source_block": "stage6_or9",
+   "object_offset": "0x3c",
+   "object_scalar_loads": [
+    "0x244"
+   ],
+   "original_scalar_loads": [
+    "0x2e393c"
+   ],
+   "original_literal_address": "0x3bb538"
+  },
+  {
+   "source_block": "stage6_or9",
+   "object_offset": "0x40",
+   "object_scalar_loads": [
+    "0x274"
+   ],
+   "original_scalar_loads": [
+    "0x2e394c"
+   ],
+   "original_literal_address": "0x3bb53c"
+  },
+  {
+   "source_block": "stage6_or9",
+   "object_offset": "0x44",
+   "object_scalar_loads": [
+    "0x284"
+   ],
+   "original_scalar_loads": [
+    "0x2e3964"
+   ],
+   "original_literal_address": "0x3bb540"
+  },
+  {
+   "source_block": "clear_time0",
+   "object_offset": "0x48",
+   "object_scalar_loads": [
+    "0x2fc"
+   ],
+   "original_scalar_loads": [
+    "0x2e39b4"
+   ],
+   "original_literal_address": "0x3bb544"
+  },
+  {
+   "source_block": "clear_time0",
+   "object_offset": "0x4c",
+   "object_scalar_loads": [
+    "0x31c"
+   ],
+   "original_scalar_loads": [
+    "0x2e39fc"
+   ],
+   "original_literal_address": "0x3bb548"
+  },
+  {
+   "source_block": "clear_time1",
+   "object_offset": "0x50",
+   "object_scalar_loads": [
+    "0x354"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a2c"
+   ],
+   "original_literal_address": "0x3bb554"
+  },
+  {
+   "source_block": "clear_time1",
+   "object_offset": "0x54",
+   "object_scalar_loads": [
+    "0x35c"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a1c"
+   ],
+   "original_literal_address": "0x3bb54c"
+  },
+  {
+   "source_block": "clear_time1",
+   "object_offset": "0x58",
+   "object_scalar_loads": [
+    "0x364"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a24"
+   ],
+   "original_literal_address": "0x3bb550"
+  },
+  {
+   "source_block": "clear_time1",
+   "object_offset": "0x5c",
+   "object_scalar_loads": [
+    "0x36c"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a34"
+   ],
+   "original_literal_address": "0x3bb558"
+  },
+  {
+   "source_block": "clear_time1",
+   "object_offset": "0x60",
+   "object_scalar_loads": [
+    "0x37c"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a78"
+   ],
+   "original_literal_address": "0x3bb564"
+  },
+  {
+   "source_block": "clear_time1",
+   "object_offset": "0x64",
+   "object_scalar_loads": [
+    "0x388"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a70"
+   ],
+   "original_literal_address": "0x3bb560"
+  },
+  {
+   "source_block": "clear_time1",
+   "object_offset": "0x68",
+   "object_scalar_loads": [
+    "0x390"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a64"
+   ],
+   "original_literal_address": "0x3bb55c"
+  },
+  {
+   "source_block": "clear_time2",
+   "object_offset": "0x6c",
+   "object_scalar_loads": [
+    "0x3bc"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a8c"
+   ],
+   "original_literal_address": "0x3bb568"
+  },
+  {
+   "source_block": "clear_time2",
+   "object_offset": "0x70",
+   "object_scalar_loads": [
+    "0x3c0"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a90"
+   ],
+   "original_literal_address": "0x3bb56c"
+  },
+  {
+   "source_block": "clear_time2",
+   "object_offset": "0x74",
+   "object_scalar_loads": [
+    "0x3c8"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a98"
+   ],
+   "original_literal_address": "0x3bb570"
+  },
+  {
+   "source_block": "clear_time2",
+   "object_offset": "0x78",
+   "object_scalar_loads": [
+    "0x3f4"
+   ],
+   "original_scalar_loads": [
+    "0x2e3ac8"
+   ],
+   "original_literal_address": "0x3bb574"
+  },
+  {
+   "source_block": "clear_time2",
+   "object_offset": "0x7c",
+   "object_scalar_loads": [
+    "0x3fc"
+   ],
+   "original_scalar_loads": [
+    "0x2e3ad0"
+   ],
+   "original_literal_address": "0x3bb578"
+  },
+  {
+   "source_block": "clear_time2",
+   "object_offset": "0x80",
+   "object_scalar_loads": [
+    "0x408"
+   ],
+   "original_scalar_loads": [
+    "0x2e3ae8"
+   ],
+   "original_literal_address": "0x3bb57c"
+  },
+  {
+   "source_block": "rain_time0",
+   "object_offset": "0x84",
+   "object_scalar_loads": [
+    "0x46c"
+   ],
+   "original_scalar_loads": [
+    "0x2e3b4c"
+   ],
+   "original_literal_address": "0x3bb580"
+  },
+  {
+   "source_block": "rain_time0",
+   "object_offset": "0x88",
+   "object_scalar_loads": [
+    "0x48c"
+   ],
+   "original_scalar_loads": [
+    "0x2e3b70"
+   ],
+   "original_literal_address": "0x3bb584"
+  },
+  {
+   "source_block": "rain_time0",
+   "object_offset": "0x8c",
+   "object_scalar_loads": [
+    "0x4a8"
+   ],
+   "original_scalar_loads": [
+    "0x2e3b98"
+   ],
+   "original_literal_address": "0x3bb588"
+  },
+  {
+   "source_block": "rain_time1",
+   "object_offset": "0x90",
+   "object_scalar_loads": [
+    "0x4dc"
+   ],
+   "original_scalar_loads": [
+    "0x2e3bc0"
+   ],
+   "original_literal_address": "0x3bb58c"
+  },
+  {
+   "source_block": "rain_time1",
+   "object_offset": "0x94",
+   "object_scalar_loads": [
+    "0x4e4"
+   ],
+   "original_scalar_loads": [
+    "0x2e3bc8"
+   ],
+   "original_literal_address": "0x3bb590"
+  },
+  {
+   "source_block": "rain_time1",
+   "object_offset": "0x98",
+   "object_scalar_loads": [
+    "0x50c"
+   ],
+   "original_scalar_loads": [
+    "0x2e3bd0"
+   ],
+   "original_literal_address": "0x3bb594"
+  },
+  {
+   "source_block": "rain_time1",
+   "object_offset": "0x9c",
+   "object_scalar_loads": [
+    "0x518"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c00"
+   ],
+   "original_literal_address": "0x3bb598"
+  },
+  {
+   "source_block": "rain_time1",
+   "object_offset": "0xa0",
+   "object_scalar_loads": [
+    "0x520"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c08"
+   ],
+   "original_literal_address": "0x3bb59c"
+  },
+  {
+   "source_block": "rain_time1",
+   "object_offset": "0xa4",
+   "object_scalar_loads": [
+    "0x524"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c0c"
+   ],
+   "original_literal_address": "0x3bb5a0"
+  },
+  {
+   "source_block": "rain_time1",
+   "object_offset": "0xa8",
+   "object_scalar_loads": [
+    "0x538"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c3c"
+   ],
+   "original_literal_address": "0x3bb5a8"
+  },
+  {
+   "source_block": "rain_time1",
+   "object_offset": "0xac",
+   "object_scalar_loads": [
+    "0x548"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c2c"
+   ],
+   "original_literal_address": "0x3bb5a4"
+  },
+  {
+   "source_block": "rain_time2",
+   "object_offset": "0xb0",
+   "object_scalar_loads": [
+    "0x570"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c58"
+   ],
+   "original_literal_address": "0x3bb5ac"
+  },
+  {
+   "source_block": "rain_time2",
+   "object_offset": "0xb4",
+   "object_scalar_loads": [
+    "0x574"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c5c"
+   ],
+   "original_literal_address": "0x3bb5b0"
+  },
+  {
+   "source_block": "rain_time2",
+   "object_offset": "0xb8",
+   "object_scalar_loads": [
+    "0x584"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c6c"
+   ],
+   "original_literal_address": "0x3bb5b4"
+  },
+  {
+   "source_block": "rain_time2",
+   "object_offset": "0xbc",
+   "object_scalar_loads": [
+    "0x598"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c84"
+   ],
+   "original_literal_address": "0x3bb5b8"
+  },
+  {
+   "source_block": "rain_time2",
+   "object_offset": "0xc0",
+   "object_scalar_loads": [
+    "0x5a8"
+   ],
+   "original_scalar_loads": [
+    "0x2e3c94"
+   ],
+   "original_literal_address": "0x3bb5bc"
+  },
+  {
+   "source_block": "rain_time2",
+   "object_offset": "0xc4",
+   "object_scalar_loads": [
+    "0x5b8"
+   ],
+   "original_scalar_loads": [
+    "0x2e3cb0"
+   ],
+   "original_literal_address": "0x3bb5c0"
+  },
+  {
+   "source_block": "night",
+   "object_offset": "0xc8",
+   "object_scalar_loads": [
+    "0x5e8"
+   ],
+   "original_scalar_loads": [
+    "0x2e3cd8"
+   ],
+   "original_literal_address": "0x3bb5c4"
+  },
+  {
+   "source_block": "night",
+   "object_offset": "0xcc",
+   "object_scalar_loads": [
+    "0x5f0"
+   ],
+   "original_scalar_loads": [
+    "0x2e3ce0"
+   ],
+   "original_literal_address": "0x3bb5c8"
+  },
+  {
+   "source_block": "night",
+   "object_offset": "0xd0",
+   "object_scalar_loads": [
+    "0x5f8"
+   ],
+   "original_scalar_loads": [
+    "0x2e3ce8"
+   ],
+   "original_literal_address": "0x3bb5cc"
+  },
+  {
+   "source_block": "night",
+   "object_offset": "0xd4",
+   "object_scalar_loads": [
+    "0x62c"
+   ],
+   "original_scalar_loads": [
+    "0x2e3d1c"
+   ],
+   "original_literal_address": "0x3bb5d0"
+  },
+  {
+   "source_block": "night",
+   "object_offset": "0xd8",
+   "object_scalar_loads": [
+    "0x634"
+   ],
+   "original_scalar_loads": [
+    "0x2e3d24"
+   ],
+   "original_literal_address": "0x3bb5d4"
+  },
+  {
+   "source_block": "night",
+   "object_offset": "0xdc",
+   "object_scalar_loads": [
+    "0x650"
+   ],
+   "original_scalar_loads": [
+    "0x2e3d40"
+   ],
+   "original_literal_address": "0x3bb5d8"
+  },
+  {
+   "source_block": "night",
+   "object_offset": "0xe0",
+   "object_scalar_loads": [
+    "0x660"
+   ],
+   "original_scalar_loads": [
+    "0x2e3d50"
+   ],
+   "original_literal_address": "0x3bb5dc"
+  },
+  {
+   "source_block": "fog_far_distance",
+   "object_offset": "0xe4",
+   "object_scalar_loads": [
+    "0x740"
+   ],
+   "original_scalar_loads": [
+    "0x2e3e24"
+   ],
+   "original_literal_address": "0x3bb5e0"
+  }
+ ]
+}
