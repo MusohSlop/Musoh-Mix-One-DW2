@@ -1,7 +1,7 @@
 /* killcnt.c: KCNT_DrawCombo (draft from legacy slot-A A226; screen globals volatile per route B) */
 typedef unsigned long long u64;
 typedef struct Texture {int x,y,u,v,width,height,palette,other;} Texture;
-typedef struct Vertex {u64 rgba;unsigned short u,v;int unused;unsigned short x,y;int z;} Vertex;
+typedef struct Vertex {u64 rgba;unsigned short u,v;int unused;unsigned short x,y;unsigned int z;} Vertex;
 typedef struct GourTex {u64 header[20];Vertex vertex[4];} GourTex;
 typedef struct Packet {char header[224];GourTex digits[8];} Packet;
 typedef union Coord {int i[4];unsigned short h[8];} Coord;
@@ -9,7 +9,7 @@ extern Packet KComPkt[2];extern Texture KComTexInfoGtex;
 extern int KComTimer,KComBackUp,KComNumXYPos[2][4][2],KComNumColor[4][4][4];
 extern volatile int gScreenX,gScreenY,gResV_div;extern char gVif1Packet[2][32];
 extern void sceVif1PkRef(void*,void*,int,int,int,int);
-static __inline__ void Position(GourTex*p,int corner,int x,int y,int z){p->vertex[corner].x=(gScreenX+x)<<4;p->vertex[corner].y=(gScreenY+y/gResV_div)<<4;p->vertex[corner].z=z;}
+static __inline__ void Position(GourTex*p,int corner,int x,int y,unsigned int z){p->vertex[corner].x=(gScreenX+x)<<4;p->vertex[corner].y=(gScreenY+y/gResV_div)<<4;p->vertex[corner].z=z;}
 static __inline__ u64 RGBA(int r,int g,int b,int a,int q)
 {
  return (u64)r|((u64)g<<8)|((u64)b<<16)|((u64)a<<24)|((u64)q<<32);
@@ -36,11 +36,10 @@ void KCNT_DrawCombo(void){
   spread=12;for(j=0;j<4;j++,spread-=4){
    p=GetSprite(packet,i*4+j);
    if(digit==10||(timer<113&&j!=3)){
-    p->vertex[3].z=65535;
     p->vertex[0].x=0;p->vertex[0].y=0;p->vertex[0].z=65535;
     p->vertex[1].x=0;p->vertex[1].y=0;p->vertex[1].z=65535;
     p->vertex[2].x=0;p->vertex[2].y=0;p->vertex[2].z=65535;
-    p->vertex[3].x=0;p->vertex[3].y=0;
+    p->vertex[3].x=0;p->vertex[3].y=0;p->vertex[3].z=65535;
    }else{
     int offset=fade*spread;
     Position(p,0,(unsigned short)KComNumXYPos[i][0][0]-offset*2,KComNumXYPos[i][0][1],65535);

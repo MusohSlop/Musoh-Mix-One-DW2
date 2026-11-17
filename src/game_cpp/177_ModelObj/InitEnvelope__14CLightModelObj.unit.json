@@ -1,25 +1,26 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-991111-01",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2f4b80"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 105,
- "blocker": "Eight-attempt park: native array delete/new require991111-01 for original16-byte cookie; 990721 has8-byte cookie (score27 but incompatible with original destructor). Remaining pointer reload/control-flow scheduling, padding/qwc expression association, and packet bit expression ordering.",
- "note": "wave091 A: recovered native C++ class, array construction/destruction and inline envelope packet creation; 399 ->105,644/648bytes. Whole checker valid MISMATCH. Shared177 model/primitive layouts preserve offsets; sole exact dependent SetBaseFrame remains whole MATCH. No cookie emulation or padding."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-991111-01",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2f4b80"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 79,
+  "blocker": "Eight-attempt park: native array delete/new require991111-01 for original16-byte cookie; 990721 has8-byte cookie (score27 but incompatible with original destructor). Remaining pointer reload/control-flow scheduling, padding/qwc expression association, and packet bit expression ordering.",
+  "note": "wave091 A: recovered native C++ class, array construction/destruction and inline envelope packet creation; 399 ->105,644/648bytes. Whole checker valid MISMATCH. Shared177 model/primitive layouts preserve offsets; sole exact dependent SetBaseFrame remains whole MATCH. No cookie emulation or padding.",
+  "continue_e_phase": "3 checks including baseline. Source-local native envelope allocation helper keeps guarded countdown padding and next-buffer iterator before packet fill; 105->79,632/648 bytes. Countdown while alone115 rejected. Native991111-01 array allocation/deletion retains16-byte cookie; frozen shared header unchanged. Remaining array reload/control flow, qwc/bit association and short-loop schedule. Whole checker MISMATCH; no owned data."
 }
