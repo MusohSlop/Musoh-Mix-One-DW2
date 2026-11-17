@@ -18,7 +18,7 @@ typedef struct {short xy[4],uv[4],texture;} StarTemplate;
 typedef struct {char prefix[0x3e64];int frames;} MainData;
 extern StageClear *cl0buf;
 extern MainData maindata;
-extern int gResV_div;
+extern volatile int gResV_div;
 extern short cl0_mj_xy[][6],cl0_g_xy[][4];
 extern StarTemplate cl0_star_xy[2];
 extern char stgclear_unit[];
@@ -39,10 +39,11 @@ static inline void MakePanel(Gour *gour,const short *bounds,int *xy,int colored)
  g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);
  g_set_GourXYZ(gour,xy,0xfff8);
  if(colored){
-  gour->vertex[0].color=0x180ffa0a0ULL;
-  gour->vertex[1].color=0x180600000ULL;
-  gour->vertex[2].color=0x180ffa0a0ULL;
-  gour->vertex[3].color=0x180600000ULL;
+  u64 first=0x180ffa0a0ULL,second=0x180600000ULL;
+  gour->vertex[0].color=first;
+  gour->vertex[1].color=second;
+  gour->vertex[2].color=first;
+  gour->vertex[3].color=second;
  }else{
   gour->vertex[3].color=0x100000000ULL;
   gour->vertex[2].color=0x100000000ULL;
@@ -50,21 +51,8 @@ static inline void MakePanel(Gour *gour,const short *bounds,int *xy,int colored)
   gour->vertex[0].color=0x100000000ULL;
  }
 }
-static inline void MakeStar(Sprite *sprite,StarTemplate *layout,int side,int row,int column,int *xy){
- g_init_SpriTex(sprite,layout->texture+80);
- g_ivector_SetInitData(xy,layout->xy,gResV_div);
- if(side==0){xy[0]+=column*8;xy[2]+=column*8;}
- else{xy[0]-=column*8;xy[2]-=column*8;}
- xy[1]+=row*24/gResV_div;
- xy[3]+=row*24/gResV_div;
- g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);
- g_set_SprtXYZ(sprite,xy,0xfff8);
- g_ivector_SetInitData(xy,layout->uv,1);g_ivector_SLL_4(xy);
- g_set_SprtUV(sprite,xy);
- sprite->color=0x100000000ULL;
-}
 void stgclear0_init(void){
- int xy[4],i,j,side,row,column;
+ int xy[4],i,j,side,column;
  cl0buf=memalign(16,sizeof(StageClear));
  FlushCache(0);
  g_init_font_moji(&cl0buf->font);
@@ -94,9 +82,21 @@ void stgclear0_init(void){
   packet->tag[1]=(SPTEX_TAG[1]&~15ULL)|7;
   sprite=packet->sprites;
   for(side=0;side<2;++side){
-   for(row=0;row<12;++row){
+   for(j=0;j<12;++j){
     for(column=0;column<8;++column){
-     MakeStar(sprite,&cl0_star_xy[side],side,row,column,xy);
+     
+ g_init_SpriTex(sprite,cl0_star_xy[side].texture+80);
+ g_ivector_SetInitData(xy,cl0_star_xy[side].xy,gResV_div);
+ if(side==0){xy[0]+=column*8;xy[2]+=column*8;}
+ else{xy[0]-=column*8;xy[2]-=column*8;}
+ xy[1]+=j*24/gResV_div;
+ xy[3]+=j*24/gResV_div;
+ g_ivector_ADD_gScreen(xy);g_ivector_SLL_4(xy);
+ g_set_SprtXYZ(sprite,xy,0xfff8);
+ g_ivector_SetInitData(xy,cl0_star_xy[side].uv,1);g_ivector_SLL_4(xy);
+ g_set_SprtUV(sprite,xy);
+ sprite->color=0x100000000ULL;
+
      ++sprite;
     }
    }

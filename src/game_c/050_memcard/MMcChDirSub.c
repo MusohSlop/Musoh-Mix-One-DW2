@@ -10,11 +10,11 @@ static __inline__ int Show(int message)
 
 static __inline__ void Clear(int present)
 {
-    int i;
+    int i=4;
     int *a = Mc2Data.first;
     int *b = Mc2Data.second;
     Mc2Data.add_directory = present;
-    for (i = 4; i >= 0; i--) {
+    for (; i >= 0; i--) {
         *a++ = 0;
         *b++ = 0;
     }

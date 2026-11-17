@@ -3,13 +3,22 @@
 
 #define WALL(x, z) field_wall_data[x][z]
 
+static inline void SetObjectMatrices(float m[4][4], float *rot, float *trans, float light[4][4], float scale)
+{
+    float work[4][4] __attribute__((aligned(16)));
+    float unit[4][4] __attribute__((aligned(16)));
+    float normal[4][4] __attribute__((aligned(16)));
+
+    bri_set_matrix(m, rot, trans, scale);
+    ee_unit_matrix(unit);
+    sceVu0RotMatrix(work, unit, rot);
+    sceVu0NormalLightMatrix(normal, bf_light0, bf_light1, bf_light2);
+    sceVu0MulMatrix(light, normal, work);
+}
+
 void g_set_smallmap_kyoten(float (*model)[4][4], BfVec4 *rot, BfVec4 *pos, float *scale,
                            int *kind, int *disp, KyotenPos *list, float (*light)[4][4])
 {
-    float rotm[4][4] __attribute__((aligned(16)));
-    float unit[4][4] __attribute__((aligned(16)));
-    float lightm[4][4] __attribute__((aligned(16)));
-    BfVec4 size;
     int x, z, n, dir, k, type;
     float px, pz;
 
@@ -47,27 +56,16 @@ void g_set_smallmap_kyoten(float (*model)[4][4], BfVec4 *rot, BfVec4 *pos, float
             px = x * 50 - 375;
             pz = z * 50 - 375;
             rot[k][0] = 0.0f;
-            rot[k][2] = 0.0f;
             rot[k][1] = bf_obj_dir[dir];
+            rot[k][2] = 0.0f;
             rot[k][3] = 1.0f;
             pos[k][0] = px;
             pos[k][2] = pz;
             pos[k][1] = g_get_smallmap_height(type, px, pz);
-            ee_unit_matrix(model[k]);
-            size[2] = scale[k];
-            size[0] = scale[k];
-            size[1] = scale[k];
-            size[3] = 1.0f;
-            ScaleMatrix(model[k], size);
-            sceVu0RotMatrix(model[k], model[k], rot[k]);
-            sceVu0TransMatrix(model[k], model[k], pos[k]);
-            ee_unit_matrix(unit);
-            sceVu0RotMatrix(rotm, unit, rot[k]);
+            SetObjectMatrices(model[k],rot[k],pos[k],light[k],scale[k]);
+            list[n].x = x;
+            list[n].z = z;
             n++;
-            sceVu0NormalLightMatrix(lightm, bf_light0, bf_light1, bf_light2);
-            sceVu0MulMatrix(light[k], lightm, rotm);
-            list[n - 1].x = x;
-            list[n - 1].z = z;
             if (n >= 29)
                 break;
         }
