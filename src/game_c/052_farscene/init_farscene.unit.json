@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 931
+ "score": 720,
+ "note": "wave091-C: per-vertex color writer retains the expanded RGBA family; shared loop counter snapshots the next frame before the inner sprite loops, as the original spills it at sp+0x24. 931->720; remaining packet-header address materialization, color scheduling and register allocation. Eight attempts capped."
 }
