@@ -1,4 +1,5 @@
 #include "003_system.h"
+#include "069_setprim.h"
 
 typedef struct OptionAnimation {
     int active, type, data[8];
@@ -15,19 +16,14 @@ typedef struct OptionMessageList {
     OptionMessage *head;
 } OptionMessageList;
 
-typedef struct OptionVertex {
-    u64 rgba, uv;
-    unsigned short x, y;
-    unsigned int z;
-} OptionVertex;
-
 typedef struct OptionSprite {
     u64 texture, primitive;
-    OptionVertex vertex[4];
+    GsprmGourTexVtx vertex[4];
 } OptionSprite;
 
 typedef struct OptionPacket {
-    unsigned char header[32];
+    unsigned int vif[4];
+    u64 tag[2];
     OptionSprite sprite;
 } OptionPacket;
 
@@ -38,29 +34,38 @@ typedef struct OptionWork {
     OptionMessageList lists[173];
 } OptionWork;
 
+enum {
+    COMPACT_GLYPH_LIST = 102,
+    FULL_SIZE_GLYPHS = 11,
+    GLYPH_DEPTH = 65535
+};
+
 extern OptionWork *ocp;
 extern unsigned int OFontSize[3];
 
 static __inline__ void SetSpritePos(OptionSprite *sprite, int x, int y,
-                                    int width, int height, int z)
+                                    unsigned int width, int height, int z)
 {
     int x0 = gScreenX + x;
     int x1 = x0 + width;
-    int y0 = gScreenY + y / gResV_div;
-    int y1 = y0 + height / gResV_div;
+    int scaled_y = y / gResV_div;
+    int origin_y = gScreenY;
+    int height_divisor = gResV_div;
+    int y0 = origin_y + scaled_y;
+    int y1 = y0 + height / height_divisor;
 
-    sprite->vertex[0].x = x0 << 4;
-    sprite->vertex[0].y = y0 << 4;
-    sprite->vertex[0].z = z;
-    sprite->vertex[1].x = x1 << 4;
-    sprite->vertex[1].y = y0 << 4;
-    sprite->vertex[1].z = z;
-    sprite->vertex[2].x = x0 << 4;
-    sprite->vertex[2].y = y1 << 4;
-    sprite->vertex[2].z = z;
-    sprite->vertex[3].x = x1 << 4;
-    sprite->vertex[3].y = y1 << 4;
-    sprite->vertex[3].z = z;
+    sprite->vertex[0].xyz.x = (unsigned int)x0 << 4;
+    sprite->vertex[0].xyz.y = (unsigned int)y0 << 4;
+    sprite->vertex[0].xyz.z = z;
+    sprite->vertex[1].xyz.x = (unsigned int)x1 << 4;
+    sprite->vertex[1].xyz.y = (unsigned int)y0 << 4;
+    sprite->vertex[1].xyz.z = z;
+    sprite->vertex[2].xyz.x = (unsigned int)x0 << 4;
+    sprite->vertex[2].xyz.y = (unsigned int)y1 << 4;
+    sprite->vertex[2].xyz.z = z;
+    sprite->vertex[3].xyz.x = (unsigned int)x1 << 4;
+    sprite->vertex[3].xyz.y = (unsigned int)y1 << 4;
+    sprite->vertex[3].xyz.z = z;
 }
 
 void OCommandMsgSetPos(int frame, int index, int startx, int starty, int fontindex)
@@ -69,18 +74,19 @@ void OCommandMsgSetPos(int frame, int index, int startx, int starty, int fontind
         OptionMessage *message = ocp->lists[index].head;
         const unsigned int *font = &OFontSize[fontindex];
         int count = 0;
-        int is_special = index == 102;
+        int has_compact_glyphs = index == COMPACT_GLYPH_LIST;
 
         if (message) {
             OptionPacket *base = ocp->packets[frame];
             do {
                 OptionSprite *sprite = &base[message->packet].sprite;
-                int width, height, y;
+                unsigned int width;
+                int height, y;
                 int small = 0;
 
-                if (is_special) {
+                if (has_compact_glyphs) {
                     small = 1;
-                    if (count < 11)
+                    if (count < FULL_SIZE_GLYPHS)
                         small = 0;
                 }
                 if (small) {
@@ -92,7 +98,7 @@ void OCommandMsgSetPos(int frame, int index, int startx, int starty, int fontind
                     height = width;
                     y = starty;
                 }
-                SetSpritePos(sprite, startx, y, width, height, 65535);
+                SetSpritePos(sprite, startx, y, width, height, GLYPH_DEPTH);
                 startx += width;
                 count++;
                 message = message->next;
