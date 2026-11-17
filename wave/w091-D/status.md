@@ -57,3 +57,5 @@ New exact: init_motion_data2 (0x22e878,300 B), fresh check.py MATCH under990721-
 init_event_motion64→14 retained: shared initial/frame pointer fixes every register difference. Fresh check MISMATCH180/188 B; only two missing loop NOPs and their scheduler/branch effects remain. Original profile retained. FreeSelectCharaModels remains12 under shortloop and countdown trials; source unchanged.
 
 InitSelectCharaModels100→28: direct shared frame/count/sizes and indexed size loop restore motion allocation. Eight trials completed, fresh check MISMATCH524/532 B. Remaining hoisted84, base-rounding register pair and two inner-loop NOPs.
+
+check_can_use_charactor638→8: typed unlock-status view and inline eligibility helper restore original address construction and every byte from0x34 onward. Fresh check MISMATCH904/904 B, owned .rodata MATCH; only first eligibility-arm order remains. Eight trials completed. bInitPad31 unchanged after final four trials (8 total).
