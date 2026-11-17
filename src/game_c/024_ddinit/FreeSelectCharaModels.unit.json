@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 12,
- "blocker": "toolchain: short-loop NOP padding in call loop"
+ "blocker": "toolchain: short-loop NOP padding in call loop",
+ "note": "wave091/D: pinned990721-shortloop still12; explicit countdown header also12. Original source/profile retained. toolchain_b.md explains early pass counts argument copy, preventing required extra NOP."
 }

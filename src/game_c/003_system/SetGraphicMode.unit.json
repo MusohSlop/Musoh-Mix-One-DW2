@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 312,
- "blocker": "draft: GS register bitfield layout (sceGsDBuffDc) not reconstructed"
+ "score": 234,
+ "blocker": "Partial GS frame/display fields reconstructed and display offsets cached before update loop. Remaining stack frame80 vs96, frame-format access, gpDBuffPtr reload/lifetimes, mask/store scheduling and loop registers. Target652 B, candidate636 B; authoritative MISMATCH0x0.",
+ "note": "Wave091-D eight trials: baseline312; cache display offsets237; partial64-bit register views plus explicit height shift234 retained; no-gcse234; raw masks with shift/no-gcse238; no-strict-aliasing234; no-schedule-insns414; no-expensive-optimizations360. Original hardware MMIO volatile unchanged; no shared header changes or invented padding."
 }

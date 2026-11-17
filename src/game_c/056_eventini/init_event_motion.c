@@ -12,8 +12,9 @@ void init_event_motion(void)
     struct EventMotEnt *e;
 
     e = gEventMotion.list;
-    n = gEventMotion.buf[0];
-    base = (char *)gEventMotion.buf + ((n + 4) / 4) * 16;
+    p = (char *)gEventMotion.buf;
+    n = *(int *)p;
+    base = p + ((n + 4) / 4) * 16;
     for (i = 0; i < gEventMotion.num; i++, e++) {
         j = e->data;
         if (j >= n) j = 0;

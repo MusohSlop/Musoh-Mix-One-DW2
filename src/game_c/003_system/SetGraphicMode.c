@@ -1,5 +1,12 @@
 #include "003_system.h"
 
+/* Partial register views; untouched middle/upper fields retain their bits. */
+typedef union GsModeReg {
+    u64 raw;
+    struct { u64 fbp:9, reserved0:15, psm:8, reserved1:32; } frame;
+    struct { u64 prefix:44, dh:11, reserved:9; } display;
+} GsModeReg;
+
 typedef struct GsStatus { char pad[0x15e0]; int offset_x; int offset_y; } GsStatus;
 extern GsStatus gstatus;
 extern short sceGsFFMode;
@@ -9,7 +16,7 @@ extern void FlushCache(int);
 
 void SetGraphicMode(int width, int height, int psm, int ffmode)
 {
-    u64 *regs;
+    GsModeReg *regs;
     Config *disp;
     int w, h, fbp;
     u64 dh;
@@ -26,26 +33,27 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
     gScreenY = 0x800 - gResV / 2;
     sceGsSetDefDBuffDc(gpDBuffPtr, psm, width, height, 2, 50, 1);
     if (ffmode == 0) {
-        regs = (u64 *)gpDBuffPtr;
+        regs = (GsModeReg *)gpDBuffPtr;
         w = (width + 63) / 64 * 64;
-        if ((regs[14] >> 24) & 0xff & 2)
+        if (regs[14].frame.psm & 2)
             h = (height + 63) / 64;
         else
             h = (height + 31) / 32;
-        fbp = (int)(regs[14] & 0x1ff) + ((w * (h * 32)) >> 11);
-        dh = (u64)((height - 1) & 0x7ff) << 44;
-        regs[8] = (regs[8] & 0xff800fffffffffffULL) | dh;
-        regs[12] = (regs[12] & ~0x1ffULL) | (fbp & 0x1ff);
-        regs[28] = (regs[28] & ~0x1ffULL) | (fbp & 0x1ff);
-        regs[7] = (regs[7] & ~0x1ffULL) | ((u64)fbp & 0x1ff);
-        regs[3] = (regs[3] & 0xff800fffffffffffULL) | dh;
+        fbp = (int)regs[14].frame.fbp + ((w * (h << 5)) >> 11);
+        regs[8].display.dh = height - 1;
+        regs[12].frame.fbp = fbp;
+        regs[28].frame.fbp = fbp;
+        regs[7].frame.fbp = (u64)fbp;
+        regs[3].display.dh = height - 1;
     }
     {
         int i;
         disp = gpDBuffPtr;
+        w = gstatus.offset_x * 4 + 636;
+        h = gstatus.offset_y / 2 * 2 + 50;
         for (i = 0; i < 2; i++) {
-            disp[i].dx = gstatus.offset_x * 4 + 636;
-            disp[i].dy = gstatus.offset_y / 2 * 2 + 50;
+            disp[i].dx = w;
+            disp[i].dy = h;
         }
     }
     FlushCache(0);

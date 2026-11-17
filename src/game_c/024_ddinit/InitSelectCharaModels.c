@@ -28,22 +28,23 @@ static inline void init_select_model(Model *model)
 
 static inline void init_select_motion(Motion *motion)
 {
-    u32 *data = (u32 *)motion->data;
-    int count = data[0];
-    char *base = (char *)data + (count + 4) / 4 * 16;
+    char *frame = motion->data;
+    int count = *(int *)frame;
+    u32 *sizes = (u32 *)frame + 1;
+    char *base = frame + (count + 4) / 4 * 16;
     int *entry = (int *)motion->moves;
     int i;
 
     for (i = 0; i < 84; i++, entry += 4) {
         int index = entry[1];
         int j;
-        u32 *size = data + 1;
-        char *frame = base;
+        u32 *size = sizes;
+        frame = base;
 
         if (index >= count)
             index = 0;
-        for (j = 0; j < index; j++, size++)
-            frame += *size / 4 * 4;
+        for (j = 0; j < index; j++)
+            frame += size[j] / 4 * 4;
         if (((int *)frame)[1] == 0)
             frame = base;
         entry[1] = (int)(frame + 4);

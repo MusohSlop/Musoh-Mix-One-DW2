@@ -43,3 +43,17 @@ LoadTim2Clt410→75: fixed missing fifth force-argument slot (original reads t0,
 LoadTim2ImgToAdr INVALID331→valid MISMATCH262:64-bit result/TCC bit, owned jump-table binding, explicit environment pointer and capped short-return exponent helper. Eight trials; fresh check492/512 B, .rodata MISMATCH from label offsets. Remaining frame/register and range-folding differences.
 
 LoadPixelToAdr472→229 and LoadPixel432→333 retained after correcting64-bit descriptor/TCC handling, allocator pointer results and call arity, capped exponent helpers and header/mode lifetimes. Each completed eight trials. Fresh checks MISMATCH564/604 B and648/664 B respectively; accepted990721/no-gcse profiles unchanged.
+
+SetGraphicMode312→234: cached display offsets before the two-record update and partial GS frame/display register views. Fresh check MISMATCH636/652 B; eight trials. Remaining stack/register, reload and scheduling differences; no volatile/header/padding changes.
+
+pad_charsel384→89 retained: VBlank-written pad_data/pad_tr qualifiers, search updates at loop heads, candidate lifetimes and shared return join. Eight trials, fresh check MISMATCH852/852 B; remaining loop allocation/wrap scheduling and initial reset branch. No exact gain.
+
+set_stagesel INVALID238→valid MISMATCH186: bound blink to original counter.213, shared shade/offset lifetime, RGBA ordering and explicit triangle reset stores. Eight trials; fresh check1620/1604 B. Remaining pointer allocation/hoisting and color-loop branch/scheduling; no exact gain.
+
+New exact: ReadSelectCharaModels (0x22edf0,296 B), fresh check.py MATCH under990721-shortloop/as991111a. Explicit table/model/motion iterators, local first-loop counter and table advance in for header restore allocation and early-loop padding. Five trials. Branch total:4 new exact functions,732 B.
+
+New exact: init_motion_data2 (0x22e878,300 B), fresh check.py MATCH under990721-shortloop/as991111a. Counted size loop plus one frame pointer shared by initial/common/base selection restores all allocation and loop shape. Three trials. Branch total:5 new exact functions,1032 B.
+
+init_event_motion64→14 retained: shared initial/frame pointer fixes every register difference. Fresh check MISMATCH180/188 B; only two missing loop NOPs and their scheduler/branch effects remain. Original profile retained. FreeSelectCharaModels remains12 under shortloop and countdown trials; source unchanged.
+
+InitSelectCharaModels100→28: direct shared frame/count/sizes and indexed size loop restore motion allocation. Eight trials completed, fresh check MISMATCH524/532 B. Remaining hoisted84, base-rounding register pair and two inner-loop NOPs.

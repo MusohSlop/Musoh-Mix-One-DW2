@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,7 +15,7 @@
   "0x22e878"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 118,
- "blocker": "toolchain: interleaved short loop (nop before inner loop), register allocation"
+ "state": "exact",
+ "score": 0,
+ "note": "wave091/D: counted indexed size loop, one shared frame pointer for initial/common/base selection. Shortloop baseline118, indexed loop44, unified frame0. Fresh authoritative check.py MATCH300 bytes."
 }
