@@ -19,5 +19,6 @@
  "score": 14,
  "blocker": "Only inner-loop two missing NOPs and resulting instruction scheduling/branch offsets remain. All registers and remaining instruction stream match; candidate180/target188 B.",
  "note": "wave091/D: shared initial/frame pointer restores64\u219214. Trials:shortloop baseline64, pointer loop/local k90, named data64, shared frame14, countdown pointer loop53, typed pointer advance14, original profile14. Original990721/as991111 retained; authoritative MISMATCH first0x38.",
- "motion_file_layout": "Use the native signed clip count and unsigned size table. Keeping one frame cursor reproduces all prior relocated instructions, MISMATCH score 14 at 180/188 bytes. The alternate early-loop compiler also retains the same mismatch."
+ "motion_file_layout": "Use the native signed clip count and unsigned size table. Keeping one frame cursor reproduces all prior relocated instructions, MISMATCH score 14 at 180/188 bytes. The alternate early-loop compiler also retains the same mismatch.",
+ "motion_clip_stream": "The original reads the word at clip offset 4 at +0x94, falls back to the first clip when it is zero, and stores the stream address at +0xa4 through +0xa8. Exact run_frame_motion reads that first stream word as the curve count. Exact set_motion reads the following word as the frame count. Preserve these fields and keep the input archive read-only. The direct checker reports MISMATCH score 14 at 180/188 bytes with three resolved relocations and no owned data, byte-identical to the previous build."
 }
