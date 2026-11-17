@@ -15,8 +15,8 @@
   "0x22fa88"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 6,
- "blocker": "Only tail instruction scheduling: count/attacks loads reverse across sll; frame pointer store occurs before frameCount/attacks stores. Registers and all control flow match.",
- "notes": "2026-11-17: eight trials. Initialize key=type outside conditional, then key=21; if(type!=20)key=(type==22)?23:type, removes remap jump/alignment gap. Tail preloads and frames-first source ordering give29\u219221\u21926. Alternative preload order/helper23; store order/explicit index6; no-schedule-insns2 21. Fresh check MISMATCH376/376 B, firstdiff0x144."
+ "state": "exact",
+ "score": 0,
+ "blocker": "",
+ "notes": "2026-11-17: eight trials. Initialize key=type outside conditional, then key=21; if(type!=20)key=(type==22)?23:type, removes remap jump/alignment gap. Tail preloads and frames-first source ordering give29\u219221\u21926. Alternative preload order/helper23; store order/explicit index6; no-schedule-insns2 21. Fresh check MISMATCH376/376 B, firstdiff0x144. Root-authorized targeted RTL phase: five compiler invocations6,2,30,18,0. Established TU021 MotionEntry*(16B) and Animation* types replace draft char* streams/U* current frame; RideInfo* also corrects the ground-proven revise_motion_pos argument. Distinct pointer alias sets remove the spurious attacks-load anti-dependency on the frames store, restoring count/attacks load scheduling. Tail source stores frames, attacks, current frame, frameCount make the count store the final unit-pointer use (REG_DEAD), then stable attacks/current-frame order reproduces the original. Fresh authoritative MATCH376/376 at0x22fa88,15 relocations,no owned data. Compiler/assembler unchanged; no shared header/tool/macro/qualifier changes."
 }
