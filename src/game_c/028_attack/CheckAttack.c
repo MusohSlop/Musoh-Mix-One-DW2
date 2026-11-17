@@ -31,9 +31,8 @@ void CheckAttack(void){
      if(motion->kind!=136 && !(motion->attack->flags&8))continue;
     }
     result=check_hit(unit,target);
-    if(result==1)unit->hitmask|=result<<j;
-    else if(result==2){motion=unit->motion;break;}
-    motion=unit->motion;
+    if(result==1){unit->hitmask|=result<<j;motion=unit->motion;}
+    else {motion=unit->motion;if(result==2)break;}
    }
   }
   if(motion->attack->end<=motion->frame)unit->hitmask=0;

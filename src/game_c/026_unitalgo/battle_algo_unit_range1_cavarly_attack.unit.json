@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x235028"], "tier": "exact", "state": "nonmatching", "score": 12, "note": "two extras in original: andi 0xff re-extension of u->type after the cavalry() merge, and a nop before the battle_percentage sum loop head; source from legacy sweep (sw .1)"}
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x235028"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 12,
+  "note": "two extras in original: andi 0xff re-extension of u->type after the cavalry() merge, and a nop before the battle_percentage sum loop head; source from legacy sweep (sw .1) | wave091/E: eight bounded cavalry helper/type-local/narrowing variants remain 12-56; missing andi likely also accounts for missing loop alignment nop."
+}

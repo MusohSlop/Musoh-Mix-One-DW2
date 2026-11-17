@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x220178"], "tier": "exact", "state": "nonmatching", "score": 36, "note": "register allocation of the mask copy and block coordinates; structure and size match"}
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x220178"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 16,
+  "note": "register allocation of the mask copy and block coordinates; structure and size match | wave091/E: 36->16 via shared AllBlocks helper taking byte mask. Int/value-coordinate helper, mask types/copies no gain; eight variants total."
+}

@@ -1,1 +1,21 @@
-{"compile": ["--small-data", "8", "--compiler-version", "2.9-ee-990721", "--assembler-version", "2.9-ee-991111a"], "check": ["--relocate"], "bindings": null, "functions": ["0x21d098"], "tier": "exact", "state": "nonmatching", "score": 54, "note": "operand order of the maindata slot address add and v0/v1 choice for the reloaded group data pointer; control flow matches"}
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x21d098"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 54,
+  "note": "operand order of the maindata slot address add and v0/v1 choice for the reloaded group data pointer; control flow matches | wave091/E: eight attempts: area helper/local/byte return, integer slot address, no-gcse and 991111 profiles do not improve 54."
+}

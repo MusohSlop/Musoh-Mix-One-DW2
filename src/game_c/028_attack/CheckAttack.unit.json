@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x23f168"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 104
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x23f168"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 87,
+  "note": "wave091/E: 104->87 with per-arm motion reload after hit result. Eight variants; remaining pre-attack motion/float copies, loop-hoisted result==2 constant, combo narrowing."
 }

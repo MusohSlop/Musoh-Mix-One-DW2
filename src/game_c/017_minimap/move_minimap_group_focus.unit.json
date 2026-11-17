@@ -1,0 +1,22 @@
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-shortloop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x224fd0"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 60,
+  "note": "wave091/E: first complete draft from original assembly, eight variants. Separate x/z pointers reproduce all inner state-update blocks; remaining duplicate mm_data high-address pseudo, entry scheduling, and register allocation (516/528 bytes).",
+  "blocker": "mm_data high address kept once in t2 rather than copied into s1/t4; extra original save and alignment follow"
+}

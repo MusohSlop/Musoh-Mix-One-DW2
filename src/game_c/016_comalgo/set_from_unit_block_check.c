@@ -15,29 +15,27 @@ typedef struct {
     BcData *data;               /* 0x4c */
 } BcUnit;
 extern unsigned char block_data[80][80];
+static __inline__ int AllBlocks(BcUnit *g, unsigned char mask)
+{
+    int i, flag = 1;
+    for (i = 0; i < 25; i++) {
+        if (!(block_data[g->block[0] * 5 + i / 5][g->block[1] * 5 + i % 5] & mask)) {
+            flag = 0;
+            break;
+        }
+    }
+    return flag;
+}
+
 void set_from_unit_block_check(BcUnit *g)
 {
-    int i, flag, mask, m;
+    int mask, m;
     if (g->data->kind == 4) return;
     m = g->mask;
     mask = m;
-    flag = 1;
-    for (i = 0; i < 25; i++) {
-        if (!(block_data[g->block[0] * 5 + i / 5][g->block[1] * 5 + i % 5] & mask)) {
-            flag = 0;
-            break;
-        }
-    }
-    if (!flag) return;
+    if (!AllBlocks(g, mask)) return;
     mask = (m & 1) ? 2 : 1;
-    flag = 1;
-    for (i = 0; i < 25; i++) {
-        if (!(block_data[g->block[0] * 5 + i / 5][g->block[1] * 5 + i % 5] & mask)) {
-            flag = 0;
-            break;
-        }
-    }
-    if (flag) return;
+    if (AllBlocks(g, mask)) return;
     if (block_data[g->target_block[0] * 5 + g->cell / 5][g->target_block[1] * 5 + g->cell % 5] & 1) g->mask = 1;
     else g->mask = 2;
     g->x = g->target_x;
