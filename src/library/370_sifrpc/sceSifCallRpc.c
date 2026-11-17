@@ -10,16 +10,16 @@ int sceSifCallRpc(sceSifClientData *cd, unsigned int fno, unsigned int mode, voi
     if (call == 0)
         return -1;
     cd->para = end_para;
+    cd->rpcd.pid = ((RpcPktHeader *)call)->rpc_id;
     cd->rpcd.paddr = call;
-    cd->rpcd.pid = call->call.rpc_id;
     cd->func = end_func;
     call->call.rpc_number = fno;
     call->call.send_size = ssize;
     call->call.receive = (unsigned int)receive;
     call->call.recv_size = rsize;
     call->call.pkt_addr = (unsigned int)call;
-    call->call.client = (unsigned int)cd;
     call->call.server = (unsigned int)cd->serve;
+    call->call.client = (unsigned int)cd;
     if (!(mode & 2)) {
         if (ssize > 0)
             sceSifWriteBackDCache(send, ssize);
@@ -32,19 +32,19 @@ int sceSifCallRpc(sceSifClientData *cd, unsigned int fno, unsigned int mode, voi
         else
             call->call.rmode = 1;
         cd->rpcd.tid = -1;
-        if (sceSifSendCmd(0x8000000a, call, 0x40, send, cd->buff, ssize))
-            return 0;
-        return -2;
+        if (sceSifSendCmd(0x8000000a, call, 0x40, send, cd->buff, ssize) == 0)
+            return -2;
+    } else {
+        sema.initCount = 0;
+        sema.maxCount = 1;
+        cd->rpcd.tid = CreateSema(&sema);
+        if (cd->rpcd.tid < 0)
+            return -3;
+        call->call.rmode = 1;
+        if (sceSifSendCmd(0x8000000a, call, 0x40, send, cd->buff, ssize) == 0)
+            return -2;
+        WaitSema(cd->rpcd.tid);
+        DeleteSema(cd->rpcd.tid);
     }
-    sema.initCount = 0;
-    sema.maxCount = 1;
-    cd->rpcd.tid = CreateSema(&sema);
-    if (cd->rpcd.tid < 0)
-        return -3;
-    call->call.rmode = 1;
-    if (sceSifSendCmd(0x8000000a, call, 0x40, send, cd->buff, ssize) == 0)
-        return -2;
-    WaitSema(cd->rpcd.tid);
-    DeleteSema(cd->rpcd.tid);
     return 0;
 }

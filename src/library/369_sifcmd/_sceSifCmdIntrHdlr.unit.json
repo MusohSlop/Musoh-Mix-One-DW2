@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 40,
  "blocker": "pkt is 7 qwords (frame 144); a volatile hdr pointer reproduces the cid reloads and lbu+andi (not ruled on); remaining: copy-loop guard is beq n==0 (combine knows n>=0) where the original has blez, and src/hdr share one register (original copies hdr into a2)",
- "wave091": "Pointer-based forward copy (dst/src advancing) lowers56 ->40. Countdown64, while89, rounded-count79, callback local56, combined64 and table pbuf reload64 do not improve. Existing volatile hdr draft is unchanged and still requires a formal shared declaration/audit before any exact claim."
+ "wave091": "Pointer-based forward copy (dst/src advancing) lowers56 ->40. Countdown64, while89, rounded-count79, callback local56, combined64 and table pbuf reload64 do not improve. Existing volatile hdr draft is unchanged and still requires a formal shared declaration/audit before any exact claim.",
+ "wave091_C": "Targeted no-rerun-loop-opt remains40; existing local volatile qualification remains unruled. No change."
 }

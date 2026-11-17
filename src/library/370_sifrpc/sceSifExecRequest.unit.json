@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 14,
  "blocker": "regalloc: s2/s3 swapped between the reply pointer (rec) and the DMA count n; declaration order, ternary len, while-loop forms: no change | LF: global-alloc priority (log2(refs)*refs/live) rec 6/54 beats n 7/66; n=0 placement, if/else n, dmat[n]...n++ forms give 14-142",
- "wave091": "Wave 091: n+1 at DMA call, count including reply from initialization, incremented DMA pointer and unsigned count tried (48/74/38/14). No improvement from 14."
+ "wave091": "Wave 091: n+1 at DMA call, count including reply from initialization, incremented DMA pointer and unsigned count tried (48/74/38/14). No improvement from 14.",
+ "wave091_C": "Targeted no-rerun-loop-opt remains14; no source change."
 }
