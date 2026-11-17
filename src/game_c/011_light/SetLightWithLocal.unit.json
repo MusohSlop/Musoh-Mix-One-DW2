@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 20,
- "blocker": "all VU0 runs byte-identical (ee_vu0_dist3d, ee_vscale_xyzw, ee_vsub_xyzw); remaining: inactive-light skip is `bnez v0; nop; nop; b L; addiu a3` in the original, beql in ours",
- "note": "Nov17 B: following root suggestion, targeted no-rerun-loop-opt gives41 vs20 retained. Root already covered shortloop, positive-arm and index-loop variants; no broad profile sweep."
+ "score": 18,
+ "blocker": "Inactive-light branch form and snapshot cursor scheduling.",
+ "note": "Use aligned native light vectors and advance the 96-byte hardware snapshot by address across the observed adjacent BSS storage. Whole 404/416 B MISMATCH, ten grounded relocations, no owned data. The VU0 operations remain byte-identical."
 }
