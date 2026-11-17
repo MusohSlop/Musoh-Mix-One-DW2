@@ -1,1 +1,22 @@
-{"sections": {".rodata": {"section": ".rodata", "offset": 44840}, ".lit4": {"section": ".lit4", "offset": 5204}}, "symbols": {"counter_345": {"symbol": "counter.345", "address": "0x3bce98"}}}
+{
+ "sections": {
+  ".rodata": {
+   "section": ".rodata",
+   "offset": 44928
+  },
+  ".lit4": {
+   "section": ".lit4",
+   "offset": 5204
+  },
+  ".rodata.loading": {
+   "section": ".rodata",
+   "offset": 44840
+  }
+ },
+ "symbols": {
+  "counter_345": {
+   "symbol": "counter.345",
+   "address": "0x3bce98"
+  }
+ }
+}

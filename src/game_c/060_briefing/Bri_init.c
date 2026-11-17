@@ -1,1275 +1,434 @@
-/* Bri_init: m2c --valid-syntax mechanical draft (wave6/big2d); field accesses still raw offsets, types not recovered. */
-typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
-typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64;
-typedef float f32; typedef double f64;
-typedef int s128 __attribute__((mode(TI))); typedef unsigned int u128 __attribute__((mode(TI)));
-#define NULL ((void *)0)
-/*
- * This header contains macros emitted by m2c in "valid syntax" mode,
- * which can be enabled by passing `--valid-syntax` on the command line.
- *
- * In this mode, unhandled types and expressions are emitted as macros so
- * that the output is compilable without human intervention.
- */
+/* briefing.c: allocate the briefing scene and initialize both GS packet pages.
+ * Matrix and packet helpers are recovered from their out-of-line siblings. */
+#include "ee_macros.h"
+#include "060_briefing.h"
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned long long u64;
 
-#ifndef M2C_MACROS_H
-#define M2C_MACROS_H
+typedef struct BriSprt {            /* 0x40: GIF tag, RGBAQ, UV/XYZ2 x2 */
+    u64 tag[2];
+    u64 rgba;                       /* 0x10 */
+    u16 u0, v0;                     /* 0x18 */
+    int pad1c;
+    u16 x0, y0;                     /* 0x20 */
+    int z0;
+    u16 u1, v1;                     /* 0x28 */
+    int pad2c;
+    u16 x1, y1;                     /* 0x30 */
+    int z1;
+    u64 pad38;
+} BriSprt;
 
-/* Unknown types */
-typedef s32 M2C_UNK;
-typedef s8  M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
+typedef struct BriGVtx {
+    u64 rgba;
+    u16 x, y;
+    int z;
+} BriGVtx;
 
-/* Unknown field access, like `*(type_ptr) &expr->unk_offset` */
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
+typedef struct BriGour {            /* 0x50: 4-vertex gouraud strip */
+    u64 tag;
+    BriGVtx v[4];                   /* 0x08 */
+    u64 pad48;
+} BriGour;
 
-/* Bitwise (reinterpret) cast */
-#define M2C_BITWISE(type, expr) ((type)(expr))
+typedef struct BriLine {            /* 0x80: closed 5-vertex line strip */
+    u64 tag[5];
+    BriGVtx v[5];                   /* 0x28 */
+    u64 pad78;
+} BriLine;
 
-/* Unaligned reads */
-#define M2C_LWL(expr) (expr)
-#define M2C_FIRST3BYTES(expr) (expr)
-#define M2C_UNALIGNED32(expr) (expr)
+typedef struct BriPacket {          /* 0xd10 bytes per frame at brbuf+0x21c0 */
+    unsigned int vif[4]; u64 gif[2];
+    BriSprt spr[14];                /* 0x020 */
+    u64 tag3a0[2];
+    BriSprt bar[18];                /* 0x3b0 */
+    u64 tag830[2];
+    BriGour gour[9];                /* 0x840 */
+    u64 tagb10[2];
+    BriGour sel[2];                 /* 0xb20 */
+    u64 tagbc0[2];
+    BriGour jr[4];                  /* 0xbd0 */
+} BriPacket;
 
-/* Unhandled instructions */
-#define M2C_ERROR(desc) (0)
-#define M2C_TRAP_IF(cond) (0)
-#define M2C_BREAK() (0)
-#define M2C_SYNC() (0)
-#define M2C_DCACHE_CLEAN(addr) (0)
-#define M2C_DCACHE_INVALIDATE(addr) (0)
-#define M2C_DCACHE_CLEAN_INVALIDATE(addr) (0)
-#define M2C_DCACHE_BLOCK_SETZERO(addr) (0)
-#define M2C_DCACHE_BLOCK_SETZERO_LOCKED(addr) (0)
-#define M2C_ICACHE_INVALIDATE(addr) (0)
-#define M2C_PREFETCH(addr) (0)
-#define M2C_PREFETCH_STORE(addr) (0)
 
-#define GLUE_F64(a, b) (0.0)
-#define MULT_HI(a, b) (0)
-#define MULTU_HI(a, b) (0)
-#define DMULT_HI(a, b) (0)
-#define DMULTU_HI(a, b) (0)
-#define CLZ(x) (0)
-#define REVERSE_BITS(x) (0)
-#define ROTATE_RIGHT(x, shift) (0)
-#define ARM_RRX(x, carry) (0)
-#define BSWAP32(x) (0)
-#define BSWAP16(x) (0)
-#define BSWAP16X2(x) (0)
+typedef float BriMatrix[4][4] __attribute__((aligned(16)));
+typedef struct BriModels {
+    BriMatrix stage, stage_light, stage_color;
+    BfVec4 stage_rot, stage_pos;
+    BriMatrix model[54];
+    BfVec4 rot[54], pos[54];
+    BriMatrix light[54];
+} BriModels;
+typedef struct BriLeader {
+    unsigned short x, z;
+    unsigned char direction, pad05[9], active, pad0f, player;
+} BriLeader;
+typedef struct BriGroup {
+    float x, z;
+    unsigned char pad08[0x18-8];
+    float angle;
+    unsigned char pad1c[0x26-0x1c], count, pad27[0x34-0x27], type;
+    unsigned char pad35[0x4c-0x35];
+    BriLeader *leader;
+} BriGroup;
+extern BriGroup group_info[2][255];
+extern unsigned char maindata[], gstatus[], situ_save_data[];
+extern unsigned char mem_lev_to[][3];
+extern int bf_team[2], bf_data_max, selgifcnt;
+extern short bf_sp_data[][9], bf_s_xy[][9], bf_g_xy[][4];
+extern volatile int gScreenX, gScreenY, gResV_div;
+extern u64 SPTEX_TAG[2], GR_TAG[2], LS5_TAG[2];
+extern BfVec4 bf_color0, bf_color1, bf_color2, bf_ambient;
+extern void SetClearColor(int,int,int), KPutsStandard(void), setup_View(void), init_fog_fab(void);
+extern void *memalign(int,int);
+extern int FlushCache(int);
+extern void g_set_Matrix(float m[4][4],float*,float*,float);
+extern void sceVu0LightColorMatrix(float m[4][4],float*,float*,float*,float*);
+extern void set_army_data(int), g_init_MatRotPos(float m[4][4],float*,float*), get_jh_id(int,int);
+extern void g_set_smallmap_kyoten(BriMatrix*,BfVec4*,BfVec4*,float*,int*,int*,void*,BriMatrix*);
+extern void set_objalpha(int), set_briefing_model(int), set_general_name_id(int), mem_lev_up(int);
+extern void g_set_DefMenuEnv(void*), SetAlphaEnv(void*,int,int,int,int), g_make_mode_moji_vifgt(void*);
+extern void g_init_SpriTex(BriSprt*,int), init_gour(BriGour*,int);
+extern void g_init_briefing_stagename_back(BriGour*), g_init_briefing_back(void*);
+#define BLACK 0x100000000ULL
+#define MD_INT(off) (*(int *)(maindata+(off)))
 
-/* Carry/overflow bits from partially-implemented instructions */
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-
-/* Memcpy patterns */
-#define M2C_MEMCPY_ALIGNED memcpy
-#define M2C_MEMCPY_UNALIGNED memcpy
-#define M2C_STRUCT_COPY memcpy
-
-/* Sh2 control register loads/stores */
-#define M2C_LOAD_SR() (0)
-#define M2C_LOAD_GBR() (0)
-#define M2C_LOAD_VBR() (0)
-#define M2C_STORE_SR(a)
-#define M2C_STORE_GBR(a)
-#define M2C_STORE_VBR(a)
-
-#define M2C_CMP_STR(a, b) (0)
-#define M2C_TAS_B(a) (0)
-
-#endif
-M2C_UNK FlushCache();                        /* extern */
-M2C_UNK KPutsStandard(); /* extern */
-M2C_UNK ScaleMatrix();                  /* extern */
-M2C_UNK SetAlphaEnv(); /* extern */
-M2C_UNK SetCameraInt();                       /* extern */
-M2C_UNK SetCameraPos();                /* extern */
-M2C_UNK SetClearColor();   /* extern */
-M2C_UNK SetView();                                  /* extern */
-s32 check_on_game();                        /* extern */
-M2C_UNK g_init_MatRotPos(); /* extern */
-M2C_UNK g_init_SpriTex(); /* extern */
-M2C_UNK g_init_briefing_back(); /* extern */
-M2C_UNK g_init_briefing_stagename_back(); /* extern */
-M2C_UNK g_make_mode_moji_vifgt();             /* extern */
-M2C_UNK g_set_DefMenuEnv();                   /* extern */
-M2C_UNK g_set_Matrix(); /* extern */
-M2C_UNK g_set_smallmap_kyoten(); /* extern */
-M2C_UNK get_jh_id();                    /* extern */
-M2C_UNK init_fog_fab();                             /* extern */
-M2C_UNK init_gour(); /* extern */
-M2C_UNK make_stage_clip_matrix();                   /* extern */
-M2C_UNK mem_lev_up();               /* extern */
-void *memalign();                   /* extern */
-M2C_UNK sceVu0LightColorMatrix(); /* extern */
-M2C_UNK sceVu0MulMatrix();  /* extern */
-M2C_UNK sceVu0NormalLightMatrix(); /* extern */
-M2C_UNK sceVu0RotMatrix();      /* extern */
-M2C_UNK sceVu0TransMatrix();    /* extern */
-M2C_UNK set_army_data();                         /* extern */
-M2C_UNK set_briefing_model();                /* extern */
-M2C_UNK set_general_name_id(); /* extern */
-M2C_UNK set_objalpha();                      /* extern */
-M2C_UNK setup_View();                   /* extern */
-extern s8 GR_TAG;
-extern s64 LS5_TAG;
-extern s8 SPTEX_TAG;
-extern s8 bf_color0;
-extern s8 bf_color1;
-extern s8 bf_color2;
-extern s32 bf_data_max;
-extern s8 bf_g_xy;
-extern s8 bf_light0;
-extern s8 bf_light1;
-extern s8 bf_light2;
-extern s8 bf_obj_dir;
-extern s8 bf_s_xy;
-extern s8 bf_sp_data;
-extern s8 bf_team;
-extern void *brbuf;
-extern s32 gResV_div;
-extern s32 gScreenX;
-extern M2C_UNK *gScreenY;
-extern s8 group_info;
-extern s8 gstatus;
-extern s8 maindata;
-extern s8 mem_lev_to;
-extern s32 selgifcnt;
-extern s8 situ_save_data;
-
-void Bri_init(s32 arg0) {
-    s8 sp[0x40] __attribute__((aligned(16)));
-    f32 sp0;                                        /* compiler-managed */
-    f32 sp4;                                        /* compiler-managed */
-    f32 sp8;                                        /* compiler-managed */
-    s32 spC;
-    f32 sp40;
-    M2C_UNK sp80;
-    f32 spC0;
-    f32 spC4;
-    f32 spC8;
-    f32 sp100;
-    M2C_UNK sp140;
-    f32 sp180;
-    f32 sp184;
-    f32 sp188;
-    s32 sp190;
-    s32 sp194;
-    s32 sp198;
-    s32 *sp19C;
-    f32 *sp1A0;
-    f32 *sp1A4;
-    void *sp1A8;
-    void *sp1AC;
-    void *sp1B0;
-    void *sp1B4;
-    void *sp1B8;
-    void *sp1BC;
-    void *sp1C0;
-    f32 *sp1C4;
-    void *sp1C8;
-    s32 sp1CC;
-    M2C_UNK *var_a3;
-    M2C_UNK *var_a3_2;
-    f32 *temp_a0_3;
-    f32 *temp_s0_3;
-    f32 *temp_s0_4;
-    f32 temp_f0;
-    f32 temp_f0_2;
-    f32 temp_f1;
-    f32 var_f0;
-    f32 var_f0_2;
-    f32 var_f1;
-    s32 var_t4;
-    s16 temp_a0_6;
-    s16 temp_a2_6;
-    s16 temp_v1_10;
-    s16 temp_v1_11;
-    s16 temp_v1_13;
-    s16 temp_v1_14;
-    s16 temp_v1_8;
-    s16 temp_v1_9;
-    s16 var_a4_3;
-    s16 var_v0_10;
-    s16 var_v0_11;
-    s16 var_v0_12;
-    s16 var_v0_6;
-    s16 var_v0_7;
-    s16 var_v0_9;
-    s16 var_v1_2;
-    s16 var_v1_3;
-    s16 var_v1_4;
-    s16 var_v1_5;
-    s16 var_v1_6;
-    s16 var_v1_7;
-    s32 *temp_v1;
-    s32 *var_s0;
-    s32 *var_v0_2;
-    s32 *var_v0_3;
-    s32 *var_v0_4;
-    s32 temp_a0;
-    s32 temp_a0_5;
-    s32 temp_a0_9;
-    s32 temp_a1;
-    s32 temp_a1_2;
-    s32 temp_a1_4;
-    s32 temp_a1_5;
-    s32 temp_a2_2;
-    s32 temp_a2_5;
-    s32 temp_a3_3;
-    s32 temp_s0_5;
-    s32 temp_s7;
-    s32 temp_s7_2;
-    s32 temp_s7_3;
-    s32 temp_s7_4;
-    s32 temp_s7_5;
-    s32 temp_s7_6;
-    s32 temp_s7_7;
-    s32 temp_s7_8;
-    s32 temp_s7_9;
-    s32 temp_v0;
-    s32 temp_v0_5;
-    s32 temp_v1_4;
-    s32 temp_v1_6;
-    s32 var_a0;
-    s32 var_a0_2;
-    s32 var_a0_3;
-    s32 var_a1;
-    s32 var_a1_2;
-    s32 var_a1_3;
-    s32 var_a1_4;
-    s32 var_a1_5;
-    s32 var_a1_6;
-    s32 var_a2;
-    s32 var_a4;
-    s32 var_a4_2;
-    s32 var_a6;
-    s32 var_s0_2;
-    s32 var_s1_2;
-    s32 var_s1_4;
-    s32 var_s2;
-    s32 var_s4;
-    s32 var_s5;
-    s32 var_s6;
-    s32 var_s6_3;
-    s32 var_s6_4;
-    s32 var_s6_5;
-    s32 var_s7;
-    s32 var_s7_2;
-    s32 var_s7_3;
-    s32 var_s7_4;
-    s32 var_s7_5;
-    s32 var_s7_6;
-    s32 var_s7_7;
-    s32 var_s8;
-    s32 var_v0;
-    s32 var_v0_5;
-    s32 var_v0_8;
-    s32 var_v1;
-    s32 var_v1_8;
-    s64 *var_t5;
-    s64 temp_a0_7;
-    s64 temp_a0_8;
-    s64 temp_a2_3;
-    s64 temp_a2_4;
-    s64 temp_a5;
-    s64 temp_a6;
-    s64 temp_s0_7;
-    s64 temp_s2_5;
-    s64 temp_s3_4;
-    s64 var_a6_2;
-    u16 temp_v0_12;
-    u16 var_a2_3;
-    u16 var_a2_4;
-    u16 var_a3_3;
-    u16 var_a3_5;
-    u16 var_a5_2;
-    u32 var_s6_2;
-    u8 temp_s7_10;
-    void *temp_a0_2;
-    void *temp_a0_4;
-    void *temp_a1_3;
-    void *temp_a1_6;
-    void *temp_a2;
-    void *temp_a3;
-    void *temp_a3_2;
-    void *temp_a4;
-    void *temp_s0;
-    void *temp_s0_2;
-    void *temp_s0_6;
-    void *temp_s1;
-    void *temp_s1_2;
-    void *temp_s1_3;
-    void *temp_s1_4;
-    void *temp_s1_5;
-    void *temp_s2;
-    void *temp_s2_2;
-    void *temp_s2_3;
-    void *temp_s2_4;
-    void *temp_s3;
-    void *temp_s3_2;
-    void *temp_s3_3;
-    void *temp_s4;
-    void *temp_v0_10;
-    void *temp_v0_11;
-    void *temp_v0_2;
-    void *temp_v0_3;
-    void *temp_v0_4;
-    void *temp_v0_6;
-    void *temp_v0_7;
-    void *temp_v0_8;
-    void *temp_v0_9;
-    void *temp_v1_12;
-    void *temp_v1_2;
-    void *temp_v1_3;
-    void *temp_v1_5;
-    void *temp_v1_7;
-    void *var_a2_2;
-    void *var_a3_4;
-    void *var_a5;
-    void *var_a7;
-    void *var_s0_3;
-    void *var_s0_4;
-    void *var_s0_5;
-    void *var_s1;
-    void *var_s1_3;
-    void *var_s2_2;
-
-    sp190 = arg0;
-    var_s7 = 0;
-    SetClearColor(0, 0, 0);
-    brbuf = memalign(0x10, 0x6AB0);
+static __inline__ BriModels *models(void) { return (BriModels *)((char *)brbuf+0x4050); }
+static __inline__ void init_stage(float m[4][4],float *rot,float *trans,float light[4][4],float color[4][4])
+{
+    BriMatrix work, unit, normal;
+    rot[0]=0.0f; rot[1]=0.0f; rot[2]=0.0f; rot[3]=1.0f;
+    trans[0]=-400.0f; trans[1]=0.0f; trans[2]=-400.0f; trans[3]=1.0f;
+    g_set_Matrix(m,rot,trans,1.0f);
+    ee_unit_matrix(unit);
+    sceVu0RotMatrix(work,unit,rot);
+    sceVu0NormalLightMatrix(normal,bf_light0,bf_light1,bf_light2);
+    sceVu0MulMatrix(light,normal,work);
+    sceVu0LightColorMatrix(color,bf_color0,bf_color1,bf_color2,bf_ambient);
     FlushCache(0);
-    sp1C4 = &sp40;
-    M2C_FIELD(brbuf, s32 *, 0x6620) = 6;
-    temp_a4 = brbuf + 0x66D8;
-    temp_a3 = brbuf + 0x66C0;
-    var_a2 = 0;
-    M2C_FIELD(brbuf, s32 *, 0x6618) = sp190;
-    M2C_FIELD(brbuf, s32 *, 0x66B0) = -1;
-    M2C_FIELD(brbuf, s32 *, 0x661C) = 0;
-    M2C_FIELD(brbuf, s32 *, 0x6634) = 0;
-    M2C_FIELD(brbuf, s32 *, 0x6624) = (s32) (M2C_FIELD(&maindata, s32 *, 0x3E98) == 1);
-    M2C_FIELD(brbuf, s32 *, 0x6628) = 0;
-    M2C_FIELD(brbuf, s32 *, 0x66B4) = -1;
-    do {
-        temp_v0 = var_a2 * 4;
-        var_s7 += 1;
-        temp_v1 = temp_a4 + temp_v0;
-        var_a2 = var_s7;
-        *temp_v1 = 0;
-        *(s32 *)(temp_a3 + temp_v0) = 0;
-    } while (var_s7 < 6);
-    temp_s0 = brbuf;
-    KPutsStandard(&maindata, -1, var_a2, temp_a3, temp_a4);
-    var_s0 = temp_s0 + 0x404C;
-    var_v0 = 0x31;
-    do {
-        *var_s0 = 0;
-        var_v0 -= 1;
-        var_s0 -= 4;
-    } while (var_v0 >= 0);
-    var_a1 = 0xB;
-    var_v0_2 = brbuf + 0x671C;
-    do {
-        *var_v0_2 = -1;
-        var_a1 -= 1;
-        var_v0_2 -= 4;
-    } while (var_a1 >= 0);
-    var_a1_2 = 7;
-    var_v0_3 = brbuf + 0x6A34;
-    do {
-        *var_v0_3 = -1;
-        var_a1_2 -= 1;
-        var_v0_3 -= 4;
-    } while (var_a1_2 >= 0);
-    var_v0_4 = brbuf + 0x6670;
-    var_a1_3 = 1;
-    do {
-        *var_v0_4 = -1;
-        var_a1_3 -= 1;
-        var_v0_4 -= 4;
-    } while (var_a1_3 >= 0);
-    M2C_FIELD(brbuf, s32 *, 0x6650) = -1;
-    M2C_FIELD(brbuf, s32 *, 0x6684) = 0;
-    M2C_FIELD(brbuf, s32 *, 0x6680) = (s32) (M2C_FIELD(brbuf, s32 *, 0x6628) << 5);
-    setup_View(-1, var_a1_3);
-    SetView();
-    make_stage_clip_matrix();
-    init_fog_fab();
-    M2C_FIELD(brbuf, s32 *, 0x4110) = 0;
-    temp_s1 = brbuf + 0x4110;
-    M2C_FIELD(temp_s1, s32 *, 4) = 0;
-    temp_v0_2 = brbuf + 0x4120;
-    M2C_FIELD(temp_s1, s32 *, 8) = 0;
-    temp_s2 = brbuf + 0x4090;
-    M2C_FIELD(temp_s1, f32 *, 0xC) = 1.0f;
-    M2C_FIELD(brbuf, f32 *, 0x4120) = -400.0f;
-    temp_s0_2 = brbuf + 0x40D0;
-    M2C_FIELD(temp_v0_2, f32 *, 8) = -400.0f;
-    M2C_FIELD(temp_v0_2, s32 *, 4) = 0;
-    M2C_FIELD(temp_v0_2, f32 *, 0xC) = 1.0f;
-    g_set_Matrix(brbuf + 0x4050, temp_s1, temp_v0_2, 0x3F800000);
-    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf4xyzw, $vf0xyzw, $vf0xyzw */);
-    M2C_ERROR(/* unknown instruction: vadd.w $vf4w, $vf4w, $vf0w */);
-    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf5xyzw, $vf4xyzw */);
-    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf6xyzw, $vf5xyzw */);
-    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf7xyzw, $vf6xyzw */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf4, 0x30($v1) */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf5, 0x20($v1) */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf6, 0x10($v1) */);
-    M2C_ERROR(/* unknown instruction: sqc2 $vf7, ($v1) */);
-    sceVu0RotMatrix(sp, sp1C4, temp_s1);
-    sceVu0NormalLightMatrix(&sp80, &bf_light0, &bf_light1, (M2C_UNK *)0x3776C0);
-    sceVu0MulMatrix(temp_s2, &sp80, sp);
-    sceVu0LightColorMatrix(temp_s0_2, &bf_color0, &bf_color1, &bf_color2, 0x377700);
+}
+static __inline__ void set_object(float m[4][4],float *rot,float *trans,float light[4][4],float scale)
+{
+    BriMatrix work, unit, normal;
+    bri_set_matrix(m,rot,trans,scale);
+    ee_unit_matrix(unit);
+    sceVu0RotMatrix(work,unit,rot);
+    sceVu0NormalLightMatrix(normal,bf_light0,bf_light1,bf_light2);
+    sceVu0MulMatrix(light,normal,work);
+}
+static __inline__ void init_camera(float *camera,float *target)
+{
+    camera[0]=910.0f;camera[1]=810.0f;camera[2]=0.0f;camera[3]=0.0f;
+    target[0]=0.0f;target[1]=-20.0f;target[2]=0.0f;target[3]=1.0f;
+}
+static __inline__ void rotate_camera(float *camera,float *target)
+{
+    float position[4];
+    if(camera[2]<-3.1415927f) camera[2]+=6.2831855f;
+    else if(camera[2]>=3.1415927f) camera[2]-=6.2831855f;
+    position[0]=ee_vu0_sin(camera[2])*camera[0]+target[0];
+    position[1]=-camera[1]+target[1];
+    position[2]=ee_vu0_cos(camera[2])*-camera[0]+target[2];
+    position[3]=1.0f;
+    SetCameraPos(position); SetCameraInt(target); SetView(); make_stage_clip_matrix();
+}
+static __inline__ int general_marker(int side,int general)
+{
+    int index,count=side==0?0:12;
+    for(index=0;index<12;index++) {
+        if(check_on_game(side,index)>=5) {
+            if(index==general) break;
+            count++;
+        }
+    }
+    return count;
+}
+static __inline__ int clip(int value,int lo,int hi)
+{
+    if(value>hi)value=hi;
+    if(value<lo)value=lo;
+    return value;
+}
+static __inline__ void clip_ptr(int *value,int lo,int hi)
+{
+    if(*value>hi)*value=hi;
+    if(*value<lo)*value=lo;
+}
+static __inline__ float object_height(int kind)
+{
+    float h=0.0f;
+    switch(kind) { case 4:h=-12.0f;break;case 1:h=-10.0f;break;case 0:h=-8.0f;break;default:h-=6.0f;break; }
+    return h;
+}
+static __inline__ void set_init_data(int *out, short *in, int type)
+{
+    out[0] = in[0];
+    out[2] = in[2];
+    if (type < 1)
+        type = 1;
+    if (type == 1) {
+        out[1] = in[1];
+        out[3] = in[3];
+    } else {
+        out[1] = in[1] >> 1;
+        out[3] = in[3] >> 1;
+    }
+}
+
+static __inline__ void add_gscreen(int *v)
+{
+    v[0] += gScreenX;
+    v[1] += gScreenY;
+    v[2] += gScreenX;
+    v[3] += gScreenY;
+}
+
+static __inline__ void sll_4(int *v)
+{
+    v[0] <<= 4;
+    v[1] <<= 4;
+    v[2] <<= 4;
+    v[3] <<= 4;
+}
+
+static __inline__ void set_sprt_xyz(BriSprt *p, int *v, int z)
+{
+    p->x0 = v[0];
+    p->y0 = v[1];
+    p->z0 = z;
+    p->x1 = v[2];
+    p->y1 = v[3];
+    p->z1 = z;
+}
+
+static __inline__ void set_gour_xyz(BriGour *p, int *v, int z)
+{
+    p->v[0].x = v[0];
+    p->v[0].y = v[1];
+    p->v[0].z = z;
+    p->v[1].x = v[2];
+    p->v[1].y = v[1];
+    p->v[1].z = z;
+    p->v[2].x = v[0];
+    p->v[2].y = v[3];
+    p->v[2].z = z;
+    p->v[3].x = v[2];
+    p->v[3].y = v[3];
+    p->v[3].z = z;
+}
+
+static __inline__ void set_gour_col(BriGour *p, u64 c)
+{
+    p->v[3].rgba = c;
+    p->v[2].rgba = c;
+    p->v[1].rgba = c;
+    p->v[0].rgba = c;
+}
+
+
+static __inline__ void set_sprt_uv(BriSprt *p,int *v)
+{ p->u0=v[0];p->v0=v[1];p->u1=v[2];p->v1=v[3]; }
+static __inline__ void clear_font(void)
+{
+    int i; int *flags=(int *)((char *)brbuf+0x3f88);
+    KPutsStandard();
+    for(i=49;i>=0;i--)flags[i]=0;
+}
+void Bri_init(int mode)
+{
+    int i,j,side,n,value,frame;
+    SetClearColor(0,0,0);
+    brbuf=memalign(16,sizeof(BriefingBuf));
     FlushCache(0);
-    temp_v0_3 = brbuf + 0x62F0;
-    M2C_FIELD(brbuf, f32 *, 0x62F0) = 910.0f;
-    temp_v1_2 = brbuf + 0x6300;
-    M2C_FIELD(temp_v0_3, f32 *, 4) = 810.0f;
-    M2C_FIELD(temp_v0_3, f32 *, 8) = 0.0f;
-    M2C_FIELD(temp_v0_3, s32 *, 0xC) = 0;
-    M2C_FIELD(brbuf, f32 *, 0x6300) = 0.0f;
-    M2C_FIELD(temp_v1_2, f32 *, 4) = -20.0f;
-    M2C_FIELD(temp_v1_2, f32 *, 0xC) = 1.0f;
-    M2C_FIELD(temp_v1_2, f32 *, 8) = 0.0f;
-    temp_f1 = M2C_FIELD(temp_v0_3, f32 *, 8);
-    if (temp_f1 < -3.1415927f) {
-        var_f0 = temp_f1 + 6.2831855f;
-        goto block_14;
+    brbuf->menu_count=6;brbuf->mode6618=mode;brbuf->player=-1;
+    brbuf->time=0;brbuf->selection_anim=0;brbuf->game=(MD_INT(0x3e98)==1);
+    brbuf->stage6628=0;brbuf->enemy_player=-1;
+    for(i=0;i<6;i++){brbuf->old_menu[i]=0;brbuf->menu[i]=0;}
+    clear_font();
+    for(i=11;i>=0;i--)brbuf->general_name[i]=-1;
+    for(i=7;i>=0;i--)brbuf->text_handle[i]=-1;
+    for(i=1;i>=0;i--)(&brbuf->item_id)[i]=-1;
+    brbuf->text_id=-1;brbuf->menu_fade=0;brbuf->scroll=brbuf->stage6628<<5;
+    setup_View();SetView();make_stage_clip_matrix();init_fog_fab();
+    init_stage(models()->stage,models()->stage_rot,models()->stage_pos,models()->stage_light,models()->stage_color);
+    init_camera(brbuf->camera,brbuf->target);
+    rotate_camera(brbuf->camera,brbuf->target);
+    if(mode==0)set_army_data(0);
+    brbuf->general=maindata[0x3e90];
+    for(i=0;i<54;i++){
+        brbuf->state[i]=0;brbuf->object_kind[i]=0;
+        g_init_MatRotPos(models()->model[i],models()->rot[i],models()->pos[i]);
     }
-    if (temp_f1 >= 3.1415927f) {
-        var_f0 = temp_f1 - 6.2831855f;
-block_14:
-        M2C_FIELD(temp_v0_3, f32 *, 8) = var_f0;
-    }
-    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-    M2C_ERROR(/* unknown instruction: vcallms 0x0 */);
-    sp0 = (M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * M2C_FIELD(brbuf, f32 *, 0x62F0)) + M2C_FIELD(brbuf, f32 *, 0x6300);
-    sp4 = -M2C_FIELD(temp_v0_3, f32 *, 4) + M2C_FIELD(temp_v1_2, f32 *, 4);
-    M2C_ERROR(/* unknown instruction: qmtc2 $a5, $vf1 */);
-    M2C_ERROR(/* unknown instruction: vcallms 0x10 */);
-    spC = 0x3F800000;
-    sp8 = (M2C_ERROR(/* unknown instruction: qmfc2.i $a5, $vf1 */) * -M2C_FIELD(brbuf, f32 *, 0x62F0)) + M2C_FIELD(temp_v1_2, f32 *, 8);
-    SetCameraPos(sp, temp_v0_3);
-    SetCameraInt(temp_v1_2);
-    SetView();
-    make_stage_clip_matrix();
-    var_a3 = (M2C_UNK *)0x370000;
-    if (sp190 == 0) {
-        set_army_data(sp190);
-        var_a3 = &maindata;
-    }
-    var_s7_2 = 0;
-    var_a1_4 = 0;
-    M2C_FIELD(brbuf, s32 *, 0x6A7C) = (s32) M2C_FIELD(var_a3, u8 *, 0x3E90);
-    do {
-        temp_a1 = var_s7_2 * 0x10;
-        temp_v0_4 = brbuf + (var_a1_4 * 4);
-        M2C_FIELD(temp_v0_4, s32 *, 0x6720) = 0;
-        M2C_FIELD(temp_v0_4, s32 *, 0x67F8) = 0;
-        g_init_MatRotPos(brbuf + ((var_s7_2 << 6) + 0x4130), brbuf + (temp_a1 + 0x4EB0), brbuf + (temp_a1 + 0x5210), brbuf);
-        var_s7_2 += 1;
-        var_a1_4 = var_s7_2;
-    } while (var_s7_2 < 0x36);
-    var_s6 = 0;
-    sp1A4 = &sp100;
-    var_a0 = 0;
-    do {
-        get_jh_id(var_a0, 0);
-        var_s4 = var_s6 * 0xC;
-        sp1A0 = &sp180;
-        var_s7_3 = 0;
-        var_a1_5 = 0;
-        sp194 = var_s6 * 0x1EC0;
-        var_s8 = var_s4 * 0x10;
-        sp198 = var_s6 * 0x4FB0;
-        var_s5 = var_s4 * 4;
-        sp19C = (var_s6 * 4) + &bf_team;
-        sp1CC = var_s6 + 1;
-loop_21:
-        temp_v0_5 = check_on_game(var_s6, var_a1_5);
-        if (temp_v0_5 >= 4) {
-            temp_a0 = M2C_FIELD((sp194 + (var_s7_3 * 0x290) + &maindata), s32 *, 0x258);
-            temp_s3 = sp198 + (&group_info + (temp_a0 * 0x50));
-            var_v0_5 = temp_v0_5 < 5;
-            if (M2C_FIELD(M2C_FIELD(temp_s3, void **, 0x4C), u8 *, 0x10) == 0) {
-                M2C_FIELD(brbuf, s32 *, 0x66B4) = temp_a0;
-                M2C_FIELD(brbuf, s32 *, 0x66B0) = var_s7_3;
-                var_v0_5 = temp_v0_5 < 5;
-            }
-            if (var_v0_5 == 0) {
-                M2C_FIELD((brbuf + var_s5), s32 *, 0x69B8) = temp_a0;
-                if (sp190 != 0) {
-                    if (M2C_FIELD(temp_s3, u8 *, 0x26) != 0) {
-                        temp_v0_6 = brbuf + (var_s4 * 0x10);
-                        M2C_FIELD(temp_v0_6, s32 *, 0x4EB0) = 0;
-                        M2C_FIELD(temp_v0_6, s32 *, 0x4EB8) = 0;
-                        M2C_FIELD(temp_v0_6, f32 *, 0x4EB4) = (f32) M2C_FIELD(temp_s3, f32 *, 0x18);
-                        M2C_FIELD(temp_v0_6, f32 *, 0x4EBC) = 1.0f;
-                        M2C_FIELD(temp_v0_6, f32 *, 0x5210) = (f32) ((M2C_FIELD(temp_s3, f32 *, 0) / 100.0f) - 400.0f);
-                        M2C_FIELD(temp_v0_6, f32 *, 0x5218) = (f32) ((M2C_FIELD(temp_s3, f32 *, 4) / 100.0f) - 400.0f);
-                        goto block_32;
-                    }
-                    goto block_48;
+    for(side=0;side<2;side++){
+        get_jh_id(side,0);n=side*12;
+        for(j=0;j<12;j++){
+            int active=check_on_game(side,j);
+            if(active>=4){
+                int group_id=MD_INT(side*0x1ec0+j*0x290+0x258);
+                BriGroup *g=&group_info[side][group_id];
+                if(g->leader->player==0){brbuf->enemy_player=group_id;brbuf->player=j;}
+                if(active<5)continue;
+                brbuf->group_id[n]=group_id;
+                if(mode!=0){
+                    if(g->count==0)continue;
+                    models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
+                    models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
+                    models()->pos[n][0]=g->x/100.0f-400.0f;
+                    models()->pos[n][2]=g->z/100.0f-400.0f;
+                }else{
+                    BriLeader *leader=g->leader;
+                    if(leader->active==0)continue;
+                    models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[leader->direction];
+                    models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
+                    models()->pos[n][0]=leader->x-400.0f;models()->pos[n][2]=leader->z-400.0f;
                 }
-                temp_v0_7 = M2C_FIELD(temp_s3, void **, 0x4C);
-                if (M2C_FIELD(temp_v0_7, u8 *, 0xE) != 0) {
-                    temp_v1_3 = brbuf + (var_s4 * 0x10);
-                    M2C_FIELD(temp_v1_3, s32 *, 0x4EB0) = 0;
-                    M2C_FIELD(temp_v1_3, f32 *, 0x5218) = (f32) ((f32) M2C_FIELD(temp_v0_7, u16 *, 2) - 400.0f);
-                    M2C_FIELD(temp_v1_3, f32 *, 0x4EB4) = (f32) *((M2C_FIELD(temp_v0_7, u8 *, 4) * 4) + &bf_obj_dir);
-                    M2C_FIELD(temp_v1_3, f32 *, 0x5210) = (f32) ((f32) M2C_FIELD(temp_v0_7, u16 *, 0) - 400.0f);
-                    M2C_FIELD(temp_v1_3, s32 *, 0x4EB8) = 0;
-                    M2C_FIELD(temp_v1_3, f32 *, 0x4EBC) = 1.0f;
-block_32:
-                    if (M2C_FIELD(M2C_FIELD(temp_s3, void **, 0x4C), u8 *, 0x10) == 0) {
-                        temp_v0_8 = brbuf + var_s5;
-                        M2C_FIELD(temp_v0_8, s32 *, 0x67F8) = 4;
-                        M2C_FIELD(temp_v0_8, f32 *, 0x6540) = 1.0f;
-                    } else {
-                        var_f0_2 = 0.7f;
-                        M2C_FIELD((brbuf + var_s5), s32 *, 0x67F8) = (s32) *sp19C;
-                        if (M2C_FIELD(temp_s3, u8 *, 0x34) == 0) {
-                            var_f0_2 = 1.0f;
-                        }
-                        *(f32 *)(brbuf + 0x6540 + var_s5) = var_f0_2;
-                    }
-                    temp_v1_4 = M2C_FIELD((brbuf + var_s5), s32 *, 0x67F8);
-                    if (temp_v1_4 != 1) {
-                        if (temp_v1_4 < 2) {
-                            if (temp_v1_4 != 0) {
-                                goto block_45;
-                            }
-                            var_f1 = -8.0f;
-                            goto block_46;
-                        }
-                        var_s1 = brbuf + var_s8;
-                        if (temp_v1_4 == 4) {
-                            var_f1 = -12.0f;
-                        } else {
-block_45:
-                            var_f1 = 0.0f - 6.0f;
-                            goto block_46;
-                        }
-                    } else {
-                        var_f1 = -10.0f;
-block_46:
-                        var_s1 = brbuf + var_s8;
-                    }
-                    M2C_FIELD(var_s1, f32 *, 0x5214) = var_f1;
-                    temp_s2_2 = (var_s4 << 6) + brbuf;
-                    temp_s1_2 = var_s1 + 0x4EB0;
-                    temp_f0 = M2C_FIELD((brbuf + var_s5), f32 *, 0x6540);
-                    temp_s0_3 = temp_s2_2 + 0x4130;
-                    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf4xyzw, $vf0xyzw, $vf0xyzw */);
-                    M2C_ERROR(/* unknown instruction: vadd.w $vf4w, $vf4w, $vf0w */);
-                    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf5xyzw, $vf4xyzw */);
-                    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf6xyzw, $vf5xyzw */);
-                    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf7xyzw, $vf6xyzw */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf4, 0x30($s0) */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf5, 0x20($s0) */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf6, 0x10($s0) */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf7, ($s0) */);
-                    sp188 = temp_f0;
-                    sp180 = temp_f0;
-                    sp184 = temp_f0;
-                    M2C_FIELD(sp1A0, f32 *, 0xC) = 1.0f;
-                    ScaleMatrix(temp_s0_3, sp1A0);
-                    sceVu0RotMatrix(temp_s0_3, temp_s0_3, temp_s1_2);
-                    sceVu0TransMatrix(temp_s0_3, temp_s0_3, var_s1 + 0x5210);
-                    M2C_ERROR(/* unknown instruction: vsub.xyzw $vf4xyzw, $vf0xyzw, $vf0xyzw */);
-                    M2C_ERROR(/* unknown instruction: vadd.w $vf4w, $vf4w, $vf0w */);
-                    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf5xyzw, $vf4xyzw */);
-                    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf6xyzw, $vf5xyzw */);
-                    M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf7xyzw, $vf6xyzw */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf4, 0x30($v0) */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf5, 0x20($v0) */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf6, 0x10($v0) */);
-                    M2C_ERROR(/* unknown instruction: sqc2 $vf7, ($v0) */);
-                    var_s4 += 1;
-                    sceVu0RotMatrix(&spC0, sp1A4, temp_s1_2);
-                    var_s8 += 0x10;
-                    var_s5 += 4;
-                    sceVu0NormalLightMatrix(&sp140, &bf_light0, &bf_light1, &bf_light2);
-                    sceVu0MulMatrix(temp_s2_2 + 0x5570, &sp140, &spC0);
-                    if (var_s4 < (sp1CC * 0xC)) {
-                        goto block_48;
-                    }
-                } else {
-                    goto block_48;
+                if(g->leader->player==0){brbuf->object_kind[n]=4;brbuf->object_scale[n]=1.0f;}
+                else{float scale=0.7f;brbuf->object_kind[n]=bf_team[side];if(g->type==0)scale=1.0f;brbuf->object_scale[n]=scale;}
+                models()->pos[n][1]=object_height(brbuf->object_kind[n]);
+                set_object(models()->model[n],models()->rot[n],models()->pos[n],models()->light[n],brbuf->object_scale[n]);
+                n++;if(n>=(side+1)*12)break;
+            }
+        }
+    }
+    if(brbuf->player<0){
+        for(i=0;i<255;i++){
+            BriGroup *g=&group_info[0][i];
+            if(g->leader->player==0){
+                brbuf->enemy_player=i;brbuf->player=11;
+                n=general_marker(0,11);brbuf->group_id[n]=i;
+                if(mode==0){
+                    BriLeader *leader=g->leader;
+                    models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[leader->direction];
+                    models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
+                    models()->pos[n][0]=leader->x-400.0f;models()->pos[n][2]=leader->z-400.0f;
+                }else{
+                    models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
+                    models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
+                    models()->pos[n][0]=g->x/100.0f-400.0f;models()->pos[n][2]=g->z/100.0f-400.0f;
                 }
-            } else {
-                goto block_48;
-            }
-        } else {
-block_48:
-            var_s7_3 += 1;
-            var_a1_5 = var_s7_3;
-            if (var_s7_3 < 0xC) {
-                goto loop_21;
+                brbuf->object_scale[n]=1.0f;models()->pos[n][1]=-12.0f;brbuf->object_kind[n]=4;
+                set_object(models()->model[n],models()->rot[n],models()->pos[n],models()->light[n],brbuf->object_scale[n]);
+                break;
             }
         }
-        var_s6 = sp1CC;
-        var_a0 = var_s6;
-    } while (var_s6 < 2);
-    if (M2C_FIELD(brbuf, s32 *, 0x66B0) < 0) {
-        var_s7_4 = 0;
-        var_a1_6 = 0;
-loop_52:
-        temp_s3_2 = (var_a1_6 * 0x50) + &group_info;
-        if (M2C_FIELD(M2C_FIELD(temp_s3_2, void **, 0x4C), u8 *, 0x10) != 0) {
-            var_s7_4 = var_a1_6 + 1;
-            var_a1_6 = var_s7_4;
-            if (var_s7_4 < 0xFF) {
-                goto loop_52;
+    }
+    g_set_smallmap_kyoten(models()->model,models()->rot,models()->pos,brbuf->object_scale,brbuf->object_kind,brbuf->state,brbuf->bases,models()->light);
+    set_objalpha(0);set_briefing_model(0);brbuf->frame_count=0;
+    if(mode==1){
+        for(i=0;i<4;i++){
+            unsigned char *event=situ_save_data+i*0x110;
+            brbuf->event_data[i]=0;
+            if(*(signed char *)event){
+                n=brbuf->frame_count++;
+                brbuf->event_data[n]=event;brbuf->event_position[n][1]=0.0f;
+                brbuf->event_position[n][0]=*(float *)(event+0x100)/100.0f-400.0f;
+                brbuf->event_position[n][2]=*(float *)(event+0x104)/100.0f-400.0f;
+                brbuf->event_position[n][3]=1.0f;
             }
-        } else {
-            M2C_FIELD(brbuf, s32 *, 0x66B4) = var_s7_4;
-            M2C_FIELD(brbuf, s32 *, 0x66B0) = 0xB;
-            var_s0_2 = 0;
-            var_s2 = 0;
-loop_58:
-            if (var_s2 < 0xC) {
-                if (check_on_game(0, var_s2) >= 5) {
-                    if (var_s2 != 0xB) {
-                        var_s0_2 += 1;
-                        goto block_57;
-                    }
-                } else {
-block_57:
-                    var_s2 += 1;
-                    goto loop_58;
-                }
+        }
+    }
+    value=clip(MD_INT(0x3de8)+MD_INT(0x3de4),-bf_data_max,bf_data_max);
+    brbuf->experience=value;set_general_name_id(value);
+    brbuf->next_experience=clip(value+MD_INT(0x3de0),-bf_data_max,bf_data_max);
+    brbuf->soldier=MD_INT(0x3e04);
+    if(mode){brbuf->hp=MD_INT(0x3ddc);brbuf->attack=MD_INT(0x3dd4);brbuf->defense=MD_INT(0x3dd8);}
+    else{
+        unsigned char *status=gstatus+brbuf->general*0x30+0x17b0;
+        brbuf->hp=*(short *)status;brbuf->attack=status[2];brbuf->defense=status[3];
+    }
+    mem_lev_up(MD_INT(0x3de8)+MD_INT(0x3de4));
+    brbuf->memory_count=MD_INT(0x3e10);clip_ptr(&brbuf->memory_count,0,3);
+    if(brbuf->mode6618==0)value=clip(brbuf->memory_count*2+2,2,9);
+    else value=clip(group_info[0][maindata[0x3e38]].count-1,0,9);
+    brbuf->next_level=value;brbuf->level=value;
+    brbuf->memory_level=MD_INT(0x3e14);
+    value=mem_lev_to[MD_INT(0x3e14)][0];
+    brbuf->rank=(mem_lev_to[1][0]<value)+(mem_lev_to[2][0]<value)+(mem_lev_to[3][0]<value);
+    brbuf->memory_value=MD_INT(0x3e18);
+    brbuf->next_hp=MD_INT(0x3e1c)*30+MD_INT(0x3e14)*10+150;
+    brbuf->next_attack=MD_INT(0x3e20)*30+80;brbuf->next_defense=MD_INT(0x3e24)*30+80;
+    clip_ptr(&brbuf->next_hp,0,400);clip_ptr(&brbuf->next_attack,0,255);clip_ptr(&brbuf->next_defense,0,255);
+    for(frame=0;frame<2;frame++){
+        BriPacket *p;
+        int rect[4];
+        g_set_DefMenuEnv((char *)brbuf+0x20a0+frame*0x90);
+        SetAlphaEnv((char *)brbuf+0x20e0+frame*0x90,2,128,128,1);
+        g_make_mode_moji_vifgt((char *)brbuf+frame*0x5a0);
+        p=(BriPacket *)((char *)brbuf+0x21c0+frame*0xd10);FlushCache(0);
+        p->vif[0]=0x11000000;p->vif[1]=0;p->vif[2]=0;p->vif[3]=0x500000d0;
+        p->gif[0]=SPTEX_TAG[0]+14;p->gif[1]=(SPTEX_TAG[1]&~15ULL)|7;
+        for(i=0;i<14;i++){
+            BriSprt *s=&p->spr[i];
+            g_init_SpriTex(s,bf_sp_data[i][8]+80);
+            set_init_data(rect,bf_sp_data[i],gResV_div);add_gscreen(rect);sll_4(rect);set_sprt_xyz(s,rect,0xfff8);
+            set_init_data(rect,bf_sp_data[i]+4,1);sll_4(rect);set_sprt_uv(s,rect);
+            if((unsigned)i<3)s->rgba=0x180606060ULL;
+        }
+        p->tag3a0[0]=SPTEX_TAG[0]+18;p->tag3a0[1]=(SPTEX_TAG[1]&~15ULL)|7;
+        for(i=0;i<18;i++){
+            BriSprt *s=&p->bar[i];
+            int max;
+            g_init_SpriTex(s,bf_s_xy[i][8]+80);
+            set_init_data(rect,bf_s_xy[i],gResV_div);
+            switch(i){
+            case 6:max=400;value=brbuf->hp;goto gauge;
+            case 7:max=255;value=brbuf->attack;goto gauge;
+            case 8:max=255;value=brbuf->defense;goto gauge;
+            case 9:max=400;value=brbuf->next_hp;goto gauge;
+            case 10:max=255;value=brbuf->next_attack;goto gauge;
+            case 11:max=255;value=brbuf->next_defense;
+            gauge:rect[2]=rect[0]+value*21/max*6;break;
             }
-            M2C_FIELD((brbuf + (var_s0_2 * 4)), s32 *, 0x69B8) = var_s7_4;
-            if (sp190 == 0) {
-                temp_a0_2 = M2C_FIELD(temp_s3_2, void **, 0x4C);
-                temp_v1_5 = brbuf + (var_s0_2 * 0x10);
-                M2C_FIELD(temp_v1_5, s32 *, 0x4EB0) = 0;
-                M2C_FIELD(temp_v1_5, s32 *, 0x4EB8) = 0;
-                M2C_FIELD(temp_v1_5, f32 *, 0x5218) = (f32) ((f32) M2C_FIELD(temp_a0_2, u16 *, 2) - 400.0f);
-                M2C_FIELD(temp_v1_5, f32 *, 0x4EB4) = (f32) *((M2C_FIELD(temp_a0_2, u8 *, 4) * 4) + &bf_obj_dir);
-                M2C_FIELD(temp_v1_5, f32 *, 0x5210) = (f32) ((f32) M2C_FIELD(temp_a0_2, u16 *, 0) - 400.0f);
-                M2C_FIELD(temp_v1_5, f32 *, 0x4EBC) = 1.0f;
-            } else {
-                temp_v0_9 = brbuf + (var_s0_2 * 0x10);
-                M2C_FIELD(temp_v0_9, s32 *, 0x4EB0) = 0;
-                M2C_FIELD(temp_v0_9, s32 *, 0x4EB8) = 0;
-                M2C_FIELD(temp_v0_9, f32 *, 0x4EB4) = (f32) M2C_FIELD(temp_s3_2, f32 *, 0x18);
-                M2C_FIELD(temp_v0_9, f32 *, 0x4EBC) = 1.0f;
-                M2C_FIELD(temp_v0_9, f32 *, 0x5210) = (f32) ((M2C_FIELD(temp_s3_2, f32 *, 0) / 100.0f) - 400.0f);
-                M2C_FIELD(temp_v0_9, f32 *, 0x5218) = (f32) ((M2C_FIELD(temp_s3_2, f32 *, 4) / 100.0f) - 400.0f);
-            }
-            temp_a1_2 = var_s0_2 * 4;
-            temp_s1_3 = brbuf + (var_s0_2 * 0x10);
-            temp_a0_3 = brbuf + 0x6540 + temp_a1_2;
-            temp_s2_3 = (var_s0_2 << 6) + brbuf;
-            *temp_a0_3 = 1.0f;
-            M2C_FIELD(temp_s1_3, f32 *, 0x5214) = -12.0f;
-            temp_f0_2 = *temp_a0_3;
-            temp_s1_4 = temp_s1_3 + 0x4EB0;
-            M2C_FIELD((brbuf + temp_a1_2), s32 *, 0x67F8) = 4;
-            temp_s0_4 = temp_s2_3 + 0x4130;
-            M2C_ERROR(/* unknown instruction: vsub.xyzw $vf4xyzw, $vf0xyzw, $vf0xyzw */);
-            M2C_ERROR(/* unknown instruction: vadd.w $vf4w, $vf4w, $vf0w */);
-            M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf5xyzw, $vf4xyzw */);
-            M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf6xyzw, $vf5xyzw */);
-            M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf7xyzw, $vf6xyzw */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf4, 0x30($s0) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf5, 0x20($s0) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf6, 0x10($s0) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf7, ($s0) */);
-            spC8 = temp_f0_2;
-            spC0 = temp_f0_2;
-            spC4 = temp_f0_2;
-            M2C_FIELD(&spC0, f32 *, 0xC) = 1.0f;
-            ScaleMatrix(temp_s0_4, &spC0);
-            sceVu0RotMatrix(temp_s0_4, temp_s0_4, temp_s1_4);
-            sceVu0TransMatrix(temp_s0_4, temp_s0_4, temp_s1_3 + 0x5210);
-            M2C_ERROR(/* unknown instruction: vsub.xyzw $vf4xyzw, $vf0xyzw, $vf0xyzw */);
-            M2C_ERROR(/* unknown instruction: vadd.w $vf4w, $vf4w, $vf0w */);
-            M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf5xyzw, $vf4xyzw */);
-            M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf6xyzw, $vf5xyzw */);
-            M2C_ERROR(/* unknown instruction: vmr32.xyzw $vf7xyzw, $vf6xyzw */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf4, 0x30($s6) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf5, 0x20($s6) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf6, 0x10($s6) */);
-            M2C_ERROR(/* unknown instruction: sqc2 $vf7, ($s6) */);
-            sceVu0RotMatrix(sp, sp1C4, temp_s1_4);
-            sceVu0NormalLightMatrix(&sp80, &bf_light0, &bf_light1, &bf_light2);
-            sceVu0MulMatrix(temp_s2_3 + 0x5570, &sp80, sp);
+            add_gscreen(rect);sll_4(rect);set_sprt_xyz(s,rect,0xfff8);
+            set_init_data(rect,bf_s_xy[i]+4,1);sll_4(rect);set_sprt_uv(s,rect);s->rgba=BLACK;
         }
+        p->tag830[0]=GR_TAG[0]+9;p->tag830[1]=GR_TAG[1];
+        init_gour(&p->gour[0],1);set_init_data(rect,bf_g_xy[0],gResV_div);
+        add_gscreen(rect);sll_4(rect);set_gour_xyz(&p->gour[0],rect,0xfff8);set_gour_col(&p->gour[0],BLACK);
+        for(i=0;i<2;i++){
+            BriGour *g=&p->gour[7+i];
+            BriLine *line;
+            short *xy=bf_g_xy[3+i];
+            init_gour(g,1);set_init_data(rect,xy,gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff0);set_gour_col(g,BLACK);
+            line=(BriLine *)((char *)brbuf+0x3cc0+frame*0x100+i*0x80);
+            ((unsigned int *)line)[0]=0x11000000;((unsigned int *)line)[1]=0;((unsigned int *)line)[2]=0;((unsigned int *)line)[3]=0x50000007;
+            line->tag[2]=LS5_TAG[0];line->tag[3]=LS5_TAG[1];line->tag[4]=0x30a;
+            line->v[0].x=line->v[4].x=(gScreenX+xy[0])<<4;
+            line->v[0].y=line->v[4].y=line->v[1].y=(gScreenY+xy[1]/gResV_div)<<4;
+            line->v[1].x=line->v[2].x=(gScreenX+xy[2])<<4;
+            line->v[2].y=line->v[3].y=(gScreenY+xy[3]/gResV_div)<<4;
+            line->v[3].x=(gScreenX+xy[0])<<4;
+            line->v[0].z=line->v[1].z=line->v[2].z=line->v[3].z=line->v[4].z=0xfff8;
+            line->v[4].rgba=line->v[0].rgba=line->v[1].rgba=line->v[2].rgba=line->v[3].rgba=BLACK;
+        }
+        g_init_briefing_stagename_back(&p->gour[1]);
+        init_gour(&p->gour[3],1);rect[0]=rect[1]=rect[2]=rect[3]=0;set_gour_xyz(&p->gour[3],rect,0xfff8);
+        p->gour[3].v[3].rgba=p->gour[3].v[2].rgba=0x180200000ULL;
+        p->gour[3].v[1].rgba=p->gour[3].v[0].rgba=0x180606060ULL;
+        init_gour(&p->gour[4],1);set_gour_xyz(&p->gour[4],rect,0xfff8);
+        p->gour[4].v[3].rgba=p->gour[4].v[2].rgba=p->gour[3].v[0].rgba;
+        p->gour[4].v[1].rgba=p->gour[4].v[0].rgba=p->gour[3].v[2].rgba;
+        init_gour(&p->gour[5],1);set_init_data(rect,bf_g_xy[1],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(&p->gour[5],rect,0xfff8);set_gour_col(&p->gour[5],BLACK);
+        init_gour(&p->gour[6],1);set_init_data(rect,bf_g_xy[2],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(&p->gour[6],rect,0xfff8);set_gour_col(&p->gour[6],BLACK);
+        p->tagbc0[0]=GR_TAG[0]+4;p->tagbc0[1]=GR_TAG[1];
+        for(i=0;i<4;i++){
+            init_gour(&p->jr[i],1);rect[0]=rect[1]=rect[2]=rect[3]=0;set_gour_xyz(&p->jr[i],rect,0xfff8);set_gour_col(&p->jr[i],BLACK);
+        }
+        selgifcnt=1;p->tagb10[0]=GR_TAG[0]+2;p->tagb10[1]=GR_TAG[1];
+        for(i=0;i<2;i++){
+            BriGour *g=&p->sel[i];int x;short left;
+            init_gour(g,1);
+            x=gScreenX+(i>=selgifcnt?bf_sp_data[3+i][0]+16:bf_sp_data[3+i][0]);
+            g->v[0].x=(i<selgifcnt?x+16:x)<<4;
+            left=(i>=selgifcnt?x+16:x)<<4;
+            g->v[0].y=(bf_sp_data[3+i][1]/gResV_div+gScreenY)<<4;
+            g->v[2].x=left;g->v[3].x=g->v[1].x=g->v[0].x;
+            g->v[0].z=g->v[1].z=g->v[2].z=g->v[3].z=0xffff;
+            set_gour_col(g,BLACK);
+            g->v[1].y=g->v[2].y=((bf_sp_data[3+i][1]+16)/gResV_div+gScreenY)<<4;
+            g->v[3].y=((bf_sp_data[3+i][1]+32)/gResV_div+gScreenY)<<4;
+        }
+        g_init_briefing_back((char *)brbuf+0x3be0+frame*0x70);
     }
-    g_set_smallmap_kyoten(brbuf + 0x4130, brbuf + 0x4EB0, brbuf + 0x5210, brbuf + 0x6540, brbuf + 0x67F8, brbuf + 0x6720, brbuf + 0x68D0, brbuf + 0x5570);
-    set_objalpha(0);
-    set_briefing_model(0);
-    M2C_FIELD(brbuf, s32 *, 0x6690) = 0;
-    var_a3_2 = (M2C_UNK *)0x370000;
-    if (sp190 == 1) {
-        temp_a2 = brbuf + 0x6458;
-        var_s7_5 = 0;
-        var_v1 = 0;
-        do {
-            *(s32 *)(temp_a2 + (var_v1 * 4)) = 0;
-            temp_a1_3 = (var_v1 * 0x110) + &situ_save_data;
-            var_s7_5 += 1;
-            if (M2C_FIELD(temp_a1_3, s8 *, 0) != 0) {
-                temp_v1_6 = M2C_FIELD(brbuf, s32 *, 0x6690);
-                temp_a0_4 = brbuf + (temp_v1_6 * 0x10);
-                M2C_FIELD(temp_a0_4, s32 *, 0x6374) = 0;
-                *(s32 *)(temp_a2 + (temp_v1_6 * 4)) = temp_a1_3;
-                M2C_FIELD(brbuf, s32 *, 0x6690) = (s32) (temp_v1_6 + 1);
-                M2C_FIELD(temp_a0_4, f32 *, 0x6370) = (f32) ((M2C_FIELD(temp_a1_3, f32 *, 0x100) / 100.0f) - 400.0f);
-                M2C_FIELD(temp_a0_4, f32 *, 0x637C) = 1.0f;
-                M2C_FIELD(temp_a0_4, f32 *, 0x6378) = (f32) ((M2C_FIELD(temp_a1_3, f32 *, 0x104) / 100.0f) - 400.0f);
-            }
-            var_v1 = var_s7_5;
-        } while (var_s7_5 < 4);
-        var_a3_2 = &maindata;
-    }
-    temp_a2_2 = -bf_data_max;
-    temp_a1_4 = M2C_FIELD(var_a3_2, s32 *, 0x3DE8);
-    temp_s7 = temp_a1_4 + M2C_FIELD(var_a3_2, s32 *, 0x3DE4);
-    temp_s7_2 = (bf_data_max < temp_s7) ? bf_data_max : temp_s7;
-    temp_s7_3 = (temp_s7_2 < temp_a2_2) ? temp_a2_2 : temp_s7_2;
-    M2C_FIELD(brbuf, s32 *, 0x6A6C) = temp_s7_3;
-    set_general_name_id(temp_s7_3, temp_a1_4, temp_a2_2, brbuf);
-    temp_s7_4 = temp_s7_3 + M2C_FIELD(var_a3_2, s32 *, 0x3DE0);
-    temp_a1_5 = -bf_data_max;
-    temp_s7_5 = (bf_data_max < temp_s7_4) ? bf_data_max : temp_s7_4;
-    M2C_FIELD(brbuf, s32 *, 0x6A74) = (s32) ((temp_s7_5 < temp_a1_5) ? temp_a1_5 : temp_s7_5);
-    M2C_FIELD(brbuf, s32 *, 0x6A8C) = (s32) M2C_FIELD(var_a3_2, s32 *, 0x3E04);
-    if (sp190 != 0) {
-        M2C_FIELD(brbuf, s32 *, 0x6A80) = (s32) M2C_FIELD(var_a3_2, s32 *, 0x3DDC);
-        M2C_FIELD(brbuf, s32 *, 0x6A84) = (s32) M2C_FIELD(var_a3_2, s32 *, 0x3DD4);
-        M2C_FIELD(brbuf, s32 *, 0x6A88) = (s32) M2C_FIELD(var_a3_2, s32 *, 0x3DD8);
-    } else {
-        temp_v1_7 = (M2C_FIELD(brbuf, s32 *, 0x6A7C) * 0x30) + &gstatus;
-        M2C_FIELD(brbuf, s32 *, 0x6A80) = (s32) M2C_FIELD(temp_v1_7, s16 *, 0x17B0);
-        M2C_FIELD(brbuf, s32 *, 0x6A84) = (s32) M2C_FIELD(temp_v1_7, u8 *, 0x17B2);
-        M2C_FIELD(brbuf, s32 *, 0x6A88) = (s32) M2C_FIELD(temp_v1_7, u8 *, 0x17B3);
-    }
-    mem_lev_up(M2C_FIELD(&maindata, s32 *, 0x3DE8) + M2C_FIELD(&maindata, s32 *, 0x3DE4), temp_a1_5, brbuf);
-    M2C_FIELD(brbuf, s32 *, 0x6A94) = (s32) M2C_FIELD(&maindata, s32 *, 0x3E10);
-    if (M2C_FIELD(&maindata, s32 *, 0x3E10) > 3) {
-        M2C_FIELD(brbuf, s32 *, 0x6A94) = 3;
-    }
-    if (M2C_FIELD(brbuf, s32 *, 0x6A94) < 0) {
-        M2C_FIELD(brbuf, s32 *, 0x6A94) = 0;
-    }
-    if (M2C_FIELD(brbuf, s32 *, 0x6618) == 0) {
-        temp_s7_6 = (M2C_FIELD(brbuf, s32 *, 0x6A94) * 2) + 2;
-        temp_s7_7 = (temp_s7_6 > 9) ? 9 : temp_s7_6;
-        var_s7_6 = (temp_s7_7 <= 1) ? 2 : temp_s7_7;
-    } else {
-        temp_s7_8 = M2C_FIELD(((M2C_FIELD(&maindata, u8 *, 0x3E38) * 0x50) + &group_info), u8 *, 0x26) - 1;
-        temp_s7_9 = (temp_s7_8 > 9) ? 9 : temp_s7_8;
-        var_s7_6 = (temp_s7_9 <= -1) ? 0 : temp_s7_9;
-    }
-    M2C_FIELD(brbuf, s32 *, 0x6A78) = var_s7_6;
-    M2C_FIELD(brbuf, s32 *, 0x6A70) = var_s7_6;
-    M2C_FIELD(brbuf, s32 *, 0x6AA4) = (s32) M2C_FIELD(&maindata, s32 *, 0x3E14);
-    temp_s7_10 = *((M2C_FIELD(&maindata, s32 *, 0x3E14) * 3) + &mem_lev_to);
-    M2C_FIELD(brbuf, s32 *, 0x6A90) = (s32) (((s32) M2C_FIELD(&mem_lev_to, u8 *, 3) < (s32) temp_s7_10) + ((s32) M2C_FIELD(&mem_lev_to, u8 *, 6) < (s32) temp_s7_10) + ((s32) M2C_FIELD(&mem_lev_to, u8 *, 9) < (s32) temp_s7_10));
-    M2C_FIELD(brbuf, s32 *, 0x6AA8) = (s32) M2C_FIELD(&maindata, s32 *, 0x3E18);
-    temp_a0_5 = (M2C_FIELD(&maindata, s32 *, 0x3E1C) * 0x1E) + ((M2C_FIELD(&maindata, s32 *, 0x3E14) * 0xA) + 0x96);
-    M2C_FIELD(brbuf, s32 *, 0x6A98) = temp_a0_5;
-    M2C_FIELD(brbuf, s32 *, 0x6A9C) = (s32) ((M2C_FIELD(&maindata, s32 *, 0x3E20) * 0x1E) + 0x50);
-    M2C_FIELD(brbuf, s32 *, 0x6AA0) = (s32) ((M2C_FIELD(&maindata, s32 *, 0x3E24) * 0x1E) + 0x50);
-    if (temp_a0_5 > 0x190) {
-        M2C_FIELD(brbuf, s32 *, 0x6A98) = 0x190;
-    }
-    if (M2C_FIELD(brbuf, s32 *, 0x6A98) < 0) {
-        M2C_FIELD(brbuf, s32 *, 0x6A98) = 0;
-    }
-    if (M2C_FIELD(brbuf, s32 *, 0x6A9C) > 0xFF) {
-        M2C_FIELD(brbuf, s32 *, 0x6A9C) = 0xFF;
-    }
-    if (M2C_FIELD(brbuf, s32 *, 0x6A9C) < 0) {
-        M2C_FIELD(brbuf, s32 *, 0x6A9C) = 0;
-    }
-    if (M2C_FIELD(brbuf, s32 *, 0x6AA0) > 0xFF) {
-        M2C_FIELD(brbuf, s32 *, 0x6AA0) = 0xFF;
-    }
-    if (M2C_FIELD(brbuf, s32 *, 0x6AA0) < 0) {
-        M2C_FIELD(brbuf, s32 *, 0x6AA0) = 0;
-    }
-    var_s7_7 = 0;
-    var_a0_2 = 0;
-    do {
-        var_s6_2 = 0;
-        var_s1_2 = 0;
-        g_set_DefMenuEnv(brbuf + ((var_a0_2 * 0x90) + 0x20A0));
-        SetAlphaEnv((var_s7_7 * 0x90) + brbuf + 0x20E0, 2, 0x80, 0x80, 1);
-        g_make_mode_moji_vifgt(brbuf + (var_s7_7 * 0x5A0));
-        temp_s3_3 = brbuf + ((var_s7_7 * 0xD10) + 0x21C0);
-        FlushCache(0);
-        var_s0_3 = temp_s3_3 + 0x20;
-        var_a3_3 = -0x10U;
-        M2C_FIELD(temp_s3_3, s64 *, 0x10) = (s64) (M2C_FIELD(&SPTEX_TAG, s64 *, 0) + 0xE);
-        var_a2_2 = (void *)7;
-        M2C_FIELD(temp_s3_3, s32 *, 0) = 0x11000000;
-        M2C_FIELD(temp_s3_3, s32 *, 0xC) = 0x500000D0;
-        M2C_FIELD(temp_s3_3, s32 *, 8) = 0;
-        M2C_FIELD(temp_s3_3, s32 *, 4) = 0;
-        M2C_FIELD(temp_s3_3, s64 *, 0x18) = (s64) ((M2C_FIELD(&SPTEX_TAG, s64 *, 8) & ~0xF) | 7);
-loop_100:
-        g_init_SpriTex(var_s0_3, M2C_FIELD((&bf_sp_data + var_s1_2), s16 *, 0x10) + 0x50, var_a2_2, var_a3_3);
-        temp_a3_2 = var_s1_2 + &bf_sp_data;
-        sp0 = M2C_BITWISE(f32, M2C_FIELD(temp_a3_2, s16 *, 0));
-        sp8 = M2C_BITWISE(f32, M2C_FIELD(temp_a3_2, s16 *, 4));
-        if (((gResV_div > 0) ? gResV_div : 1) == 1) {
-            var_v0_6 = M2C_FIELD(temp_a3_2, s16 *, 6);
-            var_v1_2 = M2C_FIELD(temp_a3_2, s16 *, 2);
-        } else {
-            var_v0_6 = (s16) ((s32) ((u16) M2C_FIELD(temp_a3_2, s16 *, 6) << 0x10) >> 0x11);
-            var_v1_2 = (s16) ((s32) ((u16) M2C_FIELD(temp_a3_2, s16 *, 2) << 0x10) >> 0x11);
-        }
-        spC = (s32) var_v0_6;
-        sp4 = M2C_BITWISE(f32, var_v1_2);
-        var_a5 = &bf_sp_data + 8;
-        sp0 = (M2C_BITWISE(s32, sp0) + gScreenX) * 0x10;
-        var_a4 = gScreenX;
-        var_a3_3 = (u16) sp0;
-        var_a6 = var_s6_2 < 3U;
-        sp4 = (s32) (M2C_BITWISE(s32, sp4) + gScreenY) * 0x10;
-        var_a2_2 = (var_s6_2 * 0x12) + var_a5;
-        M2C_FIELD(var_s0_3, u16 *, 0x20) = var_a3_3;
-        sp8 = (M2C_BITWISE(s32, sp8) + var_a4) * 0x10;
-        spC = (s32) (var_v0_6 + gScreenY) * 0x10;
-        M2C_FIELD(var_s0_3, u16 *, 0x22) = (u16) sp4;
-        M2C_FIELD(var_s0_3, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(var_s0_3, u16 *, 0x30) = (u16) sp8;
-        M2C_FIELD(var_s0_3, s32 *, 0x34) = 0xFFF8;
-        M2C_FIELD(var_s0_3, u16 *, 0x32) = (u16) spC;
-        sp0 = M2C_FIELD(var_a2_2, s16 *, 0) * 0x10;
-        sp8 = M2C_FIELD(var_a2_2, s16 *, 4) * 0x10;
-        sp4 = M2C_FIELD(var_a2_2, s16 *, 2) * 0x10;
-        M2C_FIELD(var_s0_3, u16 *, 0x18) = (u16) sp0;
-        spC = M2C_FIELD(var_a2_2, s16 *, 6) * 0x10;
-        M2C_FIELD(var_s0_3, u16 *, 0x1A) = (u16) sp4;
-        M2C_FIELD(var_s0_3, u16 *, 0x28) = (u16) sp8;
-        M2C_FIELD(var_s0_3, u16 *, 0x2A) = (u16) spC;
-        if (var_a6 != 0) {
-            M2C_FIELD(var_s0_3, s64 *, 0x10) = (s64) ((((1 << 0x10) | 0x8060) << 0x10) | 0x6060);
-        }
-        var_s6_2 += 1;
-        var_s1_2 += 0x12;
-        var_s0_3 += 0x40;
-        if ((s32) var_s6_2 < 0xE) {
-            goto loop_100;
-        }
-        M2C_FIELD(temp_s3_3, s64 *, 0x3A0) = (s64) (M2C_FIELD(&SPTEX_TAG, s64 *, -0x2AB0) + 0x12);
-        var_s6_3 = 0;
-        sp1A8 = temp_s3_3 + 0x890;
-        sp1AC = temp_s3_3 + 0x930;
-        temp_s4 = temp_s3_3 + 0x840;
-        sp1B4 = temp_s3_3 + 0x9D0;
-        sp1B0 = temp_s3_3 + 0x980;
-        var_a3_4 = temp_s3_3 + 0xB20;
-        sp1B8 = temp_s3_3 + 0xA20;
-        sp1C8 = temp_s3_3 + 0xBD0;
-        sp1C0 = var_a3_4;
-        M2C_FIELD(temp_s3_3, s64 *, 0x3A8) = (s64) ((M2C_FIELD((&SPTEX_TAG - 0x2AB0), s64 *, 8) & ~0xF) | 7);
-        sp1BC = temp_s3_3 + 0xB10;
-loop_107:
-        temp_s0_5 = var_s6_3 * 0x12;
-        temp_s2_4 = temp_s3_3 + ((var_s6_3 << 6) + 0x3B0);
-        g_init_SpriTex(temp_s2_4, M2C_FIELD((&bf_s_xy + temp_s0_5), s16 *, 0x10) + 0x50, var_a2_2, (u16) var_a3_4, (s64) var_a4, (u16) var_a5, var_a6);
-        temp_s0_6 = temp_s0_5 + &bf_s_xy;
-        sp0 = M2C_BITWISE(f32, M2C_FIELD(temp_s0_6, s16 *, 0));
-        sp8 = M2C_BITWISE(f32, M2C_FIELD(temp_s0_6, s16 *, 4));
-        if (((gResV_div > 0) ? gResV_div : 1) == 1) {
-            var_v0_7 = M2C_FIELD(temp_s0_6, s16 *, 6);
-            var_v1_3 = M2C_FIELD(temp_s0_6, s16 *, 2);
-        } else {
-            var_v0_7 = (s16) ((s32) ((u16) M2C_FIELD(temp_s0_6, s16 *, 6) << 0x10) >> 0x11);
-            var_v1_3 = (s16) ((s32) ((u16) M2C_FIELD(temp_s0_6, s16 *, 2) << 0x10) >> 0x11);
-        }
-        spC = (s32) var_v0_7;
-        sp4 = M2C_BITWISE(f32, var_v1_3);
-        switch (var_s6_3) {
-        case 6:
-            var_a0_3 = 0x190;
-            var_v0_8 = M2C_FIELD(brbuf, s32 *, 0x6A80);
-block_118:
-            sp8 = M2C_BITWISE(s32, sp0) + (((s32) (var_v0_8 * 0x15) / var_a0_3) * 6);
-            break;
-        case 7:
-            var_a0_3 = 0xFF;
-            var_v0_8 = M2C_FIELD(brbuf, s32 *, 0x6A84);
-            goto block_118;
-        case 8:
-            var_a0_3 = 0xFF;
-            var_v0_8 = M2C_FIELD(brbuf, s32 *, 0x6A88);
-            goto block_118;
-        case 9:
-            var_a0_3 = 0x190;
-            var_v0_8 = M2C_FIELD(brbuf, s32 *, 0x6A98);
-            goto block_118;
-        case 10:
-            var_a0_3 = 0xFF;
-            var_v0_8 = M2C_FIELD(brbuf, s32 *, 0x6A9C);
-            goto block_118;
-        case 11:
-            var_a0_3 = 0xFF;
-            var_v0_8 = M2C_FIELD(brbuf, s32 *, 0x6AA0);
-            goto block_118;
-        }
-        var_a6 = 0xFFF8;
-        sp0 = (M2C_BITWISE(s32, sp0) + gScreenX) * 0x10;
-        var_a5 = (void *) (u16) sp0;
-        sp4 = (s32) (M2C_BITWISE(s32, sp4) + gScreenY) * 0x10;
-        var_a2_2 = (var_s6_3 * 0x12) + (&bf_s_xy + 8);
-        var_s6_3 += 1;
-        var_a3_4 = (void *) (var_s6_3 < 0x12);
-        M2C_FIELD(temp_s2_4, s16 *, 0x20) = (s16) var_a5;
-        sp8 = (sp8 + gScreenX) * 0x10;
-        spC = (s32) (spC + gScreenY) * 0x10;
-        var_a4 = (s32) (((s64)0x8000 << 0x11));
-        M2C_FIELD(temp_s2_4, u16 *, 0x22) = (u16) sp4;
-        M2C_FIELD(temp_s2_4, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(temp_s2_4, u16 *, 0x30) = (u16) sp8;
-        M2C_FIELD(temp_s2_4, s32 *, 0x34) = 0xFFF8;
-        M2C_FIELD(temp_s2_4, u16 *, 0x32) = (u16) spC;
-        sp0 = M2C_FIELD(var_a2_2, s16 *, 0) * 0x10;
-        sp8 = M2C_FIELD(var_a2_2, s16 *, 4) * 0x10;
-        sp4 = M2C_FIELD(var_a2_2, s16 *, 2) * 0x10;
-        M2C_FIELD(temp_s2_4, u16 *, 0x18) = (u16) sp0;
-        spC = M2C_FIELD(var_a2_2, s16 *, 6) * 0x10;
-        M2C_FIELD(temp_s2_4, u16 *, 0x1A) = (u16) sp4;
-        M2C_FIELD(temp_s2_4, u16 *, 0x28) = (u16) sp8;
-        M2C_FIELD(temp_s2_4, s64 *, 0x10) = (s64) var_a4;
-        M2C_FIELD(temp_s2_4, u16 *, 0x2A) = (u16) spC;
-        if (var_a3_4 != NULL) {
-            goto loop_107;
-        }
-        M2C_FIELD(temp_s3_3, s64 *, 0x830) = (s64) (M2C_FIELD(&GR_TAG, s64 *, 0) + 9);
-        M2C_FIELD(temp_s3_3, s64 *, 0x838) = (s64) M2C_FIELD(&GR_TAG, s64 *, 8);
-        init_gour(temp_s4, 1, &GR_TAG, (u16) var_a3_4, (s64) var_a4, (u16) var_a5, 0xFFF8);
-        sp0 = M2C_BITWISE(f32, M2C_FIELD(&bf_g_xy, s16 *, 0));
-        sp8 = M2C_BITWISE(f32, M2C_FIELD(&bf_g_xy, s16 *, 4));
-        if (((gResV_div > 0) ? gResV_div : 1) == 1) {
-            var_v0_9 = M2C_FIELD(&bf_g_xy, s16 *, 6);
-            var_v1_4 = M2C_FIELD(&bf_g_xy, s16 *, 2);
-        } else {
-            var_v0_9 = (s16) ((s32) ((u16) M2C_FIELD(&bf_g_xy, s16 *, 6) << 0x10) >> 0x11);
-            var_v1_4 = (s16) ((s32) ((u16) M2C_FIELD(&bf_g_xy, s16 *, 2) << 0x10) >> 0x11);
-        }
-        spC = (s32) var_v0_9;
-        sp4 = M2C_BITWISE(f32, var_v1_4);
-        var_a5_2 = 0xFFF8;
-        var_a6_2 = ((s64)0x8000 << 0x11);
-        var_a7 = &bf_g_xy + 0x18;
-        sp0 = (M2C_BITWISE(s32, sp0) + gScreenX) * 0x10;
-        var_a2_3 = (u16) sp0;
-        var_a3_5 = var_s7_7 << 8;
-        var_a4_2 = gScreenX;
-        var_t4 = var_a3_5 + 0x3CC0;
-        M2C_FIELD(temp_s4, u16 *, 0x10) = var_a2_3;
-        var_s0_4 = var_a7;
-        sp4 = (s32) (M2C_BITWISE(s32, sp4) + gScreenY) * 0x10;
-        sp8 = (M2C_BITWISE(s32, sp8) + var_a4_2) * 0x10;
-        spC = (s32) (spC + gScreenY) * 0x10;
-        M2C_FIELD(temp_s4, u16 *, 0x12) = (u16) sp4;
-        var_t5 = &LS5_TAG;
-        M2C_FIELD(temp_s4, s32 *, 0x14) = 0xFFF8;
-        var_s6_4 = 0;
-        temp_s2_5 = ((s64)0x8000 << 0x11);
-        M2C_FIELD(temp_s4, u16 *, 0x20) = (u16) sp8;
-        M2C_FIELD(temp_s4, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(temp_s4, u16 *, 0x22) = (u16) sp4;
-        M2C_FIELD(temp_s4, u16 *, 0x30) = (u16) sp0;
-        M2C_FIELD(temp_s4, s32 *, 0x34) = 0xFFF8;
-        M2C_FIELD(temp_s4, u16 *, 0x32) = (u16) spC;
-        M2C_FIELD(temp_s4, u16 *, 0x40) = (u16) sp8;
-        M2C_FIELD(temp_s4, s32 *, 0x44) = 0xFFF8;
-        M2C_FIELD(temp_s4, u16 *, 0x42) = (u16) spC;
-        M2C_FIELD(temp_s4, s64 *, 0x38) = var_a6_2;
-        M2C_FIELD(temp_s4, s64 *, 0x28) = var_a6_2;
-        M2C_FIELD(temp_s4, s64 *, 8) = var_a6_2;
-        M2C_FIELD(temp_s4, s64 *, 0x18) = var_a6_2;
-loop_124:
-        temp_s1_5 = temp_s3_3 + ((var_s6_4 * 0x50) + 0xA70);
-        init_gour(temp_s1_5, 1, (M2C_UNK *) var_a2_3, var_a3_5, (s64) var_a4_2, var_a5_2, var_a6_2, (s32) var_a7);
-        sp0 = M2C_BITWISE(f32, M2C_FIELD(var_s0_4, s16 *, 0));
-        sp8 = M2C_BITWISE(f32, M2C_FIELD(var_s0_4, s16 *, 4));
-        if (((gResV_div > 0) ? gResV_div : 1) == 1) {
-            var_v0_10 = M2C_FIELD(var_s0_4, s16 *, 2);
-            var_v1_5 = M2C_FIELD(var_s0_4, s16 *, 6);
-        } else {
-            var_v0_10 = (s16) ((s32) ((u16) M2C_FIELD(var_s0_4, s16 *, 2) << 0x10) >> 0x11);
-            var_v1_5 = (s16) ((s32) ((u16) M2C_FIELD(var_s0_4, s16 *, 6) << 0x10) >> 0x11);
-        }
-        sp4 = M2C_BITWISE(f32, var_v0_10);
-        spC = (s32) var_v1_5;
-        var_a6_2 = var_s6_4 << 7;
-        var_a5_2 = 0x11000000;
-        sp0 = (M2C_BITWISE(s32, sp0) + gScreenX) * 0x10;
-        var_a4_2 = 0x50000007;
-        var_s6_4 += 1;
-        M2C_FIELD(temp_s1_5, u16 *, 0x10) = (u16) sp0;
-        var_a7 = (void *) (var_s6_4 < 2);
-        sp4 = (s32) (M2C_BITWISE(s32, sp4) + gScreenY) * 0x10;
-        sp8 = (M2C_BITWISE(s32, sp8) + gScreenX) * 0x10;
-        spC = (s32) (var_v1_5 + gScreenY) * 0x10;
-        M2C_FIELD(temp_s1_5, u16 *, 0x12) = (u16) sp4;
-        M2C_FIELD(temp_s1_5, s32 *, 0x14) = 0xFFF0;
-        M2C_FIELD(temp_s1_5, u16 *, 0x20) = (u16) sp8;
-        M2C_FIELD(temp_s1_5, s32 *, 0x24) = 0xFFF0;
-        M2C_FIELD(temp_s1_5, u16 *, 0x22) = (u16) sp4;
-        M2C_FIELD(temp_s1_5, u16 *, 0x30) = (u16) sp0;
-        M2C_FIELD(temp_s1_5, s32 *, 0x34) = 0xFFF0;
-        M2C_FIELD(temp_s1_5, u16 *, 0x32) = (u16) spC;
-        M2C_FIELD(temp_s1_5, u16 *, 0x40) = (u16) sp8;
-        M2C_FIELD(temp_s1_5, s32 *, 0x44) = 0xFFF0;
-        M2C_FIELD(temp_s1_5, u16 *, 0x42) = (u16) spC;
-        M2C_FIELD(temp_s1_5, s64 *, 0x38) = temp_s2_5;
-        M2C_FIELD(temp_s1_5, s64 *, 0x28) = temp_s2_5;
-        M2C_FIELD(temp_s1_5, s64 *, 8) = temp_s2_5;
-        M2C_FIELD(temp_s1_5, s64 *, 0x18) = temp_s2_5;
-        temp_v0_10 = brbuf + var_t4 + var_a6_2;
-        M2C_FIELD(temp_v0_10, s64 *, 0x10) = (s64) LS5_TAG;
-        M2C_FIELD(temp_v0_10, s32 *, 0) = 0x11000000;
-        M2C_FIELD(temp_v0_10, s64 *, 0x20) = 0x30A;
-        M2C_FIELD(temp_v0_10, s32 *, 0xC) = 0x50000007;
-        M2C_FIELD(temp_v0_10, s64 *, 0x18) = (s64) M2C_FIELD(var_t5, s64 *, 8);
-        M2C_FIELD(temp_v0_10, s32 *, 4) = 0;
-        M2C_FIELD(temp_v0_10, s32 *, 8) = 0;
-        var_a3_5 = (u16) gScreenY;
-        M2C_FIELD(temp_v0_10, s32 *, 0x34) = 0xFFF8;
-        temp_v1_8 = (gScreenX + M2C_FIELD(var_s0_4, s16 *, 0)) * 0x10;
-        M2C_FIELD(temp_v0_10, s32 *, 0x74) = 0xFFF8;
-        M2C_FIELD(temp_v0_10, s16 *, 0x70) = temp_v1_8;
-        M2C_FIELD(temp_v0_10, s16 *, 0x30) = temp_v1_8;
-        temp_v1_9 = (var_a3_5 + ((s16) M2C_FIELD(var_s0_4, s16 *, 2) / (s32) gResV_div)) * 0x10;
-        M2C_FIELD(temp_v0_10, s16 *, 0x32) = temp_v1_9;
-        M2C_FIELD(temp_v0_10, s16 *, 0x72) = temp_v1_9;
-        M2C_FIELD(temp_v0_10, s16 *, 0x42) = temp_v1_9;
-        M2C_FIELD(temp_v0_10, s32 *, 0x44) = 0xFFF8;
-        temp_v1_10 = (gScreenX + M2C_FIELD(var_s0_4, s16 *, 4)) * 0x10;
-        M2C_FIELD(temp_v0_10, s16 *, 0x40) = temp_v1_10;
-        var_a2_3 = (u16) gScreenY;
-        M2C_FIELD(temp_v0_10, s16 *, 0x50) = temp_v1_10;
-        M2C_FIELD(temp_v0_10, s32 *, 0x54) = 0xFFF8;
-        temp_v1_11 = (var_a2_3 + ((s16) M2C_FIELD(var_s0_4, s16 *, 6) / (s32) gResV_div)) * 0x10;
-        M2C_FIELD(temp_v0_10, s16 *, 0x52) = temp_v1_11;
-        temp_a0_6 = M2C_FIELD(var_s0_4, s16 *, 0);
-        M2C_FIELD(temp_v0_10, s16 *, 0x62) = temp_v1_11;
-        var_s0_4 += 8;
-        M2C_FIELD(temp_v0_10, s64 *, 0x68) = temp_s2_5;
-        M2C_FIELD(temp_v0_10, s32 *, 0x64) = 0xFFF8;
-        M2C_FIELD(temp_v0_10, s16 *, 0x60) = (s16) ((gScreenX + temp_a0_6) * 0x10);
-        M2C_FIELD(temp_v0_10, s64 *, 0x28) = temp_s2_5;
-        M2C_FIELD(temp_v0_10, s64 *, 0x38) = temp_s2_5;
-        M2C_FIELD(temp_v0_10, s64 *, 0x48) = temp_s2_5;
-        M2C_FIELD(temp_v0_10, s64 *, 0x58) = temp_s2_5;
-        if (var_a7 != NULL) {
-            goto loop_124;
-        }
-        g_init_briefing_stagename_back(sp1A8, gScreenX, (M2C_UNK *) var_a2_3, (M2C_UNK *) var_a3_5, 0x50000007, 0x11000000, var_a6_2, (s32) var_a7);
-        init_gour(sp1AC, 1);
-        sp0 = 0.0f;
-        temp_a2_3 = (((1 << 0x10) | 0x8060) << 0x10) | 0x6060;
-        sp4 = 0.0f;
-        temp_a0_7 = ((s64)0xC010 << 0x11);
-        spC = 0;
-        M2C_FIELD(sp1AC, u16 *, 0x10) = M2C_BITWISE(u16, sp0);
-        sp8 = 0.0f;
-        M2C_FIELD(sp1AC, s32 *, 0x14) = 0xFFF8;
-        M2C_FIELD(sp1AC, u16 *, 0x12) = M2C_BITWISE(u16, sp4);
-        M2C_FIELD(sp1AC, u16 *, 0x20) = M2C_BITWISE(u16, sp8);
-        M2C_FIELD(sp1AC, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(sp1AC, u16 *, 0x22) = M2C_BITWISE(u16, sp4);
-        M2C_FIELD(sp1AC, u16 *, 0x30) = M2C_BITWISE(u16, sp0);
-        M2C_FIELD(sp1AC, s32 *, 0x34) = 0xFFF8;
-        M2C_FIELD(sp1AC, u16 *, 0x32) = (u16) spC;
-        M2C_FIELD(sp1AC, u16 *, 0x40) = M2C_BITWISE(u16, sp8);
-        M2C_FIELD(sp1AC, s64 *, 0x38) = temp_a0_7;
-        M2C_FIELD(sp1AC, s64 *, 0x28) = temp_a0_7;
-        M2C_FIELD(sp1AC, u16 *, 0x42) = (u16) spC;
-        M2C_FIELD(sp1AC, s64 *, 0x18) = temp_a2_3;
-        M2C_FIELD(sp1AC, s32 *, 0x44) = 0xFFF8;
-        M2C_FIELD(sp1AC, s64 *, 8) = temp_a2_3;
-        init_gour(sp1B0, 1, (M2C_UNK *) temp_a2_3);
-        temp_a0_8 = M2C_FIELD(sp1B0, s64 *, -0x48);
-        M2C_FIELD(sp1B0, u16 *, 0x10) = M2C_BITWISE(u16, sp0);
-        temp_a2_4 = M2C_FIELD(sp1B0, s64 *, -0x28);
-        M2C_FIELD(sp1B0, s32 *, 0x14) = 0xFFF8;
-        M2C_FIELD(sp1B0, u16 *, 0x12) = M2C_BITWISE(u16, sp4);
-        M2C_FIELD(sp1B0, u16 *, 0x20) = M2C_BITWISE(u16, sp8);
-        M2C_FIELD(sp1B0, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(sp1B0, u16 *, 0x22) = M2C_BITWISE(u16, sp4);
-        M2C_FIELD(sp1B0, u16 *, 0x30) = M2C_BITWISE(u16, sp0);
-        M2C_FIELD(sp1B0, s32 *, 0x34) = 0xFFF8;
-        M2C_FIELD(sp1B0, u16 *, 0x32) = (u16) spC;
-        M2C_FIELD(sp1B0, u16 *, 0x40) = M2C_BITWISE(u16, sp8);
-        M2C_FIELD(sp1B0, s64 *, 0x38) = temp_a0_8;
-        M2C_FIELD(sp1B0, s64 *, 0x28) = temp_a0_8;
-        M2C_FIELD(sp1B0, u16 *, 0x42) = (u16) spC;
-        M2C_FIELD(sp1B0, s32 *, 0x44) = 0xFFF8;
-        M2C_FIELD(sp1B0, s64 *, 0x18) = temp_a2_4;
-        M2C_FIELD(sp1B0, s64 *, 8) = temp_a2_4;
-        init_gour(sp1B4, 1, (M2C_UNK *) temp_a2_4);
-        temp_v0_11 = &bf_g_xy + 8;
-        sp0 = M2C_BITWISE(f32, M2C_FIELD(&bf_g_xy, s16 *, 8));
-        sp8 = M2C_BITWISE(f32, M2C_FIELD(temp_v0_11, s16 *, 4));
-        if (((gResV_div > 0) ? gResV_div : 1) == 1) {
-            var_v0_11 = M2C_FIELD(temp_v0_11, s16 *, 6);
-            var_v1_6 = M2C_FIELD(temp_v0_11, s16 *, 2);
-        } else {
-            var_v0_11 = (s16) ((s32) ((u16) M2C_FIELD(temp_v0_11, s16 *, 6) << 0x10) >> 0x11);
-            var_v1_6 = (s16) ((s32) ((u16) M2C_FIELD(temp_v0_11, s16 *, 2) << 0x10) >> 0x11);
-        }
-        spC = (s32) var_v0_11;
-        sp4 = M2C_BITWISE(f32, var_v1_6);
-        temp_a6 = ((s64)0x8000 << 0x11);
-        sp0 = (M2C_BITWISE(s32, sp0) + gScreenX) * 0x10;
-        temp_a2_5 = (s32) (M2C_BITWISE(s32, sp4) + gScreenY) * 0x10;
-        M2C_FIELD(sp1B4, u16 *, 0x10) = (u16) sp0;
-        sp4 = temp_a2_5;
-        sp8 = (M2C_BITWISE(s32, sp8) + gScreenX) * 0x10;
-        spC = (s32) (spC + gScreenY) * 0x10;
-        M2C_FIELD(sp1B4, u16 *, 0x12) = (u16) sp4;
-        M2C_FIELD(sp1B4, s32 *, 0x14) = 0xFFF8;
-        M2C_FIELD(sp1B4, u16 *, 0x20) = (u16) sp8;
-        M2C_FIELD(sp1B4, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(sp1B4, u16 *, 0x22) = (u16) sp4;
-        M2C_FIELD(sp1B4, u16 *, 0x30) = (u16) sp0;
-        M2C_FIELD(sp1B4, s32 *, 0x34) = 0xFFF8;
-        M2C_FIELD(sp1B4, u16 *, 0x32) = (u16) spC;
-        M2C_FIELD(sp1B4, u16 *, 0x40) = (u16) sp8;
-        M2C_FIELD(sp1B4, s32 *, 0x44) = 0xFFF8;
-        M2C_FIELD(sp1B4, u16 *, 0x42) = (u16) spC;
-        M2C_FIELD(sp1B4, s64 *, 0x38) = temp_a6;
-        M2C_FIELD(sp1B4, s64 *, 0x28) = temp_a6;
-        M2C_FIELD(sp1B4, s64 *, 8) = temp_a6;
-        M2C_FIELD(sp1B4, s64 *, 0x18) = temp_a6;
-        init_gour(sp1B8, 1, (M2C_UNK *) temp_a2_5, (u16) sp0, (s64) gScreenX, 0xFFF8U, temp_a6);
-        temp_v1_12 = &bf_g_xy + 0x10;
-        sp0 = M2C_BITWISE(f32, M2C_FIELD(&bf_g_xy, s16 *, 0x10));
-        sp8 = M2C_BITWISE(f32, M2C_FIELD(temp_v1_12, s16 *, 4));
-        if (((gResV_div > 0) ? gResV_div : 1) == 1) {
-            var_v0_12 = M2C_FIELD(temp_v1_12, s16 *, 6);
-            var_v1_7 = M2C_FIELD(temp_v1_12, s16 *, 2);
-        } else {
-            var_v0_12 = (s16) ((s32) ((u16) M2C_FIELD(temp_v1_12, s16 *, 6) << 0x10) >> 0x11);
-            var_v1_7 = (s16) ((s32) ((u16) M2C_FIELD(temp_v1_12, s16 *, 2) << 0x10) >> 0x11);
-        }
-        spC = (s32) var_v0_12;
-        sp4 = M2C_BITWISE(f32, var_v1_7);
-        sp0 = (M2C_BITWISE(s32, sp0) + gScreenX) * 0x10;
-        temp_a5 = ((s64)0x8000 << 0x11);
-        M2C_FIELD(sp1B8, u16 *, 0x10) = (u16) sp0;
-        temp_s0_7 = ((s64)0x8000 << 0x11);
-        sp4 = (s32) (M2C_BITWISE(s32, sp4) + gScreenY) * 0x10;
-        sp8 = (M2C_BITWISE(s32, sp8) + gScreenX) * 0x10;
-        spC = (s32) (spC + gScreenY) * 0x10;
-        M2C_FIELD(sp1B8, u16 *, 0x12) = (u16) sp4;
-        var_s6_5 = 3;
-        M2C_FIELD(sp1B8, s32 *, 0x14) = 0xFFF8;
-        M2C_FIELD(sp1B8, u16 *, 0x20) = (u16) sp8;
-        M2C_FIELD(sp1B8, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(sp1B8, u16 *, 0x22) = (u16) sp4;
-        M2C_FIELD(sp1B8, u16 *, 0x30) = (u16) sp0;
-        M2C_FIELD(sp1B8, s32 *, 0x34) = 0xFFF8;
-        M2C_FIELD(sp1B8, u16 *, 0x32) = (u16) spC;
-        M2C_FIELD(sp1B8, u16 *, 0x40) = (u16) sp8;
-        M2C_FIELD(sp1B8, s32 *, 0x44) = 0xFFF8;
-        M2C_FIELD(sp1B8, u16 *, 0x42) = (u16) spC;
-        M2C_FIELD(sp1B8, s64 *, 0x38) = temp_a5;
-        M2C_FIELD(sp1B8, s64 *, 0x28) = temp_a5;
-        M2C_FIELD(sp1B8, s64 *, 8) = temp_a5;
-        M2C_FIELD(sp1B8, s64 *, 0x18) = temp_a5;
-        var_s1_3 = sp1C8;
-        M2C_FIELD(temp_s3_3, s64 *, 0xBC0) = (s64) (M2C_FIELD(&GR_TAG, s64 *, 0) + 4);
-        M2C_FIELD(temp_s3_3, s64 *, 0xBC8) = (s64) M2C_FIELD(&GR_TAG, s64 *, 8);
-loop_135:
-        init_gour(var_s1_3, 1);
-        var_s6_5 -= 1;
-        sp0 = 0.0f;
-        sp4 = 0.0f;
-        spC = 0;
-        M2C_FIELD(var_s1_3, u16 *, 0x10) = M2C_BITWISE(u16, sp0);
-        sp8 = 0.0f;
-        M2C_FIELD(var_s1_3, s32 *, 0x14) = 0xFFF8;
-        M2C_FIELD(var_s1_3, u16 *, 0x12) = M2C_BITWISE(u16, sp4);
-        M2C_FIELD(var_s1_3, u16 *, 0x20) = M2C_BITWISE(u16, sp8);
-        M2C_FIELD(var_s1_3, s32 *, 0x24) = 0xFFF8;
-        M2C_FIELD(var_s1_3, u16 *, 0x22) = M2C_BITWISE(u16, sp4);
-        M2C_FIELD(var_s1_3, u16 *, 0x30) = M2C_BITWISE(u16, sp0);
-        M2C_FIELD(var_s1_3, s32 *, 0x34) = 0xFFF8;
-        M2C_FIELD(var_s1_3, u16 *, 0x32) = (u16) spC;
-        M2C_FIELD(var_s1_3, u16 *, 0x40) = M2C_BITWISE(u16, sp8);
-        M2C_FIELD(var_s1_3, s32 *, 0x44) = 0xFFF8;
-        M2C_FIELD(var_s1_3, u16 *, 0x42) = (u16) spC;
-        M2C_FIELD(var_s1_3, s64 *, 0x38) = temp_s0_7;
-        M2C_FIELD(var_s1_3, s64 *, 0x28) = temp_s0_7;
-        M2C_FIELD(var_s1_3, s64 *, 0x18) = temp_s0_7;
-        M2C_FIELD(var_s1_3, s64 *, 8) = temp_s0_7;
-        var_s1_3 += 0x50;
-        if (var_s6_5 >= 0) {
-            goto loop_135;
-        }
-        var_s0_5 = sp1C0;
-        selgifcnt = 1;
-        M2C_FIELD(temp_s3_3, s64 *, 0xB10) = (s64) (M2C_FIELD(&GR_TAG, s64 *, 0) + 2);
-        var_s2_2 = &bf_sp_data + 0x36;
-        var_s1_4 = 0;
-        temp_s3_4 = ((s64)0x8000 << 0x11);
-        M2C_FIELD(sp1BC, s64 *, 8) = (s64) M2C_FIELD(&GR_TAG, s64 *, 8);
-loop_137:
-        init_gour(var_s0_5, 1);
-        temp_v1_13 = M2C_FIELD(var_s2_2, s16 *, 0);
-        if (var_s1_4 >= selgifcnt) {
-            var_v1_8 = gScreenX + (temp_v1_13 + 0x10);
-        } else {
-            var_v1_8 = gScreenX + temp_v1_13;
-        }
-        if (var_s1_4 < selgifcnt) {
-            var_a2_4 = (var_v1_8 + 0x10) * 0x10;
-        } else {
-            var_a2_4 = var_v1_8 * 0x10;
-        }
-        var_a4_3 = var_v1_8 * 0x10;
-        if (var_s1_4 >= selgifcnt) {
-            var_a4_3 = (var_v1_8 + 0x10) * 0x10;
-        }
-        var_s1_4 += 1;
-        temp_a3_3 = var_s1_4 < 2;
-        M2C_FIELD(var_s0_5, u16 *, 0x10) = var_a2_4;
-        M2C_FIELD(var_s0_5, s32 *, 0x14) = 0xFFFF;
-        M2C_FIELD(var_s0_5, s16 *, 0x12) = (s16) ((s32) (((s16) M2C_FIELD(var_s2_2, s16 *, 2) / (s32) gResV_div) + gScreenY) * 0x10);
-        temp_v1_14 = M2C_FIELD(var_s2_2, s16 *, 2);
-        var_s2_2 += 0x12;
-        temp_v0_12 = M2C_FIELD(var_s0_5, u16 *, 0x10);
-        M2C_FIELD(var_s0_5, s16 *, 0x30) = var_a4_3;
-        M2C_FIELD(var_s0_5, u16 *, 0x40) = temp_v0_12;
-        M2C_FIELD(var_s0_5, u16 *, 0x20) = temp_v0_12;
-        M2C_FIELD(var_s0_5, s32 *, 0x24) = 0xFFFF;
-        M2C_FIELD(var_s0_5, s32 *, 0x34) = 0xFFFF;
-        M2C_FIELD(var_s0_5, s32 *, 0x44) = 0xFFFF;
-        M2C_FIELD(var_s0_5, s64 *, 0x38) = temp_s3_4;
-        M2C_FIELD(var_s0_5, s64 *, 0x28) = temp_s3_4;
-        M2C_FIELD(var_s0_5, s64 *, 0x18) = temp_s3_4;
-        M2C_FIELD(var_s0_5, s64 *, 8) = temp_s3_4;
-        temp_a1_6 = ((s32) (temp_v1_14 + 0x10) / (s32) gResV_div) + gScreenY;
-        temp_a2_6 = (s32) temp_a1_6 * 0x10;
-        M2C_FIELD(var_s0_5, s16 *, 0x32) = temp_a2_6;
-        M2C_FIELD(var_s0_5, s16 *, 0x42) = (s16) ((s32) (((s32) (temp_v1_14 + 0x20) / (s32) gResV_div) + gScreenY) * 0x10);
-        M2C_FIELD(var_s0_5, s16 *, 0x22) = temp_a2_6;
-        var_s0_5 += 0x50;
-        if (temp_a3_3 != 0) {
-            goto loop_137;
-        }
-        temp_a0_9 = var_s7_7 * 0x70;
-        var_s7_7 += 1;
-        g_init_briefing_back(brbuf + (temp_a0_9 + 0x3BE0), (s32) temp_a1_6, temp_a2_6, temp_a3_3, var_a4_3);
-        var_a0_2 = var_s7_7;
-    } while (var_a0_2 < 2);
 }
