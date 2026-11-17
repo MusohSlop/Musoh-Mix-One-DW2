@@ -7,10 +7,16 @@ int TITLE_ModeManage(int *result)
 
     TitleCrystalTimer = 0;
     TITLE_CrystalInOut(0, 1);
-    if (TitleWorldTimer >= 901) {
-        next = 3;
-        goto done;
-    }
+    if (TitleWorldTimer < 901)
+        goto loop;
+    next = 3;
+    goto done;
+continue_game:
+    next = 2;
+    goto done;
+open_options:
+    *result = 6;
+    goto done;
 loop:
     {
         if (pad_data) {
@@ -20,14 +26,13 @@ loop:
                 next = 3;
                 if (TitleCrystalSelect == 0) {
                     if (gstatus.saved) {
-                        next = 2;
-                        goto done;
+                        goto continue_game;
                     }
                     *result = 4;
                 } else if (TitleCrystalSelect != 1) {
                     *result = 7;
                 } else {
-                    *result = 6;
+                    goto open_options;
                 }
                 goto done;
             } else if (pad_tr & 0x80) {

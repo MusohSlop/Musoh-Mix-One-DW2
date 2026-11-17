@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,5 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 352
+ "score": 347,
+ "blocker": "sprite coordinate and texture tail scheduling; equal1376-byte size, full projection prefix matches",
+ "note": "wave091-A: fresh typed project_fog_vertex extraction after C conservative four probes; native division under pinned990721-divnop and existing zero fog floor preserved. Correct gResV_div to documented PROCESS v2 route-B volatile in private075 header; this is its only including source, no exact dependents. Three A attempts: helper+qualifier347 retained; scalar XYZ/alpha helpers371; CLAMP helper436, rejected. Total conservative7/8; native prefix through FTOI matches, tail remains MISMATCH. Whole checker valid MISMATCH with no owned data; parked pending new semantic lever."
 }
