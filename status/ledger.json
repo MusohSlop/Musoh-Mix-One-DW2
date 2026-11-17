@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T19:59:05+00:00",
+ "generated_utc": "2026-11-17T20:01:42+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -10224,9 +10224,8 @@
    "size": 4824,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/scenario_iryou_shoku.c",
-   "score": 29
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_iryou_shoku.c"
   },
   {
    "address": "0x274118",
