@@ -11,12 +11,13 @@ void MKNJ_InitTex(void){
  int i,side,cursor;MknjTex *tex;char **name;
  tex=MKNJ_Tex;i=255;
  do{tex->flag=0;i--;tex++;}while(i>=0);
- for(side=0;side<2;side++){
-  struct TexGroup *group=group_info[side];int n=254;
+ tex=MKNJ_Tex;
+ for(i=0;i<2;i++){
+  struct TexGroup *group=group_info[i];int n=254;
   do{
    if(group->data->active){
-    MKNJ_Tex[unit_data_table[group->data->unit1][0]].flag=1;
-    MKNJ_Tex[unit_data_table[group->data->unit2][0]].flag=1;
+    tex[unit_data_table[group->data->unit1][0]].flag=1;
+    tex[unit_data_table[group->data->unit2][0]].flag=1;
    }
    n--;group++;
   }while(n>=0);

@@ -17,6 +17,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 143,
- "blocker": "recovered texture/name/group/unit array strides and signed integer packing cursor remove malformed m2c arithmetic and invalid GP relocations; short-loop scheduling and group data reload remain after 8 search iterations"
+ "score": 67,
+ "blocker": "Shared texture cursor and loop counter recover group allocation and required group-data reload. Remaining first-loop scheduling, retained MKNJ_Tex high address and final name/setup scheduling; six fresh checks."
 }
