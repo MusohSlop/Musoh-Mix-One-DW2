@@ -1,8 +1,10 @@
 #include "042_maindata.h"
 
+#define OFFICER_STAT_OFFSET ((unsigned long)&((GameStatus *)0)->kill[0].w0)
+
 int load_start_player_data(int *clock)
 {
-    int i, n, t, sec, frac, total, minute, second, centi;
+    int i, t, sec, frac, total, minute, second, centi;
     StageRecord *record;
 
     maindata.map = gstatus.map;
@@ -16,7 +18,8 @@ int load_start_player_data(int *clock)
         int sum = 0, kills = 0;
         for (i = 0; i < maindata.b3e93; i++) {
             sum += gstatus.score[i];
-            kills += gstatus.kill[i].w0;
+            kills += *(const int *)((const unsigned char *)&gstatus + OFFICER_STAT_OFFSET
+                                    + i * (int)sizeof(gstatus.kill[0]));
         }
         maindata.w3de4 = sum;
         maindata.w3e08 = kills;
@@ -30,13 +33,18 @@ int load_start_player_data(int *clock)
     second = 0;
     centi = 0;
     for (i = 0; i < maindata.b3e93; i++) {
+        int elapsed_minutes, elapsed_seconds;
+
         t = gstatus.time[i];
         sec = t / 60;
+        elapsed_seconds = sec % 60;
+        elapsed_minutes = (sec / 60) % 60;
         frac = (t % 60) * 100 / 60 + centi;
-        total = sec % 60 + second + frac / 100;
+        second += frac / 100;
+        total = elapsed_seconds + second;
         minute += total / 60;
         second = total % 60;
-        minute += sec / 60 % 60;
+        minute += elapsed_minutes;
         centi = frac % 100;
         if (minute >= 1000) {
             minute = 999;
