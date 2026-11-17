@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 19,
- "blocker": "key-search loop: original reloads previous frame while candidate reuses f0; FP compare/NOP scheduling and one commuted address add",
- "note": "wave091/D: native / on existing 991111-01 + 2.10 assembler improves62\u219219. divnop/shortloop+swap124; native991111+swap24; no-gcse132; indexed-key loop114. Eight iterations; parked."
+ "score": 16,
+ "blocker": "Key-search loop still carries the prior FP value where the original reloads it; FP compare, NOP and back-edge scheduling remain.",
+ "note": "wave091/D: native / on existing 991111-01 + 2.10 assembler improves62\u219219. divnop/shortloop+swap124; native991111+swap24; no-gcse132; indexed-key loop114. Eight iterations; parked. Wave 113: using the exact run_frame_motion and SetRootMotion branch/index structure restores the address operand association (19 to 16). Valid whole MISMATCH 356/356 B with no owned data. Sibling divnop and swap profiles were worse; retained pinned original settings."
 }

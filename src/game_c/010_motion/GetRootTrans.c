@@ -13,10 +13,11 @@ void GetRootTrans(int *motion, float *trans, float time)
         int stride = (head >> 13) & 7;
 
         if (!(head & 0xff) && type >= 3 && type < 6) {
-            float *key = (float *)channel;
-            float value = key[0];
-
-            if (stride != 1) {
+            float value;
+            if (stride == 1) {
+                value = *(float *)channel;
+            } else {
+                float *key = (float *)channel;
                 float prev = 0.0f, u, u2;
                 int j = 0;
 
@@ -29,10 +30,9 @@ void GetRootTrans(int *motion, float *trans, float time)
                         j += stride;
                     } while (*k <= time);
                 }
-                key += j;
-                u = ((time - prev) / (key[0] - prev));
+                u = (time - prev) / (key[j] - prev);
                 u2 = u * u;
-                value = u2 * u * key[1] + u2 * key[2] + u * key[3] + key[4];
+                value = u2 * u * key[j + 1] + u2 * key[j + 2] + u * key[j + 3] + key[j + 4];
             }
             switch (type) {
             case 3:
