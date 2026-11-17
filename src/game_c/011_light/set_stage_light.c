@@ -12,7 +12,7 @@ void set_stage_light(unsigned flags,float *pos,float *scale)
 {
  sceVu0FVECTOR col,tmp;
  float s,d;
- Light448 *l;
+ Light448 *l, *next;
  unsigned idx;
  if(flags&0x10)s=*scale-8.96f;else s=*scale+8.96f;
  if(s<38.4f)s=38.4f;else if(s>128.0f)s=128.0f;
@@ -21,20 +21,26 @@ void set_stage_light(unsigned flags,float *pos,float *scale)
  gLightInfo[0].col[0]=col[0];gLightInfo[0].col[1]=col[1];gLightInfo[0].col[2]=col[2];gLightInfo[0].col[3]=0.0f;
  idx=flags&0xf80;
  if(idx){
-  l=&Stage_lightp[idx>>7];
+  next=&Stage_lightp[(idx>>7)+1];
+  l=next-1;
   l->flags|=1;
   d=ee_vu0_dist3d(pos,l->position);
   if(!(l->radius<d)){
+   LightPair *pair;
    ee_vsub_xyzw(tmp,pos,l->position);
-   gLightInfo[1].dir[0]=tmp[0];gLightInfo[1].dir[2]=tmp[2];gLightInfo[1].dir[1]=tmp[1];gLightInfo[1].dir[3]=1.0f;
-   sceVu0ScaleVector(tmp,l->color,ee_div_s(l->radius-d,l->radius)*128.0f);
+   {float x=tmp[0],z=tmp[2],y=tmp[1];
+   pair=&gLightInfo[1];
+   pair->dir[0]=x;pair->dir[2]=z;pair->dir[1]=y;pair->dir[3]=1.0f;}
+   sceVu0ScaleVector(tmp,next[-1].color,ee_div_s(l->radius-d,l->radius)*128.0f);
    sceVu0ClampVector(tmp,tmp,0.0f,255.0f);
-   gLightInfo[1].col[3]=0.0f;
-   gLightInfo[1].col[0]=tmp[0];gLightInfo[1].col[1]=tmp[1];gLightInfo[1].col[2]=tmp[2];
+   {float x=tmp[0],y=tmp[1],z=tmp[2];
+   pair->col[3]=0.0f;pair->col[0]=x;pair->col[1]=y;pair->col[2]=z;}
    return;
   }
  }
- gLightInfo[1].dir[0]=gZeroVector[0];gLightInfo[1].dir[3]=1.0f;
- gLightInfo[1].col[0]=gZeroVector[0];gLightInfo[1].col[1]=gZeroVector[1];gLightInfo[1].col[2]=gZeroVector[2];gLightInfo[1].col[3]=0.0f;
- gLightInfo[1].dir[1]=gZeroVector[1];gLightInfo[1].dir[2]=gZeroVector[2];
+ {LightPair *pair;float x=gZeroVector[0],y=gZeroVector[1],z=gZeroVector[2];
+ pair=&gLightInfo[1];
+ pair->dir[0]=x;pair->dir[3]=1.0f;
+ pair->col[0]=x;pair->col[1]=y;pair->col[2]=z;pair->col[3]=0.0f;
+ pair->dir[1]=y;pair->dir[2]=z;}
 }

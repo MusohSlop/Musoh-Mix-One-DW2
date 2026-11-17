@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 184,
- "blocker": "Stage_lightp index +64/-64 form and gLightInfo store scheduling"
+ "score": 79,
+ "blocker": "remaining component load/store order and fallback gLightInfo base rematerialization",
+ "note": "Nov17 B:184 ->79 with next-entry/selected-light pointers, block-local output-pair pointers and explicit component snapshots. Eight builds: previous-pointer144, shared pair164, native divnop neutral144, snapshots102, scoped pairs79, early base134, late base83. Retained original profile and shared headers."
 }

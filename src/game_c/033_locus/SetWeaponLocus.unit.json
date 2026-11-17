@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111-01",
+  "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 307,
- "blocker": "raw m2c draft: types/struct layout not reconstructed"
+ "score": 223,
+ "blocker": "Remaining model access/loop structure and register allocation differ.",
+ "note": "Wave091 B: 8 bounded trials. Baseline307; typed model/body544; minimal float ABI, symbol and pointer-stride repair257 (invalid small symbol declaration); unsized gHitPartID with no-rerun272; 990721245; typed inner loops255; no-rerun990721245; integer address plus coefficient-index placement223 retained. TraceVector fourth parameter is float; gCharaParam hit records have 0x130 stride and gHitPartID is a signed-byte table."
 }
