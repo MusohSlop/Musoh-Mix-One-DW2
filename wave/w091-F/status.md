@@ -146,3 +146,7 @@ Root integration: withheld candidate2efb62a4; main keeps original048 header/call
 
 ###157 ordering search completed
 -Authorized300s nice19 single-worker run completed562 candidates,267 compile-rejected reorderings, no tool crash and no saved improvement. Heuristic base25 remained best; canonical baseline remains score3,804/804 B, valid MISMATCH with no owned data (previous fresh baseline/roundtrip verified). No candidate source retained and no canonical/exact/shared files changed. Queue scratch and log preserved; CPU released.
+
+###060–081 alias census
+-Read-only census covered49 canonical nonmatches; excluded g_SetEffectFixFire for existing no-strict-aliasing profile. No proven overlapping-width write erasure in remaining48 sources/local headers, so no new targets or probes.
+-Bri_set full108 object stores wait at+0x22c before paired64-bit loads+0x238/+0x244, matching original ordering. Bri_init line-header32-bit writes cover0..15 while64-bit tag writes cover16..39.079 cube vector native-union probe was already neutral579; packet fields do not overlap.063 projection calls precede short reads without competing local writes. No canonical code/header/tool changes or dumps committed.
