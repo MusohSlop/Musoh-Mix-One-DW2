@@ -4,3 +4,5 @@ Parked after 8 iterations each: init_situation (5), playback_camera (9), Mc2ExtG
 KPutsStrLen: nonmatching 146 -> 53; signed terminator/unsigned character loads and escape switch now follow binary.
 Parked after 8 iterations: OCommandKageMake (15), KPutsStandard (27).
 KPutsSeatColor: MATCH, 312 bytes; inline RGB-packing helper fixes setup scheduling/register allocation.
+set_BriLoopMoji: nonmatching 24 -> 13; separate stage indices restore branch-local shifts; setup scheduling remains.
+Parked unchanged after 8 iterations: MusouMCardGameStartKakunin (18).
