@@ -1,9 +1,9 @@
 #include "053_ending.h"
 
-extern int e_bin_num[];
+extern int e_bin_num[28];
 typedef struct EndingSceneFiles { int bin[6]; } EndingSceneFiles;
 extern EndingSceneFiles e_kuni_binnum[3];
-extern int edcdofs[];
+extern int edcdofs[63];
 extern void *sec_read(int sector, int count);
 
 static __inline__ void *still_read(int n)
@@ -20,9 +20,13 @@ void still_load(void)
 
     ecp->still_data[0] = still_read(bin);
     for (i = 1; i < 7; i++) {
-        const EndingSceneFiles *files = &e_kuni_binnum[ecp->kingdom];
-        int file = files->bin[i - 1];
-        void *image = still_read(file + 24);
+        unsigned offset_in_table = ecp->kingdom * sizeof(EndingSceneFiles) + (i - 1) * sizeof(int);
+        const int *file_number = (const int *)((const unsigned char *)&e_kuni_binnum + offset_in_table);
+        int file = *file_number;
+        int next_file = file + 25;
+        int current_file = file + 24;
+        int offset = edcdofs[current_file];
+        void *image = sec_read(offset + 0xf26a, edcdofs[next_file] - offset);
         ecp->still_data[i] = image;
     }
     ecp->still_data[7] = still_read(bin + 38);
