@@ -1,22 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111-01-swap"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2b9718"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 52,
- "blocker": "Remaining differences are in world-position coordinate extraction and floating-point argument allocation.",
- "note": "Use the replay stars, cells, power and model rows verified by get_replaydata1 and the neighboring snapshot copies. Align replay vectors and both object matrices. The recovered layout is byte-neutral at score 52 with the native divide and assembler profile. Whole 920/920 B MISMATCH, nine grounded relocations, no owned data."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2b9718"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 52,
+  "blocker": "Remaining differences are in world-position coordinate extraction and floating-point argument allocation.",
+  "note": "Use the replay stars, cells, power and model rows verified by get_replaydata1 and the neighboring snapshot copies. Align replay vectors and both object matrices. The recovered layout is byte-neutral at score 52 with the native divide and assembler profile. Whole 920/920 B MISMATCH, nine grounded relocations, no owned data."
 }
