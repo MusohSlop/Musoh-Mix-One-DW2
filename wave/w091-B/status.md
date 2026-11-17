@@ -208,3 +208,7 @@ check_uchiai verified ABI correction: exact021 set_motion is (float,int,Frame*);
 ### Continue B: 019/022 native representation phase
 
 anim_move_vertex_main145: baseline plus explicit12B StreamVertex XYZ representation (12/24B pointer traversal grounded by original) canonical145. BowAiming120: baseline plus native player packed64/two32-bit input union and typed motion/rotation/aim arrays canonical120. Both rejected; sources remain current-main baseline. Reviewed previous C bow1..4/anim1..5 and B flag overlays; no repeat angle-wrap/helper/flag phases, no fresh exact ABI issue. Two checks each; stop early because native layout did not change output. No exact/shared/tool edits.
+
+### Continue B: 182 native member boundary
+
+Create101: baseline plus native CTexture::Create(UI80*,bool), preserving body/helper/layout/flags, canonical101. Existing extern-C surrogate therefore not the source of loop-top header reload differences. Two checks; rejected. AddTextureFromDIB777 read-only review of exact CWinDib Read/Write/destructor and manager AddChunk confirms bitmap40B header, palette1024B, pixel pointer+1064 and existing texture/environment layouts; no new supported cause beyond capped getter/union/word-address/TEX0/palette-lifetime phases. Zero DIB checks. No source/shared/exact changes.

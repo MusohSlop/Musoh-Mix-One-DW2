@@ -20,5 +20,14 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 777,
- "blocker": "Native CTextureManager/CPtrArray/CTexture methods and SDK unsigned long retained; header image/palette are 32-bit address words like Create/WriteFrameBuffer. Grouped TEX0 expression improves813->777; original1624B versus1608B, allocation/header store scheduling and palette-loop layout remain. Eight current-wave attempts across A(4) and B(4); final no-rerun-loop-opt neutral and not retained. Owned61-byte diagnostic string MATCH."
+ "blocker": "Native CTextureManager/CPtrArray/CTexture methods and SDK unsigned long retained; header image/palette are 32-bit address words like Create/WriteFrameBuffer. Grouped TEX0 expression improves813->777; original1624B versus1608B, allocation/header store scheduling and palette-loop layout remain. Eight current-wave attempts across A(4) and B(4); final no-rerun-loop-opt neutral and not retained. Owned61-byte diagnostic string MATCH.",
+ "rtl_phase_resume": {
+  "checks": 2,
+  "scores": [
+   777,
+   1065
+  ],
+  "rejected": "Shared pixel/palette loop counter lifetime expands allocation differences1065; retained777.",
+  "remaining": "Independent initial header stores, persistent size/header register roles and palette-loop layout; no new common type/ABI defect established. Owned61-byte diagnostic remains MATCH."
+ }
 }
