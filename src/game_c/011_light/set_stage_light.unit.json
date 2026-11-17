@@ -16,7 +16,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 79,
+ "score": 48,
  "blocker": "remaining component load/store order and fallback gLightInfo base rematerialization",
- "note": "Nov17 B:184 ->79 with next-entry/selected-light pointers, block-local output-pair pointers and explicit component snapshots. Eight builds: previous-pointer144, shared pair164, native divnop neutral144, snapshots102, scoped pairs79, early base134, late base83. Retained original profile and shared headers."
+ "note": "Nov17 B:184 ->79 with next-entry/selected-light pointers, block-local output-pair pointers and explicit component snapshots. Eight builds: previous-pointer144, shared pair164, native divnop neutral144, snapshots102, scoped pairs79, early base134, late base83. Retained original profile and shared headers.",
+ "wave118": "The exact stage-effect light helper establishes the native table header and vector entries. Retain one output owner through both arms for the original fallback base. Restores original 564-byte body. Eight checks including final build. Remaining FP component order, zero-vector addressing and FP branch form."
 }

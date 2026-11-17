@@ -1,8 +1,24 @@
 #include "ee_macros.h"
 #include "011_light.h"
-typedef struct Light448 {float position[4],color[4],radius,pad[3];unsigned flags,phase;float amount,pad60;} Light448;
-typedef struct LightPair {float dir[4],col[4];} LightPair;
-extern Light448 *Stage_lightp;
+typedef struct StageLight {
+    sceVu0FVECTOR position;
+    sceVu0FVECTOR color;
+    float radius;
+    float pad[3];
+    unsigned int flags, phase;
+    float amount, pad60;
+} StageLight;
+
+typedef struct StageLightTable {
+    unsigned char header[64];
+    StageLight light[1];
+} StageLightTable;
+
+typedef struct LightPair {
+    sceVu0FVECTOR dir, col;
+} LightPair;
+
+extern StageLightTable *Stage_lightp;
 extern float Light_chara0[4];
 extern LightPair gLightInfo[3];
 extern float gZeroVector[4];
@@ -12,16 +28,21 @@ void set_stage_light(unsigned flags,float *pos,float *scale)
 {
  sceVu0FVECTOR col,tmp;
  float s,d;
- Light448 *l, *next;
+ StageLight *l, *next;
+ LightPair *output;
  unsigned idx;
  if(flags&0x10)s=*scale-8.96f;else s=*scale+8.96f;
  if(s<38.4f)s=38.4f;else if(s>128.0f)s=128.0f;
  *scale=s;
  sceVu0ScaleVector(col,Light_chara0,s);
- gLightInfo[0].col[0]=col[0];gLightInfo[0].col[1]=col[1];gLightInfo[0].col[2]=col[2];gLightInfo[0].col[3]=0.0f;
+ output = gLightInfo;
+ output->col[0] = col[0];
+ output->col[1] = col[1];
+ output->col[2] = col[2];
+ output->col[3] = 0.0f;
  idx=flags&0xf80;
  if(idx){
-  next=&Stage_lightp[(idx>>7)+1];
+  next=&Stage_lightp->light[idx>>7];
   l=next-1;
   l->flags|=1;
   d=ee_vu0_dist3d(pos,l->position);
@@ -29,7 +50,7 @@ void set_stage_light(unsigned flags,float *pos,float *scale)
    LightPair *pair;
    ee_vsub_xyzw(tmp,pos,l->position);
    {float x=tmp[0],z=tmp[2],y=tmp[1];
-   pair=&gLightInfo[1];
+   pair=output+1;
    pair->dir[0]=x;pair->dir[2]=z;pair->dir[1]=y;pair->dir[3]=1.0f;}
    sceVu0ScaleVector(tmp,next[-1].color,ee_div_s(l->radius-d,l->radius)*128.0f);
    sceVu0ClampVector(tmp,tmp,0.0f,255.0f);
@@ -39,7 +60,7 @@ void set_stage_light(unsigned flags,float *pos,float *scale)
   }
  }
  {LightPair *pair;float x=gZeroVector[0],y=gZeroVector[1],z=gZeroVector[2];
- pair=&gLightInfo[1];
+ pair=output+1;
  pair->dir[0]=x;pair->dir[3]=1.0f;
  pair->col[0]=x;pair->col[1]=y;pair->col[2]=z;pair->col[3]=0.0f;
  pair->dir[1]=y;pair->dir[2]=z;}
