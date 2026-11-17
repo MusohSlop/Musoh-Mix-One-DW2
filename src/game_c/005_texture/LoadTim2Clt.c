@@ -35,7 +35,7 @@ u64 LoadTim2Clt(void *arg0, Tim2Image *arg1, s32 arg2, s32 unused, s32 arg4) {
     s32 var_s2;
     s32 var_s3;
     s32 temp_a2;
-    s32 temp_v1_2;
+    u16 transfer_blocks, address_blocks;
     s32 var_s0;
     s32 var_s4;
     s64 var_a5, saved_linear;
@@ -83,21 +83,21 @@ u64 LoadTim2Clt(void *arg0, Tim2Image *arg1, s32 arg2, s32 unused, s32 arg4) {
         var_s1 = unused;
         var_s0 = var_s4;
         do {
-            temp_v0_2 = (ClutEntry *)(var_s0 + (unsigned char *)gulClutData);
+            temp_v0_2 = (ClutEntry *)((u32)var_s0 + (u32)gulClutData);
             temp_a2 = temp_v0_2->width;
             temp_a1 = temp_v0_2->address;
             var_s0 += 0x20;
-            temp_v1_2 = (temp_a2 + 63) / 64;
-            var_s1 -= 1;
-            sceGsSetDefLoadImage(env, (s16) ((temp_a1 >> 6) & 0xFFFF), (s16) (temp_v1_2 & 0xFFFF), (s16)temp_v0_2->psm, 0, 0, var_s3, var_s2);
+            transfer_blocks = (temp_a2 + 63) / 64;
+            address_blocks = temp_a1 >> 6;
+            sceGsSetDefLoadImage(env, (s16)address_blocks, (s16)transfer_blocks, (s16)temp_v0_2->psm, 0, 0, var_s3, var_s2);
             FlushCache(0);
             SetDraw(0);
             sceGsExecLoadImage(env, arg0);
             WaitLoadImage();
             SetDraw(1);
-        } while (var_s1 != 0);
+        } while (--var_s1 != 0);
     }
-    temp_v1 = (ClutEntry *)(var_s4 + (unsigned char *)gulClutData);
+    temp_v1 = (ClutEntry *)((u32)var_s4 + (u32)gulClutData);
     base = temp_v1->address;
     mode = (s64)temp_v1->psm;
     return ((base >> 6) << 37) | (0x8000ULL << 48) | ((saved_linear << 55) | (mode << 51));
