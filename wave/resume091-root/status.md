@@ -46,3 +46,5 @@ tried:213960 stage_eff_light_anim targeted phase baseline24,amount helper82,clam
 tried:2b4f90 g_InitStageEffectWeather targeted RTL phase: current18 baseline, early template pointer60 adds loop setup, early timer zero20 preserves unwanted packet ordering. No source retained; constant67 materialization/store lifetime and template-high schedule remain. Three checks total.
 
 tried:2ebb50 static flag defaults constructor targeted RTL phase stays2: baseline plus native Clear().SetDefaults() chaining identical. Epilogue s0 restore depends on final field store, while ra/s1 restores ready first. No source change or unsupported scheduling fence retained.
+
+tried:2e0f78 stage static initializer targeted color-layout phase: baseline45, unsupported anonymous-union syntax INVALID, native rgb[3] constructor45. GP-relative folding identical; all-header changes stayed scratch-only and no exact131 source was edited. Three checks total.
