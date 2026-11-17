@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 19,
- "blocker": "t4/t5 army/group_info+672 swap and mask constant register"
+ "blocker": "t4/t5 army/group_info+672 swap and mask constant register",
+ "note": "Use the whole army roster as the base for the native signed side and army strides. The relocated instructions remain identical to the previous draft."
 }

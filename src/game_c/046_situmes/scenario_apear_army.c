@@ -1,5 +1,10 @@
 #include "046_situmes.h"
 
+/* Compute both native strides from the whole roster. */
+#define ARMY_ROSTER_ENTRY(side, army) \
+    ((SituArmy *)((unsigned char *)&maindata.army + army * (int)sizeof(SituArmy) \
+                  + side * (int)sizeof(maindata.army[0])))
+
 void scenario_apear_army(int side, int army, int appear)
 {
     SituGroupInfo *group;
@@ -7,8 +12,8 @@ void scenario_apear_army(int side, int army, int appear)
     int mask;
     int i;
 
-    if (group_info[side][(maindata.army[0] + army + side * 12)->leader].data->appear == appear)
-        (maindata.army[0] + army + side * 12)->appeared = maindata.time;
+    if (group_info[side][ARMY_ROSTER_ENTRY(side, army)->leader].data->appear == appear)
+        ARMY_ROSTER_ENTRY(side, army)->appeared = maindata.time;
     group = group_info[side];
     mask = side == 0 ? 16 : 32;
     for (i = 0; i < 255; i++, group++) {
