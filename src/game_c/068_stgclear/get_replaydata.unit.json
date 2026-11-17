@@ -18,5 +18,5 @@
  ],
  "score": 522,
  "blocker": "FirstPlayerRecord is a goto loop (original: no loop.c hoisting/strength reduction, madd per iteration, index 0 checked before the loop); remaining: frame==0 register allocation/spill slots",
- "note": "Keep the native 20,400-byte side displacement separate from each 80-byte leader offset. Recover the aligned replay vectors and light matrices and preserve the previous, sampled and displayed row copies. Byte-neutral at score 522, whole 2028/2020 B MISMATCH with 33 grounded relocations and no owned data."
+ "note": "Use shared 656-byte Army and 80-byte GroupInfo records. Original reads at army offsets 0x258, 0x260 and 0x264 select the leader, decide opening rank by appearance time and test replay eligibility by deadtime. Original group definition bytes hold facing at 0x04, name at 0x0a, side at 0x10 and appearance kind at 0x13. Preserve the previous, sampled and displayed replay row copies. Byte-neutral at score 522, whole 2028/2020 B MISMATCH with 33 grounded relocations and no owned data."
 }
