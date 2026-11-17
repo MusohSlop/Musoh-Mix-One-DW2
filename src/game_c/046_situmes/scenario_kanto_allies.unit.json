@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 306,
- "blocker": "original keeps algo_buff CSE temps in 5 callee-saved regs (ours 4); flag14 [0][3] pointer hoist"
+ "score": 155,
+ "blocker": "Remaining group/iterator register rotation, FP argument lifetimes and late scheduling after 8 attempts; original array-base saved lifetime recovered.",
+ "note": "scenario_kanto_allies: nonmatching 306 -> 155; preserving the group-array base across leader checks restores the original extra saved register. Cached army value, fixed-target/iterator roles, guarded pointer setup, flag-store ordering and shared X scalar improve remaining loops. Parked after 8 attempts with register/FP scheduling differences."
 }

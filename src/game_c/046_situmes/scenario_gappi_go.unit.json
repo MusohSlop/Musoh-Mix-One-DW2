@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 488,
- "blocker": "flag[7] officer loop: original is not rotated and keeps 171/unit_data_table/group_info invariants inside (no loop.c hoisting), ours hoists them into s3-s8 and saves 2 more callee regs; flag[5] loop applies the order to target (kept, as in the binary)"
+ "score": 71,
+ "blocker": "Remaining name/coordinate queue register scheduling and reinforcement-loop allocation after 8 attempts; original officer search structure recovered.",
+ "note": "scenario_gappi_go: nonmatching 488 -> 71; separate officer search/message emission restores nonrotated loop and removes invariant hoisting. Fixed-leader versus iterator roles, explicit position/name pointers and shared name scalar recover register lifetimes. Original 4,676-byte size; remaining queue/reinforcement scheduling parked at 8 attempts."
 }
