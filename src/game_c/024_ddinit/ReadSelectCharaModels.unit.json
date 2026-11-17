@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,7 +15,7 @@
   "0x22edf0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 163,
- "blocker": "toolchain: interleaved short-loop NOP padding; draft"
+ "state": "exact",
+ "score": 0,
+ "note": "wave091/D: explicit table/model/motion iterators, block-local first-loop counter and pointer advance in the for header restore original allocation and short-loop padding. Five trials:163,38,4,16(shortloop/body pointer advance),0(shortloop/header advance). Fresh authoritative check.py MATCH296 bytes."
 }
