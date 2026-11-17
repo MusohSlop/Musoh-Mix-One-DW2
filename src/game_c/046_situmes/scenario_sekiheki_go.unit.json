@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 213,
- "blocker": "regalloc/CSE: flag[2] else-branch group += 2 (s2+160) and [1][10].army via [0][7] anchor not reproduced; flag[5]/[6] blocks swap s0/s1/s2 roles; size -8"
+ "score": 72,
+ "blocker": "Queue-253 folded base, flag-3 saved-register allocation, order-93 constant timing and flag-6/8 scheduling; eight exploratory attempts capped.",
+ "note": "scenario_sekiheki_go: 213 -> 72 differences. Recovered shared name snapshot before message 145; fixed/iterating group roles; original flag-store order; sequential group cursor for late retreat/order updates and guarded final coordinate pointer. Eight attempts: baseline 213; shared names 119; role/store trial compile failed (accidental target_info spelling); corrected roles/stores 106; flag-3 fixed/iterator roles and explicit map leader 91; sequential flag-5/6 group cursor 78; leaf queue-253 pointer + expression guard 141 rejected; nested final guard 72. Full owned-data validation in scratch/f091/skg_lastguard_final.check.json. Remaining queue-253 base folding, flag-3 saved registers, order-93 timing and flag-6/8 scheduling parked."
 }
