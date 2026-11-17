@@ -23,6 +23,9 @@ void g_EventRunArc(short *cmd)
         if (model->parent)
             step = 20.0f;
     }
-    _sRunArc[i].count = fptosi(ee_fabs_mask(length * 6.2831854820251465f * angle / 360.0f / step));
+    length = length * 6.2831854820251465f * angle / 360.0f;
+    length /= step;
+    length = ee_fabs_mask(length);
+    _sRunArc[i].count = (int)length;
     _sRunArc[i].speed = angle * 3.1415927410125732f / 180.0f / (float)_sRunArc[i].count;
 }

@@ -1,21 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/059_evefunc/g_EventRunArc.bindings.json",
- "functions": [
-  "0x29da40"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 168,
- "note": "wave6/big2b: profile 2.9-ee-990721-divnop/same 192->168"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/059_evefunc/g_EventRunArc.bindings.json",
+  "functions": [
+    "0x29da40"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 53,
+  "note": "wave091/C: replace explicit fptosi call with the compiler float-to-int cast, and reuse length for the distance/division/absolute stages (168 -> 53). Remaining step=8 branch is hoisted/threaded, unlike original; pointer-local and no-GCSE variants worsen."
 }
