@@ -1,4 +1,5 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
+/* m2c draft: full64-bit texture descriptor return and byte-addressed palette
+   records; remaining loop/register matching work. */
 typedef signed char s8;
 typedef unsigned char u8;
 typedef short s16;
@@ -27,15 +28,15 @@ void *pMalloc();                       /* extern */
 M2C_UNK sceGsExecLoadImage();      /* extern */
 M2C_UNK sceGsSetDefLoadImage(); /* extern */
 extern s8 LoadImageEnv[];
-extern s32 gulClutData;
+extern unsigned char *gulClutData;
 
-s32 LoadClut0(void *arg0, s32 arg1, s16 arg2, s32 arg3) {
+u64 LoadClut0(void *arg0, s32 arg1, s16 arg2, s32 arg3) {
     s32 sp0;
     s32 sp4;
     s64 sp8;
     s16 temp_a4;
     s16 temp_a5_2;
-    s32 temp_a1;
+    u64 temp_a1;
     s32 temp_a2;
     s32 temp_a5;
     s32 temp_s0;
@@ -56,30 +57,24 @@ s32 LoadClut0(void *arg0, s32 arg1, s16 arg2, s32 arg3) {
     temp_a1 = arg1 & 7;
     var_s5 = 0;
     sp0 = (s32) M2C_FIELD(arg0, s16 *, 0xA);
-    switch (temp_a1) {                              /* irregular */
-    case 1:
-        var_s5 = 0x10;
-        break;
-    case 0:
-        var_s5 = 1;
-        break;
-    }
-    temp_s0 = M2C_FIELD(arg0, s32 *, 0) - 0xC;
+    temp_s0 = M2C_FIELD(arg0, s32 *, 0);
+    if (temp_a1 == 0) var_s5 = 1;
+    else if (temp_a1 == 1) var_s5 = 16;
+    temp_s0 -= 12;
     sp8 = (s64) arg2 << 0x30;
     sp4 = arg3 << 5;
-    temp_v0 = pMalloc(temp_s0, temp_a1, arg2 << 0x10);
+    temp_v0 = pMalloc(temp_s0);
     memcpy(temp_v0, arg0 + 0xC, temp_s0);
     temp_s2 = pMalloc(0x20);
     var_a1 = 0;
     if (sp0 > 0) {
-        var_v0 = arg3;
         do {
-            temp_a2 = var_v0 << 5;
+            temp_a2 = (arg3 + var_a1) << 5;
             var_s1 = 0;
             temp_v0_2 = M2C_FIELD((temp_a2 + gulClutData), s32 *, 8);
-            temp_v1_2 = temp_v0_2 + 0x3F;
+            temp_v1_2 = (temp_v0_2 + 63) / 64;
             if (var_s5 != 0) {
-                temp_s4 = (((s32) ((temp_v1_2 > -1) ? temp_v1_2 : (temp_v0_2 + 0x7E)) >> 6) & 0xFFFF) << 0x10;
+                temp_s4 = (temp_v1_2 & 0xFFFF) << 0x10;
                 var_s0 = temp_v0 + (var_a1 * (var_s5 * 2) * 0x10);
                 do {
                     M2C_FIELD(temp_s2, s64 *, 0) = (s64) M2C_FIELD(var_s0, s64 *, 0);
@@ -102,11 +97,10 @@ s32 LoadClut0(void *arg0, s32 arg1, s16 arg2, s32 arg3) {
                 } while ((s32) var_s1 < var_s5);
             }
             var_a1 += 1;
-            var_v0 = arg3 + var_a1;
         } while (var_a1 < sp0);
     }
-    free(temp_s2, var_a1);
+    free(temp_s2);
     free(temp_v0);
     temp_v1 = sp4 + gulClutData;
-    return (((u64) M2C_FIELD(temp_v1, u64 *, 0) >> 6) << 0x25) | (0x8000 << 0x30) | ((sp8 << 8) | ((s64) M2C_FIELD(temp_v1, s32 *, 0x10) << 0x33));
+    return (((u64) M2C_FIELD(temp_v1, u64 *, 0) >> 6) << 0x25) | (0x8000ULL << 0x30) | ((sp8 << 8) | ((s64) M2C_FIELD(temp_v1, s32 *, 0x10) << 0x33));
 }

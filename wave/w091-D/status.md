@@ -35,3 +35,5 @@ LevelContOfView INVALID44→valid MISMATCH29 by correcting two draft literals to
 LoadClut0ToAdr INVALID586→valid MISMATCH391: corrected64-bit format storage/return and shifts, native dimension divisions, explicit format narrowing and owned jump-table binding. Fresh check860/868 B, .rodata remains MISMATCH due label offsets. Eight trials; retained no-gcse/no-strength-reduce/no-strict-aliasing profile. This is still a draft and adds no exact function.
 
 SetView262 and ChaseOfView527: repaired stale zd/yd local-symbol bindings using original .data section bases. Both now valid MISMATCH under accepted profiles; all owned data MATCH. Source/profile unchanged; no exact gain.
+
+LoadClut0493→332 retained: full64-bit result/high-bit literal, correct allocator/free call arity, byte-pointer palette base, native width division and mode/size lifetimes. Eight trials; accepted990721/no-gcse, fresh check MISMATCH584/604 B. LevelContOfView final three allocation flags each29; ColliSetTransparent no-thread-jumps29 vs baseline28, unchanged.
