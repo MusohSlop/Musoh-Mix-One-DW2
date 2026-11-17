@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 141,
- "blocker": "orig stores the sprite fields through a copy of the strength-reduced pointer (move a0,s2) and copies x, giving lower priority to the giv; ours stores through the giv (s-register permutation)"
+ "blocker": "orig stores the sprite fields through a copy of the strength-reduced pointer (move a0,s2) and copies x, giving lower priority to the giv; ours stores through the giv (s-register permutation)",
+ "note": "Checkpoint 131: verified VGT_TAG and the unsigned fixed-point reads of the first and fourth GS vertices. Reuse the GS vertex type in the 0x20-relative glyph payload. Identical diff at score 141 (644/652 B MISMATCH). Extent store and motion cursor variants were rejected."
 }
