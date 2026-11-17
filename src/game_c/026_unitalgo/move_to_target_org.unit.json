@@ -17,5 +17,6 @@
   "tier": "exact-macro",
   "state": "nonmatching",
   "score": 12,
-  "note": "FP register-only: currentZ and one ApproximateLength abs temp swap f3/f5; source from SDK-assisted move_target_mode.c with ee_div_s | wave091/E: eight bounded variants no gain; divnop native division, ApproximateLength value-argument/direct forms, current-coordinate locals/reloads remain 12-28."
+  "note": "FP register-only: currentZ and one ApproximateLength abs temp swap f3/f5; source from SDK-assisted move_target_mode.c with ee_div_s | wave091/E: eight bounded variants no gain; divnop native division, ApproximateLength value-argument/direct forms, current-coordinate locals/reloads remain 12-28.",
+  "record_abi": "Original get_target_unit (0x218508) loads the unsigned target index and copies history[0] into history[1] at 0x2186c0\u20130x2186cc. Model the caller\u2019s 0x36 index and 0x38 two-entry history, retain the 0x250 unit stride, and pass four-float position arrays to the exact CollisionDetectUnitLine ABI. The original group load at 0x233884 uses data->appear (0x13). Byte-neutral score 12, 900 B, with owned 20-byte .lit4 MATCH. Two explicit int-mask variants scored 30 and 36 and were dropped."
 }
