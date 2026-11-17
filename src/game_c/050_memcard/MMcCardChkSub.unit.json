@@ -15,7 +15,7 @@
   "0x289920"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 192,
- "note": "wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap)."
+ "state": "exact",
+ "score": 0,
+ "note": "Explicit zero card type, original clear-pointer order, and scoped message/result helpers match the complete code and 120-byte owned switch tables."
 }

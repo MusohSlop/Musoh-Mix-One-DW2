@@ -2,8 +2,8 @@
 
 static __inline__ void ClearSlots(void)
 {
-    int *a = Mc2Data.first;
     int *b = Mc2Data.second;
+    int *a = Mc2Data.first;
     int i;
     for (i = 4; i >= 0; i--) {
         *a++ = 0;
@@ -11,6 +11,7 @@ static __inline__ void ClearSlots(void)
     }
 }
 
+static inline int ShowMessage(int message){MC2DATA *card=&Mc2Data;card->message2=message;MusouMCardKPuts();return CardResult(card);}
 int MMcCardChkSub(int step, int mode)
 {
     int phase = Mc2Data.state / 3;
@@ -110,9 +111,7 @@ int MMcCardChkSub(int step, int mode)
         case 3:
         case 4:
         case 5:
-            Mc2Data.message2 = 24;
-            MusouMCardKPuts();
-            return CardResult(&Mc2Data);
+            return ShowMessage(24);
         }
         return 0;
     case -2:
@@ -122,9 +121,7 @@ int MMcCardChkSub(int step, int mode)
         case 3:
         case 4:
         case 5:
-            Mc2Data.message2 = 4;
-            MusouMCardKPuts();
-            return CardResult(&Mc2Data);
+            return ShowMessage(4);
         case 2:
             Mc2Data.state = 6;
             Mc2Data.message2 = 4;
@@ -134,20 +131,22 @@ int MMcCardChkSub(int step, int mode)
         return 0;
     }
     if (PlainResult() < -10) {
-        switch (Mc2Data.type) {
+        MC2DATA *card=&Mc2Data;
+        switch (card->type) {
         case 1:
-            Mc2Data.message2 = 2;
+            card->message2 = 2;
             MusouMCardKPuts();
-            return CardResult(&Mc2Data);
+            return CardResult(card);
         case 3:
-            Mc2Data.message2 = 3;
+            card->message2 = 3;
             MusouMCardKPuts();
-            return CardResult(&Mc2Data);
+            return CardResult(card);
+        case 0:
         case 2:
         default:
-            Mc2Data.message2 = 1;
+            card->message2 = 1;
             MusouMCardKPuts();
-            return CardResult(&Mc2Data);
+            return CardResult(card);
         }
     }
     return PlainResult();
