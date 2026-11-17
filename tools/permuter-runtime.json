@@ -1,0 +1,18 @@
+{
+  "source": "https://github.com/simonlindholm/decomp-permuter",
+  "commit": "860b6d95b5350c2677c89b0c195c7bf3bb6bad0b",
+  "wheel_platform": "CPython3.12/Linux x86_64; binary wheels require glibc2.34 or later",
+  "scope": "local CPU only; no permuter@home network jobs",
+  "requirements": [
+    "toml==0.10.2",
+    "pynacl==1.6.2",
+    "Levenshtein==0.27.5",
+    "rapidfuzz==3.14.6",
+    "cffi==2.1.1",
+    "pycparser==3.0"
+  ],
+  "archive": "dw2-permuter-runtime-v1.tar.gz",
+  "archive_sha256": "df74e9c773e72a9dd1e0d558b345bf0d7486a408ec96ffd3a00d9817ac5f3af0",
+  "archive_bytes": 7840213,
+  "drive_url": "https://drive.google.com/file/d/1PxziZOTMUYX_3aOISyc0F7Qi_RDAhim6/view"
+}
