@@ -88,3 +88,4 @@ Transferred029 from C and synced exact Setsheet_objST with fresh MATCH.
 Synced main set_vu1_part_data144 unchanged; already capped8.
 - parked set_vu1_part_obj70 after root4 DMA/row/order probes and B4 fresh forms: complete rows after matrix169, typed GS environment201, SDK unsigned long70, whole-Part environment helper70; all restored, eight total.
 - parked init_converge_vu1_part9: grouped whole-Part texture-coordinate helper neutral after root five successful scalar/row-helper probes and one syntax failure; baseline restored, six successful builds total. No header changes or exact-source edits.
+- setup_set_REG closing native SDK sceGifTag/unsigned-long and cached tag pointer checks remain4; restored source, eight successful builds total plus one corrected declaration-edit syntax failure.

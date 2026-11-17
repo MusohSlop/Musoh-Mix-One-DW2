@@ -17,5 +17,5 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 4,
- "blocker": "Wave091 six builds: baseline187; native register helper187; initialize Tex1RegOn before Off with native copied register address4; aggregate GIF tag copy110 rejected; typed tag scalar fields4; low/high snapshots4. Retained simple native register helper and corrected source order. Equal1000B/frame160, only REGSET_TAG high/base v0/v1 exchanged in four instructions (offsets13c,144,148,14c)."
+ "blocker": "Wave091 six builds: baseline187; native register helper187; initialize Tex1RegOn before Off with native copied register address4; aggregate GIF tag copy110 rejected; typed tag scalar fields4; low/high snapshots4. Retained simple native register helper and corrected source order. Equal1000B/frame160, only REGSET_TAG high/base v0/v1 exchanged in four instructions (offsets13c,144,148,14c). Final two native SDK sceGifTag/unsigned-long and cached tag-pointer forms stay4; both restored. Eight successful compile/diff trials total plus one corrected declaration-edit syntax failure, capped."
 }
