@@ -45,7 +45,7 @@ extern int gGameMode,area_count,area_fadein;
 extern unsigned char area_volume,area_maximum;
 extern void PauseSeAreaEnv(void),GetViewPos(float*),msSeOnIdEnv(int,unsigned char,unsigned char,unsigned char,unsigned char);
 extern int fptosi(float);
-static __inline__ int AreaTone(unsigned char flags){if(flags&1)return 2;if(flags&2)return 3;return 4;}
+static __inline__ int AreaTone(int flags){return (flags&1)?2:((flags&2)?3:4);}
 void msSeAreaEnv(void){
  float position[4] __attribute__((aligned(16)));unsigned char*map=pAreaSeHead;unsigned int index;int tone,new_volume;
  if(!map)return;
@@ -66,12 +66,12 @@ void msSeAreaEnv(void){
    if(CheckEnv(0,seAreaNo))ModifyEnv(0,0,64,seAreaNo);
    area_fadein=0;return;
   }
-  {int volume=area_volume;if(volume<area_maximum){
+  {unsigned int volume=area_volume;if(volume<area_maximum){
    if(!(area_count++&1)){new_volume=volume+1;goto update_volume;}
   }}
  }else{
   if(seAreaNo==255)return;
-  {int volume=area_volume;
+  {unsigned int volume=area_volume;
   if(volume<16){if(CheckEnv(0,seAreaNo))StopEnv(0,seAreaNo);seAreaNo=255;return;}
   if(!(area_count++&1)){new_volume=volume-1;goto update_volume;}}
  }

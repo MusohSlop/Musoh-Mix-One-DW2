@@ -1,0 +1,20 @@
+{
+  "symbols": {
+    "area_volume": {
+      "symbol": "vol.330",
+      "address": "0x3bc084"
+    },
+    "area_maximum": {
+      "symbol": "volMax.331",
+      "address": "0x3bc085"
+    },
+    "area_count": {
+      "symbol": "cnt.332",
+      "address": "0x3bc088"
+    },
+    "area_fadein": {
+      "symbol": "fadeInFlag.333",
+      "address": "0x3bc08c"
+    }
+  }
+}

@@ -12,3 +12,12 @@ tried: 213960 stage_eff_light_anim (phase association/local, clamp order; remain
 tried: 24bb68 renew_frame_horse (432→251; restored shared normalize/scale macros, repaired binding path and ambiguous call target; still INVALID due owned literal ordering, no exact claim).
 draft: 255268 SetArrow2 now complete/compilable, score115 with owned .rodata MATCH. Native C TImode snapshots replace the provisional fixed-register copy; only resident VU0 rotation needs a new shared primitive.
 shared: ten new VU primitive probes (rotzyx plus cylinder collision blocks) reproduce every cited original coprocessor sequence; whole-project regression required before checkpoint publication.
+
+tried:24c280 set_vu1_part_obj four DMA/row helper/order trials remain70; 24c4e0 set_vu1_part_data three native cast/block/counter trials remain147.
+retained:2618c0 msSePointEnv INVALID147->99, grounded callee/literal bindings + pinned divnop profile; six literal words MATCH,1428B; eight attempts capped.
+retained:2b1548 g_SetEffectFixFire96->90 with shared029 layout and no-alias; six attempts capped.
+shared:093 whole-project regression passed: zero failed claims, no prior exact functions lost.
+retained:261f90 msSeAreaEnv INVALID163->40,equal1252B; static aliases,divnop, unsigned volume/ternary tone; eight capped. seAreaNo volatile rejected: exact PauseSeAreaEnv fails consistency test; leave unchanged.
+retained:2b13e0 _AddEffectSyokuFireSmoke86->9,equal360B,owned literal4B MATCH; paired-vertex helper (eight trials capped).
+tried:2b0e38 _SetEffectFirePillarSheet color-first/first-pair/no-rerun-loop-opt remain42; no retention.
+shared:ee_vadd_inplace_xyzw_wait models sole original MoveArrow VU sequence0x2554a4..0x2554bc, compiler GPRs,three original pipeline waits; all-header probe compiles and VU sequence comparison passes. Full095 regression pending.
