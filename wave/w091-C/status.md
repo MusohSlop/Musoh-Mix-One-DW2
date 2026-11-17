@@ -11,3 +11,5 @@
 - Improved nonmatch: `SetLineHeader` 101 -> 3 using signed field offset, inline bump allocator, and per-arm kind stores; only -1 constant register v1/a0 remains. Parked after eight attempts.
 - Improved nonmatch: `g_EventRunArc` 168 -> 53 using a C float-to-int cast and staged distance calculation; step-selection branch hoisting remains. Parked after eight attempts.
 - Tried: `ExecEvFireSmokeShipOne` remains 5 after wide packing, bitfield packing, and CSE optimization flag hypotheses; `SetUpDownMobj` remains 2 after precomputed high flag bits.
+- Improved nonmatch: `SetFobject` 141 -> 27 with shared count/loop index, float bound arrays, early allocation size, and vertex/count store order. Remaining setup registers and loop-entry scheduling; parked after eight attempts.
+- Tried: `g_EventSetCinemaScope`, `effect_miyasp_02`, and the line/name/link families retain their prior best scores; helper extraction and temporary/layout hypotheses did not improve them.
