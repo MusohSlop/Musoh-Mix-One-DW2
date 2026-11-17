@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 14,
- "blocker": "spill: original stores the &voBuf offset pseudo (0x344600) to its stack slot after both the lui and the ori (constant split before reload); ours stores once, shifting the prologue by one insn"
+ "blocker": "spill: original stores the &voBuf offset pseudo (0x344600) to its stack slot after both the lui and the ori (constant split before reload); ours stores once, shifting the prologue by one insn",
+ "wave091": "Wave091: unchanged source on991111 and991111-01 both109; keep990721 and14. Existing duplicated constant-spill blocker remains."
 }

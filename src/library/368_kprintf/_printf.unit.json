@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 251,
- "blocker": "regalloc (fmt/pad s3<->s4, value/pointer s1<->s0), '%0NN' width-parse temps, 'x' digit select and 's' block order; structure and case bodies otherwise right"
+ "score": 200,
+ "blocker": "regalloc (fmt/pad s3<->s4, value/pointer s1<->s0), '%0NN' width-parse temps, 'x' digit select and 's' block order; structure and case bodies otherwise right",
+ "wave091": "Second width digit local lowers251 ->201; inverted hex digit selection lowers to200. Unified signed/unsigned value381, hex local265, width-byte257, pad loop/condition251. Eight bounded source trials."
 }

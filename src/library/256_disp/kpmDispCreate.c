@@ -81,7 +81,7 @@ void kpmDispCreate(KpmDisp *d, int width, int height, int ofx, int ofy)
 	sceGsResetGraph(1, 1, 2, 0);
 	sceGsFFMode = 0;
 	sceGsSetDefDBuffDc(db, 0, 640, 448, 0, 50, 0);
-	db->disp[0].display.DX = db->disp[1].display.DX += ofx * (db->disp[1].display.MAGH + 1);
+	db->disp[0].display.DX = db->disp[1].display.DX += (db->disp[1].display.MAGH + 1) * ofx;
 	db->disp[0].display.DY = db->disp[1].display.DY += ofy;
 	zbp = db->draw01.zbuf.ZBP;
 	db->disp[1].dispfb.FBP = zbp;

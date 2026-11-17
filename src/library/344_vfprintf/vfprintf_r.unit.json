@@ -18,5 +18,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 10,
- "blocker": "original keeps a dead realsz=size store (sw s7,528(sp)) before max(dprec,size) (+1 alignment nop before the first PAD loop); `realsz = size; if (dprec > realsz) ...` forms and divnop/swap profiles give the same 10"
+ "blocker": "original keeps a dead realsz=size store (sw s7,528(sp)) before max(dprec,size) (+1 alignment nop before the first PAD loop); `realsz = size; if (dprec > realsz) ...` forms and divnop/swap profiles give the same 10",
+ "wave091": "Scratch copies only (exact sibling vfprintf.c frozen): >= max38, reversed max38, precision-first max38, inline max helper38, no-expensive92, no-gcse2008,991111-01=2161. Retained original10; dead initial realsz store still absent."
 }

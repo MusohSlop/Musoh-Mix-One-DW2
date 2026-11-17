@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 140,
- "blocker": " | LF: original multiplies W*H/512 by 384 three times (one mult per b-buffer, not CSE'd) while the division is shared; separate expressions, n*384 per line and u_long128 pointer arithmetic all get CSE'd into one mult"
+ "blocker": " | LF: original multiplies W*H/512 by 384 three times (one mult per b-buffer, not CSE'd) while the division is shared; separate expressions, n*384 per line and u_long128 pointer arithmetic all get CSE'd into one mult",
+ "wave091": "Wave 091: block pointer, inline byte offset, unsigned address arithmetic and unsigned block count produce 137 but still share one multiply; long offset is 188. No source retained because the known redundant-multiply blocker is unchanged."
 }
