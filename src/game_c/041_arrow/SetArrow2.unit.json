@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/041_arrow/SetArrow2.bindings.json",
+ "functions": [
+  "0x255268"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 115,
+ "blocker": "Complete typed draft; owned .rodata MATCH. Remaining callee-saved register allocation and packet/copy scheduling. Uses shared resident 0x40 rotzyx; 64-byte copy stays native C with four TImode snapshots (no fixed-register asm)."
+}
