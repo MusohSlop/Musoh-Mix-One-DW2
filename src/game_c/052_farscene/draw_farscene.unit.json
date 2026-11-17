@@ -10,11 +10,12 @@
  "check": [
   "--relocate"
  ],
- "bindings": null,
+ "bindings": "src/game_c/052_farscene/draw_farscene.bindings.json",
  "functions": [
   "0x28f9a8"
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1445
+ "score": 1424,
+ "note": "wave091-C: grounded contiguous .lit4 range at 0x3baea4 from the original pi, inverse-tau, inverse-pi and 1524.0 references. Whole owned range MATCH; code unchanged, now valid MISMATCH. Parked after baseline triage for fresh C++ ownership."
 }
