@@ -1,16 +1,20 @@
 typedef struct { unsigned char pad[18], kind; } BcData;
+typedef struct { unsigned char x, z; } BcCell;
+typedef struct { float x, z; } BcPosition;
+
+enum { CELL_BLOCKS = 5, BLOCKS_PER_CELL = CELL_BLOCKS * CELL_BLOCKS };
 typedef struct {
-    float x, z;                 /* 0x00 */
+    BcPosition position;        /* 0x00 */
     float pad08[2];
-    float target_x, target_z;   /* 0x10 */
+    BcPosition target;          /* 0x10 */
     char pad18[6];
-    unsigned char block[2];     /* 0x1e */
+    BcCell from;                /* 0x1e */
     char pad20[2];
-    unsigned char target_block[2]; /* 0x22 */
+    BcCell destination;         /* 0x22 */
     char pad24[3];
-    unsigned char cell;         /* 0x27 */
+    unsigned char destination_block; /* 0x27 */
     char pad28[14];
-    unsigned char mask;         /* 0x36 */
+    unsigned char block_mask;   /* 0x36 */
     char pad37[21];
     BcData *data;               /* 0x4c */
 } BcUnit;
@@ -18,8 +22,8 @@ extern unsigned char block_data[80][80];
 static __inline__ int AllBlocks(BcUnit *g, unsigned char mask)
 {
     int i, flag = 1;
-    for (i = 0; i < 25; i++) {
-        if (!(block_data[g->block[0] * 5 + i / 5][g->block[1] * 5 + i % 5] & mask)) {
+    for (i = 0; i < BLOCKS_PER_CELL; i++) {
+        if (!(block_data[g->from.x * CELL_BLOCKS + i / CELL_BLOCKS][g->from.z * CELL_BLOCKS + i % CELL_BLOCKS] & mask)) {
             flag = 0;
             break;
         }
@@ -31,13 +35,13 @@ void set_from_unit_block_check(BcUnit *g)
 {
     int mask, m;
     if (g->data->kind == 4) return;
-    m = g->mask;
+    m = g->block_mask;
     mask = m;
     if (!AllBlocks(g, mask)) return;
     mask = (m & 1) ? 2 : 1;
     if (AllBlocks(g, mask)) return;
-    if (block_data[g->target_block[0] * 5 + g->cell / 5][g->target_block[1] * 5 + g->cell % 5] & 1) g->mask = 1;
-    else g->mask = 2;
-    g->x = g->target_x;
-    g->z = g->target_z;
+    if (block_data[g->destination.x * CELL_BLOCKS + g->destination_block / CELL_BLOCKS][g->destination.z * CELL_BLOCKS + g->destination_block % CELL_BLOCKS] & 1) g->block_mask = 1;
+    else g->block_mask = 2;
+    g->position.x = g->target.x;
+    g->position.z = g->target.z;
 }
