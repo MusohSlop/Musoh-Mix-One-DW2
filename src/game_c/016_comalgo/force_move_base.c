@@ -2,12 +2,17 @@ struct Unit233{float x,z,prevx,prevz,targetx,targetz;unsigned char pad0[6],from[
 struct Cell233{unsigned char departure[2],arrival[2],pad[8];unsigned mask;};
 extern struct Cell233 map_info[256];
 extern unsigned char field_wall_data[33][33];
-extern int fptosi(float);
+extern int fptosi(float) __attribute__((const));
 extern void can_put_base_block(signed char*,unsigned char);
 void force_move_base(struct Unit233*p){
  struct Cell233*here,*old;signed char point[2];
  if((field_wall_data[p->from[0]*2+1][p->from[1]*2+1]&4)&&p->mask!=4)return;
- here=&map_info[p->from[0]*16+p->from[1]];old=&map_info[p->dest[0]*16+p->dest[1]];
+ {
+  unsigned int from=(p->from[0]*16+p->from[1])*sizeof *map_info;
+  unsigned int to=(p->dest[0]*16+p->dest[1])*sizeof *map_info;
+  old=(struct Cell233*)((char*)map_info+to);
+  here=(struct Cell233*)((char*)map_info+from);
+ }
  point[0]=fptosi(p->x)/1000;point[1]=fptosi(p->z)/1000;
  can_put_base_block(point,p->flags);
  p->dest[0]=p->from[0];p->dest[1]=p->from[1];
