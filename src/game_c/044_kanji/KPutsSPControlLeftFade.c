@@ -1,77 +1,97 @@
 #include "044_kanji.h"
+#include "069_setprim.h"
 
-#define ALPHA_MASK 0xffffffff00ffffffULL
+enum {
+    GLYPH_TOP_LEFT,
+    GLYPH_TOP_RIGHT,
+    GLYPH_BOTTOM_LEFT,
+    GLYPH_BOTTOM_RIGHT
+};
+
+enum {
+    GS_GLYPH_PRIM = 0x31c,
+    GS_PRIM_ALPHA_BLEND = 1 << 6,
+    GS_ALPHA_OPAQUE = 128,
+    GS_ALPHA_SHIFT = 24
+};
+
+#define RGBAQ_ALPHA_MASK (0xffULL << GS_ALPHA_SHIFT)
+
+/* The mode-14 setup stores the source and destination U and X values here. */
+typedef struct {
+    int active, mode;
+    int from_u, to_u, from_x, to_x;
+    int reserved[2];
+    int duration, elapsed;
+} LeftFadeAnimation;
 
 typedef struct {
-    unsigned short u, v;
-    int pad;
-} GlyphUV;
-
-typedef struct {
-    unsigned short x, y;
-    unsigned int z;
-} GlyphXYZ;
-
-typedef struct {
-    u64 rgbaq;
-    GlyphUV uv;
-    GlyphXYZ xyz;
-} GlyphVertex;
-
-/* The GIF payload begins at 0x20. VGT_TAG selects TEX0_2, PRIM,
- * and four RGBAQ/UV/XYZ2 vertices. */
-typedef struct {
-    u64 tex0, prim;
-    GlyphVertex vertex[4];
+    u64 texture, primitive;
+    GsprmGourTexVtx vertex[4];
 } GlyphSprite;
+
+typedef struct {
+    unsigned char header[0x20];
+    GlyphSprite sprite;
+} GlyphPacket;
 
 static __inline__ int alpha_bits(int alpha)
 {
-    return (int)((unsigned int)alpha << 24);
+    return (int)((unsigned int)alpha << GS_ALPHA_SHIFT);
 }
 
 void KPutsSPControlLeftFade(int id)
 {
-    SpAnim *p = &kc.sp_anim[id][1];
+    LeftFadeAnimation *fade = (LeftFadeAnimation *)&kc.sp_anim[id][1];
     GlyphSprite *sprite;
-    int time, counter, half, rest, a, b, n;
+    int time, counter, left_alpha, right_alpha, edge_end, edge_remaining;
 
-    if (kc.sp_enabled && p->active) {
-        sprite = (GlyphSprite *)KspbufSelect(1, id)->vertex;
-        if (p->counter <= p->time) {
-            sprite->prim = 0x35c;
-            time = p->time;
-            counter = p->counter;
-            half = time / 2;
-            rest = counter - half;
-            if (half >= counter)
-                rest = 0;
-            half = time - half;
-            a = Kajyuu(0, time - counter, 128, counter);
-            b = Kajyuu(0, half - rest, 128, rest);
-            sprite->vertex[0].rgbaq = (sprite->vertex[0].rgbaq & ALPHA_MASK) | alpha_bits(a);
-            sprite->vertex[1].rgbaq = (sprite->vertex[1].rgbaq & ALPHA_MASK) | alpha_bits(b);
-            sprite->vertex[2].rgbaq = (sprite->vertex[2].rgbaq & ALPHA_MASK) | alpha_bits(a);
-            sprite->vertex[3].rgbaq = (sprite->vertex[3].rgbaq & ALPHA_MASK) | alpha_bits(b);
-            n = p->time / 2;
-            counter = p->counter;
-            if (n >= counter) {
-                half = n - counter;
-                a = Kajyuu(p->from_x, half, p->to_x, counter) * 16;
-                sprite->vertex[1].uv.u = a;
-                sprite->vertex[3].uv.u = a;
-                a = Kajyuu(p->from_y, half, p->to_y, counter) * 16;
-                sprite->vertex[1].xyz.x = a;
-                sprite->vertex[3].xyz.x = a;
+    if (kc.sp_enabled && fade->active) {
+        sprite = &((GlyphPacket *)KspbufSelect(1, id))->sprite;
+        if (fade->elapsed <= fade->duration) {
+            int midpoint, right_elapsed, right_duration;
+
+            sprite->primitive = GS_GLYPH_PRIM | GS_PRIM_ALPHA_BLEND;
+            time = fade->duration;
+            counter = fade->elapsed;
+            midpoint = time / 2;
+            right_elapsed = counter > midpoint ? counter - midpoint : 0;
+            right_duration = time - midpoint;
+            left_alpha = Kajyuu(0, time - counter, GS_ALPHA_OPAQUE, counter);
+            right_alpha = Kajyuu(0, right_duration - right_elapsed, GS_ALPHA_OPAQUE, right_elapsed);
+            sprite->vertex[GLYPH_TOP_LEFT].rgbaq =
+                (sprite->vertex[GLYPH_TOP_LEFT].rgbaq & ~RGBAQ_ALPHA_MASK) | alpha_bits(left_alpha);
+            sprite->vertex[GLYPH_TOP_RIGHT].rgbaq =
+                (sprite->vertex[GLYPH_TOP_RIGHT].rgbaq & ~RGBAQ_ALPHA_MASK) | alpha_bits(right_alpha);
+            sprite->vertex[GLYPH_BOTTOM_LEFT].rgbaq =
+                (sprite->vertex[GLYPH_BOTTOM_LEFT].rgbaq & ~RGBAQ_ALPHA_MASK) | alpha_bits(left_alpha);
+            sprite->vertex[GLYPH_BOTTOM_RIGHT].rgbaq =
+                (sprite->vertex[GLYPH_BOTTOM_RIGHT].rgbaq & ~RGBAQ_ALPHA_MASK) | alpha_bits(right_alpha);
+            edge_end = fade->duration / 2;
+            counter = fade->elapsed;
+            if (edge_end >= counter) {
+                unsigned int edge;
+
+                edge_remaining = edge_end - counter;
+                edge = (unsigned int)Kajyuu(fade->from_u, edge_remaining, fade->to_u, counter) << 4;
+                sprite->vertex[GLYPH_TOP_RIGHT].uv.u = edge;
+                sprite->vertex[GLYPH_BOTTOM_RIGHT].uv.u = edge;
+                edge = (unsigned int)Kajyuu(fade->from_x, edge_remaining, fade->to_x, counter) << 4;
+                sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = edge;
+                sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = edge;
             }
-            p->counter++;
+            fade->elapsed++;
         } else {
-            sprite->prim = 0x31c;
-            sprite->vertex[0].rgbaq = (sprite->vertex[0].rgbaq & ALPHA_MASK) | alpha_bits(128);
-            sprite->vertex[1].rgbaq = (sprite->vertex[1].rgbaq & ALPHA_MASK) | alpha_bits(128);
-            sprite->vertex[2].rgbaq = (sprite->vertex[2].rgbaq & ALPHA_MASK) | alpha_bits(128);
-            sprite->vertex[3].rgbaq = (sprite->vertex[3].rgbaq & ALPHA_MASK) | alpha_bits(128);
-            p->active = 0;
+            sprite->primitive = GS_GLYPH_PRIM;
+            sprite->vertex[GLYPH_TOP_LEFT].rgbaq =
+                (sprite->vertex[GLYPH_TOP_LEFT].rgbaq & ~RGBAQ_ALPHA_MASK) | alpha_bits(GS_ALPHA_OPAQUE);
+            sprite->vertex[GLYPH_TOP_RIGHT].rgbaq =
+                (sprite->vertex[GLYPH_TOP_RIGHT].rgbaq & ~RGBAQ_ALPHA_MASK) | alpha_bits(GS_ALPHA_OPAQUE);
+            sprite->vertex[GLYPH_BOTTOM_LEFT].rgbaq =
+                (sprite->vertex[GLYPH_BOTTOM_LEFT].rgbaq & ~RGBAQ_ALPHA_MASK) | alpha_bits(GS_ALPHA_OPAQUE);
+            sprite->vertex[GLYPH_BOTTOM_RIGHT].rgbaq =
+                (sprite->vertex[GLYPH_BOTTOM_RIGHT].rgbaq & ~RGBAQ_ALPHA_MASK) | alpha_bits(GS_ALPHA_OPAQUE);
+            fade->active = 0;
         }
     }
 }
