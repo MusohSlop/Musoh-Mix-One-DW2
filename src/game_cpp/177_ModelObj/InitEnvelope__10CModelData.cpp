@@ -1,214 +1,82 @@
-/* First draft (m2c --valid-syntax), not yet cleaned up: types are placeholders. */
-typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
-typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64; typedef float f32; typedef double f64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_SYNC() (0)
-#define M2C_BREAK() (0)
-#define M2C_TRAP_IF(cond) (0)
-#define NULL 0
-#define M2C_UNK s32
-typedef long long s128;
-static char sp[1024];
-#define M2C_UNK8 s8
-#define M2C_UNK16 s16
-#define M2C_UNK32 s32
-#define M2C_UNK64 s64
-#define M2C_STRUCT_COPY(dst, src, size) (dst = src)
+/* ModelObj.cpp: allocate envelope matrices and fix full-envelope vertex references. */
+#include "177_ModelObj.h"
 extern "C" {
-M2C_UNK Inverse__7CMatrix(...);                  /* extern */
-M2C_UNK Trace__FPCce(...);          /* extern */
-M2C_UNK Unit__7CMatrix(...);                      /* extern */
-s32 *__builtin_vec_new(...);                /* extern */
-s32 __opRA3_A3_f__7CMatrix(...);                 /* extern */
-s32 memalign(...);                         /* extern */
-M2C_UNK sceVu0CopyMatrix(...);              /* extern */
-M2C_UNK sceVu0MulMatrix(...);       /* extern */
-static M2C_UNK D_003b6fa8;                          /* unable to generate initializer: unknown type; const */
-
-s32 InitEnvelope__10CModelData(void *arg0) {
-    s32 sp40;
-    s32 *temp_v0_2;
-    s32 *temp_v0_4;
-    s32 *temp_v0_7;
-    s32 *var_a2;
-    s32 *var_s0;
-    s32 *var_s1_2;
-    s32 *var_s8;
-    s32 temp_a0;
-    s32 temp_a0_4;
-    s32 temp_a1;
-    s32 temp_a3;
-    s32 temp_v0;
-    s32 temp_v0_3;
-    s32 temp_v0_5;
-    s32 temp_v0_8;
-    s32 temp_v1;
-    s32 temp_v1_2;
-    s32 var_a0;
-    s32 var_s1;
-    s32 var_s1_3;
-    s32 var_s2;
-    s32 var_s5;
-    s32 var_v0;
-    s32 var_v1;
-    u16 temp_v0_6;
-    u32 var_a0_2;
-    void *temp_a0_2;
-    void *temp_a0_3;
-    void *temp_a1_2;
-    void *temp_a2;
-    void *temp_s4;
-    void *var_a4;
-    void *var_s0_2;
-    void *var_s7;
-    void *var_v0_2;
-
-    var_v0 = 1;
-    if (M2C_FIELD(arg0, s32 *, 0x24) != 0) {
-        temp_a1 = M2C_FIELD(arg0, s32 *, 0x1C);
-        if ((temp_a1 == 0) || (temp_v0 = memalign(0x10, temp_a1 << 5), M2C_FIELD(arg0, s32 *, 0x14) = temp_v0, (temp_v0 != 0))) {
-            temp_a0 = M2C_FIELD(arg0, s32 *, 0x20);
-            if (temp_a0 != 0) {
-                temp_v0_2 = __builtin_vec_new((temp_a0 * 8) + 0x10);
-                temp_v1 = M2C_FIELD(arg0, s32 *, 0x20);
-                temp_a1_2 = temp_v0_2 + 0x10;
-                *temp_v0_2 = temp_v1;
-                var_a0 = temp_v1 - 1;
-                var_v0_2 = temp_a1_2;
-                if (temp_v1 != 0) {
-                    do {
-                        M2C_FIELD(var_v0_2, s32 *, 0) = 0;
-                        var_a0 -= 1;
-                        M2C_FIELD(var_v0_2, s32 *, 4) = 0;
-                        var_v0_2 += 8;
-                    } while (var_a0 != -1);
-                }
-                M2C_FIELD(arg0, void **, 0xC) = temp_a1_2;
-                var_v0 = 0;
-                if (temp_a1_2 != NULL) {
-                    goto block_8;
-                }
-                /* Duplicate return node #37. Try simplifying control flow for better match */
-                return var_v0;
-            }
-block_8:
-            temp_v0_3 = M2C_FIELD(arg0, s32 *, 0x24);
-            if (temp_v0_3 != 0) {
-                temp_v0_4 = __builtin_vec_new(temp_v0_3 * 0x50);
-                temp_v0_5 = M2C_FIELD(arg0, s32 *, 0x24);
-                var_s0 = temp_v0_4;
-                var_s1 = temp_v0_5 - 1;
-                if (temp_v0_5 != 0) {
-                    do {
-                        var_s1 -= 1;
-                        Unit__7CMatrix(var_s0);
-                        M2C_FIELD(var_s0, s32 *, 0x40) = 0;
-                        M2C_FIELD(var_s0, s32 *, 0x48) = 0;
-                        M2C_FIELD(var_s0, s32 *, 0x44) = 0;
-                        var_s0 += 0x50;
-                    } while (var_s1 != -1);
-                }
-                M2C_FIELD(arg0, s32 **, 0x10) = temp_v0_4;
-                if (temp_v0_4 == NULL) {
-                    goto block_13;
-                }
-                goto block_14;
-            }
-block_14:
-            var_s5 = 0;
-            var_s7 = M2C_FIELD(arg0, void **, 0xC);
-            var_s8 = M2C_FIELD(arg0, s32 **, 0x10);
-            sp40 = M2C_FIELD(arg0, s32 *, 0x14);
-            if (M2C_FIELD(M2C_FIELD(arg0, void **, 0), s32 *, 0x10) > 0) {
-loop_16:
-                temp_s4 = M2C_FIELD(arg0, s32 *, 8) + (var_s5 * 0x90);
-                temp_a0_2 = M2C_FIELD(temp_s4, void **, 0x80);
-                if ((M2C_FIELD(temp_a0_2, s32 *, 0xC) * M2C_FIELD(temp_a0_2, u16 *, 0xA)) != 0) {
-                    M2C_FIELD(var_s8, s32 *, 0x40) = var_s5;
-                    M2C_FIELD(var_s8, void **, 0x44) = (void *) (temp_a0_2 + 0x40);
-                    M2C_FIELD(temp_s4, s32 **, 0x8C) = var_s8;
-                    M2C_FIELD(var_s8, s32 *, 0x48) = sp40;
-                    var_s8 += 0x50;
-                    sp40 += M2C_FIELD(temp_a0_2, s32 *, 0xC) << 5;
-                }
-                temp_v0_6 = M2C_FIELD(M2C_FIELD(temp_s4, void **, 0x80), u16 *, 8);
-                if (temp_v0_6 != 0) {
-                    M2C_FIELD(var_s7, s32 *, 4) = var_s5;
-                    M2C_FIELD(temp_s4, void **, 0x88) = var_s7;
-                    var_s2 = temp_v0_6 - 1;
-                    temp_v0_7 = __builtin_vec_new(temp_v0_6 << 6, M2C_FIELD(arg0, void **, 0));
-                    var_s1_2 = temp_v0_7;
-                    if (temp_v0_6 != 0) {
-                        do {
-                            var_s2 -= 1;
-                            Unit__7CMatrix(var_s1_2);
-                            var_s1_2 += 0x40;
-                        } while (var_s2 != -1);
-                    }
-                    M2C_FIELD(var_s7, s32 **, 0) = temp_v0_7;
-                    if (temp_v0_7 != NULL) {
-                        var_s0_2 = M2C_FIELD(temp_s4, void **, 0x84);
-                        var_s1_3 = 0;
-                        sceVu0CopyMatrix(sp, __opRA3_A3_f__7CMatrix(temp_s4));
-                        Inverse__7CMatrix(sp);
-                        if (M2C_FIELD(M2C_FIELD(temp_s4, void **, 0x80), u16 *, 8) != 0) {
-                            do {
-                                temp_a0_3 = (var_s1_3 << 6) + M2C_FIELD(var_s7, s32 **, 0);
-                                var_s1_3 += 1;
-                                sceVu0MulMatrix(temp_a0_3, sp, M2C_FIELD(arg0, s32 *, 8) + (M2C_FIELD(var_s0_2, s32 *, 0) * 0x90));
-                                Trace__FPCce(&D_003b6fa8, var_s5, M2C_FIELD(var_s0_2, s32 *, 0));
-                                var_s0_2 += (M2C_FIELD(var_s0_2, s32 *, 4) + 1) * 8;
-                            } while (var_s1_3 < (s32) M2C_FIELD(M2C_FIELD(temp_s4, void **, 0x80), u16 *, 8));
-                        }
-                        var_s7 += 8;
-                        goto block_27;
-                    }
-                    goto block_13;
-                }
-block_27:
-                var_s5 += 1;
-                if (var_s5 >= M2C_FIELD(M2C_FIELD(arg0, void **, 0), s32 *, 0x10)) {
-                    goto block_28;
-                }
-                goto loop_16;
-            }
-block_28:
-            M2C_FIELD(arg0, s32 *, 0x18) = 0;
-            var_a0_2 = 0;
-            var_a4 = M2C_FIELD(arg0, void **, 4);
-            if (M2C_FIELD(M2C_FIELD(arg0, void **, 0), s32 *, 0x28) != 0) {
-                do {
-                    if (((u16) M2C_FIELD(var_a4, u16 *, 8) >> 3) & 1) {
-                        temp_a2 = M2C_FIELD(var_a4, void **, 0);
-                        M2C_FIELD(arg0, s32 *, 0x18) = (s32) (M2C_FIELD(arg0, s32 *, 0x18) + 1);
-                        temp_a3 = M2C_FIELD(temp_a2, s32 *, 4) & 0x7FFF;
-                        temp_v1_2 = (temp_a3 * 3) + 0xA;
-                        var_a2 = temp_a2 + (((s32) ((temp_v1_2 > -1) ? temp_v1_2 : (temp_v1_2 + 3)) >> 2) * 0x10);
-                        if (temp_a3 != 0) {
-                            var_v1 = temp_a3;
-                            do {
-                                var_v1 -= 1;
-                                *var_a2 = M2C_FIELD(M2C_FIELD((M2C_FIELD(arg0, s32 *, 8) + (M2C_FIELD(var_a4, u16 *, 0xA) * 0x90)), void **, 0x8C), s32 *, 0x48) + (*var_a2 << 5);
-                                var_a2 += 4;
-                            } while (var_v1 != 0);
-                        }
-                        temp_v0_8 = temp_a3 * 3;
-                        temp_a0_4 = temp_v0_8 + 0xA;
-                        M2C_FIELD(var_a4, s32 *, 4) = (s32) ((s32) ((temp_a0_4 > -1) ? temp_a0_4 : (temp_v0_8 + 0xD)) >> 2);
-                    }
-                    var_a0_2 += 1;
-                    var_a4 += 0x10;
-                } while (var_a0_2 < (u32) M2C_FIELD(M2C_FIELD(arg0, void **, 0), u32 *, 0x28));
-            }
-            var_v0 = 1;
-            /* Duplicate return node #37. Try simplifying control flow for better match */
-            return var_v0;
-        }
-block_13:
-        return 0;
-    }
-    return var_v0;
+float (*__opRA3_A3_f__7CMatrix(CMatrix *))[4];
+void sceVu0CopyMatrix(float (*)[4], float (*)[4]);
+void sceVu0MulMatrix(float (*)[4], const float (*)[4], const float (*)[4]);
+void Inverse__7CMatrix(CMatrix *);
+void Trace__FPCce(const char *, ...);
 }
+
+bool CModelData::InitEnvelope()
+{
+    if (!skinnedCount) return true;
+    if (vertexCount) {
+        vertexData=(SBlendVertex *)memalign(16,vertexCount*sizeof(SBlendVertex));
+        if (!vertexData) return false;
+    }
+    if (shapeCount) {
+        shapeData=new SShapeData[shapeCount];
+        if (!shapeData) return false;
+    }
+    if (skinnedCount) {
+        envelopeData=new SEnvelopeData[skinnedCount];
+        if (!envelopeData) return false;
+    }
+    SShapeData *shape=shapeData;
+    SEnvelopeData *envelope=envelopeData;
+    SBlendVertex *vertices=vertexData;
+    for (int i=0;i<GetNodeCount();i++) {
+        SSkeletonObj *object=GetSkeleton(i);
+        SNodeData *node=object->node;
+        if (node->vertices*node->shapes) {
+            envelope->node=i;
+            envelope->source=(SBlendVertex *)((char *)node+64);
+            object->envelope=envelope;
+            envelope->output=vertices;
+            envelope++;
+            vertices+=node->vertices;
+        }
+        int count=object->node->targets;
+        if (count) {
+            shape->node=i;
+            object->shape=shape;
+            CMatrix *matrices=new CMatrix[count];
+            CMatrix *matrix=matrices;
+            for (int j=count-1;j!=-1;j--,matrix++) Unit__7CMatrix(matrix);
+            shape->matrices=matrices;
+            if (!matrices) return false;
+            STargetData *target=(STargetData *)object->targets;
+            CMatrix inverse;
+            sceVu0CopyMatrix(inverse.m,__opRA3_A3_f__7CMatrix(&object->matrix));
+            SShapeData *next=shape+1;
+            Inverse__7CMatrix(&inverse);
+            for (int j=0;j<object->node->targets;j++) {
+                sceVu0MulMatrix(shape->matrices[j].m,inverse.m,GetSkeleton(target->node)->matrix.m);
+                Trace__FPCce("Skeleton[%d] Target %d\n",i,target->node);
+                target=(STargetData *)((char *)target+(target->count+1)*sizeof(STargetData));
+            }
+            shape=next;
+        }
+    }
+    envelopeCount=0;
+    SPrimData *prim=prims;
+    for (unsigned int i=0;i<(unsigned int)header->prim_count;i++,prim++) {
+        if ((prim->state.fields.flags>>3)&1) goto process_envelope;
+        goto next_primitive;
+process_envelope:
+        {
+            envelopeCount++;
+            SEnvelopeData *envelope=GetSkeleton(prim->state.fields.node)->envelope;
+            int count=prim->packet[1]&0x7fff;
+            unsigned int *refs=(unsigned int *)((UI80 *)prim->packet+(count*3+10)/4);
+            if (count) {
+                SBlendVertex *vertices=envelope->output;
+                for (int j=count;j!=0;j--,refs++) *refs=(unsigned int)(vertices+*refs);
+            }
+            prim->qwc=(count*3+10)/4;
+        }
+next_primitive:;
+    }
+    return true;
 }

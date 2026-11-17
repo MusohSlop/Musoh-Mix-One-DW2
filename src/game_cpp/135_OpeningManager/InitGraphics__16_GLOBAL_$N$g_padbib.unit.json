@@ -19,6 +19,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 226,
- "blocker": "draft from legacy slot_D521.cpp; not yet iterated"
+ "score": 94,
+ "blocker": "Recovered native GS buffer/register records and two-display do loop;868/876bytes. Seven attempts; residual packed-register scheduling and local allocation. All owned literal/diagnostic data MATCH; no shared header edits."
 }
