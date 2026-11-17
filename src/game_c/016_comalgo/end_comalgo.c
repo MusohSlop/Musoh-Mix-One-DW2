@@ -9,29 +9,32 @@ typedef struct MainData{
 }MainData;
 extern MainData maindata;extern Group group_info[2][255];extern UnitBlock*unit_group;
 extern void env_sound_set(int),free(void*);
+static inline int Clamp(int maximum,int value){int result=maximum;if(value<=maximum)result=value;return result;}
 void end_comalgo(void){
  int bonus,side,index,total,service;Group*g;UnitBlock*units;
  env_sound_set(0);
- if(maindata.time>36000){bonus=2000-((maindata.time/60-600)/60)*40;if(bonus<0)bonus=0;}else bonus=2000;
+ if(maindata.time<=36000)bonus=2000;else{bonus=2000-((maindata.time/60-600)/60)*40;if(bonus<0)bonus=0;}
  units=unit_group;g=group_info[0];
  for(side=0;side<2;side++)for(index=0;index<255;index++,g++){
-  if(side==0&&index==maindata.player)continue;
+  if(side==0&&maindata.player==index)continue;
   g->score+=g->rating*g->rating/200+bonus;
  }
- g=&group_info[0][maindata.player];
- if(g->leader->members==g->members){
+ {Group *player=&group_info[0][maindata.player];
+ if(player->leader->members==player->members){
   int points=(units + 144)->unit.points+2000;
-  if(points<10000)(units + 144)->unit.points=points;else (units + 144)->unit.points=9999;
+  if(points>=10000)(units + 144)->unit.points=9999;else (units + 144)->unit.points=points;
   (group_info[0] + maindata.player)->score=(units + 144)->unit.points;
  }
- total=maindata.defeats*maindata.defeats/200;
- maindata.defeatBonus=total<10000?total:9999;
- if(maindata.time>36000)maindata.timeBonus=2000-((maindata.time/60-600)/60)*40;
- else maindata.timeBonus=2000;
+ }
+ {int defeats=maindata.defeats*maindata.defeats/200;
+ maindata.defeatBonus=defeats<10000?defeats:9999;}
+ if(maindata.time<=36000)maindata.timeBonus=2000;
+ else maindata.timeBonus=2000-((maindata.time/60-600)/60)*40;
  service=maindata.selected->points;
- total=maindata.defeatBonus+service+(maindata.timeBonus+maindata.otherBonus);
+ total=maindata.defeatBonus+service;
+ {int other=maindata.timeBonus+maindata.otherBonus;total+=other;}
  maindata.serviceBonus=service;
- if(total>99999)total=99999;
- (group_info[0] + maindata.player)->score=total;maindata.total=total;
+ {int points=Clamp(99999,total);
+ (group_info[0] + maindata.player)->score=points;maindata.total=points;}
  free(unit_group);
 }
