@@ -72,6 +72,7 @@ typedef struct BriGroup {
     unsigned char pad35[0x4c-0x35];
     BriLeader *leader;
 } BriGroup;
+typedef struct BriGeneral { unsigned char prefix[0x258]; int group; unsigned char tail[0x290-0x25c]; } BriGeneral;
 extern BriGroup group_info[2][255];
 extern unsigned char maindata[], gstatus[], situ_save_data[];
 extern unsigned char mem_lev_to[][3];
@@ -266,7 +267,7 @@ void Bri_init(int mode)
         for(j=0;j<12;j++){
             int active=check_on_game(side,j);
             if(active>=4){
-                int group_id=MD_INT(side*0x1ec0+j*0x290+0x258);
+                int group_id=((BriGeneral (*)[12])maindata)[side][j].group;
                 BriGroup *g=&group_info[side][group_id];
                 if(g->leader->player==0){brbuf->enemy_player=group_id;brbuf->player=j;}
                 if(active<5)continue;
@@ -369,17 +370,15 @@ void Bri_init(int mode)
         p->tag3a0[0]=SPTEX_TAG[0]+18;p->tag3a0[1]=(SPTEX_TAG[1]&~15ULL)|7;
         for(i=0;i<18;i++){
             BriSprt *s=&p->bar[i];
-            int max;
             g_init_SpriTex(s,bf_s_xy[i][8]+80);
             set_init_data(rect,bf_s_xy[i],gResV_div);
             switch(i){
-            case 6:max=400;value=brbuf->hp;goto gauge;
-            case 7:max=255;value=brbuf->attack;goto gauge;
-            case 8:max=255;value=brbuf->defense;goto gauge;
-            case 9:max=400;value=brbuf->next_hp;goto gauge;
-            case 10:max=255;value=brbuf->next_attack;goto gauge;
-            case 11:max=255;value=brbuf->next_defense;
-            gauge:rect[2]=rect[0]+value*21/max*6;break;
+            case 6:rect[2]=rect[0]+brbuf->hp*21/400*6;break;
+            case 7:rect[2]=rect[0]+brbuf->attack*21/255*6;break;
+            case 8:rect[2]=rect[0]+brbuf->defense*21/255*6;break;
+            case 9:rect[2]=rect[0]+brbuf->next_hp*21/400*6;break;
+            case 10:rect[2]=rect[0]+brbuf->next_attack*21/255*6;break;
+            case 11:rect[2]=rect[0]+brbuf->next_defense*21/255*6;break;
             }
             add_gscreen(rect);sll_4(rect);set_sprt_xyz(s,rect,0xfff8);
             set_init_data(rect,bf_s_xy[i]+4,1);sll_4(rect);set_sprt_uv(s,rect);s->rgba=BLACK;
