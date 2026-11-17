@@ -1,26 +1,34 @@
 #include "037_stageclp.h"
 
-typedef struct GenObject {
-    int pad0;                   /* 0x00 */
-    struct GenObject *next;     /* 0x04 */
-    unsigned char pad8[12];
-    unsigned char cx, cz;       /* 0x14 cell */
-    unsigned char pad16[4];
+struct Gobject {
+    struct Gobject *prev;       /* 0x00 */
+    struct Gobject *next;       /* 0x04 */
+    union {
+        int number;
+        void *address;
+    } pobj;                     /* 0x08 */
+    unsigned short id;          /* 0x0c */
+    short no;                   /* 0x0e */
+    unsigned char pad10[4];
+    unsigned char cellX, cellZ; /* 0x14 */
+    unsigned char partX, partZ; /* 0x16 */
+    unsigned char type, sub;    /* 0x18 */
     unsigned char alpha;        /* 0x1a */
     unsigned char pad1b;
     unsigned int attr;          /* 0x1c */
-    unsigned char pad20[32];
-    VuVector lo;                /* 0x40 */
-    VuVector hi;                /* 0x50 */
-} GenObject;
+    VuVector position;          /* 0x20 */
+    VuVector rotation;          /* 0x30 */
+    VuVector box[2];            /* 0x40 */
+    VuMatrix matrix;            /* 0x60 */
+};                              /* 0xa0 */
 
-extern GenObject *pGobjHead;
-extern GenObject *pGob_tr;
-extern GenObject *pGob_tr_tmp;
+extern struct Gobject *pGobjHead;
+extern struct Gobject *pGob_tr;
+extern struct Gobject *pGob_tr_tmp;
 
 void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
 {
-    GenObject *object;
+    struct Gobject *object;
     unsigned int attr;
     int type, i;
 
@@ -62,11 +70,11 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
             STAGE_PUSH_LINK(object, mode + 3)
             continue;
         }
-        if (object->cx < x0 - 1 || x1 + 1 < object->cx || object->cz < z0 - 1 || z1 + 1 < object->cz) {
+        if (object->cellX < x0 - 1 || x1 + 1 < object->cellX || object->cellZ < z0 - 1 || z1 + 1 < object->cellZ) {
             object->attr = attr & ~0xf;
             continue;
         }
-        stage_bbox_vec(object->lo, object->hi);
+        stage_bbox_vec(object->box[0], object->box[1]);
         type = stage_bbox_type_or(stage_bbox_clip1(), stage_bbox_clip2(), attr);
         if (type) {
             object->attr = attr | type;
