@@ -7,3 +7,13 @@ KPutsSeatColor: MATCH, 312 bytes; inline RGB-packing helper fixes setup scheduli
 set_BriLoopMoji: nonmatching 24 -> 13; separate stage indices restore branch-local shifts; setup scheduling remains.
 Parked unchanged after 8 iterations: MusouMCardGameStartKakunin (18).
 OptionEditAnimeSub: MATCH, 356 bytes; RGBAQ helper and vertex-order stores fix packing/scheduling.
+KPutsSPControlExtFade: nonmatching 42 -> 2; direct vertex-order color updates; only first-call delay-slot scheduling remains.
+Parked SMES_DrawMess (58) after 8 iterations; RGBAQ helpers and separate counters do not improve it.
+KPutsSPControlLeftFade: nonmatching 79 -> 39; counter reuse fixes vertex base/color allocation; initial half/rest/alpha allocation remains.
+Parked SMES_ActInMess (46) after 8 iterations.
+set_complement_pos: nonmatching 189 -> 122; divnop/swap profile and statement-form world-position calculation restore destination reload.
+Parked unchanged: g_SelLR_init (73), stgclear2_set_go_param (127), OptionEditInputSub1 (38), set_complement_rot (151), each after 8 search iterations.
+OptionOpEdExtKaoFade: nonmatching 165 -> 119; PRIM helper, direct color updates, and fade boolean ordering.
+Parked MKNJ_SetCharaName (184) and Ls5MakeRGB (341) after 8 iterations; latter retains unexplained fivefold RGB packing in original.
+OptionGcXYGet: nonmatching 335 -> 70; typed packet addressing and first/subgroup control flow.
+OCommandMsgSetPos: nonmatching 336 -> 137; Mcps2 sibling 325 -> 134; established volatile globals, typed lists, rectangle helper; duplicate companion definitions removed.

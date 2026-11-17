@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x25a200"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 42,
- "blocker": "regalloc of c0..c3 temps and sd order; statement order found by line-order search"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x25a200"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 2,
+  "blocker": "First Kajyuu setup: branch delay slot holds half-counter subtraction instead of the to-argument move; remaining instructions match.",
+  "note": " wave091 F: direct color updates in vertex order remove artificial c0..c3 lifetimes (42 -> 2)."
 }
