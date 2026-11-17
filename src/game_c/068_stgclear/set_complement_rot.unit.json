@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,6 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 119,
- "note": "Recover the replay header fields and aligned light-matrix output. Guard the two 48-byte direction row cursors by the active count and reload the replay pointer after matrix calls. Whole 552/552 B MISMATCH, 11 grounded relocations, 12 owned literal bytes MATCH."
+ "score": 61,
+ "note": "Use current and previous facing pairs with 48-byte side rows. The original holds the replay pointer from the count guard through the matrix call and reloads it for the next count test. The pinned divider profile reproduces the two NOPs before the original div.s. Whole 556/552 B MISMATCH with 10 grounded relocations and all 12 owned literal bytes MATCH. Address and register scheduling differences remain."
 }
