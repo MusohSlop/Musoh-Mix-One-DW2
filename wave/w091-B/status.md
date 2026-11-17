@@ -89,3 +89,7 @@ Synced main set_vu1_part_data144 unchanged; already capped8.
 - parked set_vu1_part_obj70 after root4 DMA/row/order probes and B4 fresh forms: complete rows after matrix169, typed GS environment201, SDK unsigned long70, whole-Part environment helper70; all restored, eight total.
 - parked init_converge_vu1_part9: grouped whole-Part texture-coordinate helper neutral after root five successful scalar/row-helper probes and one syntax failure; baseline restored, six successful builds total. No header changes or exact-source edits.
 - setup_set_REG closing native SDK sceGifTag/unsigned-long and cached tag pointer checks remain4; restored source, eight successful builds total plus one corrected declaration-edit syntax failure.
+
+## Message scheduler diagnosis
+
+- exact set_message (3148B): main score2 ->0, one new source trial following targeted990721 RTL diagnosis. Imported F typed history-save recovery unchanged, then read id, kind, timer. In `.regmove`, the final common-base load carries REG_DEAD; `find_pre_sched_live` makes its register weight0 versus1 for the other loads. `adjust_priority` raises all three birthing loads to equal priority, so sched1 selects the last read first, then uses stable source order. New RTL confirms timer owns REG_DEAD and the original timer/id/kind order is emitted. Whole MATCH with160 grounded relocations, no owned data, no046 header or profile changes. Diagnostic options `-da -fsched-verbose-5`; compiler scheduler source reviewed at GirianSeed/ee-gcc commit0c1831e7, gcc/haifa-sched.c.
