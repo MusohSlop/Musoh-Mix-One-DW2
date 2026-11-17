@@ -1,10 +1,40 @@
 #include "017_minimap.h"
 /* minimap.c: set_minimap_unit_unit - player arrow, officer and soldier markers in the unit map. */
 
-#define P16(p, o) (*(unsigned short *)((char *)(p) + (o)))
-#define P32(p, o) (*(unsigned int *)((char *)(p) + (o)))
-#define P64(p, o) (*(u64 *)((char *)(p) + (o)))
-typedef struct MiniIVector { int v[4]; } MiniIVector __attribute__((aligned(16)));
+typedef struct MarkerXYZ {
+    unsigned short x, y;
+    unsigned int z;
+} MarkerXYZ;
+
+typedef struct ArrowVertex {
+    u64 color;
+    MarkerXYZ position;
+} ArrowVertex;
+
+typedef struct ArrowBody {
+    u64 primitive;
+    ArrowVertex vertex[3];
+    u64 pad;
+} ArrowBody;
+
+typedef struct MarkerBody {
+    u64 texture, primitive, color, uv0;
+    MarkerXYZ xyz0;
+    u64 uv1;
+    MarkerXYZ xyz1;
+    u64 pad;
+} MarkerBody;
+
+typedef struct ArrowPacket {
+    unsigned char header[32];
+    ArrowBody body;
+} ArrowPacket;
+
+typedef struct MarkerPacket {
+    unsigned char header[32];
+    MarkerBody body;
+} MarkerPacket;
+
 /* unit data fields used here (unit_group entries) */
 typedef struct MiniUnitInfo {
     unsigned char pad00[21];
@@ -34,22 +64,22 @@ extern void sceVu0MulMatrix(MiniMatrix *, MiniMatrix *, MiniMatrix *);
 
 #define MM_ARROW_VERTEX(n) \
     sceVu0ApplyMatrix(&w, &m, &tri[n]); \
-    sceVu0FTOI4Vector((MiniFixed *)&f, &w); \
-    {unsigned short x=f.v[0],y=f.v[1]; \
-    P16(q, (n) * 16 + 16) = x; \
-    P16(q, (n) * 16 + 18) = y; \
-    P32(q, (n) * 16 + 20) = 0xffff;}
+    sceVu0FTOI4Vector(&f, &w); \
+    { unsigned short x = f.h[0], y = f.h[2]; \
+    arrow->vertex[n].position.x = x; \
+    arrow->vertex[n].position.y = y; \
+    arrow->vertex[n].position.z = 0xffff; }
 
 void set_minimap_unit_unit(float *pos, MiniMatrix *view)
 {
     short c[4];
-    MiniIVector f;
+    MiniFixed f;
     MiniVector w;
     MiniVector tri[3];
     MiniMatrix m;
     float ks[2];
     float *md;
-    unsigned char *q;
+    MarkerBody *marker;
     UnitBuff *u;
     MiniUnitInfo *info;
     float o;
@@ -60,10 +90,12 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     ks[1] = md[1] / 10000.0f;
     if (player_buff.visible) {
         for (k = 0; k < 2; k++) {
+            ArrowBody *arrow;
+
             o = 0.0f;
             if (k == 0)
                 o = 3.0f;
-            q = player_buff.packet + MM_BUFFER * 0xc0 + k * 0x60 + 32;
+            arrow = &((ArrowPacket (*)[2])player_buff.packet)[MM_BUFFER][k].body;
             tri[0].v[0] = 0.0f;
             tri[0].v[1] = -(o + 3.0f);
             tri[0].v[2] = 0.0f;
@@ -80,9 +112,9 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             MM_ARROW_VERTEX(0)
             MM_ARROW_VERTEX(1)
             MM_ARROW_VERTEX(2)
-            MM_ALPHA(P64(q, 8), (mm_data.alpha << 7) / 30);
-            MM_ALPHA(P64(q, 24), (mm_data.alpha << 7) / 30);
-            MM_ALPHA(P64(q, 40), (mm_data.alpha << 7) / 30);
+            MM_ALPHA(arrow->vertex[0].color, (mm_data.alpha << 7) / 30);
+            MM_ALPHA(arrow->vertex[1].color, (mm_data.alpha << 7) / 30);
+            MM_ALPHA(arrow->vertex[2].color, (mm_data.alpha << 7) / 30);
         }
     }
 
@@ -95,23 +127,23 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             w.v[0] = w.v[1] = w.v[2] = 0.0f;
             w.v[3] = 1.0f;
             sceVu0ApplyMatrix(&w, &m, &w);
-            q = u->packet + MM_BUFFER * 0x60 + 32;
+            marker = &((MarkerPacket *)u->packet)[MM_BUFFER].body;
             r.v[0] = w.v[0] - 3.5f;
             r.v[1] = w.v[1] - 1.75f;
             r.v[2] = w.v[0] + 3.5f;
             r.v[3] = w.v[1] + 1.75f;
-            sceVu0FTOI4Vector((MiniFixed *)&f, &r);
-            P16(q, 0x20) = f.v[0];
-            P16(q, 0x22) = f.v[1];
-            P32(q, 0x24) = 0xffff;
-            P16(q, 0x30) = f.v[2];
-            P16(q, 0x32) = f.v[3];
-            P32(q, 0x34) = 0xffff;
+            sceVu0FTOI4Vector(&f, &r);
+            marker->xyz0.x = f.v[0];
+            marker->xyz0.y = f.v[1];
+            marker->xyz0.z = 0xffff;
+            marker->xyz1.x = f.v[2];
+            marker->xyz1.y = f.v[3];
+            marker->xyz1.z = 0xffff;
             if (u->distance < 20250000.0f)
                 c[3] = 96;
             else
                 c[3] = (5000.0f - ee_vu0_sqrt(u->distance)) * 96.0f * 500.00011920928955078125;
-            P64(q, 0x10) = ((u64)(c[3] * mm_data.alpha / 30) << 24) | 0x100004000ULL;
+            marker->color = ((u64)(c[3] * mm_data.alpha / 30) << 24) | 0x100004000ULL;
             if (c[3] < 0)
                 c[3] = 0;
         }
@@ -127,19 +159,19 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             w.v[0] = w.v[1] = w.v[2] = 0.0f;
             w.v[3] = 1.0f;
             sceVu0ApplyMatrix(&w, &m, &w);
-            q = u->packet + MM_BUFFER * 0x60 + 32;
+            marker = &((MarkerPacket *)u->packet)[MM_BUFFER].body;
             r.v[0] = w.v[0] - 3.5f;
             r.v[1] = w.v[1] - 1.75f;
             r.v[2] = w.v[0] + 3.5f;
             r.v[3] = w.v[1] + 1.75f;
-            sceVu0FTOI4Vector((MiniFixed *)&f, &r);
+            sceVu0FTOI4Vector(&f, &r);
             info = UINFO(u->unit);
-            P16(q, 0x20) = f.v[0];
-            P16(q, 0x22) = f.v[1];
-            P32(q, 0x24) = 0xffff;
-            P16(q, 0x30) = f.v[2];
-            P16(q, 0x32) = f.v[3];
-            P32(q, 0x34) = 0xffff;
+            marker->xyz0.x = f.v[0];
+            marker->xyz0.y = f.v[1];
+            marker->xyz0.z = 0xffff;
+            marker->xyz1.x = f.v[2];
+            marker->xyz1.y = f.v[3];
+            marker->xyz1.z = 0xffff;
             if (info->rank < 5) {
                 if (info->side == 0) {
                     c[0] = 64; c[1] = 64; c[2] = 128; c[3] = 128;
@@ -173,7 +205,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             }
             if (u->distance >= 20250000.0f)
                 c[3] = c[3] * (5000.0f - ee_vu0_sqrt(u->distance)) / 500.0001220703125f;
-            P64(q, 0x10) = (u64)c[0] | ((u64)c[1] << 8) | ((u64)c[2] << 16) |
+            marker->color = (u64)c[0] | ((u64)c[1] << 8) | ((u64)c[2] << 16) |
                            ((u64)(c[3] * mm_data.alpha / 30) << 24) | ((u64)1 << 32);
         }
         u++;
