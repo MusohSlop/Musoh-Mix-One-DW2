@@ -37,3 +37,5 @@ LoadClut0ToAdr INVALID586→valid MISMATCH391: corrected64-bit format storage/re
 SetView262 and ChaseOfView527: repaired stale zd/yd local-symbol bindings using original .data section bases. Both now valid MISMATCH under accepted profiles; all owned data MATCH. Source/profile unchanged; no exact gain.
 
 LoadClut0493→332 retained: full64-bit result/high-bit literal, correct allocator/free call arity, byte-pointer palette base, native width division and mode/size lifetimes. Eight trials; accepted990721/no-gcse, fresh check MISMATCH584/604 B. LevelContOfView final three allocation flags each29; ColliSetTransparent no-thread-jumps29 vs baseline28, unchanged.
+
+LoadTim2Clt410→75: fixed missing fifth force-argument slot (original reads t0, exact callers pass five),64-bit result/high-bit literal and per-iteration palette-base reload; explicit environment pointer, mode switch and width division. Eight trials, fresh check MISMATCH476/480 B. Remaining mode/count registers, narrowing and scheduling.
