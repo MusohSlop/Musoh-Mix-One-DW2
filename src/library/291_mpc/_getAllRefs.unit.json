@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 14,
  "blocker": "field-picture forward block: original loads _backBot into v1 and the constant 2 into a0 before _picture_coding_type (v0); ours loads _backBot into a0 and pct into v1 (local-alloc/sched1 order of the ref[][] setup); everything else identical; wave6 LE: sel=0 placement, ref[] store order, test order and a 10-min permuter run (best only by dropping the sel=0 init, a semantic change) gave nothing | LF: local-alloc order there is by life length in the sched1 order (2 is shortest, gets v0); original needs pct shortest then _backBot then 2, i.e. a different sched1 order; block-local ref[][] initialiser is worse (213)",
- "wave091": "Wave091: flat reference table171 (initial draft invalid, repaired); void/const table and unsigned selector14; 991111/991111-01 both169, no-gcse166. Retained14."
+ "wave091": "Wave091: flat reference table171 (initial draft invalid, repaired); void/const table and unsigned selector14; 991111/991111-01 both169, no-gcse166. Retained14.",
+ "wave091_c": "Three fresh C attempts: baseline14, typed table initializer14, selector helper74. Retained14; helpers do not recover the field-picture setup schedule."
 }
