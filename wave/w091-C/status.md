@@ -79,3 +79,5 @@
 - Exact `SMES_ReadMessData`0x2c27d0,624 bytes, plain C. Native indexed `(group*2+i)*5+base` sector addresses restore all three loop inductions and grouped force scaling (126->12); explicit side/stage snapshots recover initial load scheduling (MATCH). Full checker MATCH after four checks. No header changes.
 
 - Improved `SMES_StartMess`239->210 after four fresh checks: explicit outer frame owner restores the original separate font-base addition and body length. UV/texture cursor registers and state-initialization stores remain; expanded chained-color/coordinate forms regress306/325, so stop rather than repeat statement sweeps. No exact-count claim.
+
+- Improved `MKNJ_InitTex`143->67 after six fresh checks: reset/reuse the texture cursor for group flag writes and reuse the existing loop counter; this restores saved-register allocation and the required group-data reload. No-strict-alias baseline unchanged143; fully indexed252, default GCSE106, indexed clear226 regress. Retain original profile; remaining tiny-loop schedule, high-address lifetime and final setup differences.

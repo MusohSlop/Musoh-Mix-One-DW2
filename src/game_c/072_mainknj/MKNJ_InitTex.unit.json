@@ -17,6 +17,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 434,
- "blocker": "m2c --valid-syntax mechanical draft; types/fields not yet recovered | (big3f) -fno-gcse: 609 -> 559 | (big3f) profile --compiler-version 2.9-ee-991111-01: 434"
+ "score": 67,
+ "blocker": "Shared texture cursor and loop counter recover group allocation and required group-data reload. Remaining first-loop scheduling, retained MKNJ_Tex high address and final name/setup scheduling; six fresh checks."
 }
