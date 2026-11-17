@@ -8,7 +8,8 @@ struct BaseObj251{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];voi
 struct Actor251:BaseObj251{char pad2[128];Actor251*parent;int bone;Motion251 motion;char pad3[28];ModelData251*model;int pad4;bool active;char pad5[32];void Attach(Actor251*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData251*p){model=p;}void Show(bool b){active=b;visible=b;}void Enable(bool b){SetActive(b);draw=b;}};
 struct Cloth251{char pad[0x80b0];bool reset;};
 struct Human251:Actor251{Motion251 secondary;Actor251 weapon[2];int pad6;Cloth251*cloth[4];int count;void ResetCloth(){for(int i=0;i<count;i++)cloth[i]->reset=true;}};
-struct Scene573{int unknown,mode,frames[4],leader;Human251*actors[2];};
+struct _SOpeningInfo;
+class CScene03 { public: int unknown,mode,frames[4],leader;Human251*actors[2];void Init(const _SOpeningInfo&); };
 extern MotionData251 *_13CSceneManager$m_motionArray[515];
 extern ModelData251 *_13CSceneManager$m_modelArray[515];
 extern char _10CBaseScene$m_clothArray[16396];
@@ -22,8 +23,8 @@ static __inline__ void Attach389(Human251*owner,ModelData251*model,MotionData251
  if(model){Actor251*w=&owner->weapon[1];w->SetModel(model);SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
  else{Actor251*w=&owner->weapon[1];w->SetActive(false);w->Visible(false);}
 }
-struct CVector{typedef float Row[4];Row v;CVector(float x,float y,float z,float w=1){v[0]=x;v[1]=y;v[2]=z;v[3]=w;}operator Row&(){return v;}};
-struct Scene03Info{int leader,stage,time,weather;};struct Info573{char pad[36];Scene03Info scene03;};
+struct CVector{typedef float Row[4];Row v;CVector(float x,float y,float z,float w=1){v[0]=x;v[1]=y;v[2]=z;v[3]=w;}operator Row&(){return v;}} __attribute__((aligned(16)));
+struct Scene03Info{int leader,stage,time,weather;};struct _SOpeningInfo{char pad[36];Scene03Info scene03;};
 extern Human251 *_10CBaseScene$m_leaderArray[4099],*_10CBaseScene$m_soldierArray[4099];
 extern int _13CSceneManager$m_nCurrentTick;
 class CEffect3D;class CEffect2D;class CLightManager;class CCamera;
@@ -34,7 +35,8 @@ extern CCamera*_13CSceneManager$m_pCamera;
 extern "C" void CreateSun__9CEffect3DPf(CEffect3D*,float*),SetObjectForLenzflare__9CEffect3DP13CBaseModelObjUc(CEffect3D*,Actor251*,unsigned char);
 extern "C" void SetFrameBuffEffectInfo__9CEffect2DUcUci(CEffect2D*,unsigned char,unsigned char,int),InitStage__2SRi7OP_TIME10OP_WEATHERfb(int,int,int,float,bool);
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
-extern "C" void Init__8CScene03RC13_SOpeningInfo(Scene573*s,const Info573&opening){
+void CScene03::Init(const _SOpeningInfo&opening){
+ CScene03*s=this;
  const Scene03Info&info=opening.scene03;int leader=info.leader;
  _13CSceneManager$m_nCurrentTick=0;s->leader=leader;
  s->actors[0]=_10CBaseScene$m_leaderArray[leader];s->actors[1]=_10CBaseScene$m_soldierArray[0];

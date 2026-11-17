@@ -30,5 +30,6 @@
   ],
   "rejected": "Snapshot all four motion descriptors before frame stores101; native model/bone-count getters101. Both canonicalize unchanged.",
   "remaining": "Descriptor-chain allocation and frame-load/constant scheduling; no evidence supports changing memory qualifiers or field widths."
- }
+ },
+ "wave091_d": "Native CScene03::Init(const _SOpeningInfo&) declaration recovered locally; CVector 16-byte alignment agrees with exact CreateSun -> sceVu0CopyVector lq consumer and Update sibling. Code-neutral101,804/804B; whole owned data MATCH. Four invocations including one missing-runtime launch failure before compiler, then baseline/native member/alignment. Prior motion snapshots/getters already canonicalized unchanged; no additional scheduling or qualifier probes."
 }
