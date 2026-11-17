@@ -42,7 +42,9 @@ struct SModelHeader {
 /* CModelData::SPrimData, 0x10 bytes. */
 struct SPrimData {
     unsigned int *packet;               /* 0x00 */
-    unsigned int pad[3];
+    unsigned int qwc;                  /* 0x04 */
+    unsigned short flags, unused;      /* 0x08 */
+    unsigned int reserved;             /* 0x0c */
 };
 
 /* 0x30 bytes. header and the raw model block share the first word (Create(UI80 *data, int) keeps the
@@ -56,7 +58,9 @@ public:
     };
     SPrimData *prims;                   /* 0x04 */
     SSkeletonObj *skeleton;             /* 0x08 */
-    char pad0c[0x1c];
+    char pad0c[0xc];
+    int envelopeCount;                 /* 0x18 */
+    char pad1c[0xc];
     int useFog;                         /* 0x28 */
     char pad2c[4];
 
