@@ -1,23 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-expensive-optimizations"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/009_gsfunc/calc_unit_matrix.bindings.json",
- "functions": [
-  "0x211338"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 466,
- "blocker": "Checked nonmatching partial; see note for fresh bounded phase and remaining allocation/scheduling.",
- "note": "Native MAX(MIN(distance,12),4) reproduces original repeated 12 comparison and both clamp control-flow regions; macro-local distance recovers additional FP allocation. Three fresh checks inclbaseline506, nestedminmax472, scoped-stepdistance466 retained;3344B versus3340B. Owned48B lit4 MATCH. Other FP constants, matrix pointer scheduling and earlier branches remain."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--flag=-fno-expensive-optimizations"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/009_gsfunc/calc_unit_matrix.bindings.json",
+  "functions": [
+    "0x211338"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 466,
+  "blocker": "Checked nonmatching partial; see note for fresh bounded phase and remaining allocation/scheduling.",
+  "note": "Native MAX(MIN(distance,12),4) reproduces original repeated 12 comparison and both clamp control-flow regions; macro-local distance recovers additional FP allocation. Three fresh checks inclbaseline506, nestedminmax472, scoped-stepdistance466 retained;3344B versus3340B. Owned48B lit4 MATCH. Other FP constants, matrix pointer scheduling and earlier branches remain. Root: verified exact set_motion(float,int,Frame*) ABI replaces old float-last declaration/call. Baseline and corrected build score unchanged; final whole check valid MISMATCH, owned data retained. No source scheduling variants or header changes."
 }

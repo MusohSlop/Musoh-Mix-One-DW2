@@ -41,7 +41,7 @@ extern unsigned char maindata[];
 extern int rand(void);
 extern void GsInitCoordinate2(void *, void *);
 extern float get_height2(float *, void *, void *, int);
-extern void set_motion(int, DispUnit *, float);
+extern void set_motion(float, int, DispUnit *);
 
 void init_motion_table(DispUnit *unit, int type)
 {
@@ -123,6 +123,6 @@ void init_motion_table(DispUnit *unit, int type)
         count = motion->count;
         unit->frameCount = count;
         if (v < (short)count)
-            set_motion(v, unit, 0.0f);
+            set_motion(0.0f, v, unit);
     }
 }

@@ -94,7 +94,7 @@ extern int fptosi(float);
 extern void run_motion(CuMotion *, CuUnit *), get_lw(CuCoord *), check_chara_coregion(void), calc_lwm(CuUnit *);
 extern int CollisionDetectLine(float *, float *, float *, float *, int), get_stage_cell_flag(float *);
 extern float get_height2(float *, float *, float *, int);
-extern void EINF_SetBan(float *, int), set_motion(int, CuMotion *, float), set_next_motion(int, CuMotion *, float);
+extern void EINF_SetBan(float *, int), set_motion(float, int, CuMotion *), set_next_motion(int, CuMotion *, float);
 
 void calc_unit_matrix(void)
 {
@@ -252,7 +252,7 @@ void calc_unit_matrix(void)
                     EINF_SetBan(hit, 1);
                 } else if (*m->flags & 0x400) {
                     if (m->velocity >= 14.0f) {
-                        set_motion(*m->flags & 0x1000000 ? 40 : 39, m, 0.0f);
+                        set_motion(0.0f, *m->flags & 0x1000000 ? 40 : 39, m);
                         m->velocity *= 0.125f;
                         m->height = m->height < 0.0f ? 0.0f : m->height * 0.5f;
                         angle = ee_vu0_atan2(normal[0], normal[2]);
@@ -292,7 +292,7 @@ void calc_unit_matrix(void)
                 } else if (*m->flags & 0x40000) goto set_y;
                 if (h - (gCharaParam[d->info->charid].height + m->pos[1]) > 30.0f) {
                     if (*m->flags & 0x440) {
-                        set_motion(*m->flags & 0x1000000 ? 38 : 37, m, -4.0f);
+                        set_motion(-4.0f, *m->flags & 0x1000000 ? 38 : 37, m);
                         continue;
                     }
                     CU_STEP();
