@@ -15,7 +15,7 @@ extern int msSeIdTable[3];
 static __inline__ void StopEnv(int index,unsigned char id) {
  if(id<32) {
   if((msSeIdTable[index]>>id)&1) {
-   msSeIdTable[index]&=~(1<<id);
+   msSeIdTable[index]&=~(1U<<id);
    StopId(5,index*32+id);
   }
  }
@@ -49,7 +49,7 @@ extern Point *pSobjHead;
 extern int gGameMode;
 extern int env_timer __asm__("timer.320");
 extern float GsWVMATRIX[4][4];
-extern unsigned char *seVol[10];
+extern unsigned char *seVol[9];
 extern void msSeAreaEnv(void),PauseSePointEnv(void),GetViewPos(Vec*),sceVu0ApplyMatrix(Vec*,float (*)[4],Vec*);
 extern void msSeOnIdEnv(int,int,unsigned char,unsigned char,unsigned char);
 extern unsigned int fptoui(float);
