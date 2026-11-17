@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 127,
- "blocker": "regalloc: original keeps team (a1) as show via copy (no reload, no const-prop); max/life block register choice",
- "note": "wave5/g2c: builtin abs() gives bltzl; MIN/MAX as ?: on unit->max (HImode temp -> lhu); 268->127. ABS macro 204, profile matrix: 990721 best"
+ "score": 54,
+ "blocker": "regalloc: retained team vs reload; max/life registers and corps lookup tail",
+ "note": "wave5/g2c: builtin abs() gives bltzl; MIN/MAX as ?: on unit->max (HImode temp -> lhu); 268->127. ABS macro 204, profile matrix: 990721 best; wave091-C: defer max/team global stores until after life clamp; snapshot team_id before clamp, 127->54. Eight attempts capped."
 }
