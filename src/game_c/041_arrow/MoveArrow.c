@@ -1,68 +1,48 @@
-/* m2c draft (wave 2, n6c): raw field offsets, not yet cleaned up. */
-typedef signed char s8;
-typedef unsigned char u8;
-typedef short s16;
-typedef unsigned short u16;
-typedef int s32;
-typedef unsigned int u32;
-typedef long long s64;
-typedef unsigned long long u64;
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-
-#define NULL 0
-s32 CollisionDetectFobj(); /* extern */
-f32 get_height2(); /* extern */
-extern s8 gArrowBuf[];
-extern s8 gArrowLW[];
-
-void MoveArrow(void) {
-    f32 sp[4] __attribute__((aligned(16)));
-    M2C_UNK sp10;
-    M2C_UNK sp20;
-    M2C_UNK *var_s2;
-    s32 var_s3;
-    void *temp_v0;
-    void *var_s1;
-
-    var_s2 = gArrowBuf;
-    var_s3 = 0;
-    var_s1 = gArrowBuf + 0x10;
-    do {
-        if (M2C_FIELD(var_s1, u16 *, 0x2C) != 0) {
-            M2C_FIELD(var_s1, f32 *, 0x10) = (f32) M2C_FIELD(var_s1, f32 *, 0);
-            M2C_FIELD(var_s1, f32 *, 0x14) = (f32) M2C_FIELD(var_s1, f32 *, 4);
-            M2C_FIELD(var_s1, f32 *, 0x18) = (f32) M2C_FIELD(var_s1, f32 *, 8);
-            M2C_FIELD(var_s1, f32 *, 0x1C) = (f32) M2C_FIELD(var_s1, f32 *, 0xC);
-            /* VU0 vadd.xyzw vf1 sequence (macro requested); C equivalent */
-            { int k; for (k = 0; k < 4; k++) ((f32 *)var_s1)[k] += ((f32 *)var_s2)[k]; }
-            if (CollisionDetectFobj(sp, &sp10, var_s2 + 0x20, var_s1) != 0) {
-                M2C_FIELD(var_s1, s32 *, 0x24) = 0xF0;
-                M2C_FIELD(var_s1, s32 *, -0x10) = 0;
-                M2C_FIELD(var_s1, s32 *, -0xC) = 0;
-                M2C_FIELD(var_s1, s32 *, -8) = 0;
-                M2C_FIELD(var_s1, s32 *, -4) = 0;
-                M2C_FIELD(var_s1, f32 *, 0) = sp[0];
-                M2C_FIELD(var_s1, f32 *, 4) = sp[1];
-                M2C_FIELD(var_s1, f32 *, 8) = sp[2];
-            } else if (get_height2(var_s1, &sp10, &sp20, 0) <= M2C_FIELD(var_s1, f32 *, 4)) {
-                M2C_FIELD(var_s1, u16 *, 0x2C) = 0U;
+#include "ee_macros.h"
+typedef struct ArrowMove {
+    float velocity[4],position[4],previous[4];
+    void *owner; int frame,attack;
+    unsigned short active,reserved;
+} ArrowMove;
+extern ArrowMove gArrowBuf[];
+extern unsigned char gArrowLW[];
+extern int CollisionDetectFobj(float *,float *,float *,float *);
+extern float get_height2(float *,float *,int *,int);
+void MoveArrow(void)
+{
+    float hit[4] __attribute__((aligned(16)));
+    float normal[4] __attribute__((aligned(16)));
+    int surface;
+    ArrowMove *arrow=gArrowBuf;
+    int i;
+    for(i=0;i<50;i++,arrow++) {
+        float *p=arrow->position;
+        if(arrow->active) {
+            float x=p[0],y=p[1],z=p[2],w=p[3];
+            arrow->previous[0]=x;
+            arrow->previous[1]=y;
+            arrow->previous[2]=z;
+            arrow->previous[3]=w;
+            ee_vadd_inplace_xyzw_wait(p,arrow->velocity);
+            if(CollisionDetectFobj(hit,normal,arrow->previous,p)) {
+                float hx=hit[0],hy=hit[1],hz=hit[2];
+                arrow->frame=240;
+                arrow->velocity[0]=0.0f;
+                arrow->velocity[1]=0.0f;
+                arrow->velocity[2]=0.0f;
+                arrow->velocity[3]=0.0f;
+                p[0]=hx;p[1]=hy;p[2]=hz;
+            } else if(get_height2(p,normal,&surface,0)<=p[1]) {
+                arrow->active=0;
             }
-            M2C_FIELD(var_s1, s32 *, 0x24) = (s32) (M2C_FIELD(var_s1, s32 *, 0x24) + 1);
-            temp_v0 = (var_s3 << 6) + (*(s32 *)0x70003FFC * 0xFD0) + gArrowLW;
-            M2C_FIELD(temp_v0, f32 *, 0x58) = (f32) M2C_FIELD(var_s1, f32 *, 8);
-            M2C_FIELD(temp_v0, f32 *, 0x50) = (f32) M2C_FIELD(var_s1, f32 *, 0);
-            M2C_FIELD(temp_v0, f32 *, 0x54) = (f32) M2C_FIELD(var_s1, f32 *, 4);
+            {
+                float *translation=(float *)(((i<<6)+(*(int*)0x70003ffc*0xfd0))+gArrowLW);
+                float z=p[2],x=p[0],y=p[1];
+                arrow->frame++;
+                translation[22]=z;
+                translation[20]=x;
+                translation[21]=y;
+            }
         }
-        var_s3 += 1;
-        var_s1 += 0x40;
-        var_s2 += 0x40;
-    } while (var_s3 < 0x32);
+    }
 }
