@@ -1,17 +1,10 @@
 #include "ee_macros.h"
+#include "009_gsfunc.h"
 
 /* swing_object: swinging attachments (two per character, coordinate nodes 41 and 42) follow
    their parent node: the rest point (parent matrix * offset) is pulled toward the current
    position, scaled to the swing length and clamped to the maximum distance. */
 typedef float SVec[4] __attribute__((aligned(16)));
-typedef float SMatrix[4][4] __attribute__((aligned(16)));
-
-typedef struct SwingCoord {
-    char pad00[0x80];
-    SMatrix *world[2];          /* 0x80, indexed by the scratchpad frame parity */
-    struct SwingCoord *parent;  /* 0x88 */
-    char pad8c[4];
-} SwingCoord;                   /* 144 bytes */
 
 typedef struct SwingParam {
     SVec offset;                /* 0x00 */
@@ -24,7 +17,6 @@ typedef struct SwingParam {
 typedef struct CharaParam {
     char pad000[0xf0];
     SwingParam swing[2];        /* 0xf0 */
-    char pad130[304 - 0x130];
 } CharaParam;
 
 typedef struct SwingInfo {
@@ -32,15 +24,15 @@ typedef struct SwingInfo {
     unsigned char chara;        /* 0x26 */
 } SwingInfo;
 
-typedef struct SwingObj {
+typedef struct SwingObject {
     char pad0000[8];
     SwingInfo *info;            /* 0x08 */
-    SwingCoord *coords;         /* 0x0c */
+    GsCoord *coords;         /* 0x0c */
     char pad0010[0x21d8 - 0x10];
-    int fixed;                  /* 0x21d8 */
-} SwingObj;
+    int kind;                   /* 0x21d8 */
+} SwingObject;
 
-extern CharaParam gCharaParam[];
+extern CharaParam gCharaParam[39];
 
 static __inline__ float swing_dot3(const float *a, const float *b)
 {
@@ -49,7 +41,7 @@ static __inline__ float swing_dot3(const float *a, const float *b)
 
 #define FRAME_PARITY (*(int *)0x70003ffc)
 
-void swing_object(SwingObj *obj)
+void swing_object(SwingObject *obj)
 {
     SVec move;
     SVec target;
@@ -57,12 +49,12 @@ void swing_object(SwingObj *obj)
     SVec origin;
     SVec dir;
     SwingParam *param;
-    SwingCoord *coord;
+    GsCoord *coord;
     float limit;
     float dist;
     int i;
 
-    if (obj->fixed != 0)
+    if (obj->kind != 0)
         return;
     param = gCharaParam[obj->info->chara].swing;
     for (i = 0; i < 2; i++, param++) {
@@ -70,10 +62,10 @@ void swing_object(SwingObj *obj)
         if (limit == 0.0f)
             continue;
         coord = &obj->coords[41 + i];
-        origin[0] = (*coord->world[FRAME_PARITY])[3][0];
-        origin[1] = (*coord->world[FRAME_PARITY])[3][1];
-        origin[2] = (*coord->world[FRAME_PARITY])[3][2];
-        ee_vu0_apply_matrix(rest, *coord->parent->world[FRAME_PARITY], param->offset);
+        origin[0] = coord->workm[FRAME_PARITY][3][0];
+        origin[1] = coord->workm[FRAME_PARITY][3][1];
+        origin[2] = coord->workm[FRAME_PARITY][3][2];
+        ee_vu0_apply_matrix(rest, coord->parent->workm[FRAME_PARITY], param->offset);
         ee_vsub_xyzw(dir, rest, origin);
         ee_vu0_normalize3(dir, dir);
         ee_vscale_xyzw(move, dir, param->scale);
@@ -86,8 +78,8 @@ void swing_object(SwingObj *obj)
             target[1] = rest[1] + ee_div_s(limit * move[1], dist);
             target[2] = rest[2] + ee_div_s(limit * move[2], dist);
         }
-        (*coord->world[FRAME_PARITY])[3][0] = target[0];
-        (*coord->world[FRAME_PARITY])[3][1] = target[1];
-        (*coord->world[FRAME_PARITY])[3][2] = target[2];
+        coord->workm[FRAME_PARITY][3][0] = target[0];
+        coord->workm[FRAME_PARITY][3][1] = target[1];
+        coord->workm[FRAME_PARITY][3][2] = target[2];
     }
 }
