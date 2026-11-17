@@ -15,7 +15,7 @@
   "0x214008"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 38,
- "blocker": "light address: orig keeps base+(i+1)*64 and derives light/color as -64/-48; ours folds to base+i*64"
+ "state": "exact",
+ "score": 0,
+ "note": "Nov17 B: separate next-entry and selected-light pointers retain original negative color offset with positive flags/range offsets. Three source builds plus authoritative whole check.py MATCH (300 bytes,14 grounded relocations). Existing macro/profile/header unchanged."
 }

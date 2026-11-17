@@ -10,7 +10,7 @@ void DispShadow(float *pos, Shadow *shadow, float rot_x, float rot_y)
     ShadowQuad *q;
     float depth;
     int fog;
-    unsigned int i;
+    int i;
 
     ee_copy16(center, pos);
     center[1] -= 5.0f;

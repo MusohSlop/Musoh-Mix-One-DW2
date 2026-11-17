@@ -1,11 +1,11 @@
 #include "ee_macros.h"
 typedef struct DispVector {float v[4];} DispVector __attribute__((aligned(16)));
 typedef struct DispMatrix {float m[4][4];} DispMatrix __attribute__((aligned(16)));
-typedef union DispFixed {int v[4];unsigned short h[8];} DispFixed __attribute__((aligned(16)));
+typedef int DispFixed[4] __attribute__((aligned(16)));
 typedef struct DispVertex2 {unsigned short x,y;int z;} DispVertex2;
 typedef struct DispPacket2 {unsigned char prefix[0x50];DispVertex2 vertices[1];} DispPacket2;
 extern DispVector _arvObjPos[512],_arvObjOldDir[32];extern int _unDispFlag[32];extern DispMatrix GsWSMATRIX;
-extern void sceVu0CopyMatrix(DispMatrix*,const DispMatrix*),sceVu0ApplyMatrix(DispVector*,const DispMatrix*,const DispVector*),sceVu0DivVectorXYZ(DispVector*,const DispVector*,float),sceVu0FTOI4Vector(DispFixed*,const DispVector*);
+extern void sceVu0CopyMatrix(DispMatrix*,const DispMatrix*),sceVu0ApplyMatrix(DispVector*,const DispMatrix*,const DispVector*),sceVu0DivVectorXYZ(DispVector*,const DispVector*,float),sceVu0FTOI4Vector(int*,const DispVector*);
 extern int sceVu0ClipAll(const DispVector*,const DispVector*,const DispMatrix*,const DispVector*,int);
 int _SetDispPosAll2(DispPacket2 *packet,int mode){
  DispMatrix world,scaled;
@@ -16,12 +16,12 @@ int _SetDispPosAll2(DispPacket2 *packet,int mode){
  DispVector minimum={{1664,1888,0,96}};
  DispVector maximum={{2432,2176,0,2048}};
  DispFixed fixed;
- int written=0,count,i,j;
+ int count,written=0,i,j;
  DispVector *position,*src,*dst,*c;
  DispVertex2 *out;
  sceVu0CopyMatrix(&world,&GsWSMATRIX);sceVu0CopyMatrix(&scaled,&world);
  scaled.m[0][2]*=0.0625f;scaled.m[1][2]*=0.0625f;scaled.m[2][2]*=0.0625f;scaled.m[3][2]*=0.0625f;
- src=_arvObjOldDir;dst=dirs;for(i=31;i>=0;i--){sceVu0ApplyMatrix(dst,&scaled,src);src++;dst++;}
+ src=_arvObjOldDir;dst=dirs;for(i=31;i>=0;i--,src++,dst++){sceVu0ApplyMatrix(dst,&scaled,src);}
  switch(mode){
  case 2:
   count=4;src=offsets4;dst=corners;for(i=4;i!=0;i--){sceVu0ApplyMatrix(dst,&scaled,src);src++;dst++;}
@@ -39,23 +39,22 @@ int _SetDispPosAll2(DispPacket2 *packet,int mode){
    if(sceVu0ClipAll(&minimum,&maximum,&world,position,1))continue;
    sceVu0ApplyMatrix(&projected,&scaled,position);
    ee_vadd_xyzw(&projected2,&projected,&dirs[i&31]);
-   c=corners;
    for(j=0;j<count;){
-    ee_vadd_xyzw(&vertex,&projected,c);
-    sceVu0DivVectorXYZ(&divided,&vertex,vertex.v[3]);sceVu0FTOI4Vector(&fixed,&divided);
-    out[0].x=fixed.h[0];out[0].z=fixed.v[2];out[0].y=fixed.h[2];
-    ee_vadd_xyzw(&vertex,&projected2,c);
-    j++;c++;
-    sceVu0DivVectorXYZ(&divided,&vertex,vertex.v[3]);sceVu0FTOI4Vector(&fixed,&divided);
-    out[1].x=fixed.h[0];out[1].z=fixed.v[2];out[1].y=fixed.h[2];
-    ee_vadd_xyzw(&vertex,&projected,c);
-    sceVu0DivVectorXYZ(&divided,&vertex,vertex.v[3]);sceVu0FTOI4Vector(&fixed,&divided);
-    out[2].x=fixed.h[0];out[2].z=fixed.v[2];out[2].y=fixed.h[2];
-    ee_vadd_xyzw(&vertex,&projected2,c);
-    j++;c++;
-    sceVu0DivVectorXYZ(&divided,&vertex,vertex.v[3]);sceVu0FTOI4Vector(&fixed,&divided);
+    ee_vadd_xyzw(&vertex,&projected,&corners[j]);
+    sceVu0DivVectorXYZ(&divided,&vertex,vertex.v[3]);sceVu0FTOI4Vector(fixed,&divided);
+    {int z=fixed[2];unsigned short y=((unsigned short *)fixed)[2],x=((unsigned short *)fixed)[0];out[0].x=x;out[0].z=z;out[0].y=y;}
+    ee_vadd_xyzw(&vertex,&projected2,&corners[j]);
+    j++;
+    sceVu0DivVectorXYZ(&divided,&vertex,vertex.v[3]);sceVu0FTOI4Vector(fixed,&divided);
+    {int z=fixed[2];unsigned short y=((unsigned short *)fixed)[2],x=((unsigned short *)fixed)[0];out[1].x=x;out[1].z=z;out[1].y=y;}
+    ee_vadd_xyzw(&vertex,&projected,&corners[j]);
+    sceVu0DivVectorXYZ(&divided,&vertex,vertex.v[3]);sceVu0FTOI4Vector(fixed,&divided);
+    {int z=fixed[2];unsigned short y=((unsigned short *)fixed)[2],x=((unsigned short *)fixed)[0];out[2].x=x;out[2].z=z;out[2].y=y;}
+    ee_vadd_xyzw(&vertex,&projected2,&corners[j]);
+    j++;
+    sceVu0DivVectorXYZ(&divided,&vertex,vertex.v[3]);sceVu0FTOI4Vector(fixed,&divided);
     written++;
-    out[3].x=fixed.h[0];out[3].z=fixed.v[2];out[3].y=fixed.h[2];
+    {int z=fixed[2];unsigned short y=((unsigned short *)fixed)[2],x=((unsigned short *)fixed)[0];out[3].x=x;out[3].z=z;out[3].y=y;}
     out+=4;
    }
   }

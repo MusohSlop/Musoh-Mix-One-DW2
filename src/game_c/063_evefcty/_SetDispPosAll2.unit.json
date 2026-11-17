@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 333,
- "blocker": "inner quad loop: s1/s2/s3 role assignment and FTOI4 result load/store scheduling (int-array+short-cast variant hoists z load like original)"
+ "score": 99,
+ "blocker": "remaining initial mode/source register roles, two outer spill slots, FTOI4 result load/store scheduling and projected pointer reload",
+ "note": "Nov17 B:333 ->99. Indexed corners recover inner loop pointer roles; fixed int array plus ushort views hoists z loads; count/written declaration order recovers their stack slots; source-pointer increments moved into directory loop clause. Eight builds: explicit x/y/z locals355, indexed locals159, indexed plain137, int array122, loop/declaration104, reversed component locals99, inline writer333. Retained original profile."
 }

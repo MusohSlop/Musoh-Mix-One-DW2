@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 67,
- "blocker": "loop: giv combination (base+offset addressing)"
+ "blocker": "loop: giv combination (base+offset addressing)",
+ "note": "Nov17 B: four focused builds, retained67. Direct point/vertex field indexing (combined330, point237, vertex173) worsens loop induction combining. Existing scalar pointer source retained; baseline differs in base+offset addressing and is16 text bytes longer. A fifth targeted no-rerun-loop-opt build (after closing DispShadow) worsened227; retained original profile."
 }
