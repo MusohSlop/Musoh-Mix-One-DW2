@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 71,
- "blocker": "Remaining name/coordinate queue register scheduling and reinforcement-loop allocation after 8 attempts; original officer search structure recovered.",
- "note": "scenario_gappi_go: nonmatching 488 -> 71; separate officer search/message emission restores nonrotated loop and removes invariant hoisting. Fixed-leader versus iterator roles, explicit position/name pointers and shared name scalar recover register lifetimes. Original 4,676-byte size; remaining queue/reinforcement scheduling parked at 8 attempts."
+ "score": 26,
+ "blocker": "Remaining flag6 queue address scheduling and flag8 loop register assignment.",
+ "note": "scenario_gappi_go: nonmatching 488 -> 71; separate officer search/message emission restores nonrotated loop and removes invariant hoisting. Fixed-leader versus iterator roles, explicit position/name pointers and shared name scalar recover register lifetimes. Original 4,676-byte size; remaining queue/reinforcement scheduling parked at 8 attempts. A local message origin in flag9 and a separate fixed army row in flag8 recover the original setup and reduce 71 to 26. All 40 owned literal bytes match."
 }
