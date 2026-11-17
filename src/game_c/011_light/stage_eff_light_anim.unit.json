@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -15,8 +15,7 @@
   "0x213960"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 8,
- "blocker": "The positive clamp literal load stays before the unconditional branch. The original places that load in the branch delay slot.",
- "note": "Compute the per-light phase step before adding the previous phase. This restores the native phase arithmetic and saved registers. Direct 448/444-byte MISMATCH, 18 grounded relocations, owned .lit4 and .rodata 16 bytes each MATCH."
+ "state": "exact",
+ "score": 0,
+ "note": "Compute the native phase step before the previous phase, and use the verified branch-swapping assembler for the original positive clamp literal delay slot. Whole MATCH 444 code bytes, 18 relocations, .lit4 and .rodata 16 bytes each MATCH."
 }
