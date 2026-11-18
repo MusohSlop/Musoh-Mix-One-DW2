@@ -31,6 +31,9 @@ REBUILT_FRONTENDS = {
     '2.9-ee-990721-shortloop': ('ee-gcc2.9-990721-shortloop', {
         'cc1': '66fa59e1f1e833135b96244979967bd69347e91c6949e7419674aa0887482304',
         'cc1plus': '5675451933a52e975cc59286d4ad5b46eaee455f2cae1b741cc9833f31aae000'}),
+    '2.9-ee-990721-shortloop-recount': ('ee-gcc2.9-990721-shortloop-recount', {
+        'cc1': 'f679158f7340d9149555e15c8464cab20cc783a3641042746504d3098a32c1d3',
+        'cc1plus': '175a95dc12f927561ff47d66f040cdf71bea03c20408802e7acf399c786e44a9'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag

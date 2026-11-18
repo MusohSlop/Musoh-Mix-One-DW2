@@ -89,6 +89,18 @@
       "selection": "--assembler-version 2.9-ee-991111-01-swap"
     }
   ],
+  "shortloop_recount": {
+    "build_variant": "shortloop-recount",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patch": "tools/ee-gcc-src/patches/05-shortloop-recount.patch",
+    "patch_sha256": "1e719d6c64399ab75b14e4bd93510e8a4d22bd882d6d1b405bd47764006b972e",
+    "archive": "dw2-rebuilt-toolchain-recount.tar.gz",
+    "archive_sha256": "5232ae189e1c831679410d76248f73adbda9d299896bd50ea872c9e8815326a9",
+    "selection": "--compiler-version 2.9-ee-990721-shortloop-recount",
+    "cc1_sha256": "f679158f7340d9149555e15c8464cab20cc783a3641042746504d3098a32c1d3",
+    "cc1plus_sha256": "175a95dc12f927561ff47d66f040cdf71bea03c20408802e7acf399c786e44a9"
+  },
   "not_exposed": [
     {
       "path": "tools/ee-gcc-variants/ee-gcc2.9-990721-rebuilt/lib/gcc-lib/ee/2.9-ee-990721/cc1",

@@ -42,6 +42,8 @@ Download the five private archives below to `~/Downloads/dw2`. The handoff alrea
 | `prerequisites/dw2-rebuilt-toolchain-v2.tar.gz` | `cb5108fee5b1a20ef1ba21783cd83042533c728a0c160dcac529893849702a47` |
 | `prerequisites/dw2-sdk-assisted-008-sources.zip` | `5265ac3950a7ae933201579c0b47fd01d70d33a70cf4f6c36ca2084222187df5` |
 
+Checkpoint 152 and later also use the local `dw2-rebuilt-toolchain-recount.tar.gz` archive in the handoff downloads folder. Keep it with the other private prerequisites. Its SHA-256 is `5232ae189e1c831679410d76248f73adbda9d299896bd50ea872c9e8815326a9`.
+
 The restore script recognizes the extra extensions some downloads add and checks each archive's hash. It can also read the older split reconstructed compiler and original SDK backup when those are already available on your PC.
 
 ```bash

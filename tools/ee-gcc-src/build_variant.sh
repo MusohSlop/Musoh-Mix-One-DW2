@@ -4,7 +4,7 @@
 # .note.gnu.build-id still depends on OUT_DIR (the pinned ones were built with OUT_DIR
 # /home/user/dw2/toolchain-src/final2/<variant>). Compare other builds after
 # objcopy --remove-section=.note.gnu.build-id.
-# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT [TARGETS]   (VARIANT: plain | divs | shortloop)
+# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT [TARGETS]   (VARIANT: plain | divs | shortloop | shortloop-recount)
 #   TARGETS   space-separated frontends to build (default "cc1"; "cc1 cc1plus" adds the C++ frontend)
 #   SRC_TREE  pristine checkout of tag src-2.9-ee-990721 (commit 0c1831e73679ff6f19bcd5e20d0cc320137f8579)
 #   OUT_DIR   scratch build directory (created; must not exist)
@@ -23,7 +23,12 @@ patch -p1 < "$PATCHES/04-host-typeid-nonnull.patch"
 case $VARIANT in
   plain) ;;
   divs) patch -p1 < "$PATCHES/02-divs-nopnop.patch" ;;
-  shortloop) patch -p1 < "$PATCHES/02-divs-nopnop.patch"; patch -p1 < "$PATCHES/03-shortloop-early.patch" ;;
+  shortloop|shortloop-recount)
+    patch -p1 < "$PATCHES/02-divs-nopnop.patch"
+    patch -p1 < "$PATCHES/03-shortloop-early.patch"
+    if [ "$VARIANT" = shortloop-recount ]; then
+      patch -p1 < "$PATCHES/05-shortloop-recount.patch"
+    fi ;;
   *) echo "unknown variant $VARIANT" >&2; exit 2 ;;
 esac
 HOSTCC="gcc -m32 -std=gnu89 -fcommon -w -O1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -fno-pie"

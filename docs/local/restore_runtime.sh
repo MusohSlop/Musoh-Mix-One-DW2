@@ -91,11 +91,19 @@ else
 fi
 verify_file cb5108fee5b1a20ef1ba21783cd83042533c728a0c160dcac529893849702a47 "$rebuilt"
 
+recount_name=dw2-rebuilt-toolchain-recount.tar.gz
+recount=$bundled/$recount_name
+if [[ ! -f $recount ]]; then
+    recount=$(archive_path "$recount_name")
+fi
+verify_file 5232ae189e1c831679410d76248f73adbda9d299896bd50ea872c9e8815326a9 "$recount"
+
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
 done
 runtime=$stage/tools
 tar -xf "$rebuilt" -C "$runtime/ee-gcc-variants"
+tar -xf "$recount" -C "$runtime/ee-gcc-variants"
 cp -an "$runtime/ee-gcc/"{ee,lib,runtime,qemu-i386} "$repo/tools/ee-gcc/"
 cp -an "$runtime/ee-gcc-variants/"ee-gcc2.* "$repo/tools/ee-gcc-variants/"
 cp -an "$runtime/mips-binutils/runtime" "$repo/tools/mips-binutils/"

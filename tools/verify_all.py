@@ -400,7 +400,8 @@ def main():
         by_kind[kind]['counted_functions'] += 1
     # Functions whose counting unit is built with a reconstructed toolchain profile (tools/ee-gcc-src,
     # status/toolchain_b.md): still byte-identical MATCHes, reported separately so the dependence is visible.
-    RTC = ('2.9-ee-990721-divnop', '2.9-ee-990721-shortloop', '2.9-ee-991111-01-swap')
+    RTC = ('2.9-ee-990721-divnop', '2.9-ee-990721-shortloop',
+           '2.9-ee-990721-shortloop-recount', '2.9-ee-991111-01-swap')
     by_id = {u['id']: u for u in units}
     sizes = {a: int(r['size']) for a, r in inventory.items()}
     rtc = dict(functions=0, bytes=0, by_profile={})

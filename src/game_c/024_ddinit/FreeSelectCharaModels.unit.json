@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-shortloop-recount",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,8 +15,8 @@
   "0x22f130"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 12,
- "blocker": "toolchain: short-loop NOP padding in call loop",
+ "state": "exact",
+ "score": 0,
+ "exact_check": "The compiler folds the call argument move during register allocation. The opt-in recount runs before final scheduling and emits the missing short-loop padding. The original 112 code bytes match with the unchanged 991111a assembler.",
  "note": "wave091/D: pinned990721-shortloop still12; explicit countdown header also12. Original source/profile retained. toolchain_b.md explains early pass counts argument copy, preventing required extra NOP."
 }

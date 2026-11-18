@@ -1,0 +1,35 @@
+--- a/gcc/config/mips/mips.c
++++ b/gcc/config/mips/mips.c
+@@ -8746 +8746 @@
+-mips_r5900_lengthen_loops_early (first)
++mips_r5900_lengthen_loops_early (first, calls_only)
+@@ -8747,0 +8748 @@
++     int calls_only;
+@@ -8750,0 +8752 @@
++  int last_call = 0;
+@@ -8783 +8785,2 @@
+-		  if (distance < 6)
++		  if (distance < 6
++		      && (!calls_only || last_call >= seen_before [INSN_UID (label)]))
+@@ -8803,0 +8807 @@
++	  last_call = n;
+--- a/gcc/config/mips/mips.h
++++ b/gcc/config/mips/mips.h
+@@ -4847,2 +4847,2 @@
+-#define MIPS_R5900_LENGTHEN_LOOPS_EARLY(X) \
+-  do { if (TARGET_MIPS5900) mips_r5900_lengthen_loops_early (X); } while (0)
++#define MIPS_R5900_LENGTHEN_LOOPS_EARLY(X, CALLS_ONLY) \
++  do { if (TARGET_MIPS5900) mips_r5900_lengthen_loops_early ((X), (CALLS_ONLY)); } while (0)
+--- a/gcc/toplev.c
++++ b/gcc/toplev.c
+@@ -4111 +4111 @@
+-    MIPS_R5900_LENGTHEN_LOOPS_EARLY (insns);
++    MIPS_R5900_LENGTHEN_LOOPS_EARLY (insns, 0);
+@@ -4244,0 +4245,7 @@
++
++#ifdef MIPS_R5900_LENGTHEN_LOOPS_EARLY
++  /* Argument moves in call loops can vanish during reload.  Recount the
++     surviving insns before regenerating liveness and scheduling.  */
++  if (optimize > 0 && flag_schedule_insns_after_reload)
++    MIPS_R5900_LENGTHEN_LOOPS_EARLY (insns, 1);
++#endif
