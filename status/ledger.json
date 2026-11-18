@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-17T22:01:58+00:00",
+ "generated_utc": "2026-11-18T04:08:20+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -2165,9 +2165,8 @@
    "size": 148,
    "tu": "013_padfunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/013_padfunc/StartActuator.c",
-   "score": 27
+   "state": "exact",
+   "unit": "main:src/game_c/013_padfunc/StartActuator.c"
   },
   {
    "address": "0x2151a8",
