@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-18T04:44:47+00:00",
+ "generated_utc": "2026-11-18T04:52:37+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -239,7 +239,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/InitFeedBack.c",
-   "score": 153
+   "score": 87
   },
   {
    "address": "0x201980",
@@ -1766,7 +1766,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/010_motion/GetRootTrans.c",
-   "score": 16
+   "score": 13
   },
   {
    "address": "0x212ef8",

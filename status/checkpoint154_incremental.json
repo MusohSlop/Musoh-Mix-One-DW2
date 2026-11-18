@@ -1,0 +1,84 @@
+{
+  "baseline": "318d0bf95f6ec281d2edc0498552db366d992260",
+  "head": "fa6b0e844905d0dd155ae2d878c4438a5a85852b",
+  "checked_units": [
+    "main:src/game_c/003_system/InitFeedBack.c",
+    "main:src/game_c/005_texture/LoadTim2Clt.c",
+    "main:src/game_c/010_motion/GetRootTrans.c",
+    "main:src/game_c/036_collisionf/CheckInCobj.c"
+  ],
+  "functions": [
+    {
+      "unit": "main:src/game_c/003_system/InitFeedBack.c",
+      "address": "0x201868",
+      "symbol": "InitFeedBack",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/LoadTim2Clt.c",
+      "address": "0x20bf60",
+      "symbol": "LoadTim2Clt",
+      "status": "MISMATCH @0xdc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/010_motion/GetRootTrans.c",
+      "address": "0x212d90",
+      "symbol": "GetRootTrans",
+      "status": "MISMATCH @0x74",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/036_collisionf/CheckInCobj.c",
+      "address": "0x2509f8",
+      "symbol": "CheckInCobj",
+      "status": "MISMATCH @0x5c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    }
+  ],
+  "exact_regressions": [],
+  "invalids": [],
+  "unexpected_matches": [],
+  "scope": "changed committed main wave units only; unchanged units were not rebuilt",
+  "baseline_requirement": "caller asserts baseline passed full verification",
+  "result": "PASS",
+  "local_cache": {
+    "hits": 2,
+    "misses": 1,
+    "bypassed": 1,
+    "jobs": 2
+  }
+}
