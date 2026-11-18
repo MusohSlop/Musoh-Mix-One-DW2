@@ -46,7 +46,7 @@ u64 LoadClut0(TimClutBlock *arg0, u32 arg1, s16 arg2, s32 arg3) {
     s32 temp_s0;
     u16 transfer_blocks;
     s32 temp_v0_2;
-    s32 temp_v1_2;
+    s64 temp_v1_2;
     s32 var_a1;
     s32 var_s5;
     u64 temp_v1_3;
@@ -77,7 +77,7 @@ u64 LoadClut0(TimClutBlock *arg0, u32 arg1, s16 arg2, s32 arg3) {
             temp_a2 = (arg3 + var_a1) << 5;
             tile = 0;
             temp_v0_2 = ((Palette *)(temp_a2 + (u8 *)gulClutData))->width;
-            temp_v1_2 = (temp_v0_2 + 63) / 64;
+            temp_v1_2 = (s64)((temp_v0_2 + 63) / 64);
             if (var_s5 != 0) {
                 transfer_blocks = temp_v1_2;
                 source_tile = (const ClutTile *)((const u8 *)temp_v0 + var_a1 * (var_s5 * 2) * 0x10);

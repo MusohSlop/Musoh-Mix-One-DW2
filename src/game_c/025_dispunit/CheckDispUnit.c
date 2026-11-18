@@ -63,10 +63,12 @@ static __inline__ void release_disp(Disp *disp)
         disp->fade = 0;
         disp->moving = 0;
         if (unit) {
+            DisplayFrame *detached;
+
             unit->visible = 0;
-            unit = disp->actor.frame;
+            detached = disp->actor.frame;
             disp->actor.frame = 0;
-            unit->display = 0;
+            detached->display = 0;
         }
     }
 }
@@ -100,7 +102,12 @@ void CheckDispUnit(void)
 
     if ((gGameMode & 0x12) != 2 && !gPlayerData.body->visible)
         gPlayerData.disp = SetDispModel(gPlayerData.unit);
-    disp = gDData + 55;
+    {
+        unsigned int last_slot_offset = 55 * sizeof(*disp);
+        char *first_slot = (char *)gDData;
+
+        disp = (Disp *)(first_slot + last_slot_offset);
+    }
     for (i = 55; i >= 0; i--, disp--) {
         if (!disp->visible)
             continue;
