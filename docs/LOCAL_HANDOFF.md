@@ -60,11 +60,11 @@ python3 docs/local/check_targets.py --status-ref main 0x218508
 python3 docs/local/check_targets.py --status-ref main --range main local/lane
 ```
 
-Use the local verifier for committed changes against the full checkpoint 138 baseline. The first run builds the selected units. Subsequent runs reuse objects with unchanged inputs and run the authoritative checker again. Use a new empty output directory for every run and keep the cache outside the repository.
+Use the local verifier for committed changes against the most recent full verification baseline. The first run builds the selected units. Subsequent runs reuse objects with unchanged inputs and run the authoritative checker again. Use a new empty output directory for every run and keep the cache outside the repository.
 
 ```bash
 cd "$project"
-base=0e2db6a907cf5c517541ae8a09c0b8e930126cdc
+base=$(python3 -c 'import json; print(json.load(open("status/progress.json"))["last_full_verification"]["commit"])')
 out=$(mktemp -d "$HOME/.cache/dw2/check.XXXXXX")
 python3 docs/local/local_verify.py --base "$base" --out "$out" \
     --cache "$HOME/.cache/dw2/objects" --jobs 2

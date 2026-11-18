@@ -1,0 +1,36 @@
+{
+  "baseline": "92f975b8fc42475922f633770cd8c981110641d2",
+  "head": "ab20e61f726e3703432eb4324aec947f548bb3a5",
+  "checked_units": [
+    "main:src/game_c/005_texture/LoadPixelToAdr.c"
+  ],
+  "functions": [
+    {
+      "unit": "main:src/game_c/005_texture/LoadPixelToAdr.c",
+      "address": "0x20b878",
+      "symbol": "LoadPixelToAdr",
+      "status": "MISMATCH @0x10",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    }
+  ],
+  "exact_regressions": [],
+  "invalids": [],
+  "unexpected_matches": [],
+  "scope": "changed committed main wave units only; unchanged units were not rebuilt",
+  "baseline_requirement": "caller asserts baseline passed full verification",
+  "result": "PASS",
+  "local_cache": {
+    "hits": 1,
+    "misses": 0,
+    "bypassed": 0,
+    "jobs": 2
+  }
+}
