@@ -1,6 +1,6 @@
 # Run DW2 matching on your PC
 
-Use x86_64 Linux or Ubuntu 24.04 under WSL2. The pinned host binutils need glibc 2.38 or newer. Install Git, Python 3.11 or newer, the C preprocessor (`cpp`), `tar`, and `unzip` in Linux. On Ubuntu 24.04 or Debian 13, `sudo apt install git python3 cpp tar unzip` supplies them. Keep the working tree on the Linux filesystem, such as `~/src/dw2-decomp`, so Git preserves executable modes and symlinks. On Windows, use your downloads folder to transfer archives into WSL and open the restored Linux folder as the project's working directory.
+Use x86_64 Linux or Ubuntu 24.04 under WSL2. The pinned host binutils need glibc 2.38 or newer. Install Git, Python 3.11 or newer, `cpp` with C++ support, `tar`, and `unzip` in Linux. On Ubuntu 24.04 or Debian 13, `sudo apt install git python3 g++ tar unzip` supplies them. Keep the working tree on the Linux filesystem, such as `~/src/dw2-decomp`, so Git preserves executable modes and symlinks. On Windows, use your downloads folder to transfer archives into WSL and open the restored Linux folder as the project's working directory.
 
 ## 1. Restore the source checkpoint
 

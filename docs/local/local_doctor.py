@@ -53,9 +53,14 @@ def host_errors():
         yield 'The pinned host binutils require glibc 2.38 or newer.'
     if sys.version_info < (3, 11):
         yield 'Use Python 3.11 or newer.'
-    for command in ('git', 'cpp'):
-        if not shutil.which(command):
-            yield f'Install {command} in the Linux environment.'
+    if not shutil.which('git'):
+        yield 'Install git in the Linux environment.'
+    cpp = shutil.which('cpp')
+    if not cpp:
+        yield 'Install cpp in the Linux environment.'
+    elif subprocess.run([cpp, '-x', 'c++', '-P', '-'], input='', text=True,
+                        capture_output=True, check=False).returncode:
+        yield 'Install C++ preprocessing support (g++ on Ubuntu and Debian).'
 
 
 def project_errors(root, full):
