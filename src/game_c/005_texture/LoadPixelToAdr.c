@@ -32,7 +32,7 @@ u64 LoadPixelToAdr(const TimImage *image, unsigned int type, u64 address)
     const unsigned char *cursor = (const unsigned char *)image;
     short psm;
     unsigned int format = type & 7;
-    unsigned int size = image->size;
+    unsigned int size = image->size, payload_size;
     short width, height;
 
     cursor += sizeof(image->size) + sizeof(image->x) + sizeof(image->y);
@@ -62,9 +62,9 @@ u64 LoadPixelToAdr(const TimImage *image, unsigned int type, u64 address)
     get_buff_w(psm, &adjusted_width, &adjusted_height);
     address >>= 6;
     blocks = (adjusted_width + 63) / 64;
-    size -= sizeof(*image);
-    pixels = pMalloc(size);
-    memcpy(pixels, cursor, size);
+    payload_size = size - sizeof(*image);
+    pixels = pMalloc(payload_size);
+    memcpy(pixels, cursor, payload_size);
     sceGsSetDefLoadImage(env, address, blocks, psm, 0, 0, width, height);
     FlushCache(0);
     SetDraw(0);
