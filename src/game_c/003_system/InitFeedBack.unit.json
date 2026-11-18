@@ -16,8 +16,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 153,
- "blocker": "Register-mask setup and bank cursor allocation still differ. The signed framebuffer page and separate source/display/output record traversal match the native operations.",
+ "score": 87,
+ "blocker": "Register-mask setup and the remaining bank-loop register allocation still differ.",
+ "feedback_bank_traversal": "Count down the two framebuffer banks while advancing the display row and page offset independently. Unsigned addition preserves the low nine framebuffer page bits across the full int input range. Relocated MISMATCH with all four relocations resolved.",
  "notes": "2026-11-17: eight trials. Baseline278; unsigned outer/u64 base plus pointer-final loop218; explicit row/countdown loops173 (scratch, large reg/layout differences remain); 991111-01 264; no-expensive278; flattened frame-index arithmetic303; explicit strength-reduce278; 64-bit input with explicit narrowing280. Baseline retained; no grounded signature change accepted.",
  "native_display_records": "Original reads the display base once before the two-bank setup, steps source records by 40 bytes and destination records by 16 bytes, sign-extends the initial page, then reloads the display base for its final two pointer-terminated mode updates. Direct whole MISMATCH 284/276 B, no owned data. Score 278 to 153 across seven pinned builds."
 }

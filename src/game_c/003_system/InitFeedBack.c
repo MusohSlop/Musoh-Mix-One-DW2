@@ -5,15 +5,17 @@ extern DispEnv Crtc1DispEnv[2][2];
 
 void InitFeedBack(int fbp)
 {
-    int bank;
+    int bank = 1;
+    int page_offset = 0;
+    DispEnv (*row)[2] = Crtc1DispEnv;
     const ConfigRegs *display;
 
     FeedBackID = 0;
     display = (const ConfigRegs *)gpDBuffPtr;
-    for (bank = 0; bank < 2; bank++) {
-        long long page = (long long)fbp + bank * 140;
+    do {
+        unsigned int page = (unsigned int)fbp + page_offset;
         const ConfigRegs *source = display;
-        DispEnv *entry = Crtc1DispEnv[bank];
+        DispEnv *entry = *row;
         int field = 1;
         do {
             GsDispFb fb = entry->dispfb;
@@ -28,7 +30,9 @@ void InitFeedBack(int fbp)
             source++;
             entry++;
         } while (--field >= 0);
-    }
+        page_offset += 140;
+        row++;
+    } while (--bank >= 0);
     {
         Config *slot = gpDBuffPtr;
         Config *end = slot + 2;

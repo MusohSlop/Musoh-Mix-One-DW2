@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-991111-01",
   "--assembler-version",
-  "2.10-ee-001003-1"
+  "2.10-ee-001003-1",
+  "--flag=-fno-rerun-cse-after-loop"
  ],
  "check": [
   "--relocate"
@@ -16,7 +17,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 16,
- "blocker": "Key-search loop still carries the prior FP value where the original reloads it; FP compare, NOP and back-edge scheduling remain.",
+ "score": 13,
+ "blocker": "The key search reloads the prior value but uses an extra register copy. The FP hazard NOP and index increment scheduling still differ.",
+ "key_search_reload": "Disable the second CSE pass for this unit to preserve the original prior-key reload. The relocated checker compares all 356 bytes. Mismatch score 16 to 13.",
  "note": "wave091/D: native / on existing 991111-01 + 2.10 assembler improves62\u219219. divnop/shortloop+swap124; native991111+swap24; no-gcse132; indexed-key loop114. Eight iterations; parked. Wave 113: using the exact run_frame_motion and SetRootMotion branch/index structure restores the address operand association (19 to 16). Valid whole MISMATCH 356/356 B with no owned data. Sibling divnop and swap profiles were worse; retained pinned original settings."
 }
