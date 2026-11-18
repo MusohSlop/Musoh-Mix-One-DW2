@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-18T04:25:56+00:00",
+ "generated_utc": "2026-11-18T04:41:50+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -4519,9 +4519,8 @@
    "size": 112,
    "tu": "024_ddinit.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/024_ddinit/FreeSelectCharaModels.c",
-   "score": 12
+   "state": "exact",
+   "unit": "main:src/game_c/024_ddinit/FreeSelectCharaModels.c"
   },
   {
    "address": "0x22f1a0",

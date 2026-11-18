@@ -259,3 +259,9 @@ python3 tools/ee-gcc-src/verify/cc1cmp.py REF_CC1 CAND_CC1 OUT [--ref-native] [-
 python3 tools/ee-gcc-src/verify/ascmp.py REF_AS CAND_AS OUT [-G N] S...                    # object equality
 python3 tools/ee-gcc-src/verify/proftest.py OUT [--cv X] [--av Y] [--only-exact] SIDECAR...  # compile.py + diff.py scores
 ```
+
+## Call-loop recount after register allocation
+
+The opt-in `2.9-ee-990721-shortloop-recount` profile applies `05-shortloop-recount.patch` after the established short-loop patch. The early pass counts the argument move in `FreeSelectCharaModels` before reload folds it into the pointer load. Recounting call loops after reload and before final scheduling places one padding instruction at the loop continuation. The unchanged 991111a assembler emits the original 112 bytes.
+
+The exact `release_chara_data` loop retains its argument move, so it keeps its original padding. All 19 exact C controls pinned to the earlier short-loop profile also match with the recount. Only `FreeSelectCharaModels` selects the new profile in the checkpoint. Both packaged frontends reproduced from the tracked build recipe with the build ID excluded. The archive and executable hashes are recorded in `tools/ee-gcc-variants/PROVENANCE-990721-rebuilt.json`.

@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-11-18T04:25:56+00:00",
-  "verification": "Checkpoint 151 freshly compared 2 changed wave units against the original. It rebuilt 1 units and reused 1 cached objects. Unchanged units retain full checkpoint 148 (92f975b8).",
+  "generated_utc": "2026-11-18T04:41:50+00:00",
+  "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "."
   ],
@@ -15,8 +15,8 @@
     "wave": {
       "units": 1548,
       "units_failed": 0,
-      "claimed_functions": 1714,
-      "counted_functions": 1566
+      "claimed_functions": 1715,
+      "counted_functions": 1567
     },
     "sdk": {
       "units": 114,
@@ -29,54 +29,54 @@
   "overall": {
     "functions": 3704,
     "bytes": 1183728,
-    "exact_functions": 2802,
-    "exact_bytes": 627176,
+    "exact_functions": 2803,
+    "exact_bytes": 627288,
     "exact_macro_functions": 363,
     "exact_macro_bytes": 164188,
     "exact_asm_functions": 205,
     "exact_asm_bytes": 10928,
-    "nonmatching_functions": 334,
-    "nonmatching_bytes": 381436,
+    "nonmatching_functions": 333,
+    "nonmatching_bytes": 381324,
     "todo_functions": 0,
     "todo_bytes": 0,
-    "exact_percent_bytes": 52.983,
-    "exact_or_macro_percent_bytes": 66.854,
-    "byte_matched_percent_bytes": 67.777
+    "exact_percent_bytes": 52.993,
+    "exact_or_macro_percent_bytes": 66.863,
+    "byte_matched_percent_bytes": 67.786
   },
   "game": {
     "functions": 2584,
     "bytes": 1001504,
-    "exact_functions": 1973,
-    "exact_bytes": 490004,
+    "exact_functions": 1974,
+    "exact_bytes": 490116,
     "exact_macro_functions": 295,
     "exact_macro_bytes": 147304,
     "exact_asm_functions": 4,
     "exact_asm_bytes": 428,
-    "nonmatching_functions": 312,
-    "nonmatching_bytes": 363768,
+    "nonmatching_functions": 311,
+    "nonmatching_bytes": 363656,
     "todo_functions": 0,
     "todo_bytes": 0,
-    "exact_percent_bytes": 48.927,
-    "exact_or_macro_percent_bytes": 63.635,
-    "byte_matched_percent_bytes": 63.678
+    "exact_percent_bytes": 48.938,
+    "exact_or_macro_percent_bytes": 63.646,
+    "byte_matched_percent_bytes": 63.689
   },
   "groups": {
     "game_c": {
       "functions": 1854,
       "bytes": 813248,
-      "exact_functions": 1297,
-      "exact_bytes": 370628,
+      "exact_functions": 1298,
+      "exact_bytes": 370740,
       "exact_macro_functions": 290,
       "exact_macro_bytes": 144624,
       "exact_asm_functions": 0,
       "exact_asm_bytes": 0,
-      "nonmatching_functions": 267,
-      "nonmatching_bytes": 297996,
+      "nonmatching_functions": 266,
+      "nonmatching_bytes": 297884,
       "todo_functions": 0,
       "todo_bytes": 0,
-      "exact_percent_bytes": 45.574,
-      "exact_or_macro_percent_bytes": 63.357,
-      "byte_matched_percent_bytes": 63.357
+      "exact_percent_bytes": 45.588,
+      "exact_or_macro_percent_bytes": 63.371,
+      "byte_matched_percent_bytes": 63.371
     },
     "game_cpp": {
       "functions": 730,
@@ -118,32 +118,23 @@
   "unexpected_matches": [],
   "excluded": [],
   "reconstructed_toolchain": {
-    "functions": 81,
-    "bytes": 62592,
+    "functions": 82,
+    "bytes": 62704,
     "by_profile": {
       "2.9-ee-990721-divnop": 41,
       "2.9-ee-991111-01-swap": 31,
-      "2.9-ee-990721-shortloop": 16
+      "2.9-ee-990721-shortloop": 16,
+      "2.9-ee-990721-shortloop-recount": 1
     }
   },
   "warnings": [],
-  "seconds": 370.1,
-  "verification_mode": "incremental",
+  "seconds": 369.5,
+  "verification_mode": "full",
   "last_full_verification": {
-    "checkpoint": 148,
-    "commit": "92f975b8fc42475922f633770cd8c981110641d2",
-    "generated_utc": "2026-11-18T04:17:09+00:00",
+    "checkpoint": 152,
+    "commit": "318d0bf95f6ec281d2edc0498552db366d992260",
+    "generated_utc": "2026-11-18T04:41:50+00:00",
     "units": 2658,
-    "seconds": 370.1
-  },
-  "seconds_scope": "last_full_verification",
-  "incremental_verification": {
-    "baseline": "92f975b8fc42475922f633770cd8c981110641d2",
-    "head": "0205350fa1eedecc9184f258d26309aefec9a0ea",
-    "checked_units": 2,
-    "rebuilt_units": 1,
-    "cached_units": 1,
-    "report": "status/checkpoint151_incremental.json",
-    "result": "PASS"
+    "seconds": 369.5
   }
 }
