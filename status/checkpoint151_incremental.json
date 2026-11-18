@@ -1,0 +1,52 @@
+{
+  "baseline": "92f975b8fc42475922f633770cd8c981110641d2",
+  "head": "0205350fa1eedecc9184f258d26309aefec9a0ea",
+  "checked_units": [
+    "main:src/game_c/005_texture/LoadPixelToAdr.c",
+    "main:src/game_cpp/146_EulerClothObj/__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs.cpp"
+  ],
+  "functions": [
+    {
+      "unit": "main:src/game_c/005_texture/LoadPixelToAdr.c",
+      "address": "0x20b878",
+      "symbol": "LoadPixelToAdr",
+      "status": "MISMATCH @0x10",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/146_EulerClothObj/__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs.cpp",
+      "address": "0x2e9730",
+      "symbol": "__14CEulerClothObjRC10CClothDataPC13CBaseModelObjRC15SEulerClothDefs",
+      "status": "MISMATCH @0x1ec",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    }
+  ],
+  "exact_regressions": [],
+  "invalids": [],
+  "unexpected_matches": [],
+  "scope": "changed committed main wave units only; unchanged units were not rebuilt",
+  "baseline_requirement": "caller asserts baseline passed full verification",
+  "result": "PASS",
+  "local_cache": {
+    "hits": 1,
+    "misses": 1,
+    "bypassed": 0,
+    "jobs": 2
+  }
+}
