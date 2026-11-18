@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-18T04:52:37+00:00",
+ "generated_utc": "2026-11-18T04:56:48+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -191,7 +191,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/SetGraphicMode.c",
-   "score": 209
+   "score": 192
   },
   {
    "address": "0x201470",
@@ -239,7 +239,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/InitFeedBack.c",
-   "score": 87
+   "score": 75
   },
   {
    "address": "0x201980",
@@ -1139,7 +1139,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadClut0.c",
-   "score": 264
+   "score": 248
   },
   {
    "address": "0x20b878",
@@ -1663,7 +1663,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/009_gsfunc/CheckInvolve.c",
-   "score": 172
+   "score": 145
   },
   {
    "address": "0x210e20",
@@ -1683,7 +1683,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/009_gsfunc/calc_unit_matrix.c",
-   "score": 466
+   "score": 455
   },
   {
    "address": "0x212048",
@@ -4722,7 +4722,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/025_dispunit/CheckDispUnit.c",
-   "score": 60
+   "score": 26
   },
   {
    "address": "0x2313a0",
@@ -7400,7 +7400,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CollisionDetectLine.c",
-   "score": 244
+   "score": 241
   },
   {
    "address": "0x24ea68",
@@ -17636,7 +17636,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/095_plane/AddPlanePacket.cpp",
-   "score": 81
+   "score": 78
   },
   {
    "address": "0x2cb588",
@@ -22001,7 +22001,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp",
-   "score": 64
+   "score": 60
   },
   {
    "address": "0x2f4e08",
