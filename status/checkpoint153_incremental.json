@@ -1,0 +1,52 @@
+{
+  "baseline": "318d0bf95f6ec281d2edc0498552db366d992260",
+  "head": "0a151f9fca9d829ca6db6b2c9274bf69224cce10",
+  "checked_units": [
+    "main:src/game_c/005_texture/LoadTim2Clt.c",
+    "main:src/game_c/036_collisionf/CheckInCobj.c"
+  ],
+  "functions": [
+    {
+      "unit": "main:src/game_c/005_texture/LoadTim2Clt.c",
+      "address": "0x20bf60",
+      "symbol": "LoadTim2Clt",
+      "status": "MISMATCH @0xdc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/036_collisionf/CheckInCobj.c",
+      "address": "0x2509f8",
+      "symbol": "CheckInCobj",
+      "status": "MISMATCH @0x5c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    }
+  ],
+  "exact_regressions": [],
+  "invalids": [],
+  "unexpected_matches": [],
+  "scope": "changed committed main wave units only; unchanged units were not rebuilt",
+  "baseline_requirement": "caller asserts baseline passed full verification",
+  "result": "PASS",
+  "local_cache": {
+    "hits": 0,
+    "misses": 2,
+    "bypassed": 0,
+    "jobs": 2
+  }
+}
