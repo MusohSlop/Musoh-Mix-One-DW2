@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-11-18T05:00:14+00:00",
-  "verification": "Checkpoint 156 freshly compared 12 changed wave units against the original. It rebuilt 7 units and reused 5 cached objects. Unchanged units retain full checkpoint 152 (318d0bf9).",
+  "generated_utc": "2026-11-18T05:06:41+00:00",
+  "verification": "Checkpoint 157 freshly compared 15 changed wave units against the original. It rebuilt 9 units and reused 6 cached objects. Unchanged units retain full checkpoint 152 (318d0bf9).",
   "trees": [
     "."
   ],
@@ -139,11 +139,11 @@
   },
   "incremental_verification": {
     "baseline": "318d0bf95f6ec281d2edc0498552db366d992260",
-    "head": "95d82b95b8409f3d2c7bc60c375eee5b609c38e7",
-    "checked_units": 12,
-    "rebuilt_units": 7,
-    "cached_units": 5,
-    "report": "status/checkpoint156_incremental.json",
+    "head": "985f887572114573bfbeaf894f6dc84bb49ca2cf",
+    "checked_units": 15,
+    "rebuilt_units": 9,
+    "cached_units": 6,
+    "report": "status/checkpoint157_incremental.json",
     "result": "PASS"
   }
 }

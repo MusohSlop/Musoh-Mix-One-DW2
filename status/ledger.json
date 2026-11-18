@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-18T05:00:14+00:00",
+ "generated_utc": "2026-11-18T05:06:41+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -239,7 +239,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/InitFeedBack.c",
-   "score": 75
+   "score": 71
   },
   {
    "address": "0x201980",
@@ -6457,7 +6457,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/030_gobcon/OpenGobjectFile.c",
-   "score": 334
+   "score": 297
   },
   {
    "address": "0x247788",
@@ -7533,7 +7533,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CheckInFobj.c",
-   "score": 29
+   "score": 28
   },
   {
    "address": "0x250ed0",
@@ -11701,7 +11701,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/050_memcard/CalcMcSize.c",
-   "score": 93
+   "score": 91
   },
   {
    "address": "0x28a740",
