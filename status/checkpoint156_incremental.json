@@ -1,0 +1,212 @@
+{
+  "baseline": "318d0bf95f6ec281d2edc0498552db366d992260",
+  "head": "95d82b95b8409f3d2c7bc60c375eee5b609c38e7",
+  "checked_units": [
+    "main:src/game_c/003_system/InitFeedBack.c",
+    "main:src/game_c/003_system/SetGraphicMode.c",
+    "main:src/game_c/005_texture/LoadClut0.c",
+    "main:src/game_c/005_texture/LoadTim2Clt.c",
+    "main:src/game_c/009_gsfunc/CheckInvolve.c",
+    "main:src/game_c/009_gsfunc/calc_unit_matrix.c",
+    "main:src/game_c/010_motion/GetRootTrans.c",
+    "main:src/game_c/025_dispunit/CheckDispUnit.c",
+    "main:src/game_c/036_collisionf/CheckInCobj.c",
+    "main:src/game_c/036_collisionf/CollisionDetectLine.c",
+    "main:src/game_cpp/095_plane/AddPlanePacket.cpp",
+    "main:src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp"
+  ],
+  "functions": [
+    {
+      "unit": "main:src/game_c/003_system/InitFeedBack.c",
+      "address": "0x201868",
+      "symbol": "InitFeedBack",
+      "status": "MISMATCH @0xc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/003_system/SetGraphicMode.c",
+      "address": "0x2011e0",
+      "symbol": "SetGraphicMode",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/LoadClut0.c",
+      "address": "0x20b618",
+      "symbol": "LoadClut0",
+      "status": "MISMATCH @0x8",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/005_texture/LoadTim2Clt.c",
+      "address": "0x20bf60",
+      "symbol": "LoadTim2Clt",
+      "status": "MISMATCH @0xdc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/009_gsfunc/CheckInvolve.c",
+      "address": "0x210660",
+      "symbol": "CheckInvolve",
+      "status": "MISMATCH @0x0",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/009_gsfunc/calc_unit_matrix.c",
+      "address": "0x211338",
+      "symbol": "calc_unit_matrix",
+      "status": "MISMATCH @0x4",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/010_motion/GetRootTrans.c",
+      "address": "0x212d90",
+      "symbol": "GetRootTrans",
+      "status": "MISMATCH @0x74",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/025_dispunit/CheckDispUnit.c",
+      "address": "0x231058",
+      "symbol": "CheckDispUnit",
+      "status": "MATCH",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "exact",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/036_collisionf/CheckInCobj.c",
+      "address": "0x2509f8",
+      "symbol": "CheckInCobj",
+      "status": "MISMATCH @0x5c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_c/036_collisionf/CollisionDetectLine.c",
+      "address": "0x24e298",
+      "symbol": "CollisionDetectLine",
+      "status": "MISMATCH @0x9c",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact-macro"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/095_plane/AddPlanePacket.cpp",
+      "address": "0x2cb2d0",
+      "symbol": "AddPlanePacket__9CEffect3DPUiP15CTextureManager",
+      "status": "MISMATCH @0xc",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    },
+    {
+      "unit": "main:src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.cpp",
+      "address": "0x2f4b80",
+      "symbol": "InitEnvelope__14CLightModelObj",
+      "status": "MISMATCH @0x38",
+      "previous_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "current_claim": {
+        "state": "nonmatching",
+        "tier": "exact"
+      },
+      "baseline_confirmed_state": null
+    }
+  ],
+  "exact_regressions": [],
+  "invalids": [],
+  "unexpected_matches": [],
+  "scope": "changed committed main wave units only; unchanged units were not rebuilt",
+  "baseline_requirement": "caller asserts baseline passed full verification",
+  "result": "PASS",
+  "local_cache": {
+    "hits": 5,
+    "misses": 1,
+    "bypassed": 6,
+    "jobs": 3
+  }
+}
