@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721-divnop",
+  "2.9-ee-991111-01",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,7 +16,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 334,
+ "score": 297,
+ "frontend_check": "The preserved 991111-01 frontend reduces the instruction mismatch score from 334 to 297. Relocated MISMATCH 1748/1784 bytes with 36 resolved relocations and the owned .lit4 data matched.",
  "wave117": "The address-qualified exact local SetBoundingBox at 0x2478a8 has void return, two input vectors and four cell/subcell byte outputs. The matching declaration recovers caller allocation (347 to 334). The named 16-byte file image header and eight-entry sector table preserve that score. Six builds, direct MISMATCH 1748/1784 B with 36 relocations and matching 4-byte literal.",
  "note": "m2c draft cleaned (record 0x60 layout, Gobject/Pobject/Sobject bodies, frag counters). Size -96: original keeps pno/flags copies in s4/s3, spills b16/b17 as bytes (sp+128/129, so probably a 2-byte local array/struct), and addresses each record vector through a fresh rec+K pointer; an inline vector helper or per-branch rec++ made loop.c reduce givs (1158/1519). wave6/big7b: 2.9-ee-990721-divnop with native /. Wave091 C: six attempts. Correct NewGobject/NewPobject to unsigned-short ID only and NewSobject to no arguments, grounded by exact legacy slot_B_alloc_more/slot_B_alloc. Explicit fresh vector pointers match record access family. Streaming reader helper, paired subcell snapshot and early-continue forms regress. Retain419. A fresh packed-flag phase: 16-bit local flag union improves419->347; word-sized fields419 rejected, explicit one-bit equality neutral347. Correct SetfragmentData(unsigned int,unsigned char) from exact B body, neutral. Six checks including reused authoritative baseline/final whole check; owned .lit4 MATCH. No exact gain.",
  "blocker": "1748/1784 B: normalized flag extraction, byte spill layout, saved header temporaries and vector scheduling remain."

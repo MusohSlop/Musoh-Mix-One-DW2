@@ -19,17 +19,20 @@ int CheckInFobj(const CVec4 position)
     int ix, iz;
     int result = 0;
 
-    if (position[0] >= 0.0f && (z = position[2]) >= 0.0f) {
-        if (position[0] <= (float)STAGE_MAX_COORDINATE && z <= (float)STAGE_MAX_COORDINATE) {
-            ix = fptosi(position[0]);
-            iz = fptosi(z);
-            grid = (const StageBaseGrid *)Stg_basep;
-            address = (const unsigned char *)grid;
-            address += (ix / STAGE_SAMPLE_SPACING) * (int)sizeof(StageCell);
-            address += (iz / STAGE_SAMPLE_SPACING) * (int)sizeof(StageBaseRow);
-            cell = (const StageCell *)address;
-            result = !(cell->flags & STAGE_WALK_ATTRIBUTE_MASK);
-        }
+    if (!(position[0] >= 0.0f))
+        return 0;
+    z = position[2];
+    if (!(z >= 0.0f))
+        return 0;
+    if (position[0] <= (float)STAGE_MAX_COORDINATE && z <= (float)STAGE_MAX_COORDINATE) {
+        ix = fptosi(position[0]);
+        iz = fptosi(z);
+        grid = (const StageBaseGrid *)Stg_basep;
+        address = (const unsigned char *)grid;
+        address += (ix / STAGE_SAMPLE_SPACING) * (int)sizeof(StageCell);
+        address += (iz / STAGE_SAMPLE_SPACING) * (int)sizeof(StageBaseRow);
+        cell = (const StageCell *)address;
+        result = !(cell->flags & STAGE_WALK_ATTRIBUTE_MASK);
     }
     return result;
 }

@@ -40,6 +40,6 @@ void InitFeedBack(int fbp)
             slot->mode = 3;
             slot->flag7 = 0;
             slot++;
-        } while (slot < end);
+        } while ((int)slot < (int)end);
     }
 }
