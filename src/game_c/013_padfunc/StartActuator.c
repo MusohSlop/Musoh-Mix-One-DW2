@@ -23,10 +23,10 @@ void StartActuator(unsigned int port, unsigned int index, unsigned char level)
             aui8OneShot.level = level;
             pad->direct[index] = aui8OneShot.level;
             act = &pad->act[index];
-            act->active = 1;
-            act->start = g_ui32PadVTimer;
-            act->duration = ONE_SHOT_DURATION;
             act->data = (unsigned char *)&aui8OneShot;
+            act->duration = ONE_SHOT_DURATION;
+            act->start = g_ui32PadVTimer;
+            act->active = 1;
             scePadSetActDirect(port, PAD_PRIMARY_SLOT, pad->direct);
         }
     }

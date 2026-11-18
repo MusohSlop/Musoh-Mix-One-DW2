@@ -15,9 +15,9 @@
   "0x215110"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 27,
- "blocker": "Remaining differences are temporary register allocation and the relative order of actuator record stores.",
+ "state": "exact",
+ "score": 0,
+ "exact_check": "Set the script, duration and start time before setting the active flag. The pinned profile matches all 148 code bytes and both owned .sdata bytes with all six relocations resolved.",
  "note": "wave5/g7b: aui8OneShot[0]=level must stay last (j delay slot) with &aui8OneShot in t0; ours schedules the sb early (symbolic address, no alias); act->data[0] form folds the same | wave091/D: moving OneShot store last scores52; target store order59; direct indexed act stores137. Retained41. Final w091-D trials: baseline reconfirmed41; private inline initialization helper with last OneShot store46; no-alias41; no-expensive41. Eight compile/diff iterations total, original source/profile retained.",
  "native_one_shot": "Exact InitOneActuator establishes the two hardware ports and the direct-output level array. Exact DriveActuator reads the next script byte as its terminator when the timed step expires. The original owns a two-byte one-shot script at 0x3bb788 with the level byte followed by zero. Using the same level for the script and direct output restores the tail-call delay store. Pinned MISMATCH score 27 from 41, 148/148 bytes, six resolved relocations. Both owned .sdata bytes MATCH.",
  "attempts_2026_11_17": [
