@@ -1,0 +1,138 @@
+# Linking the recovered DW2 code
+
+The link stage targets the current Japanese executable, `SLPM_620.05`. It uses
+the existing source files, unit profiles, checker, and accepted-function ledger.
+It does not change matching sources, compiler defaults, or progress accounting.
+The user's request to begin linking supersedes the older objects-only scope.
+
+## Run locally on Windows
+
+The existing Debian build guest supplies the pinned Linux tools. Start it if
+needed, then run from the `decomp` directory in PowerShell:
+
+```powershell
+& ..\local-runtime\Start-Dw2BuildGuest.ps1
+.\docs\local\run_link_build.ps1 -BuildArguments @('--out','build/link','--jobs','3')
+```
+
+The wrapper captures the **current working-tree contents**, including local
+edits, into a fresh guest checkout. It does not replace either existing checkout.
+Only ignored reference/toolchain directories are shared with the guest's
+existing installation. Compilation and linking outputs are isolated per run.
+The source archive, snapshot hashes, logs, run information, and retrieved outputs
+are kept under `artifacts/link-runs/<run-id>/` on this PC.
+
+To exercise a smaller selection first:
+
+```powershell
+.\docs\local\run_link_build.ps1 -BuildArguments @('--out','build/link','--limit','15')
+```
+
+To prepare an isolated snapshot without building:
+
+```powershell
+.\docs\local\run_link_build.ps1 -PrepareOnly
+```
+
+## Run within a restored Linux checkout
+
+```bash
+python3 tools/link_build.py --out build/link-run-001 --jobs 3
+```
+
+Output directories must be new or empty. A later run never deletes or overwrites
+an earlier result. `--address 0x201d70` selects one accepted function; repeat it
+for several. `--group game_c` selects a source category. `--plan` resolves the
+selection without compiling. The default selects all accepted ledger entries,
+including plain C/C++, reviewed macros, and original assembly, with separate
+coverage totals for each tier.
+
+If a selected source fails compilation or fresh verification, the default build
+fails. The explicit `--allow-partial` option permits a partial integration while
+retaining original bytes for those failed units. Such a run reports `partial`
+and exits nonzero; it is not presented as a complete selected-source build.
+
+## What is linked
+
+1. Rebuild the source unit that owns each selected function, using its existing
+   profile through `verify_all.build`. Existing cached object claims are not
+   accepted as proof.
+2. Run the existing `check.compare` implementation with the original function
+   address and the unit's grounded bindings. Both code and referenced owned
+   data must pass its exact comparison.
+3. Construct a relocatable function object from the freshly compiled instruction
+   bytes. Its checked MIPS relocations become explicit-addend RELA records.
+   Only relocation fields are cleared; all opcode and other instruction bits
+   come from the compiler object. Reference instruction bytes are never used to
+   construct these inputs.
+4. Use global synthetic address symbols to avoid collisions between independently
+   compiled file-local symbols. Included functions define their own symbols;
+   remaining dependencies use original addresses already resolved by the checker.
+   GP-relative addends retain the checker's validated original input-GP adjustment.
+   The normalized objects have zero input GP, and the linker script sets `_gp`
+   explicitly to the reference value.
+5. Run the pinned **GNU ld** on those objects at their original virtual addresses.
+   The linker performs the relocations. Check the resulting symbol addresses,
+   symbol sizes and every function byte against the reference again.
+6. Insert only those verified GNU-linked function ranges into the original ELF
+   layout. Retain other code, original data, headers, and debug information.
+   Compare the resulting executable in full against the original.
+
+Normalization handles relocation-table pairing across function boundaries and
+legacy local-GP biases without changing the shared checker. A validated legacy
+LITERAL relocation is represented as equivalent GPREL16 with the already
+adjusted explicit addend. Unsupported or conflicting relocations fail closed.
+
+## Outputs and accounting
+
+The full local integration was verified on 2026-11-18: all 2,205 selected source
+units rebuilt successfully, and GNU ld linked 3,372 functions totaling 803,244
+bytes (67.857143% of inventoried function bytes). This includes 2,804 plain
+C/C++ functions, 363 functions using reviewed macros, and 205 original-assembly
+functions. All 18 tests passed on Linux, including four real GNU linker tests.
+The integrated executable matched the reference SHA-256 exactly.
+
+The remaining 332 inventoried functions and the original data/metadata remain
+reference-backed. The source snapshot, detailed report, link map, and executable
+are saved locally under `artifacts/link-runs/`; `reports/linking-latest.json`
+points to the verified full run. The snapshot archive records the exact source
+contents used without overwriting concurrent working-tree edits.
+
+| File in the run output directory | Meaning |
+| --- | --- |
+| `SLPM_620.05` | Original-layout executable containing the verified GNU-linked code ranges |
+| `linked_functions.elf` | Real GNU ld output for the recovered function subset; **not a standalone bootable game image** |
+| `functions.ld`, `linked.map` | Exact function placements, dependencies, and GNU link map |
+| `fragments/*.o` | Relocatable inputs derived from freshly compiled function bytes |
+| `obj/` | Original freshly compiled source-unit objects |
+| `objects.json` | Source hashes, compilation outcomes, fresh checker evidence, and fragment hashes |
+| `layout.json` | Every executable-file range labeled `gnu_linked_source` or `retained_reference` |
+| `report.json` | Result state, hashes, source coverage, tier totals, failures, and retained-byte counts |
+| `plan.json` | Exact ledger entries and source units selected for this run |
+| `linker.log`, `linker_version.txt` | Link diagnostics and version evidence |
+
+`verified` means every selected unit passed fresh checking, GNU ld linked the
+selected functions, their linked bytes matched, and the integrated image matched.
+An identical integrated image does **not** establish a fully decompiled game:
+nonmatching functions and data still come from the reference. Source-owned data
+is verified by the existing checker but remains reference-backed in this first
+link stage. Replacing those retained data ranges is separate future work.
+
+The reference SHA-256 must be:
+`e78b7c84f80a598af2366556139f2e0460dba63b6aed224aa785e91ec46a025e`.
+Original inputs are never modified. This link build does not repack a disc,
+launch an emulator, update `status/ledger.json`, or promote nonmatching code.
+
+## Tests
+
+The new regression tests are independent of the old fixture scripts that run
+work at import time:
+
+```powershell
+python -m unittest discover -s tests -p test_link_build.py -v
+```
+
+They cover ELF symbol metadata, relocation field/addend preservation, legacy
+GP/LITERAL normalization, exact placement and comparison, overlap rejection,
+and retention of untouched image bytes. Real GNU ld builds provide the separate
+integration check that normalized relocations resolve to the expected bytes.

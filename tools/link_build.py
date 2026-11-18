@@ -1,0 +1,434 @@
+#!/usr/bin/env python3
+"""Link freshly verified recovered functions at their original addresses.
+
+GNU ld resolves normalized MIPS relocations in compiler-produced function
+fragments. Remaining executable bytes are explicitly retained from the reference.
+This first integration stage does not regenerate data, debug tables or headers.
+Existing sources, matching flags, checker and status ledger are never changed.
+"""
+from __future__ import annotations
+import argparse
+import concurrent.futures
+import csv
+import hashlib
+import json
+import struct
+import subprocess
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+import check
+from mips_reloc import NAMES, all_symbols, reference_value
+import verify_all
+
+ROOT = Path(__file__).resolve().parents[1]
+ORIGINAL_SHA256 = 'e78b7c84f80a598af2366556139f2e0460dba63b6aed224aa785e91ec46a025e'
+RELOCATION_TYPES = {name: kind for kind, name in NAMES.items() if kind}
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def address_name(address):
+    return 'dw2_addr_%08x' % address
+
+
+def number(value):
+    return int(value, 0) if isinstance(value, str) else int(value)
+
+
+def make_fragment(code, relocations, address, flags):
+    """Create ET_REL from compiled bytes and checked symbol/addend identities.
+
+    Only relocation fields are cleared for RELA. In particular, this function
+    never reads the reference instruction bytes or the checker's patched bytes.
+    Symbols use a global address namespace so independently recovered statics
+    cannot collide and cross-function calls can resolve to other linked inputs.
+    """
+    if not code or len(code) % 4 or address % 4 or not 0 <= address <= 0xffffffff:
+        raise ValueError('fragment requires nonempty word-aligned code/address')
+    payload = bytearray(code)
+    symbols = [('', 0, 0, 0, 0), ('', 0, 0, 3, 1),
+               (address_name(address), 0, len(code), 0x12, 1)]
+    symbol_indices = {address: 2}
+    relocation_data = bytearray()
+    occupied = set()
+    for record in relocations:
+        offset = number(record['offset'])
+        kind = RELOCATION_TYPES.get(record['type'])
+        if kind is None:
+            raise ValueError('unsupported relocation type: ' + record['type'])
+        if offset < 0 or offset % 4 or offset + 4 > len(payload) or offset in occupied:
+            raise ValueError('overlapping or out-of-bounds/unaligned relocation')
+        occupied.add(offset)
+        value = number(record['symbol_address'])
+        addend = number(record['addend'])
+        if not 0 <= value <= 0xffffffff or not -(1 << 31) <= addend < (1 << 31):
+            raise ValueError('relocation symbol/addend out of range')
+        if value not in symbol_indices:
+            symbol_indices[value] = len(symbols)
+            symbols.append((address_name(value), 0, 0, 0x10, 0))
+        mask = 0xffffffff if kind == 2 else 0x03ffffff if kind == 4 else 0xffff
+        word = struct.unpack_from('<I', payload, offset)[0]
+        struct.pack_into('<I', payload, offset, word & ~mask)
+        # The authoritative checker already verified the original LITERAL
+        # instruction and literal bytes and included any input-GP adjustment.
+        normalized_kind = 7 if kind == 8 else kind
+        relocation_data += struct.pack('<IIi', offset, symbol_indices[value] << 8 | normalized_kind, addend)
+
+    strings = bytearray(b'\0')
+    symtab = bytearray()
+    for name, value, size, info, index in symbols:
+        name_offset = len(strings) if name else 0
+        if name:
+            strings += name.encode('ascii') + b'\0'
+        symtab += struct.pack('<IIIBBH', name_offset, value, size, info, 0, index)
+    section_names = ['', '.text', '.rela.text', '.reginfo', '.symtab', '.strtab', '.shstrtab']
+    shstrings = bytearray(b'\0')
+    name_offsets = [0]
+    for name in section_names[1:]:
+        name_offsets.append(len(shstrings))
+        shstrings += name.encode('ascii') + b'\0'
+    # type, flags, alignment, link, info, entry size, content
+    sections = [(0, 0, 0, 0, 0, 0, b''),
+                (1, 6, 4, 0, 0, 0, bytes(payload)),
+                (4, 0, 4, 4, 1, 12, bytes(relocation_data)),
+                (0x70000006, 2, 4, 0, 0, 24, bytes(24)),
+                (2, 0, 4, 5, 2, 16, bytes(symtab)),
+                (3, 0, 1, 0, 0, 0, bytes(strings)),
+                (3, 0, 1, 0, 0, 0, bytes(shstrings))]
+    output = bytearray(52)
+    headers = []
+    for index, (kind, section_flags, alignment, link, info, entry_size, content) in enumerate(sections):
+        if index == 0:
+            headers.append(bytes(40))
+            continue
+        output += bytes((-len(output)) % alignment)
+        offset = len(output)
+        output += content
+        headers.append(struct.pack('<10I', name_offsets[index], kind, section_flags, 0,
+                                   offset, len(content), link, info, alignment, entry_size))
+    output += bytes((-len(output)) % 4)
+    section_offset = len(output)
+    output += b''.join(headers)
+    struct.pack_into('<16sHHIIIIIHHHHHH', output, 0,
+                     b'\x7fELF\x01\x01\x01' + bytes(9), 1, 8, 1, 0, 0,
+                     section_offset, flags, 52, 0, 0, 40, len(sections), 6)
+    return bytes(output)
+
+
+def reference_file_offset(ref, address, size, executable=False):
+    if type(address) is not int or type(size) is not int or address < 0 or size <= 0:
+        raise ValueError('invalid address or size')
+    matches = []
+    for section in ref.sections:
+        if section[1] != 1 or not section[2] & 2 or (executable and not section[2] & 4):
+            continue
+        if section[3] <= address and address + size <= section[3] + section[5]:
+            offset = section[4] + address - section[3]
+            if offset + size > len(ref.data):
+                raise ValueError('reference section outside file')
+            matches.append(offset)
+    if len(matches) != 1:
+        raise ValueError('range does not map to one allocated file-backed section')
+    return matches[0]
+
+
+def validate_spans(ref, spans):
+    ordered = sorted(spans, key=lambda span: span['address'])
+    end = -1
+    for span in ordered:
+        address, size, data = span['address'], span['size'], span['data']
+        if len(data) != size:
+            raise ValueError('linked function size differs from declared size')
+        if address < end:
+            raise ValueError('overlapping linked function ranges')
+        offset = reference_file_offset(ref, address, size, executable=True)
+        if data != ref.data[offset:offset + size]:
+            raise ValueError('linked bytes differ at 0x%x (%s)' % (address, span.get('symbol', 'unknown')))
+        end = address + size
+    return ordered
+
+
+def rebuild_image(ref, spans):
+    output = bytearray(ref.data)
+    for span in validate_spans(ref, spans):
+        offset = reference_file_offset(ref, span['address'], span['size'], executable=True)
+        output[offset:offset + span['size']] = span['data']
+    return bytes(output)
+
+
+def link_script(fragments, gp, entry):
+    defined = {fragment['address'] for fragment in fragments}
+    references = {address for fragment in fragments for address in fragment.get('references', [])}
+    lines = ['/* Compiler-produced fragments; addresses grounded by tools/check.py. */',
+             'OUTPUT_ARCH(mips)', '_gp = 0x%x;' % gp, 'ENTRY(%s)' % address_name(entry)]
+    for fragment in fragments:
+        path = str(fragment['path']).replace('\\', '/')
+        if any(char in path for char in '\n\r"'):
+            raise ValueError('unsupported linker input path')
+        lines.append('INPUT("%s")' % path)
+    # Absolute bindings keep remaining dependencies at their original addresses.
+    # Names of included functions are defined by their actual input fragments.
+    for address in sorted(references - defined):
+        lines.append('%s = 0x%x;' % (address_name(address), address))
+    if entry not in defined and entry not in references:
+        lines.append('%s = 0x%x;' % (address_name(entry), entry))
+    lines.append('SECTIONS {')
+    for fragment in sorted(fragments, key=lambda item: item['address']):
+        address = fragment['address']
+        path = str(fragment['path']).replace('\\', '/')
+        if any(char in path for char in '\n\r"'):
+            raise ValueError('unsupported linker input path')
+        lines.append('  .text_%08x 0x%x : SUBALIGN(4) { KEEP("%s"(.text)) }' % (address, address, path))
+        lines.append('  ASSERT(SIZEOF(.text_%08x) == %d, "function size changed")' % (address, fragment['size']))
+    lines += ['  /DISCARD/ : { *(.reginfo) *(.MIPS.abiflags) *(.pdr) *(.comment) *(.gnu.attributes) }', '}']
+    return '\n'.join(lines) + '\n'
+
+
+def load_selection(args):
+    inventory = {int(row['address'], 0): row for row in csv.DictReader(open(ROOT / 'functions.csv', encoding='utf-8'))}
+    units, warnings = verify_all.load_legacy(ROOT / 'config/units.json', None)
+    wave, warn = verify_all.load_wave(ROOT, inventory)
+    units += wave
+    warnings += warn
+    sdk, warn = verify_all.load_sdk(ROOT / 'build/sdk_rebuild/results.json')
+    units += sdk
+    warnings += warn
+    for unit in units:
+        unit['id'] = unit['id'].replace('\\', '/')
+    by_id = {unit['id']: unit for unit in units}
+    if len(by_id) != len(units):
+        raise ValueError('duplicate build unit identities')
+    ledger = json.loads((ROOT / 'status/ledger.json').read_text(encoding='utf-8'))['functions']
+    selected = [row for row in ledger if row['state'] in verify_all.TIER_RANK]
+    if args.address:
+        requested = set(args.address)
+        selected = [row for row in selected if int(row['address'], 0) in requested]
+        if {int(row['address'], 0) for row in selected} != requested:
+            raise ValueError('requested address is absent or not exact in the ledger')
+    if args.group:
+        selected = [row for row in selected if row['group'] in args.group]
+    selected.sort(key=lambda row: int(row['address'], 0))
+    if args.limit is not None:
+        selected = selected[:args.limit]
+    if not selected:
+        raise ValueError('no exact functions selected')
+    exclusions = json.loads((ROOT / 'config/excluded_matches.json').read_text(encoding='utf-8'))
+    excluded = {number(address) for address in exclusions}
+    grouped = {}
+    for row in selected:
+        if row['unit'] not in by_id:
+            raise ValueError('selected source unit unavailable: ' + row['unit'])
+        unit = by_id[row['unit']]
+        validate_selection_row(row, unit, excluded)
+        if int(row['address'], 0) not in unit['functions']:
+            raise ValueError('ledger ownership differs from current unit: ' + row['symbol'])
+        grouped.setdefault(row['unit'], (unit, []))[1].append(row)
+    return selected, grouped, warnings
+
+
+def validate_selection_row(row, unit, excluded):
+    """Do not reuse stale acceptance or source-tier labels from an old ledger."""
+    if number(row['address']) in excluded:
+        raise ValueError('selected function is currently excluded: ' + row['symbol'])
+    if unit['claim'] != 'exact':
+        raise ValueError('selected source is no longer claimed exact: ' + row['symbol'])
+    if unit['tier'] != row['state']:
+        raise ValueError('selected source tier differs from ledger: ' + row['symbol'])
+
+
+def unit_inputs(unit):
+    paths = [Path(unit['source'])]
+    if unit.get('bindings'):
+        paths.append(Path(unit['bindings']))
+    if unit.get('sidecar'):
+        paths.append(ROOT / unit['sidecar'])
+    return {str(path.relative_to(ROOT)): digest(path.read_bytes()) for path in paths}
+
+
+def compile_unit(unit, rows, out):
+    evidence = dict(id=unit['id'], functions=[], error=None)
+    try:
+        evidence['inputs'] = unit_inputs(unit)
+        obj_path, error = verify_all.build(unit, out)
+        if error:
+            raise ValueError(error)
+        evidence['object'] = obj_path.relative_to(out).as_posix()
+        evidence['object_sha256'] = digest(obj_path.read_bytes())
+        obj = check.Elf(obj_path)
+        bindings = json.loads(Path(unit['bindings']).read_text()) if unit.get('bindings') else None
+        for row in rows:
+            address = int(row['address'], 0)
+            code, report = check.compare(verify_all.ORIGINAL, obj_path, row['symbol'], None,
+                                         original_address=address, relocate=True, bindings=bindings)
+            if code != 0 or report['status'] != 'MATCH':
+                raise ValueError('fresh checker rejected %s: %s' % (row['symbol'], json.dumps(report)))
+            candidate = obj.symbol(row['symbol'])
+            if candidate['size'] != row['size']:
+                raise ValueError('ledger size differs from current compiler output')
+            fragment = make_fragment(candidate['data'], report.get('relocations', []), address, obj.flags)
+            path = out / 'fragments' / ('%08x.o' % address)
+            path.write_bytes(fragment)
+            evidence['functions'].append(dict(address=address, size=row['size'], symbol=row['symbol'],
+                tier=row['state'], source=Path(unit['source']).relative_to(ROOT).as_posix(),
+                path=path.relative_to(out).as_posix(), checker=report,
+                fragment_sha256=digest(fragment), compiled_bytes_sha256=digest(candidate['data']),
+                references=sorted({number(item['symbol_address']) for item in report.get('relocations', [])})))
+        if unit_inputs(unit) != evidence['inputs']:
+            raise ValueError('source inputs changed during compilation')
+    except Exception as exc:
+        evidence['error'] = str(exc)
+        evidence['functions'] = []
+    return evidence
+
+
+def shared_inputs():
+    paths = [ROOT / 'functions.csv', ROOT / 'config/units.json', ROOT / 'config/excluded_matches.json',
+             ROOT / 'status/ledger.json', ROOT / 'tools/ee-gcc/compile.py']
+    paths += sorted((ROOT / 'include').rglob('*.h'))
+    paths += [ROOT / 'tools' / name for name in ('cc.py', 'check.py', 'mips_reloc.py', 'data_verify.py', 'verify_all.py', 'link_build.py')]
+    return {path.relative_to(ROOT).as_posix(): digest(path.read_bytes()) for path in paths}
+
+
+def execute(args, cwd, log_path):
+    result = subprocess.run([str(arg) for arg in args], cwd=cwd, capture_output=True, text=True)
+    log_path.write_text(result.stdout + result.stderr, encoding='utf-8')
+    if result.returncode:
+        raise ValueError('command failed (%d); see %s' % (result.returncode, log_path))
+    return result.stdout
+
+
+def run(args, out, report):
+    start = time.monotonic()
+    ref = check.Elf(verify_all.ORIGINAL)
+    if digest(ref.data) != ORIGINAL_SHA256:
+        raise ValueError('reference SHA-256 is not the Japanese SLPM_620.05 target')
+    initial = shared_inputs()
+    selected, grouped, warnings = load_selection(args)
+    report.update(original_sha256=ORIGINAL_SHA256, selected_functions=len(selected), selected_units=len(grouped),
+                  source_inputs=initial, warnings=warnings, full_source_decompilation=False,
+                  method='fresh source -> checked ET_REL fragments -> GNU ld -> verified original-layout integration')
+    (out / 'plan.json').write_text(json.dumps({'functions': selected, 'units': list(grouped), 'warnings': warnings}, indent=2) + '\n')
+    if args.plan:
+        report['status'] = 'planned'
+        return
+    (out / 'fragments').mkdir()
+    results = []
+    with concurrent.futures.ThreadPoolExecutor(max(1, min(args.jobs, 3))) as pool:
+        futures = [pool.submit(compile_unit, unit, rows, out) for unit, rows in grouped.values()]
+        for index, future in enumerate(concurrent.futures.as_completed(futures), 1):
+            results.append(future.result())
+            if index % 100 == 0 or index == len(futures):
+                print('Freshly compiled and checked %d/%d units (%.1fs)' % (index, len(futures), time.monotonic() - start), flush=True)
+    results.sort(key=lambda item: item['id'])
+    (out / 'objects.json').write_text(json.dumps(results, indent=2) + '\n')
+    failures = [dict(unit=item['id'], error=item['error']) for item in results if item['error']]
+    report['failed_units'] = failures
+    if failures and not args.allow_partial:
+        raise ValueError('%d source units failed fresh verification; see objects.json' % len(failures))
+    fragments = sorted([fragment for item in results for fragment in item['functions']], key=lambda item: item['address'])
+    if not fragments:
+        raise ValueError('no source functions passed verification')
+    # Reject conflicting ownership before passing anything to the linker.
+    end = -1
+    for fragment in fragments:
+        if fragment['address'] < end:
+            raise ValueError('overlapping source function ownership')
+        end = fragment['address'] + fragment['size']
+    gp = reference_value(ref, all_symbols(ref), name='_gp')
+    (out / 'functions.ld').write_text(link_script(fragments, gp, ref.entry), encoding='utf-8')
+    wrapper = ROOT / 'tools/mips-binutils/run.py'
+    execute([sys.executable, wrapper, 'ld', '--version'], out, out / 'linker_version.txt')
+    # Inputs are in the script so the command line does not exceed Windows/SSH
+    # limits when thousands of function objects are linked.
+    command = [sys.executable, wrapper, 'ld', '-EL', '--no-undefined', '--fatal-warnings',
+               '-T', 'functions.ld', '-Map', 'linked.map', '-o', 'linked_functions.elf']
+    report['link_command'] = [str(item) for item in command]
+    execute(command, out, out / 'linker.log')
+    linked_path = out / 'linked_functions.elf'
+    linked = check.Elf(linked_path)
+    spans = []
+    for fragment in fragments:
+        symbol = linked.symbol(address_name(fragment['address']), fragment['address'])
+        if symbol['size'] != fragment['size']:
+            raise ValueError('GNU ld changed function symbol size')
+        spans.append(dict(address=fragment['address'], size=fragment['size'], data=symbol['data'], symbol=fragment['symbol']))
+    image = rebuild_image(ref, spans)
+    if shared_inputs() != initial or digest(verify_all.ORIGINAL.read_bytes()) != ORIGINAL_SHA256:
+        raise ValueError('shared inputs/reference changed during build')
+    for item in results:
+        if item['error']:
+            continue
+        unit = grouped[item['id']][0]
+        if unit_inputs(unit) != item['inputs']:
+            raise ValueError('source inputs changed after compilation: ' + item['id'])
+    if image != ref.data:
+        raise ValueError('reconstructed executable differs from reference')
+    target = out / 'SLPM_620.05'
+    target.write_bytes(image)
+    by_tier = {tier: {'functions': 0, 'bytes': 0} for tier in verify_all.TIER_RANK}
+    for fragment in fragments:
+        by_tier[fragment['tier']]['functions'] += 1
+        by_tier[fragment['tier']]['bytes'] += fragment['size']
+    linked_bytes = sum(fragment['size'] for fragment in fragments)
+    total_function_bytes = sum(int(row['size']) for row in csv.DictReader(open(ROOT / 'functions.csv', encoding='utf-8')))
+    layout = []
+    cursor = 0
+    for span in sorted(spans, key=lambda row: reference_file_offset(ref, row['address'], row['size'], True)):
+        offset = reference_file_offset(ref, span['address'], span['size'], True)
+        if offset > cursor:
+            layout.append(dict(offset=cursor, size=offset - cursor, origin='retained_reference'))
+        layout.append(dict(offset=offset, size=span['size'], address=hex(span['address']),
+                           symbol=span['symbol'], origin='gnu_linked_source'))
+        cursor = offset + span['size']
+    if cursor < len(image):
+        layout.append(dict(offset=cursor, size=len(image) - cursor, origin='retained_reference'))
+    (out / 'layout.json').write_text(json.dumps(layout, indent=2) + '\n')
+    report.update(status='partial' if failures else 'verified', executable_matches=True,
+        linked_functions=len(fragments), linked_function_bytes=linked_bytes,
+        linked_function_bytes_percent=round(100 * linked_bytes / total_function_bytes, 6), tiers=by_tier,
+        original_bytes=len(ref.data), retained_reference_bytes=len(ref.data) - linked_bytes,
+        retained_function_bytes=total_function_bytes - linked_bytes,
+        source_owned_data='checked by existing checker, retained from reference in this stage',
+        linked_elf_sha256=digest(linked_path.read_bytes()), rebuilt_sha256=digest(image),
+        output='SLPM_620.05', linkage_output='linked_functions.elf',
+        seconds=round(time.monotonic() - start, 2))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out', type=Path, required=True, help='New or empty local output directory')
+    parser.add_argument('--jobs', type=int, default=2)
+    parser.add_argument('--address', action='append', type=lambda value: int(value, 0))
+    parser.add_argument('--group', action='append', choices=['game_c', 'game_cpp', 'library'])
+    parser.add_argument('--limit', type=int)
+    parser.add_argument('--plan', action='store_true', help='Resolve source selection without compiling')
+    parser.add_argument('--allow-partial', action='store_true', help='Explicitly retain reference code for failed units; report partial and exit 1')
+    args = parser.parse_args(argv)
+    out = args.out.resolve()
+    if args.limit is not None and args.limit <= 0:
+        parser.error('--limit must be positive')
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        parser.error('--out must be new or empty; previous results are never overwritten')
+    if out == ROOT or out.is_relative_to(ROOT / 'inputs') or out.is_relative_to(ROOT / 'src'):
+        parser.error('output must not replace reference inputs or source files')
+    out.mkdir(parents=True, exist_ok=True)
+    report = dict(status='building', executable_matches=False, full_source_decompilation=False)
+    path = out / 'report.json'
+    path.write_text(json.dumps(report) + '\n')
+    try:
+        run(args, out, report)
+    except Exception as exc:
+        report.update(status='failed', executable_matches=False, error=str(exc))
+    path.write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    print(json.dumps({key: report[key] for key in ('status', 'linked_functions', 'linked_function_bytes',
+          'linked_function_bytes_percent', 'executable_matches', 'rebuilt_sha256', 'error') if key in report}, indent=2))
+    return 0 if report['status'] in ('planned', 'verified') else 1
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

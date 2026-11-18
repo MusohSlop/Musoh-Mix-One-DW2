@@ -19,3 +19,16 @@ The user explicitly authorized whatever is necessary to continue decompilation. 
 Start with [the PC handoff guide](docs/LOCAL_HANDOFF.md). Keep six independently useful translation-unit lanes and reuse their sparse worktrees. Check candidate addresses against the latest committed ledger before assignment and integration. Start with a concrete source hypothesis backed by the original or a verified sibling. Use the rest of the bounded search when the first results narrow the remaining difference.
 
 Use the local verifier to cache compiled objects and rerun byte comparison. Accept status only from the passing report for the current source commit. Keep reports and caches local. The handoff guide describes restoring historical Drive dependencies and supersedes the upload steps in older workflow notes.
+
+## User authorization: linking (2026-11-18)
+
+The user explicitly requested beginning to link the existing decompiled code.
+The earlier function-objects-only restriction does not apply to this linking
+work. `tools/link_build.py` and `docs/LINKING.md` describe the new GNU ld stage:
+freshly rebuild/check accepted source functions, link them at their original
+addresses, and verify an original-layout executable with retained reference
+ranges explicitly accounted for. This is not a claim of complete source recovery.
+Preserve existing source edits and the unchanged checker/profiles. Build from
+isolated snapshots when other matching work is active; keep outputs, source
+archives, hashes, and local commits on this PC. The user also instructed not to
+stop work merely for checkpoints or milestone updates.

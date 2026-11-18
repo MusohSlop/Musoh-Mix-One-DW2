@@ -6,6 +6,10 @@ Follow [docs/PROCESS.md](docs/PROCESS.md) and [docs/WAVE_AGENT.md](docs/WAVE_AGE
 
 [Run DW2 matching on your PC](docs/LOCAL_HANDOFF.md) for the checkpoint 147 handoff and local verification workflow.
 
+[Link the recovered code](docs/LINKING.md) with the new GNU ld integration stage.
+It rebuilds accepted source functions, links them at their original addresses,
+and verifies an executable that explicitly retains the remaining reference bytes.
+
 ## Restore an earlier compact checkpoint
 
 The [decomp folder](https://drive.google.com/drive/folders/1Afvl8346InFtaWv7yTGqfZg0WLlbfUSs) contains reference, toolchain and checkpoints folders. Download the newest verified `dw2-japan-compact-NNN.zip` and its summary/checksum. Compact archives contain source history and worker branches, not compiler executables or game inputs.
@@ -27,4 +31,4 @@ Legacy sources and bindings are self-contained under `src/legacy`; use the confi
 
 Each new source has a `.unit.json` sidecar containing its compiler, assembler, language, small-data setting and bindings. Compile with `tools/cc.py` and those flags, then compare with `tools/check.py --relocate`. Unknown or ambiguous relocations are errors; bindings identify observed original addresses and never replace bytes. Exit 0 means MATCH, 1 means mismatch, and 2 means invalid input.
 
-Most profiles use preserved EE GCC 2.9 tools. Some units explicitly opt into hash-pinned reconstructed `divnop`, `shortloop` or `swap` variants. Global defaults are unchanged; precise historical compiler provenance for every original unit remains unconfirmed. This is a function-matching project, not yet a linked, runnable game rebuild.
+Most profiles use preserved EE GCC 2.9 tools. Some units explicitly opt into hash-pinned reconstructed `divnop`, `shortloop` or `swap` variants. Global defaults are unchanged; precise historical compiler provenance for every original unit remains unconfirmed. The link stage integrates verified source functions with retained reference code/data; a complete source-only game rebuild is still unfinished.
