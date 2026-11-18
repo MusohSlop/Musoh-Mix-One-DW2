@@ -34,7 +34,8 @@ u64 LoadTim2Clt(void *arg0, Tim2Image *arg1, s32 arg2, s32 unused, s32 arg4) {
     s16 transfer_height;
     s16 transfer_width;
     s32 temp_a2;
-    u16 transfer_blocks, address_blocks;
+    s64 transfer_blocks;
+    u16 address_blocks;
     u32 row_offset;
     u32 bank_offset;
     s64 var_a5, saved_linear;
@@ -86,7 +87,7 @@ u64 LoadTim2Clt(void *arg0, Tim2Image *arg1, s32 arg2, s32 unused, s32 arg4) {
             temp_a2 = temp_v0_2->width;
             temp_a1 = temp_v0_2->address;
             row_offset += 0x20;
-            transfer_blocks = (temp_a2 + 63) / 64;
+            transfer_blocks = (s64)((temp_a2 + 63) / 64);
             address_blocks = temp_a1 >> 6;
             sceGsSetDefLoadImage(env, (s16)address_blocks, (s16)transfer_blocks, (s16)temp_v0_2->psm, 0, 0, transfer_width, transfer_height);
             FlushCache(0);
