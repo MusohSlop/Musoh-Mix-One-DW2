@@ -31,10 +31,9 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  center[0]=(x+0.5f)*5000.0f;
  if(endX<center[0])quadrant=endZ<center[2]?0:2;
  else quadrant=endZ<center[2]?1:3;
- radius=50.0f;
  collAttr=flags;large=flags&4;
  cobjs=fieldObj[z][x].list[quadrant];
- if(large)radius=100.0f;
+ radius=large?100.0f:50.0f;
  if(!line){
   if (!cobjs || !CollisionDetectCobj(out,normal,rayStart,rayEnd,cobjs,1))
    return 0;
@@ -42,9 +41,11 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  }
  sdk_copy16(minimum,start);sdk_copy16(maximum,end);
  {
-  float *lo=minimum,*hi=maximum;
-  const float *a=start,*b=end;
-  for(i=2;i>=0;i--,lo++,b++,hi++,a++){
+  const float *a = start;
+  float *hi = maximum;
+  const float *b = end;
+  float *lo = minimum;
+  for(i=2;i>=0;a++,hi++,b++,i--,lo++){
    if(*lo>*b)*lo=*b;
    if(*hi<*a)*hi=*a;
   }
@@ -82,9 +83,11 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  sdk_copy16(rayEnd,out);sdk_copy16(savedPoint,out);
  sdk_copy16(minimum,rayStart);sdk_copy16(maximum,rayEnd);
  {
-  float *lo=minimum,*hi=maximum;
-  const float *a=start,*b=end;
-  for(i=2;i>=0;i--,lo++,b++,hi++,a++){
+  const float *a = start;
+  float *hi = maximum;
+  const float *b = end;
+  float *lo = minimum;
+  for(i=2;i>=0;a++,hi++,b++,i--,lo++){
    if(*lo>*b)*lo=*b;
    if(*hi<*a)*hi=*a;
   }
@@ -98,8 +101,12 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
   if(!CheckInLineBox((float *)line,minimum,maximum))continue;
   if(line->selection.mode==1){
    if(!SearchLine(out,normal,&line->selection,rayStart,rayEnd,0))continue;
-   if(line->selection.closed==1&&ioEdge)return 1;
-   return 1u<<line->selection.closed;
+   {
+    const unsigned short kind = line->selection.closed;
+    if (kind == 1 && ioEdge)
+     return 1;
+    return 1u << kind;
+   }
   }else{
    for(i=0;i<line->selection.mode;i++){
     if(!CheckInLineBoxs(line,minimum,maximum,i,radius))continue;

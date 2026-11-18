@@ -125,13 +125,27 @@ void init_minimap(void)
                 v.v[2] = (j + 1) * 9.875f + 769.0f;
                 v.v[3] = k * 9.875f + 1.0f;
                 sceVu0FTOI4Vector(&f, &v);
-                MM_UV(blk, 0x18, 0x1a, 0x30, 0x32);
+                {
+                    unsigned short left_u = f.h[0], left_v = f.h[2];
+                    unsigned short right_u = f.h[4], right_v = f.h[6];
+                    P16(blk, 0x18) = left_u;
+                    P16(blk, 0x1a) = left_v;
+                    P16(blk, 0x30) = right_u;
+                    P16(blk, 0x32) = right_v;
+                }
                 v.v[0] = j * 9.875f + 769.0f;
                 v.v[1] = (k + 1) * 9.875f + 1.0f;
                 v.v[2] = (j + 1) * 9.875f + 769.0f;
                 v.v[3] = (k + 1) * 9.875f + 1.0f;
                 sceVu0FTOI4Vector(&f, &v);
-                MM_UV(blk, 0x48, 0x4a, 0x60, 0x62);
+                {
+                    unsigned short left_u = f.h[0], left_v = f.h[2];
+                    unsigned short right_u = f.h[4], right_v = f.h[6];
+                    P16(blk, 0x48) = left_u;
+                    P16(blk, 0x4a) = left_v;
+                    P16(blk, 0x60) = right_u;
+                    P16(blk, 0x62) = right_v;
+                }
                 P64(blk, 0x10) = 0x150808080ULL;
                 P64(blk, 0x28) = 0x150808080ULL;
                 P64(blk, 0x40) = 0x150808080ULL;

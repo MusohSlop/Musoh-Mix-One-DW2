@@ -3,12 +3,13 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111",
+  "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111",
+  "2.9-ee-991111a",
   "--language",
   "c++",
-  "--flag=-fno-exceptions"
+  "--flag=-fno-exceptions",
+  "--flag=-fno-strict-aliasing"
  ],
  "check": [
   "--relocate"
@@ -19,8 +20,14 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 686,
- "blocker": "1632/1624 bytes. Texture-header and TEX0 store scheduling, DIB pixel loop setup, and palette alpha scan and copying differ. The 61-byte diagnostic string matches.",
+ "score": 229,
+ "tex0_word_lifetime": "Compose the immutable TEX0 word from the buffer, dimensions and mode before assigning the texture header. The pinned diff has four fewer insertion and deletion pairs. MISMATCH at 1624 of 1624 bytes and the same 263 of 406 original-offset words, with 11 relocations and 61 owned diagnostic bytes checked.",
+ "pixel_countdown": "Each 8-, 24- and 32-bit conversion counts down the original pixel count. The 32-bit path keeps a pixel base alongside the blue and alpha cursors. The checker matches 263 of 406 words at their original offsets, up from 245, with an unchanged 1624-byte extent, 11 relocations and 61 exact diagnostic bytes.",
+ "palette_alpha_cursors": "Scan alpha through a read-only cursor and keep the first palette entry for the default-alpha pass. Twelve more instruction words match at their original offsets, for 245 of 406. The checker verifies the original 1624-byte extent, all 11 relocations and all 61 owned diagnostic bytes. The alignment score increases from 411 to 420.",
+ "palette_copy_cursors": "Use a separate palette output cursor and read-only entry cursor. Form the TEX0 dimensions and buffer fields before adding the format bits.",
+ "shared_gif_payload_sizes": "Use one payload count for each header size and its GIF tag. The function returns to 1624 bytes. Identical relocated instruction words at their original offsets increase from 115 to 233, including all 252 palette-copy bytes. All 11 relocations resolve and the 61 owned bytes match.",
+ "texture_sibling_profile": "Use the same compiler and aliasing settings as WriteFrameBufferImmediate. The checker resolves all 11 relocations and matches all 61 owned diagnostic bytes.",
+ "blocker": "1624/1624 bytes. Texture-header and TEX0 store scheduling, DIB pixel loops, and part of the default-alpha pass still differ. The palette copy matches at its original addresses.",
  "rtl_phase_resume": {
   "checks": 2,
   "scores": [

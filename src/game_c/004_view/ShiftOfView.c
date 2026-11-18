@@ -80,19 +80,24 @@ static __inline__ int colli_check_transparent(VuVector from, VuVector to, VuVect
 }
 
 /* Camera axes and world->view matrix from the view angles. */
+static VuVector zd = { 0.0f, 0.0f, 1.0f, 0.0f };
+static VuVector yd = { 0.0f, 1.0f, 0.0f, 0.0f };
+
+#define FINISH_VIEW_MATRIX(view, matrix) { \
+    sceVu0ApplyMatrix((view)->zd.f, (matrix), zd); \
+    sceVu0ApplyMatrix((view)->up.f, (matrix), yd); \
+    sceVu0CameraMatrix(GsWVMATRIX, (view)->pos.f, (view)->zd.f, (view)->up.f); \
+}
+
 static __inline__ void view_camera_matrix(View *view)
 {
-    static VuVector zd = { 0.0f, 0.0f, 1.0f, 0.0f };
-    static VuVector yd = { 0.0f, 1.0f, 0.0f, 0.0f };
     VuMatrix m;
 
     ee_unit_matrix(m);
     ee_vu0_rot_matrix_z(m, m, view->rot.v.z);
     ee_vu0_rot_matrix_x(m, m, view->rot.v.x);
     ee_vu0_rot_matrix_y(m, m, view->rot.v.y);
-    sceVu0ApplyMatrix(view->zd.f, m, zd);
-    sceVu0ApplyMatrix(view->up.f, m, yd);
-    sceVu0CameraMatrix(GsWVMATRIX, view->pos.f, view->zd.f, view->up.f);
+    FINISH_VIEW_MATRIX(view, m)
 }
 
 /* Rotation from position -> look-at; stores the yaw, returns the pitch. */
@@ -205,8 +210,24 @@ int ShiftOfView(VuVector target, VuVector dir, float pitch, float height, float 
     if (hoff != 0.0f) {
         if (ee_vu0_dist3d(target, &view->pos) < 400.0f)
             view->pos.v.y = view->v50.v.y - 1.0f;
-        view_atp2rt(view);
-        view_camera_matrix(view);
+        {
+            VuMatrix m;
+            float dx, dz, distance, pitch_angle, yaw_angle;
+
+            ee_vsub_xyzw(d, &view->at, &view->pos);
+            dx = d[0];
+            dz = d[2];
+            distance = ee_vu0_sqrt(dx * dx + dz * dz);
+            pitch_angle = -ee_vu0_atan2(d[1], distance);
+            view->rot.v.x = pitch_angle;
+            yaw_angle = ee_vu0_atan2(dx, dz);
+            view->rot.v.y = yaw_angle;
+            ee_unit_matrix(m);
+            ee_vu0_rot_matrix_z(m, m, view->rot.v.z);
+            ee_vu0_rot_matrix_x(m, m, pitch_angle);
+            ee_vu0_rot_matrix_y(m, m, yaw_angle);
+            FINISH_VIEW_MATRIX(view, m)
+        }
     }
     if (r < 80.0f)
         target[1] += -100.0f;

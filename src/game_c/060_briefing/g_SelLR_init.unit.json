@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 58,
+ "score": 46,
+ "native_x_field": "Read the signed style X once for the two side branches and use the native first-vertex field for the remaining X copies. This restores the original vertex-field reload and 77/106 original-offset words from 50/106. Whole MISMATCH 424/424 bytes with 14 grounded relocations and no owned data.",
  "note": "Checkpoint 112: retain native left-coordinate snapshot and write it after starting the first vertical divide, as in the original. Score 73 to 58, whole 424/424 B MISMATCH, no owned data. Three origin-shaping probes, narrowed coordinates, and alternate vertical store scheduling did not improve the retained draft. Checkpoint 125: original init_gour RGBAQ offsets and exact g_SelLR_move confirm the interleaved GS vertices and trailing packet pad. Shared GS vertex and init_gour declarations retain score 58.",
  "native_marker_style": "Original Bri_init at 0x2a30f4 uses rows 3 and 4 of bf_sp_data for the selection markers. The 252-byte table contains 14 nine-short sprite styles with XY, UV, and texture selector fields. Use that native input stride, retain the signed Y origin shared by the second and third offsets, and scale each Y at the vertex write. The pinned instruction rows and verdict are unchanged. Whole 424/424 B MISMATCH at score 58, 14 grounded relocations, no owned data."
 }

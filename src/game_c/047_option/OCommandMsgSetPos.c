@@ -84,11 +84,8 @@ void OCommandMsgSetPos(int frame, int index, int startx, int starty, int fontind
                 int height, y;
                 int small = 0;
 
-                if (has_compact_glyphs) {
+                if (has_compact_glyphs && count >= FULL_SIZE_GLYPHS)
                     small = 1;
-                    if (count < FULL_SIZE_GLYPHS)
-                        small = 0;
-                }
                 if (small) {
                     width = *font >> 1;
                     height = width;

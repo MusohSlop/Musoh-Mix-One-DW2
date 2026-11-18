@@ -39,8 +39,6 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
 
     for (i = 0; i <= StripCount; i++) {
         for (j = 0; j < StripRows; j++) {
-            unsigned int a;
-
             uv[i][j].u = i * ((int)g_pDisplayInfo->width / 32);
             uv[i][j].v = j * ((int)g_pDisplayInfo->height / 16);
             if (j == 0 || j == StripRows - 1 || i == 0 || i == StripCount) {
@@ -58,9 +56,11 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
                 xy[i][j].x = (float)(uv[i][j].u + (g_pDisplayInfo->pad8[0] - (int)g_pDisplayInfo->width / 2)) + 8.0f - m_aDefocus[i][j];
                 xy[i][j].y = (float)(uv[i][j].v + (g_pDisplayInfo->pad8[1] - (int)g_pDisplayInfo->height / 2)) + 2.6666667f - m_aDefocus[i][j] / 3.0f;
             }
-            a = j * 30;
-            if (a > 128)
-                a = 128;
+            const unsigned int product = j * 30;
+            const bool inRange = product < 129;
+            unsigned int a = 128;
+            if (inRange)
+                a = product;
             alpha[i][j] = a;
         }
     }

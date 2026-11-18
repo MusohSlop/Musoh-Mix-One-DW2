@@ -15,8 +15,8 @@
   "0x28bc18"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 24,
+ "state": "exact",
+ "score": 0,
  "note": "wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap).",
- "save_checksum": "Read the two original 16-bit checksum fields through the native MUSOU_SAVE input. Both inlined checksum paths have identical relocated code to baseline, MISMATCH score 24 at 760/760 bytes."
+ "save_checksum": "Use the exact CheckSum sibling's empty-range guard, unsigned halfword complement, and explicit returns for both inlined checksum paths. The checker matches all 760 code bytes with all 24 relocations resolved."
 }

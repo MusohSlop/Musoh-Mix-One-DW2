@@ -212,10 +212,13 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
         return;
     }
     if (ee_vu0_dist3d(&view->v70, target) < 1.0f)
-        ee_copy16(target, &GameView.v70);
+        ee_copy16(target, GameView.v70.f);
     LevelContOfView(view, target, off, near);
-    dist = ee_vu0_dist2d(target, &GameView.v70);
-    ee_vsub_xyzw(d, target, &GameView.v70);
+    {
+        const float *previous_target = GameView.v70.f;
+        dist = ee_vu0_dist2d(target, previous_target);
+        ee_vsub_xyzw(d, target, previous_target);
+    }
     sceVu0Normalize(d, d);
     dot = ee_vdot3(d, &view->zd);
     if (dist > 1.5f && (dist < speed - 1.0f || dot > 0.3f)
@@ -231,10 +234,19 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
         } else
             MOVE_REAR_OF_TARGET(view, target, dir, dir[1], (near + far) * 0.5f, 0.008333334f)
     }
-    if (ee_vu0_dist2d(&view->pos, target) > far)
-        clamp_view_range(view, target, far);
-    else if (ee_vu0_dist2d(&view->pos, target) < near)
+    if (ee_vu0_dist2d(&view->pos, target) > far) {
+        VuVector v;
+        float height = GameView.pos.v.y;
+
+        ee_vsub_xyzw(v, &GameView.pos, target);
+        v[1] = 0.0f;
+        sceVu0Normalize(v, v);
+        sceVu0ScaleVector(v, v, far);
+        ee_vadd_xyzw(&GameView.pos, target, v);
+        GameView.pos.v.y = height;
+    } else if (ee_vu0_dist2d(&view->pos, target) < near) {
         clamp_view_range(view, target, near);
+    }
     found = 0;
     GuideOfView(view);
     c0 = ColliSetTransparent(view, target, view->pos.f, hit, n0, 0);

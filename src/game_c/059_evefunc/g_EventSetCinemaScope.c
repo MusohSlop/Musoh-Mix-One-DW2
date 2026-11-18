@@ -45,11 +45,12 @@ void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
             lower->z0 = 0xffff;
             lower->y0 = 0x84c0 + offset;
         } else {
-            unsigned int height = _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step;
+            unsigned int height;
             unsigned int offset;
             CineTile *upper = &_sCineData[index].tile[0];
             CineTile *lower = &_sCineData[index].tile[1];
             upper->x1 = 0x6c00;
+            height = _sCineMger.mode * CINE_BAR_HEIGHT / _sCineMger.step;
             upper->z1 = 0xffff;
             offset = height * GS_XY_PIXEL;
             upper->y1 = 0x7940 + offset;

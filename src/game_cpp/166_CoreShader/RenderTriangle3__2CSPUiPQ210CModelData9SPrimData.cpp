@@ -52,7 +52,7 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
         position.Set((*positions)[0], (*positions)[1], (*positions)[2], 1.0f);
         clip <<= 6;
         position *= *(CMatrix *)g_matL2C;
-        u32 mask = position.w < position.x ? 1 : 0;
+        u32 mask = position.x > position.w ? 1 : 0;
         float negativeW = -position.w;
         if (position.x < negativeW) mask |= 2;
         if (position.w < position.y) mask |= 4;

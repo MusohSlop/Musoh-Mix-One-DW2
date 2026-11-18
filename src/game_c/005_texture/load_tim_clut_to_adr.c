@@ -36,7 +36,8 @@ u64 load_tim_clut_to_adr(u32 *data, u64 address, u64 *next)
     u32 is8 = 0;
     u32 type;
     u32 has_palette;
-    u64 tex, end;
+    int upload_palette;
+    u64 tex, end, palette_address;
     data++;
     type = *data++;
     has_palette = type & TIM_HAS_CLUT;
@@ -46,6 +47,7 @@ u64 load_tim_clut_to_adr(u32 *data, u64 address, u64 *next)
         data += palette_words;
     }
     tex = LoadPixelToAdr((const TimImage *)data, type, address);
+    upload_palette = has_palette;
     {
         int tw = (tex >> TEX0_TW_SHIFT) & TEX0_EXPONENT_MASK;
         int th = (tex >> TEX0_TH_SHIFT) & TEX0_EXPONENT_MASK;
@@ -79,12 +81,16 @@ u64 load_tim_clut_to_adr(u32 *data, u64 address, u64 *next)
         }
         end = base + size;
     }
-    if (has_palette) {
+    palette_address = end;
+    if (upload_palette) {
         u64 format = (tex >> TEX0_PSM_SHIFT) & TEX0_PSM_MASK;
-        if (format == PSMT8) is8 = 1;
-        else if (format == PSMT4) is8 = 0;
+        if (format != PSMT8) {
+            if (format == PSMT4) is8 = 0;
+        } else {
+            is8 = 1;
+        }
         return (tex & TEX0_IMAGE_MASK) |
-            (LoadClut0ToAdr(palette, is8, 0, end, PSMCT16, next) & TEX0_CLUT_MASK);
+            (LoadClut0ToAdr(palette, is8, 0, palette_address, PSMCT16, next) & TEX0_CLUT_MASK);
     }
     if (next) *next = end;
     return tex;

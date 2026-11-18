@@ -1,6 +1,4 @@
-/* m2c draft: remaining register/loop matching work. The original stores the
-   palette format as a full 64-bit value beside the two dimensions and returns
-   the complete 64-bit GS texture descriptor. */
+/* Upload a TIM palette to an allocated GS address and return its TEX0 fields. */
 #define NULL 0
 typedef signed char s8;
 typedef unsigned char u8;
@@ -10,27 +8,23 @@ typedef int s32;
 typedef unsigned int u32;
 typedef long long s64;
 typedef unsigned long long u64;
-typedef unsigned int s128 __attribute__((mode(TI)));
-typedef float f32;
-typedef double f64;
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-typedef s64 M2C_UNK64;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
 
-M2C_UNK FlushCache();                        /* extern */
+void FlushCache(int);                        /* extern */
 void SetDraw(int);                           /* extern */
 void WaitLoadImage(void);                            /* extern */
 void free(void*);                               /* extern */
-void get_buff_w();             /* extern */
+void get_buff_w(int, u16 *, u16 *);
 void *memcpy(void*,const void*,unsigned int);                /* extern */
 void *pMalloc(unsigned int);                                 /* extern */
-M2C_UNK sceGsExecLoadImage();      /* extern */
-M2C_UNK sceGsSetDefLoadImage(); /* extern */
-extern s8 LoadImageEnv[];
+typedef struct sceGsLoadImage sceGsLoadImage;
+typedef unsigned int qword __attribute__((mode(TI)));
+int sceGsExecLoadImage(sceGsLoadImage *, qword *);      /* extern */
+int sceGsSetDefLoadImage(sceGsLoadImage *, s16, s16, s16, s16, s16, s16, s16); /* extern */
+extern sceGsLoadImage LoadImageEnv;
+
+typedef struct {
+    s64 words[4];
+} ClutTile;
 
 typedef struct {
     u32 size;
@@ -54,126 +48,120 @@ static __inline__ s32 PaletteStride(s32 width, s32 height, s32 format)
     return 0;
 }
 
-u64 LoadClut0ToAdr(TimClutBlock *arg0, u32 arg1, s16 arg2, u64 arg3, s64 arg4, u64 *arg5) {
-    struct { u16 width, height; u64 format; } sp __attribute__((aligned(16)));
-    u64 *sp10;
-    void *sp14;
-    s64 sp18;
-    s32 sp20;
-    u64 sp28;
-    s32 sp30;
-    u64 sp38;
-    u64 sp40;
-    u64 sp48;
-    s16 temp_a4;
-    s16 temp_a5_2;
-    s32 temp_a0;
-    s32 temp_a0_2;
+u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selector, u64 initial_address, s64 storage_mode, u64 *out_next_address) {
+    struct { u16 width, height; u64 format; } layout __attribute__((aligned(16)));
+    sceGsLoadImage *env = &LoadImageEnv;
+    u64 *next_address;
+    void *palette_data;
+    s64 palette_stride;
+    s32 palette_count;
+    u64 transfer_blocks;
+    u64 format_bits;
+    u64 base_blocks;
+    u64 palette_bits;
+    s16 tile_x;
+    s16 tile_y;
     s32 biased_width, rounded_width;
-    s32 temp_a1;
-    s32 temp_a5;
-    s32 temp_s3;
-    s32 var_a0;
-    s32 var_a3;
-    s32 var_s0;
-    s32 var_s8;
-    s32 var_v0;
-    s64 temp_s0;
-    s64 temp_s0_2;
-    s64 temp_v0_3;
-    s64 var_s1;
-    u32 temp_v0_2;
-    u32 var_s1_2;
-    u64 var_s0_2;
-    void *temp_s2;
-    void *temp_v0;
-    void *var_s0_3;
+    s32 tim_mode;
+    s32 tile_row;
+    s32 block_size;
+    s32 palette_index;
+    s32 stride_bytes;
+    s32 payload_bytes;
+    s32 tile_count;
+    s64 signed_format;
+    s64 last_word;
+    s64 upload_format;
+    u32 tile_index;
+    u64 address;
+    ClutTile *upload_tile;
+    void *allocated_palette;
+    const ClutTile *source_tile;
 
-    temp_a1 = arg1 & 7;
-    var_s8 = 0;
-    temp_s3 = arg0->size;
-    sp20 = arg0->height;
-    sp.format = arg4;
-    sp10 = arg5;
-    switch (temp_a1) {
+    tim_mode = tim_flags & 7;
+    tile_count = 0;
+    block_size = palette_block->size;
+    palette_count = palette_block->height;
+    layout.format = storage_mode;
+    next_address = out_next_address;
+    switch (tim_mode) {
     case 0:
-        sp.width = 8;
-        temp_s0 = (s64)(s32)sp.format;
-        sp.height = 2;
-        var_s1 = temp_s0;
-        get_buff_w(temp_s0, &sp.width, &sp.height);
-        var_s8 = 1;
+        layout.width = 8;
+        signed_format = (s64)(s32)layout.format;
+        layout.height = 2;
+        upload_format = signed_format;
+        get_buff_w(signed_format, &layout.width, &layout.height);
+        tile_count = 1;
         break;
     case 1:
-        var_s8 = 16;
-        sp.width = 16;
-        temp_s0 = (s64)(s32)sp.format;
-        sp.height = 16;
-        get_buff_w(temp_s0, &sp.width, &sp.height);
-        var_s1 = temp_s0;
+        tile_count = 16;
+        layout.width = 16;
+        signed_format = (s64)(s32)layout.format;
+        layout.height = 16;
+        get_buff_w(signed_format, &layout.width, &layout.height);
+        upload_format = signed_format;
         break;
     default:
-        var_s1 = (s64)(s32)arg4;
+        upload_format = (s64)(s32)storage_mode;
         break;
     }
-    var_s0 = temp_s3 - 12;
-    temp_v0 = pMalloc(var_s0);
-    sp14 = temp_v0;
-    memcpy(temp_v0, arg0 + 1, var_s0);
-    temp_s2 = pMalloc(0x20);
-    var_a3 = PaletteStride(sp.width, sp.height, (s32)var_s1);
-    var_s0_2 = arg3;
-    biased_width = sp.width + 0x3F;
-    sp18 = (s64) var_a3;
+    payload_bytes = block_size - 12;
+    allocated_palette = pMalloc(payload_bytes);
+    palette_data = allocated_palette;
+    memcpy(allocated_palette, palette_block + 1, payload_bytes);
+    upload_tile = pMalloc(sizeof(ClutTile));
+    stride_bytes = PaletteStride(layout.width, layout.height, (s32)upload_format);
+    address = initial_address;
+    biased_width = layout.width + 0x3F;
+    palette_stride = (s64) stride_bytes;
     rounded_width = biased_width;
     if (rounded_width < 0)
-        rounded_width = sp.width + 126;
-    sp28 = (u64)rounded_width >> 6;
-    var_a0 = 0;
-    sp40 = var_s0_2 >> 6;
-    sp48 = (u64)(s64)arg2 << 48;
-    sp38 = sp.format << 0x33;
-    if (sp20 > 0) {
-        sp30 = var_s8 * 2;
+        rounded_width = layout.width + 126;
+    transfer_blocks = (u64)rounded_width >> 6;
+    palette_index = 0;
+    base_blocks = address >> 6;
+    palette_bits = (u64)(s64)palette_selector << 48;
+    format_bits = layout.format << 0x33;
+    if (palette_count > 0) {
         do {
-            var_s1_2 = 0;
-            if (var_s8 != 0) {
+            tile_index = 0;
+            if (tile_count != 0) {
                 /* These register inputs are fixed for all tiles in this palette. */
-                s16 dest_base = (s16)(var_s0_2 >> 6);
-                s16 dest_blocks = (s16)sp28;
-                s16 dest_format = (s16)sp.format;
-                var_s0_3 = sp14 + (var_a0 * sp30 * 0x10);
+                s16 dest_base = (s16)(address >> 6);
+                s16 dest_blocks = (s16)transfer_blocks;
+                s16 dest_format = (s16)layout.format;
+                source_tile = (const ClutTile *)palette_data + (palette_index * tile_count);
                 do {
-                    M2C_FIELD(temp_s2, s64 *, 0) = (s64) M2C_FIELD(var_s0_3, s64 *, 0);
-                    temp_a5 = (s32) (var_s1_2 + (var_s1_2 >> 0x1F)) >> 1;
-                    M2C_FIELD(temp_s2, s64 *, 8) = (s64) M2C_FIELD(var_s0_3, s64 *, 8);
-                    temp_a5_2 = temp_a5 * 2;
-                    temp_a4 = (var_s1_2 - (temp_a5 * 2)) * 8;
-                    M2C_FIELD(temp_s2, s64 *, 0x10) = (s64) M2C_FIELD(var_s0_3, s64 *, 0x10);
-                    var_s1_2 += 1;
-                    temp_v0_3 = M2C_FIELD(var_s0_3, s64 *, 0x18);
-                    var_s0_3 += 0x20;
-                    M2C_FIELD(temp_s2, s64 *, 0x18) = temp_v0_3;
-                    sceGsSetDefLoadImage(LoadImageEnv, dest_base, dest_blocks, dest_format, temp_a4, temp_a5_2, 8, 2);
+                    upload_tile->words[0] = source_tile->words[0];
+                    tile_row = (s32) (tile_index + (tile_index >> 0x1F)) >> 1;
+                    upload_tile->words[1] = source_tile->words[1];
+                    tile_y = tile_row * 2;
+                    tile_x = (tile_index - (tile_row * 2)) * 8;
+                    upload_tile->words[2] = source_tile->words[2];
+                    tile_index += 1;
+                    last_word = source_tile->words[3];
+                    source_tile++;
+                    upload_tile->words[3] = last_word;
+                    sceGsSetDefLoadImage(env, dest_base, dest_blocks, dest_format, tile_x, tile_y, 8, 2);
                     FlushCache(0);
                     SetDraw(0);
-                    sceGsExecLoadImage(LoadImageEnv, temp_s2);
+                    sceGsExecLoadImage(env, (qword *)upload_tile);
                     WaitLoadImage();
                     SetDraw(1);
-                } while ((s32) var_s1_2 < var_s8);
+                } while ((s32) tile_index < tile_count);
             }
-            var_a0 += 1;
-            var_s0_2 += sp18;
-        } while (var_a0 < sp20);
+            palette_index += 1;
+            address += palette_stride;
+        } while (palette_index < palette_count);
     }
-    free(temp_s2);
-    free(sp14);
-    if (sp10 != NULL) {
-        *sp10 = var_s0_2;
+    free(upload_tile);
+    free(palette_data);
+    if (next_address != NULL) {
+        *next_address = address;
     }
     {
-        u64 base_and_load = (sp40 << 37) | (1ULL << 63);
-        u64 index_and_format = (sp48 << 8) | sp38;
+        u64 base_and_load = (base_blocks << 37) | (1ULL << 63);
+        u64 index_and_format = (palette_bits << 8) | format_bits;
         return base_and_load | index_and_format;
     }
 }

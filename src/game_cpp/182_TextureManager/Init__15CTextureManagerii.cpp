@@ -17,11 +17,13 @@ public:
 int CTextureManager::Init(int start, int end)
 {
     Clear();
-    m_nTexNum = 1;
-    m_nChunkNum = 1;
-    m_nTexStart = start;
-    m_nChunkStart = start + (end - (start + 8)) / 2;
+
+    const int firstUnreservedBlock = start + 8;
     m_nTexEnd = end - 8;
+    m_nTexNum = 1;
+    m_nTexStart = start;
     m_nChunkEnd = end - 4;
+    m_nChunkStart = start + (end - firstUnreservedBlock) / 2;
+    m_nChunkNum = 1;
     return 1;
 }

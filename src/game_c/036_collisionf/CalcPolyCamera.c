@@ -42,7 +42,7 @@ int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const
         vertex = polygon->vertex;
         for (i = 0; i < 3; i++) {
             for (j = 1; j < count; j++) {
-                if (vertex[j].v[i] < minimum.v[i])
+                if (minimum.v[i] > vertex[j].v[i])
                     minimum.v[i] = vertex[j].v[i];
                 if (maximum.v[i] < vertex[j].v[i])
                     maximum.v[i] = vertex[j].v[i];

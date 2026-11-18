@@ -1,10 +1,5 @@
 #include "046_situmes.h"
 
-static __inline__ void queue_group_morale(const SituGroupInfo *group, int amount)
-{
-    situ_push_message(239, group->army, amount, 0, 0);
-}
-
 void scenario_gappi_go(void)
 {
     SituGroupInfo *group, *leader;
@@ -68,8 +63,10 @@ void scenario_gappi_go(void)
             }
             if (maindata.map != 7)
                 situ_push_message(239, group_info[0][2].army, 100, 0, 0);
-            if (maindata.map != 24)
-                queue_group_morale(&group_info[0][5], 100);
+            if (maindata.map != 24) {
+                leader = &group_info[0][5];
+                situ_push_message(239, leader->army, 100, 0, 0);
+            }
         }
     }
     if (!algo_buff.flag[7] && algo_buff.flag[5] && algo_buff.flag[6]
@@ -107,10 +104,10 @@ void scenario_gappi_go(void)
         situ_push_message(174, 0, 0, 0, 0);
         {
             SituGroupInfo *army_group = group_info[1];
-            leader = army_group;
-            for (i = 0; i < 255; i++, leader++) {
-                if (leader->data->kind == 2 && army_group->army != leader->army)
-                    leader->data->kind = 1;
+            SituGroupInfo *current = army_group;
+            for (i = 0; i < 255; i++, current++) {
+                if (current->data->kind == 2 && army_group->army != current->army)
+                    current->data->kind = 1;
             }
         }
     }

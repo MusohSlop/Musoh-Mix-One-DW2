@@ -1,32 +1,33 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/028_attack/check_uchiai.bindings.json",
+ "functions": [
+  "0x23e4e8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 95,
+ "blocker": "Remaining geometry pointer register allocation, angle store order and shared return scheduling.",
+ "note": "nov17/E (8 iterations): 258->156. Grounded original sh at +0x398/+0x3c4 makes p1b4 short with two padding bytes; original VU operands separate mb position minus ma position, corrected subtract/dist2/center-add ordering. Reuse distance for push and angle for normalized direction, preserve common hit return, and keep original strict dist<340 test. Macro normalization/predeclared positions/no-strict alias variants give 180-218 and .lit4 mismatch, rejected. Retained inline normalization owns matching .lit4. | B: isolate first normalization into outer d lifetime, leaving second existing helper intact.153->146 with40B literals MATCH; prior E dual-macro form also changed second normalization and data extent and was not repeated. Baseline plus1 source check. | B verified ABI correction: set_motion(float,int,UMotion*) and four float-first calls agree with exact021 definition; score remains146,40B literals MATCH. One isolated source check.",
+ "rtl_phase_resume": {
+  "checks": 3,
+  "scores": [
+   156,
+   153,
+   153
   ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/028_attack/check_uchiai.bindings.json",
-  "functions": [
-    "0x23e4e8"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 146,
-  "blocker": "First normalization now writes the native outer angle directly. Remaining independent motion/position pointer allocation, failure/return CFG and partner angle-store scheduling;1116/1132bytes.",
-  "note": "nov17/E (8 iterations): 258->156. Grounded original sh at +0x398/+0x3c4 makes p1b4 short with two padding bytes; original VU operands separate mb position minus ma position, corrected subtract/dist2/center-add ordering. Reuse distance for push and angle for normalized direction, preserve common hit return, and keep original strict dist<340 test. Macro normalization/predeclared positions/no-strict alias variants give 180-218 and .lit4 mismatch, rejected. Retained inline normalization owns matching .lit4. | B: isolate first normalization into outer d lifetime, leaving second existing helper intact.153->146 with40B literals MATCH; prior E dual-macro form also changed second normalization and data extent and was not repeated. Baseline plus1 source check. | B verified ABI correction: set_motion(float,int,UMotion*) and four float-first calls agree with exact021 definition; score remains146,40B literals MATCH. One isolated source check.",
-  "rtl_phase_resume": {
-    "checks": 3,
-    "scores": [
-      156,
-      153,
-      153
-    ],
-    "retained": "Initialize common hit result at function entry and route all failed guards through existing final return.",
-    "rejected": "Delaying mb attack pointer acquisition until after flags guard is neutral153; not retained. Previously capped normalization/predeclared-position/alias variants not repeated."
-  }
+  "retained": "Initialize common hit result at function entry and route all failed guards through existing final return.",
+  "rejected": "Delaying mb attack pointer acquisition until after flags guard is neutral153; not retained. Previously capped normalization/predeclared-position/alias variants not repeated."
+ },
+ "position_vector_lifetime": "Reuse the two native position addresses across the initial distance check and later vector operations. Keep the shared zero return for the first and last flag checks and assign the existing displacement and motion together in both distance branches. Relocated MISMATCH 1132/1132 bytes, score 146 to 95, 101/283 same-offset words, 17 code relocations, all 40 owned literal bytes MATCH."
 }

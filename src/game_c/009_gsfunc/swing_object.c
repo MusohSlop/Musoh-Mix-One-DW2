@@ -74,9 +74,16 @@ void swing_object(SwingObject *obj)
         ee_vsub_xyzw(move, target, rest);
         dist = ee_vu0_sqrt(swing_dot3(move, move));
         if (limit < dist) {
-            target[0] = rest[0] + ee_div_s(limit * move[0], dist);
-            target[1] = rest[1] + ee_div_s(limit * move[1], dist);
-            target[2] = rest[2] + ee_div_s(limit * move[2], dist);
+            float rest_y = rest[1];
+            float x = limit * move[0];
+            float y = limit * move[1];
+            float z = limit * move[2];
+            x = ee_div_s(x, dist);
+            y = ee_div_s(y, dist);
+            z = ee_div_s(z, dist);
+            target[0] = rest[0] + x;
+            target[1] = rest_y + y;
+            target[2] = rest[2] + z;
         }
         coord->workm[FRAME_PARITY][3][0] = target[0];
         coord->workm[FRAME_PARITY][3][1] = target[1];

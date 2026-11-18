@@ -19,34 +19,27 @@ int TITLE_ModeManage(int *result)
 
     TitleCrystalTimer = 0;
     TITLE_CrystalInOut(0, 1);
-    if (TitleWorldTimer < 901)
-        goto loop;
-    next = TITLE_FINISHED;
-    goto done;
-continue_game:
-    next = TITLE_NEXT_CONTINUE;
-    goto done;
-open_free_play:
-    *result = MAIN_FREE_PLAY;
-    goto done;
-loop:
-    {
+    while (1) {
+        if (TitleWorldTimer > 900) {
+            next = TITLE_FINISHED;
+            break;
+        }
         if (pad_data) {
             TitleWorldTimer = 0;
             if (pad_tr & PAD_CIRCLE) {
                 msSeOnMenu(2, 112);
                 next = TITLE_FINISHED;
                 if (TitleCrystalSelect == CRYSTAL_CAMPAIGN) {
-                    if (gstatus.saved) {
-                        goto continue_game;
-                    }
-                    *result = MAIN_CAMPAIGN;
-                } else if (TitleCrystalSelect != CRYSTAL_FREE_PLAY) {
-                    *result = MAIN_OPTIONS;
+                    if (gstatus.saved)
+                        next = TITLE_NEXT_CONTINUE;
+                    else
+                        *result = MAIN_CAMPAIGN;
+                } else if (TitleCrystalSelect == CRYSTAL_FREE_PLAY) {
+                    *result = MAIN_FREE_PLAY;
                 } else {
-                    goto open_free_play;
+                    *result = MAIN_OPTIONS;
                 }
-                goto done;
+                break;
             } else if (pad_tr & PAD_LEFT) {
                 if (TitleCrystalSelect != CRYSTAL_CAMPAIGN) {
                     msSeOnMenu(0, 112);
@@ -76,11 +69,8 @@ loop:
             }
         }
         TITLE_VSync();
-        if (++TitleWorldTimer < 901)
-            goto loop;
+        ++TitleWorldTimer;
     }
-    next = TITLE_FINISHED;
-done:
     if (next == TITLE_NEXT_CONTINUE) {
         TITLE_CrystalInOut(0, 0);
     } else if (*result != MAIN_TITLE) {

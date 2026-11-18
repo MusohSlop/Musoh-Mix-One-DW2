@@ -34,7 +34,10 @@ void draw_minimap(void)
   leader=group_buff[1];
   if(leader->visible)sceVif1PkRef(packet,leader->packet+MM_BUFFER*96,6,0,0,0);
   if(pgroup_buff.visible)
-   for(i=0;i<2;i++){unsigned char *q=&pgroup_buff.packet[i*96];sceVif1PkRef(packet,q+MM_BUFFER*192,6,0,0,0);}
+   for(i=0;i<2;i++){
+    unsigned char *q = pgroup_buff.packet + MM_BUFFER * 192;
+    sceVif1PkRef(packet, q + i * 96, 6, 0, 0, 0);
+   }
   for(i=0;i<2;i++)
    for(side=0;side<8;side++)
     for(j=0;j<3;j++)

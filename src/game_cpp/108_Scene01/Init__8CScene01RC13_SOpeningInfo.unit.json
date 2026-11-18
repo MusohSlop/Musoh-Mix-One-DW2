@@ -19,8 +19,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 23,
- "blocker": "w6/big5d: pot loop pos updated at body end fixes s3/s4 swap. Remaining: initial pos=p+12 hoisted above Unit (orig: in loop preheader) and s2/s8 constant order in the 4/20 Dual block",
+ "score": 17,
+ "pot_positions": "Use the exact Scene02 placement loop with a separate record, position address and positive remaining count. The object matches 526 of 539 instructions at their original offsets and all its owned data.",
  "note": "wave6/big5: first draft from the 129_Scene10 Init helpers.",
  "rtl_phase_resume": {
   "checks": 5,

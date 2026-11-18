@@ -131,9 +131,11 @@ void set_menu_VS(int on)
         for (i = 0; i < 3;) {
             const char *label = bf_menu_VS[i];
             const MenuRect *rect = &bf_menu_VS_xy[i];
+            int slot = set_font_col(&brbuf->fonts, label, rect, 0);
+            int next = i + 1;
 
-            ++i;
-            brbuf->text_slots[i] = set_font_col(&brbuf->fonts, label, rect, 0);
+            brbuf->text_slots[next] = slot;
+            i = next;
         }
         for (side = 0; side < 2; side++) {
             brbuf->text_slots[side+4]=set_font_col(&brbuf->fonts, army_name(side), &bf_menu_VS_xy[3+side], 0);

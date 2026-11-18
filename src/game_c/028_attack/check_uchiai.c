@@ -63,12 +63,13 @@ int check_uchiai(UInfo *a, UInfo *b)
     UMotion *ma = &a->motion;
     UMotion *mb = &b->motion;
     UAttack *atk;
+    UVec *pa, *pb;
     float d, dist, back;
     int motion;
     int hit = 0;
 
     if (*ma->flags & 0x08000000)
-        goto done;
+        goto bad_flags;
     if (*mb->flags & 0x08000000)
         goto done;
     if (!(ma->attack->flags & 2))
@@ -76,8 +77,10 @@ int check_uchiai(UInfo *a, UInfo *b)
     if (mb->kind < 0x80)
         goto done;
     atk = mb->attack;
-    if (!(atk->flags & 2))
-        goto done;
+    if (!(atk->flags & 2)) {
+bad_flags:
+        return 0;
+    }
     {
         float angle = ma->dir + mb->dir;
         if (angle > 3.1415927f)
@@ -88,7 +91,9 @@ int check_uchiai(UInfo *a, UInfo *b)
                 d += 6.2831855f;
         }
     }
-    dist = ee_vu0_dist3d(&ma->position, &mb->position);
+    pa = &ma->position;
+    pb = &mb->position;
+    dist = ee_vu0_dist3d(pa, pb);
     if (!(dist < 340.0f))
         goto done;
     if (!(d < 0.78539819f))
@@ -109,8 +114,8 @@ int check_uchiai(UInfo *a, UInfo *b)
         hit = 1;
         goto done;
     }
-    motion = 108;
     if (dist < 200.0f) {
+        motion = 108;
         dist = 60.0f;
     } else {
         dist = 160.0f;
@@ -119,7 +124,6 @@ int check_uchiai(UInfo *a, UInfo *b)
     set_motion(0.0f, motion, ma);
     set_motion(0.0f, motion, mb);
     {
-        UVec *pa = &ma->position, *pb = &mb->position;
         ee_vsub_xyzw(&dir, pb, pa);
         ee_vu0_dist2d(pb, pa);
         sceVu0Normalize(&dir, &dir);

@@ -45,13 +45,13 @@ void init_army_data(int side, int index, int leader)
     }
     army->leader = leader;
     army->kind = 2;
-    army->engaged = 0;
-    army->w268 = 0;
     army->inactive = 0;
     army->w26c = 0;
     army->w27c = 0;
     army->w280 = 0;
     army->w25c = 0;
     army->contact = 0;
+    army->engaged = 0;
+    army->w268 = 0;
     maindata.alive[side]++;
 }

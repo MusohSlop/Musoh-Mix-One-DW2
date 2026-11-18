@@ -15,6 +15,8 @@ void *SetFobject(void *input)
  int integral[4] __attribute__((aligned(16)));
  float maximum[4] __attribute__((aligned(16)));
  float minimum[4] __attribute__((aligned(16)));
+ float *lower_bound;
+ float *upper_bound;
  int *words=input;
  int column=*words++,row=*words++,id=*words++;
  int count=*words;
@@ -25,6 +27,8 @@ void *SetFobject(void *input)
  unsigned char *cursor;
  int block_index;
  int vertex_size=count*sizeof(FVector);
+ lower_bound = minimum;
+ upper_bound = maximum;
  minimum[0]=80000.0f;minimum[1]=80000.0f;
  minimum[2]=80000.0f;minimum[3]=1.0f;
  maximum[0]=-80000.0f;maximum[1]=-80000.0f;
@@ -32,20 +36,21 @@ void *SetFobject(void *input)
  vertex=Allocate(vertex_size);
  vertex_header->vertices=vertex;
  vertex_header->count=count;
- if(count>0){
- block_index=count;
- do {
-  vertex->f[0] = coordinates->x;
-  vertex->f[1] = coordinates->y;
-  vertex->f[2] = coordinates->z;
-  vertex->f[3]=1.0f;
-  coordinates++;
-  sceVu0FTOI0Vector(integral,vertex->f);
-  sceVu0ITOF0Vector(vertex->f,integral);
-  SetMinMax(vertex->f,minimum,maximum);
-  ++vertex;
-  --block_index;
- }while(block_index);
+ if (count > 0) {
+  float point_w = 1.0f;
+  block_index = count;
+  do {
+   vertex->f[0] = coordinates->x;
+   vertex->f[1] = coordinates->y;
+   vertex->f[2] = coordinates->z;
+   vertex->f[3] = point_w;
+   coordinates++;
+   sceVu0FTOI0Vector(integral, vertex->f);
+   sceVu0ITOF0Vector(vertex->f, integral);
+   SetMinMax(vertex->f, lower_bound, upper_bound);
+   ++vertex;
+   --block_index;
+  } while (block_index);
  }
  words=(int *)coordinates;
  count=*words++;
@@ -77,7 +82,7 @@ void *SetFobject(void *input)
    cursor=(unsigned char *)(plane+4);
   }
  }
- sdk_copy16(&object->minimum,&minimum);
- sdk_copy16(&object->maximum,&maximum);
+ sdk_copy16(&object->minimum,lower_bound);
+ sdk_copy16(&object->maximum,upper_bound);
  return cursor;
 }

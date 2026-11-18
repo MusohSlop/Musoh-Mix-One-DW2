@@ -16,6 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 142,
+ "score": 163,
+ "native_marker_frame": "Form the original 192-byte frame bank address before selecting its 96-byte marker packet. Keep the buffer index read inside the two-iteration loop. Extent improves from 1516 to 1524 of 1540 bytes and original-offset coverage from 83 to 175 of 385 words (93 gains, one loss). The normalized comparison increases from 142 to 163. All 61 code relocations resolve and the four owned literal bytes match.",
  "note": " | nov17/E (7 attempts): reordered origin/step stores and scalar initialization173; no-gcse392, no-strict-aliasing172 and shortloop172; DrawGroup helper not inlined/rejected. Baseline172 retained. Main blockers matrix setup FP allocation, same-global base CSE for second group, and packet loop constants. D targeted RTL phase8 checks172,173,202,INVALID215,143,193,INVALID240,142. Direct origin.x,step.x,origin.y,step.y assignments restore FP allocation/operation/store order; one reused leader pointer marginally improves second-group addressing. Two private helpers failed to inline and were rejected. Pair helper/typed packet trials did not improve code. Valid whole MISMATCH1516/1540; owned lit4 MATCH. Remaining step address cached across calls, group base CSE and pair-loop constants."
 }

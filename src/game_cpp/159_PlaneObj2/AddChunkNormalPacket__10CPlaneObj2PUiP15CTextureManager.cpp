@@ -52,6 +52,18 @@ public:
     unsigned int *AddChunkNormalPacket(unsigned int *p, CTextureManager *tm);
 };
 
+enum {
+    DmaTagCnt = 0x10000000,
+    VifTops = 0x8000,
+    VifUnpackV3_32 = 0x68000000,
+    VifUnpackV4_32 = 0x6c000000,
+    VifUnpackV4_8 = 0x6e000000,
+    GifRgbaq = 1,
+    GifSt = 2,
+    GifXyzf2 = 4,
+    GifVertexRegisters = GifSt | (GifRgbaq << 4) | (GifXyzf2 << 8)
+};
+
 unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager *tm)
 {
     int cols1, n2, n, row, i;
@@ -63,7 +75,7 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
     n2 = cols1 * 2;
     n = n2 >> 1;
     for (; row < m_pData->m_rows; row++) {
-        p[0] = 0x10000000;
+        p[0] = DmaTagCnt;
         p[1] = 0;
         p += 2;
         *p++ = 0x60018111;
@@ -71,37 +83,39 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
         if (row < 2) {
             CMatrix m;
 
-            p[0] = 0x10000004;
+            p[0] = DmaTagCnt | (sizeof(CMatrix) / 16);
             p[1] = 0;
             p += 2;
             *p++ = 0;
-            *p++ = 0x6c048112;
+            *p++ = VifUnpackV4_32 | ((sizeof(CMatrix) / 16) << 16) | VifTops | 0x112;
             sceVu0CopyMatrix(m.m, *this);
             m.m[3][3] = m_scale;
             m.Translate(m_pos);
             *(CMatrix *)p = m;
             p += 16;
         }
-        p[0] = ((n2 * 2 + 1) + (n2 * 3 + 1) + (n2 + 8 + n2 * 3) + 3) / 4 | 0x10000000;
+        p[0] = ((n2 * 2 + 1) + (n2 * 3 + 1) + (n2 + 8 + n2 * 3) + 3) / 4 | DmaTagCnt;
         p[1] = 0;
         p += 2;
         *p++ = 0;
-        *p++ = 0x6c018000;
+        *p++ = VifUnpackV4_32 | (1 << 16) | VifTops;
         *(unsigned long *)p = (unsigned long)n2 | ((unsigned long)1 << 15) | ((unsigned long)1 << 46)
             | ((unsigned long)0x1c << 47) | ((unsigned long)0 << 58) | ((unsigned long)3 << 60);
-        ((unsigned long *)p)[1] = 0x412;
+        ((unsigned long *)p)[1] = GifVertexRegisters;
         p += 4;
         *p++ = (cols1 << 17) | 0x64008001;
         base = m_pData->m_vertex + row * n;
         v0 = base;
         v1 = base + n;
+        const float uOffset = m_uOffset;
+        const float vOffset = m_vOffset;
         for (i = 0; i < n; i++, v0++, v1++) {
             float uv0[4], uv1[4];
 
-            uv0[0] = v0->u + m_uOffset;
-            uv0[1] = v0->v + m_vOffset;
-            uv1[0] = v1->u + m_uOffset;
-            uv1[1] = v1->v + m_vOffset;
+            uv0[0] = v0->u + uOffset;
+            uv0[1] = v0->v + vOffset;
+            uv1[0] = v1->u + uOffset;
+            uv1[1] = v1->v + vOffset;
             *p++ = *(unsigned int *)&uv0[0];
             *p++ = *(unsigned int *)&uv0[1];
             *p++ = *(unsigned int *)&uv1[0];
@@ -109,14 +123,22 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
         }
         v0 = base;
         v1 = base + n;
-        *p++ = (n2 + 1) | 0x6e000000 | ((n2 << 16) | 0x8000);
+        const unsigned int colorAddress = n2 + 1;
+        const unsigned int colorLength = (unsigned int)n2 << 16;
+        unsigned int *colorCommand = p++;
+        *colorCommand = (colorLength | VifUnpackV4_8) | (colorAddress | VifTops);
         for (i = 0; i < n; i++, v0++, v1++) {
-            *p++ = v0->r | (v0->g << 8) | (v0->b << 16) | (v0->a << 24);
-            *p++ = v1->r | (v1->g << 8) | (v1->b << 16) | (v1->a << 24);
+            *p++ = v0->r | ((unsigned int)v0->g << 8) |
+                   ((unsigned int)v0->b << 16) | ((unsigned int)v0->a << 24);
+            *p++ = v1->r | ((unsigned int)v1->g << 8) |
+                   ((unsigned int)v1->b << 16) | ((unsigned int)v1->a << 24);
         }
         v0 = base;
         v1 = base + n;
-        *p++ = (n2 * 2) | 0x68000001 | ((n2 << 17) | 0x8000);
+        const unsigned int vectorAddress = (unsigned int)n2 * 2;
+        const unsigned int vectorLength = (unsigned int)n2 << 17;
+        unsigned int *vectorCommand = p++;
+        *vectorCommand = (vectorAddress | VifUnpackV3_32 | 1) | (vectorLength | VifTops);
         for (i = 0; i < n; i++, v0++, v1++) {
             *p++ = *(unsigned int *)&v0->pos.x;
             *p++ = *(unsigned int *)&v0->pos.y;
@@ -128,12 +150,14 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
         v0 = base;
         v1 = base + n;
         for (i = 0; i < n; i++, v0++, v1++) {
-            *p++ = *(unsigned int *)&v0->normal.x;
-            *p++ = *(unsigned int *)&v0->normal.y;
-            *p++ = *(unsigned int *)&v0->normal.z;
-            *p++ = *(unsigned int *)&v1->normal.x;
-            *p++ = *(unsigned int *)&v1->normal.y;
-            *p++ = *(unsigned int *)&v1->normal.z;
+            const CVector &first = v0->normal;
+            const CVector &second = v1->normal;
+            *p++ = *(const unsigned int *)&first.x;
+            *p++ = *(const unsigned int *)&first.y;
+            *p++ = *(const unsigned int *)&first.z;
+            *p++ = *(const unsigned int *)&second.x;
+            *p++ = *(const unsigned int *)&second.y;
+            *p++ = *(const unsigned int *)&second.z;
         }
         p = PostsetChunk(p);
     }

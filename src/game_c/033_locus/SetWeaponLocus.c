@@ -109,9 +109,10 @@ loop_3:
             if (*temp_s8->state >= 0) {
                 var_v1_2 = var_a4 * 0xEC0;
                 if (temp_s8->motion >= 0x80) {
-                    temp_v0 = temp_s8->attack;
-                    if (!(temp_s8->frame <= ((f32)temp_v0->end_frame + 8.0f)))
+                    const WeaponAttack *frame_attack = temp_s8->attack;
+                    if (!(temp_s8->frame <= ((f32)frame_attack->end_frame + 8.0f)))
                         goto block_28;
+                    temp_v0 = frame_attack;
                     temp_a0 = M2C_FIELD(var_s5, const WeaponMotion **, 0x18);
                     temp_a3 = ((s32)temp_a0->attack->mask >> (var_a4 * 4)) & 0xF;
                     if (!temp_a3)

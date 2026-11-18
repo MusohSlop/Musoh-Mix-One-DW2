@@ -20,7 +20,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 751,
+ "score": 749,
+ "clip_comparison": "Check the X component against W in operand order. This restores both original loads without changing unordered comparison behavior. All 58 relocations resolve and all 12 owned bytes match.",
  "blocker": "The spherical normal uses the original sp+32 object and sp+368 pointer spill. Remaining prologue frame, register allocation, clipping and packet scheduling differ (2132/2120 bytes, 656/640-byte frames).",
  "wave091": "Eight bounded builds: native984; captured zero and specular cursors956; basis row cursor/packet cursor/clip zmask931; old991111-01 profile1226 rejected; shared lighting counters907; scoped color counters/nextClip834; native basis row/column helpers773; targeted no-rerun-loop-opt769 retained. Original local vector/matrix offsets and 255.0f RGB initialization recovered; no static fake stack, placeholder intrinsics, raw mangled calls or invented padding remain.",
  "rtl_phase_resume": {

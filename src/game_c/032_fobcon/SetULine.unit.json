@@ -16,7 +16,9 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 155,
+ "score": 77,
+ "record_and_grid_cursor": "Calculate each record successor before its header check and advance to it only when that header is consumed. Keep allocation in the null-grid branch. The checker resolves 14 relocations and compares 820 candidate bytes against 816 original bytes.",
+ "subcell_index": "Calculate the signed column remainder before the signed row stride. The 5-by-5 slot lookup follows the original operand order. The checker compares 816 code bytes and resolves all 14 relocations.",
  "wave118": "The unit-line image uses a signed point count, distinct 8-byte cell and block records, and 12-byte position records. The byte cursor recovers one allocation difference, and the native 25-pointer aligned grid retains the 112-byte allocation. Direct MISMATCH at 804/816 bytes with 14 relocations and no owned data. Eight compiler checks including baseline.",
  "stage149": "Original SetULine and SetLine retain a shared floating-point zero for up X and cross-product Y across the outer-product call. Preserving it restores the float save and restore and the original 816-byte extent. Whole MISMATCH at 816 of 816 bytes with 14 resolved relocations. Cell grid selection, signed subcell remainder scheduling and loop register allocation still differ."
 }

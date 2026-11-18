@@ -134,9 +134,11 @@ extern unsigned pline[3][16];
 static __inline__ unsigned append_message(char *dest, const char *source)
 {
     unsigned col, lines, i;
+    char *end = dest;
 
-    while (*dest)
-        dest++;
+    while (*end)
+        end++;
+    dest = end;
     col = 0;
     lines = 0;
     for (i = 0; i < 462; i++) {

@@ -40,12 +40,12 @@ void set_vu1_part_data(VuPart *p, float direction[4], float spread, float speed)
    unsigned char *byte_base = (unsigned char *)p + i * sizeof(PBlock);
    PVertex *first = p->block[i].vertex;
 
-   BLOCK_WORD(byte_base, tail[3]) = 0;
-   color = first->color;
    BLOCK_WORD(byte_base, tail[1]) = 0;
    pos = first->pos;
    BLOCK_WORD(byte_base, tail[2]) = 0;
    velocity = first->velocity;
+   BLOCK_WORD(byte_base, tail[3]) = 0;
+   color = first->color;
   }
   for(j=0;j<4;j++,pos+=12,velocity+=12,color+=12){
    if(1.0f<spread){

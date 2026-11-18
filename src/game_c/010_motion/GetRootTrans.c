@@ -23,12 +23,12 @@ void GetRootTrans(float time, const RootMotionStream *motion, float trans[3])
             if (stride == 1) {
                 value = *(const float *)channel;
             } else {
-                const float *key = (const float *)channel;
+                const float *key;
                 float prev = 0.0f, u, u2;
                 int j = 0;
 
-                if (key[0] <= time) {
-                    const float *k = key;
+                if (*(const float *)channel <= time) {
+                    const float *k = (const float *)channel;
 
                     do {
                         prev = *k;
@@ -36,6 +36,7 @@ void GetRootTrans(float time, const RootMotionStream *motion, float trans[3])
                         j += stride;
                     } while (*k <= time);
                 }
+                key = (const float *)channel;
                 u = (time - prev) / (key[j] - prev);
                 u2 = u * u;
                 value = u2 * u * key[j + 1] + u2 * key[j + 2] + u * key[j + 3] + key[j + 4];

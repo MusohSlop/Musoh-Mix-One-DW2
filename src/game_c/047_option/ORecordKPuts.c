@@ -36,57 +36,57 @@ extern void KPrintf(unsigned char *output, const signed char *format, ...);
 extern int KPuts(char *text);
 extern void KPutsPlMozaikuOnOff(unsigned int index, int enabled);
 
-static __inline__ const OptionRecord *GetRecord(unsigned int kind, int category, int index)
-{
-    return &gstatus.entries[kind][gstatus.record[category]][index];
-}
+#define RecordMetric(field, offset) \
+    (*(const int *)(((const unsigned char *)&gstatus.entries + \
+                    (unsigned int)&((OptionRecord *)0)->field) + (offset)))
 
-#define PrintRecord(has_time, output, format, rank, name, entry) \
-    PrintRecord_##has_time(output, format, rank, name, entry)
-#define PrintRecord_0(output, format, rank, name, entry) \
+#define PrintRecord_0(output, format, rank, name, offset) \
     KPrintf((unsigned char *)(output), (const signed char *)(format), \
-            (unsigned char *)(rank), (unsigned char *)(name), (entry)->value1, (entry)->value2)
-#define PrintRecord_1(output, format, rank, name, entry) \
+            (unsigned char *)(rank), (unsigned char *)(name), RecordMetric(value1, offset), \
+            RecordMetric(value2, offset))
+#define PrintRecord_1(output, format, rank, name, offset) \
     KPrintf((unsigned char *)(output), (const signed char *)(format), \
-            (unsigned char *)(rank), (unsigned char *)(name), (entry)->value1, \
-            (entry)->value2, (entry)->value3)
+            (unsigned char *)(rank), (unsigned char *)(name), RecordMetric(value1, offset), \
+            RecordMetric(value2, offset), RecordMetric(value3, offset))
 
-#define DisplayRecord(category, name_kind, format_index, has_time) do { \
-    const char *source = chara_name[GetRecord(name_kind, category, index)->character]; \
-    const char **format = &fmt172[format_index]; \
-    const char **rank = &numalp[index]; \
+#define DisplayRecord(category, has_time) { \
     char *output = msg172, *name = name172; \
-    const OptionRecord *entry; \
+    const char *source = chara_name[gstatus.entries[kind][gstatus.record[category]][index].character]; \
+    const char **format = &fmt172[kind * 2 + (index & 1)]; \
+    const char **rank = &numalp[index]; \
+    unsigned int record_offset; \
     int handle; \
     if (strlen(source) < 5) { \
         name172[0] = source[0]; \
         name172[1] = source[1]; \
-        name[3] = 0x40; \
         name[2] = 0x81; \
+        name[3] = 0x40; \
         name172[4] = source[2]; \
         name172[5] = source[3]; \
         name172[6] = 0; \
     } else { \
         strcpy(name, source); \
     } \
-    entry = GetRecord(kind, category, index); \
-    PrintRecord(has_time, output, *format, *rank, name, entry); \
+    record_offset = index * sizeof(OptionRecord) + \
+        gstatus.record[category] * sizeof(gstatus.entries[0][0]) + \
+        kind * sizeof(gstatus.entries[0]); \
+    PrintRecord_##has_time(output, *format, *rank, name172, record_offset); \
     handle = KPuts(msg172); \
     ocp->text[index] = handle; \
     KPutsPlMozaikuOnOff(handle, 1); \
-} while (0)
+}
 
 void ORecordKPuts(unsigned int kind, int index)
 {
     switch (kind) {
     case 0:
-        DisplayRecord(0, kind, kind * 2 + (index & 1), 0);
-        return;
+        DisplayRecord(0, 0);
+        break;
     case 1:
-        DisplayRecord(1, 1, 2 + (index & 1), 0);
-        return;
+        DisplayRecord(1, 0);
+        break;
     case 2:
-        DisplayRecord(2, 2, 4 + (index & 1), 1);
-        return;
+        DisplayRecord(2, 1);
+        break;
     }
 }

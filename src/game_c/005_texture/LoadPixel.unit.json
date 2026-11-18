@@ -6,7 +6,8 @@
   "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a",
-  "--flag=-fno-gcse"
+  "--flag=-fno-gcse",
+  "--flag=-fno-expensive-optimizations"
  ],
  "check": [
   "--relocate"
@@ -17,7 +18,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 202,
+ "score": 63,
+ "upload_environment": "Use the local typed SDK upload environment in both transfer calls, as in LoadTim2Img. The SDK call sites and the PSM register align with the original. The checker resolves 17 relocations and compares 656 candidate bytes against 664 original bytes.",
+ "scheduling_pass": "Disable expensive optimization alongside the existing GCSE setting. Relocated comparison covers 656/664 bytes and resolves all 16 relocations.",
  "blocker": "648/664 bytes. Saved-register allocation, TIM dimension/transfer argument scheduling, and exponent loop alignment still differ.",
  "note": "Wave091-D eight trials: 432;64-bit result/constant, full64-bit descriptor load and allocator type/arity476; short-return do/while exponent helper368; header base/native row width358; no-strict-aliasing358;64-bit mode333; no-expensive-optimizations341;991111-01 profile333. Retained990721/no-gcse profile. No macros or volatile; no extra unused call arguments. Resume A: actual void game/free helpers, pointer memcpy, unsigned pMalloc and exact short SDK arguments improve333->329; native header rewrite460 and stream form503 rejected. Four probes plus final whole check.",
  "native_texture_descriptor": "Use the same unsigned halfword transfer count as exact LoadTim2Img. Share the original texture-bank reload across the height exponent and descriptor address. Score 294 to 272, whole MISMATCH with 15 resolved relocations and no owned data.",

@@ -15,8 +15,9 @@
   "0x26fd58"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 10,
+ "state": "exact",
+ "score": 0,
+ "verified_match": "Select the morale-message leader in the current leader variable and give the second army scan its own local cursor. The Japanese executable comparison matches all 4676 code bytes, all 100 code relocations and all 40 literal bytes.",
  "blocker": "The flag-6 morale group address and flag-8 scan differ in ten register operands. Instruction order and size match.",
  "note": "Recovered the shared message and scan origins, the fixed reinforcement army row, and separate morale-message group access. All 40 owned literal bytes match."
 }

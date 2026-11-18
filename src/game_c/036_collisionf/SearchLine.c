@@ -1,11 +1,6 @@
 #include "ee_macros.h"
 #include "036_collisionf.h"
 
-typedef struct LineSweepSegment {
-    CVec4 vertices[2];
-    CVec4 plane;
-} LineSweepSegment;
-
 static __inline__ void normalize_segment(float *direction,const float *to,const float *from) {
  CVec4 delta;
  ee_vsub_xyzw(delta,to,from);
@@ -16,9 +11,10 @@ int SearchLine(float *position,float *normal,LineSelection *selection,const floa
  CVec4 direction;
  LineData *data=selection->data;
  int total=data->count;
- short first=selection->first,count=selection->count;
  unsigned short available=selection->count;
- const LineSweepSegment *line;
+ short count=selection->count;
+ int first=selection->first;
+ const LineRecord *line;
  int last,index,i,result;
  if(selection->mode!=1){
   switch(part){
@@ -26,58 +22,70 @@ int SearchLine(float *position,float *normal,LineSelection *selection,const floa
    case 1:
     if(selection->mode==2)count=available-selection->start;
     else count=selection->end-selection->start;
-    first+=selection->start;
+    first=(short)(first+selection->start);
     break;
-   case 2:first+=selection->end;count=available-selection->end;break;
+   case 2: {
+    unsigned short end = selection->end;
+    count = available - end;
+    first = (short)(first + end);
+    break;
+   }
   }
  }
- if(first>0){first--;count++;}
+ if(first>0){first=(short)(first-1);count++;}
  last=total-1;
  if(first+count<last)count++;
- line=(const LineSweepSegment *)data->lines+first;
+ line=data->lines+first;
  normalize_segment(direction,to,from);
- for(i=0,index=first;i<count;i++,index++,line++){
+ if (count <= 0)
+  return 0;
+ i = 0;
+ index = first;
+ do {
   result=CalcPolyVert(position,normal,from,to,direction,
-                      line->plane,line->vertices,2,selection->closed==0);
-  if(!result)continue;
-  if(selection->closed==1){
-   if(index==0 || index==last)ioEdge=1;else ioEdge=0;
-  }
-  if(result==1){UPDATE_DIRECTION();}
-  if(result==1 || result==3){
-   if(index<last){
-    if(CalcPolyVert(position,normal,from,to,direction,(line+1)->plane,(line+1)->vertices,2,0)){
-     if(collAttr&4){
-      if(index+1>=last)return 1;
+                      line->vertex[2],line->vertex,2,selection->closed==0);
+  if (result) {
+   if(selection->closed==1){
+    if(index==0 || index==last)ioEdge=1;else ioEdge=0;
+   }
+   if(result==1){UPDATE_DIRECTION();}
+   if(result==1 || result==3){
+    if(index<last){
+     if(CalcPolyVert(position,normal,from,to,direction,(line+1)->vertex[2],(line+1)->vertex,2,0)){
+      if(collAttr&4){
+       if(index+1>=last)return 1;
+       UPDATE_DIRECTION();
+       CalcPolyVert(position,normal,from,to,direction,(line+2)->vertex[2],(line+2)->vertex,2,0);
+       return 1;
+      }
       UPDATE_DIRECTION();
-      CalcPolyVert(position,normal,from,to,direction,(line+2)->plane,(line+2)->vertices,2,0);
-      return 1;
+      if(CalcPolyVert(position,normal,from,to,direction,line->vertex[2],line->vertex,2,0))return 1;
+      return result != 0;
      }
-     UPDATE_DIRECTION();
-     if(CalcPolyVert(position,normal,from,to,direction,line->plane,line->vertices,2,0))return 1;
-     return 1;
+    }else if(selection->closed==0){
+     const LineRecord *head = data->lines;
+     if(CalcPolyVert(position,normal,from,to,direction,head->vertex[2],head->vertex,2,0))return 1;
     }
-   }else if(selection->closed==0){
-    const LineSweepSegment *head = (const LineSweepSegment *)data->lines;
-    if(CalcPolyVert(position,normal,from,to,direction,head->plane,head->vertices,2,0))return 1;
+   }
+   if(result==1 || result==2){
+    if(index>0){
+     if(!CalcPolyVert(position,normal,from,to,direction,(line-1)->vertex[2],(line-1)->vertex,2,0))return 1;
+     if(!(collAttr&4))return 1;
+     if(index-1<=0)return 1;
+     UPDATE_DIRECTION();
+     if(CalcPolyVert(position,normal,from,to,direction,(line-2)->vertex[2],(line-2)->vertex,2,0))return 1;
+     return result != 0;
+    }else{
+     const LineRecord *end;
+     if(selection->closed!=0)return 1;
+     end = data->lines + total;
+     if(CalcPolyVert(position,normal,from,to,direction,end[-1].vertex[2],end[-1].vertex,2,0))return 1;
+     return result != 0;
+    }
    }
   }
-  if(result==1 || result==2){
-   if(index>0){
-    if(!CalcPolyVert(position,normal,from,to,direction,(line-1)->plane,(line-1)->vertices,2,0))return 1;
-    if(!(collAttr&4))return 1;
-    if(index-1<=0)return 1;
-    UPDATE_DIRECTION();
-    if(CalcPolyVert(position,normal,from,to,direction,(line-2)->plane,(line-2)->vertices,2,0))return 1;
-    return 1;
-   }else{
-    const LineSweepSegment *tail;
-    if(selection->closed!=0)return 1;
-    tail = (const LineSweepSegment *)data->lines + last;
-    if(CalcPolyVert(position,normal,from,to,direction,tail->plane,tail->vertices,2,0))return 1;
-    return 1;
-   }
-  }
- }
+  index++;
+  line++;
+ } while (++i < count);
  return 0;
 }

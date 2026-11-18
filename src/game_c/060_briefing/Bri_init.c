@@ -357,6 +357,7 @@ void Bri_init(int mode)
     for(frame=0;frame<2;frame++){
         BriPacket *p;
         int rect[4];
+        BriGour *select_vertices;
         g_set_DefMenuEnv((char *)brbuf+0x20a0+frame*0x90);
         SetAlphaEnv((u64 *)((char *)brbuf+0x20e0+frame*0x90),2,128,128,1);
         g_make_mode_moji_vifgt((char *)brbuf+frame*0x5a0);
@@ -370,6 +371,7 @@ void Bri_init(int mode)
             set_init_data(rect,bf_sp_data[i]+4,1);sll_4(rect);set_sprt_uv(s,rect);
             if((unsigned)i<3)s->rgba=0x180606060ULL;
         }
+        select_vertices = p->sel;
         p->tag3a0[0]=SPTEX_TAG[0]+18;p->tag3a0[1]=(SPTEX_TAG[1]&~15ULL)|7;
         for(i=0;i<18;i++){
             BriSprt *s=&p->bar[i];
@@ -420,7 +422,7 @@ void Bri_init(int mode)
         }
         selgifcnt=1;p->tagb10[0]=GR_TAG[0]+2;p->tagb10[1]=GR_TAG[1];
         {
-            BriGour *g = p->sel;
+            BriGour *g = select_vertices;
             short (*style)[9] = bf_sp_data + 3;
 
             for (i = 0; i < 2; i++, g++, style++) {

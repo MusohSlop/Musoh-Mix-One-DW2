@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 612,
+ "score": 605,
+ "atlas_axis_spans": "Compute the signed row and column spans before converting either endpoint to fixed-point texture coordinates. Two instruction words return to their original offsets with no losses. The checker compares 812 of 840 bytes and resolves all 17 relocations.",
  "note": "Checkpoint 136: VGT_TAG and KspbufSelect establish the 144-byte glyph packet. Use verified TEX0 and CLUT address arithmetic, GS vertex fields, and the native selector and color helper arities. Whole 812/840 B MISMATCH, score 639 to 612, 17 relocations. Eight bounded checks. Stack allocation and coordinate scheduling remain."
 }

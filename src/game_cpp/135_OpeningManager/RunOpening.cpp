@@ -53,6 +53,18 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
  FlushCache(0);sceGsSyncPath(0,0);
  if(_16_GLOBAL_$N$g_pad$g_pScene==&_16_GLOBAL_$N$g_pad$g_scene00)ForceBreak__Fv();
  gray.Clear();DisableIntc(2);RemoveIntcHandler(2,_16_GLOBAL_$N$g_pad$g_nVSyncHandlerID);_16_GLOBAL_$N$g_pad$g_pScene->Release();
- if(aborted){kSndWrapBGMstop();msSeOn(8,info->canStart?2:4,112,64,60);kSndWrapFlush(1);sceGsSyncV(0);ClearScreen__16_GLOBAL_$N$g_padUc(0);if(info->canStart)for(int i=0;i<15;i++)sceGsSyncV(0);}
- MEMFREE(_16_GLOBAL_$N$g_pad$g_pDisplayList[0]);_16_GLOBAL_$N$g_pad$g_pDisplayList[0]=0;return aborted;
+ U *displayList = _16_GLOBAL_$N$g_pad$g_pDisplayList[0];
+ if (aborted) {
+  kSndWrapBGMstop();
+  msSeOn(8,info->canStart?2:4,112,64,60);
+  kSndWrapFlush(1);
+  sceGsSyncV(0);
+  ClearScreen__16_GLOBAL_$N$g_padUc(0);
+  if (info->canStart)
+   for (int i = 0; i < 15; i++) sceGsSyncV(0);
+  displayList = _16_GLOBAL_$N$g_pad$g_pDisplayList[0];
+ }
+ MEMFREE(displayList);
+ _16_GLOBAL_$N$g_pad$g_pDisplayList[0] = 0;
+ return aborted;
 }

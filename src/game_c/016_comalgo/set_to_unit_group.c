@@ -110,27 +110,43 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     unsigned int rank;
 
     locus = get_locus_id(g);
-    us->side = g->side;
-    us->leader = 0;
-    us->index = g->index;
-    us->inactive = 0;
+    {
+        u8 side = g->side;
+        u8 index;
+        us->side = side;
+        index = g->index;
+        us->leader = 0;
+        us->index = index;
+        us->inactive = 0;
+    }
     us->def = g->def;
     lead->hpmax = lead->hp = g->hp;
-    lead->cell[0] = g->from[0];
-    n = g->units - 1;
-    rest = g->current - g->hp;
-    if (rest < n) rest = n;
-    lead->cell[1] = g->from[1];
+    {
+        u8 x = g->from[0];
+        short hp = g->hp;
+        u8 units = g->units;
+        short current = g->current;
+
+        lead->cell[0] = x;
+        n = units - 1;
+        rest = current - hp;
+        if (rest < n) rest = n;
+        lead->cell[1] = g->from[1];
+    }
     if (g->def->type != 4) {
         can_put_block(g, place, g->flags);
         lead->desiredHeading = g->angle;
     } else {
         lead->desiredHeading = sg_wrap(ee_div_s(g->def->direction * 45.0f * SG_PI, 180.0f));
     }
-    lead->world.v[0] = g->x;
-    lead->world.v[1] = -100000.0f;
-    lead->world.v[3] = 1.0f;
-    lead->world.v[2] = g->z;
+    {
+        float z;
+        lead->world.v[0] = g->x;
+        lead->world.v[1] = -100000.0f;
+        z = g->z;
+        lead->world.v[3] = 1.0f;
+        lead->world.v[2] = z;
+    }
     lead->block[0] = fptosi(g->x) / 1000;
     lead->block[1] = fptosi(g->z) / 1000;
     lead->dst[0] = sg_wrap(ee_div_s(g->direction * 45.0f * SG_PI, 180.0f));

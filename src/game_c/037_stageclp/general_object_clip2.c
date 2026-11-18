@@ -41,10 +41,19 @@ extern struct Gobject *pGobjHead;
 extern struct Gobject *pGob_tr;
 extern struct Gobject *pGob_tr_tmp;
 
+static __inline__ int classify_bounds(struct Gobject *object)
+{
+    long clip1, clip2;
+    stage_bbox_vec(object->box.minimum, object->box.maximum);
+    clip1 = stage_bbox_clip1();
+    clip2 = stage_bbox_clip2();
+    return stage_bbox_type(clip1, clip2, object->attr);
+}
+
 void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
 {
     struct Gobject *object;
-    unsigned int attr;
+    unsigned int attr, clear_mask;
     int type, i;
 
     if (mode == GOBJECT_CLIP_OPAQUE) {
@@ -58,20 +67,20 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
         object = pGob_tr;
     }
     for (i = 0; object; object = object->next, i++) {
-        long clip1, clip2;
         int cell_x, cell_z;
 
         if (mode == GOBJECT_CLIP_OPAQUE) {
             if (object == pGob_tr)
                 break;
-            if (object->attr & 4) {
+            attr = object->attr;
+            if (attr & 4) {
                 if (object->alpha > 48)
                     object->alpha -= 8;
                 else
                     object->alpha = 48;
                 pGob_tr_tmp = object;
-                object->attr &= ~4;
-                continue;
+                clear_mask = ~4U;
+                goto clear_flags;
             }
             if (object->alpha < 0x80)
                 object->alpha += 8;
@@ -92,18 +101,17 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
         if (cell_x < x0 - GOBJECT_CLIP_CELL_MARGIN || x1 + GOBJECT_CLIP_CELL_MARGIN < cell_x
             || (cell_z = object->coarse_cell.z) < z0 - GOBJECT_CLIP_CELL_MARGIN
             || z1 + GOBJECT_CLIP_CELL_MARGIN < cell_z) {
-            object->attr = attr & ~0xf;
-            continue;
+            clear_mask = ~0xfU;
+            goto clear_flags;
         }
-        stage_bbox_vec(object->box.minimum, object->box.maximum);
-        clip1 = stage_bbox_clip1();
-        clip2 = stage_bbox_clip2();
-        type = stage_bbox_type_or(clip1, clip2, attr);
+        type = classify_bounds(object);
         if (type) {
             object->attr = attr | type;
             STAGE_PUSH_LINK(object, mode + GOBJECT_LINK_BASE)
         } else {
-            object->attr = attr & ~0xf;
+            clear_mask = ~0xfU;
+clear_flags:
+            object->attr = attr & clear_mask;
         }
     }
 }

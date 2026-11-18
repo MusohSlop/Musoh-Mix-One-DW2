@@ -22,7 +22,7 @@ struct GSFrame {
 };
 union GSDisplay {
     U64 value;
-    int words[2];
+    unsigned int words[2];
     struct {
         U64 x:12, y:11, magh:4, magv:2, pad29:3, width:12, height:11, pad55:9;
     } fields;
@@ -79,9 +79,14 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     bytes=_16_GLOBAL_$N$g_pad$g_nScreenHeight*(_16_GLOBAL_$N$g_pad$g_nPixelFormat==0?2560:1280);
     if(!field) {
         FlushCache(0);
-        g_gsDBuff.registers.disp[1].dispfb.fields.base=(unsigned)bytes>>12;
-        g_gsDBuff.registers.draw0.frame.fields.base=(unsigned)bytes>>12;
-        g_gsDBuff.registers.disp[1].display.fields.height=_16_GLOBAL_$N$g_pad$g_nScreenHeight-1;
+        GSDBuff *buffer = &g_gsDBuff;
+        GSDisplayEnvironment &display = buffer->registers.disp[1];
+        GSDrawEnvironment &draw = buffer->registers.draw0;
+        int height = _16_GLOBAL_$N$g_pad$g_nScreenHeight - 1;
+        unsigned base = (unsigned)bytes >> 12;
+        draw.frame.fields.base = base;
+        display.dispfb.fields.base = base;
+        display.display.fields.height = height;
         bytes*=3;
     }
     else bytes+=(int)((g_gsDBuff.registers.draw0.depth.fields.base)*8192);

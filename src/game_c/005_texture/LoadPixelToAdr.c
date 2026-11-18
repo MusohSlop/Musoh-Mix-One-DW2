@@ -1,5 +1,7 @@
 /* texture.c: upload a TIM image to a supplied GS address and return TEX0. */
-typedef unsigned long long u64;
+#include "005_texture.h"
+
+typedef struct sceGsLoadImage sceGsLoadImage;
 
 typedef struct {
     unsigned int size;
@@ -10,9 +12,9 @@ typedef struct {
 extern void FlushCache(int), SetDraw(int), WaitLoadImage(void), free(void *);
 extern void get_buff_w(int, unsigned short *, unsigned short *);
 extern void *pMalloc(unsigned int), *memcpy(void *, const void *, unsigned int);
-extern int sceGsSetDefLoadImage(void *, short, short, short, short, short, short, short);
-extern int sceGsExecLoadImage(void *, void *);
-extern char LoadImageEnv[];
+extern int sceGsSetDefLoadImage(sceGsLoadImage *, short, short, short, short, short, short, short);
+extern int sceGsExecLoadImage(sceGsLoadImage *, u128 *);
+extern sceGsLoadImage LoadImageEnv;
 
 static __inline__ short TexturePower(short size)
 {
@@ -26,7 +28,8 @@ static __inline__ short TexturePower(short size)
 
 u64 LoadPixelToAdr(const TimImage *image, unsigned int type, u64 address)
 {
-    void *env = LoadImageEnv, *pixels;
+    sceGsLoadImage *env = &LoadImageEnv;
+    u128 *pixels;
     unsigned short adjusted_width, adjusted_height;
     unsigned short blocks;
     const unsigned char *cursor = (const unsigned char *)image;

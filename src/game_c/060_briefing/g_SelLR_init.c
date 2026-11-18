@@ -25,11 +25,15 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int coun
     tag[1] = GR_TAG[1];
     for (i = 0; i < count; i++) {
         init_gour(&gour->tag, 1);
-        x = gScreenX;
-        if (i >= selgifcnt) {
-            x += pos->x + 16;
-        } else {
-            x += pos->x;
+        {
+            int style_x;
+            x = gScreenX;
+            style_x = pos->x;
+            if (i < selgifcnt) {
+                x += style_x;
+            } else {
+                x += style_x + 16;
+            }
         }
         if (i < selgifcnt) {
             x0 = (x + 16) * 16;
@@ -51,7 +55,10 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int coun
         y3 = (origin_y + 32) / gResV_div;
         y3 += gScreenY;
         gour->vertex[2].xyz.x = x2;
-        gour->vertex[3].xyz.x = gour->vertex[1].xyz.x = gour->vertex[0].xyz.x;
+        {
+            const GsprmGourVtx *first = &gour->vertex[0];
+            gour->vertex[3].xyz.x = gour->vertex[1].xyz.x = first->xyz.x;
+        }
         gour->vertex[1].xyz.z = z;
         gour->vertex[2].xyz.z = z;
         gour->vertex[3].xyz.z = z;

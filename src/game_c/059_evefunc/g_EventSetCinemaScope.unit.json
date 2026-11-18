@@ -16,9 +16,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 126,
+  "score": 86,
  "note": "wave091 C earlier helper/temporary/unsigned-divisor probes conservatively3 attempts, source unchanged174. Clean transfer to A: native144-byte frame/48-byte tile getter174; typed ushort XYZ point helper with canonical XYZ store order246 rejected. Restored original174; total5/8.",
  "wave118": "Compute the vertical offset before binding the two scoped tile views. The original issues both unsigned divisions before the first tile write, and the resulting source recovers that dataflow. Whole MISMATCH308/304 B, 10 grounded relocations, no owned data. Remaining packet-store order and caller-side register allocation.",
  "cinema_packet_layout": "Use matching types for the 144-byte frame packet and two tile payloads in both initializer and draw code. The GIF tag and tile primitive words follow the original initialization and SDK packet. Whole MISMATCH with relocated code identical to the prior build.",
- "native_cinema_draw": "Use the full 144-byte packet size for the nine-quadword VIF reference. The exact initializer places both edges 32 pixels apart. Divide in pixel units, then convert that height to the GS XY scale of 16 subpixels per pixel for the two edge writes. The pinned build preserves all prior instructions and 10 relocations at score 126. The remaining divider-delay and store scheduling leaves the build at 308 of the original 304 bytes."
+  "native_cinema_draw": "Use the full 144-byte packet size for the nine-quadword VIF reference. The exact initializer places both edges 32 pixels apart. Divide in pixel units, then convert that height to the GS XY scale of 16 subpixels per pixel for the two edge writes.",
+  "inactive_tile_schedule": "In the inactive arm, write the upper X coordinate before calculating height. This moves the divide-by-zero check after the tile write and restores the full VIF reference tail. Pinned relocation-aware comparison remains MISMATCH at 304/304 bytes, with 38 of 76 words matching at their original offsets, up from 15, and all 10 relocations resolved. The alignment score improves from 126 to 86."
 }

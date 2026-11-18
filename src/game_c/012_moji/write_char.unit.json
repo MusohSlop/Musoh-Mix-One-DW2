@@ -16,7 +16,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 296,
+ "score": 204,
  "blocker": "native sprite helper phase reduces496->296; remaining glyph branch/register shape and Wides reload/coordinate scheduling",
- "note": "C continuation: old eight probes addressed glyph lookup. Fresh sprite phase seven checks: baseline496, position+UV helpers296, GS XYZ bitfields475, packed union489, UV-only410, quotient-first514, endpoint UV helper296. Retain ordinary fields and canonical dimension helpers; final source rebuilt, whole checker MISMATCH, owned data MATCH."
+ "note": "C continuation: old eight probes addressed glyph lookup. Fresh sprite phase seven checks: baseline496, position+UV helpers296, GS XYZ bitfields475, packed union489, UV-only410, quotient-first514, endpoint UV helper296. Retain ordinary fields and canonical dimension helpers; final source rebuilt, whole checker MISMATCH, owned data MATCH.",
+ "atlas_coordinates": "Compute the atlas coordinates before advancing the sprite count and horizontal cursor, then write them to the sprite. The alignment score improves from 296 to 283 and original-offset coverage from 31 to 38 of 197 words. The checker compares 796 candidate bytes against 788 original bytes and verifies 31 relocations and all 84 owned .rodata bytes.",
+ "glyph_batch_pointer": "Exact init_dprint and flush_dprint establish Cbp as a GIF packet pointer. The original uses a 16-byte header followed by 64-byte sprite records. Keep the incoming character as a full-width int and form range offsets with unsigned arithmetic. Relocated MISMATCH 788/788 bytes, score 283 to 204, 103/197 same-offset words, 31 code relocations, all 84 owned table bytes MATCH."
 }

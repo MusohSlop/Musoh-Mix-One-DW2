@@ -6,7 +6,8 @@ enum {
     PAD_PRESSURE_BUTTONS = 12,
     PAD_SAVED_SAMPLES = 3,
     PAD_STICK_CENTER = 127,
-    PAD_SAMPLE_INVALID = 255
+    PAD_SAMPLE_INVALID = 255,
+    PAD_OUTPUT_ANALOG_OFFSET = 3 * sizeof(unsigned short) + 3 * sizeof(unsigned char)
 };
 
 typedef struct {
@@ -60,6 +61,8 @@ void PadFlush(void)
 
     for (port = 0; port < PAD_PORTS; port++) {
         PadOutput *out = &g_aPadData[port];
+        /* Use the whole record for the descending byte cursors. */
+        unsigned char *bytes = (unsigned char *)out;
         unsigned char *p, *pressure;
         int k;
 
@@ -69,14 +72,14 @@ void PadFlush(void)
         out->analogHeld = 0;
         out->analogPressed = 0;
         out->analogRepeated = 0;
-        p = out->analog + PAD_ANALOG_DIRECTIONS - 1;
+        p = bytes + PAD_OUTPUT_ANALOG_OFFSET + PAD_ANALOG_DIRECTIONS - 1;
         for (k = PAD_ANALOG_DIRECTIONS - 1; k >= 0; k--, p--)
             *p = 0;
-        pressure = out->pressure;
+        pressure = bytes + PAD_OUTPUT_ANALOG_OFFSET + PAD_ANALOG_DIRECTIONS + PAD_STICK_AXES;
         {
             unsigned char neutral = PAD_STICK_CENTER;
 
-            p = out->sticks + PAD_STICK_AXES - 1;
+            p = bytes + PAD_OUTPUT_ANALOG_OFFSET + PAD_ANALOG_DIRECTIONS + PAD_STICK_AXES - 1;
             for (k = PAD_STICK_AXES - 1; k >= 0; k--, p--)
                 *p = neutral;
         }

@@ -1,8 +1,7 @@
 /* Fire pillar sheet setup. */
 #include "ee_macros.h"
 typedef unsigned long long u64;
-typedef unsigned int u128 __attribute__((mode(TI)));
-typedef union {u128 value;float element[4];} Vector;
+typedef struct {float element[4];} Vector __attribute__((aligned(16)));
 typedef struct {u64 st;unsigned int rgba;float q;u64 xyz;} Vertex;
 typedef struct {Vertex vertex[4];char tail[48];} Strip;
 typedef struct Sheet {

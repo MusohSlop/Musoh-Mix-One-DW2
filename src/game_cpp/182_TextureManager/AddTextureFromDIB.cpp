@@ -44,7 +44,6 @@ struct Header {
  ImagePacket *image, *palette;
  int pad[2];
 };
-static inline void CopyPalette(Byte*&dst,RGBA*&src){for(int i=7;i>=0;i--){RGBA*p=src++;dst[0]=p->r;dst[1]=p->g;dst[2]=p->b;dst[3]=p->a;dst+=4;}}
 static inline void SetEnv(STexInfo *texture, U64 tex0)
 {
  texture->addrTex1 = 20;
@@ -67,67 +66,112 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  switch(dib.bits){case 8:paletteQwords=65;format=19;imageQwords=((unsigned)(dib.width*dib.height)>>4);break;case 24:case 32:imageQwords=((unsigned)(dib.width*dib.height)>>2);break;default:return 0;}
  short textureQwords=imageQwords+1;int total=textureQwords+(paletteQwords+sizeof(Header)/16);
  Header*h=(Header*)memalign(16,total*16);if(!h){Trace("(CTexture::ReadFromDIB) Cannot allocate memory 0x%0x qword.\n",total);return 0;}
- U64 dimensions=((U64)th<<30)|((U64)tw<<26);
- U64 buffer=((U64)tbw<<14)|0x4000000000000000UL;
- U64 mode=((U64)format<<20)|0x400000000UL;
- U64 tex0=(buffer|dimensions)|mode;
- h->texture.tex1=97;
- h->paletteCount=paletteQwords!=0;
+ const U64 dimensions = ((U64)th << 30) | ((U64)tw << 26);
+ const U64 buffer = ((U64)tbw << 14) | 0x4000000000000000UL;
+ const U64 mode = ((U64)format << 20) | 0x400000000UL;
+ const U64 tex0 = (buffer | dimensions) | mode;
+ h->texture.tex1 = 97;
+ h->paletteCount = paletteQwords != 0;
  SetSize(h,dib.width,dib.height);
- h->paletteSize=paletteQwords-1;
+ const int palettePayload = paletteQwords - 1;
+ const int texturePayload = textureQwords - 1;
+ h->paletteSize = palettePayload;
  h->additionalMipCount=0;
  h->psm=format;
  h->palettePsm=0;
- h->imageSize=textureQwords-1;
+ h->imageSize = texturePayload;
  SetEnv(&h->texture,tex0);
  ImagePacket *image = reinterpret_cast<ImagePacket *>(h + 1);
  ImagePacket *paletteImage = image + textureQwords;
- image->tag = ((textureQwords - 1) | 0x8000) | 0x800000000000000ULL;
+ image->tag = (texturePayload | 0x8000) | 0x800000000000000ULL;
  h->palette = paletteImage;
  h->image = image;
  image->regs = 0;
  Byte*dst=(Byte*)(image+1),*src=dib.pixels;int count=dib.width*dib.height;
  switch(dib.bits){
  case 8:
-  for(int i=count-1;i!=-1;i--) *dst++=*src++;
+  while (--count != -1) *dst++=*src++;
   break;
  case 24:{
   Byte *blue=dst+2, *alpha=dst+3;
-  for(int i=count-1;i!=-1;i--){
+  while (--count != -1){
    alpha[-3]=src[2];
    alpha[-2]=src[1];
    Byte blue_value=src[0];
    src+=3;
    *blue=blue_value;
    *alpha=128;
-   blue=(Byte *)((unsigned)blue+4);
-   alpha=(Byte *)((unsigned)alpha+4);
+   blue = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(blue) + 4);
+   alpha = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(alpha) + 4);
   }
   break;}
  case 32:{
   Byte *blue=dst+2, *alpha=dst+3;
-  for(int i=count-1;i!=-1;i--){
-   alpha[-3]=src[2];
-   alpha[-2]=src[1];
+  while (--count != -1){
+   Byte *const pixel = alpha - 3;
+   pixel[0]=src[2];
+   pixel[1]=src[1];
    *blue=src[0];
-   blue=(Byte *)((unsigned)blue+4);
+   blue = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(blue) + 4);
    Byte alpha_value=src[3];
    src+=4;
    *alpha=alpha_value;
-   alpha=(Byte *)((unsigned)alpha+4);
+   alpha = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(alpha) + 4);
   }
   break;}
  }
  if(paletteQwords){
   ImagePacket *pal = h->palette;
-  pal->tag = ((paletteQwords - 1) | 0x8000) | 0x800000000000000ULL;
+  pal->tag = (palettePayload | 0x8000) | 0x800000000000000ULL;
   pal->regs = 0;
   int i;
-  RGBA *p = dib.palette;
-  for(i=0;i<256;i++,p++)if(p->a)break;
-  if(i>=256){p=dib.palette;for(i=255;i>=0;i--,p++)p->a=128;}
-  dst=(Byte*)(pal+1);p=dib.palette;
-  for(i=0;i<8;i++){{for(int j=7;j>=0;j--){RGBA*q=p++;dst[0]=q->r;dst[1]=q->g;dst[2]=q->b;dst[3]=q->a;dst+=4;}}dst+=32;{for(int j=7;j>=0;j--){RGBA*q=p++;dst[0]=q->r;dst[1]=q->g;dst[2]=q->b;dst[3]=q->a;dst+=4;}}dst-=64;{for(int j=7;j>=0;j--){RGBA*q=p++;dst[0]=q->r;dst[1]=q->g;dst[2]=q->b;dst[3]=q->a;dst+=4;}}dst+=32;{for(int j=7;j>=0;j--){RGBA*q=p++;dst[0]=q->r;dst[1]=q->g;dst[2]=q->b;dst[3]=q->a;dst+=4;}}}
+  RGBA *alpha = dib.palette;
+  const RGBA *scan = alpha;
+  for(i=0;i<256;i++,scan++)
+   if(scan->a)break;
+  if(i>=256){
+   for(i=255;i>=0;i--,alpha++)
+    alpha->a=128;
+  }
+  Byte *output=(Byte *)(pal+1);
+  const RGBA *entry=dib.palette;
+  for (int block = 0; block < 8; block++) {
+   for (int j = 7; j >= 0; j--) {
+    const RGBA *q = entry++;
+    output[0] = q->r;
+    output[1] = q->g;
+    output[2] = q->b;
+    output[3] = q->a;
+    output += 4;
+   }
+   output += 32;
+   for (int j = 7; j >= 0; j--) {
+    const RGBA *q = entry++;
+    output[0] = q->r;
+    output[1] = q->g;
+    output[2] = q->b;
+    output[3] = q->a;
+    output += 4;
+   }
+   output -= 64;
+   for (int j = 7; j >= 0; j--) {
+    const RGBA *q = entry++;
+    output[0] = q->r;
+    output[1] = q->g;
+    output[2] = q->b;
+    output[3] = q->a;
+    output += 4;
+   }
+   output += 32;
+   for (int j = 7; j >= 0; j--) {
+    const RGBA *q = entry++;
+    output[0] = q->r;
+    output[1] = q->g;
+    output[2] = q->b;
+    output[3] = q->a;
+    output += 4;
+   }
+  }
  }
  files.Add((UI80 *)h);
  CTexture*t=new CTexture;if(!t)return 0;if(!t->Create((UI80 *)h,false))return 0;textures.Add(t);return 1;

@@ -15,8 +15,9 @@
     "0x228958"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 20,
-  "blocker": "slot sum remains a2 and list/world s1/s0 instead of original sum/list s0 and world s1",
-  "note": " | wave091/E: explicit list-slot pointer places list load in PkReserve delay slot, 29->20; remaining address/temp/world allocation. Other inline/reordered-load/no-gcse variants worse (eight attempts)."
+  "state": "exact",
+  "score": 0,
+  "native_slot_offset": "Calculate the byte index into the native pointer table before reading the list after the count word. The relocation-aware checker matches all 292 code bytes with three resolved relocations and no owned data.",
+  "note": " | wave091/E: explicit list-slot pointer places list load in PkReserve delay slot, 29->20; remaining address/temp/world allocation. Other inline/reordered-load/no-gcse variants worse (eight attempts).",
+  "selection_cursor": "Reuse the selection cursor for the list fetched from the slot. The relocated suffix at +0x2c through +0x120 matches, and original-offset coverage improves from 58 to 65 of 73 words. The alignment score increases from 20 to 24. Direct MISMATCH at 292 of 292 bytes with all three relocations resolved."
 }

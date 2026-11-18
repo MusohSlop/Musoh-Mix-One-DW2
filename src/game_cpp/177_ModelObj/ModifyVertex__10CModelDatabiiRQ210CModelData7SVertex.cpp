@@ -12,29 +12,34 @@ void CModelData::ModifyVertex(bool read, int primitive, int vertex, SVertex &val
 {
     SPrimData *prim = &prims[primitive];
     const SVertexPacketHeader *header = reinterpret_cast<const SVertexPacketHeader *>(prim->packet);
+    unsigned short flags = prim->state.fields.flags;
     int count = header->count;
     unsigned char *p = reinterpret_cast<unsigned char *>(prim->packet) + sizeof(*header);
-    float *uv = (float *)(p + vertex * 8);
+    typedef float TexCoord[2];
+    float *uv = reinterpret_cast<TexCoord *>(p)[vertex];
     unsigned char *color = 0;
-    p += count * sizeof(float[2]) + 4;
-    if ((prim->state.fields.flags >> 4) & 1) goto skipColor;
+    p += count * sizeof(TexCoord) + 4;
+    if ((flags >> 4) & 1) goto skipColor;
     {
-        color = p + vertex * 4;
-        p += count * sizeof(unsigned int) + 4;
+        typedef unsigned char Color[4];
+        color = reinterpret_cast<Color *>(p)[vertex];
+        p += count * sizeof(Color) + 4;
     }
 skipColor:
     float *position = 0, *normal = 0;
-    if ((prim->state.fields.flags >> 3) & 1) goto transfer;
+    if ((flags >> 3) & 1) goto transfer;
     {
         int normalOffset;
-        if ((prim->state.fields.flags >> 1) & 1) {
-            position = (float *)(p + vertex * 16);
+        if ((flags >> 1) & 1) {
+            typedef float SkinnedPosition[4];
+            position = reinterpret_cast<SkinnedPosition *>(p)[vertex];
             normalOffset = vertex * 12;
             p += count * sizeof(float[4]);
             p += 4;
         } else {
             normalOffset = vertex * 12;
-            position = (float *)(p + normalOffset);
+            typedef float PlainPosition[3];
+            position = reinterpret_cast<PlainPosition *>(p)[vertex];
             p += count * 12;
         }
         normal = (float *)(p + normalOffset);

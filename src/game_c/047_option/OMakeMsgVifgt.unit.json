@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 224,
+ "score": 228,
+ "glyph_scan_and_packet_layout": "Guard the first character read with the table count and keep the next-character step in the scan loop. Derive the VIF DIRECT quadword count from the GIF tag and sprite, and name the GS primitive fields. The compiled extent is 576 bytes, with 29 of 144 instruction words at their original offsets, up from 23. All 17 relocations resolve.",
  "note": "glyph search keeps limit and character pointer, screen globals follow shared volatile declarations, 990721 frontend; packet coordinate/UV scheduling remains after 8 search iterations C continuation: Native cached Font611 descriptor230->224. Six fresh checks: baseline230,int UV snapshots234,descriptor224,parameter-result249,pointer-result270,quotient-before-remainder227. Retain descriptor; search/coordinate/UV scheduling remains. Verified GS vertex records, VGT_TAG payload boundaries and the shared KPutsSetRGBAll declaration preserve all baseline instructions. Alternate SDK tag word type and early coordinate or atlas-column temporaries worsened scheduling."
 }

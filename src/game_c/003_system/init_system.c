@@ -59,7 +59,5 @@ void init_system(void)
     wait_vsync();
     wait_vsync();
     gbCrtOnFlag = 1;
-    gbCrtBCol_R = 0;
-    gbCrtBCol_G = 0;
-    gbCrtBCol_B = 0;
+    gbCrtBCol_R = gbCrtBCol_G = gbCrtBCol_B = 0;
 }

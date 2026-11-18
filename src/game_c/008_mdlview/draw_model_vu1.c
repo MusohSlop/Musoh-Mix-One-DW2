@@ -14,6 +14,24 @@ typedef long long s128;
 #define M2C_UNK64 s64
 /* VIF packets expose the same 16-byte word as GS doublewords and command words. */
 typedef union MdlPacketWord { s64 d[2]; s32 w[4]; } MdlPacketWord;
+
+typedef struct MdlPacketReference {
+    u32 first_word;
+    u32 qwc;
+    u_long128 *data;
+    u32 last_word;
+} MdlPacketReference;
+
+typedef struct MdlPacketHeader {
+    union {
+        s64 command;
+        u32 words[2];
+    } tag;
+    u32 reserved;
+    u32 ref_count;
+    MdlPacketReference *references;
+} MdlPacketHeader;
+
 void GetAmbient(float *);
 void SetAmbient(float *);
 void SetLightWithLocal(float (*normal_matrix)[4], float (*color_matrix)[4], float *position);
@@ -50,13 +68,13 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     s32 var_v0;
     s32 var_v0_2;
     s32 var_v0_3;
-    u32 var_s1_3;
+    u32 reference_index;
     s8 *temp_a0;
     s8 *temp_s4;
     sceVif1Packet *temp_s6;
-    s8 *temp_v0;
+    const MdlPacketHeader *header;
     float (*color_matrix)[4];
-    s8 *var_s0_2;
+    const MdlPacketReference *reference;
     float (*normal_matrix)[4];
 
     var_a1 = arg1;
@@ -69,9 +87,14 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         var_a3 = 0x7FFE0;
         var_a2 = 0x80;
         var_a1 = 0x6C000004;
-        ((MdlPacketWord *)temp_s4)[2].d[0] = (s64) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), s64 *, 0);
+        ((MdlPacketWord *)temp_s4)[2].d[0] = M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C)->tag.command;
         ((MdlPacketWord *)temp_s4)[3].d[0] = 0x88;
-        ((MdlPacketWord *)temp_s4)[13].w[1] = (s32) (((s64) (((u64)M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u32 *, 4) & 0x7FFE0) << 0x20) >> 0x20) + (M2C_FIELD(arg0, s16 *, 0x21D4) << 6));
+        {
+            u64 headerAddress = (u64)M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C)->tag.words[1];
+            s64 packetAddress = (s64)(headerAddress & 0x7FFE0ULL);
+            s32 blockOffset = M2C_FIELD(arg0, s16 *, 0x21D4) * 64;
+            ((MdlPacketWord *)temp_s4)[13].w[1] = (s32)(packetAddress + blockOffset);
+        }
         ((MdlPacketWord *)temp_s4)[13].w[3] = 0x80;
         ((MdlPacketWord *)temp_s4)[4].w[3] = (s32) ((((M2C_FIELD(arg0, s16 *, 0x22) * 4) + 9) << 0x10) | 0x6C000004);
         ((MdlPacketWord *)temp_s4)[13].w[2] = (s32) M2C_FIELD(arg0, s16 *, 0x22);
@@ -160,17 +183,17 @@ block_40:
     if (!(gGameMode & 4) && ((gGameMode & 0x12) != 2)) {
         set_stage_light(M2C_FIELD(arg0, u32 *, 0x21DC), (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150), (float *)(arg0 + 0x2130));
     }
-    var_s1_3 = 0;
+    reference_index = 0;
     SetLightWithLocal(normal_matrix, color_matrix, (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150));
     SetAmbient(sp);
     sceVif1PkRef(temp_s6, (u_long128 *)temp_s4, (M2C_FIELD(arg0, s16 *, 0x22) * 4) + 0xE, 0, 0, 0);
-    temp_v0 = M2C_FIELD(arg0, void **, 0x1C);
-    var_s0_2 = M2C_FIELD(temp_v0, void **, 0x10);
-    if (M2C_FIELD(temp_v0, u32 *, 0xC) != 0) {
+    header = M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C);
+    reference = header->references;
+    if (header->ref_count != 0) {
         do {
-            sceVif1PkRef(temp_s6, M2C_FIELD(var_s0_2, void **, 8), M2C_FIELD(var_s0_2, u32 *, 4), 0, 0, 0);
-            var_s1_3 += 1;
-            var_s0_2 += 0x10;
-        } while (var_s1_3 < (u32) M2C_FIELD(M2C_FIELD(arg0, void **, 0x1C), u32 *, 0xC));
+            sceVif1PkRef(temp_s6, reference->data, reference->qwc, 0, 0, 0);
+            reference_index += 1;
+            reference++;
+        } while (reference_index < M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C)->ref_count);
     }
 }

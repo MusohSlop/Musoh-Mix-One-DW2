@@ -100,14 +100,32 @@ static __inline__ void Pulse630(int frame,unsigned index,int r0,int g0,int b0,in
  }
 }
 static inline void FirstPoint(LinePacket*p,int y,int x){p->vertex[4].x=p->vertex[0].x=x<<4;p->vertex[4].y=p->vertex[0].y=y<<4;p->vertex[0].z=65535;p->vertex[4].z=65535;}
-static inline void LinePoint(LinePacket*p,int i,int y,int x){p->vertex[i].x=x<<4;p->vertex[i].y=y<<4;p->vertex[i].z=65535;}
 static inline void Position630(int frame,int index,int x,int y,int width,int height){
  LinePacket *p=GetLine(frame,index);
  int right=x+width,bottom=y+height;
- FirstPoint(p,gScreenY+y/gResV_div,gScreenX+x);
- LinePoint(p,1,gScreenY+y/gResV_div,gScreenX+right);
- LinePoint(p,2,gScreenY+bottom/gResV_div,gScreenX+right);
- LinePoint(p,3,gScreenY+bottom/gResV_div,gScreenX+x);
+ int screen_x, elevation, screen_y;
+ screen_x = gScreenX + x;
+ elevation = y / gResV_div;
+ screen_y = gScreenY + elevation;
+ FirstPoint(p, screen_y, screen_x);
+ screen_x = gScreenX + right;
+ elevation = y / gResV_div;
+ screen_y = gScreenY + elevation;
+ p->vertex[1].x = screen_x << 4;
+ p->vertex[1].y = screen_y << 4;
+ p->vertex[1].z = 65535;
+ screen_x = gScreenX + right;
+ elevation = bottom / gResV_div;
+ screen_y = gScreenY + elevation;
+ p->vertex[2].x = screen_x << 4;
+ p->vertex[2].y = screen_y << 4;
+ p->vertex[2].z = 65535;
+ screen_x = gScreenX + x;
+ elevation = bottom / gResV_div;
+ screen_y = gScreenY + elevation;
+ p->vertex[3].x = screen_x << 4;
+ p->vertex[3].y = screen_y << 4;
+ p->vertex[3].z = 65535;
 }
 static __inline__ void Enable630(int id,int on){
  if(id>=173)return;

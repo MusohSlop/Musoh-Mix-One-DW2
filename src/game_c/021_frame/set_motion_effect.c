@@ -163,8 +163,10 @@ void set_motion_effect(FrameUnit *u)
     } else
         se = -1;
     if (se != -1) {
-        if (ground)
-            se = ground * 2 + (se + 2);
+        if (ground) {
+            int ground_sound = se + 2;
+            se = ground_sound + 2 * ground;
+        }
         msSeOn3D(!u->bytes[23] ? 2 : 3, se, 60, &f->x);
     }
     if (f->motion == 5) {

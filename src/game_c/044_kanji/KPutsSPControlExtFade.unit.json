@@ -15,11 +15,11 @@
   "0x25a200"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "First Kajyuu setup: branch delay slot holds half-counter subtraction instead of the to-argument move; remaining instructions match.",
+ "state": "exact",
+ "score": 0,
+ "exact_check": "Capture the elapsed count for the first-half interpolation weight and pass the counter field as the final argument. All 476 code bytes match with seven resolved relocations.",
  "note": " wave091 F: direct color updates in vertex order remove artificial c0..c3 lifetimes (42 -> 2).",
- "native_fade_packet": "Exact KspbufSelect returns a 144-byte current-frame glyph packet. The original selects its payload at +0x20 and uses PRIM at +8 and RGBAQ at +16, +40, +64, and +88 within that payload. Exact KPutsSPControl dispatches fade modes 11 and 12 to this controller. The original fades the first pair and then the second pair over separate half-periods. The PRIM change is the blend bit demonstrated by exact KPutsPlAlphaSet. Preserve the signed 32-bit alpha shift before combining it with the RGBAQ register. Pinned MISMATCH score 2, 476/476 bytes, seven resolved relocations, and no owned data. Verified byte-identical to baseline with all 120 comparison rows unchanged.",
+ "native_fade_packet": "Exact KspbufSelect returns a 144-byte current-frame glyph packet. The original selects its payload at +0x20 and uses PRIM at +8 and RGBAQ at +16, +40, +64, and +88 within that payload. Exact KPutsSPControl dispatches fade modes 11 and 12 to this controller. The original fades the first pair and then the second pair over separate half-periods. The PRIM change is the blend bit demonstrated by exact KPutsPlAlphaSet. Preserve the signed 32-bit alpha shift before combining it with the RGBAQ register.",
  "attempts_2026_11_17": [
   "native GS glyph packet and fade modes 2, identical function bytes",
   "scoped interpolation result 2, signed midpoint and unsigned comparison 2, elapsed tick snapshot 2",

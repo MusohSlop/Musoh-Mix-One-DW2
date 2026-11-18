@@ -47,7 +47,8 @@ void KPutsSPControlExtFade(int id)
             }
             half = p->time / 2;
             if (p->counter < half) {
-                a = Kajyuu(from, half - p->counter, to, p->counter);
+                done = p->counter;
+                a = Kajyuu(from, half - done, to, p->counter);
                 sprite->vertex[0].rgbaq = (sprite->vertex[0].rgbaq & RGBAQ_KEEP_BITS) | alpha_bits(a);
                 sprite->vertex[1].rgbaq = (sprite->vertex[1].rgbaq & RGBAQ_KEEP_BITS) | alpha_bits(a);
                 sprite->vertex[2].rgbaq = (sprite->vertex[2].rgbaq & RGBAQ_KEEP_BITS) | alpha_bits(from);

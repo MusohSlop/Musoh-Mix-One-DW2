@@ -15,8 +15,8 @@
   "0x3279c8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 24,
- "blocker": "original leaves every delay slot unfilled and keeps `andi; bne; return 1` (no store-flag); a volatile packet pointer gives the unfilled slots (22) but gcc still folds the bit test into the return value | LF: jump.c emits a cmove for the bit-test return (combine folds it to andi); &&-chain, nested-if and !(x&1) return-0 forms, -fno-delayed-branch and -O1 do not keep the branch",
+ "state": "exact",
+ "score": 0,
+ "exact_check": "The two failure checks share the inactive return. The active return follows it, reproducing all 60 bytes with the existing compiler and bindings.",
  "wave091": "Wave 091: switch24, switch+join29, no-expensive24, no-thread24, O1/no-delay25, switch/no-delay25, O0139. No new qualifiers; retained24."
 }

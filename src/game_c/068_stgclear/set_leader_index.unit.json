@@ -15,7 +15,7 @@
   "0x2b83d0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 10,
- "note": "Use the established Army and GroupInfo layouts. The original signed replay timestamp load at 0x2b84fc is at army offset 0x260, which is the appearance time. Group data bytes 0x10 and 0x13 hold the side and appearance kind. Byte-neutral at score 10. Whole 484/484 B MISMATCH with five grounded relocations. The 12-entry cap delay slot and scan cursor updates still schedule differently."
+ "state": "exact",
+ "score": 0,
+ "note": "The capped replay slot indexes both replay tables. The army scan advances only when another slot can be visited, and the completed slot count is published on exit. All 484 code bytes and five relocations match."
 }

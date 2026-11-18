@@ -15,7 +15,7 @@
   "0x24d9b8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 62,
- "blocker": "regalloc: original loads polygon->count into t0 before the vsub blocks, reuses it for ==4 and the first j test, and re-reads it per iteration (spill-free); ours reloads after the asm memory clobber (no-clobber test: 56) or keeps a num local in s7 (102)"
+ "state": "exact",
+ "score": 0,
+ "native_edge_traversal": "Use a common edge ordinal for vector preparation and testing, retain the initial vertex count for the closing edge and first test, and refresh it at the end of each accepted edge. Both bounds of the closing edge have named vertex pointers. The archived slot-D implementation establishes the validity and count scope, and exact SearchPoly2 corroborates the 32-bit vertex offset arithmetic. The native unit matches all 556 code bytes with two resolved relocations and all four owned literal bytes."
 }

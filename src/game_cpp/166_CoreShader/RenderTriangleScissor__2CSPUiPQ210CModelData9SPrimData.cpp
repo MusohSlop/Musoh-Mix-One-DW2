@@ -11,25 +11,27 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
     u8 (*colors)[4] = (u8 (*)[4])((char *)uv + count * 8 + 4);
     float (*xyz)[3] = (float (*)[3])((char *)colors + count * 4 + 4);
     float (*normals)[3] = xyz + count;
+    float (*position)[3] = xyz;
     u32 clip = 0;
     int i, k, m;
     primReg = (primReg & 0x58) | 0x25;
 
     for (int init = 0; init < count; init++)
         nodeArray.nodes[init].done = 0;
-    for (i = 0; i < count; i++) {
-        float x = (*xyz)[0], y = (*xyz)[1], z = (*xyz)[2];
+    for (i = 0; i < count; i++, position++) {
+        float (*clipMatrix)[4] = g_matL2C;
+        float x = (*position)[0], y = (*position)[1], z = (*position)[2];
         pos.Set(x, y, z, 1.0f);
-        xyz++;
-        clip |= sceVu0ViewVolumeClip(nodeArray.nodes[i].v.pos, g_matL2C, &pos.x) & 0x3f;
+        const unsigned int flags = sceVu0ViewVolumeClip(nodeArray.nodes[i].v.pos, clipMatrix, &pos.x);
+        clip = (clip << 6) | (flags & 0x3f);
         if (i < 2)
-            goto next;
+            continue;
         if ((clip & 0x3ffff) == 0)
-            goto next;
+            continue;
         if ((clip & 0x10410) == 0x10410 || (clip & 0x20820) == 0x20820
             || (clip & 0x1041) == 0x1041 || (clip & 0x2082) == 0x2082
             || (clip & 0x4104) == 0x4104 || (clip & 0x8208) == 0x8208)
-            goto next;
+            continue;
         {
             CVector color, normal, t0, t1;
             SNodeArraySet set;
@@ -73,12 +75,16 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
                 sceVu0CopyVector(nodeArray.nodes[k].v.color, &t1.x);
             }
             set.Reset();
-            for (m = 0; m < 3; m++)
-                set.arrays[0].nodes[m].v = nodeArray.nodes[i + m - 2].v;
+            m = 0;
+            SNode *destination = set.arrays[0].nodes;
+            do {
+                const int sourceIndex = i + m;
+                ++m;
+                destination->v = nodeArray.nodes[sourceIndex - 2].v;
+                ++destination;
+            } while (m < 3);
             p = ScissorTriangle(p, primReg, &set);
         }
-    next:
-        clip <<= 6;
     }
     u32 size = prim->size;
     u32 *chunk = prim->data;

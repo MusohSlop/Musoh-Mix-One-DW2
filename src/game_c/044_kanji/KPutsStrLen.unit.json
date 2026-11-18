@@ -3,7 +3,7 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-991111-01",
     "--assembler-version",
     "2.9-ee-991111a"
   ],
@@ -15,9 +15,9 @@
     "0x25fb00"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 12,
-  "blocker": "Remaining signed-byte register allocation, extra byte mask, and delay-slot arithmetic in the lead-byte check.",
+ "state": "exact",
+ "score": 0,
+ "lead_byte_profile": "The 991111-01 frontend and separate signed and unsigned views through a single-byte union restore the original lead-byte and escape checks. The checker matches all 224 bytes with one resolved ToUpper relocation and no owned data.",
   "note": "wave091 F: separate signed terminator load and unsigned character load, unsigned ToUpper argument, and escape-code switch reproduce escape handling (146 -> 53). Checkpoint 128: exact KPrintf signed byte and explicit unsigned lead-byte comparison restore sign extension, loop branch and original 224-byte size. Score 53 to 25. Branch split and unsigned alias variants were rejected.",
   "glyph_scan": "The original uses a signed terminator load and tests lead bytes as 0x80..0x9f or 0xe0..0xfc. Both ranges consume two bytes and count one glyph. Escape codes B, C and F consume a following argument and add no glyph. Use a signed scan cursor, one branch for both lead ranges and the exact unsigned ToUpper result. Score 25 to 12, MISMATCH 228/224 bytes."
 }

@@ -16,7 +16,9 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 56,
- "blocker": "Checked nonmatching partial; see note for fresh bounded phase and remaining allocation/scheduling.",
+ "score": 14,
+ "relative_angle_lifetime": "Keep the input angle and wrapped result in a local inline function. The original ordered comparisons and arithmetic retain their behavior and the pinned result matches 308 of 326 instruction words at the original 1304-byte extent. All five code relocations and the 16-byte literal section check.",
+ "native_motion_lifetime": "Use the same rider-and-motion helper for the primary model and other models. Retain the primary model motion through its overlap scan. The pinned 1304-byte result matches 319 of 326 words at original offsets, with all five code relocations and 16 literal bytes exact.",
+ "blocker": "Seven words remain in the model-kind load and the two fixed-kind tests.",
  "note": "Native load_motion output helper for inner targets restores original pointer/status copy and branch delay slot. Eight fresh checks: baseline66,bothloads64,targetonly56,ownsnapshot67,wraphelper58,fixedaccessor58,excludedhelper149,earlywrapsnapshot56. Retained simplest56/1300B. Wrap helper late-result variant independently restores original FP copy and1304B atscore58 but shifts integer constants; not retained. Owned16B lit4 MATCH."
 }

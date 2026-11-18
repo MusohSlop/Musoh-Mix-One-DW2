@@ -18,9 +18,9 @@
   "0x2d4570"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 13,
- "blocker": "2520/2524 B. The pot-loop count and record cursor use swapped registers, and the candidate advances the position pointer directly instead of deriving it from the current pot record.",
+ "state": "exact",
+ "score": 0,
+ "pot_loop": "Keep the positive remaining count, stage placement record and position address separately. Each position follows a three-float rotation within its 24-byte record. All 2524 code bytes, 101 relocations, four literal bytes and the 25-byte trace string verify.",
  "note": "wave091-C: native scene and matrix member declarations; counted cloth reset, two-model attachment snapshots, matched hide helpers, pot-position local and corrected CScene02 trace string. .lit4/.rodata MATCH. Eight attempts capped.",
  "rtl_phase_resume": {
   "checks": 2,

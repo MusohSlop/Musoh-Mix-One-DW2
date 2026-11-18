@@ -49,6 +49,7 @@ void *SetULine(void *data)
     header = LinkULineList(line);
     header->count = count - 1;
     for (; i < count; i++) {
+        unsigned char *following = record + sizeof(ULineCellRecord);
         if (i == next) {
             ULineCellRecord *cell_record = (ULineCellRecord *)record;
             short cx = cell_record->column, cz = cell_record->row;
@@ -56,26 +57,29 @@ void *SetULine(void *data)
             next = i + cell_record->point_count;
             if ((unsigned short)cx >= 16 || cz < 0 || cz >= 16)
                 return 0;
-            if (fieldObj[cz][cx].ublocks) {
-                cell = fieldObj[cz][cx].ublocks;
-            } else {
+            if (!fieldObj[cz][cx].ublocks) {
                 ULineGrid *grid = AllocULine(sizeof(ULineGrid));
                 cell = grid->blocks;
                 fieldObj[cz][cx].ublocks = cell;
                 for (k = 0; k < 25; k++)
                     cell[k] = 0;
+            } else {
+                cell = fieldObj[cz][cx].ublocks;
             }
-            record += sizeof(ULineCellRecord);
+            record = following;
         }
+        following = record + sizeof(ULineBlockRecord);
         if (i == blockEnd) {
             ULineBlockRecord *block_record = (ULineBlockRecord *)record;
-            ULineBlock **slot = &cell[(block_record->row % 5) * 5 + block_record->column % 5];
+            int subcell = block_record->column % 5;
+            int row_start = (block_record->row % 5) * 5;
+            ULineBlock **slot = &cell[subcell + row_start];
             short block_count = block_record->point_count, kind = block_record->kind;
             ULineBlock *block = NewULineBlock(*slot);
             if (*slot == 0)
                 *slot = block;
             block->kind = kind;
-            record += sizeof(ULineBlockRecord);
+            record = following;
             blockEnd = i + block_count;
             block->count = block_count;
             block->header = header;

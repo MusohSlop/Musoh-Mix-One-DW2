@@ -68,7 +68,8 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         camera = CSceneManager::m_pCamera;
         fogScale = camera->m_fFogScale;
         fogNear = camera->m_fFogNear;
-        for (i = 0; i < active->count; i++) {
+        u32 colorAddress = (u32)p + 4 * sizeof(*p);
+        for (i = 0; i < active->count; ) {
             float vec[4] __attribute__((aligned(16)));
             SNode *node = &active->nodes[i];
             float q = 1.0f / node->v.pos[3];
@@ -84,11 +85,11 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
             else if (255.0f < fog)
                 vec[3] = 255.0f;
             sceVu0ScaleVector((float *)p, node->v.st, q);
-            p += 4;
-            sceVu0FTOI0Vector((int *)p, node->v.color);
-            p += 4;
-            sceVu0FTOI4Vector((int *)p, vec);
-            p += 4;
+            p += 12;
+            ++i;
+            sceVu0FTOI0Vector((int *)colorAddress, node->v.color);
+            sceVu0FTOI4Vector((int *)(colorAddress + 4 * sizeof(*p)), vec);
+            colorAddress += 12 * sizeof(*p);
         }
     }
     return p;

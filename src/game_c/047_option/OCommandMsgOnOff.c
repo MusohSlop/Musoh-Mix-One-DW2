@@ -162,20 +162,28 @@ void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
   for(sub=0;sub<7;sub++){
    Command*c=&table->row[row][sub+1];unsigned commandType;x=c->xpos;y=c->ypos;
    if(!gstatus.opening&&menu==0&&row>=6)y-=28;
-   if(!gstatus.unlocked&&menu==3&&row>=3)y-=28;
-   commandType=c->code.flags;
+   if (!gstatus.unlocked && menu==3 && row>=3) {
+    y-=28;
+    commandType=c->code.flags;
+   } else {
+    commandType=c->code.flags;
+   }
    switch((unsigned short)commandType){
    case 1:
     Enable(c->id+97,on?(value==sub):0);OCommandMsgSetPos(frame,c->id+97,x,y,c->arg);
     Mode(frame,c->id+97,on);Alpha(frame,c->id+97,on?128:0);break;
+   case 2:case 3:case 4:case 6:case 7:case 8:
+    id=(unsigned short)commandType;
+    goto image_common;
    case 5:case 9:
-    id=(unsigned short)commandType+4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,value*8+1,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
+    id=(commandType & 0xffffUL)+4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,value*8+1,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
    case 10:
     if(on){if(ocp->bgm!=gstatus.value[3][3]&&(unsigned int)gstatus.value[3][3]<19){
      OBGMTestKPutsEria(2);OBGMTestKPutsEria(0);ocp->text=KPuts(bgmtest_title[gstatus.value[3][3]]);ocp->bgm=gstatus.value[3][3];OBGMTestKPutsEria(1);
     }}else OBGMTestKPutsEria(2);
-   case 2:case 3:case 4:case 6:case 7:case 8:
-    id=c->code.part.type+4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,oid[id].w,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
+    id=c->code.part.type;
+image_common:
+    id+=4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,oid[id].w,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
    }
   }
  }

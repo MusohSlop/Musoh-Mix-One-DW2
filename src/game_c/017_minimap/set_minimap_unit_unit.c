@@ -139,9 +139,8 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             marker->xyz1.x = f.v[2];
             marker->xyz1.y = f.v[3];
             marker->xyz1.z = 0xffff;
-            if (u->distance < 20250000.0f)
-                c[3] = 96;
-            else
+            c[3] = 96;
+            if (!(u->distance < 20250000.0f))
                 c[3] = (5000.0f - ee_vu0_sqrt(u->distance)) * 96.0f * 500.00011920928955078125;
             marker->color = ((u64)(c[3] * mm_data.alpha / 30) << 24) | 0x100004000ULL;
             if (c[3] < 0)

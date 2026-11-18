@@ -44,50 +44,58 @@ unsigned int *CBaseModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *pr
     unsigned int key = 0xffffffff;
     int repeats = 0;
     for (; prim != end; prim++) {
-        repeats++;
-        if (prim->state.key != key) {
-            key = prim->state.key;
+        const unsigned int state = prim->state.key;
+        if (state != key) {
             repeats = 0;
+            key = state;
+        } else {
+            ++repeats;
         }
         if (repeats < 2) {
+            unsigned long matrixTag = DMA_REF | MATRIX_QWORDS;
             bool skinned = (prim->state.fields.flags >> 1) & 1;
-            p[0] = DMA_CNT;
             if (skinned) {
+                p[0] = DMA_CNT;
                 p[1] = 0;
                 p += 2;
                 unsigned short node = prim->state.fields.node;
                 *p++ = VIF_UNPACK_S32_ONE | VIF_TOPS | VU_VERTEX_MODE;
                 *p++ = 1;
                 SMatrixSet *matrix = MatrixSetAt(matrices[current], node);
-                p[0] = DMA_REF | (MATRIX_QWORDS * SKINNED_NODE_MATRICES);
+                p[0] = (unsigned int)matrixTag + MATRIX_QWORDS;
                 p[1] = reinterpret_cast<unsigned int>(matrix);
                 p += 2;
                 *p++ = 0;
                 *p++ = MATRIX_UNPACK(MATRIX_QWORDS * SKINNED_NODE_MATRICES, VU_NODE_MATRIX);
-                unsigned int worldAddress = current * sizeof(currentWorld[0]) +
-                                            reinterpret_cast<unsigned int>(currentWorld);
-                p[0] = DMA_REF | MATRIX_QWORDS;
+                // The world matrix bank begins immediately after the base object.
+                const unsigned int bankOffset = current * sizeof(currentWorld[0]);
+                const unsigned int bankOrigin = bankOffset + reinterpret_cast<unsigned int>(this);
+                const unsigned int worldAddress = bankOrigin + sizeof(CBaseObj);
+                p[0] = matrixTag;
                 p[1] = worldAddress;
                 p += 2;
                 *p++ = 0;
                 *p++ = MATRIX_UNPACK(MATRIX_QWORDS, VU_WORLD_MATRIX);
             } else {
+                p[0] = DMA_CNT;
                 p[1] = 0;
                 p += 2;
                 unsigned short node = prim->state.fields.node;
                 *p++ = VIF_UNPACK_S32_ONE | VIF_TOPS | VU_VERTEX_MODE;
                 *p++ = 0;
                 CMatrix *matrix = &MatrixSetAt(matrices[current], node)->world;
-                p[0] = DMA_REF | MATRIX_QWORDS;
+                p[0] = matrixTag;
                 p[1] = reinterpret_cast<unsigned int>(matrix);
                 p += 2;
                 *p++ = 0;
                 *p++ = MATRIX_UNPACK(MATRIX_QWORDS, VU_NODE_MATRIX);
             }
         }
-        p[0] = prim->qwc | DMA_REF;
-        p[1] = reinterpret_cast<unsigned int>(prim->packet);
+        unsigned int primitiveTag = prim->qwc | DMA_REF;
+        unsigned int primitiveAddress = reinterpret_cast<unsigned int>(prim->packet);
         p[2] = 0;
+        p[0] = primitiveTag;
+        p[1] = primitiveAddress;
         p[3] = 0;
         p += 4;
     }

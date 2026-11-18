@@ -10,15 +10,16 @@ typedef struct MojiSprite {
     int z1;
 } MojiSprite;
 
-extern int Sp_cnt, Now_x, Now_y, Cbp;
+extern int Sp_cnt, Now_x, Now_y;
+extern unsigned long long *Cbp;
 extern int Wides[];
 
 static __inline__ int get_char_index(int c,int punctuation){
  int chars[11]={'\'', '"', '#', ':', '%', '/', '.', ',', '!', '?', '-'};
  unsigned result;
- if((unsigned)(c-'0')<10)result=c-'0';
- else if((unsigned)(c-'a')<26)result=c-'a'+11;
- else if((unsigned)(c-'A')<26)result=c-'A'+11;
+ if(((unsigned)c-'0')<10)result=c-'0';
+ else if(((unsigned)c-'a')<26)result=c-'a'+11;
+ else if(((unsigned)c-'A')<26)result=c-'A'+11;
  else {result=10;if(punctuation){
   for(result=0;result<11;result++)if(chars[result]==c)break;
   if(result==11)result=10;else result+=37;
@@ -49,7 +50,7 @@ void write_char(int c, int font)
         return;
     }
     if (Sp_cnt < 200) {
-        MojiSprite *s = (MojiSprite *)(Cbp + (Sp_cnt * 64 + 16));
+        MojiSprite *s = (MojiSprite *)((unsigned char *)Cbp + (Sp_cnt * 64 + 16));
         int x;
 
         c = get_char_index(c, font);
@@ -69,10 +70,10 @@ void write_char(int c, int font)
             int n = c * w;
             int u, v;
             sprite_position(s,px,py,w,w/2,0xffff);
-            Sp_cnt++;
-            Now_x = x + Wides[font];
             u = n % div[font] + ofs[font][0];
             v = n / div[font] * w + ofs[font][1];
+            Sp_cnt++;
+            Now_x = x + Wides[font];
             sprite_uv(s,u,v,w,w);
             if (640 - Wides[0] < Now_x) {
                 Now_x = 0;

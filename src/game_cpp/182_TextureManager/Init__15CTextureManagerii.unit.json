@@ -18,7 +18,7 @@
   "0x2f9bc0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 22,
- "blocker": "end-(start+8) folded to (end-8)-start (CSE with m_nTexEnd); store order"
+ "state": "exact",
+ "score": 0,
+ "note": "The signed midpoint uses the span above start + 8. The texture and chunk bounds are published as halfwords after Clear. All 144 code bytes match, with no relocations or owned data."
 }

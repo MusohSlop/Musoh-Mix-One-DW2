@@ -1,6 +1,13 @@
 /* ModelObj.cpp: append lit primitive runs and their optional envelope streams. */
 #include "177_ModelObj.h"
 
+enum {
+    DMA_REF = 0x40000000,
+    QWORD_BYTES = 16,
+    MATRIX_QWORDS = sizeof(CMatrix) / QWORD_BYTES,
+    SKINNED_NODE_MATRICES = 2
+};
+
 static inline SMatrixSet *MatrixSetAt(SMatrixSet *buffer, unsigned index)
 {
     unsigned address = index * sizeof(SMatrixSet) + reinterpret_cast<unsigned>(buffer);
@@ -28,12 +35,15 @@ unsigned int *CLightModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *p
                 p[1]=0;p+=2;
                 unsigned short node=prim->state.fields.node;
                 *p++=0x60018111;*p++=1;
+                p[0] = DMA_REF | (SKINNED_NODE_MATRICES * MATRIX_QWORDS);
                 SMatrixSet *matrix=MatrixSetAt(matrices[current], node);
-                p[0]=0x40000008;p[1]=(unsigned int)matrix;p+=2;
+                p[1]=(unsigned int)matrix;p+=2;
                 *p++=0;*p++=0x6c088112;
-                unsigned int worldAddress = current * sizeof(currentWorld[0]) +
-                                            reinterpret_cast<unsigned int>(currentWorld);
-                p[0] = 0x40000004;
+                // The world matrix bank begins immediately after the base object.
+                const unsigned int bankOffset = current * sizeof(currentWorld[0]);
+                const unsigned int bankOrigin = bankOffset + reinterpret_cast<unsigned int>(this);
+                const unsigned int worldAddress = bankOrigin + sizeof(CBaseObj);
+                p[0] = DMA_REF | MATRIX_QWORDS;
                 p[1] = worldAddress;
                 p += 2;
                 *p++=0;*p++=0x6c04811a;
@@ -46,18 +56,24 @@ unsigned int *CLightModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *p
                 unsigned short node=prim->state.fields.node;
                 *p++=0x60018111;*p++=0;
                 CMatrix *matrix=&MatrixSetAt(matrices[current], node)->world;
-                p[0]=0x40000004;p[1]=(unsigned int)matrix;p+=2;
+                p[0] = DMA_REF | MATRIX_QWORDS;
+                p[1] = (unsigned int)matrix;
+                p += 2;
                 *p++=0;*p++=0x6c048112;
             }
             {
                 unsigned int qwc=prim->qwc;
                 unsigned int *data=prim->packet;
-                p[1]=(unsigned int)data;p[0]=qwc|0x40000000;
+                p[1] = (unsigned int)data;
+                p[0] = qwc | DMA_REF;
                 p[2]=0;p[3]=0;p+=4;
                 CEnvelopePrim *env=envelope;
                 unsigned int envelopeQwc=env->qwc;
                 unsigned int *envelopeData=env->packets[current];
-                p[0]=envelopeQwc|0x40000000;p[1]=(unsigned int)envelopeData;p[2]=0;p[3]=0;
+                p[0] = envelopeQwc | DMA_REF;
+                p[1] = (unsigned int)envelopeData;
+                p[2] = 0;
+                p[3] = 0;
                 envelope++;p+=4;
             }
             continue;
@@ -68,12 +84,15 @@ unsigned int *CLightModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *p
                 unsigned short node=prim->state.fields.node;
                 *p++=0x60018111;*p++=0;
                 CMatrix *matrix=&MatrixSetAt(matrices[current], node)->world;
-                p[0]=0x40000004;p[1]=(unsigned int)matrix;p+=2;
+                p[0] = DMA_REF | MATRIX_QWORDS;
+                p[1] = (unsigned int)matrix;
+                p += 2;
                 *p++=0;*p++=0x6c048112;
             }
             break;
         }
-        p[0]=prim->qwc|0x40000000;p[1]=(unsigned int)prim->packet;
+        p[0] = prim->qwc | DMA_REF;
+        p[1] = (unsigned int)prim->packet;
         p[2]=0;p[3]=0;p+=4;
     }
     return p;

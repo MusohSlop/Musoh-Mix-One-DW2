@@ -28,11 +28,13 @@ int CalcMcSize(void)
 {
     unsigned int i, j;
     int free;
-    for (i = FIRST_SAVE_FILE; i < DIRECTORY_ENTRIES; i++) {
+    unsigned int remaining = DIRECTORY_ENTRIES - FIRST_SAVE_FILE;
+    for (i = FIRST_SAVE_FILE; remaining; --remaining, i++) {
         Mc2Data.first[i] = 0;
         Mc2Data.second[i] = 0;
         for (j = 0; j < (PlainResult() < DIRECTORY_ENTRIES + 1 ? PlainResult() : DIRECTORY_ENTRIES); j++) {
-            if (SameName(mc_file[j].name, fchkname[i])) {
+            const char *expected = fchkname[i];
+            if (SameName(mc_file[j].name, expected)) {
                 Mc2Data.first[i] = 1;
                 Mc2Data.second[i] = mc_file[j].size;
                 break;
@@ -41,7 +43,8 @@ int CalcMcSize(void)
     }
     free = Mc2Data.free;
     if (Mc2Data.add_directory) free += DIRECTORY_OVERHEAD;
-    for (i = FIRST_SAVE_FILE; i < DIRECTORY_ENTRIES; i++) {
+    remaining = DIRECTORY_ENTRIES - FIRST_SAVE_FILE;
+    for (i = FIRST_SAVE_FILE; remaining; --remaining, i++) {
         if (Mc2Data.first[i]) free += (Mc2Data.second[i] + CLUSTER_BYTES - 1) / CLUSTER_BYTES;
     }
     Mc2Data.free_true = free;

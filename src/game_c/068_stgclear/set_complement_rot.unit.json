@@ -1,21 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/068_stgclear/set_complement_rot.bindings.json",
- "functions": [
-  "0x2b9ab0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 61,
- "note": "Use current and previous facing pairs with 48-byte side rows. The original holds the replay pointer from the count guard through the matrix call and reloads it for the next count test. The pinned divider profile reproduces the two NOPs before the original div.s. Whole 556/552 B MISMATCH with 10 grounded relocations and all 12 owned literal bytes MATCH. Address and register scheduling differences remain."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/068_stgclear/set_complement_rot.bindings.json",
+  "functions": [
+    "0x2b9ab0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 91,
+  "note": "Use current and previous facing pairs with 48-byte side rows. The original holds the replay pointer from the count guard through the matrix call and reloads it for the next count test. The pinned divider profile reproduces the two NOPs before the original div.s. Whole 556/552 B MISMATCH with 10 grounded relocations and all 12 owned literal bytes MATCH. Address and register scheduling differences remain.",
+  "blocker": "552/552 bytes. Direction and matrix address setup, rotation displacement and temporary registers still differ.",
+  "rotation_destination": "Use the same typed rotation record for the four component stores and the matrix call. The original 552-byte extent returns with 98 of 138 words at their original offsets, up from 47. The alignment score rises from 61 to 91 and eight prior offsets differ only in register choices. All ten relocations resolve and the 12 owned literal bytes match."
 }

@@ -57,9 +57,9 @@ void DMES_InitFont(void)
                 (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[81].address >> 6) << 37),
                 &info, 0xffff);
             sprite->packet.xyz1.x = (gScreenX + ((unsigned short)position->x + 24)) << 4;
+            sprite->packet.xyz1.y = (gScreenY + (position->y + 24) / gResV_div) << 4;
             sprite->packet.xyz1.z = 0xffff;
             sprite->packet.env.alpha.data = 0x8000000044ULL;
-            sprite->packet.xyz1.y = (gScreenY + (position->y + 24) / gResV_div) << 4;
             sprite++;
         } while (j < 9);
     }

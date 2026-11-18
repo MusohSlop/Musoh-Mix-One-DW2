@@ -15,7 +15,8 @@
     "0x2891c0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 12,
+  "state": "exact",
+  "score": 0,
+  "exact_check": "Use the same checksum guard, unsigned halfword complement, and explicit returns as CheckSum and MMcLoadGame2. Direct comparison matches 776 code bytes with all 29 relocations resolved.",
   "note": "wave5/g7b: checksum helper with data/p split, check pointer, ~sum local, && value (51->12); left: sched1 hoists ok=0 to the block start (original keeps it next to the p<end branch, in its delay slot). Per-case return / early-return / else forms worse. | wave091/F fresh RTL audit: retained12 after baseline-only diagnostic check. sched1 block38 ok=0 has no dependencies and co-issues at cycle1 with Mc2Data high address; work load cycle3, end/check cycle5, range compare cycle6, branch7. Prior else-only object26 was inspected without recompiling: false block retains an extra join jump. No new grounded native readiness/lifetime lever found; no source/header changes."
 }

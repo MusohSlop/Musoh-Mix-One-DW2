@@ -36,13 +36,26 @@ static inline Frame *load_motion(CcUnit *unit, Frame **out)
     return rider;
 }
 
+static inline float wrap_relative_angle(float delta)
+{
+    float angle;
+    if (delta > CC_PI)
+        angle = delta - 2.0f * CC_PI;
+    else {
+        angle = delta;
+        if (angle <= -CC_PI)
+            angle += 2.0f * CC_PI;
+    }
+    return angle;
+}
+
 void check_chara_coregion(void)
 {
     CVec own, other, delta;
     CcUnit *base, *unit, *target;
     Frame *opponent;
     float angle = 0.0f;
-    float range, own_radius, other_radius, distance, push, a, d, s, c, r, x, z;
+    float range, own_radius, other_radius, distance, push, a, s, c, r, x, z;
     int i, count, own_kind, other_kind;
 
     unit = &gDData[55];
@@ -50,20 +63,18 @@ void check_chara_coregion(void)
     for (i = 55; i >= 0; i--, unit--) {
         Frame *motion;
         if (!unit->active) continue;
-        opponent = unit->motion;
-        if (opponent->rider) continue;
-        if (opponent->motion == 82 || opponent->motion == 79 || opponent->motion == 80
-            || (unsigned short)(opponent->motion - 103) < 7)
+        if (load_motion(unit, &motion)) continue;
+        if (motion->motion == 82 || motion->motion == 79 || motion->motion == 80
+            || (unsigned short)(motion->motion - 103) < 7)
             continue;
-        own[0] = opponent->pivot_x;
-        own[1] = opponent->pivot_y;
-        own[2] = opponent->pivot_z;
-        own[3] = opponent->pivot_w;
+        own[0] = motion->pivot_x;
+        own[1] = motion->pivot_y;
+        own[2] = motion->pivot_z;
+        own[3] = motion->pivot_w;
         if (i >= 28 || !unit->info->allied) count = 28;
         else count = 56;
         target = &base[55];
         for (; count > 0; count--, target--) {
-            motion = unit->motion;
             if (unit == target) continue;
             if (!target->active) continue;
             if (load_motion(target, &opponent)) continue;
@@ -95,12 +106,7 @@ void check_chara_coregion(void)
                 own_radius = 50.0f;
             }
             if (other_kind == 1) {
-                d = angle - opponent->angle;
-                if (d > CC_PI) a = d - 2.0f * CC_PI;
-                else {
-                    a = d;
-                    if (a <= -CC_PI) a += 2.0f * CC_PI;
-                }
+                a = wrap_relative_angle(angle - opponent->angle);
                 if (ee_fabs_mask(a) < CC_PI / 2.0f) r = 140.0f;
                 else r = 70.0f;
                 ee_vu0_sincos(a, &s, &c);

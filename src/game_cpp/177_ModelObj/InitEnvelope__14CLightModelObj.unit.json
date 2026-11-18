@@ -9,7 +9,8 @@
     "--language",
     "c++",
     "--flag=-fno-exceptions",
-    "--flag=-fno-rerun-cse-after-loop"
+    "--flag=-fno-rerun-cse-after-loop",
+    "--flag=-fno-expensive-optimizations"
   ],
   "check": [
     "--relocate"
@@ -20,7 +21,8 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 60,
+  "score": 40,
+  "scheduling_pass": "Disable expensive optimization for this unit. The original packet loop register allocation is closer and the checker resolves five relocations in 648/648 bytes.",
   "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 64 to 60. The checker compared 648 candidate bytes against the 648-byte reference and resolved 5 relocations.",
   "blocker": "Pinned 991111-01 native array handling preserves the original 16-byte cookie. Remaining differences are in the array setup and primitive loop register and branch scheduling, UNPACK opcode setup, and the padding loop.",
   "note": "wave091 A: recovered native C++ class, array construction/destruction and inline envelope packet creation; 399 ->105,644/648bytes. Whole checker valid MISMATCH. Shared177 model/primitive layouts preserve offsets; sole exact dependent SetBaseFrame remains whole MATCH. No cookie emulation or padding.",

@@ -15,8 +15,9 @@
   "0x28e6d8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 176,
- "blocker": "Repeated native descriptor access recovers several original copies. The candidate has an extra saved register and misplaced coordinate writes at 400/372 bytes.",
+ "state": "exact",
+ "score": 0,
+ "native_coordinate_phases": "Compute the animation and dialog coordinate contributions separately and group X and depth writes by sprite row. The pinned checker matches all 372 code bytes and nine relocations, with no owned data.",
+ "native_packet_edges": "Keep the sprite-body base passed by InpYNPut and use four native XYZ fields within the full packet layout. Snapshot right and bottom edges before the coordinate stores and use the same fixed-point Y value for both vertices on each horizontal edge. Whole MISMATCH 372/372 bytes, 81/93 original-offset words from 2/93, nine grounded relocations, no owned data.",
  "note": "Recover 14 image descriptors of 48 bytes each from the original iynid extent and verified field loads. Direct member indexing improves 211 to 176. Original-order coordinate writes scored worse."
 }

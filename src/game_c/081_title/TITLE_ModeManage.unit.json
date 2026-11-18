@@ -15,8 +15,8 @@
   "0x2c6e00"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 10,
+ "state": "exact",
+ "score": 0,
  "note": "Recover Circle and directional triggers and distinguish the return state consumed by TITLE_Main from the result dispatched by main. TITLE_Main sends return 2 to TITLE_ContManage. The main jump table sends results 4, 6 and 7 to campaign, free play and options. Pinned code unchanged at 476/480 B MISMATCH with 32 grounded relocations.",
- "blocker": "Wave091: named Continue/free play exit paths before the menu loop recover layout (34 ->10). Remaining saved-game branch is bnel with next=2 in its slot, whereas original keeps bne to the separate Continue block and result=4 in the slot. For/break loop153; local result and inverted/else saved tests10; -fno-guess-branch-probability unsupported (INVALID)."
+ "title_loop": "Match the title controller's top-of-loop timeout and shared exit on confirmation. A saved campaign selects Continue without writing a new main-mode result. All 480 code bytes and 32 relocations verify."
 }

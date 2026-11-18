@@ -53,17 +53,17 @@ static __inline__ void SetSpritePos(OptionSprite *sprite, int x, int y,
     int y0 = origin_y + scaled_y;
     int y1 = y0 + height / height_divisor;
 
-    sprite->vertex[0].xyz.x = x0 << 4;
-    sprite->vertex[0].xyz.y = y0 << 4;
+    sprite->vertex[0].xyz.x = (unsigned int)x0 << 4;
+    sprite->vertex[0].xyz.y = (unsigned int)y0 << 4;
     sprite->vertex[0].xyz.z = z;
-    sprite->vertex[1].xyz.x = x1 << 4;
-    sprite->vertex[1].xyz.y = y0 << 4;
+    sprite->vertex[1].xyz.x = (unsigned int)x1 << 4;
+    sprite->vertex[1].xyz.y = (unsigned int)y0 << 4;
     sprite->vertex[1].xyz.z = z;
-    sprite->vertex[2].xyz.x = x0 << 4;
-    sprite->vertex[2].xyz.y = y1 << 4;
+    sprite->vertex[2].xyz.x = (unsigned int)x0 << 4;
+    sprite->vertex[2].xyz.y = (unsigned int)y1 << 4;
     sprite->vertex[2].xyz.z = z;
-    sprite->vertex[3].xyz.x = x1 << 4;
-    sprite->vertex[3].xyz.y = y1 << 4;
+    sprite->vertex[3].xyz.x = (unsigned int)x1 << 4;
+    sprite->vertex[3].xyz.y = (unsigned int)y1 << 4;
     sprite->vertex[3].xyz.z = z;
 }
 
@@ -83,11 +83,8 @@ void OCommandMsgSetPosMcps2(int frame, int index, int startx, int starty, int fo
                 int width, height, y;
                 int small = 0;
 
-                if (allow_compact) {
+                if (allow_compact && count >= FULL_SIZE_GLYPHS)
                     small = 1;
-                    if (count < FULL_SIZE_GLYPHS)
-                        small = 0;
-                }
                 if (small) {
                     width = *font >> 1;
                     height = width;

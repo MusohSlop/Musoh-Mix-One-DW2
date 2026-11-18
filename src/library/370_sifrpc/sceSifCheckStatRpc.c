@@ -5,10 +5,13 @@ int sceSifCheckStatRpc(sceSifRpcData *cd)
     RpcPktHeader *pkt = (RpcPktHeader *)cd->paddr;
 
     if (pkt == 0)
-        return 0;
+        goto inactive;
     if (cd->pid != pkt->rpc_id)
-        return 0;
+        goto inactive;
     if (pkt->rec_id & 1)
-        return 1;
+        goto active;
+inactive:
     return 0;
+active:
+    return 1;
 }

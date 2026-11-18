@@ -10,9 +10,6 @@ extern void FlushCache(int);
 void SetGraphicMode(int width, int height, int psm, int ffmode)
 {
     sceGsDBuffDc *buffer;
-    Config *disp;
-    int w, h, fbp;
-    u64 dh;
 
     sceGsSyncV(0);
     sceGsSyncV(0);
@@ -27,6 +24,9 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
     sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, psm, width, height, 2, 50, 1);
     if (ffmode == 0) {
         unsigned char zpsm;
+        int w, h, fbp;
+        u64 dh;
+        sceGsDBuffDc *frame;
 
         buffer = (sceGsDBuffDc *)gpDBuffPtr;
         w = (width + 63) / 64 * 64;
@@ -35,16 +35,18 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
             h = (height + 63) / 64;
         else
             h = (height + 31) / 32;
-        fbp = (int)(buffer->draw01.zbuf1 & 0x1ff) + ((w * (h << 5)) >> 11);
+        frame = (sceGsDBuffDc *)gpDBuffPtr;
+        fbp = (int)(frame->draw01.zbuf1 & 0x1ff) + ((w * (h << 5)) >> 11);
         dh = (u64)((height - 1) & 0x7ff) << 44;
-        buffer->disp[1].display = (buffer->disp[1].display & 0xff800fffffffffffUL) | dh;
-        buffer->draw01.frame1 = (buffer->draw01.frame1 & ~0x1ffUL) | (fbp & 0x1ff);
-        buffer->draw02.frame2 = (buffer->draw02.frame2 & ~0x1ffUL) | (fbp & 0x1ff);
-        buffer->disp[1].dispfb = (buffer->disp[1].dispfb & ~0x1ffUL) | ((u64)fbp & 0x1ff);
-        buffer->disp[0].display = (buffer->disp[0].display & 0xff800fffffffffffUL) | dh;
+        frame->disp[1].display = (frame->disp[1].display & 0xff800fffffffffffUL) | dh;
+        frame->draw01.frame1 = (frame->draw01.frame1 & ~0x1ffUL) | (fbp & 0x1ff);
+        frame->draw02.frame2 = (frame->draw02.frame2 & ~0x1ffUL) | (fbp & 0x1ff);
+        frame->disp[1].dispfb = (frame->disp[1].dispfb & ~0x1ffUL) | ((u64)fbp & 0x1ff);
+        frame->disp[0].display = (frame->disp[0].display & 0xff800fffffffffffUL) | dh;
     }
     {
-        int i;
+        Config *disp;
+        int i, w, h;
         disp = gpDBuffPtr;
         w = gstatus.offset_x * 4 + 636;
         h = gstatus.offset_y / 2 * 2 + 50;

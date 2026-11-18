@@ -17,7 +17,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 66,
- "blocker": "FP registers and ground/groundp ordering; hoff-arm pitch/yaw reloads across matrix setup. Collision branch shortcut restored with -fno-thread-jumps. Target3504 B, candidate3512 B, authoritative MISMATCH at0x7c; .lit4/.data MATCH.",
+ "score": 47,
+ "native_angle_lifetime": "Keep the freshly calculated pitch and yaw through the height-correction arm's matrix construction. Share the existing basis data and matrix publication with the unchanged initial path. This removes two extra angle reloads, restores the original 3504-byte extent, and improves 712 to 844 of 876 original-offset words (133 gained, one lost), with score 66 to 47. All 41 code relocations resolve and all 44 .lit4 and 32 .data bytes match.",
+ "blocker": "FP registers, ground/groundp ordering and a collision branch target still differ. The whole 3504-byte unit remains nonmatching, with first difference at +0x150.",
  "note": "Wave091-D eight trials: baseline99 (after fixing stale local-data binding); expanded cached rotations266 INVALID due duplicate statics; shared static vectors326; block-local output angle72; block-local input distance/direction70; no-thread-jumps66 retained; optional cached-angle matrix helper275; reused collision distance66. Stable .data section binding replaces stale zd.117/yd.118 names; this INVALID repair is not an exact gain. No shared helper/header changes."
 }

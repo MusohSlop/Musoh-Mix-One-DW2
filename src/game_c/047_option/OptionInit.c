@@ -95,7 +95,6 @@ void OptionInit(u32 mode)
 {
     u32 i, j, k;
     OStage *st;
-    int fadein;
 
     OptionOcInit();
     OC(int, OC_ABORT) = 0;
@@ -105,7 +104,6 @@ void OptionInit(u32 mode)
     for (i = 0; i < 96; i++)
         OBackMake(i);
 
-    fadein = mode < OPTION_INIT_EDITED_OPENING_RETURN;
     st = ost;
     for (i = 0; i < OPTION_MENU_COUNT; i++, st++) {
         OMSG(&st->head);
@@ -181,7 +179,14 @@ void OptionInit(u32 mode)
         Ls5Make(1, i, 0, x - 1, y - 2, x + 85, y - 2, x + 85, y + 14, x - 1, y + 14, 14, 128);
     }
 
-    if (fadein || mode != OPTION_INIT_EDITED_OPENING_RETURN) {
+    switch (mode) {
+    case OPTION_INIT_MAIN:
+    case OPTION_INIT_OPENING_RETURN:
+        break;
+    case OPTION_INIT_EDITED_OPENING_RETURN:
+        return;
+    }
+    {
         OptionAnimation *fade;
 
         fade_start(16, 0, 0);

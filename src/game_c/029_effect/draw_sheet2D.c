@@ -37,26 +37,26 @@ void draw_sheet2D(Sheet *sheet, int index)
         body->vertex[i].x = iv[0];
         body->vertex[i].z = 0xff00ffff;
         if (sheet->state[3] < 256) {
-            body->vertex[0].color = (body->vertex[0].color & colorMask) | (sheet->state[3] << 24);
+            body->vertex[0].color = (body->vertex[0].color & colorMask) | ((u32)sheet->state[3] << 24);
             body->vertex[0].q = 1.0f;
         }
         vertex_stq((SheetInfo *)sheet, body, i, 1.0f);
     }
     switch (sheet->state[0]) {
     case 1:
-        sceVif1PkRef(pk, SheetAlphaADD1, 6, 0, 0, 0);
+        sceVif1PkRef(pk, SheetAlphaADD1, sizeof(SheetAlphaADD1) / sizeof(u128), 0, 0, 0);
         break;
     case 2:
-        sceVif1PkRef(pk, SheetAlphaADD2, 6, 0, 0, 0);
+        sceVif1PkRef(pk, SheetAlphaADD2, sizeof(SheetAlphaADD2) / sizeof(u128), 0, 0, 0);
         break;
     case 3:
-        sceVif1PkRef(pk, SheetAlphaSUB, 6, 0, 0, 0);
+        sceVif1PkRef(pk, SheetAlphaSUB, sizeof(SheetAlphaSUB) / sizeof(u128), 0, 0, 0);
         break;
     case 0:
-        sceVif1PkRef(pk, SheetAlphaOff, 6, 0, 0, 0);
+        sceVif1PkRef(pk, SheetAlphaOff, sizeof(SheetAlphaOff) / sizeof(u128), 0, 0, 0);
         break;
     }
-    size = 3;
+    size = sizeof(struct SheetReg) / sizeof(u128);
     if (sheet->state[0] == 0) {
         sceVif1PkRef(pk, TestRegNoAlpha, size, 0, 0, 0);
     } else {
@@ -85,5 +85,5 @@ void draw_sheet2D(Sheet *sheet, int index)
         break;
     }
     sceVif1PkRef(pk, &sheet->clamp, size, 0, 0, 0);
-    sceVif1PkRef(pk, packet, 9, 0, 0, 0);
+    sceVif1PkRef(pk, packet, sizeof(*packet) / sizeof(u128), 0, 0, 0);
 }

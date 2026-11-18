@@ -16,8 +16,8 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 10,
-  "blocker": "Nine register operands and one early-return branch target differ. The code and bound constant have the original size.",
+  "score": 9,
+  "blocker": "Nine floating-point register operands differ. The grid guard now branches to the original negative-Z return target.",
   "coordinate_copies": "Use the typed position pointer for the lower bounds and the quadrant-selection snapshots for the upper bounds. This restores the 440-byte extent. Relocated MISMATCH with five resolved relocations and the four-byte .lit4 value matched.",
   "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330; wave6/big2c: rewritten from the asm, .lit4 binding 330->53; wave6/big2d: list scan as inline CheckList(link,x,z) 53->33; wave6/big2e tried (no gain): InsideXZ inline in the loop (98-127), px/pz locals per branch (85), null check in the caller so the CheckList param copies land after it as in the original (35; the original's loop then still uses both copy levels: min compares the param copy, max compares the outer value) | wave091/E: no-strict-aliasing leaves score 33."
 }

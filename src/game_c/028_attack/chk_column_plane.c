@@ -62,12 +62,14 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
     lo = cz - radius;
     if (CP_MIN4(y) < lo && cz + radius < CP_MAX4(y)) {
         lo = cx - radius;
-        if (CP_MIN4(x) < lo && cx + radius < CP_MAX4(x))
-            return 1;
+        if (CP_MIN4(x) < lo && cx + radius < CP_MAX4(x)) {
+            hit = 1;
+            goto done;
+        }
     }
     rect.height = rect.width = 2.0f * radius;
-    rect.x = cx - radius;
-    rect.y = cz - radius;
+    rect.x = center[0] - radius;
+    rect.y = center[2] - radius;
     for (i = 0; i < 4; i++)
         if (check_line_rect(&rect, &p[i].point, &p[i + 1].point)) {
             hit = 1;
@@ -75,5 +77,6 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
         }
     }
     }
+done:
     return hit;
 }

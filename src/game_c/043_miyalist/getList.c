@@ -10,40 +10,82 @@ extern Obj656 *EvrobObjStack;
 extern ListObj *TopOfSheetObj,*EndOfSheetObj,*TopOfEffectObj,*EndOfEffectObj,*TopOfVu1PartObj,*EndOfVu1PartObj;
 extern ListObj *TopOfContObj,*EndOfContObj,*TopOfEvrobObj,*EndOfEvrobObj,*TopOfEvContObj,*EndOfEvContObj;
 extern ListObj *TopOfEffLightObj,*EndOfEffLightObj;
+
+#define SCAN_POOL(pool, limit, index) \
+    do { \
+        while ((index) < (limit) && (pool)[(index)].head.active) \
+            ++(index); \
+    } while (0)
+
 ListObj *getList(unsigned short type)
 {
  static int i;
  ListObj *p,*top,*end;
  i=0;
  switch(type){
- case 0:
-  for(;i<30;i++)if(SheetObjStack[i].head.active==0)break;
-  if(i>=30)return 0;
-  p=&SheetObjStack[i].head;top=TopOfSheetObj;end=EndOfSheetObj;break;
- case 2:
-  for(;i<800;i++)if(EffectObjStack[i].head.active==0)break;
-  if(i>=800)return 0;
-  p=&EffectObjStack[i].head;top=TopOfEffectObj;end=EndOfEffectObj;break;
- case 3:
-  for(;i<30;i++)if(Vu1PartObjStack[i].head.active==0)break;
-  if(i>=30)return 0;
-  p=&Vu1PartObjStack[i].head;top=TopOfVu1PartObj;end=EndOfVu1PartObj;break;
- case 4:
-  for(;i<20;i++)if(ContObjStack[i].head.active==0)break;
-  if(i>=20)return 0;
-  p=&ContObjStack[i].head;top=TopOfContObj;end=EndOfContObj;break;
- case 5:
-  for(;i<50;i++)if(EvrobObjStack[i].head.active==0)break;
-  if(i>=50)return 0;
-  p=&EvrobObjStack[i].head;top=TopOfEvrobObj;end=EndOfEvrobObj;break;
- case 6:
-  for(;i<10;i++)if(EvContObjStack[i].head.active==0)break;
-  if(i>=10)return 0;
-  p=&EvContObjStack[i].head;top=TopOfEvContObj;end=EndOfEvContObj;break;
- case 7:
-  for(;i<200;i++)if(EffLightObjStack[i].head.active==0)break;
-  if(i>=200)return 0;
-  p=&EffLightObjStack[i].head;top=TopOfEffLightObj;end=EndOfEffLightObj;break;
+ case 0: {
+  Obj624 *pool = SheetObjStack;
+  SCAN_POOL(pool, 30, i);
+  if (i >= 30) return 0;
+  p = &pool[i].head;
+  top = TopOfSheetObj;
+  end = EndOfSheetObj;
+  break;
+ }
+ case 2: {
+  Obj624 *pool = EffectObjStack;
+  SCAN_POOL(pool, 800, i);
+  if (i >= 800) return 0;
+  p = &pool[i].head;
+  top = TopOfEffectObj;
+  end = EndOfEffectObj;
+  break;
+ }
+ case 3: {
+  Obj2912 *pool = Vu1PartObjStack;
+  SCAN_POOL(pool, 30, i);
+  if (i >= 30) return 0;
+  p = &pool[i].head;
+  top = TopOfVu1PartObj;
+  end = EndOfVu1PartObj;
+  break;
+ }
+ case 4: {
+  Obj112 *pool = ContObjStack;
+  SCAN_POOL(pool, 20, i);
+  if (i >= 20) return 0;
+  p = &pool[i].head;
+  top = TopOfContObj;
+  end = EndOfContObj;
+  break;
+ }
+ case 5: {
+  Obj656 *pool = EvrobObjStack;
+  SCAN_POOL(pool, 50, i);
+  if (i >= 50) return 0;
+  p = &pool[i].head;
+  top = TopOfEvrobObj;
+  end = EndOfEvrobObj;
+  break;
+ }
+ case 6: {
+  Obj112 *pool = EvContObjStack;
+  SCAN_POOL(pool, 10, i);
+  if (i >= 10) return 0;
+  p = &pool[i].head;
+  top = TopOfEvContObj;
+  end = EndOfEvContObj;
+  break;
+ }
+ case 7: {
+  Obj624 *pool = EffLightObjStack;
+  SCAN_POOL(pool, 200, i);
+  if (i >= 200) return 0;
+  p = &pool[i].head;
+  top = TopOfEffLightObj;
+  end = EndOfEffLightObj;
+  break;
+ }
  default:
   return 0;
  }
@@ -63,3 +105,5 @@ ListObj *getList(unsigned short type)
  }
  return p;
 }
+
+#undef SCAN_POOL

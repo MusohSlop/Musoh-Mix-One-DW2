@@ -19,8 +19,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 64,
- "blocker": "Remaining case-3 model restore, motion switch input registers and last branch scheduling. The first difference is at +0x30a.",
+ "score": 45,
+ "blocker": "The remaining differences are in the secondary motion input registers and the final branch scheduling. The first difference is at +0x38e.",
+ "model_restore_snapshot": "Read the saved model before setting visibility, then reload the actor in a separate local before enabling it. The full 18-word model restore block matches at its original offsets. MISMATCH at 1752 of 1752 bytes and 414 of 438 words (eight gained, none lost), with 103 code relocations and 140 exact owned bytes including the 28 jump-table relocations.",
+ "return_guard": "Return the default result first for the existing non-final phases. The final guard now uses the original ordinary branch and delay-slot result. The two comparison registers still differ. The pinned score improves from 48 to 45 at the same extent and original-offset word count.",
  "note": "wave091-C: native CScene03::Update recovery, same 108 and 1752-byte size. Counted reset/model accessor probes unchanged; motion.Set helper worsened to 194. Four attempts. Owned .rodata/.color0/.color1/.lit4 MATCH.",
  "rtl_phase_resume": {
   "checks": 1,

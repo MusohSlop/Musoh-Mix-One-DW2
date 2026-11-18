@@ -56,8 +56,11 @@ int KPutsR2L(char *str, unsigned int previous_handle)
         for (sprite = kc.entry[previous_string].start;
              sprite <= kc.entry[previous_string].end; sprite++)
             KPutsSpAnimeSet(sprite, GLYPH_LEAVE_LEFT, STRING_TRANSITION_FRAMES, 0, 0, 0, 0, 0, 0);
-        if (retire_previous && kc.entry[previous_string].active)
-            ClearAfterTransition(&kc.str_anim[previous_string], STRING_TRANSITION_FRAMES);
+        if (retire_previous && kc.entry[previous_string].active) {
+            SpAnim *animation = kc.str_anim;
+            animation += previous_string;
+            ClearAfterTransition(animation, STRING_TRANSITION_FRAMES);
+        }
     }
     return (seat << TEXT_HANDLE_BITS) | new_string;
 }

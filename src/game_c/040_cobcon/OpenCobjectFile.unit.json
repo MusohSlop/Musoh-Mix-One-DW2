@@ -15,8 +15,9 @@
   "0x254080"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
+  "state": "exact",
+  "score": 0,
+  "exact_check": "Read each serialized field in record order. The pinned comparison matches all 560 code bytes with all 19 relocations resolved.",
  "note": "first draft (m2c + cleanup, 4 iterations): control flow matches; the original keeps i/count/id/number in stack slots and walks position/rotation through record+12/+24 pointers, so register allocation and the field-store order differ A exact-callee ABI recovery: NewCobject(void), rather than unsupported subtype argument, improves49->4 and restores original size/register allocation. Root authorized shared declaration repair. Both previously exact header consumers rebuilt against corrected private header: SetBoundingBox at0x2545f8 MATCH with owned.rodata/.lit4 MATCH; SetCobj2MobjConnect MATCH. Natural adjacent byte identity struct161 rejected; no scheduling fences/volatile used. Four caller checks incl baseline/final; whole valid MISMATCH, no owned data.",
- "blocker": "560/560 B: only number-byte spill and subtype-byte load are scheduled earlier than original."
+  "prior_difference": "The number-byte spill and subtype-byte load were scheduled earlier than in the original."
 }

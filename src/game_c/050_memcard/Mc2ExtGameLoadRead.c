@@ -5,19 +5,21 @@ static __inline__ int ValidSave(unsigned short *data)
 {
     unsigned short *end = (unsigned short *)((char *)data + 0x1f98);
     unsigned short *check = (unsigned short *)((char *)data + 0x1f9a);
-    int ok = 0;
-    if (data < end) {
-        unsigned short *p = data;
-        unsigned short sum = 0;
-        unsigned short expected = *end;
-        unsigned short inv;
-        do {
-            sum += *p++;
-        } while (p < end);
-        inv = ~sum;
-        ok = expected == sum && *check == inv;
-    }
-    return ok;
+    unsigned short *p;
+    unsigned short sum;
+    int inv;
+
+    if (data >= end)
+        return 0;
+    p = data;
+    sum = 0;
+    do {
+        sum += *p++;
+    } while (p < end);
+    inv = (unsigned short)~sum;
+    if (*end == sum && *check == inv)
+        return 1;
+    return 0;
 }
 
 int Mc2ExtGameLoadRead(int step)

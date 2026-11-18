@@ -24,12 +24,12 @@ void KPutsStandard(void)
     kc.cols = kc.win_w / size;
     kc.rows = kc.win_h / size;
     kc.y = STANDARD_WINDOW_TOP / gResV_div;
+    kc.moji_h = size;
+    kc.back_color = STANDARD_BACKGROUND_COLOR;
     kc.main_color = STANDARD_FOREGROUND_COLOR;
     kc.x = 0;
     kc.offset_y = 0;
-    kc.moji_h = size;
-    kc.moji_w = size;
-    kc.frame_color = STANDARD_FOREGROUND_COLOR;
     kc.offset_x = 0;
-    kc.back_color = STANDARD_BACKGROUND_COLOR;
+    kc.frame_color = STANDARD_FOREGROUND_COLOR;
+    kc.moji_w = size;
 }

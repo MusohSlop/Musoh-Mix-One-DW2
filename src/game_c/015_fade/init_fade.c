@@ -44,9 +44,12 @@ void init_fade(void)
         t->z0 = 65535;
         t->z1 = 65535;
     }
-    for (i = 0; i < 2; i++) {
-        fade_buff_NoPri[i] = fade_buff[i];
-        fade_buff_NoPri[i].prim = GS_TEST_DEPTH_GEQUAL | GS_TEST_ALPHA_FB_ONLY;
+    {
+        FadePacket *destination = fade_buff_NoPri;
+        for (i = 0; i < 2; i++, destination++) {
+            *destination = fade_buff[i];
+            destination->prim = GS_TEST_DEPTH_GEQUAL | GS_TEST_ALPHA_FB_ONLY;
+        }
     }
     fade_data[0] = 0;
     fade_data[1] = 1;

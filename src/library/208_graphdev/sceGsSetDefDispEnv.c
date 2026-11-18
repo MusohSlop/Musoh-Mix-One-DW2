@@ -16,6 +16,7 @@ extern short sceGsOutMode;
 void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy)
 {
 	int magh;
+	u_long left;
 
 	disp->pmode = SCE_GS_SET_PMODE(0, 1, 1, 1, 0, 0);
 	if (sceGsInterMode) {
@@ -28,22 +29,32 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
 	disp->dispfb = SCE_GS_SET_DISPFB(0, ((w + 63) >> 6) & 0x3f, psm & 0xf, 0, 0);
 	if (sceGsOutMode == 2) {
 		if (sceGsInterMode == 1) {
+			int height = h;
 			magh = (2560 + w - 1) / w;
-			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * magh) + 636) & 0xfff, (50 + dy) & 0xfff,
-				magh - 1, 0, magh * w - 1, (sceGsFFMode ? h * 2 : h) - 1);
+			if (sceGsFFMode)
+				height *= 2;
+			left = (u_long)(dx * magh) + 636;
+			disp->display = SCE_GS_SET_DISPLAY(left & 0xfff, (50 + dy) & 0xfff,
+				magh - 1, 0, magh * w - 1, height - 1);
 		} else {
 			magh = (2560 + w - 1) / w;
-			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * magh) + 636) & 0xfff, (25 + dy) & 0xfff,
+			left = (u_long)(dx * magh) + 636;
+			disp->display = SCE_GS_SET_DISPLAY(left & 0xfff, (25 + dy) & 0xfff,
 				magh - 1, 0, magh * w - 1, h - 1);
 		}
 	} else if (sceGsOutMode == 3) {
 		if (sceGsInterMode == 1) {
+			int height = h;
 			magh = (2560 + w - 1) / w;
-			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * magh) + 676) & 0xfff, (72 + dy) & 0xfff,
-				magh - 1, 0, magh * w - 1, (sceGsFFMode ? h * 2 : h) - 1);
+			if (sceGsFFMode)
+				height *= 2;
+			left = (u_long)(dx * magh) + 676;
+			disp->display = SCE_GS_SET_DISPLAY(left & 0xfff, (72 + dy) & 0xfff,
+				magh - 1, 0, magh * w - 1, height - 1);
 		} else {
 			magh = (2560 + w - 1) / w;
-			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * magh) + 676) & 0xfff, (36 + dy) & 0xfff,
+			left = (u_long)(dx * magh) + 676;
+			disp->display = SCE_GS_SET_DISPLAY(left & 0xfff, (36 + dy) & 0xfff,
 				magh - 1, 0, magh * w - 1, h - 1);
 		}
 	} else {

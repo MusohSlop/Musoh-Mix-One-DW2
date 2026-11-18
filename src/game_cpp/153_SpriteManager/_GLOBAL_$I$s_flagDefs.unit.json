@@ -20,5 +20,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
+ "flag_vector_layout": "The Scene00 consumer reads three float axes for wind at +0x10, rotation at +0x1c and position at +0x28. Using the same groups in the initializer preserves 204 bytes, 48 of 51 original-offset words, all six relocations and the 56 owned bytes. The restore order is still different.",
  "blocker": "epilogue: orig restores s0 first (ld s0; ld ra; ld s1), ours ld s0 last; only 991111-01 gives the body; Clear() void form 22"
 }

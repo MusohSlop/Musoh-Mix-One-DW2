@@ -45,33 +45,50 @@ public:
     static CClothData *CreateFlagData(int w, int h, float width, float height, int tex, bool vertical);
 };
 
+enum {
+    QwordBytes = 16,
+    FlagHeaderQwords = (sizeof(CClothData) + QwordBytes - 1) / QwordBytes,
+    StripHeaderQwords = sizeof(SFlagStripHeader) / QwordBytes,
+    StripVertexQwords = sizeof(CVector) / QwordBytes + sizeof(unsigned int[4]) / QwordBytes,
+    VifUnpackV4_32 = 0x6c000000,
+    VifTops = 0x8000,
+    GifEnd = 0x8000,
+    GifSt = 2,
+    GifRgbaq = 1,
+    GifXyzf2 = 4,
+    GifVertexRegisters = GifSt | (GifRgbaq << 4) | (GifXyzf2 << 8)
+};
+
 static inline void AdvanceQwords(unsigned char *&p, int count)
 {
-    p += count * 16;
+    p += count * QwordBytes;
 }
 
 static inline int FlagDataQwords(int w, int h)
 {
     int n = w * h;
-    int qwc = w * 4 + 2;
+    int qwc = 2 * w * StripVertexQwords + StripHeaderQwords;
     int flagq = (n + 15) / 16;
     int rows = h - 1;
-    return rows * (qwc + (w + 1) / 2) + 5 + (flagq + n) + n * 2 + rows;
+    int header_and_strip_words = rows * (qwc + (w + 1) / 2) + FlagHeaderQwords;
+    int flag_and_quad_words = flagq + n;
+    int vector_and_chunk_words = n * 2 + rows;
+    return (header_and_strip_words + flag_and_quad_words) + vector_and_chunk_words;
 }
 
 CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, int tex, bool vertical)
 {
     int n = w * h;
     int nv = n, nq = n;
-    int hdr = 5;
-    int qwc = w * 4 + 2;
+    int hdr = FlagHeaderQwords;
+    int qwc = 2 * w * StripVertexQwords + StripHeaderQwords;
     int flagq = (n + 15) / 16;
     int rows = h - 1;
     int row, col, k;
     unsigned char *p;
     CClothData *d;
 
-    d = (CClothData *)memalign(16, FlagDataQwords(w, h) * 16);
+    d = (CClothData *)memalign(QwordBytes, FlagDataQwords(w, h) * QwordBytes);
     d->m_type = 2;
     d->m_8 = 0;
     d->m_c = 0;
@@ -84,25 +101,27 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
         d->m_18 = rows;
         d->m_1c = 0;
     }
-    p = (unsigned char *)d + hdr * 16;
+    p = (unsigned char *)d + hdr * QwordBytes;
     d->m_flags = p;
     d->m_20 = 0;
     AdvanceQwords(p, flagq);
     d->m_dx = (width) / ((float)w);
     d->m_dy = (height) / ((float)h);
-    memset(d->m_flags, 0, flagq * 16);
+    memset(d->m_flags, 0, flagq * QwordBytes);
     d->m_flags[0] = 1;
     d->m_flags[(h - 1) * w] = 1;
 
     d->m_quads = (SClothQuad *)p;
     k = 0;
     for (row = 0; row < h; row++) {
+        const bool hasPreviousRow = row != 0;
+        const bool hasNextRow = row != h - 1;
         for (col = 0; col < w; col++) {
             SClothQuad *q = &d->m_quads[k];
             q->v[0] = col != 0 ? k - 1 : -1;
             q->v[1] = col != w - 1 ? k + 1 : -1;
-            q->v[2] = row != 0 ? k - w : -1;
-            q->v[3] = row != h - 1 ? k + w : -1;
+            q->v[2] = hasPreviousRow ? k - w : -1;
+            q->v[3] = hasNextRow ? k + w : -1;
             k++;
         }
     }
@@ -138,7 +157,8 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     SClothChunk *c = d->m_chunks;
     SFlagStripHeader *pkt = (SFlagStripHeader *)(p + rows * sizeof(SClothChunk));
     for (row = 0; row < rows; row++) {
-        CVector *top, *bottom;
+        float *uv;
+        unsigned int lower_z, lower_w;
         unsigned int *col4;
         int *idx;
         c->qwc = qwc;
@@ -151,39 +171,64 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
         pkt->vif[0] = 0;
         pkt->vif[1] = 0;
         pkt->vif[2] = 0;
-        pkt->vif[3] = 0x6c008000 | ((w * 4 + 1) << 16);
-        pkt->gif[0] = (w * 2) | 0x8000;
-        pkt->gif[2] = 0x412;
+        pkt->vif[3] = VifUnpackV4_32 | VifTops | ((w * 2 * StripVertexQwords + 1) << 16);
+        pkt->gif[0] = (w * 2) | GifEnd;
+        pkt->gif[2] = GifVertexRegisters;
         pkt->gif[3] = 0;
-        // The strip interleaves vertices from the top and bottom rows.
-        top = (CVector *)(pkt + 1);
-        bottom = top + 1;
+        // Interleaved top and bottom UV vectors use eight float words per column.
+        // Field cursors use byte addresses because their final step crosses the section boundary.
+        uv = (float *)(pkt + 1);
+        lower_z = reinterpret_cast<unsigned int>(uv) + 6 * sizeof(float);
+        lower_w = reinterpret_cast<unsigned int>(uv) + 7 * sizeof(float);
         for (col = 0; col < w; col++) {
-            top->y = ((float)row) / ((float)rows);
-            top->z = 0.0f;
-            top->w = 0.0f;
-            bottom->y = ((float)(row + 1)) / ((float)rows);
-            float u = (float)col / (float)(w - 1);
-            bottom->x = u;
-            top->x = u;
-            bottom->z = 0.0f;
-            bottom->w = 0.0f;
-            top += 2;
-            bottom += 2;
+            float *bottom_end = reinterpret_cast<float *>(lower_w);
+            float u;
+
+            bottom_end[-6] = (float)row / (float)rows;
+            bottom_end[-5] = 0.0f;
+            bottom_end[-4] = 0.0f;
+            uv += 8;
+            bottom_end[-2] = (float)(row + 1) / (float)rows;
+            u = (float)col / (float)(w - 1);
+            bottom_end[-3] = u;
+            bottom_end[-7] = u;
+            *reinterpret_cast<float *>(lower_z) = 0.0f;
+            *bottom_end = 0.0f;
+            lower_z += 8 * sizeof(float);
+            lower_w += 8 * sizeof(float);
         }
-        col4 = (unsigned int *)top;
-        for (col = 0; col < w * 2; col++) {
-            col4[0] = 128;
-            col4[1] = 128;
-            col4[2] = 128;
-            col4[3] = 128;
-            col4 += 4;
+        col4 = (unsigned int *)uv;
+        {
+            unsigned int alpha = reinterpret_cast<unsigned int>(col4) + 3 * sizeof(*col4);
+            unsigned int blue = reinterpret_cast<unsigned int>(col4) + 2 * sizeof(*col4);
+            int remaining = w * 2;
+            if (remaining > 0) {
+                do {
+                    unsigned int *last = reinterpret_cast<unsigned int *>(alpha);
+
+                    last[-3] = 128;
+                    col4 += 4;
+                    last[-2] = 128;
+                    --remaining;
+                    *reinterpret_cast<unsigned int *>(blue) = 128;
+                    *last = 128;
+                    blue += 4 * sizeof(*col4);
+                    alpha += 4 * sizeof(*col4);
+                } while (remaining);
+            }
         }
         idx = (int *)col4;
-        for (col = 0; col < w; col++) {
-            idx[0] = row * w + col;
-            idx[1] = (row + 1) * w + col;
-            idx += 2;
+        if (w > 0) {
+            unsigned int lower_address = reinterpret_cast<unsigned int>(idx) + sizeof(*idx);
+            int upper_start = row * w;
+            int lower_start = (row + 1) * w;
+            for (col = 0; col < w; col++) {
+                int *lower = reinterpret_cast<int *>(lower_address);
+                lower[-1] = upper_start + col;
+                lower[0] = lower_start + col;
+                idx += 2;
+                lower_address += 2 * sizeof(*idx);
+            }
         }
         if (w & 1) {
             *idx++ = 0;

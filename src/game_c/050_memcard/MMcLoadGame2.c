@@ -8,19 +8,21 @@ static __inline__ int ValidSave(const MUSOU_SAVE *image)
     const unsigned short *data = (const unsigned short *)image;
     const unsigned short *end = data + SavePayloadWords;
     const unsigned short *check = data + SavePayloadWords + 1;
-    int ok = 0;
-    if (data < end) {
-        const unsigned short *p = data;
-        unsigned short sum = 0;
-        unsigned short expected = *end;
-        unsigned short inv;
-        do {
-            sum += *p++;
-        } while (p < end);
-        inv = ~sum;
-        ok = expected == sum && *check == inv;
-    }
-    return ok;
+    const unsigned short *p;
+    unsigned short sum;
+    int inv;
+
+    if (data >= end)
+        return 0;
+    p = data;
+    sum = 0;
+    do {
+        sum += *p++;
+    } while (p < end);
+    inv = (unsigned short)~sum;
+    if (*end == sum && *check == inv)
+        return 1;
+    return 0;
 }
 
 int MMcLoadGame2(int result)

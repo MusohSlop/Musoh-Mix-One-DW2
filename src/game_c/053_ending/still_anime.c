@@ -26,10 +26,13 @@ void still_anime(int frame, unsigned int sequence_time, unsigned int index)
         alpha = 0;
         if ((unsigned)elapsed < STILL_FADE_FRAMES)
             alpha = Kajyuu(0, STILL_FADE_FRAMES - elapsed, STILL_OPAQUE, elapsed);
-        else if ((unsigned)(elapsed - STILL_FADE_FRAMES) < STILL_HOLD_FRAMES)
+        else if ((unsigned)elapsed < STILL_FADE_OUT_START)
             alpha = STILL_OPAQUE;
-        else if ((unsigned)(elapsed -= STILL_FADE_OUT_START) < STILL_FADE_FRAMES)
-            alpha = Kajyuu(STILL_OPAQUE, STILL_FADE_FRAMES - elapsed, 0, elapsed);
+        else {
+            int fade_elapsed = elapsed - STILL_FADE_OUT_START;
+            if ((unsigned)fade_elapsed < STILL_FADE_FRAMES)
+                alpha = Kajyuu(STILL_OPAQUE, STILL_FADE_FRAMES - fade_elapsed, 0, fade_elapsed);
+        }
         still_color(p, GSPRM_RGBAQ(128, 128, 128, alpha, 1));
         x = Kajyuu(anim->x0, anim->duration - anim->time, anim->x1, anim->time);
         y = Kajyuu(anim->y0, anim->duration - anim->time, anim->y1, anim->time);

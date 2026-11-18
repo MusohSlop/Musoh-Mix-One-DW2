@@ -24,7 +24,9 @@ int CheckInFobj(const CVec4 position)
     z = position[2];
     if (!(z >= 0.0f))
         return 0;
-    if (position[0] <= (float)STAGE_MAX_COORDINATE && z <= (float)STAGE_MAX_COORDINATE) {
+    if (!(position[0] <= (float)STAGE_MAX_COORDINATE))
+        return 0;
+    if (z <= (float)STAGE_MAX_COORDINATE) {
         ix = fptosi(position[0]);
         iz = fptosi(z);
         grid = (const StageBaseGrid *)Stg_basep;

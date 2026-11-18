@@ -5,10 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-gcse",
-  "--flag=-fno-strength-reduce",
-  "--flag=-fno-strict-aliasing"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -19,8 +16,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 379,
- "blocker": "884/868 bytes. Palette mode setup, spill locations, and tile upload scheduling differ. The 236-byte jump table matches.",
+ "score": 274,
+ "native_upload_tile_cursor": "Use the typed width helper and SDK upload environment, and address each palette as a contiguous sequence of 32-byte CLUT tiles. The checker compares the original 868-byte extent and resolves 19 code relocations. All 236 table bytes match with 59 table relocations resolved. Original-offset coverage increases from 26 to 115 of 217 instruction words.",
+ "texture_sibling_profile": "Use the default optimization profile from AddTest. The checker resolves 17 code relocations and matches all 236 jump table bytes with all 59 table relocations.",
+ "blocker": "Palette mode setup, spill locations, and tile upload scheduling still differ within the original 868-byte extent.",
  "note": "Wave091-D eight trials: baseline586 INVALID;64-bit format record/return plus fno-gcse564 INVALID; dimension locals/native switch divides474 INVALID; explicit32-bit format narrowing and mode switch467 with binding; add no-strength-reduce/no-strict-aliasing391 retained; default optimizer410; no-strict-aliasing alone467; signed inner counter/native rounded-width divides403. .rodata binding comes from original switch table at0x3a6b70. Source stays a draft; no exact gain from validity repair. Fresh grounded game/libc declaration correction391->389 (void SetDraw/WaitLoadImage/free/get_buff_w, pointer memcpy/pMalloc with actual parameters). Two compiles incl baseline; no caller-argument workaround. Layout/loops and pinned flags unchanged.",
  "native_clut_header": "Original word length, signed height load at +0xa, and memcpy source at +0xc establish the same 12-byte TIM CLUT block used by LoadClut0. The native view reproduces the previous candidate and its jump-table mismatch. Typed SDK/size arguments, early next-address snapshots, and captured transfer halfwords worsened the score. Eight builds including baseline and final.",
  "transfer_width_rounding": "Select the signed rounded width before shifting the result into the address format. The width calculation now uses the original conditional move and one logical shift. Score 389 to 380, whole MISMATCH with 17 resolved relocations and 236 owned bytes MISMATCH.",

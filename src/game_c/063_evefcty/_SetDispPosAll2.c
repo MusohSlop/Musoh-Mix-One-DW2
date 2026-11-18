@@ -2,7 +2,13 @@
 #include "247_libvu0.h"
 typedef sceVu0FVECTOR DispVector;
 typedef sceVu0FMATRIX DispMatrix;
-typedef sceVu0IVECTOR DispFixed;
+typedef union DispFixed {
+ sceVu0IVECTOR v;
+ struct {
+  unsigned short x, upper_x, y, upper_y;
+  int z, w;
+ } xyz;
+} DispFixed;
 typedef struct DispVertex2 {
  unsigned short x, y;
  int z;
@@ -52,20 +58,20 @@ int _SetDispPosAll2(DispPacket2 *packet,int mode){
    ee_vadd_xyzw(&projected2,&projected,&dirs[i&31]);
    for(j=0;j<count;){
     ee_vadd_xyzw(&vertex,&projected,&corners[j]);
-    sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed,divided);
-    {int z=fixed[2];unsigned short y=((unsigned short *)fixed)[2],x=((unsigned short *)fixed)[0];out->positions[0].x=x;out->positions[0].z=z;out->positions[0].y=y;}
+    sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);
+    {int z=fixed.xyz.z;unsigned short y=fixed.xyz.y,x=fixed.xyz.x;out->positions[0].x=x;out->positions[0].z=z;out->positions[0].y=y;}
     ee_vadd_xyzw(&vertex,&projected2,&corners[j]);
     j++;
-    sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed,divided);
-    {int z=fixed[2];unsigned short y=((unsigned short *)fixed)[2],x=((unsigned short *)fixed)[0];out->positions[1].x=x;out->positions[1].z=z;out->positions[1].y=y;}
+    sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);
+    {int z=fixed.xyz.z;unsigned short y=fixed.xyz.y,x=fixed.xyz.x;out->positions[1].x=x;out->positions[1].z=z;out->positions[1].y=y;}
     ee_vadd_xyzw(&vertex,&projected,&corners[j]);
-    sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed,divided);
-    {int z=fixed[2];unsigned short y=((unsigned short *)fixed)[2],x=((unsigned short *)fixed)[0];out->positions[2].x=x;out->positions[2].z=z;out->positions[2].y=y;}
+    sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);
+    {int z=fixed.xyz.z;unsigned short y=fixed.xyz.y,x=fixed.xyz.x;out->positions[2].x=x;out->positions[2].z=z;out->positions[2].y=y;}
     ee_vadd_xyzw(&vertex,&projected2,&corners[j]);
     j++;
-    sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed,divided);
+    sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);
     written++;
-    {int z=fixed[2];unsigned short y=((unsigned short *)fixed)[2],x=((unsigned short *)fixed)[0];out->positions[3].x=x;out->positions[3].z=z;out->positions[3].y=y;}
+    {int z=fixed.xyz.z;unsigned short y=fixed.xyz.y,x=fixed.xyz.x;out->positions[3].x=x;out->positions[3].z=z;out->positions[3].y=y;}
     out++;
    }
   }

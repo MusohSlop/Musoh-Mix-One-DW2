@@ -16,7 +16,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 99,
+ "score": 127,
+ "coordinate_word_layout": "View the converted VU vector as halfword X/Y fields and a full word of depth. Three instruction words return to their original offsets without losses. The 1168-byte extent, all 35 relocations and 224 owned read-only bytes check.",
  "blocker": "remaining initial mode/source register roles, two outer spill slots, FTOI4 result load/store scheduling and projected pointer reload",
  "note": "Use indexed corners and the native 32-byte quad packet entry, after a 64-byte command header and 16-byte GIF tag. The recovered packet layout is byte-neutral at score 99. Whole 1168/1168 B MISMATCH, 35 grounded relocations, owned .rodata 224 B MATCH."
 }

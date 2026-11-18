@@ -15,8 +15,7 @@
     "0x224fd0"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 60,
-  "note": "wave091/E: first complete draft from original assembly, eight variants. Separate x/z pointers reproduce all inner state-update blocks; remaining duplicate mm_data high-address pseudo, entry scheduling, and register allocation (516/528 bytes).",
-  "blocker": "mm_data high address kept once in t2 rather than copied into s1/t4; extra original save and alignment follow"
+  "state": "exact",
+  "score": 0,
+  "note": "Index the native two-coordinate rows directly within MiniMapData. The pinned relocation-aware checker matches all 528 bytes and resolves all 11 code relocations."
 }

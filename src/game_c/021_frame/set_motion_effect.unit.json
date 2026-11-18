@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 144,
+ "score": 135,
  "blocker": "Saved-register allocation and arrow/ride temporary lifetimes remain; compiled2116 versus original2108bytes. Verified interleaved effect scale ABI from exact horse sibling closes smoke/splash call argument ordering.",
  "note": "wave091/E second pass: eight bounded attempts. Baseline156; function-wide npc156, direct current reads170, sound helper outlined/rejected, CopyPosition helper176, reuse t158 (correct stack size but rotates frame/matrix), reuse bone167. Swap assembler156; no source retained.",
  "abi_phase_resume": {
@@ -28,5 +28,6 @@
   "retained": "effect_smoke/effect_sibuki scale argument moved from last to fourth position, matching verified exact034horse caller.",
   "rejected": "Verified pure fptosi declaration has no effect144; not retained."
  },
- "wave119": "Original SetArrow2 returns one in v0. Use its typed vector/owner pointers, exact unsigned msSeOn3D channel/id, and the byte-unit SetCharaVoice argument. Seven checks, whole MISMATCH 2116/2108 bytes, all emitted words and relocations unchanged at score 144. The six original smoke/splash call windows already match interleaved FP and integer argument setup."
+ "wave119": "Original SetArrow2 returns one in v0. Use its typed vector/owner pointers, exact unsigned msSeOn3D channel/id, and the byte-unit SetCharaVoice argument. Seven checks, whole MISMATCH 2116/2108 bytes, all emitted words and relocations unchanged at score 144. The six original smoke/splash call windows already match interleaved FP and integer argument setup.",
+ "native_sound_offset": "Form the base sound index before adding the scaled ground offset. This restores two original words in the displaced three-instruction block. Relocation-aware comparison improves from 144 to 135 at 2116 of 2108 bytes, with 250 of 527 words matching at their original offsets and all 31 relocations resolved."
 }

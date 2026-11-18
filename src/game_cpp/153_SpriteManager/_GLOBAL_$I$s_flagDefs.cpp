@@ -5,13 +5,15 @@ extern float g_fPI;
 
 struct Flags {
     int columns, rows;
-    float width, height, depth, y, pad0, pad1, minAngle, maxAngle, xmin, ymin, xmax;
+    float width, height;
+    float wind[3], rotation[3], position[3];
     Flags &Clear() { memset(this, 0, sizeof(*this)); return *this; }
     void SetDefaults()
     {
-        columns = 18; rows = 10; width = 400; height = 320; depth = 1100; y = -50;
-        minAngle = -g_fPI / 36.0f; maxAngle = g_fPI / 36.0f;
-        xmin = -120; ymin = -260; xmax = 280;
+        columns = 18; rows = 10; width = 400; height = 320;
+        wind[0] = 1100; wind[1] = -50;
+        rotation[1] = -g_fPI / 36.0f; rotation[2] = g_fPI / 36.0f;
+        position[0] = -120; position[1] = -260; position[2] = 280;
     }
     Flags() { Clear(); SetDefaults(); }
 };

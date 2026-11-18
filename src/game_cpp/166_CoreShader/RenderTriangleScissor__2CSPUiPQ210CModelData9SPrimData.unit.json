@@ -19,8 +19,11 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 369,
- "blocker": "1180/1204bytes, native13056-byte frame. Capture source primitive size/data before output DMA stores restores alias-sensitive packet tail; remaining outer xyz/counter allocation, clip-constant hoists/spills and triangle-copy loop.",
+  "score": 241,
+  "clip_history_update": "Shift the clip history when adding the newest six flags. This preserves the three-vertex clip history at each test. The candidate gains 106 matching words at their original offsets and loses six, bringing coverage from 63 to 163 of 301. All 17 relocations resolve. The alignment score increases from 221 to 241.",
+  "clip_matrix_lifetime": "Initialize the vertex cursor before clearing the done flags and capture the clip matrix before reading the vertex. The first 54 relocated instructions match at their original offsets. The checker resolves all 17 relocations.",
+  "position_cursor_and_vertex_gather": "Advance the position cursor at the loop latch and gather the three nodes by ascending source index. The checker resolves all 17 relocations.",
+  "blocker": "1200/1204 bytes with the original 13056-byte frame. Clip constants, saved-register allocation, and packet scheduling still differ.",
  "wave091": "Eight builds: baseline851; native vector product690 rejected due temporary layout; actual SNodeArray local772; vector setters/initialization counter/copy-index ordering669; explicit color cursors/no node-base local513; repeated node field expressions and xyz snapshots440; count/prim/UV declaration order400 retained; shared light/color/copy counter472 rejected. No invented padding; nodeArray includes grounded count/tail fields from shared layout.",
  "rtl_phase_resume": {
   "checks": 4,

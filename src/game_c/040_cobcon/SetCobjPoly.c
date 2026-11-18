@@ -75,12 +75,10 @@ void *SetCobjPoly(Cobject *c, void *data)
         sceVu0Normalize(&poly->normal, &poly->normal);
         {
             float offset = -ee_vdot3(&poly->normal, poly->vertices);
-            if (poly->normal.y != 0.0f) {
-                poly->normal.w = offset;
+
+            poly->normal.w = offset;
+            if (poly->normal.y != 0.0f)
                 vertical = 0;
-            } else {
-                poly->normal.w = offset;
-            }
             if (poly->normal.y == 0.0f)
                 flat = 0;
         }

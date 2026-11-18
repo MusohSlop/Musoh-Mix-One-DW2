@@ -16,13 +16,14 @@ enum {
     GsTrxdirLocalToLocal = 2
 };
 
-static const U64 CrystalSourceLayout =
-    ((U64)CrystalGsStride << 16) | ((U64)CrystalPsmct16 << 24);
-static const U64 CrystalDestinationLayout =
-    ((U64)CrystalGsStride << 48) | ((U64)CrystalPsmct16 << 56);
-static const U64 CrystalTex0WidthFormat =
-    ((U64)CrystalGsStride << 14) | ((U64)CrystalPsmct16 << 20) | ((U64)CrystalTextureWidth << 26);
-static const U64 CrystalTex0HeightColor = ((U64)CrystalTextureHeight << 30) | (1ULL << 34);
+#define CrystalSourceLayout \
+    (((U64)CrystalGsStride << 16) | ((U64)CrystalPsmct16 << 24))
+#define CrystalDestinationLayout \
+    (((U64)CrystalGsStride << 48) | ((U64)CrystalPsmct16 << 56))
+#define CrystalTex0WidthFormat \
+    (((U64)CrystalGsStride << 14) | ((U64)CrystalPsmct16 << 20) | ((U64)CrystalTextureWidth << 26))
+#define CrystalTex0HeightColor \
+    (((U64)CrystalTextureHeight << 30) | (1ULL << 34))
 
 typedef struct {
     U64 control, registers;
@@ -102,7 +103,7 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
     int face, v;
     unsigned int source_page;
     int *vert;
-    U64 work;
+    int work_page;
 
     base[0] = CrystalManage[index].color[0];
     base[1] = CrystalManage[index].color[1];
@@ -170,20 +171,25 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         /* Select the source frame page before setting up the copy to the work page. */
         source_page = frame ? CrystalAlternateFrameBase : 0;
         /* The signed work-page word feeds both BITBLTBUF and TEX0. */
-        work = (int)CrystalWorkBufferAddr;
+        work_page = (int)CrystalWorkBufferAddr;
         pkt->transfer_tag.control = CubeTransferTag;
         pkt->bitblt.data = CrystalSourceLayout | source_page |
-                           (work << 32) | CrystalDestinationLayout;
+                           ((U64)work_page << 32) | CrystalDestinationLayout;
         pkt->transfer_tag.registers = GifAd;
         bitblt->addr = 0x50;
-        pkt->transfer_position.data = (U64)(ibox[0] - 1) | ((U64)(ibox[1] - 1) << 48) |
-                          (((U64)(ibox[0] - 1) << 32) | ((U64)(ibox[1] - 1) << 16));
+        {
+            U64 origin = (U64)(ibox[0] - 1) | ((U64)(ibox[1] - 1) << 16);
+            pkt->transfer_position.data = origin | (origin << 32);
+        }
         trxpos->addr = 0x51;
         pkt->transfer_size.data = (U64)(ibox[2] - ibox[0] + 3) | ((U64)(ibox[3] - ibox[1] + 3) << 32);
         trxreg->addr = 0x52;
         pkt->transfer_direction.data = GsTrxdirLocalToLocal;
         trxdir->addr = 0x53;
-        pkt->tex0.data = work | CrystalTex0WidthFormat | CrystalTex0HeightColor;
+        {
+            int texture_page = work_page | (int)CrystalTex0WidthFormat;
+            pkt->tex0.data = (U64)texture_page | CrystalTex0HeightColor;
+        }
         tex0->addr = 7;
         pkt->texa.data = 1;
         texa->addr = 0x3f;

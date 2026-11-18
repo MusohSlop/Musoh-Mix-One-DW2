@@ -16,6 +16,7 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 27,
+  "score": 18,
+  "row_coordinate": "Capture X and then the row coordinate after copying the endpoint bounds. Use the row snapshot for the row and left quadrant. The checker resolves seven relocations and matches the owned four-byte constant.",
   "note": "wave6/big2b: divnop profile with native / (was ee_div_s); wave6/big2e tried (no gain): cell/quarter/list lookup as an inline with by-value x,z (38), CellOf(float) inline for the divides (27), Quarter inline (27), 990721+ee_div_s (35). Original: z is the gcse reaching reg f21 itself (no copy at the top) and a second copy f22 is made just before the z divide; f22 feeds the divide and the then-arm compare, f21 the else-arm compare; wave6/big2f tried: z=start->v[2] moved after cellX (110) or after the copies (50) | wave091/E: no-strict-aliasing leaves score 27. Second pass: baseline27, scoped z copy before or after cellX conversion remains27; no source retained."
 }

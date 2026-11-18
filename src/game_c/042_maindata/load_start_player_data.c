@@ -7,7 +7,6 @@
 int load_start_player_data(int *clock)
 {
     int i, t, sec, frac, total, minute, second, centi;
-    StageRecord *record;
 
     maindata.map = gstatus.map;
     maindata.b3e93 = gstatus.count;
@@ -27,10 +26,9 @@ int load_start_player_data(int *clock)
         maindata.w3e08 = kills;
     }
     maindata.w3e00 = 0;
-    record = &SAVED_PLAYER_RECORDS[maindata.map];
-    maindata.w3de8 = record->score - maindata.w3de4;
-    maindata.w3e04 = record->w8;
-    maindata.extra = record->extra;
+    maindata.w3de8 = SAVED_PLAYER_RECORDS[maindata.map].score - maindata.w3de4;
+    maindata.w3e04 = SAVED_PLAYER_RECORDS[maindata.map].w8;
+    maindata.extra = SAVED_PLAYER_RECORDS[maindata.map].extra;
     minute = 0;
     second = 0;
     centi = 0;

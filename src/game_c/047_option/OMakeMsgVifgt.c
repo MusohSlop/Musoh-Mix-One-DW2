@@ -22,15 +22,32 @@ extern unsigned int mojinummax[3], OFontUVSize[3];
 extern OptionFont mojitb[3];
 extern u64 OTexGet(int id, int font);
 
+enum {
+    GlyphCellCount = sizeof(mojimember[0]),
+    VifFlush = 0x11000000,
+    VifDirect = 0x50000000,
+    GlyphGifQwords = (sizeof(((GlyphPacket *)0)->tag) + sizeof(GlyphSprite)) / 16,
+    GsTriangleStrip = 4,
+    GsGouraud = 1 << 3,
+    GsTextured = 1 << 4,
+    GsFixedUv = 1 << 8,
+    GsContext2 = 1 << 9
+};
+
 static inline unsigned int FindGlyph(unsigned char character, int font)
 {
     unsigned int i, limit = mojinummax[font];
     unsigned char *chars = mojimember[font];
 
-    for (i = 0; i < limit; i++, chars++)
-        if (character == *chars)
-            break;
-    return i < limit ? i : 48;
+    i = 0;
+    if (limit != 0) {
+        do {
+            if (character == *chars)
+                break;
+            chars++;
+        } while (++i < limit);
+    }
+    return i < limit ? i : GlyphCellCount;
 }
 
 int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
@@ -39,18 +56,18 @@ int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
     unsigned int glyph = FindGlyph(character, font);
     GlyphSprite *sprite;
 
-    if (glyph == 48)
+    if (glyph == GlyphCellCount)
         return 0;
     packet->tag[0] = VGT_TAG[0];
     packet->vif[1] = 0;
     packet->vif[2] = 0;
-    packet->vif[0] = 0x11000000;
-    packet->vif[3] = 0x50000008;
+    packet->vif[0] = VifFlush;
+    packet->vif[3] = VifDirect | GlyphGifQwords;
     packet->tag[1] = VGT_TAG[1];
     sprite = &packet->sprite;
 
     sprite->texture = OTexGet(97, font);
-    sprite->primitive = 0x31c;
+    sprite->primitive = GsTriangleStrip | GsGouraud | GsTextured | GsFixedUv | GsContext2;
     KPutsSetRGBAll(sprite, 15);
     {
         int left = gScreenX + x;

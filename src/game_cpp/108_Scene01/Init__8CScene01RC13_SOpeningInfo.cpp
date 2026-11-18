@@ -43,7 +43,11 @@ static __inline__ void Dual(Human01*a,ModelData01*mr,ModelData01*ml,MotionData01
  AttachR(a,mr,wr,br);AttachL(a,ml,wl,bl);
 }
 struct CMatrix{float m[4][4];};
-struct Pot{char pad[12];float pos[3];};
+struct PotPosition { float x,y,z; };
+struct Pot {
+ PotPosition rotation, pos;
+};
+
 struct Scene01Info{int leader,stage,time,weather;};
 struct Info01{Scene01Info scene01;char pad[208-sizeof(Scene01Info)];int skip;};
 struct Scene01{int unknown;Human01*actors[1];};
@@ -127,7 +131,24 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
   if(n){
    Pot*p=GetPotPosition__2SRv();CMatrix m;
    Unit__7CMatrix(&m);RotateX__7CMatrixf(&m,g_fPI);RotateY__7CMatrixf(&m,GetPotRotate__2SRv());
-   float*pos=p->pos;for(int i=0;i<n;i++){float v[4] __attribute__((aligned(16)));memset(v,0,16);v[3]=1.0f; v[0]=pos[0];v[1]=pos[1];v[2]=pos[2];p++;pos=p->pos;sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);}
+   if (n > 0) {
+    int remaining = n;
+    unsigned int positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+    do {
+     const PotPosition *pos = reinterpret_cast<const PotPosition *>(positionAddress);
+     float v[4] __attribute__((aligned(16)));
+     memset(v, 0, sizeof(v));
+     v[3] = 1.0f;
+     v[0] = pos->x;
+     v[1] = pos->y;
+     v[2] = pos->z;
+     sceVu0ApplyMatrix(v, &m, v);
+     v[1] = -180.0f;
+     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D, v, 0);
+     ++p;
+     positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+    } while (--remaining);
+   }
   }
  }
  SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,1);

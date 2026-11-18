@@ -59,16 +59,19 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
     CVector contact;
     unsigned int clip;
     EE_VU0_COLLISION_PROJECT(clip, &position, &velocity, &previous, &current, &delta);
-    unsigned int currentClip=clip & 0x3f;
-    unsigned int previousClip=clip & 0xfc0;
-    float y,z,radiusSquared;
-    if (currentClip || (y=current.y, z=current.z, radiusSquared=y*y+z*z)>1.0f)
+    unsigned int currentClip = clip & 0x3f;
+    clip &= 0xfc0;  /* Previous-position clip flags. */
+    if (currentClip)
+        return false;
+    float y = current.y, z = current.z;
+    float radiusSquared = y * y + z * z;
+    if (radiusSquared > 1.0f)
         return false;
 
     int cap=0;
     float dy=delta.y, dz=delta.z;
     float motionSquared=dy*dy+dz*dz;
-    if (!previousClip && previous.y*previous.y+previous.z*previous.z<1.0f) {
+    if (!clip && previous.y*previous.y+previous.z*previous.z<1.0f) {
         float inverseRadius=1.0f/sqrtf(radiusSquared);
         float sideDistance=(inverseRadius-1.0f)*sqrtf(m_radii[0]*m_radii[0]*current.y*current.y + m_radii[1]*m_radii[1]*current.z*current.z);
         float x = current.x;

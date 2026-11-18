@@ -15,9 +15,9 @@
   "0x27a878"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 4,
- "blocker": "The next-stage pointer and fade predicate occupy reversed stack slots at 52 and 56. Four instruction words differ across two stores and two loads.",
+ "state": "exact",
+ "score": 0,
+ "verified_match": "Dispatch the opening return modes after the option line packets are built. The edited opening returns directly. Main entry and the normal opening return proceed into the fade. This recovers the original spill locations for the next menu page and the fade predicate. All 2128 code bytes match with 63 resolved relocations.",
  "note": "Use a scoped current-row entry and explicit sentinel break. The branch delay slot and all other instructions match. Both explicit next-stage cursor probes regress. Use the native main/subcommand menu rows from exact OptionOpEdInit and the two-animation message record from exact OptionAnimeCommandMsg. OMsg2Vifgt supplies the font argument names and unsigned preset. The fade control pointer is local to fade setup; the frame belongs to one iteration. Direct MISMATCH, 2128/2128 bytes, 63 relocations. All 532 comparison rows are unchanged.",
  "attempts_2026_11_17": [
   "indexed page lifetime 218",

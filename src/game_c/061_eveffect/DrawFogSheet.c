@@ -11,18 +11,20 @@ enum { FogAlpha = 3, FogFadeCount = 7 };
 void DrawFogSheet(Sheet *sheet, int frame)
 {
     SheetPacket *packet = &sheet->packet[frame];
-    sceVif1Packet *vif = &gVif1Packet[frame];
+    sceVif1Packet *base_vif = gVif1Packet;
+    sceVif1Packet *vif = base_vif + frame;
     SheetVertexList *vertices = &packet->body;
-    unsigned short alpha = sheet->state[FogFadeCount] >> 2;
-    unsigned short final_alpha;
+    unsigned short alpha;
+    unsigned int final_alpha;
     SheetClamp *clamp;
     int i;
 
-    final_alpha = alpha < sheet->state[FogAlpha] ? alpha : sheet->state[FogAlpha];
+    alpha = sheet->state[FogFadeCount];
+    final_alpha = (alpha >>= 2) < sheet->state[FogAlpha] ? alpha : sheet->state[FogAlpha];
     i = 0;
     clamp = &sheet->clamp;
     do {
-        SHEET_VERTEXsetAlpha(vertices, i, final_alpha);
+        SHEET_VERTEXsetAlpha(vertices, i, (unsigned short)final_alpha);
         SHEET_VERTEXsetSTQ(sheet, vertices, i, 1.0f);
     } while (++i < (int)(sizeof(vertices->vertex) / sizeof(vertices->vertex[0])));
     sceVif1PkRef(vif, SheetAlphaADD2, PACKET_QWORDS(SheetAlphaADD2), 0, 0, 0);

@@ -16,7 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 18,
-  "blocker": "Remaining appeared branch layout and zero-store scheduling.",
+  "score": 9,
+  "blocker": "The player-army appearance test still places the pending and immediate timestamp stores in the opposite branch order. All state resets and final instructions from +0x168 match. The function is 432 bytes with 102 of 108 instruction words at their original offsets.",
   "note": "wave091/D: explicit byte offsets for group_info side/leader reproduce original pointer association; moving engaged reset before remaining zero stores improves42\u219224. Eight iterations; condition/ternary/direct-tail/no-gcse alternatives worse. | B: native unsigned-short morale intermediate before +100 and bonus recovers original load association,24->22. Baseline plus one fresh source check; whole432B remains MISMATCH. | Separate signed native offsets for the leader record and side row recover both original products before the table address is added. 22\u219218 at 432/432 B. The original reads the leader definition appearance byte at +0x13. Its 200 history entries and the pending death and appearance timestamp at 360000 now follow the record layout. Relocated instructions are unchanged."
 }

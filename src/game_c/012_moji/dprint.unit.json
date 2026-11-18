@@ -16,7 +16,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 92,
- "blocker": "regalloc/const-reuse in the width/precision digit update and the precision>-1 compare; '%f' string now bound (.sdata+240)",
+  "score": 10,
+  "magnitude_and_digit_buffer": "Set the unsigned magnitude in each sign branch and index the digit buffer by the output length. The original negative-value branch and digit buffer address return. The checker compares 1156 code bytes, resolves 20 relocations, and matches all four owned bytes.",
+  "numeric_format_parse": "Calculate the updated digit in a branch-local variable before storing the width or precision. Select the default after capturing the requested precision. The checker compares all 1156 bytes, resolves all 20 relocations, and matches the four owned format bytes.",
+  "blocker": "Remaining instruction order around the format flags and saved registers, and register allocation in the digit parser.",
  "variadic_abi": "Use the shared EE variadic declarations. The original consumes eight-byte argument slots with a signed word load for regular numbers and a doubleword load for L-modified numbers and doubles. The signed format byte and integer output loop follow the original loads and countdown. Unsigned magnitude keeps the original 64-bit modular multiplication for the minimum signed value. Pinned score remains 92 and the four-byte format string matches."
 }

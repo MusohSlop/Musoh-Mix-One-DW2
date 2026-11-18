@@ -22,7 +22,7 @@ extern int Kajyuu(int,int,int,int);
 void InpYNPutFadeOut(int frame)
 {
     unsigned int i,j;
-    int alpha;
+    int alpha, frame_offset;
     Quad *quad;
     if (iyncp->time==16) {
         for (i=0;i<14;i++) {
@@ -38,13 +38,16 @@ void InpYNPutFadeOut(int frame)
             }
         }
         alpha=Kajyuu(128,15-iyncp->time,0,iyncp->time);
-        quad=(Quad *)((unsigned char *)iyncp+frame*0x7e0+0x160);
-        for (i=0;i<9;i++,quad++) {
+        frame_offset = frame * sizeof(Quad[14]);
+        frame_offset += 0x160;
+        quad = (Quad *)((unsigned char *)iyncp + frame_offset);
+        for (i=0;i<9;i++) {
+            iyncp->visible[i]=1;
             quad->vertex[0].color=(quad->vertex[0].color&0xffffffff00ffffffULL)|(unsigned long long)(alpha<<24);
             quad->vertex[1].color=(quad->vertex[1].color&0xffffffff00ffffffULL)|(unsigned long long)(alpha<<24);
             quad->vertex[2].color=(quad->vertex[2].color&0xffffffff00ffffffULL)|(unsigned long long)(alpha<<24);
             quad->vertex[3].color=(quad->vertex[3].color&0xffffffff00ffffffULL)|(unsigned long long)(alpha<<24);
-            iyncp->visible[i]=1;
+            quad++;
         }
     }
 }

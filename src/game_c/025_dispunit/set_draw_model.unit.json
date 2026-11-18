@@ -16,7 +16,9 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 31,
- "blocker": "first-loop next-data copy and register allocation; initialization scheduling; extra8 bytes",
+ "score": 5,
+ "coordinate_ordinal": "Find each destination from its coordinate ordinal and count down the remaining initializations separately. The first loop's setup instruction order moves closer to the original. The checker compares 444 bytes with four relocations and 104 words matching at their original offsets.",
+ "parent_cursor_check": "Read the parent index once, advance the stream after coordinate initialization, and test the shared counter for the first loop. The 444-byte candidate matches 104 of 111 words at their original offsets with all four relocations resolved.",
+ "blocker": "One register difference and two instruction-order differences remain across the two loop setups.",
  "note": "wave091/D: explicit next-data pointer before coordinate initialization loop body improves37\u219231. Early counter init40, scoped counter37, postincrement parent50, inline loop helper68. Seven iterations. Final eighth trial: explicit next-coordinate local instead of next-data local scores53; retained31. Original first-loop data/count association remains unresolved. Root-authorized distinct RTL phase after exact RunFaceMotion: five compiler invocations; retained31, plain data++37, early parent byte-offset45, separate transform-loop helper112, canonical first for-loop55. No change accepted. Plain form has exact444-byte control flow but global-alloc ranks data (11 refs/34 live) over shared counter (14/44), reversing s2/s3. Retained next_data moves the cross-call lifetime into s3 but adds8 bytes. .loop appends constants -1/144 after coordinate/counter copies; equal-priority sched1 LUID ties put these copies too early. Splitting the counter reduces refs/priority; canonical for extends coordinate life and loses s1. Stopped after hypotheses ran out; no artificial uses, volatile, pinning or shared changes. Authoritative retained MISMATCH452/444. Native Frame/Horse motion entry, pivot and ground normal agree with the original access offsets and get_height2 output; exact run_motion confirms the second halfword is the bone count. Pinned 452/444 B score31 bytes unchanged. Explicit parent byte offsets scored45, signed index87 and the 36-byte pose record97."
 }

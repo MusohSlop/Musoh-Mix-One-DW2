@@ -31,8 +31,15 @@ static __inline__ void ModifyId(unsigned int channel,unsigned char volume,unsign
  if(g_fSeEnable) {
   unsigned int bank=channel<<25;
   unsigned int shared=(pitch<<14)|(id<<7);
-  QueueSound(ModifyWord(bank,shared,volume,0x50000000));
-  QueueSound(ModifyWord(bank,shared,pan,0x60000000));
+  unsigned int volume_command = ModifyWord(bank, shared, volume, 0x50000000);
+  unsigned int count = uSndBatchCnt;
+  if (count >= 127) {
+   kesSndProcessBatch(1, count, uSndBatchBuf);
+   count = uSndBatchCnt;
+  }
+  uSndBatchBuf[count++] = volume_command;
+  uSndBatchCnt = count;
+  QueueSound(ModifyWord(bank, shared, pan, 0x60000000));
  }
 }
 

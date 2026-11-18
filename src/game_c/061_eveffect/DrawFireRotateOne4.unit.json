@@ -15,8 +15,8 @@
   "0x2adf60"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 80,
- "blocker": "spill slot order of loop-invariant addresses; fpos pseudo (s2) vs spilled copy",
+ "state": "exact",
+ "score": 0,
+ "guarded_direction_and_loop_counter": "Address the same direction member from the guarded pointer snapshot, and decrement the outer iteration counter before the common matrix-rotation tail. Whole MATCH at 1056 bytes with 43 code relocations, 32 owned .data bytes and eight owned .lit4 bytes.",
  "note": "Snapshot the guarded falls pointer and reference the clamp packet at its native offset. The source recovery is byte-neutral at score 80. Direct 1056/1056 B MISMATCH, 43 grounded relocations, owned .data 32 B and .lit4 8 B MATCH. The original keeps signed fixed-point X/Y and fog from the aligned projection output, converts depth with fptoui, and submits one 36-word SheetPacket. The clamp follows both frame packets. The captured vector at 0x240 is the direction written by ExecFireGObject. Relocated code and owned data remain identical to the previous build."
 }

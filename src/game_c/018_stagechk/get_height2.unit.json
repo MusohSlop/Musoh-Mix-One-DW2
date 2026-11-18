@@ -15,7 +15,8 @@
     "0x225d10"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 59,
+  "state": "exact",
+  "score": 0,
+  "exact_check": "Use ordered bounds guards, initialize both triangle vectors in member order, and sum the projected height from left to right. The pinned checker matches all 792 code bytes and 12 owned literal bytes with all 14 relocations resolved.",
   "note": "Wave091 recovered the 272-byte frame, triangle arithmetic, SDK prototypes and terrain base load. Direct float normal output recovers the order of the original bounds-check instructions. The collision object pointer and 24-byte terrain cell views are independently code-neutral, including the 161-cell next-row step. Fresh whole MISMATCH at 792/792 B, 14 grounded relocations and all 12 owned literal bytes matching. Remaining FP registers and triangle vector-store order. Native initialization of both triangle vectors\u2019 homogeneous lanes and grouping each vector\u2019s XYZ writes improve 72 to 59. Whole candidate stays 792 bytes with all 12 owned literals matching. Bounds-helper and earlier base-height snapshot variants regressed."
 }

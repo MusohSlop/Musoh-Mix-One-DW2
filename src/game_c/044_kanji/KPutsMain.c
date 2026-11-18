@@ -48,9 +48,12 @@ static inline unsigned int FirstCell(void)
 static inline unsigned int FindSpan(char *text){
  unsigned int length=KPutsStrLen(text),i=((GlyphCellContext *)&kc)->start_cell,limit=kc.table_max,run=0,start=i;
 
- for(;i<limit;i++){
-  if(i%GLYPH_ATLAS_COLUMNS==0)run=0;
-  if(!CellUsed(i)){if(run==0){start=i;run=1;}else run++;if(run>=length)return start;}else run=0;
+ if (i < limit) {
+  const unsigned int end = limit;
+  do {
+   if(i%GLYPH_ATLAS_COLUMNS==0)run=0;
+   if(!CellUsed(i)){if(run==0){start=i;run=1;}else run++;if(run>=length)return start;}else run=0;
+  } while (++i < end);
  }
  return ((GlyphCellContext *)&kc)->start_cell;
 }
@@ -58,15 +61,17 @@ static inline unsigned int FindSpan(char *text){
 static inline unsigned int FindHandle(void){unsigned int i;for(i=0;i<256;i++)if(!kc.entry[i].active)return i;return 0;}
 int KPutsMain(char *text,int mode,int requested)
 {
- unsigned int handle,first,next,previous;
+ unsigned int handle,next,previous;
  unsigned char c,c1,c2;
+ const unsigned char *cursor;
  if((unsigned int)requested<256){handle=requested;KPutsPlconClear(handle);}
  else handle=FindHandle();
- if(kc.put_type==2)first=FindSpan(text);else first=FirstCell();
+ if(kc.put_type==2)previous=FindSpan(text);else previous=FirstCell();
  kc.last_x=kc.offset_x;kc.last_y=kc.offset_y;
- next=first;previous=first;
- while(*(unsigned char *)text){
-  c=(unsigned char)text[0];c1=(unsigned char)text[1];c2=(unsigned char)text[2];
+ next=previous;
+ cursor = (const unsigned char *)text;
+ while(*cursor){
+  c=cursor[0];c1=cursor[1];c2=cursor[2];
   if(next-previous>=2||next/GLYPH_ATLAS_COLUMNS!=previous/GLYPH_ATLAS_COLUMNS)KMakeSp(handle,mode,0);
   previous=next;
   if(c=='\n'){KMakeSp(handle,mode,0);NewLine();}
@@ -80,7 +85,7 @@ int KPutsMain(char *text,int mode,int requested)
 
      KMakeSp(handle, mode, 0);
      color = HexDigit(c2);
-     text += 2;
+     cursor += 2;
      KWindowMCol(color);
      break;
     }
@@ -89,14 +94,14 @@ int KPutsMain(char *text,int mode,int requested)
 
      KMakeSp(handle, mode, 0);
      color = HexDigit(c2);
-     text += 2;
+     cursor += 2;
      KWindowFCol(color);
      break;
     }
     case 'B': {
      int color = HexDigit(c2);
 
-     text += 2;
+     cursor += 2;
      KWindowBCol(color);
      break;
     }
@@ -114,10 +119,10 @@ int KPutsMain(char *text,int mode,int requested)
      goto advance;
     next = PutKanji(glyph, handle, previous, mode);
     kc.offset_x++;
-   }else if((unsigned char)(c+0x80)<32||(unsigned char)(c+0x20)<29){text++;next=PutKanji((c<<8)|c1,handle,next,mode);kc.offset_x++;}
+   }else if((unsigned char)(c+0x80)<32||(unsigned char)(c+0x20)<29){cursor++;next=PutKanji((c<<8)|c1,handle,next,mode);kc.offset_x++;}
   }
 advance:
-  text++;
+  cursor++;
  }
  if(kc.sprite[kc.sp_enabled].used)KMakeSp(handle,mode,0);
  return handle;

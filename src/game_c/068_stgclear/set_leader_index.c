@@ -22,23 +22,23 @@ static inline const GroupInfo *get_group(int side, int index)
 
 void set_leader_index(int army, int time)
 {
-    int count = 0, i = 0, j = 0;
+    int leader_count = 0, replay_slot = 0;
+    int i;
 
-    for (; i < cl0buf->counts[army];) {
-        const Army *entry = &maindata.army[army][cl0buf->replay_index[army][i]];
-        cl0buf->indices[army][i] = -1;
+    for (i = 0; i < cl0buf->counts[army]; i++) {
+        const Army *entry = &maindata.army[army][cl0buf->replay_index[army][replay_slot]];
+        cl0buf->indices[army][replay_slot] = -1;
         if (army != 1) {
             if (!get_group(army, entry->leader)->data->side && maindata.leader >= 251)
                 goto next;
-            if (cl0buf->replay_index[army][i] >= 11)
+            if (cl0buf->replay_index[army][replay_slot] >= 11)
                 goto next;
         }
         if (entry->appeared / 1800 <= time && get_group(army, entry->leader)->data->appear != 4)
-            cl0buf->indices[army][i] = count++;
+            cl0buf->indices[army][replay_slot] = leader_count++;
     next:
-        i++;
-        if (++j >= 12)
+        if (++replay_slot >= 12)
             break;
     }
-    cl0buf->counts[army] = j;
+    cl0buf->counts[army] = replay_slot;
 }

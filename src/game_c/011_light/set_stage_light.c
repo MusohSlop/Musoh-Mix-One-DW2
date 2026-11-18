@@ -9,9 +9,10 @@ typedef struct StageLight {
     float amount, pad60;
 } StageLight;
 
+/* load_stage_light reads one 2048-byte sector. */
 typedef struct StageLightTable {
     unsigned char header[64];
-    StageLight light[1];
+    StageLight light[31];
 } StageLightTable;
 
 typedef struct LightPair {
@@ -49,19 +50,18 @@ void set_stage_light(unsigned flags,float *pos,float *scale)
   if(!(l->radius<d)){
    LightPair *pair;
    ee_vsub_xyzw(tmp,pos,l->position);
-   {float x=tmp[0],z=tmp[2],y=tmp[1];
+   {float x=tmp[0],y=tmp[1],z=tmp[2];
    pair=output+1;
-   pair->dir[0]=x;pair->dir[2]=z;pair->dir[1]=y;pair->dir[3]=1.0f;}
+   pair->dir[0]=x;pair->dir[1]=y;pair->dir[2]=z;pair->dir[3]=1.0f;}
    sceVu0ScaleVector(tmp,next[-1].color,ee_div_s(l->radius-d,l->radius)*128.0f);
    sceVu0ClampVector(tmp,tmp,0.0f,255.0f);
    {float x=tmp[0],y=tmp[1],z=tmp[2];
-   pair->col[3]=0.0f;pair->col[0]=x;pair->col[1]=y;pair->col[2]=z;}
+   pair->col[0]=x;pair->col[1]=y;pair->col[2]=z;pair->col[3]=0.0f;}
    return;
   }
  }
  {LightPair *pair;float x=gZeroVector[0],y=gZeroVector[1],z=gZeroVector[2];
  pair=output+1;
- pair->dir[0]=x;pair->dir[3]=1.0f;
- pair->col[0]=x;pair->col[1]=y;pair->col[2]=z;pair->col[3]=0.0f;
- pair->dir[1]=y;pair->dir[2]=z;}
+ pair->dir[0]=x;pair->dir[1]=y;pair->dir[2]=z;pair->dir[3]=1.0f;
+ pair->col[0]=x;pair->col[1]=y;pair->col[2]=z;pair->col[3]=0.0f;}
 }

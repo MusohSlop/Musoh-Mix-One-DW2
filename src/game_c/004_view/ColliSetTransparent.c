@@ -10,15 +10,17 @@ int ColliSetTransparent(void *unused, VuVector from, VuVector to, VuVector pos, 
     found = CollisionDetectFobjCamera(hit0, norm0, from, to);
     obj = CollisionDetectCobjCameraTrans(hit1, norm1, from, to, &dist);
     if (obj) {
-        if (obj->flags & 0x20)
+        unsigned short object_flags = obj->flags;
+        if (object_flags & 0x20)
             obj = 0;
-        else if (obj->model && !(obj->flags & 4)) {
+        else {
             ColliModel *model = obj->model;
-            if (!(model->flags & 0x4000)) {
+            unsigned int skip_model = object_flags & 4;
+            if (model && !skip_model && !(model->flags & 0x4000)) {
                 model->flags |= 4;
                 if (force)
                     obj = 0;
-                else if (dist < 465.0f)
+                if (obj && dist < 465.0f)
                     obj = 0;
             }
         }

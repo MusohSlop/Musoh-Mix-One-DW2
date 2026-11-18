@@ -118,34 +118,37 @@ void CScene08::Init(const _SOpeningInfo &opening)
         Actor251 *w1 = &s->actors[i]->weapon[1];
         CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2 + 1, weapon[i], w1->visible ? w1 : 0, 0, 1);
     }
+    MotionData251 **motion_table = _13CSceneManager$m_motionArray;
+    MotionData251 **movement = motion_table + 183;
     Human251 **soldiers = _10CBaseScene$m_soldierArray;
     for (i = 0; i < 12; i++) {
+        MotionData251 **active = movement++;
         others[i] = soldiers[i];
         others[i]->Visible(true);
         others[i]->Enable(true);
-        SetMotion__13CBaseModelObjP11CMotionData(others[i], _13CSceneManager$m_motionArray[183 + i]);
+        SetMotion__13CBaseModelObjP11CMotionData(others[i], *active);
         if (i != 3 && i != 7 && i != 11) {
             Human251 *a = others[i];
-            Attach08(a, _13CSceneManager$m_modelArray[45], _13CSceneManager$m_motionArray[179], Bone08(a));
+            Attach08(a, _13CSceneManager$m_modelArray[45], motion_table[179], Bone08(a));
             Hide08(a);
         }
         others[i]->motion.current = _13CSceneManager$m_nCurrentTick;
     }
     {
         Human251 *o = s->others[3];
-        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = _13CSceneManager$m_motionArray[196]; int bone = Bone08(o);
+        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = motion_table[196]; int bone = Bone08(o);
         Attach08(o, model, motion, bone);
         Hide08(o);
     }
     {
         Human251 *o = s->others[7];
-        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = _13CSceneManager$m_motionArray[197]; int bone = Bone08(o);
+        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = motion_table[197]; int bone = Bone08(o);
         Attach08(o, model, motion, bone);
         Hide08(o);
     }
     {
         Human251 *o = s->others[11];
-        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = _13CSceneManager$m_motionArray[198]; int bone = Bone08(o);
+        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = motion_table[198]; int bone = Bone08(o);
         Attach08(o, model, motion, bone);
         Hide08(o);
     }
@@ -159,8 +162,9 @@ void CScene08::Init(const _SOpeningInfo &opening)
     s->frames[3] = m3->data->frames;
     s->frames[4] = m4->data->frames;
     s->frames[5] = m5->data->frames;
+    int final_frames = m6->data->frames;
     s->frames[0] = 0;
-    s->frames[6] = m6->data->frames;
+    s->frames[6] = final_frames;
 
     float angle = g_fPI * 0.5f;
     if (!opening.skip) {

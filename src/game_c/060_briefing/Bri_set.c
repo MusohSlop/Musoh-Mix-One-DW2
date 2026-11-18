@@ -214,7 +214,7 @@ void Bri_set(void)
     BriGour *sel;
     BriGour *g;
     BriLine *l;
-    int i, side, n, a, b, alpha, shade, id, x;
+    int i, side, n, a, b, alpha, shade, id, x, stage;
 
     pk = &brbuf->pk[SPR_FRAME];
     {
@@ -250,7 +250,10 @@ void Bri_set(void)
     }
 
     }
-    switch (brbuf->stage + (brbuf->stage > 0 && brbuf->mode == 1)) {
+    stage = brbuf->stage;
+    if (stage > 0 && brbuf->mode == 1)
+        stage++;
+    switch (stage) {
     case 1:
         if (brbuf->wait != 0)
             brbuf->wait--;
@@ -405,11 +408,9 @@ void Bri_set(void)
         break;
     case 6:
         for (i = 0; i < brbuf->count; i++) {
-            BriRect *r = &brbuf->rect[i];
-
-            rect[1] = r->y / gResV_div;
-            rect[0] = r->x;
-            rect[2] = r->x + r->w;
+            rect[1] = brbuf->rect[i].y / gResV_div;
+            rect[0] = brbuf->rect[i].x;
+            rect[2] = brbuf->rect[i].x + brbuf->rect[i].w;
             rect[3] = rect[1] + 18 / gResV_div + 1;
             add_gscreen(rect);
             sll_4(rect);

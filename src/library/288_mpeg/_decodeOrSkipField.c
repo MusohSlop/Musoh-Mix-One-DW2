@@ -25,8 +25,11 @@ int _decodeOrSkipField(sceMpeg *mp, int count, int mode)
     st = (sys->structure == 1) ? 2 : 1;
     if (_picture_structure != st)
         return -1;
-    ret = _updateRefImage(1) ? 1 : 0;
-    ret = ret && doDecode && _decPicture(_totalFrames, sys->nDecoded);
+    ret = _updateRefImage(1);
+    if (doDecode)
+        ret = ret && _decPicture(_totalFrames, sys->nDecoded);
+    else
+        ret = 0;
     _outputFrame(_totalFrames, sys->nDecoded);
     _isSecondField = 0;
     mp->frameCount = _totalFrames - sys->iac;

@@ -1,22 +1,11 @@
 {
- "note": "Each independent scalar pool word is bound to the literal used by the corresponding lighting branch or fog-distance scalar load. Branch identity and use sites ground the association; values confirm it within that block. No indexed/aggregate constant block; all232 bytes and every use are covered with one mapping per word.",
+ "note": "Each independent scalar pool word is bound to the literal used by the corresponding lighting branch or fog-distance load. The 12 verified branch/fog groups have the same scalar values before and after the stack-record change. Each value is unique within its group. All 58 words, every scalar relocation and the original addresses are recorded below.",
  "entries": [
   {
    "source_block": "stage7_time1",
    "object_offset": "0x0",
    "object_scalar_loads": [
-    "0xdc"
-   ],
-   "original_scalar_loads": [
-    "0x2e379c"
-   ],
-   "original_literal_address": "0x3bb500"
-  },
-  {
-   "source_block": "stage7_time1",
-   "object_offset": "0x4",
-   "object_scalar_loads": [
-    "0xe4"
+    "0xec"
    ],
    "original_scalar_loads": [
     "0x2e37ac"
@@ -25,9 +14,20 @@
   },
   {
    "source_block": "stage7_time1",
+   "object_offset": "0x4",
+   "object_scalar_loads": [
+    "0xf4"
+   ],
+   "original_scalar_loads": [
+    "0x2e379c"
+   ],
+   "original_literal_address": "0x3bb500"
+  },
+  {
+   "source_block": "stage7_time1",
    "object_offset": "0x8",
    "object_scalar_loads": [
-    "0xec"
+    "0xfc"
    ],
    "original_scalar_loads": [
     "0x2e37a4"
@@ -38,7 +38,7 @@
    "source_block": "stage7_time1",
    "object_offset": "0xc",
    "object_scalar_loads": [
-    "0xf4"
+    "0x104"
    ],
    "original_scalar_loads": [
     "0x2e3794"
@@ -49,7 +49,7 @@
    "source_block": "stage7_time1",
    "object_offset": "0x10",
    "object_scalar_loads": [
-    "0x104"
+    "0x10c"
    ],
    "original_scalar_loads": [
     "0x2e37b4"
@@ -60,18 +60,7 @@
    "source_block": "stage7_time1",
    "object_offset": "0x14",
    "object_scalar_loads": [
-    "0x118"
-   ],
-   "original_scalar_loads": [
-    "0x2e37ec"
-   ],
-   "original_literal_address": "0x3bb510"
-  },
-  {
-   "source_block": "stage7_time1",
-   "object_offset": "0x18",
-   "object_scalar_loads": [
-    "0x120"
+    "0x144"
    ],
    "original_scalar_loads": [
     "0x2e37f8"
@@ -79,10 +68,21 @@
    "original_literal_address": "0x3bb514"
   },
   {
+   "source_block": "stage7_time1",
+   "object_offset": "0x18",
+   "object_scalar_loads": [
+    "0x150"
+   ],
+   "original_scalar_loads": [
+    "0x2e37ec"
+   ],
+   "original_literal_address": "0x3bb510"
+  },
+  {
    "source_block": "stage7_other_time",
    "object_offset": "0x1c",
    "object_scalar_loads": [
-    "0x158"
+    "0x178"
    ],
    "original_scalar_loads": [
     "0x2e3830"
@@ -93,7 +93,7 @@
    "source_block": "stage7_other_time",
    "object_offset": "0x20",
    "object_scalar_loads": [
-    "0x168"
+    "0x180"
    ],
    "original_scalar_loads": [
     "0x2e3820"
@@ -104,7 +104,7 @@
    "source_block": "stage7_other_time",
    "object_offset": "0x24",
    "object_scalar_loads": [
-    "0x16c"
+    "0x188"
    ],
    "original_scalar_loads": [
     "0x2e3828"
@@ -115,7 +115,7 @@
    "source_block": "stage7_other_time",
    "object_offset": "0x28",
    "object_scalar_loads": [
-    "0x180"
+    "0x1b4"
    ],
    "original_scalar_loads": [
     "0x2e3860"
@@ -126,18 +126,7 @@
    "source_block": "stage3",
    "object_offset": "0x2c",
    "object_scalar_loads": [
-    "0x1c4"
-   ],
-   "original_scalar_loads": [
-    "0x2e38a8"
-   ],
-   "original_literal_address": "0x3bb530"
-  },
-  {
-   "source_block": "stage3",
-   "object_offset": "0x30",
-   "object_scalar_loads": [
-    "0x1cc"
+    "0x1e0"
    ],
    "original_scalar_loads": [
     "0x2e388c"
@@ -146,9 +135,20 @@
   },
   {
    "source_block": "stage3",
+   "object_offset": "0x30",
+   "object_scalar_loads": [
+    "0x1e8"
+   ],
+   "original_scalar_loads": [
+    "0x2e38a8"
+   ],
+   "original_literal_address": "0x3bb530"
+  },
+  {
+   "source_block": "stage3",
    "object_offset": "0x34",
    "object_scalar_loads": [
-    "0x1dc"
+    "0x1fc"
    ],
    "original_scalar_loads": [
     "0x2e38a0"
@@ -159,7 +159,7 @@
    "source_block": "stage3",
    "object_offset": "0x38",
    "object_scalar_loads": [
-    "0x1f0"
+    "0x228"
    ],
    "original_scalar_loads": [
     "0x2e38d8"
@@ -170,7 +170,7 @@
    "source_block": "stage6_or9",
    "object_offset": "0x3c",
    "object_scalar_loads": [
-    "0x244"
+    "0x288"
    ],
    "original_scalar_loads": [
     "0x2e393c"
@@ -181,7 +181,7 @@
    "source_block": "stage6_or9",
    "object_offset": "0x40",
    "object_scalar_loads": [
-    "0x274"
+    "0x298"
    ],
    "original_scalar_loads": [
     "0x2e394c"
@@ -192,7 +192,7 @@
    "source_block": "stage6_or9",
    "object_offset": "0x44",
    "object_scalar_loads": [
-    "0x284"
+    "0x2b0"
    ],
    "original_scalar_loads": [
     "0x2e3964"
@@ -203,7 +203,7 @@
    "source_block": "clear_time0",
    "object_offset": "0x48",
    "object_scalar_loads": [
-    "0x2fc"
+    "0x300"
    ],
    "original_scalar_loads": [
     "0x2e39b4"
@@ -214,7 +214,7 @@
    "source_block": "clear_time0",
    "object_offset": "0x4c",
    "object_scalar_loads": [
-    "0x31c"
+    "0x344"
    ],
    "original_scalar_loads": [
     "0x2e39fc"
@@ -225,18 +225,7 @@
    "source_block": "clear_time1",
    "object_offset": "0x50",
    "object_scalar_loads": [
-    "0x354"
-   ],
-   "original_scalar_loads": [
-    "0x2e3a2c"
-   ],
-   "original_literal_address": "0x3bb554"
-  },
-  {
-   "source_block": "clear_time1",
-   "object_offset": "0x54",
-   "object_scalar_loads": [
-    "0x35c"
+    "0x364"
    ],
    "original_scalar_loads": [
     "0x2e3a1c"
@@ -245,9 +234,9 @@
   },
   {
    "source_block": "clear_time1",
-   "object_offset": "0x58",
+   "object_offset": "0x54",
    "object_scalar_loads": [
-    "0x364"
+    "0x36c"
    ],
    "original_scalar_loads": [
     "0x2e3a24"
@@ -256,9 +245,20 @@
   },
   {
    "source_block": "clear_time1",
+   "object_offset": "0x58",
+   "object_scalar_loads": [
+    "0x374"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a2c"
+   ],
+   "original_literal_address": "0x3bb554"
+  },
+  {
+   "source_block": "clear_time1",
    "object_offset": "0x5c",
    "object_scalar_loads": [
-    "0x36c"
+    "0x37c"
    ],
    "original_scalar_loads": [
     "0x2e3a34"
@@ -269,18 +269,7 @@
    "source_block": "clear_time1",
    "object_offset": "0x60",
    "object_scalar_loads": [
-    "0x37c"
-   ],
-   "original_scalar_loads": [
-    "0x2e3a78"
-   ],
-   "original_literal_address": "0x3bb564"
-  },
-  {
-   "source_block": "clear_time1",
-   "object_offset": "0x64",
-   "object_scalar_loads": [
-    "0x388"
+    "0x3a8"
    ],
    "original_scalar_loads": [
     "0x2e3a70"
@@ -289,9 +278,20 @@
   },
   {
    "source_block": "clear_time1",
+   "object_offset": "0x64",
+   "object_scalar_loads": [
+    "0x3b4"
+   ],
+   "original_scalar_loads": [
+    "0x2e3a78"
+   ],
+   "original_literal_address": "0x3bb564"
+  },
+  {
+   "source_block": "clear_time1",
    "object_offset": "0x68",
    "object_scalar_loads": [
-    "0x390"
+    "0x3b8"
    ],
    "original_scalar_loads": [
     "0x2e3a64"
@@ -302,7 +302,7 @@
    "source_block": "clear_time2",
    "object_offset": "0x6c",
    "object_scalar_loads": [
-    "0x3bc"
+    "0x3d0"
    ],
    "original_scalar_loads": [
     "0x2e3a8c"
@@ -313,7 +313,7 @@
    "source_block": "clear_time2",
    "object_offset": "0x70",
    "object_scalar_loads": [
-    "0x3c0"
+    "0x3d4"
    ],
    "original_scalar_loads": [
     "0x2e3a90"
@@ -324,7 +324,7 @@
    "source_block": "clear_time2",
    "object_offset": "0x74",
    "object_scalar_loads": [
-    "0x3c8"
+    "0x3dc"
    ],
    "original_scalar_loads": [
     "0x2e3a98"
@@ -335,7 +335,7 @@
    "source_block": "clear_time2",
    "object_offset": "0x78",
    "object_scalar_loads": [
-    "0x3f4"
+    "0x408"
    ],
    "original_scalar_loads": [
     "0x2e3ac8"
@@ -346,7 +346,7 @@
    "source_block": "clear_time2",
    "object_offset": "0x7c",
    "object_scalar_loads": [
-    "0x3fc"
+    "0x410"
    ],
    "original_scalar_loads": [
     "0x2e3ad0"
@@ -357,7 +357,7 @@
    "source_block": "clear_time2",
    "object_offset": "0x80",
    "object_scalar_loads": [
-    "0x408"
+    "0x428"
    ],
    "original_scalar_loads": [
     "0x2e3ae8"
@@ -368,7 +368,7 @@
    "source_block": "rain_time0",
    "object_offset": "0x84",
    "object_scalar_loads": [
-    "0x46c"
+    "0x48c"
    ],
    "original_scalar_loads": [
     "0x2e3b4c"
@@ -379,7 +379,7 @@
    "source_block": "rain_time0",
    "object_offset": "0x88",
    "object_scalar_loads": [
-    "0x48c"
+    "0x4b0"
    ],
    "original_scalar_loads": [
     "0x2e3b70"
@@ -390,7 +390,7 @@
    "source_block": "rain_time0",
    "object_offset": "0x8c",
    "object_scalar_loads": [
-    "0x4a8"
+    "0x4d8"
    ],
    "original_scalar_loads": [
     "0x2e3b98"
@@ -401,7 +401,7 @@
    "source_block": "rain_time1",
    "object_offset": "0x90",
    "object_scalar_loads": [
-    "0x4dc"
+    "0x500"
    ],
    "original_scalar_loads": [
     "0x2e3bc0"
@@ -412,7 +412,7 @@
    "source_block": "rain_time1",
    "object_offset": "0x94",
    "object_scalar_loads": [
-    "0x4e4"
+    "0x508"
    ],
    "original_scalar_loads": [
     "0x2e3bc8"
@@ -423,7 +423,7 @@
    "source_block": "rain_time1",
    "object_offset": "0x98",
    "object_scalar_loads": [
-    "0x50c"
+    "0x510"
    ],
    "original_scalar_loads": [
     "0x2e3bd0"
@@ -434,7 +434,7 @@
    "source_block": "rain_time1",
    "object_offset": "0x9c",
    "object_scalar_loads": [
-    "0x518"
+    "0x544"
    ],
    "original_scalar_loads": [
     "0x2e3c00"
@@ -445,7 +445,7 @@
    "source_block": "rain_time1",
    "object_offset": "0xa0",
    "object_scalar_loads": [
-    "0x520"
+    "0x548"
    ],
    "original_scalar_loads": [
     "0x2e3c08"
@@ -456,7 +456,7 @@
    "source_block": "rain_time1",
    "object_offset": "0xa4",
    "object_scalar_loads": [
-    "0x524"
+    "0x54c"
    ],
    "original_scalar_loads": [
     "0x2e3c0c"
@@ -467,7 +467,7 @@
    "source_block": "rain_time1",
    "object_offset": "0xa8",
    "object_scalar_loads": [
-    "0x538"
+    "0x574"
    ],
    "original_scalar_loads": [
     "0x2e3c3c"
@@ -478,7 +478,7 @@
    "source_block": "rain_time1",
    "object_offset": "0xac",
    "object_scalar_loads": [
-    "0x548"
+    "0x578"
    ],
    "original_scalar_loads": [
     "0x2e3c2c"
@@ -489,7 +489,7 @@
    "source_block": "rain_time2",
    "object_offset": "0xb0",
    "object_scalar_loads": [
-    "0x570"
+    "0x598"
    ],
    "original_scalar_loads": [
     "0x2e3c58"
@@ -500,7 +500,7 @@
    "source_block": "rain_time2",
    "object_offset": "0xb4",
    "object_scalar_loads": [
-    "0x574"
+    "0x59c"
    ],
    "original_scalar_loads": [
     "0x2e3c5c"
@@ -511,7 +511,7 @@
    "source_block": "rain_time2",
    "object_offset": "0xb8",
    "object_scalar_loads": [
-    "0x584"
+    "0x5ac"
    ],
    "original_scalar_loads": [
     "0x2e3c6c"
@@ -522,7 +522,7 @@
    "source_block": "rain_time2",
    "object_offset": "0xbc",
    "object_scalar_loads": [
-    "0x598"
+    "0x5c4"
    ],
    "original_scalar_loads": [
     "0x2e3c84"
@@ -533,7 +533,7 @@
    "source_block": "rain_time2",
    "object_offset": "0xc0",
    "object_scalar_loads": [
-    "0x5a8"
+    "0x5d4"
    ],
    "original_scalar_loads": [
     "0x2e3c94"
@@ -544,7 +544,7 @@
    "source_block": "rain_time2",
    "object_offset": "0xc4",
    "object_scalar_loads": [
-    "0x5b8"
+    "0x5f0"
    ],
    "original_scalar_loads": [
     "0x2e3cb0"
@@ -555,7 +555,7 @@
    "source_block": "night",
    "object_offset": "0xc8",
    "object_scalar_loads": [
-    "0x5e8"
+    "0x614"
    ],
    "original_scalar_loads": [
     "0x2e3cd8"
@@ -566,7 +566,7 @@
    "source_block": "night",
    "object_offset": "0xcc",
    "object_scalar_loads": [
-    "0x5f0"
+    "0x61c"
    ],
    "original_scalar_loads": [
     "0x2e3ce0"
@@ -577,7 +577,7 @@
    "source_block": "night",
    "object_offset": "0xd0",
    "object_scalar_loads": [
-    "0x5f8"
+    "0x624"
    ],
    "original_scalar_loads": [
     "0x2e3ce8"
@@ -588,7 +588,7 @@
    "source_block": "night",
    "object_offset": "0xd4",
    "object_scalar_loads": [
-    "0x62c"
+    "0x658"
    ],
    "original_scalar_loads": [
     "0x2e3d1c"
@@ -599,7 +599,7 @@
    "source_block": "night",
    "object_offset": "0xd8",
    "object_scalar_loads": [
-    "0x634"
+    "0x660"
    ],
    "original_scalar_loads": [
     "0x2e3d24"
@@ -610,7 +610,7 @@
    "source_block": "night",
    "object_offset": "0xdc",
    "object_scalar_loads": [
-    "0x650"
+    "0x67c"
    ],
    "original_scalar_loads": [
     "0x2e3d40"
@@ -621,7 +621,7 @@
    "source_block": "night",
    "object_offset": "0xe0",
    "object_scalar_loads": [
-    "0x660"
+    "0x68c"
    ],
    "original_scalar_loads": [
     "0x2e3d50"
@@ -632,7 +632,7 @@
    "source_block": "fog_far_distance",
    "object_offset": "0xe4",
    "object_scalar_loads": [
-    "0x740"
+    "0x770"
    ],
    "original_scalar_loads": [
     "0x2e3e24"

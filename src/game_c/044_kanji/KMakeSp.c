@@ -28,7 +28,7 @@ void KMakeSp(unsigned int handle, int mode, int force)
     GlyphPacket *packet;
     GlyphSprite *sprite;
     int left, top, right, bottom;
-    int first, last, first_col, first_row;
+    int first, last, first_col, first_row, column_span, row_span;
     int u0, v0, u1, v1;
     u64 texture, palette;
 
@@ -81,15 +81,17 @@ void KMakeSp(unsigned int handle, int mode, int force)
     last = kc.sprite[index].last;
     first_col = first % GLYPH_COLUMNS;
     first_row = first / GLYPH_COLUMNS;
+    row_span = last / GLYPH_COLUMNS - first_row;
+    column_span = last % GLYPH_COLUMNS - first_col;
     u0 = first_col * GLYPH_SIZE + 1;
     v0 = first_row * GLYPH_SIZE + 1;
     sprite->vertex[2].uv.u = (unsigned int)u0 << 4;
     sprite->vertex[0].uv.u = (unsigned int)u0 << 4;
-    v1 = v0 + ((last / GLYPH_COLUMNS - first_row) * GLYPH_SIZE + GLYPH_SIZE - 2);
+    v1 = v0 + (row_span * GLYPH_SIZE + GLYPH_SIZE - 2);
     sprite->vertex[3].uv.v = (unsigned int)v1 << 4;
     sprite->vertex[2].uv.v = (unsigned int)v1 << 4;
     sprite->vertex[1].uv.v = (unsigned int)v0 << 4;
-    u1 = u0 + ((last % GLYPH_COLUMNS - first_col) * GLYPH_SIZE + GLYPH_SIZE - 2);
+    u1 = u0 + (column_span * GLYPH_SIZE + GLYPH_SIZE - 2);
     sprite->vertex[0].uv.v = (unsigned int)v0 << 4;
     sprite->vertex[3].uv.u = (unsigned int)u1 << 4;
     sprite->vertex[1].uv.u = (unsigned int)u1 << 4;

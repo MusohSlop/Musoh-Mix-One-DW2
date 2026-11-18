@@ -20,8 +20,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 57,
- "blocker": "1836/1848 bytes. The final mipmap loop reloads the texture header at loop entry. Its packet address still folds the 80-byte advance into later accesses. The CLUT loop retains its header reload and constant scheduling differences.",
+ "score": 67,
+ "clut_loop_check": "Guard the first CLUT iteration explicitly. This restores the loop-top header reload and 138 instruction words at their original offsets. The candidate matches 397 of 462 words and comes within four bytes of the original extent.",
+ "clut_transfer_check": "Set the destination width before the destination base pointer in both CLUT transfer branches. This restores the constant register assignments. The original C++ compiler still handles both array allocations.",
+ "blocker": "1844/1848 bytes. The CLUT counter and packet offset use different registers. The final mipmap packet address still folds the 80-byte advance into later accesses.",
  "rtl_phase_resume": {
   "checks": 3,
   "scores": [

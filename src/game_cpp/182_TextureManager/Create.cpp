@@ -32,9 +32,16 @@ struct SLoadPacket {
     }
 };
 
+union MiptbpWord {
+    u64 data;
+    struct {
+        u64 tbp0 : 14, tbw0 : 6, tbp1 : 14, tbw1 : 6, tbp2 : 14, tbw2 : 6, : 4;
+    } fields;
+};
+
 struct SMipLevels {
     union {
-        struct { u64 mip1, addr_mip1, mip2, addr_mip2; } packed;
+        struct { MiptbpWord mip1; u64 addr_mip1; MiptbpWord mip2; u64 addr_mip2; } packed;
         struct { short tbp[6]; short pad[2]; short tbw[6]; short tail[2]; } fields;
     };
 };
@@ -123,23 +130,26 @@ static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
         env->clut = new SLoadPacket[s->header->clutnum];
         if (!env->clut)
             return false;
-        for (int i = 0; i < s->header->clutnum; i++) {
-            THeader *h = s->header;
-            if (h->psm == 19) {
-                SLoadPacket *p = TransferAt(env->clut, i);
-                int psm = h->clutpsm;
-                p->trxreg = (u64)16 | ((u64)16 << 32);
-                p->bitbltbuf.f.DBP = 0;
-                p->bitbltbuf.f.DBW = 2;
-                p->bitbltbuf.f.DPSM = psm;
-            } else if (h->psm == 20) {
-                SLoadPacket *p = TransferAt(env->clut, i);
-                int psm = h->clutpsm;
-                p->trxreg = (u64)8 | ((u64)2 << 32);
-                p->bitbltbuf.f.DBP = 0;
-                p->bitbltbuf.f.DBW = 2;
-                p->bitbltbuf.f.DPSM = psm;
-            }
+        int i = 0;
+        if (s->header->clutnum > 0) {
+            do {
+                THeader *h = s->header;
+                if (h->psm == 19) {
+                    SLoadPacket *p = TransferAt(env->clut, i);
+                    int psm = h->clutpsm;
+                    p->trxreg = (u64)16 | ((u64)16 << 32);
+                    p->bitbltbuf.f.DBW = 2;
+                    p->bitbltbuf.f.DBP = 0;
+                    p->bitbltbuf.f.DPSM = psm;
+                } else if (h->psm == 20) {
+                    SLoadPacket *p = TransferAt(env->clut, i);
+                    int psm = h->clutpsm;
+                    p->trxreg = (u64)8 | ((u64)2 << 32);
+                    p->bitbltbuf.f.DBW = 2;
+                    p->bitbltbuf.f.DBP = 0;
+                    p->bitbltbuf.f.DPSM = psm;
+                }
+            } while (++i < s->header->clutnum);
         }
     }
     return true;
@@ -159,20 +169,21 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
             return false;
     }
     {
-        u64 m1 = s->header->texture.mip.packed.mip1, m2 = s->header->texture.mip.packed.mip2;
+        MiptbpWord m1 = s->header->texture.mip.packed.mip1;
+        MiptbpWord m2 = s->header->texture.mip.packed.mip2;
 
-        s->header->texture.mip.fields.tbp[0] = m1 & 0x3fff;
-        s->header->texture.mip.fields.tbw[0] = (m1 >> 14) & 0x3f;
-        s->header->texture.mip.fields.tbp[1] = (m1 >> 20) & 0x3fff;
-        s->header->texture.mip.fields.tbw[1] = (m1 >> 34) & 0x3f;
-        s->header->texture.mip.fields.tbp[2] = (m1 >> 40) & 0x3fff;
-        s->header->texture.mip.fields.tbw[2] = (m1 >> 54) & 0x3f;
-        s->header->texture.mip.fields.tbp[3] = m2 & 0x3fff;
-        s->header->texture.mip.fields.tbw[3] = (m2 >> 14) & 0x3f;
-        s->header->texture.mip.fields.tbp[4] = (m2 >> 20) & 0x3fff;
-        s->header->texture.mip.fields.tbw[4] = (m2 >> 34) & 0x3f;
-        s->header->texture.mip.fields.tbp[5] = (m2 >> 40) & 0x3fff;
-        s->header->texture.mip.fields.tbw[5] = (m2 >> 54) & 0x3f;
+        s->header->texture.mip.fields.tbp[0] = m1.fields.tbp0;
+        s->header->texture.mip.fields.tbw[0] = m1.fields.tbw0;
+        s->header->texture.mip.fields.tbp[1] = m1.fields.tbp1;
+        s->header->texture.mip.fields.tbw[1] = m1.fields.tbw1;
+        s->header->texture.mip.fields.tbp[2] = m1.fields.tbp2;
+        s->header->texture.mip.fields.tbw[2] = m1.fields.tbw2;
+        s->header->texture.mip.fields.tbp[3] = m2.fields.tbp0;
+        s->header->texture.mip.fields.tbw[3] = m2.fields.tbw0;
+        s->header->texture.mip.fields.tbp[4] = m2.fields.tbp1;
+        s->header->texture.mip.fields.tbw[4] = m2.fields.tbw1;
+        s->header->texture.mip.fields.tbp[5] = m2.fields.tbp2;
+        s->header->texture.mip.fields.tbw[5] = m2.fields.tbw2;
     }
     for (i = 0; i < 6; i++) {
         if (s->header->texture.mip.fields.tbw[i] == 1)

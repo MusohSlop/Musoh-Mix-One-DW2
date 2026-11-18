@@ -16,7 +16,9 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 20,
-  "blocker": "Native payload-base snapshot recovers original packet-loop address association; remaining early base materialization/copy, padding NOP and first history operand order. Baseline45, payload20, reuse coefficient pointer145 rejected.",
+  "score": 12,
+  "blocker": "The original precomputes the payload base and uses smaller RGB offsets. The remaining differences are the payload base and its instruction schedule.",
+  "coefficient_address_check": "Compute the coefficient row displacement before adding the trace address. This restores the original first history address operand order and 69 of 83 words now match at their original offsets.",
+  "native_payload_check": "Address the same packed RGB words from the trace base. The candidate restores the original 332-byte size and matches 68 of 83 relocated words at their original offsets, up from 4.",
   "note": "Nov17 B: four focused builds, retained67. Direct point/vertex field indexing (combined330, point237, vertex173) worsens loop induction combining. Existing scalar pointer source retained; baseline differs in base+offset addressing and is16 text bytes longer. A fifth targeted no-rerun-loop-opt build (after closing DispShadow) worsened227; retained original profile. Final three builds: float history/point header types67; coefficient cursor rooted at trace base59; same root for packet TEX0/vertex colors45 retained. Eight total source/profile trials; no shared header change. | B resume: Native payload-base snapshot recovers original packet-loop address association; remaining early base materialization/copy, padding NOP and first history operand order. Baseline45, payload20, reuse coefficient pointer145 rejected."
 }

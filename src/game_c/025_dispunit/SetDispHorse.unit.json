@@ -16,7 +16,9 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 43,
- "blocker": "slot-search prologue scheduling, limit-copy lifetime and back-edge branch shape; rider loop has one padding NOP and reversed compare operands",
+ "score": 24,
+ "blocker": "The slot-search prologue has the remaining instruction-order differences.",
+ "native_display_slot_limit": "Derive the exclusive limit at the shared slot test and reuse it to recognize an unset free slot. Compare the rider with the slot owner in the order shown by the original branch. The pinned build is 564/564 bytes, with 126 of 141 original-offset words matching, up from 9. All nine relocations resolve, and the alignment score improves from 43 to 32.",
+ "slot_owner_latch": "Compare the owner at the occupied-slot loop latch. Empty slots update the first free ordinal and resume the scan. All loop instructions match and 130 of 141 words match at their original offset. The pinned checker confirms 564 code bytes and nine resolved relocations.",
  "notes": "2026-11-17: 8 trials: baseline84; no-rerun-loop-opt84; no-strength-reduce84; normal990721164; canonical for84; no-gcse84; explicit goto test134 (fixes first-loop top-test layout but swaps s0/s1 throughout and leaves delay/padding differences); early unit initialization/equality operand reversal134. Baseline retained. Fresh RTL phase: 8 checks84,134,58,63,89,87,58,43. Natural do-loop with top-test entry preserves unit/model global allocation unlike bare goto; native while rotates the loop incorrectly. Recovered FP-first GetRootTrans declaration from exact set_disp_model; adopted that same TU sibling divnop/swap profile. Whole check valid MISMATCH572/564,9 relocations,no owned data. No exact/shared changes."
 }

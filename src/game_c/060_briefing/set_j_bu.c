@@ -94,8 +94,16 @@ static inline int selected_group(int side, int index)
     return army->leader_group;
 }
 static inline int troop_count(int side,int index,int mode) {
- int unit=selected_group(side,index),result,i,army_index;
- if(!mode)result=get_group(side,unit)->definition->soldiers;else result=get_group(side,unit)->soldiers;
+ int unit = ((const Army *)((const char *)&maindata
+                           + index * (int)sizeof(Army)
+                           + side * (int)sizeof(maindata.army[0])))->leader_group;
+ int result, i, army_index;
+ if (!mode)
+  result = ((GroupInfo *)((char *)&group_info + unit * (int)sizeof(GroupInfo)
+                                             + side * (int)sizeof(group_info[0])))->definition->soldiers;
+ else
+  result = ((GroupInfo *)((char *)&group_info + unit * (int)sizeof(GroupInfo)
+                                             + side * (int)sizeof(group_info[0])))->soldiers;
  army_index=12;
  for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.army[side][i].leader_group==unit){army_index=i;break;}
  for(i=0;i<255;i++) {
@@ -109,12 +117,23 @@ int set_j_bu(int side) {
  int army_index,unit=selected_group(side,brbuf->selected_army[side]);
  int i,count;
  army_index=12;
- for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.army[side][i].leader_group==unit){army_index=i;break;}
+ for (i = 0; i < 12; i++) {
+  if (check_on_game(side, i) > 0 &&
+      ((const Army *)((const char *)&maindata + i * (int)sizeof(Army)
+                                              + side * (int)sizeof(maindata.army[0])))->leader_group == unit) {
+   army_index = i;
+   break;
+  }
+ }
  KWindowPutType(2);count=0;
  for(i=0;i<255;i++) {
   GroupInfo *entry;
   if(i==unit)continue;
-  entry=get_group(side,i);
+  {
+   const char *row_entry = (const char *)&group_info + i * (int)sizeof(GroupInfo);
+   unsigned int row_offset = side * sizeof(group_info[0]);
+   entry = (GroupInfo *)(row_offset + (unsigned int)row_entry);
+  }
   if(!brbuf->mode){if(!entry->definition->soldiers)continue;}
   else if(!entry->soldiers)continue;
   if(entry->definition->category>4)continue;

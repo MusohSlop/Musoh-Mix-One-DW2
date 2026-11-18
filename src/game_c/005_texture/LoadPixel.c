@@ -39,6 +39,7 @@ static __inline__ short pixel_exponent(short dimension)
 u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
               unsigned short y, int texture)
 {
+    sceGsLoadImage *env = &LoadImageEnv;
     unsigned short blocks;
     short width, height;
     unsigned int format;
@@ -79,12 +80,12 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     texture *= sizeof(*gulTexData);
     pixels = pMalloc(payload_size);
     memcpy(pixels, cursor, payload_size);
-    sceGsSetDefLoadImage(&LoadImageEnv,
+    sceGsSetDefLoadImage(env,
         ((const TexBuffData *)((const unsigned char *)gulTexData + texture))->address >> 6,
         (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
     FlushCache(0);
     SetDraw(0);
-    sceGsExecLoadImage(&LoadImageEnv, pixels);
+    sceGsExecLoadImage(env, pixels);
     WaitLoadImage();
     SetDraw(1);
     free(pixels);

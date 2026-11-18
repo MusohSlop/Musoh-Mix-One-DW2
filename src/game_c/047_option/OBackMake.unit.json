@@ -16,9 +16,11 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1844,
+ "score": 1639,
  "note": "wave091 A: whole comparison repaired from INVALID baseline. The two 96-entry indexed jump tables are bound contiguously to original .rodata 0x3aafa0/0x3ab120, established by original scalar dispatch loads at0x277184 and0x2775bc. Separate default arms retain both complete 96-entry tables; no table entries or code bytes are ignored. Volatile screen globals follow existing003_system/044_kanji declarations; packet getter matches exact OptionRecordCommonPut. Recovered the 96-byte option message pool and 8-byte list from exact OMsg2Vifgt and OptionOcInit. The original at 0x277728 reads the selected portrait model from gstatus.edit at 0x1e34 before scanning the model table, as in exact OTexGet.",
- "blocker": "Direct valid MISMATCH, 1620/2216 bytes, score 1844, both complete owned tables still compared (768 bytes, 192 relocations, MISMATCH). Independent RGBAQ packing, descriptor control flow, and per-case image evaluation remain. Seven bounded builds plus final direct comparison.",
+ "blocker": "The compiler merges repeated RGBAQ calculations that the original performs independently for each vertex. Both 96-entry switches retain all 192 table relocations. Their destinations still differ.",
+ "packet_setup": "The descriptor switch publishes a 96-byte pool record through the list head, then indexes the first bank of 144-byte packets. Both dispatches share the default arm with their ordinary sprite cases. Cursor, panel, and sprite records expose the color sources and the mirrored UV edges.",
+ "native_uv_dispatch": "The three mirror cases reindex the original 44-byte records separately. The portrait scan compares the model before advancing the ordinal and selects its own record before joining the ordinary UV store. Direct comparison verifies 1792/2216 code bytes in extent, 122/554 matching original-offset words (+2/-0), 43 code relocations and all 192 jump-table relocations. All 96 UV table destinations now have a uniform -0x19c displacement relative to their original targets. Both owned tables still differ at absolute addresses.",
  "attempts_2026_11_17": [
   "volatile globals, packet getter, SDK color helper and descriptor branch form1958INVALID",
   "64-bit color helper parameters unchanged1958",

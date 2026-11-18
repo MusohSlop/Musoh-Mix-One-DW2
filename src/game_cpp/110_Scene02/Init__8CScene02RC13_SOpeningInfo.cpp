@@ -25,7 +25,10 @@ static __inline__ void Attach389(Human251*owner,ModelData251*model,MotionData251
 }
 struct CVector{typedef float Row[4];Row v;CVector(float x,float y,float z,float w=1){v[0]=x;v[1]=y;v[2]=z;v[3]=w;}operator Row&(){return v;}};
 struct CMatrix{float m[4][4];void Unit();void RotateX(float);void RotateY(float);CMatrix(){Unit();}};
-struct PotPosition { float x,y,z; };struct Pot{char pad[12];PotPosition pos;};
+struct PotPosition { float x,y,z; };
+struct Pot {
+ PotPosition rotation, pos;
+};
 struct Scene02Info{int leader[2],stage,time,weather;};
 struct _SOpeningInfo{char pad[16];Scene02Info scene02;char pad2[0xd0-16-sizeof(Scene02Info)];int skip;};
 class CScene02 { public: int unknown;Human251*actors[2];void Init(const _SOpeningInfo&); };
@@ -135,11 +138,23 @@ void CScene02::Init(const _SOpeningInfo&opening){
   if(n){
    Pot*p=GetPotPosition__2SRv();CMatrix m;
    m.RotateX(g_fPI);m.RotateY(GetPotRotate__2SRv());
-   for(int i=0;i<n;p++,i++){
-    float v[4] __attribute__((aligned(16)));PotPosition*pos=&p->pos;memset(v,0,16);
-    v[3]=1.0f;v[0]=pos->x;v[1]=pos->y;v[2]=pos->z;
-    sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;
-    SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);
+   if (n > 0) {
+    int remaining = n;
+    unsigned int positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+    do {
+     const PotPosition *pos = reinterpret_cast<const PotPosition *>(positionAddress);
+     float v[4] __attribute__((aligned(16)));
+     memset(v, 0, sizeof(v));
+     v[3] = 1.0f;
+     v[0] = pos->x;
+     v[1] = pos->y;
+     v[2] = pos->z;
+     sceVu0ApplyMatrix(v, &m, v);
+     v[1] = -180.0f;
+     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D, v, 0);
+     ++p;
+     positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+    } while (--remaining);
    }
   }
  }

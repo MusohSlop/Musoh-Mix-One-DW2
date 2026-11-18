@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-expensive-optimizations"
  ],
  "check": [
   "--relocate"
@@ -15,8 +16,8 @@
   "0x20dce0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 29,
- "blocker": "regalloc/cmov: original hoists constant 1 into s0 and builds done with movn; ours folds to slt/xori",
+ "state": "exact",
+ "score": 0,
+ "exact_check": "Read the queued and completed counters in order. Each poll starts pending and sets the flag once the completed count reaches the queued count. All 100 code bytes match with six resolved relocations.",
  "note": "wave5/g2b: do/while, while(!done), while(1)+break, ternary, char/short/unsigned done, full compiler matrix +-fno-gcse: always 29 (combine folds done to slt/xori; loop.c never hoists the 1) | wave091/D: combined soft-reset/else completion flow28, break30, nested else29. Baseline retained: clearer remaining original constant-hoist/cmov blocker. | wave091 A: corrected shared wait_vsync declaration to exact int return. One check remains29 at84/100B; no control-flow reopening. Every exact006 header consumer recompiled and whole MATCH: SectorReadListCallback, BlockSectorReadList, SetSectorReadList, StopSectorReadList."
 }

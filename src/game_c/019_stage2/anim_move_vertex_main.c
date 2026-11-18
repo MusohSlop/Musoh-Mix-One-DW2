@@ -24,6 +24,7 @@ void anim_move_vertex_main(VertexAnimation *a, int mode)
     float phase = a->phase;
     VertexXYZ **list = a->vertices;
     int i = 0;
+    int advance_depth = mode & 0x101;
     VertexXYZ *p0, *p1;
     float s, d;
     int fl, alternate;
@@ -35,8 +36,9 @@ void anim_move_vertex_main(VertexAnimation *a, int mode)
         alternate = fl & 0x20;
         doubled = (unsigned short)fl & 0x20;
         do {
-            p0 = *list++;
-            p1 = *list;
+            VertexXYZ *const *pair = list++;
+            p0 = pair[0];
+            p1 = pair[1];
             if (alternate)
                 p0++;
             else
@@ -67,7 +69,7 @@ void anim_move_vertex_main(VertexAnimation *a, int mode)
                     p1++;
                 }
             }
-            if (mode & 0x101)
+            if (advance_depth)
                 acc = acc + d * 0.5;
             phase += a->phase_step;
         } while (i < count);

@@ -19,8 +19,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 652,
- "blocker": "Still 52 bytes short. Allocation-count copies, stack argument reloads, and the packet loop register allocation differ.",
+ "score": 590,
+ "blocker": "Allocation-count copies, stack argument reloads, and packet-loop register assignments still differ at the original 1420-byte extent.",
+ "strip_cursors": "Maintain separate byte-address cursors for the paired UV fields, RGBA channels, and lower strip index. Group the quadword totals by the data stored in each section. Compute row adjacency once per row to restore the original function size and match 41 of 355 words at their original offsets. Both call relocations resolve.",
  "attempts_2026_11_17": [
   "baseline 719",
   "independent w*h initializers 719",

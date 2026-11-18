@@ -16,6 +16,7 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 61,
+  "score": 65,
+  "sample_count": "Count the eight ray samples and compare the prior cell first. This restores the original 784-byte extent and raises identical relocated words at the original offsets from 133 to 161. All 14 relocations resolve and all eight owned literal bytes match.",
   "note": " | wave5/g2b: cell=&fieldObj[0][0]+x+z*16 (63->61) | wave091/E: divnop with native division, with or without swap assembler, leaves score 61."
 }

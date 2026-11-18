@@ -16,9 +16,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 25,
+ "score": 30,
+ "fade_interval": "Test the hold phase using its cumulative upper bound after the fade-in guard. This preserves the signed duration guard, fade phases and both interpolation call sites. Restores 516-byte extent and 109/129 original-offset words from 33/129, with 11 resolved relocations and no owned data. The alignment score rises from 25 to 30.",
  "note": "wave5/g5: SCE_GS_SET_RGBAQ colour, chained vertex stores, no anim/p locals: 96-460. Exact ending_funccall passes an unsigned sequence tick, while still_anime consumes only the per-still time. The original 60-frame fade, 120-frame hold, and fade-out use the native GS RGBAQ word from 0x2907a4. The signed height and its vertical divisor are sampled separately after the Y position, as in the original projection. Direct MISMATCH 520/516 bytes, 11 relocations, no owned data. All comparison rows equal the baseline.",
- "blocker": "w6/big5f: coordinates match (width read into a local before x += gScreenX); t (anim->time) still in v1 where the original keeps it in a3 (sched1 moves a3=t before 60-t, so t conflicts with a3)",
+ "blocker": "Both fade branches now end at the original packet offset. The elapsed and alpha registers and the hold-range branch still differ.",
  "attempts_2026_11_17": [
   "unsigned sequence tick and native RGBAQ 25, identical function bytes",
   "dimension row pointer 44, independent signed height sample 25",

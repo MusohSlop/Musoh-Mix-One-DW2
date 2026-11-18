@@ -2,7 +2,7 @@
 
 void WaitSectorReadList(void)
 {
-    int done;
+    unsigned int finished;
 
     do {
         wait_vsync();
@@ -11,9 +11,13 @@ void WaitSectorReadList(void)
             StopSectorReadList();
             return;
         }
-        done = 1;
-        if (gSecReadListCnt > gSecReadListNow) {
-            done = 0;
+        {
+            int queued = gSecReadListCnt;
+            int completed = gSecReadListNow;
+
+            finished = 0;
+            if (completed >= queued)
+                finished = 1;
         }
-    } while (!done);
+    } while (!finished);
 }

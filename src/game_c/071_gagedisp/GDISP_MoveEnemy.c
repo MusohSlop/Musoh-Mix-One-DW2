@@ -73,7 +73,10 @@ void GDISP_MoveEnemy(void)
                 + (leader_offset + side_offset));
             GdEnCorpsNameID = leader->info->name;
         }
-        GdEnDispFlag = 1;
-        GdEnCorpsMorale = maindata.corps[unit->team][unit->corps].morale;
+        {
+            int morale = maindata.corps[unit->team][unit->corps].morale;
+            GdEnDispFlag = 1;
+            GdEnCorpsMorale = morale;
+        }
     }
 }

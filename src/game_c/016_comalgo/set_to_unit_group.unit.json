@@ -16,9 +16,9 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 767,
+  "score": 671,
   "note": "wave6/big5: first draft from m2c.",
-  "blocker": "Leader/follower pointer allocation, world-position setup, and interleaved initialization stores remain different.",
+  "blocker": "Leader/follower allocation and initialization ordering still differ after restoring the original order of header and position reads.",
   "attempts_2026_11_17": [
     "baseline 1279",
     "shared leader/follower cursor 1318",

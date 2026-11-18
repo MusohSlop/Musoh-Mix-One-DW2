@@ -16,6 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 29,
+  "score": 39,
+  "axis_offsets": "Use separate X and Z grid offsets. The function reaches the original 336-byte size and gains 30 matching words at their original offsets with none lost, for 41 of 84. All three relocations resolve. The alignment score increases from 29 to 39.",
   "note": "to[1] copy: original keeps the bounds-check load in a separate register and reloads to[0]/to[1] for the wall index; allocation follows | wave5/g5: ty from the bounds check ((ty=to[1])>=16) 50, ty before the test 57, -fno-gcse 49. | wave5/g5b: inline wall_index(unsigned char *w, uchar from, uchar to) with an int/unsigned ty from the bounds check reproduces the andi and the repeated sb stores of w[] but CSE then reuses to[1] (orig reloads to[0]/to[1]) 101-105; macro with uchar temp 89; int ty 59. | wave091/E: no-strict-aliasing leaves score 29."
 }

@@ -33,6 +33,7 @@ extern void GetRootTrans(float, int *, float *);
 HorseDisplay *SetDispHorse(HorseInfo *owner)
 {
     HorseInfo *unit;
+    int limit;
     int i, free_slot = 28 + gMaxDispCnt, count = gMaxDispCnt;
     HorseDisplay *model = gDData + 28, *base = gDData;
 
@@ -40,19 +41,23 @@ HorseDisplay *SetDispHorse(HorseInfo *owner)
     i = 28;
     goto slot_test;
     do {
+next_slot:
         i++;
         model++;
 slot_test:
-        if (i >= 28 + count)
-            break;
+        limit = 28 + count;
+        if (i >= limit)
+            goto slots_exhausted;
         if (!model->visible) {
-            if (free_slot == 28 + count)
+            if (free_slot == limit)
                 free_slot = i;
-        } else if (model->unit == unit) {
-            goto found;
+            goto next_slot;
         }
-    } while (1);
-    if (free_slot == 28 + count) {
+    } while (model->unit != unit);
+    goto found;
+
+slots_exhausted:
+    if (free_slot == limit) {
         model = 0;
         goto found;
     }
@@ -91,7 +96,7 @@ found:
             int i;
             HorseDisplay *other = gDData;
             for (i = 0; i < 28; i++, other++) {
-                if (other->owner == rider) {
+                if (rider == other->owner) {
                     other->coord->parent = &model->coord[20];
                     break;
                 }

@@ -41,7 +41,11 @@ static __inline__ void Dual(Human10*a,ModelData10*mr,ModelData10*ml,MotionData10
  AttachR(a,mr,wr,br);AttachL(a,ml,wl,bl);
 }
 struct CMatrix{float m[4][4];void Unit();void RotateX(float);void RotateY(float);CMatrix(){Unit();}};
-struct PotPosition{float x,y,z;};struct Pot{char pad[12];PotPosition pos;};
+struct PotPosition { float x,y,z; };
+struct Pot {
+ PotPosition rotation, pos;
+};
+
 struct Scene10Info{int leader[3],stage,time,weather;};
 struct _SOpeningInfo{char pad[184];Scene10Info scene10;char pad2[208-184-sizeof(Scene10Info)];int skip;};
 class CScene10 { public: int unknown;Human10*actors[3];int step;int frames[3];void Init(const _SOpeningInfo&); };
@@ -76,12 +80,15 @@ void CScene10::Init(const _SOpeningInfo&opening){
  const Scene10Info&info=opening.scene10;
  int w[3];int i,opp;
  _13CSceneManager$m_nCurrentTick=0;
- for(i=0;i<3;i++){
+ for(i=0;i<3;){
   w[i]=GetWeaponID__Fii(info.leader[i],10);
   s->actors[i]=_10CBaseScene$m_leaderArray[info.leader[i]];
   s->actors[i]->Visible(i==0);s->actors[i]->SetActive(i==0);
-  s->actors[i]->ResetCloth();
-  s->actors[i]->SetDraw(true);
+  Human10 **slot = &s->actors[i];
+  const int next = i + 1;
+  i = next;
+  (*slot)->ResetCloth();
+  (*slot)->SetDraw(true);
  }
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(23,_10CBaseScene$m_clothArray);
  if(info.leader[0]==13){
@@ -136,18 +143,40 @@ void CScene10::Init(const _SOpeningInfo&opening){
  s->actors[2]->SetDraw(true);
  SetParallelLight__13CSceneManager(s);
  SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,10);
- {float rot=0;if(!opening.skip){int r=rand()%9;rot=-g_fPI+(float)r*(g_fPI/9.0f);}
- InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage,info.time,info.weather,rot,false);}
+ {
+  float rot = 0;
+  if (!opening.skip) {
+   int seed = rand();
+   float pi = g_fPI;
+   int row = seed % 9;
+   float start = -pi;
+   float step = pi / 9.0f;
+   rot = start + (float)row * step;
+  }
+  InitStage__2SRi7OP_TIME10OP_WEATHERfb(info.stage,info.time,info.weather,rot,false);
+ }
  if((unsigned)(info.time-2)<2){
   int n=GetPotNum__2SRv();
   if(n){
    Pot*p=GetPotPosition__2SRv();CMatrix m;
    m.RotateX(g_fPI);m.RotateY(GetPotRotate__2SRv());
-   for(i=0;i<n;p++,i++){
-    PotPosition*pos=&p->pos;float v[4] __attribute__((aligned(16)));memset(v,0,16);
-    v[3]=1.0f;v[0]=pos->x;v[1]=pos->y;v[2]=pos->z;
-    sceVu0ApplyMatrix(v,&m,v);v[1]=-180.0f;
-    SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D,v,0);
+   if (n > 0) {
+    int remaining = n;
+    unsigned int positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+    do {
+     const PotPosition *pos = reinterpret_cast<const PotPosition *>(positionAddress);
+     float v[4] __attribute__((aligned(16)));
+     memset(v, 0, sizeof(v));
+     v[3] = 1.0f;
+     v[0] = pos->x;
+     v[1] = pos->y;
+     v[2] = pos->z;
+     sceVu0ApplyMatrix(v, &m, v);
+     v[1] = -180.0f;
+     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D, v, 0);
+     ++p;
+     positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
+    } while (--remaining);
    }
   }
  }
@@ -155,9 +184,16 @@ void CScene10::Init(const _SOpeningInfo&opening){
  s->frames[0]=MOT(264)->data->frames;
  s->frames[1]=MOT(267)->data->frames;
  s->frames[2]=MOT(308)->data->frames;
- for(i=0;i<3;i++){
-  CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,i*2,w[i],Shown(&s->actors[i]->weapon[0]),0,1);
-  CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus,i*2+1,w[i],Shown(&s->actors[i]->weapon[1]),0,1);
+ {
+  Human10 **slot = s->actors;
+  const int *weaponId = w;
+  int oddLocus = 1;
+  for (i = 0; i < 3; ++i, ++slot, ++weaponId, oddLocus += 2) {
+   CreateLocus__6CLocusiiP13CBaseModelObjii(
+       _10CBaseScene$m_pLocus, i * 2, *weaponId, Shown(&(*slot)->weapon[0]), 0, 1);
+   CreateLocus__6CLocusiiP13CBaseModelObjii(
+       _10CBaseScene$m_pLocus, oddLocus, *weaponId, Shown(&(*slot)->weapon[1]), 0, 1);
+  }
  }
  _nScaleNum=0;
  Trace__FPCce("(Scene10::Init) ... OK\n");

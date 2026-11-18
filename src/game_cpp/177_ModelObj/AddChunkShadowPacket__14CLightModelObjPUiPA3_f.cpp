@@ -14,6 +14,11 @@ enum {
 };
 }
 
+static inline const SMatrixSet *MatrixSetAtOffset(const SMatrixSet *buffer, unsigned int offset)
+{
+    return reinterpret_cast<const SMatrixSet *>(offset + reinterpret_cast<unsigned int>(buffer));
+}
+
 unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*projection)[4])
 {
     SPrimData *end;
@@ -23,33 +28,48 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
     CEnvelopePrim *env=envPrimTable;
     end=prim+model->GetPrimCount();
     for (;prim!=end;prim++) {
-        repeats++;
-        if (prim->state.key!=key) {key=prim->state.key;repeats=0;}
+        const unsigned int state = prim->state.key;
+        if (state != key) {
+            repeats = 0;
+            key = state;
+        } else {
+            ++repeats;
+        }
         switch (prim->state.fields.flags) {
         case 2:
             if (repeats<2) {
                 p[0]=0x10000000;p[1]=0;p+=2;
                 *p++=0x60018111;
                 unsigned short node=prim->state.fields.node;
+                unsigned int matrixOffset = node * sizeof(SMatrixSet);
                 *p++=1;
-                const CMatrix *local=&GetMatrix(node)->local;
+                const SMatrixSet *set = MatrixSetAtOffset(matrices[current], matrixOffset);
+                const CMatrix *local = &set->local;
                 p[0]=JointMatricesRef;p[1]=(unsigned int)local;p+=2;
                 *p++=0;*p++=UnpackJointMatrices;
                 p[0]=MatrixCnt;p[1]=0;p+=2;
                 *p++=0;*p++=UnpackProjectedRoot;
-                CMatrix *out=(CMatrix *)p;p=(unsigned int *)(out+1);
-                sceVu0MulMatrix(out->m,projection,currentWorld[current].m);
+                float (*output)[4] = reinterpret_cast<float (*)[4]>(p);
+                const unsigned int bankOffset = current * sizeof(currentWorld[0]);
+                const unsigned int bankOrigin = bankOffset + reinterpret_cast<unsigned int>(this);
+                const unsigned int worldAddress = bankOrigin + sizeof(CBaseObj);
+                const CMatrix *world = reinterpret_cast<const CMatrix *>(worldAddress);
+                sceVu0MulMatrix(output,projection,world->m);
+                p += sizeof(CMatrix) / sizeof(*p);
             }
             break;
         case 8:
             if (repeats<2) {
                 unsigned short node=prim->state.fields.node;
+                unsigned int matrixOffset = node * sizeof(SMatrixSet);
                 p[0]=0x10000000;p[1]=0;p+=2;
                 *p++=0x60018111;*p++=0;
                 p[0]=MatrixCnt;p[1]=0;p+=2;
                 *p++=0;*p++=UnpackWorldMatrix;
-                CMatrix *out=(CMatrix *)p;p=(unsigned int *)(out+1);
-                sceVu0MulMatrix(out->m,projection,GetMatrix(node)->world.m);
+                float (*output)[4] = reinterpret_cast<float (*)[4]>(p);
+                const SMatrixSet *set = MatrixSetAtOffset(matrices[current], matrixOffset);
+                sceVu0MulMatrix(output,projection,set->world.m);
+                p += sizeof(CMatrix) / sizeof(*p);
             }
             p[0]=prim->qwc|0x40000000;p[1]=(unsigned int)prim->packet;
             p[2]=0;p[3]=0;p+=4;
@@ -63,12 +83,15 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
         default:
             if (repeats<2) {
                 unsigned short node=prim->state.fields.node;
+                unsigned int matrixOffset = node * sizeof(SMatrixSet);
                 p[0]=0x10000000;p[1]=0;p+=2;
                 *p++=0x60018111;*p++=0;
                 p[0]=MatrixCnt;p[1]=0;p+=2;
                 *p++=0;*p++=UnpackWorldMatrix;
-                CMatrix *out=(CMatrix *)p;p=(unsigned int *)(out+1);
-                sceVu0MulMatrix(out->m,projection,GetMatrix(node)->world.m);
+                float (*output)[4] = reinterpret_cast<float (*)[4]>(p);
+                const SMatrixSet *set = MatrixSetAtOffset(matrices[current], matrixOffset);
+                sceVu0MulMatrix(output,projection,set->world.m);
+                p += sizeof(CMatrix) / sizeof(*p);
             }
             break;
         }

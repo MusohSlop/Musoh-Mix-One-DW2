@@ -9,10 +9,17 @@ extern unsigned char field_wall_data[33][33];
 void change_map_info_status(void)
 {
     int i, j;
-    for (i = 0; i < 16; i++) {
+    MapInfo (*const rows)[16] = map_info;
+    unsigned char *const grid = (unsigned char *)&field_wall_data;
+
+    for (i = 0; i < 16;) {
+        int next = i + 1;
+        MapInfo *cells = rows[i];
+        int row = (i << 1) + 1;
+        unsigned char *row_span = grid + row * (sizeof(field_wall_data[0]) - 1);
         for (j = 0; j < 16; j++) {
-            MapInfo *m = &map_info[i][j];
-            unsigned char *w = &field_wall_data[(i << 1) + 1][(j << 1) + 1];
+            MapInfo *m = &cells[j];
+            unsigned char *w = (row_span + (row + 1)) + (j << 1);
             if (!(*w & 4)) {
                 if (!m->groups[0]) {
                     if (!m->groups[1]) m->status = 3;
@@ -23,5 +30,6 @@ void change_map_info_status(void)
                 }
             }
         }
+        i = next;
     }
 }

@@ -2,7 +2,13 @@
 typedef struct { char prefix[0x1d60]; int character[28]; int progress[25]; } UnlockStatus;
 static inline int character_unlocked(const UnlockStatus *status, int chara)
 {
- return status->progress[23] ? 1 : status->character[chara] != 0;
+    int unlocked = 0;
+
+    if (status->progress[23])
+        unlocked = 1;
+    else if (status->character[chara])
+        unlocked = 1;
+    return unlocked;
 }
 #define GS(off) (((const UnlockStatus *)&gstatus)->progress[((off)-0x1dd0)/4])
 #define CAN(st, off) if(stage==(st)&&(GS(off)||GS(0x1e30)))ok=1;

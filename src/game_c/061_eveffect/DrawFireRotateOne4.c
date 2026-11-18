@@ -25,7 +25,6 @@ void DrawFireRotateOne4(SplashSheet *sheet, int buf)
     EffectVector center;
     FireProjection projected;
     void *pk;
-    EffectVector *fpos;
     EffectVector *position = &sheet->position;
     SplashSheet *falls;
     SheetPacket *packet;
@@ -38,8 +37,7 @@ void DrawFireRotateOne4(SplashSheet *sheet, int buf)
     falls = (SplashSheet *)g_pFalls;
     if (falls == 0)
         return;
-    fpos = &falls->direction;
-    ee_copy16(&center, fpos);
+    ee_copy16(&center, &falls->direction);
     pk = gVif1Packet + buf * 32;
     sceVif1PkRef(pk, SheetAlphaADD1, 6, 0, 0, 0);
     sceVif1PkRef(pk, TestReg, 3, 0, 0, 0);
@@ -55,9 +53,9 @@ void DrawFireRotateOne4(SplashSheet *sheet, int buf)
     ee_vu0_rot_matrix_y(work, work, 0.39269909f);
     packet = SHEET_PACKET(sheet, buf);
     vertices = &packet->v;
-    for (j = 3; j >= 0; j--) {
+    for (j = 3; j >= 0;) {
         sceVu0MulMatrix(view, world, work);
-        sceVu0TransMatrix(screen, work, fpos);
+        sceVu0TransMatrix(screen, work, &falls->direction);
         sceVu0MulMatrix(screen, world, screen);
         sceVu0MulMatrix(screen, screen, (float (*)[4])sheet->f170);
         for (i = 0; i < 4; i++)
@@ -76,6 +74,7 @@ void DrawFireRotateOne4(SplashSheet *sheet, int buf)
             }
             sceVif1PkAddDataN(pk, (unsigned int *)packet, sizeof(*packet) / sizeof(unsigned int));
         }
+        --j;
         ee_vu0_rot_matrix_y(work, work, 0.78539819f);
     }
     sceVif1PkTerminate(pk);

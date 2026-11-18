@@ -155,7 +155,6 @@ s32 Bri_main(void) {
     s32 text_length;
     s32 i;
     s32 general_count;
-    s32 font_count;
     s32 packet_offset;
     s32 text_x;
     s32 repeat_wait;
@@ -197,6 +196,7 @@ s32 Bri_main(void) {
     BriefingBuf *temp_a5;
     void *temp_a6;
     void *temp_s0;
+    BriefingBuf *copy_buffer;
     BriefingBuf *temp_v1_6;
     BriefingBuf *temp_v1_7;
     void *font;
@@ -247,7 +247,6 @@ s32 Bri_main(void) {
                     case 0:                         /* switch 1 */
                         set_menu_VS(0);
                         set_menu_VS(1);
-                        menu_changed = 0;
                         break;
                     case 1:                         /* switch 1 */
                         brbuf->text_id = -1;
@@ -258,7 +257,6 @@ s32 Bri_main(void) {
                         brbuf->text_wait = 0;
                         brbuf->text_progress = 0;
                         msVoiceOn(1, 0, 0, 0x7F, 0x40);
-                        menu_changed = 0;
                         break;
                     case 2:                         /* switch 1 */
                         brbuf->camera_state = 0U;
@@ -268,37 +266,32 @@ s32 Bri_main(void) {
                         brbuf->item_state = 0;
                         set_objalpha(2);
                         set_seigenjikan(1);
-                        menu_changed = 0;
                         break;
                     case 3:                         /* switch 1 */
                         set_j_moji();
                         set_j_gun(0);
                         set_j_syo(0);
                         var_a0 = 0;
-block_16:
-                        menu_changed = 0;
-                        brbuf->strength = set_j_bu(var_a0);
-                        brbuf->camera_state = 0U;
-                        break;
+                        goto block_16;
                     case 4:                         /* switch 1 */
                         set_j_moji();
                         set_j_gun(1);
                         set_j_syo(1);
                         var_a0 = 1;
-                        goto block_16;
+block_16:
+                        brbuf->strength = set_j_bu(var_a0);
+                        brbuf->camera_state = 0U;
+                        break;
                     case 5:                         /* switch 1 */
-                        menu_changed = 0;
                         set_butaijyoho();
                         brbuf->camera_state = 0U;
                         break;
                     case 6:                         /* switch 1 */
                         brbuf->general_state = 0;
-                        goto block_19;
+                        break;
                     }
-                } else {
-block_19:
-                    menu_changed = 0;
                 }
+                menu_changed = 0;
             } else if (brbuf->menu_fade != 0) {
                 set_menu_moji();
             }
@@ -327,15 +320,15 @@ block_19:
                         briefing_se(1, 0x70);
                     } else if (pad_tr & 8) {
                         temp_v0_2 = brbuf->menu_count - 1;
-                        if (brbuf->menu[0] != temp_v0_2) {
+                        if (brbuf->menu[0] == temp_v0_2) {
+                            result = 1;
+                            repeat_wait = 0xA;
+                            brbuf->menu_fade = 0xA;
+                            briefing_se(3, 0x70);
+                        } else {
                             brbuf->menu[0] = temp_v0_2;
                             repeat_wait = 0xA;
                             briefing_se(1, 0x70);
-                        } else {
-                            repeat_wait = 0xA;
-                            result = 1;
-                            brbuf->menu_fade = 0xA;
-                            briefing_se(3, 0x70);
                         }
                     } else if ((pad_tr & 0x4000) && (brbuf->mode6618 == 1)) {
                         repeat_wait = 0xA;
@@ -437,13 +430,14 @@ block_83:
                 temp_a0_3 = temp_v1_6->camera_state;
                 switch (temp_a0_3) {                /* switch 3 */
                 case 0:                             /* switch 3 */
-                    EE_COPY16(brbuf->saved_camera, brbuf->camera);
-                    var_a1 = (char *)brbuf + 0x6320;
-                    var_v1 = (char *)brbuf + 0x6300;
+                    copy_buffer = brbuf;
+                    EE_COPY16(copy_buffer->saved_camera, copy_buffer->camera);
+                    var_a1 = (char *)copy_buffer + 0x6320;
+                    var_v1 = (char *)copy_buffer + 0x6300;
 block_111:
                     EE_COPY16(var_a1, var_v1);
 block_112:
-                    brbuf->camera_state = (s32) (brbuf->camera_state + 1);
+                    copy_buffer->camera_state = (s32) (copy_buffer->camera_state + 1);
                     break;
                 case 1:                             /* switch 3 */ {
                     BriefingBuf *buffer = brbuf;
@@ -474,6 +468,7 @@ block_112:
                     temp_v0_3 = brbuf->camera_time + 1;
                     brbuf->camera_time = temp_v0_3;
                     if (temp_v0_3 >= 0xB) {
+                        copy_buffer = brbuf;
                         goto block_112;
                     }
                     break;
@@ -497,14 +492,16 @@ block_112:
                     }
                     break;
                 case 5:                             /* switch 3 */
-                    EE_COPY16(brbuf->to_camera, brbuf->saved_camera);
-                    var_a1 = (char *)brbuf + 0x6360;
+                    copy_buffer = brbuf;
+                    EE_COPY16(copy_buffer->to_camera, copy_buffer->saved_camera);
+                    var_a1 = (char *)copy_buffer + 0x6360;
 block_110:
-                    var_v1 = (char *)brbuf + 0x6320;
+                    var_v1 = (char *)copy_buffer + 0x6320;
                     goto block_111;
                 case 8:                             /* switch 3 */
-                    EE_COPY16(brbuf->camera, brbuf->saved_camera);
-                    var_a1 = (char *)brbuf + 0x6300;
+                    copy_buffer = brbuf;
+                    EE_COPY16(copy_buffer->camera, copy_buffer->saved_camera);
+                    var_a1 = (char *)copy_buffer + 0x6300;
                     goto block_110;
                 }
                 var_v0_4 = brbuf->camera_state < 9;
@@ -515,6 +512,9 @@ block_178:
                 break;
             case 3:                                 /* switch 2 */
                 side = 0;
+                goto block_117;
+            case 4:                                 /* switch 2 */
+                side = 1;
 block_117:
                 temp_v1_7 = brbuf;
                 temp_a0_4 = temp_v1_7->camera_state;
@@ -600,9 +600,6 @@ block_163:
                 }
                 var_v0_4 = brbuf->camera_state < 9;
                 goto block_178;
-            case 4:                                 /* switch 2 */
-                side = 1;
-                goto block_117;
             case 5:                                 /* switch 2 */
                 side = -1;
                 if (check_on_game(0, brbuf->player) >= 5) {
@@ -697,7 +694,6 @@ loop_191:
                 BRI_FIELD(temp_a4, s64 *, 0x28) = temp_a0_5;
                 temp_a4_2 = temp_a6 + 0x980;
                 temp_a0_6 = BRI_FIELD(temp_a4_2, s64 *, -0x48);
-                font_count = 0x31;
                 temp_a3 = BRI_FIELD(temp_a4_2, s64 *, -0x28);
                 BRI_FIELD(temp_a4_2, s64 *, 0x38) = temp_a0_6;
                 BRI_FIELD(temp_a4_2, s64 *, 0x28) = temp_a0_6;
@@ -714,13 +710,17 @@ loop_191:
                 BRI_FIELD(temp_a4_4, s64 *, 0x18) = (s64) BRI_FIELD(temp_a4_4, s64 *, -0x38);
                 BRI_FIELD(temp_a4_4, s64 *, 0x28) = (s64) BRI_FIELD(temp_a4_4, s64 *, -0x28);
                 BRI_FIELD(temp_a4_4, s64 *, 8) = temp_a0_7;
-                do {
-                    if (BRI_FIELD(font, s32 *, 0xC8) > 0) {
-                        KPutsPlAlphaSet(BRI_FIELD(font, s32 *, 0), 1, font_alpha);
+                {
+                    typedef struct BriFontRows {
+                        int handles[50];
+                        int used[50];
+                    } BriFontRows;
+                    const BriFontRows *fonts = font;
+                    for (i = 0; i < 50; i++) {
+                        if (fonts->used[i] > 0)
+                            KPutsPlAlphaSet(fonts->handles[i], 1, font_alpha);
                     }
-                    font_count -= 1;
-                    font += 4;
-                } while (font_count >= 0);
+                }
                 temp_a1_4 = ((u64)font_alpha << 0x18) | ((((1ULL << 0x10) | 0x80) << 0x10) | 0x8080);
                 i = 9;
                 var_v0_6 = (*(s32 *)0x70003FFC * 0x5A0) + ((char *)brbuf + 0x20);

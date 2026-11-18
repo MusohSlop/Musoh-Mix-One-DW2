@@ -28,7 +28,7 @@ static __inline__ void Attach251(Human251*owner,ModelData251*model,MotionData251
 }
 static __inline__ void Attach389(Human251*owner,ModelData251*model,MotionData251*motion,int bone){
  if(model){Actor251*w=&owner->weapon[1];w->model=model;SetMotion__13CBaseModelObjP11CMotionData(w,motion);w->SetActive(true);w->Visible(true);w->Attach(owner,bone);}
- else{Actor251*w=&owner->weapon[1];w->Show(false);}
+ else{Actor251*w=&owner->weapon[1];w->SetActive(false);w->Visible(false);}
 }
 
 struct CVector{typedef float Row[4];Row v;CVector(float x,float y,float z,float w=1){v[0]=x;v[1]=y;v[2]=z;v[3]=w;}operator Row&(){return v;}};

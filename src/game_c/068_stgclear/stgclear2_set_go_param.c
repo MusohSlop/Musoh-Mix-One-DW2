@@ -56,12 +56,9 @@ int stgclear2_set_go_param(int changed)
         changed = 1;
 
     value = mem_lev_to[cl2buf->level].name_id;
-    {
-        int ranking = mem_lev_to[2].name_id < value;
-        ranking += mem_lev_to[1].name_id < value;
-        ranking += mem_lev_to[3].name_id < value;
-        cl2buf->ranking = ranking;
-    }
+    cl2buf->ranking = (mem_lev_to[1].name_id < value)
+                    + (mem_lev_to[2].name_id < value)
+                    + (mem_lev_to[3].name_id < value);
     {
         int base_hp = cl2buf->level * 10 + 150;
         if (update_value(&cl2buf->skill, maindata.member.skill))

@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 651,
+ "score": 211,
+ "native_screen_read_order": "Read screen X, the vertical divisor, and screen Y in that order for each rectangle vertex, then write through the native packet base. Both original paths use this order. Under 991111 the score drops to 219. The per-unit 991111a assembler restores two original loop instruction slots and lowers it to 211, with 2288 of 2296 code bytes, 167 of 574 words at original offsets (nine gains, one loss), and all 63 resolved relocations.",
  "note": "Exact sibling packet getter/int primitive and vertex-order alpha writes; known screen declarations and typed line/info helpers improve rectangle setup. Nonmatching after eight attempts. Fresh C native coordinate phase: baseline657, direct field stores705, quotient-first direct fields720, reused caller x/y snapshots651, typed coordinate getters651. Retained simple shared snapshots; final whole checker valid MISMATCH. Remaining volatile-load scheduling and rectangle helper/base allocation; no shared/exact changes. Native two-animation message, GS sprite vertex, portrait image and 128-byte line packet records preserve the baseline. Pulse and rectangle setup now share the same verified frame-relative line accessor."
 }

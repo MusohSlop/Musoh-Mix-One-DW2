@@ -16,7 +16,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 212,
+ "score": 382,
+ "shared_hit_return": "Use the same hit result and return path for containment and edge intersection. The candidate shrinks from 3688 to 3656 of 3648 bytes, with 820 of 912 words now matching at their original offsets. All three relocations resolve.",
+ "fallback_rectangle_origin": "Calculate the fallback rectangle directly from the center coordinates. The candidate recovers 205 original-offset words with no losses, for 791 of 912, and moves eight bytes closer to the original extent at 3688 of 3648 bytes. All three relocations resolve. The alignment score increases because the diff aligns the shifted earlier candidate differently.",
  "note": "wave6/big5: first draft from m2c. | nov17/E (8 attempts): shared exit/hit assignment, single third-projection containment condition, reversed cx/cz load order and reversed relational spelling of min/max all worsen 212 (222-860). Baseline retained.",
  "blocker": "third (x/z) projection: cx/cz FP reg swap, 2*radius on fail path, rect store order; w6/big5g: copy loops fixed (both loads first); x-part of projections 1/2 swaps the rect.x/p[0] copy registers (f6/f7); inline min/max helpers or an inside() helper are far worse",
  "rtl_phase_resume": {

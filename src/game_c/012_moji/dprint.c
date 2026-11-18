@@ -72,10 +72,15 @@ void dprint(const char *format, ...)
             int code = upper(c);
 
             if ((_ctype_ + 1)[code] & 4) {
-                if (precision != -1)
-                    precision = precision * 10 + c - '0';
-                else
-                    width = width * 10 + c - '0';
+                if (precision != -1) {
+                    int digit = 10 * precision - '0';
+                    digit += c;
+                    precision = digit;
+                } else {
+                    int digit = 10 * width - '0';
+                    digit += c;
+                    width = digit;
+                }
                 continue;
             }
             if (code == '.') {
@@ -100,10 +105,11 @@ void dprint(const char *format, ...)
                     base = 16;
                     flags |= 0x1000;
                 }
-                magnitude = value;
                 if (value < 0) {
-                    magnitude *= -1ULL;
+                    magnitude = (unsigned long long)value * -1ULL;
                     flags |= 0x100;
+                } else {
+                    magnitude = (unsigned long long)value;
                 }
                 length = make_buff_from_num(buffer + 126, 1, magnitude, base);
             } else if (code == 'F') {
@@ -126,16 +132,14 @@ void dprint(const char *format, ...)
             if (length) {
                 write_pre_space(width, length, channel, flags);
                 if (flags & 0x400) {
-                    int decimals = 6;
+                    int decimals = precision;
 
-                    if (precision > -1)
-                        decimals = precision;
+                    if (decimals <= -1)
+                        decimals = 6;
                     write_buff_double(buffer, length, channel, flags, decimals);
                 } else {
                     int n = length;
-                    char *p = &buffer[127];
-
-                    p -= length;
+                    char *p = &buffer[127 - length];
                     while (n > 0) {
                         n--;
                         write_char(*p, channel);

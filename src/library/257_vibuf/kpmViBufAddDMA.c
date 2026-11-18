@@ -8,7 +8,7 @@ int kpmViBufAddDMA(ViBuf *f)
 	int n;
 	int id;
 	int consume;
-	int last;
+	int last, first;
 	int pending_end;
 	int isNewData = 0;
 	u_int d4chcr;
@@ -23,8 +23,7 @@ int kpmViBufAddDMA(ViBuf *f)
 	f->dmaStart = (f->dmaStart + consume) % f->n;
 	f->dmaN -= consume;
 	pending_end = f->dmaStart + f->dmaN;
-	last = pending_end;
-	last %= f->n;
+	first = pending_end % f->n;
 	n = f->readBytes / VIBUF_ELM_SIZE;
 	f->readBytes -= n * VIBUF_ELM_SIZE;
 	if (n > 0) {
@@ -35,6 +34,7 @@ int kpmViBufAddDMA(ViBuf *f)
 		scTag2(f->tag + prev, f->data + prev * (VIBUF_ELM_SIZE / 16), 3, VIBUF_ELM_SIZE / 16);
 		isNewData = 1;
 	}
+	last = first;
 	for (i = 0; i < n; i++) {
 		int tagid = i == n - 1 ? 0 : 3;
 		scTag2(f->tag + last, f->data + last * (VIBUF_ELM_SIZE / 16), tagid, VIBUF_ELM_SIZE / 16);

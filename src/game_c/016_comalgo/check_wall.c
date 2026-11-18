@@ -5,7 +5,7 @@ int check_wall(struct Point *from, struct Point *to, unsigned char mask)
 {
     unsigned char w[2];
     unsigned char c, ty;
-    int x;
+    int x, z;
     int result = 0;
     if (to->x != from->x || to->z != from->z) {
         if (to->x >= 16 || to->z >= 16) {
@@ -20,10 +20,10 @@ int check_wall(struct Point *from, struct Point *to, unsigned char mask)
                 w[0] = x + 1;
                 if (from->x < to->x) w[0] = x + 2;
                 else if (to->x < from->x) w[0] = x;
-                x = from->z * 2;
-                w[1] = x + 1;
-                if (from->z < ty) w[1] = x + 2;
-                else if (ty < from->z) w[1] = x;
+                z = from->z * 2;
+                w[1] = z + 1;
+                if (from->z < ty) w[1] = z + 2;
+                else if (ty < from->z) w[1] = z;
                 c = field_wall_data[w[0]][w[1]];
                 if ((c & mask) && !(c & 8)) result = 1;
             }

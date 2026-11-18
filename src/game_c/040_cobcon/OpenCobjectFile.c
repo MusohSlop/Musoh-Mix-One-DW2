@@ -31,12 +31,12 @@ void OpenCobjectFile(int stage)
     record = (CobjRecord *)(data + 1);
     i = 0;
     if (count > 0) do {
-        number = record->number;
         polygons = record->count;
         id = record->id;
         flags = record->flags;
         type = record->type;
         kind = record->kind;
+        number = record->number;
         subtype = record->subtype;
         pos = record->position;
         c = NewCobject();

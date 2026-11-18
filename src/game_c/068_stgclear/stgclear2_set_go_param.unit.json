@@ -15,7 +15,7 @@
   "0x2bb848"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 66,
- "note": "The exact experience updater identifies six contiguous member grade words at maindata+0x3e10. The exact stage-clear initialization and gauge rendering establish consecutive previous and current combat-stat triplets. The exact member-label updater reads the first byte of each 3-byte row as a character-name index. Byte-neutral at score 66. Whole 388/388 B MISMATCH, 16 grounded relocations, no owned data. Ranking and base HP scheduling remain."
+ "state": "exact",
+ "score": 0,
+ "note": "The stage-clear ranking counts how many of the three member grade thresholds are below the selected value. Summing the comparisons in table order reproduces the original ranking, HP calculation and changed-flag update. All 388 code bytes and 16 relocations match."
 }

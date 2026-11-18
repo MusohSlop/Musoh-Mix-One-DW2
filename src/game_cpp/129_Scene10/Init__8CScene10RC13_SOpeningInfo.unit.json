@@ -9,7 +9,8 @@
   "--language",
   "c++",
   "--flag=-fno-exceptions",
-  "--flag=-fno-gcse"
+  "--flag=-fno-gcse",
+  "--flag=-fno-strength-reduce"
  ],
  "check": [
   "--relocate"
@@ -20,7 +21,12 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 486,
- "blocker": "outer leader loop: original keeps i unreduced (i*4 index givs, actors base spilled) while ours strength-reduces; spill/register allocation and relocated jump table",
+ "score": 339,
+ "pot_positions": "Use the exact Scene02 placement loop with a separate record, position address and positive remaining count. The code now matches 870 of 1108 words at their original offsets, and all owned data still matches.",
+ "leader_slot": "Retain the current actor slot across the cloth and draw calls and advance the loop index separately. All 28 dispatch entries match and original-offset matches rise from 4 to 850 of 1108 words.",
+ "locus_cursors": "Traverse the typed actor slots and weapon IDs with separate pointers. Advance the odd locus ID independently of the even ID. The pinned check restores the 4432-byte extent and gains 35 words at their original offsets without losing any. MISMATCH at 905 of 1108 words with all 200 text relocations, 28 dispatch-table relocations, and 144 owned bytes checked.",
+ "angle_input_snapshot": "Read pi after the existing random call and before the signed remainder. The order matches all 24 original words in [0xf00, 0xf60), restores 11 more words without losses, and keeps 4432 bytes, 200 text relocations, and the 144-byte owned dispatch/data range.",
+ "leader_index_lifetime": "Compute the next actor index after binding the current slot. The same iteration and update order changes allocation in the matrix and locus blocks, restoring nine relocated words without losses. MISMATCH at 925 of 1108 words and 4432 of 4432 bytes. All 200 text relocations and 144 owned bytes, including 28 dispatch relocations, still check.",
+ "blocker": "Attachment temporaries, matrix scheduling, and some locus-loop instructions remain different within the original 4432-byte extent.",
  "note": "wave6/big5: C++ rewrite after 110_Scene02 layout; 990721+as991111a (short-loop signature A) with -fno-gcse (per-block lui of m_motionArray); 4355 -> 591.; wave091-C: native CScene10::Init and native division with divnop, score unchanged 497. Postincrement loop spelling and typed fixed-array accessor unchanged. Three attempts; parked without speculative index/alias changes. A native matrix/position phase: CMatrix default constructor and typed PotPosition pointer iteration improve497->486; outer leader induction/spills remain. Eight checks including reused baseline and final whole check; native virtual base neutral, raw iterator501, vector constructor507, native matrix methods497, matrix constructor491. Jump table remains nonmatching."
 }

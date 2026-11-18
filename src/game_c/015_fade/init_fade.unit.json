@@ -16,7 +16,8 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 121,
+ "score": 184,
+ "secondary_packet_cursor": "Advance a typed destination pointer across the two copied packets and use it to set each TEST register. The function reaches the original 524-byte extent and gains 18 original-offset matches, for 48 of 131 words. The checker resolves all nine relocations. The alignment score increases from 121 to 184.",
   "note": "resume091-root: correct int SetAlphaEnv(u64*,int,unsigned char,unsigned char,int) and u64 alpha storage; all five exact015 header consumers rechecked MATCH. init_fade remains130 (532/524B). Native tile helper130 and explicit tile cursor183 rejected; no source changed. Loop chooses alpha pointer as controlling GIV and folds tile stores to packet base; original retains tile cursor. The original 176-byte packet carries a 10-quadword VIF DIRECT payload and five GIF A+D writes. SetAlphaEnv writes four of those commands, and register 0x48 supplies TEST_2. Program DIRECT before the GIF register fields and preserve the distinct depth and alpha tests for each bank. Direct MISMATCH 532/524 bytes, 9 relocations, no owned data or literal mismatch.",
   "blocker": "The compiler uses the alpha cursor as the controlling induction variable. The original keeps the tile cursor and emits the secondary TEST store directly from the packet base.",
   "attempts_2026_11_17": [

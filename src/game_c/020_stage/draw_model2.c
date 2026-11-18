@@ -9,13 +9,19 @@ typedef struct DrawModelEnvironment {
 
 void draw_model2(StageVif1Packet *packet, StageFreeObjects *objects, int index, StageMatrix world, float alpha)
 {
-    StageRefList **slot = &objects->list[index];
-    StageRefList *list = *slot;
-    DrawModelEnvironment *env = sceVif1PkReserve(packet, sizeof(DrawModelEnvironment) / sizeof(unsigned int));
+    unsigned int offset = (unsigned int)index * sizeof(objects->list[0]);
+    void *selection = (unsigned char *)objects + offset;
+    StageRefList *list;
+    DrawModelEnvironment *env;
     StageRefEntry *entry;
     int i, j, n, count;
     StageQword *ref;
     unsigned int qwc;
+
+    /* The pointer table follows the count word. */
+    selection = *(StageRefList **)((unsigned char *)selection + sizeof(objects->count));
+    list = selection;
+    env = sceVif1PkReserve(packet, sizeof(DrawModelEnvironment) / sizeof(unsigned int));
 
     init_env_packet(env, world, 0, 1);
     n = list->count;
