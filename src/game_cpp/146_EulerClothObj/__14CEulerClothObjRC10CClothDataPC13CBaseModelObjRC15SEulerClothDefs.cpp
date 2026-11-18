@@ -25,9 +25,8 @@ struct SDegree {
     SDegree(CVector v, int f) : direction(v), freedom(f) {}
 };
 
-static inline SDegree FullFreedom()
+static inline SDegree FullFreedom(const CVector &direction)
 {
-    CVector direction(0.0f, 0.0f, 0.0f);
     return SDegree(direction, 3);
 }
 
@@ -52,7 +51,7 @@ public:
     SDegree *data, *last;
     int count;
     SDegree &operator[](unsigned int i) { return data[i]; }
-    CDiagonalHalfProjectionMatrix3N(int n, const SDegree &init = FullFreedom())
+    CDiagonalHalfProjectionMatrix3N(int n, const SDegree &init = FullFreedom(CVector(0.0f, 0.0f, 0.0f)))
     {
         count = n;
         if (n > 0) {

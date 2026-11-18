@@ -19,9 +19,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 6,
+ "score": 2,
  "note": "wave6/big2c: written from the asm; wave6/big2e: profile 990721-divnop/991111a (as Tick) 423->229; bending test as if (flag2 && bending) .. else if (bending) 229->136; wave6/big2f tried (no gain): original frame is force temp sp+0, SDegree init sp+16, CVector(0,0,0) sp+48, SDegree by-value v sp+64 (count loads precede both temps); SDegree init(CVector(0,0,0),3) local gives that layout but elides the v copy (167); SDegree default-arg reference (181), by-value matrix param (136), SDegree defaults (167/181), CVector3N with a local init (count first, but &init rematerialized, 166); CVector3N(int n) { const CVector &init = CVector(); ... } reproduces the force part (count first, &temp spilled at 112) but scores 152 overall (force address now before Unit, degree temps still in the wrong slots)",
- "blocker": "The 1448-byte candidate still schedules the two FullFreedom temporary addresses in the opposite order and loads the frame count before the collision setting.",
+ "blocker": "The 1448-byte candidate loads the frame count before the collision setting. Both loads otherwise match.",
+ "degree_default": "Pass the default direction to FullFreedom by const reference while retaining SDegree's by-value copy. The two temporary addresses now match the reference. The relocated checker reports MISMATCH with all 32 relocations resolved.",
  "attempts_2026_11_17": [
   "baseline 136",
   "explicit gravity/wind locals 194",
