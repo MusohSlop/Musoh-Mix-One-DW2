@@ -8,7 +8,8 @@
     "2.9-ee-991111a",
     "--language",
     "c++",
-    "--flag=-fno-exceptions"
+    "--flag=-fno-exceptions",
+    "--flag=-fno-rerun-cse-after-loop"
   ],
   "check": [
     "--relocate"
@@ -19,7 +20,8 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 64,
+  "score": 60,
+  "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 64 to 60. The checker compared 648 candidate bytes against the 648-byte reference and resolved 5 relocations.",
   "blocker": "Pinned 991111-01 native array handling preserves the original 16-byte cookie. Remaining differences are in the array setup and primitive loop register and branch scheduling, UNPACK opcode setup, and the padding loop.",
   "note": "wave091 A: recovered native C++ class, array construction/destruction and inline envelope packet creation; 399 ->105,644/648bytes. Whole checker valid MISMATCH. Shared177 model/primitive layouts preserve offsets; sole exact dependent SetBaseFrame remains whole MATCH. No cookie emulation or padding.",
   "continue_e_phase": "3 checks including baseline. Source-local native envelope allocation helper keeps guarded countdown padding and next-buffer iterator before packet fill; 105->79,632/648 bytes. Countdown while alone115 rejected. Native991111-01 array allocation/deletion retains16-byte cookie; frozen shared header unchanged. Remaining array reload/control flow, qwc/bit association and short-loop schedule. Whole checker MISMATCH; no owned data.",

@@ -6,7 +6,8 @@
     "2.9-ee-990721-divnop",
     "--assembler-version",
     "2.9-ee-991111a",
-    "--flag=-fno-expensive-optimizations"
+    "--flag=-fno-expensive-optimizations",
+    "--flag=-fno-rerun-loop-opt"
   ],
   "check": [
     "--relocate"
@@ -17,7 +18,8 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 466,
+  "score": 455,
+  "loop_pass_check": "Skip the second loop optimization pass for this unit. Mismatch score 466 to 455. The checker compared 3340 candidate bytes against the 3340-byte reference and resolved 40 relocations.",
   "blocker": "Checked nonmatching partial; see note for fresh bounded phase and remaining allocation/scheduling.",
   "note": "Native MAX(MIN(distance,12),4) reproduces original repeated 12 comparison and both clamp control-flow regions; macro-local distance recovers additional FP allocation. Three fresh checks inclbaseline506, nestedminmax472, scoped-stepdistance466 retained;3344B versus3340B. Owned48B lit4 MATCH. Other FP constants, matrix pointer scheduling and earlier branches remain. Root: verified exact set_motion(float,int,Frame*) ABI replaces old float-last declaration/call. Baseline and corrected build score unchanged; final whole check valid MISMATCH, owned data retained. No source scheduling variants or header changes."
 }

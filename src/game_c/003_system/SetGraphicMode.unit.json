@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111a",
+  "--flag=-fno-rerun-cse-after-loop"
  ],
  "check": [
   "--relocate"
@@ -16,7 +17,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 209,
+ "score": 192,
+ "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 209 to 192. The checker compared 636 candidate bytes against the 652-byte reference and resolved 21 relocations.",
  "blocker": "The 96 B original frame, second gpDBuffPtr load, GS mask/store order and final display-loop allocation remain. The candidate is 636/652 B and first differs at 0x0.",
  "note": "Wave091-D reached 234 with partial GS register views and cached display offsets. Wave112 restores the SDK double-buffer fields and the original 64-bit ZBUF read, shift and two masks. The signed-short SDK arguments are code-neutral. Explicit pointer reread and scratch volatile-pointer probes regressed. Fresh whole check remains MISMATCH with 21 grounded relocations and no owned data. Shared headers and profile unchanged."
 }

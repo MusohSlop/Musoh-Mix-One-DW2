@@ -6,7 +6,8 @@
   "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111a",
-  "--flag=-fno-gcse"
+  "--flag=-fno-gcse",
+  "--flag=-fno-rerun-cse-after-loop"
  ],
  "check": [
   "--relocate"
@@ -17,7 +18,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 264,
+ "score": 248,
+ "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 264 to 248. The checker compared 588 candidate bytes against the 604-byte reference and resolved 16 relocations.",
  "blocker": "Whole MISMATCH588/604 B. Palette-row loop induction, LoadImageEnv rematerialization, saved registers and call scheduling remain.",
  "note": "Wave091-D eight trials: baseline493;64-bit return/constant plus removal of spurious pMalloc/free arguments483; pointer-typed gulClutData, preloaded size, direct outer index and native width division with no-gcse/no-strength-reduce/no-strict-aliasing367;991111-01 profile367; add mno-split-addresses359;64-bit mode and split size subtraction346; no-gcse alone332 retained; no-gcse/no-strength-reduce402. No extra argument inferred from live unused registers.",
  "native_clut_records": "Verified original 12-byte TIM block and 32-byte palette records, established SDK and memory helper signatures, and native signed tile quotient recover part of the original setup. Score332 to297, eight builds including baseline and final.",

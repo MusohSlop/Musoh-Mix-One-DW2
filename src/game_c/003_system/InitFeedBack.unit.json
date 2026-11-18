@@ -5,7 +5,8 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111"
+  "2.9-ee-991111",
+  "--flag=-fno-rerun-cse-after-loop"
  ],
  "check": [
   "--relocate"
@@ -16,7 +17,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 87,
+ "score": 75,
+ "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 87 to 75. The checker compared 284 candidate bytes against the 276-byte reference and resolved 4 relocations.",
  "blocker": "Register-mask setup and the remaining bank-loop register allocation still differ.",
  "feedback_bank_traversal": "Count down the two framebuffer banks while advancing the display row and page offset independently. Unsigned addition preserves the low nine framebuffer page bits across the full int input range. Relocated MISMATCH with all four relocations resolved.",
  "notes": "2026-11-17: eight trials. Baseline278; unsigned outer/u64 base plus pointer-final loop218; explicit row/countdown loops173 (scratch, large reg/layout differences remain); 991111-01 264; no-expensive278; flattened frame-index arithmetic303; explicit strength-reduce278; 64-bit input with explicit narrowing280. Baseline retained; no grounded signature change accepted.",
