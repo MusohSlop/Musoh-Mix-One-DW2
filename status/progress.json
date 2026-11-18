@@ -127,14 +127,14 @@
     }
   },
   "warnings": [],
-  "seconds": 897.5,
+  "seconds": 370.1,
   "verification_mode": "incremental",
   "last_full_verification": {
-    "checkpoint": 138,
-    "commit": "3f085fa2328268d46f968cdcc45209e5774d3264",
-    "generated_utc": "2026-11-17T21:34:41+00:00",
+    "checkpoint": 148,
+    "commit": "92f975b8fc42475922f633770cd8c981110641d2",
+    "generated_utc": "2026-11-18T04:17:09+00:00",
     "units": 2658,
-    "seconds": 897.5
+    "seconds": 370.1
   },
   "seconds_scope": "last_full_verification",
   "incremental_verification": {
