@@ -140,21 +140,21 @@ void KPutsVifTrans(void){
      if(mode==0&&kc.entry[i].pad==1){
       int level=Mosaic()&15;
       InitRegister(mosaic);
-      if(level){u64 mask=(unsigned int)(0x3ff-mosaic_masks[level]);mosaic->write.data=(mask<<4)|((mask<<24)|15);}
+      if(level){u64 mask=(unsigned int)(0x3ff-mosaic_masks[level]);u64 high=(mask<<24)|15;mosaic->write.data=(mask<<4)|high;}
       else mosaic->write.data=5;
-      mosaic->write.addr=9;mode=1;sceVif1PkRef(packet,(u_long128 *)mosaic,PACKET_QWORDS(RegisterPacket),0,0,0);
+      mosaic->write.addr=9;sceVif1PkRef(packet,(u_long128 *)mosaic,PACKET_QWORDS(RegisterPacket),0,0,0);mode=1;
      }else if(mode==1&&kc.entry[i].pad==0){
-      InitRegister(normal);normal->write.addr=9;normal->write.data=5;
-      mode=0;sceVif1PkRef(packet,(u_long128 *)normal,PACKET_QWORDS(RegisterPacket),0,0,0);
+      InitRegister(normal);normal->write.data=5;normal->write.addr=9;
+      sceVif1PkRef(packet,(u_long128 *)normal,PACKET_QWORDS(RegisterPacket),0,0,0);mode=0;
      }
     }
     for(j=(int)kc.entry[i].start;j<=(int)kc.entry[i].end;j++)sceVif1PkRef(packet,(u_long128 *)KspbufSelect(2,j),PACKET_QWORDS(GlyphPacket),0,0,0);
    }
   }
-  sceVif1PkRef(packet,(u_long128 *)&view->final_env,PACKET_QWORDS(EnvironmentPacket),0,0,0);
+  sceVif1PkRef(packet,(u_long128 *)&((PacketView *)&kc)->final_env,PACKET_QWORDS(EnvironmentPacket),0,0,0);
  }
- for(id=((ExtendedContext *)&kc)->first_cell;id<kc.table_max;id++){
-  unsigned int *used=&((ExtendedContext *)&kc)->occupied[id];
+ for(id=((ExtendedContext *)view)->first_cell;id<((KanjiContext *)view)->table_max;id++){
+  unsigned int *used=&((ExtendedContext *)view)->occupied[id];
   if(*used==2)*used=0;
  }
  kc.field_12e34=(kc.field_12e34+1)&0xffff;
