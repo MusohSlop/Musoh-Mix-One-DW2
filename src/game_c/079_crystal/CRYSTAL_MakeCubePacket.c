@@ -102,7 +102,6 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
     float bright, gloss, x, y;
     int face, v;
     unsigned int source_page;
-    int *vert;
     int work_page;
 
     base[0] = CrystalManage[index].color[0];
@@ -123,23 +122,22 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         if (gloss < 0.0f)
             gloss = 0.0f;
         sceVu0FTOI0Vector(icolor, color);
-        vert = CrystalCubeFace[face];
         trxdir = &pkt->transfer_direction;
+        bbox[0] = 639.0f;
+        trxreg = &pkt->transfer_size;
         spec[3] = gloss * 255.0f;
-        clamp = &pkt->clamp;
-        bitblt = &pkt->bitblt;
+        bbox[3] = 0.0f;
         tex0 = &pkt->tex0;
         texa = &pkt->texa;
+        bitblt = &pkt->bitblt;
         test = &pkt->test;
-        bbox[2] = 0.0f;
-        alpha = &pkt->alpha;
-        bbox[3] = 0.0f;
-        bbox[0] = 639.0f;
         trxpos = &pkt->transfer_position;
-        trxreg = &pkt->transfer_size;
+        clamp = &pkt->clamp;
+        bbox[2] = 0.0f;
         bbox[1] = 215.0f;
+        alpha = &pkt->alpha;
         for (v = 0; v < 4; v++) {
-            sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[*vert]);
+            sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[CrystalCubeFace[face][v]]);
             sceVu0ScaleVector(scr[v], scr[v], (1.0f / scr[v][3]));
             x = scr[v][0] - 2048.0f + 320.0f - normal[0] * 4.0f;
             y = scr[v][1] - 2048.0f + 108.0f - normal[1] * 4.0f;
@@ -157,7 +155,6 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
             st[v][0] = x * (1.0f / 1024.0f);
             st[v][1] = y * (1.0f / 256.0f);
             sceVu0FTOI4Vector(xyz[v], scr[v]);
-            vert++;
         }
         sceVu0FTOI0Vector(ibox, bbox);
         if (ibox[0] <= 0)
