@@ -76,7 +76,8 @@ void calc_block_cnt(void)
                         flags[0] = 1;
                         flags[1] = 1;
                     } else {
-                        if (!(*block & (SIDE_0_BLOCKED | BOTH_SIDES_BLOCKED))) {
+                        unsigned int value = *block;
+                        if (!(value & (SIDE_0_BLOCKED | BOTH_SIDES_BLOCKED))) {
                             flags[0] = 1;
                             ++count0;
                         }
