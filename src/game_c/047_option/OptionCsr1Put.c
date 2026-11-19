@@ -83,29 +83,29 @@ void OptionCsr1Put(int frame, int enabled)
     {
         int scaled_y = oid[3].y0 / gResV_div;
         int fixed_x = (oid[3].x0 + position.x - 28) << 4;
+        sprite->vertex[0].y = (scaled_y + position.y) << 4;
         sprite->vertex[0].z = 0;
         sprite->vertex[0].x = fixed_x;
-        sprite->vertex[0].y = (scaled_y + position.y) << 4;
     }
     {
-        int scaled_y = oid[3].y1 / gResV_div;
         int fixed_x = (oid[3].x1 + position.x - 28) << 4;
-        sprite->vertex[1].z = 0;
+        int scaled_y = oid[3].y1 / gResV_div;
         sprite->vertex[1].x = fixed_x;
+        sprite->vertex[1].z = 0;
         sprite->vertex[1].y = (scaled_y + position.y) << 4;
     }
     {
         int scaled_y = oid[3].y1 / gResV_div;
         int fixed_x = (oid[3].x0 + position.x - 28) << 4;
-        sprite->vertex[2].z = 0;
         sprite->vertex[2].x = fixed_x;
+        sprite->vertex[2].z = 0;
         sprite->vertex[2].y = (scaled_y + position.y) << 4;
     }
     {
-        int scaled_y = oid[3].y2 / gResV_div;
         int fixed_x = (oid[3].x2 + position.x - 28) << 4;
-        sprite->vertex[3].z = 0;
-        sprite->vertex[3].x = fixed_x;
+        int scaled_y = oid[3].y2 / gResV_div;
         sprite->vertex[3].y = (scaled_y + position.y) << 4;
+        sprite->vertex[3].x = fixed_x;
+        sprite->vertex[3].z = 0;
     }
 }
