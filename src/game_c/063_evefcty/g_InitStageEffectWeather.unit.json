@@ -15,10 +15,11 @@
   "0x2b4f90"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 4,
+ "state": "exact",
+ "score": 0,
  "note": "wave6/big7e: view pointer formed after GetViewPos, update/alpha/draw store order, A+D array with blend written first: 162 -> 98. Nov17 B: 98 -> 18 with an explicit A+D cursor and stores ordered by packet fields. Alpha/update order recovered; all packet register allocations now match. Eight builds including baseline; tag aggregate copy neutral, local register constant worsened65. Park remaining template-address/constant/store scheduling. Wave 116 restores the argument order from exact set_sheet_obj and types the weather update and draw callbacks from their definitions. Fresh 376/376-byte whole check keeps score 18. Three clear-loop and packet-write trials scored 25–44.",
  "r4_U3_store_order_climb": "Statement-order hill climb (dependencies kept) over the setup and thunder packet stores, two rounds: 18 -> 8. Left: the 0x43 A+D register constant/store issues last and the clear-loop counter setup order.",
  "s2_r4_agent": "s2 r4 (subagent): clear-loop setup: li v1,63 and lui a0,%hi(aREGSET_TAG) tie at prio 1, and loop.c places the high() insns after the counter init, so LUID always favours the li (do/while 8, pointer loop 15, cached aREGSET_TAG pointer 56). 0x43: all five constant loads prio 7, stores prio 6, both in LUID order; registers follow birth order (equal local priority), so 'issued first yet t3' needs a global or longer-lived pseudo; moving ad[0].reg=0x43 to the other 7 positions 22-51.",
- "s3_r22": "8 to 4 (helper B): a u64 reg43 local holds 0x43, set after the clear loop and stored between ad[1].data and ad[1].reg. The longer life lowers its local priority, so it gets t3. Remaining: the clear-loop setup order (hi(aREGSET_TAG) after li 63)."
+ "s3_r22": "8 to 4 (helper B): a u64 reg43 local holds 0x43, set after the clear loop and stored between ad[1].data and ad[1].reg. The longer life lowers its local priority, so it gets t3. Remaining: the clear-loop setup order (hi(aREGSET_TAG) after li 63).",
+ "s2_r28_agent": "s2 r28 (subagent A): 4 -> MATCH, plain C (builds on s3_r22). The clear loop written count-up (for (i = 0; i < 64; i++)): loop.c reverses it (check_dbra_loop) and emits the new li 63 just before LOOP_BEG, after the PRE inserts, movables and giv init, so li has the highest LUID and the lui a0,%hi(aREGSET_TAG) wins the sched2 priority-1 tie in block 5. With the source counting down, i = 63 starts bb5 and PRE's high parts follow it. [63-i] gets the order but builds an ascending pointer (5)."
 }

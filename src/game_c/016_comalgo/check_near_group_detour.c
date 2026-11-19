@@ -51,28 +51,23 @@ extern int check_influence(Group *, EnemySnapshot *, int);
 
 static __inline__ int can_target_on_field(Group *group, u8 flags, int mode)
 {
-    int allow = 0;
-    if ((unsigned int)(group->definition->style - 2) < 2) {
-        allow = 1;
-    } else if (mode) {
-        if (flags) {
-            if (group->field_flags & flags) {
-                allow = 1;
-            } else {
-                allow = 1;
-                if (!(field_wall_data[group->from.x * 2 + 1][group->from.z * 2 + 1] & 8))
-                    allow = 0;
-            }
-        }
-    } else if (!flags) {
-        allow = 1;
-    } else {
-        int blocked = (group->field_flags & 1) ? flags & 2 : flags & 1;
-        allow = 1;
-        if (blocked)
-            allow = 0;
-    }
-    return allow;
+ int allow = 0;
+ if ((unsigned int)(group->definition->style - 2) < 2) {
+  allow = 1;
+ } else if (mode) {
+  if (flags) {
+   if (group->field_flags & flags) {
+    allow = 1;
+   } else {
+    if (field_wall_data[group->from.x * 2 + 1][group->from.z * 2 + 1] & 8) allow = 1; else allow = 0;
+   }
+  }
+ } else if (!flags) {
+  allow = 1;
+ } else {
+  { int blocked = flags & 2; if (!(group->field_flags & 1)) blocked = flags & 1; allow = 0; if (!blocked) allow = 1; }
+ }
+ return allow;
 }
 
 int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
