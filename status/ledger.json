@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-19T20:13:07+00:00",
+ "generated_utc": "2026-11-19T21:34:28+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1580,7 +1580,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/008_mdlview/set_effects.c",
-   "score": 25
+   "score": 11
   },
   {
    "address": "0x20fb88",
@@ -2849,9 +2849,8 @@
    "size": 488,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/016_comalgo/search_target_point.c",
-   "score": 10
+   "state": "exact-macro",
+   "unit": "main:src/game_c/016_comalgo/search_target_point.c"
   },
   {
    "address": "0x2182d0",
@@ -2923,9 +2922,8 @@
    "size": 1424,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/016_comalgo/get_shortest_root.c",
-   "score": 43
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/get_shortest_root.c"
   },
   {
    "address": "0x219850",
@@ -3263,7 +3261,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/move_comalgo.c",
-   "score": 362
+   "score": 230
   },
   {
    "address": "0x220c00",
@@ -7142,9 +7140,8 @@
    "size": 604,
    "tu": "035_particle.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/035_particle/set_vu1_part_obj.c",
-   "score": 4
+   "state": "exact-macro",
+   "unit": "main:src/game_c/035_particle/set_vu1_part_obj.c"
   },
   {
    "address": "0x24c4e0",
@@ -7617,9 +7614,8 @@
    "size": 1680,
    "tu": "037_stageclp.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/037_stageclp/general_object_clip2.c",
-   "score": 15
+   "state": "exact-macro",
+   "unit": "main:src/game_c/037_stageclp/general_object_clip2.c"
   },
   {
    "address": "0x2529e0",
@@ -8949,9 +8945,8 @@
    "size": 444,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KanjiLoadUV.c",
-   "score": 32
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KanjiLoadUV.c"
   },
   {
    "address": "0x25ee40",
@@ -9969,9 +9964,8 @@
    "size": 888,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/army_leader_dead_check_and_mes.c",
-   "score": 37
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/army_leader_dead_check_and_mes.c"
   },
   {
    "address": "0x266600",
@@ -9979,9 +9973,8 @@
    "size": 908,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/player_isolation_check_and_mes.c",
-   "score": 62
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/player_isolation_check_and_mes.c"
   },
   {
    "address": "0x266990",
@@ -10034,9 +10027,8 @@
    "size": 4336,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/scenario_koroukan_allies.c",
-   "score": 87
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_koroukan_allies.c"
   },
   {
    "address": "0x268f88",
@@ -10062,9 +10054,8 @@
    "size": 4516,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/scenario_kanto_enemy.c",
-   "score": 48
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_kanto_enemy.c"
   },
   {
    "address": "0x26bba8",
@@ -10090,9 +10081,8 @@
    "size": 5328,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/scenario_sekiheki_go.c",
-   "score": 35
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_sekiheki_go.c"
   },
   {
    "address": "0x26f3e8",
@@ -10118,9 +10108,8 @@
    "size": 3432,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/scenario_gappi_gi.c",
-   "score": 122
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_gappi_gi.c"
   },
   {
    "address": "0x271d08",
@@ -10155,9 +10144,8 @@
    "size": 3076,
    "tu": "046_situmes.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/046_situmes/scenario_gojougen_gi.c",
-   "score": 409
+   "state": "exact",
+   "unit": "main:src/game_c/046_situmes/scenario_gojougen_gi.c"
   },
   {
    "address": "0x275e08",
@@ -10342,7 +10330,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionAnimeCommandTSMove.c",
-   "score": 43
+   "score": 42
   },
   {
    "address": "0x278360",
@@ -11143,7 +11131,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/048_event/_SetEvScheduler.c",
-   "score": 289
+   "score": 267
   },
   {
    "address": "0x285758",
@@ -11602,9 +11590,8 @@
    "size": 1472,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/050_memcard/MMcChDirSub.c",
-   "score": 31
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcChDirSub.c"
   },
   {
    "address": "0x28a4e0",
@@ -11621,9 +11608,8 @@
    "size": 1244,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/050_memcard/MMcSizeChkSub.c",
-   "score": 18
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcSizeChkSub.c"
   },
   {
    "address": "0x28ac20",
@@ -11631,9 +11617,8 @@
    "size": 676,
    "tu": "050_memcard.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/050_memcard/MMcMkDirSub.c",
-   "score": 31
+   "state": "exact",
+   "unit": "main:src/game_c/050_memcard/MMcMkDirSub.c"
   },
   {
    "address": "0x28aec8",
@@ -12256,7 +12241,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/052_farscene/init_farscene.c",
-   "score": 118
+   "score": 109
   },
   {
    "address": "0x28f9a8",
@@ -12586,9 +12571,8 @@
    "size": 1352,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/054_charsel/set_pc_pos.c",
-   "score": 6
+   "state": "exact-macro",
+   "unit": "main:src/game_c/054_charsel/set_pc_pos.c"
   },
   {
    "address": "0x295ec8",
@@ -14186,7 +14170,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_set.c",
-   "score": 1423
+   "score": 1377
   },
   {
    "address": "0x2a7a20",
@@ -14223,7 +14207,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_main.c",
-   "score": 1572
+   "score": 1422
   },
   {
    "address": "0x2a9928",
@@ -17540,9 +17524,8 @@
    "size": 724,
    "tu": "095_plane.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/095_plane/CheckLenzFlareDisp.cpp",
-   "score": 13
+   "state": "exact",
+   "unit": "main:src/game_cpp/095_plane/CheckLenzFlareDisp.cpp"
   },
   {
    "address": "0x2cbc00",
@@ -21228,7 +21211,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/166_CoreShader/ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet.cpp",
-   "score": 49
+   "score": 10
   },
   {
    "address": "0x2efd08",
@@ -23567,9 +23550,8 @@
    "size": 136,
    "tu": "204_graphdev.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/204_graphdev/sceGsSetHalfOffset.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/library/204_graphdev/sceGsSetHalfOffset.c"
   },
   {
    "address": "0x2fda80",
@@ -23577,9 +23559,8 @@
    "size": 136,
    "tu": "205_graphdev.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/205_graphdev/sceGsSetHalfOffset2.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/library/205_graphdev/sceGsSetHalfOffset2.c"
   },
   {
    "address": "0x2fdb08",
@@ -33080,9 +33061,8 @@
    "size": 436,
    "tu": "370_sifrpc.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/370_sifrpc/sceSifCallRpc.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/library/370_sifrpc/sceSifCallRpc.c"
   },
   {
    "address": "0x3279c8",
