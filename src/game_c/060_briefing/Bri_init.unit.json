@@ -1,28 +1,29 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/060_briefing/Bri_init.bindings.json",
- "functions": [
-  "0x2a1578"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 3308,
- "selection_cursor": "Take the selection vertex pointer before building the bar packets. All six gauge dispatch targets and 28 literal bytes match. Original-offset instruction matches rise from 52 to 157 of 1870.",
- "blocker": "Candidate code is 7512 of 7480 bytes. Packet-pointer spills, frame layout and register allocation still differ.",
- "note": "Nov17 E: eight bounded builds, retain native7. Mechanical 8297 -> native1 4082; divnop/no-gcse 5221; counter scope3 syntax failure; counter scope4 4244; scoped packet vector and native camera initializer5 3915; shared main counter6 4141; divnop7 3884 retained; VIF sibling initializer8 3902 rejected. Text 7524B vs original7480B; all 28B owned .lit4 at0x3bb0b8 MATCH, 24B .rodata switch table at0x3b1840 MISMATCH. Restored five identity sequences, VU sin/cos, typed54-object arrays, integer packet vectors and full64-bit RGBAQ. Expanded060 private header checked against six exact current-main consumers; all MATCH. Capped. Nov17 E authorized prototype correction: local SetAlphaEnv declaration now exactly matches005 callee int(u64*,int,unsigned char,unsigned char,int), with typed packet pointer. Score remains3884; whole MISMATCH, owned28B lit4 MATCH and24B generated switch table MISMATCH. Header untouched.",
- "continue_e_phase": "Native per-stat gauge cases replace shared synthetic max/value dispatch, matching related initialization source; typed0x290 general records replace the raw group-id byte expression. Four checks: baseline3884; native gauge cases3753; flattened group address3766 rejected; typed general records3751. Whole MISMATCH7556/7480; owned28B literals MATCH and24B generated switch table MISMATCH. Existing704-byte frame remains; no exact gain.",
- "checkpoint112": "Eight bounded compile invocations, one C89 declaration error. Explicit hoisted packet pointers 3792 and menu do-while 3758 rejected. Briefing-buffer-relative model fields 3671 reduce repeated base arithmetic. Fallback player height preheader 3699 restores original f23 allocation. Native sprite coordinate cursor 3771 restores all six table targets but regresses code score and was discarded. Combined buffer-relative model fields and height preheader 3624 retained. Whole MISMATCH 7536/7480 B. All 28 literal bytes MATCH, generated 24 B switch table MISMATCH.",
- "packet_followup": "Eight isolated checks for distinct packet and parameter causes: immutable mode 3655 rejected, native mixed-width VIF/GIF fields 3612, page-offset grouping and typed sprite records 3624 neutral, selection Y divide and vertex write order 3593, late frame increment 3624 rejected, original 18-byte style and 80-byte packet cursors 3410 retained and freshly verified. Whole 7496/7480 B MISMATCH. Owned 28 B literals MATCH and 24 B switch table MISMATCH. Larger 720 B frame remains a regression relative to the prior 704 B draft, but the original selection loops and code length are closer.",
- "s3_r19": "3431 to 3315 (one 560 s blk.py climb, seed 161).",
- "r5_s5_fd11": "s5: central block climber (400 s, fd11): 3308."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/060_briefing/Bri_init.bindings.json",
+  "functions": [
+    "0x2a1578"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 3001,
+  "selection_cursor": "Take the selection vertex pointer before building the bar packets. All six gauge dispatch targets and 28 literal bytes match. Original-offset instruction matches rise from 52 to 157 of 1870.",
+  "blocker": "Candidate code is 7512 of 7480 bytes. Packet-pointer spills, frame layout and register allocation still differ.",
+  "note": "Nov17 E: eight bounded builds, retain native7. Mechanical 8297 -> native1 4082; divnop/no-gcse 5221; counter scope3 syntax failure; counter scope4 4244; scoped packet vector and native camera initializer5 3915; shared main counter6 4141; divnop7 3884 retained; VIF sibling initializer8 3902 rejected. Text 7524B vs original7480B; all 28B owned .lit4 at0x3bb0b8 MATCH, 24B .rodata switch table at0x3b1840 MISMATCH. Restored five identity sequences, VU sin/cos, typed54-object arrays, integer packet vectors and full64-bit RGBAQ. Expanded060 private header checked against six exact current-main consumers; all MATCH. Capped. Nov17 E authorized prototype correction: local SetAlphaEnv declaration now exactly matches005 callee int(u64*,int,unsigned char,unsigned char,int), with typed packet pointer. Score remains3884; whole MISMATCH, owned28B lit4 MATCH and24B generated switch table MISMATCH. Header untouched.",
+  "continue_e_phase": "Native per-stat gauge cases replace shared synthetic max/value dispatch, matching related initialization source; typed0x290 general records replace the raw group-id byte expression. Four checks: baseline3884; native gauge cases3753; flattened group address3766 rejected; typed general records3751. Whole MISMATCH7556/7480; owned28B literals MATCH and24B generated switch table MISMATCH. Existing704-byte frame remains; no exact gain.",
+  "checkpoint112": "Eight bounded compile invocations, one C89 declaration error. Explicit hoisted packet pointers 3792 and menu do-while 3758 rejected. Briefing-buffer-relative model fields 3671 reduce repeated base arithmetic. Fallback player height preheader 3699 restores original f23 allocation. Native sprite coordinate cursor 3771 restores all six table targets but regresses code score and was discarded. Combined buffer-relative model fields and height preheader 3624 retained. Whole MISMATCH 7536/7480 B. All 28 literal bytes MATCH, generated 24 B switch table MISMATCH.",
+  "packet_followup": "Eight isolated checks for distinct packet and parameter causes: immutable mode 3655 rejected, native mixed-width VIF/GIF fields 3612, page-offset grouping and typed sprite records 3624 neutral, selection Y divide and vertex write order 3593, late frame increment 3624 rejected, original 18-byte style and 80-byte packet cursors 3410 retained and freshly verified. Whole 7496/7480 B MISMATCH. Owned 28 B literals MATCH and 24 B switch table MISMATCH. Larger 720 B frame remains a regression relative to the prior 704 B draft, but the original selection loops and code length are closer.",
+  "s3_r19": "3431 to 3315 (one 560 s blk.py climb, seed 161).",
+  "r5_s5_fd11": "s5: central block climber (400 s, fd11): 3308.",
+  "s3_r27_helperX": "Moved to legal 990721 + 991111a (old source 3357 there; +-fno-gcse 4620, +991111 3429, 2.10 assembler rejects). 3357->3001: loop index copies set right after the increment (menu loop k=i, 54-object loop via k with state[k] before object_kind[k], general loop for (j=0,k=0;j<12;j++,k=j)); mode==0 leader arm first with function-scope BriLeader *leader per arm; status block mode==0 first with gstatus+general*0x30 and 0x17b0/2/3 offsets; value merged into j. Left: frame spilled to 404(sp) (orig s7, same as i/j/value), side-loop float constants hoisted above the loop (orig after get_jh_id), n*16 reused vs recomputed, 14-sprite loop extra pointer + 18 in s8, line block lh vs lhu and store order, 24-B switch table."
 }
