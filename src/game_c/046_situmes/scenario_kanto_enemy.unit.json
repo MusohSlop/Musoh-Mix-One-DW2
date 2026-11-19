@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 94,
+ "score": 92,
  "blocker": "call-clobbered pointer/temp numbering (a3/t0) in flag4/6/7, flag12/13 store placement",
- "note": "scenario_kanto_enemy: nonmatching 188 -> 129; shared function-scope leader/next pointer recovers leaf-block register lifetimes while retaining the original 4,516-byte size. Contact-scope and distance-loop sharing variants did not improve it; parked after 6 attempts with queue/group pointer rotations and late store scheduling unresolved. Store flag12 before forming the message origin and reuse the outer leader lifetime for flag13. This follows the original flag writes and group argument setup, improving 129 to 97 at 4516/4516 B. The dead-leader branch at +0x8d0 also completes flag 9. Start the flag 7 scan eighteen groups before its leader, as at +0x6f4. The pinned comparison improves to 94 at 4516/4516 B."
+ "note": "scenario_kanto_enemy: nonmatching 188 -> 129; shared function-scope leader/next pointer recovers leaf-block register lifetimes while retaining the original 4,516-byte size. Contact-scope and distance-loop sharing variants did not improve it; parked after 6 attempts with queue/group pointer rotations and late store scheduling unresolved. Store flag12 before forming the message origin and reuse the outer leader lifetime for flag13. This follows the original flag writes and group argument setup, improving 129 to 97 at 4516/4516 B. The dead-leader branch at +0x8d0 also completes flag 9. Start the flag 7 scan eighteen groups before its leader, as at +0x6f4. The pinned comparison improves to 94 at 4516/4516 B.",
+ "r5_s5_block_moves": "s5: block-move climber 94->92. Flag-6 loop: queue/cursor/one register rotation (t1/a3/t0 vs t0/t1/a3) unchanged by cursor declaration forms, down-count, data local (104), goto loop (625), do-while (92)."
 }
