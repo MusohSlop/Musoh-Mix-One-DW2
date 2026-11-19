@@ -94,7 +94,10 @@ unsigned int *CModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *prim,
                 p[0] = DMA_REF | MATRIX_QWORDS;
                 p[1] = (unsigned int)matrix;
                 p += 2;
-                *p++=0;*p++=0x6c048112;
+                *p++=0;
+                /* FAKEMATCH: dead REF store (flow deletes it) puts the REF movable between the
+                   0x40000004 and 0x6c048112 movables in loop scan order, so the preheader order matches. */
+                p[0]=DMA_REF;*p++=0x6c048112;
             }
             p[0] = prim->qwc | DMA_REF;
             p[1] = (unsigned int)prim->packet;
