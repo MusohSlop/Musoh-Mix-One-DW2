@@ -15,8 +15,9 @@
   "0x28ac20"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 31,
+ "state": "exact",
+ "score": 0,
  "s2_r5_regs": "s2 r5: 36->31 by testing CardResult(&Mc2Data) in the first switch: the shared constant 3 (div check and case-3 compare) now gets s2 as in the original. Left: card and the cse'd high part of Mc2Data swap s0/s1. Global-alloc priorities: hi copy (reg 198, 18 uses over 298 insns) 0.255 beats card (10 uses over 720 insns) 0.058; the original ranks card first, so its card had a much shorter live range. Dropping the card initializer changes the prologue (49).",
- "s2_r6_agent": "s2 r6 (subagent): card (10 refs, live 720, crosses 6 calls) priority ~0.04 vs ~0.24 for the high-part copy; the original order needs card's live length under ~125 or more refs. Per-arm block-scoped card 49; only for -2/-3 31. gcse copy-propagation lever does not apply (card already has 4 definitions)."
+ "s2_r6_agent": "s2 r6 (subagent): card (10 refs, live 720, crosses 6 calls) priority ~0.04 vs ~0.24 for the high-part copy; the original order needs card's live length under ~125 or more refs. Per-arm block-scoped card 49; only for -2/-3 31. gcse copy-propagation lever does not apply (card already has 4 definitions).",
+ "s2_r36_agent": "s2 r36 (subagent B, MMcSizeChkSub recipe): 31 -> MATCH. Per-arm MC2DATA *c = &Mc2Data in the -2, -3 and PlainResult() >= 0 arms (card no longer reassigned, so no REG_EQUIV live-length doublings), and a file-local SplitCardResult(card) in the first switch (cases 0 and 2 split, FAKEMATCH identical-arm if (card) test in case 0): card outranks hi(Mc2Data) and takes s0, hi s1, 3 s2; the per-arm c's reuse s0. Unreachable break; return CardResult(card); dropped. Named enums: MSG_* from siblings; MKDIR_NO_SPACE (-3), MKDIR_ALREADY_PRESENT (-4), STATE_AFTER_MKDIR (24) inferred. Ablations: CardResult + per-arm c 36; split without the dead test 31; dead test with case 0 falling into case 2: 4."
 }
