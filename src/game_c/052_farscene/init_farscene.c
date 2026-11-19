@@ -43,10 +43,10 @@ void init_farscene(void){
   g->vertex[1].xy.x=(x+w)<<4;
   g->vertex[1].xy.y=y<<4;
   g->vertex[3].xy.x=(x+w)<<4;
-  g->vertex[0].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
   g->vertex[1].xy.z=1;
   g->vertex[2].xy.x=x<<4;
   g->vertex[2].xy.y=(y+h)<<4;
+  g->vertex[0].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
   g->vertex[3].xy.y=(y+h)<<4;
   g->vertex[2].xy.z=1;
   g->vertex[1].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
