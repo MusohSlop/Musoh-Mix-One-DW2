@@ -72,12 +72,12 @@ void init_minimap(void)
     MiniEnv *e;
     int i, j, k, l;
 
-    mm_data.size = 0;
     mm_data.toggle = 1;
+    mm_data.size = 0;
     mm_data.enabled = 0;
     mm_data.alpha = 30;
-    mm_data.visible = 1;
     mm_data.buffer = 0;
+    mm_data.visible = 1;
     mm_data.force = 0;
     for (i = 0; i < 8; i++) {
         for (j = 0; j < 2; j++)
@@ -93,7 +93,7 @@ void init_minimap(void)
 
     for (i = 0; i < 2; i++) {
         e = (MiniEnv *)m_a_env_on[i];
-        *(u128 *)&e->tag = 0;
+        *(u128 *)(m_a_env_on[i] + 16) = 0;
         e->tag.NREG = 1;
         e->tag.NLOOP = 8;
         e->tag.EOP = 1;
@@ -156,8 +156,8 @@ void init_minimap(void)
     }
 
     pgroup_buff.info = &group_info[0][maindata.leader];
-    pgroup_buff.visible = 1;
     pgroup_buff.timer = 0;
+    pgroup_buff.visible = 1;
     blk = pgroup_buff.packet;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
@@ -169,9 +169,9 @@ void init_minimap(void)
     g = group_buff[0];
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 255; j++) {
-            g->info = &group_info[i][j];
             g->visible = 1;
             g->timer = 0;
+            g->info = &group_info[i][j];
             for (k = 0; k < 2; k++) {
                 blk = g->packet + k * 0x60;
                 MM_SPTEX_HEADER(blk);
@@ -191,14 +191,14 @@ void init_minimap(void)
     p = map_u_buff[0];
     for (i = 0; i < 2; i++) {
         MM_HEADER(p, 0x500000c1, GT3_TAG[0] + 0x20, (GT3_TAG[1] & ~0xfULL) | 7);
-        for (blk = p + 32, j = 0; j < 32; j++, blk += 0x60)
+        for (blk = p + 32, j = 0; j < 32; blk += 0x60, j++)
             init_gourtex3(blk, tim, 1);
         p += sizeof(map_u_buff[0]);
     }
     p = map_u_buff4[0];
     for (i = 0; i < 2; i++) {
         MM_HEADER(p, 0x500000e1, GT_TAG[0] + 0x20, (GT_TAG[1] & ~0xfULL) | 7);
-        for (blk = p + 32, j = 0; j < 32; j++, blk += 0x70)
+        for (blk = p + 32, j = 0; j < 32; blk += 0x70, j++)
             init_gourtex(blk, tim, 1);
         p += sizeof(map_u_buff4[0]);
     }
@@ -248,9 +248,9 @@ void init_minimap(void)
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
             for (k = 0; k < 3; k++) {
-                fb->x = fb->z = 0.0f;
-                fb->timer = 0;
                 fb->active = 0;
+                fb->timer = 0;
+                fb->x = fb->z = 0.0f;
                 for (l = 0; l < 2; l++) {
                 blk = fb->packet + l * 0x60;
                     MM_SPTEX_HEADER(blk);
@@ -267,23 +267,25 @@ void init_minimap(void)
             }
         }
     }
+    q = (unsigned char *)&compass[0].gif;
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[432] >> 6) << 37);
     for (i = 0; i < 2; i++) {
-        blk = (unsigned char *)&compass[i];
+        blk = q - 32;
         MM_HEADER(blk, 0x50000008, GT_TAG[0] + 1, (GT_TAG[1] & ~0xfULL) | 7);
-        init_gourtex(blk + 32, tex0, 1);
-        v.v[2] = 512.0f;
-        v.v[3] = 208.0f;
+        init_gourtex(q, tex0, 1);
         v.v[0] = 480.0f;
         v.v[1] = 176.0f;
+        v.v[2] = 512.0f;
+        v.v[3] = 208.0f;
         sceVu0FTOI4Vector(&f, &v);
-        P16(blk + 32, 0x32) = f.h[2];
-        P16(blk + 32, 0x48) = f.h[0];
-        P16(blk + 32, 0x60) = f.h[4];
-        P16(blk + 32, 0x62) = f.h[6];
-        P16(blk + 32, 0x18) = f.h[0];
-        P16(blk + 32, 0x1a) = f.h[2];
-        P16(blk + 32, 0x30) = f.h[4];
-        P16(blk + 32, 0x4a) = f.h[6];
+        P16(q, 0x32) = f.h[2];
+        P16(q, 0x48) = f.h[0];
+        P16(q, 0x60) = f.h[4];
+        P16(q, 0x62) = f.h[6];
+        P16(q, 0x18) = f.h[0];
+        P16(q, 0x1a) = f.h[2];
+        P16(q, 0x30) = f.h[4];
+        P16(q, 0x4a) = f.h[6];
+        q += sizeof(compass[0]);
     }
 }
