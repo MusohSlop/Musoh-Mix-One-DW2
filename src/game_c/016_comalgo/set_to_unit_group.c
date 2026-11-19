@@ -123,13 +123,13 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     u->hpmax = u->hp = g->hp;
     {
         short current = g->current;
-        u8 x = g->from[0];
         short hp = g->hp;
         u8 units = g->units;
+        u8 x = g->from[0];
 
+        u->cell[0] = x;
         rest = current - hp;
         n = units - 1;
-        u->cell[0] = x;
         if (rest < n) rest = n;
         u->cell[1] = g->from[1];
     }
@@ -144,8 +144,8 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
         u->world.v[0] = g->x;
         u->world.v[1] = -100000.0f;
         z = g->z;
-        u->world.v[3] = 1.0f;
         u->world.v[2] = z;
+        u->world.v[3] = 1.0f;
     }
     u->block[0] = fptosi(g->x) / 1000;
     u->block[1] = fptosi(g->z) / 1000;
@@ -189,9 +189,9 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     u->life = us->def->hp;
     u->a2f = 0;
     if (g->def->type == 0) {
-        u->lifemax = 0;
         u->a23 = 9;
         u->a24 = 7;
+        u->lifemax = 0;
     } else {
         unsigned int rank = us->def->rank;
         int c;
@@ -293,9 +293,9 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                 rest -= share;
                 u->a26 = unit_data_table[us->def->sub].defense;
                 u->a28 = unit_data_table[us->def->sub].level;
-                u->action = 6;
-                u->a25 = unit_data_table[us->def->sub].attack;
                 u->a27 = unit_data_table[us->def->sub].kind;
+                u->a25 = unit_data_table[us->def->sub].attack;
+                u->action = 6;
                 {
                     unsigned int rank = us->def->rank;
                     int lv = (int)(rank & 15) + (maindata.difficulty - 1) * 2;
@@ -307,17 +307,17 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                     u->a23 = lv;
                 }
             }
-            u->a36 = u->a3a = u->a38 = 640;
             u->a2f = 0;
+            u->a36 = u->a3a = u->a38 = 640;
             u->heading = u->desiredHeading;
             init_motion_table(u->motion, u->a28);
             InitItemResult(u);
             set_unit_kind(u, us->def->kind);
         } else {
+            u->dead = 1;
             u->visible = 0;
             u->active = 0;
             u->index = j;
-            u->dead = 1;
             u->side = g->side;
         }
     }
