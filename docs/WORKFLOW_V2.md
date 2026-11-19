@@ -86,6 +86,10 @@ the gate says so, and main runs it.
 
 A session under 2 KB/h for a full round moves to the best-yield lane on the scoreboard.
 
+Profile-blocked rows: a recorded score that needs a profile no exact same-TU unit uses is not a real
+distance. `docs/wf/rescore.py` rescores those rows under the allowed profiles (`docs/census/rescore_*.tsv`);
+use that score. Guest CPU is shared: one compile stream per session and permuters at `-j2` at most.
+
 ## main's merge cycle (every 30-45 minutes)
 
 In the root checkout on `main`: `python -B docs/wf/merge_all.py`. It merges each session's newest recorded
@@ -99,6 +103,27 @@ Every report carries the status line from `python -B docs/wf/status.py`, for exa
 `3,451/3,704 functions (93.2%) | 863,388/1,183,728 B (72.94%) | plain C 56.77% | 253 left`.
 
 ## Levers that matched before (try these before inventing new ones)
+
+Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
+- Function-scope shared temporaries, now 6+ wins: declare the value once at function scope and reuse it
+  (also a float reused as an argument, e.g. the fmodf argument reused for the distance, gives the right FPR).
+- Move the stores of a freshly computed value to right after its definition, ahead of unrelated store runs
+  (the climber only permutes within a run, so this is a hand move).
+- When a constant or address in a packed value lands one register off, put the pointer/address statement
+  ahead of the value computation (`_EventMeteorAnim`).
+- One flag assignment after a block instead of one per arm reproduces the original's duplicated stores
+  (reorg fills the delay slot from the target) and lowers the flag's global-alloc priority (`GameLoop`).
+  `--flag=-dg --flag=-dl` dumps (trial only) show pseudo priorities.
+- Read through `(base + i)->field` instead of a local pointer in a snapshot loop (`army_data_calc`).
+- In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
+  match under the TU default profile with a FAKEMATCH union on the one aliased field (`CheckAttack`).
+- The SDK `SCE_GS_SET_*` macro form beats a typed helper for OR-constant grouping.
+- Parameter copies into locals can fix callee-saved register order (`general_object_clip2`).
+- 990721's sibcall pass refuses a tail call whenever the frame has a stack slot: a function that must end in
+  `j callee` keeps its locals in registers (scalars, not a local struct) (`kpmDispSetTags` 218 -> 104).
+- Goto loops help some loops and hurt others (goto loses loop notes): try both, keep the better.
+- Once a row is under about 25, the central permuter queue (`docs/wf/permq.py`) takes it when the guest
+  has spare cores; do not start your own permuters above `-j2`.
 
 Round 4 (carry widely):
 - Declare a temporary once at function scope when the same calculation appears twice (4 of lane V1's 5).
