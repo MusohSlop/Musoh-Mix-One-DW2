@@ -124,8 +124,8 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x266288	army_leader_dead_check_and_mes	888	046_situmes.c	41	mid	1	army	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/046_situmes/army_leader_dead_check_and_mes.unit.json
 0x2022a0	ColliSetTransparent	408	004_view.c	18	mid	1	ColliSet	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/004_view/ColliSetTransparent.unit.json
 0x290ef8	still_load	364	053_ending.c	16	mid	1	still	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/053_ending/still_load.unit.json
+0x2906c8	still_anime	516	053_ending.c	25	mid	1	still	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/053_ending/still_anime.unit.json
 0x28ac20	MMcMkDirSub	676	050_memcard.c	36	mid	1	MMcMk	0	2.9-ee-990721/2.10-ee-001003-1/G8	src/game_c/050_memcard/MMcMkDirSub.unit.json
-0x2906c8	still_anime	516	053_ending.c	30	mid	1	still	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/053_ending/still_anime.unit.json
 0x2f4b80	InitEnvelope__14CLightModelObj	648	177_ModelObj.cpp	40	mid	1	InitEnvelope	0	2.9-ee-991111-01/2.9-ee-991111a/G8/--flag=-fno-exceptions/--flag=-fno-expensive-optimizations/--flag=-fno-rerun-cse-after-loop	src/game_cpp/177_ModelObj/InitEnvelope__14CLightModelObj.unit.json
 0x20b878	LoadPixelToAdr	604	005_texture.c	37	mid	1	LoadPixel	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-gcse	src/game_c/005_texture/LoadPixelToAdr.unit.json
 0x29ef58	g_SetEventNameDynamic	272	059_evefunc.c	16	mid	1	g_SetEventNameDynamic	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_SetEventNameDynamic.unit.json
@@ -188,7 +188,7 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2011e0	SetGraphicMode	652	003_system.c	129	far	1	SetGraphic	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-rerun-cse-after-loop	src/game_c/003_system/SetGraphicMode.unit.json
 0x20b618	LoadClut0	604	005_texture.c	126	far	1	LoadClut0	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-gcse/--flag=-fno-rerun-cse-after-loop/--flag=-fno-strength-reduce	src/game_c/005_texture/LoadClut0.unit.json
 0x25acb0	KPutsLoopPlConvert	652	044_kanji.c	141	far	1	KPutsLoop	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/044_kanji/KPutsLoopPlConvert.unit.json
-0x29eae0	g_EventSetCinemaScope	304	059_evefunc.c	86	far	1	g_EventSetCinemaScope	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_EventSetCinemaScope.unit.json
+0x29eae0	g_EventSetCinemaScope	304	059_evefunc.c	83	far	1	g_EventSetCinemaScope	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_EventSetCinemaScope.unit.json
 0x278360	OptionAnimeCommandMove	412	047_option.c	121	far	1	OptionAnime	2	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionAnimeCommandMove.unit.json
 0x27b9e8	OptionCsr23FreePut	532	047_option.c	163	far	1	OptionCsr23	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionCsr23FreePut.unit.json
 0x2904f0	still_gtmake	468	053_ending.c	165	far	1	still	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/053_ending/still_gtmake.unit.json
