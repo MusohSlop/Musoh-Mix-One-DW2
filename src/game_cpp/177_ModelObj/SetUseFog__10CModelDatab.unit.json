@@ -22,5 +22,6 @@
  "score": 36,
  "blocker": "scheduling: loop preheader order (i=0 vs prims load)",
  "note": "uses include/177_ModelObj.h (shared CModelData layout); score unchanged at 36",
- "gif_tag_layout": "Name the two GIF tag words and preserve the original ten-bit primitive update and separate FIX bit. Identical relocated code, MISMATCH score 36 at 208/208 bytes."
+ "gif_tag_layout": "Name the two GIF tag words and preserve the original ten-bit primitive update and separate FIX bit. Identical relocated code, MISMATCH score 36 at 208/208 bytes.",
+ "r5_s5_preheader": "s5: i=0 is scheduled ahead of the count load (original fills the blez slot with it); i/prim declaration and init order, comma order, guarded loops (121-128), unsigned i (52), header->prim_count: 36 under 991111 and 991111a. Second loop also builds the ~0x20 mask with swapped or operands."
 }

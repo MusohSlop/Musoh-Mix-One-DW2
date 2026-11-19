@@ -3,9 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "exact",
  "score": 0,
- "note": "Wave091-D: authoritative MATCH 460 B at 0x212bc0, unchanged 990721/as991111a/G8 exact-macro profile. Original broad phase restored local interpolation loop and all allocation, 81->7. Root-authorized distinct RTL phase used seven compiler invocations: baseline7, preload-after-data12, preload-before-data4, FP-first call2, indexed translation8, indexed with early increment19, named divisor0. RTL: interpolated load belonged to the later basic block; caching it before data gives the original load order and branch delay slot. Call argument moves tie on REG_DEAD/LUID; FP-first run_frame_motion declaration preserves the same EE register banks and reproduces this call-site order. The loop pass appended its divisor copy after q initialization; explicit component=0, divisor=-frame, q=bone->trans keeps the natural initialization order and matches the last pair. No shared header/tool/macro changes."
+ "note": "Wave091-D: authoritative MATCH 460 B at 0x212bc0, unchanged 990721/as991111a/G8 exact-macro profile. Original broad phase restored local interpolation loop and all allocation, 81->7. Root-authorized distinct RTL phase used seven compiler invocations: baseline7, preload-after-data12, preload-before-data4, FP-first call2, indexed translation8, indexed with early increment19, named divisor0. RTL: interpolated load belonged to the later basic block; caching it before data gives the original load order and branch delay slot. Call argument moves tie on REG_DEAD/LUID; FP-first run_frame_motion declaration preserves the same EE register banks and reproduces this call-site order. The loop pass appended its divisor copy after q initialization; explicit component=0, divisor=-frame, q=bone->trans keeps the natural initialization order and matches the last pair. No shared header/tool/macro changes.",
+ "r5_s5_reprofile": "s5 (main's 11-19 re-profile sweep): TU 010_motion moved to 990721-shortloop / 991111-01-swap so set_interpolate_motion can use it; this unit stays MATCH."
 }

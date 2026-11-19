@@ -24,8 +24,8 @@ static inline bool CreateEnvelope(CLightModelObj::CEnvelopePrim *env, SPrimData 
     env->qwc = (unsigned int)(words + overheadWords) >> 2;
     // The file vertex references follow the primitive packet.
     env->vertices = (unsigned int *)((UI80 *)source->packet + source->qwc);
-    unsigned int unpackV3_32 = 0x68000000;
     for (int buffer = 0; buffer < 2;) {
+        unsigned int unpackV3_32 = 0x68000000;
         env->packets[buffer] = (unsigned int *)memalign(16, env->qwc * 16);
         if (!env->packets[buffer]) return false;
         unsigned int *p = env->packets[buffer];
@@ -47,13 +47,37 @@ static inline bool CreateEnvelope(CLightModelObj::CEnvelopePrim *env, SPrimData 
     return true;
 }
 
+/* FAKEMATCH: the original is a plain `delete[] envPrimTable; envPrimTable = new CEnvelopePrim[count];`
+   from a front end whose array cookie is 16 bytes. The 990721 front end uses an 8-byte cookie, so the
+   cookie, the reverse destructor loop (destructor called with __in_chrg 0, as the vector delete does,
+   through its mangled name) and the construction loop are written out here. */
+extern "C" void _$_Q214CLightModelObj13CEnvelopePrim(CLightModelObj::CEnvelopePrim *, int);
+
 bool CLightModelObj::InitEnvelope()
 {
-    delete[] envPrimTable;
+    if (envPrimTable) {
+        CEnvelopePrim *e = envPrimTable + ((int *)envPrimTable)[-4];
+        while (envPrimTable != e) {
+            --e;
+            _$_Q214CLightModelObj13CEnvelopePrim(e, 0);
+        }
+        operator delete[]((char *)envPrimTable - 16);
+    }
     envPrimTable = 0;
     int count = model->envelopeCount;
     if (count) {
-        envPrimTable = new CEnvelopePrim[count];
+        int *cookie = (int *)operator new[](count * sizeof(CEnvelopePrim) + 16);
+        CEnvelopePrim *table = (CEnvelopePrim *)(cookie + 4);
+        *cookie = count;
+        {
+            CEnvelopePrim *e = table;
+            int k = count - 1;
+            for (; k != -1; k--) {
+                memset(e, 0, sizeof(*e));
+                e++;
+            }
+        }
+        envPrimTable = table;
         if (!envPrimTable) return false;
         SPrimData *p = model->prims;
         CEnvelopePrim *env = envPrimTable;

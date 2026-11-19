@@ -37,5 +37,6 @@
   "rejected": "Shared outer counter unchanged219; early matrix-loop counter unchanged183; named packet pointer unchanged120.",
   "limits": "Seven bounded compiler checks; remaining independent scheduling/allocation differences parked. A current177header read-only; no flags/tools/macros changed."
  },
- "native_envelope_packet_layout": "Model node vertex data as a trailing array after the original 64-byte node header. Read the primitive count from the native 24-byte VIF packet header and relocate the in-place union of vertex index and pointer used by UpdateEnvelope. Raw code and relocation-aware comparison remain identical at score 120, with the 24-byte owned string matching."
+ "native_envelope_packet_layout": "Model node vertex data as a trailing array after the original 64-byte node header. Read the primitive count from the native 24-byte VIF packet header and relocate the in-place union of vertex index and pointer used by UpdateEnvelope. Raw code and relocation-aware comparison remain identical at score 120, with the 24-byte owned string matching.",
+ "r5_s5_allowed_profile": "s5: under the TU's allowed 990721/991111a profile this source scores 123; one SShapeData new[] shows the 8-vs-16-byte array cookie (see InitEnvelope__14CLightModelObj's FAKEMATCH cookie form), the rest is matrix-loop scheduling and allocation tuned for 991111-01."
 }
