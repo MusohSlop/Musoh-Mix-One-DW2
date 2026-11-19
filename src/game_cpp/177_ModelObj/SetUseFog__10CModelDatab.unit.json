@@ -1,26 +1,27 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2f3948"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 36,
- "blocker": "scheduling: loop preheader order (i=0 vs prims load)",
- "note": "uses include/177_ModelObj.h (shared CModelData layout); score unchanged at 36",
- "gif_tag_layout": "Name the two GIF tag words and preserve the original ten-bit primitive update and separate FIX bit. Identical relocated code, MISMATCH score 36 at 208/208 bytes."
+  "compile": [
+    "--small-data",
+    "8",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2f3948"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 36,
+  "blocker": "scheduling: loop preheader order (i=0 vs prims load)",
+  "note": "uses include/177_ModelObj.h (shared CModelData layout); score unchanged at 36",
+  "gif_tag_layout": "Name the two GIF tag words and preserve the original ten-bit primitive update and separate FIX bit. Identical relocated code, MISMATCH score 36 at 208/208 bytes.",
+  "s3": "s3: guarded do/while (if (count > 0) { prim = prims; i = 0; do {...} while (++i < count); }) puts i = 0 in the blez delay slot like the original, but this/i/mask regs shift (t0/a3/t1 in the original): 40 vs the retained 36. Retained source unchanged; profile note: the asm 991111 sidecar has no exact 177 sibling, 991111a scores the same."
 }
