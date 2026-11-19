@@ -22,5 +22,6 @@
   "blocker": "register allocation: z copied f20->f1 for the bound compare, cell address in s0/a3",
   "note": "wave091/E: 32->29 with cell base initialized then incremented; eight coordinate-copy/address variants exhausted. Remaining omitted z copy and cell-address registers.",
   "r5_s5_z_copy": "s5 r1: 40 variants stay >=17: z/position[2] mix in each guard (late/mid/early z), inline InUpper/Cell helpers, separate base/sum pointer temps, [][] indexing (35). f1 copy of z for the upper Z compare and base-in-a3 allocation still missing.",
-  "r5_s5_cse_copy": "s5: second reads of position[2] (scoped zz for either guard, assignment in the guard, z read after the guards): all 17."
+  "r5_s5_cse_copy": "s5: second reads of position[2] (scoped zz for either guard, assignment in the guard, z read after the guards): all 17.",
+  "s3_r26_helperF": "No gain at 17 after 30 variants (z/position[2] placement 17/76, inline Lookup/InUpper helpers 17-64, address forms). One form (helperF fo4/f2.c, 18) fixes the 24/3864 constant registers but loses the dummy addiu a0,500. CSE path-following folds the bb6 position[2] reload into z, so GCSE never builds the f1 copy; in the original base->mid tie fails (base pseudo looks non-local)."
 }
