@@ -95,6 +95,7 @@ void KPutsVifTrans(void){
  RegisterPacket *restore,*fixed,*normal,*mosaic;
  EnvironmentPacket *sprite=&view->sprite_env;
  unsigned int id;
+ EnvironmentPacket *final;
  int i,j,mode;
  mosaic=FramePacket(view->mosaic,frame);
  normal=FramePacket(view->normal,frame);
@@ -141,6 +142,7 @@ void KPutsVifTrans(void){
  if(kc.sp_enabled){
   sceVif1PkRef(packet,(u_long128 *)sprite,PACKET_QWORDS(EnvironmentPacket),0,0,0);
   mode=0;
+  final=&((PacketView *)&kc)->final_env;
   for(i=0;i<256;i++){
    if(kc.entry[i].active==1){
     if(Mosaic()){
@@ -158,7 +160,7 @@ void KPutsVifTrans(void){
     for(j=(int)kc.entry[i].start;j<=(int)kc.entry[i].end;j++)sceVif1PkRef(packet,(u_long128 *)KspbufSelect(2,j),PACKET_QWORDS(GlyphPacket),0,0,0);
    }
   }
-  sceVif1PkRef(packet,(u_long128 *)&((PacketView *)&kc)->final_env,PACKET_QWORDS(EnvironmentPacket),0,0,0);
+  sceVif1PkRef(packet,(u_long128 *)final,PACKET_QWORDS(EnvironmentPacket),0,0,0);
  }
  {
  ExtendedContext *ext=(ExtendedContext *)&kc;
