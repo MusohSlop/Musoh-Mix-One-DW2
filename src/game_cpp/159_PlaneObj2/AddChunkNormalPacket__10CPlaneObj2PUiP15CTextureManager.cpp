@@ -125,8 +125,9 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
         v1 = base + n;
         const unsigned int colorAddress = n2 + 1;
         const unsigned int colorLength = (unsigned int)n2 << 16;
-        unsigned int *colorCommand = p++;
-        *colorCommand = (colorLength | VifUnpackV4_8) | (colorAddress | VifTops);
+        unsigned int colorTop = colorLength | VifTops;
+        unsigned int colorBot = colorAddress | VifUnpackV4_8;
+        *p++ = colorBot | colorTop;
         for (i = 0; i < n; i++, v0++, v1++) {
             *p++ = v0->r | ((unsigned int)v0->g << 8) |
                    ((unsigned int)v0->b << 16) | ((unsigned int)v0->a << 24);
@@ -137,8 +138,9 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
         v1 = base + n;
         const unsigned int vectorAddress = (unsigned int)n2 * 2;
         const unsigned int vectorLength = (unsigned int)n2 << 17;
-        unsigned int *vectorCommand = p++;
-        *vectorCommand = (vectorAddress | VifUnpackV3_32 | 1) | (vectorLength | VifTops);
+        unsigned int vectorTop = vectorLength | VifTops;
+        unsigned int vectorBot = vectorAddress | (VifUnpackV3_32 | 1);
+        *p++ = vectorBot | vectorTop;
         for (i = 0; i < n; i++, v0++, v1++) {
             *p++ = *(unsigned int *)&v0->pos.x;
             *p++ = *(unsigned int *)&v0->pos.y;

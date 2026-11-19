@@ -24,18 +24,28 @@ void InpYNPutFadeOut(int frame)
     unsigned int i,j;
     int alpha, frame_offset;
     Quad *quad;
+    int *vis;
+    Animation *an0;
     if (iyncp->time==16) {
-        for (i=0;i<14;i++) {
-            iyncp->visible[i]=0;
-            for (j=0;j<2;j++) iyncp->animation[i][j].enabled=0;
-        }
+        vis=iyncp->visible;
+        an0=iyncp->animation[0];
+        i=0;
+        clear_all:
+        vis[i]=0;
+        for (j=0;j<2;j++) an0[i*2+j].enabled=0;
+        i++;
+        if (i<14) goto clear_all;
         iyncp->active=iyncp->wait?4:0;
     } else {
         if (!iyncp->time) {
-            for (i=9;i<14;i++) {
-                iyncp->visible[i]=0;
-                for (j=0;j<2;j++) iyncp->animation[i][j].enabled=0;
-            }
+            vis=iyncp->visible;
+            an0=iyncp->animation[0];
+            i=9;
+            clear_some:
+            vis[i]=0;
+            for (j=0;j<2;j++) an0[i*2+j].enabled=0;
+            i++;
+            if (i<14) goto clear_some;
         }
         alpha=Kajyuu(128,15-iyncp->time,0,iyncp->time);
         frame_offset = frame * sizeof(Quad[14]);
