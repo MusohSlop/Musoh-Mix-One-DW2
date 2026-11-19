@@ -235,15 +235,7 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
             MOVE_REAR_OF_TARGET(view, target, dir, dir[1], (near + far) * 0.5f, 0.008333334f)
     }
     if (ee_vu0_dist2d(&view->pos, target) > far) {
-        VuVector v;
-        float height = view->pos.v.y;
-
-        ee_vsub_xyzw(v, &view->pos, target);
-        v[1] = 0.0f;
-        sceVu0Normalize(v, v);
-        sceVu0ScaleVector(v, v, far);
-        ee_vadd_xyzw(&view->pos, target, v);
-        view->pos.v.y = height;
+        clamp_view_range(view, target, far);
     } else if (ee_vu0_dist2d(&view->pos, target) < near) {
         clamp_view_range(view, target, near);
     }
