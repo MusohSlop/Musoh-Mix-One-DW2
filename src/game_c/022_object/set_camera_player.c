@@ -31,40 +31,39 @@ void set_camera_player(Player *p)
         return;
     }
     {
-        Actor *b = p->actor;
         int state_flags;
 
-        if (b->mount && b->motion != 80 && b->motion != 79) {
+        if (p->actor->mount && p->actor->motion != 80 && p->actor->motion != 79) {
             if (!(gGameMode & 1024)
-                && ((a->commands & 16384 && b->mount->state->flags & 1) || (b->mount->state->flags & 0x20100)))
+                && ((a->commands & 16384 && p->actor->mount->state->flags & 1) || (p->actor->mount->state->flags & 0x20100)))
                 p->shift = 1;
-            else if (b->keys & 0xffffffff00000000ULL)
+            else if (p->actor->keys & 0xffffffff00000000ULL)
                 p->shift = 0;
-        } else if (b->state->flags & 0x20100)
+        } else if (p->actor->state->flags & 0x20100)
             p->shift = 1;
-        else if ((gGameMode & 1024) || (b->keys & 0xffffffff00000000ULL))
+        else if ((gGameMode & 1024) || (p->actor->keys & 0xffffffff00000000ULL))
             p->shift = 0;
-        target.f[0] = b->pos.f[0];
-        state_flags = b->state->flags;
-        target.f[1] = b->pos.f[1] - 100.0f;
-        target.f[2] = b->pos.f[2];
+        target.f[0] = p->actor->pos.f[0];
+        state_flags = p->actor->state->flags;
+        target.f[1] = p->actor->pos.f[1] - 100.0f;
+        target.f[2] = p->actor->pos.f[2];
         target.f[3] = 1.0f;
         if (state_flags < 0) {
-            BowOfView_Target(&b->aim, &b->bow);
+            BowOfView_Target(&p->actor->aim, &p->actor->bow);
             return;
         }
-        if (!(state_flags & 0x08000000) && b->motion >= 128 && b->frame < b->action->frame
-            && (b->action->flags & 1)) {
-            target.f[0] = b->aim.f[0];
-            target.f[2] = b->aim.f[2];
-            ChargeOfView_Target(&target, &b->rot);
+        if (!(state_flags & 0x08000000) && p->actor->motion >= 128 && p->actor->frame < p->actor->action->frame
+            && (p->actor->action->flags & 1)) {
+            target.f[0] = p->actor->aim.f[0];
+            target.f[2] = p->actor->aim.f[2];
+            ChargeOfView_Target(&target, &p->actor->rot);
             return;
         }
         if (p->shift) {
-            if (b->state->flags & 0x08000000)
-                p->shift = !ShiftOfView_Target_h(&target, &b->rot);
+            if (p->actor->state->flags & 0x08000000)
+                p->shift = !ShiftOfView_Target_h(&target, &p->actor->rot);
             else
-                p->shift = !ShiftOfView_Target(&target, &b->rot);
+                p->shift = !ShiftOfView_Target(&target, &p->actor->rot);
         } else {
             Actor *c = p->actor;
 
@@ -73,7 +72,7 @@ void set_camera_player(Player *p)
             if (c->mount)
                 ChaseOfView_Target_h(&c->aim, &c->rot);
             else
-                ChaseOfView_Target(&target, &b->rot);
+                ChaseOfView_Target(&target, &c->rot);
             p->shift = 0;
         }
     }

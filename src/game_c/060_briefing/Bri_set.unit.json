@@ -16,9 +16,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1534,
+ "score": 1423,
  "blocker": "typed rewrite (wave6/big2g): register allocation/scheduling of the packet-init block and case 3",
  "note": "wave6/big2f: brbuf/temp_t6 and the data externs typed as byte objects (m2c guessed s32*, so every byte offset was scaled by 4) 4975->4351; 64-bit GS constants as (s64)x << n (the draft shifted in int) 4351->4331; wave6/big2g: typed rewrite with inline g_set_GourXYZ/SetInitData/ADD_gScreen/SLL_4 helpers 4331->1982 Nov17 F/E: eight total bounded builds; current-tool baseline1644, initial-clear block-local counter1638 retained. Native packet getters1657, page/shade scratch reuse1638 neutral, GS coordinate bitfields2204, inline clamp1831, typed backdrop1669 rejected. Whole and generated switch-table owned data remain MISMATCH; frame256 versus original272 and broad saved-register/lifetime differences.",
  "checkpoint142": "Original sprite and gouraud initializers distinguish TEX0 and PRIM from the enclosing GIF tags. Type the VIF and GIF headers, the sprite and rectangle rows, and the army palettes. Code diff remains identical at score 1638 and 4460/4460 B. The 24-byte generated switch table remains MISMATCH. An incomplete outer overview array preserves full-address relocation under the pinned small-data profile.",
- "native_dispatch_table": "Read the stage once for the mode adjustment and dispatch. Index the existing rectangle fields by row in case 6, matching the original scaled row calculation. Both changes restore all six entries and all 24 bytes of the generated .rodata table at 0x3b1860. Code remains nonmatching at the original 4460-byte extent with 89 resolved relocations, score 1638 to 1534, and 309 of 1115 original-offset words (183 gains and six losses)."
+ "native_dispatch_table": "Read the stage once for the mode adjustment and dispatch. Index the existing rectangle fields by row in case 6, matching the original scaled row calculation. Both changes restore all six entries and all 24 bytes of the generated .rodata table at 0x3b1860. Code remains nonmatching at the original 4460-byte extent with 89 resolved relocations, score 1638 to 1534, and 309 of 1115 original-offset words (183 gains and six losses).",
+ "s3_r19": "1534 to 1423 from a 560 s blk.py climb (seed 131)."
 }

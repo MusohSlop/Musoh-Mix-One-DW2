@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111-01-swap"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -15,11 +15,11 @@
   "0x2509f8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 9,
- "blocker": "Nine floating-point register operands differ. The grid guard now branches to the original negative-Z return target.",
+ "state": "exact",
+ "score": 0,
  "coordinate_copies": "Use the typed position pointer for the lower bounds and the quadrant-selection snapshots for the upper bounds. This restores the 440-byte extent. Relocated MISMATCH with five resolved relocations and the four-byte .lit4 value matched.",
  "note": "wave6/big2b: profile 2.9-ee-990721-divnop/2.9-ee-991111-01-swap 419->330; wave6/big2c: rewritten from the asm, .lit4 binding 330->53; wave6/big2d: list scan as inline CheckList(link,x,z) 53->33; wave6/big2e tried (no gain): InsideXZ inline in the loop (98-127), px/pz locals per branch (85), null check in the caller so the CheckList param copies land after it as in the original (35; the original's loop then still uses both copy levels: min compares the param copy, max compares the outer value) | wave091/E: no-strict-aliasing leaves score 33.",
  "s2_r4_fp": "s2 r4: FP roles: the original loads position[2] into a short-lived f0, compares it, and copies it into pz (f3) in each arm's delay slot; px is f4. Ours loads pz straight into f12 (an argument-register suggestion) and keeps it there, so px/pz/lower_z shift by one register. The original therefore had a load temp separate from pz (the copy survives), e.g. the compare reading position[2] directly. Tried: compare before 'pz = position[2]' and ?: quarter (29, the arms merge), compare on position[2] directly (9).",
- "s3_r12": "Profile: 990721-divnop + 991111a, which exact siblings use, also scores 9, so the 01-swap assembler is not needed. -da: GCSE PRE makes reg172 (copy of px) and reg173 (copy of pz in both arms) the reaching registers for lower_x/lower_z. The original's loop compares max0 against 172 (f4) and max2 against 173 (f3), not px/pz, and px (f3) dies early. Ours keeps px (f3) and pz (f12) live into the loop. With the loop reading position[0]/position[2] directly (the original's dataflow), pz dies at the PRE copy and the copy is coalesced away (25). A 15-way grid over the lower_x/lower_z sources and max operands bottoms out at 10."
+ "s3_r12": "Profile: 990721-divnop + 991111a, which exact siblings use, also scores 9, so the 01-swap assembler is not needed. -da: GCSE PRE makes reg172 (copy of px) and reg173 (copy of pz in both arms) the reaching registers for lower_x/lower_z. The original's loop compares max0 against 172 (f4) and max2 against 173 (f3), not px/pz, and px (f3) dies early. Ours keeps px (f3) and pz (f12) live into the loop. With the loop reading position[0]/position[2] directly (the original's dataflow), pz dies at the PRE copy and the copy is coalesced away (25). A 15-way grid over the lower_x/lower_z sources and max operands bottoms out at 10.",
+ "s3_r19": "s3 r19 (helper): MATCH under 990721-divnop + 991111a. With no px/pz/lower_x/lower_z locals, the quadrant tests and the loop bounds read position[0]/position[2] directly, so GCSE PRE's reaching-reg copies feed both the min and max compares as in the original."
 }
