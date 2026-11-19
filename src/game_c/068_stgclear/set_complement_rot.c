@@ -1,11 +1,6 @@
 typedef float ReplayVector[4] __attribute__((aligned(16)));
 typedef float ReplayMatrix[4][4] __attribute__((aligned(16)));
 
-typedef struct {
-    int current[2][12];
-    int previous[2][12];
-} ReplayFacingRows;
-
 struct Replay {
     char pad[0x7ab0];
     ReplayMatrix matrix[54];
@@ -16,7 +11,7 @@ struct Replay {
     int count[2];
     int replay_index[2][12], leaders[2][12], indices[2][12], ranks[2][12], opponent[2][12];
     int stars[6][12], code[4][12];
-    ReplayFacingRows direction;
+    int direction[4][12];
 };
 
 extern struct Replay *cl0buf;
@@ -34,42 +29,34 @@ void set_complement_rot(int time)
         struct Replay *view = cl0buf;
         float t = time;
 
-        i = 0;
-        if (view->count[group] > 0) {
-            int target_offset = group * (int)sizeof(view->direction.current[0]);
-            int start_offset = (group + 2) * (int)sizeof(view->direction.current[0]);
+        for (i = 0; i < view->count[group]; i++) {
+            int prev = group + 2;
+            int start_facing = view->direction[prev][i];
+            int target_facing = view->direction[group][i];
+            float target = bf_obj_dir[target_facing];
+            float start = bf_obj_dir[start_facing];
+            float d = target - start;
 
-            do {
-                const unsigned char *directions = (const unsigned char *)&cl0buf->direction;
-                int start_facing = *(const int *)(directions + start_offset);
-                int target_facing = *(const int *)(directions + target_offset);
-                float target = bf_obj_dir[target_facing];
-                float start = bf_obj_dir[start_facing];
-                float d = target - start;
+            if (d < -3.1415927410125732f)
+                d += 6.2831854820251465f;
+            if (d > 3.1415927410125732f)
+                d -= 6.2831854820251465f;
+            d = start + d * t / 30.0f;
+            if (d < -3.1415927410125732f)
+                d += 6.2831854820251465f;
+            if (d > 3.1415927410125732f)
+                d -= 6.2831854820251465f;
 
-                if (d < -3.1415927410125732f)
-                    d += 6.2831854820251465f;
-                if (d > 3.1415927410125732f)
-                    d -= 6.2831854820251465f;
-                d = start + d * t / 30.0f;
-                if (d < -3.1415927410125732f)
-                    d += 6.2831854820251465f;
-                if (d > 3.1415927410125732f)
-                    d -= 6.2831854820251465f;
+            view->rotation[index][1] = d;
+            view->rotation[index][0] = 0;
+            view->rotation[index][2] = 0;
+            view->rotation[index][3] = 1;
+            g_set_objMatrix(view->matrix[index], view->rotation[index],
+                            view->position[index], view->lightMatrix[index],
+                            view->scale[index]);
+            view = cl0buf;
 
-                view->rotation[index][1] = d;
-                view->rotation[index][0] = 0;
-                view->rotation[index][2] = 0;
-                view->rotation[index][3] = 1;
-                g_set_objMatrix(view->matrix[index], view->rotation[index],
-                                view->position[index], view->lightMatrix[index],
-                                view->scale[index]);
-                view = cl0buf;
-
-                index++;
-                target_offset += sizeof(int);
-                start_offset += sizeof(int);
-            } while (++i < view->count[group]);
+            index++;
         }
     }
 }
