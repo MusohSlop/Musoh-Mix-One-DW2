@@ -37,8 +37,8 @@ void army_data_calc(void)
    for(side=0;side<2;side++){
     for(i=0;i<11;i++){
      Army *a=&maindata.army[side][i];
-     a->state[t] = leader_cell((int)sizeof(group_info[0]) * side, a->leader);
-     maindata.army[side][i].soldier[t]=a->morale;
+     a->state[t] = leader_cell((int)sizeof(group_info[0]) * side, (maindata.army[side] + i)->leader);
+     maindata.army[side][i].soldier[t]=(maindata.army[side] + i)->morale;
     }
    }
    {
