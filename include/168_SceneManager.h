@@ -22,7 +22,9 @@ class CVector {
 public:
     float x, y, z, w;
     CVector(float vx, float vy, float vz) : x(vx), y(vy), z(vz), w(1.0f) {}
-    CVector &operator*=(const CMatrix &matrix);
+    /* FAKEMATCH: declared void (the real operator returns CVector &). An unused v0 result makes
+       local-alloc keep SetLightMotion's SetPoint index out of v0 (s2, 11-19); the mangled name is the same. */
+    void operator*=(const CMatrix &matrix);
 };
 
 extern float g_fPI;
