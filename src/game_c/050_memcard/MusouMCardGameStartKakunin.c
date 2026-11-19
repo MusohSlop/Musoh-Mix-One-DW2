@@ -27,6 +27,21 @@ static __inline__ void ResetCardCheck(void)
     Mc2Data.free_true = 0;
 }
 
+/* Mc2GetMcResult body, inlined with case 0 and case 2 as separate arms. */
+static __inline__ int GameStartResult(void)
+{
+    switch (Mc2GetMcType()) {
+    case 1:
+    case 3:
+        return -11;
+    case 0:
+        return Mc2Data.result;
+    case 2:
+        return Mc2Data.result;
+    }
+    return Mc2Data.result;
+}
+
 int MusouMCardGameStartKakunin(void)
 {
     char buffer[256];
@@ -56,7 +71,7 @@ int MusouMCardGameStartKakunin(void)
         frame = wait_vsync();
         Mc2GetInfo(Mc2Data.state % CARD_INFO_STEPS);
         if (Mc2Data.state == CARD_INFO_COMPLETE) {
-            status = McResult();
+            status = GameStartResult();
             if (status < 0) {
                 if (status >= CARD_UNFORMATTED) {
                     result = 0;

@@ -1,0 +1,9 @@
+# Profile exceptions for the closing audit
+
+Re-profiles in a TU that was already mixed, accepted case by case because they unlock a proven byte MATCH
+(main's recommendation under decision 9: mixed-TU re-profiles only for a proven match). Audit these when the
+TU profiles are consolidated.
+
+| Date | TU | Function re-profiled | From | To | Unlocks |
+| --- | --- | --- | --- | --- | --- |
+| 11-19 17:35Z | 177_ModelObj | AddChunk__9CModelObj... (CBaseModelObj::AddChunk) | 990721 / 991111a | 991111 / 991111 (-fno-exceptions) | AddChunkShadowPacket__14CLightModelObj (828 B, s5) |

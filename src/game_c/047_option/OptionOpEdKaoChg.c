@@ -54,22 +54,19 @@ static __inline__ int FindCharacter(int model)
 static __inline__ void SwapDuplicate(int model, int start, int end)
 {
     int i;
-    int *entry;
 
     if (end - start > 1) {
         i = start;
         if (i < end) {
             OpeningStatus *status = &gstatus;
-            entry = &status->roster.edit[i];
             do {
                 if (model == status->roster.edit[i]) {
                     int *edit = status->roster.edit;
 
-                    *entry = edit[ocp->position];
+                    edit[i] = edit[ocp->position];
                     break;
                 }
                 i++;
-                entry++;
             } while (i < end);
         }
     }
@@ -97,14 +94,17 @@ int OptionOpEdKaoChg(void)
 
     if (ocp->group == RESTRICTED_GROUP &&
         !IsSelectable(FindCharacter(gstatus.roster.groups.cast.restricted))) {
-        for (i = 0; i < OPENING_PORTRAITS; i++) {
-            if (oe_extinpmap[i] == 1 &&
-                i != FindCharacter(gstatus.roster.groups.cast.other[0]) &&
-                i != FindCharacter(gstatus.roster.groups.cast.other[1])) {
-                gstatus.roster.groups.cast.restricted = oped_char2modelno[i];
-                break;
+        /* FAKEMATCH: single-pass wrapper adds loop-depth weight to the cast-loop index */
+        do {
+            for (i = 0; i < OPENING_PORTRAITS; i++) {
+                if (oe_extinpmap[i] == 1 &&
+                    i != FindCharacter(gstatus.roster.groups.cast.other[0]) &&
+                    i != FindCharacter(gstatus.roster.groups.cast.other[1])) {
+                    gstatus.roster.groups.cast.restricted = oped_char2modelno[i];
+                    break;
+                }
             }
-        }
+        } while (0);
     }
 
     ocp->position++;
@@ -116,7 +116,15 @@ int OptionOpEdKaoChg(void)
         ocp->position = OPENING_SLOTS;
         ocp->character = OPENING_PORTRAITS;
     } else {
-        ocp->character = FindCharacter(gstatus.roster.edit[ocp->position]);
+        /* FAKEMATCH: three single-pass wrappers add loop-depth weight to the
+           cursor copy's refs so it outranks the cast-loop constant in global-alloc */
+        do {
+            do {
+                do {
+                    ocp->character = FindCharacter(gstatus.roster.edit[ocp->position]);
+                } while (0);
+            } while (0);
+        } while (0);
     }
     return 1;
 }
