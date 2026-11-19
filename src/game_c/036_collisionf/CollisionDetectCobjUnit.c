@@ -11,7 +11,7 @@ static __inline__ int OverlapsXZ(float max_x, float min_x, float max_z, float mi
 int CollisionDetectCobjUnit(const CVector *start, const CVector *end)
 {
     CVec4 minimum, maximum, center;
-    float x, z, row_z;
+    float x, z;
     float min_x, max_x, min_z, max_z;
     int i, cell_x, cell_z, quarter;
     const CollisionNode *link;
@@ -19,25 +19,24 @@ int CollisionDetectCobjUnit(const CVector *start, const CVector *end)
 
     if (start->v[0] == end->v[0] && start->v[2] == end->v[2])
         return 0;
-    z = start->v[2];
-    ee_copy16(minimum, start);
-    ee_copy16(maximum, end);
+    ee_copy16_nomem(minimum, start);
+    ee_copy16_nomem(maximum, end);
     x = start->v[0];
-    row_z = start->v[2];
     for (i = 0; i < 3; ++i) {
         if (minimum[i] > end->v[i])
             minimum[i] = end->v[i];
         if (maximum[i] < start->v[i])
             maximum[i] = start->v[i];
     }
-    cell_x = fptosi(x / 5000.0f);
-    cell_z = fptosi(row_z / 5000.0f);
+    z = start->v[2];
+    cell_x = (int)(x / 5000.0f);
+    cell_z = (int)(z / 5000.0f);
     if (cell_x < 0 || cell_x >= 16 || cell_z < 0 || cell_z >= 16)
         return 0;
     center[0] = ((float)cell_x + 0.5f) * 5000.0f;
     center[2] = ((float)cell_z + 0.5f) * 5000.0f;
     if (x < center[0]) {
-        if (row_z < center[2])
+        if (z < center[2])
             quarter = 0;
         else
             quarter = 2;
