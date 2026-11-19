@@ -51,7 +51,8 @@ void OCommandMsgSetPosMcps2(int frame, int index, int startx, int starty, int fo
 
         if (message) {
             OptionPacket *base = ocp->packets[frame];
-            const unsigned int *font = &OFontSize[fontindex];
+            const unsigned int *table = OFontSize;
+            const unsigned int *font = table + fontindex;
 
             do {
                 OptionSprite *sprite = &base[message->packet].sprite;
