@@ -16,10 +16,11 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 17,
+ "score": 15,
  "blocker": "The initial team-byte lifetime and register allocation of the prior-life timer update still differ.",
  "morale_snapshot": "Read the morale field before publishing the display flag, matching the native tail. The checker compares 552 code bytes and 27 relocations. It gains six original-offset words and loses none, for 127 of 138.",
  "note": "wave5/g2c: builtin abs() gives bltzl; MIN/MAX as ?: on unit->max (HImode temp -> lhu); 268->127. ABS macro 204, profile matrix: 990721 best; wave091-C: defer max/team global stores until after life clamp; snapshot team_id before clamp, 127->54. Eight attempts capped.",
  "native_group_table": "The name lookup uses two 255-entry rows of 80-byte group records, as in the exact situation routines. The original uses 20400-byte row and 80-byte entry strides and the group_info symbol spans 40800 bytes. The unit cursor uses 5344-byte groups of 592-byte units. Pinned comparison remains 54.",
- "checkpoint173": "The gauge name lookup uses independent byte offsets for the 656-byte corps record and 7872-byte side, and for the 80-byte group and 20400-byte side. The existing-life timer retains its prior value and clamps it before subtraction. Eight pinned builds reduced 54 to 29, with 552 bytes in both builds. The eligibility team reload, timer registers and final morale/flag scheduling remain."
+ "checkpoint173": "The gauge name lookup uses independent byte offsets for the 656-byte corps record and 7872-byte side, and for the 80-byte group and 20400-byte side. The existing-life timer retains its prior value and clamps it before subtraction. Eight pinned builds reduced 54 to 29, with 552 bytes in both builds. The eligibility team reload, timer registers and final morale/flag scheduling remain.",
+ "s5_r1_team_byte": "s5 r1: (team = unit->team) == 1 with an unsigned char team, then show = team behind the side check, keeps the team byte in one register (17->15). Left: original copies team then movn zero (we movz team), sign-extend temp register, timer/cond register swap in the prior-life branch; 6 timer rewrites (ternary, timer temp, max temp, delta temp) unchanged."
 }

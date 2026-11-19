@@ -13,16 +13,18 @@ void GDISP_MoveEnemy(void)
     GdUnit *player = maindata.player;
     GdUnit *unit = 0;
     int show = 0;
+    unsigned char team;
 
     if (player->group < 145 && player->index < 9) {
         GdGroup *group = &unit_group[player->group];
 
         unit = &group->units[player->index];
-        if (unit->active && unit->team == 1) {
+        if (unit->active && (team = unit->team) == 1) {
             if (abs(player->x - unit->x) < 2) {
                 if (abs(player->y - unit->y) < 2) {
-                    show = unit->team;
-                    if (maindata.side != group->side)
+                    int side = group->side;
+                    show = team;
+                    if (maindata.side != side)
                         show = 0;
                 }
             }
