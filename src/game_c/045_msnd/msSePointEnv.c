@@ -26,7 +26,9 @@ static __inline__ int CheckEnv(int index,unsigned char id) {
  return result;
 }
 
-static __inline__ unsigned int ModifyWord(unsigned int channel,unsigned int shared,unsigned char value,unsigned int operation) {unsigned int body=shared|value|operation;return channel|body;}
+/* operation is the command nibble (5 volume, 6 pan); shifting it here keeps the word's
+   lui next to its use, so loop.c does not hoist it out of the point loop. */
+static __inline__ unsigned int ModifyWord(unsigned int channel,unsigned int shared,unsigned char value,unsigned int operation) {unsigned int body=shared|value;body|=operation<<28;return channel|body;}
 static __inline__ void ModifyId(unsigned int channel,unsigned char volume,unsigned int pan,unsigned char pitch,unsigned char id) {
  if(g_fSeEnable) {
   unsigned int bank=channel<<25;
@@ -40,7 +42,7 @@ static __inline__ void ModifyId(unsigned int channel,unsigned char volume,unsign
   }
   uSndBatchBuf[count++] = volume_command;
   uSndBatchCnt = count;
-  QueueSound(ModifyWord(bank, shared, pan, 0x60000000));
+  QueueSound(ModifyWord(bank, shared, pan, 6));
  }
 }
 

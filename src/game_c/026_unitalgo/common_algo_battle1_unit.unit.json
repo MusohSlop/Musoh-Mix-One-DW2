@@ -15,9 +15,10 @@
     "0x237cc0"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 39,
+  "state": "exact",
+  "score": 0,
   "note": "register-only: the temporaries forming &unit_group[e].unit[t] get v1/v0/a1 instead of a1/v0/v1 in two blocks (found-contact branch and case 0); everything else matches | wave091/E: eight variants (block-local targets, pointer increments, target helper, flat offset, target-field order) remain 39-68.",
   "continue_e_phase": "Baseline39 reconfirmed. Target address arithmetic and call argument allocation remain the previously capped block-local, helper, pointer increment and field-order patterns; no fresh causal source probe warranted. No source change.",
-  "stage137": "Use the native 32-byte group definition and its type byte at +0x12. The two adjacent-motion cases read the position and unsigned-byte movement argument from the same 592-byte target slot, as shown by the original caller and the callee byte conversion. Six pinned builds retain identical relocated instructions at score 39 and 1232 bytes. The 8-byte literal pool matches. Register allocation for the target address and call setup remains."
+  "stage137": "Use the native 32-byte group definition and its type byte at +0x12. The two adjacent-motion cases read the position and unsigned-byte movement argument from the same 592-byte target slot, as shown by the original caller and the callee byte conversion. Six pinned builds retain identical relocated instructions at score 39 and 1232 bytes. The 8-byte literal pool matches. Register allocation for the target address and call setup remains.",
+  "s2_r42_agent": "s2 r42 (subagent A): 39 -> MATCH. Case 0's target gets its own pseudo t0 (original a0, while the found branch and case 3 use v1): the old single t covered found, case 0 and case 3, and case 0's kind tests pushed it to a1. Case 1/2 reuses t for its target (t = &unit_group[ei].unit[u->target]; tspeed = t->speed; tpos = t->pos;) so the motion compare conflicts with t and gets v1 everywhere (also fixes case 1/2's v0/v1 swap; speed before pos restores addiu s1 before the beq with lbu s2 in its slot). FAKEMATCH case 0 address as an integer sum u->target * sizeof(Unit) + (int)(ei * sizeof(Units) + (int)unit_group): the original expands base = mult + unit_group, target = offset + base like a memory operand (the shorter form 10)."
 }

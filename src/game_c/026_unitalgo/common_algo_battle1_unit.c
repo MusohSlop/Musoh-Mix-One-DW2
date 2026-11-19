@@ -22,7 +22,7 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
 {
     int ei = group_info[enemy][g->target].unit_index;
     int e, i, found;
-    Unit *p, *t;
+    Unit *p, *t, *t0;
     float center[4];
     float angle;
     float heading;
@@ -69,7 +69,9 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
     switch (check_near_unit(u, units, ei)) {
     case 0:
         if (BATTLE_UNIT_TYPE(units) == 4) return;
-        t = &unit_group[ei].unit[u->target];
+        /* FAKEMATCH: integer sum keeps the original operand order (target offset + (group index
+           product + unit_group)), which the pointer form expands the other way round. */
+        t0 = (Unit *)(u->target * sizeof(Unit) + (int)(ei * sizeof(Units) + (int)unit_group));
         if (u->kind != 2 && u->kind != 3) {
             if (u->attack < 3 || (u->index && u->action == 6)) u->order |= 0x14000;
             else u->order |= 0x4000;
@@ -78,7 +80,7 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
         } else {
             u->order |= 0x4000;
         }
-        if (!get_direction(&angle, u->pos, t->pos)) {
+        if (!get_direction(&angle, u->pos, t0->pos)) {
             u->aflags |= 0x80;
             u->face = angle;
         }
@@ -88,10 +90,12 @@ void common_algo_battle1_unit(Group *g, Unit *u, Units *units, int enemy)
     case 2:
         if (BATTLE_UNIT_TYPE(units) == 4) return;
         {
-            Unit *target = &unit_group[ei].unit[u->target];
-            float *tpos = target->pos;
-            unsigned char tspeed = target->speed;
+            float *tpos;
+            unsigned char tspeed;
             float a2;
+            t = &unit_group[ei].unit[u->target];
+            tspeed = t->speed;
+            tpos = t->pos;
             if (u->motion >= 128) return;
             u->order |= 0x4000;
             if (!get_direction(&a2, u->pos, tpos)) {

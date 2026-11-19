@@ -112,6 +112,17 @@ void GDISP_DrawPlayer(void)
         else
             digit = i == 1 ? 0 : 10;
         if (digit == 10) {
+            /* FAKEMATCH: eight dead stores (flow deletes them) raise the loop's pass-1 insn count, so the
+               DImode CLAMP constant is not worth moving in pass 1 and is hoisted in pass 2, after the
+               digit_sprite giv init, as in the original preheader. */
+            s->gs.xyz1.x = 0;
+            s->gs.xyz1.x = 0;
+            s->gs.xyz1.x = 0;
+            s->gs.xyz1.x = 0;
+            s->gs.xyz1.x = 0;
+            s->gs.xyz1.x = 0;
+            s->gs.xyz1.x = 0;
+            s->gs.xyz1.x = 0;
             s->gs.xyz0.x = 0;
             s->gs.xyz0.y = 0;
             s->gs.xyz0.z = 65535;

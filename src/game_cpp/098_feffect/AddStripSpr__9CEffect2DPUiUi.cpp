@@ -102,8 +102,9 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
             *pkt++ = 128;
             *pkt++ = 128;
             *pkt++ = alpha[i + 1][j];
-            *pkt++ = uv[i + 1][j].u << 4;
-            *pkt++ = uv[i + 1][j].v << 4;
+            pkt[0] = uv[i + 1][j].u << 4;
+            pkt[1] = uv[i + 1][j].v << 4;
+            pkt += 2;
             pkt[0] = 0;
             pkt[1] = 0;
             pkt += 2;

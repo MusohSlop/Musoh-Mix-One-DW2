@@ -44,7 +44,7 @@ Download the five private archives below to `~/Downloads/dw2`. The handoff alrea
 
 Checkpoint 152 and later also use the local `dw2-rebuilt-toolchain-recount.tar.gz` archive in the handoff downloads folder. Keep it with the other private prerequisites. Its SHA-256 is `5232ae189e1c831679410d76248f73adbda9d299896bd50ea872c9e8815326a9`.
 
-The `2.9-ee-990721-olddor` profile (patches 07+08, 11-19) needs `dw2-rebuilt-toolchain-olddor-08.tar.gz` (SHA-256 `67e8e66d181eba648ddc72ca14633442460b60ce225a488cd71cf7ecb52214d7`) and the `2.9-ee-990721-divnop-olddor` profile needs `dw2-rebuilt-toolchain-divnop-olddor.tar.gz` (SHA-256 `fd5d91644323b92768c4e58237376778aeda1ad1323488e13222efadd7f99606`), both in the same folder.
+The `2.9-ee-990721-olddor` profile (patches 07+08+11, 11-19) needs `dw2-rebuilt-toolchain-olddor-11.tar.gz` (SHA-256 `d79986a63d94d413179a17ab0cf811167f60dc3b780669174d51ccd4fa60094d`) and the `2.9-ee-990721-divnop-olddor` profile needs `dw2-rebuilt-toolchain-divnop-olddor-11.tar.gz` (SHA-256 `eca93cf8d4f5e9a863fb01edddb1a46a2f1394d64860ce4f03e370ab79a264ee`), both in the same folder.
 
 The restore script recognizes the extra extensions some downloads add and checks each archive's hash. It can also read the older split reconstructed compiler and original SDK backup when those are already available on your PC.
 

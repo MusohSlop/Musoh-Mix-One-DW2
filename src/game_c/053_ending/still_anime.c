@@ -14,6 +14,7 @@ void still_anime(int frame, unsigned int sequence_time, unsigned int index)
     StillBody *p;
     unsigned alpha;
     int elapsed, x, y, width, height, height_divisor;
+    int fade_in_frames, fade_frames;
 
     if (index >= 8)
         return;
@@ -24,21 +25,19 @@ void still_anime(int frame, unsigned int sequence_time, unsigned int index)
     elapsed = anim->time;
     if (elapsed <= anim->duration) {
         alpha = 0;
+        fade_in_frames = STILL_FADE_FRAMES;
         if ((unsigned)elapsed < STILL_FADE_FRAMES)
-        {
-            int rest = STILL_FADE_FRAMES - elapsed;
-            /* FAKEMATCH: empty loop is a sched1 barrier after the li, so the subu issues before the a3 copy and elapsed keeps a3 */
-            do {} while (0);
-            alpha = Kajyuu(0, rest, STILL_OPAQUE, elapsed);
-        }
+            alpha = Kajyuu(0, fade_in_frames - elapsed, STILL_OPAQUE, elapsed);
         else if ((unsigned)(elapsed - STILL_FADE_FRAMES) < 120)
             alpha = STILL_OPAQUE;
         else {
             int fade_elapsed = elapsed - STILL_FADE_OUT_START;
-            int fade_frames = STILL_FADE_FRAMES;
+            fade_frames = STILL_FADE_FRAMES;
             if ((unsigned)fade_elapsed < STILL_FADE_FRAMES)
                 alpha = Kajyuu(STILL_OPAQUE, fade_frames - fade_elapsed, 0, fade_elapsed);
         }
+        /* FAKEMATCH: dead store; it makes fade_frames outlive cse's path, so cse keeps it apart from fade_in_frames and local-alloc sinks each li 60 into its arm after sched1 */
+        fade_frames = STILL_FADE_FRAMES;
         still_color(p, GSPRM_RGBAQ(128, 128, 128, alpha, 1));
         x = Kajyuu(anim->x0, anim->duration - anim->time, anim->x1, anim->time);
         y = Kajyuu(anim->y0, anim->duration - anim->time, anim->y1, anim->time);
