@@ -31,17 +31,17 @@ page wins; `AGENTS.md` still holds the project's standing rules.
 | Root checkout (main session, branch `main`) | `F:\Claude Decomps\DW2\decomp` |
 | Session worktrees (branch `matching-sN`) | `F:\Claude Decomps\DW2\worktrees\sN` |
 | Shared ledger (claims, gates, tips, merges, scoreboard, proof base) | `decomp\.git\dw2-ledger\` |
-| Ranked queue | `census/queue_MMDD.tsv` (rebuilt by main with `tools/wf/queue.py`) |
+| Ranked queue | `census/queue_MMDD.tsv` (rebuilt by main with `docs/wf/queue.py`) |
 | Guest VM (12 vCPU, 16 GB) | `local-runtime\Start-Dw2BuildGuest.ps1`; SSH 127.0.0.1:22647 |
 | Guest proof checkout with runtime | `/home/dw2/dw2-cache/full158/checkout` (do not edit) |
-| Your guest checkout | `/home/dw2/wt/<session>` (`tools/wf/vm.py setup` / `sync`) |
+| Your guest checkout | `/home/dw2/wt/<session>` (`docs/wf/vm.py setup` / `sync`) |
 | Your guest scratch | `/home/dw2/dw2-cache/<session>/` |
 
-All `tools/wf/*.py` run with the Windows Python from your checkout: `python -B tools/wf/<tool>.py`.
+All `docs/wf/*.py` run with the Windows Python from your checkout: `python -B docs/wf/<tool>.py`.
 
 ## The loop for a session
 
-1. **Get functions.** `python -B tools/wf/claim.py next --lane LANE --n 3` hands out the top free rows of your
+1. **Get functions.** `python -B docs/wf/claim.py next --lane LANE --n 3` hands out the top free rows of your
    lane and claims them in the same call. `--dry` only lists. `--parks` also lists parks idle for 2 hours or
    more (read the note; take them with `claim.py take`). For one you picked yourself:
    `claim.py take SYMBOL --note "..."`; it is refused while another session's claim is live.
@@ -57,14 +57,14 @@ All `tools/wf/*.py` run with the Windows Python from your checkout: `python -B t
    sooner): main turns it into a sweep script or climber transform over every remaining unit.
 5. **Install a MATCH.** Write the source and sidecar on Windows (`"state": "exact"`, drop `"score"`, keep the
    right `"tier"`, add one short key naming the decisive change, tag any device `FAKEMATCH:`). Commit on your
-   branch. Then `python -B tools/wf/gate.py`. Only on `GATE OK` run `python -B tools/wf/gate.py --record`.
+   branch. Then `python -B docs/wf/gate.py`. Only on `GATE OK` run `python -B docs/wf/gate.py --record`.
    main merges recorded tips; never merge into main yourself.
 6. **Fresh starts.** Update `docs/local/handoff_<session>.md` (lane, claims in hand, what you tried, levers
    that worked) every round and restart from it every round or two. The ledger carries the state.
 
 ## What the gate checks
 
-`tools/wf/gate.py` proves the committed HEAD in your guest checkout with `docs/local/local_verify.py`
+`docs/wf/gate.py` proves the committed HEAD in your guest checkout with `docs/local/local_verify.py`
 against the proof base, and blocks on: uncommitted changes; matching sessions touching anything outside
 `src/`, `census/notes_*` and `docs/local/handoff_<session>.md`; added inline asm or byte emission; an added
 `volatile` without a `FAKEMATCH:` tag on its line or in the comment block directly above; a newly exact
@@ -88,14 +88,14 @@ A session under 2 KB/h for a full round moves to the best-yield lane on the scor
 
 ## main's merge cycle (every 30-45 minutes)
 
-In the root checkout on `main`: `python -B tools/wf/merge_all.py`. It merges each session's newest recorded
+In the root checkout on `main`: `python -B docs/wf/merge_all.py`. It merges each session's newest recorded
 tip one at a time, re-proves main in `/home/dw2/wt/main`, rolls back any tip whose proof fails, and writes a
 scoreboard line (functions, bytes, % of 1,183,728, KB/h per session). After shared-header or tool changes,
 and at least once a day, main runs the full proof in the guest (`rebuild_sdk_assisted.py`, then
 `verify_all.py --status DIR`), copies the new `status/ledger.json` and `status/progress.json` in, commits
 them, records that commit with `merge_all.py --set-base COMMIT`, and rebuilds the queue.
 
-Every report carries the status line from `python -B tools/wf/status.py`, for example:
+Every report carries the status line from `python -B docs/wf/status.py`, for example:
 `3,451/3,704 functions (93.2%) | 863,388/1,183,728 B (72.94%) | plain C 56.77% | 253 left`.
 
 ## Levers that matched before (try these before inventing new ones)

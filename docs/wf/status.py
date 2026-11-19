@@ -1,7 +1,7 @@
 """status.py: the totals line every report carries (functions, bytes and % of 1,183,728).
 
-  python tools/wf/status.py           totals of this checkout (ledger + newer exact sidecars)
-  python tools/wf/status.py --json    the same as JSON
+  python docs/wf/status.py           totals of this checkout (ledger + newer exact sidecars)
+  python docs/wf/status.py --json    the same as JSON
 """
 import argparse
 import json

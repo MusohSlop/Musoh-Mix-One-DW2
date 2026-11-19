@@ -34,7 +34,7 @@ def queue_file():
     qs = sorted(glob.glob(str(C.main_root() / 'census' / 'queue_*.tsv')) +
                 glob.glob(str(C.ROOT / 'census' / 'queue_*.tsv')), key=lambda p: Path(p).name)
     if not qs:
-        raise SystemExit('no census/queue_*.tsv: run tools/wf/queue.py')
+        raise SystemExit('no census/queue_*.tsv: run docs/wf/queue.py')
     return qs[-1]
 
 

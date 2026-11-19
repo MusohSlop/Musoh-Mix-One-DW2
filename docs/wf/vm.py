@@ -1,8 +1,8 @@
 """vm.py: run commands in the DW2 build VM and keep one VM checkout per session.
 
-  python tools/wf/vm.py run 'CMD'            run a bash command in the guest
-  python tools/wf/vm.py sync [--session S]   push this checkout's HEAD to the guest checkout ~/wt/<session>
-  python tools/wf/vm.py setup [--session S]  create ~/wt/<session> (a git worktree of the proof checkout,
+  python docs/wf/vm.py run 'CMD'            run a bash command in the guest
+  python docs/wf/vm.py sync [--session S]   push this checkout's HEAD to the guest checkout ~/wt/<session>
+  python docs/wf/vm.py setup [--session S]  create ~/wt/<session> (a git worktree of the proof checkout,
                                              runtime directories symlinked from it)
 
 The guest is reached over SSH at 127.0.0.1:22647 with the key in local-runtime/. Commits travel as a git

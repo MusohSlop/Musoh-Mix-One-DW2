@@ -1,6 +1,6 @@
 """queue.py: build the ranked queue of unmatched functions (census/queue_YYMMDD.tsv).
 
-  python tools/wf/queue.py [--out census/queue_1119.tsv]
+  python docs/wf/queue.py [--out census/queue_1119.tsv]
 
 Columns: addr, symbol, size, tu, score, lane, fresh, family, siblings_exact, profile, unit. File order is
 rank; claim.py hands rows out in this order within a lane. Lanes:

@@ -1,9 +1,9 @@
 """merge_all.py: main's merge cycle (about every 30-45 minutes).
 
-  python tools/wf/merge_all.py [--dry] [--only s3 s4]   merge every recorded tip main lacks, one at a time
-  python tools/wf/merge_all.py --set-base COMMIT        record COMMIT as the proof base after a FULL proof
+  python docs/wf/merge_all.py [--dry] [--only s3 s4]   merge every recorded tip main lacks, one at a time
+  python docs/wf/merge_all.py --set-base COMMIT        record COMMIT as the proof base after a FULL proof
                                                         (rebuild_sdk_assisted.py + verify_all.py) passed
-  python tools/wf/merge_all.py --scoreboard             print the scoreboard without merging
+  python docs/wf/merge_all.py --scoreboard             print the scoreboard without merging
 
 Run it in the root checkout, on `main`, with a clean tree. For each session's newest recorded tip
 (<ledger>/tips.jsonl) that main does not contain, it merges the tip (--no-ff), proves the merged main in

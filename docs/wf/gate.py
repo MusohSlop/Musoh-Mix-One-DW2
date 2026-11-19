@@ -1,14 +1,14 @@
 """gate.py: the check before every commit that adds exact functions, and the tip record after it.
 
-  python tools/wf/gate.py [--session S] [--base REV] [--no-proof]   check committed HEAD against main
-  python tools/wf/gate.py --record [--session S]                    after a passing gate: record the tip
+  python docs/wf/gate.py [--session S] [--base REV] [--no-proof]   check committed HEAD against main
+  python docs/wf/gate.py --record [--session S]                    after a passing gate: record the tip
 
 Run it on a clean, committed HEAD. It compares HEAD with its merge base on `main` (or --base) and blocks on:
 
   1. uncommitted changes (the proof must be of the commit that gets merged);
   2. paths outside a matching session's area: s2-s5 change only src/, census/ notes and
      docs/local/handoff_<session>.md. include/, tools/, status/, config/ are main's (or the tool lane's,
-     with --tool-lane) and need a full proof;
+     with --tool-lane) and need a full proof (docs/wf/ itself is main's);
   3. on added source lines: inline asm (asm, __asm__), .word/.byte/.long emission, #pragma GCC optimize,
      section attributes, register-asm variables;
   4. on added source lines: `volatile` or a `FAKEMATCH`-class device without a `FAKEMATCH:` tag on the same
