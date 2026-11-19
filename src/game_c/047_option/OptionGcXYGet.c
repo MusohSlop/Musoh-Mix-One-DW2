@@ -64,10 +64,8 @@ void OptionGcXYGet(int frame, int index, int *outx, int *outy, int first)
             if (first) {
                 OptionMessage *head = entry->head;
                 sprite = sprite_at(base, frame, head->packet);
-                x = (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4;
-                y = (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.y >> 4;
-                *outx = x;
-                *outy = y;
+                *outx = (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4;
+                *outy = (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.y >> 4;
                 return;
             }
             for (message = entry->head; message;) {
