@@ -26,7 +26,7 @@ void still_anime(int frame, unsigned int sequence_time, unsigned int index)
         alpha = 0;
         if ((unsigned)elapsed < STILL_FADE_FRAMES)
             alpha = Kajyuu(0, STILL_FADE_FRAMES - elapsed, STILL_OPAQUE, elapsed);
-        else if ((unsigned)elapsed < STILL_FADE_OUT_START)
+        else if ((unsigned)(elapsed - STILL_FADE_FRAMES) < 120)
             alpha = STILL_OPAQUE;
         else {
             int fade_elapsed = elapsed - STILL_FADE_OUT_START;
