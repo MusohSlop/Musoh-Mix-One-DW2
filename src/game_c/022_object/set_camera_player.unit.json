@@ -3,7 +3,7 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
     "2.9-ee-991111a"
   ],
@@ -18,5 +18,5 @@
   "state": "exact",
   "score": 0,
   "note": " | s3 r4: c = p->actor 24->8; function-scope b/c, c = b, rot via c or p->actor 8-25.",
-  "s3_r19": "s3 r19 (helper): MATCH. The second block reads p->actor-> fresh at each use instead of through a local b, which gives the original's v0 load and a2 reaching-reg copy. The chase branch keeps c = p->actor and passes &c->rot."
+  "s3_r19": "s3 r19 (helper): MATCH. The second block reads p->actor-> fresh at each use instead of through a local b, which gives the original's v0 load and a2 reaching-reg copy. The chase branch keeps c = p->actor and passes &c->rot. Profile: 990721-divnop + 991111a, as the exact 022 siblings use (also MATCH)."
 }
