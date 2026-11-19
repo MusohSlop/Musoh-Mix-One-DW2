@@ -5,7 +5,7 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
 {
     VuVector normal;
     VuVector d;
-    float h, dy, ang, lim, py, ty;
+    float h, dy, ang, lim, py, ty, t;
 
     ee_vsub_xyzw(d, target, &view->pos);
     d[1] = 0.0f;
@@ -41,17 +41,18 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
         if (dy < lim)
             dy = lim;
     }
-    ang = ee_vu0_atan2(dy, 300.0f) + -0.2923426628112793f;
+    ang = ee_vu0_atan2(dy, 300.0f);
+    ang = ang + -0.2923426628112793f;
     py = view->pos.v.y;
     ty = target[1];
-    dy = off + dy;
-    if (ee_fabs_mask(py - ty - dy) > 15.0f
+    t = off + dy;
+    if (ee_fabs_mask(py - ty - t) > 15.0f
         || ee_fabs_mask(ang - view->rot.v.x) > 0.01745329424738884f)
         view->i98 = 35;
     else
         view->i98 = 0;
     if (view->i98) {
-        view->pos.v.y = py + ((ty + dy - py) / ((float)(unsigned int)view->i98));
+        view->pos.v.y = py + ((ty + t - py) / ((float)(unsigned int)view->i98));
         if (ee_vu0_dist2d(&view->pos, target) > range) {
             view->rot.v.x += ((ang - view->rot.v.x) / ((float)(unsigned int)view->i98));
             view_rt2atp(view);
