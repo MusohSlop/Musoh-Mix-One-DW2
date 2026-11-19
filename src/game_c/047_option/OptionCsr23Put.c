@@ -1,4 +1,4 @@
-typedef unsigned long long u64;
+#include "003_system.h"
 
 typedef struct OptionCommand {
     int count, id, arg, y, xpos, ypos;
@@ -73,7 +73,6 @@ extern OptionMenu ost[8];
 extern OptionWork *ocp;
 extern CursorImage oid[96];
 extern OptionStatus gstatus;
-extern volatile int gResV_div;
 extern void OptionGcXYGet(int frame, int index, int *outx, int *outy, int first);
 
 static inline int OffsetX(int x, unsigned int side)
