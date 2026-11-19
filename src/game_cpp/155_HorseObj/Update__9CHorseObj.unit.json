@@ -18,9 +18,9 @@
   "0x2ec338"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
  "note": "wave3/c1: strength-reduced giv i*192 is added base-first (orig giv-first, addu a0,s1,base); index/pointer/char-offset/array-type forms and loop forms all unchanged",
  "blocker": "regalloc: node base (nodes[buffer]) load gets a0 in ours (local-alloc ties it to the node sum) vs a2 in orig. giv-first addu solved by integer address arithmetic (i*192 + (int)nodes[buffer]): pointer_int_sum always puts the pointer first, cse/loop keep the int PLUS order",
- "wave091": "Four fresh RTL-guided source checks: ComposeNode void helper refused inlining (62/INVALID local call), pointer-return helper inlines but2, direct matrix argument expressions2, and valid node base-load/advance2. Baseline restored. Local-alloc ties the dying buffer-base pseudo to node sum and then to a0; repeated pointer assignment retains two definitions but still allocates a0. No fixed-register use, shared header edits or exact dependent changes. Parked without additional concrete lifetime lever."
+ "wave091": "Four fresh RTL-guided source checks: ComposeNode void helper refused inlining (62/INVALID local call), pointer-return helper inlines but2, direct matrix argument expressions2, and valid node base-load/advance2. Baseline restored. Local-alloc ties the dying buffer-base pseudo to node sum and then to a0; repeated pointer assignment retains two definitions but still allocates a0. No fixed-register use, shared header edits or exact dependent changes. Parked without additional concrete lifetime lever.",
+ "s2_r3_match": "s2 r3 MATCH (tie-break subagent): the original computes the node address twice and reload_cse_regs merges the second sum into 'move a2,a0' after allocation, so the dying base gets the a2 suggestion. A helper that adds the matrix slot offset (address += which*size) to the register holding the first sum keeps cse1/gcse/cse2 from reusing it."
 }

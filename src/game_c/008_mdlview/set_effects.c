@@ -76,7 +76,7 @@ typedef struct EffectBone {
 
 static __inline__ float *effect_bone_matrix(EffectBone *bones, int bone)
 {
-    return bones[bone].matrix[*(int *)0x70003FFC];
+    return *(float **)((char *)bones + bone * sizeof(EffectBone) + 0x80 + *(int *)0x70003FFC * 4);
 }
 
 void set_effects(void) {
@@ -122,17 +122,17 @@ void set_effects(void) {
                 var_s4 = 0;
                 var_s3 = var_s1 + 0x2A;
                 do {
-                    var_a1 = var_s4 * 4;
-                    temp_a3 = ((s32) M2C_FIELD(var_s1, EffectActor **, 0x18)->animation->effect_parts >> var_a1) & 0xF;
+                    temp_a3 = ((s32) M2C_FIELD(var_s1, EffectActor **, 0x18)->animation->effect_parts >> (var_s4 * 4)) & 0xF;
                     if (temp_a3 != 0) {
                         if (temp_a3 == 1) {
                             temp_v0 = (var_s4 * 0xEC0) + var_s1;
-                            var_a0 = M2C_FIELD(temp_v0, void **, 0x1260);
                             var_v1_2 = M2C_FIELD(temp_v0, s32 *, 0x1268);
+                            var_a0 = M2C_FIELD(temp_v0, void **, 0x1260);
                         } else {
                             var_a1 = M2C_FIELD(var_s1, s32 *, 8);
-                            var_v1_2 = M2C_FIELD((temp_a3 + gHitPartID), s8 *, -1) + var_s4;
-                            var_a0 = (M2C_FIELD(var_a1, u8 *, 0x26) * 0x130) + (gMotionModelID + 0x48) + (temp_a3 << 5);
+                            var_v1_2 = gHitPartID[temp_a3 - 1] + var_s4;
+                            var_a0 = (M2C_FIELD(var_a1, u8 *, 0x26) * 0x130) + (gMotionModelID + 0x48);
+                            var_a0 += temp_a3 << 5;
                         }
                         if (var_a0 != NULL) {
                             sp[0] = M2C_FIELD(var_a0, float *, 0) + M2C_FIELD(var_a0, float *, 12) * 0.5f;
@@ -145,13 +145,12 @@ void set_effects(void) {
                             temp_s0 = (s8 *)(matrix + 12);
                             temp_v1 = action->flags;
                             if ((temp_v1 & 1) && !(temp_v1 & 0x4000)) {
-                                temp_f0 = frame->current;
-                                if (((f32) action->particle_start_frame <= temp_f0) && (temp_f0 <= (f32) action->particle_end_frame)) {
+                                if (((f32) action->particle_start_frame <= frame->current) && (frame->current <= (f32) action->particle_end_frame)) {
                                     effect_charge_part(sp);
                                 } else {
                                     if ((u8) M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) < 4U && *var_s3 == -1) {
                                         *var_s3 = init_converge_id();
-                                    } else if (temp_f0 < (f32) frame->animation->particle_start_frame) {
+                                    } else if (frame->current < (f32) frame->animation->particle_start_frame) {
                                         temp_a0_2 = *var_s3;
                                         if (temp_a0_2 != -1) {
                                             effect_charge_converge(temp_a0_2, temp_s0);
@@ -178,54 +177,43 @@ void set_effects(void) {
                 M2C_FIELD(var_s1, s8 *, 0x2A) = -1;
                 M2C_FIELD(var_s1, s8 *, 0x2B) = -1;
             }
-            if ((u32) ((u16) frame->motion - 0x7B) < 2U) {
+            if (frame->motion == 0x7B || frame->motion == 0x7C) {
                 temp_a0_3 = M2C_FIELD(var_s1, s8 *, 0x29);
                 if (temp_a0_3 == -1) {
                     M2C_FIELD(var_s1, s8 *, 0x29) = init_converge_id();
                     if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
                         SetVibration(1, 0x14, 0x60);
                         SetVibration(0, 0xA, 1);
-                        goto block_75;
                     }
                 } else {
                     effect_charge_converge_slow(temp_a0_3, &frame->pivot);
                     if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
                         SetVibration(0, 0x28, 0x40);
-                        goto block_75;
                     }
                 }
             } else {
                 M2C_FIELD(var_s1, s8 *, 0x29) = -1;
-                if (frame->wait == 0.0f) {
-                    temp_v1_3 = frame->motion;
-                    temp_a0_4 = (u16) frame->motion;
-                    if (((temp_v1_3 == 0x8D) || (var_v0 = (u32)temp_a0_4 << 0x10, (temp_v1_3 == 0x99))) && (var_v0 = (u32)temp_a0_4 << 0x10, (frame->current == 1.0f))) {
-                        enable_rambu_camera = 0;
-                        if (!(frame->controls & 0x4000) || !(frame->entry->flags & 0x08000000)) {
-                            enable_rambu_camera = 1;
-                        }
-                        rambu_model = M2C_FIELD(var_s1, EffectModelInfo **, 8);
-                        if (rambu_model->kind == 0) {
-                            effect_origin = &frame->pivot;
-                            if (SetViewOfRambu_Spot(effect_origin, &frame->rotation, enable_rambu_camera) != 0) {
-                                gGameModeSet |= 0x400;
-                            } else {
-                                gGameModeSet |= 0x1000;
-                                SetVibration(1, 0x28, 0xFF);
-                                SetVibration(0, 0x3C, 1);
-                            }
-                            effect_rambu_color(effect_origin, M2C_FIELD(var_s1, EffectModelInfo **, 8)->effect_color);
-                        } else {
-                            effect_rambu_color(&frame->pivot, rambu_model->effect_color);
-                        }
-                    } else {
-                        goto block_60;
+                if (frame->wait == 0.0f && (frame->motion == 0x8D || frame->motion == 0x99) && frame->current == 1.0f) {
+                    enable_rambu_camera = 0;
+                    if (!(frame->controls & 0x4000) || !(frame->entry->flags & 0x08000000)) {
+                        enable_rambu_camera = 1;
                     }
-                } else {
-                    var_v0 = (u32)(u16)frame->motion << 0x10;
-block_60:
-                    if ((var_v0 >> 0x10) == 0x6C && !(rand() & 0xF)) {
-                        var_v1_2 = M2C_FIELD(var_s1, s32 *, 0x1264) ? M2C_FIELD(var_s1, s32 *, 0x1268) : M2C_FIELD(var_s1, s32 *, 0x2128);
+                    rambu_model = M2C_FIELD(var_s1, EffectModelInfo **, 8);
+                    if (rambu_model->kind == 0) {
+                        if (SetViewOfRambu_Spot(&frame->pivot, &frame->rotation, enable_rambu_camera) != 0) {
+                            gGameModeSet |= 0x400;
+                        } else {
+                            gGameModeSet |= 0x1000;
+                            SetVibration(1, 0x28, 0xFF);
+                            SetVibration(0, 0x3C, 1);
+                        }
+                        effect_rambu_color(&frame->pivot, M2C_FIELD(var_s1, EffectModelInfo **, 8)->effect_color);
+                    } else {
+                        effect_rambu_color(&frame->pivot, rambu_model->effect_color);
+                    }
+                } else if (frame->motion == 0x6C && !(rand() & 0xF)) {
+                    var_v1_2 = M2C_FIELD(var_s1, s32 *, 0x1264) ? M2C_FIELD(var_s1, s32 *, 0x1268) : M2C_FIELD(var_s1, s32 *, 0x2128);
+                    {
                         matrix = effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), var_v1_2);
                         sp[0] = 30.0f;
                         sp[1] = 0.0f;
@@ -242,17 +230,14 @@ block_60:
                         } else {
                             effect_tsubazeri_part_light(sp, direction);
                         }
-                    } else {
-                        if (frame->motion == 0x33) {
-                            effect_piyo(effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), 11) + 12);
-                        }
                     }
+                } else if (frame->motion == 0x33) {
+                    effect_piyo(effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), 11) + 12);
                 }
-block_75:
-                if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
-                    if (frame->next_motion != 0x4B) {
-                        M2C_FIELD(var_s1, s8 *, 0x28) = -1;
-                    } else if (M2C_FIELD(var_s1, s8 *, 0x28) == -1) {
+            }
+            if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
+                if (frame->next_motion == 0x4B) {
+                    if (M2C_FIELD(var_s1, s8 *, 0x28) == -1) {
                         M2C_FIELD(var_s1, s8 *, 0x28) = init_converge_id();
                     } else {
                         GetViewAtp(sp);
@@ -262,11 +247,10 @@ block_75:
                         }
                         effect_charge(sp);
                     }
-                    goto block_84;
+                } else {
+                    M2C_FIELD(var_s1, s8 *, 0x28) = -1;
                 }
             }
-        } else {
-block_84:
         }
         var_v1 = sp24;
         var_s1 = sp20;

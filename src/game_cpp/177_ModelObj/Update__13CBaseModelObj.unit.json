@@ -18,9 +18,9 @@
   "0x2f4298"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
  "blocker": "The first matrix-buffer load and its use still allocate a0 instead of a2. The buffer pseudo dies into the node address, and local allocation gives both the output-argument register. No remaining scheduling or relocation differences.",
  "note": "wave091 A: recovered native class hierarchy, virtual dispatch, 48-byte orientation copy, scaling, bone composition and frame advance. 297 ->3. Capturing parentIndex before matrix lookup and using the pinned divnop profile reproduce the original ordering and float division latency. Earlier refreshed buffer pointer separated the allocation but scored 13.",
- "wave113": "The inlined typed matrix-set accessor computes the 32-bit byte address from an unsigned index. This preserves the original index-first operand order through loop reduction, improving 3 to 2. Eight bounded builds: diagnostic baseline, direct address and matrix-reference forms both 4, accessor and its const-parameter and explicit-displacement forms 2, extracted compose helper invalid due to its unresolved local call, and a clean final pinned compile. Whole checker MISMATCH, 612/612 bytes, 5 grounded relocations, no owned data. Shared definitions unchanged."
+ "wave113": "The inlined typed matrix-set accessor computes the 32-bit byte address from an unsigned index. This preserves the original index-first operand order through loop reduction, improving 3 to 2. Eight bounded builds: diagnostic baseline, direct address and matrix-reference forms both 4, accessor and its const-parameter and explicit-displacement forms 2, extracted compose helper invalid due to its unresolved local call, and a clean final pinned compile. Whole checker MISMATCH, 612/612 bytes, 5 grounded relocations, no owned data. Shared definitions unchanged.",
+ "s2_r3_match": "s2 r3 MATCH (tie-break subagent): the original computes the node address twice and reload_cse_regs merges the second sum into 'move a2,a0' after allocation, so the dying base gets the a2 suggestion. A helper that adds the matrix slot offset (address += which*size) to the register holding the first sum keeps cse1/gcse/cse2 from reusing it."
 }

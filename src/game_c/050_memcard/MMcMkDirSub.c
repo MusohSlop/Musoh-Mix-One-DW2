@@ -6,7 +6,7 @@ int MMcMkDirSub(int step)
     int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
     switch (step) {
     case 0:
-        switch (CardResult(card)) {
+        switch (CardResult(&Mc2Data)) {
         case -2:
             card = &Mc2Data;
             card->message2 = 4;
