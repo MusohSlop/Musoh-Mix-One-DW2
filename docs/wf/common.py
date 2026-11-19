@@ -172,6 +172,16 @@ def current_state(root=None):
     return res
 
 
+def exact_at(rev='main'):
+    """Addresses exact at a commit (its ledger, plus sidecars that turned exact after it)."""
+    side = sidecars(rev=rev)
+    out = set()
+    for r in ledger_rows(rev=rev):
+        if r['state'] in EXACT or any(j.get('state') in EXACT for _, j in side.get(r['address'], [])):
+            out.add(r['address'])
+    return out
+
+
 def totals(state=None):
     state = state or current_state()
     fn = sum(1 for s in state if s['state'] in EXACT)

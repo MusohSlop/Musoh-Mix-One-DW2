@@ -17,7 +17,7 @@ checkout is main).
   claim.py whoami                                      the session name this checkout claims as
   claim.py list [--all]                                your live claims (or everyone's)
 
-Rows exact on this checkout are never handed out; banked rows are never handed out again.
+Rows exact on main are never handed out; banked rows are never handed out again.
 """
 import argparse
 import glob
@@ -71,7 +71,8 @@ def resolve(tokens, queue):
 
 
 def exact_here():
-    return {s['row']['address'] for s in C.current_state() if s['state'] in C.EXACT}
+    """Exact on main (not on this checkout: a session's own unproved sidecar edit must not block take)."""
+    return C.exact_at('main')
 
 
 def event(sess, ev, addrs, **kw):
@@ -145,7 +146,7 @@ def main():
             for addr in addrs:
                 e = last.get(addr)
                 q = qby.get(addr, {})
-                state = 'exact here' if addr in done else ('queued ' + q.get('lane', '')) if q else 'not queued'
+                state = 'exact on main' if addr in done else ('queued ' + q.get('lane', '')) if q else 'not queued'
                 own = f"{e['s']} {e['ev']} {e['t']} {'live' if live(e) else 'not live'} {e.get('note', '')}" if e else 'no ledger events'
                 print(f"{addr} {q.get('symbol', '')}: {state}; {own}")
             return 0
