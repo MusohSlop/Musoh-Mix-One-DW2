@@ -68,9 +68,10 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int coun
         gour->vertex[2].rgbaq = GSPRM_RGBAQ(0, 0, 0, 0, 1);
         gour->vertex[1].rgbaq = GSPRM_RGBAQ(0, 0, 0, 0, 1);
         gour->vertex[0].rgbaq = GSPRM_RGBAQ(0, 0, 0, 0, 1);
-        gour->vertex[1].xyz.y = y1 * 16;
+        x0 = y1 * 16;   /* reuse of x0 makes y1*16 a multi-block (global) pseudo: a2, untied */
+        gour->vertex[1].xyz.y = x0;
         gour->vertex[3].xyz.y = y3 * 16;
-        gour->vertex[2].xyz.y = y1 * 16;
+        gour->vertex[2].xyz.y = x0;
         pos++;
         gour++;
     }
