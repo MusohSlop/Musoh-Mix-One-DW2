@@ -37,8 +37,8 @@ void army_data_calc(void)
    for(side=0;side<2;side++){
     for(i=0;i<11;i++){
      Army *a=&maindata.army[side][i];
-     a->state[t] = leader_cell(side * (int)sizeof(group_info[0]), a->leader);
-     maindata.army[side][i].soldier[t]=a->morale;
+     a->state[t] = leader_cell((int)sizeof(group_info[0]) * side, (maindata.army[side] + i)->leader);
+     maindata.army[side][i].soldier[t]=(maindata.army[side] + i)->morale;
     }
    }
    {
@@ -59,11 +59,10 @@ void army_data_calc(void)
    if(a->inactive==0&&a->leader!=maindata.leader){
     g=&group_info[side][a->leader];
     eng=a->engaged;mor=a->morale;max=0;
-    e=maindata.army[side^1];
-    for(k=0;k<12;k++,e++)if((eng>>k)&1)if(e->morale>=max)max=e->morale;
+    for(k=0;k<12;k++)if((eng>>k)&1)if(maindata.army[side^1][k].morale>=max)max=maindata.army[side^1][k].morale;
     if(max/100-(short)mor/100>=3&&g->type==2){
      if(a->w26c==0&&check_dead_for_leader(g)==0){
-      if(side==0)set_situation_data((g->data->side^1)?26:27,g->data->name,0,g->x,g->z);
+      if(side==0)set_situation_data((g->data->side^1)==0?27:26,g->data->name,0,g->x,g->z);
       a->kind=1;
       if(g->level<3){
        a->kind=0;

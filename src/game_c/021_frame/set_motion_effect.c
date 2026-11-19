@@ -70,7 +70,7 @@ void set_motion_effect(FrameUnit *u)
     if ((f->motion == 110 && cur == f->speed)
         || (f->motion == 103 && cur == FRAMES(f) - f->speed)
         || (f->motion == 105 && cur == FRAMES(f) - f->speed)
-        || (f->motion == 107 && f->current == 27.0f)) {
+        || (f->motion == 107 && cur == 27.0f)) {
         pos[0][0] = 0.0f;
         pos[0][1] = -50.0f;
         pos[0][2] = -100.0f;
@@ -139,9 +139,11 @@ void set_motion_effect(FrameUnit *u)
             msSeOn3D(u->bytes[23] != 0, 22, 60, &f->pivot_x);
     }
     {
-        int npc = u->bytes[23] != 0;
+        int npc;
 
-        if (fptosi(f->current) == f->entry->se_frame) {
+        t = fptosi(f->current);
+        npc = u->bytes[23] != 0;
+        if (t == f->entry->se_frame) {
             se = f->entry->se;
             if (se == 21)
                 msSeOn3D(npc, 21, 60, &f->pivot_x);

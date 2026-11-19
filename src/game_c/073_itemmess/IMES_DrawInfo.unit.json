@@ -15,8 +15,7 @@
   "0x2c1608"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 12,
+ "state": "exact",
  "r2_store_order_climb": "Statement-order hill climb (one statement per line, data dependencies kept) over the rotation setup, view copy, width/vertex construction and texture-coordinate runs, three rounds: 64 -> 12. Residual: FP register choice for the ofs[0] reload and the order of the last five vertex stores.",
  "blocker": "Pre-clipping display-table addressing and vertex construction still differ. The timer copy, packet fields, function size, and original branch offsets now agree.",
  "note": "wave091-A: typed inline project_fog_vertex models both original Apply/Scale/FTOI sequences, matching the recovered draw_sheet_light helper; native sprite position/texture helpers and word/halfword coordinate union. Six attempts: projection424; sprite/CLAMP helpers+alpha branch426; typed coordinates+original CLAMP grouping407; vertex_xy helper453 rejected; explicit coordinate union407; texture-width getter590 rejected. Kept407, valid whole MISMATCH with no owned data. Parked without another concrete semantic lever; two attempts remain. C continuation: canonical GS CLAMP field expression gives407->143; original lookup order (top pair, lower right, lower left) gives143->74 and restores DispTable+4 hoist. Eight total bounded attempts; final checker valid MISMATCH, no owned data. Source frame560 preserved. Resume A: actual GS unsigned Z fields (and stage-title helper parameter) retain score after baseline, one type probe and final valid whole check. Canonical XYZ ordering already present; no repeat alpha/float/cursor variants. Recover the 208-byte VIF sprite stride using the native GsprmSprtPacket from exact GSPRM_InitSprtPacket and the trailing quadword padding verified in IMES_InitInfo. Exact IMES_SetInfo verifies the item owner pointer. Evaluate the upper-row timer condition before capturing the timer for the lower row and opacity; this restores the original copy and instruction count. Direct MISMATCH 1816/1816 bytes, 45 relocations, no owned data.",
@@ -27,5 +26,6 @@
   "upper scroll condition ahead of remaining timer snapshot 67",
   "native 208-byte sprite stride with timer lifetime retained 64",
   "display row pointer 510, paired vertical endpoints 64"
- ]
+ ],
+ "r5_s5_x2_stores": "s5: issue the two x2 stores ([6][0], [5][0]) right after x2 = hw - w[1], ahead of the ofs[1] row stores: MATCH."
 }

@@ -130,26 +130,27 @@ static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
         env->clut = new SLoadPacket[s->header->clutnum];
         if (!env->clut)
             return false;
-        int i = 0;
-        if (s->header->clutnum > 0) {
-            do {
+        for (int i = 0; i < s->header->clutnum; i++) {
+            {
                 THeader *h = s->header;
                 if (h->psm == 19) {
                     SLoadPacket *p = TransferAt(env->clut, i);
                     int psm = h->clutpsm;
+                    GsBitbltbuf *bb = &p->bitbltbuf.f;
                     p->trxreg = (u64)16 | ((u64)16 << 32);
-                    p->bitbltbuf.f.DBW = 2;
-                    p->bitbltbuf.f.DBP = 0;
-                    p->bitbltbuf.f.DPSM = psm;
+                    bb->DBP = 0;
+                    bb->DBW = TrxBufWidth(16);
+                    bb->DPSM = psm;
                 } else if (h->psm == 20) {
                     SLoadPacket *p = TransferAt(env->clut, i);
                     int psm = h->clutpsm;
+                    GsBitbltbuf *bb = &p->bitbltbuf.f;
                     p->trxreg = (u64)8 | ((u64)2 << 32);
-                    p->bitbltbuf.f.DBW = 2;
-                    p->bitbltbuf.f.DBP = 0;
-                    p->bitbltbuf.f.DPSM = psm;
+                    bb->DBP = 0;
+                    bb->DBW = TrxBufWidth(8);
+                    bb->DPSM = psm;
                 }
-            } while (++i < s->header->clutnum);
+            }
         }
     }
     return true;
@@ -193,7 +194,7 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
         int m = 0;
         if (s->header->mipnum > 0) {
             do {
-                SLoadPacket *p = TransferAt(s->env[k].mip, m) + 1;
+                SLoadPacket *p = &s->env[k].mip[m + 1];
                 THeader *h = s->header;
                 int w = h->width >> (m + 1), ht = h->height >> (m + 1), psm = h->psm;
                 GsBitbltbuf *bb = &p->bitbltbuf.f;

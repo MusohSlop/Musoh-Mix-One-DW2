@@ -16,10 +16,11 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 218,
- "blocker": "Argument setup, inner-loop register allocation and branch layout remain. The native destination y cursor starts from the display offset and advances per macroblock.",
+ "score": 104,
+ "blocker": "loop.c hoists endx-1/endy-1 out of both loops; the original computes them inside the inner if, keeping endx in s7 and endy in s6.",
  "wave091": "Late q251, reused tags parameter240, late macroblock dimensions288/272, image pointer in loop header240, bitwise EOP287, split arrays306. Retain240.",
  "wave091_C": "Targeted no-rerun-loop-opt remains240; no source change.",
  "wave091_F": "Four fresh checks including baseline. Native endy bound calculation after initial DMA tag restores original y-limit setup placement,240->231. Typed crop-axis helper266 and both limits after tag244 rejected. Whole960/956B valid MISMATCH, no owned data. Remaining argument and inner-loop allocation.",
- "wave115": "Eight canonical object comparisons including baseline. Original 0x306e5c loads y offset into the inner-loop position register and 0x306f80 advances it by 16 for each macroblock. Retain the corresponding destination cursor, 231 to 218, valid whole MISMATCH 964/956 B, 11 grounded relocations and no owned data. Height-first initialization alone scored 223; native display buffer inclusion was code-neutral and other probes regressed or tied."
+ "wave115": "Eight canonical object comparisons including baseline. Original 0x306e5c loads y offset into the inner-loop position register and 0x306f80 advances it by 16 for each macroblock. Retain the corresponding destination cursor, 231 to 218, valid whole MISMATCH 964/956 B, 11 grounded relocations and no owned data. Height-first initialization alone scored 223; native display buffer inclusion was code-neutral and other probes regressed or tied.",
+ "s2_r1_tailcall": "s2 r1: the 24-byte struct t was a stack slot, and 990721 sibcall.c drops every sibcall when frame_offset != 0; six scalars restore the closing j setDMAscTag, the 192-byte frame and the spill layout, 218->104. Left: loop.c hoists endx-1/endy-1 out of both loops (original computes them in the inner if), so endx/endy spill; eop test order j-first, plus1/bitand/nested-if/lastvars/cond-order variants tied or worse."
 }
