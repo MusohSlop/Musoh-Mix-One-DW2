@@ -149,7 +149,7 @@ void move_comalgo(void)
     g = unit_group;
     for (i = 0; i < 145; i++, g++) {
         if (!g->inactive && g->info_index < 255) {
-            enemy_for_check = g->side ? enemy_for_check_org : enemy_for_check_org + 255;
+            if (g->side) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
             unit_algo(g);
             if (g->side == 1)
                 total += (group_info[g->side] + g->info_index)->unit_count;
@@ -158,7 +158,7 @@ void move_comalgo(void)
     if (!(gGameMode & 992)) {
         info = group_info[0];
         for (side = 0; side < 2; side++) {
-            enemy_for_check = side ? enemy_for_check_org : enemy_for_check_org + 255;
+            if (side) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
             for (i = 0; i < 255; i++, info++) {
                 if (i % 4 == maindata.elapsed % 4 && !info->dead && info->slot == 145)
                     group_algo(info);
@@ -168,7 +168,7 @@ void move_comalgo(void)
 
     info = group_info[0];
     for (side = 0; side < 2; side++) {
-        enemy_for_check = side ? enemy_for_check_org : enemy_for_check_org + 255;
+        if (side) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
         for (i = 0; i < 255; i++, info++)
             if (info->dead)
                 group_resurrection(info);

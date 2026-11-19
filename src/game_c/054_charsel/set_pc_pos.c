@@ -49,17 +49,17 @@ void set_pc_pos(void)
  }
  setup_View();
  r=((float)(csel_buff->count-9)*300.0f / 19.0f)+200.0f;
- csel_buff->base[2]=-r;
  i=0;
  csel_buff->base[0]=0;
  csel_buff->base[1]=0;
  csel_buff->base[3]=1.0f;
- csel_buff->interest[1]=-100.0f;
+ csel_buff->pos[1]=-260.0f;
  csel_buff->pos[0]=csel_buff->base[0];
  csel_buff->interest[0]=csel_buff->base[0];
  csel_buff->interest[2]=-r;
+ csel_buff->base[2]=-r;
  csel_buff->pos[3]=1.0f;
- csel_buff->pos[1]=-260.0f;
+ csel_buff->interest[1]=-100.0f;
  csel_buff->radius=r;
  n=sel;
  csel_buff->interest[3]=1.0f;
