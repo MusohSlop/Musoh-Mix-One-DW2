@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 842,
+ "score": 756,
  "blocker": "rewritten in orig statement order (inverted count tests give the cross-jumped then-blocks; fy/cfy locals); remaining: original spills 7 pseudos (row,mvy,blk,mcidx,idx,n,flagsc at 0..24(sp), frame 176) where ours spills 4 (frame 160), plus tx reassociation (orig adds by+bx first) and end-store order",
- "wave091": "Move luma buffer pointer calculation before destination/count setup:861 ->842. Early interpolation index889, combined896, coordinate regroup861, coordinate local895, early selector997, parameter chroma reuse861. Still missing original seven-spill frame."
+ "wave091": "Move luma buffer pointer calculation before destination/count setup:861 ->842. Early interpolation index889, combined896, coordinate regroup861, coordinate local895, early selector997, parameter chroma reuse861. Still missing original seven-spill frame.",
+ "s2_r19_agent": "s2 r19 (subagent B): 842 -> 756, size 1060 of 1072: the tail writes _mbcont.e[_mbcont.cur].field[n] per statement (the original's three daddu copies of one entry address mean each store re-evaluated the global expression; a cached e pointer gives one base register) and buf = e.buf + n * 0x600 after mcidx (the original reloads cur there). Left: the seven-spill frame (original spills row, mvy, blk, mcidx, idx, n, flagsc, frame 176; ours row, n, mcidx, idx, frame 160; mvy/n/flagsc sit in s8/s5/s7 in ours, mvxx/ac in t-regs), and the tail store order (src0/src1 before the entry stores, one cur load)."
 }
