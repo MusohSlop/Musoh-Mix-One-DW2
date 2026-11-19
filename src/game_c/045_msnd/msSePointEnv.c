@@ -26,13 +26,11 @@ static __inline__ int CheckEnv(int index,unsigned char id) {
  return result;
 }
 
-static __inline__ unsigned int ModifyWord(unsigned int channel,unsigned int shared,unsigned char value,unsigned int operation) {unsigned int body=shared|value|operation;return channel|body;}
+/* operation is the command nibble (5 volume, 6 pan); shifting it here keeps the word's
+   lui next to its use, so loop.c does not hoist it out of the point loop. */
+static __inline__ unsigned int ModifyWord(unsigned int channel,unsigned int shared,unsigned char value,unsigned int operation) {unsigned int body=shared|value;body|=operation<<28;return channel|body;}
 static __inline__ void ModifyId(unsigned int channel,unsigned char volume,unsigned int pan,unsigned char pitch,unsigned char id) {
  if(g_fSeEnable) {
-  /* FAKEMATCH: dead early store, not original intent. It makes pan_command the first pseudo
-     copied in from ModifyId, so the pan word wins its global-alloc tie with volume_command
-     (4 refs / 17 insns each) and takes s2, which bank then shares (original s2/s3). */
-  unsigned int pan_command = 0;
   unsigned int bank=channel<<25;
   unsigned int shared=(pitch<<14)|(id<<7);
   unsigned int body = shared | volume | 0x50000000;
@@ -44,8 +42,7 @@ static __inline__ void ModifyId(unsigned int channel,unsigned char volume,unsign
   }
   uSndBatchBuf[count++] = volume_command;
   uSndBatchCnt = count;
-  pan_command = ModifyWord(bank, shared, pan, 0x60000000);
-  QueueSound(pan_command);
+  QueueSound(ModifyWord(bank, shared, pan, 6));
  }
 }
 
