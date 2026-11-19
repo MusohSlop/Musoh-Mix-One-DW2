@@ -91,8 +91,8 @@ void stgclear3_init(void)
     for (i = 0; i < cl3buf->count - 1; i = m) {
         m = i + 1;
         for (j = 0; j < cl3buf->count - m; j++) {
-            k = j + 1;
             tmp = cl3buf->rank[j * 3 + 1];
+            k = j + 1;
             if (tmp < cl3buf->rank[k * 3 + 1]) {
                 cl3buf->rank[j * 3 + 1] = cl3buf->rank[k * 3 + 1];
                 cl3buf->rank[k * 3 + 1] = tmp;
@@ -107,8 +107,8 @@ void stgclear3_init(void)
     }
     for (i = 0; i < cl3buf->count - 1; i = end + 1) {
         tmp = cl3buf->rank[i * 3 + 1];
-        n = 0;
         k = i + 1;
+        n = 0;
         if (k < cl3buf->count && cl3buf->rank[k * 3 + 1] == tmp) {
             do {
                 n++;
@@ -167,9 +167,9 @@ void stgclear3_init(void)
         xy.rect.v[1] += tmp;
         g_set_font_moji3(&cl3buf->font, chara_name[cl3buf->rank[i * 3]], xy.rect.v, 0);
         g_strcpy2(cl3buf->text, cl3_data[1]);
+        xy.rect.v[1] += tmp;
         xy.head = glyphs[1].words64[0];
         xy.rect.words[2] = glyphs[1].rows[0].words[2];
-        xy.rect.v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->rank[i * 3 + 1]);
         g_strcpy2(cl3buf->text, cl3_data[2]);
         xy.rect = glyphs[1].rows[1];
