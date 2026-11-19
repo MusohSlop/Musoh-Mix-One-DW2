@@ -163,8 +163,8 @@ static __inline__ int view_in_yz(View *view, VuVector target)
 }
 
 /* Keep the view between near and far of the target in the xz plane, height unchanged. The original
-   keeps two copies of this tail (0x2058c8 and 0x205978), so each range gets its own helper with the
-   call-site vadd form; one shared helper is cross-jumped into a single tail. */
+   keeps two copies of this tail (0x2058c8 and 0x205978), so each range gets its own helper and the near
+   one uses the call-site vadd form; with one shared helper the tails are cross-jumped into one. */
 static __inline__ void clamp_view_far(View *view, VuVector target, float range)
 {
     VuVector v;
@@ -173,7 +173,7 @@ static __inline__ void clamp_view_far(View *view, VuVector target, float range)
     v[1] = 0.0f;
     sceVu0Normalize(v, v);
     sceVu0ScaleVector(v, v, range);
-    EE_VADD_XYZW(&view->pos, target, v);
+    ee_vadd_xyzw(&view->pos, target, v);
     view->pos.v.y = y;
 }
 
