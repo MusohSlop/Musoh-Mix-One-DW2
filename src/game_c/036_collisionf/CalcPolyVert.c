@@ -28,7 +28,7 @@ int CalcPolyVert(float *position, float *normal, const float *from, const float 
     const CVector *vertex = (const CVector *)vertices;
     int i, j;
     float radius = 50.0f;
-    float end_distance, dot, offset;
+    float end_distance, dot, offset, from_dot, start_dot, distance;
 
     if (collAttr & 4)
         radius = 100.0f;
@@ -37,13 +37,14 @@ int CalcPolyVert(float *position, float *normal, const float *from, const float 
     dot = ee_vdot3(&shifted_to, plane);
     offset = plane[3];
     end_distance = dot + offset;
-    dot = ee_vdot3(from, plane);
-    if (!(dot + offset >= 0.0f && end_distance <= 0.0f))
+    from_dot = ee_vdot3(from, plane);
+    distance = from_dot + offset;
+    if (!(distance >= 0.0f && end_distance <= 0.0f))
         return 0;
     ee_vadd_xyzw(&shifted_from, from, &radial);
-    dot = ee_vdot3(&shifted_from, plane);
-    dot += offset;
-    if (!CrossPoint(&cross, &shifted_from, (const CVector *)direction, plane, dot))
+    start_dot = ee_vdot3(&shifted_from, plane);
+    distance = start_dot + offset;
+    if (!CrossPoint(&cross, &shifted_from, (const CVector *)direction, plane, distance))
         return 0;
     ee_copy16(&minimum, vertex);
     ee_copy16(&maximum, vertex);

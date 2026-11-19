@@ -30,10 +30,16 @@ void revise_angle(Frame *obj)
         if (diff <= -3.1415927f)
             diff += 6.2831855f;
     }
-    remaining = obj->step;
+    /* FAKEMATCH: identical arms. The join label ends the cse block, so the step reload in
+       MinFloat's argument survives cse1 and gcse turns it into the original's copy of this
+       load; jump2 merges the arms and deletes the test. */
+    if (obj != 0)
+        remaining = obj->step;
+    else
+        remaining = obj->step;
     if (remaining != 0.0f) {
         float speed = obj->speed;
-        float amount = MinFloat(speed, remaining);
+        float amount = MinFloat(speed, obj->step);
 
         diff = diff * amount / remaining;
         obj->step = remaining - amount;
