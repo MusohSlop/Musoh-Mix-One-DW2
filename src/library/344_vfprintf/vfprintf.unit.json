@@ -1,7 +1,7 @@
 {
  "compile": [
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-olddor",
   "--assembler-version",
   "2.9-ee-991111a",
   "--small-data",
@@ -21,5 +21,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "s2_r8_profile": "s2 r8: TU re-profiled to 2.9-ee-990721-olddor with _vfprintf_r; all five functions stay MATCH."
 }

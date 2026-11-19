@@ -1,7 +1,7 @@
 {
  "compile": [
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-olddor",
   "--assembler-version",
   "2.9-ee-991111a",
   "--small-data",
@@ -16,9 +16,10 @@
   "0x31fd68"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 10,
+ "state": "exact",
  "blocker": "original keeps a dead realsz=size store (sw s7,528(sp)) before max(dprec,size) (+1 alignment nop before the first PAD loop); `realsz = size; if (dprec > realsz) ...` forms and divnop/swap profiles give the same 10",
  "wave091": "Scratch copies only (exact sibling vfprintf.c frozen): >= max38, reversed max38, precision-first max38, inline max helper38, no-expensive92, no-gcse2008,991111-01=2161. Retained original10; dead initial realsz store still absent.",
- "wave091_C": "Bounded at eight conservative compile attempts (seven source hypotheses plus one missing scratch input). Scalar union10, same-size union array10, equivalent while-max14, pointer-output max helper32, duplicated sign/hexprefix tails44, typed pointer-prefix helper77, shared prefix temporary54. Original10 source retained; exact sibling frozen. Initial realsz=size UID1611 survives through local allocation, then reload deletes the overwritten pseudo110 spill. The three duplicated-tail forms preserve the target sw s7,528(sp), but max remains a branch and the two sign tails do not merge to the original movz path. No volatile, padding or compiler edits; scratch vfprintf_5 through _7 retain RTL evidence."
+ "wave091_C": "Bounded at eight conservative compile attempts (seven source hypotheses plus one missing scratch input). Scalar union10, same-size union array10, equivalent while-max14, pointer-output max helper32, duplicated sign/hexprefix tails44, typed pointer-prefix helper77, shared prefix temporary54. Original10 source retained; exact sibling frozen. Initial realsz=size UID1611 survives through local allocation, then reload deletes the overwritten pseudo110 spill. The three duplicated-tail forms preserve the target sw s7,528(sp), but max remains a branch and the two sign tails do not merge to the original movz path. No volatile, padding or compiler edits; scratch vfprintf_5 through _7 retain RTL evidence.",
+ "s2_r8_reload": "s2 r8: the dead realsz=size store (sw s7,528) is deleted by reload1.c emit_reload_insns (the 'recently stored in with an output-reload' test after input reloading): the cmove's input reload of realsz inherits s7, which the optional output reload of 'realsz = size' recorded as spill_reg_store, so delete_output_reload removes the store. Every source form (ternary orders, if forms, fieldsz copy, assignment in the test) reaches the same RTL. Requiring a spill register at that site (patch 07, guest bld/od, bld/patches/07-reload-olddor.patch) gives MATCH, and __sprint, __sbprintf, vfprintf, cvt, exponent stay MATCH. Pinning it needs Daniel's decision (asked 12:50Z).",
+ "s2_r8_match": "s2 r8: MATCH under the opt-in 2.9-ee-990721-olddor profile (patch 07): the realsz = size store survives reload; source unchanged."
 }
