@@ -15,8 +15,8 @@
   "0x258790"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 117,
+ "state": "exact",
  "pool_base_and_index": "Keep the selected pool base from the initial scan through allocation. A condition-first scan and this unit's GCSE setting preserve the post-scan index reload. The candidate recovers the 1076-byte extent and 215 of 269 original-offset words, up from 15. Both jump tables match all 64 read-only bytes, the 4-byte static slot matches, and all 69 code relocations resolve.",
- "blocker": "Remaining differences are the scan exit and local register roles for the index, pool, list head and tail."
+ "blocker": "Remaining differences are the scan exit and local register roles for the index, pool, list head and tail.",
+ "s4_match": "MATCH under the TU sibling profile (990721/991111a, no -fno-gcse): each case scans and indexes the global pool (SheetObjStack[i] ...) directly instead of a local pool copy; gcse then makes the per-case reaching-reg copy the shared tail uses, as in the original."
 }
