@@ -22,7 +22,9 @@ int search_target_point(float *position, unsigned char *cell, ComVec *out, unsig
         count = map_target_index[cell[0]][cell[1]].count;
         start = map_target_index[cell[0]][cell[1]].first;
     }
-    i = 0;
+    /* FAKEMATCH: the triple empty do-while raises i's loop-depth weight in global-alloc so i
+       outranks failed and count (original i/failed/count = s2/s3/s4). */
+    do do do i = 0; while (0); while (0); while (0);
     if (count) {
         index = start;
         do {

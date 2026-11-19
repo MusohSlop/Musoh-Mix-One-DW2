@@ -1,27 +1,28 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x278f50"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 11,
- "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function. C continuation: Native 144-byte font packets and 754-packet frame indexing restore base offset grouping;137->125. Fresh baseline/native/profile991111 three checks; alternate frontend unchanged. Special flag and separate width/height/zero lifetimes remain. Keep width and height separately across the compact-glyph branches and preserve the original position-helper axes. This recovers the width-to-height copies, loop x-step, and one saved register. Exact OptionAnimeCommandMsg establishes the two-animation message, list and packet payload fields. Native declarations and shared display globals preserve all baseline instructions. Head-pointer, glyph rectangle and baseline-offset variants were worse.",
- "blocker": "The second divide guard still suppresses its output. In the EE compiler div_trap pattern, the prior trap anti-dependency suppresses it if the comparison uses hard $0. The original retains a loop-local zero register. Compact glyph flag/prologue scheduling also differs.",
- "native_glyph_geometry": "The glyph builder establishes the VIF/GIF packet header and native GS RGBAQ, UV and XYZ2 vertex. The original font-size words are 16, 20 and 32, with unsigned halving and signed height division. Original 0x278fd4–0x2790b8 confirms compact glyphs for list 102 after the first eleven and separate signed Y and height divisor samples. Unsigned fixed-point shifts preserve the low halfword for negative coordinates. Direct MISMATCH 344/372 bytes, score 87, seven resolved relocations, no owned data, and every comparison row identical to baseline.",
- "matching_followup": "The joint list/count predicate recovers signed SLTI 11, the loop-invariant 1, and MOVN. Relocation-aware MISMATCH 352/372 bytes, score 87 to 76, 9/93 same-offset words, seven relocations, no owned data. The frontend still emits one of the two original division guards.",
- "r3_Q6": "Write the sprite rectangle directly in the loop (the inline helper let integrate.c fold the divide-trap zero and drop the second trap) and take the font pointer as a copy, inside the guard, of a size cursor computed after the compact flag (76 to 13). x0/x1 shift order and compact-flag register remain.",
- "r4_V4_shifted_x_locals": "13 -> 11: compute sx1 = x1 << 4 before sx0 = x0 << 4 as locals so the x1 shift gets the lower sched1 LUID and issues first in sched2. Left: xori compact flag tied to the dying index register a1 (original v0); compare placement/type variants (in-if, in-loop, before list read, u8, ternary) no gain.",
- "r5_s5_compact_first": "s5: the compact test ahead of the list read (also before the size pointer, as !(index ^ 102), via an ocp or list local) costs 44-48; the xori still needs a result register not tied to the dying index."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x278f50"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 11,
+  "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function. C continuation: Native 144-byte font packets and 754-packet frame indexing restore base offset grouping;137->125. Fresh baseline/native/profile991111 three checks; alternate frontend unchanged. Special flag and separate width/height/zero lifetimes remain. Keep width and height separately across the compact-glyph branches and preserve the original position-helper axes. This recovers the width-to-height copies, loop x-step, and one saved register. Exact OptionAnimeCommandMsg establishes the two-animation message, list and packet payload fields. Native declarations and shared display globals preserve all baseline instructions. Head-pointer, glyph rectangle and baseline-offset variants were worse.",
+  "blocker": "The second divide guard still suppresses its output. In the EE compiler div_trap pattern, the prior trap anti-dependency suppresses it if the comparison uses hard $0. The original retains a loop-local zero register. Compact glyph flag/prologue scheduling also differs.",
+  "native_glyph_geometry": "The glyph builder establishes the VIF/GIF packet header and native GS RGBAQ, UV and XYZ2 vertex. The original font-size words are 16, 20 and 32, with unsigned halving and signed height division. Original 0x278fd4\u20130x2790b8 confirms compact glyphs for list 102 after the first eleven and separate signed Y and height divisor samples. Unsigned fixed-point shifts preserve the low halfword for negative coordinates. Direct MISMATCH 344/372 bytes, score 87, seven resolved relocations, no owned data, and every comparison row identical to baseline.",
+  "matching_followup": "The joint list/count predicate recovers signed SLTI 11, the loop-invariant 1, and MOVN. Relocation-aware MISMATCH 352/372 bytes, score 87 to 76, 9/93 same-offset words, seven relocations, no owned data. The frontend still emits one of the two original division guards.",
+  "r3_Q6": "Write the sprite rectangle directly in the loop (the inline helper let integrate.c fold the divide-trap zero and drop the second trap) and take the font pointer as a copy, inside the guard, of a size cursor computed after the compact flag (76 to 13). x0/x1 shift order and compact-flag register remain.",
+  "r4_V4_shifted_x_locals": "13 -> 11: compute sx1 = x1 << 4 before sx0 = x0 << 4 as locals so the x1 shift gets the lower sched1 LUID and issues first in sched2. Left: xori compact flag tied to the dying index register a1 (original v0); compare placement/type variants (in-if, in-loop, before list read, u8, ternary) no gain.",
+  "r5_s5_compact_first": "s5: the compact test ahead of the list read (also before the size pointer, as !(index ^ 102), via an ocp or list local) costs 44-48; the xori still needs a result register not tied to the dying index.",
+  "s3_r27_helperO": "11: in our sched1 order the xori temp (r101) is born before the head-list lw (insn 36), overlapping v0 (r97), v1, a0, so local-alloc gives it a1; the original schedules the load first and the temp gets v0. Inline flag helper / !(index^102) 11, index-102==0 27, moving sizes pointer or head read +-8 B (44-50)."
 }
