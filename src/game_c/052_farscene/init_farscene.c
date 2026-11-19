@@ -16,40 +16,76 @@ extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
 extern void init_gour_tag(Gour152*,int),init_spritex_tag(Sprite152*,u64,int);
 #define SCE_GS_SET_RGBAQ(r,g,b,a,q) ((u64)(r)|((u64)(g)<<8)|((u64)(b)<<16)|((u64)(a)<<24)|((u64)(q)<<32))
 void init_farscene(void){
- int x=gScreenX,y=gScreenY,w=gResH,h=gResV/2;int stage=maindata.stage;int texture=stage==6?2:0;int frame,j;
+ int x=gScreenX,y=gScreenY,w=gResH,h=gResV/2;
+ int stage=maindata.stage;
+ int texture=stage==6?2:0;
+ int frame,j;
  for(frame=0;frame<2;frame++){
-  Gour152*g=&Fscenes[frame].sky;Sprite152*top=Fscenes[frame].top,*corner=&Fscenes[frame].corner,*bottom=Fscenes[frame].bottom;
-  Fscenes[frame].h0.quad=0;Fscenes[frame].h1.quad=0;Fscenes[frame].h2.quad=0;Fscenes[frame].h3.quad=0;
-  Fscenes[frame].h0.code[3]=0x50000006;Fscenes[frame].h2.code[3]=0x50000005;
-  Fscenes[frame].h3.code[3]=0x5000000f;Fscenes[frame].h1.code[3]=0x5000000f;
+  Gour152*g=&Fscenes[frame].sky;
+  Sprite152*top=Fscenes[frame].top,*corner=&Fscenes[frame].corner,*bottom=Fscenes[frame].bottom;
+  Fscenes[frame].h0.quad=0;
+  Fscenes[frame].h1.quad=0;
+  Fscenes[frame].h3.quad=0;
+  Fscenes[frame].h2.quad=0;
+  Fscenes[frame].h2.code[3]=0x50000005;
+  Fscenes[frame].h1.code[3]=0x5000000f;
+  Fscenes[frame].h3.code[3]=0x5000000f;
+  Fscenes[frame].h0.code[3]=0x50000006;
   x=gScreenX;
   init_gour_tag(g,1);
+  g->vertex[3].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
+  g->vertex[2].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
+  g->vertex[0].xy.x=x<<4;
+  g->vertex[0].xy.y=y<<4;
   g->vertex[0].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
   g->vertex[1].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
-  g->vertex[2].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
-  g->vertex[3].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
-  g->vertex[0].xy.x=x<<4;g->vertex[0].xy.y=y<<4;g->vertex[0].xy.z=1;
-  g->vertex[1].xy.x=(x+w)<<4;g->vertex[1].xy.y=y<<4;g->vertex[1].xy.z=1;
-  g->vertex[2].xy.x=x<<4;g->vertex[2].xy.y=(y+h)<<4;g->vertex[2].xy.z=1;
-  g->vertex[3].xy.x=(x+w)<<4;g->vertex[3].xy.y=(y+h)<<4;g->vertex[3].xy.z=1;
+  g->vertex[1].xy.y=y<<4;
+  g->vertex[1].xy.x=(x+w)<<4;
+  g->vertex[1].xy.z=1;
+  g->vertex[2].xy.x=x<<4;
+  g->vertex[2].xy.y=(y+h)<<4;
+  g->vertex[2].xy.z=1;
+  g->vertex[3].xy.y=(y+h)<<4;
+  g->vertex[3].xy.x=(x+w)<<4;
+  g->vertex[3].xy.z=1;
+  g->vertex[0].xy.z=1;
   for(j=0;j<4;j++,top++){
-   Sprite152*p=top;init_spritex_tag(p,Fscene_tex0[texture+j%2],1);
-   p->u0=0;p->v0=0;p->u1=255<<4;p->v1=127<<4;
-   p->xy0.x=x<<4;p->xy0.y=y<<4;p->xy0.z=1;
-   p->xy1.x=(x+256)<<4;p->xy1.y=(y+96)<<4;p->xy1.z=1;
+   Sprite152*p=top;
+   init_spritex_tag(p,Fscene_tex0[texture+j%2],1);
+   p->u0=0;
+   p->v0=0;
+   p->u1=255<<4;
+   p->v1=127<<4;
+   p->xy0.x=x<<4;
+   p->xy0.y=y<<4;
+   p->xy0.z=1;
+   p->xy1.x=(x+256)<<4;
+   p->xy1.y=(y+96)<<4;
+   p->xy1.z=1;
   }
   if(stage==6||stage==7){
    Sprite152*p=corner;
    if(stage==6)init_spritex_tag(p,Fscene_tex0[1],1);else init_spritex_tag(p,Fscene_tex0[0],1);
-   p->u0=0;p->v0=0;p->u1=63<<4;p->v1=63<<4;
+   p->v0=0;
+   p->u1=63<<4;
+   p->v1=63<<4;
+   p->u0=0;
    for(j=3,p=bottom;j>=0;j--,p++){
     if(stage==6)init_spritex_tag(p,Fscene_tex0[0],1);else init_spritex_tag(p,Fscene_tex0[1],1);
-    p->u0=0;p->v0=0;p->u1=255<<4;p->v1=127<<4;
-    p->xy0.x=x<<4;p->xy0.y=y<<4;p->xy0.z=1;
-    p->xy1.x=(x+256)<<4;p->xy1.y=(y+96)<<4;p->xy1.z=1;
+    p->xy0.z=1;
+    p->xy1.x=(x+256)<<4;
+    p->u1=255<<4;
+    p->xy0.y=y<<4;
+    p->v1=127<<4;
+    p->xy1.z=1;
+    p->u0=0;
+    p->xy0.x=x<<4;
     x+=256;
+    p->v0=0;
+    p->xy1.y=(y+96)<<4;
    }
   }
  }
- FsOfsx=0;Fscene_base_ang=base_ang_buff[stage];
+ Fscene_base_ang=base_ang_buff[stage];
+ FsOfsx=0;
 }
