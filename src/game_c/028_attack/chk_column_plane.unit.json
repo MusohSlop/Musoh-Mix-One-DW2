@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 222,
+ "score": 67,
  "shared_hit_return": "Use the same hit result and return path for containment and edge intersection. The candidate shrinks from 3688 to 3656 of 3648 bytes, with 820 of 912 words now matching at their original offsets. All three relocations resolve.",
  "fallback_rectangle_origin": "Calculate the fallback rectangle directly from the center coordinates. The candidate recovers 205 original-offset words with no losses, for 791 of 912, and moves eight bytes closer to the original extent at 3688 of 3648 bytes. All three relocations resolve. The alignment score increases because the diff aligns the shifted earlier candidate differently.",
  "note": "wave6/big5: first draft from m2c. | nov17/E (8 attempts): shared exit/hit assignment, single third-projection containment condition, reversed cx/cz load order and reversed relational spelling of min/max all worsen 212 (222-860). Baseline retained.",
@@ -29,5 +29,6 @@
   "diagnosis": "Third projection CSE retains lower x/z bounds through containment and reuses them in rectangle stores; original recomputes at fallback. Earlier common-exit/condition/load-order/minmax-helper phases already cover direct forms; no unsupported anti-CSE barrier or repeat variant."
  },
  "r4_H1": "382 -> 222: third-pass rectangle built from the cached cx/cz (no center[] reloads), which restores the original block order. Residual: cx/cz FP register swap (f7/f8), and gcse PRE reuses lo for rect.y and sinks rect.x into the failing-test edges where the original recomputes both at the join.",
- "s4_r12": "No gain at 222. The original recomputes cz-radius and cx-radius at the fallback join (no PRE copy; 2*radius is the join's first insn, pulled into each fail edge's delay slot). Reloading center[2]/center[0] for rect.y/rect.x scores 382-501 (block order breaks); dropping lo or swapping the cx/cz declarations stays 222; a 600 s hc3 climb found nothing."
+ "s4_r12": "No gain at 222. The original recomputes cz-radius and cx-radius at the fallback join (no PRE copy; 2*radius is the join's first insn, pulled into each fail edge's delay slot). Reloading center[2]/center[0] for rect.y/rect.x scores 382-501 (block order breaks); dropping lo or swapping the cx/cz declarations stays 222; a 600 s hc3 climb found nothing.",
+ "s4_r17": "222->67, full 3648-byte extent (s4 helper, -dG): gcse PRE deleted the fallback join's cx-radius (expression 40) and inserted copies on the y-fail edges, including a critical-edge block it split itself. That gave the sub.s in the delay slots and the extra size. A copy x = cx; before lo = cz - radius, with rect.x = x - radius at the join, makes the join expression distinct. The cx/cz FP swap, the size and the x-test branch shape then fall into place. Left: x in f10 (extra mov.s), rect.y still from the PRE copy f9 of the y-test lo (cz copies reshuffle the whole function, 1423-1443), 2*radius in f0 not f2, third copy loop v1 vs a0."
 }
