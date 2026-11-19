@@ -30,33 +30,53 @@ typedef struct Packet { SeatBand band[3]; } Packet;
 extern Packet *SeatspSelect(unsigned int, unsigned int);
 extern u64 KGR_TAG[2];
 extern void KPutsSeatColor(unsigned int, int);
-static inline void SetSeatRectangle(SeatPacket *packet,int left,int top,int right,int bottom)
+static inline void SetSeatTopBand(SeatPacket *packet,int left,int top,int right,int bottom)
 {
     unsigned int right_gs = (unsigned int)right << 4;
     unsigned int left_gs = (unsigned int)left << 4;
     unsigned int bottom_gs = (unsigned int)bottom << 4;
     unsigned int top_gs = (unsigned int)top << 4;
-    packet->vertex[0].y=top_gs;
+    packet->vertex[1].y=top_gs;
     packet->vertex[1].x=right_gs;
+    packet->vertex[0].x=left_gs;
     packet->vertex[0].z=0xffff;
-    packet->vertex[2].x=left_gs;
     packet->vertex[1].z=0xffff;
     packet->vertex[2].y=bottom_gs;
     packet->vertex[2].z=0xffff;
-    packet->vertex[1].y=top_gs;
-    packet->vertex[0].x=left_gs;
+    packet->vertex[0].y=top_gs;
     packet->vertex[3].y=bottom_gs;
     packet->vertex[3].z=0xffff;
+    packet->vertex[2].x=left_gs;
     packet->vertex[3].x=right_gs;
+}
+
+static inline void SetSeatRectangle(SeatPacket *packet,int left,int top,int right,int bottom)
+{
+    unsigned int top_gs = (unsigned int)top << 4;
+    unsigned int right_gs = (unsigned int)right << 4;
+    unsigned int bottom_gs = (unsigned int)bottom << 4;
+    unsigned int left_gs = (unsigned int)left << 4;
+    packet->vertex[0].y=top_gs;
+    packet->vertex[0].z=0xffff;
+    packet->vertex[1].x=right_gs;
+    packet->vertex[2].x=left_gs;
+    packet->vertex[1].z=0xffff;
+    packet->vertex[3].y=bottom_gs;
+    packet->vertex[1].y=top_gs;
+    packet->vertex[3].x=right_gs;
+    packet->vertex[2].z=0xffff;
+    packet->vertex[2].y=bottom_gs;
+    packet->vertex[0].x=left_gs;
+    packet->vertex[3].z=0xffff;
 }
 static inline void SetSeatFadeIn(SeatFade *p, int time, int active)
 {
     p->active = active;
-    p->to_alpha = 48;
-    p->time = time;
     p->mode = 0;
     p->from_alpha = 0;
     p->clear_on_finish = 0;
+    p->to_alpha = 48;
+    p->time = time;
     p->counter = 0;
 }
 
@@ -71,27 +91,27 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
     is_new=used==0;
     if(used==0 && kc.seat_count>=4) return 0;
     band = SeatspSelect(!is_new, id)->band;
-    kc.seat[id].used=1;
     inner_height=height-6;
+    kc.seat[id].used=1;
     upper_width = width;
     lower_start = inner_height;
     for (i = 0; i < 3; i++, band++) {
-        SeatHeader *header = &band->header;
         SeatPacket *packet = &band->body;
+        SeatHeader *header = &band->header;
         int left,top,upper,lower,right;
         header->tag[0]=KGR_TAG[0];
-        header->dma[0]=0x11000000;
         header->tag[1]=KGR_TAG[1];
-        left=gScreenX+x;
+        header->dma[0]=0x11000000;
         header->dma[1]=0;
+        left=gScreenX+x;
+        top=gScreenY+y;
         header->dma[2]=0;
         header->dma[3]=0x50000006;
-        top=gScreenY+y;
         packet->prim=0x34c;
         switch (i) {
         case 0:
             right = left + upper_width;
-            SetSeatRectangle(packet, left, top, right, top + 6);
+            SetSeatTopBand(packet, left, top, right, top + 6);
             break;
         case 1:
             right = left + width;
