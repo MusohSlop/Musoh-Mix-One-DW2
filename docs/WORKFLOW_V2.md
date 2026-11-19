@@ -117,6 +117,15 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   (reorg fills the delay slot from the target) and lowers the flag's global-alloc priority (`GameLoop`).
   `--flag=-dg --flag=-dl` dumps (trial only) show pseudo priorities.
 - Read through `(base + i)->field` instead of a local pointer in a snapshot loop (`army_data_calc`).
+- One load into X then `addu Y,giv,X; move X,Y; addiu Y,Y,k`: the original formed the same address twice and
+  reload_cse_regs merged the second sum into a move. Compute it twice through a helper that advances the
+  register holding the first sum (`address += which*size`) before the second is formed (3 wins: the
+  `Update__9CHorseObj` / `CHumanObj` / `CBaseModelObj` trio; `result_refrection` is the same class).
+- Separate goto tests for bit checks stop fold_truthop merging them into one mask (`calc_block_cnt`).
+- An explicit `else flag = base;` in a nested if lets reorg fill the delay slot from the fallthrough; fields
+  read relative to an earlier constant pointer restore cse's related-value base folding (s5).
+- Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
+  every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
   match under the TU default profile with a FAKEMATCH union on the one aliased field (`CheckAttack`).
 - The SDK `SCE_GS_SET_*` macro form beats a typed helper for OR-constant grouping.

@@ -1,0 +1,52 @@
+addr	symbol	old_score	allowed_score	best_profile
+0x247870	LinkGobj	2	2	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x2479d8	LinkPobj	2	2	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x247a48	LinkSobj	2	2	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x254840	UpdateCobj	2	2	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --flag=-fno-cse-skip-blocks
+0x254e80	LinkCobj	2	2	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
+0x2302f0	set_draw_model	5	5	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x2f4b80	InitEnvelope__14CLightModelObj	40	6	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2509f8	CheckInCobj	9	9	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x22a0a0	revise_angle	10	10	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
+0x2d5888	Update__8CScene03	4	12	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x213588	SetLightWithLocal	14	18	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap
+0x23f4c0	draw_sheet	28	30	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x2b9718	set_complement_pos	17	33	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
+0x2f3948	SetUseFog__10CModelDatab	36	36	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x257970	get_can_use_demo	29	41	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x20dfa0	GameLoop	15	47	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x203e90	ShiftOfView	47	51	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
+0x2121e8	set_interpolate_motion	23	54	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x20bad8	LoadPixel	63	65	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --flag=-fno-gcse
+0x2004b0	StartOpening	66	66	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
+0x2ce158	AddStripSpr__9CEffect2DPUiUi	50	66	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2b9ab0	set_complement_rot	63	71	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x2cb2d0	AddPlanePacket__9CEffect3DPUiP15CTextureManager	78	81	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x22d780	BowAiming	91	91	--small-data 8 --compiler-version 2.9-ee-991111-01 --assembler-version 2.9-ee-991111a
+0x2c0608	MKNJ_InitTex	63	103	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x278930	OptionSetAnimeCommandFade	84	113	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x258790	getList	117	117	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x2f3ca0	InitEnvelope__10CModelData	120	123	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2f57d0	AddChunkShadowPacket__14CLightModelObjPUiPA3_f	118	123	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x20b618	LoadClut0	126	126	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --flag=-fno-gcse
+0x2011e0	SetGraphicMode	129	129	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
+0x247090	OpenGobjectFile	143	153	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x201868	InitFeedBack	12	164	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
+0x2db720	Init__8CScene08RC13_SOpeningInfo	157	165	--language c++ --flag=-fno-exceptions --small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x210660	CheckInvolve	145	172	--small-data 8 --compiler-version 2.9-ee-990721-shortloop --assembler-version 2.9-ee-991111a
+0x2e2068	InitGraphics__16_GLOBAL_$N$g_padbib	175	175	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.10-ee-001003-1 --language c++ --flag=-fno-exceptions
+0x21e330	init_comalgo	176	182	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x24e298	CollisionDetectLine	223	226	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x2ede60	AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager	240	240	--language c++ --flag=-fno-exceptions --small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x24c280	set_vu1_part_obj	4	266	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x2ef830	ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet	152	277	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x295980	set_pc_pos	406	412	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x211338	calc_unit_matrix	428	461	--small-data 8 --compiler-version 2.9-ee-990721-shortloop --assembler-version 2.9-ee-991111a
+0x2969c0	set_charsel	579	609	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x2f01c0	RenderTriangle3__2CSPUiPQ210CModelData9SPrimData	688	640	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2e4a50	CreateFlagData__10CClothDataiiffib	590	703	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2c09c8	MKNJ_DrawName	729	737	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x2bea30	KCNT_DrawCombo	843	850	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	945	945	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.10-ee-001003-1 --language c++ --flag=-fno-exceptions
+0x2a8070	Bri_main	1662	1695	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --flag=-fno-gcse
+0x2a1578	Bri_init	3431	3470	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
