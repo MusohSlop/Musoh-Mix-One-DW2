@@ -1,22 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/046_situmes/scenario_koroukan_allies.bindings.json",
- "functions": [
-  "0x267e98"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 149,
- "blocker": "Flag 12 message 69 still reuses the situation_data base, leaving the function eight bytes short. Flag 8 branch form and a few saved registers still differ.",
- "note": "Recovered the player cell, block, and status fields using native actor layouts. Capture the approaching army before marking flag 11 and follow the original flag 14 timed branch. Pinned score 170 to 149 at 4328/4336 bytes, 145 resolved relocations, 44 RoData bytes and 40 literal bytes matching."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/046_situmes/scenario_koroukan_allies.bindings.json",
+  "functions": [
+    "0x267e98"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 87,
+  "blocker": "Flag 12 message 69 still reuses the situation_data base, leaving the function eight bytes short. Flag 8 branch form and a few saved registers still differ.",
+  "note": "Recovered the player cell, block, and status fields using native actor layouts. Capture the approaching army before marking flag 11 and follow the original flag 14 timed branch. Pinned score 170 to 149 at 4328/4336 bytes, 145 resolved relocations, 44 RoData bytes and 40 literal bytes matching.",
+  "s3_r27_helperJ": "149->87 (4336 B exact size): flag 10/11 loops use group (no unit), block-local leader in flags 7/11, flag 13 group = group_info[0] inside if (!flag[13]) (95), flag 8 block-local player pointer (87), flag 12 second loop walks int *e over enemies so loop.c hoists the message-69 z address. Left: message 69 only - original id const a3, kind a2 (ours a2, a0); reload regs kind t0/timer t1/points a0 (ours a2/t0/t1)."
 }

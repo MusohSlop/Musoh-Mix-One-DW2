@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/052_farscene/draw_farscene.bindings.json",
- "functions": [
-  "0x28f9a8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 869,
- "note": "Fresh native phase1424->1309: four DMA reference blocks evaluate active frame/header address after sceVif1PkReserve, as original. Six compiles incl baseline/cleaned final; color writer1424 and vector view1424 neutral, scalar RGBA1334 rejected. Remaining FP/register scheduling, native packet stores and loop layout. Complete16B lit4 range remains MATCH. | Wave109/G eight checks incl baseline, one rejected XY-union generation error and final:1309->1259 via legal DMA Header152 dword/code union views (old cast emitted tag sw before overlapping sd zero),1241 via native qword cursor,1182 via established calcOffsetFScene inline body/reused delta. Packet XYZ union neutral1182 rejected. sizeof(Header152) restores logical REF qword shift. Retained2252/2268B valid whole MISMATCH,53 grounded relocations,all16B lit4 MATCH. Shared/profile unchanged; remaining frame/FP lifetimes, color association, native XY store and loop scheduling.",
- "r4_rgbaq_macro": "Per-vertex SCE_GS_SET_RGBAQ macro (as in exact kiri_move/set_end_charsel) over Sky_color/Sky_bright replaces the u64-parameter RGBA inline. 1182 -> 1040.",
- "s3_r18": "1040 to 869 from a 560 s blk.py climb (seed 121, 830 trials, marker at SetXY). The climber splits multi-statement lines one per line, which accounts for the line-count change; the rest is store order."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/052_farscene/draw_farscene.bindings.json",
+  "functions": [
+    "0x28f9a8"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 869,
+  "note": "Fresh native phase1424->1309: four DMA reference blocks evaluate active frame/header address after sceVif1PkReserve, as original. Six compiles incl baseline/cleaned final; color writer1424 and vector view1424 neutral, scalar RGBA1334 rejected. Remaining FP/register scheduling, native packet stores and loop layout. Complete16B lit4 range remains MATCH. | Wave109/G eight checks incl baseline, one rejected XY-union generation error and final:1309->1259 via legal DMA Header152 dword/code union views (old cast emitted tag sw before overlapping sd zero),1241 via native qword cursor,1182 via established calcOffsetFScene inline body/reused delta. Packet XYZ union neutral1182 rejected. sizeof(Header152) restores logical REF qword shift. Retained2252/2268B valid whole MISMATCH,53 grounded relocations,all16B lit4 MATCH. Shared/profile unchanged; remaining frame/FP lifetimes, color association, native XY store and loop scheduling.",
+  "r4_rgbaq_macro": "Per-vertex SCE_GS_SET_RGBAQ macro (as in exact kiri_move/set_end_charsel) over Sky_color/Sky_bright replaces the u64-parameter RGBA inline. 1182 -> 1040.",
+  "s3_r18": "1040 to 869 from a 560 s blk.py climb (seed 121, 830 trials, marker at SetXY). The climber splits multi-statement lines one per line, which accounts for the line-count change; the rest is store order.",
+  "s3_r27": "blk.py 560 s seed 377 from the 869 source: 852 trials, no gain."
 }

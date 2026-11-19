@@ -33,8 +33,8 @@ int SearchLine(float *position,float *normal,LineSelection *selection,const floa
   }
  }
  if(first>0){first=(short)(first-1);count++;}
+ if(first+count<total-1)count++;
  last=total-1;
- if(first+count<last)count++;
  line=data->lines+first;
  normalize_segment(direction,to,from);
  if (count <= 0)

@@ -2,29 +2,29 @@
 
 void scenario_kanto_allies(void)
 {
-    SituGroupInfo *group, *other;
+    SituGroupInfo *group, *other, *target;
     float dx, dz, ex, ez;
-    int i, found;
+    int i, j, found;
 
     if (!algo_buff.flag[3]) {
-        group = &group_info[0][15];
+        other = &group_info[0][15];
         algo_buff.flag[3] = 1;
-        situ_push_message(85, 0, 0, group->x, group->z);
-        group -= 14;
-        situ_push_message(86, 0, 0, group->x, group->z);
-        group++;
-        situ_push_message(87, 0, 0, group->x, group->z);
+        situ_push_message(85, 0, 0, other->x, other->z);
+        other -= 14;
+        situ_push_message(86, 0, 0, other->x, other->z);
+        other++;
+        situ_push_message(87, 0, 0, other->x, other->z);
     }
     if (!algo_buff.flag[4]) {
-        group = &group_info[1][2];
-        if (maindata.time == 18000 || maindata.army[1][group->army].contact) {
+        other = &group_info[1][2];
+        if (maindata.time == 18000 || maindata.army[1][other->army].contact) {
             algo_buff.flag[4] = 1;
-            if (!check_dead_for_leader(group)) {
-                situ_push_message(88, 0, 0, group->x, group->z);
-                other = group - 2;
-                for (i = 0; i < 255; i++, other++) {
-                    if (group->army == other->army)
-                        other->data->hold = 0;
+            if (!check_dead_for_leader(other)) {
+                situ_push_message(88, 0, 0, other->x, other->z);
+                group = other - 2;
+                for (i = 0; i < 255; i++, group++) {
+                    if (other->army == group->army)
+                        group->data->hold = 0;
                 }
             }
         }
@@ -35,7 +35,8 @@ void scenario_kanto_allies(void)
             other = group - 1;
             algo_buff.flag[5] = 1;
             algo_buff.time = maindata.time;
-            situ_push_message(89, 0, 0, (group - 1)->x, other->z);
+            dx = (group - 1)->x;
+            situ_push_message(89, 0, 0, dx, other->z);
             group = other;
             for (i = 0; i < 255; i++, group++) {
                 if (other->army == group->army)
@@ -71,10 +72,10 @@ void scenario_kanto_allies(void)
         }
     }
     if (!algo_buff.flag[7]) {
-        group = &group_info[1][6];
-        if (!check_dead_for_leader(group)) {
-            if (check_dead_for_leader_down(group - 5) && check_dead_for_leader_down(group - 4)) {
-                situ_push_message(90, 0, 0, group->x, group->z);
+        other = &group_info[1][6];
+        if (!check_dead_for_leader(other)) {
+            if (check_dead_for_leader_down(other - 5) && check_dead_for_leader_down(other - 4)) {
+                situ_push_message(90, 0, 0, other->x, other->z);
                 algo_buff.flag[7] = 1;
             }
         } else {
@@ -82,15 +83,14 @@ void scenario_kanto_allies(void)
         }
     }
     if (!algo_buff.flag[8]) {
-        group = &group_info[1][6];
-        if (check_dead_for_leader(group) && group_info[1][0].unit == 145) {
+        other = &group_info[1][6];
+        if (check_dead_for_leader(other) && group_info[1][0].unit == 145) {
             algo_buff.flag[8] = 1;
             situ_push_message(271, 0, 0, 42500.0f, 52500.0f);
             situ_push_message(241, 1, -300, 0, 0);
-            other = group - 6;
-            dx = group_info[1][0].x;
-            situ_push_message(93, 0, 0, dx, other->z);
-            situ_push_message(94, 0, 0, dx, other->z);
+            other -= 6;
+            situ_push_message(93, 0, 0, group_info[1][0].x, other->z);
+            situ_push_message(94, 0, 0, group_info[1][0].x, other->z);
             other = &group_info[0][0];
             for (i = 0; i < 255; i++, other++) {
                 if (!other->hidden && other->data->rank != 2 && other->data->rank != 3) {
@@ -101,8 +101,6 @@ void scenario_kanto_allies(void)
         }
     }
     if (!algo_buff.flag[9]) {
-        SituGroupInfo *target;
-
         other = group_info[0];
         group = &group_info[1][12];
         target = &group_info[1][13];
@@ -132,13 +130,13 @@ void scenario_kanto_allies(void)
     }
     if (algo_buff.flag[10]) {
         int army;
-        SituGroupInfo *other;
-        group = &group_info[1][12];
-        other = group - 12;
-        army = group->army;
-        for (i = 0; i < 255; i++, other++) {
-            if (!other->hidden && other->army == army && other->data->cell)
-                other->mode = 4;
+        SituGroupInfo *member;
+        other = &group_info[1][12];
+        member = other - 12;
+        army = other->army;
+        for (i = 0; i < 255; i++, member++) {
+            if (!member->hidden && member->army == army && member->data->cell)
+                member->mode = 4;
         }
     }
     if (!algo_buff.flag[11] && !algo_buff.flag[12]) {
@@ -148,26 +146,28 @@ void scenario_kanto_allies(void)
                 algo_buff.flag[11] = 1;
                 algo_buff.flag[12] = 1;
                 algo_buff.flag[13] = 1;
-            } else if (maindata.time >= algo_buff.time + 3600) {
+            } else {
                 other = group - 6;
-                if (!(rand() & 1)) {
-                    situ_push_message(272, 0, 0, 49200.0f, 14500.0f);
-                    situ_push_message(259, 1, 21, 0, 0);
-                    situ_push_message(95, 0, 0, 49200.0f, 14500.0f);
-                    situ_push_message(247, 1, other->army, 0, 0);
-                    algo_buff.flag[11] = 1;
-                } else {
-                    situ_push_message(274, 0, 0, 50500.0f, 17500.0f);
-                    situ_push_message(96, 0, 0, 50500.0f, 17500.0f);
-                    situ_push_message(246, 1, other->army, 0, 0);
-                    algo_buff.flag[12] = 1;
+                if (maindata.time >= algo_buff.time + 3600) {
+                    if (!(rand() & 1)) {
+                        situ_push_message(272, 0, 0, 49200.0f, 14500.0f);
+                        situ_push_message(259, 1, 21, 0, 0);
+                        situ_push_message(95, 0, 0, 49200.0f, 14500.0f);
+                        situ_push_message(247, 1, other->army, 0, 0);
+                        algo_buff.flag[11] = 1;
+                    } else {
+                        situ_push_message(274, 0, 0, 50500.0f, 17500.0f);
+                        situ_push_message(96, 0, 0, 50500.0f, 17500.0f);
+                        situ_push_message(246, 1, other->army, 0, 0);
+                        algo_buff.flag[12] = 1;
+                    }
                 }
             }
         }
     }
     if (algo_buff.flag[11] && !algo_buff.flag[13] && !(maindata.time & 1)) {
         other = &group_info[0][0];
-        for (i = 0; i < 255; i++, other++) {
+        for (j = 0; j < 255; j++, other++) {
             if (!other->hidden && other->unit == 145 && other->map_x == 11 && other->map_y == 3)
                 other->wait--;
         }
@@ -178,7 +178,7 @@ void scenario_kanto_allies(void)
         situ_push_message(259, 0, 21, 0, 0);
     }
     if (!algo_buff.flag[14]) {
-        SituGroupInfo *target, *leader;
+        SituGroupInfo *leader;
 
         group = &group_info[1][1];
         if (check_dead_for_leader_down(group)) {
@@ -186,7 +186,7 @@ void scenario_kanto_allies(void)
             other = &group_info[0][0];
             leader = &group_info[0][3];
             group = &group_info[0][5];
-            for (i = 0; i < 255; i++, other++) {
+            for (j = 0; j < 255; j++, other++) {
                 if (!other->hidden && (other->army == leader->army || other->army == group->army
                                        || other->army == target->army))
                     other->alert = 1;

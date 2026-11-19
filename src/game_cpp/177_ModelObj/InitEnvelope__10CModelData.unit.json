@@ -1,42 +1,43 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-991111-01",
-  "--assembler-version",
-  "2.9-ee-991111-01-swap",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fno-gcse"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.bindings.json",
- "functions": [
-  "0x2f3ca0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 120,
- "blocker": "Native envelope setup retained956/960bytes. Header snapshot carried from node-loop to primitive-loop, guarded target-count lifetime, and explicit next primitive/index recover shared allocation and CFG; residual array-construction delay slots, matrix-loop scheduling, and primitive address arithmetic/register allocation. Header and exact177consumers unchanged.",
- "rtl_phase_resume": {
-  "checks": 7,
-  "scores": [
-   219,
-   219,
-   183,
-   183,
-   158,
-   120,
-   120
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
   ],
-  "retained": "Header snapshot reused between loops; target count declared inside nonzero guard; next primitive and next index computed before body and assigned at bottom.",
-  "rejected": "Shared outer counter unchanged219; early matrix-loop counter unchanged183; named packet pointer unchanged120.",
-  "limits": "Seven bounded compiler checks; remaining independent scheduling/allocation differences parked. A current177header read-only; no flags/tools/macros changed."
- },
- "native_envelope_packet_layout": "Model node vertex data as a trailing array after the original 64-byte node header. Read the primitive count from the native 24-byte VIF packet header and relocate the in-place union of vertex index and pointer used by UpdateEnvelope. Raw code and relocation-aware comparison remain identical at score 120, with the 24-byte owned string matching.",
- "r5_s5_allowed_profile": "s5: under the TU's allowed 990721/991111a profile this source scores 123; one SShapeData new[] shows the 8-vs-16-byte array cookie (see InitEnvelope__14CLightModelObj's FAKEMATCH cookie form), the rest is matrix-loop scheduling and allocation tuned for 991111-01."
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.bindings.json",
+  "functions": [
+    "0x2f3ca0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 94,
+  "blocker": "Native envelope setup retained956/960bytes. Header snapshot carried from node-loop to primitive-loop, guarded target-count lifetime, and explicit next primitive/index recover shared allocation and CFG; residual array-construction delay slots, matrix-loop scheduling, and primitive address arithmetic/register allocation. Header and exact177consumers unchanged.",
+  "rtl_phase_resume": {
+    "checks": 7,
+    "scores": [
+      219,
+      219,
+      183,
+      183,
+      158,
+      120,
+      120
+    ],
+    "retained": "Header snapshot reused between loops; target count declared inside nonzero guard; next primitive and next index computed before body and assigned at bottom.",
+    "rejected": "Shared outer counter unchanged219; early matrix-loop counter unchanged183; named packet pointer unchanged120.",
+    "limits": "Seven bounded compiler checks; remaining independent scheduling/allocation differences parked. A current177header read-only; no flags/tools/macros changed."
+  },
+  "native_envelope_packet_layout": "Model node vertex data as a trailing array after the original 64-byte node header. Read the primitive count from the native 24-byte VIF packet header and relocate the in-place union of vertex index and pointer used by UpdateEnvelope. Raw code and relocation-aware comparison remain identical at score 120, with the 24-byte owned string matching.",
+  "r5_s5_allowed_profile": "s5: under the TU's allowed 990721/991111a profile this source scores 123; one SShapeData new[] shows the 8-vs-16-byte array cookie (see InitEnvelope__14CLightModelObj's FAKEMATCH cookie form), the rest is matrix-loop scheduling and allocation tuned for 991111-01.",
+  "s3_r26_helperE": "Re-baselined: 123 under both legal profiles (990721+991111-01-swap, 990721+991111a). Still needs the 16-byte array-cookie FAKEMATCH form from InitEnvelope__14CLightModelObj.cpp plus matrix-loop scheduling.",
+  "s3_r27_helperE": "123->94 under the legal 990721 + 991111-01-swap (same under 991111a): target loop as int j=0 before CopyMatrix + guarded do/while (++j < targets) (115); ((CMatrix*)((unsigned)(j<<6)+(unsigned)shape->matrices))->m for addu operand order (114); node loop tests i<header->node_count and SModelHeader *model=header after the loop gives the delay-slot header copy (94). Left: original reloads vertices from 64(sp) after sw v0,72(s8) (4 B, also drops a Unit-loop alignment nop; volatile 192); primitive loop regs off by one and (count*3+10)/4 / envelope->output scheduling. Cookie form not needed: allocation code identical to 0x134."
 }

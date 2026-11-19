@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/004_view/SetViewOneShot.bindings.json",
- "functions": [
-  "0x207430"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 31,
- "blocker": "normal-buffer lifetime/stack-slot allocation, ground/groundp store order and position-copy addressing",
- "note": "wave091/D: per-call block-local normal buffers improve34→31, with first get_height2 normal rematerialized. Native division34; single shadow63; no-gcse65; inline temporary helpers126; ground-order swap40. Eight iterations.",
- "s3_r12": "Stack slots: the original's then-branch passes the same norm slot (sp+32) to get_height2 and ColliSetTransparent. One then-branch norm gives that but moves the else-branch slots and grows the frame to 224 (64). Storing ground before groundp scores 40. The ee_copy16_split store goes to 0(s1) (the pos pointer kept for get_height2) in the original, but combine folds ours to 48(s2). Passing view->pos.f or hit.f changes nothing (31). The asm ee_copy16 loses the delay slot (37), and a struct assignment scores 69."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/004_view/SetViewOneShot.bindings.json",
+  "functions": [
+    "0x207430"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 31,
+  "blocker": "normal-buffer lifetime/stack-slot allocation, ground/groundp store order and position-copy addressing",
+  "note": "wave091/D: per-call block-local normal buffers improve34\u219231, with first get_height2 normal rematerialized. Native division34; single shadow63; no-gcse65; inline temporary helpers126; ground-order swap40. Eight iterations.",
+  "s3_r12": "Stack slots: the original's then-branch passes the same norm slot (sp+32) to get_height2 and ColliSetTransparent. One then-branch norm gives that but moves the else-branch slots and grows the frame to 224 (64). Storing ground before groundp scores 40. The ee_copy16_split store goes to 0(s1) (the pos pointer kept for get_height2) in the original, but combine folds ours to 48(s2). Passing view->pos.f or hit.f changes nothing (31). The asm ee_copy16 loses the delay slot (37), and a struct assignment scores 69.",
+  "s3_r26": "Function-scope norm (one slot, as in the original's sp+32) gives 34 with only 3 register-only diffs: &norm is kept in s0 (hit moves to s3) while the original rematerializes addiu t0,sp,32 and keeps hit in s0. Ground-before-groundp on top of that: 34. The original's norm address looks unallocated (reload rematerializes it from REG_EQUIV), so the norm-address pseudo needs a lower priority than hit's."
 }
