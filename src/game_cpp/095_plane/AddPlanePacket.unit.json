@@ -1,28 +1,29 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fno-rerun-cse-after-loop"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2cb2d0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 78,
- "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 81 to 78. The checker compared 696 candidate bytes against the 692-byte reference and resolved 29 relocations.",
- "blocker": "s-reg order (textures/type/rotation s5/s6/s7 vs ours s7/s5/s6); case 2 vs 1/3 tail cross-jump (addiu a2 vPlane), frame kept unshifted in s0",
- "native_plane_info": "Exact SetPlane and UpdatePlane establish the ring index at 0xc890 and each 8-byte metadata row with a type byte and a model owner pointer at +4. Exact UpdatePlane also establishes 16-byte matrix alignment. Compiled function and relocation-aware comparison are byte-neutral at score 81.",
- "s3_r11": "The TU-legal profile (no -fno-rerun-cse-after-loop) scores 81. Its global-alloc order (-dg) is info 94 (7 refs/109) > rotation address 102 (9/228) > textures 86 (7/131); the original order is textures s5 > info s6 > rotation s7, so textures needs about one more weighted ref or a much shorter live range. No effect or worse: function-scope frame, a rotation pointer, a textures copy, splitting the frame computation (81-82), plane/info set before GetLookAtCameraMatrix (92), a vHitStq row pointer (93)."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions",
+    "--flag=-fno-rerun-cse-after-loop"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2cb2d0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 78,
+  "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 81 to 78. The checker compared 696 candidate bytes against the 692-byte reference and resolved 29 relocations.",
+  "blocker": "s-reg order (textures/type/rotation s5/s6/s7 vs ours s7/s5/s6); case 2 vs 1/3 tail cross-jump (addiu a2 vPlane), frame kept unshifted in s0",
+  "native_plane_info": "Exact SetPlane and UpdatePlane establish the ring index at 0xc890 and each 8-byte metadata row with a type byte and a model owner pointer at +4. Exact UpdatePlane also establishes 16-byte matrix alignment. Compiled function and relocation-aware comparison are byte-neutral at score 81.",
+  "s3_r11": "The TU-legal profile (no -fno-rerun-cse-after-loop) scores 81. Its global-alloc order (-dg) is info 94 (7 refs/109) > rotation address 102 (9/228) > textures 86 (7/131); the original order is textures s5 > info s6 > rotation s7, so textures needs about one more weighted ref or a much shorter live range. No effect or worse: function-scope frame, a rotation pointer, a textures copy, splitting the frame computation (81-82), plane/info set before GetLookAtCameraMatrix (92), a vHitStq row pointer (93).",
+  "s3_r28_helperAA": "78: textures/rotation s5/s7 swap; remaining=19 stored before the third Unit ctor (original in the GetLookAt delay slot); case 2 not cross-jumped into the case 1/3 tail. Shared stq pointer with goto data 177."
 }

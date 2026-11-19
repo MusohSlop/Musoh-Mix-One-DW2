@@ -21,5 +21,6 @@
   "state": "nonmatching",
   "score": 33,
   "blocker": "reload regs: left CModelObj vt lo_sum pseudo gets v0 from local-alloc (orig v1), which shifts the round-robin spill regs of the weapon SetActive/SetVisible and cloth-loop reloads (field3d0 type, pointer locals, Unit/loop forms tried)",
-  "note": "s3 r2 (33 kept; source lives in include/158_HumanObj.h, shared with Scene00): body statement orders (10), field3d0/clothNum in the init list, pointer locals, Visible-before-Active all 31-86. f3d0 after the weapon setters (31) moves the vtable lo_sum but the spilled weapon-pointer reloads (sp+12/sp+40) still take a0,a0,v0 instead of a0,v1,v0."
+  "note": "s3 r2 (33 kept; source lives in include/158_HumanObj.h, shared with Scene00): body statement orders (10), field3d0/clothNum in the init list, pointer locals, Visible-before-Active all 31-86. f3d0 after the weapon setters (31) moves the vtable lo_sum but the spilled weapon-pointer reloads (sp+12/sp+40) still take a0,a0,v0 instead of a0,v1,v0.",
+  "s3_r28_helperCC": "33: the whole residual is one register - pseudo 365 (leftWeapon vtable lo_sum, local to block 36) gets v0 from local-alloc (orig v1), so the reload of the hoisted high part (p396) takes v1 and the round-robin over spill regs [v0,v1,a0] shifts (ours v1,v0,v1,a0; orig v0,v1,v0,v1), reproducing every later diff incl. the 24(sp) reload. Needs v0 occupied across insns 801-802 or a v1 preference for 365. h1 (field3d0 after the setters) 31 with a different residual."
 }
