@@ -1,6 +1,6 @@
 {
-  "generated_utc": "2026-11-18T05:06:41+00:00",
-  "verification": "Checkpoint 157 freshly compared 15 changed wave units against the original. It rebuilt 9 units and reused 6 cached objects. Unchanged units retain full checkpoint 152 (318d0bf9).",
+  "generated_utc": "2026-11-19T09:40:32+00:00",
+  "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "."
   ],
@@ -15,102 +15,102 @@
     "wave": {
       "units": 1548,
       "units_failed": 0,
-      "claimed_functions": 1716,
-      "counted_functions": 1568
+      "claimed_functions": 1799,
+      "counted_functions": 1649
     },
     "sdk": {
       "units": 114,
       "units_failed": 0,
       "claimed_functions": 121,
-      "counted_functions": 108
+      "counted_functions": 106
     }
   },
   "units_failed": [],
   "overall": {
     "functions": 3704,
     "bytes": 1183728,
-    "exact_functions": 2804,
-    "exact_bytes": 628128,
-    "exact_macro_functions": 363,
-    "exact_macro_bytes": 164188,
+    "exact_functions": 2860,
+    "exact_bytes": 671964,
+    "exact_macro_functions": 386,
+    "exact_macro_bytes": 180496,
     "exact_asm_functions": 205,
     "exact_asm_bytes": 10928,
-    "nonmatching_functions": 332,
-    "nonmatching_bytes": 380484,
+    "nonmatching_functions": 253,
+    "nonmatching_bytes": 320340,
     "todo_functions": 0,
     "todo_bytes": 0,
-    "exact_percent_bytes": 53.064,
-    "exact_or_macro_percent_bytes": 66.934,
-    "byte_matched_percent_bytes": 67.857
+    "exact_percent_bytes": 56.767,
+    "exact_or_macro_percent_bytes": 72.015,
+    "byte_matched_percent_bytes": 72.938
   },
   "game": {
     "functions": 2584,
     "bytes": 1001504,
-    "exact_functions": 1975,
-    "exact_bytes": 490956,
-    "exact_macro_functions": 295,
-    "exact_macro_bytes": 147304,
+    "exact_functions": 2024,
+    "exact_bytes": 531956,
+    "exact_macro_functions": 316,
+    "exact_macro_bytes": 162856,
     "exact_asm_functions": 4,
     "exact_asm_bytes": 428,
-    "nonmatching_functions": 310,
-    "nonmatching_bytes": 362816,
+    "nonmatching_functions": 240,
+    "nonmatching_bytes": 306264,
     "todo_functions": 0,
     "todo_bytes": 0,
-    "exact_percent_bytes": 49.022,
-    "exact_or_macro_percent_bytes": 63.73,
-    "byte_matched_percent_bytes": 63.773
+    "exact_percent_bytes": 53.116,
+    "exact_or_macro_percent_bytes": 69.377,
+    "byte_matched_percent_bytes": 69.42
   },
   "groups": {
     "game_c": {
       "functions": 1854,
       "bytes": 813248,
-      "exact_functions": 1299,
-      "exact_bytes": 371580,
-      "exact_macro_functions": 290,
-      "exact_macro_bytes": 144624,
+      "exact_functions": 1342,
+      "exact_bytes": 404088,
+      "exact_macro_functions": 311,
+      "exact_macro_bytes": 160176,
       "exact_asm_functions": 0,
       "exact_asm_bytes": 0,
-      "nonmatching_functions": 265,
-      "nonmatching_bytes": 297044,
+      "nonmatching_functions": 201,
+      "nonmatching_bytes": 248984,
       "todo_functions": 0,
       "todo_bytes": 0,
-      "exact_percent_bytes": 45.691,
-      "exact_or_macro_percent_bytes": 63.474,
-      "byte_matched_percent_bytes": 63.474
+      "exact_percent_bytes": 49.688,
+      "exact_or_macro_percent_bytes": 69.384,
+      "byte_matched_percent_bytes": 69.384
     },
     "game_cpp": {
       "functions": 730,
       "bytes": 188256,
-      "exact_functions": 676,
-      "exact_bytes": 119376,
+      "exact_functions": 682,
+      "exact_bytes": 127868,
       "exact_macro_functions": 5,
       "exact_macro_bytes": 2680,
       "exact_asm_functions": 4,
       "exact_asm_bytes": 428,
-      "nonmatching_functions": 45,
-      "nonmatching_bytes": 65772,
+      "nonmatching_functions": 39,
+      "nonmatching_bytes": 57280,
       "todo_functions": 0,
       "todo_bytes": 0,
-      "exact_percent_bytes": 63.412,
-      "exact_or_macro_percent_bytes": 64.835,
-      "byte_matched_percent_bytes": 65.062
+      "exact_percent_bytes": 67.922,
+      "exact_or_macro_percent_bytes": 69.346,
+      "byte_matched_percent_bytes": 69.573
     },
     "library": {
       "functions": 1120,
       "bytes": 182224,
-      "exact_functions": 829,
-      "exact_bytes": 137172,
-      "exact_macro_functions": 68,
-      "exact_macro_bytes": 16884,
+      "exact_functions": 836,
+      "exact_bytes": 140008,
+      "exact_macro_functions": 70,
+      "exact_macro_bytes": 17640,
       "exact_asm_functions": 201,
       "exact_asm_bytes": 10500,
-      "nonmatching_functions": 22,
-      "nonmatching_bytes": 17668,
+      "nonmatching_functions": 13,
+      "nonmatching_bytes": 14076,
       "todo_functions": 0,
       "todo_bytes": 0,
-      "exact_percent_bytes": 75.277,
-      "exact_or_macro_percent_bytes": 84.542,
-      "byte_matched_percent_bytes": 90.304
+      "exact_percent_bytes": 76.833,
+      "exact_or_macro_percent_bytes": 86.513,
+      "byte_matched_percent_bytes": 92.275
     }
   },
   "failed_claims": [],
@@ -118,32 +118,15 @@
   "unexpected_matches": [],
   "excluded": [],
   "reconstructed_toolchain": {
-    "functions": 82,
-    "bytes": 62704,
+    "functions": 91,
+    "bytes": 71100,
     "by_profile": {
-      "2.9-ee-990721-divnop": 41,
-      "2.9-ee-991111-01-swap": 31,
-      "2.9-ee-990721-shortloop": 16,
+      "2.9-ee-990721-divnop": 48,
+      "2.9-ee-991111-01-swap": 32,
+      "2.9-ee-990721-shortloop": 17,
       "2.9-ee-990721-shortloop-recount": 1
     }
   },
   "warnings": [],
-  "seconds": 369.5,
-  "verification_mode": "incremental",
-  "last_full_verification": {
-    "checkpoint": 152,
-    "commit": "318d0bf95f6ec281d2edc0498552db366d992260",
-    "generated_utc": "2026-11-18T04:41:50+00:00",
-    "units": 2658,
-    "seconds": 369.5
-  },
-  "incremental_verification": {
-    "baseline": "318d0bf95f6ec281d2edc0498552db366d992260",
-    "head": "985f887572114573bfbeaf894f6dc84bb49ca2cf",
-    "checked_units": 15,
-    "rebuilt_units": 9,
-    "cached_units": 6,
-    "report": "status/checkpoint157_incremental.json",
-    "result": "PASS"
-  }
+  "seconds": 337.2
 }
