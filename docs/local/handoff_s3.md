@@ -15,6 +15,28 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
+- Round: 14 done (~14:24Z). KPutsSeatSub 89->38: blk.py climbs with FUNC_MARKER on the inline helper, then a per-site
+  copy of the helper for the top band. Next: set_stagesel (s2 park, not live), draw_sheet2D, other rows with inline
+  vertex helpers.
+- Round: 13 done (~13:26Z). Option sprite rows: flattening the SetPosition helpers into explicit px/py temporaries
+  plus z/x/y stores, then a 560 s `blk.py` climb, narrowed three rows (198, 102, 210). Main's rule for 068: after
+  set_complement_pos or set_complement_rot matches under divnop, re-profile all six exact 068 units (own assemblers),
+  gate those first, then gate the row. Climbs: `REPO=/home/dw2/wt/s3 VOL=... blk.py UNIT_JSON SRC MARKER 560 SEED OUT`
+  (sync the guest first with `vm.py sync`), and wait with a guest-side pgrep loop.
+- Round: 12 done (~13:00Z). No match; seven rows parked with s3_r12 sidecar notes. set_complement_pos sidecar now
+  uses divnop+991111a (17). Next: deep lane (main: 24 free rows; then `--lane any` and `--parks` with a new lever).
+  Claimed LoadClut0ToAdr (274, deep): the target disassembly is in scratchpad lc0a_target.txt; rewrite it plainly
+  from LoadClut0 and the listing. Shell note: the Bash tool collapses a doubled backslash to one even inside quoted heredocs, so write
+  backslashes in Python as chr(92).
+- Round: 11 done (~12:30Z, far lane). No match. CollideWithParticle (cylinder) 142->59, init_comalgo 176->170,
+  set_complement_rot 63->61; parked SMES_ActInMess 43, init_fade 155, still_gtmake 165, AddPlanePacket 81.
+  Profile-blocked: init_comalgo needs 990721-divnop + 991111-01-swap (srand's volatile T1_COUNT load fills the jal delay
+  slot only under the swap assembler); no exact 016_comalgo unit uses it. set_complement_rot needs divnop; all six exact
+  068_stgclear units stay MATCH under divnop (scratchpad tuprof.py TU FROMCC TOCC checks this).
+  New levers: (1) compute a square from the fields first, then take the scalar copies, to get the original mov.s copies;
+  (2) a block-local `float zero = 0.0f` gives mtc1 zero + SWC1 stores instead of sw zero; (3) take an address into a
+  pointer before a volatile asm when the original holds it across; (4) -da shows which pass made a copy: GCSE PRE hoists
+  outer loop increments (side+1) into new pseudos in nested loops (init_comalgo).
 - Round: 8 done (~12:05Z). Rounds 7-8 (deep): Scene10 Init 339->145 and Scene08 Init 157->146 by moving to the
   family profile (Scene10: divnop, no -fno flags; Scene08: divnop, SetupCut4/6 re-profiled, still exact) and writing
   loops plainly (for(i...) instead of next-trick/cursor loops). OptionGcXYGet 16->12. Lever: rows whose sidecar uses

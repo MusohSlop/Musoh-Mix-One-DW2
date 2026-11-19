@@ -30,5 +30,6 @@
   "native GS primitive helper and value-selection branches179 retained",
   "image-info getter expands out-of-line helpers587 rejected"
  ],
- "s4_prim_macro_reuse": "SDK SCE_GS_SET_PRIM macro form instead of the typed Prim helper restores the 12/512/256 constant grouping (188->154 with the simple y adjust); reusing the outer command pointer for the inner row cell puts y in s1 (150, but original keeps command s0 and cell s2). Original loads the type word into v1 (bnel slots) and copies to a1 before masking: rejected temp-in-both-arms, assign-in-switch, part.type switch, int blend (251-257), function-scope c/commandType (no change)."
+ "s4_prim_macro_reuse": "SDK SCE_GS_SET_PRIM macro form instead of the typed Prim helper restores the 12/512/256 constant grouping (188->154 with the simple y adjust); reusing the outer command pointer for the inner row cell puts y in s1 (150, but original keeps command s0 and cell s2). Original loads the type word into v1 (bnel slots) and copies to a1 before masking: rejected temp-in-both-arms, assign-in-switch, part.type switch, int blend (251-257), function-scope c/commandType (no change).",
+ "s3_r13": "0x600 block: the original if-converts the unlocked/menu 3 'row >= 3' y -= 28 into sltiu+movz, with the commandType load in the bnel delay slot and again after. Ours branches with beql. Plain if (152), nested row test in either arm (159) and a load-first form (170) all lose. blk.py and hc3.py find only 2-3 tiny segments here, because most statements are calls, so climbs do not help. 150 kept."
 }

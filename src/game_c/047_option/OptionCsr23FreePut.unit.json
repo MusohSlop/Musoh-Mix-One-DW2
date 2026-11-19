@@ -16,6 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 163,
- "note": "screen globals follow established include/003_system.h volatile declarations; list activation in index order restores stores; Y expression scheduling remains after 8 search iterations. Native 144-byte sprite packets, 8-byte list records and 44-byte cursor geometry agree with original offsets and preserve all baseline instructions. Separate packet/image cursors, a shared vertex helper and explicit axis temporaries worsened scheduling."
+ "score": 102,
+ "note": "screen globals follow established include/003_system.h volatile declarations; list activation in index order restores stores; Y expression scheduling remains after 8 search iterations. Native 144-byte sprite packets, 8-byte list records and 44-byte cursor geometry agree with original offsets and preserve all baseline instructions. Separate packet/image cursors, a shared vertex helper and explicit axis temporaries worsened scheduling.",
+ "s3_r12": "Volatile load order per vertex: the original reads gScreenX, gResV_div, gScreenY, gResV_div; every Y form we tried reads gScreenX, gResV_div, gResV_div, gScreenY. Tried five Y orderings: (y0/div + gScreenY) + y/div, a parenthesised gScreenY, the divisions first, and so on. Sched1 reorders these volatile loads (read-read pairs have no dependence), so source order does not decide it. Base 163; the other forms score 192-532.",
+ "s3_r13": "163 to 102. Each vertex is now written as explicit px/py temporaries, then the z, x and y stores, in place of the SetPosition helpers. This is the same lever as OptionCsr23Put. A 560 s block-move climb (1007 trials) found nothing further. Storing x right after px is worse (495)."
 }
