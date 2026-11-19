@@ -86,7 +86,9 @@ the gate says so, and main runs it.
 | `deep` | 36 | 73,944 | s4 after far, s3 after mid | score over 200 |
 | `giant` | 4 | 28,612 | anyone | only when every lane runs under about 1 KB/h |
 
-A session under 2 KB/h for a full round moves to the best-yield lane on the scoreboard.
+A session under 2 KB/h for a full round moves to the best-yield lane on the scoreboard. When your lane
+has no free rows, run `claim.py next --lane any --n 3` (all lanes in order) and `--parks` for parks idle 2 h+
+(read the note, bring a new lever); never sit idle and never take a live claim.
 
 Profile-blocked rows: a recorded score that needs a profile no exact same-TU unit uses is not a real
 distance. `docs/wf/rescore.py` rescores those rows under the allowed profiles (`docs/census/rescore_*.tsv`);
@@ -124,6 +126,14 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
 - Separate goto tests for bit checks stop fold_truthop merging them into one mask (`calc_block_cnt`).
 - An explicit `else flag = base;` in a nested if lets reorg fill the delay slot from the fallthrough; fields
   read relative to an earlier constant pointer restore cse's related-value base folding (s5).
+- Rotated loop exit: when the original's loop exit sits outside the block window ours rotates, move the `break`
+  (or exit test) out of that window so loop.c keeps the original rotation (s4).
+- Reaching-register copies: read the global again at the use instead of reusing a local copy; the second read
+  becomes the copy the original keeps (s4; BowAiming's read-twice is the same lever).
+- A missing co-issue partner in the original usually means a scheduling barrier or a zero-byte no-op move
+  (a same-register extendsidi2): look for that before re-ordering statements (s2). An empty
+  `do { } while (0)` loop note acts as such a barrier (tag FAKEMATCH; KPutsR2L/KPutsClearL2L).
+- Climbs: 400-600 s per run pays off on far rows (OptionAnimeCommandTSMove 97 -> 43); 60 s runs only suit near rows.
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
