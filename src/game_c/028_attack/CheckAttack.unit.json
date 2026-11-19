@@ -1,22 +1,21 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a",
-    "--flag=-fno-strict-aliasing"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x23f168"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 2,
-  "note": "wave091/E: 104->87 with per-arm motion reload after hit result. Eight variants; remaining pre-attack motion/float copies, loop-hoisted result==2 constant, combo narrowing. Second bounded pass: 87->5 with no-strict-aliasing, separate initial/motion pointer lifetimes, explicit stop=2 in inner-loop initializer, and preloaded unsigned-short combo. Same852 B; remaining prologue sd s0 scheduling, cooldown store using v1 versus a2, and order of loop constants1/2. Eight attempts; named hit constant worsens43, extra branch pointer alias unchanged5. Targeted RTL pass: 5->2 in six trials. Share hit=1 across mask shift and result comparison to preserve the source constant order; capture kind before assigning motion so the initial pointer survives the kind load and the cooldown uses motion. Same852 B; only prologue sd s0 placement remains. Callee return types and scalar load widths agree with current declarations; no header changes. Parked without another grounded scheduling lever."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x23f168"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "note": "wave091/E: 104->87 with per-arm motion reload after hit result. Eight variants; remaining pre-attack motion/float copies, loop-hoisted result==2 constant, combo narrowing. Second bounded pass: 87->5 with no-strict-aliasing, separate initial/motion pointer lifetimes, explicit stop=2 in inner-loop initializer, and preloaded unsigned-short combo. Same852 B; remaining prologue sd s0 scheduling, cooldown store using v1 versus a2, and order of loop constants1/2. Eight attempts; named hit constant worsens43, extra branch pointer alias unchanged5. Targeted RTL pass: 5->2 in six trials. Share hit=1 across mask shift and result comparison to preserve the source constant order; capture kind before assigning motion so the initial pointer survives the kind load and the cooldown uses motion. Same852 B; only prologue sd s0 placement remains. Callee return types and scalar load widths agree with current declarations; no header changes. Parked without another grounded scheduling lever.",
+ "s2_r2_match": "s2 r2 MATCH: default strict aliasing (drop -fno-strict-aliasing) so the gDData load and the comboCurrent store get no anti-dependence (sd s4 before sd s0 in the prologue), plus FAKEMATCH union around hitmask so 'hitmask = 0' still aliases motion->attack (the original reloads it). A union around Motion.attack also matches."
 }
