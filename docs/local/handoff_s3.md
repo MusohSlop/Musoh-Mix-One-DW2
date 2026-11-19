@@ -15,6 +15,11 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
+- Round: 13 done (~13:26Z). Option sprite rows: flattening the SetPosition helpers into explicit px/py temporaries
+  plus z/x/y stores, then a 560 s `blk.py` climb, narrowed three rows (198, 102, 210). Main's rule for 068: after
+  set_complement_pos or set_complement_rot matches under divnop, re-profile all six exact 068 units (own assemblers),
+  gate those first, then gate the row. Climbs: `REPO=/home/dw2/wt/s3 VOL=... blk.py UNIT_JSON SRC MARKER 560 SEED OUT`
+  (sync the guest first with `vm.py sync`), and wait with a guest-side pgrep loop.
 - Round: 12 done (~13:00Z). No match; seven rows parked with s3_r12 sidecar notes. set_complement_pos sidecar now
   uses divnop+991111a (17). Next: deep lane (main: 24 free rows; then `--lane any` and `--parks` with a new lever).
   Claimed LoadClut0ToAdr (274, deep): the target disassembly is in scratchpad lc0a_target.txt; rewrite it plainly
