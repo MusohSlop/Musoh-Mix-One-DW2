@@ -15,16 +15,22 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 
 ## State (update every round)
 
-- Round: 4 (latest recorded tip b54325ee after merging main/proof base 43d318d3). MATCH so far: army_data_calc, calc_block_cnt (round 4, recorded c5b8201c).
-- Parked with s4_* sidecar keys: set_interpolate_motion 23 and AddStripSpr 50 (profiles no exact sibling
-  uses, cannot gate as matches); OCommandMsgOnOff 150; Create 22 (C++, no permuter); Update__9CClothObj 199;
-  set_motion_effect 109; OpenGobjectFile/CheckInvolve (disallowed -fno flags; allowed profile 153/172);
-  SetULine 60; KPutsLoop 66 (frame +16 B, cc1 nops); - Permuters stopped (VM load); main asks for one compile stream and permuters at -j2 max; docs/wf/permq.py
-  queues unclaimed rows at score <=25. Still claimed: default_data_revision 64 (permuter reached 37 with junk
-  statements), player_isolation_check_and_mes 62, _SetDispPosAll 61 (permuter can't score vu0 code),
-  check_wall_and_breakable 77, set_leader_name 81. Round 5 onwards at xhigh effort (Daniel's test).
+- Round: 7 next. Round 6 (11:01-11:52Z, xhigh): pad_charsel MATCH (852 B, recorded b0b744ec). In hand and falling:
+  set_stagesel 53 (sidecar s4_r6 lists what is left), set_effects 61 (s4_r6). g_EventSetCinemaScope claim still
+  live at 83 (permuter best 77 only via a new_var, not installed).
+- Round reports go in docs/local/round_reports/s4.md (commit with the round's work); main reads them from disk.
+- set_interpolate_motion and the re-profilable deep rows (init_comalgo, set_pc_pos, set_charsel, MKNJ_DrawName,
+  KCNT_DrawCombo) belong to s5 now.
+- Earlier parks (s4_* sidecar keys): set_interpolate_motion 23 and AddStripSpr 50 (profiles no exact sibling
+  uses); OCommandMsgOnOff 150; Create 22 (C++); Update__9CClothObj 199; set_motion_effect 109;
+  OpenGobjectFile/CheckInvolve (disallowed -fno flags); SetULine 60; KPutsLoop 66.
+- Permuter perm-cin (-j2, 20 min) may still be running; check output-* before reusing the dir.
+- Effort: Daniel wants s4 at xhigh for a few rounds; the session cannot raise its own effort, so main or
+  Daniel sets it.
 - Before claiming: check the unit profile is used by an exact same-TU unit (queue rows are not filtered).
-- Levers that worked: function-scope shared float temp reused as a call argument elsewhere gets that
+- Levers that worked: counters stepped in the for increment with the start value before the loop (pad_charsel);
+  re-read fields instead of m2c temps and plain if/else-if instead of m2c gotos (set_effects); reuse a dead int for a
+  later value (set_stagesel, permuter find); function-scope shared float temp reused as a call argument elsewhere gets that
   arg register's preference (f12); SDK SCE_GS_SET_PRIM macro instead of a typed helper restores OR-constant
   grouping; bitfield stores in the sibling's order (DBP, DBW, DPSM) via a field view; for loop instead of
   guarded do-while flips counter/giv registers.
@@ -36,6 +42,6 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 - fold_truthop merges `!(v&1)||!(v&2)||!(v&0x80)` into one mask test: write separate goto tests, but
   not inside an inline helper (labels keep address-taken locals in memory).
 - After main moves proof_base, `git merge main` into matching-s4 before gate.py.
-- Tools: scratchpad gt.py/gb.py (guest batch compile + diff, `/home/dw2/dw2-cache/s4/gb.py UNIT VARIANTS.json TAG`);
+- Tools: guest gt.py/gb.py (pass `-j 1`: one compile stream) (guest batch compile + diff, `/home/dw2/dw2-cache/s4/gb.py UNIT VARIANTS.json TAG`);
   write variant sources with newline='
 ' (Windows Python writes CRLF otherwise).

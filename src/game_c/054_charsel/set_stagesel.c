@@ -74,12 +74,14 @@ static __inline__ void triangle_rect(int *triangle)
 
 void set_stagesel(void)
 {
-    int i, shade, rect[4], triangle[4], scale, cx, cy;
-    char *p = (char *)ssel_buff + 288 + (((struct Scratchpad *)0x70000000)->activeFrame) * 2576;
+    int i, shade, rect[4], triangle[4], cx, cy;
+    int frame = ((struct Scratchpad *)0x70000000)->activeFrame;
+    char *p = (char *)(frame * 2576 + 288 + (int)ssel_buff);
     Sprite *spr;
     Triangle *tri;
     GourPacket *waku;
     Sprite *last;
+    Sprite *first;
 
     if (ssel_buff->timer > 0) {
         ssel_buff->timer--;
@@ -89,17 +91,15 @@ void set_stagesel(void)
             shade = ssel_buff->timer;
         {
             u64 color = rgba(shade * 192 / 5 + 64, 128);
-            int oa = 928, ob = 1152;
-            spr = (Sprite *)(p + 208);
+            first = (Sprite *)(p + 208);
             tri = (Triangle *)(p + 1392);
             waku = (GourPacket *)(p + 112);
             last = (Sprite *)(p + 848);
-            for (i = 0; i < 2; i++, oa += 112, ob += 112) {
-                Gour *a = (Gour *)(p + oa), *b = (Gour *)(p + ob);
+            for (i = 0; i < 2; i++) {
+                Gour *a = (Gour *)(p + 928 + i * 112), *b = (Gour *)(p + 1152 + i * 112);
                 if (ssel_buff->direction == 2) {
-                    Gour *swap = a;
-                    a = b;
-                    b = swap;
+                    a = (Gour *)(p + 1152 + i * 112);
+                    b = (Gour *)(p + 928 + i * 112);
                 }
                 colors(a, color);
                 colors(b, 0x180404040ULL);
@@ -107,7 +107,7 @@ void set_stagesel(void)
         }
     } else {
         ssel_buff->previous = ssel_buff->current;
-        spr = (Sprite *)(p + 208);
+        first = (Sprite *)(p + 208);
         tri = (Triangle *)(p + 1392);
         waku = (GourPacket *)(p + 112);
         last = (Sprite *)(p + 848);
@@ -115,6 +115,7 @@ void set_stagesel(void)
             colors((Gour *)(p + 928 + i * 112), 0x180404040ULL);
     }
 
+    spr = first;
     for (i = 1; i < 12; i++, spr++) {
         if (i == 11) {
             u64 texture = ssel_buff->texture[ssel_buff->current];
@@ -178,28 +179,29 @@ void set_stagesel(void)
         tri->z2 = 65528;
     }
 
-    scale = ssel_buff->timer + 1;
+    shade = ssel_buff->timer + 1;
     cx = gScreenX + stage_point_data[ssel_buff->current][0];
     cy = gScreenY + stage_point_data[ssel_buff->current][1] / gResV_div;
     ss_set_waku_def(rect);
     if (ssel_buff->timer) {
-        rect[0] = cx + (rect[0] - cx) / scale;
-        rect[1] = cy + (rect[1] - cy) / scale;
-        rect[2] = cx + (rect[2] - cx) / scale;
-        rect[3] = cy + (rect[3] - cy) / scale;
+        rect[0] = cx + (rect[0] - cx) / shade;
+        rect[1] = cy + (rect[1] - cy) / shade;
+        rect[2] = cx + (rect[2] - cx) / shade;
+        rect[3] = cy + (rect[3] - cy) / shade;
     }
     g_ivector_SLL_4(rect);
+    spr = last;
     g_set_GourXYZ(waku, rect, 65528);
     g_ivector_SetInitData(rect, ss_init_data + 99, gResV_div);
     g_ivector_ADD_gScreen(rect);
     if (ssel_buff->timer) {
-        rect[0] = cx + (rect[0] - cx) / scale;
-        rect[1] = cy + (rect[1] - cy) / scale;
-        rect[2] = cx + (rect[2] - cx) / scale;
-        rect[3] = cy + (rect[3] - cy) / scale;
+        rect[0] = cx + (rect[0] - cx) / shade;
+        rect[1] = cy + (rect[1] - cy) / shade;
+        rect[2] = cx + (rect[2] - cx) / shade;
+        rect[3] = cy + (rect[3] - cy) / shade;
     }
     g_ivector_SLL_4(rect);
-    g_set_SprtXYZ(last, rect, 65528);
+    g_set_SprtXYZ(spr, rect, 65528);
     g_all_clear_font_moji(&ssel_buff->font);
     KWindowPutType(2);
     g_kWindowCol(15, 15);
