@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-olddor",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,13 +15,13 @@
   "0x214718"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 10,
+ "state": "exact",
  "magnitude_and_digit_buffer": "Set the unsigned magnitude in each sign branch and index the digit buffer by the output length. The original negative-value branch and digit buffer address return. The checker compares 1156 code bytes, resolves 20 relocations, and matches all four owned bytes.",
  "numeric_format_parse": "Calculate the updated digit in a branch-local variable before storing the width or precision. Select the default after capturing the requested precision. The checker compares all 1156 bytes, resolves all 20 relocations, and matches the four owned format bytes.",
  "blocker": "Remaining instruction order around the format flags and saved registers, and register allocation in the digit parser.",
  "variadic_abi": "Use the shared EE variadic declarations. The original consumes eight-byte argument slots with a signed word load for regular numbers and a doubleword load for L-modified numbers and doubles. The signed format byte and integer output loop follow the original loads and countdown. Unsigned magnitude keeps the original 64-bit modular multiplication for the minimum signed value. Pinned score remains 92 and the four-byte format string matches.",
  "s2_r5_agent": "s2 r5 (subagent): two diffs: prologue sw v1,140(sp) vs sd t2,416(sp) order (not analysed) and the 'F' path where the original stores flags at 136(sp) twice (after the movz and after |= 0x400); ours loses the first spill store in reload because the ior reuses a1. All if/|=/?: spellings of the 0x100/0x400 flags stay 10.",
  "s4_r16": "Moving the 0x100/0x400 flag updates around the 'F' sprintf call (before, split before/after, if-form): 30-70, all worse than 10. The two original flags spill stores are not a call-crossing split.",
- "s2_r23_reload": "s2 r23 (reload sweep): the 'F' path flags spill store the original keeps (before |= 0x400) is deleted by our 990721 twice over: the inheritance test deletes it for the ior's combined in-out reload, and the 'eliminate a previous store' test for the inoperative output half combine_reloads leaves. Proposed patch 08 (on 07; guest bld/od2) blocks both: 10 -> 2. Left: prologue sw v1,140(sp) (precision = -1 spill) issues before sd t2,416(sp) instead of after; declaration-order variants of the four initialisers score 13-59."
+ "s2_r23_reload": "s2 r23 (reload sweep): the 'F' path flags spill store the original keeps (before |= 0x400) is deleted by our 990721 twice over: the inheritance test deletes it for the ior's combined in-out reload, and the 'eliminate a previous store' test for the inoperative output half combine_reloads leaves. Proposed patch 08 (on 07; guest bld/od2) blocks both: 10 -> 2. Left: prologue sw v1,140(sp) (precision = -1 spill) issues before sd t2,416(sp) instead of after; declaration-order variants of the four initialisers score 13-59.",
+ "s4_r18_match": "MATCH under 2.9-ee-990721-olddor (patch 08: reload keeps the earlier output-reload store, which restores the 'F' path's first flags spill store at 136(sp); 10->2). Then `state = 0` declared before `channel = 2` (s4 helper): in sched1 each varargs sd pairs with one alu initialiser per cycle in source order, and one more initialiser ahead of channel (v1 = 2, spilled at 140(sp); precision is at 132) moves its store behind sd t2,416(sp)."
 }

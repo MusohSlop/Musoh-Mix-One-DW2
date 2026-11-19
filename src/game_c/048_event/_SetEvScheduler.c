@@ -219,8 +219,8 @@ void _SetEvScheduler(EventScript *arg0) {
         manager = g_EventGetManagerPtr();
         if (event->frame == 1) {
             unsigned int id = event->id;
-            EndEventDeadFlag_rob = 0;
             EndEventDeadFlag_evcont[id] = 0;
+            EndEventDeadFlag_rob = 0;
             ee_unit_matrix(EvBaseMATRIX);
             PushOfViewData();
             InitUnitEvent();
@@ -243,22 +243,22 @@ void _SetEvScheduler(EventScript *arg0) {
             command = event->command;
             temp_v0 = g_EventGetEndFlag();
             if ((temp_v0 == 1) && (g_EventGetFadeFlag() == 0)) {
+                EndEventDeadFlag_evcont[event->id] = temp_v0;
                 EndEventDeadFlag_rob = temp_v0;
                 camera_pos = camera.pos.f;
                 camera_at = camera.at.f;
-                EndEventDeadFlag_evcont[event->id] = temp_v0;
             } else {
                 camera_pos = camera.pos.f;
                 camera_at = camera.at.f;
                 while (event->frame > event->next_frame) {
                     switch (command[0]) {
                         case 0x0:
-                            base = (EventBaseParameters *) (command + 2);
                             basepos[3] = 1.0f;
-                            basepos[1] = -(f32) base->y;
-                            basepos[0] = (f32) base->x;
-                            basepos[2] = -(f32) base->z;
+                            base = (EventBaseParameters *) (command + 2);
                             var_f3 = -(((f32) base->angle * 3.1415927f) / 180.0f);
+                            basepos[2] = -(f32) base->z;
+                            basepos[0] = (f32) base->x;
+                            basepos[1] = -(f32) base->y;
                             angle = var_f3;
                             var_f3 = normalize_heading(var_f3);
                             angle = var_f3;
@@ -327,13 +327,13 @@ void _SetEvScheduler(EventScript *arg0) {
                             }
                             model->id = (s8) actor_id;
                             model->motion.position[0] = actor_x;
-                            model->motion.position[1] = actor_y;
-                            model->motion.position[2] = actor_z;
-                            model->setup_flags = 0;
-                            model->motion.position[3] = 1.0f;
                             model->kind = 6;
                             model->visible = 1;
+                            model->setup_flags = 0;
+                            model->motion.position[3] = 1.0f;
                             model->enabled = 1;
+                            model->motion.position[1] = actor_y;
+                            model->motion.position[2] = actor_z;
                             model->motion.position[1] = get_height2(model->motion.position, normal, &ground0, 1);
                             model->motion.heading = actor_angle;
                             model->model_id = unit_data_table[unit_id][0];
@@ -378,10 +378,10 @@ void _SetEvScheduler(EventScript *arg0) {
                             angle = temp_f2;
                             var_f1 = normalize_heading(angle);
                             temp_s3_2 = FIELD(command, u16 *, 2);
-                            angle = var_f1;
-                            temp_a2_2 = (u8)manager->mode;
                             temp_s0_2 = &EvrobLiveID[temp_s3_2];
+                            angle = var_f1;
                             temp_s4_2 = (u16)manager->name_stage;
+                            temp_a2_2 = (u8)manager->mode;
                             parent_horse = (s32) temp_a2_2;
                             temp_s5_2 = (s8) FIELD(command, s32 *, 4);
                             parent_motion = (s32) (u8) FIELD(command, s16 *, 6);
@@ -408,15 +408,15 @@ block_57:
                                 if (model->motion.horse != NULL) {
                                     dismount_horse(model);
                                 }
-                                model->id = (s8) temp_s3_2;
-                                model->motion.position[0] = temp_f22;
-                                model->motion.position[1] = temp_f23;
-                                model->motion.position[2] = temp_f24;
+                                model->visible = 1;
+                                model->kind = 6;
+                                model->enabled = 1;
                                 model->setup_flags = 0;
                                 model->motion.position[3] = 1.0f;
-                                model->kind = 6;
-                                model->visible = 1;
-                                model->enabled = 1;
+                                model->id = (s8) temp_s3_2;
+                                model->motion.position[1] = temp_f23;
+                                model->motion.position[2] = temp_f24;
+                                model->motion.position[0] = temp_f22;
                                 model->motion.position[1] = get_height2(model->motion.position, normal, &ground1, 1);
                                 model->motion.heading = var_f1;
                                 model->model_id = unit_data_table[temp_s4_2][0];
@@ -796,8 +796,8 @@ apply_actor_bounds:
                 var_f12 = var_f2_2 - 1.0f;
             }
             playback_camera(temp_a0_7, &camera, var_f12);
-            camera.at.v.w = 1.0f;
             camera.pos.v.w = 1.0f;
+            camera.at.v.w = 1.0f;
             sceVu0ApplyMatrix(camera_pos, EvBaseMATRIX, camera_pos);
             sceVu0ApplyMatrix(camera_at, EvBaseMATRIX, camera_at);
             SetCameraPos(camera_pos);

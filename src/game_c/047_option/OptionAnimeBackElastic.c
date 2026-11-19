@@ -64,35 +64,35 @@ void OptionAnimeBackElastic(int frame)
         return;
     ticks = ocp->ticks;
     phase = ticks % 600;
-    pulse = ticks % 400;
     rem = phase % 200;
+    pulse = ticks % 400;
     if (pulse / 200)
         pulse = 400 - pulse;
     color[0] = color[1] = color[2] = color[3] = color[4] = color[5] = 0;
     switch (phase / 200) {
     case 0:
-        color[0] = 32;
-        color[1] = 32;
-        color[2] = 128;
         color[3] = 80;
         color[4] = 32;
+        color[2] = 128;
         color[5] = 128;
+        color[1] = 32;
+        color[0] = 32;
         break;
     case 1:
-        color[0] = 80;
-        color[1] = 32;
-        color[2] = 128;
         color[3] = 0;
         color[4] = 80;
+        color[1] = 32;
+        color[0] = 80;
+        color[2] = 128;
         color[5] = 96;
         break;
     case 2:
         color[0] = 0;
         color[1] = 80;
-        color[2] = 96;
-        color[3] = 32;
         color[4] = 32;
+        color[3] = 32;
         color[5] = 128;
+        color[2] = 96;
         break;
     }
     r = Kajyuu(color[0], 200 - rem, color[3], rem);

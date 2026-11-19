@@ -51,7 +51,7 @@ def rows(max_score):
         last[e['addr']] = e
     out = []
     for r in q:
-        if r['lane'] == 'tool' or int(r['score']) > max_score or not r['unit']:
+        if r['lane'] == 'tool' or int(r['score']) > max_score or not r['unit'] or r['unit'].startswith('src/game_cpp'):
             continue
         e = last.get(r['addr'])
         if e and e['ev'] in ('claim', 'take', 'renew') and C.age_hours(e['t']) < C.STALE_HOURS:
