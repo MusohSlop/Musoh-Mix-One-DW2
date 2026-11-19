@@ -16,9 +16,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 129,
+ "score": 81,
  "predictive_reference_test": "Capture the forward-reference requirement from the initial picture type before rotating the frame/field pointers. Preserves both short-circuit checks and metadata writes. Restores 716-byte extent and 35/179 original-offset words from 8/179. Whole MISMATCH with 75 grounded relocations and no owned data. The normalized score rises from 106 to 129.",
  "blocker": "dispWidth/dispHeight store order fixed; remaining: original loads _picture_coding_type once into two registers (t4 + copy t2) and reloads it only in the final switch, ours lets gcse PRE insert reloads at the end of each I-picture path and keeps it in t3",
  "wave091": "Initial picture_type local for branch decisions (final flag still reloads global) lowers108 ->106. Later declaration108, before lim106, no-gcse124, 991111246/276. Remaining register/scheduling differences.",
- "wave091_c": "Four fresh C attempts: baseline106, mixed snapshot/global picture-type branch106, metadata writer helper106, reference-pair helper121. Retained106; load PRE and copy allocation remain."
+ "wave091_c": "Four fresh C attempts: baseline106, mixed snapshot/global picture-type branch106, metadata writer helper106, reference-pair helper121. Retained106; load PRE and copy allocation remain.",
+ "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 81."
 }

@@ -37,27 +37,27 @@ void KPutsLoopPlConvert(int id, unsigned int time)
     x = 0;
     for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
         const GlyphSprite *glyph = (const GlyphSprite *)KspbufSelect(1, i)->vertex;
+        LoopGlyphAnimation *p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
         int x0 = ((unsigned short)glyph->vertex[0].xyz.x >> 4) - gScreenX;
         int y0 = ((unsigned short)glyph->vertex[0].xyz.y >> 4) - gScreenY;
         int x1 = ((unsigned short)glyph->vertex[3].xyz.x >> 4) - gScreenX;
         int y1 = ((unsigned short)glyph->vertex[3].xyz.y >> 4) - gScreenY;
         int w = x1 - x0;
-        LoopGlyphAnimation *p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
 
         if (top == 0) {
             top = y0;
             bottom = y1;
         }
+        p->right = x + w;
+        p->step = 0;
+        p->counter = 0;
         p->active = 1;
-        p->mode = 6;
         p->left = x;
         p->top = top;
-        p->right = x + w;
+        p->time = time;
+        p->mode = 6;
         p->bottom = bottom;
         p->extent = 0;
-        p->step = 0;
-        p->time = time;
-        p->counter = 0;
         x = x + w + 1;
     }
     x += 640;

@@ -137,18 +137,19 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
    Unit__7CMatrix(&m);RotateX__7CMatrixf(&m,g_fPI);RotateY__7CMatrixf(&m,GetPotRotate__2SRv());
    if (n > 0) {
     int remaining = n;
+    float v[4] __attribute__((aligned(16)));
+    float *pv = v;
     unsigned int positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
     do {
      const PotPosition *pos = reinterpret_cast<const PotPosition *>(positionAddress);
-     float v[4] __attribute__((aligned(16)));
-     memset(v, 0, sizeof(v));
+     memset(pv, 0, sizeof(v));
      v[3] = 1.0f;
      v[0] = pos->x;
      v[1] = pos->y;
      v[2] = pos->z;
-     sceVu0ApplyMatrix(v, &m, v);
+     sceVu0ApplyMatrix(pv, &m, pv);
      v[1] = -180.0f;
-     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D, v, 0);
+     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D, pv, 0);
      ++p;
      positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
     } while (--remaining);
