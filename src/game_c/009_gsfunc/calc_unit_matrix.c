@@ -107,12 +107,11 @@ void calc_unit_matrix(void)
     CuMotion *m;
     CuCoord *c;
     float (*a)[4], (*b)[4];
-    float h, angle;
-    int i, mode, flag;
+    float h;
+    int i, mode, flag, no;
     unsigned int j;
 
     {
-            float half=0.5f, top_offset=20.0f;
             for (i = 55, d = &gDData[55]; i >= 0; i--, d--) {
                 if (!d->active) continue;
                 {
@@ -129,9 +128,10 @@ void calc_unit_matrix(void)
                     mc->dirty = 0;
                 }
                 if (!(gGameMode & 4)) {
-                    CuMotion *m = d->motion;
-                    if (*m->flags < 0) {
+                    if (*d->motion->flags < 0) {
+                        CuMotion *m = d->motion;
                         CuCoord *c;
+                        float angle;
                         angle = m->direction[1] - m->coord.angles[1];
                         c = &d->coords[10];
                         if (angle > CU_PI) angle -= CU_2PI;
@@ -158,11 +158,12 @@ void calc_unit_matrix(void)
                     if (mounted == 1) {
                         a = c[16].workm[CU_FRAME];
                         b = c[7].workm[CU_FRAME];
+                        m->top = (b[3][1] + a[3][1]) * 0.5f - 20.0f;
                     } else {
                         a = c[9].workm[CU_FRAME];
                         b = c[8].workm[CU_FRAME];
+                        m->top = (b[3][1] + a[3][1]) * 0.5f - 20.0f;
                     }
-                    m->top = (b[3][1] + a[3][1]) * half - top_offset;
                     if (mounted == 1) get_lw(&c[12]);
                 }
             }
@@ -186,20 +187,22 @@ void calc_unit_matrix(void)
                         from[1] = m->top < m->pos[1] ? m->pos[1] : m->top;
                         to[1] = m->oldtop < m->prev[1] ? m->prev[1] : m->oldtop;
                     }
-                    h = m->move[1];
-                    if (h != 0.0f && ee_fabs_mask(h) < 0.9f) {
-                        float mx, mz, dx, dz, l1, l2;
-                        ee_vsub_xyzw(hit, m->pos, m->prev);
-                        mx = m->move[0];
-                        mz = m->move[2];
-                        l1 = ee_vu0_sqrt(mx * mx + mz * mz);
-                        dx = hit[0];
-                        dz = hit[2];
-                        l2 = ee_vu0_sqrt(dx * dx + dz * dz);
-                        l1 *= l2 / ee_fabs_mask(h);
-                        if (mx * dx + mz * dz < 0.0f) l1 = -l1;
-                        to[1] -= 30.0f;
-                        from[1] = from[1] + l1 - 30.0f;
+                    {
+                        float my = m->move[1];
+                        if (my != 0.0f && ee_fabs_mask(my) < 0.9f) {
+                            float mx, mz, dx, dz, l1, l2;
+                            ee_vsub_xyzw(hit, m->pos, m->prev);
+                            mx = m->move[0];
+                            mz = m->move[2];
+                            l1 = ee_vu0_sqrt(mx * mx + mz * mz);
+                            dx = hit[0];
+                            dz = hit[2];
+                            l2 = ee_vu0_sqrt(dx * dx + dz * dz);
+                            l1 *= l2 / ee_fabs_mask(my);
+                            if (mx * dx + mz * dz < 0.0f) l1 = -l1;
+                            from[1] = from[1] + l1 - 30.0f;
+                            to[1] -= 30.0f;
+                        }
                     }
                 } else {
                     int f = 4;
@@ -215,9 +218,9 @@ void calc_unit_matrix(void)
                         to[0] = m->prev[0];
                         to[2] = m->prev[2];
                     } else {
-                        a = c[12].workm[CU_FRAME ^ 1];
-                        to[0] = (m->prev[0] + a[3][0]) * 0.5f;
-                        to[2] = (m->prev[2] + a[3][2]) * 0.5f;
+                        b = c[12].workm[CU_FRAME ^ 1];
+                        to[0] = (m->prev[0] + b[3][0]) * 0.5f;
+                        to[2] = (m->prev[2] + b[3][2]) * 0.5f;
                     }
                     to[1] = m->oldtop;
                 }
@@ -252,15 +255,17 @@ void calc_unit_matrix(void)
                     EINF_SetBan(hit, 1);
                 } else if (*m->flags & 0x400) {
                     if (m->velocity >= 14.0f) {
-                        set_motion(0.0f, *m->flags & 0x1000000 ? 40 : 39, m);
+                        float ref, dir;
+                        no = *m->flags & 0x1000000 ? 40 : 39;
+                        set_motion(0.0f, no, m);
                         m->velocity *= 0.125f;
                         m->height = m->height < 0.0f ? 0.0f : m->height * 0.5f;
-                        angle = ee_vu0_atan2(normal[0], normal[2]);
-                        angle = angle + angle - m->dir;
-                        h = angle - CU_PI;
-                        if (h > CU_PI) h -= CU_2PI;
-                        else if (h <= -CU_PI) h += CU_2PI;
-                        m->dir = h;
+                        ref = ee_vu0_atan2(normal[0], normal[2]);
+                        ref = ref + ref - m->dir;
+                        dir = ref - CU_PI;
+                        if (dir > CU_PI) dir -= CU_2PI;
+                        else if (dir <= -CU_PI) dir += CU_2PI;
+                        m->dir = dir;
                     }
                 }
             }
@@ -268,6 +273,7 @@ void calc_unit_matrix(void)
 
         if (!(gGameMode & 4)) {
             for (i = 55, d = &gDData[55]; i >= 0; i--, d--) {
+                CuChara *cp;
                 if (!d->active) continue;
                 m = d->motion;
                 if (m->horse) {
@@ -290,9 +296,11 @@ void calc_unit_matrix(void)
                         goto set_y;
                     }
                 } else if (*m->flags & 0x40000) goto set_y;
-                if (h - (gCharaParam[d->info->charid].height + m->pos[1]) > 30.0f) {
+                cp = &gCharaParam[d->info->charid];
+                if (h - (cp->height + m->pos[1]) > 30.0f) {
                     if (*m->flags & 0x440) {
-                        set_motion(-4.0f, *m->flags & 0x1000000 ? 38 : 37, m);
+                        no = *m->flags & 0x1000000 ? 38 : 37;
+                        set_motion(-4.0f, no, m);
                         continue;
                     }
                     CU_STEP();
@@ -305,7 +313,6 @@ void calc_unit_matrix(void)
         }
 
         {
-        float half=0.5f, top_offset=20.0f;
         for (i = 55, d = gDData; i >= 0; i--, d++) {
             if (!d->active) continue;
             {
@@ -320,18 +327,20 @@ void calc_unit_matrix(void)
             CuCoord *c = d->coords;
             CuMotion *m = d->motion;
             float (*a)[4], (*b)[4];
-            a = c[0].workm[CU_FRAME];
-            m->pos[0] = a[3][0];
-            m->pos[1] = a[3][1];
-            m->pos[2] = a[3][2];
+            float (*p)[4];
+            p = c[0].workm[CU_FRAME];
+            m->pos[0] = p[3][0];
+            m->pos[1] = p[3][1];
+            m->pos[2] = p[3][2];
             if (!d->mounted) {
                 a = c[8].workm[CU_FRAME];
                 b = c[9].workm[CU_FRAME];
+                m->top = (a[3][1] + b[3][1]) * 0.5f - 20.0f;
             } else {
                 b = c[16].workm[CU_FRAME];
                 a = c[7].workm[CU_FRAME];
+                m->top = (a[3][1] + b[3][1]) * 0.5f - 20.0f;
             }
-            m->top = (a[3][1] + b[3][1]) * half - top_offset;
             }
             if (!(gGameMode & 4)) d->cell = get_stage_cell_flag(d->motion->pos);
         }

@@ -26,10 +26,12 @@ void InitFaceAnim(FaceAnimSet *set, int count, FaceMotionData *data)
     FaceAnim *anim;
 
     for (i = 0; i < 4; i++) {
-        anim = set->part + i;
+        anim = (FaceAnim *)((i << 5) + (unsigned int)set);
         offset = (data->clip_count + 4) / 4 * 16;
         for (j = 0; j < i; j++) {
             offset += (data->clip_size[j] + 15) / 16 * 16;
+            /* FAKEMATCH: loop notes keep sched2 from hoisting the counter decrement above the body. */
+            do {} while (0);
         }
         anim->current = 0.0f;
         anim->target = 0.0f;

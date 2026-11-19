@@ -79,16 +79,16 @@ static inline int FlagDataQwords(int w, int h)
 CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, int tex, bool vertical)
 {
     int n = w * h;
-    int nv = n, nq = n;
     int hdr = FlagHeaderQwords;
     int qwc = 2 * w * StripVertexQwords + StripHeaderQwords;
     int flagq = (n + 15) / 16;
-    int rows = h - 1;
     int row, col, k;
     unsigned char *p;
     CClothData *d;
 
     d = (CClothData *)memalign(QwordBytes, FlagDataQwords(w, h) * QwordBytes);
+    int rows = h - 1;
+    int nv = n, nq = n;
     d->m_type = 2;
     d->m_8 = 0;
     d->m_c = 0;
@@ -114,14 +114,12 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     d->m_quads = (SClothQuad *)p;
     k = 0;
     for (row = 0; row < h; row++) {
-        const bool hasPreviousRow = row != 0;
-        const bool hasNextRow = row != h - 1;
         for (col = 0; col < w; col++) {
             SClothQuad *q = &d->m_quads[k];
             q->v[0] = col != 0 ? k - 1 : -1;
             q->v[1] = col != w - 1 ? k + 1 : -1;
-            q->v[2] = hasPreviousRow ? k - w : -1;
-            q->v[3] = hasNextRow ? k + w : -1;
+            q->v[2] = row != 0 ? k - w : -1;
+            q->v[3] = row != h - 1 ? k + w : -1;
             k++;
         }
     }
