@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 234,
+ "score": 225,
  "note": "Separated frame/list access and reused 600-tick phase remainder; palette stores and RGBA scheduling remain. Native 144-byte packet and 24-byte RGBA vertex records recover the original frame and payload address sequence. Native GS vertices and the first animation active word preserve baseline. A single tick snapshot feeds both cycles, and dividing the 600-tick position at palette selection improves 248 to 234.",
- "s4_r8": "No install (234). Original keeps pulse in s4 and rem in s8 (ours swapped; statement and declaration orders do not move it). Case blocks: original stores color[] in near source order and uses two registers for the same constant (case 0: [0]=32 in v0, [1]/[4]=32 in a3), ours loads all constants first and stores out of order."
+ "s4_r8": "No install (234). Original keeps pulse in s4 and rem in s8 (ours swapped; statement and declaration orders do not move it). Case blocks: original stores color[] in near source order and uses two registers for the same constant (case 0: [0]=32 in v0, [1]/[4]=32 in a3), ours loads all constants first and stores out of order.",
+ "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 225."
 }
