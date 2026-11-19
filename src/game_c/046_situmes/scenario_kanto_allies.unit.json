@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/046_situmes/scenario_kanto_allies.bindings.json",
- "functions": [
-  "0x269748"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 151,
- "blocker": "Remaining group/iterator register rotation, FP argument lifetimes and late scheduling after 8 attempts; original array-base saved lifetime recovered.",
- "note": "scenario_kanto_allies: nonmatching 306 -> 155; preserving the group-array base across leader checks restores the original extra saved register. Cached army value, fixed-target/iterator roles, guarded pointer setup, flag-store ordering and shared X scalar improve remaining loops. Parked after 8 attempts with register/FP scheduling differences. Original offsets 21360 and 21440 from group_info identify side 1 records 12 and 13. Native row indexing avoids crossing the side 0 subarray and preserves every relocated instruction. Message 89 uses the checked leader for its X displacement and the scan base for Z. Capture the scanned group X and Z once for both distance tests, as in the original. Relocated code is unchanged at 4788 bytes with 128 resolved relocations and 36 owned literal bytes matching.",
- "r5_s5_block_moves": "s5: blk.py 600 s 155->151."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/046_situmes/scenario_kanto_allies.bindings.json",
+  "functions": [
+    "0x269748"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 151,
+  "blocker": "Remaining group/iterator register rotation, FP argument lifetimes and late scheduling after 8 attempts; original array-base saved lifetime recovered.",
+  "note": "scenario_kanto_allies: nonmatching 306 -> 155; preserving the group-array base across leader checks restores the original extra saved register. Cached army value, fixed-target/iterator roles, guarded pointer setup, flag-store ordering and shared X scalar improve remaining loops. Parked after 8 attempts with register/FP scheduling differences. Original offsets 21360 and 21440 from group_info identify side 1 records 12 and 13. Native row indexing avoids crossing the side 0 subarray and preserves every relocated instruction. Message 89 uses the checked leader for its X displacement and the scan base for Z. Capture the scanned group X and Z once for both distance tests, as in the original. Relocated code is unchanged at 4788 bytes with 128 resolved relocations and 36 owned literal bytes matching.",
+  "r5_s5_block_moves": "s5: blk.py 600 s 155->151.",
+  "s3_r27_helperG": "151: nearly every diff is one swap of the two function-scope pointers - other (p85, 87 refs/802) outranks group (p84, 67/734) and takes s0; the original gives group s0, other s1. Moving the flag-3 block onto other: 155."
 }
