@@ -108,7 +108,10 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
         address_and_color =
             (((const TexBuffData *)(offset + (int)texture_bank))->address >> 6) | (1ULL << 34);
         width_format = ((u64)tw << 26) | (psm_high >> 28);
-        height_stride = (block_field << 14) | ((u64)th << 30);
-        return (address_and_color | width_format) | height_stride;
+        {
+            u64 result = address_and_color | width_format;
+            height_stride = (block_field << 14) | ((u64)th << 30);
+            return result | height_stride;
+        }
     }
 }
