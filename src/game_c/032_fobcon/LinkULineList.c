@@ -5,7 +5,7 @@ extern LineHeader *pULineListTail;
 
 LineHeader *LinkULineList(LineSeg *lines)
 {
-    LineHeader *list, *other;
+    LineHeader *list, *other, *tail;
 
     pUlHeap += sizeof(LineHeader);
     list = (LineHeader *)(pUlHeap - sizeof(LineHeader));
@@ -16,10 +16,16 @@ LineHeader *LinkULineList(LineSeg *lines)
         pULineListHead = list;
         pULineListTail = list;
     } else {
-        other = pULineListTail;
-        list->previous = other;
-        list->next = 0;
-        other->next = list;
+        tail = pULineListTail;
+        list->previous = tail;
+        /* FAKEMATCH: identical arms. The test reads the head in this block, so flow makes it a
+           global pseudo (a1, not local-alloc v1) and the tail stays a v0 local; the split block
+           keeps previous before next in sched1, and jump2 cross-jumping deletes the test. */
+        if (other == list)
+            list->next = 0;
+        else
+            list->next = 0;
+        tail->next = list;
         pULineListTail = list;
     }
     list->lines = lines;

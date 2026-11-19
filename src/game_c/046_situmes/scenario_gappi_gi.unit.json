@@ -16,9 +16,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 123,
+ "score": 122,
  "blocker": "Opening message and reinforcement scans still use different registers and delay-slot scheduling.",
  "note": "All three flag-6 state loads address the first army row at maindata + army index * 656 + 627. The original flag-5 trigger uses the second row. Correcting the flag-6 row restores the state-check addresses at the same 3432-byte extent. All 16 owned literal bytes match.",
  "native_gappi_reinforcement": "Advance the opening message cursor by one entry and derive each reinforcement scan start from its leader. Message 180 reads X six slots after the leader and Z through the target pointer. The clock read at +0x49c is reused at +0x4b4, and the read at +0x6c0 is reused at +0x6f0. The pinned build keeps every instruction and all 75 relocations unchanged at score 123, with 3432 bytes and all 16 owned literals matching.",
- "s3_r12": "Flag-6 block: the original puts the second leader (&group_info[1][7]) in t0, a different register from the first leader (target+3 in a3), so it is a separate pseudo there. Ours reuses one `leader` pseudo (a3). A block-local `other` for [1][7] stays at 123, but it renumbers pseudos and moves registers even in the flag-4 block, which matched before. Block-local group/target per block scores 148-184. All 95 differences are register-only and very sensitive to pseudo order."
+ "s3_r12": "Flag-6 block: the original puts the second leader (&group_info[1][7]) in t0, a different register from the first leader (target+3 in a3), so it is a separate pseudo there. Ours reuses one `leader` pseudo (a3). A block-local `other` for [1][7] stays at 123, but it renumbers pseudos and moves registers even in the flag-4 block, which matched before. Block-local group/target per block scores 148-184. All 95 differences are register-only and very sensitive to pseudo order.",
+ "r5_s5_fd10": "s5: central block climber (400 s, fd10): 122."
 }

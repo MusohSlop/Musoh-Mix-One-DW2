@@ -24,7 +24,7 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
     int i, hit = 0;
     CpVec *src;
     ProjectedVertex *dst;
-    float cx, cz, lo, a, b, x;
+    float cx, cz, lo, a, b, x, z;
 
     rect.height = height;
     rect.y = center[1];
@@ -60,6 +60,7 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
         dst->point.y = b;
     }
     x = cx;
+    z = cz;
     lo = cz - radius;
     if (CP_MIN4(y) < lo && cz + radius < CP_MAX4(y)) {
         lo = cx - radius;
@@ -69,7 +70,7 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
         }
     }
     rect.x = x - radius;
-    rect.y = cz - radius;
+    rect.y = z - radius;
     rect.height = rect.width = 2.0f * radius;
     for (i = 0; i < 4; i++)
         if (check_line_rect(&rect, &p[i].point, &p[i + 1].point)) {
