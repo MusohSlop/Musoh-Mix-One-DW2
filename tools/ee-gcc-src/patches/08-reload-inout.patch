@@ -1,0 +1,25 @@
+--- a/gcc/reload1.c
++++ b/gcc/reload1.c
+@@ -7031,6 +7031,11 @@
+ 	     non-spill register (the hard register a pseudo was copied from) keeps
+ 	     the store, as in _vfprintf_r (realsz = size before the max).  */
+ 	  && spill_reg_order[REGNO (reload_reg_rtx[j])] >= 0
++	  /* DW2 reconstruction (08): the combined input-output reload of a
++	     pseudo that the insn both reads and sets (the ori half of a split
++	     constant in decBs0 and draw_sheet) keeps the earlier output-reload
++	     store of that pseudo.  */
++	  && ! (reload_in[j] != 0 && reload_in[j] == reload_out[j])
+ #if 0
+ 	  /* There doesn't seem to be any reason to restrict this to pseudos
+ 	     and doing so loses in the case where we are copying from a
+@@ -7061,6 +7066,10 @@
+ 	rtx pseudo = reload_out_reg[j];
+ 	  
+ 	if (pseudo
++	    /* DW2 reconstruction (08): skip the inoperative output half that
++	       combine_reloads left behind (reload_out cleared, reload_out_reg
++	       kept); it must not delete the store either.  */
++	    && reload_out[j] != 0
+ 	    && GET_CODE (pseudo) == REG
+ 	    && ! rtx_equal_p (reload_in_reg[j], pseudo)
+ 	    && REGNO (pseudo) >= FIRST_PSEUDO_REGISTER
