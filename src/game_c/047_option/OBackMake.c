@@ -160,14 +160,28 @@ void OBackMake(int id)
     }
 
     if (id < 6 && id >= 3) {
-        XY(&quad->v[0], gScreenY + image->value[CURSOR_Y0] / gResV_div,
-           gScreenX + image->value[CURSOR_X0]);
-        XY(&quad->v[1], gScreenY + image->value[CURSOR_Y1] / gResV_div,
-           gScreenX + image->value[CURSOR_X1]);
-        XY(&quad->v[2], gScreenY + image->value[CURSOR_Y1] / gResV_div,
-           gScreenX + image->value[CURSOR_X0]);
-        XY(&quad->v[3], gScreenY + image->value[CURSOR_Y2] / gResV_div,
-           gScreenX + image->value[CURSOR_X1]);
+        int px0, py0, px1, py1, px2, py2, px3, py3;
+
+        px0 = gScreenX + image->value[CURSOR_X0];
+        py0 = gScreenY + image->value[CURSOR_Y0] / gResV_div;
+        quad->v[0].z = 0;
+        quad->v[0].x = (unsigned)px0 << 4;
+        quad->v[0].y = (unsigned)py0 << 4;
+        px1 = gScreenX + image->value[CURSOR_X1];
+        py1 = gScreenY + image->value[CURSOR_Y1] / gResV_div;
+        quad->v[1].z = 0;
+        quad->v[1].x = (unsigned)px1 << 4;
+        quad->v[1].y = (unsigned)py1 << 4;
+        px2 = gScreenX + image->value[CURSOR_X0];
+        py2 = gScreenY + image->value[CURSOR_Y1] / gResV_div;
+        quad->v[2].z = 0;
+        quad->v[2].x = (unsigned)px2 << 4;
+        quad->v[2].y = (unsigned)py2 << 4;
+        px3 = gScreenX + image->value[CURSOR_X1];
+        py3 = gScreenY + image->value[CURSOR_Y2] / gResV_div;
+        quad->v[3].z = 0;
+        quad->v[3].x = (unsigned)px3 << 4;
+        quad->v[3].y = (unsigned)py3 << 4;
     } else {
         int x = gScreenX + image->value[SPRITE_X];
         int y = gScreenY + image->value[SPRITE_Y] / gResV_div;
