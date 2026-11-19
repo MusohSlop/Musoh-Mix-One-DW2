@@ -80,15 +80,12 @@ void CScene10::Init(const _SOpeningInfo&opening){
  const Scene10Info&info=opening.scene10;
  int w[3];int i,opp;
  _13CSceneManager$m_nCurrentTick=0;
- for(i=0;i<3;){
+ for(i=0;i<3;i++){
   w[i]=GetWeaponID__Fii(info.leader[i],10);
   s->actors[i]=_10CBaseScene$m_leaderArray[info.leader[i]];
   s->actors[i]->Visible(i==0);s->actors[i]->SetActive(i==0);
-  Human10 **slot = &s->actors[i];
-  const int next = i + 1;
-  i = next;
-  (*slot)->ResetCloth();
-  (*slot)->SetDraw(true);
+  s->actors[i]->ResetCloth();
+  s->actors[i]->SetDraw(true);
  }
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(23,_10CBaseScene$m_clothArray);
  if(info.leader[0]==13){
@@ -188,7 +185,7 @@ void CScene10::Init(const _SOpeningInfo&opening){
   Human10 **slot = s->actors;
   const int *weaponId = w;
   int oddLocus = 1;
-  for (i = 0; i < 3; ++i, ++slot, ++weaponId, oddLocus += 2) {
+  for (i = 0; i < 3; ++i, oddLocus += 2, ++slot, ++weaponId) {
    CreateLocus__6CLocusiiP13CBaseModelObjii(
        _10CBaseScene$m_pLocus, i * 2, *weaponId, Shown(&(*slot)->weapon[0]), 0, 1);
    CreateLocus__6CLocusiiP13CBaseModelObjii(
