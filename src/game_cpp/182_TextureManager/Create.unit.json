@@ -19,8 +19,8 @@
   "0x2f8440"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 22,
+ "state": "exact",
+ "score": 0,
  "clut_loop_check": "Guard the first CLUT iteration explicitly. This restores the loop-top header reload and 138 instruction words at their original offsets. The candidate matches 397 of 462 words and comes within four bytes of the original extent.",
  "clut_transfer_check": "Set the destination width before the destination base pointer in both CLUT transfer branches. This restores the constant register assignments. The original C++ compiler still handles both array allocations.",
  "blocker": "1840/1848 B. CLUT loop needs the do-while's loop-top header reload with the for loop's counter/offset registers; last mip loop adds 80 to mip+m*80 (candidate adds it to m*80).",
@@ -36,5 +36,6 @@
  },
  "wave117": "Index-first transfer address arithmetic restores the original operand order. The final guarded do-while retains the separate loop-top header read and increment schedule. Whole MISMATCH, 3 resolved relocations, no owned data.",
  "embedded_texture_info": "The exact GetTexInfo returns header +0x10. Create copies this 64-byte texture record into each upload environment at +0x20, then decodes the mipmap registers at header +0x30 into the native TBP/TBW halfwords. The image table at header +0x50 holds quadword offsets until the relocation loop replaces them with pointers. The direct checked candidate preserves every relocated instruction at score 57. MISMATCH1836/1848 B with three resolved relocations and no owned data.",
- "s4_clut_for_fields": "Score 67->22: final mip packet as &mip[m+1] (restores 1848 B extent, 56); CLUT branches store DBP=0, DBW=TrxBufWidth(w), DPSM via a bitbltbuf view like the mip loops (38: restores mask/constant order); plain for loop for the CLUT counter (22: counter a1, offset a2). The for loop drops the loop-top s->header reload (-4 B) and a tbw-loop nop (-4 B); while/for/guard variants all lose it, goto/do-while keep it but swap the counter registers. Last loop: original adds 80 after mip+m*80; every pointer form tried folds it (TransferAt+1, [1], nested, helpers) or computes m*80+80 first."
+ "s4_clut_for_fields": "Score 67->22: final mip packet as &mip[m+1] (restores 1848 B extent, 56); CLUT branches store DBP=0, DBW=TrxBufWidth(w), DPSM via a bitbltbuf view like the mip loops (38: restores mask/constant order); plain for loop for the CLUT counter (22: counter a1, offset a2). The for loop drops the loop-top s->header reload (-4 B) and a tbw-loop nop (-4 B); while/for/guard variants all lose it, goto/do-while keep it but swap the counter registers. Last loop: original adds 80 after mip+m*80; every pointer form tried folds it (TransferAt+1, [1], nested, helpers) or computes m*80+80 first.",
+ "s2_r24_agent": "s2 r24 (subagent A): 22 -> MATCH. CLUT loop-top header reload is removed by CSE1's cse_around_loop (it carries the bottom test's s->header pseudo round the back edge); its forward scan stops at a label, call or LOOP_END note, so a FAKEMATCH do {} while (0); at the top of the for body keeps the reload (22 -> 13). Final mip packet: q = m * sizeof(SLoadPacket) + (unsigned)mip; q += sizeof(SLoadPacket); one pseudo set twice stops cse recording p == t + 80, so the 80 is not folded into the ld/sd offsets (13 -> 0)."
 }
