@@ -86,23 +86,34 @@ extern void *CrystalWorkBufferAddr;
 
 void CRYSTAL_MakeCubePacket(int frame, int index)
 {
+    CubeAD *tex0;
     float color[4] __attribute__((aligned(16)));
     int icolor[4] __attribute__((aligned(16)));
     CubeIVec spec = { 0x50, 0x50, 0x50, 0x80 };
     float bbox[4] __attribute__((aligned(16)));
-    float scr[4][4] __attribute__((aligned(16)));
-    float st[4][4] __attribute__((aligned(16)));
-    int xyz[4][4] __attribute__((aligned(16)));
-    int ibox[4] __attribute__((aligned(16)));
-    float normal[4] __attribute__((aligned(16)));
-    float base[4] __attribute__((aligned(16)));
-    CubePacket *pkt;
-    CubeAD *bitblt, *trxpos, *trxreg, *trxdir;
-    CubeAD *tex0, *texa, *clamp, *test, *alpha;
-    float bright, gloss, x, y;
-    int face, v;
+    float bright;
     unsigned int source_page;
+    float scr[4][4] __attribute__((aligned(16)));
+    CubeAD *clamp;
+    int face;
+    float st[4][4] __attribute__((aligned(16)));
+    CubeAD *texa;
+    CubeAD *trxreg;
+    int xyz[4][4] __attribute__((aligned(16)));
+    float gloss;
+    int ibox[4] __attribute__((aligned(16)));
+    float x;
+    CubeAD *test;
+    int v;
+    CubeAD *trxdir;
+    CubePacket *pkt;
     int work_page;
+    CubeAD *bitblt;
+    CubeAD *trxpos;
+    float normal[4] __attribute__((aligned(16)));
+    CubeAD *alpha;
+    float base[4] __attribute__((aligned(16)));
+    float y;
 
     base[0] = CrystalManage[index].color[0];
     base[1] = CrystalManage[index].color[1];
@@ -122,19 +133,19 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         if (gloss < 0.0f)
             gloss = 0.0f;
         sceVu0FTOI0Vector(icolor, color);
-        trxdir = &pkt->transfer_direction;
-        bbox[0] = 639.0f;
-        trxreg = &pkt->transfer_size;
         spec[3] = gloss * 255.0f;
-        bbox[3] = 0.0f;
+        trxdir = &pkt->transfer_direction;
+        bitblt = &pkt->bitblt;
+        bbox[0] = 639.0f;
+        trxpos = &pkt->transfer_position;
+        trxreg = &pkt->transfer_size;
         tex0 = &pkt->tex0;
         texa = &pkt->texa;
-        bitblt = &pkt->bitblt;
-        test = &pkt->test;
-        trxpos = &pkt->transfer_position;
         clamp = &pkt->clamp;
-        bbox[2] = 0.0f;
         bbox[1] = 215.0f;
+        test = &pkt->test;
+        bbox[2] = 0.0f;
+        bbox[3] = 0.0f;
         alpha = &pkt->alpha;
         for (v = 0; v < 4; v++) {
             sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[CrystalCubeFace[face][v]]);
@@ -175,8 +186,8 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         pkt->transfer_tag.registers = GifAd;
         bitblt->addr = 0x50;
         {
-            U64 origin = (U64)(ibox[0] - 1) | ((U64)(ibox[1] - 1) << 16);
-            pkt->transfer_position.data = origin | (origin << 32);
+            int y = ibox[1] - 1, x = ibox[0] - 1;
+            pkt->transfer_position.data = (U64)x | ((U64)y << 16) | ((U64)x << 32) | ((U64)y << 48);
         }
         trxpos->addr = 0x51;
         pkt->transfer_size.data = (U64)(ibox[2] - ibox[0] + 3) | ((U64)(ibox[3] - ibox[1] + 3) << 32);
