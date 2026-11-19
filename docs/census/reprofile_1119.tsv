@@ -13,4 +13,3 @@ addr	symbol	score_own	score_allowed	verdict	blocking	profile
 0x294180	init_stagesel	591	None	blocked	set_pc_pos	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x2c09c8	MKNJ_DrawName	652	737	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
 0x2bea30	KCNT_DrawCombo	842	850	reprofilable		--small-data 8 --compiler-version 2.9-ee-991111-01 --assembler-version 2.9-ee-991111a
-0x2a1578	Bri_init	3308	3470	blocked	g_get_heiryoku,g_get_smallmap_height	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
