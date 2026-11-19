@@ -25,5 +25,6 @@
   "move string clear outside the live handle scope 110, explicit record stride 28, direct handle split 50",
   "explicit signed display divisor samples 44, scoped string clear initializer 27"
  ],
- "caller_guard_setter": "Gate the string clear in the caller and keep the entry-active test inside a setter that takes active, mode and time as arguments. The single-use argument constants are then rematerialized by local-alloc next to their stores (li 1, sw, li 3, li 12) as in the original. Score 23 to 2; only the li 1 / addu issue order differs."
+ "caller_guard_setter": "Gate the string clear in the caller and keep the entry-active test inside a setter that takes active, mode and time as arguments. The single-use argument constants are then rematerialized by local-alloc next to their stores (li 1, sw, li 3, li 12) as in the original. Score 23 to 2; only the li 1 / addu issue order differs.",
+ "r5_s5_li1": "s5: setter variants (pointer outside the guard 76, direct indexing 63, active local 61, store-order swaps 13, retire_previous as the active argument 61, int/unsigned param types, kc.str_anim + id) keep li 1 ahead of the addu (2)."
 }
