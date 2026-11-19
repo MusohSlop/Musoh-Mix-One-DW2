@@ -49,10 +49,11 @@ void *SetULine(void *data)
     header = LinkULineList(line);
     header->count = count - 1;
     for (; i < count; i++) {
-        unsigned char *following = record + sizeof(ULineCellRecord);
+        unsigned char *following;
         if (i == next) {
             ULineCellRecord *cell_record = (ULineCellRecord *)record;
             short cx = cell_record->column, cz = cell_record->row;
+            following = record + sizeof(ULineCellRecord);
             blockEnd = i;
             next = i + cell_record->point_count;
             if ((unsigned short)cx >= 16 || cz < 0 || cz >= 16)
