@@ -92,14 +92,21 @@ void KPutsVifTrans(void){
  int frame=*(int*)0x70003ffc;
  PacketView *view=(PacketView*)&kc;
  sceVif1Packet *packet=&gVif1Packet[frame];
- RegisterPacket *restore=FramePacket(view->restore_dither,frame),*fixed=FramePacket(view->fixed_dither,frame),*normal=FramePacket(view->normal,frame),*mosaic=FramePacket(view->mosaic,frame);
+ RegisterPacket *restore,*fixed,*normal,*mosaic;
+ EnvironmentPacket *sprite=&view->sprite_env;
  unsigned int id;
  int i,j,mode;
+ mosaic=FramePacket(view->mosaic,frame);
+ normal=FramePacket(view->normal,frame);
+ fixed=FramePacket(view->fixed_dither,frame);
+ restore=FramePacket(view->restore_dither,frame);
  for(id=0;id<256;id++){
-  SpAnim *a=&kc.str_anim[id];
-  if(kc.entry[id].active&&a->active&&a->mode==3&&id<256){
-   if(a->counter>=a->time){KPutsPlconClear(id);a->active=0;}
-   a->counter++;
+  if(kc.entry[id].active){
+   SpAnim *a=&kc.str_anim[id];
+   if(a->active&&a->mode==3&&id<256){
+    if(a->counter>=a->time){KPutsPlconClear(id);a->active=0;}
+    a->counter++;
+   }
   }
  }
  KPutsVifcodeSort();
@@ -132,7 +139,7 @@ void KPutsVifTrans(void){
   sceVif1PkRef(packet,(u_long128 *)restore,PACKET_QWORDS(RegisterPacket),0,0,0);
  }
  if(kc.sp_enabled){
-  sceVif1PkRef(packet,(u_long128 *)&view->sprite_env,PACKET_QWORDS(EnvironmentPacket),0,0,0);
+  sceVif1PkRef(packet,(u_long128 *)sprite,PACKET_QWORDS(EnvironmentPacket),0,0,0);
   mode=0;
   for(i=0;i<256;i++){
    if(kc.entry[i].active==1){
@@ -153,9 +160,13 @@ void KPutsVifTrans(void){
   }
   sceVif1PkRef(packet,(u_long128 *)&((PacketView *)&kc)->final_env,PACKET_QWORDS(EnvironmentPacket),0,0,0);
  }
- for(id=((ExtendedContext *)view)->first_cell;id<((KanjiContext *)view)->table_max;id++){
-  unsigned int *used=&((ExtendedContext *)view)->occupied[id];
+ {
+ ExtendedContext *ext=(ExtendedContext *)&kc;
+ unsigned int cell;
+ for(cell=ext->first_cell;cell<((KanjiContext *)ext)->table_max;cell++){
+  unsigned int *used=&ext->occupied[cell];
   if(*used==2)*used=0;
+ }
  }
  kc.field_12e34=(kc.field_12e34+1)&0xffff;
 }
