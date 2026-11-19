@@ -56,9 +56,9 @@ static __inline__ int classify_bounds(struct Gobject *object, unsigned int attr)
 
 void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
 {
-    /* Register-order device (not original intent): the parameter copies give x0/z0/x1/z1 the
-       original callee-saved registers. */
-    int xa = x0, za = z0, xb = x1, zb = z1;
+    /* FAKEMATCH: register-order device (not original intent). The parameter copies, in this
+       order, tie-break global-alloc priority so x0/z0/x1/z1 get the original s6/s4/s5/s3. */
+    int xa = x0, xb = x1, zb = z1, za = z0;
     struct Gobject *object;
     unsigned int attr, clear_mask;
     int type, i;
@@ -75,12 +75,18 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
     }
     for (i = 0; object; object = object->next, i++) {
         int cell_x, cell_z;
+        unsigned int fresh;
+        int fading;
 
         if (mode == GOBJECT_CLIP_OPAQUE) {
             if (object == pGob_tr)
                 break;
-            attr = object->attr;
-            if (attr & 4) {
+            /* FAKEMATCH: the &4 test is computed from a temporary before the attr copy, so cse
+               keeps the copy (lw v0; daddu t0,v0; andi v0,v0,4 at +0x94). */
+            fresh = object->attr;
+            fading = fresh & 4;
+            attr = fresh;
+            if (fading) {
                 if (object->alpha > 48)
                     object->alpha -= 8;
                 else
@@ -96,14 +102,20 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
         } else if (mode == GOBJECT_CLIP_FADING && i != 0) {
             return;
         }
-        if (object->attr & 0x20000)
-            continue;
-        attr = object->attr;
-        if (attr & 0x40000) {
-            object->attr = attr | 1;
-            STAGE_PUSH_LINK(object, mode + GOBJECT_LINK_BASE)
-            continue;
-        }
+        /* FAKEMATCH: do/while(0) inner loop. The 0x20000 skip leaves it by goto, so loop.c marks
+           that branch as a loop exit and reorg fills its slot from the fall-through (bne, daddu
+           t0,v1 at +0x118). The extra loop depth weights attr's two refs here so attr outranks
+           the classifier parameter for t0. */
+        do {
+            if (object->attr & 0x20000)
+                goto next_object;
+            attr = object->attr;
+            if (attr & 0x40000) {
+                object->attr = attr | 1;
+                STAGE_PUSH_LINK(object, mode + GOBJECT_LINK_BASE)
+                goto next_object;
+            }
+        } while (0);
         cell_x = object->coarse_cell.x;
         if (cell_x < xa - GOBJECT_CLIP_CELL_MARGIN || xb + GOBJECT_CLIP_CELL_MARGIN < cell_x
             || (cell_z = object->coarse_cell.z) < za - GOBJECT_CLIP_CELL_MARGIN
@@ -120,5 +132,6 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
 clear_flags:
             object->attr = attr & clear_mask;
         }
+next_object:;
     }
 }
