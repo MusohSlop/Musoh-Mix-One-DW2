@@ -1,26 +1,27 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-991111-01",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-gcse"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/059_evefunc/g_SetEventSpecial.bindings.json",
- "functions": [
-  "0x29e500"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 4,
- "blocker": "Case7 x/y position snapshot registers swapped across two loads and two additions; equal1020 bytes, all owned data MATCH.",
- "note": "Wave091 C: eight attempts. Typed init_fix_fire helper matches reference/frame lookup; native division and explicit nested angle-wrap blocks follow exact g_EventFlagSwing. Case7 coordinate snapshots reduce final register/schedule differences to four instructions. Reversing x/y snapshot declaration returns13; broad case20 locals/shared id and regular wrap helper regress. Best .rodata128B/.lit4 32B MATCH.",
- "f_rtl_followup": "Seven bounded checks: retained y/x/z baseline4; diagnostic old x/y/z baseline13; separate y-before-x declarations with x-before-y assignments13; unsupported -fsched-verbose=9 rejected compile; explicit int cmd[1] snapshot13; native short snapshot13; two-phase position initializer13. All rejected, source/header/profile unchanged. REG_DEAD on source Z load hoists Z first; X/Y follow source LUID. X-first scheduled X/Y lifetimes are both six instructions because a virtual a1 argument copy lies between adds, and local quantity creation-order tie assigns X=f3/Y=f4. Declaration ordering alone does not alter quantity creation order.",
- "s2_r3_case7": "s2 r3: all 36 orders of the case-7 x/y/z declarations and position stores: best 4. In sched1 the last transform load (where the base pointer dies, weight 0) issues first, and local-alloc gives the shorter-lived of x/y f3. z,y,x declarations give the original registers (x f4, y f3, z f5) but issue x before z; x,y,z gives the original load order (z, x, y) but x f3/y f4 (13). The original needs z last in RTL order and y with the shorter life.",
- "s2_r6_agent": "s2 r6 (subagent): x and y are local quantities; with x,y,z declarations the load order matches (13) but x and y tie on life length and x's quantity is created first, so x gets f3. Needs y's life one insn shorter in the sched1 output (e.g. move the a1 = cmd[1] argument copy out from between the adds). Float temps for the converted cmd values, int id = cmd[1], x + cmd[1], y + -(float)cmd[2]: 13-69."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-991111-01",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--flag=-fno-gcse"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/059_evefunc/g_SetEventSpecial.bindings.json",
+  "functions": [
+    "0x29e500"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 4,
+  "blocker": "Case7 x/y position snapshot registers swapped across two loads and two additions; equal1020 bytes, all owned data MATCH.",
+  "note": "Wave091 C: eight attempts. Typed init_fix_fire helper matches reference/frame lookup; native division and explicit nested angle-wrap blocks follow exact g_EventFlagSwing. Case7 coordinate snapshots reduce final register/schedule differences to four instructions. Reversing x/y snapshot declaration returns13; broad case20 locals/shared id and regular wrap helper regress. Best .rodata128B/.lit4 32B MATCH.",
+  "f_rtl_followup": "Seven bounded checks: retained y/x/z baseline4; diagnostic old x/y/z baseline13; separate y-before-x declarations with x-before-y assignments13; unsupported -fsched-verbose=9 rejected compile; explicit int cmd[1] snapshot13; native short snapshot13; two-phase position initializer13. All rejected, source/header/profile unchanged. REG_DEAD on source Z load hoists Z first; X/Y follow source LUID. X-first scheduled X/Y lifetimes are both six instructions because a virtual a1 argument copy lies between adds, and local quantity creation-order tie assigns X=f3/Y=f4. Declaration ordering alone does not alter quantity creation order.",
+  "s2_r3_case7": "s2 r3: all 36 orders of the case-7 x/y/z declarations and position stores: best 4. In sched1 the last transform load (where the base pointer dies, weight 0) issues first, and local-alloc gives the shorter-lived of x/y f3. z,y,x declarations give the original registers (x f4, y f3, z f5) but issue x before z; x,y,z gives the original load order (z, x, y) but x f3/y f4 (13). The original needs z last in RTL order and y with the shorter life.",
+  "s2_r6_agent": "s2 r6 (subagent): x and y are local quantities; with x,y,z declarations the load order matches (13) but x and y tie on life length and x's quantity is created first, so x gets f3. Needs y's life one insn shorter in the sched1 output (e.g. move the a1 = cmd[1] argument copy out from between the adds). Float temps for the converted cmd values, int id = cmd[1], x + cmd[1], y + -(float)cmd[2]: 13-69.",
+  "s3_r27_helperN": "4: words 0xb8/0xc0 (x/y loads swapped) and 0xcc/0xd0 (f3/f4 in the adds). sched1 issues the last-in-RTL load first then the others in order; with x,y,z declarations x and y both live 5 insns (the a1 = cmd[1] copy, insn 175, sits between the adds) so the qty tie gives x f3. Equal-score variant scratch helperN/ses1/zyx_c3.c has all registers right, only 0xac/0xb8 (z/x load order) differ. Counter-store placement, mixed reads (30 variants) no gain; do/while(0) 55-142."
 }

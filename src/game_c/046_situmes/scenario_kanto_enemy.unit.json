@@ -15,11 +15,13 @@
     "0x26aa00"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 48,
+  "state": "exact",
+  "score": 0,
   "blocker": "call-clobbered pointer/temp numbering (a3/t0) in flag4/6/7, flag12/13 store placement",
   "note": "scenario_kanto_enemy: nonmatching 188 -> 129; shared function-scope leader/next pointer recovers leaf-block register lifetimes while retaining the original 4,516-byte size. Contact-scope and distance-loop sharing variants did not improve it; parked after 6 attempts with queue/group pointer rotations and late store scheduling unresolved. Store flag12 before forming the message origin and reuse the outer leader lifetime for flag13. This follows the original flag writes and group argument setup, improving 129 to 97 at 4516/4516 B. The dead-leader branch at +0x8d0 also completes flag 9. Start the flag 7 scan eighteen groups before its leader, as at +0x6f4. The pinned comparison improves to 94 at 4516/4516 B.",
   "r5_s5_block_moves": "s5: block-move climber 94->92. Flag-6 loop: queue/cursor/one register rotation (t1/a3/t0 vs t0/t1/a3) unchanged by cursor declaration forms, down-count, data local (104), goto loop (625), do-while (92).",
   "s3_r27_helperG": "92->48 (4516 B): flag 7 loop gets its own block-local counter (85); flag 8 group assigned inside if (maindata.map != 18) just before use (59); flag 9 as one condition map != 18 && !check_dead_for_leader(group = &group_info[0][6]) with a single else flag[9]=1 so the join recomputes &algo_buff (48). Left: flag-6 loop t1/a3/t0 rotation - pseudo 567 (inlined timer=1 shared with points=1, 18 refs/248) allocated before cursor 544 (13/340); a nested do/while(0) around group++ fixes it but adds LOOP_BEG nops (+8 B), so a natural form is needed. FP regs in flags 11-13 (z f2 vs f1; flag 12 x/z f0/f1 swap).",
-  "s3_r27_helperJ": "Still 48: group_info[0][i] indexing 214-222, block-local counter 235, cursor init in the for 48, flag store after push 260 69."
+  "s3_r27_helperJ": "Still 48: group_info[0][i] indexing 214-222, block-local counter 235, cursor init in the for 48, flag store after push 260 69.",
+  "s3_r27_helperM": "48->4: flag-6 loop cursor is the function-scope leader (fixes the t1/a3/t0 rotation); function-scope SituGroupInfo *unit replaces leader in flags 11/13 and group throughout flag 12 (fixes flags 8,9,11,13 and the flag-12 x/z swap). Left: z argument unit->z loads into f1 where the original uses f2 in flag 11 (push 108, +0xd8c/+0xde0) and flag 13 (push 111, +0x108c/+0x10e4); dx/dz routing 10-22.",
+  "s3_r27_helperQ": "MATCH: flag-6 loop cursor and flag-7 pointer renamed to the function-scope unit (same variable as flags 11-13). The flag-6 leader->x load gives the cursor a set_preference for f2; in flags 11/13 the z load is where unit dies, and expand_preferences passes f2 to z. Flag 7 use raises unit's refs so it keeps a3."
 }

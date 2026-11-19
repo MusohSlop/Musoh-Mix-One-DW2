@@ -15,8 +15,9 @@
     "0x266288"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 37,
+  "state": "exact",
+  "score": 0,
   "note": "Use the enemy army row index for morale updates and keep the two coordinate origins in the message queue. The original 304 B frame is restored. Whole 904/888 B MISMATCH with no owned data.",
-  "s3_r26_helperC": "41->37: derive point_z from &point[0][0].z first and point_x = point_z - 4 (904->896 B, target 888). Original anchors the group loop on s1=situation_data+14 (id array) with +64/+98/+226/+230 bases and 1 in t3; ours anchors on point_x/point_z (extra lui+nop). Plain situ_push_message gets the anchor but scores 102. u_ident on ids, shared one temp, chained flag=inactive=1 all neutral."
+  "s3_r26_helperC": "41->37: derive point_z from &point[0][0].z first and point_x = point_z - 4 (904->896 B, target 888). Original anchors the group loop on s1=situation_data+14 (id array) with +64/+98/+226/+230 bases and 1 in t3; ours anchors on point_x/point_z (extra lui+nop). Plain situ_push_message gets the anchor but scores 102. u_ident on ids, shared one temp, chained flag=inactive=1 all neutral.",
+  "s3_r27_helperR": "MATCH: plain situ_push_message stores outside the group loop (s1 = situation_data+14 anchor); a local inline PushMessage(id,kind,timer,int points,x,z) only for the group loop, with function-scope int one set first in the j-loop body and passed as points, so loop.c hoists it first into the j preheader (t3) and the function-wide 1 stays in t4."
 }
