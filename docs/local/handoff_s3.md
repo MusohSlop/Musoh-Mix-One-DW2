@@ -15,6 +15,11 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
+- Round 26 (~18:55Z): every queue lane is empty; work comes from idle parks (`claim.py next --lane any --dry --parks 2`).
+  Score-2 tie rows (Link*obj family, sceGsSetHalfOffset, g_SetEventName, UpdateCobj, load_stage_texture, init_stage_fog)
+  stay with s2: run `claim.py who` first. Helper gains: army_leader_dead_check_and_mes 37, IYNMake 61, _updateRefImage 45.
+  Helpers on ModifyVertex (uv priority lead) and check_chara_coregion / scenario_apear_army / CheckInFobj / LoadClut0.
+  Brief for fresh helpers: scratchpad helper_brief.txt. Create__10CModelDatai: latch local-alloc analysis in s3_r26.
 - Round 17 (~15:30Z): parked after lever tests (shared temporaries, per-site helper copies, flat stores): set_leader_name 81,
   get_replaydata 522, CheckInFobj 17, _SetDispPosAll2 18, OptionCsr1Put 90, sceGsSetDefDispEnv 26, pad_stagesel 44,
   LevelContOfView 29, _EventCatapultExec 17, OptionOpEdCommonPut 211, Init__8CScene08 146. The 068 nonmatching rows now use divnop.

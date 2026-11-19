@@ -72,8 +72,8 @@ void scenario_gappi_gi(void)
             leader = &group_info[0][5];
             situ_push_message(246, 0, leader->army, 0, 0);
             group = &group_info[1][0];
-            target = &group_info[1][9];
             leader = &group_info[1][7];
+            target = &group_info[1][9];
             for (i = 0; i < 255; i++, group++) {
                 if (group->army == target->army || group->army == leader->army) {
                     if (group->data->kind == 2) {

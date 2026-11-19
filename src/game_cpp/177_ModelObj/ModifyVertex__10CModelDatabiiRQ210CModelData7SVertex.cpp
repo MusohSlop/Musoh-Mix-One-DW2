@@ -12,8 +12,9 @@ void CModelData::ModifyVertex(bool read, int primitive, int vertex, SVertex &val
 {
     SPrimData *prim = &prims[primitive];
     const SVertexPacketHeader *header = reinterpret_cast<const SVertexPacketHeader *>(prim->packet);
-    unsigned short flags = prim->state.fields.flags;
+    unsigned flags = prim->state.fields.flags;
     int count = header->count;
+    int n = count;
     unsigned char *p = reinterpret_cast<unsigned char *>(prim->packet) + sizeof(*header);
     typedef float TexCoord[2];
     float *uv = reinterpret_cast<TexCoord *>(p)[vertex];
@@ -29,20 +30,18 @@ skipColor:
     float *position = 0, *normal = 0;
     if ((flags >> 3) & 1) goto transfer;
     {
-        int normalOffset;
         if ((flags >> 1) & 1) {
             typedef float SkinnedPosition[4];
             position = reinterpret_cast<SkinnedPosition *>(p)[vertex];
-            normalOffset = vertex * 12;
             p += count * sizeof(float[4]);
             p += 4;
+            normal = (float *)(p + vertex * 12);
         } else {
-            normalOffset = vertex * 12;
             typedef float PlainPosition[3];
             position = reinterpret_cast<PlainPosition *>(p)[vertex];
-            p += count * 12;
+            p += n * 12;
+            normal = (float *)(p + vertex * 12);
         }
-        normal = (float *)(p + normalOffset);
     }
 transfer:
     if (read) {

@@ -1,25 +1,26 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x28de18"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 72,
- "r2_store_order_climb": "Statement-order hill climb (one statement per line, dependencies kept) over the packet tag, colour and vertex UV/XYZ store runs: 653 -> 523.",
- "blocker": "Remaining packet-base and image-row lifetimes, color branch join registers, and coordinate write scheduling. Whole MISMATCH872/964 B.",
- "note": "Original image offsets and symbol extent establish 14 native 48-byte rows. Original frame and sprite offsets establish 144-byte packets and a typed sprite member. Native 32-byte palette rows and per-vertex color expressions recover part of the original color code. Direct check.py resolved all 19 relocations.",
- "r4_rgbaq_switch": "Index dispatch as a switch (original tests 0 and 13 out of line), per-vertex SCE_GS_SET_RGBAQ over the iynid color word (single load, per-vertex copies, independent arithmetic, now exact in all three arms), SCE PRIM field order for the primitive word, then a statement-order climb of the header and vertex stores. 523 -> 199, size 964/964.",
- "s2_r17_agent": "s2 r17 (subagent A): 199 -> 72 (4 bytes long; the size-exact pre-climb form scored 180): load iynid[index].u into x0 and .v into y0 after their last screen-coordinate use (the original reuses t9/a3 for texture u/v), giving each two deaths so they are global and local-alloc stops tying them; then store-order insertion climbs 180 -> 86 -> 72. Left: packet-base and image-row pointer lifetimes, colour-branch join registers. Ls5Make's colour copies come from reload_cse turning redundant loads into moves, ordered by sched1 load LUIDs: no C lever."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x28de18"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 61,
+  "r2_store_order_climb": "Statement-order hill climb (one statement per line, dependencies kept) over the packet tag, colour and vertex UV/XYZ store runs: 653 -> 523.",
+  "blocker": "Remaining packet-base and image-row lifetimes, color branch join registers, and coordinate write scheduling. Whole MISMATCH872/964 B.",
+  "note": "Original image offsets and symbol extent establish 14 native 48-byte rows. Original frame and sprite offsets establish 144-byte packets and a typed sprite member. Native 32-byte palette rows and per-vertex color expressions recover part of the original color code. Direct check.py resolved all 19 relocations.",
+  "r4_rgbaq_switch": "Index dispatch as a switch (original tests 0 and 13 out of line), per-vertex SCE_GS_SET_RGBAQ over the iynid color word (single load, per-vertex copies, independent arithmetic, now exact in all three arms), SCE PRIM field order for the primitive word, then a statement-order climb of the header and vertex stores. 523 -> 199, size 964/964.",
+  "s2_r17_agent": "s2 r17 (subagent A): 199 -> 72 (4 bytes long; the size-exact pre-climb form scored 180): load iynid[index].u into x0 and .v into y0 after their last screen-coordinate use (the original reuses t9/a3 for texture u/v), giving each two deaths so they are global and local-alloc stops tying them; then store-order insertion climbs 180 -> 86 -> 72. Left: packet-base and image-row pointer lifetimes, colour-branch join registers. Ls5Make's colour copies come from reload_cse turning redundant loads into moves, ordered by sched1 load LUIDs: no C lever.",
+  "s3_r26_helperD": "72->61: kind==2 arm x0 = gScreenX + (iynid[13].width + (x + iynid[13].x)) matches that arm. Left: entry a1/a2 swap (iyncp/pk vs lui 0x5000), t3-t5 shift, an extra image-row pointer copy near 0x2fc (+4 B). Earlier width load fixes size but x0 leaves t9: 147."
 }

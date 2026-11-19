@@ -39,8 +39,8 @@ void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
             CineTile *lower = &_sCineData[index].tile[1];
             offset = height * GS_XY_PIXEL;
             upper->x1 = 0x9400;
-            upper->z1 = 0xffff;
             upper->y1 = 0x7b40 - offset;
+            upper->z1 = 0xffff;
             lower->x0 = 0x6c00;
             lower->y0 = 0x84c0 + offset;
             lower->z0 = 0xffff;
@@ -55,8 +55,8 @@ void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
             offset = height * GS_XY_PIXEL;
             upper->y1 = 0x7940 + offset;
             lower->x0 = 0x6c00;
-            lower->z0 = 0xffff;
             lower->y0 = 0x84c0 - offset;
+            lower->z0 = 0xffff;
         }
     }
     sceVif1PkRef(packet, &_sCineData[index], sizeof(CineData) / sizeof(u128), 0, 0, 0);

@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x263ad8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 19,
- "blocker": "t4/t5 army/group_info+672 swap and mask constant register",
- "note": "Use the whole army roster as the base for the native signed side and army strides. The checked appearance trigger and the reset use the same group data record. Form the goal flag as a 32-bit unsigned mask, consistent with the original shift and exact set_map_info. The relocated instructions remain identical to the previous draft.",
- "r5_s5_regs": "s5: mask forms (ternary both ways, if/else, preset) 19-23, roster pointer/indexed army forms 80-118, compare operand swaps, nested-if loop body 19, goto loop 399: army t4 vs base t5 and mask temp a0 unchanged."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x263ad8"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "blocker": "t4/t5 army/group_info+672 swap and mask constant register",
+  "note": "Use the whole army roster as the base for the native signed side and army strides. The checked appearance trigger and the reset use the same group data record. Form the goal flag as a 32-bit unsigned mask, consistent with the original shift and exact set_map_info. The relocated instructions remain identical to the previous draft.",
+  "r5_s5_regs": "s5: mask forms (ternary both ways, if/else, preset) 19-23, roster pointer/indexed army forms 80-118, compare operand swaps, nested-if loop body 19, goto loop 399: army t4 vs base t5 and mask temp a0 unchanged.",
+  "s3_r26_helperF": "MATCH: mask = side == 0 ? 16 : 32 moved inside the kind==5 block just before the field_wall_data |= mask store (declaration stays at the top); loop.c still hoists the movz, and this fixes the mask temp a0/v1 and the army/group_info t4/t5 swap."
 }
