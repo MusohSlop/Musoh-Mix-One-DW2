@@ -43,7 +43,6 @@ extern int CollisionDetectCobjUnit(const Vector *, const Vector *);
 extern int get_direction(float *, const float *, const float *);
 extern void shift_move_90_same_dir(Unit *);
 static __inline__ float WrappedAbs(float x){float wrapped;if(x>3.1415927410125732f)wrapped=x-6.2831854820251465f;else if(x<=-3.1415927410125732f)wrapped=x+6.2831854820251465f;else wrapped=x;return sdk_abs(wrapped);}
-static __inline__ float ApproximateLength(const Vector *v){float ax=sdk_abs(v->v[0]),az=sdk_abs(v->v[2]);if(ax<az)return ax+az-ax*0.5f;return ax+az-az*0.5f;}
 void move_to_target_org(Unit *unit,const Vector *destination,unsigned char destinationId) {
  Vector target;
  unsigned char cell[2];
@@ -66,11 +65,16 @@ void move_to_target_org(Unit *unit,const Vector *destination,unsigned char desti
  }
  if(canMove){
   float length;
-  float currentX=unit->position.v[0],currentZ=unit->position.v[2];
-  difference.v[0]=target.v[0]-currentX;
-  difference.v[2]=target.v[2]-currentZ;
+  float currentX,currentZ,ax,az;
+  float px=unit->position.v[0],pz=unit->position.v[2];
+  difference.v[0]=target.v[0]-px;
+  difference.v[2]=target.v[2]-pz;
   difference.v[1]=0;difference.v[3]=1;
-  length=ApproximateLength(&difference);
+  ax=sdk_abs(difference.v[0]);az=sdk_abs(difference.v[2]);
+  /* Copy the block-local loads after the sdk_abs asm statements (a full scheduling barrier): px/pz stay local (f4/f3 by
+     local-alloc) and the long-lived copies inherit those registers by preference. */
+  currentZ=pz;currentX=px;
+  if(ax<az)length=ax+az-ax*0.5f;else length=ax+az-az*0.5f;
   if(length==0.0f){probe.v[0]=currentX;probe.v[2]=currentZ;}
   else{
    float distance=200.0f;

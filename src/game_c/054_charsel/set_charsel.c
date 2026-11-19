@@ -42,7 +42,7 @@ static __inline__ void place_chars(CselBuff *buf,float count)
  n=0;m=&buf->obj[0].model;
  for(i=0;i<28;i++,m=(CselModel *)((char *)m+sizeof(CselObj))){
   a=3.1415927f-(float)n*6.2831855f/count+buf->target;
-  ee_vu0_sincos(a,&s,&c);
+  ee_vu0_sincos_nomem(a,&s,&c);
   r=buf->radius;
   m->rot[1]=a;m->pos[1]=0;m->pos[3]=1.0f;m->rot[0]=0;
   m->pos[2]=r*c;m->pos[0]=r*s;m->rot[2]=0;m->rot[3]=1.0f;
