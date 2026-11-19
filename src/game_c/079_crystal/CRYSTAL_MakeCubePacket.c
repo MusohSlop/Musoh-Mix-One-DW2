@@ -122,19 +122,19 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         if (gloss < 0.0f)
             gloss = 0.0f;
         sceVu0FTOI0Vector(icolor, color);
-        trxdir = &pkt->transfer_direction;
-        bbox[0] = 639.0f;
-        trxreg = &pkt->transfer_size;
         spec[3] = gloss * 255.0f;
-        bbox[3] = 0.0f;
+        trxdir = &pkt->transfer_direction;
+        bitblt = &pkt->bitblt;
+        bbox[0] = 639.0f;
+        trxpos = &pkt->transfer_position;
+        trxreg = &pkt->transfer_size;
         tex0 = &pkt->tex0;
         texa = &pkt->texa;
-        bitblt = &pkt->bitblt;
-        test = &pkt->test;
-        trxpos = &pkt->transfer_position;
         clamp = &pkt->clamp;
-        bbox[2] = 0.0f;
+        bbox[3] = 0.0f;
+        test = &pkt->test;
         bbox[1] = 215.0f;
+        bbox[2] = 0.0f;
         alpha = &pkt->alpha;
         for (v = 0; v < 4; v++) {
             sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[CrystalCubeFace[face][v]]);
