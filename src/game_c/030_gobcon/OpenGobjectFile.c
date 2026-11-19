@@ -102,13 +102,14 @@ void OpenGobjectFile(int stage)
     GobjFileData *data;
     short no, snum, sid, pnum, id;
     int pobj;
-    unsigned int flags;
+    unsigned short flags;
+    GobjFlags fu;
     int b11, type, b15, b0f, b10;
     int box, pot, rock;
     unsigned char sub, b14, b16;
     struct { unsigned char b16, b17; } record_bytes;
-    unsigned int attr, a1, a2, a3;
-    int bit2, bit9;
+    unsigned int attr, a0, a1, a2, a3, a4;
+    int bit2, bit9, bit4;
 
     pno = 0;
     sno = 0;
@@ -127,13 +128,14 @@ void OpenGobjectFile(int stage)
     rec = data->records;
     for (i = 0; i < count; i++) {
         point = rec->vector[GOBJ_POSITION];
-        pobj = rec->pobj;
-        b16 = rec->b16;
-        pnum = rec->pno;
-        flags = rec->flags;
         no = rec->no;
         snum = rec->sno;
         sid = rec->sid;
+        pobj = rec->pobj;
+        b16 = rec->b16;
+        pnum = rec->pno;
+        fu.value = rec->flags;
+        flags = fu.value;
         id = rec->id;
         b0f = rec->b0f;
         b10 = rec->b10;
@@ -145,7 +147,7 @@ void OpenGobjectFile(int stage)
         record_bytes.b16 = b16;
         record_bytes.b17 = rec->b17;
         if (pnum == -1 && snum == -1) {
-            if (((flags >> 0) & 1)) {
+            if (fu.bits.bit0) {
                 rec++;
                 continue;
             }
@@ -181,11 +183,11 @@ void OpenGobjectFile(int stage)
             v[3].y = point[1];
             v[3].z = point[2];
             v[3].w = 1.0f;
-            attr = (((flags >> 1) & 1)) ? 0 : 0x1000;
+            a0 = (((flags >> 1) & 1)) ? 0 : 0x1000;
             bit2 = ((flags >> 2) & 1);
-            a1 = attr | 0x4000;
+            a1 = a0 | 0x4000;
             if (!bit2)
-                a1 = attr;
+                a1 = a0;
             bit9 = ((flags >> 9) & 1);
             a2 = a1 | 0x8000;
             if (!bit9)
@@ -196,12 +198,14 @@ void OpenGobjectFile(int stage)
             attr = a3;
             attr |= (b14 & 1) << 4;
             attr |= (b14 & 0xfe) << 6;
+            bit4 = ((flags >> 4) & 1);
             g->attr = attr;
-            if (((flags >> 4) & 1))
-                attr |= 0x10000;
-            g->attr = attr;
+            a4 = attr;
+            if (bit4)
+                a4 |= 0x10000;
+            g->attr = a4;
             if (type == 3)
-                g->attr = attr | 0x20000;
+                g->attr = a4 | 0x20000;
             ee_unit_matrix(&m);
             sceVu0RotMatrix(&m, &m, &g->rot);
             sceVu0TransMatrix(&g->matrix, &m, &g->pos);
@@ -209,8 +213,8 @@ void OpenGobjectFile(int stage)
             g->pobj = pobj;
             g->b11 = b11;
             g->b15 = b15;
-            g->sub = sub;
             g->type = type;
+            g->sub = sub;
             if (bit2 | bit9)
                 g->b15 = 0;
             g->b0f = b0f;
