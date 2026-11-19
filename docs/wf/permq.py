@@ -26,7 +26,7 @@ LOOP = r'''#!/bin/bash
 # central permuter loop: one row at a time, only when the guest has spare cores
 Q=/home/dw2/dw2-cache/permq; R=/home/dw2/wt/permq; P=/home/dw2/tooling/permuter
 cd $R
-while read -r sym unit addr; do
+while read -r sym unit addr <&3; do
   [ -z "$sym" ] && continue
   while [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -ge LOADMAX ]; do sleep 30; done
   D=$Q/runs/$sym; mkdir -p $D
@@ -38,7 +38,7 @@ while read -r sym unit addr; do
   (cd $D/perm && nice -n 19 timeout MINUTESm $P/.venv/bin/python $P/decomp-permuter/permuter.py $D/perm -j2 --stop-on-zero > $D/permuter.log 2>&1)
   best=$(ls -d $D/perm/output-* 2>/dev/null | sed 's/.*output-\([0-9]*\)-.*/\1/' | sort -n | head -1)
   echo "$(date -u +%FT%TZ) $sym $addr best=${best:-none}" >> $Q/results.txt
-done < $Q/list.txt
+done 3< $Q/list.txt
 echo DONE >> $Q/results.txt
 '''
 
