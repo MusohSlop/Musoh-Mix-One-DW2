@@ -1,23 +1,24 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x235028"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 12,
-  "note": "two extras in original: andi 0xff re-extension of u->type after the cavalry() merge, and a nop before the battle_percentage sum loop head; source from legacy sweep (sw .1) | wave091/E: eight bounded cavalry helper/type-local/narrowing variants remain 12-56; missing andi likely also accounts for missing loop alignment nop.",
-  "checkpoint173": "The 0x250-byte unit model now distinguishes follower index +0x14, action +0x17, motion flags +0x74, and control state +0x1e4. The matching cavalry caller and archer attack support those offsets. The whole relocated output is identical to the previous score-12 build. Paired action results and countdown probability scans regressed. The original action re-extension and loop padding remain.",
-  "r5_s5_action_andi": "s5 r1: 25 variants stay >=12: sibling IsSpecial/renkei special forms (12-60), inline taking index/action params (52-57), action locals of char/short/u8 (12-48), (unsigned char)/&0xff/<=4 casts on the <5 test (12), 8-bit bitfield action (12). The PRE copy of action never needs the andi in our builds."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x235028"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 12,
+ "note": "two extras in original: andi 0xff re-extension of u->type after the cavalry() merge, and a nop before the battle_percentage sum loop head; source from legacy sweep (sw .1) | wave091/E: eight bounded cavalry helper/type-local/narrowing variants remain 12-56; missing andi likely also accounts for missing loop alignment nop.",
+ "checkpoint173": "The 0x250-byte unit model now distinguishes follower index +0x14, action +0x17, motion flags +0x74, and control state +0x1e4. The matching cavalry caller and archer attack support those offsets. The whole relocated output is identical to the previous score-12 build. Paired action results and countdown probability scans regressed. The original action re-extension and loop padding remain.",
+ "r5_s5_action_andi": "s5 r1: 25 variants stay >=12: sibling IsSpecial/renkei special forms (12-60), inline taking index/action params (52-57), action locals of char/short/u8 (12-48), (unsigned char)/&0xff/<=4 casts on the <5 test (12), 8-bit bitfield action (12). The PRE copy of action never needs the andi in our builds.",
+ "s2_r11_agent": "s2 r11 (subagent B): the +0x134 nop is the existing loop-head alignment shifted by the missing andi; only the andi 0xff is missing. It implies the action < 5 operand at the cavalry_follower merge is not known zero-extended, i.e. gcse PRE on a QImode (set (reg:QI) (mem:QI)) rather than (zero_extend:SI (mem:QI)). do {} while (0) placements C1-C6: 9-12, no andi."
 }
