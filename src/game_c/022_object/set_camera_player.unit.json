@@ -15,8 +15,8 @@
     "0x22d128"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 8,
-  "blocker": "Chase-branch actor reloaded as c = p->actor restores the 860-byte extent and both original pointer copies (24->8). Left: register names only; the original loads the actor into v0, copies it to b (a2) after the mount test and copies b to c (a0); ours loads straight into b (a2) and keeps a3 for the CSE'd reload.",
-  "note": " | s3 r4: c = p->actor 24->8; function-scope b/c, c = b, rot via c or p->actor 8-25."
+  "state": "exact",
+  "score": 0,
+  "note": " | s3 r4: c = p->actor 24->8; function-scope b/c, c = b, rot via c or p->actor 8-25.",
+  "s3_r19": "s3 r19 (helper): MATCH. The second block reads p->actor-> fresh at each use instead of through a local b, which gives the original's v0 load and a2 reaching-reg copy. The chase branch keeps c = p->actor and passes &c->rot."
 }
