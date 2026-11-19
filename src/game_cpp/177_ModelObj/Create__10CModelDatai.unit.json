@@ -1,27 +1,28 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_cpp/177_ModelObj/Create__10CModelDatai.bindings.json",
- "functions": [
-  "0x2f3660"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 7,
- "blocker": "Seven initial source checks plus authorized RTL phase (baseline diagnostic and one native check): final skeleton-loop header/qwc/count/comparison allocation remains 7. Local allocation combines qwc+shift and count+compare; both outrank the single header load. A header snapshot refreshed each step makes the header global but leaves those local quantities first, regressing to22; restored baseline. Trace void prototype is supported by its implementation and exact callers. No further grounded lifetime change identified.",
- "note": "wave091 A: native skeleton construction, node/file layouts, primitive pointer/texture relocation and diagnostics recovered.415 ->7,744/744bytes. Move i++ into Object ID trace call keeps node index unreduced, closing initial loop-shape gap. Whole checker valid MISMATCH; all294 owned diagnostic bytes MATCH. Both exact177 header dependents remain MATCH.",
- "r5_s5_latch": "s5: node-loop latch spellings (header->node_count, swapped compare, char*+qwc*16, qwc<<4, int/unsigned qwc), while / guarded do-while with the advance in the body: all 7; goto loop 196.",
- "s2_r13_agent": "s2 r13 (subagent B): the 7 words are the node-loop latch's three block-local quantities: H (this->header load) v0 vs ours a0, Q (qwc + sll) v1 vs v0, C (node_count + slt) a0 vs v1. local-alloc priority C 2*4/4 = 2.0, Q 2*4/5 = 1.6, H 1*2/2 = 1.0 (last). H first needs a v0 suggestion (no call in the latch) or a sched1 life of 1 (node_count load right after the header load: H 2.0 ties C and wins by birth order). Latch respellings don't move those two loads."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_cpp/177_ModelObj/Create__10CModelDatai.bindings.json",
+  "functions": [
+    "0x2f3660"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 7,
+  "blocker": "Seven initial source checks plus authorized RTL phase (baseline diagnostic and one native check): final skeleton-loop header/qwc/count/comparison allocation remains 7. Local allocation combines qwc+shift and count+compare; both outrank the single header load. A header snapshot refreshed each step makes the header global but leaves those local quantities first, regressing to22; restored baseline. Trace void prototype is supported by its implementation and exact callers. No further grounded lifetime change identified.",
+  "note": "wave091 A: native skeleton construction, node/file layouts, primitive pointer/texture relocation and diagnostics recovered.415 ->7,744/744bytes. Move i++ into Object ID trace call keeps node index unreduced, closing initial loop-shape gap. Whole checker valid MISMATCH; all294 owned diagnostic bytes MATCH. Both exact177 header dependents remain MATCH.",
+  "r5_s5_latch": "s5: node-loop latch spellings (header->node_count, swapped compare, char*+qwc*16, qwc<<4, int/unsigned qwc), while / guarded do-while with the advance in the body: all 7; goto loop 196.",
+  "s2_r13_agent": "s2 r13 (subagent B): the 7 words are the node-loop latch's three block-local quantities: H (this->header load) v0 vs ours a0, Q (qwc + sll) v1 vs v0, C (node_count + slt) a0 vs v1. local-alloc priority C 2*4/4 = 2.0, Q 2*4/5 = 1.6, H 1*2/2 = 1.0 (last). H first needs a v0 suggestion (no call in the latch) or a sched1 life of 1 (node_count load right after the header load: H 2.0 ties C and wins by birth order). Latch respellings don't move those two loads.",
+  "s3_r26": "Latch -dl: sched1 order H(123) Q(172) C(124) sll(174) addu slt bne; local-alloc priorities Q(172+174 tied, 4 refs, life 3)=2.67 > C(124+125, 4 refs, life 4)=2.0 > H(2 refs)=1, which gives ours Q=v0 C=v1 H=a0. The original H=v0,Q=v1,C=a0 needs H refs>=3 (REG_N_REFS) or a suggestion, since H's best life-1 priority is 2.0 < Q. Rotated guarded do/while with the latch written out (v3) stays at 7; a do/while(0) or nested loop-depth barrier on the header load (v4-v6) scores 42: the loop notes stop the node advance from scheduling across and add a LOOP_BEG alignment nop. A barrier inside the for-condition (v2) stops loop-exit-test duplication: 147."
 }
