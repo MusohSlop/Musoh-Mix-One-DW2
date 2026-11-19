@@ -58,26 +58,27 @@ void set_charsel(void)
  float target,d,f;
  chara=g_csel_char_table[csel_buff->selected][0];
  pk=csel_buff->pkt[*(int *)0x70003ffc];
- side=(SelectionGouraud *)(pk+0xb80);
  csel_buff->vec[0]=gstatus.record[chara].kills*21/400*6;
  U16(pk,0x250)=(unsigned short)(gScreenX+cs_init_data[0x48]+csel_buff->vec[0])<<4;
  csel_buff->vec[0]=gstatus.record[chara].level*21/255*6;
  U16(pk,0x290)=(unsigned short)(gScreenX+cs_init_data[0x51]+csel_buff->vec[0])<<4;
  csel_buff->vec[0]=gstatus.record[chara].b3*21/255*6;
  U16(pk,0x2d0)=(unsigned short)(gScreenX+cs_init_data[0x5a]+csel_buff->vec[0])<<4;
- U64(pk,0x320)=(U64(pk,0x320)&0xfff8001fffffffffULL)|(U64(gulClutData,(chara<<5)+0x1120)>>6<<37);
+ p0=pk+0x320;
+ U64(p0,0)=(U64(p0,0)&0xfff8001fffffffffULL)|(U64(gulClutData,(chara<<5)+0x1120)>>6<<37);
  row=chara/8;col=chara-row*8;
  du=(cs_init_data[0x72]-cs_init_data[0x70])*col;dv=(cs_init_data[0x73]-cs_init_data[0x71])*row;
  csel_buff->vec[0]=cs_init_data[0x70]+du;csel_buff->vec[1]=cs_init_data[0x71]+dv;csel_buff->vec[2]=cs_init_data[0x72]+du;csel_buff->vec[3]=cs_init_data[0x73]+dv;
  g_ivector_SLL_4(csel_buff->vec);
- g_set_SprtUV(pk+0x320,csel_buff->vec);
+ g_set_SprtUV(p0,csel_buff->vec);
  wp=g_csel_char_table[csel_buff->selected][1];
  row=wp/4;col=wp-row*4;
- U64(pk,0x2e0)=(U64(pk,0x2e0)&0xfff8001fffffffffULL)|(U64(gulClutData,(wp<<5)+0x2620)>>6<<37);
- du=(cs_init_data[0x69]-cs_init_data[0x67])*col;dv=(cs_init_data[0x6a]-cs_init_data[0x68])*row;
+ p0=pk+0x2e0;
+ U64(p0,0)=(U64(p0,0)&0xfff8001fffffffffULL)|(U64(gulClutData,(wp<<5)+0x2620)>>6<<37);
+ dv=(cs_init_data[0x6a]-cs_init_data[0x68])*row;du=(cs_init_data[0x69]-cs_init_data[0x67])*col;
  csel_buff->vec[0]=cs_init_data[0x67]+du;csel_buff->vec[1]=cs_init_data[0x68]+dv;csel_buff->vec[2]=cs_init_data[0x69]+du;csel_buff->vec[3]=cs_init_data[0x6a]+dv;
  g_ivector_SLL_4(csel_buff->vec);
- g_set_SprtUV(pk+0x2e0,csel_buff->vec);
+ g_set_SprtUV(p0,csel_buff->vec);
  cs_set_rgb0((u64 *)(pk+0x6c0));
  if(csel_buff->timer>0){
   n=--csel_buff->timer;
@@ -106,11 +107,12 @@ void set_charsel(void)
   place_chars(csel_buff,cnt);
   for(k=3,p0=pk+0x4f0;k>=0;k--,p0+=0x70){U64(p0,0x58)=0x180404040ULL;U64(p0,0x40)=0x180404040ULL;U64(p0,0x28)=0x180404040ULL;U64(p0,0x10)=0x180404040ULL;}
  }
- for(i=0;i<28;i++){
+ o=csel_buff->obj;
+ for(i=0;i<28;i++,o++){
+  CselModel *mm=&o->model;
   if(can_use_char[g_csel_char_table[i][0]]){
-   o=&csel_buff->obj[i];
-   if(o->model.shown){if(o->model.pos[2]-csel_buff->cam_z>500.0f)ClearDispModel(o->model.disp);}
-   else if(o->model.pos[2]-csel_buff->cam_z<=500.0f){GetOriginalWeaponID(o->chara,&w0,&w1);SetDispModelWeapon((struct WeaponUnit *)o,w0,w1);}
+   if(mm->shown){if(mm->pos[2]-csel_buff->cam_z>500.0f)ClearDispModel(mm->disp);}
+   else if(mm->pos[2]-csel_buff->cam_z<=500.0f){GetOriginalWeaponID(o->chara,&w0,&w1);SetDispModelWeapon((struct WeaponUnit *)o,w0,w1);}
   }
  }
  for(k=27,o=csel_buff->obj;k>=0;k--,o++)run_frame0(&o->model);
@@ -119,7 +121,7 @@ void set_charsel(void)
  g_set_font_moji(csel_buff->font,chara_name[chara],0xd0,0x16c,0x48,0x18,1);
  KWindowPutType(0);
  if(csel_buff->selecting_side==0){
-  for(k=5;k>=0;k--,side++)PaintSelection(side,0x100000000ULL);
+  for(k=5,side=(SelectionGouraud *)(pk+0xb80);k>=0;k--,side++)PaintSelection(side,0x100000000ULL);
   return;
  }
  KWindowPutType(2);g_kWindowCol(15,15);
@@ -129,7 +131,7 @@ void set_charsel(void)
  else g_set_font_moji(csel_buff->font,g_stage_name(0,stage,chara,0),0xc6,0x11e,0x60,0x1c,1);
  g_set_font_moji(csel_buff->font,g_stage_name(1,stage,chara,0),0x166,0x11e,0x60,0x1c,1);
  KWindowPutType(0);
- for(k=1;k>=0;k--,side++){
+ for(k=1,side=(SelectionGouraud *)(pk+0xb80);k>=0;k--,side++){
   side->vertex[0].rgba=0x180600000ULL; side->vertex[1].rgba=0x180600000ULL;
   side->vertex[2].rgba=0x180300000ULL; side->vertex[3].rgba=0x180300000ULL;
  }
