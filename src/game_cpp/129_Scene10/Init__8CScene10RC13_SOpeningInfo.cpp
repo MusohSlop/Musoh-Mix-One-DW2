@@ -1,8 +1,8 @@
 /* CScene10::Init(const _SOpeningInfo &) -- native three-leader opening scene. */
 struct ModelHeader10{char pad0[16];int bones;};
 struct MotionHeader10{char pad0[28];int frames;};
-struct ModelData10{ModelHeader10*data;};
-struct MotionData10{MotionHeader10*data;};
+union ModelData10{ModelHeader10*data;};
+union MotionData10{MotionHeader10*data;};
 struct Motion10{MotionData10*data;int first,end,current;};
 struct BaseObj10{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}void SetDraw(bool b){draw=b;}};
 struct Actor10:BaseObj10{char pad2[128];Actor10*parent;int bone;Motion10 motion;char pad3[28];ModelData10*model;int pad4;int active;char pad5[32];
@@ -33,7 +33,7 @@ static __inline__ void Single(Human10*a,ModelData10*model,MotionData10*motion){
 }
 static __inline__ void Left(Human10*a,ModelData10*model,MotionData10*motion){
  int bone=IsSmall(a)?16:23;
- Actor10*r=&a->weapon[0];r->Detach();r->Visible(false);r->SetActive(false);
+ Actor10*r=&a->weapon[0];r->SetActive(false);r->Visible(false);r->Detach();
  AttachL(a,model,motion,bone);
 }
 static __inline__ void Dual(Human10*a,ModelData10*mr,ModelData10*ml,MotionData10*wr,MotionData10*wl){
@@ -79,13 +79,14 @@ void CScene10::Init(const _SOpeningInfo&opening){
  CScene10*s=this;
  const Scene10Info&info=opening.scene10;
  int w[3];int i,opp;
+ Human10**actors=s->actors;
  _13CSceneManager$m_nCurrentTick=0;
  for(i=0;i<3;i++){
   w[i]=GetWeaponID__Fii(info.leader[i],10);
   s->actors[i]=_10CBaseScene$m_leaderArray[info.leader[i]];
   s->actors[i]->Visible(i==0);s->actors[i]->SetActive(i==0);
   s->actors[i]->ResetCloth();
-  s->actors[i]->SetDraw(true);
+  (*(Human10**)((char*)actors+(i<<2)))->SetDraw(true);
  }
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(23,_10CBaseScene$m_clothArray);
  if(info.leader[0]==13){
@@ -159,18 +160,19 @@ void CScene10::Init(const _SOpeningInfo&opening){
    m.RotateX(g_fPI);m.RotateY(GetPotRotate__2SRv());
    if (n > 0) {
     int remaining = n;
+    float v[4] __attribute__((aligned(16)));
+    float *pv = v;
     unsigned int positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
     do {
      const PotPosition *pos = reinterpret_cast<const PotPosition *>(positionAddress);
-     float v[4] __attribute__((aligned(16)));
-     memset(v, 0, sizeof(v));
+     memset(pv, 0, sizeof(v));
      v[3] = 1.0f;
      v[0] = pos->x;
      v[1] = pos->y;
      v[2] = pos->z;
-     sceVu0ApplyMatrix(v, &m, v);
+     sceVu0ApplyMatrix(pv, &m, pv);
      v[1] = -180.0f;
-     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D, v, 0);
+     SetIndelible__9CEffect3DPfi(_10CBaseScene$m_pEffect3D, pv, 0);
      ++p;
      positionAddress = reinterpret_cast<unsigned int>(p) + sizeof(p->rotation);
     } while (--remaining);
@@ -182,10 +184,10 @@ void CScene10::Init(const _SOpeningInfo&opening){
  s->frames[1]=MOT(267)->data->frames;
  s->frames[2]=MOT(308)->data->frames;
  {
-  Human10 **slot = s->actors;
-  const int *weaponId = w;
-  int oddLocus = 1;
-  for (i = 0; i < 3; ++i, oddLocus += 2, ++slot, ++weaponId) {
+  Human10 **slot = actors;
+  const int *weaponId;
+  int oddLocus;
+  for (i = 0, oddLocus = 1, weaponId = w; i < 3; ++i, oddLocus += 2, ++slot, ++weaponId) {
    CreateLocus__6CLocusiiP13CBaseModelObjii(
        _10CBaseScene$m_pLocus, i * 2, *weaponId, Shown(&(*slot)->weapon[0]), 0, 1);
    CreateLocus__6CLocusiiP13CBaseModelObjii(
