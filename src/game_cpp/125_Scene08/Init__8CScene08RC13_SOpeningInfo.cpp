@@ -123,14 +123,11 @@ void CScene08::Init(const _SOpeningInfo &opening)
         CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2 + 1, weapon[i], w1->visible ? w1 : 0, 0, 1);
     }
     MotionData251 **motion_table = _13CSceneManager$m_motionArray;
-    MotionData251 **movement = motion_table + 183;
-    Human251 **soldiers = _10CBaseScene$m_soldierArray;
     for (i = 0; i < 12; i++) {
-        MotionData251 **active = movement++;
-        others[i] = soldiers[i];
+        others[i] = _10CBaseScene$m_soldierArray[i];
         others[i]->Visible(true);
         others[i]->Enable(true);
-        SetMotion__13CBaseModelObjP11CMotionData(others[i], *active);
+        SetMotion__13CBaseModelObjP11CMotionData(others[i], motion_table[183 + i]);
         if (i != 3 && i != 7 && i != 11) {
             Human251 *a = others[i];
             Attach08(a, _13CSceneManager$m_modelArray[45], motion_table[179], Bone08(a));
