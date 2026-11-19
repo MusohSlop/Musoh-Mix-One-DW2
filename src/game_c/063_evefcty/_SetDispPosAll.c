@@ -50,13 +50,7 @@ int _SetDispPosAll(DispPacket *packet, float width)
     scaled[2][2] *= 0.0625f;
     scaled[3][2] *= 0.0625f;
 
-    {
-        DispVector *src = offsets, *dst = corners;
-        for (i = 3; i >= 0; i--, dst++) {
-            sceVu0ApplyMatrix(*dst, scaled, *src);
-            src++;
-        }
-    }
+    for (i = 0; i < 4; i++) sceVu0ApplyMatrix(corners[i], scaled, offsets[i]);
 
     position = _arvObjPos;
     out = packet->vertices;

@@ -15,10 +15,11 @@
     "0x2c20e8"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 43,
+  "state": "exact",
+  "score": 0,
   "r2_store_order_climb": "Randomized statement-order hill climb over the 8..24 block (local arithmetic kept before its uses), ~750 builds: 46 -> 43 with the line ordinate/width temporaries interleaved among the stores.",
   "blocker": "second block (Timer 8..24): store order/regalloc of the Line/Base stores (statement-order search reached a local minimum); blocks 1 and 3 byte-exact",
   "native_line_positions": "SMES_InitMess passes two consecutive 8-byte XY pairs to the tile builder. Represent the line positions as two pairs and calculate both line positions from the same elapsed frame value before reusing the width for the expanding base height. The inclusive 0..8, 8..24 and 24..32 guards agree with the original. Pinned score remains 46.",
-  "s3_r26_helperC": "No gain at 43: chained 640 stores 50-84, shared wide temp 43. Left: block 2 store order after sched and t3-t6/a1-a3 roles."
+  "s3_r26_helperC": "No gain at 43: chained 640 stores 50-84, shared wide temp 43. Left: block 2 store order after sched and t3-t6/a1-a3 roles.",
+  "s2_r43_agent": "s2 r43 (subagent B): 43 -> MATCH, plain C: statement order of the 8..24 block derived from sched1's store issue rule (all ALU insns first, then stores one per cycle sorted by register weight, -1 per REG_DEAD, then LUID; sched2 keeps it). Groups from the original: weight -2 LineXY[1][1], LineCol[2], BaseCol[3] (last use of each array base); -1 LineXY[0][0] .. BaseWH[0] (BaseWH[0] last use of the shared 640, so LineWH[0] first); 0 LineWH[0] .. BaseXY[0] (BaseWH[1] = w before the w/2 statement); LineXY[1][0] must be the first offset access so LineXY[0][0] is the hi register's last use."
 }
