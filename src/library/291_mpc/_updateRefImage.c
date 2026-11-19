@@ -39,8 +39,6 @@ int _updateRefImage(int flag)
                     ret = 1;
         }
     } else {
-        int needs_forward_reference = picture_type == 2;
-
         if (!flag) {
             tmp = _forwFrame;
             _forwFrame = _backFrame;
@@ -56,11 +54,11 @@ int _updateRefImage(int flag)
         _curTop = _backTop;
         _curBot = _backBot;
         if (_picture_structure == 3) {
-            if (!needs_forward_reference || _forwFrame->isValid == 1)
+            if (picture_type != 2 || _forwFrame->isValid == 1)
                 ret = 1;
         } else {
             tmp = (_picture_structure == 1) ? _backBot : _backTop;
-            if (!needs_forward_reference || (flag && tmp->isValid == 1)
+            if (picture_type != 2 || (flag && tmp->isValid == 1)
                 || (_forwTop->isValid == 1 && _forwBot->isValid == 1))
                 ret = 1;
         }
@@ -80,8 +78,8 @@ int _updateRefImage(int flag)
     ref->pts = _headerPts;
     ref->dts = _headerDts;
     ref->flag[0] = _picture_coding_type;
-    ref->flag[2] = _progressive_sequence;
     ref->flag[1] = _picture_structure;
+    ref->flag[2] = _progressive_sequence;
     ref->flag[3] = _progressive_frame;
     ref->flag[4] = _top_field_first;
     ref->flag[5] = _repeat_first_field;

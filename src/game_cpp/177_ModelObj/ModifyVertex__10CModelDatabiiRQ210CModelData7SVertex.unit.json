@@ -1,30 +1,31 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111-01-swap",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2f4090"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 67,
- "stream_flags": "Snapshot the primitive flags for the read-only packet traversal and keep the later transfer reads. The pinned profile now compares 516 of 516 code bytes.",
- "typed_packet_streams": "Index texture coordinates, color bytes, and the two position layouts through their native element widths. All 516 compiled code bytes agree with the preceding candidate.",
- "blocker": "separate count copy and corresponding global register allocation",
- "note": "wave091 A: recovered native SVertex and VIF stream layout; restored missing UV/color/position/normal transfers in both read/write directions. Score681 ->79,512/516bytes; valid whole MISMATCH. Direct skip guards avoid extra boolean inversion; pinned swap assembler restores unaligned store delay slots. Shared177 SetBaseFrame remains whole MATCH.",
- "continue_e_phase": "Four checks: baseline79; native packet count getter151 rejected; four-component position before normal-offset definition plus separate stream/unpack advance71 retained; unsigned getter combined143 rejected. Remaining separate count copy and corresponding global register allocation; authoritative MISMATCH512/516. No exact gain.",
- "packet_header_extent": "Use the original 24-byte VIF packet prefix to locate the texture coordinate stream. Whole MISMATCH 512/516 bytes at score 71, with identical relocated code to the previous build.",
- "r5_s5_copy_roles": "s5: the original copies count (t1 -> a0) and loads flags straight into its global (t3); ours copies flags (v1 -> t1) and keeps count in a0. flags/count type matrix (u16/int/u32 x int/u32/u16/s16) 67-159, direct field reads 71, decl/assignment order 67."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2f4090"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 67,
+  "stream_flags": "Snapshot the primitive flags for the read-only packet traversal and keep the later transfer reads. The pinned profile now compares 516 of 516 code bytes.",
+  "typed_packet_streams": "Index texture coordinates, color bytes, and the two position layouts through their native element widths. All 516 compiled code bytes agree with the preceding candidate.",
+  "blocker": "separate count copy and corresponding global register allocation",
+  "note": "wave091 A: recovered native SVertex and VIF stream layout; restored missing UV/color/position/normal transfers in both read/write directions. Score681 ->79,512/516bytes; valid whole MISMATCH. Direct skip guards avoid extra boolean inversion; pinned swap assembler restores unaligned store delay slots. Shared177 SetBaseFrame remains whole MATCH.",
+  "continue_e_phase": "Four checks: baseline79; native packet count getter151 rejected; four-component position before normal-offset definition plus separate stream/unpack advance71 retained; unsigned getter combined143 rejected. Remaining separate count copy and corresponding global register allocation; authoritative MISMATCH512/516. No exact gain.",
+  "packet_header_extent": "Use the original 24-byte VIF packet prefix to locate the texture coordinate stream. Whole MISMATCH 512/516 bytes at score 71, with identical relocated code to the previous build.",
+  "r5_s5_copy_roles": "s5: the original copies count (t1 -> a0) and loads flags straight into its global (t3); ours copies flags (v1 -> t1) and keeps count in a0. flags/count type matrix (u16/int/u32 x int/u32/u16/s16) 67-159, direct field reads 71, decl/assignment order 67.",
+  "s3_r26_helperD": "Still 67. int n = count used only in the plain p += n*12 plus unsigned flags reproduces the original copy roles (count copy for the plain mult, no flags copy) but scores 143: count/copy in a0/a1 vs t1/a0 pushes uv to t5. Next: raise uv's global-alloc priority. Scratch: helperD/STRUCT_ModifyVertex_143.cpp."
 }
