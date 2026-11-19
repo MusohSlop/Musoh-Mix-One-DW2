@@ -1,27 +1,27 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-rerun-cse-after-loop"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2011e0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 105,
- "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 209 to 192. The checker compared 636 candidate bytes against the 652-byte reference and resolved 21 relocations.",
- "blocker": "The original 96-byte stack frame, timing of the second gpDBuffPtr load, GS mask and store order, and final display loop allocation remain. The candidate is 644/652 bytes and first differs at 0x0.",
- "note": "Wave091-D reached 234 with partial GS register views and cached display offsets. Wave112 restores the SDK double-buffer fields and the original 64-bit ZBUF read, shift and two masks. The signed-short SDK arguments are code-neutral. Explicit pointer reread and scratch volatile-pointer probes regressed. Fresh whole check remains MISMATCH with 21 grounded relocations and no owned data. Shared headers and profile unchanged.",
- "geometry_scopes": "Give framebuffer dimensions and display offsets separate local scopes. The original framebuffer dimensions regain their registers in both depth-format paths. Five additional instructions match at their original offsets, bringing coverage to 76 of 163, with all 21 relocations resolved.",
- "framebuffer_snapshot": "Read the depth format from the first buffer view, then load the frame buffer view for the base page and register updates. The checker resolves 22 relocations and compares 644 of 652 code bytes. Two original-offset words match and one previously matching word moves, bringing coverage to 77 of 163.",
- "r5_s5_block_moves": "s5: blk.py block-move sweep 129->105."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2011e0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 105,
+  "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 209 to 192. The checker compared 636 candidate bytes against the 652-byte reference and resolved 21 relocations.",
+  "blocker": "The original 96-byte stack frame, timing of the second gpDBuffPtr load, GS mask and store order, and final display loop allocation remain. The candidate is 644/652 bytes and first differs at 0x0.",
+  "note": "Wave091-D reached 234 with partial GS register views and cached display offsets. Wave112 restores the SDK double-buffer fields and the original 64-bit ZBUF read, shift and two masks. The signed-short SDK arguments are code-neutral. Explicit pointer reread and scratch volatile-pointer probes regressed. Fresh whole check remains MISMATCH with 21 grounded relocations and no owned data. Shared headers and profile unchanged.",
+  "geometry_scopes": "Give framebuffer dimensions and display offsets separate local scopes. The original framebuffer dimensions regain their registers in both depth-format paths. Five additional instructions match at their original offsets, bringing coverage to 76 of 163, with all 21 relocations resolved.",
+  "framebuffer_snapshot": "Read the depth format from the first buffer view, then load the frame buffer view for the base page and register updates. The checker resolves 22 relocations and compares 644 of 652 code bytes. Two original-offset words match and one previously matching word moves, bringing coverage to 77 of 163.",
+  "r5_s5_block_moves": "s5: blk.py block-move sweep 129->105.",
+  "s3_r27_profile": "Dropped -fno-rerun-cse-after-loop (no exact 003 sibling uses it); 990721 + 991111a scores the same 105."
 }
