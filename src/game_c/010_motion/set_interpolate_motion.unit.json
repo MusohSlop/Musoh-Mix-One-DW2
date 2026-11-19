@@ -1,29 +1,30 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-shortloop",
-  "--assembler-version",
-  "2.9-ee-991111-01-swap"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/010_motion/set_interpolate_motion.bindings.json",
- "functions": [
-  "0x2121e8"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 23,
- "axis_cursor_check": "Advance the counter and three cursors together at the end of each axis. This preserves the original 1612-byte extent and matches 388 of 403 relocated words at their original offsets, with all 18 relocations and 64 owned data bytes verified.",
- "blocker": "1612/1612 B, first 0x56d bytes exact. Only the final three-axis loop differs: original keeps the bone copy in a0 (q in v1, r=a0+32, next bone a2=s0+144) and stores before the four increments; candidate puts the copy in v1, computes a2 from it and schedules j/r/q increments above the store.",
- "note": "Wave091-D: recovered raw m2c draft INVALID974 to valid88. Typed model/bone/curve records restore stack layout and original272-byte frame. Corrected double-scaled float-pointer increments, channel-mask source, and numeric bitcasts; shared ee_fabs_mask restores all six absolute values. Native division under shortloop, polynomial before mask update, shared range counter and direct curve preparation recover exact prefix0x40c. Owned .rodata24 B/6 relocations and .lit4 40 B MATCH. Trials: raw974; parse failure; typed351(unbound), direct preparation243(unbound)/209 bound, field/counter lifetimes189, polynomial/angle-helper/loop90, final-loop helper94, curve initialization/nested helper88. Authoritative MISMATCH1612/1612. No exact gain.",
- "continue_e_phase": "Three checks: baseline88; target/base/output pointer initialization order86 retained; natural postincrement axis loop96 rejected. Authoritative MISMATCH1612/1612; owned .rodata24 B/6 relocations and .lit4 40 B MATCH. No exact gain.",
- "s4_shared_value": "Reuse the function-scope float value (first loop's fmodf argument, f12) for the direct distance: 80->23. Rejected at 23 or worse: 144 init/increment orders, index/goto/do/postincrement loops, loop inside an inline helper, p cast/&trans[0]/r=p+8, bone++ in for header, next-bone temp, 78 pointer-init placements.",
- "s2_r6_agent": "s2 r6 (subagent): the store-before-increments order is the loop-note barrier pattern: 'for (j = 2; j >= 0; ) { ...; *p = ...; do ; while (0); q++, p++, j--, r++; }' gives the original order (21) but adds a nop after the loop; increments left in the for header with the barrier 29. Register residual: original computes next bone (a2 = s0+144) from the bone register, not from p (== bone since trans is at offset 0), with the copy in a0 and q in v1. Next: take p from something cse cannot merge with bone, or compute bone+1 before p = bone->trans.",
- "r5_s5_ptr_decl": "s5: profile now allowed (TU re-profiled to shortloop/01-swap, tip f2ec72da). All six p/q/r declaration orders and split declarations stay 23 (p/q register roles in the last axis loop).",
- "s2_r6_mine": "s2 r6: barrier form with 'r = bone->target_trans; p = bone->trans;' (or for(;;)break / while(0) as the barrier) 20: the axis-loop body then matches; left: setup order and registers (original a2=s0+144, v1=sp+48 q, v0=a0+32 r from the copy; ours q v0, r from s0, a2 from the copy) plus the barrier's label-alignment nop after the axis loop (+4 B). r = p + 8 variants 21, q last 28.",
- "s3_r22": "Helper B: the loop-note barrier's extra nop is loop alignment. final.c gives the first label after a LOOP_BEG note `.p2align 3`, and the original's $L118 at 0x5fc is not 8-aligned, so no loop-note barrier can match. The original gets store-before-increments some other way."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-shortloop",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/010_motion/set_interpolate_motion.bindings.json",
+  "functions": [
+    "0x2121e8"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 23,
+  "axis_cursor_check": "Advance the counter and three cursors together at the end of each axis. This preserves the original 1612-byte extent and matches 388 of 403 relocated words at their original offsets, with all 18 relocations and 64 owned data bytes verified.",
+  "blocker": "1612/1612 B, first 0x56d bytes exact. Only the final three-axis loop differs: original keeps the bone copy in a0 (q in v1, r=a0+32, next bone a2=s0+144) and stores before the four increments; candidate puts the copy in v1, computes a2 from it and schedules j/r/q increments above the store.",
+  "note": "Wave091-D: recovered raw m2c draft INVALID974 to valid88. Typed model/bone/curve records restore stack layout and original272-byte frame. Corrected double-scaled float-pointer increments, channel-mask source, and numeric bitcasts; shared ee_fabs_mask restores all six absolute values. Native division under shortloop, polynomial before mask update, shared range counter and direct curve preparation recover exact prefix0x40c. Owned .rodata24 B/6 relocations and .lit4 40 B MATCH. Trials: raw974; parse failure; typed351(unbound), direct preparation243(unbound)/209 bound, field/counter lifetimes189, polynomial/angle-helper/loop90, final-loop helper94, curve initialization/nested helper88. Authoritative MISMATCH1612/1612. No exact gain.",
+  "continue_e_phase": "Three checks: baseline88; target/base/output pointer initialization order86 retained; natural postincrement axis loop96 rejected. Authoritative MISMATCH1612/1612; owned .rodata24 B/6 relocations and .lit4 40 B MATCH. No exact gain.",
+  "s4_shared_value": "Reuse the function-scope float value (first loop's fmodf argument, f12) for the direct distance: 80->23. Rejected at 23 or worse: 144 init/increment orders, index/goto/do/postincrement loops, loop inside an inline helper, p cast/&trans[0]/r=p+8, bone++ in for header, next-bone temp, 78 pointer-init placements.",
+  "s2_r6_agent": "s2 r6 (subagent): the store-before-increments order is the loop-note barrier pattern: 'for (j = 2; j >= 0; ) { ...; *p = ...; do ; while (0); q++, p++, j--, r++; }' gives the original order (21) but adds a nop after the loop; increments left in the for header with the barrier 29. Register residual: original computes next bone (a2 = s0+144) from the bone register, not from p (== bone since trans is at offset 0), with the copy in a0 and q in v1. Next: take p from something cse cannot merge with bone, or compute bone+1 before p = bone->trans.",
+  "r5_s5_ptr_decl": "s5: profile now allowed (TU re-profiled to shortloop/01-swap, tip f2ec72da). All six p/q/r declaration orders and split declarations stay 23 (p/q register roles in the last axis loop).",
+  "s2_r6_mine": "s2 r6: barrier form with 'r = bone->target_trans; p = bone->trans;' (or for(;;)break / while(0) as the barrier) 20: the axis-loop body then matches; left: setup order and registers (original a2=s0+144, v1=sp+48 q, v0=a0+32 r from the copy; ours q v0, r from s0, a2 from the copy) plus the barrier's label-alignment nop after the axis loop (+4 B). r = p + 8 variants 21, q last 28.",
+  "s3_r22": "Helper B: the loop-note barrier's extra nop is loop alignment. final.c gives the first label after a LOOP_BEG note `.p2align 3`, and the original's $L118 at 0x5fc is not 8-aligned, so no loop-note barrier can match. The original gets store-before-increments some other way.",
+  "s3_r28_helperCC": "23 (current): next = bone+1 before the inner loop 44, postincrement body 33, r = p + 8 44, bone++ inside the if arm 171, manual wrap inline 23."
 }

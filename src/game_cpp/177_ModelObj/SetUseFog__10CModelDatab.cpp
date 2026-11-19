@@ -29,8 +29,10 @@ void CModelData::SetUseFog(bool b)
         if (i < GetPrimCount()) {
             SPrimData *prim = prims;
             do {
-                GifTag *tag = (GifTag *)(prim->packet + 1);
-                tag->prim &= ~0x20;
+                /* Clear PRIM bit 5 (word bit 20) by hand: keep the bits outside the ten-bit PRIM field,
+                   then OR the field back with 0x20 cleared (0x3df). */
+                unsigned int *tag = prim->packet + 1;
+                tag[1] = (tag[1] & 0xFE007FFF) | (((tag[1] >> 15) & 0x3df) << 15);
                 prim++;
             } while (++i < GetPrimCount());
         }

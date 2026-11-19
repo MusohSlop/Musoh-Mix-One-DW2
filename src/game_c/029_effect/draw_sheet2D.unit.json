@@ -1,25 +1,26 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop-olddor",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2400e8"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 54,
- "blocker": "Eight wave091 builds: native vertex helpers/explicit tail cases139;991111-01 profile448 rejected; direct alpha139; no-rerun292 rejected; direct base geometry+tail124; named color mask44; direct XYZ writes40 retained; declaration initializer81 rejected. Original and candidate1040B/frame288, remaining mask-versus-XYZ constant hoisting/spills and loop setup; exact legacy SheetInfo ST[4][2] overlay retained.",
- "alpha_word": "Shift the bounded alpha as an unsigned 32-bit value, which defines the high byte for all values from 0 through 255. All 1040 compiled instruction bytes and 39 resolved relocations are identical to the prior source.",
- "rtl_followup": "Two fresh RTL checks: native depth24/fog8 overlay60; typed projection helper74; both rejected, baseline40 restored. First loop pass has63 real insns and rejects constant XYZF motion; second pass has55 and hoists the same lifetime1/savings1 constant. XYZF occupies s8 and forces predeclared RGB mask to stack, unlike original. Old no-rerun292 was not repeated because second-pass strength reduction is otherwise required. No padding, volatile or register forcing. F continuation: native u64 RGB-mask snapshot restores original position-pointer stack slot,40->38, whole1040B and39 relocations valid. Baseline plus one candidate check. XYZF still hoists on second loop pass (55 real insns), so retained as partial; no artificial dependence or header change.",
- "s2_r25_profile": "s2 r25: TU re-profiled to 2.9-ee-990721-divnop-olddor: 38 -> 54 (08 keeps the dead store of a constant ours spills to 108(sp); the original rematerializes 0xff00ffff in the loop instead, so the spill itself is the source-level problem).",
- "s3_r22": "Helper B: loop.c lowers `threshold` by 3 for each move. With threshold 64 and 55 insns in pass 2, all four life-1 movables hoist (0.5f, 24, sheet+36, 0xff00ffff). The original keeps 0xff00ffff in the loop, which needs 56-58 insns in pass 2 while colorMask stays a hoisted pseudo (s8). A `u32 color` local keeps 0xff00ffff in the loop but folds colorMask (103)."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop-olddor",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2400e8"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 38,
+  "blocker": "Eight wave091 builds: native vertex helpers/explicit tail cases139;991111-01 profile448 rejected; direct alpha139; no-rerun292 rejected; direct base geometry+tail124; named color mask44; direct XYZ writes40 retained; declaration initializer81 rejected. Original and candidate1040B/frame288, remaining mask-versus-XYZ constant hoisting/spills and loop setup; exact legacy SheetInfo ST[4][2] overlay retained.",
+  "alpha_word": "Shift the bounded alpha as an unsigned 32-bit value, which defines the high byte for all values from 0 through 255. All 1040 compiled instruction bytes and 39 resolved relocations are identical to the prior source.",
+  "rtl_followup": "Two fresh RTL checks: native depth24/fog8 overlay60; typed projection helper74; both rejected, baseline40 restored. First loop pass has63 real insns and rejects constant XYZF motion; second pass has55 and hoists the same lifetime1/savings1 constant. XYZF occupies s8 and forces predeclared RGB mask to stack, unlike original. Old no-rerun292 was not repeated because second-pass strength reduction is otherwise required. No padding, volatile or register forcing. F continuation: native u64 RGB-mask snapshot restores original position-pointer stack slot,40->38, whole1040B and39 relocations valid. Baseline plus one candidate check. XYZF still hoists on second loop pass (55 real insns), so retained as partial; no artificial dependence or header change.",
+  "s2_r25_profile": "s2 r25: TU re-profiled to 2.9-ee-990721-divnop-olddor: 38 -> 54 (08 keeps the dead store of a constant ours spills to 108(sp); the original rematerializes 0xff00ffff in the loop instead, so the spill itself is the source-level problem).",
+  "s3_r22": "Helper B: loop.c lowers `threshold` by 3 for each move. With threshold 64 and 55 insns in pass 2, all four life-1 movables hoist (0.5f, 24, sheet+36, 0xff00ffff). The original keeps 0xff00ffff in the loop, which needs 56-58 insns in pass 2 while colorMask stays a hoisted pseudo (s8). A `u32 color` local keeps 0xff00ffff in the loop but folds colorMask (103).",
+  "s3_r28_helperCC": "54->38: if (sheet->state[3] < 256) as if (!(sheet->state[3] >> 8)) (also (x >> 8) < 1u): loop pass 2 counts 56 insns so 0xff00ffff (insn 144) is no longer hoisted (lui/ori in loop, colorMask s8, no 108(sp) spill, 1040 B). Left: srl v0,8; bne vs sltiu v0,256; beq; s3/s4 swap (sheet pointer vs counter); iv[0]/iv[1] lhu/sh x-then-y vs y-then-x. Next: another form adding pass-2 loop insns while keeping < 256. & 0xffff/0xffffff 54, u32 local 64, & 0xff00 61, & ~0xff 75, /256 75."
 }

@@ -64,12 +64,13 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
     lo = cz - radius;
     if (CP_MIN4(y) < lo && cz + radius < CP_MAX4(y)) {
         lo = cx - radius;
+        cx = x;
         if (CP_MIN4(x) < lo && cx + radius < CP_MAX4(x)) {
             hit = 1;
             goto done;
         }
     }
-    rect.x = x - radius;
+    rect.x = cx - radius;
     rect.y = z - radius;
     rect.height = rect.width = 2.0f * radius;
     for (i = 0; i < 4; i++)
