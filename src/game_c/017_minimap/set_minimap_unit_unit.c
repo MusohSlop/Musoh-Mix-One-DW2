@@ -102,9 +102,9 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             tri[0].v[3] = 1.0f;
             tri[1].v[0] = -(o + 1.5f);
             tri[1].v[1] = o * 0.5f + 3.0f;
+            tri[2].v[0] = o + 1.5f;
             tri[1].v[2] = 0.0f;
             tri[1].v[3] = 1.0f;
-            tri[2].v[0] = o + 1.5f;
             tri[2].v[1] = o * 0.5f + 3.0f;
             tri[2].v[2] = 0.0f;
             tri[2].v[3] = 1.0f;
@@ -155,8 +155,8 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             MiniVector r;
 
             MM_UNIT_MATRIX(u->unit)
-            w.v[0] = w.v[1] = w.v[2] = 0.0f;
             w.v[3] = 1.0f;
+            w.v[0] = w.v[1] = w.v[2] = 0.0f;
             sceVu0ApplyMatrix(&w, &m, &w);
             marker = &((MarkerPacket *)u->packet)[MM_BUFFER].body;
             r.v[0] = w.v[0] - 3.5f;
@@ -173,34 +173,46 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             marker->xyz1.z = 0xffff;
             if (info->rank < 5) {
                 if (info->side == 0) {
-                    c[0] = 64; c[1] = 64; c[2] = 128; c[3] = 128;
+                    c[0] = 64;
+                    c[1] = 64;
+                    c[2] = 128;
                     t = u->timer;
+                    c[3] = 128;
                     if (t < 60) {
-                        c[0] += (112 - c[0]) * t / 60;
                         c[1] += (112 - c[1]) * t / 60;
+                        c[0] += (112 - c[0]) * t / 60;
                         c[2] += (128 - c[2]) * t / 60;
                     } else {
-                        c[0] = 112 - (112 - c[0]) * (t - 60) / 60;
                         c[1] = 112 - (112 - c[1]) * (t - 60) / 60;
                         c[2] = 128 - (128 - c[2]) * (t - 60) / 60;
+                        c[0] = 112 - (112 - c[0]) * (t - 60) / 60;
                     }
                 } else {
-                    c[0] = 128; c[1] = 64; c[2] = 64; c[3] = 128;
+                    c[0] = 128;
+                    c[1] = 64;
+                    c[2] = 64;
+                    c[3] = 128;
                     t = u->timer;
                     if (t < 60) {
                         c[0] = 128;
                         c[1] += (112 - c[1]) * t / 60;
                         c[2] += (112 - c[2]) * t / 60;
                     } else {
-                        c[0] = 128;
                         c[1] = 112 - (112 - c[1]) * (t - 60) / 60;
+                        c[0] = 128;
                         c[2] = 112 - (112 - c[2]) * (t - 60) / 60;
                     }
                 }
             } else if (info->side == 0) {
-                c[0] = 0; c[1] = 0; c[2] = 128; c[3] = 96;
+                c[0] = 0;
+                c[1] = 0;
+                c[2] = 128;
+                c[3] = 96;
             } else {
-                c[0] = 128; c[1] = 0; c[2] = 0; c[3] = 96;
+                c[0] = 128;
+                c[1] = 0;
+                c[2] = 0;
+                c[3] = 96;
             }
             if (u->distance >= 20250000.0f)
                 c[3] = c[3] * (5000.0f - ee_vu0_sqrt(u->distance)) / 500.0001220703125f;
