@@ -122,14 +122,14 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     u = &us->unit[0];
     u->hpmax = u->hp = g->hp;
     {
-        u8 x = g->from[0];
         short current = g->current;
+        u8 x = g->from[0];
         short hp = g->hp;
         u8 units = g->units;
 
-        u->cell[0] = x;
-        n = units - 1;
         rest = current - hp;
+        n = units - 1;
+        u->cell[0] = x;
         if (rest < n) rest = n;
         u->cell[1] = g->from[1];
     }
@@ -189,9 +189,9 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     u->life = us->def->hp;
     u->a2f = 0;
     if (g->def->type == 0) {
+        u->lifemax = 0;
         u->a23 = 9;
         u->a24 = 7;
-        u->lifemax = 0;
     } else {
         unsigned int rank = us->def->rank;
         int c;
@@ -218,16 +218,16 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     for (j = 1, u = &us->unit[1]; j < ACTORS_PER_GROUP; j++, u++, n--) {
         if (n > 0) {
             float x, z;
-            u->dead = 0;
             u->visible = 1;
+            u->dead = 0;
             u->desiredHeading = us->unit[us->leader].desiredHeading;
             sceVu0ApplyMatrix(&v, &m, &formation_data[type][j]);
             x = us->unit[us->leader].world.v[0] + v.v[0];
             u->dst[0] = x;
             z = us->unit[us->leader].world.v[2] + v.v[2];
             u->world.v[1] = -100000.0f;
-            u->world.v[3] = 1.0f;
             u->dst[1] = z;
+            u->world.v[3] = 1.0f;
             if (g->def->type == 4 || place) {
                 u->world.v[0] = x;
                 u->world.v[2] = z;
@@ -272,9 +272,9 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                 u->attack = maindata.member.attack * 30 + 80;
                 u->defense = maindata.member.defense * 30 + 80;
                 hp = maindata.member.hp * 30 + (maindata.member.level * 10 + 150);
-                u->a25 = 127;
                 u->lifemax = u->life = u->hpmax = u->hp = hp;
                 u->a26 = mem_lev_to[maindata.member.level].attributes[0];
+                u->a25 = 127;
                 u->a28 = mem_lev_to[maindata.member.skill].attributes[1];
                 u->a23 = maindata.member.skill * 2 + 2;
                 u->a24 = (u8)maindata.member.skill + 3;
@@ -288,13 +288,13 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                 d = b * b * b / 50000;
                 u->defense = b - (d < 51 ? d : 50);
                 share = rest / n;
-                rest -= share;
-                u->lifemax = u->life = us->def->hp * 2 / 3;
                 u->hp = u->hpmax = share;
-                u->a25 = unit_data_table[us->def->sub].attack;
+                u->lifemax = u->life = us->def->hp * 2 / 3;
+                rest -= share;
                 u->a26 = unit_data_table[us->def->sub].defense;
                 u->a28 = unit_data_table[us->def->sub].level;
                 u->action = 6;
+                u->a25 = unit_data_table[us->def->sub].attack;
                 u->a27 = unit_data_table[us->def->sub].kind;
                 {
                     unsigned int rank = us->def->rank;
@@ -303,21 +303,21 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                         lv = 0;
                     else if (lv > 9)
                         lv = 9;
-                    u->a23 = lv;
                     u->a24 = rank >> 4;
+                    u->a23 = lv;
                 }
             }
-            u->a2f = 0;
             u->a36 = u->a3a = u->a38 = 640;
+            u->a2f = 0;
             u->heading = u->desiredHeading;
             init_motion_table(u->motion, u->a28);
             InitItemResult(u);
             set_unit_kind(u, us->def->kind);
         } else {
             u->visible = 0;
-            u->dead = 1;
             u->active = 0;
             u->index = j;
+            u->dead = 1;
             u->side = g->side;
         }
     }
