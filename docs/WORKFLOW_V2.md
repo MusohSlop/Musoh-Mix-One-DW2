@@ -17,8 +17,9 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    re-profile first (through the gate), then the new match uses that profile.
 4. The tool lane (s2) may build and pin a new opt-in patched cc1 (short-loop patch 06), regression-tested on
    every exact function in the affected TUs. No maspsx-style `.s` rewrite step for now.
-5. Separate sessions replace subagent lanes. Only s2 may use subagents: at most two, effort xhigh, for
-   compiler-dump tie-break analysis.
+5. Separate sessions replace subagent lanes. s2 may use two helper subagents and s3, s4, s5 one each
+   (Daniel, 11-19 15:45Z): tie-break and climb analysis on the session's own claimed rows, permuters at
+   `-j1`, no installs (the session reviews and gates every result).
 6. No ChatGPT/Codex slots.
 7. Unchanged from 11-18: any change that yields a whole-function byte MATCH is allowed (volatile, unused
    locals, dead code, prototype or type changes in your unit) when tagged `FAKEMATCH:` with what the original
