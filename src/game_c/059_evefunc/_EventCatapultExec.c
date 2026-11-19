@@ -24,7 +24,7 @@ void _EventCatapultExec(void)
     struct Catapult *c;
     Gobj *arm, *bucket, *stone, *base;
     int i, n;
-    float numerator, denominator;
+    float numerator, denominator, square, degrees;
 
     for (i = 0, c = _sMotEveData.catapult; i < 7; i++, c++) {
         if (!c->active) {
@@ -36,7 +36,6 @@ void _EventCatapultExec(void)
         bucket = c->bucket;
         stone = c->stone;
         if (n < CATAPULT_RELEASE_TICK) {
-            float square;
             denominator = 15.0f;
             square = (float)(n * n);
             numerator = square + square;
@@ -44,7 +43,6 @@ void _EventCatapultExec(void)
         } else if (n > 32) {
             if (n < 73) {
                 int remaining;
-                float square;
                 denominator = 40.0f;
                 remaining = 72 - n;
                 square = (float)(remaining * remaining);
@@ -54,7 +52,7 @@ void _EventCatapultExec(void)
         }
         goto arm_angle_done;
 arm_angle_ready: {
-        float degrees = numerator / denominator;
+        degrees = numerator / denominator;
         arm->rotation[2] = degrees * 3.1415927410125732f / 180.0f;
     }
 arm_angle_done:
@@ -63,8 +61,8 @@ arm_angle_done:
             bucket->rotation[2] = 0.0f;
         } else if (n < 36) {
             int elapsed = n - 20;
-            float square = (float)(elapsed * elapsed);
-            float degrees = (square + square) / 3.0f;
+            square = (float)(elapsed * elapsed);
+            degrees = (square + square) / 3.0f;
             bucket->rotation[2] = degrees * 3.1415927410125732f / 180.0f;
             if (n == CATAPULT_RELEASE_TICK) {
                 c->launched = 1;
@@ -72,9 +70,10 @@ arm_angle_done:
         } else if (n > 65) {
             if (n < 96) {
                 int elapsed = n - 65;
-                float square = (float)(elapsed * elapsed);
-                float offset = square / 6.0f;
-                float degrees = 150.0f - offset;
+                float offset;
+                square = (float)(elapsed * elapsed);
+                offset = square / 6.0f;
+                degrees = 150.0f - offset;
                 bucket->rotation[2] = degrees * 3.1415927410125732f / 180.0f;
             }
         }

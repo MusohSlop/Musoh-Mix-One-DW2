@@ -1,37 +1,37 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_cpp/108_Scene01/Init__8CScene01RC13_SOpeningInfo.bindings.json",
- "functions": [
-  "0x2d37b0"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 17,
- "pot_positions": "Use the exact Scene02 placement loop with a separate record, position address and positive remaining count. The object matches 526 of 539 instructions at their original offsets and all its owned data.",
- "note": "wave6/big5: first draft from the 129_Scene10 Init helpers.",
- "rtl_phase_resume": {
-  "checks": 5,
-  "scores": [
-   23,
-   31,
-   70,
-   43,
-   23
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
   ],
-  "rejected": "Guard pot-position initialization31 (extra guard); guarded do/while70; dual-bone declaration order43; native CMatrix member calls23 unchanged. Baseline retained.",
-  "remaining": "Pot position address hoist keeps wrong s0/s1 allocation and two dual-bone constant definitions remain reversed; no unsupported scheduling fences."
- }
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_cpp/108_Scene01/Init__8CScene01RC13_SOpeningInfo.bindings.json",
+  "functions": [
+    "0x2d37b0"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 13,
+  "pot_positions": "Use the exact Scene02 placement loop with a separate record, position address and positive remaining count. The object matches 526 of 539 instructions at their original offsets and all its owned data.",
+  "note": "wave6/big5: first draft from the 129_Scene10 Init helpers. | s3 r1: first Dual site (leader 4/20) gets its own Dual2 with bl=16,br=25 defaults and if(small)/if(!small) updates; original issues 16 before 25 only there, 17->13. Remaining: pot loop s0/s1 (pos vs &v). Writing v[3]=1 after v[2] fixes the regs but moves the v[3] store (14); goto loop, v-first decl, pointer forms neutral.",
+  "rtl_phase_resume": {
+    "checks": 5,
+    "scores": [
+      23,
+      31,
+      70,
+      43,
+      23
+    ],
+    "rejected": "Guard pot-position initialization31 (extra guard); guarded do/while70; dual-bone declaration order43; native CMatrix member calls23 unchanged. Baseline retained.",
+    "remaining": "Pot position address hoist keeps wrong s0/s1 allocation and two dual-bone constant definitions remain reversed; no unsupported scheduling fences."
+  }
 }

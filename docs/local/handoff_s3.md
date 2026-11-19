@@ -15,7 +15,24 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
-- Round: 1 (not started)
-- Claims in hand: none
-- Tried and parked: none
-- Levers that worked: none yet
+- Round: 4 done (2026-11-19 ~12:30Z). Round 3: _EventMeteorAnim MATCH (recorded tip 39f48680). Round 4: no match;
+  _EventCatapultExec 30->17, set_camera_player 24->8, SetLightMotion re-profiled to 991111a (13), LevelContOfView 29 parked.
+- Round 2 (2026-11-19 ~11:05Z). Round 2: no matches; general_object_clip2 34->28; parked ShiftOfView,
+  draw_sheet, set_complement_pos (profile-blocked: best scores need a profile no exact TU sibling uses),
+  move_to_target_org 12, CHumanObj ctor 33 (source in shared header 158_HumanObj.h).
+- Tools: scratchpad `tr.py`/`tb.py` (Windows) push variants to guest `/home/dw2/dw2-cache/s3/t.py UNIT SRC NAME [show]`;
+  tb.py runs a folder of variants in parallel and sorts by score. RTL dumps: add `--flag=-dg --flag=-dl` to t.py.
+  Write variant files with newline='
+'.
+- GameLoop MATCH on branch `s3-gameloop-pending` (301277d0, profile 990721 + 991111-01-swap). Not recorded: waits for main
+  to re-profile GameMain (Daniel's yes pending), then rebase onto main and gate normally.
+- Check the profile first: `python -c` over the TU's exact sidecars; gate refuses a profile no exact sibling uses
+  (an empty TU is fine). Override profile in trials with env T_COMPILE='[...]' (t.py/tb.py).
+- Parked: Scene04 Init 18, Scene01 Init 13, check_chara_coregion 14, RunOpening 14 (sidecar notes list what was tried).
+- Levers that worked: function-scope shared temporaries (square/degrees across phases) pin FP regs; reload a pointer
+  (c = p->actor) to recover an original copy; move an address/pointer statement ahead of a packed value.
+- Earlier levers: a single flag set after a block (reorg fills the branch delay slot from the target, so one
+  assignment gives the original's duplicated stores, and fewer refs shift global-alloc priority); per-site helper
+  variants where two inline call sites issue constants in different orders; store order inside crossjumped tails.
+- greg/lreg priority = floor_log2(refs)*refs/live (refs weighted x2 inside loops); use the dumps to see which pseudo
+  outranks which before guessing.

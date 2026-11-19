@@ -66,7 +66,7 @@ void set_camera_player(Player *p)
             else
                 p->shift = !ShiftOfView_Target(&target, &b->rot);
         } else {
-            Actor *c = b;
+            Actor *c = p->actor;
 
             if (!(c->state->flags & 1))
                 ee_copy16(&target, &c->aim);
