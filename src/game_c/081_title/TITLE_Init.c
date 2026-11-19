@@ -71,21 +71,21 @@ void TITLE_Init(int mode, int flag)
     TITLE_ReadData();
     TitleWorldTimer = 0;
     if (flag) {
-        TitleStartDisp = 0;
         TitleBgColor = 96;
+        TitleStartDisp = 0;
     } else {
-        TitleBgColor = 128;
         TitleStartDisp = 1;
+        TitleBgColor = 128;
     }
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((main_gulClutData[81].adr >> 6) << 37);
     TitleStartAlpha = 128;
     tex.w = 32;
-    TitleFadeAlpha = 128;
     TitleLoadDisp = 0;
     TitleLoadTimer = 0;
     TitleFadeColor = 0;
     alpha = 0x8000000044ULL;
     tex.h = 32;
+    TitleFadeAlpha = 128;
     tex.filter = 0;
     for (i = 0; i < 2; i++) {
         bg = &TitleBgPkt[i];
@@ -95,8 +95,8 @@ void TITLE_Init(int mode, int flag)
         st = &TitleStartPkt[i];
         GSPRM_InitVif1Code(st->vif, 13);
         GSPRM_InitSprtPacket(&st->sprite.gs, TitleStartTex0, &TitleStartTexInfo, 0x8000);
-        st->sprite.gs.env.alpha.data = alpha;
         ld = &TitleLoadPkt[i];
+        st->sprite.gs.env.alpha.data = alpha;
         GSPRM_InitVif1Code(ld->vif, 143);
         for (j = 0; j < 11; j++) {
             spr = &ld->sprites[j].gs;
@@ -123,8 +123,8 @@ void TITLE_Init(int mode, int flag)
         TitleCrystalTimer = 0;
         TitleCrystalSelect = 2;
     } else if (mode == 6) {
-        TitleCrystalTimer = 0;
         TitleCrystalSelect = 1;
+        TitleCrystalTimer = 0;
     } else {
         TitleCrystalSelect = 0;
         TitleCrystalTimer = 0;

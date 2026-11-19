@@ -4,7 +4,6 @@ addr	symbol	score_own	score_allowed	verdict	blocking	profile
 0x247a48	LinkSobj	2	2	blocked	SetPobjAddr	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
 0x254840	UpdateCobj	2	2	blocked	SetCobjPoly,SetBoundingBox	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x254e80	LinkCobj	2	2	blocked	SetCobjPoly,SetBoundingBox,SetCobj2MobjConnect	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
-0x2302f0	set_draw_model	5	5	blocked	FreeDispBuffer,set_disp_model,CheckDispUnit	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.10-ee-001003-1
 0x22d128	set_camera_player	8	None	blocked	BowLockOn,BowAiming	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x2509f8	CheckInCobj	9	9	blocked	CollisionDetectCobj	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
 0x213588	SetLightWithLocal	14	18	blocked	stage_eff_light_anim,InitLocalLight,SetLocalLight,SetLocalLightType,EraseLocalLight	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
@@ -16,7 +15,6 @@ addr	symbol	score_own	score_allowed	verdict	blocking	profile
 0x2004b0	StartOpening	66	66	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x2e2068	InitGraphics__16_GLOBAL_$N$g_padbib	175	175	blocked	DisplayDebugInfo__16_GLOBAL_$N$g_padv,_GLOBAL_$I$g_pad	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
 0x21e330	init_comalgo	176	182	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
-0x2ede60	AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager	240	240	blocked	SetRowColumn__11CPlaneData2iiff	--language c++ --flag=-fno-exceptions --small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x295980	set_pc_pos	406	412	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
 0x2969c0	set_charsel	579	609	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
 0x2e4a50	CreateFlagData__10CClothDataiiffib	590	703	blocked	vu0LoadMatrix__16CCollisionObject	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
