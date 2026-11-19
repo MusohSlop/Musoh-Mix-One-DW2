@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -20,5 +20,6 @@
  "trial_notes": "Eight trials:384 baseline,304 volatile,114 loop-head updates,428 explicit infinite-loop limits,139 common tail+split increment,96 local first-loop counter,89 candidate temporaries accepted,92 shared counter/simple left update. Profile unchanged.",
  "character_select_layout": "Use the shared selection buffer and VBlank pad declarations. The original stage read at maindata +0x3e94 now uses the stage field. Identical relocated code, MISMATCH score 89 at 852/852 bytes.",
  "native_roster": "The 56-byte roster table holds 28 character and weapon byte pairs. The pad scan follows its character byte to the 28-byte availability table. Direction changes retain the selected row and floating-point animation target before setting the timer and previous target. The held and triggered masks agree with the original. Use the exact two-argument menu sound declaration. Pinned score remains 89.",
- "s4_match": "MATCH (89->0). Roster search counters step in the for-loop increment (i++, next--/next++) and start from selected -1/+1, so the loop latch carries the step and the duplicated exit test loads selected into its own register; the start+select arm stores the timer itself and jumps to done."
+ "s4_match": "MATCH (89->0). Roster search counters step in the for-loop increment (i++, next--/next++) and start from selected -1/+1, so the loop latch carries the step and the duplicated exit test loads selected into its own register; the start+select arm stores the timer itself and jumps to done.",
+ "r5_s5_reprofile": "s5: re-profiled to 2.9-ee-990721-divnop (stays MATCH) so the TU is uniform for the set_pc_pos match"
 }

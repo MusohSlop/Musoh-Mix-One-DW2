@@ -14,28 +14,28 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     int ty, tx, my, mx, off, fy, flags, cfy, hc, cy, cx, cmy, cmx, offc, s, cnt;
     u_char *buf, *bufc;
 
-    blk = _refBlockp;
-    n = _mbcont.e[_mbcont.cur].nmc;
-    ay = &_mbcont.e[_mbcont.cur].arg0[n];
-    ac = &_mbcont.e[_mbcont.cur].arg1[n];
     ty = (mvx >> 1) + mvy;
+    n = _mbcont.e[_mbcont.cur].nmc;
+    ac = &_mbcont.e[_mbcont.cur].arg1[n];
+    blk = _refBlockp;
+    ay = &_mbcont.e[_mbcont.cur].arg0[n];
     if (fld)
         tx = (mvxx >> 1) * 2 + bxy + (by + bx);
     else
         tx = (mvxx >> 1) + bxy + (by + bx);
     my = ty >> 4;
-    mx = tx >> 4;
-    ay->shift = ty - (my << 4);
-    idx = my * ref->mbh + mx;
-    off = tx - (mx << 4);
-    fy = mvx & 1;
     flags = mvxx & 1;
+    ay->shift = ty - (my << 4);
+    mx = tx >> 4;
+    off = tx - (mx << 4);
+    idx = my * ref->mbh + mx;
+    fy = mvx & 1;
     ay->dst = blk + (row + by) * 2;
     if (flags) {
         if (off + (h << fld) > 15) {
             cnt = (16 >> fld) - (off >> fld) - 1;
-            ay->count = cnt;
             ay->flags = h - cnt;
+            ay->count = cnt;
         } else {
             ay->count = h;
             ay->flags = 0;
@@ -50,17 +50,17 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
             ay->flags = 0;
         }
     }
-    flagsc = sel * 4;
-    mcidx = flagsc | fy * 2 | flags;
     buf = _mbcont.e[_mbcont.cur].buf + n * 0x600;
+    ay->src1 = buf + off * 16 + 0x300;
+    flagsc = sel * 4;
     ay->stride = 16 << fld;
     ay->src0 = buf + off * 16;
-    ay->src1 = buf + off * 16 + 0x300;
+    mcidx = flagsc | fy * 2 | flags;
 
-    cy = mvx / 2;
-    cx = mvxx / 2;
     hc = h >> 1;
+    cy = mvx / 2;
     ty = (cy >> 1) + (mvy >> 1);
+    cx = mvxx / 2;
     if (fld)
         tx = (cx >> 1) * 2 + (bxy >> 1) + ((by >> 1) + bx);
     else
@@ -68,15 +68,15 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     cmy = ty >> 3;
     cmx = tx >> 3;
     ac->shift = ty - (cmy << 3);
-    offc = tx - (cmx << 3);
     cfy = cy & 1;
+    offc = tx - (cmx << 3);
     s = cx & 1;
     ac->dst = blk + (row + (by >> 1)) + 0x20;
     if (s) {
         if (offc + (hc << fld) > 7) {
             cnt = (8 >> fld) - (offc >> fld) - 1;
-            ac->count = cnt;
             ac->flags = hc - cnt;
+            ac->count = cnt;
         } else {
             ac->count = hc;
             ac->flags = 0;
@@ -87,8 +87,8 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
             ac->count = cnt;
             ac->flags = hc - cnt;
         } else {
-            ac->count = hc;
             ac->flags = 0;
+            ac->count = hc;
         }
     }
     ac->stride = 8 << fld;
