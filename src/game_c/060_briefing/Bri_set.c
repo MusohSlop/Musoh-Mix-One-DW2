@@ -214,7 +214,7 @@ void Bri_set(void)
     BriGour *sel;
     BriGour *g;
     BriLine *l;
-    int i, side, n, a, b, alpha, shade, id, x, stage;
+    int i, j, side, n, a, b, alpha, shade, id, x, stage;
 
     pk = &brbuf->pk[SPR_FRAME];
     {
@@ -338,10 +338,10 @@ void Bri_set(void)
         g->v[2].rgba = RGBAQ(160, 160, 255, 128);
         g->v[0].rgba = RGBAQ(160, 160, 255, 128);
         g->v[1].rgba = RGBAQ(0, 0, 96, 128);
-        for (i = 0; i < 2; i++) {
-            l = &brbuf->line[SPR_FRAME][i];
-            g = &pk->gour[7 + i];
-            if (i == 1) {
+        for (j = 0; j < 2; j++) {
+            l = &brbuf->line[SPR_FRAME][j];
+            g = &pk->gour[7 + j];
+            if (j == 1) {
                 int *lines;
 
                 set_init_data(rect, bf_g_xy[4], gResV_div);

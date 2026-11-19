@@ -470,13 +470,15 @@ publish_actor:
                             u8 horse_motion_id = FIELD(command, u8 *, 0xE);
 
                             if (actor) {
-                                EventMotionModel *model = &actor->model;
-                                EventMotionState *work = &model->motion;
+                                EventMotionState *work;
+
+                                model = &actor->model;
+                                work = &model->motion;
 
                                 if (type > 0) {
                                     if (model->motion_type != type) {
                                         model->motion_type = type;
-                                        change_motion_type(work, (u8) type);
+                                        change_motion_type(work, (u8) model->motion_type);
                                     }
                                     set_next_motion(work->frame, motion_id, work);
                                     model->state = repeats ? 3 : 2;
