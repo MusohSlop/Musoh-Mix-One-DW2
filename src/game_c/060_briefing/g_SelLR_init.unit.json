@@ -1,30 +1,30 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x2aa470"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 21,
-  "native_x_field": "Read the signed style X once for the two side branches and use the native first-vertex field for the remaining X copies. This restores the original vertex-field reload and 77/106 original-offset words from 50/106. Whole MISMATCH 424/424 bytes with 14 grounded relocations and no owned data.",
-  "note": "Checkpoint 112: retain native left-coordinate snapshot and write it after starting the first vertical divide, as in the original. Score 73 to 58, whole 424/424 B MISMATCH, no owned data. Three origin-shaping probes, narrowed coordinates, and alternate vertical store scheduling did not improve the retained draft. Checkpoint 125: original init_gour RGBAQ offsets and exact g_SelLR_move confirm the interleaved GS vertices and trailing packet pad. Shared GS vertex and init_gour declarations retain score 58.",
-  "native_marker_style": "Original Bri_init at 0x2a30f4 uses rows 3 and 4 of bf_sp_data for the selection markers. The 252-byte table contains 14 nine-short sprite styles with XY, UV, and texture selector fields. Use that native input stride, retain the signed Y origin shared by the second and third offsets, and scale each Y at the vertex write. The pinned instruction rows and verdict are unchanged. Whole 424/424 B MISMATCH at score 58, 14 grounded relocations, no owned data.",
-  "r2_style_wide": "Else arm adds 16 into the style X in place before the add (no fold reassociation); 46->34. Remaining: cross-jumped add (orig keeps style+16 in its own register) and y1/y3 register/store order.",
-  "r3_bottom_first": "Form the bottom ordinate (origin_y + 32) in a function-scope local before the first vertical divide, as the original issues its add first; the vertical divide registers now match. 34 -> 25 (416/424 B: jump2 now cross-jumps the two x-arm adds again). Permuter 5 min from here found nothing.",
-  "r4_V4_y_store_order": "25 -> 23: write the vertical stores vertex[1], vertex[3], vertex[2] (vertex[2] takes the y1 REG_DEAD and issues first: original 50, 66, 34 order). Left: origin_y +16/+32 tie (orig ties +16 to the origin register) and the cross-jumped else-arm add (orig keeps style+16 in its own register); wide-temp/polarity/compound forms 25-113, statement hill-climb 9 min (902 orders) found nothing.",
-  "s2_r11_agent": "s2 r11 (subagent B): the original's else arm computes style_x + 16 into its own register (v0, addu a0,a0,v0 in the jump slot) while the then arm adds v1, so jump2 cannot cross-jump; ours adds 16 in place on style_x and both tails merge. A separate temporary (wide = style_x + 16, block or function scope) stops style_x being modified, and the first if (i < selgifcnt) is then threaded into the second (67); x += style_x + 16 forms 35.",
-  "s3_r22": "`x += style_x + 16` in the else arm gives the original's 424 B and the separate v0 add with no cross-jump, but x lands in v1 and style_x in a0 (the original has a0/v1), scoring 35. Inverting the test to put the else arm first scores 69. 23 kept.",
-  "s2_r27_agent": "s2 r27 (subagent B): stays 23. bottom = origin_y + 32; origin_y += 16; y1 = origin_y / gResV_div; (in-place add, anti-dep forces the original +32 then +16 order) scores 43: origin/bottom come out v1/a0 where the original has a0/v1 and the x0 store moves; with s3's x += style_x + 16 else arm 54; declaration order is irrelevant (local-alloc by priority). Lead: keep the in-place form and lift bottom's local-alloc priority above origin's.",
-  "r5_s5_hB": "s5 r14 helper B: 23 -> 21: y1*16 stored through the existing x0 (role reuse), so it is a global pseudo and takes a2 as in the original. Left: jump2 cross-jumps the two addu a0,a0,v1 tails (original addiu v0,v1,16 + addu in the delay slot); y0*16 tied (sll v1,v1,4 vs sll a0,v1,4); origin/bottom and gScreenY/y1 swapped (sched1 puts origin+16 before bottom). Using x for y0*16 and origin_y fixes those alone but flips the top block (30-57): style_x avoids x's v1 preference."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2aa470"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 21,
+ "native_x_field": "Read the signed style X once for the two side branches and use the native first-vertex field for the remaining X copies. This restores the original vertex-field reload and 77/106 original-offset words from 50/106. Whole MISMATCH 424/424 bytes with 14 grounded relocations and no owned data.",
+ "note": "Checkpoint 112: retain native left-coordinate snapshot and write it after starting the first vertical divide, as in the original. Score 73 to 58, whole 424/424 B MISMATCH, no owned data. Three origin-shaping probes, narrowed coordinates, and alternate vertical store scheduling did not improve the retained draft. Checkpoint 125: original init_gour RGBAQ offsets and exact g_SelLR_move confirm the interleaved GS vertices and trailing packet pad. Shared GS vertex and init_gour declarations retain score 58.",
+ "native_marker_style": "Original Bri_init at 0x2a30f4 uses rows 3 and 4 of bf_sp_data for the selection markers. The 252-byte table contains 14 nine-short sprite styles with XY, UV, and texture selector fields. Use that native input stride, retain the signed Y origin shared by the second and third offsets, and scale each Y at the vertex write. The pinned instruction rows and verdict are unchanged. Whole 424/424 B MISMATCH at score 58, 14 grounded relocations, no owned data.",
+ "r2_style_wide": "Else arm adds 16 into the style X in place before the add (no fold reassociation); 46->34. Remaining: cross-jumped add (orig keeps style+16 in its own register) and y1/y3 register/store order.",
+ "r3_bottom_first": "Form the bottom ordinate (origin_y + 32) in a function-scope local before the first vertical divide, as the original issues its add first; the vertical divide registers now match. 34 -> 25 (416/424 B: jump2 now cross-jumps the two x-arm adds again). Permuter 5 min from here found nothing.",
+ "r4_V4_y_store_order": "25 -> 23: write the vertical stores vertex[1], vertex[3], vertex[2] (vertex[2] takes the y1 REG_DEAD and issues first: original 50, 66, 34 order). Left: origin_y +16/+32 tie (orig ties +16 to the origin register) and the cross-jumped else-arm add (orig keeps style+16 in its own register); wide-temp/polarity/compound forms 25-113, statement hill-climb 9 min (902 orders) found nothing.",
+ "s2_r11_agent": "s2 r11 (subagent B): the original's else arm computes style_x + 16 into its own register (v0, addu a0,a0,v0 in the jump slot) while the then arm adds v1, so jump2 cannot cross-jump; ours adds 16 in place on style_x and both tails merge. A separate temporary (wide = style_x + 16, block or function scope) stops style_x being modified, and the first if (i < selgifcnt) is then threaded into the second (67); x += style_x + 16 forms 35.",
+ "s3_r22": "`x += style_x + 16` in the else arm gives the original's 424 B and the separate v0 add with no cross-jump, but x lands in v1 and style_x in a0 (the original has a0/v1), scoring 35. Inverting the test to put the else arm first scores 69. 23 kept.",
+ "s2_r27_agent": "s2 r27 (subagent B): stays 23. bottom = origin_y + 32; origin_y += 16; y1 = origin_y / gResV_div; (in-place add, anti-dep forces the original +32 then +16 order) scores 43: origin/bottom come out v1/a0 where the original has a0/v1 and the x0 store moves; with s3's x += style_x + 16 else arm 54; declaration order is irrelevant (local-alloc by priority). Lead: keep the in-place form and lift bottom's local-alloc priority above origin's.",
+ "r5_s5_hB": "s5 r14 helper B: 23 -> 21: y1*16 stored through the existing x0 (role reuse), so it is a global pseudo and takes a2 as in the original. Left: jump2 cross-jumps the two addu a0,a0,v1 tails (original addiu v0,v1,16 + addu in the delay slot); y0*16 tied (sll v1,v1,4 vs sll a0,v1,4); origin/bottom and gScreenY/y1 swapped (sched1 puts origin+16 before bottom). Using x for y0*16 and origin_y fixes those alone but flips the top block (30-57): style_x avoids x's v1 preference."
 }
