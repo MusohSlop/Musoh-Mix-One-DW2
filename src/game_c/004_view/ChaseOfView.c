@@ -236,14 +236,14 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
     }
     if (ee_vu0_dist2d(&view->pos, target) > far) {
         VuVector v;
-        float height = GameView.pos.v.y;
+        float height = view->pos.v.y;
 
-        ee_vsub_xyzw(v, &GameView.pos, target);
+        ee_vsub_xyzw(v, &view->pos, target);
         v[1] = 0.0f;
         sceVu0Normalize(v, v);
         sceVu0ScaleVector(v, v, far);
-        ee_vadd_xyzw(&GameView.pos, target, v);
-        GameView.pos.v.y = height;
+        ee_vadd_xyzw(&view->pos, target, v);
+        view->pos.v.y = height;
     } else if (ee_vu0_dist2d(&view->pos, target) < near) {
         clamp_view_range(view, target, near);
     }
@@ -289,10 +289,12 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
             RangeOfView_Target(view, target);
         }
     } else if (view->i9c) {
+        float *dv = view->v80.f;
+
         if (speed < 15.0f)
-            MOVE_REAR_OF_TARGET(view, target, view->v80.f, view->v80.v.y, (near + far) * 0.5f, ((view->f90) / (30.0f)))
+            MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (30.0f)))
         else
-            MOVE_REAR_OF_TARGET(view, target, view->v80.f, view->v80.v.y, (near + far) * 0.5f, ((view->f90) / (30.0f)))
+            MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (30.0f)))
     } else if (c0)
         found = colli_check_transparent(target, view->pos.f, hit, n0);
     dist = near;

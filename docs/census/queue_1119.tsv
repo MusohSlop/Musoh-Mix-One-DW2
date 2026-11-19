@@ -6,7 +6,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x231630	InitDispList	52	025_dispunit.c	2	tool	1	InitDisp	1	2.9-ee-990721-shortloop/2.9-ee-991111a/G8	src/game_c/025_dispunit/InitDispList.unit.json
 0x3069c8	kpmDispCreate	604	256_disp.c	162	tool	1	kpmDisp	3	2.9-ee-990721/2.9-ee-991111a/G8	src/library/256_disp/kpmDispCreate.unit.json
 0x22ef18	InitSelectCharaModels	532	024_ddinit.c	14	tool	0	InitSelect	0	2.9-ee-990721-shortloop/2.9-ee-991111a/G8	src/game_c/024_ddinit/InitSelectCharaModels.unit.json
-0x31fd68	_vfprintf_r	5536	344_vfprintf.c	10	near	1	vfprintf	1	2.9-ee-990721/2.9-ee-991111a/G0/--flag=-fno-builtin	src/library/344_vfprintf/vfprintf_r.unit.json
 0x2e23d8	RunOpening	1320	135_OpeningManager.cpp	2	near	1	RunOpening	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/135_OpeningManager/RunOpening.unit.json
 0x30b798	__ieee754_powf	2180	272_ef_pow.c	8	near	1	ieee754	0	2.9-ee-990721-divnop/2.9-ee-991111a/G0/--flag=-fno-builtin	src/library/272_ef_pow/ef_pow.unit.json
 0x24f160	CalcPolyVert	1920	036_collisionf.c	9	near	1	CalcPoly	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/036_collisionf/CalcPolyVert.unit.json
@@ -113,7 +112,9 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2022a0	ColliSetTransparent	408	004_view.c	18	mid	1	ColliSet	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/004_view/ColliSetTransparent.unit.json
 0x290ef8	still_load	364	053_ending.c	16	mid	1	still	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/053_ending/still_load.unit.json
 0x2906c8	still_anime	516	053_ending.c	25	mid	1	still	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/053_ending/still_anime.unit.json
+0x278028	OptionAnimeCommandTSMove	820	047_option.c	43	mid	1	OptionAnime	2	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionAnimeCommandTSMove.unit.json
 0x20b878	LoadPixelToAdr	604	005_texture.c	37	mid	1	LoadPixel	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-gcse	src/game_c/005_texture/LoadPixelToAdr.unit.json
+0x28a4e0	CalcMcSize	604	050_memcard.c	37	mid	1	CalcMc	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/050_memcard/CalcMcSize.unit.json
 0x29ef58	g_SetEventNameDynamic	272	059_evefunc.c	16	mid	1	g_SetEventNameDynamic	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_SetEventNameDynamic.unit.json
 0x25ec80	KanjiLoadUV	444	044_kanji.c	32	mid	1	KanjiLoad	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/044_kanji/KanjiLoadUV.unit.json
 0x248460	SetLine	572	032_fobcon.c	46	mid	1	SetLine	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/032_fobcon/SetLine.unit.json
@@ -155,7 +156,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2e8628	CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f	1260	141_ClothObj.cpp	142	far	1	CollideWith	0	2.9-ee-991111-01/2.9-ee-991111a/G8/--flag=-fno-exceptions/--flag=-fno-gcse	src/game_cpp/141_ClothObj/CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f.unit.json
 0x314730	_updateRefImage	716	291_mpc.c	81	far	1	updateRef	0	2.9-ee-990721/2.10-ee-001003-1/G8	src/library/291_mpc/_updateRefImage.unit.json
 0x2cb2d0	AddPlanePacket__9CEffect3DPUiP15CTextureManager	692	095_plane.cpp	81	far	1	AddPlane	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions/--flag=-fno-rerun-cse-after-loop	src/game_cpp/095_plane/AddPlanePacket.unit.json
-0x278028	OptionAnimeCommandTSMove	820	047_option.c	97	far	1	OptionAnime	2	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionAnimeCommandTSMove.unit.json
 0x2b9468	set_leader_name	688	068_stgclear.c	81	far	1	set_leader	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/068_stgclear/set_leader_name.unit.json
 0x2f3ca0	InitEnvelope__10CModelData	960	177_ModelObj.cpp	123	far	1	InitEnvelope	1	2.9-ee-991111-01/2.9-ee-991111-01-swap/G8/--flag=-fno-exceptions/--flag=-fno-gcse	src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.unit.json
 0x23ad48	battle_algo	800	027_grpalgo.c	105	far	1	battle	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/027_grpalgo/battle_algo.unit.json
@@ -165,11 +165,11 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x217ea0	check_wall_and_breakable	584	016_comalgo.c	77	far	1	check_wall	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/016_comalgo/check_wall_and_breakable.unit.json
 0x218508	get_target_unit	1284	016_comalgo.c	178	far	1	get_target	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/016_comalgo/get_target_unit.unit.json
 0x2004b0	StartOpening	496	002_main.c	66	far	1	StartOpening	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/002_main/StartOpening.unit.json
-0x28a4e0	CalcMcSize	604	050_memcard.c	87	far	1	CalcMc	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/050_memcard/CalcMcSize.unit.json
 0x278930	OptionSetAnimeCommandFade	700	047_option.c	113	far	1	OptionSet	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-strength-reduce	src/game_c/047_option/OptionSetAnimeCommandFade.unit.json
 0x29caf0	_EventSetMeteor	644	059_evefunc.c	123	far	1	EventSet	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/_EventSetMeteor.unit.json
 0x2e2068	InitGraphics__16_GLOBAL_$N$g_padbib	876	135_OpeningManager.cpp	175	far	1	InitGraphics	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.unit.json
 0x2011e0	SetGraphicMode	652	003_system.c	129	far	1	SetGraphic	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-rerun-cse-after-loop	src/game_c/003_system/SetGraphicMode.unit.json
+0x2cb758	_SetDazzleSprPacket__FPUii	460	095_plane.cpp	92	far	1	SetDazzle	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/095_plane/_SetDazzleSprPacket.unit.json
 0x20b618	LoadClut0	604	005_texture.c	126	far	1	LoadClut0	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-gcse/--flag=-fno-rerun-cse-after-loop/--flag=-fno-strength-reduce	src/game_c/005_texture/LoadClut0.unit.json
 0x25acb0	KPutsLoopPlConvert	652	044_kanji.c	140	far	1	KPutsLoop	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/044_kanji/KPutsLoopPlConvert.unit.json
 0x27b578	OptionCsr1Put	412	047_option.c	90	far	1	OptionCsr1	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionCsr1Put.unit.json
@@ -194,6 +194,7 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2bc4a0	stgclear3_init	1916	068_stgclear.c	294	deep	1	stgclear3	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/068_stgclear/stgclear3_init.unit.json
 0x2a3870	set_menu_VS	1640	060_briefing.c	307	deep	1	set_menu	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/060_briefing/set_menu_VS.unit.json
 0x2f8b78	WriteFrameBuffer__8CTexturePUiisss	1088	182_TextureManager.cpp	206	deep	1	WriteFrame	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions/--flag=-fno-strict-aliasing	src/game_cpp/182_TextureManager/WriteFrameBuffer.unit.json
+0x233090	check_near_unit	1388	026_unitalgo.c	268	deep	1	check_near	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/026_unitalgo/check_near_unit.unit.json
 0x2ede60	AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager	1232	159_PlaneObj2.cpp	240	deep	1	AddChunk	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/159_PlaneObj2/AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager.unit.json
 0x277a30	OptionAnimeBackElastic	1152	047_option.c	234	deep	1	OptionAnime	2	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionAnimeBackElastic.unit.json
 0x2ef830	ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet	1236	166_CoreShader.cpp	277	deep	1	ScissorTriangle	0	2.9-ee-991111-01/2.9-ee-991111a/G8/--flag=-fno-exceptions/--flag=-fno-gcse/--flag=-fno-strict-aliasing	src/game_cpp/166_CoreShader/ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet.unit.json
@@ -203,7 +204,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x220668	move_comalgo	1428	016_comalgo.c	362	deep	1	move	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/016_comalgo/move_comalgo.unit.json
 0x24ea68	SearchLine	1304	036_collisionf.c	332	deep	1	SearchLine	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/036_collisionf/SearchLine.unit.json
 0x2b8c80	get_replaydata	2020	068_stgclear.c	522	deep	1	get_replaydata	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/068_stgclear/get_replaydata.unit.json
-0x233090	check_near_unit	1388	026_unitalgo.c	377	deep	1	check_near	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/026_unitalgo/check_near_unit.unit.json
 0x2218b8	init_minimap	3748	017_minimap.c	1045	deep	1	init_minimap	0	2.9-ee-990721-shortloop/2.9-ee-991111a/G8	src/game_c/017_minimap/init_minimap.unit.json
 0x295980	set_pc_pos	1352	054_charsel.c	412	deep	1	set_pc	0	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/054_charsel/set_pc_pos.unit.json
 0x20b2b0	LoadClut0ToAdr	868	005_texture.c	274	deep	1	LoadClut0	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/005_texture/LoadClut0ToAdr.unit.json
@@ -213,7 +213,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x276560	OMakeMsgVifgt	576	047_option.c	228	deep	1	OMakeMsg	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OMakeMsgVifgt.unit.json
 0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	2124	135_OpeningManager.cpp	945	deep	1	SetAutomatic	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.unit.json
 0x24c280	set_vu1_part_obj	604	035_particle.c	266	deep	1	set_vu1	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-strict-aliasing	src/game_c/035_particle/set_vu1_part_obj.unit.json
-0x2cb758	_SetDazzleSprPacket__FPUii	460	095_plane.cpp	212	deep	1	SetDazzle	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/095_plane/_SetDazzleSprPacket.unit.json
 0x2e4a50	CreateFlagData__10CClothDataiiffib	1420	141_ClothObj.cpp	703	deep	1	CreateFlag	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.unit.json
 0x3112f0	_getRef0	1072	291_mpc.c	842	deep	1	getRef0	0	2.9-ee-990721/2.10-ee-001003-1/G8	src/library/291_mpc/_getRef0.unit.json
 0x23c550	chk_column_plane	3648	028_attack.c	222	deep	0	chk_column	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/028_attack/chk_column_plane.unit.json
@@ -226,7 +225,7 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x28f9a8	draw_farscene	2268	052_farscene.c	1040	deep	0	draw_farscene	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/052_farscene/draw_farscene.unit.json
 0x276f60	OBackMake	2216	047_option.c	1109	deep	0	OBackMake	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OBackMake.unit.json
 0x25b448	KMakeSp	840	044_kanji.c	467	deep	0	KMakeSp	0	2.9-ee-991111-01/2.9-ee-991111a/G8	src/game_c/044_kanji/KMakeSp.unit.json
-0x204c40	ChaseOfView	7980	004_view.c	283	giant	1	ChaseOf	0	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/004_view/ChaseOfView.unit.json
+0x204c40	ChaseOfView	7980	004_view.c	254	giant	1	ChaseOf	0	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/004_view/ChaseOfView.unit.json
 0x2d10f8	SetupObjects__8CScene00	6828	101_Scene00.cpp	929	giant	1	SetupObjects	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/101_Scene00/SetupObjects__8CScene00.unit.json
 0x2a8070	Bri_main	6324	060_briefing.c	1695	giant	1	Bri	2	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-gcse	src/game_c/060_briefing/Bri_main.unit.json
 0x2a1578	Bri_init	7480	060_briefing.c	3470	giant	1	Bri	2	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/060_briefing/Bri_init.unit.json
