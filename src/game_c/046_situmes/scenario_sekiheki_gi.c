@@ -64,6 +64,9 @@ void scenario_sekiheki_gi(void)
         switch (maindata.map) {
         case 11:
             group = &group_info[0][0];
+            /* FAKEMATCH: the original leaves loop notes here (a compiled-out macro): the next label gets the
+               8-byte loop alignment (+0x8bc nop) and the flag[3] branch fills its slot from that target (beql). */
+            do {} while (0);
             break;
         }
     }
