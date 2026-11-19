@@ -122,9 +122,10 @@ static __inline__ void ImagePos(int frame,int id,int x,int y,int w,int h){
 static __inline__ u64 Prim(int primitive,int shading,int texture,int fog,unsigned blend,int antialias,int fixedUV,int context,int fixed){
  return (u64)primitive|((u64)shading<<3)|((u64)texture<<4)|((u64)fog<<5)|((u64)blend<<6)|((u64)antialias<<7)|((u64)fixedUV<<8)|((u64)context<<9)|((u64)fixed<<10);
 }
+#define SCE_GS_SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix)     ((u64)(prim) | ((u64)(iip) << 3) | ((u64)(tme) << 4) |      ((u64)(fge) << 5) | ((u64)(abe) << 6) | ((u64)(aa1) << 7) |      ((u64)(fst) << 8) | ((u64)(ctxt) << 9) | ((u64)(fix) << 10))
 static __inline__ void ImageMode(int frame,int id,unsigned int blend){
  int index;if(id>=96)return;index=ocp->list[id].head->packet;
- GetPacket(frame,index)->graphic.primitive=Prim(4,1,oid[index].type,0,blend,0,1,1,0);
+ GetPacket(frame,index)->graphic.primitive=SCE_GS_SET_PRIM(4,1,oid[index].type,0,blend,0,1,1,0);
 }
 static __inline__ void ImageAlpha(int frame,int id,u64 alpha){if(id<96)Color(&GetPacket(frame,ocp->list[id].head->packet)->graphic,alpha);}
 static __inline__ void ClearShadow(void)
@@ -160,18 +161,18 @@ void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
   Mode(frame,command->id+97,on);Alpha(frame,command->id+97,on?128:0);
   value=Value(menu,row,command);
   for(sub=0;sub<7;sub++){
-   Command*c=&table->row[row][sub+1];unsigned commandType;x=c->xpos;y=c->ypos;
+   unsigned commandType;command=&table->row[row][sub+1];x=command->xpos;y=command->ypos;
    if(!gstatus.opening&&menu==0&&row>=6)y-=28;
    if (!gstatus.unlocked && menu==3 && row>=3) {
     y-=28;
-    commandType=c->code.flags;
+    commandType=command->code.flags;
    } else {
-    commandType=c->code.flags;
+    commandType=command->code.flags;
    }
    switch((unsigned short)commandType){
    case 1:
-    Enable(c->id+97,on?(value==sub):0);OCommandMsgSetPos(frame,c->id+97,x,y,c->arg);
-    Mode(frame,c->id+97,on);Alpha(frame,c->id+97,on?128:0);break;
+    Enable(command->id+97,on?(value==sub):0);OCommandMsgSetPos(frame,command->id+97,x,y,command->arg);
+    Mode(frame,command->id+97,on);Alpha(frame,command->id+97,on?128:0);break;
    case 2:case 3:case 4:case 6:case 7:case 8:
     id=(unsigned short)commandType;
     goto image_common;
@@ -181,7 +182,7 @@ void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
     if(on){if(ocp->bgm!=gstatus.value[3][3]&&(unsigned int)gstatus.value[3][3]<19){
      OBGMTestKPutsEria(2);OBGMTestKPutsEria(0);ocp->text=KPuts(bgmtest_title[gstatus.value[3][3]]);ocp->bgm=gstatus.value[3][3];OBGMTestKPutsEria(1);
     }}else OBGMTestKPutsEria(2);
-    id=c->code.part.type;
+    id=command->code.part.type;
 image_common:
     id+=4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,oid[id].w,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
    }
