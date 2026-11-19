@@ -37,7 +37,7 @@ void g_InitStageEffectWeather(void){
   sheet->draw=DrawAllStgEfctObj;
  }
  common:
- for(i=63;i>=0;i--)_unDispFlag[i]=0;
+ for(i=0;i<64;i++)_unDispFlag[i]=0;
  reg43=0x43;
  _sThunderAlpha.ad[0].data=0x8000000026ULL;
  _byStgEfctSEID=255;
