@@ -15,10 +15,11 @@
   "0x28c100"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 18,
+ "state": "exact",
+ "score": 0,
  "note": "wave5/g7b: mfhi in the Mc2GetInfo jal delay slot needs as 2.10-ee-001003-1 (fills from asm, like KPutsSeat), which rejects the ResetProcess short loop (original has the 991111a-style nop): toolchain-B short-loop class; plus s4-s7 register rotation wave6/big7b: profile swap (--compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap). | wave6/big7c: register-only (s4..s7 rotation: original &Mc2Data+4904 ptr > hi copy > text > const 1; ours hi > text > 1 > ptr); all 120 declaration orders of text/result/active/frame/status score 18. | wave6/big7d: 10-min permuter on the preprocessed source: best 9 (s4/s5/s7 rotation left) needs a dedicated local holding 1 (result = one; KPutsFade(text, one, 16)): rejected as unnatural; the constant 1 in s7 (shared by both `== 1` switch tests) is what decides the rotation.",
  "card_prompt": "Exact Mc2GetInfo completes at step 2 of 3. Exact InpYN2Wait uses the last argument for initial selection, and the original prompt starts with No (2). The original reads coordinates at Mc2Data+0x90/+0x94, clears five file-cache pairs, and runs 18 draw frames for each 16-frame fade. Direct check: unchanged comparison rows, score 18, 696/696 code bytes, 44 relocations, and 137 owned read-only bytes MATCH.",
  "r5_s5_result_helpers": "s5: GetMemoryCardResult/CardResult with &Mc2Data or a card local (133-141), PlainResult (18), FAKEMATCH one-local for result/KPutsFade (18): s4-s7 rotation unchanged.",
- "r5_s5_dowhile": "s5: do { } while (0) around the McResult, state reset or Mc2GetInfo statements (to reweight refs) 26-42."
+ "r5_s5_dowhile": "s5: do { } while (0) around the McResult, state reset or Mc2GetInfo statements (to reweight refs) 26-42.",
+ "s2_r25_agent": "s2 r25 (subagent A): 18 -> MATCH, plain C. A file-local GameStartResult inline (Mc2GetMcResult's body) with case 0 and case 2 each returning Mc2Data.result: the hoisted &Mc2Data pointer goes from 5 refs (live 104, below the %hi copy's 7/106) to 7 before flow (jump2 cross-jumps the arms back), so it is allocated first and takes s4; s5-s7 follow as in the original. Shared McResult in 050_memcard.h untouched."
 }
