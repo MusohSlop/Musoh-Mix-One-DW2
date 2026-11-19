@@ -40,7 +40,7 @@ void set_complement_rot(int time)
             int start_offset = (group + 2) * (int)sizeof(view->direction.current[0]);
 
             do {
-                const unsigned char *directions = (const unsigned char *)&view->direction;
+                const unsigned char *directions = (const unsigned char *)&cl0buf->direction;
                 int target_facing = *(const int *)(directions + target_offset);
                 int start_facing = *(const int *)(directions + start_offset);
                 float target = bf_obj_dir[target_facing];
