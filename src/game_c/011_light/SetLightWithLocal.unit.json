@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x213588"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 14,
- "light_snapshot": "Group the three local direction vectors and three local color vectors in the original 96-byte stack region. The snapshot produces identical code under the previous assembler. The assembler used by the exact mul_light_cof sibling emits 412 of the original 416 bytes, with ten resolved relocations and 27 of 104 words matching at their original offsets.",
- "blocker": "Inactive-light branch form and snapshot cursor scheduling.",
- "note": "Use aligned native light vectors and advance the 96-byte hardware snapshot by address across the observed adjacent BSS storage. Whole 404/416 B MISMATCH, ten grounded relocations, no owned data. The VU0 operations remain byte-identical."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x213588"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 14,
+  "light_snapshot": "Group the three local direction vectors and three local color vectors in the original 96-byte stack region. The snapshot produces identical code under the previous assembler. The assembler used by the exact mul_light_cof sibling emits 412 of the original 416 bytes, with ten resolved relocations and 27 of 104 words matching at their original offsets.",
+  "blocker": "Inactive-light branch form and snapshot cursor scheduling.",
+  "note": "Use aligned native light vectors and advance the 96-byte hardware snapshot by address across the observed adjacent BSS storage. Whole 404/416 B MISMATCH, ten grounded relocations, no owned data. The VU0 operations remain byte-identical.",
+  "profile_note": "s3 r5: asm 991111 is used by no exact 011_light unit; under allowed 991111a it scores 18 (size -12)."
 }
