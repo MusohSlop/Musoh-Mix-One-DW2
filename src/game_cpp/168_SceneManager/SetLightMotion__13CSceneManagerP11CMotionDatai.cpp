@@ -1,5 +1,22 @@
 #include "168_SceneManager.h"
 
+/* FAKEMATCH: point-light row stores as int byte offsets plus the manager (instead of the header's
+   SetPoint).  Each offset is its own statement so fold cannot move the constant onto the manager;
+   combine then reassociates (index*16 + k) + lm into (index*16 + lm) + k, which gives the original
+   index-first addu and keeps three adds for reload_cse to turn into the original copies. */
+static inline void SetPointRow(CLightManager *lm, int index, float x, float y, float z)
+{
+    int ox = index * 16 + 48;
+    int oy = index * 16 + 52;
+    int oz = index * 16 + 56;
+    float *px = (float *)(ox + (int)lm);
+    float *py = (float *)(oy + (int)lm);
+    float *pz = (float *)(oz + (int)lm);
+    *px = x;
+    *py = y;
+    *pz = z;
+}
+
 void CSceneManager::SetLightMotion(CMotionData *motion, int index)
 {
     SLightFrame *frame = (SLightFrame *)motion->m_pHeader->frames[index];
@@ -22,7 +39,7 @@ void CSceneManager::SetLightMotion(CMotionData *motion, int index)
         for (i = 0; i < frame->count; i++, point++) {
             CVector position(point->key.vector[0], point->key.vector[1], point->key.vector[2]);
             position *= matrix;
-            m_pLightManager->SetPoint(point->key.light, position.x, position.y, position.z);
+            SetPointRow(m_pLightManager, point->key.light, position.x, position.y, position.z);
             m_pLightManager->SetColor(point->key.light, point->key.color[0], point->key.color[1], point->key.color[2]);
         }
     }
