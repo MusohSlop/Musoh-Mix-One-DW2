@@ -18,8 +18,9 @@
     "0x2cb928"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 13,
+  "state": "exact",
+  "score": 0,
   "blocker": "loop.c find_and_verify_loops moves the in-loop return(dy-20) block to the last depth-0 barrier (after return 32). Removing every depth-0 barrier (single result variable, no early returns) keeps it inline but puts result in s2 (43). -G 0 is not an option: the original loads m_pCamera gp-relative.",
-  "note": "Nov17 B: eight bounded trials. Baseline13; no-rerun13; explicit goto loop with actor/type cursors85; native CEffect3D method13; native CMatrix/CCamera methods13; native float-to-integer casts13 retained; positive nested distance tests32; internal increment label13. Reused the private CEffect3D header and verified all six preexisting exact header users MATCH. Source is now native C++ without assembler-named wrappers; loop-return block placement remains13. | s3 r3 (13 kept): loop.c searches backward from the return label for a depth-0 barrier. return 0 first / return 32 last moves the block before the loop instead (24); do{}while(0)/for(;;) wrappers 124-130, do-while around the for 41, goto/while loops 83-182 (lose loop opts). Original must leave no depth-0 barrier before its return label."
+  "note": "Nov17 B: eight bounded trials. Baseline13; no-rerun13; explicit goto loop with actor/type cursors85; native CEffect3D method13; native CMatrix/CCamera methods13; native float-to-integer casts13 retained; positive nested distance tests32; internal increment label13. Reused the private CEffect3D header and verified all six preexisting exact header users MATCH. Source is now native C++ without assembler-named wrappers; loop-return block placement remains13. | s3 r3 (13 kept): loop.c searches backward from the return label for a depth-0 barrier. return 0 first / return 32 last moves the block before the loop instead (24); do{}while(0)/for(;;) wrappers 124-130, do-while around the for 41, goto/while loops 83-182 (lose loop opts). Original must leave no depth-0 barrier before its return label.",
+  "s2_r33_agent": "s2 r33 (subagent B): 13 -> MATCH. FAKEMATCH empty do {} while (0); between if (dy >= 50) continue; and the return: find_and_verify_loops only moves an exit block when the backward scan from the goto-return reaches a conditional jump first, and it stops at the first label, LOOP_BEG note or jump, so the note keeps the return block in place; no label follows before its LOOP_END, so no alignment nop."
 }
