@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 2,
  "blocker": "short-loop NOP interleave only: original nop/addiu/nop, current nop/nop/addiu",
- "note": "wave091/D: corrected init_stage_model declaration/call to two arguments, consistent with exact legacy slot_A173 and caller instructions;26\u21922, all clamp/prologue/call instructions now match. Postincrement/countdown/inline-list variants leave same padding issue or regress. Seven iterations."
+ "note": "wave091/D: corrected init_stage_model declaration/call to two arguments, consistent with exact legacy slot_A173 and caller instructions;26\u21922, all clamp/prologue/call instructions now match. Postincrement/countdown/inline-list variants leave same padding issue or regress. Seven iterations.",
+ "s2_r1_patch06": "s2 r1 patch06: a diagnostic cc1 printing loop counts after every pass (jump1..reload) shows this loop counts 4 at every point. init_event_motion's and init_motion_data2's inner loops have identical RTL and counts at every pass, yet the original pads one (2 NOPs) and not the other; InitDispList counts 4 at every pass while its original needs a 5-count. No pass position, threshold or placement rule separates them, so no principled patch 06; a fix needs a source with a transient insn, not found."
 }

@@ -19,5 +19,6 @@
  "score": 12,
  "note": "wave3/c1: base[i].f -> (base + i)->f form lowers score",
  "blocker": "empty switch(maindata.map) case 11 leftover: original keeps beql + nop after dead compare setup; one regalloc swap at check_dead_for_leader message",
- "r1_l6_shared_name": "Hold the leader names for messages 139 and 159 in one function-scope name variable (a global pseudo, as in sekiheki_go): fixes the 139 argument registers, 17 -> 12. Only the empty case-11 switch leftover remains (beql from target and the nop before +0x8c0)."
+ "r1_l6_shared_name": "Hold the leader names for messages 139 and 159 in one function-scope name variable (a global pseudo, as in sekiheki_go): fixes the 139 argument registers, 17 -> 12. Only the empty case-11 switch leftover remains (beql from target and the nop before +0x8c0).",
+ "r5_s5_case11": "s5: 22 switch/case-11 rewrites (empty case 52, if/goto 12-52, other dead targets/values 12-34, default/extra cases 12, return after 20) and the TU's 991111 assembler (12): the beql+nop leftover of the dead compare never appears."
 }

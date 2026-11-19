@@ -42,6 +42,10 @@ static __inline__ void Dual(Human01*a,ModelData01*mr,ModelData01*ml,MotionData01
  bool small=IsSmall(a);int br=small?18:25,bl=!small?23:16;
  AttachR(a,mr,wr,br);AttachL(a,ml,wl,bl);
 }
+static __inline__ void Dual2(Human01*a,ModelData01*mr,ModelData01*ml,MotionData01*wr,MotionData01*wl){
+ int bl=16,br=25;bool small=IsSmall(a);if(small)br=18;if(!small)bl=23;
+ AttachR(a,mr,wr,br);AttachL(a,ml,wl,bl);
+}
 struct CMatrix{float m[4][4];};
 struct PotPosition { float x,y,z; };
 struct Pot {
@@ -106,7 +110,7 @@ extern "C" void Init__8CScene01RC13_SOpeningInfo(Scene01*s,const Info01&opening)
   case 3:
    if(info.leader==4||info.leader==20){
     SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(3));
-    Dual(s->actors[0],MDL(w),MDL(opp),MOT(5),MOT(4));
+    Dual2(s->actors[0],MDL(w),MDL(opp),MOT(5),MOT(4));
     _10CBaseScene$m_pCameraMotion=MOT(6);
    }else{
     SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(7));

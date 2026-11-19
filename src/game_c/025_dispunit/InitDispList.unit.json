@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 2,
- "blocker": "under 990721-shortloop the delay slot matches; remaining: short-loop NOP interleave (nop; addiu; nop vs nop; nop; addiu)"
+ "blocker": "under 990721-shortloop the delay slot matches; remaining: short-loop NOP interleave (nop; addiu; nop vs nop; nop; addiu)",
+ "s2_r1_patch06": "s2 r1 patch06: a diagnostic cc1 printing loop counts after every pass (jump1..reload) shows this loop counts 4 at every point. init_event_motion's and init_motion_data2's inner loops have identical RTL and counts at every pass, yet the original pads one (2 NOPs) and not the other; InitDispList counts 4 at every pass while its original needs a 5-count. No pass position, threshold or placement rule separates them, so no principled patch 06; a fix needs a source with a transient insn, not found."
 }

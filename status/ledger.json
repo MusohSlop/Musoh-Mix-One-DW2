@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-19T09:40:32+00:00",
+ "generated_utc": "2026-11-19T10:44:40+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1722,7 +1722,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/010_motion/set_interpolate_motion.c",
-   "score": 80
+   "score": 23
   },
   {
    "address": "0x212838",
@@ -8138,7 +8138,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/042_maindata/army_data_calc.c",
-   "score": 64
+   "score": 1
   },
   {
    "address": "0x2569a8",
@@ -10484,7 +10484,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OCommandMsgOnOff.c",
-   "score": 188
+   "score": 150
   },
   {
    "address": "0x27a440",
@@ -16361,7 +16361,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/071_gagedisp/GDISP_MoveEnemy.c",
-   "score": 17
+   "score": 15
   },
   {
    "address": "0x2c0118",
@@ -16480,9 +16480,8 @@
    "size": 1816,
    "tu": "073_itemmess.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/073_itemmess/IMES_DrawInfo.c",
-   "score": 12
+   "state": "exact-macro",
+   "unit": "main:src/game_c/073_itemmess/IMES_DrawInfo.c"
   },
   {
    "address": "0x2c1d20",
@@ -17943,7 +17942,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp",
-   "score": 125
+   "score": 50
   },
   {
    "address": "0x2ce928",
@@ -22728,7 +22727,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/Create.cpp",
-   "score": 67
+   "score": 22
   },
   {
    "address": "0x2f8b78",
@@ -26066,7 +26065,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/256_disp/kpmDispSetTags.c",
-   "score": 218
+   "score": 104
   },
   {
    "address": "0x306fe8",

@@ -41,17 +41,20 @@ extern struct Gobject *pGobjHead;
 extern struct Gobject *pGob_tr;
 extern struct Gobject *pGob_tr_tmp;
 
-static __inline__ int classify_bounds(struct Gobject *object)
+static __inline__ int classify_bounds(struct Gobject *object, unsigned int attr)
 {
     long clip1, clip2;
     stage_bbox_vec(object->box.minimum, object->box.maximum);
     clip1 = stage_bbox_clip1();
     clip2 = stage_bbox_clip2();
-    return stage_bbox_type(clip1, clip2, object->attr);
+    return stage_bbox_type(clip1, clip2, attr);
 }
 
 void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
 {
+    /* Register-order device (not original intent): the parameter copies give x1/z1/z0 the
+       original callee-saved registers. */
+    int xb = x1, xa = x0, zb = z1, za = z0;
     struct Gobject *object;
     unsigned int attr, clear_mask;
     int type, i;
@@ -98,13 +101,13 @@ void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
             continue;
         }
         cell_x = object->coarse_cell.x;
-        if (cell_x < x0 - GOBJECT_CLIP_CELL_MARGIN || x1 + GOBJECT_CLIP_CELL_MARGIN < cell_x
-            || (cell_z = object->coarse_cell.z) < z0 - GOBJECT_CLIP_CELL_MARGIN
-            || z1 + GOBJECT_CLIP_CELL_MARGIN < cell_z) {
+        if (cell_x < xa - GOBJECT_CLIP_CELL_MARGIN || xb + GOBJECT_CLIP_CELL_MARGIN < cell_x
+            || (cell_z = object->coarse_cell.z) < za - GOBJECT_CLIP_CELL_MARGIN
+            || zb + GOBJECT_CLIP_CELL_MARGIN < cell_z) {
             clear_mask = ~0xfU;
             goto clear_flags;
         }
-        type = classify_bounds(object);
+        type = classify_bounds(object, attr);
         if (type) {
             object->attr = attr | type;
             STAGE_PUSH_LINK(object, mode + GOBJECT_LINK_BASE)

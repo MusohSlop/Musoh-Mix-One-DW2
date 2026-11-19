@@ -19,8 +19,8 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
- "score": 14,
- "display_list_cleanup": "Capture the display list before the abort test and refresh it after abort cleanup. The pinned compare restores the 1320-byte extent and 21 original-offset words without losses. MISMATCH at 325 of 330 words, with all 98 relocations resolving and no owned data.",
- "blocker": "Five words remain. The GS CSR mask order differs at +0x2c8 and +0x2d0. Cleanup uses an ordinary branch at +0x468 and reads the abort result after the CGrayOut destructor.",
-  "note": " Resumed ABI audit: corrected local sceGsSyncV to verified int return and sceGsSyncPath timeout to unsigned short. Whole valid MISMATCH1316/1320B stays20; removing the pre-mask u32 CSR cast worsens28 and was rejected. No shared header changes."
+  "score": 14,
+  "display_list_cleanup": "Capture the display list before the abort test and refresh it after abort cleanup. The pinned compare restores the 1320-byte extent and 21 original-offset words without losses. MISMATCH at 325 of 330 words, with all 98 relocations resolving and no owned data.",
+  "blocker": "Five words remain. The GS CSR mask order differs at +0x2c8 and +0x2d0. Cleanup uses an ordinary branch at +0x468 and reads the abort result after the CGrayOut destructor.",
+  "note": " Resumed ABI audit: corrected local sceGsSyncV to verified int return and sceGsSyncPath timeout to unsigned short. Whole valid MISMATCH1316/1320B stays20; removing the pre-mask u32 CSR cast worsens28 and was rejected. No shared header changes. | s3 r1 (14 kept): field = 64-bit &1 then ushort folds the 0xffff mask away in every form tried (U64/int/short temps, Field349, casts, ?:, bool; 21-28); splitting the ushort assignment after the ?: keeps andi 1 but drops the mask (22). Return-value temp before/after MEMFREE, bool aborted neutral. Original copies the spilled abort flag into s0 before the destructor."
 }

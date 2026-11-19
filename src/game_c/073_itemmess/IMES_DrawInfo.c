@@ -127,13 +127,13 @@ void IMES_DrawInfo(void)
   IMES_InfoVert[2][0]=x1;
   IMES_InfoVert[7][0]=hw;
   x2=hw-w[1];
+  IMES_InfoVert[6][0]=x2;
+  IMES_InfoVert[5][0]=x2;
   IMES_InfoVert[4][1]=16.0f-ofs[1];
   IMES_InfoVert[5][1]=32.0f-ofs[1];
   IMES_InfoVert[3][1]=16.0f-ofs[0];
   IMES_InfoVert[3][0]=hw;
-  IMES_InfoVert[6][0]=x2;
   IMES_InfoVert[6][1]=16.0f-ofs[1];
-  IMES_InfoVert[5][0]=x2;
   IMES_InfoVert[7][1]=32.0f-ofs[1];
   IMES_InfoVert[4][0]=x2-w[0];
   if(sceVu0ClipAll(GSPRM_ClipMinv,GSPRM_ClipMaxv,world,IMES_InfoVert[0],2))continue;
