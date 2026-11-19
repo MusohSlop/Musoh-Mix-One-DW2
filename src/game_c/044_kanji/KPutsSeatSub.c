@@ -33,28 +33,28 @@ extern void KPutsSeatColor(unsigned int, int);
 static inline void SetSeatRectangle(SeatPacket *packet,int left,int top,int right,int bottom)
 {
     unsigned int right_gs = (unsigned int)right << 4;
-    unsigned int bottom_gs = (unsigned int)bottom << 4;
     unsigned int left_gs = (unsigned int)left << 4;
+    unsigned int bottom_gs = (unsigned int)bottom << 4;
     unsigned int top_gs = (unsigned int)top << 4;
-    packet->vertex[1].y=top_gs;
+    packet->vertex[0].y=top_gs;
     packet->vertex[1].x=right_gs;
     packet->vertex[0].z=0xffff;
     packet->vertex[2].x=left_gs;
     packet->vertex[1].z=0xffff;
-    packet->vertex[0].y=top_gs;
-    packet->vertex[0].x=left_gs;
     packet->vertex[2].y=bottom_gs;
-    packet->vertex[3].y=bottom_gs;
     packet->vertex[2].z=0xffff;
-    packet->vertex[3].x=right_gs;
+    packet->vertex[1].y=top_gs;
+    packet->vertex[0].x=left_gs;
+    packet->vertex[3].y=bottom_gs;
     packet->vertex[3].z=0xffff;
+    packet->vertex[3].x=right_gs;
 }
 static inline void SetSeatFadeIn(SeatFade *p, int time, int active)
 {
     p->active = active;
-    p->mode = 0;
     p->to_alpha = 48;
     p->time = time;
+    p->mode = 0;
     p->from_alpha = 0;
     p->clear_on_finish = 0;
     p->counter = 0;
@@ -76,17 +76,17 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
     upper_width = width;
     lower_start = inner_height;
     for (i = 0; i < 3; i++, band++) {
-        SeatPacket *packet = &band->body;
         SeatHeader *header = &band->header;
+        SeatPacket *packet = &band->body;
         int left,top,upper,lower,right;
-        left=gScreenX+x;
-        header->dma[0]=0x11000000;
         header->tag[0]=KGR_TAG[0];
+        header->dma[0]=0x11000000;
         header->tag[1]=KGR_TAG[1];
-        top=gScreenY+y;
+        left=gScreenX+x;
         header->dma[1]=0;
         header->dma[2]=0;
         header->dma[3]=0x50000006;
+        top=gScreenY+y;
         packet->prim=0x34c;
         switch (i) {
         case 0:
