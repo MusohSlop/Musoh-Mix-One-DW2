@@ -98,20 +98,12 @@ if [[ ! -f $recount ]]; then
 fi
 verify_file 5232ae189e1c831679410d76248f73adbda9d299896bd50ea872c9e8815326a9 "$recount"
 
-olddor_name=dw2-rebuilt-toolchain-olddor.tar.gz
-olddor=$bundled/$olddor_name
-if [[ ! -f $olddor ]]; then
-    olddor=$(archive_path "$olddor_name")
-fi
-verify_file a7f783026a63c78398c52f67d6cb3af0df87f8faf5e9cb8cd50862a83fd7b8b0 "$olddor"
-
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
 done
 runtime=$stage/tools
 tar -xf "$rebuilt" -C "$runtime/ee-gcc-variants"
 tar -xf "$recount" -C "$runtime/ee-gcc-variants"
-tar -xf "$olddor" -C "$runtime/ee-gcc-variants"
 cp -an "$runtime/ee-gcc/"{ee,lib,runtime,qemu-i386} "$repo/tools/ee-gcc/"
 cp -an "$runtime/ee-gcc-variants/"ee-gcc2.* "$repo/tools/ee-gcc-variants/"
 cp -an "$runtime/mips-binutils/runtime" "$repo/tools/mips-binutils/"
