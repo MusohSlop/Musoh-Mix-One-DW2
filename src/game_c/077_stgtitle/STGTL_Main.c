@@ -53,23 +53,28 @@ int STGTL_Main(int stage)
 {
     int i, j, frame;
     int result;
+    u64 *tex0;
+    GsprmTexInfo *info0;
 
+    i = 0;
     change_gulbufdata(1);
     STGTL_ReadData(stage);
-    i = 0;
+    tex0 = STGTL_FontTex0;
+    info0 = StgTLFontTexInfo;
     do {
         StgTitlePacket *packet = &StgTL_Pkt[i];
         StgTitleSprite *background, *sprite;
         int next = i + 1;
-        u64 *tex = STGTL_FontTex0;
+        u64 *tex = tex0;
+        GsprmTexInfo *info = info0;
 
         GSPRM_InitVif1Code(packet->vif, sizeof(*packet) / sizeof(packet->vif) - 1);
         background = &packet->background;
         sprite = packet->font;
         GSPRM_InitSprtPacket(&background->gs, STGTL_BgTex0, &StgTLBgTexInfo, 1);
         background->gs.env.alpha.data = 0x8000000048ULL;
-        for (j = 0; j < 2; tex++, j++, sprite++) {
-            GSPRM_InitSprtPacket(&sprite->gs, *tex, &StgTLFontTexInfo[j], 65535);
+        for (j = 0; j < 2; tex++, info++, j++, sprite++) {
+            GSPRM_InitSprtPacket(&sprite->gs, *tex, info, 65535);
             sprite->gs.env.alpha.data = 0x8000000048ULL;
         }
         i = next;
@@ -77,7 +82,7 @@ int STGTL_Main(int stage)
     InitFeedBack(game_gulTexData[3].address >> 11);
     wait_vsync();
     SetClearColor(0, 0, 0);
-    for (i = 0; i < TITLE_FEEDBACK_WARMUP; i++) {
+    for (frame = 0; frame < TITLE_FEEDBACK_WARMUP; frame++) {
         SetFeedBack(0, 0);
         wait_vsync();
     }

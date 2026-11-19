@@ -15,12 +15,13 @@
   "0x213728"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 17,
+ "state": "exact",
+ "score": 0,
  "direction_and_fallback_order": "Read the active XYZ direction in order and initialize the full fallback direction before its color. The checker compares 564 code bytes, resolves 16 relocations, and matches all 12 owned literal bytes.",
  "clamped_color_order": "Write the clamped XYZ components before clearing W. The eight original instructions in the color update now align. The checker compares 564 code bytes, resolves 16 relocations, and matches all 12 owned literal bytes.",
  "blocker": "remaining component load/store order and fallback gLightInfo base rematerialization",
  "note": "Nov17 B:184 ->79 with next-entry/selected-light pointers, block-local output-pair pointers and explicit component snapshots. Eight builds: previous-pointer144, shared pair164, native divnop neutral144, snapshots102, scoped pairs79, early base134, late base83. Retained original profile and shared headers.",
  "wave118": "The exact stage-effect light helper establishes the native table header and vector entries. Retain one output owner through both arms for the original fallback base. Restores original 564-byte body. Eight checks including final build. Remaining FP component order, zero-vector addressing and FP branch form.",
- "stage_light_bank_extent": "Exact load_stage_light and sec_read establish one 2048-byte sector, containing a 64-byte header and 31 64-byte records. The 5-bit selector may form the one-past pointer before selecting the preceding record. Pinned MISMATCH remains 564/564 bytes, score 17, 134/141 same-offset words, 16 resolved relocations, and 12 owned literal bytes MATCH."
+ "stage_light_bank_extent": "Exact load_stage_light and sec_read establish one 2048-byte sector, containing a 64-byte header and 31 64-byte records. The 5-bit selector may form the one-past pointer before selecting the preceding record. Pinned MISMATCH remains 564/564 bytes, score 17, 134/141 same-offset words, 16 resolved relocations, and 12 owned literal bytes MATCH.",
+ "s2_r29_agent": "s2 r29 (subagent A): 17 -> MATCH. FAKEMATCH: the fallback reads gZeroVector through the selector pointer next (next = (StageLight *)gZeroVector; x = next->position[0] ...). local-alloc's combine_regs ties the hi pseudo 159 to the lo_sum base 158 only when 158 is block-local with no quantity; next is a global pseudo in v1, so the tie is refused, 159 takes v0 (the pair pointer reuses it), and v0 is dead on the fall-through so reorg uses bc1t with the lui in the slot. A new function-scope float *v also used in the near-light block fails (combine folds its use, sched1 makes it local again)."
 }

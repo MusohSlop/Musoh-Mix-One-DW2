@@ -60,7 +60,12 @@ void set_stage_light(unsigned flags,float *pos,float *scale)
    return;
   }
  }
- {LightPair *pair;float x=gZeroVector[0],y=gZeroVector[1],z=gZeroVector[2];
+ {LightPair *pair;float x,y,z;
+ /* FAKEMATCH: the fallback reads gZeroVector through the selector pointer `next`. That pseudo already
+    spans blocks, so local-alloc cannot tie the %hi(gZeroVector) temp to the base (it stays in v0, the
+    base takes v1 like `next`, and bc1t keeps the lui in its delay slot). */
+ next=(StageLight *)gZeroVector;
+ x=next->position[0];y=next->position[1];z=next->position[2];
  pair=output+1;
  pair->dir[0]=x;pair->dir[1]=y;pair->dir[2]=z;pair->dir[3]=1.0f;
  pair->col[0]=x;pair->col[1]=y;pair->col[2]=z;pair->col[3]=0.0f;}
