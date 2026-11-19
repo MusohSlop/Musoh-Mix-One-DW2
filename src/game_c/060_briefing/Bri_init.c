@@ -271,9 +271,9 @@ void Bri_init(int mode)
     for(i=11;i>=0;i--)brbuf->general_name[i]=-1;
     for(i=7;i>=0;i--)brbuf->text_handle[i]=-1;
     for(i=1;i>=0;i--)(&brbuf->item_id)[i]=-1;
+    brbuf->text_id=-1;
     brbuf->scroll=brbuf->stage6628<<5;
     brbuf->menu_fade=0;
-    brbuf->text_id=-1;
     setup_View();SetView();make_stage_clip_matrix();init_fog_fab();
     init_stage(models()->stage,models()->stage_rot,models()->stage_pos,models()->stage_light,models()->stage_color);
     init_camera(brbuf->camera,brbuf->target);
@@ -336,8 +336,8 @@ void Bri_init(int mode)
                     models()->pos[n][0]=g->x/100.0f-400.0f;models()->pos[n][2]=g->z/100.0f-400.0f;
                 }
                 brbuf->object_scale[n]=1.0f;
-                brbuf->object_kind[n]=4;
                 models()->pos[n][1]=player_height;
+                brbuf->object_kind[n]=4;
                 set_object(models()->model[n],models()->rot[n],models()->pos[n],models()->light[n],brbuf->object_scale[n]);
                 break;
             }
@@ -396,10 +396,10 @@ void Bri_init(int mode)
         p=(BriPacket *)((char *)brbuf+0x21c0+frame*0xd10);
         FlushCache(0);
         p->vif[0]=0x11000000;
-        p->vif[2]=0;
         p->gif[0]=SPTEX_TAG[0]+14;
-        p->vif[3]=0x500000d0;
         p->gif[1]=(SPTEX_TAG[1]&~15ULL)|7;
+        p->vif[3]=0x500000d0;
+        p->vif[2]=0;
         p->vif[1]=0;
         for(i=0;i<14;i++){
             BriSprt *s=&p->spr[i];
@@ -444,16 +444,16 @@ void Bri_init(int mode)
             line=(BriLine *)((char *)brbuf+0x3cc0+frame*0x100+i*0x80);
             line->v[0].y=line->v[4].y=line->v[1].y=(gScreenY+xy[1]/gResV_div)<<4;
             line->vif[0]=0x11000000;
-            line->v[4].rgba=line->v[0].rgba=line->v[1].rgba=line->v[2].rgba=line->v[3].rgba=BLACK;
-            line->vif[3]=0x50000007;
             line->gif[0]=LS5_TAG[0];
-            line->gif[2]=0x30a;
-            line->v[1].x=line->v[2].x=(gScreenX+xy[2])<<4;
             line->v[0].x=line->v[4].x=(gScreenX+xy[0])<<4;
+            line->gif[2]=0x30a;
+            line->gif[1]=LS5_TAG[1];
+            line->vif[3]=0x50000007;
             line->vif[1]=0;
+            line->v[4].rgba=line->v[0].rgba=line->v[1].rgba=line->v[2].rgba=line->v[3].rgba=BLACK;
             line->v[0].z=line->v[1].z=line->v[2].z=line->v[3].z=line->v[4].z=0xfff8;
             line->vif[2]=0;
-            line->gif[1]=LS5_TAG[1];
+            line->v[1].x=line->v[2].x=(gScreenX+xy[2])<<4;
             line->v[2].y=line->v[3].y=(gScreenY+xy[3]/gResV_div)<<4;
             line->v[3].x=(gScreenX+xy[0])<<4;
         }
@@ -471,12 +471,12 @@ void Bri_init(int mode)
         for(i=0;i<4;i++){
             init_gour(&p->jr[i],1);rect[0]=rect[1]=rect[2]=rect[3]=0;set_gour_xyz(&p->jr[i],rect,0xfff8);set_gour_col(&p->jr[i],BLACK);
         }
+        selgifcnt=1;
         p->tagb10[0]=GR_TAG[0]+2;
         p->tagb10[1]=GR_TAG[1];
-        selgifcnt=1;
         {
-            BriGour *g = select_vertices;
             short (*style)[9] = bf_sp_data + 3;
+            BriGour *g = select_vertices;
 
             for (i = 0; i < 2; i++, g++, style++) {
                 int x, x0, x2, y0, y1, y3;

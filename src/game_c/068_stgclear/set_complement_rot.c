@@ -30,8 +30,8 @@ void set_complement_rot(int time)
 
     g_IntMinMaxClip(&time, 1, 29);
     for (group = 0; group < 2; group++) {
-        struct Replay *view = cl0buf;
         int index = group * 12;
+        struct Replay *view = cl0buf;
         float t = time;
 
         i = 0;
@@ -41,8 +41,8 @@ void set_complement_rot(int time)
 
             do {
                 const unsigned char *directions = (const unsigned char *)&cl0buf->direction;
-                int target_facing = *(const int *)(directions + target_offset);
                 int start_facing = *(const int *)(directions + start_offset);
+                int target_facing = *(const int *)(directions + target_offset);
                 float target = bf_obj_dir[target_facing];
                 float start = bf_obj_dir[start_facing];
                 float d = target - start;
@@ -57,10 +57,10 @@ void set_complement_rot(int time)
                 if (d > 3.1415927410125732f)
                     d -= 6.2831854820251465f;
 
+                view->rotation[index][1] = d;
                 view->rotation[index][0] = 0;
                 view->rotation[index][2] = 0;
                 view->rotation[index][3] = 1;
-                view->rotation[index][1] = d;
                 g_set_objMatrix(view->matrix[index], view->rotation[index],
                                 view->position[index], view->lightMatrix[index],
                                 view->scale[index]);

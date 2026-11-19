@@ -81,9 +81,9 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
     tim_mode = tim_flags & 7;
     tile_count = 0;
     block_size = palette_block->size;
-    palette_count = palette_block->height;
     layout.format = storage_mode;
     next_address = out_next_address;
+    palette_count = palette_block->height;
     switch (tim_mode) {
     case 0:
         layout.width = 8;
@@ -94,9 +94,9 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
         tile_count = 1;
         break;
     case 1:
+        signed_format = (s64)(s32)layout.format;
         tile_count = 16;
         layout.width = 16;
-        signed_format = (s64)(s32)layout.format;
         layout.height = 16;
         get_buff_w(signed_format, &layout.width, &layout.height);
         upload_format = signed_format;
@@ -133,13 +133,13 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
                 source_tile = (const ClutTile *)palette_data + (palette_index * tile_count);
                 do {
                     upload_tile->words[0] = source_tile->words[0];
-                    tile_row = (s32) (tile_index + (tile_index >> 0x1F)) >> 1;
                     upload_tile->words[1] = source_tile->words[1];
+                    upload_tile->words[2] = source_tile->words[2];
+                    tile_row = (s32) (tile_index + (tile_index >> 0x1F)) >> 1;
+                    last_word = source_tile->words[3];
                     tile_y = tile_row * 2;
                     tile_x = (tile_index - (tile_row * 2)) * 8;
-                    upload_tile->words[2] = source_tile->words[2];
                     tile_index += 1;
-                    last_word = source_tile->words[3];
                     source_tile++;
                     upload_tile->words[3] = last_word;
                     sceGsSetDefLoadImage(env, dest_base, dest_blocks, dest_format, tile_x, tile_y, 8, 2);
@@ -150,8 +150,8 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
                     SetDraw(1);
                 } while ((s32) tile_index < tile_count);
             }
-            palette_index += 1;
             address += palette_stride;
+            palette_index += 1;
         } while (palette_index < palette_count);
     }
     free(upload_tile);

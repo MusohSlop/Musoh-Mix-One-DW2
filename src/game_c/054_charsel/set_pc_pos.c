@@ -38,8 +38,9 @@ void set_pc_pos(void)
  maindata.swap=0;
  play_side_select=0;
  for(i=0;i<28;i++){if(maindata.stage==6)id=ssel_buff->current;else id=maindata.scenario;can_use_char[i]=check_can_use_charactor(i,id);}
+ id=28;
  csel_buff->count=0;
- id=28;sel=0;
+ sel=0;
  for(i=0;i<28;i++){
   if(can_use_char[g_csel_char_table[i][0]]){
    if(g_csel_char_table[i][0]<id){sel=csel_buff->count;id=g_csel_char_table[i][0];}
@@ -47,21 +48,21 @@ void set_pc_pos(void)
   }
  }
  setup_View();
- i=0;
- n=sel;
  r=((float)(csel_buff->count-9)*300.0f / 19.0f)+200.0f;
- csel_buff->pos[1]=-260.0f;
+ csel_buff->base[2]=-r;
+ i=0;
  csel_buff->base[0]=0;
- csel_buff->interest[0]=csel_buff->base[0];
- csel_buff->interest[1]=-100.0f;
  csel_buff->base[1]=0;
  csel_buff->base[3]=1.0f;
+ csel_buff->interest[1]=-100.0f;
  csel_buff->pos[0]=csel_buff->base[0];
- csel_buff->pos[3]=1.0f;
- csel_buff->interest[3]=1.0f;
- csel_buff->radius=r;
+ csel_buff->interest[0]=csel_buff->base[0];
  csel_buff->interest[2]=-r;
- csel_buff->base[2]=-r;
+ csel_buff->pos[3]=1.0f;
+ csel_buff->pos[1]=-260.0f;
+ csel_buff->radius=r;
+ n=sel;
+ csel_buff->interest[3]=1.0f;
  csel_buff->pos[2]=-r-710.0f;
  SetCameraPos(csel_buff->pos);
  SetCameraInt(csel_buff->interest);
@@ -82,22 +83,31 @@ void set_pc_pos(void)
  SetAmbient(ambient);
  SetLocalLight(lpos,lcolor,-1,320.0f);
  }
- gGameMode=4;
  obj=csel_buff->chars;
+ gGameMode=4;
  for(;i<28;i++,obj++){
   int w0,w1;
+  CselMotion *m=&obj->m;
   float t=(float)n*6.2831855f;
   CselPositionBuff *buffer=csel_buff;
-  CselMotion *m=&obj->m;
   float r;
   a=3.1415927f-t/(float)buffer->count;
   ee_vu0_sincos(a,&s,&c);
   r=buffer->radius;
   m->angle=a;
-  obj->b16=1;obj->b17=6;
-  m->w54=0;m->x=r*s;m->z=r*c;m->one5c=1.0f;
-  m->w40=0;m->w48=0;m->one4c=1.0f;
-  obj->b1c=0;obj->chara=g_csel_char_table[i][0];obj->b28=0;obj->b27=0;
+  obj->b16=1;
+  obj->b17=6;
+  m->w54=0;
+  m->x=r*s;
+  m->z=r*c;
+  m->one5c=1.0f;
+  m->w40=0;
+  m->w48=0;
+  m->one4c=1.0f;
+  obj->b1c=0;
+  obj->chara=g_csel_char_table[i][0];
+  obj->b28=0;
+  obj->b27=0;
   init_motion_table(m,0);
   set_motion(0.0f,obj->chara*3,m);
   GetOriginalWeaponID(obj->chara,&w0,&w1);
@@ -121,7 +131,10 @@ void set_pc_pos(void)
  setup_set_REG();
  {
  CVec poli;
- poli[0]=csel_buff->base[0];poli[1]=csel_buff->base[1];poli[2]=csel_buff->base[2]-10.0f;poli[3]=csel_buff->base[3];
+ poli[0]=csel_buff->base[0];
+ poli[1]=csel_buff->base[1];
+ poli[2]=csel_buff->base[2]-10.0f;
+ poli[3]=csel_buff->base[3];
  init_csel_poli(poli);
  }
 }
