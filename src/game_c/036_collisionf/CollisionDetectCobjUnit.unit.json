@@ -1,23 +1,24 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721-divnop",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/036_collisionf/CollisionDetectCobjUnit.bindings.json",
-  "functions": [
-    "0x2501c8"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 18,
-  "row_coordinate": "Capture X and then the row coordinate after copying the endpoint bounds. Use the row snapshot for the row and left quadrant. The checker resolves seven relocations and matches the owned four-byte constant.",
-  "note": "wave6/big2b: divnop profile with native / (was ee_div_s); wave6/big2e tried (no gain): cell/quarter/list lookup as an inline with by-value x,z (38), CellOf(float) inline for the divides (27), Quarter inline (27), 990721+ee_div_s (35). Original: z is the gcse reaching reg f21 itself (no copy at the top) and a second copy f22 is made just before the z divide; f22 feeds the divide and the then-arm compare, f21 the else-arm compare; wave6/big2f tried: z=start->v[2] moved after cellX (110) or after the copies (50) | wave091/E: no-strict-aliasing leaves score 27. Second pass: baseline27, scoped z copy before or after cellX conversion remains27; no source retained.",
-  "r5_s5_row_copy": "s5: row_z = z (after or before the copies, in the divide, before cell_x) and z/row_z load order swaps stay 18-27; z is never the gcse reaching register itself (ours copies f2->f23)."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/036_collisionf/CollisionDetectCobjUnit.bindings.json",
+ "functions": [
+  "0x2501c8"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 18,
+ "row_coordinate": "Capture X and then the row coordinate after copying the endpoint bounds. Use the row snapshot for the row and left quadrant. The checker resolves seven relocations and matches the owned four-byte constant.",
+ "note": "wave6/big2b: divnop profile with native / (was ee_div_s); wave6/big2e tried (no gain): cell/quarter/list lookup as an inline with by-value x,z (38), CellOf(float) inline for the divides (27), Quarter inline (27), 990721+ee_div_s (35). Original: z is the gcse reaching reg f21 itself (no copy at the top) and a second copy f22 is made just before the z divide; f22 feeds the divide and the then-arm compare, f21 the else-arm compare; wave6/big2f tried: z=start->v[2] moved after cellX (110) or after the copies (50) | wave091/E: no-strict-aliasing leaves score 27. Second pass: baseline27, scoped z copy before or after cellX conversion remains27; no source retained.",
+ "r5_s5_row_copy": "s5: row_z = z (after or before the copies, in the divide, before cell_x) and z/row_z load order swaps stay 18-27; z is never the gcse reaching register itself (ours copies f2->f23).",
+ "s2_r12_agent": "s2 r12 (subagent A): gcse PRE makes reaching reg 239 for start->v[2]; z = start->v[2] becomes the copy 87 = 239, listed in gcse's copy table but the final copy-prop pass reports 0 props. The original's z is the reaching register (f21, no copy), which needs global-alloc preference with z allocated first, but 239 is 3/5 = 0.6 vs z 2/52 = 0.038 and 239 can't be stretched past the ee_copy16 asm (memory clobber). z read before the divides 61, before the early-out 35-43, row_z = z between the conversions 27."
 }
