@@ -15,12 +15,14 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 
 ## State (update every round)
 
-- Round: 4 (latest recorded tip b54325ee after merging main/proof base 43d318d3). MATCH so far: army_data_calc.
+- Round: 4 (latest recorded tip b54325ee after merging main/proof base 43d318d3). MATCH so far: army_data_calc, calc_block_cnt (round 4, recorded c5b8201c).
 - Parked with s4_* sidecar keys: set_interpolate_motion 23 and AddStripSpr 50 (profiles no exact sibling
   uses, cannot gate as matches); OCommandMsgOnOff 150; Create 22 (C++, no permuter); Update__9CClothObj 199;
   set_motion_effect 109; OpenGobjectFile/CheckInvolve (disallowed -fno flags; allowed profile 153/172);
-  SetULine 60; KPutsLoop 66 (frame +16 B, cc1 nops); calc_block_cnt 18 (second *block reload left).
-- Permuters running in guest (perm-ddr0, perm-set_leader_name_0, perm-check_wall_and_breakable_0, perm-cbc).
+  SetULine 60; KPutsLoop 66 (frame +16 B, cc1 nops); - Permuters stopped (VM load); main asks for one compile stream and permuters at -j2 max; docs/wf/permq.py
+  queues unclaimed rows at score <=25. Still claimed: default_data_revision 64 (permuter reached 37 with junk
+  statements), player_isolation_check_and_mes 62, _SetDispPosAll 61 (permuter can't score vu0 code),
+  check_wall_and_breakable 77, set_leader_name 81. Round 5 onwards at xhigh effort (Daniel's test).
 - Before claiming: check the unit profile is used by an exact same-TU unit (queue rows are not filtered).
 - Levers that worked: function-scope shared float temp reused as a call argument elsewhere gets that
   arg register's preference (f12); SDK SCE_GS_SET_PRIM macro instead of a typed helper restores OR-constant
