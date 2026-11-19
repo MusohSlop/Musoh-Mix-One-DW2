@@ -78,13 +78,19 @@ void OptionGcXYGet(int frame, int index, int *outx, int *outy, int first)
             }
             if (index >= 6) {
                 if (index < 10) {
-                    message = list_at(base, 8)->head;
-                    sprite = sprite_at(base, frame, message->packet);
+                    OptionMessage *head;
+
+                    entry = list_at(base, 8);
+                    head = entry->head;
+                    sprite = sprite_at(base, frame, head->packet);
                     x = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.x >> 4;
                     y = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.y >> 4;
                 } else if (index < 14) {
-                    message = list_at(base, 12)->head;
-                    sprite = sprite_at(base, frame, message->packet);
+                    OptionMessage *head;
+
+                    entry = list_at(base, 12);
+                    head = entry->head;
+                    sprite = sprite_at(base, frame, head->packet);
                     x = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.x >> 4;
                     y = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.y >> 4;
                 }
