@@ -66,9 +66,9 @@ void set_motion_effect(FrameUnit *u)
     ground = (ride->flags & 0x60) >> 5;
     cur = f->current;
     if ((f->motion == 110 && cur == f->speed)
-        || (f->motion == 103 && cur == FRAMES(f) - f->speed)
-        || (f->motion == 105 && cur == FRAMES(f) - f->speed)
-        || (f->motion == 107 && u->frame.current == 27.0f)) {
+        || (f->motion == 103 && f->current == FRAMES(f) - f->speed)
+        || (f->motion == 105 && f->current == FRAMES(f) - f->speed)
+        || (f->motion == 107 && *(p = &f->current) == 27.0f)) {
         pos[0][0] = 0.0f;
         pos[0][1] = -50.0f;
         pos[0][2] = -100.0f;
