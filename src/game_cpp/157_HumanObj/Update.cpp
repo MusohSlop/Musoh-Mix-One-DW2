@@ -6,10 +6,11 @@ extern "C" void __aml__7CMatrixRC7CMatrix(void*,const void*),Update__14CLightMod
 struct Human:Horse{char weapon0[320],weapon1[320];Horse*attached;Horse*links[4];int count;};
 static inline void Update(Horse*s){((void(*)(void*))s->vtable[2].fn)((char*)s+s->vtable[2].adjust);}
 
-static inline Triple *MatrixSetAt(Triple *buffer, unsigned index)
+static inline Matrix *MatrixAt(Triple *buffer, unsigned index, unsigned which)
 {
     unsigned address = index * sizeof(Triple) + reinterpret_cast<unsigned>(buffer);
-    return reinterpret_cast<Triple *>(address);
+    address += which * sizeof(Matrix);
+    return reinterpret_cast<Matrix *>(address);
 }
 extern "C" void Update__9CHumanObj(Human*s){
  if(!s->update)return;
@@ -20,11 +21,10 @@ extern "C" void Update__9CHumanObj(Human*s){
  Matrix*world=&s->first[s->current];memcpy(world,&s->matrix,48);memcpy((char*)world+48,s->pos,16);
  if(s->parent){Horse*p=(Horse*)s->parent;__aml__7CMatrixRC7CMatrix(world,&p->GetMatrix(s->parentIndex)->c);}
  for (int i = 0; i < s->model->Count(); i++) {
-    Triple *matrix = MatrixSetAt(s->matrices[s->current], i);
-    sceVu0MulMatrix(matrix->c.rows, world->rows, matrix->a.rows);
+    sceVu0MulMatrix(MatrixAt(s->matrices[s->current], i, 2)->rows, world->rows, MatrixAt(s->matrices[s->current], i, 0)->rows);
     ModelMatrix *node = s->model->GetMatrix(i);
     if (node->node->base != 0xffff) {
-        sceVu0MulMatrix(MatrixSetAt(s->matrices[s->current], i)->b.rows,
+        sceVu0MulMatrix(MatrixAt(s->matrices[s->current], i, 1)->rows,
                         s->GetMatrix(node->node->base)->a.rows, node->b.rows);
     }
  }

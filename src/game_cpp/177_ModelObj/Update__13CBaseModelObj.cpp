@@ -5,10 +5,11 @@ extern "C" void sceVu0ScaleVector(float *, const float *, float);
 extern "C" void sceVu0MulMatrix(float (*)[4], const float (*)[4], const float (*)[4]);
 extern "C" void __aml__7CMatrixRC7CMatrix(CMatrix *, const CMatrix *);
 
-static inline SMatrixSet &MatrixSetAt(SMatrixSet *buffer, unsigned index)
+static inline CMatrix &MatrixAt(SMatrixSet *buffer, unsigned index, unsigned which)
 {
     unsigned address = index * sizeof(SMatrixSet) + reinterpret_cast<unsigned>(buffer);
-    return *reinterpret_cast<SMatrixSet *>(address);
+    address += which * sizeof(CMatrix);
+    return *reinterpret_cast<CMatrix *>(address);
 }
 
 void CBaseModelObj::Update()
@@ -29,11 +30,10 @@ void CBaseModelObj::Update()
             __aml__7CMatrixRC7CMatrix(&world, &parent->matrices[parent->current][index].world);
         }
         for (int i=0; i<model->GetNodeCount(); i++) {
-            SMatrixSet &set = MatrixSetAt(matrices[current], i);
-            sceVu0MulMatrix(set.world.m, world.m, set.local.m);
+            sceVu0MulMatrix(MatrixAt(matrices[current], i, 2).m, world.m, MatrixAt(matrices[current], i, 0).m);
             SSkeletonObj *skeleton = model->GetSkeleton(i);
             if (skeleton->node->base != 0xffff)
-                sceVu0MulMatrix(MatrixSetAt(matrices[current], i).related.m,
+                sceVu0MulMatrix(MatrixAt(matrices[current], i, 1).m,
                                 matrices[current][skeleton->node->base].local.m,
                                 skeleton->inverse.m);
         }

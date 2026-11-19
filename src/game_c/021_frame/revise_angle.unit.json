@@ -1,24 +1,25 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-991111-01",
-    "--assembler-version",
-    "2.9-ee-991111-01",
-    "--flag=-fno-gcse"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/021_frame/revise_angle.bindings.json",
-  "functions": [
-    "0x22a0a0"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 10,
-  "blocker": "Four instruction words differ in the guarded step calculation. The original preserves a copy of the remaining step for the minimum comparison.",
-  "step_guard": "Read speed only when the remaining step is nonzero. This restores the original 360-byte function and matches 86 of 90 instruction words at their original offsets. All eight relocations and 32 owned literal bytes check.",
-  "note": " | wave091/E: eight bounded variants no gain; MinFloat statement-expression/block/operand/reload forms remain 6-10. | wave091/E second pass: five bounded attempts; scoped remaining copy, mutable MinFloat parameter, and inner remaining scope stay 6; reusing speed worsens to 49. No new source retained; missing f3->f4 MinFloat copy remains."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111-01",
+  "--flag=-fno-gcse"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/021_frame/revise_angle.bindings.json",
+ "functions": [
+  "0x22a0a0"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 10,
+ "blocker": "Four instruction words differ in the guarded step calculation. The original preserves a copy of the remaining step for the minimum comparison.",
+ "step_guard": "Read speed only when the remaining step is nonzero. This restores the original 360-byte function and matches 86 of 90 instruction words at their original offsets. All eight relocations and 32 owned literal bytes check.",
+ "note": " | wave091/E: eight bounded variants no gain; MinFloat statement-expression/block/operand/reload forms remain 6-10. | wave091/E second pass: five bounded attempts; scoped remaining copy, mutable MinFloat parameter, and inner remaining scope stay 6; reusing speed worsens to 49. No new source retained; missing f3->f4 MinFloat copy remains.",
+ "s2_r4_allowed": "s2 r4: under the allowed profile (990721-divnop + 991111-01-swap, no -fno-gcse) only the MinFloat copy differs: the original keeps 'mov.s f4,f3' (copy of remaining) in the bc1t delay slot and compares against it; ours propagates the copy away, so dbr fills a bc1tl with the angle load. ?:, mutable b, r=b, if/else, b>a all 10; !(a>=b) 30."
 }

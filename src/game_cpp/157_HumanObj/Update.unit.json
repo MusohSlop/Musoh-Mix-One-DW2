@@ -18,9 +18,9 @@
   "0x2ecb10"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
  "note": "wave3/c1: same blocker as Update__9CHorseObj (giv operand order in i+matrices[current])",
  "blocker": "The first matrix table load uses a0 instead of a2. The local allocator coalesces that pointer with the indexed result in a0.",
- "wave118": "Use the libvu0 matrix argument types and the typed index-first node address from CBaseModelObj::Update. Score 3 to 2. Whole 804/804-byte MISMATCH, seven resolved relocations and no owned data."
+ "wave118": "Use the libvu0 matrix argument types and the typed index-first node address from CBaseModelObj::Update. Score 3 to 2. Whole 804/804-byte MISMATCH, seven resolved relocations and no owned data.",
+ "s2_r3_match": "s2 r3 MATCH (tie-break subagent): the original computes the node address twice and reload_cse_regs merges the second sum into 'move a2,a0' after allocation, so the dying base gets the a2 suggestion. A helper that adds the matrix slot offset (address += which*size) to the register holding the first sum keeps cse1/gcse/cse2 from reusing it."
 }

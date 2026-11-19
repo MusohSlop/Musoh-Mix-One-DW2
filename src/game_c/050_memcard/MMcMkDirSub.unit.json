@@ -16,5 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 36
+ "score": 31,
+ "s2_r5_regs": "s2 r5: 36->31 by testing CardResult(&Mc2Data) in the first switch: the shared constant 3 (div check and case-3 compare) now gets s2 as in the original. Left: card and the cse'd high part of Mc2Data swap s0/s1. Global-alloc priorities: hi copy (reg 198, 18 uses over 298 insns) 0.255 beats card (10 uses over 720 insns) 0.058; the original ranks card first, so its card had a much shorter live range. Dropping the card initializer changes the prologue (49).",
+ "s2_r6_agent": "s2 r6 (subagent): card (10 refs, live 720, crosses 6 calls) priority ~0.04 vs ~0.24 for the high-part copy; the original order needs card's live length under ~125 or more refs. Per-arm block-scoped card 49; only for -2/-3 31. gcse copy-propagation lever does not apply (card already has 4 definitions)."
 }

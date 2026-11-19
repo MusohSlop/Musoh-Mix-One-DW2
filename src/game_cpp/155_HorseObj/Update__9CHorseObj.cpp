@@ -1,12 +1,18 @@
 #include "155_HorseObj.h"
 
+static inline float (*NodeMatrix(HorseNodeMatrix *buffer, int index, int which))[4]
+{
+    int address = index * 192 + (int)buffer;
+    address += which * 64;
+    return (float (*)[4])address;
+}
+
 void CHorseObj::Update()
 {
     int i;
     HorseVEntry *entry;
     HorsePrev *saved;
     HorseNodeDesc *desc;
-    HorseNodeMatrix *node;
 
     if (active == 0)
         return;
@@ -19,11 +25,10 @@ void CHorseObj::Update()
     saved = &prev[buffer];
     saved->root = root;
     for (i = 0; i < model->header->node_count; i++) {
-        node = (HorseNodeMatrix *)(i * 192 + (int)nodes[buffer]);
-        sceVu0MulMatrix(node->composed, (float (*)[4])saved, node->world);
+        sceVu0MulMatrix(NodeMatrix(nodes[buffer], i, 2), (float (*)[4])saved, NodeMatrix(nodes[buffer], i, 0));
         desc = &model->nodes[i];
         if (desc->ref->parent != 0xffff)
-            sceVu0MulMatrix(((HorseNodeMatrix *)(i * 192 + (int)nodes[buffer]))->local,
+            sceVu0MulMatrix(NodeMatrix(nodes[buffer], i, 1),
                             nodes[buffer][desc->ref->parent].world, desc->local);
     }
     frame_a++;
