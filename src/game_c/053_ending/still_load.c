@@ -16,32 +16,27 @@ extern EndingSceneFiles e_kuni_binnum[3];
 extern int edcdofs[63];
 extern void *sec_read(int sector, int count);
 
-static __inline__ void *still_read(int n)
-{
-    int offset = edcdofs[n];
-
-    return sec_read(offset + STILL_BASE_SECTOR, edcdofs[n + 1] - offset);
-}
-
 void still_load(void)
 {
     int bin = e_bin_num[ecp->character];
     unsigned i;
     void *image;
+    int offset, n; /* one file index and one offset shared by all three reads */
 
-    image = still_read(bin);
+    n = bin;
+    offset = edcdofs[n];
+    image = sec_read(offset + STILL_BASE_SECTOR, edcdofs[n + 1] - offset);
     ecp->still_data[OPENING_STILL_SLOT] = image;
     for (i = FIRST_KINGDOM_SLOT; i < CLOSING_STILL_SLOT; i++) {
         unsigned offset_in_table = ecp->kingdom * sizeof(EndingSceneFiles) + (i - FIRST_KINGDOM_SLOT) * sizeof(int);
         const int *file_number = (const int *)((const unsigned char *)&e_kuni_binnum + offset_in_table);
-        int file = *file_number;
-        int next_file = file + (FIRST_KINGDOM_FILE + 1);
-        int current_file = file + FIRST_KINGDOM_FILE;
-        int offset = edcdofs[current_file];
-        int sector_count = edcdofs[next_file] - offset;
-        image = sec_read(offset + STILL_BASE_SECTOR, sector_count);
+        n = *file_number + FIRST_KINGDOM_FILE;
+        offset = edcdofs[n];
+        image = sec_read(offset + STILL_BASE_SECTOR, edcdofs[n + 1] - offset);
         ecp->still_data[i] = image;
     }
-    image = still_read(bin + FIRST_CLOSING_FILE);
+    n = bin + FIRST_CLOSING_FILE;
+    offset = edcdofs[n];
+    image = sec_read(offset + STILL_BASE_SECTOR, edcdofs[n + 1] - offset);
     ecp->still_data[CLOSING_STILL_SLOT] = image;
 }
