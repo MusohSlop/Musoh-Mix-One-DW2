@@ -29,8 +29,8 @@ void EINF_DrawBan(void)
     float local[4][4] __attribute__((aligned(16)));
     float world[4][4] __attribute__((aligned(16)));
     int tex[4] __attribute__((aligned(16)));
-    BanPacket *packet = &EInf_BanPkt[EINF_DBUF_ID];
     BanManager *man = &EInf_BanMan;
+    BanPacket *packet = &EInf_BanPkt[EINF_DBUF_ID];
     BanSprite *sprite;
     int alpha, frame, offset0, offset1;
     float zero, ax, ay;
@@ -41,8 +41,8 @@ void EINF_DrawBan(void)
     GetViewRot(position);
     ax = position[0];
     ay = position[1];
-    axis[0] = ax;
     axis[1] = ay;
+    axis[0] = ax;
     axis[2] = 0.0f;
     axis[3] = 1.0f;
     ee_unit_matrix(rotation);
@@ -68,8 +68,8 @@ void EINF_DrawBan(void)
     corner1[0] = screen[0] + 384;
     corner0[1] = screen[1] - 768 / gResV_div;
     sprite = &packet->sprite[0];
-    corner1[1] = screen[1];
     sprite->x0 = corner0[0];
+    corner1[1] = screen[1];
     sprite->y0 = corner0[1];
     sprite->z0 = screen[2];
     sprite->x1 = corner1[0];
@@ -77,10 +77,10 @@ void EINF_DrawBan(void)
     sprite->rgbaq = EINF_GS_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
     sprite->z1 = screen[2];
     if (man->type == 0) {
+        tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[131].words[0] >> 6) << 37);
         tex[0] = 736;
         tex[1] = 208;
         tex[2] = 768;
-        tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[131].words[0] >> 6) << 37);
         tex[3] = 240;
     } else {
         tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[133].words[0] >> 6) << 37);
@@ -99,16 +99,16 @@ void EINF_DrawBan(void)
     corner0[0] = screen[0] - 128;
     corner1[0] = screen[0] + 128;
     offset0 = (frame << 4) / gResV_div;
-    sprite = &packet->sprite[1];
-    sprite->z1 = screen[2];
-    offset1 = ((frame + 16) << 4) / gResV_div;
-    sprite->z0 = screen[2];
-    sprite->x0 = corner0[0];
-    corner1[1] = screen[1] + offset1;
     corner0[1] = screen[1] + offset0;
+    sprite = &packet->sprite[1];
     sprite->y0 = corner0[1];
+    offset1 = ((frame + 16) << 4) / gResV_div;
+    corner1[1] = screen[1] + offset1;
     sprite->rgbaq = EINF_GS_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
+    sprite->z0 = screen[2];
     sprite->x1 = corner1[0];
     sprite->y1 = corner1[1];
+    sprite->z1 = screen[2];
+    sprite->x0 = corner0[0];
     sceVif1PkRef(gVif1Packet[EINF_DBUF_ID], packet, 27, 0, 0, 0);
 }
