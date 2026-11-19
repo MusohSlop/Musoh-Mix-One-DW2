@@ -15,7 +15,7 @@
   "0x2636b0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 5,
- "blocker": "maindata+0x3e8c store: original keeps %lo(maindata) in the base register and offset 16012 in the sw (unfolded address)"
+ "state": "exact",
+ "blocker": "maindata+0x3e8c store: original keeps %lo(maindata) in the base register and offset 16012 in the sw (unfolded address)",
+ "r1_l6_match": "Store area_se through a typed int-field view of maindata (021_frame.h layout): the component reference keeps %lo(maindata) in the base and 16012 in the sw."
 }

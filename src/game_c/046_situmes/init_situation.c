@@ -7,6 +7,12 @@ typedef struct SituSave {
 } SituSave;
 extern SituSave situ_save_data[4];
 
+/* maindata viewed with its int area_se field at 0x3e8c (021_frame.h FrameMainData). */
+typedef struct SituAreaSeView {
+    unsigned char pad0[0x3e8c];
+    int area_se;                /* 0x3e8c */
+} SituAreaSeView;
+
 void init_situation(void)
 {
     int i;
@@ -23,5 +29,5 @@ void init_situation(void)
         situ_save_data[i].text[0] = 0;
         situ_save_data[i].pos.x = situ_save_data[i].pos.z = situ_save_data[i].extra.x = situ_save_data[i].extra.z = 0.0f;
     }
-    *(int *)&maindata.pad3e68[0x24] = 0;
+    ((SituAreaSeView *)&maindata)->area_se = 0;
 }

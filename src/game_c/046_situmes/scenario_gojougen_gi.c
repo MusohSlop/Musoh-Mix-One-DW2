@@ -50,9 +50,9 @@ void scenario_gojougen_gi(void)
                 situ_push_message(246, 1, group_info[1][7].army, 0, 0);
                 situ_push_message(246, 1, group_info[1][8].army, 0, 0);
                 situ_push_message(233, 0, 0, 0, 0);
-                situ_push_message(234, 0, 0, 0, 0);
                 leader = &group_info[1][1];
                 other = leader + 5;
+                situ_push_message(234, 0, 0, 0, 0);
                 situ_push_message(240, leader->army, 100, 0, 0);
                 situ_push_message(240, other->army, 100, 0, 0);
                 group = &group_info[1][0];

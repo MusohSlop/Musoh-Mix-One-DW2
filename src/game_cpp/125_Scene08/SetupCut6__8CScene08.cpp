@@ -18,6 +18,15 @@ static __inline__ void Attach251(Human251 *owner, ModelData251 *model, MotionDat
     }
 }
 
+static __inline__ void StartMotion251(Motion251 *sm, MotionData251 *m)
+{
+    sm->data = m;
+    int last = m->data->frames - 1;
+    sm->current = 0;
+    sm->first = 0;
+    sm->end = last;
+}
+
 struct _SOpeningInfo;
 
 class CScene08 {
@@ -44,13 +53,8 @@ void CScene08::SetupCut6()
         Human251 *h = actors[0];
         MotionData251 *m = _13CSceneManager$m_motionArray[223];
         h->secondary.data = m;
-        if (m) {
-            Motion251 *sm = &h->secondary;
-            int last = m->data->frames - 1;
-            sm->current = 0;
-            sm->first = 0;
-            sm->end = last;
-        }
+        if (m)
+            StartMotion251(&h->secondary, m);
     }
     Human251 *a = actors[0];
     ModelData251 *model = _13CSceneManager$m_modelArray[44];

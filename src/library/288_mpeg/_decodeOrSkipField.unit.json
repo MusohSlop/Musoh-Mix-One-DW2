@@ -15,9 +15,9 @@
   "0x30fd30"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 22,
+ "state": "exact",
  "blocker": "Excluded picture structure branches directly to the epilogue. Original keeps that return inline and materializes the reference-image predicate before testing the decode mode.",
  "wave091": "Wave 091: no-gcse, 991111, 991111-01, no-cse-follow-jumps, regrouped &&, explicit if/else assignment, unsigned ret tried (64/83/83/64/64/70/64). Still 64; initial boolean materialization and final movz remain absent.",
- "field_decode_result": "Use exact frame sibling's separate reference-image result and logical decode conversion under the decode-mode guard. Restores original 340-byte extent, final movz and 68/85 original-offset words from 2/85. Whole MISMATCH with 17 grounded relocations and no owned data."
+ "field_decode_result": "Use exact frame sibling's separate reference-image result and logical decode conversion under the decode-mode guard. Restores original 340-byte extent, final movz and 68/85 original-offset words from 2/85. Whole MISMATCH with 17 grounded relocations and no owned data.",
+ "r1_L3": "MATCH: second-field reference result as explicit if/else 1/0 assignment, then ret = ret && doDecode && _decPicture(...) (keeps the movn boolean and the inline -1 return)."
 }

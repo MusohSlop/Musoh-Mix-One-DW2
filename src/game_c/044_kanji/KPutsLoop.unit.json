@@ -16,8 +16,9 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 88,
+  "score": 66,
   "continue_b_phase": "B native-handle/helper phase: baseline202; free-seat helper170; final animation pointer148; native word/halfword handle union104. Getter canonical104 and conditional getter220 rejected. Six checks. Native union removes extra saved address register. Remaining animation setup/scan copies and shared-base CFG;608/624B.",
   "checkpoint132": "Bri_main consumes the result of exact set_BriLoopMoji, which returns KPutsLoop directly. Return the same packed handle written to kc and retain the original old-handle reload after KPutsFade. Score 104 to 98, 608/624-byte MISMATCH. Fade setter and scan cursor variants were rejected.",
-  "prior_loop_id": "The original loads the previous string ID as an unsigned halfword before and after KPutsFade. Keep the local at that width and preserve the two separate reads, the 0x100 sentinel, and the packed return. Score 98 to 88, MISMATCH 608/624 bytes."
+  "prior_loop_id": "The original loads the previous string ID as an unsigned halfword before and after KPutsFade. Keep the local at that width and preserve the two separate reads, the 0x100 sentinel, and the packed return. Score 98 to 88, MISMATCH 608/624 bytes.",
+  "caller_guard_setter": "Previous-string clear uses the KPutsR2L caller-guard setter (entry test inside, active/mode/time arguments), which matches the original string-block constants and stores. Score 88 to 66. The original also has a 96-byte frame (16 bytes more) and cc1 nops at +0x114 and +0x18c that no source has reproduced."
 }

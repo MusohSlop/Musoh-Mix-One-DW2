@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 46,
- "note": "typed kc entries/string animation and seat animation address resolve legacy unbound aliases; handle decomposition restores saved-register lifetimes; animation-store scheduling remains after 8 search iterations. Checkpoint 129: exact KPutsSeatClear and original KPutsSeatControlFade confirm alpha endpoints and clear-on-finish in the 40-byte seat record. Inline fade setup in original store order improves score 68 to 51 (416/416 B MISMATCH). The string animation branch and sprite loop already agree with the original."
+ "score": 2,
+ "note": "typed kc entries/string animation and seat animation address resolve legacy unbound aliases; handle decomposition restores saved-register lifetimes; animation-store scheduling remains after 8 search iterations. Checkpoint 129: exact KPutsSeatClear and original KPutsSeatControlFade confirm alpha endpoints and clear-on-finish in the 40-byte seat record. Inline fade setup in original store order improves score 68 to 51 (416/416 B MISMATCH). The string animation branch and sprite loop already agree with the original.",
+ "caller_guard_setters": "Same caller-guard setter form as KPutsR2L for the string clear, plus a seat setter with the used test inside, range test in the caller, active/mode/alpha/clear arguments and literal time 12. Seat block is exact; score 46 to 2, only the string-block li 1 / addu order differs."
 }

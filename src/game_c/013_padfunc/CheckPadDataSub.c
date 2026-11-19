@@ -47,8 +47,8 @@ void CheckPadDataSub(struct PadSample *current, struct PadSample *previous,
     now = ~current->buttons;
     pressed = now & ~was;
     if (!g_bSoftReset)
-        g_bSoftReset = (now & PAD_SELECT) &&
-                      ((pressed & PAD_START) || ((pressed & PAD_SELECT) && (now & PAD_START)));
+        g_bSoftReset = ((now & PAD_SELECT) && (pressed & PAD_START)) ||
+                       ((pressed & PAD_SELECT) && (now & PAD_START));
     held = now & was;
     repeat = 0;
     for (i = 0; i < PAD_DIGITAL_BUTTONS; i++) {
@@ -67,7 +67,8 @@ void CheckPadDataSub(struct PadSample *current, struct PadSample *previous,
     }
     out->held = now;
     out->pressed |= pressed;
-    out->repeated |= repeat | pressed;
+    repeat |= pressed;
+    out->repeated |= repeat;
     SetAnalogData(current, previous, work, out);
     out->held |= (out->analogHeld & PAD_LEFT_STICK_DIRECTIONS) << PAD_DPAD_SHIFT;
     out->pressed |= (out->analogPressed & PAD_LEFT_STICK_DIRECTIONS) << PAD_DPAD_SHIFT;

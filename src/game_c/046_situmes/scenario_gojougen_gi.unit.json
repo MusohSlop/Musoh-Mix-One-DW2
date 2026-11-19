@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 463
+ "score": 439,
+ "r1_l6_leader_before_234": "Form the flag-8 leader/other pointers between messages 233 and 234: 463 -> 439 at 3032 B. Remaining: the original re-derives the situation_data base at +0x690 (new cse block before message 234; the shared %hi stays live), which costs the 44-byte gap."
 }

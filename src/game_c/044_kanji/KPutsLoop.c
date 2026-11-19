@@ -19,6 +19,17 @@ typedef struct LoopContext {
     LoopHandle handle;
 } LoopContext;
 
+static __inline__ void StringAnimeSet(unsigned int id, int active, int mode, int time)
+{
+    if (kc.entry[id].active) {
+        SpAnim *p = &kc.str_anim[id];
+        p->active = active;
+        p->mode = mode;
+        p->time = time;
+        p->counter = 0;
+    }
+}
+
 int KPutsLoop(char *text)
 {
     int seat = ((LoopContext *)&kc)->handle.halves.seat;
@@ -34,13 +45,8 @@ int KPutsLoop(char *text)
     if (previous != 256) {
         KPutsFade(previous, 1, 16);
         previous = ((LoopContext *)&kc)->handle.halves.id;
-        if (previous < 256 && kc.entry[previous].active) {
-            SpAnim *p = &kc.str_anim[previous];
-            p->active = 1;
-            p->mode = 3;
-            p->time = 16;
-            p->counter = 0;
-        }
+        if (previous < 256)
+            StringAnimeSet(previous, 1, 3, 16);
         count = 0;
         maximum = 0;
         oldest = 0;

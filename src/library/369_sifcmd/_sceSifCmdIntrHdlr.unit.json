@@ -16,9 +16,10 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 8,
+ "score": 2,
  "blocker": "Two register allocation differences remain for the copied header command and callback pointer. The existing received-header qualifier and void isceSifSetDChain declaration are preserved.",
  "wave091": "Pointer-based forward copy (dst/src advancing) lowers56 ->40. Countdown64, while89, rounded-count79, callback local56, combined64 and table pbuf reload64 do not improve. Existing volatile hdr draft is unchanged and still requires a formal shared declaration/audit before any exact claim.",
  "wave091_C": "Targeted no-rerun-loop-opt remains40; existing local volatile qualification remains unruled. No change.",
- "wave115": "Rebuilt the archived shared size/index local and indexed packet copy from d95fb53a with the current ABI and without shared header changes. The 991111a assembler is pinned per unit. Whole valid MISMATCH 280/280 B, four resolved relocations and no owned-data spans. The historical int return probe is excluded because the current ABI and public header declare void."
+ "wave115": "Rebuilt the archived shared size/index local and indexed packet copy from d95fb53a with the current ABI and without shared header changes. The 991111a assembler is pinned per unit. Whole valid MISMATCH 280/280 B, four resolved relocations and no owned-data spans. The historical int return probe is excluded because the current ABI and public header declare void.",
+ "r1_L3": "8->2: handler loaded into a sceSifCmdHandler local before the test (func lands in a2). Remaining 2: post-call cid test in v1 needs isceSifSetDChain to return int (int probe scratch MATCH; header declares void)."
 }

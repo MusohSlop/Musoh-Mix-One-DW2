@@ -4,7 +4,7 @@ struct ModelHeader09{char pad0[16];int bones;};
 struct MotionHeader09{char pad0[28];int frames;};
 struct ModelData09{ModelHeader09*data;};
 struct MotionData09{MotionHeader09*data;};
-struct Motion09{MotionData09*data;int first,end,current;void Range(MotionData09*m){int last=m->data->frames-1;current=0;first=0;end=last;}};
+struct Motion09{MotionData09*data;int first,end,current;void Range(MotionData09*m){data=m;int last=m->data->frames-1;current=0;first=0;end=last;}};
 struct BaseObj09{char pad0[86];unsigned char visible,pad1,draw;char pad2[3];void*vtbl;void Visible(bool b){visible=b;}};
 struct Actor09:BaseObj09{char pad2[128];Actor09*parent;int bone;Motion09 motion;char pad3[28];ModelData09*model;int pad4;int active;char pad5[32];
  void Attach(Actor09*p,int n){parent=p;bone=n;}void Detach(){parent=0;}void SetActive(bool b){active=b;}void SetModel(ModelData09*p){model=p;}void Show(bool b){Visible(b);SetActive(b);}};

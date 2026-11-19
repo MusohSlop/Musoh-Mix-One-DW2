@@ -42,8 +42,10 @@ int get_locus_id(const LocusGroup *g)
     const LocusData *d = gi->data;
     if (d->character == 40) return 2;
     if (gi->index >= 251) {
-        if (maindata.mode == 0 && maindata.side_swap == 1) return 5;
-        return (unsigned char)(unit_data_table[gi->data->subordinate].kind / 3);
+        unsigned char id;
+        if (maindata.mode == 0 && maindata.side_swap == 1) id = 5;
+        else id = unit_data_table[gi->data->subordinate].kind / 3;
+        return id;
     }
     if (d->state < 3 && d->character < 28) return char_homeland[d->character];
     if (!maindata.side_swap) return algo_buff.side_locus[g->side];

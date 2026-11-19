@@ -8,23 +8,31 @@ typedef struct {
     int time, counter;
 } SeatFade;
 
-static __inline__ void SetSeatFade(SeatFade *p, int clear, int time, int alpha)
+static __inline__ void StringAnimeSet(unsigned int id, int active, int mode, int time)
 {
-    p->from_alpha = alpha;
-    p->clear_on_finish = clear;
-    p->time = time;
-    p->counter = 0;
-    p->active = 1;
-    p->mode = 1;
-    p->to_alpha = 0;
+    if (kc.entry[id].active) {
+        SpAnim *p = &kc.str_anim[id];
+        p->active = active;
+        p->mode = mode;
+        p->time = time;
+        p->counter = 0;
+    }
 }
 
-static __inline__ void SetStringFade(SpAnim *p, int time)
+static __inline__ void SeatFadeSet(unsigned int seat, int active, int mode, int from, int to, int clear)
 {
-    p->active = 1;
-    p->mode = 3;
-    p->time = time;
-    p->counter = 0;
+    if (kc.seat[seat].used) {
+        /* The four seat fades immediately precede kc.sp_enabled. */
+        SeatFade *p = (SeatFade *)&kc.unknown_15680[0x17624 - 0x15680] + seat;
+
+        p->active = active;
+        p->mode = mode;
+        p->from_alpha = from;
+        p->to_alpha = to;
+        p->clear_on_finish = clear;
+        p->time = 12;
+        p->counter = 0;
+    }
 }
 
 void KPutsClearL2L(unsigned int handle)
@@ -38,16 +46,9 @@ void KPutsClearL2L(unsigned int handle)
         found = 1;
         for (i = kc.entry[id].start; i <= kc.entry[id].end; i++)
             KPutsSpAnimeSet(i, 2, 12, 0, 0, 0, 0, 0, 0);
-        if (found && kc.entry[id].active) {
-            SpAnim *p = kc.str_anim;
-            p += id;
-
-            SetStringFade(p, 12);
-        }
+        if (found)
+            StringAnimeSet(id, 1, 3, 12);
     }
-    if (seat < 4 && kc.seat[seat].used) {
-        /* The four seat fades immediately precede kc.sp_enabled. */
-        SeatFade *base = (SeatFade *)&kc.unknown_15680[0x17624 - 0x15680];
-        SetSeatFade(base + seat, 1, 12, 48);
-    }
+    if (seat < 4)
+        SeatFadeSet(seat, 1, 1, 48, 0, 1);
 }

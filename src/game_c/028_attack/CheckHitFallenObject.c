@@ -90,6 +90,8 @@ void CheckHitFallenObject(void)
             Moving *m;
 
             for (i = 0; i < fragRockNum; i++, f++) {
+                Attack *attack = &gAtkDataFallen;
+
                 if (f->active == FALLING_FRAGMENT) {
                     Gobj *o = f->gobj;
                     Model *model = d->model;
@@ -104,8 +106,8 @@ void CheckHitFallenObject(void)
                         int amount = hp / 2;
                         if (cap > amount)
                             cap = amount;
-                        gAtkDataFallen.power = cap;
-                        set_damage2(d->unit, d->unit, &gAtkDataFallen);
+                        attack->power = cap;
+                        set_damage2(d->unit, d->unit, attack);
                         f->active = HIT_FRAGMENT;
                         break;
                     }

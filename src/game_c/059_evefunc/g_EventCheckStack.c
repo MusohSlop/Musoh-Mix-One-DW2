@@ -7,6 +7,7 @@ int g_EventCheckStack(void)
 {
     EvStart data;
     EvStack *top;
+    sceVu0FVECTOR spare;    /* never used; the original frame reserves this slot at sp+0x20 */
     sceVu0FVECTOR normal;
     int ground;
     int count = _sMotEveData.stack_count;

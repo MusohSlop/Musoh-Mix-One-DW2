@@ -16,7 +16,7 @@
   "0x327318"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 3,
- "blocker": "Wave 091: callback local loaded through REQ_CLIENT(request) lowers 5 to 3. Remaining client allocation: original holds client in a0, candidate uses v1; callback now correctly uses v0. 8 iterations including baseline: local callback/argument, common client, inline helper, scoped callback and void argument reuse tested."
+ "state": "exact",
+ "blocker": "Wave 091: callback local loaded through REQ_CLIENT(request) lowers 5 to 3. Remaining client allocation: original holds client in a0, candidate uses v1; callback now correctly uses v0. 8 iterations including baseline: local callback/argument, common client, inline helper, scoped callback and void argument reuse tested.",
+ "r1_L3": "MATCH: one client local assigned in both the 0x8000000a and 0x80000009 arms (global pseudo; arm temporaries take v0/v1 so it lands in a0), separate tail local."
 }

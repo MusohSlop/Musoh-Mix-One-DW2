@@ -18,9 +18,9 @@ void mark_field2(BaseCell *cell, float x, float z)
     unsigned int clip1, clip2;
     int seen, type, i, end;
 
+    homogeneous = (v1[3] = 1.0f);
     seen = 0;
     clip2 = 0;
-    homogeneous = (v1[3] = 1.0f);
     next = cell + 161;
     clip1 = 0;
     v0[3] = homogeneous;

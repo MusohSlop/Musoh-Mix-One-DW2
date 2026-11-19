@@ -2,8 +2,8 @@ struct ModelHeader251{char pad0[16];int bones;};
 struct MotionHeader251{char pad0[28];int frames;};
 struct ModelData251{ModelHeader251*data;};
 struct MotionData251 {
- unsigned int data;
- MotionHeader251 *Header() const { return reinterpret_cast<MotionHeader251 *>(data); }
+ union { unsigned int data; MotionHeader251 *header; };
+ MotionHeader251 *Header() const { return header; }
 };
 struct Motion251{MotionData251*data;int first,end,current;void Assign(MotionData251*m){data=m;if(m){int last=m->Header()->frames-1;current=0;first=0;end=last;}}};
 struct Actor251;

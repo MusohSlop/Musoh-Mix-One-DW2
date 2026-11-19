@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 23,
+ "score": 2,
  "blocker": "The animation table base and stride registers match. Seven words still differ in the final pointer addition and clear-record stores.",
  "note": "Exact set_message passes the previous packed handle and retains the new one. The original splits the string and seat handles into low and high halfwords. KPutsMain allocates a new string entry. Original KMakeSp passes the new string duration to the exact mode-1 glyph animation setter. The previous string uses mode 2 for its sprites, then string mode 3 schedules the timed clear confirmed by the original KPutsVifTrans call to KPutsPlconClear at 0x25e438. The scoped string clear initializer reduces the score from 28 to 27. Direct MISMATCH, 500/500 bytes, 14 resolved relocations, no owned data.",
  "animation_cursor": "Use a typed animation-table cursor as in KPutsClearL2L. The original stride calculation and table-base registers match, bringing original-offset coverage from 114 to 118 of 125 words. The checker compares 500 bytes and resolves all 14 relocations.",
@@ -24,5 +24,6 @@
   "named packed handle and animation roles 28, identical function bytes",
   "move string clear outside the live handle scope 110, explicit record stride 28, direct handle split 50",
   "explicit signed display divisor samples 44, scoped string clear initializer 27"
- ]
+ ],
+ "caller_guard_setter": "Gate the string clear in the caller and keep the entry-active test inside a setter that takes active, mode and time as arguments. The single-use argument constants are then rematerialized by local-alloc next to their stores (li 1, sw, li 3, li 12) as in the original. Score 23 to 2; only the li 1 / addu issue order differs."
 }

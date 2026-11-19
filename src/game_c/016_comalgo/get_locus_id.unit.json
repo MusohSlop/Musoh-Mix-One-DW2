@@ -15,7 +15,7 @@
     "0x21d098"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 53,
-  "note": "The original forms the leader slot with separate signed side and army displacements of 7872 and 656 bytes. The group definition fields match the callers, and the ELF extents establish 256 seven-byte unit records and 28 character homeland values. The definition reload and division scheduling and narrowing remain."
+  "state": "exact",
+  "note": "The original forms the leader slot with separate signed side and army displacements of 7872 and 656 bytes. The group definition fields match the callers, and the ELF extents establish 256 seven-byte unit records and 28 character homeland values. The definition reload and division scheduling and narrowing remain.",
+  "r1_L1": "MATCH: the reserved-group branch selects a u8 id (5 or kind/3) and returns it from one join, which keeps the original andi 0xff after the divu."
 }

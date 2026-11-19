@@ -81,13 +81,6 @@ static inline Group *target_group(Group *group)
     return target;
 }
 
-static inline Group *leader(Group *group)
-{
-    if (group->data->state >= 5)
-        return get_group(group->side, group->data->leader);
-    return group;
-}
-
 static inline int target_is_down(Group *group)
 {
     int result = 0;
@@ -140,12 +133,12 @@ void close_io_field(Group *self)
         mask = 32;
         message = 15;
     }
+    field_wall_data[pos[0] * 2 + 1][pos[1] * 2 + 1] &= ~mask;
     x = pos[0];
     z = pos[1];
-    field_wall_data[x * 2 + 1][z * 2 + 1] &= ~mask;
 
     group = group_info[self->side];
-    for (i = 254; i >= 0; i--, group++) {
+    for (i = 0; i < 255; i++, group++) {
         if (!group->inactive && group->data->state == 6 &&
             group->cell[0] == x && group->cell[1] == z)
             group->mode = 4;
@@ -158,7 +151,10 @@ void close_io_field(Group *self)
         has_target = 0;
     }
     if (has_target) {
-        Group *message_target = leader(target_group(self));
+        Group *message_target = target_group(self);
+
+        if (message_target->data->state >= 5)
+            message_target = get_group(message_target->side, message_target->data->leader);
 
         if (!target_is_down(message_target)) {
             set_situation_data(message, message_target->data->character, 0, self->x, self->z);
@@ -167,9 +163,12 @@ void close_io_field(Group *self)
             change_player_service_point(100);
         } else {
             int opponent_side = self->side ^ 1;
-            Group *opponent_leader = get_group(opponent_side, self->target);
-            if (opponent_leader->data->state >= 5)
-                opponent_leader = get_group(opponent_side, opponent_leader->data->leader);
+            Group *opponent = get_group(opponent_side, self->target);
+            Group *opponent_leader;
+            if (opponent->data->state >= 5)
+                opponent_leader = get_group(opponent_side, opponent->data->leader);
+            else
+                opponent_leader = opponent;
             opponent_leader->points = Clamp(99999, opponent_leader->points + 100);
         }
     }

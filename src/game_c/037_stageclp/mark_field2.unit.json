@@ -15,9 +15,9 @@
   "0x2519f0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
  "note": "wave6/big7 draft: only f0/f1 swap in the prologue (z+500 vs the 1.0 constant) plus the resulting store order 24/28; statement orders tried Nov17 A authorized RTL phase: reused root baseline dumps, two fresh native checks. Pointer-walk x/z/w initializer67 rejected (extra early vector address); scalar homogeneous-coordinate setter5 unchanged. Both keep sum ahead of the second1.0 store in sched1; local allocator gives short-lived sum f0 ahead of longer-lived constant. Restored baseline; no new supported lifetime lever, parked. Header/tools unchanged.",
  "blocker": "Two adjacent stack stores at+0x74/+0x78 reversed; all FP registers now match.",
- "wave091_d": "First bounded permutation run: prefix-only ordinary local/order changes,300s/nice19/singleworker,425 iterations,zero compilation failures. Cleaned best introduces a named homogeneous-coordinate snapshot from v1[3] assignment reused for v0[3], restoring original FP allocation5->2. Fresh canonical whole check1068/1068B,25relocs,no owned data; header/primitives/profile unchanged. Remaining only two adjacent stack stores reversed. No exact claim."
+ "wave091_d": "First bounded permutation run: prefix-only ordinary local/order changes,300s/nice19/singleworker,425 iterations,zero compilation failures. Cleaned best introduces a named homogeneous-coordinate snapshot from v1[3] assignment reused for v0[3], restoring original FP allocation5->2. Fresh canonical whole check1068/1068B,25relocs,no owned data; header/primitives/profile unchanged. Remaining only two adjacent stack stores reversed. No exact claim.",
+ "r1_l6_match": "Permuter (600s, -j1): set the homogeneous v1[3] = 1.0 snapshot before the seen/clip2 initializers; the 0x1c v1[3] store then precedes the z+500 store as in the original."
 }

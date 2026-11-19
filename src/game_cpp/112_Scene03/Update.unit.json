@@ -19,7 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 45,
+ "score": 4,
  "blocker": "The remaining differences are in the secondary motion input registers and the final branch scheduling. The first difference is at +0x38e.",
  "model_restore_snapshot": "Read the saved model before setting visibility, then reload the actor in a separate local before enabling it. The full 18-word model restore block matches at its original offsets. MISMATCH at 1752 of 1752 bytes and 414 of 438 words (eight gained, none lost), with 103 code relocations and 140 exact owned bytes including the 28 jump-table relocations.",
  "return_guard": "Return the default result first for the existing non-final phases. The final guard now uses the original ordinary branch and delay-slot result. The two comparison registers still differ. The pinned score improves from 48 to 45 at the same extent and original-offset word count.",
@@ -31,5 +31,6 @@
   ],
   "diagnosis": "Fresh baseline/RTL only. Remaining ExchangeModel and counted-reset/motion setter allocation matches already-covered prior probes; no fresh native cause established, so no repeat variants."
  },
- "wave117": "Limit the base-model exchange view to the exchange and the cloth owner to its actual activation loop. The case-2 model swap and case-3 cloth traversal restore original registers. Whole MISMATCH1752/1752 B, 103 code relocations, all owned ranges MATCH including 28 grounded jump table relocations."
+ "wave117": "Limit the base-model exchange view to the exchange and the cloth owner to its actual activation loop. The case-2 model swap and case-3 cloth traversal restore original registers. Whole MISMATCH1752/1752 B, 103 code relocations, all owned ranges MATCH including 28 grounded jump table relocations.",
+ "r1_L5_start_motion": "SetExtra is data = m; if (m) motion.Start(m), with Start storing data again before the frame range (as the exact CScene08::SetupCut6). The actor and motion now take the original a1/v0. 45 -> 4. Left: phase/3 compare registers at +0x664..+0x6a0 (orig a0/v1); result-variable, || and ?: return forms 7-39."
 }

@@ -18,8 +18,8 @@
   "0x2dc5e8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 6,
+ "state": "exact",
  "blocker": "register-only: secondary-motion block (h a1/m v0 in orig, v1/a0 ours); Assign/inline/member/reload forms tried",
- "member_function": "Use the original compiler-mangled CScene08 member symbol and the scene layout from the neighboring cut setup. Identical relocated rows to the existing source, MISMATCH 6 at 372/372 bytes; remaining secondary-motion state allocation."
+ "member_function": "Use the original compiler-mangled CScene08 member symbol and the scene layout from the neighboring cut setup. Identical relocated rows to the existing source, MISMATCH 6 at 372/372 bytes; remaining secondary-motion state allocation.",
+ "r1_L5_start_motion": "Secondary motion: data = m; if (m) StartMotion251(sm, m), where the start helper stores data again before resetting the frame range. The extra store keeps h and m live past the header load (orig h a1, m v0). MATCH."
 }

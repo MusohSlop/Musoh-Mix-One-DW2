@@ -30,12 +30,15 @@ static __inline__ int SetSeat(int seat, int y, int height)
                        SEAT_FADE_FRAMES);
 }
 
-static __inline__ void ClearAfterTransition(SpAnim *animation, int duration)
+static __inline__ void StringAnimeSet(unsigned int id, int active, int mode, int time)
 {
-    animation->active = 1;
-    animation->mode = STRING_CLEAR_ON_END;
-    animation->time = duration;
-    animation->counter = 0;
+    if (kc.entry[id].active) {
+        SpAnim *p = &kc.str_anim[id];
+        p->active = active;
+        p->mode = mode;
+        p->time = time;
+        p->counter = 0;
+    }
 }
 
 int KPutsR2L(char *str, unsigned int previous_handle)
@@ -56,11 +59,8 @@ int KPutsR2L(char *str, unsigned int previous_handle)
         for (sprite = kc.entry[previous_string].start;
              sprite <= kc.entry[previous_string].end; sprite++)
             KPutsSpAnimeSet(sprite, GLYPH_LEAVE_LEFT, STRING_TRANSITION_FRAMES, 0, 0, 0, 0, 0, 0);
-        if (retire_previous && kc.entry[previous_string].active) {
-            SpAnim *animation = kc.str_anim;
-            animation += previous_string;
-            ClearAfterTransition(animation, STRING_TRANSITION_FRAMES);
-        }
+        if (retire_previous)
+            StringAnimeSet(previous_string, 1, STRING_CLEAR_ON_END, STRING_TRANSITION_FRAMES);
     }
     return (seat << TEXT_HANDLE_BITS) | new_string;
 }

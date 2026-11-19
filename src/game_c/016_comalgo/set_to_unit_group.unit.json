@@ -16,7 +16,7 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 671,
+  "score": 218,
   "note": "wave6/big5: first draft from m2c.",
   "blocker": "Leader/follower allocation and initialization ordering still differ after restoring the original order of header and position reads.",
   "attempts_2026_11_17": [
@@ -30,5 +30,6 @@
     "positive placement branch 1254 retained; eight-attempt cap"
   ],
   "checkpoint171": "The original passes the group to get_locus_id and stores leader zero separately from the group index. The inactive follower flag is a byte, and the HP quotient is converted to signed 16 bits before deducting it from the pool. Putting the zero-type branch ahead of the regular follower setup recovers the native branch order. Eight pinned builds reduced 1254 to 912. The 2640-byte build is 24 bytes shorter than the original, and the 48-byte literal pool matches. Register allocation and store order remain.",
-  "checkpoint158": "The native leader setup takes the zero-type branch first at +0x3bc. The adjusted low rank nibble is clamped in a signed working value before the byte write, and the high nibble uses a logical shift, for both leader (+0x3f8\u2013+0x41c) and followers (+0x99c\u2013+0x9bc). The 32-byte group definition, four three-byte member-level entries, 256 seven-byte unit records and two nine-vector formations match the original layouts. The follower overrides compare the selected character at maindata +0x3e90 and read the same member grades as the stage-clear function. Eight pinned builds improve 912 to 767 at 2648 of 2664 code bytes, 49 resolved relocations and a matching 48-byte literal pool."
+  "checkpoint158": "The native leader setup takes the zero-type branch first at +0x3bc. The adjusted low rank nibble is clamped in a signed working value before the byte write, and the high nibble uses a logical shift, for both leader (+0x3f8\u2013+0x41c) and followers (+0x99c\u2013+0x9bc). The 32-byte group definition, four three-byte member-level entries, 256 seven-byte unit records and two nine-vector formations match the original layouts. The follower overrides compare the selected character at maindata +0x3e90 and read the same member grades as the stage-clear function. Eight pinned builds improve 912 to 767 at 2648 of 2664 code bytes, 49 resolved relocations and a matching 48-byte literal pool.",
+  "r1_L1": "671 -> 218: one cursor u for leader and followers (set after us->def so u outlives us in cse), char-field loads issued before the next u8 store (u8 stores are alias set 0), chained 0.0f/640/hp stores, separate clamp temps, share computed after the attack/defense cubes (zero-div trap order), member hp computed before a25. Follower z is computed before the -100000/1.0 world stores (keeps the literal live past dst[0], x in f4). Left: follower unit_data_table base rematerialization, ApplyMatrix arg reload register, follower else-arm temporaries, member hp constants."
 }

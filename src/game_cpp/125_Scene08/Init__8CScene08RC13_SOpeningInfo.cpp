@@ -77,6 +77,10 @@ static __inline__ int Bone08(Human251 *a)
     return bone;
 }
 
+/* Motion descriptor viewed as in the exact CScene03::Init: header pointer / unsigned address union. */
+union MotionView08 { MotionHeader251 *header; unsigned int address; };
+static __inline__ int Frames08(MotionData251 *m) { return reinterpret_cast<MotionView08 *>(m)->header->frames; }
+
 void CScene08::Init(const _SOpeningInfo &opening)
 {
     CScene08 *s = this;
@@ -157,12 +161,12 @@ void CScene08::Init(const _SOpeningInfo &opening)
     SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,
         _13CSceneManager$m_pCamera, info.time, info.weather, 8);
     MotionData251 *m1 = _13CSceneManager$m_motionArray[199], *m2 = _13CSceneManager$m_motionArray[207], *m3 = _13CSceneManager$m_motionArray[215], *m4 = _13CSceneManager$m_motionArray[217], *m5 = _13CSceneManager$m_motionArray[219], *m6 = _13CSceneManager$m_motionArray[222];
-    s->frames[1] = m1->data->frames;
-    s->frames[2] = m2->data->frames;
-    s->frames[3] = m3->data->frames;
-    s->frames[4] = m4->data->frames;
-    s->frames[5] = m5->data->frames;
-    int final_frames = m6->data->frames;
+    s->frames[1] = Frames08(m1);
+    s->frames[2] = Frames08(m2);
+    s->frames[3] = Frames08(m3);
+    s->frames[4] = Frames08(m4);
+    s->frames[5] = Frames08(m5);
+    int final_frames = Frames08(m6);
     s->frames[0] = 0;
     s->frames[6] = final_frames;
 

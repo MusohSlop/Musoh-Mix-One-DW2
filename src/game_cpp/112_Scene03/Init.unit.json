@@ -18,8 +18,7 @@
   "0x2d54e8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 18,
+ "state": "exact",
  "blocker": "Sun-vector stack stores run too early, and the final frame store occupies the CreateSun delay slot instead of the zero x-coordinate store.",
  "rtl_phase_resume": {
   "checks": 3,
@@ -32,5 +31,6 @@
   "remaining": "Descriptor-chain allocation and frame-load/constant scheduling; no evidence supports changing memory qualifiers or field widths."
  },
  "wave091_d": "Native CScene03::Init(const _SOpeningInfo&) declaration recovered locally; CVector 16-byte alignment agrees with exact CreateSun -> sceVu0CopyVector lq consumer and Update sibling. Code-neutral101,804/804B; whole owned data MATCH. Four invocations including one missing-runtime launch failure before compiler, then baseline/native member/alignment. Prior motion snapshots/getters already canonicalized unchanged; no additional scheduling or qualifier probes.",
- "wave117": "Use the exact Scene07 motion descriptor's unsigned header-address view and the exact Scene05 pattern of scoping the two weapon attachments separately. The original attachment and frame-load registers are recovered. Whole MISMATCH804/804 B with 35 code relocations and both owned data ranges MATCH."
+ "wave117": "Use the exact Scene07 motion descriptor's unsigned header-address view and the exact Scene05 pattern of scoping the two weapon attachments separately. The original attachment and frame-load registers are recovered. Whole MISMATCH804/804 B with 35 code relocations and both owned data ranges MATCH.",
+ "r1_L5_header_union": "MotionData251 holds the header address as a union of unsigned int and MotionHeader251 pointer. The union access is alias set 0, so the sun-vector float stores keep their anti-dependence on the header loads and sched2 places them after the last header load, with the x store in the CreateSun delay slot. MATCH."
 }

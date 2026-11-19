@@ -10,13 +10,11 @@ extern struct Cell map_info[256];
 extern u8 field_wall_data[33][33];
 extern int check_field_over_unit(struct Group*,struct Point*,int);
 extern void get_opposite_player_base_point(struct Group*,const struct Point*);
-static __inline__ int *Reserves(struct MainData *data){return data->reserve;}
 static __inline__ int OwnsWall(struct Point *point,unsigned mask){return field_wall_data[point->x*2+1][point->z*2+1]&mask;}
 void group_resurrection(struct Group *group){
  struct Point spawn;
  struct Definition *definition;
- int *reserve=Reserves(&maindata);
- if(reserve[group->team]<=0)return;
+ if(maindata.reserve[group->team]<=0)return;
  definition=group->definition;
  if(!definition->units)return;
  if(definition->kind!=6)return;
@@ -29,16 +27,16 @@ void group_resurrection(struct Group *group){
  if(check_field_over_unit(group,&spawn,0))return;
  if(check_field_over_unit(group,&spawn,1))return;
  get_opposite_player_base_point(group,&spawn);
- group->from.x=spawn.x;group->from.z=spawn.z;group->destination.x=spawn.x;group->destination.z=spawn.z;group->wait=0;
+ group->from.z=spawn.z;group->from.x=spawn.x;group->destination.z=spawn.z;group->destination.x=spawn.x;group->wait=0;
  definition=group->definition;
  group->x=group->targetX;group->z=group->targetZ;
  group->oldX=group->targetX;group->oldZ=group->targetZ;
  group->current=definition->hp+((definition->hp*2)/3)*(definition->units-1);
  group->max=group->current;group->hp=definition->hp;
- if(reserve[group->team]<definition->units){
-  group->units=reserve[group->team];reserve[group->team]=0;
+ if(maindata.reserve[group->team]>=definition->units){
+  maindata.reserve[group->team]-=definition->units;group->units=definition->units;
  }else{
-  reserve[group->team]-=definition->units;group->units=definition->units;
+  group->units=maindata.reserve[group->team];maindata.reserve[group->team]=0;
  }
  group->timer2=240;group->mode=145;group->targetUnit=255;group->moveMask=0;group->dead=0;group->unknown=0;group->timer=0;
  map_info[group->from.x*16+group->from.z].groups[group->team]++;
