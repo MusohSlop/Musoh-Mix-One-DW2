@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x266288"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 41,
- "note": "Use the enemy army row index for morale updates and keep the two coordinate origins in the message queue. The original 304 B frame is restored. Whole 904/888 B MISMATCH with no owned data."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x266288"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 37,
+  "note": "Use the enemy army row index for morale updates and keep the two coordinate origins in the message queue. The original 304 B frame is restored. Whole 904/888 B MISMATCH with no owned data.",
+  "s3_r26_helperC": "41->37: derive point_z from &point[0][0].z first and point_x = point_z - 4 (904->896 B, target 888). Original anchors the group loop on s1=situation_data+14 (id array) with +64/+98/+226/+230 bases and 1 in t3; ours anchors on point_x/point_z (extra lui+nop). Plain situ_push_message gets the anchor but scores 102. u_ident on ids, shared one temp, chained flag=inactive=1 all neutral."
 }
