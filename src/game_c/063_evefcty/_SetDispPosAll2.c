@@ -41,10 +41,10 @@ int _SetDispPosAll2(DispPacket2 *packet,int mode){
  src=_arvObjOldDir;dst=dirs;for(i=31;i>=0;i--,src++,dst++){sceVu0ApplyMatrix(*dst,scaled,*src);}
  switch(mode){
  case 2:
-  count=4;src=offsets4;dst=corners;for(i=4;i!=0;i--){sceVu0ApplyMatrix(*dst,scaled,*src);src++;dst++;}
+  count=4;for(i=0;i<count;i++)sceVu0ApplyMatrix(corners[i],scaled,offsets4[i]);
   break;
  case 3:
-  count=8;src=offsets8;dst=corners;for(i=8;i!=0;i--){sceVu0ApplyMatrix(*dst,scaled,*src);src++;dst++;}
+  count=8;for(i=0;i<count;i++)sceVu0ApplyMatrix(corners[i],scaled,offsets8[i]);
   break;
  default:
   return 0;
@@ -59,19 +59,19 @@ int _SetDispPosAll2(DispPacket2 *packet,int mode){
    for(j=0;j<count;){
     ee_vadd_xyzw(&vertex,&projected,&corners[j]);
     sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);
-    {int z=fixed.xyz.z;unsigned short y=fixed.xyz.y,x=fixed.xyz.x;out->positions[0].x=x;out->positions[0].z=z;out->positions[0].y=y;}
+    {int z=fixed.xyz.z;out->positions[0].x=fixed.xyz.x;out->positions[0].y=fixed.xyz.y;out->positions[0].z=z;}
     ee_vadd_xyzw(&vertex,&projected2,&corners[j]);
     j++;
     sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);
-    {int z=fixed.xyz.z;unsigned short y=fixed.xyz.y,x=fixed.xyz.x;out->positions[1].x=x;out->positions[1].z=z;out->positions[1].y=y;}
+    {int z=fixed.xyz.z;out->positions[1].x=fixed.xyz.x;out->positions[1].y=fixed.xyz.y;out->positions[1].z=z;}
     ee_vadd_xyzw(&vertex,&projected,&corners[j]);
     sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);
-    {int z=fixed.xyz.z;unsigned short y=fixed.xyz.y,x=fixed.xyz.x;out->positions[2].x=x;out->positions[2].z=z;out->positions[2].y=y;}
+    {int z=fixed.xyz.z;out->positions[2].x=fixed.xyz.x;out->positions[2].y=fixed.xyz.y;out->positions[2].z=z;}
     ee_vadd_xyzw(&vertex,&projected2,&corners[j]);
     j++;
     sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);
     written++;
-    {int z=fixed.xyz.z;unsigned short y=fixed.xyz.y,x=fixed.xyz.x;out->positions[3].x=x;out->positions[3].z=z;out->positions[3].y=y;}
+    {int z=fixed.xyz.z;out->positions[3].x=fixed.xyz.x;out->positions[3].y=fixed.xyz.y;out->positions[3].z=z;}
     out++;
    }
   }
