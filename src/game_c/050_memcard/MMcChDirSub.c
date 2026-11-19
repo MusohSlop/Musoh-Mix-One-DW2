@@ -9,8 +9,7 @@ enum {
 enum {
     CARD_UNFORMATTED = -2,
     DIRECTORY_MISSING = -4,
-    CARD_UNAVAILABLE = -11,
-    FILE_CACHE_COUNT = (int)(sizeof(Mc2Data.first) / sizeof(Mc2Data.first[0]))
+    CARD_UNAVAILABLE = -11
 };
 
 enum {
@@ -37,8 +36,18 @@ static __inline__ int ShowDirectoryMessage(int message)
     return CardResult(card);
 }
 
-/* CardResult for the load check: the extra card reads below lift card above the shared
-   constant 3 in global-alloc priority, so card takes s3 and the constant s4. */
+#define RESET_DIRECTORY_CACHE(card, directory_present) { \
+    volatile int *file_present = (card)->first; \
+    volatile int *file_size = (card)->second; \
+    (card)->add_directory = (directory_present); \
+    /* files_left is function-scope: one counter pseudo shared by all four reset loops keeps a0 */ \
+    for (files_left = sizeof((card)->first) / sizeof((card)->first[0]) - 1; files_left >= 0; files_left--) { \
+        *file_present++ = 0; \
+        *file_size++ = 0; \
+    } \
+}
+
+/* CardResult for the top-level checks: the extra card reads lift card in global-alloc priority. */
 static __inline__ int SplitCardResult(MC2DATA *card)
 {
     int result;
@@ -68,9 +77,7 @@ static __inline__ int SplitCardResult(MC2DATA *card)
 int MMcChDirSub(int action)
 {
     MC2DATA *card = &Mc2Data;
-    /* One function-level index for all four cache clears: its conflicts with the startup
-       clears' two cursors keep the counter in a0 at the save clears too. */
-    int i;
+    int files_left;
     int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
     switch (action) {
     case CHDIR_FOR_LOAD:
@@ -99,26 +106,23 @@ int MMcChDirSub(int action)
             Mc2Data.message2 = MSG_UNFORMATTED_CARD;
             MusouMCardKPuts();
             return 0;
-        case DIRECTORY_MISSING:
+        case DIRECTORY_MISSING: {
+            MC2DATA *save_card = &Mc2Data;
+
             Mc2Data.state = STATE_CONFIRM_CREATE;
-            Mc2Data.message2 = MSG_NO_SAVE_DATA;
+            save_card->message2 = MSG_NO_SAVE_DATA;
             MusouMCardKPuts();
-            Mc2Data.add_directory = 0;
-            for (i = 0; i < FILE_CACHE_COUNT; i++) {
-                Mc2Data.first[i] = 0;
-                Mc2Data.second[i] = 0;
-            }
+            RESET_DIRECTORY_CACHE(save_card, 0)
             return 0;
+        }
         default:
             if (PlainResult() >= 0) {
+                MC2DATA *save_card = &Mc2Data;
+
                 Mc2Data.state = STATE_CONFIRM_OVERWRITE;
-                Mc2Data.message = MSG_SAVE_FOUND;
+                save_card->message = MSG_SAVE_FOUND;
                 MusouMCardKPuts();
-                Mc2Data.add_directory = 1;
-                for (i = 0; i < FILE_CACHE_COUNT; i++) {
-                    Mc2Data.first[i] = 0;
-                    Mc2Data.second[i] = 0;
-                }
+                RESET_DIRECTORY_CACHE(save_card, 1)
             } else {
                 if (PlainResult() <= CARD_UNAVAILABLE) {
                     Mc2Data.message2 = MSG_NO_PS2_CARD;
@@ -135,20 +139,12 @@ int MMcChDirSub(int action)
             break;
         case DIRECTORY_MISSING:
             Mc2Data.state = STATE_CHECK_SPACE;
-            Mc2Data.add_directory = 0;
-            for (i = 0; i < FILE_CACHE_COUNT; i++) {
-                Mc2Data.first[i] = 0;
-                Mc2Data.second[i] = 0;
-            }
+            RESET_DIRECTORY_CACHE(&Mc2Data, 0)
             return 0;
         default:
             if (PlainResult() >= 0) {
                 Mc2Data.state = STATE_CHECK_SPACE;
-                Mc2Data.add_directory = 1;
-                for (i = 0; i < FILE_CACHE_COUNT; i++) {
-                    Mc2Data.first[i] = 0;
-                    Mc2Data.second[i] = 0;
-                }
+                RESET_DIRECTORY_CACHE(&Mc2Data, 1)
             }
             break;
         }
