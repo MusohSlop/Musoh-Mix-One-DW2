@@ -21,5 +21,6 @@
  "state": "nonmatching",
  "score": 2,
  "flag_vector_layout": "The Scene00 consumer reads three float axes for wind at +0x10, rotation at +0x1c and position at +0x28. Using the same groups in the initializer preserves 204 bytes, 48 of 51 original-offset words, all six relocations and the 56 owned bytes. The restore order is still different.",
- "blocker": "epilogue: orig restores s0 first (ld s0; ld ra; ld s1), ours ld s0 last; only 991111-01 gives the body; Clear() void form 22"
+ "blocker": "epilogue: orig restores s0 first (ld s0; ld ra; ld s1), ours ld s0 last; only 991111-01 gives the body; Clear() void form 22",
+ "s2_r6_agent": "s2 r6 (subagent): sched2: the three restores (ld ra 73, ld s1 75, ld s0 77) all prio 5; ld s0 depends on the 13 s0 uses and is ready only at t=27; at t=27 ld ra wins on dependent count (feeds jr), then s1, s0, matching the epilogue's descending emission LUIDs. No body source lever changes restore priorities."
 }
