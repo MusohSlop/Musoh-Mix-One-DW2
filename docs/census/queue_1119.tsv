@@ -46,7 +46,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x235028	battle_algo_unit_range1_cavarly_attack	904	026_unitalgo.c	12	donor	1	battle	9	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/026_unitalgo/battle_algo_unit_range1_cavarly_attack.unit.json
 0x26aa00	scenario_kanto_enemy	4516	046_situmes.c	92	donor	1	scenario	21	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/046_situmes/scenario_kanto_enemy.unit.json
 0x269748	scenario_kanto_allies	4788	046_situmes.c	151	donor	1	scenario	21	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/046_situmes/scenario_kanto_allies.unit.json
-0x2501c8	CollisionDetectCobjUnit	652	036_collisionf.c	18	donor	1	CollisionDetect	4	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/036_collisionf/CollisionDetectCobjUnit.unit.json
 0x267e98	scenario_koroukan_allies	4336	046_situmes.c	149	donor	1	scenario	21	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/046_situmes/scenario_koroukan_allies.unit.json
 0x270fa0	scenario_gappi_gi	3432	046_situmes.c	123	donor	1	scenario	21	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/046_situmes/scenario_gappi_gi.unit.json
 0x207430	SetViewOneShot	796	004_view.c	31	donor	1	SetView	4	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/004_view/SetViewOneShot.unit.json
@@ -64,15 +63,15 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2bea30	KCNT_DrawCombo	1428	070_killcnt.c	850	donor	1	KCNT	5	2.9-ee-991111-01/2.9-ee-991111a/G8	src/game_c/070_killcnt/KCNT_DrawCombo.unit.json
 0x261f90	msSeAreaEnv	1252	045_msnd.c	17	donor	0	msSe	16	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/045_msnd/msSeAreaEnv.unit.json
 0x25c150	KPutsSeatSub	728	044_kanji.c	38	donor	0	KPutsSeat	11	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/044_kanji/KPutsSeatSub.unit.json
-0x24dbf8	CollisionDetectFobjCamera	784	036_collisionf.c	49	donor	0	CollisionDetect	4	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/036_collisionf/CollisionDetectFobjCamera.unit.json
-0x24e298	CollisionDetectLine	1996	036_collisionf.c	226	donor	0	CollisionDetect	4	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/036_collisionf/CollisionDetectLine.unit.json
+0x24dbf8	CollisionDetectFobjCamera	784	036_collisionf.c	49	donor	0	CollisionDetect	5	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/036_collisionf/CollisionDetectFobjCamera.unit.json
+0x24e298	CollisionDetectLine	1996	036_collisionf.c	226	donor	0	CollisionDetect	5	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/036_collisionf/CollisionDetectLine.unit.json
 0x2c20e8	SMES_ActInMess	384	074_stopmess.c	43	donor	0	SMES	7	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/074_stopmess/SMES_ActInMess.unit.json
 0x275200	scenario_gojougen_gi	3076	046_situmes.c	409	donor	0	scenario	21	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/046_situmes/scenario_gojougen_gi.unit.json
 0x2c3140	EINF_DrawBan	1376	075_etcinfo.c	194	donor	0	EINF	3	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/075_etcinfo/EINF_DrawBan.unit.json
 0x2c2558	SMES_StartMess	632	074_stopmess.c	111	donor	0	SMES	7	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/074_stopmess/SMES_StartMess.unit.json
 0x2c0608	MKNJ_InitTex	516	072_mainknj.c	103	donor	0	MKNJ	4	2.9-ee-991111-01/2.9-ee-991111a/G8/--flag=-fno-gcse	src/game_c/072_mainknj/MKNJ_InitTex.unit.json
 0x214370	write_char	788	012_moji.c	187	donor	0	write	3	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/012_moji/write_char.unit.json
-0x2be208	KCNT_DrawCount	1704	070_killcnt.c	576	donor	0	KCNT	5	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/070_killcnt/KCNT_DrawCount.unit.json
+0x2be208	KCNT_DrawCount	1704	070_killcnt.c	531	donor	0	KCNT	5	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/070_killcnt/KCNT_DrawCount.unit.json
 0x2c09c8	MKNJ_DrawName	2144	072_mainknj.c	737	donor	0	MKNJ	4	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/072_mainknj/MKNJ_DrawName.unit.json
 0x2c1228	MKNJ_SetCharaName	220	072_mainknj.c	178	donor	0	MKNJ	4	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/072_mainknj/MKNJ_SetCharaName.unit.json
 0x2d6368	Init__8CScene04RC13_SOpeningInfo	4308	115_Scene04.cpp	18	mid	1	Init	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.unit.json
