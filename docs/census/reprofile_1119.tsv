@@ -1,20 +1,16 @@
 addr	symbol	score_own	score_allowed	verdict	blocking	profile
-0x247870	LinkGobj	2	2	blocked	SetPobjAddr	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
-0x2479d8	LinkPobj	2	2	blocked	SetPobjAddr	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
-0x247a48	LinkSobj	2	2	blocked	SetPobjAddr	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
-0x254840	UpdateCobj	2	2	blocked	SetCobjPoly,SetBoundingBox	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
-0x254e80	LinkCobj	2	2	blocked	SetCobjPoly,SetBoundingBox,SetCobj2MobjConnect	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
-0x213588	SetLightWithLocal	14	18	blocked	stage_eff_light_anim,InitLocalLight,SetLocalLight,SetLocalLightType,EraseLocalLight	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
-0x23f4c0	draw_sheet	28	30	blocked	draw_sheet_light,set_sheet_obj,Setsheet_objST,init_thunder,set_tsuba_poli	--small-data 8 --compiler-version 2.9-ee-991111-01 --assembler-version 2.9-ee-991111a
+0x297600	draw_charsel	12	None	blocked	set_pc_pos	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x213588	SetLightWithLocal	14	18	blocked	set_stage_light,stage_eff_light_anim,InitLocalLight,SetLocalLight,SetLocalLightType	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
 0x257970	get_can_use_demo	29	41	blocked	calc_army_morale_for_dead_unit	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap
-0x2f3948	SetUseFog__10CModelDatab	36	36	blocked	Update__13CBaseModelObj,InitEnvelope__14CLightModelObj,SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader	--small-data 8 --language c++ --flag=-fno-exceptions --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
-0x295980	set_pc_pos	47	412	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x294b18	pad_stagesel	44	None	blocked	set_pc_pos	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x294d00	set_stagesel	53	None	blocked	set_pc_pos	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x2004b0	StartOpening	66	66	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
-0x2e2068	InitGraphics__16_GLOBAL_$N$g_padbib	105	175	blocked	DisplayDebugInfo__16_GLOBAL_$N$g_padv,_GLOBAL_$I$g_pad	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
 0x21e330	init_comalgo	170	182	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
+0x214370	write_char	187	None	blocked	dprint	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	364	945	blocked	DisplayDebugInfo__16_GLOBAL_$N$g_padv,_GLOBAL_$I$g_pad	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
-0x2969c0	set_charsel	431	609	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
 0x2e4a50	CreateFlagData__10CClothDataiiffib	447	703	blocked	vu0LoadMatrix__16CCollisionObject	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x295ec8	init_charsel	453	None	blocked	set_pc_pos	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x294180	init_stagesel	591	None	blocked	set_pc_pos	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x2c09c8	MKNJ_DrawName	652	737	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
 0x2bea30	KCNT_DrawCombo	842	850	reprofilable		--small-data 8 --compiler-version 2.9-ee-991111-01 --assembler-version 2.9-ee-991111a
-0x2a1578	Bri_init	3431	3470	blocked	g_get_heiryoku,g_get_smallmap_height	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x2a1578	Bri_init	3308	3470	blocked	g_get_heiryoku,g_get_smallmap_height	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
