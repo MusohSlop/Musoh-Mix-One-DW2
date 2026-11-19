@@ -23,5 +23,6 @@
   "geometry_scopes": "Give framebuffer dimensions and display offsets separate local scopes. The original framebuffer dimensions regain their registers in both depth-format paths. Five additional instructions match at their original offsets, bringing coverage to 76 of 163, with all 21 relocations resolved.",
   "framebuffer_snapshot": "Read the depth format from the first buffer view, then load the frame buffer view for the base page and register updates. The checker resolves 22 relocations and compares 644 of 652 code bytes. Two original-offset words match and one previously matching word moves, bringing coverage to 77 of 163.",
   "r5_s5_block_moves": "s5: blk.py block-move sweep 129->105.",
-  "s3_r27_profile": "Dropped -fno-rerun-cse-after-loop (no exact 003 sibling uses it); 990721 + 991111a scores the same 105."
+  "s3_r27_profile": "Dropped -fno-rerun-cse-after-loop (no exact 003 sibling uses it); 990721 + 991111a scores the same 105.",
+  "s3_r27": "The original frame is 96 B with sp+0..15 never touched (saves start at 16), so it has a 16-byte stack local that got optimized away (likely an addressable temp or a bitfield/union view). Ours is 80 B. The original also re-sign-extends fbp for the disp[1].dispfb term (dsll32/dsra32 a1) and stores 56 before 24; ours stores 24 then 56."
 }
