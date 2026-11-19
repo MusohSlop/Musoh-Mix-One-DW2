@@ -17,8 +17,8 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    re-profile first (through the gate), then the new match uses that profile.
 4. The tool lane (s2) may build and pin a new opt-in patched cc1 (short-loop patch 06), regression-tested on
    every exact function in the affected TUs. No maspsx-style `.s` rewrite step for now.
-5. Separate sessions replace subagent lanes. s2 may use two helper subagents and s3, s4, s5 one each
-   (Daniel, 11-19 15:45Z): tie-break and climb analysis on the session's own claimed rows, permuters at
+5. Separate sessions replace subagent lanes. s2 and s5 may use two helper subagents and s3, s4 one each
+   (Daniel, 11-19 15:45Z; s5's second under decision 9): tie-break and climb analysis on the session's own claimed rows, permuters at
    `-j1`, no installs (the session reviews and gates every result).
 6. No ChatGPT/Codex slots.
 7. Unchanged from 11-18: any change that yields a whole-function byte MATCH is allowed (volatile, unused
@@ -26,6 +26,11 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    does. Inline asm, `.word`/byte emission, copied bytes and guessed bindings stay banned. Shared-header
    changes go through main.
 8. Local commits only. Nothing is pushed. No Drive uploads.
+9. Standing approval (Daniel, 11-19 16:53Z, in main's thread): "take the recommended option on compiler
+   patches, profile changes, shared header or macro changes, and helpers, as long as every existing match
+   stays exact and the change is re-proved." Main and the lanes apply it themselves (full proof for header
+   and tool changes; helpers within guest capacity). Ask Daniel only when there is no clear recommendation,
+   when a choice changes the goal, or when a step cannot be undone (pushes, deletions, anything off this PC).
 
 ## Layout
 

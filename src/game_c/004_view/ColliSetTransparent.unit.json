@@ -15,10 +15,11 @@
   "0x2022a0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 18,
+ "state": "exact",
+ "score": 0,
  "object_flag_check": "Prepare the object flag mask before the model guard to reproduce the original branch delay-slot instruction. Relocated MISMATCH 404/408 bytes with five resolved relocations and the bound float constant matched.",
  "surviving_hit_guard": "Test the remaining object before comparing the hit distance. This restores the original 408-byte extent and 97 of 102 original-offset words. All five relocations and the four owned literal bytes check.",
  "blocker": "Five instruction words differ in the forced-discard path and its model flag store.",
- "note": " Wave091-D: baseline28; no-thread-jumps29. No source/profile change retained; prior branch-source forms were not repeated."
+ "note": " Wave091-D: baseline28; no-thread-jumps29. No source/profile change retained; prior branch-source forms were not repeated.",
+ "s2_r23_agent": "s2 r23 (subagent B): 18 -> MATCH, plain C. The if/else form has the right RTL until the post-reload jump pass cross-jumps the two identical obj = 0 blocks (24). A shared label (the distance test goes back into the force path's obj = 0) lets dbr move that store into the bc1tl slot as in the original."
 }

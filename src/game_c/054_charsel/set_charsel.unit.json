@@ -16,10 +16,11 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 519,
+ "score": 431,
  "blocker": "w091-D: INVALID605 was an unbound external label D_003bc1c8. Original bytes are VS\\0; recovered literal and owned .sdata binding, valid score591 (not an exact gain). Eight trials: baseline invalid605/valid591; shared main counters/target and explicit model/object iterators653; no-expensive954; model/object iterators632; explicit table iterators/container access no-strength651; default622; literal baseline no-alias1100; literal baseline default591. Retain original loop source. Remaining original ascending placement/visibility loops, two object/model GIVs, FP/GPR allocation.",
  "note": "Use the six 80-byte side-selection Gouraud packets initialized by init_charsel and their RGBAQ vertex fields. Apply the callee-verified SetDispModelWeapon pointer return and cs_set_rgb0 packet input. Whole code remains a valid mismatch and all owned literal data matches.",
  "s2_r18_agent": "s2 r18 (subagent B): 579 -> 519, size 2548 of 2552 (was 2500): visibility loop o = csel_buff->obj; o++ with CselModel *mm = &o->model inside (model fields off the mm giv, i counts up), side = pk + 0xb80 set at each loop's start instead of the prologue, p0 = pk + 0x320 / 0x2e0 for both the U64 read-modify-write and the g_set_SprtUV argument (the original holds it in s6 across g_ivector_SLL_4), dv before du in the weapon block. Left: both inlined place_chars loops count down (first loop pass eliminates the i biv onto a reduced giv, the rerun pass reverses it; the original keeps i in s2 with slti 28), a csel_buff register shared across the timer branches, prologue registers.",
  "s2_r18_agent2": "s2 r18 (subagent B, second batch): place_chars loop: in loop pass 1 the i*2 giv is not worth while (-132 vs 41) so all_reduced = 0 and i is not eliminated, but the address givs are reduced into a new biv; the rerun pass then sees i with no givs (no_use_except_counting) and reverses it (27 -> 0). The original keeps i in s2 with slti 28, so something in its loop still mentions i in pass 2. while/do forms 519, i used after the loop 604. A function-level buf shared across the timer branches 588-637 (PRE hoists buf->obj per branch and the visibility loop then reverses too).",
- "s3_r15": "579 to 560 from a 560 s blk.py climb (seed 71, 789 trials, marker at the first static helper). Store order only."
+ "s3_r15": "579 to 560 from a 560 s blk.py climb (seed 71, 789 trials, marker at the first static helper). Store order only.",
+ "s2_r23_nomem": "s2 r23: ee_vu0_sincos -> ee_vu0_sincos_nomem (main 65ac903e, Daniel 11-19 16:11Z): 519 -> 431."
 }

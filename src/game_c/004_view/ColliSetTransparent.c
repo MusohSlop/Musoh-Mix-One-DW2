@@ -18,10 +18,11 @@ int ColliSetTransparent(void *unused, VuVector from, VuVector to, VuVector pos, 
             unsigned int skip_model = object_flags & 4;
             if (model && !skip_model && !(model->flags & 0x4000)) {
                 model->flags |= 4;
-                if (force)
+                if (force) {
+                discard:
                     obj = 0;
-                if (obj && dist < 465.0f)
-                    obj = 0;
+                } else if (dist < 465.0f)
+                    goto discard;
             }
         }
     }
