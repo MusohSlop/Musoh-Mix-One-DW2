@@ -1,24 +1,25 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a",
-    "--flag=-fno-rerun-loop-opt"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/009_gsfunc/CheckInvolve.bindings.json",
-  "functions": [
-    "0x210660"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 145,
-  "loop_pass_check": "Skip the second loop optimization pass for this unit. Mismatch score 172 to 145. The checker compared 1972 candidate bytes against the 1980-byte reference and resolved 30 relocations.",
-  "blocker": "w6/big5c: int flag tests, wrap src local, atan2 then negate. Remaining: /10 constant hoisted into s5 by ours (orig recomputes, keeps i+1 in s7, frame 256 vs 272), target->info reload after power store",
-  "note": "wave5/g5b: first draft from m2c (990721/G8/as991111a), 228 -> 200. Root native ABI phase: exact set_motion(float,int,Frame*) gives178->170; exact three-argument set_damage2 removes spurious fourth argument and gives172; exact unsigned channel/id and byte pitch msSeOn3D signature neutral172. Retain all real signatures, no varargs workaround. Four compiles including baseline, final whole1976/1980 MISMATCH and44B literals MATCH; shared header unchanged."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-rerun-loop-opt"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/009_gsfunc/CheckInvolve.bindings.json",
+ "functions": [
+  "0x210660"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 145,
+ "loop_pass_check": "Skip the second loop optimization pass for this unit. Mismatch score 172 to 145. The checker compared 1972 candidate bytes against the 1980-byte reference and resolved 30 relocations.",
+ "blocker": "w6/big5c: int flag tests, wrap src local, atan2 then negate. Remaining: /10 constant hoisted into s5 by ours (orig recomputes, keeps i+1 in s7, frame 256 vs 272), target->info reload after power store",
+ "note": "wave5/g5b: first draft from m2c (990721/G8/as991111a), 228 -> 200. Root native ABI phase: exact set_motion(float,int,Frame*) gives178->170; exact three-argument set_damage2 removes spurious fourth argument and gives172; exact unsigned channel/id and byte pitch msSeOn3D signature neutral172. Retain all real signatures, no varargs workaround. Four compiles including baseline, final whole1976/1980 MISMATCH and44B literals MATCH; shared header unchanged.",
+ "s4_profile_rule": "Current profile carries a --flag=-fno-* that no exact same-TU unit uses, so a match under it would be refused by gate.py. The allowed same-TU profile (990721/991111a) scores 172 with this source (sidecar score is for the disallowed profile)."
 }

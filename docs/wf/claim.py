@@ -5,7 +5,7 @@ The ledger is <git common dir>/dw2-ledger/events.jsonl, shared by every worktree
 checkout is main).
 
   claim.py next --lane L [--n K] [--dry] [--parks [H]]
-        hand out (and claim) the top K free rows of lane L from the newest census/queue_*.tsv.
+        hand out (and claim) the top K free rows of lane L from the newest docs/census/queue_*.tsv.
         Lanes: tool near donor mid far deep giant, or 'any' (lane order). --parks also lists parks
         whose owner has not touched them for H hours (default 2); take those with `take`.
   claim.py take ADDR|SYMBOL... [--note N] [--force]    claim rows (refused while another live claim holds)
@@ -31,10 +31,10 @@ LANES = ['tool', 'near', 'donor', 'mid', 'far', 'deep', 'giant']
 
 
 def queue_file():
-    qs = sorted(glob.glob(str(C.main_root() / 'census' / 'queue_*.tsv')) +
-                glob.glob(str(C.ROOT / 'census' / 'queue_*.tsv')), key=lambda p: Path(p).name)
+    qs = sorted(glob.glob(str(C.main_root() / 'docs' / 'census' / 'queue_*.tsv')) +
+                glob.glob(str(C.ROOT / 'docs' / 'census' / 'queue_*.tsv')), key=lambda p: Path(p).name)
     if not qs:
-        raise SystemExit('no census/queue_*.tsv: run docs/wf/queue.py')
+        raise SystemExit('no docs/census/queue_*.tsv: run docs/wf/queue.py')
     return qs[-1]
 
 

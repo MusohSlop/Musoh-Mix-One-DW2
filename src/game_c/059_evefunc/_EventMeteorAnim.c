@@ -22,13 +22,13 @@ static __inline__ void advance_meteor(MeteorMger *m)
     m->speed += 4.0f;
     m->count++;
     {
-        float *stored_angle = &_sMeteorMger.angle;
+        MeteorMger *p = &_sMeteorMger;
 
         if (angle > 3.1415927410125732f)
             angle -= 6.2831854820251465f;
         else if (angle <= -3.1415927410125732f)
             angle += 6.2831854820251465f;
-        *stored_angle = angle;
+        p->angle = angle;
     }
 }
 
@@ -60,9 +60,9 @@ void _EventMeteorAnim(void)
             _sMeteorMger.size = 0.0f;
         }
     }
-    rgba = meteor_rgbaq(gray);
     {
         GourTex *tile = &_sMeteorData[SCRATCH_BUFFER].tile;
+        rgba = meteor_rgbaq(gray);
         tile->vertex[0].rgba = rgba;
         tile->vertex[1].rgba = rgba;
         tile->vertex[2].rgba = rgba;

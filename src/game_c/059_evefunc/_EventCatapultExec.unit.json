@@ -1,23 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/059_evefunc/_EventCatapultExec.bindings.json",
- "functions": [
-  "0x29c420"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 30,
- "blocker": "Arm and bucket floating-register allocation and initial constant scheduling remain.",
- "note": "Wave091 C: eight attempts. Restore v.w=1 for arm, bucket and attached-stone positions; retain c->base before animation; native division and common arm calculation tail; nested bucket wrap. Separate arm/radians helpers and old division macro do not improve; FlagSwing no-GCSE profile regresses. Best native divnop retained. Keep the attached-stone rotation vector in its inline matrix helper to restore the 288-byte frame and 1196-byte extent. Owned 20 B literals MATCH. Declare the launch matrix in its only branch to restore both original stack slots. Separately scope the arm and bucket phase counters, integer squares and degree calculations. This recovers the original integer registers for the return phase and scores 30 at the same 1196-byte extent.",
- "native_catapult_visibility": "At +0x2cc the original loads the stone timer once. It decrements a nonzero timer and sets the object hidden bit when the result reaches zero, before checking the same bit for the matrix-update guard. The exact ship visibility routine confirms bit 0x20000. The release-tick constant comes from the bucket launch branch. The pinned build remains at MISMATCH score 30, 1196 bytes, eleven resolved relocations and matching 20-byte literals. The prior compiled instructions and relocations are identical."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/059_evefunc/_EventCatapultExec.bindings.json",
+  "functions": [
+    "0x29c420"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 17,
+  "blocker": "Function-scope square and degrees (round-4 shared-temporary lever) give square f3 in every phase, 30->17. Left: arm numerator/denominator in f0/f1 (original f1/f2), bucket temporaries one register off, prologue constant order (3.0 hoist).",
+  "note": "Wave091 C: eight attempts. Restore v.w=1 for arm, bucket and attached-stone positions; retain c->base before animation; native division and common arm calculation tail; nested bucket wrap. Separate arm/radians helpers and old division macro do not improve; FlagSwing no-GCSE profile regresses. Best native divnop retained. Keep the attached-stone rotation vector in its inline matrix helper to restore the 288-byte frame and 1196-byte extent. Owned 20 B literals MATCH. Declare the launch matrix in its only branch to restore both original stack slots. Separately scope the arm and bucket phase counters, integer squares and degree calculations. This recovers the original integer registers for the return phase and scores 30 at the same 1196-byte extent. | s3 r4: shared square+degrees 17; single shared temp t 25-28; numerator reuse in bucket / offset into square 26-27; declaration (24) and arm statement orders (12) all 17.",
+  "native_catapult_visibility": "At +0x2cc the original loads the stone timer once. It decrements a nonzero timer and sets the object hidden bit when the result reaches zero, before checking the same bit for the matrix-update guard. The exact ship visibility routine confirms bit 0x20000. The release-tick constant comes from the bucket launch branch. The pinned build remains at MISMATCH score 30, 1196 bytes, eleven resolved relocations and matching 20-byte literals. The prior compiled instructions and relocations are identical."
 }

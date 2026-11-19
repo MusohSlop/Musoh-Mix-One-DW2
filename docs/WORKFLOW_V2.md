@@ -12,7 +12,9 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    longer frozen); matching sessions never edit `status/`.
 3. A new match may use only a compile profile (compiler, assembler, `-G`, language, `--flag`s) that an exact
    unit in the same TU already uses on main. No new `--flag=-fno-...`. Mixed TUs stay as they are and get
-   audited in the closing round. `gate.py` enforces it.
+   audited in the closing round. `gate.py` enforces it. Re-profiling an already exact unit is allowed
+   when it stays MATCH and that makes its TU uniform (Daniel, 11-19 10:46Z): land the sibling's
+   re-profile first (through the gate), then the new match uses that profile.
 4. The tool lane (s2) may build and pin a new opt-in patched cc1 (short-loop patch 06), regression-tested on
    every exact function in the affected TUs. No maspsx-style `.s` rewrite step for now.
 5. Separate sessions replace subagent lanes. Only s2 may use subagents: at most two, effort xhigh, for
@@ -31,7 +33,7 @@ page wins; `AGENTS.md` still holds the project's standing rules.
 | Root checkout (main session, branch `main`) | `F:\Claude Decomps\DW2\decomp` |
 | Session worktrees (branch `matching-sN`) | `F:\Claude Decomps\DW2\worktrees\sN` |
 | Shared ledger (claims, gates, tips, merges, scoreboard, proof base) | `decomp\.git\dw2-ledger\` |
-| Ranked queue | `census/queue_MMDD.tsv` (rebuilt by main with `docs/wf/queue.py`) |
+| Ranked queue | `docs/census/queue_MMDD.tsv` (rebuilt by main with `docs/wf/queue.py`) |
 | Guest VM (12 vCPU, 16 GB) | `local-runtime\Start-Dw2BuildGuest.ps1`; SSH 127.0.0.1:22647 |
 | Guest proof checkout with runtime | `/home/dw2/dw2-cache/full158/checkout` (do not edit) |
 | Your guest checkout | `/home/dw2/wt/<session>` (`docs/wf/vm.py setup` / `sync`) |
@@ -66,7 +68,7 @@ All `docs/wf/*.py` run with the Windows Python from your checkout: `python -B do
 
 `docs/wf/gate.py` proves the committed HEAD in your guest checkout with `docs/local/local_verify.py`
 against the proof base, and blocks on: uncommitted changes; matching sessions touching anything outside
-`src/`, `census/notes_*` and `docs/local/handoff_<session>.md`; added inline asm or byte emission; an added
+`src/`, `docs/census/notes_*` and `docs/local/handoff_<session>.md`; added inline asm or byte emission; an added
 `volatile` without a `FAKEMATCH:` tag on its line or in the comment block directly above; a newly exact
 function you have not claimed or that main already has; a profile no exact same-TU unit uses; and any
 regression, invalid result or non-MATCH among the newly exact functions. A header change needs a full proof:
@@ -86,6 +88,10 @@ the gate says so, and main runs it.
 
 A session under 2 KB/h for a full round moves to the best-yield lane on the scoreboard.
 
+Profile-blocked rows: a recorded score that needs a profile no exact same-TU unit uses is not a real
+distance. `docs/wf/rescore.py` rescores those rows under the allowed profiles (`docs/census/rescore_*.tsv`);
+use that score. Guest CPU is shared: one compile stream per session and permuters at `-j2` at most.
+
 ## main's merge cycle (every 30-45 minutes)
 
 In the root checkout on `main`: `python -B docs/wf/merge_all.py`. It merges each session's newest recorded
@@ -99,6 +105,27 @@ Every report carries the status line from `python -B docs/wf/status.py`, for exa
 `3,451/3,704 functions (93.2%) | 863,388/1,183,728 B (72.94%) | plain C 56.77% | 253 left`.
 
 ## Levers that matched before (try these before inventing new ones)
+
+Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
+- Function-scope shared temporaries, now 6+ wins: declare the value once at function scope and reuse it
+  (also a float reused as an argument, e.g. the fmodf argument reused for the distance, gives the right FPR).
+- Move the stores of a freshly computed value to right after its definition, ahead of unrelated store runs
+  (the climber only permutes within a run, so this is a hand move).
+- When a constant or address in a packed value lands one register off, put the pointer/address statement
+  ahead of the value computation (`_EventMeteorAnim`).
+- One flag assignment after a block instead of one per arm reproduces the original's duplicated stores
+  (reorg fills the delay slot from the target) and lowers the flag's global-alloc priority (`GameLoop`).
+  `--flag=-dg --flag=-dl` dumps (trial only) show pseudo priorities.
+- Read through `(base + i)->field` instead of a local pointer in a snapshot loop (`army_data_calc`).
+- In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
+  match under the TU default profile with a FAKEMATCH union on the one aliased field (`CheckAttack`).
+- The SDK `SCE_GS_SET_*` macro form beats a typed helper for OR-constant grouping.
+- Parameter copies into locals can fix callee-saved register order (`general_object_clip2`).
+- 990721's sibcall pass refuses a tail call whenever the frame has a stack slot: a function that must end in
+  `j callee` keeps its locals in registers (scalars, not a local struct) (`kpmDispSetTags` 218 -> 104).
+- Goto loops help some loops and hurt others (goto loses loop notes): try both, keep the better.
+- Once a row is under about 25, the central permuter queue (`docs/wf/permq.py`) takes it when the guest
+  has spare cores; do not start your own permuters above `-j2`.
 
 Round 4 (carry widely):
 - Declare a temporary once at function scope when the same calculation appears twice (4 of lane V1's 5).

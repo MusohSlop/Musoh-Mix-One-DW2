@@ -1,4 +1,4 @@
-"""queue.py: build the ranked queue of unmatched functions (census/queue_YYMMDD.tsv).
+"""queue.py: build the ranked queue of unmatched functions (docs/census/queue_MMDD.tsv).
 
   python docs/wf/queue.py [--out census/queue_1119.tsv]
 
@@ -90,7 +90,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--out', type=Path)
     a = ap.parse_args()
-    out = a.out or C.ROOT / 'census' / f'queue_{datetime.date.today():%m%d}.tsv'
+    out = a.out or C.ROOT / 'docs' / 'census' / f'queue_{datetime.date.today():%m%d}.tsv'
     rows = build()
     out.parent.mkdir(exist_ok=True)
     cols = ['addr', 'symbol', 'size', 'tu', 'score', 'lane', 'fresh', 'family', 'siblings_exact', 'profile', 'unit']

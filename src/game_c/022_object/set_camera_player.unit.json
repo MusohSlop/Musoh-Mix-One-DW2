@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x22d128"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 24,
- "blocker": "The unsigned motion offset restores the lose-camera subtract and narrow pair. Remaining original actor pointer copies in the mounted and chase branches. Pinned whole MISMATCH, 848/860 B, no owned data. Eight checks including baseline. Independent mount guards, state and aim snapshots and chase returns did not restore the missing copies."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x22d128"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 8,
+  "blocker": "Chase-branch actor reloaded as c = p->actor restores the 860-byte extent and both original pointer copies (24->8). Left: register names only; the original loads the actor into v0, copies it to b (a2) after the mount test and copies b to c (a0); ours loads straight into b (a2) and keeps a3 for the CSE'd reload.",
+  "note": " | s3 r4: c = p->actor 24->8; function-scope b/c, c = b, rot via c or p->actor 8-25."
 }
