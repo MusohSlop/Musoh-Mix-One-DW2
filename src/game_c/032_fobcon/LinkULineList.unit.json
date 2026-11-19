@@ -15,8 +15,9 @@
   "0x2498a0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 11,
+ "state": "exact",
+ "score": 0,
  "blocker": "regalloc: list in v1/head in a1 swapped; else-arm prev/next store order (sched fills the tail load latency)",
- "r4_U2": "One list-neighbour local holds the head for the test and the tail in the else arm; being set in two blocks makes it a global pseudo, so the head lands in a1 and the new entry in v1 as in the original (14 -> 11). Left: original tail load in v0 (separate pseudo) with the previous-link store issued before next = 0."
+ "r4_U2": "One list-neighbour local holds the head for the test and the tail in the else arm; being set in two blocks makes it a global pseudo, so the head lands in a1 and the new entry in v1 as in the original (14 -> 11). Left: original tail load in v0 (separate pseudo) with the previous-link store issued before next = 0.",
+ "s2_r30_agent": "s2 r30 (subagent A, LinkLineList's device with the globals renamed): 11 -> MATCH. FAKEMATCH identical-arm test in the else block (if (other == list) list->next = 0; else list->next = 0;) with a separate tail local: reading the head there makes it a global pseudo (a1 behind list in v1, not a local-alloc v1) and the tail stays a block-local v0; the split block keeps previous before next in sched1; the post-reload jump pass merges the arms and deletes the test. A do {} while (0) between the stores fixed only the store order (3)."
 }

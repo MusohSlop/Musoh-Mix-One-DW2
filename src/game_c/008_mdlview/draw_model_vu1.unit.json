@@ -1,27 +1,28 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/008_mdlview/draw_model_vu1.bindings.json",
- "functions": [
-  "0x20ed40"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 184,
- "packet_address": "Read and mask the unsigned packet-header address before adding the signed block displacement. Nine additional original-offset words match, bringing coverage from 84 to 93 of 339 with none lost. The checker compares 1340 candidate bytes against 1356 original bytes, resolves 28 relocations and verifies the owned 4-byte literal.",
- "assembler_check": "Use the 991111a assembler verified for SetFogOff in this translation unit. Nine additional positions match and two no longer match, for 100 of 339 matching words. The candidate stays at 1340 bytes with all 28 relocations and the 4-byte literal verified.",
- "blocker": "Native mixed-width packet union restores field reloads. Remaining ambient divisor constant conversion/lifetimes, packet allocation/store scheduling and argument conversion moves.",
- "note": "wave091-C: restore seven shared VU0 add/sub sequences and three aligned ambient vectors, typed SDK float prototypes, native round-trip conversions, signed timer division, four-byte clamp stride, wide packet-address shift and count narrowing at comparisons. Bind private ambient arrays from named original references and the owned 254.72f literal. 877->358; eight attempts capped.",
- "continue_e_phase": "Eight checks: baseline358; native ambient helper305; typed packet union252; explicit float conversion helper359 rejected; packet store source ordering226; shared period300 rejected; shared period without helper313 rejected; minimal two-view packet union226 retained. Shared period recovers cvt.s.w divisor but worsens frame/register allocation. Authoritative MISMATCH1340/1356; owned4-byte literal MATCH. No exact gain.",
- "wave118": "Use the native stage/light and SDK VIF call declarations, and bind the scene override vector to the original ambient.198 symbol. Whole MISMATCH, 1340/1356 bytes, 28 relocations, owned .lit4 MATCH. Five checks including final build.",
- "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 184."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/008_mdlview/draw_model_vu1.bindings.json",
+  "functions": [
+    "0x20ed40"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 184,
+  "packet_address": "Read and mask the unsigned packet-header address before adding the signed block displacement. Nine additional original-offset words match, bringing coverage from 84 to 93 of 339 with none lost. The checker compares 1340 candidate bytes against 1356 original bytes, resolves 28 relocations and verifies the owned 4-byte literal.",
+  "assembler_check": "Use the 991111a assembler verified for SetFogOff in this translation unit. Nine additional positions match and two no longer match, for 100 of 339 matching words. The candidate stays at 1340 bytes with all 28 relocations and the 4-byte literal verified.",
+  "blocker": "Native mixed-width packet union restores field reloads. Remaining ambient divisor constant conversion/lifetimes, packet allocation/store scheduling and argument conversion moves.",
+  "note": "wave091-C: restore seven shared VU0 add/sub sequences and three aligned ambient vectors, typed SDK float prototypes, native round-trip conversions, signed timer division, four-byte clamp stride, wide packet-address shift and count narrowing at comparisons. Bind private ambient arrays from named original references and the owned 254.72f literal. 877->358; eight attempts capped.",
+  "continue_e_phase": "Eight checks: baseline358; native ambient helper305; typed packet union252; explicit float conversion helper359 rejected; packet store source ordering226; shared period300 rejected; shared period without helper313 rejected; minimal two-view packet union226 retained. Shared period recovers cvt.s.w divisor but worsens frame/register allocation. Authoritative MISMATCH1340/1356; owned4-byte literal MATCH. No exact gain.",
+  "wave118": "Use the native stage/light and SDK VIF call declarations, and bind the scene override vector to the original ambient.198 symbol. Whole MISMATCH, 1340/1356 bytes, 28 relocations, owned .lit4 MATCH. Five checks including final build.",
+  "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 184.",
+  "s3_r27_helperG": "First divergence: the original keeps int 32 in s5 across the ambient block for 32-(x&31) and converts it at run time (mtc1 s5 / cvt.s.w); ours folds 32.0f. temp_s4 in s4 (ours s3). Shared int period=32: 259/248 (same as the rejected sidecar result)."
 }

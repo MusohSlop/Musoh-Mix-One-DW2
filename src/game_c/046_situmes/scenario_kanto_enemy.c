@@ -66,21 +66,22 @@ void scenario_kanto_enemy(void)
         }
     }
     if (algo_buff.flag[7]) {
-        int army;
+        int army, j;
         SituGroupInfo *group;
         leader = &group_info[1][18];
         army = leader->army;
         group = leader - 18;
 
-        for (i = 0; i < 255; i++, group++) {
+        for (j = 0; j < 255; j++, group++) {
             if (!group->hidden && group->army == army && group->data->cell)
                 group->mode = 4;
         }
     }
     if (!algo_buff.flag[8]) {
-        SituGroupInfo *group = &group_info[0][2];
+        SituGroupInfo *group;
 
         if (maindata.map != 18) {
+            group = &group_info[0][2];
             if (maindata.army[0][group->army].contact) {
                 algo_buff.flag[8] = 1;
                 situ_push_message(105, 0, 0, 0, 0);
@@ -97,26 +98,22 @@ void scenario_kanto_enemy(void)
         }
     }
     if (!algo_buff.flag[9]) {
-        if (maindata.map != 18) {
-            SituGroupInfo *group = &group_info[0][6];
+        SituGroupInfo *group;
 
-            if (!check_dead_for_leader(group)) {
-                leader = group - 6;
+        if (maindata.map != 18 && !check_dead_for_leader(group = &group_info[0][6])) {
+            leader = group - 6;
 
-                if (leader->unit == 145) {
-                    SituGroupInfo *other = leader;
+            if (leader->unit == 145) {
+                SituGroupInfo *other = leader;
 
-                    for (i = 0; i < 255; i++, other++) {
-                        if (!other->hidden && leader->army == other->army
-                            && other->map_x == 9 && other->map_y == 3) {
-                            algo_buff.flag[9] = 1;
-                            situ_push_message(273, 0, 0, 47500.0f, 17500.0f);
-                            break;
-                        }
+                for (i = 0; i < 255; i++, other++) {
+                    if (!other->hidden && leader->army == other->army
+                        && other->map_x == 9 && other->map_y == 3) {
+                        algo_buff.flag[9] = 1;
+                        situ_push_message(273, 0, 0, 47500.0f, 17500.0f);
+                        break;
                     }
                 }
-            } else {
-                algo_buff.flag[9] = 1;
             }
         } else {
             algo_buff.flag[9] = 1;

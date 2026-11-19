@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111",
+  "2.9-ee-990721",
   "--assembler-version",
   "2.9-ee-991111"
  ],
@@ -15,7 +15,8 @@
   "0x254e80"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "note": "regalloc only: original compares head in v1 (tail v0, loaded in the bne delay slot); ours uses v0 for head. Else-branch store order fixed by spelling the globals with the struct tag (typedef-name pointers get a different alias set). Tried: all frontends, -O1/-O3/-Os, no-sched/gcse/regmove/cse flags, cached tail local, returning the old tail, all if-branch store orders; 10-min permuter (with -fno-strict-aliasing variant) found nothing. Same shape in LinkMobjList/LinkBobjList (other TUs). | wave5/g5: tail/head locals before the test (19) and if/else store orders re-tried; still regalloc-only. | wave5/g5b: head/tail locals both orders (19), p->prev=head, chained assignment: 2/19. | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): local-alloc gives the block-0-local head pseudo the first free reg (v0); original needs v0 occupied in block 0 or head global ranked after a global tail; tail-in-block-0 gives the reverse (head v0/tail v1); cse folds head to $0 in the then-arm."
+ "state": "exact",
+ "score": 0,
+ "note": "regalloc only: original compares head in v1 (tail v0, loaded in the bne delay slot); ours uses v0 for head. Else-branch store order fixed by spelling the globals with the struct tag (typedef-name pointers get a different alias set). Tried: all frontends, -O1/-O3/-Os, no-sched/gcse/regmove/cse flags, cached tail local, returning the old tail, all if-branch store orders; 10-min permuter (with -fno-strict-aliasing variant) found nothing. Same shape in LinkMobjList/LinkBobjList (other TUs). | wave5/g5: tail/head locals before the test (19) and if/else store orders re-tried; still regalloc-only. | wave5/g5b: head/tail locals both orders (19), p->prev=head, chained assignment: 2/19. | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): local-alloc gives the block-0-local head pseudo the first free reg (v0); original needs v0 occupied in block 0 or head global ranked after a global tail; tail-in-block-0 gives the reverse (head v0/tail v1); cse folds head to $0 in the then-arm.",
+ "s2_r31_agent": "s2 r31 (subagent A, LinkLineList device): 2 -> MATCH, re-profiled to the exact siblings' 2.9-ee-990721 + 2.9-ee-991111 (the old 991111 sidecar profile is used by no exact sibling). FAKEMATCH identical-arm test in the else block (if (head == p) p->next = 0; else p->next = 0;) with head and tail locals: reading head there makes it a global pseudo (global-alloc gives it v1, as in the original) and the tail, a local of its own block, takes v0; the post-reload jump pass merges the arms and deletes the test (size equal). Supersedes s2_r13_agent."
 }

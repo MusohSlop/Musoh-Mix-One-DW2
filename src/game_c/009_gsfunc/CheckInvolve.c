@@ -169,14 +169,14 @@ void CheckInvolve(void)
                     if (target->info->team == info->rider->team) {
                         set_damage2(info->rider, target->info, &gAtkDataHorse2);
                         if (angle >= 0.0f)
-                            target->motion->angle = iv_wrap(unit->motion->direction + IV_PI / 2.0f);
+                            motion->angle = iv_wrap(unit->motion->direction + IV_PI / 2.0f);
                         else
-                            target->motion->angle = iv_wrap(unit->motion->direction - IV_PI / 2.0f);
+                            motion->angle = iv_wrap(unit->motion->direction - IV_PI / 2.0f);
                     } else {
                         int side;
                         set_damage2(info->rider, target->info, &gAtkDataHorse);
                         side = target->info->side != 0;
-                        msSeOn3D(side, 11, (unsigned char)(rand() % 4 + 58), target->motion->position);
+                        msSeOn3D(side, 11, (unsigned char)(rand() % 4 + 58), motion->position);
                     }
                     continue;
                 }

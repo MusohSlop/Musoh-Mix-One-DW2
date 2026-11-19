@@ -15,6 +15,10 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
+- Round 27 (~19:20Z): matches ModifyVertex (per-arm normal + count copy) and scenario_apear_army (mask set at its store),
+  both recorded. Helpers E/F/G run 3-4 idle parks each with a -dg/-dl first method (brief: scratchpad helper_brief.txt).
+  SetGraphicMode moved to the legal 990721+991111a profile (same 105). draw_farscene climb seed 377 in guest
+  /home/dw2/dw2-cache/s3/climb_fs (check out/ for improvements).
 - Round 26 (~18:55Z): every queue lane is empty; work comes from idle parks (`claim.py next --lane any --dry --parks 2`).
   Score-2 tie rows (Link*obj family, sceGsSetHalfOffset, g_SetEventName, UpdateCobj, load_stage_texture, init_stage_fog)
   stay with s2: run `claim.py who` first. Helper gains: army_leader_dead_check_and_mes 37, IYNMake 61, _updateRefImage 45.
