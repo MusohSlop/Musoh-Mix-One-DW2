@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,9 +15,9 @@
   "0x254840"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
  "note": "Declaring second before first gives the original s3/s4 assignment (the later-declared edge vector gets s4) but swaps their stack slots (original: the first-written edge at sp+64 in s4); also lw count/beq delay-slot order. Array/inner-block/declaration permutations tried. | wave5/g5: vsub order swaps / declaration splits 29-40.",
  "wave091_c": "Three fresh C source checks: baseline4, typed normal helper24, named edge aggregate17. RTL edge pointer pseudos each6refs/17life; GCSE creates second(sp64) r128 before first(sp80) r129, so tie allocates second=s3 then first=s4. Aggregate restores first atsp64 but then creates its pseudo first, yielding first=s3/second=s4. No source change; original4 retained.",
- "r4_U2": "Load polygon->original into a local before the null tests: dbr then fills the vertex-test delay slot with the original-pointer load as in the original (4 -> 2). Left: sp+64/sp+80 edge slots swapped; PRE hash buckets (39) order sp+64 (14094%39=15) before sp+80 (31), so sp+64 gets the lower pseudo/s3. N=35/37/41/43 would flip it; no code-neutral insn-count change found."
+ "r4_U2": "Load polygon->original into a local before the null tests: dbr then fills the vertex-test delay slot with the original-pointer load as in the original (4 -> 2). Left: sp+64/sp+80 edge slots swapped; PRE hash buckets (39) order sp+64 (14094%39=15) before sp+80 (31), so sp+64 gets the lower pseudo/s3. N=35/37/41/43 would flip it; no code-neutral insn-count change found.",
+ "s4_r21_match": "MATCH (s4 helper): Vector first, second; declared in that order (first at sp+64), plus the plane distance split into two statements (normal.w = ee_vdot3(...); normal.w = -normal.w;). The extra insns raise the gcse insn count past 80, so the PRE hash table grows from 39 to 41 buckets (max_cuid/2|1), sp+80 hashes first and gets the lower pseudo, and s3/s4 come out as in the original. Later passes remove the extra store/load, so the final code is unchanged. Profile set to the TU sibling profile 990721-divnop (no div.s here, identical code)."
 }
