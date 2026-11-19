@@ -21,7 +21,7 @@ void scenario_koroukan_allies(void)
 {
     int enemies[5] = { 3, 9, 10, 11, 12 };
     int allies[5] = { 8, 8, 13, 0, 4 };
-    SituGroupInfo *group, *ally, *unit;
+    SituGroupInfo *group, *ally;
     const KoroukanPlayer *player;
     int i, count, target, morale, found;
 
@@ -33,11 +33,11 @@ void scenario_koroukan_allies(void)
         algo_buff.flag[6] = 1;
     }
     if (!algo_buff.flag[7]) {
-        group = &group_info[1][2];
-        if (check_dead_for_leader(group)) {
+        SituGroupInfo *leader = &group_info[1][2];
+        if (check_dead_for_leader(leader)) {
             algo_buff.flag[7] = 1;
             algo_buff.flag[14] = 1;
-        } else if (check_dead_for_leader_down(group + 6)) {
+        } else if (check_dead_for_leader_down(leader + 6)) {
             SituGroupInfo *ally_group = &group_info[0][8];
             situ_push_message(65, 0, 0, ally_group->x, ally_group->z);
             algo_buff.flag[7] = 1;
@@ -47,10 +47,10 @@ void scenario_koroukan_allies(void)
         if (maindata.map != 3 || check_dead_for_leader(&group_info[1][3])) {
             algo_buff.flag[8] = 1;
         } else {
-            player = (const KoroukanPlayer *)maindata.player;
-            if (player->cell.packed != 0x20a) {
-                if (player->cell.packed == 0x30a
-                    && !(*player->status & 0x08000000)) {
+            const KoroukanPlayer *pl = (const KoroukanPlayer *)maindata.player;
+            if (pl->cell.packed != 0x20a) {
+                if (pl->cell.packed == 0x30a
+                    && !(*pl->status & 0x08000000)) {
                     algo_buff.flag[8] = 1;
                     situ_push_message(271, 0, 0, 0, 0);
                 }
@@ -68,11 +68,11 @@ void scenario_koroukan_allies(void)
     }
     if (!algo_buff.flag[10]) {
         found = 1;
-        unit = group_info[0];
-        for (i = 0; i < 255; i++, unit++) {
-            if (unit->hidden)
+        group = group_info[0];
+        for (i = 0; i < 255; i++, group++) {
+            if (group->hidden)
                 continue;
-            if ((unit->map_x == 4 && unit->map_y == 6) || (unit->map_x == 5 && unit->map_y == 5)) {
+            if ((group->map_x == 4 && group->map_y == 6) || (group->map_x == 5 && group->map_y == 5)) {
                 found = 0;
                 break;
             }
@@ -89,23 +89,23 @@ void scenario_koroukan_allies(void)
         }
     }
     if (!algo_buff.flag[11]) {
-        group = &group_info[1][2];
-        if (check_dead_for_leader(group)) {
+        SituGroupInfo *leader = &group_info[1][2];
+        if (check_dead_for_leader(leader)) {
             algo_buff.flag[11] = 1;
         } else {
             player = (const KoroukanPlayer *)maindata.player;
             if ((unsigned int)(player->cell.axes.x - 5) < 3 && player->cell.axes.y == 7) {
-                int army = group->army;
+                int army = leader->army;
                 algo_buff.flag[11] = 1;
                 scenario_apear_army(1, army, 1);
             } else {
                 found = 0;
-                unit = group_info[0];
-                for (i = 0; i < 255; i++, unit++) {
+                group = group_info[0];
+                for (i = 0; i < 255; i++, group++) {
                     if (i == maindata.leader)
                         continue;
-                    if (unit->x >= 28000.0f && unit->x <= 38000.0f && unit->z >= 46000.0f
-                        && unit->z <= 47000.0f) {
+                    if (group->x >= 28000.0f && group->x <= 38000.0f && group->z >= 46000.0f
+                        && group->z <= 47000.0f) {
                         found = 1;
                         break;
                     }
@@ -127,10 +127,11 @@ void scenario_koroukan_allies(void)
                 count++;
         }
         if (count > 0) {
+            int *e;
             target = rand() % count;
             count = 0;
-            for (i = 0; i < 5; i++) {
-                group = &group_info[1][enemies[i]];
+            for (i = 0, e = enemies; i < 5; i++, e++) {
+                group = &group_info[1][*e];
                 if (check_dead_for_leader(group))
                     continue;
                 if (count != target) {
@@ -154,12 +155,15 @@ void scenario_koroukan_allies(void)
             algo_buff.flag[12] = 1;
         }
     }
-    if (!algo_buff.flag[13] && group_info[0][0].map_x == 7 && group_info[0][0].map_y == 10) {
+    if (!algo_buff.flag[13]) {
+        group = group_info[0];
+        if (group->map_x == 7 && group->map_y == 10) {
         algo_buff.flag[13] = 1;
         situ_push_message(70, 0, 0, 0, 0);
         situ_push_message(71, 0, 0, 0, 0);
         situ_push_message(246, 1, group_info[1][0].army, 0, 0);
         situ_push_message(72, 0, 0, 39500.0f, 72500.0f);
+        }
     }
     if (!algo_buff.flag[14] && algo_buff.flag[12]) {
         if (algo_buff.flag[7]) {

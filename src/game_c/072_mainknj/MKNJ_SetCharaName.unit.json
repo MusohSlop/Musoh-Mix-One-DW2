@@ -1,29 +1,30 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2c1228"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 178,
- "r2_store_order_climb": "Hill climb over the texture-info store run (~800 builds): x after y/h and u after v gives 184 -> 178; no lower order found.",
- "blocker": "scheduling/allocation of the glyph-cell divide and TEX0 constant (statement-order sweep best 178)",
- "note": "Use the exact void GS packet-builder prototype, native sprite texture descriptor, and signed four-component colors. Generated instructions are unchanged at 184. Use the native 32-byte texture and palette records. Original offsets 0x40 and 0x24e0 select the glyph atlas at index 2 and its palette at index 295, also used by exact MKNJ_InitName. The glyph atlas is 42 cells per row at 24 pixels per cell. Direct MISMATCH 220/220 bytes, 10 relocations, no owned data. All comparison rows equal the prior baseline.",
- "attempts_2026_11_17": [
-  "native atlas and palette records 184, identical function bytes",
-  "texture packed before cell coordinates 214, explicit register fields in that phase 234",
-  "cell column and row snapshots 196",
-  "direct glyph-record field reads 203, isolated native texture-field grouping 209"
- ]
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2c1228"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 178,
+  "r2_store_order_climb": "Hill climb over the texture-info store run (~800 builds): x after y/h and u after v gives 184 -> 178; no lower order found.",
+  "blocker": "scheduling/allocation of the glyph-cell divide and TEX0 constant (statement-order sweep best 178)",
+  "note": "Use the exact void GS packet-builder prototype, native sprite texture descriptor, and signed four-component colors. Generated instructions are unchanged at 184. Use the native 32-byte texture and palette records. Original offsets 0x40 and 0x24e0 select the glyph atlas at index 2 and its palette at index 295, also used by exact MKNJ_InitName. The glyph atlas is 42 cells per row at 24 pixels per cell. Direct MISMATCH 220/220 bytes, 10 relocations, no owned data. All comparison rows equal the prior baseline.",
+  "attempts_2026_11_17": [
+    "native atlas and palette records 184, identical function bytes",
+    "texture packed before cell coordinates 214, explicit register fields in that phase 234",
+    "cell column and row snapshots 196",
+    "direct glyph-record field reads 203, isolated native texture-field grouping 209"
+  ],
+  "s3_r27": "The original frame is 16 B, saving s0 only, and s0 holds a dead second 42 (addiu s0,zero,42 at +0x64). That suggests the u and v divisions had separate 42 pseudos before reload, with the second divu gone by final (only one div-zero check). u computed first, v second matches the original's mult (u) / mult1 (v) pipes and the exact size (scratch mk/a1.c): score 184, similarity 0.291 vs 0.210, register_only 7. Reading tex->code twice keeps both divus: 203-208."
 }

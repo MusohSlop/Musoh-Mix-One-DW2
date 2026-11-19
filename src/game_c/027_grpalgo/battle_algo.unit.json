@@ -1,24 +1,25 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x23ad48"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 105,
- "blocker": "The draft remains 16 bytes shorter, with differences in the saved frame, damage setup scheduling and pointer registers.",
- "note": "Snapshot the defending army selectors before the timer reset and use the original signed army and side displacements from the full roster. The 784-byte draft resolves all four relocations.",
- "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 105.",
- "s3_r12": "Frame: the original's 112-byte frame has 16 more bytes of locals than from/to, which looks like an unused third float[4]. With `float from[4], to[4], dir[4];` the score is 101 (not committed, because the variable is unused). Copies: the original copies both data pointers (t9 = mine, t7 = other) and keeps the constant 2 in s2. Computing damage from group->data->attack and enemy->data->defense before `mine = group->data; other = enemy->data;` reproduces both copies, the s2 save and the full 800-byte size, but it scores 160-173 on register order. Still different there: the original loads other first and assigns enemy army/side to t5/t3, and damage takes a2 where ours uses a3. Splitting the atk/def variables scores 201-370."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x23ad48"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 105,
+  "blocker": "The draft remains 16 bytes shorter, with differences in the saved frame, damage setup scheduling and pointer registers.",
+  "note": "Snapshot the defending army selectors before the timer reset and use the original signed army and side displacements from the full roster. The 784-byte draft resolves all four relocations.",
+  "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 105.",
+  "s3_r12": "Frame: the original's 112-byte frame has 16 more bytes of locals than from/to, which looks like an unused third float[4]. With `float from[4], to[4], dir[4];` the score is 101 (not committed, because the variable is unused). Copies: the original copies both data pointers (t9 = mine, t7 = other) and keeps the constant 2 in s2. Computing damage from group->data->attack and enemy->data->defense before `mine = group->data; other = enemy->data;` reproduces both copies, the s2 save and the full 800-byte size, but it scores 160-173 on register order. Still different there: the original loads other first and assigns enemy army/side to t5/t3, and damage takes a2 where ours uses a3. Splitting the atk/def variables scores 201-370.",
+  "s3_r26_helperF": "Statement placement of mine/other, mine-only, other-only and timer reset: 105-355, no gain."
 }

@@ -1,27 +1,28 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x255d48"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 135,
- "blocker": "Save-record address duplication, byte reload scheduling, and remaining clock divide/register lifetimes.",
- "notes": "The original advances through officer totals at gstatus+0x166c in 80-byte steps. Address the full status object and preserve the seconds carry and elapsed minute quotient separately. Draft 576/600 bytes and all ten relocations resolved.",
- "stage142": "The character selector stores IDs 0 through 27, and set_engi_save_data persists that byte. The save writer uses 48-byte records at gstatus+0x17b0 and clear flags start at +0x1cf0, so 28 records are valid. The local array view fixes indices 16 through 27 while retaining the original payload and clock operations. One pinned build gives score 269 versus 217 on the old 16-entry view, with 576 compiled bytes against the 600-byte original and ten resolved relocations.",
- "saved_record_reads": "Keep the two scalar record reads separate from the bulk copy, as in the original address calculations. This restores the original 600-byte extent and improves original-offset coverage from 11 to 44 of 150 words, with ten resolved relocations and no owned data. Whole MISMATCH, alignment score 269 to 285.",
- "r2_record_view": "Address the 28 saved records through a typed status-overlay struct (as check_can_use_charactor does) so each record field read uses the original base+mult+displacement form, and copy the 32-byte extra block through source and destination pointers so the source base is gstatus+0x17c0 and the destination is a register as in the original. 285 -> 161; the copy now matches, but the compiled size grows to 616 B (an s0 spill); the tail %lo(sym) addressing and clock register roles remain.",
- "s2_r9_cse": "s2 r9: the original indexes all three saved-record reads with andi of the gstatus.map load (a2), ours reloads maindata.map. In cse an entry like (zero_extend (mem)) is not a bare MEM, so cse's invalidate drops it at every store, and the stored QI value is never forwarded through zero_extend; the three (zero_extend (mem maindata+16016)) loads survive cse. A u_char/int local for the index (231), the index from gstatus.map (226), zero stores after the reads (161) are not it.",
- "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 135."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x255d48"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 135,
+  "blocker": "Save-record address duplication, byte reload scheduling, and remaining clock divide/register lifetimes.",
+  "notes": "The original advances through officer totals at gstatus+0x166c in 80-byte steps. Address the full status object and preserve the seconds carry and elapsed minute quotient separately. Draft 576/600 bytes and all ten relocations resolved.",
+  "stage142": "The character selector stores IDs 0 through 27, and set_engi_save_data persists that byte. The save writer uses 48-byte records at gstatus+0x17b0 and clear flags start at +0x1cf0, so 28 records are valid. The local array view fixes indices 16 through 27 while retaining the original payload and clock operations. One pinned build gives score 269 versus 217 on the old 16-entry view, with 576 compiled bytes against the 600-byte original and ten resolved relocations.",
+  "saved_record_reads": "Keep the two scalar record reads separate from the bulk copy, as in the original address calculations. This restores the original 600-byte extent and improves original-offset coverage from 11 to 44 of 150 words, with ten resolved relocations and no owned data. Whole MISMATCH, alignment score 269 to 285.",
+  "r2_record_view": "Address the 28 saved records through a typed status-overlay struct (as check_can_use_charactor does) so each record field read uses the original base+mult+displacement form, and copy the 32-byte extra block through source and destination pointers so the source base is gstatus+0x17c0 and the destination is a register as in the original. 285 -> 161; the copy now matches, but the compiled size grows to 616 B (an s0 spill); the tail %lo(sym) addressing and clock register roles remain.",
+  "s2_r9_cse": "s2 r9: the original indexes all three saved-record reads with andi of the gstatus.map load (a2), ours reloads maindata.map. In cse an entry like (zero_extend (mem)) is not a bare MEM, so cse's invalidate drops it at every store, and the stored QI value is never forwarded through zero_extend; the three (zero_extend (mem maindata+16016)) loads survive cse. A u_char/int local for the index (231), the index from gstatus.map (226), zero stores after the reads (161) are not it.",
+  "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 135.",
+  "s3_r27_helperH": "135: the original's if tests a reload of maindata.b3e93 (lbu t0) that also serves as the loop guard/counter; ours forwards the stored gstatus.count register into the if, adding a second guard and an s0 spill (616 vs 600 B). Diagnostic only: a volatile read in the if gives 128 (confirms a non-forwarded reload is the lever). Comparison forms, gstatus.count, store-order swap, later count store: 135-141."
 }

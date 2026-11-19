@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x277a30"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 225,
- "note": "Separated frame/list access and reused 600-tick phase remainder; palette stores and RGBA scheduling remain. Native 144-byte packet and 24-byte RGBA vertex records recover the original frame and payload address sequence. Native GS vertices and the first animation active word preserve baseline. A single tick snapshot feeds both cycles, and dividing the 600-tick position at palette selection improves 248 to 234.",
- "s4_r8": "No install (234). Original keeps pulse in s4 and rem in s8 (ours swapped; statement and declaration orders do not move it). Case blocks: original stores color[] in near source order and uses two registers for the same constant (case 0: [0]=32 in v0, [1]/[4]=32 in a3), ours loads all constants first and stores out of order.",
- "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 225."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x277a30"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 225,
+  "note": "Separated frame/list access and reused 600-tick phase remainder; palette stores and RGBA scheduling remain. Native 144-byte packet and 24-byte RGBA vertex records recover the original frame and payload address sequence. Native GS vertices and the first animation active word preserve baseline. A single tick snapshot feeds both cycles, and dividing the 600-tick position at palette selection improves 248 to 234.",
+  "s4_r8": "No install (234). Original keeps pulse in s4 and rem in s8 (ours swapped; statement and declaration orders do not move it). Case blocks: original stores color[] in near source order and uses two registers for the same constant (case 0: [0]=32 in v0, [1]/[4]=32 in a3), ours loads all constants first and stores out of order.",
+  "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 225.",
+  "s3_r27_helperL": "No gain (225; profile 990721/991111 legal). Case blocks: CSE folds each case's equal constants into one pseudo and sched1 groups the stores; the original loads constants right before use (v0/a3/t2 cycling, some twice), like reload rematerialising an unallocated REG_EQUIV constant pseudo. First divergence: block-1 local-alloc - original 400 (p131) a3 and ticks%400 (p129) a2; ours a2/t0 with p119 in a3, so ocp (p87) gets a3 instead of t0. Global order 125 112 111 110 87 109 107 90 113. Tried index-order stores 234, chained constants 233, 6/3-arg setters 234/245, constant locals 240/284."
 }

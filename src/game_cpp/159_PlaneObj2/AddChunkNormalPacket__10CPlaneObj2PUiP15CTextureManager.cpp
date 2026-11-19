@@ -52,6 +52,11 @@ public:
     unsigned int *AddChunkNormalPacket(unsigned int *p, CTextureManager *tm);
 };
 
+union UL {
+    unsigned long ul;
+    unsigned int ui[2];
+};
+
 enum {
     DmaTagCnt = 0x10000000,
     VifTops = 0x8000,
@@ -67,6 +72,7 @@ enum {
 unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager *tm)
 {
     int cols1, n2, n, row, i;
+    int uv, vec, col;
     CPlaneVertex *v0, *v1, *base;
 
     cols1 = m_pData->m_cols + 1;
@@ -94,28 +100,27 @@ unsigned int *CPlaneObj2::AddChunkNormalPacket(unsigned int *p, CTextureManager 
             *(CMatrix *)p = m;
             p += 16;
         }
-        p[0] = ((n2 * 2 + 1) + (n2 * 3 + 1) + (n2 + 8 + n2 * 3) + 3) / 4 | DmaTagCnt;
+        unsigned long nloop;
+        p[0] = (((uv = n2 * 2 + 1) + (col = (nloop = (unsigned long)n2 | ((unsigned long)1 << 15), n2 + 8))) + ((vec = n2 * 3 + 1) + (n2 * 3 + 3))) / 4 | DmaTagCnt;
         p[1] = 0;
         p += 2;
         *p++ = 0;
         *p++ = VifUnpackV4_32 | (1 << 16) | VifTops;
-        *(unsigned long *)p = (unsigned long)n2 | ((unsigned long)1 << 15) | ((unsigned long)1 << 46)
+        ((UL *)p)->ul = nloop | ((unsigned long)1 << 46)
             | ((unsigned long)0x1c << 47) | ((unsigned long)0 << 58) | ((unsigned long)3 << 60);
-        ((unsigned long *)p)[1] = GifVertexRegisters;
+        ((UL *)p)[1].ul = GifVertexRegisters;
         p += 4;
         *p++ = (cols1 << 17) | 0x64008001;
-        base = m_pData->m_vertex + row * n;
-        v1 = base + n;
-        v0 = base;
-        const float uOffset = m_uOffset;
-        const float vOffset = m_vOffset;
+        v0 = m_pData->m_vertex + row * n;
+        v1 = v0 + n;
+        base = v0;
         for (i = 0; i < n; i++, v0++, v1++) {
             float uv0[4], uv1[4];
 
-            uv0[0] = v0->u + uOffset;
-            uv0[1] = v0->v + vOffset;
-            uv1[0] = v1->u + uOffset;
-            uv1[1] = v1->v + vOffset;
+            uv0[0] = v0->u + m_uOffset;
+            uv0[1] = v0->v + m_vOffset;
+            uv1[0] = v1->u + m_uOffset;
+            uv1[1] = v1->v + m_vOffset;
             *p++ = *(unsigned int *)&uv0[0];
             *p++ = *(unsigned int *)&uv0[1];
             *p++ = *(unsigned int *)&uv1[0];
