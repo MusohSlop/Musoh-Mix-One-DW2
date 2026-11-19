@@ -42,31 +42,6 @@ enum {
 extern OptionWork *ocp;
 extern unsigned int OFontSize[3];
 
-static __inline__ void SetSpritePos(OptionSprite *sprite, int x, int y,
-                                    int width, int height, int z)
-{
-    int x0 = gScreenX + x;
-    int x1 = x0 + width;
-    int scaled_y = y / gResV_div;
-    int origin_y = gScreenY;
-    int height_divisor = gResV_div;
-    int y0 = origin_y + scaled_y;
-    int y1 = y0 + height / height_divisor;
-
-    sprite->vertex[0].xyz.x = (unsigned int)x0 << 4;
-    sprite->vertex[0].xyz.y = (unsigned int)y0 << 4;
-    sprite->vertex[0].xyz.z = z;
-    sprite->vertex[1].xyz.x = (unsigned int)x1 << 4;
-    sprite->vertex[1].xyz.y = (unsigned int)y0 << 4;
-    sprite->vertex[1].xyz.z = z;
-    sprite->vertex[2].xyz.x = (unsigned int)x0 << 4;
-    sprite->vertex[2].xyz.y = (unsigned int)y1 << 4;
-    sprite->vertex[2].xyz.z = z;
-    sprite->vertex[3].xyz.x = (unsigned int)x1 << 4;
-    sprite->vertex[3].xyz.y = (unsigned int)y1 << 4;
-    sprite->vertex[3].xyz.z = z;
-}
-
 void OCommandMsgSetPosMcps2(int frame, int index, int startx, int starty, int fontindex, int special)
 {
     if (index < 173) {
@@ -94,7 +69,28 @@ void OCommandMsgSetPosMcps2(int frame, int index, int startx, int starty, int fo
                     height = width;
                     y = starty;
                 }
-                SetSpritePos(sprite, startx, y, width, height, GLYPH_DEPTH);
+                {
+                    int x0 = gScreenX + startx;
+                    int x1 = x0 + width;
+                    int scaled_y = y / gResV_div;
+                    int origin_y = gScreenY;
+                    int height_divisor = gResV_div;
+                    int y0 = origin_y + scaled_y;
+                    int y1 = y0 + height / height_divisor;
+
+                    sprite->vertex[0].xyz.x = (unsigned int)x0 << 4;
+                    sprite->vertex[0].xyz.y = (unsigned int)y0 << 4;
+                    sprite->vertex[0].xyz.z = GLYPH_DEPTH;
+                    sprite->vertex[1].xyz.x = (unsigned int)x1 << 4;
+                    sprite->vertex[1].xyz.y = (unsigned int)y0 << 4;
+                    sprite->vertex[1].xyz.z = GLYPH_DEPTH;
+                    sprite->vertex[2].xyz.x = (unsigned int)x0 << 4;
+                    sprite->vertex[2].xyz.y = (unsigned int)y1 << 4;
+                    sprite->vertex[2].xyz.z = GLYPH_DEPTH;
+                    sprite->vertex[3].xyz.x = (unsigned int)x1 << 4;
+                    sprite->vertex[3].xyz.y = (unsigned int)y1 << 4;
+                    sprite->vertex[3].xyz.z = GLYPH_DEPTH;
+                }
                 startx += width;
                 count++;
                 message = message->next;

@@ -1,6 +1,6 @@
 #include "003_system.h"
 
-extern u64 pad_old;
+extern volatile u64 pad_old;
 extern int bInitPad(int, int);
 extern int sceGsSyncV(int);
 extern int scePadSetMainMode(int port, int slot, int offs, int lock);

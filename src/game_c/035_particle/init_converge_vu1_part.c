@@ -25,12 +25,12 @@ extern void set_vu1_part_data(Part *, float direction[4], float spread, float sp
 void init_converge_vu1_part(const Vector*position,int id,U64 color,unsigned short count,float duration,float size,float rate){
  Vector direction;Part*p=getList(3);if(!p)return;
  set_vu1_part_obj(p,position,color,255,count);
- p->size=size;part_convP[id]=p;p->rate=rate;p->state=0;p->speed=duration;p->life=1.0f/duration;
+ p->id=id;part_convP[id]=p;p->size=size;p->rate=rate;p->state=0;p->speed=duration;p->life=1.0f/duration;
  p->texcoords[0][0]=0.001953125f;p->texcoords[0][1]=0.001953125f;p->texcoords[0][2]=1.0f;p->texcoords[0][3]=0.0f;
  p->texcoords[1][0]=0.001953125f;p->texcoords[1][1]=0.123046875f;p->texcoords[1][2]=1.0f;p->texcoords[1][3]=0.0f;
  p->texcoords[2][0]=0.123046875f;p->texcoords[2][1]=0.001953125f;p->texcoords[2][2]=1.0f;p->texcoords[2][3]=0.0f;
  p->texcoords[3][0]=0.123046875f;p->texcoords[3][1]=0.123046875f;p->texcoords[3][2]=1.0f;p->texcoords[3][3]=0.0f;
- p->update=converge_vu1_part_cont;p->draw=draw_vu1_part;p->id=id;
+ p->update=converge_vu1_part_cont;p->draw=draw_vu1_part;
  ee_copy16(&p->goal, position);
  /* The radial scatter path derives its direction from random angles. */
  set_vu1_part_data(p, direction.component, 1.100000023841858f, 15.0f);

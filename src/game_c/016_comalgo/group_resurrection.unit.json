@@ -16,8 +16,9 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 8,
+  "score": 6,
   "note": "legacy draft from boundaries.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E: 75->36 via current-before-max assignment, timer2 initialization before mode, and address-of Cell mask access. Eight attempts; remaining spawn stores, reserve branch shape, final flag-store schedule. Second bounded pass: eight attempts; current baseline36. Reverse spawn stores36, chained coordinates36, struct Point copies62, reverse reserve arm57, explicit goto arm57, no-strict-aliasing241, no-thread-jumps36. No source retained.",
   "checkpoint173": "The spawn lookup takes a read-only two-byte point and writes the subcell index at group offset +0x27. The 32-byte definition and signed 16-bit group HP fields agree with the native layout and matching occupancy check. These declarations preserve identical relocated instructions at score 36 and 768 bytes. Eight pinned builds leave the coordinate store scheduling and reserve branch order open.",
-  "r1_L1": "36 -> 8: reserve read directly from maindata.reserve (keeps the base+0x3e40 pointer in s1), reserve>=units arm first (native fallthrough subtract arm, bnel to the zero arm), spawn coordinates stored z before x. Left: spawn.x/z load order vs local-alloc register pairing (x loaded first but in v0)."
+  "r1_L1": "36 -> 8: reserve read directly from maindata.reserve (keeps the base+0x3e40 pointer in s1), reserve>=units arm first (native fallthrough subtract arm, bnel to the zero arm), spawn coordinates stored z before x. Left: spawn.x/z load order vs local-alloc register pairing (x loaded first but in v0).",
+  "r3_Q2_spawn_store_order": "8 -> 6: spawn copies written from.z, destination.z, destination.x, from.x (best of all 24 orders); sb stores now issue 30,31,34 in original order. Left: spawn.z is still loaded before spawn.x and the destination.z store issues early; u8/int x/z locals regress to 22."
 }

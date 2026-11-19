@@ -56,17 +56,16 @@ extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WE
 extern "C" void SetParallelLight__13CSceneManager(CScene09*),SetStageVisible__2SRb(bool);
 
 #define SINGLE(i,am,wm) \
- SetMotion__13CBaseModelObjP11CMotionData(s->actors[i],MOT(am)); \
- Single(s->actors[i],MDL(w[i]),MOT(wm));
+ SetMotion__13CBaseModelObjP11CMotionData(actors[i],MOT(am)); \
+ Single(actors[i],MDL(w[i]),MOT(wm));
 #define LEFT(i,am,wm) \
- SetMotion__13CBaseModelObjP11CMotionData(s->actors[i],MOT(am)); \
- Left(s->actors[i],MDL(w[i]),MOT(wm));
+ SetMotion__13CBaseModelObjP11CMotionData(actors[i],MOT(am)); \
+ Left(actors[i],MDL(w[i]),MOT(wm));
 #define DUAL(i,am,wl,wr) \
- SetMotion__13CBaseModelObjP11CMotionData(s->actors[i],MOT(am)); \
- Dual(s->actors[i],MDL(w[i]),MDL(GetOppositeWeapon__Fi(w[i])),MOT(wr),MOT(wl));
+ SetMotion__13CBaseModelObjP11CMotionData(actors[i],MOT(am)); \
+ Dual(actors[i],MDL(w[i]),MDL(GetOppositeWeapon__Fi(w[i])),MOT(wr),MOT(wl));
 
 void CScene09::Init(const _SOpeningInfo&opening){
- CScene09*s=this;
  const Scene09Info&info=opening.scene09;
  int w[3];int i;
  _13CSceneManager$m_nCurrentTick=0;
@@ -74,24 +73,24 @@ void CScene09::Init(const _SOpeningInfo&opening){
  _10CBaseScene$m_clothArray[0]->Visible(true);
  for(i=0;i<3;i++){
   w[i]=GetWeaponID__Fii(info.leader[i],9);
-  s->actors[i]=_10CBaseScene$m_leaderArray[info.leader[i]];
-  s->actors[i]->Visible(true);s->actors[i]->SetActive(true);
-  s->actors[i]->ResetCloth();
+  actors[i]=_10CBaseScene$m_leaderArray[info.leader[i]];
+  actors[i]->Visible(true);actors[i]->SetActive(true);
+  actors[i]->ResetCloth();
  }
  switch(info.leader[0]){
- case 24:SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(224));break;
- case 6:SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(225));break;
- case 27:SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(226));break;
- case 18:SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(227));break;
- case 22:SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(228));break;
- case 23:SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(229));break;
- case 2:SetMotion__13CBaseModelObjP11CMotionData(s->actors[0],MOT(230));break;
+ case 24:SetMotion__13CBaseModelObjP11CMotionData(actors[0],MOT(224));break;
+ case 6:SetMotion__13CBaseModelObjP11CMotionData(actors[0],MOT(225));break;
+ case 27:SetMotion__13CBaseModelObjP11CMotionData(actors[0],MOT(226));break;
+ case 18:SetMotion__13CBaseModelObjP11CMotionData(actors[0],MOT(227));break;
+ case 22:SetMotion__13CBaseModelObjP11CMotionData(actors[0],MOT(228));break;
+ case 23:SetMotion__13CBaseModelObjP11CMotionData(actors[0],MOT(229));break;
+ case 2:SetMotion__13CBaseModelObjP11CMotionData(actors[0],MOT(230));break;
  }
  if(info.leader[0]==2){
-  Human09*a=s->actors[0];Actor09*r=&a->weapon[0];r->SetActive(false);r->Visible(false);r->Detach();
+  Human09*a=actors[0];Actor09*r=&a->weapon[0];r->SetActive(false);r->Visible(false);r->Detach();
   HideL(a);
  }else{
-  Single(s->actors[0],MDL(w[0]),MOT(231));
+  Single(actors[0],MDL(w[0]),MOT(231));
  }
  for(i=1;i<3;i++){
   switch(info.leader[i]){
@@ -118,12 +117,12 @@ void CScene09::Init(const _SOpeningInfo&opening){
    break;
   }
  }
- s->actors[1]->SetSecondary(MOT(232));
- s->actors[2]->SetSecondary(MOT(233));
+ actors[1]->SetSecondary(MOT(232));
+ actors[2]->SetSecondary(MOT(233));
  InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(22,_10CBaseScene$m_clothArray);
- {Human09*a=s->actors[1];for(int j=0;j<a->count;j++)Activate__9CClothObjb(a->cloth[j],false);}
- {Human09*a=s->actors[2];for(int j=0;j<a->count;j++)Activate__9CClothObjb(a->cloth[j],false);}
- SetParallelLight__13CSceneManager(s);
+ {Human09*a=actors[1];for(int j=0;j<a->count;j++)Activate__9CClothObjb(a->cloth[j],false);}
+ {Human09*a=actors[2];for(int j=0;j<a->count;j++)Activate__9CClothObjb(a->cloth[j],false);}
+ SetParallelLight__13CSceneManager(this);
  SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,_13CSceneManager$m_pCamera,info.time,info.weather,9);
  _vFadeColor[3]=128;
  SetStageVisible__2SRb(false);

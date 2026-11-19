@@ -31,7 +31,7 @@ extern CmdDataTable _data_table;
 extern int sif0_handleid;
 
 typedef unsigned int sceSifQword __attribute__((mode(TI)));   /* u_long128 */
-extern void isceSifSetDChain(void);
+extern int isceSifSetDChain(void);
 extern int DisableDmac(int);
 extern int RemoveDmacHandler(int, int);
 extern void sceSifWriteBackDCache(void *, int);

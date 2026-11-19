@@ -27,7 +27,7 @@ void group_resurrection(struct Group *group){
  if(check_field_over_unit(group,&spawn,0))return;
  if(check_field_over_unit(group,&spawn,1))return;
  get_opposite_player_base_point(group,&spawn);
- group->from.z=spawn.z;group->from.x=spawn.x;group->destination.z=spawn.z;group->destination.x=spawn.x;group->wait=0;
+ group->from.z=spawn.z;group->destination.z=spawn.z;group->destination.x=spawn.x;group->from.x=spawn.x;group->wait=0;
  definition=group->definition;
  group->x=group->targetX;group->z=group->targetZ;
  group->oldX=group->targetX;group->oldZ=group->targetZ;

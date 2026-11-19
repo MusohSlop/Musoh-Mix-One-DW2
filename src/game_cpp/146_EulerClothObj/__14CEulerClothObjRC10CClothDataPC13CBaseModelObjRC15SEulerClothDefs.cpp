@@ -95,7 +95,7 @@ struct SEulerClothDefs {
     int calcPerFrame;           /* 0x20 */
     int iterations;             /* 0x24 */
     bool flat;                  /* 0x28 */
-    int collision;              /* 0x2c */
+    enum ECollision { NO_COLLISION, COLLISION } collision;  /* 0x2c: 0/1 in s_clothDefs */
 };
 
 typedef float CollisionMatrix[4][4];

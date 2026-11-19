@@ -75,7 +75,6 @@ void default_data_revision(void)
         }
     }
     {
-        int attack_bonus = bonus;
         attack_diff = maindata.attack - gstatus_init.player[maindata.character].attack;
         defense_diff = maindata.defense - gstatus_init.player[maindata.character].defense;
         if (maindata.difficulty == 1)
@@ -85,6 +84,8 @@ void default_data_revision(void)
         else
             divisor = 1;
 
+        {
+        int attack_bonus = bonus;
         /* Walk the two contiguous side rows with the native EE address. */
         group = &group_def_data[0][0];
         for (side = 0; side < 2; side++) {
@@ -117,6 +118,7 @@ void default_data_revision(void)
                 else
                     group->hp = hp;
             }
+        }
         }
     }
 }

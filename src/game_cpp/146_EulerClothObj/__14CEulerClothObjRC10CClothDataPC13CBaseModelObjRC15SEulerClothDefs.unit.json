@@ -18,8 +18,7 @@
   "0x2e9730"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
  "note": "wave6/big2c: written from the asm; wave6/big2e: profile 990721-divnop/991111a (as Tick) 423->229; bending test as if (flag2 && bending) .. else if (bending) 229->136; wave6/big2f tried (no gain): original frame is force temp sp+0, SDegree init sp+16, CVector(0,0,0) sp+48, SDegree by-value v sp+64 (count loads precede both temps); SDegree init(CVector(0,0,0),3) local gives that layout but elides the v copy (167); SDegree default-arg reference (181), by-value matrix param (136), SDegree defaults (167/181), CVector3N with a local init (count first, but &init rematerialized, 166); CVector3N(int n) { const CVector &init = CVector(); ... } reproduces the force part (count first, &temp spilled at 112) but scores 152 overall (force address now before Unit, degree temps still in the wrong slots)",
  "blocker": "The 1448-byte candidate loads the frame count before the collision setting. Both loads otherwise match.",
  "degree_default": "Pass the default direction to FullFreedom by const reference while retaining SDegree's by-value copy. The two temporary addresses now match the reference. The relocated checker reports MISMATCH with all 32 relocations resolved.",
@@ -43,5 +42,6 @@
   "retained": "Global interaction parameters/call use gravity then wind, preserving member values and recovering original argument-temporary slots. Capture collision before calcPerFrame store to recover original branch delay-slot.",
   "remaining": "Independent scheduler ties and inlined member-copy pointer allocation; no unsupported permutations attempted."
  },
- "native_collision_and_interaction": "Cylinder vtable slot +0x28 dispatches CorrectScale. Use the actual collision base and cloth particle spacing and neighbor records. The exact out-of-line global interaction constructor takes gravity by const reference, drag and damping as floats, and wind by value. It subtracts damping in the drag initializer. The native signature restores the vector copy registers and surrounding schedule. Direct MISMATCH at 1448/1448 bytes with 32 resolved relocations and no owned data."
+ "native_collision_and_interaction": "Cylinder vtable slot +0x28 dispatches CorrectScale. Use the actual collision base and cloth particle spacing and neighbor records. The exact out-of-line global interaction constructor takes gravity by const reference, drag and damping as floats, and wind by value. It subtracts damping in the drag initializer. The native signature restores the vector copy registers and surrounding schedule. Direct MISMATCH at 1448/1448 bytes with 32 resolved relocations and no owned data.",
+ "r3_Q1_collision_enum": "MATCH: SEulerClothDefs::collision (0/1 words in s_clothDefs) typed as an enum instead of int. Its load no longer aliases the int count store of the interactions array, so it issues before the calcPerFrame load as in the original."
 }

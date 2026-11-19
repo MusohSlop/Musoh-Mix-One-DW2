@@ -32,16 +32,22 @@ extern void _ControlSheetFire(Sheet *, int);
 extern void _ControlEffectFireSmoke(Sheet *, int);
 
 void g_SetEffectFixFire(EveFire *fire){
- Sheet *sheet;unsigned short lifetime;float size;
+ Sheet *sheet;float fire_size;unsigned short lifetime;float size;
  float direction[4];
- direction[0]=0.0f;direction[1]=0.0f;direction[2]=0.0f;direction[3]=1.0f;
- _pfPos[0]=(Vector *)((EveObj *)fire->object[0])->position;
- _pfPos[1]=(Vector *)((EveObj *)fire->object[1])->position;
- fire->position[1]-=80.0f;
+ {
+  EveObj *object=(EveObj *)fire->object[0];
+  float height=fire->position[1];
+  _pfPos[0]=(Vector *)object->position;
+  object=(EveObj *)fire->object[1];
+  fire->position[1]=height-80.0f;
+  _pfPos[1]=(Vector *)object->position;
+ }
  lifetime=fire->counter;
+ direction[0]=0.0f;direction[1]=0.0f;direction[2]=0.0f;direction[3]=1.0f;
  sheet=getList(2);
+ fire_size=60.0f;
  if(sheet){
-  set_sheet_obj(sheet,(const Vector *)fire->position,60.0f,60.0f,FIRE1_TEX,255);
+  set_sheet_obj(sheet,(const Vector *)fire->position,fire_size,fire_size,FIRE1_TEX,255);
   sheet->life=lifetime;
   sheet->delay=2;
   sheet->rotation.v[0]=0;sheet->rotation.v[1]=0;sheet->rotation.v[2]=0;

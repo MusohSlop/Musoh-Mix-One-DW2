@@ -51,7 +51,7 @@ int MMcSizeChkSub(int show_errors)
                 return CardResult(c);
             } else {
                 if (c->free >= SAVE_CLUSTERS_REQUIRED) {
-                    Mc2Data.state = STATE_AFTER_SIZE_CHECK;
+                    card->state = STATE_AFTER_SIZE_CHECK;
                     return 0;
                 }
                 return SIZE_CHECK_ERROR;
@@ -78,7 +78,7 @@ int MMcSizeChkSub(int show_errors)
                 return CardResult(c);
             } else {
                 if (c->free >= SAVE_CLUSTERS_REQUIRED) {
-                    Mc2Data.state = STATE_AFTER_SIZE_CHECK;
+                    card->state = STATE_AFTER_SIZE_CHECK;
                     return 0;
                 }
                 c->message2 = MSG_INSUFFICIENT_SPACE;

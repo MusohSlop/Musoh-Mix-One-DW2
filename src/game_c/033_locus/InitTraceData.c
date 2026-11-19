@@ -31,10 +31,11 @@ void InitTraceData(TraceData *trace, int type)
         ((int *)((unsigned int)trace + i * sizeof(Locus)))[TraceTex0HighWord] =
             (int)(gLocusTex0 >> 32) + (type << 6);
         for (j = 0; j < 34; j++) {
-            point = (int *)((unsigned int)trace + i * sizeof(Locus) + j * sizeof(LocusVertex));
-            point[TraceRedWord] = gLocusColor[type][0];
-            point[TraceRedWord + 1] = gLocusColor[type][1];
-            point[TraceRedWord + 2] = gLocusColor[type][2];
+            point = (int *)((unsigned int)trace + (i * sizeof(Locus) + j * sizeof(LocusVertex)));
+            point += 4;
+            point[TraceRedWord - 4] = gLocusColor[type][0];
+            point[TraceRedWord - 3] = gLocusColor[type][1];
+            point[TraceRedWord - 2] = gLocusColor[type][2];
         }
     }
 }

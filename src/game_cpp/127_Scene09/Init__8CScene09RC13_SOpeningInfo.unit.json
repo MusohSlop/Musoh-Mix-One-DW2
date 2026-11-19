@@ -18,9 +18,9 @@
   "0x2dce98"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 1,
+ "state": "exact",
  "blocker": "spill reload regs (v0/a0/v1), loop counter spill store placement",
  "note": "wave6/big5: first draft from the 129_Scene10 Init helpers.; wave091-C: recovered native CScene09::Init declaration, unchanged score 191. Explicit bone selection and do/while loop unchanged; no-GCSE 2192. Five attempts; code and relocated jump-table entries remain nonmatching. Additional sixth C attempt: separate second-loop index scope worsens to332; prior native source retained.",
- "r1_L5_secondary_range": "Motion09::Range stores data again before resetting the frame range (as the exact CScene08::SetupCut6 start helper). 191 -> 1. Left: the first SetSecondary skip branch targets the s reload in the join block (orig skips it, 0x9c0); helper store order, motion temporaries and actor locals unchanged at 1."
+ "r1_L5_secondary_range": "Motion09::Range stores data again before resetting the frame range (as the exact CScene08::SetupCut6 start helper). 191 -> 1. Left: the first SetSecondary skip branch targets the s reload in the join block (orig skips it, 0x9c0); helper store order, motion temporaries and actor locals unchanged at 1.",
+ "r3_Q1_implicit_this": "MATCH: use the implicit this (actors[i], SetParallelLight(this)) instead of a CScene09 *s = this copy. With the readonly this pseudo, dbr treats the join-block reload of its spill slot as redundant, so the first SetSecondary skip branch jumps past it (0x9c0)."
 }

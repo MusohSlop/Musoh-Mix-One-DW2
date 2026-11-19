@@ -34,11 +34,15 @@ void BowAiming(BowPlayer *player)
     actor = player->actor;
     if (M2C_FIELD(actor, s16 *, 0x3C) == 0x4C) {
         player->lock = 0;
-        goto block_8;
+        goto aim;
     }
-    if (M2C_FIELD(player, s64 *, 8) != 0) {
-        player->lock = 0;
-block_8:
+    if (M2C_FIELD(player, s64 *, 8) == 0) {
+        BowLockOn(player);
+        return;
+    }
+    player->lock = 0;
+aim:
+    {
         temp_f1 = actor->aim_x;
         if (((const BowAimSettings *)&gstatus)->invert_horizontal == 1) {
             var_f1 = temp_f1 - ((((f32) M2C_FIELD(player, s32 *, 0xC) / 127.0f) * 3.1415927f) / 180.0f);
@@ -113,7 +117,5 @@ block_36:
 block_38:
             actor->aim_y = var_f2;
         }
-        return;
     }
-    BowLockOn(player);
 }

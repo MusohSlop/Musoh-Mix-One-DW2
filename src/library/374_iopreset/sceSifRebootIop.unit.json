@@ -15,8 +15,8 @@
   "0x3290a0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 5,
+ "state": "exact",
+ "r3_int_return_decl": "Matches once the SDK prototype in the TU header returns int (isceSifSetDChain / sceSifExitRpc); the caller keeps the returned value live in v0. User-approved header change; all exact units in 369_sifcmd and 374_iopreset still MATCH.",
  "blocker": "Five register substitutions remain in the prefix-copy loop. Original uses v1 for its first signed-byte test and a1 for copied bytes. Retained the actual void sceSifExitRpc declaration.",
  "wave091": "Wave 091: local scan pointer 32, reused parameter as output pointer 40, for/split-increment copies 29, for scan 32, deferred prefix 85, for prefix 29. Retained baseline29.",
  "wave112": "Recover the shared scan/destination pointer from c565f80a while preserving the actual void sceSifExitRpc declaration. Use unsigned target-address arithmetic for the length plus prefix and terminator. Canonical valid MISMATCH 248/248 B, score 5; all 41 B of owned .rodata match. Historical score 0 required a conflicting return declaration and was excluded."

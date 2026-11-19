@@ -20,7 +20,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 6,
+ "score": 4,
  "node_pose_snapshot": "Read the node array before selecting a read-only pose. The original node address operand order returns, with 372 code bytes and all five relocations checked.",
  "node_count_reload": "Refresh the model pointer after Translate for the next node-count check. This restores the original model reload and 372-byte code extent. Relocated MISMATCH with all five relocations resolved.",
  "next_model_snapshot": "Take the next model pointer before the three scale stores, then assign it to the loop-test model pointer after those stores. The pinned check restores six instructions at their original offsets without losing any. MISMATCH at 372 of 372 bytes, 87 of 93 words and five resolved relocations. The remaining six words are in the prologue and the motion state address and stores.",
@@ -35,5 +35,6 @@
   ],
   "rejected": "No-GCSE and no-CSE-follow-jumps independently remain31; explicit positive guard/do-while recovers original body model reload but rotates index/stride registers and removes loop padding (38); inner index initialization34. Original31 source retained.",
   "remaining": "First CSE reuses the rotated loop condition model pointer in the body; independent motion-state pointer allocation, loop-base addition order and tail reload schedule remain. No unsupported volatile or padding."
- }
+ },
+ "r3_Q2_motion_before_frame": "6 -> 4: store m_motion.motion before state->frame (start, flag, motion, frame). The motion-state base takes the original v1. Left: frame store issues last instead of first, and the a0->s2 prologue copy sits before sd s4 (all 24 orders of the four stores tried: best 4)."
 }

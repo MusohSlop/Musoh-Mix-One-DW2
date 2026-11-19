@@ -12,17 +12,19 @@ void InitFeedBack(u64 fbp_bits)
     int bank;
     unsigned int row_offset;
     const ConfigRegs *display;
+    DispEnv *rows;
 
     display = (const ConfigRegs *)gpDBuffPtr;
     FeedBackID = 0;
+    rows = Crtc1DispEnv[0];
     row_offset = 0;
     bank = 1;
     page_offset = 0;
     do {
         const unsigned char *source = (const unsigned char *)display
             + sizeof(display->head) + sizeof(display->dispfb);
-        DispEnv *entry = (DispEnv *)(row_offset + (unsigned int)Crtc1DispEnv);
-        unsigned int page = (unsigned int)((long long)fbp + page_offset);
+        unsigned int page = (unsigned int)(page_offset + (long long)fbp);
+        DispEnv *entry = (DispEnv *)((unsigned int)rows + row_offset);
         int field = 1;
         do {
             GsDispFb fb = entry->dispfb;

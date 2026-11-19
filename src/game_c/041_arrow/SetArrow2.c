@@ -43,16 +43,6 @@ extern U64 gLocusTex0;
 extern void sceVu0ApplyMatrix(Vector *, const Matrix *, const Vector *);
 extern void TransMatrix(Matrix *, const Vector *);
 
-/* Access the same matrix through its column and quadword views. */
-static __inline__ void copy_matrix(Matrix *dst, const Matrix *src)
-{
-    ee_u128 a = src->quad[0], b = src->quad[1], c = src->quad[2], d = src->quad[3];
-    dst->quad[0] = a;
-    dst->quad[1] = b;
-    dst->quad[2] = c;
-    dst->quad[3] = d;
-}
-
 int SetArrow2(Vector *position, Vector *angles, ArrowOwner *owner, int mode)
 {
     int index = gArrowNowNum;
@@ -95,8 +85,8 @@ int SetArrow2(Vector *position, Vector *angles, ArrowOwner *owner, int mode)
     arrow->velocity.w = 0.0f;
 
     TransMatrix(matrix, &arrow->position);
-    base[0].transform[index].column[3].w = 0.0f;
-    copy_matrix(&base[1].transform[index], &base[0].transform[index]);
+    gArrowLW[0].transform[index].column[3].w = 0.0f;
+    EE_COPY_MATRIX(&gArrowLW[1].transform[index], &base[0].transform[index]);
 
     owner_type = 0;
     if (owner)

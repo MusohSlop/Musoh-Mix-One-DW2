@@ -17,8 +17,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 67,
+ "score": 63,
  "blocker": "Shared texture cursor and loop counter recover group allocation and required group-data reload. Remaining first-loop scheduling, retained MKNJ_Tex high address and final name/setup scheduling; six fresh checks.",
  "note": "Checkpoint 138: original group-definition offsets and 7-byte unit data records establish the character/subordinate names and the units gate. Explicit 24-pixel glyph origins use the same unsigned cell code as the name renderer. Identical diff at score 67, 508/516 B MISMATCH. Eight bounded checks.",
- "native_atlas_table_bounds": "Eight pinned builds. Original +0x14, +0xf8 and +0x18c show 256 texture entries in each atlas pass; +0x74, +0xd8 and +0xe0 establish two banks of 255 80-byte group records. Derive these counts from the declared tables and keep the signed bank guard at +0xd8. The retained source preserves every relocated instruction at score 67. Direct MISMATCH 508/516 bytes, 19 resolved relocations and no owned data. Sharing the first and third atlas bases reached 516 bytes at score 74 and was discarded."
+ "native_atlas_table_bounds": "Eight pinned builds. Original +0x14, +0xf8 and +0x18c show 256 texture entries in each atlas pass; +0x74, +0xd8 and +0xe0 establish two banks of 255 80-byte group records. Derive these counts from the declared tables and keep the signed bank guard at +0xd8. The retained source preserves every relocated instruction at score 67. Direct MISMATCH 508/516 bytes, 19 resolved relocations and no owned data. Sharing the first and third atlas bases reached 516 bytes at score 74 and was discarded.",
+ "r3_Q6": "Round the cursor to the next atlas row as (cursor / 42 + 1) * 42, so the add reuses the 42 register like the original addu at +0x14c (67 to 63). Profile sweep (990721, 991111, shortloop, divnop, gcse on/off, three assemblers) found nothing better."
 }

@@ -16,6 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 16,
-  "note": "register allocation of the mask copy and block coordinates; structure and size match | wave091/E: 36->16 via shared AllBlocks helper taking byte mask. Int/value-coordinate helper, mask types/copies no gain; eight variants total. Second pass: baseline16; separate int-first/byte-second helpers46; caller m byte16; caller mask byte58. No source retained before ownership transfer to fresh C++ geometry rows. The exact caller identifies the current and destination cell pairs at 0x1e and 0x22. The original splits the destination byte at 0x27 by five to index the fine blocks. Typed coordinates retain all relocated instructions."
+  "score": 9,
+  "note": "register allocation of the mask copy and block coordinates; structure and size match | wave091/E: 36->16 via shared AllBlocks helper taking byte mask. Int/value-coordinate helper, mask types/copies no gain; eight variants total. Second pass: baseline16; separate int-first/byte-second helpers46; caller m byte16; caller mask byte58. No source retained before ownership transfer to fresh C++ geometry rows. The exact caller identifies the current and destination cell pairs at 0x1e and 0x22. The original splits the destination byte at 0x27 by five to index the fine blocks. Typed coordinates retain all relocated instructions.",
+  "r3_direct_first_mask": "Pass the block mask m straight to the first AllBlocks call instead of through the reused mask variable: mask is then a single-arm local and the loop-register numbering returns (16 -> 9). Remaining: the original keeps a plain copy daddu t4,a1 of m for the first loop (ours andi t4,a1,0xff; uchar/ushort/int m and param types 9-46) and reuses t7 for the second flag."
 }

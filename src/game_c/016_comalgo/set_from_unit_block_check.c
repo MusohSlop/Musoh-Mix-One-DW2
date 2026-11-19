@@ -36,8 +36,7 @@ void set_from_unit_block_check(BcUnit *g)
     int mask, m;
     if (g->data->kind == 4) return;
     m = g->block_mask;
-    mask = m;
-    if (!AllBlocks(g, mask)) return;
+    if (!AllBlocks(g, m)) return;
     mask = (m & 1) ? 2 : 1;
     if (AllBlocks(g, mask)) return;
     if (block_data[g->destination.x * CELL_BLOCKS + g->destination_block / CELL_BLOCKS][g->destination.z * CELL_BLOCKS + g->destination_block % CELL_BLOCKS] & 1) g->block_mask = 1;

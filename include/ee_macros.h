@@ -757,6 +757,16 @@ static __inline__ void ee_vu0_apply_matrix_trans(void *out, const void *m, const
         "sq $6, 0(%0)\n\tsq $7, 16(%0)\n\tsq $8, 32(%0)\n\tsq $9, 48(%0)" \
         : : "r"(dst), "r"(src) : "$6", "$7", "$8", "$9", "memory")
 
+/* EE_COPY_MATRIX(dst, src) (statement macro): copy a whole 4x4 float matrix as one block, the
+   inline body of sceVu0CopyMatrix (lq/sq through fixed a2,a3,t0,t1 in the asm text).
+   Models: lq $6,0(src) ; lq $7,16(src) ; lq $8,32(src) ; lq $9,48(src) ;
+           sq $6,0(dst) ; sq $7,16(dst) ; sq $8,32(dst) ; sq $9,48(dst)
+   Evidence: SetArrow2 bank copy (round 2, lane D). Full-matrix sibling of EE_COPY_MATRIX3_VF0ROW. */
+#define EE_COPY_MATRIX(dst, src) \
+    __asm__ volatile("lq $6, 0(%1)\n\tlq $7, 16(%1)\n\tlq $8, 32(%1)\n\tlq $9, 48(%1)\n\t" \
+        "sq $6, 0(%0)\n\tsq $7, 16(%0)\n\tsq $8, 32(%0)\n\tsq $9, 48(%0)" \
+        : : "r"(dst), "r"(src) : "$6", "$7", "$8", "$9", "memory")
+
 /* ee_vu0_store_vumem_viadd (PROVISIONAL: no byte-identical user yet; requested by wave-6 big5d):
    the ee_vu0_store_vumem sequence with `viadd vi1,vi0,vi1` and two vnops in place of the
    second three-vnop run.

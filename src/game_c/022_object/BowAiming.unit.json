@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 120,
+ "score": 91,
  "note": "Literal ranges follow matched source occurrences: first 10 literals at 0x3ba280, then the upper-pitch/later sequence at 0x3ba2ac, omitting original lower-pitch -pi at 0x3ba2a8. Both full ranges check MATCH (40+68 B), function MISMATCH. Prior baseline was INVALID without .lit4 bindings.",
- "blocker": "wave091/C: corrected BowLockOn(void *player) call using the exact sibling implementation. Lower yaw wrap branch is explicit. Original lower-pitch wrap has an extra -pi literal load (0x3ba2a8) missing in candidate; remaining FP/register copies and tail layout. Parked after eight attempts."
+ "blocker": "wave091/C: corrected BowLockOn(void *player) call using the exact sibling implementation. Lower yaw wrap branch is explicit. Original lower-pitch wrap has an extra -pi literal load (0x3ba2a8) missing in candidate; remaining FP/register copies and tail layout. Parked after eight attempts.",
+ "r3_q5_lockon_fallthrough": "Test the second lock-on condition as == 0 with the BowLockOn tail call inside it, keeping the per-arm lock clears: the original beql/bnel + j BowLockOn fall-through layout returns. 120 -> 91. Player/actor a2/a1 roles and the a0 reload in the j slot remain."
 }

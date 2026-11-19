@@ -15,8 +15,8 @@
     "0x280510"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 107,
+  "state": "exact",
   "note": "Recover the option position, linked message list and RGBAQ sprite packet layouts. Advance the parallel list, map and image-info cursors as each is read. Native 96-byte message records and a byte cursor over list heads recover the original +0x39050 start and zero-offset head load (114 to 107). The alpha shift preserves signed-word extension.",
-  "blocker": "Loop setup/register allocation and primitive packing schedule remain."
+  "blocker": "Loop setup/register allocation and primitive packing schedule remain.",
+  "r3_Q6": "MATCH: index the list, map and image tables by a 44..71 loop counter (strength reduction rebuilds the oid+1936 cursor), pack PRIM with an SCE_GS_SET_PRIM-style macro instead of the inline helper, and read the option position before the frame packet base."
 }

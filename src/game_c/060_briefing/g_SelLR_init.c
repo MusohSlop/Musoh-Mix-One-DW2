@@ -18,7 +18,7 @@ extern int selgifcnt;
 void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int count, int z)
 {
     int i;
-    int x, x0, x2, y0, y1, y3, origin_y;
+    int x, x0, x2, y0, y1, y3, origin_y, bottom;
 
     tag[0] = GR_TAG[0] + count;
     selgifcnt = count >> 1;
@@ -51,9 +51,10 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int coun
         gour->vertex[0].xyz.z = z;
         gour->vertex[0].xyz.y = (y0 + gScreenY) * 16;
         origin_y = pos->y;
+        bottom = origin_y + 32;
         y1 = (origin_y + 16) / gResV_div;
         y1 += gScreenY;
-        y3 = (origin_y + 32) / gResV_div;
+        y3 = bottom / gResV_div;
         y3 += gScreenY;
         gour->vertex[2].xyz.x = x2;
         {

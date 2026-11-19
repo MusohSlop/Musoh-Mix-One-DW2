@@ -8,8 +8,13 @@ int SetUpDownMobj(Mobj *object)
 
     if (!object->state) {
         object->pos[1] = cobj->u.p.height;
-        object->phase = !(gobj->flags & 1) ? (((gobj->flags >> 4) & 1) ? 300 : 0)
-                                           : (((gobj->flags >> 4) & 1) ? 0 : 300);
+        {
+            unsigned char flags = gobj->flags;
+            if (!(flags & 1))
+                object->phase = ((gobj->flags >> 4) & 1) ? 300 : 0;
+            else
+                object->phase = ((gobj->flags >> 4) & 1) ? 0 : 300;
+        }
         object->state++;
     }
     if (++object->phase >= 600)

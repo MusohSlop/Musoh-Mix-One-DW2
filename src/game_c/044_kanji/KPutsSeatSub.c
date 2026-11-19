@@ -93,13 +93,13 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
             SetSeatRectangle(packet, left, top, right, top + 6);
             break;
         case 1:
-            right = left + width;
             upper = top + 6;
+            right = left + width;
             lower = top + inner_height;
             goto lower_band;
         case 2:
-            right = left + width;
             upper = top + lower_start;
+            right = left + width;
             lower = top + height;
         lower_band:
             SetSeatRectangle(packet, left, upper, right, lower);

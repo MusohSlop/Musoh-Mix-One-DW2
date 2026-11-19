@@ -23,6 +23,7 @@ int CollisionDetectFobjCamera(CVec4 position_out, CVec4 normal_out,
     CVec4 delta, step, sample;
     int i, previous_x, previous_z;
     int intervals;
+    int last_sample = CAMERA_RAY_SAMPLE_COUNT - 1;
 
     if (!(start[0] > 0.0f && start[0] < (float)CAMERA_FIELD_LIMIT
           && start[2] > 0.0f && start[2] < (float)CAMERA_FIELD_LIMIT
@@ -35,7 +36,7 @@ int CollisionDetectFobjCamera(CVec4 position_out, CVec4 normal_out,
     previous_z = CAMERA_FIELD_CELLS;
     sceVu0DivVector(step, delta, (float)intervals);
     ee_copy16(sample, start);
-    for (i = 0; i != CAMERA_RAY_SAMPLE_COUNT; i++) {
+    for (i = 0; i <= last_sample; i++) {
         int x = fptosi(ee_div_s((float)fptosi(sample[0]), (float)CAMERA_FIELD_CELL_SIZE));
         int z = fptosi(ee_div_s((float)fptosi(sample[2]), (float)CAMERA_FIELD_CELL_SIZE));
         const FieldCell *cell;
@@ -53,8 +54,7 @@ int CollisionDetectFobjCamera(CVec4 position_out, CVec4 normal_out,
             ee_vadd_xyzw(sample, sample, step);
             continue;
         }
-        cell = (const FieldCell *)((const unsigned char *)&fieldObj
-                                 + x * (int)sizeof(FieldCell) + z * (int)sizeof(fieldObj[0]));
+        cell = &fieldObj[0][0] + x + z * 16;
         previous_x = x;
         previous_z = z;
         object = (const CameraFieldObject *)cell->object;

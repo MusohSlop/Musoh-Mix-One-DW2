@@ -69,7 +69,7 @@ void MKNJ_InitTex(void)
         if (tex->flag) {
             int width = tex->width;
             if (cursor / GLYPH_ATLAS_COLUMNS != (cursor + width) / GLYPH_ATLAS_COLUMNS)
-                cursor = (cursor / GLYPH_ATLAS_COLUMNS) * GLYPH_ATLAS_COLUMNS + GLYPH_ATLAS_COLUMNS;
+                cursor = (cursor / GLYPH_ATLAS_COLUMNS + 1) * GLYPH_ATLAS_COLUMNS;
             tex->code = cursor;
             cursor += width;
         } else {

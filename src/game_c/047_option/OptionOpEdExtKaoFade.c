@@ -50,39 +50,30 @@ extern Option *ocp;
 extern ImageInfo oid[96];
 extern int oe_extinpmap[28];
 
-static inline u64 MakePrim(int prim, int iip, int tme, int fge, int abe,
-                           int aa1, int fst, int ctxt, int fix)
-{
-    return (u64)prim | ((u64)iip << 3) | ((u64)tme << 4) | ((u64)fge << 5) |
-           ((u64)abe << 6) | ((u64)aa1 << 7) | ((u64)fst << 8) |
-           ((u64)ctxt << 9) | ((u64)fix << 10);
-}
+#define SCE_GS_SET_PRIM(prim, iip, tme, fge, abe, aa1, fst, ctxt, fix) \
+    ((u64)(prim) | ((u64)(iip) << 3) | ((u64)(tme) << 4) | \
+     ((u64)(fge) << 5) | ((u64)(abe) << 6) | ((u64)(aa1) << 7) | \
+     ((u64)(fst) << 8) | ((u64)(ctxt) << 9) | ((u64)(fix) << 10))
 
 void OptionOpEdExtKaoFade(int frame)
 {
     Option *option = ocp;
-    Packet *base = option->packets[frame];
     unsigned int position = option->position;
+    Packet *base = option->packets[frame];
     int faded = position == 18 ? 32 : 128;
     int selected = position == 18;
-    /* The head pointer follows the active flag in each list record. */
-    unsigned char *head_slot = (unsigned char *)&option->lists + 44 * sizeof(List) + sizeof(int);
-    ImageInfo *info = oid + 44;
-    int *map = oe_extinpmap;
     int i;
 
-    for (i = 27; i >= 0; i--) {
-        Message *message = *(Message **)head_slot;
-        int entry = *map++;
+    for (i = 44; i < 72; i++) {
+        Message *message = option->lists[i].head;
+        int entry = oe_extinpmap[i - 44];
         Sprite *sprite = &base[message->packet].sprite;
-        int textured = (info++)->textured;
+        int textured = oid[i].textured;
         int alpha = entry ? 128 : faded;
         int blend = entry ? 0 : selected;
-        u64 primitive = MakePrim(4, 1, textured, 0, blend, 0, 1, 1, 0);
+        u64 primitive = SCE_GS_SET_PRIM(4, 1, textured, 0, blend, 0, 1, 1, 0);
         /* The packed alpha is shifted as a word and sign-extended. */
         u64 bits = (int)((unsigned int)alpha << 24);
-
-        head_slot += sizeof(List);
         sprite->primitive = primitive;
         sprite->vertex[0].rgba = (sprite->vertex[0].rgba & 0xffffffff00ffffffULL) | bits;
         sprite->vertex[1].rgba = (sprite->vertex[1].rgba & 0xffffffff00ffffffULL) | bits;

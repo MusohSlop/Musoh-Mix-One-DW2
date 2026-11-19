@@ -16,7 +16,8 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 65,
+  "score": 49,
   "sample_count": "Count the eight ray samples and compare the prior cell first. This restores the original 784-byte extent and raises identical relocated words at the original offsets from 133 to 161. All 14 relocations resolve and all eight owned literal bytes match.",
-  "note": " | wave5/g2b: cell=&fieldObj[0][0]+x+z*16 (63->61) | wave091/E: divnop with native division, with or without swap assembler, leaves score 61."
+  "note": " | wave5/g2b: cell=&fieldObj[0][0]+x+z*16 (63->61) | wave091/E: divnop with native division, with or without swap assembler, leaves score 61.",
+  "r3_q5_le_limit": "Loop limit as a local `last_sample = 7` with `i <= last_sample` reproduces the original li 7 / slt / beq loop test at full 784 B; flat `&fieldObj[0][0] + x + z * 16` cell. 65 -> 49. Open: camera_sample_steps full-address lwc1 0(v0) and the 16/16 store pair order."
 }

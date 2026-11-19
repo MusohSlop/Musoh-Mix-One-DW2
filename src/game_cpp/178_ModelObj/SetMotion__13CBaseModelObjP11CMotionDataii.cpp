@@ -9,8 +9,8 @@ void CBaseModelObj::SetMotion(CMotionData *motion, int start, int flag)
 
     state->start = start;
     state->flag = flag;
-    state->frame = start;
     m_motion.motion = motion;
+    state->frame = start;
     CModelData *current_model = m_pModel;
     for (i = 0; i < current_model->header->node_count; i++) {
         CMatrix *matrix = &m_pNodeMatrix[i].matrix;

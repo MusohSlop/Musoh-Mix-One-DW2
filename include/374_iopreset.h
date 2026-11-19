@@ -24,7 +24,7 @@ extern unsigned int sceSifSetReg(unsigned int, unsigned int);
 extern int sceTtyInit(void);
 extern int printf(const char *, ...);
 extern void sceSifInitRpc(unsigned int);
-extern void sceSifExitRpc(void);
+extern int sceSifExitRpc(void);
 extern int sceSifResetIop(const char *, int);
 
 #endif

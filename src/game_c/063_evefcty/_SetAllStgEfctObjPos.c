@@ -15,21 +15,21 @@ int _SetAllStgEfctObjPos(SplashSheet *sheet, EffectVector directions[32])
     switch (sheet->mode) {
     case 0:
         width = 1414.2;
-        depth = width;
         height = 600.0f;
+        depth = width;
         count = 512;
         break;
     case 1:
     case 2:
         width = 1414.199951171875f;
-        depth = width;
         height = 600.0f;
+        depth = width;
         count = 512;
         break;
     case 3:
         width = 1000.0f;
-        depth = width;
         height = 600.0f;
+        depth = width;
         count = 512;
         break;
     default:
@@ -37,7 +37,6 @@ int _SetAllStgEfctObjPos(SplashSheet *sheet, EffectVector directions[32])
     }
 
     GetViewZd(&view);
-    visible = count * sheet->fade_count / 300;
     xmin = sheet->position.v[0] - (1.0f - view.v[0]) * width * 0.5f;
     ymin = sheet->position.v[1] - (1.0f - view.v[1]) * height * 0.5f;
     zmin = sheet->position.v[2] - (1.0f - view.v[2]) * width * 0.5f;
@@ -45,9 +44,10 @@ int _SetAllStgEfctObjPos(SplashSheet *sheet, EffectVector directions[32])
     ymax = ymin + height;
     zmax = zmin + width;
 
+    visible = count * sheet->fade_count / 300;
     life = sheet->life;
-    visibility = _unDispFlag;
     position = _arvObjPos;
+    visibility = _unDispFlag;
     for (i = 0; i < count; i++, position++) {
         ee_vadd_xyzw(position, position, &directions[i & 31]);
         if (((i + life) & 7) == 7) {

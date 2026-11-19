@@ -53,7 +53,8 @@ void load_stage_texture(int stage, u64 *tex)
     tim2 = 0;
     data = sec_read(files[stage].sector, files[stage].size);
     entry = data->entries;
-    adr = gulTexData[31].adr;
+    result = gulTexData[31].adr;
+    adr = result;
     count = data->count;
     for (i = 0; i < count; i++, entry++) {
         void *tim = (char *)data + entry->offset;

@@ -45,11 +45,16 @@ static __inline__ OptionSprite *sprite_at(OptionWork *base, int frame, int index
     return &base->packets[frame][index].sprite;
 }
 
+static __inline__ OptionMessageList *list_at(OptionWork *base, int index)
+{
+    return &base->lists[index];
+}
+
 void OptionGcXYGet(int frame, int index, int *outx, int *outy, int first)
 {
     if (index < 173) {
         OptionWork *base = ocp;
-        OptionMessageList *entry = &base->lists[index];
+        OptionMessageList *entry = list_at(base, index);
         int x = 0, y = 0;
 
         if (entry->active == 1) {
@@ -75,12 +80,12 @@ void OptionGcXYGet(int frame, int index, int *outx, int *outy, int first)
             }
             if (index >= 6) {
                 if (index < 10) {
-                    message = base->lists[8].head;
+                    message = list_at(base, 8)->head;
                     sprite = sprite_at(base, frame, message->packet);
                     x = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.x >> 4;
                     y = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.y >> 4;
                 } else if (index < 14) {
-                    message = base->lists[12].head;
+                    message = list_at(base, 12)->head;
                     sprite = sprite_at(base, frame, message->packet);
                     x = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.x >> 4;
                     y = (unsigned short)sprite->vertex[GLYPH_TOP_RIGHT].xyz.y >> 4;

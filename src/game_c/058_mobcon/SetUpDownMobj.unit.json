@@ -15,7 +15,7 @@
   "0x29abb8"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 2,
- "note": "wave3/c1: sched: lbu state is hoisted above sh phase; if/else per-arm phase stores fix the order but add a dsrl (score 4); bitfield/local-flag forms worse | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched2 runs before jump2 cross-jumping: per-arm object->phase stores (if/else with ?: per arm) give the original sh-before-lbu; left: combine uses lshiftrt:DI (dsrl) in the second arm only, so dbr cannot merge the shifts (score 4)."
+ "state": "exact",
+ "note": "wave3/c1: sched: lbu state is hoisted above sh phase; if/else per-arm phase stores fix the order but add a dsrl (score 4); bitfield/local-flag forms worse | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched2 runs before jump2 cross-jumping: per-arm object->phase stores (if/else with ?: per arm) give the original sh-before-lbu; left: combine uses lshiftrt:DI (dsrl) in the second arm only, so dbr cannot merge the shifts (score 4).",
+ "r3_Q1_per_arm_phase": "MATCH: per-arm phase stores (sched2 keeps each sh ahead of the state lbu; jump2 merges the tails) with the flags&1 test read through an unsigned char local. The local keeps combine from turning the second arm's (flags>>4)&1 into a dsrl, so both arms emit the same srl and dbr shares it in the bne delay slot."
 }

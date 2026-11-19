@@ -15,7 +15,7 @@
   "0x2b3c80"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 51,
- "note": "Set all three weather spans in the selected mode and use the native GetViewZd output and 32-vector direction table. Whole 712/712 B MISMATCH, nine grounded relocations, owned .lit4 8 B MATCH. The exact GetViewZd getter writes an aligned vector. The position bank occupies 0x4000 bytes before the 64 visibility words, and the native update loop keeps the visibility bank as a local destination. Score 56 to 51. Remaining differences are in bound setup and horizontal span registers."
+ "state": "exact",
+ "note": "Set all three weather spans in the selected mode and use the native GetViewZd output and 32-vector direction table. Whole 712/712 B MISMATCH, nine grounded relocations, owned .lit4 8 B MATCH. The exact GetViewZd getter writes an aligned vector. The position bank occupies 0x4000 bytes before the 64 visibility words, and the native update loop keeps the visibility bank as a local destination. Score 56 to 51. Remaining differences are in bound setup and horizontal span registers.",
+ "r3_Q6": "MATCH: compute visible after the bounds, take the position bank before the visibility bank, and copy depth after the height constant in each case."
 }
