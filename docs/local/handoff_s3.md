@@ -15,6 +15,11 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
+- Round: 12 done (~13:00Z). No match; seven rows parked with s3_r12 sidecar notes. set_complement_pos sidecar now
+  uses divnop+991111a (17). Next: deep lane (main: 24 free rows; then `--lane any` and `--parks` with a new lever).
+  Claimed LoadClut0ToAdr (274, deep): the target disassembly is in scratchpad lc0a_target.txt; rewrite it plainly
+  from LoadClut0 and the listing. Shell note: the Bash tool turns `\` into `\` even inside quoted heredocs, so write
+  backslashes in Python as chr(92).
 - Round: 11 done (~12:30Z, far lane). No match. CollideWithParticle (cylinder) 142->59, init_comalgo 176->170,
   set_complement_rot 63->61; parked SMES_ActInMess 43, init_fade 155, still_gtmake 165, AddPlanePacket 81.
   Profile-blocked: init_comalgo needs 990721-divnop + 991111-01-swap (srand's volatile T1_COUNT load fills the jal delay
