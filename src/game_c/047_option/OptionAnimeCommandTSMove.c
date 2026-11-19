@@ -106,10 +106,10 @@ void OptionAnimeCommandTSMove(int frame, OptionAnimation *animation, OptionSprit
         scaled_y = y / gResV_div;
         origin_y = gScreenY;
         y = origin_y + scaled_y;
-        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.x = (unsigned int)x << 4;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = (unsigned int)x << 4;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.z = GLYPH_DEPTH;
         sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
-        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = (unsigned int)x << 4;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.x = (unsigned int)x << 4;
         sprite->vertex[GLYPH_TOP_LEFT].xyz.z = GLYPH_DEPTH;
         height_divisor = gResV_div;
         bottom = y + height / height_divisor;
