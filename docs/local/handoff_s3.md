@@ -15,6 +15,15 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
+- Round: 11 done (~12:30Z, far lane). No match. CollideWithParticle (cylinder) 142->59, init_comalgo 176->170,
+  set_complement_rot 63->61; parked SMES_ActInMess 43, init_fade 155, still_gtmake 165, AddPlanePacket 81.
+  Profile-blocked: init_comalgo needs 990721-divnop + 991111-01-swap (srand's volatile T1_COUNT load fills the jal delay
+  slot only under the swap assembler); no exact 016_comalgo unit uses it. set_complement_rot needs divnop; all six exact
+  068_stgclear units stay MATCH under divnop (scratchpad tuprof.py TU FROMCC TOCC checks this).
+  New levers: (1) compute a square from the fields first, then take the scalar copies, to get the original mov.s copies;
+  (2) a block-local `float zero = 0.0f` gives mtc1 zero + SWC1 stores instead of sw zero; (3) take an address into a
+  pointer before a volatile asm when the original holds it across; (4) -da shows which pass made a copy: GCSE PRE hoists
+  outer loop increments (side+1) into new pseudos in nested loops (init_comalgo).
 - Round: 8 done (~12:05Z). Rounds 7-8 (deep): Scene10 Init 339->145 and Scene08 Init 157->146 by moving to the
   family profile (Scene10: divnop, no -fno flags; Scene08: divnop, SetupCut4/6 re-profiled, still exact) and writing
   loops plainly (for(i...) instead of next-trick/cursor loops). OptionGcXYGet 16->12. Lever: rows whose sidecar uses
