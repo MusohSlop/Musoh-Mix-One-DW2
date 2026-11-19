@@ -31,7 +31,7 @@ page wins; `AGENTS.md` still holds the project's standing rules.
 | Root checkout (main session, branch `main`) | `F:\Claude Decomps\DW2\decomp` |
 | Session worktrees (branch `matching-sN`) | `F:\Claude Decomps\DW2\worktrees\sN` |
 | Shared ledger (claims, gates, tips, merges, scoreboard, proof base) | `decomp\.git\dw2-ledger\` |
-| Ranked queue | `census/queue_MMDD.tsv` (rebuilt by main with `docs/wf/queue.py`) |
+| Ranked queue | `docs/census/queue_MMDD.tsv` (rebuilt by main with `docs/wf/queue.py`) |
 | Guest VM (12 vCPU, 16 GB) | `local-runtime\Start-Dw2BuildGuest.ps1`; SSH 127.0.0.1:22647 |
 | Guest proof checkout with runtime | `/home/dw2/dw2-cache/full158/checkout` (do not edit) |
 | Your guest checkout | `/home/dw2/wt/<session>` (`docs/wf/vm.py setup` / `sync`) |
@@ -66,7 +66,7 @@ All `docs/wf/*.py` run with the Windows Python from your checkout: `python -B do
 
 `docs/wf/gate.py` proves the committed HEAD in your guest checkout with `docs/local/local_verify.py`
 against the proof base, and blocks on: uncommitted changes; matching sessions touching anything outside
-`src/`, `census/notes_*` and `docs/local/handoff_<session>.md`; added inline asm or byte emission; an added
+`src/`, `docs/census/notes_*` and `docs/local/handoff_<session>.md`; added inline asm or byte emission; an added
 `volatile` without a `FAKEMATCH:` tag on its line or in the comment block directly above; a newly exact
 function you have not claimed or that main already has; a profile no exact same-TU unit uses; and any
 regression, invalid result or non-MATCH among the newly exact functions. A header change needs a full proof:
