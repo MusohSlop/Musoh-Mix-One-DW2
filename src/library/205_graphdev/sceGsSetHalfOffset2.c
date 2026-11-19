@@ -7,7 +7,11 @@ void sceGsSetHalfOffset2(sceGsDrawEnv2 *draw, short centerx, short centery, shor
 	u_long y = (u_long)ofy << 4;
 	u_long x = (u_long)ofx << 4;
 
-	if (halfoff)
+	/* FAKEMATCH: the empty loop is a scheduling barrier and the shifted test makes combine
+	   rebuild the halfoff sll here instead of at the parameter copy, so y's dsll issues
+	   before the halfoff sll as in the original. */
+	do {} while (0);
+	if (halfoff << 16)
 		y = (y + 8) << 32;
 	else
 		y <<= 32;

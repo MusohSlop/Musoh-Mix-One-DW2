@@ -31,7 +31,9 @@ typedef struct Part {
  unsigned short alpha,age,count,visibleInMode2;
  float size,speed,life;
 } Part;
-extern U64 PARTENVSET_TAG[2];
+/* FAKEMATCH: reading the tag through a union member gives the loads alias set 0, so they
+   stay ordered against the int packet stores as in the original (strict aliasing on). */
+extern union { U64 tag[2]; } PARTENVSET_TAG;
 extern int SetAlphaEnv(U64*,int,unsigned char,unsigned char,int);
 void set_vu1_part_obj(Part *part,const PVector *position,U64 tex0,unsigned short opacity,unsigned short count){
  part->drawPacket.header.cycle=0x01000404;
@@ -60,10 +62,10 @@ void set_vu1_part_obj(Part *part,const PVector *position,U64 tex0,unsigned short
  part->worldToCamera.header.nop1=0;
  part->worldToCamera.header.unpack=0x6c040008;
  part->dma[0]=0;
- part->environmentTag[0]=PARTENVSET_TAG[0];
+ part->environmentTag[0]=PARTENVSET_TAG.tag[0];
  part->dma[1]=0;part->dma[2]=0;
  {
-  U64 environmentRegisters=PARTENVSET_TAG[1];
+  U64 environmentRegisters=PARTENVSET_TAG.tag[1];
   part->dma[3]=0x5000000a;
   part->environmentTag[1]=environmentRegisters;
  }
