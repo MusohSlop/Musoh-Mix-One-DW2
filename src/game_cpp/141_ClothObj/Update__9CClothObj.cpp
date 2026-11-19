@@ -1,14 +1,28 @@
 /* ClothObj.cpp: CClothObj::Update — fixed-vertex velocities, simulation step, packet refresh. */
 #include "141_ClothObj.h"
 
+#define FIXP(prims)     CLOTH_PACKET_BEGIN(prims) \
+        SPacketVertex *p = (SPacketVertex *)prim->buf[prim->index]; \
+        p = (SPacketVertex *)((unsigned int *)p + 1); \
+        for (int k = 0; k < n; k++) { \
+            if (IsVertexFixed(index[k])) \
+                p[k] = *(const SPacketVertex *)&GetPosition(index[k]); \
+        } \
+        p += n; \
+        for (int k = 0; k < n; k++) { \
+            if (IsNormalFixed(index[k])) \
+                p[k] = *(const SPacketVertex *)&GetNormal(index[k]); \
+        } \
+    CLOTH_PACKET_END
+
 void CClothObj::Update()
 {
-    CClothPrim **it;
     if (m_parent && !m_parent->m_active) {
         m_reset = true;
         return;
     }
     if (m_simulate) {
+        CClothPrim **it;
         if (m_reset) {
             RecoverInitialState();
             m_reset = false;
@@ -43,14 +57,15 @@ void CClothObj::Update()
         CLOTH_UPDATE_PACKET(m_prim2)
         return;
     }
+    CClothPrim **it;
     if (m_parent && m_data->IsSkinned()) {
         m_data->GetCurrentFixedVertex(*m_parent, m_pos, m_normal, true);
         if (m_frame < 2) {
             CLOTH_UPDATE_PACKET(m_prim)
             CLOTH_UPDATE_PACKET(m_prim2)
         } else {
-            CLOTH_UPDATE_FIXED_PACKET(m_prim)
-            CLOTH_UPDATE_FIXED_PACKET(m_prim2)
+            FIXP(m_prim)
+            FIXP(m_prim2)
         }
     } else if (!m_frame) {
         CLOTH_UPDATE_PACKET(m_prim)

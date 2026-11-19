@@ -4,7 +4,7 @@
 void UpdateCobj(Object *object, int mode)
 {
     Matrix matrix;
-    Vector second, first;
+    Vector first, second;
     int polygon_count = object->count;
     int i, j;
     Polygon *polygon;
@@ -35,7 +35,8 @@ void UpdateCobj(Object *object, int mode)
         }
         sceVu0OuterProduct(&polygon->normal, &first, &second);
         sceVu0Normalize(&polygon->normal, &polygon->normal);
-        polygon->normal.w = -ee_vdot3(&polygon->normal, polygon->vertices);
+        polygon->normal.w = ee_vdot3(&polygon->normal, polygon->vertices);
+        polygon->normal.w = -polygon->normal.w;
     }
     SetBoundingBox(object, mode);
 }

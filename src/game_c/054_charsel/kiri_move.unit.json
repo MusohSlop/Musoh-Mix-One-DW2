@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -18,5 +18,6 @@
  "state": "exact",
  "score": 0,
  "blocker": "legacy C124: color/index temporaries allocation and ordering",
- "note": "wave5/g5: MATCH. Colour via SCE_GS_SET_RGBAQ(0x70,0x70,0x70,alpha,1) at the store; UV record index i+frame*3 inline (no image local; found by permuter, reduced)."
+ "note": "wave5/g5: MATCH. Colour via SCE_GS_SET_RGBAQ(0x70,0x70,0x70,alpha,1) at the store; UV record index i+frame*3 inline (no image local; found by permuter, reduced).",
+ "r5_s5_reprofile": "s5: re-profiled to 2.9-ee-990721-divnop (stays MATCH) so the TU is uniform for the set_pc_pos match"
 }
