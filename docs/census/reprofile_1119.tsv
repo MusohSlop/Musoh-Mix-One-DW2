@@ -1,0 +1,30 @@
+addr	symbol	score_own	score_allowed	verdict	blocking	profile
+0x247870	LinkGobj	2	2	blocked	SetPobjAddr	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
+0x2479d8	LinkPobj	2	2	blocked	SetPobjAddr	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
+0x247a48	LinkSobj	2	2	blocked	SetPobjAddr	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
+0x254840	UpdateCobj	2	2	blocked	SetCobjPoly,SetBoundingBox	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x254e80	LinkCobj	2	2	blocked	SetCobjPoly,SetBoundingBox,SetCobj2MobjConnect	--small-data 8 --compiler-version 2.9-ee-991111 --assembler-version 2.9-ee-991111
+0x2d5888	Update__8CScene03	4	12	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2302f0	set_draw_model	5	5	blocked	FreeDispBuffer,set_disp_model,CheckDispUnit	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.10-ee-001003-1
+0x2509f8	CheckInCobj	9	9	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
+0x213588	SetLightWithLocal	14	18	blocked	stage_eff_light_anim,InitLocalLight,SetLocalLight,SetLocalLightType,EraseLocalLight	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
+0x2b9718	set_complement_pos	17	33	blocked	stgclear2_set	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
+0x2121e8	set_interpolate_motion	23	54	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-shortloop --assembler-version 2.9-ee-991111-01-swap
+0x23f4c0	draw_sheet	28	30	blocked	draw_sheet_light,set_sheet_obj,Setsheet_objST,init_thunder,set_tsuba_poli	--small-data 8 --compiler-version 2.9-ee-991111-01 --assembler-version 2.9-ee-991111a
+0x257970	get_can_use_demo	29	41	blocked	calc_army_morale_for_dead_unit	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap
+0x2f3948	SetUseFog__10CModelDatab	36	36	blocked	SetCurrentFrameNoCalc__13CBaseModelObjPQ211CMotionData12SFrameHeader	--small-data 8 --language c++ --flag=-fno-exceptions --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
+0x2ce158	AddStripSpr__9CEffect2DPUiUi	50	66	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x2b9ab0	set_complement_rot	63	71	blocked	stgclear2_set,StageClear	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x2004b0	StartOpening	66	66	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x22d780	BowAiming	91	91	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x2db720	Init__8CScene08RC13_SOpeningInfo	157	165	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2e2068	InitGraphics__16_GLOBAL_$N$g_padbib	175	175	blocked	DisplayDebugInfo__16_GLOBAL_$N$g_padv,_GLOBAL_$I$g_pad	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x21e330	init_comalgo	176	182	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
+0x2ede60	AddChunkNormalPacket__10CPlaneObj2PUiP15CTextureManager	240	240	blocked	SetRowColumn__11CPlaneData2iiff	--language c++ --flag=-fno-exceptions --small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
+0x295980	set_pc_pos	406	412	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
+0x2969c0	set_charsel	579	609	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x2e4a50	CreateFlagData__10CClothDataiiffib	590	703	blocked	vu0LoadMatrix__16CCollisionObject	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2c09c8	MKNJ_DrawName	729	737	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
+0x2bea30	KCNT_DrawCombo	843	850	reprofilable		--small-data 8 --compiler-version 2.9-ee-991111-01 --assembler-version 2.9-ee-991111a
+0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	945	945	blocked	DisplayDebugInfo__16_GLOBAL_$N$g_padv,_GLOBAL_$I$g_pad	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2a1578	Bri_init	3431	3470	blocked	g_get_heiryoku,g_get_smallmap_height	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
