@@ -23,5 +23,6 @@
   "common missing-save path 185",
   "common post-listing capacity path 85"
  ],
- "r3_Q6": "Store the size-check state through card in both missing-save paths: hi(Mc2Data) loses priority and the const-3/hi registers land on s1/s2 (54 to 27). card still takes s3 instead of s1 and the shared state store uses 0(card) instead of 4904(hi)."
+ "r3_Q6": "Store the size-check state through card in both missing-save paths: hi(Mc2Data) loses priority and the const-3/hi registers land on s1/s2 (54 to 27). card still takes s3 instead of s1 and the shared state store uses 0(card) instead of 4904(hi).",
+ "r4_V4_no_change": "Reassigning card = &Mc2Data in the missing-save arms (or c = &Mc2Data with Mc2Data.state stores) restores the original addiu s1,s2,4904 arm structure but global-alloc order becomes hi > 3 > card (original card s1 > hi s2 > 3 s3; card priority 3*13/464 vs hi 5*32/528); card-field rewrites and per-case card init 47-99."
 }

@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 14,
- "blocker": "regalloc: list in v1/head in a1 swapped; else-arm prev/next store order (sched fills the tail load latency)"
+ "score": 11,
+ "blocker": "regalloc: list in v1/head in a1 swapped; else-arm prev/next store order (sched fills the tail load latency)",
+ "r4_U2": "One list-neighbour local holds the head for the test and the tail in the else arm; being set in two blocks makes it a global pseudo, so the head lands in a1 and the new entry in v1 as in the original (14 -> 11). Left: original tail load in v0 (separate pseudo) with the previous-link store issued before next = 0."
 }

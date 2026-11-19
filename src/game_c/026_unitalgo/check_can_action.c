@@ -71,6 +71,7 @@ static inline int Limit(int count, int value)
 int check_can_action(Unit *u)
 {
     int can = 1;
+    int n;
 
     if (u->kind == 4 && (u->status->words.motion_flags & 0x08000000) && u->motion == 124)
         u->control = 0;
@@ -114,7 +115,10 @@ int check_can_action(Unit *u)
         u->control = 0;
         if (u->age < 9) {
             if (u->toughness)
-                u->recovery = Limit(256, (rand() % 20 + 40) * 10000 / (u->toughness * u->toughness));
+                {
+                    n = (rand() % 20 + 40) * 10000 / (u->toughness * u->toughness);
+                    u->recovery = Limit(256, n);
+                }
             else
                 u->recovery = 255;
         } else if (u->age >= u->recovery) {
@@ -128,12 +132,8 @@ int check_can_action(Unit *u)
                 int toughness = u->toughness;
                 if (toughness) {
                     int power = source->power;
-                    int denominator = toughness * toughness * toughness;
-                    int numerator = 3 * power * power * power;
-                    int n = numerator / denominator;
-                    if (n > 255)
-                        n = 255;
-                    u->recovery = n;
+                    n = power * power * (3 * power) / (toughness * toughness * toughness);
+                    u->recovery = Limit(256, n);
                 } else {
                     u->recovery = 255;
                 }

@@ -7,6 +7,7 @@ int SetViewOfRambu_Spot(const ViewVec *effect_origin, const ViewVec *actor_rotat
     float hit_distance;
     int ok, found;
     ColliObj *obj;
+    View *view = &GameView;
     View *dst;
     int index;
 
@@ -61,11 +62,11 @@ int SetViewOfRambu_Spot(const ViewVec *effect_origin, const ViewVec *actor_rotat
                 dst = &StackView[index];
                 COPY_VIEW(dst, &GameView);
                 StackViewID = index + 1;
-                GameView.pos.v.y = GameView.v70.v.y - 30.0f;
-                GameView.mode = 105;
-                GameView.fov = 41.539f;
-                GameView.fb0 = 0.083775803f;
-                GameView.fac = 500.0f;
+                view->fb0 = 0.083775803f;
+                view->fac = 500.0f;
+                view->pos.v.y = view->v70.v.y - 30.0f;
+                view->mode = 105;
+                view->fov = 41.539f;
                 }
             }
         }

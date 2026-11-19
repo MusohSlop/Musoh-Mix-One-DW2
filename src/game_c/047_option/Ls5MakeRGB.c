@@ -45,16 +45,20 @@ static inline LinePacket *GetLinePacket(int frame, unsigned int index)
 void Ls5MakeRGB(int frame, unsigned int index, int color)
 {
     if (index < OPTION_LINE_COUNT) {
-        const LineColor *entry = &opedl_rgb[color];
-        int red = entry->red;
-        int green = entry->green;
-        int blue = entry->blue;
         LinePacket *packet = GetLinePacket(frame, index);
 
+        /* Each vertex re-reads the palette entry; the stores block load CSE, so the
+           original keeps five separate packing chains. */
+        packet->vertex[0].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green,
+                                              opedl_rgb[color].blue, GS_OPAQUE_ALPHA, LINE_Q);
+        packet->vertex[1].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green,
+                                              opedl_rgb[color].blue, GS_OPAQUE_ALPHA, LINE_Q);
+        packet->vertex[2].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green,
+                                              opedl_rgb[color].blue, GS_OPAQUE_ALPHA, LINE_Q);
+        packet->vertex[3].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green,
+                                              opedl_rgb[color].blue, GS_OPAQUE_ALPHA, LINE_Q);
         packet->vertex[LINE_CLOSING_VERTEX].rgbaq =
-            packet->vertex[0].rgbaq =
-            packet->vertex[1].rgbaq =
-            packet->vertex[2].rgbaq =
-            packet->vertex[3].rgbaq = GSPRM_RGBAQ(red, green, blue, GS_OPAQUE_ALPHA, LINE_Q);
+            GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green, opedl_rgb[color].blue,
+                        GS_OPAQUE_ALPHA, LINE_Q);
     }
 }

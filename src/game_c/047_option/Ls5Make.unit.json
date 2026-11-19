@@ -16,6 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 558,
- "note": "Screen global declarations follow existing shared headers. Original retains five separate RGB packing chains, as in parked Ls5MakeRGB; no new hypothesis for that blocker. Original 12-byte signed-word palette records agree with Ls5MakeRGB and preserve all baseline instructions. The typed GS line vertex and frame-base variants scored 587, while the line point helper scored 935."
+ "score": 191,
+ "note": "Screen global declarations follow existing shared headers. Original retains five separate RGB packing chains, as in parked Ls5MakeRGB; no new hypothesis for that blocker. Original 12-byte signed-word palette records agree with Ls5MakeRGB and preserve all baseline instructions. The typed GS line vertex and frame-base variants scored 587, while the line point helper scored 935.",
+ "r4_H1": "558 -> 191: per-vertex palette re-reads (five packing chains, as matched Ls5MakeRGB) and per-vertex x/q/y temporaries so the y0 division precedes the gScreenY read and vertex stores; residual is block-2 store/regalloc scheduling."
 }

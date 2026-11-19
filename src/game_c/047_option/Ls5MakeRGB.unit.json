@@ -15,13 +15,13 @@
   "0x276df8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 285,
+ "state": "exact",
  "note": "Exact OptionVifTrans establishes two 160-byte environment packets, two banks of 754 144-byte message packets, and two banks of 24 128-byte line packets. The original line bank offset and stride are 0x35180 and 0xc00. Original Ls5Make copies the first XYZ2 position to the fifth vertex, which closes the strip. The palette symbol contains 16 signed RGB word triples. The pinned check reports MISMATCH score 285, 148/356 bytes, three resolved relocations, and no owned data. Symbol bytes and comparison rows equal baseline.",
  "blocker": "The original emits five distinct RGBAQ packing chains from one palette read. The pinned compiler combines equivalent packed values.",
  "attempts_2026_11_17": [
   "environment, message, and line bank geometry 285, identical function bytes",
   "one packed value with explicit stores 286, grouped channel packing with separate calls 287",
   "blue-green-red palette snapshot before address selection 307"
- ]
+ ],
+ "r4_H1_match": "MATCH: each vertex statement re-reads opedl_rgb[color] fields; intervening vertex stores block load CSE in cse1 so five packing chains survive (later passes merge only the loads)."
 }

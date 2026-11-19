@@ -60,7 +60,7 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
         u32 zmask = mask;
         if (position.w < position.z) zmask |= 16;
         u32 nextClip;
-        if (position.z < negativeW) nextClip = (clip | 32) | zmask;
+        if (position.z < negativeW) { nextClip = clip | 32; nextClip |= zmask; }
         else nextClip = clip | zmask;
         float q = 1.0f / position.w;
         clip = nextClip;

@@ -13,20 +13,13 @@ extern struct {
     Unit *player;
 } maindata;
 
-static __inline__ float block_distance_squared(const Unit *player, const BlockPosition *center)
-{
-    float dx = player->pos[0] - center->x;
-    float dz = player->pos[2] - center->z;
-
-    return dx * dx + dz * dz;
-}
-
 int can_put_block(Group *group, int mode, int group_flags)
 {
     BlockCoord point, base, current;
     BlockPosition target;
     int found = 0, index, i;
     const Unit *player;
+    float dx, dz;
 
     (void)group_flags;
     if (!mode) {
@@ -45,7 +38,9 @@ int can_put_block(Group *group, int mode, int group_flags)
                     continue;
                 target.x = point.x * 1000.0f + 500.0f;
                 target.z = point.z * 1000.0f + 500.0f;
-                if (block_distance_squared(player, &target) > 25000000.0f) {
+                dx = player->pos[0] - target.x;
+                dz = player->pos[2] - target.z;
+                if (dx * dx + dz * dz > 25000000.0f) {
                     group->px = target.x;
                     group->pz = target.z;
                     found = 1;
@@ -70,7 +65,9 @@ int can_put_block(Group *group, int mode, int group_flags)
                     continue;
                 target.x = point.x * 1000.0f + 500.0f;
                 target.z = point.z * 1000.0f + 500.0f;
-                if (block_distance_squared(player, &target) > 6250000.0) {
+                dx = player->pos[0] - target.x;
+                dz = player->pos[2] - target.z;
+                if (dx * dx + dz * dz > 6250000.0) {
                     group->px = target.x;
                     group->pz = target.z;
                     break;

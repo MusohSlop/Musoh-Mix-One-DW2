@@ -61,8 +61,13 @@ void CRYSTAL_SetPlatePacket(int index)
     sprite = &packet->sprite[1].registers;
     Coordinates(sprite, screen);
     mode = ((CrystalManager *)(index * sizeof(CrystalManager) + (unsigned int)CrystalManage))->mode;
-    sprite->tex0 = mode < 3 ? TitleModeTex0 : TitleContTex0;
-    row = mode < 3 ? mode * 48 : (mode - 3) * 48;
+    if (mode < 3) {
+        sprite->tex0 = TitleModeTex0;
+        row = mode * 48;
+    } else {
+        sprite->tex0 = TitleContTex0;
+        row = (mode - 3) * 48;
+    }
     sprite->env.clamp.data = ((u_long64)row << 24) | 0x3fc00aULL | ((u_long64)(row + 47) << 34);
     sprite->uv0.v = row << 4;
     sprite->uv1.u = 0x1000;

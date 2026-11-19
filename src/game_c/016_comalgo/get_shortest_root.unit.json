@@ -16,8 +16,9 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 246,
+  "score": 43,
   "note": "legacy draft from route.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit common-result Direction helper304->252; original z/x point-copy order252->248 retained. Dijkstra do/while314, Step result forms434, no-rerun-loop-opt361, advanced row pointer323. Remaining loop rotation/constant hoisting and GIV allocation; no exact claim.",
   "blocker": "Symmetric distance-matrix cursor scheduling, traversal loop rotation, and the remaining register assignments.",
-  "checkpoint156": "The original search record span 0x3c28c0\u20130x3c2c20 is 54 sixteen-byte records. init_map_info populates waypoint records from index 2 and stores their count at algo_buff +8. calc_mutual_dist confirms the 54-by-54 byte matrices. A randomized distance tie reloads both values at +0x258/+0x25c before recording the predecessor at +0x260. Eight pinned builds improve score 248 to 246. Direct check remains MISMATCH at 1444 of 1424 bytes, 33 resolved relocations, and no owned data."
+  "checkpoint156": "The original search record span 0x3c28c0\u20130x3c2c20 is 54 sixteen-byte records. init_map_info populates waypoint records from index 2 and stores their count at algo_buff +8. calc_mutual_dist confirms the 54-by-54 byte matrices. A randomized distance tie reloads both values at +0x258/+0x25c before recording the predecessor at +0x260. Eight pinned builds improve score 248 to 246. Direct check remains MISMATCH at 1444 of 1424 bytes, 33 resolved relocations, and no owned data.",
+  "r4_H1": "246 -> 43: flat byte-matrix index for the symmetric distance stores (both cursors become loop givs), do/while(selected != current) with goto past success=0, path walk as a while loop, if/return Step, if/else-if Direction for the vertical case. Residual: Dijkstra s6/s7/s8 allocation, path-loop load order, reuse of constant 1 after the walk."
 }

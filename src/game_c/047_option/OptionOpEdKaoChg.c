@@ -63,7 +63,9 @@ static __inline__ void SwapDuplicate(int model, int start, int end)
             entry = &status->roster.edit[i];
             do {
                 if (model == status->roster.edit[i]) {
-                    *entry = status->roster.edit[ocp->position];
+                    int *edit = status->roster.edit;
+
+                    *entry = edit[ocp->position];
                     break;
                 }
                 i++;

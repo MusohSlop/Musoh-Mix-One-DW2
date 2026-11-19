@@ -19,9 +19,10 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 441,
+  "score": 428,
   "scheduling_pass": "Keep the scheduler from speculating across branches in this unit. Relocated comparison covers 3340/3340 bytes with 40 resolved relocations and all 48 literal bytes matching.",
   "loop_pass_check": "Skip the second loop optimization pass for this unit. Mismatch score 466 to 455. The checker compared 3340 candidate bytes against the 3340-byte reference and resolved 40 relocations.",
   "blocker": "Checked nonmatching partial; see note for fresh bounded phase and remaining allocation/scheduling.",
-  "note": "Native MAX(MIN(distance,12),4) reproduces original repeated 12 comparison and both clamp control-flow regions; macro-local distance recovers additional FP allocation. Three fresh checks inclbaseline506, nestedminmax472, scoped-stepdistance466 retained;3344B versus3340B. Owned48B lit4 MATCH. Other FP constants, matrix pointer scheduling and earlier branches remain. Root: verified exact set_motion(float,int,Frame*) ABI replaces old float-last declaration/call. Baseline and corrected build score unchanged; final whole check valid MISMATCH, owned data retained. No source scheduling variants or header changes."
+  "note": "Native MAX(MIN(distance,12),4) reproduces original repeated 12 comparison and both clamp control-flow regions; macro-local distance recovers additional FP allocation. Three fresh checks inclbaseline506, nestedminmax472, scoped-stepdistance466 retained;3344B versus3340B. Owned48B lit4 MATCH. Other FP constants, matrix pointer scheduling and earlier branches remain. Root: verified exact set_motion(float,int,Frame*) ABI replaces old float-last declaration/call. Baseline and corrected build score unchanged; final whole check valid MISMATCH, owned data retained. No source scheduling variants or header changes.",
+  "r4_H1": "441 -> 428: declare half before top_offset in both scan blocks (global-alloc tie order of the FP constants). Original assignment is f20=20.0, f21=0.5, f22=2pi; ours f20=2pi, f21=20.0, f22=0.5. A function-scope 2pi local breaks the literal pool (INVALID 473/481)."
 }

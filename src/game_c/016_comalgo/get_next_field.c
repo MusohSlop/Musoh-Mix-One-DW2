@@ -54,8 +54,10 @@ static __inline__ int route_direction(int *delta)
     if (delta[0] == 0) {
         if (delta[1] == 0)
             direction = NO_DIRECTION;
+        else if (delta[1] > 0)
+            direction = 0;
         else
-            direction = delta[1] > 0 ? 0 : 4;
+            direction = 4;
     } else if (delta[0] > 0) {
         direction = 2;
         if (delta[1] != 0)

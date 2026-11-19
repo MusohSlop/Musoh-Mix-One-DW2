@@ -55,7 +55,7 @@ static inline void MakePanel(Gour *gour,const short *bounds,int *xy,int colored)
  }
 }
 void stgclear0_init(void){
- int xy[4],i,j,side,x_offset;
+ int xy[4],i,j,side;
  cl0buf=memalign(16,sizeof(StageClear));
  FlushCache(0);
  g_init_font_moji(&cl0buf->font);
@@ -87,44 +87,31 @@ void stgclear0_init(void){
   packet->tag[0]=SPTEX_TAG[0]+192;
   packet->tag[1]=(SPTEX_TAG[1]&~15ULL)|7;
   sprite=packet->sprites;
-  {
-   side = 0;
-   do {
-    int next_side = side + 1;
-    j = 0;
-    do {
-     int next_row = j + 1;
-     int y = j * 24;
-
-     int stars_left = 7;
-     x_offset = 0;
-     do {
-      g_init_SpriTex(sprite, cl0_star_xy[side].texture + 80);
-      g_ivector_SetInitData(xy, cl0_star_xy[side].xy, gResV_div);
-      if (side == 0) {
-       xy[0] += x_offset;
-       xy[2] += x_offset;
-      } else {
-       xy[0] -= x_offset;
-       xy[2] -= x_offset;
-      }
-      x_offset += 8;
-      --stars_left;
-      xy[1] += y / gResV_div;
-      xy[3] += y / gResV_div;
-      g_ivector_ADD_gScreen(xy);
-      g_ivector_SLL_4(xy);
-      g_set_SprtXYZ(sprite, xy, 0xfff8);
-      g_ivector_SetInitData(xy, cl0_star_xy[side].uv, 1);
-      g_ivector_SLL_4(xy);
-      g_set_SprtUV(sprite, xy);
-      sprite->color = 0x100000000ULL;
-      ++sprite;
-     } while (stars_left >= 0);
-     j = next_row;
-    } while (j < 12);
-    side = next_side;
-   } while (side < 2);
+  for (side = 0; side < 2; side++) {
+   for (j = 0; j < 12; j++) {
+    int k;
+    for (k = 0; k < 8; k++) {
+     g_init_SpriTex(sprite, cl0_star_xy[side].texture + 80);
+     g_ivector_SetInitData(xy, cl0_star_xy[side].xy, gResV_div);
+     if (side == 0) {
+      xy[0] += k * 8;
+      xy[2] += k * 8;
+     } else {
+      xy[0] -= k * 8;
+      xy[2] -= k * 8;
+     }
+     xy[1] += j * 24 / gResV_div;
+     xy[3] += j * 24 / gResV_div;
+     g_ivector_ADD_gScreen(xy);
+     g_ivector_SLL_4(xy);
+     g_set_SprtXYZ(sprite, xy, 0xfff8);
+     g_ivector_SetInitData(xy, cl0_star_xy[side].uv, 1);
+     g_ivector_SLL_4(xy);
+     g_set_SprtUV(sprite, xy);
+     sprite->color = 0x100000000ULL;
+     ++sprite;
+    }
+   }
   }
   g_init_briefing_back(cl0buf->back[i]);
  }
@@ -137,9 +124,12 @@ void stgclear0_init(void){
  }
  cl0buf->last_replay_frame=maindata.time/1800;
  g_IntMinMaxClip(&cl0buf->last_replay_frame,0,199);
- for (i = 0; i < 2; ++i) {
+ i = 0;
+ do {
+  int next = i + 1;
   for (j = 11; j >= 0; --j)
    cl0buf->leader_font_slots[i][j] = -1;
- }
+  i = next;
+ } while (i < 2);
  get_replaydata(0);set_leader_name(0);set_leader_name(1);
 }

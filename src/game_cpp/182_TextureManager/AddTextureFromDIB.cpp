@@ -95,18 +95,18 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  case 24:{
   Byte *blue=dst+2, *alpha=dst+3;
   while (--count != -1){
-   alpha[-3]=src[2];
-   alpha[-2]=src[1];
-   Byte blue_value=src[0];
-   src+=3;
-   *blue=blue_value;
-   *alpha=128;
+   Byte *const pixel = alpha - 3;
+   pixel[0]=src[2];
+   pixel[1]=src[1];
+   *blue=src[0];
    blue = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(blue) + 4);
+   src+=3;
+   *alpha=128;
    alpha = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(alpha) + 4);
   }
   break;}
  case 32:{
-  Byte *blue=dst+2, *alpha=dst+3;
+  Byte *alpha=dst+3, *blue=dst+2;
   while (--count != -1){
    Byte *const pixel = alpha - 3;
    pixel[0]=src[2];

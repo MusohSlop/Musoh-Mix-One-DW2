@@ -19,26 +19,29 @@ typedef struct {
     BcData *data;               /* 0x4c */
 } BcUnit;
 extern unsigned char block_data[80][80];
-static __inline__ int AllBlocks(BcUnit *g, unsigned char mask)
+
+void set_from_unit_block_check(BcUnit *g)
 {
-    int i, flag = 1;
+    int i, flag, mask, m;
+    if (g->data->kind == 4) return;
+    m = g->block_mask;
+    flag = 1;
+    for (i = 0; i < BLOCKS_PER_CELL; i++) {
+        if (!(block_data[g->from.x * CELL_BLOCKS + i / CELL_BLOCKS][g->from.z * CELL_BLOCKS + i % CELL_BLOCKS] & g->block_mask)) {
+            flag = 0;
+            break;
+        }
+    }
+    if (!flag) return;
+    mask = (m & 1) ? 2 : 1;
+    flag = 1;
     for (i = 0; i < BLOCKS_PER_CELL; i++) {
         if (!(block_data[g->from.x * CELL_BLOCKS + i / CELL_BLOCKS][g->from.z * CELL_BLOCKS + i % CELL_BLOCKS] & mask)) {
             flag = 0;
             break;
         }
     }
-    return flag;
-}
-
-void set_from_unit_block_check(BcUnit *g)
-{
-    int mask, m;
-    if (g->data->kind == 4) return;
-    m = g->block_mask;
-    if (!AllBlocks(g, m)) return;
-    mask = (m & 1) ? 2 : 1;
-    if (AllBlocks(g, mask)) return;
+    if (flag) return;
     if (block_data[g->destination.x * CELL_BLOCKS + g->destination_block / CELL_BLOCKS][g->destination.z * CELL_BLOCKS + g->destination_block % CELL_BLOCKS] & 1) g->block_mask = 1;
     else g->block_mask = 2;
     g->position.x = g->target.x;

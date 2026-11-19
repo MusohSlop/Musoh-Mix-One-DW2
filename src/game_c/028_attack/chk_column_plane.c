@@ -68,8 +68,8 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
         }
     }
     rect.height = rect.width = 2.0f * radius;
-    rect.x = center[0] - radius;
-    rect.y = center[2] - radius;
+    rect.x = cx - radius;
+    rect.y = cz - radius;
     for (i = 0; i < 4; i++)
         if (check_line_rect(&rect, &p[i].point, &p[i + 1].point)) {
             hit = 1;

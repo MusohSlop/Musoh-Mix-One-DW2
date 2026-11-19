@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 382,
+ "score": 222,
  "shared_hit_return": "Use the same hit result and return path for containment and edge intersection. The candidate shrinks from 3688 to 3656 of 3648 bytes, with 820 of 912 words now matching at their original offsets. All three relocations resolve.",
  "fallback_rectangle_origin": "Calculate the fallback rectangle directly from the center coordinates. The candidate recovers 205 original-offset words with no losses, for 791 of 912, and moves eight bytes closer to the original extent at 3688 of 3648 bytes. All three relocations resolve. The alignment score increases because the diff aligns the shifted earlier candidate differently.",
  "note": "wave6/big5: first draft from m2c. | nov17/E (8 attempts): shared exit/hit assignment, single third-projection containment condition, reversed cx/cz load order and reversed relational spelling of min/max all worsen 212 (222-860). Baseline retained.",
@@ -27,5 +27,6 @@
    212
   ],
   "diagnosis": "Third projection CSE retains lower x/z bounds through containment and reuses them in rectangle stores; original recomputes at fallback. Earlier common-exit/condition/load-order/minmax-helper phases already cover direct forms; no unsupported anti-CSE barrier or repeat variant."
- }
+ },
+ "r4_H1": "382 -> 222: third-pass rectangle built from the cached cx/cz (no center[] reloads), which restores the original block order. Residual: cx/cz FP register swap (f7/f8), and gcse PRE reuses lo for rect.y and sinks rect.x into the failing-test edges where the original recomputes both at the join."
 }

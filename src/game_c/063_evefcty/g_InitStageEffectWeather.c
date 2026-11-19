@@ -14,25 +14,43 @@ extern u64 aREGSET_TAG[2],SNOW_TEX;
 extern void GetViewPos(Vector632*),UnlinkList(struct Sheet632*),set_sheet_obj(struct Sheet632*,const Vector632*,float,float,u64,unsigned short),get_fog_param(float*,float*),SetAllStgEfctObj(struct Sheet632*),DrawAllStgEfctObj(struct Sheet632*,int);
 extern struct Sheet632*getList(int);
 void g_InitStageEffectWeather(void){
- Vector632 view,position;struct Sheet632 *sheet;int i;Vector632 *pv;struct ThunderAD632 *ad;
- _psSheetObj=0;GetViewPos(&view);pv=&view;
+ Vector632 view,position;
+ struct Sheet632 *sheet;
+ int i;
+ Vector632 *pv;
+ struct ThunderAD632 *ad;
+ _psSheetObj=0;
+ GetViewPos(&view);
+ pv=&view;
  if(_psSheetObj){if(_psSheetObj->state)goto common;UnlinkList(_psSheetObj);}
- sheet=getList(0);_psSheetObj=sheet;
+ sheet=getList(0);
+ _psSheetObj=sheet;
  if(sheet){
   ee_copy16(&position,pv);
   set_sheet_obj(sheet,&position,1.0f,1.0f,SNOW_TEX,128);
-  sheet->kind=0;sheet->state=0;get_fog_param(&sheet->fog0,&sheet->fog1);
-  sheet->alpha=255;sheet->update=SetAllStgEfctObj;sheet->draw=DrawAllStgEfctObj;
+  sheet->kind=0;
+  sheet->state=0;
+  get_fog_param(&sheet->fog0,&sheet->fog1);
+  sheet->alpha=255;
+  sheet->update=SetAllStgEfctObj;
+  sheet->draw=DrawAllStgEfctObj;
  }
  common:
  for(i=63;i>=0;i--)_unDispFlag[i]=0;
  _sThunderAlpha.ad[0].data=0x8000000026ULL;
  _byStgEfctSEID=255;
- _sThunderAlpha.tag[0]=aREGSET_TAG[0];_sThunderAlpha.tag[1]=aREGSET_TAG[1];
+ _sThunderAlpha.tag[0]=aREGSET_TAG[0];
+ _byStgEfctWindMode=0;
+ _byStgEfctFireMode=0;
+ _sThunderAlpha.tag[1]=aREGSET_TAG[1];
  ad=_sThunderAlpha.ad;
- ad[1].reg=0x49;ad[2].reg=0x3b;
- ad[2].data=0x8000008080ULL;ad[3].reg=0x4b;ad[0].reg=0x43;
- _byStgEfctWindMode=0;_byStgEfctFireMode=0;
- _sThunderInfo.active=0;ad[1].data=0;
- _sThunderInfo.timer=0;ad[3].data=0;
+ _sThunderInfo.active=0;
+ _sThunderInfo.timer=0;
+ ad[1].data=0;
+ ad[1].reg=0x49;
+ ad[2].reg=0x3b;
+ ad[2].data=0x8000008080ULL;
+ ad[3].reg=0x4b;
+ ad[0].reg=0x43;
+ ad[3].data=0;
 }

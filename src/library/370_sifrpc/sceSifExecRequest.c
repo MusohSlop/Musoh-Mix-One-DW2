@@ -28,8 +28,9 @@ void sceSifExecRequest(sceSifServeData *sd)
     rend->cid = 0x8000000a;
     rend->client = (unsigned int)sd->client;
     if (sd->rmode) {
-        while (!sceSifSendCmd(0x80000008, rend, 64, rec, sd->receive, len))
-            ;
+    retry:
+        if (!sceSifSendCmd(0x80000008, rend, 64, rec, sd->receive, len))
+            goto retry;
         return;
     }
     rend->rpc_id = 0;

@@ -56,15 +56,14 @@ void STGTL_MoveDraw(int t)
         a = 128;
     } else if (t >= 256 && t < 288) {
         k = t - 256;
-        delta = k * 2;
         a = (32 - k) * 4;
-        r[0] = d->u + delta;
-        r[0] = d->u + delta;
-        r[1] = d->v + delta;
+        r[0] = d->u + k * 2;
+        r[0] = d->u + k * 2;
+        r[1] = d->v + k * 2;
         spr->uv0.u = (unsigned short)r[0] << 4;
-        r[2] = d->u + d->w - delta;
+        r[2] = d->u + d->w - k * 2;
         spr->uv0.v = (unsigned short)r[1] << 4;
-        r[3] = d->v + d->h - delta;
+        r[3] = d->v + d->h - k * 2;
         spr->uv1.u = (unsigned short)r[2] << 4;
         spr->uv1.v = (unsigned short)r[3] << 4;
     } else {

@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 12,
+ "score": 10,
  "note": "wave091 F: use established volatile screen globals, typed list entry access, and inline rectangle setter; retain only this unit function. C continuation: Apply sibling native packet/frame layout134->128; baseline and native two checks. Flag/width/height/zero lifetimes remain. Keep width and height separately across the compact-glyph branches and preserve the original position-helper axes. This recovers the width-to-height copies, loop x-step, and one saved register. Native message and sprite records preserve the baseline. Selecting the font after the nonempty-list guard restores its original lifetime (91 to 70). Explicitly normalizing the caller flag before that guard restores the original sltu and reduces the score to 65. Use the native VIF/GIF header and GS RGBAQ, UV, XYZ2 vertex layout shared with OptionGcXYGet and the glyph builder. The original samples gResV_div for the Y coordinate and again for height, with the screen-Y origin load between them at 0x278ec4. Keep the two divisor samples separate. Direct MISMATCH 336/364 bytes, seven relocations, no owned data. All comparison rows equal the baseline.",
  "blocker": "The second divide guard still suppresses its output. In the EE compiler div_trap pattern, the prior trap anti-dependency suppresses it if the comparison uses hard $0. The original retains a loop-local zero register. Compact glyph flag/prologue scheduling also differs.",
  "attempts_2026_11_17": [
@@ -25,5 +25,6 @@
   "consume the message link before placement 67, including explicit divisor samples 67"
  ],
  "matching_followup": "The joint list/count predicate recovers signed SLTI 11, the loop-invariant 1, and MOVN. Relocation-aware MISMATCH 344/364 bytes, score 65 to 54, 2/91 same-offset words, seven relocations, no owned data. The frontend still emits one of the two original division guards.",
- "r3_Q6": "Write the sprite rectangle directly in the loop instead of an inline helper: integrate.c folded the divide-trap zero into const 0, suppressing the second trap. Now both traps use the hoisted zero register (54 to 12); OFontSize address and x0/x1 shift scheduling remain."
+ "r3_Q6": "Write the sprite rectangle directly in the loop instead of an inline helper: integrate.c folded the divide-trap zero into const 0, suppressing the second trap. Now both traps use the hoisted zero register (54 to 12); OFontSize address and x0/x1 shift scheduling remain.",
+ "r4_V4_shifted_x_locals": "12 -> 10: compute sx1 = x1 << 4 before sx0 = x0 << 4 as locals (x1 shift issues first). Left: OFontSize address gets v1 and fontindex*4 a0 (original swapped); font-before-base, OFontSize + fontindex, outer size cursor (49) no gain."
 }

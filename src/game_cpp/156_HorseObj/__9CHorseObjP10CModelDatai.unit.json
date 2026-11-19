@@ -19,8 +19,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 23,
+ "score": 16,
  "blocker": "The motion-range reload, derived vtable assignment, and return-value copy still schedule differently at the start of the epilogue.",
  "native_motion_range_base": "Use the existing motion subobject address for the loop, end, and frame fields and initialize the motion handle through the owner. The pinned checker reports MISMATCH at the original 588-byte extent, with 137 of 147 words matching at their original offsets, up from 127. All 23 relocations resolve. The alignment score changes from 22 to 23.",
- "note": "wave5/g2b: 23->22 (mb.end/frame via mb); all-p, all-mb (72), vtable-first variants no better"
+ "note": "wave5/g2b: 23->22 (mb.end/frame via mb); all-p, all-mb (72), vtable-first variants no better",
+ "r4_U3_store_order": "All 120 orders of the five trailing stores (plus range/mb access mixes): motion, frame, end, loop, vtable is best. Range reload registers now match; only the motion store issues early. 23 -> 16."
 }

@@ -61,14 +61,15 @@ int STGTL_Main(int stage)
         StgTitlePacket *packet = &StgTL_Pkt[i];
         StgTitleSprite *background, *sprite;
         int next = i + 1;
+        u64 *tex = STGTL_FontTex0;
 
         GSPRM_InitVif1Code(packet->vif, sizeof(*packet) / sizeof(packet->vif) - 1);
         background = &packet->background;
         sprite = packet->font;
         GSPRM_InitSprtPacket(&background->gs, STGTL_BgTex0, &StgTLBgTexInfo, 1);
         background->gs.env.alpha.data = 0x8000000048ULL;
-        for (j = 0; j < 2; j++, sprite++) {
-            GSPRM_InitSprtPacket(&sprite->gs, STGTL_FontTex0[j], &StgTLFontTexInfo[j], 65535);
+        for (j = 0; j < 2; tex++, j++, sprite++) {
+            GSPRM_InitSprtPacket(&sprite->gs, *tex, &StgTLFontTexInfo[j], 65535);
             sprite->gs.env.alpha.data = 0x8000000048ULL;
         }
         i = next;

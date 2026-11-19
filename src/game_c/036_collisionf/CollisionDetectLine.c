@@ -35,9 +35,9 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  cobjs=fieldObj[z][x].list[quadrant];
  radius=large?100.0f:50.0f;
  if(!line){
-  if (!cobjs || !CollisionDetectCobj(out,normal,rayStart,rayEnd,cobjs,1))
-   return 0;
-  return 1;
+  if(cobjs&&CollisionDetectCobj(out,normal,rayStart,rayEnd,cobjs,1))
+   return 1;
+  return 0;
  }
  sdk_copy16(minimum,start);sdk_copy16(maximum,end);
  {

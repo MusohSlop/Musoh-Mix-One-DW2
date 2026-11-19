@@ -44,19 +44,6 @@ extern void set_motion(float, int, UMotion *);
 extern void sceVu0Normalize(UVec *, UVec *), sceVu0ScaleVector(UVec *, UVec *, float);
 extern void effect_tsubazeri(UVec *, UVec *), effect_tsubazeri_light(UVec *, UVec *);
 
-static __inline__ float normalize_angle(float a)
-{
-    float result;
-    if (a > 3.1415927f)
-        result = a - 6.2831855f;
-    else {
-        result = a;
-        if (result <= -3.1415927f)
-            result += 6.2831855f;
-    }
-    return result;
-}
-
 int check_uchiai(UInfo *a, UInfo *b)
 {
     UVec dir, center;
@@ -66,21 +53,21 @@ int check_uchiai(UInfo *a, UInfo *b)
     UVec *pa, *pb;
     float d, dist, back;
     int motion;
-    int hit = 0;
+    int hit;
 
     if (*ma->flags & 0x08000000)
         goto bad_flags;
     if (*mb->flags & 0x08000000)
-        goto done;
+        goto bad_flags;
     if (!(ma->attack->flags & 2))
-        goto done;
+        goto bad_flags;
     if (mb->kind < 0x80)
-        goto done;
-    atk = mb->attack;
-    if (!(atk->flags & 2)) {
+        goto bad_flags;
+    if (!(mb->attack->flags & 2)) {
 bad_flags:
         return 0;
     }
+    hit = 0;
     {
         float angle = ma->dir + mb->dir;
         if (angle > 3.1415927f)
@@ -91,9 +78,10 @@ bad_flags:
                 d += 6.2831855f;
         }
     }
+    atk = mb->attack;
+    dist = ee_vu0_dist3d(&ma->position, &mb->position);
     pa = &ma->position;
     pb = &mb->position;
-    dist = ee_vu0_dist3d(pa, pb);
     if (!(dist < 340.0f))
         goto done;
     if (!(d < 0.78539819f))
@@ -106,13 +94,11 @@ bad_flags:
         goto done;
     if (a->type < 5 && b->type >= 5) {
         set_motion(0.0f, 110, mb);
-        hit = 1;
-        goto done;
+        goto success;
     }
     if (b->type < 5 && a->type >= 5) {
         set_motion(0.0f, 110, ma);
-        hit = 1;
-        goto done;
+        goto success;
     }
     if (dist < 200.0f) {
         motion = 108;
@@ -131,24 +117,33 @@ bad_flags:
         ee_vadd_xyzw(&center, pb, pa);
         sceVu0ScaleVector(&center, &center, 0.5f);
     }
-    back = normalize_angle(d + 3.1415927f);
+    {
+        float angle = d + 3.1415927f;
+        if (angle > 3.1415927f)
+            back = angle - 6.2831855f;
+        else {
+            back = angle;
+            if (back <= -3.1415927f)
+                back += 6.2831855f;
+        }
+    }
     ma->partner = mb;
     ma->p1b4 = 0;
-    mb->p1c = back;
     mb->x = center.v[0] + dir.v[0] * dist;
     mb->z = center.v[2] + dir.v[2] * dist;
     mb->p1c4 = 250.0f;
     mb->p1c8 = back;
     mb->dir = back;
+    mb->p1c = back;
     mb->p18 = 0;
     mb->partner = ma;
     mb->p1b4 = 0;
     ma->x = center.v[0] - dir.v[0] * dist;
     ma->z = center.v[2] - dir.v[2] * dist;
     ma->p1c4 = 250.0f;
-    ma->p1c = d;
     ma->p1c8 = d;
     ma->dir = d;
+    ma->p1c = d;
     ma->p18 = 0;
     if (ma->active && mb->active && motion == 108) {
         if (a->type == 0 || b->type == 0)
@@ -156,6 +151,7 @@ bad_flags:
         else
             effect_tsubazeri_light(&center, &dir);
     }
+success:
     hit = 1;
 done:
     return hit;

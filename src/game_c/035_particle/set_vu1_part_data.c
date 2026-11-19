@@ -48,8 +48,9 @@ void set_vu1_part_data(VuPart *p, float direction[4], float spread, float speed)
    color = first->color;
   }
   for(j=0;j<4;j++,pos+=12,velocity+=12,color+=12){
+   float a,b,r;
    if(1.0f<spread){
-    float c,b,a,r;
+    float c;
     a=(float)rand()*6.2831854820251465f*4.656612873077392578125e-10f;
     b=(float)rand()*6.2831854820251465f*4.656612873077392578125e-10f;
     c=(float)rand()*-3.1415927410125732f*4.656612873077392578125e-10f;
@@ -61,7 +62,6 @@ void set_vu1_part_data(VuPart *p, float direction[4], float spread, float speed)
     offset.v[2]=r*ee_vu0_cos(a)*ee_vu0_sin(b);
     offset.v[3]=0.0f;
    }else{
-    float a,b,r;
     a=(float)rand()*4.656612873077392578125e-10f*2.0f*3.1415927410125732f;
     b=(float)rand()*4.656612873077392578125e-10f;
     r=(float)rand()*4.656612873077392578125e-10f;

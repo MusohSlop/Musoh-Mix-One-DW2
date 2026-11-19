@@ -81,6 +81,7 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
     int primary = 1, secondary, found, i;
     EnemySnapshot *enemy;
     float nearest, distance;
+    float dx, dz;
 
     if (group->definition->order != 2 && group->definition->order != 5 &&
         group->definition->order != 7 && group->definition->order != 4 &&
@@ -96,8 +97,8 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
         if (group->side == 1 && group->definition->category < 5) {
             enemy = &enemy_for_check[maindata.player_group];
             if (can_target_on_field(group, enemy->field_flags, mode)) {
-                float dz = group->target[1] - maindata.player->leader.z;
-                float dx = group->target[0] - maindata.player->leader.x;
+                dx = group->target[0] - maindata.player->leader.x;
+                dz = group->target[1] - maindata.player->leader.z;
                 distance = dx * dx + dz * dz;
                 if (distance < nearest &&
                     check_influence(group, &enemy_for_check[maindata.player_group], mode)) {
@@ -114,11 +115,9 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
                     continue;
                 if (!primary && !can_target_on_field(group, enemy->field_flags, mode))
                     continue;
-                {
-                    float dx = group->target[0] - enemy->x;
-                    float dz = group->target[1] - enemy->z;
-                    distance = dx * dx + dz * dz;
-                }
+                dx = group->target[0] - enemy->x;
+                dz = group->target[1] - enemy->z;
+                distance = dx * dx + dz * dz;
                 if (primary) {
                     if (can_target_on_field(group, enemy->field_flags, mode) &&
                         distance < limit && check_influence(group, enemy, mode)) {

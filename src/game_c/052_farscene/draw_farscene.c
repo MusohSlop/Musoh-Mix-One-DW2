@@ -16,7 +16,7 @@ extern unsigned char gVif1Packet[2][32];
 extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
 extern void GetViewRot(float*),sceVu0FTOI4Vector(int*,const float*),sceVu0ITOF0Vector(float*,const int*);
 extern void *sceVif1PkReserve(void*,int);
-static __inline__ u64 RGBA(u64 r,u64 g,u64 b){return (r|0x100000000ULL)|((b<<16)|(g<<8))|0x80000000ULL;}
+#define SCE_GS_SET_RGBAQ(r,g,b,a,q) ((u64)(r)|((u64)(g)<<8)|((u64)(b)<<16)|((u64)(a)<<24)|((u64)(q)<<32))
 static __inline__ void SetXY(Sprite152*p,int*v){p->xy0.x=v[0];p->xy0.y=v[1];p->xy0.z=1;p->xy1.x=v[2];p->xy1.y=v[3];p->xy1.z=1;}
 /* Inlined body of the established calcOffsetFScene helper. */
 static __inline__ void CalcOffset(float *x,float *y){
@@ -56,10 +56,10 @@ void draw_farscene(void){
    Gour152*g=&Fscenes[*(int*)0x70003ffc].sky;
    g->vertex[0].xy.y=fixed[2];g->vertex[1].xy.y=fixed[2];g->vertex[2].xy.y=fixed[0];g->vertex[3].xy.y=fixed[0];
    {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|(7);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h0;}
-   g->vertex[0].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
-   g->vertex[1].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
-   g->vertex[2].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
-   g->vertex[3].color=RGBA(Sky_color[0],Sky_color[1],Sky_color[2]);
+   g->vertex[0].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
+   g->vertex[1].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
+   g->vertex[2].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
+   g->vertex[3].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
   }
   fixed[1]>>=4;fixed[3]>>=4;phase=fixed[3];sceVu0ITOF0Vector(v,fixed);
   xoff-=(v[3]+1.0f)*256.0f;bottomoff-=(v[1]+1.0f)*256.0f;
@@ -71,7 +71,7 @@ void draw_farscene(void){
     for(;count<4 && !(screenx+width<screenx+bottomoff);count++,p++){
      v[0]=screenx+bottomoff;v[1]=lower-offset;v[2]=(screenx+256.0f)+bottomoff;v[3]=upper-offset;
      sceVu0FTOI4Vector(fixed,v);bottomoff+=256.0f;SetXY(p,fixed);
-     p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
+     p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
     }
     Fscenes[*(int*)0x70003ffc].h3.code[3]=0x50000000|((count*80)>>4);
     {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+sizeof(Header152))>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
@@ -83,7 +83,7 @@ void draw_farscene(void){
      if(horizontal<564.0f||horizontal>1024.0f-right){
       Sprite152*p=&Fscenes[*(int*)0x70003ffc].corner;
       {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|(6);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h2;}
-      p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
+      p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
       v[0]=screenx+(horizontal>1024.0f-right?1524.0f-horizontal:500.0f-horizontal);
       v[1]=(screeny+height)-96.0f+24.0f;sceVu0FTOI4Vector(fixed,v);
       p->xy0.x=fixed[0];p->xy0.y=fixed[1];p->xy0.z=1;
@@ -99,7 +99,7 @@ void draw_farscene(void){
     p->tag[2]=Fscene_tex0[texture+((phase+count)&1)];
     v[0]=screenx+xoff;v[1]=(screeny+height)-96.0f;v[2]=(screenx+256.0f)+xoff;v[3]=screeny+height;
     xoff+=256.0f;sceVu0FTOI4Vector(fixed,v);SetXY(p,fixed);
-    p->tag[4]=RGBA(Sky_bright[0],Sky_bright[1],Sky_bright[2]);
+    p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
    }
    Fscenes[*(int*)0x70003ffc].h1.code[3]=0x50000000|((count*80)>>4);
    {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+sizeof(Header152))>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}

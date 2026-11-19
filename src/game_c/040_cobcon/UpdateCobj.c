@@ -10,6 +10,7 @@ void UpdateCobj(Object *object, int mode)
     Polygon *polygon;
     Vector *vertex;
     int count;
+    Vector *original;
 
     if (!(object->flags & 1)) return;
     ee_unit_matrix(&matrix);
@@ -22,8 +23,9 @@ void UpdateCobj(Object *object, int mode)
     for (i = 0; i < polygon_count; i++, polygon++) {
         count = polygon->count;
         vertex = polygon->vertices;
-        if (!vertex || !polygon->original) return;
-        memcpy(vertex, polygon->original, count * 16);
+        original = polygon->original;
+        if (!vertex || !original) return;
+        memcpy(vertex, original, count * 16);
         for (j = 0; j < count; j++, vertex++)
             sceVu0ApplyMatrix(vertex, &matrix, vertex);
         {

@@ -61,9 +61,9 @@ static inline void init_select_motion(Motion *motion)
     const u32 *sizes = file->sizes;
     char *base = frame + (count + 4) / 4 * 16;
     MotionEntry *entry = (MotionEntry *)motion->moves;
-    int i;
+    int i, n = 84;
 
-    for (i = 0; i < 84; i++, entry++) {
+    for (i = 0; i < n; i++, entry++) {
         int index = entry->param;
         int j;
         const u32 *size = sizes;

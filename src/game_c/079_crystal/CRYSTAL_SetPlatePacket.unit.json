@@ -15,9 +15,9 @@
   "0x2c5638"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 44,
+ "state": "exact",
  "note": "wave5/g7: ee_div_s (86->78); left: a1=s0 not in the ScaleVector jal delay slot (asm div prefix splits the block), tex/row select: original computes row=mode'*48 after the join (li 48 stolen into both arms by reorg) with the tex sd at the join; mode-=3 forms lay the arms out inverted wave6/big7b: profile divnop (--compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a). Nov17 B:69 ->58 with typed manager byte-offset calculation and direct vertex argument before advancing src. All text through0x16c now exact. Eight builds; row-at-join/control-flow forms120/129, clamp grouping63, store-before-row112. Remaining texture/row join and clamp packing.",
  "continue_e_phase": "Canonical SDK matrix/vector ABI and native Gsprm sprite registers with the verified trailing packet word preserve every relocated instruction at 58. Direct manager indexing regresses to 67. Remaining texture/row join and clamp scheduling are unchanged.",
- "native_clamp_packing": "Select the existing texture independently from the signed row calculation and assemble the horizontal clamp mask with the low endpoint before the high endpoint. The pinned 516-byte result gains 20 original-offset words, with 118 of 129 matching and all 15 code relocations resolved."
+ "native_clamp_packing": "Select the existing texture independently from the signed row calculation and assemble the horizontal clamp mask with the low endpoint before the high endpoint. The pinned 516-byte result gains 20 original-offset words, with 118 of 129 matching and all 15 code relocations resolved.",
+ "r4_V3_per_arm_texture": "Store the texture and compute the row inside each mode arm (if/else); jump2 cross-jumps the identical mult/sd tails into the join after sched2, and reorg copies li 48 into the branch delay slot, as in the original. MATCH."
 }

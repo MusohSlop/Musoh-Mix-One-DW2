@@ -36,5 +36,6 @@
   "rejected": "No-GCSE and no-CSE-follow-jumps independently remain31; explicit positive guard/do-while recovers original body model reload but rotates index/stride registers and removes loop padding (38); inner index initialization34. Original31 source retained.",
   "remaining": "First CSE reuses the rotated loop condition model pointer in the body; independent motion-state pointer allocation, loop-base addition order and tail reload schedule remain. No unsupported volatile or padding."
  },
- "r3_Q2_motion_before_frame": "6 -> 4: store m_motion.motion before state->frame (start, flag, motion, frame). The motion-state base takes the original v1. Left: frame store issues last instead of first, and the a0->s2 prologue copy sits before sd s4 (all 24 orders of the four stores tried: best 4)."
+ "r3_Q2_motion_before_frame": "6 -> 4: store m_motion.motion before state->frame (start, flag, motion, frame). The motion-state base takes the original v1. Left: frame store issues last instead of first, and the a0->s2 prologue copy sits before sd s4 (all 24 orders of the four stores tried: best 4).",
+ "r4_V4_no_change": "With frame,flag,start before the motion store the order is right but the state base gets v0: the original needs the base to die adjacent to the m_pModel load birth (local-alloc conflict), i.e. sched1 issuing the m_pModel load before the motion store; the motion store wins that tie on sched1 weight (a1 dies there). All 72 store orders x 3 motion spellings and load-before-motion source orders 4-33."
 }

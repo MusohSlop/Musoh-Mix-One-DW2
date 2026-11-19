@@ -14,7 +14,7 @@ extern u64 Fscene_tex0[4];
 extern volatile int gScreenX,gScreenY,gResH,gResV;extern int FsOfsx;
 extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
 extern void init_gour_tag(Gour152*,int),init_spritex_tag(Sprite152*,u64,int);
-static __inline__ u64 RGBA(u64 r,u64 g,u64 b){return (r|0x100000000ULL)|((b<<16)|(g<<8))|0x80000000ULL;}
+#define SCE_GS_SET_RGBAQ(r,g,b,a,q) ((u64)(r)|((u64)(g)<<8)|((u64)(b)<<16)|((u64)(a)<<24)|((u64)(q)<<32))
 void init_farscene(void){
  int x=gScreenX,y=gScreenY,w=gResH,h=gResV/2;int stage=maindata.stage;int texture=stage==6?2:0;int frame,j;
  for(frame=0;frame<2;frame++){
@@ -24,10 +24,10 @@ void init_farscene(void){
   Fscenes[frame].h3.code[3]=0x5000000f;Fscenes[frame].h1.code[3]=0x5000000f;
   x=gScreenX;
   init_gour_tag(g,1);
-  g->vertex[0].color=RGBA(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2]);
-  g->vertex[1].color=RGBA(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2]);
-  g->vertex[2].color=RGBA(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2]);
-  g->vertex[3].color=RGBA(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2]);
+  g->vertex[0].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
+  g->vertex[1].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
+  g->vertex[2].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
+  g->vertex[3].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
   g->vertex[0].xy.x=x<<4;g->vertex[0].xy.y=y<<4;g->vertex[0].xy.z=1;
   g->vertex[1].xy.x=(x+w)<<4;g->vertex[1].xy.y=y<<4;g->vertex[1].xy.z=1;
   g->vertex[2].xy.x=x<<4;g->vertex[2].xy.y=(y+h)<<4;g->vertex[2].xy.z=1;

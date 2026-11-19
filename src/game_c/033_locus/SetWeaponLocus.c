@@ -88,7 +88,6 @@ void SetWeaponLocus(void) {
     s32 var_a4;
     s32 var_s1;
     s32 var_v1;
-    s32 var_v1_2;
     const WeaponMotion *temp_a0;
     void *temp_s3;
     const WeaponMotion *temp_s8;
@@ -105,23 +104,26 @@ void SetWeaponLocus(void) {
         if (M2C_FIELD(var_s5, s8 *, 0x26) != 0) {
             temp_s8 = M2C_FIELD(var_s5, const WeaponMotion **, 0x18);
             var_a4 = 0;
-loop_3:
+            do {
             if (*temp_s8->state >= 0) {
-                var_v1_2 = var_a4 * 0xEC0;
                 if (temp_s8->motion >= 0x80) {
                     const WeaponAttack *frame_attack = temp_s8->attack;
-                    if (!(temp_s8->frame <= ((f32)frame_attack->end_frame + 8.0f)))
-                        goto block_28;
+                    float limit = (f32)frame_attack->end_frame + 8.0f;
                     temp_v0 = frame_attack;
-                    temp_a0 = M2C_FIELD(var_s5, const WeaponMotion **, 0x18);
-                    temp_a3 = ((s32)temp_a0->attack->mask >> (var_a4 * 4)) & 0xF;
-                    if (!temp_a3)
+                    if (!(temp_s8->frame <= limit))
                         goto block_28;
+                    {
+                        const WeaponMotion *mask_motion = M2C_FIELD(var_s5, const WeaponMotion **, 0x18);
+                        temp_a3 = ((s32)mask_motion->attack->mask >> (var_a4 * 4)) & 0xF;
+                        temp_a0 = mask_motion;
+                        if (!temp_a3)
+                            goto block_28;
+                    }
                     {
                         if (temp_a3 == 1) {
                             temp_v0_2 = (var_a4 * 0xEC0) + var_s5;
-                            var_s0 = M2C_FIELD(temp_v0_2, void **, 0x1260);
                             var_s1 = M2C_FIELD(temp_v0_2, s32 *, 0x1268);
+                            var_s0 = M2C_FIELD(temp_v0_2, void **, 0x1260);
                         } else {
                             int character = M2C_FIELD(M2C_FIELD(var_s5, void **, 8), u8 *, 0x26);
                             var_s1 = gHitPartID[temp_a3 - 1] + var_a4;
@@ -134,7 +136,8 @@ loop_3:
                                 var_f20 = 2.0f;
                             }
                             temp_v0_3 = var_a4 * 0xEC0;
-                            temp_s3 = temp_v0_3 + var_s5 + 0x3B0;
+                            temp_s3 = (void *)(temp_v0_3 + (s32)var_s5);
+                            temp_s3 += 0x3B0;
                             set_locus_tex_on(var_s5 + (temp_v0_3 + 0x3B0), ((u16) temp_v0->flags >> 3) & 1);
                             update_weapon_trace(temp_s3, var_s0,
                                                 M2C_FIELD(var_s5, WeaponMatrixPart **, 0xC)[var_s1]
@@ -147,15 +150,12 @@ loop_3:
                 }
             } else {
 block_28:
-                var_v1_2 = var_a4 * 0xEC0;
 block_29:
                 sp8 = var_a4 + 1;
-                M2C_FIELD((var_v1_2 + var_s5), s32 *, 0x1250) = 0;
+                M2C_FIELD((var_a4 * 0xEC0 + var_s5), s32 *, 0x1250) = 0;
             }
             var_a4 = sp8;
-            if (var_a4 < 2) {
-                goto loop_3;
-            }
+            } while (var_a4 < 2);
         }
         var_v1 = sp0;
         var_s5 = sp4;

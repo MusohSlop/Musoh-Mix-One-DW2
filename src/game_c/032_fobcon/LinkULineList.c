@@ -5,19 +5,21 @@ extern LineHeader *pULineListTail;
 
 LineHeader *LinkULineList(LineSeg *lines)
 {
-    LineHeader *list;
+    LineHeader *list, *other;
 
     pUlHeap += sizeof(LineHeader);
     list = (LineHeader *)(pUlHeap - sizeof(LineHeader));
-    if (pULineListHead == 0) {
+    other = pULineListHead;
+    if (other == 0) {
         list->previous = 0;
         list->next = 0;
         pULineListHead = list;
         pULineListTail = list;
     } else {
-        list->previous = pULineListTail;
+        other = pULineListTail;
+        list->previous = other;
         list->next = 0;
-        pULineListTail->next = list;
+        other->next = list;
         pULineListTail = list;
     }
     list->lines = lines;

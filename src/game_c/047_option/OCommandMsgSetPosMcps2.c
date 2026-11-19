@@ -77,17 +77,19 @@ void OCommandMsgSetPosMcps2(int frame, int index, int startx, int starty, int fo
                     int height_divisor = gResV_div;
                     int y0 = origin_y + scaled_y;
                     int y1 = y0 + height / height_divisor;
+                    unsigned int sx1 = (unsigned int)x1 << 4;
+                    unsigned int sx0 = (unsigned int)x0 << 4;
 
-                    sprite->vertex[0].xyz.x = (unsigned int)x0 << 4;
+                    sprite->vertex[0].xyz.x = sx0;
                     sprite->vertex[0].xyz.y = (unsigned int)y0 << 4;
                     sprite->vertex[0].xyz.z = GLYPH_DEPTH;
-                    sprite->vertex[1].xyz.x = (unsigned int)x1 << 4;
+                    sprite->vertex[1].xyz.x = sx1;
                     sprite->vertex[1].xyz.y = (unsigned int)y0 << 4;
                     sprite->vertex[1].xyz.z = GLYPH_DEPTH;
-                    sprite->vertex[2].xyz.x = (unsigned int)x0 << 4;
+                    sprite->vertex[2].xyz.x = sx0;
                     sprite->vertex[2].xyz.y = (unsigned int)y1 << 4;
                     sprite->vertex[2].xyz.z = GLYPH_DEPTH;
-                    sprite->vertex[3].xyz.x = (unsigned int)x1 << 4;
+                    sprite->vertex[3].xyz.x = sx1;
                     sprite->vertex[3].xyz.y = (unsigned int)y1 << 4;
                     sprite->vertex[3].xyz.z = GLYPH_DEPTH;
                 }

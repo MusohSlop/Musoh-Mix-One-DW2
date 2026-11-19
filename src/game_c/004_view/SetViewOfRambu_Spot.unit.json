@@ -15,8 +15,8 @@
   "0x207b30"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 60,
+ "state": "exact",
  "blocker": "view-copy tail scheduling: GameView base CSE and scalar load/store ordering",
- "note": "wave091/D: baseline60; inline push/copy helpers60; tail source orders75/100; no-gcse390. Seven iterations, baseline retained."
+ "note": "wave091/D: baseline60; inline push/copy helpers60; tail source orders75/100; no-gcse390. Seven iterations, baseline retained.",
+ "r4_V1_view_pointer": "MATCH: sibling-style View *view = &GameView at function scope (spilled, so the original rematerializes the address) for the tail field stores, COPY_VIEW from &GameView, tail order fb0, fac, pos.y, mode, fov."
 }

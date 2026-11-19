@@ -53,9 +53,9 @@ static __inline__ OptionMessageList *list_at(OptionWork *base, int index)
 void OptionGcXYGet(int frame, int index, int *outx, int *outy, int first)
 {
     if (index < 173) {
+        OptionMessageList *entry = &ocp->lists[index];
         OptionWork *base = ocp;
-        OptionMessageList *entry = list_at(base, index);
-        int x = 0, y = 0;
+        int y = 0, x = 0;
 
         if (entry->active == 1) {
             OptionMessage *message;

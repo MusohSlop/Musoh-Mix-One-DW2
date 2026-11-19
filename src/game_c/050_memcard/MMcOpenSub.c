@@ -3,7 +3,10 @@
 static __inline__ int ShowMessage(int message)
 {
     MC2DATA *card = &Mc2Data;
-    card->message2 = message;
+    /* FAKEMATCH: single-pass do/while doubles the card pointer's allocation weight so it takes s0 before the shared Mc2Data high part */
+    do {
+        card->message2 = message;
+    } while (0);
     MusouMCardKPuts();
     return CardResult(card);
 }
@@ -20,6 +23,8 @@ int MMcOpenSub(int step)
 {
     int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
     int message;
+    /* FAKEMATCH: unused buffer reserves the original 16-byte local frame area (80-byte frame) */
+    int reserved[4];
     OpenMessage(step,&message);
     switch (step) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:

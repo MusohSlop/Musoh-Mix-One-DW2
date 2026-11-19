@@ -20,7 +20,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 229,
+ "score": 186,
  "tex0_word_lifetime": "Compose the immutable TEX0 word from the buffer, dimensions and mode before assigning the texture header. The pinned diff has four fewer insertion and deletion pairs. MISMATCH at 1624 of 1624 bytes and the same 263 of 406 original-offset words, with 11 relocations and 61 owned diagnostic bytes checked.",
  "pixel_countdown": "Each 8-, 24- and 32-bit conversion counts down the original pixel count. The 32-bit path keeps a pixel base alongside the blue and alpha cursors. The checker matches 263 of 406 words at their original offsets, up from 245, with an unchanged 1624-byte extent, 11 relocations and 61 exact diagnostic bytes.",
  "palette_alpha_cursors": "Scan alpha through a read-only cursor and keep the first palette entry for the default-alpha pass. Twelve more instruction words match at their original offsets, for 245 of 406. The checker verifies the original 1624-byte extent, all 11 relocations and all 61 owned diagnostic bytes. The alignment score increases from 411 to 420.",
@@ -39,5 +39,6 @@
  },
  "wave119": "Compute the native header qword count and group the allocation with the palette. Initialize the first environment word separately and publish the image addresses after setting up the image tag. Score 777 to 763, whole 1608/1624-byte MISMATCH with 11 resolved relocations and 61 owned bytes MATCH.",
  "dib_channel_strides": "The exact CWinDib reader supplies tightly packed source rows. The 24- and 32-bit loops use separate blue and alpha output byte cursors, as in the original. Score 763 to 758, whole MISMATCH with 11 resolved relocations and 61 owned bytes MATCH.",
- "native_texture_image_packets": "Seven pinned builds. The DIB-created 96-byte texture header embeds the 64-byte STexInfo at +16 and publishes typed image slots at +80/+84. Original +0x230/+0x254/+0x270 establishes the image start and the 16-byte stride to the palette, +0x294..0x2a0 writes the image tag and saves both pointers, and +0x3dc..0x3f4 reloads the palette packet and writes its two tag words. The constructor clears the actual header pointer before the bool Create call with relocation disabled. Score 758 to 686. Direct relocated MISMATCH, 11 resolved relocations and the owned 61-byte diagnostic string matching."
+ "native_texture_image_packets": "Seven pinned builds. The DIB-created 96-byte texture header embeds the 64-byte STexInfo at +16 and publishes typed image slots at +80/+84. Original +0x230/+0x254/+0x270 establishes the image start and the 16-byte stride to the palette, +0x294..0x2a0 writes the image tag and saves both pointers, and +0x3dc..0x3f4 reloads the palette packet and writes its two tag words. The constructor clears the actual header pointer before the bool Create call with relocation disabled. Score 758 to 686. Direct relocated MISMATCH, 11 resolved relocations and the owned 61-byte diagnostic string matching.",
+ "r4_H3_pixel_cursors": "Round 4 H3: the 24-bit loop uses the same pixel=alpha-3 / blue / alpha cursor shape as the 32-bit loop (no separate blue_value temp, src advance before the alpha store) and the 32-bit case declares alpha before blue. 229 -> 186; residual: cursor inits before the count test, header store scheduling, palette scan first-load address."
 }

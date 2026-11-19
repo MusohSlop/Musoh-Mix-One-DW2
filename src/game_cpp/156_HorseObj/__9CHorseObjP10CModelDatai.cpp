@@ -15,9 +15,9 @@ struct CHorseObj:CLightModelObj{int pad138[2];HorseMotionB mb;CHorseObj(CModelDa
 CHorseObj::CHorseObj(CModelData *m, int texture) : CLightModelObj(m, texture)
 {
     HorseMotionB *range = &mb;
+    mb.motion = 0;
+    range->frame = 0;
+    range->end = 0;
     range->loop = 0;
     vtable = _vt$9CHorseObj;
-    mb.motion = 0;
-    range->end = 0;
-    range->frame = 0;
 }

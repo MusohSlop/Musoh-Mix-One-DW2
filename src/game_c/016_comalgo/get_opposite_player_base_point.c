@@ -17,6 +17,7 @@ void get_opposite_player_base_point(GroupGoal *group, const FieldPoint *point)
 {
     FieldPoint start, base, pos;
     int delta[2], orientation = 0, found;
+    int ix, iz;
 
     base.x = point->x * 5;
     base.z = point->z * 5;
@@ -46,11 +47,10 @@ void get_opposite_player_base_point(GroupGoal *group, const FieldPoint *point)
 
     found = 0;
     if (orientation) {
-        int i, j;
         pos.z = start.z;
-        for (i = 0; i < 5; i++) {
+        for (iz = 0; iz < 5; iz++) {
             pos.x = start.x;
-            for (j = 0; j < 5; j++) {
+            for (ix = 0; ix < 5; ix++) {
                 if (!(block_data[base.x + pos.x][base.z + pos.z] & 1)) {
                     found = 1;
                     break;
@@ -62,11 +62,10 @@ void get_opposite_player_base_point(GroupGoal *group, const FieldPoint *point)
             pos.z += delta[1];
         }
     } else {
-        int i, j;
         pos.x = start.x;
-        for (i = 0; i < 5; i++) {
+        for (ix = 0; ix < 5; ix++) {
             pos.z = start.z;
-            for (j = 0; j < 5; j++) {
+            for (iz = 0; iz < 5; iz++) {
                 if (!(block_data[base.x + pos.x][base.z + pos.z] & 1)) {
                     found = 1;
                     break;

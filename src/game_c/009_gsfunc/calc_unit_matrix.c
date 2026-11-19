@@ -112,7 +112,7 @@ void calc_unit_matrix(void)
     unsigned int j;
 
     {
-            float top_offset=20.0f, half=0.5f;
+            float half=0.5f, top_offset=20.0f;
             for (i = 55, d = &gDData[55]; i >= 0; i--, d--) {
                 if (!d->active) continue;
                 {
@@ -305,7 +305,7 @@ void calc_unit_matrix(void)
         }
 
         {
-        float top_offset=20.0f, half=0.5f;
+        float half=0.5f, top_offset=20.0f;
         for (i = 55, d = gDData; i >= 0; i--, d++) {
             if (!d->active) continue;
             {

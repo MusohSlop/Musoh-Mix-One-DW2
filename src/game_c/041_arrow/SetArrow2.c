@@ -86,7 +86,13 @@ int SetArrow2(Vector *position, Vector *angles, ArrowOwner *owner, int mode)
 
     TransMatrix(matrix, &arrow->position);
     gArrowLW[0].transform[index].column[3].w = 0.0f;
-    EE_COPY_MATRIX(&gArrowLW[1].transform[index], &base[0].transform[index]);
+    {
+        /* Both bank addresses come from one row base (gArrowLW + index * 64) plus constant
+           offsets, as in the original, instead of reusing the matrix pointer. */
+        char *row = (char *)gArrowLW + index * sizeof(Matrix);
+        EE_COPY_MATRIX((Matrix *)(row + sizeof(ArrowListPacket) + sizeof(gArrowLW[0].head)),
+                       (Matrix *)(row + sizeof(gArrowLW[0].head)));
+    }
 
     owner_type = 0;
     if (owner)

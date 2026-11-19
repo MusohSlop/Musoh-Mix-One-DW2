@@ -46,12 +46,17 @@ typedef struct Option {
 
 typedef struct Image {
     int textured, blend;
-    union {
-        struct { int tint, x, y, width, height, u, v, uw, vh; } sprite;
-        struct { int red, green, blue, x0, y0, x1, y1, x2, y2; } cursor;
-        struct { int tint, x, y, width, height, red, green, blue, unused; } panel;
-    } data;
+    int value[9];
 } Image;
+
+/* Sprite, cursor and panel images share one nine-word parameter block. */
+enum {
+    SPRITE_TINT = 0, SPRITE_X, SPRITE_Y, SPRITE_WIDTH, SPRITE_HEIGHT,
+    SPRITE_U, SPRITE_V, SPRITE_UW, SPRITE_VH,
+    CURSOR_RED = 0, CURSOR_GREEN, CURSOR_BLUE, CURSOR_X0, CURSOR_Y0,
+    CURSOR_X1, CURSOR_Y1, CURSOR_X2, CURSOR_Y2,
+    PANEL_RED = 5, PANEL_GREEN, PANEL_BLUE
+};
 
 extern Option *ocp;
 extern Image oid[96];
@@ -72,19 +77,17 @@ static inline void InitDesc(int id, int flags, int style)
     message->next = 0;
 }
 
-static inline void RGB(Vertex *vertex, int red, int green, int blue)
-{
-    vertex->color = (u64)red | ((u64)green << 8) | ((u64)blue << 16)
-                  | ((u64)128 << 24) | ((u64)1 << 32);
-}
+/* GS packet colours are expanded at each vertex, as in IYNMake. */
+#define RGB(vertex, red, green, blue) \
+    ((vertex)->color = (u64)(red) | ((u64)(green) << 8) | ((u64)(blue) << 16) \
+                     | ((u64)128 << 24) | ((u64)1 << 32))
 
-static inline void SetColors(Quad *quad, int red, int green, int blue)
-{
-    RGB(&quad->v[0], red, green, blue);
-    RGB(&quad->v[1], red, green, blue);
-    RGB(&quad->v[2], red, green, blue);
-    RGB(&quad->v[3], red, green, blue);
-}
+#define SetColors(quad, red, green, blue) do { \
+    RGB(&(quad)->v[0], red, green, blue); \
+    RGB(&(quad)->v[1], red, green, blue); \
+    RGB(&(quad)->v[2], red, green, blue); \
+    RGB(&(quad)->v[3], red, green, blue); \
+} while (0)
 
 static inline void XY(Vertex *vertex, int y, int x)
 {
@@ -96,10 +99,14 @@ static inline void XY(Vertex *vertex, int y, int x)
 static inline void UV(Quad *quad, unsigned left, unsigned top,
                       unsigned right, unsigned bottom)
 {
-    quad->v[0].u = quad->v[2].u = left << 4;
-    quad->v[0].v = quad->v[1].v = top << 4;
-    quad->v[1].u = quad->v[3].u = right << 4;
-    quad->v[2].v = quad->v[3].v = bottom << 4;
+    quad->v[0].u = left << 4;
+    quad->v[0].v = top << 4;
+    quad->v[1].u = right << 4;
+    quad->v[1].v = top << 4;
+    quad->v[2].u = left << 4;
+    quad->v[2].v = bottom << 4;
+    quad->v[3].u = right << 4;
+    quad->v[3].v = bottom << 4;
 }
 
 void OBackMake(int id)
@@ -136,36 +143,36 @@ void OBackMake(int id)
 
     switch (id) {
     case 3 ... 5:
-        SetColors(quad, oid[id].data.cursor.red, oid[id].data.cursor.green,
-                  oid[id].data.cursor.blue);
+        SetColors(quad, oid[id].value[CURSOR_RED], oid[id].value[CURSOR_GREEN],
+                  oid[id].value[CURSOR_BLUE]);
         break;
     case 14 ... 38:
-        SetColors(quad, oid[id].data.panel.red, oid[id].data.panel.green,
-                  oid[id].data.panel.blue);
+        SetColors(quad, oid[id].value[PANEL_RED], oid[id].value[PANEL_GREEN],
+                  oid[id].value[PANEL_BLUE]);
         break;
     case 0 ... 2:
     case 6 ... 13:
     case 39 ... 95:
     default:
-        SetColors(quad, oid[id].data.sprite.tint, oid[id].data.sprite.tint,
-                  oid[id].data.sprite.tint);
+        SetColors(quad, oid[id].value[SPRITE_TINT], oid[id].value[SPRITE_TINT],
+                  oid[id].value[SPRITE_TINT]);
         break;
     }
 
     if (id < 6 && id >= 3) {
-        XY(&quad->v[0], gScreenY + image->data.cursor.y0 / gResV_div,
-           gScreenX + image->data.cursor.x0);
-        XY(&quad->v[1], gScreenY + image->data.cursor.y1 / gResV_div,
-           gScreenX + image->data.cursor.x1);
-        XY(&quad->v[2], gScreenY + image->data.cursor.y1 / gResV_div,
-           gScreenX + image->data.cursor.x0);
-        XY(&quad->v[3], gScreenY + image->data.cursor.y2 / gResV_div,
-           gScreenX + image->data.cursor.x1);
+        XY(&quad->v[0], gScreenY + image->value[CURSOR_Y0] / gResV_div,
+           gScreenX + image->value[CURSOR_X0]);
+        XY(&quad->v[1], gScreenY + image->value[CURSOR_Y1] / gResV_div,
+           gScreenX + image->value[CURSOR_X1]);
+        XY(&quad->v[2], gScreenY + image->value[CURSOR_Y1] / gResV_div,
+           gScreenX + image->value[CURSOR_X0]);
+        XY(&quad->v[3], gScreenY + image->value[CURSOR_Y2] / gResV_div,
+           gScreenX + image->value[CURSOR_X1]);
     } else {
-        int x = gScreenX + image->data.sprite.x;
-        int y = gScreenY + image->data.sprite.y / gResV_div;
-        int width = image->data.sprite.width;
-        int height = image->data.sprite.height / gResV_div;
+        int x = gScreenX + image->value[SPRITE_X];
+        int y = gScreenY + image->value[SPRITE_Y] / gResV_div;
+        int width = image->value[SPRITE_WIDTH];
+        int height = image->value[SPRITE_HEIGHT] / gResV_div;
 
         quad->v[0].z = 0;
         quad->v[1].z = 0;
@@ -183,18 +190,18 @@ void OBackMake(int id)
         UV(quad, 0, 0, 16, 16);
         break;
     case 40:
-        UV(quad, (unsigned)oid[id].data.sprite.u + oid[id].data.sprite.uw,
-           oid[id].data.sprite.v, oid[id].data.sprite.u,
-           (unsigned)oid[id].data.sprite.v + oid[id].data.sprite.vh);
+        UV(quad, (unsigned)oid[id].value[SPRITE_U] + oid[id].value[SPRITE_UW],
+           oid[id].value[SPRITE_V], oid[id].value[SPRITE_U],
+           (unsigned)oid[id].value[SPRITE_V] + oid[id].value[SPRITE_VH]);
         break;
     case 41:
-        UV(quad, oid[id].data.sprite.u, (unsigned)oid[id].data.sprite.v + oid[id].data.sprite.vh,
-           (unsigned)oid[id].data.sprite.u + oid[id].data.sprite.uw, oid[id].data.sprite.v);
+        UV(quad, oid[id].value[SPRITE_U], (unsigned)oid[id].value[SPRITE_V] + oid[id].value[SPRITE_VH],
+           (unsigned)oid[id].value[SPRITE_U] + oid[id].value[SPRITE_UW], oid[id].value[SPRITE_V]);
         break;
     case 42:
-        UV(quad, (unsigned)oid[id].data.sprite.u + oid[id].data.sprite.uw,
-           (unsigned)oid[id].data.sprite.v + oid[id].data.sprite.vh,
-           oid[id].data.sprite.u, oid[id].data.sprite.v);
+        UV(quad, (unsigned)oid[id].value[SPRITE_U] + oid[id].value[SPRITE_UW],
+           (unsigned)oid[id].value[SPRITE_V] + oid[id].value[SPRITE_VH],
+           oid[id].value[SPRITE_U], oid[id].value[SPRITE_V]);
         break;
     case 72 ... 95: {
         int model = gstatus.edit[id - 72];
@@ -217,9 +224,9 @@ void OBackMake(int id)
     default:
         image = &oid[id];
     write_uv:
-        UV(quad, image->data.sprite.u, image->data.sprite.v,
-           (unsigned)image->data.sprite.u + image->data.sprite.uw,
-           (unsigned)image->data.sprite.v + image->data.sprite.vh);
+        UV(quad, image->value[SPRITE_U], image->value[SPRITE_V],
+           (unsigned)image->value[SPRITE_U] + image->value[SPRITE_UW],
+           (unsigned)image->value[SPRITE_V] + image->value[SPRITE_VH]);
         break;
     }
 }

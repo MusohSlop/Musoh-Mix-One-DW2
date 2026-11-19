@@ -18,12 +18,12 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
 
     for (int init = 0; init < count; init++)
         nodeArray.nodes[init].done = 0;
-    for (i = 0; i < count; i++, position++) {
+    for (i = 0; i < count; i++, position++, clip <<= 6) {
         float (*clipMatrix)[4] = g_matL2C;
         float x = (*position)[0], y = (*position)[1], z = (*position)[2];
         pos.Set(x, y, z, 1.0f);
         const unsigned int flags = sceVu0ViewVolumeClip(nodeArray.nodes[i].v.pos, clipMatrix, &pos.x);
-        clip = (clip << 6) | (flags & 0x3f);
+        clip |= flags & 0x3f;
         if (i < 2)
             continue;
         if ((clip & 0x3ffff) == 0)

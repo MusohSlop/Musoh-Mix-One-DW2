@@ -52,12 +52,13 @@ extern int gGameMode,area_count,area_fadein;
 extern unsigned char area_volume,area_maximum;
 extern void PauseSeAreaEnv(void),GetViewPos(float*),msSeOnIdEnv(int,int,unsigned char,unsigned char,unsigned char);
 extern int fptosi(float);
-static __inline__ int AreaTone(int flags){return (flags&1)?2:((flags&2)?3:4);}
+static __inline__ unsigned char AreaTone(int flags){return (flags&1)?2:((flags&2)?3:4);}
 void msSeAreaEnv(void){
  float position[4] __attribute__((aligned(16)));
  const AreaToneGrid *map = (const AreaToneGrid *)pAreaSeHead;
  unsigned int index;
- int tone, new_volume;
+ unsigned char tone;
+ unsigned int volume;
  if(!map)return;
  if(gGameMode&3){PauseSeAreaEnv();return;}
  GetViewPos(position);
@@ -78,16 +79,16 @@ void msSeAreaEnv(void){
    if(CheckEnv(0,seAreaNo))ModifyEnv(0,0,64,seAreaNo);
    area_fadein=0;return;
   }
-  {unsigned int volume=area_volume;if(volume<area_maximum){
-   if(!(area_count++&1)){new_volume=volume+1;goto update_volume;}
+  {volume=area_volume;if(volume<area_maximum){
+   if(!(area_count++&1)){volume++;goto update_volume;}
   }}
  }else{
   if(seAreaNo==NO_AREA_TONE)return;
-  {unsigned int volume=area_volume;
+  {volume=area_volume;
   if(volume<16){if(CheckEnv(0,seAreaNo))StopEnv(0,seAreaNo);seAreaNo=NO_AREA_TONE;return;}
-  if(!(area_count++&1)){new_volume=volume-1;goto update_volume;}}
+  if(!(area_count++&1)){volume--;goto update_volume;}}
  }
  return;
 update_volume:
- area_volume=new_volume;if(CheckEnv(0,seAreaNo))ModifyEnv(0,area_volume,64,seAreaNo);
+ area_volume=volume;if(CheckEnv(0,seAreaNo))ModifyEnv(0,area_volume,64,seAreaNo);
 }

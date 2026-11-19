@@ -43,39 +43,39 @@ void KMakeSp(unsigned int handle, int mode, int force)
 
     kc.entry[handle].end = index;
     packet = (GlyphPacket *)KspbufSelect(1, kc.sp_enabled);
-    packet->vif[0] = 0x11000000;
-    packet->tag.tag[0] = VGT_TAG[0];
-    packet->vif[3] = 0x50000008;
     packet->vif[1] = 0;
-    sprite = &packet->sprite;
-    packet->tag.tag[1] = VGT_TAG[1];
+    packet->vif[0] = 0x11000000;
     packet->vif[2] = 0;
+    packet->vif[3] = 0x50000008;
+    packet->tag.tag[0] = VGT_TAG[0];
+    packet->tag.tag[1] = VGT_TAG[1];
+    sprite = &packet->sprite;
 
     /* The atlas uses PSMT4 and a PSMCT16 palette. */
-    texture = ((TextureBuffer *)gulTexData)[GLYPH_BUFFER].address >> 6;
     palette = gulClutData[GLYPH_PALETTE + kc.main_color][0] >> 6;
+    texture = ((TextureBuffer *)gulTexData)[GLYPH_BUFFER].address >> 6;
     texture = (texture | 0x80100006a9440000ULL) & 0xfff8001fffffffffULL;
     sprite->tex0 = texture | (palette << 37);
     sprite->prim = 0x31c;
     KPutsSetRGBAll(sprite, kc.frame_color);
 
-    sprite->vertex[3].xyz.z = 0xffff;
-    sprite->vertex[0].xyz.z = 0xffff;
-    sprite->vertex[1].xyz.z = 0xffff;
-    sprite->vertex[2].xyz.z = 0xffff;
     left = gScreenX + kc.x + kc.last_x * kc.moji_w + kc.cursor_x;
     top = gScreenY + kc.y + (kc.last_y * kc.moji_h) / (unsigned int)gResV_div + kc.cursor_y;
-    sprite->vertex[2].xyz.x = (unsigned int)left << 4;
-    sprite->vertex[0].xyz.x = (unsigned int)left << 4;
+    sprite->vertex[0].xyz.z = 0xffff;
     right = left + (kc.offset_x - kc.last_x) * kc.moji_w;
-    sprite->vertex[1].xyz.y = (unsigned int)top << 4;
     sprite->vertex[0].xyz.y = (unsigned int)top << 4;
+    bottom = top + (kc.offset_y - kc.last_y + 1) * (kc.moji_w / (unsigned int)gResV_div);
+    sprite->vertex[2].xyz.z = 0xffff;
     sprite->vertex[3].xyz.x = (unsigned int)right << 4;
     sprite->vertex[1].xyz.x = (unsigned int)right << 4;
-    bottom = top + (kc.offset_y - kc.last_y + 1) * (kc.moji_w / (unsigned int)gResV_div);
-    index = kc.sp_enabled;
     sprite->vertex[3].xyz.y = (unsigned int)bottom << 4;
+    sprite->vertex[2].xyz.x = (unsigned int)left << 4;
     sprite->vertex[2].xyz.y = (unsigned int)bottom << 4;
+    sprite->vertex[3].xyz.z = 0xffff;
+    sprite->vertex[1].xyz.z = 0xffff;
+    index = kc.sp_enabled;
+    sprite->vertex[1].xyz.y = (unsigned int)top << 4;
+    sprite->vertex[0].xyz.x = (unsigned int)left << 4;
 
     first = kc.sprite[index].first;
     last = kc.sprite[index].last;
@@ -84,17 +84,17 @@ void KMakeSp(unsigned int handle, int mode, int force)
     row_span = last / GLYPH_COLUMNS - first_row;
     column_span = last % GLYPH_COLUMNS - first_col;
     u0 = first_col * GLYPH_SIZE + 1;
-    v0 = first_row * GLYPH_SIZE + 1;
     sprite->vertex[2].uv.u = (unsigned int)u0 << 4;
-    sprite->vertex[0].uv.u = (unsigned int)u0 << 4;
+    v0 = first_row * GLYPH_SIZE + 1;
     v1 = v0 + (row_span * GLYPH_SIZE + GLYPH_SIZE - 2);
-    sprite->vertex[3].uv.v = (unsigned int)v1 << 4;
-    sprite->vertex[2].uv.v = (unsigned int)v1 << 4;
-    sprite->vertex[1].uv.v = (unsigned int)v0 << 4;
     u1 = u0 + (column_span * GLYPH_SIZE + GLYPH_SIZE - 2);
-    sprite->vertex[0].uv.v = (unsigned int)v0 << 4;
     sprite->vertex[3].uv.u = (unsigned int)u1 << 4;
     sprite->vertex[1].uv.u = (unsigned int)u1 << 4;
+    sprite->vertex[2].uv.v = (unsigned int)v1 << 4;
+    sprite->vertex[0].uv.u = (unsigned int)u0 << 4;
+    sprite->vertex[1].uv.v = (unsigned int)v0 << 4;
+    sprite->vertex[3].uv.v = (unsigned int)v1 << 4;
+    sprite->vertex[0].uv.v = (unsigned int)v0 << 4;
 
     if (mode)
         KPutsSpAnimeSet(index, 1, mode, 0, 0, 0, 0, 0, 0);

@@ -16,8 +16,9 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 161,
+  "score": 143,
   "note": "legacy draft from slot_D376.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated Second bounded pass: eight attempts; baseline191 unchanged. Named enabled constant191, int flags parameter191, generic KeepIf/ClearIf204, shared allow initialization212, destructive mask forms233, found/output store order191. No source retained; missing loop-hoisted boolean1 keeps out in saved register instead of original stack spill.",
   "blocker": "Original output pointer stack slot and two enable-constant lifetimes still differ, with the candidate 28 bytes shorter.",
-  "checkpoint155": "The original uses the raw blocked bit selected by the moving group's field flags (bit 2 or bit 1 at +0x30c through +0x31c) before clearing an allowed result. Use the 16-byte enemy snapshot written by move_comalgo, player world position at actor +0xa0/+0xa8, and the alternate group lookup using signed 80-byte record and 20400-byte side displacements. Eight pinned builds improve 191 to 161. Direct comparison remains MISMATCH at 1360 of 1388 bytes, with 18 resolved relocations and no owned data."
+  "checkpoint155": "The original uses the raw blocked bit selected by the moving group's field flags (bit 2 or bit 1 at +0x30c through +0x31c) before clearing an allowed result. Use the 16-byte enemy snapshot written by move_comalgo, player world position at actor +0xa0/+0xa8, and the alternate group lookup using signed 80-byte record and 20400-byte side displacements. Eight pinned builds improve 191 to 161. Direct comparison remains MISMATCH at 1360 of 1388 bytes, with 18 resolved relocations and no owned data.",
+  "r4_V1_shared_deltas": "161 -> 143: one function-scope dx/dz pair for the player and loop distances (x first in both). Remaining: original spills the out pointer (all s-regs taken, one more long-lived value) and the allow-constant lifetimes; volatile out 163 rejected."
 }

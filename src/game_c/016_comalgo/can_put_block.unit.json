@@ -15,7 +15,7 @@
     "0x219c00"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 35,
-  "note": "FP register-only in the second search loop: target[0]/[1] get f1/f2 (orig f0/f1); legacy slot-D draft | wave5/g5b: explicit dx/dz in the second loop, double local, dx reuse: all 35. | wave091/E: eight scope variants (first/second-loop target, point, base, player, and counter locals) no improvement; best remains 35."
+  "state": "exact",
+  "note": "FP register-only in the second search loop: target[0]/[1] get f1/f2 (orig f0/f1); legacy slot-D draft | wave5/g5b: explicit dx/dz in the second loop, double local, dx reuse: all 35. | wave091/E: eight scope variants (first/second-loop target, point, base, player, and counter locals) no improvement; best remains 35.",
+  "r4_V1_shared_dxdz": "MATCH: one function-scope dx/dz pair shared by both search loops (global pseudos) instead of the per-call inline locals."
 }

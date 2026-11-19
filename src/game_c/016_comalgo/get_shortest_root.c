@@ -28,7 +28,9 @@ static __inline__ int Step(unsigned int first, unsigned int last)
 {
     if (first == last)
         return 0;
-    return first < last ? 1 : -1;
+    if (first < last)
+        return 1;
+    return -1;
 }
 
 static __inline__ int Direction(int *delta)
@@ -37,8 +39,10 @@ static __inline__ int Direction(int *delta)
     if (delta[0] == 0) {
         if (delta[1] == 0)
             direction = NO_DIRECTION;
+        else if (delta[1] > 0)
+            direction = 0;
         else
-            direction = delta[1] > 0 ? 0 : 4;
+            direction = 4;
     } else if (delta[0] > 0) {
         direction = 2;
         if (delta[1] != 0)
@@ -79,8 +83,8 @@ int get_shortest_root(struct Point *start, struct Point *end, struct Point *out,
             if (j >= i) {
                 int length = check_between_wall(&search_map_data[i].point,
                                                 &search_map_data[j].point, mode);
-                distance[j][i] = length;
-                distance[i][j] = length;
+                ((unsigned char *)distance)[j * SEARCH_CAPACITY + i] = length;
+                ((unsigned char *)distance)[i * SEARCH_CAPACITY + j] = length;
             }
         }
     }
@@ -114,16 +118,14 @@ int get_shortest_root(struct Point *start, struct Point *end, struct Point *out,
             }
         }
         if (selected == START_NODE)
-            break;
-        if (selected == current) {
-            success = 0;
-            break;
-        }
-    } while (1);
+            goto found;
+    } while (selected != current);
+    success = 0;
+found:
     if (success) {
         current = START_NODE;
         steps = 0;
-        do {
+        while (current != END_NODE && steps < MAX_PATH_STEPS) {
             point.z = search_map_data[current].point.z;
             point.x = search_map_data[current].point.x;
             next = search_map_data[current].previous;
@@ -153,14 +155,14 @@ int get_shortest_root(struct Point *start, struct Point *end, struct Point *out,
                 path[steps].z = point.z;
                 ++steps;
             } while (steps < MAX_PATH_STEPS);
-        } while (current != END_NODE && steps < MAX_PATH_STEPS);
+        }
         if (steps == 0) {
             out->x = search_map_data[END_NODE].point.x;
-            path[1].x = out->x;
             path[0].x = out->x;
+            path[1].x = out->x;
             out->z = search_map_data[END_NODE].point.z;
-            path[1].z = out->z;
             path[0].z = out->z;
+            path[1].z = out->z;
         } else if (steps == 1) {
             out->x = path[0].x;
             out->z = path[0].z;
