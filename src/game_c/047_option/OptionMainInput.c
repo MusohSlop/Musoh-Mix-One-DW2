@@ -50,7 +50,7 @@ int OptionMainInput(int frame)
 {
     unsigned count = ost[ocp->menu].title.count;
     Command416 *command = &ost[ocp->menu].rows[ocp->selected].main;
-    unsigned pad_index = 0;
+    unsigned pad_index;
     int result;
     u64 triggered = pad_tr;
     u64 repeated = pad_rp;
@@ -58,7 +58,7 @@ int OptionMainInput(int frame)
     ocp->trigger = triggered;
     ocp->repeat = repeated;
     result = 0;
-    for (; pad_index < OPTION_PAD_COUNT; pad_index++) {
+    for (pad_index = 0; pad_index < OPTION_PAD_COUNT; pad_index++) {
         u64 trigger = ocp->trigger & opad[pad_index];
 
         /* An L1 trigger goes straight to repeat handling. */
@@ -91,7 +91,9 @@ confirm_input:
                 break;
             }
         }
-        result = 0;
+        /* FAKEMATCH: the empty nested do-while(0) loops raise flow's loop depth for this set,
+           so result gets 8 weighted refs and outranks pad_index for a3 in global alloc. */
+        do do result = 0; while (0); while (0);
         break;
 
 repeat_input:
