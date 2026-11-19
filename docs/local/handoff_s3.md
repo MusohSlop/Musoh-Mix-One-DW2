@@ -15,7 +15,11 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
-- Round: 6 done (~11:20Z). Rounds 5-6: no new matches; still_anime 30->25; GameLoop gated+recorded after main's
+- Round: 8 done (~12:05Z). Rounds 7-8 (deep): Scene10 Init 339->145 and Scene08 Init 157->146 by moving to the
+  family profile (Scene10: divnop, no -fno flags; Scene08: divnop, SetupCut4/6 re-profiled, still exact) and writing
+  loops plainly (for(i...) instead of next-trick/cursor loops). OptionGcXYGet 16->12. Lever: rows whose sidecar uses
+  -fno-gcse/-fno-strength-reduce crutches can drop a lot when rewritten plainly under the TU's profile.
+- Round 6 (~11:20Z). Rounds 5-6: no new matches; still_anime 30->25; GameLoop gated+recorded after main's
   GameMain re-profile (tip b85020cb). Parked ~20 mid rows (notes in claim ledger + sidecars). Mid lane's free rows are
   now mostly deep register-allocation ties; next: remaining fresh mid (MMcMkDirSub, SetLine, get_shortest_root,
   pad_stagesel) or deep lane. Trials: one compile stream (tb.py xargs -P 1) per main's CPU rule.
