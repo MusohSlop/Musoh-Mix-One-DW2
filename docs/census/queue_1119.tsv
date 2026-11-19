@@ -85,18 +85,18 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2f8440	Create__8CTexturePUI80b	1848	182_TextureManager.cpp	22	mid	1	Create	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions/--flag=-fno-strict-aliasing	src/game_cpp/182_TextureManager/Create.unit.json
 0x29c420	_EventCatapultExec	1196	059_evefunc.c	17	mid	1	EventCatapult	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/059_evefunc/_EventCatapultExec.unit.json
 0x23f4c0	draw_sheet	1864	029_effect.c	30	mid	1	draw_sheet	1	2.9-ee-991111-01/2.9-ee-991111a/G8	src/game_c/029_effect/draw_sheet.unit.json
-0x233830	move_to_target_org	900	026_unitalgo.c	12	mid	1	move	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/026_unitalgo/move_to_target_org.unit.json
 0x252350	general_object_clip2	1680	037_stageclp.c	28	mid	1	general	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/037_stageclp/general_object_clip2.unit.json
 0x2b2fb0	_SetDispPosAll2	1168	063_evefcty.c	18	mid	1	SetDisp	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/063_evefcty/_SetDispPosAll2.unit.json
+0x25e358	KPutsVifTrans	1856	044_kanji.c	33	mid	1	KPutsVif	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/044_kanji/KPutsVifTrans.unit.json
 0x2ed390	__9CHumanObjP10CModelDataT1i	1676	158_HumanObj.h	33	mid	1	9CHuman	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/158_HumanObj/__9CHumanObjP10CModelDataT1i.unit.json
 0x306250	decBs0	788	254_videodec.c	14	mid	1	decBs0	0	2.9-ee-990721/2.9-ee-991111a/G8	src/library/254_videodec/decBs0.unit.json
 0x289f20	MMcChDirSub	1472	050_memcard.c	31	mid	1	MMcCh	1	2.9-ee-990721/2.9-ee-991111-01-swap/G8	src/game_c/050_memcard/MMcChDirSub.unit.json
 0x2cb928	CheckLenzFlareDisp__9CEffect3DPfPiT2	724	095_plane.cpp	13	mid	1	CheckLenz	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/095_plane/CheckLenzFlareDisp.unit.json
+0x24fdf0	CalcPolyCamera	984	036_collisionf.c	23	mid	1	CalcPoly	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/036_collisionf/CalcPolyCamera.unit.json
 0x203180	LevelContOfView	1140	004_view.c	29	mid	1	LevelCont	0	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/004_view/LevelContOfView.unit.json
 0x2f2148	SetLightMotion__13CSceneManagerP11CMotionDatai	516	168_SceneManager.cpp	13	mid	1	SetLight	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/168_SceneManager/SetLightMotion__13CSceneManagerP11CMotionDatai.unit.json
 0x297600	draw_charsel	484	054_charsel.c	12	mid	1	draw_charsel	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/054_charsel/draw_charsel.unit.json
 0x237cc0	common_algo_battle1_unit	1232	026_unitalgo.c	39	mid	1	common	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/026_unitalgo/common_algo_battle1_unit.unit.json
-0x24fdf0	CalcPolyCamera	984	036_collisionf.c	31	mid	1	CalcPoly	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/036_collisionf/CalcPolyCamera.unit.json
 0x213728	set_stage_light	564	011_light.c	17	mid	1	set_stage	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/011_light/set_stage_light.unit.json
 0x2906c8	still_anime	516	053_ending.c	16	mid	1	still	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/053_ending/still_anime.unit.json
 0x20c140	LoadTim2ImgToAdr	512	005_texture.c	16	mid	1	LoadTim2	2	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-gcse	src/game_c/005_texture/LoadTim2ImgToAdr.unit.json
@@ -104,7 +104,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x266288	army_leader_dead_check_and_mes	888	046_situmes.c	41	mid	1	army	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/046_situmes/army_leader_dead_check_and_mes.unit.json
 0x28ac20	MMcMkDirSub	676	050_memcard.c	31	mid	1	MMcMk	0	2.9-ee-990721/2.10-ee-001003-1/G8	src/game_c/050_memcard/MMcMkDirSub.unit.json
 0x213588	SetLightWithLocal	416	011_light.c	18	mid	1	SetLight	1	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/011_light/SetLightWithLocal.unit.json
-0x2022a0	ColliSetTransparent	408	004_view.c	18	mid	1	ColliSet	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/004_view/ColliSetTransparent.unit.json
 0x290ef8	still_load	364	053_ending.c	16	mid	1	still	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/053_ending/still_load.unit.json
 0x278028	OptionAnimeCommandTSMove	820	047_option.c	43	mid	1	OptionAnime	2	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionAnimeCommandTSMove.unit.json
 0x20b878	LoadPixelToAdr	604	005_texture.c	37	mid	1	LoadPixel	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-gcse	src/game_c/005_texture/LoadPixelToAdr.unit.json
@@ -122,7 +121,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2192c0	get_shortest_root	1424	016_comalgo.c	43	mid	0	get_shortest	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/016_comalgo/get_shortest_root.unit.json
 0x2ec718	__9CHorseObjP10CModelDatai	588	156_HorseObj.h	16	mid	0	9CHorse	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/156_HorseObj/__9CHorseObjP10CModelDatai.unit.json
 0x278f50	OCommandMsgSetPos	372	047_option.c	11	mid	0	OCommandMsg	2	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OCommandMsgSetPos.unit.json
-0x27b418	OptionGcXYGet	352	047_option.c	12	mid	0	OptionGc	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionGcXYGet.unit.json
 0x2fde38	sceGsSetDefDispEnv	576	208_graphdev.c	26	mid	0	sceGs	0	2.9-ee-990721/2.9-ee-991111a/G8	src/library/208_graphdev/sceGsSetDefDispEnv.unit.json
 0x2aa470	g_SelLR_init	424	060_briefing.c	23	mid	0	g_SelLR	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/060_briefing/g_SelLR_init.unit.json
 0x2c4108	STGTL_Main	552	077_stgtitle.c	32	mid	0	STGTL	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/077_stgtitle/STGTL_Main.unit.json
@@ -188,7 +186,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x201868	InitFeedBack	276	003_system.c	164	far	0	InitFeed	0	2.9-ee-990721/2.9-ee-991111/G8/--flag=-fno-gcse/--flag=-fno-rerun-cse-after-loop	src/game_c/003_system/InitFeedBack.unit.json
 0x20a060	init_texture_buffer	4688	005_texture.c	248	deep	1	init_texture	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-gcse	src/game_c/005_texture/init_texture_buffer.unit.json
 0x284318	_SetEvScheduler	5180	048_event.c	396	deep	1	SetEv	0	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/048_event/_SetEvScheduler.unit.json
-0x25e358	KPutsVifTrans	1856	044_kanji.c	239	deep	1	KPutsVif	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/044_kanji/KPutsVifTrans.unit.json
 0x2bc4a0	stgclear3_init	1916	068_stgclear.c	294	deep	1	stgclear3	2	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/068_stgclear/stgclear3_init.unit.json
 0x2a3870	set_menu_VS	1640	060_briefing.c	307	deep	1	set_menu	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/060_briefing/set_menu_VS.unit.json
 0x2f8b78	WriteFrameBuffer__8CTexturePUiisss	1088	182_TextureManager.cpp	206	deep	1	WriteFrame	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions/--flag=-fno-strict-aliasing	src/game_cpp/182_TextureManager/WriteFrameBuffer.unit.json
