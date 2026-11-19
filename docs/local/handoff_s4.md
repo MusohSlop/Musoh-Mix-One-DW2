@@ -15,9 +15,11 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 
 ## State (update every round)
 
-- Round: 7 next. Round 6 (11:01-11:52Z, xhigh): pad_charsel MATCH (852 B, recorded b0b744ec). In hand and falling:
-  set_stagesel 53 (sidecar s4_r6 lists what is left), set_effects 61 (s4_r6). g_EventSetCinemaScope claim still
-  live at 83 (permuter best 77 only via a new_var, not installed).
+- Round: 8 next. Round 7 (11:54-12:21Z, xhigh): getList MATCH (1,076 B, recorded fd66818c, moved to the sibling
+  profile). Parked with s4_r6/s4_r7 notes: set_stagesel 53, set_effects 61, draw_minimap 64, _SetDispPosAll2 18,
+  _SetDispPosAll 61, OptionAnimeCommandTSMove 97, g_EventSetCinemaScope 83. CollideWithParticle is s3's.
+- Frame-address args (`f(a, step)` repeated) get CSE'd into s0 by our build; the original rematerializes them.
+  Reported to main; do not spend more time on it in a row.
 - Round reports go in docs/local/round_reports/s4.md (commit with the round's work); main reads them from disk.
 - set_interpolate_motion and the re-profilable deep rows (init_comalgo, set_pc_pos, set_charsel, MKNJ_DrawName,
   KCNT_DrawCombo) belong to s5 now.
