@@ -59,6 +59,7 @@ void msSeAreaEnv(void){
  unsigned int index;
  unsigned char tone;
  unsigned int volume;
+ unsigned int next;
  if(!map)return;
  if(gGameMode&3){PauseSeAreaEnv();return;}
  GetViewPos(position);
@@ -72,7 +73,7 @@ void msSeAreaEnv(void){
    if(seAreaNo==NO_AREA_TONE)area_fadein=1;
    if(CheckEnv(0,seAreaNo))StopEnv(0,seAreaNo);
    seAreaNo=tone;area_volume=tone==2?80:96;area_maximum=area_volume;
-   msSeOnIdEnv(0,seAreaNo,area_volume,64,seAreaNo);area_count=0;return;
+   volume=seAreaNo;msSeOnIdEnv(0,volume,area_volume,64,volume);area_count=0;return;
   }
   if(area_fadein){
    area_volume=0;
@@ -80,15 +81,15 @@ void msSeAreaEnv(void){
    area_fadein=0;return;
   }
   {volume=area_volume;if(volume<area_maximum){
-   if(!(area_count++&1)){volume++;goto update_volume;}
+   if(!(area_count++&1)){next=volume+1;goto update_volume;}
   }}
  }else{
   if(seAreaNo==NO_AREA_TONE)return;
   {volume=area_volume;
   if(volume<16){if(CheckEnv(0,seAreaNo))StopEnv(0,seAreaNo);seAreaNo=NO_AREA_TONE;return;}
-  if(!(area_count++&1)){volume--;goto update_volume;}}
+  if(!(area_count++&1)){next=volume-1;goto update_volume;}}
  }
  return;
 update_volume:
- area_volume=volume;if(CheckEnv(0,seAreaNo))ModifyEnv(0,area_volume,64,seAreaNo);
+ area_volume=next;{unsigned char id=seAreaNo;next=0;if(id<32)if((msSeIdTable[0]>>id)&1)next=1;}if(next)ModifyEnv(0,area_volume,64,seAreaNo);
 }

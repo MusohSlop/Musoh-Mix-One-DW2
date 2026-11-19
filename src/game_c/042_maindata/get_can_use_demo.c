@@ -22,7 +22,7 @@ static __inline__ int random_index(int n)
 
 void get_can_use_demo(int *character, int *stage_out, int *homeland)
 {
-    int i, n, pick, stage, count, home;
+    int i, j, n, pick, stage, count, home;
     unsigned char chara;
 
     chara = 0;
@@ -43,14 +43,14 @@ void get_can_use_demo(int *character, int *stage_out, int *homeland)
         }
     }
     count = 0;
-    for (i = 0; i < demo_use_pc_stage[stage].count; i++) {
-        if (!demo_use_pc_table[stage][i]) {
+    for (j = 0; j < demo_use_pc_stage[stage].count; j++) {
+        if (!demo_use_pc_table[stage][j]) {
             count++;
         }
     }
     if (count == 0) {
-        for (i = count; i < demo_use_pc_stage[stage].count; i++) {
-            demo_use_pc_table[stage][i] = 0;
+        for (j = count; j < demo_use_pc_stage[stage].count; j++) {
+            demo_use_pc_table[stage][j] = 0;
             count++;
         }
     }

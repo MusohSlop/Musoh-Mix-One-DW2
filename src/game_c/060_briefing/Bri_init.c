@@ -254,7 +254,8 @@ static __inline__ void clear_font(void)
 }
 void Bri_init(int mode)
 {
-    int i,j,side,n,value,frame;
+    int i,j,k,side,n,frame;
+    BriLeader *leader;
     SetClearColor(0,0,0);
     brbuf=memalign(16,sizeof(BriefingBuf));
     FlushCache(0);
@@ -266,7 +267,7 @@ void Bri_init(int mode)
     brbuf->game=(MD_INT(0x3e98)==1);
     brbuf->stage6628=0;
     brbuf->enemy_player=-1;
-    for(i=0;i<6;i++){brbuf->old_menu[i]=0;brbuf->menu[i]=0;}
+    {int k=0;for(i=0;i<6;){brbuf->menu[k]=0;brbuf->old_menu[k]=0;i++;k=i;}}
     clear_font();
     for(i=11;i>=0;i--)brbuf->general_name[i]=-1;
     for(i=7;i>=0;i--)brbuf->text_handle[i]=-1;
@@ -280,35 +281,37 @@ void Bri_init(int mode)
     rotate_camera(brbuf->camera,brbuf->target);
     if(mode==0)set_army_data();
     brbuf->general=maindata[0x3e90];
-    for(i=0;i<54;i++){
-        brbuf->object_kind[i]=0;
-        brbuf->state[i]=0;
-        g_init_MatRotPos(models()->model[i],models()->rot[i],models()->pos[i]);
-    }
+    {int k=0;for(i=0;i<54;){
+        brbuf->state[k]=0;
+        brbuf->object_kind[k]=0;
+        g_init_MatRotPos(models()->model[k],models()->rot[k],models()->pos[k]);
+        i++;k=i;
+    }}
     for(side=0;side<2;side++){
         get_jh_id(side,0);n=side*12;
-        for(j=0;j<12;j++){
-            int active=check_on_game(side,j);
+        for(j=0,k=0;j<12;j++,k=j){
+            int active=check_on_game(side,k);
             if(active>=4){
                 int group_id=((BriGeneral (*)[12])maindata)[side][j].group;
                 BriGroup *g=&group_info[side][group_id];
                 if(g->leader->player==0){brbuf->enemy_player=group_id;brbuf->player=j;}
                 if(active<5)continue;
                 brbuf->group_id[n]=group_id;
-                if(mode!=0){
-                    if(g->count==0)continue;
-                    models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
-                    models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
-                    models()->pos[n][0]=g->x/100.0f-400.0f;
-                    models()->pos[n][2]=g->z/100.0f-400.0f;
-                }else{
-                    BriLeader *leader=g->leader;
+                if(mode==0){
+                    leader=g->leader;
                     if(leader->active==0)continue;
                     models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[leader->direction];
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
                     models()->pos[n][0]=leader->x-400.0f;models()->pos[n][2]=leader->z-400.0f;
+                }else{
+                    if(g->count==0)continue;
+                    leader=g->leader;
+                    models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
+                    models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
+                    models()->pos[n][0]=g->x/100.0f-400.0f;
+                    models()->pos[n][2]=g->z/100.0f-400.0f;
                 }
-                if(g->leader->player==0){brbuf->object_kind[n]=4;brbuf->object_scale[n]=1.0f;}
+                if(leader->player==0){brbuf->object_kind[n]=4;brbuf->object_scale[n]=1.0f;}
                 else{float scale=0.7f;brbuf->object_kind[n]=bf_team[side];if(g->type==0)scale=1.0f;brbuf->object_scale[n]=scale;}
                 models()->pos[n][1]=object_height(brbuf->object_kind[n]);
                 set_object(models()->model[n],models()->rot[n],models()->pos[n],models()->light[n],brbuf->object_scale[n]);
@@ -359,28 +362,28 @@ void Bri_init(int mode)
             }
         }
     }
-    value=clip(MD_INT(0x3de8)+MD_INT(0x3de4),-bf_data_max,bf_data_max);
-    brbuf->experience=value;
-    set_general_name_id(value);
-    brbuf->next_experience=clip(value+MD_INT(0x3de0),-bf_data_max,bf_data_max);
+    j=clip(MD_INT(0x3de8)+MD_INT(0x3de4),-bf_data_max,bf_data_max);
+    brbuf->experience=j;
+    set_general_name_id(j);
+    brbuf->next_experience=clip(j+MD_INT(0x3de0),-bf_data_max,bf_data_max);
     brbuf->soldier=MD_INT(0x3e04);
-    if(mode){brbuf->hp=MD_INT(0x3ddc);brbuf->attack=MD_INT(0x3dd4);brbuf->defense=MD_INT(0x3dd8);}
-    else{
-        unsigned char *status=gstatus+brbuf->general*0x30+0x17b0;
-        brbuf->hp=*(short *)status;
-        brbuf->attack=status[2];
-        brbuf->defense=status[3];
+    if(mode==0){
+        unsigned char *status=gstatus+brbuf->general*0x30;
+        brbuf->hp=*(short *)(status+0x17b0);
+        brbuf->attack=status[0x17b2];
+        brbuf->defense=status[0x17b3];
     }
+    else{brbuf->hp=MD_INT(0x3ddc);brbuf->attack=MD_INT(0x3dd4);brbuf->defense=MD_INT(0x3dd8);}
     mem_lev_up(MD_INT(0x3de8)+MD_INT(0x3de4));
     brbuf->memory_count=MD_INT(0x3e10);
     clip_ptr(&brbuf->memory_count,0,3);
-    if(brbuf->mode6618==0)value=clip(brbuf->memory_count*2+2,2,9);
-    else value=clip(group_info[0][maindata[0x3e38]].count-1,0,9);
-    brbuf->next_level=value;
-    brbuf->level=value;
+    if(brbuf->mode6618==0)j=clip(brbuf->memory_count*2+2,2,9);
+    else j=clip(group_info[0][maindata[0x3e38]].count-1,0,9);
+    brbuf->next_level=j;
+    brbuf->level=j;
     brbuf->memory_level=MD_INT(0x3e14);
-    value=mem_lev_to[MD_INT(0x3e14)][0];
-    brbuf->rank=(mem_lev_to[1][0]<value)+(mem_lev_to[2][0]<value)+(mem_lev_to[3][0]<value);
+    j=mem_lev_to[MD_INT(0x3e14)][0];
+    brbuf->rank=(mem_lev_to[1][0]<j)+(mem_lev_to[2][0]<j)+(mem_lev_to[3][0]<j);
     brbuf->memory_value=MD_INT(0x3e18);
     brbuf->next_hp=MD_INT(0x3e1c)*30+MD_INT(0x3e14)*10+150;
     brbuf->next_attack=MD_INT(0x3e20)*30+80;
