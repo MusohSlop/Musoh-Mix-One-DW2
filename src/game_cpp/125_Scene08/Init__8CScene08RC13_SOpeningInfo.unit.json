@@ -1,28 +1,29 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.bindings.json",
- "functions": [
-  "0x2db720"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 157,
- "actor_motion_slot": "Keep a typed motion-table base and advance the regular actor motion cursor separately, retaining its current slot until SetMotion. The attachment lookups share the same existing table and indices. Direct MISMATCH covers 2040/2044 bytes, 249/511 matching original-offset words (+39/-0), 72 resolved relocations, and all 24 rodata and four literal bytes matching.",
- "final_frame_capture": "Read the final motion header's frame count before resetting the first frame slot, as in the original. The exact set of 249 original-offset words, 2040-byte extent, 72 resolved relocations and all 28 owned bytes remain verified. The instruction mismatch score falls from 305 to 248.",
- "blocker": "default profile (strict aliasing) is the original one: SetupCut4 matches with the for-loop ResetCloth, which only becomes the count-down loop the original Init shows under strict aliasing (-fno-strict-aliasing reloads count). Remaining: s-register/scheduling in the Attach blocks and soldier loop (constants 3/7/11 order, others[i] owner reuse)",
- "note": "wave091-C: recovered native CScene08::Init, suppressed unrelated RTTI, retained soldier owner and paired attachment helper. Private header and exact SetupCut4 unchanged. Frame snapshots and hide/accessor probes did not affect code; no-GCSE worsened to 381, special-soldier helper 379. Eight attempts capped.",
- "r1_L5_frame_view": "Read the six frame counts through the CScene03::Init descriptor view (union of header pointer and unsigned address). The union access is alias set 0, which restores the original frame-count load/store order at +0x650..+0x6b0. 248 -> 157. The same union in the shared header also gives 157 but breaks the exact SetupCut6 (32), so it stays local. Left: motion-table base rematerialization in the attachment blocks and the soldier loop registers."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.bindings.json",
+  "functions": [
+    "0x2db720"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 146,
+  "actor_motion_slot": "Keep a typed motion-table base and advance the regular actor motion cursor separately, retaining its current slot until SetMotion. The attachment lookups share the same existing table and indices. Direct MISMATCH covers 2040/2044 bytes, 249/511 matching original-offset words (+39/-0), 72 resolved relocations, and all 24 rodata and four literal bytes matching.",
+  "final_frame_capture": "Read the final motion header's frame count before resetting the first frame slot, as in the original. The exact set of 249 original-offset words, 2040-byte extent, 72 resolved relocations and all 28 owned bytes remain verified. The instruction mismatch score falls from 305 to 248.",
+  "blocker": "default profile (strict aliasing) is the original one: SetupCut4 matches with the for-loop ResetCloth, which only becomes the count-down loop the original Init shows under strict aliasing (-fno-strict-aliasing reloads count). Remaining: s-register/scheduling in the Attach blocks and soldier loop (constants 3/7/11 order, others[i] owner reuse)",
+  "note": "wave091-C: recovered native CScene08::Init, suppressed unrelated RTTI, retained soldier owner and paired attachment helper. Private header and exact SetupCut4 unchanged. Frame snapshots and hide/accessor probes did not affect code; no-GCSE worsened to 381, special-soldier helper 379. Eight attempts capped.",
+  "r1_L5_frame_view": "Read the six frame counts through the CScene03::Init descriptor view (union of header pointer and unsigned address). The union access is alias set 0, which restores the original frame-count load/store order at +0x650..+0x6b0. 248 -> 157. The same union in the shared header also gives 157 but breaks the exact SetupCut6 (32), so it stays local. Left: motion-table base rematerialization in the attachment blocks and the soldier loop registers.",
+  "s3": "s3: the original needs 990721-divnop (nop;nop;div.s for n*pi/9); SetupCut4/6 re-profiled to it (still exact). Plain soldier loop (others[i] = soldier[i], motion_table[183+i]) 157->148; the loop body now matches. Left: soldier-loop preheader (orig copies the motion-table hi and forms &motion[183] separately), 3/7/11 constant regs, ResetCloth loop counter regs in the leader loop, attach-block scheduling. Locus loop with slot/weaponId cursors (++i, ++slot, ++weaponId) 148->146."
 }

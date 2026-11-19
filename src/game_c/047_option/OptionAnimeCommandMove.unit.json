@@ -16,11 +16,12 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 121,
+ "score": 102,
  "note": "sched: vertex z/x/y store and width/height load order; chained stores split, statement order from a 350-step line-swap search (177->152). Exact animation and 112-byte sprite payload layouts follow the dispatcher and animation setter. Using established volatile screen globals and reading depth once per path restores original depth propagation (152 to 121). The split-axis/depth form reached 132. Use the native GS vertex payload from OptionGcXYGet and OptionAnimeCommandTSMove. Original lhu/srl reads both corners as unsigned 12.4 coordinates before taking signed extent differences. Signed time and Y division, named GS corners, and the copied raw depth word follow the original; mode 5 remains dispatched by exact OptionAnimeCommandMsg. Direct MISMATCH 412/412 bytes, eight relocations, no owned data. All comparison rows equal the baseline.",
  "attempts_2026_11_17": [
   "native GS vertices and unsigned position sampling 121, identical function bytes",
   "typed extent helper 159",
   "shared vertical stores 177, final-frame rectangle placement 163"
- ]
+ ],
+ "r5_s5_block_moves": "s5: blk.py block moves 121->102 (both store runs)."
 }

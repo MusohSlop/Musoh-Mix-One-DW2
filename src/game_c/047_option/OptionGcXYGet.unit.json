@@ -16,9 +16,9 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 16,
-  "note": "wave091 F: typed 144-byte packet array, separate first-node local, and nested subgroup fallback paths (335 -> 70). Original message packet index and link offsets agree with the 96-byte two-animation record in exact OptionAnimeCommandMsg. Native message and list layouts preserve the baseline instructions. Subgroup byte-offset selection was checked and scored 71. Use the native GS vertex and VIF/GIF packet header established by OMakeMsgVifgt. Read the top-left coordinate pair before either output store, as at 0x27b488 and 0x27b48c, and follow each message link before sampling its top-right corner. The original halfword loads are unsigned and use four fractional bits. Direct MISMATCH 360/352 bytes, one relocation, no owned data or literal mismatch.",
-  "blocker": "Entry/head register allocation and shared-tail scheduling remain.",
+  "score": 12,
+  "note": "wave091 F: typed 144-byte packet array, separate first-node local, and nested subgroup fallback paths (335 -> 70). Original message packet index and link offsets agree with the 96-byte two-animation record in exact OptionAnimeCommandMsg. Native message and list layouts preserve the baseline instructions. Subgroup byte-offset selection was checked and scored 71. Use the native GS vertex and VIF/GIF packet header established by OMakeMsgVifgt. Read the top-left coordinate pair before either output store, as at 0x27b488 and 0x27b48c, and follow each message link before sampling its top-right corner. The original halfword loads are unsigned and use four fractional bits. Direct MISMATCH 360/352 bytes, one relocation, no owned data or literal mismatch. | s3 r7: shared head variable 36, message declared first 12, message loaded before the first test 55, 6<=index 12.",
+  "blocker": "First-corner path stores the shifted coordinates directly (no x/y variables) so its temporaries land in v1/v0 as in the original, 16->12. Left: message pointer in t0 (original reuses entry's a0) and the hoisted index>=6 flag in a0 (original t0), plus the subgroup-arm head temporaries.",
   "attempts_2026_11_17": [
     "native GS position and packet header 70",
     "stage first corner coordinates together 68",

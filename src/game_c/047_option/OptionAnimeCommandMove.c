@@ -52,8 +52,8 @@ void OptionAnimeCommandMove(int frame, OptionAnimation *animation, OptionSprite 
         sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y = (y + height) << 4;
         animation->time++;
     } else {
-        y = gScreenY + animation->y1 / gResV_div;
         x = gScreenX + animation->x1;
+        y = gScreenY + animation->y1 / gResV_div;
         width = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4) -
                  ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4);
         height = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y >> 4) -
@@ -61,12 +61,12 @@ void OptionAnimeCommandMove(int frame, OptionAnimation *animation, OptionSprite 
         depth = sprite->vertex[GLYPH_TOP_LEFT].xyz.z;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.z = depth;
         sprite->vertex[GLYPH_TOP_LEFT].xyz.y = y << 4;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = x << 4;
         sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.z = depth;
         sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.z = depth;
         sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.y = (y + height) << 4;
         sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y = (y + height) << 4;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (x + width) << 4;
-        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = x << 4;
         sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = (x + width) << 4;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.y = y << 4;
         sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.x = x << 4;

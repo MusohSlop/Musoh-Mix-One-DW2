@@ -29,6 +29,58 @@ def is_ancestor(a, b):
     return subprocess.run(['git', '-C', str(C.ROOT), 'merge-base', '--is-ancestor', a, b]).returncode == 0
 
 
+SCALARS = ('compile', 'check', 'bindings', 'functions', 'tier', 'state', 'score', 'blocker', 'symbol')
+
+
+def resolve_sidecars(ours, theirs):
+    """Resolve a merge whose only conflicts are .unit.json sidecars (two sessions annotated one parked
+    row). History keys are unioned. The scalar fields (profile, state, score, ...) come from the side whose
+    source the merge kept: the side that changed the .c/.cpp, else the side with the lower score. Any other
+    conflict, or a conflicted source, returns False (the caller aborts the merge)."""
+    import subprocess
+    files = [f for f in C.git('diff', '--name-only', '--diff-filter=U').splitlines() if f]
+    if not files or any(not f.endswith('.unit.json') for f in files):
+        return False
+    base = C.git('merge-base', ours, theirs)
+
+    def load(rev, f):
+        r = subprocess.run(['git', '-C', str(C.ROOT), 'show', f'{rev}:{f}'], capture_output=True, text=True)
+        return json.loads(r.stdout) if r.returncode == 0 else {}
+
+    def src_changed(rev, f):
+        stem = f[:-len('.unit.json')]
+        for ext in ('.c', '.cpp'):
+            r = subprocess.run(['git', '-C', str(C.ROOT), 'diff', '--quiet', base, rev, '--', stem + ext])
+            if r.returncode == 1:
+                return True
+        return False
+    for f in files:
+        o, t, b = load(ours, f), load(theirs, f), load(base, f)
+        co, ct = src_changed(ours, f), src_changed(theirs, f)
+        if co and ct:
+            return False                      # both rewrote the source: a real conflict
+        if ct or (not co and (t.get('score', 1e9) if t.get('state') != 'exact' else -1)
+                  < (o.get('score', 1e9) if o.get('state') != 'exact' else -1)):
+            win, other = t, o
+        else:
+            win, other = o, t
+        merged = dict(win)
+        for k, v in other.items():
+            if k not in SCALARS and k not in merged:
+                merged[k] = v
+        for k, v in b.items():
+            if k not in SCALARS and k not in merged and k in o and k in t:
+                merged[k] = v
+        with open(C.ROOT / f, 'w', encoding='utf-8', newline=chr(10)) as fh:
+            fh.write(json.dumps(merged, indent=1, ensure_ascii=False) + chr(10))
+        C.git('add', f)
+    if C.git('diff', '--name-only', '--diff-filter=U'):
+        return False
+    C.git('commit', '-q', '--no-edit')
+    print(f'resolved sidecar-only conflicts: {", ".join(files)}')
+    return True
+
+
 def prove(rev, label):
     pbase = json.loads((C.ledger_dir() / 'proof_base.json').read_text())['commit']
     vm.sync('main', rev)
@@ -52,9 +104,13 @@ def scoreboard(write=True):
     sizes = {s['row']['address']: s['row']['size'] for s in C.current_state()}
     per = collections.Counter()
     nfn = collections.Counter()
+    seen = set()
     for tip in tips:
         if tip['t'] > since:
             for x in tip['new_exact']:
+                if (tip['s'], C.norm(x)) in seen:
+                    continue
+                seen.add((tip['s'], C.norm(x)))
                 per[tip['s']] += sizes.get(C.norm(x), 0)
                 nfn[tip['s']] += 1
     hours = max(C.age_hours(since), 0.01) if prev else None
@@ -107,7 +163,7 @@ def main():
         m = subprocess.run(['git', '-C', str(C.ROOT), 'merge', '--no-ff', '-q', '-m',
                             f"Merge {t['s']} tip {t['head'][:12]} ({len(t['new_exact'])} new exact)", t['head']],
                            capture_output=True, text=True)
-        if m.returncode:
+        if m.returncode and not resolve_sidecars(before, t['head']):
             subprocess.run(['git', '-C', str(C.ROOT), 'merge', '--abort'], capture_output=True)
             failed.append((t, 'merge conflict: ' + (m.stdout + m.stderr).strip()[:300]))
             continue
