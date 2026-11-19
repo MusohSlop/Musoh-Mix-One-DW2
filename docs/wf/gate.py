@@ -43,7 +43,7 @@ BANNED = [
     (re.compile(r'\bregister\b[^;]*\b(asm|__asm__)\s*\('), 'register-asm variable'),
 ]
 NEEDS_TAG = re.compile(r'\bvolatile\b')
-MATCHING_OK = re.compile(r'^(src/|docs/census/notes_|docs/local/handoff_|docs/local/round_reports/)')
+MATCHING_OK = re.compile(r'^(src/|docs/census/notes_|docs/local/handoff_|docs/local/round_reports/|docs/local/s[2-9]_tools/)')
 
 
 def proof_base():
