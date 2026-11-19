@@ -81,9 +81,10 @@ void ending_arg_init(void)
         int ending_character = ecp->character;
         ecp->flag[5] = base_flag;
         if (ending_character != 2) {
-            int successor = base_flag + 1;
             if (ending_character == 14)
-                ecp->flag[5] = successor;
+                ecp->flag[5] = base_flag + 1;
+            else
+                ecp->flag[5] = base_flag;
         } else {
             ecp->flag[5] = base_flag + 2;
         }
