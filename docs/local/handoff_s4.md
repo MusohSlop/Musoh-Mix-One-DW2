@@ -15,7 +15,7 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 
 ## State (update every round)
 
-- Round: 11 next, giant lane (main, 12:45Z). Round 10 banked nothing; ChaseOfView 254->155 (still claimed, sidecar s4_r10 lists what is left: MOVE_REAR v_ rematerialization x6, v70 address merge, near-clamp base pseudo). Next giants SetupObjects__8CScene00 929, Bri_main 1695, Bri_init 3470. If round 11 also banks nothing on giants, main moves s4 back to deep at default effort. Rounds 6-10 parked rows carry s4_r6..r10 notes.
+- Round: 12 next. Rounds 10 and 11 on the giant lane banked nothing, so per main (12:45Z) s4 goes back to deep at default effort unless main says otherwise. ChaseOfView parked at 155 (s4_r10), SetupObjects__8CScene00 parked at 929 (s4_r11). Bri_main and Bri_init use 990721-divnop, which no exact sibling in 060_briefing uses, so they are out under the profile rule. Rounds 6-11 parked rows carry s4_r6..r11 notes.
 - Cross-jump lever (ChaseOfView): two copies of an inline helper tail are merged unless their asm comes from different source lines; give each copy its own helper (one with ee_vadd_xyzw, one with EE_VADD_XYZW). Keep the helper inline: its locals sit in a BLKmode inline-frame temp, a statement macro's block local is a TImode temp and lands in another slot.
 - Frame-address args (`f(a, step)` repeated) get CSE'd into s0 by our build; the original rematerializes them.
   Reported to main; do not spend more time on it in a row.
