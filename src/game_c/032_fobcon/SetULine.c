@@ -57,14 +57,14 @@ void *SetULine(void *data)
             next = i + cell_record->point_count;
             if ((unsigned short)cx >= 16 || cz < 0 || cz >= 16)
                 return 0;
-            if (!fieldObj[cz][cx].ublocks) {
+            if (!(fieldObj[cz] + cx)->ublocks) {
                 ULineGrid *grid = AllocULine(sizeof(ULineGrid));
                 cell = grid->blocks;
-                fieldObj[cz][cx].ublocks = cell;
+                (fieldObj[cz] + cx)->ublocks = cell;
                 for (k = 0; k < 25; k++)
                     cell[k] = 0;
             } else {
-                cell = fieldObj[cz][cx].ublocks;
+                cell = (fieldObj[cz] + cx)->ublocks;
             }
             record = following;
         }
@@ -80,10 +80,10 @@ void *SetULine(void *data)
                 *slot = block;
             block->kind = kind;
             record = following;
-            blockEnd = i + block_count;
             block->count = block_count;
-            block->header = header;
+            blockEnd = i + block_count;
             block->start = i;
+            block->header = header;
         }
         point = (ULinePoint *)record;
         if (i == 0) {

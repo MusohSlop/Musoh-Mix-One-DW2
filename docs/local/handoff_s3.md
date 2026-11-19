@@ -15,9 +15,13 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
-- Round: 4 done (2026-11-19 ~12:30Z). Round 3: _EventMeteorAnim MATCH (recorded tip 39f48680). Round 4: no match;
+- Round: 6 done (~11:20Z). Rounds 5-6: no new matches; still_anime 30->25; GameLoop gated+recorded after main's
+  GameMain re-profile (tip b85020cb). Parked ~20 mid rows (notes in claim ledger + sidecars). Mid lane's free rows are
+  now mostly deep register-allocation ties; next: remaining fresh mid (MMcMkDirSub, SetLine, get_shortest_root,
+  pad_stagesel) or deep lane. Trials: one compile stream (tb.py xargs -P 1) per main's CPU rule.
+- Round 4 (~10:40Z). Round 3: _EventMeteorAnim MATCH (recorded tip 39f48680). Round 4: no match;
   _EventCatapultExec 30->17, set_camera_player 24->8, SetLightMotion re-profiled to 991111a (13), LevelContOfView 29 parked.
-- Round 2 (2026-11-19 ~11:05Z). Round 2: no matches; general_object_clip2 34->28; parked ShiftOfView,
+- Round 2 (2026-11-19 ~10:15Z). Round 2: no matches; general_object_clip2 34->28; parked ShiftOfView,
   draw_sheet, set_complement_pos (profile-blocked: best scores need a profile no exact TU sibling uses),
   move_to_target_org 12, CHumanObj ctor 33 (source in shared header 158_HumanObj.h).
 - Tools: scratchpad `tr.py`/`tb.py` (Windows) push variants to guest `/home/dw2/dw2-cache/s3/t.py UNIT SRC NAME [show]`;

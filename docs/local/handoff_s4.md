@@ -15,13 +15,15 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 
 ## State (update every round)
 
-- Round: 3 (round 2 gated and recorded at efaf71cd: 0 new exact; round 1 at d83a19ce)
-- Claims in hand: see `claim.py who`; round 3 claims taken after this note
-- Tried and parked: set_interpolate_motion 80->23; OCommandMsgOnOff 188->150; Create__8CTexturePUI80b 67->22;
-  army_data_calc 64->1 (ONE commuted addu at 0xa0, snapshot army ptr init; 8-min permuter no gain);
-  AddStripSpr__9CEffect2DPUiUi 125->50 (store-form climber plateau); Update__9CClothObj 199 unchanged
-  (loop shapes, shared temps all worse; goto loops lose loop notes, 1900+).
-  Each sidecar has an `s4_*` key listing what was rejected.
+- Round: 4 (latest recorded tip b54325ee after merging main/proof base 43d318d3). MATCH so far: army_data_calc, calc_block_cnt (round 4, recorded c5b8201c).
+- Parked with s4_* sidecar keys: set_interpolate_motion 23 and AddStripSpr 50 (profiles no exact sibling
+  uses, cannot gate as matches); OCommandMsgOnOff 150; Create 22 (C++, no permuter); Update__9CClothObj 199;
+  set_motion_effect 109; OpenGobjectFile/CheckInvolve (disallowed -fno flags; allowed profile 153/172);
+  SetULine 60; KPutsLoop 66 (frame +16 B, cc1 nops); - Permuters stopped (VM load); main asks for one compile stream and permuters at -j2 max; docs/wf/permq.py
+  queues unclaimed rows at score <=25. Still claimed: default_data_revision 64 (permuter reached 37 with junk
+  statements), player_isolation_check_and_mes 62, _SetDispPosAll 61 (permuter can't score vu0 code),
+  check_wall_and_breakable 77, set_leader_name 81. Round 5 onwards at xhigh effort (Daniel's test).
+- Before claiming: check the unit profile is used by an exact same-TU unit (queue rows are not filtered).
 - Levers that worked: function-scope shared float temp reused as a call argument elsewhere gets that
   arg register's preference (f12); SDK SCE_GS_SET_PRIM macro instead of a typed helper restores OR-constant
   grouping; bitfield stores in the sibling's order (DBP, DBW, DPSM) via a field view; for loop instead of
@@ -31,6 +33,9 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 - Mixed *pkt++ / pkt[k]=..;pkt+=n store groups steer packet givs (scratchpad ass_climb.py climbs them).
 - Permuter: tools/permute.sh FUNC trial.i DIR flags; run /home/dw2/tooling/permuter/.venv/bin/python
   .../decomp-permuter/permuter.py DIR -j6 under timeout; never pkill with a pattern that matches the ssh line.
+- fold_truthop merges `!(v&1)||!(v&2)||!(v&0x80)` into one mask test: write separate goto tests, but
+  not inside an inline helper (labels keep address-taken locals in memory).
+- After main moves proof_base, `git merge main` into matching-s4 before gate.py.
 - Tools: scratchpad gt.py/gb.py (guest batch compile + diff, `/home/dw2/dw2-cache/s4/gb.py UNIT VARIANTS.json TAG`);
   write variant sources with newline='
 ' (Windows Python writes CRLF otherwise).
