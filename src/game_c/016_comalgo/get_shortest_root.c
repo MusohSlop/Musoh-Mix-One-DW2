@@ -62,7 +62,7 @@ int get_shortest_root(struct Point *start, struct Point *end, struct Point *out,
     int delta[2];
     DistanceRow *distance;
     struct SearchNode *node;
-    int success = 1, i, j, current, selected, best, steps, next;
+    int success = 1, i, j, current, best, steps, next, one;
 
     node = search_map_data;
     for (i = 0; i < algo_buff.waypoint_count + ENDPOINT_COUNT; ++i, ++node) {
@@ -89,10 +89,10 @@ int get_shortest_root(struct Point *start, struct Point *end, struct Point *out,
         }
     }
 
-    selected = END_NODE;
+    next = END_NODE;
     search_map_data[END_NODE].distance = 0;
     do {
-        current = selected;
+        current = next;
         best = NO_ROUTE;
         search_map_data[current].visited = 1;
         node = search_map_data;
@@ -114,21 +114,24 @@ int get_shortest_root(struct Point *start, struct Point *end, struct Point *out,
             }
             if (node->distance < best) {
                 best = node->distance;
-                selected = i;
+                next = i;
             }
         }
-        if (selected == START_NODE)
+        if (next == START_NODE)
             goto found;
-    } while (selected != current);
+    } while (current != next);
     success = 0;
 found:
     if (success) {
         current = START_NODE;
         steps = 0;
-        while (current != END_NODE && steps < MAX_PATH_STEPS) {
-            point.z = search_map_data[current].point.z;
-            point.x = search_map_data[current].point.x;
+        while (current != (one = END_NODE) && steps < MAX_PATH_STEPS) {
+            /* FAKEMATCH: redundant set (the loop test re-assigns one) makes one a
+               twice-set loop register, so loop.c keeps the test's 1 in place. */
+            one = END_NODE;
             next = search_map_data[current].previous;
+            point.x = search_map_data[current].point.x;
+            point.z = search_map_data[current].point.z;
             do {
                 int dx = Step(point.x, search_map_data[next].point.x);
                 int dz = Step(point.z, search_map_data[next].point.z);
@@ -163,7 +166,7 @@ found:
             out->z = search_map_data[END_NODE].point.z;
             path[0].z = out->z;
             path[1].z = out->z;
-        } else if (steps == 1) {
+        } else if (steps == one) {
             out->x = path[0].x;
             out->z = path[0].z;
             path[1].x = path[0].x;
