@@ -57,7 +57,9 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
                 sceVu0MulMatrix(output,projection,world->m);
                 p += sizeof(CMatrix) / sizeof(*p);
             }
-            break;
+            p[0]=prim->qwc|0x40000000;p[1]=(unsigned int)prim->packet;
+            p[2]=0;p[3]=0;p+=4;
+            continue;
         case 8:
             if (repeats<2) {
                 unsigned short node=prim->state.fields.node;
