@@ -176,6 +176,7 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x27b9e8	OptionCsr23FreePut	532	047_option.c	163	far	1	OptionCsr23	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionCsr23FreePut.unit.json
 0x2904f0	still_gtmake	468	053_ending.c	165	far	1	still	1	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/053_ending/still_gtmake.unit.json
 0x3105c8	_initRefImages	224	289_init.c	140	far	1	initRef	0	2.9-ee-990721/2.10-ee-001003-1/G8	src/library/289_init/_initRefImages.unit.json
+0x21d2d0	set_to_unit_group	2664	016_comalgo.c	131	far	0	set_to	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/016_comalgo/set_to_unit_group.unit.json
 0x266600	player_isolation_check_and_mes	908	046_situmes.c	62	far	0	player	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/046_situmes/player_isolation_check_and_mes.unit.json
 0x2db720	Init__8CScene08RC13_SOpeningInfo	2044	125_Scene08.cpp	165	far	0	Init	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.unit.json
 0x21baf0	check_near_group_detour	1388	016_comalgo.c	143	far	0	check_near	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/016_comalgo/check_near_group_detour.unit.json
@@ -214,7 +215,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2e4a50	CreateFlagData__10CClothDataiiffib	1420	141_ClothObj.cpp	703	deep	1	CreateFlag	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.unit.json
 0x3112f0	_getRef0	1072	291_mpc.c	842	deep	1	getRef0	0	2.9-ee-990721/2.10-ee-001003-1/G8	src/library/291_mpc/_getRef0.unit.json
 0x23c550	chk_column_plane	3648	028_attack.c	222	deep	0	chk_column	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/028_attack/chk_column_plane.unit.json
-0x21d2d0	set_to_unit_group	2664	016_comalgo.c	218	deep	0	set_to	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/016_comalgo/set_to_unit_group.unit.json
 0x211338	calc_unit_matrix	3340	009_gsfunc.c	461	deep	0	calc_unit	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-expensive-optimizations/--flag=-fno-rerun-loop-opt/--flag=-fno-sched-spec	src/game_c/009_gsfunc/calc_unit_matrix.unit.json
 0x21ab30	get_next_field	1408	016_comalgo.c	239	deep	0	get_next	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/016_comalgo/get_next_field.unit.json
 0x2efd08	RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData	1204	166_CoreShader.cpp	221	deep	0	RenderTriangle	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/166_CoreShader/RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData.unit.json
