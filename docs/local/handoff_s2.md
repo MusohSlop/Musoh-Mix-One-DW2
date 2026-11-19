@@ -24,6 +24,19 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 ## State (update every round)
 
+- Rounds 21-23 (11-19 15:50Z-17:00Z): free queue empty in every lane, so helpers work stale parks (claim.py next --dry
+  --parks 2, then take). Helpers are fresh subagents each batch, briefed from scratchpad brief_r23.md (rules, guest paths,
+  levers). Exact: LoadPixel (cd17d1a4), move_to_target_org (44158886). Narrowed: SetAutomaticLightInfo 364 (rebound
+  bindings; main OK'd them, but before gating it exact confirm each rebound literal address holds the source's constant),
+  set_charsel 431 (main's ee_vu0_sincos_nomem). Claims: CalcMcSize + Create (CTexture) with helper A (r24),
+  ColliSetTransparent + SetLightMotion with helper B (r23); ExecEvFireSmokeShipOne and calc_unit_matrix still held.
+- Proposed reload patch 08 (waiting for Daniel's pin choice in the s2 thread, card posted ~16:45Z): combined in-out reloads
+  keep the earlier store, and the "eliminate a previous store" site skips the inoperative half. Evidence, builds and
+  per-row gains in round report r23 and sidecar keys s2_r23_reload. If pinned: decBs0's TU 254_videodec moves to the 07+08
+  profile (all 25 MATCH), draw_sheet's TU 029_effect to divnop+07+08 (all 21 exact stay MATCH). Guest sweep tools:
+  sweep.py OUT [CC1DIR] (observation cc1 bld/o8: env DW2_OBS=1 prints OBS1/OBS2/OBSD deletion events, DW2_P07OFF,
+  DW2_NO1DOR, DW2_NO2DOR), anal.py OBS OUT; bld/o9 adds DW2_RULED (the 08 rule as an env switch), bld/o9d = divnop + o9.
+
 - Round 9/10 (11-19 13:00Z-): subagents (Daniel's OK, thread 12:34Z) A = aeaed6657484dd594, B = a198a5442384de8de; resume them
   with SendMessage. A now on set_draw_model + load_stage_texture (claims mine), B on msSePointEnv + ExecEvFireSmokeShipOne
   (claims mine). Installed from B: LoadPixel 48, LoadClut0 31 (TU-005 allowed profiles: 990721+991111a with/without
