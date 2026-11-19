@@ -45,11 +45,12 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
                 inactive->Push()->v = tmp.v;
             }
         }
-        set->index = !set->index;
-        inactive = set->index ? &set->arrays[0] : &set->arrays[1];
+        int index = !set->index;
+        set->index = index;
+        inactive = index ? &set->arrays[0] : &set->arrays[1];
         inactive->count = 0;
         set->inactive = inactive;
-        active = &set->arrays[set->index];
+        active = &set->arrays[index];
         set->active = active;
     }
     if (active->count != 0) {
@@ -68,7 +69,7 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         camera = CSceneManager::m_pCamera;
         fogScale = camera->m_fFogScale;
         fogNear = camera->m_fFogNear;
-        u32 colorAddress = (u32)p + 4 * sizeof(*p);
+        u32 *color = p + 4;
         for (i = 0; i < active->count; ) {
             float vec[4] __attribute__((aligned(16)));
             SNode *node = &active->nodes[i];
@@ -87,9 +88,9 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
             sceVu0ScaleVector((float *)p, node->v.st, q);
             p += 12;
             ++i;
-            sceVu0FTOI0Vector((int *)colorAddress, node->v.color);
-            sceVu0FTOI4Vector((int *)(colorAddress + 4 * sizeof(*p)), vec);
-            colorAddress += 12 * sizeof(*p);
+            sceVu0FTOI0Vector((int *)color, node->v.color);
+            sceVu0FTOI4Vector((int *)(color + 4), vec);
+            color = p + 4;
         }
     }
     return p;
