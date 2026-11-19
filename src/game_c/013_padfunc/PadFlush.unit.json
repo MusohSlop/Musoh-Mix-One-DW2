@@ -26,5 +26,6 @@
   "signed byte stride 2, equivalent do loop 2, typed bank with explicit offset 2, inline repeat reset 2"
  ],
  "s2_r3_hi_reg": "s2 r3: the 2 left are the local high-part pseudo of g_aPadWorkData (lui at 0x174): v0 in ours, v1 in the original. v0 is free in that block in our RTL, so in the original some pseudo allocated to v0 was live across it (e.g. a value live into the repeat-reset loop) or the high part was not local. Not tried further.",
- "s2_r6_agent": "s2 r6 (subagent): the high-part pseudo is the block's only local quantity (stride/rows/port are global and unallocated at local-alloc time), so it takes v0; the original needs another local quantity or a live hard reg holding v0 within one insn of the lui. stride-before-rows, char-pointer base, &g_aPadWorkData[0]: all 2."
+ "s2_r6_agent": "s2 r6 (subagent): the high-part pseudo is the block's only local quantity (stride/rows/port are global and unallocated at local-alloc time), so it takes v0; the original needs another local quantity or a live hard reg holding v0 within one insn of the lui. stride-before-rows, char-pointer base, &g_aPadWorkData[0]: all 2.",
+ "s2_r14_agent": "s2 r14 (subagent A): register allocation, not scheduling: in the final preheader the high part of g_aPadWorkData is the only local (stride, rows, port are multi-block), no hard reg is live in its stretched window and nothing suggests one, so it takes v0; the original's v1 needs a second local or a live hard v0 beside it."
 }
