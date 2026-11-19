@@ -24,6 +24,13 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 ## State (update every round)
 
+- Round 8 (11-19 12:20Z-13:00Z): _vfprintf_r exact under the new opt-in profile 2.9-ee-990721-olddor (patch 07,
+  tools/ee-gcc-src/patches/07-reload-olddor.patch; Daniel approved pinning in the thread 12:45Z). Binary installed in my
+  guest checkout only; archive in handoff-147/downloads; main installs it elsewhere and lands the main-owned doc lines
+  (round report r8). Daniel also approved (thread 12:34Z) the two subagents on far-lane rows, same limits: A has
+  LoadTim2ImgToAdr + LoadPixelToAdr, B has LoadPixel + LoadClut0.
+- Diagnostic cc1 bld/diag now also traces delete_output_reload (env DW2_DOR=1; guest dort.sh UNIT SRC prints it).
+
 - Round 7 (11-19 11:50Z-12:20Z, far lane): sceMpegDemuxPssRing exact, tip 6cde05de. Far claims held: LoadTim2ImgToAdr,
   LoadPixelToAdr, LoadPixel, LoadClut0 (TU 005 rotation family; allowed profiles there: 990721+991111a with or without
   -fno-gcse, 991111-01+991111a). Daniel chose (card via coordinator) to let the two subagents work far rows with the same
