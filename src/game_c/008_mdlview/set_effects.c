@@ -87,6 +87,11 @@ static __inline__ float *effect_bone_matrix2(EffectBone *bones, int bone, int si
     return *(float **)(b + *(int *)0x70003FFC * 4 + 0x80);
 }
 
+typedef union BoneSlot { float *p; float f; int i; } BoneSlot;
+static __inline__ float *effect_bone_matrixT(s8 *actor, int bone, int size)
+{
+    int f = *(int *)0x70003FFC; int t = bone * size; t += *(int *)(actor + 0xC); t += f * 4; return *(float **)&((BoneSlot *)(t + 0x80))->f;
+}
 void set_effects(void) {
     float sp[4] __attribute__((aligned(16)));
     float direction[4] __attribute__((aligned(16)));
@@ -224,7 +229,7 @@ void set_effects(void) {
                     }
                 } else if (frame->motion == 0x6C && !(rand() & 0xF)) {
                     {
-                        matrix = effect_bone_matrix2(M2C_FIELD(var_s1, EffectBone **, 0xC), M2C_FIELD(var_s1, s32 *, 0x1264) ? M2C_FIELD(var_s1, s32 *, 0x1268) : M2C_FIELD(var_s1, s32 *, 0x2128), bone_size);
+                        matrix = effect_bone_matrixT(var_s1, M2C_FIELD(var_s1, s32 *, 0x1264) ? M2C_FIELD(var_s1, s32 *, 0x1268) : M2C_FIELD(var_s1, s32 *, 0x2128), bone_size);
                         sp[0] = 30.0f;
                         sp[1] = 0.0f;
                         sp[2] = 0.0f;
