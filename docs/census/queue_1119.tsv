@@ -225,7 +225,7 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x28f9a8	draw_farscene	2268	052_farscene.c	1040	deep	0	draw_farscene	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/052_farscene/draw_farscene.unit.json
 0x276f60	OBackMake	2216	047_option.c	1109	deep	0	OBackMake	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OBackMake.unit.json
 0x25b448	KMakeSp	840	044_kanji.c	467	deep	0	KMakeSp	0	2.9-ee-991111-01/2.9-ee-991111a/G8	src/game_c/044_kanji/KMakeSp.unit.json
-0x204c40	ChaseOfView	7980	004_view.c	254	giant	1	ChaseOf	0	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/004_view/ChaseOfView.unit.json
+0x204c40	ChaseOfView	7980	004_view.c	155	giant	1	ChaseOf	0	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/004_view/ChaseOfView.unit.json
 0x2d10f8	SetupObjects__8CScene00	6828	101_Scene00.cpp	929	giant	1	SetupObjects	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/101_Scene00/SetupObjects__8CScene00.unit.json
 0x2a8070	Bri_main	6324	060_briefing.c	1695	giant	1	Bri	2	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-gcse	src/game_c/060_briefing/Bri_main.unit.json
 0x2a1578	Bri_init	7480	060_briefing.c	3470	giant	1	Bri	2	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/060_briefing/Bri_init.unit.json
