@@ -15,8 +15,7 @@
   "0x223428"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 12,
+ "state": "exact",
  "note": "wave6/big7f: clean rewrite (shortloop; VU0 sincos fan/strip, ee_copy16 vertex copies, q word from float bits through *(u_int*)&). Remaining: multiply order in the fan loop, hoisted &player_buff in the strip-uv loop, register allocation. D source-order/RTL phase: baseline106, missing-file preprocessing failure, ring order22, named first pointer22, existing split-copy primitive482 rejected, destination-returning copy helper22. Inner-radius coordinates before outer coordinates and reversed shared zero-store source order recover all FP choices. Retained plain source-order candidate; six attempted checks, stop with two unused rather than fabricate pointer uses. Whole3156/3156 MISMATCH; owned literal section MATCH. Parent-requested seventh check: split-copy only at final UV first vertex scores130, changes spill slots and uses native sp-relative store; rejected. Six successful compiles plus one missing-file failure; one check unused.",
  "blocker": "Final strip UV first-vertex spilled pointer reload at0x97c replaces original v1 reuse at0x9a4; associated four store/call-argument scheduling differences. All earlier bytes exact.",
  "attempts_2026_11_17": [
@@ -31,5 +30,6 @@
  ],
  "stage136": "Native VIF/GIF headers and Gouraud-texture records follow the matching init_gourtex3 and init_gourtex constructors. Each vertex spans 24 bytes, the fan has eight bytes of trailing padding, and the fan and strip records occupy 96 and 112 bytes. The player view spans 592 bytes and uses the native MiniFixed conversion output. Eight pinned builds retain identical relocated instructions at score 22 and 3156 bytes. The 48-byte literal pool matches. The first strip UV pointer still reloads from the stack.",
  "r5_s5_block_moves": "s5: block-move statement climber over the vertex setup and strip loop stores (22->12). Left: the strip loop reloads &v[0] for sceVu0ApplyMatrix from its spill slot (184(sp)) where the original reuses v1 from the ee_copy16 just above.",
- "r5_s5_loop_perm": "s5: 400 random orders of the eight strip-loop stores from the 12 build: none lower."
+ "r5_s5_loop_perm": "s5: 400 random orders of the eight strip-loop stores from the 12 build: none lower.",
+ "s4_r16_match": "MATCH: the strip-UV loop's two copies and the sincos use ee_copy16_nomem / ee_vu0_sincos_nomem (the \"memory\" clobber's (clobber (mem:BLK)) made postreload reload_cse forget v1 = &v[0]; the original passes it as daddu a2,v1,zero), plus v[1].v[3] = 1.0f moved up next to v[1].v[2] = 0. Found by s4's helper; see docs/census/notes_s4_minimap_nomem.md."
 }

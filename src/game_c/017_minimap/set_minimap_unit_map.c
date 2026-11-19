@@ -190,17 +190,17 @@ void set_minimap_unit_map(float *pos, float angle)
     v[3].v[1] = -co * 10.0f;
     v[3].v[2] = 0.0f;
     for (i = 0; i < 32; i++) {
-        ee_copy16(&v[0], &v[1]);
-        ee_copy16(&v[2], &v[3]);
-        ee_vu0_sincos((i + 1) * 6.2831855f / 32.0f, &s, &co);
+        ee_copy16_nomem(&v[0], &v[1]);
+        ee_copy16_nomem(&v[2], &v[3]);
+        ee_vu0_sincos_nomem((i + 1) * 6.2831855f / 32.0f, &s, &co);
         v[1].v[2] = 0;
+        v[1].v[3] = 1.0f;
         v[3].v[2] = 0;
         v[3].v[3] = 1.0f;
         v[1].v[1] = -co * 10.0f * 0.9f;
         v[3].v[1] = -co * 10.0f;
         v[3].v[0] = s * 10.0f;
         v[1].v[0] = s * 10.0f * 0.9f;
-        v[1].v[3] = 1.0f;
         MM_UV(0, &v[0], position[0])
         MM_UV(1, &v[1], position[0])
         MM_UV(2, &v[2], position[0])
