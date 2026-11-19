@@ -15,7 +15,7 @@ donor: rows with 3+ exact siblings of the same name family in the TU (scenario_*
 
 ## State (update every round)
 
-- Round: 2 done (2026-11-19). Banked so far: IMES_DrawInfo (1,816 B), ending_arg_init (584 B). Installed gains:
+- Round: 3 done (2026-11-19, no new bank). Round 2: Banked so far: IMES_DrawInfo (1,816 B), ending_arg_init (584 B). Installed gains:
   scenario_sekiheki_go 72->35, set_minimap_unit_map 22->12, set_minimap_unit_unit 185->163, scenario_kanto_enemy
   94->92, GDISP_MoveEnemy 17->15.
 - Claims in hand: none (all parked with r5_s5_* sidecar keys).
@@ -29,4 +29,9 @@ donor: rows with 3+ exact siblings of the same name family in the TU (scenario_*
   fields relative to an earlier constant pointer (`group = &group_info[0][7]; group[258].army`) restores
   cse related-value base folding (sekiheki_go).
 - Swept with blk.py (no further gain): all 43 donor rows; near rows through revise_angle (sw_n1/sw_n2 logs).
-- Next: near-lane rows that are free; regalloc residuals could use main's -dg/-dl priority dumps.
+- Round 3 (near/mid/far free rows): parked with -dl priority analyses in r5_s5_* keys: CLightModelObj::AddChunk,
+  get_shortest_root, OptionMainInput (global-alloc order), CalcPolyVert (FP tie), OCommandMsgSetPos, g_SetEventName/
+  Super, KPutsR2L/ClearL2L, SetDispHorse. `do { } while (0)` around statements to reweight refs did not help
+  (OptionMainInput, MusouMCard). blk.py sweeps of near and free mid rows: no gains.
+- Running: blk.py sweep over 73 free far/deep rows (guest sw_fd1/summary.txt, single stream, ~3 h).
+- Next: claim and install any sw_fd1 improvements; fresh rewrites of small far rows from the listing.
