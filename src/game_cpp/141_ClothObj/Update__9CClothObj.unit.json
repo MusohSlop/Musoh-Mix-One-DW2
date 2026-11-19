@@ -31,5 +31,6 @@
   "shortloop compiler 691 unchanged",
   "function-wide outer iterator with scoped inner counters 199 retained; eight-attempt cap"
  ],
- "rtl_phase_resume": "Four fresh checks: baseline199, shared function-wide packet index464 rejected, index initialized after buffer199, after buffer advance199. Global allocation narrowly ranks PRE next-iterator32refs/346life above first packet index6/26; both late index forms canonicalize to the same scheduled lifetime. All early simulation/vector code already matches; repeated packet iterator/index allocation and loop-entry scheduling remain. No source or header change retained; no extra/artificial uses."
+ "rtl_phase_resume": "Four fresh checks: baseline199, shared function-wide packet index464 rejected, index initialized after buffer199, after buffer advance199. Global allocation narrowly ranks PRE next-iterator32refs/346life above first packet index6/26; both late index forms canonicalize to the same scheduled lifetime. All early simulation/vector code already matches; repeated packet iterator/index allocation and loop-entry scheduling remain. No source or header change retained; no extra/artificial uses.",
+ "s4_loop_shapes": "No gain (199): local packet macros as while/do-while/++it for loops 199; goto loops 1941-2307 (lose loop notes); function-scope prim/tex/n/index/k in all 31 combinations 245-1000+."
 }

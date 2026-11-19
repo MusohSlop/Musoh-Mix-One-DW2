@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 64,
- "blocker": "The opposing-army scan still reuses the maindata base and the morale message uses different registers. The draft is eight bytes shorter.",
- "note": "Derive snapshot leader positions with separate signed side and record strides. The snapshot loop now agrees aside from one commuted add and the later player-state base register. All 28 relocations resolved. Pack map coordinates from the group record at 0x1e/0x1f and player record at 0x08/0x09. The relocated instructions are unchanged."
+ "score": 1,
+ "blocker": "1256/1256 B, one commuted addu at 0xa0 (snapshot army pointer init operand order).",
+ "note": "Derive snapshot leader positions with separate signed side and record strides. The snapshot loop now agrees aside from one commuted add and the later player-state base register. All 28 relocations resolved. Pack map coordinates from the group record at 0x1e/0x1f and player record at 0x08/0x09. The relocated instructions are unchanged.",
+ "s4_indexed_scan": "64->1: opponent morale scan indexes maindata.army[side^1][k] (loop.c rematerializes the maindata base, 7); ternary written as (side^1)==0?27:26 gives the original movn (1). Last word: snapshot army pointer init is (side*7872)+base in the original, base+(side*7872) here; rejected 16 a->/maindata.army[side][i] access mixes, function-scope a/e, six address-expression forms."
 }
