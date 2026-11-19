@@ -86,23 +86,34 @@ extern void *CrystalWorkBufferAddr;
 
 void CRYSTAL_MakeCubePacket(int frame, int index)
 {
+    CubeAD *tex0;
     float color[4] __attribute__((aligned(16)));
     int icolor[4] __attribute__((aligned(16)));
     CubeIVec spec = { 0x50, 0x50, 0x50, 0x80 };
     float bbox[4] __attribute__((aligned(16)));
-    float scr[4][4] __attribute__((aligned(16)));
-    float st[4][4] __attribute__((aligned(16)));
-    int xyz[4][4] __attribute__((aligned(16)));
-    int ibox[4] __attribute__((aligned(16)));
-    float normal[4] __attribute__((aligned(16)));
-    float base[4] __attribute__((aligned(16)));
-    CubePacket *pkt;
-    CubeAD *bitblt, *trxpos, *trxreg, *trxdir;
-    CubeAD *tex0, *texa, *clamp, *test, *alpha;
-    float bright, gloss, x, y;
-    int face, v;
+    float bright;
     unsigned int source_page;
+    float scr[4][4] __attribute__((aligned(16)));
+    CubeAD *clamp;
+    int face;
+    float st[4][4] __attribute__((aligned(16)));
+    CubeAD *texa;
+    CubeAD *trxreg;
+    int xyz[4][4] __attribute__((aligned(16)));
+    float gloss;
+    int ibox[4] __attribute__((aligned(16)));
+    float x;
+    CubeAD *test;
+    int v;
+    CubeAD *trxdir;
+    CubePacket *pkt;
     int work_page;
+    CubeAD *bitblt;
+    CubeAD *trxpos;
+    float normal[4] __attribute__((aligned(16)));
+    CubeAD *alpha;
+    float base[4] __attribute__((aligned(16)));
+    float y;
 
     base[0] = CrystalManage[index].color[0];
     base[1] = CrystalManage[index].color[1];
