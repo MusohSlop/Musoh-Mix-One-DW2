@@ -47,12 +47,12 @@ void scenario_kanto_enemy(void)
         other = &group_info[1][18];
         if (!check_dead_for_leader(other) && !check_dead_for_leader(&group_info[0][12])
             && !check_dead_for_leader(&group_info[0][13])) {
-            leader = &group_info[0][0];
+            unit = &group_info[0][0];
 
-            for (i = 0; i < 255; i++, leader++) {
-                if (!leader->hidden && (leader->data->parent == 12 || leader->data->parent == 13)) {
-                    dx = other->x - leader->x;
-                    dz = other->z - leader->z;
+            for (i = 0; i < 255; i++, unit++) {
+                if (!unit->hidden && (unit->data->parent == 12 || unit->data->parent == 13)) {
+                    dx = other->x - unit->x;
+                    dz = other->z - unit->z;
                     if (dx * dx + dz * dz <= 64000000.0f) {
                         algo_buff.flag[6] = 1;
                         situ_push_message(260, 7, 1, 0, 0);
@@ -68,9 +68,9 @@ void scenario_kanto_enemy(void)
     if (algo_buff.flag[7]) {
         int army, j;
         SituGroupInfo *group;
-        leader = &group_info[1][18];
-        army = leader->army;
-        group = leader - 18;
+        unit = &group_info[1][18];
+        army = unit->army;
+        group = unit - 18;
 
         for (j = 0; j < 255; j++, group++) {
             if (!group->hidden && group->army == army && group->data->cell)
