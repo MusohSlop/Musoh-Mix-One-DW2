@@ -24,7 +24,8 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 ## State (update every round)
 
-- Round 8 (11-19 12:20Z-13:00Z): _vfprintf_r exact under the new opt-in profile 2.9-ee-990721-olddor (patch 07,
+- Round 8 (11-19 12:20Z-13:00Z): the pin lives on branch s2-pin07 (gate wants main's full verification for toolchain
+  inputs); matching-s2 has notes only. _vfprintf_r exact there under the new opt-in profile 2.9-ee-990721-olddor (patch 07,
   tools/ee-gcc-src/patches/07-reload-olddor.patch; Daniel approved pinning in the thread 12:45Z). Binary installed in my
   guest checkout only; archive in handoff-147/downloads; main installs it elsewhere and lands the main-owned doc lines
   (round report r8). Daniel also approved (thread 12:34Z) the two subagents on far-lane rows, same limits: A has
