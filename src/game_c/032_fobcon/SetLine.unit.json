@@ -15,9 +15,10 @@
     "0x248460"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 46,
+  "state": "exact",
+  "score": 0,
   "wave091_c": "Fresh baseline/RTL triage retains96: original has an unexplained unused16-byte region before direction (sp64 versus draftsp48), plus zero-F21 hoist and count reload differences. Frame is304 in both. No padding or source changes added without layout evidence.",
   "stage148": "Original SetLine and SetULine retain one floating-point zero for up X and cross-product Y. The native snapshot preserves that value across sceVu0OuterProduct while direction Y keeps its independent store. Both LineRecord headers and point triples occupy one 12-byte file record. Whole MISMATCH at 572 of 572 bytes with 11 resolved relocations. The heap setup and an unreferenced 16-byte local-frame gap still differ.",
-  "s3_r26_helperC": "No gain at 46. FVector spare between cross and direction ((void)&spare) gives the original frame offsets (direction 64, up 80, current 96, info 112) but frame 320 and score 58; info still rounds to 16 so the spill lands at 128 vs 120. 8-aligned info type 176."
+  "s3_r26_helperC": "No gain at 46. FVector spare between cross and direction ((void)&spare) gives the original frame offsets (direction 64, up 80, current 96, info 112) but frame 320 and score 58; info still rounds to 16 so the spill lands at 128 vs 120. 8-aligned info type 176.",
+  "s3_r28_helperDD": "MATCH (FAKEMATCH unused normal): declarations FVector previous, current, cross, normal, direction, up as in the exact sibling SetULine (unused normal is the original's 16-B frame gap at sp+48); LineInfo info replaced by address-taken int next and int count declared where point_count was (count spilled at 116(sp) like the original's reloads)."
 }

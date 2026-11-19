@@ -23,28 +23,28 @@ static __inline__ void *AllocLine(int size)
 
 void *SetLine(void *data)
 {
-    FVector previous, current, cross, direction, up;
+    /* FAKEMATCH: normal is unused, as in SetULine: its slot is the original's 16-byte frame gap at sp+48. */
+    FVector previous, current, cross, normal, direction, up;
     int integral[4] __attribute__((aligned(16)));
-    LineInfo info;
+    int next;
     LineEntry *entry = data;
     int i = 0;
-    int point_count;
+    int count;
     LineImageRecord *record = entry->records;
     LineSeg *line;
     LineHeader *header;
 
-    info.next = 0;
-    info.count = entry->point_count;
-    line = AllocLine(info.count * sizeof(LineSeg));
+    next = 0;
+    count = entry->point_count;
+    line = AllocLine(count * sizeof(LineSeg));
     header = LinkLineList(line);
-    point_count = info.count;
-    header->count = point_count - 1;
-    for (; i < point_count; i++, record++, line++) {
+    header->count = count - 1;
+    for (; i < count; i++, record++, line++) {
         LinePoint *point;
         float plane_offset, vertical_zero;
 
         if (i == 0) {
-            record = (LineImageRecord *)SetLineHeader(&record->header, header, 0, &info.next);
+            record = (LineImageRecord *)SetLineHeader(&record->header, header, 0, &next);
             point = &record->point;
             i = 1;
             current.f[0] = point->x;
@@ -54,8 +54,8 @@ void *SetLine(void *data)
             record++;
             sceVu0FTOI0Vector(integral, current.f);
             sceVu0ITOF0Vector(current.f, integral);
-        } else if (i == info.next) {
-            record = (LineImageRecord *)SetLineHeader(&record->header, header, i, &info.next);
+        } else if (i == next) {
+            record = (LineImageRecord *)SetLineHeader(&record->header, header, i, &next);
         }
         point = &record->point;
         ee_copy16(&previous, &current);
@@ -75,8 +75,7 @@ void *SetLine(void *data)
         cross.f[1] = vertical_zero;
         sceVu0Normalize(line->normal.f, cross.f);
         plane_offset = -ee_vdot3(&line->normal, &previous);
-        point_count = info.count;
-        line->normal.f[3] = plane_offset;
+            line->normal.f[3] = plane_offset;
     }
     return record;
 }
