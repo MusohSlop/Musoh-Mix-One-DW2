@@ -86,6 +86,12 @@ the gate says so, and main runs it.
 | `deep` | 36 | 73,944 | s4 after far, s3 after mid | score over 200 |
 | `giant` | 4 | 28,612 | anyone | only when every lane runs under about 1 KB/h |
 
+Giant notes (s4, 11-19, two xhigh rounds without a bank): `Bri_main` and `Bri_init` carry 990721-divnop, which
+no exact `060_briefing` unit uses, so a match must come under the sibling profile (990721, no divnop).
+`ChaseOfView`'s last blocker is the MOVE_REAR frame-address pseudo held in s0 across `sceVu0ScaleVector`
+(6 sites) where the original rematerializes it; exact `MoveRearOfTarget` keeps it in s0 too, so the cause is
+the surrounding source shape, not the compiler.
+
 A session under 2 KB/h for a full round moves to the best-yield lane on the scoreboard. When your lane
 has no free rows, run `claim.py next --lane any --n 3` (all lanes in order) and `--parks` for parks idle 2 h+
 (read the note, bring a new lever); never sit idle and never take a live claim.

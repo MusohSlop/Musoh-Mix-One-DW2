@@ -19,5 +19,6 @@
  "score": 140,
  "blocker": " | LF: original multiplies W*H/512 by 384 three times (one mult per b-buffer, not CSE'd) while the division is shared; separate expressions, n*384 per line and u_long128 pointer arithmetic all get CSE'd into one mult",
  "wave091": "Wave 091: block pointer, inline byte offset, unsigned address arithmetic and unsigned block count produce 137 but still share one multiply; long offset is 188. No source retained because the known redundant-multiply blocker is unchanged.",
- "wave091_c": "Fresh baseline/RTL triage retains140: original three mult results use identical dimension-count operand and384 multiplier. Draft shares one product, matching the existing CSE blocker; no source change or synthetic barriers."
+ "wave091_c": "Fresh baseline/RTL triage retains140: original three mult results use identical dimension-count operand and384 multiplier. Draft shares one product, matching the existing CSE blocker; no source change or synthetic barriers.",
+ "s2_r8_cse": "s2 r8: cse folds every spelling to one q*384 (mulsi3_mult3_r5900): sz local, q*384 per line, buf += sz in place, a macro per line, u_long128 pointer + q*24 (all 137). The original's three mults need the products to be non-equivalent for cse; no source form found."
 }
