@@ -33,11 +33,11 @@ extern unsigned int OFontSize[3];
 void OptionAnimeCommandTSMove(int frame, OptionAnimation *animation, OptionSprite *sprite)
 {
     int width = 0, height = 0;
-    int x, y, bottom;
+    int x, y;
     unsigned int font_divisor;
 
     if (animation->time <= animation->duration) {
-        int scaled_y, origin_y, height_divisor;
+        int scaled_y, origin_y, height_divisor, bottom;
 
         x = Kajyuu(animation->x0, animation->duration - animation->time,
                    animation->x1, animation->time);
@@ -71,21 +71,21 @@ void OptionAnimeCommandTSMove(int frame, OptionAnimation *animation, OptionSprit
         y = origin_y + scaled_y;
         height_divisor = gResV_div;
         bottom = y + height / height_divisor;
-        sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
-        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y = (unsigned int)bottom << 4;
-        sprite->vertex[GLYPH_TOP_LEFT].xyz.y = (unsigned int)y << 4;
         sprite->vertex[GLYPH_TOP_LEFT].xyz.z = GLYPH_DEPTH;
-        sprite->vertex[GLYPH_TOP_RIGHT].xyz.y = (unsigned int)y << 4;
-        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = (unsigned int)x << 4;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.z = GLYPH_DEPTH;
-        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.x = (unsigned int)x << 4;
-        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
-        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.y = (unsigned int)bottom << 4;
         sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.z = GLYPH_DEPTH;
         sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = (unsigned int)x << 4;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.x = (unsigned int)x << 4;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.y = (unsigned int)y << 4;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.y = (unsigned int)y << 4;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.y = (unsigned int)bottom << 4;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y = (unsigned int)bottom << 4;
         animation->time++;
     } else {
-        int scaled_y, origin_y, height_divisor;
+        int scaled_y, origin_y, height_divisor, bottom;
 
         font_divisor = 1;
         if (animation->half_size)
@@ -106,19 +106,19 @@ void OptionAnimeCommandTSMove(int frame, OptionAnimation *animation, OptionSprit
         scaled_y = y / gResV_div;
         origin_y = gScreenY;
         y = origin_y + scaled_y;
-        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = (unsigned int)x << 4;
-        sprite->vertex[GLYPH_TOP_RIGHT].xyz.z = GLYPH_DEPTH;
-        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.z = GLYPH_DEPTH;
         sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.x = (unsigned int)x << 4;
-        sprite->vertex[GLYPH_TOP_LEFT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
         height_divisor = gResV_div;
         bottom = y + height / height_divisor;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.x = (unsigned int)x << 4;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.z = GLYPH_DEPTH;
         sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.z = GLYPH_DEPTH;
-        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.y = (unsigned int)bottom << 4;
+        sprite->vertex[GLYPH_TOP_LEFT].xyz.z = GLYPH_DEPTH;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
         sprite->vertex[GLYPH_TOP_LEFT].xyz.y = (unsigned int)y << 4;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.y = (unsigned int)y << 4;
+        sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.y = (unsigned int)bottom << 4;
         sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y = (unsigned int)bottom << 4;
-        sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (unsigned int)(x + width) << 4;
-        sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.z = GLYPH_DEPTH;
     }
 }
