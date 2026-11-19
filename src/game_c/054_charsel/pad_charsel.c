@@ -27,8 +27,9 @@ int pad_charsel(void)
     int result = 3, i, next;
 
     if ((pad_data & PAD_START) && (int)(pad_data & PAD_SELECT)) {
+        csel_buff->timer = 0;
         result = 2;
-        goto reset;
+        goto done;
     }
     if (!csel_buff->selecting_side) {
         if (maindata.stage == 6 && (pad_tr & PAD_CROSS)) {
@@ -39,21 +40,17 @@ int pad_charsel(void)
         if (csel_buff->timer > 0)
             return result;
         if (pad_data & PAD_LEFT) {
-            int i;
             float previous_target;
 
             msSeOnMenu(1, 112);
-            next = csel_buff->selected;
             previous_target = csel_buff->target;
             csel_buff->direction = 1;
             csel_buff->timer = 10;
             csel_buff->previous = previous_target;
-            for (i = 0; i < ROSTER_SIZE; i++) {
-                int candidate = next - 1;
-
-                if (candidate < 0)
-                    candidate = ROSTER_SIZE - 1;
-                next = candidate;
+            next = csel_buff->selected - 1;
+            for (i = 0; i < ROSTER_SIZE; i++, next--) {
+                if (next < 0)
+                    next = ROSTER_SIZE - 1;
                 if (can_use_char[g_csel_char_table[next].character]) {
                     csel_buff->selected = next;
                     break;
@@ -66,15 +63,13 @@ int pad_charsel(void)
             float previous_target;
 
             msSeOnMenu(1, 112);
-            next = csel_buff->selected;
             previous_target = csel_buff->target;
             csel_buff->direction = 2;
             csel_buff->timer = 10;
             csel_buff->previous = previous_target;
-            for (i = 0; i < ROSTER_SIZE; i++) {
-                int candidate = next + 1;
-
-                next = candidate % ROSTER_SIZE;
+            next = csel_buff->selected + 1;
+            for (i = 0; i < ROSTER_SIZE; i++, next++) {
+                next %= ROSTER_SIZE;
                 if (can_use_char[g_csel_char_table[next].character]) {
                     csel_buff->selected = next;
                     break;
