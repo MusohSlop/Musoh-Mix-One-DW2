@@ -78,15 +78,15 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     sceGsSetDefDBuff(&g_gsDBuff,_16_GLOBAL_$N$g_pad$g_nPixelFormat,640,(short)_16_GLOBAL_$N$g_pad$g_nScreenHeight,2,zformat,1);
     bytes=_16_GLOBAL_$N$g_pad$g_nScreenHeight*(_16_GLOBAL_$N$g_pad$g_nPixelFormat==0?2560:1280);
     if(!field) {
-        FlushCache(0);
         GSDBuff *buffer = &g_gsDBuff;
+        FlushCache(0);
         GSDisplayEnvironment &display = buffer->registers.disp[1];
+        unsigned base = (unsigned)bytes >> 12;
         GSDrawEnvironment &draw = buffer->registers.draw0;
         int height = _16_GLOBAL_$N$g_pad$g_nScreenHeight - 1;
-        unsigned base = (unsigned)bytes >> 12;
-        draw.frame.fields.base = base;
         display.dispfb.fields.base = base;
         display.display.fields.height = height;
+        draw.frame.fields.base = base;
         bytes*=3;
     }
     else bytes+=(int)((g_gsDBuff.registers.draw0.depth.fields.base)*8192);

@@ -38,3 +38,12 @@ donor: rows with 3+ exact siblings of the same name family in the TU (scenario_*
   my sweeps take rows > 60 and C++ rows only (guest sw_fd3/sw_fd4 summaries). try.py also takes PROFILE="..."
   to probe a full profile.
 - Next: claim and install any sw_fd1 improvements; fresh rewrites of small far rows from the listing.
+- Rounds 5-10: banked BowAiming (after the 022 re-profile) and CScene01::Init; re-profiled the 010/022/098 TUs
+  to sibling profiles. Many sweep and hand gains are recorded under r5_s5_* sidecar keys. Rule from main: a FAKEMATCH
+  device may be installed only when it produces a byte MATCH (the OptionOpEdKaoChg do/while was reverted).
+  New levers: goto loops to stop strength reduction (InpYNPutFadeOut); a per-case duplicated literal tail so
+  loop.c hoists a large constant (AddChunkShadowPacket). The scratch stm.py, kept with my guest tools in
+  ~/dw2-cache/s5, climbs statement order inside one block and keeps the p-chain order (START may be "a|b" for
+  the Nth block). Use SYM=<mangled> for C++ units with no symbol key.
+- Guest: chain4.sh runs the dn2 donor sweep (sw_dn2/summary.txt), then fd8 at 400 s; install gains with
+  claim take, copy best_*, side.py score + r5_s5 key, commit, park.

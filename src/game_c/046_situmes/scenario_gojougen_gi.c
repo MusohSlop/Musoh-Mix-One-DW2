@@ -60,8 +60,8 @@ void scenario_gojougen_gi(void)
                     if (!group->hidden && group->data->kind != 5) {
                         if (group->army == leader->army) {
                             situ_change_order(group, -58);
-                            group->data->appear = 0;
                             group->data->kind = 1;
+                            group->data->appear = 0;
                         } else if (group->army == other->army) {
                             situ_change_order(group, 0x1a);
                             group->data->appear = 0;
