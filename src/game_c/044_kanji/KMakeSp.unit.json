@@ -19,5 +19,6 @@
  "score": 467,
  "atlas_axis_spans": "Compute the signed row and column spans before converting either endpoint to fixed-point texture coordinates. Two instruction words return to their original offsets with no losses. The checker compares 812 of 840 bytes and resolves all 17 relocations.",
  "note": "Checkpoint 136: VGT_TAG and KspbufSelect establish the 144-byte glyph packet. Use verified TEX0 and CLUT address arithmetic, GS vertex fields, and the native selector and color helper arities. Whole 812/840 B MISMATCH, score 639 to 612, 17 relocations. Eight bounded checks. Stack allocation and coordinate scheduling remain.",
- "r4_H1": "605 -> 467: compute left/top/right/bottom before the vertex stores and reload sp_enabled after them (gets the original s2-s4 constant allocation and 160-byte frame), then statement-order hill climb (hc3) of the vertex/uv store block. Residual: block scheduling and register choice."
+ "r4_H1": "605 -> 467: compute left/top/right/bottom before the vertex stores and reload sp_enabled after them (gets the original s2-s4 constant allocation and 160-byte frame), then statement-order hill climb (hc3) of the vertex/uv store block. Residual: block scheduling and register choice.",
+ "s4_r12": "No gain at 467: a fresh 600 s hc3 climb found nothing. The first difference is the entry: the original computes lui %hi(kc) once before the `force` branch (both arms use it); ours materializes it in each arm. The later diffs are the tag/tex0 store order and register rotation after that."
 }
