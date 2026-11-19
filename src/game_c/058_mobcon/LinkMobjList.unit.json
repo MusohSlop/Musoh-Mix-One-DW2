@@ -15,7 +15,8 @@
   "0x29aa08"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 2,
- "note": "wave5/g7b: struct-tag globals + if-branch store order fix the stores (as LinkGobj); left: head compared in v1 (tail v0), ours v0 for both. Tried block-0 tail load, inline link helper, pointer-to-head locals, non-void return forms. | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): local-alloc gives the block-0-local head pseudo the first free reg (v0); original needs v0 occupied in block 0 or head global ranked after a global tail; tail-in-block-0 gives the reverse (head v0/tail v1); cse folds head to $0 in the then-arm."
+ "state": "exact",
+ "score": 0,
+ "note": "wave5/g7b: struct-tag globals + if-branch store order fix the stores (as LinkGobj); left: head compared in v1 (tail v0), ours v0 for both. Tried block-0 tail load, inline link helper, pointer-to-head locals, non-void return forms. | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): local-alloc gives the block-0-local head pseudo the first free reg (v0); original needs v0 occupied in block 0 or head global ranked after a global tail; tail-in-block-0 gives the reverse (head v0/tail v1); cse folds head to $0 in the then-arm.",
+ "s2_r31_agent": "s2 r31 (subagent A, LinkLineList device): 2 -> MATCH under the sidecar profile. FAKEMATCH identical-arm test in the else block (if (head == p) p->next = 0; else p->next = 0;) with head and tail locals: reading head there makes it a global pseudo (global-alloc gives it v1, as in the original) and the tail, a local of its own block, takes v0; the post-reload jump pass merges the arms and deletes the test (size equal). Supersedes s2_r13_agent."
 }
