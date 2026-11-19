@@ -49,10 +49,11 @@ u64 load_tim_clut_to_adr(u32 *data, u64 address, u64 *next)
     tex = LoadPixelToAdr((const TimImage *)data, type, address);
     upload_palette = has_palette;
     {
-        int tw = (tex >> TEX0_TW_SHIFT) & TEX0_EXPONENT_MASK;
-        int th = (tex >> TEX0_TH_SHIFT) & TEX0_EXPONENT_MASK;
+        u64 tw_bits = (tex >> TEX0_TW_SHIFT) & TEX0_EXPONENT_MASK;
+        u64 th_bits = (tex >> TEX0_TH_SHIFT) & TEX0_EXPONENT_MASK;
         int format = (tex >> TEX0_PSM_SHIFT) & TEX0_PSM_MASK;
         u64 base = (tex & TEX0_TBP_MASK) * GS_WORDS_PER_TEXTURE_BLOCK;
+        int tw = tw_bits, th = th_bits;
         unsigned short width = 1, height;
         long size;
         while (tw > 0) { width *= 2; tw--; }
@@ -79,7 +80,8 @@ u64 load_tim_clut_to_adr(u32 *data, u64 address, u64 *next)
             size = width * height / 8;
             break;
         }
-        end = base + size;
+        base += size;
+        end = base;
     }
     palette_address = end;
     if (upload_palette) {

@@ -36,14 +36,15 @@ REBUILT_FRONTENDS = {
         'cc1plus': '175a95dc12f927561ff47d66f040cdf71bea03c20408802e7acf399c786e44a9'}),
     # Plain 990721 with 07-reload-olddor.patch and 08-reload-inout.patch: an inherited input reload
     # deletes the earlier output-reload store only through a spill register (07), and neither a
-    # combined input-output reload nor the inoperative half combine_reloads leaves deletes it (08).
+    # combined input-output reload nor the inoperative half combine_reloads leaves deletes it (08),
+    # and an equivalent register that the insn's own output lands in still gets its input reload (11).
     '2.9-ee-990721-olddor': ('ee-gcc2.9-990721-olddor', {
-        'cc1': 'e71db5e9d9ed1d17265193275b5a0f7b7c6275e13263f24f1298d3529a3015f7',
-        'cc1plus': '866a251b3cad530585c35e01d2791774570377bbb2331dfc871a818c7ad80748'}),
+        'cc1': '6918413346fbe01a88ada4267fe791984023b0e63c10b8bad7d75bc7d2fdb551',
+        'cc1plus': 'fde5d89db945313c7efc250e5a218320dd3e6394a3f550d552b2b54a073b6bd3'}),
     # As -olddor, plus the -divnop div.s/sqrt.s/rsqrt.s "nop; nop" prefix.
     '2.9-ee-990721-divnop-olddor': ('ee-gcc2.9-990721-divnop-olddor', {
-        'cc1': 'd463e33d89024cdfb27eab056c667673284541c18dcf61cd7e98ecc7e9c51129',
-        'cc1plus': '5d9ec8d3296490c209093c21e5fc810de392935c7f12d72dfdf3f74c5a93ef81'}),
+        'cc1': 'f99ee7e016693e87cabad76fa9cddbd8990ee763b49cb72cd192162ca83fa113',
+        'cc1plus': '60f239a574eafc8676c0a5e8a505514891e5b7cebdf666fcb2ce7e33eb603327'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag
