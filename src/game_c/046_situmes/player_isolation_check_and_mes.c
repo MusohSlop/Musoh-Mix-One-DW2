@@ -1,26 +1,14 @@
 #include "046_situmes.h"
 
-static __inline__ void queue_isolation_message(int timer, int id, SituData *queue)
-{
-    if (queue->count < 32) {
-        queue->id[queue->count] = id;
-        queue->kind[queue->count] = 127;
-        queue->timer[queue->count] = timer;
-        queue->points = 1;
-        (*(queue->point + queue->count))[0].x = 0.0f;
-        (*(queue->point + queue->count))[0].z = 0.0f;
-        queue->count++;
-    }
-}
-
 void player_isolation_check_and_mes(SituGroupInfo *group, SituPlayer *player)
 {
     int alone = 0;
     int i, choice, army;
+    int timer, kind;    /* shared by the three messages: one register each (t1, a3), so the tails do not cross-jump */
 
     for (i = 0; i < 9; i++) {
-        int dx = i % 3 - 1, dy = i / 3 - 1;
-        if ((signed char)map_info[(group->map_x + dx) * 16 + group->map_y + dy].groups[group->side] >= 1)
+        int x = group->map_x, dx = i % 3 - 1, dy = i / 3 - 1;
+        if ((signed char)map_info[(x + dx) * 16 + group->map_y + dy].groups[group->side] >= 1)
             alone = 1;
     }
     if (alone == 0 && (signed char)map_info[group->map_x * 16 + group->map_y].groups[group->side ^ 1] >= 3
@@ -35,17 +23,23 @@ void player_isolation_check_and_mes(SituGroupInfo *group, SituPlayer *player)
         }
         if (choice == 2) {
             if (group->index != 0) {
-                situ_push_message(46, group_info[group->side][0].data->name, player->mes_timer, 0, 0);
+                timer = player->mes_timer;
+                kind = group_info[group->side][0].data->name;
+                situ_push_message(46, kind, timer, 0, 0);
             } else {
                 army = get_rand_army(0, group->army);
                 if (army != group->army) {
                     SituGroupInfo *speaker = &group_info[0][situ_army(0, army)->leader];
 
-                    situ_push_message(47, speaker->data->name, player->mes_timer, 0, 0);
+                    timer = player->mes_timer;
+                    kind = speaker->data->name;
+                    situ_push_message(47, kind, timer, 0, 0);
                 }
             }
         } else {
-            queue_isolation_message(player->mes_timer, choice + 44, &situation_data);
+            timer = player->mes_timer;
+            kind = 127;
+            situ_push_message(choice + 44, kind, timer, 0, 0);
         }
     }
 done:
