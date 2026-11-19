@@ -26,7 +26,10 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 - Round: 3 done (11-19 11:10Z). Tips recorded: 355c4162 (r1), f2da9ad2/be63846c (r2), a5315711 (r3).
   `git merge main` at the start of every round. One compile stream in the guest (VM shared), permuters -j2 max.
-- Round 4 (11-19 ~12:10Z): KPutsR2L + KPutsClearL2L exact (FAKEMATCH empty-loop barrier), tip 50e705fb.
+- Round 5 (11-19 12:00Z): CollisionDetectCobj + set_rambuPIKA exact, tip 98ac17bb. Round reports go to
+  docs/local/round_reports/s2.md (main reads them from disk). Claims with subagents now: set_interpolate_motion,
+  MMcMkDirSub, OCommandMsgSetPosMcps2 (A); SMES_ActOutMess, init_motion_table, g_SetEventSpecial (B).
+- Round 4 (11-19 ~11:35Z): KPutsR2L + KPutsClearL2L exact (FAKEMATCH empty-loop barrier), tip 50e705fb.
 - Claims in hand: draw_event_flag, g_InitStageEffectWeather, LinkGobj/Pobj/Sobj/Cobj/MobjList/BobjList
   (subagent A; Link* must match under the rescore's allowed profile 990721, see docs/census/rescore_1119.tsv),
   g_SetEventName, g_SetEventSuper, g_SetEventNameDynamic, sceGsSetHalfOffset/2 (subagent B).
