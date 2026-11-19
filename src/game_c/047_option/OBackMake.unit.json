@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 1109,
+ "score": 877,
  "note": "wave091 A: whole comparison repaired from INVALID baseline. The two 96-entry indexed jump tables are bound contiguously to original .rodata 0x3aafa0/0x3ab120, established by original scalar dispatch loads at0x277184 and0x2775bc. Separate default arms retain both complete 96-entry tables; no table entries or code bytes are ignored. Volatile screen globals follow existing003_system/044_kanji declarations; packet getter matches exact OptionRecordCommonPut. Recovered the 96-byte option message pool and 8-byte list from exact OMsg2Vifgt and OptionOcInit. The original at 0x277728 reads the selected portrait model from gstatus.edit at 0x1e34 before scanning the model table, as in exact OTexGet.",
  "blocker": "The compiler merges repeated RGBAQ calculations that the original performs independently for each vertex. Both 96-entry switches retain all 192 table relocations. Their destinations still differ.",
  "packet_setup": "The descriptor switch publishes a 96-byte pool record through the list head, then indexes the first bank of 144-byte packets. Both dispatches share the default arm with their ordinary sprite cases. Cursor, panel, and sprite records expose the color sources and the mirrored UV edges.",
@@ -37,5 +37,6 @@
   "direct mirrored UV endpoints 1943 and shared atlas path 1919"
  ],
  "r4_vertex_macro_colors": "Per-vertex RGB/SetColors macros reading a plain nine-word Image parameter block (no union, so no alias-set-0 reloads) reproduce the original single load, per-vertex copies and independent RGBAQ arithmetic; cursor and panel color arms now exact. 1639 -> 1127, extent 2156/2216.",
- "r4_vertex_uv": "UV writes each vertex's u then v in vertex order (original stores v0.u, v3.v, v0.v, v1.u, ...) instead of paired chain assignments. 1127 -> 1109."
+ "r4_vertex_uv": "UV writes each vertex's u then v in vertex order (original stores v0.u, v3.v, v0.v, v1.u, ...) instead of paired chain assignments. 1127 -> 1109.",
+ "s3_r16": "1109 to 989. The cursor (id 3-5) arm now writes explicit px/py temporaries per vertex, then the z/x/y stores, in place of four XY() helper calls. This is the same lever as OptionCsr23Put/FreePut. Then a 560 s blk.py climb (seed 111) over the header/vertex store runs: 989 to 877."
 }
