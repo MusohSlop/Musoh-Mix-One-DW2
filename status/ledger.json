@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-19T16:51:44+00:00",
+ "generated_utc": "2026-11-19T17:04:06+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -451,9 +451,8 @@
    "size": 408,
    "tu": "004_view.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/004_view/ColliSetTransparent.c",
-   "score": 18
+   "state": "exact-macro",
+   "unit": "main:src/game_c/004_view/ColliSetTransparent.c"
   },
   {
    "address": "0x202438",
@@ -4912,9 +4911,8 @@
    "size": 900,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/026_unitalgo/move_to_target_org.c",
-   "score": 12
+   "state": "exact-macro",
+   "unit": "main:src/game_c/026_unitalgo/move_to_target_org.c"
   },
   {
    "address": "0x233bb8",
@@ -7418,7 +7416,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CalcPolyCamera.c",
-   "score": 31
+   "score": 23
   },
   {
    "address": "0x2501c8",
@@ -8934,7 +8932,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsVifTrans.c",
-   "score": 239
+   "score": 33
   },
   {
    "address": "0x25ea98",
@@ -10538,9 +10536,8 @@
    "size": 352,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionGcXYGet.c",
-   "score": 12
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionGcXYGet.c"
   },
   {
    "address": "0x27b578",
@@ -12645,7 +12642,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/054_charsel/set_charsel.c",
-   "score": 519
+   "score": 431
   },
   {
    "address": "0x2973b8",
@@ -14253,7 +14250,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_main.c",
-   "score": 1662
+   "score": 1572
   },
   {
    "address": "0x2a9928",
@@ -19539,7 +19536,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.cpp",
-   "score": 945
+   "score": 364
   },
   {
    "address": "0x2e40d8",
@@ -21286,7 +21283,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.cpp",
-   "score": 688
+   "score": 682
   },
   {
    "address": "0x2f0a08",
