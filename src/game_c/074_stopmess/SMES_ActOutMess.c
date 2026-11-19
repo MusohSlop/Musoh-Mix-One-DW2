@@ -23,8 +23,8 @@ void SMES_ActOutMess(void)
         SMES_HideCol[0] = 255;
         SMES_HideCol[2] = 255;
         if (SMES_Type == 1) {
-            a = t;
             c += t;
+            a = t;
         } else {
             a = c + t;
         }
@@ -108,7 +108,8 @@ void SMES_ActOutMess(void)
         line_left = 320 - c / 2;
         SMES_LineXY[0][0] = line_left;
         SMES_LineXY[1][0] = line_left;
-        SMES_LineCol[3] = t * 16;
+        a = t * 16;
+        SMES_LineCol[3] = a;
         SMES_LineWH[1] = 2;
         SMES_LineXY[0][1] = 223;
         SMES_LineCol[0] = 255;

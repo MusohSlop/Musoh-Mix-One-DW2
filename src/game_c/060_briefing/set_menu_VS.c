@@ -134,8 +134,8 @@ void set_menu_VS(int on)
             int slot = set_font_col(&brbuf->fonts, label, rect, 0);
             int next = i + 1;
 
-            brbuf->text_slots[next] = slot;
             i = next;
+            brbuf->text_slots[next] = slot;
         }
         for (side = 0; side < 2; side++) {
             brbuf->text_slots[side+4]=set_font_col(&brbuf->fonts, army_name(side), &bf_menu_VS_xy[3+side], 0);

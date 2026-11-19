@@ -18,13 +18,14 @@
   "0x2f5170"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 39,
+ "state": "exact",
  "blocker": "Repeat-counter and DMA constant register allocation, and current-world matrix address scheduling.",
  "note": "wave091 A: native C++ lit primitive and envelope writer,909 ->61,740/740bytes; valid whole MISMATCH. Captures envelope inputs before packet stores, preserves original store/iterator order. CLightModelObj/CEnvelopePrim now shared in177 header with known virtual destructor. Both exact177 functions remain whole MATCH; InitEnvelope remains105.",
  "continue_e_phase": "Four checks: baseline61; commuted typed matrix array indexing61 neutral; separate primitive/envelope packet input locals57 retained; native matrix-table snapshot68 rejected. Typed matrix pointers retained throughout. Remaining repeat/matrix-base/DMA-constant register roles and matrix operand/scheduling differences; authoritative MISMATCH740/740. No exact gain.",
  "wave117": "Reuse the typed index-first node matrix address from CBaseModelObj::Update. Score 57 to 54, whole 740/740-byte MISMATCH with 0 resolved relocations and no owned data.",
  "world_dma_address": "Form the original 32-bit DMA reference from the indexed current-world matrix offset and the buffer base. Pinned MISMATCH at the original code extent, with the original address operand order recovered.",
  "dma_qword_counts": "Derive matrix REF counts from the matrix size and the two matrices in a skinned node, as in exact CBaseModelObj::AddChunk. All 740 compiled code bytes agree with the preceding candidate.",
- "r5_s5_sibling_forms": "s5: CBaseModelObj::AddChunk forms (state local + else ++repeats 44, primitive tag/address locals 39, matrixTag local 50-102), repeat-counter spellings 39-54, decl swap 46. -dl/-dg: repeats (pseudo 104, 13 refs / 292 insns, priority 0.134) is allocated before the matrix-table base (197, 0.101) and DMA_REF (173, 0.052), so it takes t5; the original needs repeats last (t9), base t5, DMA_REF t6."
+ "r5_s5_sibling_forms": "s5: CBaseModelObj::AddChunk forms (state local + else ++repeats 44, primitive tag/address locals 39, matrixTag local 50-102), repeat-counter spellings 39-54, decl swap 46. -dl/-dg: repeats (pseudo 104, 13 refs / 292 insns, priority 0.134) is allocated before the matrix-table base (197, 0.101) and DMA_REF (173, 0.052), so it takes t5; the original needs repeats last (t9), base t5, DMA_REF t6.",
+ "score": 0,
+ "r5_s5_match": "s5 helper 4: if/else repeat counter (key reset before the increment, so update_equiv_regs doubles its live length twice and it drops to t0); per-case REF tails in case 2 and default (a 4th in-loop REF use; jump2 crossjumps the tails back); case 2 reads the matrix set before the REF store and the node through a const unsigned short pointer. MATCH under the unit's 990721/991111a profile."
 }

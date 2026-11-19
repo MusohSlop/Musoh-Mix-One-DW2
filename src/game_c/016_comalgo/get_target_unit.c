@@ -29,16 +29,20 @@ static __inline__ int close_to_previous(ComVec *position, U16 index)
     return result;
 }
 
-static __inline__ int valid_previous(ComVec *position, U16 index,
+static __inline__ int check_previous(ComVec *position, U16 index,
                                      ComVec *previous, int collision)
 {
-    ComVec temp;
-    temp.f[0] = map_target_data[index].x * TARGET_WORLD_SCALE;
-    temp.f[2] = map_target_data[index].y * TARGET_WORLD_SCALE;
-    if (collision & CollisionDetectUnitLine(position->f, temp.f, 0))
-        return 0;
-    sdk_copy16(previous, &temp);
-    return 1;
+    int invalid = 1;
+    if (index != NO_TARGET_POINT) {
+        ComVec temp;
+        temp.f[0] = map_target_data[index].x * TARGET_WORLD_SCALE;
+        temp.f[2] = map_target_data[index].y * TARGET_WORLD_SCALE;
+        if (!(collision & CollisionDetectUnitLine(position->f, temp.f, 0))) {
+            sdk_copy16(previous, &temp);
+            invalid = 0;
+        }
+    }
+    return invalid;
 }
 
 void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
@@ -55,14 +59,11 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
         found = 1;
     }
     if (!found) {
-        U16 check_index = *index;
-        invalid = 1;
-        if (check_index != NO_TARGET_POINT)
-            invalid = !valid_previous(position, check_index, &previous, collision);
+        invalid = check_previous(position, *index, &previous, collision);
         if (!invalid) {
             if (!close_to_previous(position, *index)) {
                 found = 1;
-                sdk_copy16(out, &previous);
+                ee_copy16_split(out, &previous);
             } else {
                 history[1] = history[0];
                 history[0] = *index;

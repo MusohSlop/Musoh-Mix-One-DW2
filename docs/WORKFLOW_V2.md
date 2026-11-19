@@ -155,6 +155,14 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
 - Table indexing stops loop.c hoisting a `lo_sum` out of the loop (`CRYSTAL_MakeCubePacket` 303 -> 206).
 - This cc1's fold() calls Cygnus reduce_expression_tree_depth, which rebalances `+` chains: assignment
   subexpressions (`t = a + b; t += c;`) are the plain-C way to keep the original's tree (s4).
+- A hoisted, spilled constant is rematerialized at each use, and the register its reload lands in shifts
+  reload's spill set for the rest of the block: put one dependent read first as its own statement
+  (`level*10+150` before the `hp*30` sum, `set_to_unit_group`). An `int` quotient with `rest -= (short)q`
+  keeps the raw quotient where a `short` local sign-extends in place.
+- Counter priority: update_equiv_regs doubles a pseudo's live length at each REG_EQUAL constant set until a
+  non-constant set, so `if (x != key) { key = x; n = 0; } else n++;` halves the counter's global-alloc priority
+  against `n++; if (...) n = 0;` and moves it out of a callee-saved register (`CLightModelObj::AddChunk`).
+- decomp-permuter cannot parse C++ (`extern "C"`): C++ rows need hand work, blk.py or stm.py.
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may

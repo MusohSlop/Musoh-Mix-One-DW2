@@ -46,11 +46,10 @@ int MMcSizeChkSub(int show_errors)
         case CARD_UNFORMATTED:
             return PlainResult();
         case SAVE_ENTRY_MISSING: {
-            MC2DATA *c = &Mc2Data;
-            if (c->add_directory == 1) {
-                return CardResult(c);
+            if (card->add_directory == 1) {
+                return CardResult(card);
             } else {
-                if (c->free >= SAVE_CLUSTERS_REQUIRED) {
+                if (card->free >= SAVE_CLUSTERS_REQUIRED) {
                     card->state = STATE_AFTER_SIZE_CHECK;
                     return 0;
                 }
@@ -71,17 +70,16 @@ int MMcSizeChkSub(int show_errors)
         case CARD_UNFORMATTED:
             return ShowSizeMessage(MSG_UNFORMATTED_CARD);
         case SAVE_ENTRY_MISSING: {
-            MC2DATA *c = &Mc2Data;
-            if (c->add_directory == 1) {
-                c->message2 = MSG_NO_SAVE_DATA;
+            if (card->add_directory == 1) {
+                card->message2 = MSG_NO_SAVE_DATA;
                 MusouMCardKPuts();
-                return CardResult(c);
+                return CardResult(card);
             } else {
-                if (c->free >= SAVE_CLUSTERS_REQUIRED) {
+                if (card->free >= SAVE_CLUSTERS_REQUIRED) {
                     card->state = STATE_AFTER_SIZE_CHECK;
                     return 0;
                 }
-                c->message2 = MSG_INSUFFICIENT_SPACE;
+                card->message2 = MSG_INSUFFICIENT_SPACE;
                 MusouMCardKPuts();
                 return SIZE_CHECK_ERROR;
             }
