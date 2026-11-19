@@ -21,5 +21,6 @@
   "state": "nonmatching",
   "score": 13,
   "blocker": "wave091 A: eight-attempt park, only 13 point-light register differences. Scalar light/color setter arguments, block color setter, default strict aliasing and direct manager calls restore parallel path exactly. Shared-header exact CreateFromSDF rechecked MATCH.",
-  "note": "s3 r4: profile moved from asm 991111 (no exact 168 sibling) to 991111a, same score 13. Left: point-light SetPoint block local regs (lhu light v0 / row sum v1 / copies a1,v0 in the original; ours v1/v0/a1,v1). Local helper index forms, light/manager/xyz locals, union point pointer, explicit point++ all 13-180."
+  "note": "s3 r4: profile moved from asm 991111 (no exact 168 sibling) to 991111a, same score 13. Left: point-light SetPoint block local regs (lhu light v0 / row sum v1 / copies a1,v0 in the original; ours v1/v0/a1,v1). Local helper index forms, light/manager/xyz locals, union point pointer, explicit point++ all 13-180.",
+  "r5_s5_point_row": "s5: local SetPoint replacements (row pointer, lm local, index+rows, byte offsets, rows array) 69-113; only the header's index[m_point.m] form keeps 13."
 }
