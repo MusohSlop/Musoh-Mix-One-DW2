@@ -52,8 +52,8 @@ void army_leader_dead_check_and_mes(void)
                 leader_id = 12;
             }
             {
-                unsigned char *point_x = (unsigned char *)&situation_data.point;
-                unsigned char *point_z = point_x + sizeof(float);
+                unsigned char *point_z = (unsigned char *)&situation_data.point[0][0].z;
+                unsigned char *point_x = point_z - sizeof(float);
 
                 for (j = 0; j < 255; j++, group++) {
                     if ((group->data->state == 3 || group->data->state == 4) && group->army == i
