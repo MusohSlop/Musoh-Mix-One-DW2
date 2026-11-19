@@ -1,26 +1,27 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/library/208_graphdev/sceGsSetDefDispEnv.bindings.json",
- "functions": [
-  "0x2fde38"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 26,
- "native_display_dimensions": "Capture the 64-bit horizontal start before masking the GS field and apply frame-mode vertical doubling before packing. Restores 576-byte extent and 32/144 original-offset words from 19/144, including the diagnostic and return tail. Nine grounded relocations and all 50 owned .rodata bytes match. Whole MISMATCH with normalized score 299 to 312.",
- "blocker": "load/store order: original keeps every lh of sceGsInterMode/sceGsOutMode after the preceding sd to *disp (ours hoists them; -fno-strict-aliasing breaks the lhu CSE instead); per-arm regalloc of w+2559/dy terms. DX as ((u_long)(dx*magh)+636)&0xfff reproduces the daddiu",
- "wave091": "Wave 091: raw/bitfield register union views (all fields or selective pmode/smode2/dispfb) give 346, worse than299. No type/source change retained.",
- "r4_H3_display_fold": "Round 4 H3: per-arm block-scoped magh, inline 64-bit horizontal start, frame-mode height as an inline conditional and DISPLAY terms ordered magh/magv/dh/dx/dy/dw so fold distributes the conditional over the OR chain (orig arm/tail shapes and cross-jumped tails). 312 -> 62; residual: pmode/dispfb stores before mode loads, psm/dx param registers.",
- "r4_H3_mode_alias": "Round 4 H3 (FAKEMATCH, user-approved device): read InterMode/OutMode/FFMode through a one-field struct view (alias set 0) so each mode load stays after the preceding pmode/dispfb store as in the original, and pack DISPFB format before width. 62 -> 26; residual: dx parameter lands in t0 instead of t3 (dy<<12 temp takes t1).",
- "s2_r29_agent": "s2 r29 (subagent A): stays 26. dx should be t3 and the frame-mode dy<<12 temp (p153/p243) t0, which needs a temp assigned before dx: dx 10/72 = 0.139, dy temps 3/23 = 0.130 each, h 14/77 = 0.182; dx takes t0 via its sll temp 100 preference. do{}while(0) round an interlace DISPLAY store 125, round the dy term 115; block-local int y 26; per-arm u_long y 26; one function-scope u_long y shared by both frame-mode arms 32 (12/46 = 0.26 overshoots h, takes a3; source guest agentA/gs4.c). Lead: a dy temp priority strictly between 0.139 and 0.182 (shared var with ~4 refs over ~46, or dx live >= 77, or per-arm temp live <= 21). Second residual: sched2 puts andi/dsll before the div trap (trap priority 4 vs andi 6 via v1 anti/output deps)."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/library/208_graphdev/sceGsSetDefDispEnv.bindings.json",
+  "functions": [
+    "0x2fde38"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 26,
+  "native_display_dimensions": "Capture the 64-bit horizontal start before masking the GS field and apply frame-mode vertical doubling before packing. Restores 576-byte extent and 32/144 original-offset words from 19/144, including the diagnostic and return tail. Nine grounded relocations and all 50 owned .rodata bytes match. Whole MISMATCH with normalized score 299 to 312.",
+  "blocker": "load/store order: original keeps every lh of sceGsInterMode/sceGsOutMode after the preceding sd to *disp (ours hoists them; -fno-strict-aliasing breaks the lhu CSE instead); per-arm regalloc of w+2559/dy terms. DX as ((u_long)(dx*magh)+636)&0xfff reproduces the daddiu",
+  "wave091": "Wave 091: raw/bitfield register union views (all fields or selective pmode/smode2/dispfb) give 346, worse than299. No type/source change retained.",
+  "r4_H3_display_fold": "Round 4 H3: per-arm block-scoped magh, inline 64-bit horizontal start, frame-mode height as an inline conditional and DISPLAY terms ordered magh/magv/dh/dx/dy/dw so fold distributes the conditional over the OR chain (orig arm/tail shapes and cross-jumped tails). 312 -> 62; residual: pmode/dispfb stores before mode loads, psm/dx param registers.",
+  "r4_H3_mode_alias": "Round 4 H3 (FAKEMATCH, user-approved device): read InterMode/OutMode/FFMode through a one-field struct view (alias set 0) so each mode load stays after the preceding pmode/dispfb store as in the original, and pack DISPFB format before width. 62 -> 26; residual: dx parameter lands in t0 instead of t3 (dy<<12 temp takes t1).",
+  "s2_r29_agent": "s2 r29 (subagent A): stays 26. dx should be t3 and the frame-mode dy<<12 temp (p153/p243) t0, which needs a temp assigned before dx: dx 10/72 = 0.139, dy temps 3/23 = 0.130 each, h 14/77 = 0.182; dx takes t0 via its sll temp 100 preference. do{}while(0) round an interlace DISPLAY store 125, round the dy term 115; block-local int y 26; per-arm u_long y 26; one function-scope u_long y shared by both frame-mode arms 32 (12/46 = 0.26 overshoots h, takes a3; source guest agentA/gs4.c). Lead: a dy temp priority strictly between 0.139 and 0.182 (shared var with ~4 refs over ~46, or dx live >= 77, or per-arm temp live <= 21). Second residual: sched2 puts andi/dsll before the div trap (trap priority 4 vs andi 6 via v1 anti/output deps).",
+  "r5_s5_hA": "s5 r14 helper A: 26 -> 10 (not installed, device form): a function-scope u_long y = ((50+dy)&0xfff)<<12 and v = DISPLAY without dy, disp->display = v | y in both frame-mode arms (guest ~/dw2-cache/s5/hA/sceGsSetDefDispEnv_q1.c). y priority 2*4/46 = 0.174 sits between dx 0.139 and h 0.182, so y t0, dx t3 as in the original. Left: sched2 issues the y andi/dsll before the div trap (andi's height comes via the daddiu v1 anti/output deps), and the tail or uses v0 for v (original v1). 720 term orders of the original form: none below 26."
 }
