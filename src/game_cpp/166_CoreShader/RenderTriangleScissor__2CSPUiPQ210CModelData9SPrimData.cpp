@@ -44,11 +44,11 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
                     continue;
                 nodeArray.nodes[k].v.st[0] = uv[k][0];
                 nodeArray.nodes[k].done = 1;
+                color.z = 0.0f;
                 nodeArray.nodes[k].v.st[1] = uv[k][1];
                 nodeArray.nodes[k].v.st[2] = 1.0f;
                 color.x = 0.0f;
                 color.y = 0.0f;
-                color.z = 0.0f;
                 color.w = 0.0f;
                 normal.Set(normals[k][0], normals[k][1], normals[k][2], 0.0f);
                 zero = color.x;
@@ -89,8 +89,8 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
     u32 size = prim->size;
     u32 *chunk = prim->data;
     p[2] = 0;
+    p[3] = 0;
     p[0] = size | 0x40000000;
     p[1] = (u32)chunk;
-    p[3] = 0;
     return p + 4;
 }
