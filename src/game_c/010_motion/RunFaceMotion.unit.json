@@ -3,10 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-strict-aliasing"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -18,5 +17,6 @@
  "tier": "exact-macro",
  "state": "exact",
  "score": 0,
- "note": "Wave091-D: authoritative MATCH 516 B at 0x2129b8, unchanged 990721/as991111a/G8/no-strict-aliasing profile. Root-authorized distinct sibling/RTL phase after exact run_motion: six compiler invocations, baseline48, local C-loop expansion10, defer faces initialization2, explicit next-bone6, initialize component before next-bone4, explicit outer next-index0. Local interpolation expansion restores index-before-address and removes nested helper argument lifetimes; faces initialized after the early return fixes the prologue and first loop setup. Explicit next-bone after component initialization reproduces the exact interpolation sibling ordering. RTL showed equal outer next-index/next-face allocation priorities with PRE pseudo-order selecting s6/s7; a natural next_index local created before the body restores original allocation. Callee signatures unchanged; no owned local data, no shared/header/tool/macro edits."
+ "note": "Wave091-D: authoritative MATCH 516 B at 0x2129b8, unchanged 990721/as991111a/G8/no-strict-aliasing profile. Root-authorized distinct sibling/RTL phase after exact run_motion: six compiler invocations, baseline48, local C-loop expansion10, defer faces initialization2, explicit next-bone6, initialize component before next-bone4, explicit outer next-index0. Local interpolation expansion restores index-before-address and removes nested helper argument lifetimes; faces initialized after the early return fixes the prologue and first loop setup. Explicit next-bone after component initialization reproduces the exact interpolation sibling ordering. RTL showed equal outer next-index/next-face allocation priorities with PRE pseudo-order selecting s6/s7; a natural next_index local created before the body restores original allocation. Callee signatures unchanged; no owned local data, no shared/header/tool/macro edits.",
+ "r5_s5_reprofile": "s5 (main's 11-19 re-profile sweep): TU 010_motion moved to 990721-shortloop / 991111-01-swap so set_interpolate_motion can use it; this unit stays MATCH."
 }
