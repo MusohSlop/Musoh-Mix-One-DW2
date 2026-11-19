@@ -5,10 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-gcse",
-  "--flag=-fno-rerun-cse-after-loop",
-  "--flag=-fno-strength-reduce"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -19,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 126,
+ "score": 45,
  "row_cursor_and_qword_tiles": "Take the next palette row at the loop head, read the bank width from its own row offset and form the tile-loop bank offset separately (cse leaves the original daddu s3 copy), and step the palette source in 16-byte qwords. Full 604-byte extent returns; score 186 to 126.",
  "sibling_env_no_strength_reduce": "Port the exact LoadTim2Clt local upload-environment pointer and disable strength reduction: the original recomputes (bank_index + row) << 5 and the row tile offset per palette instead of carrying them as givs. Score 207 to 186 (env alone 221, flag alone 307).",
  "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 264 to 248. The checker compared 588 candidate bytes against the 604-byte reference and resolved 16 relocations.",
@@ -27,5 +24,6 @@
  "signed_transfer_width": "Keep the existing signed rounded width in a doubleword before assigning the SDK transfer block count. Mismatch score 248 to 207 with 16 resolved relocations.",
  "note": "Wave091-D eight trials: baseline493;64-bit return/constant plus removal of spurious pMalloc/free arguments483; pointer-typed gulClutData, preloaded size, direct outer index and native width division with no-gcse/no-strength-reduce/no-strict-aliasing367;991111-01 profile367; add mno-split-addresses359;64-bit mode and split size subtraction346; no-gcse alone332 retained; no-gcse/no-strength-reduce402. No extra argument inferred from live unused registers.",
  "native_clut_records": "Verified original 12-byte TIM block and 32-byte palette records, established SDK and memory helper signatures, and native signed tile quotient recover part of the original setup. Score332 to297, eight builds including baseline and final.",
- "clut_tiles_and_tex0": "The 32-byte tile is copied as four 64-bit words and keeps the original byte stride. DBW is captured once per palette. DBP and PSM reload from gulClutData after each tile copy, preserving the original timing. Pass the original halfword DBP/DBW and group the raw TEX0 address/load and index/format fields. Score 297 to 264, with 16 resolved relocations and no owned data. Eight pinned builds including baseline and final."
+ "clut_tiles_and_tex0": "The 32-byte tile is copied as four 64-bit words and keeps the original byte stride. DBW is captured once per palette. DBP and PSM reload from gulClutData after each tile copy, preserving the original timing. Pass the original halfword DBP/DBW and group the raw TEX0 address/load and index/format fields. Score 297 to 264, with 16 resolved relocations and no owned data. Eight pinned builds including baseline and final.",
+ "s2_r9_agent": "s2 r9 (subagent B): allowed profile 990721 + 991111a, no flags (the old -fno-gcse/-fno-rerun-cse-after-loop/-fno-strength-reduce change nothing: 126 either way). 126 -> 45 with two FAKEMATCH devices: gulClutData read as a struct member (defeats alias.c fixed_scalar_and_varying_struct_p) and a qword member in the tile union (alias set 0); together they keep the gulClutData reload after the four tile stores, restoring the ld/sd interleave. Either alone stays 126. Left: palette_index sign extension in s2 vs a2 and prologue order, tile counter/buffer s1/s2 swap, three commutative operand orders."
 }
