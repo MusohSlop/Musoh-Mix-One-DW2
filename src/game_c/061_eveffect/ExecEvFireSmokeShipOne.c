@@ -3,7 +3,9 @@
 
 static __inline__ unsigned int pack_color(unsigned int r, unsigned int g, unsigned int b, unsigned int a)
 {
-    return g << 8 | a << 24 | (b << 16 | r);
+    unsigned int hi = g << 8;
+    unsigned int lo = b << 16 | r;
+    return hi | a << 24 | lo;
 }
 
 static __inline__ void color_sheet(SplashSheet *sheet, unsigned int color)
@@ -48,8 +50,9 @@ void ExecEvFireSmokeShipOne(SplashSheet *sheet)
     tint = sheet->unused200;
     if (tint < 253) {
         unsigned short shade = tint + 1;
-        unsigned int color = pack_color(255, shade, shade, sheet->alpha);
+        unsigned int color;
         sheet->unused200 = shade;
+        color = pack_color(255, shade, shade, sheet->alpha);
         color_sheet(sheet, color);
     }
     sceVu0ScaleVector(&sheet->scale, &sheet->scale, 1.0160000324249268f);

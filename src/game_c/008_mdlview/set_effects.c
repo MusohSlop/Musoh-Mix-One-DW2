@@ -110,6 +110,7 @@ void set_effects(void) {
     s8 *temp_v0;
     s8 *var_a0;
     s8 *var_s1;
+    s8 *mb;
 
     var_v1 = 0;
     var_s1 = gDData;
@@ -131,8 +132,8 @@ void set_effects(void) {
                         } else {
                             var_a1 = M2C_FIELD(var_s1, s32 *, 8);
                             var_v1_2 = gHitPartID[temp_a3 - 1] + var_s4;
-                            var_a0 = (M2C_FIELD(var_a1, u8 *, 0x26) * 0x130) + (gMotionModelID + 0x48);
-                            var_a0 += temp_a3 << 5;
+                            mb = (s8 *)((M2C_FIELD(var_a1, u8 *, 0x26) * 0x130) + (gMotionModelID + 0x48));
+                            var_a0 = mb + (temp_a3 << 5);
                         }
                         if (var_a0 != NULL) {
                             sp[0] = M2C_FIELD(var_a0, float *, 0) + M2C_FIELD(var_a0, float *, 12) * 0.5f;

@@ -25,5 +25,6 @@
     "dimension row pointer 44, independent signed height sample 25",
     "explicit packed tint sample 25"
   ],
-  "s2_r14_agent": "s2 r14 (subagent B): 25 -> 16: Kajyuu's second argument as -elapsed + 60 (no constant register) lets the a1 value come first, so elapsed dies at its a3 argument copy; global.c's prune_preferences then keeps elapsed's a3 preference (it drops it when the pseudo is live where the hard reg is set). All registers, size and branches match. Left: 4 opcode rows at both calls (negu/addiu vs the original li 60/subu): needs the li/subu shape with the subtraction before the a3 copy."
+  "s2_r14_agent": "s2 r14 (subagent B): 25 -> 16: Kajyuu's second argument as -elapsed + 60 (no constant register) lets the a1 value come first, so elapsed dies at its a3 argument copy; global.c's prune_preferences then keeps elapsed's a3 preference (it drops it when the pseudo is live where the hard reg is set). All registers, size and branches match. Left: 4 opcode rows at both calls (negu/addiu vs the original li 60/subu): needs the li/subu shape with the subtraction before the a3 copy.",
+  "s3_r22": "Passing `STILL_FADE_FRAMES - anim->time` with anim->time at the first Kajyuu (the time read again at the call) gives the original li a1,60 / subu a1,a1,x pair there, but elapsed then lives in v1 with an a3 copy (20). Using anim->time throughout scores 20, and 60-x at both sites 25. 16 kept."
 }

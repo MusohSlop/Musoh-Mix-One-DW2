@@ -26,17 +26,17 @@ unsigned int *CLightModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *p
     int repeats=0;
     unsigned int key=0xffffffff;
     for (;prim!=end;prim++) {
-        repeats++;
-        if (prim->state.key!=key) {key=prim->state.key;repeats=0;}
+        if (prim->state.key!=key) {key=prim->state.key;repeats=0;} else repeats++;
         switch (prim->state.fields.flags) {
         case 2:
             if (repeats<2) {
                 p[0]=0x10000000;
                 p[1]=0;p+=2;
-                unsigned short node=prim->state.fields.node;
+                const unsigned short *nodeField=&prim->state.fields.node;
+                unsigned short node=*nodeField;
                 *p++=0x60018111;*p++=1;
-                p[0] = DMA_REF | (SKINNED_NODE_MATRICES * MATRIX_QWORDS);
                 SMatrixSet *matrix=MatrixSetAt(matrices[current], node);
+                p[0] = DMA_REF | (SKINNED_NODE_MATRICES * MATRIX_QWORDS);
                 p[1]=(unsigned int)matrix;p+=2;
                 *p++=0;*p++=0x6c088112;
                 // The world matrix bank begins immediately after the base object.
@@ -48,6 +48,9 @@ unsigned int *CLightModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *p
                 p += 2;
                 *p++=0;*p++=0x6c04811a;
             }
+            p[0] = prim->qwc | DMA_REF;
+            p[1] = (unsigned int)prim->packet;
+            p[2]=0;p[3]=0;p+=4;
             break;
         case 8:
             if (repeats<2) {
@@ -89,11 +92,11 @@ unsigned int *CLightModelObj::AddChunk(unsigned int *p, CModelData::SPrimData *p
                 p += 2;
                 *p++=0;*p++=0x6c048112;
             }
+            p[0] = prim->qwc | DMA_REF;
+            p[1] = (unsigned int)prim->packet;
+            p[2]=0;p[3]=0;p+=4;
             break;
         }
-        p[0] = prim->qwc | DMA_REF;
-        p[1] = (unsigned int)prim->packet;
-        p[2]=0;p[3]=0;p+=4;
     }
     return p;
 }
