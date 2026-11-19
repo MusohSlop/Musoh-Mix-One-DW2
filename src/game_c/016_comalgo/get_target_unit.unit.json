@@ -16,9 +16,10 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 178,
+  "score": 176,
   "note": "legacy draft from targetunit_sdk.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit signed absolute delta565->541; found=0/conditional found=1 forms541->524; retained fromZ quotient for later hybrid coordinate524->476. Scoped invalid565, previous pointer / CopyVector return603, reversed temporary z/x stores561 rejected. Remaining collision-mask spill choice, vector pointer lifetime and branch scheduling; no exact claim. C native validation-helper phase: baseline476, typed valid_previous189 restores collision mask stack slot. Inverse return394, raw line predicate363, retained previous pointer418, common-result helper292 rejected; six bounded checks. Final whole checker MISMATCH, owned data MATCH. Remaining helper-result normalization and previous-vector/flag/found register allocation.",
   "blocker": "Previous vector and result register allocation, signed absolute-delta branch, and final history store scheduling.",
   "checkpoint160": "The original loads the 16-bit saved target index once at +0x9c for sentinel comparison and position validation. The fallback branch at +0x4b0 captures the index and reuses its sentinel value across both history writes when empty. Recover the table-derived 640 sentinel and native 100-unit point scale, 5000-unit field cells, and pointer arguments for the exact neighboring field search. Eight pinned builds improve score 189 to 180. Direct comparison remains MISMATCH at 1288 of 1284 bytes, 23 resolved relocations and a matching four-byte literal pool.",
-  "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 178."
+  "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 178.",
+  "s2_r14_agent": "s2 r14 (subagent B): 178 -> 176 with collision & call() operand order (the original's and v0,v1,v0). Bulk: callee-saved rotation: found (97, 12 refs/182, set 8 times, 0.198) is allocated first and takes s0; original order previous-vector s0, index/position/history s1-s3, out s4, invalid s5, flags s6, found s7, so found must rank below flags (0.105): fewer found refs/sets (direct returns). Second block: our if-converted valid_previous result (movn s4,zero,v0) vs the original's branch; inlining the helper 435, pointer outputs 335."
 }

@@ -35,7 +35,7 @@ static __inline__ int valid_previous(ComVec *position, U16 index,
     ComVec temp;
     temp.f[0] = map_target_data[index].x * TARGET_WORLD_SCALE;
     temp.f[2] = map_target_data[index].y * TARGET_WORLD_SCALE;
-    if (CollisionDetectUnitLine(position->f, temp.f, 0) & collision)
+    if (collision & CollisionDetectUnitLine(position->f, temp.f, 0))
         return 0;
     sdk_copy16(previous, &temp);
     return 1;
@@ -50,7 +50,7 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
 
     if (flags == 1)
         collision = FLAG_1_COLLISION_MASK;
-    if (!(CollisionDetectUnitLine(position->f, target->f, 0) & collision)) {
+    if (!(collision & CollisionDetectUnitLine(position->f, target->f, 0))) {
         sdk_copy16(out, target);
         found = 1;
     }
