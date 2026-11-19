@@ -1,24 +1,25 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x21dd38"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 64,
-  "note": "legacy draft from slot_D429.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated Second bounded pass:227->168 same632 B by separate scoped leaderBonus copy, restoring original stack/s0 lifetime and bonus copy. Seven other attempts: function-wide copy168, kind-only copy168, signed-char bonuses227, inline ApplyRevision363, no-gcse261,991111292, reversed stat-difference assignment169. No exact claim; parked.",
-  "blocker": "Bonus temporary and clamp-loop register assignment, plus the scheduling of the two bonus loads.",
-  "checkpoint154": "Recover the native scenario combat and HP bonus rows (+0x40 and +0x46), using side swap at maindata +0x3e98 and the separate difficulty byte. The four homeland tables each contain three two-byte signed bonus records. Original attack and defense comparisons use the baseline player record at gstatus_init +0x17b0 plus the 48-byte stride. The group records update attack/defense (+0x0c/+0x0d) and HP (+0x08) before advancing by 32 bytes. Eight pinned builds reach score 72 from 168, with 632 compiled bytes, 24 resolved relocations, and no owned data.",
-  "r3_q5_scoped_copy": "Scope the attack bonus copy to a block opened after the divisor selection, just before the group walk: the copy folds away and the clamp-loop registers move closer. 72 -> 64. The original still keeps a reg copy (daddu t4,t2) at the join head."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x21dd38"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 64,
+ "note": "legacy draft from slot_D429.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated Second bounded pass:227->168 same632 B by separate scoped leaderBonus copy, restoring original stack/s0 lifetime and bonus copy. Seven other attempts: function-wide copy168, kind-only copy168, signed-char bonuses227, inline ApplyRevision363, no-gcse261,991111292, reversed stat-difference assignment169. No exact claim; parked.",
+ "blocker": "Bonus temporary and clamp-loop register assignment, plus the scheduling of the two bonus loads.",
+ "checkpoint154": "Recover the native scenario combat and HP bonus rows (+0x40 and +0x46), using side swap at maindata +0x3e98 and the separate difficulty byte. The four homeland tables each contain three two-byte signed bonus records. Original attack and defense comparisons use the baseline player record at gstatus_init +0x17b0 plus the 48-byte stride. The group records update attack/defense (+0x0c/+0x0d) and HP (+0x08) before advancing by 32 bytes. Eight pinned builds reach score 72 from 168, with 632 compiled bytes, 24 resolved relocations, and no owned data.",
+ "r3_q5_scoped_copy": "Scope the attack bonus copy to a block opened after the divisor selection, just before the group walk: the copy folds away and the clamp-loop registers move closer. 72 -> 64. The original still keeps a reg copy (daddu t4,t2) at the join head.",
+ "s4_permuter": "Permuter (25 min) reached 37 only by dropping attack_bonus and copying divisor into a second local inside the difficulty block; that copy is not in the original (it keeps t1 for both divides), so not installed. The original copy t4=t2 sits first in the post-switch block, which sched1 would sink unless something else pins it; function-scope attack_bonus at the join (72), declaration orders (64, 80 random), load order in branches (74-82) rejected."
 }
