@@ -153,6 +153,8 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
 - Inlined division: an inlined helper doing `x / g` folds one divide trap away in gcc 2.9; write the body out
   at the call site (`GDISP_DrawPlayer` 298 -> 2; same cause as `OCommandMsgSetPos`).
 - Table indexing stops loop.c hoisting a `lo_sum` out of the loop (`CRYSTAL_MakeCubePacket` 303 -> 206).
+- This cc1's fold() calls Cygnus reduce_expression_tree_depth, which rebalances `+` chains: assignment
+  subexpressions (`t = a + b; t += c;`) are the plain-C way to keep the original's tree (s4).
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
