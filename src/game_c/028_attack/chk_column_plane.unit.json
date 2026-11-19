@@ -28,5 +28,6 @@
   ],
   "diagnosis": "Third projection CSE retains lower x/z bounds through containment and reuses them in rectangle stores; original recomputes at fallback. Earlier common-exit/condition/load-order/minmax-helper phases already cover direct forms; no unsupported anti-CSE barrier or repeat variant."
  },
- "r4_H1": "382 -> 222: third-pass rectangle built from the cached cx/cz (no center[] reloads), which restores the original block order. Residual: cx/cz FP register swap (f7/f8), and gcse PRE reuses lo for rect.y and sinks rect.x into the failing-test edges where the original recomputes both at the join."
+ "r4_H1": "382 -> 222: third-pass rectangle built from the cached cx/cz (no center[] reloads), which restores the original block order. Residual: cx/cz FP register swap (f7/f8), and gcse PRE reuses lo for rect.y and sinks rect.x into the failing-test edges where the original recomputes both at the join.",
+ "s4_r12": "No gain at 222. The original recomputes cz-radius and cx-radius at the fallback join (no PRE copy; 2*radius is the join's first insn, pulled into each fail edge's delay slot). Reloading center[2]/center[0] for rect.y/rect.x scores 382-501 (block order breaks); dropping lo or swapping the cx/cz declarations stays 222; a 600 s hc3 climb found nothing."
 }
