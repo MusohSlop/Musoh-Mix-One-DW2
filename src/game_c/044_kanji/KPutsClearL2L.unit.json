@@ -15,8 +15,8 @@
   "0x25d3b8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
  "note": "typed kc entries/string animation and seat animation address resolve legacy unbound aliases; handle decomposition restores saved-register lifetimes; animation-store scheduling remains after 8 search iterations. Checkpoint 129: exact KPutsSeatClear and original KPutsSeatControlFade confirm alpha endpoints and clear-on-finish in the 40-byte seat record. Inline fade setup in original store order improves score 68 to 51 (416/416 B MISMATCH). The string animation branch and sprite loop already agree with the original.",
- "caller_guard_setters": "Same caller-guard setter form as KPutsR2L for the string clear, plus a seat setter with the used test inside, range test in the caller, active/mode/alpha/clear arguments and literal time 12. Seat block is exact; score 46 to 2, only the string-block li 1 / addu order differs."
+ "caller_guard_setters": "Same caller-guard setter form as KPutsR2L for the string clear, plus a seat setter with the used test inside, range test in the caller, active/mode/alpha/clear arguments and literal time 12. Seat block is exact; score 46 to 2, only the string-block li 1 / addu order differs.",
+ "s2_r4_match": "s2 r4 MATCH (tie-break subagent): FAKEMATCH empty do{}while(0) between the record address and the first store in StringAnimeSet. Its loop notes are a haifa barrier, so the rematerialized li 1 issues after the addu instead of filling the mult stall, as in the original. The stores must stay outside the loop (inside it, update_equiv_regs no longer rematerializes the constants: 58)."
 }

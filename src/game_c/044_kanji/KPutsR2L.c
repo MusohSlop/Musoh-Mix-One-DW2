@@ -34,6 +34,11 @@ static __inline__ void StringAnimeSet(unsigned int id, int active, int mode, int
 {
     if (kc.entry[id].active) {
         SpAnim *p = &kc.str_anim[id];
+        /* FAKEMATCH: the original has a scheduling barrier (loop notes) between the
+           record address and the first store, so li 1 issues after the addu instead
+           of filling the mult stall; an empty loop (e.g. a no-op debug macro) gives it. */
+        do {
+        } while (0);
         p->active = active;
         p->mode = mode;
         p->time = time;

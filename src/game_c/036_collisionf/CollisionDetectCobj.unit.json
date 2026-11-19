@@ -1,22 +1,22 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-991111-01",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x24ef80"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 9,
-  "blocker": "maximum address still s2 at copy instead of local v0; returned pointer t0 feeds VU adds instead of s2",
-  "note": "wave5/g2b: EE_COPY16 macro, profile matrix: no gain | wave091/E: inline CopyVector returns destination; retain max for bounds and VU expansion, 14->9. Pointer-only copy/scope/EE_COPY16/FindBounds forms 14-27. Second pass: baseline9; CopyVector returning CVec4 pointer9; scoped return alias9; initialized/reassigned maximum pointer27. No source retained; original still wants local copy destination then saved returned pointer."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x24ef80"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "blocker": "maximum address still s2 at copy instead of local v0; returned pointer t0 feeds VU adds instead of s2",
+ "note": "wave5/g2b: EE_COPY16 macro, profile matrix: no gain | wave091/E: inline CopyVector returns destination; retain max for bounds and VU expansion, 14->9. Pointer-only copy/scope/EE_COPY16/FindBounds forms 14-27. Second pass: baseline9; CopyVector returning CVec4 pointer9; scoped return alias9; initialized/reassigned maximum pointer27. No source retained; original still wants local copy destination then saved returned pointer.",
+ "s2_r5_match": "s2 r5 MATCH (tie-break subagent): reassigning the copy-destination pointer p right after 'max = p' stops gcse's global copy propagation from replacing max with the destination pseudo, so the destination stays a short-lived temp (v0) and max keeps s2 as in the original."
 }

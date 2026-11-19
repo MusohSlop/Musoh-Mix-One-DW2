@@ -3,14 +3,12 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-991111-01",
+    "2.9-ee-990721",
     "--assembler-version",
     "2.9-ee-991111a",
     "--language",
     "c++",
-    "--flag=-fno-exceptions",
-    "--flag=-fno-rerun-cse-after-loop",
-    "--flag=-fno-expensive-optimizations"
+    "--flag=-fno-exceptions"
   ],
   "check": [
     "--relocate"
@@ -20,12 +18,12 @@
     "0x2f4b80"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 40,
+  "state": "exact",
   "scheduling_pass": "Disable expensive optimization for this unit. The original packet loop register allocation is closer and the checker resolves five relocations in 648/648 bytes.",
   "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 64 to 60. The checker compared 648 candidate bytes against the 648-byte reference and resolved 5 relocations.",
   "blocker": "Pinned 991111-01 native array handling preserves the original 16-byte cookie. Remaining differences are in the array setup and primitive loop register and branch scheduling, UNPACK opcode setup, and the padding loop.",
   "note": "wave091 A: recovered native C++ class, array construction/destruction and inline envelope packet creation; 399 ->105,644/648bytes. Whole checker valid MISMATCH. Shared177 model/primitive layouts preserve offsets; sole exact dependent SetBaseFrame remains whole MATCH. No cookie emulation or padding.",
   "continue_e_phase": "3 checks including baseline. Source-local native envelope allocation helper keeps guarded countdown padding and next-buffer iterator before packet fill; 105->79,632/648 bytes. Countdown while alone115 rejected. Native991111-01 array allocation/deletion retains16-byte cookie; frozen shared header unchanged. Remaining array reload/control flow, qwc/bit association and short-loop schedule. Whole checker MISMATCH; no owned data.",
-  "stage149": "Eight pinned builds. The 24-byte source packet header uses a 32-bit tag load and 15-bit count mask at +0x120/+0x130; CModelData::InitEnvelope establishes the packet layout and trailing vertex references. The original advances to those references by source qwc * 16 at +0x168..0x174. Signed payload/overhead addition followed by a logical qwc shift matches +0x138..0x164; two V3-32 vectors per vertex, the destination, vector count and TOPS flag match +0x1b4..0x1cc. 79 -> 64, 640/648 bytes. Direct relocated checker MISMATCH, five resolved relocations and no owned data."
+  "stage149": "Eight pinned builds. The 24-byte source packet header uses a 32-bit tag load and 15-bit count mask at +0x120/+0x130; CModelData::InitEnvelope establishes the packet layout and trailing vertex references. The original advances to those references by source qwc * 16 at +0x168..0x174. Signed payload/overhead addition followed by a logical qwc shift matches +0x138..0x164; two V3-32 vectors per vertex, the destination, vector count and TOPS flag match +0x1b4..0x1cc. 79 -> 64, 640/648 bytes. Direct relocated checker MISMATCH, five resolved relocations and no owned data.",
+  "r5_s5_cookie": "s5: under the TU's 990721/991111a profile (as exact CBaseModelObj::AddChunk) the only gap was the 16-byte new[] cookie: written out (FAKEMATCH) with the destructor called through its mangled name with __in_chrg 0, and the V3-32 unpack constant declared inside the buffer loop. MATCH."
 }

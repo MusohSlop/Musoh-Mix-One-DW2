@@ -3,9 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721-divnop",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "r5_s5_reprofile": "s5 (main's 11-19 re-profile sweep): TU 010_motion moved to 990721-shortloop / 991111-01-swap so set_interpolate_motion can use it; this unit stays MATCH."
 }

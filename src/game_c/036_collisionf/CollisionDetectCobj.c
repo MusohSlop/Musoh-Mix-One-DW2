@@ -1,21 +1,21 @@
 #include "ee_macros.h"
 #include "036_collisionf.h"
 
-static __inline__ float *CopyVector(float *destination, const float *source)
-{ ee_copy16(destination, source); return destination; }
-
 int CollisionDetectCobj(float *position, float *normal, const float *from, const float *to,
                         CollisionNode *list, int mode)
 {
     CVec4 minimum, maximum;
     int found = 0, i;
-    float *max;
+    float *max, *p;
 
     ee_copy16(minimum, from);
-    max = CopyVector(maximum, to);
+    p = maximum;
+    ee_copy16(p, to);
+    max = p;
+    p = minimum;
     for (i = 0; i < 3; i++) {
-        if (minimum[i] > to[i])
-            minimum[i] = to[i];
+        if (p[i] > to[i])
+            p[i] = to[i];
         if (max[i] < from[i])
             max[i] = from[i];
     }
