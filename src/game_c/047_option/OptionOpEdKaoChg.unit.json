@@ -16,12 +16,13 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 35,
+ "score": 13,
  "note": "Scoped duplicate-swap context and selection helper recover conditional address and character lifetimes; code remains nonmatching. Opening group and cursor fields follow exact portrait peers. The edit roster extent is 24 words in the original 0x1fa0-byte gstatus record. Native layout preserves score 36. Alternate duplicate-slot pointers and group-boundary scans raised the score. The original scene bounds place the three-entry restricted cast at roster slots 18 through 20. The fixed loads at 0x2810bc, 0x281144, and 0x281180 address its restricted slot and two other actors. Exact OptionOpEdKPuts establishes the editor mode, previous selection, and text handle fields. Direct MISMATCH 880/888 bytes, 25 relocations, no owned data, with all comparison rows unchanged.",
  "attempts_2026_11_17": [
   "typed restricted cast and editor state 36, identical function bytes",
   "shared first model lookup 275",
   "cast-local pointer 249, isolated cast helper 284"
  ],
- "r4_edit_base_local": "Read the swap source through an edit-array base local (original pos*4+base operand order): 36 to 35. Not installed (device): wrapping the restricted-cast for loop in a single-pass do/while (permuter find) reproduces the original loop-entry copies, alignment NOP and loop registers, 13 with this change; left are ocp t5/const-1 t6 and the SwapDuplicate entry/scan pointer copy direction."
+ "r4_edit_base_local": "Read the swap source through an edit-array base local (original pos*4+base operand order): 36 to 35. Not installed (device): wrapping the restricted-cast for loop in a single-pass do/while (permuter find) reproduces the original loop-entry copies, alignment NOP and loop registers, 13 with this change; left are ocp t5/const-1 t6 and the SwapDuplicate entry/scan pointer copy direction.",
+ "r5_s5_dowhile": "s5: installed the r4 permuter find: the restricted-cast loop inside a single-pass do { } while (0) (FAKEMATCH, now an allowed device) 35->13. Left: ocp copy t5 vs hoisted constant 1 t6 swap (ocp local 24, == 1 spellings 13) and the SwapDuplicate entry/scan copy direction."
 }
