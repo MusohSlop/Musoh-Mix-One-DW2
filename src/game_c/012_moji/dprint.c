@@ -60,8 +60,8 @@ static __inline__ void write_buff_double(char *p, int length, int channel,
 void dprint(const char *format, ...)
 {
     char buffer[128];
-    int width = 0, precision = -1, flags = 0, channel = 2;
-    int state = 0, length = 0;
+    int width = 0, precision = -1, flags = 0, state = 0, channel = 2;
+    int length = 0;
     signed char c;
     va_list args;
 
