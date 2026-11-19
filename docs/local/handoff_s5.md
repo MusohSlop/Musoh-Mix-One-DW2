@@ -33,5 +33,8 @@ donor: rows with 3+ exact siblings of the same name family in the TU (scenario_*
   get_shortest_root, OptionMainInput (global-alloc order), CalcPolyVert (FP tie), OCommandMsgSetPos, g_SetEventName/
   Super, KPutsR2L/ClearL2L, SetDispHorse. `do { } while (0)` around statements to reweight refs did not help
   (OptionMainInput, MusouMCard). blk.py sweeps of near and free mid rows: no gains.
-- Running: blk.py sweep over 73 free far/deep rows (guest sw_fd1/summary.txt, single stream, ~3 h).
+- Round 4: banked InitEnvelope__14CLightModelObj (648 B) under the allowed 990721/991111a profile with a
+  FAKEMATCH spelled-out 16-byte new[] cookie (main approved). Main's guest climber auto3 covers C rows <= 60;
+  my sweeps take rows > 60 and C++ rows only (guest sw_fd3/sw_fd4 summaries). try.py also takes PROFILE="..."
+  to probe a full profile.
 - Next: claim and install any sw_fd1 improvements; fresh rewrites of small far rows from the listing.
