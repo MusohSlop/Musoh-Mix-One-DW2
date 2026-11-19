@@ -48,13 +48,14 @@ void load_stage_texture(int stage, u64 *tex)
     TexEntry *entry;
     int i, count, limit, tim2;
     u64 adr, result;
+    u64 t;
 
     limit = (stage == 6) ? 64 : 66;
     tim2 = 0;
     data = sec_read(files[stage].sector, files[stage].size);
     entry = data->entries;
-    result = gulTexData[31].adr;
-    adr = result;
+    t = gulTexData[31].adr;
+    adr = t;
     count = data->count;
     for (i = 0; i < count; i++, entry++) {
         void *tim = (char *)data + entry->offset;
@@ -73,6 +74,7 @@ void load_stage_texture(int stage, u64 *tex)
                 tex[entry->id] = result;
         }
     }
-    Stage_last_tex0add = adr;
+    t = adr;
+    Stage_last_tex0add = t;
     free(data);
 }
