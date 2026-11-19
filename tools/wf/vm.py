@@ -62,6 +62,8 @@ def setup(session):
 W={wt(session)}; R={GUEST_REPO}
 if [ ! -d "$W" ]; then mkdir -p /home/dw2/wt; git -C "$R" worktree add --detach "$W" {ANCHOR} >/dev/null; fi
 cd "$W"
+X="$(git rev-parse --git-common-dir)/info/exclude"; mkdir -p "$(dirname "$X")"; touch "$X"
+for p in {links} 'tools/ee-gcc-variants/ee-gcc*'; do grep -qxF "/$p" "$X" || echo "/$p" >> "$X"; done
 for p in {links}; do
   if [ ! -e "$p" ]; then mkdir -p "$(dirname "$p")"; ln -s "$R/$p" "$p"; fi
 done
