@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x256b18"
- ],
- "tier": "exact",
- "state": "exact",
- "note": "Use the native byte address of the leader slot and the separate signed side displacement in both passes. The selected result preserves the original eligible ordinal. All 424 original code bytes and all nine relocations verified."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x256b18"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "note": "Use the native byte address of the leader slot and the separate signed side displacement in both passes. The selected result preserves the original eligible ordinal. All 424 original code bytes and all nine relocations verified.",
+  "s3_r28_reprofile": "Re-profiled to 990721 + 991111-01-swap (stays MATCH; all 8 exact 042 units do) so get_can_use_demo's proven match under that assembler is sibling-legal."
 }
