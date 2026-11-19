@@ -18,8 +18,7 @@
     "0x2d37b0"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 13,
+  "state": "exact",
   "pot_positions": "Use the exact Scene02 placement loop with a separate record, position address and positive remaining count. The object matches 526 of 539 instructions at their original offsets and all its owned data.",
   "note": "wave6/big5: first draft from the 129_Scene10 Init helpers. | s3 r1: first Dual site (leader 4/20) gets its own Dual2 with bl=16,br=25 defaults and if(small)/if(!small) updates; original issues 16 before 25 only there, 17->13. Remaining: pot loop s0/s1 (pos vs &v). Writing v[3]=1 after v[2] fixes the regs but moves the v[3] store (14); goto loop, v-first decl, pointer forms neutral.",
   "rtl_phase_resume": {
@@ -33,5 +32,6 @@
     ],
     "rejected": "Guard pot-position initialization31 (extra guard); guarded do/while70; dual-bone declaration order43; native CMatrix member calls23 unchanged. Baseline retained.",
     "remaining": "Pot position address hoist keeps wrong s0/s1 allocation and two dual-bone constant definitions remain reversed; no unsupported scheduling fences."
-  }
+  },
+  "r5_s5_vec_pointer": "s5: the pot loop's vector declared once before the loop and passed through one float *pv = v to memset, sceVu0ApplyMatrix and SetIndelible: the &v pseudo now outranks the position cursor (s1/s0 as in the original). MATCH."
 }
