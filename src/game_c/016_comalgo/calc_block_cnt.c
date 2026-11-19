@@ -60,16 +60,41 @@ void calc_block_cnt(void)
                 int remaining;
                 for (remaining = BLOCKS_PER_CELL - 1; remaining >= 0; --remaining, ++block) {
                     int flags[2];
-                    count_available(block, special, flags, &count0, &count1);
+                    flags[0] = 0;
+                    flags[1] = 0;
+                    if (special) {
+                        unsigned int value = *block;
+                        if (!(value & SIDE_0_BLOCKED))
+                            goto available;
+                        if (!(value & SIDE_1_BLOCKED))
+                            goto available;
+                        if (value & BOTH_SIDES_BLOCKED)
+                            goto tested;
+                    available:
+                        ++count0;
+                        ++count1;
+                        flags[0] = 1;
+                        flags[1] = 1;
+                    } else {
+                        if (!(*block & (SIDE_0_BLOCKED | BOTH_SIDES_BLOCKED))) {
+                            flags[0] = 1;
+                            ++count0;
+                        }
+                        if (!(*block & (SIDE_1_BLOCKED | BOTH_SIDES_BLOCKED))) {
+                            flags[1] = 1;
+                            ++count1;
+                        }
+                    }
+                tested:
                     if (flags[0] || flags[1])
                         ++any;
                 }
             }
             {
                 struct MapCell *cell = &map_info[row * FIELD_CELLS + column];
-                cell->any_capacity = any;
                 cell->capacity[0] = count0;
                 cell->capacity[1] = count1;
+                cell->any_capacity = any;
             }
         }
     }
