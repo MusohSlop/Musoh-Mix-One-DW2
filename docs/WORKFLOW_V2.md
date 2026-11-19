@@ -163,6 +163,15 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   non-constant set, so `if (x != key) { key = x; n = 0; } else n++;` halves the counter's global-alloc priority
   against `n++; if (...) n = 0;` and moves it out of a callee-saved register (`CLightModelObj::AddChunk`).
 - decomp-permuter cannot parse C++ (`extern "C"`): C++ rows need hand work, blk.py or stm.py.
+- The last use of a value (REG_DEAD) sets sched1 order and local-alloc priority; separate statements also hide
+  pairs from reduce_expression_tree_depth (`ExecEvFireSmokeShipOne`).
+- Steer gcse by reading a field through `*(p = &f->x)`, directly, or via a cached local per test arm
+  (`set_motion_effect`).
+- An insn with no in-block dependencies fills the earliest sched2 ALU slot: give that slot to the statement the
+  original puts there by placing it at the head of the block (`SetULine`).
+- A function-level pointer still live after a loop makes cse2 build the loop bound from it (`draw_minimap`).
+- Global-alloc priority is floor_log2(refs)*refs/live: reading a value earlier lengthens its life and flips the
+  allocation order (`SetULine`, `check_near_group_detour`).
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
