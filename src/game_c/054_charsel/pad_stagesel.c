@@ -48,7 +48,8 @@ int pad_stagesel(void)
     if (pad_data & PAD_START) {
         if (SelectHeld()) {
             result = STAGE_SOFT_RESET;
-            goto clear_transition;
+            ssel_buff->transition_frames = 0;
+            goto done;
         }
     }
     if (ssel_buff->transition_frames > 0)
@@ -86,8 +87,8 @@ int pad_stagesel(void)
     } else if (pad_tr & PAD_STAGE_CONFIRM) {
         msSeOnMenu(7, 112);
         result = STAGE_CONFIRMED;
-clear_transition:
         ssel_buff->transition_frames = 0;
     }
+done:
     return result;
 }

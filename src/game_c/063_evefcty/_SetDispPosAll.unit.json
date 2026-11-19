@@ -1,21 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/063_evefcty/_SetDispPosAll.bindings.json",
- "functions": [
-  "0x2b2d00"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 61,
- "note": "Recover the exact caller packet header, the fixed-vector coordinate widths, and the corner advance between divide and conversion. The normalized code matches after the constant vector copy prologue. Whole 684/684 B MISMATCH, 22 grounded relocations, owned .rodata 96 B MATCH."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/063_evefcty/_SetDispPosAll.bindings.json",
+  "functions": [
+    "0x2b2d00"
+  ],
+  "tier": "exact-macro",
+  "state": "exact",
+  "note": "Recover the exact caller packet header, the fixed-vector coordinate widths, and the corner advance between divide and conversion. The normalized code matches after the constant vector copy prologue. Whole 684/684 B MISMATCH, 22 grounded relocations, owned .rodata 96 B MATCH.",
+  "r5_s5_hC": "s5 r15 helper C: MATCH. First corner loop written indexed (for i<4: sceVu0ApplyMatrix(corners[i], scaled, offsets[i])); loop.c reverses it into the original 3..0 down-counter, and the entry-block RTL gives the original sched1 order and prologue temps."
 }

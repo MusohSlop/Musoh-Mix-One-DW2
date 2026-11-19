@@ -35,11 +35,19 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
         {
             CVector color, normal, t0, t1;
             SNodeArraySet set;
+            SNodeArraySet *pset;
+            SNodeArraySet *pr;
+            int kn;
+            int k4;
 
-            for (k = i - 2; k <= i; k++) {
+            k = i - 2;
+            pset = &set;
+            pr = &set;
+            for (; k <= i; k = kn) {
                 int l, c;
                 float zero;
 
+                kn = k + 1;
                 if (nodeArray.nodes[k].done != 0)
                     continue;
                 nodeArray.nodes[k].v.st[0] = uv[k][0];
@@ -51,10 +59,12 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
                 color.y = 0.0f;
                 color.w = 0.0f;
                 CVector *pt = &t1;
+                CVector *pn = &normal;
                 normal.Set(normals[k][0], normals[k][1], normals[k][2], 0.0f);
+                k4 = k << 2;
                 zero = color.x;
                 for (l = 0; l < 3; l++) {
-                    float d = -sceVu0InnerProduct(&g_vecLightDir[l].x, &normal.x);
+                    float d = -sceVu0InnerProduct(&g_vecLightDir[l].x, &pn->x);
 
                     if (d < zero)
                         d = 0.0f;
@@ -65,7 +75,7 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
                 color += g_vecAmbient;
                 float *light = &color.x;
                 float *out = &pt->x;
-                u8 *input = colors[k];
+                u8 *input = (u8 *)(k4 + (int)colors);
                 for (c = 0; c < 4; c++) {
                     if (1.0f < *light)
                         *out = *input;
@@ -75,16 +85,17 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
                 }
                 sceVu0CopyVector(nodeArray.nodes[k].v.color, &t1.x);
             }
-            set.Reset();
+            pr->Reset();
+            SNodeArraySet *ps2 = &set;
             m = 0;
-            SNode *destination = set.arrays[0].nodes;
+            SNode *destination = ps2->arrays[0].nodes;
             do {
                 const int sourceIndex = i + m;
                 ++m;
                 destination->v = nodeArray.nodes[sourceIndex - 2].v;
                 ++destination;
             } while (m < 3);
-            p = ScissorTriangle(p, primReg, &set);
+            p = ScissorTriangle(p, primReg, pset);
         }
     }
     u32 size = prim->size;
