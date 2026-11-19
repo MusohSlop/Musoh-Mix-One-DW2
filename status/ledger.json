@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-19T21:34:28+00:00",
+ "generated_utc": "2026-11-19T23:26:15+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -106,9 +106,8 @@
    "size": 496,
    "tu": "002_main.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/002_main/StartOpening.c",
-   "score": 66
+   "state": "exact",
+   "unit": "main:src/game_c/002_main/StartOpening.c"
   },
   {
    "address": "0x2006a0",
@@ -507,7 +506,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/004_view/LevelContOfView.c",
-   "score": 29
+   "score": 21
   },
   {
    "address": "0x2035f8",
@@ -1182,7 +1181,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/005_texture/LoadTim2ImgToAdr.c",
-   "score": 16
+   "score": 7
   },
   {
    "address": "0x20c340",
@@ -1580,7 +1579,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/008_mdlview/set_effects.c",
-   "score": 11
+   "score": 1
   },
   {
    "address": "0x20fb88",
@@ -3440,9 +3439,8 @@
    "size": 220,
    "tu": "017_minimap.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/017_minimap/set_u_info.c",
-   "score": 33
+   "state": "exact-macro",
+   "unit": "main:src/game_c/017_minimap/set_u_info.c"
   },
   {
    "address": "0x2216d0",
@@ -3461,7 +3459,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/017_minimap/init_minimap.c",
-   "score": 905
+   "score": 848
   },
   {
    "address": "0x222760",
@@ -5091,9 +5089,8 @@
    "size": 1232,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/026_unitalgo/common_algo_battle1_unit.c",
-   "score": 39
+   "state": "exact-macro",
+   "unit": "main:src/game_c/026_unitalgo/common_algo_battle1_unit.c"
   },
   {
    "address": "0x238190",
@@ -5392,7 +5389,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/028_attack/chk_column_plane.c",
-   "score": 27
+   "score": 25
   },
   {
    "address": "0x23d390",
@@ -5519,7 +5516,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/029_effect/draw_sheet2D.c",
-   "score": 54
+   "score": 38
   },
   {
    "address": "0x2404f8",
@@ -6617,9 +6614,8 @@
    "size": 572,
    "tu": "032_fobcon.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/032_fobcon/SetLine.c",
-   "score": 46
+   "state": "exact-macro",
+   "unit": "main:src/game_c/032_fobcon/SetLine.c"
   },
   {
    "address": "0x2486a0",
@@ -8191,9 +8187,8 @@
    "size": 664,
    "tu": "042_maindata.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/042_maindata/get_can_use_demo.c",
-   "score": 29
+   "state": "exact",
+   "unit": "main:src/game_c/042_maindata/get_can_use_demo.c"
   },
   {
    "address": "0x257c08",
@@ -8699,7 +8694,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KMakeSp.c",
-   "score": 366
+   "score": 323
   },
   {
    "address": "0x25b790",
@@ -9514,7 +9509,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/045_msnd/msSePointEnv.c",
-   "score": 17
+   "score": 7
   },
   {
    "address": "0x261e58",
@@ -9531,9 +9526,8 @@
    "size": 1252,
    "tu": "045_msnd.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/045_msnd/msSeAreaEnv.c",
-   "score": 17
+   "state": "exact",
+   "unit": "main:src/game_c/045_msnd/msSeAreaEnv.c"
   },
   {
    "address": "0x262478",
@@ -11184,9 +11178,8 @@
    "size": 288,
    "tu": "048_event.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/048_event/set_motion_evrob_obj.c",
-   "score": 26
+   "state": "exact",
+   "unit": "main:src/game_c/048_event/set_motion_evrob_obj.c"
   },
   {
    "address": "0x285fb0",
@@ -12305,9 +12298,8 @@
    "size": 516,
    "tu": "053_ending.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/053_ending/still_anime.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_c/053_ending/still_anime.c"
   },
   {
    "address": "0x2908d0",
@@ -12351,9 +12343,8 @@
    "size": 364,
    "tu": "053_ending.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/053_ending/still_load.c",
-   "score": 16
+   "state": "exact",
+   "unit": "main:src/game_c/053_ending/still_load.c"
   },
   {
    "address": "0x291068",
@@ -12517,7 +12508,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/054_charsel/pad_stagesel.c",
-   "score": 44
+   "score": 43
   },
   {
    "address": "0x294d00",
@@ -13394,9 +13385,8 @@
    "size": 1196,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/_EventCatapultExec.c",
-   "score": 17
+   "state": "exact-macro",
+   "unit": "main:src/game_c/059_evefunc/_EventCatapultExec.c"
   },
   {
    "address": "0x29c8d0",
@@ -14051,7 +14041,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_init.c",
-   "score": 3308
+   "score": 3001
   },
   {
    "address": "0x2a32b0",
@@ -14406,7 +14396,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/g_SelLR_init.c",
-   "score": 23
+   "score": 21
   },
   {
    "address": "0x2aa618",
@@ -15251,9 +15241,8 @@
    "size": 684,
    "tu": "063_evefcty.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/063_evefcty/_SetDispPosAll.c",
-   "score": 61
+   "state": "exact-macro",
+   "unit": "main:src/game_c/063_evefcty/_SetDispPosAll.c"
   },
   {
    "address": "0x2b2fb0",
@@ -16270,9 +16259,8 @@
    "size": 1344,
    "tu": "071_gagedisp.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/071_gagedisp/GDISP_DrawPlayer.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_c/071_gagedisp/GDISP_DrawPlayer.c"
   },
   {
    "address": "0x2bfce8",
@@ -16463,9 +16451,8 @@
    "size": 384,
    "tu": "074_stopmess.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/074_stopmess/SMES_ActInMess.c",
-   "score": 43
+   "state": "exact",
+   "unit": "main:src/game_c/074_stopmess/SMES_ActInMess.c"
   },
   {
    "address": "0x2c2268",
@@ -16647,9 +16634,8 @@
    "size": 1616,
    "tu": "079_crystal.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c",
-   "score": 40
+   "state": "exact-macro",
+   "unit": "main:src/game_c/079_crystal/CRYSTAL_MakeCubePacket.c"
   },
   {
    "address": "0x2c5400",
@@ -21221,7 +21207,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/166_CoreShader/RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData.cpp",
-   "score": 56
+   "score": 36
   },
   {
    "address": "0x2f01c0",
@@ -21717,9 +21703,8 @@
    "size": 208,
    "tu": "177_ModelObj.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/177_ModelObj/SetUseFog__10CModelDatab.cpp",
-   "score": 12
+   "state": "exact",
+   "unit": "main:src/game_cpp/177_ModelObj/SetUseFog__10CModelDatab.cpp"
   },
   {
    "address": "0x2f3a18",
@@ -21890,9 +21875,8 @@
    "size": 884,
    "tu": "177_ModelObj.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/177_ModelObj/AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_cpp/177_ModelObj/AddChunk__9CModelObjPUiPQ210CModelData9SPrimDataiP15CTextureManager.cpp"
   },
   {
    "address": "0x2f57d0",
@@ -28452,9 +28436,8 @@
    "size": 716,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/291_mpc/_updateRefImage.c",
-   "score": 45
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_updateRefImage.c"
   },
   {
    "address": "0x314a00",
