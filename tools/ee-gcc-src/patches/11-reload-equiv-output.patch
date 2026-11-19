@@ -1,0 +1,48 @@
+--- a/gcc/reload1.c
++++ b/gcc/reload1.c
+@@ -5593,6 +5593,31 @@
+    For machines with register classes, we are responsible for
+    finding a reload reg in the proper class.  */
+ 
++/* DW2 reconstruction (11): nonzero if INSN's single_set destination, after
++   register renumbering, is or overlaps hard register REGNO.  */
++static int
++dw2_equiv_is_output (insn, regno)
++     rtx insn;
++     int regno;
++{
++  rtx set = single_set (insn);
++  rtx dest;
++  int r;
++
++  if (set == 0)
++    return 0;
++  dest = SET_DEST (set);
++  while (GET_CODE (dest) == SUBREG)
++    dest = SUBREG_REG (dest);
++  if (GET_CODE (dest) != REG)
++    return 0;
++  r = REGNO (dest);
++  if (r >= FIRST_PSEUDO_REGISTER)
++    r = reg_renumber[r];
++  return (r >= 0 && r <= regno
++	  && regno < r + HARD_REGNO_NREGS (r, GET_MODE (dest)));
++}
++
+ static void
+ choose_reload_regs (chain)
+      struct insn_chain *chain;
+@@ -6100,7 +6125,12 @@
+ 		  int nr = HARD_REGNO_NREGS (regno, reload_mode[r]);
+ 		  int k;
+ 		  reload_reg_rtx[r] = equiv;
+-		  reload_inherited[r] = 1;
++		  /* DW2 reconstruction (11): an equivalent register that this
++		     insn's own output also lands in is still used as the reload
++		     register, but the input reload is emitted rather than
++		     inherited (the original keeps mtc1 a0,$f0 before
++		     mul.s $f0,$f13,$f0 in __ieee754_powf).  */
++		  reload_inherited[r] = ! dw2_equiv_is_output (insn, regno);
+ 
+ 		  /* If reg_reloaded_valid is not set for this register,
+ 		     there might be a stale spill_reg_store lying around.

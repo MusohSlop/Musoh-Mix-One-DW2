@@ -295,3 +295,11 @@ Results:
 | `draw_sheet2D` | -divnop-olddor | 38 | 54 (it spills a constant the original rematerializes) |
 
 Disabling every deletion instead of applying 08 scores `RenderTriangleScissor` 189, so its other two deletions are real. The olddor profile now builds 07 and 08 (`build_variant.sh ... olddor`), and `-divnop-olddor` adds 02 (`... divs-olddor`). The vfprintf TU stays MATCH under the new olddor. This is a reconstruction from the original bytes, not a historical source. Daniel chose this option (thread, 11-19 16:50Z).
+
+## Equivalent-register input reload rule (11)
+
+`11-reload-equiv-output.patch` (applied after 07 and 08) changes the `find_equiv_reg` path of `choose_reload_regs`. In `__ieee754_powf`, `t1` lives in `a0` and has just been copied back there from `$f0` (`mfc1 a0,$f0`). The next use, `mul.s $f0,$f13,$f0` (insn 1403), needs `t1` in an FP register. The 990721 build finds `$f0` already holding it and marks the input reload inherited, with no load. That leaves the copy-back dead, so flow2 deletes it. The original emits the load from `a0`; the 991111-01 compiler's flow2 dump shows it as insn 1747. That keeps `a0` live and the `mfc1`.
+
+Patch 11 keeps the register choice but leaves the reload uninherited when the equivalent register is also the hard register the insn's own `single_set` destination lands in. `__ieee754_powf` (TU 272_ef_pow, one unit) then matches under `-divnop-olddor`.
+
+A trial cc1 that logs every place the rule fires compiled all 1,421 units on the 990721, -divnop, -olddor and -divnop-olddor profiles. It fires in 4: `_getAllRefs` (exact, identical output), `draw_sheet2D`, `OpenGobjectFile` and `__ieee754_powf`. All 51 units already on -olddor or -divnop-olddor (the vfprintf TU, 254_videodec and 029_effect) produce identical `.s` with and without 11. The olddor profile now builds 07, 08 and 11; -divnop-olddor adds 02. This is a reconstruction from the original bytes, not a historical source; main requested it as tool lane under Daniel's standing approval (decision 9).
