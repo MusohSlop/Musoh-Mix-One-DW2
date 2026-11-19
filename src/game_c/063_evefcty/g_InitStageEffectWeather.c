@@ -19,6 +19,7 @@ void g_InitStageEffectWeather(void){
  int i;
  Vector632 *pv;
  struct ThunderAD632 *ad;
+ u64 reg43;
  _psSheetObj=0;
  GetViewPos(&view);
  pv=&view;
@@ -37,6 +38,7 @@ void g_InitStageEffectWeather(void){
  }
  common:
  for(i=63;i>=0;i--)_unDispFlag[i]=0;
+ reg43=0x43;
  _sThunderAlpha.ad[0].data=0x8000000026ULL;
  _byStgEfctSEID=255;
  _sThunderAlpha.tag[0]=aREGSET_TAG[0];
@@ -47,10 +49,10 @@ void g_InitStageEffectWeather(void){
  _sThunderInfo.active=0;
  _sThunderInfo.timer=0;
  ad[1].data=0;
+ ad[0].reg=reg43;
  ad[1].reg=0x49;
  ad[2].reg=0x3b;
  ad[2].data=0x8000008080ULL;
  ad[3].reg=0x4b;
- ad[0].reg=0x43;
  ad[3].data=0;
 }

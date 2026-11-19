@@ -97,8 +97,8 @@ void init_charsel(void)
         p = pk + 0x6c0;
         init_gour((u64 *)p, 1);
         csel_buff->vec[0] = 0x82;
-        csel_buff->vec[2] = 0x1fe;
         csel_buff->vec[1] = 0x148 / gResV_div;
+        csel_buff->vec[2] = 0x1fe;
         csel_buff->vec[3] = 0x188 / gResV_div;
         g_ivector_ADD_gScreen(csel_buff->vec);
         g_ivector_SLL_4(csel_buff->vec);
@@ -121,8 +121,8 @@ void init_charsel(void)
         }
         U64(pk, 0x4e0) = GT_TAG[0] + 4;
         U64(pk, 0x4e8) = (GT_TAG[1] & ~0xfULL) | 7;
-        p = pk + 0x4f0;
         d = cs_init_data + j * 9;
+        p = pk + 0x4f0;
         for (k = 0; k < 4; k++, p += 0x70, d += 9) {
             g_init_GourTex(p, d[8] + 0x50);
             g_ivector_SetInitData(csel_buff->vec, d, gResV_div);

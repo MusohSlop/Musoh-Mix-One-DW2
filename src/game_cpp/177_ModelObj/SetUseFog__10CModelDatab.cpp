@@ -15,16 +15,24 @@ void CModelData::SetUseFog(bool b)
 {
     useFog = b;
     if (b) {
-        SPrimData *prim = prims;
-        for (int i = 0; i < GetPrimCount(); i++, prim++) {
-            GifTag *tag = (GifTag *)(prim->packet + 1);
-            tag->prim |= 0x20;
+        int i = 0;
+        if (i < GetPrimCount()) {
+            SPrimData *prim = prims;
+            do {
+                GifTag *tag = (GifTag *)(prim->packet + 1);
+                tag->prim |= 0x20;
+                prim++;
+            } while (++i < GetPrimCount());
         }
     } else {
-        SPrimData *prim = prims;
-        for (int i = 0; i < GetPrimCount(); i++, prim++) {
-            GifTag *tag = (GifTag *)(prim->packet + 1);
-            tag->prim &= ~0x20;
+        int i = 0;
+        if (i < GetPrimCount()) {
+            SPrimData *prim = prims;
+            do {
+                GifTag *tag = (GifTag *)(prim->packet + 1);
+                tag->prim &= ~0x20;
+                prim++;
+            } while (++i < GetPrimCount());
         }
     }
 }
