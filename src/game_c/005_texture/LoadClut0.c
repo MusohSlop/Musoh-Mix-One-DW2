@@ -75,22 +75,23 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
     case 1: tiles_per_palette = 16; break;
     }
     payload_size -= 12;
-    palette_index_field = (u64)(s64)palette_index << 48;
     first_bank_offset = bank_index << 5;
     palette_data = pMalloc(payload_size);
     memcpy(palette_data, clut + 1, payload_size);
+    palette_index_field = (u64)(s64)palette_index << 48;
     tile_buffer = pMalloc(sizeof(*tile_buffer));
     row = 0;
     if (palette_count > 0) {
         do {
-            s32 next_row = row + 1;
+            s32 next_row;
             tile = 0;
-            bank_width = ((Palette *)(((bank_index + row) << 5) + (u8 *)gulClutData.data))->width;
+            next_row = row + 1;
+            bank_width = ((Palette *)(((bank_index + row) << 5) + (u32)gulClutData.data))->width;
             rounded_width_blocks = (s64)((bank_width + 63) / 64);
             if (tiles_per_palette != 0) {
                 transfer_blocks = rounded_width_blocks;
                 bank_offset = (bank_index + row) << 5;
-                source_tile = (const ClutTile *)((const qword *)palette_data + row * (tiles_per_palette * 2));
+                source_tile = (const ClutTile *)((const qword *)palette_data + row * (tiles_per_palette << 1));
                 do {
                     u16 address_blocks;
                     tile_buffer->words[0] = source_tile->words[0];
@@ -103,7 +104,7 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
                     last_word = source_tile->words[3];
                     source_tile++;
                     tile_buffer->words[3] = last_word;
-                    bank = (Palette *)(bank_offset + (u8 *)gulClutData.data);
+                    bank = (Palette *)(bank_offset + (u32)gulClutData.data);
                     address_blocks = bank->address >> 6;
                     sceGsSetDefLoadImage(env, (s16)address_blocks,
                                          (s16)transfer_blocks, (s16)bank->psm,
@@ -120,7 +121,7 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
     }
     free(tile_buffer);
     free(palette_data);
-    first_bank = (Palette *)(first_bank_offset + (u8 *)gulClutData.data);
+    first_bank = (Palette *)(first_bank_offset + (u32)gulClutData.data);
     {
         u64 base_blocks = first_bank->address >> 6;
         u64 format = (u64)(s64)first_bank->psm << 51;
