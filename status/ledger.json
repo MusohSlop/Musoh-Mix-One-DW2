@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-19T15:22:41+00:00",
+ "generated_utc": "2026-11-19T16:19:50+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -10330,7 +10330,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OBackMake.c",
-   "score": 1109
+   "score": 877
   },
   {
    "address": "0x277808",
@@ -12288,7 +12288,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/052_farscene/init_farscene.c",
-   "score": 444
+   "score": 382
   },
   {
    "address": "0x28f9a8",
@@ -16004,9 +16004,8 @@
    "size": 920,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/068_stgclear/set_complement_pos.c",
-   "score": 17
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/set_complement_pos.c"
   },
   {
    "address": "0x2b9ab0",
@@ -21281,7 +21280,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/166_CoreShader/RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData.cpp",
-   "score": 221
+   "score": 190
   },
   {
    "address": "0x2f01c0",
