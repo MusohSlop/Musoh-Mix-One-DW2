@@ -16,10 +16,11 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 293,
+  "score": 290,
   "note": "Recover four heading rectangles and two 24-byte ranked-display rectangle pairs. Use the shared pair base at cl3_mj_xy+0x30 and the original aligned eight-byte heads of the first rectangle in each pair. Whole 1884/1916 B MISMATCH, 62 grounded code relocations, no owned data.",
   "blocker": "Remaining saved-register assignments, rank and tie-scan loops, and rectangle-copy scheduling.",
   "s3_note": "s3 deep: the original keeps the group-side counter i (a3) apart from m = i + 1 (s2) with an explicit copy back at the latch (same shape in the bubble-sort outer loop, plus a t7 copy of m for the inner bound). for (i = 0; i < 2; i = m) { m = i + 1; ... } and the do/while equivalent coalesce i into m's s2 (351 vs 294).",
   "s3_profile": "s3 r17: moved to 990721-divnop with the TU (the six exact 068 units use it since tip b65b5195); same score under both compilers.",
-  "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 293."
+  "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 293.",
+  "s3_r27_helperL": "293->290: bubble-sort outer loop for (i = 0; i < count - 1; i = n) { int m2 = i + 1; n = m2; for (j = 0; j < count - m2; j++) ...}. Original: v1=i+1, s2=v1, latch i=s2, t7=s2 for the inner bound (a GCSE PRE reaching register, likely one pseudo shared with loop 1's s2=i+1). Our -dG PRE never treats the outer i++ as redundant (it does for inner j=k); plain i++ variants 307-388."
 }

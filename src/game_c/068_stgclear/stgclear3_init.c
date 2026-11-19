@@ -88,9 +88,10 @@ void stgclear3_init(void)
         }
     } while (m < 2);
     cl3buf->shown = cl3buf->count > 10 ? 10 : cl3buf->count;
-    for (i = 0; i < cl3buf->count - 1; i = m) {
-        m = i + 1;
-        for (j = 0; j < cl3buf->count - m; j++) {
+    for (i = 0; i < cl3buf->count - 1; i = n) {
+        int m2 = i + 1;
+        n = m2;
+        for (j = 0; j < cl3buf->count - m2; j++) {
             tmp = cl3buf->rank[j * 3 + 1];
             k = j + 1;
             if (tmp < cl3buf->rank[k * 3 + 1]) {
