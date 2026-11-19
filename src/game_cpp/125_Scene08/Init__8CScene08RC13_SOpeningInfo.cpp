@@ -116,11 +116,15 @@ void CScene08::Init(const _SOpeningInfo &opening)
     }
     SetMotion__13CBaseModelObjP11CMotionData(s->actors[2], _13CSceneManager$m_motionArray[208]);
     AttachPair08(s->actors[2], _13CSceneManager$m_modelArray[weapon[2]], _13CSceneManager$m_motionArray[181], _13CSceneManager$m_motionArray[180]);
-    for (i = 0; i < 3; i++) {
-        Actor251 *w0 = &s->actors[i]->weapon[0];
-        CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2, weapon[i], w0->visible ? w0 : 0, 0, 1);
-        Actor251 *w1 = &s->actors[i]->weapon[1];
-        CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2 + 1, weapon[i], w1->visible ? w1 : 0, 0, 1);
+    {
+        Human251 **slot = s->actors;
+        const int *weaponId = weapon;
+        for (i = 0; i < 3; ++i, ++slot, ++weaponId) {
+            Actor251 *w0 = &(*slot)->weapon[0];
+            CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2, *weaponId, w0->visible ? w0 : 0, 0, 1);
+            Actor251 *w1 = &(*slot)->weapon[1];
+            CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2 + 1, *weaponId, w1->visible ? w1 : 0, 0, 1);
+        }
     }
     MotionData251 **motion_table = _13CSceneManager$m_motionArray;
     for (i = 0; i < 12; i++) {
