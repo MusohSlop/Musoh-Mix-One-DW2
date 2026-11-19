@@ -16,8 +16,9 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 31,
+  "score": 23,
   "minimum_comparison": "Read the minimum component before the candidate vertex component. The ordered comparison is equivalent and the pinned build restores the original load order, comparing 984 bytes with three resolved relocations.",
   "note": "wave6/big2b: divnop profile with native / (was ee_div_s); wave6/big2c: shared zero local for the kind-5 bound tests, block-local vertex per branch 84->45; wave6/big2d: copies from polygon->vertex, vertex local after 45->35; wave6/big2e tried: vertex local loaded before both ee_copy16 (45: structure right, a-registers rotate), extra min pointer (38) | nov17/E (8 iterations): cached min/vertex copies, bounds array, scoped minimum, EE_COPY16 and assignment-expression pointer forms scored 38-99; baseline 35 retained. The original samples plane Z before accumulating bounds; explicit snapshot improves 35 to 33.",
-  "blocker": "sched/regalloc: original loads vertex once (v1) after &minimum; ours reloads after the asm copy"
+  "blocker": "sched/regalloc: original loads vertex once (v1) after &minimum; ours reloads after the asm copy",
+  "s3_r19": "31 to 23: ee_copy16 is now ee_copy16_nomem (main's 16:22Z note; Daniel's 16:11Z nomem macros). Swapping only the second copy already gives 23; all four are swapped for consistency."
 }

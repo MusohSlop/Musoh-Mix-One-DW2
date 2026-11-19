@@ -20,7 +20,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 688,
+ "score": 682,
  "clip_comparison": "Check the X component against W in operand order. This restores both original loads without changing unordered comparison behavior. All 58 relocations resolve and all 12 owned bytes match.",
  "blocker": "The spherical normal uses the original sp+32 object and sp+368 pointer spill. Remaining prologue frame, register allocation, clipping and packet scheduling differ (2132/2120 bytes, 656/640-byte frames).",
  "wave091": "Eight bounded builds: native984; captured zero and specular cursors956; basis row cursor/packet cursor/clip zmask931; old991111-01 profile1226 rejected; shared lighting counters907; scoped color counters/nextClip834; native basis row/column helpers773; targeted no-rerun-loop-opt769 retained. Original local vector/matrix offsets and 255.0f RGB initialization recovered; no static fake stack, placeholder intrinsics, raw mangled calls or invented padding remain.",
@@ -35,5 +35,6 @@
  },
  "wave116": "Typed reference for the transformed normal matches its address materialization and reuse across the transform and acosf. Verified owned 12-byte specular initializer. Separate diffuse counter/cursor forms and earlier normal pointer declaration were worse.",
  "native_primitive_stream": "Recover the two-float texture and four-byte color rows separated by VIF words, and express the GIF PRE, PRIM and NREG fields independently. Code and 12-byte owned initializer are byte-neutral at score 751. Separate color/XYZ output lifetimes and diffuse/specular loops remain pending.",
- "r4_H3_clip_or_order": "Round 4 H3: far-plane arm builds nextClip = clip | 32 and then ORs zmask in a separate statement, so fold keeps the original (clip|32)|zmask order and zmask in its own register. 749 -> 688; tried: private light-loop counters 852/847, if/else color clamp 696, both 863."
+ "r4_H3_clip_or_order": "Round 4 H3: far-plane arm builds nextClip = clip | 32 and then ORs zmask in a separate statement, so fold keeps the original (clip|32)|zmask order and zmask in its own register. 749 -> 688; tried: private light-loop counters 852/847, if/else color clamp 696, both 863.",
+ "s3_r19": "688 to 682 (one 560 s blk.py climb, seed 141)."
 }
