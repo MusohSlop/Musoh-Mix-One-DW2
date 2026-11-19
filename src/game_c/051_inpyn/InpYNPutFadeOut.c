@@ -27,9 +27,9 @@ void InpYNPutFadeOut(int frame)
     int *vis;
     Animation *an0;
     if (iyncp->time==16) {
-        vis=iyncp->visible;
         an0=iyncp->animation[0];
         i=0;
+        vis=iyncp->visible;
         clear_all:
         vis[i]=0;
         for (j=0;j<2;j++) an0[i*2+j].enabled=0;
@@ -38,9 +38,9 @@ void InpYNPutFadeOut(int frame)
         iyncp->active=iyncp->wait?4:0;
     } else {
         if (!iyncp->time) {
+            i=9;
             vis=iyncp->visible;
             an0=iyncp->animation[0];
-            i=9;
             clear_some:
             vis[i]=0;
             for (j=0;j<2;j++) an0[i*2+j].enabled=0;

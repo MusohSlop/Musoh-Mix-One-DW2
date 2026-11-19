@@ -67,8 +67,8 @@ static __inline__ GourTex *GetSprite(Packet *p,int index)
 }
 void KCNT_DrawCombo(void)
 {
- Packet *packet = &KComPkt[*(int *)0x70003ffc];
  int timer = KComTimer, count, fade, power, digit, i, j, alpha;
+ Packet *packet = &KComPkt[*(int *)0x70003ffc];
  Coord a, b;
  int spread;
  GourTex *p;
@@ -78,8 +78,8 @@ void KCNT_DrawCombo(void)
  count = KComBackUp;
  if (count < COMBO_MINIMUM)
   return;
- fade = 0;
  power = 10;
+ fade = 0;
  if (timer > COMBO_SETTLED_TIMER)
   fade = timer - COMBO_SETTLED_TIMER;
  for(i=0;i<COMBO_DIGITS;i++,power/=10){
@@ -87,18 +87,28 @@ void KCNT_DrawCombo(void)
   spread=12;for(j=0;j<COMBO_TRAILS;j++,spread-=4){
    p=GetSprite(packet,i*COMBO_TRAILS+j);
    if(digit==BLANK_DIGIT||(timer<=COMBO_SETTLED_TIMER&&j!=COMBO_TRAILS-1)){
-    p->vertex[0].x=0;p->vertex[0].y=0;p->vertex[0].z=65535;
-    p->vertex[1].x=0;p->vertex[1].y=0;p->vertex[1].z=65535;
-    p->vertex[2].x=0;p->vertex[2].y=0;p->vertex[2].z=65535;
-    p->vertex[3].x=0;p->vertex[3].y=0;p->vertex[3].z=65535;
+    p->vertex[0].x=0;
+    p->vertex[0].y=0;
+    p->vertex[0].z=65535;
+    p->vertex[1].x=0;
+    p->vertex[1].y=0;
+    p->vertex[1].z=65535;
+    p->vertex[2].x=0;
+    p->vertex[2].y=0;
+    p->vertex[2].z=65535;
+    p->vertex[3].x=0;
+    p->vertex[3].y=0;
+    p->vertex[3].z=65535;
    }else{
     int offset=fade*spread;
     Position(p,0,(unsigned short)KComNumXYPos[i][0].x-offset*2,KComNumXYPos[i][0].y,65535);
     Position(p,1,(unsigned short)KComNumXYPos[i][1].x+offset,KComNumXYPos[i][1].y,65535);
     Position(p,2,(unsigned short)KComNumXYPos[i][2].x-offset*3,KComNumXYPos[i][2].y,65535);
     Position(p,3,(unsigned short)KComNumXYPos[i][3].x,KComNumXYPos[i][3].y,65535);
-    a.i[0]=KComTexInfoGtex.u+KComTexInfoGtex.w*digit;a.i[1]=KComTexInfoGtex.v;
-    b.i[0]=a.i[0]+KComTexInfoGtex.w;b.i[1]=a.i[1]+KComTexInfoGtex.h;
+    a.i[0]=KComTexInfoGtex.u+KComTexInfoGtex.w*digit;
+    a.i[1]=KComTexInfoGtex.v;
+    b.i[0]=a.i[0]+KComTexInfoGtex.w;
+    b.i[1]=a.i[1]+KComTexInfoGtex.h;
     TexCoords(p,&a,&b);
     if(j==COMBO_TRAILS-1){p->env.alpha.data=0x8000000044ULL;alpha=fade?0:128;}
     else{p->env.alpha.data=0x8000000048ULL;alpha=64-fade*8;}

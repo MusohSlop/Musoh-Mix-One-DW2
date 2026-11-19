@@ -19,9 +19,10 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 175,
+ "score": 105,
  "display_register_word": "Use unsigned words for the DISPLAY register view. The native register access restores the 876-byte extent and 16 instruction words at their original offsets, from 78 to 94 of 219 with no losses. All 61 relocations and 138 owned bytes check.",
  "framebuffer_view": "Use one GSDBuff base for draw0 and disp[1] and stage the signed height and unsigned framebuffer page. On the pinned profile 173 of 219 relocated words match at their original offsets, up from 94 (86 gained, seven lost), including all 73 in [0x1b4, 0x2d8). The extent remains 876 bytes with 61 resolved relocations and 138 exact owned bytes. Scheduled framebuffer operands increase the alignment score from 105 to 175.",
  "blocker": "The framebuffer branch still schedules bitfield masks, store operands and temporary addresses differently, and the display cursor uses a different register.",
- "wave091_d": "Five checks including baseline. SDK ResetGraph void/four-short and SetDefDBuff void/short-ztest signatures, SyncPath unsigned-short timeout and typed SetupDefaultDTHE pointer recover the pixel-format load register:94->92. Whole868/876B,61relocs; owned .lit4(12B) and .rodata(126B) MATCH. Existing ResetPath declaration retained: changing it to void worsens early temporary allocation to101. Distinct native FRAME/DISPFB fields and chained framebuffer-base assignment neutral101 on full-API candidate; discarded. No exact claim."
+ "wave091_d": "Five checks including baseline. SDK ResetGraph void/four-short and SetDefDBuff void/short-ztest signatures, SyncPath unsigned-short timeout and typed SetupDefaultDTHE pointer recover the pixel-format load register:94->92. Whole868/876B,61relocs; owned .lit4(12B) and .rodata(126B) MATCH. Existing ResetPath declaration retained: changing it to void worsens early temporary allocation to101. Distinct native FRAME/DISPFB fields and chained framebuffer-base assignment neutral101 on full-API candidate; discarded. No exact claim.",
+ "r5_s5_stm": "s5: statement-order climb of the framebuffer branch (stm.py, FlushCache kept as the only ordered call): buffer base before the flush, display before draw, page before height: 175->105."
 }
