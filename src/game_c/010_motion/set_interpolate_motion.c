@@ -61,6 +61,7 @@ void set_interpolate_motion(int *motion, InterpolateModel *model, int first, int
     int i, count;
     float *values;
     MotionBone *bone;
+    float t, value;
 
     i = first;
     bone = &model->bones[i];
@@ -77,7 +78,6 @@ void set_interpolate_motion(int *motion, InterpolateModel *model, int first, int
         curve.mode = (packed >> 16) & 3;
         curve.stride = (packed >> 13) & 7;
         if (id >= (unsigned int)first && id <= (unsigned int)last) {
-            float t, value;
             {
                 int index;
                 curve.key = values;
@@ -137,7 +137,8 @@ void set_interpolate_motion(int *motion, InterpolateModel *model, int first, int
             bone->trans[0] = fmodf(bone->trans[0], 6.2831855f);
             bone->trans[1] = fmodf(bone->trans[1], 6.2831855f);
             bone->trans[2] = fmodf(bone->trans[2], 6.2831855f);
-            choose_motion_base(motion_angle_distance(bone, bone->trans), bone, base);
+            value = motion_angle_distance(bone, bone->trans);
+            choose_motion_base(value, bone, base);
             q = base;
             p = bone->trans;
             r = bone->target_trans;
