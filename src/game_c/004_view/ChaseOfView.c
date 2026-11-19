@@ -236,14 +236,14 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
     }
     if (ee_vu0_dist2d(&view->pos, target) > far) {
         VuVector v;
-        float height = GameView.pos.v.y;
+        float height = view->pos.v.y;
 
-        ee_vsub_xyzw(v, &GameView.pos, target);
+        ee_vsub_xyzw(v, &view->pos, target);
         v[1] = 0.0f;
         sceVu0Normalize(v, v);
         sceVu0ScaleVector(v, v, far);
-        ee_vadd_xyzw(&GameView.pos, target, v);
-        GameView.pos.v.y = height;
+        ee_vadd_xyzw(&view->pos, target, v);
+        view->pos.v.y = height;
     } else if (ee_vu0_dist2d(&view->pos, target) < near) {
         clamp_view_range(view, target, near);
     }

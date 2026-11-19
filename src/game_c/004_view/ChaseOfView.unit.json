@@ -16,9 +16,9 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 275,
+ "score": 254,
  "native_range_and_target": "Use the typed target field after LevelContOfView and retain the direct original GameView.pos references in the far clamp. The original has two sceVu0ScaleVector sites at +0xcb4 and +0xd64, with the far clamp writing back to GameView.pos before the common continuation. Both call sites now compile separately. The selected candidate is 7968/7980 bytes, with 978/1995 original-offset words compared to 420 before (614 gained, 56 lost). After the clamp, coverage improves from 36 to 572 words. Score increases from 226 to 283. All 217 code relocations resolve, and the owned 180 .lit4 bytes and 32 .data bytes match.",
  "blocker": "Remaining address formation, FP register allocation and scheduling. The function comparison is nonmatching at 7968/7980 bytes, with the original 512-byte stack frame.",
  "note": "Wave091-D: prior stale static binding repair retained; all owned .lit4/.data MATCH. New clamp_view_range inline helper shares the original vector stack slot. Corrected both far/near displacements and near distance test to current view position, grounded in original loads. Inlined angle wrapping inside norm_angle avoids the extra nested helper copy. Trials: baseline527, clamp helper256, current-position correction243, height helper/local normalization248, shared world pointer625, local normalization246, single angle helper226, early matrix/basis aliases335. Retain v6 under unchanged divnop/swap profile. Authoritative MISMATCH7928/7980, first difference0x2c; no exact gain.",
- "s4_r9": "283->275: the i9c path passes a dv = view->v80.f pointer variable to both MOVE_REAR expansions (original keeps s5+128 in s0 before the speed test)."
+ "s4_r9": "283->254: dv = view->v80.f pointer variable in the i9c path (original keeps s5+128 in s0); far clamp reads and writes view->pos (s5-based) throughout. Left: frame-address pseudos (&d, &d_, MOVE_REAR v_) land one s-reg off (original d=s6, d_=s1, v_ rematerialized; ours d=s0, d_=s6, v_=s0); &view->v70 and GameView.v70 are CSE-merged into s0 in ours but kept apart in the original; an inline function for MOVE_REAR is far worse (1124)."
 }
