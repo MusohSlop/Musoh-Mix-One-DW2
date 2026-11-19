@@ -43,8 +43,7 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
                 p+=2;
                 *p++=0x60018111;
                 *p++=1;
-                const unsigned short *nodeField=&prim->state.fields.node;
-                unsigned short node=*nodeField;
+                unsigned short node=prim->state.fields.node;
                 unsigned int matrixOffset = node * sizeof(SMatrixSet);
                 const SMatrixSet *set = MatrixSetAtOffset(matrices[current], matrixOffset);
                 const CMatrix *local = &set->local;
@@ -71,8 +70,7 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
             continue;
         case 8:
             if (repeats<2) {
-                const unsigned short *nodeField=&prim->state.fields.node;
-                unsigned short node=*nodeField;
+                unsigned short node=prim->state.fields.node;
                 unsigned int matrixOffset = node * sizeof(SMatrixSet);
                 p[0]=0x10000000;p[1]=0;p+=2;
                 *p++=0x60018111;*p++=0;
@@ -94,8 +92,7 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
             continue;
         default:
             if (repeats<2) {
-                const unsigned short *nodeField=&prim->state.fields.node;
-                unsigned short node=*nodeField;
+                unsigned short node=prim->state.fields.node;
                 unsigned int matrixOffset = node * sizeof(SMatrixSet);
                 p[0]=0x10000000;p[1]=0;p+=2;
                 *p++=0x60018111;*p++=0;

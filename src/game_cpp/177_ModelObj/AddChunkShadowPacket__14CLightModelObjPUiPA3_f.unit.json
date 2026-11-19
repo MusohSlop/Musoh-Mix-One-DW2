@@ -8,7 +8,8 @@
     "2.9-ee-991111",
     "--language",
     "c++",
-    "--flag=-fno-exceptions"
+    "--flag=-fno-exceptions",
+    "--flag=-fno-gcse"
   ],
   "check": [
     "--relocate"
@@ -18,7 +19,8 @@
     "0x2f57d0"
   ],
   "tier": "exact",
-  "state": "exact",
+  "state": "nonmatching",
+  "score": 58,
   "sibling_compiler_profile": "Use the compiler and assembler profile from exact SetCurrentFrame. The 828-byte extent and both relocations still check. Seventeen instruction words return to their original offsets and ten move away, for 48 of 207 exact original-offset words.",
   "projected_world_bank": "Apply the indexed matrix-bank address from exact CBaseModelObj::AddChunk. The aligned comparison matches the two original address instructions. The checker verifies the 828-byte extent and both relocations.",
   "projected_matrix_cursor_check": "Pass the packet as a row pointer to the SDK matrix multiply and advance by one matrix afterward. Direct comparison covers the original 828-byte extent and both relocations.",
@@ -28,8 +30,5 @@
   "continue_e_phase": "Baseline-only190,816/828 bytes. Prior native DMA/matrix eight-check phase already covers remaining call-path merge/matrix address and repeat-counter spill. No new grounded cause; no redundant source probes.",
   "native_shadow_extents": "Derive the DMA qword and VIF unpack counts from the projected CMatrix payload and the two contiguous joint matrices. Start the joint REF at SMatrixSet::local and advance each projected output by one matrix. Original packet offsets and the exact cloth shadow setup establish the sizes. Fresh raw code and relocation-aware comparison are byte-neutral at score 190.",
   "r5_s5_dup_tail": "s5: write the joint case's primitive REF tail inside the case and continue (the default case keeps the shared tail). Loop motion now sees one more 0x40000000 load, combines the matching movables and hoists the constant into s7 as in the original, which also spills the projection pointer: 118->76. Left: packet write scheduling in the joint/world cases.",
-  "r5_s5_stm": "s5: statement-order climb on the joint case (new stm.py, chain-preserving): write the VIF count word before reading the node, form the output row pointer after the bank origin: 76->58.",
-  "score": 0,
-  "r5_s5_match": "s5 helper 3: read the node halfword through a const unsigned short pointer in all three cases. The direct union read has alias set 0, so it conflicts with the unsigned-int packet stores; the anti-dependences reorder sched1 and hoist the a1 = projection move early. With the typed load the move stays late, as in the original. MATCH.",
-  "r5_s5_profile": "s5: 991111/991111 without -fno-gcse also MATCHes; uses the profile of exact sibling AddChunk__13CBaseModelObj"
+  "r5_s5_stm": "s5: statement-order climb on the joint case (new stm.py, chain-preserving): write the VIF count word before reading the node, form the output row pointer after the bank origin: 76->58."
 }
