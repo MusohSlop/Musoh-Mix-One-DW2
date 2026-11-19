@@ -24,6 +24,14 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 ## State (update every round)
 
+- Round 9/10 (11-19 13:00Z-): subagents (Daniel's OK, thread 12:34Z) A = aeaed6657484dd594, B = a198a5442384de8de; resume them
+  with SendMessage. A now on set_draw_model + load_stage_texture (claims mine), B on msSePointEnv + ExecEvFireSmokeShipOne
+  (claims mine). Installed from B: LoadPixel 48, LoadClut0 31 (TU-005 allowed profiles: 990721+991111a with/without
+  -fno-gcse, 991111-01+991111a). Parked with notes: powf, _initRefImages, set_stagesel, load_tim_clut_to_adr,
+  load_start_player_data, SMES_ActOutMess, SetMotion, LoadTim2ImgToAdr, LoadPixelToAdr.
+- Guest scans: opscan.py (commutative operand swaps in nonmatching diffs), pscan.py CC1 STATE [CV] (score all units under an
+  alternative cc1), flsweep.sh, dort.sh/dort2.sh (delete_output_reload trace with bld/diag cc1).
+
 - Round 8 (11-19 12:20Z-13:00Z, merged by main): _vfprintf_r exact under the new opt-in profile 2.9-ee-990721-olddor (patch 07,
   tools/ee-gcc-src/patches/07-reload-olddor.patch; Daniel approved pinning in the thread 12:45Z). Binary installed in my
   guest checkout only; archive in handoff-147/downloads; main installs it elsewhere and lands the main-owned doc lines
