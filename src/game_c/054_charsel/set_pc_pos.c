@@ -86,18 +86,18 @@ void set_pc_pos(void)
  obj=csel_buff->chars;
  for(;i<28;i++,obj++){
   int w0,w1;
+  float t=(float)n*6.2831855f;
   CselPositionBuff *buffer=csel_buff;
   CselMotion *m=&obj->m;
   float r;
-  a=3.1415927f-((float)n*6.2831855f / (float)buffer->count);
+  a=3.1415927f-t/(float)buffer->count;
   ee_vu0_sincos(a,&s,&c);
   r=buffer->radius;
   m->angle=a;
   obj->b16=1;obj->b17=6;
   m->w54=0;m->x=r*s;m->z=r*c;m->one5c=1.0f;
   m->w40=0;m->w48=0;m->one4c=1.0f;
-  obj->b1c=0;obj->b28=0;obj->b27=0;
-  obj->chara=g_csel_char_table[i][0];
+  obj->b1c=0;obj->chara=g_csel_char_table[i][0];obj->b28=0;obj->b27=0;
   init_motion_table(m,0);
   set_motion(0.0f,obj->chara*3,m);
   GetOriginalWeaponID(obj->chara,&w0,&w1);
