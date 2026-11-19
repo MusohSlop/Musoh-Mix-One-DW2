@@ -131,10 +131,10 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         tex0 = &pkt->tex0;
         texa = &pkt->texa;
         clamp = &pkt->clamp;
-        bbox[3] = 0.0f;
-        test = &pkt->test;
         bbox[1] = 215.0f;
+        test = &pkt->test;
         bbox[2] = 0.0f;
+        bbox[3] = 0.0f;
         alpha = &pkt->alpha;
         for (v = 0; v < 4; v++) {
             sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[CrystalCubeFace[face][v]]);
@@ -175,8 +175,8 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         pkt->transfer_tag.registers = GifAd;
         bitblt->addr = 0x50;
         {
-            U64 origin = (U64)(ibox[0] - 1) | ((U64)(ibox[1] - 1) << 16);
-            pkt->transfer_position.data = origin | (origin << 32);
+            int y = ibox[1] - 1, x = ibox[0] - 1;
+            pkt->transfer_position.data = (U64)x | ((U64)y << 16) | ((U64)x << 32) | ((U64)y << 48);
         }
         trxpos->addr = 0x51;
         pkt->transfer_size.data = (U64)(ibox[2] - ibox[0] + 3) | ((U64)(ibox[3] - ibox[1] + 3) << 32);
