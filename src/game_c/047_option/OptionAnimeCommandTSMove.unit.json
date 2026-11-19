@@ -1,32 +1,32 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x278028"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 42,
-  "note": "Exact OCommandMsgSetAnime initializes modes 3 and 4 with reversed medium and large font endpoints. The original packet stores four named XYZ2 corners as 12.4 coordinates with depth 65535. Each path samples the signed vertical divisor twice, at 0x1a0 and 0x1bc while animating and 0x298 and 0x2b4 on completion. The pinned check reports MISMATCH, score 97, 820/820 bytes, 22 resolved relocations, and no owned data. Function bytes and all comparison rows equal the prior baseline.",
-  "blocker": "Both paths preserve the original vertex positions and depth. Allocation and store scheduling still differ around the two signed vertical divisions.",
-  "attempts_2026_11_17": [
-    "native GS vertex and movement fields 97, identical function bytes",
-    "paired glyph coordinates and grouped depth 97",
-    "scoped active height and clock 120",
-    "paired vertex rows 124, shared vertical span setter 123",
-    "named glyph corners and modes, unsigned fixed-point shifts, and separate signed divisor samples 97, identical function bytes",
-    "clock and right-first vertical stores 116, active clock before rows 132, right-first vertical stores alone 103"
-  ],
-  "r5_s5_block_moves": "s5: blk.py 400 s block-move climb 97->43.",
-  "s3_r27_helperS": "43->42: else-arm BOTTOM_LEFT.x / TOP_LEFT.x store lines swapped (block-move climb otherwise at a local optimum). Function-scope shift vars shared by both arms 43-165. Role table: arm 1 orig x<<4 a3, (x+w)<<4 a1, bottom<<4 v1, first gResV_div a2 (ours a2,v1,v0,a1); arm 2 orig a3,v1,a0 (ours a0,v1,v0)."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x278028"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "note": "Exact OCommandMsgSetAnime initializes modes 3 and 4 with reversed medium and large font endpoints. The original packet stores four named XYZ2 corners as 12.4 coordinates with depth 65535. Each path samples the signed vertical divisor twice, at 0x1a0 and 0x1bc while animating and 0x298 and 0x2b4 on completion. The pinned check reports MISMATCH, score 97, 820/820 bytes, 22 resolved relocations, and no owned data. Function bytes and all comparison rows equal the prior baseline.",
+ "blocker": "Both paths preserve the original vertex positions and depth. Allocation and store scheduling still differ around the two signed vertical divisions.",
+ "attempts_2026_11_17": [
+  "native GS vertex and movement fields 97, identical function bytes",
+  "paired glyph coordinates and grouped depth 97",
+  "scoped active height and clock 120",
+  "paired vertex rows 124, shared vertical span setter 123",
+  "named glyph corners and modes, unsigned fixed-point shifts, and separate signed divisor samples 97, identical function bytes",
+  "clock and right-first vertical stores 116, active clock before rows 132, right-first vertical stores alone 103"
+ ],
+ "r5_s5_block_moves": "s5: blk.py 400 s block-move climb 97->43.",
+ "s3_r27_helperS": "43->42: else-arm BOTTOM_LEFT.x / TOP_LEFT.x store lines swapped (block-move climb otherwise at a local optimum). Function-scope shift vars shared by both arms 43-165. Role table: arm 1 orig x<<4 a3, (x+w)<<4 a1, bottom<<4 v1, first gResV_div a2 (ours a2,v1,v0,a1); arm 2 orig a3,v1,a0 (ours a0,v1,v0).",
+ "s4_r24_match": "MATCH (found by an s3 helper, verified and installed by s4): bottom block-local in each arm; arm 1 stores all z, then all x, then all y, each TL/TR/BL/BR; arm 2 stores BR.z, BL.x, BR.x, then the height_divisor/bottom lines, then TL.x, TR.z, TL.z, TR.x, BL.z, then y TL/TR/BL/BR."
 }
