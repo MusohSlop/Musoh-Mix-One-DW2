@@ -10,7 +10,7 @@ typedef struct {
 
 typedef struct {
     unsigned int vif[4];
-    sceGifTag tag;
+    u64 tag[2]; /* u64, not sceGifTag (u_long): the VGT_TAG[1] load must stay below the tag[0] store */
     GlyphSprite sprite;
 } GlyphPacket;
 
@@ -46,9 +46,9 @@ void KMakeSp(unsigned int handle, int mode, int force)
     packet->vif[1] = 0;
     packet->vif[2] = 0;
     packet->vif[0] = 0x11000000;
-    packet->tag.tag[0] = VGT_TAG[0];
+    packet->tag[0] = VGT_TAG[0];
     packet->vif[3] = 0x50000008;
-    packet->tag.tag[1] = VGT_TAG[1];
+    packet->tag[1] = VGT_TAG[1];
     sprite = &packet->sprite;
 
     /* The atlas uses PSMT4 and a PSMCT16 palette. */
