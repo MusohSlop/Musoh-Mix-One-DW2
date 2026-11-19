@@ -35,8 +35,8 @@ void scenario_kanto_enemy(void)
             algo_buff.flag[5] = 1;
             situ_push_message(100, 0, 0, 0, 0);
             situ_push_message(102, 0, 0, 0, 0);
-            other = group - 1;
             leader = group + 1;
+            other = group - 1;
             for (i = 0; i < 255; i++, other++) {
                 if (leader->army == other->army)
                     other->data->hold = 0;

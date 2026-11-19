@@ -77,8 +77,8 @@ void set_minimap_unit_map(float *pos, float angle)
     float one;
     int i;
 
-    one = 1.0f;
     base = map_u_buff[MM_BUFFER];
+    one = 1.0f;
     ee_unit_matrix(&m);
     ee_vu0_rot_matrix_z(&m, &m, angle);
 
@@ -87,22 +87,22 @@ void set_minimap_unit_map(float *pos, float angle)
         float center_x = pos[0], center_y = pos[1], z;
         v[0].v[0] = center_x;
         v[0].v[1] = center_y;
-        v[0].v[2] = 0;
         v[0].v[3] = 1.0f;
+        v[0].v[2] = 0;
         z = v[0].v[2];
         ee_vu0_sincos(z, &s, &co);
         v[2].v[0] = center_x + s * mini_map_data[mm_data.size][0] * 0.5f * 0.9f;
-        v[2].v[1] = center_y + co * mini_map_data[mm_data.size][0] * 0.5f * 0.9f * 0.5f;
         v[2].v[2] = z;
         v[2].v[3] = 1.0f;
+        v[2].v[1] = center_y + co * mini_map_data[mm_data.size][0] * 0.5f * 0.9f * 0.5f;
     }
     q = (unsigned char *)((MiniMapFanPacket *)base)->fan;
     for (i = 0; i < 32; i++) {
         ee_copy16(&v[1], &v[2]);
         ee_vu0_sincos((i + 1) * 6.2831855f / 32.0f, &s, &co);
         v[2].v[2] = 0;
-        v[2].v[3] = 1.0f;
         v[2].v[0] = pos[0] + s * mini_map_data[mm_data.size][0] * 0.5f * 0.9f;
+        v[2].v[3] = 1.0f;
         v[2].v[1] = pos[1] + co * mini_map_data[mm_data.size][0] * 0.5f * 0.9f * 0.5f;
         MM_XYZ(0, &v[0])
         MM_XYZ(1, &v[1])
@@ -118,10 +118,10 @@ void set_minimap_unit_map(float *pos, float angle)
         v[0].v[3] = 1.0f;
         zero = v[0].v[0];
         ee_vu0_sincos(zero, &s, &co);
+        v[2].v[3] = 1.0f;
         v[2].v[0] = s * 10.0f * 0.9f;
         v[2].v[1] = -co * 10.0f * 0.9f;
         v[2].v[2] = zero;
-        v[2].v[3] = 1.0f;
     }
     q = (unsigned char *)((MiniMapFanPacket *)base)->fan;
     for (i = 0; i < 32; i++) {
@@ -129,8 +129,8 @@ void set_minimap_unit_map(float *pos, float angle)
         ee_vu0_sincos((i + 1) * 6.2831855f / 32.0f, &s, &co);
         v[2].v[2] = 0;
         v[2].v[3] = 1.0f;
-        v[2].v[0] = s * 10.0f * 0.9f;
         v[2].v[1] = -co * 10.0f * 0.9f;
+        v[2].v[0] = s * 10.0f * 0.9f;
         /* The first fan UV uses the unit position; later UVs use the 0x1a0 coordinates. */
         MM_UV(0, &v[0], world[0])
         MM_UV(1, &v[1], position[0])
@@ -148,14 +148,14 @@ void set_minimap_unit_map(float *pos, float angle)
     /* ring: quad strip between 0.9 and 1.0 of the radius */
     base4 = map_u_buff4[MM_BUFFER];
     ee_vu0_sincos(0.0f, &s, &co);
-    v[1].v[2] = 0.0f;
-    v[3].v[2] = 0.0f;
-    v[1].v[3] = 1.0f;
-    v[3].v[3] = 1.0f;
     v[1].v[0] = pos[0] + s * mini_map_data[mm_data.size][0] * 0.5f * 0.9f;
     v[1].v[1] = pos[1] + co * mini_map_data[mm_data.size][0] * 0.5f * 0.9f * 0.5f;
     v[3].v[0] = pos[0] + s * mini_map_data[mm_data.size][0] * 0.5f;
+    v[1].v[2] = 0.0f;
+    v[3].v[2] = 0.0f;
+    v[1].v[3] = 1.0f;
     v[3].v[1] = pos[1] + co * mini_map_data[mm_data.size][0] * 0.5f * 0.5f;
+    v[3].v[3] = 1.0f;
     q = (unsigned char *)((MiniMapStripPacket *)base4)->strip;
     for (i = 0; i < 32; i++) {
         ee_copy16(&v[0], &v[1]);
@@ -166,9 +166,9 @@ void set_minimap_unit_map(float *pos, float angle)
             v[1].v[2] = 0;
             v[1].v[3] = 1.0f;
             v[3].v[2] = 0;
-            v[3].v[3] = 1.0f;
             v[1].v[0] = pos[0] + s * radius * 0.5f * 0.9f;
             v[1].v[1] = pos[1] + co * radius * 0.5f * 0.9f * 0.5f;
+            v[3].v[3] = 1.0f;
             v[3].v[0] = pos[0] + s * radius * 0.5f;
             v[3].v[1] = pos[1] + co * radius * 0.5f * 0.5f;
         }
@@ -180,27 +180,27 @@ void set_minimap_unit_map(float *pos, float angle)
     }
 
     ee_vu0_sincos(0.0f, &s, &co);
-    v[1].v[0] = s * 10.0f * 0.9f;
     v[1].v[1] = -co * 10.0f * 0.9f;
-    v[3].v[0] = s * 10.0f;
-    v[3].v[1] = -co * 10.0f;
     v[1].v[2] = 0.0f;
-    v[3].v[2] = 0.0f;
+    q = (unsigned char *)((MiniMapStripPacket *)base4)->strip;
     v[1].v[3] = 1.0f;
     v[3].v[3] = 1.0f;
-    q = (unsigned char *)((MiniMapStripPacket *)base4)->strip;
+    v[1].v[0] = s * 10.0f * 0.9f;
+    v[3].v[0] = s * 10.0f;
+    v[3].v[1] = -co * 10.0f;
+    v[3].v[2] = 0.0f;
     for (i = 0; i < 32; i++) {
         ee_copy16(&v[0], &v[1]);
         ee_copy16(&v[2], &v[3]);
         ee_vu0_sincos((i + 1) * 6.2831855f / 32.0f, &s, &co);
         v[1].v[2] = 0;
-        v[1].v[3] = 1.0f;
         v[3].v[2] = 0;
         v[3].v[3] = 1.0f;
-        v[3].v[0] = s * 10.0f;
-        v[3].v[1] = -co * 10.0f;
-        v[1].v[0] = s * 10.0f * 0.9f;
         v[1].v[1] = -co * 10.0f * 0.9f;
+        v[3].v[1] = -co * 10.0f;
+        v[3].v[0] = s * 10.0f;
+        v[1].v[0] = s * 10.0f * 0.9f;
+        v[1].v[3] = 1.0f;
         MM_UV(0, &v[0], position[0])
         MM_UV(1, &v[1], position[0])
         MM_UV(2, &v[2], position[0])
