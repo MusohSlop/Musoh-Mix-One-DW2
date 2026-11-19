@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 97,
+ "score": 43,
  "note": "Exact OCommandMsgSetAnime initializes modes 3 and 4 with reversed medium and large font endpoints. The original packet stores four named XYZ2 corners as 12.4 coordinates with depth 65535. Each path samples the signed vertical divisor twice, at 0x1a0 and 0x1bc while animating and 0x298 and 0x2b4 on completion. The pinned check reports MISMATCH, score 97, 820/820 bytes, 22 resolved relocations, and no owned data. Function bytes and all comparison rows equal the prior baseline.",
  "blocker": "Both paths preserve the original vertex positions and depth. Allocation and store scheduling still differ around the two signed vertical divisions.",
  "attempts_2026_11_17": [
@@ -26,5 +26,6 @@
   "paired vertex rows 124, shared vertical span setter 123",
   "named glyph corners and modes, unsigned fixed-point shifts, and separate signed divisor samples 97, identical function bytes",
   "clock and right-first vertical stores 116, active clock before rows 132, right-first vertical stores alone 103"
- ]
+ ],
+ "r5_s5_block_moves": "s5: blk.py 400 s block-move climb 97->43."
 }

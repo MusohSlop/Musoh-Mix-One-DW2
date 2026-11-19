@@ -1,0 +1,15 @@
+--- a/gcc/reload1.c
++++ b/gcc/reload1.c
+@@ -7025,6 +7025,12 @@
+ 	  && reload_reg_rtx[j]
+ 	  && GET_CODE (reload_reg_rtx[j]) == REG
+ 	  && spill_reg_store[REGNO (reload_reg_rtx[j])] != 0
++	  /* DW2 reconstruction: in the build of the game's newlib (libc), an input
++	     reload that inherits a value only deletes the earlier output-reload
++	     store when its reload register is a spill register.  An inherited
++	     non-spill register (the hard register a pseudo was copied from) keeps
++	     the store, as in _vfprintf_r (realsz = size before the max).  */
++	  && spill_reg_order[REGNO (reload_reg_rtx[j])] >= 0
+ #if 0
+ 	  /* There doesn't seem to be any reason to restrict this to pseudos
+ 	     and doing so loses in the case where we are copying from a
