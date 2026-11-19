@@ -12,7 +12,9 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    longer frozen); matching sessions never edit `status/`.
 3. A new match may use only a compile profile (compiler, assembler, `-G`, language, `--flag`s) that an exact
    unit in the same TU already uses on main. No new `--flag=-fno-...`. Mixed TUs stay as they are and get
-   audited in the closing round. `gate.py` enforces it.
+   audited in the closing round. `gate.py` enforces it. Re-profiling an already exact unit is allowed
+   when it stays MATCH and that makes its TU uniform (Daniel, 11-19 10:46Z): land the sibling's
+   re-profile first (through the gate), then the new match uses that profile.
 4. The tool lane (s2) may build and pin a new opt-in patched cc1 (short-loop patch 06), regression-tested on
    every exact function in the affected TUs. No maspsx-style `.s` rewrite step for now.
 5. Separate sessions replace subagent lanes. Only s2 may use subagents: at most two, effort xhigh, for

@@ -15,7 +15,8 @@ Run it on a clean, committed HEAD. It compares HEAD with its merge base on `main
      line or in the comment block directly above that statement;
   5. newly exact functions that are not claimed by this session in the ledger, or already exact on main;
   6. a newly exact unit whose compile profile no exact sibling in the same TU uses on main
-     (decision 4, 11-19); --tool-lane lets the tool lane pin a new opt-in profile;
+     (decision 4, 11-19); --tool-lane lets the tool lane pin a new opt-in profile. An already exact
+     unit may be re-profiled when it stays MATCH and that makes its TU uniform (Daniel, 11-19);
   7. the VM proof (docs/local/local_verify.py against the proof base in the ledger dir) failing, any
      invalid or regressed function, or a newly claimed exact function that is not MATCH.
 
@@ -175,6 +176,12 @@ def main():
                 errors.append(f'{addr} ({p}): not claimed by {sess} in the ledger (claim.py take {addr})')
         prof = C.profile_of(j)
         sibs = tu_profiles.get(C.tu_of(p), set())
+        if old.get('state') in C.EXACT:
+            # Re-profiling an exact unit (Daniel, 11-19 10:46Z): allowed when it stays MATCH (the proof
+            # below checks) and it makes its TU uniform. Land the re-profile first; then a new match can
+            # use that profile as its sibling's.
+            notes.append(f'{p}: exact unit re-profiled to {prof[:2]}; the proof must keep it MATCH')
+            continue
         if sibs and prof not in sibs and not a.tool_lane:
             errors.append(f'{p}: profile {prof[:4]} {list(prof[4])} is used by no exact unit in {C.tu_of(p)} '
                           f'(decision 4: reuse a sibling profile)')
