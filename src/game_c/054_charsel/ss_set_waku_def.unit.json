@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "r5_s5_reprofile": "s5: re-profiled to 2.9-ee-990721-divnop (stays MATCH) so the TU is uniform for the set_pc_pos match"
 }
