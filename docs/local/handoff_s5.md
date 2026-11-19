@@ -15,6 +15,10 @@ donor: rows with 3+ exact siblings of the same name family in the TU (scenario_*
 
 ## State (update every round)
 
+- Round 13 (replacement session, 2026-11-19 22:40Z): banked CModelObj::AddChunk and GDISP_DrawPlayer with dead-store
+  devices for loop.c movable order and the pass-1/pass-2 hoist threshold (see round report). Claims in hand:
+  OptionSetAnimeCommandFade, DMES_InitFont (far, parked forms 88-168). Guest tools: dmp.sh (-da dumps), dif.sh (diffs).
+
 - Round: 3 done (2026-11-19, no new bank). Round 2: Banked so far: IMES_DrawInfo (1,816 B), ending_arg_init (584 B). Installed gains:
   scenario_sekiheki_go 72->35, set_minimap_unit_map 22->12, set_minimap_unit_unit 185->163, scenario_kanto_enemy
   94->92, GDISP_MoveEnemy 17->15.
