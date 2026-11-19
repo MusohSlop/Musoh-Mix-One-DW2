@@ -74,9 +74,17 @@ typedef struct EffectBone {
     unsigned char tail[8];
 } EffectBone;
 
-static __inline__ float *effect_bone_matrix(EffectBone *bones, int bone)
+static __inline__ float *effect_bone_matrix(EffectBone *bones, int bone, int size)
 {
-    return *(float **)((char *)bones + bone * sizeof(EffectBone) + 0x80 + *(int *)0x70003FFC * 4);
+    int t = bone * size;
+    t += (int)bones;
+    t += *(int *)0x70003FFC * 4;
+    return *(float **)(t + 0x80);
+}
+static __inline__ float *effect_bone_matrix2(EffectBone *bones, int bone, int size)
+{
+    char *b = (char *)bones + bone * size;
+    return *(float **)(b + *(int *)0x70003FFC * 4 + 0x80);
 }
 
 void set_effects(void) {
@@ -111,7 +119,9 @@ void set_effects(void) {
     s8 *var_a0;
     s8 *var_s1;
     s8 *mb;
+    s32 bone_size;
 
+    bone_size = sizeof(EffectBone);
     var_v1 = 0;
     var_s1 = gDData;
     do {
@@ -140,7 +150,7 @@ void set_effects(void) {
                             sp[1] = 0.0f;
                             sp[2] = 0.0f;
                             sp[3] = 1.0f;
-                            matrix = effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), var_v1_2);
+                            matrix = effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), var_v1_2, bone_size);
                             ee_vu0_apply_matrix(sp, matrix, sp);
                             action = frame->animation;
                             temp_s0 = (s8 *)(matrix + 12);
@@ -213,9 +223,8 @@ void set_effects(void) {
                         effect_rambu_color(&frame->pivot, rambu_model->effect_color);
                     }
                 } else if (frame->motion == 0x6C && !(rand() & 0xF)) {
-                    var_v1_2 = M2C_FIELD(var_s1, s32 *, 0x1264) ? M2C_FIELD(var_s1, s32 *, 0x1268) : M2C_FIELD(var_s1, s32 *, 0x2128);
                     {
-                        matrix = effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), var_v1_2);
+                        matrix = effect_bone_matrix2(M2C_FIELD(var_s1, EffectBone **, 0xC), M2C_FIELD(var_s1, s32 *, 0x1264) ? M2C_FIELD(var_s1, s32 *, 0x1268) : M2C_FIELD(var_s1, s32 *, 0x2128), bone_size);
                         sp[0] = 30.0f;
                         sp[1] = 0.0f;
                         sp[2] = 0.0f;
@@ -233,7 +242,7 @@ void set_effects(void) {
                         }
                     }
                 } else if (frame->motion == 0x33) {
-                    effect_piyo(effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), 11) + 12);
+                    effect_piyo(effect_bone_matrix(M2C_FIELD(var_s1, EffectBone **, 0xC), 11, sizeof(EffectBone)) + 12);
                 }
             }
             if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
