@@ -1,0 +1,136 @@
+# DW2 workflow v2 (2026-11-19)
+
+This is the working sheet for every DW2 session (main, s2-s5). It applies the HW:DE workflow v2 to the PS2
+target. Read this, `AGENTS.md` and your handoff note (`docs/local/handoff_<session>.md`) at the start of a
+session; open other docs or disassembly only for the function in hand. Where an older note disagrees, this
+page wins; `AGENTS.md` still holds the project's standing rules.
+
+## Decisions in force (Daniel, 2026-11-19)
+
+1. Setup round done; five sessions: main plus s2-s5.
+2. main refreshes `status/ledger.json` and `status/progress.json` after each full proof (the ledger is no
+   longer frozen); matching sessions never edit `status/`.
+3. A new match may use only a compile profile (compiler, assembler, `-G`, language, `--flag`s) that an exact
+   unit in the same TU already uses on main. No new `--flag=-fno-...`. Mixed TUs stay as they are and get
+   audited in the closing round. `gate.py` enforces it.
+4. The tool lane (s2) may build and pin a new opt-in patched cc1 (short-loop patch 06), regression-tested on
+   every exact function in the affected TUs. No maspsx-style `.s` rewrite step for now.
+5. Separate sessions replace subagent lanes. Only s2 may use subagents: at most two, effort xhigh, for
+   compiler-dump tie-break analysis.
+6. No ChatGPT/Codex slots.
+7. Unchanged from 11-18: any change that yields a whole-function byte MATCH is allowed (volatile, unused
+   locals, dead code, prototype or type changes in your unit) when tagged `FAKEMATCH:` with what the original
+   does. Inline asm, `.word`/byte emission, copied bytes and guessed bindings stay banned. Shared-header
+   changes go through main.
+8. Local commits only. Nothing is pushed. No Drive uploads.
+
+## Layout
+
+| Thing | Where |
+| --- | --- |
+| Root checkout (main session, branch `main`) | `F:\Claude Decomps\DW2\decomp` |
+| Session worktrees (branch `matching-sN`) | `F:\Claude Decomps\DW2\worktrees\sN` |
+| Shared ledger (claims, gates, tips, merges, scoreboard, proof base) | `decomp\.git\dw2-ledger\` |
+| Ranked queue | `census/queue_MMDD.tsv` (rebuilt by main with `tools/wf/queue.py`) |
+| Guest VM (12 vCPU, 16 GB) | `local-runtime\Start-Dw2BuildGuest.ps1`; SSH 127.0.0.1:22647 |
+| Guest proof checkout with runtime | `/home/dw2/dw2-cache/full158/checkout` (do not edit) |
+| Your guest checkout | `/home/dw2/wt/<session>` (`tools/wf/vm.py setup` / `sync`) |
+| Your guest scratch | `/home/dw2/dw2-cache/<session>/` |
+
+All `tools/wf/*.py` run with the Windows Python from your checkout: `python -B tools/wf/<tool>.py`.
+
+## The loop for a session
+
+1. **Get functions.** `python -B tools/wf/claim.py next --lane LANE --n 3` hands out the top free rows of your
+   lane and claims them in the same call. `--dry` only lists. `--parks` also lists parks idle for 2 hours or
+   more (read the note; take them with `claim.py take`). For one you picked yourself:
+   `claim.py take SYMBOL --note "..."`; it is refused while another session's claim is live.
+   `claim.py who SYMBOL` shows the owner. Claims go stale after 3 hours with no event: `claim.py renew`.
+2. **Read the sidecar history first.** Every `.unit.json` keeps the trial history. Do not repeat a recorded
+   hypothesis. Then compile trials in your guest scratch folder (pattern:
+   `local-runtime/lane-kanji-register-packet.py`; `tools/diff.py` scores, `tools/check.py --relocate` decides).
+3. **Caps.** Score 10 or less: 20 minutes. Score 11-50: 30 minutes. Larger: 45 minutes, unless the score is
+   still falling fast. When the cap runs out: write one short history key in the sidecar, install the source
+   only if the full object scores lower, then `claim.py park ADDR --note "what is left"` and move on. A
+   fresh far draft rewritten plainly from the listing often beats polishing an old one.
+4. **Three times makes a rule.** When a lever closes three functions, tell main in your round report (or
+   sooner): main turns it into a sweep script or climber transform over every remaining unit.
+5. **Install a MATCH.** Write the source and sidecar on Windows (`"state": "exact"`, drop `"score"`, keep the
+   right `"tier"`, add one short key naming the decisive change, tag any device `FAKEMATCH:`). Commit on your
+   branch. Then `python -B tools/wf/gate.py`. Only on `GATE OK` run `python -B tools/wf/gate.py --record`.
+   main merges recorded tips; never merge into main yourself.
+6. **Fresh starts.** Update `docs/local/handoff_<session>.md` (lane, claims in hand, what you tried, levers
+   that worked) every round and restart from it every round or two. The ledger carries the state.
+
+## What the gate checks
+
+`tools/wf/gate.py` proves the committed HEAD in your guest checkout with `docs/local/local_verify.py`
+against the proof base, and blocks on: uncommitted changes; matching sessions touching anything outside
+`src/`, `census/notes_*` and `docs/local/handoff_<session>.md`; added inline asm or byte emission; an added
+`volatile` without a `FAKEMATCH:` tag on its line or in the comment block directly above; a newly exact
+function you have not claimed or that main already has; a profile no exact same-TU unit uses; and any
+regression, invalid result or non-MATCH among the newly exact functions. A header change needs a full proof:
+the gate says so, and main runs it.
+
+## Lanes (queue of 11-19: 253 functions, 320,340 B)
+
+| Lane | Rows | Bytes | Who | What |
+| --- | ---: | ---: | --- | --- |
+| `tool` | 7 | 2,884 | s2 | short-loop patch 06 (`InitDispList`, `InitDispData`, `init_event_motion`, `InitSelectCharaModels`); tail-call condition probe (`kpmDispSetTags`, `kpmDispCreate`); `InitFaceAnim` NOP |
+| `near` | 48 | 32,676 | s2 after tool work, s5 later | score 10 or less; compiler-dump tie-breaks (`status/nearmiss_analysis.md`), climber, permuter |
+| `donor` | 43 | 68,668 | s5 | 3+ exact siblings of the same name family in the TU (`scenario_*`, `GDISP_*`, `OptionOp*` ...): copy the closest exact sibling, rewrite where the listings differ |
+| `mid` | 55 | 50,216 | s3 | score 11-50, fresh rows first |
+| `far` | 60 | 63,340 | s4 | score 51-200, most bytes per point first |
+| `deep` | 36 | 73,944 | s4 after far, s3 after mid | score over 200 |
+| `giant` | 4 | 28,612 | anyone | only when every lane runs under about 1 KB/h |
+
+A session under 2 KB/h for a full round moves to the best-yield lane on the scoreboard.
+
+## main's merge cycle (every 30-45 minutes)
+
+In the root checkout on `main`: `python -B tools/wf/merge_all.py`. It merges each session's newest recorded
+tip one at a time, re-proves main in `/home/dw2/wt/main`, rolls back any tip whose proof fails, and writes a
+scoreboard line (functions, bytes, % of 1,183,728, KB/h per session). After shared-header or tool changes,
+and at least once a day, main runs the full proof in the guest (`rebuild_sdk_assisted.py`, then
+`verify_all.py --status DIR`), copies the new `status/ledger.json` and `status/progress.json` in, commits
+them, records that commit with `merge_all.py --set-base COMMIT`, and rebuilds the queue.
+
+Every report carries the status line from `python -B tools/wf/status.py`, for example:
+`3,451/3,704 functions (93.2%) | 863,388/1,183,728 B (72.94%) | plain C 56.77% | 253 left`.
+
+## Levers that matched before (try these before inventing new ones)
+
+Round 4 (carry widely):
+- Declare a temporary once at function scope when the same calculation appears twice (4 of lane V1's 5).
+- Write the loop as a goto loop instead of while/for to change register priority (`sceSifExecRequest`).
+
+Rounds 1-3:
+- u8/char stores are alias set 0 and block later loads: put a field load before the next byte store. A read
+  through a union, char or bitfield pins stores after loads.
+- Reusing one function-scope variable across two arms makes it a global pseudo; an in-place `x |= y;`
+  removes a temporary that stole an argument register.
+- `T *p = &global;` at the top of a loop body changes loop.c hoisting; a typed struct-field view of a big
+  global keeps `%lo(sym)` in the base.
+- Down-counting loops written up-counting let loop reversal emit the original counter order.
+- Caller-side guard plus an inline setter taking the stored values as arguments sinks constant loads.
+- A repeated store of the same pointer keeps it alive; gcc deletes the duplicate store.
+- `ret = cond ? 1 : 0; ret = ret && a && f()` forms recover movn sequences.
+- Implicit `this` instead of a local copy; an enum type for a flag field (separate alias set).
+- Write a divide or constant at the call site, not inside an inline helper (integrate.c folds constants).
+- `nop; nop; div.s` can be native `/` under `2.9-ee-990721-divnop` when a same-TU exact unit uses it.
+- In sched1 the last statement of a store block issues first: put the field the original stores first last.
+- Spill-slot order follows gcse PRE hash-bucket order: change declaration order or reuse a sibling's body.
+- Advance a cursor in its own statement (`p += 4;`); `for (i = K; ...)` from a constant start recreates
+  `base + const` cursors.
+- Statement-order climber: `python3 /home/dw2/dw2-cache/shared/hc3.py UNIT "FUNC(" SECONDS SEED - TAG`
+  (cap 10 minutes, nice it); permuter: `tools/permute.sh` with `-j1`, 10 minutes. Read winners by eye.
+
+## Toolchain facts (from `status/shortloop_study.md`, `status/toolchain_b.md`)
+
+- R5900 short-loop erratum: loops of 6 or fewer instructions with one back branch get NOP padding.
+  The binary shows three toolchain signatures by TU: A (990721 cc1 + as991111a padding, reproducible),
+  B (cc1 pads before scheduling: `009 010 011 017 024 025 041 049 055 056`) and S (assembler branch swap:
+  `004 021 028 029 048 098`). `990721-shortloop`/`-recount` and `991111-01-swap` reconstruct B and S
+  partly.
+- Tail calls (`j callee` with the stack pop in the delay slot) are emitted by the 990721 profile: 53 exact
+  functions end that way. A function that should end in a tail call and does not has a source-shape cause.
