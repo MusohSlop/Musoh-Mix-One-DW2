@@ -49,6 +49,7 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     short psm;
     const unsigned char *cursor = (const unsigned char *)image;
     unsigned int size = image->size;
+    int off;
 
     format = type & 7;
     buffer_width = gulTexData[texture].width;
@@ -77,11 +78,11 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
 
     payload_size = size - sizeof(*image);
     /* Convert the slot index to its byte offset before the upload calls. */
-    texture *= sizeof(*gulTexData);
+    off = texture * sizeof(*gulTexData);
     pixels = pMalloc(payload_size);
     memcpy(pixels, cursor, payload_size);
     sceGsSetDefLoadImage(env,
-        ((const TexBuffData *)((const unsigned char *)gulTexData + texture))->address >> 6,
+        ((const TexBuffData *)((const unsigned char *)gulTexData + off))->address >> 6,
         (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
     FlushCache(0);
     SetDraw(0);
@@ -92,14 +93,17 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     {
         u64 psm_high = (u64)psm << 48;
         u64 block_field = blocks;
-        short tw = pixel_exponent(
-            ((const TexBuffData *)((const unsigned char *)gulTexData + texture))->width);
-        const unsigned char *texture_bank = (const unsigned char *)gulTexData;
-        short th = pixel_exponent(((const TexBuffData *)(texture_bank + texture))->height);
-        u64 address_and_color =
-            (((const TexBuffData *)(texture_bank + texture))->address >> 6) | (1ULL << 34);
-        u64 width_format = ((u64)tw << 26) | (psm_high >> 28);
-        u64 height_stride = (block_field << 14) | ((u64)th << 30);
+        int offset = off;
+        short tw, th;
+        const unsigned char *texture_bank;
+        u64 address_and_color, width_format, height_stride;
+        tw = pixel_exponent(((const TexBuffData *)((const unsigned char *)gulTexData + off))->width);
+        texture_bank = (const unsigned char *)gulTexData;
+        th = pixel_exponent(((const TexBuffData *)(texture_bank + offset))->height);
+        address_and_color =
+            (((const TexBuffData *)(texture_bank + offset))->address >> 6) | (1ULL << 34);
+        width_format = ((u64)tw << 26) | (psm_high >> 28);
+        height_stride = (block_field << 14) | ((u64)th << 30);
         return (address_and_color | width_format) | height_stride;
     }
 }
