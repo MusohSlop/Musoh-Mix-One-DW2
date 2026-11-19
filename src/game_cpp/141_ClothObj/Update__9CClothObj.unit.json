@@ -19,7 +19,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 199,
+ "score": 47,
  "blocker": "Remaining packet-loop iterator/index register allocation and loop-entry scheduling; compiled 3608 versus 3632 bytes. Scoped vertex counters plus a function-wide primitive iterator reduce 1147 to 199.",
  "attempts_2026_11_17": [
   "baseline 1147",
@@ -32,5 +32,6 @@
   "function-wide outer iterator with scoped inner counters 199 retained; eight-attempt cap"
  ],
  "rtl_phase_resume": "Four fresh checks: baseline199, shared function-wide packet index464 rejected, index initialized after buffer199, after buffer advance199. Global allocation narrowly ranks PRE next-iterator32refs/346life above first packet index6/26; both late index forms canonicalize to the same scheduled lifetime. All early simulation/vector code already matches; repeated packet iterator/index allocation and loop-entry scheduling remain. No source or header change retained; no extra/artificial uses.",
- "s4_loop_shapes": "No gain (199): local packet macros as while/do-while/++it for loops 199; goto loops 1941-2307 (lose loop notes); function-scope prim/tex/n/index/k in all 31 combinations 245-1000+."
+ "s4_loop_shapes": "No gain (199): local packet macros as while/do-while/++it for loops 199; goto loops 1941-2307 (lose loop notes); function-scope prim/tex/n/index/k in all 31 combinations 245-1000+.",
+ "s4_r21": "199->47 (s4 helper): two iterators instead of one function-wide it (one CClothPrim **it inside if (m_simulate) {, a second after that block's return, shared by the skinned and !m_frame regions), which fixes region 1's it=a3 and the next-iterator/index s7/s8 swap (51); a local FIXP macro in the .cpp writing p = (SPacketVertex *)prim->buf[prim->index]; p = (SPacketVertex *)((unsigned int *)p + 1); so the buf load and p share s3 (47). Left (-24 B): at the three later m_prim2 loop entries the original copies before storing m_begin (daddu v0/a0,a1; sw v0,16388(a1)), with .p2align nops following; one ldl/ldr temp a0/a1 vs a1/a2. Likely cse2 picks it over the PRE'd this+16500 pseudo."
 }
