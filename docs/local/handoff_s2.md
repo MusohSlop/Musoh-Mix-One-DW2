@@ -26,8 +26,14 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 - Round: 3 done (11-19 11:10Z). Tips recorded: 355c4162 (r1), f2da9ad2/be63846c (r2), a5315711 (r3).
   `git merge main` at the start of every round. One compile stream in the guest (VM shared), permuters -j2 max.
-- Claims in hand: KPutsR2L, KPutsClearL2L (subagent A), g_SetEventName, g_SetEventSuper, sceGsSetHalfOffset,
-  sceGsSetHalfOffset2 (subagent B). Install their diffs, gate, record.
+- Round 4 (11-19 ~12:10Z): KPutsR2L + KPutsClearL2L exact (FAKEMATCH empty-loop barrier), tip 50e705fb.
+- Claims in hand: draw_event_flag, g_InitStageEffectWeather, LinkGobj/Pobj/Sobj/Cobj/MobjList/BobjList
+  (subagent A; Link* must match under the rescore's allowed profile 990721, see docs/census/rescore_1119.tsv),
+  g_SetEventName, g_SetEventSuper, g_SetEventNameDynamic, sceGsSetHalfOffset/2 (subagent B).
+  Install their diffs, gate, record. Parked r4 with notes: CalcPolyVert, set_draw_model, close_io_field,
+  load_stage_texture, UpdateCobj, ExecEvFireSmokeShipOne, Update__8CScene03 (rescored 12).
+- Empty-loop barrier lever (FAKEMATCH): `do {} while (0);` leaves loop notes that haifa treats as a full
+  barrier; it delays an independent rematerialized constant (KPuts). Keep stores outside the loop.
 - Matched: CheckAttack (852 B); Update__9CHorseObj, Update__9CHumanObj, Update__13CBaseModelObj (2,020 B).
 - Parked r3 with sidecar keys s2_r3_*: SetMotion__13CBaseModelObj, init_motion_table, set_vu1_part_obj,
   sceSifCallRpc, g_SetEventSpecial, PadFlush, kpmDispSetTags (s2_r3_loop_single_use).
