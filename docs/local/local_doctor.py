@@ -36,6 +36,7 @@ def runtime_files():
         (variants / 'ee-gcc2.9-990721-shortloop', '2.9-ee-990721'),
         (variants / 'ee-gcc2.9-990721-shortloop-recount', '2.9-ee-990721'),
         (variants / 'ee-gcc2.9-990721-olddor', '2.9-ee-990721'),
+        (variants / 'ee-gcc2.9-990721-divnop-olddor', '2.9-ee-990721'),
     ):
         directory = location / 'lib/gcc-lib/ee' / version
         yield directory / 'cc1'
