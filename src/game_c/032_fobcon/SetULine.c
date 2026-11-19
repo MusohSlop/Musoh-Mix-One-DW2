@@ -68,14 +68,18 @@ void *SetULine(void *data)
             }
             record = following;
         }
-        following = record + sizeof(ULineBlockRecord);
         if (i == blockEnd) {
             ULineBlockRecord *block_record = (ULineBlockRecord *)record;
-            int subcell = block_record->column % 5;
-            int row_start = (block_record->row % 5) * 5;
-            ULineBlock **slot = &cell[subcell + row_start];
-            short block_count = block_record->point_count, kind = block_record->kind;
-            ULineBlock *block = NewULineBlock(*slot);
+            short block_count, kind;
+            int subcell, row_start;
+            ULineBlock **slot, *block;
+            subcell = block_record->column % 5;
+            block_count = block_record->point_count;
+            kind = block_record->kind;
+            row_start = (block_record->row % 5) * 5;
+            following = record + sizeof(ULineBlockRecord);
+            slot = &cell[subcell + row_start];
+            block = NewULineBlock(*slot);
             if (*slot == 0)
                 *slot = block;
             block->kind = kind;

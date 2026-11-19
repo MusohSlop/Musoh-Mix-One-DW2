@@ -16,11 +16,12 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 60,
+ "score": 46,
  "record_and_grid_cursor": "Calculate each record successor before its header check and advance to it only when that header is consumed. Keep allocation in the null-grid branch. The checker resolves 14 relocations and compares 820 candidate bytes against 816 original bytes.",
  "subcell_index": "Calculate the signed column remainder before the signed row stride. The 5-by-5 slot lookup follows the original operand order. The checker compares 816 code bytes and resolves all 14 relocations.",
  "wave118": "The unit-line image uses a signed point count, distinct 8-byte cell and block records, and 12-byte position records. The byte cursor recovers one allocation difference, and the native 25-pointer aligned grid retains the 112-byte allocation. Direct MISMATCH at 804/816 bytes with 14 relocations and no owned data. Eight compiler checks including baseline.",
  "stage149": "Original SetULine and SetLine retain a shared floating-point zero for up X and cross-product Y across the outer-product call. Preserving it restores the float save and restore and the original 816-byte extent. Whole MISMATCH at 816 of 816 bytes with 14 resolved relocations. Cell grid selection, signed subcell remainder scheduling and loop register allocation still differ.",
  "s4_row_and_store_order": "77->60: (fieldObj[cz] + cx)->ublocks keeps the +0x1c field displacement off the symbol (76); block setup order kind, record, count, blockEnd, start, header (60, best of 720 orders). Left: i/block_count swap s2/s3, second %5 rematerializes 5 (+4 B), following computed before the block test. Rejected: element pointer local (164-178), subcell forms (60-125).",
- "blocker": "820/816 B at 60: i and block_count registers swapped; the second subcell %5 reloads the constant 5."
+ "blocker": "820/816 B at 60: i and block_count registers swapped; the second subcell %5 reloads the constant 5.",
+ "s4_r19": "60->46 (s4 helper): in the block branch read block_count right after subcell = column % 5 (order sc, bc, kd, rs, then following = record + 8 inside the branch). Global-alloc priority is floor_log2(refs)*refs/live; a longer block_count life puts i in s2 and block_count in s3 as in the original. Left: kind/following swapped in s4/s5 (following 8 refs/48 insns outranks kind 4/17), and sched1 loads row after div1 (trap_if anti-deps), so the divisor reload lands in v1 and div2 reloads 5. Alternative at 54: following before the test, then sc, bc, kd, rs. That is exactly 816 B with every s-register right; only the div/5 block differs. olddor gives identical output."
 }
