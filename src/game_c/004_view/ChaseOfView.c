@@ -289,10 +289,12 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
             RangeOfView_Target(view, target);
         }
     } else if (view->i9c) {
+        float *dv = view->v80.f;
+
         if (speed < 15.0f)
-            MOVE_REAR_OF_TARGET(view, target, view->v80.f, view->v80.v.y, (near + far) * 0.5f, ((view->f90) / (30.0f)))
+            MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (30.0f)))
         else
-            MOVE_REAR_OF_TARGET(view, target, view->v80.f, view->v80.v.y, (near + far) * 0.5f, ((view->f90) / (30.0f)))
+            MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (30.0f)))
     } else if (c0)
         found = colli_check_transparent(target, view->pos.f, hit, n0);
     dist = near;
