@@ -1,24 +1,25 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/026_unitalgo/check_near_unit.bindings.json",
-  "functions": [
-    "0x233090"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 377,
-  "note": "legacy draft from check_near_unit_modes.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit mode2/mode3/default assignments494->449 retained. Unit-pointer distance helper823, direct distance macros813, no-gcse1074 and first-loop do/while761 all mismatch bound literal bytes and rejected. Separate WrapAngle result448 but adds16 B versus retained; ownGroup unit-pointer type449. Remaining loop rotation, saved-register allocation, scalar distance schedules.",
-  "continue_e_phase": "Eight checks: baseline449; flattened first-loop guards449; scalar-coordinate XZ distance helper392; six-coordinate XYZ helper784 rejected; fallback candidate-local401 rejected; delayed found initialization394 rejected; separate selected increment/modulo377 retained; fallback do/while428 rejected. Native XZ scalar argument lifetimes remove extra position-base registers without disturbing literal layout. Authoritative MISMATCH; owned52-byte .lit4 MATCH. No exact gain.",
-  "blocker": "Remaining first/second search loop rotation, scalar XYZ distance scheduling, fallback target/flag lifetime and register allocation.",
-  "stage140": "Use the established Unit and Units declarations used by the original battle call. The original reads the ranged kind byte at +0x16 once and uses the dead/visible bytes, heading at +0x94, position at +0x1a0, and movement byte at +0x4c. The leader fallback reads group +0x14d1 and stores the target group and slot separately. Eight pinned builds retain identical relocated instructions at score 377 and 1404 compiled bytes. The 52-byte literal pool matches."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/026_unitalgo/check_near_unit.bindings.json",
+ "functions": [
+  "0x233090"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 268,
+ "note": "legacy draft from check_near_unit_modes.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit mode2/mode3/default assignments494->449 retained. Unit-pointer distance helper823, direct distance macros813, no-gcse1074 and first-loop do/while761 all mismatch bound literal bytes and rejected. Separate WrapAngle result448 but adds16 B versus retained; ownGroup unit-pointer type449. Remaining loop rotation, saved-register allocation, scalar distance schedules.",
+ "continue_e_phase": "Eight checks: baseline449; flattened first-loop guards449; scalar-coordinate XZ distance helper392; six-coordinate XYZ helper784 rejected; fallback candidate-local401 rejected; delayed found initialization394 rejected; separate selected increment/modulo377 retained; fallback do/while428 rejected. Native XZ scalar argument lifetimes remove extra position-base registers without disturbing literal layout. Authoritative MISMATCH; owned52-byte .lit4 MATCH. No exact gain.",
+ "blocker": "Remaining first/second search loop rotation, scalar XYZ distance scheduling, fallback target/flag lifetime and register allocation.",
+ "stage140": "Use the established Unit and Units declarations used by the original battle call. The original reads the ranged kind byte at +0x16 once and uses the dead/visible bytes, heading at +0x94, position at +0x1a0, and movement byte at +0x4c. The leader fallback reads group +0x14d1 and stores the target group and slot separately. Eight pinned builds retain identical relocated instructions at score 377 and 1404 compiled bytes. The 52-byte literal pool matches.",
+ "s4_r8": "377->268: both search loops test !get_direction(...) first and put the found/break path in the else branch, so the break is outside the 30-insn window expand_end_loop scans for the exit test; the exit test is then just i<9, gets duplicated, and the loop falls straight into its body as in the original. Left: target->pos/unit->pos argument pseudos reused by Distance3 (original reads 416..424 directly; a Unit-pointer helper raises pressure, 413), FP register choices."
 }

@@ -16,10 +16,11 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 87,
+ "score": 37,
  "indexed_save_file_loops": "Revert both save-file passes to plain up-counting index loops (i = 2; i < 5): the original keeps the sltiu/sltu index tests, and the countdown form had raised the mismatch score. Score 170 to 87 (588/604 B). Remaining: the hoisted case-3 constant in s8 and the second giv spilled beside the first.",
  "save_file_countdowns": "Count down the three file slots separately from the directory entry index in both passes. The candidate grows from 588 to 592 of the original 604 code bytes. It gains 56 matching original-offset words and loses eight, for 65 of 151, with all 14 relocations resolved. The alignment score increases from 87 to 170.",
  "assembler_check": "The preserved 991111a assembler improves the branch and instruction layout score from 93 to 91. Relocated MISMATCH 588/604 bytes with 18 resolved relocations.",
  "note": "string equality helper initializes its result before counter, restoring loop-entry scheduling; saved-register/outer-loop pressure remains after 8 search iterations",
- "native_directory_layout": "The original name table begins with . and .., then the icon descriptor, icon, and save image. The exact Mc2GetDir requests five directory entries. The original size scan reads signed names at +32 and byte sizes at +16 of 64-byte entries. It preserves the signed result threshold, reclaims four clusters for an existing directory, and rounds file sizes to 1024-byte clusters. The generated instructions are identical to the prior candidate at 588/604 bytes with 18 relocations."
+ "native_directory_layout": "The original name table begins with . and .., then the icon descriptor, icon, and save image. The exact Mc2GetDir requests five directory entries. The original size scan reads signed names at +32 and byte sizes at +16 of 64-byte entries. It preserves the signed result threshold, reclaims four clusters for an existing directory, and rounds file sizes to 1024-byte clusters. The generated instructions are identical to the prior candidate at 588/604 bytes with 18 relocations.",
+ "s4_r9": "87->37: a unit-local result helper (cases 0/2 first, then 1/3, then default) instead of the shared PlainResult lets loop.c hoist the case-3 constant into s8 as the original does, which also moves the second save-file pointer to its stack slot. Left: Mc2Data base and j swap s2/s3, and the size cursor is built as mc_file+16 in one constant (original: base then +16)."
 }

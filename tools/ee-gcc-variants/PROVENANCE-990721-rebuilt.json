@@ -44,6 +44,10 @@
     "tools/ee-gcc-src/patches/04-host-typeid-nonnull.patch": {
       "sha256": "8f4180b9b149a0ac2937d3137889cb3702f87287e82d151a4f4f5b65bb6df1b0",
       "kind": "host behaviour (cc1plus only, cp/rtti.c): build_x_typeid reads its local 'int nonnull' uninitialized when resolves_to_fixed_type_p does not set it. The preserved 990721, 991111 and 991111-01 cc1plus (host GNU C 2.7.2.3) all read a nonzero value there and build typeid(*p) with no null guard; the modern host build read 0 and added a __throw_bad_typeid test. The patch initializes it to 1. cc1 does not contain rtti.c and is unchanged."
+    },
+    "tools/ee-gcc-src/patches/07-reload-olddor.patch": {
+      "sha256": "90dce239c0134eed1c967ccd1fd2183bb705abe50c23ecb5fe182fa7e9608a29",
+      "kind": "codegen: reload1.c emit_reload_insns, the 'recently stored in with an output-reload' test after input reloading also requires spill_reg_order[reload reg] >= 0, so an input reload that inherits from a non-spill hard register keeps the earlier optional output-reload store (reconstruction from _vfprintf_r; not a historical source)"
     }
   },
   "build_host": "Ubuntu 24.04 x86_64, gcc 13.3.0 with gcc-multilib 4:13.2.0-7ubuntu1 / libc6-dev-i386 2.39-0ubuntu8.12; i386 (-m32) static executables, then strip",
@@ -100,6 +104,18 @@
     "selection": "--compiler-version 2.9-ee-990721-shortloop-recount",
     "cc1_sha256": "f679158f7340d9149555e15c8464cab20cc783a3641042746504d3098a32c1d3",
     "cc1plus_sha256": "175a95dc12f927561ff47d66f040cdf71bea03c20408802e7acf399c786e44a9"
+  },
+  "olddor": {
+    "build_variant": "olddor",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patch": "tools/ee-gcc-src/patches/07-reload-olddor.patch",
+    "patch_sha256": "90dce239c0134eed1c967ccd1fd2183bb705abe50c23ecb5fe182fa7e9608a29",
+    "archive": "dw2-rebuilt-toolchain-olddor.tar.gz",
+    "archive_sha256": "a7f783026a63c78398c52f67d6cb3af0df87f8faf5e9cb8cd50862a83fd7b8b0",
+    "selection": "--compiler-version 2.9-ee-990721-olddor",
+    "cc1_sha256": "a11bf091a5e78149e5cdf0ec1dead16b3bb5972139cd44c956a012fb5025df50",
+    "cc1plus_sha256": "dcfda99b3dc1448e07984713688186b53a451fb8a00542d9d486913d7dc044aa"
   },
   "not_exposed": [
     {

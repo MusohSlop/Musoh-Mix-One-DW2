@@ -34,6 +34,11 @@ REBUILT_FRONTENDS = {
     '2.9-ee-990721-shortloop-recount': ('ee-gcc2.9-990721-shortloop-recount', {
         'cc1': 'f679158f7340d9149555e15c8464cab20cc783a3641042746504d3098a32c1d3',
         'cc1plus': '175a95dc12f927561ff47d66f040cdf71bea03c20408802e7acf399c786e44a9'}),
+    # Plain 990721 with 07-reload-olddor.patch: an inherited input reload deletes the earlier
+    # output-reload store only through a spill register (the game's newlib build keeps the rest).
+    '2.9-ee-990721-olddor': ('ee-gcc2.9-990721-olddor', {
+        'cc1': 'a11bf091a5e78149e5cdf0ec1dead16b3bb5972139cd44c956a012fb5025df50',
+        'cc1plus': 'dcfda99b3dc1448e07984713688186b53a451fb8a00542d9d486913d7dc044aa'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag
