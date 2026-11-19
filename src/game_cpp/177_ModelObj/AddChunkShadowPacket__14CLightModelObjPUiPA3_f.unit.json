@@ -8,8 +8,7 @@
     "2.9-ee-991111",
     "--language",
     "c++",
-    "--flag=-fno-exceptions",
-    "--flag=-fno-gcse"
+    "--flag=-fno-exceptions"
   ],
   "check": [
     "--relocate"
@@ -31,5 +30,6 @@
   "r5_s5_dup_tail": "s5: write the joint case's primitive REF tail inside the case and continue (the default case keeps the shared tail). Loop motion now sees one more 0x40000000 load, combines the matching movables and hoists the constant into s7 as in the original, which also spills the projection pointer: 118->76. Left: packet write scheduling in the joint/world cases.",
   "r5_s5_stm": "s5: statement-order climb on the joint case (new stm.py, chain-preserving): write the VIF count word before reading the node, form the output row pointer after the bank origin: 76->58.",
   "score": 0,
-  "r5_s5_match": "s5 helper 3: read the node halfword through a const unsigned short pointer in all three cases. The direct union read has alias set 0, so it conflicts with the unsigned-int packet stores; the anti-dependences reorder sched1 and hoist the a1 = projection move early. With the typed load the move stays late, as in the original. MATCH."
+  "r5_s5_match": "s5 helper 3: read the node halfword through a const unsigned short pointer in all three cases. The direct union read has alias set 0, so it conflicts with the unsigned-int packet stores; the anti-dependences reorder sched1 and hoist the a1 = projection move early. With the typed load the move stays late, as in the original. MATCH.",
+  "r5_s5_profile": "s5: 991111/991111 without -fno-gcse also MATCHes; uses the profile of exact sibling AddChunk__13CBaseModelObj"
 }
