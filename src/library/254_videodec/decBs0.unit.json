@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-olddor",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -15,9 +15,10 @@
   "0x306250"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 14,
+ "state": "exact",
+ "score": 0,
  "blocker": "spill: original stores the &voBuf offset pseudo (0x344600) to its stack slot after both the lui and the ori (constant split before reload); ours stores once, shifting the prologue by one insn",
  "wave091": "Wave091: unchanged source on991111 and991111-01 both109; keep990721 and14. Existing duplicated constant-spill blocker remains.",
- "s2_r23_reload": "s2 r23 (reload sweep): the remaining diff is a dead spill store the original keeps. Our 990721 deletes the store of a split constant's lui half twice over: emit_reload_insns' inheritance test deletes it for the ori's combined in-out reload, and the 'eliminate a previous store' test deletes it again for the inoperative output half combine_reloads leaves behind. With both blocked (proposed patch 08 on top of 07, guest bld/od2 and bld/od2d) decBs0 is exact and all 24 exact 254_videodec siblings stay MATCH, so the TU could move to that profile. A sweep of all 1,414 990721-family units found no exact function with any delete_output_reload deletion except _vfprintf_r's one (kept by 08). Awaiting Daniel's pin decision."
+ "s2_r23_reload": "s2 r23 (reload sweep): the remaining diff is a dead spill store the original keeps. Our 990721 deletes the store of a split constant's lui half twice over: emit_reload_insns' inheritance test deletes it for the ori's combined in-out reload, and the 'eliminate a previous store' test deletes it again for the inoperative output half combine_reloads leaves behind. With both blocked (proposed patch 08 on top of 07, guest bld/od2 and bld/od2d) decBs0 is exact and all 24 exact 254_videodec siblings stay MATCH, so the TU could move to that profile. A sweep of all 1,414 990721-family units found no exact function with any delete_output_reload deletion except _vfprintf_r's one (kept by 08). Awaiting Daniel's pin decision.",
+ "s2_r25_profile": "s2 r25: MATCH under 2.9-ee-990721-olddor (patch 07+08, main 2eb7d91a); whole 254_videodec TU re-profiled (tip 038da501 on main), all 25 MATCH."
 }

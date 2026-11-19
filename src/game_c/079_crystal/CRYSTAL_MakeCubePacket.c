@@ -102,7 +102,6 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
     float bright, gloss, x, y;
     int face, v;
     unsigned int source_page;
-    int *vert;
     int work_page;
 
     base[0] = CrystalManage[index].color[0];
@@ -123,23 +122,22 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         if (gloss < 0.0f)
             gloss = 0.0f;
         sceVu0FTOI0Vector(icolor, color);
-        vert = CrystalCubeFace[face];
-        bitblt = &pkt->bitblt;
-        trxpos = &pkt->transfer_position;
-        trxreg = &pkt->transfer_size;
         trxdir = &pkt->transfer_direction;
+        bbox[0] = 639.0f;
+        trxreg = &pkt->transfer_size;
+        spec[3] = gloss * 255.0f;
+        bbox[3] = 0.0f;
         tex0 = &pkt->tex0;
         texa = &pkt->texa;
-        clamp = &pkt->clamp;
+        bitblt = &pkt->bitblt;
         test = &pkt->test;
-        alpha = &pkt->alpha;
-        spec[3] = gloss * 255.0f;
-        bbox[0] = 639.0f;
-        bbox[1] = 215.0f;
-        bbox[3] = 0.0f;
+        trxpos = &pkt->transfer_position;
+        clamp = &pkt->clamp;
         bbox[2] = 0.0f;
+        bbox[1] = 215.0f;
+        alpha = &pkt->alpha;
         for (v = 0; v < 4; v++) {
-            sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[*vert]);
+            sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[CrystalCubeFace[face][v]]);
             sceVu0ScaleVector(scr[v], scr[v], (1.0f / scr[v][3]));
             x = scr[v][0] - 2048.0f + 320.0f - normal[0] * 4.0f;
             y = scr[v][1] - 2048.0f + 108.0f - normal[1] * 4.0f;
@@ -157,7 +155,6 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
             st[v][0] = x * (1.0f / 1024.0f);
             st[v][1] = y * (1.0f / 256.0f);
             sceVu0FTOI4Vector(xyz[v], scr[v]);
-            vert++;
         }
         sceVu0FTOI0Vector(ibox, bbox);
         if (ibox[0] <= 0)
@@ -199,22 +196,22 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         test->addr = 0x48;
         pkt->texture_tag.control = CubeTextureTag;
         pkt->texture_tag.registers = CubeTextureRegisters;
+        pkt->v[0].xyz = *(U128 *)xyz[0];
         pkt->color = *(U128 *)icolor;
         pkt->v[0].st = *(U128 *)st[0];
         pkt->v[1].st = *(U128 *)st[1];
-        pkt->v[0].xyz = *(U128 *)xyz[0];
         pkt->v[1].xyz = *(U128 *)xyz[1];
         pkt->specular_tag.control = CubeSpecularTag;
         pkt->alpha.data = 0x48;
         pkt->specular_tag.registers = CubeSpecularRegisters;
-        alpha->addr = 0x43;
         pkt->v[2].st = *(U128 *)st[2];
+        alpha->addr = 0x43;
+        pkt->v[2].xyz = *(U128 *)xyz[2];
         pkt->v[3].st = *(U128 *)st[3];
         pkt->spec = *(U128 *)spec;
         pkt->xyz[0] = *(U128 *)xyz[0];
         pkt->xyz[1] = *(U128 *)xyz[1];
         pkt->xyz[2] = *(U128 *)xyz[2];
-        pkt->v[2].xyz = *(U128 *)xyz[2];
         pkt->xyz[3] = *(U128 *)xyz[3];
         pkt->v[3].xyz = *(U128 *)xyz[3];
     }

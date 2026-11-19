@@ -13,19 +13,16 @@ void GDISP_MoveEnemy(void)
     GdUnit *player = maindata.player;
     GdUnit *unit = 0;
     int show = 0;
-    unsigned char team;
 
     if (player->group < 145 && player->index < 9) {
         GdGroup *group = &unit_group[player->group];
 
         unit = &group->units[player->index];
-        if (unit->active && (team = unit->team) == 1) {
+        if (unit->active && unit->team == 1) {
             if (abs(player->x - unit->x) < 2) {
                 if (abs(player->y - unit->y) < 2) {
-                    int side = group->side;
-                    show = team;
-                    if (maindata.side != side)
-                        show = 0;
+                    if (maindata.side == group->side)
+                        show = 1;
                 }
             }
         }
@@ -35,7 +32,7 @@ void GDISP_MoveEnemy(void)
         return;
     }
     {
-        int max, life, team_id, bound;
+        int max, life, team_id, bound, tmp;
 
         GdEnNameID = unit->name;
         max = unit->max < 2 ? 1 : unit->max;
@@ -46,8 +43,9 @@ void GDISP_MoveEnemy(void)
             life = 0;
         GdEnMaxLenNow = max;
         GdEnTeamID = team_id;
-        if (unit->unit_id != GdEnUnitID || unit->group_id != GdEnGroupeID) {
-            GdEnUnitID = unit->unit_id;
+        tmp = unit->unit_id;
+        if (tmp != GdEnUnitID || unit->group_id != GdEnGroupeID) {
+            GdEnUnitID = tmp;
             GdEnGroupeID = unit->group_id;
             bound = unit->max < unit->life_back ? unit->max : unit->life_back;
             GdEnLifeLenTimer = (bound - life) * 2;
@@ -56,7 +54,9 @@ void GDISP_MoveEnemy(void)
             if (bound != life) {
                 if (unit->max < bound)
                     bound = unit->max;
-                GdEnLifeLenTimer += (bound - life) * 2;
+                tmp = GdEnLifeLenTimer;
+                tmp += (bound - life) * 2;
+                GdEnLifeLenTimer = tmp;
             }
         }
         if (GdEnLifeLenTimer < 0)

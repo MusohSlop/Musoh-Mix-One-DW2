@@ -31,7 +31,7 @@ static __inline__ u_long64 palette_texture(int palette)
 
 static __inline__ void widen_bar(PlayerGaugeSprite *sprite, GsprmTexInfo *info, int delta)
 {
-    sprite->gs.xyz1.x = (gScreenX + (unsigned short)info->x + ((unsigned short)info->w + delta)) << 4;
+    sprite->gs.xyz1.x = (gScreenX + ((unsigned short)info->x + ((unsigned short)info->w + delta))) << 4;
     sprite->gs.uv1.u = ((unsigned short)info->u + (unsigned short)info->w + delta) << 4;
 }
 
@@ -44,7 +44,12 @@ static __inline__ void set_bar_length(PlayerGaugeSprite *sprite, GsprmTexInfo *i
 static __inline__ void move_end_cap(PlayerGaugeSprite *sprite, GsprmTexInfo *info, int delta)
 {
     sprite->gs.xyz0.x = (gScreenX + ((unsigned short)info->x + delta)) << 4;
-    sprite->gs.xyz1.x = (gScreenX + (unsigned short)info->x + ((unsigned short)info->w + delta)) << 4;
+    sprite->gs.xyz1.x = (gScreenX + ((unsigned short)info->x + ((unsigned short)info->w + delta))) << 4;
+}
+
+static __inline__ void offset_end(PlayerGaugeSprite *sprite, GsprmTexInfo *info, int offset)
+{
+    sprite->gs.xyz1.x = (gScreenX + offset + (unsigned short)info->x) << 4;
 }
 
 static __inline__ void set_uv(PlayerGaugeSprite *sprite, Coord *uv)
@@ -55,25 +60,15 @@ static __inline__ void set_uv(PlayerGaugeSprite *sprite, Coord *uv)
     sprite->gs.uv1.v = (unsigned short)uv[1].y << 4;
 }
 
-static __inline__ void set_rect(PlayerGaugeSprite *sprite, GsprmTexInfo *info)
-{
-    sprite->gs.xyz0.x = (gScreenX + (unsigned short)info->x) << 4;
-    sprite->gs.xyz0.y = (gScreenY + info->y / gResV_div) << 4;
-    sprite->gs.xyz0.z = 65535;
-    sprite->gs.xyz1.x = (gScreenX + ((unsigned short)info->x + (unsigned short)info->w)) << 4;
-    sprite->gs.xyz1.y = (gScreenY + (info->y + info->h) / gResV_div) << 4;
-    sprite->gs.xyz1.z = 65535;
-}
-
 void GDISP_DrawPlayer(void)
 {
     Coord uv[2];
     PlayerGaugeSprite *s, *digit_sprite;
     GsprmTexInfo *t, *digit_info;
-    int life = GdPlLifeLenNow, percent, delta = GdPlMaxLenNow - 64, i, place, index, arrows;
+    int percent, delta = GdPlMaxLenNow - 64, i, place, index, arrows;
     PlayerGaugePacket *p = &GdPlPkt[*(int *)0x70003ffc];
     u_long64 texture;
-    GsprmTexInfo *tex = GdPlTexInfo;
+    GsprmTexInfo *tex = GdPlTexInfo, *tex2;
 
     s = &p->sprite[1];
     t = &tex[1];
@@ -81,7 +76,7 @@ void GDISP_DrawPlayer(void)
     s = &p->sprite[2];
     t = &tex[2];
     move_end_cap(s, t, delta);
-    percent = life * 100 / GdPlMaxLenNow;
+    percent = GdPlLifeLenNow * 100 / GdPlMaxLenNow;
     if (percent >= 60)
         texture = palette_texture(19);
     else if (percent >= 30)
@@ -89,28 +84,29 @@ void GDISP_DrawPlayer(void)
     else
         texture = palette_texture(21);
 
+    tex2 = GdPlTexInfo;
     s = &p->sprite[4];
-    t = &tex[4];
+    t = &tex2[4];
     set_bar_length(s, t, (unsigned short)GdPlLifeLenNow);
     s->gs.tex0 = texture;
     s = &p->sprite[3];
-    t = &tex[3];
-    set_bar_length(s, t, life + GdPlLifeLenTimer / 2);
+    t = &tex2[3];
+    percent = GdPlLifeLenNow + GdPlLifeLenTimer / 2;
+    set_bar_length(s, t, percent);
     s->gs.tex0 = texture;
     s = &p->sprite[5];
-    t = &tex[5];
+    t = &tex2[5];
     set_bar_length(s, t, (unsigned short)GdPlMusoLenNow);
     s->gs.rgbaq = GSPRM_RGBAQ(GdPlMusoRGB[0], GdPlMusoRGB[1], GdPlMusoRGB[2], GdPlMusoRGB[3], 1);
 
     arrows = GdPlYumiCount;
     place = 10;
     digit_sprite = &p->sprite[9];
-    digit_info = &tex[9];
+    digit_info = &tex2[9];
     for (i = 0; i < 2; i++, digit_sprite++, digit_info++) {
         int digit;
 
         s = digit_sprite;
-        t = digit_info;
         if (arrows > place - 1)
             digit = arrows / place % 10;
         else
@@ -125,11 +121,16 @@ void GDISP_DrawPlayer(void)
         } else {
             u_long64 clamp;
 
-            set_rect(s, t);
-            uv[0].x = t->u + t->w * digit;
-            uv[0].y = t->v;
-            uv[1].x = uv[0].x + t->w;
-            uv[1].y = uv[0].y + t->h;
+            s->gs.xyz0.x = (gScreenX + (unsigned short)digit_info->x) << 4;
+            s->gs.xyz0.y = (gScreenY + digit_info->y / gResV_div) << 4;
+            s->gs.xyz0.z = 65535;
+            s->gs.xyz1.x = (gScreenX + ((unsigned short)digit_info->x + (unsigned short)digit_info->w)) << 4;
+            s->gs.xyz1.y = (gScreenY + (digit_info->y + digit_info->h) / gResV_div) << 4;
+            s->gs.xyz1.z = 65535;
+            uv[0].x = digit_info->u + digit_info->w * digit;
+            uv[0].y = digit_info->v;
+            uv[1].x = uv[0].x + digit_info->w;
+            uv[1].y = uv[0].y + digit_info->h;
             clamp = GSPRM_CLAMP(2, 2, uv[0].x, uv[1].x - 1, uv[0].y, uv[1].y - 1);
             set_uv(s, uv);
             s->gs.env.clamp.data = clamp;
@@ -148,7 +149,7 @@ void GDISP_DrawPlayer(void)
             index = i + 11;
             t = &GdPlTexInfo[index];
             s = &p->sprite[index];
-            s->gs.xyz1.x = (gScreenX + 56 + (unsigned short)t->x) << 4;
+            offset_end(s, t, 56);
             index = i + 14;
             t = &GdPlTexInfo[index];
             s = &p->sprite[index];

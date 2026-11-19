@@ -16,9 +16,10 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 729,
+ "score": 652,
  "r2_store_order_climb": "Statement-order hill climb over the name-sprite vertex/UV store runs (data dependencies kept): 746 -> 729.",
  "blocker": "2192/2144 bytes. Name-plate texture-code reload, saved-register roles, and vertex-store scheduling still differ.",
  "note": "Native division with the pinned hazard-prefix profile and natural position-axis store order improve projection scheduling. Fresh C exact-family phase: canonical GS CLAMP field order from exact MKNJ_ChgCharaName improves824->798; integer UV snapshots neutral798 rejected. Three exploratory checks including baseline plus final fresh whole check MISMATCH; no data owned. Prior F raw-buffer/no-alias/projection probes not repeated. Original coordinate index 11 and VU0/VIF1 signatures confirmed. Reusing GsprmGourTexPacket for the name strip preserves emitted instructions at score 798. Native sprite typedef raised the score to 812.",
- "icon_position_cursor": "Bind the second XYZ record at each 208-byte icon boundary before its coordinate and depth stores. The original character-info register returns on the icon path. Score 798 to 746, whole MISMATCH with 42 resolved relocations and no owned data."
+ "icon_position_cursor": "Bind the second XYZ record at each 208-byte icon boundary before its coordinate and depth stores. The original character-info register returns on the icon path. Score 798 to 746, whole MISMATCH with 42 resolved relocations and no owned data.",
+ "r5_s5_blk2": "s5: block climber (600 s, dn2) store-order moves: 652."
 }

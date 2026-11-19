@@ -79,14 +79,9 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     bytes=_16_GLOBAL_$N$g_pad$g_nScreenHeight*(_16_GLOBAL_$N$g_pad$g_nPixelFormat==0?2560:1280);
     if(!field) {
         FlushCache(0);
-        GSDBuff *buffer = &g_gsDBuff;
-        GSDisplayEnvironment &display = buffer->registers.disp[1];
-        GSDrawEnvironment &draw = buffer->registers.draw0;
-        int height = _16_GLOBAL_$N$g_pad$g_nScreenHeight - 1;
-        unsigned base = (unsigned)bytes >> 12;
-        draw.frame.fields.base = base;
-        display.dispfb.fields.base = base;
-        display.display.fields.height = height;
+        g_gsDBuff.registers.draw0.frame.fields.base = (unsigned)bytes>>12;
+        g_gsDBuff.registers.disp[1].dispfb.fields.base = g_gsDBuff.registers.draw0.frame.fields.base;
+        g_gsDBuff.registers.disp[1].display.fields.height = _16_GLOBAL_$N$g_pad$g_nScreenHeight-1;
         bytes*=3;
     }
     else bytes+=(int)((g_gsDBuff.registers.draw0.depth.fields.base)*8192);
@@ -110,7 +105,7 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     GSDisplayEnvironment *disp=g_gsDBuff.registers.disp;
     GSDisplayEnvironment *end=disp+2;
     do {
-        disp->display.words[0]=(disp->display.words[0]&~0xfff)|((_16_GLOBAL_$N$g_pad$nOffsetX*4+636)&4095);
+        disp->display.words[0]=((int)disp->display.words[0]&~0xfff)|((_16_GLOBAL_$N$g_pad$nOffsetX*4+636)&4095);
         disp->display.words[0]=(disp->display.words[0]&~0x7ff000)|(((_16_GLOBAL_$N$g_pad$nOffsetY/2*2+50)&2047)<<12);
         disp++;
     }

@@ -271,3 +271,27 @@ The exact `release_chara_data` loop retains its argument move, so it keeps its o
 The opt-in `2.9-ee-990721-olddor` profile applies `07-reload-olddor.patch` to the plain 990721 tree. In `_vfprintf_r` the original keeps one dead store, `sw s7,528(sp)` (`realsz = size`, the first half of `realsz = dprec > size ? dprec : size`). The 990721 build deletes it in `emit_reload_insns`, at the test that follows input reloading ("if we are reloading a register that was recently stored in with an output-reload"). The conditional move's input reload of `realsz` inherits `s7`, the register the optional output reload of `realsz = size` recorded in `spill_reg_store`, so `delete_output_reload` removes the store. Every source form of the max reaches the same RTL.
 
 The patch adds one condition at that site: the inheriting reload register must be a spill register (`spill_reg_order >= 0`), as in the older reload code. A non-spill copy keeps the earlier store. With it `_vfprintf_r` matches all 5,536 bytes, and the other five exact functions of the vfprintf TU (`__sprint`, `__sbprintf`, `vfprintf`, `cvt`, `exponent`) stay MATCH, so the whole TU selects the profile. Of the 173 nonmatching 990721 C units, only `_vfprintf_r` changes score under it. The patch is a reconstruction from the original bytes, not a historical source. Both frontends were built from the tracked recipe (`build_variant.sh ... olddor "cc1 cc1plus"`); hashes are in `tools/ee-gcc-variants/PROVENANCE-990721-rebuilt.json`. Daniel approved pinning it (11-19 12:45Z).
+
+## Combined in-out reload store rule (08)
+
+`08-reload-inout.patch` (applied after 07) closes the two other paths by which `emit_reload_insns` deletes an earlier output-reload store. The original keeps the store in both. In `decBs0` the constant `0x344600` is split into `lui v0,0x34` and `ori v0,v0,0x4600` before reload, and its pseudo is spilled, so each half is stored to `24(sp)`. The original keeps both stores (`sw v0,24(sp)` after the `lui` and again in the branch slot after the `ori`). The 990721 build deletes the first one twice over:
+
+- At the inheritance test after input reloading, for the `ori`'s combined input-output reload (`reload_in == reload_out`), which inherits `v0`. 07 does not stop this, because `v0` is a spill register.
+- At the "eliminate a previous store" test, for the output half that `combine_reloads` leaves behind. That half has `reload_out` cleared but still holds `reload_out_reg`.
+
+08 adds `! (reload_in[j] != 0 && reload_in[j] == reload_out[j])` to the first test and `reload_out[j] != 0` to the second. `draw_sheet` (the "double spill store of mask" blocker) is the same case.
+
+Evidence. An instrumented cc1 (07 plus trace switches) compiled all 1,414 units on the 990721, -divnop and -olddor profiles and logged every `delete_output_reload` that removes a store. Exact functions have exactly one such deletion between them: `_vfprintf_r`'s input-only, spill-register one (insn 3697), which neither patch touches. So 07 and 08 cannot change any exact 990721-family function, and every 990721 or -divnop TU can move to -olddor or -divnop-olddor with its exact units unchanged. The two cases 08 blocks occur only in nonmatching functions.
+
+Results:
+
+| Function | Profile | Before | With 08 |
+|---|---|---|---|
+| `decBs0` | -olddor | 14 | exact (all 25 units of 254_videodec MATCH) |
+| `draw_sheet` | -divnop-olddor | 30 (allowed profile) | exact (all 21 exact 029_effect units stay MATCH) |
+| `dprint` | -olddor | 10 | 2 |
+| `RenderTriangleScissor` | -olddor | 190 | 181, same size |
+| `init_farscene` | -olddor | 382 | 368, same size |
+| `draw_sheet2D` | -divnop-olddor | 38 | 54 (it spills a constant the original rematerializes) |
+
+Disabling every deletion instead of applying 08 scores `RenderTriangleScissor` 189, so its other two deletions are real. The olddor profile now builds 07 and 08 (`build_variant.sh ... olddor`), and `-divnop-olddor` adds 02 (`... divs-olddor`). The vfprintf TU stays MATCH under the new olddor. This is a reconstruction from the original bytes, not a historical source. Daniel chose this option (thread, 11-19 16:50Z).

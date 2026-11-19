@@ -15,9 +15,11 @@
   "0x28e530"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 109,
+ "state": "exact",
  "native_frame_packet_loop": "Form the frame's native 14-packet displacement before adding the context address. Update visibility before the distinct vertex records, following exact InpYNPutFadeIn. Whole MISMATCH 424/424 bytes, 55/106 original-offset words from 48/106, five grounded relocations, no owned data.",
  "blocker": "loops: orig keeps i in one register (i++ in place) and mult i*80 in both clear loops; ours splits i/i+1 (extra move) and strength-reduces the 9..13 loop; d-copy/inline/decl forms tried",
- "r5_s5_goto_loops": "s5: both clear loops as goto loops (no loop notes, so no strength reduction of i*80) over hoisted visible/animation base pointers with a flat i*2+j animation index: 150->109 (plain goto first loop 113, hoisted pointers with [i][j] 114). Left: original hoists the constant 80 and keeps i in one register (i++ in place), which implies a real loop whose i*80 giv was not reduced; for/do forms all strength-reduce it."
+ "r5_s5_goto_loops": "s5: both clear loops as goto loops (no loop notes, so no strength reduction of i*80) over hoisted visible/animation base pointers with a flat i*2+j animation index: 150->109 (plain goto first loop 113, hoisted pointers with [i][j] 114). Left: original hoists the constant 80 and keeps i in one register (i++ in place), which implies a real loop whose i*80 giv was not reduced; for/do forms all strength-reduce it.",
+ "r5_s5_blk2": "s5: block climber (600 s, dn2) store-order moves: 101.",
+ "r5_s5_match": "s5 helper 2: plain nested for loops; the 0..8 quad loop counts with j. With i free there, GCSE PRE hoists i+1 above the inner j loop and the latch becomes a copy, so loop.c sees no biv for i: i*80 stays unreduced while LICM hoists 80 and the bases, as in the original. MATCH.",
+ "score": 0
 }

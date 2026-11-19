@@ -68,8 +68,8 @@ void KCNT_DrawCount(void)
     pulse = 16 - timer;
     if (timer < 9)
         pulse = timer;
-    t = &KCntTexInfo[0];
     packet = &KCntPkt[*(int *)0x70003ffc];
+    t = &KCntTexInfo[0];
     offset = pulse * 2;
     s = &packet->sprite[0];
     set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
@@ -78,8 +78,8 @@ void KCNT_DrawCount(void)
     alpha = pulse * 12 + 128;
     s->rgbaq = (u64)alpha | ((u64)alpha << 8) | 0x180800000ULL;
 
-    number = KCntBackUp;
     power = 1000;
+    number = KCntBackUp;
     for (i = 0; i < COUNT_DIGITS; i++) {
         if (number > power - 1)
             digit = number / power % 10;
@@ -99,14 +99,15 @@ void KCNT_DrawCount(void)
             } else {
                 trail_step = j + 1;
                 trail_timer = KCntTimer;
-                alpha = trail_step * 32 - (trail_timer * 2) * trail_step;
                 offset = trail_timer * (8 - j);
+                trail_timer = trail_timer * 2;
+                alpha = trail_step * 32 - trail_timer * trail_step;
                 set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
                 set_position(s, 1, (unsigned short)t->x + (unsigned short)t->w,
                              t->y + t->h, 0xffff);
                 a.i[0] = t->u + t->w * digit;
-                b.i[0] = a.i[0] + t->w;
                 a.i[1] = t->v;
+                b.i[0] = a.i[0] + t->w;
                 b.i[1] = a.i[1] + t->h;
                 set_texture_clamp_first(s, &a, &b);
                 s->rgbaq = 0x100808080ULL | ((u64)alpha << 24);
@@ -115,9 +116,8 @@ void KCNT_DrawCount(void)
         power /= 10;
     }
 
-    flush = KCntFlushTime;
-    if (flush == 0) {
-        for (i = 0; i < COUNT_DIGITS; i++) {
+    if (KCntFlushTime == 0) {
+        for (i = 0; i != COUNT_DIGITS; i++) {
             s = &packet->sprite[FLASH_START + i];
             s->corners[0].x = 0;
             s->corners[0].y = 0;
@@ -134,9 +134,10 @@ void KCNT_DrawCount(void)
             offset = 8;
         else
             offset = -52;
+        flush = KCntFlushTime;
         if (flush <= 8) {
-            expand = 0;
             alpha = flush * 16;
+            expand = 0;
         } else if (flush <= 16) {
             alpha = 128;
             expand = 0;
@@ -145,13 +146,13 @@ void KCNT_DrawCount(void)
             expand = (flush - 16) * 8;
         }
         right = offset - expand * 2;
-        color = 0x100808080ULL | ((u64)alpha << 24);
-        left = offset + expand * 2;
-        expand *= 4;
-        sp = &packet->sprite[FLASH_START];
         info = &KCntTexInfo[FLASH_START];
         power = 1000;
+        left = offset + expand * 2;
+        color = 0x100808080ULL | ((u64)alpha << 24);
+        expand *= 4;
         for (i = 0; i < COUNT_DIGITS; i++) {
+            sp = &packet->sprite[FLASH_START + i];
             if (KCntFlushNum > (unsigned int)(power - 1))
                 digit = KCntFlushNum / (unsigned int)power % 10;
             else
@@ -170,20 +171,19 @@ void KCNT_DrawCount(void)
                 bottom = info->y + expand + 144;
                 sp->corners[0].x = (gScreenX + left) << 4;
                 top_y = (gScreenY + top / gResV_div) << 4;
-                sp->corners[0].y = top_y;
                 sp->corners[0].z = 0xffff;
                 sp->corners[1].x = (gScreenX + right + 120) << 4;
+                sp->corners[0].y = top_y;
                 sp->corners[1].y = (gScreenY + bottom / gResV_div) << 4;
                 a.i[1] = info->v;
-                b.i[1] = a.i[1] + info->h;
                 a.i[0] = info->u + info->w * digit;
                 b.i[0] = a.i[0] + info->w;
+                b.i[1] = a.i[1] + info->h;
                 set_texture(sp, &a, &b);
                 sp->corners[1].z = 0xffff;
                 sp->rgbaq = color;
             }
             power /= 10;
-            sp++;
             info++;
             left += 120;
             right += 120;

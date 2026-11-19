@@ -34,11 +34,16 @@ HorseDisplay *SetDispHorse(HorseInfo *owner)
 {
     HorseInfo *unit;
     int limit;
-    int i, free_slot = 28 + gMaxDispCnt, count = gMaxDispCnt;
-    HorseDisplay *model = gDData + 28, *base = gDData;
+    int i, free_slot = 28 + gMaxDispCnt, count;
+    HorseDisplay *model = gDData + 28, *base;
 
     unit = owner;
     i = 28;
+    /* FAKEMATCH: empty single-pass loop is a scheduling barrier that keeps the
+       count and base copies after the prologue stores and setup arithmetic */
+    do { } while (0);
+    count = gMaxDispCnt;
+    base = gDData;
     goto slot_test;
     do {
 next_slot:
