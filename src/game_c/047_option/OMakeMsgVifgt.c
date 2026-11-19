@@ -1,9 +1,21 @@
 #include "044_kanji.h"
 #include "069_setprim.h"
 
+/* FAKEMATCH: file-local vertex type with x/y bit-fields (the GS XYZ layout) in place of
+   GsprmGourTexVtx: the halfword stores then share the unsigned int alias set, so the
+   step/u/v loads wait for them as in the original. */
+typedef struct GlyphVertex {
+    u64 rgbaq;
+    GsprmUV uv;
+    struct {
+        unsigned int x : 16, y : 16;
+        unsigned int z;
+    } xyz;
+} GlyphVertex;
+
 typedef struct GlyphSprite {
     u64 texture, primitive;
-    GsprmGourTexVtx vertex[4];
+    GlyphVertex vertex[4];
 } GlyphSprite;
 
 typedef struct GlyphPacket {
@@ -36,26 +48,35 @@ enum {
 
 static inline unsigned int FindGlyph(unsigned char character, int font)
 {
-    unsigned int i, limit = mojinummax[font];
+    unsigned int i, none, glyph, limit = mojinummax[font];
     unsigned char *chars = mojimember[font];
 
     i = 0;
     if (limit != 0) {
-        do {
-            if (character == *chars)
-                break;
-            chars++;
-        } while (++i < limit);
+    search:
+        if (character == *chars)
+            goto found;
+        chars++;
+        if (++i < limit)
+            goto search;
     }
-    return i < limit ? i : GlyphCellCount;
+found:
+    none = GlyphCellCount;
+    glyph = i;
+    if (i >= limit)
+        glyph = none;
+    return glyph;
 }
 
 int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
                  int font, int x, int y)
 {
-    unsigned int glyph = FindGlyph(character, font);
+    unsigned int glyph;
     GlyphSprite *sprite;
 
+    /* FAKEMATCH: dead store; an early mention keeps glyph canonical over the search result in cse */
+    glyph = 0;
+    glyph = FindGlyph(character, font);
     if (glyph == GlyphCellCount)
         return 0;
     packet->tag[0] = VGT_TAG[0];
@@ -73,33 +94,32 @@ int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
         int left = gScreenX + x;
         int top = gScreenY + y / gResV_div;
         unsigned int height = size / gResV_div;
+        unsigned int columns, step, u, v;
+        int width;
 
+        sprite->vertex[0].xyz.z = 65535;
+        sprite->vertex[1].xyz.z = 65535;
+        sprite->vertex[2].xyz.z = 65535;
+        sprite->vertex[3].xyz.z = 65535;
+        columns = mojitb[font].columns;
         sprite->vertex[2].xyz.x = sprite->vertex[0].xyz.x = left << 4;
         sprite->vertex[3].xyz.x = sprite->vertex[1].xyz.x = (left + size) << 4;
         sprite->vertex[1].xyz.y = sprite->vertex[0].xyz.y = top << 4;
-        sprite->vertex[1].xyz.z = 65535;
         sprite->vertex[3].xyz.y = sprite->vertex[2].xyz.y = (top + height) << 4;
-        sprite->vertex[2].xyz.z = 65535;
-        sprite->vertex[3].xyz.z = 65535;
-        sprite->vertex[0].xyz.z = 65535;
-    }
-    {
-        OptionFont *layout = &mojitb[font];
-        unsigned int step = OFontUVSize[font];
-        unsigned int u = layout->u + (glyph % layout->columns) * step;
-        int width = step - 2;
-        unsigned int v = layout->v + (glyph / layout->columns) * step;
-
-        x = u + 1;
+        step = OFontUVSize[font];
+        v = mojitb[font].v + (glyph / columns) * step;
+        u = mojitb[font].u + (glyph % columns) * step;
+        width = step - 2;
         y = v + 1;
+        x = u + 1;
+        sprite->vertex[0].uv.u = x << 4;
+        sprite->vertex[0].uv.v = y << 4;
+        sprite->vertex[1].uv.u = (x + width) << 4;
         sprite->vertex[2].uv.v = (y + width) << 4;
         sprite->vertex[1].uv.v = y << 4;
-        sprite->vertex[3].uv.v = (y + width) << 4;
-        sprite->vertex[0].uv.v = y << 4;
         sprite->vertex[2].uv.u = x << 4;
         sprite->vertex[3].uv.u = (x + width) << 4;
-        sprite->vertex[0].uv.u = x << 4;
-        sprite->vertex[1].uv.u = (x + width) << 4;
+        sprite->vertex[3].uv.v = (y + width) << 4;
     }
     return 1;
 }
