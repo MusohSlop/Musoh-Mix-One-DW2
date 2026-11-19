@@ -27,7 +27,6 @@ void kpmDispSetTags(KpmDisp *d, QWORD *tags, unsigned char *image, int page, int
 	int fbp;
 	int fbw;
 	int nx, ny;
-	int endx, endy;
 	int i, j;
 	int eop;
 
@@ -56,27 +55,22 @@ void kpmDispSetTags(KpmDisp *d, QWORD *tags, unsigned char *image, int page, int
 	} else {
 		off1 = (disph - imageh) / 2;
 	}
-	endx = skip0 + nx;
 	q = setDMAscTag(q, 0, 0, 0, 1, 0, 3);
-	endy = skip1 + ny;
 	q = setGIFtag(q, 0xe, 1, 0, 0, 0, 0, 2);
 	q = setBITBLTBUF(q, fbp, fbw, 0);
 	q = setTRXREG(q, 16, 16);
 	for (i = 0; i < mb0; i++) {
-		int destination_y = off1;
-
 		for (j = 0; j < mb1; j++) {
-			if (i >= skip0 && i < endx && j >= skip1 && j < endy) {
-				eop = (j == endy - 1 && i == endx - 1);
+			if (i >= skip0 && i < skip0 + nx && j >= skip1 && j < skip1 + ny) {
+				eop = (j == skip1 + ny - 1 && i == skip0 + nx - 1);
 				q = setDMAscTag(q, 0, 0, 0, 1, 0, 4);
 				q = setGIFtag(q, 0xe, 1, 0, 0, 0, 0, 2);
-				q = setTRXPOS(q, 0, off0 + i * 16, destination_y);
+				q = setTRXPOS(q, 0, off0 + i * 16, off1 + j * 16);
 				q = setTRXDIR(q, 0);
 				q = setGIFtag(q, 0, 0, 2, 0, 0, eop, 64);
 				q = setDMAscTag(q, 0, (unsigned int)image & 0x0fffffff, 0, 3, 0, 64);
 			}
 			image += 1024;
-			destination_y += 16;
 		}
 	}
 	setDMAscTag(q, 0, 0, 0, 7, 0, 0);
