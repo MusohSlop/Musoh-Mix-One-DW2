@@ -71,7 +71,7 @@ void move_to_target_org(Unit *unit,const Vector *destination,unsigned char desti
   difference.v[2]=target.v[2]-pz;
   difference.v[1]=0;difference.v[3]=1;
   ax=sdk_abs(difference.v[0]);az=sdk_abs(difference.v[2]);
-  /* Copy the block-local loads after the volatile abs: px/pz stay local (f4/f3 by
+  /* Copy the block-local loads after the sdk_abs asm statements (a full scheduling barrier): px/pz stay local (f4/f3 by
      local-alloc) and the long-lived copies inherit those registers by preference. */
   currentZ=pz;currentX=px;
   if(ax<az)length=ax+az-ax*0.5f;else length=ax+az-az*0.5f;
