@@ -47,8 +47,7 @@ bool CModelData::InitEnvelope()
     SShapeData *shape=shapeData;
     SEnvelopeData *envelope=envelopeData;
     SBlendVertex *vertices=vertexData;
-    SModelHeader *model;
-    for (int i=0;i<(model=header)->node_count;i++) {
+    for (int i=0;i<header->node_count;i++) {
         SSkeletonObj *object=GetSkeleton(i);
         SNodeData *node=object->node;
         if (node->vertices*node->shapes) {
@@ -70,17 +69,19 @@ bool CModelData::InitEnvelope()
             if (!matrices) return false;
             STargetData *target=(STargetData *)object->targets;
             CMatrix inverse;
+            int j=0;
             sceVu0CopyMatrix(inverse.m,__opRA3_A3_f__7CMatrix(&object->matrix));
             SShapeData *next=shape+1;
             Inverse__7CMatrix(&inverse);
-            for (int j=0;j<object->node->targets;j++) {
-                sceVu0MulMatrix(shape->matrices[j].m,inverse.m,GetSkeleton(target->node)->matrix.m);
+            if (object->node->targets > 0) do {
+                sceVu0MulMatrix(((CMatrix *)((unsigned)(j<<6)+(unsigned)shape->matrices))->m,inverse.m,GetSkeleton(target->node)->matrix.m);
                 Trace__FPCce("Skeleton[%d] Target %d\n",i,target->node);
                 target=(STargetData *)((char *)target+(target->count+1)*sizeof(STargetData));
-            }
+            } while (++j<object->node->targets);
             shape=next;
         }
     }
+    SModelHeader *model=header;
     envelopeCount=0;
     SPrimData *prim=prims;
     for (unsigned int i=0;i<(unsigned int)model->prim_count;) {

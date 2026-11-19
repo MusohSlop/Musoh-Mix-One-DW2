@@ -1,24 +1,25 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/019_stage2/anim_move_vertex_main.bindings.json",
- "functions": [
-  "0x226490"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 137,
- "paired_row_cursor": "Read both adjacent row pointers from the same table entry and capture the depth-advance flag at entry. The checker compares 720 of 724 bytes, resolves all 22 relocations and verifies the owned data. The candidate gains 35 original-offset matching words and loses one, for 43 of 181. The alignment score improves from 140 to 137.",
- "note": "control flow and math match; loop-invariant placement differs (orig keeps mode in s8 and spills two copies of flags&0x20, re-reads a->count before the inner loop); register assignment follows; wave091-C: snapshot count before vertex writes, retain full flags with short inner tests, and store p0 depth before p1. 154->145; mode mask hoisting and register allocation remain. Eight attempts capped.",
- "native_vertex_stride": "The exact vertex initializer relocates part and vertex references at +0x04/+0x08. This function walks packed 12-byte XYZ records, in steps of 12 or 24 as selected by the original separate word and halfword snapshots of flag 0x20. Pinned MISMATCH 712/724 bytes, score145 to140, 22 resolved relocations, all 24 rodata and eight lit4 bytes MATCH.",
- "r5_s5_mode": "s5: original keeps mode in s8 and recomputes mode&0x101 into a1 every row (not hoisted); spelling the test as mode&0x101 inside the loop gets it hoisted and spilled (141), int doubled with a halfword test 141, outer goto loop 189-241. Parked at 137."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/019_stage2/anim_move_vertex_main.bindings.json",
+  "functions": [
+    "0x226490"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 137,
+  "paired_row_cursor": "Read both adjacent row pointers from the same table entry and capture the depth-advance flag at entry. The checker compares 720 of 724 bytes, resolves all 22 relocations and verifies the owned data. The candidate gains 35 original-offset matching words and loses one, for 43 of 181. The alignment score improves from 140 to 137.",
+  "note": "control flow and math match; loop-invariant placement differs (orig keeps mode in s8 and spills two copies of flags&0x20, re-reads a->count before the inner loop); register assignment follows; wave091-C: snapshot count before vertex writes, retain full flags with short inner tests, and store p0 depth before p1. 154->145; mode mask hoisting and register allocation remain. Eight attempts capped.",
+  "native_vertex_stride": "The exact vertex initializer relocates part and vertex references at +0x04/+0x08. This function walks packed 12-byte XYZ records, in steps of 12 or 24 as selected by the original separate word and halfword snapshots of flag 0x20. Pinned MISMATCH 712/724 bytes, score145 to140, 22 resolved relocations, all 24 rodata and eight lit4 bytes MATCH.",
+  "r5_s5_mode": "s5: original keeps mode in s8 and recomputes mode&0x101 into a1 every row (not hoisted); spelling the test as mode&0x101 inside the loop gets it hoisted and spilled (141), int doubled with a halfword test 141, outer goto loop 189-241. Parked at 137.",
+  "s3_r27_helperF": "Baseline -dg only: the 30 register-only diffs come from the s8 mode / spilled flags&0x20 layout, not one swapped pair."
 }
