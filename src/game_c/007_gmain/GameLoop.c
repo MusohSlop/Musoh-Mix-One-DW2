@@ -1,4 +1,4 @@
-/* Nonmatching draft (from SDK-assisted A323), self-contained declarations; TODO move into include/007_gmain.h. */
+/* GameLoop (0x20dfa0). Self-contained declarations; TODO move into include/007_gmain.h. */
 #include "ee_macros.h"
 extern int wait_vsync(void);
 typedef unsigned int Quad __attribute__((mode(TI)));
@@ -52,13 +52,13 @@ int GameLoop(void)
     if(!(gGameMode&8)){
      int status=kSndWrapBGMstatus();
      if((previousStatus&status&1)&&(previousStatus&0x20)&&!(status&0x20)){
-      winCamera=1;
       if(gGameMode&0xc0){
        struct Actor459*a;
        dismount_horse(gPlayerData.unit);g_WinCamSetBaseDynamic(maindata.side,(const float*)&gPlayerData.actor->position,winBase,&rotation);
        a=gPlayerData.actor;ee_copy16(&a->position,winBase);ee_copy16(&a->previous,winBase);ee_copy16(&a->base,winBase);a->state=0;a->angle=rotation;SetViewBaseMATRIX(winBase,rotation);
-       if(gGameMode&0x40)SetPlayerMotion(61);else SetPlayerMotion(57);winCamera=1;
+       if(gGameMode&0x40)SetPlayerMotion(61);else SetPlayerMotion(57);
       }
+      winCamera=1;
      }
      if(winCamera){ClipDispUnit();if((gGameMode&0x10)&&fade_set_time()){Toggle(0x10);Toggle(2);}}
      if(SMES_MoveMess(!status))gGameModeSet|=0x100;previousStatus=status;
