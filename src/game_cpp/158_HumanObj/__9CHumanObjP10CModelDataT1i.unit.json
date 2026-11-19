@@ -1,24 +1,25 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2ed390"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 33,
- "blocker": "reload regs: left CModelObj vt lo_sum pseudo gets v0 from local-alloc (orig v1), which shifts the round-robin spill regs of the weapon SetActive/SetVisible and cloth-loop reloads (field3d0 type, pointer locals, Unit/loop forms tried)"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2ed390"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 33,
+  "blocker": "reload regs: left CModelObj vt lo_sum pseudo gets v0 from local-alloc (orig v1), which shifts the round-robin spill regs of the weapon SetActive/SetVisible and cloth-loop reloads (field3d0 type, pointer locals, Unit/loop forms tried)",
+  "note": "s3 r2 (33 kept; source lives in include/158_HumanObj.h, shared with Scene00): body statement orders (10), field3d0/clothNum in the init list, pointer locals, Visible-before-Active all 31-86. f3d0 after the weapon setters (31) moves the vtable lo_sum but the spilled weapon-pointer reloads (sp+12/sp+40) still take a0,a0,v0 instead of a0,v1,v0."
 }
