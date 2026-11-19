@@ -3,7 +3,7 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
     "2.9-ee-991111a"
   ],
@@ -19,5 +19,6 @@
   "score": 294,
   "note": "Recover four heading rectangles and two 24-byte ranked-display rectangle pairs. Use the shared pair base at cl3_mj_xy+0x30 and the original aligned eight-byte heads of the first rectangle in each pair. Whole 1884/1916 B MISMATCH, 62 grounded code relocations, no owned data.",
   "blocker": "Remaining saved-register assignments, rank and tie-scan loops, and rectangle-copy scheduling.",
-  "s3_note": "s3 deep: the original keeps the group-side counter i (a3) apart from m = i + 1 (s2) with an explicit copy back at the latch (same shape in the bubble-sort outer loop, plus a t7 copy of m for the inner bound). for (i = 0; i < 2; i = m) { m = i + 1; ... } and the do/while equivalent coalesce i into m's s2 (351 vs 294)."
+  "s3_note": "s3 deep: the original keeps the group-side counter i (a3) apart from m = i + 1 (s2) with an explicit copy back at the latch (same shape in the bubble-sort outer loop, plus a t7 copy of m for the inner bound). for (i = 0; i < 2; i = m) { m = i + 1; ... } and the do/while equivalent coalesce i into m's s2 (351 vs 294).",
+  "s3_profile": "s3 r17: moved to 990721-divnop with the TU (the six exact 068 units use it since tip b65b5195); same score under both compilers."
 }

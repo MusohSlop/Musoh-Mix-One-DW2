@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "nonmatching",
  "score": 81,
- "note": "Use shared Army and GroupInfo records and the matched replay selection, count and rank fields. The original uses signed halfword X and Y coordinates in an eight-byte table of two rows. The exact font creation routine returns a font slot, and the exact clear routine consumes an unsigned slot after the caller tests for a negative sentinel. The name table contains 256 pointer entries. Both passes read cl0buf after font calls. Byte-neutral at score 81. Whole 688/688 B MISMATCH with 24 grounded code relocations. The 24-byte switch table and its six relocations MATCH."
+ "note": "Use shared Army and GroupInfo records and the matched replay selection, count and rank fields. The original uses signed halfword X and Y coordinates in an eight-byte table of two rows. The exact font creation routine returns a font slot, and the exact clear routine consumes an unsigned slot after the caller tests for a negative sentinel. The name table contains 256 pointer entries. Both passes read cl0buf after font calls. Byte-neutral at score 81. Whole 688/688 B MISMATCH with 24 grounded code relocations. The 24-byte switch table and its six relocations MATCH.",
+ "s3_profile": "s3 r17: moved to 990721-divnop with the TU (the six exact 068 units use it since tip b65b5195); same score under both compilers."
 }

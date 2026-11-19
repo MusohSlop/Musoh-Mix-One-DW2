@@ -75,7 +75,7 @@ void get_next_field(Group *group)
     FieldPoint point;
     int delta[2];
     Group *target;
-    int direction, flags;
+    int direction, flags, hit;
 
     if (group->move == 4) {
         point.x = group->definition->base >> 4;
@@ -109,9 +109,10 @@ void get_next_field(Group *group)
             copy_point(&point, &group->fallback.point);
     } else if (group->wait == 0) {
         point.x = group->definition->destination >> 4;
-        flags = group->field_flags;
         point.z = group->definition->destination & 15;
-        if ((WALL(point) & group->field_flags) && group->fallback.packed)
+        hit = WALL(point) & group->field_flags;
+        flags = group->field_flags;
+        if (hit && group->fallback.packed)
             copy_point(&point, &group->fallback.point);
     } else {
         target = &group_info[group->side ^ 1][group->definition->target];
