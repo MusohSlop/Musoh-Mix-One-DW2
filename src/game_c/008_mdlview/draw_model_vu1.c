@@ -77,16 +77,16 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     const MdlPacketReference *reference;
     float (*normal_matrix)[4];
 
-    var_a1 = arg1;
     var_a2 = arg2;
     var_a3 = arg3;
+    var_a1 = arg1;
     temp_v1 = M2C_FIELD(arg0, u16 *, 0x2C) + 1;
     temp_s4 = M2C_FIELD((arg0 + (*(s32 *)0x70003FFC * 4)), void **, 0x10);
     M2C_FIELD(arg0, u16 *, 0x2C) = (u16) temp_v1;
     if ((short)temp_v1 < 3) {
-        var_a3 = 0x7FFE0;
-        var_a2 = 0x80;
         var_a1 = 0x6C000004;
+        var_a2 = 0x80;
+        var_a3 = 0x7FFE0;
         ((MdlPacketWord *)temp_s4)[2].d[0] = M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C)->tag.command;
         ((MdlPacketWord *)temp_s4)[3].d[0] = 0x88;
         {
@@ -161,8 +161,8 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 add_item_ambient(ambient, amb_item_musou, sp, difference, (float)var_v0_3, 32);
             }
             ee_vadd_xyzw(ambient, ambient, sp);
-            var_v0_4 = ambient;
             var_s1_2 = 2;
+            var_v0_4 = ambient;
             do {
                 if (*var_v0_4 >= 256.0f) {
                     *var_v0_4 = 254.72f;

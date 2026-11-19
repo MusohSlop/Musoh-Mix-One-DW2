@@ -12,110 +12,98 @@ typedef struct BowAimSettings {
     int invert_horizontal;
 } BowAimSettings;
 
-extern void BowLockOn(BowPlayer *player);
+/* FAKEMATCH: the original tail-calls BowLockOn(player) with the player still in a0 and no argument move
+   in the jump delay slot; an unprototyped declaration and an argument-less call reproduce that. */
+extern void BowLockOn();
+
+#define BOW_PI 3.1415927f
+#define BOW_PI2 6.2831855f
 
 void BowAiming(BowPlayer *player)
 {
-    f32 temp_f0;
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f2;
-    f32 temp_f2_2;
-    f32 temp_f2_3;
-    f32 temp_f2_4;
-    f32 var_f1;
-    f32 var_f1_2;
-    f32 var_f1_3;
-    f32 var_f1_4;
-    f32 var_f2;
-    f32 negative_limit;
-    BowActor *actor;
+    BowActor *actor = player->actor;
+    float base, aim;
+    /* One wrapped-delta variable serves both axes. */
+    f32 temp_f2_3, temp_f1_2, temp_f2_4, wrapped_delta, var_f2;
 
-    actor = player->actor;
     if (M2C_FIELD(actor, s16 *, 0x3C) == 0x4C) {
         player->lock = 0;
-        goto aim;
-    }
-    if (M2C_FIELD(player, s64 *, 8) == 0) {
-        BowLockOn(player);
+    } else if (M2C_FIELD(player, s64 *, 8) == 0) {
+        BowLockOn();
         return;
+    } else {
+        player->lock = 0;
     }
-    player->lock = 0;
-aim:
+    if (((const BowAimSettings *)&gstatus)->invert_horizontal == 1)
+        actor->aim_x -= (float)M2C_FIELD(player, s32 *, 0xC) / 127.0f * BOW_PI / 180.0f;
+    else
+        actor->aim_x += (float)M2C_FIELD(player, s32 *, 0xC) / 127.0f * BOW_PI / 180.0f;
     {
-        temp_f1 = actor->aim_x;
-        if (((const BowAimSettings *)&gstatus)->invert_horizontal == 1) {
-            var_f1 = temp_f1 - ((((f32) M2C_FIELD(player, s32 *, 0xC) / 127.0f) * 3.1415927f) / 180.0f);
+        float yaw = M2C_FIELD(actor, f32 *, 0x40);
+        aim = actor->aim_x - yaw;
+    }
+    base = M2C_FIELD(actor, f32 *, 0x40);
+    if (aim > BOW_PI) {
+        wrapped_delta = aim - BOW_PI2;
+    } else {
+        wrapped_delta = aim;
+        if (wrapped_delta <= -BOW_PI)
+            wrapped_delta += BOW_PI2;
+    }
+    if (wrapped_delta < -0.5235988f)
+    {
+        float t = base - 0.5235988f, r;
+        if (t > BOW_PI) {
+            r = t - BOW_PI2;
         } else {
-            var_f1 = temp_f1 + ((((f32) M2C_FIELD(player, s32 *, 0xC) / 127.0f) * 3.1415927f) / 180.0f);
+            r = t;
+            if (r <= -BOW_PI)
+                r += BOW_PI2;
         }
-        actor->aim_x = var_f1;
-        temp_f0 = M2C_FIELD(actor, f32 *, 0x40);
-        temp_f2 = actor->aim_x - temp_f0;
-        if (temp_f2 > 3.1415927f) {
-            var_f1_2 = temp_f2 - 6.2831855f;
+        actor->aim_x = r;
+    }
+    else if (wrapped_delta > 0.5235988f)
+    {
+        float t = base + 0.5235988f, r;
+        if (t > BOW_PI) {
+            r = t - BOW_PI2;
         } else {
-            var_f1_2 = temp_f2;
-            if (var_f1_2 <= -3.1415927f) {
-                var_f1_2 += 6.2831855f;
-            }
+            r = t;
+            if (r <= -BOW_PI)
+                r += BOW_PI2;
         }
-        if (var_f1_2 < -0.5235988f) {
-            temp_f2_2 = temp_f0 - 0.5235988f;
-            if (temp_f2_2 > 3.1415927f) {
-                var_f1_3 = temp_f2_2 - 6.2831855f;
-            } else {
-                var_f1_3 = temp_f2_2;
-                negative_limit = -3.1415927f;
-                goto block_23;
-            }
-            goto block_25;
+        actor->aim_x = r;
+    }
+    temp_f1_2 = actor->aim_y + ((((f32) (s32) M2C_FIELD(player, s64 *, 8) / 127.0f) * 3.1415927f) / 180.0f);
+    temp_f2_4 = temp_f1_2 - M2C_FIELD(actor, f32 *, 0x44);
+    temp_f2_3 = M2C_FIELD(actor, f32 *, 0x44);
+    actor->aim_y = temp_f1_2;
+    if (temp_f2_4 > 3.1415927f) {
+        wrapped_delta = temp_f2_4 - 6.2831855f;
+    } else {
+        wrapped_delta = temp_f2_4;
+        if (wrapped_delta <= -3.1415927f) {
+            wrapped_delta += 6.2831855f;
         }
-        if (var_f1_2 > 0.5235988f) {
-            var_f1_3 = temp_f0 + 0.5235988f;
-            if (var_f1_3 > 3.1415927f) {
-                var_f1_3 -= 6.2831855f;
-            } else {
-                negative_limit = -3.1415927f;
-block_23:
-                if (var_f1_3 <= negative_limit) {
-                    var_f1_3 += 6.2831855f;
-                }
-            }
-block_25:
-            actor->aim_x = var_f1_3;
-        }
-        temp_f2_3 = M2C_FIELD(actor, f32 *, 0x44);
-        temp_f1_2 = actor->aim_y + ((((f32) (s32) M2C_FIELD(player, s64 *, 8) / 127.0f) * 3.1415927f) / 180.0f);
-        temp_f2_4 = temp_f1_2 - temp_f2_3;
-        actor->aim_y = temp_f1_2;
-        if (temp_f2_4 > 3.1415927f) {
-            var_f1_4 = temp_f2_4 - 6.2831855f;
-        } else {
-            var_f1_4 = temp_f2_4;
-            if (var_f1_4 <= -3.1415927f) {
-                var_f1_4 += 6.2831855f;
-            }
-        }
-        if (var_f1_4 < -0.7853982f) {
-            var_f2 = temp_f2_3 - 0.7853982f;
-            if (var_f2 > 3.1415927f)
-                goto block_35;
-            goto block_36;
-        }
-        if (var_f1_4 > 0.7853982f) {
-            var_f2 = temp_f2_3 + 0.7853982f;
-            if (var_f2 > 3.1415927f) {
+    }
+    if (wrapped_delta < -0.7853982f) {
+        var_f2 = temp_f2_3 - 0.7853982f;
+        if (var_f2 > 3.1415927f)
+            goto block_35;
+        goto block_36;
+    }
+    if (wrapped_delta > 0.7853982f) {
+        var_f2 = temp_f2_3 + 0.7853982f;
+        if (var_f2 > 3.1415927f) {
 block_35:
-                var_f2 -= 6.2831855f;
-            } else {
+            var_f2 -= 6.2831855f;
+        } else {
 block_36:
-                if (var_f2 <= -3.1415927f) {
-                    var_f2 += 6.2831855f;
-                }
+            if (var_f2 <= -3.1415927f) {
+                var_f2 += 6.2831855f;
             }
-block_38:
-            actor->aim_y = var_f2;
         }
+block_38:
+        actor->aim_y = var_f2;
     }
 }

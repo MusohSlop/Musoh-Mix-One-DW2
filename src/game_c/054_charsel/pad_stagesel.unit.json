@@ -25,5 +25,6 @@
   "return from successful scan 283; snapshot current stage before transition stores 203",
   "scan until playable 270; explicit first and later success paths 422; direct reset return 84"
  ],
- "r2_index_load": "Right scan: index loaded from current_stage then stored as previous_stage; left sets direction before timer. Restores equal size and loop layout; 75->44. Remaining: constant/attempt register choice and beql vs beq on the scan back-edge."
+ "r2_index_load": "Right scan: index loaded from current_stage then stored as previous_stage; left sets direction before timer. Restores equal size and loop layout; 75->44. Remaining: constant/attempt register choice and beql vs beq on the scan back-edge.",
+ "s2_r6_agent": "s2 r6 (subagent): left scan: original li a0,7 before the slt with the byte address in v1 (ours 7 in v1 after the slt, address a0); right scan: original increments the index in place (t0+1) then bias t0+7, ours folds (index+1)+7 into index+8 from the old index (combine). Early branch target 0x3c vs 0x40. 11 index-update forms: 44 (best), index++;index%=8 58, index-1 ternary 97-119."
 }
