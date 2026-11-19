@@ -41,20 +41,24 @@ extern struct Gobject *pGobjHead;
 extern struct Gobject *pGob_tr;
 extern struct Gobject *pGob_tr_tmp;
 
+/* The original's attr copy at +0x3ec (daddu t1,t0; four andi on t1, the first on t0): a
+   non-user-variable argument makes the inliner copy it into the classifier's parameter. */
+static __inline__ unsigned int attr_ident(unsigned int a) { return a; }
+
 static __inline__ int classify_bounds(struct Gobject *object, unsigned int attr)
 {
     long clip1, clip2;
     stage_bbox_vec(object->box.minimum, object->box.maximum);
     clip1 = stage_bbox_clip1();
     clip2 = stage_bbox_clip2();
-    return stage_bbox_type(clip1, clip2, attr);
+    return stage_bbox_type(clip1, clip2, attr_ident(attr));
 }
 
 void general_object_clip2(int x0, int z0, int x1, int z1, int mode)
 {
-    /* Register-order device (not original intent): the parameter copies give x1/z1/z0 the
+    /* Register-order device (not original intent): the parameter copies give x0/z0/x1/z1 the
        original callee-saved registers. */
-    int xb = x1, xa = x0, zb = z1, za = z0;
+    int xa = x0, za = z0, xb = x1, zb = z1;
     struct Gobject *object;
     unsigned int attr, clear_mask;
     int type, i;

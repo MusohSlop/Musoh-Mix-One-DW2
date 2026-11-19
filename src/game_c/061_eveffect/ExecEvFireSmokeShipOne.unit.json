@@ -15,10 +15,10 @@
   "0x2ad8e0"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 5,
+ "state": "exact",
  "blocker": "register choice: alpha<<24 in a1 vs a0 inside pack_color; operand orders/locals tried",
  "note": "wave5/g7b: pack_color operand orders, param types and alpha locals tried: alpha<<24 must land in a1 (b<<16|r in a0) | wave6/NM2: at .cse the inlined pack_color is already (g<<8|b<<16)|(a<<24|255) (the 255 pairs with alpha); 16 operand orders/macro forms 5..83. The original smoke constructor identifies the green and blue tint state and the alpha decay step. The matched sheet layout identifies the two native vertex packets. Generated function bytes are unchanged.",
  "s2_r10_agent": "s2 r10 (subagent B): a quantity-tying difference, not a priority tie: at .cse the inlined pack_color is already (g<<8 | b<<16) | (a<<24 | 255), so local-alloc ties a<<24|255 to the alpha quantity (alpha, <<24, |255 share a0) and shade<<16 gets a1. The original must have had (g<<8 | a<<24) | (b<<16 | r), where |255 ties to shade<<16 (a0) and alpha stands alone in a1; the IOR reassociation looks like a tree-level fold in pack_color's body. Not tested further.",
- "s4_r17": "Seven inline split-statement color forms (high/low temps, |= chains, alpha local): 5-83, none below 5."
+ "s4_r17": "Seven inline split-statement color forms (high/low temps, |= chains, alpha local): 5-83, none below 5.",
+ "s4_r19_match": "MATCH (s4 helper): pack_color with hi = g<<8 and lo = b<<16|r in their own statements (reduce_expression_tree_depth otherwise re-pairs (G|A)|(B|R) as (G|B)|(A|R)), and the unused200 store before the pack, so b<<16 carries shade's REG_DEAD, sched1 issues it first, and the local-alloc priorities give the original v0/v1/a0/a1."
 }

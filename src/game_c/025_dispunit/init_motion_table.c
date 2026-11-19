@@ -51,6 +51,9 @@ void init_motion_table(DispUnit *unit, int type)
     Motion *motion;
     const unsigned char *scenario;
     char work[16];
+    /* FAKEMATCH: one temp shared by the scenario constant and the late gGameMode read is a global
+       pseudo, so local-alloc gives the scenario byte v1 and global-alloc gives the 5 a0. */
+    U t;
 
     gInitMotTblData.coord[1] = unit->coord[1];
     gInitMotTblData.pos[0] = unit->pos[0];
@@ -82,7 +85,8 @@ void init_motion_table(DispUnit *unit, int type)
         int key = type;
         int i, index;
 
-        if (!(gGameMode & 4) && *scenario == 5) {
+        /* FAKEMATCH: shared temp t (see its declaration). */
+        if (!(gGameMode & 4) && *scenario == (t = 5)) {
             key = 21;
             if (type != 20) key = (type == 22) ? 23 : type;
         }
@@ -104,9 +108,11 @@ void init_motion_table(DispUnit *unit, int type)
         unit->frames = moves;
         unit->attacks = attacks;
     }
-    if (gGameMode & 4)
+    /* FAKEMATCH: shared temp t (see its declaration). */
+    t = gGameMode;
+    if (t & 4)
         unit->pos[1] = 0.0f;
-    else if ((gGameMode & 0x12) == 2)
+    else if ((t & 0x12) == 2)
         unit->pos[1] = get_height2(unit->pos, unit->ground, work, 1);
     else
         unit->pos[1] = get_height2(unit->pos, unit->ground, work, 0);

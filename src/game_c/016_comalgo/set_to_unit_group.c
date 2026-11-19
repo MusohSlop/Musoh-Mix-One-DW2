@@ -247,8 +247,8 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
             u->a20 = 4;
             u->a21 = 0;
             u->range = 1000000.0f;
-            u->face = u->pitch = 0.0f;
             u->wait = 0;
+            u->face = u->pitch = 0.0f;
             u->mode = us->unit[us->leader].mode;
             u->slot = g->slot;
             u->kills = 0;
@@ -264,23 +264,23 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
             u->flags = g->flags;
             u->a2e = 0;
             if (g->def->type == 0) {
-                int hp;
+                int hp, lv;
                 if (maindata.character == 13 && g->index < FIRST_RESERVED_GROUP) u->a27 = 3;
                 else if (maindata.character == 27 && g->index < FIRST_RESERVED_GROUP) u->a27 = 12;
                 else u->a27 = unit_data_table[us->def->sub].kind;
                 u->action = 5;
                 u->attack = maindata.member.attack * 30 + 80;
                 u->defense = maindata.member.defense * 30 + 80;
-                hp = maindata.member.hp * 30 + (maindata.member.level * 10 + 150);
+                lv = maindata.member.level * 10 + 150;
+                hp = maindata.member.hp * 30 + lv;
+                u->a25 = 127;
                 u->lifemax = u->life = u->hpmax = u->hp = hp;
                 u->a26 = mem_lev_to[maindata.member.level].attributes[0];
-                u->a25 = 127;
                 u->a28 = mem_lev_to[maindata.member.skill].attributes[1];
                 u->a23 = maindata.member.skill * 2 + 2;
                 u->a24 = (u8)maindata.member.skill + 3;
             } else {
-                short share;
-                int a, b, c, d;
+                int a, b, c, d, share;
                 a = us->def->attack;
                 c = a * a * a / 50000;
                 u->attack = a - (c < 51 ? c : 50);
@@ -290,7 +290,7 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                 u->lifemax = u->life = us->def->hp * 2 / 3;
                 share = rest / n;
                 u->hpmax = u->hp = share;
-                rest -= share;
+                rest -= (short)share;
                 u->a25 = unit_data_table[us->def->sub].attack;
                 u->a26 = unit_data_table[us->def->sub].defense;
                 u->a28 = unit_data_table[us->def->sub].level;

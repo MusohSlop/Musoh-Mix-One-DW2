@@ -7,3 +7,4 @@ TU profiles are consolidated.
 | Date | TU | Function re-profiled | From | To | Unlocks |
 | --- | --- | --- | --- | --- | --- |
 | 11-19 17:35Z | 177_ModelObj | AddChunk__9CModelObj... (CBaseModelObj::AddChunk) | 990721 / 991111a | 991111 / 991111 (-fno-exceptions) | AddChunkShadowPacket__14CLightModelObj (828 B, s5) |
+| 11-19 17:40Z | 012_moji | dprint (new match) | - | 990721-olddor | gate saw no exact sidecar sibling; the TU's exact legacy units (no sidecars) use 990721/991111: check at the audit |
