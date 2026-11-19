@@ -93,10 +93,12 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
         u8 *input = *colors;
         for (int c = 0; c < 4; c++) {
             *output = *component > 1.0f ? *input : *input * *component;
-            component++; output++; input++;
+            component++;
+            output++;
+            input++;
         }
-        color.z = color.y = color.x = 0.0f;
         float epsilon = g_fEpsilon;
+        color.z = color.y = color.x = 0.0f;
         for (j = 0; j < 3; j++) {
             CVector reflected;
             sceVu0CopyVector(&reflected.x, g_vecLightDir[j]);
@@ -144,7 +146,8 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
             float value = *diffuseComponent + specularColor[c] * *specularComponent;
             *diffuseComponent = value;
             if (value > 255.0f) *diffuseComponent = 255.0f;
-            specularComponent++; diffuseComponent++;
+            specularComponent++;
+            diffuseComponent++;
         }
         sceVu0FTOI0Vector((int *)colorPacket, &rgba.x);
         position *= CSceneManager::m_pCamera->screen;
