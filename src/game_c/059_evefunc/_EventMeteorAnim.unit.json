@@ -1,23 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/059_evefunc/_EventMeteorAnim.bindings.json",
- "functions": [
-  "0x29cd78"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 30,
- "wave091_c": "Eight attempts capped. Scoped per-vertex packet pointers preserve addresses across conversion calls; short-lived size snapshots retain the scale across both VU sine/cosine operations. Nested angle-wrap blocks and typed manager update helper. 360 ->91, code1360/1372 bytes; owned .lit4 76 bytes at0x3baf84 MATCH. Remaining color pack allocation, saved coordinate copies and final update allocation. Snapshot-only615, FlagSwing profile562, scoped pointers142, embedded size snapshot126, short size scopes102, update helper/color store order91.",
- "wave118": "The packet repeats the same gray channel three times. Use one input and separate the channel shifts, recovering the original first two shifts and their registers. Whole MISMATCH1360/1372 B, 47 relocations, owned76-byte .lit4 MATCH. Saved projection copies and final manager update still differ.",
- "projection_packet": "Keep the projection result through the second vertex and use one local for the final wrapped angle. Form the two blue/green channels separately from the low gray and Q fields. Whole MISMATCH 1368/1372 bytes, 47 relocations, 76-byte owned .lit4 MATCH. Preserve the manager from the fourth corner and give the wrapped angle its own destination after the initial store. Use an unsigned shift for native fixed-point vertex coordinates. This recovers the 1372-byte extent at score 30, with all 76 literal bytes matching."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/059_evefunc/_EventMeteorAnim.bindings.json",
+  "functions": [
+    "0x29cd78"
+  ],
+  "tier": "exact-macro",
+  "state": "exact",
+  "wave091_c": "Eight attempts capped. Scoped per-vertex packet pointers preserve addresses across conversion calls; short-lived size snapshots retain the scale across both VU sine/cosine operations. Nested angle-wrap blocks and typed manager update helper. 360 ->91, code1360/1372 bytes; owned .lit4 76 bytes at0x3baf84 MATCH. Remaining color pack allocation, saved coordinate copies and final update allocation. Snapshot-only615, FlagSwing profile562, scoped pointers142, embedded size snapshot126, short size scopes102, update helper/color store order91.",
+  "wave118": "The packet repeats the same gray channel three times. Use one input and separate the channel shifts, recovering the original first two shifts and their registers. Whole MISMATCH1360/1372 B, 47 relocations, owned76-byte .lit4 MATCH. Saved projection copies and final manager update still differ.",
+  "projection_packet": "Keep the projection result through the second vertex and use one local for the final wrapped angle. Form the two blue/green channels separately from the low gray and Q fields. Whole MISMATCH 1368/1372 bytes, 47 relocations, 76-byte owned .lit4 MATCH. Preserve the manager from the fourth corner and give the wrapped angle its own destination after the initial store. Use an unsigned shift for native fixed-point vertex coordinates. This recovers the 1372-byte extent at score 30, with all 76 literal bytes matching.",
+  "match": "s3 r3: tile pointer taken before the RGBA pack (alpha constant born after the rgb value dies, so it reuses a0) and the wrapped angle stored through a manager pointer local."
 }
