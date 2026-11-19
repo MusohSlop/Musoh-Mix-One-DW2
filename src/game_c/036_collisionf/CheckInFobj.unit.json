@@ -21,5 +21,6 @@
   "coordinate_guards": "Separate the signed X and Z guards while preserving unordered float rejection and the conditional Z load. This restores all 204 code bytes of extent. Relocated MISMATCH with all four relocations and the bound .lit4 constant matched.",
   "blocker": "register allocation: z copied f20->f1 for the bound compare, cell address in s0/a3",
   "note": "wave091/E: 32->29 with cell base initialized then incremented; eight coordinate-copy/address variants exhausted. Remaining omitted z copy and cell-address registers.",
-  "r5_s5_z_copy": "s5 r1: 40 variants stay >=17: z/position[2] mix in each guard (late/mid/early z), inline InUpper/Cell helpers, separate base/sum pointer temps, [][] indexing (35). f1 copy of z for the upper Z compare and base-in-a3 allocation still missing."
+  "r5_s5_z_copy": "s5 r1: 40 variants stay >=17: z/position[2] mix in each guard (late/mid/early z), inline InUpper/Cell helpers, separate base/sum pointer temps, [][] indexing (35). f1 copy of z for the upper Z compare and base-in-a3 allocation still missing.",
+  "r5_s5_cse_copy": "s5: second reads of position[2] (scoped zz for either guard, assignment in the guard, z read after the guards): all 17."
 }

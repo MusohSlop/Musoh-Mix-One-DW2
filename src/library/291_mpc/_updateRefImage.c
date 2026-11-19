@@ -7,8 +7,8 @@ extern int _frame_center_vertical_offset[3];
 int _updateRefImage(int flag)
 {
     int picture_type = _picture_coding_type;
-    _sceMpegSys *sys = _theSceMpeg->sys;
     _RefImage *ref = 0;
+    _sceMpegSys *sys = _theSceMpeg->sys;
     _RefImage *tmp;
     int lim = (_picture_structure == 3) ? 2 : 4;
     int ret = 0;
@@ -76,22 +76,22 @@ int _updateRefImage(int flag)
         ref = _curBot;
         break;
     }
+    ref->flag[2] = _progressive_sequence;
     ref->flag[0] = _picture_coding_type;
     ref->flag[1] = _picture_structure;
-    ref->flag[2] = _progressive_sequence;
     ref->flag[3] = _progressive_frame;
     ref->flag[4] = _top_field_first;
+    ref->pts = _headerPts;
     ref->flag[5] = _repeat_first_field;
     ref->isValid = 0;
     ref->disp[0] = _frame_center_horizontal_offset[0];
     ref->disp[1] = _frame_center_horizontal_offset[1];
-    ref->pts = _headerPts;
-    ref->dts = _headerDts;
     ref->disp[2] = _frame_center_horizontal_offset[2];
     ref->disp[3] = _frame_center_vertical_offset[0];
     ref->disp[4] = _frame_center_vertical_offset[1];
     ref->disp[5] = _frame_center_vertical_offset[2];
     ref->dispWidth = _display_horizontal_size;
+    ref->dts = _headerDts;
     ref->dispHeight = _display_vertical_size;
     return ret;
 }

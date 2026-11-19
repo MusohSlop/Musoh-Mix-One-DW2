@@ -15,9 +15,9 @@
   "0x30e920"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 84,
+ "state": "exact",
  "blocker": "register allocation: original hoists the cb.type constant 6 into s7 for the inner PES loop and keeps size*8 in s0 (spilled), ours keeps the limit reloaded into s6 instead; stack-slot order of defData/entry pointer | LF: size*8 inline instead of limit local is worse (112)",
  "wave091": "Parameter size reused as bit limit116, early limit115, direct pack252, direct bitstream185, defData/e declaration swap90, callback type local84, separate initial index129. No improvement over84.",
- "wave091_C": "Seven fresh bounded checks: baseline84, long limit94, no-GCSE89, reused size with no-GCSE112, typed pointer-limit comparisons198, no-GCSE/no-rerun-cse203, typed callback fill407. Original84 retained. RTL: GCSE inserts sign_extend(limit) between LOOP_BEG and entry jump, making the PES loop phony. Removing that obstacle lets loop hoist constant6, but global allocation still spills/rematerializes it (5refs/180life) after assigning registers to limit, callback and mp. No source/header/profile change."
+ "wave091_C": "Seven fresh bounded checks: baseline84, long limit94, no-GCSE89, reused size with no-GCSE112, typed pointer-limit comparisons198, no-GCSE/no-rerun-cse203, typed callback fill407. Original84 retained. RTL: GCSE inserts sign_extend(limit) between LOOP_BEG and entry jump, making the PES loop phony. Removing that obstacle lets loop hoist constant6, but global allocation still spills/rematerializes it (5refs/180life) after assigning registers to limit, callback and mp. No source/header/profile change.",
+ "s2_r7_match": "s2 r7: MATCH. Four levers: (1) a one-pass do/while(0) around the labelled next_pack block (FAKEMATCH) puts a loop-begin note before the label (8-byte alignment at +0xc8, steal-from-target slot on the closing goto) while the exit tests stay outside any loop; (2) size * 8 inline instead of a limit local, so the PES loop is a real loop (constant 6 hoisted to s7, sign extension recomputed per test); (3) the SDK enum sceMpegCbType for cb.type (own alias set: the hdrPos load moves above the type store); (4) initialisations as statements in the order e, defFunc, defData, ret, cont with bp set after _sysbitInit, which puts the defData spill store after the call (sched1 LUID tie)."
 }
