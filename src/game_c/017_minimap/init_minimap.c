@@ -72,11 +72,11 @@ void init_minimap(void)
     MiniEnv *e;
     int i, j, k, l;
 
+    mm_data.size = 0;
     mm_data.toggle = 1;
     mm_data.enabled = 0;
     mm_data.alpha = 30;
     mm_data.visible = 1;
-    mm_data.size = 0;
     mm_data.buffer = 0;
     mm_data.force = 0;
     for (i = 0; i < 8; i++) {
@@ -94,23 +94,23 @@ void init_minimap(void)
     for (i = 0; i < 2; i++) {
         e = (MiniEnv *)m_a_env_on[i];
         *(u128 *)&e->tag = 0;
+        e->tag.NREG = 1;
         e->tag.NLOOP = 8;
         e->tag.EOP = 1;
-        e->tag.NREG = 1;
-        e->tag.REGS0 = 0xe;
-        e->vif[0] = 0x11000000;
-        e->vif[1] = 0;
-        e->vif[2] = 0;
         e->vif[3] = 0x50000009;
+        e->vif[1] = 0;
+        e->tag.REGS0 = 0xe;
+        e->vif[2] = 0;
+        e->vif[0] = 0x11000000;
         SetAlphaEnv(e->data, 2, 0x80, 0x80, 1);
         e->data[8] = 1;
         e->data[9] = 0x45;
         e->data[10] = 0x1213030212130302ULL;
         e->data[11] = 0x44;
         e->data[13] = 9;
+        e->data[12] = 0;
         e->data[14] = 0x61;
         e->data[15] = 0x15;
-        e->data[12] = 0;
     }
 
     for (i = 0; i < 2; i++) {
@@ -122,8 +122,8 @@ void init_minimap(void)
                 init_gourtex(blk, tim, 1);
                 v.v[0] = j * 9.875f + 769.0f;
                 v.v[1] = k * 9.875f + 1.0f;
-                v.v[2] = (j + 1) * 9.875f + 769.0f;
                 v.v[3] = k * 9.875f + 1.0f;
+                v.v[2] = (j + 1) * 9.875f + 769.0f;
                 sceVu0FTOI4Vector(&f, &v);
                 {
                     unsigned short left_u = f.h[0], left_v = f.h[2];
@@ -133,8 +133,8 @@ void init_minimap(void)
                     P16(blk, 0x30) = right_u;
                     P16(blk, 0x32) = right_v;
                 }
-                v.v[0] = j * 9.875f + 769.0f;
                 v.v[1] = (k + 1) * 9.875f + 1.0f;
+                v.v[0] = j * 9.875f + 769.0f;
                 v.v[2] = (j + 1) * 9.875f + 769.0f;
                 v.v[3] = (k + 1) * 9.875f + 1.0f;
                 sceVu0FTOI4Vector(&f, &v);
@@ -155,9 +155,9 @@ void init_minimap(void)
         }
     }
 
+    pgroup_buff.info = &group_info[0][maindata.leader];
     pgroup_buff.visible = 1;
     pgroup_buff.timer = 0;
-    pgroup_buff.info = &group_info[0][maindata.leader];
     blk = pgroup_buff.packet;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
@@ -169,14 +169,17 @@ void init_minimap(void)
     g = group_buff[0];
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 255; j++) {
+            g->info = &group_info[i][j];
             g->visible = 1;
             g->timer = 0;
-            g->info = &group_info[i][j];
             for (k = 0; k < 2; k++) {
                 blk = g->packet + k * 0x60;
                 MM_SPTEX_HEADER(blk);
                 init_spritex(blk + 32, tex0, 1);
-                v.v[0] = 168.0f; v.v[1] = 240.0f; v.v[2] = 184.0f; v.v[3] = 256.0f;
+                v.v[0] = 168.0f;
+                v.v[1] = 240.0f;
+                v.v[2] = 184.0f;
+                v.v[3] = 256.0f;
                 sceVu0FTOI4Vector(&f, &v);
                 MM_UV(blk + 32, 0x18, 0x1a, 0x28, 0x2a);
                 P64(blk + 32, 0x10) = 0x140808080ULL;
@@ -217,7 +220,10 @@ void init_minimap(void)
             MM_SPTEX_HEADER(blk);
             init_spritex(blk + 32, tex0, 1);
             P64(blk + 32, 0x10) = 0x160004000ULL;
-            v.v[0] = 168.0f; v.v[1] = 240.0f; v.v[2] = 184.0f; v.v[3] = 256.0f;
+            v.v[0] = 168.0f;
+            v.v[1] = 240.0f;
+            v.v[2] = 184.0f;
+            v.v[3] = 256.0f;
             sceVu0FTOI4Vector(&f, &v);
             MM_UV(blk + 32, 0x18, 0x1a, 0x28, 0x2a);
         }
@@ -229,7 +235,10 @@ void init_minimap(void)
                 blk = u->packet + j * 0x60;
             MM_SPTEX_HEADER(blk);
             init_spritex(blk + 32, tex0, 1);
-            v.v[0] = 168.0f; v.v[1] = 240.0f; v.v[2] = 184.0f; v.v[3] = 256.0f;
+            v.v[0] = 168.0f;
+            v.v[1] = 240.0f;
+            v.v[2] = 184.0f;
+            v.v[3] = 256.0f;
             sceVu0FTOI4Vector(&f, &v);
             MM_UV(blk + 32, 0x18, 0x1a, 0x28, 0x2a);
         }
@@ -239,15 +248,18 @@ void init_minimap(void)
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
             for (k = 0; k < 3; k++) {
-                fb->active = 0;
                 fb->x = fb->z = 0.0f;
                 fb->timer = 0;
+                fb->active = 0;
                 for (l = 0; l < 2; l++) {
                 blk = fb->packet + l * 0x60;
                     MM_SPTEX_HEADER(blk);
                     init_spritex(blk + 32, tex0, 1);
                     P64(blk + 32, 0x10) = ((u64)((k << 7) / 3) << 24) | 0x100408040ULL;
-                    v.v[0] = 448.0f; v.v[1] = 48.0f; v.v[2] = 512.0f; v.v[3] = 112.0f;
+                    v.v[0] = 448.0f;
+                    v.v[1] = 48.0f;
+                    v.v[3] = 112.0f;
+                    v.v[2] = 512.0f;
                     sceVu0FTOI4Vector(&f, &v);
                     MM_UV(blk + 32, 0x18, 0x1a, 0x28, 0x2a);
                 }
@@ -260,7 +272,10 @@ void init_minimap(void)
         blk = (unsigned char *)&compass[i];
         MM_HEADER(blk, 0x50000008, GT_TAG[0] + 1, (GT_TAG[1] & ~0xfULL) | 7);
         init_gourtex(blk + 32, tex0, 1);
-        v.v[0] = 480.0f; v.v[1] = 176.0f; v.v[2] = 512.0f; v.v[3] = 208.0f;
+        v.v[2] = 512.0f;
+        v.v[3] = 208.0f;
+        v.v[0] = 480.0f;
+        v.v[1] = 176.0f;
         sceVu0FTOI4Vector(&f, &v);
         P16(blk + 32, 0x32) = f.h[2];
         P16(blk + 32, 0x48) = f.h[0];

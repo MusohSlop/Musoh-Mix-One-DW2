@@ -287,14 +287,14 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
                 b = us->def->defense;
                 d = b * b * b / 50000;
                 u->defense = b - (d < 51 ? d : 50);
-                share = rest / n;
-                u->hp = u->hpmax = share;
                 u->lifemax = u->life = us->def->hp * 2 / 3;
+                share = rest / n;
+                u->hpmax = u->hp = share;
                 rest -= share;
+                u->a25 = unit_data_table[us->def->sub].attack;
                 u->a26 = unit_data_table[us->def->sub].defense;
                 u->a28 = unit_data_table[us->def->sub].level;
                 u->a27 = unit_data_table[us->def->sub].kind;
-                u->a25 = unit_data_table[us->def->sub].attack;
                 u->action = 6;
                 {
                     unsigned int rank = us->def->rank;

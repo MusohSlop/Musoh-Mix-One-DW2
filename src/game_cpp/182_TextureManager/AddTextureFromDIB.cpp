@@ -64,15 +64,15 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  short th=0;while(th<11){if((dib.height>>th)==2){th++;break;}th++;}if(th>=11)return 0;
  int paletteQwords=0,format=0;unsigned imageQwords;
  switch(dib.bits){case 8:paletteQwords=65;format=19;imageQwords=((unsigned)(dib.width*dib.height)>>4);break;case 24:case 32:imageQwords=((unsigned)(dib.width*dib.height)>>2);break;default:return 0;}
- short textureQwords=imageQwords+1;int total=textureQwords+(paletteQwords+sizeof(Header)/16);
+ short textureQwords=imageQwords+1;int headerQwords=paletteQwords+sizeof(Header)/16;int total=textureQwords+headerQwords;
  Header*h=(Header*)memalign(16,total*16);if(!h){Trace("(CTexture::ReadFromDIB) Cannot allocate memory 0x%0x qword.\n",total);return 0;}
+ const int width = dib.width, height = dib.height;
  const U64 dimensions = ((U64)th << 30) | ((U64)tw << 26);
  const U64 buffer = ((U64)tbw << 14) | 0x4000000000000000UL;
  const U64 mode = ((U64)format << 20) | 0x400000000UL;
  const U64 tex0 = (buffer | dimensions) | mode;
- h->texture.tex1 = 97;
  h->paletteCount = paletteQwords != 0;
- SetSize(h,dib.width,dib.height);
+ SetSize(h,width,height);
  const int palettePayload = paletteQwords - 1;
  const int texturePayload = textureQwords - 1;
  h->paletteSize = palettePayload;
@@ -81,6 +81,7 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  h->palettePsm=0;
  h->imageSize = texturePayload;
  SetEnv(&h->texture,tex0);
+ h->texture.tex1 = 97;
  ImagePacket *image = reinterpret_cast<ImagePacket *>(h + 1);
  ImagePacket *paletteImage = image + textureQwords;
  image->tag = (texturePayload | 0x8000) | 0x800000000000000ULL;
@@ -92,9 +93,10 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  case 8:
   while (--count != -1) *dst++=*src++;
   break;
- case 24:{
+ case 24:
+  if (--count != -1){
   Byte *blue=dst+2, *alpha=dst+3;
-  while (--count != -1){
+  do {
    Byte *const pixel = alpha - 3;
    pixel[0]=src[2];
    pixel[1]=src[1];
@@ -103,11 +105,13 @@ int CTextureManager::AddTextureFromDIB(const char*name){
    src+=3;
    *alpha=128;
    alpha = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(alpha) + 4);
+  } while (--count != -1);
   }
-  break;}
- case 32:{
+  break;
+ case 32:
+  if (--count != -1){
   Byte *alpha=dst+3, *blue=dst+2;
-  while (--count != -1){
+  do {
    Byte *const pixel = alpha - 3;
    pixel[0]=src[2];
    pixel[1]=src[1];
@@ -117,8 +121,9 @@ int CTextureManager::AddTextureFromDIB(const char*name){
    src+=4;
    *alpha=alpha_value;
    alpha = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(alpha) + 4);
+  } while (--count != -1);
   }
-  break;}
+  break;
  }
  if(paletteQwords){
   ImagePacket *pal = h->palette;

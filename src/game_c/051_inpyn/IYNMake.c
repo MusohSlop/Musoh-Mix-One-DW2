@@ -40,7 +40,7 @@ void IYNMake(int frame, u32 index, int x, int y, int visible)
 {
     Packet *pk;
     Sprite *sp;
-    int x0, x1, y0, y1, u0, u1, v0, v1;
+    int x0, x1, y0, y1, u1, v1;
 
     if (index < 14) {
         iyncp->visible[index] = visible;
@@ -86,32 +86,32 @@ void IYNMake(int frame, u32 index, int x, int y, int visible)
         } else {
             x0 = gScreenX + iynid[index].x + x;
         }
-        u0 = iynid[index].u;
-        u1 = u0 + iynid[index].u_span;
-        v0 = iynid[index].v;
         y0 = gScreenY + iynid[index].y / gResV_div + y / gResV_div;
-        sp->v[2].uv.u = u0 * 16;
         y1 = y0 + iynid[index].height / gResV_div;
+        sp->v[3].xyz.z = 0xffff;
+        sp->v[2].xyz.z = 0xffff;
+        sp->v[1].xyz.z = 0xffff;
+        sp->v[0].xyz.x = x0 * 16;
         x1 = x0 + iynid[index].width;
-        sp->v[3].uv.u = u1 * 16;
-        v1 = v0 + iynid[index].v_span;
         sp->v[0].xyz.y = y0 * 16;
-        sp->v[0].uv.v = v0 * 16;
+        sp->v[1].xyz.x = x1 * 16;
         sp->v[3].xyz.x = x1 * 16;
-        sp->v[1].uv.v = v0 * 16;
+        sp->v[1].xyz.y = y0 * 16;
+        sp->v[2].xyz.x = x0 * 16;
+        sp->v[2].xyz.y = y1 * 16;
+        sp->v[3].xyz.y = y1 * 16;
+        sp->v[0].xyz.z = 0xffff;
+        y0 = iynid[index].v;
+        x0 = iynid[index].u;
+        u1 = x0 + iynid[index].u_span;
         sp->v[1].uv.u = u1 * 16;
+        sp->v[3].uv.u = u1 * 16;
+        sp->v[0].uv.u = x0 * 16;
+        sp->v[2].uv.u = x0 * 16;
+        v1 = y0 + iynid[index].v_span;
+        sp->v[0].uv.v = y0 * 16;
+        sp->v[1].uv.v = y0 * 16;
         sp->v[2].uv.v = v1 * 16;
         sp->v[3].uv.v = v1 * 16;
-        sp->v[2].xyz.x = x0 * 16;
-        sp->v[1].xyz.y = y0 * 16;
-        sp->v[0].xyz.x = x0 * 16;
-        sp->v[2].xyz.y = y1 * 16;
-        sp->v[3].xyz.z = 0xffff;
-        sp->v[0].uv.u = u0 * 16;
-        sp->v[0].xyz.z = 0xffff;
-        sp->v[1].xyz.z = 0xffff;
-        sp->v[3].xyz.y = y1 * 16;
-        sp->v[2].xyz.z = 0xffff;
-        sp->v[1].xyz.x = x1 * 16;
     }
 }
