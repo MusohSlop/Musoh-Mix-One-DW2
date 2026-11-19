@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 90,
  "note": "Use the established volatile display divider at each vertex. Independent horizontal and vertical values preserve the four original reads and restore the 412-byte size. The remaining differences are vertex-field scheduling and temporary registers. Native menu, sprite and message-list records plus the two-word returned cursor position preserve all baseline instructions. Separate coordinate snapshots and earlier fixed-coordinate conversion worsened register and store scheduling.",
- "r5_s5_block_moves": "s5: blk.py block-move sweep 169->90."
+ "r5_s5_block_moves": "s5: blk.py block-move sweep 169->90.",
+ "r5_s5_narrow_load": "s5: the original loads position.y as a word (we get lhu because the y sum is narrowed into the halfword store); int fixed_y temporaries fix that but reorder everything (292, blk.py back to 167)."
 }
