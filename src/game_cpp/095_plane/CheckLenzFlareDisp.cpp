@@ -35,6 +35,8 @@ int CEffect3D::CheckLenzFlareDisp(float*pos,int*x,int*y){
    int dy=abs(*y-(int)v[1]);
    if(!(m_LenzFlag[i]?dx<100:dx<30))continue;
    if(dy>=50)continue;
+   /* FAKEMATCH: empty loop note stops loop.c moving the return block */
+   do{}while(0);
    return dy-20<0?0:dy-20;
   }
  }

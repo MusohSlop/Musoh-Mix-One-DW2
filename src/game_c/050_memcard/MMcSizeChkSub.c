@@ -36,21 +36,51 @@ static __inline__ int AdvanceSizeCheck(void)
     return CardResult(card);
 }
 
+/* CardResult for the two top-level checks: the extra card reads below lift card above the
+   Mc2Data high part in global-alloc priority, so card takes s1 and the missing-save arms
+   recompute their own pointer into it. */
+static __inline__ int SplitCardResult(MC2DATA *card)
+{
+    int result;
+    switch (Mc2GetMcType()) {
+    case 1:
+    case 3:
+        result = -11;
+        break;
+    /* FAKEMATCH: cases 0 and 2 as duplicate arms add a card ref; jump2 cross-jumps them */
+    case 0:
+        /* FAKEMATCH: identical-arm test on card adds refs; the branch dies with the merged arms */
+        if (card)
+            result = card->result;
+        else
+            result = card->result;
+        break;
+    case 2:
+        result = card->result;
+        break;
+    default:
+        result = Mc2Data.result;
+        break;
+    }
+    return result;
+}
+
 int MMcSizeChkSub(int show_errors)
 {
     int phase = Mc2Data.state - (Mc2Data.state / 3) * 3;
     MC2DATA *card = &Mc2Data;
     switch (show_errors) {
     case SIZE_CHECK_QUIET:
-        switch (CardResult(card)) {
+        switch (SplitCardResult(card)) {
         case CARD_UNFORMATTED:
             return PlainResult();
         case SAVE_ENTRY_MISSING: {
-            if (card->add_directory == 1) {
-                return CardResult(card);
+            MC2DATA *c = &Mc2Data;
+            if (c->add_directory == 1) {
+                return CardResult(c);
             } else {
-                if (card->free >= SAVE_CLUSTERS_REQUIRED) {
-                    card->state = STATE_AFTER_SIZE_CHECK;
+                if (c->free >= SAVE_CLUSTERS_REQUIRED) {
+                    Mc2Data.state = STATE_AFTER_SIZE_CHECK;
                     return 0;
                 }
                 return SIZE_CHECK_ERROR;
@@ -66,20 +96,21 @@ int MMcSizeChkSub(int show_errors)
             return PlainResult();
         }
     case SIZE_CHECK_SHOW_ERROR:
-        switch (CardResult(card)) {
+        switch (SplitCardResult(card)) {
         case CARD_UNFORMATTED:
             return ShowSizeMessage(MSG_UNFORMATTED_CARD);
         case SAVE_ENTRY_MISSING: {
-            if (card->add_directory == 1) {
-                card->message2 = MSG_NO_SAVE_DATA;
+            MC2DATA *c = &Mc2Data;
+            if (c->add_directory == 1) {
+                c->message2 = MSG_NO_SAVE_DATA;
                 MusouMCardKPuts();
-                return CardResult(card);
+                return CardResult(c);
             } else {
-                if (card->free >= SAVE_CLUSTERS_REQUIRED) {
-                    card->state = STATE_AFTER_SIZE_CHECK;
+                if (c->free >= SAVE_CLUSTERS_REQUIRED) {
+                    Mc2Data.state = STATE_AFTER_SIZE_CHECK;
                     return 0;
                 }
-                card->message2 = MSG_INSUFFICIENT_SPACE;
+                c->message2 = MSG_INSUFFICIENT_SPACE;
                 MusouMCardKPuts();
                 return SIZE_CHECK_ERROR;
             }

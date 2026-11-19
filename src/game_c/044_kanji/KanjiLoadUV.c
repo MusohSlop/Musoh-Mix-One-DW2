@@ -63,13 +63,17 @@ void KanjiLoadUV(char *text, int x, int y)
     while (*text) {
         unsigned char first = text[0], second = text[1];
         if ((unsigned char)(first + 0x80) < 0x20 || (unsigned char)(first + 0x20) < 0x1d) {
-            KanjiGlyph *glyph = &KanjiFont[FindGlyph((first << 8) | second)];
-            text++;
-            FlushCache(0);
-            sceGsSetDefLoadImage(&image, (short)(gulTexData[2].address >> 6), 16, 20, x, y,
-                                KANJI_CELL_SIZE, KANJI_CELL_SIZE);
-            FlushCache(0);
-            sceGsExecLoadImage(&image, glyph->pixels);
+            unsigned int index = FindGlyph((first << 8) | second);
+            /* FAKEMATCH: loop notes weight the glyph and coordinate uses */
+            do {
+                KanjiGlyph *glyph = &KanjiFont[index];
+                text++;
+                FlushCache(0);
+                sceGsSetDefLoadImage(&image, (short)(gulTexData[2].address >> 6), 16, 20, x, y,
+                                    KANJI_CELL_SIZE, KANJI_CELL_SIZE);
+                FlushCache(0);
+                sceGsExecLoadImage(&image, glyph->pixels);
+            } while (0);
             sceGsSyncPath(0, 0);
             x += KANJI_CELL_SIZE;
         }

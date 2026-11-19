@@ -90,7 +90,7 @@ static __inline__ float *effect_bone_matrix2(EffectBone *bones, int bone, int si
 typedef union BoneSlot { float *p; float f; int i; } BoneSlot;
 static __inline__ float *effect_bone_matrixT(s8 *actor, int bone, int size)
 {
-    int f = *(int *)0x70003FFC; int t = bone * size; t += *(int *)(actor + 0xC); t += f * 4; return *(float **)&((BoneSlot *)(t + 0x80))->f;
+    int f = *(int *)0x70003FFC; int t = size * bone; t += *(int *)(actor + 0xC); t += f * 4; return *(float **)&((BoneSlot *)(t + 0x80))->f;
 }
 void set_effects(void) {
     float sp[4] __attribute__((aligned(16)));
@@ -136,8 +136,8 @@ void set_effects(void) {
             frame = M2C_FIELD(var_s1, EffectActor **, 0x18);
             if (frame->motion >= 0x80) {
                 var_s4 = 0;
-                var_s3 = var_s1 + 0x2A;
                 do {
+                    var_s3 = var_s1 + 0x2A + var_s4;
                     temp_a3 = ((s32) M2C_FIELD(var_s1, EffectActor **, 0x18)->animation->effect_parts >> (var_s4 * 4)) & 0xF;
                     if (temp_a3 != 0) {
                         if (temp_a3 == 1) {
@@ -187,7 +187,6 @@ void set_effects(void) {
                         }
                     }
                     var_s4 += 1;
-                    var_s3 += 1;
                 } while (var_s4 < 2);
             } else {
                 M2C_FIELD(var_s1, s8 *, 0x2A) = -1;
