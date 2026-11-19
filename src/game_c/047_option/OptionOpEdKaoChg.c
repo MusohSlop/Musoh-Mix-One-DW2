@@ -97,17 +97,14 @@ int OptionOpEdKaoChg(void)
 
     if (ocp->group == RESTRICTED_GROUP &&
         !IsSelectable(FindCharacter(gstatus.roster.groups.cast.restricted))) {
-        /* FAKEMATCH: single-pass do/while; its loop notes reproduce the original loop-entry copies and alignment. */
-        do {
-            for (i = 0; i < OPENING_PORTRAITS; i++) {
-                if (oe_extinpmap[i] == 1 &&
-                    i != FindCharacter(gstatus.roster.groups.cast.other[0]) &&
-                    i != FindCharacter(gstatus.roster.groups.cast.other[1])) {
-                    gstatus.roster.groups.cast.restricted = oped_char2modelno[i];
-                    break;
-                }
+        for (i = 0; i < OPENING_PORTRAITS; i++) {
+            if (oe_extinpmap[i] == 1 &&
+                i != FindCharacter(gstatus.roster.groups.cast.other[0]) &&
+                i != FindCharacter(gstatus.roster.groups.cast.other[1])) {
+                gstatus.roster.groups.cast.restricted = oped_char2modelno[i];
+                break;
             }
-        } while (0);
+        }
     }
 
     ocp->position++;
