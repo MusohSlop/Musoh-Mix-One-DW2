@@ -13,9 +13,10 @@ int check_near_unit(Unit*unit,Units*ownGroup,int targetGroup){
  target=enemy->unit;
  for(i=0;i<9;i++,target++){
   if(!target->dead||target->visible){
-   if(get_direction(&angle,unit->pos,target->pos)){selected=i;nearest=0;result=1;break;}
-   angle=unit->desiredHeading-angle;
-   if(sdk_abs(WrapAngle(angle))<0.7853981852531433f){float distance=Distance3(unit->pos,target->pos);if(distance<=nearest){nearest=distance;selected=i;result=1;}}
+   if(!get_direction(&angle,unit->pos,target->pos)){
+    angle=unit->desiredHeading-angle;
+    if(sdk_abs(WrapAngle(angle))<0.7853981852531433f){float distance=Distance3(unit->pos,target->pos);if(distance<=nearest){nearest=distance;selected=i;result=1;}}
+   }else{selected=i;nearest=0;result=1;break;}
   }
  }
  if(result==1){
@@ -26,12 +27,13 @@ int check_near_unit(Unit*unit,Units*ownGroup,int targetGroup){
   target=ownGroup->unit;
   for(i=0;i<9;i++,target++){
    if(!target->dead&&unit->index!=i){
-    if(get_direction(&angle,unit->pos,target->pos)){result=0;break;}
-    angle=unit->desiredHeading-angle;
-    if(sdk_abs(WrapAngle(angle))<1.2217305898666382f){
-     float distance=Distance3(unit->pos,target->pos);
-     if((sdk_abs(WrapAngle(angle))<0.7853981852531433f||distance<=150.0f)&&distance<=nearest){result=0;break;}
-    }
+    if(!get_direction(&angle,unit->pos,target->pos)){
+     angle=unit->desiredHeading-angle;
+     if(sdk_abs(WrapAngle(angle))<1.2217305898666382f){
+      float distance=Distance3(unit->pos,target->pos);
+      if((sdk_abs(WrapAngle(angle))<0.7853981852531433f||distance<=150.0f)&&distance<=nearest){result=0;break;}
+     }
+    }else{result=0;break;}
    }
   }
  }

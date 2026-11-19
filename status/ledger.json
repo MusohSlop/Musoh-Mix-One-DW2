@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-19T12:07:50+00:00",
+ "generated_utc": "2026-11-19T13:04:17+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -190,7 +190,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/SetGraphicMode.c",
-   "score": 129
+   "score": 105
   },
   {
    "address": "0x201470",
@@ -1563,7 +1563,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/008_mdlview/draw_model_vu1.c",
-   "score": 187
+   "score": 184
   },
   {
    "address": "0x20f290",
@@ -2875,7 +2875,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/get_target_unit.c",
-   "score": 180
+   "score": 178
   },
   {
    "address": "0x218a10",
@@ -3581,7 +3581,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/017_minimap/draw_minimap.c",
-   "score": 163
+   "score": 64
   },
   {
    "address": "0x225cf8",
@@ -4314,9 +4314,8 @@
    "size": 676,
    "tu": "022_object.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/022_object/BowAiming.c",
-   "score": 91
+   "state": "exact",
+   "unit": "main:src/game_c/022_object/BowAiming.c"
   },
   {
    "address": "0x22da28",
@@ -5291,7 +5290,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/027_grpalgo/battle_algo.c",
-   "score": 130
+   "score": 105
   },
   {
    "address": "0x23b068",
@@ -8528,9 +8527,8 @@
    "size": 1076,
    "tu": "043_miyalist.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/043_miyalist/getList.c",
-   "score": 117
+   "state": "exact",
+   "unit": "main:src/game_c/043_miyalist/getList.c"
   },
   {
    "address": "0x258bc8",
@@ -8702,7 +8700,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsLoopPlConvert.c",
-   "score": 141
+   "score": 140
   },
   {
    "address": "0x25af40",
@@ -10558,7 +10556,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionCsr1Put.c",
-   "score": 169
+   "score": 90
   },
   {
    "address": "0x27b718",
@@ -15318,7 +15316,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/063_evefcty/_SetDispPosAll2.c",
-   "score": 127
+   "score": 18
   },
   {
    "address": "0x2b3440",
@@ -16349,7 +16347,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/071_gagedisp/GDISP_MoveEnemy.c",
-   "score": 15
+   "score": 13
   },
   {
    "address": "0x2c0118",
@@ -18416,9 +18414,8 @@
    "size": 2156,
    "tu": "108_Scene01.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/108_Scene01/Init__8CScene01RC13_SOpeningInfo.cpp",
-   "score": 13
+   "state": "exact-macro",
+   "unit": "main:src/game_cpp/108_Scene01/Init__8CScene01RC13_SOpeningInfo.cpp"
   },
   {
    "address": "0x2d4020",
@@ -18561,9 +18558,8 @@
    "size": 1752,
    "tu": "112_Scene03.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/112_Scene03/Update.cpp",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_cpp/112_Scene03/Update.cpp"
   },
   {
    "address": "0x2d6130",
@@ -19477,7 +19473,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/135_OpeningManager/RunOpening.cpp",
-   "score": 14
+   "score": 2
   },
   {
    "address": "0x2e2900",
@@ -27462,9 +27458,8 @@
    "size": 716,
    "tu": "287_pack.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/287_pack/sceMpegDemuxPssRing.c",
-   "score": 84
+   "state": "exact",
+   "unit": "main:src/library/287_pack/sceMpegDemuxPssRing.c"
   },
   {
    "address": "0x30ebf0",
@@ -28529,7 +28524,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/291_mpc/_updateRefImage.c",
-   "score": 129
+   "score": 81
   },
   {
    "address": "0x314a00",
@@ -30868,9 +30863,8 @@
    "size": 5536,
    "tu": "344_vfprintf.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/344_vfprintf/vfprintf_r.c",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/library/344_vfprintf/vfprintf_r.c"
   },
   {
    "address": "0x321308",
