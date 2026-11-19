@@ -40,9 +40,13 @@ u64 LoadTim2ImgToAdr(void *pixels,Tim2Image *image,u64 address)
  case TIM2_INDEXED8: psm = GS_PSMT8; break;
  }
  adjusted_width=width;
- adjusted_height=height;
+ /* FAKEMATCH: identical arms. The sign test adds an address ref before flow (and the store a
+    height ref, so height outranks width for s2); jump2 merges the arms and deletes the test. */
+ if ((long long)address < 0) adjusted_height=height; else adjusted_height=height;
+ /* FAKEMATCH: identical arms. The test and the duplicated shift give the u64 address 9 refs, so
+    global-alloc ranks it above psm (s0/s1 as in the original); jump2 merges the arms. */
+ if ((long long)address < 0) address>>=6; else address>>=6;
  get_buff_w(psm,&adjusted_width,&adjusted_height);
- address>>=6;
  {
   unsigned short blocks = (adjusted_width + 63) / 64;
   sceGsSetDefLoadImage(env, address, blocks, psm, 0, 0, width, height);
