@@ -30,5 +30,6 @@
   "angle uses i+1 and increment in loop header106 retained; eight-attempt cap"
  ],
  "stage136": "Native VIF/GIF headers and Gouraud-texture records follow the matching init_gourtex3 and init_gourtex constructors. Each vertex spans 24 bytes, the fan has eight bytes of trailing padding, and the fan and strip records occupy 96 and 112 bytes. The player view spans 592 bytes and uses the native MiniFixed conversion output. Eight pinned builds retain identical relocated instructions at score 22 and 3156 bytes. The 48-byte literal pool matches. The first strip UV pointer still reloads from the stack.",
- "r5_s5_block_moves": "s5: block-move statement climber over the vertex setup and strip loop stores (22->12). Left: the strip loop reloads &v[0] for sceVu0ApplyMatrix from its spill slot (184(sp)) where the original reuses v1 from the ee_copy16 just above."
+ "r5_s5_block_moves": "s5: block-move statement climber over the vertex setup and strip loop stores (22->12). Left: the strip loop reloads &v[0] for sceVu0ApplyMatrix from its spill slot (184(sp)) where the original reuses v1 from the ee_copy16 just above.",
+ "r5_s5_loop_perm": "s5: 400 random orders of the eight strip-loop stores from the 12 build: none lower."
 }
