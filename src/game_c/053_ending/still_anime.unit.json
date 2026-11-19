@@ -1,29 +1,29 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2906c8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 16,
- "fade_interval": "Test the hold phase using its cumulative upper bound after the fade-in guard. This preserves the signed duration guard, fade phases and both interpolation call sites. Restores 516-byte extent and 109/129 original-offset words from 33/129, with 11 resolved relocations and no owned data. The alignment score rises from 25 to 30.",
- "note": "wave5/g5: SCE_GS_SET_RGBAQ colour, chained vertex stores, no anim/p locals: 96-460. Exact ending_funccall passes an unsigned sequence tick, while still_anime consumes only the per-still time. The original 60-frame fade, 120-frame hold, and fade-out use the native GS RGBAQ word from 0x2907a4. The signed height and its vertical divisor are sampled separately after the Y position, as in the original projection. Direct MISMATCH 520/516 bytes, 11 relocations, no owned data. All comparison rows equal the baseline. | s3 r6: elapsed in-place -180, unsigned elapsed, no elapsed variable, late elapsed, alpha set per arm 25-55.",
- "blocker": "Hold test as (unsigned)(elapsed - 60) < 120 gives the original addiu/sltiu pair (30->25). Left: elapsed in v1 plus a copy to a3 per call (original loads the time straight into a3; greg gives elapsed no a3 preference), alpha a0 instead of v1; 520/516 B.",
- "attempts_2026_11_17": [
-  "unsigned sequence tick and native RGBAQ 25, identical function bytes",
-  "dimension row pointer 44, independent signed height sample 25",
-  "explicit packed tint sample 25"
- ],
- "s2_r14_agent": "s2 r14 (subagent B): 25 -> 16: Kajyuu's second argument as -elapsed + 60 (no constant register) lets the a1 value come first, so elapsed dies at its a3 argument copy; global.c's prune_preferences then keeps elapsed's a3 preference (it drops it when the pseudo is live where the hard reg is set). All registers, size and branches match. Left: 4 opcode rows at both calls (negu/addiu vs the original li 60/subu): needs the li/subu shape with the subtraction before the a3 copy."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2906c8"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 16,
+  "fade_interval": "Test the hold phase using its cumulative upper bound after the fade-in guard. This preserves the signed duration guard, fade phases and both interpolation call sites. Restores 516-byte extent and 109/129 original-offset words from 33/129, with 11 resolved relocations and no owned data. The alignment score rises from 25 to 30.",
+  "note": "wave5/g5: SCE_GS_SET_RGBAQ colour, chained vertex stores, no anim/p locals: 96-460. Exact ending_funccall passes an unsigned sequence tick, while still_anime consumes only the per-still time. The original 60-frame fade, 120-frame hold, and fade-out use the native GS RGBAQ word from 0x2907a4. The signed height and its vertical divisor are sampled separately after the Y position, as in the original projection. Direct MISMATCH 520/516 bytes, 11 relocations, no owned data. All comparison rows equal the baseline. | s3 r6: elapsed in-place -180, unsigned elapsed, no elapsed variable, late elapsed, alpha set per arm 25-55.",
+  "blocker": "Hold test as (unsigned)(elapsed - 60) < 120 gives the original addiu/sltiu pair (30->25). Left: elapsed in v1 plus a copy to a3 per call (original loads the time straight into a3; greg gives elapsed no a3 preference), alpha a0 instead of v1; 520/516 B.",
+  "attempts_2026_11_17": [
+    "unsigned sequence tick and native RGBAQ 25, identical function bytes",
+    "dimension row pointer 44, independent signed height sample 25",
+    "explicit packed tint sample 25"
+  ],
+  "s2_r14_agent": "s2 r14 (subagent B): 25 -> 16: Kajyuu's second argument as -elapsed + 60 (no constant register) lets the a1 value come first, so elapsed dies at its a3 argument copy; global.c's prune_preferences then keeps elapsed's a3 preference (it drops it when the pseudo is live where the hard reg is set). All registers, size and branches match. Left: 4 opcode rows at both calls (negu/addiu vs the original li 60/subu): needs the li/subu shape with the subtraction before the a3 copy."
 }
