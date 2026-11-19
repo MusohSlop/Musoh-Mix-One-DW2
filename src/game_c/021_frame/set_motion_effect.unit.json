@@ -16,7 +16,7 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 109,
+ "score": 6,
  "blocker": "2100/2108 B at 109: the 107 test reloads f->current in the original, npc is computed before fptosi without a copy, arrow pointer p lives in v1 then a0.",
  "note": "wave091/E second pass: eight bounded attempts. Baseline156; function-wide npc156, direct current reads170, sound helper outlined/rejected, CopyPosition helper176, reuse t158 (correct stack size but rotates frame/matrix), reuse bone167. Swap assembler156; no source retained.",
  "abi_phase_resume": {
@@ -30,5 +30,6 @@
  },
  "wave119": "Original SetArrow2 returns one in v0. Use its typed vector/owner pointers, exact unsigned msSeOn3D channel/id, and the byte-unit SetCharaVoice argument. Seven checks, whole MISMATCH 2116/2108 bytes, all emitted words and relocations unchanged at score 144. The six original smoke/splash call windows already match interleaved FP and integer argument setup.",
  "native_sound_offset": "Form the base sound index before adding the scaled ground offset. This restores two original words in the displaced three-instruction block. Relocation-aware comparison improves from 144 to 135 at 2116 of 2108 bytes, with 250 of 527 words matching at their original offsets and all 31 relocations resolved.",
- "s4_npc_cur": "135->109: computing fptosi(f->current) into t before npc (int npc; t = fptosi(...); npc = ...) drops the npc copy and the extra saved register (frame 272->256, s0-s5 like the original); the 107 test reads cur. Original still computes npc before the fptosi call (sltu in its delay slot) without a copy: npc-first forms bring the copy back (127-135). Rejected: no cur variable (131-149), cur placement (118), direct npc args (261), pitch temp (135)."
+ "s4_npc_cur": "135->109: computing fptosi(f->current) into t before npc (int npc; t = fptosi(...); npc = ...) drops the npc copy and the extra saved register (frame 272->256, s0-s5 like the original); the 107 test reads cur. Original still computes npc before the fptosi call (sltu in its delay slot) without a copy: npc-first forms bring the copy back (127-135). Rejected: no cur variable (131-149), cur placement (118), direct npc args (261), pitch temp (135).",
+ "s4_r19": "109->6, exact 2108 B (s4 helper): function-level int ch replaces npc (ch = u->bytes[23] != 0 before fptosi, later reused as ch = !u->bytes[23] ? 2 : 3 for msSeOn3D); block-local int t in the se and motion==5 blocks; arrow passed directly (no p); the 107 test reads u->frame.current (a distinct MEM for gcse, so it reloads); f = &u->frame after the bytes[40] return; and the 107-block test as fptosi(f->current) == (bone = (a = f->animation)->voice_frame). Left: lwc1 $f2 (cur) sits before andi and the gcse-inserted lhu a1, where the original has it last before the branch (likely also a PRE insertion). Direct f->current reads in the 110/103/105 tests: 33. olddor also 6."
 }

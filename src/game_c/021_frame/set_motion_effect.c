@@ -34,16 +34,17 @@ void set_motion_effect(FrameUnit *u)
     float pos[2][4] __attribute__((aligned(16)));
     SmeVector d, arrow;
     float m[4][4] __attribute__((aligned(16)));
-    Frame *f = &u->frame;
+    Frame *f;
     RideInfo *ride;
     unsigned int ground;
     unsigned short size;
     float *p;
-    int se, t, bone;
+    int se, t, bone, ch;
     float cur;
 
     if (u->bytes[40] == 26)
         return;
+    f = &u->frame;
     if (f->current == f->speed
         && (f->motion == 100 || f->motion == 74 || f->motion == 75 || f->motion == 76)) {
         ee_unit_matrix(m);
@@ -51,15 +52,12 @@ void set_motion_effect(FrameUnit *u)
         if (!u->bytes[23]) {
             use_player_bow();
             sceVu0ApplyMatrix(arrow, m, gShootPosition[0]);
-            p = arrow;
         } else if (f->active) {
             sceVu0ApplyMatrix(arrow, m, gShootPosition[1]);
-            p = arrow;
         } else {
-            p = arrow;
-            ee_copy16(p, &f->pivot_x);
+            ee_copy16(arrow, &f->pivot_x);
         }
-        SetArrow2((struct Vector *)p, (struct Vector *)&f->view_count,
+        SetArrow2((struct Vector *)arrow, (struct Vector *)&f->view_count,
                   (struct ArrowOwner *)u, f->motion == 100 ? 0 : f->motion - 74);
     }
     if (!f->active)
@@ -70,7 +68,7 @@ void set_motion_effect(FrameUnit *u)
     if ((f->motion == 110 && cur == f->speed)
         || (f->motion == 103 && cur == FRAMES(f) - f->speed)
         || (f->motion == 105 && cur == FRAMES(f) - f->speed)
-        || (f->motion == 107 && cur == 27.0f)) {
+        || (f->motion == 107 && u->frame.current == 27.0f)) {
         pos[0][0] = 0.0f;
         pos[0][1] = -50.0f;
         pos[0][2] = -100.0f;
@@ -113,9 +111,7 @@ void set_motion_effect(FrameUnit *u)
     if (f->motion >= 128) {
         Animation *a;
 
-        t = fptosi(f->current);
-        a = f->animation;
-        if (t == a->voice_frame) {
+        if (fptosi(f->current) == (bone = (a = f->animation)->voice_frame)) {
             int voice = a->voice;
 
             switch (voice) {
@@ -139,22 +135,20 @@ void set_motion_effect(FrameUnit *u)
             msSeOn3D(u->bytes[23] != 0, 22, 60, &f->pivot_x);
     }
     {
-        int npc;
-
+        ch = u->bytes[23] != 0;
         t = fptosi(f->current);
-        npc = u->bytes[23] != 0;
         if (t == f->entry->se_frame) {
             se = f->entry->se;
             if (se == 21)
-                msSeOn3D(npc, 21, 60, &f->pivot_x);
+                msSeOn3D(ch, 21, 60, &f->pivot_x);
             else
-                msSeOn3D(npc, se, rand() % 4 + 58, &f->pivot_x);
+                msSeOn3D(ch, se, rand() % 4 + 58, &f->pivot_x);
         }
     }
     if ((unsigned short)(f->motion - 14) < 2 && f->current == f->speed)
         se = 1;
     else if (f->motion == 5 || (unsigned short)(f->motion - 7) < 4) {
-        t = fptosi(f->current);
+        int t = fptosi(f->current);
         if (t != 1) {
             if (t == 21)
                 se = 1;
@@ -169,10 +163,11 @@ void set_motion_effect(FrameUnit *u)
             int ground_sound = se + 2;
             se = ground_sound + 2 * ground;
         }
-        msSeOn3D(!u->bytes[23] ? 2 : 3, se, 60, &f->x);
+        ch = !u->bytes[23] ? 2 : 3;
+        msSeOn3D(ch, se, 60, &f->x);
     }
     if (f->motion == 5) {
-        t = fptosi(f->current);
+        int t = fptosi(f->current);
         if (t == 1)
             bone = ride->side ? 9 : 8;
         else if (t == 21)
