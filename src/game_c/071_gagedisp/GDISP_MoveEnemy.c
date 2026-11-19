@@ -35,7 +35,7 @@ void GDISP_MoveEnemy(void)
         return;
     }
     {
-        int max, life, team_id;
+        int max, life, team_id, bound;
 
         GdEnNameID = unit->name;
         max = unit->max < 2 ? 1 : unit->max;
@@ -49,13 +49,14 @@ void GDISP_MoveEnemy(void)
         if (unit->unit_id != GdEnUnitID || unit->group_id != GdEnGroupeID) {
             GdEnUnitID = unit->unit_id;
             GdEnGroupeID = unit->group_id;
-            GdEnLifeLenTimer = ((unit->max < unit->life_back ? unit->max : unit->life_back) - life) * 2;
+            bound = unit->max < unit->life_back ? unit->max : unit->life_back;
+            GdEnLifeLenTimer = (bound - life) * 2;
         } else {
-            int previous = GdEnLifeLenNow;
-            if (previous != life) {
-                if (unit->max < previous)
-                    previous = unit->max;
-                GdEnLifeLenTimer += (previous - life) * 2;
+            bound = GdEnLifeLenNow;
+            if (bound != life) {
+                if (unit->max < bound)
+                    bound = unit->max;
+                GdEnLifeLenTimer += (bound - life) * 2;
             }
         }
         if (GdEnLifeLenTimer < 0)

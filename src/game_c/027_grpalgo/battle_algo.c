@@ -62,10 +62,10 @@ void battle_algo(Group *group, Group *enemy)
     int enemy_army = enemy->army;
     int enemy_side = enemy->side;
 
-    power = group->soldiers * 8 / 9;
     group->timer = 0;
-    other = enemy->data;
+    power = group->soldiers * 8 / 9;
     mine = group->data;
+    other = enemy->data;
     diff = battle_army_morale(group->side * (int)sizeof(maindata.army[0]), group->army) / 100
          - battle_army_morale(enemy_side * (int)sizeof(maindata.army[0]), enemy_army) / 100;
     if (power < 2) {

@@ -53,7 +53,6 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
  FlushCache(0);sceGsSyncPath(0,0);
  if(_16_GLOBAL_$N$g_pad$g_pScene==&_16_GLOBAL_$N$g_pad$g_scene00)ForceBreak__Fv();
  gray.Clear();DisableIntc(2);RemoveIntcHandler(2,_16_GLOBAL_$N$g_pad$g_nVSyncHandlerID);_16_GLOBAL_$N$g_pad$g_pScene->Release();
- U *displayList = _16_GLOBAL_$N$g_pad$g_pDisplayList[0];
  if (aborted) {
   kSndWrapBGMstop();
   msSeOn(8,info->canStart?2:4,112,64,60);
@@ -62,9 +61,13 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
   ClearScreen__16_GLOBAL_$N$g_padUc(0);
   if (info->canStart)
    for (int i = 0; i < 15; i++) sceGsSyncV(0);
-  displayList = _16_GLOBAL_$N$g_pad$g_pDisplayList[0];
  }
- MEMFREE(displayList);
- _16_GLOBAL_$N$g_pad$g_pDisplayList[0] = 0;
- return aborted;
+ {
+  U *displayList = _16_GLOBAL_$N$g_pad$g_pDisplayList[0];
+  int result = aborted;
+  aborted = 0;
+  MEMFREE(displayList);
+  _16_GLOBAL_$N$g_pad$g_pDisplayList[0] = 0;
+  return result;
+ }
 }

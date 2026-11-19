@@ -80,8 +80,8 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
                 if (difference < 0)
                     difference = -difference;
                 if (dest[0] != from[0] && difference != 0) {
-                    hybrid[0] = dest[0];
                     hybrid[1] = from_z;
+                    hybrid[0] = dest[0];
                     if (check_wall_and_breakable(from, hybrid, mode, flags, mask) ||
                         check_wall_and_breakable(hybrid, dest, mode, flags, mask)) {
                         hybrid[0] = from[0];
@@ -137,8 +137,8 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
                     *index = NO_TARGET_POINT;
                 } else {
                     *index = previous_index;
-                    history[0] = previous_index;
                     history[1] = previous_index;
+                    history[0] = previous_index;
                 }
             }
         }
