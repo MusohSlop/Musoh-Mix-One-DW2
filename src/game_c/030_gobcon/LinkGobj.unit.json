@@ -1,24 +1,23 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-991111",
-    "--assembler-version",
-    "2.9-ee-991111"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x247870"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 2,
-  "note": "regalloc only: original compares head in v1 (tail v0, loaded in the bne delay slot); ours uses v0 for head. Else-branch store order fixed by spelling the globals with the struct tag (typedef-name pointers get a different alias set). Tried: all frontends, -O1/-O3/-Os, no-sched/gcse/regmove/cse flags, cached tail local, returning the old tail, all if-branch store orders; 10-min permuter (with -fno-strict-aliasing variant) found nothing. Same shape in LinkMobjList/LinkBobjList (other TUs). | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): local-alloc gives the block-0-local head pseudo the first free reg (v0); original needs v0 occupied in block 0 or head global ranked after a global tail; tail-in-block-0 gives the reverse (head v0/tail v1); cse folds head to $0 in the then-arm.",
-  "s2_r4_agent": "s2 r4 (subagent, allowed profile 990721+991111a): head is the only block-0 local and takes v0 first; making tail global (64/32-bit temp copies 19-28, tail set twice 19, preload/tail-first 19) only reverses the pair; testing head twice, (unsigned)head<1, early return, empty loops stay 2; returning the old tail 53/23, int return 5 (dbr then uses bnel, so the original is void or v0 dead at exit). Needs a second block-0 local that outranks head and vanishes, which cse/combine always fold.",
-  "s2_r13_agent": "s2 r13 (subagent A, whole Link* family): head is block 0's only local quantity (gp load, used only by the branch), so combine_regs never gives it a hard-register suggestion and the second local-alloc pass hands it the first free register, v0. v1 needs head multi-block with a v0 tail allocated first, or a v0-suggested local overlapping head; no natural form (a shared head/tail variable as in LinkLineList 2; volatile tail preload 19 reverses the pair). Allowed profiles alone: all 2. Family parked.",
-  "s3_r26": "Loop-depth barrier (nested do/while(0)) on the head load or inside the else-arm tail load: 2; on a block-0 tail preload: 19 (same layout as the original with head v0/tail v1 reversed). The barrier weights only global-alloc refs, and head stays block 0's only local qty, so local-alloc still gives it v0."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x247870"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 2,
+ "note": "regalloc only: original compares head in v1 (tail v0, loaded in the bne delay slot); ours uses v0 for head. Else-branch store order fixed by spelling the globals with the struct tag (typedef-name pointers get a different alias set). Tried: all frontends, -O1/-O3/-Os, no-sched/gcse/regmove/cse flags, cached tail local, returning the old tail, all if-branch store orders; 10-min permuter (with -fno-strict-aliasing variant) found nothing. Same shape in LinkMobjList/LinkBobjList (other TUs). | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): local-alloc gives the block-0-local head pseudo the first free reg (v0); original needs v0 occupied in block 0 or head global ranked after a global tail; tail-in-block-0 gives the reverse (head v0/tail v1); cse folds head to $0 in the then-arm.",
+ "s2_r4_agent": "s2 r4 (subagent, allowed profile 990721+991111a): head is the only block-0 local and takes v0 first; making tail global (64/32-bit temp copies 19-28, tail set twice 19, preload/tail-first 19) only reverses the pair; testing head twice, (unsigned)head<1, early return, empty loops stay 2; returning the old tail 53/23, int return 5 (dbr then uses bnel, so the original is void or v0 dead at exit). Needs a second block-0 local that outranks head and vanishes, which cse/combine always fold.",
+ "s2_r13_agent": "s2 r13 (subagent A, whole Link* family): head is block 0's only local quantity (gp load, used only by the branch), so combine_regs never gives it a hard-register suggestion and the second local-alloc pass hands it the first free register, v0. v1 needs head multi-block with a v0 tail allocated first, or a v0-suggested local overlapping head; no natural form (a shared head/tail variable as in LinkLineList 2; volatile tail preload 19 reverses the pair). Allowed profiles alone: all 2. Family parked."
 }
