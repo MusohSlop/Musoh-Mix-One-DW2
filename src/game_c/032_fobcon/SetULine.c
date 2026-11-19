@@ -49,33 +49,38 @@ void *SetULine(void *data)
     header = LinkULineList(line);
     header->count = count - 1;
     for (; i < count; i++) {
-        unsigned char *following = record + sizeof(ULineCellRecord);
+        unsigned char *following;
         if (i == next) {
             ULineCellRecord *cell_record = (ULineCellRecord *)record;
             short cx = cell_record->column, cz = cell_record->row;
+            following = record + sizeof(ULineCellRecord);
             blockEnd = i;
             next = i + cell_record->point_count;
             if ((unsigned short)cx >= 16 || cz < 0 || cz >= 16)
                 return 0;
-            if (!(fieldObj[cz] + cx)->ublocks) {
+            if (!(&fieldObj[0][0] + cx + cz * 16)->ublocks) {
                 ULineGrid *grid = AllocULine(sizeof(ULineGrid));
                 cell = grid->blocks;
-                (fieldObj[cz] + cx)->ublocks = cell;
+                (&fieldObj[0][0] + cx + cz * 16)->ublocks = cell;
                 for (k = 0; k < 25; k++)
                     cell[k] = 0;
             } else {
-                cell = (fieldObj[cz] + cx)->ublocks;
+                cell = (&fieldObj[0][0] + cx + cz * 16)->ublocks;
             }
             record = following;
         }
-        following = record + sizeof(ULineBlockRecord);
         if (i == blockEnd) {
             ULineBlockRecord *block_record = (ULineBlockRecord *)record;
-            int subcell = block_record->column % 5;
-            int row_start = (block_record->row % 5) * 5;
-            ULineBlock **slot = &cell[subcell + row_start];
-            short block_count = block_record->point_count, kind = block_record->kind;
-            ULineBlock *block = NewULineBlock(*slot);
+            short block_count, kind;
+            int subcell, row_start;
+            ULineBlock **slot, *block;
+            block_count = block_record->point_count;
+            kind = block_record->kind;
+            subcell = block_record->column % 5;
+            row_start = (block_record->row % 5) * 5;
+            following = record + sizeof(ULineBlockRecord);
+            slot = &cell[row_start + subcell];
+            block = NewULineBlock(*slot);
             if (*slot == 0)
                 *slot = block;
             block->kind = kind;
