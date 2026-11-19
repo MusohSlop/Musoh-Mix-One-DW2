@@ -35,7 +35,7 @@ static __inline__ int valid_previous(ComVec *position, U16 index,
     ComVec temp;
     temp.f[0] = map_target_data[index].x * TARGET_WORLD_SCALE;
     temp.f[2] = map_target_data[index].y * TARGET_WORLD_SCALE;
-    if (CollisionDetectUnitLine(position->f, temp.f, 0) & collision)
+    if (collision & CollisionDetectUnitLine(position->f, temp.f, 0))
         return 0;
     sdk_copy16(previous, &temp);
     return 1;
@@ -50,19 +50,19 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
 
     if (flags == 1)
         collision = FLAG_1_COLLISION_MASK;
-    if (!(CollisionDetectUnitLine(position->f, target->f, 0) & collision)) {
+    if (!(collision & CollisionDetectUnitLine(position->f, target->f, 0))) {
         sdk_copy16(out, target);
         found = 1;
     }
     if (!found) {
         U16 check_index = *index;
         invalid = 1;
-        if (check_index != NO_TARGET_POINT && valid_previous(position, check_index, &previous, collision))
-            invalid = 0;
+        if (check_index != NO_TARGET_POINT)
+            invalid = !valid_previous(position, check_index, &previous, collision);
         if (!invalid) {
             if (!close_to_previous(position, *index)) {
-                sdk_copy16(out, &previous);
                 found = 1;
+                sdk_copy16(out, &previous);
             } else {
                 history[1] = history[0];
                 history[0] = *index;
@@ -77,8 +77,7 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
             dest[1] = fptosi(target->f[2]) / FIELD_CELL_SIZE;
             {
                 int difference = dest[1] - from[1];
-                if (difference < 0)
-                    difference = -difference;
+                difference = difference < 0 ? -difference : difference;
                 if (dest[0] != from[0] && difference != 0) {
                     hybrid[1] = from_z;
                     hybrid[0] = dest[0];
@@ -112,7 +111,6 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
                             found = 1;
                     }
                 } else {
-                    found = 0;
                     if (search_target_point(position->f, from, out, history, index, collision))
                         found = 1;
                 }
@@ -121,7 +119,6 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
                     search_target_point(position->f, dest, out, history, index, collision)) {
                     found = 1;
                 } else {
-                    found = 0;
                     if (search_target_point(position->f, from, out, history, index, collision))
                         found = 1;
                 }

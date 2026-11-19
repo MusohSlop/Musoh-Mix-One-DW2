@@ -82,7 +82,7 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     pixels = pMalloc(payload_size);
     memcpy(pixels, cursor, payload_size);
     sceGsSetDefLoadImage(env,
-        ((const TexBuffData *)((const unsigned char *)gulTexData + off))->address >> 6,
+        ((const TexBuffData *)(off + (int)gulTexData))->address >> 6,
         (short)blocks, psm, (short)(x & 0xffff), (short)(y & 0xffff), width, height);
     FlushCache(0);
     SetDraw(0);
@@ -93,17 +93,25 @@ u64 LoadPixel(const TimImage *image, unsigned int type, unsigned short x,
     {
         u64 psm_high = (u64)psm << 48;
         u64 block_field = blocks;
-        int offset = off;
+        int offset;
+        const TexBuffData *entry;
+        const TexBuffData *entry2;
         short tw, th;
         const unsigned char *texture_bank;
         u64 address_and_color, width_format, height_stride;
-        tw = pixel_exponent(((const TexBuffData *)((const unsigned char *)gulTexData + off))->width);
+        entry = (const TexBuffData *)(off + (int)gulTexData);
+        offset = off;
+        tw = pixel_exponent(entry->width);
+        entry2 = (const TexBuffData *)(offset + (int)gulTexData);
         texture_bank = (const unsigned char *)gulTexData;
-        th = pixel_exponent(((const TexBuffData *)(texture_bank + offset))->height);
+        th = pixel_exponent(entry2->height);
         address_and_color =
-            (((const TexBuffData *)(texture_bank + offset))->address >> 6) | (1ULL << 34);
+            (((const TexBuffData *)(offset + (int)texture_bank))->address >> 6) | (1ULL << 34);
         width_format = ((u64)tw << 26) | (psm_high >> 28);
-        height_stride = (block_field << 14) | ((u64)th << 30);
-        return (address_and_color | width_format) | height_stride;
+        {
+            u64 result = address_and_color | width_format;
+            height_stride = (block_field << 14) | ((u64)th << 30);
+            return result | height_stride;
+        }
     }
 }

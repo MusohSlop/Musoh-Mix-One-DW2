@@ -36,8 +36,8 @@ int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const
         const CVector *vertex;
         float plane_z;
 
-        ee_copy16(&minimum, &polygon->vertex[0]);
-        ee_copy16(&maximum, &polygon->vertex[0]);
+        ee_copy16_nomem(&minimum, &polygon->vertex[0]);
+        ee_copy16_nomem(&maximum, &polygon->vertex[0]);
         plane_z = polygon->plane.v[2];
         vertex = polygon->vertex;
         for (i = 0; i < 3; i++) {
@@ -79,7 +79,7 @@ int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const
                 return 0;
         }
     }
-    ee_copy16(normal, &polygon->plane);
-    ee_copy16(result, &cross);
+    ee_copy16_nomem(normal, &polygon->plane);
+    ee_copy16_nomem(result, &cross);
     return 1;
 }

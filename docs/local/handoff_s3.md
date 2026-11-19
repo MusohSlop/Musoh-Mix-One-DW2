@@ -15,6 +15,12 @@ mid (score 11-50), fresh rows first; then deep. Rewrite plainly from the listing
 
 ## State (update every round)
 
+- Round 17 (~15:30Z): parked after lever tests (shared temporaries, per-site helper copies, flat stores): set_leader_name 81,
+  get_replaydata 522, CheckInFobj 17, _SetDispPosAll2 18, OptionCsr1Put 90, sceGsSetDefDispEnv 26, pad_stagesel 44,
+  LevelContOfView 29, _EventCatapultExec 17, OptionOpEdCommonPut 211, Init__8CScene08 146. The 068 nonmatching rows now use divnop.
+  Helper subagent: Daniel's card reportedly allows one (s2 limits); I asked the coordinator for his actual answer first.
+- Round: 16 done (~15:20Z). set_complement_pos MATCH and recorded (d6a9e800). 068_stgclear is now compiler-uniform on
+  990721-divnop. set_complement_rot (61) is still open in that TU. OBackMake 877.
 - Round: 14 done (~14:24Z). KPutsSeatSub 89->38: blk.py climbs with FUNC_MARKER on the inline helper, then a per-site
   copy of the helper for the top band. Next: set_stagesel (s2 park, not live), draw_sheet2D, other rows with inline
   vertex helpers.

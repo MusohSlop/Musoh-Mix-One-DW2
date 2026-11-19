@@ -49,6 +49,18 @@ static __inline__ void ee_copy16(void *destination, const void *source)
         : : "r" (destination), "r" (source) : "$8", "memory");
 }
 
+/* ee_copy16_nomem: ee_copy16 without the "memory" clobber (Daniel, 11-19 16:11Z). The clobber emits
+   (clobber (mem:BLK)), which makes postreload reload_cse forget register copies of stack slots; the original
+   keeps them (set_minimap_unit_map: daddu a2,v1,zero, not lw a2,184(sp)). Same instruction text. Use only
+   where it gives a byte MATCH; the functions stay in the exact-macro tier. */
+static __inline__ void ee_copy16_nomem(void *destination, const void *source)
+{
+    __asm__ volatile (
+        "lq $8, 0(%1)\n\t"
+        "sq $8, 0(%0)"
+        : : "r" (destination), "r" (source) : "$8");
+}
+
 /* ee_copy16_split: aligned 16-byte copy whose store is an ordinary compiler-visible TImode
    store of t0, so GCC may place it in a branch/call delay slot.
    Models: lq t0,0(src) ... sq t0,0(dst)   (22 occurrences with the sq in a delay slot:
@@ -249,6 +261,19 @@ static __inline__ void ee_vu0_sincos(float angle, float *sine, float *cosine)
         "vcallms 0x20\n\tqmfc2.i $9, vf1\n\tmtc1 $9, %0\n\t"
         "qmfc2 $9, vf2\n\tmtc1 $9, %1"
         : "=f"(s), "=f"(c) : "f"(angle) : "$9", "memory");
+    *sine = s; *cosine = c;
+}
+
+/* ee_vu0_sincos_nomem: ee_vu0_sincos without the "memory" clobber (same reason and rule as
+   ee_copy16_nomem; Daniel, 11-19 16:11Z). */
+static __inline__ void ee_vu0_sincos_nomem(float angle, float *sine, float *cosine)
+{
+    float s, c;
+    __asm__ volatile(
+        "mfc1 $9, %2\n\tqmtc2 $9, vf1\n\t"
+        "vcallms 0x20\n\tqmfc2.i $9, vf1\n\tmtc1 $9, %0\n\t"
+        "qmfc2 $9, vf2\n\tmtc1 $9, %1"
+        : "=f"(s), "=f"(c) : "f"(angle) : "$9");
     *sine = s; *cosine = c;
 }
 
