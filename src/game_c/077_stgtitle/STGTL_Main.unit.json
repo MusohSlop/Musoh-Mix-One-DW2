@@ -15,11 +15,12 @@
   "0x2c4108"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 32,
+ "state": "exact",
+ "score": 0,
  "note": "Nov17 B:151 ->113 with an advancing sprite cursor and a64-bit InitFeedBack argument as evidenced by the original ld/dsrl call sequence. Eight bounded builds; explicit index/inner pointers and no-strength-reduce variants136-185. Remaining outer loop induction elimination and saved-register allocation. No shared header changes.",
  "record_abi": "Exact msSeOn at 0x2625c0 uses unsigned channel/id and masks its final three arguments to bytes. STGTL_Main passes 112/64/60 at 0x2c4260. Exact STGTL_ReadData and the 1600-byte ELF symbol establish fifty 32-byte game texture records; this call loads row 3 at +96. Both changes preserve all 544 relocated bytes, score 113 and 34 relocations. Eight builds: the signed InitFeedBack declaration inferred from its 0x201874/78 sign extension gives 124; native sprite/VIF variants give 160\u2013174. Retained the original call-site and packet code shape.",
  "native_frame_setup": "Take the next frame index before initializing the current frame and carry it across the sprite loop. A four-word VIF header precedes the 208-byte background sprite and two 208-byte font sprites. Form the distinct background and font cursors around the native VIF call. The original uses six frames of feedback warm-up and a 352-frame exit guard.",
  "native_input": "The original main_callback calls CheckPadData from VBlank, which writes g_bSoftReset and calls CheckPadDataSub. Keep this flag volatile. Stage-title playback checks reset before sampling Start or Cross and before its frame limit. Whole 552/552 B MISMATCH, 35 grounded code relocations, no owned data.",
- "r4_V3_font_texture_cursor": "Walk the font TEX0 words with a pointer reset in each frame packet (tex++ first in the inner increment list): loop.c now hoists the packet base and texture-info addresses but not the TEX0 table, as in the original. Score 47 to 32; remaining: TEX0 cursor init is split lui/addiu (original single la), s7/s8 and s3/s4 role swaps."
+ "r4_V3_font_texture_cursor": "Walk the font TEX0 words with a pointer reset in each frame packet (tex++ first in the inner increment list): loop.c now hoists the packet base and texture-info addresses but not the TEX0 table, as in the original. Score 47 to 32; remaining: TEX0 cursor init is split lui/addiu (original single la), s7/s8 and s3/s4 role swaps.",
+ "s2_r30_agent": "s2 r30 (subagent A): 32 -> MATCH, plain C. Function-scope u64 *tex0 = STGTL_FontTex0 before the loop with u64 *tex = tex0 in the body (tex0 gets no register, reload puts the symbol into the copy as one la s3: fixes the s3/s4 swap); GsprmTexInfo *info0 = StgTLFontTexInfo with info = info0 and increments tex++, info++, j++, sprite++ (its address now precedes loop's hoisted packet base: s7/s8 and the v0/v1 lui order; info++'s position picks the delay-slot add); i = 0 before change_gulbufdata(1) (crosses calls, stays s1); warm-up loop counts with frame (s0). Both existing volatiles (pad_tr, g_bSoftReset) are needed (4 without)."
 }

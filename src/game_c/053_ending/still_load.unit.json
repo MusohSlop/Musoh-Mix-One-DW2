@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x290ef8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 16,
- "note": "Use the three 24-byte kingdom file records documented by the original table and keep the loaded still image before assigning its slot. Intermediate sector address allocation remains.",
- "sector_table_layout": "Use the original 28 character entries, 63 sector offsets and three kingdom rows. Combine the row and slot offsets before indexing the file table, then keep the two sector indices separate. Whole MISMATCH score 16 at 364/364 bytes, with all relocations resolved.",
- "sector_spans_and_ownership": "The original character map indexes the opening files 0\u201323, while the three kingdom rows select files 24\u201337 and the corresponding closing files start at 38. The original 63 signed sector offsets delimit those spans. Exact sec_read allocates and returns the load buffer, and exact EnidingEnd frees all eight still slots. The original reloads ecp after each read, so store each returned buffer in a separate statement. Direct MISMATCH 364/364 bytes, score 16, 15 resolved relocations, no owned data, and every comparison row unchanged."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x290ef8"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 16,
+  "note": "Use the three 24-byte kingdom file records documented by the original table and keep the loaded still image before assigning its slot. Intermediate sector address allocation remains.",
+  "sector_table_layout": "Use the original 28 character entries, 63 sector offsets and three kingdom rows. Combine the row and slot offsets before indexing the file table, then keep the two sector indices separate. Whole MISMATCH score 16 at 364/364 bytes, with all relocations resolved.",
+  "sector_spans_and_ownership": "The original character map indexes the opening files 0\u201323, while the three kingdom rows select files 24\u201337 and the corresponding closing files start at 38. The original 63 signed sector offsets delimit those spans. Exact sec_read allocates and returns the load buffer, and exact EnidingEnd frees all eight still slots. The original reloads ecp after each read, so store each returned buffer in a separate statement. Direct MISMATCH 364/364 bytes, score 16, 15 resolved relocations, no owned data, and every comparison row unchanged.",
+  "s3_r26": "Calling the still_read inline in the loop (or a per-site copy in four body spellings, either argument order) always scores 44: it gives the original's +25-before-+24 order, but flips the loop-head ecp/kingdom/mult/sum chain to v0-first (the original is v1-first) and puts offset in v1 (orig a2). Loading the next offset first gives 16 (same as base); a pointer pair gives 73."
 }

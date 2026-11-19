@@ -1,10 +1,15 @@
 #include "166_CoreShader.h"
 
+union SGifQword {
+    u64 d[2];
+    u32 w[4];
+};
+
 u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
 {
     SNodeArray *active;
     SNodeArray *inactive;
-    int i, j, next, nextPlane;
+    int i, j, k, next, nextPlane;
 
     active = set->active;
     inactive = set->inactive;
@@ -47,11 +52,10 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         }
         int index = !set->index;
         set->index = index;
-        inactive = index ? &set->arrays[0] : &set->arrays[1];
-        active = &set->arrays[index];
-        set->inactive = inactive;
-        set->active = active;
-        inactive->count = 0;
+        SNodeArray *t = index ? &set->arrays[0] : &set->arrays[1];
+        t->count = 0;
+        inactive = set->inactive = t;
+        active = set->active = &set->arrays[index];
     }
     if (active->count != 0) {
         CCamera *camera;
@@ -63,16 +67,16 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         p += 2;
         *p++ = 0x13000000;
         *p++ = qwc | 0x50000000;
-        ((u64 *)p)[0] = (u64)active->count | ((u64)1 << 15) | ((u64)1 << 46) | ((u64)prim << 47) | ((u64)3 << 60);
+        ((SGifQword *)p)->d[0] = (u64)active->count | ((u64)1 << 15) | ((u64)1 << 46) | ((u64)prim << 47) | ((u64)3 << 60);
         ((u64 *)p)[1] = 0x412;
         camera = CSceneManager::m_pCamera;
         fogScale = camera->m_fFogScale;
         p += 4;
         fogNear = camera->m_fFogNear;
         u32 *color = p + 4;
-        for (i = 0; i < active->count; ) {
+        for (k = 0; k < active->count; ) {
             float vec[4] __attribute__((aligned(16)));
-            SNode *node = &active->nodes[i];
+            SNode *node = &active->nodes[k];
             float q = 1.0f / node->v.pos[3];
             float z, fog;
 
@@ -87,10 +91,10 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
                 vec[3] = 255.0f;
             sceVu0ScaleVector((float *)p, node->v.st, q);
             p += 12;
-            ++i;
             sceVu0FTOI0Vector((int *)color, node->v.color);
             sceVu0FTOI4Vector((int *)(color + 4), vec);
             color = p + 4;
+            ++k;
         }
     }
     return p;

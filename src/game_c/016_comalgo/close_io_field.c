@@ -101,9 +101,13 @@ static inline int target_is_down(Group *group)
 
 static inline int targets_player(Group *group)
 {
-    int result = 1;
+    int result;
     if (group->unit_slot < NO_UNIT_GROUP) {
-        if (unit_group[group->unit_slot].unit[0].target.packed != (PLAYER_UNIT_GROUP << 8))
+        /* FAKEMATCH: a 64-bit copy of the packed target makes the movn condition DImode, so combine
+           cannot fold result = 1 into an SImode store-flag and the li stays in this arm. */
+        long packed = unit_group[group->unit_slot].unit[0].target.packed;
+        result = 1;
+        if (packed != (PLAYER_UNIT_GROUP << 8))
             result = 0;
     } else {
         result = group->target == maindata.player_group;

@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2c20e8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 43,
- "r2_store_order_climb": "Randomized statement-order hill climb over the 8..24 block (local arithmetic kept before its uses), ~750 builds: 46 -> 43 with the line ordinate/width temporaries interleaved among the stores.",
- "blocker": "second block (Timer 8..24): store order/regalloc of the Line/Base stores (statement-order search reached a local minimum); blocks 1 and 3 byte-exact",
- "native_line_positions": "SMES_InitMess passes two consecutive 8-byte XY pairs to the tile builder. Represent the line positions as two pairs and calculate both line positions from the same elapsed frame value before reusing the width for the expanding base height. The inclusive 0..8, 8..24 and 24..32 guards agree with the original. Pinned score remains 46."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2c20e8"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 43,
+  "r2_store_order_climb": "Randomized statement-order hill climb over the 8..24 block (local arithmetic kept before its uses), ~750 builds: 46 -> 43 with the line ordinate/width temporaries interleaved among the stores.",
+  "blocker": "second block (Timer 8..24): store order/regalloc of the Line/Base stores (statement-order search reached a local minimum); blocks 1 and 3 byte-exact",
+  "native_line_positions": "SMES_InitMess passes two consecutive 8-byte XY pairs to the tile builder. Represent the line positions as two pairs and calculate both line positions from the same elapsed frame value before reusing the width for the expanding base height. The inclusive 0..8, 8..24 and 24..32 guards agree with the original. Pinned score remains 46.",
+  "s3_r26_helperC": "No gain at 43: chained 640 stores 50-84, shared wide temp 43. Left: block 2 store order after sched and t3-t6/a1-a3 roles."
 }

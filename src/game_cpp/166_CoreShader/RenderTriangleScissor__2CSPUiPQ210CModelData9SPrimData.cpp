@@ -50,6 +50,7 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
                 color.x = 0.0f;
                 color.y = 0.0f;
                 color.w = 0.0f;
+                CVector *pt = &t1;
                 normal.Set(normals[k][0], normals[k][1], normals[k][2], 0.0f);
                 zero = color.x;
                 for (l = 0; l < 3; l++) {
@@ -59,11 +60,11 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
                         d = 0.0f;
                     sceVu0ScaleVectorXYZ(&t0.x, &g_vecLightColor[l].x, d);
                     sceVu0CopyVector(&t1.x, &t0.x);
-                    color += t1;
+                    color += *pt;
                 }
                 color += g_vecAmbient;
                 float *light = &color.x;
-                float *out = &t1.x;
+                float *out = &pt->x;
                 u8 *input = colors[k];
                 for (c = 0; c < 4; c++) {
                     if (1.0f < *light)
