@@ -5,7 +5,8 @@ Session s4 works in `F:\Claude Decomps\DW2\worktrees$1` on branch `matching-s4`,
 
 ## Lane
 
-far (score 51-200), most bytes per point first; then deep. 45-minute cap per row unless the score is still falling fast.
+deep (`claim.py next --lane deep`), then `--lane any`, then `--parks` with a new lever. Effort high (xhigh test ended).
+45-minute cap per row unless the score is still falling fast. set_charsel / set_pc_pos belong to s5: skip them.
 
 ## Start
 
@@ -15,7 +16,7 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 
 ## State (update every round)
 
-- Round: 11 next, giant lane (main, 12:45Z). Round 10 banked nothing; ChaseOfView 254->155 (still claimed, sidecar s4_r10 lists what is left: MOVE_REAR v_ rematerialization x6, v70 address merge, near-clamp base pseudo). Next giants SetupObjects__8CScene00 929, Bri_main 1695, Bri_init 3470. If round 11 also banks nothing on giants, main moves s4 back to deep at default effort. Rounds 6-10 parked rows carry s4_r6..r10 notes.
+- Round: 15 next. Round 14 cut get_next_field 239->92 (parked; per-arm flags reads + climbs). Round 13 cut set_to_unit_group 218->131 (parked) and parked chk_column_plane 222 (no gain). Round 12 (high effort) narrowed KPutsVifTrans 627->239, ScissorTriangle 277->137, AddChunkNormalPacket 240->209 (all parked, s4_r12 keys). Round 11 note: Rounds 10 and 11 on the giant lane banked nothing, so per main (12:45Z) s4 goes back to deep at default effort unless main says otherwise. ChaseOfView parked at 155 (s4_r10), SetupObjects__8CScene00 parked at 929 (s4_r11). Bri_main and Bri_init use 990721-divnop, which no exact sibling in 060_briefing uses, so a match would have to come under a sibling profile (990721, no divnop). Rounds 6-11 parked rows carry s4_r6..r11 notes.
 - Cross-jump lever (ChaseOfView): two copies of an inline helper tail are merged unless their asm comes from different source lines; give each copy its own helper (one with ee_vadd_xyzw, one with EE_VADD_XYZW). Keep the helper inline: its locals sit in a BLKmode inline-frame temp, a statement macro's block local is a TImode temp and lands in another slot.
 - Frame-address args (`f(a, step)` repeated) get CSE'd into s0 by our build; the original rematerializes them.
   Reported to main; do not spend more time on it in a row.
@@ -43,6 +44,7 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 - fold_truthop merges `!(v&1)||!(v&2)||!(v&0x80)` into one mask test: write separate goto tests, but
   not inside an inline helper (labels keep address-taken locals in memory).
 - After main moves proof_base, `git merge main` into matching-s4 before gate.py.
+- Windows wrappers (scratchpad, recreate if lost): t.py UNIT SRC NAME [--ovr PROFILE] scp's one source and runs gt.py; b.py UNIT VARIANTS.py TAG [PROFILE] runs gb.py -j 1. Keep their temp copies OUT of src/. Own hc3 copy: /home/dw2/dw2-cache/s4/hcx/hc3.py (repo = /home/dw2/wt/s4; sync first).
 - Tools: guest gt.py/gb.py (pass `-j 1`: one compile stream) (guest batch compile + diff, `/home/dw2/dw2-cache/s4/gb.py UNIT VARIANTS.json TAG`);
   write variant sources with newline='
 ' (Windows Python writes CRLF otherwise).

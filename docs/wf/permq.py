@@ -3,7 +3,7 @@
   python -B docs/wf/permq.py start [--max-score 25] [--minutes 15]   (re)build the list and start the loop
   python -B docs/wf/permq.py status                                  best score per row so far
 
-The loop runs one permuter at a time (-j3, nice 19) and only while the guest's 1-minute load average is
+The loop runs one permuter at a time (-j2, nice 19) and only while the guest's 1-minute load average is
 under LOAD_MAX, so it uses spare cores and yields to the sessions. Sources come from the checkout
 ~/wt/permq (synced to main at start). Rows with a live claim are skipped at start; a hit (score 0) is a
 candidate only: the owner (or main) reads it, rewrites it as natural C, and gates it.
@@ -35,7 +35,7 @@ while read -r sym unit addr <&3; do
   python3 tools/cc.py $src -o $D/trial.o $flags -I $(dirname $unit) > $D/cc.log 2>&1 || { echo "$sym cc-fail" >> $Q/results.txt; continue; }
   i=$(ls $D/trial.i $D/trial.ii 2>/dev/null | head -1)
   rm -rf $D/perm; tools/permute.sh $sym $i $D/perm $flags > $D/setup.log 2>&1 || { echo "$sym setup-fail" >> $Q/results.txt; continue; }
-  (cd $D/perm && nice -n 19 timeout MINUTESm $P/.venv/bin/python $P/decomp-permuter/permuter.py $D/perm -j3 --stop-on-zero > $D/permuter.log 2>&1)
+  (cd $D/perm && nice -n 19 timeout MINUTESm $P/.venv/bin/python $P/decomp-permuter/permuter.py $D/perm -j2 --stop-on-zero > $D/permuter.log 2>&1)
   best=$(ls -d $D/perm/output-* 2>/dev/null | sed 's/.*output-\([0-9]*\)-.*/\1/' | sort -n | head -1)
   echo "$(date -u +%FT%TZ) $sym $addr best=${best:-none}" >> $Q/results.txt
 done 3< $Q/list.txt

@@ -21,9 +21,10 @@ extern void g_set_objMatrix(float [4][4], float *, float *, float [4][4], float)
 
 #define WORLD_POS(p, cell, model) \
     { \
-        int c = (cell); \
-        float z = (c & 15) * 50 - 400.0f + 25.0f; \
-        float x = ((c >> 4) & 15) * 50 - 400.0f + 25.0f; \
+        float z, x; \
+        c = (cell); \
+        z = (c & 15) * 50 - 400.0f + 25.0f; \
+        x = ((c >> 4) & 15) * 50 - 400.0f + 25.0f; \
         (p)[0] = x; \
         (p)[2] = z; \
         (p)[1] = g_get_smallmap_height((model), x, z); \
@@ -31,7 +32,7 @@ extern void g_set_objMatrix(float [4][4], float *, float *, float [4][4], float)
 
 void set_complement_pos(int time)
 {
-    int group, i;
+    int group, i, c;
     ReplayVector p; /* sceVu0TransMatrix loads the full vector through g_set_objMatrix. */
 
     g_IntMinMaxClip(&time, 1, 89);

@@ -16,7 +16,8 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 579,
+ "score": 560,
  "blocker": "w091-D: INVALID605 was an unbound external label D_003bc1c8. Original bytes are VS\\0; recovered literal and owned .sdata binding, valid score591 (not an exact gain). Eight trials: baseline invalid605/valid591; shared main counters/target and explicit model/object iterators653; no-expensive954; model/object iterators632; explicit table iterators/container access no-strength651; default622; literal baseline no-alias1100; literal baseline default591. Retain original loop source. Remaining original ascending placement/visibility loops, two object/model GIVs, FP/GPR allocation.",
- "note": "Use the six 80-byte side-selection Gouraud packets initialized by init_charsel and their RGBAQ vertex fields. Apply the callee-verified SetDispModelWeapon pointer return and cs_set_rgb0 packet input. Whole code remains a valid mismatch and all owned literal data matches."
+ "note": "Use the six 80-byte side-selection Gouraud packets initialized by init_charsel and their RGBAQ vertex fields. Apply the callee-verified SetDispModelWeapon pointer return and cs_set_rgb0 packet input. Whole code remains a valid mismatch and all owned literal data matches.",
+ "s3_r15": "579 to 560 from a 560 s blk.py climb (seed 71, 789 trials, marker at the first static helper). Store order only."
 }
