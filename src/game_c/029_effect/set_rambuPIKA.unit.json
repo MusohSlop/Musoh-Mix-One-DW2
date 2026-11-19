@@ -15,7 +15,7 @@
   "0x246a30"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 7,
- "note": "Wave091 scalar short/u16 and helper probes reached13. RTL-guided signed/unsigned16-bit union snapshot restores unpromoted HI storage, lhu and repeated truncations:13->7. Assignment-in-comparison23 and native unsigned getter7 rejected, union snapshot retained. Eight exploratory source trials total (C3 + B5), capped. Whole228B versus232B; only initial register copy/load allocation remains; 16B initializer and20B literals MATCH,9 grounded relocations. Resume B targeted HI-copy pass: native scalar input-age snapshot20 removes needed truncations; separate native union snapshot/copy7 canonicalizes to retained allocation. Two source hypotheses plus one corrected C89 declaration failure; no source retained. No supported surviving native copy boundary found."
+ "state": "exact",
+ "note": "Wave091 scalar short/u16 and helper probes reached13. RTL-guided signed/unsigned16-bit union snapshot restores unpromoted HI storage, lhu and repeated truncations:13->7. Assignment-in-comparison23 and native unsigned getter7 rejected, union snapshot retained. Eight exploratory source trials total (C3 + B5), capped. Whole228B versus232B; only initial register copy/load allocation remains; 16B initializer and20B literals MATCH,9 grounded relocations. Resume B targeted HI-copy pass: native scalar input-age snapshot20 removes needed truncations; separate native union snapshot/copy7 canonicalizes to retained allocation. Two source hypotheses plus one corrected C89 declaration failure; no source retained. No supported surviving native copy boundary found.",
+ "s2_r5_match": "s2 r5 MATCH (tie-break subagent): computing 'small = state[6] < 12' before copying state[6] into count makes cse keep the zero-extend on the loaded value, so the load dies into the in-place andi (v1) and the copy into a0 survives, as in the original."
 }

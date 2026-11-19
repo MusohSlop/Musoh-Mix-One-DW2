@@ -24,9 +24,22 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 ## State (update every round)
 
-- Round: 2 done (11-19 ~11:10Z). Tips recorded: 355c4162 (round 1), f2da9ad2 (round 2).
-- Claims in hand: kpmDispSetTags (104, live), init_motion_table (3, not started).
-- Matched: CheckAttack (852 B).
+- Round: 3 done (11-19 11:10Z). Tips recorded: 355c4162 (r1), f2da9ad2/be63846c (r2), a5315711 (r3).
+  `git merge main` at the start of every round. One compile stream in the guest (VM shared), permuters -j2 max.
+- Round 5 (11-19 12:00Z): CollisionDetectCobj + set_rambuPIKA exact, tip 98ac17bb. Round reports go to
+  docs/local/round_reports/s2.md (main reads them from disk). Claims with subagents now: set_interpolate_motion,
+  MMcMkDirSub, OCommandMsgSetPosMcps2 (A); SMES_ActOutMess, init_motion_table, g_SetEventSpecial (B).
+- Round 4 (11-19 ~11:35Z): KPutsR2L + KPutsClearL2L exact (FAKEMATCH empty-loop barrier), tip 50e705fb.
+- Claims in hand: draw_event_flag, g_InitStageEffectWeather, LinkGobj/Pobj/Sobj/Cobj/MobjList/BobjList
+  (subagent A; Link* must match under the rescore's allowed profile 990721, see docs/census/rescore_1119.tsv),
+  g_SetEventName, g_SetEventSuper, g_SetEventNameDynamic, sceGsSetHalfOffset/2 (subagent B).
+  Install their diffs, gate, record. Parked r4 with notes: CalcPolyVert, set_draw_model, close_io_field,
+  load_stage_texture, UpdateCobj, ExecEvFireSmokeShipOne, Update__8CScene03 (rescored 12).
+- Empty-loop barrier lever (FAKEMATCH): `do {} while (0);` leaves loop notes that haifa treats as a full
+  barrier; it delays an independent rematerialized constant (KPuts). Keep stores outside the loop.
+- Matched: CheckAttack (852 B); Update__9CHorseObj, Update__9CHumanObj, Update__13CBaseModelObj (2,020 B).
+- Parked r3 with sidecar keys s2_r3_*: SetMotion__13CBaseModelObj, init_motion_table, set_vu1_part_obj,
+  sceSifCallRpc, g_SetEventSpecial, PadFlush, kpmDispSetTags (s2_r3_loop_single_use).
 - Tried and parked:
   - InitDispList, InitDispData, init_event_motion, InitSelectCharaModels, InitFaceAnim: no principled
     patch 06. The diagnostic cc1 shows init_event_motion's inner loop (padded 2 in the original) and
@@ -44,3 +57,12 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
     later store through a hard-reg base. Dropping -fno-strict-aliasing (TU default profile) plus a union field
     (alias set 0) where the original still aliases gave CheckAttack MATCH. Candidates on non-default flags:
     set_vu1_part_obj (4), SetMotion__13CBaseModelObj (4), g_SetEventSpecial (4, -fno-gcse), revise_angle (10).
+  - Duplicate address sums merged by reload_cse_regs: original `lw X; addu Y,giv,X; move X,Y; addiu Y,Y,k` means
+    the address was computed twice. Compute it twice via a helper that advances the first sum's register
+    (`address += which*size`) so CSE cannot merge them early (the three Update functions).
+  - loop.c scan_loop's loop_has_call single-use substitution hoists an invariant used once, bypassing the
+    desirability threshold (kpmDispSetTags). Instrumented diag cc1 in guest bld/diag prints it in -dL dumps.
+  - sched1 INSN_REG_WEIGHT: a store/load where a pseudo dies (weight 0) wins ties; sched2 then keeps sched1's
+    order via LUID. Many score-2 store-order residuals are this (sceSifCallRpc, g_SetEventSpecial).
+- Subagents: briefed with the guest workflow (vm.py run, up.py, t.py, var.py) and the rules; they report diffs,
+  I install. Agent A did the Update triple in ~15 min.

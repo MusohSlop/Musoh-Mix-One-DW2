@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_cpp/112_Scene03/Finish__8CScene03.bindings.json",
- "functions": [
-  "0x2d5810"
- ],
- "tier": "exact",
- "state": "exact",
- "score": 0
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_cpp/112_Scene03/Finish__8CScene03.bindings.json",
+  "functions": [
+    "0x2d5810"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "s3_profile": "s3: re-profiled to 990721-divnop (still MATCH) so 112_Scene03 is uniform with Update, which needs divnop (score 4 vs 12)."
 }

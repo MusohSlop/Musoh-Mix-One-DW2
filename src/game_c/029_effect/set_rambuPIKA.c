@@ -6,6 +6,7 @@ void set_rambuPIKA(Sheet *sheet)
     sceVu0FVECTOR shrink = { 0.08f, 0.08f, 0.08f, 0.0f };
     float angle;
     union { short signed_value; u16 unsigned_value; } count;
+    int small;
 
     angle = sheet->rotation.v[2] + 0.01745329238474369f;
     sheet->rotation.v[2] = angle;
@@ -14,8 +15,9 @@ void set_rambuPIKA(Sheet *sheet)
     } else if (angle < -3.1415927410125732f) {
         sheet->rotation.v[2] = angle + 6.2831854820251465f;
     }
+    small = sheet->state[6] < 12;
     count.unsigned_value = sheet->state[6];
-    if (count.unsigned_value < 12) {
+    if (small) {
         ee_vsub_xyzw(sheet->scale, sheet->scale, shrink);
     }
     if (count.unsigned_value >= 19) {

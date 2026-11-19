@@ -20,5 +20,6 @@
  "native_offset_width": "Cast signed relative centers to the unsigned GS word before shifting. All 136 compiled bytes are unchanged and the relocation-aware score remains 2.",
  "blocker": "same as sceGsSetHalfOffset (sched2 priority of the halfoff sll vs dsll ofy<<4); profile matrix and permuter on the twin: no change",
  "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): same as sceGsSetHalfOffset (sched1 reg weight of the halfoff sll vs y<<4).",
- "wave091": "Twin screened via HalfOffset: signed y, add-then-shift, per-arm stores, int/unsigned-short halfoff, multiplication and 32-bit y input; best remains 2. No retained source change."
+ "wave091": "Twin screened via HalfOffset: signed y, add-then-shift, per-arm stores, int/unsigned-short halfoff, multiplication and 32-bit y input; best remains 2. No retained source change.",
+ "s2_r4_agent": "s2 r4 (subagent): the original's else arm also has dsll32 v0,a2,0x4 (ofy<<36), so ofy is live past 'y = ofy<<4' there too (weight +1 in both). The original order needs the 'sll a3,16' halfoff test at weight >= +1 (halfoff still live after the test) or y with higher priority. No variants run."
 }
