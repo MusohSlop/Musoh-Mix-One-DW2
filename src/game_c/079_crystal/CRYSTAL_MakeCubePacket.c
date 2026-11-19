@@ -86,19 +86,20 @@ extern void *CrystalWorkBufferAddr;
 
 void CRYSTAL_MakeCubePacket(int frame, int index)
 {
+    int face;
     CubeAD *tex0;
     float color[4] __attribute__((aligned(16)));
     int icolor[4] __attribute__((aligned(16)));
     CubeIVec spec = { 0x50, 0x50, 0x50, 0x80 };
     float bbox[4] __attribute__((aligned(16)));
     float bright;
-    unsigned int source_page;
+    int source_page;
     float scr[4][4] __attribute__((aligned(16)));
     CubeAD *clamp;
-    int face;
     float st[4][4] __attribute__((aligned(16)));
     CubeAD *texa;
     CubeAD *trxreg;
+    CubePacket *pkt;
     int xyz[4][4] __attribute__((aligned(16)));
     float gloss;
     int ibox[4] __attribute__((aligned(16)));
@@ -106,7 +107,6 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
     CubeAD *test;
     int v;
     CubeAD *trxdir;
-    CubePacket *pkt;
     int work_page;
     CubeAD *bitblt;
     CubeAD *trxpos;
@@ -134,19 +134,13 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
             gloss = 0.0f;
         sceVu0FTOI0Vector(icolor, color);
         spec[3] = gloss * 255.0f;
-        trxdir = &pkt->transfer_direction;
         bitblt = &pkt->bitblt;
         bbox[0] = 639.0f;
         trxpos = &pkt->transfer_position;
         trxreg = &pkt->transfer_size;
-        tex0 = &pkt->tex0;
-        texa = &pkt->texa;
-        clamp = &pkt->clamp;
         bbox[1] = 215.0f;
-        test = &pkt->test;
         bbox[2] = 0.0f;
         bbox[3] = 0.0f;
-        alpha = &pkt->alpha;
         for (v = 0; v < 4; v++) {
             sceVu0ApplyMatrix(scr[v], CrystalLocalScrMatrixReal, CrystalCubeVert[CrystalCubeFace[face][v]]);
             sceVu0ScaleVector(scr[v], scr[v], (1.0f / scr[v][3]));
@@ -166,6 +160,14 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
             st[v][0] = x * (1.0f / 1024.0f);
             st[v][1] = y * (1.0f / 256.0f);
             sceVu0FTOI4Vector(xyz[v], scr[v]);
+            /* FAKEMATCH: the original's spill slots follow gcse PRE reaching registers for these six A+D
+               pointers; setting them inside the vertex loop (loop-invariant, re-set each pass) recreates that order. */
+            trxdir = &pkt->transfer_direction;
+            tex0 = &pkt->tex0;
+            texa = &pkt->texa;
+            clamp = &pkt->clamp;
+            test = &pkt->test;
+            alpha = &pkt->alpha;
         }
         sceVu0FTOI0Vector(ibox, bbox);
         if (ibox[0] <= 0)
@@ -186,7 +188,7 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         pkt->transfer_tag.registers = GifAd;
         bitblt->addr = 0x50;
         {
-            int y = ibox[1] - 1, x = ibox[0] - 1;
+            int x = ibox[0] - 1, y = ibox[1] - 1;
             pkt->transfer_position.data = (U64)x | ((U64)y << 16) | ((U64)x << 32) | ((U64)y << 48);
         }
         trxpos->addr = 0x51;
@@ -223,7 +225,7 @@ void CRYSTAL_MakeCubePacket(int frame, int index)
         pkt->xyz[0] = *(U128 *)xyz[0];
         pkt->xyz[1] = *(U128 *)xyz[1];
         pkt->xyz[2] = *(U128 *)xyz[2];
-        pkt->xyz[3] = *(U128 *)xyz[3];
         pkt->v[3].xyz = *(U128 *)xyz[3];
+        pkt->xyz[3] = *(U128 *)xyz[3];
     }
 }
