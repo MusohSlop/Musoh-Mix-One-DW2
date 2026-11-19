@@ -24,5 +24,6 @@
  "attempts_2026_11_17": [
   "native typed output and nested repeat record 11, direct repeat subobject 19",
   "signed byte stride 2, equivalent do loop 2, typed bank with explicit offset 2, inline repeat reset 2"
- ]
+ ],
+ "s2_r3_hi_reg": "s2 r3: the 2 left are the local high-part pseudo of g_aPadWorkData (lui at 0x174): v0 in ours, v1 in the original. v0 is free in that block in our RTL, so in the original some pseudo allocated to v0 was live across it (e.g. a value live into the repeat-reset loop) or the high part was not local. Not tried further."
 }
