@@ -1,27 +1,28 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a",
-    "--language",
-    "c++",
-    "--flag=-fno-exceptions"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x2e23d8"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 2,
-  "display_list_cleanup": "Capture the display list before the abort test and refresh it after abort cleanup. The pinned compare restores the 1320-byte extent and 21 original-offset words without losses. MISMATCH at 325 of 330 words, with all 98 relocations resolving and no owned data.",
-  "blocker": "Five words remain. The GS CSR mask order differs at +0x2c8 and +0x2d0. Cleanup uses an ordinary branch at +0x468 and reads the abort result after the CGrayOut destructor.",
-  "note": " Resumed ABI audit: corrected local sceGsSyncV to verified int return and sceGsSyncPath timeout to unsigned short. Whole valid MISMATCH1316/1320B stays20; removing the pre-mask u32 CSR cast worsens28 and was rejected. No shared header changes. | s3 r1 (14 kept): field = 64-bit &1 then ushort folds the 0xffff mask away in every form tried (U64/int/short temps, Field349, casts, ?:, bool; 21-28); splitting the ushort assignment after the ?: keeps andi 1 but drops the mask (22). Return-value temp before/after MEMFREE, bool aborted neutral. Original copies the spilled abort flag into s0 before the destructor.",
-  "r5_s5_result_copy": "s5: read the display list after the abort block, capture int result = aborted before MEMFREE and clear aborted after it (the copy survives into s0 across the CGrayOut destructor; original beql returns too): 14->2. Left: the CSR field mask order (andi 1 then andi 0xffff); 8 more spellings: folded to one andi (9) or unchanged (2)."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x2e23d8"
+ ],
+ "tier": "exact",
+ "state": "nonmatching",
+ "score": 2,
+ "display_list_cleanup": "Capture the display list before the abort test and refresh it after abort cleanup. The pinned compare restores the 1320-byte extent and 21 original-offset words without losses. MISMATCH at 325 of 330 words, with all 98 relocations resolving and no owned data.",
+ "blocker": "Five words remain. The GS CSR mask order differs at +0x2c8 and +0x2d0. Cleanup uses an ordinary branch at +0x468 and reads the abort result after the CGrayOut destructor.",
+ "note": " Resumed ABI audit: corrected local sceGsSyncV to verified int return and sceGsSyncPath timeout to unsigned short. Whole valid MISMATCH1316/1320B stays20; removing the pre-mask u32 CSR cast worsens28 and was rejected. No shared header changes. | s3 r1 (14 kept): field = 64-bit &1 then ushort folds the 0xffff mask away in every form tried (U64/int/short temps, Field349, casts, ?:, bool; 21-28); splitting the ushort assignment after the ?: keeps andi 1 but drops the mask (22). Return-value temp before/after MEMFREE, bool aborted neutral. Original copies the spilled abort flag into s0 before the destructor.",
+ "r5_s5_result_copy": "s5: read the display list after the abort block, capture int result = aborted before MEMFREE and clear aborted after it (the copy survives into s0 across the CGrayOut destructor; original beql returns too): 14->2. Left: the CSR field mask order (andi 1 then andi 0xffff); 8 more spellings: folded to one andi (9) or unchanged (2).",
+ "s2_r12_agent": "s2 r12 (subagent B): fold narrows (ushort)(x & 1) to (ushort)x & 1, so our 0xffff mask comes first and andi 1 lands in the beq slot; the original computes & 1 at full width, converts after, and the conversion's mask survives combine as the last insn before the beq (dbr's slot). A full-width bit then a ushort field gives andi 1 before the beq but moves 0xffff into the join (22); inside the call argument 16."
 }
