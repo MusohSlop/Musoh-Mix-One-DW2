@@ -66,7 +66,7 @@ void set_minimap_group_unit(float *pos, float *scale)
     MiniFixed f;
     MiniVector t;
     MiniMatrix m;
-    MiniVector tri[3];
+    MiniVector tri[4];
     MiniGroupInfo *info;
     GroupBuff *g;
     MarkerBody *marker;
@@ -123,12 +123,12 @@ void set_minimap_group_unit(float *pos, float *scale)
                     unsigned short x0 = f.v[0], y0 = f.v[1], x1 = f.v[2], y1 = f.v[3];
                     marker->xyz0.x = x0;
                     marker->xyz0.y = y0;
+                    marker->xyz0.z = 0xffff;
                     marker->xyz1.x = x1;
                     marker->xyz1.y = y1;
+                    marker->xyz1.z = 0xffff;
                 }
                 info = g->info;
-                marker->xyz0.z = 0xffff;
-                marker->xyz1.z = 0xffff;
                 if (info->leader[16] == 1) {
                     if (info->side == 0) {
                         c[0] = 64; c[1] = 64; c[2] = 128;
