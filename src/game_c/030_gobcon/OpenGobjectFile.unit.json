@@ -1,30 +1,30 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-991111-01",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-gcse"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/030_gobcon/OpenGobjectFile.bindings.json",
- "functions": [
-  "0x247090"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 143,
- "native_record_advance": "Advance the reader inside each record family once its last position triplet is selected. The Sobject path derives the next record from the end of that triplet, and flagged records follow the original early advance. Capture b16 before the flag read and spill it alongside b17 before dispatch. The local -fno-gcse profile retains the separate dataflow and gains 241 matching original-offset words while losing 16. Direct MISMATCH covers 1788/1784 bytes, 286/446 matching original-offset words, 36 resolved relocations, and all four owned literal bytes matching. The standard profile scored 95 with 56 matching original-offset words at 1764/1784 bytes.",
- "native_loader_local_order": "Declare the file header pointer, record count, ordinals, record fields, and fragment markers in the order implied by the original frame slots. This gains nine original-offset words with no losses, reduces score 259 to 226 and moves the first difference from +0x48 to +0x80. Direct MISMATCH covers 1748/1784 bytes, 61/446 matching original-offset words, 36 resolved relocations, and all four owned literal bytes matching.",
- "record_byte_snapshot": "Keep record bytes b16 and b17 together and read b16 before the record flags. The compiler uses the original adjacent stack slots at +0x80 and +0x81. Original-offset coverage improves from 46 to 51 words, and the checker resolves all 36 relocations and matches the owned 4-byte literal.",
- "frontend_check": "The preserved 991111-01 frontend reduces the instruction mismatch score from 334 to 297. Relocated MISMATCH 1748/1784 bytes with 36 resolved relocations and the owned .lit4 data matched.",
- "wave117": "The address-qualified exact local SetBoundingBox at 0x2478a8 has void return, two input vectors and four cell/subcell byte outputs. The matching declaration recovers caller allocation (347 to 334). The named 16-byte file image header and eight-entry sector table preserve that score. Six builds, direct MISMATCH 1748/1784 B with 36 relocations and matching 4-byte literal.",
- "note": "m2c draft cleaned (record 0x60 layout, Gobject/Pobject/Sobject bodies, frag counters). Size -96: original keeps pno/flags copies in s4/s3, spills b16/b17 as bytes (sp+128/129, so probably a 2-byte local array/struct), and addresses each record vector through a fresh rec+K pointer; an inline vector helper or per-branch rec++ made loop.c reduce givs (1158/1519). wave6/big7b: 2.9-ee-990721-divnop with native /. Wave091 C: six attempts. Correct NewGobject/NewPobject to unsigned-short ID only and NewSobject to no arguments, grounded by exact legacy slot_B_alloc_more/slot_B_alloc. Explicit fresh vector pointers match record access family. Streaming reader helper, paired subcell snapshot and early-continue forms regress. Retain419. A fresh packed-flag phase: 16-bit local flag union improves419->347; word-sized fields419 rejected, explicit one-bit equality neutral347. Correct SetfragmentData(unsigned int,unsigned char) from exact B body, neutral. Six checks including reused authoritative baseline/final whole check; owned .lit4 MATCH. No exact gain.",
- "blocker": "1748/1784 B: normalized flag extraction, saved header temporaries and vector scheduling remain.",
- "record_vector_cursor": "The six 12-byte XYZ triplets fill record offsets 0x18 to 0x5f. The original Sobject bounds advance the position cursor by 48 and 12 bytes. Use the same cursor within one typed array. Relocated MISMATCH 1748/1784 bytes, score 267 to 259, 52/446 same-offset words, 36 resolved relocations and all 4 owned literal bytes MATCH.",
- "s4_profile_rule": "Current profile carries a --flag=-fno-* that no exact same-TU unit uses, so a match under it would be refused by gate.py. The allowed same-TU profile (990721/991111a) scores 153 with this source (sidecar score is for the disallowed profile)."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/030_gobcon/OpenGobjectFile.bindings.json",
+  "functions": [
+    "0x247090"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 108,
+  "native_record_advance": "Advance the reader inside each record family once its last position triplet is selected. The Sobject path derives the next record from the end of that triplet, and flagged records follow the original early advance. Capture b16 before the flag read and spill it alongside b17 before dispatch. The local -fno-gcse profile retains the separate dataflow and gains 241 matching original-offset words while losing 16. Direct MISMATCH covers 1788/1784 bytes, 286/446 matching original-offset words, 36 resolved relocations, and all four owned literal bytes matching. The standard profile scored 95 with 56 matching original-offset words at 1764/1784 bytes.",
+  "native_loader_local_order": "Declare the file header pointer, record count, ordinals, record fields, and fragment markers in the order implied by the original frame slots. This gains nine original-offset words with no losses, reduces score 259 to 226 and moves the first difference from +0x48 to +0x80. Direct MISMATCH covers 1748/1784 bytes, 61/446 matching original-offset words, 36 resolved relocations, and all four owned literal bytes matching.",
+  "record_byte_snapshot": "Keep record bytes b16 and b17 together and read b16 before the record flags. The compiler uses the original adjacent stack slots at +0x80 and +0x81. Original-offset coverage improves from 46 to 51 words, and the checker resolves all 36 relocations and matches the owned 4-byte literal.",
+  "frontend_check": "The preserved 991111-01 frontend reduces the instruction mismatch score from 334 to 297. Relocated MISMATCH 1748/1784 bytes with 36 resolved relocations and the owned .lit4 data matched.",
+  "wave117": "The address-qualified exact local SetBoundingBox at 0x2478a8 has void return, two input vectors and four cell/subcell byte outputs. The matching declaration recovers caller allocation (347 to 334). The named 16-byte file image header and eight-entry sector table preserve that score. Six builds, direct MISMATCH 1748/1784 B with 36 relocations and matching 4-byte literal.",
+  "note": "m2c draft cleaned (record 0x60 layout, Gobject/Pobject/Sobject bodies, frag counters). Size -96: original keeps pno/flags copies in s4/s3, spills b16/b17 as bytes (sp+128/129, so probably a 2-byte local array/struct), and addresses each record vector through a fresh rec+K pointer; an inline vector helper or per-branch rec++ made loop.c reduce givs (1158/1519). wave6/big7b: 2.9-ee-990721-divnop with native /. Wave091 C: six attempts. Correct NewGobject/NewPobject to unsigned-short ID only and NewSobject to no arguments, grounded by exact legacy slot_B_alloc_more/slot_B_alloc. Explicit fresh vector pointers match record access family. Streaming reader helper, paired subcell snapshot and early-continue forms regress. Retain419. A fresh packed-flag phase: 16-bit local flag union improves419->347; word-sized fields419 rejected, explicit one-bit equality neutral347. Correct SetfragmentData(unsigned int,unsigned char) from exact B body, neutral. Six checks including reused authoritative baseline/final whole check; owned .lit4 MATCH. No exact gain.",
+  "blocker": "1748/1784 B: normalized flag extraction, saved header temporaries and vector scheduling remain.",
+  "record_vector_cursor": "The six 12-byte XYZ triplets fill record offsets 0x18 to 0x5f. The original Sobject bounds advance the position cursor by 48 and 12 bytes. Use the same cursor within one typed array. Relocated MISMATCH 1748/1784 bytes, score 267 to 259, 52/446 same-offset words, 36 resolved relocations and all 4 owned literal bytes MATCH.",
+  "s4_profile_rule": "Current profile carries a --flag=-fno-* that no exact same-TU unit uses, so a match under it would be refused by gate.py. The allowed same-TU profile (990721/991111a) scores 153 with this source (sidecar score is for the disallowed profile).",
+  "s3_r27_helperI": "Moved to the only legal pair (990721 + 991111a, as SetPobjAddr): source 153 -> 108 (point walk instead of the vectors local, unsigned flags with shifts, per-step temps for the bit2/bit9/bit3 movz/movn chain). The original has nops around both div.s before jal fptoui, which only 990721-divnop emits: the same source scores 80 under divnop + 991111a, and SetPobjAddr stays exact under divnop, so re-profile the TU to divnop when this row can match. Left: no/pnum s4/s5 swap, bit0 test reg, an extra attr copy before bit4, g->sub sb order, sno reloaded twice in the original."
 }

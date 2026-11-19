@@ -102,12 +102,12 @@ void OpenGobjectFile(int stage)
     GobjFileData *data;
     short no, snum, sid, pnum, id;
     int pobj;
-    GobjFlags flags;
+    unsigned int flags;
     int b11, type, b15, b0f, b10;
     int box, pot, rock;
     unsigned char sub, b14, b16;
     struct { unsigned char b16, b17; } record_bytes;
-    unsigned int attr;
+    unsigned int attr, a1, a2, a3;
     int bit2, bit9;
 
     pno = 0;
@@ -126,12 +126,11 @@ void OpenGobjectFile(int stage)
     count = data->record_count;
     rec = data->records;
     for (i = 0; i < count; i++) {
-        float (*vectors)[3] = rec->vector;
-        point = vectors[GOBJ_POSITION];
+        point = rec->vector[GOBJ_POSITION];
         pobj = rec->pobj;
         b16 = rec->b16;
         pnum = rec->pno;
-        flags.value = rec->flags;
+        flags = rec->flags;
         no = rec->no;
         snum = rec->sno;
         sid = rec->sid;
@@ -146,7 +145,7 @@ void OpenGobjectFile(int stage)
         record_bytes.b16 = b16;
         record_bytes.b17 = rec->b17;
         if (pnum == -1 && snum == -1) {
-            if (flags.bits.bit0) {
+            if (((flags >> 0) & 1)) {
                 rec++;
                 continue;
             }
@@ -182,19 +181,23 @@ void OpenGobjectFile(int stage)
             v[3].y = point[1];
             v[3].z = point[2];
             v[3].w = 1.0f;
-            attr = (flags.bits.bit1) ? 0 : 0x1000;
-            bit2 = flags.bits.bit2;
-            if (bit2)
-                attr |= 0x4000;
-            bit9 = flags.bits.bit9;
-            if (bit9)
-                attr |= 0x8000;
-            if (!(flags.bits.bit3))
-                attr |= 0x2000;
+            attr = (((flags >> 1) & 1)) ? 0 : 0x1000;
+            bit2 = ((flags >> 2) & 1);
+            a1 = attr | 0x4000;
+            if (!bit2)
+                a1 = attr;
+            bit9 = ((flags >> 9) & 1);
+            a2 = a1 | 0x8000;
+            if (!bit9)
+                a2 = a1;
+            a3 = a2 | 0x2000;
+            if ((flags >> 3) & 1)
+                a3 = a2;
+            attr = a3;
             attr |= (b14 & 1) << 4;
             attr |= (b14 & 0xfe) << 6;
             g->attr = attr;
-            if (flags.bits.bit4)
+            if (((flags >> 4) & 1))
                 attr |= 0x10000;
             g->attr = attr;
             if (type == 3)
@@ -286,16 +289,14 @@ void OpenGobjectFile(int stage)
             sb->pos.y = point[1];
             sb->pos.z = point[2];
             sb->pos.w = 1.0f;
-            vectors += GOBJ_MINIMUM;
-            point = *vectors;
+            point += 3 * GOBJ_MINIMUM;
             v[2].x = point[0];
             v[2].y = point[1];
             v[2].z = point[2];
             v[2].w = 1.0f;
-            vectors++;
-            point = *vectors;
+            point += 3;
             /* The final triplet ends at the next record. */
-            rec = (GobjRecord *)(vectors + 1);
+            rec = (GobjRecord *)(point + 3);
             v[3].x = point[0];
             v[3].y = point[1];
             v[3].z = point[2];
