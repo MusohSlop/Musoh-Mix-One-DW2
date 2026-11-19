@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 130,
+ "score": 105,
  "blocker": "The draft remains 16 bytes shorter, with differences in the saved frame, damage setup scheduling and pointer registers.",
- "note": "Snapshot the defending army selectors before the timer reset and use the original signed army and side displacements from the full roster. The 784-byte draft resolves all four relocations."
+ "note": "Snapshot the defending army selectors before the timer reset and use the original signed army and side displacements from the full roster. The 784-byte draft resolves all four relocations.",
+ "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 105."
 }
