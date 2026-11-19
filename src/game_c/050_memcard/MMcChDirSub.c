@@ -37,8 +37,9 @@ static __inline__ int ShowDirectoryMessage(int message)
 }
 
 #define RESET_DIRECTORY_CACHE(card, directory_present) { \
+    /* FAKEMATCH: volatile cursors keep the cache stores in loop order */ \
     volatile int *file_present = (card)->first; \
-    volatile int *file_size = (card)->second; \
+    volatile int *file_size = (card)->second; /* FAKEMATCH: see above */ \
     (card)->add_directory = (directory_present); \
     /* files_left is function-scope: one counter pseudo shared by all four reset loops keeps a0 */ \
     for (files_left = sizeof((card)->first) / sizeof((card)->first[0]) - 1; files_left >= 0; files_left--) { \
