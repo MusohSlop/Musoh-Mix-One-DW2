@@ -38,20 +38,28 @@ unsigned int *CLightModelObj::AddChunkShadowPacket(unsigned int *p, float (*proj
         switch (prim->state.fields.flags) {
         case 2:
             if (repeats<2) {
-                p[0]=0x10000000;p[1]=0;p+=2;
+                p[0]=0x10000000;
+                p[1]=0;
+                p+=2;
                 *p++=0x60018111;
+                *p++=1;
                 unsigned short node=prim->state.fields.node;
                 unsigned int matrixOffset = node * sizeof(SMatrixSet);
-                *p++=1;
                 const SMatrixSet *set = MatrixSetAtOffset(matrices[current], matrixOffset);
                 const CMatrix *local = &set->local;
-                p[0]=JointMatricesRef;p[1]=(unsigned int)local;p+=2;
-                *p++=0;*p++=UnpackJointMatrices;
-                p[0]=MatrixCnt;p[1]=0;p+=2;
-                *p++=0;*p++=UnpackProjectedRoot;
-                float (*output)[4] = reinterpret_cast<float (*)[4]>(p);
+                p[0]=JointMatricesRef;
+                p[1]=(unsigned int)local;
+                p+=2;
+                *p++=0;
+                *p++=UnpackJointMatrices;
+                p[0]=MatrixCnt;
+                p[1]=0;
+                p+=2;
+                *p++=0;
+                *p++=UnpackProjectedRoot;
                 const unsigned int bankOffset = current * sizeof(currentWorld[0]);
                 const unsigned int bankOrigin = bankOffset + reinterpret_cast<unsigned int>(this);
+                float (*output)[4] = reinterpret_cast<float (*)[4]>(p);
                 const unsigned int worldAddress = bankOrigin + sizeof(CBaseObj);
                 const CMatrix *world = reinterpret_cast<const CMatrix *>(worldAddress);
                 sceVu0MulMatrix(output,projection,world->m);
