@@ -15,10 +15,10 @@
   "0x26f3e8"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 12,
+ "state": "exact",
  "note": "wave3/c1: base[i].f -> (base + i)->f form lowers score",
  "blocker": "empty switch(maindata.map) case 11 leftover: original keeps beql + nop after dead compare setup; one regalloc swap at check_dead_for_leader message",
  "r1_l6_shared_name": "Hold the leader names for messages 139 and 159 in one function-scope name variable (a global pseudo, as in sekiheki_go): fixes the 139 argument registers, 17 -> 12. Only the empty case-11 switch leftover remains (beql from target and the nop before +0x8c0).",
- "r5_s5_case11": "s5: 22 switch/case-11 rewrites (empty case 52, if/goto 12-52, other dead targets/values 12-34, default/extra cases 12, return after 20) and the TU's 991111 assembler (12): the beql+nop leftover of the dead compare never appears."
+ "r5_s5_case11": "s5: 22 switch/case-11 rewrites (empty case 52, if/goto 12-52, other dead targets/values 12-34, default/extra cases 12, return after 20) and the TU's 991111 assembler (12): the beql+nop leftover of the dead compare never appears.",
+ "s2_r11_match": "s2 r11 (subagent B): MATCH with an empty do {} while (0) in the case-11 body (FAKEMATCH): the loop notes give the flag[5] join label (+0x8c0) the 8-byte loop alignment (nop at +0x8bc) and make dbr's mostly_true_jump predict the flag[3] branch taken, so it fills from the target as beql. After the switch 34, after the if 12."
 }

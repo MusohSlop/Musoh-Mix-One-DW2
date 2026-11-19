@@ -105,6 +105,9 @@ def main():
     base = a.base or C.git('merge-base', 'HEAD', main_rev)
     print(f'gate: session {sess}, HEAD {head[:12]}, base {base[:12]}')
     paths = [p for p in C.git('diff', '--name-only', f'{base}..HEAD').splitlines() if p]
+    # A file whose HEAD content equals main's came in through `git merge main`: not this session's change.
+    same_as_main = set(paths) - set(C.git('diff', '--name-only', main_rev, 'HEAD', '--', *paths).splitlines())         if paths else set()
+    paths = [p for p in paths if p not in same_as_main]
 
     # 2. paths
     for p in paths:

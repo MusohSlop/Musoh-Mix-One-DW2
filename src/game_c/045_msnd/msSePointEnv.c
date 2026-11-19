@@ -31,8 +31,9 @@ static __inline__ void ModifyId(unsigned int channel,unsigned char volume,unsign
  if(g_fSeEnable) {
   unsigned int bank=channel<<25;
   unsigned int shared=(pitch<<14)|(id<<7);
-  unsigned int volume_command = ModifyWord(bank, shared, volume, 0x50000000);
+  unsigned int body = shared | volume | 0x50000000;
   unsigned int count = uSndBatchCnt;
+  unsigned int volume_command = bank | body;
   if (count >= 127) {
    kesSndProcessBatch(1, count, uSndBatchBuf);
    count = uSndBatchCnt;

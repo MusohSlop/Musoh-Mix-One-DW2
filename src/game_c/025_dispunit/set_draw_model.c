@@ -45,24 +45,25 @@ void set_draw_model(Draw *draw, Model *model, DrawMotion *motion, int palette)
     draw->coordinate_count = count;
     draw->bone_count = packed >> 16;
     if (count) {
-        unsigned int ordinal = 0;
+        unsigned int none = 0xffffffffU;
+        unsigned int stride = sizeof(GsCoord);
+        GsCoord *coordinate = base;
         i = count;
         do {
             const unsigned int parent_index = *data;
-            GsCoord *coordinate = base + ordinal;
-            if (parent_index == 0xffffffffU)
+            if (parent_index == none)
                 GsInitCoordinate2(&motion->coordinate, coordinate);
             else
-                GsInitCoordinate2(base + parent_index, coordinate);
-            ordinal++;
+                GsInitCoordinate2((GsCoord *)((char *)base + parent_index * stride), coordinate);
+            coordinate++;
             data++;
         } while (--i);
     }
 
     base = draw->coordinates;
     input = (float *)(data + count);
-    i = count;
-    if (i) {
+    if (count) {
+        i = count;
         do {
             base->angles[0] = *input++;
             base->angles[1] = *input++;
