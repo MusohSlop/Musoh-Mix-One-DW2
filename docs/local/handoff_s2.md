@@ -24,6 +24,15 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 ## State (update every round)
 
+- Round 7 (11-19 11:50Z-12:20Z, far lane): sceMpegDemuxPssRing exact, tip 6cde05de. Far claims held: LoadTim2ImgToAdr,
+  LoadPixelToAdr, LoadPixel, LoadClut0 (TU 005 rotation family; allowed profiles there: 990721+991111a with or without
+  -fno-gcse, 991111-01+991111a). Daniel chose (card via coordinator) to let the two subagents work far rows with the same
+  limits; the permission check refused restarting them on the relay, so I asked him to confirm in the thread.
+  Also still claimed from round 2: __ieee754_powf, _vfprintf_r (not worked; release if not needed).
+- Lever (r7): goto target with loop alignment + steal-from-target slot but exits not marked loop exits = a loop-begin
+  note before the label, outside-loop exits: one-pass do/while(0) around the labelled block (FAKEMATCH).
+- Lever (r7): SDK enum field types have their own alias set (an enum store does not block an int load).
+
 - Round: 3 done (11-19 11:10Z). Tips recorded: 355c4162 (r1), f2da9ad2/be63846c (r2), a5315711 (r3).
   `git merge main` at the start of every round. One compile stream in the guest (VM shared), permuters -j2 max.
 - Round 5 (11-19 12:00Z): CollisionDetectCobj + set_rambuPIKA exact, tip 98ac17bb. Round reports go to
