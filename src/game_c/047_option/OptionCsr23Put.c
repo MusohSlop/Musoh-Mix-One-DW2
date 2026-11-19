@@ -73,36 +73,8 @@ extern OptionMenu ost[8];
 extern OptionWork *ocp;
 extern CursorImage oid[96];
 extern OptionStatus gstatus;
-extern int gResV_div;
+extern volatile int gResV_div;
 extern void OptionGcXYGet(int frame, int index, int *outx, int *outy, int first);
-
-static __inline__ void SetPosition0(OptionSprite *sprite, int x, int y)
-{
-    sprite->vertex[0].z = 0;
-    sprite->vertex[0].x = x << 4;
-    sprite->vertex[0].y = y << 4;
-}
-
-static __inline__ void SetPosition1(OptionSprite *sprite, int x, int y)
-{
-    sprite->vertex[1].z = 0;
-    sprite->vertex[1].x = x << 4;
-    sprite->vertex[1].y = y << 4;
-}
-
-static __inline__ void SetPosition2(OptionSprite *sprite, int x, int y)
-{
-    sprite->vertex[2].z = 0;
-    sprite->vertex[2].x = x << 4;
-    sprite->vertex[2].y = y << 4;
-}
-
-static __inline__ void SetPosition3(OptionSprite *sprite, int x, int y)
-{
-    sprite->vertex[3].z = 0;
-    sprite->vertex[3].x = x << 4;
-    sprite->vertex[3].y = y << 4;
-}
 
 static inline int OffsetX(int x, unsigned int side)
 {
@@ -140,17 +112,30 @@ void OptionCsr23Put(int frame, int enabled)
             }
             for (i = 0; i < 2; i++) {
                 OptionSprite *sprite;
+                int px0, py0, px1, py1, px2, py2, px3, py3;
 
                 OptionGcXYGet(frame, id, &position.x, &position.y, i == 0);
                 sprite = &ocp->packets[frame][i + 4].sprite;
-                SetPosition0(sprite, OffsetX(oid[i + 4].x0 + position.x, i),
-                             oid[i + 4].y0 / gResV_div + position.y - 2);
-                SetPosition1(sprite, OffsetX(oid[i + 4].x1 + position.x, i),
-                             oid[i + 4].y1 / gResV_div + position.y - 2);
-                SetPosition2(sprite, OffsetX(oid[i + 4].x0 + position.x, i),
-                             oid[i + 4].y1 / gResV_div + position.y - 2);
-                SetPosition3(sprite, OffsetX(oid[i + 4].x2 + position.x, i),
-                             oid[i + 4].y2 / gResV_div + position.y - 2);
+                px0 = OffsetX(oid[i + 4].x0 + position.x, i);
+                py0 = oid[i + 4].y0 / gResV_div + position.y - 2;
+                sprite->vertex[0].z = 0;
+                sprite->vertex[0].x = px0 << 4;
+                sprite->vertex[0].y = py0 << 4;
+                px1 = OffsetX(oid[i + 4].x1 + position.x, i);
+                sprite->vertex[1].x = px1 << 4;
+                py1 = oid[i + 4].y1 / gResV_div + position.y - 2;
+                sprite->vertex[1].z = 0;
+                sprite->vertex[1].y = py1 << 4;
+                px2 = OffsetX(oid[i + 4].x0 + position.x, i);
+                py2 = oid[i + 4].y1 / gResV_div + position.y - 2;
+                sprite->vertex[2].z = 0;
+                sprite->vertex[2].x = px2 << 4;
+                sprite->vertex[2].y = py2 << 4;
+                px3 = OffsetX(oid[i + 4].x2 + position.x, i);
+                py3 = oid[i + 4].y2 / gResV_div + position.y - 2;
+                sprite->vertex[3].z = 0;
+                sprite->vertex[3].x = px3 << 4;
+                sprite->vertex[3].y = py3 << 4;
             }
         } else {
             ocp->lists[4].flags = 0;
