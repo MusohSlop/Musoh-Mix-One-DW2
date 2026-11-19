@@ -1,21 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x25ec80"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 32,
- "note": "typed 96-byte GS load-image command, full-width glyph search bounds/table values, and inline search with explicit empty-range exit; register allocation remains after 8 search iterations"
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x25ec80"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "typed 96-byte GS load-image command, full-width glyph search bounds/table values, and inline search with explicit empty-range exit; register allocation remains after 8 search iterations",
+  "s2_r33_agent": "s2 r33 (subagent B): 32 -> 4. GCSE PRE creates four two-copy pseudos (x+24, KanjiFont, x<<16, y<<16) at 7 weighted refs each; recompute_reg_usage weights refs by the loop depth of the insn's position, so a FAKEMATCH do {} while (0) around the kanji branch body (glyph pointer, flushes, loads) gives KanjiFont/x<<16/y<<16 8 refs and the original's order (y<<16 s1, x<<16 s2, text s3, KanjiFont a3, low t0). Left: final aligns the next label after any LOOP_BEG to 8, and for a LOOP_BEG from 0x10c to the loop test that label is 0x184 (unaligned): one nop. Already-aligned labels are 0x48, 0xd8, 0x108, 0x190, so the weight must come from bb8 before 0xd8 or the inner test region before 0x108. Tried: device round the out-of-range return 0 11; not-found label inside 11; round range check + search 30/50/23 (with low = 0 first 34/26); goto search 117/119; sceGsSyncPath inside 4; glyph outside 12.",
+  "s3_r27_helperW": "MATCH: FindGlyph's || endpoint guard split into two ifs each returning 0 (low = 0; high = 1252 after the second); changes block/ref/live counts so text (p84) no longer outranks the GCSE-hoisted x<<16 / y<<16 and low no longer outranks the KanjiFont load."
 }

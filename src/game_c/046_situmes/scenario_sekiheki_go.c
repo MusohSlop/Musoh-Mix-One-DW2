@@ -4,6 +4,7 @@ void scenario_sekiheki_go(void)
 {
     SituGroupInfo *group, *target;
     SituArmy *army;
+    SituGroupInfo *other;   /* flag-3 loop cursor, also the queue-253 reorder pointer (t1 in both) */
     int i, count, index, name;
 
     if (!algo_buff.flag[0]) {
@@ -55,15 +56,15 @@ void scenario_sekiheki_go(void)
             }
             situ_push_message(142, name, 0, 52500.0f, 52500.0f);
             /* The reinforcement armies (group_info[1][10] and [1][11]) are read relative to the reordered
-               group, as the original folds them into its base register. */
-            group = &group_info[0][7];
-            situ_change_order(group, -86);
-            situ_push_message(253, group[258].army, 2, 0, 0);
-            situ_push_message(253, group[259].army, 2, 0, 0);
+               group, as the original folds them into its base register (the shared loop cursor). */
+            other = &group_info[0][7];
+            situ_change_order(other, -86);
+            situ_push_message(253, other[258].army, 2, 0, 0);
+            situ_push_message(253, other[259].army, 2, 0, 0);
         }
     }
     if (!algo_buff.flag[3]) {
-        SituGroupInfo *other, *leader;
+        SituGroupInfo *leader;
 
         group = &group_info[1][10];
         target = group + 1;
@@ -88,9 +89,11 @@ void scenario_sekiheki_go(void)
         }
     }
     if (!algo_buff.flag[4]) {
-        target = &group_info[0][7];
-        if (check_dead_for_leader(target)) {
-            name = target[-7].data->name;
+        /* Own pointer, so target's live range stays in flag 3 and the flag base gets s1. */
+        SituGroupInfo *rival = &group_info[0][7];
+
+        if (check_dead_for_leader(rival)) {
+            name = rival[-7].data->name;
             situ_push_message(139, name, 0, 0, 0);
             algo_buff.flag[8] = 1;
             algo_buff.flag[7] = 1;
@@ -113,8 +116,8 @@ void scenario_sekiheki_go(void)
             situ_push_message(145, 0, 0, 0, 0);
             situ_push_message(146, name, 0, 0, 0);
             situ_push_message(241, 1, -100, 0, 0);
-            group = &group_info[1][0];
             situ_push_message(241, 0, 100, 0, 0);
+            group = &group_info[1][0];
             situ_change_order(group, 93);
             group->data->appear = 3;
             algo_buff.time = maindata.time;

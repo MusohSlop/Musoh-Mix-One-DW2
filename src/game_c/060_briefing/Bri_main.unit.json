@@ -1,28 +1,29 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--flag=-fno-gcse"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/060_briefing/Bri_main.bindings.json",
- "functions": [
-  "0x2a8070"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 1572,
- "native_menu_branch": "Test the already-selected final menu entry first. This recovers the original branch-likely direction and case block order while preserving all updates and calls. The pinned 6328/6324-byte unit gains 41 with no lost original-offset words (233 to 274 of 1581), all within +0x294..+0x508, and score improves from 1701 to 1662 with 256 resolved code relocations. The first generated switch still matches all seven entries, with 14 of 37 relocated entries matching overall. All 28 literal bytes and 12 owned string bytes match.",
- "menu_and_camera": "Share the menu reset after all seven cases, retain the briefing buffer across the paired camera copies and camera-state update, and read the 50 font handles alongside their usage flags. The first dispatch now matches all seven entries and 14 of 37 relocated table entries match overall. The 28-byte literals and 12-byte string match. The 180-byte table still differs at offset 0x24.",
- "blocker": "Native camera/general-marker helpers recovered; remaining control flow, PRE and packet-lifetime differences. Generated switch tables remain nonmatching.",
- "note": "Nov17 E: eight bounded builds (one syntax failure), 3663->2097 retained (2041 before final correctness cleanup). Restored six VU sine/cosine operations and 128-bit copies, typed camera/state fields and global arrays, recovered callee arities/general-marker helper, divnop/no-gcse. Removed neighboring raw jump tables from loading string; own 12B string and 28B literals verified. Final cleanup restores original +0x1440 packet address and 64-bit RGBAQ constant; six exact header consumers rechecked.",
- "continue_e_phase": "Recovered native loading glyph creation from the exact g_make_moji_vifgt sibling, typed CLUT records and the callee-confirmed OMakeMsgVifgt prototype. Four camera loops now use native named track arrays; the two cosine loops compile identically to the helper-only result. Five checks: baseline2097; loading glyph helper1928; typed text-color helper2049 rejected; native cosine array loops1928; native loading camera arrays1928. Whole MISMATCH6296/6324; owned28B literals and12B string MATCH, generated180B switch tables MISMATCH. No exact gain.",
- "checkpoint_followup": "Original branch forms 32-bit font alpha and uses sra for half alpha before packing into 64-bit GS words. Retain the int local and exact KPutsPlAlphaSet prototype. Score 1928 to 1906. Seven targeted checks, broader ABI batch unchanged and typed cursor/scope/packet variants neutral. Whole MISMATCH 6304/6324 B, owned 28 B literals and 12 B loading string MATCH, generated 180 B switch tables MISMATCH.",
- "s3_r19": "1662 to 1572 (one 560 s blk.py climb, seed 151)."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--flag=-fno-gcse"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/060_briefing/Bri_main.bindings.json",
+  "functions": [
+    "0x2a8070"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 1422,
+  "native_menu_branch": "Test the already-selected final menu entry first. This recovers the original branch-likely direction and case block order while preserving all updates and calls. The pinned 6328/6324-byte unit gains 41 with no lost original-offset words (233 to 274 of 1581), all within +0x294..+0x508, and score improves from 1701 to 1662 with 256 resolved code relocations. The first generated switch still matches all seven entries, with 14 of 37 relocated entries matching overall. All 28 literal bytes and 12 owned string bytes match.",
+  "menu_and_camera": "Share the menu reset after all seven cases, retain the briefing buffer across the paired camera copies and camera-state update, and read the 50 font handles alongside their usage flags. The first dispatch now matches all seven entries and 14 of 37 relocated table entries match overall. The 28-byte literals and 12-byte string match. The 180-byte table still differs at offset 0x24.",
+  "blocker": "Native camera/general-marker helpers recovered; remaining control flow, PRE and packet-lifetime differences. Generated switch tables remain nonmatching.",
+  "note": "Nov17 E: eight bounded builds (one syntax failure), 3663->2097 retained (2041 before final correctness cleanup). Restored six VU sine/cosine operations and 128-bit copies, typed camera/state fields and global arrays, recovered callee arities/general-marker helper, divnop/no-gcse. Removed neighboring raw jump tables from loading string; own 12B string and 28B literals verified. Final cleanup restores original +0x1440 packet address and 64-bit RGBAQ constant; six exact header consumers rechecked.",
+  "continue_e_phase": "Recovered native loading glyph creation from the exact g_make_moji_vifgt sibling, typed CLUT records and the callee-confirmed OMakeMsgVifgt prototype. Four camera loops now use native named track arrays; the two cosine loops compile identically to the helper-only result. Five checks: baseline2097; loading glyph helper1928; typed text-color helper2049 rejected; native cosine array loops1928; native loading camera arrays1928. Whole MISMATCH6296/6324; owned28B literals and12B string MATCH, generated180B switch tables MISMATCH. No exact gain.",
+  "checkpoint_followup": "Original branch forms 32-bit font alpha and uses sra for half alpha before packing into 64-bit GS words. Retain the int local and exact KPutsPlAlphaSet prototype. Score 1928 to 1906. Seven targeted checks, broader ABI batch unchanged and typed cursor/scope/packet variants neutral. Whole MISMATCH 6304/6324 B, owned 28 B literals and 12 B loading string MATCH, generated 180 B switch tables MISMATCH.",
+  "s3_r19": "1662 to 1572 (one 560 s blk.py climb, seed 151).",
+  "s3_r27_helperU": "Moved to legal 990721 + 991111a + -fno-gcse (one exact 060 unit uses it): current source 1605 there (990721+991111a 1881, +991111 1963, 2.10 assembler rejects a short loop). 1605->1422: temp_a5 = brbuf set at the end of each frame iteration in case 2 and loop back; block_223 to the end of case 2; loop_191 right before switch (temp_a5->loading_state); (s32)(pad_data & 1); switch 3/4 read state before the copy; leader[side] through temp_v1_7; shared copy/state++ blocks to the end of case 8, block_176 into switch-5 case 1, block_178 to the end of case 6; copy_buffer local in switch 3 case 2/6; four camera-rate floats merged into one (f20). Left: menu-loop callee-saved permutation (repeat_wait/menu_changed/side s3/s4/s5), glyph mask hoisted to s8 in the original, loop counter s0 vs s1, 180-B switch tables."
 }

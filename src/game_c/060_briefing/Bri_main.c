@@ -115,11 +115,8 @@ s32 Bri_main(void) {
     s32 loop_text;
     s32 next_frame;
     f32 temp_f20;
-    f32 temp_f20_2;
     f32 temp_f2;
     f32 temp_f3_4;
-    f32 var_f20;
-    f32 var_f20_2;
     void *var_a1;
     void *var_a1_2;
     void *var_v1;
@@ -426,19 +423,15 @@ block_83:
                 }
                 break;
             case 2:                                 /* switch 2 */
+                temp_a0_3 = brbuf->camera_state;
                 temp_v1_6 = brbuf;
-                temp_a0_3 = temp_v1_6->camera_state;
                 switch (temp_a0_3) {                /* switch 3 */
                 case 0:                             /* switch 3 */
                     copy_buffer = brbuf;
                     EE_COPY16(copy_buffer->saved_camera, copy_buffer->camera);
                     var_a1 = (char *)copy_buffer + 0x6320;
                     var_v1 = (char *)copy_buffer + 0x6300;
-block_111:
-                    EE_COPY16(var_a1, var_v1);
-block_112:
-                    copy_buffer->camera_state = (s32) (copy_buffer->camera_state + 1);
-                    break;
+                    goto block_111;
                 case 1:                             /* switch 3 */ {
                     BriefingBuf *buffer = brbuf;
                     EE_COPY16(buffer->from_camera, buffer->camera);
@@ -453,10 +446,11 @@ block_112:
                 }
                 case 2:                             /* switch 3 */
                 case 6:                             /* switch 3 */
-                    EE_COPY16(brbuf->from_camera, brbuf->camera);
-                    EE_COPY16(brbuf->from_target, brbuf->target);
-                    brbuf->camera_time = 0;
-                    brbuf->camera_state = (u32) (brbuf->camera_state + 1);
+                    copy_buffer = brbuf;
+                    EE_COPY16(copy_buffer->from_camera, copy_buffer->camera);
+                    EE_COPY16(copy_buffer->from_target, copy_buffer->target);
+                    copy_buffer->camera_time = 0;
+                    copy_buffer->camera_state = (u32) (copy_buffer->camera_state + 1);
                     break;
                 case 3:                             /* switch 3 */
                 case 7:                             /* switch 3 */
@@ -495,42 +489,38 @@ block_112:
                     copy_buffer = brbuf;
                     EE_COPY16(copy_buffer->to_camera, copy_buffer->saved_camera);
                     var_a1 = (char *)copy_buffer + 0x6360;
-block_110:
-                    var_v1 = (char *)copy_buffer + 0x6320;
-                    goto block_111;
+                    goto block_110;
                 case 8:                             /* switch 3 */
                     copy_buffer = brbuf;
                     EE_COPY16(copy_buffer->camera, copy_buffer->saved_camera);
                     var_a1 = (char *)copy_buffer + 0x6300;
-                    goto block_110;
+block_110:
+                    var_v1 = (char *)copy_buffer + 0x6320;
+block_111:
+                    EE_COPY16(var_a1, var_v1);
+block_112:
+                    copy_buffer->camera_state = (s32) (copy_buffer->camera_state + 1);
+                    break;
                 }
                 var_v0_4 = brbuf->camera_state < 9;
-block_178:
-                if (var_v0_4 == 0) {
-                    goto block_83;
-                }
-                break;
+                goto block_178;
             case 3:                                 /* switch 2 */
                 side = 0;
                 goto block_117;
             case 4:                                 /* switch 2 */
                 side = 1;
 block_117:
+                temp_a0_4 = brbuf->camera_state;
                 temp_v1_7 = brbuf;
-                temp_a0_4 = temp_v1_7->camera_state;
                 switch (temp_a0_4) {                /* switch 4 */
                 case 0:                             /* switch 4 */
                     EE_COPY16(brbuf->saved_camera, brbuf->camera);
                     var_a1_2 = (char *)brbuf + 0x6320;
                     var_v1_2 = (char *)brbuf + 0x6300;
-block_164:
-                    EE_COPY16(var_a1_2, var_v1_2);
-block_165:
-                    brbuf->camera_state = (s32) (brbuf->camera_state + 1);
-                    break;
+                    goto block_164;
                 case 1:                             /* switch 4 */
                     if (side >= 0) {
-                        general_count = general_marker(side, brbuf->leader[side]);
+                        general_count = general_marker(side, temp_v1_7->leader[side]);
                     } else {
                         general_count = general_marker(0, brbuf->player);
                     }
@@ -550,10 +540,10 @@ block_165:
                     /* fallthrough */
                 case 3:                             /* switch 4 */
                 case 7:                             /* switch 4 */
-                    temp_f20_2 = (f32) temp_v1_7->camera_time / 10.0f;
+                    temp_f20 = (f32) temp_v1_7->camera_time / 10.0f;
                     for (i=0; i<3; i++) {
-                        temp_v1_7->camera[i] = cos_position(temp_v1_7->from_camera[i], temp_v1_7->to_camera[i], temp_f20_2);
-                        temp_v1_7->target[i] = cos_position(temp_v1_7->from_target[i], temp_v1_7->to_target[i], temp_f20_2);
+                        temp_v1_7->camera[i] = cos_position(temp_v1_7->from_camera[i], temp_v1_7->to_camera[i], temp_f20);
+                        temp_v1_7->target[i] = cos_position(temp_v1_7->from_target[i], temp_v1_7->to_target[i], temp_f20);
                     }
                     temp_v0_4 = brbuf->camera_time + 1;
                     brbuf->camera_time = temp_v0_4;
@@ -590,13 +580,17 @@ block_165:
                 case 5:                             /* switch 4 */
                     EE_COPY16(brbuf->to_camera, brbuf->saved_camera);
                     var_a1_2 = (char *)brbuf + 0x6360;
-block_163:
-                    var_v1_2 = (char *)brbuf + 0x6320;
-                    goto block_164;
+                    goto block_163;
                 case 8:                             /* switch 4 */
                     EE_COPY16(brbuf->camera, brbuf->saved_camera);
                     var_a1_2 = (char *)brbuf + 0x6300;
-                    goto block_163;
+block_163:
+                    var_v1_2 = (char *)brbuf + 0x6320;
+block_164:
+                    EE_COPY16(var_a1_2, var_v1_2);
+block_165:
+                    brbuf->camera_state = (s32) (brbuf->camera_state + 1);
+                    break;
                 }
                 var_v0_4 = brbuf->camera_state < 9;
                 goto block_178;
@@ -611,20 +605,23 @@ block_163:
                 switch (temp_v1_8) {                /* switch 5; irregular */
                 case 0:                             /* switch 5 */
                     set_jr_moji();
-block_176:
-                    brbuf->general_state = (s32) (brbuf->general_state + 1);
-                    break;
+                    goto block_176;
                 case 1:                             /* switch 5 */
                     if (pad_tr & 0x4000) {
                         g_all_clear_font_moji((char *)brbuf + 0x3EC0);
                         set_menu_item_moji();
                         briefing_se(4, 0x70);
-                        goto block_176;
+block_176:
+                        brbuf->general_state = (s32) (brbuf->general_state + 1);
                     }
                     break;
                 }
                 var_v0_4 = brbuf->general_state < 2;
-                goto block_178;
+block_178:
+                if (var_v0_4 == 0) {
+                    goto block_83;
+                }
+                break;
             }
             if (repeat_wait != 0) repeat_wait--;
             if (brbuf->selection_anim == 0 || --brbuf->selection_anim == 0) {
@@ -643,18 +640,16 @@ block_176:
             brbuf->time = (s32) (brbuf->time + 1);
         } while (result == 0);
     }
-    temp_a5 = brbuf;
     if (brbuf->mode6618 == 0) {
-        temp_a5->loading_state = 0U;
-        temp_v1_9 = ((result ^ 1) == 0) ? 0 : result;
-        temp_a5->loading_rate = 0.0f;
-        result = temp_v1_9;
+        temp_a5 = brbuf;
         temp_a5->fade_active = 0;
+        temp_v1_9 = ((result ^ 1) == 0) ? 0 : result;
+        temp_a5->loading_state = 0U;
+        result = temp_v1_9;
+        temp_a5->loading_rate = 0.0f;
         if (temp_v1_9 == 0) {
-            var_v1_3 = temp_a5->loading_state;
 loop_191:
-            temp_a5 = brbuf;
-            switch (var_v1_3) {                     /* switch 6 */
+            switch (temp_a5->loading_state) {                     /* switch 6 */
             case 0:                                 /* switch 6 */
                 KPutsFade(loop_text, 1, 0x1D);
                 EE_COPY16(brbuf->from_camera, brbuf->camera);
@@ -735,8 +730,7 @@ loop_191:
                 if (brbuf->loading_time >= 0x1F) {
                     g_kPutsLoopClear();
                     var_v0_7 = brbuf->loading_state;
-block_223:
-                    brbuf->loading_state = (s32) (var_v0_7 + 1);
+                    goto block_223;
                 }
                 break;
             case 2:                                 /* switch 6 */
@@ -758,7 +752,8 @@ block_223:
                                         loading_text, 11, 81);
                     i = 0xA;
                     temp_a3_2 = (((1ULL << 0x10) | 0x80) << 0x10) | 0x8080;
-                    var_v0_8 = (frame * 0x630) + ((char *)brbuf + 0x1460);
+                    temp_a5 = brbuf;
+                    var_v0_8 = (frame * 0x630) + ((char *)temp_a5 + 0x1460);
 loop_220:
                     BRI_FIELD(var_v0_8, s64 *, 0x10) = temp_a3_2;
                     i -= 1;
@@ -773,7 +768,9 @@ loop_220:
                 } while (frame < 2);
                 var_v0_7 = brbuf->loading_state;
                 brbuf->loading_time = 0;
-                goto block_223;
+block_223:
+                brbuf->loading_state = (s32) (var_v0_7 + 1);
+                break;
             case 3:                                 /* switch 6 */
                 temp_a1_6 = temp_a5->loading_time;
                 temp_hi_2 = temp_a1_6 % 128;
@@ -791,19 +788,19 @@ loop_220:
                     BRI_FIELD(var_v1_5, s64 *, 0x58) = temp_a0_8;
                     var_v1_5 += 0x90;
                 } while (i >= 0);
-                var_f20 = (f32) temp_a5->loading_time / 1200.0f;
-                if (var_f20 > 0.8f) {
-                    var_f20 = 0.8f;
+                temp_f20 = (f32) temp_a5->loading_time / 1200.0f;
+                if (temp_f20 > 0.8f) {
+                    temp_f20 = 0.8f;
                 }
                 for (i=0; i<3; i++) {
-                    temp_a5->camera[i] = line_position(temp_a5->from_camera[i], temp_a5->to_camera[i], var_f20);
-                    temp_a5->target[i] = sin_position(temp_a5->from_target[i], temp_a5->to_target[i], var_f20 * 1.5f);
+                    temp_a5->camera[i] = line_position(temp_a5->from_camera[i], temp_a5->to_camera[i], temp_f20);
+                    temp_a5->target[i] = sin_position(temp_a5->from_target[i], temp_a5->to_target[i], temp_f20 * 1.5f);
                 }
                 if (CheckSectorReadList() != 0) {
                     fade_start(0x3C, 0, 1);
                     brbuf->fade_active = 1;
                     brbuf->loading_state = (u32) (brbuf->loading_state + 1);
-                    brbuf->loading_rate = var_f20;
+                    brbuf->loading_rate = temp_f20;
                     brbuf->loading_fade = 0;
                     brbuf->bgm_volume = NowBgmVolumGet();
                 }
@@ -811,15 +808,15 @@ loop_220:
             case 4:                                 /* switch 6 */
                 temp_v0_8 = temp_a5->loading_fade;
                 temp_f3_4 = temp_a5->loading_rate;
-                var_f20_2 = temp_f3_4 + (((0.95f - temp_f3_4) * (f32) temp_v0_8) / 60.0f);
-                if (var_f20_2 > 0.95f) {
-                    var_f20_2 = 0.95f;
+                temp_f20 = temp_f3_4 + (((0.95f - temp_f3_4) * (f32) temp_v0_8) / 60.0f);
+                if (temp_f20 > 0.95f) {
+                    temp_f20 = 0.95f;
                 }
                 temp_a5->loading_fade = (s32) (temp_v0_8 + 1);
                 i = 2;
                 for (i=0; i<3; i++) {
-                    temp_a5->camera[i] = line_position(temp_a5->from_camera[i], temp_a5->to_camera[i], var_f20_2);
-                    temp_a5->target[i] = sin_position(temp_a5->from_target[i], temp_a5->to_target[i], var_f20_2 * 1.5f);
+                    temp_a5->camera[i] = line_position(temp_a5->from_camera[i], temp_a5->to_camera[i], temp_f20);
+                    temp_a5->target[i] = sin_position(temp_a5->from_target[i], temp_a5->to_target[i], temp_f20 * 1.5f);
                 }
                 temp_f2 = (f32) brbuf->loading_fade;
                 brbuf->camera[2] = (f32) (brbuf->camera[2] + (temp_f2 * 0.0005454154f * temp_f2));
@@ -864,11 +861,11 @@ loop_220:
                 kSndWrapBGMvolume(brbuf->fade_volume);
             }
             wait_vsync();
-            if (!(pad_data & 8) || (((s64) ((pad_data & 1) << 0x20) >> 0x20) == 0)) {
+            if (!(pad_data & 8) || ((s32) (pad_data & 1) == 0)) {
                 if (brbuf->fade_done != 1) {
                     brbuf->time = (s32) (brbuf->time + 1);
                     if (result == 0) {
-                        var_v1_3 = brbuf->loading_state;
+                        temp_a5 = brbuf;
                         goto loop_191;
                     }
                 } else {

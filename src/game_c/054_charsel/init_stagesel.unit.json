@@ -1,22 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/054_charsel/init_stagesel.bindings.json",
- "functions": [
-  "0x294180"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 591,
- "blocker": "Remaining stage packet and vector address lifetimes, global register allocation and loop scheduling.",
- "note": "Recover the original stage work banks and font packet types, keep the fog phase bank across the loop and use the four-short coordinate rows. Whole code is a valid equal-size mismatch and all 15 owned literal bytes match."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/054_charsel/init_stagesel.bindings.json",
+  "functions": [
+    "0x294180"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 591,
+  "blocker": "Remaining stage packet and vector address lifetimes, global register allocation and loop scheduling.",
+  "note": "Recover the original stage work banks and font packet types, keep the fog phase bank across the loop and use the four-short coordinate rows. Whole code is a valid equal-size mismatch and all 15 owned literal bytes match.",
+  "s3_r27_helperK": "No gain (591). First divergence 0xe0: ours hoists a second stack address (sp+48, iv array) out of the 454-insn f loop and spills it to 88(sp); the original hoists only sp+32, hoists ss_init_data+34 into s4 (ours +18) and computes pk+0x70 early. ~11 movables hoisted in that loop."
 }

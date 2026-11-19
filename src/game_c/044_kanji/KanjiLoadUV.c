@@ -36,7 +36,9 @@ static __inline__ unsigned int FindGlyph(unsigned int code)
     unsigned int low, high, mid;
 
     /* The endpoint guard keeps the search inside the sorted code table. */
-    if (code < knjfont[0] || code > knjfont[KANJI_GLYPH_COUNT - 1])
+    if (code < knjfont[0])
+        return 0;
+    if (code > knjfont[KANJI_GLYPH_COUNT - 1])
         return 0;
     low = 0;
     high = KANJI_GLYPH_COUNT;

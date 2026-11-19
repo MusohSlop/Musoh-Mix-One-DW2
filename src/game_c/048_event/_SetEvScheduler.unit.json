@@ -1,28 +1,30 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111-01-swap"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/048_event/_SetEvScheduler.bindings.json",
- "functions": [
-  "0x284318"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 289,
- "actor_records": "The two actor creation commands share model state initialization and publication of actor callbacks. The motion change command passes its decoded type directly. Both equipment commands select the actor slot and independently clamp its two fields to 31.",
- "dispatch_and_actor_setup": "All 256 dispatch destinations and all 64 literal bytes match the Japanese executable. The existing-actor and newly allocated actor paths share initialization, and the heading is normalized from the published angle. All 5180 code bytes are compared, with 202 resolved code relocations and 1094 of 1295 words matching at their original offsets.",
- "motion_commands": "Opcode 6 selects the full-width motion index from the stage table or calculates it with the signed script halfword before narrowing the result to the motion ID byte.",
- "sound_and_matrix_commands": "The sound command reads signed 16-bit fields for type, ID and offset, and individual low bytes for pan, volume and channel. The object command at opcode 0x2c copies the base matrix translation row and matches all 16 instruction words.",
- "blocker": "Actor argument registers, branch scheduling, and several command paths still differ.",
- "note": "Eight compiler invocations including syntax recovery and one unchanged rebuild. Baseline INVALID3909 (unbound legacy jump-table symbol); initial semantic recovery1462; corrected manager/read widths and unsigned camera duration1432; typed manager/dispatch/actor-tail helper1340; no-expensive1416; final1351 restores full-width negation of signed command halfwords and captures event id before flags are cleared. The lower1340 form narrows negated -32768 and is not retained. No exact gain claimed. Shared macros only; headers/tools untouched. D targeted phase8 attempts incl2 generation/compile failures: baseline1351; angle caches1325 retained; shared actor locals1336; typed model fields1325 neutral; delayed model-index arithmetic1349 restores512B frame but worsens score; normalization helper1925 rejected; final actor-angle snapshot did not compile (misplaced declaration). No invalid source retained. Retained original record declarations and current profile; whole5156/5180 MISMATCH,205relocs,lit4(64)MATCH,rodata(1024/256relocs)MISMATCH. Native actor and horse layouts, script byte reads, and the current frame call arguments for cases 4, 5, 6 and C reduce the score from 1310 to 1187 and increase the draft to 5164 bytes. All 64 owned literal bytes match.",
- "equipment_commands": "The two equipment opcodes select the actor directly and apply the same unsigned 32-entry bounds check as set_weapon_evrob. Their 152-byte instruction range, from offset 0xbac through the end of 0xc40, matches in full.",
- "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 289."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/048_event/_SetEvScheduler.bindings.json",
+  "functions": [
+    "0x284318"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 267,
+  "actor_records": "The two actor creation commands share model state initialization and publication of actor callbacks. The motion change command passes its decoded type directly. Both equipment commands select the actor slot and independently clamp its two fields to 31.",
+  "dispatch_and_actor_setup": "All 256 dispatch destinations and all 64 literal bytes match the Japanese executable. The existing-actor and newly allocated actor paths share initialization, and the heading is normalized from the published angle. All 5180 code bytes are compared, with 202 resolved code relocations and 1094 of 1295 words matching at their original offsets.",
+  "motion_commands": "Opcode 6 selects the full-width motion index from the stage table or calculates it with the signed script halfword before narrowing the result to the motion ID byte.",
+  "sound_and_matrix_commands": "The sound command reads signed 16-bit fields for type, ID and offset, and individual low bytes for pan, volume and channel. The object command at opcode 0x2c copies the base matrix translation row and matches all 16 instruction words.",
+  "blocker": "Actor argument registers, branch scheduling, and several command paths still differ.",
+  "note": "Eight compiler invocations including syntax recovery and one unchanged rebuild. Baseline INVALID3909 (unbound legacy jump-table symbol); initial semantic recovery1462; corrected manager/read widths and unsigned camera duration1432; typed manager/dispatch/actor-tail helper1340; no-expensive1416; final1351 restores full-width negation of signed command halfwords and captures event id before flags are cleared. The lower1340 form narrows negated -32768 and is not retained. No exact gain claimed. Shared macros only; headers/tools untouched. D targeted phase8 attempts incl2 generation/compile failures: baseline1351; angle caches1325 retained; shared actor locals1336; typed model fields1325 neutral; delayed model-index arithmetic1349 restores512B frame but worsens score; normalization helper1925 rejected; final actor-angle snapshot did not compile (misplaced declaration). No invalid source retained. Retained original record declarations and current profile; whole5156/5180 MISMATCH,205relocs,lit4(64)MATCH,rodata(1024/256relocs)MISMATCH. Native actor and horse layouts, script byte reads, and the current frame call arguments for cases 4, 5, 6 and C reduce the score from 1310 to 1187 and increase the draft to 5164 bytes. All 64 owned literal bytes match.",
+  "equipment_commands": "The two equipment opcodes select the actor directly and apply the same unsigned 32-entry bounds check as set_weapon_evrob. Their 152-byte instruction range, from offset 0xbac through the end of 0xc40, matches in full.",
+  "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 289.",
+  "s3_r27_helperK": "No gain (289; no loops). Mostly register choices: lw 244(sp) reload base (a2 vs v1/v0), s3/s4/s5 rotation in the actor path, FP mov.s placement in the angle normalisation 0x25c-0x294. Long source: use scratch helperK/tr2.py (chunked upload).",
+  "s3_r27_helperV": "289->267: case 4 uses the function-scope model (shared with cases 2/3) so it gets s0 and actor s1 (285); change_motion_type(work, (u8) model->motion_type) fixes the a0 setup / sb / delay-slot andi order (267). Left: case 4 type v1 vs a1 and its load later; EvrobLiveID index/hi swap (local-alloc tie of {index,shift,add} vs {hi,lo}); event reload base at 244(sp) (orig a2 + hi of EndEventDeadFlag_evcont in v1, ours v1/a0); case 2 s3/s4/s5 rotation; case 6 constant 26 v1 vs a0 and index/hi swap; FP mov.s at 0x25c-0x294."
 }

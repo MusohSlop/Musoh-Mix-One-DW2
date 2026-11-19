@@ -24,6 +24,7 @@ void scenario_koroukan_allies(void)
     SituGroupInfo *group, *ally;
     const KoroukanPlayer *player;
     int i, count, target, morale, found;
+    int one;    /* shared constant 1: the flag 11 call argument and message 69's point count */
 
     if (!algo_buff.flag[6]) {
         group = &group_info[1][2];
@@ -97,7 +98,8 @@ void scenario_koroukan_allies(void)
             if ((unsigned int)(player->cell.axes.x - 5) < 3 && player->cell.axes.y == 7) {
                 int army = leader->army;
                 algo_buff.flag[11] = 1;
-                scenario_apear_army(1, army, 1);
+                one = 1;
+                scenario_apear_army(one, army, 1);
             } else {
                 found = 0;
                 group = group_info[0];
@@ -127,15 +129,27 @@ void scenario_koroukan_allies(void)
                 count++;
         }
         if (count > 0) {
-            int *e;
             target = rand() % count;
             count = 0;
-            for (i = 0, e = enemies; i < 5; i++, e++) {
-                group = &group_info[1][*e];
+            for (i = 0; i < 5; i++) {
+                group = &group_info[1][enemies[i]];
                 if (check_dead_for_leader(group))
                     continue;
                 if (count != target) {
-                    situ_push_message(69, group->data->name, 0, 0, 0);
+                    /* situ_push_message(69, ...) spelled out so the point count shares one. */
+                    {
+                    int id = 69, kind = group->data->name;
+                    if (situation_data.count < 32) {
+                        situation_data.id[situation_data.count] = id;
+                        situation_data.kind[situation_data.count] = kind;
+                        situation_data.timer[situation_data.count] = 0;
+                        one = 1;
+                        situation_data.points = one;
+                        situation_data.point[situation_data.count][0].x = 0;
+                        situation_data.point[situation_data.count][0].z = 0;
+                        situation_data.count++;
+                    }
+                    }
                     break;
                 }
                 count++;

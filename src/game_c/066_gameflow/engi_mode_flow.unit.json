@@ -1,24 +1,25 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2b6938"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 8,
- "blocker": "reorg: orig loop bottom bne has li v0,1 stolen from a separate fall-through 'li v0,1; b L2' exit copy (ours falls straight into the break target)",
- "note": "Recover the 30-byte campaign route table as three faction rows of five stage/substage byte pairs and the 28-byte homeland table. Name the original reset, player death, game over, and clear bits and the resulting campaign transitions. The saved-clock loader writes minutes, seconds, and centiseconds at consecutive offsets. The save writer and KO incrementer identify the stage and total KO counts. Pinned code unchanged at 768/776 B MISMATCH with 39 grounded relocations. Earlier guarded do/while and common goto builds stayed at 8, while combined loop conditions and no-rerun-loop-opt were worse.",
- "s2_r5_agent": "s2 r5 (subagent): the loop-bottom bne gets 'li v0,1' in its slot only if its fall-through is an unlabelled block owned by dbr (fill_eager_delay_slots own_fallthrough); the original had a private 'li v0,1; b L2' copy on that edge (likely two copies of the post-loop next==1 test merged by jump2). Duplicated post-loop if 75/132, ?: argument 43, inverted test 14, empty loop after the loop 12.",
- "s2_r11_agent": "s2 r11 (subagent B, reorg reading): the loop-bottom bne is predicted taken, so dbr fills from the target thread first (jal army_rand_set can't go in a slot), then from the fall-through only if it owns it. Before dbr the original had an unlabelled fall-through 'li v0,1; jump L2' with L2 past L's own li; that needs two copies of 'li v0,1; bne s1,v0' that jump2 cross-jumped only from the bne on (the li's differed, or a label stopped the scan). Open: where the second copy of the post-loop next == CAMPAIGN_ABORT test comes from (duplicate_loop_exit_test?)."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2b6938"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 8,
+  "blocker": "reorg: orig loop bottom bne has li v0,1 stolen from a separate fall-through 'li v0,1; b L2' exit copy (ours falls straight into the break target)",
+  "note": "Recover the 30-byte campaign route table as three faction rows of five stage/substage byte pairs and the 28-byte homeland table. Name the original reset, player death, game over, and clear bits and the resulting campaign transitions. The saved-clock loader writes minutes, seconds, and centiseconds at consecutive offsets. The save writer and KO incrementer identify the stage and total KO counts. Pinned code unchanged at 768/776 B MISMATCH with 39 grounded relocations. Earlier guarded do/while and common goto builds stayed at 8, while combined loop conditions and no-rerun-loop-opt were worse.",
+  "s2_r5_agent": "s2 r5 (subagent): the loop-bottom bne gets 'li v0,1' in its slot only if its fall-through is an unlabelled block owned by dbr (fill_eager_delay_slots own_fallthrough); the original had a private 'li v0,1; b L2' copy on that edge (likely two copies of the post-loop next==1 test merged by jump2). Duplicated post-loop if 75/132, ?: argument 43, inverted test 14, empty loop after the loop 12.",
+  "s2_r11_agent": "s2 r11 (subagent B, reorg reading): the loop-bottom bne is predicted taken, so dbr fills from the target thread first (jal army_rand_set can't go in a slot), then from the fall-through only if it owns it. Before dbr the original had an unlabelled fall-through 'li v0,1; jump L2' with L2 past L's own li; that needs two copies of 'li v0,1; bne s1,v0' that jump2 cross-jumped only from the bne on (the li's differed, or a label stopped the scan). Open: where the second copy of the post-loop next == CAMPAIGN_ABORT test comes from (duplicate_loop_exit_test?).",
+  "s3_r27_helperN": "8: missing 0x2a4/0x2a8 (li v0,1 in the loop-bottom delay slot + b) and 3 branch offsets. scratch helperN/em1/e6.c (duplicated post-loop tail with return, break->goto) makes both li v0,1 copies but they are not cross-jumped and the slot is not stolen: 15. Polarity variants 15-34."
 }

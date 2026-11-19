@@ -1,22 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/046_situmes/scenario_gojougen_gi.bindings.json",
- "functions": [
-  "0x275200"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 409,
- "r1_l6_leader_before_234": "Form the flag-8 leader/other pointers between messages 233 and 234: 463 -> 439 at 3032 B. Remaining: the original re-derives the situation_data base at +0x690 (new cse block before message 234; the shared %hi stays live), which costs the 44-byte gap.",
- "r5_s5_blk2": "s5: block climber (600 s, dn2) store-order moves: 409."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/046_situmes/scenario_gojougen_gi.bindings.json",
+  "functions": [
+    "0x275200"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "r1_l6_leader_before_234": "Form the flag-8 leader/other pointers between messages 233 and 234: 463 -> 439 at 3032 B. Remaining: the original re-derives the situation_data base at +0x690 (new cse block before message 234; the shared %hi stays live), which costs the 44-byte gap.",
+  "r5_s5_blk2": "s5: block climber (600 s, dn2) store-order moves: 409.",
+  "s3_r27_helperL": "409: the original has a CSE block boundary right before message 234 (base a3=a3-304 re-derived, 234 uses offsets 240/244, leader=&group_info[1][1] gets a fresh lui after 234, other=leader+5). A one-trip for around the two pointer assignments before 234 makes 233/234 match (scratch helperL/sjG.c 402, similarity 0.863 vs 0.828) but emits +24 B. Pointers after 234 433/469, check_dead true arm first 421, empty do-while 521, inverted map test / block temp 409. Possibly CSE path-length limit (10) from the flag-8 tests.",
+  "s3_r27_helperP": "MATCH (FAKEMATCH dead index store): index = situ_push_message_index(233,...) ends the CSE block before 234 (409->84); pointer assignments after 234 with other = leader + 5 between the 240 messages (54); flag-8 arm 2 via file-local situ_wake(group, 1, 0x1a) (kind before order) keeps two separate constant 1s (10); one function-scope leader for flags 6/8 lowers its priority so 26 gets t0 (0)."
 }

@@ -15,12 +15,13 @@
   "0x327810"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
+ "score": 0,
  "blocker": "Equal 436-byte body: only cd->rpcd.paddr and cd->rpcd.pid stores at offsets 0x74/0x78 are swapped.",
  "wave091": "RPC addresses as unsigned words, typed/raw packet union and zero-callback arm first lower 90 -> 52. Union also closes _request_call; all 17 preexisting exact 370 units remain check.py MATCH. Remaining client setup order, branch likely choices and nowait return layout.",
  "wave091_C": "52->2: common success return after nowait/blocking arms, packet RPC id read through common RpcPktHeader, server field before client field. Typed payload/raw address/helper variations did not close remaining store scheduling. Eight fresh attempts capped.",
  "s2_r3_weight": "s2 r3: sched1 ready at t=3 = {pid 61, paddr 64, func 67}, all prio 7; the pid store wins on INSN_REG_WEIGHT (its rpc_id value dies there: 0) over paddr/func (+1), and sched2 then ties on LUID. The original needs paddr ahead: rpc_id live past the store or paddr's value dying there. All 24 orders of the four cd stores, paddr-first, pid read through cd->rpcd.paddr or a raw +24 word: all 2.",
  "s2_r6_agent": "s2 r6 (subagent): volatile rpc_id read 2 (FAKEMATCH anyway); empty do{}while(0) before the cd stores 10 (blocks the hoisted andi and early rpc_id load). Needs rpc_id live past its store or paddr's value dying there.",
- "s2_r14_agent": "s2 r14 (subagent A): sched1 weight tie at t=3: the pid store weighs 0 (rpc_id dies there), the paddr store 1 (call stays live), so pid wins. Needs a death on the paddr store or rpc_id surviving; call is used to the end, a separate dying temp folds back onto call (cse canonical), and rpcd at offset 0 equals cd."
+ "s2_r14_agent": "s2 r14 (subagent A): sched1 weight tie at t=3: the pid store weighs 0 (rpc_id dies there), the paddr store 1 (call stays live), so pid wins. Needs a death on the paddr store or rpc_id surviving; call is used to the end, a separate dying temp folds back onto call (cse canonical), and rpcd at offset 0 equals cd.",
+ "s2_r34_agent": "s2 r34 (subagent A): 2 -> MATCH. rpc_id read into a local id, stored after paddr; a FAKEMATCH identical-arm if (id) { server/client stores } else { same } keeps rpc_id live past the pid store, so its INSN_REG_WEIGHT goes -1 -> 0, it ties the paddr store and LUID picks the source order (para, paddr, pid, func); the arms end the block, so rpc_id stays local (v1), each serve load local (v0). FAKEMATCH m2 = mode & 2 held in a local keeps the andi in the store block (20 without) and, as a global pseudo, gets a0 from global-alloc. jump2 merges the arms. Arms containing a call do not merge on 991111 (44)."
 }

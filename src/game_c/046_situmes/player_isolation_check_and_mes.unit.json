@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x266600"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 62,
- "note": "Use a fixed reinforcement leader record and preserve the independent unnamed isolation message queue access. All 24 relocations resolved.",
- "blocker": "The draft is 24 bytes shorter. Remaining differences are map coordinate register lifetimes and part of the unnamed/named message tail still shared by the compiler.",
- "r1_l6_group_fields_in_scan": "Read group->map_x/map_y/side directly in the 3x3 scan and the opposing-side test: loop.c hoists the loads and gcse leaves the original post-loop coordinate copies (t5/t6). 81 -> 62 at 892 B; the unnamed and message-46 tails still cross-jump."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x266600"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "Use a fixed reinforcement leader record and preserve the independent unnamed isolation message queue access. All 24 relocations resolved.",
+  "blocker": "The draft is 24 bytes shorter. Remaining differences are map coordinate register lifetimes and part of the unnamed/named message tail still shared by the compiler.",
+  "r1_l6_group_fields_in_scan": "Read group->map_x/map_y/side directly in the 3x3 scan and the opposing-side test: loop.c hoists the loads and gcse leaves the original post-loop coordinate copies (t5/t6). 81 -> 62 at 892 B; the unnamed and message-46 tails still cross-jump.",
+  "s3_r27_helperR": "MATCH: all three messages via situ_push_message with shared function-scope int timer, kind (kind = 127 on the unnamed path) so the 46/unnamed tails don't cross-jump; 3x3 scan int x = group->map_x, dx, dy ranks map_x ahead of the hoisted zero."
 }
