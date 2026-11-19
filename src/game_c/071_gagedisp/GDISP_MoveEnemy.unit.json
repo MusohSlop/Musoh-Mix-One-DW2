@@ -15,8 +15,8 @@
   "0x2bfef0"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 13,
+ "state": "exact",
+ "score": 0,
  "blocker": "The initial team-byte lifetime and register allocation of the prior-life timer update still differ.",
  "morale_snapshot": "Read the morale field before publishing the display flag, matching the native tail. The checker compares 552 code bytes and 27 relocations. It gains six original-offset words and loses none, for 127 of 138.",
  "note": "wave5/g2c: builtin abs() gives bltzl; MIN/MAX as ?: on unit->max (HImode temp -> lhu); 268->127. ABS macro 204, profile matrix: 990721 best; wave091-C: defer max/team global stores until after life clamp; snapshot team_id before clamp, 127->54. Eight attempts capped.",
@@ -24,5 +24,6 @@
  "checkpoint173": "The gauge name lookup uses independent byte offsets for the 656-byte corps record and 7872-byte side, and for the 80-byte group and 20400-byte side. The existing-life timer retains its prior value and clamps it before subtraction. Eight pinned builds reduced 54 to 29, with 552 bytes in both builds. The eligibility team reload, timer registers and final morale/flag scheduling remain.",
  "r5_s5_team_byte": "s5 r1: (team = unit->team) == 1 with an unsigned char team, then show = team behind the side check, keeps the team byte in one register (17->15). Left: original copies team then movn zero (we movz team), sign-extend temp register, timer/cond register swap in the prior-life branch; 6 timer rewrites (ternary, timer temp, max temp, delta temp) unchanged.",
  "r5_s5_bound": "s5: one function-scope bound temporary for both life clamps (new-unit timer and prior-life timer) removes the HImode sign-extend temp (15->13). Left: show copy+movn vs movz (5 side-test forms 13-15) and the timer/cond register pair.",
- "s2_r11_agent": "s2 r11 (subagent A): jump if-conversion turns show = team; if (side differs) show = 0 into a cmove and combine folds the copy (movz t0,a1,v0); the original's copy + movn t0,zero,v0 survives only when the copied value can't be substituted (a fresh show = unit->team load gets movn but reloads the byte: 15; union byte 13; signed union member 17 with sll/sra). Timer/cond pair: local-alloc order in the prior-life block (compare v1 first, then timer a0) needs a longer timer life in sched1."
+ "s2_r11_agent": "s2 r11 (subagent A): jump if-conversion turns show = team; if (side differs) show = 0 into a cmove and combine folds the copy (movz t0,a1,v0); the original's copy + movn t0,zero,v0 survives only when the copied value can't be substituted (a fresh show = unit->team load gets movn but reloads the byte: 15; union byte 13; signed union member 17 with sll/sra). Timer/cond pair: local-alloc order in the prior-life block (compare v1 first, then timer a0) needs a longer timer life in sched1.",
+ "s2_r25_agent": "s2 r25 (subagent A): 13 -> MATCH, plain C. show flag as if (maindata.side == group->side) show = 1; (team/side locals gone, test unit->team == 1): jump.c builds (ne x 0) ? 0 : 1 and cse substitutes the team register (known 1), giving the original daddu t0,a1 + movn t0,zero,v0. Timer pair: one block-scope int tmp holds unit->unit_id and is reused for the prior-life timer (tmp = GdEnLifeLenTimer; tmp += (bound - life) * 2; GdEnLifeLenTimer = tmp;), which makes the timer a global pseudo so local-alloc gives the condition v1."
 }
