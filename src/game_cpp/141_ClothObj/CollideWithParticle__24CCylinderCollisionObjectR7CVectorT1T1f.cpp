@@ -63,14 +63,14 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
     clip &= 0xfc0;  /* Previous-position clip flags. */
     if (currentClip)
         return false;
+    float radiusSquared = current.y * current.y + current.z * current.z;
     float y = current.y, z = current.z;
-    float radiusSquared = y * y + z * z;
     if (radiusSquared > 1.0f)
         return false;
 
     int cap=0;
+    float motionSquared=delta.y*delta.y+delta.z*delta.z;
     float dy=delta.y, dz=delta.z;
-    float motionSquared=dy*dy+dz*dz;
     if (!clip && previous.y*previous.y+previous.z*previous.z<1.0f) {
         float inverseRadius=1.0f/sqrtf(radiusSquared);
         float sideDistance=(inverseRadius-1.0f)*sqrtf(m_radii[0]*m_radii[0]*current.y*current.y + m_radii[1]*m_radii[1]*current.z*current.z);
@@ -85,24 +85,37 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
             EE_VU0_CYLINDER_NEGATIVE_CAP();
         } else {
             cap=1;
-            normal.Set(1.0f,0.0f,0.0f);
+            {
+                float zero = 0.0f;  /* held in an FPR for both SWC1 stores */
+                normal.x = 1.0f;
+                normal.y = normal.z = zero;
+            }
             EE_VU0_CYLINDER_POSITIVE_CAP(&normal);
         }
     } else {
         float dot=y*dy+z*dz;
         float t=(sqrtf(dot*dot+motionSquared*(1.0f-radiusSquared))-dot)/motionSquared;
+        CVector *cp=&contact;
         EE_VU0_COLLISION_LERP(FloatBits(t), FloatBits(1.0f-t));
-        EE_VU0_CYLINDER_RADIAL_CANDIDATE(&contact);
+        EE_VU0_CYLINDER_RADIAL_CANDIDATE(cp);
         if (contact.x<-1.0f) {
             cap=1;
             float fraction=(previous.x+1.0f)/delta.x;
-            normal.Set(-1.0f,0.0f,0.0f);
+            {
+                float zero = 0.0f;  /* held in an FPR for both SWC1 stores */
+                normal.x = -1.0f;
+                normal.y = normal.z = zero;
+            }
             EE_VU0_COLLISION_LERP(FloatBits(fraction), FloatBits(1.0f-fraction));
             EE_VU0_COLLISION_LOAD_NORMAL(&normal);
         } else if (contact.x>1.0f) {
             cap=1;
             float fraction=(previous.x-1.0f)/delta.x;
-            normal.Set(1.0f,0.0f,0.0f);
+            {
+                float zero = 0.0f;  /* held in an FPR for both SWC1 stores */
+                normal.x = 1.0f;
+                normal.y = normal.z = zero;
+            }
             EE_VU0_COLLISION_LERP(FloatBits(fraction), FloatBits(1.0f-fraction));
             EE_VU0_COLLISION_LOAD_NORMAL(&normal);
         }

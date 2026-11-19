@@ -130,7 +130,7 @@ void init_comalgo(void){
   }
  }
  calc_mutual_dist(1);g=&group_info[0][0];
- for(side=1;side>=0;side--)for(i=GROUPS_PER_SIDE-1;i>=0;i--,g=AdvanceRecord(g,sizeof(*g))){
+ for(side=1;side>=0;side--)for(j=GROUPS_PER_SIDE-1;j>=0;j--,g=AdvanceRecord(g,sizeof(*g))){
   if(!g->inactive){int t=g->def->type;if(!((t==2||t==5||t==7||t==4||t==8)&&g->wait&&g->move!=4))get_next_field(g);}
  }
  g=&group_info[0][0];for(side=0;side<2;side++){
