@@ -88,7 +88,7 @@ SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[9],_13CSce
 {Human251*a=_10CBaseScene$m_soldierArray[6];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[72];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].Show(false);}
 {Human251*a=_10CBaseScene$m_soldierArray[7];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[72];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].Show(false);}
 {Human251*a=_10CBaseScene$m_soldierArray[8];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[76];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].Show(false);}
-{Human251*a=_10CBaseScene$m_soldierArray[9];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[72];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].Show(false);}
+{Human251*a=_10CBaseScene$m_soldierArray[9];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[72];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].SetActive(false);a->weapon[1].Visible(false);}
 }
 else{
 for(int i=0;i<S04_SOLDIER_NUM;++i){
@@ -114,7 +114,7 @@ SetMotion__13CBaseModelObjP11CMotionData(_10CBaseScene$m_soldierArray[9],_13CSce
 {Human251*a=_10CBaseScene$m_soldierArray[6];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[97];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].Show(false);}
 {Human251*a=_10CBaseScene$m_soldierArray[7];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[93];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].Show(false);}
 {Human251*a=_10CBaseScene$m_soldierArray[8];ModelData251*model=_13CSceneManager$m_modelArray[43];MotionData251*motion=_13CSceneManager$m_motionArray[98];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].Show(false);}
-{Human251*a=_10CBaseScene$m_soldierArray[9];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[93];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].Show(false);}
+{Human251*a=_10CBaseScene$m_soldierArray[9];ModelData251*model=_13CSceneManager$m_modelArray[45];MotionData251*motion=_13CSceneManager$m_motionArray[93];int bone=25;bool small=a->model->data->bones<33;if(small)bone=18;Attach251(a,model,motion,bone);a->weapon[1].SetActive(false);a->weapon[1].Visible(false);}
 }
 if(cast.leader==13){
  SetMotion__13CBaseModelObjP11CMotionData(s->a,_13CSceneManager$m_motionArray[60]);
