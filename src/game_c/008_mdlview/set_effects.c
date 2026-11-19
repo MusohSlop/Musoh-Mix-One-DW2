@@ -122,17 +122,15 @@ void set_effects(void) {
                 var_s4 = 0;
                 var_s3 = var_s1 + 0x2A;
                 do {
-                    var_a1 = var_s4 * 4;
-                    temp_a3 = ((s32) M2C_FIELD(var_s1, EffectActor **, 0x18)->animation->effect_parts >> var_a1) & 0xF;
+                    temp_a3 = ((s32) M2C_FIELD(var_s1, EffectActor **, 0x18)->animation->effect_parts >> (var_s4 * 4)) & 0xF;
                     if (temp_a3 != 0) {
                         if (temp_a3 == 1) {
                             temp_v0 = (var_s4 * 0xEC0) + var_s1;
-                            var_a0 = M2C_FIELD(temp_v0, void **, 0x1260);
                             var_v1_2 = M2C_FIELD(temp_v0, s32 *, 0x1268);
+                            var_a0 = M2C_FIELD(temp_v0, void **, 0x1260);
                         } else {
-                            var_a1 = M2C_FIELD(var_s1, s32 *, 8);
-                            var_v1_2 = M2C_FIELD((temp_a3 + gHitPartID), s8 *, -1) + var_s4;
-                            var_a0 = (M2C_FIELD(var_a1, u8 *, 0x26) * 0x130) + (gMotionModelID + 0x48) + (temp_a3 << 5);
+                            var_v1_2 = gHitPartID[temp_a3 - 1] + var_s4;
+                            var_a0 = (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x26) * 0x130) + (gMotionModelID + 0x48) + (temp_a3 << 5);
                         }
                         if (var_a0 != NULL) {
                             sp[0] = M2C_FIELD(var_a0, float *, 0) + M2C_FIELD(var_a0, float *, 12) * 0.5f;
@@ -145,13 +143,12 @@ void set_effects(void) {
                             temp_s0 = (s8 *)(matrix + 12);
                             temp_v1 = action->flags;
                             if ((temp_v1 & 1) && !(temp_v1 & 0x4000)) {
-                                temp_f0 = frame->current;
-                                if (((f32) action->particle_start_frame <= temp_f0) && (temp_f0 <= (f32) action->particle_end_frame)) {
+                                if (((f32) action->particle_start_frame <= frame->current) && (frame->current <= (f32) action->particle_end_frame)) {
                                     effect_charge_part(sp);
                                 } else {
                                     if ((u8) M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) < 4U && *var_s3 == -1) {
                                         *var_s3 = init_converge_id();
-                                    } else if (temp_f0 < (f32) frame->animation->particle_start_frame) {
+                                    } else if (frame->current < (f32) frame->animation->particle_start_frame) {
                                         temp_a0_2 = *var_s3;
                                         if (temp_a0_2 != -1) {
                                             effect_charge_converge(temp_a0_2, temp_s0);
@@ -250,17 +247,19 @@ block_60:
                 }
 block_75:
                 if (M2C_FIELD(M2C_FIELD(var_s1, s32 *, 8), u8 *, 0x17) == 0) {
-                    if (frame->next_motion != 0x4B) {
-                        M2C_FIELD(var_s1, s8 *, 0x28) = -1;
-                    } else if (M2C_FIELD(var_s1, s8 *, 0x28) == -1) {
-                        M2C_FIELD(var_s1, s8 *, 0x28) = init_converge_id();
-                    } else {
-                        GetViewAtp(sp);
-                        temp_a0_6 = M2C_FIELD(var_s1, s8 *, 0x28);
-                        if (temp_a0_6 != -1) {
-                            effect_charge_converge_bow(temp_a0_6, sp);
+                    if (frame->next_motion == 0x4B) {
+                        if (M2C_FIELD(var_s1, s8 *, 0x28) == -1) {
+                            M2C_FIELD(var_s1, s8 *, 0x28) = init_converge_id();
+                        } else {
+                            GetViewAtp(sp);
+                            temp_a0_6 = M2C_FIELD(var_s1, s8 *, 0x28);
+                            if (temp_a0_6 != -1) {
+                                effect_charge_converge_bow(temp_a0_6, sp);
+                            }
+                            effect_charge(sp);
                         }
-                        effect_charge(sp);
+                    } else {
+                        M2C_FIELD(var_s1, s8 *, 0x28) = -1;
                     }
                     goto block_84;
                 }
