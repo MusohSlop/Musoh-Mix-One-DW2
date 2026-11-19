@@ -156,7 +156,7 @@ def main():
             for addr in addrs:
                 e = last.get(addr)
                 if addr in done:
-                    print(f'{addr}: already exact on this checkout; not claimed')
+                    print(f'{addr}: already exact on main; not claimed')
                     continue
                 if live(e) and e['s'] != sess and not a.force:
                     print(f"{addr}: refused, live claim by {e['s']} since {e['t']}")
