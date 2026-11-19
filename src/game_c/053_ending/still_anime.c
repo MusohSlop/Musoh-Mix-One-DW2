@@ -25,13 +25,19 @@ void still_anime(int frame, unsigned int sequence_time, unsigned int index)
     if (elapsed <= anim->duration) {
         alpha = 0;
         if ((unsigned)elapsed < STILL_FADE_FRAMES)
-            alpha = Kajyuu(0, -elapsed + STILL_FADE_FRAMES, STILL_OPAQUE, elapsed);
+        {
+            int rest = STILL_FADE_FRAMES - elapsed;
+            /* FAKEMATCH: empty loop is a sched1 barrier after the li, so the subu issues before the a3 copy and elapsed keeps a3 */
+            do {} while (0);
+            alpha = Kajyuu(0, rest, STILL_OPAQUE, elapsed);
+        }
         else if ((unsigned)(elapsed - STILL_FADE_FRAMES) < 120)
             alpha = STILL_OPAQUE;
         else {
             int fade_elapsed = elapsed - STILL_FADE_OUT_START;
+            int fade_frames = STILL_FADE_FRAMES;
             if ((unsigned)fade_elapsed < STILL_FADE_FRAMES)
-                alpha = Kajyuu(STILL_OPAQUE, -fade_elapsed + STILL_FADE_FRAMES, 0, fade_elapsed);
+                alpha = Kajyuu(STILL_OPAQUE, fade_frames - fade_elapsed, 0, fade_elapsed);
         }
         still_color(p, GSPRM_RGBAQ(128, 128, 128, alpha, 1));
         x = Kajyuu(anim->x0, anim->duration - anim->time, anim->x1, anim->time);
