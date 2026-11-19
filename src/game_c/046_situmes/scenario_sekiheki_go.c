@@ -54,10 +54,12 @@ void scenario_sekiheki_go(void)
                 }
             }
             situ_push_message(142, name, 0, 52500.0f, 52500.0f);
-            situ_change_order(&group_info[0][7], -86);
-            group = &group_info[1][10];
-            situ_push_message(253, group->army, 2, 0, 0);
-            situ_push_message(253, group[1].army, 2, 0, 0);
+            /* The reinforcement armies (group_info[1][10] and [1][11]) are read relative to the reordered
+               group, as the original folds them into its base register. */
+            group = &group_info[0][7];
+            situ_change_order(group, -86);
+            situ_push_message(253, group[258].army, 2, 0, 0);
+            situ_push_message(253, group[259].army, 2, 0, 0);
         }
     }
     if (!algo_buff.flag[3]) {
@@ -124,8 +126,8 @@ void scenario_sekiheki_go(void)
         group = &group_info[1][0];
         if (current_time >= algo_buff.time + 18000 && group->map_x == 5 && group->map_y == 13
             && maindata.army[1][group->army].state != 2 && group->unit == 145) {
-            algo_buff.flag[6] = 1;
             algo_buff.time = current_time;
+            algo_buff.flag[6] = 1;
             situ_push_message(273, 0, 0, 0, 0);
             group += 8;
             situ_push_message(247, 1, group->army, 0, 0);

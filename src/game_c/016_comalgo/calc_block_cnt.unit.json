@@ -1,23 +1,23 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x21c6c0"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 89,
-  "note": "legacy draft from blocks.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E: eight variants (direct flag reads, no strict aliasing, flat address forms, flag helper, 991111-01) no improvement; special-path boolean mask folding remains. | Use the native flat 16-byte map cell index, three adjacent capacities and the original block array column displacement. 432/432 B.",
-  "blocker": "The original keeps three separate tests on the special-cell branch and reloads the tile for the second side on the regular branch. Writeback scheduling still differs.",
-  "checkpoint159": "The original hoists the column times four base at +0x74, then adds an 80-byte row displacement and the remaining column term at +0xa4 through +0xb0. Model the two signed side capacities and the signed either-side capacity at map cell +4/+5/+6, as confirmed by the exact check_field_over_unit reads. The 5-by-5 subblocks stay within the original 80-by-80 block grid. Eight pinned builds improve score 124 to 89, MISMATCH at 420 of 432 bytes, six resolved relocations and no owned data."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x21c6c0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "note": "legacy draft from blocks.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E: eight variants (direct flag reads, no strict aliasing, flat address forms, flag helper, 991111-01) no improvement; special-path boolean mask folding remains. | Use the native flat 16-byte map cell index, three adjacent capacities and the original block array column displacement. 432/432 B.",
+ "checkpoint159": "The original hoists the column times four base at +0x74, then adds an 80-byte row displacement and the remaining column term at +0xa4 through +0xb0. Model the two signed side capacities and the signed either-side capacity at map cell +4/+5/+6, as confirmed by the exact check_field_over_unit reads. The 5-by-5 subblocks stay within the original 80-by-80 block grid. Eight pinned builds improve score 124 to 89, MISMATCH at 420 of 432 bytes, six resolved relocations and no owned data.",
+ "s4_split_tests": "89->18: count_available written out in the loop body, special branch as three goto tests (fold_truthop otherwise merges them into one 0x83 mask, costing a saved register and the 96-byte frame); inside an inline helper the labels keep count0/count1 in memory (250-349). Cell stores in the order capacity[0], capacity[1], any (18). Left: the regular branch reloads *block for its second test in the original.",
+ "s4_match": "MATCH: the regular branch reads *block into a local unsigned value for its first test only, so the second test reloads *block (found by the permuter with a reused int; a fresh local gives the same bytes)."
 }

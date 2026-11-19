@@ -18,5 +18,6 @@
  "state": "nonmatching",
  "score": 19,
  "blocker": "t4/t5 army/group_info+672 swap and mask constant register",
- "note": "Use the whole army roster as the base for the native signed side and army strides. The checked appearance trigger and the reset use the same group data record. Form the goal flag as a 32-bit unsigned mask, consistent with the original shift and exact set_map_info. The relocated instructions remain identical to the previous draft."
+ "note": "Use the whole army roster as the base for the native signed side and army strides. The checked appearance trigger and the reset use the same group data record. Form the goal flag as a 32-bit unsigned mask, consistent with the original shift and exact set_map_info. The relocated instructions remain identical to the previous draft.",
+ "r5_s5_regs": "s5: mask forms (ternary both ways, if/else, preset) 19-23, roster pointer/indexed army forms 80-118, compare operand swaps, nested-if loop body 19, goto loop 399: army t4 vs base t5 and mask temp a0 unchanged."
 }
