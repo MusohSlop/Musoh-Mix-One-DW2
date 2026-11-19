@@ -28,8 +28,7 @@ int CalcMcSize(void)
 {
     unsigned int i, j;
     int free;
-    unsigned int remaining = DIRECTORY_ENTRIES - FIRST_SAVE_FILE;
-    for (i = FIRST_SAVE_FILE; remaining; --remaining, i++) {
+    for (i = FIRST_SAVE_FILE; i < DIRECTORY_ENTRIES; i++) {
         Mc2Data.first[i] = 0;
         Mc2Data.second[i] = 0;
         for (j = 0; j < (PlainResult() < DIRECTORY_ENTRIES + 1 ? PlainResult() : DIRECTORY_ENTRIES); j++) {
@@ -43,8 +42,7 @@ int CalcMcSize(void)
     }
     free = Mc2Data.free;
     if (Mc2Data.add_directory) free += DIRECTORY_OVERHEAD;
-    remaining = DIRECTORY_ENTRIES - FIRST_SAVE_FILE;
-    for (i = FIRST_SAVE_FILE; remaining; --remaining, i++) {
+    for (i = FIRST_SAVE_FILE; i < DIRECTORY_ENTRIES; i++) {
         if (Mc2Data.first[i]) free += (Mc2Data.second[i] + CLUSTER_BYTES - 1) / CLUSTER_BYTES;
     }
     Mc2Data.free_true = free;

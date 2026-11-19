@@ -44,13 +44,13 @@ void MKNJ_SetCharaName(void *packet, int index, int color, int x, int y, int z, 
     const MknjTex *tex = &MKNJ_Tex[index];
     unsigned int code;
 
-    MKNJ_NameTexInfo.x = x;
     MKNJ_NameTexInfo.y = y;
     MKNJ_NameTexInfo.h = size;
+    MKNJ_NameTexInfo.x = x;
     MKNJ_NameTexInfo.w = tex->width * size;
     code = tex->code;
-    MKNJ_NameTexInfo.u = code % NAME_ATLAS_COLUMNS * NAME_CELL_SIZE;
     MKNJ_NameTexInfo.v = code / NAME_ATLAS_COLUMNS * NAME_CELL_SIZE;
+    MKNJ_NameTexInfo.u = code % NAME_ATLAS_COLUMNS * NAME_CELL_SIZE;
     GSPRM_InitGourTexPacket(packet,
                             SCE_GS_SET_TEX0(gulTexData[NAME_ATLAS_BUFFER].address >> 6,
                                             16, 20, 10, 10, 1, 0,

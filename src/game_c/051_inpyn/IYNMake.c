@@ -48,21 +48,21 @@ void IYNMake(int frame, u32 index, int x, int y, int visible)
     if (index < 14) {
         iyncp->visible[index] = visible;
         pk = &iyncp->packets[frame][index];
-        pk->tag[3] = 0x50000008;
         pk->giftag[0] = VGT_TAG[0];
         pk->tag[0] = 0x11000000;
-        pk->tag[1] = 0;
-        pk->tag[2] = 0;
         pk->giftag[1] = VGT_TAG[1];
         sp = &pk->sprite;
+        pk->tag[3] = 0x50000008;
+        pk->tag[1] = 0;
+        pk->tag[2] = 0;
         sp->tex0 = (sprt_tex0 & 0xfff8001fffffffffULL)
                  | ((gulClutData[iynid[index].palette + 80].address >> 6) << 37);
         sp->tex1 = ((u64)iynid[index].tex1_low << 4) | 0x200 | (((u64)iynid[index].tex1_high << 6) | 12) | 0x100;
         if (index == 0) {
             sp->v[0].rgba = IYN_BLUE(iynid[0].color);
             sp->v[1].rgba = IYN_BLUE(iynid[0].color);
-            sp->v[2].rgba = IYN_BLUE(iynid[0].color);
             sp->v[3].rgba = IYN_BLUE(iynid[0].color);
+            sp->v[2].rgba = IYN_BLUE(iynid[0].color);
         } else if (index == 13) {
             sp->v[0].rgba = IYN_RED(iynid[13].color);
             sp->v[1].rgba = IYN_RED(iynid[13].color);
@@ -71,9 +71,9 @@ void IYNMake(int frame, u32 index, int x, int y, int visible)
         } else {
             int c = iynid[index].color;
             sp->v[0].rgba = IYN_GRAY(c);
+            sp->v[3].rgba = IYN_GRAY(c);
             sp->v[1].rgba = IYN_GRAY(c);
             sp->v[2].rgba = IYN_GRAY(c);
-            sp->v[3].rgba = IYN_GRAY(c);
         }
         if (index == 13) {
             if (iyncp->kind == 2) {
@@ -84,20 +84,32 @@ void IYNMake(int frame, u32 index, int x, int y, int visible)
         } else {
             x0 = gScreenX + iynid[index].x + x;
         }
-        x1 = x0 + iynid[index].width;
         u0 = iynid[index].u;
         u1 = u0 + iynid[index].u_span;
         v0 = iynid[index].v;
-        v1 = v0 + iynid[index].v_span;
         y0 = gScreenY + iynid[index].y / gResV_div + y / gResV_div;
+        x1 = x0 + iynid[index].width;
         y1 = y0 + iynid[index].height / gResV_div;
-        sp->v[0].uv.u = u0 * 16;  sp->v[0].uv.v = v0 * 16;
-        sp->v[0].xyz.x = x0 * 16; sp->v[0].xyz.y = y0 * 16; sp->v[0].xyz.z = 0xffff;
-        sp->v[1].uv.u = u1 * 16;  sp->v[1].uv.v = v0 * 16;
-        sp->v[1].xyz.x = x1 * 16; sp->v[1].xyz.y = y0 * 16; sp->v[1].xyz.z = 0xffff;
-        sp->v[2].uv.u = u0 * 16;  sp->v[2].uv.v = v1 * 16;
-        sp->v[2].xyz.x = x0 * 16; sp->v[2].xyz.y = y1 * 16; sp->v[2].xyz.z = 0xffff;
-        sp->v[3].uv.u = u1 * 16;  sp->v[3].uv.v = v1 * 16;
-        sp->v[3].xyz.x = x1 * 16; sp->v[3].xyz.y = y1 * 16; sp->v[3].xyz.z = 0xffff;
+        sp->v[2].xyz.x = x0 * 16;
+        sp->v[0].xyz.y = y0 * 16;
+        sp->v[3].uv.u = u1 * 16;
+        v1 = v0 + iynid[index].v_span;
+        sp->v[0].xyz.x = x0 * 16;
+        sp->v[0].xyz.z = 0xffff;
+        sp->v[1].uv.v = v0 * 16;
+        sp->v[3].xyz.x = x1 * 16;
+        sp->v[3].uv.v = v1 * 16;
+        sp->v[2].uv.u = u0 * 16;
+        sp->v[1].uv.u = u1 * 16;
+        sp->v[3].xyz.z = 0xffff;
+        sp->v[0].uv.u = u0 * 16;
+        sp->v[2].xyz.y = y1 * 16;
+        sp->v[1].xyz.y = y0 * 16;
+        sp->v[2].uv.v = v1 * 16;
+        sp->v[1].xyz.x = x1 * 16;
+        sp->v[1].xyz.z = 0xffff;
+        sp->v[3].xyz.y = y1 * 16;
+        sp->v[2].xyz.z = 0xffff;
+        sp->v[0].uv.v = v0 * 16;
     }
 }

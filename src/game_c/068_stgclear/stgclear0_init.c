@@ -79,8 +79,11 @@ void stgclear0_init(void){
   g_set_vifcode4(packet,sizeof(Packet));
   packet->gour_tag[0]=GR_TAG[0]+6;packet->gour_tag[1]=GR_TAG[1];
   g_init_briefing_stagename_back(packet->background);
-  for(j=0;j<2;++j)MakePanel(&packet->gour[j],cl0_g_xy[j],xy,1);
-  for(j=0;j<2;++j)MakePanel(&packet->gour[j+2],cl0_g_xy[j+2],xy,0);
+  {
+   Gour *gour;
+   for(j=0,gour=&packet->gour[0];j<2;++j,++gour)MakePanel(gour,cl0_g_xy[j],xy,1);
+   for(j=0,gour=&packet->gour[2];j<2;++j,++gour)MakePanel(gour,cl0_g_xy[j+2],xy,0);
+  }
   packet->tag[0]=SPTEX_TAG[0]+192;
   packet->tag[1]=(SPTEX_TAG[1]&~15ULL)|7;
   sprite=packet->sprites;

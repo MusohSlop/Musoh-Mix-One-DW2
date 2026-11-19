@@ -2,7 +2,7 @@
 #include "194_graphdev.h"
 
 extern sceGsDBuffDc gDBuff;
-extern char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
+extern volatile unsigned char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
 extern void sceGsResetGraph(short, short, short, short);
 extern void sceGsSetDefDBuffDc(sceGsDBuffDc *, short, short, short, short, short, short);
 extern void SetGsRegster(u64, u64);

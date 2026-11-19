@@ -34,14 +34,11 @@ void init_army_data(int side, int index, int leader)
                                                      + (leader_offset + side_offset));
         appearance = group->data->appear;
     }
-    if (appearance == 1 || appearance == 2 || appearance == 4) {
-        if (side == 0 && leader == maindata.leader) {
-            army->appeared = 0;
-        } else {
-            army->appeared = ARMY_TIME_PENDING;
-        }
-    } else {
+    if ((appearance != 1 && appearance != 2 && appearance != 4)
+        || (side == 0 && leader == maindata.leader)) {
         army->appeared = 0;
+    } else {
+        army->appeared = ARMY_TIME_PENDING;
     }
     army->leader = leader;
     army->kind = 2;

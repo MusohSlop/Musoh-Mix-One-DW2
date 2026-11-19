@@ -36,17 +36,19 @@ void g_SetEffectFixFire(EveFire *fire){
  float direction[4];
  direction[0]=0.0f;direction[1]=0.0f;direction[2]=0.0f;direction[3]=1.0f;
  _pfPos[0]=(Vector *)((EveObj *)fire->object[0])->position;
- fire->position[1]-=80.0f;
  _pfPos[1]=(Vector *)((EveObj *)fire->object[1])->position;
+ fire->position[1]-=80.0f;
  lifetime=fire->counter;
  sheet=getList(2);
  if(sheet){
   set_sheet_obj(sheet,(const Vector *)fire->position,60.0f,60.0f,FIRE1_TEX,255);
-  sheet->update=_ControlSheetFire;sheet->life=lifetime;
-  sheet->delay=2;sheet->tile_width=32;
+  sheet->life=lifetime;
+  sheet->delay=2;
   sheet->rotation.v[0]=0;sheet->rotation.v[1]=0;sheet->rotation.v[2]=0;
   sheet->frame=0;sheet->first_frame=0;sheet->frame_count=32;sheet->tick=0;
   sheet->age=0;sheet->scale[0]=0;sheet->scale[1]=0;sheet->tile_height=32;
+  sheet->tile_width=32;
+  sheet->update=_ControlSheetFire;
  }
  lifetime=fire->counter;sheet=getList(2);
  if(sheet){
@@ -54,9 +56,11 @@ void g_SetEffectFixFire(EveFire *fire){
   fire->position[1]-=30.0f;
   set_sheet_obj(sheet,(const Vector *)fire->position,size,size,SMOKE1_TEX,128);
   ee_copy16(&sheet->anchor,&fire->position);
-  sheet->update=_ControlEffectFireSmoke;sheet->blend_mode=3;sheet->life=lifetime;
-  sheet->delay=2;sheet->tile_width=32;
+  sheet->blend_mode=3;sheet->life=lifetime;
+  sheet->delay=2;
   sheet->rotation.v[0]=0;sheet->rotation.v[1]=0;sheet->rotation.v[2]=0;
   sheet->frame=32;sheet->first_frame=0;sheet->frame_count=32;sheet->tick=0;sheet->tile_height=32;
+  sheet->tile_width=32;
+  sheet->update=_ControlEffectFireSmoke;
  }
 }

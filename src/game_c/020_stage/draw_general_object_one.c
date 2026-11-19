@@ -97,7 +97,8 @@ static inline void *InitializeEnvironment(void *pk, StageMatrix matrix, void *li
 
 void draw_general_object_one(void *packet, StageModel *model, int mode)
 {
-    StageRefList *list = Stg_free_objp->list[model->object];
+    /* Same slot-then-list cursor as draw_briefing_object. */
+    StageRefList *list = (StageRefList *)((unsigned char *)Stg_free_objp + (unsigned int)model->object * sizeof(Stg_free_objp->list[0]));
     StagePkQuad *test = 0;
     StageRefEntry *entry;
     StagePacketRef *ref;
@@ -106,6 +107,7 @@ void draw_general_object_one(void *packet, StageModel *model, int mode)
     float *env;
     float base;
 
+    list = *(StageRefList **)((unsigned char *)list + sizeof(Stg_free_objp->count));
     if (mode == 1 && model->alpha > 90) {
         BeginAlpha(packet);
     }

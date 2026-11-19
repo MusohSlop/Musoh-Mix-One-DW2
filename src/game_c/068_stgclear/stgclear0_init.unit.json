@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 117,
+ "score": 39,
+ "panel_gour_cursor": "Walk each panel pair with a Gour cursor started at gour[0] and gour[2]. The indexed &packet->gour[j] form left a j*80 register multiply that blocked the loop reversal; now both panel loops count down from 1 as in the original and the 0xffa0a0/0x600000 colour constants are shared. Score 117 to 39, register-only rows remain (j/packet saved-register swap).",
  "note": "Recover the eight-star column countdown independently of the horizontal displacement and reuse the faction counter to clear signed leader font slots. The original uses MainData.time at 0x3e64 to set the last replay frame and the shared briefing fort layout. Whole 1612/1580 B MISMATCH, 92 grounded relocations, owned seven-byte .sdata MATCH.",
  "blocker": "Remaining differences include the packet and panel loop schedules and saved-register allocation."
 }

@@ -24,8 +24,8 @@ extern void g_set_objMatrix(float [4][4], float *, float *, float [4][4], float)
         int c = (cell); \
         float z = (c & 15) * 50 - 400.0f + 25.0f; \
         float x = ((c >> 4) & 15) * 50 - 400.0f + 25.0f; \
-        (p)[2] = z; \
         (p)[0] = x; \
+        (p)[2] = z; \
         (p)[1] = g_get_smallmap_height((model), x, z); \
     }
 

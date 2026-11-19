@@ -51,7 +51,9 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
     object = pEvent_flags;
     object->flags |= 0x8000;
     model = object->model;
-    list = Stg_free_objp->list[model->object];
+    /* Same slot-then-list cursor as draw_briefing_object. */
+    list = (StageRefList *)((unsigned char *)Stg_free_objp + (unsigned int)model->object * sizeof(Stg_free_objp->list[0]));
+    list = *(StageRefList **)((unsigned char *)list + sizeof(Stg_free_objp->count));
     env = InitializeEnvironment(packet, matrix, 0, model->flags | 0x2001);
     entry = list->entry;
     total = list->count;
@@ -69,11 +71,13 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
     env->light[3][0] = 128.0f;
     flags = object->flags;
     if (flags & 2) {
+        float angle;
         ee_unit_matrix(local);
+        angle = object->angle;
         if (flags & 0x200)
-            ee_vu0_rot_matrix_y(local, local, object->angle);
+            ee_vu0_rot_matrix_y(local, local, angle);
         else
-            ee_vu0_rot_matrix_x(local, local, object->angle);
+            ee_vu0_rot_matrix_x(local, local, angle);
         local[3][0] = object->pos[0];
         local[3][1] = object->pos[1];
         local[3][2] = object->pos[2];

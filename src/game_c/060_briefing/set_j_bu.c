@@ -79,12 +79,6 @@ extern const char *chara_name[256];
 extern FontRect bf_j_xy[15];
 extern void KWindowPutType(int);
 extern int check_on_game(int,int);
-static inline GroupInfo *get_group(int side, int index)
-{
-    char *entry = (char *)group_info + index * (int)sizeof(GroupInfo);
-
-    return (GroupInfo *)(entry + side * (int)sizeof(group_info[0]));
-}
 static inline int selected_group(int side, int index)
 {
     int side_offset = side * (int)sizeof(maindata.army[0]);
@@ -93,29 +87,39 @@ static inline int selected_group(int side, int index)
 
     return army->leader_group;
 }
-static inline int troop_count(int side,int index,int mode) {
- int unit = ((const Army *)((const char *)&maindata
-                           + index * (int)sizeof(Army)
-                           + side * (int)sizeof(maindata.army[0])))->leader_group;
- int result, i, army_index;
- if (!mode)
-  result = ((GroupInfo *)((char *)&group_info + unit * (int)sizeof(GroupInfo)
-                                             + side * (int)sizeof(group_info[0])))->definition->soldiers;
- else
-  result = ((GroupInfo *)((char *)&group_info + unit * (int)sizeof(GroupInfo)
-                                             + side * (int)sizeof(group_info[0])))->soldiers;
- army_index=12;
- for(i=0;i<12;i++)if(check_on_game(side,i)>0 && maindata.army[side][i].leader_group==unit){army_index=i;break;}
- for(i=0;i<255;i++) {
-  if(i==unit)continue;
-  if(!mode){if(get_group(side,i)->army_index==army_index)result+=get_group(side,i)->definition->soldiers;}
-  else {if(get_group(side,i)->army_index==army_index)result+=get_group(side,i)->soldiers;}
- }
- return result;
+static inline int troop_count(int side, int general, int mode)
+{
+    int group = (&maindata.army[0][0] + general + side * 12)->leader_group;
+    int total, leader, i;
+    GroupInfo *info;
+
+    if (mode == 0)
+        total = (&group_info[0][0] + group + side * 255)->definition->soldiers;
+    else
+        total = (&group_info[0][0] + group + side * 255)->soldiers;
+    leader = 12;
+    for (i = 0; i < 12; i++) {
+        if (check_on_game(side, i) > 0 && maindata.army[side][i].leader_group == group) {
+            leader = i;
+            break;
+        }
+    }
+    for (i = 0; i < 255; i++) {
+        info = &group_info[side][i];
+        if (i == group)
+            continue;
+        if (mode == 0) {
+            if (info->army_index == leader)
+                total += info->definition->soldiers;
+        } else if (info->army_index == leader) {
+            total += info->soldiers;
+        }
+    }
+    return total;
 }
 int set_j_bu(int side) {
- int army_index,unit=selected_group(side,brbuf->selected_army[side]);
  int i,count;
+ int army_index,unit=selected_group(side,brbuf->selected_army[side]);
  army_index=12;
  for (i = 0; i < 12; i++) {
   if (check_on_game(side, i) > 0 &&
@@ -138,9 +142,8 @@ int set_j_bu(int side) {
   else if(!entry->soldiers)continue;
   if(entry->definition->category>4)continue;
   if(entry->army_index==army_index) {
-   int next_count=count+1;
    set_font_col(&brbuf->fonts,chara_name[entry->definition->character],&bf_j_xy[7+count],1);
-   count=next_count;
+   count++;
   }
  }
  KWindowPutType(0);

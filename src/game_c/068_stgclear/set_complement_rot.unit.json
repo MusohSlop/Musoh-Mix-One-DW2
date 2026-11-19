@@ -16,8 +16,9 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 91,
+  "score": 63,
   "note": "Use current and previous facing pairs with 48-byte side rows. The original holds the replay pointer from the count guard through the matrix call and reloads it for the next count test. The pinned divider profile reproduces the two NOPs before the original div.s. Whole 556/552 B MISMATCH with 10 grounded relocations and all 12 owned literal bytes MATCH. Address and register scheduling differences remain.",
   "blocker": "552/552 bytes. Direction and matrix address setup, rotation displacement and temporary registers still differ.",
-  "rotation_destination": "Use the same typed rotation record for the four component stores and the matrix call. The original 552-byte extent returns with 98 of 138 words at their original offsets, up from 47. The alignment score rises from 61 to 91 and eight prior offsets differ only in register choices. All ten relocations resolve and the 12 owned literal bytes match."
+  "rotation_destination": "Use the same typed rotation record for the four component stores and the matrix call. The original 552-byte extent returns with 98 of 138 words at their original offsets, up from 47. The alignment score rises from 61 to 91 and eight prior offsets differ only in register choices. All ten relocations resolve and the 12 owned literal bytes match.",
+  "direct_rotation_fields": "Store the rotation components through view->rotation[index][k] so the original 0x8000 base split and 2096..2108 displacements return at +0x1a4..0x1b0. Score 91 to 63 (candidate 556/552 B). Remaining: the direction base the original derives from cl0buf+0x8000 (+8484), mult/mflo split and register choices."
 }

@@ -45,8 +45,8 @@ void write_char(int c, int font)
     int div[3] = {0x100, 0x100, 0x100};
 
     if (c == 10) {
-        Now_x = 0;
         Now_y += Wides[font] / 2;
+        Now_x = 0;
         return;
     }
     if (Sp_cnt < 200) {
@@ -63,15 +63,15 @@ void write_char(int c, int font)
                 Now_y += w / 2;
             }
         } else {
-            int px = x + 1744;
             int w = Wides[font];
             int y = Now_y;
             int py = y + 1948;
             int n = c * w;
+            int px = x + 1744;
             int u, v;
             sprite_position(s,px,py,w,w/2,0xffff);
-            u = n % div[font] + ofs[font][0];
             v = n / div[font] * w + ofs[font][1];
+            u = n % div[font] + ofs[font][0];
             Sp_cnt++;
             Now_x = x + Wides[font];
             sprite_uv(s,u,v,w,w);

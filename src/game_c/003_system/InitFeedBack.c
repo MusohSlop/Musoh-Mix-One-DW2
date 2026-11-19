@@ -8,13 +8,16 @@ enum { PAGES_PER_FIELD = 70 };
 void InitFeedBack(u64 fbp_bits)
 {
     int fbp = (int)fbp_bits;
-    int page_offset = 0;
-    int bank = 1;
-    unsigned int row_offset = 0;
+    int page_offset;
+    int bank;
+    unsigned int row_offset;
     const ConfigRegs *display;
 
-    FeedBackID = 0;
     display = (const ConfigRegs *)gpDBuffPtr;
+    FeedBackID = 0;
+    row_offset = 0;
+    bank = 1;
+    page_offset = 0;
     do {
         const unsigned char *source = (const unsigned char *)display
             + sizeof(display->head) + sizeof(display->dispfb);
@@ -34,8 +37,8 @@ void InitFeedBack(u64 fbp_bits)
             source += sizeof(*display);
             entry++;
         } while (--field >= 0);
-        row_offset += sizeof(Crtc1DispEnv[0]);
         page_offset += 2 * PAGES_PER_FIELD;
+        row_offset += sizeof(Crtc1DispEnv[0]);
     } while (--bank >= 0);
     {
         Config *slot = gpDBuffPtr;

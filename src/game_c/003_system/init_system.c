@@ -4,7 +4,7 @@ typedef struct DmaChan { int chcr; } DmaChan;
 extern char *iop_modules[];
 extern DmaChan *gDrawDmaChan, *gVU1DmaChan;
 static void (*gUserCallBack)(void);
-extern char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
+extern volatile unsigned char gbCrtBCol_R, gbCrtBCol_G, gbCrtBCol_B;
 extern void sceSifInitRpc(int);
 extern int sceCdInit(int);
 extern int sceSifRebootIop(const char *);
@@ -59,5 +59,7 @@ void init_system(void)
     wait_vsync();
     wait_vsync();
     gbCrtOnFlag = 1;
-    gbCrtBCol_R = gbCrtBCol_G = gbCrtBCol_B = 0;
+    gbCrtBCol_R = 0;
+    gbCrtBCol_G = 0;
+    gbCrtBCol_B = 0;
 }

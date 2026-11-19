@@ -45,12 +45,12 @@ void DMES_InitFont(void)
             chara = *glyph++;
             row = chara / 8;
             info.u = (chara - row * 8) * 32;
-            info.v = row * 32;
+            info.w = 32;
             info.x = position->x;
             info.y = position->y;
-            info.w = 32;
-            info.h = 32;
+            info.v = row * 32;
             info.clut = 1;
+            info.h = 32;
             info.filter = 0;
             j++;
             GSPRM_InitSprtPacket(&sprite->packet,

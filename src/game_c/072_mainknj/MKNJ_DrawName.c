@@ -135,8 +135,8 @@ void MKNJ_DrawName(void)
         info = cd->info;
         if (info->kind == player && !info->color)
             continue;
-        tex = &MKNJ_Tex[info->kind];
         coordinates = cd->coordinates;
+        tex = &MKNJ_Tex[info->kind];
         if (!coordinates)
             continue;
         nameCoord = &coordinates[11];
@@ -167,22 +167,22 @@ void MKNJ_DrawName(void)
         v[2] *= 0.0625f;
         v[3] *= 0.0625f;
         sceVu0FTOI4Vector(iv, v);
-        ns = &pkt->name;
         kind = info->kind;
         alpha = (iv[3] + 1) / 2;
+        ns = &pkt->name;
         if (kind >= 200 || (!MKNJ_NameDisp && (kind == 127 || (t = cd->timer) > 180))) {
             ns->v[3].xyz.z = 0;
             ns->v[0].xyz.z = 0;
-            ns->v[1].xyz.z = 0;
-            ns->v[2].xyz.z = 0;
-            ns->v[0].xyz.x = 0;
             ns->v[0].xyz.y = 0;
             ns->v[1].xyz.x = 0;
+            ns->v[1].xyz.z = 0;
+            ns->v[2].xyz.z = 0;
             ns->v[1].xyz.y = 0;
             ns->v[2].xyz.x = 0;
             ns->v[2].xyz.y = 0;
-            ns->v[3].xyz.y = 0;
             ns->v[3].xyz.x = 0;
+            ns->v[3].xyz.y = 0;
+            ns->v[0].xyz.x = 0;
         } else {
             if (!MKNJ_NameDisp && t > 148)
                 alpha = (180 - t) * alpha / 32;
@@ -192,17 +192,17 @@ void MKNJ_DrawName(void)
                 int u0, v0, u1, dy;
                 int *c;
 
-                p0.i[0] = iv[0];
                 a = (u64)alpha << 24;
+                p0.i[0] = iv[0];
                 p1.i[1] = iv[1];
                 p1.i[0] = iv[0] + (tex->width * 24 << 4);
                 dy = iv[1] - 384 / gResV_div;
                 u0 = tex->code % 42 * 24;
                 ns->v[2].xyz.x = p0.h[0];
+                ns->v[0].xyz.z = iv[2];
                 ns->v[3].xyz.y = p1.h[2];
                 ns->v[3].xyz.z = iv[2];
                 ns->v[0].xyz.x = p0.h[0];
-                ns->v[0].xyz.z = iv[2];
                 ns->v[1].xyz.z = iv[2];
                 ns->v[2].xyz.y = p1.h[2];
                 ns->v[2].xyz.z = iv[2];
@@ -217,15 +217,15 @@ void MKNJ_DrawName(void)
                 p1.i[0] = u1;
                 ns->v[1].rgbaq = (ns->v[1].rgbaq & mask) | a;
                 ns->v[2].uv.u = p0.h[0] << 4;
-                ns->v[3].uv.u = p1.h[0] << 4;
                 ns->v[1].uv.u = p1.h[0] << 4;
-                ns->v[0].rgbaq = (ns->v[0].rgbaq & mask) | a;
-                ns->v[0].uv.u = p0.h[0] << 4;
                 p0.i[1] = v0;
-                p1.i[1] = v0 + 24;
-                ns->v[1].uv.v = p0.h[2] << 4;
-                ns->v[3].uv.v = p1.h[2] << 4;
                 ns->v[0].uv.v = p0.h[2] << 4;
+                ns->v[0].rgbaq = (ns->v[0].rgbaq & mask) | a;
+                p1.i[1] = v0 + 24;
+                ns->v[3].uv.u = p1.h[0] << 4;
+                ns->v[1].uv.v = p0.h[2] << 4;
+                ns->v[0].uv.u = p0.h[0] << 4;
+                ns->v[3].uv.v = p1.h[2] << 4;
                 ns->v[2].uv.v = p1.h[2] << 4;
                 ns->env.clamp.data = 10 | ((u64)u0 << 4) | ((u64)(u1 - 1) << 14)
                                      | ((u64)p0.i[1] << 24) | ((u64)(v0 + 23) << 34);
@@ -275,8 +275,8 @@ void MKNJ_DrawName(void)
             ic->xyz0.z = iv[2];
             ic->xyz0.y = p0.h[2];
             second->x = p2.h[0] + 64;
-            second->z = iv[2];
             second->y = p2.h[2];
+            second->z = iv[2];
             ic->rgbaq = rgba;
             ic = &pkt->icon[2];
             second = &ic->xyz1;

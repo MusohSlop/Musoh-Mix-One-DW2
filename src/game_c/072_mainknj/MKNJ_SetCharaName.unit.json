@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 184,
+ "score": 178,
+ "r2_store_order_climb": "Hill climb over the texture-info store run (~800 builds): x after y/h and u after v gives 184 -> 178; no lower order found.",
  "blocker": "scheduling/allocation of the glyph-cell divide and TEX0 constant (statement-order sweep best 178)",
  "note": "Use the exact void GS packet-builder prototype, native sprite texture descriptor, and signed four-component colors. Generated instructions are unchanged at 184. Use the native 32-byte texture and palette records. Original offsets 0x40 and 0x24e0 select the glyph atlas at index 2 and its palette at index 295, also used by exact MKNJ_InitName. The glyph atlas is 42 cells per row at 24 pixels per cell. Direct MISMATCH 220/220 bytes, 10 relocations, no owned data. All comparison rows equal the prior baseline.",
  "attempts_2026_11_17": [

@@ -7,7 +7,8 @@
   "--assembler-version",
   "2.9-ee-991111a",
   "--flag=-fno-gcse",
-  "--flag=-fno-rerun-cse-after-loop"
+  "--flag=-fno-rerun-cse-after-loop",
+  "--flag=-fno-strength-reduce"
  ],
  "check": [
   "--relocate"
@@ -18,7 +19,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 207,
+ "score": 126,
+ "row_cursor_and_qword_tiles": "Take the next palette row at the loop head, read the bank width from its own row offset and form the tile-loop bank offset separately (cse leaves the original daddu s3 copy), and step the palette source in 16-byte qwords. Full 604-byte extent returns; score 186 to 126.",
+ "sibling_env_no_strength_reduce": "Port the exact LoadTim2Clt local upload-environment pointer and disable strength reduction: the original recomputes (bank_index + row) << 5 and the row tile offset per palette instead of carrying them as givs. Score 207 to 186 (env alone 221, flag alone 307).",
  "loop_pass_check": "Skip the post-loop common-subexpression elimination pass for this unit. Mismatch score 264 to 248. The checker compared 588 candidate bytes against the 604-byte reference and resolved 16 relocations.",
  "blocker": "Relocated MISMATCH 596/604 B. Palette-row loop induction, LoadImageEnv rematerialization, saved registers and call scheduling remain.",
  "signed_transfer_width": "Keep the existing signed rounded width in a doubleword before assigning the SDK transfer block count. Mismatch score 248 to 207 with 16 resolved relocations.",

@@ -57,16 +57,13 @@ void set_complement_rot(int time)
                 if (d > 3.1415927410125732f)
                     d -= 6.2831854820251465f;
 
-                {
-                    ReplayVector *rotation = &view->rotation[index];
-                    (*rotation)[0] = 0;
-                    (*rotation)[2] = 0;
-                    (*rotation)[3] = 1;
-                    (*rotation)[1] = d;
-                    g_set_objMatrix(view->matrix[index], *rotation,
-                                    view->position[index], view->lightMatrix[index],
-                                    view->scale[index]);
-                }
+                view->rotation[index][0] = 0;
+                view->rotation[index][2] = 0;
+                view->rotation[index][3] = 1;
+                view->rotation[index][1] = d;
+                g_set_objMatrix(view->matrix[index], view->rotation[index],
+                                view->position[index], view->lightMatrix[index],
+                                view->scale[index]);
                 view = cl0buf;
 
                 index++;

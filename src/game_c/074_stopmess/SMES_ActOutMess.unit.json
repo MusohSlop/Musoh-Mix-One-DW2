@@ -16,7 +16,8 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 49,
+ "score": 1,
+ "r2_store_order_climb": "Statement-order hill climb over every store run (dependencies kept), plus SMES_BaseXY[0] = 0 duplicated into both SMES_Type arms of the 72..88 phase (jump2 merges it at the join, as the original): 49 -> 1. Residual: in the type-1 arm the original adds t (t6) to c; with 'a = t; c += t;' regmove substitutes a (t3). 'c += t; a = t;' keeps t6 but a then takes t1 instead of t3 (score 6).",
  "blocker": "store order / regalloc across the four timer blocks (statement-order search, local minimum)",
  "native_line_positions": "SMES_InitMess passes consecutive XY pairs for both the line and hide tiles. The 72..88 phase computes both line ordinates from one displacement and the 88..96 phase reuses one left coordinate for both lines. Preserve the original overlapping frame guards. Pinned score remains 49."
 }

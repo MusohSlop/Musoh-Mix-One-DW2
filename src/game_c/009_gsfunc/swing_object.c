@@ -34,16 +34,13 @@ typedef struct SwingObject {
 
 extern CharaParam gCharaParam[39];
 
-static __inline__ float swing_dot3(const float *a, const float *b)
-{
-    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-}
-
 #define FRAME_PARITY (*(int *)0x70003ffc)
 
 void swing_object(SwingObject *obj)
 {
-    SVec move;
+    /* The original re-reads every element of move: each square loads its operand twice and the
+       clamp reloads them after the square root, so the vector is volatile. */
+    volatile SVec move;
     SVec target;
     SVec rest;
     SVec origin;
@@ -72,18 +69,11 @@ void swing_object(SwingObject *obj)
         move[1] += param->lift;
         ee_vadd_xyzw(target, move, origin);
         ee_vsub_xyzw(move, target, rest);
-        dist = ee_vu0_sqrt(swing_dot3(move, move));
+        dist = ee_vu0_sqrt(move[0] * move[0] + move[1] * move[1] + move[2] * move[2]);
         if (limit < dist) {
-            float rest_y = rest[1];
-            float x = limit * move[0];
-            float y = limit * move[1];
-            float z = limit * move[2];
-            x = ee_div_s(x, dist);
-            y = ee_div_s(y, dist);
-            z = ee_div_s(z, dist);
-            target[0] = rest[0] + x;
-            target[1] = rest_y + y;
-            target[2] = rest[2] + z;
+            target[0] = rest[0] + limit * move[0] / dist;
+            target[1] = rest[1] + limit * move[1] / dist;
+            target[2] = rest[2] + limit * move[2] / dist;
         }
         coord->workm[FRAME_PARITY][3][0] = target[0];
         coord->workm[FRAME_PARITY][3][1] = target[1];

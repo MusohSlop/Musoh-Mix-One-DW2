@@ -16,7 +16,8 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 52,
+  "score": 17,
+  "world_pos_store_order": "Store the world X before Z so X stays live past the height-argument copy and Z feeds $f13 directly, as in the original. Score 52 to 17. Remaining: cell register in the first position (v0/v1) and the second cell-address register.",
   "blocker": "Remaining differences are in world-position coordinate extraction and floating-point argument allocation.",
   "note": "Use the replay stars, cells, power and model rows verified by get_replaydata1 and the neighboring snapshot copies. Align replay vectors and both object matrices. The recovered layout is byte-neutral at score 52 with the native divide and assembler profile. Whole 920/920 B MISMATCH, nine grounded relocations, no owned data."
 }

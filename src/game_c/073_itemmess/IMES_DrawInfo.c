@@ -86,8 +86,12 @@ void IMES_DrawInfo(void)
  GsprmSprtPacket *qd;
  ImesTex *tex;
  GetViewRot(view);
- rx=view[0];ry=view[1];
- rot[0]=rx;rot[3]=1.0f;rot[1]=ry;rot[2]=0;
+ rx=view[0];
+ rot[0]=rx;
+ ry=view[1];
+ rot[3]=1.0f;
+ rot[1]=ry;
+ rot[2]=0;
  ee_unit_matrix(rotm);
  ee_vu0_rot_matrix_z(rotm,rotm,rot[2]);
  ee_vu0_rot_matrix_x(rotm,rotm,rx);
@@ -105,22 +109,33 @@ void IMES_DrawInfo(void)
   if(t<16){col[0]=col[1]=t*8;}
   else if(t>=89){col[1]=0;col[0]=128;}
   else{col[1]=128;col[0]=128;}
-  view[0]=m->pos[0];view[1]=m->pos[1];view[2]=m->pos[2];view[3]=m->pos[3];
+  view[0]=m->pos[0];
+  view[1]=m->pos[1];
+  view[2]=m->pos[2];
+  view[3]=m->pos[3];
   sceVu0TransMatrix(trans,rotm,view);
   sceVu0MulMatrix(world,GsWSMATRIX,trans);
   hw=((float)IMES_Tex[IMES_DispTable[m->type][0]].w+(float)IMES_Tex[IMES_DispTable[m->type][1]].w)*0.5f;
-  w[1]=IMES_Tex[IMES_DispTable[m->type][3]].w;
-  w[0]=IMES_Tex[IMES_DispTable[m->type][2]].w;
   x1=-hw+(float)IMES_Tex[IMES_DispTable[m->type][0]].w;
+  IMES_InfoVert[0][0]=-hw;
+  IMES_InfoVert[1][0]=x1;
+  IMES_InfoVert[0][1]=0.0f-ofs[0];
+  IMES_InfoVert[1][1]=16.0f-ofs[0];
+  w[0]=IMES_Tex[IMES_DispTable[m->type][2]].w;
+  w[1]=IMES_Tex[IMES_DispTable[m->type][3]].w;
+  IMES_InfoVert[2][1]=0.0f-ofs[0];
+  IMES_InfoVert[2][0]=x1;
+  IMES_InfoVert[7][0]=hw;
   x2=hw-w[1];
-  IMES_InfoVert[0][0]=-hw;IMES_InfoVert[0][1]=0.0f-ofs[0];
-  IMES_InfoVert[1][0]=x1;IMES_InfoVert[1][1]=16.0f-ofs[0];
-  IMES_InfoVert[2][0]=x1;IMES_InfoVert[2][1]=0.0f-ofs[0];
-  IMES_InfoVert[3][0]=hw;IMES_InfoVert[3][1]=16.0f-ofs[0];
-  IMES_InfoVert[4][0]=x2-w[0];IMES_InfoVert[4][1]=16.0f-ofs[1];
-  IMES_InfoVert[5][0]=x2;IMES_InfoVert[5][1]=32.0f-ofs[1];
-  IMES_InfoVert[6][0]=x2;IMES_InfoVert[6][1]=16.0f-ofs[1];
-  IMES_InfoVert[7][0]=hw;IMES_InfoVert[7][1]=32.0f-ofs[1];
+  IMES_InfoVert[4][1]=16.0f-ofs[1];
+  IMES_InfoVert[5][1]=32.0f-ofs[1];
+  IMES_InfoVert[3][1]=16.0f-ofs[0];
+  IMES_InfoVert[3][0]=hw;
+  IMES_InfoVert[6][0]=x2;
+  IMES_InfoVert[6][1]=16.0f-ofs[1];
+  IMES_InfoVert[5][0]=x2;
+  IMES_InfoVert[7][1]=32.0f-ofs[1];
+  IMES_InfoVert[4][0]=x2-w[0];
   if(sceVu0ClipAll(GSPRM_ClipMinv,GSPRM_ClipMaxv,world,IMES_InfoVert[0],2))continue;
   for(j=0;j<4;j++){
    qd=&pkt->quad[j].gs;
@@ -128,8 +143,10 @@ void IMES_DrawInfo(void)
    project_fog_vertex((int *)&iv1,world,IMES_InfoVert[j*2+1]);
    sprite_position(qd,iv0.h[0],iv0.h[2],iv1.h[0],iv1.h[2],iv0.i[2]);
    tex=&IMES_Tex[IMES_DispTable[m->type][j]];
-   iv0.i[0]=tex->u;iv0.i[1]=tex->v;
-   iv1.i[0]=iv0.i[0]+tex->w;iv1.i[1]=iv0.i[1]+tex->h;
+   iv0.i[0]=tex->u;
+   iv0.i[1]=tex->v;
+   iv1.i[0]=iv0.i[0]+tex->w;
+   iv1.i[1]=iv0.i[1]+tex->h;
    sprite_texture(qd,&iv0,&iv1);
    qd->rgbaq=((u64)col[j/2]<<24)|0x100808080ULL;
   }

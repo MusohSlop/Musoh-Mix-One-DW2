@@ -15,10 +15,10 @@
     "0x2a5af0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 11,
+  "state": "exact",
   "blocker": "All 1028 bytes compare and 33 relocations resolve. Only eleven stack spill operands differ for the next group index, label count, and side displacement.",
   "note": "Fresh phase177->114: signed entry-base grouping removes unwanted MADD from group lookup; explicit next_count commits label count after font call, shortening its global lifetime196->102 and restoring saved-register use. Seven checks inclbaseline:177,leaderinit177,entrybase152,countresult152,nextcount114,nextentry119,leaderhelper164. Wholecheck valid MISMATCH; no owned data. Checkpoint 139: exact briefing sibling records and g_kWindowCol verify the group definition fields and six signed coordinate/color halfwords of bf_j_xy. Identical diff at score 114. The exact troop cursor form scored 119.",
   "native_army_records": "Exact get_jh_id and the original briefing fields identify the selection as a 12-entry army row. The original forms each selected army address from independent 7872-byte side and 656-byte record offsets, then reads the leader group at +0x258. GroupInfo+0x3a is the army index tested by both scans. Briefing mode switches between GroupInfo+0x26 and the definition count at +0x0e. Publish lines and resample the selection from the briefing buffer after restoring the window mode. Pinned score 114 to 74, whole 1028/1028 B MISMATCH with 33 grounded relocations and no owned data.",
-  "native_selected_record_order": "Use g_get_heiryoku arithmetic order with byte offsets within the full army and group owners, including the first validated scan, the post-publication selection, and the mode-selected total. Apply the observed side displacement first in the label walk. All 1028 code bytes compared, 246 of 257 words at their original offsets, and all 33 relocations resolved."
+  "native_selected_record_order": "Use g_get_heiryoku arithmetic order with byte offsets within the full army and group owners, including the first validated scan, the post-publication selection, and the mode-selected total. Apply the observed side displacement first in the label walk. All 1028 code bytes compared, 246 of 257 words at their original offsets, and all 33 relocations resolved.",
+  "r2_match": "troop_count uses the exact g_get_heiryoku body (per-iteration &group_info[side][i]); count++ with i,count declared first. gcse PRE reaching-reg hash order (table size from insn count) now gives the original i+1/count+1/side*4 spill slot order."
 }

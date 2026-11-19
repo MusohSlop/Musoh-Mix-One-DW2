@@ -17,6 +17,7 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 90,
-  "note": "wave5/g5: _pfPos store orders 101-104. | resume091-root:96->90 using existing029 Sheet/Vector layouts, canonical sheet call signature, original _pfPos assignment order and real no-alias flag. Six variants capped; remaining sheet-field scheduling and integer register ordering. Shared EveFire input and typed sheet animation fields agree with the original caller and matched controls. The generated function bytes are unchanged."
+  "score": 32,
+  "note": "wave5/g5: _pfPos store orders 101-104. | resume091-root:96->90 using existing029 Sheet/Vector layouts, canonical sheet call signature, original _pfPos assignment order and real no-alias flag. Six variants capped; remaining sheet-field scheduling and integer register ordering. Shared EveFire input and typed sheet animation fields agree with the original caller and matched controls. The generated function bytes are unchanged.",
+  "r2_store_order": "90 -> 32: in both sheet blocks the last statement takes the sheet REG_DEAD (sched1 weight -1), so update is stored last and tile_width is the last 32 use; both blocks then match. _pfPos stores before the position step. Left: fire->position[1] load must precede the _pfPos[0] store (no-strict true dep) while its store follows the object[1] load; strict aliasing gives 45."
 }

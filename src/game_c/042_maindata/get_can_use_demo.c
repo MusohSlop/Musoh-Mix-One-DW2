@@ -13,6 +13,13 @@ extern unsigned char stage_homeland[8][6];
 extern int calc_reset_stage_demo_table(void);
 extern void srand(unsigned int seed);
 
+static __inline__ int random_index(int n)
+{
+    if (n > 0)
+        return rand() % n;
+    return 0;
+}
+
 void get_can_use_demo(int *character, int *stage_out, int *homeland)
 {
     int i, n, pick, stage, count, home;
@@ -23,10 +30,7 @@ void get_can_use_demo(int *character, int *stage_out, int *homeland)
     /* EE timer 1 COUNT is a memory-mapped hardware register. */
     srand(*(volatile int *)0x10000800);
     n = calc_reset_stage_demo_table();
-    pick = 0;
-    if (n > 0) {
-        pick = rand() % n;
-    }
+    pick = random_index(n);
     n = 0;
     for (i = 0; i < 8; i++) {
         if (!demo_use_stage_table[i]) {
@@ -51,10 +55,7 @@ void get_can_use_demo(int *character, int *stage_out, int *homeland)
         }
     }
     n = count;
-    pick = 0;
-    if (n > 0) {
-        pick = rand() % n;
-    }
+    pick = random_index(n);
     n = 0;
     for (i = 0; i < demo_use_pc_stage[stage].count; i++) {
         if (!demo_use_pc_table[stage][i] && i != 4) {

@@ -24,7 +24,7 @@ extern int rand(void);
 extern Sheet *getList(int);
 extern void set_sheet_obj(Sheet *, const Vector *, float, float, u64, unsigned short);
 extern void _ControlSheetFirePillar(Sheet *);
-static inline void SetVertexColor(Vertex *vertex,unsigned int rgba){vertex->q=1.0f;vertex->rgba=rgba;}
+static inline void SetVertexColor(Vertex *vertex,unsigned int rgba){vertex->rgba=rgba;vertex->q=1.0f;}
 static inline void SetStripColor(Sheet *sheet,int k,unsigned int rgba){
  Vertex *vertex=&sheet->strip[0].vertex[k];
  SetVertexColor(vertex,rgba);
@@ -40,11 +40,12 @@ void _SetEffectFirePillarSheet(const Vector *source,int lifetime){
   sheet=getList(2);if(!sheet)return;
   set_sheet_obj(sheet,&position,180.0f,360.0f,FIRE1_TEX,128);
   position.element[1]-=60.0f;
+  sheet->update=_ControlSheetFirePillar;
   SetStripColor(sheet,0,0x80000000U);
   SetStripColor(sheet,1,0x80000000U);
   SetStripColor(sheet,2,0x80ffffffU);
   SetStripColor(sheet,3,0x80ffffffU);
-  sheet->frame=((2-i)*10+random_frame)%32;sheet->update=_ControlSheetFirePillar;
+  sheet->frame=((2-i)*10+random_frame)%32;
   sheet->rotation[0]=0.0f;sheet->rotation[1]=0.0f;sheet->rotation[2]=0.0f;
   sheet->life = lifetime;
   sheet->first_frame = 0;

@@ -1,7 +1,11 @@
 #include "042_maindata.h"
 
 /* The 28 saved player records end at the clear flags. */
-#define SAVED_PLAYER_RECORDS (*(StageRecord (*)[28])(void *)&gstatus.record)
+typedef struct SavedStatus {
+    unsigned char prefix[0x17b0];
+    StageRecord record[28];
+} SavedStatus;
+#define SAVED_PLAYER_RECORDS (((SavedStatus *)&gstatus)->record)
 #define OFFICER_STAT_OFFSET ((unsigned long)&((GameStatus *)0)->kill[0].w0)
 
 int load_start_player_data(int *clock)
@@ -28,7 +32,12 @@ int load_start_player_data(int *clock)
     maindata.w3e00 = 0;
     maindata.w3de8 = SAVED_PLAYER_RECORDS[maindata.map].score - maindata.w3de4;
     maindata.w3e04 = SAVED_PLAYER_RECORDS[maindata.map].w8;
-    maindata.extra = SAVED_PLAYER_RECORDS[maindata.map].extra;
+    {
+        const Block32 *extra = &SAVED_PLAYER_RECORDS[maindata.map].extra;
+        Block32 *dst = &maindata.extra;
+
+        *dst = *extra;
+    }
     minute = 0;
     second = 0;
     centi = 0;

@@ -59,6 +59,7 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
     Palette *bank;
     Palette *first_bank;
     const ClutTile *source_tile;
+    sceGsLoadImage *env = &LoadImageEnv;
 
     clut_mode = clut_type & 7;
     tiles_per_palette = 0;
@@ -77,13 +78,14 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
     row = 0;
     if (palette_count > 0) {
         do {
-            bank_offset = (bank_index + row) << 5;
+            s32 next_row = row + 1;
             tile = 0;
-            bank_width = ((Palette *)(bank_offset + (u8 *)gulClutData))->width;
+            bank_width = ((Palette *)(((bank_index + row) << 5) + (u8 *)gulClutData))->width;
             rounded_width_blocks = (s64)((bank_width + 63) / 64);
             if (tiles_per_palette != 0) {
                 transfer_blocks = rounded_width_blocks;
-                source_tile = (const ClutTile *)((const u8 *)palette_data + row * (tiles_per_palette * 2) * 0x10);
+                bank_offset = (bank_index + row) << 5;
+                source_tile = (const ClutTile *)((const qword *)palette_data + row * (tiles_per_palette * 2));
                 do {
                     u16 address_blocks;
                     tile_buffer->words[0] = source_tile->words[0];
@@ -98,17 +100,17 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
                     tile_buffer->words[3] = last_word;
                     bank = (Palette *)(bank_offset + (u8 *)gulClutData);
                     address_blocks = bank->address >> 6;
-                    sceGsSetDefLoadImage(&LoadImageEnv, (s16)address_blocks,
+                    sceGsSetDefLoadImage(env, (s16)address_blocks,
                                          (s16)transfer_blocks, (s16)bank->psm,
                                          tile_x, tile_y, 8, 2);
                     FlushCache(0);
                     SetDraw(0);
-                    sceGsExecLoadImage(&LoadImageEnv, (qword *)tile_buffer);
+                    sceGsExecLoadImage(env, (qword *)tile_buffer);
                     WaitLoadImage();
                     SetDraw(1);
                 } while (tile < tiles_per_palette);
             }
-            row += 1;
+            row = next_row;
         } while (row < palette_count);
     }
     free(tile_buffer);

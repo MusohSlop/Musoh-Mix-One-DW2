@@ -15,9 +15,9 @@
   "0x2b0e38"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
  "note": "The original script caller passes the lifetime from offset 0x18. The matched pillar callback and Setsheet_objST identify the life, frame timing and atlas dimensions.",
  "native_vector": "Use the four-float vector from the exact sheet sibling with 16-byte alignment for the verified copy. The relocation-aware checker compares 484 bytes with 119 of 121 words matching at original offsets. All six code relocations resolve.",
- "blocker": "Only the callback and final vertex RGBA stores at offsets 0x17c and 0x180 swap order."
+ "blocker": "Only the callback and final vertex RGBA stores at offsets 0x17c and 0x180 swap order.",
+ "r2_match": "Vertex setter stores rgba before q and the update callback is stored right after the position step, before the strip colors (sched1 weight/LUID order)."
 }

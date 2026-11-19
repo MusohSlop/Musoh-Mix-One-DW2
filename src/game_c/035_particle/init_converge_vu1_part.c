@@ -25,7 +25,7 @@ extern void set_vu1_part_data(Part *, float direction[4], float spread, float sp
 void init_converge_vu1_part(const Vector*position,int id,U64 color,unsigned short count,float duration,float size,float rate){
  Vector direction;Part*p=getList(3);if(!p)return;
  set_vu1_part_obj(p,position,color,255,count);
- part_convP[id]=p;p->size=size;p->rate=rate;p->state=0;p->speed=duration;p->life=1.0f/duration;
+ p->size=size;part_convP[id]=p;p->rate=rate;p->state=0;p->speed=duration;p->life=1.0f/duration;
  p->texcoords[0][0]=0.001953125f;p->texcoords[0][1]=0.001953125f;p->texcoords[0][2]=1.0f;p->texcoords[0][3]=0.0f;
  p->texcoords[1][0]=0.001953125f;p->texcoords[1][1]=0.123046875f;p->texcoords[1][2]=1.0f;p->texcoords[1][3]=0.0f;
  p->texcoords[2][0]=0.123046875f;p->texcoords[2][1]=0.001953125f;p->texcoords[2][2]=1.0f;p->texcoords[2][3]=0.0f;

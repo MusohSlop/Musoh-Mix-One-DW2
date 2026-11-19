@@ -19,22 +19,23 @@ static inline int reserve_font(FontSlots *slots) {
     for(i=0;i<50;++i)if(!slots->used[i]) {result=i;slots->used[i]=1;break;}
     return result;
 }
-static inline int set_font(FontSlots *slots, const char *text, const FontRect *rect, int center)
-{
-    int x = rect->x, y = rect->y, width = rect->width, height = rect->height;
-    int index = -1;
-
-    if (*text) {
-        index = reserve_font(slots);
-        if (index < 0)
-            return -1;
-        KWindowSetCentering(center);
-        KWindowPos(x, y);
-        KWindowSize(width, height);
-        KWindowMojiSize(height);
-        slots->handles[index] = KPuts(text);
-    }
+static inline int set_font(FontSlots *slots,const char *text,int x,int y,int width,int height,int center) {
+    int index;
+    int *handle;
+    if(!*text)return -1;
+    index=reserve_font(slots);
+    if(index<0)return -1;
+    KWindowSetCentering(center);
+    KWindowPos(x,y);
+    KWindowSize(width,height);
+    KWindowMojiSize(height);
+    handle=&slots->handles[index];
+    *handle=KPuts(text);
     return index;
+}
+
+static __inline__ int set_font_rect(FontSlots *slots,const char *text,const FontRect *rect,int center) {
+    return set_font(slots,text,rect->x,rect->y,rect->width,rect->height,center);
 }
 
 static const char blank[] __attribute__((section(".sdata.number_blank")))=" ";
@@ -64,12 +65,12 @@ int g_kPutNum(FontSlots *slots, char *digits, const FontRect *rect, int value)
         g_strcat2(text, minus);
         g_strcat2(text, digits + (i + 1));
     }
-    box.width = rect->width + rect->height;
     box.x = rect->x - rect->height;
     box.y = rect->y;
+    box.width = rect->width + rect->height;
     box.height = rect->height;
     KWindowPutType(2);
-    i = set_font(slots, text, &box, 0);
+    i = set_font_rect(slots, text, &box, 0);
     KWindowPutType(0);
     return i;
 }

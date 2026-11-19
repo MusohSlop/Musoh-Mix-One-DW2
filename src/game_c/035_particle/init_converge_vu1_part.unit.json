@@ -16,8 +16,9 @@
  ],
  "tier": "exact-macro",
  "state": "nonmatching",
- "score": 7,
+ "score": 4,
  "blocker": "Only part_convP base/index-result and origin destination v0/v1 allocation remains (seven register-only differences). Whole356B MISMATCH; owned4B literal MATCH,10 grounded relocations.",
  "note": "Matched convergence goal/control routines identify the goal and state fields. The original particle-data scatter path derives its direction from random angles for this spread.",
- "rtl_followup": "Two fresh targeted checks after prior scalar/row-helper pass: whole-record helper9 (CSE merges pointer, no flags REG_DEAD); initialize flags/speed before reciprocal life7 retained. Moving speed store before duration division makes division the last duration use, removing speed store priority; earlier flags source order then matches original store schedule. Local-alloc still ranks short index/slot quantity before longer table base; no supported native allocation correction found. Header/profile unchanged."
+ "rtl_followup": "Two fresh targeted checks after prior scalar/row-helper pass: whole-record helper9 (CSE merges pointer, no flags REG_DEAD); initialize flags/speed before reciprocal life7 retained. Moving speed store before duration division makes division the last duration use, removing speed store priority; earlier flags source order then matches original store schedule. Local-alloc still ranks short index/slot quantity before longer table base; no supported native allocation correction found. Header/profile unchanged.",
+ "r2_size_before_slot": "Storing size before part_convP[id] lengthens the index quantity so local-alloc gives the table base v0 (registers all match, 7 -> 4). Left: sched2 LUID tie puts the size store ahead of the slot store; rate/state/life/id orders tried (6-17)."
 }

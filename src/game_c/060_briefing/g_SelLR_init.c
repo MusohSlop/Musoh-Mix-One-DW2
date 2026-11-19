@@ -32,7 +32,8 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int coun
             if (i < selgifcnt) {
                 x += style_x;
             } else {
-                x += style_x + 16;
+                style_x += 16;
+                x += style_x;
             }
         }
         if (i < selgifcnt) {

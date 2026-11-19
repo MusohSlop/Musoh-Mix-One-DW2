@@ -16,7 +16,7 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 75,
+ "score": 44,
  "blocker": "legacy C121: field-update temporaries, branch-likely choices",
  "note": "wave5/g5: void msSeOnMenu (confirmed void in the binary) and store-order variants: no change (89). 2026-11-17: 8 trials including baseline89. Separate branch-local counters89; no-expensive89; using counter for timer assignment202 (combined expression/store variant253); no-gcse100; 991111-01 264; explicit previous-field local89. Original retained; branch-likely/store scheduling and a2 loop-counter allocation unresolved.",
  "native_pad_scan": "Exact main_callback separates held and newly pressed buttons. The original tests held Start and Select before cooldown, then held Left, held Right, and newly pressed Circle or Start. Exact stagesel_main_loop distinguishes selection result 3 from soft reset 2. Original init_stagesel at 0x2942bc fills eight eligibility bytes with exact check_can_play_stage, which uses both stage progress tables and the override. The scans use a negative-to-seven wrap on the left and signed remainder on the right. The pinned check reports MISMATCH score 75, 480/488 bytes, 17 resolved relocations, and no owned data. Function bytes and comparison rows equal baseline.",
@@ -24,5 +24,6 @@
   "verified event names, transition fields, and scan semantics 75, identical function bytes",
   "return from successful scan 283; snapshot current stage before transition stores 203",
   "scan until playable 270; explicit first and later success paths 422; direct reset return 84"
- ]
+ ],
+ "r2_index_load": "Right scan: index loaded from current_stage then stored as previous_stage; left sets direction before timer. Restores equal size and loop layout; 75->44. Remaining: constant/attempt register choice and beql vs beq on the scan back-edge."
 }

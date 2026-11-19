@@ -25,24 +25,24 @@ void init_fade(void)
         p = &fade_buff[i];
         t = &fade_buff[i].tile;
         *(u128 *)&fade_buff[i].tag = 0;
-        p->dma[0] = VIF_FLUSH;
         p->tag.loops = FADE_ENV_WRITES;
         fade_buff[i].tag.eop = 1;
-        p->dma[3] = VIF_DIRECT | FADE_GIF_QWORDS;
         p->tag.nreg = 1;
+        p->dma[3] = VIF_DIRECT | FADE_GIF_QWORDS;
         p->tag.reg = GIF_REG_AD;
         p->prim = GS_TEST_DEPTH_GEQUAL | GS_TEST_ATST_NE;
-        p->primReg = GS_REG_TEST_2;
         p->dma[1] = 0;
+        p->primReg = GS_REG_TEST_2;
         p->dma[2] = 0;
+        p->dma[0] = VIF_FLUSH;
         SetAlphaEnv(fade_buff[i].alpha, 2, 128, 64, 1);
         init_tile_tag(t, 1);
         t->x0 = 0x6c00;
         t->y0 = 0x7940;
+        t->z1 = 65535;
+        t->z0 = 65535;
         t->x1 = 0x9400;
         t->y1 = 0x86c0;
-        t->z0 = 65535;
-        t->z1 = 65535;
     }
     {
         FadePacket *destination = fade_buff_NoPri;
