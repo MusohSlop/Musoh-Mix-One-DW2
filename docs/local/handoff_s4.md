@@ -15,9 +15,9 @@ far (score 51-200), most bytes per point first; then deep. 45-minute cap per row
 
 ## State (update every round)
 
-- Round: 8 next. Round 7 (11:54-12:21Z, xhigh): getList MATCH (1,076 B, recorded fd66818c, moved to the sibling
-  profile). Parked with s4_r6/s4_r7 notes: set_stagesel 53, set_effects 61, draw_minimap 64, _SetDispPosAll2 18,
-  _SetDispPosAll 61, OptionAnimeCommandTSMove 97, g_EventSetCinemaScope 83. CollideWithParticle is s3's.
+- Round: 10 next, giant lane (main, 12:45Z): ChaseOfView claimed at 254 (sidecar s4_r9 lists what is left), then
+  SetupObjects__8CScene00, Bri_main, Bri_init. Two rounds without a bank on giants and main moves s4 back to deep
+  at default effort. Rounds 6-9 parked rows all carry s4_r6..r9 notes.
 - Frame-address args (`f(a, step)` repeated) get CSE'd into s0 by our build; the original rematerializes them.
   Reported to main; do not spend more time on it in a row.
 - Round reports go in docs/local/round_reports/s4.md (commit with the round's work); main reads them from disk.
