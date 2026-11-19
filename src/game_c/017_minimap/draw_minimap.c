@@ -1,4 +1,15 @@
 #include "017_minimap.h"
+/* FAKEMATCH: the original passes the step vector address fresh at each of the three group calls
+   (addiu a1,sp,16 in every delay slot). Inlining a helper turns its step parameter into a constant
+   equivalence, so each call loads a1 straight from sp+16 and cse keeps no shared pseudo. A void
+   helper ends in a sibling call and cannot be inlined, so it returns an unused 0. */
+static inline int set_minimap_groups(float *origin,float *step)
+{
+ set_minimap_group_map(origin,step);
+ set_minimap_group_unit(origin,step);
+ set_minimap_group_focus(origin,step);
+ return 0;
+}
 void draw_minimap(void)
 {
  float origin[2],step[2];
@@ -12,9 +23,7 @@ void draw_minimap(void)
   step[0]=data[0]*0.0625f;
   origin[1]=data[3]+1940.0f;
   step[1]=data[1]*0.0625f;
-  set_minimap_group_map(origin,step);
-  set_minimap_group_unit(origin,step);
-  set_minimap_group_focus(origin,step);
+  set_minimap_groups(origin,step);
   set_minimap_unit_compass(0.0f);
  }else set_minimap_unit();
  packet=&gVif1Packet[MM_BUFFER];
