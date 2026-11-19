@@ -1,25 +1,26 @@
 {
- "compile": [
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions",
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2dc5e8"
- ],
- "tier": "exact",
- "state": "exact",
- "blocker": "register-only: secondary-motion block (h a1/m v0 in orig, v1/a0 ours); Assign/inline/member/reload forms tried",
- "member_function": "Use the original compiler-mangled CScene08 member symbol and the scene layout from the neighboring cut setup. Identical relocated rows to the existing source, MISMATCH 6 at 372/372 bytes; remaining secondary-motion state allocation.",
- "r1_L5_start_motion": "Secondary motion: data = m; if (m) StartMotion251(sm, m), where the start helper stores data again before resetting the frame range. The extra store keeps h and m live past the header load (orig h a1, m v0). MATCH."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2dc5e8"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "blocker": "register-only: secondary-motion block (h a1/m v0 in orig, v1/a0 ours); Assign/inline/member/reload forms tried",
+  "member_function": "Use the original compiler-mangled CScene08 member symbol and the scene layout from the neighboring cut setup. Identical relocated rows to the existing source, MISMATCH 6 at 372/372 bytes; remaining secondary-motion state allocation.",
+  "r1_L5_start_motion": "Secondary motion: data = m; if (m) StartMotion251(sm, m), where the start helper stores data again before resetting the frame range. The extra store keeps h and m live past the header load (orig h a1, m v0). MATCH.",
+  "s3_profile": "s3: re-profiled to 990721-divnop (still MATCH) so 125_Scene08 shares one profile; Init needs nop;nop;div.s (Daniel's re-profile rule, 11-19 10:46Z)."
 }
