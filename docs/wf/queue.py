@@ -46,7 +46,22 @@ def family(sym):
     return ''.join(parts[:2]) or s
 
 
+def load_rescore():
+    """{addr: best allowed-profile score} from the newest docs/census/rescore_*.tsv (decision 4)."""
+    fs = sorted((C.ROOT / 'docs' / 'census').glob('rescore_*.tsv'))
+    out = {}
+    if fs:
+        for ln in fs[-1].read_text(encoding='utf-8').splitlines()[1:]:
+            f = ln.split('	')
+            out[f[0]] = int(f[3]) if f[3] not in ('None', '') else None
+    return out
+
+
+RESCORE = {}
+
+
 def build():
+    RESCORE.update(load_rescore())
     state = C.current_state()
     fam_exact = collections.Counter()
     for s in state:
@@ -59,6 +74,8 @@ def build():
         r, sc = s['row'], s['sc']
         score = sc.get('score')
         score = 999 if score is None else int(score)
+        if r['address'] in RESCORE and RESCORE[r['address']] is not None:
+            score = RESCORE[r['address']]      # best score under the allowed profiles (rescore.py)
         sym = r['symbol']
         fam = family(sym)
         sib = fam_exact[(r['tu'], fam)]
