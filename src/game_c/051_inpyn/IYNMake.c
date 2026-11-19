@@ -79,7 +79,7 @@ void IYNMake(int frame, u32 index, int x, int y, int visible)
         }
         if (index == 13) {
             if (iyncp->kind == 2) {
-                x0 = gScreenX + iynid[13].width + (x + iynid[13].x);
+                x0 = gScreenX + (iynid[13].width + (x + iynid[13].x));
             } else {
                 x0 = gScreenX + iynid[13].x + x;
             }

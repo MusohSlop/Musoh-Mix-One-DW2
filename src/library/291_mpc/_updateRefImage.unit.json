@@ -1,25 +1,26 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.10-ee-001003-1"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x314730"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 78,
- "predictive_reference_test": "Capture the forward-reference requirement from the initial picture type before rotating the frame/field pointers. Preserves both short-circuit checks and metadata writes. Restores 716-byte extent and 35/179 original-offset words from 8/179. Whole MISMATCH with 75 grounded relocations and no owned data. The normalized score rises from 106 to 129.",
- "blocker": "dispWidth/dispHeight store order fixed; remaining: original loads _picture_coding_type once into two registers (t4 + copy t2) and reloads it only in the final switch, ours lets gcse PRE insert reloads at the end of each I-picture path and keeps it in t3",
- "wave091": "Initial picture_type local for branch decisions (final flag still reloads global) lowers108 ->106. Later declaration108, before lim106, no-gcse124, 991111246/276. Remaining register/scheduling differences.",
- "wave091_c": "Four fresh C attempts: baseline106, mixed snapshot/global picture-type branch106, metadata writer helper106, reference-pair helper121. Retained106; load PRE and copy allocation remain.",
- "r5_s5_block_moves": "s5: blk.py sweep 129->81, 600 s climb ->78."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.10-ee-001003-1"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x314730"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 45,
+  "predictive_reference_test": "Capture the forward-reference requirement from the initial picture type before rotating the frame/field pointers. Preserves both short-circuit checks and metadata writes. Restores 716-byte extent and 35/179 original-offset words from 8/179. Whole MISMATCH with 75 grounded relocations and no owned data. The normalized score rises from 106 to 129.",
+  "blocker": "dispWidth/dispHeight store order fixed; remaining: original loads _picture_coding_type once into two registers (t4 + copy t2) and reloads it only in the final switch, ours lets gcse PRE insert reloads at the end of each I-picture path and keeps it in t3",
+  "wave091": "Initial picture_type local for branch decisions (final flag still reloads global) lowers108 ->106. Later declaration108, before lim106, no-gcse124, 991111246/276. Remaining register/scheduling differences.",
+  "wave091_c": "Four fresh C attempts: baseline106, mixed snapshot/global picture-type branch106, metadata writer helper106, reference-pair helper121. Retained106; load PRE and copy allocation remain.",
+  "r5_s5_block_moves": "s5: blk.py sweep 129->81, 600 s climb ->78.",
+  "s3_r26_helperD": "78->45: picture_type != 2 written in both tests (no needs_forward_reference local) and flag[1] stored before flag[2]. Left: original copies picture_type (t4->t2; t2 at entry/frame path, t4 on field path), ours one reg (-4 B); field-path tmp movn before the !=2 test. Second local, identity inline, inline wrapper: no copy."
 }
