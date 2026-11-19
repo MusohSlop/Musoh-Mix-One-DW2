@@ -1,22 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/059_evefunc/g_SetEventName.bindings.json",
- "functions": [
-  "0x29ee10"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "note": "wave3/c1: sched2 tie between sw plcon_on and the memcpy a1 arg move (opposite of g_SetEventSuper); 10-min permuter run found nothing | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1/2: the memcpy a1 move (text dies, weight 0) co-issues with li 1; the original pairs li with the a2 move (later moved into the jal slot).",
- "native_name_offsets": "Use the fixed-name portion of the native signed offset table, like the subtitle reader. The original load at +0x94 uses offset 788 for the count word and 196 preceding entries. Address fixed names through a pointer into the variable-length table and preserve the read-only string. The pinned build preserves the prior 328 bytes and all 15 relocations at score 2. The two-byte newline literal matches."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/059_evefunc/g_SetEventName.bindings.json",
+  "functions": [
+    "0x29ee10"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 2,
+  "note": "wave3/c1: sched2 tie between sw plcon_on and the memcpy a1 arg move (opposite of g_SetEventSuper); 10-min permuter run found nothing | wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1/2: the memcpy a1 move (text dies, weight 0) co-issues with li 1; the original pairs li with the a2 move (later moved into the jal slot).",
+  "native_name_offsets": "Use the fixed-name portion of the native signed offset table, like the subtitle reader. The original load at +0x94 uses offset 788 for the count word and 196 preceding entries. Address fixed names through a pointer into the variable-length table and preserve the read-only string. The pinned build preserves the prior 328 bytes and all 15 relocations at score 2. The two-byte newline literal matches.",
+  "s3_r7": "s3: greg (post-sched1) order is li 1, a1<-text (177), store, a0<-sp (175), a2<-length (179): sched1 picks the a1 move for the second issue slot because text dies there (reg weight), the original picks a2. Arg forms (&buffer[0], casts, dst/len temps, int* store, comma-expression store in each argument) all stay 2. A match needs text live past the call or length dead at it."
 }
