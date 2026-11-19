@@ -131,6 +131,8 @@ static __inline__ bool CreateEnv(TTexture *s, SRegEnv *env)
         if (!env->clut)
             return false;
         for (int i = 0; i < s->header->clutnum; i++) {
+            /* FAKEMATCH: the empty loop's end note stops cse_around_loop before the header load, keeping the loop-top reload */
+            do {} while (0);
             {
                 THeader *h = s->header;
                 if (h->psm == 19) {
@@ -194,7 +196,9 @@ extern "C" bool Create__8CTexturePUI80b(TTexture *s, u128 *data, bool relocate)
         int m = 0;
         if (s->header->mipnum > 0) {
             do {
-                SLoadPacket *p = &s->env[k].mip[m + 1];
+                unsigned q = m * sizeof(SLoadPacket) + reinterpret_cast<unsigned>(s->env[k].mip);
+                q += sizeof(SLoadPacket);
+                SLoadPacket *p = reinterpret_cast<SLoadPacket *>(q);
                 THeader *h = s->header;
                 int w = h->width >> (m + 1), ht = h->height >> (m + 1), psm = h->psm;
                 GsBitbltbuf *bb = &p->bitbltbuf.f;
