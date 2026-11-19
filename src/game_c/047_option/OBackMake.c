@@ -128,11 +128,11 @@ void OBackMake(int id)
         break;
     }
     packet = &ocp->packet[0][ocp->list[id].head->packet];
-    quad = &packet->quad;
-    packet->tag[0] = VGT_TAG[0];
     packet->header[1] = 0;
-    packet->header[2] = 0;
+    quad = &packet->quad;
     packet->header[0] = 0x11000000;
+    packet->tag[0] = VGT_TAG[0];
+    packet->header[2] = 0;
     packet->header[3] = 0x50000008;
     packet->tag[1] = VGT_TAG[1];
     quad->texture = OTexGet(id, 2);
@@ -170,7 +170,6 @@ void OBackMake(int id)
         px1 = gScreenX + image->value[CURSOR_X1];
         py1 = gScreenY + image->value[CURSOR_Y1] / gResV_div;
         quad->v[1].z = 0;
-        quad->v[1].x = (unsigned)px1 << 4;
         quad->v[1].y = (unsigned)py1 << 4;
         px2 = gScreenX + image->value[CURSOR_X0];
         py2 = gScreenY + image->value[CURSOR_Y1] / gResV_div;
@@ -182,20 +181,21 @@ void OBackMake(int id)
         quad->v[3].z = 0;
         quad->v[3].x = (unsigned)px3 << 4;
         quad->v[3].y = (unsigned)py3 << 4;
+        quad->v[1].x = (unsigned)px1 << 4;
     } else {
         int x = gScreenX + image->value[SPRITE_X];
         int y = gScreenY + image->value[SPRITE_Y] / gResV_div;
-        int width = image->value[SPRITE_WIDTH];
         int height = image->value[SPRITE_HEIGHT] / gResV_div;
+        int width = image->value[SPRITE_WIDTH];
 
+        quad->v[2].x = quad->v[0].x = (unsigned)x << 4;
         quad->v[0].z = 0;
         quad->v[1].z = 0;
-        quad->v[2].z = 0;
-        quad->v[3].x = quad->v[1].x = ((unsigned)x + width) << 4;
-        quad->v[3].z = 0;
-        quad->v[2].x = quad->v[0].x = (unsigned)x << 4;
         quad->v[1].y = quad->v[0].y = (unsigned)y << 4;
         quad->v[3].y = quad->v[2].y = ((unsigned)y + height) << 4;
+        quad->v[3].x = quad->v[1].x = ((unsigned)x + width) << 4;
+        quad->v[2].z = 0;
+        quad->v[3].z = 0;
     }
 
     switch (id) {
