@@ -90,7 +90,7 @@ static __inline__ float *effect_bone_matrix2(EffectBone *bones, int bone, int si
 typedef union BoneSlot { float *p; float f; int i; } BoneSlot;
 static __inline__ float *effect_bone_matrixT(s8 *actor, int bone, int size)
 {
-    int f = *(int *)0x70003FFC; int t = bone * size; t += *(int *)(actor + 0xC); t += f * 4; return *(float **)&((BoneSlot *)(t + 0x80))->f;
+    int f = *(int *)0x70003FFC; int t = size * bone; t += *(int *)(actor + 0xC); t += f * 4; return *(float **)&((BoneSlot *)(t + 0x80))->f;
 }
 void set_effects(void) {
     float sp[4] __attribute__((aligned(16)));
