@@ -17,7 +17,7 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    re-profile first (through the gate), then the new match uses that profile.
 4. The tool lane (s2) may build and pin a new opt-in patched cc1 (short-loop patch 06), regression-tested on
    every exact function in the affected TUs. No maspsx-style `.s` rewrite step for now.
-5. Separate sessions replace subagent lanes. s2 and s5 may use two helper subagents and s3, s4 one each
+5. Separate sessions replace subagent lanes. helpers per session follow guest capacity under decision 9 (keep the 1-minute load under the vCPU count; today s2 two, s5 three, s3 and s4 one)
    (Daniel, 11-19 15:45Z; s5's second under decision 9): tie-break and climb analysis on the session's own claimed rows, permuters at
    `-j1`, no installs (the session reviews and gates every result).
 6. No ChatGPT/Codex slots.
@@ -146,6 +146,13 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   (a same-register extendsidi2): look for that before re-ordering statements (s2). An empty
   `do { } while (0)` loop note acts as such a barrier (tag FAKEMATCH; KPutsR2L/KPutsClearL2L).
 - Climbs: 400-600 s per run pays off on far rows (OptionAnimeCommandTSMove 97 -> 43); 60 s runs only suit near rows.
+- Counter reuse: when a later loop reuses an outer counter, gcse PRE can hoist `i+1` above an inner loop and
+  loop.c then never records `i` as a biv, so `i*K` stays unreduced while LICM still hoists invariants. When the
+  original keeps a multiply in the loop but hoists constants, reuse or swap counters between loops
+  (`InpYNPutFadeOut`: the later quad loop on `j`).
+- Inlined division: an inlined helper doing `x / g` folds one divide trap away in gcc 2.9; write the body out
+  at the call site (`GDISP_DrawPlayer` 298 -> 2; same cause as `OCommandMsgSetPos`).
+- Table indexing stops loop.c hoisting a `lo_sum` out of the loop (`CRYSTAL_MakeCubePacket` 303 -> 206).
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
