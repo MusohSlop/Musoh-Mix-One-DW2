@@ -13,7 +13,8 @@ src_path = (list(d.glob(sym + '.c')) + list(d.glob(sym + '.cpp')))[0]
 meta = json.loads((repo / (unit + '.unit.json')).read_text())
 import os
 if os.environ.get('T_COMPILE'): meta['compile'] = json.loads(os.environ['T_COMPILE'])
-work = lane / sym / name
+# per-call work dir: NAME, or NAME.<pid> when T_UNIQ is set (parallel helpers sharing a NAME)
+work = lane / sym / (name + ('.%d' % os.getpid() if os.environ.get('T_UNIQ') else ''))
 work.mkdir(parents=True, exist_ok=True)
 sf = work / (sym + src_path.suffix)
 sf.write_text(Path(srcf).read_text() if srcf != '-' else src_path.read_text())
