@@ -597,8 +597,8 @@ block_165:
                 var_v0_4 = brbuf->camera_state < 9;
                 goto block_178;
             case 5:                                 /* switch 2 */
-                side = -1;
                 if (check_on_game(0, brbuf->player) >= 5) {
+                    side = -1;
                     goto block_117;
                 }
                 goto block_81;
@@ -691,8 +691,8 @@ loop_191:
                 font = (char *)temp_a5 + 0x3EC0;
                 BRI_FIELD(temp_a4, s64 *, 0x28) = temp_a0_5;
                 temp_a4 = temp_a6 + 0x980;
-                temp_a0_6 = BRI_FIELD(temp_a4, s64 *, -0x48);
-                temp_a3 = BRI_FIELD(temp_a4, s64 *, -0x28);
+                temp_a0_6 = (*(s64 *)((char *)temp_a4 - 0x48));
+                temp_a3 = (*(s64 *)((char *)temp_a4 - 0x28));
                 BRI_FIELD(temp_a4, s64 *, 0x38) = temp_a0_6;
                 BRI_FIELD(temp_a4, s64 *, 0x28) = temp_a0_6;
                 BRI_FIELD(temp_a4, s64 *, 0x18) = temp_a3;
@@ -703,10 +703,10 @@ loop_191:
                 BRI_FIELD(temp_a4, s64 *, 0x18) = temp_v1_10;
                 BRI_FIELD(temp_a4, s64 *, 0x28) = (s64) (temp_a1_3 | ((((1ULL << 0x10) | 0xB0) << 0x10) | 0x8080));
                 temp_a4 = temp_a6 + 0x8E0;
-                temp_a0_7 = BRI_FIELD(temp_a4, s64 *, -0x48);
+                temp_a0_7 = (*(s64 *)((char *)temp_a4 - 0x48));
                 BRI_FIELD(temp_a4, s64 *, 0x38) = temp_a0_7;
-                BRI_FIELD(temp_a4, s64 *, 0x18) = (s64) BRI_FIELD(temp_a4, s64 *, -0x38);
-                BRI_FIELD(temp_a4, s64 *, 0x28) = (s64) BRI_FIELD(temp_a4, s64 *, -0x28);
+                BRI_FIELD(temp_a4, s64 *, 0x18) = (s64) (*(s64 *)((char *)temp_a4 - 0x38));
+                BRI_FIELD(temp_a4, s64 *, 0x28) = (s64) (*(s64 *)((char *)temp_a4 - 0x28));
                 BRI_FIELD(temp_a4, s64 *, 8) = temp_a0_7;
                 {
                     typedef struct BriFontRows {
