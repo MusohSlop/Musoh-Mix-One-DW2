@@ -256,7 +256,7 @@ static __inline__ void clear_font(void)
 }
 void Bri_init(int mode)
 {
-    int i,j,k,side,n,frame;
+    int i,j,k,side,n;
     BriLeader *leader;
     BriGroup *g;
     SetClearColor(0,0,0);
@@ -284,11 +284,11 @@ void Bri_init(int mode)
     rotate_camera(brbuf->camera,brbuf->target);
     if(mode==0)set_army_data();
     brbuf->general=maindata[0x3e90];
-    {int k=0;for(i=0;i<54;){
+    {int k=0;for(j=0;j<54;){
         brbuf->state[k]=0;
         brbuf->object_kind[k]=0;
         g_init_MatRotPos(models()->model[k],models()->rot[k],models()->pos[k]);
-        i++;k=i;
+        j++;k=j;
     }}
     for(side=0;side<2;side++){
         get_jh_id(side,0);n=side*12;
@@ -317,7 +317,8 @@ void Bri_init(int mode)
                 }
                 if(leader->player==0){brbuf->object_kind[n]=4;brbuf->object_scale[n]=1.0f;}
                 else{float scale=0.7f;brbuf->object_kind[n]=bf_team[side];if(g->type==0)scale=1.0f;brbuf->object_scale[n]=scale;}
-                models()->pos[n][1]=object_height(brbuf->object_kind[n]);
+                {float h=object_height(brbuf->object_kind[n]);
+                models()->pos[n][1]=h;}
                 set_object(models()->model[n],models()->rot[n],models()->pos[n],models()->light[n],brbuf->object_scale[n]);
                 n++;if(n>=(side+1)*12)break;
             }
@@ -400,16 +401,16 @@ void Bri_init(int mode)
     brbuf->next_attack=MD_INT(0x3e20)*30+80;
     brbuf->next_defense=MD_INT(0x3e24)*30+80;
     clip_ptr(&brbuf->next_hp,0,400);clip_ptr(&brbuf->next_attack,0,255);clip_ptr(&brbuf->next_defense,0,255);
-    for(frame=0;frame<2;frame++){
+    for(j=0;j<2;j++){
         BriPacket *p;
         int rect[4];
         BriGour *select_vertices;
         BriGour *g;
         short *xy;
-        g_set_DefMenuEnv((char *)brbuf+0x20a0+frame*0x90);
-        SetAlphaEnv((u64 *)((char *)brbuf+0x20e0+frame*0x90),2,128,128,1);
-        g_make_mode_moji_vifgt((char *)brbuf+frame*0x5a0);
-        p=(BriPacket *)((char *)brbuf+0x21c0+frame*0xd10);
+        g_set_DefMenuEnv((char *)brbuf+0x20a0+j*0x90);
+        SetAlphaEnv((u64 *)((char *)brbuf+0x20a0+j*0x90)+8,2,128,128,1);
+        g_make_mode_moji_vifgt((char *)brbuf+j*0x5a0);
+        p=(BriPacket *)((char *)brbuf+0x21c0+j*0xd10);
         FlushCache(0);
         p->vif[0]=0x11000000;
         p->gif[0]=SPTEX_TAG[0]+14;
@@ -419,7 +420,7 @@ void Bri_init(int mode)
         p->vif[1]=0;
         for(i=0;i<14;i++){
             BriSprt *s=&p->spr[i];
-            g_init_SpriTex(s,bf_sp_data[i][8]+80);
+            g_init_SpriTex(s,*(bf_sp_data[i]+8)+80);
             set_init_data(rect,bf_sp_data[i],gResV_div);add_gscreen(rect);sll_4(rect);set_sprt_xyz(s,rect,0xfff8);
             set_init_data(rect,bf_sp_data[i]+4,1);sll_4(rect);set_sprt_uv(s,rect);
             if((unsigned)i<3)s->rgba=0x180606060ULL;
@@ -459,7 +460,7 @@ void Bri_init(int mode)
 
             g=&p->gour[7+i];
             init_gour(g,1);set_init_data(rect,xy,gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff0);set_gour_col(g,BLACK);
-            line=&((BriLine (*)[2])((char *)brbuf+0x3cc0))[frame][i];
+            line=&((BriLine (*)[2])((char *)brbuf+0x3cc0))[j][i];
 
 
             line->vif[0]=0x11000000;
@@ -543,6 +544,6 @@ void Bri_init(int mode)
                 g->v[3].y = y3;
             }
         }
-        g_init_briefing_back((char *)brbuf+0x3be0+frame*0x70);
+        g_init_briefing_back((char *)brbuf+0x3be0+j*0x70);
     }
 }
