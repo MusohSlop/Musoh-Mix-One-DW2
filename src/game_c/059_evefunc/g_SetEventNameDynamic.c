@@ -31,7 +31,8 @@ void g_SetEventNameDynamic(int fade, int unused, int index)
         KPutsPlconClear(_sMotEveData.plcon_id[1]);
     }
     text = (const char *)_sMotEveData.name_file;
-    text += event_name_offset((const struct EventNameOffsetTable *)text, index + DYNAMIC_NAME_BASE);
+    index += DYNAMIC_NAME_BASE;
+    text += event_name_offset((const struct EventNameOffsetTable *)text, index);
     index = strstr(text, "\n") - text + 1;
     if (index >= 3) {
         _sMotEveData.plcon_on[1] = 1;

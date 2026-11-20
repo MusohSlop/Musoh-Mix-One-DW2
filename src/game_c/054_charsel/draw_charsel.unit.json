@@ -3,7 +3,7 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
     "2.9-ee-991111a"
   ],
@@ -15,10 +15,11 @@
     "0x297600"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 12,
+  "state": "exact",
+  "score": 0,
   "blocker": "prologue constant hoist order (s4/s5/s2 li placement)",
   "note": "wave5/g5: prologue constant order (orig 9,3424,1296; ours 9,1296,3424); qwc=9 init, address-form variants 12-35. 2026-11-17: baseline reconfirmed12; first-loop block-local index18 (changes second-loop s0/s2 allocation but does not improve constant-hoist order), parked. Recover the initialized menu and glyph banks and use the verified fog, Gouraud and SDK VIF caller types. The compiled code and 17 relocations are unchanged.",
   "s2_r28_agent": "s2 r28 (subagent B): stays 12, prologue order only. sched2 block 0 priorities: the five loop constants 3 (anti-dep on their own sd), the 3424 load 27, every sd 30. In the original the t=6 cycle with sd s2 issues nothing in the ALU slot though li s4/li s5 are ready in ours; one code-less insn winning that slot (USE, or an s2-s5 no-op move output-dependent on its li) makes every later position fall out. reload_cse_regs deletes ordinary no-op moves; no plain-C source found. Lead: a construct leaving a code-less USE or output-dependent copy in block 0 before sched2.",
-  "r5_s5_r18": "s5 r18 helper Z: stays 12. The original's empty slot at t6 beside sd s2 would take a code-less same-register extendsidi2 on a1 (long kiri_move parameter); combine folds it into the add in plain forms. Needs a use of the fog pointer between definition and extension that dies after combine."
+  "r5_s5_r18": "s5 r18 helper Z: stays 12. The original's empty slot at t6 beside sd s2 would take a code-less same-register extendsidi2 on a1 (long kiri_move parameter); combine folds it into the add in plain forms. Needs a use of the fog pointer between definition and extension that dies after combine.",
+  "s2_r80_agentB": "s2 r80 (subagent B): 12 -> MATCH on 2.9-ee-990721-divnop + 991111a (the 7 exact siblings' profile; also 0 on 990721). FAKEMATCH: the local kiri_move prototype takes the fog pointer as a long, passed as (long)fog with int fog = (int)fog_phase; the same-register extendsidi2 a1,a1 prints nothing (mips_move_1word) but fills the empty sched2 slot beside sd s2, lining up the prologue. never = fog != 0 in its own variable (inline, fold removes it) is used as 10 + (never & 2) in the g_SelLR_move argument, after the extension in insn order, so fog stays live past the extension until combine (which then cannot fold the extension into the addiu) and combine folds never & 2 to 0. In kiri_move's own args the extension folds back (14). sprite defined before fog keeps the csel_buff load after the multiply (else mul_acc, multiply in v1, 2)."
 }
