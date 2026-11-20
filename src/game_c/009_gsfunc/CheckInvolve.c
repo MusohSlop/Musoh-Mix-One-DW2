@@ -61,7 +61,7 @@ typedef struct IvPlayer {
 
 typedef struct IvAttack {
     char pad00[0x1c];
-    int power;                  /* 0x1c */
+    union { int value; } power; /* 0x1c; FAKEMATCH: one-member union gives the store alias set 0 */
 } IvAttack;
 
 extern IvUnit *gDData;
@@ -109,12 +109,15 @@ void CheckInvolve(void)
             if (!target->active) continue;
             if (*(int *)target->motion->flags & 0x2420) continue;
             if (!target->info->rank) continue;
-            m = target->coords->world[IV_FRAME ^ 1];
-            other[0] = m[3][0];
-            other[1] = y = m[3][1];
-            other[2] = m[3][2];
+            {
+                float (*tm)[4];
+            tm = target->coords->world[IV_FRAME ^ 1];
+            other[0] = tm[3][0];
+            other[1] = y = tm[3][1];
+            other[2] = tm[3][2];
+            }
             if (ee_vu0_dist2d(own, other) <= 100.0f && ee_fabs_mask(own[1] - y) <= 160.0f) {
-                gAtkDataInvolve.power = gPlayerData.info->level * 10 * gPlayerData.info->level
+                gAtkDataInvolve.power.value = gPlayerData.info->level * 10 * gPlayerData.info->level
                     / target->info->rank / target->info->rank;
                 set_damage2(unit->info, target->info, &gAtkDataInvolve);
                 set_motion(0.0f, 37, target->motion);
@@ -147,13 +150,16 @@ void CheckInvolve(void)
         for (j = 27; j >= 0; j--, target--) {
             IvMotion *motion;
             if (!target->active) continue;
+            if (target->motion->busy) continue;
             motion = target->motion;
-            if (motion->busy) continue;
             if (*(int *)motion->flags & 0x420) continue;
-            m = target->coords->world[IV_FRAME ^ 1];
-            other[0] = m[3][0];
-            other[1] = m[3][1];
-            other[2] = m[3][2];
+            {
+                float (*tm)[4];
+            tm = target->coords->world[IV_FRAME ^ 1];
+            other[0] = tm[3][0];
+            other[1] = tm[3][1];
+            other[2] = tm[3][2];
+            }
             ee_vsub_xyzw(delta, other, own);
             angle = ee_vu0_atan2(delta[0], delta[2]);
             angle = iv_wrap(angle - unit->motion->direction);
@@ -169,14 +175,14 @@ void CheckInvolve(void)
                     if (target->info->team == info->rider->team) {
                         set_damage2(info->rider, target->info, &gAtkDataHorse2);
                         if (angle >= 0.0f)
-                            motion->angle = iv_wrap(unit->motion->direction + IV_PI / 2.0f);
+                            target->motion->angle = iv_wrap(unit->motion->direction + IV_PI / 2.0f);
                         else
-                            motion->angle = iv_wrap(unit->motion->direction - IV_PI / 2.0f);
+                            target->motion->angle = iv_wrap(unit->motion->direction - IV_PI / 2.0f);
                     } else {
                         int side;
                         set_damage2(info->rider, target->info, &gAtkDataHorse);
                         side = target->info->side != 0;
-                        msSeOn3D(side, 11, (unsigned char)(rand() % 4 + 58), motion->position);
+                        msSeOn3D(side, 11, (unsigned char)(rand() % 4 + 58), target->motion->position);
                     }
                     continue;
                 }
