@@ -455,9 +455,13 @@ block_83:
                 case 3:                             /* switch 3 */
                 case 7:                             /* switch 3 */
                     temp_f20 = (f32) temp_v1_6->camera_time / 10.0f;
-                    for (i=0; i<3; i++) {
-                        temp_v1_6->camera[i] = cos_position(temp_v1_6->from_camera[i], temp_v1_6->to_camera[i], temp_f20);
-                        temp_v1_6->target[i] = cos_position(temp_v1_6->from_target[i], temp_v1_6->to_target[i], temp_f20);
+                    {
+                        f32 *cam = temp_v1_6->target;
+                        for (i=0; i<3; i++) {
+                            cam[-4] = cos_position(cam[12], cam[20], temp_f20);
+                            cam[0] = cos_position(cam[16], cam[24], temp_f20);
+                            cam++;
+                        }
                     }
                     temp_v0_3 = brbuf->camera_time + 1;
                     brbuf->camera_time = temp_v0_3;
@@ -652,14 +656,15 @@ loop_191:
             switch (temp_a5->loading_state) {                     /* switch 6 */
             case 0:                                 /* switch 6 */
                 KPutsFade(loop_text, 1, 0x1D);
-                EE_COPY16(brbuf->from_camera, brbuf->camera);
-                EE_COPY16(brbuf->from_target, brbuf->target);
+                copy_buffer = brbuf;
+                EE_COPY16(copy_buffer->from_camera, copy_buffer->camera);
+                EE_COPY16(copy_buffer->from_target, copy_buffer->target);
                 general_count = 0;
-                temp_s2_3 = brbuf->player;
-                brbuf->to_camera[0] = 0;
+                temp_s2_3 = copy_buffer->player;
+                copy_buffer->to_camera[0] = 0;
                 i = 0;
-                brbuf->to_camera[1] = 0;
-                brbuf->to_camera[2] = (f32) brbuf->camera[2];
+                copy_buffer->to_camera[1] = 0;
+                copy_buffer->to_camera[2] = (f32) copy_buffer->camera[2];
                 general_count = general_marker(0, temp_s2_3);
                 EE_COPY16(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210);
                 brbuf->loading_state = (u32) (brbuf->loading_state + 1);
@@ -687,24 +692,24 @@ loop_191:
                 BRI_FIELD(temp_a4, s64 *, 8) = temp_v0_7;
                 font = (char *)temp_a5 + 0x3EC0;
                 BRI_FIELD(temp_a4, s64 *, 0x28) = temp_a0_5;
-                temp_a4_2 = temp_a6 + 0x980;
-                temp_a0_6 = BRI_FIELD(temp_a4_2, s64 *, -0x48);
-                temp_a3 = BRI_FIELD(temp_a4_2, s64 *, -0x28);
-                BRI_FIELD(temp_a4_2, s64 *, 0x38) = temp_a0_6;
-                BRI_FIELD(temp_a4_2, s64 *, 0x28) = temp_a0_6;
-                BRI_FIELD(temp_a4_2, s64 *, 0x18) = temp_a3;
-                BRI_FIELD(temp_a4_2, s64 *, 8) = temp_a3;
-                temp_a4_3 = temp_a6 + 0x890;
-                BRI_FIELD(temp_a4_3, s64 *, 0x38) = temp_v1_10;
-                BRI_FIELD(temp_a4_3, s64 *, 8) = temp_v1_10;
-                BRI_FIELD(temp_a4_3, s64 *, 0x18) = temp_v1_10;
-                BRI_FIELD(temp_a4_3, s64 *, 0x28) = (s64) (temp_a1_3 | ((((1ULL << 0x10) | 0xB0) << 0x10) | 0x8080));
-                temp_a4_4 = temp_a6 + 0x8E0;
-                temp_a0_7 = BRI_FIELD(temp_a4_4, s64 *, -0x48);
-                BRI_FIELD(temp_a4_4, s64 *, 0x38) = temp_a0_7;
-                BRI_FIELD(temp_a4_4, s64 *, 0x18) = (s64) BRI_FIELD(temp_a4_4, s64 *, -0x38);
-                BRI_FIELD(temp_a4_4, s64 *, 0x28) = (s64) BRI_FIELD(temp_a4_4, s64 *, -0x28);
-                BRI_FIELD(temp_a4_4, s64 *, 8) = temp_a0_7;
+                temp_a4 = temp_a6 + 0x980;
+                temp_a0_6 = BRI_FIELD(temp_a4, s64 *, -0x48);
+                temp_a3 = BRI_FIELD(temp_a4, s64 *, -0x28);
+                BRI_FIELD(temp_a4, s64 *, 0x38) = temp_a0_6;
+                BRI_FIELD(temp_a4, s64 *, 0x28) = temp_a0_6;
+                BRI_FIELD(temp_a4, s64 *, 0x18) = temp_a3;
+                BRI_FIELD(temp_a4, s64 *, 8) = temp_a3;
+                temp_a4 = temp_a6 + 0x890;
+                BRI_FIELD(temp_a4, s64 *, 0x38) = temp_v1_10;
+                BRI_FIELD(temp_a4, s64 *, 8) = temp_v1_10;
+                BRI_FIELD(temp_a4, s64 *, 0x18) = temp_v1_10;
+                BRI_FIELD(temp_a4, s64 *, 0x28) = (s64) (temp_a1_3 | ((((1ULL << 0x10) | 0xB0) << 0x10) | 0x8080));
+                temp_a4 = temp_a6 + 0x8E0;
+                temp_a0_7 = BRI_FIELD(temp_a4, s64 *, -0x48);
+                BRI_FIELD(temp_a4, s64 *, 0x38) = temp_a0_7;
+                BRI_FIELD(temp_a4, s64 *, 0x18) = (s64) BRI_FIELD(temp_a4, s64 *, -0x38);
+                BRI_FIELD(temp_a4, s64 *, 0x28) = (s64) BRI_FIELD(temp_a4, s64 *, -0x28);
+                BRI_FIELD(temp_a4, s64 *, 8) = temp_a0_7;
                 {
                     typedef struct BriFontRows {
                         int handles[50];
@@ -729,7 +734,8 @@ loop_191:
                 } while (i >= 0);
                 if (brbuf->loading_time >= 0x1F) {
                     g_kPutsLoopClear();
-                    var_v0_7 = brbuf->loading_state;
+                    temp_v1_6 = brbuf;
+                    var_v0_7 = temp_v1_6->loading_state;
                     goto block_223;
                 }
                 break;
@@ -753,7 +759,8 @@ loop_191:
                     i = 0xA;
                     temp_a3_2 = (((1ULL << 0x10) | 0x80) << 0x10) | 0x8080;
                     temp_a5 = brbuf;
-                    var_v0_8 = (frame * 0x630) + ((char *)temp_a5 + 0x1460);
+                    temp_a2_4 = (char *)temp_a5 + 0x1460;
+                    var_v0_8 = (frame * 0x630) + (char *)temp_a2_4;
 loop_220:
                     BRI_FIELD(var_v0_8, s64 *, 0x10) = temp_a3_2;
                     i -= 1;
@@ -766,18 +773,20 @@ loop_220:
                     }
                     frame = next_frame;
                 } while (frame < 2);
-                var_v0_7 = brbuf->loading_state;
-                brbuf->loading_time = 0;
+                temp_v1_6 = brbuf;
+                var_v0_7 = temp_v1_6->loading_state;
+                temp_v1_6->loading_time = 0;
 block_223:
-                brbuf->loading_state = (s32) (var_v0_7 + 1);
+                temp_v1_6->loading_state = (s32) (var_v0_7 + 1);
                 break;
             case 3:                                 /* switch 6 */
                 temp_a1_6 = temp_a5->loading_time;
-                temp_hi_2 = temp_a1_6 % 128;
-                temp_a1_7 = (temp_a1_6 / 128) & 1;
+                temp_a2 = 128;
+                temp_hi_2 = temp_a1_6 % temp_a2;
+                temp_a1_7 = (temp_a1_6 / temp_a2) & 1;
                 temp_a4_5 = (((1ULL << 0x10) | 0x80) << 0x10) | 0x8080;
                 temp_a2_4 = (char *)temp_a5 + 0x1460;
-                temp_a0_8 = ((s64) ((temp_a1_7 != 0) ? (0x80 - temp_hi_2) : temp_hi_2) << 0x18) | temp_a4_5;
+                temp_a0_8 = ((s64) ((temp_a1_7 != 0) ? (temp_a2 - temp_hi_2) : temp_hi_2) << 0x18) | temp_a4_5;
                 i = 0xA;
                 var_v1_5 = (*(s32 *)0x70003FFC * 0x630) + temp_a2_4;
                 do {
@@ -792,9 +801,13 @@ block_223:
                 if (temp_f20 > 0.8f) {
                     temp_f20 = 0.8f;
                 }
-                for (i=0; i<3; i++) {
-                    temp_a5->camera[i] = line_position(temp_a5->from_camera[i], temp_a5->to_camera[i], temp_f20);
-                    temp_a5->target[i] = sin_position(temp_a5->from_target[i], temp_a5->to_target[i], temp_f20 * 1.5f);
+                {
+                    f32 *cam = temp_a5->target;
+                    for (i=0; i<3; i++) {
+                        cam[-4] = line_position(cam[12], cam[20], temp_f20);
+                        cam[0] = sin_position(cam[16], cam[24], temp_f20 * 1.5f);
+                        cam++;
+                    }
                 }
                 if (CheckSectorReadList() != 0) {
                     fade_start(0x3C, 0, 1);
@@ -814,9 +827,13 @@ block_223:
                 }
                 temp_a5->loading_fade = (s32) (temp_v0_8 + 1);
                 i = 2;
-                for (i=0; i<3; i++) {
-                    temp_a5->camera[i] = line_position(temp_a5->from_camera[i], temp_a5->to_camera[i], temp_f20);
-                    temp_a5->target[i] = sin_position(temp_a5->from_target[i], temp_a5->to_target[i], temp_f20 * 1.5f);
+                {
+                    f32 *cam = temp_a5->target;
+                    for (i=0; i<3; i++) {
+                        cam[-4] = line_position(cam[12], cam[20], temp_f20);
+                        cam[0] = sin_position(cam[16], cam[24], temp_f20 * 1.5f);
+                        cam++;
+                    }
                 }
                 temp_f2 = (f32) brbuf->loading_fade;
                 brbuf->camera[2] = (f32) (brbuf->camera[2] + (temp_f2 * 0.0005454154f * temp_f2));

@@ -74,31 +74,33 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
         texture.z = 1.0f;
         sceVu0ScaleVector((float *)packet, &texture.x, q);
         packet += 4;
-        u32 *colorPacket = packet;
-        packet += 4;
-        u32 *xyzPacket = packet;
         color.Set(0, 0, 0, 0);
         texture.Set((*normals)[0], (*normals)[1], (*normals)[2], 0.0f);
+        CVector *pt = &rgba;
         float zero = color.x;
         for (j = 0; j < 3; j++) {
             float strength = -sceVu0InnerProduct(&g_vecLightDir[j].x, &texture.x);
             if (strength < zero) strength = 0;
             sceVu0ScaleVectorXYZ(&scaled.x, &g_vecLightColor[j].x, strength);
             sceVu0CopyVector(&rgba.x, &scaled.x);
-            color += rgba;
+            color += *pt;
         }
         color += g_vecAmbient;
+        u32 *xyzPacket = packet + 4;
         float *component = &color.x;
-        float *output = &rgba.x;
+        float *output = &pt->x;
         u8 *input = *colors;
         for (int c = 0; c < 4; c++) {
-            *output = *component > 1.0f ? *input : *input * *component;
-            component++;
+            if (1.0f < *component)
+                *output = *input;
+            else
+                *output = *input * *component;
             output++;
             input++;
+            component++;
         }
         float epsilon = g_fEpsilon;
-        color.z = color.y = color.x = 0.0f;
+        color.x = color.y = color.z = 0.0f;
         for (j = 0; j < 3; j++) {
             CVector reflected;
             sceVu0CopyVector(&reflected.x, g_vecLightDir[j]);
@@ -111,10 +113,11 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
             right.Unit();
             side.Unit();
             normal.Set((*normals)[0], (*normals)[1], (*normals)[2], 0.0f);
+            CVector *pn = &normal;
             if (normal.x < epsilon && -epsilon < normal.x &&
                 normal.z < epsilon && -epsilon < normal.z) {
                 up.y = 0;
-                up.x = -normal.y;
+                up.x = -pn->y;
             }
             OuterProduct(*(CVector::Components *)&right, *(const CVector::Components *)&up,
                          *(const CVector::Components *)&normal);
@@ -134,26 +137,28 @@ u32 *CS::RenderTriangle3(u32 *packet, CModelData::SPrimData *prim)
             direction.Normalize();
             float strength = sceVu0InnerProduct(&reflected.x, &direction.x);
             if (strength > 0.0f) {
-                sceVu0ScaleVectorXYZ(&scaled.x, &g_vecLightColor[j].x, powf(strength, 5.0f));
+                float power = powf(strength, 5.0f);
+                sceVu0ScaleVectorXYZ(&scaled.x, &g_vecLightColor[j].x, power);
                 sceVu0CopyVector(&contribution.x, &scaled.x);
                 color += contribution;
             }
         }
-        float *diffuseComponent = &rgba.x;
+        float *diffuseComponent = &pt->x;
         float *specularComponent = &color.x;
         for (int c = 0; c < 3; c++) {
             float specularColor[3] = {255.0f, 255.0f, 255.0f};
             float value = *diffuseComponent + specularColor[c] * *specularComponent;
             *diffuseComponent = value;
             if (value > 255.0f) *diffuseComponent = 255.0f;
-            specularComponent++;
             diffuseComponent++;
+            specularComponent++;
         }
-        sceVu0FTOI0Vector((int *)colorPacket, &rgba.x);
+        sceVu0FTOI0Vector((int *)packet, &pt->x);
+        packet = xyzPacket;
         position *= CSceneManager::m_pCamera->screen;
-        sceVu0FTOI4Vector((int *)xyzPacket, &position.x);
-        xyzPacket[3] = clip & 0x3ffff ? 0x8000 : 0;
-        packet = xyzPacket + 4;
+        sceVu0FTOI4Vector((int *)packet, &position.x);
+        packet += 3;
+        *packet++ = clip & 0x3ffff ? 0x8000 : 0;
     }
     return packet;
 }
