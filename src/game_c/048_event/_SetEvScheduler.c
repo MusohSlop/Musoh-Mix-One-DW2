@@ -664,18 +664,18 @@ apply_actor_bounds:
                             const EventSoundCommand *sound = (const EventSoundCommand *)command;
                             int offset = sound->offset;
                             if (offset >= 0) {
-                                int type = sound->type, id = sound->id;
+                                int type = sound->type;
                                 if (type == 4)
-                                    msVoiceOn(4, id, offset * 5, sound->volume, sound->pan);
+                                    msVoiceOn(4, sound->id, offset * 5, sound->volume, sound->pan);
                                 else
-                                    msVoiceOn(type, id, offset, sound->volume, sound->pan);
+                                    msVoiceOn(type, sound->id, offset, sound->volume, sound->pan);
                             } else {
-                                int type = sound->type, id = sound->id;
+                                int type = sound->type;
                                 if (type == 5) {
-                                    msSeOnIdEvent(5, id, 127, sound->pan, 60, sound->channel);
+                                    msSeOnIdEvent(5, sound->id, 127, sound->pan, 60, sound->channel);
                                     g_EventSoundSeData(command);
                                 } else {
-                                    msSeOnIdEvent(type, id, sound->volume, sound->pan, 60, sound->channel);
+                                    msSeOnIdEvent(type, sound->id, sound->volume, sound->pan, 60, sound->channel);
                                 }
                             }
                             break;
