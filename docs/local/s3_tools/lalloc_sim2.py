@@ -8,7 +8,7 @@ cls={int(a):c for a,c in re.findall(r'^Register (\d+) used .*?in block.*?bytes; 
 crs={int(a):c for a,c in re.findall(r'^Register (\d+) used (.*)$',txt,re.M)}
 real={int(a):int(b) for a,b in re.findall(r'^;; Register (\d+) in (\d+)\.',txt,re.M)}
 m=re.search(r';; Start of basic block \d+, registers live:([^\n]*)',txt[:i][::-1][::-1][txt[:i].rfind(';; Start of basic block'):] or '')
-items=re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier) )',blk)
+items=re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier)(?:/[a-z]+)* )',blk)
 R=r'\(reg(?:/\w)*:\w+ (\d+)(?: \w+)?\)'
 CALLUSED=set(range(1,16))|{24,25,31}
 n=0; qty={}; Q=[]; hard={}  # hard[r]=[birth,death] list
@@ -46,7 +46,7 @@ for it in items:
         if r<32 and r in hopen: hl.append((r,hopen.pop(r),2*n))
     # suggestions
     if ms2 if 'ms2' in dir() else False: pass
-    mcp=re.match(r'\(insn \d+ \d+ \d+ \(set '+R+r'\s*'+R+r'\)\)',it)
+    mcp=re.match(r'\(insn(?:/[a-z]+)* \d+ \d+ \d+ \(set '+R+r'\s*'+R+r'\)\)',it)
     tied=False
     if sets and sets[0] in refs and sets[0] not in qty:
         for r in src_ops:
