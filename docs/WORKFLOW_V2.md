@@ -228,6 +228,10 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   ((never << 1) & 1));` combine folds the zero and deletes the setter, and distribute_notes leaves `(use never)` at
   the block head, which takes a sched2 slot and prints nothing. `never` needs a real life in another block where its
   natural hard reg is call-clobbered and free, or regclass gives it a stack slot. Works in any block (FAKEMATCH).
+- Plain-C alternative for cse merges (`WriteFrameBuffer` 206 -> 86): build an address in an integer reassigned
+  step by step (`unsigned a = ctx * sizeof(T); a += (unsigned)this; a += 16; T *p = (T *)a;`) instead of one
+  expression; the reassignment makes cse1 drop the product's class entry but keep the constants, so the multiply is
+  redone as in the original. No device.
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
