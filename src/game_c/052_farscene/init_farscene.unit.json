@@ -15,8 +15,8 @@
     "0x28f520"
   ],
   "tier": "exact",
-  "state": "exact",
-  "score": 0,
+  "state": "nonmatching",
+  "score": 69,
   "packet_cursors": "Use independent frame and sprite indices with the packet cursors for each frame. The candidate now matches 23 of 289 original-offset words and resolves 35 relocations.",
   "note": "wave091-C: per-vertex color writer retains the expanded RGBA family; shared loop counter snapshots the next frame before the inner sprite loops, as the original spills it at sp+0x24. 931->720; remaining packet-header address materialization, color scheduling and register allocation. Eight attempts capped.",
   "r4_rgbaq_macro": "Per-vertex SCE_GS_SET_RGBAQ macro (as in exact kiri_move/set_end_charsel) over the sky_col bytes replaces the u64-parameter RGBA inline; the original single loads, per-vertex copies and independent RGBAQ arithmetic follow. 602 -> 444.",
