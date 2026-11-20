@@ -101,7 +101,7 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
         float dot=y*dy+z*dz;
         float t=(sqrtf(dot*dot+motionSquared*(1.0f-radiusSquared))-dot)/motionSquared;
         CVector *cp=&contact;
-        EE_VU0_COLLISION_LERP(FloatBits(t), FloatBits(1.0f-t));
+        EE_VU0_COLLISION_LERP(FloatBits(t), 1.0f-t);
         EE_VU0_CYLINDER_RADIAL_CANDIDATE(cp);
         if (contact.x<-1.0f) {
             cap=1;
