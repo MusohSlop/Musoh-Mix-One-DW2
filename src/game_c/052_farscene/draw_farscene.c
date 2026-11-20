@@ -30,12 +30,13 @@ static __inline__ void CalcOffset(float *x,float *y){
 }
 void draw_farscene(void){
  float v[4] __attribute__((aligned(16)));
- int fixed[4] __attribute__((aligned(16)));float horizontal,vertical,shifted,xoff,bottomoff,height,screenx,screeny,width,resv,upper,lower,cutoff;int phase,texture,count;void*packet;Sprite152*p;int px,py;
+ int fixed[4] __attribute__((aligned(16)));int phase,texture,count;float offset,tile,horizontal,vertical,shifted,xoff,bottomoff,height,screenx,screeny,width,resv,upper,lower,cutoff;void*packet;Sprite152*p;Header152*h;unsigned short px,py;
  CalcOffset(&horizontal,&vertical);
  shifted=horizontal+FsOfsx;
  if(shifted>1024.0f)shifted-=1024.0f;
  texture=0;
  screenx=gScreenX;
+ tile=256.0f;
  screeny=gScreenY;
  if(vertical>0)return;
  {
@@ -78,7 +79,7 @@ void draw_farscene(void){
    g->vertex[3].xy.y=fixed[0];
    g->vertex[0].xy.y=fixed[2];
    g->vertex[1].xy.y=fixed[2];
-   {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|(7);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h0;}
+   {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|(7);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h0;}
    g->vertex[0].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
    g->vertex[1].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
    g->vertex[2].color=SCE_GS_SET_RGBAQ(Sky_color[0],Sky_color[1],Sky_color[2],0x80,1);
@@ -88,36 +89,36 @@ void draw_farscene(void){
   fixed[1]>>=4;
   phase=fixed[3];
   sceVu0ITOF0Vector(v,fixed);
-  xoff-=(v[3]+1.0f)*256.0f;
-  bottomoff-=(v[1]+1.0f)*256.0f;
+  xoff-=(v[3]+1.0f)*tile;
+  bottomoff-=(v[1]+1.0f)*tile;
   if(maindata.stage==6||maindata.stage==7){
-   float offset=0;
+   offset=0;
    if(maindata.stage==6)offset=40.0f;
    texture=2;
    if(height-offset>0){
     p=Fscenes[*(int*)0x70003ffc].bottom;
     count=0;
     for(;count<4 && !(screenx+width<screenx+bottomoff);count++,p++){
-     v[2]=(screenx+256.0f)+bottomoff;
+     v[2]=(screenx+tile)+bottomoff;
      v[3]=upper-offset;
      v[0]=screenx+bottomoff;
      v[1]=lower-offset;
-     sceVu0FTOI4Vector(fixed,v);bottomoff+=256.0f;SetXY(p,fixed);
+     sceVu0FTOI4Vector(fixed,v);bottomoff+=tile;SetXY(p,fixed);
      p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
     }
     Fscenes[*(int*)0x70003ffc].h3.code[3]=0x50000000|((count*80)>>4);
-    {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+sizeof(Header152))>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
+    {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|((count*80+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
    }
    {
     float sun_y=cutoff+24.0f;
     if(sun_y+32.0f>0 &&sun_y<resv){
-     float right=width-500.0f;
-     if(horizontal<564.0f||horizontal>1024.0f-right){
+     offset=width-500.0f;
+     if(horizontal<564.0f||horizontal>1024.0f-offset){
       p=&Fscenes[*(int*)0x70003ffc].corner;
-      {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|(6);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h2;}
+      {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|(6);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h2;}
       p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
+      v[0]=screenx+(horizontal>1024.0f-offset?1524.0f-horizontal:500.0f-horizontal);
       v[1]=(screeny+height)-96.0f+24.0f;
-      v[0]=screenx+(horizontal>1024.0f-right?1524.0f-horizontal:500.0f-horizontal);
       sceVu0FTOI4Vector(fixed,v);
       px=fixed[0];
       py=fixed[1];
@@ -135,18 +136,18 @@ void draw_farscene(void){
    p=Fscenes[*(int*)0x70003ffc].top;
    count=0;
    for(;count<4 && !(screenx+width<screenx+xoff);count++,p++){
-    v[2]=(screenx+256.0f)+xoff;
+    v[2]=(screenx+tile)+xoff;
     v[1]=(screeny+height)-96.0f;
     v[3]=screeny+height;
     p->tag[2]=Fscene_tex0[texture+((phase+count)&1)];
     v[0]=screenx+xoff;
-    xoff+=256.0f;
+    xoff+=tile;
     sceVu0FTOI4Vector(fixed,v);
     SetXY(p,fixed);
     p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
    }
    Fscenes[*(int*)0x70003ffc].h1.code[3]=0x50000000|((count*80)>>4);
-   {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|((count*80+sizeof(Header152))>>4);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}
+   {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|((count*80+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}
   }
  }
 }

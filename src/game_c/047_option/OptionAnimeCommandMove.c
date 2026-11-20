@@ -38,8 +38,8 @@ void OptionAnimeCommandMove(int frame, OptionAnimation *animation, OptionSprite 
         y = gScreenY + y / gResV_div;
         height = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y >> 4) -
                  ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.y >> 4);
-        width = (unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4;
-        width -= (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4;
+        width = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4) -
+                ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4);
         depth = sprite->vertex[GLYPH_TOP_LEFT].xyz.z;
         sprite->vertex[GLYPH_TOP_LEFT].xyz.y = y << 4;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (x + width) << 4;

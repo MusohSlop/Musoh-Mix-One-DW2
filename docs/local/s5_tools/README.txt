@@ -19,3 +19,5 @@ srch.py  LREG_DUMP FIRST_UID LAST_UID TARGET [ITERS] [SEED]
 
 Workflow: dmp.sh the candidate, run ls2.py on a.c.lreg (or a.i.lreg), compare with the
 original's registers, then use srch.py to find the order and turn it back into C statements.
+
+Any block: set BLK=<text that starts the block in the dump> and BLKNO=<block number> (environment) for ls2.py and srch.py; default is block 0.
