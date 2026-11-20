@@ -5,7 +5,7 @@
     "--compiler-version",
     "2.9-ee-990721",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -29,5 +29,6 @@
   "s3_r18": "Score is 31 under the current profile; the queue's 126 is stale. Remaining: the original gives tile s1 and tile_buffer s2, ours the reverse. In the -dg priorities tile_buffer (107: 17 refs over 73 insns) outranks tile (106: 20 over 122). Setting tile = 0 inside the tiles_per_palette arm shortens tile's range but changes the code (63). Setting it after next_row scores 38. Swapping the size/height read order is neutral.",
   "s3_r26_helperF": "Current score 31 (queue's 126 stale). -dg: tile_buffer p107 17 refs / live 73, tile p106 20 refs / live 122; inner-loop refs weight 3. Moving tile=0 later cuts tile's live by ~28. Other route: keep clut (s1) busy until tile_buffer is born at 0xa4.",
   "s4_r26": "Stays 31 installed; device lead reaches 6 (s4 helper, not installed: devices only for a whole MATCH). Root cause of the tile/tile_buffer s1/s2 swap: cse puts REG_EQUAL (const 0) on tile = 0, so update_equiv_regs doubles tile's live length 61 -> 122. tile = (u32)(u8)row >> 8 (or (u16)row >> 16, (row & 0xff) >> 8) folds to 0 only in combine, no note: priority 4*20/61 = 1.31 > tile_buffer 0.93, swap and 0x70-0x7c fixed (would need a FAKEMATCH tag: the original writes tile = 0). Left at 6: 0x44-0x50 original lw s0; lh; beq; sw(slot), ours lh; sw; beq; lw. sched1 puts lh first in 15 variants; reload's palette_count spill sw lands after the lh and the lw truly depends on it (s1 reused, no known base).",
-  "s4_r26_match": "31 -> MATCH (s4 helper). FAKEMATCH tile = (u32)(u8)row >> 8 (original tile = 0): cse leaves no REG_EQUAL const 0, so update_equiv_regs does not double tile's live length and tile outranks tile_buffer for s1 (31 -> 6). Then raw_size = clut->size (single set) and payload_size = raw_size - 12 after the switch: the old backward sched1 prefers non-birthing insns next to the jump, and the two-set payload_size made its lw go last; single-set loads keep source order (size before height) and the palette_count spill no longer blocks the lw (6 -> 0). Without the tile device: 25."
+  "s4_r26_match": "31 -> MATCH (s4 helper). FAKEMATCH tile = (u32)(u8)row >> 8 (original tile = 0): cse leaves no REG_EQUAL const 0, so update_equiv_regs does not double tile's live length and tile outranks tile_buffer for s1 (31 -> 6). Then raw_size = clut->size (single set) and payload_size = raw_size - 12 after the switch: the old backward sched1 prefers non-birthing insns next to the jump, and the two-set payload_size made its lw go last; single-set loads keep source order (size before height) and the palette_count spill no longer blocks the lw (6 -> 0). Without the tile device: 25.",
+  "s4_r30_reprofile": "Re-profiled to 990721 + 991111-01-swap (proved MATCH) so LoadClut0ToAdr, whose default-arm b delay slot needs the swap assembler (truncdisi2 dsra32 in the slot), can be exact (s4, 11-20)."
 }

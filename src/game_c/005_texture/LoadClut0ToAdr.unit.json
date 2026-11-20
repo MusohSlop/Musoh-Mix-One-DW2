@@ -1,30 +1,29 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/005_texture/LoadClut0ToAdr.bindings.json",
- "functions": [
-  "0x20b2b0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 149,
- "native_upload_tile_cursor": "Use the typed width helper and SDK upload environment, and address each palette as a contiguous sequence of 32-byte CLUT tiles. The checker compares the original 868-byte extent and resolves 19 code relocations. All 236 table bytes match with 59 table relocations resolved. Original-offset coverage increases from 26 to 115 of 217 instruction words.",
- "texture_sibling_profile": "Use the default optimization profile from AddTest. The checker resolves 17 code relocations and matches all 236 jump table bytes with all 59 table relocations.",
- "blocker": "Palette mode setup, spill locations, and tile upload scheduling still differ within the original 868-byte extent.",
- "note": "Wave091-D eight trials: baseline586 INVALID;64-bit format record/return plus fno-gcse564 INVALID; dimension locals/native switch divides474 INVALID; explicit32-bit format narrowing and mode switch467 with binding; add no-strength-reduce/no-strict-aliasing391 retained; default optimizer410; no-strict-aliasing alone467; signed inner counter/native rounded-width divides403. .rodata binding comes from original switch table at0x3a6b70. Source stays a draft; no exact gain from validity repair. Fresh grounded game/libc declaration correction391->389 (void SetDraw/WaitLoadImage/free/get_buff_w, pointer memcpy/pMalloc with actual parameters). Two compiles incl baseline; no caller-argument workaround. Layout/loops and pinned flags unchanged.",
- "native_clut_header": "Original word length, signed height load at +0xa, and memcpy source at +0xc establish the same 12-byte TIM CLUT block used by LoadClut0. The native view reproduces the previous candidate and its jump-table mismatch. Typed SDK/size arguments, early next-address snapshots, and captured transfer halfwords worsened the score. Eight builds including baseline and final.",
- "transfer_width_rounding": "Select the signed rounded width before shifting the result into the address format. The width calculation now uses the original conditional move and one logical shift. Score 389 to 380, whole MISMATCH with 17 resolved relocations and 236 owned bytes MISMATCH.",
- "palette_stride_and_register_state": "Decode the original signed width/height products by GS format, capture the destination base, block width and format once per palette, and combine TEX0 base/load with format/index. Use unsigned fields for the return descriptor shifts. The relocated 236-byte jump table matches with all 59 data relocations. The whole candidate is MISMATCH 884/868 bytes, 17 function relocations. Retained score 379 over a score 363 descriptor-only variant whose owned table still mismatched.",
- "s3_r13": "Target reading (scratchpad listing): the storage mode is stored at 8(sp) and reloaded with ld, then dsll32/dsra32 truncates it in the case 0/1 blocks; the default case truncates the t0 register directly. Ours narrows these reads to lw 8(sp), and the narrowed load is CSE'd ahead into the default arm, which accounts for most of the 0x50-0x110 head diff. In the loop, the original hoists (s16)(addr>>6), (s16)transfer and (s16)psm into s5/s4/s3, recomputes the &LoadImageEnv lui/addiu at each call, and computes next_row/next_address (s6/s7) at the loop top. A clean rewrite with LoadClut0's structure and native expressions scores 384 (env pointer hoisted, psm reloaded from memory in the loop, jump table changed), so the draft stays.",
- "r5_s5_fd11": "s5: central block climber (400 s, fd11): 270.",
- "s2_r51_agent": "s2 r51 (subagent B): 270 -> 149, plain C. storage_mode read as the plain s64 parameter (not layout.format): unallocated, spilled to 8(sp), each read ld + truncdisi2 as in the original (no lw narrowing); width/height separate u16 locals (a {u16,u16} struct is BLKmode with a 16-byte slot); no default arm (cases 0/1 call get_buff_w(storage_mode, ...), stride helper (storage_mode, w, h)), so gcse PRE inserts the default-path (s32)t0 and s1 = s0 copies; stride helper written like init_texture_buffer's calc (size = 0; switch ... break; return size); upload call passes address >> 6, transfer_blocks, storage_mode as u64; source steps in qwords; palette_stride = stride_bytes between biased_width and rounded_width keeps movn. Left: the default arm's b slot (original dsra32; this gas never swaps into b, so dsll32/dsra32 were separate insns at dbr); loop pass 2 hoists (truncate:HI transfer) (outer loop 63 insns vs threshold 64-65, -3 per move) and spills it at 80(sp) (256 vs 240 frame). Lead: make tile_count << 1 move in pass 2."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/005_texture/LoadClut0ToAdr.bindings.json",
+  "functions": [
+    "0x20b2b0"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "native_upload_tile_cursor": "Use the typed width helper and SDK upload environment, and address each palette as a contiguous sequence of 32-byte CLUT tiles. The checker compares the original 868-byte extent and resolves 19 code relocations. All 236 table bytes match with 59 table relocations resolved. Original-offset coverage increases from 26 to 115 of 217 instruction words.",
+  "texture_sibling_profile": "Use the default optimization profile from AddTest. The checker resolves 17 code relocations and matches all 236 jump table bytes with all 59 table relocations.",
+  "note": "Wave091-D eight trials: baseline586 INVALID;64-bit format record/return plus fno-gcse564 INVALID; dimension locals/native switch divides474 INVALID; explicit32-bit format narrowing and mode switch467 with binding; add no-strength-reduce/no-strict-aliasing391 retained; default optimizer410; no-strict-aliasing alone467; signed inner counter/native rounded-width divides403. .rodata binding comes from original switch table at0x3a6b70. Source stays a draft; no exact gain from validity repair. Fresh grounded game/libc declaration correction391->389 (void SetDraw/WaitLoadImage/free/get_buff_w, pointer memcpy/pMalloc with actual parameters). Two compiles incl baseline; no caller-argument workaround. Layout/loops and pinned flags unchanged.",
+  "native_clut_header": "Original word length, signed height load at +0xa, and memcpy source at +0xc establish the same 12-byte TIM CLUT block used by LoadClut0. The native view reproduces the previous candidate and its jump-table mismatch. Typed SDK/size arguments, early next-address snapshots, and captured transfer halfwords worsened the score. Eight builds including baseline and final.",
+  "transfer_width_rounding": "Select the signed rounded width before shifting the result into the address format. The width calculation now uses the original conditional move and one logical shift. Score 389 to 380, whole MISMATCH with 17 resolved relocations and 236 owned bytes MISMATCH.",
+  "palette_stride_and_register_state": "Decode the original signed width/height products by GS format, capture the destination base, block width and format once per palette, and combine TEX0 base/load with format/index. Use unsigned fields for the return descriptor shifts. The relocated 236-byte jump table matches with all 59 data relocations. The whole candidate is MISMATCH 884/868 bytes, 17 function relocations. Retained score 379 over a score 363 descriptor-only variant whose owned table still mismatched.",
+  "s3_r13": "Target reading (scratchpad listing): the storage mode is stored at 8(sp) and reloaded with ld, then dsll32/dsra32 truncates it in the case 0/1 blocks; the default case truncates the t0 register directly. Ours narrows these reads to lw 8(sp), and the narrowed load is CSE'd ahead into the default arm, which accounts for most of the 0x50-0x110 head diff. In the loop, the original hoists (s16)(addr>>6), (s16)transfer and (s16)psm into s5/s4/s3, recomputes the &LoadImageEnv lui/addiu at each call, and computes next_row/next_address (s6/s7) at the loop top. A clean rewrite with LoadClut0's structure and native expressions scores 384 (env pointer hoisted, psm reloaded from memory in the loop, jump table changed), so the draft stays.",
+  "r5_s5_fd11": "s5: central block climber (400 s, fd11): 270.",
+  "s2_r51_agent": "s2 r51 (subagent B): 270 -> 149, plain C. storage_mode read as the plain s64 parameter (not layout.format): unallocated, spilled to 8(sp), each read ld + truncdisi2 as in the original (no lw narrowing); width/height separate u16 locals (a {u16,u16} struct is BLKmode with a 16-byte slot); no default arm (cases 0/1 call get_buff_w(storage_mode, ...), stride helper (storage_mode, w, h)), so gcse PRE inserts the default-path (s32)t0 and s1 = s0 copies; stride helper written like init_texture_buffer's calc (size = 0; switch ... break; return size); upload call passes address >> 6, transfer_blocks, storage_mode as u64; source steps in qwords; palette_stride = stride_bytes between biased_width and rounded_width keeps movn. Left: the default arm's b slot (original dsra32; this gas never swaps into b, so dsll32/dsra32 were separate insns at dbr); loop pass 2 hoists (truncate:HI transfer) (outer loop 63 insns vs threshold 64-65, -3 per move) and spills it at 80(sp) (256 vs 240 frame). Lead: make tile_count << 1 move in pass 2.",
+  "s4_r30_match": "149 -> MATCH on 990721 + 991111-01-swap (the default arm's b delay slot holds a truncdisi2 dsra32 that 991111a never swaps in; 17 under 991111a; the TU's no-flag siblings re-profiled first, tip 962b83f7). s4 helper, plain C: s32 tile_qwords; declared between transfer_blocks and format_bits and set inside if (tile_count != 0) (stack slot 48(sp); as a user variable its loop life 6 makes pass 2 move it first, spending the threshold before the (truncate:HI transfer_blocks) movable, which stays in the loop; frame 240); source_tile assigned twice (source_tile = palette_data; then source_tile = (qword *)source_tile + palette_index * tile_qwords;, addu s0,a1,a0 order); tiles indexed source_tile[tile_index].words[k] with no source_tile++."
 }

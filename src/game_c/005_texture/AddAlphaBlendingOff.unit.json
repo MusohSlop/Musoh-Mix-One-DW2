@@ -1,20 +1,21 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x20c728"
- ],
- "tier": "exact",
- "state": "exact",
- "score": 0
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x20c728"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "s4_r30_reprofile": "Re-profiled to 990721 + 991111-01-swap (proved MATCH) so LoadClut0ToAdr, whose default-arm b delay slot needs the swap assembler (truncdisi2 dsra32 in the slot), can be exact (s4, 11-20)."
 }

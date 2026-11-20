@@ -5,7 +5,7 @@
     "--compiler-version",
     "2.9-ee-990721",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -27,5 +27,6 @@
   "s2_r5_agent": "s2 r5 (subagent): the original's 'end = base + size' shares base's register (t0): one allocno ranked between format (0.136) and tw/th (0.214). 'base += size; end = base;' merges them (priority 0.196) but size then avoids a1 (79); end=base;end+=size, size+base, declaration orders all 8.",
   "s2_r9_agent": "s2 r9 (subagent B): not a callee-saved rotation; the 8 are caller-saved temporaries (base t0, format t1, end equal to base). Merging base and end (base += size; end = base) gives the merged pseudo an a1 preference and pushes size off a1 (79). No lever found.",
   "s3_r27_helperN": "8: format t1<->t0 at 0x80,0x84,0xcc,0xf8, base at 0x88, end at 0x164,0x16c,0x1c8 (original keeps end in base's t0, ours v0). end computed per switch arm: 67.",
-  "s2_r46_agent": "s2 r46 (subagent A): 8 -> MATCH, plain C. base and end are one pseudo (base += size; end = base;), as s2_r5 suspected; that form alone scored 79 because haifa's adjust_priority boosts only birthing insns (REG_N_SETS(dest) == 1), so base's <<6 insn (110) lost the boost and lost a priority-2 tie to the tw/th truncations (85, 93) on LUID. Doing the tw/th truncations to int after the base statement (u64 tw_bits/th_bits, then int tw = tw_bits, th = th_bits) gives 110 the lowest LUID of the three: t=9 order 110 and 85, then 93 and 115, and all registers match."
+  "s2_r46_agent": "s2 r46 (subagent A): 8 -> MATCH, plain C. base and end are one pseudo (base += size; end = base;), as s2_r5 suspected; that form alone scored 79 because haifa's adjust_priority boosts only birthing insns (REG_N_SETS(dest) == 1), so base's <<6 insn (110) lost the boost and lost a priority-2 tie to the tw/th truncations (85, 93) on LUID. Doing the tw/th truncations to int after the base statement (u64 tw_bits/th_bits, then int tw = tw_bits, th = th_bits) gives 110 the lowest LUID of the three: t=9 order 110 and 85, then 93 and 115, and all registers match.",
+  "s4_r30_reprofile": "Re-profiled to 990721 + 991111-01-swap (proved MATCH) so LoadClut0ToAdr, whose default-arm b delay slot needs the swap assembler (truncdisi2 dsra32 in the slot), can be exact (s4, 11-20)."
 }
