@@ -180,12 +180,12 @@ void OBackMake(int id)
         py = gScreenY + oid[id].value[SPRITE_Y] / gResV_div;
         pw = oid[id].value[SPRITE_WIDTH];
         height = oid[id].value[SPRITE_HEIGHT] / gResV_div;
-        quad->v[0].z = 0;
         quad->v[0].x = (unsigned)px << 4;
         quad->v[0].y = (unsigned)py << 4;
-        quad->v[1].z = 0;
+        quad->v[0].z = 0;
         quad->v[1].x = ((unsigned)px + pw) << 4;
         quad->v[1].y = (unsigned)py << 4;
+        quad->v[1].z = 0;
         quad->v[2].z = 0;
         quad->v[2].x = (unsigned)px << 4;
         quad->v[2].y = ((unsigned)py + height) << 4;
