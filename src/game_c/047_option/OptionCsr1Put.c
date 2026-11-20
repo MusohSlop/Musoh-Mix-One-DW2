@@ -71,6 +71,7 @@ void OptionCsr1Put(int frame, int enabled)
     CursorPoint position;
     int id;
     OptionSprite *sprite;
+    int px, py;
 
     ocp->lists[3].flags = enabled;
     if (!enabled)
@@ -80,32 +81,24 @@ void OptionCsr1Put(int frame, int enabled)
         return;
     OptionGcXYGet(frame, id + 97, &position.x, &position.y, 1);
     sprite = &ocp->packets[frame][3].sprite;
-    {
-        int scaled_y = oid[3].y0 / gResV_div;
-        int fixed_x = (oid[3].x0 + position.x - 28) << 4;
-        sprite->vertex[0].y = (scaled_y + position.y) << 4;
-        sprite->vertex[0].z = 0;
-        sprite->vertex[0].x = fixed_x;
-    }
-    {
-        int fixed_x = (oid[3].x1 + position.x - 28) << 4;
-        int scaled_y = oid[3].y1 / gResV_div;
-        sprite->vertex[1].x = fixed_x;
-        sprite->vertex[1].z = 0;
-        sprite->vertex[1].y = (scaled_y + position.y) << 4;
-    }
-    {
-        int scaled_y = oid[3].y1 / gResV_div;
-        int fixed_x = (oid[3].x0 + position.x - 28) << 4;
-        sprite->vertex[2].x = fixed_x;
-        sprite->vertex[2].z = 0;
-        sprite->vertex[2].y = (scaled_y + position.y) << 4;
-    }
-    {
-        int fixed_x = (oid[3].x2 + position.x - 28) << 4;
-        int scaled_y = oid[3].y2 / gResV_div;
-        sprite->vertex[3].y = (scaled_y + position.y) << 4;
-        sprite->vertex[3].x = fixed_x;
-        sprite->vertex[3].z = 0;
-    }
+    px = oid[3].x0 + position.x - 28;
+    py = oid[3].y0 / gResV_div + position.y;
+    sprite->vertex[0].z = 0;
+    sprite->vertex[0].x = px << 4;
+    sprite->vertex[0].y = py << 4;
+    px = oid[3].x1 + position.x - 28;
+    py = oid[3].y1 / gResV_div + position.y;
+    sprite->vertex[1].z = 0;
+    sprite->vertex[1].x = px << 4;
+    sprite->vertex[1].y = py << 4;
+    px = oid[3].x0 + position.x - 28;
+    py = oid[3].y1 / gResV_div + position.y;
+    sprite->vertex[2].z = 0;
+    sprite->vertex[2].x = px << 4;
+    sprite->vertex[2].y = py << 4;
+    px = oid[3].x2 + position.x - 28;
+    py = oid[3].y2 / gResV_div + position.y;
+    sprite->vertex[3].z = 0;
+    sprite->vertex[3].x = px << 4;
+    sprite->vertex[3].y = py << 4;
 }
