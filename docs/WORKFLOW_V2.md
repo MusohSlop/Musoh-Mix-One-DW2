@@ -179,6 +179,23 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   struct (`struct XData { XHeader *data; };`) declared as a `union` gets alias set 0, so loads depend on int stores
   as in the original; an int member stored next to int loads retyped as a local enum gets its own alias set and
   drops a false dependency (fixes sched2 ties). Try both on every C++ scene/object row.
+- Split a two-set variable (`x = load; x -= 12;`) into single sets (`raw = load; x = raw - 12;`) when sched1
+  issues its load too late: plain C, no device (`LoadClut0`). Empirical; sched1 here is haifa, the cause is
+  not established.
+- Guarded do/while (`i = 0; if (n != 0) do { ... } while (++i < n);`) keeps combine from merging `i = 0` into
+  the copied exit test of a for loop (`CalcPolyCamera`).
+- `x = 0` gets REG_EQUAL and update_equiv_regs doubles its live length for global-alloc priority; an init that
+  only combine folds (`(u32)(u8)row >> 8`) gets none. Use it to diagnose "priority one notch off" swaps.
+- Parallel helpers: use per-call temp files in trial drivers; a shared temp file races (s4, s3's t.py).
+- Rows on a disallowed `-fno-strength-reduce` profile: loop.c keeps a constant multiplier in a register only when the
+  loop body exceeds about 66 insns; extra `item++; continue;` arms (crossjump removes them later) push the loop
+  past it, so `mult i, reg` is no longer a giv and nothing is reduced, under the allowed profile
+  (`OptionSetAnimeCommandFade`). Splitting `if (a || b) return 0;` into two early returns fixes a REG_EQUAL swap.
+- Local-alloc simulator (s3, `docs/local/s3_tools/lalloc_sim.py` and `lalloc_reord.py`, see `lalloc_README.txt`):
+  re-runs GCC 2.95 local-alloc for one block of a `-dl` dump, printing each qty's priority and hard register;
+  `lalloc_reord.py` moves insn A before B to find the sched1 order that gives the original's allocation; then
+  find the source change that makes sched1 issue that order (tied priorities issue in source order). Closed
+  `OBackMake`. Use it on any block-local register swap before trying statement orders blind.
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
