@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-20T00:10:59+00:00",
+ "generated_utc": "2026-11-20T00:45:28+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -552,7 +552,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/004_view/ShiftOfView.c",
-   "score": 47
+   "score": 19
   },
   {
    "address": "0x204c40",
@@ -3631,7 +3631,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/019_stage2/anim_move_vertex_main.c",
-   "score": 137
+   "score": 102
   },
   {
    "address": "0x226768",
@@ -7390,7 +7390,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CalcPolyCamera.c",
-   "score": 23
+   "score": 8
   },
   {
    "address": "0x2501c8",
@@ -10522,9 +10522,8 @@
    "size": 532,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionCsr23FreePut.c",
-   "score": 102
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionCsr23FreePut.c"
   },
   {
    "address": "0x27bc00",
@@ -13534,9 +13533,8 @@
    "size": 508,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/g_SetEventSuper.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_SetEventSuper.c"
   },
   {
    "address": "0x29ee10",
@@ -16315,7 +16313,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/072_mainknj/MKNJ_InitTex.c",
-   "score": 63
+   "score": 48
   },
   {
    "address": "0x2c0810",
@@ -16462,7 +16460,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/074_stopmess/SMES_StartMess.c",
-   "score": 111
+   "score": 109
   },
   {
    "address": "0x2c27d0",
@@ -18529,9 +18527,8 @@
    "size": 4308,
    "tu": "115_Scene04.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.cpp",
-   "score": 18
+   "state": "exact",
+   "unit": "main:src/game_cpp/115_Scene04/Init__8CScene04RC13_SOpeningInfo.cpp"
   },
   {
    "address": "0x2d7440",
