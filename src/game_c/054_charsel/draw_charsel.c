@@ -25,7 +25,7 @@ typedef struct {
 extern sceVif1Packet gVif1Packet[2];
 typedef struct { CselBuff state; int fog_phase[3]; } CharSelectWork;
 extern CselBuff *csel_buff;
-extern void kiri_move(SpritePacket *, int *, int, int);
+extern void kiri_move(SpritePacket *, long, int, int); /* FAKEMATCH: fog pointer passed as a long, see draw_charsel */
 extern void g_SelLR_move(SelGour *, int, int, int);
 extern void g_draw_mode_moji_vifgt(void *, FontPacket *);
 #define ACTIVE_FRAME (*(int *)0x70003ffc)
@@ -35,10 +35,18 @@ void draw_charsel(void)
     int i, qwc;
     sceVif1Packet *vif;
 
-    kiri_move((SpritePacket *)(csel_buff->pkt[ACTIVE_FRAME] + 0x720),
-              ((CharSelectWork *)csel_buff)->fog_phase, csel_buff->frame, 0);
-    g_SelLR_move((SelGour *)(csel_buff->pkt[ACTIVE_FRAME] + 0xa30),
-                 csel_buff->timer, 10, csel_buff->direction);
+    {
+        SpritePacket *sprite = (SpritePacket *)(csel_buff->pkt[ACTIVE_FRAME] + 0x720);
+        int fog = (int)((CharSelectWork *)csel_buff)->fog_phase;
+        int never = fog != 0;
+        /* FAKEMATCH: passing fog as a long leaves a same-register extendsidi2 on a1 (it emits no code)
+           that fills the empty sched2 slot beside sd s2. never & 2 is always 0 (combine folds it by
+           nonzero bits), but it keeps fog live past the extension until combine, so combine cannot
+           fold the extension into the addiu. */
+        kiri_move(sprite, (long)fog, csel_buff->frame, 0);
+        g_SelLR_move((SelGour *)(csel_buff->pkt[ACTIVE_FRAME] + 0xa30),
+                     csel_buff->timer, 10 + (never & 2), csel_buff->direction);
+    }
     vif = &gVif1Packet[ACTIVE_FRAME];
 
     sceVif1PkRef(vif, (u_long128 *)&((FontBlocks *)csel_buff)->environment[ACTIVE_FRAME], 9, 0, 0, 0);
