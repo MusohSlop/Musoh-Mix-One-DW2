@@ -58,11 +58,13 @@ int CalcPolyCamera(CVector *result, CVector *normal, const CVector *start, const
     } else {
         CVector *vertex;
         n = count == 3 ? 2 : 3;
+        i = 0;
         vertex = polygon->vertex;
-        for (i = 0; i < n; i++) {
-            ee_vsub_xyzw(&edge[i], &vertex[i + 1], &vertex[i]);
-            ee_vsub_xyzw(&relative[i], &vertex[i], &cross);
-        }
+        if (n != 0)
+            do {
+                ee_vsub_xyzw(&edge[i], &vertex[i + 1], &vertex[i]);
+                ee_vsub_xyzw(&relative[i], &vertex[i], &cross);
+            } while (++i < n);
         if (count == 3) {
             EE_VSUB_XYZW(&edge[2], &vertex[0], &vertex[2]);
             EE_VSUB_XYZW(&relative[2], &vertex[2], &cross);
