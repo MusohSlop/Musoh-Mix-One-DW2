@@ -24,7 +24,7 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
     int i, hit = 0;
     CpVec *src;
     ProjectedVertex *dst;
-    float cx, cz, lo, a, b, x, z;
+    float cx, cz, lo, a, b;
 
     rect.height = height;
     rect.y = center[1];
@@ -53,25 +53,28 @@ int chk_column_plane(CpVec *poly, float *center, float height, float radius)
             && CP_MIN4(x) < rect.x && rect.x + rect.width < CP_MAX4(x))) {
     cx = center[0];
     cz = center[2];
-    for (i = 0, src = poly, dst = p; i < 5; i++, src++, dst++) {
-        a = (*src)[0];
-        b = (*src)[2];
+    for (i = 0, dst = p; i < 5; i++, dst++) {
+        a = poly[i][0];
+        b = poly[i][2];
         dst->point.x = a;
         dst->point.y = b;
     }
-    x = cx;
-    z = cz;
     lo = cz - radius;
     if (CP_MIN4(y) < lo && cz + radius < CP_MAX4(y)) {
         lo = cx - radius;
-        cx = x;
         if (CP_MIN4(x) < lo && cx + radius < CP_MAX4(x)) {
             hit = 1;
             goto done;
         }
     }
+    { /* FAKEMATCH: never & 2/4 is 0 only by combine's nonzero bits, so cse/gcse see cx and cz
+         redefined here and PRE leaves the join's subtractions alone; combine deletes it all */
+        int never = hit != 0;
+        cx = cx * (float)(1 + (never & 2));
+        cz = cz * (float)(1 + (never & 4));
+    }
     rect.x = cx - radius;
-    rect.y = z - radius;
+    rect.y = cz - radius;
     rect.height = rect.width = 2.0f * radius;
     for (i = 0; i < 4; i++)
         if (check_line_rect(&rect, &p[i].point, &p[i + 1].point)) {

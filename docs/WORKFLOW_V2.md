@@ -211,6 +211,10 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   six even if later passes delete it. A loop-copy transient (`for (...; entry = e + 1) { e = entry; e->... }`,
   with dead `e = 0;` before and after the loop) adds one counted insn and the original's NOP count. FAKEMATCH.
   Re-check every row parked for "short-loop NOP count" (init_event_motion, InitSelectCharaModels, InitFaceAnim).
+- Zero-byte sched2 filler (`draw_charsel`): pass a value as `long` through a local prototype (FAKEMATCH) so a
+  same-register extendsidi2 survives; it prints nothing but takes a sched2 slot. Keep combine from folding it by
+  keeping the value live past it (`int never = v != 0;` used later, e.g. `10 + (never & 2)` in a following call's
+  argument; combine folds that to 0). Try it on any row whose original lacks a co-issue partner.
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
