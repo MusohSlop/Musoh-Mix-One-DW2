@@ -70,7 +70,9 @@ static __inline__ unsigned int Selected(int menu, unsigned int row, OptionComman
     int eligible;
     unsigned int type;
 
-    if (menu >= MENU_COUNT || row >= MENU_ROW_COUNT)
+    if (menu >= MENU_COUNT)
+        return 0;
+    if (row >= MENU_ROW_COUNT)
         return 0;
     eligible = 0;
     type = command->type;
