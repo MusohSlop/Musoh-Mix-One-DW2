@@ -25,7 +25,6 @@ extern void FlushCache(int),SetDraw(int),WaitLoadImage(void);
 extern int sceGsSetDefLoadImage(sceGsLoadImage *, short, short, short, short, short, short, short);
 extern int sceGsExecLoadImage(sceGsLoadImage *, u128 *);
 extern void get_buff_w(int,unsigned short*,unsigned short*);
-static __inline__ short TexturePower(short size){int power=0,value=1;while(power<10&&value<size){power++;value<<=1;}return power;}
 u64 LoadTim2ImgToAdr(void *pixels,Tim2Image *image,u64 address)
 {
  sceGsLoadImage *env = &LoadImageEnv;
@@ -40,13 +39,9 @@ u64 LoadTim2ImgToAdr(void *pixels,Tim2Image *image,u64 address)
  case TIM2_INDEXED8: psm = GS_PSMT8; break;
  }
  adjusted_width=width;
- /* FAKEMATCH: identical arms. The sign test adds an address ref before flow (and the store a
-    height ref, so height outranks width for s2); jump2 merges the arms and deletes the test. */
- if ((long long)address < 0) adjusted_height=height; else adjusted_height=height;
- /* FAKEMATCH: identical arms. The test and the duplicated shift give the u64 address 9 refs, so
-    global-alloc ranks it above psm (s0/s1 as in the original); jump2 merges the arms. */
- if ((long long)address < 0) address>>=6; else address>>=6;
+ adjusted_height=height;
  get_buff_w(psm,&adjusted_width,&adjusted_height);
+ address>>=6;
  {
   unsigned short blocks = (adjusted_width + 63) / 64;
   sceGsSetDefLoadImage(env, address, blocks, psm, 0, 0, width, height);
@@ -57,13 +52,37 @@ u64 LoadTim2ImgToAdr(void *pixels,Tim2Image *image,u64 address)
   SetDraw(1);
   {
    u64 psm_high = (u64)psm << 48;
-   short tw = TexturePower(adjusted_width);
-   u64 block_field = (unsigned short)blocks;
-   short th = TexturePower(adjusted_height);
-   u64 base = address | (1ULL << 34);
-   u64 width_format = ((u64)tw << 26) | (psm_high >> 28);
-   u64 height_stride = (block_field << 14) | ((u64)th << 30);
-   return (base | width_format) | height_stride;
+   short tw, th;
+   int power, value;
+   /* The width bound doubles as the height loop's running size: one pseudo spans both exponent
+      loops, so global-alloc gives it t0 as in the original. */
+   int size = (short)adjusted_width;
+   power = 0; value = 1;
+   while (power < 10 && value < size) {
+    /* FAKEMATCH: identical arms. The loop-weighted sign test adds two refs to the u64 address
+       before flow, so it outranks psm for s0; jump2 merges the arms and deletes the test. */
+    if ((long long)address < 0) power++; else power++;
+    value <<= 1;
+   }
+   tw = power;
+   {
+    u64 block_field = (unsigned short)blocks;
+    short limit = adjusted_height;
+    power = 0;
+    size = 1;
+    while (power < 10 && size < limit) {
+     /* FAKEMATCH: identical arms, as in the width loop. */
+     if ((long long)address < 0) power++; else power++;
+     size <<= 1;
+    }
+    th = power;
+    {
+     u64 base = address | (1ULL << 34);
+     u64 width_format = ((u64)tw << 26) | (psm_high >> 28);
+     u64 height_stride = (block_field << 14) | ((u64)th << 30);
+     return (base | width_format) | height_stride;
+    }
+   }
   }
  }
 }

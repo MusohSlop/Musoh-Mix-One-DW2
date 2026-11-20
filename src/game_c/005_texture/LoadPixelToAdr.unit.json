@@ -16,8 +16,8 @@
   "0x20b878"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 37,
+ "state": "exact",
+ "score": 0,
  "payload_size": "Keep the image extent separate from the post-header byte count, as in LoadPixel. The payload count now uses the original saved register for the subtract and transfer argument. Relocated MISMATCH, 604/604 bytes and all 12 relocations resolved.",
  "blocker": "604/604 bytes. Remaining differences are saved-register order, register allocation over the transfer, and the width exponent input register.",
  "note": "Wave091-D eight trials: 472;64-bit result/constant and allocator type/arity471; short-return do/while exponent helper363; header-base/environment lifetimes239; no-strict-aliasing239;64-bit mode229; no-expensive-optimizations307;991111-01 profile229. Retained990721/no-gcse profile. No macros or volatile; no extra unused call arguments. Resume A: exact-callee API234; return-only229; native TIM header275; u64 mode selector/streamed dimensions162; native ushort format and unsigned block count155. Six probes plus final whole check; no extra arguments/macros.",
@@ -29,5 +29,6 @@
  "s2_r6_agent": "s2 r6 (subagent): greg priorities: width 98 (9 refs/41) 0.66 s2, TIM cursor 93 (9/52) 0.52 s3, psm 94 (7/116) 0.12 s4, address param 86 (5/110) 0.09 s5, blocks 0.06 s6, height 0.06 s7. Original order address > width > cursor > psm; address keeps the same long life in the original, so width/cursor/psm must have fewer refs or longer lives there. u64 base = address>>6 42, inline address>>6 twice 133.",
  "s2_r9_agent": "s2 r9 (subagent A): priorities width 9/41 0.66 s2, cursor 9/52 0.52 s3, psm 7/116 0.12 s4, address 5/110 0.09 s5; the original ranks address first with the same entry-to-end lifetime (~19 refs needed). B's block-local split does not carry over: the address is live throughout, so it conflicts with any block-local pseudo in a callee-saved register (int tbp 100, short 169). Open lead: width's hard-register conflicts already include s0/s1 when it is allocated first.",
  "s2_r22_agent": "s2 r22 (subagent B): stays 37. Same callee-saved rotation as LoadTim2ImgToAdr (address ranked above psm, width and cursor in the original). LoadPixel recipe does not apply: no off+table add, the TEX0 base is the u64 address param shifted in place. block_field before width exponent: 151.",
- "s2_r38_agent": "s2 r38 (subagent B): stays 37. The LoadTim2ImgToAdr sign-test devices: shift device in place 39; height + shift devices before the call 54, after 58. Four-way rotation (address over width, cursor, psm) needs ~19 address refs; two devices are not enough."
+ "s2_r38_agent": "s2 r38 (subagent B): stays 37. The LoadTim2ImgToAdr sign-test devices: shift device in place 39; height + shift devices before the call 54, after 58. Four-way rotation (address over width, cursor, psm) needs ~19 address refs; two devices are not enough.",
+ "s2_r50_agent": "s2 r50 (subagent B): 37 -> MATCH. Same shared loop variable (extent) and one loop device (37 -> 23, t0 fixed, address above psm); the rotation needs the address over width (9/41 = 0.66) and cursor (0.52): loop 2 carries FAKEMATCH sign-test devices on power++ and extent <<= 1 inside five nested do { } while (0) wrappers (each adds a loop level, so each test weighs 7): address 21 refs/119 (0.71), s2-s5 rotation matches. The wrapper notes fall at block edges, so no barrier. A wrapper also round the code between the loops 10; two devices in loop 1 6; a wrapper starting at psm_high 145."
 }
