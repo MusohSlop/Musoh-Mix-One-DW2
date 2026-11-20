@@ -56,6 +56,10 @@
     "tools/ee-gcc-src/patches/11-reload-equiv-output.patch": {
       "sha256": "ce5bab0c05e787739b49d4fea1262736f9946c91b20c7b7479e0fd3143961ce3",
       "kind": "codegen: reload1.c choose_reload_regs, applied after 07 and 08. When find_equiv_reg finds a register already holding an input reload's value and that register is also the insn's own single_set destination (after renumbering), it is still used as the reload register but the reload is not marked inherited, so the input load is emitted (the original keeps mtc1 a0,$f0 before mul.s $f0,$f13,$f0 in __ieee754_powf, which keeps the earlier mfc1 copy-back). Reconstruction, not a historical source. An instrumented sweep of 1,421 990721-family units found the rule firing in 4; the only exact one (_getAllRefs) compiles identically."
+    },
+    "tools/ee-gcc-src/patches/12-reload-output-inherit.patch": {
+      "sha256": "feeb4a0ce28bb09eb6691d85313855d732dae8fc739f461b557148b331bc0623",
+      "kind": "codegen: reload1.c choose_reload_regs, applied after 07, 08 and 11. In the reg_last_reload_reg inheritance path, a register that holds the input reload's value but is also the insn's own single_set destination (after renumbering) is not inherited; the fresh input reload that replaces it is not recorded for later inheritance either (OpenGobjectFile reloads sno from 152(sp) for the sh, the slti that writes v1 and the addu). Reconstruction, not a historical source. An instrumented sweep of 1,426 990721-family units found the rule firing in 17; the 7 exact ones compile identically."
     }
   },
   "build_host": "Ubuntu 24.04 x86_64, gcc 13.3.0 with gcc-multilib 4:13.2.0-7ubuntu1 / libc6-dev-i386 2.39-0ubuntu8.12; i386 (-m32) static executables, then strip",
@@ -119,15 +123,16 @@
     "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
     "patch": "tools/ee-gcc-src/patches/07-reload-olddor.patch",
     "patch_sha256": "90dce239c0134eed1c967ccd1fd2183bb705abe50c23ecb5fe182fa7e9608a29",
-    "archive": "dw2-rebuilt-toolchain-olddor-11.tar.gz",
-    "archive_sha256": "d79986a63d94d413179a17ab0cf811167f60dc3b780669174d51ccd4fa60094d",
+    "archive": "dw2-rebuilt-toolchain-olddor-12.tar.gz",
+    "archive_sha256": "e7a3a7551fee8b0efadfd480e5671da2344196853e6d7cecb0366527298d8e80",
     "selection": "--compiler-version 2.9-ee-990721-olddor",
-    "cc1_sha256": "6918413346fbe01a88ada4267fe791984023b0e63c10b8bad7d75bc7d2fdb551",
-    "cc1plus_sha256": "fde5d89db945313c7efc250e5a218320dd3e6394a3f550d552b2b54a073b6bd3",
+    "cc1_sha256": "502ed175f88662e0d12d0650e9ae5670ff9d6da4652a1331bbd02f6452b98b98",
+    "cc1plus_sha256": "1a8d4e91053c334501df13f0316e1d239208a0da822fe23ac451d32cd7a65c16",
     "patches": [
       "tools/ee-gcc-src/patches/07-reload-olddor.patch",
       "tools/ee-gcc-src/patches/08-reload-inout.patch",
-      "tools/ee-gcc-src/patches/11-reload-equiv-output.patch"
+      "tools/ee-gcc-src/patches/11-reload-equiv-output.patch",
+      "tools/ee-gcc-src/patches/12-reload-output-inherit.patch"
     ],
     "patch_08_sha256": "ee6ca4caa49c12a34ca7da7b8be90b819cc4ad96c9e84692536b1ea8560931ad",
     "previous_07_only": {
@@ -141,6 +146,12 @@
       "archive_sha256": "67e8e66d181eba648ddc72ca14633442460b60ce225a488cd71cf7ecb52214d7",
       "cc1_sha256": "e71db5e9d9ed1d17265193275b5a0f7b7c6275e13263f24f1298d3529a3015f7",
       "cc1plus_sha256": "866a251b3cad530585c35e01d2791774570377bbb2331dfc871a818c7ad80748"
+    },
+    "previous_without_12": {
+      "archive": "dw2-rebuilt-toolchain-olddor-11.tar.gz",
+      "archive_sha256": "d79986a63d94d413179a17ab0cf811167f60dc3b780669174d51ccd4fa60094d",
+      "cc1_sha256": "6918413346fbe01a88ada4267fe791984023b0e63c10b8bad7d75bc7d2fdb551",
+      "cc1plus_sha256": "fde5d89db945313c7efc250e5a218320dd3e6394a3f550d552b2b54a073b6bd3"
     }
   },
   "divnop_olddor": {
@@ -151,18 +162,25 @@
       "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
       "tools/ee-gcc-src/patches/07-reload-olddor.patch",
       "tools/ee-gcc-src/patches/08-reload-inout.patch",
-      "tools/ee-gcc-src/patches/11-reload-equiv-output.patch"
+      "tools/ee-gcc-src/patches/11-reload-equiv-output.patch",
+      "tools/ee-gcc-src/patches/12-reload-output-inherit.patch"
     ],
-    "archive": "dw2-rebuilt-toolchain-divnop-olddor-11.tar.gz",
-    "archive_sha256": "eca93cf8d4f5e9a863fb01edddb1a46a2f1394d64860ce4f03e370ab79a264ee",
+    "archive": "dw2-rebuilt-toolchain-divnop-olddor-12.tar.gz",
+    "archive_sha256": "c721a2af727e2a0c79d21743a06a2e443c58c6278d88d08866950bee5b80d140",
     "selection": "--compiler-version 2.9-ee-990721-divnop-olddor",
-    "cc1_sha256": "f99ee7e016693e87cabad76fa9cddbd8990ee763b49cb72cd192162ca83fa113",
-    "cc1plus_sha256": "60f239a574eafc8676c0a5e8a505514891e5b7cebdf666fcb2ce7e33eb603327",
+    "cc1_sha256": "52e31f69425e6ea3c08eb51dadb8213b97f438e9f162ea2a65eb3b0e47e684fb",
+    "cc1plus_sha256": "a87b4f0c9b83b2fc16a079f59f065a4825212b510abf3fb8f7b0dbfff3dfdac4",
     "previous_without_11": {
       "archive": "dw2-rebuilt-toolchain-divnop-olddor.tar.gz",
       "archive_sha256": "fd5d91644323b92768c4e58237376778aeda1ad1323488e13222efadd7f99606",
       "cc1_sha256": "d463e33d89024cdfb27eab056c667673284541c18dcf61cd7e98ecc7e9c51129",
       "cc1plus_sha256": "5d9ec8d3296490c209093c21e5fc810de392935c7f12d72dfdf3f74c5a93ef81"
+    },
+    "previous_without_12": {
+      "archive": "dw2-rebuilt-toolchain-divnop-olddor-11.tar.gz",
+      "archive_sha256": "eca93cf8d4f5e9a863fb01edddb1a46a2f1394d64860ce4f03e370ab79a264ee",
+      "cc1_sha256": "f99ee7e016693e87cabad76fa9cddbd8990ee763b49cb72cd192162ca83fa113",
+      "cc1plus_sha256": "60f239a574eafc8676c0a5e8a505514891e5b7cebdf666fcb2ce7e33eb603327"
     }
   },
   "not_exposed": [
