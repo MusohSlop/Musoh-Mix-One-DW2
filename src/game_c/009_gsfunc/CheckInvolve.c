@@ -85,13 +85,20 @@ static __inline__ float iv_wrap(float angle)
     return angle;
 }
 
+static __inline__ void iv_wrap_set(IvMotion *dst, float angle)
+{
+    if (angle > IV_PI) angle -= 2.0f * IV_PI;
+    else if (angle <= -IV_PI) angle += 2.0f * IV_PI;
+    dst->angle = angle;
+}
+
 void CheckInvolve(void)
 {
     IvVec own, other, delta;
     IvUnit *unit, *target;
     IvInfo *info;
     float (*m)[4];
-    float angle, turn, distance, r, s, c, x, z, y;
+    float w, d, angle, turn, distance, r, s, c, x, z, y;
     int i, j;
 
     unit = gDData;
@@ -116,7 +123,8 @@ void CheckInvolve(void)
             other[1] = y = tm[3][1];
             other[2] = tm[3][2];
             }
-            if (ee_vu0_dist2d(own, other) <= 100.0f && ee_fabs_mask(own[1] - y) <= 160.0f) {
+            d = ee_vu0_dist2d(own, other);
+            if (d <= 100.0f && ee_fabs_mask(own[1] - y) <= 160.0f) {
                 gAtkDataInvolve.power.value = gPlayerData.info->level * 10 * gPlayerData.info->level
                     / target->info->rank / target->info->rank;
                 set_damage2(unit->info, target->info, &gAtkDataInvolve);
@@ -124,8 +132,8 @@ void CheckInvolve(void)
                 ee_vsub_xyzw(delta, own, other);
                 angle = ee_vu0_atan2(delta[0], delta[2]);
                 angle = -angle;
-                y = angle - unit->motion->angle;
-                IV_WRAP(turn, y);
+                w = angle - unit->motion->angle;
+                IV_WRAP(turn, w);
                 angle = turn;
                 if (angle > IV_PI / 6.0f) angle = IV_PI / 6.0f;
                 else if (angle < -IV_PI / 6.0f) angle = -IV_PI / 6.0f;
@@ -150,8 +158,11 @@ void CheckInvolve(void)
         for (j = 27; j >= 0; j--, target--) {
             IvMotion *motion;
             if (!target->active) continue;
-            if (target->motion->busy) continue;
-            motion = target->motion;
+            {
+                int busy = target->motion->busy;
+                motion = target->motion;
+                if (busy) continue;
+            }
             if (*(int *)motion->flags & 0x420) continue;
             {
                 float (*tm)[4];
@@ -168,16 +179,18 @@ void CheckInvolve(void)
             ee_vu0_sincos(angle, &s, &c);
             x = c * r;
             z = s * 30.0f;
-            distance = ee_vu0_sqrt(x * x + z * z) + 50.0f + 20.0f;
-            if (ee_vu0_dist2d(own, other) <= distance && ee_fabs_mask(own[1] - other[1]) <= 160.0f) {
+            r = ee_vu0_sqrt(x * x + z * z);
+            distance = r + 50.0f + 20.0f;
+            d = ee_vu0_dist2d(own, other);
+            if (d <= distance && ee_fabs_mask(own[1] - other[1]) <= 160.0f) {
                 if ((*motion->flags & 0x2040) != 0x2000
                     && target->info->rank < info->rider->level * 7 / 10) {
                     if (target->info->team == info->rider->team) {
                         set_damage2(info->rider, target->info, &gAtkDataHorse2);
                         if (angle >= 0.0f)
-                            target->motion->angle = iv_wrap(unit->motion->direction + IV_PI / 2.0f);
+                            iv_wrap_set(target->motion, unit->motion->direction + IV_PI / 2.0f);
                         else
-                            target->motion->angle = iv_wrap(unit->motion->direction - IV_PI / 2.0f);
+                            iv_wrap_set(target->motion, unit->motion->direction - IV_PI / 2.0f);
                     } else {
                         int side;
                         set_damage2(info->rider, target->info, &gAtkDataHorse);
