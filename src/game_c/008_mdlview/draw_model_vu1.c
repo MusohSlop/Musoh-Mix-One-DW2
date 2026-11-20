@@ -33,6 +33,7 @@ typedef struct MdlPacketHeader {
 } MdlPacketHeader;
 
 void GetAmbient(float *);
+int fptosi(float);
 void SetAmbient(float *);
 void SetLightWithLocal(float (*normal_matrix)[4], float (*color_matrix)[4], float *position);
 void sceVu0ScaleVector(float *, float *, float);
@@ -54,6 +55,7 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     float ambient[4] __attribute__((aligned(16)));
     float difference[4] __attribute__((aligned(16)));
     int converted;
+    int period;
     f32 *var_v0_4;
     s32 temp_a0_2;
     int temp_v1;
@@ -120,6 +122,7 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
     temp_a0 = M2C_FIELD(arg0, void **, 8);
     if (M2C_FIELD(temp_a0, u8 *, 0x17) == 0) {
         if (!(gGameMode & 0x400)) {
+            period = 32;
             ambient[0] = 0.0f;
             var_s1 = 0;
             ambient[1] = 0;
@@ -133,7 +136,10 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 } else {
                     var_v0 = temp_a0_2 & 0x1F;
                 }
-                add_item_ambient(ambient, amb_item_atk, sp, difference, (float)var_v0, 32);
+                converted = fptosi(var_v0);
+                ee_vsub_xyzw(difference, amb_item_atk, sp);
+                sceVu0ScaleVector(difference, difference, ee_div_s((float)converted, (float)period));
+                ee_vadd_xyzw(ambient, ambient, difference);
             }
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u16 *, 0x198) & 8) {
                 var_a0 = var_s1;
@@ -146,7 +152,10 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 } else {
                     var_v0_2 = var_a0 & 0x1F;
                 }
-                add_item_ambient(ambient, amb_item_def, sp, difference, (float)var_v0_2, 32);
+                converted = fptosi(var_v0_2);
+                ee_vsub_xyzw(difference, amb_item_def, sp);
+                sceVu0ScaleVector(difference, difference, ee_div_s((float)converted, (float)period));
+                ee_vadd_xyzw(ambient, ambient, difference);
             }
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u16 *, 0x198) & 0x10) {
                 var_a0_2 = var_s1;
@@ -158,18 +167,21 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 } else {
                     var_v0_3 = var_a0_2 & 0x1F;
                 }
-                add_item_ambient(ambient, amb_item_musou, sp, difference, (float)var_v0_3, 32);
+                converted = fptosi(var_v0_3);
+                ee_vsub_xyzw(difference, amb_item_musou, sp);
+                sceVu0ScaleVector(difference, difference, ee_div_s((float)converted, (float)period));
+                ee_vadd_xyzw(ambient, ambient, difference);
             }
             ee_vadd_xyzw(ambient, ambient, sp);
-            var_s1_2 = 2;
+            var_s1 = 2;
             var_v0_4 = ambient;
             do {
                 if (*var_v0_4 >= 256.0f) {
                     *var_v0_4 = 254.72f;
                 }
-                var_s1_2 -= 1;
+                var_s1 -= 1;
                 var_v0_4++;
-            } while (var_s1_2 >= 0);
+            } while (var_s1 >= 0);
             SetAmbient(ambient);
         }
     } else {
@@ -183,8 +195,8 @@ block_40:
     if (!(gGameMode & 4) && ((gGameMode & 0x12) != 2)) {
         set_stage_light(M2C_FIELD(arg0, u32 *, 0x21DC), (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150), (float *)(arg0 + 0x2130));
     }
-    reference_index = 0;
-    SetLightWithLocal(normal_matrix, color_matrix, (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150));
+    var_s1 = 0;
+    SetLightWithLocal((float (*)[4])(temp_s4 + 0x50), (float (*)[4])(temp_s4 + 0x90), (float *)(M2C_FIELD(arg0, void **, 0x18) + 0x150));
     SetAmbient(sp);
     sceVif1PkRef(temp_s6, (u_long128 *)temp_s4, (M2C_FIELD(arg0, s16 *, 0x22) * 4) + 0xE, 0, 0, 0);
     header = M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C);
@@ -192,8 +204,8 @@ block_40:
     if (header->ref_count != 0) {
         do {
             sceVif1PkRef(temp_s6, reference->data, reference->qwc, 0, 0, 0);
-            reference_index += 1;
+            var_s1 += 1;
             reference++;
-        } while (reference_index < M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C)->ref_count);
+        } while (var_s1 < M2C_FIELD(arg0, const MdlPacketHeader **, 0x1C)->ref_count);
     }
 }

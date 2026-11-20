@@ -1,26 +1,27 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2179c8"
- ],
- "tier": "exact",
- "state": "exact",
- "score": 0,
- "note": "legacy draft from close_io_field.1.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Function-entry hasTarget303->258; natural &group_info[side][id]258->175; exact end_comalgo Clamp shape175->165. ClearWall scalar/pointer helpers unchanged; mutable leader202; transformed-coordinate helper212. Retained only early flag, direct array indexing and Clamp; cleanup removed unused has_target. Remaining coordinate copies and target/leader register lifetimes. | Scope the message target and service-point recipient separately from the wall-group scan cursor. Restores the original a0 for the scan and its six field accesses and increment. Integer-first set_situation_data agrees with the canonical exact TU046 declaration; float-first emits identical code.",
- "blocker": "Wall-coordinate copies and target-selection register allocation still differ. The candidate is eight bytes shorter.",
- "checkpoint152": "The service-point recipient uses the opponent side from the closing group at +0x310 and reuses that side when following the leader at +0x344, where no second side load occurs. The original checks the packed actor/group target at +0x2d0, with actor 0 and deployment group 144 identifying the player. Typed 592-byte actors and 5344-byte deployment groups preserve the native signed group index and death/status fields. Score 158 to 149, 896 of 904 bytes, 16 grounded relocations and no owned data.",
- "r1_L1": "149 -> 4: wall index from pos[] with x/z copied afterwards, up-counting wall-group scan (loop reversal emits the 254 counter after the hoisted 4), message target leader by reassignment and opponent leader as if/else copy. Left: result=1 of the player-target test sits before the branch (dbr fills the slot with it; original fills with li 5344).",
- "s2_r4_result": "s2 r4: the original keeps 'li a1,1' inside the slot<145 arm (after the unit_group load) with the movn clear, and fills the beq slot with li 5344. Ours sets result=1 before the branch, so dbr steals it into the slot. Moving result=1 into the arm (plain, ?:, empty else, preloaded packed, empty-loop barrier) always turns it into a store-flag sltiu (10-17); the li+movn pair survives only when result=1 sits in an earlier block.",
- "s2_r28_agent": "s2 r28 (subagent B): 4 -> MATCH. targets_player: result = 1 inside the arm with a FAKEMATCH long copy of the packed target: the movn condition is DImode, so combine cannot fold result = 1 into an SImode store-flag (eq:SI c 0) (the int compare gives the sltiu, 10) and the li stays in the arm (dbr fills the beq slot with li 5344, sched2 puts li 1 after lw unit_group). long result 9; set-once int one = 1 at function scope gets the li into the arm via local-alloc but takes v1 (11)."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2179c8"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "note": "legacy draft from close_io_field.1.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Function-entry hasTarget303->258; natural &group_info[side][id]258->175; exact end_comalgo Clamp shape175->165. ClearWall scalar/pointer helpers unchanged; mutable leader202; transformed-coordinate helper212. Retained only early flag, direct array indexing and Clamp; cleanup removed unused has_target. Remaining coordinate copies and target/leader register lifetimes. | Scope the message target and service-point recipient separately from the wall-group scan cursor. Restores the original a0 for the scan and its six field accesses and increment. Integer-first set_situation_data agrees with the canonical exact TU046 declaration; float-first emits identical code.",
+  "blocker": "Wall-coordinate copies and target-selection register allocation still differ. The candidate is eight bytes shorter.",
+  "checkpoint152": "The service-point recipient uses the opponent side from the closing group at +0x310 and reuses that side when following the leader at +0x344, where no second side load occurs. The original checks the packed actor/group target at +0x2d0, with actor 0 and deployment group 144 identifying the player. Typed 592-byte actors and 5344-byte deployment groups preserve the native signed group index and death/status fields. Score 158 to 149, 896 of 904 bytes, 16 grounded relocations and no owned data.",
+  "r1_L1": "149 -> 4: wall index from pos[] with x/z copied afterwards, up-counting wall-group scan (loop reversal emits the 254 counter after the hoisted 4), message target leader by reassignment and opponent leader as if/else copy. Left: result=1 of the player-target test sits before the branch (dbr fills the slot with it; original fills with li 5344).",
+  "s2_r4_result": "s2 r4: the original keeps 'li a1,1' inside the slot<145 arm (after the unit_group load) with the movn clear, and fills the beq slot with li 5344. Ours sets result=1 before the branch, so dbr steals it into the slot. Moving result=1 into the arm (plain, ?:, empty else, preloaded packed, empty-loop barrier) always turns it into a store-flag sltiu (10-17); the li+movn pair survives only when result=1 sits in an earlier block.",
+  "s2_r28_agent": "s2 r28 (subagent B): 4 -> MATCH. targets_player: result = 1 inside the arm with a FAKEMATCH long copy of the packed target: the movn condition is DImode, so combine cannot fold result = 1 into an SImode store-flag (eq:SI c 0) (the int compare gives the sltiu, 10) and the li stays in the arm (dbr fills the beq slot with li 5344, sched2 puts li 1 after lw unit_group). long result 9; set-once int one = 1 at function scope gets the li into the arm via local-alloc but takes v1 (11).",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }

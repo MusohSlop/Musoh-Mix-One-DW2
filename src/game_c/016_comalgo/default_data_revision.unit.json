@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -23,5 +23,6 @@
   "r3_q5_scoped_copy": "Scope the attack bonus copy to a block opened after the divisor selection, just before the group walk: the copy folds away and the clamp-loop registers move closer. 72 -> 64. The original still keeps a reg copy (daddu t4,t2) at the join head.",
   "s4_permuter": "Permuter (25 min) reached 37 only by dropping attack_bonus and copying divisor into a second local inside the difficulty block; that copy is not in the original (it keeps t1 for both divides), so not installed. The original copy t4=t2 sits first in the post-switch block, which sched1 would sink unless something else pins it; function-scope attack_bonus at the join (72), declaration orders (64, 80 random), load order in branches (74-82) rejected.",
   "s3_r27_helperT": "Diagnostic only (FAKEMATCH without MATCH, not installed): do do attack_bonus = bonus; while(0); while(0) in the scoped block gives 35 (bonus t2, counter/difficulty t3 as in the original). Left: copy t5/hp_bonus t4 (orig reversed), copy at the join head 0x12c (ours 0x180). The copy needs a priority between hp_bonus (0.267) and the difficulty load (0.348): device gives 0.218 at two levels, 0.436 at five (43). Copies at the join head 72-82 plain, 104-163 with a device.",
-  "s3_r29_helperSS": "MATCH: attack_bonus at function scope, assigned attack_bonus = bonus at the end of each of the five arms (cross-jumping merges them into the original's join-head daddu t4,t2 at 0x12c); scoped copy block removed."
+  "s3_r29_helperSS": "MATCH: attack_bonus at function scope, assigned attack_bonus = bonus at the end of each of the five arms (cross-jumping merges them into the original's join-head daddu t4,t2 at 0x12c); scoped copy block removed.",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }

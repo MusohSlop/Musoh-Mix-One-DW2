@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -17,5 +17,6 @@
   "tier": "exact",
   "state": "exact",
   "note": "FP register-only in the second search loop: target[0]/[1] get f1/f2 (orig f0/f1); legacy slot-D draft | wave5/g5b: explicit dx/dz in the second loop, double local, dx reuse: all 35. | wave091/E: eight scope variants (first/second-loop target, point, base, player, and counter locals) no improvement; best remains 35.",
-  "r4_V1_shared_dxdz": "MATCH: one function-scope dx/dz pair shared by both search loops (global pseudos) instead of the per-call inline locals."
+  "r4_V1_shared_dxdz": "MATCH: one function-scope dx/dz pair shared by both search loops (global pseudos) instead of the per-call inline locals.",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }
