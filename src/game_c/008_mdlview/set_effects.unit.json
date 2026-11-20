@@ -16,7 +16,11 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
+<<<<<<< HEAD
   "score": 1,
+=======
+  "score": 11,
+>>>>>>> main
   "blocker": "Native rambu/clash arm order, typed bone matrix accessor and conversion-first comparison restore control flow and lifetime; remaining inner-loop table/matrix register allocation, FP temporary scheduling and final converge branch layout.",
   "note": "wave091-C: restore three reviewed ee_vu0_apply_matrix sequences, aligned local position/direction vectors and missing matrix inputs; correct byte-array tables and call prototypes/arguments. Native float-to-unsigned conversion, shared outer counter update and original arm order give 875->302. Eight attempts capped.",
   "continue_e_phase": "Six compiler checks: baseline302; native arm order249; typed model table249 neutral/rejected; typed bone/matrix accessor143; explicit fptoui143; conversion-first comparison133. Authoritative MISMATCH1584/1596. Typed bone matrix accesses also replace the raw piyo pointer arithmetic. No exact gain.",
@@ -29,5 +33,10 @@
   "s4_r22": "25->13 (s4 helper): in effect_bone_matrixT, int t = size * bone; instead of bone * size. The matrix pseudo's v0 preference came from the tsubazeri mult: set_preference on (set 270 (mult 265 113)) gave the ternary pseudo 265 a v0 preference, which expand_preferences copied 265->270->84 at the lw 128 where 270 dies. find_reg takes the lowest preferred register. With size first, 84 gets v1 at both loads (0x138, the tsubazeri lw and lqc2s). Left: the mult operands are now reversed (mult v0,v1,v0 vs the original's v0,v0,v1); lui at/mtc1 and the sp stores sit before the lw 128; the prologue s3/s5 swap. Then 13->11: var_s3 = var_s1 + 0x2A + var_s4 as the first line in the do (instead of a pre-loop init plus var_s3 += 1), so strength reduction makes it a giv whose init (s3 = s1+42) comes after the hoisted -1 (s5), which fixes the prologue swap. The mult operand order stays reversed: whenever the ternary pseudo 265 is operand 0 and dies there, the v0 preference travels 265->t->matrix (11 bone-first forms 25+). lui at/mtc1 placement stays (->p/->i forms 17).",
   "s4_r23": "11->1 (s4 helper): the tsubazeri address computation in effect_bone_matrixT is a macro-style do { ... } while (0) block. Its loop notes are a sched barrier at the lw 128, so lui/mtc1 and the sp stores land after it in the original order. If this becomes the match, tag it FAKEMATCH (loop-note barrier) unless the original's macro is identified. The only diff left is the mult operand order (mult v0,v1,v0 vs v0,v0,v1): bone-first makes 266 prefer v0 via set_preference (271 already got v0 from local-alloc), and expand_preferences carries it to 84 at the lw 128. A fix needs 84 to conflict with v0/271, or 271 left to global alloc while still getting v0.",
   "s4_r23b": "No gain at 1 (s4 helper). From the gcc source: mulsi3_mult3_r5900 has no '%', so reload never commutes, and regmove/combine run before local-alloc; with bone first, set_preference gives bone (266) t's v0. Each step of the chain to 84 is a single_set with REG_DEAD and no conflict, so it can't be cut; only copy-preferences outrank it in find_reg. t global gets the order and 84=v1 but f/base take v0 (19); a separate local matrix at the tsubazeri site 13; a copy for a v1 copy-preference is folded by combine (27-34). Remaining lever: a register copy into or out of 84 that survives combine with a v1 local on the other side.",
+<<<<<<< HEAD
   "r5_s5_hN": "s5 r17 helper N: stays 1. The mult operand order follows global-alloc preferences: bone-first makes 266->271->84 pass v0 through expand_preferences, so the matrix pseudo 84 (shared with site 1, v1 preference) takes v0. Needs a v0 conflict on 84 or a v1 copy-preference; 8 forms 13-42. Note: the committed do{}while(0) in effect_bone_matrixT is an untagged device."
 }
+=======
+  "s4_r26": "Removed the untagged do{}while(0) loop-note barrier from effect_bone_matrixT (devices only for a whole MATCH; flagged by s5): 1 -> 11 installed. With the barrier the only diff is the mult operand order (s4_r23/r23b); if a fix for that is found, the barrier comes back tagged FAKEMATCH."
+}
+>>>>>>> main

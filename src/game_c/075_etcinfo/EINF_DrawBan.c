@@ -101,14 +101,14 @@ void EINF_DrawBan(void)
     offset0 = (frame << 4) / gResV_div;
     corner0[1] = screen[1] + offset0;
     sprite = &packet->sprite[1];
-    sprite->y0 = corner0[1];
     offset1 = ((frame + 16) << 4) / gResV_div;
+    sprite->x0 = corner0[0];
+    sprite->y0 = corner0[1];
     corner1[1] = screen[1] + offset1;
-    sprite->rgbaq = EINF_GS_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
     sprite->z0 = screen[2];
     sprite->x1 = corner1[0];
     sprite->y1 = corner1[1];
     sprite->z1 = screen[2];
-    sprite->x0 = corner0[0];
+    sprite->rgbaq = EINF_GS_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
     sceVif1PkRef(gVif1Packet[EINF_DBUF_ID], packet, 27, 0, 0, 0);
 }

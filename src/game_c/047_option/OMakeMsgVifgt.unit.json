@@ -1,24 +1,26 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x276560"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 159,
- "glyph_scan_and_packet_layout": "Guard the first character read with the table count and keep the next-character step in the scan loop. Derive the VIF DIRECT quadword count from the GIF tag and sprite, and name the GS primitive fields. The compiled extent is 576 bytes, with 29 of 144 instruction words at their original offsets, up from 23. All 17 relocations resolve.",
- "note": "glyph search keeps limit and character pointer, screen globals follow shared volatile declarations, 990721 frontend; packet coordinate/UV scheduling remains after 8 search iterations C continuation: Native cached Font611 descriptor230->224. Six fresh checks: baseline230,int UV snapshots234,descriptor224,parameter-result249,pointer-result270,quotient-before-remainder227. Retain descriptor; search/coordinate/UV scheduling remains. Verified GS vertex records, VGT_TAG payload boundaries and the shared KPutsSetRGBAll declaration preserve all baseline instructions. Alternate SDK tag word type and early coordinate or atlas-column temporaries worsened scheduling.",
- "s3_r13": "228 to 210 from a 560 s block-move climb (s5 blk.py, seed 13, 1082 trials) over the VIF word, z and UV store orders. Store order only.",
- "s2_r45_agent": "s2 r45 (subagent B): 210 -> 159, size now 576 (exact). (1) FindGlyph's search as a goto loop (no LOOP_BEG, no .p2align nop; limit in t3). (2) In the inline: none = GlyphCellCount; glyph = i; if (i >= limit) glyph = none; (movn operand order, first alternative ties none, li 48 first) plus a FAKEMATCH dead glyph = 0; in the caller keeping glyph canonical in cse (the divide uses glyph): loop and select match. (3) mojitb[font].columns/.v/.u as three separate array references (address + copy + recompute). (4) FAKEMATCH file-local vertex type with x:16, y:16 bit-fields so the halfword stores alias the unsigned int loads; order z stores, columns load, x/y stores, step/v/u. Weight-group store method confirmed for the z group and the final UV group (the last store also kills sprite, weight -2: source order 24,26,48,74,50,72,96,98). Left: the size/gResV_div divu should issue right after the columns load (0x164) with left+size and the 104/56 stores after it (ours computes left+size early, divu ~7 insns later); address registers differ; mflo before mfhi with the quotient multiply on mult1 (ours reversed; u before v 167, x before y 168). Lead: delay left+size past the divu."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x276560"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 79,
+  "glyph_scan_and_packet_layout": "Guard the first character read with the table count and keep the next-character step in the scan loop. Derive the VIF DIRECT quadword count from the GIF tag and sprite, and name the GS primitive fields. The compiled extent is 576 bytes, with 29 of 144 instruction words at their original offsets, up from 23. All 17 relocations resolve.",
+  "note": "glyph search keeps limit and character pointer, screen globals follow shared volatile declarations, 990721 frontend; packet coordinate/UV scheduling remains after 8 search iterations C continuation: Native cached Font611 descriptor230->224. Six fresh checks: baseline230,int UV snapshots234,descriptor224,parameter-result249,pointer-result270,quotient-before-remainder227. Retain descriptor; search/coordinate/UV scheduling remains. Verified GS vertex records, VGT_TAG payload boundaries and the shared KPutsSetRGBAll declaration preserve all baseline instructions. Alternate SDK tag word type and early coordinate or atlas-column temporaries worsened scheduling.",
+  "s3_r13": "228 to 210 from a 560 s block-move climb (s5 blk.py, seed 13, 1082 trials) over the VIF word, z and UV store orders. Store order only.",
+  "s2_r45_agent": "s2 r45 (subagent B): 210 -> 159, size now 576 (exact). (1) FindGlyph's search as a goto loop (no LOOP_BEG, no .p2align nop; limit in t3). (2) In the inline: none = GlyphCellCount; glyph = i; if (i >= limit) glyph = none; (movn operand order, first alternative ties none, li 48 first) plus a FAKEMATCH dead glyph = 0; in the caller keeping glyph canonical in cse (the divide uses glyph): loop and select match. (3) mojitb[font].columns/.v/.u as three separate array references (address + copy + recompute). (4) FAKEMATCH file-local vertex type with x:16, y:16 bit-fields so the halfword stores alias the unsigned int loads; order z stores, columns load, x/y stores, step/v/u. Weight-group store method confirmed for the z group and the final UV group (the last store also kills sprite, weight -2: source order 24,26,48,74,50,72,96,98). Left: the size/gResV_div divu should issue right after the columns load (0x164) with left+size and the 104/56 stores after it (ours computes left+size early, divu ~7 insns later); address registers differ; mflo before mfhi with the quotient multiply on mult1 (ours reversed; u before v 167, x before y 168). Lead: delay left+size past the divu.",
+  "s3_r29_helperOO": "159->86: height = size / gResV_div moved after the vertex[1].z store; u (glyph % columns) before v (glyph / columns) fixes mult1 and mflo/mfhi order; x = u + 1 before y = v + 1. Left: the original computes the OFontUVSize address early among the z stores and does left<<4 / left+size / x stores after the height divu.",
+  "s3_r29_helperRR": "86->79: height = size / gResV_div between the vertex[2].z and vertex[3].z stores. Left: local-alloc ties OFontUVSize's high/lo_sum (p178/p177, ~1.0) which takes v0 before the left+size/<<4 qty (p164/p166 -> a1); in the original p177 is live while p144/145 (gResV_div) holds v0. Needs sched1 to issue insns 261/262/266/268 before the height trap_if (183); 261 is ready from t=16 but lowest priority. Step pointer / step load positions 131-336."
 }

@@ -24,5 +24,7 @@
     "shared vertical stores 177, final-frame rectangle placement 163"
   ],
   "r5_s5_block_moves": "s5: blk.py block moves 121->102 (both store runs).",
-  "s3_r27_helperH": "102->101: greg first divergence animation (14 refs/76) ahead of x (8/44), 0.553 vs 0.545; else arm sx = gScreenX first and x = sx + animation->x1 after y fixes s1/s2; width before height in arm 1 and height before width in arm 2 gives width a0/height a1. Left: arm-2 lhu order, depth t2 vs t1, gScreenY t1 vs a2, arm-1 scheduling."
+  "s3_r27_helperH": "102->101: greg first divergence animation (14 refs/76) ahead of x (8/44), 0.553 vs 0.545; else arm sx = gScreenX first and x = sx + animation->x1 after y fixes s1/s2; width before height in arm 1 and height before width in arm 2 gives width a0/height a1. Left: arm-2 lhu order, depth t2 vs t1, gScreenY t1 vs a2, arm-1 scheduling.",
+  "s3_r29_helperOO": "101: shared r/l temps for width/height 110-190; all 24 orders of width/height/y/depth in arm 1 101-124.",
+  "s3_r29_helperRR": "101: y-store tail is cross-jumped between arms and matches; left arm-1 sched2 order (lhu at 104 hoisted above the div) and arm-2 lhu order."
 }

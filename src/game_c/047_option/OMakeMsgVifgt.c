@@ -93,13 +93,14 @@ int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
     {
         int left = gScreenX + x;
         int top = gScreenY + y / gResV_div;
-        unsigned int height = size / gResV_div;
+        unsigned int height;
         unsigned int columns, step, u, v;
         int width;
 
         sprite->vertex[0].xyz.z = 65535;
         sprite->vertex[1].xyz.z = 65535;
         sprite->vertex[2].xyz.z = 65535;
+        height = size / gResV_div;
         sprite->vertex[3].xyz.z = 65535;
         columns = mojitb[font].columns;
         sprite->vertex[2].xyz.x = sprite->vertex[0].xyz.x = left << 4;
@@ -107,11 +108,11 @@ int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
         sprite->vertex[1].xyz.y = sprite->vertex[0].xyz.y = top << 4;
         sprite->vertex[3].xyz.y = sprite->vertex[2].xyz.y = (top + height) << 4;
         step = OFontUVSize[font];
-        v = mojitb[font].v + (glyph / columns) * step;
         u = mojitb[font].u + (glyph % columns) * step;
+        v = mojitb[font].v + (glyph / columns) * step;
         width = step - 2;
-        y = v + 1;
         x = u + 1;
+        y = v + 1;
         sprite->vertex[0].uv.u = x << 4;
         sprite->vertex[0].uv.v = y << 4;
         sprite->vertex[1].uv.u = (x + width) << 4;

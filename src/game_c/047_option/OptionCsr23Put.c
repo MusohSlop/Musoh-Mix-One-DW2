@@ -111,30 +111,30 @@ void OptionCsr23Put(int frame, int enabled)
             }
             for (i = 0; i < 2; i++) {
                 OptionSprite *sprite;
-                int px0, py0, px1, py1, px2, py2, px3, py3;
+                int px, py;
 
                 OptionGcXYGet(frame, id, &position.x, &position.y, i == 0);
                 sprite = &ocp->packets[frame][i + 4].sprite;
-                px0 = OffsetX(oid[i + 4].x0 + position.x, i);
-                py0 = oid[i + 4].y0 / gResV_div + position.y - 2;
+                { int x = oid[i + 4].x0 + position.x; px = i ? x + 8 : x - 28; }
+                py = oid[i + 4].y0 / gResV_div + position.y - 2;
                 sprite->vertex[0].z = 0;
-                sprite->vertex[0].x = px0 << 4;
-                sprite->vertex[0].y = py0 << 4;
-                px1 = OffsetX(oid[i + 4].x1 + position.x, i);
-                sprite->vertex[1].x = px1 << 4;
-                py1 = oid[i + 4].y1 / gResV_div + position.y - 2;
+                sprite->vertex[0].x = px << 4;
+                sprite->vertex[0].y = py << 4;
+                { int x = oid[i + 4].x1 + position.x; px = i ? x + 8 : x - 28; }
+                py = oid[i + 4].y1 / gResV_div + position.y - 2;
                 sprite->vertex[1].z = 0;
-                sprite->vertex[1].y = py1 << 4;
-                px2 = OffsetX(oid[i + 4].x0 + position.x, i);
-                py2 = oid[i + 4].y1 / gResV_div + position.y - 2;
+                sprite->vertex[1].x = px << 4;
+                sprite->vertex[1].y = py << 4;
+                { int x = oid[i + 4].x0 + position.x; px = i ? x + 8 : x - 28; }
+                py = oid[i + 4].y1 / gResV_div + position.y - 2;
                 sprite->vertex[2].z = 0;
-                sprite->vertex[2].x = px2 << 4;
-                sprite->vertex[2].y = py2 << 4;
-                px3 = OffsetX(oid[i + 4].x2 + position.x, i);
-                py3 = oid[i + 4].y2 / gResV_div + position.y - 2;
+                sprite->vertex[2].x = px << 4;
+                sprite->vertex[2].y = py << 4;
+                { int x = oid[i + 4].x2 + position.x; px = i ? x + 8 : x - 28; }
+                py = oid[i + 4].y2 / gResV_div + position.y - 2;
                 sprite->vertex[3].z = 0;
-                sprite->vertex[3].x = px3 << 4;
-                sprite->vertex[3].y = py3 << 4;
+                sprite->vertex[3].x = px << 4;
+                sprite->vertex[3].y = py << 4;
             }
         } else {
             ocp->lists[4].flags = 0;

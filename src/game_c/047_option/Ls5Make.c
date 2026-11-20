@@ -27,6 +27,6 @@ void Ls5Make(int frame,unsigned index,int on,int x0,int y0,int x1,int y1,int x2,
  p->vertex[4].x=p->vertex[0].x;p->vertex[4].y=p->vertex[0].y;p->vertex[4].z=p->vertex[0].z;}
  {int q;x=(gScreenX+x1)<<4;q=y1/gResV_div;y=gScreenY+q;y<<=4;p->vertex[1].x=x;p->vertex[1].y=y;p->vertex[1].z=65535;}
  {int q;x=(gScreenX+x2)<<4;q=y2/gResV_div;y=gScreenY+q;y<<=4;p->vertex[2].x=x;p->vertex[2].y=y;p->vertex[2].z=65535;}
- {int q;x=(gScreenX+x3)<<4;q=y3/gResV_div;y=gScreenY+q;y<<=4;p->vertex[3].x=x;p->vertex[3].y=y;p->vertex[3].z=65535;}
+ {int q;x=(x3+gScreenX)<<4;q=y3/gResV_div;y=gScreenY+q;y<<=4;p->vertex[3].x=x;p->vertex[3].y=y;p->vertex[3].z=65535;}
  }
 }

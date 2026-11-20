@@ -15,11 +15,10 @@
     "0x2c3140"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 41,
+  "state": "exact",
   "r2_store_order_climb": "Statement-order hill climb over the sprite corner/field/texture store runs (data dependencies and volatile-read order kept), two rounds: 347 -> 194.",
-  "blocker": "sprite coordinate and texture tail scheduling; equal1376-byte size, full projection prefix matches",
   "note": "wave091-A: fresh typed project_fog_vertex extraction after C conservative four probes; native division under pinned990721-divnop and existing zero fog floor preserved. Correct gResV_div to documented PROCESS v2 route-B volatile in private075 header; this is its only including source, no exact dependents. Three A attempts: helper+qualifier347 retained; scalar XYZ/alpha helpers371; CLAMP helper436, rejected. Total conservative7/8; native prefix through FTOI matches, tail remains MISMATCH. Whole checker valid MISMATCH with no owned data; parked pending new semantic lever. C final targeted int UV snapshot probe (following exact MKNJ_ChgCharaName)482 rejected; no source/header changes. Conservative eight-attempt cap reached, retain347.",
   "s3_r27_helperH": "194->80: first block tex0 store first then u0,v0,u1,v1,clamp (164); second block corner0[0]/corner1[0] before offset0 and sprite[1].rgbaq between y0 and x1 (80). Matches through 0x4b4. Left: z0/z1 stores (sw 180/196) and y1 late in the original; moving them later 159-337.",
-  "r5_s5_hF": "s5 r15 helper F: 80 -> 41 by statement-order search of the second sprite block. Left: sched2 places x0 (orig right after corner0[1]'s sw 52) and rgbaq (orig just before y1) differently; local-alloc registers of the two divisions/rgbaq/gVif1Packet follow. Next: permute only x0/rgbaq positions in the 41 order."
+  "r5_s5_hF": "s5 r15 helper F: 80 -> 41 by statement-order search of the second sprite block. Left: sched2 places x0 (orig right after corner0[1]'s sw 52) and rgbaq (orig just before y1) differently; local-alloc registers of the two divisions/rgbaq/gVif1Packet follow. Next: permute only x0/rgbaq positions in the 41 order.",
+  "s4_r27_match": "41 -> MATCH (s4 helper): second sprite block in natural order with the offset1 division ahead of the sprite stores. The divide-by-zero trap_if is a memory barrier (waits on every earlier store, every later mem op waits on it); sprite stores via $14 and the stack corner1[1] store don't disambiguate. With offset1 first the trap depends only on corner0[1]'s store, the x0 load issues right after, and z0/x1/z1/rgbaq/y1 follow the corner1[1] store (rgbaq just before y1), so local-alloc falls out as the original."
 }

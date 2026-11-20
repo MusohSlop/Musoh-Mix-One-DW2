@@ -58,7 +58,7 @@ void OptionAnimeBackElastic(int frame)
     OptionMessage *message = ListHead(&ocp->list[1]);
     OptionSprite *sprite = &ocp->packets[frame][message->packet].sprite;
     unsigned int color[6];
-    unsigned int ticks, rem, phase, pulse, r, g, b;
+    unsigned int ticks, rem, phase, pulse, r, g, b, c, d, e;
 
     if (message->animation[0].active != 1)
         return;
@@ -71,28 +71,41 @@ void OptionAnimeBackElastic(int frame)
     color[0] = color[1] = color[2] = color[3] = color[4] = color[5] = 0;
     switch (phase / 200) {
     case 0:
-        color[3] = 80;
-        color[4] = 32;
-        color[2] = 128;
-        color[5] = 128;
-        color[1] = 32;
-        color[0] = 32;
+        c = 32;
+        d = 32;
+        color[0] = c;
+        e = 128;
+        c = 80;
+        color[1] = d;
+        color[2] = e;
+        color[3] = c;
+        color[4] = d;
+        color[5] = e;
         break;
     case 1:
+        d = 32;
+        c = 80;
+        color[1] = d;
+        e = 128;
+        d = 96;
+        color[0] = c;
+        color[2] = e;
         color[3] = 0;
-        color[4] = 80;
-        color[1] = 32;
-        color[0] = 80;
-        color[2] = 128;
-        color[5] = 96;
+        color[4] = c;
+        color[5] = d;
         break;
     case 2:
+        e = 80;
+        c = 96;
+        color[1] = e;
+        d = 32;
+        color[2] = c;
+        e = 32;
+        c = 128;
         color[0] = 0;
-        color[1] = 80;
-        color[4] = 32;
-        color[3] = 32;
-        color[5] = 128;
-        color[2] = 96;
+        color[3] = d;
+        color[4] = e;
+        color[5] = c;
         break;
     }
     r = Kajyuu(color[0], 200 - rem, color[3], rem);
