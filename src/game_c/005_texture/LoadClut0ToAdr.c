@@ -54,6 +54,7 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
     s64 palette_stride;
     s32 palette_count;
     u64 transfer_blocks;
+    s32 tile_qwords;
     u64 format_bits;
     u64 base_blocks;
     u64 palette_bits;
@@ -114,17 +115,18 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
         do {
             tile_index = 0;
             if (tile_count != 0) {
-                source_tile = (const ClutTile *)((const qword *)palette_data + palette_index * (tile_count << 1));
+                tile_qwords = tile_count << 1;
+                source_tile = (const ClutTile *)palette_data;
+                source_tile = (const ClutTile *)((const qword *)source_tile + palette_index * tile_qwords);
                 do {
-                    upload_tile->words[0] = source_tile->words[0];
-                    upload_tile->words[1] = source_tile->words[1];
-                    upload_tile->words[2] = source_tile->words[2];
+                    upload_tile->words[0] = source_tile[tile_index].words[0];
+                    upload_tile->words[1] = source_tile[tile_index].words[1];
+                    upload_tile->words[2] = source_tile[tile_index].words[2];
                     tile_row = (s32) (tile_index + (tile_index >> 0x1F)) >> 1;
-                    last_word = source_tile->words[3];
+                    last_word = source_tile[tile_index].words[3];
                     tile_y = tile_row * 2;
                     tile_x = (tile_index - (tile_row * 2)) * 8;
                     tile_index += 1;
-                    source_tile++;
                     upload_tile->words[3] = last_word;
                     sceGsSetDefLoadImage(env, address >> 6, transfer_blocks, storage_mode, tile_x, tile_y, 8, 2);
                     FlushCache(0);
