@@ -16,21 +16,26 @@ extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
 extern void init_gour_tag(Gour152*,int),init_spritex_tag(Sprite152*,u64,int);
 #define SCE_GS_SET_RGBAQ(r,g,b,a,q) ((u64)(r)|((u64)(g)<<8)|((u64)(b)<<16)|((u64)(a)<<24)|((u64)(q)<<32))
 void init_farscene(void){
- int x=gScreenX,y=gScreenY,w=gResH,h=gResV/2;
- int texture,stage=maindata.stage;
+ int x,y,w,h;
+ int texture,stage;
  int frame,j;
  Gour152*g;
  Sprite152*top,*corner,*bottom;
+ gScreenX;
+ y=gScreenY;
+ w=gResH;
+ h=gResV/2;
+ stage=maindata.stage;
  texture=stage==6?2:0;
  for(frame=0;frame<2;frame++){
   g=&Fscenes[frame].sky;
-  top=Fscenes[frame].top;
-  bottom=Fscenes[frame].bottom;
-  Fscenes[frame].h0.quad=0;
   x=gScreenX;
+  Fscenes[frame].h0.quad=0;
+  top=Fscenes[frame].top;
   Fscenes[frame].h1.quad=0;
-  Fscenes[frame].h2.quad=0;
+  bottom=Fscenes[frame].bottom;
   corner=&Fscenes[frame].corner;
+  Fscenes[frame].h2.quad=0;
   Fscenes[frame].h3.quad=0;
   Fscenes[frame].h0.code[3]=0x50000006;
   Fscenes[frame].h2.code[3]=0x50000005;
@@ -42,13 +47,13 @@ void init_farscene(void){
   g->vertex[0].xy.z=1;
   g->vertex[1].xy.x=(x+w)<<4;
   g->vertex[1].xy.y=y<<4;
-  g->vertex[3].xy.x=(x+w)<<4;
   g->vertex[1].xy.z=1;
   g->vertex[2].xy.x=x<<4;
+  g->vertex[3].xy.x=(x+w)<<4;
   g->vertex[2].xy.y=(y+h)<<4;
   g->vertex[0].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
-  g->vertex[3].xy.y=(y+h)<<4;
   g->vertex[2].xy.z=1;
+  g->vertex[3].xy.y=(y+h)<<4;
   g->vertex[1].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
   g->vertex[3].xy.z=1;
   g->vertex[2].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
@@ -69,19 +74,19 @@ void init_farscene(void){
   }
   if(stage==6||stage==7){
    if(stage==6)init_spritex_tag(corner,Fscene_tex0[1],1);else init_spritex_tag(corner,Fscene_tex0[0],1);
-   corner->u0=0;
    corner->v0=0;
    corner->u1=63<<4;
    corner->v1=63<<4;
+   corner->u0=0;
    for(j=3;j>=0;j--,bottom++){
     if(stage==6)init_spritex_tag(bottom,Fscene_tex0[0],1);else init_spritex_tag(bottom,Fscene_tex0[1],1);
-    bottom->u0=0;
-    bottom->xy0.x=x<<4;
-    bottom->xy0.y=y<<4;
     bottom->xy1.x=(x+256)<<4;
+    bottom->u0=0;
     bottom->v0=0;
     bottom->u1=255<<4;
+    bottom->xy0.x=x<<4;
     bottom->v1=127<<4;
+    bottom->xy0.y=y<<4;
     x+=256;
     bottom->xy0.z=1;
     bottom->xy1.y=(y+96)<<4;
