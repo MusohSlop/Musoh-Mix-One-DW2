@@ -32,17 +32,20 @@ case $VARIANT in
   # Plain 990721 with the older delete_output_reload rules: 07 at the inheritance site (newlib build),
   # 08 for combined input-output reloads and the inoperative half combine_reloads leaves,
   # 11 for an equivalent register the insn's own output lands in (emit the input reload),
-  # 12 for the same case through reg_last_reload_reg (no inheritance, fresh reload not recorded).
+  # 12 for the same case through reg_last_reload_reg (no inheritance, fresh reload not recorded),
+  # 13 except that a constant input's fresh reload is still recorded.
   olddor) patch -p1 < "$PATCHES/07-reload-olddor.patch"
     patch -p1 < "$PATCHES/08-reload-inout.patch"
     patch -p1 < "$PATCHES/11-reload-equiv-output.patch"
-    patch -p1 < "$PATCHES/12-reload-output-inherit.patch" ;;
+    patch -p1 < "$PATCHES/12-reload-output-inherit.patch"
+    patch -p1 < "$PATCHES/13-reload-output-inherit-const.patch" ;;
   # As olddor, plus the div.s/sqrt.s/rsqrt.s "nop; nop" prefix of divs.
   divs-olddor) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
     patch -p1 < "$PATCHES/07-reload-olddor.patch"
     patch -p1 < "$PATCHES/08-reload-inout.patch"
     patch -p1 < "$PATCHES/11-reload-equiv-output.patch"
-    patch -p1 < "$PATCHES/12-reload-output-inherit.patch" ;;
+    patch -p1 < "$PATCHES/12-reload-output-inherit.patch"
+    patch -p1 < "$PATCHES/13-reload-output-inherit-const.patch" ;;
   *) echo "unknown variant $VARIANT" >&2; exit 2 ;;
 esac
 HOSTCC="gcc -m32 -std=gnu89 -fcommon -w -O1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -fno-pie"
