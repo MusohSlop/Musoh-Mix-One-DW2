@@ -52,7 +52,10 @@ static inline T *RecordAt(T *records, unsigned index)
 }
 
 U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame) {
- RegEnv *regEnv=RecordAt(env, context);
+ unsigned a=context*sizeof(RegEnv);
+ a+=(unsigned)this;
+ a+=16;
+ RegEnv *regEnv=(RegEnv*)a;
  regEnv->tex0.fields.TBP0=base;
  regEnv->tex0.fields.CBP=clut;
  if(header->additionalMipCount) {
