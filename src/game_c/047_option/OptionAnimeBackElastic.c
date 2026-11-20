@@ -58,16 +58,15 @@ void OptionAnimeBackElastic(int frame)
     OptionMessage *message = ListHead(&ocp->list[1]);
     OptionSprite *sprite = &ocp->packets[frame][message->packet].sprite;
     unsigned int color[6];
-    unsigned int ticks, rem, phase, pulse, r, g, b, c, d, e;
+    unsigned int p, ticks, rem, phase, pulse, r, g, b, c, d, e;
 
     if (message->animation[0].active != 1)
         return;
     ticks = ocp->ticks;
     phase = ticks % 600;
     rem = phase % 200;
-    pulse = ticks % 400;
-    if (pulse / 200)
-        pulse = 400 - pulse;
+    p = ticks % 400;
+    pulse = (p / 200) ? 400 - p : p;
     color[0] = color[1] = color[2] = color[3] = color[4] = color[5] = 0;
     switch (phase / 200) {
     case 0:
@@ -100,10 +99,10 @@ void OptionAnimeBackElastic(int frame)
         color[1] = e;
         d = 32;
         color[2] = c;
-        e = 32;
-        c = 128;
         color[0] = 0;
         color[3] = d;
+        e = 32;
+        c = 128;
         color[4] = e;
         color[5] = c;
         break;
