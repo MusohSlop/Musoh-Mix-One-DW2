@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,8 +15,8 @@
     "0x21baf0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 29,
+  "state": "exact",
+  "score": 0,
   "note": "legacy draft from slot_D376.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated Second bounded pass: eight attempts; baseline191 unchanged. Named enabled constant191, int flags parameter191, generic KeepIf/ClearIf204, shared allow initialization212, destructive mask forms233, found/output store order191. No source retained; missing loop-hoisted boolean1 keeps out in saved register instead of original stack spill.",
   "blocker": "Original output pointer stack slot and two enable-constant lifetimes still differ, with the candidate 28 bytes shorter.",
   "checkpoint155": "The original uses the raw blocked bit selected by the moving group's field flags (bit 2 or bit 1 at +0x30c through +0x31c) before clearing an allowed result. Use the 16-byte enemy snapshot written by move_comalgo, player world position at actor +0xa0/+0xa8, and the alternate group lookup using signed 80-byte record and 20400-byte side displacements. Eight pinned builds improve 191 to 161. Direct comparison remains MISMATCH at 1360 of 1388 bytes, with 18 resolved relocations and no owned data.",
@@ -26,5 +26,7 @@
   "s4_r20": "No gain at 44 (s4 helper, -dg). Global alloc takes i (refs 11, live 292) before the hoisted 1 (9, 290) and primary (11, 532) before secondary (10, 500); in-loop refs count double, and two refs flip each pair (confirmed with invalid-code probes at 31/32). The original's visible refs are identical, so the difference is at flow/sched1 time. Not installable: (secondary = 1, check_around_field(...)) inside the test scores 29 but sets s6 at 0xd8, not the original's 0x94. Blocked trade-off: the ternary gets the loop registers but loses the first copy's s6 copy (58).",
   "s4_r22": "Not installed (device, no match): do { allow = 0; if (!blocked) allow = 1; } while (0); in the helper's blocked arm scores 25 and gives the original's s3 = hoisted 1, s4 = i, s6 = secondary, s7 = primary, at +12 B. greg reads refs from recompute_reg_usage after sched1, weighted by enclosing loop notes, and the extra loop level lifts secondary to 11 refs and the hoisted 1 to 11 (0.1138 vs i's 0.1130). Each LOOP_BEG also 8-aligns the next label (align_loops = 3), so the original's unaligned labels at 0x1cc/0x3fc get nops. So the original has one more loop-weighted ref on those pseudos from somewhere else.",
   "s4_r28": "44 -> 29 (s4 helper; plain C, lower whole score, same effect as r20's comma form): secondary = 1; right after nearest = limit; inside the if-block; secondary's live drops 500 -> 458 and it wins s6 over primary (532), but sched1 then sets s6 at 0xf0 (original 0x94), so the original's edge comes from refs (11), not a shorter range. The hoisted 1 (pseudo 350) is single-set with REG_EQUIV: update_equiv_regs doubles its live 145 -> 290; it needs 2 more in-loop refs or a second set. Even with both pairs fixed (r22 device, 25) local diffs remain: blocked v1 (orig v0), flags copy a1/a2 (orig v1), maindata hi t0 (orig a1); in the original flags&2 reads the load reg a0 and flags&1 the param copy (cse canonical choice, make_regs_eqv last-use rule).",
-  "r5_s5_hN": "s5 r17 helper N: stays 44. Global priority ties: primary 0.0620 vs secondary 0.0600, i 0.113 vs hoisted 1 0.093. if/else blocked form (gf&1 ? flags&2 : flags&1) gives the in-loop blocked/flags registers but the player copy becomes sltiu (58). ~40 forms 44-141."
+  "r5_s5_hN": "s5 r17 helper N: stays 44. Global priority ties: primary 0.0620 vs secondary 0.0600, i 0.113 vs hoisted 1 0.093. if/else blocked form (gf&1 ? flags&2 : flags&1) gives the in-loop blocked/flags registers but the player copy becomes sltiu (58). ~40 forms 44-141.",
+  "s2_r73_agentA": "s2 r73 (subagent A): 29 -> 8, same under 990721 + 991111a and under 990721-divnop + 991111-01-swap (the exact siblings' profile; sidecar moved to it). FAKEMATCH: two per-call copies of the helper for the two scan-loop calls, blocked written if (gf & 1) blocked = flags & 2; else blocked = flags & 1; (original cse canonical regs, blocked in v0); the _scan copy wraps allow = 0; if (!blocked) allow = 1; in a nested do { do {...} while (0); } while (0); so the hoisted 1 gets two more weighted refs (0.1138 vs i's 0.1130): it takes s3 and i s4 (first label after that LOOP_BEG is 0x320, already aligned). Left: 6 register-only diffs in the player-instance helper (0x114-0x1d0): maindata hi copy t0 vs a1, flags copy a1 vs v1, blocked v1 vs v0, flags & 2 should read a0. if/else or ?: select there gives the right regs but allow becomes sltiu instead of daddu a2,s6; movn (cse loses secondary == 1 at the cmove, 51/57); secondary as cmove source 24; g = gf & 1 first 8; do/while(0) wraps 45-228. Lead: keep the if/else select in the player call but let cse know secondary == 1 at the cmove (same extended block as secondary = 1).",
+  "s2_r75_agentA": "s2 r75 (subagent A): 8 -> MATCH on 990721-divnop + 991111-01-swap (also 0 on 990721 + 991111a). Base helper's blocked arm in plain C: if (group->field_flags & 1) { allow = 0; if (!(flags & 2)) allow = 1; } else { allow = 0; if (!(flags & 1)) allow = 1; } (one cmove per arm, cse follows into the else arm and still knows secondary == 1, both become daddu a2,s6; movn a2,zero,v0 and jump2 cross-jumps the tails); the _pick copy is gone (second scan call uses the base helper), the _scan copy (if/else select + nested do/while(0)) stays for the first scan call; secondary = 1 moved to just after the primary order test (s6's set at 0x94). after found = 0: 8; in the declaration 107; per-arm form inside the _scan do/while 14."
 }
