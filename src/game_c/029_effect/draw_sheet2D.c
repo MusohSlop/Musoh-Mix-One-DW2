@@ -33,11 +33,11 @@ void draw_sheet2D(Sheet *sheet, int index)
         v[1] *= 0.5f;
         ee_vadd_xyzw(v, &sheet->position, v);
         sceVu0FTOI4Vector(iv, v);
-        body->vertex[i].y = iv[1];
         body->vertex[i].x = iv[0];
+        body->vertex[i].y = iv[1];
         body->vertex[i].z = 0xff00ffff;
-        if (!(sheet->state[3] >> 8)) {
-            body->vertex[0].color = (body->vertex[0].color & colorMask) | ((u32)sheet->state[3] << 24);
+        if (sheet->state[3] < 256) {
+            body->vertex[0].color = (body->vertex[0].color & colorMask) | (((u32)sheet->state[3] << 24) & 0xff000000);
             body->vertex[0].q = 1.0f;
         }
         vertex_stq((SheetInfo *)sheet, body, i, 1.0f);
@@ -75,6 +75,7 @@ void draw_sheet2D(Sheet *sheet, int index)
         sceVif1PkRef(pk, RetDimxReg, size, 0, 0, 0);
         break;
     }
+    colorMask = 0;
     switch (sheet->state[4]) {
     case 0:
     default:
@@ -84,6 +85,6 @@ void draw_sheet2D(Sheet *sheet, int index)
         sceVif1PkRef(pk, Tex1RegOff, size, 0, 0, 0);
         break;
     }
-    sceVif1PkRef(pk, &sheet->clamp, size, 0, 0, 0);
+    sceVif1PkRef(pk, &sheet->clamp, size, colorMask, 0, 0);
     sceVif1PkRef(pk, packet, sizeof(*packet) / sizeof(u128), 0, 0, 0);
 }
