@@ -196,6 +196,9 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   `lalloc_reord.py` moves insn A before B to find the sched1 order that gives the original's allocation; then
   find the source change that makes sched1 issue that order (tied priorities issue in source order). Closed
   `OBackMake`. Use it on any block-local register swap before trying statement orders blind.
+  s5's fixed version `docs/local/s5_tools/ls2.py` models DImode qtys, s-register assignment, call crossing,
+  hard-register lifetimes and copy suggestions (it reproduces `kpmDispCreate`); `srch.py` anneals over legal
+  sched1 orders. Prefer ls2.py.
 - PRE drops a global reload across stores to a different symbol; assigning a pointer twice (per-entry address in
   the loop, then the global) hides the store base and keeps the reload (s4).
 - Dual-issue filler order: named function-scope constants (`int last = 15;`) declared before a countdown counter
