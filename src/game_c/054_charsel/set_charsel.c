@@ -36,16 +36,19 @@ static inline void PaintSelection(SelectionGouraud *packet,u64 rgba)
  packet->vertex[0].rgba=rgba;
 }
 
-#define PLACE_CHARS(buf,count) \
- n=0;o=(buf)->obj; \
+#define PLACE_CHARS(B,C) {float count=(C); \
+ n=0;o=(B)->obj; \
  for(i=0;i<28;i++,o++){ \
   m=&o->model; \
-  a=3.1415927f-(float)n*6.2831855f/(count)+(buf)->target; \
+  {float s,c,r; \
+  a=3.1415927f-(float)n*6.2831855f/count+(B)->target; \
   ee_vu0_sincos_nomem(a,&s,&c); \
-  r=(buf)->radius; \
+  r=(B)->radius; \
   m->rot[1]=a;m->pos[1]=0;m->pos[3]=1.0f;m->rot[0]=0; \
-  m->pos[2]=r*c;m->pos[0]=r*s;m->rot[2]=0;m->rot[3]=1.0f; \
+  m->pos[0]=r*s;m->pos[2]=r*c;m->rot[2]=0;m->rot[3]=1.0f; \
+  } \
   if(can_use_char[g_csel_char_table[i][0]])n++; \
+ } \
  }
 void set_charsel(void)
 {
@@ -91,7 +94,7 @@ void set_charsel(void)
  g_set_SprtUV(p0,csel_buff->vec);
  cs_set_rgb0((u64 *)(pk+0x6c0));
  if(csel_buff->timer>0){
-  t=--csel_buff->timer;
+  t=csel_buff->timer-1;csel_buff->timer=t;
   if(t>=6)n=10-t;else n=t;
   t=n*192/5+64;
   c64=(u64)t|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
