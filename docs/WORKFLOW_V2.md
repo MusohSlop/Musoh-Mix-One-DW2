@@ -215,10 +215,11 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   same-register extendsidi2 survives; it prints nothing but takes a sched2 slot. Keep combine from folding it by
   keeping the value live past it (`int never = v != 0;` used later, e.g. `10 + (never & 2)` in a following call's
   argument; combine folds that to 0). Try it on any row whose original lacks a co-issue partner.
-- cse path-following merges values across a join the original kept apart: `nb = 0;` at the top, a never-taken
-  `goto L`, and `L: if (nb) return;` at the join. The label's real use makes cse1 start a fresh block, the boundary
-  survives gcse PRE, then cse2 folds `nb == 0` and jump deletes the test: no trace (FAKEMATCH, whole MATCH only;
-  `get_next_field`). Second form (`CheckInFobj`): label at the join, and `do { nb = 0; } while (0); if (nb) goto L;`
+- cse path-following merges values across a join the original kept apart: `nb = 0;` placed close before the
+  label (not at the function top: cse2's extended block must reach it), a never-taken `goto L`, and
+  `L: if (nb) return;` at the join. The label's real use makes cse1 start a fresh block, the boundary survives gcse
+  PRE, then cse2 folds `nb == 0` and jump deletes the test: no trace. gcse cprop never folds it (FAKEMATCH, whole
+  MATCH only; `get_next_field`). With `nb = 0` too far away a daddu/bne stays in the output. Second form (`CheckInFobj`): label at the join, and `do { nb = 0; } while (0); if (nb) goto L;`
   inside the preceding branch body; the loop notes stop cse1 folding `nb`, cse2 folds the goto later.
 - sched1-only barrier (`g_SetEventSpecial`): `{ int never = v != 0; if (never & 2) x.field = 0; }` (the dead arm must
   hold a store). combine folds the test but leaves a jump around the dead store, which ends the block in sched1;
