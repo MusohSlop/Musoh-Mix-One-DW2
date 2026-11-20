@@ -50,33 +50,33 @@ void OptionCsr23FreePut(int frame, int enabled, int x, int y, int width)
 {
     unsigned int i;
     OptionSprite *sprite;
-    int px0, py0, px1, py1, px2, py2, px3, py3;
+    int px, py;
 
     ocp->lists[4].flags = enabled;
     ocp->lists[5].flags = enabled;
     if (enabled) {
         for (i = 0; i < 2; i++) {
             sprite = &ocp->packets[frame][i + 4].sprite;
-            px0 = gScreenX + oid[i + 4].x0 + x + (i ? width : 0);
-            py0 = gScreenY + oid[i + 4].y0 / gResV_div + y / gResV_div;
+            px = gScreenX + oid[i + 4].x0 + x + (i ? width : 0);
+            py = gScreenY + oid[i + 4].y0 / gResV_div + y / gResV_div;
             sprite->vertex[0].z = 0;
-            sprite->vertex[0].x = px0 << 4;
-            sprite->vertex[0].y = py0 << 4;
-            px1 = gScreenX + oid[i + 4].x1 + x + (i ? width : 0);
-            py1 = gScreenY + oid[i + 4].y1 / gResV_div + y / gResV_div;
+            sprite->vertex[0].x = px << 4;
+            sprite->vertex[0].y = py << 4;
+            px = gScreenX + oid[i + 4].x1 + x + (i ? width : 0);
+            py = gScreenY + oid[i + 4].y1 / gResV_div + y / gResV_div;
             sprite->vertex[1].z = 0;
-            sprite->vertex[1].x = px1 << 4;
-            sprite->vertex[1].y = py1 << 4;
-            px2 = gScreenX + oid[i + 4].x0 + x + (i ? width : 0);
-            py2 = gScreenY + oid[i + 4].y1 / gResV_div + y / gResV_div;
+            sprite->vertex[1].x = px << 4;
+            sprite->vertex[1].y = py << 4;
+            px = gScreenX + oid[i + 4].x0 + x + (i ? width : 0);
+            py = gScreenY + oid[i + 4].y1 / gResV_div + y / gResV_div;
             sprite->vertex[2].z = 0;
-            sprite->vertex[2].x = px2 << 4;
-            sprite->vertex[2].y = py2 << 4;
-            px3 = gScreenX + oid[i + 4].x2 + x + (i ? width : 0);
-            py3 = gScreenY + oid[i + 4].y2 / gResV_div + y / gResV_div;
+            sprite->vertex[2].x = px << 4;
+            sprite->vertex[2].y = py << 4;
+            px = gScreenX + oid[i + 4].x2 + x + (i ? width : 0);
+            py = gScreenY + oid[i + 4].y2 / gResV_div + y / gResV_div;
             sprite->vertex[3].z = 0;
-            sprite->vertex[3].x = px3 << 4;
-            sprite->vertex[3].y = py3 << 4;
+            sprite->vertex[3].x = px << 4;
+            sprite->vertex[3].y = py << 4;
         }
     }
 }

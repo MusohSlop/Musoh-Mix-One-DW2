@@ -37,9 +37,10 @@ void MKNJ_InitTex(void)
     int i, cursor;
     MknjTex *tex;
     char **name;
+    MknjTex *base = MKNJ_Tex;
 
-    tex = MKNJ_Tex;
     i = NAME_TEXTURE_COUNT - 1;
+    tex = base;
     do {
         tex->flag = 0;
         i--;
@@ -60,10 +61,10 @@ void MKNJ_InitTex(void)
         } while (n >= 0);
     }
 
-    tex = MKNJ_Tex;
-    name = chara_name;
     cursor = 0;
     i = NAME_TEXTURE_COUNT - 1;
+    tex = base;
+    name = chara_name;
     do {
         tex->width = strlen(*name) >> 1;
         if (tex->flag) {
@@ -81,14 +82,14 @@ void MKNJ_InitTex(void)
     } while (i >= 0);
 
     tex = MKNJ_Tex;
+    name = chara_name;
     KPutsReStart(cursor);
     i = NAME_TEXTURE_COUNT - 1;
-    name = chara_name;
     do {
         if (tex->flag) {
             unsigned int code = tex->code;
-            int glyph_y = (code / GLYPH_ATLAS_COLUMNS) * GLYPH_CELL_SIZE;
             int glyph_x = (code % GLYPH_ATLAS_COLUMNS) * GLYPH_CELL_SIZE;
+            int glyph_y = (code / GLYPH_ATLAS_COLUMNS) * GLYPH_CELL_SIZE;
 
             KanjiLoadUV(*name, glyph_x, glyph_y);
         }

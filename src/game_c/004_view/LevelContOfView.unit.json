@@ -1,23 +1,24 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721-divnop",
-    "--assembler-version",
-    "2.9-ee-991111-01-swap"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/004_view/LevelContOfView.bindings.json",
-  "functions": [
-    "0x203180"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 21,
-  "blocker": "regalloc only (01-swap assembler fixed the cvt gap): dy lives in f12 in the original (global-alloc preference), ours f3; separate height var, off+=dy, atan2 arg forms tried",
-  "note": "Wave091-D: fixed draft literals to original .lit4 values be95adf0 (-0.2923426628112793f) and3c8efa36 (0.01745329424738884f). Stored44 was INVALID due literal mismatch; corrected baseline is valid MISMATCH29 with owned .lit4 MATCH, 1140/1140 B, first difference0x118. This validity repair is not an exact gain. Five compile/diff trials: invalid baseline44, corrected29, incoming off variable reused29, explicit clamp default42, separate offset local44. Prior separate height/atan2 forms were not repeated. Final three flag trials no-regmove/no-caller-saves/no-expensive-optimizations each29. Eight total trials now complete; profile unchanged. | s3 r4 (29 kept): greg: dy is pseudo 89 (14 refs/57, no calls crossed) and takes the first free FP reg f3; no f12 preference exists in our RTL. Float local declaration order (12 perms) and off-as-sum neutral 29.",
-  "s3_r28_helperZ": "29->21: t = off + dy (new local) gives add.s f12,f21,f12 order, and expand_preferences passes off's incoming f12 preference to t and dy; split ang = ee_vu0_atan2(dy, 300.0f); ang = ang + C drops dy's f0 copy preference (alone 44). Left: -400.0 lui/mtc1 before the scenario lbu (baseline; 5 forms 21-82); atan2 block - original asm result block-local f0, constant f2, ang f2; ours ang is the asm output (f3) and py/ty rotate."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/004_view/LevelContOfView.bindings.json",
+ "functions": [
+  "0x203180"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 21,
+ "blocker": "regalloc only (01-swap assembler fixed the cvt gap): dy lives in f12 in the original (global-alloc preference), ours f3; separate height var, off+=dy, atan2 arg forms tried",
+ "note": "Wave091-D: fixed draft literals to original .lit4 values be95adf0 (-0.2923426628112793f) and3c8efa36 (0.01745329424738884f). Stored44 was INVALID due literal mismatch; corrected baseline is valid MISMATCH29 with owned .lit4 MATCH, 1140/1140 B, first difference0x118. This validity repair is not an exact gain. Five compile/diff trials: invalid baseline44, corrected29, incoming off variable reused29, explicit clamp default42, separate offset local44. Prior separate height/atan2 forms were not repeated. Final three flag trials no-regmove/no-caller-saves/no-expensive-optimizations each29. Eight total trials now complete; profile unchanged. | s3 r4 (29 kept): greg: dy is pseudo 89 (14 refs/57, no calls crossed) and takes the first free FP reg f3; no f12 preference exists in our RTL. Float local declaration order (12 perms) and off-as-sum neutral 29.",
+ "s3_r28_helperZ": "29->21: t = off + dy (new local) gives add.s f12,f21,f12 order, and expand_preferences passes off's incoming f12 preference to t and dy; split ang = ee_vu0_atan2(dy, 300.0f); ang = ang + C drops dy's f0 copy preference (alone 44). Left: -400.0 lui/mtc1 before the scenario lbu (baseline; 5 forms 21-82); atan2 block - original asm result block-local f0, constant f2, ang f2; ours ang is the asm output (f3) and py/ty rotate.",
+ "s4_r25": "No gain at 21 (s4 helper, about 40 trials; olddor same; TU predecessor RangeOfView_TargetYZ worse). The 0x1c4-0x258 rows come from local-alloc in the atan2 block; a simulator (s4 scratch helper61/sim.py) reproduces our output exactly. The asm output ties to the dying 300.0 constant (Q1, priority 0.57); x1, x2 and the fabs output form one chain (Q2, 1.2), which is allocated first and takes f0, but the original needs Q1 first. Only the pre-RA order PY TY X1 C T ANG/X2 (t = off + dy, the constant load after py-ty) reproduces it; sched1 issues t at clock 3 next to the py load, so t needs a real dependency on the loads. The -400 load before the lbu at 0x174 is unchanged."
 }

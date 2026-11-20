@@ -14,7 +14,8 @@ typedef struct VertexAnimation {
     float rotation, phase, speed, amplitude, phase_step, row_step;
 } VertexAnimation;
 
-extern int giFrameCnt;
+/* FAKEMATCH: not a device; giFrameCnt is the VBlank-written counter, declared volatile in include/003_system.h:31. */
+extern volatile int giFrameCnt;
 
 void anim_move_vertex_main(VertexAnimation *a, int mode)
 {
@@ -24,22 +25,18 @@ void anim_move_vertex_main(VertexAnimation *a, int mode)
     float phase = a->phase;
     VertexXYZ **list = a->vertices;
     int i = 0;
-    int advance_depth = mode & 0x101;
+    int advance_depth;
     VertexXYZ *p0, *p1;
     float s, d;
-    int fl, alternate;
-    unsigned short doubled;
+    int fl;
     int j, count;
 
-    if (a->rows) {
-        fl = a->flags;
-        alternate = fl & 0x20;
-        doubled = (unsigned short)fl & 0x20;
-        do {
-            VertexXYZ *const *pair = list++;
-            p0 = pair[0];
-            p1 = pair[1];
-            if (alternate)
+    count = a->rows;
+    fl = a->flags;
+    while (i < count) {
+            p0 = *list++;
+            p1 = *list;
+            if ((unsigned short)fl & 0x20)
                 p0++;
             else
                 p0 += 2;
@@ -51,6 +48,7 @@ void anim_move_vertex_main(VertexAnimation *a, int mode)
             s *= amp;
             count = a->rows;
             sum += a->row_step - d;
+            advance_depth = mode & 0x101;
             for (j = 0; j < n; j++) {
                 if ((unsigned short)fl & 0x200) {
                     p1->x = sum;
@@ -61,7 +59,7 @@ void anim_move_vertex_main(VertexAnimation *a, int mode)
                 }
                 p0->z = s + acc;
                 p1->z = s + acc;
-                if (doubled) {
+                if ((unsigned short)(fl & 0x20)) {
                     p0 += 2;
                     p1 += 2;
                 } else {
@@ -72,7 +70,6 @@ void anim_move_vertex_main(VertexAnimation *a, int mode)
             if (advance_depth)
                 acc = acc + d * 0.5;
             phase += a->phase_step;
-        } while (i < count);
     }
     a->phase = a->phase + a->speed;
     if (mode & 1)
