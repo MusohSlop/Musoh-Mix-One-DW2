@@ -138,26 +138,26 @@ void KCNT_DrawCount(void)
     } else {
         count = KCntFlushNum;
         if (count >= 1000)
-            offset = 68;
+            trail_timer = 68;
         else if (count >= 100)
-            offset = 8;
+            trail_timer = 8;
         else
-            offset = -52;
+            trail_timer = -52;
         flush = KCntFlushTime;
         if (flush <= 8) {
             alpha = flush * 16;
-            expand = 0;
+            offset = 0;
         } else if (flush <= 16) {
             alpha = 128;
-            expand = 0;
+            offset = 0;
         } else {
             alpha = (24 - flush) * 16;
-            expand = (flush - 16) * 8;
+            offset = (flush - 16) * 8;
         }
-        right = offset - expand * 2;
+        right = trail_timer - offset * 2;
         info = &KCntTexInfo[FLASH_START];
         power = 1000;
-        left = offset + expand * 2;
+        left = trail_timer + offset * 2;
         color = 0x100808080ULL | ((u64)alpha << 24);
         for (i = 0; i < COUNT_DIGITS; i++) {
             s = &packet->sprite[FLASH_START + i];
@@ -175,8 +175,8 @@ void KCNT_DrawCount(void)
             } else {
                 int top_y, bottom_x;
 
-                top = info->y - expand * 4;
-                bottom = info->y + expand * 4 + 144;
+                top = info->y - offset * 4;
+                bottom = info->y + offset * 4 + 144;
                 s->corners[0].x = (gScreenX + left) << 4;
                 top_y = gScreenY;
                 top_y += top / gResV_div;
