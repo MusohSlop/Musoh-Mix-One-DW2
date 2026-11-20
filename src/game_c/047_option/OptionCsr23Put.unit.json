@@ -15,9 +15,10 @@
     "0x27b718"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 198,
+  "state": "exact",
+  "score": 0,
   "note": "Verified menu command union, glyph packet, two-animation message, selection table and adjacent coordinate output fields. Correct disabled-list clear order reduces 283 to 281. Frame-address spelling is neutral. Canonical volatile divider declaration recovers four reads and 720-byte code but worsens scheduling (359 to 361), so the prior declaration is retained in this nonmatching draft.",
   "s3_r13": "281 to 198. gResV_div is now declared volatile, the canonical declaration (359 on its own). Each vertex is written as explicit px/py temporaries plus z/x/y stores, which scores the same as the inline helpers and lets a climber reorder them. A 560 s block-move climb (s5 blk.py) found that storing vertex[1].x right after px1, before py1 is computed, drops 356 to 198. Applying the same order to all four vertices is worse (460-520). Remaining: local-alloc register names in the per-vertex block (the original's sprite base is a1, ours a3).",
-  "s3_r28_helperGG": "198: in all four vertices the original puts the OffsetX result in t7 untied from its input (addiu a0,v0,8; addiu t7,v0,-28; movn t7,a0,s0) - a shared, multiply-dying variable in global alloc; ours ties in place. Shared px gives identical bytes (the inline's return pseudo carries the movn); hand ?:/if-else into px 306 (-4 B, loses a position.x re-read); shared py too 273. Next: make the ?: destination itself one shared variable while keeping the inline's operand reads."
+  "s3_r28_helperGG": "198: in all four vertices the original puts the OffsetX result in t7 untied from its input (addiu a0,v0,8; addiu t7,v0,-28; movn t7,a0,s0) - a shared, multiply-dying variable in global alloc; ours ties in place. Shared px gives identical bytes (the inline's return pseudo carries the movn); hand ?:/if-else into px 306 (-4 B, loses a position.x re-read); shared py too 273. Next: make the ?: destination itself one shared variable while keeping the inline's operand reads.",
+  "s3_r29_helperNN": "MATCH: one loop-scope int px, py shared by all four vertices in FreePut's statement order (px, py, then z/x/y stores), and the OffsetX ?: written straight into px through a block-local operand ({ int x = oid[i + 4].xN + position.x; px = i ? x + 8 : x - 28; }) so the movn lands in the shared px (t7, untied)."
 }

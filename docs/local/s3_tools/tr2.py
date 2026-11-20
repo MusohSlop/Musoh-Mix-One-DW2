@@ -4,7 +4,8 @@ unit, local, name = sys.argv[1], sys.argv[2], sys.argv[3]
 rest = ' '.join(sys.argv[4:])
 if local != '-':
     pass
-    remote = f'/home/dw2/dw2-cache/s3/in_{name}.src'
+    import uuid
+    remote = f'/home/dw2/dw2-cache/s3/in_{name}_{uuid.uuid4().hex[:8]}.src'
     vm.put(os.path.abspath(local), remote)
 else:
     remote = '-'
