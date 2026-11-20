@@ -24,6 +24,13 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 ## State (update every round)
 
+- Rounds 61-65 (11-20 03:15Z-04:15Z): patch 12 merged by main (9298e7e0); OpenGobjectFile and sceGsSetDefDispEnv exact and
+  committed (ac06875c, e46a584b) but not gated: gate.py needs a proof base that includes the pin12 merge (asked main). Helpers
+  are resumed with SendMessage: A = af79c3c61ddc720b5 (init_stage_fog 2, draw_event_flag 2), B = a7b4cd9c04f4ae250
+  (ShiftOfView 14, still_gtmake 24), C = a013cc3c627aa74ae (g_SetEventSpecial 2, _initRefImages 137); all claims mine.
+  New lever (C): repeated divisions leave silent div_traps that still take sched2 issue slots; jump2's delete_noop_moves
+  also runs after sched2. Parked: _getRef0 688 (no madd patch; s-register pressure), ScissorTriangle 2 (166 re-profile
+  is reverted to 990721 if it never closes).
 - Rounds 21-23 (11-19 15:50Z-17:00Z): free queue empty in every lane, so helpers work stale parks (claim.py next --dry
   --parks 2, then take). Helpers are fresh subagents each batch, briefed from scratchpad brief_r23.md (rules, guest paths,
   levers). Exact: LoadPixel (cd17d1a4), move_to_target_org (44158886). Narrowed: SetAutomaticLightInfo 364 (rebound

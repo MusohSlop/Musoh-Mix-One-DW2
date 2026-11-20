@@ -21,6 +21,13 @@ struct GsModeWord { short value; };
 	(((u_long)(magh) << 23) | ((u_long)(magv) << 27) | ((u_long)(dh) << 44) | \
 	 (u_long)(dx) | ((u_long)(dy) << 12) | ((u_long)(dw) << 32))
 
+/* Horizontal magnification written out at each use, as an expression macro: CSE keeps one div
+   per arm but each of the three divisions leaves its own div_trap. The second and third traps
+   anti-depend on the first (memory flush), so mips.md prints nothing for them, but in sched2 they
+   still take issue slots and chain the first trap's priority to 6: it ties the dy andi and wins on
+   insn order, so the trap is issued right after the div as in the original. */
+#define MAGH ((2560 + w - 1) / w)
+
 void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short dx, short dy)
 {
 	disp->pmode = SCE_GS_SET_PMODE(0, 1, 1, 1, 0, 0);
@@ -30,37 +37,24 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
 		else
 			disp->smode2 = 1;
 	} else {
-		/* FAKEMATCH: identical-arm sign tests. The duplicated smode2 stores add sched1 live length
-		   to the long-lived parameters, so dx (10/80) ranks below the frame-mode dy<<12 temps
-		   (3/23): the temps take t0 and dx keeps t3 as in the original. jump2 merges the three
-		   arms and deletes both tests, so no code is left. */
-		if ((int)disp < 0)
-			disp->smode2 = 2;
-		else if (psm < 0)
-			disp->smode2 = 2;
-		else
-			disp->smode2 = 2;
+		disp->smode2 = 2;
 	}
 	disp->dispfb = SCE_GS_SET_DISPFB(0, ((w + 63) >> 6) & 0x3f, psm & 0xf, 0, 0);
 	if (GS_MODE(sceGsOutMode) == 2) {
 		if (GS_MODE(sceGsInterMode) == 1) {
-			int magh = (2560 + w - 1) / w;
-			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * magh) + 636) & 0xfff, (50 + dy) & 0xfff,
-				magh - 1, 0, magh * w - 1, (GS_MODE(sceGsFFMode) ? h * 2 : h) - 1);
+			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * MAGH) + 636) & 0xfff, (50 + dy) & 0xfff,
+				MAGH - 1, 0, MAGH * w - 1, (GS_MODE(sceGsFFMode) ? h * 2 : h) - 1);
 		} else {
-			int magh = (2560 + w - 1) / w;
-			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * magh) + 636) & 0xfff, (25 + dy) & 0xfff,
-				magh - 1, 0, magh * w - 1, h - 1);
+			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * MAGH) + 636) & 0xfff, (25 + dy) & 0xfff,
+				MAGH - 1, 0, MAGH * w - 1, h - 1);
 		}
 	} else if (GS_MODE(sceGsOutMode) == 3) {
 		if (GS_MODE(sceGsInterMode) == 1) {
-			int magh = (2560 + w - 1) / w;
-			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * magh) + 676) & 0xfff, (72 + dy) & 0xfff,
-				magh - 1, 0, magh * w - 1, (GS_MODE(sceGsFFMode) ? h * 2 : h) - 1);
+			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * MAGH) + 676) & 0xfff, (72 + dy) & 0xfff,
+				MAGH - 1, 0, MAGH * w - 1, (GS_MODE(sceGsFFMode) ? h * 2 : h) - 1);
 		} else {
-			int magh = (2560 + w - 1) / w;
-			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * magh) + 676) & 0xfff, (36 + dy) & 0xfff,
-				magh - 1, 0, magh * w - 1, h - 1);
+			disp->display = SCE_GS_SET_DISPLAY(((u_long)(dx * MAGH) + 676) & 0xfff, (36 + dy) & 0xfff,
+				MAGH - 1, 0, MAGH * w - 1, h - 1);
 		}
 	} else {
 		printf("sceGsDefDispEnv:Not support displaymode for %d!!\n", GS_MODE(sceGsOutMode));
