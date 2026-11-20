@@ -223,7 +223,9 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
 - sched1-only barrier (`g_SetEventSpecial`): `{ int never = v != 0; if (never & 2) x.field = 0; }` (the dead arm must
   hold a store). combine folds the test but leaves a jump around the dead store, which ends the block in sched1;
   jump2 deletes jump and store after reload, so sched2 sees one block and no code remains (FAKEMATCH). For rows
-  whose sched1 order is wrong but sched2 is fine (`init_stage_fog`, `draw_event_flag`).
+  whose sched1 order is wrong but sched2 is fine. Caveat (s5): the jump-around is also a local-alloc block
+  boundary, so values live across it become global pseudos; it only works when those values are already global
+  (on init_stage_fog and KPutsStandard it fixes the order but breaks the registers).
 - Zero-byte filler from combine's block-head USE (`g_SetEventName`): `never = length & 1; memcpy(buf, text, length +
   ((never << 1) & 1));` combine folds the zero and deletes the setter, and distribute_notes leaves `(use never)` at
   the block head, which takes a sched2 slot and prints nothing. `never` needs a real life in another block where its
