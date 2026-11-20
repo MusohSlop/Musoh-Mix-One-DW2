@@ -70,6 +70,53 @@ static __inline__ int can_target_on_field(Group *group, u8 flags, int mode)
  return allow;
 }
 
+/* FAKEMATCH: per-call copies of can_target_on_field for the two scan-loop calls (blocked select
+   as if/else there; the player call keeps the skip form so cse still sees secondary == 1) */
+static __inline__ int can_target_on_field_scan(Group *group, u8 flags, int mode)
+{
+ int allow = 0;
+ if ((unsigned int)(group->definition->style - 2) < 2) {
+  allow = 1;
+ } else if (mode) {
+  if (flags) {
+   if (group->field_flags & flags) {
+    allow = 1;
+   } else {
+    if (field_wall_data[group->from.x * 2 + 1][group->from.z * 2 + 1] & 8) allow = 1; else allow = 0;
+   }
+  }
+ } else if (!flags) {
+  allow = 1;
+ } else {
+  /* FAKEMATCH: nested do/while(0) doubles the loop-depth weight of the hoisted 1 (cmove source)
+     so global alloc gives it s3 ahead of i; the next label (0x320) is already 8-aligned */
+  { int blocked; if (group->field_flags & 1) blocked = flags & 2; else blocked = flags & 1;
+    do { do { allow = 0; if (!blocked) allow = 1; } while (0); } while (0); }
+ }
+ return allow;
+}
+
+static __inline__ int can_target_on_field_pick(Group *group, u8 flags, int mode)
+{
+ int allow = 0;
+ if ((unsigned int)(group->definition->style - 2) < 2) {
+  allow = 1;
+ } else if (mode) {
+  if (flags) {
+   if (group->field_flags & flags) {
+    allow = 1;
+   } else {
+    if (field_wall_data[group->from.x * 2 + 1][group->from.z * 2 + 1] & 8) allow = 1; else allow = 0;
+   }
+  }
+ } else if (!flags) {
+  allow = 1;
+ } else {
+  { int blocked; if (group->field_flags & 1) blocked = flags & 2; else blocked = flags & 1; allow = 0; if (!blocked) allow = 1; }
+ }
+ return allow;
+}
+
 int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
                             int mode, float limit)
 {
@@ -108,13 +155,13 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
                     continue;
                 if (!secondary && (unsigned int)(enemy->move - 3) < 2)
                     continue;
-                if (!primary && !can_target_on_field(group, enemy->field_flags, mode))
+                if (!primary && !can_target_on_field_scan(group, enemy->field_flags, mode))
                     continue;
                 dx = group->target[0] - enemy->x;
                 dz = group->target[1] - enemy->z;
                 distance = dx * dx + dz * dz;
                 if (primary) {
-                    if (can_target_on_field(group, enemy->field_flags, mode) &&
+                    if (can_target_on_field_pick(group, enemy->field_flags, mode) &&
                         distance < limit && check_influence(group, enemy, mode)) {
                         primary = 0;
                         nearest = limit;
