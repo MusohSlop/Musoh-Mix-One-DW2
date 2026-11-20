@@ -3,10 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-991111-01",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
     "2.9-ee-991111a",
-    "--flag=-fno-gcse",
     "--language",
     "c++",
     "--flag=-fno-exceptions"
@@ -21,7 +20,7 @@
   "tier": "exact-macro",
   "state": "nonmatching",
   "note": "wave091 A: recovered scalar cylinder intersection and original VU pipeline through nine shared primitives reviewed and added by root. Compiled via root tools/cc.py against its shared header; whole checker MISMATCH (valid), 1228 vs 1260 bytes. Original negative-cap normal behavior preserved.",
-  "score": 59,
+  "score": 51,
   "clip_flag_lifetime": "Check the current-position flags before computing the radius and keep the previous-position flags in the original clip word. The checker resolves all four relocations and compares 1232 candidate bytes against 1260 original bytes.",
   "blocker": "Callee-save stores (ra, s2, f20-f22, this/normal copies) sit after the PROJECT VU block in the original. Both PROJECT and PROJECT_NM are asm volatile, so sched2 cannot move saves across them; only a non-volatile, no-memory-clobber form could, which needs a new reviewed macro. Remaining register-only gap: the original keeps t and fraction quotients out of the numerator register (div.s f2,f0,x) and keeps the 1.0f register live in the cap paths.",
   "continue_e_phase": "Three checks: baseline172; direct current/delta field dataflow191 rejected; native scalar cylinder-radius helper172 neutral. Remaining VU/prologue motion, float zero stores and scalar temporary copies require a fresh cause; no source change.",
@@ -29,5 +28,6 @@
   "s3_r11": "142 to 59 with four source changes. (1) radiusSquared and motionSquared read the fields directly before y/z and dy/dz are taken, which gives the original mov.s copies and the 1260-byte size. (2) Each cap normal stores zero through a block-local float, so y/z become SWC1 of mtc1 zero; 'normal.x=c; normal.y=normal.z=zero;' gives the original y, x, z store order. (3) The contact address is taken into a pointer before the first LERP, so v0 holds it across the LERP as in the original. Tried with no effect: a shared function-scope t, explicit unions, complement-first evaluation. PROJECT_NM scores 102 (it renames s1-s4 and still keeps the saves before the asm).",
   "s3_r20": "Trial macros, local to the trial only and not in the header: a non-volatile PROJECT with the memory clobber scores 54, without the clobber 55, and the NM form non-volatile 92. None of them lets the callee-save stores cross the VU block, which still sit before it. So the 59 to 54 gain comes from incidental register shifts, and it is not worth a shared-header macro.",
   "s3_r28_helperEE": "The blocker is real but s3_r20 is wrong: a local non-volatile PROJECT macro without a memory clobber (helperEE/cy1.cpp, 55) sinks the ra/s2/f20-f22 saves and the this/a3/f12 copies below the cfc2 as in the original, so the barrier is the volatile+memory EE_VU0_COLLISION_PROJECT. Still differs: s1/s0 and f23 saves sink too far, clip reg v1 vs v0, quotients f0 vs f2. Needs a reviewed ee_macros.h change.",
-  "s3_r28_helperHH": "Macro study (not installed, no match): a local non-volatile PROJECT variant with the same asm text, operand order, no memory clobber and clobbers $4/$7/$f12 (scratch helperHH/v/c03.cpp) scores 40: clip v0, currentClip a1, s1/s0/f23 saves before and ra/s2/f20-f22 after the asm as in the original, but it forces the this/normal/damping copies before the asm (orig after cfc2). Remaining gaps are outside PROJECT: t/fraction quotients f0 vs f2, cap complement sub.s f21,f21,f0 vs sub.s f0,f21,f2 and mfc1 order, contact pointer cp a0 vs v0. m inputs 54, =m outputs 76, operand reorders 55-59, +r 57, =&r 44 (+4 B), nonvolatile+memory 54. Only this file uses the macros."
+  "s3_r28_helperHH": "Macro study (not installed, no match): a local non-volatile PROJECT variant with the same asm text, operand order, no memory clobber and clobbers $4/$7/$f12 (scratch helperHH/v/c03.cpp) scores 40: clip v0, currentClip a1, s1/s0/f23 saves before and ra/s2/f20-f22 after the asm as in the original, but it forces the this/normal/damping copies before the asm (orig after cfc2). Remaining gaps are outside PROJECT: t/fraction quotients f0 vs f2, cap complement sub.s f21,f21,f0 vs sub.s f0,f21,f2 and mfc1 order, contact pointer cp a0 vs v0. m inputs 54, =m outputs 76, operand reorders 55-59, +r 57, =&r 44 (+4 B), nonvolatile+memory 54. Only this file uses the macros.",
+  "s4_r28": "Dropped the disallowed 991111-01 + -fno-gcse (s4 helper). Plain 990721 cannot match: the original has two nops before every div.s/sqrt.s (18 missing; 990721 best 135 shared / 116 local macro). On 990721-divnop (all six exact 141 units still MATCH under divnop, so a TU re-profile is possible when this matches): 51 with the shared macros (one function-scope ScalarBits complement, cap fractions held as ScalarBits unions), 32 with a local EE_VU0_COLLISION_PROJECT_NOMEM variant (same asm text, not volatile, no memory clobber, clobbers $4/$7/$f12; s4 scratch cwp_nomem32_keep.cpp; not landed, no match). Left: this/a3/f12 copies before the asm; local-alloc ties each quotient to its numerator (f0 vs original f2); the cap complement takes the dying 1.0 register f21 (original f0), which sets cp/mfc1 regs."
 }

@@ -2,6 +2,10 @@
  * CCollisionObject::vu0LoadMatrix. Scalar intersection work remains C++;
  * the shared VU0 primitives preserve the original coprocessor pipeline. */
 #include "ee_macros.h"
+/* Precise-memory variant: the three 16-byte outputs and both 16-byte inputs
+ * are explicit operands. No blanket memory clobber. The original cylinder
+ * prologue moves unrelated register-save stores across this sequence; the
+ * conservative PROJECT form prevents that. Coprocessor instructions are unchanged. */
 
 extern "C" float sqrtf(float);
 
@@ -69,6 +73,7 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
         return false;
 
     int cap=0;
+    ScalarBits complement;
     float motionSquared=delta.y*delta.y+delta.z*delta.z;
     float dy=delta.y, dz=delta.z;
     if (!clip && previous.y*previous.y+previous.z*previous.z<1.0f) {
@@ -100,23 +105,27 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
         EE_VU0_CYLINDER_RADIAL_CANDIDATE(cp);
         if (contact.x<-1.0f) {
             cap=1;
-            float fraction=(previous.x+1.0f)/delta.x;
+            ScalarBits fraction;
+            fraction.value=(previous.x+1.0f)/delta.x;
             {
                 float zero = 0.0f;  /* held in an FPR for both SWC1 stores */
                 normal.x = -1.0f;
                 normal.y = normal.z = zero;
             }
-            EE_VU0_COLLISION_LERP(FloatBits(fraction), FloatBits(1.0f-fraction));
+            complement.value=1.0f-fraction.value;
+            EE_VU0_COLLISION_LERP(fraction.bits, complement.bits);
             EE_VU0_COLLISION_LOAD_NORMAL(&normal);
         } else if (contact.x>1.0f) {
             cap=1;
-            float fraction=(previous.x-1.0f)/delta.x;
+            ScalarBits fraction;
+            fraction.value=(previous.x-1.0f)/delta.x;
             {
                 float zero = 0.0f;  /* held in an FPR for both SWC1 stores */
                 normal.x = 1.0f;
                 normal.y = normal.z = zero;
             }
-            EE_VU0_COLLISION_LERP(FloatBits(fraction), FloatBits(1.0f-fraction));
+            complement.value=1.0f-fraction.value;
+            EE_VU0_COLLISION_LERP(fraction.bits, complement.bits);
             EE_VU0_COLLISION_LOAD_NORMAL(&normal);
         }
     }
