@@ -55,15 +55,18 @@ static __inline__ long set_clut(TextureSize *sz, long adr, int psm, int w, int h
 
 static __inline__ long set_tex(TextureSize *sz, long adr, int psm, int w, int h)
 {
+    long size;
+
     sz->width = w;
     sz->height = h;
     get_buff_w(psm, &sz->width, &sz->height);
     gulTexData[tex_buff_num].w = sz->width;
     gulTexData[tex_buff_num].h = sz->height;
     gulTexData[tex_buff_num].adr = adr;
+    size = calc(psm, sz->width, sz->height);
     gulTexData[tex_buff_num].psm = psm;
     tex_buff_num++;
-    return adr + calc(psm, sz->width, sz->height);
+    return adr + size;
 }
 
 void init_texture_buffer(void)
@@ -77,23 +80,20 @@ void init_texture_buffer(void)
     long tex_adr;
     int i, j;
     unsigned short w, h;
-    unsigned short *fbh = &fb.height;
-    TexBuffData *game_textures = game_gulTexData;
-    TexBuffData *main_palettes = main_gulClutData;
 
     w = gResH / 64 * 64;
     h = gResV / 64 * 64;
     fb.width = w;
-    gulTexData = game_textures;
-    gulClutData = main_palettes;
+    gulTexData = game_gulTexData;
+    gulClutData = main_gulClutData;
     fb.height = h;
     clut_buff_num = 0;
-    get_buff_w(2, &fb.width, fbh);
+    get_buff_w(2, &fb.width, &fb.height);
     fbsize = fb.width * fb.height / 2;
     fb.width = 64;
     h = gResV % 64 / 32 * 32;
     fb.height = h;
-    get_buff_w(2, &fb.width, fbh);
+    get_buff_w(2, &fb.width, &fb.height);
     adr = fbsize;
     for (i = 0; i < gResH / 64; i++) {
         adr += fb.width * fb.height / 2;
@@ -123,16 +123,16 @@ void init_texture_buffer(void)
     }
     fb.width = gResH;
     fb.height = gResV;
-    get_buff_w(50, &fb.width, fbh);
+    get_buff_w(50, &fb.width, &fb.height);
     fbsize = fb.width * fb.height / 2;
     adr = fbsize * 3;
-    for (j = 0; j < 320; j++) {
+    for (i = 0; i < 320; i++) {
         adr = set_clut(&sz, adr, 2, 16, 16);
     }
-    for (j = 0; j < 8; j++) {
+    for (i = 0; i < 8; i++) {
         adr = set_clut(&sz, adr, 0, 16, 16);
     }
-    for (j = 0; j < 32; j++) {
+    for (i = 0; i < 32; i++) {
         adr = set_clut(&sz, adr, 0, 8, 2);
     }
 
@@ -141,37 +141,37 @@ void init_texture_buffer(void)
     adr = set_tex(&sz, adr, 20, 768, 256);
     adr = set_tex(&sz, adr, 20, 256, 256);
     adr = set_tex(&sz, adr, 20, 1024, 256);
-    for (j = 0; j < 24; j++) {
+    for (i = 0; i < 24; i++) {
         adr = set_tex(&sz, adr, 19, 256, 256);
     }
     adr = set_tex(&sz, adr, 19, 256, 128);
     adr = set_tex(&sz, adr, 19, 256, 128);
     adr = set_tex(&sz, adr, 19, 256, 64);
     adr = set_tex(&sz, adr, 20, 256, 256);
-    for (j = 0; j < 12; j++) {
+    for (i = 0; i < 12; i++) {
         adr = set_tex(&sz, adr, 19, 256, 256);
     }
     adr = set_tex(&sz, adr, 19, 512, 128);
-    for (j = 0; j < 4; j++) {
+    for (i = 0; i < 4; i++) {
         adr = set_tex(&sz, adr, 20, 256, 256);
     }
     adr = set_tex(&sz, adr, 19, 256, 128);
     adr = set_tex(&sz, adr, 20, 512, 256);
 
     gulTexData = csel_gulTexData;
-    gulClutData = main_palettes;
+    gulClutData = main_gulClutData;
     tex_buff_num = 0;
     adr = tex_adr;
     adr = set_tex(&cs, adr, 20, 768, 256);
     adr = set_tex(&cs, adr, 20, 256, 256);
     adr = set_tex(&cs, adr, 20, 1024, 256);
-    for (j = 0; j < 29; j++) {
+    for (i = 0; i < 29; i++) {
         adr = set_tex(&cs, adr, 19, 256, 256);
     }
     adr = set_tex(&cs, adr, 19, 640, 448);
     adr = set_tex(&cs, adr, 19, 64, 64);
     adr = set_tex(&cs, adr, 19, 512, 384);
-    for (j = 0; j < 8; j++) {
+    for (i = 0; i < 8; i++) {
         adr = set_tex(&cs, adr, 19, 256, 128);
     }
     adr = set_tex(&cs, adr, 20, 160, 224);
@@ -181,16 +181,16 @@ void init_texture_buffer(void)
     gulTexData = ending_gulTexData;
     gulClutData = ending_gulClutData;
     clut_buff_num = 0;
-    for (j = 0; j < 280; j++) {
+    for (i = 0; i < 280; i++) {
         adr = set_clut(&ed, adr, 2, 8, 2);
     }
-    for (j = 0; j < 16; j++) {
+    for (i = 0; i < 16; i++) {
         adr = set_clut(&ed, adr, 2, 8, 2);
     }
     tex_buff_num = 0;
     adr = set_tex(&ed, adr, 0, 320, 320);
     adr = set_tex(&ed, adr, 0, 320, 320);
     adr = set_tex(&ed, adr, 20, 1024, 1024);
-    gulTexData = game_textures;
-    gulClutData = main_palettes;
+    gulTexData = game_gulTexData;
+    gulClutData = main_gulClutData;
 }

@@ -1,3 +1,23 @@
+/* FAKEMATCH: cc1 carries state across functions in one TU (combine/nonzero-bits bookkeeping), and
+   the original's andi 0xff on u->action only appears after the real predecessor battle_algo_unit_range1
+   (0x234e08) has been compiled. A renamed static copy of it is compiled first; only the target symbol
+   is checked. Main's decision 11-19 23:32Z. */
+#define Unit Unit_a
+#define cavalry cavalry_a
+#define wait_mode wait_mode_a
+#define mounted mounted_a
+#define check_jump_attack check_jump_attack_a
+typedef struct Unit{unsigned char p[0x10];short max,charge;unsigned char active,p1[2],type,p2[9],flags,p3,skill,weapon,p4[13];unsigned short timer;unsigned char p5[0x40];unsigned int*status;unsigned char p6[0x16c];unsigned int state;}Unit;
+extern int rand(void),check_jump_attack(void*,Unit*,Unit*);
+extern unsigned char battle_percentage[2][10][9];extern unsigned short available_flag[2][8];
+static __inline__ int mounted(Unit*u){if(!u->active||u->type!=6)return 0;return 1;}
+static void cavalry_tu_prelude(void*g,Unit*u,Unit*t){int special,allowed,skill,weapon,n,r;special=mounted(u);skill=u->skill;weapon=u->weapon;allowed=1;if(*t->status&0x2000)allowed=0;else if(u->type>=4&&(*t->status&0x800))allowed=0;if(allowed){r=rand()%100;if(available_flag[special][weapon]&0x10)n=battle_percentage[special][skill][0];else n=battle_percentage[special][skill][0]+battle_percentage[special][skill][1];if(r<=n){u->flags|=0x10;return;}if(available_flag[special][weapon]&0x10)n+=battle_percentage[special][skill][1];if(r<=n){u->flags|=0x20;return;}n+=battle_percentage[special][skill][2];if(r>n&&(available_flag[special][weapon]&0x100)){u->flags|=0x40;return;}}u->state|=0x14000;u->flags&=~2;u->timer=80;}
+
+#undef Unit
+#undef cavalry
+#undef wait_mode
+#undef mounted
+#undef check_jump_attack
 typedef struct Unit {
     unsigned char pad00[0x10];
     short max, charge;

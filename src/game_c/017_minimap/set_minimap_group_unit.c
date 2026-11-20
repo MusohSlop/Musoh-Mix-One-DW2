@@ -49,7 +49,7 @@ typedef struct MiniGroupInfo {
 #define MM_TRI_VERTEX(n, src) \
     { float *md; MiniGroupInfo *info; \
     sceVu0ApplyMatrix(&t, &m, src); \
-    md = mini_map_data[mm_data.size]; \
+    { float (*mt)[4] = mini_map_data; md = mt[mm_data.size]; } \
     info = pgroup_buff.info; \
     t.v[0] += pos[0] + info->x * md[0] / 80000.0f; \
     t.v[1] *= 0.5f; \
@@ -68,6 +68,7 @@ void set_minimap_group_unit(float *pos, float *scale)
     MiniMatrix m;
     MiniVector tri[4];
     MiniGroupInfo *info;
+    MiniGroupInfo *ia, *ic;
     GroupBuff *g;
     MarkerBody *marker;
     float *md;
@@ -109,21 +110,21 @@ void set_minimap_group_unit(float *pos, float *scale)
     for (side = 0; side < 2; side++) {
         for (i = 0; i < 255; i++) {
             if (g->visible) {
-                info = g->info;
+                ia = g->info;
                 md = mini_map_data[mm_data.size];
                 marker = &((MarkerPacket *)g->packet)[MM_BUFFER].body;
                 mx = md[0];
                 mz = md[1];
-                t.v[0] = pos[0] + -3.5f + info->x * mx / 80000.0f;
-                t.v[1] = pos[1] + -1.75f + (mz - info->z * mz / 80000.0f);
-                t.v[2] = pos[0] + 3.5f + info->x * mx / 80000.0f;
-                t.v[3] = pos[1] + 1.75f + (mz - info->z * mz / 80000.0f);
+                t.v[0] = pos[0] + -3.5f + ia->x * mx / 80000.0f;
+                t.v[1] = pos[1] + -1.75f + (mz - ia->z * mz / 80000.0f);
+                t.v[2] = pos[0] + 3.5f + ia->x * mx / 80000.0f;
+                t.v[3] = pos[1] + 1.75f + (mz - ia->z * mz / 80000.0f);
                 sceVu0FTOI4Vector(&f, &t);
                 {
                     unsigned short x0 = f.v[0], y0 = f.v[1], x1 = f.v[2], y1 = f.v[3];
+                    marker->xyz0.z = 0xffff;
                     marker->xyz0.x = x0;
                     marker->xyz0.y = y0;
-                    marker->xyz0.z = 0xffff;
                     marker->xyz1.x = x1;
                     marker->xyz1.y = y1;
                     marker->xyz1.z = 0xffff;
@@ -146,8 +147,8 @@ void set_minimap_group_unit(float *pos, float *scale)
                         c[3] = (mm_data.alpha << 6) / 30;
                     }
                 }
-                info = g->info;
-                if (info->state == 2) {
+                ic = g->info;
+                if (ic->state == 2) {
                     if (g->timer < 60) {
                         c[0] += (255 - c[0]) * g->timer / 60;
                         c[1] += (255 - c[1]) * g->timer / 60;
@@ -157,8 +158,8 @@ void set_minimap_group_unit(float *pos, float *scale)
                         c[1] = 255 - (255 - c[1]) * (g->timer - 60) / 60;
                         c[2] = 64 - (64 - c[2]) * (g->timer - 60) / 60;
                     }
-                } else if (info->leader[16] == 1) {
-                    if (info->side == 0) {
+                } else if (ic->leader[16] == 1) {
+                    if (ic->side == 0) {
                         if (g->timer < 60) {
                             c[0] = 64; c[1] = 64; c[2] = 128;
                         } else {

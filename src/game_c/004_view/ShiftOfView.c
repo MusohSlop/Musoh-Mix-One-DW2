@@ -187,7 +187,8 @@ int ShiftOfView(VuVector target, VuVector dir, float pitch, float height, float 
         view->pos.v.z = ee_vu0_cos(angle) * r + target[2];
     }
     view->pos.v.y += (ny - view->pos.v.y) * rate;
-    if (ColliSetTransparent(view, target, view->pos.f, hit, normal, 1)) {
+    hitf = ColliSetTransparent(view, target, view->pos.f, hit, normal, 1);
+    if (hitf) {
         hit[1] -= ee_vu0_dist2d(hit, &view->pos);
         ee_copy16(&view->pos, hit);
     }

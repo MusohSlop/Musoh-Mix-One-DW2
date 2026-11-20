@@ -5,16 +5,59 @@ void still_gtmake(int index)
     int frame;
 
     for (frame = 0; frame < 2; frame++) {
-        StillPacket *packet = (StillPacket *)((char *)ecp + index * 144 + frame * 1152 + 0x140);
+        EndingWork *w = (EndingWork *)((StillPacket *)ecp + frame * 8 + index);
         int x, y;
 
-        still_init_packet(packet);
-        x = gScreenX + (640 - still_wxy[index][0]);
-        packet->body.texture = ecp->texture[index];
-        packet->body.primitive = 0x35c;
-        still_color(&packet->body, 0x100808080ULL);
+        w->packet[0][0].header[0] = 0x11000000;
+        w->packet[0][0].header[1] = 0;
+        w->packet[0][0].header[2] = 0;
+        w->packet[0][0].header[3] = 0x50000008;
+        w->packet[0][0].tag[0] = VGT_TAG[0];
+        w->packet[0][0].tag[1] = VGT_TAG[1];
+        x = gScreenX;
+        x += 640;
+        x -= still_wxy[index][0];
+        w->packet[0][0].body.texture = ecp->texture[index];
+        w->packet[0][0].body.primitive = 0x35c;
+        {
+            u64 color = 0x100808080ULL;
+            w->packet[0][0].body.vertex[0].color = color;
+            w->packet[0][0].body.vertex[1].color = color;
+            w->packet[0][0].body.vertex[2].color = color;
+            w->packet[0][0].body.vertex[3].color = color;
+        }
         y = gScreenY + ((index & 1) ? 448 - still_wxy[index][1] : 0) / gResV_div;
-        still_coordinates(&packet->body, x, y, still_wxy[index][0], still_wxy[index][1] / gResV_div);
-        still_uv(&packet->body, still_wxy[index][0], still_wxy[index][1]);
+        {
+            int cx = x, cy = y, width = still_wxy[index][0], height = still_wxy[index][1] / gResV_div;
+            int x1 = (cx + width) << 4, y1 = (cy + height) << 4;
+
+            cx <<= 4;
+            cy <<= 4;
+            w->packet[0][0].body.vertex[0].x = cx;
+            w->packet[0][0].body.vertex[0].y = cy;
+            w->packet[0][0].body.vertex[0].z = 65535;
+            w->packet[0][0].body.vertex[1].x = x1;
+            w->packet[0][0].body.vertex[1].y = cy;
+            w->packet[0][0].body.vertex[1].z = 65535;
+            w->packet[0][0].body.vertex[2].x = cx;
+            w->packet[0][0].body.vertex[2].y = y1;
+            w->packet[0][0].body.vertex[2].z = 65535;
+            w->packet[0][0].body.vertex[3].x = x1;
+            w->packet[0][0].body.vertex[3].y = y1;
+            w->packet[0][0].body.vertex[3].z = 65535;
+        }
+        {
+            int height = still_wxy[index][1], width = still_wxy[index][0];
+            int u = width << 4, v = height << 4;
+
+            w->packet[0][0].body.vertex[0].u = 0;
+            w->packet[0][0].body.vertex[0].v = 0;
+            w->packet[0][0].body.vertex[1].u = u;
+            w->packet[0][0].body.vertex[1].v = 0;
+            w->packet[0][0].body.vertex[2].u = 0;
+            w->packet[0][0].body.vertex[2].v = v;
+            w->packet[0][0].body.vertex[3].u = u;
+            w->packet[0][0].body.vertex[3].v = v;
+        }
     }
 }

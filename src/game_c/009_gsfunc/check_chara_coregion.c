@@ -108,6 +108,14 @@ void check_chara_coregion(void)
             } else {
                 own_radius = 50.0f;
             }
+            /* FAKEMATCH: (count < 27) & 2 is always 0, but only combine (nonzero bits) folds it, after flow
+               has counted the dead arm as a second set of other_kind; that drops the sched1 birth boost on
+               the other-kind load, so it issues after &other and reorg puts it in the beq delay slot */
+            {
+                int never = count < 27;
+                if (never & 2)
+                    other_kind = 0;
+            }
             if (other_kind == 1) {
                 a = wrap_relative_angle(angle - opponent->angle);
                 if (ee_fabs_mask(a) < CC_PI / 2.0f) r = 140.0f;

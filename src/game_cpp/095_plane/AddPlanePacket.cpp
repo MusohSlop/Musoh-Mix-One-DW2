@@ -27,7 +27,7 @@ public:
  u32*AddPlanePacket(u32*,CTextureManager*);
 };
 u32*CEffect3D::AddPlanePacket(u32*packet,CTextureManager*textures){
- CMatrix view,transform,rotation;Color color;float inv=1.0f/128.0f,frames=16.0f;
+ CMatrix view,transform,rotation;Color color;int frame;float inv=1.0f/128.0f,frames=16.0f;int last=15;unsigned char a64=64;unsigned char g128=128;
  CSceneManager::m_pCamera->GetLookAtCameraMatrix(view);
  Plane*plane=planes;PlaneInfo*info=planeInfo;
  for(int remaining=19;remaining>=0;remaining--,plane++,info++){
@@ -40,9 +40,10 @@ u32*CEffect3D::AddPlanePacket(u32*packet,CTextureManager*textures){
   sceVu0MulMatrix(t->value,view.value,t->value);
   sceVu0CopyVector(t->value[3],plane->position);
   switch(info->type){
-   case 0:color.r=color.g=color.b=128;color.a=64;packet=textures->AddChunk(packet,7,0);packet=g_MakeParticleDataPacketCNT(packet,vNormalStq,vPlane);break;
-   case 2:color.r=color.g=color.b=128;color.a=64;packet=textures->AddChunk(packet,8,0);packet=g_MakeParticleDataPacketCNT(packet,vNormalStq,vPlane);break;
-   case 1:case 3:{color.r=color.g=color.b=128;int frame=15-fptosi((float)plane->alpha*inv*frames);color.a=64;packet=textures->AddChunk(packet,9,0);packet=g_MakeParticleDataPacketCNT(packet,vHitStq[frame],vPlane);break;}
+   case 0:color.r=color.g=color.b=g128;color.a=a64;packet=textures->AddChunk(packet,7,0);packet=g_MakeParticleDataPacketCNT(packet,vNormalStq,vPlane);break;
+   case 1:{color.r=color.g=color.b=g128;frame=last-fptosi((float)plane->alpha*inv*frames);color.a=a64;packet=textures->AddChunk(packet,9,0);packet=g_MakeParticleDataPacketCNT(packet,vHitStq[frame],vPlane);break;}
+   case 2:color.r=color.g=color.b=g128;color.a=a64;packet=textures->AddChunk(packet,8,0);packet=g_MakeParticleDataPacketCNT(packet,vNormalStq,vPlane);break;
+   case 3:{color.r=color.g=color.b=g128;frame=last-fptosi((float)plane->alpha*inv*frames);color.a=a64;packet=textures->AddChunk(packet,9,0);packet=g_MakeParticleDataPacketCNT(packet,vHitStq[frame],vPlane);break;}
    default:continue;
   }
   packet=g_MakeParticlePacketCNT(packet,*t,(unsigned char*)&color);
