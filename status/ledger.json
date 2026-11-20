@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-20T04:06:58+00:00",
+ "generated_utc": "2026-11-20T04:34:43+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1554,7 +1554,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/008_mdlview/draw_model_vu1.c",
-   "score": 184
+   "score": 151
   },
   {
    "address": "0x20f290",
@@ -3136,9 +3136,8 @@
    "size": 2176,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/016_comalgo/init_comalgo.c",
-   "score": 170
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/init_comalgo.c"
   },
   {
    "address": "0x21ebb0",
@@ -3247,7 +3246,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/016_comalgo/move_comalgo.c",
-   "score": 230
+   "score": 4
   },
   {
    "address": "0x220c00",
@@ -3499,9 +3498,8 @@
    "size": 2612,
    "tu": "017_minimap.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/017_minimap/set_minimap_unit_unit.c",
-   "score": 69
+   "state": "exact-macro",
+   "unit": "main:src/game_c/017_minimap/set_minimap_unit_unit.c"
   },
   {
    "address": "0x224c80",
@@ -6386,9 +6384,8 @@
    "size": 1784,
    "tu": "030_gobcon.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/030_gobcon/OpenGobjectFile.c",
-   "score": 17
+   "state": "exact-macro",
+   "unit": "main:src/game_c/030_gobcon/OpenGobjectFile.c"
   },
   {
    "address": "0x247788",
@@ -7445,7 +7442,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/036_collisionf/CheckInFobj.c",
-   "score": 17
+   "score": 9
   },
   {
    "address": "0x250ed0",
@@ -8643,7 +8640,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KPutsLoopPlConvert.c",
-   "score": 140
+   "score": 48
   },
   {
    "address": "0x25af40",
@@ -10308,7 +10305,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/OptionAnimeCommandMove.c",
-   "score": 86
+   "score": 78
   },
   {
    "address": "0x278500",
@@ -10821,9 +10818,8 @@
    "size": 2296,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionOpEdCommonPut.c",
-   "score": 211
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdCommonPut.c"
   },
   {
    "address": "0x280f58",
@@ -11094,7 +11090,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/048_event/_SetEvScheduler.c",
-   "score": 267
+   "score": 32
   },
   {
    "address": "0x285758",
@@ -12212,7 +12208,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/052_farscene/draw_farscene.c",
-   "score": 648
+   "score": 384
   },
   {
    "address": "0x290288",
@@ -12256,9 +12252,8 @@
    "size": 468,
    "tu": "053_ending.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/053_ending/still_gtmake.c",
-   "score": 24
+   "state": "exact",
+   "unit": "main:src/game_c/053_ending/still_gtmake.c"
   },
   {
    "address": "0x2906c8",
@@ -13480,7 +13475,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/059_evefunc/g_SetEventSpecial.c",
-   "score": 4
+   "score": 2
   },
   {
    "address": "0x29e900",
@@ -14125,7 +14120,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/060_briefing/Bri_set.c",
-   "score": 1377
+   "score": 1358
   },
   {
    "address": "0x2a7a20",
@@ -15885,7 +15880,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/068_stgclear/get_replaydata.c",
-   "score": 522
+   "score": 463
   },
   {
    "address": "0x2b9468",
@@ -16429,9 +16424,8 @@
    "size": 632,
    "tu": "074_stopmess.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/074_stopmess/SMES_StartMess.c",
-   "score": 109
+   "state": "exact",
+   "unit": "main:src/game_c/074_stopmess/SMES_StartMess.c"
   },
   {
    "address": "0x2c27d0",
@@ -23522,9 +23516,8 @@
    "size": 576,
    "tu": "208_graphdev.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/208_graphdev/sceGsSetDefDispEnv.c",
-   "score": 8
+   "state": "exact",
+   "unit": "main:src/library/208_graphdev/sceGsSetDefDispEnv.c"
   },
   {
    "address": "0x2fe078",
@@ -27789,9 +27782,8 @@
    "size": 224,
    "tu": "289_init.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/289_init/_initRefImages.c",
-   "score": 137
+   "state": "exact",
+   "unit": "main:src/library/289_init/_initRefImages.c"
   },
   {
    "address": "0x3106a8",

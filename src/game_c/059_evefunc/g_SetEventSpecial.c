@@ -24,6 +24,8 @@ void g_SetEventSpecial(sceVu0FMATRIX transform, short *cmd, float angle)
     int i, id;
     float *p;
     float d;
+    /* FAKEMATCH: fire's address held across the loop end below (see case 7) */
+    EveFire *pf;
 
     switch (cmd[0]) {
     case 0:
@@ -32,24 +34,35 @@ void g_SetEventSpecial(sceVu0FMATRIX transform, short *cmd, float angle)
     case 1:
         g_InitEvSandSmoke1();
         break;
+    /* FAKEMATCH: do { } while (0) opened before the case 2 label and closed in front of case 7's
+       call. Its LOOP_BEG aligns the first label after it, which is the already 8-aligned case 2
+       label, and it adds no barrier inside a block. Its LOOP_END makes the call setup a scheduling
+       barrier, so the a1 = cmd[1] copy is no longer issued between the x and y adds. y's life
+       then ends one insn before x's, local-alloc gives y f3 and x f4, and the loads keep the order
+       z, x, y. The breaks inside the loop are returns (the same jump to the epilogue). pf has a
+       second use (the counter store), so combine cannot sink &fire into the a0 copy behind the
+       barrier. Left: that store is based on a0 instead of sp. */
+    do {
     case 2:
     case 3:
         g_InitEventPolyFog(cmd[0], cmd[1]);
-        break;
+        return;
     case 4:
         g_InitEvBlast();
-        break;
+        return;
     case 7: {
-        float y = transform[3][1];
         float x = transform[3][0];
+        float y = transform[3][1];
         float z = transform[3][2];
+        pf = &fire;
         fire.position[0] = cmd[1] + x;
         fire.position[1] = -(float)cmd[2] + y;
         fire.position[2] = -(float)cmd[3] + z;
-        fire.counter = cmd[4];
-        g_SetEffectFirePillarBlowUp(&fire, cmd[1]);
-        break;
+        pf->counter = cmd[4];
     }
+    } while (0);
+    g_SetEffectFirePillarBlowUp(pf, cmd[1]);
+    break;
     case 16:
         id = cmd[1];
         for (gobj = pGobjHead; gobj; gobj = gobj->next) {

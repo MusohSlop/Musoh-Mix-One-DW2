@@ -106,6 +106,8 @@ def main():
             if a.lane and a.lane != 'any' and a.lane not in LANES:
                 raise SystemExit(f'unknown lane {a.lane}; lanes: {" ".join(LANES)} any')
             done = exact_here()
+            # A row banked in any recorded tip is done even before main merges it, whatever came after.
+            done |= {e['addr'] for e in C.read_jsonl('events.jsonl') if e['ev'] == 'bank'}
             picked, parks = [], []
             for q in sorted(queue, key=lambda q: lanes.index(q['lane']) if q['lane'] in lanes else 99):
                 if q['lane'] not in lanes or q['addr'] in done:
@@ -151,12 +153,12 @@ def main():
                 print(f"{addr} {q.get('symbol', '')}: {state}; {own}")
             return 0
         if a.cmd == 'take':
-            done = exact_here()
+            done = exact_here() | {e['addr'] for e in C.read_jsonl('events.jsonl') if e['ev'] == 'bank'}
             ok = []
             for addr in addrs:
                 e = last.get(addr)
                 if addr in done:
-                    print(f'{addr}: already exact on main; not claimed')
+                    print(f'{addr}: already exact on main or banked in a recorded tip; not claimed')
                     continue
                 if live(e) and e['s'] != sess and not a.force:
                     print(f"{addr}: refused, live claim by {e['s']} since {e['t']}")

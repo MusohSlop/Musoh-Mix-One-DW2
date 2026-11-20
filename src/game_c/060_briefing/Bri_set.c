@@ -251,8 +251,7 @@ void Bri_set(void)
 
     }
     stage = brbuf->stage;
-    if (stage > 0 && brbuf->mode == 1)
-        stage++;
+    stage += stage > 0 && brbuf->mode == 1;
     switch (stage) {
     case 1:
         if (brbuf->wait != 0)

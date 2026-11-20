@@ -6,7 +6,7 @@ void still_gtmake(int index)
 
     for (frame = 0; frame < 2; frame++) {
         EndingWork *w = (EndingWork *)((StillPacket *)ecp + frame * 8 + index);
-        int x, y;
+        int x, y, width;
 
         w->packet[0][0].header[0] = 0x11000000;
         w->packet[0][0].header[1] = 0;
@@ -28,8 +28,12 @@ void still_gtmake(int index)
         }
         y = gScreenY + ((index & 1) ? 448 - still_wxy[index][1] : 0) / gResV_div;
         {
-            int cx = x, cy = y, width = still_wxy[index][0], height = still_wxy[index][1] / gResV_div;
-            int x1 = (cx + width) << 4, y1 = (cy + height) << 4;
+            int cx = x, cy = y, height, x1, y1;
+
+            width = still_wxy[index][0];
+            height = still_wxy[index][1] / gResV_div;
+            x1 = (cx + width) << 4;
+            y1 = (cy + height) << 4;
 
             cx <<= 4;
             cy <<= 4;
@@ -47,8 +51,12 @@ void still_gtmake(int index)
             w->packet[0][0].body.vertex[3].z = 65535;
         }
         {
-            int height = still_wxy[index][1], width = still_wxy[index][0];
-            int u = width << 4, v = height << 4;
+            int height, u, v;
+
+            width = still_wxy[index][0];
+            height = still_wxy[index][1];
+            u = width << 4;
+            v = height << 4;
 
             w->packet[0][0].body.vertex[0].u = 0;
             w->packet[0][0].body.vertex[0].v = 0;
