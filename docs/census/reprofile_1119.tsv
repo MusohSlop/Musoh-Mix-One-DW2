@@ -5,7 +5,7 @@ addr	symbol	score_own	score_allowed	verdict	blocking	profile
 0x294b18	pad_stagesel	43	None	blocked	set_pc_pos	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x21e330	init_comalgo	170	182	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111-01-swap
 0x214370	write_char	187	None	blocked	dprint	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
-0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	364	945	blocked	DisplayDebugInfo__16_GLOBAL_$N$g_padv,_GLOBAL_$I$g_pad	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	359	945	blocked	DisplayDebugInfo__16_GLOBAL_$N$g_padv,_GLOBAL_$I$g_pad	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
 0x2e4a50	CreateFlagData__10CClothDataiiffib	447	703	blocked	vu0LoadMatrix__16CCollisionObject	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
 0x295ec8	init_charsel	453	None	blocked	set_pc_pos	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
 0x294180	init_stagesel	591	None	blocked	set_pc_pos	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a

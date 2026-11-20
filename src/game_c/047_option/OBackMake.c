@@ -82,12 +82,11 @@ static inline void InitDesc(int id, int flags, int style)
     ((vertex)->color = (u64)(red) | ((u64)(green) << 8) | ((u64)(blue) << 16) \
                      | ((u64)128 << 24) | ((u64)1 << 32))
 
-#define SetColors(quad, red, green, blue) do { \
-    RGB(&(quad)->v[0], red, green, blue); \
-    RGB(&(quad)->v[1], red, green, blue); \
-    RGB(&(quad)->v[2], red, green, blue); \
-    RGB(&(quad)->v[3], red, green, blue); \
-} while (0)
+#define SetColors(quad, red, green, blue) ( \
+    RGB(&(quad)->v[0], red, green, blue), \
+    RGB(&(quad)->v[1], red, green, blue), \
+    RGB(&(quad)->v[2], red, green, blue), \
+    RGB(&(quad)->v[3], red, green, blue))
 
 static inline void XY(Vertex *vertex, int y, int x)
 {
@@ -114,6 +113,8 @@ void OBackMake(int id)
     Packet *packet;
     Quad *quad;
     Image *image;
+    int px, py;
+    int pw, ph;
 
     switch (id) {
     case 0 ... 1:
@@ -136,7 +137,6 @@ void OBackMake(int id)
     packet->header[3] = 0x50000008;
     packet->tag[1] = VGT_TAG[1];
     quad->texture = OTexGet(id, 2);
-    image = &oid[id];
     /* Triangle strip, Gouraud shading, fixed UVs, draw context 2. */
     quad->primitive = 4ULL | (1ULL << 3) | ((u64)oid[id].textured << 4)
                     | ((u64)oid[id].blend << 6) | (1ULL << 8) | (1ULL << 9);
@@ -159,43 +159,50 @@ void OBackMake(int id)
         break;
     }
 
-    if (id < 6 && id >= 3) {
-        int px0, py0, px1, py1, px2, py2, px3, py3;
-
-        px0 = gScreenX + image->value[CURSOR_X0];
-        py0 = gScreenY + image->value[CURSOR_Y0] / gResV_div;
+    switch (id) {
+    case 3 ... 5:
+        px = gScreenX + oid[id].value[CURSOR_X0];
+        py = gScreenY + oid[id].value[CURSOR_Y0] / gResV_div;
         quad->v[0].z = 0;
-        quad->v[0].x = (unsigned)px0 << 4;
-        quad->v[0].y = (unsigned)py0 << 4;
-        px1 = gScreenX + image->value[CURSOR_X1];
-        py1 = gScreenY + image->value[CURSOR_Y1] / gResV_div;
+        quad->v[0].x = (unsigned)px << 4;
+        quad->v[0].y = (unsigned)py << 4;
+        px = gScreenX + oid[id].value[CURSOR_X1];
+        py = gScreenY + oid[id].value[CURSOR_Y1] / gResV_div;
         quad->v[1].z = 0;
-        quad->v[1].y = (unsigned)py1 << 4;
-        px2 = gScreenX + image->value[CURSOR_X0];
-        py2 = gScreenY + image->value[CURSOR_Y1] / gResV_div;
+        quad->v[1].x = (unsigned)px << 4;
+        quad->v[1].y = (unsigned)py << 4;
+        px = gScreenX + oid[id].value[CURSOR_X0];
+        py = gScreenY + oid[id].value[CURSOR_Y1] / gResV_div;
         quad->v[2].z = 0;
-        quad->v[2].x = (unsigned)px2 << 4;
-        quad->v[2].y = (unsigned)py2 << 4;
-        px3 = gScreenX + image->value[CURSOR_X1];
-        py3 = gScreenY + image->value[CURSOR_Y2] / gResV_div;
+        quad->v[2].x = (unsigned)px << 4;
+        quad->v[2].y = (unsigned)py << 4;
+        px = gScreenX + oid[id].value[CURSOR_X1];
+        py = gScreenY + oid[id].value[CURSOR_Y2] / gResV_div;
         quad->v[3].z = 0;
-        quad->v[3].x = (unsigned)px3 << 4;
-        quad->v[3].y = (unsigned)py3 << 4;
-        quad->v[1].x = (unsigned)px1 << 4;
-    } else {
-        int x = gScreenX + image->value[SPRITE_X];
-        int y = gScreenY + image->value[SPRITE_Y] / gResV_div;
-        int height = image->value[SPRITE_HEIGHT] / gResV_div;
-        int width = image->value[SPRITE_WIDTH];
+        quad->v[3].x = (unsigned)px << 4;
+        quad->v[3].y = (unsigned)py << 4;
+        break;
+    default: {
+        int height, width;
 
-        quad->v[2].x = quad->v[0].x = (unsigned)x << 4;
+        px = gScreenX + oid[id].value[SPRITE_X];
+        py = gScreenY + oid[id].value[SPRITE_Y] / gResV_div;
+        height = oid[id].value[SPRITE_HEIGHT] / gResV_div;
+        width = oid[id].value[SPRITE_WIDTH];
         quad->v[0].z = 0;
+        quad->v[0].x = (unsigned)px << 4;
+        quad->v[0].y = (unsigned)py << 4;
         quad->v[1].z = 0;
-        quad->v[1].y = quad->v[0].y = (unsigned)y << 4;
-        quad->v[3].y = quad->v[2].y = ((unsigned)y + height) << 4;
-        quad->v[3].x = quad->v[1].x = ((unsigned)x + width) << 4;
+        quad->v[1].x = ((unsigned)px + width) << 4;
+        quad->v[1].y = (unsigned)py << 4;
         quad->v[2].z = 0;
+        quad->v[2].x = (unsigned)px << 4;
+        quad->v[2].y = ((unsigned)py + height) << 4;
         quad->v[3].z = 0;
+        quad->v[3].x = ((unsigned)px + width) << 4;
+        quad->v[3].y = ((unsigned)py + height) << 4;
+        break;
+    }
     }
 
     switch (id) {
@@ -204,43 +211,57 @@ void OBackMake(int id)
         UV(quad, 0, 0, 16, 16);
         break;
     case 40:
-        UV(quad, (unsigned)oid[id].value[SPRITE_U] + oid[id].value[SPRITE_UW],
-           oid[id].value[SPRITE_V], oid[id].value[SPRITE_U],
-           (unsigned)oid[id].value[SPRITE_V] + oid[id].value[SPRITE_VH]);
+        px = oid[id].value[SPRITE_U];
+        py = oid[id].value[SPRITE_V];
+        pw = oid[id].value[SPRITE_UW];
+        ph = oid[id].value[SPRITE_VH];
+        UV(quad, (unsigned)px + pw, py, px,
+           (unsigned)py + ph);
         break;
     case 41:
-        UV(quad, oid[id].value[SPRITE_U], (unsigned)oid[id].value[SPRITE_V] + oid[id].value[SPRITE_VH],
-           (unsigned)oid[id].value[SPRITE_U] + oid[id].value[SPRITE_UW], oid[id].value[SPRITE_V]);
+        px = oid[id].value[SPRITE_U];
+        py = oid[id].value[SPRITE_V];
+        pw = oid[id].value[SPRITE_UW];
+        ph = oid[id].value[SPRITE_VH];
+        UV(quad, px, (unsigned)py + ph,
+           (unsigned)px + pw, py);
         break;
     case 42:
-        UV(quad, (unsigned)oid[id].value[SPRITE_U] + oid[id].value[SPRITE_UW],
-           (unsigned)oid[id].value[SPRITE_V] + oid[id].value[SPRITE_VH],
-           oid[id].value[SPRITE_U], oid[id].value[SPRITE_V]);
+        px = oid[id].value[SPRITE_U];
+        py = oid[id].value[SPRITE_V];
+        pw = oid[id].value[SPRITE_UW];
+        ph = oid[id].value[SPRITE_VH];
+        UV(quad, (unsigned)px + pw,
+           (unsigned)py + ph, px, py);
         break;
     case 72 ... 95: {
         int model = gstatus.edit[id - 72];
         int portrait;
 
-        portrait = 0;
-        while (model != oped_char2modelno[portrait]) {
-            if (++portrait == 28)
+        for (portrait = 0; portrait < 28; portrait++)
+            if (model == oped_char2modelno[portrait])
                 break;
-        }
         if (portrait == 28)
             portrait = 0;
-        image = &oid[portrait + 44];
-        goto write_uv;
+        px = oid[portrait + 44].value[SPRITE_U];
+        py = oid[portrait + 44].value[SPRITE_V];
+        pw = oid[portrait + 44].value[SPRITE_UW];
+        ph = oid[portrait + 44].value[SPRITE_VH];
+        UV(quad, px, py, (unsigned)px + pw,
+           (unsigned)py + ph);
+        break;
     }
     case 0 ... 2:
     case 6 ... 13:
     case 39:
     case 43 ... 71:
     default:
-        image = &oid[id];
-    write_uv:
-        UV(quad, image->value[SPRITE_U], image->value[SPRITE_V],
-           (unsigned)image->value[SPRITE_U] + image->value[SPRITE_UW],
-           (unsigned)image->value[SPRITE_V] + image->value[SPRITE_VH]);
+        px = oid[id].value[SPRITE_U];
+        py = oid[id].value[SPRITE_V];
+        pw = oid[id].value[SPRITE_UW];
+        ph = oid[id].value[SPRITE_VH];
+        UV(quad, px, py, (unsigned)px + pw,
+           (unsigned)py + ph);
         break;
     }
 }
