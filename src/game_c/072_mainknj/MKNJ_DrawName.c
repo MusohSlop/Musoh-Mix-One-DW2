@@ -1,4 +1,4 @@
-/* mainknj.c: MKNJ_DrawName. Rewritten from the asm (wave 6, big3d); replaces the m2c draft. */
+/* mainknj.c: MKNJ_DrawName. */
 #include "ee_macros.h"
 #include "009_gsfunc.h"
 #include "069_setprim.h"
@@ -6,10 +6,10 @@
 #include "230_libvifpk.h"
 #include "247_libvu0.h"
 
-typedef union MknjIVec {
-    int i[4];
-    u16 h[8];
-} MknjIVec;
+typedef union MknjRect {
+    int i[12];
+    u16 h[24];
+} MknjRect;
 
 typedef struct MknjXyz {
     u16 x, y;
@@ -76,13 +76,14 @@ extern sceVif1Packet gVif1Packet[2];
 extern void GetViewRot(float *);
 
 #define MKNJ_DBUF (*(int *)0x70003ffc)
+#define H(n) r.h[(n) * 2]
 
 void MKNJ_DrawName(void)
 {
     sceVu0FVECTOR rot;
     sceVu0FVECTOR pos;
     sceVu0IVECTOR iv;
-    MknjIVec p0, p1, p2;
+    MknjRect r;
     sceVu0FMATRIX rotm;
     sceVu0FMATRIX local;
     sceVu0FMATRIX screen;
@@ -156,14 +157,18 @@ void MKNJ_DrawName(void)
         sceVu0MulMatrix(screen, GsWSMATRIX, lm);
         if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, &pos, 1))
             continue;
-        sceVu0ApplyMatrix(v, screen, MKNJ_NamePoint);
-        q = 1.0f / v[3];
-        sceVu0ScaleVector(v, v, q);
-        v[3] = Fog_inf.base + Fog_inf.scale * q;
-        if (v[3] > 255.0f)
-            v[3] = 255.0f;
-        else if (v[3] < 0.0f)
-            v[3] = 0.0f;
+        {
+            float *vp = v;
+
+            sceVu0ApplyMatrix(vp, screen, MKNJ_NamePoint);
+            q = 1.0f / v[3];
+            sceVu0ScaleVector(vp, vp, q);
+            v[3] = Fog_inf.base + Fog_inf.scale * q;
+            if (v[3] > 255.0f)
+                vp[3] = 255.0f;
+            else if (v[3] < 0.0f)
+                v[3] = 0.0f;
+        }
         v[2] *= 0.0625f;
         v[3] *= 0.0625f;
         sceVu0FTOI4Vector(iv, v);
@@ -187,52 +192,44 @@ void MKNJ_DrawName(void)
             if (!MKNJ_NameDisp && t > 148)
                 alpha = (180 - t) * alpha / 32;
             {
-                u64 mask = 0xffffffff00ffffffULL;
-                u64 a;
-                int u0, v0, u1, dy;
                 int *c;
+                u64 a = (u64)alpha << 24;
 
-                p0.i[0] = iv[0];
-                p1.i[0] = iv[0] + (tex->width * 24 << 4);
-                dy = iv[1] - 384 / gResV_div;
-                u0 = tex->code % 42 * 24;
+                r.i[0] = iv[0];
+                r.i[5] = iv[1];
+                r.i[4] = iv[0] + (tex->width * 24 << 4);
+                r.i[1] = iv[1] - 384 / gResV_div;
+                ns->v[0].xyz.x = H(0);
+                ns->v[0].xyz.y = H(1);
                 ns->v[0].xyz.z = iv[2];
-                ns->v[2].xyz.x = p0.h[0];
-                ns->v[3].xyz.y = p1.h[2];
-                p0.i[1] = dy;
-                ns->v[1].xyz.y = p0.h[2];
-                ns->v[3].xyz.z = iv[2];
-                ns->v[0].xyz.x = p0.h[0];
-                ns->v[3].xyz.x = p1.h[0];
-                ns->v[1].xyz.x = p1.h[0];
+                ns->v[1].xyz.x = H(4);
+                ns->v[1].xyz.y = H(1);
                 ns->v[1].xyz.z = iv[2];
+                ns->v[2].xyz.x = H(0);
+                ns->v[2].xyz.y = H(5);
                 ns->v[2].xyz.z = iv[2];
-                a = (u64)alpha << 24;
-                ns->v[0].xyz.y = p0.h[2];
-                v0 = tex->code / 42 * 24;
-                p0.i[0] = u0;
-                u1 = tex->width * 24 + u0;
-                p0.i[1] = v0;
-                p1.i[1] = iv[1];
-                ns->v[2].xyz.y = p1.h[2];
-                p1.i[1] = v0 + 24;
-                p1.i[0] = u1;
-                ns->v[2].uv.u = p0.h[0] << 4;
-                ns->v[1].uv.u = p1.h[0] << 4;
-                ns->v[0].uv.v = p0.h[2] << 4;
-                ns->v[3].uv.u = p1.h[0] << 4;
-                ns->v[1].uv.v = p0.h[2] << 4;
-                ns->v[0].uv.u = p0.h[0] << 4;
-                ns->v[3].uv.v = p1.h[2] << 4;
-                ns->v[2].uv.v = p1.h[2] << 4;
-                ns->v[1].rgbaq = (ns->v[1].rgbaq & mask) | a;
-                ns->v[0].rgbaq = (ns->v[0].rgbaq & mask) | a;
-                ns->env.clamp.data = 10 | ((u64)u0 << 4) | ((u64)(u1 - 1) << 14)
-                                     | ((u64)p0.i[1] << 24) | ((u64)(v0 + 23) << 34);
+                ns->v[3].xyz.x = H(4);
+                ns->v[3].xyz.y = H(5);
+                ns->v[3].xyz.z = iv[2];
+                r.i[0] = tex->code % 42 * 24;
+                r.i[1] = tex->code / 42 * 24;
+                r.i[4] = r.i[0] + tex->width * 24;
+                r.i[5] = r.i[1] + 24;
+                ns->v[0].rgbaq = (ns->v[0].rgbaq & 0xffffffff00ffffffULL) | a;
+                ns->v[1].rgbaq = (ns->v[1].rgbaq & 0xffffffff00ffffffULL) | a;
+                ns->env.clamp.data = GSPRM_CLAMP(2, 2, r.i[0], r.i[4] - 1, r.i[1], r.i[1] + 23);
+                ns->v[0].uv.u = H(0) << 4;
+                ns->v[0].uv.v = H(1) << 4;
+                ns->v[1].uv.u = H(4) << 4;
+                ns->v[1].uv.v = H(1) << 4;
+                ns->v[2].uv.u = H(0) << 4;
+                ns->v[2].uv.v = H(5) << 4;
+                ns->v[3].uv.u = H(4) << 4;
+                ns->v[3].uv.v = H(5) << 4;
                 c = (int *)&MKNJ_NameColor[info->color].rgba[8];
-                ns->v[2].rgbaq = (u64)c[0] | ((u64)1 << 32) | (((u64)c[2] << 16) | ((u64)c[1] << 8)) | a;
+                ns->v[2].rgbaq = GSPRM_RGBAQ(c[0], c[1], c[2], alpha, 1);
                 c = (int *)&MKNJ_NameColor[info->color].rgba[12];
-                ns->v[3].rgbaq = (u64)c[0] | ((u64)1 << 32) | (((u64)c[2] << 16) | ((u64)c[1] << 8)) | a;
+                ns->v[3].rgbaq = GSPRM_RGBAQ(c[0], c[1], c[2], alpha, 1);
             }
         }
         if (!MKNJ_NameDisp || (info->kind >= 200 && !info->color)) {
@@ -248,55 +245,47 @@ void MKNJ_DrawName(void)
                 ic->xyz1.z = 0;
             }
         } else {
-            u64 rgba = ((u64)alpha << 24) | 0x100808080ULL;
+            u64 rgba = GSPRM_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
             MknjIcon *ic;
-            MknjXyz *second;
-            int y1;
 
-            p0.i[0] = iv[0];
-            p1.i[0] = iv[0] + info->icon0 * 4;
-            p0.i[1] = iv[1];
-            p2.i[0] = iv[0] + info->icon1 * 4;
-            y1 = iv[1] + 96 / gResV_div;
+            r.i[0] = iv[0];
+            r.i[1] = iv[1];
+            r.i[4] = iv[0] + info->icon0 * 4;
+            r.i[8] = iv[0] + info->icon1 * 4;
+            r.i[5] = r.i[9] = iv[1] + 96 / gResV_div;
             ic = &pkt->icon[0];
-            ic->xyz0.x = p0.h[0] - 64;
-            ic->xyz0.y = p0.h[2];
-            second = &ic->xyz1;
-            p1.i[1] = y1;
-            p2.i[1] = y1;
+            ic->xyz0.x = H(0) - 64;
+            ic->xyz0.y = H(1);
             ic->xyz0.z = iv[2];
-            second->x = p0.h[0];
-            second->z = iv[2];
-            second->y = p1.h[2];
+            ic->xyz1.x = H(0);
+            ic->xyz1.y = H(5);
+            ic->xyz1.z = iv[2];
             ic->rgbaq = rgba;
             ic = &pkt->icon[1];
-            second = &ic->xyz1;
-            second->x = p2.h[0] + 64;
-            second->y = p2.h[2];
-            ic->xyz0.x = p2.h[0];
+            ic->xyz0.x = H(8);
+            ic->xyz0.y = H(1);
             ic->xyz0.z = iv[2];
+            ic->xyz1.x = H(8) + 64;
+            ic->xyz1.y = H(9);
+            ic->xyz1.z = iv[2];
             ic->rgbaq = rgba;
-            ic->xyz0.y = p0.h[2];
-            second->z = iv[2];
             ic = &pkt->icon[2];
-            second = &ic->xyz1;
-            ic->xyz0.x = p0.h[0];
-            ic->xyz0.y = p0.h[2];
+            ic->xyz0.x = H(0);
+            ic->xyz0.y = H(1);
             ic->xyz0.z = iv[2];
-            second->x = p2.h[0];
+            ic->xyz1.x = H(8);
+            ic->xyz1.y = H(9);
+            ic->xyz1.z = iv[2];
             ic->rgbaq = rgba;
-            second->z = iv[2];
-            second->y = p2.h[2];
             ic = &pkt->icon[3];
-            second = &ic->xyz1;
-            ic->xyz0.x = p0.h[0];
+            ic->xyz0.x = H(0);
+            ic->xyz0.y = H(1);
             ic->xyz0.z = iv[2];
-            ic->xyz0.y = p0.h[2];
-            second->x = p1.h[0];
-            second->z = iv[2];
-            second->y = p1.h[2];
-            ic->tex0 = tex0[info->color];
+            ic->xyz1.x = H(4);
+            ic->xyz1.y = H(5);
+            ic->xyz1.z = iv[2];
             ic->rgbaq = rgba;
+            ic->tex0 = tex0[info->color];
         }
         sceVif1PkRef(&gVif1Packet[MKNJ_DBUF], (u_long128 *)pkt,
                      sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
