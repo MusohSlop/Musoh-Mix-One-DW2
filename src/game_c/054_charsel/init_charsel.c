@@ -17,6 +17,7 @@ typedef struct CharSelectDma {
 } CharSelectDma;
 typedef struct CharSelectWork { CselBuff state; int fog_phase[3]; } CharSelectWork;
 typedef struct SelGour { u64 w[10]; } SelGour;
+typedef short Row[9];
 typedef struct FileSec { int sector, size, pad[2]; } FileSec;
 extern CselBuff *csel_buff;
 extern int play_side_select;
@@ -67,6 +68,7 @@ void init_charsel(void)
     char *pk, *p, *q;
     short *d;
     int *phase;
+    int n; short *e, *sb; Row *rows;
     u64 *fp;
     int m;
 
@@ -95,6 +97,7 @@ void init_charsel(void)
         g_make_mode_moji_vifgt(((CharSelectDma *)csel_buff)->mode[f][0].words);
         pk = csel_buff->pkt[f];
         g_set_vifcode4((DmaHeader *)pk, 0xd60);
+        q = pk + 0x20;
         U64(pk, 0x6b0) = GR_TAG[0] + 1;
         U64(pk, 0x6b8) = GR_TAG[1];
         p = pk + 0x6c0;
@@ -110,30 +113,34 @@ void init_charsel(void)
         U64(pk, 0x10) = SPTEX_TAG[0] + 19;
         U64(pk, 0x18) = (SPTEX_TAG[1] & ~0xfULL) | 7;
         p = pk + 0x20;
-        d = cs_init_data + 8;
-        for (j = 0; j < 19; j++, p += 0x40, d += 9) {
-            if (j == 11) init_spritex(p, tim, 1);
-            else g_init_SpriTex(p, d[0] + 0x50);
-            g_ivector_SetInitData(csel_buff->vec, d - 8, gResV_div);
+        n = 0;
+        rows = (Row *)cs_init_data;
+        sb = cs_init_data;
+        for (k = 0; k < 19; k++) {
+            p = q + k * 0x40;
+            e = &sb[n * 9 + 8];
+            if (k == 11) init_spritex(p, tim, 1);
+            else g_init_SpriTex(p, *e + 0x50);
+            g_ivector_SetInitData(csel_buff->vec, &sb[n * 9], gResV_div);
             g_ivector_ADD_gScreen(csel_buff->vec);
             g_ivector_SLL_4(csel_buff->vec);
             g_set_SprtXYZ(p, csel_buff->vec, 0xfff8);
-            g_ivector_SetInitData(csel_buff->vec, d - 4, 1);
+            g_ivector_SetInitData(csel_buff->vec, &sb[n * 9 + 4], 1);
             g_ivector_SLL_4(csel_buff->vec);
             g_set_SprtUV(p, csel_buff->vec);
+            n++;
         }
         q = pk + 0x710;
         U64(pk, 0x4e0) = GT_TAG[0] + 4;
         U64(pk, 0x4e8) = (GT_TAG[1] & ~0xfULL) | 7;
-        d = cs_init_data + j * 9;
         p = pk + 0x4f0;
-        for (k = 0; k < 4; k++, p += 0x70, d += 9) {
-            g_init_GourTex(p, d[8] + 0x50);
-            g_ivector_SetInitData(csel_buff->vec, d, gResV_div);
+        for (k = 0; k < 4; k++, p += 0x70) {
+            g_init_GourTex(p, ((short *)((Row *)cs_init_data + n))[8] + 0x50);
+            g_ivector_SetInitData(csel_buff->vec, (short *)((Row *)cs_init_data + n), gResV_div);
             g_ivector_ADD_gScreen(csel_buff->vec);
             g_ivector_SLL_4(csel_buff->vec);
             g_set_GourtXYZ(p, csel_buff->vec, 0xfff8);
-            g_ivector_SetInitData(csel_buff->vec, d + 4, 1);
+            g_ivector_SetInitData(csel_buff->vec, (short *)((Row *)cs_init_data + n) + 4, 1);
             g_ivector_SLL_4(csel_buff->vec);
             g_set_GourtUV(p, csel_buff->vec);
             if ((unsigned)k < 2) {
@@ -147,6 +154,7 @@ void init_charsel(void)
                 U64(p, 0x40) = 0x180404040ULL;
                 U64(p, 0x58) = 0x100404040ULL;
             }
+            n++;
         }
         U64(pk, 0x710) = SPTEX_TAG[0] + 12;
         U64(q, 8) = (SPTEX_TAG[1] & ~0xfULL) | 7;
