@@ -3,7 +3,7 @@
 #pragma interface
 struct ModelHeader251{char pad0[16];int bones;};
 struct MotionHeader251{char pad0[28];int frames;};
-struct ModelData251{ModelHeader251*data;};
+union ModelData251{ModelHeader251*data;};
 struct MotionData251{MotionHeader251*data;};
 struct Motion251{MotionData251*data;int first,end,current;void Assign(MotionData251*m){data=m;int last=m->data->frames-1;current=0;first=0;end=last;}};
 struct Actor251;
@@ -44,7 +44,7 @@ extern "C" void CreateSun__9CEffect3DPf(CEffect3D*,float*),SetObjectForLenzflare
 extern "C" void SetFrameBuffEffectInfo__9CEffect2DUcUci(CEffect2D*,unsigned char,unsigned char,int),InitStage__2SRi7OP_TIME10OP_WEATHERfb(int,int,int,float,bool);
 extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(CLightManager*,CCamera*,int,int,int),Trace__FPCce(const char*,...);
 
-class CScene04 { public: int unknown;Human251*a,*b;int leader;void Init(const _SOpeningInfo&); };
+enum OP_LEADER{};class CScene04 { public: int unknown;Human251*a,*b;OP_LEADER leader;void Init(const _SOpeningInfo&); };
 extern Human251 *_10CBaseScene$m_horseArray[4099];
 extern int S04_SOLDIER_NUM,_nHitCnt;
 extern float g_fPI;
@@ -59,7 +59,7 @@ static __inline__ void DrawSoldier(CScene04*s,BaseModel246*model,int i){model->S
 void CScene04::Init(const _SOpeningInfo&info){
  CScene04*s=this;
  const Cast573&cast=info.cast;int leader=cast.leader,leader2=cast.leader2;
- _13CSceneManager$m_nCurrentTick=0;s->leader=leader;
+ _13CSceneManager$m_nCurrentTick=0;s->leader=(OP_LEADER)leader;
  s->a=_10CBaseScene$m_leaderArray[leader];s->b=_10CBaseScene$m_leaderArray[leader2];
  s->a->Visible(true);s->a->SetActive(true);s->a->ResetCloth();s->a->SetDraw(true);
  s->b->Visible(false);s->b->SetActive(true);s->b->ResetCloth();s->b->SetDraw(false);

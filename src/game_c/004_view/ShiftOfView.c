@@ -122,8 +122,9 @@ int ShiftOfView(VuVector target, VuVector dir, float pitch, float height, float 
     VuVector v;
     VuVector hit;
     VuVector normal;
-    float cur, r, base, a, b, ny, hoff, t;
+    float h, cur, r, base, a, b, ny, hoff, t;
     int ret;
+    int hitf;
 
     view->i9c = 0;
     view->ia0 = 0;
@@ -142,10 +143,8 @@ int ShiftOfView(VuVector target, VuVector dir, float pitch, float height, float 
         return 0;
     }
     ret = 0;
-    {
-        float cur = ee_vu0_dist2d(target, &view->pos);
-        r = (dist - cur) * rate + cur;
-    }
+    h = ee_vu0_dist2d(target, &view->pos);
+    r = (dist - h) * rate + h;
     ee_vsub_xyzw(d, &view->pos, target);
     base = ee_vu0_atan2(d[0], d[2]);
     a = dir[1] - base - 3.1415927f;
@@ -172,11 +171,12 @@ int ShiftOfView(VuVector target, VuVector dir, float pitch, float height, float 
         hoff = -5.0f;
     }
     ee_vadd_xyzw(v, target, v);
-    if (colli_check_transparent(target, v, hit, normal, 1)) {
-        float h = ee_vu0_dist2d(hit, v);
-
+    hitf = colli_check_transparent(target, v, hit, normal, 1);
+    if (hitf) {
+        h = ee_vu0_dist2d(hit, v);
         r = dist - h;
-        hit[1] -= h * 0.25f;
+        h *= 0.25f;
+        hit[1] -= h;
         ny = hit[1] + height + hoff;
     } else
         ny = height + target[1];
@@ -212,20 +212,20 @@ int ShiftOfView(VuVector target, VuVector dir, float pitch, float height, float 
             view->pos.v.y = view->v50.v.y - 1.0f;
         {
             VuMatrix m;
-            float dx, dz, distance, pitch_angle, yaw_angle;
+            float dz, distance, pitch_angle;
 
-            ee_vsub_xyzw(d, &view->at, &view->pos);
-            dx = d[0];
-            dz = d[2];
-            distance = ee_vu0_sqrt(dx * dx + dz * dz);
-            pitch_angle = -ee_vu0_atan2(d[1], distance);
+            ee_vsub_xyzw(m[0], &view->at, &view->pos);
+            cur = m[0][0];
+            dz = m[0][2];
+            distance = ee_vu0_sqrt(cur * cur + dz * dz);
+            pitch_angle = -ee_vu0_atan2(m[0][1], distance);
             view->rot.v.x = pitch_angle;
-            yaw_angle = ee_vu0_atan2(dx, dz);
-            view->rot.v.y = yaw_angle;
+            cur = ee_vu0_atan2(cur, dz);
+            view->rot.v.y = cur;
             ee_unit_matrix(m);
             ee_vu0_rot_matrix_z(m, m, view->rot.v.z);
             ee_vu0_rot_matrix_x(m, m, pitch_angle);
-            ee_vu0_rot_matrix_y(m, m, yaw_angle);
+            ee_vu0_rot_matrix_y(m, m, cur);
             FINISH_VIEW_MATRIX(view, m)
         }
     }
