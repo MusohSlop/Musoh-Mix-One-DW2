@@ -5,7 +5,7 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
 {
     VuVector normal;
     VuVector d;
-    float a, h, dy, ang, lim, py, ty, t;
+    float a, h, dy, ang, py, ty, t;
 
     ee_vsub_xyzw(d, target, &view->pos);
     d[1] = 0.0f;
@@ -36,11 +36,11 @@ void LevelContOfView(View *view, VuVector target, float off, float range)
     dy = h - dy;
     if (dy > 100.0f)
         dy = 100.0f;
-    else {
-        lim = maindata.scenario == 4 ? -10.0f : -400.0f;
-        if (dy < lim)
-            dy = lim;
-    }
+    else if (maindata.scenario == 4) {
+        if (dy < -10.0f)
+            dy = -10.0f;
+    } else if (dy < -400.0f)
+        dy = -400.0f;
     /* FAKEMATCH: the do-while(0) loop notes raise flow's loop depth, so the 300.0 input and
        the atan2 result are counted at depth 3 and local-alloc gives that quantity f0 before the
        py-ty-t chain; the outer loop end makes the ty load a sched barrier (original order). */
