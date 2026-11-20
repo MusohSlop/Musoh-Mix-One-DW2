@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -17,5 +17,6 @@
   "tier": "exact",
   "state": "exact",
   "score": 0,
-  "note": "legacy draft from slot_D363.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated Second bounded pass:143->MATCH1324 B in five attempts. Grounded nearby and wall helper forms in exact check_influence: nearby early exits and explicit boolean return80; wall wrapper with scoped movement type2; mask assignment between dx/dz expressions restores original flag/z load order. Fresh whole-object and owned literals verified."
+  "note": "legacy draft from slot_D363.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated Second bounded pass:143->MATCH1324 B in five attempts. Grounded nearby and wall helper forms in exact check_influence: nearby early exits and explicit boolean return80; wall wrapper with scoped movement type2; mask assignment between dx/dz expressions restores original flag/z load order. Fresh whole-object and owned literals verified.",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }

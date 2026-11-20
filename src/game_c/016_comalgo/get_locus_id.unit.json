@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -17,5 +17,6 @@
   "tier": "exact",
   "state": "exact",
   "note": "The original forms the leader slot with separate signed side and army displacements of 7872 and 656 bytes. The group definition fields match the callers, and the ELF extents establish 256 seven-byte unit records and 28 character homeland values. The definition reload and division scheduling and narrowing remain.",
-  "r1_L1": "MATCH: the reserved-group branch selects a u8 id (5 or kind/3) and returns it from one join, which keeps the original andi 0xff after the divu."
+  "r1_L1": "MATCH: the reserved-group branch selects a u8 id (5 or kind/3) and returns it from one join, which keeps the original andi 0xff after the divu.",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }
