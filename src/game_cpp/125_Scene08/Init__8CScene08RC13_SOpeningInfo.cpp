@@ -142,7 +142,7 @@ void CScene08::Init(const _SOpeningInfo &opening)
     }
     {
         Human251 *o = s->others[3];
-        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = motion_table[196]; int bone = Bone08(o);
+        ModelData251 *model = _13CSceneManager$m_modelArray[43]; unsigned ma = (unsigned)_13CSceneManager$m_motionArray; ma += 196 * 4; MotionData251 *motion = *(MotionData251 **)ma; int bone = Bone08(o);
         Attach08(o, model, motion, bone);
         Hide08(o);
     }
