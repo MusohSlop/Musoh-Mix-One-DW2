@@ -1,25 +1,26 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.10-ee-001003-1"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x3112f0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 696,
- "blocker": "rewritten in orig statement order (inverted count tests give the cross-jumped then-blocks; fy/cfy locals); remaining: original spills 7 pseudos (row,mvy,blk,mcidx,idx,n,flagsc at 0..24(sp), frame 176) where ours spills 4 (frame 160), plus tx reassociation (orig adds by+bx first) and end-store order",
- "wave091": "Move luma buffer pointer calculation before destination/count setup:861 ->842. Early interpolation index889, combined896, coordinate regroup861, coordinate local895, early selector997, parameter chroma reuse861. Still missing original seven-spill frame.",
- "s2_r19_agent": "s2 r19 (subagent B): 842 -> 756, size 1060 of 1072: the tail writes _mbcont.e[_mbcont.cur].field[n] per statement (the original's three daddu copies of one entry address mean each store re-evaluated the global expression; a cached e pointer gives one base register) and buf = e.buf + n * 0x600 after mcidx (the original reloads cur there). Left: the seven-spill frame (original spills row, mvy, blk, mcidx, idx, n, flagsc, frame 176; ours row, n, mcidx, idx, frame 160; mvy/n/flagsc sit in s8/s5/s7 in ours, mvxx/ac in t-regs), and the tail store order (src0/src1 before the entry stores, one cur load).",
- "s2_r19_agent2": "s2 r19 (subagent B, second batch): our six lowest global priorities are already six of the original's seven spills (flagsc, mvy, blk, row, mcidx, idx); we just run out of registers three allocations later, so the gap is register supply: the gcse-hoisted &_mbcont base (pseudo 426, live 360 insns) gets the last register but the original rematerializes lui/addiu at each use, and the original keeps fy and flags long-lived (s4, t9). fy/flags/flagsc moved right after ac: 758 with the original's 176-byte frame and full 1,072-byte size (5 spill slots, not 7). Tail: the original loads cur once before the src0/src1 stores with three copies of the entry address; the per-statement form reloads cur (u_int stores may alias it).",
- "r5_s5_fd11": "s5: central block climber (400 s, fd11): 696."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.10-ee-001003-1"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x3112f0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 688,
+  "blocker": "rewritten in orig statement order (inverted count tests give the cross-jumped then-blocks; fy/cfy locals); remaining: original spills 7 pseudos (row,mvy,blk,mcidx,idx,n,flagsc at 0..24(sp), frame 176) where ours spills 4 (frame 160), plus tx reassociation (orig adds by+bx first) and end-store order",
+  "wave091": "Move luma buffer pointer calculation before destination/count setup:861 ->842. Early interpolation index889, combined896, coordinate regroup861, coordinate local895, early selector997, parameter chroma reuse861. Still missing original seven-spill frame.",
+  "s2_r19_agent": "s2 r19 (subagent B): 842 -> 756, size 1060 of 1072: the tail writes _mbcont.e[_mbcont.cur].field[n] per statement (the original's three daddu copies of one entry address mean each store re-evaluated the global expression; a cached e pointer gives one base register) and buf = e.buf + n * 0x600 after mcidx (the original reloads cur there). Left: the seven-spill frame (original spills row, mvy, blk, mcidx, idx, n, flagsc, frame 176; ours row, n, mcidx, idx, frame 160; mvy/n/flagsc sit in s8/s5/s7 in ours, mvxx/ac in t-regs), and the tail store order (src0/src1 before the entry stores, one cur load).",
+  "s2_r19_agent2": "s2 r19 (subagent B, second batch): our six lowest global priorities are already six of the original's seven spills (flagsc, mvy, blk, row, mcidx, idx); we just run out of registers three allocations later, so the gap is register supply: the gcse-hoisted &_mbcont base (pseudo 426, live 360 insns) gets the last register but the original rematerializes lui/addiu at each use, and the original keeps fy and flags long-lived (s4, t9). fy/flags/flagsc moved right after ac: 758 with the original's 176-byte frame and full 1,072-byte size (5 spill slots, not 7). Tail: the original loads cur once before the src0/src1 stores with three copies of the entry address; the per-statement form reloads cur (u_int stores may alias it).",
+  "r5_s5_fd11": "s5: central block climber (400 s, fd11): 696.",
+  "s4_r29": "696 -> 688 (s4 helper), 1060/1072 B, frame 160: chroma reuses the luma variables as the original reuses registers (fy = cy & 1 replaces cfy; flags = cx & 1 replaces s, in if (flags) and _ri0[flagsc | fy * 2 | flags]). Left: idx (pseudo 97, pref GR_REGS else LO01_AND_GR_REGS) is combined into *mul_acc_si_r5900 and takes LO1 (mtlo1/madd1/mflo1 vs the original's mult+addu and a 16(sp) spill), saving a spill; ours spills flagsc, blk, row (+ rematerialized &_mbcont), the original also mvy, n, mcidx, idx. Needs idx without the LO1 alternative and ~3 more simultaneously live values. idx rewrites, variable reuse variants, earlier fy/flags/flagsc (692-795), 39 first-statement orders: no gain."
 }
