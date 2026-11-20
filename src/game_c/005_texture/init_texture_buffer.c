@@ -55,15 +55,18 @@ static __inline__ long set_clut(TextureSize *sz, long adr, int psm, int w, int h
 
 static __inline__ long set_tex(TextureSize *sz, long adr, int psm, int w, int h)
 {
+    long size;
+
     sz->width = w;
     sz->height = h;
     get_buff_w(psm, &sz->width, &sz->height);
     gulTexData[tex_buff_num].w = sz->width;
     gulTexData[tex_buff_num].h = sz->height;
     gulTexData[tex_buff_num].adr = adr;
+    size = calc(psm, sz->width, sz->height);
     gulTexData[tex_buff_num].psm = psm;
     tex_buff_num++;
-    return adr + calc(psm, sz->width, sz->height);
+    return adr + size;
 }
 
 void init_texture_buffer(void)

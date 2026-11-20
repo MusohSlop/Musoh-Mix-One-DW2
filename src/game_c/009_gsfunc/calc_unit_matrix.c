@@ -10,7 +10,7 @@
 #define CU_MAX(a,b) ((a)>(b)?(a):(b))
 
 #define CU_STEP() { \
-    float dx_, dz_, dist; \
+    float dx_, dz_, dist, fr_; \
     ee_vsub_xyzw(from, m->pos, m->prev); \
     dx_ = from[0]; \
     dz_ = from[2]; \
@@ -19,9 +19,10 @@
     else m->dir = ee_vu0_atan2(dx_, dz_); \
     m->velocity = CU_MAX(CU_MIN(dist,12.0f),4.0f); \
     if (dist == 0.0f) dist = 1.0f; \
+    fr_ = m->frame; \
     m->coord.trans[0] += from[0] * 20.0f / dist; \
     m->coord.trans[2] += from[2] * 20.0f / dist; \
-    set_next_motion(13, m, m->frame); \
+    set_next_motion(13, m, fr_); \
 }
 typedef struct CuCoord {
     float angles[4];            /* 0x00 */
@@ -132,13 +133,13 @@ void calc_unit_matrix(void)
                         CuMotion *m = d->motion;
                         CuCoord *c;
                         float angle;
-                        angle = m->direction[1] - m->coord.angles[1];
                         c = &d->coords[10];
+                        angle = m->direction[1] - m->coord.angles[1];
                         if (angle > CU_PI) angle -= CU_2PI;
                         else if (angle <= -CU_PI) angle += CU_2PI;
                         c->angles[0] = -1.5707964f - angle;
-                        c->dirty = 0;
                         c->angles[2] = m->direction[0];
+                        c->dirty = 0;
                     }
                 }
                 {
@@ -210,10 +211,10 @@ void calc_unit_matrix(void)
                     if (rider && !rider->type) f = 6;
                     c = d->coords;
                     a = c[12].workm[CU_FRAME];
+                    flag = f;
                     from[0] = (m->pos[0] + a[3][0]) * 0.5f;
                     from[1] = m->top;
                     from[2] = (m->pos[2] + a[3][2]) * 0.5f;
-                    flag = f;
                     if (d->mode <= 0) {
                         to[0] = m->prev[0];
                         to[2] = m->prev[2];
@@ -330,8 +331,8 @@ void calc_unit_matrix(void)
             float (*p)[4];
             p = c[0].workm[CU_FRAME];
             m->pos[0] = p[3][0];
-            m->pos[1] = p[3][1];
             m->pos[2] = p[3][2];
+            m->pos[1] = p[3][1];
             if (!d->mounted) {
                 a = c[8].workm[CU_FRAME];
                 b = c[9].workm[CU_FRAME];

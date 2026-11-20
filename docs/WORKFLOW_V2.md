@@ -206,6 +206,11 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
 - Consecutive loops: reuse one counter `i`, otherwise PRE hoists the `i+1` latches (s4; see counter reuse above).
 - Every `-fno-*` crutch row so far has matched or narrowed on its allowed TU profile once rewritten
   (DMES_InitFont, MKNJ_InitTex, AddPlanePacket, InitFeedBack, OptionSetAnimeCommandFade): never keep a crutch.
+- Short-loop padding count (`InitDispList`, `InitDispData`, under 990721-shortloop): the reconstructed pad pass runs
+  after regmove and before sched1, so an insn that survives cse/gcse/flow1/combine/regmove counts toward the
+  six even if later passes delete it. A loop-copy transient (`for (...; entry = e + 1) { e = entry; e->... }`,
+  with dead `e = 0;` before and after the loop) adds one counted insn and the original's NOP count. FAKEMATCH.
+  Re-check every row parked for "short-loop NOP count" (init_event_motion, InitSelectCharaModels, InitFaceAnim).
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may

@@ -1,5 +1,9 @@
 #include "engine/ModelObj.h"
 
+/* FAKEMATCH: union view puts the loop-test header load in alias set 0, so under strict
+   aliasing it stays below the motion-state and node scale stores as in the original. */
+union ModelView { CModelData data; };
+
 void CBaseModelObj::SetMotion(CMotionData *motion, int start, int flag)
 {
     int i;
@@ -12,7 +16,8 @@ void CBaseModelObj::SetMotion(CMotionData *motion, int start, int flag)
     m_motion.motion = motion;
     state->frame = start;
     CModelData *current_model = m_pModel;
-    for (i = 0; i < current_model->header->node_count; i++) {
+    /* FAKEMATCH: header read through the alias-set-0 union view (see ModelView). */
+    for (i = 0; i < ((ModelView *)current_model)->data.header->node_count; i++) {
         CMatrix *matrix = &m_pNodeMatrix[i].matrix;
         const CModelNode *nodes = m_pModel->nodes;
         const CModelNode *source = nodes + i;

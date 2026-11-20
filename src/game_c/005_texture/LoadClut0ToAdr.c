@@ -32,24 +32,22 @@ typedef struct {
     s16 height;
 } TimClutBlock;
 
-/* The GS format controls the VRAM address step between palettes. */
-static __inline__ s32 PaletteStride(s32 width, s32 height, s32 format)
+/* The GS format controls the VRAM address step between palettes (same table as calc in
+   init_texture_buffer: a zero default and one result per format group). */
+static __inline__ s64 PaletteStride(s32 format, u16 width, u16 height)
 {
+    s64 size = 0;
     switch (format) {
-    case 0: case 1: case 0x30: case 0x31:
-        return width * height;
-    case 2: case 0xA: case 0x32: case 0x3A:
-        return width * height / 2;
-    case 0x13:
-        return width * height / 4;
-    case 0x14:
-        return width * height / 8;
+    case 0: case 1: case 0x30: case 0x31: size = width * height; break;
+    case 2: case 0xA: case 0x32: case 0x3A: size = width * height / 2; break;
+    case 0x13: size = width * height / 4; break;
+    case 0x14: size = width * height / 8; break;
     }
-    return 0;
+    return size;
 }
 
 u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selector, u64 initial_address, s64 storage_mode, u64 *out_next_address) {
-    struct { u16 width, height; u64 format; } layout __attribute__((aligned(16)));
+    u16 width, height;
     sceGsLoadImage *env = &LoadImageEnv;
     u64 *next_address;
     void *palette_data;
@@ -66,12 +64,10 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
     s32 tile_row;
     s32 block_size;
     s32 palette_index;
-    s32 stride_bytes;
+    s64 stride_bytes;
     s32 payload_bytes;
     s32 tile_count;
-    s64 signed_format;
     s64 last_word;
-    s64 upload_format;
     u32 tile_index;
     u64 address;
     ClutTile *upload_tile;
@@ -81,28 +77,20 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
     tim_mode = tim_flags & 7;
     tile_count = 0;
     block_size = palette_block->size;
-    layout.format = storage_mode;
     next_address = out_next_address;
     palette_count = palette_block->height;
     switch (tim_mode) {
     case 0:
-        layout.width = 8;
-        signed_format = (s64)(s32)layout.format;
-        layout.height = 2;
-        upload_format = signed_format;
-        get_buff_w(signed_format, &layout.width, &layout.height);
+        width = 8;
+        height = 2;
+        get_buff_w(storage_mode, &width, &height);
         tile_count = 1;
         break;
     case 1:
-        signed_format = (s64)(s32)layout.format;
         tile_count = 16;
-        layout.width = 16;
-        layout.height = 16;
-        get_buff_w(signed_format, &layout.width, &layout.height);
-        upload_format = signed_format;
-        break;
-    default:
-        upload_format = (s64)(s32)storage_mode;
+        width = 16;
+        height = 16;
+        get_buff_w(storage_mode, &width, &height);
         break;
     }
     payload_bytes = block_size - 12;
@@ -110,27 +98,23 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
     palette_data = allocated_palette;
     memcpy(allocated_palette, palette_block + 1, payload_bytes);
     upload_tile = pMalloc(sizeof(ClutTile));
-    stride_bytes = PaletteStride(layout.width, layout.height, (s32)upload_format);
+    stride_bytes = PaletteStride(storage_mode, width, height);
     address = initial_address;
-    biased_width = layout.width + 0x3F;
-    palette_stride = (s64) stride_bytes;
+    biased_width = width + 0x3F;
+    palette_stride = stride_bytes;
     rounded_width = biased_width;
     if (rounded_width < 0)
-        rounded_width = layout.width + 126;
+        rounded_width = width + 126;
     transfer_blocks = (u64)rounded_width >> 6;
     palette_index = 0;
     base_blocks = address >> 6;
     palette_bits = (u64)(s64)palette_selector << 48;
-    format_bits = layout.format << 0x33;
+    format_bits = (u64)storage_mode << 0x33;
     if (palette_count > 0) {
         do {
             tile_index = 0;
             if (tile_count != 0) {
-                /* These register inputs are fixed for all tiles in this palette. */
-                s16 dest_base = (s16)(address >> 6);
-                s16 dest_blocks = (s16)transfer_blocks;
-                s16 dest_format = (s16)layout.format;
-                source_tile = (const ClutTile *)palette_data + (palette_index * tile_count);
+                source_tile = (const ClutTile *)((const qword *)palette_data + palette_index * (tile_count << 1));
                 do {
                     upload_tile->words[0] = source_tile->words[0];
                     upload_tile->words[1] = source_tile->words[1];
@@ -142,7 +126,7 @@ u64 LoadClut0ToAdr(TimClutBlock *palette_block, u32 tim_flags, s16 palette_selec
                     tile_index += 1;
                     source_tile++;
                     upload_tile->words[3] = last_word;
-                    sceGsSetDefLoadImage(env, dest_base, dest_blocks, dest_format, tile_x, tile_y, 8, 2);
+                    sceGsSetDefLoadImage(env, address >> 6, transfer_blocks, storage_mode, tile_x, tile_y, 8, 2);
                     FlushCache(0);
                     SetDraw(0);
                     sceGsExecLoadImage(env, (qword *)upload_tile);
