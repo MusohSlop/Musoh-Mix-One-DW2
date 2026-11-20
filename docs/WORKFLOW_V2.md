@@ -179,9 +179,11 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   struct (`struct XData { XHeader *data; };`) declared as a `union` gets alias set 0, so loads depend on int stores
   as in the original; an int member stored next to int loads retyped as a local enum gets its own alias set and
   drops a false dependency (fixes sched2 ties). Try both on every C++ scene/object row.
-- sched1 is the old backward list scheduler and prefers non-birthing insns near the block end: a two-set
-  variable (`x = load; x -= 12;`) pushes its load last; split it into single sets (`raw = load; x = raw - 12;`).
-  Plain C, no device, for any sched1 load-order tie (`LoadClut0`).
+- Split a two-set variable (`x = load; x -= 12;`) into single sets (`raw = load; x = raw - 12;`) when sched1
+  issues its load too late: plain C, no device (`LoadClut0`). Empirical; sched1 here is haifa, the cause is
+  not established.
+- Guarded do/while (`i = 0; if (n != 0) do { ... } while (++i < n);`) keeps combine from merging `i = 0` into
+  the copied exit test of a for loop (`CalcPolyCamera`).
 - `x = 0` gets REG_EQUAL and update_equiv_regs doubles its live length for global-alloc priority; an init that
   only combine folds (`(u32)(u8)row >> 8`) gets none. Use it to diagnose "priority one notch off" swaps.
 - Parallel helpers: use per-call temp files in trial drivers; a shared temp file races (s4, s3's t.py).
