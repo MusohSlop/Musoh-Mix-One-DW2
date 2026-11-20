@@ -49,6 +49,7 @@ void init_stagesel(void)
  char *pk,*p;
  short *d;
  int *phase;
+ u64 *fg;
  ssel_buff=memalign(16,0x2ee0);
  FlushCache(0);
  stage_work->frame=30;
@@ -132,11 +133,12 @@ void init_stagesel(void)
   U64(pk,0x5b8)=(SPTEX_TAG[1]&~0xfULL)|7;
   p=pk+0x5c0;
   phase = stage_work->fog_phase;
+  fg = fog;
   for (i = 0; i < 3; i++) {
    int *alpha = &phase[i];
    *alpha=(2-i)*43+1;
    for (k = 0; k < 4; k++, p += 0x40) {
-    init_spritex(p,fog[i],1);
+    init_spritex(p,fg[i],1);
     U64(p,0)=(U64(p,0)&0xfff8001fffffffffULL)|(*(u64 *)((char *)gulClutData+0x2560)>>6<<37);
     g_ivector_SetInitData(pt,ss_init_fogdata0[k],gResV_div);g_ivector_ADD_gScreen(pt);g_ivector_SLL_4(pt);
     g_set_SprtXYZ(p,pt,0xfff4);
