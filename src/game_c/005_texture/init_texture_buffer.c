@@ -69,6 +69,26 @@ static __inline__ long set_tex(TextureSize *sz, long adr, int psm, int w, int h)
     return adr + size;
 }
 
+/* FAKEMATCH: per-call copy of set_tex that reads the height before the width store, so the
+   width reload has the shorter local-alloc life (original t2/t3 assignment). */
+static __inline__ long set_tex_hw(TextureSize *sz, long adr, int psm, int w, int h)
+{
+    long size;
+    unsigned short hh;
+
+    sz->width = w;
+    sz->height = h;
+    get_buff_w(psm, &sz->width, &sz->height);
+    hh = sz->height;
+    gulTexData[tex_buff_num].w = sz->width;
+    gulTexData[tex_buff_num].h = hh;
+    gulTexData[tex_buff_num].adr = adr;
+    size = calc(psm, sz->width, sz->height);
+    gulTexData[tex_buff_num].psm = psm;
+    tex_buff_num++;
+    return adr + size;
+}
+
 void init_texture_buffer(void)
 {
     TextureSize fb;
@@ -146,7 +166,8 @@ void init_texture_buffer(void)
     }
     adr = set_tex(&sz, adr, 19, 256, 128);
     adr = set_tex(&sz, adr, 19, 256, 128);
-    adr = set_tex(&sz, adr, 19, 256, 64);
+    /* FAKEMATCH: height-first set_tex copy (see set_tex_hw) */
+    adr = set_tex_hw(&sz, adr, 19, 256, 64);
     adr = set_tex(&sz, adr, 20, 256, 256);
     for (i = 0; i < 12; i++) {
         adr = set_tex(&sz, adr, 19, 256, 256);
@@ -155,7 +176,8 @@ void init_texture_buffer(void)
     for (i = 0; i < 4; i++) {
         adr = set_tex(&sz, adr, 20, 256, 256);
     }
-    adr = set_tex(&sz, adr, 19, 256, 128);
+    /* FAKEMATCH: height-first set_tex copy (see set_tex_hw) */
+    adr = set_tex_hw(&sz, adr, 19, 256, 128);
     adr = set_tex(&sz, adr, 20, 512, 256);
 
     gulTexData = csel_gulTexData;
