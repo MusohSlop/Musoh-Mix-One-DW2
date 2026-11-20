@@ -34,9 +34,18 @@ extern CineManager _sCineMger;
 
 void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
 {
+    /* FAKEMATCH: ist, kk and cc are the inactive arm's step, 0xffff and 0x6c00. Their setters in the
+       mode block below are folded away by combine (x << 1 & 1 is 0 by nonzero bits), which leaves a
+       zero-byte (use) at that block's head, so each becomes a global pseudo without a longer life.
+       Global-alloc then orders them by priority after the locals: step a3, 0xffff t0, 0x6c00 t1. */
+    unsigned int ist, kk, cc;
     if (_sCineMger.step) {
-        if (_sCineMger.mode)
-            _sCineMger.mode--;
+        if (_sCineMger.mode) {
+            ist = _sCineMger.mode & 1;
+            kk = _sCineMger.mode & 2;
+            cc = _sCineMger.mode & 4;
+            _sCineMger.mode = _sCineMger.mode - 1 + ((ist << 1) & 1) + ((kk << 1) & 1) + ((cc << 1) & 1);
+        }
         if (_sCineMger.active) {
             unsigned int height;
             unsigned int offset;
@@ -61,17 +70,17 @@ void g_EventSetCinemaScope(sceVif1Packet *packet, int index)
             unsigned int offset;
             CineTile *upper = &_sCineData[index].tile[0];
             CineTile *lower = &_sCineData[index].tile[1];
-            unsigned int step;
-            upper->x1 = 0x6c00;
-            step = _sCineMger.step;
-            height = _sCineMger.mode * CINE_BAR_HEIGHT / step;
+            cc = 0x6c00;
+            upper->x1 = cc;
+            ist = _sCineMger.step;
+            height = _sCineMger.mode * CINE_BAR_HEIGHT / ist;
             offset = height * GS_XY_PIXEL;
             upper->y1.v = 0x7940 + offset;
-            upper->z1 = 0xffff;
-            lower->z0.v = 0xffff;
+            kk = 0xffff;
+            upper->z1 = kk;
+            lower->z0.v = kk;
             lower->y0 = 0x84c0 - offset;
-            lower->x0 = 0x6c00;
-            { int never = step != 0; if (never & 2) *(unsigned int *)step = 0; }
+            lower->x0 = cc;
         }
     }
     sceVif1PkRef(packet, &_sCineData[index], sizeof(CineData) / sizeof(u128), 0, 0, 0);
