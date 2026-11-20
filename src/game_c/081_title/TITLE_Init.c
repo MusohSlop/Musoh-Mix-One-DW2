@@ -56,7 +56,7 @@ void TITLE_Init(int mode, int flag)
 {
     TitleTexInfo tex;
     int col[4];
-    u64 tex0, alpha;
+    u64 tex0;
     int i, j, k;
     int *chara;
     GsprmSprtPacket *spr;
@@ -79,15 +79,14 @@ void TITLE_Init(int mode, int flag)
     }
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((main_gulClutData[81].adr >> 6) << 37);
     TitleStartAlpha = 128;
-    tex.w = 32;
     TitleLoadDisp = 0;
     TitleLoadTimer = 0;
     TitleFadeColor = 0;
-    alpha = 0x8000000044ULL;
-    tex.h = 32;
     TitleFadeAlpha = 128;
+    tex.w = 32;
+    tex.h = 32;
     tex.filter = 0;
-    for (i = 0; i < 2;) {
+    for (i = 0; i < 2; i++) {
         bg = &TitleBgPkt[i];
         GSPRM_InitVif1Code(bg->vif, 13);
         GSPRM_InitSprtPacket(&bg->sprite.gs, TitleBgTex0, &TitleBgTexInfo, 1);
@@ -95,8 +94,8 @@ void TITLE_Init(int mode, int flag)
         st = &TitleStartPkt[i];
         GSPRM_InitVif1Code(st->vif, 13);
         GSPRM_InitSprtPacket(&st->sprite.gs, TitleStartTex0, &TitleStartTexInfo, 0x8000);
-        ld = &TitleLoadPkt[i++];
-        st->sprite.gs.env.alpha.data = alpha;
+        ld = &TitleLoadPkt[i];
+        st->sprite.gs.env.alpha.data = 0x8000000044ULL;
         GSPRM_InitVif1Code(ld->vif, 143);
         for (j = 0; j < 11; j++) {
             spr = &ld->sprites[j].gs;
@@ -111,15 +110,15 @@ void TITLE_Init(int mode, int flag)
             }
             spr->xyz1.y = (gScreenY + (tex.y + 24) / gResV_div) << 4;
             spr->xyz1.z = 0x8000;
-            spr->env.alpha.data = alpha;
+            spr->env.alpha.data = 0x8000000044ULL;
         }
-        fade = &TitleFadePkt[i - 1];
+        fade = &TitleFadePkt[i];
         GSPRM_InitVif1Code(fade->vif, 11);
         GSPRM_InitTilePacket(&fade->tile, &TitleBgTexInfo.x, 0xffff, &TitleBgTexInfo.w, col);
-        fade->tile.env.alpha.data = alpha;
+        fade->tile.env.alpha.data = 0x8000000044ULL;
     }
     TitleCrystalDisp = 2;
-    for (i = 2; i >= 0; i--) {
+    for (i = 0; i < 3; i++) {
         TitleCrystalOnOff[i] = 0;
     }
     if (mode == 7) {
