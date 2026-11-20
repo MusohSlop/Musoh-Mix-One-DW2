@@ -187,7 +187,7 @@ void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
     }}else OBGMTestKPutsEria(2);
     t=cell->code.part.type;
 image_common:
-    id=t+4;ImageEnable(id,on);{int h=oid[id].h;ImagePos(frame,id,x+oid[id].x,y+oid[id].y,oid[id].w,h);}ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
+    id=t+4;ImageEnable(id,on);{Image*o=&oid[id];int h=oid[id].h;ImagePos(frame,id,x+oid[id].x,y+oid[id].y,o->w,h);}ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
    }
   }
  }
