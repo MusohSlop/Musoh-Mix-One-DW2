@@ -30,7 +30,7 @@ static __inline__ void CalcOffset(float *x,float *y){
 }
 void draw_farscene(void){
  float v[4] __attribute__((aligned(16)));
- int fixed[4] __attribute__((aligned(16)));float horizontal,vertical,shifted,xoff,bottomoff,height,screenx,screeny,width,resv,upper,lower,cutoff;int phase,texture,count;void*packet;
+ int fixed[4] __attribute__((aligned(16)));float horizontal,vertical,shifted,xoff,bottomoff,height,screenx,screeny,width,resv,upper,lower,cutoff;int phase,texture,count;void*packet;Sprite152*p;int px,py;
  CalcOffset(&horizontal,&vertical);
  shifted=horizontal+FsOfsx;
  if(shifted>1024.0f)shifted-=1024.0f;
@@ -95,7 +95,7 @@ void draw_farscene(void){
    if(maindata.stage==6)offset=40.0f;
    texture=2;
    if(height-offset>0){
-    Sprite152*p=Fscenes[*(int*)0x70003ffc].bottom;
+    p=Fscenes[*(int*)0x70003ffc].bottom;
     count=0;
     for(;count<4 && !(screenx+width<screenx+bottomoff);count++,p++){
      v[2]=(screenx+256.0f)+bottomoff;
@@ -113,24 +113,26 @@ void draw_farscene(void){
     if(sun_y+32.0f>0 &&sun_y<resv){
      float right=width-500.0f;
      if(horizontal<564.0f||horizontal>1024.0f-right){
-      Sprite152*p=&Fscenes[*(int*)0x70003ffc].corner;
+      p=&Fscenes[*(int*)0x70003ffc].corner;
       {Header152 *reference=sceVif1PkReserve(packet,4);reference->quad=0;reference->code[0]=0x30000000|(6);reference->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h2;}
       p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
       v[1]=(screeny+height)-96.0f+24.0f;
       v[0]=screenx+(horizontal>1024.0f-right?1524.0f-horizontal:500.0f-horizontal);
       sceVu0FTOI4Vector(fixed,v);
-      p->xy0.x=fixed[0];
-      p->xy0.y=fixed[1];
+      px=fixed[0];
+      py=fixed[1];
+      p->xy0.x=px;
+      p->xy0.y=py;
       p->xy0.z=1;
-      p->xy1.y=fixed[1]+512;
+      p->xy1.x=px+1024;
+      p->xy1.y=py+512;
       p->xy1.z=1;
-      p->xy1.x=fixed[0]+1024;
      }
     }
    }
   }
   if(maindata.stage!=7){
-   Sprite152*p=Fscenes[*(int*)0x70003ffc].top;
+   p=Fscenes[*(int*)0x70003ffc].top;
    count=0;
    for(;count<4 && !(screenx+width<screenx+xoff);count++,p++){
     v[2]=(screenx+256.0f)+xoff;
