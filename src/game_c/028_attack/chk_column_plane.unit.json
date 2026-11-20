@@ -1,38 +1,39 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x23c550"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 25,
- "shared_hit_return": "Use the same hit result and return path for containment and edge intersection. The candidate shrinks from 3688 to 3656 of 3648 bytes, with 820 of 912 words now matching at their original offsets. All three relocations resolve.",
- "fallback_rectangle_origin": "Calculate the fallback rectangle directly from the center coordinates. The candidate recovers 205 original-offset words with no losses, for 791 of 912, and moves eight bytes closer to the original extent at 3688 of 3648 bytes. All three relocations resolve. The alignment score increases because the diff aligns the shifted earlier candidate differently.",
- "note": "wave6/big5: first draft from m2c. | nov17/E (8 attempts): shared exit/hit assignment, single third-projection containment condition, reversed cx/cz load order and reversed relational spelling of min/max all worsen 212 (222-860). Baseline retained.",
- "blocker": "third (x/z) projection: cx/cz FP reg swap, 2*radius on fail path, rect store order; w6/big5g: copy loops fixed (both loads first); x-part of projections 1/2 swaps the rect.x/p[0] copy registers (f6/f7); inline min/max helpers or an inside() helper are far worse",
- "rtl_phase_resume": {
-  "checks": 1,
-  "scores": [
-   212
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
   ],
-  "diagnosis": "Third projection CSE retains lower x/z bounds through containment and reuses them in rectangle stores; original recomputes at fallback. Earlier common-exit/condition/load-order/minmax-helper phases already cover direct forms; no unsupported anti-CSE barrier or repeat variant."
- },
- "r4_H1": "382 -> 222: third-pass rectangle built from the cached cx/cz (no center[] reloads), which restores the original block order. Residual: cx/cz FP register swap (f7/f8), and gcse PRE reuses lo for rect.y and sinks rect.x into the failing-test edges where the original recomputes both at the join.",
- "s4_r12": "No gain at 222. The original recomputes cz-radius and cx-radius at the fallback join (no PRE copy; 2*radius is the join's first insn, pulled into each fail edge's delay slot). Reloading center[2]/center[0] for rect.y/rect.x scores 382-501 (block order breaks); dropping lo or swapping the cx/cz declarations stays 222; a 600 s hc3 climb found nothing.",
- "s4_r17": "222->67, full 3648-byte extent (s4 helper, -dG): gcse PRE deleted the fallback join's cx-radius (expression 40) and inserted copies on the y-fail edges, including a critical-edge block it split itself. That gave the sub.s in the delay slots and the extra size. A copy x = cx; before lo = cz - radius, with rect.x = x - radius at the join, makes the join expression distinct. The cx/cz FP swap, the size and the x-test branch shape then fall into place. Left: x in f10 (extra mov.s), rect.y still from the PRE copy f9 of the y-test lo (cz copies reshuffle the whole function, 1423-1443), 2*radius in f0 not f2, third copy loop v1 vs a0.",
- "s4_r19": "67->66 (s4 helper): rect.x and rect.y stores before rect.height = rect.width = 2r at the join. -dG: PRE does not reuse the y-test's lo (insn 1219) but inserts a second cz-radius (reg 433) at the end of that block, which is the f9 copy. cprop makes 0 copy props, so x = cx survives but needs its own register (f10). No gain: fail-path copies (113-474), z = cz copies (474-1441), a center[2] reload at the join (84), inline lo (67-80), a hi temp (146), olddor (67).",
- "s4_r20": "66->27 (s4 helper), but 3656 B (+8): z = cz right after x = cx, with rect.y = z - radius at the join. PRE then keeps the join's cz-radius, and the fallback join matches the original's order (2r in f2, the subtractions, the store sequence). Cost: two real copies (mov.s f9,f8 / f10,f7), because the copies' lives overlap cx/cz; the original evidently had one pseudo each. cse makes z canonical, so the y-test computes lo from f9. The inline-helper idea gave output identical to the baseline (parameters map straight back). Left: those two copies, the third copy loop v1 vs a0, and the x-test hi f0/f4 swap.",
- "s4_r22": "No gain at 27 (s4 helper, about 42 variants, -dG). PRE deletes only the MEM loads and slt here; it leaves the fully available z-radius (expr 38) alone at the y-test and the join, and moves the partially available x-radius with edge insertions. Using z for the y-test hi too (53) lets cz die at the copy and the join's rect.y matches, but global alloc does not tie pseudo-to-pseudo copies, so the PRE-moved center[2] loads land in f0. Copies in the fail arms are propagated into the join by cse (66-186). Next idea: make cz local to the y-test block, or single-definition, so the z = cz copy where cz dies is coalesced.",
- "s4_r23": "27->25 (s4 helper): in the x-test, lo = cx - radius; cx = x; before the if, and rect.x = cx - radius at the join. Redefining cx kills (minus cx r)'s availability on the x-fail paths, so PRE leaves the join's subtraction alone and rect.x comes from f7 as in the original; the x-test hi f0/f4 swap is gone. Left: the x copies (mov.s f9,f7 / f7,f9) and the z copy (f10), still +8 B, and the third copy loop's v1. Next lever: a kill of cx/cz that generates no code (a redefinition later passes delete but gcse still sees, or one across an EBB boundary cse cannot fold)."
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x23c550"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 25,
+  "shared_hit_return": "Use the same hit result and return path for containment and edge intersection. The candidate shrinks from 3688 to 3656 of 3648 bytes, with 820 of 912 words now matching at their original offsets. All three relocations resolve.",
+  "fallback_rectangle_origin": "Calculate the fallback rectangle directly from the center coordinates. The candidate recovers 205 original-offset words with no losses, for 791 of 912, and moves eight bytes closer to the original extent at 3688 of 3648 bytes. All three relocations resolve. The alignment score increases because the diff aligns the shifted earlier candidate differently.",
+  "note": "wave6/big5: first draft from m2c. | nov17/E (8 attempts): shared exit/hit assignment, single third-projection containment condition, reversed cx/cz load order and reversed relational spelling of min/max all worsen 212 (222-860). Baseline retained.",
+  "blocker": "third (x/z) projection: cx/cz FP reg swap, 2*radius on fail path, rect store order; w6/big5g: copy loops fixed (both loads first); x-part of projections 1/2 swaps the rect.x/p[0] copy registers (f6/f7); inline min/max helpers or an inside() helper are far worse",
+  "rtl_phase_resume": {
+    "checks": 1,
+    "scores": [
+      212
+    ],
+    "diagnosis": "Third projection CSE retains lower x/z bounds through containment and reuses them in rectangle stores; original recomputes at fallback. Earlier common-exit/condition/load-order/minmax-helper phases already cover direct forms; no unsupported anti-CSE barrier or repeat variant."
+  },
+  "r4_H1": "382 -> 222: third-pass rectangle built from the cached cx/cz (no center[] reloads), which restores the original block order. Residual: cx/cz FP register swap (f7/f8), and gcse PRE reuses lo for rect.y and sinks rect.x into the failing-test edges where the original recomputes both at the join.",
+  "s4_r12": "No gain at 222. The original recomputes cz-radius and cx-radius at the fallback join (no PRE copy; 2*radius is the join's first insn, pulled into each fail edge's delay slot). Reloading center[2]/center[0] for rect.y/rect.x scores 382-501 (block order breaks); dropping lo or swapping the cx/cz declarations stays 222; a 600 s hc3 climb found nothing.",
+  "s4_r17": "222->67, full 3648-byte extent (s4 helper, -dG): gcse PRE deleted the fallback join's cx-radius (expression 40) and inserted copies on the y-fail edges, including a critical-edge block it split itself. That gave the sub.s in the delay slots and the extra size. A copy x = cx; before lo = cz - radius, with rect.x = x - radius at the join, makes the join expression distinct. The cx/cz FP swap, the size and the x-test branch shape then fall into place. Left: x in f10 (extra mov.s), rect.y still from the PRE copy f9 of the y-test lo (cz copies reshuffle the whole function, 1423-1443), 2*radius in f0 not f2, third copy loop v1 vs a0.",
+  "s4_r19": "67->66 (s4 helper): rect.x and rect.y stores before rect.height = rect.width = 2r at the join. -dG: PRE does not reuse the y-test's lo (insn 1219) but inserts a second cz-radius (reg 433) at the end of that block, which is the f9 copy. cprop makes 0 copy props, so x = cx survives but needs its own register (f10). No gain: fail-path copies (113-474), z = cz copies (474-1441), a center[2] reload at the join (84), inline lo (67-80), a hi temp (146), olddor (67).",
+  "s4_r20": "66->27 (s4 helper), but 3656 B (+8): z = cz right after x = cx, with rect.y = z - radius at the join. PRE then keeps the join's cz-radius, and the fallback join matches the original's order (2r in f2, the subtractions, the store sequence). Cost: two real copies (mov.s f9,f8 / f10,f7), because the copies' lives overlap cx/cz; the original evidently had one pseudo each. cse makes z canonical, so the y-test computes lo from f9. The inline-helper idea gave output identical to the baseline (parameters map straight back). Left: those two copies, the third copy loop v1 vs a0, and the x-test hi f0/f4 swap.",
+  "s4_r22": "No gain at 27 (s4 helper, about 42 variants, -dG). PRE deletes only the MEM loads and slt here; it leaves the fully available z-radius (expr 38) alone at the y-test and the join, and moves the partially available x-radius with edge insertions. Using z for the y-test hi too (53) lets cz die at the copy and the join's rect.y matches, but global alloc does not tie pseudo-to-pseudo copies, so the PRE-moved center[2] loads land in f0. Copies in the fail arms are propagated into the join by cse (66-186). Next idea: make cz local to the y-test block, or single-definition, so the z = cz copy where cz dies is coalesced.",
+  "s4_r23": "27->25 (s4 helper): in the x-test, lo = cx - radius; cx = x; before the if, and rect.x = cx - radius at the join. Redefining cx kills (minus cx r)'s availability on the x-fail paths, so PRE leaves the join's subtraction alone and rect.x comes from f7 as in the original; the x-test hi f0/f4 swap is gone. Left: the x copies (mov.s f9,f7 / f7,f9) and the z copy (f10), still +8 B, and the third copy loop's v1. Next lever: a kill of cx/cz that generates no code (a redefinition later passes delete but gcse still sees, or one across an EBB boundary cse cannot fold).",
+  "s4_r28": "No gain at 25 (s4 helper, 17 trials). Re-reading center[0] into cx in the x-test (no x copy) kills availability and drops both x mov.s (62, 3648 B) but stays a real lwc1 (the copy loop's p[] stores kill the pre-loop load); same for cz 56, both 346; center loads moved into the copy loop 47-410 (loop.c doesn't hoist them); nr = -radius; lo = c + nr 47-678 (combine won't fold neg.s+add.s). cx is live through the y-test on every path for the y-fail joins, so any second pseudo overlaps cx and costs a mov.s; equal-pseudo redefinitions fold in cse1 before gcse; only a memory re-read survives cse1 and it costs a load. A zero-cost kill would have to survive cse1 and vanish in cse2/combine/reload."
 }
