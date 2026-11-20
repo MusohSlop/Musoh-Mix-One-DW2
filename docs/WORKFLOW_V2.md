@@ -215,6 +215,10 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   same-register extendsidi2 survives; it prints nothing but takes a sched2 slot. Keep combine from folding it by
   keeping the value live past it (`int never = v != 0;` used later, e.g. `10 + (never & 2)` in a following call's
   argument; combine folds that to 0). Try it on any row whose original lacks a co-issue partner.
+- cse path-following merges values across a join the original kept apart: `nb = 0;` at the top, a never-taken
+  `goto L`, and `L: if (nb) return;` at the join. The label's real use makes cse1 start a fresh block, the boundary
+  survives gcse PRE, then gcse cprop folds `nb == 0` and jump deletes the test: no trace (FAKEMATCH, whole MATCH
+  only; `get_next_field`). Try on CheckInFobj, SetViewOneShot, WriteFrameBuffer-style rows.
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
