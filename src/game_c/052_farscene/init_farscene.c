@@ -16,11 +16,13 @@ extern struct {char prefix[0x3e91];unsigned char stage;} maindata;
 extern void init_gour_tag(Gour152*,int),init_spritex_tag(Sprite152*,u64,int);
 #define SCE_GS_SET_RGBAQ(r,g,b,a,q) ((u64)(r)|((u64)(g)<<8)|((u64)(b)<<16)|((u64)(a)<<24)|((u64)(q)<<32))
 void init_farscene(void){
+ int frame;
  int x,y,w,h;
- int texture,stage;
- int frame,j;
+ int texture;
+ int j;
  Gour152*g;
  Sprite152*top,*corner,*bottom;
+ int stage;
  x=gScreenX;
  y=gScreenY;
  w=gResH;
@@ -79,7 +81,7 @@ void init_farscene(void){
    corner->u1=63<<4;
    corner->v1=63<<4;
    corner->u0=0;
-   for(j=3;j>=0;j--,bottom++){
+   for(j=0;j<4;j++,bottom++){
     if(stage==6)init_spritex_tag(bottom,Fscene_tex0[0],1);else init_spritex_tag(bottom,Fscene_tex0[1],1);
     bottom->xy1.x=(x+256)<<4;
     bottom->u0=0;

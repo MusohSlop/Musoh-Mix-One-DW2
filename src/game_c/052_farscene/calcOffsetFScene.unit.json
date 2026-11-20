@@ -3,7 +3,7 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-olddor",
   "--assembler-version",
   "2.9-ee-991111a"
  ],
@@ -16,5 +16,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "s2_r87_profile": "s2 r87: 052_farscene re-profiled to 2.9-ee-990721-olddor + 991111a for init_farscene, which matches there once patch 13 (s2-pin13: rule 12 still records a constant input's fresh reload) is in olddor; calcOffsetFScene stays MATCH under olddor with and without 13; draw_farscene 384 on every profile."
 }
