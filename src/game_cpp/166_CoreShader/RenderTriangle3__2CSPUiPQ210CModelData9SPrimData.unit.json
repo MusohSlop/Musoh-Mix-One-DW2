@@ -1,40 +1,40 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions",
-  "--flag=-fno-rerun-loop-opt"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.bindings.json",
- "functions": [
-  "0x2f01c0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 682,
- "clip_comparison": "Check the X component against W in operand order. This restores both original loads without changing unordered comparison behavior. All 58 relocations resolve and all 12 owned bytes match.",
- "blocker": "The spherical normal uses the original sp+32 object and sp+368 pointer spill. Remaining prologue frame, register allocation, clipping and packet scheduling differ (2132/2120 bytes, 656/640-byte frames).",
- "wave091": "Eight bounded builds: native984; captured zero and specular cursors956; basis row cursor/packet cursor/clip zmask931; old991111-01 profile1226 rejected; shared lighting counters907; scoped color counters/nextClip834; native basis row/column helpers773; targeted no-rerun-loop-opt769 retained. Original local vector/matrix offsets and 255.0f RGB initialization recovered; no static fake stack, placeholder intrinsics, raw mangled calls or invented padding remain.",
- "rtl_phase_resume": {
-  "checks": 2,
-  "scores": [
-   769,
-   842
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
   ],
-  "rejected": "Single deferred output cursor replacing simultaneously live color/XYZ pointers842,frame656 unchanged; baseline769 retained.",
-  "remaining": "Independent shader register/spill allocation, clipping and scheduling; local objects and owned constants already recovered."
- },
- "wave116": "Typed reference for the transformed normal matches its address materialization and reuse across the transform and acosf. Verified owned 12-byte specular initializer. Separate diffuse counter/cursor forms and earlier normal pointer declaration were worse.",
- "native_primitive_stream": "Recover the two-float texture and four-byte color rows separated by VIF words, and express the GIF PRE, PRIM and NREG fields independently. Code and 12-byte owned initializer are byte-neutral at score 751. Separate color/XYZ output lifetimes and diffuse/specular loops remain pending.",
- "r4_H3_clip_or_order": "Round 4 H3: far-plane arm builds nextClip = clip | 32 and then ORs zmask in a separate statement, so fold keeps the original (clip|32)|zmask order and zmask in its own register. 749 -> 688; tried: private light-loop counters 852/847, if/else color clamp 696, both 863.",
- "s3_r19": "688 to 682 (one 560 s blk.py climb, seed 141)."
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.bindings.json",
+  "functions": [
+    "0x2f01c0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 348,
+  "clip_comparison": "Check the X component against W in operand order. This restores both original loads without changing unordered comparison behavior. All 58 relocations resolve and all 12 owned bytes match.",
+  "blocker": "2144 vs 2120 B, frame 656 vs 640: global allocation of gcse PRE stack-address regs and specular-loop hoisted copies (original keeps &normal's PRE reg in s7 and the &up/&reflected copies in saved regs; ours gives them to the &direction copy and sp+336, hoisted at life 7 after ten moves in a 203-insn loop); 2 extra spill slots",
+  "wave091": "Eight bounded builds: native984; captured zero and specular cursors956; basis row cursor/packet cursor/clip zmask931; old991111-01 profile1226 rejected; shared lighting counters907; scoped color counters/nextClip834; native basis row/column helpers773; targeted no-rerun-loop-opt769 retained. Original local vector/matrix offsets and 255.0f RGB initialization recovered; no static fake stack, placeholder intrinsics, raw mangled calls or invented padding remain.",
+  "rtl_phase_resume": {
+    "checks": 2,
+    "scores": [
+      769,
+      842
+    ],
+    "rejected": "Single deferred output cursor replacing simultaneously live color/XYZ pointers842,frame656 unchanged; baseline769 retained.",
+    "remaining": "Independent shader register/spill allocation, clipping and scheduling; local objects and owned constants already recovered."
+  },
+  "wave116": "Typed reference for the transformed normal matches its address materialization and reuse across the transform and acosf. Verified owned 12-byte specular initializer. Separate diffuse counter/cursor forms and earlier normal pointer declaration were worse.",
+  "native_primitive_stream": "Recover the two-float texture and four-byte color rows separated by VIF words, and express the GIF PRE, PRIM and NREG fields independently. Code and 12-byte owned initializer are byte-neutral at score 751. Separate color/XYZ output lifetimes and diffuse/specular loops remain pending.",
+  "r4_H3_clip_or_order": "Round 4 H3: far-plane arm builds nextClip = clip | 32 and then ORs zmask in a separate statement, so fold keeps the original (clip|32)|zmask order and zmask in its own register. 749 -> 688; tried: private light-loop counters 852/847, if/else color clamp 696, both 863.",
+  "s3_r19": "688 to 682 (one 560 s blk.py climb, seed 141).",
+  "s4_r27": "Dropped the disallowed -fno-rerun-loop-opt (990721-divnop kept; 990721 gives 392 for the same source): installed source 600 there -> 348 (s4 helper). 600 -> 370 needed four changes together: if/else color clamp with out, input, component increments (as RenderTriangleScissor); packet as the color cursor with xyzPacket = packet + 4 right after color += g_vecAmbient and tail packet = xyzPacket; FTOI4; packet += 3; *packet++ = ...; CVector *pt = &rgba for color += *pt, clamp output, diffuse cursor and FTOI0 source; float power = powf(...) before ScaleVectorXYZ. Then CVector *pn = &normal only for up.x = -pn->y (357), color.x = color.y = color.z = 0 (z first, 355), diffuseComponent++ before specularComponent++ (348). Neutral: header forms, contribution scope, basis loops; worse: pointer/reference reflected."
 }
