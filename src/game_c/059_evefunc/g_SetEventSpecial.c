@@ -24,8 +24,6 @@ void g_SetEventSpecial(sceVu0FMATRIX transform, short *cmd, float angle)
     int i, id;
     float *p;
     float d;
-    /* FAKEMATCH: fire's address held across the loop end below (see case 7) */
-    EveFire *pf;
 
     switch (cmd[0]) {
     case 0:
@@ -34,35 +32,26 @@ void g_SetEventSpecial(sceVu0FMATRIX transform, short *cmd, float angle)
     case 1:
         g_InitEvSandSmoke1();
         break;
-    /* FAKEMATCH: do { } while (0) opened before the case 2 label and closed in front of case 7's
-       call. Its LOOP_BEG aligns the first label after it, which is the already 8-aligned case 2
-       label, and it adds no barrier inside a block. Its LOOP_END makes the call setup a scheduling
-       barrier, so the a1 = cmd[1] copy is no longer issued between the x and y adds. y's life
-       then ends one insn before x's, local-alloc gives y f3 and x f4, and the loads keep the order
-       z, x, y. The breaks inside the loop are returns (the same jump to the epilogue). pf has a
-       second use (the counter store), so combine cannot sink &fire into the a0 copy behind the
-       barrier. Left: that store is based on a0 instead of sp. */
-    do {
     case 2:
     case 3:
         g_InitEventPolyFog(cmd[0], cmd[1]);
-        return;
+        break;
     case 4:
         g_InitEvBlast();
-        return;
-    case 7: {
-        float x = transform[3][0];
-        float y = transform[3][1];
-        float z = transform[3][2];
-        pf = &fire;
-        fire.position[0] = cmd[1] + x;
-        fire.position[1] = -(float)cmd[2] + y;
-        fire.position[2] = -(float)cmd[3] + z;
-        pf->counter = cmd[4];
-    }
-    } while (0);
-    g_SetEffectFirePillarBlowUp(pf, cmd[1]);
-    break;
+        break;
+    case 7:
+        fire.position[0] = cmd[1] + transform[3][0];
+        fire.position[1] = -(float)cmd[2] + transform[3][1];
+        fire.position[2] = -(float)cmd[3] + transform[3][2];
+        fire.counter = cmd[4];
+        /* FAKEMATCH: never is 0 or 1, so the store is dead. jump.c cannot turn a store into a
+           movz, so the branch stays; combine folds never & 2 and leaves a jump around the store,
+           which jump2 deletes after reload. In sched1 that jump ends the case body's block, so
+           the a1 = cmd[1] copy is not issued between the x and y adds (y gets f3, x f4, loads
+           z, x, y). sched2 then sees one block and hoists addiu a0,sp,16 to the top. */
+        { int never = cmd != 0; if (never & 2) fire.counter = 0; }
+        g_SetEffectFirePillarBlowUp(&fire, cmd[1]);
+        break;
     case 16:
         id = cmd[1];
         for (gobj = pGobjHead; gobj; gobj = gobj->next) {

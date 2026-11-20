@@ -124,13 +124,13 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
         if (!(gGameMode & 0x400)) {
             period = 32;
             ambient[0] = 0.0f;
-            var_s1 = 0;
+            var_s1_2 = 0;
             ambient[1] = 0;
             ambient[2] = 0;
             ambient[3] = 0;
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u16 *, 0x198) & 4) {
                 temp_a0_2 = M2C_FIELD(temp_a0, s16 *, 0x240);
-                var_s1 = temp_a0_2 + 0x14;
+                var_s1_2 = temp_a0_2 + 0x14;
                 if ((temp_a0_2 / 32) & 1) {
                     var_v0 = 0x20 - (temp_a0_2 & 0x1F);
                 } else {
@@ -142,10 +142,10 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 ee_vadd_xyzw(ambient, ambient, difference);
             }
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u16 *, 0x198) & 8) {
-                var_a0 = var_s1;
-                if (var_s1 <= 0) {
+                var_a0 = var_s1_2;
+                if (var_s1_2 <= 0) {
                     var_a0 = M2C_FIELD(M2C_FIELD(arg0, void **, 8), s16 *, 0x244);
-                    var_s1 = var_a0 + 0x14;
+                    var_s1_2 = var_a0 + 0x14;
                 }
                 if ((var_a0 / 32) & 1) {
                     var_v0_2 = 0x20 - (var_a0 & 0x1F);
@@ -158,9 +158,10 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 ee_vadd_xyzw(ambient, ambient, difference);
             }
             if (M2C_FIELD(M2C_FIELD(arg0, void **, 0x18), u16 *, 0x198) & 0x10) {
-                var_a0_2 = var_s1;
-                if (var_s1 <= 0) {
+                if (var_s1_2 <= 0) {
                     var_a0_2 = M2C_FIELD(M2C_FIELD(arg0, void **, 8), s16 *, 0x248);
+                } else {
+                    var_a0_2 = var_s1_2;
                 }
                 if ((var_a0_2 / 32) & 1) {
                     var_v0_3 = 0x20 - (var_a0_2 & 0x1F);
@@ -173,15 +174,11 @@ void draw_model_vu1(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
                 ee_vadd_xyzw(ambient, ambient, difference);
             }
             ee_vadd_xyzw(ambient, ambient, sp);
-            var_s1 = 2;
-            var_v0_4 = ambient;
-            do {
-                if (*var_v0_4 >= 256.0f) {
-                    *var_v0_4 = 254.72f;
+            for (var_s1 = 0; var_s1 < 3; var_s1++) {
+                if (ambient[var_s1] >= 256.0f) {
+                    ambient[var_s1] = 254.72f;
                 }
-                var_s1 -= 1;
-                var_v0_4++;
-            } while (var_s1 >= 0);
+            }
             SetAmbient(ambient);
         }
     } else {
