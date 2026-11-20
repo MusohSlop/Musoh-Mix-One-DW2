@@ -1,29 +1,30 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x21ab30"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 78,
- "note": "legacy draft from slot_D372.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts; explicit from/next pointers retained for get_shortest_root and following delta loads, 298->259. Flags-at-entry 382, no-GCSE 515, no-strict 298, pointer wall helper 299, scoped final-adjustment helper 458, signed direction expression unchanged 259. Parked; original still preserves early flags lifetime and different branch merges.",
- "blocker": "Original route flag snapshot lifetimes, destination branch merges, and direction register allocation.",
- "checkpoint157": "Recover the 32-byte definition and 80-byte group record, with packed two-byte field cells at +0x1e/+0x20/+0x22/+0x24. The original tests fallback and cell equality with lhu but copies the x/z coordinates with byte accesses. The route call at +0x4d4 passes destination and next cells from +0x22/+0x24 and a direction byte at +0x1d. The caller sets route failure at +0x4a. Eight pinned builds preserve all relocated candidate words and remain MISMATCH at score 259, 1372 of 1408 bytes, with 24 resolved relocations and no owned data.",
- "r4_H1": "259 -> 239: vertical route direction as an if/else-if chain (same form that recovered get_shortest_root's slti/sll). Residual: original gcse PRE turns the join flags read into per-arm loads (t3), ours keeps the join load; u8 flags 252, direct field reads 239.",
- "s4_r12": "239->165: read flags = group->field_flags at the top of each of the six target arms instead of once at the join (the original's per-arm t3 loads). Flags then lives across the last arm's fptosi calls in s3 (frame +16); putting that arm's read at its end gives t3/t4 as the original but breaks the locked-arm block layout (230). All 64 start/end placements tried; best is all-start. Then a 600 s hc3 climb put each arm's flags read after its point stores (165->114), and the locked arm reads flags at the end of each of its three copy branches (114->92). Reading flags inside the arm's WALL test as (flags = group->field_flags) is worse (149-209) in move==4 and wait==0 and neutral in the last arm.",
- "s4_r16": "92->78 (s4 helper): in the wait==0 arm compute the WALL test into a local first (hit = WALL(point) & group->field_flags;) and read flags after it, so the two field_flags loads sit in one block and postreload reload_cse turns the second into the original's daddu t3,a1. -dG shows gcse PRE never touches this load. Same shape in the last arm: 86 alone, 98 combined (andi t3 instead of daddu). order==3 unchanged under six hit/flags forms.",
- "s4_r19": "No gain at 78 (s4 helper, about 75 trials plus 13 min permuter). Last arm: target->field_flags & group->field_flags is a QImode AND, so postreload writes flags as andi t3,a0,0xff (widening it is 128). Join daddu a2,t3: two pseudos, and PRE never takes the load (255). Target_index arm: the original reuses a2=80 from the 0x90 delay slot. Move==4: a2/a3 is the hit load (119) against the field_wall_data lo_sum (106), eight orders 78+. Order==3: 78-140.",
- "s3_r27_helperH": "Other sibling pairs (991111 / 991111-01) 339; no new source lever.",
- "s4_r22": "No gain at 78 (s4 helper, two rounds). Root cause: this lcm.c pre_lcm isolation rule ignores kills, and the tail get_shortest_root(..., group->field_flags) argument load is a later occurrence on every path out of the join, so the join's load is isolated and never marked redundant (reduced proof: u4.c vs u1.c in s4 scratch helper36). The original's daddu a2,t3 implies a field_flags load survived cse1 on the else path. Proof of lever (v2.c, 191, 1440 B): a function-top u8 *ffp = &group->field_flags passed as *ffp at the tail breaks isolation, PRE fires, and the join and else-test match, but ffp costs s3 across the fptosi calls. cse1 folds pointer-in-tail and inline-helper forms back (239). Next: a layout where cse1 skips a block with a struct store (invalidate_skipped_set wipes memory) between the join load and the else-test."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x21ab30"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 52,
+  "note": "legacy draft from slot_D372.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts; explicit from/next pointers retained for get_shortest_root and following delta loads, 298->259. Flags-at-entry 382, no-GCSE 515, no-strict 298, pointer wall helper 299, scoped final-adjustment helper 458, signed direction expression unchanged 259. Parked; original still preserves early flags lifetime and different branch merges.",
+  "blocker": "Original route flag snapshot lifetimes, destination branch merges, and direction register allocation.",
+  "checkpoint157": "Recover the 32-byte definition and 80-byte group record, with packed two-byte field cells at +0x1e/+0x20/+0x22/+0x24. The original tests fallback and cell equality with lhu but copies the x/z coordinates with byte accesses. The route call at +0x4d4 passes destination and next cells from +0x22/+0x24 and a direction byte at +0x1d. The caller sets route failure at +0x4a. Eight pinned builds preserve all relocated candidate words and remain MISMATCH at score 259, 1372 of 1408 bytes, with 24 resolved relocations and no owned data.",
+  "r4_H1": "259 -> 239: vertical route direction as an if/else-if chain (same form that recovered get_shortest_root's slti/sll). Residual: original gcse PRE turns the join flags read into per-arm loads (t3), ours keeps the join load; u8 flags 252, direct field reads 239.",
+  "s4_r12": "239->165: read flags = group->field_flags at the top of each of the six target arms instead of once at the join (the original's per-arm t3 loads). Flags then lives across the last arm's fptosi calls in s3 (frame +16); putting that arm's read at its end gives t3/t4 as the original but breaks the locked-arm block layout (230). All 64 start/end placements tried; best is all-start. Then a 600 s hc3 climb put each arm's flags read after its point stores (165->114), and the locked arm reads flags at the end of each of its three copy branches (114->92). Reading flags inside the arm's WALL test as (flags = group->field_flags) is worse (149-209) in move==4 and wait==0 and neutral in the last arm.",
+  "s4_r16": "92->78 (s4 helper): in the wait==0 arm compute the WALL test into a local first (hit = WALL(point) & group->field_flags;) and read flags after it, so the two field_flags loads sit in one block and postreload reload_cse turns the second into the original's daddu t3,a1. -dG shows gcse PRE never touches this load. Same shape in the last arm: 86 alone, 98 combined (andi t3 instead of daddu). order==3 unchanged under six hit/flags forms.",
+  "s4_r19": "No gain at 78 (s4 helper, about 75 trials plus 13 min permuter). Last arm: target->field_flags & group->field_flags is a QImode AND, so postreload writes flags as andi t3,a0,0xff (widening it is 128). Join daddu a2,t3: two pseudos, and PRE never takes the load (255). Target_index arm: the original reuses a2=80 from the 0x90 delay slot. Move==4: a2/a3 is the hit load (119) against the field_wall_data lo_sum (106), eight orders 78+. Order==3: 78-140.",
+  "s3_r27_helperH": "Other sibling pairs (991111 / 991111-01) 339; no new source lever.",
+  "s4_r22": "No gain at 78 (s4 helper, two rounds). Root cause: this lcm.c pre_lcm isolation rule ignores kills, and the tail get_shortest_root(..., group->field_flags) argument load is a later occurrence on every path out of the join, so the join's load is isolated and never marked redundant (reduced proof: u4.c vs u1.c in s4 scratch helper36). The original's daddu a2,t3 implies a field_flags load survived cse1 on the else path. Proof of lever (v2.c, 191, 1440 B): a function-top u8 *ffp = &group->field_flags passed as *ffp at the tail breaks isolation, PRE fires, and the join and else-test match, but ffp costs s3 across the fptosi calls. cse1 folds pointer-in-tail and inline-helper forms back (239). Next: a layout where cse1 skips a block with a struct store (invalidate_skipped_set wipes memory) between the join load and the else-test.",
+  "s4_r26": "78 -> 52 (s4 helper; 1416 vs 1408 B): type lever on the PRE isolation from s4_r22. wall_at/flags_of return u8, so the join's WALL & group->field_flags is a QImode AND loading (mem:QI), while the tail get_shortest_root argument stays (zero_extend:SI (mem:QI)): different gcse expressions, the tail no longer isolates the join, PRE marks the join load redundant (join daddu a2,t3, order==3 daddu t3,a0, move==4 and wait==0 arms match). Left: join ANDs operand order (and v0,a2,a1 / and v0,t3,v0 swapped vs original; source swaps/casts neutral), side^1 xori register pairs in locked/target_index/last arms, last arm andi v0,a0,1 vs t3 plus an extra daddu t3,a0."
 }

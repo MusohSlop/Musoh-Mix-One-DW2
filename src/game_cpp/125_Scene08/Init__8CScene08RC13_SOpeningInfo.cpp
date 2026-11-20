@@ -91,7 +91,8 @@ void CScene08::Init(const _SOpeningInfo &opening)
     _13CSceneManager$m_nCurrentTick = 0;
     for (i = 0; i < 3; i++) {
         bool on = i == 0;
-        s->actors[i] = _10CBaseScene$m_leaderArray[info.leader[i]];
+        Human251 *a = _10CBaseScene$m_leaderArray[info.leader[i]];
+        s->actors[i] = a;
         s->actors[i]->Visible(on);
         s->actors[i]->Enable(on);
         s->actors[i]->ResetCloth();
