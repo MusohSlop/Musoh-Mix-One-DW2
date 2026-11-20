@@ -256,12 +256,8 @@ static __inline__ float ee_vu0_sin_nomem(float angle)
     float result;
     /* FAKEMATCH: not a device; volatile asm as in ee_vu0_sin, only the memory clobber is dropped. */
     __asm__ volatile(
-        "mfc1 $9, %1
-	qmtc2 $9, vf1
-	"
-        "vcallms 0x0
-	qmfc2.i $9, vf1
-	mtc1 $9, %0"
+        "mfc1 $9, %1\n\tqmtc2 $9, vf1\n\t"
+        "vcallms 0x0\n\tqmfc2.i $9, vf1\n\tmtc1 $9, %0"
         : "=f"(result) : "f"(angle) : "$9");
     return result;
 }
