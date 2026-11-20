@@ -311,3 +311,11 @@ A trial cc1 that logs every place the rule fires compiled all 1,421 units on the
 Patch 12 refuses that inheritance when the register is the insn's own `single_set` destination, so the reload gets a fresh register (`a0`). It also leaves that fresh reload unrecorded, so the `addu` reloads again as in the original. `OpenGobjectFile` (030_gobcon, on -divnop-olddor) then matches.
 
 A trial cc1 with the rule behind a switch compiled all 1,426 990721-family units. The rule fires in 17. The 7 exact ones among them (SetULine, KPutsMain, StageClear, MakeLocusPacket, CScene09::Init, qsort, dtoa) compile identically, and all 55 exact units on -olddor and -divnop-olddor give identical `.s`. Among the nonmatching hits, KCNT_DrawCombo narrows (417 to 385 on the family). init_farscene would widen, but it is on plain 990721 and is unaffected. olddor now builds 07, 08, 11 and 12; -divnop-olddor adds 02. This is a reconstruction, requested by main as tool lane under decision 9.
+
+## Constant-input recording rule (13)
+
+`13-reload-output-inherit-const.patch` (applied after 12) narrows patch 12's second half. Patch 12 refuses `reg_last_reload_reg` inheritance of a register that is the insn's own output and leaves the fresh input reload unrecorded, which `OpenGobjectFile` needs (its spilled `sno` is reloaded again for the `addu`). In `init_farscene` the original refuses the same inheritance at the bottom base (`a0 = Fscenes+16 + 544` does not inherit `a0`) but records the fresh `v1` reload of the constant, and the corner base reuses it (`addiu v0,v1,448`). Under 12 alone ours rematerializes `lui/addiu t4` there (+8 B) and the sky_col reloads rotate.
+
+Patch 13 keeps recording the fresh reload when its input is a constant or a pseudo with a `reg_equiv_constant`. `init_farscene` (052_farscene) then matches on -olddor, and its exact sibling `calcOffsetFScene` stays MATCH there.
+
+A trial cc1 with the rule behind a switch compiled all 1,428 990721-family units. The constant case occurs in 5: SetULine and KPutsMain (both exact and unchanged), init_farscene, Bri_init (2950, unchanged) and KCNT_DrawCombo (385 to 384 on the family). All 57 units on -olddor and -divnop-olddor give identical `.s` with the rebuilt binaries, OpenGobjectFile included. olddor now builds 07, 08, 11, 12 and 13; -divnop-olddor adds 02. This is a reconstruction, under decision 9.

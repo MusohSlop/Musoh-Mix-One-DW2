@@ -65,16 +65,17 @@ void write_char(int c, int font)
         } else {
             int w = Wides[font];
             int y = Now_y;
-            int py = y + 1948;
-            int n = c * w;
-            int px = x + 1744;
-            int u, v;
-            sprite_position(s,px,py,w,w/2,0xffff);
-            v = n / div[font] * w + ofs[font][1];
-            u = n % div[font] + ofs[font][0];
+            int a = x + 1744;
+            int b = y + 1948;
+            s->x0 = a << 4; s->y0 = b << 4; s->z0 = 0xffff;
+            s->x1 = (a + w) << 4; s->y1 = (b + w / 2) << 4; s->z1 = 0xffff;
+            a = c * w;
+            b = a / div[font] * w;
+            a = a % div[font] + ofs[font][0];
+            b += ofs[font][1];
             Sp_cnt++;
             Now_x = x + Wides[font];
-            sprite_uv(s,u,v,w,w);
+            sprite_uv(s,a,b,w,w);
             if (640 - Wides[0] < Now_x) {
                 Now_x = 0;
                 Now_y = y + Wides[font] / 2;

@@ -46,6 +46,7 @@ static __inline__ int wall_i(int x, int z)
     return field_wall_data[x * 2 + 1][z * 2 + 1];
 }
 #define WALLI(point) wall_i((point).x, (point).z)
+#define WALLQ(point) field_wall_data[(point).x * 2 + 1][(point).z * 2 + 1]
 
 static __inline__ void copy_point(FieldPoint *to, const FieldPoint *from)
 {
@@ -143,8 +144,8 @@ void get_next_field(Group *group)
         }
     }
 
-    if (WALL(group->destination.point) & group->field_flags) {
-        if (group->destination.packed == group->from.packed && (WALL(group->destination.point) & 8)) {
+    if (WALLQ(group->destination.point) & group->field_flags) {
+        if (group->destination.packed == group->from.packed && (WALLQ(group->destination.point) & 8)) {
             if (flags_of(group) == 1)
                 group->field_flags = 2;
             else
@@ -152,13 +153,13 @@ void get_next_field(Group *group)
         } else if (group->fallback.packed) {
             copy_point(&point, &group->fallback.point);
         }
-    } else if (WALL(point) & group->field_flags) {
-        if (group->destination.packed == group->from.packed && (WALL(group->destination.point) & 8)) {
+    } else if (WALLQ(point) & group->field_flags) {
+        if (group->destination.packed == group->from.packed && (WALLQ(group->destination.point) & 8)) {
             if (flags_of(group) == 1)
                 group->field_flags = 2;
             else
                 group->field_flags = 1;
-        } else if (WALL(point) & 8) {
+        } else if (WALLQ(point) & 8) {
             copy_point(&group->fallback.point, &point);
         } else if (group->fallback.packed) {
             copy_point(&point, &group->fallback.point);
