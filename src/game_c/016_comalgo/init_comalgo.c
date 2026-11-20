@@ -76,18 +76,17 @@ void init_comalgo(void){
  {
   Army *player_army;
   int k;
-  int leader = maindata.playerIndex;
+  maindata.army[0][PLAYER_ARMY].leader = maindata.playerIndex;
   player_army = &maindata.army[0][PLAYER_ARMY];
-  player_army->leader = leader;
   for (k = 0; k < ARMY_ROSTER_SIZE; k++) {
    player_army->state[k] = 0;
    player_army->soldier[k] = 0;
   }
-  player_army->appeared = 0;
   player_army->deadtime = ARMY_TIME_PENDING;
+  player_army->appeared = 0;
  }
  g=&group_info[0][0];
- for(side=0;side<2;side++)for(i=0;i<GROUPS_PER_SIDE;i++,g=AdvanceRecord(g,sizeof(*g))){
+ for(side=0;side<2;side++)for(i=GROUPS_PER_SIDE-1;i>=0;i--,g=AdvanceRecord(g,sizeof(*g))){
   int leader_index = g->def->leader;
   int leader_offset = leader_index * (int)sizeof(Group);
   int side_offset = side * (int)sizeof(group_info[0]);
@@ -101,38 +100,42 @@ void init_comalgo(void){
   g->army = army_index;
   {
    int army_side_offset = side * (int)sizeof(maindata.army[0]);
-   ((Army *)((u8 *)&maindata + (g->army * (int)sizeof(Army) + army_side_offset)))->hp += g->current;
-   ((Army *)((u8 *)&maindata + (g->army * (int)sizeof(Army) + army_side_offset)))->group_count++;
+   int army_offset = g->army * (int)sizeof(Army);
+   Army *roster = (Army *)((u8 *)&maindata + (army_offset + army_side_offset));
+   roster->hp += g->current;
+   army_offset = g->army * (int)sizeof(Army);
+   roster = (Army *)((u8 *)&maindata + (army_offset + army_side_offset));
+   roster->group_count++;
   }
  }
  set_map_info();change_map_info_status();g=&group_info[0][0];
  for(side=0;side<2;side++)for(i=0;i<GROUPS_PER_SIDE;i++,g=AdvanceRecord(g,sizeof(*g))){
   if(!g->inactive){g->near[1]=0;g->near[0]=0;get_nearest_ud_point(g->dest,g->near,side,g->flags);}
   if (side == 0 && i == maindata.playerIndex) {
-   int slot = PLAYER_DEPLOYMENT_SLOT;
-   g->slot = slot;
-   set_to_unit_group(g, &unit_group[slot], 1);
+   g->slot = PLAYER_DEPLOYMENT_SLOT;
+   set_to_unit_group(g, &unit_group[PLAYER_DEPLOYMENT_SLOT], 1);
    continue;
   }
   if (g->inactive || !check_player_around(g))
    continue;
   {
-   for (j = 0; j < PLAYER_DEPLOYMENT_SLOT; j++) {
-    if (unit_group[j].index == NO_GROUP_INDEX) {
+   unsigned offset;
+   for (j = 0, offset = 0; j < PLAYER_DEPLOYMENT_SLOT; j++, offset += sizeof(*unit_group)) {
+    if (((Unit *)((u8 *)unit_group + offset))->index == NO_GROUP_INDEX) {
      g->slot = j;
-     set_to_unit_group(g, &unit_group[j], 1);
+     set_to_unit_group(g, (Unit *)((u8 *)unit_group + offset), 1);
      break;
     }
    }
   }
  }
  calc_mutual_dist(1);g=&group_info[0][0];
- for(side=0;side<2;side++)for(i=0;i<GROUPS_PER_SIDE;i++,g=AdvanceRecord(g,sizeof(*g))){
+ for(side=1;side>=0;side--)for(j=GROUPS_PER_SIDE-1;j>=0;j--,g=AdvanceRecord(g,sizeof(*g))){
   if(!g->inactive){int t=g->def->type;if(!((t==2||t==5||t==7||t==4||t==8)&&g->wait&&g->move!=4))get_next_field(g);}
  }
  g=&group_info[0][0];for(side=0;side<2;side++){
   int n=maindata.unitCounts[side];
-  for(i=0;i<GROUPS_PER_SIDE;i++,g=AdvanceRecord(g,sizeof(*g)))if(!g->inactive)n+=g->unit_count;
+  for(i=GROUPS_PER_SIDE-1;i>=0;i--,g=AdvanceRecord(g,sizeof(*g)))if(!g->inactive)n+=g->unit_count;
   init_maindata_unit_cnt(side,n);
  }
  scenario_open_door_init();g=&group_info[0][maindata.playerIndex];g->def->state=254;calc_total_morale();g=&group_info[0][maindata.playerIndex];if(g->def->appearance==2)scenario_apear_army(0,g->army,2);
