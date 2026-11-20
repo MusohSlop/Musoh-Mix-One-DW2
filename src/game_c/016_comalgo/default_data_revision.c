@@ -48,29 +48,34 @@ extern struct { u8 pad0[60]; const Scenario *data; } algo_buff;
 
 void default_data_revision(void)
 {
-    int bonus, hp_bonus, attack_diff, defense_diff, divisor, side, i;
+    int bonus, attack_bonus, hp_bonus, attack_diff, defense_diff, divisor, side, i;
     GroupDef *group;
 
     if (!gstatus.clear[maindata.character]) {
         hp_bonus = algo_buff.data->hp_bonus[maindata.side_swap][maindata.difficulty];
         bonus = algo_buff.data->combat_bonus[maindata.side_swap][maindata.difficulty];
+        attack_bonus = bonus;
     } else {
         switch (char_homeland[maindata.character]) {
         case 0:
             hp_bonus = revision_data[0][maindata.difficulty].hp;
             bonus = revision_data[0][maindata.difficulty].combat;
+            attack_bonus = bonus;
             break;
         case 1:
             hp_bonus = revision_data[1][maindata.difficulty].hp;
             bonus = revision_data[1][maindata.difficulty].combat;
+            attack_bonus = bonus;
             break;
         case 2:
             hp_bonus = revision_data[2][maindata.difficulty].hp;
             bonus = revision_data[2][maindata.difficulty].combat;
+            attack_bonus = bonus;
             break;
         default:
             hp_bonus = revision_data[3][maindata.difficulty].hp;
             bonus = revision_data[3][maindata.difficulty].combat;
+            attack_bonus = bonus;
             break;
         }
     }
@@ -85,7 +90,6 @@ void default_data_revision(void)
             divisor = 1;
 
         {
-        int attack_bonus = bonus;
         /* Walk the two contiguous side rows with the native EE address. */
         group = &group_def_data[0][0];
         for (side = 0; side < 2; side++) {
