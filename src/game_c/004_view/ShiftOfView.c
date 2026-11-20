@@ -13,6 +13,7 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
     int *groundp;
     float r = view->fac;
     float y, dist, dx;
+    int one = 1;
 
     ee_copy16(v, &view->zd);
     sceVu0Normalize(v, v);
@@ -23,8 +24,8 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
     v[3] = 0.0f;
     ee_vadd_xyzw(&view->pos, target, v);
     groundp = &ground;
-    ground = 1;
-    y = get_height2(view->pos.f, normal, &groundp, 1) - 30.0f;
+    ground = one;
+    y = get_height2(view->pos.f, normal, &groundp, one) - 30.0f;
     if (y < view->pos.v.y)
         view->pos.v.y = y;
     ee_vsub_xyzw(d, &view->at, &view->pos);
