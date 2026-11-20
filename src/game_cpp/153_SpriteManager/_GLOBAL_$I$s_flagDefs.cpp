@@ -1,21 +1,17 @@
-/* SpriteManager.h: flag-cloth defaults object; its file-scope constructor is the
-   _GLOBAL_$I$s_flagDefs static initializer. */
-extern "C" void *memset(void *destination, int value, unsigned size);
-extern float g_fPI;
+/* SpriteManager.h: flag-cloth defaults. s_flagDefs is a const aggregate with a dynamic
+   initializer; _GLOBAL_$I$s_flagDefs is its static initializer. store_constructor clears the
+   object with memset and stores the nonzero fields straight into it (g_fPI is read as const, so
+   the object is built in place rather than in a stack temporary). The stores keep the object's
+   const flag, so in sched2 the ld ra / ld s1 restores wait two cycles on the last store and
+   ld s0 is restored first. */
+extern const float g_fPI;
 
 struct Flags {
     int columns, rows;
     float width, height;
     float wind[3], rotation[3], position[3];
-    Flags &Clear() { memset(this, 0, sizeof(*this)); return *this; }
-    void SetDefaults()
-    {
-        columns = 18; rows = 10; width = 400; height = 320;
-        wind[0] = 1100; wind[1] = -50;
-        rotation[1] = -g_fPI / 36.0f; rotation[2] = g_fPI / 36.0f;
-        position[0] = -120; position[1] = -260; position[2] = 280;
-    }
-    Flags() { Clear(); SetDefaults(); }
 };
 
-Flags s_flagDefs;
+extern const Flags s_flagDefs;
+const Flags s_flagDefs = { 18, 10, 400, 320, { 1100, -50 }, { 0, -g_fPI / 36.0f, g_fPI / 36.0f },
+                           { -120, -260, 280 } };

@@ -98,19 +98,19 @@ if [[ ! -f $recount ]]; then
 fi
 verify_file 5232ae189e1c831679410d76248f73adbda9d299896bd50ea872c9e8815326a9 "$recount"
 
-olddor_name=dw2-rebuilt-toolchain-olddor-11.tar.gz
+olddor_name=dw2-rebuilt-toolchain-olddor-12.tar.gz
 olddor=$bundled/$olddor_name
 if [[ ! -f $olddor ]]; then
     olddor=$(archive_path "$olddor_name")
 fi
-verify_file d79986a63d94d413179a17ab0cf811167f60dc3b780669174d51ccd4fa60094d "$olddor"
+verify_file e7a3a7551fee8b0efadfd480e5671da2344196853e6d7cecb0366527298d8e80 "$olddor"
 
-divolddor_name=dw2-rebuilt-toolchain-divnop-olddor-11.tar.gz
+divolddor_name=dw2-rebuilt-toolchain-divnop-olddor-12.tar.gz
 divolddor=$bundled/$divolddor_name
 if [[ ! -f $divolddor ]]; then
     divolddor=$(archive_path "$divolddor_name")
 fi
-verify_file eca93cf8d4f5e9a863fb01edddb1a46a2f1394d64860ce4f03e370ab79a264ee "$divolddor"
+verify_file c721a2af727e2a0c79d21743a06a2e443c58c6278d88d08866950bee5b80d140 "$divolddor"
 
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"

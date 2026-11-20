@@ -3,7 +3,7 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-olddor",
     "--assembler-version",
     "2.9-ee-991111a"
   ],
@@ -16,7 +16,7 @@
   ],
   "tier": "exact-macro",
   "state": "nonmatching",
-  "score": 38,
+  "score": 17,
   "native_record_advance": "Advance the reader inside each record family once its last position triplet is selected. The Sobject path derives the next record from the end of that triplet, and flagged records follow the original early advance. Capture b16 before the flag read and spill it alongside b17 before dispatch. The local -fno-gcse profile retains the separate dataflow and gains 241 matching original-offset words while losing 16. Direct MISMATCH covers 1788/1784 bytes, 286/446 matching original-offset words, 36 resolved relocations, and all four owned literal bytes matching. The standard profile scored 95 with 56 matching original-offset words at 1764/1784 bytes.",
   "native_loader_local_order": "Declare the file header pointer, record count, ordinals, record fields, and fragment markers in the order implied by the original frame slots. This gains nine original-offset words with no losses, reduces score 259 to 226 and moves the first difference from +0x48 to +0x80. Direct MISMATCH covers 1748/1784 bytes, 61/446 matching original-offset words, 36 resolved relocations, and all four owned literal bytes matching.",
   "record_byte_snapshot": "Keep record bytes b16 and b17 together and read b16 before the record flags. The compiler uses the original adjacent stack slots at +0x80 and +0x81. Original-offset coverage improves from 46 to 51 words, and the checker resolves all 36 relocations and matches the owned 4-byte literal.",
@@ -28,5 +28,6 @@
   "s4_profile_rule": "Current profile carries a --flag=-fno-* that no exact same-TU unit uses, so a match under it would be refused by gate.py. The allowed same-TU profile (990721/991111a) scores 153 with this source (sidecar score is for the disallowed profile).",
   "s3_r27_helperI": "Moved to the only legal pair (990721 + 991111a, as SetPobjAddr): source 153 -> 108 (point walk instead of the vectors local, unsigned flags with shifts, per-step temps for the bit2/bit9/bit3 movz/movn chain). The original has nops around both div.s before jal fptoui, which only 990721-divnop emits: the same source scores 80 under divnop + 991111a, and SetPobjAddr stays exact under divnop, so re-profile the TU to divnop when this row can match. Left: no/pnum s4/s5 swap, bit0 test reg, an extra attr copy before bit4, g->sub sb order, sno reloaded twice in the original.",
   "s3_r27_helperI_b": "108->38 (legal 990721+991111a); 17 under 990721-divnop+991111a (divnop-olddor also 17). Changes: GobjFlags union for bit0 + unsigned short flags copy (lhu a2/daddu s3,a2); no/snum/sid read before pobj (no/pnum s5/s4); per-step attr temps a0..a4 with bit4 extracted before g->attr; g->type before g->sub. Left under divnop (4 B at 0x5b0, Sobject arm): the original stores sb->no from one sno reload (v1) then reloads sno into a0 for slti; ours reuses v1. volatile sno 213-292.",
-  "s3_r27": "Under divnop: sno is spilled (152(sp)). The original reloads it for each use (lw v1 for sh sb->no, lw a0 for slti, lw a0 for addu), while ours inherits v1 into slti. Sixteen spellings (unsigned compare, <=30, ?:, if, short/int casts, a block-local copy, short or unsigned sno) leave the inheritance in place; (unsigned) compares reload a0 but become sltiu; if forms 130; short sno 216."
+  "s3_r27": "Under divnop: sno is spilled (152(sp)). The original reloads it for each use (lw v1 for sh sb->no, lw a0 for slti, lw a0 for addu), while ours inherits v1 into slti. Sixteen spellings (unsigned compare, <=30, ?:, if, short/int casts, a block-local copy, short or unsigned sno) leave the inheritance in place; (unsigned) compares reload a0 but become sltiu; if forms 130; short sno 216.",
+  "s2_r61_profile": "s2 r61 (subagent B check): 030_gobcon re-profiled to 2.9-ee-990721-divnop-olddor + 991111a (LinkGobj, LinkPobj, LinkSobj, SetPobjAddr all stay MATCH); OpenGobjectFile 45 -> 17 there. Left: at 0x5b0 the original reloads sno from 152(sp) three times (sh, slti, addu); ours reuses v1 for the slti (reload reuses the sh's reload reg). Only a label, a call or a v1/a0 write stops that reuse; identical-arm devices 162-168 (arms reload into different regs), dead-set label 25/134, ?: 17, (unsigned) 20, (long) 17/201. Compiler-side lead: patch 11's rule in choose_reload_regs' other reuse path (around reload1.c 5884)."
 }

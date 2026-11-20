@@ -11,3 +11,5 @@ Copies of the helper scripts s2 used on 11-19. None of them clips output: every 
 - `fam11.py OUT.tsv`: score nonmatching C rows under candidate olddor builds.
 - `sc.py`: indentation-preserving sidecar note writer (`add(name, key, text, state=, score=)`), run on Windows.
 - `put.py` / `get.py`: scp a file to / from the guest with docs/wf/vm.py's key (use MSYS_NO_PATHCONV=1 from Git Bash).
+- `fsim.py` (helper A, 11-20): FP-register local-alloc simulator for a -dl dump block (s3's lalloc_sim.py only handles GR
+  quantities); `penum.py` enumerates sched1 orders, `ssim.py` sweeps quantity structures (LevelContOfView study).
