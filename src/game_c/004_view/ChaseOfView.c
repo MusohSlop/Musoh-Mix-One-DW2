@@ -15,6 +15,7 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
     int ground;
     int *groundp;
     float r = view->fac;
+    int one = 1;
     float y, dist, dx;
 
     ee_copy16(v, &view->zd);
@@ -26,8 +27,8 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
     v[3] = 0.0f;
     ee_vadd_xyzw(&view->pos, target, v);
     groundp = &ground;
-    ground = 1;
-    y = get_height2(view->pos.f, normal, &groundp, 1) - 30.0f;
+    ground = one;
+    y = get_height2(view->pos.f, normal, &groundp, one) - 30.0f;
     if (y < view->pos.v.y)
         view->pos.v.y = y;
     ee_vsub_xyzw(d, &view->at, &view->pos);
@@ -103,6 +104,17 @@ static __inline__ float norm_angle(float a)
     return a;
 }
 
+/* Offset of length dist behind the direction angle t (start of MoveRearOfTarget's tail). */
+static __inline__ float *rear_offset(float *v, float t, float dist)
+{
+    v[0] = ee_vu0_sin(t);
+    v[1] = 0.0f;
+    v[2] = ee_vu0_cos(t);
+    v[3] = 0.0f;
+    sceVu0ScaleVector(v, v, -dist);
+    return v;
+}
+
 /* Body of MoveRearOfTarget, expanded at the call site (the original keeps one copy of its
    vector add per call; only the trailing sin/cos tail is shared). */
 #define MOVE_REAR_OF_TARGET(view, target, dir, ang, dist, rate) { \
@@ -121,11 +133,7 @@ static __inline__ float norm_angle(float a)
         a_ = wrap_angle(a_); \
         if (!(ee_fabs_mask(a_) < 0.06283186f)) { \
             t_ = (dir)[1]; \
-            v_[0] = ee_vu0_sin(t_); \
-            v_[1] = 0.0f; \
-            v_[2] = ee_vu0_cos(t_); \
-            v_[3] = 0.0f; \
-            sceVu0ScaleVector(v_, v_, -dist_); \
+            rear_offset(v_, t_, dist_); \
             EE_VADD_XYZW(v_, target, v_); \
             u_ = a_ * rate_ + base_; \
             y_ = (view)->pos.v.y; \
