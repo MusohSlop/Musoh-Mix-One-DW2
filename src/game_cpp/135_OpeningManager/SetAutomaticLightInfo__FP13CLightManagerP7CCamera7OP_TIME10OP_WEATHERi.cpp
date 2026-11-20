@@ -55,5 +55,5 @@ extern "C" void SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WE
   m->direction[2][i] = -vectors.direction[i].z;
   m->color[i].Set(vectors.color[i].x, vectors.color[i].y, vectors.color[i].z);
  }
- m->ambient.Set(vectors.ambient.x,vectors.ambient.y,vectors.ambient.z);c->SetFog(800,15000,density);SetFogColor__2SRUcUcUc(rgb[0],rgb[1],rgb[2]);_16_GLOBAL_$N$g_pad$nSceneTime=time;_16_GLOBAL_$N$g_pad$nSceneWeather=weather;
+ m->ambient.x = vectors.ambient.x; m->ambient.y = vectors.ambient.y; m->ambient.z = vectors.ambient.z;c->SetFog(800,15000,density);SetFogColor__2SRUcUcUc(rgb[0],rgb[1],rgb[2]);_16_GLOBAL_$N$g_pad$nSceneTime=time;_16_GLOBAL_$N$g_pad$nSceneWeather=weather;
 }
