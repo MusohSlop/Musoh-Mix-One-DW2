@@ -3,10 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-991111-01",
+    "2.9-ee-990721",
     "--assembler-version",
-    "2.9-ee-991111a",
-    "--flag=-fno-gcse"
+    "2.9-ee-991111a"
   ],
   "check": [
     "--relocate"
@@ -16,12 +15,11 @@
     "0x2c0608"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 48,
-  "blocker": "Shared texture cursor and loop counter recover group allocation and required group-data reload. Remaining first-loop scheduling, retained MKNJ_Tex high address and final name/setup scheduling; six fresh checks.",
+  "state": "exact",
   "note": "Checkpoint 138: original group-definition offsets and 7-byte unit data records establish the character/subordinate names and the units gate. Explicit 24-pixel glyph origins use the same unsigned cell code as the name renderer. Identical diff at score 67, 508/516 B MISMATCH. Eight bounded checks.",
   "native_atlas_table_bounds": "Eight pinned builds. Original +0x14, +0xf8 and +0x18c show 256 texture entries in each atlas pass; +0x74, +0xd8 and +0xe0 establish two banks of 255 80-byte group records. Derive these counts from the declared tables and keep the signed bank guard at +0xd8. The retained source preserves every relocated instruction at score 67. Direct MISMATCH 508/516 bytes, 19 resolved relocations and no owned data. Sharing the first and third atlas bases reached 516 bytes at score 74 and was discarded.",
   "r3_Q6": "Round the cursor to the next atlas row as (cursor / 42 + 1) * 42, so the add reuses the 42 register like the original addu at +0x14c (67 to 63). Profile sweep (990721, 991111, shortloop, divnop, gcse on/off, three assemblers) found nothing better.",
   "s3_r27_helperF": "63 (queue 103 stale). Not a priority swap: the original keeps the MKNJ_Tex high half from loop 1's setup in t3 (+0x0c) and reuses it at loop 3 (addiu s0,t3,14128); loops 2/4 recompute; loop alignment nops account for the rest. GCSE doesn't hash the high part; CSE can't share across the EBBs. Variants 139-222; KPutsReStart before tex= (156) keeps 516 B.",
-  "r5_s5_hH": "s5 r15 helper H: 63 -> 48: one base = MKNJ_Tex for loops 1 and 3, name = chara_name before KPutsReStart, blk climb. Left: t3 holds the full MKNJ_Tex address (orig high half only); loop 3 final value of name reused by cse2 for loop 4 across the call; loop 3 setup/div scheduling."
+  "r5_s5_hH": "s5 r15 helper H: 63 -> 48: one base = MKNJ_Tex for loops 1 and 3, name = chara_name before KPutsReStart, blk climb. Left: t3 holds the full MKNJ_Tex address (orig high half only); loop 3 final value of name reused by cse2 for loop 4 across the call; loop 3 setup/div scheduling.",
+  "s4_r27_match": "MATCH on the allowed TU profile 990721/991111a (was 991111-01 + disallowed -fno-gcse; s4 helper): natural indexed for loops instead of the hand-reversed do/while form: loops 1/3/4 for (i = 0, tex = MKNJ_Tex; i < 256; i++, tex++), loop 2 nested for (i<2) for (j<255) with NameGroup *g = &group_info[i][j] and stores through tex; KPutsReStart(cursor) before loop 4's for init. loop.c's dbra makes the countdown counters, the reduced i*20400 giv is a3 added to group_info, g makes the giv the struct address (offset 76 loads), stores via tex restore the definition-pointer reload; gcse shares MKNJ_Tex's high half into loop 3."
 }

@@ -1,24 +1,25 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.10-ee-001003-1"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x3105c8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 140,
- "blocker": " | LF: original multiplies W*H/512 by 384 three times (one mult per b-buffer, not CSE'd) while the division is shared; separate expressions, n*384 per line and u_long128 pointer arithmetic all get CSE'd into one mult",
- "wave091": "Wave 091: block pointer, inline byte offset, unsigned address arithmetic and unsigned block count produce 137 but still share one multiply; long offset is 188. No source retained because the known redundant-multiply blocker is unchanged.",
- "wave091_c": "Fresh baseline/RTL triage retains140: original three mult results use identical dimension-count operand and384 multiplier. Draft shares one product, matching the existing CSE blocker; no source change or synthetic barriers.",
- "s2_r8_cse": "s2 r8: cse folds every spelling to one q*384 (mulsi3_mult3_r5900): sz local, q*384 per line, buf += sz in place, a macro per line, u_long128 pointer + q*24 (all 137). The original's three mults need the products to be non-equivalent for cse; no source form found."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.10-ee-001003-1"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x3105c8"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 137,
+  "blocker": " | LF: original multiplies W*H/512 by 384 three times (one mult per b-buffer, not CSE'd) while the division is shared; separate expressions, n*384 per line and u_long128 pointer arithmetic all get CSE'd into one mult",
+  "wave091": "Wave 091: block pointer, inline byte offset, unsigned address arithmetic and unsigned block count produce 137 but still share one multiply; long offset is 188. No source retained because the known redundant-multiply blocker is unchanged.",
+  "wave091_c": "Fresh baseline/RTL triage retains140: original three mult results use identical dimension-count operand and384 multiplier. Draft shares one product, matching the existing CSE blocker; no source change or synthetic barriers.",
+  "s2_r8_cse": "s2 r8: cse folds every spelling to one q*384 (mulsi3_mult3_r5900): sz local, q*384 per line, buf += sz in place, a macro per line, u_long128 pointer + q*24 (all 137). The original's three mults need the products to be non-equivalent for cse; no source form found.",
+  "s4_r27": "140 -> 137 (q * 384 per line). Diagnosis (s4 helper): each original addu has the product first (addu t4,v1,t4), the *mul_acc_si_r5900 define_split output, so combine merged three separate mults into three adds; they must survive cse1 and cse2. do{}while(0) per line stops cse1 (LOOP_END ends its block, 4 mults) but cse2 after loop ignores the note and merges them; -fno-rerun-cse-after-loop (diagnostic) keeps them apart but breaks scheduling (303). The original probably had a block boundary that lived through cse2 and was deleted by a later jump pass; the listing has no branch/label/call between the mults. sz + (u_int)buf 139, user labels 156."
 }
