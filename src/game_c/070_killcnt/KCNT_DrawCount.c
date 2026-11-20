@@ -173,14 +173,17 @@ void KCNT_DrawCount(void)
                 s->corners[1].y = 0;
                 s->corners[1].z = 0;
             } else {
-                int top_y;
+                int top_y, bottom_x;
 
                 top = info->y - expand * 4;
                 bottom = info->y + expand * 4 + 144;
                 s->corners[0].x = (gScreenX + left) << 4;
-                top_y = (gScreenY + top / gResV_div) << 4;
+                top_y = gScreenY;
+                top_y += top / gResV_div;
+                top_y <<= 4;
                 s->corners[0].z = 0xffff;
-                s->corners[1].x = (gScreenX + right + 120) << 4;
+                bottom_x = gScreenX + 120;
+                s->corners[1].x = (bottom_x + right) << 4;
                 s->corners[0].y = top_y;
                 s->corners[1].y = (gScreenY + bottom / gResV_div) << 4;
                 a.i[1] = info->v;
