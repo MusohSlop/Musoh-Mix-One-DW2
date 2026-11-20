@@ -15,10 +15,11 @@
     "0x27b578"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 90,
+  "state": "exact",
+  "score": 0,
   "note": "Use the established volatile display divider at each vertex. Independent horizontal and vertical values preserve the four original reads and restore the 412-byte size. The remaining differences are vertex-field scheduling and temporary registers. Native menu, sprite and message-list records plus the two-word returned cursor position preserve all baseline instructions. Separate coordinate snapshots and earlier fixed-coordinate conversion worsened register and store scheduling.",
   "r5_s5_block_moves": "s5: blk.py block-move sweep 169->90.",
   "r5_s5_narrow_load": "s5: the original loads position.y as a word (we get lhu because the y sum is narrowed into the halfword store); int fixed_y temporaries fix that but reorder everything (292, blk.py back to 167).",
-  "s3_r28_helperGG": "90: int temp for y removes the lhu but loses a position.y re-read (208-292). The original's position reads vs sprite stores are not alias-ordered in sched (ours already hoists a position.x load above a store), so load/store order can't be read back from the original."
+  "s3_r28_helperGG": "90: int temp for y removes the lhu but loses a position.y re-read (208-292). The original's position reads vs sprite stores are not alias-ordered in sched (ours already hoists a position.x load above a store), so load/store order can't be read back from the original.",
+  "s3_r29_helperOO": "MATCH: two function-scope int px, py for all four vertices with one statement order (px = oid[3].xN + position.x - 28; py = oid[3].yN / gResV_div + position.y; z/x/y stores); py before px 172-199."
 }
