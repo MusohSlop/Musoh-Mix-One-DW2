@@ -1,7 +1,3 @@
-struct Scratchpad {
-    unsigned char reserved[0x3ffc];
-    volatile int activeFrame;
-};
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned long long u64;
@@ -86,8 +82,7 @@ static __inline__ void triangle_rect(int *triangle, Triangle *tri)
 void set_stagesel(void)
 {
     int i, shade, rect[4], triangle[4], cx, cy;
-    int frame = ((struct Scratchpad *)0x70000000)->activeFrame;
-    char *p = (char *)(frame * 2576 + 288 + (int)ssel_buff);
+    char *p = ssel_buff->packets[*(int *)0x70003ffc];
     Sprite *spr;
     Triangle *tri;
     GourPacket *waku;
@@ -106,8 +101,6 @@ void set_stagesel(void)
             tri = (Triangle *)(p + 1392);
             for (i = 0; i < 2; i++) {
                 Gour *a = (Gour *)(p + 928 + i * 112), *b = (Gour *)(p + 1152 + i * 112);
-                waku = (GourPacket *)(p + 112);
-                last = (Sprite *)(p + 848);
                 if (ssel_buff->direction == 2) {
                     a = (Gour *)(p + 1152 + i * 112);
                     b = (Gour *)(p + 928 + i * 112);
@@ -120,8 +113,6 @@ void set_stagesel(void)
         ssel_buff->previous = ssel_buff->current;
         first = (Sprite *)(p + 208);
         tri = (Triangle *)(p + 1392);
-        waku = (GourPacket *)(p + 112);
-        last = (Sprite *)(p + 848);
         for (i = 0; i < 4; i++)
             colors((Gour *)(p + 928 + i * 112), 0x180404040ULL);
     }
@@ -190,6 +181,8 @@ void set_stagesel(void)
         rect[3] = cy + (rect[3] - cy) / shade;
     }
     g_ivector_SLL_4(rect);
+    waku = (GourPacket *)(p + 112);
+    last = (Sprite *)(p + 848);
     spr = last;
     g_set_GourXYZ(waku, rect, 65528);
     g_ivector_SetInitData(rect, ss_init_data + 99, gResV_div);
