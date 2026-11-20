@@ -73,7 +73,7 @@ extern int check_player_around(Info *);
 
 void move_comalgo(void)
 {
-    int total = 0, i, j, side, k, m;
+    int total = 0, i, j, k;
     Group *g;
     Info *info;
     Snapshot *snap;
@@ -94,12 +94,12 @@ void move_comalgo(void)
     }
 
     algo_buff.route_side ^= 1;
-    side = algo_buff.route_side;
-    algo_buff.route_count[side] = 0;
+    i = algo_buff.route_side;
+    algo_buff.route_count[i] = 0;
     {
-        k = algo_buff.route_start[side];
+        k = algo_buff.route_start[i];
         for (j = 0; j < 255; j++) {
-            info = &group_info[side][(k + j) % 255];
+            info = &group_info[i][(k + j) % 255];
             if (info->dead)
                 continue;
             if (info->wait && info->move != 4) {
@@ -110,8 +110,8 @@ void move_comalgo(void)
                     continue;
             }
             get_next_field(info);
-            algo_buff.route_start[side] = (k + j + 1) % 255;
-            if (++algo_buff.route_count[side] >= 1)
+            algo_buff.route_start[i] = (k + j + 1) % 255;
+            if (++algo_buff.route_count[i] >= 1)
                 break;
         }
     }
@@ -167,19 +167,19 @@ void move_comalgo(void)
     }
 
     info = group_info[0];
-    for (side = 0; side < 2; side++) {
-        if (side) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
-        for (i = 0; i < 255; i++, info++)
+    for (i = 0; i < 2; i++) {
+        if (i) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
+        for (k = 0; k < 255; k++, info++)
             if (info->dead)
                 group_resurrection(info);
     }
     info = group_info[0];
-    for (side = 0; side < 2; side++)
+    for (i = 0; i < 2; i++)
         for (j = 0; j < 255; j++, info++)
             result_refrection(info);
 
     g = unit_group;
-    for (side = 0; side < 145; side++, g++)
+    for (i = 0; i < 145; i++, g++)
         unit_to_group(g);
 
     change_map_info_status();
