@@ -15,8 +15,9 @@
     "0x2904f0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 24,
+  "state": "exact",
+  "score": 0,
   "blocker": "register-only: x vs gResV_div pseudo a0/a1 (global-alloc: divisor 14 refs/19 vs x 14/33; local-alloc gives the first width load a0); u/v v0/a1 swapped",
-  "s4_r27": "165 -> 24 (s4 helper), 468 B and 96-byte frame as the original: in-loop base EndingWork *w = (EndingWork *)((StillPacket *)ecp + frame * 8 + index); every packet field open-coded as w->packet[0][0]... (inline StillBody *p args were separate DEST_REG givs and combine_givs_p only merges identical ones, so the body-pointer giv was reduced; ecp->packet[frame][index].x directly makes expand_expr add the constant first for 8-byte DI fields, a second pointer). x built in place: x = gScreenX; x += 640; x -= w; (single-set x went to t2 and a 112-byte frame) 132 -> 28; height declared before width in the uv block 28 -> 24. 10 min permuter: nothing."
+  "s4_r27": "165 -> 24 (s4 helper), 468 B and 96-byte frame as the original: in-loop base EndingWork *w = (EndingWork *)((StillPacket *)ecp + frame * 8 + index); every packet field open-coded as w->packet[0][0]... (inline StillBody *p args were separate DEST_REG givs and combine_givs_p only merges identical ones, so the body-pointer giv was reduced; ecp->packet[frame][index].x directly makes expand_expr add the constant first for 8-byte DI fields, a second pointer). x built in place: x = gScreenX; x += 640; x -= w; (single-set x went to t2 and a 112-byte frame) 132 -> 28; height declared before width in the uv block 28 -> 24. 10 min permuter: nothing.",
+  "s2_r66_agentB": "s2 r66 (subagent B): 24 -> MATCH, plain C. One function-scope width loaded in both the xy and uv blocks dies twice (REG_N_DEATHS 2), so it stays a global pseudo and gets a1 in both; x1 = (cx + width) << 4 can no longer tie to width and becomes its own local (a0); global.c's set_preference from plus(x, width) gives x an a0 preference, prune_preferences puts a0 in the divisor's regs_someone_prefers, so the divisor takes a1 and x a0. The uv load order then matches."
 }
