@@ -28,8 +28,8 @@ static inline int HasReplayRecord(int side,int index,Army *record){
    goto again;
    for(;;){
    again:
-    ++i; p=&maindata.army[0][i];
-    if(i<11){ if(get_group(0,p->leader)->data->side)continue; first=i; }
+    ++i;
+    if(i<11){ p=&maindata.army[0][i]; if(get_group(0,p->leader)->data->side)continue; first=i; }
     break;
    }
   }
@@ -53,13 +53,12 @@ static inline void CopyReplayStars(int from,int to){
  }
 }
 void get_replaydata(int frame){
- int side;
+ int side,index;
  ReplayView *view;
  if(frame==0){
   cl0buf->has_player=0;
   for(side=0;side<2;++side){
-   int index,used=0;
-   int side_offset = side * (int)sizeof(group_info[0]);
+   int used=0;
    Army *record=maindata.army[side];
    view=cl0buf;
    for(index=0;index<12;++index,++record){
@@ -71,7 +70,7 @@ void get_replaydata(int frame){
     view->replay_index[side][used]=index;
     view->opponent[side][used]=-1;
     group = &group_info[0][record->leader];
-    group = (GroupInfo *)((unsigned char *)group + side_offset);
+    group = (GroupInfo *)((unsigned char *)group + side * (int)sizeof(group_info[0]));
     if(!group->data->side)view->has_player=1;
     definition = group->data;
     /* The shared GroupData view leaves the facing byte at +0x04 unnamed. */
@@ -104,13 +103,11 @@ void get_replaydata(int frame){
  /* Keep the previous stars and facing before reading the next cell sample. */
  CopyReplayStars(2,4);
  for(side=0;side<2;++side){
-  int index;
   for(index=0;index<cl0buf->counts[side];++index)cl0buf->direction[side+2][index]=cl0buf->direction[side][index];
  }
  /* Save the next cells before updating the models for the current frame. */
  get_replaydata1(frame+1,0);
  for(side=0;side<2;++side){
-  int index;
   for(index=0;index<cl0buf->counts[side];++index)cl0buf->code[side+2][index]=cl0buf->code[side][index];
  }
  get_replaydata1(frame,1);
