@@ -99,8 +99,8 @@ int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
 
         sprite->vertex[0].xyz.z = 65535;
         sprite->vertex[1].xyz.z = 65535;
-        height = size / gResV_div;
         sprite->vertex[2].xyz.z = 65535;
+        height = size / gResV_div;
         sprite->vertex[3].xyz.z = 65535;
         columns = mojitb[font].columns;
         sprite->vertex[2].xyz.x = sprite->vertex[0].xyz.x = left << 4;
