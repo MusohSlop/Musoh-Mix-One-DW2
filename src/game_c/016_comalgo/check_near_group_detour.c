@@ -65,7 +65,33 @@ static __inline__ int can_target_on_field(Group *group, u8 flags, int mode)
  } else if (!flags) {
   allow = 1;
  } else {
-  { int blocked = flags & 2; if (!(group->field_flags & 1)) blocked = flags & 1; allow = 0; if (!blocked) allow = 1; }
+  if (group->field_flags & 1) { allow = 0; if (!(flags & 2)) allow = 1; } else { allow = 0; if (!(flags & 1)) allow = 1; }
+ }
+ return allow;
+}
+
+/* FAKEMATCH: per-call copy of can_target_on_field for the first scan-loop call; only the
+   do/while(0) below differs in effect (the if/else select is the same code as the per-arm form) */
+static __inline__ int can_target_on_field_scan(Group *group, u8 flags, int mode)
+{
+ int allow = 0;
+ if ((unsigned int)(group->definition->style - 2) < 2) {
+  allow = 1;
+ } else if (mode) {
+  if (flags) {
+   if (group->field_flags & flags) {
+    allow = 1;
+   } else {
+    if (field_wall_data[group->from.x * 2 + 1][group->from.z * 2 + 1] & 8) allow = 1; else allow = 0;
+   }
+  }
+ } else if (!flags) {
+  allow = 1;
+ } else {
+  /* FAKEMATCH: nested do/while(0) doubles the loop-depth weight of the hoisted 1 (cmove source)
+     so global alloc gives it s3 ahead of i; the next label (0x320) is already 8-aligned */
+  { int blocked; if (group->field_flags & 1) blocked = flags & 2; else blocked = flags & 1;
+    do { do { allow = 0; if (!blocked) allow = 1; } while (0); } while (0); }
  }
  return allow;
 }
@@ -82,13 +108,13 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
         group->definition->order != 7 && group->definition->order != 4 &&
         group->definition->order != 8)
         primary = 0;
+    secondary = 1;
     *alternate = NO_TARGET;
     *out = NO_TARGET;
     found = 0;
     if (!(field_wall_data[group->destination.x * 2 + 1][group->destination.z * 2 + 1] & 4) &&
         check_around_field(group, side, mode)) {
         nearest = limit;
-        secondary = 1;
         if (group->side == 1 && group->definition->category < 5) {
             enemy = &enemy_for_check[maindata.player_group];
             if (can_target_on_field(group, enemy->field_flags, mode)) {
@@ -108,7 +134,7 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
                     continue;
                 if (!secondary && (unsigned int)(enemy->move - 3) < 2)
                     continue;
-                if (!primary && !can_target_on_field(group, enemy->field_flags, mode))
+                if (!primary && !can_target_on_field_scan(group, enemy->field_flags, mode))
                     continue;
                 dx = group->target[0] - enemy->x;
                 dz = group->target[1] - enemy->z;
