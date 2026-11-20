@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -17,5 +17,6 @@
   "tier": "exact",
   "state": "exact",
   "score": 0,
-  "note": "Whole-function MATCH at 932 bytes. Capture the fourth source word before restoring the destination unit count at byte 0x0e. The three side-bank transfers, slot search and reserved fallback slots 251 through 254 remain native."
+  "note": "Whole-function MATCH at 932 bytes. Capture the fourth source word before restoring the destination unit count at byte 0x0e. The three side-bank transfers, slot search and reserved fallback slots 251 through 254 remain native.",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }

@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -20,5 +20,6 @@
   "stage139": "The byte-pointer call ABI is preserved. The two-byte endpoint view uses unsigned coordinates because the original loads each byte with lbu and bounds-checks the target with sltiu. Step and midpoint coordinates use signed 32-bit words, as shown by the stack stores and sign branches. The wall table contains 1089 bytes. Six pinned builds retain identical relocated instructions at score 77 and 576 compiled bytes. The original target reload and stack reload scheduling remain.",
   "s4_step_forms": "No gain (77): step[] written directly, via raw byte params, through an int* alias; checking bounds before wall_step 275. Original reloads to->x and the step[] slots after joins where the candidate keeps registers; mask is also copied to t3 at entry in the original.",
   "s3_r12": "The original reloads step[0] (lw 0(sp)) at the join after the cell checks, where ours forwards the stored register (t2). It also keeps mask in t3 because a2 is reused for from->x. Tried: early returns 381, computing step after the checks 179, reading step through a pointer 77 (no change).",
-  "r5_s5_hD": "s5 r15 helper D: MATCH. Step written inline; nested result/else chain gives the original join (to->x reread, step reloads, mask copy in t3); (step[k]+from->x/z) operand order; cell reused for the from-cell test value (permuter find) gives cell v1."
+  "r5_s5_hD": "s5 r15 helper D: MATCH. Step written inline; nested result/else chain gives the original join (to->x reread, step reloads, mask copy in t3); (step[k]+from->x/z) operand order; cell reused for the from-cell test value (permuter find) gives cell v1.",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }

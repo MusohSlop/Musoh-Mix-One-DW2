@@ -151,10 +151,10 @@ static inline void SetAlpha(int frame,int id,u64 alpha){
 
 static inline PortraitImage *GetInfo(int index){return &oid[index];}
 void OptionOpEdCommonPut(int frame){
- int i,x,y;OptionCommand *command;
- for(i=3;i<14;i++){
-  if(ocp->group==i-3)Pulse630(frame,i,128,0,0,255,0,255);
-  else Ls5MakeRGB(frame,i,0);
+ int x,y;OptionCommand *command;
+ for(y=3;y<14;y++){
+  if(ocp->group==y-3)Pulse630(frame,y,128,0,0,255,0,255);
+  else Ls5MakeRGB(frame,y,0);
  }
  if(ocp->group==10){ocp->effect[15]=0;ocp->effect[14]=0;}
  else {
@@ -164,11 +164,11 @@ void OptionOpEdCommonPut(int frame){
   info=GetInfo(ocp->position+72);y=info->y;x=info->x;Position630(frame,15,x,y,32,32);
   if(ocp->mode>=2){ocp->effect[14]=1;Pulse630(frame,14,128,128,128,255,255,255);}
   else ocp->effect[14]=0;
-  info=GetInfo(ocp->character+44);y=info->y-2;x=info->x-1;Position630(frame,14,x,y,34,36);
+  info=GetInfo(ocp->character+44);y=info->y-2;x=info->x;x=x-1;Position630(frame,14,x,y,34,36);
  }
  OptionOpEdSelKaoPut(frame);OptionOpEdExtKaoFade(frame);
- for(i=62;i<73;i++){
-  if(i-62==ocp->group)Enable630(i+97,1);else Enable630(i+97,0);
+ for(y=62;y<73;y++){
+  if(y-62==ocp->group)Enable630(y+97,1);else Enable630(y+97,0);
  }
  OptionOpEdKPuts(1);
  command=&ost[7].row[0][0];OCommandMsgOnOff(frame,ocp->menu,ocp->selected,0,1);

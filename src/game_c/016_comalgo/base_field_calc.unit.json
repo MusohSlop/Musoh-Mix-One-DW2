@@ -1,21 +1,22 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/016_comalgo/base_field_calc.bindings.json",
- "functions": [
-  "0x219850"
- ],
- "tier": "exact-macro",
- "state": "exact",
- "score": 0,
- "note": "wave3/c1: 990721+ee_div_s: z*5000 mul.s scheduled after the div asm (4); 991111-01 native / fixes that block but regalloc of block index/found differs (67) | wave5/g5: relative[0] first (16); 991111-01 native / incl. -fno-gcse 67-86. | wave5/g5b: -fno-gcse 86, -fno-strength-reduce 4, (float)(int) products 57, block-local products 4, -= form 16. Matches with reconstructed toolchain profile (2.9-ee-990721-divnop); see status/toolchain_b.md."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/016_comalgo/base_field_calc.bindings.json",
+  "functions": [
+    "0x219850"
+  ],
+  "tier": "exact-macro",
+  "state": "exact",
+  "score": 0,
+  "note": "wave3/c1: 990721+ee_div_s: z*5000 mul.s scheduled after the div asm (4); 991111-01 native / fixes that block but regalloc of block index/found differs (67) | wave5/g5: relative[0] first (16); 991111-01 native / incl. -fno-gcse 67-86. | wave5/g5b: -fno-gcse 86, -fno-strength-reduce 4, (float)(int) products 57, block-local products 4, -= form 16. Matches with reconstructed toolchain profile (2.9-ee-990721-divnop); see status/toolchain_b.md.",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }
