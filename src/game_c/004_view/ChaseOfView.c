@@ -200,6 +200,7 @@ static __inline__ void clamp_view_near(View *view, VuVector target, float range)
 void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far, float speed)
 {
     View *view = &GameView;
+    float *prev;
     VuVector hit;
     VuVector n0;
     VuVector n1;
@@ -234,14 +235,16 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
         ee_copy16(&view->at, target);
         return;
     }
-    if (ee_vu0_dist3d(&view->v70, target) < 1.0f)
-        ee_copy16(target, GameView.v70.f);
-    LevelContOfView(view, target, off, near);
     {
-        const float *previous_target = GameView.v70.f;
-        dist = ee_vu0_dist2d(target, previous_target);
-        ee_vsub_xyzw(d, target, previous_target);
+        float near_prev = ee_vu0_dist3d(&view->v70, target);
+
+        prev = GameView.v70.f;
+        if (near_prev < 1.0f)
+            ee_copy16(target, prev);
     }
+    LevelContOfView(view, target, off, near);
+    dist = ee_vu0_dist2d(target, prev);
+    ee_vsub_xyzw(d, target, prev);
     sceVu0Normalize(d, d);
     dot = ee_vdot3(d, &view->zd);
     if (dist > 1.5f && (dist < speed - 1.0f || dot > 0.3f)
@@ -276,7 +279,7 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
 
             a0 = ee_vu0_atan2(n0[0], n0[2]);
             a = norm_angle(a0 - ee_vu0_atan2(n1[0], n1[2]));
-            ee_vsub_xyzw(w, target, &GameView.v70);
+            ee_vsub_xyzw(w, target, prev);
             b = ee_fabs_mask(norm_angle(a0 - ee_vu0_atan2(w[0], w[2])));
             ee_copy16(v, dir);
             if (a < 0.0f)
@@ -336,5 +339,5 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
             t = ((500.0f - dist) / (500.0f)) * 25.0f;
         view->fov = t + 41.539f;
     }
-    ee_copy16(&GameView.v70, target);
+    ee_copy16(prev, target);
 }
