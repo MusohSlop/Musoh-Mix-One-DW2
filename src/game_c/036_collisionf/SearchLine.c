@@ -11,11 +11,12 @@ int SearchLine(float *position,float *normal,LineSelection *selection,const floa
  CVec4 direction;
  LineData *data=selection->data;
  int total=data->count;
+ int i;
  unsigned short available=selection->count;
  short count=selection->count;
  int first=selection->first;
  const LineRecord *line;
- int last,index,i,result;
+ int index,result;
  if(selection->mode!=1){
   switch(part){
    case 0:count=selection->start;break;
@@ -34,7 +35,6 @@ int SearchLine(float *position,float *normal,LineSelection *selection,const floa
  }
  if(first>0){first=(short)(first-1);count++;}
  if(first+count<total-1)count++;
- last=total-1;
  line=data->lines+first;
  normalize_segment(direction,to,from);
  if (count <= 0)
@@ -46,21 +46,20 @@ int SearchLine(float *position,float *normal,LineSelection *selection,const floa
                       line->vertex[2],line->vertex,2,selection->closed==0);
   if (result) {
    if(selection->closed==1){
-    if(index==0 || index==last)ioEdge=1;else ioEdge=0;
+    if(index==0 || index==(total-1))ioEdge=1;else ioEdge=0;
    }
    if(result==1){UPDATE_DIRECTION();}
    if(result==1 || result==3){
-    if(index<last){
+    if(index<(total-1)){
      if(CalcPolyVert(position,normal,from,to,direction,(line+1)->vertex[2],(line+1)->vertex,2,0)){
       if(collAttr&4){
-       if(index+1>=last)return 1;
+       if(index+1>=(total-1))return 1;
        UPDATE_DIRECTION();
        CalcPolyVert(position,normal,from,to,direction,(line+2)->vertex[2],(line+2)->vertex,2,0);
        return 1;
       }
       UPDATE_DIRECTION();
-      if(CalcPolyVert(position,normal,from,to,direction,line->vertex[2],line->vertex,2,0))return 1;
-      return result != 0;
+      return CalcPolyVert(position,normal,from,to,direction,line->vertex[2],line->vertex,2,0) || result;
      }
     }else if(selection->closed==0){
      const LineRecord *head = data->lines;
@@ -73,14 +72,12 @@ int SearchLine(float *position,float *normal,LineSelection *selection,const floa
      if(!(collAttr&4))return 1;
      if(index-1<=0)return 1;
      UPDATE_DIRECTION();
-     if(CalcPolyVert(position,normal,from,to,direction,(line-2)->vertex[2],(line-2)->vertex,2,0))return 1;
-     return result != 0;
+     return CalcPolyVert(position,normal,from,to,direction,(line-2)->vertex[2],(line-2)->vertex,2,0) || result;
     }else{
      const LineRecord *end;
      if(selection->closed!=0)return 1;
-     end = data->lines + total;
-     if(CalcPolyVert(position,normal,from,to,direction,end[-1].vertex[2],end[-1].vertex,2,0))return 1;
-     return result != 0;
+     end = &data->lines[total-1];
+     return CalcPolyVert(position,normal,from,to,direction,end->vertex[2],end->vertex,2,0) || result;
     }
    }
   }
