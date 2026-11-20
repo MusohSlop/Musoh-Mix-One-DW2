@@ -92,8 +92,9 @@ void init_minimap(void)
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[436] >> 6) << 37);
 
     for (i = 0; i < 2; i++) {
+        unsigned char *base = m_a_env_on[0] + 16;
         e = (MiniEnv *)m_a_env_on[i];
-        *(u128 *)(m_a_env_on[i] + 16) = 0;
+        *(u128 *)(base + i * 160) = 0;
         e->tag.NREG = 1;
         e->tag.NLOOP = 8;
         e->tag.EOP = 1;
@@ -245,6 +246,7 @@ void init_minimap(void)
         u++;
     }
     fb = focus_buff[0][0];
+    { int i, j, k, l;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
             for (k = 0; k < 3; k++) {
@@ -266,6 +268,7 @@ void init_minimap(void)
                 fb++;
             }
         }
+    }
     }
     q = (unsigned char *)&compass[0].gif;
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[432] >> 6) << 37);
