@@ -15,8 +15,9 @@
   "0x231630"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
+ "score": 0,
  "blocker": "under 990721-shortloop the delay slot matches; remaining: short-loop NOP interleave (nop; addiu; nop vs nop; nop; addiu)",
- "s2_r1_patch06": "s2 r1 patch06: a diagnostic cc1 printing loop counts after every pass (jump1..reload) shows this loop counts 4 at every point. init_event_motion's and init_motion_data2's inner loops have identical RTL and counts at every pass, yet the original pads one (2 NOPs) and not the other; InitDispList counts 4 at every pass while its original needs a 5-count. No pass position, threshold or placement rule separates them, so no principled patch 06; a fix needs a source with a transient insn, not found."
+ "s2_r1_patch06": "s2 r1 patch06: a diagnostic cc1 printing loop counts after every pass (jump1..reload) shows this loop counts 4 at every point. init_event_motion's and init_motion_data2's inner loops have identical RTL and counts at every pass, yet the original pads one (2 NOPs) and not the other; InitDispList counts 4 at every pass while its original needs a 5-count. No pass position, threshold or placement rule separates them, so no principled patch 06; a fix needs a source with a transient insn, not found.",
+ "s2_r55_agent": "s2 r55 (subagent B): 2 -> MATCH. FAKEMATCH loop-copy transient: the loop body writes through e = entry (for (...; entry = e + 1) { e = entry; e->...; }), with a dead DisplayListEntry *e = 0; before the loop and a dead e = 0; after it. Patch 03's pad pass runs after regmove and before sched1; the e = entry copy survives cse, gcse, flow1, combine and regmove, so the loop counts 5 there and gets one ee_loop_nop (the assembler adds the second NOP); global-alloc then gives e and entry the same register and reload deletes the no-op move. Both dead stores are needed so make_regs_eqv keeps e canonical in cse2 (with only the later one cse2's extended block runs past the loop exit, entry becomes canonical and flow1 deletes the copy: 2)."
 }
