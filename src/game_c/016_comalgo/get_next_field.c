@@ -86,6 +86,7 @@ void get_next_field(Group *group)
     int delta[2];
     Group *target;
     int direction;
+    int other;
 
     if (group->move == 4) {
         point.x = group->definition->base >> 4;
@@ -93,7 +94,8 @@ void get_next_field(Group *group)
         if ((WALL(point) & flags_of(group)) && group->fallback.packed)
             copy_point(&point, &group->fallback.point);
     } else if (group->locked) {
-        target = &group_info[group->side ^ 1][group->target_index];
+        other = group->side ^ 1;
+        target = &group_info[other][group->target_index];
         if (target->fallback.packed) {
             copy_point(&point, &target->fallback.point);
         } else if (group->fallback.packed) {
@@ -102,8 +104,9 @@ void get_next_field(Group *group)
             copy_point(&point, &target->from.point);
         }
     } else if (group->target_index != NO_TARGET) {
-        point.x = group_info[group->side ^ 1][group->target_index].from.point.x;
-        point.z = group_info[group->side ^ 1][group->target_index].from.point.z;
+        other = group->side ^ 1;
+        point.x = group_info[other][group->target_index].from.point.x;
+        point.z = group_info[other][group->target_index].from.point.z;
     } else if (group->definition->order == 3) {
         point.x = group_info[group->side][group->definition->target].from.point.x;
         point.z = group_info[group->side][group->definition->target].from.point.z;
@@ -117,7 +120,8 @@ void get_next_field(Group *group)
         if ((WALL(point) & flags_of(group)) && group->fallback.packed)
             copy_point(&point, &group->fallback.point);
     } else {
-        target = &group_info[group->side ^ 1][group->definition->target];
+        other = group->side ^ 1;
+        target = &group_info[other][group->definition->target];
         point.x = fptosi(target->position[0]) / CELL_SIZE;
         point.z = fptosi(target->position[1]) / CELL_SIZE;
         if (target->field_flags & flags_of(group)) {
