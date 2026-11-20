@@ -1,0 +1,46 @@
+--- a/gcc/reload1.c
++++ b/gcc/reload1.c
+@@ -5593,6 +5593,11 @@
+    For machines with register classes, we are responsible for
+    finding a reload reg in the proper class.  */
+ 
++/* DW2 reconstruction (12): reloads whose inheritance was refused because the
++   register is the insn's own output; their fresh input reload is not recorded
++   for later inheritance either.  */
++static char dw2_noinherit_record[MAX_RELOADS];
++
+ /* DW2 reconstruction (11): nonzero if INSN's single_set destination, after
+    register renumbering, is or overlaps hard register REGNO.  */
+ static int
+@@ -5648,6 +5653,7 @@
+   HARD_REG_SET save_reload_reg_used_at_all;
+ 
+   bzero (reload_inherited, MAX_RELOADS);
++  bzero (dw2_noinherit_record, MAX_RELOADS);
+   bzero ((char *) reload_inheritance_insn, MAX_RELOADS * sizeof (rtx));
+   bzero ((char *) reload_override_in, MAX_RELOADS * sizeof (rtx));
+ 
+@@ -5942,7 +5948,13 @@
+ 		      && reload_reg_free_for_value_p (i, reload_opnum[r],
+ 						      reload_when_needed[r],
+ 						      reload_in[r],
+-						      const0_rtx, r, 1))
++						      const0_rtx, r, 1)
++		      /* DW2 reconstruction (12): a register that holds the
++			 value but is also this insn's own output is not
++			 inherited (OpenGobjectFile reloads sno into a fresh
++			 register for the slt that writes v1).  */
++		      && ! (dw2_equiv_is_output (insn, i)
++			    && (dw2_noinherit_record[r] = 1)))
+ 		    {
+ 		      /* If a group is needed, verify that all the subsequent
+ 			 registers still have their values intact.  */
+@@ -7548,6 +7560,8 @@
+ 		 something if there will not be an output reload for
+ 		 the register being reloaded.  */
+ 	      else if (reload_out_reg[r] == 0
++		       /* DW2 reconstruction (12): see dw2_noinherit_record.  */
++		       && ! dw2_noinherit_record[r]
+ 		       && reload_in[r] != 0
+ 		       && ((GET_CODE (reload_in[r]) == REG
+ 			    && REGNO (reload_in[r]) >= FIRST_PSEUDO_REGISTER
