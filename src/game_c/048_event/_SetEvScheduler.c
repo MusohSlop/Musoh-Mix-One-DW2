@@ -493,7 +493,7 @@ publish_actor:
                                         change_motion_type(work, (u8) type);
                                     }
                                     set_next_motion(work->frame, motion_id, work);
-                                    model->state = repeats ? 3 : 2;
+                                    actor->model.state = repeats ? 3 : 2;
                                 }
                                 if (horse_type > 0 && work->horse) {
                                     EventMotionState *horse_work = work->horse;
