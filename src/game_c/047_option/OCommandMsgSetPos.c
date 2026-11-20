@@ -46,10 +46,11 @@ extern unsigned int OFontSize[3];
 void OCommandMsgSetPos(int frame, int index, int startx, int starty, int fontindex)
 {
     if (index < 173) {
+        int has_compact_glyphs = index == COMPACT_GLYPH_LIST;
         OptionMessage *message = ocp->lists[index].head;
         int count = 0;
-        int has_compact_glyphs = index == COMPACT_GLYPH_LIST;
-        const unsigned int *sizes = &OFontSize[fontindex];
+        const unsigned int *table = OFontSize;
+        const unsigned int *sizes = &table[fontindex];
 
         if (message) {
             OptionPacket *base = ocp->packets[frame];

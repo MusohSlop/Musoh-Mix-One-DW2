@@ -1,31 +1,32 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/016_comalgo/get_target_unit.bindings.json",
- "functions": [
-  "0x218508"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 6,
- "note": "legacy draft from targetunit_sdk.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit signed absolute delta565->541; found=0/conditional found=1 forms541->524; retained fromZ quotient for later hybrid coordinate524->476. Scoped invalid565, previous pointer / CopyVector return603, reversed temporary z/x stores561 rejected. Remaining collision-mask spill choice, vector pointer lifetime and branch scheduling; no exact claim. C native validation-helper phase: baseline476, typed valid_previous189 restores collision mask stack slot. Inverse return394, raw line predicate363, retained previous pointer418, common-result helper292 rejected; six bounded checks. Final whole checker MISMATCH, owned data MATCH. Remaining helper-result normalization and previous-vector/flag/found register allocation.",
- "blocker": "Previous vector and result register allocation, signed absolute-delta branch, and final history store scheduling.",
- "checkpoint160": "The original loads the 16-bit saved target index once at +0x9c for sentinel comparison and position validation. The fallback branch at +0x4b0 captures the index and reuses its sentinel value across both history writes when empty. Recover the table-derived 640 sentinel and native 100-unit point scale, 5000-unit field cells, and pointer arguments for the exact neighboring field search. Eight pinned builds improve score 189 to 180. Direct comparison remains MISMATCH at 1288 of 1284 bytes, 23 resolved relocations and a matching four-byte literal pool.",
- "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 178.",
- "s2_r14_agent": "s2 r14 (subagent B): 178 -> 176 with collision & call() operand order (the original's and v0,v1,v0). Bulk: callee-saved rotation: found (97, 12 refs/182, set 8 times, 0.198) is allocated first and takes s0; original order previous-vector s0, index/position/history s1-s3, out s4, invalid s5, flags s6, found s7, so found must rank below flags (0.105): fewer found refs/sets (direct returns). Second block: our if-converted valid_previous result (movn s4,zero,v0) vs the original's branch; inlining the helper 435, pointer outputs 335.",
- "s2_r14_agent2": "s2 r14 (subagent B, second batch): 176 -> 67: drop the two redundant found = 0 lines before the final searches (found is still 0 from entry; fewer sets and a longer life push found below flags, so found s7 / flags s6 as in the original: 136); the signed |delta| as a ternary (84, out back in s4); found = 1 before the sdk_copy16 (74); invalid = !valid_previous(...) inside the sentinel check (67). Left: the valid_previous result is still a value select (original branches to +0x11c and sets invalid = 0 on success), invalid/&previous s5/s0 swap, hybrid block temps a2/a1 and &hybrid timing, +12 bytes.",
- "s2_r15_agent": "s2 r15 (subagent B): the original threads valid_previous's 0/1 away (bne straight to +0x11c, invalid = 0 on success, invalid = 1 in the sentinel delay slot); ours keeps a value (movn/sltiu). The helper's ComVec temp must stay an inline local (it shares sp+64 with close_to_previous's delta): a caller temp grows the frame (82-101, though return !(collision & ...) gets the direct bne and +4 B). Forms keeping temp in the helper keep a setcc/movn (68-77). Needs a helper return that cse threads into the caller's test before jump's cmove conversion.",
- "s3_r22": "67 to 6 (helper B). A check_previous inline returns `invalid` itself, holding the sentinel test (invalid=1, then 0 after the copy), and the caller assigns `invalid = check_previous(...)`. The close_to_previous arm's copy is ee_copy16_split, so the sq fills the beq delay slot (fixes the +12 B). Remaining (0x254-0x294, hybrid block): the original computes a1=sp+32 and then s0=a1; ours does s0=sp+32 and then a1=s0, which also puts dest[0] in a1, not a2.",
- "s3_r27_helperN": "6: 0x254,0x274,0x280,0x284,0x28c,0x294 - the original's arg temp for hybrid stays local in a1 and dies at the call with a separate pseudo (s0) copied from it for later calls; ours keeps one pseudo across all calls. scratch helperN/gt1/B.c (h = hybrid in the first call's third arg) has the right RTL after cse1, but cse2 turns the second call's h back into the arg temp (insn 425): 27.",
- "s3_r27_helperT": "cse1 gives the right RTL for blocked = call1; h = hybrid (helperT/t1.c) but gcse copy-propagation replaces h with P at insn 425 (COPY-PROP reg 96 -> 221), back to one pseudo (6); cse's swap rule undoes h set in the arguments (27). Needs a copy cprop cannot propagate, or a later address computation PRE turns into the copy.",
- "s4_r25": "No gain at 6 (s4 helper; olddor also 6). All six diff rows (0x254-0x294) come from one thing: the original computes &hybrid into a1 for call 1 only (local, dies at the call) and copies it into s0 before the call (daddu s0,a1) for calls 2-4, so a1 is busy at 0x280-0x284 and dest[0] goes to a2. Ours keeps one pseudo in s0 for all four. A copy after call 1 crosses the call (6); h assigned inside call 1's args gives s5 = s0 but cse2 switches call 2 back (27); a longer-lived h replaces call 1's a1 move (6). Untested: breaking the cse path at call 2's block (a label with a second use). Variants in s4 scratch helper57."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/016_comalgo/get_target_unit.bindings.json",
+  "functions": [
+    "0x218508"
+  ],
+  "tier": "exact-macro",
+  "state": "nonmatching",
+  "score": 6,
+  "note": "legacy draft from targetunit_sdk.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit signed absolute delta565->541; found=0/conditional found=1 forms541->524; retained fromZ quotient for later hybrid coordinate524->476. Scoped invalid565, previous pointer / CopyVector return603, reversed temporary z/x stores561 rejected. Remaining collision-mask spill choice, vector pointer lifetime and branch scheduling; no exact claim. C native validation-helper phase: baseline476, typed valid_previous189 restores collision mask stack slot. Inverse return394, raw line predicate363, retained previous pointer418, common-result helper292 rejected; six bounded checks. Final whole checker MISMATCH, owned data MATCH. Remaining helper-result normalization and previous-vector/flag/found register allocation.",
+  "blocker": "Previous vector and result register allocation, signed absolute-delta branch, and final history store scheduling.",
+  "checkpoint160": "The original loads the 16-bit saved target index once at +0x9c for sentinel comparison and position validation. The fallback branch at +0x4b0 captures the index and reuses its sentinel value across both history writes when empty. Recover the table-derived 640 sentinel and native 100-unit point scale, 5000-unit field cells, and pointer arguments for the exact neighboring field search. Eight pinned builds improve score 189 to 180. Direct comparison remains MISMATCH at 1288 of 1284 bytes, 23 resolved relocations and a matching four-byte literal pool.",
+  "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 178.",
+  "s2_r14_agent": "s2 r14 (subagent B): 178 -> 176 with collision & call() operand order (the original's and v0,v1,v0). Bulk: callee-saved rotation: found (97, 12 refs/182, set 8 times, 0.198) is allocated first and takes s0; original order previous-vector s0, index/position/history s1-s3, out s4, invalid s5, flags s6, found s7, so found must rank below flags (0.105): fewer found refs/sets (direct returns). Second block: our if-converted valid_previous result (movn s4,zero,v0) vs the original's branch; inlining the helper 435, pointer outputs 335.",
+  "s2_r14_agent2": "s2 r14 (subagent B, second batch): 176 -> 67: drop the two redundant found = 0 lines before the final searches (found is still 0 from entry; fewer sets and a longer life push found below flags, so found s7 / flags s6 as in the original: 136); the signed |delta| as a ternary (84, out back in s4); found = 1 before the sdk_copy16 (74); invalid = !valid_previous(...) inside the sentinel check (67). Left: the valid_previous result is still a value select (original branches to +0x11c and sets invalid = 0 on success), invalid/&previous s5/s0 swap, hybrid block temps a2/a1 and &hybrid timing, +12 bytes.",
+  "s2_r15_agent": "s2 r15 (subagent B): the original threads valid_previous's 0/1 away (bne straight to +0x11c, invalid = 0 on success, invalid = 1 in the sentinel delay slot); ours keeps a value (movn/sltiu). The helper's ComVec temp must stay an inline local (it shares sp+64 with close_to_previous's delta): a caller temp grows the frame (82-101, though return !(collision & ...) gets the direct bne and +4 B). Forms keeping temp in the helper keep a setcc/movn (68-77). Needs a helper return that cse threads into the caller's test before jump's cmove conversion.",
+  "s3_r22": "67 to 6 (helper B). A check_previous inline returns `invalid` itself, holding the sentinel test (invalid=1, then 0 after the copy), and the caller assigns `invalid = check_previous(...)`. The close_to_previous arm's copy is ee_copy16_split, so the sq fills the beq delay slot (fixes the +12 B). Remaining (0x254-0x294, hybrid block): the original computes a1=sp+32 and then s0=a1; ours does s0=sp+32 and then a1=s0, which also puts dest[0] in a1, not a2.",
+  "s3_r27_helperN": "6: 0x254,0x274,0x280,0x284,0x28c,0x294 - the original's arg temp for hybrid stays local in a1 and dies at the call with a separate pseudo (s0) copied from it for later calls; ours keeps one pseudo across all calls. scratch helperN/gt1/B.c (h = hybrid in the first call's third arg) has the right RTL after cse1, but cse2 turns the second call's h back into the arg temp (insn 425): 27.",
+  "s3_r27_helperT": "cse1 gives the right RTL for blocked = call1; h = hybrid (helperT/t1.c) but gcse copy-propagation replaces h with P at insn 425 (COPY-PROP reg 96 -> 221), back to one pseudo (6); cse's swap rule undoes h set in the arguments (27). Needs a copy cprop cannot propagate, or a later address computation PRE turns into the copy.",
+  "s4_r25": "No gain at 6 (s4 helper; olddor also 6). All six diff rows (0x254-0x294) come from one thing: the original computes &hybrid into a1 for call 1 only (local, dies at the call) and copies it into s0 before the call (daddu s0,a1) for calls 2-4, so a1 is busy at 0x280-0x284 and dest[0] goes to a2. Ours keeps one pseudo in s0 for all four. A copy after call 1 crosses the call (6); h assigned inside call 1's args gives s5 = s0 but cse2 switches call 2 back (27); a longer-lived h replaces call 1's a1 move (6). Untested: breaking the cse path at call 2's block (a label with a second use). Variants in s4 scratch helper57.",
+  "r5_s5_hW": "s5 r17 helper W: stays 6. The original keeps P (a1, dies at call 1) and a copy H (s0) for calls 2-4; cse1 makes the longer-lived one canonical and drops a dead p = 0, so one pseudo remains. Needs a later use of p that flow/combine removes but cse keeps."
 }
