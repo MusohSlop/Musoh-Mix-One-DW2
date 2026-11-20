@@ -89,7 +89,9 @@ void get_next_field(Group *group)
     int direction;
     int other;
     int never;
+    int nb;
 
+    nb = 0;
     if (group->move == 4) {
         point.x = group->definition->base >> 4;
         point.z = group->definition->base & 15;
@@ -126,17 +128,22 @@ void get_next_field(Group *group)
         target = &group_info[other][group->definition->target];
         point.x = fptosi(target->position[0]) / CELL_SIZE;
         point.z = fptosi(target->position[1]) / CELL_SIZE;
-        if (target->field_flags & flags_of(group)) {
+    again2: /* FAKEMATCH: the original has a block boundary here at gcse time, so its flags load starts a block
+               (antloc for 2.95 PRE), the else-if load below becomes redundant and reads the PRE register t3.
+               The never goto gives this label a use, so cse1 starts a fresh block here and keeps the nb test;
+               cse1 then folds the goto, gcse's last cprop folds nb == 0 after PRE, and jump deletes the test. */
+        if (nb)
+            return;
+        if (target->field_flags & group->field_flags) {
             if (group->route_failed && target->fallback.packed)
                 copy_point(&point, &group->fallback.point);
         } else {
-        again: /* FAKEMATCH: the never goto below gives this label a second use while cse1 maps the path through the test above, so cse1 does not follow into this block; cse1 then folds the goto and jump deletes it */
             if (group->field_flags & 1) {
                 if (target->fallback.packed) {
                     copy_point(&point, &target->fallback.point);
                     never = 0;
                     if (never)
-                        goto again;
+                        goto again2;
                 }
             } else if (group->fallback.packed) {
                 copy_point(&point, &group->fallback.point);
