@@ -8,7 +8,9 @@ typedef struct {
     int pad[3];
 } TexBuffData;
 
+/* FAKEMATCH: volatile keeps a fresh gResH load at every loop bound, as the original reloads it. */
 extern volatile int gResH;
+/* FAKEMATCH: volatile keeps a fresh gResV load at each use, as in the original. */
 extern volatile int gResV;
 extern TexBuffData *gulTexData;
 extern TexBuffData *gulClutData;
@@ -77,7 +79,7 @@ void init_texture_buffer(void)
     long tex_adr;
     int i, j;
     unsigned short w, h;
-    unsigned short *fbh = &fb.height;
+    unsigned short *fbh;
     TexBuffData *game_textures = game_gulTexData;
     TexBuffData *main_palettes = main_gulClutData;
 
@@ -88,12 +90,13 @@ void init_texture_buffer(void)
     gulClutData = main_palettes;
     fb.height = h;
     clut_buff_num = 0;
-    get_buff_w(2, &fb.width, fbh);
+    get_buff_w(2, &fb.width, &fb.height);
+    fbh = &fb.height;
     fbsize = fb.width * fb.height / 2;
     fb.width = 64;
     h = gResV % 64 / 32 * 32;
     fb.height = h;
-    get_buff_w(2, &fb.width, fbh);
+    get_buff_w(2, &fb.width, &fb.height);
     adr = fbsize;
     for (i = 0; i < gResH / 64; i++) {
         adr += fb.width * fb.height / 2;

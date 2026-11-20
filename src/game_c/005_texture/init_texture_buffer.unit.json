@@ -17,8 +17,9 @@
  ],
  "tier": "exact",
  "state": "nonmatching",
- "score": 248,
+ "score": 241,
  "blocker": "Restoring the game texture and main palette banks through stable local references improves original instruction scheduling. Remaining differences include early framebuffer dimension lifetimes and inner-loop register assignment. Whole MISMATCH4688/4688 B.",
  "notes": "2026-11-17: eight trials including baseline273. Direct height address508; separate short/long-lived height-pointer aliases281; first inner-counter block scope277; declaration order273; cached initial H/V273; no-rerun-cse-after-loop4619; no-expensive273. Original source retained; s1/s7 pointer coalescing and s0/s1/s3 permutation unresolved.",
- "native_buffer_layout": "Original symbol sizes establish 50, 45 and 3 texture entries and 720 and 296 palette entries at 32 bytes per row. Native halfword size pairs agree with exact get_buff_w. Stable game and main bank references improve 273 to 248. Eight builds include the baseline and final."
+ "native_buffer_layout": "Original symbol sizes establish 50, 45 and 3 texture entries and 720 and 296 palette entries at 32 bytes per row. Native halfword size pairs agree with exact get_buff_w. Stable game and main bank references improve 273 to 248. Eight builds include the baseline and final.",
+ "s2_r51_agent": "s2 r51 (subagent B): 248 -> 241. fbh no longer initialised at its declaration: the first get_buff_w takes &fb.height, fbh = &fb.height right after, the second call &fb.height too (pointer held at sp+2 plus an s7 copy as in the original); make_regs_eqv makes fbh canonical, so call 2 uses s7 (original s1). Copy after call 2 gives s1 for both calls but fbsize then shares s1 (435, +8 B). FAKEMATCH tags added above the existing extern volatile gResH/gResV (removing volatile 339). Not reached: i/j/inline-constant s0/s1/s3 permutation, set_tex store order, end-of-function constant rematerialisation."
 }
