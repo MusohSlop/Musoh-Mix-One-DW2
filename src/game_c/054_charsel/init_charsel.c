@@ -157,8 +157,8 @@ void init_charsel(void)
             n++;
         }
         U64(pk, 0x710) = SPTEX_TAG[0] + 12;
-        U64(q, 8) = (SPTEX_TAG[1] & ~0xfULL) | 7;
-        p = pk + 0x720;
+        U64(pk, 0x718) = (SPTEX_TAG[1] & ~0xfULL) | 7;
+        p = q + 0x10;
         phase = ((CharSelectWork *)csel_buff)->fog_phase;
         fp = fog;
         for (m = 0; m < 3; m++) {
