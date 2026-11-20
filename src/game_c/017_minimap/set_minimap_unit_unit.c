@@ -83,19 +83,20 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     UnitBuff *u;
     MiniUnitInfo *info;
     float o;
-    int k, i, t;
+    int i, t;
+    int *mb;
 
     md = mini_map_data[mm_data.size];
     ks[0] = md[0] / 10000.0f;
     ks[1] = md[1] / 10000.0f;
     if (player_buff.visible) {
-        for (k = 0; k < 2; k++) {
+        for (i = 0; i < 2; i++) {
             ArrowBody *arrow;
 
             o = 0.0f;
-            if (k == 0)
+            if (i == 0)
                 o = 3.0f;
-            arrow = &((ArrowPacket (*)[2])player_buff.packet)[MM_BUFFER][k].body;
+            arrow = &((ArrowPacket (*)[2])player_buff.packet)[MM_BUFFER][i].body;
             tri[0].v[0] = 0.0f;
             tri[0].v[1] = -(o + 3.0f);
             tri[0].v[2] = 0.0f;
@@ -119,15 +120,17 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     }
 
     u = player_buff_child;
+    mb = (int *)0x70003ffc;
     for (i = 0; i < 8; i++) {
         if (u->visible) {
+            int a = 96;
             MiniVector r;
 
             MM_UNIT_MATRIX(u->unit)
             w.v[0] = w.v[1] = w.v[2] = 0.0f;
             w.v[3] = 1.0f;
             sceVu0ApplyMatrix(&w, &m, &w);
-            marker = &((MarkerPacket *)u->packet)[MM_BUFFER].body;
+            marker = &((MarkerPacket *)u->packet)[*mb].body;
             r.v[0] = w.v[0] - 3.5f;
             r.v[1] = w.v[1] - 1.75f;
             r.v[2] = w.v[0] + 3.5f;
@@ -139,8 +142,9 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             marker->xyz1.x = f.v[2];
             marker->xyz1.y = f.v[3];
             marker->xyz1.z = 0xffff;
-            c[3] = 96;
-            if (!(u->distance < 20250000.0f))
+            if (u->distance < 20250000.0f)
+                c[3] = a;
+            else
                 c[3] = (5000.0f - ee_vu0_sqrt(u->distance)) * 96.0f * 500.00011920928955078125;
             marker->color = ((u64)(c[3] * mm_data.alpha / 30) << 24) | 0x100004000ULL;
             if (c[3] < 0)
