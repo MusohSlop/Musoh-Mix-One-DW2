@@ -142,9 +142,15 @@ void set_interpolate_motion(int *motion, InterpolateModel *model, int first, int
             q = base;
             p = bone->trans;
             r = bone->target_trans;
-            for (j = 2; j >= 0; j--, r++, q++, p++) {
+            for (j = 2; j >= 0; q++, p++, j--, r++) {
                 float target = *r;
-                *p = target - wrap_motion_angle(target - *q);
+                float d = target - *q;
+                if (d > 3.1415927f)
+                    *p = target - (d - 6.2831855f);
+                else if (d <= -3.1415927f)
+                    *p = target - (d + 6.2831855f);
+                else
+                    *p = target - d;
             }
         }
         bone++;
