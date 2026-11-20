@@ -1,0 +1,37 @@
+--- a/gcc/reload1.c
++++ b/gcc/reload1.c
+@@ -5598,6 +5598,22 @@
+    for later inheritance either.  */
+ static char dw2_noinherit_record[MAX_RELOADS];
+ 
++/* DW2 reconstruction (13): nonzero if reload R's input is a constant, or a
++   pseudo whose value is a known constant (reg_equiv_constant).  Patch 12's
++   refused inheritance still records such a fresh reload (init_farscene
++   reuses the Fscenes+16 reload for the next base).  */
++static int
++dw2_constant_input_p (r)
++     int r;
++{
++  rtx x = reload_in_reg[r] ? reload_in_reg[r] : reload_in[r];
++
++  if (x != 0 && GET_CODE (x) == REG && REGNO (x) >= FIRST_PSEUDO_REGISTER
++      && reg_equiv_constant[REGNO (x)] != 0)
++    return 1;
++  return reload_in[r] != 0 && CONSTANT_P (reload_in[r]);
++}
++
+ /* DW2 reconstruction (11): nonzero if INSN's single_set destination, after
+    register renumbering, is or overlaps hard register REGNO.  */
+ static int
+@@ -5954,7 +5970,10 @@
+ 			 inherited (OpenGobjectFile reloads sno into a fresh
+ 			 register for the slt that writes v1).  */
+ 		      && ! (dw2_equiv_is_output (insn, i)
+-			    && (dw2_noinherit_record[r] = 1)))
++			    /* DW2 reconstruction (13): a constant input
++			       is still recorded.  */
++			    && (dw2_noinherit_record[r]
++				= ! dw2_constant_input_p (r), 1)))
+ 		    {
+ 		      /* If a group is needed, verify that all the subsequent
+ 			 registers still have their values intact.  */
