@@ -15,14 +15,13 @@
     "0x2b2fb0"
   ],
   "tier": "exact-macro",
-  "state": "exact",
-  "score": 0,
+  "state": "nonmatching",
+  "score": 8,
   "coordinate_word_layout": "View the converted VU vector as halfword X/Y fields and a full word of depth. Three instruction words return to their original offsets without losses. The 1168-byte extent, all 35 relocations and 224 owned read-only bytes check.",
   "blocker": "remaining initial mode/source register roles, two outer spill slots, FTOI4 result load/store scheduling and projected pointer reload",
   "note": "Use indexed corners and the native 32-byte quad packet entry, after a 64-byte command header and 16-byte GIF tag. The recovered packet layout is byte-neutral at score 99. Whole 1168/1168 B MISMATCH, 35 grounded relocations, owned .rodata 224 B MATCH.",
   "s4_r7": "127->18: each converted vertex reads z into a local first, then stores x, y from fixed.xyz directly and z last (union u16 loads stay after the u16 stores, as in the original); the corner loops index corners[i]/offsetsN[i] with i < count (count just set) so loop.c keeps the 4/8 down-counter with bne. Left: mode gets s3 and the first loop source pointer s2 (original swapped), and reload reloads the projected pointer (lw s6,1080(sp)) where the original copies a0.",
   "s3_r26": "-dg: mode (pseudo 85) has 3 refs across 65 insns, priority about 0.05, which ranks it below the first-loop src pointer (7 refs). So src takes s2 first and mode gets s3; the original has mode in s2 and src in s3. Tried: nested do/while(0) around the switch 301; a do/while(0) mode copy 26-107; first-loop spellings (indexed 143, i<32 pointers 18, *dst++ 74, dst first 41, do/while 25); goto loops 59-74 (these move i/src but not mode). A fix needs mode ranked above src, which no form found here does.",
   "s3_r27b": "Loop-depth device on a mode copy at the switch (1-4 levels), or on mode=mode+0: 26 at every depth (+8 B of loop notes, allocation unchanged). Before the CopyMatrix calls: 107-125.",
-  "s3_r28_helperKK": "18->8: src reused as position (position local removed; main loop src=_arvObjPos; ... src++) - one shared pointer lets global-alloc give mode s2 and src/position s3 as in the original. Left: one insn at 0x2e8/0x2f0 - the original copies daddu s6,a0 reusing the a0 already loaded from 1080(sp) for the outer ee_vadd; ours reloads lw s6,1080(sp) (pseudo 181 = hoisted &projected, spilled; copy insn 860 after the count==0 guard; the asm memory clobber in between likely kills reload_cse's a0==mem equivalence). pj pointer forms 13-77; twice-dying mode copy in a do/while device 61-136.",
-  "s3_r28": "MATCH: outer loop ee_vadd_xyzw_nomem(&projected2,&projected,&dirs[i&31]) (new additive macro, no memory clobber, so reload_cse keeps the daddu s6,a0 copy of the spilled &projected), on top of helper KK's src/position sharing."
+  "s3_r28_helperKK": "18->8: src reused as position (position local removed; main loop src=_arvObjPos; ... src++) - one shared pointer lets global-alloc give mode s2 and src/position s3 as in the original. Left: one insn at 0x2e8/0x2f0 - the original copies daddu s6,a0 reusing the a0 already loaded from 1080(sp) for the outer ee_vadd; ours reloads lw s6,1080(sp) (pseudo 181 = hoisted &projected, spilled; copy insn 860 after the count==0 guard; the asm memory clobber in between likely kills reload_cse's a0==mem equivalence). pj pointer forms 13-77; twice-dying mode copy in a do/while device 61-136."
 }
