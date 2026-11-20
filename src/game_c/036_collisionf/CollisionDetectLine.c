@@ -17,7 +17,7 @@ extern int CollisionDetectCobj(float*,float*,const float*,const float*,Collision
 int CollisionDetectLine(float *out,float *normal,const float *start,const float *end,short flags) {
  CVec4 rayStart,rayEnd,savedPoint,minimum,maximum,center;
  float endX,endZ,radius;
- int x,z,quadrant,large,i;
+ int x,z,quadrant,i;
  LinkedLine *line;
  CollisionNode *cobjs;
  if(start[0]==end[0]&&start[1]==end[1]&&start[2]==end[2])return 0;
@@ -31,7 +31,7 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  center[0]=(x+0.5f)*5000.0f;
  if(endX<center[0])quadrant=endZ<center[2]?0:2;
  else quadrant=endZ<center[2]?1:3;
- collAttr=flags;large=flags&4;
+ collAttr=flags;
  cobjs=fieldObj[z][x].list[quadrant];
  radius=(flags&4)?100.0f:50.0f;
  if(!line){
@@ -48,14 +48,14 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  else{EE_VSUB_XYZW(minimum,minimum,radiusVectorS);EE_VADD_XYZW(maximum,maximum,radiusVectorS);}
  for(;line;line=line->links.next){
   if(!(flags&2)&&line->selection.closed==1)continue;
-  if(!(short)large&&line->selection.closed==2)continue;
+  if(!(short)(flags&4)&&line->selection.closed==2)continue;
   if(!CheckInLineBox((float *)line,minimum,maximum))continue;
   if(line->selection.mode==1){
    int mode;
    if(!SearchLine(out,normal,&line->selection,rayStart,rayEnd,0))continue;
    sdk_copy16(rayEnd,out);sdk_copy16(savedPoint,out);
    {unsigned one=1;mode=(unsigned short)(line->selection.closed-1)>one;}
-   if(!cobjs||!CollisionDetectCobj(out,normal,rayStart,rayEnd,cobjs,mode))sdk_copy16(out,savedPoint);
+   {float *src=savedPoint;if(!cobjs||!CollisionDetectCobj(out,normal,rayStart,rayEnd,cobjs,mode))sdk_copy16(out,src);}
    if(line->selection.closed==1&&ioEdge)return 1;
    return 1u<<line->selection.closed;
   }else{
@@ -89,7 +89,7 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
  line=fieldObj[z][x].line;
  for(;line;line=line->links.next){
   if(!(flags&2)&&line->selection.closed==1)continue;
-  if(!(short)large&&line->selection.closed==2)continue;
+  if(!(short)(flags&4)&&line->selection.closed==2)continue;
   if(!CheckInLineBox((float *)line,minimum,maximum))continue;
   if(line->selection.mode==1){
    if(!SearchLine(out,normal,&line->selection,rayStart,rayEnd,0))continue;
