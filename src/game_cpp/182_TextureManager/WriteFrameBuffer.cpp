@@ -41,7 +41,7 @@ struct RegEnv {
  Q addressTex0,mip1,addressMip1,mip2,addressMip2;
  Transfer *transfer,*clut; char tail[8];
 };
-struct CTexture { Header *header; char pad[8]; int flags; RegEnv env[2]; TexInfo *GetTexInfo(); U *WriteFrameBuffer(U*,int,short,short,short); };
+struct CTexture { /* Alias-set retype: the one-member union gives the header pointer alias set 0 so its reloads order after the U packet stores, as under -fno-strict-aliasing */ union { Header *header; }; char pad[8]; int flags; RegEnv env[2]; TexInfo *GetTexInfo(); U *WriteFrameBuffer(U*,int,short,short,short); };
 #define Mip(a,b,c,d,e,f) ((Q)(a)|((Q)(b)<<14)|((Q)(c)<<20)|((Q)(d)<<34)|((Q)(e)<<40)|((Q)(f)<<54))
 
 template <class T>

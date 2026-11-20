@@ -8,8 +8,7 @@
     "2.9-ee-991111a",
     "--language",
     "c++",
-    "--flag=-fno-exceptions",
-    "--flag=-fno-strict-aliasing"
+    "--flag=-fno-exceptions"
   ],
   "check": [
     "--relocate"
@@ -35,5 +34,6 @@
   "native_framebuffer_layout": "Use the common mipmap record for the TBP and TBW halfword arrays and the unsigned transfer-offset view of TBP. Model the relocated image table as pointers. Size the transfer REF and DIRECT commands from the 80-byte GIF transfer record. Fresh raw code and relocation-aware comparison are byte-neutral at score 206.",
   "embedded_texture_info": "The exact GetTexInfo returns header + 0x10; the exact allocator copies its 64-byte record. The mipmap base-pointer and width arrays at texture-info offsets 0x20 and 0x30 coincide with header offsets 0x30 and 0x40. The following pointer table starts at header + 0x50. Image transfers read the low GIF tag word and preserve the separate loop-count reads. Direct checker MISMATCH 1064/1088 bytes, 1 relocation, no owned data. Score 206 with identical relocated instruction rows.",
   "s3_r27_helperK": "No gain (206). First divergence in the prologue: the original keeps 112 in s6 and redoes mult v0,s5,s6 at 0x154; ours shares the context*112 product across the if/GetTexInfo join. &env[context] 209, RecordAt for transfer 249, guard+call one condition 562. Needed: break the CSE path at the join so each site gets its own 112 pseudo.",
-  "r5_s5_hS": "s5 r17 helper S: allowed profile (990721/991111a, no -fno-strict-aliasing): committed 277; a FAKEMATCH one-member union around header (alias set 0) restores every lw 0(this) reload and gives 206 under the allowed profile (guest ~/dw2-cache/s5/hS/wfb_best_206.cpp). Left: cse1 shares context*112 across the if/GetTexInfo join (the original redoes the mult but keeps 112 in s6)."
+  "r5_s5_hS": "s5 r17 helper S: allowed profile (990721/991111a, no -fno-strict-aliasing): committed 277; a FAKEMATCH one-member union around header (alias set 0) restores every lw 0(this) reload and gives 206 under the allowed profile (guest ~/dw2-cache/s5/hS/wfb_best_206.cpp). Left: cse1 shares context*112 across the if/GetTexInfo join (the original redoes the mult but keeps 112 in s6).",
+  "r5_s5_profile": "s5 r17: re-profiled to the TU's allowed 990721/991111a (no -fno-strict-aliasing) with alias-set retype unions, per main and Daniel (2026-11-20)."
 }
