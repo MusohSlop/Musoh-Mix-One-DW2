@@ -24,6 +24,12 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 
 ## State (update every round)
 
+- Rounds 75-90 (11-20 05:05Z-05:40Z): exact and recorded check_near_group_detour, draw_charsel (tip f39a2956). Patch 13 (rule 12 still
+  records a constant input's fresh reload) pinned on s2-pin13 and merged by main (5ec0c764); 052_farscene moved to olddor and
+  init_farscene flipped exact (2db96f6c), waiting for main's proof base before gate/record. get_next_field at 4. Fresh helpers r31,
+  brief scratchpad brief_r31.md (all levers): A = a5c417b12077d92d8 (ScissorTriangle 2, _SetDazzleSprPacket 92), B = a0fe558b61ebee1c6
+  (CHorseObj ctor 16, g_SetEventName 2), C = adf454dcf143a241c (g_SetEventSpecial 2, g_EventSetCinemaScope 25); all claims mine.
+  Tool lanes closed: no-op moves kept to jump2 (rejected), cse path-follow rules (rejected; switches noted in get_next_field's sidecar).
 - Rounds 61-65 (11-20 03:15Z-04:15Z): patch 12 merged by main (9298e7e0); OpenGobjectFile and sceGsSetDefDispEnv exact and
   gated and recorded (tip e515058f, proof base 6560da54). Helpers
   are resumed with SendMessage: A = af79c3c61ddc720b5 (init_stage_fog 2, draw_event_flag 2), B = a7b4cd9c04f4ae250
