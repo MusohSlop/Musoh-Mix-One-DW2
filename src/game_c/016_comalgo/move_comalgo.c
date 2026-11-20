@@ -73,7 +73,7 @@ extern int check_player_around(Info *);
 
 void move_comalgo(void)
 {
-    int total = 0, i, j, side;
+    int total = 0, i, j, k;
     Group *g;
     Info *info;
     Snapshot *snap;
@@ -82,7 +82,7 @@ void move_comalgo(void)
     for (i = 0; i < 145; i++, g++) {
         if (!g->inactive) {
             Unit *u = g->unit;
-            for (j = 0; j < 9; j++, u++) {
+            for (k = 0; k < 9; k++, u++) {
                 if (u->action) {
                     if (!u->dead)
                         renew_frame(u);
@@ -94,32 +94,32 @@ void move_comalgo(void)
     }
 
     algo_buff.route_side ^= 1;
-    side = algo_buff.route_side;
-    algo_buff.route_count[side] = 0;
+    i = algo_buff.route_side;
+    algo_buff.route_count[i] = 0;
     {
-        int start = algo_buff.route_start[side];
-        for (i = 0; i < 255; i++) {
-            info = &group_info[side][(start + i) % 255];
+        k = algo_buff.route_start[i];
+        for (j = 0; j < 255; j++) {
+            info = &group_info[i][(k + j) % 255];
             if (info->dead)
                 continue;
             if (info->wait && info->move != 4) {
-                int state = info->definition->state;
-                if (state == 2 || state == 5 || state == 7 || state == 4 || state == 8)
+                Definition *d = info->definition;
+                if (d->state == 2 || d->state == 5 || d->state == 7 || d->state == 4 || d->state == 8)
                     continue;
-                if (state == 0 && !(gGameMode & 8))
+                if (d->state == 0 && !(gGameMode & 8))
                     continue;
             }
             get_next_field(info);
-            algo_buff.route_start[side] = (start + i + 1) % 255;
-            if (++algo_buff.route_count[side] >= 1)
+            algo_buff.route_start[i] = (k + j + 1) % 255;
+            if (++algo_buff.route_count[i] >= 1)
                 break;
         }
     }
 
     info = group_info[0];
     snap = enemy_for_check_org;
-    for (side = 0; side < 2; side++)
-        for (i = 0; i < 255; i++, info++, snap++) {
+    for (i = 0; i < 2; i++)
+        for (j = 0; j < 255; j++, info++, snap++) {
             snap->active = info->definition->state;
             snap->dead = info->dead;
             snap->move = info->move;
@@ -133,13 +133,13 @@ void move_comalgo(void)
 
     if (!(gGameMode & 992)) {
         info = group_info[0];
-        for (side = 0; side < 2; side++)
-            for (i = 0; i < 255; i++, info++) {
+        for (i = 0; i < 2; i++)
+            for (j = 0; j < 255; j++, info++) {
                 if (!info->dead && info->slot == 145 && check_player_around(info)) {
-                    for (j = 0; j < 144; j++)
-                        if ((unit_group + j)->inactive) {
-                            info->slot = j;
-                            set_to_unit_group(info, &unit_group[j], maindata.elapsed == 0);
+                    for (k = 0; k < 144; k++)
+                        if ((unit_group + k)->inactive) {
+                            info->slot = k;
+                            set_to_unit_group(info, &unit_group[k], maindata.elapsed == 0);
                             break;
                         }
                 }
@@ -152,30 +152,30 @@ void move_comalgo(void)
             if (g->side) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
             unit_algo(g);
             if (g->side == 1)
-                total += (group_info[g->side] + g->info_index)->unit_count;
+                total += group_info[g->side][g->info_index].unit_count;
         }
     }
     if (!(gGameMode & 992)) {
         info = group_info[0];
-        for (side = 0; side < 2; side++) {
-            if (side) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
-            for (i = 0; i < 255; i++, info++) {
-                if (i % 4 == maindata.elapsed % 4 && !info->dead && info->slot == 145)
+        for (i = 0; i < 2; i++) {
+            if (i) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
+            for (j = 0; j < 255; j++, info++) {
+                if (j % 4 == maindata.elapsed % 4 && !info->dead && info->slot == 145)
                     group_algo(info);
             }
         }
     }
 
     info = group_info[0];
-    for (side = 0; side < 2; side++) {
-        if (side) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
-        for (i = 0; i < 255; i++, info++)
+    for (i = 0; i < 2; i++) {
+        if (i) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
+        for (k = 0; k < 255; k++, info++)
             if (info->dead)
                 group_resurrection(info);
     }
     info = group_info[0];
-    for (side = 0; side < 2; side++)
-        for (i = 0; i < 255; i++, info++)
+    for (i = 0; i < 2; i++)
+        for (j = 0; j < 255; j++, info++)
             result_refrection(info);
 
     g = unit_group;
