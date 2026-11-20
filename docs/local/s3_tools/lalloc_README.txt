@@ -8,3 +8,8 @@ lalloc_reord.py SRC DST "(code_label N " "A<B" ... : writes a copy of the dump w
   sched1 issue that order (tied-priority insns issue in source order).
 Typical loop: dump with tr.py ... --flag=-dl, copy trial.i.lreg locally, run reord + sim per candidate move, compare
   to the allocation read off the original's listing.
+
+lalloc_sim2.py (helper YY): improved simulator - models hard-register lives, call-crossing pseudos (callee-saved
+  only), lo_sum ties, copy suggestions and fake birth/death ranges; reproduced four OMakeMsgVifgt variants exactly.
+lalloc_brute2.py tries every single insn move; lalloc_seq.py tests an explicit insn order; lalloc_prio.py computes
+  haifa sched1 priorities (latencies: load 2, mult 4, div 37, store 2, anti 0; ties -> lower reg weight, then LUID).
