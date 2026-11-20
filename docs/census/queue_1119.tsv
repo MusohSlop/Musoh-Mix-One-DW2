@@ -40,8 +40,8 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2121e8	set_interpolate_motion	1612	010_motion.c	54	far	1	set_interpolate	0	2.9-ee-990721-shortloop/2.9-ee-991111-01-swap/G8	src/game_c/010_motion/set_interpolate_motion.unit.json
 0x233090	check_near_unit	1388	026_unitalgo.c	53	far	1	check_near	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/026_unitalgo/check_near_unit.unit.json
 0x2e8628	CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f	1260	141_ClothObj.cpp	51	far	1	CollideWith	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/141_ClothObj/CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f.unit.json
+0x20ed40	draw_model_vu1	1356	008_mdlview.c	91	far	1	draw_model	0	2.9-ee-990721/2.9-ee-991111-01-swap/G8	src/game_c/008_mdlview/draw_model_vu1.unit.json
 0x23ad48	battle_algo	800	027_grpalgo.c	80	far	1	battle	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/027_grpalgo/battle_algo.unit.json
-0x20ed40	draw_model_vu1	1356	008_mdlview.c	151	far	1	draw_model	0	2.9-ee-990721/2.9-ee-991111-01-swap/G8	src/game_c/008_mdlview/draw_model_vu1.unit.json
 0x2f3ca0	InitEnvelope__10CModelData	960	177_ModelObj.cpp	123	far	1	InitEnvelope	1	2.9-ee-990721/2.9-ee-991111-01-swap/G8/--flag=-fno-exceptions	src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.unit.json
 0x276560	OMakeMsgVifgt	576	047_option.c	79	far	1	OMakeMsg	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OMakeMsgVifgt.unit.json
 0x2e2068	InitGraphics__16_GLOBAL_$N$g_padbib	876	135_OpeningManager.cpp	175	far	1	InitGraphics	0	2.9-ee-990721-divnop/2.10-ee-001003-1/G8/--flag=-fno-exceptions	src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.unit.json
