@@ -16,16 +16,6 @@ extern int sceGsSetDefLoadImage(sceGsLoadImage *, short, short, short, short, sh
 extern int sceGsExecLoadImage(sceGsLoadImage *, u128 *);
 extern sceGsLoadImage LoadImageEnv;
 
-static __inline__ short TexturePower(short size)
-{
-    int power = 0, value = 1;
-    while (power < 10 && value < size) {
-        power++;
-        value <<= 1;
-    }
-    return power;
-}
-
 u64 LoadPixelToAdr(const TimImage *image, unsigned int type, u64 address)
 {
     sceGsLoadImage *env = &LoadImageEnv;
@@ -77,12 +67,43 @@ u64 LoadPixelToAdr(const TimImage *image, unsigned int type, u64 address)
     free(pixels);
     {
         u64 psm_high = (u64)psm << 48;
-        short tw = TexturePower(adjusted_width);
-        u64 block_field = blocks;
-        short th = TexturePower(adjusted_height);
-        u64 address_and_color = address | (1ULL << 34);
-        u64 width_format = ((u64)tw << 26) | (psm_high >> 28);
-        u64 height_stride = (block_field << 14) | ((u64)th << 30);
-        return (address_and_color | width_format) | height_stride;
+        short tw, th;
+        int power, value;
+        /* The width bound doubles as the height loop's running size: one pseudo spans both
+           exponent loops, so global-alloc gives it t0 as in the original. */
+        int extent = (short)adjusted_width;
+        u64 block_field;
+        short limit;
+        power = 0;
+        value = 1;
+        while (power < 10 && value < extent) {
+            /* FAKEMATCH: identical arms. The loop-weighted sign test adds address refs before
+               flow; jump2 merges the arms and deletes the test. */
+            if ((long long)address < 0) power++; else power++;
+            value <<= 1;
+        }
+        tw = power;
+        block_field = blocks;
+        limit = adjusted_height;
+        power = 0;
+        extent = 1;
+        /* FAKEMATCH: do/while(0) wrappers. Five loop levels weight the sign tests below so the
+           u64 address reaches 21 refs and outranks width, cursor and psm for s2 as in the
+           original. The notes sit at block edges, so they do not act as scheduling barriers. */
+        do { do { do { do { do {
+            while (power < 10 && extent < limit) {
+                /* FAKEMATCH: identical arms, merged by jump2. */
+                if ((long long)address < 0) power++; else power++;
+                /* FAKEMATCH: identical arms, merged by jump2. */
+                if ((long long)address < 0) extent <<= 1; else extent <<= 1;
+            }
+        } while (0); } while (0); } while (0); } while (0); } while (0);
+        th = power;
+        {
+            u64 address_and_color = address | (1ULL << 34);
+            u64 width_format = ((u64)tw << 26) | (psm_high >> 28);
+            u64 height_stride = (block_field << 14) | ((u64)th << 30);
+            return (address_and_color | width_format) | height_stride;
+        }
     }
 }

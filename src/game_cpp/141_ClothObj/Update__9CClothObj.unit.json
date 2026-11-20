@@ -1,39 +1,40 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x2e63a0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 47,
- "blocker": "Remaining packet-loop iterator/index register allocation and loop-entry scheduling; compiled 3608 versus 3632 bytes. Scoped vertex counters plus a function-wide primitive iterator reduce 1147 to 199.",
- "attempts_2026_11_17": [
-  "baseline 1147",
-  "outer increment in for header 1382",
-  "explicit next iterator 1388",
-  "per-loop inner counter scope 691",
-  "scoped inner counters plus outer for increment 1215",
-  "typed iterator advancement helper 895",
-  "shortloop compiler 691 unchanged",
-  "function-wide outer iterator with scoped inner counters 199 retained; eight-attempt cap"
- ],
- "rtl_phase_resume": "Four fresh checks: baseline199, shared function-wide packet index464 rejected, index initialized after buffer199, after buffer advance199. Global allocation narrowly ranks PRE next-iterator32refs/346life above first packet index6/26; both late index forms canonicalize to the same scheduled lifetime. All early simulation/vector code already matches; repeated packet iterator/index allocation and loop-entry scheduling remain. No source or header change retained; no extra/artificial uses.",
- "s4_loop_shapes": "No gain (199): local packet macros as while/do-while/++it for loops 199; goto loops 1941-2307 (lose loop notes); function-scope prim/tex/n/index/k in all 31 combinations 245-1000+.",
- "s4_r21": "199->47 (s4 helper): two iterators instead of one function-wide it (one CClothPrim **it inside if (m_simulate) {, a second after that block's return, shared by the skinned and !m_frame regions), which fixes region 1's it=a3 and the next-iterator/index s7/s8 swap (51); a local FIXP macro in the .cpp writing p = (SPacketVertex *)prim->buf[prim->index]; p = (SPacketVertex *)((unsigned int *)p + 1); so the buf load and p share s3 (47). Left (-24 B): at the three later m_prim2 loop entries the original copies before storing m_begin (daddu v0/a0,a1; sw v0,16388(a1)), with .p2align nops following; one ldl/ldr temp a0/a1 vs a1/a2. Likely cse2 picks it over the PRE'd this+16500 pseudo.",
- "s4_r21b": "Helper round 2, no gain at 47. Structural lead (48, but full 3632 B and the 0xa68 ldl/ldr fixed): the three later m_prim2 loops begin via static inline CClothPrim **BeginOf(CPtrArray2<..> &a) { *(int *)&a.m_begin = (int)a.m_item; return a.m_begin; }. The int store shares an alias set with the m_count load, so sched1 keeps the store before it = P. Left: ours lw v0,104(sp); sw v0,16388(v0); lw a1,104(sp), the original lw a1,104(sp); daddu v0,a1; sw v0,16388(a1). cse1 folds End()'s base into the function-wide it (outlives Begin's pseudo); in the original the count base is probably P itself.",
- "s4_r22": "No gain (s4 helper, about 40 variants, 47/48 or worse). RTL reading: installed it(355,a1)=894; [894+16388]=894 (one pseudo for base and value, so both reloads share a register). The original needs it=P first (a1), base a1, and the value in a different pseudo Q sharing P's slot 104(sp) with no reload equivalent; postreload cse then turns its lw into daddu v0,a1. cse1 merges any provably equal base/value pair, and no source form tried gets a separate equal pseudo to reload."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x2e63a0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 47,
+  "blocker": "Remaining packet-loop iterator/index register allocation and loop-entry scheduling; compiled 3608 versus 3632 bytes. Scoped vertex counters plus a function-wide primitive iterator reduce 1147 to 199.",
+  "attempts_2026_11_17": [
+    "baseline 1147",
+    "outer increment in for header 1382",
+    "explicit next iterator 1388",
+    "per-loop inner counter scope 691",
+    "scoped inner counters plus outer for increment 1215",
+    "typed iterator advancement helper 895",
+    "shortloop compiler 691 unchanged",
+    "function-wide outer iterator with scoped inner counters 199 retained; eight-attempt cap"
+  ],
+  "rtl_phase_resume": "Four fresh checks: baseline199, shared function-wide packet index464 rejected, index initialized after buffer199, after buffer advance199. Global allocation narrowly ranks PRE next-iterator32refs/346life above first packet index6/26; both late index forms canonicalize to the same scheduled lifetime. All early simulation/vector code already matches; repeated packet iterator/index allocation and loop-entry scheduling remain. No source or header change retained; no extra/artificial uses.",
+  "s4_loop_shapes": "No gain (199): local packet macros as while/do-while/++it for loops 199; goto loops 1941-2307 (lose loop notes); function-scope prim/tex/n/index/k in all 31 combinations 245-1000+.",
+  "s4_r21": "199->47 (s4 helper): two iterators instead of one function-wide it (one CClothPrim **it inside if (m_simulate) {, a second after that block's return, shared by the skinned and !m_frame regions), which fixes region 1's it=a3 and the next-iterator/index s7/s8 swap (51); a local FIXP macro in the .cpp writing p = (SPacketVertex *)prim->buf[prim->index]; p = (SPacketVertex *)((unsigned int *)p + 1); so the buf load and p share s3 (47). Left (-24 B): at the three later m_prim2 loop entries the original copies before storing m_begin (daddu v0/a0,a1; sw v0,16388(a1)), with .p2align nops following; one ldl/ldr temp a0/a1 vs a1/a2. Likely cse2 picks it over the PRE'd this+16500 pseudo.",
+  "s4_r21b": "Helper round 2, no gain at 47. Structural lead (48, but full 3632 B and the 0xa68 ldl/ldr fixed): the three later m_prim2 loops begin via static inline CClothPrim **BeginOf(CPtrArray2<..> &a) { *(int *)&a.m_begin = (int)a.m_item; return a.m_begin; }. The int store shares an alias set with the m_count load, so sched1 keeps the store before it = P. Left: ours lw v0,104(sp); sw v0,16388(v0); lw a1,104(sp), the original lw a1,104(sp); daddu v0,a1; sw v0,16388(a1). cse1 folds End()'s base into the function-wide it (outlives Begin's pseudo); in the original the count base is probably P itself.",
+  "s4_r22": "No gain (s4 helper, about 40 variants, 47/48 or worse). RTL reading: installed it(355,a1)=894; [894+16388]=894 (one pseudo for base and value, so both reloads share a register). The original needs it=P first (a1), base a1, and the value in a different pseudo Q sharing P's slot 104(sp) with no reload equivalent; postreload cse then turns its lw into daddu v0,a1. cse1 merges any provably equal base/value pair, and no source form tried gets a separate equal pseudo to reload.",
+  "r5_s5_hK": "s5 r16 helper K: alias-set sweep (m_begin/m_end/m_count/prim->index/tex->size union or enum views, unit-local): 47-1840, no gain."
 }
