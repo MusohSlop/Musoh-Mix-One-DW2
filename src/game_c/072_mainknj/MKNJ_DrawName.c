@@ -168,6 +168,7 @@ void MKNJ_DrawName(void)
                 vp[3] = 255.0f;
             else if (v[3] < 0.0f)
                 v[3] = 0.0f;
+            vp = v;
         }
         v[2] *= 0.0625f;
         v[3] *= 0.0625f;
