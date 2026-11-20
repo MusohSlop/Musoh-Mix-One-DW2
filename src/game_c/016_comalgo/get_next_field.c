@@ -87,6 +87,7 @@ void get_next_field(Group *group)
     Group *target;
     int direction;
     int other;
+    int never;
 
     if (group->move == 4) {
         point.x = group->definition->base >> 4;
@@ -127,11 +128,18 @@ void get_next_field(Group *group)
         if (target->field_flags & flags_of(group)) {
             if (group->route_failed && target->fallback.packed)
                 copy_point(&point, &group->fallback.point);
-        } else if (flags_of(group) & 1) {
-            if (target->fallback.packed)
-                copy_point(&point, &target->fallback.point);
-        } else if (group->fallback.packed) {
-            copy_point(&point, &group->fallback.point);
+        } else {
+        again: /* FAKEMATCH: the never goto below gives this label a second use while cse1 maps the path through the test above, so cse1 does not follow into this block; cse1 then folds the goto and jump deletes it */
+            if (group->field_flags & 1) {
+                if (target->fallback.packed) {
+                    copy_point(&point, &target->fallback.point);
+                    never = 0;
+                    if (never)
+                        goto again;
+                }
+            } else if (group->fallback.packed) {
+                copy_point(&point, &group->fallback.point);
+            }
         }
     }
 
