@@ -192,6 +192,7 @@ s32 Bri_main(void) {
     void *temp_a6;
     void *temp_s0;
     BriefingBuf *copy_buffer;
+    BriefingBuf *load_buffer;
     BriefingBuf *temp_v1_6;
     BriefingBuf *temp_v1_7;
     void *font;
@@ -344,10 +345,10 @@ block_16:
                             temp_v1_5 = brbuf->next_stage;
                             if (temp_v1_5 == 2) {
                                 general_count = general_marker(0, 12);
-                                if (general_count == 0) {
-                                    goto block_67;
+                                if (general_count != 0) {
+                                    goto block_68;
                                 }
-                                goto block_68;
+                                goto block_67;
                             }
                             if (temp_v1_5 == 3) {
                                 general_count = general_marker(1, 12);
@@ -443,13 +444,14 @@ block_83:
                     break;
                 }
                 case 2:                             /* switch 3 */
-                case 6:                             /* switch 3 */
-                    copy_buffer = brbuf;
-                    EE_COPY16(copy_buffer->from_camera, copy_buffer->camera);
-                    EE_COPY16(copy_buffer->from_target, copy_buffer->target);
-                    copy_buffer->camera_time = 0;
-                    copy_buffer->camera_state = (u32) (copy_buffer->camera_state + 1);
+                case 6:                             /* switch 3 */ {
+                    BriefingBuf *buffer = brbuf;
+                    EE_COPY16(buffer->from_camera, buffer->camera);
+                    EE_COPY16(buffer->from_target, buffer->target);
+                    buffer->camera_time = 0;
+                    buffer->camera_state = (u32) (buffer->camera_state + 1);
                     break;
+                }
                 case 3:                             /* switch 3 */
                 case 7:                             /* switch 3 */
                     temp_f20 = (f32) temp_v1_6->camera_time / 10.0f;
@@ -516,9 +518,10 @@ block_117:
                 temp_v1_7 = brbuf;
                 switch (temp_a0_4) {                /* switch 4 */
                 case 0:                             /* switch 4 */
-                    EE_COPY16(brbuf->saved_camera, brbuf->camera);
-                    var_a1_2 = (char *)brbuf + 0x6320;
-                    var_v1_2 = (char *)brbuf + 0x6300;
+                    copy_buffer = brbuf;
+                    EE_COPY16(copy_buffer->saved_camera, copy_buffer->camera);
+                    var_a1_2 = (char *)copy_buffer + 0x6320;
+                    var_v1_2 = (char *)copy_buffer + 0x6300;
                     goto block_164;
                 case 1:                             /* switch 4 */
                     if (side >= 0) {
@@ -550,6 +553,7 @@ block_117:
                     temp_v0_4 = brbuf->camera_time + 1;
                     brbuf->camera_time = temp_v0_4;
                     if (temp_v0_4 >= 0xB) {
+                        copy_buffer = brbuf;
                         goto block_165;
                     }
                     break;
@@ -580,21 +584,23 @@ block_117:
                     }
                     break;
                 case 5:                             /* switch 4 */
-                    EE_COPY16(brbuf->to_camera, brbuf->saved_camera);
-                    var_a1_2 = (char *)brbuf + 0x6360;
+                    copy_buffer = brbuf;
+                    EE_COPY16(copy_buffer->to_camera, copy_buffer->saved_camera);
+                    var_a1_2 = (char *)copy_buffer + 0x6360;
                     goto block_163;
                 case 8:                             /* switch 4 */
-                    EE_COPY16(brbuf->camera, brbuf->saved_camera);
-                    var_a1_2 = (char *)brbuf + 0x6300;
+                    copy_buffer = brbuf;
+                    EE_COPY16(copy_buffer->camera, copy_buffer->saved_camera);
+                    var_a1_2 = (char *)copy_buffer + 0x6300;
 block_163:
-                    var_v1_2 = (char *)brbuf + 0x6320;
+                    var_v1_2 = (char *)copy_buffer + 0x6320;
 block_164:
                     EE_COPY16(var_a1_2, var_v1_2);
 block_165:
-                    brbuf->camera_state = (s32) (brbuf->camera_state + 1);
+                    copy_buffer->camera_state = (s32) (copy_buffer->camera_state + 1);
                     break;
                 }
-                var_v0_4 = brbuf->camera_state < 9;
+                { s32 flag = brbuf->camera_state < 9; var_v0_4 = flag; }
                 goto block_178;
             case 5:                                 /* switch 2 */
                 if (check_on_game(0, brbuf->player) >= 5) {
@@ -618,7 +624,7 @@ block_176:
                     }
                     break;
                 }
-                var_v0_4 = brbuf->general_state < 2;
+                { s32 flag = brbuf->general_state < 2; var_v0_4 = flag; }
 block_178:
                 if (var_v0_4 == 0) {
                     goto block_83;
@@ -654,15 +660,15 @@ loop_191:
             switch (temp_a5->loading_state) {                     /* switch 6 */
             case 0:                                 /* switch 6 */
                 KPutsFade(loop_text, 1, 0x1D);
-                copy_buffer = brbuf;
-                EE_COPY16(copy_buffer->from_camera, copy_buffer->camera);
-                EE_COPY16(copy_buffer->from_target, copy_buffer->target);
+                load_buffer = brbuf;
+                EE_COPY16(load_buffer->from_camera, load_buffer->camera);
+                EE_COPY16(load_buffer->from_target, load_buffer->target);
                 general_count = 0;
-                temp_s2_3 = copy_buffer->player;
-                copy_buffer->to_camera[0] = 0;
+                temp_s2_3 = load_buffer->player;
+                load_buffer->to_camera[0] = 0;
                 i = 0;
-                copy_buffer->to_camera[1] = 0;
-                copy_buffer->to_camera[2] = (f32) copy_buffer->camera[2];
+                load_buffer->to_camera[1] = 0;
+                load_buffer->to_camera[2] = (f32) load_buffer->camera[2];
                 general_count = general_marker(0, temp_s2_3);
                 EE_COPY16(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210);
                 brbuf->loading_state = (u32) (brbuf->loading_state + 1);
