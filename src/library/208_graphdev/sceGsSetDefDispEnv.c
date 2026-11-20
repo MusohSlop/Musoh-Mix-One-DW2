@@ -29,8 +29,18 @@ void sceGsSetDefDispEnv(sceGsDispEnv *disp, short psm, short w, short h, short d
 			disp->smode2 = 3;
 		else
 			disp->smode2 = 1;
-	} else
-		disp->smode2 = 2;
+	} else {
+		/* FAKEMATCH: identical-arm sign tests. The duplicated smode2 stores add sched1 live length
+		   to the long-lived parameters, so dx (10/80) ranks below the frame-mode dy<<12 temps
+		   (3/23): the temps take t0 and dx keeps t3 as in the original. jump2 merges the three
+		   arms and deletes both tests, so no code is left. */
+		if ((int)disp < 0)
+			disp->smode2 = 2;
+		else if (psm < 0)
+			disp->smode2 = 2;
+		else
+			disp->smode2 = 2;
+	}
 	disp->dispfb = SCE_GS_SET_DISPFB(0, ((w + 63) >> 6) & 0x3f, psm & 0xf, 0, 0);
 	if (GS_MODE(sceGsOutMode) == 2) {
 		if (GS_MODE(sceGsInterMode) == 1) {
