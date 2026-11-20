@@ -11,7 +11,7 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     int n;
     int flagsc;
     _MCArg *ay, *ac;
-    int ty, tx, my, mx, off, fy, flags, cfy, hc, cy, cx, cmy, cmx, offc, s, cnt;
+    int ty, tx, my, mx, off, fy, flags, hc, cy, cx, cmy, cmx, offc, s, cnt;
     u_char *buf, *bufc;
 
     ty = (mvx >> 1) + mvy;
@@ -68,11 +68,11 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     cmy = ty >> 3;
     cmx = tx >> 3;
     ac->shift = ty - (cmy << 3);
-    cfy = cy & 1;
+    fy = cy & 1;
     offc = tx - (cmx << 3);
-    s = cx & 1;
+    flags = cx & 1;
     ac->dst = blk + (row + (by >> 1)) + 0x20;
-    if (s) {
+    if (flags) {
         if (offc + (hc << fld) > 7) {
             cnt = (8 >> fld) - (offc >> fld) - 1;
             ac->flags = hc - cnt;
@@ -98,6 +98,6 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     _mbcont.e[_mbcont.cur].ref0[n] = (u_int)(ref->buf + idx * 24);
     _mbcont.e[_mbcont.cur].mc0[n] = _rix[mcidx];
     _mbcont.e[_mbcont.cur].ref1[n] = (u_int)(ref->buf + (idx + ref->mbh) * 24);
-    _mbcont.e[_mbcont.cur].mc1[n] = _ri0[flagsc | cfy * 2 | s];
+    _mbcont.e[_mbcont.cur].mc1[n] = _ri0[flagsc | fy * 2 | flags];
     _mbcont.e[_mbcont.cur].nmc++;
 }

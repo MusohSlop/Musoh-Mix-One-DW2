@@ -58,6 +58,7 @@ void stgclear3_init(void)
 {
     int tmp;
     int i, j, k, n, m, end;
+    int a, q;
     Cl3Group *g;
     struct Cl3Packet *p;
     union {
@@ -70,11 +71,12 @@ void stgclear3_init(void)
     setup_View();
     stgclear_model_init(cl3buf->camera, cl3buf->target, cl3buf->direction, cl3buf->position);
     cl3buf->count = 0;
-    m = 0;
+    a = 0;
     do {
-        i = m++;
-        for (j = 0; j < 255; j++) {
-            g = &group_info[i][j];
+        j = 0;
+        m = a + 1;
+        for (; j < 255; j++) {
+            g = &group_info[a][j];
             if (g->data->side < 5) {
                 cl3buf->rank[cl3buf->count * 3] = g->data->name;
                 tmp = g->score;
@@ -86,11 +88,12 @@ void stgclear3_init(void)
                 cl3buf->count++;
             }
         }
-    } while (m < 2);
+        a = m;
+    } while (a < 2);
     cl3buf->shown = cl3buf->count > 10 ? 10 : cl3buf->count;
-    for (i = 0; i < cl3buf->count - 1; i = n) {
-        int m2 = i + 1;
-        n = m2;
+    for (a = 0; a < cl3buf->count - 1; a = m) {
+        int m2 = a + 1;
+        m = m2;
         for (j = 0; j < cl3buf->count - m2; j++) {
             tmp = cl3buf->rank[j * 3 + 1];
             k = j + 1;
@@ -118,17 +121,17 @@ void stgclear3_init(void)
         }
         end = i + n;
         for (k = i; k < end; k++) {
-            for (j = i; j < end - (k - i); j++) {
-                int l = j + 1;
-                tmp = cl3buf->rank[j * 3 + 2];
+            for (q = i; q < end - (k - i); q++) {
+                int l = q + 1;
+                tmp = cl3buf->rank[q * 3 + 2];
                 if (tmp < cl3buf->rank[l * 3 + 2]) {
-                    cl3buf->rank[j * 3 + 2] = cl3buf->rank[l * 3 + 2];
+                    cl3buf->rank[q * 3 + 2] = cl3buf->rank[l * 3 + 2];
                     cl3buf->rank[l * 3 + 2] = tmp;
-                    tmp = cl3buf->rank[j * 3];
-                    cl3buf->rank[j * 3] = cl3buf->rank[l * 3];
+                    tmp = cl3buf->rank[q * 3];
+                    cl3buf->rank[q * 3] = cl3buf->rank[l * 3];
                     cl3buf->rank[l * 3] = tmp;
-                    tmp = cl3buf->rank[j * 3 + 1];
-                    cl3buf->rank[j * 3 + 1] = cl3buf->rank[l * 3 + 1];
+                    tmp = cl3buf->rank[q * 3 + 1];
+                    cl3buf->rank[q * 3 + 1] = cl3buf->rank[l * 3 + 1];
                     cl3buf->rank[l * 3 + 1] = tmp;
                 }
             }

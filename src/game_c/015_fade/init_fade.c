@@ -24,8 +24,9 @@ void init_fade(void)
 
     for (i = 0; i < 2; i++) {
         p = &fade_buff[i];
-        a = fade_buff[i].alpha;
+        p->dma[0] = VIF_FLUSH;
         *(u128 *)&fade_buff[i].tag = 0;
+        a = fade_buff[i].alpha;
         p->tag.loops = FADE_ENV_WRITES;
         fade_buff[i].tag.eop = 1;
         p->tag.nreg = 1;
@@ -35,14 +36,13 @@ void init_fade(void)
         p->dma[1] = 0;
         p->primReg = GS_REG_TEST_2;
         p->dma[2] = 0;
-        p->dma[0] = VIF_FLUSH;
         SetAlphaEnv(a, 2, 128, 64, 1);
         t = &fade_buff[i].tile;
         init_tile_tag(t, 1);
         t->x0 = 0x6c00;
         t->y0 = 0x7940;
-        t->z1 = 65535;
         t->z0 = 65535;
+        t->z1 = 65535;
         t->x1 = 0x9400;
         t->y1 = 0x86c0;
     }

@@ -63,7 +63,7 @@ void init_charsel(void)
     u64 tim;
     void *file;
     int i, j, k, f;
-    char *pk, *p;
+    char *pk, *p, *q;
     short *d;
     int *phase;
 
@@ -119,6 +119,7 @@ void init_charsel(void)
             g_ivector_SLL_4(csel_buff->vec);
             g_set_SprtUV(p, csel_buff->vec);
         }
+        q = pk + 0x710;
         U64(pk, 0x4e0) = GT_TAG[0] + 4;
         U64(pk, 0x4e8) = (GT_TAG[1] & ~0xfULL) | 7;
         d = cs_init_data + j * 9;
@@ -145,13 +146,13 @@ void init_charsel(void)
             }
         }
         U64(pk, 0x710) = SPTEX_TAG[0] + 12;
-        U64(pk, 0x718) = (SPTEX_TAG[1] & ~0xfULL) | 7;
+        U64(q, 8) = (SPTEX_TAG[1] & ~0xfULL) | 7;
         p = pk + 0x720;
         phase = ((CharSelectWork *)csel_buff)->fog_phase;
         for (i = 0; i < 3; i++) {
             int *alpha = &phase[i];
             *alpha = (2 - i) * 43 + 1;
-            for (k = 0; k < 4; k++, p += 0x40) {
+            for (k = 0; (unsigned)k < 4; k++, p += 0x40) {
                 init_spritex(p, fog[i], 1);
                 U64(p, 0) = (U64(p, 0) & 0xfff8001fffffffffULL) | (*(u64 *)((char *)gulClutData + 0x2560) >> 6 << 37);
                 cs_set_fog_xyuv(p, ss_init_fogdata0[k], ss_init_fogdata1[i]);

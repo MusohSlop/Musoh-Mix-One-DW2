@@ -110,7 +110,7 @@ static __inline__ int Value(int menu, unsigned int row, Command *command)
 }
 static __inline__ void ImageEnable(int id,int on){if(id<96)ocp->list[id].flags=on;}
 static __inline__ void SetSpritePos(Graphic*p,int x,int y,int w,int h,int z){
- int x0=gScreenX+x,x1=x0+w,y0=gScreenY+y/gResV_div,y1=y0+h/gResV_div;
+ int x0=x+gScreenX,x1=x0+w,y0=gScreenY+y/gResV_div,y1=y0+h/gResV_div;
  p->vertex[0].xyz.x=x0<<4;p->vertex[0].xyz.y=y0<<4;p->vertex[0].xyz.z=z;
  p->vertex[1].xyz.x=x1<<4;p->vertex[1].xyz.y=y0<<4;p->vertex[1].xyz.z=z;
  p->vertex[2].xyz.x=x0<<4;p->vertex[2].xyz.y=y1<<4;p->vertex[2].xyz.z=z;
@@ -127,7 +127,13 @@ static __inline__ void ImageMode(int frame,int id,unsigned int blend){
  int index;if(id>=96)return;index=ocp->list[id].head->packet;
  GetPacket(frame,index)->graphic.primitive=SCE_GS_SET_PRIM(4,1,oid[index].type,0,blend,0,1,1,0);
 }
-static __inline__ void ImageAlpha(int frame,int id,u64 alpha){if(id<96)Color(&GetPacket(frame,ocp->list[id].head->packet)->graphic,alpha);}
+static __inline__ void Color2(Graphic*p,u64 alpha){
+ p->vertex[0].rgbaq=(p->vertex[0].rgbaq&0xffffffff00ffffffULL)|(alpha<<24);
+ p->vertex[1].rgbaq=(p->vertex[1].rgbaq&0xffffffff00ffffffULL)|(alpha<<24);
+ p->vertex[2].rgbaq=(p->vertex[2].rgbaq&0xffffffff00ffffffULL)|(alpha<<24);
+ p->vertex[3].rgbaq=(p->vertex[3].rgbaq&0xffffffff00ffffffULL)|(alpha<<24);
+}
+static __inline__ void ImageAlpha(int frame,int id,u64 alpha){if(id<96)Color2(&GetPacket(frame,ocp->list[id].head->packet)->graphic,alpha);}
 static __inline__ void ClearShadow(void)
 {
     int n;
@@ -144,12 +150,13 @@ static __inline__ void ClearShadow(void)
     }
 }
 void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
- Menu*table;Command*command,*first;unsigned int row,sub;int x,y,value,id;
+ Menu*table;Command*command,*first,*cell;unsigned int row,sub;int x,y,value,id,t;
+ Command*title;
  if(menu>=8)return;
- table=&ost[menu];command=&table->title;
- Enable(command->id+97,on);OCommandMsgSetPos(frame,command->id+97,command->xpos,command->ypos,command->arg);
+ table=&ost[menu];title=&table->title;
+ Enable(title->id+97,on);OCommandMsgSetPos(frame,title->id+97,title->xpos,title->ypos,title->arg);
  first=&table->row[0][0];
- Mode(frame,command->id+97,on);Alpha(frame,command->id+97,on?128:0);
+ Mode(frame,title->id+97,on);Alpha(frame,title->id+97,on?128:0);
  command=first;
  for(row=0;row<8;row++){
   command=&table->row[row][0];if(command->id==76)break;
@@ -161,30 +168,26 @@ void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
   Mode(frame,command->id+97,on);Alpha(frame,command->id+97,on?128:0);
   value=Value(menu,row,command);
   for(sub=0;sub<7;sub++){
-   unsigned commandType;command=&table->row[row][sub+1];x=command->xpos;y=command->ypos;
+   unsigned commandType;cell=&table->row[row][sub+1];x=cell->xpos;y=cell->ypos;
    if(!gstatus.opening&&menu==0&&row>=6)y-=28;
-   if (!gstatus.unlocked && menu==3 && row>=3) {
-    y-=28;
-    commandType=command->code.flags;
-   } else {
-    commandType=command->code.flags;
-   }
+   if(!gstatus.unlocked&&menu==3&&row>=3)y-=28;
+   commandType=cell->code.flags;
    switch((unsigned short)commandType){
    case 1:
-    Enable(command->id+97,on?(value==sub):0);OCommandMsgSetPos(frame,command->id+97,x,y,command->arg);
-    Mode(frame,command->id+97,on);Alpha(frame,command->id+97,on?128:0);break;
+    Enable(cell->id+97,on?(value==sub):0);OCommandMsgSetPos(frame,cell->id+97,x,y,cell->arg);
+    Mode(frame,cell->id+97,on);Alpha(frame,cell->id+97,on?128:0);break;
    case 2:case 3:case 4:case 6:case 7:case 8:
-    id=(unsigned short)commandType;
+    t=cell->code.flags & 0xffff;
     goto image_common;
    case 5:case 9:
-    id=(commandType & 0xffffUL)+4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,value*8+1,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
+    id=(cell->code.flags & 0xffff)+4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,value*8+1,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
    case 10:
     if(on){if(ocp->bgm!=gstatus.value[3][3]&&(unsigned int)gstatus.value[3][3]<19){
      OBGMTestKPutsEria(2);OBGMTestKPutsEria(0);ocp->text=KPuts(bgmtest_title[gstatus.value[3][3]]);ocp->bgm=gstatus.value[3][3];OBGMTestKPutsEria(1);
     }}else OBGMTestKPutsEria(2);
-    id=command->code.part.type;
+    t=cell->code.part.type;
 image_common:
-    id+=4;ImageEnable(id,on);ImagePos(frame,id,x+oid[id].x,y+oid[id].y,oid[id].w,oid[id].h);ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
+    id=t+4;ImageEnable(id,on);{int h=oid[id].h;ImagePos(frame,id,x+oid[id].x,y+oid[id].y,oid[id].w,h);}ImageMode(frame,id,oid[id].blend);ImageAlpha(frame,id,on?128:0);break;
    }
   }
  }

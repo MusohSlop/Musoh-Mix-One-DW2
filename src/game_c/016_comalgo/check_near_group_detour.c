@@ -84,11 +84,11 @@ int check_near_group_detour(Group *group, int side, u8 *out, u8 *alternate,
         primary = 0;
     *alternate = NO_TARGET;
     *out = NO_TARGET;
-    secondary = 1;
     found = 0;
     if (!(field_wall_data[group->destination.x * 2 + 1][group->destination.z * 2 + 1] & 4) &&
         check_around_field(group, side, mode)) {
         nearest = limit;
+        secondary = 1;
         if (group->side == 1 && group->definition->category < 5) {
             enemy = &enemy_for_check[maindata.player_group];
             if (can_target_on_field(group, enemy->field_flags, mode)) {
