@@ -1,10 +1,10 @@
 # lsim2: local-alloc sim (whole block 0) derived from s3 lalloc_sim.py; adds DI class, s-regs, call-crossing, hard-reg lifetimes, copy suggestions
 import sys,re,os,math
 txt=open(sys.argv[1]).read()
-i=txt.index('(note 2 '); j=txt.index(';; End of basic block',i)
+i=txt.index(__import__('os').environ.get('BLK','(note 2 ')); j=txt.index(';; End of basic block',i)
 blk=txt[i:j]
 refs={};cross={};gr=set()
-for m in re.finditer(r'^Register (\d+) used (\d+) times across \d+ insns in block 0(.*)$',txt,re.M):
+for m in re.finditer(r'^Register (\d+) used (\d+) times across \d+ insns in block '+__import__('os').environ.get('BLKNO','0')+r'(.*)$',txt,re.M):
     r=int(m.group(1)); refs[r]=int(m.group(2)); rest=m.group(3)
     c=re.search(r'crosses (\d+) call',rest); cross[r]=int(c.group(1)) if c else 0
     if re.search(r'; GR_REGS or none',rest): gr.add(r)
@@ -12,7 +12,8 @@ items=re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier)[/\w
 n=0; qty={}; Q=[]
 hl={}  # hard reg -> birth
 hard_ranges=[]
-for h in (4,5,6,7,8): hl[h]=0
+if __import__('os').environ.get('BLKNO','0')=='0':
+  for h in (4,5,6,7,8): hl[h]=0
 R=r'\(reg[/\w]*:\w+ (\d+)(?: \w+)?\)'
 def newq(r,b):
     q={'regs':[r],'birth':b,'death':None,'refs':refs.get(r,0),'id':len(Q),'cross':cross.get(r,0),'sugg':[]}; Q.append(q); qty[r]=q
