@@ -247,6 +247,25 @@ static __inline__ float ee_vu0_sin(float angle)
     return result;
 }
 
+/* ee_vu0_sin_nomem: ee_vu0_sin without the "memory" clobber (same reason and rule as ee_copy16_nomem):
+   the clobber sets loop.c's unknown_address_altered, so it cannot hoist the field loads around it;
+   anim_move_vertex_main hoists a->flags and its masks out of the row loop. Same instruction text.
+   Use only where it gives a byte MATCH. */
+static __inline__ float ee_vu0_sin_nomem(float angle)
+{
+    float result;
+    /* FAKEMATCH: not a device; volatile asm as in ee_vu0_sin, only the memory clobber is dropped. */
+    __asm__ volatile(
+        "mfc1 $9, %1
+	qmtc2 $9, vf1
+	"
+        "vcallms 0x0
+	qmfc2.i $9, vf1
+	mtc1 $9, %0"
+        : "=f"(result) : "f"(angle) : "$9");
+    return result;
+}
+
 /* ee_vu0_cos: Models: mfc1 t1,f ; qmtc2 t1,vf1 ; vcallms 0x10 ; qmfc2.i t1,vf1 ; mtc1 t1,f
    Evidence: 59 occurrences, always t1. Entry 0x10 -> COS_PROC. */
 static __inline__ float ee_vu0_cos(float angle)
