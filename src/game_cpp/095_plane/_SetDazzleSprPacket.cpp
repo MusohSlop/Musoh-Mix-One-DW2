@@ -62,27 +62,31 @@ unsigned *_SetDazzleSprPacket(unsigned *pkt, int alpha)
     *pkt++ = VifFlusha;
     *pkt++ = VifDirect | SpriteQwords;
     GifTag *tag = reinterpret_cast<GifTag *>(pkt);
-    GifPackedSprite *v = reinterpret_cast<GifPackedSprite *>(tag + 1);
-    v->rgbaq.a = alpha > 9 ? alpha : 10;
-    v->uv0.v = uv.y0 << 4;
+    /* FAKEMATCH: never & 2 is always 0. cse cannot fold it, so v stays opaque to cse1 and v->rgbaq.r
+       and the return keep v as their base (the original's sw 0(v1) and addiu v0,v1,80). combine then
+       folds it, so v is plain tag + 1 again by sched1, with its alias base intact. */
+    int never = alpha != 0;
+    GifPackedSprite *v = reinterpret_cast<GifPackedSprite *>(reinterpret_cast<char *>(tag + 1) + (never & 2));
     tag->control = SpriteTag;
-    v->xyz1.z = 0;
     v->rgbaq.r = 255;
+    v->xyz1.z = 0;
     tag->registers = SpriteRegisters;
     v->rgbaq.g = 255;
     v->uv1.reserved[1] = 0;
     v->uv0.u = uv.x0 << 4;
+    v->rgbaq.a = alpha > 9 ? alpha : 10;
     v->rgbaq.b = 128;
     v->xyz1.fog_and_adc = 0;
-    v->uv0.reserved[1] = 0;
+    v->uv0.v = uv.y0 << 4;
     v->xyz0.x = xy.x0 << 5;
     v->xyz0.z = 0;
+    v->uv0.reserved[1] = 0;
     v->xyz0.y = xy.y0 << 5;
     v->uv1.u = uv.x1 << 4;
     v->uv1.v = uv.y1 << 4;
     v->xyz1.x = xy.x1 << 5;
-    v->xyz0.fog_and_adc = 0;
     v->uv1.reserved[0] = 0;
+    v->xyz0.fog_and_adc = 0;
     v->xyz1.y = xy.y1 << 5;
     v->uv0.reserved[0] = 0;
     return reinterpret_cast<unsigned *>(v + 1);

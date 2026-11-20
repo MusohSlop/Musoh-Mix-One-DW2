@@ -67,7 +67,7 @@ void KCNT_DrawCombo(void)
             digit = (i == COMBO_DIGITS - 1) ? 0 : BLANK_DIGIT;
         for (j = 0; j < COMBO_TRAILS; j++) {
             s = &packet->digits[i * COMBO_TRAILS + j];
-            spread = 12 - j * 4;
+            spread = j * -4 + 12;
             if (digit == BLANK_DIGIT || (KComTimer <= COMBO_SETTLED_TIMER && j != COMBO_TRAILS - 1)) {
                 s->vertex[0].x = 0; s->vertex[0].y = 0; s->vertex[0].z = 0xffff;
                 s->vertex[1].x = 0; s->vertex[1].y = 0; s->vertex[1].z = 0xffff;
