@@ -26,6 +26,12 @@ void g_SetEventSuper(int no, int mode, int group, int range, int chara, int fade
     const int *entry;
     int length;
     int pick = 0;
+    /* FAKEMATCH: the stored 1 sits in on from the switch join; local-alloc moves its set beside the
+       store after sched1, so sched1 sees no li there and puts the memcpy a1 move before the store */
+    int on;
+    /* FAKEMATCH: size is set at entry and used once (local-alloc folds it back into the call); the
+       entry set lengthens chara/frames in sched1 so the _sMotEveData high part keeps s8 */
+    int size = 28;
 
     if (no < 0) {
         if (_sMotEveData.plcon_on[0]) {
@@ -51,13 +57,15 @@ void g_SetEventSuper(int no, int mode, int group, int range, int chara, int fade
         entry += no + FIXED_SUPER_BASE;
         break;
     }
+    /* FAKEMATCH: deferred plcon_on value (see on) */
+    on = 1;
     text += *entry;
     length = strstr(text, "\n") - text + 1;
     if (length >= 3) {
-        _sMotEveData.plcon_on[0] = 1;
+        _sMotEveData.plcon_on[0] = on;
         memcpy(buffer, text, length);
         buffer[length] = 0;
-        KWindowMojiSize(28);
+        KWindowMojiSize(size);
         KWindowPos((640 - (length / 2 - 1) * 28) >> 1, 404);
         _sMotEveData.plcon_id[0] = KPuts(buffer);
         if (fade) {

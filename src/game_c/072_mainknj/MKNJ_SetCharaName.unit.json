@@ -26,5 +26,6 @@
     "cell column and row snapshots 196",
     "direct glyph-record field reads 203, isolated native texture-field grouping 209"
   ],
-  "s3_r27": "The original frame is 16 B, saving s0 only, and s0 holds a dead second 42 (addiu s0,zero,42 at +0x64). That suggests the u and v divisions had separate 42 pseudos before reload, with the second divu gone by final (only one div-zero check). u computed first, v second matches the original's mult (u) / mult1 (v) pipes and the exact size (scratch mk/a1.c): score 184, similarity 0.291 vs 0.210, register_only 7. Reading tex->code twice keeps both divus: 203-208."
+  "s3_r27": "The original frame is 16 B, saving s0 only, and s0 holds a dead second 42 (addiu s0,zero,42 at +0x64). That suggests the u and v divisions had separate 42 pseudos before reload, with the second divu gone by final (only one div-zero check). u computed first, v second matches the original's mult (u) / mult1 (v) pipes and the exact size (scratch mk/a1.c): score 184, similarity 0.291 vs 0.210, register_only 7. Reading tex->code twice keeps both divus: 203-208.",
+  "s3_r28_helperLL": "178: the original issues the w mult (pipe 0) before the divu, needing the width load before the code load in sched1 order; ours loads code first (divide chain priority). Union on MknjTex.code no effect (alias by base address, 196). Both divisions into locals before u/v stores: gul loads before the u/v stores as in the original but 195-196 and saves s1."
 }

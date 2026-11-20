@@ -1,25 +1,25 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721-divnop",
-    "--assembler-version",
-    "2.9-ee-991111a",
-    "--flag=-fno-thread-jumps"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/004_view/ShiftOfView.bindings.json",
-  "functions": [
-    "0x203e90"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 47,
-  "native_angle_lifetime": "Keep the freshly calculated pitch and yaw through the height-correction arm's matrix construction. Share the existing basis data and matrix publication with the unchanged initial path. This removes two extra angle reloads, restores the original 3504-byte extent, and improves 712 to 844 of 876 original-offset words (133 gained, one lost), with score 66 to 47. All 41 code relocations resolve and all 44 .lit4 and 32 .data bytes match.",
-  "blocker": "FP registers, ground/groundp ordering and a collision branch target still differ. The whole 3504-byte unit remains nonmatching, with first difference at +0x150.",
-  "note": "Wave091-D eight trials: baseline99 (after fixing stale local-data binding); expanded cached rotations266 INVALID due duplicate statics; shared static vectors326; block-local output angle72; block-local input distance/direction70; no-thread-jumps66 retained; optional cached-angle matrix helper275; reused collision distance66. Stable .data section binding replaces stale zd.117/yd.118 names; this INVALID repair is not an exact gain. No shared helper/header changes.",
-  "profile_note": "s3 r2: -fno-thread-jumps is used by no exact 004_view unit (decision 4). Allowed best: 990721-divnop + 991111-01-swap scores 51 (990721 + 991111a: 83). Under it the beql at +0x5c8 is split (extra lwc1 at +0x640), FP regs differ, and the height-arm vsub writes sp+64 (s1, the freed slot of circle_of_view_target's local) where ours uses d at sp. Block-local d (59), split angle/matrix blocks (51-297) did not reach the sp+64 slot."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/004_view/ShiftOfView.bindings.json",
+ "functions": [
+  "0x203e90"
+ ],
+ "tier": "exact-macro",
+ "state": "nonmatching",
+ "score": 19,
+ "native_angle_lifetime": "Keep the freshly calculated pitch and yaw through the height-correction arm's matrix construction. Share the existing basis data and matrix publication with the unchanged initial path. This removes two extra angle reloads, restores the original 3504-byte extent, and improves 712 to 844 of 876 original-offset words (133 gained, one lost), with score 66 to 47. All 41 code relocations resolve and all 44 .lit4 and 32 .data bytes match.",
+ "blocker": "FP registers, ground/groundp ordering and a collision branch target still differ. The whole 3504-byte unit remains nonmatching, with first difference at +0x150.",
+ "note": "Wave091-D eight trials: baseline99 (after fixing stale local-data binding); expanded cached rotations266 INVALID due duplicate statics; shared static vectors326; block-local output angle72; block-local input distance/direction70; no-thread-jumps66 retained; optional cached-angle matrix helper275; reused collision distance66. Stable .data section binding replaces stale zd.117/yd.118 names; this INVALID repair is not an exact gain. No shared helper/header changes.",
+ "profile_note": "s3 r2: -fno-thread-jumps is used by no exact 004_view unit (decision 4). Allowed best: 990721-divnop + 991111-01-swap scores 51 (990721 + 991111a: 83). Under it the beql at +0x5c8 is split (extra lwc1 at +0x640), FP regs differ, and the height-arm vsub writes sp+64 (s1, the freed slot of circle_of_view_target's local) where ours uses d at sp. Block-local d (59), split angle/matrix blocks (51-297) did not reach the sp+64 slot.",
+ "s4_r25": "Profile moved to the allowed 990721-divnop + 991111-01-swap (DeadOfView_Target uses it; the old -fno-thread-jumps profile was not allowed); 51->19 there (s4 helper): the height arm's vsub into m[0] of its own VuMatrix (sp+64 slot), a function-scope float h shared by the r=dist2d block and the hit arm with h *= 0.25f; hit[1] -= h, and dx/yaw both from the function-scope cur. A dead hitf = 0; after ret = 0 (then hitf = colli_check_transparent(...); if (hitf)) blocks the thread jump at +0x5ac and gives 14, but it is a device, so it is not installed unless it becomes the match (kept in s4 scratch as sov_best14_keep.c). Left at 14: the circle inline at +0x150..0x17c (PRE self-copies (set 476 476)/(set 477 477) placed in the 30.0 constant's live range)."
 }
