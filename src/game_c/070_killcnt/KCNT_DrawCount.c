@@ -56,25 +56,27 @@ static __inline__ void set_texture_clamp_first(Sprite *s, Coord *a, Coord *b)
 void KCNT_DrawCount(void)
 {
     Packet *packet;
-    Sprite *s, *sp;
-    TextureInfo *t, *info;
+    Sprite *s, *sp, *ts, *zs;
+    TextureInfo *t, *info, *tt;
     Coord a, b;
     int pulse, offset, alpha, number, power, digit, timer, trail_timer, trail_step, i, j;
     unsigned int flush, count;
     int left, right, expand, top, bottom;
     u64 color;
 
-    timer = KCntTimer;
-    pulse = 16 - timer;
-    if (timer < 9)
-        pulse = timer;
+    pulse = KCntTimer;
+    {
+        int flip = 16 - pulse;
+        if (pulse >= 9)
+            pulse = flip;
+    }
     packet = &KCntPkt[*(int *)0x70003ffc];
     t = &KCntTexInfo[0];
     offset = pulse * 2;
     s = &packet->sprite[0];
     set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
     set_position(s, 1, (unsigned short)t->x + (unsigned short)t->w + offset,
-                 t->y + t->h + offset, 0xffff);
+                 t->y + offset + t->h, 0xffff);
     alpha = pulse * 12 + 128;
     s->rgbaq = (u64)alpha | ((u64)alpha << 8) | 0x180800000ULL;
 
@@ -105,11 +107,15 @@ void KCNT_DrawCount(void)
                 set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
                 set_position(s, 1, (unsigned short)t->x + (unsigned short)t->w,
                              t->y + t->h, 0xffff);
-                a.i[0] = t->u + t->w * digit;
-                a.i[1] = t->v;
-                b.i[0] = a.i[0] + t->w;
-                b.i[1] = a.i[1] + t->h;
-                set_texture_clamp_first(s, &a, &b);
+                ((int *)&a)[0] = t->u + t->w * digit;
+                s->corners[0].u = a.h[0] << 4;
+                ((int *)&a)[1] = t->v;
+                s->corners[0].v = a.h[2] << 4;
+                ((int *)&b)[0] = ((int *)&a)[0] + t->w;
+                s->corners[1].u = b.h[0] << 4;
+                ((int *)&b)[1] = ((int *)&a)[1] + t->h;
+                s->corners[1].v = b.h[2] << 4;
+                s->env.clamp.data = SCE_GS_SET_CLAMP(2, 2, ((int *)&a)[0], ((int *)&b)[0] - 1, ((int *)&a)[1], ((int *)&b)[1] - 1);
                 s->rgbaq = 0x100808080ULL | ((u64)alpha << 24);
             }
         }
@@ -117,15 +123,18 @@ void KCNT_DrawCount(void)
     }
 
     if (KCntFlushTime == 0) {
-        for (i = 0; i != COUNT_DIGITS; i++) {
-            s = &packet->sprite[FLASH_START + i];
-            s->corners[0].x = 0;
-            s->corners[0].y = 0;
-            s->corners[0].z = 0;
-            s->corners[1].x = 0;
-            s->corners[1].y = 0;
-            s->corners[1].z = 0;
-        }
+        i = 0;
+        zs = &packet->sprite[FLASH_START];
+    zero_loop:
+        zs->corners[0].x = 0;
+        zs->corners[0].y = 0;
+        zs->corners[0].z = 0;
+        zs->corners[1].x = 0;
+        zs->corners[1].y = 0;
+        zs->corners[1].z = 0;
+        zs++;
+        if (++i < COUNT_DIGITS)
+            goto zero_loop;
     } else {
         count = KCntFlushNum;
         if (count >= 1000)
@@ -150,38 +159,37 @@ void KCNT_DrawCount(void)
         power = 1000;
         left = offset + expand * 2;
         color = 0x100808080ULL | ((u64)alpha << 24);
-        expand *= 4;
         for (i = 0; i < COUNT_DIGITS; i++) {
-            sp = &packet->sprite[FLASH_START + i];
+            s = &packet->sprite[FLASH_START + i];
             if (KCntFlushNum > (unsigned int)(power - 1))
                 digit = KCntFlushNum / (unsigned int)power % 10;
             else
                 digit = (i == COUNT_DIGITS - 1) ? 0 : BLANK_DIGIT;
             if (digit == BLANK_DIGIT) {
-                sp->corners[0].x = 0;
-                sp->corners[0].y = 0;
-                sp->corners[0].z = 0;
-                sp->corners[1].x = 0;
-                sp->corners[1].y = 0;
-                sp->corners[1].z = 0;
+                s->corners[0].x = 0;
+                s->corners[0].y = 0;
+                s->corners[0].z = 0;
+                s->corners[1].x = 0;
+                s->corners[1].y = 0;
+                s->corners[1].z = 0;
             } else {
                 int top_y;
 
-                top = info->y - expand;
-                bottom = info->y + expand + 144;
-                sp->corners[0].x = (gScreenX + left) << 4;
+                top = info->y - expand * 4;
+                bottom = info->y + expand * 4 + 144;
+                s->corners[0].x = (gScreenX + left) << 4;
                 top_y = (gScreenY + top / gResV_div) << 4;
-                sp->corners[0].z = 0xffff;
-                sp->corners[1].x = (gScreenX + right + 120) << 4;
-                sp->corners[0].y = top_y;
-                sp->corners[1].y = (gScreenY + bottom / gResV_div) << 4;
+                s->corners[0].z = 0xffff;
+                s->corners[1].x = (gScreenX + right + 120) << 4;
+                s->corners[0].y = top_y;
+                s->corners[1].y = (gScreenY + bottom / gResV_div) << 4;
                 a.i[1] = info->v;
                 a.i[0] = info->u + info->w * digit;
                 b.i[0] = a.i[0] + info->w;
                 b.i[1] = a.i[1] + info->h;
-                set_texture(sp, &a, &b);
-                sp->corners[1].z = 0xffff;
-                sp->rgbaq = color;
+                set_texture(s, &a, &b);
+                s->corners[1].z = 0xffff;
+                s->rgbaq = color;
             }
             power /= 10;
             info++;
