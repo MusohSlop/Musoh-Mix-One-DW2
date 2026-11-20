@@ -155,23 +155,25 @@ void stgclear3_init(void)
     for (i = 0; i < 4; i++) g_set_font_moji3(&cl3buf->font, cl3_moji[i], cl3_mj_xy.headings[i].v, 0);
     for (i = 0; i < cl3buf->shown; i++) {
         const Cl3RectPair *glyphs = cl3_mj_xy.values;
+        const Cl3RectPair *g1 = &cl3_mj_xy.values[1];
+        short *v = xy.rect.v;
         tmp = i * 28;
         g_strcpy2(cl3buf->text, cl3_data[0]);
         xy.head = glyphs[0].words64[0];
         xy.rect.words[2] = glyphs[0].rows[0].words[2];
-        xy.rect.v[1] += tmp;
+        v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->order[i]);
         xy.rect = glyphs[0].rows[1];
-        xy.rect.v[1] += tmp;
+        v[1] += tmp;
         g_set_font_moji3(&cl3buf->font, chara_name[cl3buf->rank[i * 3]], xy.rect.v, 0);
         g_strcpy2(cl3buf->text, cl3_data[1]);
-        xy.rect.v[1] += tmp;
-        xy.head = glyphs[1].words64[0];
-        xy.rect.words[2] = glyphs[1].rows[0].words[2];
+        xy.head = g1->words64[0];
+        xy.rect.words[2] = g1->rows[0].words[2];
+        v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->rank[i * 3 + 1]);
         g_strcpy2(cl3buf->text, cl3_data[2]);
         xy.rect = glyphs[1].rows[1];
-        xy.rect.v[1] += tmp;
+        v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->rank[i * 3 + 2]);
     }
 }
