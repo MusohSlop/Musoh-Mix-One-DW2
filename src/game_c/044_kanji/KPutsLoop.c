@@ -35,6 +35,7 @@ int KPutsLoop(char *text)
     int seat = ((LoopContext *)&kc)->handle.halves.seat;
     unsigned int id, i, count, oldest, maximum;
     unsigned short previous;
+    SpAnim *p;
     if (seat >= 4) seat = FindFreeSeat();
     id = KPutsMain(text, 0, 256);
     seat = KPutsSeatSub(seat, 0, (kc.y * gResV_div - 16) / gResV_div,
@@ -52,7 +53,7 @@ int KPutsLoop(char *text)
         oldest = 0;
         for (i = 0; i < 257; i++) {
             if (kc.entry[i].active) {
-                SpAnim *p = &kc.str_anim[i];
+                p = &kc.str_anim[i];
                 if (p->active && p->mode == 3) {
                 unsigned int counter = p->counter;
                 count++;
@@ -64,7 +65,7 @@ int KPutsLoop(char *text)
         }
         }
         if (count >= 4) {
-            SpAnim *p = &kc.str_anim[oldest];
+            p = &kc.str_anim[oldest];
             p->counter = p->time;
         }
     }
