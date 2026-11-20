@@ -1,3 +1,7 @@
+RETIRED: lalloc_sim.py (the first version) did not reproduce real allocation (skipped DImode qtys, no s-regs, no
+call crossing / hard-reg lives / copy suggestions). Use s5's ls2.py (docs/local/s5_tools/, guest ~/dw2-cache/s5/hV/tools/)
+first; lalloc_sim2.py (helper YY) models the same fixes. lalloc_reord.py still edits a dump's insn order for either.
+
 Local-alloc simulator (s3 helpers TT/WW, used to match OBackMake).
 
 lalloc_sim.py LREG "(code_label N " : re-runs GCC 2.95 local-alloc qty priority/assignment for one basic block of a
