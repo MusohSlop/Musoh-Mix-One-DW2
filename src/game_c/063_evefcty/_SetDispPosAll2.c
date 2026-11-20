@@ -34,7 +34,7 @@ int _SetDispPosAll2(DispPacket2 *packet,int mode){
  DispVector maximum={2432,2176,0,2048};
  DispFixed fixed;
  int count,written=0,i,j;
- DispVector *position,*src,*dst;
+ DispVector *src,*dst;
  DispQuad *out;
  sceVu0CopyMatrix(world,GsWSMATRIX);sceVu0CopyMatrix(scaled,world);
  scaled[0][2]*=0.0625f;scaled[1][2]*=0.0625f;scaled[2][2]*=0.0625f;scaled[3][2]*=0.0625f;
@@ -50,12 +50,12 @@ int _SetDispPosAll2(DispPacket2 *packet,int mode){
   return 0;
  }
  out=packet->quads;
- position=_arvObjPos;
- for(i=0;i<512&&written<1024;i++,position++){
+ src=_arvObjPos;
+ for(i=0;i<512&&written<1024;i++,src++){
   if((_unDispFlag[i>>4]>>(i&31))&1){
-   if(sceVu0ClipAll(minimum,maximum,world,position,1))continue;
-   sceVu0ApplyMatrix(projected,scaled,*position);
-   ee_vadd_xyzw(&projected2,&projected,&dirs[i&31]);
+   if(sceVu0ClipAll(minimum,maximum,world,src,1))continue;
+   sceVu0ApplyMatrix(projected,scaled,*src);
+   ee_vadd_xyzw_nomem(&projected2,&projected,&dirs[i&31]);
    for(j=0;j<count;){
     ee_vadd_xyzw(&vertex,&projected,&corners[j]);
     sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);

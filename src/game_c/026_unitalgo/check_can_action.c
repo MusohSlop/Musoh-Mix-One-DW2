@@ -72,6 +72,7 @@ int check_can_action(Unit *u)
 {
     int can = 1;
     int n;
+    Unit *source;
 
     if (u->kind == 4 && (u->status->words.motion_flags & 0x08000000) && u->motion == 124)
         u->control = 0;
@@ -94,7 +95,6 @@ int check_can_action(Unit *u)
     }
     if ((u->status->all & 0x400800ULL) == 0x400800ULL) {
         int horse = mounted(u);
-        Unit *source;
 
         if (u->anger < 4 || u->hp <= 0 || !(available_flag[horse][u->weapon] & 0x100) ||
             u->character >= 28 || fptosi(u->frame) / 8 != 1 || u->source_group >= 145 || u->source_unit >= 9)
@@ -128,11 +128,11 @@ int check_can_action(Unit *u)
         u->control = 0;
         if (u->age < 9) {
             if (u->source_group < 145 && u->source_unit < 9) {
-                Unit *source = &unit_group[u->source_group].unit[u->source_unit];
-                int toughness = u->toughness;
-                if (toughness) {
+                source = &unit_group[u->source_group].unit[u->source_unit];
+                if (u->toughness) {
+                    int toughness = u->toughness;
                     int power = source->power;
-                    n = power * power * (3 * power) / (toughness * toughness * toughness);
+                    n = power * (power * power * 3) / (toughness * toughness * toughness);
                     u->recovery = Limit(256, n);
                 } else {
                     u->recovery = 255;

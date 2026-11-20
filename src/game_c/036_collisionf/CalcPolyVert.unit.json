@@ -15,8 +15,8 @@
   "0x24f160"
  ],
  "tier": "exact-macro",
- "state": "nonmatching",
- "score": 9,
+ "state": "exact",
+ "score": 0,
  "blocker": "Same 1920-byte text and 512-byte frame; nine FP-register differences in initial plane-distance calculation only. Remaining offset f1 versus original f2, from-dot f0 versus f1, zero f2 versus f3.",
  "attempts_2026_11_17": [
   "typed vectors and existing reviewed VU primitives 1886->129",
@@ -33,5 +33,6 @@
  "r5_s5_from_dot": "s5: offset before the first dot 16, scoped from_distance 14, split guards 18, inverted guard 31, plane[3] read twice 9, swapped compare 9. In the original the from-dot (f1) does not tie with its sum (f0), so a local stays in f1 across offset's life and the globals offset/zero land in f2/f3; ours ties the sum to the dying from-dot (f0) and offset/zero take f1/f2.",
  "s2_r13_agent": "s2 r13 (subagent A): original first dot f0, plane offset f2, from-dot f1, from-sum f0, zero f3; ours shares one global dot pseudo in f0 and offset/zero land in f1/f2. A block-local value that dies in its sum always ties to the sum, so the original's from-dot must outlive the sum or be multi-block. Separate from_dot 14, end dot 9, both 17. The volatile ee_vdot3 asm is a full sched barrier, so live-length-by-sched levers don't apply.",
  "s3_r27_helperO": "9: in the original the from-dot gets f1, apparently sharing a pseudo with CrossPoint's direction dot (f1 while distance is live in f0); ours has one global dot pseudo (99) in f0 for all three, so offset/zero drop to f1/f2 instead of f2/f3. Shared slope with CrossPoint2(dot) inline 39; hand-expanded CrossPoint 124-132 (the inline's addiu v0,1; beq v0,zero flag test must stay).",
- "s4_r24": "No gain at 9 (s4 helper). The from-dot must be a global pseudo shared with something in f1 beside an f0 value; CrossPoint's direction dot is the only candidate. Direction dot computed in the caller and passed: 39 (args expand before the inline's pointer copies). The inline writing the dot through float *dotp: 14 (cse1 forwards the store, giving separate pseudos). A hand-expanded CrossPoint shares one pseudo but it outranks dot and takes f0 (72-80), so dot must also outrank the shared pseudo. Variant sources in s4 scratch helper51."
+ "s4_r24": "No gain at 9 (s4 helper). The from-dot must be a global pseudo shared with something in f1 beside an f0 value; CrossPoint's direction dot is the only candidate. Direction dot computed in the caller and passed: 39 (args expand before the inline's pointer copies). The inline writing the dot through float *dotp: 14 (cse1 forwards the store, giving separate pseudos). A hand-expanded CrossPoint shares one pseudo but it outranks dot and takes f0 (72-80), so dot must also outrank the shared pseudo. Variant sources in s4 scratch helper51.",
+ "s2_r48_agent": "s2 r48 (subagent B): 9 -> MATCH, plain C. Plane-distance block with from_dot / start_dot locals and a function-scope distance: the first dot stays local (f0), the adjacent from-dot local takes f1 (local-alloc's fake_birth/fake_death keeps neighbours apart), the sum in the global distance does not tie to the from-dot and conflicts with offset (blocking the merge that sent offset to f12), so offset f2, zero f3, distance f0 (preferring start_dot), CrossPoint's dot f1. offset + from_dot instead 1."
 }

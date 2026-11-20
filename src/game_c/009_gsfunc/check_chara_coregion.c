@@ -76,7 +76,10 @@ void check_chara_coregion(void)
         target = &base[55];
         for (; count > 0; count--, target--) {
             if (unit == target) continue;
-            if (!target->active) continue;
+            /* FAKEMATCH: own_kind doubles as the active-flag scratch; the second set drops the sched1
+               birth boost on the own-kind load and its extra refs win v0 over the const 1 in global-alloc */
+            own_kind = target->active;
+            if (!own_kind) continue;
             if (load_motion(target, &opponent)) continue;
             if (count >= 28 && motion->motion == 82) continue;
             other[0] = opponent->pivot_x;

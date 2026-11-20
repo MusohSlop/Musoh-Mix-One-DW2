@@ -1,32 +1,32 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721-divnop",
-    "--assembler-version",
-    "2.9-ee-991111a",
-    "--language",
-    "c++",
-    "--flag=-fno-exceptions"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_cpp/129_Scene10/Init__8CScene10RC13_SOpeningInfo.bindings.json",
-  "functions": [
-    "0x2de188"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 145,
-  "pot_positions": "Use the exact Scene02 placement loop with a separate record, position address and positive remaining count. The code now matches 870 of 1108 words at their original offsets, and all owned data still matches.",
-  "leader_slot": "Retain the current actor slot across the cloth and draw calls and advance the loop index separately. All 28 dispatch entries match and original-offset matches rise from 4 to 850 of 1108 words.",
-  "locus_cursors": "Traverse the typed actor slots and weapon IDs with separate pointers. Advance the odd locus ID independently of the even ID. The pinned check restores the 4432-byte extent and gains 35 words at their original offsets without losing any. MISMATCH at 905 of 1108 words with all 200 text relocations, 28 dispatch-table relocations, and 144 owned bytes checked.",
-  "angle_input_snapshot": "Read pi after the existing random call and before the signed remainder. The order matches all 24 original words in [0xf00, 0xf60), restores 11 more words without losses, and keeps 4432 bytes, 200 text relocations, and the 144-byte owned dispatch/data range.",
-  "leader_index_lifetime": "Compute the next actor index after binding the current slot. The same iteration and update order changes allocation in the matrix and locus blocks, restoring nine relocated words without losses. MISMATCH at 925 of 1108 words and 4432 of 4432 bytes. All 200 text relocations and 144 owned bytes, including 28 dispatch relocations, still check.",
-  "blocker": "Attachment temporaries, matrix scheduling, and some locus-loop instructions remain different within the original 4432-byte extent.",
-  "note": "wave6/big5: C++ rewrite after 110_Scene02 layout; 990721+as991111a (short-loop signature A) with -fno-gcse (per-block lui of m_motionArray); 4355 -> 591.; wave091-C: native CScene10::Init and native division with divnop, score unchanged 497. Postincrement loop spelling and typed fixed-array accessor unchanged. Three attempts; parked without speculative index/alias changes. A native matrix/position phase: CMatrix default constructor and typed PotPosition pointer iteration improve497->486; outer leader induction/spills remain. Eight checks including reused baseline and final whole check; native virtual base neutral, raw iterator501, vector constructor507, native matrix methods497, matrix constructor491. Jump table remains nonmatching.",
-  "s3_profile": "s3 deep: moved to the exact Scene01/Scene02 profile (990721-divnop + 991111a, no -fno-gcse/-fno-strength-reduce). A plain for(i=0;i<3;i++) leader loop (751 -> 160 under this profile) and locus increments ordered ++i, oddLocus += 2, ++slot, ++weaponId (145). Left: Left() visible-store/movn delay-slot order and model-load regs at four sites, prologue &actors spill (orig computes s4+4 into v0 and stores it before the loop), pot loop s0/s1 (same as Scene01), frame motion loads (orig loads MOT(264/267/308) first).",
-  "s3_r27_helperL": "145: first divergence - the original computes this+4 into v0, stores it to 100(sp) and loads s3 from 100(sp) at the loop (base pseudo spilled, copy cursor in s3); ours keeps the base in s3. Explicit slot cursor 482, function-local cursor 311."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--language",
+  "c++",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_cpp/129_Scene10/Init__8CScene10RC13_SOpeningInfo.bindings.json",
+ "functions": [
+  "0x2de188"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "pot_positions": "Use the exact Scene02 placement loop with a separate record, position address and positive remaining count. The code now matches 870 of 1108 words at their original offsets, and all owned data still matches.",
+ "leader_slot": "Retain the current actor slot across the cloth and draw calls and advance the loop index separately. All 28 dispatch entries match and original-offset matches rise from 4 to 850 of 1108 words.",
+ "locus_cursors": "Traverse the typed actor slots and weapon IDs with separate pointers. Advance the odd locus ID independently of the even ID. The pinned check restores the 4432-byte extent and gains 35 words at their original offsets without losing any. MISMATCH at 905 of 1108 words with all 200 text relocations, 28 dispatch-table relocations, and 144 owned bytes checked.",
+ "angle_input_snapshot": "Read pi after the existing random call and before the signed remainder. The order matches all 24 original words in [0xf00, 0xf60), restores 11 more words without losses, and keeps 4432 bytes, 200 text relocations, and the 144-byte owned dispatch/data range.",
+ "leader_index_lifetime": "Compute the next actor index after binding the current slot. The same iteration and update order changes allocation in the matrix and locus blocks, restoring nine relocated words without losses. MISMATCH at 925 of 1108 words and 4432 of 4432 bytes. All 200 text relocations and 144 owned bytes, including 28 dispatch relocations, still check.",
+ "blocker": "Attachment temporaries, matrix scheduling, and some locus-loop instructions remain different within the original 4432-byte extent.",
+ "note": "wave6/big5: C++ rewrite after 110_Scene02 layout; 990721+as991111a (short-loop signature A) with -fno-gcse (per-block lui of m_motionArray); 4355 -> 591.; wave091-C: native CScene10::Init and native division with divnop, score unchanged 497. Postincrement loop spelling and typed fixed-array accessor unchanged. Three attempts; parked without speculative index/alias changes. A native matrix/position phase: CMatrix default constructor and typed PotPosition pointer iteration improve497->486; outer leader induction/spills remain. Eight checks including reused baseline and final whole check; native virtual base neutral, raw iterator501, vector constructor507, native matrix methods497, matrix constructor491. Jump table remains nonmatching.",
+ "s3_profile": "s3 deep: moved to the exact Scene01/Scene02 profile (990721-divnop + 991111a, no -fno-gcse/-fno-strength-reduce). A plain for(i=0;i<3;i++) leader loop (751 -> 160 under this profile) and locus increments ordered ++i, oddLocus += 2, ++slot, ++weaponId (145). Left: Left() visible-store/movn delay-slot order and model-load regs at four sites, prologue &actors spill (orig computes s4+4 into v0 and stores it before the loop), pot loop s0/s1 (same as Scene01), frame motion loads (orig loads MOT(264/267/308) first).",
+ "s3_r27_helperL": "145: first divergence - the original computes this+4 into v0, stores it to 100(sp) and loads s3 from 100(sp) at the loop (base pseudo spilled, copy cursor in s3); ours keeps the base in s3. Explicit slot cursor 482, function-local cursor 311.",
+ "s4_r25_match": "MATCH (s4 helper): pot-loop float v[4]; float *pv = v; hoisted out of the loop (as in Scene01); union MotionData10 / ModelData10 so the ->data loads get alias set 0 and depend on the int stores (the frames block and the four Left() sites: 132->40); oddLocus/weaponId initialised in the for header; Left() stores in SetActive, Visible, Detach order (as AttachR's else branch); a function-level Human10 **actors = s->actors used by SetDraw and the locus slot; and the SetDraw address as (char *)actors + (i << 2)."
 }

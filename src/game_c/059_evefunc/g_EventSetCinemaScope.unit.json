@@ -1,27 +1,28 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x29eae0"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 81,
- "note": "wave091 C earlier helper/temporary/unsigned-divisor probes conservatively3 attempts, source unchanged174. Clean transfer to A: native144-byte frame/48-byte tile getter174; typed ushort XYZ point helper with canonical XYZ store order246 rejected. Restored original174; total5/8.",
- "wave118": "Compute the vertical offset before binding the two scoped tile views. The original issues both unsigned divisions before the first tile write, and the resulting source recovers that dataflow. Whole MISMATCH308/304 B, 10 grounded relocations, no owned data. Remaining packet-store order and caller-side register allocation.",
- "cinema_packet_layout": "Use matching types for the 144-byte frame packet and two tile payloads in both initializer and draw code. The GIF tag and tile primitive words follow the original initialization and SDK packet. Whole MISMATCH with relocated code identical to the prior build.",
- "native_cinema_draw": "Use the full 144-byte packet size for the nine-quadword VIF reference. The exact initializer places both edges 32 pixels apart. Divide in pixel units, then convert that height to the GS XY scale of 16 subpixels per pixel for the two edge writes.",
- "inactive_tile_schedule": "In the inactive arm, write the upper X coordinate before calculating height. This moves the divide-by-zero check after the tile write and restores the full VIF reference tail. Pinned relocation-aware comparison remains MISMATCH at 304/304 bytes, with 38 of 76 words matching at their original offsets, up from 15, and all 10 relocations resolved. The alignment score improves from 126 to 86.",
- "s4_store_orders": "86->83: active arm computes offset first and stores x1, z1, y1, x0, y0, z0 (best of 720 orders). Original keeps both tile pointers and stores in source order with the divide trap after the first store; a 20-minute -j2 permuter (base 1840) found nothing near.",
- "r5_s5_fd10": "s5: central block climber (400 s, fd10): 81."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x29eae0"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 25,
+  "note": "wave091 C earlier helper/temporary/unsigned-divisor probes conservatively3 attempts, source unchanged174. Clean transfer to A: native144-byte frame/48-byte tile getter174; typed ushort XYZ point helper with canonical XYZ store order246 rejected. Restored original174; total5/8.",
+  "wave118": "Compute the vertical offset before binding the two scoped tile views. The original issues both unsigned divisions before the first tile write, and the resulting source recovers that dataflow. Whole MISMATCH308/304 B, 10 grounded relocations, no owned data. Remaining packet-store order and caller-side register allocation.",
+  "cinema_packet_layout": "Use matching types for the 144-byte frame packet and two tile payloads in both initializer and draw code. The GIF tag and tile primitive words follow the original initialization and SDK packet. Whole MISMATCH with relocated code identical to the prior build.",
+  "native_cinema_draw": "Use the full 144-byte packet size for the nine-quadword VIF reference. The exact initializer places both edges 32 pixels apart. Divide in pixel units, then convert that height to the GS XY scale of 16 subpixels per pixel for the two edge writes.",
+  "inactive_tile_schedule": "In the inactive arm, write the upper X coordinate before calculating height. This moves the divide-by-zero check after the tile write and restores the full VIF reference tail. Pinned relocation-aware comparison remains MISMATCH at 304/304 bytes, with 38 of 76 words matching at their original offsets, up from 15, and all 10 relocations resolved. The alignment score improves from 126 to 86.",
+  "s4_store_orders": "86->83: active arm computes offset first and stores x1, z1, y1, x0, y0, z0 (best of 720 orders). Original keeps both tile pointers and stores in source order with the divide trap after the first store; a 20-minute -j2 permuter (base 1840) found nothing near.",
+  "r5_s5_fd10": "s5: central block climber (400 s, fd10): 81.",
+  "s3_r28_helperJJ": "81->25: z0/z1 as union { unsigned int v; } members (alias set 0, so the int z stores no longer pass the ushort stores via the other tile pointer); active arm upper->x1 = 0x9400 before the divide; step via s = _sCineMger.step ... s = 0xffff (dies twice -> global, step t0); active stores y1, z1, z0, y0, x0 (120-perm search). Left: 0xffff t0 (orig v0) and 0x6c00 a3 vs v0; sh x1 / addu lower vs trap/addiu v0,48 order; inactive arm step/tile1 a1/a3 swapped and lower addu after the trap."
 }
