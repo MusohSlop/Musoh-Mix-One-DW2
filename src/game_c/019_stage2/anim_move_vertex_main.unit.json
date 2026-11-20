@@ -15,12 +15,12 @@
     "0x226490"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 102,
+  "state": "exact",
   "paired_row_cursor": "Read both adjacent row pointers from the same table entry and capture the depth-advance flag at entry. The checker compares 720 of 724 bytes, resolves all 22 relocations and verifies the owned data. The candidate gains 35 original-offset matching words and loses one, for 43 of 181. The alignment score improves from 140 to 137.",
   "note": "control flow and math match; loop-invariant placement differs (orig keeps mode in s8 and spills two copies of flags&0x20, re-reads a->count before the inner loop); register assignment follows; wave091-C: snapshot count before vertex writes, retain full flags with short inner tests, and store p0 depth before p1. 154->145; mode mask hoisting and register allocation remain. Eight attempts capped.",
   "native_vertex_stride": "The exact vertex initializer relocates part and vertex references at +0x04/+0x08. This function walks packed 12-byte XYZ records, in steps of 12 or 24 as selected by the original separate word and halfword snapshots of flag 0x20. Pinned MISMATCH 712/724 bytes, score145 to140, 22 resolved relocations, all 24 rodata and eight lit4 bytes MATCH.",
   "r5_s5_mode": "s5: original keeps mode in s8 and recomputes mode&0x101 into a1 every row (not hoisted); spelling the test as mode&0x101 inside the loop gets it hoisted and spilled (141), int doubled with a halfword test 141, outer goto loop 189-241. Parked at 137.",
   "s3_r27_helperF": "Baseline -dg only: the 30 register-only diffs come from the s8 mode / spilled flags&0x20 layout, not one swapped pair.",
-  "r5_s5_hI": "s5 r16 helper I: 137 -> 102 without devices (count/fl loop, mode & 0x101 inside the loop, halfword flag tests, volatile giFrameCnt as 003_system.h declares it). With a file-local ee_vu0_sin without the memory clobber (device; guest ~/dw2-cache/s5/hI/anim_move_vertex_main_best26.c) it reaches 26: loop.c can then hoist the a->flags load and masks; gcse PRE hoist of mode&0x101 is stopped by a for/while entry on a critical edge; left only block-0 entry scheduling (a->rows load, i=0, phase load)."
+  "r5_s5_hI": "s5 r16 helper I: 137 -> 102 without devices (count/fl loop, mode & 0x101 inside the loop, halfword flag tests, volatile giFrameCnt as 003_system.h declares it). With a file-local ee_vu0_sin without the memory clobber (device; guest ~/dw2-cache/s5/hI/anim_move_vertex_main_best26.c) it reaches 26: loop.c can then hoist the a->flags load and masks; gcse PRE hoist of mode&0x101 is stopped by a for/while entry on a critical edge; left only block-0 entry scheduling (a->rows load, i=0, phase load).",
+  "r5_s5_hI2": "s5 r16 helper I: MATCH with the additive header macro ee_vu0_sin_nomem (ee_vu0_sin without the memory clobber, so loop.c can hoist a->flags and its masks) and a FAKEMATCH empty do{}while(0) before the row loop: its loop notes are a sched1 barrier that keeps the a->rows guard load, i=0 and the init loads in the original order; init order phase, list, amp, n."
 }
