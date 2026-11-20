@@ -42,10 +42,8 @@ int engi_mode_flow(int load)
         gGameMode = 0;
         maindata.stage = flow_stage_data[maindata.army][maindata.flag3e93].stage;
         maindata.sub_stage = flow_stage_data[maindata.army][maindata.flag3e93].sub_stage;
-        if (!STGTL_Main(maindata.stage)) {
-            next = CAMPAIGN_ABORT;
-            break;
-        }
+        if (!STGTL_Main(maindata.stage))
+            goto abort_stage;
         game_flow_movie_play(maindata.stage);
         InitSound(maindata.stage, 0, 1);
         LoadBankSet(1);
@@ -96,6 +94,10 @@ int engi_mode_flow(int load)
         if (next)
             break;
     }
+    goto done;
+abort_stage:
+    next = CAMPAIGN_ABORT;
+done:
     if (next == CAMPAIGN_ABORT)
         MusouLoadPLoad(1);
     else
