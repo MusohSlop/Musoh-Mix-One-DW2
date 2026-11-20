@@ -9,3 +9,4 @@ TU profiles are consolidated.
 | 11-19 17:35Z | 177_ModelObj | AddChunk__9CModelObj... (CBaseModelObj::AddChunk) | 990721 / 991111a | 991111 / 991111 (-fno-exceptions) | AddChunkShadowPacket__14CLightModelObj (828 B, s5) |
 | 11-19 17:40Z | 012_moji | dprint (new match) | - | 990721-olddor | gate saw no exact sidecar sibling; the TU's exact legacy units (no sidecars) use 990721/991111: check at the audit |
 | 11-19 21:55Z | 042_maindata | get_rand_army | 990721 / 991111a | 990721 / 991111-01-swap | get_can_use_demo (664 B, s3) |
+| 11-20 03:44Z | 166_CoreShader | AddChunkFixObj | 990721 / ? | 990721-divnop | ScissorTriangle (1,236 B, at 2; re-profiled before its match: revert at the audit if it never matches) |

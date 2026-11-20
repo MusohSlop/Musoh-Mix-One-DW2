@@ -19,15 +19,10 @@ int load_start_player_data(int *clock)
     maindata.w3de4 = 0;
     maindata.w3e08 = 0;
     maindata.w3dd8 = SAVED_PLAYER_RECORDS[maindata.map].b3;
-    if (maindata.b3e93) {
-        int sum = 0, kills = 0;
-        for (i = 0; i < maindata.b3e93; i++) {
-            sum += gstatus.score[i];
-            kills += *(const int *)((const unsigned char *)&gstatus + OFFICER_STAT_OFFSET
-                                    + i * (int)sizeof(gstatus.kill[0]));
-        }
-        maindata.w3e08 = kills;
-        maindata.w3de4 = sum;
+    for (i = 0; i < maindata.b3e93; i++) {
+        maindata.w3de4 += gstatus.score[i];
+        maindata.w3e08 += *(const int *)((const unsigned char *)&gstatus + OFFICER_STAT_OFFSET
+                                         + i * (int)sizeof(gstatus.kill[0]));
     }
     maindata.w3de8 = SAVED_PLAYER_RECORDS[maindata.map].score - maindata.w3de4;
     maindata.w3e00 = 0;
@@ -61,9 +56,13 @@ int load_start_player_data(int *clock)
             centi = 99;
         }
     }
-    clock[1] = second;
     clock[0] = minute;
+    clock[1] = second;
     clock[2] = centi;
-    maindata.w3e34 = gstatus.w15f4;
-    return gstatus.player;
+    {
+        int *q = &maindata.w3e34;
+        int *p = &gstatus.w15f4;
+        *q = *p;
+        return ((unsigned char *)p)[-2];
+    }
 }
