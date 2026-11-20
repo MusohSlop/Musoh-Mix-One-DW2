@@ -83,6 +83,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     UnitBuff *u;
     MiniUnitInfo *info;
     float o;
+    float fs;
     int i, t;
     int *mb;
 
@@ -143,7 +144,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
             if (u->distance < 20250000.0f)
                 c[3] = a;
             else
-                c[3] = (5000.0f - ee_vu0_sqrt(u->distance)) * 96.0f * 500.00011920928955078125;
+                { fs = 5000.0f - ee_vu0_sqrt(u->distance); c[3] = fs * 96.0f * 500.00011920928955078125; }
             marker->color = ((u64)(c[3] * mm_data.alpha / 30) << 24) | 0x100004000ULL;
             if (c[3] < 0)
                 c[3] = 0;
@@ -180,11 +181,11 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
                     c[3] = 128;
                     if (t < 60) {
                         c[0] += (112 - c[0]) * t / 60;
-                        c[2] += (128 - c[2]) * t / 60;
                         c[1] += (112 - c[1]) * t / 60;
+                        c[2] += (128 - c[2]) * t / 60;
                     } else {
-                        c[1] = 112 - (112 - c[1]) * (t - 60) / 60;
                         c[0] = 112 - (112 - c[0]) * (t - 60) / 60;
+                        c[1] = 112 - (112 - c[1]) * (t - 60) / 60;
                         c[2] = 128 - (128 - c[2]) * (t - 60) / 60;
                     }
                 } else {
@@ -195,13 +196,12 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
                     c[3] = 128;
                     tt = u->timer;
                     if (tt < 60) {
-                        tt = (112 - c[1]) * tt;
-                        c[1] += tt / 60;
-                        { int k = 128; c[0] = k; }
-                        c[2] += tt / 60;
+                        c[0] += (128 - c[0]) * tt / 60;
+                        c[1] += (112 - c[1]) * tt / 60;
+                        c[2] += (112 - c[2]) * tt / 60;
                     } else {
+                        c[0] = 128 - (128 - c[0]) * (tt - 60) / 60;
                         c[1] = 112 - (112 - c[1]) * (tt - 60) / 60;
-                        { int k = 128; c[0] = k; }
                         c[2] = 112 - (112 - c[2]) * (tt - 60) / 60;
                     }
                 }
@@ -217,7 +217,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
                 c[3] = 96;
             }
             if (u->distance >= 20250000.0f)
-                c[3] = c[3] * (5000.0f - ee_vu0_sqrt(u->distance)) / 500.0001220703125f;
+                { fs = 5000.0f - ee_vu0_sqrt(u->distance); c[3] = c[3] * fs / 500.0001220703125f; }
             marker->color = (u64)c[0] | ((u64)c[1] << 8) | ((u64)c[2] << 16) |
                            ((u64)(c[3] * mm_data.alpha / 30) << 24) | ((u64)1 << 32);
         }
