@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -19,5 +19,6 @@
   "score": 0,
   "note": "row address: original computes (2i+1)*33 via ((x+1)<<5)+(x+2) and steps the wall pointer before the map pointer; ours folds differently | wave5/g5: y=(i<<1)+1 hoisted 72, row/col pointer walking 250. | nov17/E (8 attempts): declare map pointer before wall pointer improves 53->28 and exactly aligns inner loop. Split row pointers, WallAt inline helper, unsigned indices and no-gcse do not fix outer-loop multiplication/constant folding (28-154). Remaining field_wall_data +34 folding into base versus original row calculation.",
   "map_cell_layout": "Recover the 16-byte map cell and its signed side group counts from neighboring mutators and the original byte reads.",
-  "native_map_row_address": "Use fixed typed map-row and whole-grid byte bases. Form the wall row as its 32-byte span plus the remaining row and column offsets. Name the next map row before the row lookups and advance to it after the inner loop. The pinned build matches all 208 bytes with four resolved relocations."
+  "native_map_row_address": "Use fixed typed map-row and whole-grid byte bases. Form the wall row as its 32-byte span plus the remaining row and column offsets. Name the next map row before the row lookups and advance to it after the inner loop. The pinned build matches all 208 bytes with four resolved relocations.",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }

@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -18,5 +18,6 @@
   "state": "exact",
   "note": "legacy draft from slot_D381.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave5/g5: register-only, every temp shifted by one: original gives the outer counter i the first temp (t1); shared i/j declarations 39-47. | nov17/E (8 iterations): function/block scoped counters, inner-loop shadow j, early initialized i, while-loop spelling and unsigned outer counter do not resolve original counter-first allocation (36-62); source retained.",
   "goal_point_layout": "Use the two-byte field point passed by group_resurrection and the original goal and target fields. The typed grid coordinates retain identical relocated instructions, MISMATCH score 36 at 948/948 bytes, with six resolved relocations.",
-  "r4_V1_axis_counters": "MATCH: function-scope per-axis counters ix/iz shared by both orientation arms (outer counter of one arm is the inner counter of the other), so global-alloc order matches."
+  "r4_V1_axis_counters": "MATCH: function-scope per-axis counters ix/iz shared by both orientation arms (outer counter of one arm is the inner counter of the other), so global-alloc order matches.",
+  "s4_r29_reprofile": "Re-profiled to 990721-divnop + 991111-01-swap with the TU so init_comalgo (needs divnop + swap: srand delay slot) can be exact; proved MATCH under the new profile (s4, 11-20)."
 }
