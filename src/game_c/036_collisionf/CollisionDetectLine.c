@@ -54,8 +54,13 @@ int CollisionDetectLine(float *out,float *normal,const float *start,const float 
    int mode;
    if(!SearchLine(out,normal,&line->selection,rayStart,rayEnd,0))continue;
    sdk_copy16(rayEnd,out);sdk_copy16(savedPoint,out);
-   {unsigned one=1;mode=(unsigned short)(line->selection.closed-1)>one;}
+   /* FAKEMATCH: never is 0 or 1, so never & 2 is 0. cse cannot fold it, so this compare's 1 is not a
+      loop-invariant constant and stays a local li v1,1; combine folds the add later. */
+   {int never=line->selection.closed!=0;unsigned one=1+(never&2);mode=(unsigned short)(line->selection.closed-1)>one;}
    {float *src=savedPoint;if(!cobjs||!CollisionDetectCobj(out,normal,rayStart,rayEnd,cobjs,mode))sdk_copy16(out,src);}
+   /* FAKEMATCH: dead store (nv & 2 is 0). Its li 1 joins loop.c's hoisted-1 group and adds a ref that
+      survives to sched1/global, so the hoisted 1 keeps s6; jump2 deletes the block after reload. */
+   {int nv=line->selection.closed!=0;if(nv&2)ioEdge=1;}
    if(line->selection.closed==1&&ioEdge)return 1;
    return 1u<<line->selection.closed;
   }else{
