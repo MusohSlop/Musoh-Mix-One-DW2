@@ -85,10 +85,11 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     int row, col, k;
     unsigned char *p;
     CClothData *d;
+    int np = n, nq = n, nv = n;
+    int rows = h - 1;
 
     d = (CClothData *)memalign(QwordBytes, FlagDataQwords(w, h) * QwordBytes);
-    int rows = h - 1;
-    int nv = n, nq = n;
+    int nc = rows;
     d->m_type = 2;
     d->m_8 = 0;
     d->m_c = 0;
@@ -137,7 +138,7 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
             k++;
         }
     }
-    AdvanceQwords(p, n);
+    AdvanceQwords(p, np);
     d->m_normal = (CVector *)p;
     k = 0;
     for (row = 0; row < h; row++) {
@@ -152,20 +153,21 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
     }
     AdvanceQwords(p, nv);
     d->m_chunks = (SClothChunk *)p;
+    AdvanceQwords(p, nc);
     SClothChunk *c = d->m_chunks;
-    SFlagStripHeader *pkt = (SFlagStripHeader *)(p + rows * sizeof(SClothChunk));
     for (row = 0; row < rows; row++) {
+        SClothChunk *cur = c++;
+        SFlagStripHeader *pkt = (SFlagStripHeader *)p;
         float *uv;
-        unsigned int lower_z, lower_w;
         unsigned int *col4;
         int *idx;
-        c->qwc = qwc;
+        cur->qwc = qwc;
         pkt->gif[1] = vertical ? 0x302e4000 : 0x300e4000;
-        c->texture = tex;
-        c->reserved[0] = 0;
-        c->reserved[1] = 0;
-        c->reserved[2] = 0;
-        c->packet = pkt;
+        cur->texture = tex;
+        cur->reserved[0] = 0;
+        cur->reserved[1] = 0;
+        cur->reserved[2] = 0;
+        cur->packet = pkt;
         pkt->vif[0] = 0;
         pkt->vif[1] = 0;
         pkt->vif[2] = 0;
@@ -173,67 +175,35 @@ CClothData *CClothData::CreateFlagData(int w, int h, float width, float height, 
         pkt->gif[0] = (w * 2) | GifEnd;
         pkt->gif[2] = GifVertexRegisters;
         pkt->gif[3] = 0;
-        // Interleaved top and bottom UV vectors use eight float words per column.
-        // Field cursors use byte addresses because their final step crosses the section boundary.
         uv = (float *)(pkt + 1);
-        lower_z = reinterpret_cast<unsigned int>(uv) + 6 * sizeof(float);
-        lower_w = reinterpret_cast<unsigned int>(uv) + 7 * sizeof(float);
         for (col = 0; col < w; col++) {
-            float *bottom_end = reinterpret_cast<float *>(lower_w);
-            float u;
-
-            bottom_end[-6] = (float)row / (float)rows;
-            bottom_end[-5] = 0.0f;
-            bottom_end[-4] = 0.0f;
-            uv += 8;
-            bottom_end[-2] = (float)(row + 1) / (float)rows;
-            u = (float)col / (float)(w - 1);
-            bottom_end[-3] = u;
-            bottom_end[-7] = u;
-            *reinterpret_cast<float *>(lower_z) = 0.0f;
-            *bottom_end = 0.0f;
-            lower_z += 8 * sizeof(float);
-            lower_w += 8 * sizeof(float);
+            float u = (float)col / (float)(w - 1);
+            *uv++ = u;
+            *uv++ = (float)row / (float)(h - 1);
+            *uv++ = 0.0f;
+            *uv++ = 0.0f;
+            *uv++ = u;
+            *uv++ = (float)(row + 1) / (float)(h - 1);
+            *uv++ = 0.0f;
+            *uv++ = 0.0f;
         }
         col4 = (unsigned int *)uv;
-        {
-            unsigned int alpha = reinterpret_cast<unsigned int>(col4) + 3 * sizeof(*col4);
-            unsigned int blue = reinterpret_cast<unsigned int>(col4) + 2 * sizeof(*col4);
-            int remaining = w * 2;
-            if (remaining > 0) {
-                do {
-                    unsigned int *last = reinterpret_cast<unsigned int *>(alpha);
-
-                    last[-3] = 128;
-                    col4 += 4;
-                    last[-2] = 128;
-                    --remaining;
-                    *reinterpret_cast<unsigned int *>(blue) = 128;
-                    *last = 128;
-                    blue += 4 * sizeof(*col4);
-                    alpha += 4 * sizeof(*col4);
-                } while (remaining);
-            }
+        for (k = 0; k < w * 2; k++) {
+            *col4++ = 128;
+            *col4++ = 128;
+            *col4++ = 128;
+            *col4++ = 128;
         }
         idx = (int *)col4;
-        if (w > 0) {
-            unsigned int lower_address = reinterpret_cast<unsigned int>(idx) + sizeof(*idx);
-            int upper_start = row * w;
-            int lower_start = (row + 1) * w;
-            for (col = 0; col < w; col++) {
-                int *lower = reinterpret_cast<int *>(lower_address);
-                lower[-1] = upper_start + col;
-                lower[0] = lower_start + col;
-                idx += 2;
-                lower_address += 2 * sizeof(*idx);
-            }
+        for (col = 0; col < w; col++) {
+            *idx++ = row * w + col;
+            *idx++ = (row + 1) * w + col;
         }
         if (w & 1) {
             *idx++ = 0;
             *idx++ = 0;
         }
-        pkt = (SFlagStripHeader *)idx;
-        c++;
+        p = (unsigned char *)idx;
     }
     d->m_44 = 0;
     return d;
