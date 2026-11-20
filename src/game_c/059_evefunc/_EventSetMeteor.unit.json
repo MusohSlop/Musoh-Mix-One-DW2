@@ -1,23 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x29caf0"
- ],
- "tier": "exact-macro",
- "state": "nonmatching",
- "score": 123,
- "wave091_c": "Latest four C attempts: baseline135, typed packet setup helper135, GIF fields before DMA fields238, no-gcse135. Earlier pointer-loop form also unchanged; conservatively seven wave attempts total. Retained135.",
- "projection_packet": "Recover the native GIF EOP and NLOOP bitfield initialization together. Whole MISMATCH 640/644 bytes, 10 relocations and no owned sections. The original independent GIF clear and tile loop cursors still differ. The original caller provides two signed script coordinate triples and the aligned event translation vector. Named the TEXA and ALPHA_2 A+D addresses using the original packet and matched texture setup. Generated function bytes are unchanged.",
- "native_gs_packet": "The VIF DIRECT count covers twelve quadwords after the command header, and the GIF environment tag has three A+D writes. Register 0x48 is GS TEST_2. The original value enables the nonzero-alpha and always-pass depth tests. Express UVs in fixed-point texel units and identify the context-2 Gouraud strip. The direct checker reproduces every prior instruction and all ten relocations at score 123, 640/644 bytes, with no owned data."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x29caf0"
+  ],
+  "tier": "exact-macro",
+  "state": "exact",
+  "wave091_c": "Latest four C attempts: baseline135, typed packet setup helper135, GIF fields before DMA fields238, no-gcse135. Earlier pointer-loop form also unchanged; conservatively seven wave attempts total. Retained135.",
+  "projection_packet": "Recover the native GIF EOP and NLOOP bitfield initialization together. Whole MISMATCH 640/644 bytes, 10 relocations and no owned sections. The original independent GIF clear and tile loop cursors still differ. The original caller provides two signed script coordinate triples and the aligned event translation vector. Named the TEXA and ALPHA_2 A+D addresses using the original packet and matched texture setup. Generated function bytes are unchanged.",
+  "native_gs_packet": "The VIF DIRECT count covers twelve quadwords after the command header, and the GIF environment tag has three A+D writes. Register 0x48 is GS TEST_2. The original value enables the nonzero-alpha and always-pass depth tests. Express UVs in fixed-point texel units and identify the context-2 Gouraud strip. The direct checker reproduces every prior instruction and all ten relocations at score 123, 640/644 bytes, with no owned data.",
+  "r5_s5_hE": "s5 r15 helper E: MATCH. Separate off loop variable for the GIF-tag clear (q = base + off), so loop.c leaves off+base unreduced (addu v0,s3,s2; sq 16(v0)) and 0x5000000c stays in the loop; hand-hoisted base before the loop; vertex stores through a tile pointer, head[3] through p; nloop before eop; blk climb statement order."
 }

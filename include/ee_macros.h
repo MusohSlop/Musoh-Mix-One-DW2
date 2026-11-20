@@ -96,6 +96,15 @@ static __inline__ void ee_vadd_xyzw(void *out, const void *left, const void *rig
         : : "r"(out), "r"(left), "r"(right) : "memory");
 }
 
+/* ee_vadd_xyzw_nomem: ee_vadd_xyzw without the "memory" clobber (same reason and rule as ee_copy16_nomem):
+   the clobber makes postreload reload_cse forget a register copy of a stack slot; _SetDispPosAll2 keeps
+   daddu s6,a0 for the spilled &projected. Same instruction text. Use only where it gives a byte MATCH. */
+static __inline__ void ee_vadd_xyzw_nomem(void *out, const void *left, const void *right)
+{
+    __asm__ volatile("lqc2 vf4, 0(%1)\n\tlqc2 vf5, 0(%2)\n\tvadd.xyzw vf6, vf4, vf5\n\tsqc2 vf6, 0(%0)"
+        : : "r"(out), "r"(left), "r"(right));
+}
+
 /* ee_vadd_inplace_xyzw_wait: add a four-lane vector to aligned destination.
    Models lqc2 vf1,dst; lqc2 vf2,addend; vadd.xyzw vf1,vf1,vf2;
    vnop x3; sqc2 vf1,dst. The waits belong to this original VU pipeline form.
