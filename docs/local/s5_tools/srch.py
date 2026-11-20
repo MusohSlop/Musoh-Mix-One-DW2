@@ -3,10 +3,10 @@
 # using the ls2 local-alloc model, to reach TARGET allocation.
 import sys,re,os,math,random
 txt=open(sys.argv[1]).read()
-i=txt.index('(note 2 '); j=txt.index(';; End of basic block',i)
+i=txt.index(__import__('os').environ.get('BLK','(note 2 ')); j=txt.index(';; End of basic block',i)
 blk=txt[i:j]
 refs={};cross={};gr=set()
-for m in re.finditer(r'^Register (\d+) used (\d+) times across \d+ insns in block 0(.*)$',txt,re.M):
+for m in re.finditer(r'^Register (\d+) used (\d+) times across \d+ insns in block '+__import__('os').environ.get('BLKNO','0')+r'(.*)$',txt,re.M):
     r=int(m.group(1)); refs[r]=int(m.group(2)); rest=m.group(3)
     c=re.search(r'crosses (\d+) call',rest); cross[r]=int(c.group(1)) if c else 0
     if re.search(r'; GR_REGS or none',rest): gr.add(r)
@@ -31,7 +31,7 @@ def parse(it):
 I=[parse(x) for x in raw]
 names='zero at v0 v1 a0 a1 a2 a3 t0 t1 t2 t3 t4 t5 t6 t7 s0 s1 s2 s3 s4 s5 s6 s7 t8 t9'.split()
 def sim(I):
-    n=0; qty={}; Q=[]; hl={h:0 for h in (4,5,6,7,8)}; hr=[]
+    n=0; qty={}; Q=[]; hl={h:0 for h in ((4,5,6,7,8) if os.environ.get('BLKNO','0')=='0' else ())}; hr=[]
     def newq(r,b):
         q={'regs':[r],'birth':b,'death':None,'refs':refs.get(r,0),'id':len(Q),'cross':cross.get(r,0),'sugg':[]}; Q.append(q); qty[r]=q
     for d in I:

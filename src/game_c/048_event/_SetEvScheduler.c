@@ -165,7 +165,6 @@ void _SetEvScheduler(EventScript *arg0) {
     s32 parent_horse_motion;
     f32 *camera_pos;
     f32 *camera_at;
-    f32 temp_f24;
     EventMotionState *temp_s1;
     EventMotionState *temp_s1_2;
     EventMotionState *temp_s1_3;
@@ -174,14 +173,13 @@ void _SetEvScheduler(EventScript *arg0) {
     f32 temp_f12;
     f32 temp_f22;
     f32 temp_f23;
+    f32 temp_f24;
     f32 temp_f2;
     f32 var_f12;
     f32 var_f1;
     f32 var_f1_2;
     f32 var_f20;
-    f32 var_f20_2;
     f32 var_f21;
-    f32 var_f21_2;
     f32 var_f2_2;
     f32 var_f3;
     int temp_s1_9;
@@ -213,6 +211,8 @@ void _SetEvScheduler(EventScript *arg0) {
     EventMotionModel *model;
     void *actor;
     s16 *command;
+    u8 repeats;
+    u8 motion_id;
 
     event = arg0;
     if (gGameMode & 2) {
@@ -243,8 +243,8 @@ void _SetEvScheduler(EventScript *arg0) {
             command = event->command;
             temp_v0 = g_EventGetEndFlag();
             if ((temp_v0 == 1) && (g_EventGetFadeFlag() == 0)) {
-                EndEventDeadFlag_evcont[event->id] = temp_v0;
                 EndEventDeadFlag_rob = temp_v0;
+                EndEventDeadFlag_evcont[event->id] = temp_v0;
                 camera_pos = camera.pos.f;
                 camera_at = camera.at.f;
             } else {
@@ -255,12 +255,20 @@ void _SetEvScheduler(EventScript *arg0) {
                         case 0x0:
                             basepos[3] = 1.0f;
                             base = (EventBaseParameters *) (command + 2);
-                            var_f3 = -(((f32) base->angle * 3.1415927f) / 180.0f);
+                            angle = -(((f32) base->angle * 3.1415927f) / 180.0f);
                             basepos[2] = -(f32) base->z;
                             basepos[0] = (f32) base->x;
                             basepos[1] = -(f32) base->y;
-                            angle = var_f3;
-                            var_f3 = normalize_heading(var_f3);
+                            {
+                                float source = angle;
+                                if (source > 3.1415927f) {
+                                    var_f3 = source - 6.2831855f;
+                                } else {
+                                    var_f3 = source;
+                                    if (var_f3 <= -3.1415927f)
+                                        var_f3 += 6.2831855f;
+                                }
+                            }
                             angle = var_f3;
                             ee_unit_matrix(EvBaseMATRIX);
                             ee_vu0_rot_matrix_y(EvBaseMATRIX, EvBaseMATRIX, var_f3);
@@ -290,8 +298,8 @@ void _SetEvScheduler(EventScript *arg0) {
                             float actor_x, actor_y, actor_z, actor_angle;
                             basepos[0] = (f32) FIELD(command, s16 *, 6);
                             basepos[1] = -(f32) FIELD(command, s16 *, 8);
-                            basepos[3] = 1.0f;
                             basepos[2] = -(f32) FIELD(command, s16 *, 0xA);
+                            basepos[3] = 1.0f;
                             angle = event_actor_heading(FIELD(command, s16 *, 0xC), &angle);
                             sceVu0ApplyMatrix(basepos, EvBaseMATRIX, basepos);
                             actor_id = FIELD(command, u16 *, 2);
@@ -343,7 +351,7 @@ void _SetEvScheduler(EventScript *arg0) {
                             model->motion_type = unit_data_table[unit_id][4];
                             if (temp_s5 > 0) {
                                 model->motion_type = (u8) temp_s5;
-                                init_motion_table(temp_s1, temp_s5 & 0xFF);
+                                init_motion_table(temp_s1, model->motion_type);
                             }
                             if (var_f20 < 1.0f) {
                                 var_f20 = 1.0f;
@@ -376,10 +384,10 @@ void _SetEvScheduler(EventScript *arg0) {
                         case 0x3:
                             temp_f2 = EvBaseYANG + 3.1415927f;
                             angle = temp_f2;
-                            var_f1 = normalize_heading(angle);
+                            angle = normalize_heading(angle);
                             temp_s3_2 = FIELD(command, u16 *, 2);
                             temp_s0_2 = &EvrobLiveID[temp_s3_2];
-                            angle = var_f1;
+                            var_f1 = angle;
                             temp_s4_2 = (u16)manager->name_stage;
                             temp_a2_2 = (u8)manager->mode;
                             parent_horse = (s32) temp_a2_2;
@@ -389,11 +397,11 @@ void _SetEvScheduler(EventScript *arg0) {
                             temp_s7_2 = (s8) FIELD(command, s16 *, 0xC);
                             parent_horse_motion = (s32) FIELD(command, u8 *, 0xE);
                             temp_a1_3 = *temp_s0_2;
-                            var_f20_2 = (f32) FIELD(command, s16 *, 0xA);
-                            temp_f24 = EvBaseMATRIX[3][2];
-                            var_f21_2 = (f32) FIELD(command, s16 *, 0x10);
-                            temp_f22 = EvBaseMATRIX[3][0];
+                            var_f20 = (f32) FIELD(command, s16 *, 0xA);
+                            var_f21 = (f32) FIELD(command, s16 *, 0x10);
                             temp_f23 = EvBaseMATRIX[3][1];
+                            temp_f24 = EvBaseMATRIX[3][2];
+                            temp_f22 = EvBaseMATRIX[3][0];
                             if (temp_a1_3 == NULL) {
                                 actor = getList(5);
                                 if (actor != NULL) {
@@ -414,9 +422,9 @@ block_57:
                                 model->setup_flags = 0;
                                 model->motion.position[3] = 1.0f;
                                 model->id = (s8) temp_s3_2;
+                                model->motion.position[0] = temp_f22;
                                 model->motion.position[1] = temp_f23;
                                 model->motion.position[2] = temp_f24;
-                                model->motion.position[0] = temp_f22;
                                 model->motion.position[1] = get_height2(model->motion.position, normal, &ground1, 1);
                                 model->motion.heading = var_f1;
                                 model->model_id = unit_data_table[temp_s4_2][0];
@@ -428,10 +436,10 @@ block_57:
                                     model->motion_type = (u8) temp_s5_2;
                                     init_motion_table(temp_s1_3, model->motion_type);
                                 }
-                                if (var_f20_2 < 1.0f) {
-                                    var_f20_2 = 1.0f;
+                                if (var_f20 < 1.0f) {
+                                    var_f20 = 1.0f;
                                 }
-                                set_motion(var_f20_2, parent_motion, temp_s1_3);
+                                set_motion(var_f20, parent_motion, temp_s1_3);
                                 if (parent_horse != 0) {
                                     if (RideHorse(model, 0) != 0) {
                                         temp_s1_4 = temp_s1_3->horse;
@@ -441,10 +449,10 @@ block_57:
                                             } else {
                                                 change_motion_type(temp_s1_4, -1);
                                             }
-                                            if (var_f21_2 < 1.0f) {
-                                                var_f21_2 = 1.0f;
+                                            if (var_f21 < 1.0f) {
+                                                var_f21 = 1.0f;
                                             }
-                                            set_motion(var_f21_2, parent_horse_motion, temp_s1_4);
+                                            set_motion(var_f21, parent_horse_motion, temp_s1_4);
                                         }
                                     }
                                 } else {
@@ -462,12 +470,16 @@ publish_actor:
                             }
                             break;
                         case 0x4: {
-                            EventMotionActor *actor = EvrobLiveID[FIELD(command, u8 *, 2)];
-                            s8 horse_type = FIELD(command, s8 *, 0xC);
-                            u8 motion_id = FIELD(command, u8 *, 6);
-                            u8 repeats = FIELD(command, u8 *, 8);
-                            s8 type = FIELD(command, s8 *, 4);
-                            u8 horse_motion_id = FIELD(command, u8 *, 0xE);
+                            EventMotionActor *actor;
+                            s8 type;
+                            s8 horse_type;
+                            u8 horse_motion_id;
+                            actor = EvrobLiveID[FIELD(command, u8 *, 2)];
+                            type = FIELD(command, s8 *, 4);
+                            motion_id = FIELD(command, u8 *, 6);
+                            repeats = FIELD(command, u8 *, 8);
+                            horse_type = FIELD(command, s8 *, 0xC);
+                            horse_motion_id = FIELD(command, u8 *, 0xE);
 
                             if (actor) {
                                 EventMotionState *work;
@@ -478,10 +490,10 @@ publish_actor:
                                 if (type > 0) {
                                     if (model->motion_type != type) {
                                         model->motion_type = type;
-                                        change_motion_type(work, (u8) model->motion_type);
+                                        change_motion_type(work, (u8) type);
                                     }
                                     set_next_motion(work->frame, motion_id, work);
-                                    model->state = repeats ? 3 : 2;
+                                    actor->model.state = repeats ? 3 : 2;
                                 }
                                 if (horse_type > 0 && work->horse) {
                                     EventMotionState *horse_work = work->horse;
@@ -500,8 +512,8 @@ publish_actor:
                             int stage = manager->name_stage;
                             EventMotionActor *actor = EvrobLiveID[FIELD(command, u8 *, 2)];
                             s8 type = (s8) unit_data_table[stage][4];
-                            u8 motion_id = FIELD(command, u8 *, 4);
-                            u8 repeats = FIELD(command, u8 *, 6);
+                            motion_id = FIELD(command, u8 *, 4);
+                            repeats = FIELD(command, u8 *, 6);
 
                             if (actor) {
                                 EventMotionModel *model = &actor->model;
@@ -524,8 +536,8 @@ publish_actor:
                         }
                         case 0x6: {
                             int motion_index;
-                            u8 repeats, motion_id;
                             EventMotionActor *actor;
+                            s8 type;
 
                             if (manager->mode) {
                                 motion_index = _nGeneHorseMot[manager->name_stage];
@@ -536,12 +548,13 @@ publish_actor:
                             motion_id = motion_index;
                             actor = EvrobLiveID[FIELD(command, u8 *, 2)];
                             repeats = FIELD(command, u8 *, 6);
+                            type = 26;
                             if (actor) {
                                 EventMotionModel *model = &actor->model;
                                 EventMotionState *work = &model->motion;
 
-                                if (model->motion_type != 26) {
-                                    model->motion_type = 26;
+                                if (model->motion_type != type) {
+                                    model->motion_type = type;
                                     change_motion_type(work, 26);
                                 }
                                 set_next_motion(actor->model.motion.frame, motion_id, work);
