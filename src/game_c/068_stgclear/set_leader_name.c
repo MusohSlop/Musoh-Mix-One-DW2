@@ -32,7 +32,9 @@ void set_leader_name(int army)
         return;
     {
         int side = army;
-        int i, slot;
+        int i, slot, y;
+        const char *name;
+        unsigned char *gb;
 
         for (i = 0; i < 12; i++) {
             if (cl0buf->leader_font_slots[side][i] >= 0) {
@@ -57,10 +59,11 @@ void set_leader_name(int army)
                 case 5:
                     g_kWindowCol(15, 15);
                 draw_name:
+                    gb = (unsigned char *)group_info;
+                    name = chara_name[((GroupInfo *)((side * sizeof(group_info[0]) + ((Army *)((unsigned char *)&maindata + (side * sizeof(maindata.army[0]) + cl0buf->replay_index[side][i] * sizeof(Army))))->leader * sizeof(GroupInfo)) + gb))->data->name];
+                    y = cl0_leader_xy[side].y + slot * 24;
                     cl0buf->leader_font_slots[side][slot] = g_set_font_moji(
-                        &cl0buf->font,
-                        chara_name[group_info[side][maindata.army[side][cl0buf->replay_index[side][i]].leader].data->name],
-                        cl0_leader_xy[side].x, cl0_leader_xy[side].y + slot * 24, 66, 22, 1);
+                        &cl0buf->font, name, cl0_leader_xy[side].x, y, 66, 22, 1);
                     break;
                 }
             }

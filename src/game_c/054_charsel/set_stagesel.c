@@ -64,12 +64,23 @@ static __inline__ u64 rgba(int value, int alpha)
     return (u64)value | ((u64)value << 8) | ((u64)value << 16) | ((u64)alpha << 24) | 0x100000000ULL;
 }
 
-static __inline__ void triangle_rect(int *triangle)
+static __inline__ void triangle_rect(int *triangle, Triangle *tri)
 {
     triangle[0] = stage_point_data[ssel_buff->current][0];
     triangle[1] = stage_point_data[ssel_buff->current][1] / gResV_div;
     triangle[2] = ss_init_data[99] - 8;
     triangle[3] = (ss_init_data[100] - 8) / gResV_div;
+    g_ivector_ADD_gScreen(triangle);
+    g_ivector_SLL_4(triangle);
+    tri->x0 = triangle[0];
+    tri->y0 = triangle[1];
+    tri->z0 = 65528;
+    tri->x1 = triangle[2];
+    tri->y1 = triangle[3];
+    tri->z1 = 65528;
+    tri->x2 = triangle[2] + 384;
+    tri->y2 = triangle[3];
+    tri->z2 = 65528;
 }
 
 void set_stagesel(void)
@@ -93,10 +104,10 @@ void set_stagesel(void)
             u64 color = rgba(shade * 192 / 5 + 64, 128);
             first = (Sprite *)(p + 208);
             tri = (Triangle *)(p + 1392);
-            waku = (GourPacket *)(p + 112);
-            last = (Sprite *)(p + 848);
             for (i = 0; i < 2; i++) {
                 Gour *a = (Gour *)(p + 928 + i * 112), *b = (Gour *)(p + 1152 + i * 112);
+                waku = (GourPacket *)(p + 112);
+                last = (Sprite *)(p + 848);
                 if (ssel_buff->direction == 2) {
                     a = (Gour *)(p + 1152 + i * 112);
                     b = (Gour *)(p + 928 + i * 112);
@@ -155,18 +166,7 @@ void set_stagesel(void)
     }
 
     if (ssel_buff->timer == 0) {
-        triangle_rect(triangle);
-        g_ivector_ADD_gScreen(triangle);
-        g_ivector_SLL_4(triangle);
-        tri->x0 = triangle[0];
-        tri->y0 = triangle[1];
-        tri->z0 = 65528;
-        tri->x1 = triangle[2];
-        tri->y1 = triangle[3];
-        tri->z1 = 65528;
-        tri->x2 = triangle[2] + 384;
-        tri->y2 = triangle[3];
-        tri->z2 = 65528;
+        triangle_rect(triangle, tri);
     } else {
         tri->x0 = 65535;
         tri->y0 = 65535;

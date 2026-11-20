@@ -1,22 +1,23 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/068_stgclear/set_leader_name.bindings.json",
- "functions": [
-  "0x2b9468"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 81,
- "note": "Use shared Army and GroupInfo records and the matched replay selection, count and rank fields. The original uses signed halfword X and Y coordinates in an eight-byte table of two rows. The exact font creation routine returns a font slot, and the exact clear routine consumes an unsigned slot after the caller tests for a negative sentinel. The name table contains 256 pointer entries. Both passes read cl0buf after font calls. Byte-neutral at score 81. Whole 688/688 B MISMATCH with 24 grounded code relocations. The 24-byte switch table and its six relocations MATCH.",
- "s3_profile": "s3 r17: moved to 990721-divnop with the TU (the six exact 068 units use it since tip b65b5195); same score under both compilers."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/068_stgclear/set_leader_name.bindings.json",
+  "functions": [
+    "0x2b9468"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 19,
+  "note": "Use shared Army and GroupInfo records and the matched replay selection, count and rank fields. The original uses signed halfword X and Y coordinates in an eight-byte table of two rows. The exact font creation routine returns a font slot, and the exact clear routine consumes an unsigned slot after the caller tests for a negative sentinel. The name table contains 256 pointer entries. Both passes read cl0buf after font calls. Byte-neutral at score 81. Whole 688/688 B MISMATCH with 24 grounded code relocations. The 24-byte switch table and its six relocations MATCH.",
+  "s3_profile": "s3 r17: moved to 990721-divnop with the TU (the six exact 068 units use it since tip b65b5195); same score under both compilers.",
+  "r5_s5_hE": "s5 r15 helper E: 81 -> 19. Army and group addresses as integer byte sums (index sum first, gb = group_info set at draw_name:), name and y as locals before the call. Left: side/i swap s3/s4: i 4*18/238 = 0.3025 beats side 3*13/131 = 0.2977; needs one more side ref or one fewer i ref, or side live < 128."
 }

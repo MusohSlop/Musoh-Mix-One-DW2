@@ -55,7 +55,7 @@ int _SetDispPosAll2(DispPacket2 *packet,int mode){
   if((_unDispFlag[i>>4]>>(i&31))&1){
    if(sceVu0ClipAll(minimum,maximum,world,src,1))continue;
    sceVu0ApplyMatrix(projected,scaled,*src);
-   ee_vadd_xyzw(&projected2,&projected,&dirs[i&31]);
+   ee_vadd_xyzw_nomem(&projected2,&projected,&dirs[i&31]);
    for(j=0;j<count;){
     ee_vadd_xyzw(&vertex,&projected,&corners[j]);
     sceVu0DivVectorXYZ(divided,vertex,vertex[3]);sceVu0FTOI4Vector(fixed.v,divided);
