@@ -52,6 +52,7 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
     s32 bank_offset;
     s32 tile_row;
     u32 payload_size;
+    u32 raw_size;
     u16 transfer_blocks;
     s32 bank_width;
     s64 rounded_width_blocks;
@@ -68,13 +69,13 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
 
     clut_mode = clut_type & 7;
     tiles_per_palette = 0;
+    raw_size = clut->size;
     palette_count = clut->height;
-    payload_size = clut->size;
     switch (clut_mode) {
     case 0: tiles_per_palette = 1; break;
     case 1: tiles_per_palette = 16; break;
     }
-    payload_size -= 12;
+    payload_size = raw_size - 12;
     first_bank_offset = bank_index << 5;
     palette_data = pMalloc(payload_size);
     memcpy(palette_data, clut + 1, payload_size);
@@ -84,7 +85,10 @@ u64 LoadClut0(TimClutBlock *clut, u32 clut_type, s16 palette_index, s32 bank_ind
     if (palette_count > 0) {
         do {
             s32 next_row;
-            tile = 0;
+            /* FAKEMATCH: the original sets tile = 0. Combine folds this to 0 after cse, so the set has no
+               REG_EQUAL constant note and local-alloc does not double tile's live length; tile then outranks
+               tile_buffer in global alloc and takes s1 as in the original. */
+            tile = (u32)(u8)row >> 8;
             next_row = row + 1;
             bank_width = ((Palette *)(((bank_index + row) << 5) + (u32)gulClutData.data))->width;
             rounded_width_blocks = (s64)((bank_width + 63) / 64);
