@@ -15,8 +15,9 @@
     "0x222ba8"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 167,
+  "state": "exact",
+  "score": 0,
   "note": "nov17 E: 952->515 after eight bounded builds. Share side counter between arrow and group loops, scope projection pointers per arrow vertex, and cache converted coordinate shorts before packet stores. Same arrow projection arithmetic; residual triangle setup/alpha scheduling, depth and colour invariant spills, packet stores. Native XYZ struct fields neutral; inline alpha helper worsened. Native 96-byte arrow and sprite packet banks restore player-arrow frame addressing and coordinate stores. Whole 2172/2176 B MISMATCH, with the 8-byte literal section MATCH.",
-  "s3_r27_helperG": "181->167: tri[4] restores 16 B of locals (172) and the two z=0xffff stores sit next to the x/y stores in the coordinate block, so loop.c hoists 0xffff (t3). Left: the original hoists 5 constants (255,112,64,1,0xffff, saved with sq), ours 4: the 1 from leader[16]==1 (insn 761, life 2, savings 2) is rejected in loop pass 2 after the mini_map_data HIGH and 0xffff moves; needs ~4 fewer loop insns (228 now) or a longer life for 1. Frame still 16 B short (448 vs 464); short load/store order after FTOI4."
+  "s3_r27_helperG": "181->167: tri[4] restores 16 B of locals (172) and the two z=0xffff stores sit next to the x/y stores in the coordinate block, so loop.c hoists 0xffff (t3). Left: the original hoists 5 constants (255,112,64,1,0xffff, saved with sq), ours 4: the 1 from leader[16]==1 (insn 761, life 2, savings 2) is rejected in loop pass 2 after the mini_map_data HIGH and 0xffff moves; needs ~4 fewer loop insns (228 now) or a longer life for 1. Frame still 16 B short (448 vs 464); short load/store order after FTOI4.",
+  "s3_r30_helperXX": "MATCH: marker block xyz0.z = 0xffff first (life 4->6, hoisted in pass 1, so the 1 hoists in pass 2: 5 hoisted constants, 464-B frame); three info = g->info reads as separate variables ia/info/ic (v1, a2, a0); MM_TRI_VERTEX { float (*mt)[4] = mini_map_data; md = mt[mm_data.size]; } so mm_data's HIGH takes v1."
 }

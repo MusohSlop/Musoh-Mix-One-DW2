@@ -66,16 +66,7 @@ extern struct { char prefix[0x1e34]; int edit[24]; } gstatus;
 extern int oped_char2modelno[28];
 extern u64 OTexGet(int id, int font);
 
-static inline void InitDesc(int id, int flags, int style)
-{
-    OptionMessage *message;
-
-    ocp->list[id].flags = flags;
-    message = ocp->list[id].head = &ocp->pool[id];
-    message->active = 1;
-    message->style = style;
-    message->next = 0;
-}
+#define InitDesc(id, flags_, style_) {     OptionMessage *message;     ocp->list[id].flags = (flags_);     message = ocp->list[id].head = &ocp->pool[id];     message->active = 1;     message->style = (style_);     message->next = 0; }
 
 /* GS packet colours are expanded at each vertex, as in IYNMake. */
 #define RGB(vertex, red, green, blue) \
@@ -183,23 +174,23 @@ void OBackMake(int id)
         quad->v[3].y = (unsigned)py << 4;
         break;
     default: {
-        int height, width;
+        int height;
 
         px = gScreenX + oid[id].value[SPRITE_X];
         py = gScreenY + oid[id].value[SPRITE_Y] / gResV_div;
+        pw = oid[id].value[SPRITE_WIDTH];
         height = oid[id].value[SPRITE_HEIGHT] / gResV_div;
-        width = oid[id].value[SPRITE_WIDTH];
-        quad->v[0].z = 0;
         quad->v[0].x = (unsigned)px << 4;
         quad->v[0].y = (unsigned)py << 4;
-        quad->v[1].z = 0;
-        quad->v[1].x = ((unsigned)px + width) << 4;
+        quad->v[0].z = 0;
+        quad->v[1].x = ((unsigned)px + pw) << 4;
         quad->v[1].y = (unsigned)py << 4;
+        quad->v[1].z = 0;
         quad->v[2].z = 0;
         quad->v[2].x = (unsigned)px << 4;
         quad->v[2].y = ((unsigned)py + height) << 4;
         quad->v[3].z = 0;
-        quad->v[3].x = ((unsigned)px + width) << 4;
+        quad->v[3].x = ((unsigned)px + pw) << 4;
         quad->v[3].y = ((unsigned)py + height) << 4;
         break;
     }

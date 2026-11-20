@@ -3,7 +3,7 @@ typedef unsigned char Byte;
 typedef unsigned long U64;
 typedef unsigned int UI80 __attribute__((mode(TI)));
 struct RGBA{Byte b,g,r,a;};
-class CWinDib{public:int headerSize,width,height;short planes,bits;char headerRest[24];RGBA palette[256];Byte*pixels;int extra;CWinDib();~CWinDib();bool Read(const char*);};
+/* Alias-set retype: one-member unions give the DIB field loads alias set 0, so they order against the header stores as under -fno-strict-aliasing */ class CWinDib{public:int headerSize;union{int width;};union{int height;};short planes,bits;char headerRest[24];RGBA palette[256];Byte*pixels;int extra;CWinDib();~CWinDib();bool Read(const char*);};
 struct Header;
 class CTexture {
 public:
@@ -66,28 +66,28 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  switch(dib.bits){case 8:paletteQwords=65;format=19;imageQwords=((unsigned)(dib.width*dib.height)>>4);break;case 24:case 32:imageQwords=((unsigned)(dib.width*dib.height)>>2);break;default:return 0;}
  short textureQwords=imageQwords+1;int headerQwords=paletteQwords+sizeof(Header)/16;int total=textureQwords+headerQwords;
  Header*h=(Header*)memalign(16,total*16);if(!h){Trace("(CTexture::ReadFromDIB) Cannot allocate memory 0x%0x qword.\n",total);return 0;}
- const int width = dib.width, height = dib.height;
- const U64 dimensions = ((U64)th << 30) | ((U64)tw << 26);
+ ImagePacket *image = reinterpret_cast<ImagePacket *>(h + 1);
  const U64 buffer = ((U64)tbw << 14) | 0x4000000000000000UL;
+ image->regs = 0;
+ h->texture.tex1 = 97;
+ ImagePacket *paletteImage = image + textureQwords;
+ const U64 dimensions = ((U64)th << 30) | ((U64)tw << 26);
  const U64 mode = ((U64)format << 20) | 0x400000000UL;
- const U64 tex0 = (buffer | dimensions) | mode;
  h->paletteCount = paletteQwords != 0;
- SetSize(h,width,height);
+ const int width = dib.width, height = dib.height;
+ h->palettePsm=0;
+ const U64 tex0 = (buffer | dimensions) | mode;
  const int palettePayload = paletteQwords - 1;
- const int texturePayload = textureQwords - 1;
+ h->palette = paletteImage;
+ SetSize(h,width,height);
+ SetEnv(&h->texture,tex0);
+ h->image = image;
  h->paletteSize = palettePayload;
  h->additionalMipCount=0;
- h->psm=format;
- h->palettePsm=0;
- h->imageSize = texturePayload;
- SetEnv(&h->texture,tex0);
- h->texture.tex1 = 97;
- ImagePacket *image = reinterpret_cast<ImagePacket *>(h + 1);
- ImagePacket *paletteImage = image + textureQwords;
+ const int texturePayload = textureQwords - 1;
  image->tag = (texturePayload | 0x8000) | 0x800000000000000ULL;
- h->palette = paletteImage;
- h->image = image;
- image->regs = 0;
+ h->imageSize = texturePayload;
+ h->psm=format;
  Byte*dst=(Byte*)(image+1),*src=dib.pixels;int count=dib.width*dib.height;
  switch(dib.bits){
  case 8:

@@ -196,6 +196,21 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   `lalloc_reord.py` moves insn A before B to find the sched1 order that gives the original's allocation; then
   find the source change that makes sched1 issue that order (tied priorities issue in source order). Closed
   `OBackMake`. Use it on any block-local register swap before trying statement orders blind.
+  s5's fixed version `docs/local/s5_tools/ls2.py` models DImode qtys, s-register assignment, call crossing,
+  hard-register lifetimes and copy suggestions (it reproduces `kpmDispCreate`); `srch.py` anneals over legal
+  sched1 orders. Prefer ls2.py.
+- PRE drops a global reload across stores to a different symbol; assigning a pointer twice (per-entry address in
+  the loop, then the global) hides the store base and keeps the reload (s4).
+- Dual-issue filler order: named function-scope constants (`int last = 15;`) declared before a countdown counter
+  take the free call-delay slots so the counter init pairs as in the original (s4).
+- Consecutive loops: reuse one counter `i`, otherwise PRE hoists the `i+1` latches (s4; see counter reuse above).
+- Every `-fno-*` crutch row so far has matched or narrowed on its allowed TU profile once rewritten
+  (DMES_InitFont, MKNJ_InitTex, AddPlanePacket, InitFeedBack, OptionSetAnimeCommandFade): never keep a crutch.
+- Short-loop padding count (`InitDispList`, `InitDispData`, under 990721-shortloop): the reconstructed pad pass runs
+  after regmove and before sched1, so an insn that survives cse/gcse/flow1/combine/regmove counts toward the
+  six even if later passes delete it. A loop-copy transient (`for (...; entry = e + 1) { e = entry; e->... }`,
+  with dead `e = 0;` before and after the loop) adds one counted insn and the original's NOP count. FAKEMATCH.
+  Re-check every row parked for "short-loop NOP count" (init_event_motion, InitSelectCharaModels, InitFaceAnim).
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may

@@ -1,26 +1,27 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x25b448"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 323,
- "atlas_axis_spans": "Compute the signed row and column spans before converting either endpoint to fixed-point texture coordinates. Two instruction words return to their original offsets with no losses. The checker compares 812 of 840 bytes and resolves all 17 relocations.",
- "note": "Checkpoint 136: VGT_TAG and KspbufSelect establish the 144-byte glyph packet. Use verified TEX0 and CLUT address arithmetic, GS vertex fields, and the native selector and color helper arities. Whole 812/840 B MISMATCH, score 639 to 612, 17 relocations. Eight bounded checks. Stack allocation and coordinate scheduling remain.",
- "r4_H1": "605 -> 467: compute left/top/right/bottom before the vertex stores and reload sp_enabled after them (gets the original s2-s4 constant allocation and 160-byte frame), then statement-order hill climb (hc3) of the vertex/uv store block. Residual: block scheduling and register choice.",
- "s4_r12": "No gain at 467: a fresh 600 s hc3 climb found nothing. The first difference is the entry: the original computes lui %hi(kc) once before the `force` branch (both arms use it); ours materializes it in each arm. The later diffs are the tag/tex0 store order and register rotation after that.",
- "s4_r20": "467->366 (s4 helper): profile changed to 990721 (14 exact kanji units use it). The 991111-01 gcse splits the critical edge 0->L54 for high(kc), so each arm kept its own lui; under 990721 the entry matches byte for byte (383 with the unchanged source). Then a separate id for the second kc.sp_enabled read (379) and a 600 s climb on the vertex/uv stores (366). Left: tag/vif store order; uv arithmetic (the original computes (span*24 + s6) - 2 then adds u0/v0, and combine folds our -2 into u0's +1); left/top register rotation.",
- "s4_r22": "366->323 (s4 helper): the local GlyphPacket's tag as u64 tag[2] instead of sceGifTag (u_long is a different alias set from u64, so the VGT_TAG[1] load could rise above the tag[0] store); 0x0-0x114 matches. Left: uv arithmetic (v1 = v0 + (t = (row_span+1)*size - 2) gives the original's exact insns but adds 2, 502 alone); the left/top block (the original reads each kc field once; our int z stores between top and right kill the loads, so we reload last_x/last_y/moji_w; moving the z stores after bottom blows up allocation, 605-654); tex0 load order (texture-first gives 362)."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x25b448"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 308,
+  "atlas_axis_spans": "Compute the signed row and column spans before converting either endpoint to fixed-point texture coordinates. Two instruction words return to their original offsets with no losses. The checker compares 812 of 840 bytes and resolves all 17 relocations.",
+  "note": "Checkpoint 136: VGT_TAG and KspbufSelect establish the 144-byte glyph packet. Use verified TEX0 and CLUT address arithmetic, GS vertex fields, and the native selector and color helper arities. Whole 812/840 B MISMATCH, score 639 to 612, 17 relocations. Eight bounded checks. Stack allocation and coordinate scheduling remain.",
+  "r4_H1": "605 -> 467: compute left/top/right/bottom before the vertex stores and reload sp_enabled after them (gets the original s2-s4 constant allocation and 160-byte frame), then statement-order hill climb (hc3) of the vertex/uv store block. Residual: block scheduling and register choice.",
+  "s4_r12": "No gain at 467: a fresh 600 s hc3 climb found nothing. The first difference is the entry: the original computes lui %hi(kc) once before the `force` branch (both arms use it); ours materializes it in each arm. The later diffs are the tag/tex0 store order and register rotation after that.",
+  "s4_r20": "467->366 (s4 helper): profile changed to 990721 (14 exact kanji units use it). The 991111-01 gcse splits the critical edge 0->L54 for high(kc), so each arm kept its own lui; under 990721 the entry matches byte for byte (383 with the unchanged source). Then a separate id for the second kc.sp_enabled read (379) and a 600 s climb on the vertex/uv stores (366). Left: tag/vif store order; uv arithmetic (the original computes (span*24 + s6) - 2 then adds u0/v0, and combine folds our -2 into u0's +1); left/top register rotation.",
+  "s4_r22": "366->323 (s4 helper): the local GlyphPacket's tag as u64 tag[2] instead of sceGifTag (u_long is a different alias set from u64, so the VGT_TAG[1] load could rise above the tag[0] store); 0x0-0x114 matches. Left: uv arithmetic (v1 = v0 + (t = (row_span+1)*size - 2) gives the original's exact insns but adds 2, 502 alone); the left/top block (the original reads each kc field once; our int z stores between top and right kill the loads, so we reload last_x/last_y/moji_w; moving the z stores after bottom blows up allocation, 605-654); tex0 load order (texture-first gives 362).",
+  "r5_s5_hQ": "s5 r17 helper Q: 323 -> 308: kc.last_x/last_y/moji_w read once into locals, then a blk climb. Left: all kc loads before the first z store (orig z order 108,36,60,84); uv (span*24 + s6) - 2 with 24 in s6 (combine folds -2 into +1)."
 }

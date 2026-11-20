@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x297600"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 12,
- "blocker": "prologue constant hoist order (s4/s5/s2 li placement)",
- "note": "wave5/g5: prologue constant order (orig 9,3424,1296; ours 9,1296,3424); qwc=9 init, address-form variants 12-35. 2026-11-17: baseline reconfirmed12; first-loop block-local index18 (changes second-loop s0/s2 allocation but does not improve constant-hoist order), parked. Recover the initialized menu and glyph banks and use the verified fog, Gouraud and SDK VIF caller types. The compiled code and 17 relocations are unchanged.",
- "s2_r28_agent": "s2 r28 (subagent B): stays 12, prologue order only. sched2 block 0 priorities: the five loop constants 3 (anti-dep on their own sd), the 3424 load 27, every sd 30. In the original the t=6 cycle with sd s2 issues nothing in the ALU slot though li s4/li s5 are ready in ours; one code-less insn winning that slot (USE, or an s2-s5 no-op move output-dependent on its li) makes every later position fall out. reload_cse_regs deletes ordinary no-op moves; no plain-C source found. Lead: a construct leaving a code-less USE or output-dependent copy in block 0 before sched2."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x297600"
+  ],
+  "tier": "exact",
+  "state": "nonmatching",
+  "score": 12,
+  "blocker": "prologue constant hoist order (s4/s5/s2 li placement)",
+  "note": "wave5/g5: prologue constant order (orig 9,3424,1296; ours 9,1296,3424); qwc=9 init, address-form variants 12-35. 2026-11-17: baseline reconfirmed12; first-loop block-local index18 (changes second-loop s0/s2 allocation but does not improve constant-hoist order), parked. Recover the initialized menu and glyph banks and use the verified fog, Gouraud and SDK VIF caller types. The compiled code and 17 relocations are unchanged.",
+  "s2_r28_agent": "s2 r28 (subagent B): stays 12, prologue order only. sched2 block 0 priorities: the five loop constants 3 (anti-dep on their own sd), the 3424 load 27, every sd 30. In the original the t=6 cycle with sd s2 issues nothing in the ALU slot though li s4/li s5 are ready in ours; one code-less insn winning that slot (USE, or an s2-s5 no-op move output-dependent on its li) makes every later position fall out. reload_cse_regs deletes ordinary no-op moves; no plain-C source found. Lead: a construct leaving a code-less USE or output-dependent copy in block 0 before sched2.",
+  "r5_s5_r18": "s5 r18 helper Z: stays 12. The original's empty slot at t6 beside sd s2 would take a code-less same-register extendsidi2 on a1 (long kiri_move parameter); combine folds it into the add in plain forms. Needs a use of the fog pointer between definition and extension that dies after combine."
 }
