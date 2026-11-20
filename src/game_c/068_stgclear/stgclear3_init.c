@@ -57,7 +57,7 @@ extern int g_kPutNum3(void *, char *, const short *, int);
 void stgclear3_init(void)
 {
     int tmp;
-    int i, j, k, n, m, end;
+    int i, j, k, n;
     int a, q;
     Cl3Group *g;
     struct Cl3Packet *p;
@@ -71,11 +71,8 @@ void stgclear3_init(void)
     setup_View();
     stgclear_model_init(cl3buf->camera, cl3buf->target, cl3buf->direction, cl3buf->position);
     cl3buf->count = 0;
-    a = 0;
-    do {
-        j = 0;
-        m = a + 1;
-        for (; j < 255; j++) {
+    for (a = 0; a < 2; a++) {
+        for (j = 0; j < 255; j++) {
             g = &group_info[a][j];
             if (g->data->side < 5) {
                 cl3buf->rank[cl3buf->count * 3] = g->data->name;
@@ -88,13 +85,11 @@ void stgclear3_init(void)
                 cl3buf->count++;
             }
         }
-        a = m;
-    } while (a < 2);
+    }
     cl3buf->shown = cl3buf->count > 10 ? 10 : cl3buf->count;
-    for (a = 0; a < cl3buf->count - 1; a = m) {
-        int m2 = a + 1;
-        m = m2;
-        for (j = 0; j < cl3buf->count - m2; j++) {
+    for (a = 0; a < cl3buf->count - 1; a++) {
+        int t;
+        for (j = 0; j < cl3buf->count - (t = a + 1); j++) {
             tmp = cl3buf->rank[j * 3 + 1];
             k = j + 1;
             if (tmp < cl3buf->rank[k * 3 + 1]) {
@@ -109,19 +104,17 @@ void stgclear3_init(void)
             }
         }
     }
-    for (i = 0; i < cl3buf->count - 1; i = end + 1) {
+    for (i = 0; i < cl3buf->count - 1; i = i + n + 1) {
         tmp = cl3buf->rank[i * 3 + 1];
-        k = i + 1;
+        a = i + 1;
         n = 0;
-        if (k < cl3buf->count && cl3buf->rank[k * 3 + 1] == tmp) {
-            do {
-                n++;
-                k++;
-            } while (k < cl3buf->count && cl3buf->rank[k * 3 + 1] == tmp);
+        while (1) {
+            if (a < cl3buf->count && cl3buf->rank[a * 3 + 1] == tmp) n++;
+            else break;
+            a++;
         }
-        end = i + n;
-        for (k = i; k < end; k++) {
-            for (q = i; q < end - (k - i); q++) {
+        for (a = i; a < i + n; a++) {
+            for (q = i; q < i + n - (a - i); q++) {
                 int l = q + 1;
                 tmp = cl3buf->rank[q * 3 + 2];
                 if (tmp < cl3buf->rank[l * 3 + 2]) {
@@ -138,13 +131,14 @@ void stgclear3_init(void)
         }
     }
     tmp = cl3buf->rank[1];
-    cl3buf->order[0] = 1;
-    for (i = 1, k = 1; i < cl3buf->shown; i++) {
+    a = 1;
+    cl3buf->order[0] = a;
+    for (i = 1; i < cl3buf->shown; i++) {
         if (cl3buf->rank[i * 3 + 1] < tmp) {
             tmp = cl3buf->rank[i * 3 + 1];
-            k = i + 1;
+            a = i + 1;
         }
-        cl3buf->order[i] = k;
+        cl3buf->order[i] = a;
     }
     g_init_font_moji(&cl3buf->font);
     for (i = 0; i < 2; i++) {
