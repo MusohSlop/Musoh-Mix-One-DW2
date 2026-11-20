@@ -25,9 +25,13 @@ static inline int HasReplayRecord(int side,int index,Army *record){
   Army *p;
   if(!get_group(0,maindata.army[0][0].leader)->data->side)first=0;
   else{
-  again:
-   ++i; p=&maindata.army[0][i];
-   if(i<11){ if(get_group(0,p->leader)->data->side)goto again; first=i; }
+   goto again;
+   for(;;){
+   again:
+    ++i; p=&maindata.army[0][i];
+    if(i<11){ if(get_group(0,p->leader)->data->side)continue; first=i; }
+    break;
+   }
   }
  }
  if(side==0 && first<11 && index==11)valid=0;
@@ -78,9 +82,10 @@ void get_replaydata(int frame){
      else view->ranks[side][used]=3;
     }else{
      int other=side^1,other_index,other_used=0;
-     Army *other_record=maindata.army[other];
+     Army *other_record;
      view->ranks[side][used]=5;
-     for(other_index=0;other_index<12;++other_index,++other_record){
+     for(other_index=0;other_index<12;++other_index){
+      other_record=&maindata.army[other][other_index];
       if(!HasReplayRecord(other,other_index,other_record))continue;
       if(get_group(other,other_record->leader)->data->name==name_id){
        view->opponent[other][other_used]=used;
