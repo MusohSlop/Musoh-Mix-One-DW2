@@ -234,6 +234,10 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   step by step (`unsigned a = ctx * sizeof(T); a += (unsigned)this; a += 16; T *p = (T *)a;`) instead of one
   expression; the reassignment makes cse1 drop the product's class entry but keep the constants, so the multiply is
   redone as in the original. No device.
+- Negative constant offsets through a cast or macro can reach our 64-bit-host cc1 as unsigned (0xFFFFFFB8), and MIPS
+  LEGITIMIZE_ADDRESS splits them into a hi/lo anchor (`addiu a3,t3,-30336; ld 32728(a3)`). Write the subtraction
+  directly (`*(s64 *)((char *)p - 0x48)`) to get the original's `ld a0,-72(t0)`. Look for +-0x7fxx anchors where the
+  original has small negative offsets (`Bri_main`).
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may
