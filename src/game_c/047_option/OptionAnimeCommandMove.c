@@ -5,7 +5,8 @@ typedef struct OptionAnimation {
     int active, type;
     int x0, y0, x1, y1;
     int half_size, reserved;
-    int duration, time;
+    int duration;
+    enum OptionTick { OPTION_TICK_NONE = -1 } time;
 } OptionAnimation;
 
 typedef struct OptionSprite {
@@ -34,11 +35,11 @@ void OptionAnimeCommandMove(int frame, OptionAnimation *animation, OptionSprite 
         y = Kajyuu(animation->y0, animation->duration - animation->time,
                    animation->y1, animation->time);
         x = gScreenX + x;
-        width = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4) -
-                 ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4);
+        y = gScreenY + y / gResV_div;
         height = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y >> 4) -
                  ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.y >> 4);
-        y = gScreenY + y / gResV_div;
+        width = (unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4;
+        width -= (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4;
         depth = sprite->vertex[GLYPH_TOP_LEFT].xyz.z;
         sprite->vertex[GLYPH_TOP_LEFT].xyz.y = y << 4;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (x + width) << 4;
@@ -56,10 +57,10 @@ void OptionAnimeCommandMove(int frame, OptionAnimation *animation, OptionSprite 
         sx = gScreenX;
         y = gScreenY + animation->y1 / gResV_div;
         x = sx + animation->x1;
+        width = (unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4;
+        width -= (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4;
         height = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y >> 4) -
                  ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.y >> 4);
-        width = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4) -
-                 ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4);
         depth = sprite->vertex[GLYPH_TOP_LEFT].xyz.z;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.z = depth;
         sprite->vertex[GLYPH_TOP_LEFT].xyz.y = y << 4;
