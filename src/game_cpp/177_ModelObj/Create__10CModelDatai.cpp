@@ -5,11 +5,16 @@ static const char traceNewline[] __attribute__((section(".trace_newline")))="\n"
 
 bool CModelData::Create(int textureBase)
 {
+    int n=0;
     skeleton=new SSkeletonObj[header->node_count];
     if (!skeleton) return false;
     shapeCount=0;skinnedCount=0;vertexCount=0;
-    SNodeData *node=(SNodeData *)((char *)header+header->node_offset*16);
-    for (int i=0;i<GetNodeCount();node=(SNodeData *)((UI80 *)node+node->qwc)) {
+    /* q and n are referenced before the loop, so the loop-entry copy of the exit test
+       shares their pseudos with the latch (both global: H v0, q v1, n a0). */
+    unsigned int q=header->node_offset;
+    q<<=4;
+    SNodeData *node=(SNodeData *)((char *)header+q);
+    for (int i=0;i<(n=GetNodeCount());q=node->qwc,q<<=4,node=(SNodeData *)((char *)node+q)) {
         SSkeletonObj *object=&skeleton[i];
         char *targets=(char *)node+64;
         object->node=node;
