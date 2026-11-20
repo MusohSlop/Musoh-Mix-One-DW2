@@ -5,11 +5,17 @@ static const char traceNewline[] __attribute__((section(".trace_newline")))="\n"
 
 bool CModelData::Create(int textureBase)
 {
+    int n;
     skeleton=new SSkeletonObj[header->node_count];
     if (!skeleton) return false;
     shapeCount=0;skinnedCount=0;vertexCount=0;
-    SNodeData *node=(SNodeData *)((char *)header+header->node_offset*16);
-    for (int i=0;i<GetNodeCount();node=(SNodeData *)((UI80 *)node+node->qwc)) {
+    /* The latch stores the continue test into n itself (n = i < n) and branches on n,
+       so slt writes n's register (a0) instead of a block-local temp (v0). */
+    unsigned int q=header->node_offset;
+    q<<=4;
+    SNodeData *node=(SNodeData *)((char *)header+q);
+    int i=0;
+    if (i<(n=GetNodeCount())) do {
         SSkeletonObj *object=&skeleton[i];
         char *targets=(char *)node+64;
         object->node=node;
@@ -29,7 +35,10 @@ bool CModelData::Create(int textureBase)
         Trace__FPCce("Target Envelope Num %d\n",node->targets);
         Trace__FPCce("Shape Num           %d\n",node->shapes);
         Trace__FPCce("Vertex Num          %d\n",node->vertices);
-    }
+        q=node->qwc<<4;node=(SNodeData *)((char *)node+q);
+        n=GetNodeCount();
+        n=i<n;
+    } while (n);
     CalcL2GMatrix();
     prims=(SPrimData *)((char *)header+header->prim_offset*16);
     SPrimData *prim=prims;
