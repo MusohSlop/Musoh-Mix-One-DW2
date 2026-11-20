@@ -224,6 +224,10 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
   hold a store). combine folds the test but leaves a jump around the dead store, which ends the block in sched1;
   jump2 deletes jump and store after reload, so sched2 sees one block and no code remains (FAKEMATCH). For rows
   whose sched1 order is wrong but sched2 is fine (`init_stage_fog`, `draw_event_flag`).
+- Zero-byte filler from combine's block-head USE (`g_SetEventName`): `never = length & 1; memcpy(buf, text, length +
+  ((never << 1) & 1));` combine folds the zero and deletes the setter, and distribute_notes leaves `(use never)` at
+  the block head, which takes a sched2 slot and prints nothing. `never` needs a real life in another block where its
+  natural hard reg is call-clobbered and free, or regclass gives it a stack slot. Works in any block (FAKEMATCH).
 - Block-move climb: s5's `/home/dw2/dw2-cache/s5/blk.py` (now also the central climber, auto3) first moves
   every user of a fresh value right after its definition, then random 1-3 line block moves.
 - In sched2 only alias sets separate a load from a later store: a unit carrying `-fno-strict-aliasing` may

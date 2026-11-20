@@ -7,7 +7,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x218508	get_target_unit	1284	016_comalgo.c	6	near	1	get_target	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/016_comalgo/get_target_unit.unit.json
 0x207430	SetViewOneShot	796	004_view.c	2	near	1	SetView	4	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/004_view/SetViewOneShot.unit.json
 0x215228	PadFlush	500	013_padfunc.c	2	near	1	PadFlush	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/013_padfunc/PadFlush.unit.json
-0x29ee10	g_SetEventName	328	059_evefunc.c	2	near	1	g_SetEventName	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_SetEventName.unit.json
 0x2b8018	init_stage_fog	140	067_stage_init.c	2	near	1	init_stage	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/067_stage_init/init_stage_fog.unit.json
 0x2281e8	draw_event_flag	692	020_stage.c	2	near	0	draw_event	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/020_stage/draw_event_flag.unit.json
 0x279638	OCommandMsgOnOff	3588	047_option.c	33	donor	1	OCommandMsg	3	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/047_option/OCommandMsgOnOff.unit.json
