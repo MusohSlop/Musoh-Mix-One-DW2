@@ -5,7 +5,7 @@
     "--compiler-version",
     "2.9-ee-990721",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -22,5 +22,6 @@
   "native_buffer_layout": "Original symbol sizes establish 50, 45 and 3 texture entries and 720 and 296 palette entries at 32 bytes per row. Native halfword size pairs agree with exact get_buff_w. Stable game and main bank references improve 273 to 248. Eight builds include the baseline and final.",
   "s4_r27": "Profile moved to the allowed TU profile (dropped the disallowed -fno-gcse; LoadTim2Clt/LoadClut0/get_buff_w use it): 270 there -> 32 (s4 helper), 4688 B. All later single loops count with i, not j (gcse PRE hoisted each outer loop's i+1 above its inner loop; lcm compute_isoinout ignores kills, so a later i+1 occurrence stops the latch being redundant; separate counters 257) 270 -> 166; game_textures/main_palettes locals dropped, symbols used directly (they were -fno-gcse crutches) -> 57; fbh dropped, &fb.height passed directly (PRE makes the original's s1/s7 copy for the third get_buff_w) -> 32. Store orders / size split / row pointer 32+.",
   "s4_r27b": "32 -> 22 (s4 helper round 2): set_tex stores w, h, adr, then size = calc(psm, sz->width, sz->height), then psm, then tex_buff_num++; return adr + size; (the tex_buff_num store's output dependence on the int field stores ties the psm store with the sra; source order decides). Earlier/later calc 45-1270, union view 2664, enum field 907, tex_buff_num++ moved up 2063. Global reorders for the t2/t3 swap 359-381; per-call helper variants 22+.",
-  "s2_r70_agentA": "s2 r70 (subagent A): 22 -> MATCH. FAKEMATCH set_tex_hw, a copy of set_tex that reads hh = sz->height right after get_buff_w and stores .w = sz->width then .h = hh, used only for set_tex(&sz, adr, 19, 256, 64) (third call after the 24-loop) and the (19, 256, 128) call before the last (20, 512, 256). With the height load first the width reload (pseudo 1118) has the shorter local-alloc life and takes t2 as in the original; either site alone gives 11. Correction to s4_r27b: the two mismatching sites were these psm-19 tails (sra 2), not the (20,256,256) and (19,512,128) calls."
+  "s2_r70_agentA": "s2 r70 (subagent A): 22 -> MATCH. FAKEMATCH set_tex_hw, a copy of set_tex that reads hh = sz->height right after get_buff_w and stores .w = sz->width then .h = hh, used only for set_tex(&sz, adr, 19, 256, 64) (third call after the 24-loop) and the (19, 256, 128) call before the last (20, 512, 256). With the height load first the width reload (pseudo 1118) has the shorter local-alloc life and takes t2 as in the original; either site alone gives 11. Correction to s4_r27b: the two mismatching sites were these psm-19 tails (sra 2), not the (20,256,256) and (19,512,128) calls.",
+  "s4_r30_reprofile": "Re-profiled to 990721 + 991111-01-swap (proved MATCH) so LoadClut0ToAdr, whose default-arm b delay slot needs the swap assembler (truncdisi2 dsra32 in the slot), can be exact (s4, 11-20)."
 }
