@@ -117,8 +117,8 @@ void CScene00::SetupObjects()
             }
             leader->SetVisible(false);
             leader->SetActive(false);
-            m_leaderArray.Add(leader);
             CSceneManager::m_objArray.Add(leader);
+            m_leaderArray.Add(leader);
         } else
             m_leaderArray.Add(0);
     }
@@ -174,8 +174,8 @@ void CScene00::SetupObjects()
             }
             soldier->SetVisible(false);
             soldier->SetActive(false);
-            m_soldierArray.Add(soldier);
             CSceneManager::m_objArray.Add(soldier);
+            m_soldierArray.Add(soldier);
         } else
             m_soldierArray.Add(0);
     }
@@ -199,7 +199,7 @@ void CScene00::SetupObjects()
 
         if (bUseModel[leader] && def->cloth < 23) {
             int data = def->cloth;
-            CEulerClothObj *cloth = new CEulerClothObj(*m_clothDataArray[data], m_leaderArray[leader], def->defs);
+            CEulerClothObj *cloth = new CEulerClothObj(*m_clothDataArray[data], m_leaderArray[leader], s_clothDefs[i].defs);
             m_clothDataArray[data]->SetTextureID(m_leaderArray[leader]->texture);
             m_clothArray.Add(cloth);
             m_leaderArray[leader]->AttachCloth(cloth);
@@ -237,7 +237,8 @@ void CScene00::SetupObjects()
         sprite->ChangeActiveBuff();
     }
     sprites.Add(sprite);
-    CSceneManager::m_pSpriteManager->m_sprites[0]->m_bVisible = 0;
+    sprite = CSceneManager::m_pSpriteManager->m_sprites[0];
+    sprite->m_bVisible = 0;
     Trace("(CBaseScene::Create) Sprite ... OK\n");
     Trace("(CBaseScene::Create) Font ... OK\n");
 
