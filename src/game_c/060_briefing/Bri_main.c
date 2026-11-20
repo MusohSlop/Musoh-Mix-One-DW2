@@ -158,7 +158,6 @@ s32 Bri_main(void) {
     s32 character_index;
     s32 menu_changed;
     s32 side;
-    s32 frame;
     s32 update_text;
     s32 var_v0;
     s32 var_v0_2;
@@ -174,7 +173,6 @@ s32 Bri_main(void) {
     s64 temp_s2_4;
     s64 temp_v0_7;
     s64 temp_v1_10;
-    int font_alpha;
     const char *text;
     const char *var_v1_4;
     s8 character;
@@ -675,11 +673,11 @@ loop_191:
                 temp_a6 = (char *)temp_a5 + ((*(s32 *)0x70003FFC * 0xD10) + 0x21C0);
                 temp_a1_2 = temp_a5->loading_time;
                 if (temp_a1_2 < 0x1E) {
-                    font_alpha = 0x80 - ((s32) (temp_a1_2 << 7) / 30);
+                    side = 0x80 - ((s32) (temp_a1_2 << 7) / 30);
                 } else {
-                    font_alpha = 0;
+                    side = 0;
                 }
-                temp_a1_3 = (u64)font_alpha << 0x18;
+                temp_a1_3 = (u64)side << 0x18;
                 temp_a4 = temp_a6 + 0x930;
                 temp_a0_5 = temp_a1_3 | (((s64)0x8010 << 0x11));
                 temp_v0_7 = temp_a1_3 | ((((1ULL << 0x10) | 0x60) << 0x10) | 0x6060);
@@ -688,7 +686,7 @@ loop_191:
                 BRI_FIELD(temp_a6, s64 *, 0xB0) = temp_v0_7;
                 BRI_FIELD(temp_a4, s64 *, 0x38) = temp_a0_5;
                 BRI_FIELD(temp_a4, s64 *, 0x18) = temp_v0_7;
-                temp_v1_10 = ((u64)(font_alpha >> 1) << 0x18) | ((((1ULL << 0x10) | 0x50) << 0x10) | 0x5050);
+                temp_v1_10 = ((u64)(side >> 1) << 0x18) | ((((1ULL << 0x10) | 0x50) << 0x10) | 0x5050);
                 BRI_FIELD(temp_a4, s64 *, 8) = temp_v0_7;
                 font = (char *)temp_a5 + 0x3EC0;
                 BRI_FIELD(temp_a4, s64 *, 0x28) = temp_a0_5;
@@ -718,11 +716,11 @@ loop_191:
                     const BriFontRows *fonts = font;
                     for (i = 0; i < 50; i++) {
                         if (fonts->used[i] > 0)
-                            KPutsPlAlphaSet(fonts->handles[i], 1, font_alpha);
+                            KPutsPlAlphaSet(fonts->handles[i], 1, side);
                     }
                 }
                 var_v0_6 = (*(s32 *)0x70003FFC * 0x5A0) + ((char *)brbuf + 0x20);
-                temp_a1_4 = ((u64)font_alpha << 0x18) | ((((1ULL << 0x10) | 0x80) << 0x10) | 0x8080);
+                temp_a1_4 = ((u64)side << 0x18) | ((((1ULL << 0x10) | 0x80) << 0x10) | 0x8080);
                 i = 9;
                 do {
                     BRI_FIELD(var_v0_6, s64 *, 0x10) = temp_a1_4;
@@ -740,12 +738,12 @@ loop_191:
                 }
                 break;
             case 2:                                 /* switch 6 */
-                frame = 0;
+                side = 0;
                 do {
                     text_length = 0;
                     var_v1_4 = loading_text;
-                    temp_a2_3 = frame + 1;
-                    temp_a1_5 = (frame * 0x630) + (char *)temp_a5 + 0x1440;
+                    temp_a2_3 = side + 1;
+                    temp_a1_5 = (side * 0x630) + (char *)temp_a5 + 0x1440;
                     next_frame = temp_a2_3;
                     if (*loading_text != 0) {
                         do {
@@ -760,7 +758,7 @@ loop_191:
                     temp_a3_2 = (((1ULL << 0x10) | 0x80) << 0x10) | 0x8080;
                     temp_a5 = brbuf;
                     temp_a2_4 = (char *)temp_a5 + 0x1460;
-                    var_v0_8 = (frame * 0x630) + (char *)temp_a2_4;
+                    var_v0_8 = (side * 0x630) + (char *)temp_a2_4;
 loop_220:
                     BRI_FIELD(var_v0_8, s64 *, 0x10) = temp_a3_2;
                     i -= 1;
@@ -771,8 +769,8 @@ loop_220:
                     if (i >= 0) {
                         goto loop_220;
                     }
-                    frame = next_frame;
-                } while (frame < 2);
+                    side = next_frame;
+                } while (side < 2);
                 temp_v1_6 = brbuf;
                 var_v0_7 = temp_v1_6->loading_state;
                 temp_v1_6->loading_time = 0;
