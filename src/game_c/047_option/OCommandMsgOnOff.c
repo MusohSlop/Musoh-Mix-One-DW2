@@ -151,11 +151,12 @@ static __inline__ void ClearShadow(void)
 }
 void OCommandMsgOnOff(int frame,int menu,int selected,int on,int shadow){
  Menu*table;Command*command,*first,*cell;unsigned int row,sub;int x,y,value,id,t;
+ Command*title;
  if(menu>=8)return;
- table=&ost[menu];command=&table->title;
- Enable(command->id+97,on);OCommandMsgSetPos(frame,command->id+97,command->xpos,command->ypos,command->arg);
+ table=&ost[menu];title=&table->title;
+ Enable(title->id+97,on);OCommandMsgSetPos(frame,title->id+97,title->xpos,title->ypos,title->arg);
  first=&table->row[0][0];
- Mode(frame,command->id+97,on);Alpha(frame,command->id+97,on?128:0);
+ Mode(frame,title->id+97,on);Alpha(frame,title->id+97,on?128:0);
  command=first;
  for(row=0;row<8;row++){
   command=&table->row[row][0];if(command->id==76)break;
