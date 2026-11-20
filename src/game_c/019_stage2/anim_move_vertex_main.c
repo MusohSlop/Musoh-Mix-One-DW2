@@ -14,6 +14,7 @@ typedef struct VertexAnimation {
     float rotation, phase, speed, amplitude, phase_step, row_step;
 } VertexAnimation;
 
+/* FAKEMATCH: not a device; giFrameCnt is the VBlank-written counter, declared volatile in include/003_system.h:31. */
 extern volatile int giFrameCnt;
 
 void anim_move_vertex_main(VertexAnimation *a, int mode)
