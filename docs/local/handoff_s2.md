@@ -27,7 +27,7 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 - Rounds 61-65 (11-20 03:15Z-04:15Z): patch 12 merged by main (9298e7e0); OpenGobjectFile and sceGsSetDefDispEnv exact and
   gated and recorded (tip e515058f, proof base 6560da54). Helpers
   are resumed with SendMessage: A = af79c3c61ddc720b5 (init_stage_fog 2, draw_event_flag 2), B = a7b4cd9c04f4ae250
-  (ShiftOfView 14, still_gtmake 24), C = a7bb46bbc27467c68 (fresh r25: msSePointEnv 4, g_SetEventName 2); A now SetLightWithLocal + init_texture_buffer, B ScissorTriangle + get_next_field; all claims mine. Since: still_gtmake, _initRefImages exact (tip e93c74d2).
+  (ShiftOfView 14, still_gtmake 24), C = a7bb46bbc27467c68 (fresh r25: msSePointEnv 4, g_SetEventName 2); A now SetLightWithLocal + init_texture_buffer, B = a796e65098f1294de (fresh r25: get_next_field 7, CollideWithParticle 51); all claims mine. Since: still_gtmake, _initRefImages exact (tip e93c74d2).
   New lever (C): repeated divisions leave silent div_traps that still take sched2 issue slots; jump2's delete_noop_moves
   also runs after sched2. Parked: _getRef0 688 (no madd patch; s-register pressure), ScissorTriangle 2 (166 re-profile
   is reverted to 990721 if it never closes).
