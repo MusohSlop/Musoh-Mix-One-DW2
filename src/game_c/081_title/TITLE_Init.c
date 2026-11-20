@@ -87,7 +87,7 @@ void TITLE_Init(int mode, int flag)
     tex.h = 32;
     TitleFadeAlpha = 128;
     tex.filter = 0;
-    for (i = 0; i < 2; i++) {
+    for (i = 0; i < 2;) {
         bg = &TitleBgPkt[i];
         GSPRM_InitVif1Code(bg->vif, 13);
         GSPRM_InitSprtPacket(&bg->sprite.gs, TitleBgTex0, &TitleBgTexInfo, 1);
@@ -95,7 +95,7 @@ void TITLE_Init(int mode, int flag)
         st = &TitleStartPkt[i];
         GSPRM_InitVif1Code(st->vif, 13);
         GSPRM_InitSprtPacket(&st->sprite.gs, TitleStartTex0, &TitleStartTexInfo, 0x8000);
-        ld = &TitleLoadPkt[i];
+        ld = &TitleLoadPkt[i++];
         st->sprite.gs.env.alpha.data = alpha;
         GSPRM_InitVif1Code(ld->vif, 143);
         for (j = 0; j < 11; j++) {
@@ -113,7 +113,7 @@ void TITLE_Init(int mode, int flag)
             spr->xyz1.z = 0x8000;
             spr->env.alpha.data = alpha;
         }
-        fade = &TitleFadePkt[i];
+        fade = &TitleFadePkt[i - 1];
         GSPRM_InitVif1Code(fade->vif, 11);
         GSPRM_InitTilePacket(&fade->tile, &TitleBgTexInfo.x, 0xffff, &TitleBgTexInfo.w, col);
         fade->tile.env.alpha.data = alpha;
