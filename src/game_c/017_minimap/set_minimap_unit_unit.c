@@ -75,7 +75,7 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     short c[4];
     MiniFixed f;
     MiniVector w;
-    MiniVector tri[3];
+    MiniVector tri[4];
     MiniMatrix m;
     float ks[2];
     float *md;
@@ -124,18 +124,16 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     for (i = 0; i < 8; i++) {
         if (u->visible) {
             int a = 96;
-            MiniVector r;
-
             MM_UNIT_MATRIX(u->unit)
             w.v[0] = w.v[1] = w.v[2] = 0.0f;
             w.v[3] = 1.0f;
             sceVu0ApplyMatrix(&w, &m, &w);
             marker = &((MarkerPacket *)u->packet)[*mb].body;
-            r.v[0] = w.v[0] - 3.5f;
-            r.v[1] = w.v[1] - 1.75f;
-            r.v[2] = w.v[0] + 3.5f;
-            r.v[3] = w.v[1] + 1.75f;
-            sceVu0FTOI4Vector(&f, &r);
+            tri[0].v[0] = w.v[0] - 3.5f;
+            tri[0].v[1] = w.v[1] - 1.75f;
+            tri[0].v[2] = w.v[0] + 3.5f;
+            tri[0].v[3] = w.v[1] + 1.75f;
+            sceVu0FTOI4Vector(&f, &tri[0]);
             marker->xyz0.x = f.v[0];
             marker->xyz0.y = f.v[1];
             marker->xyz0.z = 0xffff;
@@ -156,18 +154,16 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
     u = unit_buff;
     for (i = 0; i < 324; i++) {
         if (u->visible) {
-            MiniVector r;
-
             MM_UNIT_MATRIX(u->unit)
             w.v[3] = 1.0f;
             w.v[0] = w.v[1] = w.v[2] = 0.0f;
             sceVu0ApplyMatrix(&w, &m, &w);
             marker = &((MarkerPacket *)u->packet)[MM_BUFFER].body;
-            r.v[0] = w.v[0] - 3.5f;
-            r.v[1] = w.v[1] - 1.75f;
-            r.v[2] = w.v[0] + 3.5f;
-            r.v[3] = w.v[1] + 1.75f;
-            sceVu0FTOI4Vector(&f, &r);
+            tri[0].v[0] = w.v[0] - 3.5f;
+            tri[0].v[1] = w.v[1] - 1.75f;
+            tri[0].v[2] = w.v[0] + 3.5f;
+            tri[0].v[3] = w.v[1] + 1.75f;
+            sceVu0FTOI4Vector(&f, &tri[0]);
             info = UINFO(u->unit);
             marker->xyz0.x = f.v[0];
             marker->xyz0.y = f.v[1];
@@ -183,28 +179,29 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
                     t = u->timer;
                     c[3] = 128;
                     if (t < 60) {
-                        c[1] += (112 - c[1]) * t / 60;
                         c[0] += (112 - c[0]) * t / 60;
                         c[2] += (128 - c[2]) * t / 60;
+                        c[1] += (112 - c[1]) * t / 60;
                     } else {
                         c[1] = 112 - (112 - c[1]) * (t - 60) / 60;
-                        c[2] = 128 - (128 - c[2]) * (t - 60) / 60;
                         c[0] = 112 - (112 - c[0]) * (t - 60) / 60;
+                        c[2] = 128 - (128 - c[2]) * (t - 60) / 60;
                     }
                 } else {
+                    int tt;
                     c[0] = 128;
                     c[1] = 64;
                     c[2] = 64;
                     c[3] = 128;
-                    t = u->timer;
-                    if (t < 60) {
-                        c[0] = 128;
-                        c[1] += (112 - c[1]) * t / 60;
-                        c[2] += (112 - c[2]) * t / 60;
+                    tt = u->timer;
+                    if (tt < 60) {
+                        c[1] += (112 - c[1]) * tt / 60;
+                        { int k = 128; c[0] = k; }
+                        c[2] += (112 - c[2]) * tt / 60;
                     } else {
-                        c[1] = 112 - (112 - c[1]) * (t - 60) / 60;
-                        c[0] = 128;
-                        c[2] = 112 - (112 - c[2]) * (t - 60) / 60;
+                        c[1] = 112 - (112 - c[1]) * (tt - 60) / 60;
+                        { int k = 128; c[0] = k; }
+                        c[2] = 112 - (112 - c[2]) * (tt - 60) / 60;
                     }
                 }
             } else if (info->side == 0) {
