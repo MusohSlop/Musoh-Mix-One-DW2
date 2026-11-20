@@ -51,7 +51,6 @@ void battle_algo(Group *group, Group *enemy)
 {
     float from[4], to[4];
     int power, diff, damage, type;
-    const BattleGroupData *mine, *other;
 
     from[0] = group->x;
     from[2] = group->z;
@@ -61,17 +60,15 @@ void battle_algo(Group *group, Group *enemy)
     if (group->timer >= 240) {
     int enemy_army = enemy->army;
     int enemy_side = enemy->side;
+    u8 side;
 
     group->timer = 0;
     power = group->soldiers * 8 / 9;
-    mine = group->data;
-    other = enemy->data;
-    diff = battle_army_morale(group->side * (int)sizeof(maindata.army[0]), group->army) / 100
-         - battle_army_morale(enemy_side * (int)sizeof(maindata.army[0]), enemy_army) / 100;
-    if (power < 2) {
-        power = 2;
-    }
-    damage = power * (mine->attack * mine->attack) / (other->defense * other->defense);
+    side = group->side;
+    diff = 100;
+    diff = -(battle_army_morale(enemy_side * (int)sizeof(maindata.army[0]), enemy_army) / 100) + battle_army_morale(side * (int)sizeof(maindata.army[0]), group->army) / diff;
+    if (power < 2) power = 2;
+    damage = (group->data->attack * group->data->attack) * power / (enemy->data->defense * enemy->data->defense);
     if (diff < -2) {
         damage = 0;
     } else {
@@ -90,31 +87,30 @@ void battle_algo(Group *group, Group *enemy)
             damage *= 48;
         }
     }
-    if (mine->rank == 3) {
+    if (group->data->rank == 3) {
         damage *= 3;
-    } else if (mine->rank <= 4) {
+    } else if (group->data->rank <= 4) {
         damage *= 2;
     }
-    type = mine->type;
-    if (type == 6) {
+    if (group->data->type == 6) {
         damage *= 4;
     }
-    if (other->type == 6) {
+    if (enemy->data->type == 6) {
         damage *= 4;
     }
+    if (group->data->type == 2 || group->data->type == 5 || group->data->type == 7 || group->data->type == 8) {
+        damage /= 4;
+    }
+    type = enemy->data->type;
     if (type == 2 || type == 5 || type == 7 || type == 8) {
         damage /= 4;
     }
-    type = other->type;
-    if (type == 2 || type == 5 || type == 7 || type == 8) {
-        damage /= 4;
-    }
-    if (other->rank < 5) {
+    if (enemy->data->rank < 5) {
         damage /= 8;
     }
     if (damage > 0) {
         enemy->life -= damage;
-        if (other->move != 2 && other->move != 3) {
+        if (enemy->data->move != 2 && enemy->data->move != 3) {
             enemy->damage += damage;
         }
         if (enemy->life <= 0 || (rand() & 1)) {
