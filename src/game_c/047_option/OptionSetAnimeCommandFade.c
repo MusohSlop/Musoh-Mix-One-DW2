@@ -70,7 +70,9 @@ static __inline__ unsigned int Selected(int menu, unsigned int row, OptionComman
     int eligible;
     unsigned int type;
 
-    if (menu >= MENU_COUNT || row >= MENU_ROW_COUNT)
+    if (menu >= MENU_COUNT)
+        return 0;
+    if (row >= MENU_ROW_COUNT)
         return 0;
     eligible = 0;
     type = command->type;
@@ -105,10 +107,9 @@ void OptionSetAnimeCommandFade(int frame, int type, int menu, int selected_messa
 {
     OptionMenu *data;
     OptionCommand *command;
-    OptionRow *rowdata;
     unsigned int row, item;
     unsigned int selection;
-
+    OptionCommand *cmd;
     if (menu >= MENU_COUNT)
         return;
     data = &ost[menu];
@@ -116,32 +117,25 @@ void OptionSetAnimeCommandFade(int frame, int type, int menu, int selected_messa
     for (row = 0; row < MENU_ROW_COUNT && (command = &data->rows[row].label)->id != END_COMMAND; row++) {
         OCommandMsgSetAnime(frame, command->id + LABEL_ID_OFFSET, type, selected_message, 0, 0, 0);
         selection = Selected(menu, row, command);
-        rowdata = &data->rows[row];
-        for (item = 0; item < ROW_OPTION_COUNT; item++) {
-            command = &rowdata->items[item];
-            switch ((unsigned int)command->type) {
+        for (item = 0; item < ROW_OPTION_COUNT;) {
+            cmd = &data->rows[row].items[item];
+            switch ((unsigned int)cmd->type) {
+            default: item++; continue;
             case 1:
-                if (selection == item)
-                    OCommandMsgSetAnime(frame, command->id + LABEL_ID_OFFSET, type, selected_message, 0, 0, 0);
+                if (selection != item) { item++; continue; }
+                OCommandMsgSetAnime(frame, cmd->id + LABEL_ID_OFFSET, type, selected_message, 0, 0, 0);
                 break;
-            case 2:
-            case 3:
-            case 4:
-            case 5:
-            case 6:
-            case 7:
-            case 8:
-            case 9:
-                OCommandMsgSetAnime(frame, command->type + STYLE_ID_OFFSET, type, 0, 0, 0, 0);
-                break;
+            case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9:
+                OCommandMsgSetAnime(frame, cmd->type + STYLE_ID_OFFSET, type, 0, 0, 0, 0); break;
             case 10: {
                 int handle = ocp->bgm_title.handle;
                 if ((unsigned int)handle < NO_TEXT_HANDLE)
                     KPutsFade(handle, type == FADE_OUT, FADE_FRAMES);
-                OCommandMsgSetAnime(frame, command->type + STYLE_ID_OFFSET, type, 0, 0, 0, 0);
+                OCommandMsgSetAnime(frame, cmd->type + STYLE_ID_OFFSET, type, 0, 0, 0, 0);
                 break;
             }
             }
+            item++;
         }
     }
     ClearMessages();

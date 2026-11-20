@@ -1,0 +1,10 @@
+Local-alloc simulator (s3 helpers TT/WW, used to match OBackMake).
+
+lalloc_sim.py LREG "(code_label N " : re-runs GCC 2.95 local-alloc qty priority/assignment for one basic block of a
+  -dl dump (trial.i.lreg), printing each qty, its priority and the hard register it gets. SUM=0 env disables tied-ref
+  summing. Check it reproduces the build's own allocation first.
+lalloc_reord.py SRC DST "(code_label N " "A<B" ... : writes a copy of the dump with insn uid A moved just before uid B,
+  so lalloc_sim.py can test which sched1 order gives the original's allocation. Then find a source change that makes
+  sched1 issue that order (tied-priority insns issue in source order).
+Typical loop: dump with tr.py ... --flag=-dl, copy trial.i.lreg locally, run reord + sim per candidate move, compare
+  to the allocation read off the original's listing.

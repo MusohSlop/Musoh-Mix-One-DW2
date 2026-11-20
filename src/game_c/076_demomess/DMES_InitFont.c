@@ -23,44 +23,39 @@ extern void GSPRM_InitVif1Code(unsigned int *packet, unsigned int count);
 extern void GSPRM_InitSprtPacket(GsprmSprtPacket *sprite, u_long64 tex0,
                                GsprmTexInfo *info, int z);
 
+static __inline__ void DMES_SetTexSize(GsprmTexInfo *t, int clut, int filter, int w, int h)
+{
+    t->w = w;
+    t->h = h;
+    t->clut = clut;
+    t->filter = filter;
+}
+
 void DMES_InitFont(void)
 {
     GsprmTexInfo info;
     DMesSprite *sprite;
     DMesPacket *packet;
-    int i, j, chara;
-    const int *glyph;
+    int i, j;
+    DMesXY *pos;
 
     DMesTimer = 0;
     for (i = 0; i < 2; i++) {
         packet = &DMesPktFont[i];
-        GSPRM_InitVif1Code(packet->vif, sizeof(packet->sprite) / sizeof(packet->vif));
-        sprite = packet->sprite;
-        j = 0;
-        glyph = DMesCharaData;
-        do {
-            const DMesXY *position = &DMesXYPos[j];
-            int row;
-
-            chara = *glyph++;
-            row = chara / 8;
-            info.u = (chara - row * 8) * 32;
-            info.w = 32;
-            info.x = position->x;
-            info.y = position->y;
-            info.v = row * 32;
-            info.clut = 1;
-            info.h = 32;
-            info.filter = 0;
-            j++;
-            GSPRM_InitSprtPacket(&sprite->packet,
-                (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[81].address >> 6) << 37),
-                &info, 0xffff);
-            sprite->packet.xyz1.x = (gScreenX + ((unsigned short)position->x + 24)) << 4;
-            sprite->packet.xyz1.y = (gScreenY + (position->y + 24) / gResV_div) << 4;
+        GSPRM_InitVif1Code(packet->vif, 117);
+        for (j = 0; j < 9; j++) {
+            sprite = &packet->sprite[j];
+            pos = &DMesXYPos[j];
+            info.x = pos->x;
+            info.y = pos->y;
+            info.u = (DMesCharaData[j] % 8) * 32;
+            info.v = (DMesCharaData[j] / 8) * 32;
+            DMES_SetTexSize(&info, 1, 0, 32, 32);
+            GSPRM_InitSprtPacket(&sprite->packet, (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[1 + 80].address >> 6) << 37), &info, 0xffff);
+            sprite->packet.xyz1.x = (gScreenX + ((unsigned short)pos->x + 24)) << 4;
+            sprite->packet.xyz1.y = (gScreenY + (pos->y + 24) / gResV_div) << 4;
             sprite->packet.xyz1.z = 0xffff;
             sprite->packet.env.alpha.data = 0x8000000044ULL;
-            sprite++;
-        } while (j < 9);
+        }
     }
 }
