@@ -25,7 +25,7 @@ Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
 ## State (update every round)
 
 - Rounds 61-65 (11-20 03:15Z-04:15Z): patch 12 merged by main (9298e7e0); OpenGobjectFile and sceGsSetDefDispEnv exact and
-  committed (ac06875c, e46a584b) but not gated: gate.py needs a proof base that includes the pin12 merge (asked main). Helpers
+  gated and recorded (tip e515058f, proof base 6560da54). Helpers
   are resumed with SendMessage: A = af79c3c61ddc720b5 (init_stage_fog 2, draw_event_flag 2), B = a7b4cd9c04f4ae250
   (ShiftOfView 14, still_gtmake 24), C = a013cc3c627aa74ae (g_SetEventSpecial 2, _initRefImages 137); all claims mine.
   New lever (C): repeated divisions leave silent div_traps that still take sched2 issue slots; jump2's delete_noop_moves
