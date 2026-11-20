@@ -131,7 +131,7 @@ void get_next_field(Group *group)
     again2: /* FAKEMATCH: the original has a block boundary here at gcse time, so its flags load starts a block
                (antloc for 2.95 PRE), the else-if load below becomes redundant and reads the PRE register t3.
                The never goto gives this label a use, so cse1 starts a fresh block here and keeps the nb test;
-               cse1 then folds the goto, gcse's last cprop folds nb == 0 after PRE, and jump deletes the test. */
+               the nb test survives cse1, gcse and loop; cse2 folds it once the label is unused. */
         if (nb)
             return;
         if (target->field_flags & group->field_flags) {
