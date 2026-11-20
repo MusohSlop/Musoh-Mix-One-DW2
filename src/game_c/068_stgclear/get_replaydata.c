@@ -18,17 +18,18 @@ static inline GroupInfo *get_group(int side, int index)
     (side * sizeof(group_info[0]) + index * sizeof(GroupInfo)));
 }
 
-static inline int FirstPlayerRecord(void){
- int index=0;
- if(!get_group(0,maindata.army[0][0].leader)->data->side)return 0;
-again:
- if(++index>=11)return 11;
- if(get_group(0,maindata.army[0][index].leader)->data->side)goto again;
- return index;
-}
 static inline int HasReplayRecord(int side,int index,Army *record){
  int valid=1,first=11;
- if(!side)first=FirstPlayerRecord();
+ if(!side){
+  int i=0;
+  Army *p;
+  if(!get_group(0,maindata.army[0][0].leader)->data->side)first=0;
+  else{
+  again:
+   ++i; p=&maindata.army[0][i];
+   if(i<11){ if(get_group(0,p->leader)->data->side)goto again; first=i; }
+  }
+ }
  if(side==0 && first<11 && index==11)valid=0;
  else if(record->leader==255)valid=0;
  else if(!record->deadtime)valid=0;
