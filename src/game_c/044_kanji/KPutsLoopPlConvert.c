@@ -19,6 +19,7 @@ void KPutsLoopPlConvert(int id, unsigned int time)
     int left;
     int top, bottom, x;
     unsigned int i;
+    LoopGlyphAnimation *p;
     unsigned short loop_id = kc.loop_id;
 
     if (loop_id == 0x100) {
@@ -37,34 +38,34 @@ void KPutsLoopPlConvert(int id, unsigned int time)
     x = 0;
     for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
         const GlyphSprite *glyph = (const GlyphSprite *)KspbufSelect(1, i)->vertex;
-        LoopGlyphAnimation *p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
         int x0 = ((unsigned short)glyph->vertex[0].xyz.x >> 4) - gScreenX;
         int y0 = ((unsigned short)glyph->vertex[0].xyz.y >> 4) - gScreenY;
         int x1 = ((unsigned short)glyph->vertex[3].xyz.x >> 4) - gScreenX;
-        int y1 = ((unsigned short)glyph->vertex[3].xyz.y >> 4) - gScreenY;
         int w = x1 - x0;
+        int y1 = ((unsigned short)glyph->vertex[3].xyz.y >> 4) - gScreenY;
+        int l;
 
         if (top == 0) {
             top = y0;
             bottom = y1;
         }
-        p->right = x + w;
-        p->step = 0;
-        p->counter = 0;
-        p->active = 1;
-        p->left = x;
-        p->top = top;
+        l = x, x = l + w + 1;
+        p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
         p->time = time;
+        p->active = 1;
+        p->left = l;
+        p->right = l + w;
+        p->top = top;
         p->mode = 6;
         p->bottom = bottom;
         p->extent = 0;
-        x = x + w + 1;
+        p->step = 0;
+        p->counter = 0;
     }
     x += 640;
     left = x - (x < left ? x : left);
     for (i = kc.entry[id].start; i <= kc.entry[id].end; i++) {
-        LoopGlyphAnimation *p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
-
+        p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
         p->extent = x;
         p->step = time ? 640 / time : 640;
         p->time = x;
