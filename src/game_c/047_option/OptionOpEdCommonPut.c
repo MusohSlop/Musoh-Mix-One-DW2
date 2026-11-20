@@ -149,7 +149,6 @@ static inline void SetAlpha(int frame,int id,u64 alpha){
  }
 }
 
-static inline PortraitImage *GetInfo(int index){return &oid[index];}
 void OptionOpEdCommonPut(int frame){
  int i,x,y;OptionCommand *command;
  for(i=3;i<14;i++){
@@ -158,13 +157,12 @@ void OptionOpEdCommonPut(int frame){
  }
  if(ocp->group==10){ocp->effect[15]=0;ocp->effect[14]=0;}
  else {
-  PortraitImage *info;
   if(ocp->mode){ocp->effect[15]=1;Pulse630(frame,15,128,128,128,255,255,255);}
   else ocp->effect[15]=0;
-  info=GetInfo(ocp->position+72);y=info->y;x=info->x;Position630(frame,15,x,y,32,32);
+  y=oid[ocp->position+72].y;x=oid[ocp->position+72].x;Position630(frame,15,x,y,32,32);
   if(ocp->mode>=2){ocp->effect[14]=1;Pulse630(frame,14,128,128,128,255,255,255);}
   else ocp->effect[14]=0;
-  info=GetInfo(ocp->character+44);y=info->y-2;x=info->x-1;Position630(frame,14,x,y,34,36);
+  y=oid[ocp->character+44].y-2;x=oid[ocp->character+44].x-1;Position630(frame,14,x,y,34,36);
  }
  OptionOpEdSelKaoPut(frame);OptionOpEdExtKaoFade(frame);
  for(i=62;i<73;i++){
