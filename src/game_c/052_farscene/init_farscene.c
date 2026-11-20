@@ -21,7 +21,7 @@ void init_farscene(void){
  int frame,j;
  Gour152*g;
  Sprite152*top,*corner,*bottom;
- gScreenX;
+ x=gScreenX;
  y=gScreenY;
  w=gResH;
  h=gResV/2;
@@ -60,6 +60,7 @@ void init_farscene(void){
   g->vertex[3].color=SCE_GS_SET_RGBAQ(sky_col[stage][0],sky_col[stage][1],sky_col[stage][2],0x80,1);
   for(j=0;j<4;j++,top++){
    Sprite152*p=top;
+   {int never=j<0;if(never&2)j=0;} /* FAKEMATCH: never&2 is 0 only for combine; the dead j set keeps j (s3) ahead of x (s4) in global alloc */
    init_spritex_tag(p,Fscene_tex0[texture+j%2],1);
    p->u0=0;
    p->v0=0;

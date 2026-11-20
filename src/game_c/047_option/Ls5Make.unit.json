@@ -23,5 +23,6 @@
   "s3_r28_helperGG": "84: shared global x (p110) lands in t1 because local quotient q1 (p335, mflo a2) overlaps vertex 2's x (original keeps a2 free); vertex 0 gScreenX/sum/x<<4 all tie into t2 (orig t4,v0,t3 with 0xffff in t2); colour chain copies. x0 + gScreenX everywhere 79 but wrong operand order (orig addu v0,v0,s7).",
   "s3_r29_helperOO": "84: shared x for vertex 0 105, function-scope q no change, x = s << 4 via a block operand 84, x = gScreenX + xN; x <<= 4 180-202, vertex[4] copy forms all 84.",
   "s3_r29_helperRR": "84->73: only vertex 3 written x=(x3+gScreenX)<<4 (gScreenX a1, x3 v0, gResV_div v1 as in the original). Left: addu operand order (ours v0,v0,a1 vs v0,a1,v0), shared x t1 (orig a2), 0xffff t3 (orig t2), colour-chain copy order. Other per-vertex swaps 84-297.",
-  "s3_r29_helperTT": "A global gScreenX temp gives the original operand form at vertex 3 but costs everywhere else (143-492)."
+  "s3_r29_helperTT": "A global gScreenX temp gives the original operand form at vertex 3 but costs everywhere else (143-492).",
+  "s4_r30": "Stays 73 (s4 helper): 8 vertex-3 forms x 5 vertex-0 forms; vertex-0 form has no effect, every vertex-3 alternative 84+."
 }

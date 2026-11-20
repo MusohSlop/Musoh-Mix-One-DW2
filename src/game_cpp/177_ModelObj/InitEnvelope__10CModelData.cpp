@@ -29,6 +29,10 @@ union SEnvelopeVertexRef {
 };
 }
 
+namespace {
+union UInt { int i; };
+union USkel { SSkeletonObj *p; };
+}
 bool CModelData::InitEnvelope()
 {
     if (!skinnedCount) return true;
@@ -51,12 +55,15 @@ bool CModelData::InitEnvelope()
         SSkeletonObj *object=GetSkeleton(i);
         SNodeData *node=object->node;
         if (node->vertices*node->shapes) {
+            SBlendVertex *p;
             envelope->node=i;
-            envelope->source=((SEnvelopeNode *)node)->vertices;
+            p=((SEnvelopeNode *)node)->vertices;
+            envelope->source=p;
             object->envelope=envelope;
-            envelope->output=vertices;
-            envelope++;
+            p=vertices;
             vertices+=node->vertices;
+            envelope->output=p;
+            envelope++;
         }
         if (object->node->targets) {
             int count=object->node->targets;
@@ -92,7 +99,7 @@ bool CModelData::InitEnvelope()
 process_envelope:
         {
             envelopeCount++;
-            SEnvelopeData *envelope=GetSkeleton(prim->state.fields.node)->envelope;
+            SEnvelopeData *envelope=((USkel *)&skeleton)->p[prim->state.fields.node].envelope;
             int count=((const SEnvelopePacketHeader *)prim->packet)->count;
             SEnvelopeVertexRef *refs=(SEnvelopeVertexRef *)((UI80 *)prim->packet+(count*3+10)/4);
             if (count) {
