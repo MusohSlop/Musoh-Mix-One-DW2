@@ -1,23 +1,24 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721-divnop",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "tier": "exact",
- "state": "nonmatching",
- "functions": [
-  "0x2b8c80"
- ],
- "score": 522,
- "blocker": "FirstPlayerRecord is a goto loop (original: no loop.c hoisting/strength reduction, madd per iteration, index 0 checked before the loop); remaining: frame==0 register allocation/spill slots",
- "note": "Use shared 656-byte Army and 80-byte GroupInfo records. Original reads at army offsets 0x258, 0x260 and 0x264 select the leader, decide opening rank by appearance time and test replay eligibility by deadtime. Original group definition bytes hold facing at 0x04, name at 0x0a, side at 0x10 and appearance kind at 0x13. Preserve the previous, sampled and displayed replay row copies. Byte-neutral at score 522, whole 2028/2020 B MISMATCH with 33 grounded relocations and no owned data.",
- "s3_profile": "s3 r17: moved to 990721-divnop with the TU (the six exact 068 units use it since tip b65b5195); same score under both compilers."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop",
+    "--assembler-version",
+    "2.9-ee-991111a"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "tier": "exact",
+  "state": "nonmatching",
+  "functions": [
+    "0x2b8c80"
+  ],
+  "score": 463,
+  "blocker": "FirstPlayerRecord is a goto loop (original: no loop.c hoisting/strength reduction, madd per iteration, index 0 checked before the loop); remaining: frame==0 register allocation/spill slots",
+  "note": "Use shared 656-byte Army and 80-byte GroupInfo records. Original reads at army offsets 0x258, 0x260 and 0x264 select the leader, decide opening rank by appearance time and test replay eligibility by deadtime. Original group definition bytes hold facing at 0x04, name at 0x0a, side at 0x10 and appearance kind at 0x13. Preserve the previous, sampled and displayed replay row copies. Byte-neutral at score 522, whole 2028/2020 B MISMATCH with 33 grounded relocations and no owned data.",
+  "s3_profile": "s3 r17: moved to 990721-divnop with the TU (the six exact 068 units use it since tip b65b5195); same score under both compilers.",
+  "r5_s5_r18": "s5 r18 helper AF: 522 -> 463 plain: CopyReplayCode(0,2) written out on the function-level side (counter reuse stops the PRE side+1 hoist; loop.c reduces the outer givs as the original), group pointer read once in two steps, rank as if/else stores, blk move. Left: frame==0 allocation and spills (80 in s8, five stack spills), FirstPlayerRecord loop's 600 offset form (other forms make loop.c hoist maindata)."
 }

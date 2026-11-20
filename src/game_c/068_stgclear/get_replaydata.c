@@ -58,22 +58,23 @@ void get_replaydata(int frame){
    Army *record=maindata.army[side];
    view=cl0buf;
    for(index=0;index<12;++index,++record){
+    GroupInfo *group;
     GroupData *definition;
     int name_id;
     if(!HasReplayRecord(side,index,record))continue;
     view->ranks[side][used]=0;
     view->replay_index[side][used]=index;
     view->opponent[side][used]=-1;
-    definition = ((GroupInfo *)((unsigned char *)&group_info
-        + (record->leader * (int)sizeof(GroupInfo) + side_offset)))->data;
-    if(!definition->side)view->has_player=1;
-    definition = ((GroupInfo *)((unsigned char *)&group_info
-        + (record->leader * (int)sizeof(GroupInfo) + side_offset)))->data;
+    group = &group_info[0][record->leader];
+    group = (GroupInfo *)((unsigned char *)group + side_offset);
+    if(!group->data->side)view->has_player=1;
+    definition = group->data;
     /* The shared GroupData view leaves the facing byte at +0x04 unnamed. */
-    view->direction[side][used]=definition->pad0[4];
     name_id=definition->name;
+    view->direction[side][used]=definition->pad0[4];
     if(record->appeared>0){
-     view->ranks[side][used]=definition->appear==4?2:3;
+     if(definition->appear==4)view->ranks[side][used]=2;
+     else view->ranks[side][used]=3;
     }else{
      int other=side^1,other_index,other_used=0;
      Army *other_record=maindata.army[other];
@@ -102,7 +103,10 @@ void get_replaydata(int frame){
  }
  /* Save the next cells before updating the models for the current frame. */
  get_replaydata1(frame+1,0);
- CopyReplayCode(0,2);
+ for(side=0;side<2;++side){
+  int index;
+  for(index=0;index<cl0buf->counts[side];++index)cl0buf->code[side+2][index]=cl0buf->code[side][index];
+ }
  get_replaydata1(frame,1);
  CopyReplayStars(0,2);
  if(frame==0)CopyReplayStars(2,4);
