@@ -195,9 +195,10 @@ void set_minimap_unit_unit(float *pos, MiniMatrix *view)
                     c[3] = 128;
                     tt = u->timer;
                     if (tt < 60) {
-                        c[1] += (112 - c[1]) * tt / 60;
+                        tt = (112 - c[1]) * tt;
+                        c[1] += tt / 60;
                         { int k = 128; c[0] = k; }
-                        c[2] += (112 - c[2]) * tt / 60;
+                        c[2] += tt / 60;
                     } else {
                         c[1] = 112 - (112 - c[1]) * (tt - 60) / 60;
                         { int k = 128; c[0] = k; }
