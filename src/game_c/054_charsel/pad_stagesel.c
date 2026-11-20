@@ -59,11 +59,9 @@ int pad_stagesel(void)
         ssel_buff->direction = STAGE_MOVE_LEFT;
         ssel_buff->transition_frames = TRANSITION_FRAMES;
         ssel_buff->previous_stage = ssel_buff->current_stage;
-        index = ssel_buff->current_stage;
-        for (attempt = 0; attempt < STAGE_COUNT; attempt++) {
-            int candidate = index - 1;
-
-            index = candidate < 0 ? STAGE_COUNT - 1 : candidate;
+        index = ssel_buff->current_stage - 1;
+        for (attempt = 0; attempt < STAGE_COUNT; attempt++, index--) {
+            if (index < 0) index = STAGE_COUNT - 1;
             if (can_use_stage[index]) {
                 ssel_buff->current_stage = index;
                 break;
@@ -73,12 +71,10 @@ int pad_stagesel(void)
         msSeOnMenu(0, 112);
         ssel_buff->direction = STAGE_MOVE_RIGHT;
         ssel_buff->transition_frames = TRANSITION_FRAMES;
-        index = ssel_buff->current_stage;
-        ssel_buff->previous_stage = index;
-        for (attempt = 0; attempt < STAGE_COUNT; attempt++) {
-            int candidate = index + 1;
-
-            index = candidate % STAGE_COUNT;
+        ssel_buff->previous_stage = ssel_buff->current_stage;
+        index = ssel_buff->current_stage + 1;
+        for (attempt = 0; attempt < STAGE_COUNT; attempt++, index++) {
+            index %= STAGE_COUNT;
             if (can_use_stage[index]) {
                 ssel_buff->current_stage = index;
                 break;
