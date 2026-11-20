@@ -31,11 +31,14 @@ void set_leader_name(int army)
     if ((unsigned)army > 1)
         return;
     {
-        int side = army;
-        int i, slot, y;
+        int side;
+        int i, slot, x, y;
         const char *name;
         unsigned char *gb;
 
+        /* FAKEMATCH: do/while(0) wrapper. Its loop notes weight the side copy at depth 2, so side
+           reaches 14 refs and outranks i for s3 as in the original. */
+        do { side = army; } while (0);
         for (i = 0; i < 12; i++) {
             if (cl0buf->leader_font_slots[side][i] >= 0) {
                 g_clear_font_moji(&cl0buf->font, cl0buf->leader_font_slots[side][i]);
@@ -61,9 +64,14 @@ void set_leader_name(int army)
                 draw_name:
                     gb = (unsigned char *)group_info;
                     name = chara_name[((GroupInfo *)((side * sizeof(group_info[0]) + ((Army *)((unsigned char *)&maindata + (side * sizeof(maindata.army[0]) + cl0buf->replay_index[side][i] * sizeof(Army))))->leader * sizeof(GroupInfo)) + gb))->data->name];
+                    x = cl0_leader_xy[side].x;
                     y = cl0_leader_xy[side].y + slot * 24;
                     cl0buf->leader_font_slots[side][slot] = g_set_font_moji(
-                        &cl0buf->font, name, cl0_leader_xy[side].x, y, 66, 22, 1);
+                        &cl0buf->font, name, x, y, 66, 22, 1);
+                    /* FAKEMATCH: identical arms. flow deletes the dead slot++ arms; the sign test gives the
+                       hoisted cl0_leader_xy base two loop refs, so it outranks the y base for s6, and jump2
+                       deletes the empty test. */
+                    if ((int)cl0_leader_xy < 0) slot++; else slot++;
                     break;
                 }
             }
