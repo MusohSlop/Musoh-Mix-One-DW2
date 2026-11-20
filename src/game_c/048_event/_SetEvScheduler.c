@@ -165,7 +165,6 @@ void _SetEvScheduler(EventScript *arg0) {
     s32 parent_horse_motion;
     f32 *camera_pos;
     f32 *camera_at;
-    f32 temp_f24;
     EventMotionState *temp_s1;
     EventMotionState *temp_s1_2;
     EventMotionState *temp_s1_3;
@@ -174,14 +173,13 @@ void _SetEvScheduler(EventScript *arg0) {
     f32 temp_f12;
     f32 temp_f22;
     f32 temp_f23;
+    f32 temp_f24;
     f32 temp_f2;
     f32 var_f12;
     f32 var_f1;
     f32 var_f1_2;
     f32 var_f20;
-    f32 var_f20_2;
     f32 var_f21;
-    f32 var_f21_2;
     f32 var_f2_2;
     f32 var_f3;
     int temp_s1_9;
@@ -257,12 +255,20 @@ void _SetEvScheduler(EventScript *arg0) {
                         case 0x0:
                             basepos[3] = 1.0f;
                             base = (EventBaseParameters *) (command + 2);
-                            var_f3 = -(((f32) base->angle * 3.1415927f) / 180.0f);
+                            angle = -(((f32) base->angle * 3.1415927f) / 180.0f);
                             basepos[2] = -(f32) base->z;
                             basepos[0] = (f32) base->x;
                             basepos[1] = -(f32) base->y;
-                            angle = var_f3;
-                            var_f3 = normalize_heading(var_f3);
+                            {
+                                float source = angle;
+                                if (source > 3.1415927f) {
+                                    var_f3 = source - 6.2831855f;
+                                } else {
+                                    var_f3 = source;
+                                    if (var_f3 <= -3.1415927f)
+                                        var_f3 += 6.2831855f;
+                                }
+                            }
                             angle = var_f3;
                             ee_unit_matrix(EvBaseMATRIX);
                             ee_vu0_rot_matrix_y(EvBaseMATRIX, EvBaseMATRIX, var_f3);
@@ -292,8 +298,8 @@ void _SetEvScheduler(EventScript *arg0) {
                             float actor_x, actor_y, actor_z, actor_angle;
                             basepos[0] = (f32) FIELD(command, s16 *, 6);
                             basepos[1] = -(f32) FIELD(command, s16 *, 8);
-                            basepos[3] = 1.0f;
                             basepos[2] = -(f32) FIELD(command, s16 *, 0xA);
+                            basepos[3] = 1.0f;
                             angle = event_actor_heading(FIELD(command, s16 *, 0xC), &angle);
                             sceVu0ApplyMatrix(basepos, EvBaseMATRIX, basepos);
                             actor_id = FIELD(command, u16 *, 2);
@@ -391,11 +397,11 @@ void _SetEvScheduler(EventScript *arg0) {
                             temp_s7_2 = (s8) FIELD(command, s16 *, 0xC);
                             parent_horse_motion = (s32) FIELD(command, u8 *, 0xE);
                             temp_a1_3 = *temp_s0_2;
-                            var_f20_2 = (f32) FIELD(command, s16 *, 0xA);
-                            temp_f24 = EvBaseMATRIX[3][2];
-                            var_f21_2 = (f32) FIELD(command, s16 *, 0x10);
-                            temp_f22 = EvBaseMATRIX[3][0];
+                            var_f20 = (f32) FIELD(command, s16 *, 0xA);
+                            var_f21 = (f32) FIELD(command, s16 *, 0x10);
                             temp_f23 = EvBaseMATRIX[3][1];
+                            temp_f24 = EvBaseMATRIX[3][2];
+                            temp_f22 = EvBaseMATRIX[3][0];
                             if (temp_a1_3 == NULL) {
                                 actor = getList(5);
                                 if (actor != NULL) {
@@ -416,9 +422,9 @@ block_57:
                                 model->setup_flags = 0;
                                 model->motion.position[3] = 1.0f;
                                 model->id = (s8) temp_s3_2;
+                                model->motion.position[0] = temp_f22;
                                 model->motion.position[1] = temp_f23;
                                 model->motion.position[2] = temp_f24;
-                                model->motion.position[0] = temp_f22;
                                 model->motion.position[1] = get_height2(model->motion.position, normal, &ground1, 1);
                                 model->motion.heading = var_f1;
                                 model->model_id = unit_data_table[temp_s4_2][0];
@@ -430,10 +436,10 @@ block_57:
                                     model->motion_type = (u8) temp_s5_2;
                                     init_motion_table(temp_s1_3, model->motion_type);
                                 }
-                                if (var_f20_2 < 1.0f) {
-                                    var_f20_2 = 1.0f;
+                                if (var_f20 < 1.0f) {
+                                    var_f20 = 1.0f;
                                 }
-                                set_motion(var_f20_2, parent_motion, temp_s1_3);
+                                set_motion(var_f20, parent_motion, temp_s1_3);
                                 if (parent_horse != 0) {
                                     if (RideHorse(model, 0) != 0) {
                                         temp_s1_4 = temp_s1_3->horse;
@@ -443,10 +449,10 @@ block_57:
                                             } else {
                                                 change_motion_type(temp_s1_4, -1);
                                             }
-                                            if (var_f21_2 < 1.0f) {
-                                                var_f21_2 = 1.0f;
+                                            if (var_f21 < 1.0f) {
+                                                var_f21 = 1.0f;
                                             }
-                                            set_motion(var_f21_2, parent_horse_motion, temp_s1_4);
+                                            set_motion(var_f21, parent_horse_motion, temp_s1_4);
                                         }
                                     }
                                 } else {
