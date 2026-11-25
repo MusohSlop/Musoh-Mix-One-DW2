@@ -90,12 +90,19 @@ Restart it after it exits. Disable the task only through Daniel.
   rebuild_sdk_assisted.py --jobs 8 then verify_all.py --jobs 8 in /home/dw2/wt/mainscratch, two status blobs into a commit on C.
 - 11-25 19:10Z hourly cycle: s2 40b0e3d1 (move_comalgo, msSePointEnv, SetViewOneShot; three of the former parked rows) and s3 fa3326f6:
   3,672/3,704, 1,150,108 B, 97.16%, 32 left. msSePointEnv and SetViewOneShot are tier exact-macro, no FAKEMATCH.
+- 11-25 19:54Z header: 125_Scene08.h Actor251::active is int. Full proof of 5355d7c1: 3,679 exact (3,018 + 456 + 205), 0 failed claims,
+  SetupCut4/SetupCut6 exact; refresh commit 1abc05be, merged as 569371b7, proof base 1abc05be, prove('HEAD') PASS afterwards.
+  Follow-up for s3: Init__8CScene08 can use the header instead of its local struct copy.
+- 11-25 19:44Z cycle by hand: s2 326f548b (056_eventini's four exact units on 990721-shortloop/991111-01-swap; the TU is uniform now except the open
+  row init_event_motion, s2 8c7b1791, FAKEMATCH, waits for its gate). 19:40Z: s2 a9959944 (draw_event_flag FAKEMATCH, ScissorTriangle,
+  g_SetEventNameDynamic) and s3 b55f8acf (SetAutomaticLightInfo, Init__8CScene08, get_replaydata, MKNJ_DrawName, CollisionDetectLine):
+  3,679/3,704, 1,160,512 B, 98.04%, 25 left.
 
 ## Next
 
 1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
    when a lane report changed in between).
-2. On a full-proof request or a header/tool merge: the procedure in State. Proof base b00f568b (11-25 18:52Z).
+2. On a full-proof request or a header/tool merge: the procedure in State. Proof base 1abc05be (11-25 19:54Z).
 3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
 4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
 5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.
