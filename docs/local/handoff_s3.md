@@ -25,10 +25,16 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
 - Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
   forms; closed MKNJ_SetCharaName 128 -> 0).
-- Next rows: `KCNT_DrawCombo` (350 after a climb; fresh rewrite), `AddTextureFromDIB` (225),
-  `set_menu_VS` (250), `SearchLine` (273), `CreateFlagData` (174), `draw_model_vu1` (91), `WriteFrameBuffer` (86), `InitEnvelope` (75), `battle_algo` (80),
-  `SetGraphicMode` (105), `InitGraphics` (69), `KMakeSp` (308), `_getRef0` (611), parked `Option*` rows. blk climbs gave nothing on battle_algo, draw_model_vu1,
+- Next rows: `WriteFrameBuffer` (13, see State), `KCNT_DrawCombo` (208; only the j-loop preheader order), `AddTextureFromDIB` (129; fresh helper from the draft),
+  `set_menu_VS` (250), `SearchLine` (273), `CreateFlagData` (174), `draw_model_vu1` (91), `InitEnvelope` (75), `battle_algo` (80),
+  `SetGraphicMode` (105), `InitGraphics` (69), `KMakeSp` (308), `_getRef0` (611). blk climbs gave nothing on battle_algo, draw_model_vu1,
   set_menu_VS, SearchLine, SetGraphicMode.
+- Lever (s2, init_stage_fog, 11-25): after reload an argument register holding a pointer has no alias base, so in sched2 stores through it conflict only by
+  alias set; on one-slot-off rows retype one stored field (int, float or union) to change dependents and priority.
+- tb.py scores a C++ row as `score 10 invalid=1` unless env `T_SYM=<mangled symbol>` is exported in the same shell.
+- Lever (round 35, WriteFrameBuffer 86 -> 13): write each packet pair as one region with about 27 alternative cursor forms (`p[0];p[1];p+=2`, `q=p;p+=2;q[0]..`,
+  inline Put/Put2/Pair3 returning p, `({U*q=p++;*q=x;})`, ...) and let vclimb pick per pair: loop.c's giv combining follows the form.
+  A guarded `if (i < n) do {} while` gives a reload in the preheader that `for` lets PRE delete.
 - tb.py / tr2.py take UNIT without `.unit.json` (with it they print nothing), and a Windows path for the variant dir.
 - Round 34 levers: (1) move a block with its local array into an inline (`ProjectName` with its own `v[4]`): its stack address stays out of gcse PRE, so each
   call gets a fresh `addiu` and stores use the base register; arrays allocated last in the frame are a sign of this. (2) a free sched2 slot: `never = x & 1; p = &a[(never << 1) & 1];`
@@ -57,3 +63,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 - 11-25 (18:42Z-19:45Z, round 34): exact SetAutomaticLightInfo 2,124 B, Init__8CScene08 2,044 B, get_replaydata 2,020 B, MKNJ_DrawName 2,144 B,
   CollisionDetectLine 1,996 B (99 -> 0: (array[0] + x + z*16) address form, tail test duplicated in both arms, inline Kind()); all recorded. No claims held.
   KCNT_DrawCombo 373 -> 350 installed. For main: `active` in include/125_Scene08.h should be int (Init__8CScene08 keeps a local copy of the structs; SetupCut4/6 not retried).
+- 11-25 (19:40Z-20:40Z, round 35): no new exact. WriteFrameBuffer 86 -> 13 (installed; left: the loop's twin giv. The original keeps s0+24 in t0 and a copy a2
+  (`daddu a2,t0` before the loop, `daddu t0,a2` after `sw zero,0(t0)`), stores word 2 at -16(a2) and word 3 at -12(t0); ours has a2 = s0+8. Form b10 (word 2/3 as
+  p=Put2(p,..) twice, 22) shows the same twin copy on s0+28, so the right mix of forms should give it; but a full 1,680-variant cross
+  (word 0/1 form Pair3 or p[0];p[1], 20 forms of word 2/3, 42 forms of word 6/7) found nothing under 13: next vary word 4/5 and the image/transfer reads, or read the
+  -dL loop dump for which giv the original derives the s0+24 twin from).
+  AddTextureFromDIB 225 -> 129, KCNT_DrawCombo 350 -> 208 (197 with a climbed form). battle_algo: 3 vclimbs (forms and order, with spare[4]) best 91, no gain;
+  finding: in the original sched2 puts enemy->data's load first only because the dead `li v0,100` shares v0, so fix the local-alloc choice, not the order.
+  Main's Scene08 `active` int header is merged; Init__8CScene08 still keeps its local structs (optional cleanup).
