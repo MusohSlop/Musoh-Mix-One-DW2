@@ -36,8 +36,25 @@ sources), and a graft that changes an exact unit is not in the original's codege
   could be rewritten around it. Reopen one of them only if a second unit wants it.
 - Grafts that change no `.s` cannot be told apart from 1104 by this test; they are neither proven nor excluded.
 
-## mips.md (config/mips/mips.md, pending)
+## mips.md (config/mips/mips.md), 11-25 22:20Z to 22:40Z
 
-Toolchain thread's variants (read from `tcid/m.py`): every one carries the hunks at 990721 lines 2637-2645, 3270-3280 and 3290-3320; Mbase has
-only those, the others add one group each: Mmulacc (1930-2000), Mminmax (3370-3390), Mtrunc (4600-4650), Mmovti (5290-5340), Mslt (9680-9740).
-Built 21:56Z in `tcid/v/M*`; the thread sweeps them in its 22:20Z slot. Results go here.
+The toolchain thread built r00A (1104) plus one 991111-01 mips.md hunk each (`tcid/m.py`, builds `tcid/v/M*`) and compared the `.s` of all 1,548
+units (`tcid/c2_Mbase_Mmulacc_Mminmax_Mtrunc_Mmovti_Mslt.json`). Main checked every changed exact unit as a full object
+(`local-runtime/graft15/run2.py`, results `out2.json`) and scored the open rows whose `.s` changed.
+
+| Graft | 991111-01 hunk | `.s` changed | Full object | Open rows | Result |
+| --- | --- | ---: | --- | --- | --- |
+| Mbase | control (the hunks every variant carries) | 0 | | none | no effect |
+| Mmulacc | mul_acc_si clobber and mul_acc_si_elim (2 Nov) | 0 | | none | no effect |
+| Mminmax | min.s / max.s | 0 | | none | no effect |
+| Mmovti | movti_internal (20 Sep) | 0 | | none | no effect |
+| Mtrunc | fix_truncsfsi2 through cvt.w.s | 27 | 26 units MATCH on the 1104 baseline turn MISMATCH (18 TUs: 004_view x5, 098_feffect x5, the four libm kernels ...) | none | reject |
+| Mslt | slt/sle/sgt/sge_sf without c.olt/c.ole (10 Nov) | 195 | every one that is MATCH on the baseline stays MATCH (191); the 4 MISMATCH are on other profiles and miss on the baseline too | CollideWithParticle 33 -> 33 | no effect |
+
+Mslt changes only the text: on the EE FPU `c.lt.s` and `c.olt.s` assemble to the same word, so the 10 Nov compare change is
+byte-neutral here and says nothing about the build date. Its `.s` count alone (177 exact units) made it look contradicted; the
+full-object check is the one that decides.
+
+Decision (main, decision 9): nothing pinned. Of the 991111-01 changes after 990721, the 4 Nov reload fix (patch 15) is the only one
+the binary supports; trunc and the loop.c changes Lc and Ld contradict exact units, Lb, Xb and T one unit each, and the rest are
+byte-neutral on every unit.
