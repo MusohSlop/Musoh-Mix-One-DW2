@@ -19,37 +19,39 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- Done on 11-25: _SetEvScheduler, ChaseOfView, OCommandMsgOnOff (all MATCH, recorded tip 00209014).
-- Next rows by bytes per point: set_interpolate_motion (17, 1,612 B), CHumanObj ctor (33), check_near_unit (47 under
-  divnop-olddor+swap), AddStripSpr (47), KCNT_DrawCount (57), RenderTriangleScissor (28), rest from `next`.
-  KPutsVifTrans (31) is hE's row: read its report below or in the round report.
-- ShiftOfView is done too (owner changed by main, MATCH recorded at 8fa692e7; 3,504 B). CollideWithParticle (50) is legal now.
-- Profile rule: install a match only under the TU's exact-sibling profile; main re-profiled 27 TUs on 11-25 to
-  divnop-olddor + 991111-01-swap (check the sidecar compile keys of siblings first; OCommandMsgOnOff needed it).
+- Done on 11-25: _SetEvScheduler, ChaseOfView, OCommandMsgOnOff, ShiftOfView (20,252 B; tips 00209014, 8fa692e7).
+- FIRST: patch 14 (reload). KPutsVifTrans (installed 19, claim held) is checker MATCH on a trial cc1 where find_equiv_reg's dead
+  register stays the reload reg but is not inherited (hE). Candidates, all opt-in: A = inherit only if live before the insn
+  (replaces patch 11; `docs/local/s2_tools/patch14/14-reload-equiv-dead.patch`, guest `s2/hE/cc1_14`; every exact unit in the
+  hE sweep unchanged, but nonmatching CollideWithParticle 50 -> 64); B = keep 11 and add "dead and not a spill register"
+  (mode 4 of `DW2_EQDEAD` in guest `s2/hE/cc1_e`, source `s2/hE/reload1.c`; only KPutsVifTrans changes, hE recommends it, but it
+  is fitted to one row and its C++ sweep is missing). hE's runs used the od5d build for every profile. Next: sweep A and B over
+  all exact units on their own variants (scmp.py), package the winner on its own branch for main (tool files are main's), then
+  install KPutsVifTrans under the TU profile once pinned.
+- Then rows by bytes per point: set_interpolate_motion (17, 1,612 B), CHumanObj ctor (33), check_near_unit (47 under
+  divnop-olddor+swap), AddStripSpr (47), KCNT_DrawCount (57), RenderTriangleScissor (28), CollideWithParticle (50, legal now), rest
+  from `next`. Re-check `claim.py next` first: the scores moved.
+- Profile rule: install a match only under the TU's exact-sibling profile (27 TUs are now divnop-olddor + 991111-01-swap; re-profile
+  the sidecar when it carries the old one and re-run the checker).
 
 ## Helpers
 
-Brief: `docs/local/s2_tools/brief_1125.md` (one row, one name, guest scratch `/home/dw2/dw2-cache/s2/<NAME>/`). s3's scratch
-from 11-20 is not in the guest; the SetEv sources are saved in `docs/local/s2_tools/setev/` (best_au6.c = 6 with the
-case-4 device, best_au10_natural.c, ax_w2.c = 53). Other 11-20 helper scratch: Windows temp
-`claude/d0106eca2cdaa095/4873a517-.../scratchpad/helper*` (may be cleared).
+Brief: `docs/local/s2_tools/brief_1125.md` (one row, one name, guest scratch `/home/dw2/dw2-cache/s2/<NAME>/`; names hA to hE used).
+`docs/local/s2_tools/setev/` keeps the 11-20 SetEv sources. `s2/hC/cc1_arr` (DW2_P07OFF=1 DW2_ARR=1) prints allocate_reload_reg
+choices. A helper costs about 160k to 265k of its own tokens for one row; helper reports here cost 1k to 2k.
 
 ## Tool lane notes
 
-Ranking-rule half of the attempt done 11-25: no rule found (`docs/census/notes_s2_sched2_rules.md`, switches DW2_SV in bld/o11).
-Not done: the zero-byte-insn sources (struct initialisers in registers, function-value CLOBBER). main should copy the result
-to residue.md; this lane cannot edit it.
+Ranking-rule half done 11-25: no rule (`docs/census/notes_s2_sched2_rules.md`, copied to residue.md by main). Not done: zero-byte-insn
+sources (small-struct initialisers in registers, function-value CLOBBER) for the four sched2 rows.
+
+## Levers new today
+
+Dead u8 arm (`u8val & 0x100`) raises flow's set/ref counts (birthing boost, priorities); standalone body plus the no-clobber vadd
+helper; a fully duplicated arm advances last_spill_reg before jump2 cross-jumps it; `id*K+(base+off)` through a helper gives the daddu
+copy; pointers assigned at the top in struct order; declare a pointer per arm; drop zero-byte parameter copies.
 
 ## State (update every round)
 
-- 11-25: three matches recorded at 00209014 (16,748 B). hE on KPutsVifTrans still running at wrap-up. Claims: KPutsVifTrans.
-- Levers new today: dead u8 arm for birthing boost (SetEv); standalone body plus nomem vadd (CircleOfView); duplicate an arm the original
-  wrote twice so its reloads rotate last_spill_reg (hC/cc1_arr prints choices); id*K+(base+off) helper address gives daddu copy.
-- Context rule (coordinator, 11-25): restart at about 150k message tokens (about 225k total), not 150k total.
-- Profiles newly proven by main (legal only once main's re-profiles land): divnop/991111a in 141_ClothObj, divnop/991111-01-swap
-  in 135_OpeningManager, 990721/991111-01-swap in 008_mdlview, divnop/991111a in 072_mainknj.
-- Own rows under divnop-olddor + 991111-01-swap (scored 11-25): unchanged except RenderTriangleScissor 36 -> 28,
-  check_near_unit 53 -> 47, CollisionDetectFobjCamera 49 -> 55, set_interpolate_motion 17 -> 31, SetLightWithLocal 14 -> 18
-  (its sidecar profile is not a sibling profile). No new match.
-- The dead-arm device (u8 value & 0x100, REG_N_SETS/refs counted by flow, gone by jump2) closed _SetEvScheduler: use it on any
-  row where sched1's birthing boost or a global-alloc priority is one notch off.
+- 11-25: claims in hand: KPutsVifTrans (19). Weekly usage 3% at wrap-up.
+- Context rule (coordinator, 11-25): restart at about 150k message tokens (about 225k total).
