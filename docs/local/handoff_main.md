@@ -54,6 +54,11 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-25 17:20Z combined cc1 tested and not pinned (docs/census/notes_combo_cc1.md): 1,236 of 1,492 exact, no open row better.
 - EE_VU0_COLLISION_PROJECT_FLAGS ruled NO by the coordinator (lead only; s2 recorded it in 12776a42). Reopen only if a second function
   or SDK source shows the block.
+- 11-25 17:35Z header: CLightModelObj::InitEnvelope in 178_ModelObj.h is bool (ff85142e; void before; 177_ModelObj.h and the exact
+  definition already say bool). Full proof of ff85142e: 3,652 exact (3,002 + 445 + 205 units), 0 failed claims; merged as c8dd6482;
+  proof base fd14f59f. With it main's own CHumanObj ctor source (0x2ed390, owner s2) is MATCH in the guest, no FAKEMATCH, no pasted
+  headers; s2 installs it after merging main. CHorseObj ctor (score 16) carries inline classes of its own: not tested.
+- 11-25 17:27Z merged: SetupObjects (s3) and s2 tip e30dba2c (3 new exact). 52 rows left.
 
 ## Next
 
