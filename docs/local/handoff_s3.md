@@ -19,23 +19,29 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- Method that worked 11-25 (Bri_main 916 to 0, Bri_set 912 to 0, Bri_init 1217 to 0): one fresh xhigh helper per row with
-  `docs/census/notes_s3_helper_brief.md` (copy it to the session scratchpad; its SCRATCH is that folder) plus a row
-  paragraph; a second fresh helper (default effort under 60) starts from the first one's draft. About 250k-450k tokens each,
-  2-3% of the weekly limit per large row. Best yield first: largest bytes, rewrites.
-- Next rows: `init_stagesel` (520, 2,456 B), `calc_unit_matrix` (253, 3,340 B), `set_charsel` (156), `init_charsel` (162),
-  `draw_farscene` (333), `RenderTriangle3` (348), `SetAutomaticLightInfo` (359), `Init__8CScene08` (139), `get_replaydata` (138),
-  `MKNJ_DrawName` (133), `CollisionDetectLine` (99), `set_menu_VS` (250, last 060 row), `KCNT_DrawCombo` (373), `SearchLine` (273).
-- `RenderTriangle3` lead (s2): levers of exact RenderTriangleScissor: inline operator= over sceVu0CopyVector, light[c]/out[c]
-  indexing, an inline member returning a value.
-- Helpers overran the 150k budget (213k-447k); say the budget again in the row prompt and make them report by 60 calls.
-- Profiles: open units already carry their TU's 11-25 profile (mostly 990721-divnop-olddor / 991111-01-swap). 135 InitGraphics does
+- Method that works (11-25: 8 rows to 0 in one session): one fresh helper per row (xhigh for scores over 200, default below) with
+  `docs/census/notes_s3_helper_brief.md` (SCRATCH = your session scratchpad) plus a row paragraph: rewrite plainly from the
+  listing on the idioms of the newest exact siblings, combine changes that each score worse alone. A second fresh helper starts
+  from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
+- Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
+  forms; closed MKNJ_SetCharaName 128 -> 0).
+- Next rows: `SetAutomaticLightInfo` (359, 2,124 B), `MKNJ_DrawName` (133, 2,144 B; sibling MKNJ_SetCharaName now exact: second
+  read of a field for the divide, atlas addresses read first), `Init__8CScene08` (139), `get_replaydata` (138), `CollisionDetectLine` (99),
+  `set_menu_VS` (250), `AddTextureFromDIB` (225), `KCNT_DrawCombo` (373), `CreateFlagData` (174), `draw_model_vu1` (91), `SearchLine` (273),
+  `OptionAnimeBackElastic` (113), `OptionAnimeCommandMove` (73; lead's vclimb 65 had an illegal TL.x store order, legal best 71, not installed).
+- `draw_farscene` 84 committed; a second helper's result is in the sidecar (key s3_1125_helper2) if it exists.
+- Levers (11-25): a function ending in a leaf block (final counted loop `for (i = 0, p = a; i < n; i++, p++)` that loop.c reverses) makes
+  haifa drop every region (no interblock motion anywhere); arrays local to inlines keep stack addresses out of gcse PRE; a statement-expression
+  macro with a local array frees its slot for later inlines; void return of a void-like operator drops the r2 set at the call;
+  block-local vs function-scope decides global vs local allocation; a constant computed inside a small loop is hoisted later.
+- Profiles: open units already carry their TU's profile (mostly 990721-divnop-olddor / 991111-01-swap). 135 InitGraphics does
   not assemble there. 009, 017, 036, 068 stay mixed; any profile an exact TU unit uses is allowed.
-- `_nomem` macros only in a MATCH. A draft that needs one is installed with the plain macro and the draft kept as docs/census/notes_s3_*.
+- `_nomem` macros only in a MATCH. A draft that needs a header change goes to main through the coordinator (draft kept as
+  docs/census/notes_s3_*, install after the merge).
 
 ## State (update every round)
 
-- 11-25 (15:40Z-): exact Bri_main 6,324 B, Bri_set 4,460 B (recorded).
-- Bri_init 7,480 B: exact, recorded (ee_unit_matrix_nomem merged by main). 060_briefing is down to set_menu_VS (250).
-- SetupObjects__8CScene00 6,828 B and init_minimap 3,748 B: exact, recorded. No claims in hand; CHumanObj ctor match and CHorseObj ctor 12
-  drafts (s2 rows) are docs/census/notes_s3_CH*; delete them once s2 has them.
+- 11-25 (15:40Z-): exact Bri_main, Bri_set, Bri_init, SetupObjects__8CScene00, init_minimap (recorded, merged).
+- 11-25 (17:35Z-): exact init_stagesel 2,456 B, MKNJ_SetCharaName 220 B, calc_unit_matrix 3,340 B, RenderTriangle3 2,120 B, set_charsel 2,552 B,
+  init_charsel 1,948 B; all recorded. Claims in hand: draw_farscene, OptionAnimeCommandMove, OMakeMsgVifgt, Ls5Make, OptionAnimeBackElastic.
+- For main: `ee_vu0_store_vumem_viadd` (include/ee_macros.h) now has a byte-identical user (init_charsel); its PROVISIONAL note can go.
