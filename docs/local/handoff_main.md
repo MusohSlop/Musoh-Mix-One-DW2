@@ -59,12 +59,14 @@ Restart it after it exits. Disable the task only through Daniel.
   proof base fd14f59f. With it main's own CHumanObj ctor source (0x2ed390, owner s2) is MATCH in the guest, no FAKEMATCH, no pasted
   headers; s2 installs it after merging main. CHorseObj ctor (score 16) carries inline classes of its own: not tested.
 - 11-25 17:27Z merged: SetupObjects (s3) and s2 tip e30dba2c (3 new exact). 52 rows left.
+- 11-25 17:38Z fresh main thread started; watcher restarted (the previous thread's watcher may also still run; `cycle.lock` keeps them apart).
+  Tips waiting for the 18:10Z task: s2 74e17a39 (KPutsLoopPlConvert), s3 c13f4ddaf6f4 (init_minimap).
 
 ## Next
 
 1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
    when a lane report changed in between).
-2. On a full-proof request or a header/tool merge: the procedure in State. Proof base ee5e8345.
+2. On a full-proof request or a header/tool merge: the procedure in State. Proof base fd14f59f (11-25 17:35Z).
 3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
 4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
 5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.
