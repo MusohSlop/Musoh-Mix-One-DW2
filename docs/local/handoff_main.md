@@ -42,6 +42,10 @@ Restart it after it exits. Disable the task only through Daniel.
   back by moving the two directories). Procedure for a compiler patch: extract in guest /home/dw2/dw2-cache/main/rtNN, point only
   wt/mainscratch's two symlinks at it, full-prove there, merge, move the shared directories, then tell both lanes to merge main
   (compile.py checks the cc1 hash, so a checkout on the old compile.py fails until it merges).
+- 11-25 17:13Z header: ee_unit_matrix_nomem (s3, for Bri_init) merged; full proof of f318235b 3,646 exact, 0 failed claims; proof base
+  ee5e8345. Header-change procedure: `git merge-tree --write-tree main BRANCH`, `git commit-tree` with both parents, full-prove that
+  commit in wt/mainscratch, refresh commit on it, `git merge --no-ff` the refresh commit, `merge_all.py --set-base`, then
+  `merge_all.prove('HEAD', label)` for tips merged meanwhile.
 - s2 matched _SetEvScheduler, ChaseOfView, OCommandMsgOnOff (11-25); ShiftOfView is s2's (byte MATCH from the nomem-vadd
   standalone-circle finding). 3,641 exact, 91.53%.
 
