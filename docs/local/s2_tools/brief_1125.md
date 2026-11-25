@@ -1,4 +1,4 @@
-# Helper brief (s2, 11-25; next name hT)
+# Helper brief (s2, 11-25; next name hY)
 
 You are a tie-break helper on ONE DW2 matching row. Goal: C whose compiled bytes equal the original (PS2, Sony gcc 2.9-ee).
 Work only in the guest scratch `/home/dw2/dw2-cache/s2/<YOURNAME>/` and your Windows scratch dir. Read-only on the repo:

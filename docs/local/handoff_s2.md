@@ -20,7 +20,9 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 ## Start here
 
 - r111 (11-25 evening): the 12 parked rows are s2's (Daniel's yes) and all claimed. Matched so far with fresh helpers (xhigh, 10 to 28 tool
-  calls each): move_comalgo, msSePointEnv, SetViewOneShot (3,652 B); see the State section for the rows in flight and left.
+  calls each): move_comalgo, msSePointEnv, SetViewOneShot, ScissorTriangle (no devices), draw_event_flag (FAKEMATCH): 5,580 B.
+  Seven rows left, all claimed, none in flight: PadFlush (500, 2), InitSelectCharaModels (532, 14), InitFaceAnim (368, 2), g_EventSetCinemaScope
+  (304, 2), g_SetEventNameDynamic (272, 4), init_event_motion (188, 14), init_stage_fog (140, 2). Next: PadFlush and g_SetEventNameDynamic.
 - What worked in all three: the helper starts from the listing (guest `s2/lst/<UNIT>.txt`), drops the draft's compensating locals and
   devices, uses the exact siblings' form (helpers, macros, profile), and combines 2 to 3 changes that each score worse alone.
   Launch text pattern: the hX brief (name the row, guest dirs, lst file, the solved examples below, hard stop); `brief_1125.md` carries the rest.
@@ -32,6 +34,8 @@ coordinator for a fresh thread (send_message `@parent`), and end.
      on an X live into the block (unset local or a variable set in an earlier block), leaves `(use (reg X))` at the block head: a zero-byte
      sched2 issue slot. X's hard register must not be set early in the block. FAKEMATCH, only for a whole MATCH; try plain forms first.
      Try it next on g_SetEventNameDynamic, g_EventSetCinemaScope and any other "one slot late" row, with each candidate X.
+  5. ScissorTriangle (hX, plain C++): all stores of a tag pair through one union; output loop as a guarded `while (1)` with the test as a
+     bottom break (no LOOP_CONT dominator, so loop.c keeps a giv's init at the loop end); cross-jumped copies of a push in both arms.
 - Guest `s2/hU/lib.py`, `tpl.py`: shape and register differences scored separately (0.35 s per variant); copy and set ADDR, SZ, dirs.
 - Profiles: 7 compilers x 5 assemblers on the remaining nine rows (r111/prof.py): no profile changes any score below the recorded one.
 - AddStripSpr (18) and CollideWithParticle (33) stay claimed, low priority. AddStripSpr: the two r110 header climbs (best 30) were killed
@@ -93,8 +97,9 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r110: claims in hand: AddStripSpr (18), CollideWithParticle (33). Weekly usage 10%. Helper names used: hA to hS (none in r110).
-- The r110 lead passed the 225k restart rule (292k): check get_usage after every row and before every grid of more than one round.
+- 11-25 r111: claims in hand: the seven rows above, AddStripSpr (18), CollideWithParticle (33). Weekly usage 11% when last read. Helper names
+  used: hA to hX (next hY). Helpers hW and hX took 214k and 211k tokens, over the 150k stop.
+- Last tip recorded: 88398331 (gate base b00f568b). A commit made after it holds only this handoff and the round report.
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
