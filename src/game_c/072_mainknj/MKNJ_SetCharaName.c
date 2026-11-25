@@ -42,19 +42,19 @@ enum {
 void MKNJ_SetCharaName(void *packet, int index, int color, int x, int y, int z, int size)
 {
     const MknjTex *tex = &MKNJ_Tex[index];
-    unsigned int n;
-    u_long64 t0;
-    u_long64 ta, ca;
-    ca = gulClutData[NAME_ATLAS_PALETTE].address;
-    MKNJ_NameTexInfo.y = y;
-    MKNJ_NameTexInfo.h = size;
+    unsigned int n, column;
+    u_long64 tex0, texture, clut;
+
     MKNJ_NameTexInfo.x = x;
-    n = tex->width;
-    MKNJ_NameTexInfo.w = n * size;
+    MKNJ_NameTexInfo.w = tex->width * size;
+    MKNJ_NameTexInfo.y = y;
     n = tex->code;
-    MKNJ_NameTexInfo.u = n % NAME_ATLAS_COLUMNS * NAME_CELL_SIZE;
-    ta = gulTexData[NAME_ATLAS_BUFFER].address;
-    t0 = SCE_GS_SET_TEX0(ta >> 6, 16, 20, 10, 10, 1, 0, ca >> 6, 2, 0, 0, 4);
-    MKNJ_NameTexInfo.v = n / NAME_ATLAS_COLUMNS * NAME_CELL_SIZE;
-    GSPRM_InitGourTexPacket(packet, t0, &MKNJ_NameTexInfo, z, MKNJ_NameColor[color]);
+    MKNJ_NameTexInfo.h = size;
+    clut = gulClutData[NAME_ATLAS_PALETTE].address;
+    texture = gulTexData[NAME_ATLAS_BUFFER].address;
+    column = n % NAME_ATLAS_COLUMNS;
+    MKNJ_NameTexInfo.u = column * NAME_CELL_SIZE;
+    MKNJ_NameTexInfo.v = (unsigned int)tex->code / NAME_ATLAS_COLUMNS * NAME_CELL_SIZE;
+    tex0 = SCE_GS_SET_TEX0(texture >> 6, 16, 20, 10, 10, 1, 0, clut >> 6, 2, 0, 0, 4);
+    GSPRM_InitGourTexPacket(packet, tex0, &MKNJ_NameTexInfo, z, MKNJ_NameColor[color]);
 }
