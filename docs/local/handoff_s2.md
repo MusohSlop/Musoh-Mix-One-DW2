@@ -19,21 +19,29 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- r110 (11-25, lead only, no helpers): KCNT_DrawCount MATCH (1,704 B, plain C, commit 062575f3, gated and recorded).
-- AddStripSpr stays 18 (read s2_r110, s2_r109_hP, s2_r109_hS in the sidecar). r110 closed the order/alias/advance space. Untested: a header
-  word emitted from another block, and a queued post-increment (`*pkt++ = A | inline_call()`), which copies the old pointer before the increment.
-  Look at `r110/p1.out` and `r110/p2.out` first: the two 25-minute climbs (pcl.py) had no gain by the time this was written.
-- Left: CollideWithParticle 33 (plain C ends at the volatile PROJECT macro barrier; ruling in the sidecar; not worked in r110). The parked rows
-  wait for Daniel's approval (coordinator): do not work them until the coordinator confirms and owners.tsv changes.
-- `-fno-sched-interblock` (s3's finds-no-region lever; trial only) changes neither open row. vclimb.py is `docs/local/s3_tools/vclimb.py`.
-- Lever of r110 (KCNT_DrawCount): an insn in a branch delay slot may come from the block BEFORE the branch, not from the target. If sched2 seems
-  to need an invisible insn at a block head, assume that the slot insn was never in that block: here `cond1 || (t = G, !x && ..)` loads t
-  between the two tests, so the load is global, is not moved by loop.c and leaves the arm's head. Check this on the sched2 rows.
-- From s3 (18:42Z): signed `size/16` where a draft has `size>>4` (frame size, s7/s8 swap, sched1 order); a statement-expression macro with a
-  local array frees its slot for later inlines.
-- Guest inodes: finished helper dirs and the patch-14 trees are packed in `s2/arch/*.tar.zst` (tar --compare clean, then removed). To read one:
-  `zstd -dc --long=31 arch/NAME.tar.zst | tar -xf - PATH`. `s2/pack.sh` does this; pack finished helper dirs before each new helper.
+- r111 (11-25 evening): the 12 parked rows are s2's (Daniel's yes) and all claimed. Matched so far with fresh helpers (xhigh, 10 to 28 tool
+  calls each): move_comalgo, msSePointEnv, SetViewOneShot (3,652 B); see the State section for the rows in flight and left.
+- What worked in all three: the helper starts from the listing (guest `s2/lst/<UNIT>.txt`), drops the draft's compensating locals and
+  devices, uses the exact siblings' form (helpers, macros, profile), and combines 2 to 3 changes that each score worse alone.
+  Launch text pattern: the hX brief (name the row, guest dirs, lst file, the solved examples below, hard stop); `brief_1125.md` carries the rest.
+  1. msSePointEnv: a reload of a counter stands at the HEAD of the join block in sched2; reorg finds it redundant on the branch path and
+     retargets the branch past it, so it looks as if it belonged to the other arm. Plain helper calls, `operation << 28` inside the helper.
+  2. move_comalgo: the right shared counter (j) alone scored 54; giving another loop's counter its own variable fixed the order.
+  3. SetViewOneShot: profile of an exact sibling (divnop + swap) + ordinary ee_copy16 (swap fills the b slot) + native `/`.
+- Guest `s2/hU/lib.py`, `tpl.py`: shape and register differences scored separately (0.35 s per variant); copy and set ADDR, SZ, dirs.
+- Profiles: 7 compilers x 5 assemblers on the remaining nine rows (r111/prof.py): no profile changes any score below the recorded one.
+- AddStripSpr (18) and CollideWithParticle (33) stay claimed, low priority. AddStripSpr: the two r110 header climbs (best 30) were killed
+  by this lead after 13 minutes, so they are inconclusive; rerun in guest s2/r110: `python3 pcl.py SEED SECONDS b30`.
+- Lever of r110 (KCNT_DrawCount): an insn in a branch delay slot may come from the block BEFORE the branch, not from the target:
+  `cond1 || (t = G, !x && ..)` loads t between the two tests, so it is global, not moved by loop.c, and leaves the arm's head.
+- From s3: signed `size/16` where a draft has `size>>4`; a statement-expression macro with a local array frees its slot for later inlines;
+  `-fno-sched-interblock` shows leaf-block region drops (trial only).
+- Guest inodes: pack finished helper dirs with `s2/pack.sh` (verified archives in `s2/arch/`).
 - `install.py` reads and checks the source before writing and refuses an empty or body-less file.
+- init_stage_fog, lead r111 (2, not matched): a dead arm `else if (s & 0x100) { p++; p->enable = 0; }` after the ==3 test gives the exact
+  order from +0x1c on (13, order base alpha near scale.. as `banfse`, s loaded mid-way; guest r111/v_banfse3a.c): left are the early lui v0 and
+  p a0 / hi copy a2 / li v0 (want a2, a3, a0), because li 3 no longer overlaps the lui v0 life. `int t = 3` stored in the arm is
+  33 to 57 in that shape. `-fno-schedule-insns` (diagnosis) with all orders: best 30, so sched1 did run in the original.
 - r109 levers to try first on the parked rows:
   1. Guarded inline: a static inline setter whose parameter has an exact sibling's default/clamp guard (`if (!size) size = 24;`), called with
      constants. The guard folds to nothing; the parameter is a pseudo set on two paths, which changes sched1 and allocation. Both parts needed.
