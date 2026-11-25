@@ -49,15 +49,15 @@ void KCNT_DrawCombo(void)
     Coord a, b;
     int timer, power, count, fade, digit, offset, alpha, spread, i, j;
 
-    timer = KComTimer;
     packet = &KComPkt[*(int *)0x70003ffc];
+    timer = KComTimer;
     if (timer == 0)
         return;
     count = KComBackUp;
     if (count < COMBO_MINIMUM)
         return;
-    power = 10;
     fade = 0;
+    power = 10;
     if (timer > COMBO_SETTLED_TIMER)
         fade = timer - COMBO_SETTLED_TIMER;
     for (i = 0; i < COMBO_DIGITS; i++) {
@@ -66,13 +66,21 @@ void KCNT_DrawCombo(void)
         else
             digit = (i == COMBO_DIGITS - 1) ? 0 : BLANK_DIGIT;
         for (j = 0; j < COMBO_TRAILS; j++) {
-            s = &packet->digits[i * COMBO_TRAILS + j];
             spread = j * -4 + 12;
+            s = &packet->digits[i * COMBO_TRAILS + j];
             if (digit == BLANK_DIGIT || (KComTimer <= COMBO_SETTLED_TIMER && j != COMBO_TRAILS - 1)) {
-                s->vertex[0].x = 0; s->vertex[0].y = 0; s->vertex[0].z = 0xffff;
-                s->vertex[1].x = 0; s->vertex[1].y = 0; s->vertex[1].z = 0xffff;
-                s->vertex[2].x = 0; s->vertex[2].y = 0; s->vertex[2].z = 0xffff;
-                s->vertex[3].x = 0; s->vertex[3].y = 0; s->vertex[3].z = 0xffff;
+                s->vertex[0].x = 0;
+                s->vertex[0].y = 0;
+                s->vertex[0].z = 0xffff;
+                s->vertex[1].x = 0;
+                s->vertex[1].y = 0;
+                s->vertex[1].z = 0xffff;
+                s->vertex[2].x = 0;
+                s->vertex[2].y = 0;
+                s->vertex[2].z = 0xffff;
+                s->vertex[3].x = 0;
+                s->vertex[3].y = 0;
+                s->vertex[3].z = 0xffff;
             } else {
                 offset = fade * spread;
                 spread = offset;
@@ -85,10 +93,14 @@ void KCNT_DrawCombo(void)
                 ((int *)&b)[0] = ((int *)&a)[0] + KComTexInfoGtex.w;
                 ((int *)&b)[1] = ((int *)&a)[1] + KComTexInfoGtex.h;
                 s->env.clamp.data = SCE_GS_SET_CLAMP(2, 2, ((int *)&a)[0], ((int *)&b)[0] - 1, ((int *)&a)[1], ((int *)&b)[1] - 1);
-                s->vertex[1].v = a.h[2] << 4; s->vertex[2].u = a.h[0] << 4;
-                s->vertex[3].u = b.h[0] << 4; s->vertex[3].v = b.h[2] << 4;
-                s->vertex[0].u = a.h[0] << 4; s->vertex[0].v = a.h[2] << 4;
-                s->vertex[1].u = b.h[0] << 4; s->vertex[2].v = b.h[2] << 4;
+                s->vertex[1].v = a.h[2] << 4;
+                s->vertex[2].u = a.h[0] << 4;
+                s->vertex[2].v = b.h[2] << 4;
+                s->vertex[1].u = b.h[0] << 4;
+                s->vertex[3].v = b.h[2] << 4;
+                s->vertex[0].v = a.h[2] << 4;
+                s->vertex[0].u = a.h[0] << 4;
+                s->vertex[3].u = b.h[0] << 4;
                 if (j == COMBO_TRAILS - 1) {
                     alpha = fade ? 0 : 128;
                     s->env.alpha.data = 0x8000000044ULL;

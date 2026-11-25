@@ -25,10 +25,18 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
 - Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
   forms; closed MKNJ_SetCharaName 128 -> 0).
-- Next rows: `SetAutomaticLightInfo` (359, 2,124 B), `MKNJ_DrawName` (133, 2,144 B; sibling MKNJ_SetCharaName now exact: second
-  read of a field for the divide, atlas addresses read first), `Init__8CScene08` (139), `get_replaydata` (138), `CollisionDetectLine` (99),
-  `set_menu_VS` (250), `AddTextureFromDIB` (225), `KCNT_DrawCombo` (373), `CreateFlagData` (174), `draw_model_vu1` (91), `SearchLine` (273),
-  `OptionAnimeBackElastic` (113), `OptionAnimeCommandMove` (73; lead's vclimb 65 had an illegal TL.x store order, legal best 71, not installed).
+- Next rows: `CollisionDetectLine` (99, see the last State line), `KCNT_DrawCombo` (350 after a climb; fresh rewrite), `AddTextureFromDIB` (225),
+  `set_menu_VS` (250), `SearchLine` (273), `CreateFlagData` (174), `draw_model_vu1` (91), `WriteFrameBuffer` (86), `InitEnvelope` (75), `battle_algo` (80),
+  `SetGraphicMode` (105), `InitGraphics` (69), `KMakeSp` (308), `_getRef0` (611), parked `Option*` rows. blk climbs gave nothing on battle_algo, draw_model_vu1,
+  set_menu_VS, SearchLine, SetGraphicMode, CollisionDetectLine.
+- tb.py / tr2.py take UNIT without `.unit.json` (with it they print nothing), and a Windows path for the variant dir.
+- Round 34 levers: (1) move a block with its local array into an inline (`ProjectName` with its own `v[4]`): its stack address stays out of gcse PRE, so each
+  call gets a fresh `addiu` and stores use the base register; arrays allocated last in the frame are a sign of this. (2) a free sched2 slot: `never = x & 1; p = &a[(never << 1) & 1];`
+  in the same block (FAKEMATCH, use filler); try it when insns with no dependants land two slots early. (3) inline accessor returning a reference (`At(array, i)`)
+  forms element addresses in registers; by-reference setters. (4) form a record by `&a[i]` each iteration and once more inside the helper: multiplier constants pair
+  and loop.c hoists both. (5) `T **slot = &a[i]` changes a loop across move_movables' insn limit. (6) member int instead of bool/char (alias set).
+  (7) a loop-wide constant (-1) for a signed /32 sign test joins reload's spill rotation.
+- Helper cap that holds: 35 tool calls in the prompt gave 141k; 60 to 80 calls gave 210k to 224k.
 - Levers (11-25): a function ending in a leaf block (final counted loop `for (i = 0, p = a; i < n; i++, p++)` that loop.c reverses) makes
   haifa drop every region (no interblock motion anywhere); arrays local to inlines keep stack addresses out of gcse PRE; a statement-expression
   macro with a local array frees its slot for later inlines; void return of a void-like operator drops the r2 set at the call;
@@ -44,5 +52,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 - 11-25 (15:40Z-): exact Bri_main, Bri_set, Bri_init, SetupObjects__8CScene00, init_minimap (recorded, merged).
 - 11-25 (17:35Z-): exact init_stagesel 2,456 B, MKNJ_SetCharaName 220 B, calc_unit_matrix 3,340 B, RenderTriangle3 2,120 B, set_charsel 2,552 B,
-  init_charsel 1,948 B, draw_farscene 2,268 B; all recorded. Claims in hand: OptionAnimeCommandMove, OMakeMsgVifgt, Ls5Make, OptionAnimeBackElastic.
+  init_charsel 1,948 B, draw_farscene 2,268 B; all recorded.
 - For main: `ee_vu0_store_vumem_viadd` (include/ee_macros.h) now has a byte-identical user (init_charsel); its PROVISIONAL note can go.
+- 11-25 (18:42Z-19:45Z, round 34): exact SetAutomaticLightInfo 2,124 B, Init__8CScene08 2,044 B, get_replaydata 2,020 B, MKNJ_DrawName 2,144 B; all recorded.
+  KCNT_DrawCombo 373 -> 350 installed. For main: `active` in include/125_Scene08.h should be int (Init__8CScene08 keeps a local copy of the structs; SetupCut4/6 not retried).
