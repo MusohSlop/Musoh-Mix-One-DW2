@@ -37,5 +37,5 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 - 11-25 (15:40Z-): exact Bri_main 6,324 B, Bri_set 4,460 B (recorded).
 - Bri_init 7,480 B: exact, recorded (ee_unit_matrix_nomem merged by main). 060_briefing is down to set_menu_VS (250).
-- In flight when this was written: helpers on SetupObjects__8CScene00 and init_minimap (claims in hand); results and drafts
-  in the session scratchpad (SetupObjects/best.c, init_minimap/best.c) until installed.
+- SetupObjects__8CScene00 6,828 B and init_minimap 3,748 B: exact, recorded. No claims in hand; CHumanObj ctor match and CHorseObj ctor 12
+  drafts (s2 rows) are docs/census/notes_s3_CH*; delete them once s2 has them.
