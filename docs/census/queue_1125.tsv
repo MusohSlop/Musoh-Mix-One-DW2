@@ -12,7 +12,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x29ef58	g_SetEventNameDynamic	272	059_evefunc.c	4	near	1	g_SetEventNameDynamic	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_SetEventNameDynamic.unit.json
 0x2b8018	init_stage_fog	140	067_stage_init.c	2	near	1	init_stage	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/067_stage_init/init_stage_fog.unit.json
 0x2281e8	draw_event_flag	692	020_stage.c	2	near	0	draw_event	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/020_stage/draw_event_flag.unit.json
-0x279638	OCommandMsgOnOff	3588	047_option.c	27	donor	1	OCommandMsg	3	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/047_option/OCommandMsgOnOff.unit.json
 0x25acb0	KPutsLoopPlConvert	652	044_kanji.c	48	donor	1	KPutsLoop	3	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/044_kanji/KPutsLoopPlConvert.unit.json
 0x277a30	OptionAnimeBackElastic	1152	047_option.c	113	donor	1	OptionAnime	3	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionAnimeBackElastic.unit.json
 0x278360	OptionAnimeCommandMove	412	047_option.c	73	donor	1	OptionAnime	3	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/047_option/OptionAnimeCommandMove.unit.json
@@ -60,7 +59,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x28f9a8	draw_farscene	2268	052_farscene.c	333	deep	0	draw_farscene	0	2.9-ee-990721-olddor/2.9-ee-991111a/G8	src/game_c/052_farscene/draw_farscene.unit.json
 0x2f01c0	RenderTriangle3__2CSPUiPQ210CModelData9SPrimData	2120	166_CoreShader.cpp	348	deep	0	RenderTriangle3	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.unit.json
 0x25b448	KMakeSp	840	044_kanji.c	308	deep	0	KMakeSp	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/044_kanji/KMakeSp.unit.json
-0x204c40	ChaseOfView	7980	004_view.c	53	giant	1	ChaseOf	0	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/004_view/ChaseOfView.unit.json
 0x2d10f8	SetupObjects__8CScene00	6828	101_Scene00.cpp	877	giant	1	SetupObjects	0	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/101_Scene00/SetupObjects__8CScene00.unit.json
 0x2a8070	Bri_main	6324	060_briefing.c	916	giant	1	Bri	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/060_briefing/Bri_main.unit.json
 0x2a1578	Bri_init	7480	060_briefing.c	1217	giant	1	Bri	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/060_briefing/Bri_init.unit.json
