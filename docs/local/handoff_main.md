@@ -88,6 +88,8 @@ Restart it after it exits. Disable the task only through Daniel.
   by init_charsel). Full proof of 1d1f690c: 3,668 exact (3,012 + 451 + 205), 0 failed claims; refresh commit b00f568b, merged as
   a6788e68, proof base b00f568b. Scripts for the next one are easy to rebuild: candidate commit in plumbing, vm.sync('mainscratch', C),
   rebuild_sdk_assisted.py --jobs 8 then verify_all.py --jobs 8 in /home/dw2/wt/mainscratch, two status blobs into a commit on C.
+- 11-25 19:10Z hourly cycle: s2 40b0e3d1 (move_comalgo, msSePointEnv, SetViewOneShot; three of the former parked rows) and s3 fa3326f6:
+  3,672/3,704, 1,150,108 B, 97.16%, 32 left. msSePointEnv and SetViewOneShot are tier exact-macro, no FAKEMATCH.
 
 ## Next
 
