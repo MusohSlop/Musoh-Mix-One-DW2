@@ -100,6 +100,6 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     *(u_char **)&_mbcont.e[_mbcont.cur].ref0[n] = (u_char *)(ref->buf + idx * 24);
     _mbcont.e[_mbcont.cur].mc0[n] = _rix[mcidx];
     *(u_char **)&_mbcont.e[_mbcont.cur].ref1[n] = (u_char *)(ref->buf + (idx + ref->mbh) * 24);
-    _mbcont.e[_mbcont.cur].mc1[n] = _ri0[flagsc | fy * 2 | flags];
+    _mbcont.e[_mbcont.cur].mc1[n] = _ri0[flagsc | flags | fy * 2];
     _mbcont.e[_mbcont.cur].nmc++;
 }
