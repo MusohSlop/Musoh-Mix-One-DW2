@@ -71,8 +71,6 @@ extern FieldCell fieldObj[16][16];
 extern unsigned short collAttr;
 extern CVec4 radiusVectorL, radiusVectorS;
 extern CVector normalUL;
-/* Unnamed original .sdata object read as a 32-bit sample step count. */
-extern int camera_sample_steps[];
 
 /* Stage base cell grid: 161 x 161 cells of 500 units (stage.c). */
 typedef struct StageCell {
