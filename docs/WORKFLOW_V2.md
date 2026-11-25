@@ -68,6 +68,12 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
   compiler/assembler pair that is already uniform in another TU with at least two exact functions, with the flags that TU
   uses and no extra flags of its own. The full object must be a byte MATCH; a score alone is not a reason to move. If
   several pairs match, take the one with the most exact units. Record the choice in `docs/census/profile_exceptions.md`.
+- **Common profile since 11-25 21:57Z: `2.9-ee-990721-divnop-1104`** (990721 + patch 02 + Sony's historical 4 Nov 1999 reload fix,
+  patch 15) with `991111-01-swap`. It replaces the reconstructed reload rules 07, 08 and 11 to 14; every sidecar that used -olddor or
+  -divnop-olddor was moved to it with its own assembler and flags (full proof: 3,691 exact, none lost). Where this page or a sidecar
+  history names -olddor or -divnop-olddor, use -divnop-1104. Details: `status/toolchain_b.md`, last section.
+- **Guest scratch on disk.** `/dev/shm` in the guest is wiped when the last SSH session of the user closes. Keep anything that must
+  live past one command in `/home/dw2/dw2-cache/<session>/`.
 - **Scores.** The queue and `owners.tsv` use the second 11-25 rescore (after the re-profile): `RenderTriangleScissor` 36 -> 28,
   `check_near_unit` 53 -> 47, `draw_model_vu1` 109 -> 91, `MKNJ_DrawName` 141 -> 133, `CreateFlagData` 220 -> 174,
   `KCNT_DrawCombo` 389 -> 373; 060_briefing (re-profiled 16:12Z, 27 exact units, `g_get_heiryoku` keeps -fno-gcse): `Bri_main` 916 -> 882,
