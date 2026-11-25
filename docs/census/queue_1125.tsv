@@ -1,11 +1,10 @@
 addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
+0x2f8b78	WriteFrameBuffer__8CTexturePUiisss	1088	182_TextureManager.cpp	8	near	1	WriteFrame	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/182_TextureManager/WriteFrameBuffer.unit.json
 0x215228	PadFlush	500	013_padfunc.c	2	near	1	PadFlush	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/013_padfunc/PadFlush.unit.json
-0x29eae0	g_EventSetCinemaScope	304	059_evefunc.c	2	near	1	g_EventSetCinemaScope	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_EventSetCinemaScope.unit.json
 0x277a30	OptionAnimeBackElastic	1152	047_option.c	113	donor	1	OptionAnime	3	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/047_option/OptionAnimeBackElastic.unit.json
 0x2bea30	KCNT_DrawCombo	1428	070_killcnt.c	208	donor	1	KCNT	6	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/070_killcnt/KCNT_DrawCombo.unit.json
 0x278360	OptionAnimeCommandMove	412	047_option.c	73	donor	1	OptionAnime	3	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/047_option/OptionAnimeCommandMove.unit.json
 0x2ce158	AddStripSpr__9CEffect2DPUiUi	1996	098_feffect.cpp	18	mid	1	AddStrip	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8/--flag=-fno-exceptions	src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.unit.json
-0x2f8b78	WriteFrameBuffer__8CTexturePUiisss	1088	182_TextureManager.cpp	13	mid	1	WriteFrame	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/182_TextureManager/WriteFrameBuffer.unit.json
 0x2e8628	CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f	1260	141_ClothObj.cpp	33	mid	1	CollideWith	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/141_ClothObj/CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f.unit.json
 0x20ed40	draw_model_vu1	1356	008_mdlview.c	91	far	1	draw_model	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/008_mdlview/draw_model_vu1.unit.json
 0x2f3ca0	InitEnvelope__10CModelData	960	177_ModelObj.cpp	75	far	1	InitEnvelope	1	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8/--flag=-fno-exceptions	src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.unit.json
@@ -14,7 +13,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2e4a50	CreateFlagData__10CClothDataiiffib	1420	141_ClothObj.cpp	174	far	1	CreateFlag	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8/--flag=-fno-exceptions	src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.unit.json
 0x276560	OMakeMsgVifgt	576	047_option.c	79	far	1	OMakeMsg	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/047_option/OMakeMsgVifgt.unit.json
 0x2011e0	SetGraphicMode	652	003_system.c	105	far	1	SetGraphic	1	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/003_system/SetGraphicMode.unit.json
-0x2f9388	AddTextureFromDIB__15CTextureManagerPCc	1624	182_TextureManager.cpp	129	far	0	AddTexture	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/182_TextureManager/AddTextureFromDIB.unit.json
 0x276b20	Ls5Make	728	047_option.c	73	far	0	Ls5Make	1	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/047_option/Ls5Make.unit.json
 0x2a3870	set_menu_VS	1640	060_briefing.c	250	deep	1	set_menu	2	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/060_briefing/set_menu_VS.unit.json
 0x24ea68	SearchLine	1304	036_collisionf.c	273	deep	1	SearchLine	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/036_collisionf/SearchLine.unit.json
