@@ -19,7 +19,7 @@ typedef struct BriSprt {            /* 0x40: TEX0, PRIM, RGBAQ, UV/XYZ2 x2 */
     u16 x1, y1;                     /* 0x30 */
     int z1;
     u64 pad38;
-} BriSprt;
+} __attribute__((aligned(16))) BriSprt;
 
 typedef struct BriGVtx {
     u64 rgba;
@@ -42,7 +42,7 @@ typedef struct BriLine {            /* 0x80: closed 5-vertex line strip */
 
 typedef struct BriPacket {          /* 0xd10 bytes per frame at brbuf+0x21c0 */
     unsigned int vif[4];
-    u64 giftag[2];
+    u64 giftag[2] __attribute__((aligned(16)));
     BriSprt spr[14];                /* 0x020 */
     u64 tag3a0[2];
     BriSprt bar[18];                /* 0x3b0 */
@@ -103,7 +103,7 @@ typedef struct BriGeneral {         /* maindata general, 0x290 */
     u8 pad25c[0x270 - 0x25c];
     short hp;                       /* 0x270 */
     u8 pad272[0x290 - 0x272];
-} BriGeneral;
+} __attribute__((aligned(16))) BriGeneral;
 
 typedef struct BriSide {
     BriGeneral general[12];         /* 0x1ec0 */
@@ -136,8 +136,8 @@ extern int g_get_blink(int frame, int period);
 
 static __inline__ void set_init_data(int *out, short *in, int type)
 {
-    out[2] = in[2];
     out[0] = in[0];
+    out[2] = in[2];
     if (type < 1)
         type = 1;
     if (type == 1) {
@@ -224,12 +224,9 @@ void Bri_set(void)
     BriLine *l;
     u64 c;
     int t0, t1, t2, t3;
-    int i, j, side, n, a, b, shade, id, x, stage;
+    int i, j, side, n, a, b, shade, x;
 
     pk = &brbuf->pk[SPR_FRAME];
-    {
-        int i;
-
     pk->spr[13].rgba = BLACK;
     spr = &pk->spr[3];
     spr[0].rgba = BLACK;
@@ -258,11 +255,7 @@ void Bri_set(void)
         g = &pk->jr[i];
         set_gour_col(g, BLACK);
     }
-
-    }
-    stage = brbuf->stage;
-    stage += stage > 0 && brbuf->mode == 1;
-    switch (stage) {
+    switch (brbuf->stage + (brbuf->stage > 0 && brbuf->mode == 1)) {
     case 1:
         if (brbuf->wait != 0)
             brbuf->wait--;
@@ -278,10 +271,10 @@ void Bri_set(void)
         }
         spr = &pk->spr[13];
         set_init_data(rect, bf_sp_data[13], gResV_div);
-        n = brbuf->page;
-        if (n >= 10)
-            n = 9;
-        rect[1] += bf_gaiyo_xy[0][3] * n / gResV_div;
+        i = brbuf->page;
+        if (i >= 10)
+            i = 9;
+        rect[1] += bf_gaiyo_xy[0][3] * i / gResV_div;
         rect[3] = rect[1] + 24 / gResV_div;
         brbuf->okuri_x = rect[0];
         brbuf->okuri_y = rect[1] * gResV_div;
@@ -324,34 +317,37 @@ void Bri_set(void)
         spr = &pk->spr[5];
         for (i = 0; i < j; i++, spr++)
             spr->rgba = RGBAQ(128, 128, 128, 128);
+        g = &pk->gour[5];
         set_init_data(rect, bf_g_xy[1], gResV_div);
-        j = brbuf->power;
-        if (j > 256)
-            j = 256;
+        {
+            int p = brbuf->power;
+
+            j = p <= 256 ? p : 256;
+        }
         j /= 2;
         rect[2] = rect[0] + j;
         add_gscreen(rect);
         sll_4(rect);
-        g = &pk->gour[5];
         set_gour_xyz(g, rect, 0xfff8);
-        n = j * 80 / 128;
         g->v[0].rgba = RGBAQ(0, 128, 160, 128);
-        g->v[1].rgba = RGBAQ(0, n + 128, n + 160, 128);
-        g->v[3].rgba = RGBAQ(0, 32, 64, 128);
+        g->v[1].rgba = RGBAQ(0, j * 80 / 128 + 128, j * 80 / 128 + 160, 128);
         g->v[2].rgba = RGBAQ(0, 32, 64, 128);
+        g->v[3].rgba = RGBAQ(0, 32, 64, 128);
         g = &pk->gour[0];
-        g->v[3].rgba = RGBAQ(0, 0, 96, 128);
-        g->v[2].rgba = RGBAQ(160, 160, 255, 128);
         g->v[0].rgba = RGBAQ(160, 160, 255, 128);
         g->v[1].rgba = RGBAQ(0, 0, 96, 128);
+        g->v[2].rgba = RGBAQ(160, 160, 255, 128);
+        g->v[3].rgba = RGBAQ(0, 0, 96, 128);
         for (j = 0; j < 2; j++) {
             l = &brbuf->line[SPR_FRAME][j];
             g = &pk->gour[7 + j];
             if (j == 1) {
                 int *lines;
+                short *xy = bf_g_xy[4];
 
-                set_init_data(rect, bf_g_xy[4], gResV_div);
-                lines = &brbuf->lines[side];
+                set_init_data(rect, xy, gResV_div);
+                lines = brbuf->lines;
+                lines += side;
                 add_gscreen(rect);
                 rect[3] += *lines * 28 / gResV_div;
                 sll_4(rect);
@@ -375,47 +371,46 @@ void Bri_set(void)
                     brbuf->col[3] -= 2;
                 {
                 short *c = brbuf->col;
-                int x0, y0, x1, y1, x2;
+                int x, y;
 
-                x0 = (gScreenX + c[0]) << 4;
-                y0 = (c[1] / gResV_div + gScreenY) << 4;
+                x = gScreenX + c[0];
+                y = gScreenY + c[1] / gResV_div;
+                l->v[0].x = x << 4;
+                l->v[0].y = y << 4;
                 l->v[0].z = 0xfff8;
-                l->v[0].x = x0;
-                l->v[4].x = x0;
+                l->v[4].x = x << 4;
+                l->v[4].y = y << 4;
                 l->v[4].z = 0xfff8;
-                l->v[0].y = y0;
-                l->v[4].y = y0;
-                l->v[1].y = y0;
-                x1 = (gScreenX + c[2]) << 4;
+                x = gScreenX + c[2];
+                l->v[1].x = x << 4;
+                l->v[1].y = y << 4;
                 l->v[1].z = 0xfff8;
-                l->v[1].x = x1;
-                y1 = (c[3] / gResV_div + gScreenY) << 4;
-                l->v[2].x = x1;
+                y = gScreenY + c[3] / gResV_div;
+                l->v[2].x = x << 4;
+                l->v[2].y = y << 4;
                 l->v[2].z = 0xfff8;
-                l->v[2].y = y1;
-                l->v[3].y = y1;
-                x2 = (gScreenX + c[0]) << 4;
+                x = gScreenX + c[0];
+                l->v[3].x = x << 4;
+                l->v[3].y = y << 4;
                 l->v[3].z = 0xfff8;
-                l->v[3].x = x2;
                 }
             }
-            id = maindata[side].general[brbuf->leader[side]].group;
-            id = get_locus_id(&group_info[side][id]);
-            set_gour_col(g, RGBAQ(bf_seiryoku_color[id].r, bf_seiryoku_color[id].g,
-                          bf_seiryoku_color[id].b, bf_seiryoku_color[id].a));
-            brbuf->col[0] = (signed char)bf_seiryoku_color[id].r < 0 ? 255 : bf_seiryoku_color[id].r * 2;
-            brbuf->col[1] = (signed char)bf_seiryoku_color[id].g < 0 ? 255 : bf_seiryoku_color[id].g * 2;
-            brbuf->col[2] = (signed char)bf_seiryoku_color[id].b < 0 ? 255 : bf_seiryoku_color[id].b * 2;
-            l->v[4].rgba = l->v[0].rgba = l->v[1].rgba = l->v[2].rgba = l->v[3].rgba =
+            i = get_locus_id(&group_info[side][maindata[side].general[brbuf->leader[side]].group]);
+            set_gour_col(g, RGBAQ(bf_seiryoku_color[i].r, bf_seiryoku_color[i].g,
+                          bf_seiryoku_color[i].b, bf_seiryoku_color[i].a));
+            brbuf->col[0] = (signed char)bf_seiryoku_color[i].r < 0 ? 255 : bf_seiryoku_color[i].r * 2;
+            brbuf->col[1] = (signed char)bf_seiryoku_color[i].g < 0 ? 255 : bf_seiryoku_color[i].g * 2;
+            brbuf->col[2] = (signed char)bf_seiryoku_color[i].b < 0 ? 255 : bf_seiryoku_color[i].b * 2;
+            l->v[4].rgba = l->v[3].rgba = l->v[2].rgba = l->v[1].rgba = l->v[0].rgba =
                 RGBAQ(brbuf->col[0], brbuf->col[1], brbuf->col[2], 128);
         }
         break;
     case 5:
         g = &pk->gour[6];
-        g->v[2].rgba = RGBAQ(160, 160, 255, 128);
         g->v[0].rgba = RGBAQ(160, 160, 255, 128);
-        g->v[3].rgba = RGBAQ(0, 0, 96, 128);
+        g->v[2].rgba = RGBAQ(160, 160, 255, 128);
         g->v[1].rgba = RGBAQ(0, 0, 96, 128);
+        g->v[3].rgba = RGBAQ(0, 0, 96, 128);
         for (i = 0; i < 18; i++)
             pk->bar[i].rgba = RGBAQ(128, 128, 128, 128);
         break;
@@ -435,10 +430,14 @@ void Bri_set(void)
     }
 
     spr = &pk->spr[0];
-    a = (gScreenY + (brbuf->scroll + 60) / gResV_div) << 4;
-    spr[0].y0 = spr[1].y0 = spr[2].y0 = a;
-    a = (gScreenY + (brbuf->scroll + 92) / gResV_div) << 4;
-    spr[0].y1 = spr[1].y1 = spr[2].y1 = a;
+    {
+        int y0 = (gScreenY + (brbuf->scroll + 60) / gResV_div) << 4;
+        int y1;
+
+        spr[0].y0 = spr[1].y0 = spr[2].y0 = y0;
+        y1 = (gScreenY + (brbuf->scroll + 92) / gResV_div) << 4;
+        spr[0].y1 = spr[1].y1 = spr[2].y1 = y1;
+    }
     rect[0] = bf_sp_data[0][0] + 2;
     t0 = brbuf->scroll + 4;
     rect[1] = (bf_sp_data[0][1] + t0) / gResV_div;
@@ -455,17 +454,18 @@ void Bri_set(void)
     rect[3] = ((bf_sp_data[0][3] + t3) / gResV_div + gScreenY) << 4;
     set_gour_xyz(&pk->gour[4], rect, 0xfff8);
 
+    {
+    int i;
+    a = brbuf->sel_anim;
     b = brbuf->sel;
     sel = pk->sel;
-    a = brbuf->sel_anim;
     for (i = 0; i < selgifcnt * 2; i++)
         set_gour_col(&sel[i], BLACK);
     x = counter_345;
-    c = RGBAQ(0, 0, 0, 128);
     if ((unsigned)(b - 1) < 2 && a != 0) {
+        int c1 = ((10 - a) << 7) / 9;
         int c0 = (a << 7) / 9;
         int c2 = c0 - 64;
-        int c1 = ((10 - a) << 7) / 9;
 
         if (c2 < 0)
             c2 = 0;
@@ -479,11 +479,17 @@ void Bri_set(void)
         }
     }
 
-    x >>= 3;
-    g = (BriGour *)((char *)brbuf + 0x3c00 + SPR_FRAME * 0x70);
-    g->v[0].rgba = (u64)(g_get_blink(x, 64) + 16) << 16 | c;
-    g->v[1].rgba = (u64)(g_get_blink(x + 32, 64) + 16) << 16 | c;
-    g->v[2].rgba = (u64)(g_get_blink(x + 64, 64) + 16) << 16 | c;
-    g->v[3].rgba = (u64)(g_get_blink(x + 96, 64) + 16) << 16 | c;
+    }
+    {
+        BriGour *g;
+        u64 c = RGBAQ(0, 0, 0, 128);
+        int t = x >> 3;
+
+        g = (BriGour *)((char *)brbuf + SPR_FRAME * 0x70 + 0x3c00);
+        g->v[0].rgba = (u64)(g_get_blink(t, 64) + 16) << 16 | c;
+        g->v[1].rgba = (u64)(g_get_blink(t + 32, 64) + 16) << 16 | c;
+        g->v[2].rgba = (u64)(g_get_blink(t + 64, 64) + 16) << 16 | c;
+        g->v[3].rgba = (u64)(g_get_blink(t + 96, 64) + 16) << 16 | c;
+    }
     counter_345++;
 }
