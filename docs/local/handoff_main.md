@@ -103,6 +103,8 @@ Restart it after it exits. Disable the task only through Daniel.
   classifier refused the edit of WORKFLOW_V2 / profile_exceptions.md; nothing changed. Do not retry it in another form; if Daniel says yes, write it
   and tell the coordinator. s2 waits.
 - s2 reported one gate run that hung about 10 minutes with no guest process visible; the rerun passed. Watch for a repeat.
+- 11-25 20:10Z hourly cycle: s2 92d54950 (init_stage_fog, 140 B): 3,682/3,704, 1,161,372 B, 98.11%, 22 left. s3 round 35: WriteFrameBuffer 86 -> 13,
+  AddTextureFromDIB 225 -> 129, KCNT_DrawCombo 350 -> 208 (its helpers used 170k and 176k tokens, over the 150k budget).
 
 ## Next
 
