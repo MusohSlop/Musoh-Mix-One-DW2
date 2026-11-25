@@ -59,11 +59,14 @@ def inodes():
 def cycle(act, alerts, notes):
     led = C.ledger_dir()
     up = guest('true') is not None
-    if not up and act:
+    pending = 'no new tips' not in py('docs/wf/merge_all.py', '--dry').stdout
+    if not up and pending and act:               # never boot the VM when there is nothing to merge
         up = start_guest()
         notes.append('guest started' if up else 'guest did not start')
-    if not up:
-        alerts.append('build VM does not answer on SSH')
+    if not up and pending:
+        alerts.append('build VM does not answer on SSH and tips wait to be merged')
+    elif not up:
+        notes.append('build VM is off, nothing to merge')
     else:
         used = inodes()
         if used >= INODE_PRUNE and act:
