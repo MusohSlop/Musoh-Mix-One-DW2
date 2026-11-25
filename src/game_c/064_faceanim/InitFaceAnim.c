@@ -23,15 +23,48 @@ typedef struct FaceMotionData {
 void InitFaceAnim(FaceAnimSet *set, int count, FaceMotionData *data)
 {
     int i, j, offset;
+    int *size;
+    int none;
     FaceAnim *anim;
 
     for (i = 0; i < 4; i++) {
         anim = (FaceAnim *)((i << 5) + (unsigned int)set);
         offset = (data->clip_count + 4) / 4 * 16;
-        for (j = 0; j < i; j++) {
-            offset += (data->clip_size[j] + 15) / 16 * 16;
-            /* FAKEMATCH: loop notes keep sched2 from hoisting the counter decrement above the body. */
-            do {} while (0);
+        if (i > 0) {
+            /* FAKEMATCH: the rounding of `(size + 15) / 16 * 16` is written out with its -1 in a local
+               so that the -1 is set before the other two loop variables. */
+            none = -1;
+            size = data->clip_size;
+            j = i;
+            do {
+                {
+                    int bytes = *size + 15;
+                    int rounded = bytes, aligned;
+                    if (bytes <= none)
+                        rounded = bytes + 15;
+                    aligned = (rounded >> 4) * 16;
+                    /* FAKEMATCH: loop notes; they even out the sched2 dependent counts of the two
+                       insns in front of the conditional move. */
+                    do {} while (0);
+                    offset += aligned;
+                }
+            /* FAKEMATCH: the arm is never taken (never is 0 or 1). combine folds its test, but the
+               dead backward goto is still there when cc1's short-loop pass runs, which pads it with
+               the original's one NOP; jump2 then deletes the arm. The original is the plain loop. */
+            again:
+                {
+                    int never = offset != 0;
+                    if (never & 2) {
+                        data->clip_count = 0;
+                        anim->interpolated = 0;
+                        size = 0;
+                        j = 0;
+                        goto again;
+                    }
+                }
+                j--;
+                size++;
+            } while (j != 0);
         }
         anim->current = 0.0f;
         anim->target = 0.0f;
