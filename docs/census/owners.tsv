@@ -1,6 +1,6 @@
 addr	owner	symbol	size	score_1125
 0x2b6028	parked	InitFaceAnim	368	2
-0x203e90	parked	ShiftOfView	3504	2
+0x203e90	s2	ShiftOfView	3504	2
 0x2ef830	parked	ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet	1236	2
 0x207430	parked	SetViewOneShot	796	2
 0x215228	parked	PadFlush	500	2
