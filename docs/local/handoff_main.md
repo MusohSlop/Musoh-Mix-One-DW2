@@ -138,6 +138,8 @@ Restart it after it exits. Disable the task only through Daniel.
   local-runtime/graft15/run.py (registers scratch cc1 binaries in a copy of compile.py's table, checks exact units and scores open rows).
 - 11-25 22:35Z fresh main thread; watcher restarted. Guest inodes 81% (s2 122k, compiler-research 115k, s3 95k, main 62k); ~/dw2-cache/tcid is gone.
   Nothing waits in the cycle (22:10Z no new tips). s2 r115's PadFlush re-profile request is already done (f2ffabca).
+- 11-25 23:10Z hourly cycle: s2 6490230d and s3 93943741 (InitEnvelope__10CModelData, 960 B, FAKEMATCH): 3,695/3,704, 1,175,948 B, 99.34%, 9 left.
+  Open: s2 InitGraphics 2, KMakeSp 308, _getRef0 611; s3 SetGraphicMode 65, WriteFrameBuffer 8. Inodes 82%. Watcher restarted.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
