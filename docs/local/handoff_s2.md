@@ -19,23 +19,23 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- Done in r108 (11-25): CollisionDetectFobjCamera (hK), KPutsSeatSub (hJ), KPutsLoopPlConvert (hL); all plain C, all from fresh helpers on
-  rows with long stuck histories. Recorded tip 74e17a39. Fresh helpers (one row, brief + levers below, 100k to 130k tokens each) are the best yield.
-- AddStripSpr 42 -> 20 installed (read `s2_r108`; about 2,100 header variants, floor 20). Parked: needs the X copy one insn longer in sched1.
-- CollideWithParticle 33 (claim held): new-macro asm MATCH ruled out (`s2/hI/match_newmacro.cpp`, lead only); not worked in r108.
-- KCNT_DrawCount parked at 10 (`s2_r107`). KPutsStandard claimed, read, not worked: over 12 helpers failed (sched1 must emit li 1 right after addu).
-- Also done in r108: CHumanObj ctor and CHorseObj ctor (main's InitEnvelope bool fix; s3 finding), set_interpolate_motion (hN, plain C).
-  Recorded tip 0c8560a9. The s3 notes can be deleted.
-- _SetDazzleSprPacket stays 53 (hM, `s2_r108_hM`): the 32-entry pending-list flush lands on pkt[8], the original needs pkt[5]; find 3 to 4 refs that
-  vanish after sched1 (repeated loads that reload_cse deletes). Claim held.
-- Left in the lane: CollideWithParticle 33, _SetDazzleSprPacket 53, AddStripSpr 20 (parked), KPutsStandard 18 (parked), KCNT_DrawCount 10 (parked),
-  SetLightWithLocal 18 (profile-blocked). A fresh helper on KPutsStandard, AddStripSpr and SetLightWithLocal with the r108 levers is the next step;
-  then ask main for parked rows or rows of s3. Then the zero-byte-insn half of the tool attempt.
-- Best method: make the helper write the listing plainly instead of polishing the old draft, and combine changes that each score worse alone
-  (KPutsLoopPlConvert: 67 and 122 alone, 0 together). Read the original's preheader as giv initialisers: `addiu tN,base,K` means array
-  indexing in the body (`&A[n]`). Two-step lui/addiu + addiu comes from `&A[n]`, one-step from `&A[CONST + i]`.
-- Always check the TU profile first (exact siblings), and score under divnop-olddor + 991111-01-swap.
-- RenderTriangle3 shares the light/clamp block of RenderTriangleScissor (check who owns it).
+- Done in r109 (11-25): KPutsStandard (148 B, hO, plain C, 107k helper tokens, 16 calls), SetLightWithLocal (416 B, lead; FAKEMATCH:
+  a static label address, one unused .sdata word; disclosed to the coordinator). Recorded tip 5183b1ce.
+- Running when this was written: hP (AddStripSpr 20), hQ (_SetDazzleSprPacket 53). Their results are in the sidecar keys s2_r109_hP / s2_r109_hQ
+  once the lead has read their hand-back; no key means the report was never read (look in guest s2/hP and s2/hQ for the best file).
+- Left: CollideWithParticle 33 (plain C ends at the volatile PROJECT macro barrier; ruling in the sidecar; not worked in r109),
+  AddStripSpr, _SetDazzleSprPacket, KCNT_DrawCount 10 (parked). The other parked rows wait for Daniel's approval in main's thread
+  (coordinator, 11-25 17:40Z): do not work them until the coordinator confirms and owners.tsv changes.
+- r109 levers to try first on the parked rows:
+  1. Guarded inline: a static inline setter whose parameter has an exact sibling's default/clamp guard (`if (!size) size = 24;`), called with
+     constants. The guard folds to nothing; the parameter is a pseudo set on two paths, which changes sched1 and allocation. Both parts needed.
+  2. Forced label (FAKEMATCH, last resort): `static void *keep = &&l; do { l: ; } while (0);` puts a live label behind a LOOP_BEG note:
+     p2align 3 pad (a lone nop before a block) and no jump-over-jump inversion. It disables loop.c for the loops around it, so use cursors.
+  3. `col = row[i]` after a counted loop: the exit index is known only after loop.c, so cse2 folds it and gcse cannot make a register copy.
+     Copy i to another local before resetting it so that the order of the resets stays free.
+  4. Cursor first in the for-increment list (`col += 4, src += 32, i++`) gives the original's addiu order in copy loops.
+- `docs/local/s2_tools/slw.py` is the SetLightWithLocal grid (pattern for a many-variants grid over whole bodies); `prof.py TU` prints the
+  profiles of a TU's exact units; put.py needs an absolute Windows path.
 
 ## Levers of r108
 
@@ -69,7 +69,7 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r108: claims in hand: CollideWithParticle (33), _SetDazzleSprPacket (53). Weekly usage 7%. Helper names used: hA to hN.
+- 11-25 r109: claims in hand: AddStripSpr, CollideWithParticle (33), _SetDazzleSprPacket (53). Weekly usage 8%. Helper names used: hA to hQ.
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
