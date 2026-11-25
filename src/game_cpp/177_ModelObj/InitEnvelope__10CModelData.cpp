@@ -105,17 +105,21 @@ bool CModelData::InitEnvelope()
         goto next_primitive;
 process_envelope:
         {
-            SSkeletonObj *sk=(SSkeletonObj *)((int)skeleton+(int)(prim->state.fields.node*sizeof(SSkeletonObj)));
-            SEnvelopeData *envelope=sk->envelope;
+            /* FAKEMATCH: the original reads the node index with the alias set of unsigned short, so the
+               envelopeCount store does not wait for it; read through SPrimData's state union (alias set 0)
+               the load gets an anti dependence on that store and sched1 issues it before the packet load. */
+            int node=((unsigned short *)&prim->state)[1];
             envelopeCount++;
             UI80 *pk=(UI80 *)prim->packet;
-            int count=((const SEnvelopePacketHeader *)pk)->count;
+            int count=((SEnvelopePacketHeader *)prim->packet)->count;
             // Written in place: the first quadword count keeps its own +3 rounding (no cse fold to +13).
-            int words=count;
-            words+=count*2;
+            int words=count*2;
+            words+=count;
             words+=10;
-            pk+=words/4;
+            pk=pk+words/4;
             SEnvelopeVertexRef *refs=(SEnvelopeVertexRef *)pk;
+            SSkeletonObj *sk=(SSkeletonObj *)((int)skeleton+(int)(node*sizeof(SSkeletonObj)));
+            SEnvelopeData *envelope=sk->envelope;
             if (count) {
                 SBlendVertex *vertices=envelope->output;
                 for (int j=count;j!=0;j--,refs++) refs->vertex=vertices+refs->index;
