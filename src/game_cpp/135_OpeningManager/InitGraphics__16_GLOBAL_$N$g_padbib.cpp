@@ -45,7 +45,8 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     else mode=1;
     if(depth32)PF=0;
     else PF=10;
-    if(!depth32)zformat=58;
+    int t=58;
+    if(!depth32)zformat=t;
     else zformat=48;
     _16_GLOBAL_$N$g_pad$g_nWaitCount=wait;
     if(depth32)MAXZ=8388499.0f;
