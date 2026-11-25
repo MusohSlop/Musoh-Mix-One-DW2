@@ -1,0 +1,21 @@
+--- a/gcc/reload1.c
++++ b/gcc/reload1.c
+@@ -6162,6 +6162,18 @@
+ 		     inherited (the original keeps mtc1 a0,$f0 before
+ 		     mul.s $f0,$f13,$f0 in __ieee754_powf).  */
+ 		  reload_inherited[r] = ! dw2_equiv_is_output (insn, regno);
++		  /* DW2 reconstruction (14): the same when the equivalent register
++		     is neither live before this insn nor a spill register
++		     (KPutsVifTrans reloads kc+0x10000 into s0).  */
++		  if (spill_reg_order[regno] < 0)
++		    {
++		      HARD_REG_SET dw2_live;
++
++		      REG_SET_TO_HARD_REG_SET (dw2_live, chain->live_before);
++		      compute_use_by_pseudos (&dw2_live, chain->live_before);
++		      if (! TEST_HARD_REG_BIT (dw2_live, regno))
++			reload_inherited[r] = 0;
++		    }
+ 
+ 		  /* If reg_reloaded_valid is not set for this register,
+ 		     there might be a stale spill_reg_store lying around.
