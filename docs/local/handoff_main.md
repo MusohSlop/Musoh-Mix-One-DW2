@@ -106,6 +106,16 @@ Restart it after it exits. Disable the task only through Daniel.
   AddTextureFromDIB 225 -> 129, KCNT_DrawCombo 350 -> 208 (its helpers used 170k and 176k tokens, over the 150k budget).
 - 11-25 20:18Z cycle by hand: s2 6121c5f2 (InitFaceAnim, 368 B, FAKEMATCH; row marked matched in profile_exceptions.md) and s3 a6e5bf05 (no new
   exact): 3,683/3,704, 1,161,740 B, 98.14%, 21 left. Proof base still 1abc05be. Nothing open with Daniel.
+- 11-25 21:10Z hourly cycle: s2 293151fc and s3 69d136db: 3,685/3,704, 1,163,668 B, 98.31%, 19 left. Owner change (coordinator, standing
+  approval): KCNT_DrawCombo s3 -> s2. battle_algo and SearchLine followed after s3
+  released them at 21:10:41Z.
+- 11-25 21:12Z fresh main thread; watcher restarted (one cycle_loop process). Helper cap is now about 25 tool calls (WORKFLOW_V2,
+  Context cap bullet). Owners: s2 PadFlush, AddStripSpr, KCNT_DrawCombo, battle_algo, SearchLine; s3 set_menu_VS, CreateFlagData,
+  draw_model_vu1, WriteFrameBuffer. Weekly 16%.
+- 11-25 21:15Z tool attempt (coordinator): the thread 'Find DW2's exact compiler build' tests the ~20 fixes of the 991111-01 ChangeLog after
+  990721 one at a time on our cc1 (best leads: loop.c 06-16 and 08-31, register-save 09-16, reload 11-04). Scratch only, after Daniel's yes to
+  fetching the public 991111-01 source (asked in that thread 21:13Z; main does not download it). Main pins a patch only if every exact unit stays
+  exact (matrix.py, then a full proof) and an open row improves; procedure as for patch 14. Baseline to beat: 990721-divnop-olddor/991111-01-swap.
 
 ## Next
 
