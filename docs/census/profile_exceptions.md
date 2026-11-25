@@ -11,3 +11,4 @@ TU profiles are consolidated.
 | 11-19 21:55Z | 042_maindata | get_rand_army | 990721 / 991111a | 990721 / 991111-01-swap | get_can_use_demo (664 B, s3) |
 | 11-20 03:44Z | 166_CoreShader | AddChunkFixObj | 990721 / ? | 990721-divnop | ScissorTriangle (1,236 B, at 2; re-profiled before its match: revert at the audit if it never matches) |
 | 11-20 05:39Z | 005_texture | AddAlphaBlendingOff, AddTest, init_texture_buffer, LoadClut0, load_tim_clut_to_adr | 990721 / 991111a | 990721 / 991111-01-swap | LoadClut0ToAdr (868 B, s4); load_color, load_color_to_adr (991111-01) and four -fno-gcse units left as they were |
+| 11-25 16:12Z | 060_briefing | all 27 exact sidecar units | 990721 / 991111a (one 001003-1, two 991111) | 990721-divnop-olddor / 991111-01-swap | Bri_* rows (s3); g_get_heiryoku keeps -fno-gcse |

@@ -14,8 +14,7 @@ Root checkout `F:\Claude Decomps\DW2\decomp`, branch `main`, guest checkout `/ho
 ## Duties
 
 - The only session that edits headers, `tools/`, `status/`, `docs/wf/`, `docs/census/`, `owners.tsv` and profiles.
-- Profile blockers: make vu0LoadMatrix (141_ClothObj) and DisplayDebugInfo / `_GLOBAL_$I$g_pad` (135_OpeningManager)
-  match under divnop so divnop matches there become legal.
+- Profile blockers are done (141_ClothObj, 135_OpeningManager, 008, 072, 060, the 27 uniform TUs).
 - Run `docs/wf/reprofile.py` and `docs/wf/rescore.py` (start, collect) after the lanes move several profiles, then `queue.py`.
 - No matching rows and no helpers. Restart at about 225k tokens total (74k is fixed overhead); read results, not file dumps.
 

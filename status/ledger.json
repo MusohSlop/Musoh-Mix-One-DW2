@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-25T16:13:06+00:00",
+ "generated_utc": "2026-11-25T16:48:24+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -558,9 +558,8 @@
    "size": 7980,
    "tu": "004_view.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/004_view/ChaseOfView.c",
-   "score": 53
+   "state": "exact-macro",
+   "unit": "main:src/game_c/004_view/ChaseOfView.c"
   },
   {
    "address": "0x206b70",
@@ -10385,9 +10384,8 @@
    "size": 3588,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OCommandMsgOnOff.c",
-   "score": 27
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OCommandMsgOnOff.c"
   },
   {
    "address": "0x27a440",
