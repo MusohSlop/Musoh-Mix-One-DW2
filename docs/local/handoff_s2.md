@@ -19,20 +19,33 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- Done on 11-25: _SetEvScheduler, ChaseOfView, OCommandMsgOnOff, ShiftOfView, check_near_unit (hF; tip 882c9dc1 recorded).
-- Patch 14 pinned on main (98226667); KPutsVifTrans installed and recorded (tip bb2b1591).
-- KCNT_DrawCount parked at 10: read `s2_r107` (qty order wanted, and a sched2 slot that only fits a zero-byte insn; same signature as the four tool-lane rows).
-- CollideWithParticle 50 -> 33 installed (hI). `guest s2/hI/match_newmacro.cpp (copy: local-runtime/s2_collide)` is a whole MATCH with a new
-  macro; ruled out by the coordinator 11-25 17:02Z (lead only; reopen through main if a second function or SDK source shows the block).
-- RenderTriangleScissor and g_SelLR_init (source from s3) are matched and installed. hH's levers (inline operator= / Init() returning a value, indexed clamp loop, giv
-  destination counter, packet cursor) may also fit RenderTriangle3, which shares the light/clamp block (check who owns it).
-- Best method today: read the original's preheader as giv initialisers. `addiu tN,base,K` next to other pointer inits means an array
-  index in the body (`&A[n]` with `n = K0 + i` a variable), not a hand-made pointer; loop-invariant color words belong in the body.
-  Two-step symbol + offset (lui/addiu, then addiu) comes from `&A[n]`, one-step from `&A[CONST + i]`. Old drafts with
-  hand-written pointers: try it on KPutsLoopPlConvert, KPutsSeatSub, CollisionDetectFobjCamera, AddStripSpr, set_interpolate_motion.
-- Always check the TU profile first: check_near_unit's leftovers came from the old assembler (a flipped fallback test plus `% 2` closed it).
-- Looked at, no idea: CHumanObj ctor (one local-alloc register, parked note), set_interpolate_motion (long history).
-- Then: AddStripSpr (42, claim held, not worked in r107; sidecar s2_r106_hG, best42.cpp), KPutsLoopPlConvert (48, lead in s2_r107), KPutsSeatSub, rest from `next`.
+- Done in r109 (11-25): KPutsStandard (148 B, hO, plain C, 107k helper tokens, 16 calls), SetLightWithLocal (416 B, lead; FAKEMATCH:
+  a static label address, one unused .sdata word; disclosed to the coordinator). Recorded tip 5183b1ce.
+- Running when this was written: hP (AddStripSpr 20), hQ (_SetDazzleSprPacket 53). Their results are in the sidecar keys s2_r109_hP / s2_r109_hQ
+  once the lead has read their hand-back; no key means the report was never read (look in guest s2/hP and s2/hQ for the best file).
+- Left: CollideWithParticle 33 (plain C ends at the volatile PROJECT macro barrier; ruling in the sidecar; not worked in r109),
+  AddStripSpr, _SetDazzleSprPacket, KCNT_DrawCount 10 (parked). The other parked rows wait for Daniel's approval in main's thread
+  (coordinator, 11-25 17:40Z): do not work them until the coordinator confirms and owners.tsv changes.
+- r109 levers to try first on the parked rows:
+  1. Guarded inline: a static inline setter whose parameter has an exact sibling's default/clamp guard (`if (!size) size = 24;`), called with
+     constants. The guard folds to nothing; the parameter is a pseudo set on two paths, which changes sched1 and allocation. Both parts needed.
+  2. Forced label (FAKEMATCH, last resort): `static void *keep = &&l; do { l: ; } while (0);` puts a live label behind a LOOP_BEG note:
+     p2align 3 pad (a lone nop before a block) and no jump-over-jump inversion. It disables loop.c for the loops around it, so use cursors.
+  3. `col = row[i]` after a counted loop: the exit index is known only after loop.c, so cse2 folds it and gcse cannot make a register copy.
+     Copy i to another local before resetting it so that the order of the resets stays free.
+  4. Cursor first in the for-increment list (`col += 4, src += 32, i++`) gives the original's addiu order in copy loops.
+- `docs/local/s2_tools/slw.py` is the SetLightWithLocal grid (pattern for a many-variants grid over whole bodies); `prof.py TU` prints the
+  profiles of a TU's exact units; put.py needs an absolute Windows path.
+
+## Levers of r108
+
+- Block macro with plain `{ }` expanded in every switch arm (not do/while(0): loop-depth ref weights; not an inline function: LUID order).
+- A .sdata int read by lui/addiu + lwc1 0(reg) + cvt.s.w is a spilled constant-equivalent pseudo reloaded through the constant pool
+  (`int intervals = 7` early, used late): drop the invented extern and bind the .sdata section.
+- `a = b = K` for store pair order; `offset = x*32 + z*512; p = (T *)((char *)base + offset)` for the address add order.
+- Index loop with `p = &a->v[j]` and the full result computed in each arm (inline helper with several returns), stored once after the join.
+- A wrong prototype return type (void/int/bool) changes registers after the call: check it before register hunting; permute ctor statement order.
+- One function-scope pointer shared across arms and loops; `l = x; r = l + w; x = r + 1;`.
 
 ## Helpers
 
@@ -56,7 +69,8 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r107: claims in hand: AddStripSpr, CollideWithParticle (33). Weekly usage 5%. Helper names used: hA to hI.
+- 11-25 r109: claims in hand: AddStripSpr, CollideWithParticle (33), _SetDazzleSprPacket (53). Weekly usage 8%. Helper names used: hA to hQ.
+- `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
 - Keep startup output small: do not run `git branch -a`, `ls` of guest s2/, or whole sidecars (about 60k tokens were lost to that).
