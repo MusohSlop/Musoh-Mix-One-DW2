@@ -75,6 +75,10 @@ Restart it after it exits. Disable the task only through Daniel.
   coordinator. vclimb.py (s3) and the leaf-block lever were added in 8346f1ca.
 - 11-25 17:38Z fresh main thread started; watcher restarted (the previous thread's watcher may also still run; `cycle.lock` keeps them apart).
   Tips waiting for the 18:10Z task: s2 74e17a39 (KPutsLoopPlConvert), s3 c13f4ddaf6f4 (init_minimap).
+- 11-25 18:22Z fresh main thread; watcher restarted. Cycle by hand merged s3 ba4b01ab (RenderTriangle3, 2,120 B) and s2 03d27f97:
+  3,664/3,704, 1,135,860 B, 95.96%, 40 left; proof base still 8785a51f. Guest inodes 82% after pruning (alert at 90%): s2's guest
+  scratch `/home/dw2/dw2-cache/s2` holds 200k of 847k used, compiler-research 115k, s3 48k, main 33k. Main deletes nothing outside
+  its own scratch; the coordinator was asked to have s2 clean finished helper directories.
 
 ## Next
 
