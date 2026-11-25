@@ -793,13 +793,13 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
         "vaddw.xyzw $vf31, $vf31, $vf0w" \
         : : "r"(sc), "r"(cc), "r"(m1), "r"(at), "r"(pi2), "r"(pi), "r"(mpi), "r"(hpi))
 
-/* ee_vu0_apply_matrix_trans (PROVISIONAL: no byte-identical user yet; requested by wave-6 big5d):
+/* ee_vu0_apply_matrix_trans (requested by wave-6 big5d; byte-identical user: calc_unit_matrix):
    out = m * n[3] (the translation row, offset 48, of a second matrix n), via vf1..vf4 / vf8.
    Models: lqc2 vf1,0(m) ; lqc2 vf2,16(m) ; lqc2 vf3,32(m) ; lqc2 vf4,48(m) ; lqc2 vf8,48(n) ;
            vmulax.xyzw ACC,vf1,vf8x ; vmadday.xyzw ACC,vf2,vf8y ; vmaddaz.xyzw ACC,vf3,vf8z ;
            vmaddw.xyzw vf12,vf4,vf8w ; vnop ; vnop ; vnop ; sqc2 vf12,0(out)
    Evidence: 1 occurrence (calc_unit_matrix 0x211510); GPRs compiler-allocated.
-   Proved by: (pending: calc_unit_matrix). */
+   Proved by: calc_unit_matrix. */
 static __inline__ void ee_vu0_apply_matrix_trans(void *out, const void *m, const void *n)
 {
     __asm__ volatile(
@@ -834,13 +834,13 @@ static __inline__ void ee_vu0_apply_matrix_trans(void *out, const void *m, const
         "sq $6, 0(%0)\n\tsq $7, 16(%0)\n\tsq $8, 32(%0)\n\tsq $9, 48(%0)" \
         : : "r"(dst), "r"(src) : "$6", "$7", "$8", "$9", "memory")
 
-/* ee_vu0_store_vumem_viadd (PROVISIONAL: no byte-identical user yet; requested by wave-6 big5d):
+/* ee_vu0_store_vumem_viadd (requested by wave-6 big5d; byte-identical user: init_charsel):
    the ee_vu0_store_vumem sequence with `viadd vi1,vi0,vi1` and two vnops in place of the
    second three-vnop run.
    Models: lqc2 vf1,0(vec) ; mfc1 t1,f ; qmtc2 t1,vf2 ; vftoi0.xyzw vf2,vf2 ; vnop x3 ;
            vmtir vi1,vf2x ; viadd vi1,vi0,vi1 ; vnop ; vnop ; vsqi.xyzw vf1,(vi1++)
    Evidence: 1 occurrence (init_charsel 0x295ffc); t1 as in ee_vu0_store_vumem.
-   Proved by: (pending: init_charsel). */
+   Proved by: init_charsel. */
 static __inline__ void ee_vu0_store_vumem_viadd(const void *vec, float addr)
 {
     __asm__ volatile(
