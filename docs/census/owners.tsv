@@ -57,7 +57,7 @@ addr	owner	symbol	size	score_1125
 0x28f9a8	s3	draw_farscene	2268	333
 0x2f01c0	s3	RenderTriangle3__2CSPUiPQ210CModelData9SPrimData	2120	348
 0x2e36b8	s3	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	2124	359
-0x2bea30	s3	KCNT_DrawCombo	1428	373
+0x2bea30	s2	KCNT_DrawCombo	1428	373
 0x294180	s3	init_stagesel	2456	520
 0x3112f0	s3	_getRef0	1072	611
 0x2218b8	s3	init_minimap	3748	819
