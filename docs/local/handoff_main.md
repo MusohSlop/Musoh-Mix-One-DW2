@@ -112,6 +112,10 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-25 21:12Z fresh main thread; watcher restarted (one cycle_loop process). Helper cap is now about 25 tool calls (WORKFLOW_V2,
   Context cap bullet). Owners: s2 PadFlush, AddStripSpr, KCNT_DrawCombo, battle_algo, SearchLine; s3 set_menu_VS, CreateFlagData,
   draw_model_vu1, WriteFrameBuffer. Weekly 16%.
+- 11-25 21:15Z tool attempt (coordinator): the thread 'Find DW2's exact compiler build' tests the ~20 fixes of the 991111-01 ChangeLog after
+  990721 one at a time on our cc1 (best leads: loop.c 06-16 and 08-31, register-save 09-16, reload 11-04). Scratch only, after Daniel's yes to
+  fetching the public 991111-01 source (asked in that thread 21:13Z; main does not download it). Main pins a patch only if every exact unit stays
+  exact (matrix.py, then a full proof) and an open row improves; procedure as for patch 14. Baseline to beat: 990721-divnop-olddor/991111-01-swap.
 
 ## Next
 
