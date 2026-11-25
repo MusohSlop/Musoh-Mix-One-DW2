@@ -23,8 +23,9 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   InitGraphics 6 -> 2 (lead, committed as nonmatching): `mode` set after the height ternary fixes the xori/224 local-alloc swap; only the
   li 58/48 order at 0x6c is left (sched1 tie, LUID: jump1's zformat default 969 precedes the 58 temp 1003; equal priority, weight, dep count).
   KMakeSp: iO no gain (sidecar s2_r116_iO; 4 textual /,% by 42 gives 840 B, best_size840.c 431); iQ on the xy load order.
-  _getRef0: iP plain rewrite. Guest t.py now knows 2.9-ee-990721-divnop-1104 (the repo variant, not tcid/b_r00A, whose cc1plus differs).
-  Helper names used up to iQ (next iR). Scratchpad brief pattern: common.md with "STOP after 25 tool calls" (iO kept to 23).
+  _getRef0: iP got the frame-176 form (646), iR read the global-alloc priorities (sidecar s2_r116_iR: needs ref > n plus t-reg pressure).
+  KMakeSp after iQ: 407 fresh body, trap-group tie (s2_r116_iQ); moved on at the cap. All three rows have a recorded next lead. Guest t.py now knows 2.9-ee-990721-divnop-1104 (the repo variant, not tcid/b_r00A, whose cc1plus differs).
+  Helper names used up to iR (next iS). Calls: iO 23, iP 20, iQ 24, iR 24 (all under the 25 cap). Scratchpad brief pattern: common.md with "STOP after 25 tool calls" (iO kept to 23).
 
 - r115 (11-25, 21:45Z on): matched PadFlush (500, plain C, iK) and KCNT_DrawCombo (1,428, plain C, iL). PadFlush is still on
   990721-divnop-olddor (its siblings are on 1104, where it also matches); main re-profiles it (sessions do not edit an exact unit's compile line).
