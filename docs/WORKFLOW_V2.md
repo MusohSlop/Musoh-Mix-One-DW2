@@ -58,11 +58,14 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
 - **Profile blockers (main): done 11-25.** 141_ClothObj is uniform on 990721-divnop/991111a (vu0LoadMatrix passes element
   addresses) and 135_OpeningManager on 990721-divnop/991111-01-swap, so divnop matches there are legal. 008_mdlview
   (990721/991111-01-swap) and 072_mainknj (990721-divnop/991111a) are uniform too. One profile, 990721-divnop-olddor with
-  991111-01-swap, matches 1,427 of 1,482 exact units: try it first on any row (docs/census/matrix_1125.tsv). The same-file
-  profile rule itself stays.
-- **Scores.** The queue now uses the 11-25 rescore. The four blocked rows score 18 (`SetLightWithLocal`),
-  50 (`CollideWithParticle`), 220 (`CreateFlagData`) and 359 (`SetAutomaticLightInfo`) under the rules; their own
-  profiles score 14, 50, 174 and 359.
+  991111-01-swap, matches 1,427 of 1,482 exact units: try it first on any row (docs/census/matrix_1125.tsv). Re-profiled
+  11-25 (16:05Z, 333 sidecars, 350 of 350 functions MATCH): the 27 uniform TUs with open rows now use that profile, so a
+  new match there may use it. 010_motion stays on 990721-shortloop/991111-01-swap (all 6 exact units already use it, and
+  set_interpolate_motion scores 17 there against 31 under the common profile). The same-file profile rule itself stays.
+- **Scores.** The queue and `owners.tsv` use the second 11-25 rescore (after the re-profile): `RenderTriangleScissor` 36 -> 28,
+  `check_near_unit` 53 -> 47, `draw_model_vu1` 109 -> 91, `MKNJ_DrawName` 141 -> 133, `CreateFlagData` 220 -> 174,
+  `KCNT_DrawCombo` 389 -> 373. No row got worse. Only `SetLightWithLocal` is still profile-blocked (14 on its own profile, 18 legal);
+  `SetAutomaticLightInfo` 359 and `CollideWithParticle` 50 are now legal.
 - **Context cap.** Check `mcp__ccd_session_mgmt__get_usage` (context, `self`) after every finished row. At about 225k
   tokens total (about 74k of that is fixed prompt and tool overhead, so 150k of work; set by the coordinator 11-25 under
   decision 9): update the handoff, commit, gate, record, then ask the coordinator to start a fresh thread from the
