@@ -136,6 +136,8 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-25 22:05Z per-fix results recorded in docs/census/notes_graft_991111.md: nothing pinned; Lb/Lc/Ld/Xb/T break exact units, La/Xa/J/E/M/O change no
   `.s`; no open row helped. The mips.md sweep is the toolchain thread's (22:20Z slot): main only records it. Checker for such grafts:
   local-runtime/graft15/run.py (registers scratch cc1 binaries in a copy of compile.py's table, checks exact units and scores open rows).
+- 11-25 22:35Z fresh main thread; watcher restarted. Guest inodes 81% (s2 122k, compiler-research 115k, s3 95k, main 62k); ~/dw2-cache/tcid is gone.
+  Nothing waits in the cycle (22:10Z no new tips). s2 r115's PadFlush re-profile request is already done (f2ffabca).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
