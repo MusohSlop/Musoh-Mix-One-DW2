@@ -48,6 +48,11 @@ REBUILT_FRONTENDS = {
     '2.9-ee-990721-divnop-olddor': ('ee-gcc2.9-990721-divnop-olddor', {
         'cc1': '15abc0e8922a89ca2e1e775e29bfc66a716d74fbfbe307a9764d803501904bf5',
         'cc1plus': '22f4a650b199eb33b07301e8aafed7e29a8ca8b2e0fa84e24738f2ea4e97488c'}),
+    # -divnop plus the historical 4 November 1999 reload fix (15, reload_reg_free_for_value_p refuses a
+    # register in reload_reg_used); none of the reconstructed rules 07 to 14.
+    '2.9-ee-990721-divnop-1104': ('ee-gcc2.9-990721-divnop-1104', {
+        'cc1': 'a83855ee2ca82663d96e2ec76a45f7b9bbd6e1211459a84c730e99454397e417',
+        'cc1plus': 'd7db602a7edb652115015f627b8fef439d27521b15805578c670ffc35d8cfe35'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag
