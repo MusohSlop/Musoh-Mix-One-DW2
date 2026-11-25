@@ -17,7 +17,7 @@ Root checkout `F:\Claude Decomps\DW2\decomp`, branch `main`, guest checkout `/ho
 - Profile blockers: make vu0LoadMatrix (141_ClothObj) and DisplayDebugInfo / `_GLOBAL_$I$g_pad` (135_OpeningManager)
   match under divnop so divnop matches there become legal.
 - Run `docs/wf/reprofile.py` and `docs/wf/rescore.py` (start, collect) after the lanes move several profiles, then `queue.py`.
-- No matching rows and no helpers. Keep your own context under 150k; read results, not file dumps.
+- No matching rows and no helpers. Restart at about 225k tokens total (74k is fixed overhead); read results, not file dumps.
 
 ## Hourly task
 
