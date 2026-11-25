@@ -73,6 +73,7 @@ Restart it after it exits. Disable the task only through Daniel.
   changed (559a3ee8); queue current. Nothing waits in the cycle. The parked-rows reassignment is still Daniel's decision
   (card posted in main's thread 17:4xZ); if yes: owners.tsv `parked` -> `s2` and the WORKFLOW_V2 parked-rows rule, then tell the
   coordinator. vclimb.py (s3) and the leaf-block lever were added in 8346f1ca.
+- 11-25 18:21Z cycle: 3,664/3,704, 95.96%, 40 left (s2 03d27f97, s3 ba4b01ab; RenderTriangle3 is in). No alert.
 - 11-25 17:38Z fresh main thread started; watcher restarted (the previous thread's watcher may also still run; `cycle.lock` keeps them apart).
   Tips waiting for the 18:10Z task: s2 74e17a39 (KPutsLoopPlConvert), s3 c13f4ddaf6f4 (init_minimap).
 - 11-25 18:22Z fresh main thread; watcher restarted. Cycle by hand merged s3 ba4b01ab (RenderTriangle3, 2,120 B) and s2 03d27f97:
