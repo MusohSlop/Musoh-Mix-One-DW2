@@ -104,6 +104,8 @@ Restart it after it exits. Disable the task only through Daniel.
 - s2 reported one gate run that hung about 10 minutes with no guest process visible; the rerun passed. Watch for a repeat.
 - 11-25 20:10Z hourly cycle: s2 92d54950 (init_stage_fog, 140 B): 3,682/3,704, 1,161,372 B, 98.11%, 22 left. s3 round 35: WriteFrameBuffer 86 -> 13,
   AddTextureFromDIB 225 -> 129, KCNT_DrawCombo 350 -> 208 (its helpers used 170k and 176k tokens, over the 150k budget).
+- 11-25 20:18Z cycle by hand: s2 6121c5f2 (InitFaceAnim, 368 B, FAKEMATCH; row marked matched in profile_exceptions.md) and s3 a6e5bf05 (no new
+  exact): 3,683/3,704, 1,161,740 B, 98.14%, 21 left. Proof base still 1abc05be. Nothing open with Daniel.
 
 ## Next
 

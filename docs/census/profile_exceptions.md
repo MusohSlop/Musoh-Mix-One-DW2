@@ -20,4 +20,4 @@ another TU with at least two exact functions, same flags, nothing extra. Only a 
 
 | Date | TU | Function | Pairs allowed so far | Anchor |
 | --- | --- | --- | --- | --- |
-| 11-25 | 064_faceanim | InitFaceAnim (368 B, open, score 2 on 990721/991111a) | 990721-shortloop/991111-01-swap; 990721-shortloop/991111a; 990721-divnop-olddor/991111-01-swap | 056_eventini, 010_motion (shortloop/swap); 055_weapon (shortloop/991111a); 060_briefing and many others (divnop-olddor/swap) |
+| 11-25 | 064_faceanim | InitFaceAnim (368 B, matched 11-25 20:18Z on 990721-shortloop/991111-01-swap, FAKEMATCH, s2 6121c5f2; score 2 on 990721/991111a) | 990721-shortloop/991111-01-swap; 990721-shortloop/991111a; 990721-divnop-olddor/991111-01-swap | 056_eventini, 010_motion (shortloop/swap); 055_weapon (shortloop/991111a); 060_briefing and many others (divnop-olddor/swap) |
