@@ -69,6 +69,10 @@ Restart it after it exits. Disable the task only through Daniel.
   after merging main. SetLightWithLocal accepted (link build verified, see coordinator message 17:5xZ): it adds an unused .sdata
   word (not in the original) that the checker and link stage ignore; a future data-link stage must drop it.
 - s2 recorded 3fc10d88 (set_interpolate_motion, CHumanObj ctor, CHorseObj ctor, KPutsLoopPlConvert wait for the 18:10Z merge).
+- 11-25 18:25Z state: 3,663/3,704, 95.78%, 41 left; proof base 8785a51f; rescore of the 11 profile-blocked rows done, no score
+  changed (559a3ee8); queue current. Nothing waits in the cycle. The parked-rows reassignment is still Daniel's decision
+  (card posted in main's thread 17:4xZ); if yes: owners.tsv `parked` -> `s2` and the WORKFLOW_V2 parked-rows rule, then tell the
+  coordinator. vclimb.py (s3) and the leaf-block lever were added in 8346f1ca.
 - 11-25 17:38Z fresh main thread started; watcher restarted (the previous thread's watcher may also still run; `cycle.lock` keeps them apart).
   Tips waiting for the 18:10Z task: s2 74e17a39 (KPutsLoopPlConvert), s3 c13f4ddaf6f4 (init_minimap).
 
