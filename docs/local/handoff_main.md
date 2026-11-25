@@ -97,6 +97,12 @@ Restart it after it exits. Disable the task only through Daniel.
   row init_event_motion, s2 8c7b1791, FAKEMATCH, waits for its gate). 19:40Z: s2 a9959944 (draw_event_flag FAKEMATCH, ScissorTriangle,
   g_SetEventNameDynamic) and s3 b55f8acf (SetAutomaticLightInfo, Init__8CScene08, get_replaydata, MKNJ_DrawName, CollisionDetectLine):
   3,679/3,704, 1,160,512 B, 98.04%, 25 left.
+- 11-25 20:03Z cycle by hand: s2 cca1ac5f (init_event_motion, InitSelectCharaModels, both FAKEMATCH): 3,681/3,704, 1,161,232 B, 98.10%,
+  23 left. Proof base still 1abc05be.
+- 11-25 20:08Z OPEN with Daniel (asked in main's thread): the profile rule for single-function TUs (InitFaceAnim). The session's auto-mode
+  classifier refused the edit of WORKFLOW_V2 / profile_exceptions.md; nothing changed. Do not retry it in another form; if Daniel says yes, write it
+  and tell the coordinator. s2 waits.
+- s2 reported one gate run that hung about 10 minutes with no guest process visible; the rerun passed. Watch for a repeat.
 
 ## Next
 
