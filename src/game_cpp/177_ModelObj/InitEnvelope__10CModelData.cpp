@@ -29,10 +29,6 @@ union SEnvelopeVertexRef {
 };
 }
 
-namespace {
-union UInt { int i; };
-union USkel { SSkeletonObj *p; };
-}
 bool CModelData::InitEnvelope()
 {
     if (!skinnedCount) return true;
@@ -41,7 +37,18 @@ bool CModelData::InitEnvelope()
         if (!vertexData) return false;
     }
     if (shapeCount) {
-        shapeData=new SShapeData[shapeCount];
+        /* FAKEMATCH: the original is `shapeData = new SShapeData[shapeCount];` from a front end with a
+           16-byte array cookie; the 990721 front end uses 8 bytes, so the cookie and the constructor loop
+           are written out (as in CLightModelObj::InitEnvelope). */
+        int *cookie=(int *)operator new[](shapeCount*sizeof(SShapeData)+16);
+        SShapeData *table=(SShapeData *)(cookie+4);
+        *cookie=shapeCount;
+        {
+            SShapeData *e=table;
+            int k=shapeCount-1;
+            for (;k!=-1;k--) { e->matrices=0; e->node=0; e++; }
+        }
+        shapeData=table;
         if (!shapeData) return false;
     }
     if (skinnedCount) {
@@ -56,13 +63,13 @@ bool CModelData::InitEnvelope()
         SNodeData *node=object->node;
         if (node->vertices*node->shapes) {
             SBlendVertex *p;
-            envelope->node=i;
             p=((SEnvelopeNode *)node)->vertices;
             envelope->source=p;
+            envelope->node=i;
             object->envelope=envelope;
             p=vertices;
-            vertices+=node->vertices;
             envelope->output=p;
+            vertices+=node->vertices;
             envelope++;
         }
         if (object->node->targets) {
@@ -92,16 +99,27 @@ bool CModelData::InitEnvelope()
     envelopeCount=0;
     SPrimData *prim=prims;
     for (unsigned int i=0;i<(unsigned int)model->prim_count;) {
-        unsigned int nextIndex=i+1;
         SPrimData *nextPrim=prim+1;
+        unsigned int nextIndex=i+1;
         if ((prim->state.fields.flags>>3)&1) goto process_envelope;
         goto next_primitive;
 process_envelope:
         {
+            /* FAKEMATCH: the original reads the node index with the alias set of unsigned short, so the
+               envelopeCount store does not wait for it; read through SPrimData's state union (alias set 0)
+               the load gets an anti dependence on that store and sched1 issues it before the packet load. */
+            int node=((unsigned short *)&prim->state)[1];
             envelopeCount++;
-            SEnvelopeData *envelope=((USkel *)&skeleton)->p[prim->state.fields.node].envelope;
-            int count=((const SEnvelopePacketHeader *)prim->packet)->count;
-            SEnvelopeVertexRef *refs=(SEnvelopeVertexRef *)((UI80 *)prim->packet+(count*3+10)/4);
+            UI80 *pk=(UI80 *)prim->packet;
+            int count=((SEnvelopePacketHeader *)prim->packet)->count;
+            // Written in place: the first quadword count keeps its own +3 rounding (no cse fold to +13).
+            int words=count*2;
+            words+=count;
+            words+=10;
+            pk=pk+words/4;
+            SEnvelopeVertexRef *refs=(SEnvelopeVertexRef *)pk;
+            SSkeletonObj *sk=(SSkeletonObj *)((int)skeleton+(int)(node*sizeof(SSkeletonObj)));
+            SEnvelopeData *envelope=sk->envelope;
             if (count) {
                 SBlendVertex *vertices=envelope->output;
                 for (int j=count;j!=0;j--,refs++) refs->vertex=vertices+refs->index;
