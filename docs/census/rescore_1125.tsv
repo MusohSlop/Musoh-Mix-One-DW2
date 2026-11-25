@@ -1,8 +1,49 @@
 addr	symbol	old_score	allowed_score	best_profile
+0x215228	PadFlush	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2281e8	draw_event_flag	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x29eae0	g_EventSetCinemaScope	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2b8018	init_stage_fog	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2ef830	ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x220668	move_comalgo	4	4	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2618c0	msSePointEnv	4	4	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x29ef58	g_SetEventNameDynamic	4	4	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2986b0	init_event_motion	14	14	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
 0x213588	SetLightWithLocal	14	18	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
-0x2efd08	RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData	36	36	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
-0x2e8628	CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f	50	50	--small-data 8 --compiler-version 2.9-ee-991111-01 --assembler-version 2.9-ee-991111a --flag=-fno-gcse --language c++ --flag=-fno-exceptions
-0x20ed40	draw_model_vu1	91	109	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
-0x2c09c8	MKNJ_DrawName	133	141	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
-0x2e4a50	CreateFlagData__10CClothDataiiffib	174	220	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
-0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	359	359	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.10-ee-001003-1 --language c++ --flag=-fno-exceptions
+0x25dbb8	KPutsStandard	18	18	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2aa470	g_SelLR_init	21	21	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2efd08	RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData	36	28	--language c++ --flag=-fno-exceptions --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x25e358	KPutsVifTrans	31	31	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x25c150	KPutsSeatSub	38	38	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x233090	check_near_unit	53	47	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2ce158	AddStripSpr__9CEffect2DPUiUi	47	47	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x25acb0	KPutsLoopPlConvert	48	48	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2e8628	CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f	50	50	--language c++ --flag=-fno-exceptions --small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2cb758	_SetDazzleSprPacket__FPUii	53	53	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x2be208	KCNT_DrawCount	57	57	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2e2068	InitGraphics__16_GLOBAL_$N$g_padbib	69	69	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x276b20	Ls5Make	73	73	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x278360	OptionAnimeCommandMove	73	73	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2f3ca0	InitEnvelope__10CModelData	75	75	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x276560	OMakeMsgVifgt	79	79	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x23ad48	battle_algo	80	80	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x20ed40	draw_model_vu1	91	91	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2011e0	SetGraphicMode	105	105	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x277a30	OptionAnimeBackElastic	113	113	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2c1228	MKNJ_SetCharaName	128	128	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2c09c8	MKNJ_DrawName	133	133	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2db720	Init__8CScene08RC13_SOpeningInfo	139	139	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x2969c0	set_charsel	156	156	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x295ec8	init_charsel	162	162	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2e4a50	CreateFlagData__10CClothDataiiffib	174	174	--language c++ --flag=-fno-exceptions --small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2a3870	set_menu_VS	250	250	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x25b448	KMakeSp	308	308	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x28f9a8	draw_farscene	333	333	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2f01c0	RenderTriangle3__2CSPUiPQ210CModelData9SPrimData	348	348	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	359	359	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x2bea30	KCNT_DrawCombo	389	373	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x294180	init_stagesel	520	520	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x3112f0	_getRef0	611	611	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2d10f8	SetupObjects__8CScene00	877	877	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x2a8070	Bri_main	916	882	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2a68b0	Bri_set	912	912	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2a1578	Bri_init	1217	1183	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap

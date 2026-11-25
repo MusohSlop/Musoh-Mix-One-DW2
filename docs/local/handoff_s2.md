@@ -27,6 +27,28 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   builds are in the guest at `/home/dw2/dw2-cache/s2/bld` (do not delete; ask main before changing pins).
 - CClothObj Update matched and merged 11-25.
 
+## Helpers
+
+Brief: `docs/local/s2_tools/brief_1125.md` (one row, one name, guest scratch `/home/dw2/dw2-cache/s2/<NAME>/`). s3's scratch
+from 11-20 is not in the guest; the SetEv sources are saved in `docs/local/s2_tools/setev/` (best_au6.c = 6 with the
+case-4 device, best_au10_natural.c, ax_w2.c = 53). Other 11-20 helper scratch: Windows temp
+`claude/d0106eca2cdaa095/4873a517-.../scratchpad/helper*` (may be cleared).
+
+## Tool lane notes
+
+Ranking-rule half of the attempt done 11-25: no rule found (`docs/census/notes_s2_sched2_rules.md`, switches DW2_SV in bld/o11).
+Not done: the zero-byte-insn sources (struct initialisers in registers, function-value CLOBBER). main should copy the result
+to residue.md; this lane cannot edit it.
+
 ## State (update every round)
 
-- 11-25 reset: no claims in hand.
+- 11-25: _SetEvScheduler MATCH, recorded at f60afbb6. ChaseOfView 53 -> 4 (plain, installed); hD (xhigh) on its last item (li s0,1,
+  shared with parked ShiftOfView). hC on OCommandMsgOnOff (27). Claims: ChaseOfView, OCommandMsgOnOff.
+- Context rule (coordinator, 11-25): restart at about 150k message tokens (about 225k total), not 150k total.
+- Profiles newly proven by main (legal only once main's re-profiles land): divnop/991111a in 141_ClothObj, divnop/991111-01-swap
+  in 135_OpeningManager, 990721/991111-01-swap in 008_mdlview, divnop/991111a in 072_mainknj.
+- Own rows under divnop-olddor + 991111-01-swap (scored 11-25): unchanged except RenderTriangleScissor 36 -> 28,
+  check_near_unit 53 -> 47, CollisionDetectFobjCamera 49 -> 55, set_interpolate_motion 17 -> 31, SetLightWithLocal 14 -> 18
+  (its sidecar profile is not a sibling profile). No new match.
+- The dead-arm device (u8 value & 0x100, REG_N_SETS/refs counted by flow, gone by jump2) closed _SetEvScheduler: use it on any
+  row where sched1's birthing boost or a global-alloc priority is one notch off.
