@@ -1,7 +1,8 @@
 # Documented residue (11-20)
 
 Rows that every lane and the tool lane have worked to a proven dead end with today's toolchain. Do not spend lane
-time on them without new evidence; record any new evidence in the row's sidecar first.
+time on them without new evidence; record any new evidence in the row's sidecar first. Exception 11-25 18:47Z (Daniel's yes):
+s2 owns the three rows below and the other parked rows and may retry each once with a fresh helper.
 
 | Function | Bytes | Score | Why it is stuck | Evidence |
 | --- | ---: | ---: | --- | --- |

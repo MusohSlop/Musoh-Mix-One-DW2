@@ -70,22 +70,30 @@ Restart it after it exits. Disable the task only through Daniel.
   word (not in the original) that the checker and link stage ignore; a future data-link stage must drop it.
 - s2 recorded 3fc10d88 (set_interpolate_motion, CHumanObj ctor, CHorseObj ctor, KPutsLoopPlConvert wait for the 18:10Z merge).
 - 11-25 18:25Z state: 3,663/3,704, 95.78%, 41 left; proof base 8785a51f; rescore of the 11 profile-blocked rows done, no score
-  changed (559a3ee8); queue current. Nothing waits in the cycle. The parked-rows reassignment is still Daniel's decision
+  changed (559a3ee8); queue current. Nothing waits in the cycle. (Done 18:47Z, see below) the parked-rows reassignment was Daniel's decision
   (card posted in main's thread 17:4xZ); if yes: owners.tsv `parked` -> `s2` and the WORKFLOW_V2 parked-rows rule, then tell the
   coordinator. vclimb.py (s3) and the leaf-block lever were added in 8346f1ca.
-- 11-25 18:21Z cycle: 3,664/3,704, 95.96%, 40 left (s2 03d27f97, s3 ba4b01ab; RenderTriangle3 is in). No alert.
 - 11-25 17:38Z fresh main thread started; watcher restarted (the previous thread's watcher may also still run; `cycle.lock` keeps them apart).
   Tips waiting for the 18:10Z task: s2 74e17a39 (KPutsLoopPlConvert), s3 c13f4ddaf6f4 (init_minimap).
 - 11-25 18:22Z fresh main thread; watcher restarted. Cycle by hand merged s3 ba4b01ab (RenderTriangle3, 2,120 B) and s2 03d27f97:
   3,664/3,704, 1,135,860 B, 95.96%, 40 left; proof base still 8785a51f. Guest inodes 82% after pruning (alert at 90%): s2's guest
   scratch `/home/dw2/dw2-cache/s2` holds 200k of 847k used, compiler-research 115k, s3 48k, main 33k. Main deletes nothing outside
   its own scratch; the coordinator was asked to have s2 clean finished helper directories.
+- 11-25 18:47Z Daniel said yes in main's thread: the 12 parked rows belong to s2 (owners.tsv, WORKFLOW_V2 parked-rows rule, residue.md
+  note). s2 retries each with a fresh helper; nothing is parked by owner any more.
+- 11-25 18:43Z cycle by hand: s2 062575f3 (KCNT_DrawCount), s3 aa3e1403 (init_charsel, set_charsel, draw_farscene): 3,668/3,704,
+  1,144,332 B, 96.67%, 36 left. s3's 14,904 B of seven matches: 7,064 B tier exact, 7,840 B tier exact-macro (calc_unit_matrix,
+  init_charsel, set_charsel), no FAKEMATCH.
+- 11-25 18:52Z header comment only: ee_macros.h drops the two PROVISIONAL notes (apply_matrix_trans by calc_unit_matrix, store_vumem_viadd
+  by init_charsel). Full proof of 1d1f690c: 3,668 exact (3,012 + 451 + 205), 0 failed claims; refresh commit b00f568b, merged as
+  a6788e68, proof base b00f568b. Scripts for the next one are easy to rebuild: candidate commit in plumbing, vm.sync('mainscratch', C),
+  rebuild_sdk_assisted.py --jobs 8 then verify_all.py --jobs 8 in /home/dw2/wt/mainscratch, two status blobs into a commit on C.
 
 ## Next
 
 1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
    when a lane report changed in between).
-2. On a full-proof request or a header/tool merge: the procedure in State. Proof base 8785a51f (11-25 18:19Z).
+2. On a full-proof request or a header/tool merge: the procedure in State. Proof base b00f568b (11-25 18:52Z).
 3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
 4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
 5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.

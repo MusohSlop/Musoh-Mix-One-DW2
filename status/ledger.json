@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-25T18:19:01+00:00",
+ "generated_utc": "2026-11-25T18:51:57+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -12182,9 +12182,8 @@
    "size": 2268,
    "tu": "052_farscene.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/052_farscene/draw_farscene.c",
-   "score": 333
+   "state": "exact",
+   "unit": "main:src/game_c/052_farscene/draw_farscene.c"
   },
   {
    "address": "0x290288",
@@ -12507,9 +12506,8 @@
    "size": 1948,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/054_charsel/init_charsel.c",
-   "score": 162
+   "state": "exact-macro",
+   "unit": "main:src/game_c/054_charsel/init_charsel.c"
   },
   {
    "address": "0x296668",
@@ -12526,9 +12524,8 @@
    "size": 2552,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/054_charsel/set_charsel.c",
-   "score": 156
+   "state": "exact-macro",
+   "unit": "main:src/game_c/054_charsel/set_charsel.c"
   },
   {
    "address": "0x2973b8",
@@ -16089,9 +16086,8 @@
    "size": 1704,
    "tu": "070_killcnt.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/070_killcnt/KCNT_DrawCount.c",
-   "score": 10
+   "state": "exact",
+   "unit": "main:src/game_c/070_killcnt/KCNT_DrawCount.c"
   },
   {
    "address": "0x2be8b0",
@@ -17768,7 +17764,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp",
-   "score": 20
+   "score": 18
   },
   {
    "address": "0x2ce928",
@@ -21121,9 +21117,8 @@
    "size": 2120,
    "tu": "166_CoreShader.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.cpp",
-   "score": 348
+   "state": "exact",
+   "unit": "main:src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.cpp"
   },
   {
    "address": "0x2f0a08",
