@@ -21,7 +21,7 @@ import common as C  # noqa: E402
 import vm  # noqa: E402
 
 CC = ['2.9-ee-990721', '2.9-ee-990721-divnop', '2.9-ee-990721-shortloop', '2.9-ee-990721-shortloop-recount',
-      '2.9-ee-990721-olddor', '2.9-ee-990721-divnop-olddor', '2.9-ee-991111-01', '2.9-ee-991111']
+      '2.9-ee-990721-olddor', '2.9-ee-990721-divnop-olddor', '2.9-ee-990721-divnop-1104', '2.9-ee-991111-01', '2.9-ee-991111']
 AS = ['2.9-ee-991111a', '2.9-ee-991111-01-swap', '2.10-ee-001003-1', '2.9-ee-991111']
 
 GUEST = r'''

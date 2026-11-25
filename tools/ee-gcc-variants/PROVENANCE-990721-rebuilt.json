@@ -68,6 +68,10 @@
     "tools/ee-gcc-src/patches/14-reload-equiv-dead.patch": {
       "sha256": "0583ba3146412873d939c9f5b9b7df41b6fbf10753c59d7076cc1a49edb44416",
       "kind": "codegen: reload1.c choose_reload_regs, applied after 13. Extends 11: when find_equiv_reg finds a register already holding an input reload's value and that register is neither live before the insn nor a spill register, it is still used as the reload register but the reload is not marked inherited, so the input load is emitted (KPutsVifTrans reloads kc+0x10000 into s0 with lui/addiu). Reconstruction, not a historical source. All 1,480 990721-family units compiled with the rebuilt -olddor and -divnop-olddor binaries: every exact unit gives identical .s to the 13 builds (the four new/delete units differ only in a random temporary-file symbol); the only other change is KPutsVifTrans. A broader rule (any dead equivalent register, replacing 11) also keeps every exact unit but widens nonmatching CollideWithParticle 50 to 64, so it was not chosen."
+    },
+    "tools/ee-gcc-src/patches/15-reload-reg-used.patch": {
+      "sha256": "41763b2c8a59c45dee21f51c58dcb8fdbe3cdd905b9b045c2f7586960b5a7ed6",
+      "kind": "codegen: reload1.c reload_reg_free_for_value_p returns 0 for a register in reload_reg_used, so a reload cannot take or inherit a register another reload of the insn already uses. Historical fix: gcc/ChangeLog of GirianSeed/ee-gcc tag src-2.9-ee-991111-01 (commit 3d6b34a8b812a350cf0837df78060253b67dd748), lines 20-23: 'Thu Nov  4 15:52:35 1999  Andrew Haley  <aph@cygnus.com> * reload1.c (reload_reg_free_for_value_p): Don't use a register that is in reload_reg_used.' The hunk is verbatim, comment included: 991111-01's gcc/reload1.c (sha256 9bf777de1ee27ef707b37ea7666ccbb4e9d150b28e3d1e352284741d24b75c7c) differs from 990721's by exactly this insertion."
     }
   },
   "build_host": "Ubuntu 24.04 x86_64, gcc 13.3.0 with gcc-multilib 4:13.2.0-7ubuntu1 / libc6-dev-i386 2.39-0ubuntu8.12; i386 (-m32) static executables, then strip",
@@ -220,6 +224,21 @@
       "cc1plus_sha256": "984bbaa8d7fe57a91254c864d22c0065cfacbbcd41a3a32d84043111232eb297"
     },
     "build_note_14": "incremental: the 13 build tree with 14 applied (reload1.o rebuilt and relinked), then strip"
+  },
+  "divnop_1104": {
+    "build_variant": "divs-1104",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104.tar.gz",
+    "archive_sha256": "aae5e6a6f9dd9244386f56ca63b73a9a55b5310951429c1cb081ec4ea0681522",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104",
+    "cc1_sha256": "a83855ee2ca82663d96e2ec76a45f7b9bbd6e1211459a84c730e99454397e417",
+    "cc1plus_sha256": "d7db602a7edb652115015f627b8fef439d27521b15805578c670ffc35d8cfe35",
+    "build_note": "full build from the pristine tree with build_variant.sh in /dev/shm/pin15/out2"
   },
   "not_exposed": [
     {

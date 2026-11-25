@@ -1,0 +1,15 @@
+--- a/gcc/reload1.c
++++ b/gcc/reload1.c
+@@ -5185,6 +5185,12 @@
+   int i;
+   int copy = 0;
+ 
++  /* ??? reload_reg_used is used to hold the registers that are not available
++     as spill registers, including hard registers that are earlyclobbered
++     in asms.  */
++  if (TEST_HARD_REG_BIT (reload_reg_used, regno))
++    return 0;
++
+   if (out == const0_rtx)
+     {
+       copy = 1;
