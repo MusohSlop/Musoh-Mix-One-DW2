@@ -37,6 +37,11 @@ Restart it after it exits. Disable the task only through Daniel.
 - Re-profiles done 11-25: 27 TUs + 060_briefing to 990721-divnop-olddor/991111-01-swap; 010_motion stays on shortloop/swap
   (set_interpolate_motion 17 vs 31). 060's g_get_heiryoku keeps -fno-gcse. The other non-uniform TUs (004, 009, 011, 017, 024,
   036, 068, 182) stay mixed.
+- 11-25 16:49Z patch 14 merged (98226667); full proof of 86b65f83 (patch 14 tip) 3,641 exact, 0 failed claims, exact set unchanged;
+  proof base 1105c0d6. The shared guest runtime holds the 14 binaries, 13 is kept in guest /home/dw2/dw2-cache/main/rt13 (put it
+  back by moving the two directories). Procedure for a compiler patch: extract in guest /home/dw2/dw2-cache/main/rtNN, point only
+  wt/mainscratch's two symlinks at it, full-prove there, merge, move the shared directories, then tell both lanes to merge main
+  (compile.py checks the cc1 hash, so a checkout on the old compile.py fails until it merges).
 - s2 matched _SetEvScheduler, ChaseOfView, OCommandMsgOnOff (11-25); ShiftOfView is s2's (byte MATCH from the nomem-vadd
   standalone-circle finding). 3,641 exact, 91.53%.
 
