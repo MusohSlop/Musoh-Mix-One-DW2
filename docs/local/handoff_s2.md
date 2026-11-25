@@ -19,13 +19,14 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- First rows, by bytes per point: `_SetEvScheduler` (16, 5,180 B; a 6 with a FAKEMATCH device exists, scratch notes
-  in the sidecar `s3_r30_*`), `ChaseOfView` (53, 7,980 B), `OCommandMsgOnOff` (27, 3,588 B). Then KPutsVifTrans,
-  set_interpolate_motion, check_near_unit, AddStripSpr, KCNT_DrawCount, the rest from `next`.
-- `_SetEvScheduler` was s3's: the sidecar names the open haifa adjust_priority boost in case 3.
-- Tool lane: one attempt, two working days at most, sched2 issue order (WORKFLOW_V2, Layout of 11-25). Diagnostic cc1
-  builds are in the guest at `/home/dw2/dw2-cache/s2/bld` (do not delete; ask main before changing pins).
-- CClothObj Update matched and merged 11-25.
+- Done on 11-25: _SetEvScheduler, ChaseOfView, OCommandMsgOnOff (all MATCH, recorded tip 00209014).
+- Next rows by bytes per point: set_interpolate_motion (17, 1,612 B), CHumanObj ctor (33), check_near_unit (47 under
+  divnop-olddor+swap), AddStripSpr (47), KCNT_DrawCount (57), RenderTriangleScissor (28), rest from `next`.
+  KPutsVifTrans (31) is hE's row: read its report below or in the round report.
+- ShiftOfView (parked) has a trial MATCH: docs/local/s2_tools/shiftofview/sov_best.c. Main was asked to make s2 the owner;
+  once done: claim, copy over src/game_c/004_view/ShiftOfView.c, sidecar exact, gate. (Reword its FAKEMATCH comment.)
+- Profile rule: install a match only under the TU's exact-sibling profile; main re-profiled 27 TUs on 11-25 to
+  divnop-olddor + 991111-01-swap (check the sidecar compile keys of siblings first; OCommandMsgOnOff needed it).
 
 ## Helpers
 
@@ -42,8 +43,9 @@ to residue.md; this lane cannot edit it.
 
 ## State (update every round)
 
-- 11-25: _SetEvScheduler MATCH, recorded at f60afbb6. ChaseOfView 53 -> 4 (plain, installed); hD (xhigh) on its last item (li s0,1,
-  shared with parked ShiftOfView). hC on OCommandMsgOnOff (27). Claims: ChaseOfView, OCommandMsgOnOff.
+- 11-25: three matches recorded at 00209014 (16,748 B). hE on KPutsVifTrans still running at wrap-up. Claims: KPutsVifTrans.
+- Levers new today: dead u8 arm for birthing boost (SetEv); standalone body plus nomem vadd (CircleOfView); duplicate an arm the original
+  wrote twice so its reloads rotate last_spill_reg (hC/cc1_arr prints choices); id*K+(base+off) helper address gives daddu copy.
 - Context rule (coordinator, 11-25): restart at about 150k message tokens (about 225k total), not 150k total.
 - Profiles newly proven by main (legal only once main's re-profiles land): divnop/991111a in 141_ClothObj, divnop/991111-01-swap
   in 135_OpeningManager, 990721/991111-01-swap in 008_mdlview, divnop/991111a in 072_mainknj.
