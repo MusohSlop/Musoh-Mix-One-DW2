@@ -63,7 +63,7 @@ Restart it after it exits. Disable the task only through Daniel.
   classifier refused the edit to owners.tsv and the WORKFLOW_V2 parked-rows rule; nothing changed. Waiting for Daniel's yes
   in main's thread (card posted). Do not retry the edit in another form; if Daniel says yes, change both files and tell the
   coordinator.
-- 11-25 18:26Z header: 166_CoreShader.h CVector::operator*=(const CMatrix &) returns void, 036_collisionf.h loses the unused
+- 11-25 18:19Z header: 166_CoreShader.h CVector::operator*=(const CMatrix &) returns void, 036_collisionf.h loses the unused
   camera_sample_steps. Full proof of c908fdf0: 3,663 exact (3,009 + 449 + 205), 0 failed claims, nothing lost; refresh commit 8785a51f,
   merged as f2108542, proof base 8785a51f. s3 installs RenderTriangle3 (draft docs/census/notes_s3_RenderTriangle3_match.cpp.txt)
   after merging main. SetLightWithLocal accepted (link build verified, see coordinator message 17:5xZ): it adds an unused .sdata
@@ -76,7 +76,7 @@ Restart it after it exits. Disable the task only through Daniel.
 
 1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
    when a lane report changed in between).
-2. On a full-proof request or a header/tool merge: the procedure in State. Proof base 8785a51f (11-25 18:26Z).
+2. On a full-proof request or a header/tool merge: the procedure in State. Proof base 8785a51f (11-25 18:19Z).
 3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
 4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
 5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.
