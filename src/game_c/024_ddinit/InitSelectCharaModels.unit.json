@@ -15,14 +15,13 @@
   "0x22ef18"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 14,
- "blocker": "Original hoists84 to t6 rather than slti, swaps base-rounding v1/a0 and has two extra inner-loop NOPs. Shared frame and indexed sizes restore all other motion allocation; model/texture prefix exact. Target532/candidate524 B.",
+ "state": "exact",
  "note": "wave091/D: six compile/diff iterations. Inline texture helper restores original i+3 scheduling. Count-index/pointer loops and variable bound tested; best pointer loop 100, array-index loop 187. Last two trials: shared frame with retained data154, direct shared frame/count/sizes and indexed size loop28 accepted. Eight trials total; fresh check.py MISMATCH first byte0x12e.",
  "native_model_and_motion": "The exact init_model_data2 and original selection initializer agree on the 16-byte model part and output record, including the payload pointer at output +8. Motion entries point four bytes into each motion block, at the MotionSet consumed by set_motion. The TIM loader takes a word pointer and two unsigned halfword coordinates. Pinned score remains 28.",
  "r4_U1_loop_bound": "r4/U1: 28 -> 14: motion loop bound held in a local (n = 84) so loop.c hoists 84 into t6 and the slt/base-rounding registers match. Left: the inner size-sum loop lacks the original's two short-loop NOPs (toolchain count case).",
  "s2_r1_patch06": "s2 r1 patch06: a diagnostic cc1 printing loop counts after every pass (jump1..reload) shows this loop counts 6 at every point. init_event_motion's and init_motion_data2's inner loops have identical RTL and counts at every pass, yet the original pads one (2 NOPs) and not the other; InitDispList counts 4 at every pass while its original needs a 5-count. No pass position, threshold or placement rule separates them, so no principled patch 06; a fix needs a source with a transient insn, not found.",
  "s2_r12_agent": "s2 r12 (subagent B): the two missing nops are class-B cc1 padding (status/shortloop_study.md); loop-note alignment adds at most one nop and only before a misaligned label, so it cannot produce them. Not changed.",
  "s2_r56_agent": "s2 r56 (subagent B): same inner loop as init_event_motion (IIIINNIBD), counts 6 where 4 is needed (2 counts long), so the loop-copy device can't help; barrier only 6 (same two missing NOPs plus an alignment NOP), barrier + copy 10. Needs a compiler pad-rule change (see init_event_motion s2_r56_agent).",
- "s2_r57_padrule": "Same inner loop as init_event_motion; see its s2_r57_padrule note (no pad-pass rule separates it from init_motion_data2)."
+ "s2_r57_padrule": "Same inner loop as init_event_motion; see its s2_r57_padrule note (no pad-pass rule separates it from init_motion_data2).",
+ "s2_r112_iE": "iC + iE: MATCH (FAKEMATCH device). iC's dead backward goto in the inner loop (short-loop pad, see init_event_motion) plus a depth-1 never-taken 'motion->flag = count' arm before base: count refs 6/live 43 outranks i 5/46, so count=t2, i=t3. Matches under shortloop and shortloop-recount with 991111a."
 }
