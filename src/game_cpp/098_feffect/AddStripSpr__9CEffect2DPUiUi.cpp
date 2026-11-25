@@ -4,6 +4,7 @@ struct GifTag { u64 control, registers; };
 struct GridTexel { unsigned int u, v; };
 struct GridPosition { float x, y; };
 
+
 enum {
     StripCount = 32,
     StripRows = 17,
@@ -77,14 +78,16 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
     z = (unsigned int)g_pDisplayInfo->fHeight;
     pkt = SetFrameBuffTexReg(pkt, addr);
     for (i = 0; i < StripCount; i++) {
-        *pkt++ = DmaCnt | StripQwords;
-        *pkt++ = 0;
-        *pkt++ = VifFlusha;
-        unsigned int *direct = pkt++;
-        ((GifTag *)pkt)->registers = StripRegisters;
-        *direct = VifDirect | StripQwords;
-        ((GifTag *)pkt)->control = StripTag;
-        pkt += 4;
+*pkt++ = DmaCnt | StripQwords;
+unsigned int dc = 0;
+*pkt++ = dc;
+*pkt++ = VifFlusha;
+unsigned int *direct = pkt++;
+dc = VifDirect | StripQwords;
+((u64 *)pkt)[0] = StripTag;
+*direct = dc;
+((u64 *)pkt)[1] = StripRegisters;
+pkt += 4;
         j = 0;
         while (1) {
             *pkt++ = 128;
