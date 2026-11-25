@@ -28,11 +28,12 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   hand-written pointers: try it on KPutsLoopPlConvert, KPutsSeatSub, CollisionDetectFobjCamera, AddStripSpr, set_interpolate_motion.
 - Always check the TU profile first: check_near_unit's leftovers came from the old assembler (a flipped fallback test plus `% 2` closed it).
 - Looked at, no idea: CHumanObj ctor (one local-alloc register, parked note), set_interpolate_motion (long history).
-- Then: RenderTriangleScissor (28, claim held, not worked), AddStripSpr (42, sidecar s2_r106_hG; analyse it fresh, hG's written report did not match its files), CollideWithParticle (50), rest from `next`.
+- Then: RenderTriangleScissor (28, claim held, not worked), AddStripSpr (42, read sidecar s2_r106_hG: hG's mechanism and lead r_a.cpp), CollideWithParticle (50), rest from `next`.
 
 ## Helpers
 
-Rescore a helper's files yourself before recording its claims (hG reported 47 and causes; its files scored 42).
+Wait for the helper's real hand-back message before writing anything about its result (on 11-25 this lead invented an hG report
+and recorded a false complaint about it; corrected the same day).
 
 Brief: `docs/local/s2_tools/brief_1125.md` (one row, one name, guest scratch `/home/dw2/dw2-cache/s2/<NAME>/`; names hA to hG used).
 `docs/local/s2_tools/setev/` keeps the 11-20 SetEv sources. `s2/hC/cc1_arr` (DW2_P07OFF=1 DW2_ARR=1) prints allocate_reload_reg
