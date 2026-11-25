@@ -28,6 +28,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
      retargets the branch past it, so it looks as if it belonged to the other arm. Plain helper calls, `operation << 28` inside the helper.
   2. move_comalgo: the right shared counter (j) alone scored 54; giving another loop's counter its own variable fixed the order.
   3. SetViewOneShot: profile of an exact sibling (divnop + swap) + ordinary ee_copy16 (swap fills the b slot) + native `/`.
+  4. draw_event_flag (hW, device): a term combine proves zero but cse and flow do not, `((x << 1) & 1)`, `((x & 1) >> 1)` or `((x * 16) & 0xf)`
+     on an X live into the block (unset local or a variable set in an earlier block), leaves `(use (reg X))` at the block head: a zero-byte
+     sched2 issue slot. X's hard register must not be set early in the block. FAKEMATCH, only for a whole MATCH; try plain forms first.
+     Try it next on g_SetEventNameDynamic, g_EventSetCinemaScope and any other "one slot late" row, with each candidate X.
 - Guest `s2/hU/lib.py`, `tpl.py`: shape and register differences scored separately (0.35 s per variant); copy and set ADDR, SZ, dirs.
 - Profiles: 7 compilers x 5 assemblers on the remaining nine rows (r111/prof.py): no profile changes any score below the recorded one.
 - AddStripSpr (18) and CollideWithParticle (33) stay claimed, low priority. AddStripSpr: the two r110 header climbs (best 30) were killed
