@@ -51,7 +51,14 @@ static inline T *RecordAt(T *records, unsigned index)
     return reinterpret_cast<T *>(address);
 }
 
+static inline U*Put(U*p,U a){*p++=a;return p;}
+static inline U*Put2(U*p,U a){*p=a;return p+1;}
+static inline void PutR(U*&p,U a){*p++=a;}
+static inline void PairR(U*&p,U a,U b){p[0]=a;p[1]=b;p+=2;}
+#define PUT(p,x) ({U*q_=p++;*q_=(x);})
+static inline U*Pair3(U*p,U a,U b){U*q=p;p+=2;q[0]=a;q[1]=b;return p;}
 U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame) {
+ ImagePacket *image;
  unsigned a=context*sizeof(RegEnv);
  a+=(unsigned)this;
  a+=16;
@@ -64,21 +71,22 @@ U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame)
   regEnv->mip2=Mip(t->mip.tbp[3]+base,t->mip.tbw[3],t->mip.tbp[4]+base,t->mip.tbw[4],t->mip.tbp[5]+base,t->mip.tbw[5]);
  }
  env[context].transfer->bitblt.fields.DBP=base;
- p[0]=TransferRefTag;p[1]=(U)env[context].transfer;p+=2;*p++=0;*p++=TransferDirectCode;
- {
-  ImagePacket *image=header->images[0];
-  p[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);p[1]=(U)image;p+=2;
-  *p++=0;*p++=0x50000000|((image->gifTagLow&GifLoopCountMask)+1);
- }
- for(int i=0;i<header->additionalMipCount;i++) {
-  Transfer *transfer=RecordAt(env[context].transfer, i)+1;
-  short address=base+header->textureInfo.mip.offsets[i];
-  transfer->bitblt.fields.DBP=address;
-  p[0]=TransferRefTag;p[1]=(U)(RecordAt(env[context].transfer, i)+1);p+=2;*p++=0;*p++=TransferDirectCode;
-  ImagePacket *image=header->images[i+1];
-  p[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);p[1]=(U)image;p+=2;
-  *p++=0;*p++=0x50000000|((image->gifTagLow&GifLoopCountMask)+1);
- }
+    p[0]=TransferRefTag;p[1]=(U)env[context].transfer;p+=2;
+    p=Put(p,0);p=Put(p,TransferDirectCode);
+  image=header->images[0];
+    p[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);p[1]=(U)image;p+=2;
+    p=Put2(p,0);p=Put2(p,0x50000000|((image->gifTagLow&GifLoopCountMask)+1));
+    int i=0;
+    if(i<header->additionalMipCount)
+ do {
+    Transfer *transfer=RecordAt(env[context].transfer, i)+1;short address=base+header->textureInfo.mip.tbp[i];transfer->bitblt.fields.DBP=address;
+    p=Pair3(p,TransferRefTag,(U)(RecordAt(env[context].transfer, i)+1));
+    p[0]=0;p[1]=TransferDirectCode;p+=2;
+    image=header->images[i+1];
+    {U*q=p;p+=2;q[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);q[1]=(U)image;}
+    PUT(p,0);*p++=0x50000000|((image->gifTagLow&GifLoopCountMask)+1);
+  i++;
+ } while(i<header->additionalMipCount);
  if(header->clutCount) {
   Transfer *transfer=(Transfer*)env[context].clut+frame;
   transfer->bitblt.fields.DBP=clut;
