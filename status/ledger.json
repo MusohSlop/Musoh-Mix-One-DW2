@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-25T18:51:57+00:00",
+ "generated_utc": "2026-11-25T19:53:37+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -602,9 +602,8 @@
    "size": 796,
    "tu": "004_view.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/004_view/SetViewOneShot.c",
-   "score": 2
+   "state": "exact-macro",
+   "unit": "main:src/game_c/004_view/SetViewOneShot.c"
   },
   {
    "address": "0x207750",
@@ -3233,9 +3232,8 @@
    "size": 1428,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/016_comalgo/move_comalgo.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/move_comalgo.c"
   },
   {
    "address": "0x220c00",
@@ -3819,9 +3817,8 @@
    "size": 692,
    "tu": "020_stage.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/020_stage/draw_event_flag.c",
-   "score": 2
+   "state": "exact-macro",
+   "unit": "main:src/game_c/020_stage/draw_event_flag.c"
   },
   {
    "address": "0x2284a0",
@@ -7296,9 +7293,8 @@
    "size": 1996,
    "tu": "036_collisionf.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/036_collisionf/CollisionDetectLine.c",
-   "score": 99
+   "state": "exact-macro",
+   "unit": "main:src/game_c/036_collisionf/CollisionDetectLine.c"
   },
   {
    "address": "0x24ea68",
@@ -9459,9 +9455,8 @@
    "size": 1428,
    "tu": "045_msnd.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/045_msnd/msSePointEnv.c",
-   "score": 4
+   "state": "exact-macro",
+   "unit": "main:src/game_c/045_msnd/msSePointEnv.c"
   },
   {
    "address": "0x261e58",
@@ -13489,9 +13484,8 @@
    "size": 272,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/g_SetEventNameDynamic.c",
-   "score": 4
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_SetEventNameDynamic.c"
   },
   {
    "address": "0x29f068",
@@ -15842,9 +15836,8 @@
    "size": 2020,
    "tu": "068_stgclear.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/068_stgclear/get_replaydata.c",
-   "score": 138
+   "state": "exact",
+   "unit": "main:src/game_c/068_stgclear/get_replaydata.c"
   },
   {
    "address": "0x2b9468",
@@ -16106,7 +16099,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/070_killcnt/KCNT_DrawCombo.c",
-   "score": 373
+   "score": 350
   },
   {
    "address": "0x2befc8",
@@ -16267,9 +16260,8 @@
    "size": 2144,
    "tu": "072_mainknj.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/072_mainknj/MKNJ_DrawName.c",
-   "score": 133
+   "state": "exact-macro",
+   "unit": "main:src/game_c/072_mainknj/MKNJ_DrawName.c"
   },
   {
    "address": "0x2c1228",
@@ -18807,9 +18799,8 @@
    "size": 2044,
    "tu": "125_Scene08.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.cpp",
-   "score": 139
+   "state": "exact",
+   "unit": "main:src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.cpp"
   },
   {
    "address": "0x2dbf20",
@@ -19376,9 +19367,8 @@
    "size": 2124,
    "tu": "135_OpeningManager.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.cpp",
-   "score": 359
+   "state": "exact",
+   "unit": "main:src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.cpp"
   },
   {
    "address": "0x2e40d8",
@@ -21098,9 +21088,8 @@
    "size": 1236,
    "tu": "166_CoreShader.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/166_CoreShader/ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet.cpp",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_cpp/166_CoreShader/ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet.cpp"
   },
   {
    "address": "0x2efd08",
