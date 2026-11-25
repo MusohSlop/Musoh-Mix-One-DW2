@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-25T17:35:16+00:00",
+ "generated_utc": "2026-11-25T18:19:01+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -1657,9 +1657,8 @@
    "size": 3340,
    "tu": "009_gsfunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/009_gsfunc/calc_unit_matrix.c",
-   "score": 253
+   "state": "exact-macro",
+   "unit": "main:src/game_c/009_gsfunc/calc_unit_matrix.c"
   },
   {
    "address": "0x212048",
@@ -1703,9 +1702,8 @@
    "size": 1612,
    "tu": "010_motion.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/010_motion/set_interpolate_motion.c",
-   "score": 17
+   "state": "exact-macro",
+   "unit": "main:src/game_c/010_motion/set_interpolate_motion.c"
   },
   {
    "address": "0x212838",
@@ -1839,9 +1837,8 @@
    "size": 416,
    "tu": "011_light.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/011_light/SetLightWithLocal.c",
-   "score": 14
+   "state": "exact-macro",
+   "unit": "main:src/game_c/011_light/SetLightWithLocal.c"
   },
   {
    "address": "0x213728",
@@ -3435,9 +3432,8 @@
    "size": 3748,
    "tu": "017_minimap.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/017_minimap/init_minimap.c",
-   "score": 819
+   "state": "exact-macro",
+   "unit": "main:src/game_c/017_minimap/init_minimap.c"
   },
   {
    "address": "0x222760",
@@ -8625,9 +8621,8 @@
    "size": 652,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KPutsLoopPlConvert.c",
-   "score": 48
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsLoopPlConvert.c"
   },
   {
    "address": "0x25af40",
@@ -8825,9 +8820,8 @@
    "size": 148,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KPutsStandard.c",
-   "score": 18
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsStandard.c"
   },
   {
    "address": "0x25dc50",
@@ -12441,9 +12435,8 @@
    "size": 2456,
    "tu": "054_charsel.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/054_charsel/init_stagesel.c",
-   "score": 520
+   "state": "exact",
+   "unit": "main:src/game_c/054_charsel/init_stagesel.c"
   },
   {
    "address": "0x294b18",
@@ -16288,9 +16281,8 @@
    "size": 220,
    "tu": "072_mainknj.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/072_mainknj/MKNJ_SetCharaName.c",
-   "score": 128
+   "state": "exact",
+   "unit": "main:src/game_c/072_mainknj/MKNJ_SetCharaName.c"
   },
   {
    "address": "0x2c1308",
@@ -17423,9 +17415,8 @@
    "size": 460,
    "tu": "095_plane.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/095_plane/_SetDazzleSprPacket.cpp",
-   "score": 53
+   "state": "exact",
+   "unit": "main:src/game_cpp/095_plane/_SetDazzleSprPacket.cpp"
   },
   {
    "address": "0x2cb928",
@@ -17777,7 +17768,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp",
-   "score": 42
+   "score": 20
   },
   {
    "address": "0x2ce928",
@@ -20670,9 +20661,8 @@
    "size": 588,
    "tu": "156_HorseObj.h",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/156_HorseObj/__9CHorseObjP10CModelDatai.cpp",
-   "score": 16
+   "state": "exact",
+   "unit": "main:src/game_cpp/156_HorseObj/__9CHorseObjP10CModelDatai.cpp"
   },
   {
    "address": "0x2ec968",
@@ -20833,9 +20823,8 @@
    "size": 1676,
    "tu": "158_HumanObj.h",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/158_HumanObj/__9CHumanObjP10CModelDataT1i.cpp",
-   "score": 33
+   "state": "exact",
+   "unit": "main:src/game_cpp/158_HumanObj/__9CHumanObjP10CModelDataT1i.cpp"
   },
   {
    "address": "0x2eda20",

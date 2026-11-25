@@ -8,11 +8,5 @@ addr	symbol	old_score	allowed_score	best_profile
 0x2618c0	msSePointEnv	4	4	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
 0x29ef58	g_SetEventNameDynamic	4	4	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
 0x2986b0	init_event_motion	14	14	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
-0x213588	SetLightWithLocal	14	18	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a
-0x25dbb8	KPutsStandard	18	18	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
-0x2efd08	RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData	36	28	--language c++ --flag=-fno-exceptions --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
 0x2e8628	CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f	33	33	--language c++ --flag=-fno-exceptions --small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
-0x25c150	KPutsSeatSub	38	38	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
-0x25acb0	KPutsLoopPlConvert	48	48	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
-0x2cb758	_SetDazzleSprPacket__FPUii	53	53	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
 0x2e2068	InitGraphics__16_GLOBAL_$N$g_padbib	69	69	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions

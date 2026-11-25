@@ -302,6 +302,12 @@ Workflow v2 round 1 (11-19, each closed or narrowed rows in two or more lanes):
 - 990721's sibcall pass refuses a tail call whenever the frame has a stack slot: a function that must end in
   `j callee` keeps its locals in registers (scalars, not a local struct) (`kpmDispSetTags` 218 -> 104).
 - Goto loops help some loops and hurt others (goto loses loop notes): try both, keep the better.
+- A function that ends in a leaf block (for example a final counted loop that loop.c reverses) makes haifa `find_rgns` drop
+  every region, so sched gets no interblock motion in that function. Check this on rows that improve under
+  `-fno-sched-interblock` (s3, 11-25).
+- `docs/local/s3_tools/vclimb.py` (11-25): random climb over statement order plus per-statement alternative forms in a source
+  template (regions `//@{` .. `//@}`, alternatives separated by ` ||| `). It calls `tb.py` next to it, which assumes s3 guest paths; adjust
+  those for another session. Closed `MKNJ_SetCharaName` (128 -> 0). Review every winner by eye.
 - Once a row is under about 25, the central permuter queue (`docs/wf/permq.py`) takes it when the guest
   has spare cores; do not start your own permuters above `-j2`.
 

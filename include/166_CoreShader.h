@@ -47,7 +47,7 @@ public:
         x = vx; y = vy; z = vz; w = vw;
     }
     CVector &operator+=(const CVector &v);
-    CVector &operator*=(const CMatrix &m);
+    void operator*=(const CMatrix &m);
     CVector &operator*=(float scale);
 };
 
