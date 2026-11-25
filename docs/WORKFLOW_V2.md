@@ -55,9 +55,11 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
   990721-family units. Already rejected, do not repeat: keep no-op moves until jump2, interblock and region limits,
   `%` on mulsi3_mult3, the short-loop pad rule, cse path-follow rules (memory `dw2-reload-patches`). Stop after two
   days and log the result in `docs/census/residue.md`.
-- **Profile blockers (main).** A divnop match in 141_ClothObj is blocked by the exact unit vu0LoadMatrix, and one in
-  135_OpeningManager by DisplayDebugInfo and `_GLOBAL_$I$g_pad` (see `docs/census/reprofile_1125.tsv`). Find sources
-  for those that stay MATCH under divnop. The same-file profile rule itself stays.
+- **Profile blockers (main): done 11-25.** 141_ClothObj is uniform on 990721-divnop/991111a (vu0LoadMatrix passes element
+  addresses) and 135_OpeningManager on 990721-divnop/991111-01-swap, so divnop matches there are legal. 008_mdlview
+  (990721/991111-01-swap) and 072_mainknj (990721-divnop/991111a) are uniform too. One profile, 990721-divnop-olddor with
+  991111-01-swap, matches 1,427 of 1,482 exact units: try it first on any row (docs/census/matrix_1125.tsv). The same-file
+  profile rule itself stays.
 - **Scores.** The queue now uses the 11-25 rescore. The four blocked rows score 18 (`SetLightWithLocal`),
   50 (`CollideWithParticle`), 220 (`CreateFlagData`) and 359 (`SetAutomaticLightInfo`) under the rules; their own
   profiles score 14, 50, 174 and 359.
