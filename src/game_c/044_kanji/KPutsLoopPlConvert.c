@@ -28,10 +28,8 @@ void KPutsLoopPlConvert(int id, unsigned int time)
 
         left = ((unsigned short)glyph->vertex[0].xyz.x >> 4) - gScreenX;
     } else {
-        const LoopGlyphAnimation *a =
-            (const LoopGlyphAnimation *)&kc.sp_anim[kc.entry[loop_id].start][0];
-
-        left = a->time - a->counter;
+        p = (LoopGlyphAnimation *)&kc.sp_anim[kc.entry[loop_id].start][0];
+        left = p->time - p->counter;
     }
     bottom = 0;
     top = 0;
@@ -43,23 +41,25 @@ void KPutsLoopPlConvert(int id, unsigned int time)
         int x1 = ((unsigned short)glyph->vertex[3].xyz.x >> 4) - gScreenX;
         int w = x1 - x0;
         int y1 = ((unsigned short)glyph->vertex[3].xyz.y >> 4) - gScreenY;
-        int l;
+        int l, r;
 
         if (top == 0) {
             top = y0;
             bottom = y1;
         }
-        l = x, x = l + w + 1;
+        l = x;
+        r = l + w;
+        x = r + 1;
         p = (LoopGlyphAnimation *)&kc.sp_anim[i][0];
-        p->time = time;
         p->active = 1;
-        p->left = l;
-        p->right = l + w;
-        p->top = top;
         p->mode = 6;
+        p->left = l;
+        p->top = top;
+        p->right = r;
         p->bottom = bottom;
         p->extent = 0;
         p->step = 0;
+        p->time = time;
         p->counter = 0;
     }
     x += 640;
