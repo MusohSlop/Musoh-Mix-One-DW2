@@ -4,13 +4,14 @@
 template <class T> static inline void SetBeginOf(CUt::CPtrArray2<T, 4096> &a, T **it)
 {
     /* FAKEMATCH: (never & 2) is 0; x stays a copy pseudo of it, and the dead store
-       ends the block so combine cannot fold the copy into the m_begin store */
+       ends the block so combine cannot fold the copy into the m_begin store.  The dead
+       store's two loads are block locals in v0/v1 while x is live, so x takes a0 */
     int never = (int)it != 0;
     T **x = it + (never & 2);
     {
         int never2 = (int)it > 0;
         if (never2 & 2)
-            a.m_end = 0;
+            a.m_item[0] = (T *)((int)a.m_item[1] + (int)a.m_item[2]);
     }
     a.m_begin = x;
 }
@@ -34,6 +35,16 @@ template <class T> static inline void SetBeginOfA(CUt::CPtrArray2<T, 4096> &a, T
     }
 }
 
+template <class T> static inline void DeadPre(CUt::CPtrArray2<T, 4096> &a, T **it)
+{
+    /* FAKEMATCH: a dead store (never0 & 2 is 0) through the spilled m_prim2 base; its
+       one reload is deleted with the block but advances reload's round-robin, so the
+       next movstr scratches start at a1 */
+    int never0 = (int)it < 0;
+    if (never0 & 2)
+        a.m_end = 0;
+}
+
 #define CLOTH_PACKET_BEGIN_C(prims)                                             \
     for (it = (prims).m_item, SetBeginOfA(prims, it); it != (prims).End(); it++) { \
         CClothPrim *prim = *it;                                                 \
@@ -43,7 +54,7 @@ template <class T> static inline void SetBeginOfA(CUt::CPtrArray2<T, 4096> &a, T
         unsigned int *index = tex->addr + tex->size * 4;
 
 #define CLOTH_PACKET_BEGIN_B(prims)                                             \
-    for (it = (prims).m_item, SetBeginOf(prims, it); it != (prims).End(); it++) { \
+    for (DeadPre(prims, it), it = (prims).m_item, SetBeginOf(prims, it); it != (prims).End(); it++) { \
         CClothPrim *prim = *it;                                                 \
         prim->index = (prim->index + 1) % 2;                                    \
         SClothTex *tex = prim->tex;                                             \
