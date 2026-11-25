@@ -23,8 +23,9 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   address, one unused .sdata word; disclosed to the coordinator), _SetDazzleSprPacket (460 B, hQ, plain C++, 133k). Recorded tip 6dbc3ca6.
 - KCNT_DrawCount 10 -> 9 plain (hR, installed); 2 with a device (guest s2/hR/best2.c): read s2_r109_hR. Left there: a plain second-block
   use of the timer (global pseudo, a1) and one sched2 slot; guarded inlines and array braces are untried.
-- AddStripSpr 20: hP's best30.cpp (guest s2/hP, read s2_r109_hP) has everything except where sw zero issues. hS (array braces, inline emission)
-  was running on it: key s2_r109_hS once read.
+- AddStripSpr 20 -> 18 plain (hS, installed). Read s2_r109_hP and s2_r109_hS: hS/best59.cpp has the copy form with the right registers; one
+  sched1 decision is left (DIRECT store after both sd). Untested: guarded/cursor-reference emission helpers, and best59 with X or the DIRECT
+  value live past the store. Give the next helper best59 only.
 - Left: CollideWithParticle 33 (plain C ends at the volatile PROJECT macro barrier; ruling in the sidecar; not worked in r109). The parked
   rows wait for Daniel's approval in main's thread (coordinator, 11-25 17:40Z): do not work them until the coordinator confirms and
   owners.tsv changes.
@@ -41,6 +42,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   5. Array brace initialisers, `int v[2][2] = { {..}, {..} }` from non-constant pointer reads: store_constructor emits one (clobber (mem:BLK)) per
      brace level (3 here): zero-byte refs in sched1's 32-entry pending list; also gives the 16-byte temp copy. C++ structs use memset instead.
   6. A value stored through another alias set (`*(void **)p = 0` among u32 stores) loses its output dependences and frees a sched1 slot.
+  7. A constant local set twice, not consecutively (`dc = 0; .. dc = K;`), is not hoisted by loop.c; a single set is.
 - `docs/local/s2_tools/slw.py` is the SetLightWithLocal grid (pattern for a many-variants grid over whole bodies); `prof.py TU` prints the
   profiles of a TU's exact units; put.py needs an absolute Windows path.
 
@@ -76,7 +78,7 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r109: claims in hand: AddStripSpr (20), CollideWithParticle (33), KCNT_DrawCount (9). Weekly usage 8%. Helper names used: hA to hS.
+- 11-25 r109: claims in hand: AddStripSpr (18), CollideWithParticle (33), KCNT_DrawCount (9). Weekly usage 8%. Helper names used: hA to hS.
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
