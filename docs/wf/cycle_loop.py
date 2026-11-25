@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 LED = ROOT / '.git' / 'dw2-ledger'
 LOG = LED / 'cycle.log'
-REPORTS = [Path(rf'F:\Claude Decomps\DW2\worktrees\{s}\docs\local\round_reports\{s}.md') for s in ('s2', 's3')]
+REPORTS = [ROOT.parent / 'worktrees' / s / 'docs/local/round_reports' / f'{s}.md' for s in ('s2', 's3')]
 WAKE = ('ALERT', 'ROLLED', 'full proof')
 
 
