@@ -19,7 +19,9 @@ struct EventNameOffsetTable {
 
 static __inline__ int event_name_offset(const struct EventNameOffsetTable *file, int slot)
 {
-    return file->offsets[_sMotEveData.name_stage * NAME_OFFSETS_PER_STAGE + slot];
+    const int *p = file->offsets;
+    p += _sMotEveData.name_stage * NAME_OFFSETS_PER_STAGE + slot;
+    return *p;
 }
 
 void g_SetEventNameDynamic(int fade, int unused, int index)
@@ -31,8 +33,7 @@ void g_SetEventNameDynamic(int fade, int unused, int index)
         KPutsPlconClear(_sMotEveData.plcon_id[1]);
     }
     text = (const char *)_sMotEveData.name_file;
-    index += DYNAMIC_NAME_BASE;
-    text += event_name_offset((const struct EventNameOffsetTable *)text, index);
+    text += event_name_offset((const struct EventNameOffsetTable *)text, index + DYNAMIC_NAME_BASE);
     index = strstr(text, "\n") - text + 1;
     if (index >= 3) {
         _sMotEveData.plcon_on[1] = 1;
