@@ -25,7 +25,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
 - Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
   forms; closed MKNJ_SetCharaName 128 -> 0).
-- Rows (11-25 22:00Z rebalance): only `InitEnvelope` (16, claimed), `SetGraphicMode` (65, claimed) and `WriteFrameBuffer` (8). InitGraphics, KMakeSp and _getRef0
+- Rows (11-25 23:10Z): `InitEnvelope` is exact (r39). Left: `SetGraphicMode` (65, claimed; 652 B structure in `docs/census/notes_s3_setgraphicmode_652.c.txt`, sidecar s3_r39) and `WriteFrameBuffer` (8, new idea only). InitGraphics, KMakeSp and _getRef0
   went to s2 (their claims are s2's). All olddor units are on 1104 now, so new matches in those TUs use 1104 (already in the sidecars after the merge). Try each row on the test compiler too (next line).
 - Test compiler (coordinator, 11-25 21:21Z): cc1 with Sony's 4 Nov 1999 reload fix, `/home/dw2/dw2-cache/tcid/b_r00A/cc1` (cc1plus beside it, read only); `t.py --cc1 ...`; drop
   compensating locals before scoring. It matched AddStripSpr. Gating waits for main to pin it.
@@ -105,3 +105,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   (orig: frame2 ORs the int-masked fbp like frame1, dispfb the sign-extended long one). Helpers on KMakeSp/_getRef0 were stopped at the rebalance (no results).
   New s2 levers (coordinator 21:56Z): an inlined setter called with its own globals' current values is zero bytes but takes v0/v1 in local-alloc; an array-element
   address passed straight as an inline parameter has no alias base in gcse (a local pointer has).
+- 11-25 (22:40Z-23:10Z, round 39): exact InitEnvelope__10CModelData 960 B (16 -> 0, lead, no helper; recorded). New tool: cc1/cc1plus accept
+  `--flag=-fsched-verbose-5 --flag=-dS --flag=-dR`; the dump's `debug_dependencies` table prints prio, cost and deps per insn for each block, and the
+  ready lists show each pick (ties go to the smaller LUID). Lever: a load through a union member (alias set 0) gets an anti dependence on any later store,
+  which raises its sched1 priority by one; reading the field through a plain cast pointer drops it (InitEnvelope's node index). Also: loop.c hoists loop
+  constants in source order (compute the expression that needs -1 before the one that needs 144 to swap them in the preheader).
+  SetGraphicMode: the original's dsll32/dsra32 pairs are DI->SI truncations; `long fbp`, frames `fbp & 0x1ff`, dispfb `(int)fbp & 0x1ff` gives the 652 B
+  multiset (112, schedule and local-alloc left: frame pointer must get v1). Weekly 22%.
