@@ -112,6 +112,13 @@ if [[ ! -f $divolddor ]]; then
 fi
 verify_file 548b5eaae5b54833eee400f099f788eeae5fae8f64607dd8bd6630e425638a19 "$divolddor"
 
+div1104_name=dw2-rebuilt-toolchain-divnop-1104.tar.gz
+div1104=$bundled/$div1104_name
+if [[ ! -f $div1104 ]]; then
+    div1104=$(archive_path "$div1104_name")
+fi
+verify_file aae5e6a6f9dd9244386f56ca63b73a9a55b5310951429c1cb081ec4ea0681522 "$div1104"
+
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
 done
@@ -120,6 +127,7 @@ tar -xf "$rebuilt" -C "$runtime/ee-gcc-variants"
 tar -xf "$recount" -C "$runtime/ee-gcc-variants"
 tar -xf "$olddor" -C "$runtime/ee-gcc-variants"
 tar -xf "$divolddor" -C "$runtime/ee-gcc-variants"
+tar -xf "$div1104" -C "$runtime/ee-gcc-variants"
 cp -an "$runtime/ee-gcc/"{ee,lib,runtime,qemu-i386} "$repo/tools/ee-gcc/"
 cp -an "$runtime/ee-gcc-variants/"ee-gcc2.* "$repo/tools/ee-gcc-variants/"
 cp -an "$runtime/mips-binutils/runtime" "$repo/tools/mips-binutils/"
