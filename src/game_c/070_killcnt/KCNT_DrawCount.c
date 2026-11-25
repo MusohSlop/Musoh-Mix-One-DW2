@@ -44,25 +44,15 @@ static __inline__ void set_texture(Sprite *s, Coord *a, Coord *b)
     s->env.clamp.data = SCE_GS_SET_CLAMP(2, 2, a->i[0], b->i[0] - 1, a->i[1], b->i[1] - 1);
 }
 
-static __inline__ void set_texture_clamp_first(Sprite *s, Coord *a, Coord *b)
-{
-    s->env.clamp.data = SCE_GS_SET_CLAMP(2, 2, a->i[0], b->i[0] - 1, a->i[1], b->i[1] - 1);
-    s->corners[0].u = a->h[0] << 4;
-    s->corners[0].v = a->h[2] << 4;
-    s->corners[1].u = b->h[0] << 4;
-    s->corners[1].v = b->h[2] << 4;
-}
-
 void KCNT_DrawCount(void)
 {
     Packet *packet;
-    Sprite *s, *sp, *ts, *zs;
-    TextureInfo *t, *info, *tt;
+    Sprite *s, *zs;
+    TextureInfo *t, *info;
     Coord a, b;
     int pulse, offset, alpha, number, power, digit, timer, trail_timer, trail_step, i, j;
     unsigned int flush, count;
-    int left, right, expand, top, bottom;
-    u64 color;
+    int left, right, top, bottom, base, fade;
 
     pulse = KCntTimer;
     {
@@ -92,7 +82,7 @@ void KCNT_DrawCount(void)
             int n = LABEL_SPRITES + i * TRAIL_SPRITES + j;
             s = &packet->sprite[n];
             t = &KCntTexInfo[n];
-            if (digit == BLANK_DIGIT || (!timer && j != TRAIL_SPRITES - 1)) {
+            if (digit == BLANK_DIGIT || (trail_timer = KCntTimer, !timer && j != TRAIL_SPRITES - 1)) {
                 s->corners[0].x = 0;
                 s->corners[0].y = 0;
                 s->corners[0].z = 0;
@@ -100,11 +90,10 @@ void KCNT_DrawCount(void)
                 s->corners[1].y = 0;
                 s->corners[1].z = 0;
             } else {
-                trail_step = j + 1;
-                trail_timer = KCntTimer;
                 offset = trail_timer * (8 - j);
-                trail_timer = trail_timer * 2;
-                alpha = trail_step * 32 - trail_timer * trail_step;
+                fade = trail_timer * 2;
+                trail_step = j + 1;
+                alpha = trail_step * 32 - fade * trail_step;
                 set_position(s, 0, (unsigned short)t->x - offset, t->y - offset, 0xffff);
                 set_position(s, 1, (unsigned short)t->x + (unsigned short)t->w,
                              t->y + t->h, 0xffff);
@@ -139,11 +128,11 @@ void KCNT_DrawCount(void)
     } else {
         count = KCntFlushNum;
         if (count >= 1000)
-            trail_timer = 68;
+            base = 68;
         else if (count >= 100)
-            trail_timer = 8;
+            base = 8;
         else
-            trail_timer = -52;
+            base = -52;
         flush = KCntFlushTime;
         if (flush <= 8) {
             alpha = flush * 16;
@@ -160,8 +149,8 @@ void KCNT_DrawCount(void)
             int n = FLASH_START + i;
             s = &packet->sprite[n];
             info = &KCntTexInfo[n];
-            left = trail_timer + offset * 2 + i * 120;
-            right = trail_timer - offset * 2 + i * 120;
+            left = base + offset * 2 + i * 120;
+            right = base - offset * 2 + i * 120;
             if (KCntFlushNum > (unsigned int)(power - 1))
                 digit = KCntFlushNum / (unsigned int)power % 10;
             else
