@@ -51,6 +51,16 @@ Restart it after it exits. Disable the task only through Daniel.
 
 ## Next
 
-1. Optional: a combined divnop + olddor + shortloop cc1 (patch 06 over the olddor tree): run matrix.py; if about 1,445 units
+1. Start `python -B docs/wf/cycle_loop.py` in the background (it exited 17:13Z on changed lane reports and was not restarted).
+   The hourly Windows task keeps merging without it.
+2. Ruling asked by s2 (round 107), not made yet: EE_VU0_COLLISION_PROJECT_FLAGS for CollideWithParticle (guest
+   s2/hI/match_newmacro.cpp, copy in local-runtime/s2_collide; whole MATCH). It puts two scalar andi into the asm text and drops
+   volatile and the memory clobber although the asm writes three vectors. Read it against decision 7 and AGENTS.md ("no inline
+   assembly ... to claim C matches") before answering: the only evidence given is a sched2 priority argument. The _nomem
+   precedents (Daniel, 11-19 16:11Z) cover dropping the clobber with unchanged instruction text, not moving scalar
+   instructions into the text. If there is no clear recommendation it is Daniel's choice.
+3. s3 can install Bri_init (7,480 B); its header is on main. After it merges: rescore.py, queue.py, owner scores.
+4. Optional: a combined divnop + olddor + shortloop cc1 (patch 06 over the olddor tree): run matrix.py; if about 1,445 units
    stay MATCH it would replace the per-file profiles and cover the B TUs (010, 011, 024, 056, 049).
-2. Wait for s2 tool-lane or s3 requests; re-run rescore + queue after several profile changes.
+5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: the 11-25 main ran to 324k tokens before it
+   checked, against the 225k cap.
