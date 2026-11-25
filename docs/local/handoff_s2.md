@@ -20,7 +20,8 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 ## Start here
 
 - r113 (11-25, 20:03Z on): matched init_stage_fog (140, plain C, lead), InitFaceAnim (368, FAKEMATCH, iF, single-function profile rule),
-  g_EventSetCinemaScope (304, plain C, iG). Tip 7fc9160b. Rows left, claimed: PadFlush (500, 2), AddStripSpr (1996, 18, helper iH, see below).
+  g_EventSetCinemaScope (304, plain C, iG). Tip 7fc9160b. Rows left, claimed: PadFlush (500, 2), AddStripSpr (1996, 18; iH no gain, sidecar s2_r113_iH has the sched1
+  condition and the untested levers).
   CollideWithParticle (33) is CLOSED by the coordinator ruling (sidecar s2_r107_ruling): no helper.
 - Levers of r113 (try them on every row and tell s3):
   1. Wrong field type (init_stage_fog): after reload an argument register holding a pointer has no alias base, so in sched2 stores through it
@@ -103,7 +104,7 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r113: claims in hand: PadFlush, AddStripSpr (CollideWithParticle closed). Weekly usage 15% when last read. Helper names used:
+- 11-25 r113: no helper in flight, start with PadFlush (iI). Claims in hand: PadFlush, AddStripSpr (CollideWithParticle closed). Weekly usage 15% when last read. Helper names used:
   hA to hZ, iA to iH (next iI). Helpers report about 80k to 130k of work, but their totals with the fixed prompt were 185k (iF) and 232k (iG).
 - Last tip recorded: 7fc9160b (proof base 1abc05be); a later commit holds only this handoff, sidecar notes and the round report.
 - 056_eventini is uniform on 990721-shortloop + 991111-01-swap since r112 (a new match can only be gated after main has merged its sibling's profile).
