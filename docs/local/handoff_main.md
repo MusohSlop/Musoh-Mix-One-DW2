@@ -109,6 +109,9 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-25 21:10Z hourly cycle: s2 293151fc and s3 69d136db: 3,685/3,704, 1,163,668 B, 98.31%, 19 left. Owner change (coordinator, standing
   approval): KCNT_DrawCombo s3 -> s2. battle_algo and SearchLine followed after s3
   released them at 21:10:41Z.
+- 11-25 21:12Z fresh main thread; watcher restarted (one cycle_loop process). Helper cap is now about 25 tool calls (WORKFLOW_V2,
+  Context cap bullet). Owners: s2 PadFlush, AddStripSpr, KCNT_DrawCombo, battle_algo, SearchLine; s3 set_menu_VS, CreateFlagData,
+  draw_model_vu1, WriteFrameBuffer. Weekly 16%.
 
 ## Next
 

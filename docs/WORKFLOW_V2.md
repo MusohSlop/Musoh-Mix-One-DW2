@@ -48,7 +48,7 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
   without an event. Stay on a row while its score is still falling; move on at the cap and say so in the sidecar. An
   owner gives a row away only through main (edit `owners.tsv`, commit, then tell the other lane).
 - **Parked rows (reopened 11-25 18:47Z with Daniel's yes).** The 12 rows parked at the reset are s2's. Retry each with a fresh
-  helper: read the sidecar history first, do not repeat a recorded hypothesis, keep the 225k and 150k context caps, and
+  helper: read the sidecar history first, do not repeat a recorded hypothesis, keep the context cap below (225k, helpers 25 calls), and
   record any new finding in the sidecar. A row that stays unmatched after the retry keeps its source as labelled
   non-matching C (see Leftovers); a new parked row needs main to change its owner.
 - **Tool-lane attempt (s2, two working days at most).** Four parked rows need a different sched2 issue order
@@ -77,7 +77,9 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
   tokens total (about 74k of that is fixed prompt and tool overhead, so 150k of work; set by the coordinator 11-25 under
   decision 9): update the handoff, commit, gate, record, then ask the coordinator to start a fresh thread from the
   handoff and end. The 11-19 lead sessions averaged 420k to 555k per call. Helpers: one row each, fresh for each row, told to
-  stop and report at 150k tokens or 120 tool calls. Do not resume a finished helper.
+  stop and report after about 25 tool calls (coordinator, 11-25 21:11Z; it replaces 150k tokens or 120 calls). A helper cannot
+  check its own tokens (its estimate runs about 40% low; 28 calls measured 196k and 52 calls 285k), so cap calls, and ask for
+  fewer, larger batches. Do not resume a finished helper.
 - **Weekly cap.** Read the weekly percent before every helper launch. At 80% launch no new helper. At 90% wrap up:
   park or release claims, commit, gate, record, write the handoff, tell the coordinator, stop.
 - **Rewrites (s3).** For a row over about 400, spend a first pass on a plain rewrite from the listing instead of
