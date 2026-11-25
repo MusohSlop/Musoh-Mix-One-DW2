@@ -89,8 +89,9 @@ void KCNT_DrawCount(void)
             digit = (i == COUNT_DIGITS - 1) ? 0 : BLANK_DIGIT;
         timer = KCntTimer;
         for (j = 0; j < TRAIL_SPRITES; j++) {
-            s = &packet->sprite[LABEL_SPRITES + i * TRAIL_SPRITES + j];
-            t = &KCntTexInfo[LABEL_SPRITES + i * TRAIL_SPRITES + j];
+            int n = LABEL_SPRITES + i * TRAIL_SPRITES + j;
+            s = &packet->sprite[n];
+            t = &KCntTexInfo[n];
             if (digit == BLANK_DIGIT || (!timer && j != TRAIL_SPRITES - 1)) {
                 s->corners[0].x = 0;
                 s->corners[0].y = 0;
@@ -154,13 +155,13 @@ void KCNT_DrawCount(void)
             alpha = (24 - flush) * 16;
             offset = (flush - 16) * 8;
         }
-        right = trail_timer - offset * 2;
-        info = &KCntTexInfo[FLASH_START];
         power = 1000;
-        left = trail_timer + offset * 2;
-        color = 0x100808080ULL | ((u64)alpha << 24);
         for (i = 0; i < COUNT_DIGITS; i++) {
-            s = &packet->sprite[FLASH_START + i];
+            int n = FLASH_START + i;
+            s = &packet->sprite[n];
+            info = &KCntTexInfo[n];
+            left = trail_timer + offset * 2 + i * 120;
+            right = trail_timer - offset * 2 + i * 120;
             if (KCntFlushNum > (unsigned int)(power - 1))
                 digit = KCntFlushNum / (unsigned int)power % 10;
             else
@@ -192,12 +193,9 @@ void KCNT_DrawCount(void)
                 b.i[1] = a.i[1] + info->h;
                 set_texture(s, &a, &b);
                 s->corners[1].z = 0xffff;
-                s->rgbaq = color;
+                s->rgbaq = 0x100808080ULL | ((u64)alpha << 24);
             }
             power /= 10;
-            info++;
-            left += 120;
-            right += 120;
         }
     }
     sceVif1PkRef(&gVif1Packet[*(int *)0x70003ffc], (u_long128 *)packet,
