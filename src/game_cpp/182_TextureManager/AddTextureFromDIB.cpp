@@ -30,13 +30,13 @@ void Trace(const char*,...);
 union U64Word { U64 d; struct { U64 low : 14, high : 50; } f; };
 struct STexInfo {
  U64 tex1, addrTex1;
- U64Word tex0; U64 addrTex0;
+ U64 tex0; U64 addrTex0;
  U64Word mip1; U64 addrMip1;
  U64Word mip2; U64 addrMip2;
 };
 /* Each GIF image tag occupies the quadword before its payload. */
 struct ImagePacket {
- U64 tag, regs;
+ U64 tag; union { U64 d; int w[2]; } regs;
 };
 union SImageRef { int quadwordOffset; ImagePacket *image; };
 struct Header {
@@ -45,23 +45,11 @@ struct Header {
  STexInfo texture;
  SImageRef images[4];
 };
-static inline void SetEnv(STexInfo *texture, U64 tex0)
-{
- texture->tex1 = 97;
- texture->addrTex1 = 20;
- texture->addrMip1 = 52;
- texture->addrMip2 = 54;
- texture->addrTex0 = 6;
- texture->mip1.d = 0;
- texture->mip2.d = 0;
- texture->tex0.d = tex0;
-}
 static inline void SetTag(ImagePacket *p, int size)
 {
  p->tag = (size | 0x8000) | 0x800000000000000ULL;
- p->regs = 0;
-}static inline void SetHeader(Header*h,int mip,int clut,int psm,int clutpsm,int width,int height,int image,int palette){
- h->additionalMipCount=mip; h->paletteCount=clut; h->psm=psm; h->palettePsm=clutpsm; h->width=width; h->height=height; h->imageSize=image; h->paletteSize=palette;}
+ p->regs.d = 0;
+}
 
 static inline short TexBufWidth(int w){return w>64?w/64:1;}
 int CTextureManager::AddTextureFromDIB(const char*name){
@@ -72,27 +60,40 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  short th=0;while(th<11){if((dib.height>>th)==2){th++;break;}th++;}if(th>=11)return 0;
  int paletteQwords=0,format=0;unsigned imageQwords;
  switch(dib.bits){case 8:paletteQwords=65;format=19;imageQwords=((unsigned)(dib.width*dib.height)>>4);break;case 24:case 32:imageQwords=((unsigned)(dib.width*dib.height)>>2);break;default:return 0;}
- short textureQwords=imageQwords+1;int headerQwords=paletteQwords+sizeof(Header)/16;int total=textureQwords+headerQwords;
+ int n=imageQwords+1;n<<=16;
+ /* FAKEMATCH: the empty loop notes make the sign extension a scheduling barrier (memalign argument order). */
+ do {} while (0);
+ int textureQwords=n>>16;n=paletteQwords+sizeof(Header)/16;int total=textureQwords+n;
  Header*h=(Header*)memalign(16,total*16);if(!h){Trace("(CTexture::ReadFromDIB) Cannot allocate memory 0x%0x qword.\n",total);return 0;}
- const int width=dib.width, height=dib.height;
- h->additionalMipCount=0;
- h->paletteCount = paletteQwords != 0;
- h->psm=format;
- h->palettePsm=0;
- h->width=width;
- h->height=height;
- h->imageSize = textureQwords - 1;
- h->paletteSize = paletteQwords - 1;
- const U64 dimensions = ((U64)th << 30) | ((U64)tw << 26);
- const U64 buffer = ((U64)tbw << 14) | 0x4000000000000000UL;
- const U64 mode = ((U64)format << 20) | 0x400000000UL;
- const U64 tex0 = (buffer | dimensions) | mode;
- ImagePacket *image = reinterpret_cast<ImagePacket *>(h + 1);
- SetEnv(&h->texture,tex0);
- SetTag(image, textureQwords - 1);
- h->images[0].image = image;
- h->images[1].image = image + textureQwords;
- Header *tex = h;
+    const int width = dib.width;
+    const int height = dib.height;
+    h->additionalMipCount=0;
+    h->paletteCount = paletteQwords != 0;
+    h->psm=format;
+    h->palettePsm=0;
+    h->width=width;
+    h->height=height;
+    h->imageSize = textureQwords - 1;
+    const U64 dimensions = ((U64)th << 30) | ((U64)tw << 26);
+    h->paletteSize = paletteQwords - 1;
+    const U64 buffer = ((U64)tbw << 14) | 0x4000000000000000UL;
+    const U64 mode = ((U64)format << 20) | 0x400000000UL;
+    const U64 tex0 = (buffer | dimensions) | mode;
+    ImagePacket *image = reinterpret_cast<ImagePacket *>(h + 1);
+    STexInfo *texture = &h->texture;
+    texture->tex1 = 97;
+    texture->addrTex1 = 20;
+    texture->addrTex0 = 6;
+    texture->mip1.d = 0;
+    texture->mip2.d = 0;
+    texture->tex0 = tex0;
+    texture->addrMip1 = 52;
+    texture->addrMip2 = 54;
+    image->tag = ((textureQwords - 1) | 0x8000) | 0x800000000000000ULL;
+    h->images[0].image = image;
+    h->images[1].image = image + textureQwords;
+    image->regs.d = 0;
+    Header *tex = h;
  Byte*dst=(Byte*)(image+1),*src=dib.pixels;int count=dib.width*dib.height;
 
  switch(dib.bits){

@@ -56,7 +56,6 @@ static inline U*Put2(U*p,U a){*p=a;return p+1;}
 static inline void PutR(U*&p,U a){*p++=a;}
 static inline void PairR(U*&p,U a,U b){p[0]=a;p[1]=b;p+=2;}
 #define PUT(p,x) ({U*q_=p++;*q_=(x);})
-static inline U*Pair3(U*p,U a,U b){U*q=p;p+=2;q[0]=a;q[1]=b;return p;}
 U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame) {
  ImagePacket *image;
  unsigned a=context*sizeof(RegEnv);
@@ -80,8 +79,8 @@ U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame)
     if(i<header->additionalMipCount)
  do {
     Transfer *transfer=RecordAt(env[context].transfer, i)+1;short address=base+header->textureInfo.mip.tbp[i];transfer->bitblt.fields.DBP=address;
-    p=Pair3(p,TransferRefTag,(U)(RecordAt(env[context].transfer, i)+1));
-    p[0]=0;p[1]=TransferDirectCode;p+=2;
+    {U*q=p;*q=TransferRefTag;*++q=(U)(RecordAt(env[context].transfer, i)+1);p=++q;}
+    PUT(p,0);PUT(p,TransferDirectCode);
     image=header->images[i+1];
     {U*q=p;p+=2;q[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);q[1]=(U)image;}
     PUT(p,0);*p++=0x50000000|((image->gifTagLow&GifLoopCountMask)+1);
