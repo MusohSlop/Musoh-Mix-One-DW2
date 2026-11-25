@@ -19,6 +19,24 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r115 (11-25, 21:45Z on): matched PadFlush (500, plain C, iK) and KCNT_DrawCombo (1,428, plain C, iL). PadFlush is still on
+  990721-divnop-olddor (its siblings are on 1104, where it also matches); main re-profiles it (sessions do not edit an exact unit's compile line).
+  Rows now (from main 21:58Z; all olddor units moved to 1104, so a new match in a moved TU uses 1104 = t.py --cc1 /home/dw2/dw2-cache/tcid/b_r00A/cc1):
+  KMakeSp (308, iM: no gain, see sidecar s2_r115_iM, fresh body s2/iM/best.c has 0x0-0x158 exact), InitGraphics (69, iN, see State),
+  _getRef0 (611, not started: s3-style plain rewrite from the listing, the seven-spill frame 176 is the target). All three claimed.
+- Levers of r115 (tell s3):
+  1. An inlined function of the TU called with its own globals' current values (`SetPadRepeatVCount(g_ui32Repeat1st, g_ui32Repeat2nd)`)
+     leaves zero bytes (reload_cse drops the no-op stores, flow2 the loads) but its pseudos hold v0/v1 in local-alloc.
+  2. An array-element address passed straight as an inline parameter (`InitWork(&g_aPadWorkData[port])`) has no alias base in gcse,
+     so PRE does not hoist loads over its stores; a local `p = &g[i]` keeps the base.
+  3. `t = &Global;` set where the exact sibling sets it (inside the outer loop, before the inner loop) and `t->field` reads change the
+     inner preheader's local-alloc (KCNT_DrawCombo 208 -> 0). An odd preheader order may be sched2 following register chains.
+  4. Sched1 issues the store that carries REG_DEAD of a shared constant first, the rest in LUID order: a reversed pair of stores is
+     natural source order. madd is refused when the addend is set in the same block (mips.c r5900_madd_profitable_p).
+- Per-row briefs: scratchpad common.md pattern (rules + t.py line with --cc1 b_r00A); fresh guest listing s2/lst/<UNIT>.txt (lst_r115.sh).
+
+## Earlier (r114)
+
 - Main is moving the 444 olddor units to 2.9-ee-990721-divnop-1104 (coordinator, 21:42Z): do not edit the compile line of any exact unit meanwhile.
 - r114 (11-25, 21:10Z on): matched battle_algo (800, FAKEMATCH unused array, iJ), SearchLine (1,304, plain C, iI) and AddStripSpr (1,996, plain C, lead;
   on main's new 990721-divnop-1104, patch 15 = Sony's 4 Nov 1999 reload fix). Rows left here: PadFlush (500, 2) and KCNT_DrawCombo (1,428, 208); both
@@ -114,9 +132,10 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r114: no helper in flight. Claims in hand: PadFlush, KCNT_DrawCombo. Weekly usage 17% when last read. Helper names used: hA to hZ, iA to iJ
-  (next iK). The 25-call cap worked: iJ 17 calls / 162k tokens total, iI 17 calls / 248k, both a MATCH.
-- Last match tip recorded: 15da1682 (proof base 8774218f); a later commit holds only this handoff and the round report.
+- 11-25 r115: helper iN (InitGraphics) may still be in flight when this thread ends: its result is in the coordinator report or lost;
+  re-run it if no note. Claims: KMakeSp, InitGraphics, _getRef0. Weekly 20%. Helper names used up to iN (next iO). Calls: iK 20 / 164k
+  (MATCH), iL 24 / 178k (MATCH), iM 33 / 245k (no gain).
+- Last match tip recorded: 01b97805 (proof base 280e9d34); a later commit holds the KMakeSp sidecar note, this handoff and the round report.
 - 056_eventini is uniform on 990721-shortloop + 991111-01-swap since r112 (a new match can only be gated after main has merged its sibling's profile).
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
