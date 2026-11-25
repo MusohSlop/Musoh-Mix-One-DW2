@@ -63,5 +63,5 @@ addr	owner	symbol	size	score_1125
 0x2218b8	s3	init_minimap	3748	819
 0x2d10f8	s3	SetupObjects__8CScene00	6828	877
 0x2a68b0	s3	Bri_set	4460	912
-0x2a8070	s3	Bri_main	6324	916
-0x2a1578	s3	Bri_init	7480	1217
+0x2a8070	s3	Bri_main	6324	882
+0x2a1578	s3	Bri_init	7480	1183
