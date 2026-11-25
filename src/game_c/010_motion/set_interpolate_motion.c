@@ -30,6 +30,16 @@ static __inline__ float wrap_motion_angle(float angle)
     return angle;
 }
 
+static __inline__ float nearest_motion_angle(float target, float base)
+{
+    float d = target - base;
+    if (d > 3.1415927f)
+        return target - (d - 6.2831855f);
+    if (d <= -3.1415927f)
+        return target - (d + 6.2831855f);
+    return target - d;
+}
+
 static __inline__ float motion_angle_distance(MotionBone *bone, float *base)
 {
     float x = ee_fabs_mask(wrap_motion_angle(bone->target_trans[0] - base[0]));
@@ -132,25 +142,16 @@ void set_interpolate_motion(int *motion, InterpolateModel *model, int first, int
     bone = &model->bones[i];
     for (; i <= last; i++) {
         if (bone->mask & 7) {
-            float *p, *q, *r;
             int j;
             bone->trans[0] = fmodf(bone->trans[0], 6.2831855f);
             bone->trans[1] = fmodf(bone->trans[1], 6.2831855f);
             bone->trans[2] = fmodf(bone->trans[2], 6.2831855f);
             value = motion_angle_distance(bone, bone->trans);
             choose_motion_base(value, bone, base);
-            q = base;
-            p = bone->trans;
-            r = bone->target_trans;
-            for (j = 2; j >= 0; q++, p++, j--, r++) {
-                float target = *r;
-                float d = target - *q;
-                if (d > 3.1415927f)
-                    *p = target - (d - 6.2831855f);
-                else if (d <= -3.1415927f)
-                    *p = target - (d + 6.2831855f);
-                else
-                    *p = target - d;
+            for (j = 0; j < 3; j++) {
+                float *p = &bone->trans[j];
+                float target = bone->target_trans[j];
+                *p = nearest_motion_angle(target, base[j]);
             }
         }
         bone++;
