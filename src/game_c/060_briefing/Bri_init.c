@@ -114,7 +114,7 @@ static __inline__ void init_stage(float m[4][4],float *rot,float *trans,float li
     trans[1]=0.0f;
     trans[3]=1.0f;
     g_set_Matrix(m,rot,trans,1.0f);
-    ee_unit_matrix(unit);
+    ee_unit_matrix_nomem(unit);
     sceVu0RotMatrix(work,unit,rot);
     sceVu0NormalLightMatrix(normal,bf_light0,bf_light1,bf_light2);
     sceVu0MulMatrix(light,normal,work);
@@ -125,7 +125,7 @@ static __inline__ void set_object(float m[4][4],float *rot,float *trans,float li
 {
     BriMatrix work, unit, normal;
     bri_set_matrix(m,rot,trans,scale);
-    ee_unit_matrix(unit);
+    ee_unit_matrix_nomem(unit);
     sceVu0RotMatrix(work,unit,rot);
     sceVu0NormalLightMatrix(normal,bf_light0,bf_light1,bf_light2);
     sceVu0MulMatrix(light,normal,work);
