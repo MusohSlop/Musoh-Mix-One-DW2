@@ -23,8 +23,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 - Next rows by bytes per point: set_interpolate_motion (17, 1,612 B), CHumanObj ctor (33), check_near_unit (47 under
   divnop-olddor+swap), AddStripSpr (47), KCNT_DrawCount (57), RenderTriangleScissor (28), rest from `next`.
   KPutsVifTrans (31) is hE's row: read its report below or in the round report.
-- ShiftOfView (parked) has a trial MATCH: docs/local/s2_tools/shiftofview/sov_best.c. Main was asked to make s2 the owner;
-  once done: claim, copy over src/game_c/004_view/ShiftOfView.c, sidecar exact, gate. (Reword its FAKEMATCH comment.)
+- ShiftOfView is done too (owner changed by main, MATCH recorded at 8fa692e7; 3,504 B). CollideWithParticle (50) is legal now.
 - Profile rule: install a match only under the TU's exact-sibling profile; main re-profiled 27 TUs on 11-25 to
   divnop-olddor + 991111-01-swap (check the sidecar compile keys of siblings first; OCommandMsgOnOff needed it).
 
