@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-olddor",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -16,7 +16,7 @@
   ],
   "tier": "exact",
   "state": "nonmatching",
-  "score": 389,
+  "score": 373,
   "note": "wave091-A: native typed vertex positions,256-byte digit sprite getter, ascending four-color source writes, scalar RGBA helper and shared function-local packet cursor. Four trials: typed helper/store recovery1146; scalar RGBA/shared cursor852 retained; exact sibling990721 profile859 rejected; no-rerun-cse-after-loop904 rejected. Keep original991111-01 pinned profile; no broad sweep. Whole checker valid MISMATCH with no owned data. Parked pending new semantic lever, four attempts remain.",
   "blocker": "1400/1428 B, frame 256 vs 272: the original keeps spread as a reduced stack counter (init 12, step -4, slot 96) with the mult unreduced; timer slot order (92 vs 84); the original builds three KComTexInfoGtex base registers, ours two; texture lhu placement",
   "continue_e_phase": "Three-check exact-family transfer: baseline852; unsigned GS Z and canonical hidden-vertex XYZ order843 retained; explicit direct position writes968 rejected. Existing typed UV/XY packets already avoid SMES raw-byte alias defect. Prior digit helper846/frame288 and offset927 remain rejected. Retained1388/1428 bytes and256-byte frame versus original272; whole MISMATCH, no exact gain.",
