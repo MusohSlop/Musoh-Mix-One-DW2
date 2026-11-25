@@ -78,16 +78,13 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
     z = (unsigned int)g_pDisplayInfo->fHeight;
     pkt = SetFrameBuffTexReg(pkt, addr);
     for (i = 0; i < StripCount; i++) {
-*pkt++ = DmaCnt | StripQwords;
-unsigned int dc = 0;
-*pkt++ = dc;
-*pkt++ = VifFlusha;
-unsigned int *direct = pkt++;
-dc = VifDirect | StripQwords;
-((u64 *)pkt)[0] = StripTag;
-*direct = dc;
-((u64 *)pkt)[1] = StripRegisters;
-pkt += 4;
+        *pkt++ = DmaCnt | StripQwords;
+        *pkt++ = 0;
+        *pkt++ = VifFlusha;
+        *pkt++ = VifDirect | StripQwords;
+        ((u64 *)pkt)[0] = StripTag;
+        ((u64 *)pkt)[1] = StripRegisters;
+        pkt += 4;
         j = 0;
         while (1) {
             *pkt++ = 128;
