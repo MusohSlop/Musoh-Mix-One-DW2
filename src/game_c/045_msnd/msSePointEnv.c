@@ -26,27 +26,21 @@ static __inline__ int CheckEnv(int index,unsigned char id) {
  return result;
 }
 
-/* operation is the command nibble (5 volume, 6 pan); shifting it here keeps the word's
-   lui next to its use, so loop.c does not hoist it out of the point loop. */
-static __inline__ unsigned int ModifyWord(unsigned int channel,unsigned int shared,unsigned char value,unsigned int operation) {unsigned int body=shared|value;body|=operation<<28;return channel|body;}
-static __inline__ void ModifyId(unsigned int channel,unsigned char volume,unsigned int pan,unsigned char pitch,unsigned char id) {
+/* operation is the command nibble: 5 volume, 6 pan. */
+static __inline__ unsigned int ModifyWord(unsigned int channel,unsigned int shared,unsigned char value,unsigned int operation) {
+ unsigned int body=shared|value|(operation<<28);
+ return channel|body;
+}
+static __inline__ void ModifyId(unsigned int channel,unsigned char volume,unsigned char pan,unsigned char pitch,unsigned char id) {
  if(g_fSeEnable) {
   unsigned int bank=channel<<25;
   unsigned int shared=(pitch<<14)|(id<<7);
-  unsigned int body = shared | volume | 0x50000000;
-  unsigned int count = uSndBatchCnt;
-  unsigned int volume_command = bank | body;
-  if (count >= 127) {
-   kesSndProcessBatch(1, count, uSndBatchBuf);
-   count = uSndBatchCnt;
-  }
-  uSndBatchBuf[count++] = volume_command;
-  uSndBatchCnt = count;
-  QueueSound(ModifyWord(bank, shared, pan, 6));
+  QueueSound(ModifyWord(bank,shared,volume,5));
+  QueueSound(ModifyWord(bank,shared,pan,6));
  }
 }
 
-static __inline__ void ModifyEnv(int index,unsigned char volume,unsigned int pan,unsigned char id) {
+static __inline__ void ModifyEnv(int index,unsigned char volume,unsigned char pan,unsigned char id) {
  if(id<32) {
   if((msSeIdTable[index]>>id)&1)ModifyId(5,volume,pan,60,index*32+id);
  }
