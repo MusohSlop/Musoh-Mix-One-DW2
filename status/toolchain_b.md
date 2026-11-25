@@ -327,3 +327,21 @@ In `KPutsVifTrans` (044_kanji) the second loop's base `kc+0x10000` has no hard r
 `14-reload-equiv-dead.patch` (applied after 13) extends patch 11: an equivalent register that is neither live before the insn nor a spill register stays the reload register, but the input reload is emitted. `KPutsVifTrans` then matches from plain C on -divnop-olddor with 991111-01-swap.
 
 Swept 11-25 with the rebuilt stripped binaries (`dw2-rebuilt-toolchain-olddor-14.tar.gz`, `dw2-rebuilt-toolchain-divnop-olddor-14.tar.gz`): all 1,480 990721-family units, C and C++, each on -divnop-olddor (or -olddor for its own units), 13 against 14. Every exact unit gives identical `.s`; the only change is KPutsVifTrans. A broader rule (every dead equivalent register, replacing 11) also keeps every exact unit but widens nonmatching CollideWithParticle 50 to 64, so it was not chosen. This is a reconstruction, under decision 9.
+
+## Historical reload fix of 4 November 1999 (15)
+
+`15-reload-reg-used.patch` is a historical fix, not a reconstruction. GCC's ChangeLog entry is "Thu Nov  4 15:52:35 1999  Andrew Haley  * reload1.c (reload_reg_free_for_value_p): Don't use a register that is in reload_reg_used." The hunk is verbatim from tag `src-2.9-ee-991111-01`, whose `gcc/reload1.c` differs from 990721's by that insertion only. The profile `2.9-ee-990721-divnop-1104` (`build_variant.sh ... divs-1104`) is pristine 990721 plus 02 and 15, without 07, 08 and 11 to 14.
+
+It replaces the reconstructed rules 07, 08 and 11 to 14. Checked 11-25 with the final binaries (cc1 `a83855ee`, cc1plus `d7db602a`):
+
+| Check | Result |
+| --- | --- |
+| 444 exact sidecar units on -olddor (29) or -divnop-olddor (415), own assembler and every own flag, compiler swapped to -divnop-1104 | 444 of 444 MATCH |
+| The same units on -divnop (02 only) | 11 fail: dprint, draw_sheet, OpenGobjectFile, KPutsVifTrans, init_farscene, Bri_main, RenderTriangleScissor, AddChunkShadowPacket, decBs0, __ieee754_powf, _vfprintf_r |
+| 1,529 exact units with 991111-01-swap | 1,468 MATCH on -divnop-1104 and the same 1,468 on -divnop-olddor (run on the earlier build, same code) |
+| `.s` sweep of 1,527 units by the toolchain thread | 0 differ from -divnop-olddor |
+| `AddStripSpr` plain source, 098_feffect | MATCH on -divnop-1104, mismatch on -divnop-olddor and -divnop |
+
+Full proof of 856eb19c, which also moves the 26 exact units of 098_feffect to the profile: 3,685 exact, 0 failed claims, none lost (pinned 21:41Z, merge 87fbecc3).
+
+Bulk move, full proof of b0b9f8fc: all 431 sidecars on -olddor and -divnop-olddor (422 exact, 9 open) moved to -divnop-1104, own assembler and flags kept: 3,691 exact (3,028 + 458 + 205), 0 failed claims, none lost (merge ac4a92d9, proof base 280e9d34). No sidecar uses 07, 08 or 11 to 14 any more. Their binaries and archives stay for the record. The 13 open rows score the same on -divnop-olddor and -divnop-1104 (local-runtime/pin15/open15.tsv).

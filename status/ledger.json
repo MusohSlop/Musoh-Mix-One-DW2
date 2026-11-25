@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-25T21:41:31+00:00",
+ "generated_utc": "2026-11-25T21:56:09+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -189,7 +189,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/003_system/SetGraphicMode.c",
-   "score": 105
+   "score": 65
   },
   {
    "address": "0x201470",
@@ -1547,9 +1547,8 @@
    "size": 1356,
    "tu": "008_mdlview.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/008_mdlview/draw_model_vu1.c",
-   "score": 91
+   "state": "exact-macro",
+   "unit": "main:src/game_c/008_mdlview/draw_model_vu1.c"
   },
   {
    "address": "0x20f290",
@@ -5230,9 +5229,8 @@
    "size": 800,
    "tu": "027_grpalgo.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/027_grpalgo/battle_algo.c",
-   "score": 80
+   "state": "exact",
+   "unit": "main:src/game_c/027_grpalgo/battle_algo.c"
   },
   {
    "address": "0x23b068",
@@ -7301,9 +7299,8 @@
    "size": 1304,
    "tu": "036_collisionf.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/036_collisionf/SearchLine.c",
-   "score": 273
+   "state": "exact-macro",
+   "unit": "main:src/game_c/036_collisionf/SearchLine.c"
   },
   {
    "address": "0x24ef80",
@@ -13976,9 +13973,8 @@
    "size": 1640,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/060_briefing/set_menu_VS.c",
-   "score": 250
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/set_menu_VS.c"
   },
   {
    "address": "0x2a3ed8",
@@ -17749,9 +17745,8 @@
    "size": 1996,
    "tu": "098_feffect.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp",
-   "score": 18
+   "state": "exact",
+   "unit": "main:src/game_cpp/098_feffect/AddStripSpr__9CEffect2DPUiUi.cpp"
   },
   {
    "address": "0x2ce928",
@@ -19479,9 +19474,8 @@
    "size": 1420,
    "tu": "141_ClothObj.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp",
-   "score": 174
+   "state": "exact",
+   "unit": "main:src/game_cpp/141_ClothObj/CreateFlagData__10CClothDataiiffib.cpp"
   },
   {
    "address": "0x2e4fe0",

@@ -31,7 +31,7 @@ addr	owner	symbol	size	score_1125
 0x2cb758	s2	_SetDazzleSprPacket__FPUii	460	53
 0x204c40	s2	ChaseOfView	7980	53
 0x2be208	s2	KCNT_DrawCount	1704	10
-0x2e2068	s3	InitGraphics__16_GLOBAL_$N$g_padbib	876	69
+0x2e2068	s2	InitGraphics__16_GLOBAL_$N$g_padbib	876	69
 0x278360	s3	OptionAnimeCommandMove	412	73
 0x276b20	s3	Ls5Make	728	73
 0x2f3ca0	s3	InitEnvelope__10CModelData	960	75
@@ -53,13 +53,13 @@ addr	owner	symbol	size	score_1125
 0x2a3870	s3	set_menu_VS	1640	250
 0x211338	s3	calc_unit_matrix	3340	253
 0x24ea68	s2	SearchLine	1304	273
-0x25b448	s3	KMakeSp	840	308
+0x25b448	s2	KMakeSp	840	308
 0x28f9a8	s3	draw_farscene	2268	333
 0x2f01c0	s3	RenderTriangle3__2CSPUiPQ210CModelData9SPrimData	2120	348
 0x2e36b8	s3	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	2124	359
 0x2bea30	s2	KCNT_DrawCombo	1428	373
 0x294180	s3	init_stagesel	2456	520
-0x3112f0	s3	_getRef0	1072	611
+0x3112f0	s2	_getRef0	1072	611
 0x2218b8	s3	init_minimap	3748	819
 0x2d10f8	s3	SetupObjects__8CScene00	6828	877
 0x2a68b0	s3	Bri_set	4460	912
