@@ -73,7 +73,7 @@ extern int check_player_around(Info *);
 
 void move_comalgo(void)
 {
-    int total = 0, i, j, k;
+    int total = 0, i, j, k, l;
     Group *g;
     Info *info;
     Snapshot *snap;
@@ -82,7 +82,7 @@ void move_comalgo(void)
     for (i = 0; i < 145; i++, g++) {
         if (!g->inactive) {
             Unit *u = g->unit;
-            for (k = 0; k < 9; k++, u++) {
+            for (l = 0; l < 9; l++, u++) {
                 if (u->action) {
                     if (!u->dead)
                         renew_frame(u);
@@ -169,7 +169,7 @@ void move_comalgo(void)
     info = group_info[0];
     for (i = 0; i < 2; i++) {
         if (i) enemy_for_check = enemy_for_check_org; else enemy_for_check = enemy_for_check_org + 255;
-        for (k = 0; k < 255; k++, info++)
+        for (j = 0; j < 255; j++, info++)
             if (info->dead)
                 group_resurrection(info);
     }
