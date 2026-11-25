@@ -404,7 +404,7 @@ void Bri_init(int mode)
     for(j=0;j<2;j++){
         BriPacket *p;
         int rect[4];
-        BriGour *select_vertices;
+        u64 *tag;
         BriGour *g;
         short *xy;
         g_set_DefMenuEnv((char *)brbuf+0x20a0+j*0x90);
@@ -426,7 +426,6 @@ void Bri_init(int mode)
             if((unsigned)i<3)s->rgba=0x180606060ULL;
         }
         p->tag3a0[0]=SPTEX_TAG[0]+18;
-        select_vertices = p->sel;
         p->tag3a0[1]=(SPTEX_TAG[1]&~15ULL)|7;
         for(i=0;i<18;i++){
             BriSprt *s=&p->bar[i];
@@ -498,8 +497,8 @@ void Bri_init(int mode)
 
         g=&p->gour[4];
         init_gour(g,1);set_gour_xyz(g,rect,0xfff8);
-        g->v[3].rgba=g->v[2].rgba=p->gour[3].v[0].rgba;
-        g->v[1].rgba=g->v[0].rgba=p->gour[3].v[2].rgba;
+        g->v[3].rgba=g->v[2].rgba=(g-1)->v[0].rgba;
+        g->v[1].rgba=g->v[0].rgba=(g-1)->v[2].rgba;
 
         g=&p->gour[5];
         init_gour(g,1);set_init_data(rect,bf_g_xy[1],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff8);set_gour_col(g,BLACK);
@@ -514,29 +513,31 @@ void Bri_init(int mode)
         }
 
         selgifcnt=1;
-        p->tagb10[0]=GR_TAG[0]+2;
-        p->tagb10[1]=GR_TAG[1];
+        tag = p->tagb10;
+        tag[0]=GR_TAG[0]+2;
+        tag[1]=GR_TAG[1];
         {
             short (*style)[9] = bf_sp_data + 3;
-            BriGour *g = select_vertices;
+            BriGour *g = p->sel;
+            int m;
 
-            for (i = 0; i < 2; i++, g++, style++) {
+            for (m = 0; m < 2; m++, g++, style++) {
                 int x, x0, x2, y0, y1, y3;
 
                 init_gour(g, 1);
                 x = (*style)[0];
-                x = gScreenX + (i >= selgifcnt ? x + 16 : x);
+                { int gx = gScreenX; if (m >= selgifcnt) { int t = x + 16; x = gx + t; } else x = gx + x; }
 
-                x0 = (i < selgifcnt ? x + 16 : x) << 4;
-                x2 = (i >= selgifcnt ? x + 16 : x) << 4;
+                x0 = (m < selgifcnt ? x + 16 : x) << 4;
+                x2 = (m >= selgifcnt ? x + 16 : x) << 4;
                 y0 = (*style)[1] / gResV_div;
                 g->v[0].x = x0;
                 g->v[0].y = (y0 + gScreenY) << 4;
                 g->v[0].z = 0xffff;
-                g->v[3].x = g->v[1].x = g->v[0].x;
                 y1 = (((*style)[1] + 16) / gResV_div + gScreenY) << 4;
                 y3 = (((*style)[1] + 32) / gResV_div + gScreenY) << 4;
                 g->v[2].x = x2;
+                g->v[3].x = g->v[1].x = g->v[0].x;
                 g->v[1].z = g->v[2].z = g->v[3].z = 0xffff;
                 set_gour_col(g, BLACK);
                 g->v[1].y = y1;
