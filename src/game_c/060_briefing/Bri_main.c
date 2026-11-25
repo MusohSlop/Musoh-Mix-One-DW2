@@ -1,6 +1,6 @@
 /* briefing.c: menu state machine and loading camera transitions.
  * Camera interpolation expands the exact g_cosPos/g_sinPos siblings. The packet
- * portions still use byte views; their control flow remains nonmatching. */
+ * portions still use byte views. */
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64;
 typedef float f32; typedef double f64;
@@ -131,6 +131,7 @@ static __inline__ void clip_ptr(int *value, int low, int high)
 
 s32 Bri_main(void) {
     s32 result;
+    s32 ret;
     s32 loop_text;
     f32 temp_f20;
     f32 temp_f2;
@@ -311,6 +312,7 @@ block_16:
                                     brbuf->next_stage = brbuf->stage6628;
                                     break;
                                 }
+                                do { } while (0); /* FAKEMATCH: loop note aligns the next arm's label */
                             } else if (brbuf->next_stage == 3) {
                                 if ((general_marker(1, 12) ^ 12) == 0) {
                                     brbuf->next_stage = brbuf->stage6628;
@@ -370,24 +372,24 @@ block_83:
             case 2:                                 /* switch 2 */
                 switch (brbuf->camera_state) {                /* switch 3 */
                 case 0:
-                    ee_copy16(brbuf->saved_camera, brbuf->camera);
-                    ee_copy16(brbuf->saved_target, brbuf->target);
+                    ee_copy16_nomem(brbuf->saved_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->saved_target, brbuf->target);
                     brbuf->camera_state++;
                     break;
                 case 1:
-                    ee_copy16(brbuf->from_camera, brbuf->camera);
-                    ee_copy16(brbuf->from_target, brbuf->target);
+                    ee_copy16_nomem(brbuf->from_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->from_target, brbuf->target);
                     brbuf->to_camera[0] = bf_sh_cam[maindata[0x3e91]].x;
                     brbuf->to_camera[1] = bf_sh_cam[maindata[0x3e91]].y;
                     brbuf->to_camera[2] = bf_sh_cam[maindata[0x3e91]].z;
-                    ee_copy16(brbuf->to_target, brbuf->target);
+                    ee_copy16_nomem(brbuf->to_target, brbuf->target);
                     brbuf->to_target[1] = bf_sh_cam[maindata[0x3e91]].h;
                     brbuf->camera_state++;
                     break;
                 case 2:
                 case 6:
-                    ee_copy16(brbuf->from_camera, brbuf->camera);
-                    ee_copy16(brbuf->from_target, brbuf->target);
+                    ee_copy16_nomem(brbuf->from_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->from_target, brbuf->target);
                     brbuf->camera_time = 0;
                     brbuf->camera_state++;
                     break;
@@ -426,13 +428,13 @@ block_83:
                     }
                     break;
                 case 5:
-                    ee_copy16(brbuf->to_camera, brbuf->saved_camera);
-                    ee_copy16(brbuf->to_target, brbuf->saved_target);
+                    ee_copy16_nomem(brbuf->to_camera, brbuf->saved_camera);
+                    ee_copy16_nomem(brbuf->to_target, brbuf->saved_target);
                     brbuf->camera_state++;
                     break;
                 case 8:
-                    ee_copy16(brbuf->camera, brbuf->saved_camera);
-                    ee_copy16(brbuf->target, brbuf->saved_target);
+                    ee_copy16_nomem(brbuf->camera, brbuf->saved_camera);
+                    ee_copy16_nomem(brbuf->target, brbuf->saved_target);
                     brbuf->camera_state++;
                     break;
                 }
@@ -446,8 +448,8 @@ block_83:
 block_117:
                 switch (brbuf->camera_state) {                /* switch 4 */
                 case 0:
-                    ee_copy16(brbuf->saved_camera, brbuf->camera);
-                    ee_copy16(brbuf->saved_target, brbuf->target);
+                    ee_copy16_nomem(brbuf->saved_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->saved_target, brbuf->target);
                     brbuf->camera_state++;
                     break;
                 case 1:
@@ -459,14 +461,14 @@ block_117:
                     brbuf->to_camera[0] = 420.0f;
                     brbuf->to_camera[1] = 220.0f;
                     brbuf->to_camera[2] = brbuf->camera[2];
-                    ee_copy16(brbuf->to_target, (char *)(((i * 0x10) + (char *)brbuf)) + 0x5210);
+                    ee_copy16_nomem(brbuf->to_target, (char *)(((i * 0x10) + (char *)brbuf)) + 0x5210);
                     brbuf->to_target[1] += -50.0f;
                     brbuf->camera_state++;
                     break;
                 case 2:
                 case 6:
-                    ee_copy16(brbuf->from_camera, brbuf->camera);
-                    ee_copy16(brbuf->from_target, brbuf->target);
+                    ee_copy16_nomem(brbuf->from_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->from_target, brbuf->target);
                     brbuf->camera_time = 0;
                     brbuf->camera_state++;
                 case 3:
@@ -511,13 +513,13 @@ block_117:
                     }
                     break;
                 case 5:
-                    ee_copy16(brbuf->to_camera, brbuf->saved_camera);
-                    ee_copy16(brbuf->to_target, brbuf->saved_target);
+                    ee_copy16_nomem(brbuf->to_camera, brbuf->saved_camera);
+                    ee_copy16_nomem(brbuf->to_target, brbuf->saved_target);
                     brbuf->camera_state++;
                     break;
                 case 8:
-                    ee_copy16(brbuf->camera, brbuf->saved_camera);
-                    ee_copy16(brbuf->target, brbuf->saved_target);
+                    ee_copy16_nomem(brbuf->camera, brbuf->saved_camera);
+                    ee_copy16_nomem(brbuf->target, brbuf->saved_target);
                     brbuf->camera_state++;
                     break;
                 }
@@ -567,15 +569,18 @@ block_176:
     }
     if (brbuf->mode6618 == 0) {
         brbuf->fade_active = 0;
-        if (result == 1) result = 0;
+        /* FAKEMATCH: the original tests result in place (`if (result == 1) result = 0;`); see the next two notes */
+        ret = (result == 1) ? 0 : result;
+        result = ret;
+        do { } while (0); /* FAKEMATCH: scheduling barrier; ret keeps the second load of result */
         brbuf->loading_state = 0;
         brbuf->loading_rate = 0.0f;
         while (result == 0) {
             switch (brbuf->loading_state) {                     /* switch 6 */
             case 0:                                 /* switch 6 */
                 KPutsFade(loop_text, 1, 0x1D);
-                ee_copy16(brbuf->from_camera, brbuf->camera);
-                ee_copy16(brbuf->from_target, brbuf->target);
+                ee_copy16_nomem(brbuf->from_camera, brbuf->camera);
+                ee_copy16_nomem(brbuf->from_target, brbuf->target);
                 general_count = 0;
                 temp_s2_3 = brbuf->player;
                 brbuf->to_camera[0] = 0;
@@ -583,7 +588,7 @@ block_176:
                 brbuf->to_camera[1] = 0;
                 brbuf->to_camera[2] = (f32) brbuf->camera[2];
                 general_count = general_marker(0, temp_s2_3);
-                ee_copy16(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210);
+                ee_copy16_nomem(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210);
                 brbuf->loading_state = (u32) (brbuf->loading_state + 1);
                 brbuf->loading_time = 0;
             default:                                /* switch 6 */
@@ -773,5 +778,6 @@ block_176:
     }
     wait_vsync();
     wait_vsync();
-    return result;
+    ret = result; /* FAKEMATCH: later last use keeps ret a separate register above */
+    return ret;
 }
