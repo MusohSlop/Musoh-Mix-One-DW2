@@ -18,7 +18,7 @@ static inline GroupInfo *get_group(int side, int index)
     (side * sizeof(group_info[0]) + index * sizeof(GroupInfo)));
 }
 
-static inline int HasReplayRecord(int side,int index,Army *record){
+static inline int HasReplayRecord(int side,int index){
  int valid=1,first=11;
  if(!side){
   int i=0;
@@ -35,8 +35,11 @@ static inline int HasReplayRecord(int side,int index,Army *record){
   }
  }
  if(side==0 && first<11 && index==11)valid=0;
- else if(record->leader==255)valid=0;
- else if(!record->deadtime)valid=0;
+ else{
+  Army *record=&maindata.army[side][index];
+  if(record->leader==255)valid=0;
+  else if(!record->deadtime)valid=0;
+ }
  return valid;
 }
 static inline void CopyReplayCode(int from,int to){
@@ -54,41 +57,37 @@ static inline void CopyReplayStars(int from,int to){
 }
 void get_replaydata(int frame){
  int side,index;
- ReplayView *view;
  if(frame==0){
   cl0buf->has_player=0;
   for(side=0;side<2;++side){
    int used=0;
-   Army *record=maindata.army[side];
-   view=cl0buf;
-   for(index=0;index<12;++index,++record){
+   Army *record;
+   for(index=0;index<12;++index){
     GroupInfo *group;
-    GroupData *definition;
     int name_id;
-    if(!HasReplayRecord(side,index,record))continue;
-    view->ranks[side][used]=0;
-    view->replay_index[side][used]=index;
-    view->opponent[side][used]=-1;
-    group = &group_info[0][record->leader];
-    group = (GroupInfo *)((unsigned char *)group + side * (int)sizeof(group_info[0]));
-    if(!group->data->side)view->has_player=1;
-    definition = group->data;
+    if(!HasReplayRecord(side,index))continue;
+    record=&maindata.army[side][index];
+    cl0buf->ranks[side][used]=0;
+    cl0buf->replay_index[side][used]=index;
+    cl0buf->opponent[side][used]=-1;
+    group = &group_info[side][record->leader];
+    if(!group->data->side)cl0buf->has_player=1;
     /* The shared GroupData view leaves the facing byte at +0x04 unnamed. */
-    name_id=definition->name;
-    view->direction[side][used]=definition->pad0[4];
+    name_id=group->data->name;
+    cl0buf->direction[side][used]=group->data->pad0[4];
     if(record->appeared>0){
-     if(definition->appear==4)view->ranks[side][used]=2;
-     else view->ranks[side][used]=3;
+     if(group->data->appear==4)cl0buf->ranks[side][used]=2;
+     else cl0buf->ranks[side][used]=3;
     }else{
      int other=side^1,other_index,other_used=0;
      Army *other_record;
-     view->ranks[side][used]=5;
+     cl0buf->ranks[side][used]=5;
      for(other_index=0;other_index<12;++other_index){
+      if(!HasReplayRecord(other,other_index))continue;
       other_record=&maindata.army[other][other_index];
-      if(!HasReplayRecord(other,other_index,other_record))continue;
-      if(get_group(other,other_record->leader)->data->name==name_id){
-       view->opponent[other][other_used]=used;
-       view->ranks[side][used]=4;
+      if(name_id==get_group(other,other_record->leader)->data->name){
+       cl0buf->opponent[other][other_used]=used;
+       cl0buf->ranks[side][used]=4;
        break;
       }
       if(++other_used>=12)break;
