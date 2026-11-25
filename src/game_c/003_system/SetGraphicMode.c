@@ -24,7 +24,7 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
     sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, psm, width, height, 2, 50, 1);
     if (ffmode == 0) {
         unsigned char zpsm;
-        int w, h, fbp;
+        int w, h; int fbp; long lfbp;
         u64 dh;
         sceGsDBuffDc *frame;
 
@@ -35,14 +35,15 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
             h = (height + 63) / 64;
         else
             h = (height + 31) / 32;
-        dh = (u64)((height - 1) & 0x7ff) << 44;
         frame = (sceGsDBuffDc *)gpDBuffPtr;
-        fbp = (int)(frame->draw01.zbuf1 & 0x1ff) + ((w * (h << 5)) >> 11);
+        fbp = (int)(frame->draw01.zbuf1 & 0x1ff) + (((w * 32) * h) / 2048);
+        lfbp = fbp;
         frame->draw01.frame1 = (frame->draw01.frame1 & ~0x1ffUL) | (fbp & 0x1ff);
-        frame->draw02.frame2 = (frame->draw02.frame2 & ~0x1ffUL) | (fbp & 0x1ff);
-        frame->disp[0].display = (frame->disp[0].display & 0xff800fffffffffffUL) | dh;
-        frame->disp[1].dispfb = (frame->disp[1].dispfb & ~0x1ffUL) | ((u64)fbp & 0x1ff);
+        dh = (u64)((height - 1) & 0x7ff) << 44;
         frame->disp[1].display = (frame->disp[1].display & 0xff800fffffffffffUL) | dh;
+        frame->disp[0].display = (frame->disp[0].display & 0xff800fffffffffffUL) | dh;
+        frame->disp[1].dispfb = (frame->disp[1].dispfb & ~0x1ffUL) | (lfbp & 0x1ff);
+        frame->draw02.frame2 = (frame->draw02.frame2 & ~0x1ffUL) | (lfbp & 0x1ff);
     }
     {
         Config *disp;
