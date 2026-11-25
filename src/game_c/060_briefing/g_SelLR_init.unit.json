@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-olddor",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,8 +15,7 @@
     "0x2aa470"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 21,
+  "state": "exact",
   "native_x_field": "Read the signed style X once for the two side branches and use the native first-vertex field for the remaining X copies. This restores the original vertex-field reload and 77/106 original-offset words from 50/106. Whole MISMATCH 424/424 bytes with 14 grounded relocations and no owned data.",
   "note": "Checkpoint 112: retain native left-coordinate snapshot and write it after starting the first vertical divide, as in the original. Score 73 to 58, whole 424/424 B MISMATCH, no owned data. Three origin-shaping probes, narrowed coordinates, and alternate vertical store scheduling did not improve the retained draft. Checkpoint 125: original init_gour RGBAQ offsets and exact g_SelLR_move confirm the interleaved GS vertices and trailing packet pad. Shared GS vertex and init_gour declarations retain score 58.",
   "native_marker_style": "Original Bri_init at 0x2a30f4 uses rows 3 and 4 of bf_sp_data for the selection markers. The 252-byte table contains 14 nine-short sprite styles with XY, UV, and texture selector fields. Use that native input stride, retain the signed Y origin shared by the second and third offsets, and scale each Y at the vertex write. The pinned instruction rows and verdict are unchanged. Whole 424/424 B MISMATCH at score 58, 14 grounded relocations, no owned data.",
@@ -30,5 +29,6 @@
   "s2_r52_agent": "s2 r52 (subagent B): stays 21. Six orderings of the in-place form 38-76. Local-alloc: origin (two sets) 12 refs over 7 insns (5.1), bottom 6 over 4 (3), so origin takes v1 first. Lead: the non-in-place form (sched1 must emit +32 before +16) with bottom's set right before its div (life 1), or more loop-weighted refs for bottom without lengthening it.",
   "s2_r57_agent": "s2 r57 (subagent C): stays 21. Original ties (lalloc_sim): origin and its +16 share a0 (needs +32 scheduled before +16); bottom, y3 and later steps share v1; y1's divide result and y1 are in a1, untied from the dividend (ours ties all to a0); y0*16 untied in a0 (ours ties it to v1). local-alloc refuses those ties only if the input does not die there or the output is not a local pseudo, so the original's y1 and y0*16 were probably multi-block/global pseudos. Dead second set of y1 before y0 21 (flow deletes it first); x = origin_y + 16; y1 = x / gResV_div; 39. Lead: make y1 non-local without splitting block 11 (a global variable free there that lands in a1), with the in-place bottom = origin_y + 32; origin_y += 16; form.",
   "s2_r75_agentA": "s2 r75 (subagent A): stays 21. int wide = style_x + 16; x += wide; in the else arm 65 (arms laid out in reverse, wide in the beq delay slot, x/style in v1/a0); plus a combine-folded kill on the second test 65; the kill alone 21; x += style_x + 16 (s3) 33: the tree folder reassociates to (x + 16) + style, attaching 16 to x and swapping the x/style registers; plus style_x += never & 2 still 33. Lead: keep the in-place layout (x a0, style v1, bne to the then-arm) but form style_x + 16 in its own pseudo the tree folder can't reassociate, then the y block's local-alloc ties (s2_r57).",
-  "s4_r32": "Stays 21 (s4 helper, ~45 variants). Structural lead at 38 (s4 scratch selLR_38_keep.c): x carries three values in the last block (x = (y0 + gScreenY) * 16; vertex[0].y = x; x = pos->y; bottom = x + 32; x += 16; y1 = x / gResV_div;) with vertex[0].x = x0 before the y0 divide: the original's 0xf8-0x16c allocation reproduces (x/origin/+16 a0, bottom/y3 v1, y1's quotient tied to the divisor a1, y0*16 untied a0). Left: the x0 store now schedules before the divide (x0 a1 vs a2) and the top-arm crossjump; moving it later 37-75."
+  "s4_r32": "Stays 21 (s4 helper, ~45 variants). Structural lead at 38 (s4 scratch selLR_38_keep.c): x carries three values in the last block (x = (y0 + gScreenY) * 16; vertex[0].y = x; x = pos->y; bottom = x + 32; x += 16; y1 = x / gResV_div;) with vertex[0].x = x0 before the y0 divide: the original's 0xf8-0x16c allocation reproduces (x/origin/+16 a0, bottom/y3 v1, y1's quotient tied to the divisor a1, y0*16 untied a0). Left: the x0 store now schedules before the divide (x0 a1 vs a2) and the top-arm crossjump; moving it later 37-75.",
+  "s2_r107": "MATCH from s3 (docs/census/notes_s3_g_SelLR_init_match.c.txt on matching-s3), rerun and installed by s2: else arm first with its own t = style_x + 16, gScreenX in a local gx, and x/x0 reused for the two Y values (tagged FAKEMATCH). TU profile."
 }
