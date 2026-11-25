@@ -55,4 +55,3 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2f01c0	RenderTriangle3__2CSPUiPQ210CModelData9SPrimData	2120	166_CoreShader.cpp	348	deep	0	RenderTriangle3	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8/--flag=-fno-exceptions	src/game_cpp/166_CoreShader/RenderTriangle3__2CSPUiPQ210CModelData9SPrimData.unit.json
 0x25b448	KMakeSp	840	044_kanji.c	308	deep	0	KMakeSp	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/044_kanji/KMakeSp.unit.json
 0x2d10f8	SetupObjects__8CScene00	6828	101_Scene00.cpp	877	giant	1	SetupObjects	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8/--flag=-fno-exceptions	src/game_cpp/101_Scene00/SetupObjects__8CScene00.unit.json
-0x2a1578	Bri_init	7480	060_briefing.c	1183	giant	1	Bri	4	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/060_briefing/Bri_init.unit.json
