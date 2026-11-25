@@ -37,12 +37,12 @@ extern "C" void InitGraphics__16_GLOBAL_$N$g_padbib(bool interlace,int wait,bool
     int mode;
     int field;
     int zformat,bytes;
-    if(interlace)mode=0;
-    else mode=1;
     sceGsSyncV(0);
     sceGsResetPath();
     field=wait==1;
     H=wait==1?224:448;
+    if(interlace)mode=0;
+    else mode=1;
     if(depth32)PF=0;
     else PF=10;
     if(!depth32)zformat=58;
