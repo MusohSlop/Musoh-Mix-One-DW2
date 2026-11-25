@@ -140,9 +140,13 @@ Restart it after it exits. Disable the task only through Daniel.
 
 ## Next
 
+0. Pending: the toolchain thread's mips.md variant sweep (Mbase, Mmulacc, Mminmax, Mtrunc, Mmovti, Mslt in guest ~/dw2-cache/tcid/v/M*, its
+   22:20Z slot). Record it in docs/census/notes_graft_991111.md (section mips.md); reject any graft that changes an exact unit (check the
+   changed ones as full objects with local-runtime/graft15/run.py, after adding the M names to its V/N lists); pin only if an open row improves
+   and every exact unit stays exact (procedure as for patch 15). Do not run the sweep itself.
 1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
    when a lane report changed in between).
-2. On a full-proof request or a header/tool merge: the procedure in State. Proof base 280e9d34 (11-25 21:57Z).
+2. On a full-proof request or a header/tool merge: the procedure in State. Proof base 280e9d34 (11-25 21:57Z); incremental proofs since PASS (KCNT_DrawCombo, PadFlush re-profile).
 3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
 4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
 5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.
