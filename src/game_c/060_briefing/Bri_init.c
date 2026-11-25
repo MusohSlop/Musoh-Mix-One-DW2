@@ -52,7 +52,6 @@ typedef struct BriPacket {          /* 0xd10 bytes per frame at brbuf+0x21c0 */
     BriGour jr[4];                  /* 0xbd0 */
 } BriPacket;
 
-
 typedef float BriMatrix[4][4] __attribute__((aligned(16)));
 typedef struct BriModels {
     unsigned char prefix[0x4050];
@@ -99,7 +98,8 @@ extern void g_init_briefing_stagename_back(BriGour*), g_init_briefing_back(void*
 typedef struct BriMainView { int w[0x1000]; } BriMainView;
 #define MD_INT(off) (((BriMainView *)maindata)->w[(off)/4])
 
-
+typedef struct BriSitu { signed char active; unsigned char prefix[0xff]; float x, z; unsigned char rest[8]; } BriSitu;
+typedef struct BriStatus { unsigned char prefix[0x17b0]; short hp; unsigned char attack,defense,rest[0x2c]; } BriStatus;
 typedef struct BriEvents { unsigned char prefix[0x6370]; BfVec4 event_position[4]; } BriEvents;
 static __inline__ BriModels *models(void) { return (BriModels *)brbuf; }
 static __inline__ void init_stage(float m[4][4],float *rot,float *trans,float light[4][4],float color[4][4])
@@ -163,12 +163,6 @@ static __inline__ int general_marker(int side,int general)
     }
     return count;
 }
-static __inline__ int clip(int value,int lo,int hi)
-{
-    if(value>hi)value=hi;
-    if(value<lo)value=lo;
-    return value;
-}
 static __inline__ void clip_ptr(int *value,int lo,int hi)
 {
     if(*value>hi)*value=hi;
@@ -197,8 +191,8 @@ static __inline__ void set_init_data(int *out, short *in, int type)
 
 static __inline__ void init_vif(unsigned int *p, unsigned int count)
 {
-    p[3] = count | 0x50000000;
     p[0] = 0x11000000;
+    p[3] = count | 0x50000000;
     p[2] = 0;
     p[1] = 0;
 }
@@ -207,12 +201,6 @@ static __inline__ void set_sptex_tag(u64 *tag, int n)
 {
     tag[0] = SPTEX_TAG[0] + n;
     tag[1] = (SPTEX_TAG[1] & ~15ULL) | 7;
-}
-
-static __inline__ void set_gr_tag(u64 *tag, int n)
-{
-    tag[0] = GR_TAG[0] + n;
-    tag[1] = GR_TAG[1];
 }
 
 static __inline__ void add_gscreen(int *v)
@@ -265,7 +253,6 @@ static __inline__ void set_gour_col(BriGour *p, u64 c)
     p->v[0].rgba = c;
 }
 
-
 static __inline__ void set_sprt_uv(BriSprt *p,int *v)
 { p->u0=v[0];p->v0=v[1];p->u1=v[2];p->v1=v[3]; }
 static __inline__ void clear_font(void)
@@ -275,23 +262,83 @@ static __inline__ void clear_font(void)
     KPutsStandard();
     for(i=49;i>=0;i--)flags[i]=0;
 }
+typedef struct SelStyle {
+    short x, y, right, bottom;
+    short uv[4];
+    short texture;
+} SelStyle;
+static __inline__ void sel_lr_init(u64 *tag, BriGour *gour, SelStyle *pos, int count, int z)
+{
+    int i;
+    int x, x0, x2, y0, y1, y3;
+
+    tag[0] = GR_TAG[0] + count;
+    selgifcnt = count >> 1;
+    tag[1] = GR_TAG[1];
+    for (i = 0; i < count; i++) {
+        init_gour(gour, 1);
+        {
+            int gx = gScreenX;
+            int style_x = pos->x;
+            if (i >= selgifcnt) {
+                int t = style_x + 16;
+                x = gx + t;
+            } else
+                x = gx + style_x;
+        }
+        if (i < selgifcnt) {
+            x0 = (x + 16) * 16;
+        } else {
+            x0 = x * 16;
+        }
+        if (i < selgifcnt) {
+            x2 = x * 16;
+        } else {
+            x2 = (x + 16) * 16;
+        }
+        y0 = pos->y / gResV_div + gScreenY;
+        gour->v[0].x = x0;
+        x = y0 << 4;
+        gour->v[0].y = x;
+        gour->v[0].z = z;
+        x = pos->y + 16;
+        x0 = (x / gResV_div + gScreenY) << 4;
+        y3 = ((pos->y + 32) / gResV_div + gScreenY) << 4;
+        gour->v[2].x = x2;
+        {
+            BriGVtx *first = &gour->v[0];
+            gour->v[3].x = gour->v[1].x = first->x;
+        }
+        gour->v[1].z = z;
+        gour->v[2].z = z;
+        gour->v[3].z = z;
+        gour->v[3].rgba = BLACK;
+        gour->v[2].rgba = BLACK;
+        gour->v[1].rgba = BLACK;
+        gour->v[0].rgba = BLACK;
+        gour->v[1].y = x0;
+        gour->v[2].y = x0;
+        gour->v[3].y = y3;
+        pos++;
+        gour++;
+    }
+}
+static __inline__ int level_hp(int level) { return level*10+150; }
 void Bri_init(int mode)
 {
-    int i,j,k,n;
-    BriLeader *leader;
+    int i,j,n;
     BriGroup *g;
     SetClearColor(0,0,0);
     brbuf=memalign(16,sizeof(BriefingBuf));
     FlushCache(0);
     brbuf->menu_count=6;
     brbuf->mode6618=mode;
-    brbuf->player=-1;
     brbuf->game=(MD_INT(0x3e98)==1);
     brbuf->time=0;
     brbuf->selection_anim=0;
     brbuf->stage6628=0;
-    brbuf->enemy_player=-1;
-    {int k=0;for(j=0;j<6;){brbuf->menu[k]=0;brbuf->old_menu[k]=0;j++;k=j;}}
+    brbuf->player=brbuf->enemy_player=-1;
+    for(j=0;j<6;j++)brbuf->menu[j]=brbuf->old_menu[j]=0;
     clear_font();
     {int i;for(i=0;i<12;i++)brbuf->general_name[i]=-1;
     for(i=0;i<8;i++)brbuf->text_handle[i]=-1;
@@ -305,16 +352,14 @@ void Bri_init(int mode)
     rotate_camera(brbuf->camera,brbuf->target);
     if(mode==0)set_army_data();
     brbuf->general=maindata[0x3e90];
-    {int k=0;for(j=0;j<54;){
-        brbuf->state[k]=0;
-        brbuf->object_kind[k]=0;
+    for(j=0;j<54;j++){
+        brbuf->state[j]=0;brbuf->object_kind[j]=0;
         g_init_MatRotPos(models()->model[j],models()->rot[j],models()->pos[j]);
-        j++;k=j;
-    }}
+    }
     for(i=0;i<2;i++){
         get_jh_id(i,0);n=i*12;
-        for(j=0,k=0;j<12;j++,k=j){
-            int active=check_on_game(i,k);
+        for(j=0;j<12;j++){
+            int active=check_on_game(i,j);
             if(active>=4){
                 int group_id=((BriGeneral (*)[12])maindata)[i][j].group;
                 g=&group_info[i][group_id];
@@ -323,21 +368,19 @@ void Bri_init(int mode)
                 if(active<5)continue;
                 brbuf->group_id[n]=group_id;
                 if(mode==0){
-                    leader=g->leader;
-                    if(leader->active==0)continue;
-                    models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[leader->direction];
+                    if(g->leader->active==0)continue;
+                    models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[g->leader->direction];
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
-                    models()->pos[n][0]=leader->x-400.0f;models()->pos[n][2]=leader->z-400.0f;
+                    models()->pos[n][0]=g->leader->x-400.0f;models()->pos[n][2]=g->leader->z-400.0f;
                 }else{
                     if(g->count==0)continue;
-                    leader=g->leader;
                     models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
                     models()->pos[n][0]=g->x/100.0f-400.0f;
                     models()->pos[n][2]=g->z/100.0f-400.0f;
                 }
-                if(leader->player==0){brbuf->object_kind[n]=4;brbuf->object_scale[n]=1.0f;}
-                else{float scale=0.7f;brbuf->object_kind[n]=bf_team[i];if(g->type==0)scale=1.0f;brbuf->object_scale[n]=scale;}
+                if(g->leader->player==0){brbuf->object_kind[n]=4;brbuf->object_scale[n]=1.0f;}
+                else{brbuf->object_kind[n]=bf_team[i];brbuf->object_scale[n]=g->type==0?1.0f:0.7f;}
                 {float h=object_height(brbuf->object_kind[n]);
                 models()->pos[n][1]=h;}
                 set_object(models()->model[n],models()->rot[n],models()->pos[n],models()->light[n],brbuf->object_scale[n]);
@@ -346,28 +389,25 @@ void Bri_init(int mode)
         }
     }
     if(brbuf->player<0){
-        float player_height = -12.0f;
-        for(j=0,k=0;j<255;j++,k=j){
-            g=&group_info[0][k];
-
+        for(j=0;j<255;j++){
+            g=&group_info[0][j];
 
             if(g->leader->player==0){
                 brbuf->player=11;
                 brbuf->enemy_player=j;
-                n=general_marker(0,11);
+                n=general_marker(0,brbuf->player);
                 brbuf->group_id[n]=j;
                 if(mode==0){
-                    BriLeader *leader=g->leader;
-                    models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[leader->direction];
+                    models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[g->leader->direction];
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
-                    models()->pos[n][0]=leader->x-400.0f;models()->pos[n][2]=leader->z-400.0f;
+                    models()->pos[n][0]=g->leader->x-400.0f;models()->pos[n][2]=g->leader->z-400.0f;
                 }else{
                     models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
                     models()->pos[n][0]=g->x/100.0f-400.0f;models()->pos[n][2]=g->z/100.0f-400.0f;
                 }
-                brbuf->object_scale[n]=1.0f;
-                models()->pos[n][1]=player_height;
+                {float player_height=-12.0f;brbuf->object_scale[n]=1.0f;
+                models()->pos[n][1]=player_height;}
                 brbuf->object_kind[n]=4;
                 set_object(models()->model[n],models()->rot[n],models()->pos[n],models()->light[n],brbuf->object_scale[n]);
                 break;
@@ -377,16 +417,14 @@ void Bri_init(int mode)
     g_set_smallmap_kyoten(models()->model,models()->rot,models()->pos,brbuf->object_scale,brbuf->object_kind,brbuf->state,brbuf->bases,models()->light);
     set_objalpha(0);set_briefing_model(0);brbuf->frame_count=0;
     if(mode==1){
-        for(j=0,k=0;j<4;j++,k=j){
-
-            unsigned char *event=situ_save_data+k*0x110;
-            brbuf->event_data[k]=0;
-            if(*(signed char *)event){
-                ((BriEvents *)brbuf)->event_position[brbuf->frame_count][0]=*(float *)(event+0x100)/100.0f-400.0f;
+        for(j=0;j<4;j++){
+            brbuf->event_data[j]=0;
+            if(((BriSitu *)situ_save_data)[j].active){
+                ((BriEvents *)brbuf)->event_position[brbuf->frame_count][0]=((BriSitu *)situ_save_data)[j].x/100.0f-400.0f;
                 ((BriEvents *)brbuf)->event_position[brbuf->frame_count][1]=0.0f;
-                ((BriEvents *)brbuf)->event_position[brbuf->frame_count][2]=*(float *)(event+0x104)/100.0f-400.0f;
+                ((BriEvents *)brbuf)->event_position[brbuf->frame_count][2]=((BriSitu *)situ_save_data)[j].z/100.0f-400.0f;
                 ((BriEvents *)brbuf)->event_position[brbuf->frame_count][3]=1.0f;
-                brbuf->event_data[brbuf->frame_count]=event;
+                brbuf->event_data[brbuf->frame_count]=&((BriSitu *)situ_save_data)[j];
                 brbuf->frame_count++;
             }
         }
@@ -400,10 +438,9 @@ void Bri_init(int mode)
     brbuf->next_experience=j;
     brbuf->soldier=MD_INT(0x3e04);
     if(mode==0){
-        unsigned char *status=gstatus+brbuf->general*0x30;
-        brbuf->hp=*(short *)(status+0x17b0);
-        brbuf->attack=status[0x17b2];
-        brbuf->defense=status[0x17b3];
+        brbuf->hp=((BriStatus *)(gstatus+brbuf->general*0x30))->hp;
+        brbuf->attack=((BriStatus *)(gstatus+brbuf->general*0x30))->attack;
+        brbuf->defense=((BriStatus *)(gstatus+brbuf->general*0x30))->defense;
     }
     else{brbuf->hp=MD_INT(0x3ddc);brbuf->attack=MD_INT(0x3dd4);brbuf->defense=MD_INT(0x3dd8);}
     mem_lev_up(MD_INT(0x3de8)+MD_INT(0x3de4));
@@ -413,14 +450,13 @@ void Bri_init(int mode)
     else{j=group_info[0][maindata[0x3e38]].count-1;clip_ptr(&j,0,9);}
 
     brbuf->level=j;
-    brbuf->next_level=j;
+    brbuf->next_level=brbuf->level;
 
-    {int lv=MD_INT(0x3e14);
-    brbuf->memory_level=lv;
-    j=mem_lev_to[lv][0];
+    {brbuf->memory_level=MD_INT(0x3e14);
+    j=mem_lev_to[brbuf->memory_level][0];
     brbuf->rank=(mem_lev_to[1][0]<j)+(mem_lev_to[2][0]<j)+(mem_lev_to[3][0]<j);
     brbuf->memory_value=MD_INT(0x3e18);
-    brbuf->next_hp=MD_INT(0x3e1c)*30+(lv*10+150);}
+    brbuf->next_hp=MD_INT(0x3e1c)*30+level_hp(brbuf->memory_level);}
 
     brbuf->next_attack=MD_INT(0x3e20)*30+80;
     brbuf->next_defense=MD_INT(0x3e24)*30+80;
@@ -429,7 +465,6 @@ void Bri_init(int mode)
         BriPacket *p;
         int rect[4];
         BriGour *g;
-        short *xy;
         g_set_DefMenuEnv((char *)brbuf+0x20a0+j*0x90);
         SetAlphaEnv((u64 *)((char *)brbuf+0x20a0+j*0x90)+8,2,128,128,1);
         g_make_mode_moji_vifgt((char *)brbuf+j*0x5a0);
@@ -439,8 +474,9 @@ void Bri_init(int mode)
         set_sptex_tag(p->gif,14);
         for(i=0;i<14;i++){
             BriSprt *s=&p->spr[i];
-            g_init_SpriTex(s,*(bf_sp_data[i]+8)+80);
-            set_init_data(rect,bf_sp_data[i],gResV_div);add_gscreen(rect);sll_4(rect);set_sprt_xyz(s,rect,0xfff8);
+            g_init_SpriTex(s,bf_sp_data[i][8]+80);
+            {short (*sp)[9]=bf_sp_data;sp+=i;set_init_data(rect,*sp,gResV_div);}
+            add_gscreen(rect);sll_4(rect);set_sprt_xyz(s,rect,0xfff8);
             set_init_data(rect,bf_sp_data[i]+4,1);sll_4(rect);set_sprt_uv(s,rect);
             if((unsigned)i<3)s->rgba=0x180606060ULL;
         }
@@ -466,18 +502,16 @@ void Bri_init(int mode)
             add_gscreen(rect);sll_4(rect);set_sprt_xyz(s,rect,0xfff8);
             set_init_data(rect,bf_s_xy[i]+4,1);sll_4(rect);set_sprt_uv(s,rect);s->rgba=BLACK;
         }
-        set_gr_tag(p->tag830,9);
+        p->tag830[0]=GR_TAG[0]+9;p->tag830[1]=GR_TAG[1];
         g=&p->gour[0];
         init_gour(g,1);set_init_data(rect,bf_g_xy[0],gResV_div);
         add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff8);set_gour_col(g,BLACK);
-        xy=bf_g_xy[3];
         for(i=0;i<2;i++){
             BriLine *line;
 
             g=&p->gour[7+i];
-            init_gour(g,1);set_init_data(rect,xy,gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff0);set_gour_col(g,BLACK);
+            init_gour(g,1);set_init_data(rect,bf_g_xy[3+i],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff0);set_gour_col(g,BLACK);
             line=&((BriLine (*)[2])((char *)brbuf+0x3cc0))[j][i];
-
 
             line->vif[0]=0x11000000;
             line->vif[1]=0;
@@ -487,7 +521,7 @@ void Bri_init(int mode)
             line->gif[1]=LS5_TAG[1];
             line->gif[2]=0x30a;
             {
-            int x,y;
+            int x,y;short *xy=bf_g_xy[3+i];
             x=gScreenX+xy[0];
             y=gScreenY+xy[1]/gResV_div;
             line->v[0].x=x<<4; line->v[0].y=y<<4; line->v[0].z=0xfff8;
@@ -504,7 +538,6 @@ void Bri_init(int mode)
             line->v[3].rgba=BLACK;
             line->v[4].rgba=BLACK;
             }
-            xy+=4;
         }
         g_init_briefing_stagename_back(&p->gour[1]);
         g=&p->gour[3];
@@ -514,8 +547,8 @@ void Bri_init(int mode)
 
         g=&p->gour[4];
         init_gour(g,1);set_gour_xyz(g,rect,0xfff8);
-        g->v[3].rgba=g->v[2].rgba=(g-1)->v[0].rgba;
         g->v[1].rgba=g->v[0].rgba=(g-1)->v[2].rgba;
+        g->v[3].rgba=g->v[2].rgba=(g-1)->v[0].rgba;
 
         g=&p->gour[5];
         init_gour(g,1);set_init_data(rect,bf_g_xy[1],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff8);set_gour_col(g,BLACK);
@@ -529,37 +562,7 @@ void Bri_init(int mode)
             init_gour(g,1);rect[0]=rect[1]=rect[2]=rect[3]=0;set_gour_xyz(g,rect,0xfff8);set_gour_col(g,BLACK);
         }
 
-        selgifcnt=1;
-        set_gr_tag(p->tagb10,2);
-        {
-            BriGour *g = p->sel;
-            short (*style)[9] = bf_sp_data + 3;
-            int m;
-
-            for (m = 0; m < 2; m++, g++, style++) {
-                int x, x0, x2, y0, y1, y3;
-
-                init_gour(g, 1);
-                x = (*style)[0];
-                { int gx = gScreenX; if (m >= selgifcnt) { int t = x + 16; x = gx + t; } else x = gx + x; }
-
-                x0 = (m < selgifcnt ? x + 16 : x) << 4;
-                x2 = (m >= selgifcnt ? x + 16 : x) << 4;
-                y0 = (*style)[1] / gResV_div;
-                g->v[0].x = x0;
-                g->v[0].y = (y0 + gScreenY) << 4;
-                g->v[0].z = 0xffff;
-                y1 = (((*style)[1] + 16) / gResV_div + gScreenY) << 4;
-                y3 = (((*style)[1] + 32) / gResV_div + gScreenY) << 4;
-                g->v[2].x = x2;
-                { int xx = g->v[0].x; g->v[1].x = xx; g->v[3].x = xx; }
-                g->v[1].z = 0xffff; g->v[2].z = 0xffff; g->v[3].z = 0xffff;
-                set_gour_col(g, BLACK);
-                g->v[1].y = y1;
-                g->v[2].y = y1;
-                g->v[3].y = y3;
-            }
-        }
+        sel_lr_init(p->tagb10,p->sel,(SelStyle *)bf_sp_data[3],2,0xffff);
         g_init_briefing_back((char *)brbuf+0x3be0+j*0x70);
     }
 }
