@@ -1,7 +1,5 @@
 addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2b6028	InitFaceAnim	368	064_faceanim.c	2	tool	1	InitFace	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/064_faceanim/InitFaceAnim.unit.json
-0x2986b0	init_event_motion	188	056_eventini.c	14	tool	1	init_event	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/056_eventini/init_event_motion.unit.json
-0x22ef18	InitSelectCharaModels	532	024_ddinit.c	14	tool	0	InitSelect	0	2.9-ee-990721-shortloop/2.9-ee-991111a/G8	src/game_c/024_ddinit/InitSelectCharaModels.unit.json
 0x215228	PadFlush	500	013_padfunc.c	2	near	1	PadFlush	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/013_padfunc/PadFlush.unit.json
 0x29eae0	g_EventSetCinemaScope	304	059_evefunc.c	2	near	1	g_EventSetCinemaScope	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_EventSetCinemaScope.unit.json
 0x2b8018	init_stage_fog	140	067_stage_init.c	2	near	1	init_stage	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/067_stage_init/init_stage_fog.unit.json
