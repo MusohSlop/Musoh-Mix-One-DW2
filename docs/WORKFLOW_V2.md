@@ -64,7 +64,8 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
   set_interpolate_motion scores 17 there against 31 under the common profile). The same-file profile rule itself stays.
 - **Scores.** The queue and `owners.tsv` use the second 11-25 rescore (after the re-profile): `RenderTriangleScissor` 36 -> 28,
   `check_near_unit` 53 -> 47, `draw_model_vu1` 109 -> 91, `MKNJ_DrawName` 141 -> 133, `CreateFlagData` 220 -> 174,
-  `KCNT_DrawCombo` 389 -> 373. No row got worse. Only `SetLightWithLocal` is still profile-blocked (14 on its own profile, 18 legal);
+  `KCNT_DrawCombo` 389 -> 373; 060_briefing (re-profiled 16:12Z, 27 exact units, `g_get_heiryoku` keeps -fno-gcse): `Bri_main` 916 -> 882,
+  `Bri_init` 1217 -> 1183. No row got worse. Only `SetLightWithLocal` is still profile-blocked (14 on its own profile, 18 legal);
   `SetAutomaticLightInfo` 359 and `CollideWithParticle` 50 are now legal.
 - **Context cap.** Check `mcp__ccd_session_mgmt__get_usage` (context, `self`) after every finished row. At about 225k
   tokens total (about 74k of that is fixed prompt and tool overhead, so 150k of work; set by the coordinator 11-25 under

@@ -21,31 +21,28 @@ Root checkout `F:\Claude Decomps\DW2\decomp`, branch `main`, guest checkout `/ho
 
 ## Hourly task
 
-Registered by Daniel from the one-line command given in the project thread (not stored here). It runs
-`python -B docs/wf/cycle.py` in this folder; `cycle.py --check` is the read-only form.
+Windows task 'DW2 merge cycle' (registered 11-25, hourly at :10, first run 16:10Z OK) runs `cycle.py`; `cycle.py --check` is
+the read-only form. Keep `python -B docs/wf/cycle_loop.py` running as a background command too: it wakes main on an alert,
+a rollback, a full-proof request or a new lane report (and runs a cycle only if the task missed one for 90 minutes).
+Restart it after it exits. Disable the task only through Daniel.
 
 ## State (update every round)
 
 - 11-25 reset: s2, s3, s4, s5 tips merged (3,638 exact, 90.11%). Backup branch `backup/pre-reset-1125` marks main before.
-- 11-25 15:45Z full proof of 11caab2f: 3,638 exact, 0 failed claims. Proof base a66ce51f (ledger refresh on top of it).
-  Set the base to a refresh commit whose parent is the proven commit, and merge that into main, so later unproven
-  commits are never inside the base. Copy files with MSYS_NO_PATHCONV=1 (Git Bash rewrites guest paths otherwise).
-- Both profile blockers are solved. vu0LoadMatrix passes element addresses (990721 cc1plus crashed on array asm
-  operands). Uniform now, proven against a66ce51f: 141_ClothObj 990721-divnop/991111a, 135_OpeningManager
-  990721-divnop/991111-01-swap, 008_mdlview 990721/991111-01-swap, 072_mainknj 990721-divnop/991111a.
-- Finding (docs/census/matrix_1125.tsv, uniform_1125.tsv; tools docs/wf/matrix.py, uniform.py): one profile,
-  `2.9-ee-990721-divnop-olddor` + `2.9-ee-991111-01-swap`, keeps 1,427 of 1,482 exact sidecar units MATCH (1,193 under
-  990721/991111a) and 257 of 291 TUs uniform. 28 of the 37 TUs with open rows are uniform under it. Of the 55 other
-  units, 18 match under 990721-shortloop/991111-01-swap and 37 fail both (listed in the matrix). Better row scores
-  under it: RenderTriangleScissor 36 -> 28, check_near_unit 53 -> 47, KCNT_DrawCombo 389 -> 373. No row got worse.
-- Cycle: `python -B docs/wf/cycle_loop.py` as a background command runs the hourly cycle while the Windows task is not
-  registered, and exits (waking main) on an alert, a rollback, a full-proof request or a changed lane report.
+- 11-25 16:13Z full proof of 16c9e953 (27 TUs re-profiled): 3,639 exact, 0 failed claims. Proof base d0200f28 (refresh commit on
+  16c9e953, merged into main as ef31465a). Build the refresh commit in git plumbing (temporary index on the proven commit,
+  two status blobs from the guest status dir, commit-tree) so root's working tree never moves; then merge --no-ff and
+  `merge_all.py --set-base`.
+- Full proof: sync a spare guest checkout (`vm.sync('mainscratch','HEAD')`), run `rebuild_sdk_assisted.py` and
+  `verify_all.py --jobs 8 --out D/build --status D/status` there (about 7 min), never in ~/wt/main, which the hourly task syncs.
+- Re-profiles done 11-25: 27 TUs + 060_briefing to 990721-divnop-olddor/991111-01-swap; 010_motion stays on shortloop/swap
+  (set_interpolate_motion 17 vs 31). 060's g_get_heiryoku keeps -fno-gcse. The other non-uniform TUs (004, 009, 011, 017, 024,
+  036, 068, 182) stay mixed.
+- s2 matched _SetEvScheduler, ChaseOfView, OCommandMsgOnOff (11-25); ShiftOfView is s2's (byte MATCH from the nomem-vadd
+  standalone-circle finding). 3,641 exact, 91.53%.
 
 ## Next
 
-1. Re-profile the exact sidecars of the 28 uniform TUs with open rows to divnop-olddor / 991111-01-swap (decision 3 and
-   9), prove with merge_all.prove, commit, tell both lanes; log it in WORKFLOW_V2 "Profile blockers".
-2. Ask s2's tool lane for (or build) a combined divnop + olddor + shortloop cc1 and run matrix.py with it: if about
-   1,445 units stay MATCH, it replaces the per-file profiles.
-3. `rescore.py` start and collect, then `queue.py`; update owners' scores in WORKFLOW_V2 "Scores".
-4. 011_light: every exact unit matches under shortloop / 991111-01-swap; SetLightWithLocal's true distance is 18.
+1. Optional: a combined divnop + olddor + shortloop cc1 (patch 06 over the olddor tree): run matrix.py; if about 1,445 units
+   stay MATCH it would replace the per-file profiles and cover the B TUs (010, 011, 024, 056, 049).
+2. Wait for s2 tool-lane or s3 requests; re-run rescore + queue after several profile changes.
