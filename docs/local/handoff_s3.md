@@ -25,8 +25,8 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
 - Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
   forms; closed MKNJ_SetCharaName 128 -> 0).
-- Next rows: `SetGraphicMode` (65, claimed, fresh helper from the listing), `InitEnvelope` (75, claimed), `InitGraphics` (69), `KMakeSp` (308), `_getRef0` (611),
-  `WriteFrameBuffer` (8, see State, round 37). KCNT_DrawCombo, battle_algo and SearchLine went to s2 (11-25 21:10Z). Try each row on the test compiler too (next line).
+- Rows (11-25 22:00Z rebalance): only `InitEnvelope` (16, claimed), `SetGraphicMode` (65, claimed) and `WriteFrameBuffer` (8). InitGraphics, KMakeSp and _getRef0
+  went to s2 (their claims are s2's). All olddor units are on 1104 now, so new matches in those TUs use 1104 (already in the sidecars after the merge). Try each row on the test compiler too (next line).
 - Test compiler (coordinator, 11-25 21:21Z): cc1 with Sony's 4 Nov 1999 reload fix, `/home/dw2/dw2-cache/tcid/b_r00A/cc1` (cc1plus beside it, read only); `t.py --cc1 ...`; drop
   compensating locals before scoring. It matched AddStripSpr. Gating waits for main to pin it.
 - Lever (s2, init_stage_fog, 11-25): after reload an argument register holding a pointer has no alias base, so in sched2 stores through it conflict only by
@@ -96,3 +96,12 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 - Levers from s2 r114 (handoff_s2.md, 'Levers of r114'): (1) retry drafts on 1104 with the compensating locals removed; (2) a `do {} while (0)` macro inside a loop raises the allocation
   weight of every ref in it (loop depth), so try plain-block macros (SearchLine 297 -> 59 from that alone).
 - WriteFrameBuffer round 37: helper, 10,700 structural variants, stays 8 (sidecar s3_r37). Stop form scans on it; only a 1104 retry without the union, or a main-side loop.c look, is left.
+- 11-25 (21:50Z-22:35Z, round 38, on 1104): InitEnvelope 75 -> 16 (installed, lead work, no helper). Levers: (1) cse folds the /4 rounding `+3` into `+13` through
+  a temporary; writing the count in place (`words = count; words += count*2; words += 10; pk += words/4`) keeps the original's separate `addiu +3`; (2) declaration order
+  of two loop-carried locals (nextPrim before nextIndex) swaps their global registers; (3) the FAKEMATCH 16-byte cookie form for SShapeData. Left (sidecar s3_r38):
+  three sched-only reorders in the primitive block (preheader -1 before 144; packet load before the node lhu; addu a0 after sll v1). Next: a fresh default helper on
+  that block (sched1 priorities: `-dS` dump; cc1plus rejects -fsched-verbose), or a lead vclimb over E/I placement with extra forms for the node read.
+  SetGraphicMode: two vclimbs over the store block (int and long fbp forms) and the store order frame1, frame2, disp1, dispfb, disp0 found nothing under 65
+  (orig: frame2 ORs the int-masked fbp like frame1, dispfb the sign-extended long one). Helpers on KMakeSp/_getRef0 were stopped at the rebalance (no results).
+  New s2 levers (coordinator 21:56Z): an inlined setter called with its own globals' current values is zero bytes but takes v0/v1 in local-alloc; an array-element
+  address passed straight as an inline parameter has no alias base in gcse (a local pointer has).
