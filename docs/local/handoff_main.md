@@ -48,9 +48,19 @@ Restart it after it exits. Disable the task only through Daniel.
   `merge_all.prove('HEAD', label)` for tips merged meanwhile.
 - s2 matched _SetEvScheduler, ChaseOfView, OCommandMsgOnOff (11-25); ShiftOfView is s2's (byte MATCH from the nomem-vadd
   standalone-circle finding). 3,641 exact, 91.53%.
+- 11-25 17:14Z Bri_init merged (cycle by hand): 3,648 exact, 1,108,880 B, 93.68%, 56 left; s2 13 rows 13,228 B, s3 31 rows 53,736 B,
+  parked 12 rows 7,884 B. Rescore and queue refreshed in e4621cc2 (owner scores KCNT_DrawCount 10, CollideWithParticle 33,
+  AddStripSpr 42).
+- 11-25 17:20Z combined cc1 tested and not pinned (docs/census/notes_combo_cc1.md): 1,236 of 1,492 exact, no open row better.
+- EE_VU0_COLLISION_PROJECT_FLAGS ruled NO by the coordinator (lead only; s2 recorded it in 12776a42). Reopen only if a second function
+  or SDK source shows the block.
 
 ## Next
 
-1. Optional: a combined divnop + olddor + shortloop cc1 (patch 06 over the olddor tree): run matrix.py; if about 1,445 units
-   stay MATCH it would replace the per-file profiles and cover the B TUs (010, 011, 024, 056, 049).
-2. Wait for s2 tool-lane or s3 requests; re-run rescore + queue after several profile changes.
+1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
+   when a lane report changed in between).
+2. On a full-proof request or a header/tool merge: the procedure in State. Proof base ee5e8345.
+3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
+4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
+5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.
+6. Do not `cd` into a lane worktree (it moves the session's working directory there); use absolute paths and `git -C`.
