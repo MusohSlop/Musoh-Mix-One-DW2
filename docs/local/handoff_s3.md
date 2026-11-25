@@ -29,11 +29,12 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   read of a field for the divide, atlas addresses read first), `Init__8CScene08` (139), `get_replaydata` (138), `CollisionDetectLine` (99),
   `set_menu_VS` (250), `AddTextureFromDIB` (225), `KCNT_DrawCombo` (373), `CreateFlagData` (174), `draw_model_vu1` (91), `SearchLine` (273),
   `OptionAnimeBackElastic` (113), `OptionAnimeCommandMove` (73; lead's vclimb 65 had an illegal TL.x store order, legal best 71, not installed).
-- `draw_farscene` 84 committed; a second helper's result is in the sidecar (key s3_1125_helper2) if it exists.
 - Levers (11-25): a function ending in a leaf block (final counted loop `for (i = 0, p = a; i < n; i++, p++)` that loop.c reverses) makes
   haifa drop every region (no interblock motion anywhere); arrays local to inlines keep stack addresses out of gcse PRE; a statement-expression
   macro with a local array frees its slot for later inlines; void return of a void-like operator drops the r2 set at the call;
   block-local vs function-scope decides global vs local allocation; a constant computed inside a small loop is hoisted later.
+- Lever (draw_farscene 84 -> 0): write a qword count as `size/16` (signed) where the draft has `size>>4`: same instruction at the end, but the
+  divide leaves unused spill slots (frame +16), longer live ranges and a different sched1 order. Try it on any packet row whose frame is short.
 - Profiles: open units already carry their TU's profile (mostly 990721-divnop-olddor / 991111-01-swap). 135 InitGraphics does
   not assemble there. 009, 017, 036, 068 stay mixed; any profile an exact TU unit uses is allowed.
 - `_nomem` macros only in a MATCH. A draft that needs a header change goes to main through the coordinator (draft kept as
@@ -43,5 +44,5 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 - 11-25 (15:40Z-): exact Bri_main, Bri_set, Bri_init, SetupObjects__8CScene00, init_minimap (recorded, merged).
 - 11-25 (17:35Z-): exact init_stagesel 2,456 B, MKNJ_SetCharaName 220 B, calc_unit_matrix 3,340 B, RenderTriangle3 2,120 B, set_charsel 2,552 B,
-  init_charsel 1,948 B; all recorded. Claims in hand: draw_farscene, OptionAnimeCommandMove, OMakeMsgVifgt, Ls5Make, OptionAnimeBackElastic.
+  init_charsel 1,948 B, draw_farscene 2,268 B; all recorded. Claims in hand: OptionAnimeCommandMove, OMakeMsgVifgt, Ls5Make, OptionAnimeBackElastic.
 - For main: `ee_vu0_store_vumem_viadd` (include/ee_macros.h) now has a byte-identical user (init_charsel); its PROVISIONAL note can go.

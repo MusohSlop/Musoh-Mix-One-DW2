@@ -107,7 +107,7 @@ void draw_farscene(void){
      p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
     }
     size=count*80;
-    Fscenes[*(int*)0x70003ffc].h3.code[3]=0x50000000|(size>>4);
+   Fscenes[*(int*)0x70003ffc].h3.code[3]=0x50000000|(size/16);
     {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h3;}
    }
    {
@@ -151,7 +151,7 @@ void draw_farscene(void){
     p->tag[4]=SCE_GS_SET_RGBAQ(Sky_bright[0],Sky_bright[1],Sky_bright[2],0x80,1);
    }
    size=count*80;
-   Fscenes[*(int*)0x70003ffc].h1.code[3]=0x50000000|(size>>4);
+   Fscenes[*(int*)0x70003ffc].h1.code[3]=0x50000000|(size/16);
    {h=sceVif1PkReserve(packet,4);h->quad=0;h->code[0]=0x30000000|((size+sizeof(Header152))>>4);h->code[1]=(unsigned int)&Fscenes[*(int*)0x70003ffc].h1;}
   }
  }
