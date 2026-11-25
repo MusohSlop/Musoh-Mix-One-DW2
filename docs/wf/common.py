@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]          # this checkout's root
 EXACT = ('exact', 'exact-macro', 'exact-asm')
 TOTAL_BYTES = 1183728
 TOTAL_FUNCS = 3704
-STALE_HOURS = 3.0
+STALE_HOURS = 24.0         # an owner keeps a row for a day (layout of 11-25)
 PARK_OPEN_HOURS = 2.0
 
 

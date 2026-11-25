@@ -1,13 +1,14 @@
-# DW2 workflow v2 (2026-11-19)
+# DW2 workflow v2 (2026-11-19, layout changed 2026-11-25)
 
-This is the working sheet for every DW2 session (main, s2-s5). It applies the HW:DE workflow v2 to the PS2
+This is the working sheet for every DW2 session (main, s2, s3; s4 and s5 are retired). It applies the HW:DE workflow v2 to the PS2
 target. Read this, `AGENTS.md` and your handoff note (`docs/local/handoff_<session>.md`) at the start of a
 session; open other docs or disassembly only for the function in hand. Where an older note disagrees, this
 page wins; `AGENTS.md` still holds the project's standing rules.
 
 ## Decisions in force (Daniel, 2026-11-19)
 
-1. Setup round done; five sessions: main plus s2-s5.
+1. (Changed 11-25, Daniel: "Yes please proceed" to the seven recommendations.) Three sessions: main plus two
+   row-owning lanes, s2 and s3. See "Layout of 11-25" below; where it differs from older text, it wins.
 2. main refreshes `status/ledger.json` and `status/progress.json` after each full proof (the ledger is no
    longer frozen); matching sessions never edit `status/`.
 3. A new match may use only a compile profile (compiler, assembler, `-G`, language, `--flag`s) that an exact
@@ -17,8 +18,7 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    re-profile first (through the gate), then the new match uses that profile.
 4. The tool lane (s2) may build and pin a new opt-in patched cc1 (short-loop patch 06), regression-tested on
    every exact function in the affected TUs. No maspsx-style `.s` rewrite step for now.
-5. Separate sessions replace subagent lanes. helpers per session follow guest capacity under decision 9 (keep the 1-minute load under the vCPU count; today s2 two, s5 three, s3 and s4 one)
-   (Daniel, 11-19 15:45Z; s5's second under decision 9): tie-break and climb analysis on the session's own claimed rows, permuters at
+5. Two helper subagents per lane, none on main (11-25). Their limits are unchanged: tie-break and climb analysis on the session's own claimed rows, permuters at
    `-j1`, no installs (the session reviews and gates every result).
 6. No ChatGPT/Codex slots.
 7. Unchanged from 11-18: any change that yields a whole-function byte MATCH is allowed (volatile, unused
@@ -32,15 +32,58 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    and tool changes; helpers within guest capacity). Ask Daniel only when there is no clear recommendation,
    when a choice changes the goal, or when a step cannot be undone (pushes, deletions, anything off this PC).
 
+## Layout of 11-25
+
+State at the reset: 3,638/3,704 functions, 1,066,696/1,183,728 B (90.11%), 66 rows and 117,032 B left. The 11-20
+stop was the account's weekly usage limit, hit by five sessions plus up to about ten helpers.
+
+| Session | Owns (`docs/census/owners.tsv`) | Rows | Bytes |
+| --- | --- | ---: | ---: |
+| s2 | score 5 to 60 (`_SetEvScheduler`, `ChaseOfView`, `OCommandMsgOnOff` ...), plus the tool lane | 19 | 33,644 |
+| s3 | score over 60: `Bri_*`, `SetupObjects`, `init_minimap` and the other rewrites | 34 | 72,000 |
+| parked | score 1 to 4 compiler ties (10 rows) and the three rows in `docs/census/residue.md` | 13 | 11,388 |
+| main | no matching rows: headers, tools, profiles, full proofs, the two profile blockers below | | |
+
+- **Owned rows.** `claim.py` hands out and takes only your own rows; nobody else can take them. A claim lives 24 hours
+  without an event. Stay on a row while its score is still falling; move on at the cap and say so in the sidecar. An
+  owner gives a row away only through main (edit `owners.tsv`, commit, then tell the other lane).
+- **Parked rows.** Do not work them. A parked row reopens only with a new compiler finding: record the finding in its
+  sidecar, then ask main to change its owner.
+- **Tool-lane attempt (s2, two working days at most).** Four parked rows need a different sched2 issue order
+  (`draw_event_flag`, `msSePointEnv`, `g_EventSetCinemaScope`, `g_SetEventNameDynamic`): the original issues an insn
+  our haifa ready list ranks one slot off. Look for one sched2 ranking rule that fixes them and changes no exact function in the 1,414
+  990721-family units. Already rejected, do not repeat: keep no-op moves until jump2, interblock and region limits,
+  `%` on mulsi3_mult3, the short-loop pad rule, cse path-follow rules (memory `dw2-reload-patches`). Stop after two
+  days and log the result in `docs/census/residue.md`.
+- **Profile blockers (main).** A divnop match in 141_ClothObj is blocked by the exact unit vu0LoadMatrix, and one in
+  135_OpeningManager by DisplayDebugInfo and `_GLOBAL_$I$g_pad` (see `docs/census/reprofile_1125.tsv`). Find sources
+  for those that stay MATCH under divnop. The same-file profile rule itself stays.
+- **Scores.** The queue now uses the 11-25 rescore. The four blocked rows score 18 (`SetLightWithLocal`),
+  50 (`CollideWithParticle`), 220 (`CreateFlagData`) and 359 (`SetAutomaticLightInfo`) under the rules; their own
+  profiles score 14, 50, 174 and 359.
+- **Context cap.** Check `mcp__ccd_session_mgmt__get_usage` (context, `self`) after every finished row. At 150k tokens:
+  update the handoff, commit, gate, record, then ask the coordinator to start a fresh thread from the handoff and
+  end. The 11-19 lead sessions averaged 420k to 555k per call. Helpers: one row each, fresh for each row, told to
+  stop and report at 150k tokens or 120 tool calls. Do not resume a finished helper.
+- **Weekly cap.** Read the weekly percent before every helper launch. At 80% launch no new helper. At 90% wrap up:
+  park or release claims, commit, gate, record, write the handoff, tell the coordinator, stop.
+- **Rewrites (s3).** For a row over about 400, spend a first pass on a plain rewrite from the listing instead of
+  climbing the old draft, and bank the size and block structure before registers.
+- **Leftovers.** A row that never matches stays as labelled non-matching C (`"state": "nonmatching"`, best
+  full-object score), and the link stage keeps the original bytes there (docs/LINKING.md). The lanes finish when a full
+  week yields under 1 KB.
+- **Merging.** `docs/wf/cycle.py` runs without a Claude session (see main's merge cycle). Read
+  `.git/dw2-ledger/ALERT.txt` at every start; it exists only while something is wrong.
+
 ## Layout
 
 | Thing | Where |
 | --- | --- |
 | Root checkout (main session, branch `main`) | `F:\Claude Decomps\DW2\decomp` |
-| Session worktrees (branch `matching-sN`) | `F:\Claude Decomps\DW2\worktrees\sN` |
+| Session worktrees (branch `matching-sN`; s4, s5 idle) | `F:\Claude Decomps\DW2\worktrees\sN` |
 | Shared ledger (claims, gates, tips, merges, scoreboard, proof base) | `decomp\.git\dw2-ledger\` |
 | Ranked queue | `docs/census/queue_MMDD.tsv` (rebuilt by main with `docs/wf/queue.py`) |
-| Guest VM (12 vCPU, 16 GB) | `local-runtime\Start-Dw2BuildGuest.ps1`; SSH 127.0.0.1:22647 |
+| Guest VM (14 vCPU, 16 GB) | `local-runtime\Start-Dw2BuildGuest.ps1`; SSH 127.0.0.1:22647 |
 | Guest proof checkout with runtime | `/home/dw2/dw2-cache/full158/checkout` (do not edit) |
 | Your guest checkout | `/home/dw2/wt/<session>` (`docs/wf/vm.py setup` / `sync`) |
 | Your guest scratch | `/home/dw2/dw2-cache/<session>/` |
@@ -53,7 +96,7 @@ All `docs/wf/*.py` run with the Windows Python from your checkout: `python -B do
    lane and claims them in the same call. `--dry` only lists. `--parks` also lists parks idle for 2 hours or
    more (read the note; take them with `claim.py take`). For one you picked yourself:
    `claim.py take SYMBOL --note "..."`; it is refused while another session's claim is live.
-   `claim.py who SYMBOL` shows the owner. Claims go stale after 3 hours with no event: `claim.py renew`.
+   `claim.py who SYMBOL` shows the owner. Claims go stale after 24 hours with no event: `claim.py renew`.
 2. **Read the sidecar history first.** Every `.unit.json` keeps the trial history. Do not repeat a recorded
    hypothesis. Then compile trials in your guest scratch folder (pattern:
    `local-runtime/lane-kanji-register-packet.py`; `tools/diff.py` scores, `tools/check.py --relocate` decides).
@@ -68,7 +111,7 @@ All `docs/wf/*.py` run with the Windows Python from your checkout: `python -B do
    branch. Then `python -B docs/wf/gate.py`. Only on `GATE OK` run `python -B docs/wf/gate.py --record`.
    main merges recorded tips; never merge into main yourself.
 6. **Fresh starts.** Update `docs/local/handoff_<session>.md` (lane, claims in hand, what you tried, levers
-   that worked) every round and restart from it every round or two. The ledger carries the state.
+   that worked) every round, and restart from it at 150k tokens (Layout of 11-25). The ledger carries the state.
 
 ## What the gate checks
 
@@ -80,7 +123,7 @@ function you have not claimed or that main already has; a profile no exact same-
 regression, invalid result or non-MATCH among the newly exact functions. A header change needs a full proof:
 the gate says so, and main runs it.
 
-## Lanes (queue of 11-19: 253 functions, 320,340 B)
+## Lanes (queue of 11-19: 253 functions, 320,340 B; kept as history, ownership is now `owners.tsv`)
 
 | Lane | Rows | Bytes | Who | What |
 | --- | ---: | ---: | --- | --- |
@@ -98,7 +141,7 @@ no exact `060_briefing` unit uses, so a match must come under the sibling profil
 (6 sites) where the original rematerializes it; exact `MoveRearOfTarget` keeps it in s0 too, so the cause is
 the surrounding source shape, not the compiler.
 
-A session under 2 KB/h for a full round moves to the best-yield lane on the scoreboard. When your lane
+(11-19 rule, superseded by ownership.) A session under 2 KB/h for a full round moves to the best-yield lane on the scoreboard. When your lane
 has no free rows, run `claim.py next --lane any --n 3` (all lanes in order) and `--parks` for parks idle 2 h+
 (read the note, bring a new lever); never sit idle and never take a live claim.
 
@@ -106,9 +149,13 @@ Profile-blocked rows: a recorded score that needs a profile no exact same-TU uni
 distance. `docs/wf/rescore.py` rescores those rows under the allowed profiles (`docs/census/rescore_*.tsv`);
 use that score. Guest CPU is shared: one compile stream per session and permuters at `-j2` at most.
 
-## main's merge cycle (every 30-45 minutes)
+## main's merge cycle (hourly, scripted since 11-25)
 
-In the root checkout on `main`: `python -B docs/wf/merge_all.py`. It merges each session's newest recorded
+`python -B docs/wf/cycle.py` starts the guest if needed, runs the merge below, commits a rebuilt queue, prunes old
+`~/wt-runs` directories above 80% inodes, and writes `cycle.log` and (on trouble) `ALERT.txt` in the ledger. It skips the
+merge while main has uncommitted work. A Windows scheduled task runs it every hour once registered (handoff_main.md).
+main reads `cycle.log` at each start, runs the full proof when the log asks for it, and handles every ROLLED BACK
+line. By hand, in the root checkout on `main`: `python -B docs/wf/merge_all.py`. It merges each session's newest recorded
 tip one at a time, re-proves main in `/home/dw2/wt/main`, rolls back any tip whose proof fails, and writes a
 scoreboard line (functions, bytes, % of 1,183,728, KB/h per session). After shared-header or tool changes,
 and at least once a day, main runs the full proof in the guest (`rebuild_sdk_assisted.py`, then

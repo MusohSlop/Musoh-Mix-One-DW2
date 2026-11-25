@@ -1,0 +1,8 @@
+addr	symbol	score_own	score_allowed	verdict	blocking	profile
+0x213588	SetLightWithLocal	14	18	blocked	set_stage_light,stage_eff_light_anim,InitLocalLight,SetLocalLight,SetLocalLightType	--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111
+0x2efd08	RenderTriangleScissor__2CSPUiPQ210CModelData9SPrimData	36	None	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2e8628	CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f	50	None	blocked	vu0LoadMatrix__16CCollisionObject	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x20ed40	draw_model_vu1	91	None	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721 --assembler-version 2.9-ee-991111-01-swap
+0x2c09c8	MKNJ_DrawName	133	737	reprofilable		--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a
+0x2e4a50	CreateFlagData__10CClothDataiiffib	174	703	blocked	vu0LoadMatrix__16CCollisionObject	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions
+0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	359	945	blocked	DisplayDebugInfo__16_GLOBAL_$N$g_padv,_GLOBAL_$I$g_pad	--small-data 8 --compiler-version 2.9-ee-990721-divnop --assembler-version 2.9-ee-991111a --language c++ --flag=-fno-exceptions

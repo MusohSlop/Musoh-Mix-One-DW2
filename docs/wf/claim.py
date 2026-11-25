@@ -9,7 +9,7 @@ checkout is main).
         Lanes: tool near donor mid far deep giant, or 'any' (lane order). --parks also lists parks
         whose owner has not touched them for H hours (default 2); take those with `take`.
   claim.py take ADDR|SYMBOL... [--note N] [--force]    claim rows (refused while another live claim holds)
-  claim.py renew ADDR...                               keep your claims live (stale after 3 h with no event)
+  claim.py renew ADDR...                               keep your claims live (stale after 24 h with no event)
   claim.py park ADDR... --note N                       give a row up with what is left (search queue)
   claim.py release ADDR...                             give a row up with no note
   claim.py bank ADDR... --hash H                       the row is exact in commit H (gate.py --record does it)
@@ -27,6 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 
+RESET_AT = '2026-11-25T15:30:00Z'
 LANES = ['tool', 'near', 'donor', 'mid', 'far', 'deep', 'giant']
 
 
@@ -42,6 +43,14 @@ def load_queue():
     lines = open(queue_file(), encoding='utf-8').read().splitlines()
     cols = lines[0].split('\t')
     return [dict(zip(cols, ln.split('\t'))) for ln in lines[1:] if ln.strip()]
+
+
+def row_owners():
+    """{addr: owner} from main's docs/census/owners.tsv: s2, s3 or parked. No row there = anyone may take it."""
+    p = C.main_root() / 'docs' / 'census' / 'owners.tsv'
+    if not p.exists():
+        return {}
+    return {ln.split('	')[0]: ln.split('	')[1] for ln in p.read_text(encoding='utf-8').splitlines()[1:] if ln.strip()}
 
 
 def owners():
@@ -101,6 +110,7 @@ def main():
     qby = {q['addr']: q for q in queue}
     with C.locked():
         last = owners()
+        own = row_owners()
         if a.cmd == 'next':
             lanes = LANES if a.lane in (None, 'any') else [a.lane]
             if a.lane and a.lane != 'any' and a.lane not in LANES:
@@ -112,15 +122,19 @@ def main():
             for q in sorted(queue, key=lambda q: lanes.index(q['lane']) if q['lane'] in lanes else 99):
                 if q['lane'] not in lanes or q['addr'] in done:
                     continue
+                if own.get(q['addr'], sess) != sess:
+                    continue
                 e = last.get(q['addr'])
                 if e and e['ev'] == 'bank':
                     continue
                 if live(e):
                     continue
                 if e and e['ev'] == 'park':
-                    if a.parks is not None and C.age_hours(e['t']) >= a.parks:
-                        parks.append((q, e))
-                    continue
+                    # a park from before the 11-25 reset does not hide an owner's row; a later park does
+                    if not (own.get(q['addr']) == sess and e['t'] < RESET_AT):
+                        if a.parks is not None and C.age_hours(e['t']) >= a.parks:
+                            parks.append((q, e))
+                        continue
                 if len(picked) < a.n:
                     picked.append(q)
             if picked and not a.dry:
@@ -159,6 +173,9 @@ def main():
                 e = last.get(addr)
                 if addr in done:
                     print(f'{addr}: already exact on main or banked in a recorded tip; not claimed')
+                    continue
+                if own.get(addr, sess) != sess and not a.force:
+                    print(f"{addr}: refused, row is {own[addr]} in docs/census/owners.tsv")
                     continue
                 if live(e) and e['s'] != sess and not a.force:
                     print(f"{addr}: refused, live claim by {e['s']} since {e['t']}")
