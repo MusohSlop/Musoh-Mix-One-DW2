@@ -19,21 +19,37 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- r110 (11-25, lead only, no helpers): KCNT_DrawCount MATCH (1,704 B, plain C, commit 062575f3, gated and recorded).
-- AddStripSpr stays 18 (read s2_r110, s2_r109_hP, s2_r109_hS in the sidecar). r110 closed the order/alias/advance space. Untested: a header
-  word emitted from another block, and a queued post-increment (`*pkt++ = A | inline_call()`), which copies the old pointer before the increment.
-  Look at `r110/p1.out` and `r110/p2.out` first: the two 25-minute climbs (pcl.py) had no gain by the time this was written.
-- Left: CollideWithParticle 33 (plain C ends at the volatile PROJECT macro barrier; ruling in the sidecar; not worked in r110). The parked rows
-  wait for Daniel's approval (coordinator): do not work them until the coordinator confirms and owners.tsv changes.
-- `-fno-sched-interblock` (s3's finds-no-region lever; trial only) changes neither open row. vclimb.py is `docs/local/s3_tools/vclimb.py`.
-- Lever of r110 (KCNT_DrawCount): an insn in a branch delay slot may come from the block BEFORE the branch, not from the target. If sched2 seems
-  to need an invisible insn at a block head, assume that the slot insn was never in that block: here `cond1 || (t = G, !x && ..)` loads t
-  between the two tests, so the load is global, is not moved by loop.c and leaves the arm's head. Check this on the sched2 rows.
-- From s3 (18:42Z): signed `size/16` where a draft has `size>>4` (frame size, s7/s8 swap, sched1 order); a statement-expression macro with a
-  local array frees its slot for later inlines.
-- Guest inodes: finished helper dirs and the patch-14 trees are packed in `s2/arch/*.tar.zst` (tar --compare clean, then removed). To read one:
-  `zstd -dc --long=31 arch/NAME.tar.zst | tar -xf - PATH`. `s2/pack.sh` does this; pack finished helper dirs before each new helper.
+- r111 (11-25 evening): the 12 parked rows are s2's (Daniel's yes) and all claimed. Matched so far with fresh helpers (xhigh, 10 to 28 tool
+  calls each): move_comalgo, msSePointEnv, SetViewOneShot, ScissorTriangle (no devices), draw_event_flag (FAKEMATCH): 5,580 B.
+  Seven rows left, all claimed, none in flight: PadFlush (500, 2), InitSelectCharaModels (532, 14), InitFaceAnim (368, 2), g_EventSetCinemaScope
+  (304, 2), g_SetEventNameDynamic (272, 4), init_event_motion (188, 14), init_stage_fog (140, 2). Next: PadFlush and g_SetEventNameDynamic.
+- What worked in all three: the helper starts from the listing (guest `s2/lst/<UNIT>.txt`), drops the draft's compensating locals and
+  devices, uses the exact siblings' form (helpers, macros, profile), and combines 2 to 3 changes that each score worse alone.
+  Launch text pattern: the hX brief (name the row, guest dirs, lst file, the solved examples below, hard stop); `brief_1125.md` carries the rest.
+  1. msSePointEnv: a reload of a counter stands at the HEAD of the join block in sched2; reorg finds it redundant on the branch path and
+     retargets the branch past it, so it looks as if it belonged to the other arm. Plain helper calls, `operation << 28` inside the helper.
+  2. move_comalgo: the right shared counter (j) alone scored 54; giving another loop's counter its own variable fixed the order.
+  3. SetViewOneShot: profile of an exact sibling (divnop + swap) + ordinary ee_copy16 (swap fills the b slot) + native `/`.
+  4. draw_event_flag (hW, device): a term combine proves zero but cse and flow do not, `((x << 1) & 1)`, `((x & 1) >> 1)` or `((x * 16) & 0xf)`
+     on an X live into the block (unset local or a variable set in an earlier block), leaves `(use (reg X))` at the block head: a zero-byte
+     sched2 issue slot. X's hard register must not be set early in the block. FAKEMATCH, only for a whole MATCH; try plain forms first.
+     Try it next on g_SetEventNameDynamic, g_EventSetCinemaScope and any other "one slot late" row, with each candidate X.
+  5. ScissorTriangle (hX, plain C++): all stores of a tag pair through one union; output loop as a guarded `while (1)` with the test as a
+     bottom break (no LOOP_CONT dominator, so loop.c keeps a giv's init at the loop end); cross-jumped copies of a push in both arms.
+- Guest `s2/hU/lib.py`, `tpl.py`: shape and register differences scored separately (0.35 s per variant); copy and set ADDR, SZ, dirs.
+- Profiles: 7 compilers x 5 assemblers on the remaining nine rows (r111/prof.py): no profile changes any score below the recorded one.
+- AddStripSpr (18) and CollideWithParticle (33) stay claimed, low priority. AddStripSpr: the two r110 header climbs (best 30) were killed
+  by this lead after 13 minutes, so they are inconclusive; rerun in guest s2/r110: `python3 pcl.py SEED SECONDS b30`.
+- Lever of r110 (KCNT_DrawCount): an insn in a branch delay slot may come from the block BEFORE the branch, not from the target:
+  `cond1 || (t = G, !x && ..)` loads t between the two tests, so it is global, not moved by loop.c, and leaves the arm's head.
+- From s3: signed `size/16` where a draft has `size>>4`; a statement-expression macro with a local array frees its slot for later inlines;
+  `-fno-sched-interblock` shows leaf-block region drops (trial only).
+- Guest inodes: pack finished helper dirs with `s2/pack.sh` (verified archives in `s2/arch/`).
 - `install.py` reads and checks the source before writing and refuses an empty or body-less file.
+- init_stage_fog, lead r111 (2, not matched): a dead arm `else if (s & 0x100) { p++; p->enable = 0; }` after the ==3 test gives the exact
+  order from +0x1c on (13, order base alpha near scale.. as `banfse`, s loaded mid-way; guest r111/v_banfse3a.c): left are the early lui v0 and
+  p a0 / hi copy a2 / li v0 (want a2, a3, a0), because li 3 no longer overlaps the lui v0 life. `int t = 3` stored in the arm is
+  33 to 57 in that shape. `-fno-schedule-insns` (diagnosis) with all orders: best 30, so sched1 did run in the original.
 - r109 levers to try first on the parked rows:
   1. Guarded inline: a static inline setter whose parameter has an exact sibling's default/clamp guard (`if (!size) size = 24;`), called with
      constants. The guard folds to nothing; the parameter is a pseudo set on two paths, which changes sched1 and allocation. Both parts needed.
@@ -81,8 +97,9 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r110: claims in hand: AddStripSpr (18), CollideWithParticle (33). Weekly usage 10%. Helper names used: hA to hS (none in r110).
-- The r110 lead passed the 225k restart rule (292k): check get_usage after every row and before every grid of more than one round.
+- 11-25 r111: claims in hand: the seven rows above, AddStripSpr (18), CollideWithParticle (33). Weekly usage 11% when last read. Helper names
+  used: hA to hX (next hY). Helpers hW and hX took 214k and 211k tokens, over the 150k stop.
+- Last tip recorded: 88398331 (gate base b00f568b). A commit made after it holds only this handoff and the round report.
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
