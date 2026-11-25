@@ -91,3 +91,5 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   (5) `for (..; j++, k++)`; (6) memset before the p advance; (7) `/ 2048` signed for `>> 11` gives an unused spill slot (frame +16) and keeps the tail call; (8) native `/` instead of the
   ee_div_s macro; `(int)(float)(c ? a : b)` with the ternary as direct operand; (9) `t = &data[side][i]`, then `(base[side] + id)->f` written twice with no pointer local.
   Merge main before gating: a criss-cross merge base made the gate list main's files once (a second `git merge main` fixed it).
+- Patch 15 (`2.9-ee-990721-divnop-1104`, proof base 8774218f, replaces 07-14) is pinned on main (11-25 21:42Z). As-is rescores on it: SetGraphicMode 65, InitEnvelope 75, WriteFrameBuffer 8 (266
+  without the header union): no change, so each row needs its devices dropped one by one there. Do not edit exact units' compile lines while main moves the olddor units to 1104.
