@@ -25,7 +25,7 @@ struct Actor251 : BaseObj251 {
     char pad3[28];
     ModelData251 *model;
     int pad4;
-    bool active;
+    int active;
     char pad5[32];
     void Attach(Actor251 *p, int n) { parent = p; bone = n; }
     void Detach() { parent = 0; }
