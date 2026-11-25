@@ -73,13 +73,17 @@ Restart it after it exits. Disable the task only through Daniel.
   changed (559a3ee8); queue current. Nothing waits in the cycle. The parked-rows reassignment is still Daniel's decision
   (card posted in main's thread 17:4xZ); if yes: owners.tsv `parked` -> `s2` and the WORKFLOW_V2 parked-rows rule, then tell the
   coordinator. vclimb.py (s3) and the leaf-block lever were added in 8346f1ca.
-- 11-25 18:21Z cycle: 3,664/3,704, 95.96%, 40 left (s2 03d27f97, s3 ba4b01ab; RenderTriangle3 is in). No alert.
 - 11-25 17:38Z fresh main thread started; watcher restarted (the previous thread's watcher may also still run; `cycle.lock` keeps them apart).
   Tips waiting for the 18:10Z task: s2 74e17a39 (KPutsLoopPlConvert), s3 c13f4ddaf6f4 (init_minimap).
 - 11-25 18:22Z fresh main thread; watcher restarted. Cycle by hand merged s3 ba4b01ab (RenderTriangle3, 2,120 B) and s2 03d27f97:
   3,664/3,704, 1,135,860 B, 95.96%, 40 left; proof base still 8785a51f. Guest inodes 82% after pruning (alert at 90%): s2's guest
   scratch `/home/dw2/dw2-cache/s2` holds 200k of 847k used, compiler-research 115k, s3 48k, main 33k. Main deletes nothing outside
   its own scratch; the coordinator was asked to have s2 clean finished helper directories.
+- 11-25 18:47Z Daniel said yes in main's thread: the 12 parked rows belong to s2 (owners.tsv, WORKFLOW_V2 parked-rows rule, residue.md
+  note). s2 retries each with a fresh helper; nothing is parked by owner any more.
+- 11-25 18:43Z cycle by hand: s2 062575f3 (KCNT_DrawCount), s3 aa3e1403 (init_charsel, set_charsel, draw_farscene): 3,668/3,704,
+  1,144,332 B, 96.67%, 36 left. s3's 14,904 B of seven matches: 7,064 B tier exact, 7,840 B tier exact-macro (calc_unit_matrix,
+  init_charsel, set_charsel), no FAKEMATCH.
 
 ## Next
 
