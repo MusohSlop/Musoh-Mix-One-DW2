@@ -59,6 +59,13 @@ Restart it after it exits. Disable the task only through Daniel.
   proof base fd14f59f. With it main's own CHumanObj ctor source (0x2ed390, owner s2) is MATCH in the guest, no FAKEMATCH, no pasted
   headers; s2 installs it after merging main. CHorseObj ctor (score 16) carries inline classes of its own: not tested.
 - 11-25 17:27Z merged: SetupObjects (s3) and s2 tip e30dba2c (3 new exact). 52 rows left.
+- 11-25 17:47Z coordinator asked main to give the 12 parked rows to s2 (retry with fresh helpers). The session's auto-mode
+  classifier refused the edit to owners.tsv and the WORKFLOW_V2 parked-rows rule; nothing changed. Waiting for Daniel's yes
+  in main's thread (card posted). Do not retry the edit in another form; if Daniel says yes, change both files and tell the
+  coordinator.
+- 11-25 17:47Z to do after the 18:10Z merge: remove the unused `extern int camera_sample_steps[];` from include/036_collisionf.h
+  (no source uses it since CollisionDetectFobjCamera matched) with the header-change procedure, full proof, set-base.
+- s2 recorded 3fc10d88 (set_interpolate_motion, CHumanObj ctor, CHorseObj ctor, KPutsLoopPlConvert wait for the 18:10Z merge).
 - 11-25 17:38Z fresh main thread started; watcher restarted (the previous thread's watcher may also still run; `cycle.lock` keeps them apart).
   Tips waiting for the 18:10Z task: s2 74e17a39 (KPutsLoopPlConvert), s3 c13f4ddaf6f4 (init_minimap).
 
