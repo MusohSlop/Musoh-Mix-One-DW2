@@ -24,7 +24,8 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 - KCNT_DrawCount parked at 10: read `s2_r107` (qty order wanted, and a sched2 slot that only fits a zero-byte insn; same signature as the four tool-lane rows).
 - CollideWithParticle 50 -> 33 installed (hI). `guest s2/hI/match_newmacro.cpp (copy: local-runtime/s2_collide)` is a whole MATCH with a new
   macro; ruled out by the coordinator 11-25 17:02Z (lead only; reopen through main if a second function or SDK source shows the block).
-- RenderTriangleScissor: helper hH launched 16:56Z, see the last entry under State.
+- RenderTriangleScissor and g_SelLR_init (source from s3) are matched and installed. hH's levers (inline operator= / Init() returning a value, indexed clamp loop, giv
+  destination counter, packet cursor) may also fit RenderTriangle3, which shares the light/clamp block (check who owns it).
 - Best method today: read the original's preheader as giv initialisers. `addiu tN,base,K` next to other pointer inits means an array
   index in the body (`&A[n]` with `n = K0 + i` a variable), not a hand-made pointer; loop-invariant color words belong in the body.
   Two-step symbol + offset (lui/addiu, then addiu) comes from `&A[n]`, one-step from `&A[CONST + i]`. Old drafts with
@@ -55,8 +56,8 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r107: claims in hand: AddStripSpr, RenderTriangleScissor, CollideWithParticle (33). Weekly usage 5%. Helper names used: hA to hI.
-- A helper's reported tokens include the fixed prompt (hI: 196k total for 28 tool calls); ask for fewer, larger batches.
+- 11-25 r107: claims in hand: AddStripSpr, CollideWithParticle (33). Weekly usage 5%. Helper names used: hA to hI.
+- A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
 - Keep startup output small: do not run `git branch -a`, `ls` of guest s2/, or whole sidecars (about 60k tokens were lost to that).
 - Context rule (coordinator, 11-25): restart at about 150k message tokens (about 225k total).
