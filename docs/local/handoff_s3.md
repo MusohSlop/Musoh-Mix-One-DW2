@@ -65,7 +65,9 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   KCNT_DrawCombo 373 -> 350 installed. For main: `active` in include/125_Scene08.h should be int (Init__8CScene08 keeps a local copy of the structs; SetupCut4/6 not retried).
 - 11-25 (19:40Z-20:40Z, round 35): no new exact. WriteFrameBuffer 86 -> 13 (installed; left: the loop's twin giv. The original keeps s0+24 in t0 and a copy a2
   (`daddu a2,t0` before the loop, `daddu t0,a2` after `sw zero,0(t0)`), stores word 2 at -16(a2) and word 3 at -12(t0); ours has a2 = s0+8. Form b10 (word 2/3 as
-  p=Put2(p,..) twice, 22) shows the same twin copy on s0+28, so the right mix of forms should give it; a 1,680-variant cross is in the session scratchpad wfb/n).
+  p=Put2(p,..) twice, 22) shows the same twin copy on s0+28, so the right mix of forms should give it; but a full 1,680-variant cross
+  (word 0/1 form Pair3 or p[0];p[1], 20 forms of word 2/3, 42 forms of word 6/7) found nothing under 13: next vary word 4/5 and the image/transfer reads, or read the
+  -dL loop dump for which giv the original derives the s0+24 twin from).
   AddTextureFromDIB 225 -> 129, KCNT_DrawCombo 350 -> 208 (197 with a climbed form). battle_algo: 3 vclimbs (forms and order, with spare[4]) best 91, no gain;
   finding: in the original sched2 puts enemy->data's load first only because the dead `li v0,100` shares v0, so fix the local-alloc choice, not the order.
   Main's Scene08 `active` int header is merged; Init__8CScene08 still keeps its local structs (optional cleanup).
