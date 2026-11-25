@@ -89,18 +89,23 @@ static inline int Mosaic(void)
 
 static inline RegisterPacket *FramePacket(RegisterPacket *base,int frame){return base+frame;}
 void KPutsVifTrans(void){
- int frame=*(int*)0x70003ffc;
- PacketView *view=(PacketView*)&kc;
- sceVif1Packet *packet=&gVif1Packet[frame];
+ int frame;
+ PacketView *view;
+ sceVif1Packet *packet;
  RegisterPacket *restore,*fixed,*normal,*mosaic;
- EnvironmentPacket *sprite=&view->sprite_env;
+ EnvironmentPacket *sprite;
  unsigned int id;
  EnvironmentPacket *final;
  int i,j,mode;
- mosaic=FramePacket(view->mosaic,frame);
- normal=FramePacket(view->normal,frame);
+ frame=*(int*)0x70003ffc;
+ view=(PacketView*)&kc;
+ packet=&gVif1Packet[frame];
+ sprite=&view->sprite_env;
  fixed=FramePacket(view->fixed_dither,frame);
  restore=FramePacket(view->restore_dither,frame);
+ mosaic=FramePacket(view->mosaic,frame);
+ normal=FramePacket(view->normal,frame);
+ final=&((PacketView *)&kc)->final_env;
  for(id=0;id<256;id++){
   if(kc.entry[id].active){
    SpAnim *a=&kc.str_anim[id];
@@ -142,7 +147,6 @@ void KPutsVifTrans(void){
  if(kc.sp_enabled){
   sceVif1PkRef(packet,(u_long128 *)sprite,PACKET_QWORDS(EnvironmentPacket),0,0,0);
   mode=0;
-  final=&((PacketView *)&kc)->final_env;
   for(i=0;i<256;i++){
    if(kc.entry[i].active==1){
     if(Mosaic()){
