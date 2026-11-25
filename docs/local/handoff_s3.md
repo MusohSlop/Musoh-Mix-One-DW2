@@ -12,8 +12,8 @@ Read `docs/WORKFLOW_V2.md` (section "Layout of 11-25" first) and `AGENTS.md`. Th
 4. Read the row's sidecar history. Trials in guest scratch `/home/dw2/dw2-cache/s3/`; per-call temp files.
 5. Install a MATCH, commit, `docs/wf/gate.py`, then `gate.py --record`. cycle.py merges it within the hour.
 
-Helpers: two at most, one row each, fresh for each row, C only, no installs, permuters `-j1`, stop at 150k tokens or
-120 tool calls. Check the weekly percent before each launch (80%: none; 90%: wrap up). At about 225k tokens (74k fixed, 150k work) of your own
+Helpers: two at most, one row each, fresh for each row, C only, no installs, permuters `-j1`, stop and report at about 25 tool
+calls (no token self-checks; overrides the 150k / 120-call lines in the brief). Check the weekly percent before each launch (80%: none; 90%: wrap up). At about 225k tokens (74k fixed, 150k work) of your own
 context, update this file and the round report (`docs/local/round_reports/s3.md`), commit, gate, record, ask the
 coordinator for a fresh thread (send_message `@parent`), and end.
 
@@ -25,9 +25,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
 - Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
   forms; closed MKNJ_SetCharaName 128 -> 0).
-- Next rows: `WriteFrameBuffer` (8, see State, round 36), `KCNT_DrawCombo` (208; stalled after two helpers: only the j-loop preheader order), `set_menu_VS` (250), `SearchLine` (273), `CreateFlagData` (174), `draw_model_vu1` (91), `InitEnvelope` (75), `battle_algo` (80),
-  `SetGraphicMode` (105), `InitGraphics` (69), `KMakeSp` (308), `_getRef0` (611). blk climbs gave nothing on battle_algo, draw_model_vu1,
-  set_menu_VS, SearchLine, SetGraphicMode.
+- Next rows: `SetGraphicMode` (65, claimed, fresh helper from the listing), `InitEnvelope` (75, claimed), `InitGraphics` (69), `KMakeSp` (308), `_getRef0` (611),
+  `WriteFrameBuffer` (8, see State, round 37). KCNT_DrawCombo, battle_algo and SearchLine went to s2 (11-25 21:10Z). Try each row on the test compiler too (next line).
+- Test compiler (coordinator, 11-25 21:21Z): cc1 with Sony's 4 Nov 1999 reload fix, `/home/dw2/dw2-cache/tcid/b_r00A/cc1` (cc1plus beside it, read only); `t.py --cc1 ...`; drop
+  compensating locals before scoring. It matched AddStripSpr. Gating waits for main to pin it.
 - Lever (s2, init_stage_fog, 11-25): after reload an argument register holding a pointer has no alias base, so in sched2 stores through it conflict only by
   alias set; on one-slot-off rows retype one stored field (int, float or union) to change dependents and priority.
 - tb.py scores a C++ row as `score 10 invalid=1` unless env `T_SYM=<mangled symbol>` is exported in the same shell.
@@ -41,7 +42,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   forms element addresses in registers; by-reference setters. (4) form a record by `&a[i]` each iteration and once more inside the helper: multiplier constants pair
   and loop.c hoists both. (5) `T **slot = &a[i]` changes a loop across move_movables' insn limit. (6) member int instead of bool/char (alias set).
   (7) a loop-wide constant (-1) for a signed /32 sign test joins reload's spill rotation.
-- Helper cap: no cap holds (35 calls: 141k, 210k; 60 to 80 calls: 210k to 224k); ask for 25.
+- Helper cap: 25 calls holds (round 37: 26 calls 195k, 13 calls 107k).
 - Levers (11-25): a function ending in a leaf block (final counted loop `for (i = 0, p = a; i < n; i++, p++)` that loop.c reverses) makes
   haifa drop every region (no interblock motion anywhere); arrays local to inlines keep stack addresses out of gcse PRE; a statement-expression
   macro with a local array frees its slot for later inlines; void return of a void-like operator drops the r2 set at the call;
@@ -83,3 +84,12 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   4-word forms over words 4 to 7, and q shared between two pairs. KCNT_DrawCombo: helper, 45 trials, no gain (sidecar s3_r36).
   tb.py: one compile failure blanks the whole batch, 96 variants printed nothing (keep under 60), and names differing only by case collide. No claims held.
   Helpers this round 224k and 179k (the caps in the prompt do not hold); weekly 14% -> 15%.
+- 11-25 (21:05Z-21:30Z, round 37): exact CreateFlagData 1,420 B (174, lead), set_menu_VS 1,640 B (250, xhigh helper, 26 calls), draw_model_vu1 1,356 B (91, default helper, 13 calls);
+  recorded. SetGraphicMode 105 -> 65 (installed). Levers: (1) registers of two counters swapped between two loops in our listing: swap the variables' roles there, the author reused
+  i/j the other way round (174 -> 112); (2) an inline taking a pointer by reference makes it address-taken in cse1: plain `p += n * 16` at EVERY site (one leftover site cancels it);
+  (3) one counter shared by all loops lets PRE hoist i + 1 and stops strength reduction; (4) a ternary's place in the store run decides whether loop.c hoists its constants;
+  (5) `for (..; j++, k++)`; (6) memset before the p advance; (7) `/ 2048` signed for `>> 11` gives an unused spill slot (frame +16) and keeps the tail call; (8) native `/` instead of the
+  ee_div_s macro; `(int)(float)(c ? a : b)` with the ternary as direct operand; (9) `t = &data[side][i]`, then `(base[side] + id)->f` written twice with no pointer local.
+  Merge main before gating: a criss-cross merge base made the gate list main's files once (a second `git merge main` fixed it).
+- Patch 15 (`2.9-ee-990721-divnop-1104`, proof base 8774218f, replaces 07-14) is pinned on main (11-25 21:42Z). As-is rescores on it: SetGraphicMode 65, InitEnvelope 75, WriteFrameBuffer 8 (266
+  without the header union): no change, so each row needs its devices dropped one by one there. Do not edit exact units' compile lines while main moves the olddor units to 1104.
