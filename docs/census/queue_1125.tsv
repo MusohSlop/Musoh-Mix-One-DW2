@@ -2,7 +2,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2b6028	InitFaceAnim	368	064_faceanim.c	2	tool	1	InitFace	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/064_faceanim/InitFaceAnim.unit.json
 0x215228	PadFlush	500	013_padfunc.c	2	near	1	PadFlush	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/013_padfunc/PadFlush.unit.json
 0x29eae0	g_EventSetCinemaScope	304	059_evefunc.c	2	near	1	g_EventSetCinemaScope	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_EventSetCinemaScope.unit.json
-0x2b8018	init_stage_fog	140	067_stage_init.c	2	near	1	init_stage	2	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/067_stage_init/init_stage_fog.unit.json
 0x277a30	OptionAnimeBackElastic	1152	047_option.c	113	donor	1	OptionAnime	3	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/047_option/OptionAnimeBackElastic.unit.json
 0x278360	OptionAnimeCommandMove	412	047_option.c	73	donor	1	OptionAnime	3	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/047_option/OptionAnimeCommandMove.unit.json
 0x2bea30	KCNT_DrawCombo	1428	070_killcnt.c	350	donor	1	KCNT	6	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/070_killcnt/KCNT_DrawCombo.unit.json
