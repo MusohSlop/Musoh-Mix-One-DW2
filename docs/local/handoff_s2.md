@@ -42,4 +42,13 @@ to residue.md; this lane cannot edit it.
 
 ## State (update every round)
 
-- 11-25: hA (xhigh) on _SetEvScheduler and hB on ChaseOfView running from 16:00Z; claims held by s2.
+- 11-25: _SetEvScheduler MATCH, recorded at f60afbb6. ChaseOfView 53 -> 4 (plain, installed); hD (xhigh) on its last item (li s0,1,
+  shared with parked ShiftOfView). hC on OCommandMsgOnOff (27). Claims: ChaseOfView, OCommandMsgOnOff.
+- Context rule (coordinator, 11-25): restart at about 150k message tokens (about 225k total), not 150k total.
+- Profiles newly proven by main (legal only once main's re-profiles land): divnop/991111a in 141_ClothObj, divnop/991111-01-swap
+  in 135_OpeningManager, 990721/991111-01-swap in 008_mdlview, divnop/991111a in 072_mainknj.
+- Own rows under divnop-olddor + 991111-01-swap (scored 11-25): unchanged except RenderTriangleScissor 36 -> 28,
+  check_near_unit 53 -> 47, CollisionDetectFobjCamera 49 -> 55, set_interpolate_motion 17 -> 31, SetLightWithLocal 14 -> 18
+  (its sidecar profile is not a sibling profile). No new match.
+- The dead-arm device (u8 value & 0x100, REG_N_SETS/refs counted by flow, gone by jump2) closed _SetEvScheduler: use it on any
+  row where sched1's birthing boost or a global-alloc priority is one notch off.
