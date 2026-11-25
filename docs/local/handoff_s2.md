@@ -19,20 +19,27 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- Done on 11-25: _SetEvScheduler, ChaseOfView, OCommandMsgOnOff, ShiftOfView, check_near_unit (hF; tip 882c9dc1 recorded).
-- Patch 14 pinned on main (98226667); KPutsVifTrans installed and recorded (tip bb2b1591).
-- KCNT_DrawCount parked at 10: read `s2_r107` (qty order wanted, and a sched2 slot that only fits a zero-byte insn; same signature as the four tool-lane rows).
-- CollideWithParticle 50 -> 33 installed (hI). `guest s2/hI/match_newmacro.cpp (copy: local-runtime/s2_collide)` is a whole MATCH with a new
-  macro; ruled out by the coordinator 11-25 17:02Z (lead only; reopen through main if a second function or SDK source shows the block).
-- RenderTriangleScissor and g_SelLR_init (source from s3) are matched and installed. hH's levers (inline operator= / Init() returning a value, indexed clamp loop, giv
-  destination counter, packet cursor) may also fit RenderTriangle3, which shares the light/clamp block (check who owns it).
-- Best method today: read the original's preheader as giv initialisers. `addiu tN,base,K` next to other pointer inits means an array
-  index in the body (`&A[n]` with `n = K0 + i` a variable), not a hand-made pointer; loop-invariant color words belong in the body.
-  Two-step symbol + offset (lui/addiu, then addiu) comes from `&A[n]`, one-step from `&A[CONST + i]`. Old drafts with
-  hand-written pointers: try it on KPutsLoopPlConvert, KPutsSeatSub, CollisionDetectFobjCamera, AddStripSpr, set_interpolate_motion.
-- Always check the TU profile first: check_near_unit's leftovers came from the old assembler (a flipped fallback test plus `% 2` closed it).
-- Looked at, no idea: CHumanObj ctor (one local-alloc register, parked note), set_interpolate_motion (long history).
-- Then: AddStripSpr (42, claim held, not worked in r107; sidecar s2_r106_hG, best42.cpp), KPutsLoopPlConvert (48, lead in s2_r107), KPutsSeatSub, rest from `next`.
+- Done in r108 (11-25): CollisionDetectFobjCamera (hK), KPutsSeatSub (hJ), KPutsLoopPlConvert (hL); all plain C, all from fresh helpers on
+  rows with long stuck histories. Recorded tip 74e17a39. Fresh helpers (one row, brief + levers below, 100k to 130k tokens each) are the best yield.
+- AddStripSpr 42 -> 20 installed (read `s2_r108`; about 2,100 header variants, floor 20). Parked: needs the X copy one insn longer in sched1.
+- CollideWithParticle 33 (claim held): new-macro asm MATCH ruled out (`s2/hI/match_newmacro.cpp`, lead only); not worked in r108.
+- KCNT_DrawCount parked at 10 (`s2_r107`). KPutsStandard claimed, read, not worked: over 12 helpers failed (sched1 must emit li 1 right after addu).
+- CHumanObj ctor / CHorseObj ctor: s3 found CModelData::InitEnvelope returns int. Drafts notes_s3_CHumanObj_ctor_match.cpp.txt (0) and
+  notes_s3_CHorseObj_ctor_12.cpp.txt on matching-s3. Wait for the coordinator's word (main fixes 178_ModelObj.h first), then install.
+- In helpers now or next: _SetDazzleSprPacket (hM), set_interpolate_motion (hN). Then SetLightWithLocal (18, profile-blocked), CollideWithParticle.
+- Best method: make the helper write the listing plainly instead of polishing the old draft, and combine changes that each score worse alone
+  (KPutsLoopPlConvert: 67 and 122 alone, 0 together). Read the original's preheader as giv initialisers: `addiu tN,base,K` means array
+  indexing in the body (`&A[n]`). Two-step lui/addiu + addiu comes from `&A[n]`, one-step from `&A[CONST + i]`.
+- Always check the TU profile first (exact siblings), and score under divnop-olddor + 991111-01-swap.
+- RenderTriangle3 shares the light/clamp block of RenderTriangleScissor (check who owns it).
+
+## Levers of r108
+
+- Block macro with plain `{ }` expanded in every switch arm (not do/while(0): loop-depth ref weights; not an inline function: LUID order).
+- A .sdata int read by lui/addiu + lwc1 0(reg) + cvt.s.w is a spilled constant-equivalent pseudo reloaded through the constant pool
+  (`int intervals = 7` early, used late): drop the invented extern and bind the .sdata section.
+- `a = b = K` for store pair order; `offset = x*32 + z*512; p = (T *)((char *)base + offset)` for the address add order.
+- One function-scope pointer shared across arms and loops; `l = x; r = l + w; x = r + 1;`.
 
 ## Helpers
 
@@ -56,7 +63,8 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r107: claims in hand: AddStripSpr, CollideWithParticle (33). Weekly usage 5%. Helper names used: hA to hI.
+- 11-25 r108: claims in hand: AddStripSpr (20), CollideWithParticle (33), KPutsStandard, _SetDazzleSprPacket (hM), set_interpolate_motion (hN). Weekly usage 7%. Helper names used: hA to hN.
+- `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
 - Keep startup output small: do not run `git branch -a`, `ls` of guest s2/, or whole sidecars (about 60k tokens were lost to that).
