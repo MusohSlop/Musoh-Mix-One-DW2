@@ -15,7 +15,6 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
     int ground;
     int *groundp;
     float r = view->fac;
-    int one = 1;
     float y, dist, dx;
 
     ee_copy16(v, &view->zd);
@@ -24,11 +23,15 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
     v[0] = ee_vu0_sin(ang) * r;
     v[1] = 0.0f;
     v[2] = ee_vu0_cos(ang) * r;
+    y = view->pos.v.y;
     v[3] = 0.0f;
-    ee_vadd_xyzw(&view->pos, target, v);
+    /* FAKEMATCH: the no-clobber vadd variant (MATCH-only rule in ee_macros.h); the original shows no clobber effect: in the inline copies
+       reload_cse drops this pos.y store and flow2 its load (CircleOfView_Target keeps both). */
+    ee_vadd_xyzw_nomem(&view->pos, target, v);
+    view->pos.v.y = y;
     groundp = &ground;
-    ground = one;
-    y = get_height2(view->pos.f, normal, &groundp, one) - 30.0f;
+    ground = 1;
+    y = get_height2(view->pos.f, normal, &groundp, 1) - 30.0f;
     if (y < view->pos.v.y)
         view->pos.v.y = y;
     ee_vsub_xyzw(d, &view->at, &view->pos);
