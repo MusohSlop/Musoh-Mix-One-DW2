@@ -19,10 +19,25 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- r111 (11-25 evening): the 12 parked rows are s2's (Daniel's yes) and all claimed. Matched so far with fresh helpers (xhigh, 10 to 28 tool
-  calls each): move_comalgo, msSePointEnv, SetViewOneShot, ScissorTriangle (no devices), draw_event_flag (FAKEMATCH): 5,580 B.
-  Seven rows left, all claimed, none in flight: PadFlush (500, 2), InitSelectCharaModels (532, 14), InitFaceAnim (368, 2), g_EventSetCinemaScope
-  (304, 2), g_SetEventNameDynamic (272, 4), init_event_motion (188, 14), init_stage_fog (140, 2). Next: PadFlush and g_SetEventNameDynamic.
+- r112 (11-25, 19:15Z to 20:10Z): matched g_SetEventNameDynamic (272), init_event_motion (188), InitSelectCharaModels (532), all FAKEMATCH,
+  recorded at cca1ac5f. Rows left, all claimed, none in flight: PadFlush (500, 2), InitFaceAnim (368, 2), g_EventSetCinemaScope (304, 2),
+  init_stage_fog (140, 2), AddStripSpr (1996, 18). CollideWithParticle (33) is CLOSED by the coordinator ruling (sidecar s2_r107_ruling): no helper.
+  Read a row's ruling keys before launching a helper (r112 spent one on it).
+- Lever of r112, dead backward goto (patch 03 pads ANY backward jump, also in dead code; it does not reset at jumps or calls): at the end of an
+  explicit do-while countdown body, `again: { int never = (int)p != 0; if (never & 2) { STORE; k = 0; q = 0; goto again; } }`.
+  NOPs = 5 - m after the last LOOP_CONT or else the label (m = insns in the arm before the goto, the jump around counts 1). The arm must kill the
+  counter and cursor, the tested value must vary in the loop, the sizes pointer is set unconditionally in the outer loop. jump2 deletes it all.
+  Solved sources: src/game_c/056_eventini/init_event_motion.c, 024_ddinit/InitSelectCharaModels.c. The second one adds a depth-1 never-taken
+  store arm before `base =` that raises count's refs/live and so fixes the global-alloc order (read -dl/-dg first: priorities).
+- Next, InitFaceAnim (2): device with m=4 (one NOP) gives 36 at best because j/q swap (t0/t1), set-up order and one slt slot; apply the second
+  arm idea (a never-taken arm that raises the right pseudo's refs) and check first that the NOP is at +0xa8 (guest s2/iC/, shortloop profile;
+  064_faceanim has only this function, so the profile needs main's decision before the gate).
+- g_SetEventNameDynamic lever: a separate `length` variable (not a reused parameter) fixed the address register; the USE device's X
+  (`never`) got a real life as the offset value (`never = *entry; text += never`), so it needs no stack slot.
+- PadFlush (hY): the last preheader's lui needs another v0 local live over it. g_EventSetCinemaScope (iA): trap and addu tie at priority 4 and the trap
+  wins on dependents 6 to 5; lead guest s2/iA/lead15.c. AddStripSpr (iD): lead guest s2/iD/v44.cpp (tag order right, X = a0 wrong); the r110 header
+  climbs were rerun (3 seeds, 1,200 s): best 30, conclusive. Untested: inline u32 *& emission helpers (give each variant its own timeout).
+- The gate may hang in a guest ssh call (r112, 10 minutes with no guest process): stop it, merge main, rerun.
 - What worked in all three: the helper starts from the listing (guest `s2/lst/<UNIT>.txt`), drops the draft's compensating locals and
   devices, uses the exact siblings' form (helpers, macros, profile), and combines 2 to 3 changes that each score worse alone.
   Launch text pattern: the hX brief (name the row, guest dirs, lst file, the solved examples below, hard stop); `brief_1125.md` carries the rest.
@@ -97,9 +112,11 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r111: claims in hand: the seven rows above, AddStripSpr (18), CollideWithParticle (33). Weekly usage 11% when last read. Helper names
-  used: hA to hX (next hY). Helpers hW and hX took 214k and 211k tokens, over the 150k stop.
-- Last tip recorded: 88398331 (gate base b00f568b). A commit made after it holds only this handoff and the round report.
+- 11-25 r112: claims in hand: PadFlush, InitFaceAnim, g_EventSetCinemaScope, init_stage_fog, AddStripSpr (CollideWithParticle closed). Weekly usage
+  14% when last read. Helper names used: hA to hZ, iA to iE (next iF). Helpers with a call cap, a token count after every compile batch and
+  a 150k stop used 126k to 143k, except iD (171k, a grid with slow compiles).
+- Last tip recorded: cca1ac5f (proof base 1abc05be). A commit made after it holds only this handoff and the round report.
+- 056_eventini is uniform on 990721-shortloop + 991111-01-swap since r112 (a new match can only be gated after main has merged its sibling's profile).
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
