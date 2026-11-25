@@ -19,16 +19,20 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- r114 (11-25, 21:10Z on): Sony's real 4 Nov 1999 reload fix exists as guest build `/home/dw2/dw2-cache/tcid/b_r00A/{cc1,cc1plus}` (research thread;
-  read only; `t.py --cc1 ...`). AddStripSpr is a full MATCH on it with PLAIN source (docs/census/notes_s2_AddStripSpr_r00A.cpp; the old dc/direct locals
-  compensated for the wrong reload code). Install, gate and record it as soon as main has pinned that compiler (main re-proves 098_feffect).
-  Lesson: re-try every open draft on b_r00A with its compensating locals removed, do not only rescore it.
-- Rows since r114: PadFlush (2, no change on b_r00A; folded divisions ruled out), KCNT_DrawCombo (208, sidecar s2_r114_lead), SearchLine (273, iI) and
-  battle_algo (80, iJ), the last three moved from s3. Parallel runner: docs/census/notes_s2_run.py (guest `s2/r114/run2.py v.json UNIT PATTERN [t.py args]`).
-- r113 (11-25, 20:03Z on): matched init_stage_fog (140, plain C, lead), InitFaceAnim (368, FAKEMATCH, iF, single-function profile rule),
-  g_EventSetCinemaScope (304, plain C, iG). Tip 7fc9160b. Rows left, claimed: PadFlush (500, 2), AddStripSpr (1996, 18; iH no gain, sidecar s2_r113_iH has the sched1
-  condition and the untested levers).
-  CollideWithParticle (33) is CLOSED by the coordinator ruling (sidecar s2_r107_ruling): no helper.
+- Main is moving the 444 olddor units to 2.9-ee-990721-divnop-1104 (coordinator, 21:42Z): do not edit the compile line of any exact unit meanwhile.
+- r114 (11-25, 21:10Z on): matched battle_algo (800, FAKEMATCH unused array, iJ), SearchLine (1,304, plain C, iI) and AddStripSpr (1,996, plain C, lead;
+  on main's new 990721-divnop-1104, patch 15 = Sony's 4 Nov 1999 reload fix). Rows left here: PadFlush (500, 2) and KCNT_DrawCombo (1,428, 208); both
+  sidecars have an s2_r114_lead entry with what is ruled out. CollideWithParticle is closed.
+- Levers of r114 (tell s3):
+  1. Plain source first: AddStripSpr's draft carried locals that compensated for the wrong reload code. Re-try open drafts on 1104 with their
+     compensating locals removed; a rescore of the draft as it is shows nothing. t.py has no name for 1104 yet: pass --cc1 tcid/b_r00A/cc1 (cc1plus).
+  2. A do { } while (0) macro inside a loop adds 1 to the weight of every ref in it (flow's loop depth, so allocation priority). When a spilled or
+     callee-saved choice is wrong, use a plain { } block macro (SearchLine: 297 -> 59 from this alone).
+  3. Replace an index local with `first + i` at each use: the giv's init comes after the hoisted invariants.
+  4. `if (Calc()) return 1; return 1;` tails survive when the second return's label has another entry: nested ifs that end in their own return 1.
+  5. Assign an array element's address to a pointer variable (`mine = &army[a][b]`) to get side*K + (army*k + base); a direct member read adds
+     (side + army) + base. Order of two div statements sets div_trap order, and traps hold back later loads (battle_algo).
+- Parallel runner: docs/census/notes_s2_run.py (guest `s2/r114/run2.py v.json UNIT PATTERN [t.py args]`, v.json = {name: whole source}).
 - Levers of r113 (try them on every row and tell s3):
   1. Wrong field type (init_stage_fog): after reload an argument register holding a pointer has no alias base, so in sched2 stores through it
      conflict with other stores by ALIAS SET only. One retyped field (int to float, or a union member) gives all other stores one more dependent
@@ -110,9 +114,9 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r114: claims in hand: PadFlush, AddStripSpr, KCNT_DrawCombo, battle_algo, SearchLine (CollideWithParticle closed). Weekly usage 17% when
-  last read. Helper names used: hA to hZ, iA to iJ (next iK). iI and iJ were launched in r114; results below if they reported.
-- Last tip recorded: 7fc9160b (proof base 1abc05be); a later commit holds only this handoff, sidecar notes and the round report.
+- 11-25 r114: no helper in flight. Claims in hand: PadFlush, KCNT_DrawCombo. Weekly usage 17% when last read. Helper names used: hA to hZ, iA to iJ
+  (next iK). The 25-call cap worked: iJ 17 calls / 162k tokens total, iI 17 calls / 248k, both a MATCH.
+- Last match tip recorded: 15da1682 (proof base 8774218f); a later commit holds only this handoff and the round report.
 - 056_eventini is uniform on 990721-shortloop + 991111-01-swap since r112 (a new match can only be gated after main has merged its sibling's profile).
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
