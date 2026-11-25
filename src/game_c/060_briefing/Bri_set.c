@@ -251,7 +251,8 @@ void Bri_set(void)
     set_gour_col(g, BLACK);
     for (i = 0; i < 18; i++)
         pk->bar[i].rgba = BLACK;
-    for (i = 0; i < 4; i++) {
+    /* FAKEMATCH: the g++ is dead (g is set again at the top of the body) */
+    for (i = 0; i < 4; i++, g++) {
         g = &pk->jr[i];
         set_gour_col(g, BLACK);
     }
@@ -463,10 +464,12 @@ void Bri_set(void)
         set_gour_col(&sel[i], BLACK);
     x = counter_345;
     if ((unsigned)(b - 1) < 2 && a != 0) {
-        int c1 = ((10 - a) << 7) / 9;
-        int c0 = (a << 7) / 9;
-        int c2 = c0 - 64;
+        int c0, c1, c2;
 
+        c0 = a;
+        c1 = ((10 - c0) << 7) / 9;
+        c0 = (c0 << 7) / 9;
+        c2 = c0 - 64;
         if (c2 < 0)
             c2 = 0;
         if (b == 2)
