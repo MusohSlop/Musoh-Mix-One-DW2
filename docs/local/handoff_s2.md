@@ -24,9 +24,13 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 - AddStripSpr 42 -> 20 installed (read `s2_r108`; about 2,100 header variants, floor 20). Parked: needs the X copy one insn longer in sched1.
 - CollideWithParticle 33 (claim held): new-macro asm MATCH ruled out (`s2/hI/match_newmacro.cpp`, lead only); not worked in r108.
 - KCNT_DrawCount parked at 10 (`s2_r107`). KPutsStandard claimed, read, not worked: over 12 helpers failed (sched1 must emit li 1 right after addu).
-- CHumanObj ctor / CHorseObj ctor: s3 found CModelData::InitEnvelope returns int. Drafts notes_s3_CHumanObj_ctor_match.cpp.txt (0) and
-  notes_s3_CHorseObj_ctor_12.cpp.txt on matching-s3. Wait for the coordinator's word (main fixes 178_ModelObj.h first), then install.
-- In helpers now or next: _SetDazzleSprPacket (hM), set_interpolate_motion (hN). Then SetLightWithLocal (18, profile-blocked), CollideWithParticle.
+- Also done in r108: CHumanObj ctor and CHorseObj ctor (main's InitEnvelope bool fix; s3 finding), set_interpolate_motion (hN, plain C).
+  Recorded tip 0c8560a9. The s3 notes can be deleted.
+- _SetDazzleSprPacket stays 53 (hM, `s2_r108_hM`): the 32-entry pending-list flush lands on pkt[8], the original needs pkt[5]; find 3 to 4 refs that
+  vanish after sched1 (repeated loads that reload_cse deletes). Claim held.
+- Left in the lane: CollideWithParticle 33, _SetDazzleSprPacket 53, AddStripSpr 20 (parked), KPutsStandard 18 (parked), KCNT_DrawCount 10 (parked),
+  SetLightWithLocal 18 (profile-blocked). A fresh helper on KPutsStandard, AddStripSpr and SetLightWithLocal with the r108 levers is the next step;
+  then ask main for parked rows or rows of s3. Then the zero-byte-insn half of the tool attempt.
 - Best method: make the helper write the listing plainly instead of polishing the old draft, and combine changes that each score worse alone
   (KPutsLoopPlConvert: 67 and 122 alone, 0 together). Read the original's preheader as giv initialisers: `addiu tN,base,K` means array
   indexing in the body (`&A[n]`). Two-step lui/addiu + addiu comes from `&A[n]`, one-step from `&A[CONST + i]`.
@@ -39,6 +43,8 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 - A .sdata int read by lui/addiu + lwc1 0(reg) + cvt.s.w is a spilled constant-equivalent pseudo reloaded through the constant pool
   (`int intervals = 7` early, used late): drop the invented extern and bind the .sdata section.
 - `a = b = K` for store pair order; `offset = x*32 + z*512; p = (T *)((char *)base + offset)` for the address add order.
+- Index loop with `p = &a->v[j]` and the full result computed in each arm (inline helper with several returns), stored once after the join.
+- A wrong prototype return type (void/int/bool) changes registers after the call: check it before register hunting; permute ctor statement order.
 - One function-scope pointer shared across arms and loops; `l = x; r = l + w; x = r + 1;`.
 
 ## Helpers
@@ -63,7 +69,7 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r108: claims in hand: AddStripSpr (20), CollideWithParticle (33), KPutsStandard, _SetDazzleSprPacket (hM), set_interpolate_motion (hN). Weekly usage 7%. Helper names used: hA to hN.
+- 11-25 r108: claims in hand: CollideWithParticle (33), _SetDazzleSprPacket (53). Weekly usage 7%. Helper names used: hA to hN.
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
