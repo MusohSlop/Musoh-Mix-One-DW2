@@ -19,6 +19,12 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r114 (11-25, 21:10Z on): Sony's real 4 Nov 1999 reload fix exists as guest build `/home/dw2/dw2-cache/tcid/b_r00A/{cc1,cc1plus}` (research thread;
+  read only; `t.py --cc1 ...`). AddStripSpr is a full MATCH on it with PLAIN source (docs/census/notes_s2_AddStripSpr_r00A.cpp; the old dc/direct locals
+  compensated for the wrong reload code). Install, gate and record it as soon as main has pinned that compiler (main re-proves 098_feffect).
+  Lesson: re-try every open draft on b_r00A with its compensating locals removed, do not only rescore it.
+- Rows since r114: PadFlush (2, no change on b_r00A; folded divisions ruled out), KCNT_DrawCombo (208, sidecar s2_r114_lead), SearchLine (273, iI) and
+  battle_algo (80, iJ), the last three moved from s3. Parallel runner: docs/census/notes_s2_run.py (guest `s2/r114/run2.py v.json UNIT PATTERN [t.py args]`).
 - r113 (11-25, 20:03Z on): matched init_stage_fog (140, plain C, lead), InitFaceAnim (368, FAKEMATCH, iF, single-function profile rule),
   g_EventSetCinemaScope (304, plain C, iG). Tip 7fc9160b. Rows left, claimed: PadFlush (500, 2), AddStripSpr (1996, 18; iH no gain, sidecar s2_r113_iH has the sched1
   condition and the untested levers).
@@ -104,8 +110,8 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r113: no helper in flight, start with PadFlush (iI). Claims in hand: PadFlush, AddStripSpr (CollideWithParticle closed). Weekly usage 15% when last read. Helper names used:
-  hA to hZ, iA to iH (next iI). Helpers report about 80k to 130k of work, but their totals with the fixed prompt were 185k (iF) and 232k (iG).
+- 11-25 r114: claims in hand: PadFlush, AddStripSpr, KCNT_DrawCombo, battle_algo, SearchLine (CollideWithParticle closed). Weekly usage 17% when
+  last read. Helper names used: hA to hZ, iA to iJ (next iK). iI and iJ were launched in r114; results below if they reported.
 - Last tip recorded: 7fc9160b (proof base 1abc05be); a later commit holds only this handoff, sidecar notes and the round report.
 - 056_eventini is uniform on 990721-shortloop + 991111-01-swap since r112 (a new match can only be gated after main has merged its sibling's profile).
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
