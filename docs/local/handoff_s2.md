@@ -19,18 +19,21 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- Done in r109 (11-25): KPutsStandard (148 B, hO, plain C, 107k helper tokens), SetLightWithLocal (416 B, lead; FAKEMATCH: a static label
-  address, one unused .sdata word; disclosed to the coordinator), _SetDazzleSprPacket (460 B, hQ, plain C++, 133k). Recorded tip 6dbc3ca6.
-- KCNT_DrawCount 10 -> 9 plain (hR, installed); 2 with a device (guest s2/hR/best2.c): read s2_r109_hR. Left there: a plain second-block
-  use of the timer (global pseudo, a1) and one sched2 slot; guarded inlines and array braces are untried.
-- AddStripSpr 20 -> 18 plain (hS, installed). Read s2_r109_hP and s2_r109_hS: hS/best59.cpp has the copy form with the right registers; one
-  sched1 decision is left (DIRECT store after both sd). Untested: guarded/cursor-reference emission helpers, and best59 with X or the DIRECT
-  value live past the store. Give the next helper best59 only.
-- Left: CollideWithParticle 33 (plain C ends at the volatile PROJECT macro barrier; ruling in the sidecar; not worked in r109). The parked
-  rows wait for Daniel's approval in main's thread (coordinator, 11-25 17:40Z): do not work them until the coordinator confirms and
-  owners.tsv changes.
-- `-fno-sched-interblock` (s3's finds-no-region lever; trial only) changes none of the three open rows. s3's `vclimb.py` is a random climb over
-  statement order and forms (worktrees\s3\docs\local\s3_toolsclimb.py, going into main).
+- r110 (11-25, lead only, no helpers): KCNT_DrawCount MATCH (1,704 B, plain C, commit 062575f3, gated and recorded).
+- AddStripSpr stays 18 (read s2_r110, s2_r109_hP, s2_r109_hS in the sidecar). r110 closed the order/alias/advance space. Untested: a header
+  word emitted from another block, and a queued post-increment (`*pkt++ = A | inline_call()`), which copies the old pointer before the increment.
+  Look at `r110/p1.out` and `r110/p2.out` first: the two 25-minute climbs (pcl.py) had no gain by the time this was written.
+- Left: CollideWithParticle 33 (plain C ends at the volatile PROJECT macro barrier; ruling in the sidecar; not worked in r110). The parked rows
+  wait for Daniel's approval (coordinator): do not work them until the coordinator confirms and owners.tsv changes.
+- `-fno-sched-interblock` (s3's finds-no-region lever; trial only) changes neither open row. vclimb.py is `docs/local/s3_tools/vclimb.py`.
+- Lever of r110 (KCNT_DrawCount): an insn in a branch delay slot may come from the block BEFORE the branch, not from the target. If sched2 seems
+  to need an invisible insn at a block head, assume that the slot insn was never in that block: here `cond1 || (t = G, !x && ..)` loads t
+  between the two tests, so the load is global, is not moved by loop.c and leaves the arm's head. Check this on the sched2 rows.
+- From s3 (18:42Z): signed `size/16` where a draft has `size>>4` (frame size, s7/s8 swap, sched1 order); a statement-expression macro with a
+  local array frees its slot for later inlines.
+- Guest inodes: finished helper dirs and the patch-14 trees are packed in `s2/arch/*.tar.zst` (tar --compare clean, then removed). To read one:
+  `zstd -dc --long=31 arch/NAME.tar.zst | tar -xf - PATH`. `s2/pack.sh` does this; pack finished helper dirs before each new helper.
+- `install.py` reads and checks the source before writing and refuses an empty or body-less file.
 - r109 levers to try first on the parked rows:
   1. Guarded inline: a static inline setter whose parameter has an exact sibling's default/clamp guard (`if (!size) size = 24;`), called with
      constants. The guard folds to nothing; the parameter is a pseudo set on two paths, which changes sched1 and allocation. Both parts needed.
@@ -78,7 +81,8 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r109: claims in hand: AddStripSpr (18), CollideWithParticle (33), KCNT_DrawCount (9). Weekly usage 8%. Helper names used: hA to hS.
+- 11-25 r110: claims in hand: AddStripSpr (18), CollideWithParticle (33). Weekly usage 10%. Helper names used: hA to hS (none in r110).
+- The r110 lead passed the 225k restart rule (292k): check get_usage after every row and before every grid of more than one round.
 - `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
 - A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.

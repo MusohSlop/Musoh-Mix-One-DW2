@@ -3,9 +3,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2986b0	init_event_motion	188	056_eventini.c	14	tool	1	init_event	0	2.9-ee-990721/2.9-ee-991111/G8	src/game_c/056_eventini/init_event_motion.unit.json
 0x22ef18	InitSelectCharaModels	532	024_ddinit.c	14	tool	0	InitSelect	0	2.9-ee-990721-shortloop/2.9-ee-991111a/G8	src/game_c/024_ddinit/InitSelectCharaModels.unit.json
 0x2ef830	ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet	1236	166_CoreShader.cpp	2	near	1	ScissorTriangle	0	2.9-ee-990721-divnop/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/166_CoreShader/ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet.unit.json
-0x220668	move_comalgo	1428	016_comalgo.c	4	near	1	move	1	2.9-ee-990721-divnop/2.9-ee-991111-01-swap/G8	src/game_c/016_comalgo/move_comalgo.unit.json
-0x2618c0	msSePointEnv	1428	045_msnd.c	4	near	1	msSe	17	2.9-ee-990721-divnop/2.9-ee-991111a/G8	src/game_c/045_msnd/msSePointEnv.unit.json
-0x207430	SetViewOneShot	796	004_view.c	2	near	1	SetView	4	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/004_view/SetViewOneShot.unit.json
 0x215228	PadFlush	500	013_padfunc.c	2	near	1	PadFlush	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/013_padfunc/PadFlush.unit.json
 0x29eae0	g_EventSetCinemaScope	304	059_evefunc.c	2	near	1	g_EventSetCinemaScope	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_EventSetCinemaScope.unit.json
 0x29ef58	g_SetEventNameDynamic	272	059_evefunc.c	4	near	1	g_SetEventNameDynamic	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/059_evefunc/g_SetEventNameDynamic.unit.json
@@ -30,7 +27,6 @@ addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
 0x2db720	Init__8CScene08RC13_SOpeningInfo	2044	125_Scene08.cpp	139	far	0	Init	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8/--flag=-fno-exceptions	src/game_cpp/125_Scene08/Init__8CScene08RC13_SOpeningInfo.unit.json
 0x276b20	Ls5Make	728	047_option.c	73	far	0	Ls5Make	1	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/047_option/Ls5Make.unit.json
 0x2a3870	set_menu_VS	1640	060_briefing.c	250	deep	1	set_menu	2	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/game_c/060_briefing/set_menu_VS.unit.json
-0x2e36b8	SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi	2124	135_OpeningManager.cpp	359	deep	1	SetAutomatic	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8/--flag=-fno-exceptions	src/game_cpp/135_OpeningManager/SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi.unit.json
 0x24ea68	SearchLine	1304	036_collisionf.c	273	deep	1	SearchLine	0	2.9-ee-990721/2.9-ee-991111a/G8	src/game_c/036_collisionf/SearchLine.unit.json
 0x3112f0	_getRef0	1072	291_mpc.c	611	deep	1	getRef0	0	2.9-ee-990721-divnop-olddor/2.9-ee-991111-01-swap/G8	src/library/291_mpc/_getRef0.unit.json
 0x2f9388	AddTextureFromDIB__15CTextureManagerPCc	1624	182_TextureManager.cpp	225	deep	0	AddTexture	1	2.9-ee-990721/2.9-ee-991111a/G8/--flag=-fno-exceptions	src/game_cpp/182_TextureManager/AddTextureFromDIB.unit.json

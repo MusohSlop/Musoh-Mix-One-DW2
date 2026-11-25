@@ -1,4 +1,4 @@
-# Helper brief (s2, 11-25; next name hF, hG)
+# Helper brief (s2, 11-25; next name hT)
 
 You are a tie-break helper on ONE DW2 matching row. Goal: C whose compiled bytes equal the original (PS2, Sony gcc 2.9-ee).
 Work only in the guest scratch `/home/dw2/dw2-cache/s2/<YOURNAME>/` and your Windows scratch dir. Read-only on the repo:
@@ -6,6 +6,18 @@ do NOT edit the worktree, sidecars, claims, commits. Do not resume other rows. N
 
 Read: `docs/WORKFLOW_V2.md` (sections "Levers that matched before" and "Toolchain facts"), the row's `.unit.json`
 (full history - do not repeat recorded hypotheses) and source. Worktree: `F:\Claude Decomps\DW2\worktrees\s2`.
+
+Method (this closed 4 of the 5 stuck rows tried on 11-25; every earlier helper searched one change at a time):
+1. First read `/home/dw2/dw2-cache/s2/lst/<UNIT>.txt` in the guest: the original listing beside the current draft (`t.py --full`).
+   Work out what the ORIGINAL source looked like from the listing (types, struct fields, loop forms, which values are kept in
+   registers and for how long), as if there were no draft. Write that body plainly and compare it with the draft.
+2. Local optima: the draft's score is low because it compensates. Combine changes that EACH score worse alone (2 to 4 at a
+   time, e.g. type width + loop form + temporary lifetime). Run them as a grid over whole bodies: `docs/local/s2_tools/vr.py VARFILE`
+   (guest `s2/vr.py`: string-replacement variants of one unit, scored in parallel). A change that raises the score but gets
+   the stuck insn/register right is progress: keep it and search on from there.
+3. Find the cause in the dumps before the second grid (`--flag=-dS`, `-dR`, `-dl`, `-dg` ...): which insn, which priority, which
+   pseudo. Say what condition the RTL must meet, then think of C that produces it.
+4. Levers that worked: docs/local/handoff_s2.md ("Start here" 1 to 7, "Levers of r108", "Levers new today").
 
 Rules: C only, no inline asm/bytes. No new `-fno-*` flags; keep the sidecar's compile profile. Devices (dead code,
 volatile, unused locals) are allowed only for a whole MATCH and must carry a `FAKEMATCH:` comment.
