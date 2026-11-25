@@ -33,9 +33,6 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 ## State (update every round)
 
 - 11-25 (15:40Z-): exact Bri_main 6,324 B, Bri_set 4,460 B (recorded).
-- Bri_init 7,480 B: MATCH needs `ee_unit_matrix_nomem` from main (branch s3-unit-matrix-nomem, d9f8b656). When main has
-  it: `git merge main`, change both `ee_unit_matrix(unit)` calls to `ee_unit_matrix_nomem(unit)` in Bri_init.c, score 0, state
-  exact, drop score, commit, gate, record. Claim in hand.
-- g_SelLR_init (s2's row): match note docs/census/notes_s3_g_SelLR_init_match.c.txt handed to s2 through the coordinator.
+- Bri_init 7,480 B: exact, recorded (ee_unit_matrix_nomem merged by main). 060_briefing is down to set_menu_VS (250).
 - In flight when this was written: helpers on SetupObjects__8CScene00 and init_minimap (claims in hand); results and drafts
   in the session scratchpad (SetupObjectsest.c, init_minimapest.c) until installed.
