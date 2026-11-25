@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-25T15:45:04+00:00",
+ "generated_utc": "2026-11-25T16:13:06+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -11079,9 +11079,8 @@
    "size": 5180,
    "tu": "048_event.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/048_event/_SetEvScheduler.c",
-   "score": 16
+   "state": "exact-macro",
+   "unit": "main:src/game_c/048_event/_SetEvScheduler.c"
   },
   {
    "address": "0x285758",
