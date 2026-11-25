@@ -48,19 +48,24 @@ Restart it after it exits. Disable the task only through Daniel.
   `merge_all.prove('HEAD', label)` for tips merged meanwhile.
 - s2 matched _SetEvScheduler, ChaseOfView, OCommandMsgOnOff (11-25); ShiftOfView is s2's (byte MATCH from the nomem-vadd
   standalone-circle finding). 3,641 exact, 91.53%.
+- 11-25 17:14Z Bri_init merged (cycle by hand): 3,648 exact, 1,108,880 B, 93.68%, 56 left; s2 13 rows 13,228 B, s3 31 rows 53,736 B,
+  parked 12 rows 7,884 B. Rescore and queue refreshed in e4621cc2 (owner scores KCNT_DrawCount 10, CollideWithParticle 33,
+  AddStripSpr 42).
+- 11-25 17:20Z combined cc1 tested and not pinned (docs/census/notes_combo_cc1.md): 1,236 of 1,492 exact, no open row better.
+- EE_VU0_COLLISION_PROJECT_FLAGS ruled NO by the coordinator (lead only; s2 recorded it in 12776a42). Reopen only if a second function
+  or SDK source shows the block.
+- 11-25 17:35Z header: CLightModelObj::InitEnvelope in 178_ModelObj.h is bool (ff85142e; void before; 177_ModelObj.h and the exact
+  definition already say bool). Full proof of ff85142e: 3,652 exact (3,002 + 445 + 205 units), 0 failed claims; merged as c8dd6482;
+  proof base fd14f59f. With it main's own CHumanObj ctor source (0x2ed390, owner s2) is MATCH in the guest, no FAKEMATCH, no pasted
+  headers; s2 installs it after merging main. CHorseObj ctor (score 16) carries inline classes of its own: not tested.
+- 11-25 17:27Z merged: SetupObjects (s3) and s2 tip e30dba2c (3 new exact). 52 rows left.
 
 ## Next
 
-1. Start `python -B docs/wf/cycle_loop.py` in the background (it exited 17:13Z on changed lane reports and was not restarted).
-   The hourly Windows task keeps merging without it.
-2. Ruling asked by s2 (round 107), not made yet: EE_VU0_COLLISION_PROJECT_FLAGS for CollideWithParticle (guest
-   s2/hI/match_newmacro.cpp, copy in local-runtime/s2_collide; whole MATCH). It puts two scalar andi into the asm text and drops
-   volatile and the memory clobber although the asm writes three vectors. Read it against decision 7 and AGENTS.md ("no inline
-   assembly ... to claim C matches") before answering: the only evidence given is a sched2 priority argument. The _nomem
-   precedents (Daniel, 11-19 16:11Z) cover dropping the clobber with unchanged instruction text, not moving scalar
-   instructions into the text. If there is no clear recommendation it is Daniel's choice.
-3. s3 can install Bri_init (7,480 B); its header is on main. After it merges: rescore.py, queue.py, owner scores.
-4. Optional: a combined divnop + olddor + shortloop cc1 (patch 06 over the olddor tree): run matrix.py; if about 1,445 units
-   stay MATCH it would replace the per-file profiles and cover the B TUs (010, 011, 024, 056, 049).
-5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: the 11-25 main ran to 324k tokens before it
-   checked, against the 225k cap.
+1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
+   when a lane report changed in between).
+2. On a full-proof request or a header/tool merge: the procedure in State. Proof base ee5e8345.
+3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
+4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
+5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.
+6. Do not `cd` into a lane worktree (it moves the session's working directory there); use absolute paths and `git -C`.
