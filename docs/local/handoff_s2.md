@@ -13,7 +13,7 @@ Read `docs/WORKFLOW_V2.md` (section "Layout of 11-25" first) and `AGENTS.md`. Th
 5. Install a MATCH, commit, `docs/wf/gate.py`, then `gate.py --record`. cycle.py merges it within the hour.
 
 Helpers: two at most, one row each, fresh for each row, C only, no installs, permuters `-j1`, stop at 150k tokens or
-120 tool calls. Check the weekly percent before each launch (80%: none; 90%: wrap up). At 150k tokens of your own
+120 tool calls. Check the weekly percent before each launch (80%: none; 90%: wrap up). At about 225k tokens (74k fixed, 150k work) of your own
 context, update this file and the round report (`docs/local/round_reports/s2.md`), commit, gate, record, ask the
 coordinator for a fresh thread (send_message `@parent`), and end.
 

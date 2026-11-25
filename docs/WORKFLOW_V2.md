@@ -61,9 +61,10 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
 - **Scores.** The queue now uses the 11-25 rescore. The four blocked rows score 18 (`SetLightWithLocal`),
   50 (`CollideWithParticle`), 220 (`CreateFlagData`) and 359 (`SetAutomaticLightInfo`) under the rules; their own
   profiles score 14, 50, 174 and 359.
-- **Context cap.** Check `mcp__ccd_session_mgmt__get_usage` (context, `self`) after every finished row. At 150k tokens:
-  update the handoff, commit, gate, record, then ask the coordinator to start a fresh thread from the handoff and
-  end. The 11-19 lead sessions averaged 420k to 555k per call. Helpers: one row each, fresh for each row, told to
+- **Context cap.** Check `mcp__ccd_session_mgmt__get_usage` (context, `self`) after every finished row. At about 225k
+  tokens total (about 74k of that is fixed prompt and tool overhead, so 150k of work; set by the coordinator 11-25 under
+  decision 9): update the handoff, commit, gate, record, then ask the coordinator to start a fresh thread from the
+  handoff and end. The 11-19 lead sessions averaged 420k to 555k per call. Helpers: one row each, fresh for each row, told to
   stop and report at 150k tokens or 120 tool calls. Do not resume a finished helper.
 - **Weekly cap.** Read the weekly percent before every helper launch. At 80% launch no new helper. At 90% wrap up:
   park or release claims, commit, gate, record, write the handoff, tell the coordinator, stop.
@@ -111,7 +112,7 @@ All `docs/wf/*.py` run with the Windows Python from your checkout: `python -B do
    branch. Then `python -B docs/wf/gate.py`. Only on `GATE OK` run `python -B docs/wf/gate.py --record`.
    main merges recorded tips; never merge into main yourself.
 6. **Fresh starts.** Update `docs/local/handoff_<session>.md` (lane, claims in hand, what you tried, levers
-   that worked) every round, and restart from it at 150k tokens (Layout of 11-25). The ledger carries the state.
+   that worked) every round, and restart from it at about 225k tokens total (Layout of 11-25). The ledger carries the state.
 
 ## What the gate checks
 
