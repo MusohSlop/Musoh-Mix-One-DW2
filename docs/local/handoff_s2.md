@@ -19,24 +19,22 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- Done on 11-25: _SetEvScheduler, ChaseOfView, OCommandMsgOnOff, ShiftOfView (20,252 B; tips 00209014, 8fa692e7).
-- FIRST: patch 14 (reload). KPutsVifTrans (installed 19, claim held) is checker MATCH on a trial cc1 where find_equiv_reg's dead
-  register stays the reload reg but is not inherited (hE). Candidates, all opt-in: A = inherit only if live before the insn
-  (replaces patch 11; `docs/local/s2_tools/patch14/14-reload-equiv-dead.patch`, guest `s2/hE/cc1_14`; every exact unit in the
-  hE sweep unchanged, but nonmatching CollideWithParticle 50 -> 64); B = keep 11 and add "dead and not a spill register"
-  (mode 4 of `DW2_EQDEAD` in guest `s2/hE/cc1_e`, source `s2/hE/reload1.c`; only KPutsVifTrans changes, hE recommends it, but it
-  is fitted to one row and its C++ sweep is missing). hE's runs used the od5d build for every profile. Next: sweep A and B over
-  all exact units on their own variants (scmp.py), package the winner on its own branch for main (tool files are main's), then
-  install KPutsVifTrans under the TU profile once pinned.
-- Then rows by bytes per point: set_interpolate_motion (17, 1,612 B), CHumanObj ctor (33), check_near_unit (47 under
-  divnop-olddor+swap), AddStripSpr (47), KCNT_DrawCount (57), RenderTriangleScissor (28), CollideWithParticle (50, legal now), rest
-  from `next`. Re-check `claim.py next` first: the scores moved.
-- Profile rule: install a match only under the TU's exact-sibling profile (27 TUs are now divnop-olddor + 991111-01-swap; re-profile
-  the sidecar when it carries the old one and re-run the checker).
+- Done on 11-25: _SetEvScheduler, ChaseOfView, OCommandMsgOnOff, ShiftOfView, check_near_unit (hF; tip 882c9dc1 recorded).
+- Patch 14: DONE on branch `s2-pin14` (rule B; archives in handoff-147/downloads; asked main at 16:50Z to merge and prove it). Once
+  main's runtime has it: KPutsVifTrans's installed source is already score 0 on it (TU profile in the sidecar); set the sidecar
+  to exact, gate, record. Sweep driver: `docs/local/s2_tools/sw14.py`; build: `bld14.sh`, `pk14.sh` (guest `s2/p14`).
+- KCNT_DrawCount is at 10 (claim held): read `s2_r106` in its sidecar. One local-alloc question left (trail_timer a1).
+- Best method today: read the original's preheader as giv initialisers. `addiu tN,base,K` next to other pointer inits means an array
+  index in the body (`&A[n]` with `n = K0 + i` a variable), not a hand-made pointer; loop-invariant color words belong in the body.
+  Two-step symbol + offset (lui/addiu, then addiu) comes from `&A[n]`, one-step from `&A[CONST + i]`. Old drafts with
+  hand-written pointers: try it on KPutsLoopPlConvert, KPutsSeatSub, CollisionDetectFobjCamera, AddStripSpr, set_interpolate_motion.
+- Always check the TU profile first: check_near_unit's leftovers came from the old assembler (a flipped fallback test plus `% 2` closed it).
+- Looked at, no idea: CHumanObj ctor (one local-alloc register, parked note), set_interpolate_motion (long history).
+- Then: RenderTriangleScissor (28, claim held, not worked), AddStripSpr (47, helper hG, see below), CollideWithParticle (50), rest from `next`.
 
 ## Helpers
 
-Brief: `docs/local/s2_tools/brief_1125.md` (one row, one name, guest scratch `/home/dw2/dw2-cache/s2/<NAME>/`; names hA to hE used).
+Brief: `docs/local/s2_tools/brief_1125.md` (one row, one name, guest scratch `/home/dw2/dw2-cache/s2/<NAME>/`; names hA to hG used).
 `docs/local/s2_tools/setev/` keeps the 11-20 SetEv sources. `s2/hC/cc1_arr` (DW2_P07OFF=1 DW2_ARR=1) prints allocate_reload_reg
 choices. A helper costs about 160k to 265k of its own tokens for one row; helper reports here cost 1k to 2k.
 
@@ -53,5 +51,7 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25: claims in hand: KPutsVifTrans (19). Weekly usage 3% at wrap-up.
+- 11-25: claims in hand: KPutsVifTrans, KCNT_DrawCount, AddStripSpr, RenderTriangleScissor. Weekly usage 4%.
+- `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
+- Keep startup output small: do not run `git branch -a`, `ls` of guest s2/, or whole sidecars (about 60k tokens were lost to that).
 - Context rule (coordinator, 11-25): restart at about 150k message tokens (about 225k total).
