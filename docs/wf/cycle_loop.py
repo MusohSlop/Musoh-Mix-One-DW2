@@ -1,5 +1,6 @@
-"""Hourly cycle.py while the Windows task is not registered. Exits (waking main) on trouble, a full-proof
-request, a rollback, or a changed lane report. Skips a cycle when someone else ran one in the last 55 min."""
+"""Watcher beside the hourly Windows task (registered 11-25). Exits (waking main) on trouble, a full-proof
+request, a rollback, or a changed lane report. Runs cycle.py itself only when the task missed a cycle
+(no cycle.log line for 90 minutes)."""
 import subprocess
 import sys
 import time
@@ -24,7 +25,7 @@ seen, rep0 = len(lines()), mt()
 end = time.time() + 20 * 3600
 while time.time() < end:
     time.sleep(300)
-    if time.time() - LOG.stat().st_mtime > 3300:
+    if time.time() - LOG.stat().st_mtime > 5400:
         subprocess.run([sys.executable, '-B', 'docs/wf/cycle.py'], cwd=ROOT, capture_output=True, text=True,
                        timeout=5400)
     new = lines()[seen:]
