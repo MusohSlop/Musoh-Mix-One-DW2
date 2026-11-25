@@ -25,8 +25,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
 - Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
   forms; closed MKNJ_SetCharaName 128 -> 0).
-- Next rows: `WriteFrameBuffer` (8, see State, round 36), `KCNT_DrawCombo` (208; stalled after two helpers: only the j-loop preheader order), `AddTextureFromDIB` (129; fresh helper from the draft),
-  `set_menu_VS` (250), `SearchLine` (273), `CreateFlagData` (174), `draw_model_vu1` (91), `InitEnvelope` (75), `battle_algo` (80),
+- Next rows: `WriteFrameBuffer` (8, see State, round 36), `KCNT_DrawCombo` (208; stalled after two helpers: only the j-loop preheader order), `set_menu_VS` (250), `SearchLine` (273), `CreateFlagData` (174), `draw_model_vu1` (91), `InitEnvelope` (75), `battle_algo` (80),
   `SetGraphicMode` (105), `InitGraphics` (69), `KMakeSp` (308), `_getRef0` (611). blk climbs gave nothing on battle_algo, draw_model_vu1,
   set_menu_VS, SearchLine, SetGraphicMode.
 - Lever (s2, init_stage_fog, 11-25): after reload an argument register holding a pointer has no alias base, so in sched2 stores through it conflict only by
@@ -78,7 +77,9 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   AddTextureFromDIB 225 -> 129, KCNT_DrawCombo 350 -> 208 (197 with a climbed form). battle_algo: 3 vclimbs (forms and order, with spare[4]) best 91, no gain;
   finding: in the original sched2 puts enemy->data's load first only because the dead `li v0,100` shares v0, so fix the local-alloc choice, not the order.
   Main's Scene08 `active` int header is merged; Init__8CScene08 still keeps its local structs (optional cleanup).
-- 11-25 (20:15Z-, round 36): no new exact so far. WriteFrameBuffer 13 -> 8 (installed): only the loop's twin pointer update is left (`daddu t0,a2` for our
+- 11-25 (20:15Z-, round 36): exact AddTextureFromDIB 1,624 B (129, default helper, 179k; one FAKEMATCH barrier); gated. WriteFrameBuffer 13 -> 8 (installed): only the loop's twin pointer update is left (`daddu t0,a2` for our
   `addiu a2,a2,32`, and the a2/t0 names that follow). Template `docs/census/notes_s3_wfb_t5.cpp`; the base picks there are [22,6,0,0,0,0]. Next ideas: run 2 biv T24
   must be updated so cse2 or a non-replaceable giv gives the copy; try word 6/7 forms whose q copy is live past the p increment (non-replaceable giv, see x PUT2 on word 7),
   4-word forms over words 4 to 7, and q shared between two pairs. KCNT_DrawCombo: helper, 45 trials, no gain (sidecar s3_r36).
+  tb.py: one compile failure blanks the whole batch, 96 variants printed nothing (keep under 60), and names differing only by case collide. No claims held.
+  Helpers this round 224k and 179k (the caps in the prompt do not hold); weekly 14% -> 15%.
