@@ -19,15 +19,23 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
-- Largest rows: `Bri_init` (1217, 7,480 B), `SetupObjects__8CScene00` (877, 6,828 B), `Bri_main` (916, 6,324 B), `Bri_set`
-  (912, 4,460 B), `init_minimap` (819, 3,748 B), `calc_unit_matrix` (253, 3,340 B). Bri_* share one TU (060_briefing,
-  profile 990721/991111a, no divnop): move one idea through all three.
-- Closest large rows: `CollisionDetectLine` (99), `get_replaydata` (138), `MKNJ_DrawName` (133 on its own profile, 141
-  allowed), `Init__8CScene08` (139), `set_charsel` (156), `init_charsel` (162), `KCNT_DrawCombo`, `draw_farscene`.
-- `MKNJ_DrawName`, `draw_model_vu1` and `RenderTriangleScissor` (s2) are reprofilable if their siblings stay exact
-  (`docs/census/reprofile_1125.tsv`).
-- A plain rewrite from the listing first for anything over about 400; structure and size before registers.
+- Method that worked 11-25 (Bri_main 916 to 0, Bri_set 912 to 0, Bri_init 1217 to 0): one fresh xhigh helper per row with
+  `docs/census/notes_s3_helper_brief.md` (copy it to the session scratchpad; its SCRATCH is that folder) plus a row
+  paragraph; a second fresh helper (default effort under 60) starts from the first one's draft. About 250k-450k tokens each,
+  2-3% of the weekly limit per large row. Best yield first: largest bytes, rewrites.
+- Next rows: `init_stagesel` (520, 2,456 B), `calc_unit_matrix` (253, 3,340 B), `set_charsel` (156), `init_charsel` (162),
+  `draw_farscene` (333), `RenderTriangle3` (348), `SetAutomaticLightInfo` (359), `Init__8CScene08` (139), `get_replaydata` (138),
+  `MKNJ_DrawName` (133), `CollisionDetectLine` (99), `set_menu_VS` (250, last 060 row), `KCNT_DrawCombo` (373), `SearchLine` (273).
+- Profiles: open units already carry their TU's 11-25 profile (mostly 990721-divnop-olddor / 991111-01-swap). 135 InitGraphics does
+  not assemble there. 009, 017, 036, 068 stay mixed; any profile an exact TU unit uses is allowed.
+- `_nomem` macros only in a MATCH. A draft that needs one is installed with the plain macro and the draft kept as docs/census/notes_s3_*.
 
 ## State (update every round)
 
-- 11-25 reset: no claims in hand.
+- 11-25 (15:40Z-): exact Bri_main 6,324 B, Bri_set 4,460 B (recorded).
+- Bri_init 7,480 B: MATCH needs `ee_unit_matrix_nomem` from main (branch s3-unit-matrix-nomem, d9f8b656). When main has
+  it: `git merge main`, change both `ee_unit_matrix(unit)` calls to `ee_unit_matrix_nomem(unit)` in Bri_init.c, score 0, state
+  exact, drop score, commit, gate, record. Claim in hand.
+- g_SelLR_init (s2's row): match note docs/census/notes_s3_g_SelLR_init_match.c.txt handed to s2 through the coordinator.
+- In flight when this was written: helpers on SetupObjects__8CScene00 and init_minimap (claims in hand); results and drafts
+  in the session scratchpad (SetupObjectsest.c, init_minimapest.c) until installed.
