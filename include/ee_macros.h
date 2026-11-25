@@ -188,6 +188,24 @@ static __inline__ void ee_unit_matrix(void *matrix)
         : : "r"(matrix) : "memory");
 }
 
+/* ee_unit_matrix_nomem: ee_unit_matrix without the "memory" clobber (same reason and rule as ee_copy16_nomem):
+   the clobber makes postreload reload_cse forget the register copy of the spilled matrix address; Bri_init keeps
+   daddu a1,v1,zero for sceVu0RotMatrix. Same instruction text. Use only where it gives a byte MATCH. */
+static __inline__ void ee_unit_matrix_nomem(void *matrix)
+{
+    __asm__ volatile(
+        "vsub.xyzw vf4, vf0, vf0\n\t"
+        "vadd.w vf4, vf4, vf0\n\t"
+        "vmr32.xyzw vf5, vf4\n\t"
+        "vmr32.xyzw vf6, vf5\n\t"
+        "vmr32.xyzw vf7, vf6\n\t"
+        "sqc2 vf4, 48(%0)\n\t"
+        "sqc2 vf5, 32(%0)\n\t"
+        "sqc2 vf6, 16(%0)\n\t"
+        "sqc2 vf7, 0(%0)"
+        : : "r"(matrix));
+}
+
 /* ------------------------------------------------------------------------------------------
  * Scalar helpers through COP1 <-> EE t1/t2 <-> VU0
  * ------------------------------------------------------------------------------------------ */
