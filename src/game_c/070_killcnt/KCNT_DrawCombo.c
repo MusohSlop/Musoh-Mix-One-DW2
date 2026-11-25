@@ -59,8 +59,9 @@ void KCNT_DrawCombo(void)
 {
     Packet *packet;
     GourTex *s;
+    GsprmTexInfo *t;
     Coord a, b;
-    int power, count, fade, digit, offset, spread, i, j;
+    int power, count, fade, digit, offset, i, j;
 
     packet = &KComPkt[*(int *)0x70003ffc];
     if (KComTimer == 0)
@@ -77,8 +78,8 @@ void KCNT_DrawCombo(void)
             digit = count / power % 10;
         else
             digit = (i == COMBO_DIGITS - 1) ? 0 : BLANK_DIGIT;
+        t = &KComTexInfoGtex;
         for (j = 0; j < COMBO_TRAILS; j++) {
-            spread = j * -4 + 12;
             s = &packet->digits[i * COMBO_TRAILS + j];
             if (digit == BLANK_DIGIT || (KComTimer <= COMBO_SETTLED_TIMER && j != COMBO_TRAILS - 1)) {
                 s->vertex[0].x = 0;
@@ -94,15 +95,15 @@ void KCNT_DrawCombo(void)
                 s->vertex[3].y = 0;
                 s->vertex[3].z = 0xffff;
             } else {
-                offset = fade * spread;
-                set_position(s, 0, (unsigned short)KComNumXYPos[i][0].x - offset * 2, KComNumXYPos[i][0].y, 0xffff);
-                set_position(s, 1, (unsigned short)KComNumXYPos[i][1].x + offset, KComNumXYPos[i][1].y, 0xffff);
-                set_position(s, 2, (unsigned short)KComNumXYPos[i][2].x - offset * 3, KComNumXYPos[i][2].y, 0xffff);
-                set_position(s, 3, (unsigned short)KComNumXYPos[i][3].x, KComNumXYPos[i][3].y, 0xffff);
-                a.i[0] = KComTexInfoGtex.u + KComTexInfoGtex.w * digit;
-                a.i[1] = KComTexInfoGtex.v;
-                b.i[0] = a.i[0] + KComTexInfoGtex.w;
-                b.i[1] = a.i[1] + KComTexInfoGtex.h;
+                offset = fade * (j * -4 + 12);
+                set_position(s, 0, KComNumXYPos[i][0].x - offset * 2, KComNumXYPos[i][0].y, 0xffff);
+                set_position(s, 1, KComNumXYPos[i][1].x + offset, KComNumXYPos[i][1].y, 0xffff);
+                set_position(s, 2, KComNumXYPos[i][2].x - offset * 3, KComNumXYPos[i][2].y, 0xffff);
+                set_position(s, 3, KComNumXYPos[i][3].x, KComNumXYPos[i][3].y, 0xffff);
+                a.i[0] = t->u + t->w * digit;
+                a.i[1] = t->v;
+                b.i[0] = a.i[0] + t->w;
+                b.i[1] = a.i[1] + t->h;
                 set_texture(s, &a, &b);
                 if (j == COMBO_TRAILS - 1) {
                     offset = fade ? 0 : 128;
