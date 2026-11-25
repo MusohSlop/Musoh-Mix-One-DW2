@@ -93,3 +93,6 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   Merge main before gating: a criss-cross merge base made the gate list main's files once (a second `git merge main` fixed it).
 - Patch 15 (`2.9-ee-990721-divnop-1104`, proof base 8774218f, replaces 07-14) is pinned on main (11-25 21:42Z). As-is rescores on it: SetGraphicMode 65, InitEnvelope 75, WriteFrameBuffer 8 (266
   without the header union): no change, so each row needs its devices dropped one by one there. Do not edit exact units' compile lines while main moves the olddor units to 1104.
+- Levers from s2 r114 (handoff_s2.md, 'Levers of r114'): (1) retry drafts on 1104 with the compensating locals removed; (2) a `do {} while (0)` macro inside a loop raises the allocation
+  weight of every ref in it (loop depth), so try plain-block macros (SearchLine 297 -> 59 from that alone).
+- WriteFrameBuffer round 37: helper, 10,700 structural variants, stays 8 (sidecar s3_r37). Stop form scans on it; only a 1104 retry without the union, or a main-side loop.c look, is left.
