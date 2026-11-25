@@ -319,3 +319,11 @@ A trial cc1 with the rule behind a switch compiled all 1,426 990721-family units
 Patch 13 keeps recording the fresh reload when its input is a constant or a pseudo with a `reg_equiv_constant`. `init_farscene` (052_farscene) then matches on -olddor, and its exact sibling `calcOffsetFScene` stays MATCH there.
 
 A trial cc1 with the rule behind a switch compiled all 1,428 990721-family units. The constant case occurs in 5: SetULine and KPutsMain (both exact and unchanged), init_farscene, Bri_init (2950, unchanged) and KCNT_DrawCombo (385 to 384 on the family). All 57 units on -olddor and -divnop-olddor give identical `.s` with the rebuilt binaries, OpenGobjectFile included. olddor now builds 07, 08, 11, 12 and 13; -divnop-olddor adds 02. This is a reconstruction, under decision 9.
+
+## Dead equivalent register rule (14)
+
+In `KPutsVifTrans` (044_kanji) the second loop's base `kc+0x10000` has no hard register. `find_equiv_reg` finds `s0`, which an earlier insn set to the same constant (its REG_EQUIV) and which is dead by then; the 13 builds inherit it and emit no load. The original also uses `s0` but emits `lui`/`addiu` into it.
+
+`14-reload-equiv-dead.patch` (applied after 13) extends patch 11: an equivalent register that is neither live before the insn nor a spill register stays the reload register, but the input reload is emitted. `KPutsVifTrans` then matches from plain C on -divnop-olddor with 991111-01-swap.
+
+Swept 11-25 with the rebuilt stripped binaries (`dw2-rebuilt-toolchain-olddor-14.tar.gz`, `dw2-rebuilt-toolchain-divnop-olddor-14.tar.gz`): all 1,480 990721-family units, C and C++, each on -divnop-olddor (or -olddor for its own units), 13 against 14. Every exact unit gives identical `.s`; the only change is KPutsVifTrans. A broader rule (every dead equivalent register, replacing 11) also keeps every exact unit but widens nonmatching CollideWithParticle 50 to 64, so it was not chosen. This is a reconstruction, under decision 9.
