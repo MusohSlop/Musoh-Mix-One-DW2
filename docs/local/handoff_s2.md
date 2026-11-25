@@ -20,9 +20,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 ## Start here
 
 - Done on 11-25: _SetEvScheduler, ChaseOfView, OCommandMsgOnOff, ShiftOfView, check_near_unit (hF; tip 882c9dc1 recorded).
-- Patch 14: DONE on branch `s2-pin14` (rule B; archives in handoff-147/downloads; asked main at 16:50Z to merge and prove it). Once
-  main's runtime has it: KPutsVifTrans's installed source is already score 0 on it (TU profile in the sidecar); set the sidecar
-  to exact, gate, record. Sweep driver: `docs/local/s2_tools/sw14.py`; build: `bld14.sh`, `pk14.sh` (guest `s2/p14`).
+- Patch 14 pinned on main (98226667); KPutsVifTrans installed and recorded (tip bb2b1591).
 - KCNT_DrawCount is at 10 (claim held): read `s2_r106` in its sidecar. One local-alloc question left (trail_timer a1).
 - Best method today: read the original's preheader as giv initialisers. `addiu tN,base,K` next to other pointer inits means an array
   index in the body (`&A[n]` with `n = K0 + i` a variable), not a hand-made pointer; loop-invariant color words belong in the body.
@@ -30,9 +28,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   hand-written pointers: try it on KPutsLoopPlConvert, KPutsSeatSub, CollisionDetectFobjCamera, AddStripSpr, set_interpolate_motion.
 - Always check the TU profile first: check_near_unit's leftovers came from the old assembler (a flipped fallback test plus `% 2` closed it).
 - Looked at, no idea: CHumanObj ctor (one local-alloc register, parked note), set_interpolate_motion (long history).
-- Then: RenderTriangleScissor (28, claim held, not worked), AddStripSpr (47, helper hG, see below), CollideWithParticle (50), rest from `next`.
+- Then: RenderTriangleScissor (28, claim held, not worked), AddStripSpr (42, sidecar s2_r106_hG; analyse it fresh, hG's written report did not match its files), CollideWithParticle (50), rest from `next`.
 
 ## Helpers
+
+Rescore a helper's files yourself before recording its claims (hG reported 47 and causes; its files scored 42).
 
 Brief: `docs/local/s2_tools/brief_1125.md` (one row, one name, guest scratch `/home/dw2/dw2-cache/s2/<NAME>/`; names hA to hG used).
 `docs/local/s2_tools/setev/` keeps the 11-20 SetEv sources. `s2/hC/cc1_arr` (DW2_P07OFF=1 DW2_ARR=1) prints allocate_reload_reg
@@ -51,7 +51,7 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25: claims in hand: KPutsVifTrans, KCNT_DrawCount, AddStripSpr, RenderTriangleScissor. Weekly usage 4%.
+- 11-25: claims in hand: KCNT_DrawCount, AddStripSpr, RenderTriangleScissor. Weekly usage 4%.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
 - Keep startup output small: do not run `git branch -a`, `ls` of guest s2/, or whole sidecars (about 60k tokens were lost to that).
 - Context rule (coordinator, 11-25): restart at about 150k message tokens (about 225k total).
