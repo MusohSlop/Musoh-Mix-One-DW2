@@ -22,8 +22,8 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 - Done on 11-25: _SetEvScheduler, ChaseOfView, OCommandMsgOnOff, ShiftOfView, check_near_unit (hF; tip 882c9dc1 recorded).
 - Patch 14 pinned on main (98226667); KPutsVifTrans installed and recorded (tip bb2b1591).
 - KCNT_DrawCount parked at 10: read `s2_r107` (qty order wanted, and a sched2 slot that only fits a zero-byte insn; same signature as the four tool-lane rows).
-- CollideWithParticle 50 -> 33 installed (hI). `guest s2/hI/match_newmacro.cpp (copy: local-runtime/s2_collide)` is a whole MATCH but needs main to rule on a new
-  ee_macros.h macro (two andi inside the asm text, non-volatile, no clobber). Do not land it without that ruling.
+- CollideWithParticle 50 -> 33 installed (hI). `guest s2/hI/match_newmacro.cpp (copy: local-runtime/s2_collide)` is a whole MATCH with a new
+  macro; ruled out by the coordinator 11-25 17:02Z (lead only; reopen through main if a second function or SDK source shows the block).
 - RenderTriangleScissor: helper hH launched 16:56Z, see the last entry under State.
 - Best method today: read the original's preheader as giv initialisers. `addiu tN,base,K` next to other pointer inits means an array
   index in the body (`&A[n]` with `n = K0 + i` a variable), not a hand-made pointer; loop-invariant color words belong in the body.
@@ -55,7 +55,7 @@ copy; pointers assigned at the top in struct order; declare a pointer per arm; d
 
 ## State (update every round)
 
-- 11-25 r107: claims in hand: AddStripSpr, RenderTriangleScissor, CollideWithParticle (kept for the macro ruling). Weekly usage 5%. Helper names used: hA to hI.
+- 11-25 r107: claims in hand: AddStripSpr, RenderTriangleScissor, CollideWithParticle (33). Weekly usage 5%. Helper names used: hA to hI.
 - A helper's reported tokens include the fixed prompt (hI: 196k total for 28 tool calls); ask for fewer, larger batches.
 - `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
 - Keep startup output small: do not run `git branch -a`, `ls` of guest s2/, or whole sidecars (about 60k tokens were lost to that).
