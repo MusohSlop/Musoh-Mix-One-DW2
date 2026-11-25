@@ -40,8 +40,8 @@ static inline void PaintSelection(SelectionGouraud *packet,u64 rgba)
  o=(B)->obj;i=0;n=0; \
  for(;i<28;i++,o++){ \
   m=&o->model; \
-  {float s,c,r; \
-  target=(B)->target;target+=3.1415927f-(float)n*6.2831855f/count; \
+  {float r; \
+  target=3.1415927f-(float)n*6.2831855f/count+(B)->target; \
   ee_vu0_sincos_nomem(target,&s,&c); \
   r=(B)->radius; \
   m->rot[1]=target;m->pos[1]=0;m->pos[3]=1.0f;m->rot[0]=0; \
@@ -58,13 +58,13 @@ static inline float get_target(float d,float f,float target)
 }
 void set_charsel(void)
 {
- int chara,col,row,du,dv,n,i,w0,w1,t,a2;
+ int chara,dv,n,i,w0,w1,t;
  u64 c64;
  char *pk,*p0,*p1,*q0;
  CselObj *o;
  SelectionGouraud *side,*sd;
- float target,d,f;
- float a,s,c,r;CselModel *m;
+ float target,d,f,s,c;
+ CselModel *m;
  pk=csel_buff->pkt[*(int *)0x70003ffc];
  chara=g_csel_char_table[csel_buff->selected][0];
  csel_buff->vec[0]=gstatus.record[chara].kills*21/400*6;
@@ -75,59 +75,55 @@ void set_charsel(void)
  U16(pk,0x2d0)=(unsigned short)(gScreenX+cs_init_data[0x5a]+csel_buff->vec[0])<<4;
  p0=pk+0x320;
  U64(p0,0)=(U64(p0,0)&0xfff8001fffffffffULL)|(U64(gulClutData,(chara<<5)+0x1120)>>6<<37);
+ {int row,col;
  row=chara/8;
  col=chara-row*8;
- du=(cs_init_data[0x72]-cs_init_data[0x70])*col;
+ i=(cs_init_data[0x72]-cs_init_data[0x70])*col;
  dv=(cs_init_data[0x73]-cs_init_data[0x71])*row;
- csel_buff->vec[0]=cs_init_data[0x70]+du;
+ csel_buff->vec[0]=cs_init_data[0x70]+i;
  csel_buff->vec[1]=cs_init_data[0x71]+dv;
- csel_buff->vec[2]=cs_init_data[0x72]+du;
- csel_buff->vec[3]=cs_init_data[0x73]+dv;
+ csel_buff->vec[2]=cs_init_data[0x72]+i;
+ csel_buff->vec[3]=cs_init_data[0x73]+dv;}
  g_ivector_SLL_4(csel_buff->vec);
  g_set_SprtUV(p0,csel_buff->vec);
+ {int row,col;
  i=g_csel_char_table[csel_buff->selected][1];
- row=i/4;
- col=i-row*4;
  p0=pk+0x2e0;
  U64(p0,0)=(U64(p0,0)&0xfff8001fffffffffULL)|(U64(gulClutData,(i<<5)+0x2620)>>6<<37);
+ row=i/4;
+ col=i-row*4;
+ i=(cs_init_data[0x69]-cs_init_data[0x67])*col;
  dv=(cs_init_data[0x6a]-cs_init_data[0x68])*row;
- du=(cs_init_data[0x69]-cs_init_data[0x67])*col;
+ csel_buff->vec[0]=cs_init_data[0x67]+i;
  csel_buff->vec[1]=cs_init_data[0x68]+dv;
- csel_buff->vec[3]=cs_init_data[0x6a]+dv;
- csel_buff->vec[2]=cs_init_data[0x69]+du;
- csel_buff->vec[0]=cs_init_data[0x67]+du;
+ csel_buff->vec[2]=cs_init_data[0x69]+i;
+ csel_buff->vec[3]=cs_init_data[0x6a]+dv;}
  g_ivector_SLL_4(csel_buff->vec);
  g_set_SprtUV(p0,csel_buff->vec);
  cs_set_rgb0((u64 *)(pk+0x6c0));
  if(csel_buff->timer>0){
-  t=csel_buff->timer-1;csel_buff->timer=t;
-  if(t>=6)n=10-t;else n=t;
+  csel_buff->timer--;
+  if(csel_buff->timer>5)n=10-csel_buff->timer;else n=csel_buff->timer;
   t=n*192/5+64;
-  c64=(u64)t|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
   for(i=0;i<2;i++){
    q0=pk+0x4f0+i*0x70;
+   c64=(u64)t|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
    p1=pk+0x5d0+i*0x70;
    if(csel_buff->direction==2){q0=pk+0x5d0+i*0x70;p1=pk+0x4f0+i*0x70;}
    U64(q0,0x58)=c64;U64(q0,0x40)=c64;U64(q0,0x28)=c64;U64(q0,0x10)=c64;
    U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;U64(p1,0x10)=0x180404040ULL;
   }
-  f=(float)csel_buff->timer;
-  target=(float)csel_buff->slot*6.2831855f/(float)csel_buff->count;
-  d=csel_buff->previous-target;
-  csel_buff->target=get_target(d,f,target);
+  {CselBuff *b=csel_buff;target=(float)b->slot*6.2831855f/(float)b->count;d=b->previous-target;f=b->timer;b->target=get_target(d,f,target);}
   PLACE_CHARS(csel_buff,(float)csel_buff->count);
  }
  else{
   float cnt=(float)csel_buff->count;
-  target=(float)csel_buff->slot*6.2831855f/cnt;
-  csel_buff->target=target;
   csel_buff->direction=0;
-  csel_buff->previous=target;
+  csel_buff->previous=csel_buff->target=(float)csel_buff->slot*6.2831855f/cnt;
   PLACE_CHARS(csel_buff,cnt);
   for(i=0;i<4;i++){p1=pk+0x4f0+i*0x70;U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;U64(p1,0x10)=0x180404040ULL;}
  }
- o=csel_buff->obj;
- for(i=0;i<28;i++,o++){
+ for(i=0,o=csel_buff->obj;i<28;i++,o++){
   CselModel *mm=&o->model;
   if(can_use_char[g_csel_char_table[i][0]]){
    if(mm->shown){if(mm->pos[2]-csel_buff->cam_z>500.0f)ClearDispModel(mm->disp);}
@@ -160,8 +156,6 @@ void set_charsel(void)
  for(i=2;i<6;i++){
   side=((SelectionGouraud *)(pk+0xb80)+i);
   set_ps_cursor(side,i);
-  t=csel_buff->frame*16%448;
-  if(t<=223)t+=32;else t=479-t;
-  PaintSelection(side,(u64)0x20|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32);
+dv=csel_buff->frame*16%448;if(dv<=223)dv+=32;else dv=479-dv;PaintSelection(side,(u64)0x20|(u64)dv<<8|(u64)dv<<16|(u64)0x80<<24|(u64)1<<32);
  }
 }
