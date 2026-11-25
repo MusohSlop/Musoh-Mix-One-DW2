@@ -80,9 +80,10 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
         *pkt++ = DmaCnt | StripQwords;
         *pkt++ = 0;
         *pkt++ = VifFlusha;
-        *pkt++ = VifDirect | StripQwords;
-        ((u64 *)pkt)[0] = StripTag;
-        ((u64 *)pkt)[1] = StripRegisters;
+        unsigned int *direct = pkt++;
+        ((GifTag *)pkt)->registers = StripRegisters;
+        *direct = VifDirect | StripQwords;
+        ((GifTag *)pkt)->control = StripTag;
         pkt += 4;
         j = 0;
         while (1) {
