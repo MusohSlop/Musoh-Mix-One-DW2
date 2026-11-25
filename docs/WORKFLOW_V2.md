@@ -64,6 +64,10 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
   11-25 (16:05Z, 333 sidecars, 350 of 350 functions MATCH): the 27 uniform TUs with open rows now use that profile, so a
   new match there may use it. 010_motion stays on 990721-shortloop/991111-01-swap (all 6 exact units already use it, and
   set_interpolate_motion scores 17 there against 31 under the common profile). The same-file profile rule itself stays.
+- **Single-function TUs (Daniel's yes, 11-25 20:17Z).** With no sibling to anchor the same-file rule, a row may use any
+  compiler/assembler pair that is already uniform in another TU with at least two exact functions, with the flags that TU
+  uses and no extra flags of its own. The full object must be a byte MATCH; a score alone is not a reason to move. If
+  several pairs match, take the one with the most exact units. Record the choice in `docs/census/profile_exceptions.md`.
 - **Scores.** The queue and `owners.tsv` use the second 11-25 rescore (after the re-profile): `RenderTriangleScissor` 36 -> 28,
   `check_near_unit` 53 -> 47, `draw_model_vu1` 109 -> 91, `MKNJ_DrawName` 141 -> 133, `CreateFlagData` 220 -> 174,
   `KCNT_DrawCombo` 389 -> 373; 060_briefing (re-profiled 16:12Z, 27 exact units, `g_get_heiryoku` keeps -fno-gcse): `Bri_main` 916 -> 882,

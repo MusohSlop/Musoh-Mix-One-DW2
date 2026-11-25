@@ -12,3 +12,12 @@ TU profiles are consolidated.
 | 11-20 03:44Z | 166_CoreShader | AddChunkFixObj | 990721 / ? | 990721-divnop | ScissorTriangle (1,236 B, at 2; re-profiled before its match: revert at the audit if it never matches) |
 | 11-20 05:39Z | 005_texture | AddAlphaBlendingOff, AddTest, init_texture_buffer, LoadClut0, load_tim_clut_to_adr | 990721 / 991111a | 990721 / 991111-01-swap | LoadClut0ToAdr (868 B, s4); load_color, load_color_to_adr (991111-01) and four -fno-gcse units left as they were |
 | 11-25 16:12Z | 060_briefing | all 27 exact sidecar units | 990721 / 991111a (one 001003-1, two 991111) | 990721-divnop-olddor / 991111-01-swap | Bri_* rows (s3); g_get_heiryoku keeps -fno-gcse |
+
+## Single-function TUs
+
+Rule (Daniel's yes, 11-25 20:17Z; wording in docs/WORKFLOW_V2.md): a TU with one function may use any compiler/assembler pair that is uniform in
+another TU with at least two exact functions, same flags, nothing extra. Only a byte MATCH counts. Audit these with the mixed TUs.
+
+| Date | TU | Function | Pairs allowed so far | Anchor |
+| --- | --- | --- | --- | --- |
+| 11-25 | 064_faceanim | InitFaceAnim (368 B, open, score 2 on 990721/991111a) | 990721-shortloop/991111-01-swap; 990721-shortloop/991111a; 990721-divnop-olddor/991111-01-swap | 056_eventini, 010_motion (shortloop/swap); 055_weapon (shortloop/991111a); 060_briefing and many others (divnop-olddor/swap) |
