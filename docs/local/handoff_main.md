@@ -116,6 +116,21 @@ Restart it after it exits. Disable the task only through Daniel.
   990721 one at a time on our cc1 (best leads: loop.c 06-16 and 08-31, register-save 09-16, reload 11-04). Scratch only, after Daniel's yes to
   fetching the public 991111-01 source (asked in that thread 21:13Z; main does not download it). Main pins a patch only if every exact unit stays
   exact (matrix.py, then a full proof) and an open row improves; procedure as for patch 14. Baseline to beat: 990721-divnop-olddor/991111-01-swap.
+- 11-25 21:35Z PATCH 15 IN PROGRESS, nothing on main yet (candidate branch `main-pin15`, scripts in F:\Claude Decomps\DW2\local-runtime\pin15).
+  Sony's 4 Nov 1999 reload fix (reload_reg_free_for_value_p refuses a register in reload_reg_used) on pristine 990721 + patch 02, without
+  07 to 14. Verbatim hunk: main read it from tag src-2.9-ee-991111-01 (3d6b34a8, fetched by the research thread after Daniel's approval as the
+  coordinator relayed it), and 991111-01's reload1.c differs from 990721's by only that insertion. New opt-in profile 2.9-ee-990721-divnop-1104; final
+  build guest /home/dw2/dw2-cache/main/rt15b (cc1 a83855ee, cc1plus d7db602a), archive handoff-147/downloads/dw2-rebuilt-toolchain-divnop-1104.tar.gz
+  (aae5e6a6). Earlier build rt15 has the same code without the hunk's comment; superseded.
+  Evidence, all from the rt15 build: AddStripSpr plain source (guest s2/r114/as_plain.cpp, copy /dev/shm/as15) MATCH on 1104, MISMATCH on
+  divnop-olddor and divnop (control). matrix15.tsv: with 991111-01-swap 1,468 of 1,529 exact units MATCH on 1104 and the same 1,468 on divnop-olddor,
+  0 gained, 0 lost; 58 miss and 3 fail on both. NOT checked: units on 991111a (olddor x29, divnop-olddor x25), the -fno-gcse unit, rt15b itself.
+  The research thread's own .s sweep (tcid/sweep.json) had not finished.
+  Steps left: (1) in wt/mainscratch sync main-pin15, point tools/ee-gcc-variants/ee-gcc2.9-990721-divnop-1104 at rt15b, full proof (the link there still
+  points at rt15 and compile.py will refuse its hash); (2) all existing exact plus 26 of 26 098_feffect siblings on 1104 must be MATCH;
+  (3) merge main-pin15 as for patch 14, put the variant in the shared runtime (full158/checkout/tools/ee-gcc-variants), run vm.setup for the
+  other checkouts, set the proof base, tell s2 to merge main and install AddStripSpr; (4) add a section to status/toolchain_b.md; (5) rescore the open
+  rows on 1104, then replace 07 to 14 in bulk only for units proven on their own assembler and flags.
 
 ## Next
 
