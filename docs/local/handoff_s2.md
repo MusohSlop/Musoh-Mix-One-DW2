@@ -27,6 +27,26 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   builds are in the guest at `/home/dw2/dw2-cache/s2/bld` (do not delete; ask main before changing pins).
 - CClothObj Update matched and merged 11-25.
 
+## Helpers
+
+Brief: `docs/local/s2_tools/brief_1125.md` (one row, one name, guest scratch `/home/dw2/dw2-cache/s2/<NAME>/`). s3's scratch
+from 11-20 is not in the guest; the SetEv sources are saved in `docs/local/s2_tools/setev/` (best_au6.c = 6 with the
+case-4 device, best_au10_natural.c, ax_w2.c = 53). Other 11-20 helper scratch: Windows temp
+`claude/d0106eca2cdaa095/4873a517-.../scratchpad/helper*` (may be cleared).
+
+## Tool lane notes (attempt not started yet, two working days at most)
+
+The four rows, what the original issues differently (all 1-2 reorders):
+draw_event_flag 0x48 (`daddu s2,zero,zero` one cycle later, with `lw a0`), msSePointEnv 0x438 (`sll` of a just-loaded a1 two slots
+later), g_SetEventNameDynamic 0x84 (`daddu a1,s1` one slot later, after the sw), g_EventSetCinemaScope 0x64 (trap/addu tie: the
+addu goes first; today's tie is decided by the dependents count, 6 vs 5). Three of four read as a co-issue slot the original left to a
+zero-byte insn. Not tried as compiler rules (cost each: one cc1 switch in bld/o11 + a 1,414-unit .s sweep with scmp.py): skip
+the dependents-count tie-break in sched2; skip the last-scheduled-class tie-break; requeue position of a newly ready insn;
+CLOBBER/USE insns counted as issuing (issue_rate slots); re-sort the ready list only at cycle start. Plain-C sources of
+zero-byte sched2 insns still untested: the CLOBBER store_constructor emits for a small struct in a register (`S s = {v};`;
+check whether reload1 keeps it), a CLOBBER/USE of the function value (only REG_FUNCTION_VALUE_P clobbers survive reload
+in 2.95), inline functions returning structs.
+
 ## State (update every round)
 
-- 11-25 reset: no claims in hand.
+- 11-25: hA (xhigh) on _SetEvScheduler and hB on ChaseOfView running from 16:00Z; claims held by s2.
