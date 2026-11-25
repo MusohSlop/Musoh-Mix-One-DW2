@@ -36,7 +36,7 @@ addr	owner	symbol	size	score_1125
 0x276b20	s3	Ls5Make	728	73
 0x2f3ca0	s3	InitEnvelope__10CModelData	960	75
 0x276560	s3	OMakeMsgVifgt	576	79
-0x23ad48	s3	battle_algo	800	80
+0x23ad48	s2	battle_algo	800	80
 0x2f8b78	s3	WriteFrameBuffer__8CTexturePUiisss	1088	86
 0x24e298	s3	CollisionDetectLine	1996	99
 0x2011e0	s3	SetGraphicMode	652	105
@@ -52,7 +52,7 @@ addr	owner	symbol	size	score_1125
 0x2f9388	s3	AddTextureFromDIB__15CTextureManagerPCc	1624	225
 0x2a3870	s3	set_menu_VS	1640	250
 0x211338	s3	calc_unit_matrix	3340	253
-0x24ea68	s3	SearchLine	1304	273
+0x24ea68	s2	SearchLine	1304	273
 0x25b448	s3	KMakeSp	840	308
 0x28f9a8	s3	draw_farscene	2268	333
 0x2f01c0	s3	RenderTriangle3__2CSPUiPQ210CModelData9SPrimData	2120	348

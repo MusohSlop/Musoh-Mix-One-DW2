@@ -107,8 +107,8 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-25 20:18Z cycle by hand: s2 6121c5f2 (InitFaceAnim, 368 B, FAKEMATCH; row marked matched in profile_exceptions.md) and s3 a6e5bf05 (no new
   exact): 3,683/3,704, 1,161,740 B, 98.14%, 21 left. Proof base still 1abc05be. Nothing open with Daniel.
 - 11-25 21:10Z hourly cycle: s2 293151fc and s3 69d136db: 3,685/3,704, 1,163,668 B, 98.31%, 19 left. Owner change (coordinator, standing
-  approval): KCNT_DrawCombo s3 -> s2. battle_algo and SearchLine were asked too but s3 took them at 21:06Z (live claims), so they stay s3's
-  unless s3 releases them; the coordinator was told.
+  approval): KCNT_DrawCombo s3 -> s2. battle_algo and SearchLine followed after s3
+  released them at 21:10:41Z.
 
 ## Next
 
