@@ -130,6 +130,12 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-25 21:57Z owners (coordinator, standing approval): InitGraphics, KMakeSp, _getRef0 s3 -> s2. s3 keeps SetGraphicMode, InitEnvelope,
   WriteFrameBuffer. Branches main-pin15 and main-move15 are merged (kept as markers). This thread stopped at about 225k; next main: start
   cycle_loop.py. Still to come: the toolchain thread's per-fix results (other 991111-01 fixes; pin procedure as for patch 15).
+- 11-25 22:00Z fresh main thread; watcher restarted. Cycle by hand: s2 01b97805 (KCNT_DrawCombo): 3,693/3,704, 1,174,112 B, 99.19%, 11 left.
+- 11-25 22:01Z correction to the 21:57Z line: PadFlush's sidecar was on 990721-divnop-olddor (the last one); its four siblings are on 1104.
+  Moved to 1104 (f2ffabca, MATCH on 1104, incremental proof PASS); 013_padfunc is uniform and no sidecar is on olddor.
+- 11-25 22:05Z per-fix results recorded in docs/census/notes_graft_991111.md: nothing pinned; Lb/Lc/Ld/Xb/T break exact units, La/Xa/J/E/M/O change no
+  `.s`; no open row helped. The mips.md sweep is the toolchain thread's (22:20Z slot): main only records it. Checker for such grafts:
+  local-runtime/graft15/run.py (registers scratch cc1 binaries in a copy of compile.py's table, checks exact units and scores open rows).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
