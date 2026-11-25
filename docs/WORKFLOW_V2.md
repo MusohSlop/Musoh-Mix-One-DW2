@@ -41,14 +41,16 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
 | --- | --- | ---: | ---: |
 | s2 | score 5 to 60 (`_SetEvScheduler`, `ChaseOfView`, `OCommandMsgOnOff` ...), plus the tool lane | 19 | 33,644 |
 | s3 | score over 60: `Bri_*`, `SetupObjects`, `init_minimap` and the other rewrites | 34 | 72,000 |
-| parked | score 1 to 4 compiler ties (10 rows) and the three rows in `docs/census/residue.md` | 13 | 11,388 |
+| parked | none since 11-25 18:47Z: the 12 rows left (score 1 to 4 compiler ties and the three `docs/census/residue.md` rows) are s2's; the counts in this table are the reset's | 0 | 0 |
 | main | no matching rows: headers, tools, profiles, full proofs, the two profile blockers below | | |
 
 - **Owned rows.** `claim.py` hands out and takes only your own rows; nobody else can take them. A claim lives 24 hours
   without an event. Stay on a row while its score is still falling; move on at the cap and say so in the sidecar. An
   owner gives a row away only through main (edit `owners.tsv`, commit, then tell the other lane).
-- **Parked rows.** Do not work them. A parked row reopens only with a new compiler finding: record the finding in its
-  sidecar, then ask main to change its owner.
+- **Parked rows (reopened 11-25 18:47Z with Daniel's yes).** The 12 rows parked at the reset are s2's. Retry each with a fresh
+  helper: read the sidecar history first, do not repeat a recorded hypothesis, keep the 225k and 150k context caps, and
+  record any new finding in the sidecar. A row that stays unmatched after the retry keeps its source as labelled
+  non-matching C (see Leftovers); a new parked row needs main to change its owner.
 - **Tool-lane attempt (s2, two working days at most).** Four parked rows need a different sched2 issue order
   (`draw_event_flag`, `msSePointEnv`, `g_EventSetCinemaScope`, `g_SetEventNameDynamic`): the original issues an insn
   our haifa ready list ranks one slot off. Look for one sched2 ranking rule that fixes them and changes no exact function in the 1,414
