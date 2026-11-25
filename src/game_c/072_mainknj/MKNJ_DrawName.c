@@ -78,6 +78,25 @@ extern void GetViewRot(float *);
 #define MKNJ_DBUF (*(int *)0x70003ffc)
 #define H(n) r.h[(n) * 2]
 
+static __inline__ void ProjectName(int *iv, float (*screen)[4])
+{
+    sceVu0FVECTOR v;
+    float q;
+        {
+            sceVu0ApplyMatrix(v, screen, MKNJ_NamePoint);
+            q = 1.0f / v[3];
+            sceVu0ScaleVector(v, v, q);
+            v[3] = Fog_inf.base + Fog_inf.scale * q;
+            if (v[3] > 255.0f)
+                v[3] = 255.0f;
+            else if (v[3] < 0.0f)
+                v[3] = 0.0f;
+        }
+        v[2] *= 0.0625f;
+        v[3] *= 0.0625f;
+        sceVu0FTOI4Vector(iv, v);
+}
+
 void MKNJ_DrawName(void)
 {
     sceVu0FVECTOR rot;
@@ -88,10 +107,9 @@ void MKNJ_DrawName(void)
     sceVu0FMATRIX local;
     sceVu0FMATRIX screen;
     u64 tex0[2];
-    sceVu0FVECTOR v;
     int player;
     float (*lm)[4];
-    int i;
+    int i, m1;
 
     if (gGameMode & 0x802)
         return;
@@ -110,6 +128,7 @@ void MKNJ_DrawName(void)
         ee_vu0_rot_matrix_y(rotm, rotm, ry);
     }
     lm = local;
+    m1 = -1;
     {
         u64 base = sprt_tex0 & 0xfff8001fffffffffULL;
 
@@ -126,10 +145,9 @@ void MKNJ_DrawName(void)
         GsCoord *nameCoord;
         float (*world)[4];
         float *trans;
-        float q;
         GsprmGourTexPacket *ns;
         unsigned int kind;
-        int alpha, t;
+        int alpha, t, never;
 
         if (!cd->active)
             continue;
@@ -157,22 +175,7 @@ void MKNJ_DrawName(void)
         sceVu0MulMatrix(screen, GsWSMATRIX, lm);
         if (sceVu0ClipAll(GSPRM_ClipMinv, GSPRM_ClipMaxv, GsWSMATRIX, &pos, 1))
             continue;
-        {
-            float *vp = v;
-
-            sceVu0ApplyMatrix(vp, screen, MKNJ_NamePoint);
-            q = 1.0f / v[3];
-            sceVu0ScaleVector(vp, vp, q);
-            v[3] = Fog_inf.base + Fog_inf.scale * q;
-            if (v[3] > 255.0f)
-                vp[3] = 255.0f;
-            else if (v[3] < 0.0f)
-                v[3] = 0.0f;
-            vp = v;
-        }
-        v[2] *= 0.0625f;
-        v[3] *= 0.0625f;
-        sceVu0FTOI4Vector(iv, v);
+        ProjectName(iv, screen);
         ns = &pkt->name;
         alpha = (iv[3] + 1) / 2;
         kind = info->kind;
@@ -191,7 +194,15 @@ void MKNJ_DrawName(void)
             ns->v[0].xyz.x = 0;
         } else {
             if (!MKNJ_NameDisp && t > 148)
-                alpha = (180 - t) * alpha / 32;
+                {
+                /* FAKEMATCH: alpha = (180 - t) * alpha / 32 with the sign test against a loop-wide -1 (m1), which the
+                   original keeps as a spilled loop constant. */
+                int m = (180 - t) * alpha, n = m + 31;
+
+                if (m1 < m)
+                    n = m;
+                alpha = n >> 5;
+            }
             {
                 int *c;
                 u64 a = (u64)alpha << 24;
@@ -216,15 +227,15 @@ void MKNJ_DrawName(void)
                 r.i[1] = tex->code / 42 * 24;
                 r.i[4] = r.i[0] + tex->width * 24;
                 r.i[5] = r.i[1] + 24;
-                ns->v[0].rgbaq = (ns->v[0].rgbaq & 0xffffffff00ffffffULL) | a;
-                ns->v[1].rgbaq = (ns->v[1].rgbaq & 0xffffffff00ffffffULL) | a;
-                ns->env.clamp.data = GSPRM_CLAMP(2, 2, r.i[0], r.i[4] - 1, r.i[1], r.i[1] + 23);
                 ns->v[0].uv.u = H(0) << 4;
+                ns->v[2].uv.u = H(0) << 4;
+                ns->v[1].rgbaq = (ns->v[1].rgbaq & 0xffffffff00ffffffULL) | a;
+                ns->v[0].rgbaq = (ns->v[0].rgbaq & 0xffffffff00ffffffULL) | a;
                 ns->v[0].uv.v = H(1) << 4;
                 ns->v[1].uv.u = H(4) << 4;
-                ns->v[1].uv.v = H(1) << 4;
-                ns->v[2].uv.u = H(0) << 4;
+                ns->env.clamp.data = GSPRM_CLAMP(2, 2, r.i[0], r.i[4] - 1, r.i[1], r.i[1] + 23);
                 ns->v[2].uv.v = H(5) << 4;
+                ns->v[1].uv.v = H(1) << 4;
                 ns->v[3].uv.u = H(4) << 4;
                 ns->v[3].uv.v = H(5) << 4;
                 c = (int *)&MKNJ_NameColor[info->color].rgba[8];
@@ -234,10 +245,10 @@ void MKNJ_DrawName(void)
             }
         }
         if (!MKNJ_NameDisp || (info->kind >= 200 && !info->color)) {
-            MknjIcon *ic = pkt->icon;
             int j;
 
-            for (j = 3; j >= 0; j--, ic++) {
+            for (j = 0; j < 4; j++) {
+                MknjIcon *ic = &pkt->icon[j];
                 ic->xyz0.x = 0;
                 ic->xyz0.y = 0;
                 ic->xyz0.z = 0;
@@ -246,17 +257,23 @@ void MKNJ_DrawName(void)
                 ic->xyz1.z = 0;
             }
         } else {
-            u64 rgba = GSPRM_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
+            u64 rgba;
+            u64 tx;
+            int n;
             MknjIcon *ic;
 
             r.i[0] = iv[0];
-            r.i[1] = iv[1];
+            rgba = GSPRM_RGBAQ(0x80, 0x80, 0x80, alpha, 1);
+            /* FAKEMATCH: the added index is always 0; combine's (use never) takes one sched2 slot as in the original. */
+            never = alpha & 1;
+            ic = &pkt->icon[(never << 1) & 1];
             r.i[4] = iv[0] + info->icon0 * 4;
             r.i[8] = iv[0] + info->icon1 * 4;
-            r.i[5] = r.i[9] = iv[1] + 96 / gResV_div;
-            ic = &pkt->icon[0];
+            r.i[1] = iv[1];
+            n = 96 / gResV_div;
             ic->xyz0.x = H(0) - 64;
             ic->xyz0.y = H(1);
+            r.i[9] = r.i[5] = iv[1] + n;
             ic->xyz0.z = iv[2];
             ic->xyz1.x = H(0);
             ic->xyz1.y = H(5);
@@ -285,8 +302,8 @@ void MKNJ_DrawName(void)
             ic->xyz1.x = H(4);
             ic->xyz1.y = H(5);
             ic->xyz1.z = iv[2];
+            tx = tex0[info->color]; ic->tex0 = tx;
             ic->rgbaq = rgba;
-            ic->tex0 = tex0[info->color];
         }
         sceVif1PkRef(&gVif1Packet[MKNJ_DBUF], (u_long128 *)pkt,
                      sizeof(*pkt) / sizeof(u_long128), 0, 0, 0);
