@@ -1,5 +1,23 @@
 #include "166_CoreShader.h"
 
+/* CVector with its inline assignment (sceVu0CopyVector), as the light loop uses it. */
+struct SColor : CVector {
+    SColor() {}
+    SColor &operator=(const SColor &src)
+    {
+        sceVu0CopyVector(&x, (float *)&src.x);
+        return *this;
+    }
+};
+
+struct STriangleSet : CS::SNodeArraySet {
+    STriangleSet *Init()
+    {
+        Reset();
+        return this;
+    }
+};
+
 u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
 {
     SNodeArray nodeArray;
@@ -7,13 +25,17 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
     u32 *data = prim->data;
     int count = data[1] & 0x7fff;
     u32 primReg = data[2] >> 15;
-    float (*uv)[2] = (float (*)[2])(data + 6);
-    u8 (*colors)[4] = (u8 (*)[4])((char *)uv + count * 8 + 4);
-    float (*xyz)[3] = (float (*)[3])((char *)colors + count * 4 + 4);
+    /* The packet holds the UVs, colors, positions and normals one after the other. */
+    u32 *cursor = data + 6;
+    float (*uv)[2] = (float (*)[2])cursor;
+    cursor = (u32 *)((char *)cursor + count * 8 + 4);
+    u8 (*colors)[4] = (u8 (*)[4])cursor;
+    cursor = (u32 *)((char *)cursor + count * 4 + 4);
+    float (*xyz)[3] = (float (*)[3])cursor;
     float (*normals)[3] = xyz + count;
     float (*position)[3] = xyz;
     u32 clip = 0;
-    int i, k, m;
+    int i, m;
     primReg = (primReg & 0x58) | 0x25;
 
     for (int init = 0; init < count; init++)
@@ -33,68 +55,51 @@ u32 *CS::RenderTriangleScissor(u32 *p, CModelData::SPrimData *prim)
             || (clip & 0x4104) == 0x4104 || (clip & 0x8208) == 0x8208)
             continue;
         {
-            CVector color, normal, t0, t1;
-            SNodeArraySet set;
-            SNodeArraySet *pset;
-            SNodeArraySet *pr;
-            int kn;
-            int k4;
+            CVector color, normal;
+            SColor t0, t1;
+            STriangleSet set;
+            /* FAKEMATCH: the set address kept in a local; the original likely passes &set. */
+            SNodeArraySet *pset = &set;
 
-            k = i - 2;
-            pset = &set;
-            pr = &set;
-            for (; k <= i; k = kn) {
+            for (int k = i - 2; k <= i; k++) {
                 int l, c;
-                float zero;
 
-                kn = k + 1;
                 if (nodeArray.nodes[k].done != 0)
                     continue;
-                nodeArray.nodes[k].v.st[0] = uv[k][0];
                 nodeArray.nodes[k].done = 1;
-                color.z = 0.0f;
+                nodeArray.nodes[k].v.st[0] = uv[k][0];
                 nodeArray.nodes[k].v.st[1] = uv[k][1];
                 nodeArray.nodes[k].v.st[2] = 1.0f;
-                color.x = 0.0f;
-                color.y = 0.0f;
-                color.w = 0.0f;
-                CVector *pt = &t1;
-                CVector *pn = &normal;
+                color.Set(0.0f, 0.0f, 0.0f, 0.0f);
                 normal.Set(normals[k][0], normals[k][1], normals[k][2], 0.0f);
-                k4 = k << 2;
-                zero = color.x;
                 for (l = 0; l < 3; l++) {
-                    float d = -sceVu0InnerProduct(&g_vecLightDir[l].x, &pn->x);
+                    float d = -sceVu0InnerProduct(&g_vecLightDir[l].x, &normal.x);
 
-                    if (d < zero)
+                    if (d < 0.0f)
                         d = 0.0f;
                     sceVu0ScaleVectorXYZ(&t0.x, &g_vecLightColor[l].x, d);
-                    sceVu0CopyVector(&t1.x, &t0.x);
-                    color += *pt;
+                    t1 = t0;
+                    color += t1;
                 }
                 color += g_vecAmbient;
                 float *light = &color.x;
-                float *out = &pt->x;
-                u8 *input = (u8 *)(k4 + (int)colors);
+                float *out = &t1.x;
                 for (c = 0; c < 4; c++) {
-                    if (1.0f < *light)
-                        *out = *input;
+                    if (1.0f < light[c])
+                        out[c] = colors[k][c];
                     else
-                        *out = *input * *light;
-                    out++; input++; light++;
+                        out[c] = colors[k][c] * light[c];
                 }
                 sceVu0CopyVector(nodeArray.nodes[k].v.color, &t1.x);
             }
-            pr->Reset();
-            SNodeArraySet *ps2 = &set;
-            m = 0;
-            SNode *destination = ps2->arrays[0].nodes;
-            do {
-                const int sourceIndex = i + m;
-                ++m;
-                destination->v = nodeArray.nodes[sourceIndex - 2].v;
-                ++destination;
-            } while (m < 3);
+            set.Init();
+            /* FAKEMATCH: separate destination counter n (always m) and the m++ in the source index, for the
+             * loop.c giv order; the original copies nodes i - 2 .. i. */
+            int n = 0;
+            for (m = 0; m < 3; n++) {
+                const int sourceIndex = i + m++;
+                set.arrays[0].nodes[n].v = nodeArray.nodes[sourceIndex - 2].v;
+            }
             p = ScissorTriangle(p, primReg, pset);
         }
     }
