@@ -125,7 +125,11 @@ Restart it after it exits. Disable the task only through Daniel.
   Scripts: local-runtime/pin15 proof.py COMMIT (sync + sdk + verify in mainscratch), refresh.py COMMIT (refresh commit, refuses lost functions),
   move15.py, own15.py, open15.py. `\` in a Bash heredoc reaches Python as one backslash here: use as_posix().
 - 11-25 cycles by hand: 21:42Z s2 4f5575cc (battle_algo), s3 59670f9e (CreateFlagData, set_menu_VS, draw_model_vu1) 3,689; 21:48Z s2 db8cbbc3
-  (AddStripSpr, SearchLine), s3 3a1631d3: 3,691/3,704, 1,172,184 B, 99.02%, 13 left. s2 1e3bc68c (PadFlush exact) was not gated yet at 21:58Z.
+  (AddStripSpr, SearchLine), s3 3a1631d3: 3,691/3,704, 1,172,184 B, 99.02%, 13 left. 21:57Z s2 1e3bc68c (PadFlush, 990721/991111a like its
+  013_padfunc siblings, none of which were on olddor, so nothing to move) and s3 4dfdb6de: 3,692/3,704, 1,172,684 B, 99.07%, 12 left.
+- 11-25 21:57Z owners (coordinator, standing approval): InitGraphics, KMakeSp, _getRef0 s3 -> s2. s3 keeps SetGraphicMode, InitEnvelope,
+  WriteFrameBuffer. Branches main-pin15 and main-move15 are merged (kept as markers). This thread stopped at about 225k; next main: start
+  cycle_loop.py. Still to come: the toolchain thread's per-fix results (other 991111-01 fixes; pin procedure as for patch 15).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
