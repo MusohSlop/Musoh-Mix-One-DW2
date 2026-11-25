@@ -6,9 +6,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-991111",
+  "2.9-ee-990721-divnop",
   "--assembler-version",
-  "2.9-ee-991111"
+  "2.9-ee-991111a"
  ],
  "check": [
   "--relocate"
@@ -19,5 +19,6 @@
  ],
  "tier": "exact-macro",
  "state": "exact",
- "score": 0
+ "score": 0,
+ "reprofile_1125": "TU uniform on 2.9-ee-990721-divnop/2.9-ee-991111a"
 }
