@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-25T19:53:37+00:00",
+ "generated_utc": "2026-11-25T21:41:31+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -4438,9 +4438,8 @@
    "size": 532,
    "tu": "024_ddinit.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/024_ddinit/InitSelectCharaModels.c",
-   "score": 14
+   "state": "exact",
+   "unit": "main:src/game_c/024_ddinit/InitSelectCharaModels.c"
   },
   {
    "address": "0x22f130",
@@ -12699,9 +12698,8 @@
    "size": 188,
    "tu": "056_eventini.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/056_eventini/init_event_motion.c",
-   "score": 14
+   "state": "exact",
+   "unit": "main:src/game_c/056_eventini/init_event_motion.c"
   },
   {
    "address": "0x298770",
@@ -13456,9 +13454,8 @@
    "size": 304,
    "tu": "059_evefunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/059_evefunc/g_EventSetCinemaScope.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_c/059_evefunc/g_EventSetCinemaScope.c"
   },
   {
    "address": "0x29ec10",
@@ -15501,9 +15498,8 @@
    "size": 368,
    "tu": "064_faceanim.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/064_faceanim/InitFaceAnim.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_c/064_faceanim/InitFaceAnim.c"
   },
   {
    "address": "0x2b6198",
@@ -15790,9 +15786,8 @@
    "size": 140,
    "tu": "067_stage_init.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/067_stage_init/init_stage_fog.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_c/067_stage_init/init_stage_fog.c"
   },
   {
    "address": "0x2b80a8",
@@ -16099,7 +16094,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/070_killcnt/KCNT_DrawCombo.c",
-   "score": 350
+   "score": 208
   },
   {
    "address": "0x2befc8",
@@ -22522,7 +22517,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/WriteFrameBuffer.cpp",
-   "score": 86
+   "score": 8
   },
   {
    "address": "0x2f8fb8",
@@ -22548,9 +22543,8 @@
    "size": 1624,
    "tu": "182_TextureManager.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/182_TextureManager/AddTextureFromDIB.cpp",
-   "score": 225
+   "state": "exact",
+   "unit": "main:src/game_cpp/182_TextureManager/AddTextureFromDIB.cpp"
   },
   {
    "address": "0x2f99e0",
