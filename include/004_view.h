@@ -2,6 +2,18 @@
 #define DW2_004_VIEW_H
 /* Shared declarations for /home/asuzuki/act3/sc/view.c (TU 004). */
 #include "ee_macros.h"
+#include "region.h"
+
+/* pad_data bits of the debug camera (the pad word << 16). SLUS_200.79 swaps circle and cross as everywhere in
+   the US build (054_charsel, 068_stgclear, 081_title): pause_camera_cont rotates on cross (JP circle) and
+   MoveOfView lifts the camera on circle (JP cross). */
+#if DW2_REGION >= DW2_REGION_US
+#define VIEW_PAD_DECIDE 0x40000000
+#define VIEW_PAD_CANCEL 0x20000000
+#else
+#define VIEW_PAD_DECIDE 0x20000000
+#define VIEW_PAD_CANCEL 0x40000000
+#endif
 
 typedef union {
     ee_u128 q;

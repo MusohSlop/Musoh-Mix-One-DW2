@@ -84,7 +84,7 @@ void BobjCont(void)
                 break;
             }
             bobj->active = 0;
-            if (gobj->gap11[0] < 24)
+            if (gobj->gap11[0] < MOBCON_ITEM_NONE)
                 SetItem(gobj->gap11[0], gobj->pos, item_range, 0);
             bobj->count = 0;
             bobj->flag = 3;
