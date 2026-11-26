@@ -19,6 +19,23 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r124 (11-26 06:00Z to ~06:40Z, KMakeSp only, lead alone, no helper): plain stays 304 (installed), device line stays 143. Two new
+  tries, no gain. (1) Faithful plain body read off the original's operand order (mult first operands and addu chains):
+  `left = gScreenX + kc.x + kc.last_x * kc.moji_w + kc.cursor_x; top = gScreenY + kc.y + kc.last_y * kc.moji_h / gResV_div + kc.cursor_y;
+  right = (kc.offset_x - kc.last_x) * kc.moji_w + left; bottom = (kc.offset_y - kc.last_y + 1) * (kc.moji_w / gResV_div) + top;`
+  and `v1 = v0 + ((lr - fr + 1) * size - 2); u1 = u0 + (...)` (orig `addu v0,t1,v0`: v0 first). It scores 316 to 346 but is ALWAYS
+  832 B or less (1,500 plain variants: grids v1 to v5, statement orders, z-store position, w/q/ly temps, 630 uv statement/store
+  orders): the frame saves one s-reg fewer. In the original kc.last_y sits in s1 (long life: its `oy - ly` subu issues late at
+  0x1c8, after the trap-gated oy load), so 840 B needs ly's sched1 life long enough to lose local-alloc. Ours keeps the fold
+  `fr*24 - 1` (combine merges v0's +1 into v1's -2); the original keeps `+24 (s6), -2, + v0` unfolded, still unexplained.
+  gResV_div is volatile (include/044_kanji.h), so its two loads are expected. (2) Annealer from 143 with uv-block weight
+  (docs/local/s2_tools/hcb.py = hc4.py + 5 x mismatched lines in orig 0x23c-0x2d8; keeps g_<global>_uv<n>.c on any global
+  gain): 143 has 39 uv lines; 500 steps x 4 seeds, combined 338 -> 335 (seed 4), no global gain. Runs u1-u4 (1,500 steps)
+  were left going in guest s2/kk; read `ls s2/kk/u*/g_*` (a g_ file under 143 is a gain) and kill with `pkill -f hcb.py`.
+  Fast plain grid: docs/local/s2_tools/kk/grid.py (guest s2/kk; 12 workers, ~100 variants in 7 s when idle), gen1-5.py write the
+  variant JSON, one.py prints one listing, put.py uploads with scp. Next: make ly long-lived in plain C (a late use of
+  kc.last_y, e.g. bottom computed after the z stores or after id) and check that 840 B comes back; then climb the faithful
+  form. Helper names used up to kh (kk was the lead's scratch name; next helper kl).
 - r123 (11-26 04:20Z to 06:05Z, KMakeSp only, lead alone, no helper): plain stays 304 (installed). Device line 227 -> 143 at 840 B
   (FAKEMATCH, NOT installed; local copy docs/local/s2_tools/kmakesp_dev143.c, guest s2/kj/s143.c). How: an annealed random device
   search (docs/local/s2_tools/hc.py + mut2.py + mut3.py, run as hc4.py; guest s2/kj): mutations insert `"+r"` pins on function-scope
