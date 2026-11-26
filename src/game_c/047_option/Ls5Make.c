@@ -23,7 +23,7 @@ static inline LinePacket *GetLinePacket(int frame, unsigned int index)
 }
 void Ls5Make(int frame, unsigned int index, int on, int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3, int color, int alpha)
 {
-    int x, y, s;
+    int px, py;
     if (index < 24) {
         LinePacket *p = GetLinePacket(frame, index);
         ocp->active[index] = on;
@@ -34,53 +34,28 @@ void Ls5Make(int frame, unsigned int index, int on, int x0, int y0, int x1, int 
         p->vertex[2].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green, opedl_rgb[color].blue, alpha, 1);
         p->vertex[3].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green, opedl_rgb[color].blue, alpha, 1);
         p->vertex[4].rgbaq = GSPRM_RGBAQ(opedl_rgb[color].red, opedl_rgb[color].green, opedl_rgb[color].blue, alpha, 1);
-        {
-            int q;
-            int x;
-            y = gScreenX + x0;
-            x = y << 4;
-            q = y0 / gResV_div;
-            y = gScreenY + q;
-            y <<= 4;
-            p->vertex[0].xyz.x = x;
-            p->vertex[0].xyz.y = y;
-            p->vertex[0].xyz.z = 0xffff;
-            p->vertex[4].xyz.x = p->vertex[0].xyz.x;
-            p->vertex[4].xyz.y = p->vertex[0].xyz.y;
-            p->vertex[4].xyz.z = p->vertex[0].xyz.z;
-        }
-        {
-            int q;
-            int xl;
-            s = gScreenX + x1;
-            xl = s << 4;
-            q = y1 / gResV_div;
-            y = gScreenY + q;
-            y <<= 4;
-            p->vertex[1].xyz.x = xl;
-            p->vertex[1].xyz.y = y;
-            p->vertex[1].xyz.z = 0xffff;
-        }
-        {
-            int q;
-            x = (gScreenX + x2) << 4;
-            q = y2 / gResV_div;
-            y = gScreenY + q;
-            y <<= 4;
-            p->vertex[2].xyz.x = x;
-            p->vertex[2].xyz.y = y;
-            p->vertex[2].xyz.z = 0xffff;
-        }
-        {
-            int q;
-            s = gScreenX + x3;
-            x = s << 4;
-            q = y3 / gResV_div;
-            y = gScreenY + q;
-            y <<= 4;
-            p->vertex[3].xyz.x = x;
-            p->vertex[3].xyz.y = y;
-            p->vertex[3].xyz.z = 0xffff;
-        }
+        px = gScreenX + x0;
+        py = gScreenY + y0 / gResV_div;
+        p->vertex[0].xyz.x = px << 4;
+        p->vertex[0].xyz.y = py << 4;
+        p->vertex[0].xyz.z = 0xffff;
+        p->vertex[4].xyz.x = p->vertex[0].xyz.x;
+        p->vertex[4].xyz.y = p->vertex[0].xyz.y;
+        p->vertex[4].xyz.z = p->vertex[0].xyz.z;
+        px = gScreenX + x1;
+        py = gScreenY + y1 / gResV_div;
+        p->vertex[1].xyz.x = px << 4;
+        p->vertex[1].xyz.y = py << 4;
+        p->vertex[1].xyz.z = 0xffff;
+        px = gScreenX + x2;
+        py = gScreenY + y2 / gResV_div;
+        p->vertex[2].xyz.x = px << 4;
+        p->vertex[2].xyz.y = py << 4;
+        p->vertex[2].xyz.z = 0xffff;
+        px = gScreenX + x3;
+        py = gScreenY + y3 / gResV_div;
+        p->vertex[3].xyz.x = px << 4;
+        p->vertex[3].xyz.y = py << 4;
+        p->vertex[3].xyz.z = 0xffff;
     }
 }
