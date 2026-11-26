@@ -649,8 +649,8 @@ block_117:
 #if DW2_REGION >= DW2_REGION_US
                     g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
                     for (temp_a1_2 = 11; temp_a1_2 >= 0; temp_a1_2--) brbuf->general_name[temp_a1_2] = -1;
-                    for (temp_a1_2 = 7; temp_a1_2 >= 0; temp_a1_2--) brbuf->text_handle[temp_a1_2] = -1;
-                    for (temp_a1_2 = 1; temp_a1_2 >= 0; temp_a1_2--) (&brbuf->item_id)[temp_a1_2] = -1;   /* item_id, item_old */
+                    { s32 none = -1; for (temp_a1_2 = 7; temp_a1_2 >= 0; temp_a1_2--) brbuf->text_handle[temp_a1_2] = none; }
+                    { s32 none = -1; for (temp_a1_2 = 1; temp_a1_2 >= 0; temp_a1_2--) (&brbuf->item_id)[temp_a1_2] = none; }   /* item_id, item_old */
                     brbuf->text_id = -1;
                     brbuf->menu_fade = 0;
                     brbuf->scroll = brbuf->stage6628 << 5;
