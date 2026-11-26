@@ -19,6 +19,30 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r130b (21:05Z-21:25Z, next task from the coordinator: US KMakeSp 0x25c808, 644 B, row `structural`, owner s2; then free US
+  rows from docs/census/us_queue.tsv, checking with main which TUs are free; 044_kanji's other 78 US rows are s4's). Why the
+  US compile fails: the US kc has no put_type/last_x/last_y, and the US function is a different one (ASCII font sprite). US
+  disassembly: guest ~/dw2-cache/s2/pl/us_kmakesp.s (`tools/mips-binutils/run.py objdump -d -z -m mips:5900 -M no-aliases
+  --start-address=0x25c808 --stop-address=0x25ca8c inputs/extracted/SLUS_200.79`). Reading of it: kc = 0x42cef0; third arg is
+  a character c; no force/put_type test; `if (index >= 544 || !sprite[index].used) return;` with sprite stride 32 at kc+0x27e68
+  (544 x 32 ends at 0x2c268 = KC_SPRITE_END US) and entry stride 24 at kc+0x27268 (end at +12; 128 handles fill 0x27268-0x27e68),
+  so the US entry/sprite layout in include/044_kanji.h (512 x 16 B entries at 0x27268, sprites at 0x29268) looks wrong for
+  this function: guard it (the gate catches any US-exact function it breaks). Same packet/vif/tag header; TEX0 constant differs
+  (dsll chain 0x8010_0006_2944 << 16 and mask 0xfff8001fffffffff), gTex[2], clut [280 + main_color], KPutsSetRGBAll(frame_color).
+  Then glyph = table at 0x36d010 (12-byte entries, index c - 32; u at +0, v at +4); x = gScreenX + kc.offset_x + kc.cursor_x;
+  y = gScreenY + kc.offset_y / gResV_div + kc.cursor_y; w = kc.moji_w; h = kc.glyph_h / gResV_div; z stores 108/36/60/84;
+  u = glyph.u + 1, u1 = u + 22; v = glyph.v + 1, v1 = v + 30; stores x0 80/32, x1 104/56, u0 72/24, u1 96/48, y0 58/34,
+  y1 106/82, v0 50/26, v1 98/74; `if (mode) KPutsSpAnimeSet(kc.sp_enabled, 1, mode, 0...)` (re-reads sp_enabled, no id local);
+  sp_enabled++; no last_x/last_y writes. Use the JP plain shape (shared x/y/w/h, short xyz) under `#if DW2_REGION >= DW2_REGION_US`,
+  keep JP byte-identical, trial with `python -B docs/wf/rtry.py src/game_c/044_kanji/KMakeSp.c --diff KMakeSp`. The glyph
+  table symbol needs a name/binding (rtry reports underived US bindings; add `"bindings_us"` for them).
+- r130 (11-26 18:17Z to ~21:05Z): KMakeSp MATCH, plain C, no devices (Fable's s3 source 292b17cc installed under s2's claim as
+  96e137cf, merged main a8589ae9, gate OK + recorded). JP has no unmatched rows left in s2. The asm-device route (best 55 on -edetach,
+  52 on -edetach-easmdel; drafts in docs/local/s2_tools/r130/) is superseded. What worked: shared x/y/w/h reused for the screen and
+  uv rectangles (global pseudos, so local-alloc does not tie them), mul_acc right/bottom, `y = fr*size; ... y += 1;` (s2, uv block
+  exact at 31), short xyz fields, direct kc.sprite[id] reads. Lesson: when every device draft shares the same register residues, the
+  plain source structure is wrong; look for variable reuse first. Guest kl/sem.py now passes -I include (044_kanji.h includes
+  region.h since 11-26 18:16). The US region pass could not compile main's KMakeSp.c (note in the gate run).
 - r129 (11-26 15:30Z to ~18:40Z, KMakeSp only, lead + helpers kp..lb): best 73 -> 57 at 840 B, sem.py OK (docs/local/s2_tools/r129/la_57.c.txt
   = guest s2/r129/b57.c = s2/la/h1/best_57.c; FAKEMATCH, NOT installed; plain 304 stays). Drafts kp_68, kt_67, ku_65, kw_63, kx_58..62 there too.
   Path: kp dropped 5 of bA75's 6 `right` asm refs (mw/right qty priority 2686 -> 1162: mh/product/quotient t0, gScreenY+kc.y t1, mw t2 as
