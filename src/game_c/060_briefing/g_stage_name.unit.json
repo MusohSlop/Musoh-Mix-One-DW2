@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-E/bindings/slot_E96.json"
+ ],
+ "functions": [
+  "0x2aafd0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:E/slot_E96@990721+as991111.G8.c.R+slot_E96",
+ "bindings_us": "src/game_c/060_briefing/g_stage_name.bindings_us.json",
+ "bindings": "src/game_c/060_briefing/g_stage_name.bindings.json"
+}

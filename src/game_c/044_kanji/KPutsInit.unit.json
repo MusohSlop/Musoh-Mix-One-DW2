@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-B/build/slot_B_kpinit_bindings.json"
+ ],
+ "functions": [
+  "0x25dc50"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:B/slot_B_kpinit@991111+as991111.G8.c.R+slot_B_kpinit_bindings",
+ "bindings": "src/game_c/044_kanji/KPutsInit.bindings.json"
+}

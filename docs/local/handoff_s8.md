@@ -12,3 +12,7 @@ For main's proof: include/ edits in 066_gameflow.h (US maindata.resume at 0x3e9c
 InitAimingTarget (.lit4), each confirmed from the US instruction. ItemResultSaveGame keeps its jal with
 `do { coninue_preper(); } while (0);` (cc1 refuses a sibcall inside a loop nest). GSPRM_InitGourTexPacket_EXT
 writes the call argument and quad pointer as separate expressions so cse does not merge them.
+
+Round 2 (11-26 21:40Z+): 067_stage_init and 071_gagedisp (8 rows, from s4's uncommitted draft) US MATCH in rtry,
+JP 10/10. include/071_gagedisp.h has the US EnemyPacket layout and MKNJ glyph macros; its new gScreenY/gResV_div
+volatile extern carries a FAKEMATCH tag (route B, as 003_system.h).
