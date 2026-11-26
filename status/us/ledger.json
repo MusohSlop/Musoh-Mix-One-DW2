@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T22:43:08+00:00",
+ "generated_utc": "2026-11-26T22:57:08+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -9677,8 +9677,8 @@
    "size": 800,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsMain.c",
    "jp_address": "0x25ba88"
   },
   {
@@ -9717,8 +9717,8 @@
    "size": 504,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KWindowCentering.c",
    "jp_address": "0x25c7e0"
   },
   {
@@ -9797,8 +9797,8 @@
    "size": 648,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsLoop.c",
    "jp_address": "0x25d558"
   },
   {
@@ -9807,8 +9807,8 @@
    "size": 472,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsR2L.c",
    "jp_address": "0x25d7c8"
   },
   {
@@ -9877,8 +9877,8 @@
    "size": 1768,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsVifTrans.c",
    "jp_address": "0x25e358"
   },
   {
@@ -10197,8 +10197,8 @@
    "size": 292,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsDotStrLen.c",
    "jp_address": null
   },
   {
@@ -15797,8 +15797,8 @@
    "size": 7200,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/060_briefing/Bri_init.c",
    "jp_address": "0x2a1578"
   },
   {
@@ -15817,8 +15817,8 @@
    "size": 1712,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/set_menu_VS.c",
    "jp_address": "0x2a3870"
   },
   {
