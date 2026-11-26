@@ -345,3 +345,23 @@ It replaces the reconstructed rules 07, 08 and 11 to 14. Checked 11-25 with the 
 Full proof of 856eb19c, which also moves the 26 exact units of 098_feffect to the profile: 3,685 exact, 0 failed claims, none lost (pinned 21:41Z, merge 87fbecc3).
 
 Bulk move, full proof of b0b9f8fc: all 431 sidecars on -olddor and -divnop-olddor (422 exact, 9 open) moved to -divnop-1104, own assembler and flags kept: 3,691 exact (3,028 + 458 + 205), 0 failed claims, none lost (merge ac4a92d9, proof base 280e9d34). No sidecar uses 07, 08 or 11 to 14 any more. Their binaries and archives stay for the record. The 13 open rows score the same on -divnop-olddor and -divnop-1104 (local-runtime/pin15/open15.tsv).
+
+## Empty-template asm after reload (16, 16b)
+
+`16-sched-empty-asm.patch` and `16b-sched2-delete-empty-asm.patch` are reconstructions for the decomp, not historical sources (decision 10, 11-26). They serve the zero-byte `__asm__("" : ...)` FAKEMATCH device that `gate.py` accepts since 11-26 01:15Z: such an asm emits nothing, but on stock 990721 it stays in sched2, takes one of the R5900's two issue slots per cycle (mips.h defines no `MD_SCHED_VARIABLE_ISSUE`) and keeps its dependences. Both patches add `dw2_empty_asm_p` to `haifa-sched.c` (an `ASM_INPUT ""`, or an `ASM_OPERANDS` with template `""` alone or inside a `SET` or `PARALLEL`).
+
+| Profile | Build variant | Patches | Effect after reload |
+| --- | --- | --- | --- |
+| `2.9-ee-990721-divnop-1104-easm` | `divs-1104-easm` | 02, 15, 16 | an empty asm takes no sched2 issue slot (its dependences stay) |
+| `2.9-ee-990721-divnop-1104-easmdel` | `divs-1104-easmdel` | 02, 15, 16, 16b | every empty asm becomes a deleted note at the start of sched2, and sched1's LOG_LINKS to it are dropped, so it orders only the passes before reload |
+
+Neither changes a function without an empty-template asm. No unit on main contains one (11-26). Full proof of 9d51bab6: 3,700 exact (3,036 + 459 + 205), 0 failed claims, none lost (refresh a157e475, merge ec30fb30, proof base a157e475). Checked 11-26 with the final stripped binaries (easm cc1 `a29f16b2`, cc1plus `d0ff6b85`; easmdel cc1 `301d5d10`, cc1plus `83dd0738`):
+
+| Check | Result |
+| --- | --- |
+| 457 exact sidecar units on -divnop-1104 (C and C++), own assembler and flags, compiler swapped | 457 of 457 MATCH on -easm, 457 of 457 on -easmdel |
+| s3's SetGraphicMode draft asm52 (memory-clobber empty asm) | 52 on -divnop-1104, 76 on -easm, 46 on -easmdel |
+| s3's SetGraphicMode drafts asm58 / mka97 | 58 / 97 on -divnop-1104, 72 / 94 on -easm, 72 / 88 on -easmdel |
+| s3's OMakeMsgVifgt draft asm12 | 12 on all three |
+
+`gate.py` counts both profiles as their `-divnop-1104` sibling for the same-file profile rule. Archives `dw2-rebuilt-toolchain-divnop-1104-easm.tar.gz` (`5b327743`) and `dw2-rebuilt-toolchain-divnop-1104-easmdel.tar.gz` (`43f61a2d`), hashes in `tools/ee-gcc-variants/PROVENANCE-990721-rebuilt.json`; `docs/local/restore_runtime.sh` extracts both.
