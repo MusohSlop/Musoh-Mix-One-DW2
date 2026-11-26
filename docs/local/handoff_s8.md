@@ -29,3 +29,14 @@ transfer the claims before gating). s2's 32243449 (046_situmes.h, for main) and 
   1536 vs 1548: maindata.player*80 computed twice and 0xbbe00 hoisted around the dead point[] stores; Bobj restore
   loop shape). Drafts: local-runtime/us2/s8_tools/drafts (outside the repo; region-only units, copy into
   src/game_c/016_comalgo/). set_army_data re-profiled to 990721-divnop-1104 + 991111-01-swap (commit e38c1c17).
+
+Round 4 (11-26 22:10Z-23:30Z): 060_briefing main units from s3 (us_owners 50e6b81d; set_j_bu, set_BriLoopMoji, g_kPutNum
+back to s3, Bri_main to s6 with WIP branch s8-brimain-wip e45aa321). Base: main 2eeb30cf + s3 879cbbc0.
+All five of mine US MATCH, JP MATCH; branch-wide rtry of src/game_c/060_briefing/*.c: every unit JP MATCH, US all MATCH
+except Bri_main (s6) and set_menu_VS (s3).
+- set_sh_moji ade339ec: bindings_us .sdata.eof 0x3e2348, .rodata 0x3d7f48 (confirmed from lui/addiu).
+- g_get_heiryoku 2ab10039: sidecar drops -fno-gcse (US built with gcse on); index-form loop addresses match both regions.
+- set_jr_moji c3d83e16: US rewrite; swap temp t reused so global-alloc places the loaded y (local-alloc ties it otherwise).
+- Bri_init 6c9a44c3: spill order = gcse PRE reaching regs in hash-bucket order, hash (14029+P+K) mod S, S=max_cuid/2|1;
+  a dead duplicated group_info store (FAKEMATCH route B) raises S 971 -> 975. Main judges the tag.
+Tools (session scratch, may vanish): scratchpad bt3.py/dmp.py (S/P per variant, RTL dumps), jr2/fd.py (full diff).
