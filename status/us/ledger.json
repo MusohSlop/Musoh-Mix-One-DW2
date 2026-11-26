@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T22:57:08+00:00",
+ "generated_utc": "2026-11-26T23:11:14+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -9617,8 +9617,8 @@
    "size": 628,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsLoopPlConvert.c",
    "jp_address": "0x25acb0"
   },
   {
@@ -9667,8 +9667,8 @@
    "size": 456,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/tango_tani_kaigyou.c",
    "jp_address": null
   },
   {
@@ -9707,8 +9707,8 @@
    "size": 712,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsVifcodeSort.c",
    "jp_address": "0x25c428"
   },
   {
@@ -9827,8 +9827,8 @@
    "size": 276,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsPlconClear.c",
    "jp_address": "0x25f910"
   },
   {
@@ -9837,8 +9837,8 @@
    "size": 112,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KPutsStandard.c",
    "jp_address": "0x25dbb8"
   },
   {
@@ -10327,8 +10327,8 @@
    "size": 100,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/mojidumewx.c",
    "jp_address": null
   },
   {
@@ -15907,8 +15907,8 @@
    "size": 1340,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/set_jr_moji.c",
    "jp_address": "0x2a5ef8"
   },
   {
@@ -15977,8 +15977,8 @@
    "size": 7980,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/060_briefing/Bri_main.c",
    "jp_address": "0x2a8070"
   },
   {
