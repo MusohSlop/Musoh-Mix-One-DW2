@@ -19,6 +19,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r132 (11-26 22:00Z-23:00Z, US lane, Opus 5.5 thread): 044 split (s3: KPutsVifTrans/Main/Loop/R2L/KWindowCentering/tango_tani_kaigyou/KPutsDotStrLen/mojidumewx; s8: PutKanji). s2 US MATCHes: KPutsVifcodeSort (KC_ENTRIES bound, `for(i=0,count=0;...)`), KPutsLoopPlConvert (US body, LOOP_NO_STRING 0x80, per-sprite vertex edges), KPutsStandard (unsigned cell = 28 local right after kc.x = 16), KPutsPlconClear (final KPutsVifcodeSort call inside do/while(0): cc1 does not tail-call inside an open loop, giving frame + jal). Tip 2500e82c gate OK + recorded. Drafts for s3's rows on local branch s2-wip-for-s3 (43d507d8). LESSON: rtry has no lock; one rtry per worktree at a time, so helpers run serially. Standing by: coordinator 22:57Z says only owned rows remain (Write2048 s3, MKNJ_DrawName s6, PutKanji s8); parked rows come to s2.
 - r131 (11-26 21:10Z-22:20Z, US lane, Opus 5.5 thread): US KMakeSp MATCH (plain C: US-only ASCII-glyph body, i = c - 32 as its
   own variable, x = cell.u; x += 1; bindings_us gAsciiCell 0x36d010); main merged it with the first header + 18 migrations (4bfad369).
   Then three helper passes over 044_kanji (brief local-runtime/us2/tu_helper_brief.md): rtry 71 of 80 US rows MATCH, JP 84/84.
