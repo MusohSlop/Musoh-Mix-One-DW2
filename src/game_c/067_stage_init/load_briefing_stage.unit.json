@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-E/bindings/slot_E114.json"
+ ],
+ "functions": [
+  "0x2b7d38"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:E/slot_E114@990721+as991111.G8.c.R+slot_E114",
+ "bindings": "src/game_c/067_stage_init/load_briefing_stage.bindings.json"
+}
