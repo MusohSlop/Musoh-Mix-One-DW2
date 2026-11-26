@@ -171,27 +171,27 @@ int set_message(int line)
         case 0:
             if (situ_mes_data[id][4] == 1) {
                 if ((timer == 14 && (kind == 1 || kind == 2)) || (timer == 1 && kind == 2))
-                    sprintf(situation_data.name, name_table[0]);
+                    sprintf(SITU_NAME, name_table[0]);
                 else if (timer == 2 && (kind == 1 || kind == 14))
-                    sprintf(situation_data.name, name_table[1]);
+                    sprintf(SITU_NAME, name_table[1]);
                 else if (timer == 11 && kind == 3)
-                    sprintf(situation_data.name, name_table[2]);
+                    sprintf(SITU_NAME, name_table[2]);
                 else if (timer == 3 && kind == 21)
-                    sprintf(situation_data.name, name_table[3]);
+                    sprintf(SITU_NAME, name_table[3]);
                 else if (unit_data_table[kind][1] <= unit_data_table[timer][1])
-                    sprintf(situation_data.name, name_table[4], chara_name[timer]);
+                    sprintf(SITU_NAME, name_table[4], chara_name[timer]);
                 else
-                    sprintf(situation_data.name, chara_name[timer]);
-                sprintf(situation_data.text, situation_message[id], chara_name[kind], situation_data.name);
+                    sprintf(SITU_NAME, chara_name[timer]);
+                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], SITU_NAME);
             } else {
-                sprintf(situation_data.text, situation_message[id], chara_name[kind], chara_name[timer]);
+                sprintf(SITU_TEXT, situation_message[id], chara_name[kind], chara_name[timer]);
             }
             break;
         case 1:
-            sprintf(situation_data.text, situation_message[id], point_name[timer]);
+            sprintf(SITU_TEXT, situation_message[id], point_name[timer]);
             break;
         case 2:
-            sprintf(situation_data.text, situation_message[id], chara_name[kind], timer / 50 * 50);
+            sprintf(SITU_TEXT, situation_message[id], chara_name[kind], timer / 50 * 50);
             break;
         }
         if (situ_mes_data[id][5] == 1) {
@@ -199,13 +199,13 @@ int set_message(int line)
 
             pos.x = situation_data.point[0][0].x;
             pos.z = situation_data.point[0][0].z;
-            SaveSituation(situation_data.text, &pos, &extra);
+            SaveSituation(SITU_TEXT, &pos, &extra);
         }
         KPutsStandard();
         if (situ_mes_data[id][3])
             KWindowMojiSize(situ_mes_data[id][3]);
         KWindowSetCentering(1);
-        ret = KPutsR2L(situation_data.text, line);
+        ret = KPutsR2L(SITU_TEXT, line);
         KPutsBCol(ret >> 8, color);
         if (color == 0 || color == 4)
             KPutsSeatCaution(0, 0);

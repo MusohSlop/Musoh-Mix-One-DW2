@@ -155,6 +155,9 @@ void scenario_kanto_allies(void)
                         situ_push_message(95, 0, 0, 49200.0f, 14500.0f);
                         situ_push_message(247, 1, other->army, 0, 0);
                         algo_buff.flag[11] = 1;
+#if DW2_REGION >= DW2_REGION_US
+                        algo_buff.flag[16] = 1;
+#endif
                     } else {
                         situ_push_message(274, 0, 0, 50500.0f, 17500.0f);
                         situ_push_message(96, 0, 0, 50500.0f, 17500.0f);
@@ -165,7 +168,11 @@ void scenario_kanto_allies(void)
             }
         }
     }
+#if DW2_REGION >= DW2_REGION_US
+    if (algo_buff.flag[16] && !(maindata.time & 1)) {
+#else
     if (algo_buff.flag[11] && !algo_buff.flag[13] && !(maindata.time & 1)) {
+#endif
         other = &group_info[0][0];
         for (j = 0; j < 255; j++, other++) {
             if (!other->hidden && other->unit == 145 && other->map_x == 11 && other->map_y == 3)
@@ -193,7 +200,7 @@ void scenario_kanto_allies(void)
             }
         }
     }
-    if (!algo_buff.flag[15] && algo_buff.flag[16]) {
+    if (!algo_buff.flag[15] && algo_buff.flag[SITU_KANTO_POWER_FLAG]) {
         algo_buff.flag[15] = 1;
         situ_push_message(255, 1, 0, 0, 0);
     }
