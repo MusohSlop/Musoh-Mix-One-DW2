@@ -1,7 +1,12 @@
 typedef unsigned long long u64;
 typedef float ModelVector[4] __attribute__((aligned(16)));
 typedef struct { int handles[50], used[50]; } FontSlots;
-typedef union { short v[6]; unsigned int words[3]; } Cl3Pos;
+#include "068_stgclear.h"
+#if DW2_REGION >= DW2_REGION_US
+typedef union { short v[STG_XY_W]; u64 words64[2]; } Cl3Pos;
+#else
+typedef union { short v[STG_XY_W]; unsigned int words[3]; } Cl3Pos;
+#endif
 struct Cl3Packet { char vif[16]; u64 tag[2]; char background[160]; };
 struct Clear3 {
     char modes[2][1440], env[2][144];
@@ -156,23 +161,43 @@ void stgclear3_init(void)
     for (i = 0; i < cl3buf->shown; i++) {
         const Cl3RectPair *glyphs = cl3_mj_xy.values;
         const Cl3RectPair *g1 = &cl3_mj_xy.values[1];
+#if DW2_REGION >= DW2_REGION_US
+        const Cl3Pos *r01 = &cl3_mj_xy.values[0].rows[1];
+        const Cl3Pos *r11 = &cl3_mj_xy.values[1].rows[1];
+#endif
         short *v = xy.rect.v;
         tmp = i * 28;
         g_strcpy2(cl3buf->text, cl3_data[0]);
+#if DW2_REGION >= DW2_REGION_US
+        xy.rect = glyphs[0].rows[0];
+#else
         xy.head = glyphs[0].words64[0];
         xy.rect.words[2] = glyphs[0].rows[0].words[2];
+#endif
         v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->order[i]);
+#if DW2_REGION >= DW2_REGION_US
+        xy.rect = *r01;
+#else
         xy.rect = glyphs[0].rows[1];
+#endif
         v[1] += tmp;
         g_set_font_moji3(&cl3buf->font, chara_name[cl3buf->rank[i * 3]], xy.rect.v, 0);
         g_strcpy2(cl3buf->text, cl3_data[1]);
+#if DW2_REGION >= DW2_REGION_US
+        xy.rect = g1->rows[0];
+#else
         xy.head = g1->words64[0];
         xy.rect.words[2] = g1->rows[0].words[2];
+#endif
         v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->rank[i * 3 + 1]);
         g_strcpy2(cl3buf->text, cl3_data[2]);
+#if DW2_REGION >= DW2_REGION_US
+        xy.rect = *r11;
+#else
         xy.rect = glyphs[1].rows[1];
+#endif
         v[1] += tmp;
         g_kPutNum3(&cl3buf->font, cl3buf->text, xy.rect.v, cl3buf->rank[i * 3 + 2]);
     }

@@ -1,5 +1,6 @@
 #include "042_maindata.h"
 #include "060_briefing.h"
+#include "068_stgclear.h"
 
 typedef unsigned long long u64;
 typedef float Matrix[4][4] __attribute__((aligned(16)));
@@ -22,7 +23,7 @@ typedef struct {
 typedef struct {short xy[4],uv[4],texture;} StarTemplate;
 extern StageClear *cl0buf;
 extern volatile int gResV_div;
-extern short cl0_mj_xy[7][6],cl0_g_xy[4][4];
+extern short cl0_mj_xy[7][STG_XY_W],cl0_g_xy[4][4];
 extern StarTemplate cl0_star_xy[2];
 extern const char *cl0_moji[5];
 extern u64 GR_TAG[2],SPTEX_TAG[2];
@@ -120,7 +121,7 @@ void stgclear0_init(void){
  for(i=0;i<2;++i){
   Font *font=&cl0buf->font;
   const char *name=g_stage_name(i,-1,-1,1);
-  g_set_font_moji3(font,name,cl0_mj_xy[i+5],0);
+  g_set_font_moji3(font,name,cl0_mj_xy[i+5],STG_STNAME_ARG);
  }
  cl0buf->last_replay_frame=maindata.time/1800;
  g_IntMinMaxClip(&cl0buf->last_replay_frame,0,199);

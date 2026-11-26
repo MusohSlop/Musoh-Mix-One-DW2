@@ -18,6 +18,9 @@ extern void ClearDispModel(void *),GetOriginalWeaponID(int,int *,int *),run_fram
 struct DisplayWeapons;
 struct WeaponUnit;
 extern struct DisplayWeapons *SetDispModelWeapon(struct WeaponUnit *,int,int);
+#if DW2_REGION >= DW2_REGION_US
+extern void g_set_font_mojiF(void *,const char *,int,int,int,int,int,int,int,int);
+#endif
 extern void g_all_clear_font_moji(void *),KWindowPutType(int),g_kWindowCol(int,int);
 extern int g_set_font_moji(void *,const char *,int,int,int,int,int);
 extern char *g_stage_name(int,int,int,int);
@@ -132,20 +135,33 @@ void set_charsel(void)
  }
  for(i=27,o=csel_buff->obj;i>=0;i--,o++)run_frame0(&o->model);
  g_all_clear_font_moji(csel_buff->font);
- KWindowPutType(2);g_kWindowCol(15,15);
+ CSEL_PUT_TYPE(2);g_kWindowCol(15,15);
+#if DW2_REGION >= DW2_REGION_US
+ g_set_font_moji(csel_buff->font,chara_name[chara],0xd0,0x16c,0xf0,0x1c,0);
+#else
  g_set_font_moji(csel_buff->font,chara_name[chara],0xd0,0x16c,0x48,0x18,1);
- KWindowPutType(0);
+#endif
+ CSEL_PUT_TYPE(0);
  if(csel_buff->selecting_side==0){
   for(i=0;i<6;i++)PaintSelection(((SelectionGouraud *)(pk+0xb80)+i),0x100000000ULL);
   return;
  }
- KWindowPutType(2);g_kWindowCol(15,15);
+ CSEL_PUT_TYPE(2);g_kWindowCol(15,15);
+#if DW2_REGION >= DW2_REGION_US
+ /* US: the VS line is drawn with g_set_font_mojiF and its 16 x 24 glyph size. */
+ g_set_font_mojiF(csel_buff->font,"V.S.",0x120,0xf2,0x40,0x18,16,24,1,0);
+ if(maindata.stage==CSEL_STAGE_FREE)i=ssel_buff->current;else i=maindata.scenario;
+ if(chara==15&&csel_buff->side==1)g_set_font_mojiF(csel_buff->font,g_stage_name(0,i,16,0),0x36,0xee,0xe4,0x18,16,24,1,0);
+ else g_set_font_mojiF(csel_buff->font,g_stage_name(0,i,chara,0),0x36,0xee,0xe4,0x18,16,24,1,0);
+ g_set_font_mojiF(csel_buff->font,g_stage_name(1,i,chara,0),0x166,0xee,0xe4,0x18,16,24,1,0);
+#else
  g_set_font_moji(csel_buff->font,"VS",0x12a,0x122,0x2c,0x16,1);
- if(maindata.stage==6)i=ssel_buff->current;else i=maindata.scenario;
+ if(maindata.stage==CSEL_STAGE_FREE)i=ssel_buff->current;else i=maindata.scenario;
  if(chara==15&&csel_buff->side==1)g_set_font_moji(csel_buff->font,g_stage_name(0,i,16,0),0xc6,0x11e,0x60,0x1c,1);
  else g_set_font_moji(csel_buff->font,g_stage_name(0,i,chara,0),0xc6,0x11e,0x60,0x1c,1);
  g_set_font_moji(csel_buff->font,g_stage_name(1,i,chara,0),0x166,0x11e,0x60,0x1c,1);
- KWindowPutType(0);
+#endif
+ CSEL_PUT_TYPE(0);
  for(i=0;i<2;i++){
   sd=((SelectionGouraud *)(pk+0xb80)+i);
   sd->vertex[0].rgba=0x180600000ULL;

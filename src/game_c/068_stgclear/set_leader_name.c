@@ -1,4 +1,5 @@
 #include "042_maindata.h"
+#include "068_stgclear.h"
 
 typedef struct { int handles[50], used[50]; } FontSlots;
 typedef float ReplayVector[4] __attribute__((aligned(16)));
@@ -24,7 +25,11 @@ typedef struct {
 extern LeaderPosition cl0_leader_xy[2];
 extern void g_clear_font_moji(FontSlots *, unsigned int);
 extern void KWindowPutType(int), g_kWindowCol(int, int);
+#if DW2_REGION >= DW2_REGION_US
+extern int g_set_font_mojiF(FontSlots *, const char *, int, int, int, int, int, int, int, int);
+#else
 extern int g_set_font_moji(FontSlots *, const char *, int, int, int, int, int);
+#endif
 
 void set_leader_name(int army)
 {
@@ -38,14 +43,18 @@ void set_leader_name(int army)
 
         /* FAKEMATCH: do/while(0) wrapper. Its loop notes weight the side copy at depth 2, so side
            reaches 14 refs and outranks i for s3 as in the original. */
+#if DW2_REGION >= DW2_REGION_US
+        side = army;
+#else
         do { side = army; } while (0);
+#endif
         for (i = 0; i < 12; i++) {
             if (cl0buf->leader_font_slots[side][i] >= 0) {
                 g_clear_font_moji(&cl0buf->font, cl0buf->leader_font_slots[side][i]);
                 cl0buf->leader_font_slots[side][i] = -1;
             }
         }
-        KWindowPutType(2);
+        STG_PUT_TYPE(2);
         for (i = 0; i < cl0buf->counts[side]; i++) {
             slot = cl0buf->indices[side][i];
             if (slot >= 0) {
@@ -63,19 +72,34 @@ void set_leader_name(int army)
                     g_kWindowCol(15, 15);
                 draw_name:
                     gb = (unsigned char *)group_info;
+#if DW2_REGION >= DW2_REGION_US
+                    x = cl0_leader_xy[side].x;
+                    y = cl0_leader_xy[side].y + slot * 24;
+                    name = chara_name[((GroupInfo *)((side * sizeof(group_info[0]) + ((Army *)((unsigned char *)&maindata + (side * sizeof(maindata.army[0]) + cl0buf->replay_index[side][i] * sizeof(Army))))->leader * sizeof(GroupInfo)) + gb))->data->name];
+#else
                     name = chara_name[((GroupInfo *)((side * sizeof(group_info[0]) + ((Army *)((unsigned char *)&maindata + (side * sizeof(maindata.army[0]) + cl0buf->replay_index[side][i] * sizeof(Army))))->leader * sizeof(GroupInfo)) + gb))->data->name];
                     x = cl0_leader_xy[side].x;
                     y = cl0_leader_xy[side].y + slot * 24;
+#endif
+#if DW2_REGION >= DW2_REGION_US
+                    /* US: 180 x 22 box, 12 x 22 glyphs */
+                    cl0buf->leader_font_slots[side][slot] = g_set_font_mojiF(
+                        &cl0buf->font, name, x, y, 180, 22, 12, 22, 1, 0);
+#else
                     cl0buf->leader_font_slots[side][slot] = g_set_font_moji(
                         &cl0buf->font, name, x, y, 66, 22, 1);
+#endif
                     /* FAKEMATCH: identical arms. flow deletes the dead slot++ arms; the sign test gives the
                        hoisted cl0_leader_xy base two loop refs, so it outranks the y base for s6, and jump2
                        deletes the empty test. */
+#if DW2_REGION >= DW2_REGION_US
+#else
                     if ((int)cl0_leader_xy < 0) slot++; else slot++;
+#endif
                     break;
                 }
             }
         }
-        KWindowPutType(0);
+        STG_PUT_TYPE(0);
     }
 }
