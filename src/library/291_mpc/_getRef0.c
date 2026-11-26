@@ -66,10 +66,10 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     else
         ctx = (cx >> 1) + (s + bx) + (bxy >> 1);
     cmy = ty >> 3;
-    ac->shift = ty - (cmy << 3);
     fy = cy & 1;
-    cmx = ctx >> 3;
+    ac->shift = ty - (cmy << 3);
     flags = cx & 1;
+    cmx = ctx >> 3;
     offc = ctx - (cmx << 3);
     ac->dst = blk + (row + s + 0x20);
     if (flags) {
@@ -98,6 +98,6 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     *(u_char **)&_mbcont.e[_mbcont.cur].ref0[n] = (u_char *)(ref->buf + idx * 24);
     _mbcont.e[_mbcont.cur].mc0[n] = _rix[mcidx];
     *(u_char **)&_mbcont.e[_mbcont.cur].ref1[n] = (u_char *)(ref->buf + (idx + ref->mbh) * 24);
-    _mbcont.e[_mbcont.cur].mc1[n] = _ri0[sel * 4 | flags | fy * 2];
+    _mbcont.e[_mbcont.cur].mc1[n] = _ri0[sel * 4 | fy * 2 | flags];
     _mbcont.e[_mbcont.cur].nmc++;
 }
