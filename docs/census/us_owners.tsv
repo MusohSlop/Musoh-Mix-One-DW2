@@ -69,7 +69,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x25e5d0	s3	KPutsLoop	648	044_kanji.c	moderate	main
 0x25e858	s3	KPutsR2L	472	044_kanji.c	structural	main
 0x25ea30	s2	KPutsLeftFadein	224	044_kanji.c	structural	legacy
-0x25eb10	s8	KPutsPlconClear	276	044_kanji.c	structural	legacy
+0x25eb10	s2	KPutsPlconClear	276	044_kanji.c	structural	legacy
 0x25ec28	s2	KPutsStandard	112	044_kanji.c	structural	main
 0x25ec98	s2	KPutsInit	116	044_kanji.c	moderate	legacy
 0x25f388	s3	KPutsVifTrans	1768	044_kanji.c	structural	main
