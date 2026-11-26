@@ -90,11 +90,11 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
             ac->flags = 0;
         }
     }
-    ac->stride = 8 << fld;
     bufc = buf + ((cmy - my) * 2 + (cmx - mx)) * 0x180;
     ac->src0 = bufc + (off * 8 + 0x100);
     ac->src1 = bufc + (off * 8 + 0x400);
-    *(u_char **)&_mbcont.e[_mbcont.cur].ref0[n] = (u_char *)(ref->buf + idx * 24);
+    ac->stride = 8 << fld;
+    *(u_char **)((u_char *)&_mbcont.e[0].ref0[n] + _mbcont.cur * 320) = (u_char *)(ref->buf + idx * 24);
     _mbcont.e[_mbcont.cur].mc0[n] = _rix[mcidx];
     *(u_char **)&_mbcont.e[_mbcont.cur].ref1[n] = (u_char *)(ref->buf + (idx + ref->mbh) * 24);
     _mbcont.e[_mbcont.cur].mc1[n] = _ri0[sel * 4 | fy * 2 | flags];
