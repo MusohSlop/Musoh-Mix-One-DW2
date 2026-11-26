@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [],
+ "functions_us": [
+  "0x28a058"
+ ],
+ "tier": "draft",
+ "state": "draft",
+ "us_only": "US-only unit: icon file written in 4096-byte blocks",
+ "note_s6b": "round 2 (s6b, 11-26): NOT MATCH, size now right but score not taken (first diff @0x30 = branch offsets; real diffs: the shared join blocker @0xe0 and the step-1 refill block @0x29c-0x2f8, where the original loads musou_loadp into s1 early, before the us_extra stores, and our 'save' local still schedules differently / an insn extra). Fixed: total 0x1838c with signed int arithmetic (slti: plain 4096 constants, not sizeof), step 1 refills work with 'save = musou_loadp; if (work) { free(work); work = 0; } work = sec_read(lkpos[save->flags & 3][0] + us_extra[0] * 2, 2);' (intended to keep musou_loadp in s1 across free like the original; did not close 0x29c yet - try reading musou_loadp before the us_extra[0]++ or as the first statement of the else block). Only remaining diff is the Write2048 result-join blocker @0xe0: original 'lui v0; addiu v0,v0,2784; lw v0,16(v0)' (an unsplit la, so reorg cannot put it in a delay slot) vs ours 'addiu v0,s4,2784' hoisted into the branch slots. Apply whatever fixes Write2048. | round 3 (s6b, 11-26): not touched; blocked on the Write2048 join (see its note_s6b round 3). | round 4 (s6b, 11-26): not retried; join blocker unsolved, see Mc2ExtGameMakeWrite2048 note_s6b round 4. Refill block FIXED: 'save = musou_loadp;' moved to the top of the else arm, before us_extra[0]++ (draft now 15, was 25, old draft kept as .c.score25.bak; size right, the 0x29c-0x2f8 block matches, only the shared join diff @0xe0 left, same stats as Mc2ExtGameMakeWrite2048.W15)."
+}
