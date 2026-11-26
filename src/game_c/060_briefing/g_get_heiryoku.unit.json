@@ -5,8 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721-divnop-1104",
   "--assembler-version",
-  "2.9-ee-991111-01-swap",
-  "--flag=-fno-gcse"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
