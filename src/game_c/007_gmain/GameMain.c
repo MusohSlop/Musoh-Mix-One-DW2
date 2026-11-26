@@ -26,10 +26,21 @@ int GameMain(void)
     init_horse();
     InitDispData(maindata.chara, maindata.stage, maindata.side);
     InitItem();
+#if DW2_REGION >= DW2_REGION_US
+    if (maindata.continued)
+        load_comalgo();
+    else
+#endif
     init_comalgo();
     init_minimap();
     init_maindata();
     init_player(maindata.chara);
+#if DW2_REGION >= DW2_REGION_US
+    if (maindata.continued) {
+        gPlayerData.w12 = maindata.w3e00;
+        scenario_load_stage_status();
+    }
+#endif
     setup_View();
     {
         VuMatrix m;
