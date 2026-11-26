@@ -1,8 +1,13 @@
+#include "region.h"
 #include "059_evefunc.h"
 
 void KPutsFade(int id, int mode, int frames);
 int KPuts(char *text);
+#if DW2_REGION >= DW2_REGION_US
+void KWindowMojiSize(int pitch, int size);
+#else
 void KWindowMojiSize(int size);
+#endif
 void KWindowPos(int x, int y);
 void *memcpy(void *, const void *, unsigned int);
 char *strstr(const char *, const char *);
@@ -16,7 +21,11 @@ struct EventNameOffsetTable {
 
 void g_SetEventName(int no, int fade)
 {
+#if DW2_REGION >= DW2_REGION_US
+    char buffer[272];
+#else
     char buffer[288];
+#endif
     const char *text;
     const int *names;
     int length;
@@ -41,6 +50,13 @@ void g_SetEventName(int no, int fade)
     text += names[no];
     length = strstr(text, "\n") - text + 1;
     if (length >= 3) {
+#if DW2_REGION >= DW2_REGION_US
+        _sMotEveData.plcon_on[1] = 1;
+        memcpy(buffer, text, length);
+        buffer[length] = 0;
+        KWindowMojiSize(13, 24);
+        KWindowPos(16, 296);
+#else
         _sMotEveData.plcon_on[1] = 1;
         /* FAKEMATCH: (never << 1) & 1 is always 0. cse cannot fold it; combine folds it by nonzero
            bits and deletes the never = length & 1 set, then emits a (use never) at the head of this
@@ -52,6 +68,7 @@ void g_SetEventName(int no, int fade)
         buffer[length] = 0;
         KWindowMojiSize(24);
         KWindowPos((640 - (length / 2 - 1) * 24) >> 1, 337);
+#endif
         _sMotEveData.plcon_id[1] = KPuts(buffer);
         if (fade) {
             KPutsFade(_sMotEveData.plcon_id[1], 0, fade);

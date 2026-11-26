@@ -9,7 +9,7 @@ void TITLE_CrystalDraw(void)
     float level;
     int i, select;
 
-    if (TitleCrystalDisp == 2) {
+    if (TitleCrystalDisp == TITLE_CRYSTAL_OFF) {
         for (i = 0; i < 3; i++)
             CRYSTAL_ClearCrystal(i);
         return;
@@ -48,8 +48,15 @@ void TITLE_CrystalDraw(void)
         if (TitleCrystalOnOff[i]) {
             if (TitleCrystalDisp == 0)
                 CRYSTAL_SetCrystal(i, i, TitleCrystalPos[i], TitleCrystalRot, TitleCrystalCol[i]);
+#if DW2_REGION >= DW2_REGION_US
+            else if (TitleCrystalDisp == 1)
+                CRYSTAL_SetCrystal(i, i + 3, TitleCrystalPos[i], TitleCrystalRot, TitleCrystalCol[i]);
+            else
+                CRYSTAL_SetCrystal(i, i + 5, TitleCrystalPos[i], TitleCrystalRot, TitleCrystalCol[i]);
+#else
             else
                 CRYSTAL_SetCrystal(i, i + 3, TitleCrystalPos[i], TitleCrystalRot, TitleCrystalCol[i]);
+#endif
         } else
             CRYSTAL_ClearCrystal(i);
     }

@@ -1,10 +1,10 @@
 {
-  "generated_utc": "2026-11-26T16:14:35+00:00",
+  "generated_utc": "2026-11-26T17:14:47+00:00",
   "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "/home/dw2/wt/mainscratch"
   ],
-  "units": 2658,
+  "units": 2670,
   "units_by_kind": {
     "legacy": {
       "units": 996,
@@ -13,9 +13,9 @@
       "counted_functions": 1696
     },
     "wave": {
-      "units": 1548,
+      "units": 1560,
       "units_failed": 0,
-      "claimed_functions": 2051,
+      "claimed_functions": 2075,
       "counted_functions": 1901
     },
     "sdk": {
@@ -132,5 +132,5 @@
     }
   },
   "warnings": [],
-  "seconds": 455.8
+  "seconds": 420.2
 }
