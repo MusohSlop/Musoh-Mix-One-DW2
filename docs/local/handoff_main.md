@@ -140,6 +140,9 @@ Restart it after it exits. Disable the task only through Daniel.
   Nothing waits in the cycle (22:10Z no new tips). s2 r115's PadFlush re-profile request is already done (f2ffabca).
 - 11-25 23:10Z hourly cycle: s2 6490230d and s3 93943741 (InitEnvelope__10CModelData, 960 B, FAKEMATCH): 3,695/3,704, 1,175,948 B, 99.34%, 9 left.
   Open: s2 InitGraphics 2, KMakeSp 308, _getRef0 611; s3 SetGraphicMode 65, WriteFrameBuffer 8. Inodes 82%. Watcher restarted.
+- 11-25 23:45Z ruling (standing approval): no header change for _getRef0's ref0/ref1 (include/288_mpeg.h:177 `u_int ref0[4]`). The exact sibling
+  _motionComp0 reads them as integers (`& 0x0fffffff`), so u_char * would mean editing an exact unit for no byte gain; _getRef0 (295,
+  nonmatching) keeps its local cast. Revisit only if _getRef0 reaches MATCH and the cast is its last device.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next

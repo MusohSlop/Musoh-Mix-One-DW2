@@ -25,9 +25,9 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     else
         tx = (mvxx >> 1) + (by + bx) + bxy;
     my = ty >> 4;
-    ay->shift = ty - (my << 4);
     mx = tx >> 4;
     idx = my * ref->mbh + mx;
+    ay->shift = ty - (my << 4);
     ay->dst = blk + (row + by) * 2;
     fy = mvx & 1;
     off = tx - (mx << 4);
@@ -54,25 +54,27 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     flagsc = sel * 4;
     buf = _mbcont.e[_mbcont.cur].buf + n * 0x600;
     mcidx = flagsc | fy * 2 | flags;
-    ay->stride = 16 << fld;
+    cnt = 16 << fld;
+    ay->stride = cnt;
     ay->src1 = buf + (off * 16 + 0x300);
     ay->src0 = buf + off * 16;
 
+    s = by >> 1;
     cy = mvx / 2;
     cx = mvxx / 2;
     hc = h >> 1;
     ty = (cy >> 1) + (mvy >> 1);
     if (fld)
-        ctx = (cx >> 1) * 2 + ((by >> 1) + bx) + (bxy >> 1);
+        ctx = (cx >> 1) * 2 + (s + bx) + (bxy >> 1);
     else
-        ctx = (cx >> 1) + ((by >> 1) + bx) + (bxy >> 1);
+        ctx = (cx >> 1) + (s + bx) + (bxy >> 1);
     cmy = ty >> 3;
     ac->shift = ty - (cmy << 3);
     fy = cy & 1;
     cmx = ctx >> 3;
     flags = cx & 1;
     offc = ctx - (cmx << 3);
-    ac->dst = blk + (row + (by >> 1) + 0x20);
+    ac->dst = blk + (row + s + 0x20);
     if (flags) {
         if (offc + (hc << fld) > 7) {
             cnt = (8 >> fld) - (offc >> fld) - 1;
