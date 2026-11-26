@@ -54,7 +54,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x25c588	s2	KPutsSeatControlFade	640	044_kanji.c	moderate	legacy
 0x25c808	s2	KMakeSp	644	044_kanji.c	structural	main
 0x25ca90	s2	PutKanji	360	044_kanji.c	structural	legacy
-0x25cbf8	s7	tango_tani_kaigyou	456	044_kanji.c	new	none
+0x25cbf8	s3	tango_tani_kaigyou	456	044_kanji.c	new	none
 0x25cdc0	s3	KPutsMain	800	044_kanji.c	structural	main
 0x25d0e0	s2	KPutsSeatColor	312	044_kanji.c	operand	main
 0x25d218	s2	KPutsSeatSub	756	044_kanji.c	moderate	main
@@ -103,7 +103,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x260628	s2	KPutsClear	52	044_kanji.c	structural	legacy
 0x260660	s2	KPutsVIFGTCopy	156	044_kanji.c	structural	legacy
 0x260700	s2	KPutsStrLen	168	044_kanji.c	moderate	main
-0x2607a8	s7	KPutsDotStrLen	292	044_kanji.c	new	none
+0x2607a8	s3	KPutsDotStrLen	292	044_kanji.c	new	none
 0x2608d0	s2	KPutsPlconXYGet	188	044_kanji.c	structural	legacy
 0x260aa8	s2	KPutsPlAlphaSet	292	044_kanji.c	moderate	legacy
 0x260bd0	s2	KPutsPlRGBSet	216	044_kanji.c	moderate	legacy
@@ -113,7 +113,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x260dc0	s2	KPutsSspfSpace	64	044_kanji.c	operand	legacy
 0x260e00	s2	KPutsKspfSpace	64	044_kanji.c	operand	legacy
 0x260e40	s2	KPutsPlconSpace	64	044_kanji.c	operand	legacy
-0x260e80	s7	mojidumewx	100	044_kanji.c	new	none
+0x260e80	s3	mojidumewx	100	044_kanji.c	new	none
 0x260ee8	s2	_luspr	152	044_kanji.c	moderate	legacy
 0x260f80	s2	_xuspr	152	044_kanji.c	moderate	main
 0x2610b0	s7	InitSnd	1004	045_msnd.c	moderate	main
