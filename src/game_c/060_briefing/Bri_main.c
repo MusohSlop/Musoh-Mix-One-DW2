@@ -129,6 +129,40 @@ static __inline__ void clip_ptr(int *value, int low, int high)
     if (*value < low) *value = low;
 }
 
+#if DW2_REGION >= DW2_REGION_US
+/* US: pad 0x400 (no stage text, no menu fade) blanks menu sprites 0-2 and the gour[3]/[4] frame for one
+   frame; the next two frames rebuild them as Bri_init does. Packet views and helpers as in Bri_init. */
+typedef struct BriInitSprt { u64 tag[2]; u64 rgba; u16 u0, v0; int pad1c; u16 x0, y0; int z0;
+    u16 u1, v1; int pad2c; u16 x1, y1; int z1; u64 pad38; } __attribute__((aligned(16))) BriInitSprt;
+typedef struct BriInitVtx { u64 rgba; u16 x, y; int z; } BriInitVtx;
+typedef struct BriInitGour { u64 tag; BriInitVtx v[4]; u64 pad48; } BriInitGour;
+typedef struct BriInitPacket { unsigned int vif[4]; u64 gif[2]; BriInitSprt spr[14]; u64 tag3a0[2];
+    BriInitSprt bar[18]; u64 tag830[2]; BriInitGour gour[9]; } BriInitPacket;
+extern short bf_sp_data[][9];
+extern volatile int gScreenX, gScreenY, gResV_div;
+extern void g_init_SpriTex(BriInitSprt *, int), init_gour(BriInitGour *, int);
+static __inline__ void us_set_init_data(int *out, short *in, int type)
+{ out[0] = in[0]; out[2] = in[2]; if (type < 1) type = 1;
+  if (type == 1) { out[1] = in[1]; out[3] = in[3]; } else { out[1] = in[1] >> 1; out[3] = in[3] >> 1; } }
+static __inline__ void us_add_gscreen(int *v) { v[0] += gScreenX; v[1] += gScreenY; v[2] += gScreenX; v[3] += gScreenY; }
+static __inline__ void us_sll_4(int *v) { v[0] <<= 4; v[1] <<= 4; v[2] <<= 4; v[3] <<= 4; }
+static __inline__ void us_set_sprt_xyz(BriInitSprt *p, int *v, int z)
+{ p->x0 = v[0]; p->y0 = v[1]; p->z0 = z; p->x1 = v[2]; p->y1 = v[3]; p->z1 = z; }
+static __inline__ void us_set_gour_xyz(BriInitGour *p, int *v, int z)
+{ p->v[0].x = v[0]; p->v[0].y = v[1]; p->v[0].z = z; p->v[1].x = v[2]; p->v[1].y = v[1]; p->v[1].z = z;
+  p->v[2].x = v[0]; p->v[2].y = v[3]; p->v[2].z = z; p->v[3].x = v[2]; p->v[3].y = v[3]; p->v[3].z = z; }
+static __inline__ void us_set_sprt_uv(BriInitSprt *p, int *v) { p->u0 = v[0]; p->v0 = v[1]; p->u1 = v[2]; p->v1 = v[3]; }
+#define BRI_US_PACKET ((BriInitPacket *)((char *)brbuf + ((*(s32 *)0x70003FFC * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0)))
+#define BRI_US_SPRITES(colour) \
+    for (i = 0; i < 3; i++) { \
+        BriInitSprt *s = &p->spr[i]; \
+        g_init_SpriTex(s, bf_sp_data[i][8] + 80); \
+        {short (*sp)[9] = bf_sp_data; sp += i; us_set_init_data(rect, *sp, gResV_div);} \
+        us_add_gscreen(rect); us_sll_4(rect); us_set_sprt_xyz(s, rect, 0xfff8); \
+        us_set_init_data(rect, bf_sp_data[i] + 4, 1); us_sll_4(rect); us_set_sprt_uv(s, rect); \
+        colour; \
+    }
+#endif
 s32 Bri_main(void) {
     s32 result;
     s32 ret;
@@ -156,6 +190,9 @@ s32 Bri_main(void) {
     s32 menu_changed;
     s32 side;
     s32 update_text;
+#if DW2_REGION >= DW2_REGION_US
+    int redraw = 0;
+#endif
     s32 var_v0;
     s32 var_v0_2;
     s64 temp_a0_5;
@@ -190,6 +227,43 @@ s32 Bri_main(void) {
     result = Bri_fade_loop(0);
     {
         while (result == 0) {
+#if DW2_REGION >= DW2_REGION_US
+            if ((pad_tr & 0x400) && brbuf->stage6628 == 0 && brbuf->menu_fade == 0) {
+                BriInitPacket *p;
+                BriInitGour *g;
+                int i, rect[4];
+
+                Bri_draw(1);
+                p = BRI_US_PACKET;
+                BRI_US_SPRITES(s->rgba = 0x100000000ULL)
+                g = &p->gour[3];
+                init_gour(g, 1); rect[0] = rect[1] = rect[2] = rect[3] = 0; us_set_gour_xyz(g, rect, 0xfff8);
+                g = &p->gour[4];
+                init_gour(g, 1); us_set_gour_xyz(g, rect, 0xfff8);
+                redraw = 2;
+                kSndWrapFlush(1);
+                wait_vsync();
+                continue;
+            }
+            if (redraw != 0) {
+                BriInitPacket *p;
+                BriInitGour *g;
+                int i, rect[4];
+
+                Bri_draw(1);
+                redraw--;
+                p = BRI_US_PACKET;
+                BRI_US_SPRITES(if ((unsigned)i < 3) s->rgba = 0x180606060ULL)
+                g = &p->gour[3];
+                init_gour(g, 1); rect[0] = rect[1] = rect[2] = rect[3] = 0; us_set_gour_xyz(g, rect, 0xfff8);
+                g->v[1].rgba = g->v[0].rgba = 0x180606060ULL;
+                g->v[3].rgba = g->v[2].rgba = 0x180200000ULL;
+                g = &p->gour[4];
+                init_gour(g, 1); us_set_gour_xyz(g, rect, 0xfff8);
+                g->v[1].rgba = g->v[0].rgba = (g - 1)->v[2].rgba;
+                g->v[3].rgba = g->v[2].rgba = (g - 1)->v[0].rgba;
+            }
+#endif
             if (update_text == 1) {
                 update_text = 0;
                 loop_text = set_BriLoopMoji();
