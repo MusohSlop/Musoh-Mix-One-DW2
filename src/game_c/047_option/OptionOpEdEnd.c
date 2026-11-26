@@ -1,6 +1,8 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 struct Message170{int active,style,packet,animation[20];struct Message170*next;};
 struct List170{int flags;struct Message170*head;};
-struct Option170{char p0[0x38d70];int ended;unsigned ticks;char p1[0x38ee8-0x38d78];int abort;struct List170 list[173];char p2[0x4af14-0x39454];int effect[24];};
+struct Option170{char p0[0x38d70];int ended;unsigned ticks;char p1[(0x38ee8 + OC_GROW)-0x38d78];int abort;struct List170 list[173];char p2[(0x4af14 + OC_GROW)-(0x39454 + OC_GROW)];int effect[24];};
 struct Command170{int unused,id,arg,y,xpos,ypos;unsigned short type,special;};
 struct Menu170{struct Command170 title,row[8][8];};
 extern struct Option170*ocp;extern struct Menu170 ost[8];
