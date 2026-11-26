@@ -11,10 +11,10 @@ void InitItem(void)
     ItemBuf *item;
     int i;
 
-    file = sec_read(0xe7f0, 17);
+    file = sec_read(ITEM_TIS_SECTOR, 17);
     load_tis_file(file, textures, 64, 30, 176);
     free(file);
-    pgItemModelData = sec_read(0xe756, 154);
+    pgItemModelData = sec_read(ITEM_MODEL_SECTOR, ITEM_MODEL_SECTORS);
     init_all_free_object_data(pgItemModelData, textures);
     item = gItemBuf;
     for (i = 0; i < 64; i++) {
@@ -29,7 +29,7 @@ void InitItem(void)
         item->timer = 0;
         item->f5e = 0;
         item->holder = 0;
-        item->f68 = 24;
+        item->f68 = ITEM_KIND_NONE;
         item->f6c = 0;
         InitShadow(&item->shadow, 20.0f);
         item++;

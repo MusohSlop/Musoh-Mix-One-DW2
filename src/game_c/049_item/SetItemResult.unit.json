@@ -1,0 +1,23 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "0",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x27fdd8",
+  "0x2861a8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:C/slot_C10@991111+as991111.G0.c.R"
+}
