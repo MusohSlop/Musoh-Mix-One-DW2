@@ -12,8 +12,13 @@ needed, then run from the `decomp` directory in PowerShell:
 
 ```powershell
 & ..\local-runtime\Start-Dw2BuildGuest.ps1
-.\docs\local\run_link_build.ps1 -BuildArguments @('--out','build/link','--jobs','3')
+.\docs\local\run_link_build.ps1 -GuestSource 'wt/mainscratch' -GuestCache 'dw2-cache/main' -BuildArguments @('--out','build/link','--jobs','6')
 ```
+
+`-GuestSource` must be a guest checkout with the current runtime links (`wt/mainscratch` has every pinned
+compiler variant and a current `build/sdk_rebuild`; the old default `decomp` lacks the 1104/easm/edetach
+variants). Do not redirect the script's streams (`*>&1`) in Windows PowerShell 5.1: ssh's stderr becomes an
+error record and the wrapper stops. The ledger the run selects from is refreshed only by a full proof.
 
 The wrapper captures the **current working-tree contents**, including local
 edits, into a fresh guest checkout. It does not replace either existing checkout.
@@ -77,6 +82,18 @@ and exits nonzero; it is not presented as a complete selected-source build.
 6. Insert only those verified GNU-linked function ranges into the original ELF
    layout. Retain other code, original data, headers, and debug information.
    Compare the resulting executable in full against the original.
+
+### Header-inline copies
+
+GCC 2.9 emits a static copy of an inline header function in each C++ unit that needs one out of
+line. The original's `.mdebug` lists 332 such procedures (26,760 bytes: `PtrArray.hpp`
+`FreeAll`/`DeleteAll`, `CTexture` destructors, `MEMFREE`, `CMatrix`/`CVector` helpers, `__tf*`)
+that have no symtab entry and are not `functions.csv` rows. `tools/inline_copies.py` writes them to
+`config/inline_copies.json` with the address of the one same-named inventory row. When that row is
+selected, its unit's compiled function is checked again at every copy's address (relocations and
+owned data exactly as `check.compare` does; one `__tf7CCamera` copy carries an explicit binding to
+its own unit's type-name literal) and linked there. Copies are reported under `inline_copies`, apart
+from the inventory tiers; `--no-inline-copies` keeps their original bytes.
 
 Normalization handles relocation-table pairing across function boundaries and
 legacy local-GP biases without changing the shared checker. A validated legacy
