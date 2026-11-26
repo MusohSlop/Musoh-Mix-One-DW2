@@ -22,7 +22,12 @@ typedef struct SituStageSave {
     SituData situ;
     unsigned char tail[0x12c10 - 0x11e40 - sizeof(SituData)];
 } SituStageSave;
-extern SituStageSave gstatus2[2];
+typedef struct SituStatus2 {
+    SituStageSave musou;
+    SituStageSave free;
+    unsigned char tail[0x25830 - 2 * 0x12c10];
+} SituStatus2;
+extern SituStatus2 gstatus2;
 #endif
 
 void init_situation(void)
@@ -56,7 +61,14 @@ void init_situation(void)
     if (!((SituAreaSeView *)&maindata)->resume)
         ((SituAreaSeView *)&maindata)->area_se = 0;
     else
-        situation_data = (maindata.stage == SITU_EVENT_STAGE ? &gstatus2[1] : &gstatus2[0])->situ;
+    {
+        SituStageSave *p;
+        if (maindata.stage == SITU_EVENT_STAGE)
+            p = &gstatus2.free;
+        else
+            p = &gstatus2.musou;
+        situation_data = p->situ;
+    }
 #else
     ((SituAreaSeView *)&maindata)->area_se = 0;
 #endif
