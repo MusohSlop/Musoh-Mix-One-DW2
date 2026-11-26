@@ -1,4 +1,4 @@
-﻿# Handoff: s2 (scores 5 to 60, tool lane)
+# Handoff: s2 (scores 5 to 60, tool lane)
 
 Worktree `F:\Claude Decomps\DW2\worktrees\s2`, branch `matching-s2`, guest checkout `/home/dw2/wt/s2`. Older state: `docs/local/archive/handoff_s2_1120.md` and the round reports.
 
