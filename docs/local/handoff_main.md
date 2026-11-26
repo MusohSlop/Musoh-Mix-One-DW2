@@ -420,6 +420,8 @@ Restart it after it exits. Disable the task only through Daniel.
   Write2048 trio s6 -> s3 (e678c674).
 - 11-26 23:08Z us19 list: s2 f658a232 (KPutsVifcodeSort, KPutsLoopPlConvert, KPutsStandard; gated + recorded; KPutsPlconClear back to s2), s8 41487776 (set_jr_moji; all 5 s8 060 rows), s6 4259fac5 (Bri_main, plain C) + newer tips. PutKanji, KPutsPlconClear s2 -> s8. s3 9729b508 (tango_tani_kaigyou on -edetach-easm FAKEMATCH asm, mojidumewx) also for us19. s7 81d5c4f8 also for us19 (27/28; MKNJ_DrawName -> s6). s6 38943cb7 (branch s6-tool-us-export: export_target_o --region, PERMUTE_REGION=us) also for us19. s6 writes a US tools/export_target_o.py
   (permuter on US targets): a tools/ change, so prove it in a batch.
+- 11-26 23:20Z us18 MERGED: JP 3,704, 0 failed claims, US 3,724 / 98.58% (+8), PROOF BASE 67e695be. us19 RUNNING:
+  2500e82c (s2, replaces f658a232; +KPutsPlconClear, KPutsClear) 41487776 4259fac5 9729b508 81d5c4f8 38943cb7 (trial merge clean).
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
