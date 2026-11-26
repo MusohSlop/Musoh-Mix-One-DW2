@@ -19,6 +19,28 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r129 (11-26 15:30Z to ~18:40Z, KMakeSp only, lead + helpers kp..lb): best 73 -> 57 at 840 B, sem.py OK (docs/local/s2_tools/r129/la_57.c.txt
+  = guest s2/r129/b57.c = s2/la/h1/best_57.c; FAKEMATCH, NOT installed; plain 304 stays). Drafts kp_68, kt_67, ku_65, kw_63, kx_58..62 there too.
+  Path: kp dropped 5 of bA75's 6 `right` asm refs (mw/right qty priority 2686 -> 1162: mh/product/quotient t0, gScreenY+kc.y t1, mw t2 as
+  orig) + hcg = 68. kq/kr: a hard-reg ly ($17) as mult operand 1 stops local-alloc's tie loop (op2 tie with mh never tried), so ly must be
+  a pseudo. kt: unpin ly in b68 (`int ly`, drop the "r"(ly) before `ly = kc.last_y` (it made ly global), keep one "r" + one "+r" ly ref,
+  `ly * kc.moji_h`): ly local qty in s1, `multu t0,s1,t0`, multiply region exact (72), hcg 67. ku: z stores vertex[3] up / vertex[1] down
+  (pair of neutral moves) = 65. kw: `{ register int g_ asm("$9") = v0; __asm__("" : : "r"(g_)); } /* FAKEMATCH */` right after
+  `v0 = fr * size + 1;` gives v0 t1 (copy vanishes), hcg 63. kv: early `{ register int t_ asm("$2") = kc.offset_x - kc.last_x; ...; dx = t_; }`
+  + `right = dx * kc.moji_w + left; __asm__("" : : "r"(dx));` gives the orig `subu v0,v0,t6` tie (no $24 pin). kx combined both
+  (+ `1/(ly)` trap, `"r"(left)` before vertex[1].z) = 58; la's hcg seed 29 = 57. Annealers h61/h73/h89/h97 from b57 (timeout 3600)
+  may still run: `for f in h61 h73 h89 h97; do grep best s2/r129/$f/log.txt | tail -n1; done`; under 57 = gain (check with ev.py).
+  Left at 57/58: main-block schedule (ox-lx subu issues late; lw offset_y before lw cursor_x; z 36/84 stores and id load wait behind the
+  top/left chain out of the ly*mh/gResV_div divide; z stores take true deps from the input asm before them). top is a GLOBAL pseudo
+  (late top refs keep it to the uv block, conflicting with v0/t1) so `addu t1,t1,t7` comes out t0; cutting top's life gives t1 but 65+
+  (those refs anchor the schedule). uv `addu v0,t1,v0` vs ours `v0,v0,t1`: `v1 = v0 + tv1` makes op1 the hard $9 copy (cse) and v1's
+  qty takes the t1 suggestion (102). sll a0 (left<<4) in t4, stored late. Ruled out (r129): q-life cuts on 73; "r"(mw) after right; ly
+  laundering via asm (lyv global, t9); plain ly copies; product before ly's load; moji_h in an int local (sem BAD; unsigned);
+  `"r"(GLYPH_COLUMNS)` (844); right/bottom pin re-sweeps (225, 16x16); single device inserts/deletes on 67/68/71/72; statement moves
+  +-20; 24 z orders x id; read hoists (720 orders all 117: sched1 reorders); every dependency-legal order of lines 38-46 (4,157);
+  replacing late top refs with top<<4/bottom/left/q (746); other v0 $9 pin forms (150+). sem.py deletes asms, so `"=r"` asms fail it
+  unless their output only feeds a dead trap. Tools: la/ls2.py + la/dp.py parse sched2 deps; kz/d2.py, kz/deps.py; generators in
+  kp..lb dirs. Helper names used up to lb (next lc). Weekly 48% at 18:30Z.
 - r128 (11-26 12:40Z to ~15:10Z, KMakeSp only, lead alone, s3 stopped so s2 owns all of KMakeSp): best 101 -> 73 at 840 B, sem.py OK
   (docs/local/s2_tools/r128/kmakesp_73.c.txt = guest s2/r128/b73.c; FAKEMATCH, NOT installed; plain 304 stays). Drafts 89/79 there too.
   Finding 1 (diagnostic cc1, guest s2/r128/bdiag/gcc/cc1, built from main/rt18/b_edetach + r128/diag.py + diag2.py, same code as
