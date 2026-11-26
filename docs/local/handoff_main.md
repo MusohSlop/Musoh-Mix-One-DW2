@@ -203,6 +203,10 @@ Restart it after it exits. Disable the task only through Daniel.
   (scratch cand.py), full proof 3,700 exact, 0 failed claims; refresh 40d7e84d, merge ce1f3ad3, proof base 40d7e84d. New binaries in the
   shared runtime (v2 kept in guest dw2-cache/main/rt17v2-old); archives handoff-147/downloads/*-17b.tar.gz. Regression 457/457 on both.
   s3's eg36 + asm after the disp[1] DH store: asm kept, 133 (frame v0, hs v1). Lanes must merge main (compile.py hashes).
+- This main thread stopped at about 210k after patch 17b (fresh thread next; start cycle_loop.py; this thread's watcher and
+  PID 47728 may still run, cycle.lock keeps them apart). Python on Windows: Path.write_text writes CRLF; WORKFLOW_V2.md and
+  status/toolchain_b.md are LF (write bytes or newline='
+'), this handoff is CRLF.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
