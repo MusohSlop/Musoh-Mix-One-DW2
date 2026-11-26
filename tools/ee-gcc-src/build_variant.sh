@@ -60,8 +60,9 @@ case $VARIANT in
     if [ "$VARIANT" = divs-1104-easmdel ]; then
       patch -p1 < "$PATCHES/16b-sched2-delete-empty-asm.patch"
     fi ;;
-  # divs-1104 plus 17: before reload a non-volatile empty-template asm takes no part in sched1 (it stays right
-  # after the insn before it); after reload it is scheduled as stock (-eglue) or with 16's no-slot rule (-eglue-easm).
+  # divs-1104 plus 17: before reload a non-volatile empty-template asm on pseudo operands (outputs also inputs) takes no
+  # part in sched1 beyond staying after its operands' setters (it stays right after the insn before it); after reload it
+  # is scheduled as stock (-eglue) or with 16's no-slot rule (-eglue-easm).
   divs-1104-eglue|divs-1104-eglue-easm) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
     patch -p1 < "$PATCHES/15-reload-reg-used.patch"
     if [ "$VARIANT" = divs-1104-eglue-easm ]; then
