@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T17:24:05+00:00",
+ "generated_utc": "2026-11-26T17:44:37+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -11708,8 +11708,8 @@
    "size": 128,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/051_inpyn/InpYNKPutsEria.c",
    "jp_address": "0x27c448"
   },
   {
@@ -13648,8 +13648,8 @@
    "size": 184,
    "tu": "051_inpyn.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/051_inpyn/InpYNKPutsEria.c",
    "jp_address": "0x28e1e0"
   },
   {
@@ -13658,8 +13658,8 @@
    "size": 668,
    "tu": "051_inpyn.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/051_inpyn/InpYNPutFadeIn.c",
    "jp_address": "0x28e290"
   },
   {
@@ -13708,8 +13708,8 @@
    "size": 500,
    "tu": "051_inpyn.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/051_inpyn/InpYNInput.c",
    "jp_address": "0x28eb78"
   },
   {
@@ -13778,8 +13778,8 @@
    "size": 104,
    "tu": "051_inpyn.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/051_inpyn/InpYNClose.c",
    "jp_address": "0x28f1a8"
   },
   {
@@ -13788,8 +13788,8 @@
    "size": 112,
    "tu": "051_inpyn.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/051_inpyn/InpYNClose.c",
    "jp_address": "0x28f210"
   },
   {
@@ -18348,8 +18348,8 @@
    "size": 324,
    "tu": "072_mainknj.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/072_mainknj/MKNJ_InitTex.c",
    "jp_address": "0x2c0608"
   },
   {
@@ -18358,8 +18358,8 @@
    "size": 8,
    "tu": "072_mainknj.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/072_mainknj/MKNJ_EndTex.c",
    "jp_address": "0x2c0810"
   },
   {
@@ -18368,8 +18368,8 @@
    "size": 388,
    "tu": "072_mainknj.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/072_mainknj/MKNJ_InitName.c",
    "jp_address": "0x2c0818"
   },
   {
