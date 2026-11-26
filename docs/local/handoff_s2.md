@@ -32,6 +32,16 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   orders (gen_uv3.py; u0 before v0 -> 314). Left at 107: ly t6 (orig s1, ours puts lx*mw in s1), left/top chains swapped (ours left
   t1, top a2; orig left a0 -> a2, top t1), load order after R2 (orig lx, R2, kx, ky, cx, ox, oy, cy), z stores (orig 3,0,1,2 with id
   reusing t3), uv regs (orig fr*24 t1, fc*24 a2). Every new draft must pass sem.py. Guest tmp pruned (6,900 stale t_* dirs).
+  Later in r126: annealer round 3 (hce.py from 107, HC_T=14 HC_TMIN=4, 3,000 steps, guest s2/kl/j11-j14) -> 105 (seed 11;
+  docs/local/s2_tools/kmakesp_edetach105.c, guest s2/kl/b105.c; sem.py OK; NOT installed); other seeds flat at 107.
+  Helper km (22 calls, ~1,900 trials, no gain below 107; tool guest s2/km/kg.py counts diff lines in 0x15c-0x250 "main" and
+  0x274-0x2c8 "uv" and prints ly's reg; at 107 main=50/61, uv=11): in the original no result ties to its first operand (left -> cx's
+  reg, right -> the (ox-lx) reg, bottom -> the (oy-ly+1) reg, v1/u1 -> the tmp). `right = ox - lx; right = right * mw + left;` gives
+  the original right shape exactly (147, greedy 145). The same split for bottom lets combine turn (b+1)*q into b*q+q. For left,
+  `left = cx; left = chain + left` gets swapped by expand_binop (target == op1). lx*mw is our lowest-priority qty (s1) because kx
+  issues after the mult (t43 vs t39); it needs kx before the mult. s3 (07:57Z) found an unsigned short / int hard-register local
+  (`register int x asm("$N")`) pins loads and shifted stores; s3 runs that as an annealer mutation from this line. Next: right split
+  + a bottom form that keeps the +1, kx before lx*mw, then anneal; ls2.py on a -dl dump shows the qty priorities.
 - r125 (11-26 06:18Z on, KMakeSp only, lead alone, no helper): plain stays 304 (installed). New line on the patch-17c profile
   `2.9-ee-990721-divnop-1104-edetach` (legal: gate counts it as -divnop-1104): 192 at 840 B with the original's frame (160, s7) and
   7 glued asms (docs/local/s2_tools/kmakesp_edetach192.c, guest s2/kl/b192.c; FAKEMATCH, NOT installed). Why it works: in sched1 the
