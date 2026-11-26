@@ -19,6 +19,86 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r127 (11-26 08:05Z to ~09:10Z, KMakeSp only, lead + helper kn): no gain, best is still s3's 101 (guest s2/r127/b101.c = s3/kp/out/kmakesp_101.c).
+  Killed r21/r22 (right split on 105, best 109); right split on 101 = 134. New lever: an INT hard-register local
+  (`register int ly asm("$17");`) takes when the var has a later zero-byte `__asm__("" : "+r"(ly))` use (101 has them): ly loads
+  straight into s1 like the original (136 alone, guest r127/ly17.c). Greedy single pins on 101's named locals x $2-$25 (r127/gp.py):
+  none beats 101. Full pin draft of the main block (r127/fp.py -> fp1/fp2): 439/453, frame 176. Helper kn (23 calls): ly@17+cy@15+ox@24
+  = 115 (docs/local/s2_tools/r127/kn115.c.txt); register-correct draft 126 (r127/kn126.c.txt: every load 0x15c-0x1b0 in its original register, the
+  X chain split `xa = gScreenX + KX; asm(+r xa); left = xa + LM + CX;`), only the order is off. Pinning lx/ya/lm/mw as separate statements
+  (any reg) changes the frame (832 B / 144); q 844 B; id 848/176; the ly*mh product pin fails sem. Expression pins
+  `({ register int t_ asm("$N") = kc.F; __asm__("" : "+r"(t_)); t_; })` on last_x/moji_h/moji_w/cursor_y/sp_enabled in 101, ly17, kn126
+  (r127/ep.py, 39 variants): best 101 (cy@15 on 101 ties). Annealer hce.py (1,500 steps, T 10) from ly17: 108/128; from kn126: 116;
+  from kn115: 113. Tools and drafts: docs/local/s2_tools/r127/ (one.py = compact diff of 0x15c-0x2d0; gp.py greedy pins; put127.py upload).
+  Next: anneal ORDER devices on kn126 with its pins frozen (hce.py's delete/swap moves can drop pin asms; protect lines with `asm("$`),
+  or s3's line. Helper names used up to kn (next ko). Weekly 43% at 08:10Z.
+- r126 (11-26 06:55Z on, KMakeSp only, new lead; helper km running at 08:00Z): plain stays 304 (installed). The r125 161 draft is
+  INVALID: the annealer's `+` operand swap (mut3.py regex ignores precedence) turned `bottom = (oy - ly + 1) * q + top` into
+  `* top + q`. All of h4 (161-177) and h2 failed too; valid were 192, 216, f316, h1/best_173, dev141, dev143. New semantic checker
+  docs/local/s2_tools/kl/sem.py (guest s2/kl/sem.py REF.c CAND.c ...): strips the zero-byte devices, compiles the region of REF and CAND
+  as x86 functions (gcc -O1, uninitialized use = error) and compares sprite bytes and id over 40,000 random kc states. Guarded
+  annealer kl/hce.py (= hcd.py + sem guard) and greedy kl/greedy2.py. Decisive new change (uv fold, open since r124): write
+  `u1 = (lc - fc + 1) * size - 2; u1 += u0;` and `v1 = (lr - fr + 1) * size - 2; v1 += v0;` (u1/v1 set twice, so combine no longer
+  merges v0's +1 into the -2): both -2 immediates come back like the original (kl/grid2.py counts them). 173 -> 198 alone, then the
+  guarded annealer 198 -> 108 -> 107 (docs/local/s2_tools/kmakesp_edetach107.c, guest s2/kl/b107.c; FAKEMATCH, NOT installed;
+  same 107 on -eglue). Flat at 107: greedy2, x = A; x += B splits (gen_split.py), uv store moves (gen_mv.py), the 6 uv statement
+  orders (gen_uv3.py; u0 before v0 -> 314). Left at 107: ly t6 (orig s1, ours puts lx*mw in s1), left/top chains swapped (ours left
+  t1, top a2; orig left a0 -> a2, top t1), load order after R2 (orig lx, R2, kx, ky, cx, ox, oy, cy), z stores (orig 3,0,1,2 with id
+  reusing t3), uv regs (orig fr*24 t1, fc*24 a2). Every new draft must pass sem.py. Guest tmp pruned (6,900 stale t_* dirs).
+  Later in r126: annealer round 3 (hce.py from 107, HC_T=14 HC_TMIN=4, 3,000 steps, guest s2/kl/j11-j14) -> 105 (seed 11;
+  docs/local/s2_tools/kmakesp_edetach105.c, guest s2/kl/b105.c; sem.py OK; NOT installed); other seeds flat at 107.
+  Helper km (22 calls, ~1,900 trials, no gain below 107; tool guest s2/km/kg.py counts diff lines in 0x15c-0x250 "main" and
+  0x274-0x2c8 "uv" and prints ly's reg; at 107 main=50/61, uv=11): in the original no result ties to its first operand (left -> cx's
+  reg, right -> the (ox-lx) reg, bottom -> the (oy-ly+1) reg, v1/u1 -> the tmp). `right = ox - lx; right = right * mw + left;` gives
+  the original right shape exactly (147, greedy 145). The same split for bottom lets combine turn (b+1)*q into b*q+q. For left,
+  `left = cx; left = chain + left` gets swapped by expand_binop (target == op1). lx*mw is our lowest-priority qty (s1) because kx
+  issues after the mult (t43 vs t39); it needs kx before the mult. s3 (07:57Z) found an unsigned short / int hard-register local
+  (`register int x asm("$N")`) pins loads and shifted stores; s3 runs that as an annealer mutation from this line. Next: right split
+  + a bottom form that keeps the +1, kx before lx*mw, then anneal; ls2.py on a -dl dump shows the qty priorities.
+  r126 end (08:10Z, lead at context cap): s3 holds the KMakeSp best, 101 at 840 B (guest s3/kp/out/kmakesp_101.c = my b105 + a HI
+  pin `{ register unsigned short h_ asm("$17") = u0 << 4; /* FAKEMATCH */ sprite->vertex[2].uv.u = sprite->vertex[0].uv.u = h_; }`;
+  s3 owns the hard-register pin mutation, guest s3/kp hcp.py + mut4.py, and anneals from 101). s2/kl/sem.py now strips `register` and
+  asm("$N") (s3's two regexes) and passes 101. Still running at handoff: s2/kl/r21, r22 = hce.py from b105r.c (105 with the right
+  split `right = kc.offset_x - kc.last_x; right = right * kc.moji_w + left;`, start 138; 123/116 at step 400 of 3,000). Read
+  `tail -n 1 s2/kl/r2?/log.txt`; a best under 101 is a gain (check it with sem.py), else kill with `pkill -f "[h]ce.py b105r"`.
+  Next: right split on s3's 101, a bottom form that keeps the +1 unfolded, kx issuing before lx*mw. Helper names used up to km; next kn.
+- r125 (11-26 06:18Z on, KMakeSp only, lead alone, no helper): plain stays 304 (installed). New line on the patch-17c profile
+  `2.9-ee-990721-divnop-1104-edetach` (legal: gate counts it as -divnop-1104): 192 at 840 B with the original's frame (160, s7) and
+  7 glued asms (docs/local/s2_tools/kmakesp_edetach192.c, guest s2/kl/b192.c; FAKEMATCH, NOT installed). Why it works: in sched1 the
+  volatile chain gScreenX -> gScreenY -> gResV_div -> gResV_div gives X p100 > ly p97, so ours loads X/Y/R1 first and the ly*mh mult
+  misses the slot before the trap, which lets q's divu go first. With `ly = kc.last_y;` in a local plus `__asm__("" : "+r"(ly))` after
+  the first z store (edetach: invisible to sched1, but ly lives to there), ly/mh/mult issue first and top's divu precedes q's as in
+  the original (faithful body f316 832 B -> 266 at 840). A second asm on top after `id = kc.sp_enabled` -> 216; greedy search
+  (docs/local/s2_tools/kl/greedy.py: insert asm per var per line, delete, swap; strict improvement) 216 -> 192, flat. Left at 192:
+  Then kl/hcd.py from 192 (4 seeds x 1,500 steps, guest s2/kl/h1-h4): 173, 177, 192, 161 (seed 4). Best now 161 at 840 B with 9
+  FAKEMATCH lines (docs/local/s2_tools/kmakesp_edetach161.c, guest s2/kl/b161.c; NOT installed). At handoff (06:58Z) a greedy pass from
+  161 was running (guest s2/kl/g2/log.txt, `end N` when done, best_N.c there); next: anneal from its result (hcd.py, 4 seeds, more
+  steps), then read the diff. At 192:
+  ly is in t2 (orig s1; q no longer takes s1), oy-ly issues before ox-lx, kx/ky/cx load order, uv fold (fr*24-1). Tools: kl/grid.py
+  (variants JSON, 4th arg = profile), kl/mk.py, kl/hcd.py (hcb annealer with HC_CV profile, ly/id/fr..lc vars, uv weight 0).
+  Guest t.py now knows -edetach, -edetach-easm, -eglue, -eglue-easm. The r124 annealers finished: device line 143 -> 141 (default
+  profile, docs/local/s2_tools/kmakesp_dev141.c; on edetach it is 529). Helper names: next helper kl is still free (kl was the
+  lead's scratch name this round; next helper km).
+- r124 (11-26 06:00Z to ~06:40Z, KMakeSp only, lead alone, no helper): plain stays 304 (installed), device line stays 143. Two new
+  tries, no gain. (1) Faithful plain body read off the original's operand order (mult first operands and addu chains):
+  `left = gScreenX + kc.x + kc.last_x * kc.moji_w + kc.cursor_x; top = gScreenY + kc.y + kc.last_y * kc.moji_h / gResV_div + kc.cursor_y;
+  right = (kc.offset_x - kc.last_x) * kc.moji_w + left; bottom = (kc.offset_y - kc.last_y + 1) * (kc.moji_w / gResV_div) + top;`
+  and `v1 = v0 + ((lr - fr + 1) * size - 2); u1 = u0 + (...)` (orig `addu v0,t1,v0`: v0 first). It scores 316 to 346 but is ALWAYS
+  832 B or less (1,500 plain variants: grids v1 to v5, statement orders, z-store position, w/q/ly temps, 630 uv statement/store
+  orders): the frame saves one s-reg fewer. In the original kc.last_y sits in s1 (long life: its `oy - ly` subu issues late at
+  0x1c8, after the trap-gated oy load), so 840 B needs ly's sched1 life long enough to lose local-alloc. Ours keeps the fold
+  `fr*24 - 1` (combine merges v0's +1 into v1's -2); the original keeps `+24 (s6), -2, + v0` unfolded, still unexplained.
+  gResV_div is volatile (include/044_kanji.h), so its two loads are expected. (2) Annealer from 143 with uv-block weight
+  (docs/local/s2_tools/hcb.py = hc4.py + 5 x mismatched lines in orig 0x23c-0x2d8; keeps g_<global>_uv<n>.c on any global
+  gain): 143 has 39 uv lines; 500 steps x 4 seeds, combined 338 -> 335 (seed 4), no global gain. Runs u1-u4 (1,500 steps)
+  were left going in guest s2/kk; read `ls s2/kk/u*/g_*` (a g_ file under 143 is a gain) and kill with `pkill -f hcb.py`.
+  Fast plain grid: docs/local/s2_tools/kk/grid.py (guest s2/kk; 12 workers, ~100 variants in 7 s when idle), gen1-5.py write the
+  variant JSON, one.py prints one listing, put.py uploads with scp. Next: make ly long-lived in plain C (a late use of
+  kc.last_y, e.g. bottom computed after the z stores or after id) and check that 840 B comes back; then climb the faithful
+  form. Done in part (grids v6/v7, gen6/gen7.py): bottom after the z stores brings 836 B (339); q = mw/gResV_div after the z
+  stores too brings 840 B but 429 to 597; 48 L/T/R/q orders with bottom after Z: best 326 at 836. So late ly/q lives are the
+  size lever; next climb from late0_q1 (840 B, 429) with the faithful forms. Helper names used up to kh (kk was the lead's
+  scratch name; next helper kl).
 - r123 (11-26 04:20Z to 06:05Z, KMakeSp only, lead alone, no helper): plain stays 304 (installed). Device line 227 -> 143 at 840 B
   (FAKEMATCH, NOT installed; local copy docs/local/s2_tools/kmakesp_dev143.c, guest s2/kj/s143.c). How: an annealed random device
   search (docs/local/s2_tools/hc.py + mut2.py + mut3.py, run as hc4.py; guest s2/kj): mutations insert `"+r"` pins on function-scope
