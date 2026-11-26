@@ -215,12 +215,12 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x2899c0	s6	Mc2ExtIcoMakeWrite	416	050_memcard.c	operand	legacy
 0x289b60	s6	Mc2ExtIcoMakeClose	560	050_memcard.c	reloc_anon	main
 0x289d90	s6	Mc2ExtIcoMakeOpen2048	708	050_memcard.c	new	none
-0x28a058	s6	Mc2ExtIcoMakeWrite2048	860	050_memcard.c	new	none
+0x28a058	s3	Mc2ExtIcoMakeWrite2048	860	050_memcard.c	new	none
 0x28a3b8	s6	Mc2ExtGameMakeOpen	808	050_memcard.c	small_edit	main
 0x28a6e0	s6	Mc2ExtGameMakeWrite	412	050_memcard.c	operand	legacy
 0x28a880	s6	Mc2ExtGameMakeClose	560	050_memcard.c	reloc_anon	main
 0x28aab0	s6	Mc2ExtGameMakeOpen2048	832	050_memcard.c	new	none
-0x28adf0	s6	Mc2ExtGameMakeWrite2048	932	050_memcard.c	new	none
+0x28adf0	s3	Mc2ExtGameMakeWrite2048	932	050_memcard.c	new	none
 0x28b198	s6	Mc2ExtGameLoadOpen	656	050_memcard.c	small_edit	main
 0x28b428	s6	Mc2ExtGameLoadRead	776	050_memcard.c	operand	main
 0x28b730	s6	Mc2ExtGameLoadClose	560	050_memcard.c	reloc_anon	main
@@ -231,7 +231,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x28c320	s6	Mc2ExtGameLoadRead2	852	050_memcard.c	new	none
 0x28c678	s6	Mc2ExtGameLoadClose2	560	050_memcard.c	new	none
 0x28c8a8	s6	Mc2ExtGameMakeOpen2_2048	832	050_memcard.c	new	none
-0x28cbe8	s6	Mc2ExtGameMakeWrite2_2048	952	050_memcard.c	new	none
+0x28cbe8	s3	Mc2ExtGameMakeWrite2_2048	952	050_memcard.c	new	none
 0x28cfa0	s6	LocalMcGetInfo	244	050_memcard.c	new	none
 0x28d098	s6	MusouMCardKPuts	604	050_memcard.c	structural	main
 0x28d2f8	s6	MMcCardChkSub	1532	050_memcard.c	operand	main
