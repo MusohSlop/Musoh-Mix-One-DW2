@@ -196,7 +196,14 @@ def main():
             # use that profile as its sibling's.
             notes.append(f'{p}: exact unit re-profiled to {prof[:2]}; the proof must keep it MATCH')
             continue
-        if sibs and prof not in sibs and not a.tool_lane:
+        # Decision 10 (11-26, patch 16): the -easm/-easmdel compilers differ from -divnop-1104 only for an
+        # empty-template asm, so for the sibling rule they count as -divnop-1104.
+        base = prof
+        if str(prof[0]).endswith(('-1104-easm', '-1104-easmdel')):
+            base = (str(prof[0]).rsplit('-', 1)[0],) + tuple(prof[1:])
+            if base in sibs:
+                notes.append(f'{p}: {prof[0]} counts as its -divnop-1104 sibling profile (patch 16, decision 10)')
+        if sibs and prof not in sibs and base not in sibs and not a.tool_lane:
             errors.append(f'{p}: profile {prof[:4]} {list(prof[4])} is used by no exact unit in {C.tu_of(p)} '
                           f'(decision 4: reuse a sibling profile)')
         elif not sibs:
