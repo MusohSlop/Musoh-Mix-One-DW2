@@ -161,6 +161,13 @@ if [[ ! -f $edetach_easm ]]; then
 fi
 verify_file 81cd75852056893fcdf4ebfa8f2bdaee7c14af196a288179f9f01d7db0db3ca8 "$edetach_easm"
 
+edetach_easmdel_name=dw2-rebuilt-toolchain-divnop-1104-edetach-easmdel.tar.gz
+edetach_easmdel=$bundled/$edetach_easmdel_name
+if [[ ! -f $edetach_easmdel ]]; then
+    edetach_easmdel=$(archive_path "$edetach_easmdel_name")
+fi
+verify_file 283a64af45e55adaaaa0665026a14bc76ae9aa13dd6bff47d5ba3aa7cf180646 "$edetach_easmdel"
+
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
 done
@@ -176,6 +183,7 @@ tar -xf "$eglue" -C "$runtime/ee-gcc-variants"
 tar -xf "$eglue_easm" -C "$runtime/ee-gcc-variants"
 tar -xf "$edetach" -C "$runtime/ee-gcc-variants"
 tar -xf "$edetach_easm" -C "$runtime/ee-gcc-variants"
+tar -xf "$edetach_easmdel" -C "$runtime/ee-gcc-variants"
 cp -an "$runtime/ee-gcc/"{ee,lib,runtime,qemu-i386} "$repo/tools/ee-gcc/"
 cp -an "$runtime/ee-gcc-variants/"ee-gcc2.* "$repo/tools/ee-gcc-variants/"
 cp -an "$runtime/mips-binutils/runtime" "$repo/tools/mips-binutils/"

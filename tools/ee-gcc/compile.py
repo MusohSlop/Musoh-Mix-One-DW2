@@ -85,6 +85,11 @@ REBUILT_FRONTENDS = {
     '2.9-ee-990721-divnop-1104-edetach-easm': ('ee-gcc2.9-990721-divnop-1104-edetach-easm', {
         'cc1': '7e0b094cb42c3b9f0efb45ba8efbca63441a39a073a57175572b246ebbb98c3c',
         'cc1plus': 'ef861ac1e699f0b4eb7303463b3a1955a23343f518e5e08ec4bc15076a618a84'}),
+    # As -edetach-easm, plus 16b: every empty-template asm (17c's reattached ones too) is deleted at the start of
+    # sched2, so it orders only the passes before reload; before reload it is -edetach.
+    '2.9-ee-990721-divnop-1104-edetach-easmdel': ('ee-gcc2.9-990721-divnop-1104-edetach-easmdel', {
+        'cc1': '11af285ee5efa354b2f2424f8443f38e50fb22414423cacf4e2524264ae59ced',
+        'cc1plus': 'de3e09a545903ae24196d4aff0f4a0fc26ab419454db30eb0ae9ef7ff7b19740'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag
