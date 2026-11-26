@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c++",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-exceptions"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-F/bindings/slot_F301.json"
+ ],
+ "functions": [
+  "0x2fb1b0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:F/slot_F301@990721+as991111a.G8.c++.fno-exceptions.R+slot_F301",
+ "bindings": "src/game_cpp/189_KzPad/Update__6CKzPad.bindings.json"
+}

@@ -1,0 +1,32 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "0",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x25f490",
+  "0x25f4b0",
+  "0x25f4d8",
+  "0x25f500",
+  "0x25f528",
+  "0x25f550",
+  "0x25f570",
+  "0x25f590",
+  "0x25f6a8",
+  "0x25f9e8",
+  "0x25fa10"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:B/slot_B_kc@991111+as991111.G0.c.R"
+}

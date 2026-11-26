@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T19:59:11+00:00",
+ "generated_utc": "2026-11-26T21:52:25+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -8638,9 +8638,8 @@
    "size": 840,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/044_kanji/KMakeSp.c",
-   "score": 304
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/KMakeSp.c"
   },
   {
    "address": "0x25b790",

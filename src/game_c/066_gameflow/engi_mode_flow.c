@@ -31,6 +31,14 @@ int engi_mode_flow(int load)
     maindata.total_sec = 0;
     maindata.total_min = 0;
     if (load) {
+#if DW2_REGION >= DW2_REGION_US
+        if (maindata.resume) {
+            GameFlowMainData *saved = &gstatus2.musou.maindata;
+
+            maindata = *saved;
+            maindata.resume = 1;
+        } else
+#endif
         /* Restores three consecutive words for minutes, seconds, and centiseconds. */
         maindata.army = load_start_player_data(&maindata.total_min);
     } else {
@@ -44,6 +52,9 @@ int engi_mode_flow(int load)
         maindata.sub_stage = flow_stage_data[maindata.army][maindata.flag3e93].sub_stage;
         if (!STGTL_Main(maindata.stage))
             goto abort_stage;
+#if DW2_REGION >= DW2_REGION_US
+        if (!maindata.resume)
+#endif
         game_flow_movie_play(maindata.stage);
         InitSound(maindata.stage, 0, 1);
         LoadBankSet(1);
@@ -66,10 +77,16 @@ int engi_mode_flow(int load)
                         maindata.score = score > 99999 ? 99999 : score;
                         if (g_StageClear(3)) {
                             int count = maindata.flag3e93;
+#if DW2_REGION >= DW2_REGION_US
+
+                            next = CAMPAIGN_ADVANCE;
+                            if (count == CAMPAIGN_STAGES - 1)
+#else
                             int last_stage = CAMPAIGN_STAGES - 1;
 
                             next = CAMPAIGN_ADVANCE;
                             if (count == last_stage)
+#endif
                                 next = (gGameMode & GAME_SCENARIO_CLEARED) ? CAMPAIGN_ENDING : CAMPAIGN_ADVANCE;
                             maindata.flag3e93 = count + 1;
                         }
@@ -93,6 +110,9 @@ int engi_mode_flow(int load)
         release_briefing_stage();
         if (next)
             break;
+#if DW2_REGION >= DW2_REGION_US
+        maindata.resume = 0;
+#endif
     }
     goto done;
 abort_stage:
