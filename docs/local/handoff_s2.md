@@ -19,6 +19,33 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r120 (11-26 01:57Z to ~03:05Z, KMakeSp only; claim renewed 00:39Z, still s2's): plain stays 304 (installed). Device line
+  221 -> 212 at 840 B (guest s2/kb/best_212.c, FAKEMATCH, 6 devices; NOT installed, devices only for a whole MATCH). Lead answer to
+  r119's open question: the r5900 model has one memory unit and two alu units, so the 42 li's only fill alu slots; the load order
+  after top's divu is priority + readiness among loads (printer docs/local/s2_tools/so.py, guest s2/L120/so.py: issue index, clock,
+  prio, unit, ready list). sched2 inherits trap gating from sched1's issue order (jz). ka: the k trap replaced by an mw-fed asm
+  filler trap `{ int t, dmy; __asm__("" : "=r"(t) : "r"(kc.moji_w)); dmy = 1 / t; }` + split `left += kc.cursor_x` = 227 with the
+  original's lx, R2, kx order after the divu. kb on 227: ox asm pin in right + dead 1/(kc.offset_y) after bottom + cx pin in place
+  of the cy pin = 212 (registers only). Left: oy loads before ky/cx at 0x1a0 (ours lx R kx oy ky ox cx cy, orig lx R kx ky cx ox oy
+  cy; on 227 q's R2 trap 393 issued ahead of ky in sched1, so sched2 gated ky/cx/ox/cy and oy 106 led), t-reg drift from 0x164 (mh a1
+  vs t0), uv block 0x24c+. Next: dump sched1/sched2 of best_212 (kb did not) and see what makes oy lead; brief pattern
+  docs/local/s2_tools/brief_r120_kb.md (fix its scratchpad path). Helper names used up to kb (next kc). Calls: jz 21, ka 22, kb 22.
+  Weekly 31% -> about 35%.
+- r119 (11-26 00:39Z to ~02:30Z): _getRef0 MATCH, plain C, 1072 B (gated and recorded 3982b3d3, merged by main 01:10Z): jq 103 -> 15
+  (ref0 store as `*(u_char **)((u_char *)&_mbcont.e[0].ref0[n] + _mbcont.cur * 320)` gives the original's (n*4)+(cur*320) sum order,
+  which fixes the last block; `ac->stride` after `ac->src1`), js 15 -> 0 (chroma head order fy, flags, cmy, cmx, ac->shift, off: a
+  global-alloc near tie, 625 vs 652, flips when cmx's sra wins the sched1 luid tie). Only s2 row left: KMakeSp. `claim.py next` is empty.
+  KMakeSp: plain stays 304 (installed). ju proved the plain priorities are structural (top's trap is a load barrier; X = R1+2 = trap+4 =
+  R2+5 = bottom_udiv+7, ly = top_udiv+6), jx found no real-shape structure (inline helpers, SEAT_RECT stores, preexpand_calls: 353-447) and
+  that the original's bottom stores DO feed first/last, so the missing piece is a hidden zero-byte trap ready at product time between
+  trap1 and R2. Device line (dead `{ int dmy = 1 / (E); }` traps, emit nothing; plus zero-byte `__asm__("" : "+r"(v))` pins, now allowed
+  by main's gate c45777ef, FAKEMATCH): jp 242, jr 224, jv 221 (guest s2/jv/best_221.c: traps P=last_y*moji_h, w=moji_w,
+  `q = kc.moji_w / gResV_div;`, k=kc.x after top + a cy asm pin in top). jw: the k trap lifts kx before top's udiv (orig loads kx after R
+  dies, v0-a3 all busy so mh/product/quotient get t0); its replacement must gate ox/oy without lifting kx; jw/split_cx_231.c has better
+  lx/ox regs. jy (last helper of r119) tried post-udiv gates and, on the lead's hint, a REPEATED (cse-folded) division as the natural
+  hidden trap: no gain (sidecar s2_r119_jy; repeats do not fold, a kc.y trap in place of k 228). Open lead: why sched1 runs the 42
+  constants (prio <= 47) ahead of the ready lx/kx at slots 46-54 (haifa ready-list ranking); start the next KMakeSp helper there.
+  Helper names used up to jy (next jz). Brief rules: docs/local/s2_tools/common_r119.md (copy to your scratchpad, fix its paths). Calls 12-26 per helper. Weekly 31% at 01:55Z.
 - Decision 10 (Daniel 11-26 00:17Z, WORKFLOW_V2 e01bc26f): rules are guidelines where they block a byte match; change them when that
   gets one (main still proves every existing match). Auto mode may still refuse rule-loosening edits until Daniel says yes in the thread.
   CollideWithParticle: main added EE_VU0_COLLISION_PROJECT_FLAGS to include/ee_macros.h (main-collide ac8d1436); after it merges, merge main,
