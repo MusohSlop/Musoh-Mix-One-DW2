@@ -39,7 +39,14 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   may still be going at handoff: `for f in h31 h32 h33 h34; do grep best s2/r128/$f/log.txt | tail -n1; done`; a best under 73 is a gain
   (check with ev.py), else `pkill -f "[h]c[gh].py b73"`. Gate note: the h_ line (`{ register unsigned short h_ asm("$5") = ...; }` on one
   line inside braces) does not fit gate.py's REG_ASM one-line declaration rule; reformat to a declaration line before any install.
-  Helper names used up to kn (next ko, unused this round).
+  Helper ko (24 calls, default effort): no gain, stays 73. Cause found: ly is hard $17 and is mult operand 1, so ly*mh's product cannot
+  tie to mh; `kc.moji_h * ly` ties mh/product/quotient into one qty (r128/ko_bA75.c.txt, 75) but that qty gets t1 because mw (tied to
+  right's product, pri 2686) takes t0 first and the quotient lives to luid 192. Right split `right = ox - lx; asm("+r"(right));
+  right = right * mw + left;` with no $24 pin = 75 (r128/ko_bZR2_75.c.txt; ox-lx still late, in t6). Ruled out: lyp copy of ly, ox-lx
+  pins $2/$3/$8/$10/$12/$25/none, nine right forms, `unsigned int mwv` + input asms (int mwv fails sem: q division turns signed),
+  z-store/id moves (290 variants), single asm/trap inserts on bA75 (330). Annealers from both 75 drafts: flat 75 at step 540 (killed).
+  Next: on bA75 break mw's tie with right's product (mw outliving that mult in sched1 order) and shorten the quotient's life so the
+  mh qty is allocated before mw. Helper names used up to ko (next kp).
 - r127 (11-26 08:05Z to ~09:10Z, KMakeSp only, lead + helper kn): no gain, best is still s3's 101 (guest s2/r127/b101.c = s3/kp/out/kmakesp_101.c).
   Killed r21/r22 (right split on 105, best 109); right split on 101 = 134. New lever: an INT hard-register local
   (`register int ly asm("$17");`) takes when the var has a later zero-byte `__asm__("" : "+r"(ly))` use (101 has them): ly loads
