@@ -19,6 +19,13 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r130 (11-26 18:17Z to ~21:05Z): KMakeSp MATCH, plain C, no devices (Fable's s3 source 292b17cc installed under s2's claim as
+  96e137cf, merged main a8589ae9, gate OK + recorded). JP has no unmatched rows left in s2. The asm-device route (best 55 on -edetach,
+  52 on -edetach-easmdel; drafts in docs/local/s2_tools/r130/) is superseded. What worked: shared x/y/w/h reused for the screen and
+  uv rectangles (global pseudos, so local-alloc does not tie them), mul_acc right/bottom, `y = fr*size; ... y += 1;` (s2, uv block
+  exact at 31), short xyz fields, direct kc.sprite[id] reads. Lesson: when every device draft shares the same register residues, the
+  plain source structure is wrong; look for variable reuse first. Guest kl/sem.py now passes -I include (044_kanji.h includes
+  region.h since 11-26 18:16). The US region pass could not compile main's KMakeSp.c (note in the gate run).
 - r129 (11-26 15:30Z to ~18:40Z, KMakeSp only, lead + helpers kp..lb): best 73 -> 57 at 840 B, sem.py OK (docs/local/s2_tools/r129/la_57.c.txt
   = guest s2/r129/b57.c = s2/la/h1/best_57.c; FAKEMATCH, NOT installed; plain 304 stays). Drafts kp_68, kt_67, ku_65, kw_63, kx_58..62 there too.
   Path: kp dropped 5 of bA75's 6 `right` asm refs (mw/right qty priority 2686 -> 1162: mh/product/quotient t0, gScreenY+kc.y t1, mw t2 as
