@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-A/artifacts/slot_A308/bindings.json"
+ ],
+ "functions": [
+  "0x2006a0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:A/slot_A308@990721+as991111.G8.c.R+bindings",
+ "bindings": "src/game_c/002_main/main.bindings.json",
+ "bindings_us": "src/game_c/002_main/main.bindings_us.json"
+}
