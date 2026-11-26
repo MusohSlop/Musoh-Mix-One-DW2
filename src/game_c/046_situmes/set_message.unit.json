@@ -5,7 +5,7 @@
   "--compiler-version",
   "2.9-ee-990721",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "exact",
  "score": 0,
- "note": "Typed history-save recovery plus scheduler-guided id/kind/timer reads restore whole3148B MATCH (160 relocations, no owned data). Baseline REG_DEAD on the last common-base load gives it lower sched1 register weight; reading timer last emits timer/id/kind. One new source trial after the bounded RTL diagnosis; unchanged pinned profile and read-only header."
+ "note": "Typed history-save recovery plus scheduler-guided id/kind/timer reads restore whole3148B MATCH (160 relocations, no owned data). Baseline REG_DEAD on the last common-base load gives it lower sched1 register weight; reading timer last emits timer/id/kind. One new source trial after the bounded RTL diagnosis; unchanged pinned profile and read-only header.",
+ "us_swap_assembler": "US: assembler 991111-01-swap (reorder-mode branch swap) moves the /28 mflo into the delay slot of jal KWindowMojiSize; the following nop is the 8-byte loop alignment. JP stays MATCH."
 }

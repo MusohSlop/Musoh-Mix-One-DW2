@@ -42,7 +42,8 @@ enum {
 
 #if DW2_REGION >= DW2_REGION_US
 /* US: the name is printed letter by letter (up to 15 cells of 32x32 from the ASCII row of
-   mojimember), squeezed to 3/4 pitch past 12 letters; one 256-byte packet per letter. */
+   mojimember, clamped to cell 47), squeezed to 3/4 pitch past 12 letters; one 256-byte packet per
+   letter, its UV words stored before the CLAMP word. */
 extern unsigned char *chara_name[256];
 extern char mojimember[3][48];
 extern u_long64 sprt_tex0;
@@ -57,7 +58,7 @@ static inline unsigned int MKNJ_MojiIndex(int ch)
     for (j = 0; j < 48; j++)
         if (c == mojimember[2][j])
             break;
-    return j;
+    return j < 48 ? j : 47;
 }
 
 void MKNJ_SetCharaName(unsigned char *packet, int index, int color, int x, int y, int z, int size, int height)
@@ -65,30 +66,34 @@ void MKNJ_SetCharaName(unsigned char *packet, int index, int color, int x, int y
     unsigned char *s = chara_name[index];
     u_long64 tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[81].address >> 6) << 37);
     unsigned int len = strlen(s), k, j;
+    GsprmTexInfo *ti;
 
+    ti = &MKNJ_NameTexInfo;
     for (k = 0; k < 15; k++, s++) {
-        MKNJ_NameTexInfo.x = x + (len < 13 ? k * size : k * (size * 3 / 4));
-        MKNJ_NameTexInfo.w = size;
-        MKNJ_NameTexInfo.y = y;
-        MKNJ_NameTexInfo.h = height;
+        if (len < 13)
+            ti->x = x + k * size;
+        else
+            ti->x = x + k * (size * 3 / 4);
+        ti->y = y;
+        ti->w = size;
+        ti->h = height;
         if (k < len)
             j = MKNJ_MojiIndex(*s);
         else
             j = MKNJ_MojiIndex(' ');
-        j = j < 48 ? j : 47;
-        MKNJ_NameTexInfo.u = (j % 8) * 32;
-        MKNJ_NameTexInfo.v = (j / 8) * 32;
-        GSPRM_InitGourTexPacket((GsprmGourTexPacket *)packet, tex0, &MKNJ_NameTexInfo, z, MKNJ_NameColor[color]);
-        *(u_long64 *)(packet + 32) = 10 | ((u_long64)MKNJ_NameTexInfo.u << 4) | ((u_long64)(MKNJ_NameTexInfo.u + 31) << 14)
-            | ((u_long64)MKNJ_NameTexInfo.v << 24) | ((u_long64)(MKNJ_NameTexInfo.v + 31) << 34);
-        *(unsigned short *)(packet + 168) = (unsigned short)MKNJ_NameTexInfo.u * 16;
-        *(unsigned short *)(packet + 170) = (unsigned short)MKNJ_NameTexInfo.v * 16;
-        *(unsigned short *)(packet + 192) = (unsigned short)(MKNJ_NameTexInfo.u + 32) * 16;
-        *(unsigned short *)(packet + 194) = (unsigned short)MKNJ_NameTexInfo.v * 16;
-        *(unsigned short *)(packet + 216) = (unsigned short)MKNJ_NameTexInfo.u * 16;
-        *(unsigned short *)(packet + 218) = (unsigned short)(MKNJ_NameTexInfo.v + 32) * 16;
-        *(unsigned short *)(packet + 240) = (unsigned short)(MKNJ_NameTexInfo.u + 32) * 16;
-        *(unsigned short *)(packet + 242) = (unsigned short)(MKNJ_NameTexInfo.v + 32) * 16;
+        ti->u = (j % 8) * 32;
+        ti->v = (j / 8) * 32;
+        GSPRM_InitGourTexPacket((GsprmGourTexPacket *)packet, tex0, ti, z, MKNJ_NameColor[color]);
+        *(unsigned short *)(packet + 168) = (unsigned short)ti->u * 16;
+        *(unsigned short *)(packet + 170) = (unsigned short)ti->v * 16;
+        *(unsigned short *)(packet + 192) = (unsigned short)(ti->u + 32) * 16;
+        *(unsigned short *)(packet + 194) = (unsigned short)ti->v * 16;
+        *(unsigned short *)(packet + 216) = (unsigned short)ti->u * 16;
+        *(unsigned short *)(packet + 218) = (unsigned short)(ti->v + 32) * 16;
+        *(unsigned short *)(packet + 240) = (unsigned short)(ti->u + 32) * 16;
+        *(unsigned short *)(packet + 242) = (unsigned short)(ti->v + 32) * 16;
+        *(u_long64 *)(packet + 32) = 10 | ((u_long64)ti->u << 4) | ((u_long64)(ti->u + 31) << 14)
+            | ((u_long64)ti->v << 24) | ((u_long64)(ti->v + 31) << 34);
         packet += 256;
     }
 }
