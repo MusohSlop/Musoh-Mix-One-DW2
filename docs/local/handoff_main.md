@@ -286,6 +286,8 @@ Restart it after it exits. Disable the task only through Daniel.
   61 structural, 35 reloc-class, 44 new, KMakeSp). Overlay + scripts: local-runtime/us1 (cand.py, mkverify.py, mkqueue.py, run2/).
   US run recipe: copy mainscratch build/sdk_rebuild/results.json to D, then in wt/mainus `verify_all.py --region us --jobs 6
   --sdk-results D/sdk_results.json --out D/build --status D/status` (~7 min). Git Bash mangles /home/... scp args: MSYS_NO_PATHCONV=1.
+- This main thread stopped at about 270k total after the US tooling (fresh thread next; start cycle_loop.py; this thread's watcher
+  may still run, cycle.lock keeps them apart). Next job is unchanged: Next -3 when KMakeSp merges, else Next -4 (b).
 
 ## Next
 
