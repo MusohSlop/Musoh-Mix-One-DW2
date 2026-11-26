@@ -174,3 +174,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   (2) suggested to the coordinator: a tool-lane cc1 change so an empty-template asm takes no sched2 issue slot (affects only the new
   asm devices; needs main's full proof). With it, asm52 (SetGraphicMode) and OMakeMsgVifgt's +r(y) draft (108) may close.
   Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode.
+- 11-26 (02:32Z-, round 46, new lead): no new rows exist (queue has only s3's three plus s2's KMakeSp). Probed sched1-only CLOBBER
+  sources on 1104 (guest /home/dw2/dw2-cache/s3/clob/ct.c): complex locals leave `(clobber (concat ...))` with no dependences (sinks,
+  useless); union / one-field struct constructors in registers lose their clobber in flow; TImode conversion is unsupported. Told the
+  coordinator patch 16 should delete empty asms before sched2, not only free their slot (asm52's memory asm keeps its sched2
+  dependences); main already built both, guest /home/dw2/dw2-cache/main/rt16 (easm = no slot, easmdel = deleted before sched2).
+  Variant sets ready for them in the session scratchpad: omv16 (asm12 + "+r"(y) after the barrier x "+r" on left+size or its <<4;
+  y1lA/y1lB 111 with register_only=2 on stock), ls516/ls516b (Ls5Make asm placements; "+r" on an unused local is dead and deleted,
+  so only input asms or "+r" on a used value act), sgm16 (asm52, asm58, mka97, dhasm90, 652c). Waiting for main's note before use.
