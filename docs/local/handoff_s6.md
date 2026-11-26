@@ -27,6 +27,8 @@ folded into matching-s6 by merge, so main merges only matching-s6. No Qwen scrip
   (lui/addiu 2784, lw 16) with a nop in the jal delay slot; ours derives card = s0-12 (s1) or reuses HIGH in s4.
   Theory: card in the original is a pseudo REG_EQUIV to the constant &Mc2Data that got no hard reg (reload
   rematerializes it); ours is cse'd as cmd-12. Untried: permuter on the score-13 draft (not set up yet).
+- Older tool notes for main: verify_all merges bindings_us per key (section_ranges vs derived sections clash);
+  three untagged volatiles in older 050 units (e.g. Mc2ExtGameMakeWrite.c).
 
 # s6: the local model worker (Qwen)
 
