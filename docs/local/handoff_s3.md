@@ -263,3 +263,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   5th ref (t2 right). All registers right; left: zz's dli before gScreenX and z1/z2 stores early (sidecar s3_r53c, s3_r53d for the cause:
   li prio 54 beats lui mojitb 52 once zz moves after the barrier). Next: lower li by 3 or raise lui mojitb (input +1-ref asm on mojitb's
   address chain), or z1/z2 stores after the size divide. OMakeMsgVifgt is the only s3 row left; claim held. Weekly ~44%.
+- 11-26 (06:50Z-, round 54, fresh lead): OMakeMsgVifgt stays 6 (ed6). New tools: `docs/local/s3_tools/tbp.py` (tb.py with scp upload: tb.py's
+  inline base64 hits the Windows command-line limit above ~25 variants and prints nothing; tbp takes hundreds, 4 jobs, prunes its in/ dir),
+  `zord.py` (guest copy /home/dw2/dw2-cache/s3/zord.py: dli / z-store / lui order of trials), `omk_s2hyp.py` / `omk_s2hd.py` (sgm_s2x sched2 sims).
+  Finding (sim, faithful on the real dumps): the original order needs all four z stores after the height divu's zero-byte trap (a full barrier in
+  both passes) and no barrier in sched2; sched1 needs one z store before that trap or left issues before the udiv (15-18 registers off, 101-144).
+  Draft notes_s3_omakemsgvifgt_hd13.c.txt (13, registers right, z0/z1/z2 in order) via a detached `"+r"(zz) : "r"(d)` asm before z3.
+  Full z/height permutation scan: nothing under 6. Sidecar s3_r54. Helper (xhigh) on the sched1 side running at 07:55Z.
