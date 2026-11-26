@@ -14,10 +14,10 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x21d6a8	s8	set_unit_kind	360	016_comalgo.c	moderate	legacy
 0x21d810	s8	set_to_unit_group	2688	016_comalgo.c	small_edit	main
 0x21e508	s8	set_army_data	1632	016_comalgo.c	structural	legacy
-0x21eb68	s8	load_comalgo	1548	016_comalgo.c	new	none
+0x21eb68	s7	load_comalgo	1548	016_comalgo.c	new	none
 0x21f178	s8	init_comalgo	2176	016_comalgo.c	small_edit	main
 0x2213b8	s8	save_engi_data	268	016_comalgo.c	new	none
-0x2214c8	s8	save_comalgo	1188	016_comalgo.c	new	none
+0x2214c8	s7	save_comalgo	1188	016_comalgo.c	new	none
 0x222188	s8	init_player_pos	100	016_comalgo.c	structural	legacy
 0x222a40	s7	set_situation_minimap	492	017_minimap.c	moderate	main
 0x222c30	s7	init_minimap	3756	017_minimap.c	small_edit	main
