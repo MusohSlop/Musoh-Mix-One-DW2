@@ -264,6 +264,13 @@ Restart it after it exits. Disable the task only through Daniel.
   relocation sites, only sites that reproduce the JP word; fallback: name, then masked byte search), sidecar override
   `bindings_us`; writes status/us/ by default and build/region_notes.json. First sanity run: guest /home/dw2/dw2-cache/main/us1
   (verify.log, status/, build/region_notes.json), started 08:58Z with mainscratch's sdk results.
+- 11-26 09:05Z FIRST US SANITY RUN (main-us1 9b706dee, no source edits): 3,310 of 3,737 US functions exact (2,673 + 432 + 205),
+  1 nonmatching (KMakeSp), 391 failed claims (expected: the JP claims whose US code changed). Per 11-19 diff class: identical
+  755/755, reloc_only 2,228/2,232, reloc_anon 323/357, operand 4/152 already exact. So 38 address-only rows fail: copies in
+  local-runtime/us1/run1_{ledger,progress,region_notes,bad}.json (bad = those 38 with reasons: 31 MISMATCH, mostly at small
+  offsets; 2 .gcc_except_table local section; 1 numbered static abcd.444). A MISMATCH with no offset is owned data (localized
+  literals?), which is real source/data work, not tooling. 141 units have binding problems in progress.json region.binding_problems.
+  Main thread stopped here at about 240k (over the cap).
 
 ## Next
 
