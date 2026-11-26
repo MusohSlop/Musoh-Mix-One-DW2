@@ -55,6 +55,9 @@ page wins; `AGENTS.md` still holds the project's standing rules.
      After reload it keeps its dependences (and on -eglue-easm takes no issue slot). Both are -divnop-1104 for every function without
      such an asm (457 of 457 exact 1104 units MATCH on each); `gate.py` counts them as that sibling. Reconstructions, not historical
      (status/toolchain_b.md, section 17). For SetGraphicMode (bf42 draft 42 -> 36 with `__asm__("" : "+r"(frame))` after line 47).
+   - 11-26 05:40Z (s3's request r50, patch 17b, same two profile names): flow never deletes such a glued asm as dead, even when its
+     outputs are unused afterwards. 457 of 457 exact 1104 units MATCH on both. For SetGraphicMode (eg36 plus an asm after the
+     disp[1] DH store: kept, but 133).
 
 ## Layout of 11-25
 

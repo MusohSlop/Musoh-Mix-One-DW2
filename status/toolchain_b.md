@@ -366,6 +366,17 @@ Neither changes a function without an empty-template asm. No unit on main contai
 
 `gate.py` counts both profiles as their `-divnop-1104` sibling for the same-file profile rule. Archives `dw2-rebuilt-toolchain-divnop-1104-easm.tar.gz` (`5b327743`) and `dw2-rebuilt-toolchain-divnop-1104-easmdel.tar.gz` (`43f61a2d`), hashes in `tools/ee-gcc-variants/PROVENANCE-990721-rebuilt.json`; `docs/local/restore_runtime.sh` extracts both.
 
+### 17b: a glued asm is never dead (11-26 05:40Z, s3 r50 request)
+
+Both eglue profiles also apply `17b-flow-keep-glued-asm.patch` (flow.c): `record_volatile_insns` marks an asm of the kind 17 glues (non-volatile, empty template, register operands, each output also an input; pseudos before reload) as volatile for life analysis, so flow (before combine) and flow2 (after reload) never delete it as dead, even when its outputs are unused afterwards. Nothing else changes. Rebuilt in guest dw2-cache/main/rt16/b17_eglue*, stripped in rt17b: eglue cc1 `6d8d86ff`, cc1plus `4d286a62`; eglue-easm cc1 `a5a7e774`, cc1plus `b28793cc`. Archives `dw2-rebuilt-toolchain-divnop-1104-eglue-17b.tar.gz` (`c89bd309`) and `-eglue-easm-17b.tar.gz` (`3bcaef6a`); the v2 binaries are kept in guest dw2-cache/main/rt17v2-old, their archives stay in handoff-147/downloads.
+
+| Check | Result |
+| --- | --- |
+| 457 exact sidecar units on -divnop-1104, compiler swapped | 457 of 457 MATCH on -eglue and on -eglue-easm |
+| s3's eg36 draft (asm after the frame1 store, output live) | 36 on both, unchanged |
+| eg36 plus `__asm__("" : "+r"(frame));` after the disp[1] DH store | the asm is kept (two #APP pairs), score 133 on both: frame takes v0 and hs v1 (local-alloc order changes) |
+| Full proof of 5188fe9d | 3,700 exact (3,036 + 459 + 205), 0 failed claims; refresh 40d7e84d, merge ce1f3ad3 |
+
 ## Empty-template asm glued in sched1 (17)
 
 `17-sched1-glue-empty-asm.patch` is a reconstruction for the decomp, not a historical source (decision 10, 11-26, s3's request r48). Patch 16 changes what such an asm does after reload; 17 changes sched1. On stock 990721 a `__asm__("" : "+r"(x))` orders sched1 too (every reader and writer of `x` keeps its side), so a device that gives sched2 the dependence the original needs also moves sched1's order. With 17, before reload a non-volatile asm with an empty template whose operands are pseudo registers, each output also being an input, takes no part in sched1 except for the dependences that keep its operands' values valid:
