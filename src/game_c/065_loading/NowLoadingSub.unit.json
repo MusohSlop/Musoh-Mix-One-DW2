@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-E/bindings/slot_E132.json"
+ ],
+ "functions": [
+  "0x2b62b0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:E/slot_E132@991111+as991111.G8.c.R+slot_E132",
+ "bindings": "src/game_c/065_loading/NowLoadingSub.bindings.json"
+}

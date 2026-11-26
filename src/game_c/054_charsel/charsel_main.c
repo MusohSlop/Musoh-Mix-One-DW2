@@ -1,0 +1,34 @@
+#include "054_charsel.h"
+typedef unsigned char u8;
+typedef struct {u8 pad[16016];u8 leader,stage,pad2[2];int game_mode,side;u8 tail[4];} MainData;
+extern MainData maindata;
+extern u8 *csel_buff;
+extern u8 g_csel_char_table[28][2];
+extern int gGameMode;
+extern void change_gulbufdata(int),KPutsStandard(void),init_stagesel(void),init_charsel(void);
+extern void kSndWrapBGMplay(int,int),kSndWrapBGMvolume(int),kSndWrapBGMstop(void),kSndWrapFlush(int);
+extern int NowBgmVolumGet(void),stagesel_main_loop(void),charsel_main_loop(void);
+extern void g_kPutsLoopClear(void),clearList(void),g_exit_font_moji(void *,int),FreeSelectCharaModels(void),free(void *);
+int charsel_main(void) {
+    int result;
+    change_gulbufdata(0);KPutsStandard();
+    if(maindata.game_mode==CSEL_STAGE_FREE)init_stagesel();
+    init_charsel();kSndWrapBGMplay(12,-1);kSndWrapBGMvolume(NowBgmVolumGet());
+    do {
+        result=0;
+        if(maindata.game_mode==CSEL_STAGE_FREE)result=stagesel_main_loop();
+        if(!result)result=charsel_main_loop();
+        if(maindata.game_mode==CSEL_STAGE_FREE && !result)maindata.side=*(int *)(csel_buff+31424);
+    } while(result && result!=2);
+    g_kPutsLoopClear();kSndWrapBGMstop();kSndWrapFlush(1);clearList();
+    g_exit_font_moji(csel_buff+14384,1);FreeSelectCharaModels();
+    if(result!=2)maindata.leader=g_csel_char_table[*(int *)(csel_buff+31396)][0];
+    free(csel_buff);csel_buff=0;gGameMode=0;
+    if(maindata.game_mode==CSEL_STAGE_FREE) {
+        g_exit_font_moji((u8 *)ssel_buff+11488,1);
+        maindata.stage=((u8 *)ssel_buff)[11896];
+        free(ssel_buff);ssel_buff=0;
+    }
+    change_gulbufdata(1);
+    return result!=2;
+}

@@ -22,7 +22,11 @@ int Mc2ExtSysMakeOpen(int step)
 #else
         sprintf(icon_sys.title, "\x90\x5e\x81\x45\x8e\x4f\x8d\x91\x96\xb3\x91\x6f\x81\x69\x83\x5a\x81\x5b\x83\x75\x83\x66\x81\x5b\x83\x5e\x81\x6a");
 #endif
+#if DW2_REGION >= DW2_REGION_US
+        icon_sys.line = 32;
+#else
         icon_sys.line = 12;
+#endif
         icon_sys.transparent = 0x70;
         memcpy(&icon_sys.bgcolor, &bgcolor, sizeof(bgcolor));
         memcpy(&icon_sys.lightdir, &lightdir, sizeof(lightdir));
@@ -34,6 +38,9 @@ int Mc2ExtSysMakeOpen(int step)
         Mc2Data.pending = 0;
         Mc2Data.command = 0;
         Mc2Data.result = -10;
+#if DW2_REGION >= DW2_REGION_US
+        Mc2Data.us_extra[1] = 0;
+#endif
         i = 0;
         do {
             i++;

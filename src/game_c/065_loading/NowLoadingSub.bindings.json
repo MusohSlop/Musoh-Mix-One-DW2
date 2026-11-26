@@ -1,0 +1,24 @@
+{
+  "symbols": {
+    "loading_width": {
+      "symbol": "wwx.189",
+      "address": "0x379450"
+    },
+    "loading_x": {
+      "symbol": "posx.190",
+      "address": "0x379478"
+    },
+    "loading_y": {
+      "symbol": "posy.191",
+      "address": "0x3794a0"
+    },
+    "loading_size": {
+      "symbol": "size.192",
+      "address": "0x3794c8"
+    },
+    "loading_color": {
+      "symbol": "fcol.193",
+      "address": "0x3794f0"
+    }
+  }
+}
