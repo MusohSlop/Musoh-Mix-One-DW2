@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop-1104",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [],
+ "functions_us": [
+  "0x260e80"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "us_only": "US-only: pixel width of one ASCII glyph (gAsciiCell w scaled by kc.moji_w / 22, plus 2)",
+ "bindings_us": "src/game_c/044_kanji/mojidumewx.bindings_us.json"
+}
