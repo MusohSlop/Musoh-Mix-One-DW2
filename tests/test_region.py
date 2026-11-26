@@ -48,6 +48,24 @@ class Solve(unittest.TestCase):
         sites = [site(4, T, w, region.patch(w, 4, T + 0x3bd8, 0x2b0000, GP), P=0x2b0000)]
         self.assertEqual(region.solve(sites, GP), 0x3bd8)
 
+    def test_instruction_rule_needs_our_opcode_and_registers(self):
+        self.assertTrue(region.same_instruction(5, lui(2, 0), lui(2, 0x3d)))
+        self.assertFalse(region.same_instruction(5, lui(2, 0), lui(3, 0x3d)))      # other register
+        self.assertFalse(region.same_instruction(6, addiu(2, 2, 0), lui(2, 0x3d)))  # other opcode
+        self.assertFalse(region.same_instruction(2, 0, 0x3d0000))                   # a data word is no instruction
+        self.assertFalse(region.same_instruction(5, lui(2, 0), None))               # past the region function
+
+    def test_instruction_delta_needs_every_site(self):
+        jp, us = 0x3b1860, 0x3d7f90
+        hi, lo = lui(2, 0), addiu(2, 2, 0)
+        pair = [site(5, jp, hi, region.patch(hi, 5, us, 0, GP)), site(6, jp, lo, region.patch(lo, 6, us, 0, GP))]
+        self.assertEqual(region.instruction_delta(pair, GP), (us - jp, None))
+        d, why = region.instruction_delta(pair + [None], GP)
+        self.assertIsNone(d)
+        self.assertIn('1 of 3', why)
+        other = [site(5, jp + 0x10, hi, region.patch(hi, 5, us + 0x20000, 0, GP))]
+        self.assertIsNone(region.instruction_delta(pair + other, GP)[0])
+
     def test_base_name_strips_static_number(self):
         self.assertEqual(region.base_name('abcd.444'), 'abcd')
         self.assertEqual(region.base_name('nLastWait'), 'nLastWait')
