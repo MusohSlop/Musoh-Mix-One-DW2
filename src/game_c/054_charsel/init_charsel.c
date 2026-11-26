@@ -113,7 +113,7 @@ void init_charsel(void)
     work->side = 0;
     play_side_select = 0;
     work->count = 0;
-    file = sec_read(0xeb30, 0x11);
+    file = sec_read(CSEL_TIM_SECTOR, 0x11);
     FlushCache(0);
     tim = load_tim(file, 0, 0, 1, 0x131, 0);
     free(file);
@@ -137,7 +137,7 @@ void init_charsel(void)
         g = &pk->waku;
         init_gour(g, 1);
         work->vec[0] = 0x82;
-        work->vec[1] = 0x148 / gResV_div;
+        work->vec[1] = CSEL_VEC1_START / gResV_div;
         work->vec[2] = 0x1fe;
         work->vec[3] = 0x188 / gResV_div;
         g_ivector_ADD_gScreen(work->vec);
