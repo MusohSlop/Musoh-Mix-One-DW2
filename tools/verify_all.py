@@ -405,7 +405,8 @@ def main():
            '2.9-ee-990721-divnop-olddor', '2.9-ee-990721-divnop-1104', '2.9-ee-990721-divnop-1104-easm',
            '2.9-ee-990721-divnop-1104-easmdel', '2.9-ee-990721-divnop-1104-eglue',
            '2.9-ee-990721-divnop-1104-eglue-easm', '2.9-ee-990721-divnop-1104-edetach',
-           '2.9-ee-990721-divnop-1104-edetach-easm', '2.9-ee-991111-01-swap')
+           '2.9-ee-990721-divnop-1104-edetach-easm', '2.9-ee-990721-divnop-1104-edetach-easmdel',
+           '2.9-ee-991111-01-swap')
     by_id = {u['id']: u for u in units}
     sizes = {a: int(r['size']) for a, r in inventory.items()}
     rtc = dict(functions=0, bytes=0, by_profile={})
