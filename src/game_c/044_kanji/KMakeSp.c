@@ -1,9 +1,10 @@
 #include "044_kanji.h"
 #include "069_setprim.h"
 #include "194_graphdev.h"
-typedef struct { unsigned int x:16, y:16; unsigned int z:32; } BXYZ;
-typedef struct { u64 rgbaq; GsprmUV uv; BXYZ xyz; } BVtx;
-typedef struct { u64 tex0, prim; BVtx vertex[4]; } GlyphSprite;
+/* GS XYZ2 as the sibling KPutsSeatSub writes it: plain 16-bit x and y, 32-bit z. */
+typedef struct { unsigned short x, y; unsigned int z; } GlyphXYZ;
+typedef struct { u64 rgbaq; GsprmUV uv; GlyphXYZ xyz; } GlyphVertex;
+typedef struct { u64 tex0, prim; GlyphVertex vertex[4]; } GlyphSprite;
 typedef struct { unsigned int vif[4]; u64 tag[2]; GlyphSprite sprite; } GlyphPacket;
 typedef struct { u64 address; int width, height, format; int reserved[3]; } TextureBuffer;
 enum { GLYPH_COLUMNS = 42, GLYPH_SIZE = 24 };
@@ -17,9 +18,8 @@ void KMakeSp(unsigned int handle, int mode, int force)
     unsigned int index;
     GlyphPacket *packet;
     GlyphSprite *sprite;
-    int left, top, right, bottom;
+    int x, y, w, h;
     unsigned int id;
-    int first, last; int u0, v0, u1, v1;
 
     if (!force && kc.put_type == 1)
         return;
@@ -31,28 +31,66 @@ void KMakeSp(unsigned int handle, int mode, int force)
     }
     kc.entry[handle].end = index;
     packet = (GlyphPacket *)KspbufSelect(1, kc.sp_enabled);
-    packet->tag[0] = VGT_TAG[0]; packet->vif[0] = 0x11000000; packet->vif[3] = 0x50000008; packet->vif[1] = 0; packet->vif[2] = 0; packet->tag[1] = VGT_TAG[1]; sprite = &packet->sprite;
-    { u64 t = TEX0(gTex[2].address >> 6, 16, 0x14, 10, 10, 1, 0, 0, 2, 0, 0, 4); t = (t & 0xfff8001fffffffffULL) | ((gClut[280 + kc.main_color].address >> 6) << 37); sprite->tex0 = t; sprite->prim = 0x31c; }
+    packet->tag[0] = VGT_TAG[0];
+    packet->vif[0] = 0x11000000;
+    packet->vif[3] = 0x50000008;
+    packet->vif[1] = 0;
+    packet->vif[2] = 0;
+    packet->tag[1] = VGT_TAG[1];
+    sprite = &packet->sprite;
+    {
+        u64 t = TEX0(gTex[2].address >> 6, 16, 0x14, 10, 10, 1, 0, 0, 2, 0, 0, 4);
+
+        t = (t & 0xfff8001fffffffffULL) | ((gClut[280 + kc.main_color].address >> 6) << 37);
+        sprite->tex0 = t;
+        sprite->prim = 0x31c;
+    }
     KPutsSetRGBAll(sprite, kc.frame_color);
-    left = gScreenX + kc.x + kc.cursor_x + kc.last_x * kc.moji_w;
-    top = gScreenY + kc.y + kc.cursor_y + kc.moji_h * kc.last_y / gResV_div;
-    right = (kc.offset_x - kc.last_x) * kc.moji_w + left;
-    bottom = (1 + kc.offset_y - kc.last_y) * (kc.moji_w / gResV_div) + top;
-    sprite->vertex[0].xyz.z = 0xffff;
-    sprite->vertex[1].xyz.z = 0xffff;
-    sprite->vertex[2].xyz.z = 0xffff;
-    sprite->vertex[3].xyz.z = 0xffff;
-    id = kc.sp_enabled;
-    sprite->vertex[2].xyz.x = sprite->vertex[0].xyz.x = left << 4;
-    sprite->vertex[1].xyz.y = sprite->vertex[0].xyz.y = top << 4;
-    sprite->vertex[3].xyz.x = sprite->vertex[1].xyz.x = right << 4;
-    sprite->vertex[3].xyz.y = sprite->vertex[2].xyz.y = bottom << 4;
-    first = kc.sprite[id].first; last = kc.sprite[id].last;
-    { int size = GLYPH_SIZE; int fr, fc, lr, lc;
-  fr = first / GLYPH_COLUMNS; fc = first % GLYPH_COLUMNS; lr = last / GLYPH_COLUMNS; lc = last % GLYPH_COLUMNS;
-  v0 = fr * size + 1; u0 = fc * size + 1;
-  v1 = ((lr - fr + 1) * size - 2) + v0; u1 = ((lc - fc + 1) * size - 2) + u0; }
-    sprite->vertex[2].uv.u = sprite->vertex[0].uv.u = u0 << 4; sprite->vertex[3].uv.u = sprite->vertex[1].uv.u = u1 << 4; sprite->vertex[1].uv.v = sprite->vertex[0].uv.v = v0 << 4; sprite->vertex[3].uv.v = sprite->vertex[2].uv.v = v1 << 4;
+
+    /* Screen rectangle of the run from (last_x, last_y) to (offset_x, offset_y). */
+    x = gScreenX + kc.x + kc.last_x * kc.moji_w + kc.cursor_x;
+    y = gScreenY + kc.y + kc.last_y * kc.moji_h / gResV_div + kc.cursor_y;
+    w = (kc.offset_x - kc.last_x) * kc.moji_w;
+    h = (kc.offset_y - kc.last_y + 1) * (kc.moji_w / gResV_div);
+    {
+        unsigned int x0 = x << 4, y0 = y << 4;
+        unsigned int x1 = (x + w) << 4, y1 = (y + h) << 4;
+
+        sprite->vertex[0].xyz.z = 0xffff;
+        sprite->vertex[1].xyz.z = 0xffff;
+        sprite->vertex[2].xyz.z = 0xffff;
+        sprite->vertex[3].xyz.z = 0xffff;
+        id = kc.sp_enabled;
+        sprite->vertex[2].xyz.x = sprite->vertex[0].xyz.x = x0;
+        sprite->vertex[1].xyz.y = sprite->vertex[0].xyz.y = y0;
+        sprite->vertex[3].xyz.x = sprite->vertex[1].xyz.x = x1;
+        sprite->vertex[3].xyz.y = sprite->vertex[2].xyz.y = y1;
+    }
+
+    /* Texture rectangle: the glyph cells first..last on the 42-column sheet, inset by one texel. */
+    {
+        int size = GLYPH_SIZE;
+        int fr, fc, lr, lc;
+
+        fr = kc.sprite[id].first / GLYPH_COLUMNS;
+        fc = kc.sprite[id].first % GLYPH_COLUMNS;
+        lr = kc.sprite[id].last / GLYPH_COLUMNS;
+        lc = kc.sprite[id].last % GLYPH_COLUMNS;
+        x = fc * size + 1;
+        y = fr * size;
+        w = (lc - fc + 1) * size - 2;
+        h = (lr - fr + 1) * size - 2;
+        y += 1;
+        {
+            unsigned int u0 = x << 4, v0 = y << 4;
+            unsigned int u1 = (x + w) << 4, v1 = (y + h) << 4;
+
+            sprite->vertex[2].uv.u = sprite->vertex[0].uv.u = u0;
+            sprite->vertex[3].uv.u = sprite->vertex[1].uv.u = u1;
+            sprite->vertex[1].uv.v = sprite->vertex[0].uv.v = v0;
+            sprite->vertex[3].uv.v = sprite->vertex[2].uv.v = v1;
+        }
+    }
 
     if (mode)
         KPutsSpAnimeSet(id, 1, mode, 0, 0, 0, 0, 0, 0);
