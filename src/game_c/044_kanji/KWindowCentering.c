@@ -17,23 +17,24 @@ static __inline__ int KMojiWidth(int c)
 
 void KWindowCentering(char *text)
 {
-    int len, cols, rows, n, pitch;
+    int len, cols, rows, n;
+    char *p;
 
     kc.cursor_x = 0;
     kc.cursor_y = 0;
     if (kc.centering) {
         len = 0;
-        for (; *text; text++) {
-            if (*text == 0x1b) {
-                switch (ToUpper(text[1])) {
+        for (p = text; *p; p++) {
+            if (*p == 0x1b) {
+                switch (ToUpper(p[1])) {
                 case 'B':
                 case 'C':
                 case 'F':
-                    text += 2;
+                    p += 2;
                     break;
                 }
             } else
-                len += KMojiWidth(*text);
+                len += KMojiWidth(*p);
         }
         cols = kc.win_w;
         if (cols <= 0)
@@ -43,10 +44,10 @@ void KWindowCentering(char *text)
             kc.cursor_x = n;
         }
         n = (len + cols - 1) / cols;
-        pitch = kc.moji_h;
-        if (pitch <= 0)
-            pitch = 1;
-        rows = kc.win_h / pitch;
+        rows = kc.moji_h;
+        if (rows <= 0)
+            rows = 1;
+        rows = kc.win_h / rows;
         rows = rows > 0 ? rows : 1;
         if (n < rows) {
             n = (rows - n) * (int)kc.moji_h / 2;
