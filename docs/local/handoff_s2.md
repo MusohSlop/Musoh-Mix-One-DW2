@@ -19,6 +19,27 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r128 (11-26 12:40Z to ~15:10Z, KMakeSp only, lead alone, s3 stopped so s2 owns all of KMakeSp): best 101 -> 73 at 840 B, sem.py OK
+  (docs/local/s2_tools/r128/kmakesp_73.c.txt = guest s2/r128/b73.c; FAKEMATCH, NOT installed; plain 304 stays). Drafts 89/79 there too.
+  Finding 1 (diagnostic cc1, guest s2/r128/bdiag/gcc/cc1, built from main/rt18/b_edetach + r128/diag.py + diag2.py, same code as
+  -edetach, score identical): the uv pseudos are LOCAL-alloc qtys (s3's r55 "global" reading was the .greg sorted list, which also lists
+  local ones). `t.py ... --cc1 <diag cc1> --keep D --dump g` then `r128/ra.py D/x.i.greg REGNO...` prints local/global/retry/final per
+  pseudo; env DIAG_LA=/tmp/f prints every block's qty order (regs, birth, death, refs, priority, phys); r128/la.sh FILE does both.
+  No reload retries in KMakeSp. Finding 2: a "+r" asm whose output is dead is deleted by flow on -edetach (no effect at all; that is why
+  "+r" asms after a last use did nothing), but an INPUT-ONLY zero-byte asm `__asm__("" : : "r"(v)); /* FAKEMATCH */` stays (volatile)
+  and extends v's life / adds a ref (gate allows it). `"r"(fc)` after u0 broke the fc*24 tie with fc (orig u0/fc*24 in a2).
+  Path: annealer hcf.py (kl/hce.py with pin lines frozen) from kn126: 126 -> 95; hcg.py (= hcf + input-asm insert mutation) from that
+  line 102 -> 89 -> 79 -> 77; hand grid on 77 (r128/s9.py): h_ pin $17 -> $5 (orig a1) plus `{ int tu = (lc - fc + 1) * size - 2;
+  u1 = u0 + tu; }` (orig operand order) = 73. At 73 the uv block is right except v1's `addu v0,t1,v0` operand order (the v1 t-form
+  breaks the main block: 214). hch.py (hcg + pin re-register mutation, pins kept) 4 seeds x 1,100 steps: flat 73. Left at 73 (main block,
+  0x15c-0x250): mh/mw/ly*mh regs (orig mh t0, product t0, mw t2; ours mh v0, product t2, mw t0), ox-lx (orig early, `subu v0,v0,t6`
+  into ox's reg; ours late into the $24 pin = t8, but dropping or moving the pin -> 160+), z-store/id order (orig 108,36,60,84 then id
+  in t3), left<<4 (orig a0, stored at once). Pins on mh/mw/q at 73: all worse. Tools: r128/ev.py (parallel score + sem: `python3 ev.py
+  *.c`), gen.py (host: BASE OUTDIR SPEC.py -> uploads variants), hcf/hcg/hch.py. Runs h31-h34 (hch T12, hcg T8, 4,000 steps from b73)
+  may still be going at handoff: `for f in h31 h32 h33 h34; do grep best s2/r128/$f/log.txt | tail -n1; done`; a best under 73 is a gain
+  (check with ev.py), else `pkill -f "[h]c[gh].py b73"`. Gate note: the h_ line (`{ register unsigned short h_ asm("$5") = ...; }` on one
+  line inside braces) does not fit gate.py's REG_ASM one-line declaration rule; reformat to a declaration line before any install.
+  Helper names used up to kn (next ko, unused this round).
 - r127 (11-26 08:05Z to ~09:10Z, KMakeSp only, lead + helper kn): no gain, best is still s3's 101 (guest s2/r127/b101.c = s3/kp/out/kmakesp_101.c).
   Killed r21/r22 (right split on 105, best 109); right split on 101 = 134. New lever: an INT hard-register local
   (`register int ly asm("$17");`) takes when the var has a later zero-byte `__asm__("" : "+r"(ly))` use (101 has them): ly loads
