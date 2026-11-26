@@ -26,7 +26,10 @@ Run it on a clean, committed HEAD. It compares HEAD with its merge base on `main
      status/<region>/ledger.json that is no longer MATCH blocks; a newly region-exact function must belong to this
      session in docs/census/<region>_owners.tsv (no row there = anyone). A new or moved unit may claim a function
      that is already exact on main (a region migration, e.g. a legacy unit moved to src/ for its US guards) when the
-     region does not have it exact yet: the JP proof must still show it MATCH. --no-region skips step 8.
+     region does not have it exact yet: the JP proof must still show it MATCH. A region-only unit (sidecar
+     "functions": [], "functions_<region>") is no JP change (the JP proof skips it): step 8 finds its rows by region
+     address and, for a unit claiming exact, requires MATCH. --no-region skips step 8 (a region-only exact unit
+     then fails).
 
 --record appends the tip to <ledger>/tips.jsonl and banks its new exact functions. main's merge_all.py
 reads that file; nobody relays hashes by hand.
@@ -200,6 +203,13 @@ def main():
             if j.get('state') in C.EXACT:
                 tu_profiles.setdefault(C.tu_of(path), set()).add(C.profile_of(j))
     regions = {} if a.no_region else region_bases(main_rev)
+    # A region-only unit (sidecar "functions": [], "functions_<region>"): no Japanese change (the JP proof skips
+    # it); only step 8 proves it, so it needs that region's check.
+    for p, j in head_side.items():
+        need = sorted(k[len('functions_'):] for k, v in j.items() if k.startswith('functions_') and isinstance(v, list))
+        if not j.get('functions') and need and j.get('state') in C.EXACT and any(r not in regions for r in need):
+            errors.append(f'{p}: region-only unit for {", ".join(need)}: only step 8 proves it (run without '
+                          f'--no-region; main needs status/<region>/ledger.json)')
     migrated = []
     events = C.read_jsonl('events.jsonl')
     last = {}
@@ -366,31 +376,51 @@ def region_check(sess, regions, paths, out, jobs, errors, notes):
         except json.JSONDecodeError:
             errors.append(f'region {r}: no units.json from verify_all ({res.stdout[-300:].strip()})')
             continue
-        new = []
-        for u in doc['units']:
-            if u.get('error'):
-                had = [jp for jp in u['functions'] if (b['by_jp'].get(C.norm(jp)) or {}).get('state') in C.EXACT]
-                # a unit with no region-exact function may not build for the region yet (it needs a region body)
-                (errors if had else notes).append(f"region {r}: {u['id']}: {u['error'][:200]}")
-                continue
-            for jp, f in u['functions'].items():
-                row = b['by_jp'].get(C.norm(jp))
-                if f['result'] == 'REGION-ABSENT' or row is None:
-                    continue
-                ra = C.norm(row['address'])
-                if row['state'] in C.EXACT and f['result'] != 'MATCH':
-                    errors.append(f"region {r} regression {ra} {row['symbol']} ({u['sidecar']}): {f['result'][:120]}")
-                elif f['result'] == 'MATCH' and row['state'] not in C.EXACT and u['claim'] == 'exact':
-                    own = b['owners'].get(ra)
-                    if own and own != sess:
-                        errors.append(f"region {r} {ra} {row['symbol']}: owned by {own} in docs/census/{r}_owners.tsv")
-                    else:
-                        new.append(ra)
+        new = region_results(r, b, doc, sess, errors, notes)
         if doc.get('unmatched_paths'):
             notes.append(f"region {r}: not a src unit, left to the cycle's region proof: {', '.join(doc['unmatched_paths'][:5])}")
         notes.append(f"region {r}: {len(doc['units'])} units checked, {len(new)} newly exact")
         found[r] = sorted(set(new))
     return found
+
+
+def region_results(r, b, doc, sess, errors, notes):
+    """Step 8 verdicts on one region's verify_all --only-source units.json; returns the newly region-exact addresses.
+    A region-only function (key '<region>:<address>', "region_only") is found by its region address, and in a unit
+    claiming exact it must be MATCH and must build: no Japanese proof covers it."""
+    new = []
+    for u in doc['units']:
+        only = u.get('region_only') or any(f.get('region_only') for f in u['functions'].values())
+        if u.get('error'):
+            had = [jp for jp, f in u['functions'].items() if not f.get('region_only')
+                   and (b['by_jp'].get(C.norm(jp)) or {}).get('state') in C.EXACT]
+            # a unit with no region-exact function may not build for the region yet (it needs a region body)
+            (errors if had or (only and u['claim'] == 'exact') else notes).append(f"region {r}: {u['id']}: {u['error'][:200]}")
+            continue
+        for jp, f in u['functions'].items():
+            if f.get('region_only'):
+                row = b['by_addr'].get(C.norm(f['region_address']))
+                if row is None or row.get('jp_address'):
+                    errors.append(f"region {r} {jp} ({u['sidecar']}): not a region-only row of status/{r}/ledger.json")
+                    continue
+                if u['claim'] == 'exact' and f['result'] != 'MATCH':
+                    errors.append(f"region {r} {jp} {row['symbol']} ({u['sidecar']}): region-only unit claims exact, "
+                                  f"check says {f['result'][:120]}")
+                    continue
+            else:
+                row = b['by_jp'].get(C.norm(jp))
+            if f['result'] == 'REGION-ABSENT' or row is None:
+                continue
+            ra = C.norm(row['address'])
+            if row['state'] in C.EXACT and f['result'] != 'MATCH':
+                errors.append(f"region {r} regression {ra} {row['symbol']} ({u['sidecar']}): {f['result'][:120]}")
+            elif f['result'] == 'MATCH' and row['state'] not in C.EXACT and u['claim'] == 'exact':
+                own = b['owners'].get(ra)
+                if own and own != sess:
+                    errors.append(f"region {r} {ra} {row['symbol']}: owned by {own} in docs/census/{r}_owners.tsv")
+                else:
+                    new.append(ra)
+    return new
 
 
 def record(sess, head):

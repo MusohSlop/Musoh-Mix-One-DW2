@@ -45,9 +45,9 @@ def run(cmd, check=True, capture=True, timeout=None):
     return p
 
 
-def put(local, remote):
+def put(local, remote, timeout=None):
     p = subprocess.run([SCP, *SSH_OPTS, '-P', PORT, str(local), f'dw2@127.0.0.1:{remote}'],
-                       capture_output=True, text=True, cwd=RUNTIME)
+                       capture_output=True, text=True, cwd=RUNTIME, timeout=timeout)
     if p.returncode:
         raise SystemExit(f'scp failed: {p.stderr}')
 

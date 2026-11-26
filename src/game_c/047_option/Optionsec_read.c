@@ -1,0 +1,67 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
+extern int g_iBgmVolume;
+extern int g_fMonoral;
+extern unsigned int gGameModeSet;
+extern void msSetBgmFading(int, int);
+extern void KPutsSeatClearFast(void);
+extern void KPutsClear(void);
+extern int sec_read(unsigned char *);
+extern unsigned char *iyncp;
+
+int iGetBgmVolume(void) { return g_iBgmVolume; }
+int iGetMonoral(void) { return g_fMonoral; }
+int InpYNRet(void) { return *(int *)(iyncp + 0x110c); }
+void scenario_game_over(void)
+{
+    gGameModeSet |= 0x40;
+    msSetBgmFading(14, 0);
+}
+void scenario_game_clear(void)
+{
+    gGameModeSet |= 0x80;
+    msSetBgmFading(16, 0);
+}
+void scenario_game_dead(void)
+{
+    gGameModeSet |= 0x20;
+    msSetBgmFading(15, 0);
+}
+void end_situation(void)
+{
+    KPutsSeatClearFast();
+    KPutsClear();
+}
+int Optionsec_read(unsigned char *p)
+{
+    return sec_read(p + OC_SECTOR);
+}
+
+extern void msSeOnMenu(int, int);
+extern void free(void *);
+extern void Mc2ClearMcMsgNo(void);
+extern void IncreaseSpecialPower(void *, int);
+extern void change_player_service_point(int, void *);
+extern unsigned char *ocp;
+extern void OCommandMsgOnOff(void *, int, int, int, int);
+void OSeMove(void) { msSeOnMenu(0, 0x70); }
+void OSeMaru(void) { msSeOnMenu(3, 0x70); }
+void OSeBatsu(void) { msSeOnMenu(4, 0x70); }
+void InpYNExit(void) { free(iyncp); }
+void OptionMCardKPutsClear(void) { Mc2ClearMcMsgNo(); }
+void ItemResultSP_UP(int amount, void *actor)
+{
+    IncreaseSpecialPower(actor, amount);
+}
+void ItemResultSERVICE_UP(int amount, unsigned char *actor)
+{
+    if (!actor[0x17])
+        change_player_service_point(amount, actor);
+    else
+        *(int *)(actor + 0x48) += amount;
+}
+void OptionScreenAdjustCommonPut(void *context)
+{
+    OCommandMsgOnOff(context, *(int *)(ocp + 0x38d7c),
+                    *(int *)(ocp + 0x38d84), 1, 0);
+}

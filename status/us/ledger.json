@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T19:22:47+00:00",
+ "generated_utc": "2026-11-26T19:51:17+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -11368,8 +11368,8 @@
    "size": 892,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OMsg2Vifgt.c",
    "jp_address": "0x2767a0"
   },
   {
@@ -11408,8 +11408,8 @@
    "size": 548,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionVifTrans.c",
    "jp_address": "0x277808"
   },
   {
@@ -11458,8 +11458,8 @@
    "size": 340,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionAnimeCommandMsg.c",
    "jp_address": "0x278500"
   },
   {
@@ -11488,8 +11488,8 @@
    "size": 492,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionGrpRead.c",
    "jp_address": "0x278bf0"
   },
   {
@@ -11528,8 +11528,8 @@
    "size": 180,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OBGMTestKPutsEria.c",
    "jp_address": "0x279300"
   },
   {
@@ -11588,8 +11588,8 @@
    "size": 164,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEnd.c",
    "jp_address": "0x27b0c8"
   },
   {
@@ -11608,8 +11608,8 @@
    "size": 80,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionAdviceStandard.c",
    "jp_address": "0x27b258"
   },
   {
@@ -11758,8 +11758,8 @@
    "size": 316,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditInputSub2.c",
    "jp_address": "0x27cbc8"
   },
   {
@@ -11768,8 +11768,8 @@
    "size": 464,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionEditSubWindow.c",
    "jp_address": "0x27cd08"
   },
   {
@@ -11848,8 +11848,8 @@
    "size": 408,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionRecordInput.c",
    "jp_address": "0x27e508"
   },
   {
@@ -11898,8 +11898,8 @@
    "size": 528,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionScreenAdjustInput.c",
    "jp_address": "0x27f230"
   },
   {
@@ -11988,8 +11988,8 @@
    "size": 568,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdKPuts.c",
    "jp_address": "0x280150"
   },
   {
@@ -12058,8 +12058,8 @@
    "size": 584,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/scene_move.c",
    "jp_address": "0x281880"
   },
   {
@@ -12068,8 +12068,8 @@
    "size": 436,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/possel_move.c",
    "jp_address": "0x281ac8"
   },
   {
@@ -12078,8 +12078,8 @@
    "size": 248,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/chrsel_move.c",
    "jp_address": "0x281c80"
   },
   {
@@ -12088,8 +12088,8 @@
    "size": 1092,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionOpEdInput.c",
    "jp_address": "0x281d78"
   },
   {
@@ -12138,8 +12138,8 @@
    "size": 396,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionSpecialCommand2.c",
    "jp_address": "0x282f58"
   },
   {
@@ -12188,8 +12188,8 @@
    "size": 216,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionMCardEnd.c",
    "jp_address": "0x283818"
   },
   {
@@ -12208,8 +12208,8 @@
    "size": 324,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/MemoryCardProcess.c",
    "jp_address": "0x283988"
   },
   {
@@ -12218,8 +12218,8 @@
    "size": 264,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionMCardLoop.c",
    "jp_address": "0x283ad0"
   },
   {
@@ -12268,8 +12268,8 @@
    "size": 88,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionMCardInit.c",
    "jp_address": "0x283e98"
   },
   {
@@ -12278,8 +12278,8 @@
    "size": 32,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/Optionsec_read.c",
    "jp_address": "0x283ee8"
   },
   {
@@ -14938,8 +14938,8 @@
    "size": 8,
    "tu": "058_mobcon.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/058_mobcon/GetEventTable.c",
    "jp_address": null
   },
   {
@@ -14948,8 +14948,8 @@
    "size": 8,
    "tu": "058_mobcon.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/058_mobcon/GetEventTable.c",
    "jp_address": null
   },
   {
