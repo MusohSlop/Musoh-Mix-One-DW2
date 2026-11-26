@@ -1,0 +1,7 @@
+{
+ "region": "us",
+ "title": "Dynasty Warriors 2 (USA)",
+ "elf": "inputs/extracted/SLUS_200.79",
+ "sha256": "bf00877b182803d77ad27f524f27746e5e1187d577973dfb4af5c2b43cbf5abd",
+ "define": "DW2_REGION=1"
+}
