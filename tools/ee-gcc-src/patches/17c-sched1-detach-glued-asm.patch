@@ -1,0 +1,289 @@
+--- a/gcc/haifa-sched.c
++++ b/gcc/haifa-sched.c
+@@ -3890,6 +3890,23 @@
+ static int dw2_glue_seen;	/* The current region holds a glued asm.  */
+ static rtx dw2_glued_list;	/* Its glued asms, back in place.  */
+ 
++/* DW2 patch 17c (a reconstruction for the decomp, not a historical source).
++   Before reload an asm of the kind 17 glues is instead taken out of the
++   insn chain for sched1 when it can be: the insn before it (P, line notes
++   skipped) is an ordinary insn or a call of the same block, and each
++   register the asm kills (a REG_DEAD or REG_UNUSED note) is read, and not
++   set, by an earlier insn of the block, which takes that death instead, as
++   if the asm were not there.  sched1 then sees neither the asm nor any
++   dependence on it; P alone stays after the setters of the asm's operands,
++   so that the asm still reads valid values once it is back.  After the
++   region each such asm goes back right after P and its notes are rebuilt
++   for the new order as for 17, so local and global allocation, reload and
++   sched2 see it there.  An asm that cannot be taken out is glued as 17
++   does.  */
++
++static rtx dw2_det_list;	/* The asms taken out, latest first.  */
++static rtx dw2_det_anchor;	/* The insn before each, in the same order.  */
++
+ /* Nonzero if X is a pseudo register.  */
+ 
+ static int
+@@ -3999,11 +4016,130 @@
+     {
+       x = GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, i) : body;
+       if (! REGNO_REG_SET_P (bb_live_regs, REGNO (SET_DEST (x))))
+-	REG_NOTES (insn) = alloc_EXPR_LIST (REG_UNUSED, SET_DEST (x),
+-					    REG_NOTES (insn));
++	{
++	  REG_NOTES (insn) = alloc_EXPR_LIST (REG_UNUSED, SET_DEST (x),
++					      REG_NOTES (insn));
++	  /* DW2 patch 17c: such a death was given up when the asm was
++	     taken out (dw2_move_deaths).  */
++	  if (find_insn_list (insn, dw2_det_list))
++	    REG_N_DEATHS (REGNO (SET_DEST (x)))++;
++	}
++    }
++}
++
++/* DW2 patch 17c: the latest insn before INSN, back to HEAD, that mentions
++   REG, or 0.  */
++
++static rtx
++dw2_prev_user (insn, head, reg)
++     rtx insn, head, reg;
++{
++  rtx q;
++
++  for (q = PREV_INSN (insn); q; q = PREV_INSN (q))
++    {
++      if (GET_RTX_CLASS (GET_CODE (q)) == 'i'
++	  && reg_overlap_mentioned_p (reg, PATTERN (q)))
++	return q;
++      if (q == head)
++	break;
++    }
++  return 0;
++}
++
++/* DW2 patch 17c: nonzero if each register the asm INSN kills is read, and
++   not set, by an earlier insn of the block that starts at HEAD.  */
++
++static int
++dw2_deaths_movable_p (insn, head)
++     rtx insn, head;
++{
++  rtx link, q, r;
++
++  for (link = REG_NOTES (insn); link; link = XEXP (link, 1))
++    if (REG_NOTE_KIND (link) == REG_DEAD || REG_NOTE_KIND (link) == REG_UNUSED)
++      {
++	r = XEXP (link, 0);
++	if (GET_CODE (r) != REG)
++	  return 0;
++	q = dw2_prev_user (insn, head, r);
++	if (q == 0 || ! reg_referenced_p (r, PATTERN (q)) || reg_set_p (r, q)
++	    || find_regno_note (q, REG_DEAD, REGNO (r))
++	    || find_regno_note (q, REG_UNUSED, REGNO (r)))
++	  return 0;
++      }
++  return 1;
++}
++
++/* DW2 patch 17c: give each death of the asm INSN to the insn before it that
++   reads the register last (as a REG_DEAD note); a second note for the same
++   register is dropped.  */
++
++static void
++dw2_move_deaths (insn, head)
++     rtx insn, head;
++{
++  rtx link, next, prev = 0, q;
++
++  for (link = REG_NOTES (insn); link; link = next)
++    {
++      next = XEXP (link, 1);
++      if (REG_NOTE_KIND (link) == REG_DEAD || REG_NOTE_KIND (link) == REG_UNUSED)
++	{
++	  if (prev)
++	    XEXP (prev, 1) = next;
++	  else
++	    REG_NOTES (insn) = next;
++	  q = dw2_prev_user (insn, head, XEXP (link, 0));
++	  if (find_regno_note (q, REG_DEAD, REGNO (XEXP (link, 0))))
++	    {
++	      if (REGNO (XEXP (link, 0)) >= FIRST_PSEUDO_REGISTER)
++		REG_N_DEATHS (REGNO (XEXP (link, 0)))--;
++	      continue;
++	    }
++	  PUT_REG_NOTE_KIND (link, REG_DEAD);
++	  XEXP (link, 1) = REG_NOTES (q);
++	  REG_NOTES (q) = link;
++	}
++      else
++	prev = link;
+     }
+ }
+ 
++/* DW2 patch 17c: if INSN is the insn before an asm taken out of sched1,
++   make it depend on the setters of that asm's operands.  */
++
++static void
++dw2_analyze_detached (insn)
++     rtx insn;
++{
++  rtx a, d, body, asmop, x, u;
++  int i, n, regno;
++
++  for (a = dw2_det_anchor, d = dw2_det_list; a; a = XEXP (a, 1), d = XEXP (d, 1))
++    if (XEXP (a, 0) == insn)
++      {
++	body = PATTERN (XEXP (d, 0));
++	n = GET_CODE (body) == PARALLEL ? XVECLEN (body, 0) : 1;
++	asmop = SET_SRC (GET_CODE (body) == PARALLEL
++			 ? XVECEXP (body, 0, 0) : body);
++	for (i = -n; i < ASM_OPERANDS_INPUT_LENGTH (asmop); i++)
++	  {
++	    if (i < 0)
++	      {
++		x = GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, i + n) : body;
++		regno = REGNO (SET_DEST (x));
++	      }
++	    else
++	      regno = REGNO (ASM_OPERANDS_INPUT (asmop, i));
++	    for (u = reg_last_sets[regno]; u; u = XEXP (u, 1))
++	      add_dependence (insn, XEXP (u, 0), 0);
++	    for (u = reg_last_clobbers[regno]; u; u = XEXP (u, 1))
++	      add_dependence (insn, XEXP (u, 0), 0);
++	  }
++      }
++}
++
+ /* Analyze every insn between HEAD and TAIL inclusive, creating LOG_LINKS
+    for every dependency.  */
+ 
+@@ -4017,6 +4153,9 @@
+ 
+   for (insn = head;; insn = NEXT_INSN (insn))
+     {
++      /* DW2 patch 17c: the insn before an asm taken out of sched1.  */
++      if (dw2_det_anchor)
++	dw2_analyze_detached (insn);
+       /* DW2 patch 17: a glued asm records only its register dependences.  */
+       if (dw2_glued_p (insn))
+ 	dw2_analyze_glued (insn);
+@@ -7828,6 +7967,50 @@
+      then drop the LOG_LINKS from and to it.  */
+   dw2_glue_seen = 0;
+   dw2_glued_list = 0;
++  /* DW2 patch 17c: first take out each such asm whose deaths can move.  */
++  dw2_det_list = 0;
++  dw2_det_anchor = 0;
++  if (reload_completed == 0)
++    for (bb = 0; bb < current_nr_blocks; bb++)
++      {
++	int b = BB_TO_BLOCK (bb);
++	rtx insn, next, prev;
++
++	for (insn = BLOCK_HEAD (b);; insn = next)
++	  {
++	    int is_end = insn == BLOCK_END (b);
++
++	    next = NEXT_INSN (insn);
++	    if (dw2_glue_asm_p (insn) && insn != BLOCK_HEAD (b) && next)
++	      {
++		for (prev = PREV_INSN (insn);
++		     prev != BLOCK_HEAD (b) && GET_CODE (prev) == NOTE
++		       && (NOTE_LINE_NUMBER (prev) >= 0
++			   || NOTE_LINE_NUMBER (prev) == NOTE_INSN_DELETED);
++		     prev = PREV_INSN (prev))
++		  ;
++		if ((GET_CODE (prev) == CALL_INSN
++		     || (GET_CODE (prev) == INSN
++			 && GET_CODE (PATTERN (prev)) != USE
++			 && GET_CODE (PATTERN (prev)) != CLOBBER))
++		    && ! SCHED_GROUP_P (prev) && ! dw2_glue_asm_p (prev)
++		    && dw2_deaths_movable_p (insn, BLOCK_HEAD (b)))
++		  {
++		    dw2_move_deaths (insn, BLOCK_HEAD (b));
++		    if (is_end)
++		      BLOCK_END (b) = PREV_INSN (insn);
++		    NEXT_INSN (PREV_INSN (insn)) = next;
++		    PREV_INSN (next) = PREV_INSN (insn);
++		    LOG_LINKS (insn) = 0;
++		    dw2_det_list = alloc_INSN_LIST (insn, dw2_det_list);
++		    dw2_det_anchor = alloc_INSN_LIST (prev, dw2_det_anchor);
++		    dw2_glue_seen = 1;
++		  }
++	      }
++	    if (is_end)
++	      break;
++	  }
++      }
+   if (reload_completed == 0)
+     for (bb = 0; bb < current_nr_blocks; bb++)
+       {
+@@ -7883,7 +8066,8 @@
+ 		  LOG_LINKS (insn) = 0;
+ 		for (prev = 0, link = LOG_LINKS (insn); link;
+ 		     link = XEXP (link, 1))
+-		  if (dw2_glued_p (XEXP (link, 0)))
++		  if (dw2_glued_p (XEXP (link, 0))
++		      || find_insn_list (XEXP (link, 0), dw2_det_list))
+ 		    {
+ 		      if (prev)
+ 			XEXP (prev, 1) = XEXP (link, 1);
+@@ -8032,6 +8216,49 @@
+ 	  }
+       }
+ 
++  /* DW2 patch 17c: put each asm taken out back right after its insn,
++     latest first, so that asms after the same insn keep their order.  */
++  if (dw2_det_list)
++    {
++      rtx d, a;
++
++      for (d = dw2_det_list, a = dw2_det_anchor; d;
++	   d = XEXP (d, 1), a = XEXP (a, 1))
++	{
++	  rtx x = XEXP (d, 0), p = XEXP (a, 0), insn = 0;
++
++	  for (bb = 0; bb < current_nr_blocks; bb++)
++	    {
++	      int b = BB_TO_BLOCK (bb);
++
++	      for (insn = BLOCK_HEAD (b);; insn = NEXT_INSN (insn))
++		{
++		  if (insn == p)
++		    break;
++		  if (insn == BLOCK_END (b))
++		    {
++		      insn = 0;
++		      break;
++		    }
++		}
++	      if (insn)
++		{
++		  PREV_INSN (x) = p;
++		  NEXT_INSN (x) = NEXT_INSN (p);
++		  if (NEXT_INSN (p))
++		    PREV_INSN (NEXT_INSN (p)) = x;
++		  NEXT_INSN (p) = x;
++		  if (BLOCK_END (b) == p)
++		    BLOCK_END (b) = x;
++		  dw2_glued_list = alloc_INSN_LIST (x, dw2_glued_list);
++		  break;
++		}
++	    }
++	  if (insn == 0)
++	    abort ();
++	}
++    }
++
+   /* update register life and usage information */
+   if (reload_completed == 0)
+     {
+@@ -8048,6 +8275,8 @@
+     }
+   dw2_glue_seen = 0;
+   dw2_glued_list = 0;
++  dw2_det_list = 0;
++  dw2_det_anchor = 0;
+ 
+   /* restore line notes.  */
+   if (write_symbols != NO_DEBUG)

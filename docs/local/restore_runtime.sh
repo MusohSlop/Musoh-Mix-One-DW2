@@ -147,6 +147,20 @@ if [[ ! -f $eglue_easm ]]; then
 fi
 verify_file 3bcaef6aa42c2695017cc0e28288f847a5951d240be35dca5856df37e145ce4a "$eglue_easm"
 
+edetach_name=dw2-rebuilt-toolchain-divnop-1104-edetach.tar.gz
+edetach=$bundled/$edetach_name
+if [[ ! -f $edetach ]]; then
+    edetach=$(archive_path "$edetach_name")
+fi
+verify_file 8f18be5196ca20a1a62b1df126d24053322a1ba98628d89cc53b40d16af4c997 "$edetach"
+
+edetach_easm_name=dw2-rebuilt-toolchain-divnop-1104-edetach-easm.tar.gz
+edetach_easm=$bundled/$edetach_easm_name
+if [[ ! -f $edetach_easm ]]; then
+    edetach_easm=$(archive_path "$edetach_easm_name")
+fi
+verify_file 298475e38ff5d0102443864cb0498759a87162c7e3e4dde973efe32efcffbf34 "$edetach_easm"
+
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
 done
@@ -160,6 +174,8 @@ tar -xf "$easm" -C "$runtime/ee-gcc-variants"
 tar -xf "$easmdel" -C "$runtime/ee-gcc-variants"
 tar -xf "$eglue" -C "$runtime/ee-gcc-variants"
 tar -xf "$eglue_easm" -C "$runtime/ee-gcc-variants"
+tar -xf "$edetach" -C "$runtime/ee-gcc-variants"
+tar -xf "$edetach_easm" -C "$runtime/ee-gcc-variants"
 cp -an "$runtime/ee-gcc/"{ee,lib,runtime,qemu-i386} "$repo/tools/ee-gcc/"
 cp -an "$runtime/ee-gcc-variants/"ee-gcc2.* "$repo/tools/ee-gcc-variants/"
 cp -an "$runtime/mips-binutils/runtime" "$repo/tools/mips-binutils/"
