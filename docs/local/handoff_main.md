@@ -255,7 +255,7 @@ Restart it after it exits. Disable the task only through Daniel.
 
 -3. OPEN JOB (Daniel 11-26 08:01Z): when KMakeSp merges (3,704/3,704): candidate = main + main-link-copies (merge-tree/commit-tree
    in plumbing), full proof (local-runtime/pin15 proof.py), refresh.py, merge --no-ff, merge_all.py --set-base. Then the official
-   link: `docs\localun_link_build.ps1 -GuestSource 'wt/mainscratch' -GuestCache 'dw2-cache/main' -BuildArguments
+   link: `docs\local\run_link_build.ps1 -GuestSource 'wt/mainscratch' -GuestCache 'dw2-cache/main' -BuildArguments
    @('--out','build/link','--jobs','6')` after vm.sync('mainscratch','main') (no `*>&1` in PS 5.1). Expect 3,704 + 332 copies,
    retained .text = zero padding only. Update reports/linking-latest.json and LINKING.md's Outputs section; tell the coordinator.
    Then US: Daniel's go-ahead is given; plan in F:\Claude Decomps\DW2-regions\DW2_region_port_estimate.md (one tree, region
