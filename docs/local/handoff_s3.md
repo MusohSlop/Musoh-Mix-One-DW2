@@ -247,3 +247,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   OMakeMsgVifgt (r52): ro6 108 -> 102 (notes_s3_omakemsgvifgt_ro102.c.txt); cause: sched1 issues mult 196 and div 161 in one cycle at t=19 once the B asm
   takes the t=17 slot; zz12 (12) stays best. Claims held: SetGraphicMode, OMakeMsgVifgt, Ls5Make. Next lead: SetGraphicMode via the after-sched1 asm idea
   (ask main), OMakeMsgVifgt ro102 (separate mult and div), Ls5Make eglue76 with fewer asm refs.
+- 11-26 (05:45Z-06:45Z, round 53, fresh lead, two helpers, weekly ~41%): exact Ls5Make 728 B (17 -> 0, lead, first batch; gated and recorded 6c976a20):
+  plain OBackMake style, one pair of function-scope px/py for all four vertices, `py = gScreenY + yN / gResV_div` in one expression, shifts at the
+  stores. Lesson: before devices, rewrite in the exact sibling's plain style in the same TU (Ls5Make's r4-r51 device chain was the wrong shape).
+  OMakeMsgVifgt: the same plain restart (helper, ~270 trials) stays 79, its old devices are load-bearing (sidecar s3_r53); eglue helper stays 12
+  (s3_r53b: eglue keeps an asm only if its output is also an input, so it cannot add a single ref; needs address or quotient at 5 refs).
+  SetGraphicMode: function-scope w/h lead batch no gain (s3_r53); waits on main's after-sched1 glued-asm variant (coordinator's ask).
+  Asks to the coordinator/main: (1) that variant for SetGraphicMode eg34; (2) for OMakeMsgVifgt, an eglue variant that keeps an output-less
+  input-only empty asm `"r"(v)` glued and not a barrier (a +1 ref). Claims held: SetGraphicMode, OMakeMsgVifgt (the only s3 rows left).
