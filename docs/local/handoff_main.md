@@ -440,6 +440,12 @@ Restart it after it exits. Disable the task only through Daniel.
   main removed 17 of its own merged fp_* proof dirs in dw2-cache/main (kept fp_fc9789f4 = us19 proof), now 86%. Helper 'uslink' (worktree s5,
   branch main-uslink from 3bb67fd9, guest wt/s5 + dw2-cache/main/uslink): link_build --region us + US inline copies + rehearsal at 3,732
   with --allow-partial. Open US rows: s8 PutKanji (f265ad1a, migrated, US rewrite next), s6 MKNJ_DrawName (e7d584e7 WIP), s3 Write2048 trio.
+- 11-26 23:5xZ uslink DONE: branch main-uslink a0fef8ec (worktree s5; tools/link_build.py --region, verify_all region_unit_bindings(),
+  inline_copies.py --region, config/regions/us/inline_copies.json 332 copies, run_link_build.ps1 shares SLUS_200.79, 2 tests, LINKING.md).
+  JP --plan identical. US rehearsal at 3,732 (--allow-partial): SLUS_200.79 SHA-identical, retained .text = 7,244 B zero padding + the 5
+  open rows. Prove it in the next chain batch (tools/ change). Official US link at 3,737: run_link_build.ps1 ... -BuildArguments
+  @('--region','us','--out','build/link','--jobs','6') (no --allow-partial); verify_link.py hardcodes SLPM_620.05 (use SLUS_200.79).
+  us20 RUNNING (23:41Z): s8 d6636379 (PutKanji).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
