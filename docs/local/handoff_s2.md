@@ -27,11 +27,13 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 - r118 (11-25 23:41Z to 11-26 ~01:00Z): CollideWithParticle MATCH (above). _getRef0 295 -> 103 (plain, 1072 B, prologue exact; installed
   ad861c21): jc 254 (flagsc local removed, size fixed), jg 246 (mc1 `sel*4|fy*2|flags` + fy/flags defs moved: cy/cx global tie), ji 237,
   jl 103 (on jj's o2 = stride after `cy = mvx / 2`: reuse tx for ctx and off for offc, tail buf/src0/src1/mcidx). Left: tx/off a3 vs a2 with
-  s = by>>1 a2 vs a3; 16/sllv/320 loads at 0x1a0; chroma head 0x260; last block (sidecar s2_r118_jl, jd). Helper jn was running from 103.
+  s = by>>1 a2 vs a3; 16/sllv/320 loads at 0x1a0; chroma head 0x260; last block. jn (no gain) traced it all to the last block's local-alloc:
+  fix the nmc-address sum order there first (sidecar s2_r118_jn, jd); tx/off/s then follow by preferences.
   KMakeSp 308 -> 304 (installed e412b4fc): a fresh 840 B plain body with a bitfield xyz view (`unsigned int x:16,y:16; z:32`, alias set 0,
   gives the original's store/load dependences without a pun; je) + cursor terms first (jh). Listing read (s2_r118_jk and the jm brief): the
   original IS left = X + kc.x + lx*mw + cx; top = Y + kc.y + ly*mh/R + cy; right = (ox-lx)*mw + left; bottom = (oy-ly+1)*(mw/R) + top, with
-  last_y in s1 and the 42s in t5,s4,s2,s3; that form costs 8 B in ours (one s-reg fewer). Helper jm was on that original-form body.
+  last_y in s1 and the 42s in t5,s4,s2,s3; that form costs 8 B in ours (one s-reg fewer). jm (no gain): the original's oy-ly subu must
+  depend on something after top's mflo (a dependence, not a tie); no C form found yet (sidecar s2_r118_jm).
   Lever of r118: variable reuse (one local for two values) merges allocnos and changes conflicts/preferences (jl, _getRef0 237 -> 103).
   Helper names used up to jn (next jo). Calls: all helpers 19-26. Weekly 27% at 01:00Z.
 
