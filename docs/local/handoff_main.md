@@ -195,6 +195,18 @@ Restart it after it exits. Disable the task only through Daniel.
   compile; best 36 (asm after line 47) against 42 without. Debug helper: local-runtime/pin16/corebt.py (EIP + stack-scan backtrace from an
   i386 core; the guest has no gdb, `ulimit -c unlimited` writes ./core.PID).
 - This main thread stopped at about 290k total after pinning patch 17 (fresh thread next; start cycle_loop.py).
+- 11-26 05:00Z fresh main thread; watcher restarted (previous main's watcher PID 47728 still alive, cycle.lock keeps them apart). cycle.py --check:
+  nothing waiting, 3,700/3,704. s3 tip 2cfbb4fe has merged main with patch 17. Weekly 39%.
+- 11-26 05:10Z hourly cycle: s2 200be78d, s3 a7ee8bc5, no new exact.
+- 11-26 05:40Z PATCH 17b PINNED in place (s3 r50 request, decision 10): both eglue profiles keep a glued asm whose outputs are dead
+  (flow.c record_volatile_insns; tools/ee-gcc-src/patches/17b-flow-keep-glued-asm.patch). Candidate main-pin17b 5188fe9d built in plumbing
+  (scratch cand.py), full proof 3,700 exact, 0 failed claims; refresh 40d7e84d, merge ce1f3ad3, proof base 40d7e84d. New binaries in the
+  shared runtime (v2 kept in guest dw2-cache/main/rt17v2-old); archives handoff-147/downloads/*-17b.tar.gz. Regression 457/457 on both.
+  s3's eg36 + asm after the disp[1] DH store: asm kept, 133 (frame v0, hs v1). Lanes must merge main (compile.py hashes).
+- This main thread stopped at about 210k after patch 17b (fresh thread next; start cycle_loop.py; this thread's watcher and
+  PID 47728 may still run, cycle.lock keeps them apart). Python on Windows: Path.write_text writes CRLF; WORKFLOW_V2.md and
+  status/toolchain_b.md are LF (write bytes or newline='
+'), this handoff is CRLF.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
@@ -217,7 +229,7 @@ Restart it after it exits. Disable the task only through Daniel.
    (the toolchain thread's "177 exact units change" was `.s` text only). guest ~/dw2-cache/tcid is the toolchain thread's scratch: main deletes nothing there.
 1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
    when a lane report changed in between).
-2. On a full-proof request or a header/tool merge: the procedure in State (local-runtime/pin15 proof.py, refresh.py). Proof base 64176bee (11-26 04:58Z).
+2. On a full-proof request or a header/tool merge: the procedure in State (local-runtime/pin15 proof.py, refresh.py). Proof base 40d7e84d (11-26 05:40Z).
 3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
 4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
 5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.
