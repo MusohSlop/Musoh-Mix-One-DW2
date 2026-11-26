@@ -64,13 +64,14 @@ extern void KWindowSize(int, int);
 #if DW2_REGION >= DW2_REGION_US
 extern void KWindowMojiSize(int size, int pitch);
 #define VS_LABEL_CENTER 1
-/* US: general name 160x28 at 160 right of label rect side+1, glyph 448/28 = 16, pitch 28 */
-static __inline__ int vs_glyph(int pitch) { return 448 / pitch; }
-#define VS_GEN_RECT(side) bf_menu_VS_xy[side + 1].x + 160, bf_menu_VS_xy[side + 1].y, 160, 28, vs_glyph(28), 28
+/* US: general name 160x28 at 160 right of label rect side+1 */
+#define VS_GEN_PUT set_font_moji
+#define VS_GEN_RECT(side) bf_menu_VS_xy[side + 1].x + 160, bf_menu_VS_xy[side + 1].y, 160, 28
 #define VS_SONKEN "Sun Jian's \x1b" "F3Forces"
 #else
 extern void KWindowMojiSize(int);
 #define VS_LABEL_CENTER 0
+#define VS_GEN_PUT set_font
 #define VS_GEN_RECT(side) side * 160 + 44, 120, 72, 24
 #define VS_SONKEN "\x91\xb7\x8c\x98\x1b" "F3\x8c" "R"
 #endif
@@ -119,6 +120,29 @@ static __inline__ int set_font(FontSlots *slots, const char *text, int x, int y,
     *handle = KPuts(text);
     return index;
 }
+
+#if DW2_REGION >= DW2_REGION_US
+/* US: the general name goes through the g_set_font_moji body (16x28 glyph scaled from the height) */
+static __inline__ int set_font_moji(FontSlots *slots, const char *text, int x, int y, int width, int height, int center)
+{
+    int index;
+    int *handle;
+    int size = 16 * height / 28;
+
+    if (!*text)
+        return -1;
+    index = reserve_font(slots);
+    if (index < 0)
+        return -1;
+    KWindowSetCentering(center);
+    KWindowPos(x, y);
+    KWindowSize(width, height);
+    KWindowMojiSize(size, height);
+    handle = &slots->handles[index];
+    *handle = KPuts(text);
+    return index;
+}
+#endif
 
 static __inline__ int set_font_col(FontSlots *slots, const char *text, const MenuRect *rect, int center)
 {
@@ -173,7 +197,7 @@ void set_menu_VS(int on)
                     int group_id = army->leader_group;
 
                     if (!(group_info[side] + group_id)->index) {
-                        brbuf->text_slots[side + 6] = set_font(&brbuf->fonts, chara_name[(group_info[side] + group_id)->def->character],
+                        brbuf->text_slots[side + 6] = VS_GEN_PUT(&brbuf->fonts, chara_name[(group_info[side] + group_id)->def->character],
                                                          VS_GEN_RECT(side), 1);
                         break;
                     }
