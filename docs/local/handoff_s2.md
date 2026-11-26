@@ -24,7 +24,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   (`register int ly asm("$17");`) takes when the var has a later zero-byte `__asm__("" : "+r"(ly))` use (101 has them): ly loads
   straight into s1 like the original (136 alone, guest r127/ly17.c). Greedy single pins on 101's named locals x $2-$25 (r127/gp.py):
   none beats 101. Full pin draft of the main block (r127/fp.py -> fp1/fp2): 439/453, frame 176. Helper kn (23 calls): ly@17+cy@15+ox@24
-  = 115 (docs/local/s2_tools/r127/kn115.c); register-correct draft 126 (r127/kn126.c: every load 0x15c-0x1b0 in its original register, the
+  = 115 (docs/local/s2_tools/r127/kn115.c.txt); register-correct draft 126 (r127/kn126.c.txt: every load 0x15c-0x1b0 in its original register, the
   X chain split `xa = gScreenX + KX; asm(+r xa); left = xa + LM + CX;`), only the order is off. Pinning lx/ya/lm/mw as separate statements
   (any reg) changes the frame (832 B / 144); q 844 B; id 848/176; the ly*mh product pin fails sem. Expression pins
   `({ register int t_ asm("$N") = kc.F; __asm__("" : "+r"(t_)); t_; })` on last_x/moji_h/moji_w/cursor_y/sp_enabled in 101, ly17, kn126
