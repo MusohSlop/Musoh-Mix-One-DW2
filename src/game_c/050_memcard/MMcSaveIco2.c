@@ -4,12 +4,12 @@
 #if DW2_REGION >= DW2_REGION_US
 #define CASE_US6 case 6:
 #define OPEN_SHIFT 4
-extern struct { volatile int state; int rest[42]; } Mc2Data;
+extern struct { volatile int state; int rest[42]; } Mc2Data;  /* FAKEMATCH: legacy volatile (JP shape kept; not the audited Mc2Data fields) */
 extern int Mc2ExtIcoMakeWrite2048(int);
 #else
 #define CASE_US6
 #define OPEN_SHIFT 0
-extern struct { volatile int state; int rest[37]; } Mc2Data;
+extern struct { volatile int state; int rest[37]; } Mc2Data;  /* FAKEMATCH: legacy volatile (JP shape kept; not the audited Mc2Data fields) */
 #endif
 extern int MMcOpenSub(int);
 extern int Mc2ExtIcoMakeWrite(int);

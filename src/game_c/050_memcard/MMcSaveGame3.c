@@ -9,9 +9,9 @@
 #define OPEN_SHIFT 0
 #endif
 #if DW2_REGION >= DW2_REGION_US
-extern struct { volatile int state; int rest[42]; } Mc2Data;
+extern struct { volatile int state; int rest[42]; } Mc2Data;  /* FAKEMATCH: legacy volatile (JP shape kept; not the audited Mc2Data fields) */
 #else
-extern struct { volatile int state; int rest[37]; } Mc2Data;
+extern struct { volatile int state; int rest[37]; } Mc2Data;  /* FAKEMATCH: legacy volatile (JP shape kept; not the audited Mc2Data fields) */
 #endif
 extern int Mc2ExtSysMakeOpen(int);
 extern int MMcOpenSub(int);
