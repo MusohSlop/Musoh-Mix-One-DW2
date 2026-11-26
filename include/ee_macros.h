@@ -503,6 +503,32 @@ EE_VU0_CLIP_BBOX8_WCM(ee_vu0_clip_bbox8_wcm2, "vf5", "vf6", "vf7", "vf8")
         "lqc2 vf26, 0(%4)\n\tlqc2 vf27, 16(%4)\n\tlqc2 vf28, 32(%4)" \
         : : "r"(m0), "r"(m1), "r"(m2), "r"(m3), "r"(m4) : "memory")
 
+/* EE_VU0_COLLISION_PROJECT_FLAGS (statement macro): project position and position + velocity through
+   the matrices EE_VU0_LOAD_MATRIX_BLOCK19 left in VF18..VF21 and VF10..VF13, store both projections
+   and their difference, and return the CLIP flags split into the previous (bits 6..11) and current
+   (bits 0..5) point.
+   Models: lqc2 vf1,0(position) ; lqc2 vf2,0(velocity) ; vmulax/vmadday/vmaddaz/vmaddw vf4 by VF18..21 ;
+           vadd.xyz vf8,vf1,vf2 ; the same chain by VF10..13 into vf5 ; sqc2 vf4,0(previous) ;
+           vclipw.xyz vf4,vf0w ; vclipw.xyz vf5,vf0w ; vsub.xyzw vf6,vf4,vf5 ; sqc2 vf5,0(current) ;
+           vnop ; vmove.xyzw vf7,vf5 ; vnop ; sqc2 vf6,0(delta) ; cfc2 rA,$vi18 ; andi rB,rA,0x3f ;
+           andi rA,rA,0xfc0
+   Evidence: 1 occurrence (CCylinderCollisionObject::CollideWithParticle 0x2e8628, s2 helper hI, whole
+   object MATCH). Reopened under WORKFLOW_V2 decision 10 (Daniel, 11-26 00:17Z; the coordinator's
+   11-25 "lead only" NO is withdrawn). Devices, so a unit using it is tier exact-macro and names them:
+   the two scalar andi sit in the asm text, and the asm is neither volatile nor clobbers memory
+   although it writes three vectors. The case for that form is hI's sched2 priority argument
+   (s2 round report, r107); the C-only forms stayed at 33. */
+#define EE_VU0_COLLISION_PROJECT_FLAGS(prev_flags, cur_flags, position, velocity, previous, current, delta) \
+    __asm__( \
+        "lqc2 vf1, 0(%2)\n\tlqc2 vf2, 0(%3)\n\t" \
+        "vmulax.xyzw ACC, vf18, vf1x\n\tvadd.xyz vf8, vf1, vf2\n\t" \
+        "vmadday.xyzw ACC, vf19, vf1y\n\tvmaddaz.xyzw ACC, vf20, vf1z\n\tvmaddw.xyzw vf4, vf21, vf0w\n\t" \
+        "vmulax.xyzw ACC, vf10, vf8x\n\tvmadday.xyzw ACC, vf11, vf8y\n\tvmaddaz.xyzw ACC, vf12, vf8z\n\tvmaddw.xyzw vf5, vf13, vf0w\n\t" \
+        "sqc2 vf4, 0(%4)\n\tvclipw.xyz vf4, vf0w\n\tvclipw.xyz vf5, vf0w\n\tvsub.xyzw vf6, vf4, vf5\n\t" \
+        "sqc2 vf5, 0(%5)\n\tvnop\n\tvmove.xyzw vf7, vf5\n\tvnop\n\tsqc2 vf6, 0(%6)\n\tcfc2 %0, $vi18\n\tandi %1, %0, 0x3f\n\tandi %0, %0, 0xfc0" \
+        : "=r"(prev_flags), "=r"(cur_flags) \
+        : "r"(position), "r"(velocity), "r"(previous), "r"(current), "r"(delta))
+
 /* ------------------------------------------------------------------------------------------
  * EE_EXIT_HANDLER (statement macro): return from an interrupt handler, Sony SDK ExitHandler().
  * Models: sync ; ei   (0000000f, 42000038 with assembler 991111a)
