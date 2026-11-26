@@ -137,9 +137,9 @@ static __inline__ unsigned int MojiIndex(int ch)
     return j;
 }
 
-/* The original forms each letter address as k * 112 + nt (product first), which integer arithmetic gives and
-   &nt->letter[k] (nt first) does not. */
-#define LETTER(nt, k) ((MknjLetter *)((k) * 112 + (int)(nt)->letter))
+/* The original forms each letter address as (k * 112 + nt) + 144: the product first, then nt, then the offset of
+   letter[] (integer arithmetic gives that order; &nt->letter[k] adds nt + 144 first). */
+#define LETTER(nt, k) ((MknjLetter *)((k) * 112 + (int)(nt) + 144))
 
 void MKNJ_DrawName(void)
 {
@@ -294,8 +294,6 @@ void MKNJ_DrawName(void)
                 r.i[1] = j / 8 * 32 + 1;
                 r.i[4] = j % 8 * 32 + 31;
                 r.i[5] = j / 8 * 32 + 31;
-                m->v[0].rgbaq = (m->v[0].rgbaq & 0xffffffff00ffffffULL) | a;
-                m->v[1].rgbaq = (m->v[1].rgbaq & 0xffffffff00ffffffULL) | a;
                 m->v[0].uv.u = H(0) << 4;
                 m->v[0].uv.v = H(1) << 4;
                 m->v[1].uv.u = H(4) << 4;
@@ -304,6 +302,8 @@ void MKNJ_DrawName(void)
                 m->v[2].uv.v = H(5) << 4;
                 m->v[3].uv.u = H(4) << 4;
                 m->v[3].uv.v = H(5) << 4;
+                m->v[0].rgbaq = (m->v[0].rgbaq & 0xffffffff00ffffffULL) | a;
+                m->v[1].rgbaq = (m->v[1].rgbaq & 0xffffffff00ffffffULL) | a;
                 c = (int *)&MKNJ_NameColor[info->color].rgba[8];
                 m->v[2].rgbaq = GSPRM_RGBAQ(c[0], c[1], c[2], alpha, 1);
                 c = (int *)&MKNJ_NameColor[info->color].rgba[12];
