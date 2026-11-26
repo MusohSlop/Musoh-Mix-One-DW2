@@ -276,6 +276,31 @@ class LinkBuildTests(unittest.TestCase):
             with self.subTest(unit=unit, excluded=excluded), self.assertRaisesRegex(ValueError, error):
                 link_build.validate_selection_row(row, unit, excluded)
 
+    def test_inline_copies_follow_selected_namesakes_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'config').mkdir()
+            copies = [dict(address='0x300000', name='first', namesake=hex(TEXT_ADDRESS)),
+                      dict(address='0x300010', name='other', namesake='0x200100')]
+            (root / 'config/inline_copies.json').write_text(json.dumps(dict(copies=copies)))
+            selected = [dict(address=hex(TEXT_ADDRESS), symbol='first')]
+            with mock.patch.object(link_build, 'ROOT', root):
+                found = link_build.load_copies(selected)
+                self.assertEqual(list(found), [TEXT_ADDRESS])
+                self.assertEqual([entry['address'] for entry in found[TEXT_ADDRESS]], ['0x300000'])
+                with self.assertRaisesRegex(ValueError, 'namesake is'):
+                    link_build.load_copies([dict(address=hex(TEXT_ADDRESS), symbol='renamed')])
+            with mock.patch.object(link_build, 'ROOT', root / 'missing'):
+                self.assertEqual(link_build.load_copies(selected), {})
+
+    def test_copy_bindings_override_per_key_without_changing_unit_bindings(self):
+        base = {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x10'}}, 'symbols': {'a': 'b'}}
+        merged = link_build.merged_bindings(base, {'sections': {'.rodata': {'section': '.rodata', 'offset': '0x20'}}})
+        self.assertEqual(merged['sections']['.rodata']['offset'], '0x20')
+        self.assertEqual(merged['symbols'], {'a': 'b'})
+        self.assertEqual(base['sections']['.rodata']['offset'], '0x10')
+        self.assertEqual(link_build.merged_bindings(None, None), {})
+
 
 if __name__ == '__main__':
     unittest.main()
