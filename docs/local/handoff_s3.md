@@ -190,3 +190,41 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   sched2 order), (2) default helper on OMakeMsgVifgt on -easmdel (re-run the r44-r45 asm ideas: each asm's sched2 cost is gone; best 84 pair
   draft = asm12 + `__asm__("" : "+r"(y))` after the barrier + `{unsigned ls = left + size; __asm__("" : "+r"(ls)); ... = ls << 4;}`),
   (3) Ls5Make on -easmdel with asms on locals that stay live after the asm. Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode. Weekly 34%.
+- 11-26 (03:00Z-04:30Z, round 47, lead + seven helpers, weekly 34% -> 36%): no new exact. T_COMPILE must be a JSON list (t.py json.loads it):
+  `export T_COMPILE='["--small-data","8","--compiler-version","2.9-ee-990721-divnop-1104-easmdel","--assembler-version","2.9-ee-991111-01-swap"]'`.
+  SetGraphicMode (sidecar s3_r47..r47d): s2sim fixed (anti latency = cost, chain-order luids: s3_tools/sgm_s2x.py reproduces the whole block;
+  sgm_beam.py, sgm_dsx.py). Extra slot-taking asms reach at most 25-27/36 of the original order, so a "keep one asm in sched2" compiler
+  variant was NOT requested. Key finding: jump2 cross-jumping runs AFTER sched2 (guest toplev.c 4284 vs 4308): `hs = h * 32;` at the end of
+  both if/else arms puts the sll in each arm for sched2 and jump2 merges them (block 4 head then matches). Drafts: notes_s3_setgraphicmode_xj58
+  (asm-free, 58 on all three profiles), _xj70, and best _xj50.c.txt (mk = C right after the if, then `__asm__ __volatile__("")` FAKEMATCH pin:
+  50 stock, 50 easm, 56 easmdel, all registers right). Left: -512 issues before mk (same prio 5, more dependents) and in the original only after
+  the dsra32 of v0 at 0x194: it needs a dependence or a code-free block split. Next: on xj50 (stock), look for the source of -512's late issue
+  (cross-jump-like tails for the -512 user, a value through a second split arm, or the -512 computed from a register that is set late).
+  OMakeMsgVifgt (s3_r47..r47c): best draft notes_s3_omakemsgvifgt_zz12.c.txt (12): asm12 + +r(y) after the barrier + FAKEMATCH local
+  zz = 65535 before the barrier fixes the sched1 half (a) with the right order. Left: local-alloc tie t2/t3 (quotient qty number lower wins);
+  sim fixes: address or quotient 5 refs, or left+size before the sll plus the gResV_div load before the y asm. Diagnostic _swap95.c.txt gets
+  t2/t3 right but moves the left chain. Needs a sched1-only +1 for left+size that leaves left = gScreenX + x alone.
+  Ls5Make (s3_r47): stays 17; vertex-3 gScreenY r356 keeps v0 (anti dep on trap 484), asms on live locals 46-942.
+  Claims still held: SetGraphicMode, OMakeMsgVifgt, Ls5Make (the only s3 rows left). Next: SetGraphicMode on xj50, then OMakeMsgVifgt zz12.
+- 11-26 (03:45Z-04:40Z, round 48, lead + two helpers, weekly ~37%): no new exact. SetGraphicMode 50 -> 42 (draft
+  docs/census/notes_s3_setgraphicmode_bf42.c.txt, not installed: still has the t4 divide device; 42 on stock, -easm, -easmdel, every register
+  right, no asm pin needed). Lever: write the GS updates as SDK bit-field stores through local bit-field views (GsDisplayF.DH, GsFrameF.FBP,
+  GsDispfbF.FBP as in sceGsSetDefDBuffDc.c's sibling types; long fbp = zbuf1.ZBP + ((w*hs)>>11); dispfb gets (int)fbp; order frame1, frame2,
+  dispfb, disp[0], disp[1]). Left: block 4 sched2 order only. Sim (docs/local/s3_tools/r48/s2p.py = sgm_s2x with priority overrides, abeam2.py,
+  sim10.py; up.py uploads files to the guest, r.sh/flt.py print a side-by-side range): the whole original block comes out when the pre-sched2 RTL
+  writes v1 (frame) right after sd64 and again after sd96. Real compiler: any such writer in the source also binds sched1 (loads after it), so
+  registers break (96-164); helper found no plain form (sidecar s3_r48, s3_r48b). Next: ask main for a compiler variant where tagged empty asms take
+  no part in sched1 (stay after the preceding insn) but keep their dependences in sched2; or a source where the loads are naturally separate
+  from the stores without changing the code.
+  OMakeMsgVifgt stays 12 (helper, sidecar s3_r48): diagnostic notes_s3_omakemsgvifgt_ycomm14.c.txt (top = y / gResV_div + gScreenY) puts the
+  OFontUVSize address in t2 but local-alloc then ties the quotient, not gScreenY, to top; next: a form that ties top with gScreenY while the quotient
+  still loses priority. Ls5Make not touched (17). Guest scratch pruned (inodes 86% -> 73%; tb.py's in/ dirs pile up, prune them each round).
+  Claims still held: SetGraphicMode, OMakeMsgVifgt, Ls5Make.
+- 11-26 (04:20Z-05:00Z, round 49, new lead + two helpers, weekly 38%): no new exact. Ls5Make stays 17 (helper, ~290 trials + permuter; sidecar s3_r49:
+  stack-param writes, plain vertex-2/3 rewrites, store orders all 17+; the RTL does not move). OMakeMsgVifgt stays 12 (helper, ~80 trials; sidecar s3_r49:
+  equal-12 variant `int d = gResV_div` with +r(y) after it; the original allocation needs BOTH li 12 (195) after the gResV_div load and left+size (221)
+  before the address sll (266); move 1 needs another high-priority sched1 occupant at t=17; on -easmdel an extra empty asm there costs nothing in sched2).
+  SetGraphicMode: waiting on main's patch 17 (-divnop-1104-eglue / -eglue-easm, branch main-pin17 d7dfb0be, not registered: cc1 aborts on bf42 with
+  `"+r"(frame)` after the GS stores; a fresh main will say when ready). Claims renewed: SetGraphicMode, OMakeMsgVifgt, Ls5Make.
+  Next: SetGraphicMode on patch 17 when ready; OMakeMsgVifgt: find the t=17 sched1 occupant (empty asm with a high-priority chain, easmdel) plus a left+size
+  form; Ls5Make needs a different idea (local-alloc order; consider asking main for a diagnostic cc1 that prints local-alloc qty order, or a whole new shape).
