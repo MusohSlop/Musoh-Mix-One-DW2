@@ -18,5 +18,6 @@
  ],
  "tier": "exact",
  "state": "exact",
- "migrated_from": "legacy:A/slot_A204@990721+as991111a.G8.c.R"
+ "migrated_from": "legacy:A/slot_A204@990721+as991111a.G8.c.R",
+ "bindings_us": "src/game_c/060_briefing/set_butaijyoho.bindings_us.json"
 }

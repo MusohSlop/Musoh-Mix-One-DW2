@@ -24,12 +24,12 @@ int TITLE_ContManage(int *mode, int which)
                     else { result = 5; *mode = 5; }
                     break;
                 case 3:
-                    if (!TitleCrystalSelect) { result = 5; *mode = 5; }
-                    else { *mode = 6; result = 5; }
+                    result = 5; if (!TitleCrystalSelect) *mode = 5;
+                    else *mode = 6;
                     break;
                 case 4:
-                    if (!TitleCrystalSelect) { result = 5; *mode = 7; }
-                    else { result = 5; *mode = 8; }
+                    result = 5; if (!TitleCrystalSelect) *mode = 7;
+                    else *mode = 8;
                     break;
                 }
                 break;
@@ -42,7 +42,11 @@ int TITLE_ContManage(int *mode, int which)
                     if (TitleCrystalSelect != 0) { msSeOnMenu(0, 112); TitleCrystalSelect = 0; TitleCrystalTimer = 0; }
                 }
             } else if (pad_tr & 0x20) {
-                if (TitleCrystalSelect != 1) { msSeOnMenu(0, 112); TitleCrystalSelect = 1; TitleCrystalTimer = 0; }
+                if (which == 3) {
+                    if (TitleCrystalSelect != 1) { msSeOnMenu(0, 112); TitleCrystalSelect = 1; TitleCrystalTimer = 0; }
+                } else {
+                    if (TitleCrystalSelect != 1) { msSeOnMenu(0, 112); TitleCrystalSelect = 1; TitleCrystalTimer = 0; }
+                }
             }
         }
         TITLE_VSync();
