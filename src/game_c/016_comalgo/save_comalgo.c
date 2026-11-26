@@ -1,0 +1,96 @@
+/* US-only (SLUS_200.79 0x2214c8): the Japanese build has no save_comalgo (suspend save into gstatus2). */
+#include "region.h"
+
+#if DW2_REGION >= DW2_REGION_US
+typedef unsigned char u8;
+typedef struct Def {
+    unsigned short x, z;
+    u8 direction, dest, pad6[2];
+    unsigned short hp;
+    u8 character, state, pad12[2];
+    u8 unit_count, leader, category, saved, type, appearance, pad20, target, pad22[10];
+} Def;
+typedef struct Group {float x,z,oldx,oldz,targetx,targetz,angle;u8 direction,pad29,from[2],near[2],dest[2],oldDest[2],unit_count,pad39;short timer,hp,current,max;u8 side,move,wait,killer,index,slot,flags,field,target,inactive,army,kills;short timer2,totalKills;int score;short a44,a46,a48;u8 a4a,level;Def*def;} Group;
+typedef struct Algo {u8 pad[60];void *scenario;int bgm;u8 rest[12];} __attribute__((aligned(8))) Algo;
+typedef struct DefTable {Def d[2][255];} __attribute__((aligned(8))) DefTable;
+typedef struct GroupTable {Group g[2][255];} __attribute__((aligned(8))) GroupTable;
+typedef struct Wall {u8 d[33][33];} Wall;
+typedef struct PlayerStat {u8 d[48];} __attribute__((aligned(8))) PlayerStat;
+typedef struct Situation {u8 d[2296];} __attribute__((aligned(8))) Situation;
+typedef struct Bobj {struct Bobj *next;void *obj;u8 pad8,state,saved;} Bobj;
+typedef struct Soldier {u8 pad0[12];short hp,hp2,max;u8 pad18[10],dead,pad29[10],level;u8 pad40[592-40];} Soldier;
+typedef struct Unit {u8 pad0[12];short h12;u8 pad14[2];short h16,h18;u8 pad20[2],state;u8 pad23[0x250-23];Soldier soldier[8];u8 tail[16];} Unit;
+typedef struct Main {u8 pad0[0x3e00];int bgm_num;u8 pad1[0x3e30-0x3e04];Unit *unit;u8 pad2[4];u8 player;u8 pad3[0x3e90-0x3e39];u8 player_no,stage,pad4[2];int mode;u8 pad5[8];} __attribute__((aligned(8))) Main;
+typedef struct SaveBlock {DefTable defs;GroupTable groups;Algo algo;Main main;PlayerStat player;Situation situation;unsigned long long event;u8 list[128];Wall wall;u8 saved;u8 tail[0x12c10-0x12c02];} SaveBlock;
+typedef struct GameFlowStatus2 {SaveBlock musou,free;} GameFlowStatus2;
+typedef struct GameStatus {u8 pad[0x17b0];PlayerStat player[2];} __attribute__((aligned(8))) GameStatus;
+typedef struct PlayerData {u8 pad[0x12];short bgm_num;} PlayerData;
+extern Main maindata;extern GroupTable group_info;extern DefTable group_def_data;extern Algo algo_buff;extern GameFlowStatus2 gstatus2;extern GameStatus gstatus;
+extern Situation situation_data;extern PlayerData gPlayerData;extern Unit *unit_group;extern Bobj *pBobjHead;
+extern unsigned char field_wall_data[33][33];
+extern unsigned long long GetEventTable(void);
+extern void save_engi_data(void),FlushCache(int);
+
+void save_comalgo(void)
+{
+    SaveBlock *save;
+    Group *g;
+    Unit *u;
+    Soldier *s;
+    Bobj *p;
+    int i;
+    int heal;
+    int j;
+
+    maindata.bgm_num = gPlayerData.bgm_num;
+    u = maindata.unit;
+    u->h18 = u->h12 = u->h16;
+    if (u->state == 4) group_def_data.d[0][maindata.player].saved = 4;
+    else group_def_data.d[0][maindata.player].saved = 1;
+    g = &group_info.g[0][maindata.player];
+    s = unit_group[144].soldier;
+    switch (s->level / 3) {
+    case 1: g->def->state = 149; break;
+    case 2: g->def->state = 170; break;
+    case 3: g->def->state = 212; break;
+    case 4: g->def->state = 191; break;
+    case 0:
+    default: g->def->state = 128; break;
+    }
+    g->def->type = 0;
+    heal = 255;
+    for (i = 0; i < 8; i++) {
+        s = &unit_group[144].soldier[i];
+        if (!s->dead) {
+            s->hp += heal;
+            s->hp2 = s->hp;
+            if (s->max < s->hp) s->hp = s->max;
+        }
+    }
+    if (maindata.mode == 7) save = &gstatus2.free;
+    else save = &gstatus2.musou;
+    save->saved = 1;
+    save->defs = group_def_data;
+    save->groups = group_info;
+    save->wall = *(Wall *)field_wall_data;
+    save->algo = algo_buff;
+    save->main = maindata;
+    save->player = *(PlayerStat *)((u8 *)&gstatus + 0x17b0 + maindata.player_no * sizeof(PlayerStat));
+    save->situation = situation_data;
+    save->event = GetEventTable();
+    p = pBobjHead;
+    save->list[0] = p->saved;
+    j = 0;
+    p = p->next;
+    if (p) {
+        do {
+            j++;
+            if (j >= 128) break;
+            save->list[j] = p->saved;
+            p = p->next;
+        } while (p);
+    }
+    if (maindata.mode == 4) save_engi_data();
+    FlushCache(0);
+}
+#endif
