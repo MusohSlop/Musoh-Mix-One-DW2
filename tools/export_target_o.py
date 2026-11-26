@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Build a relocatable target object for one original function (decomp-permuter target.o).
 
-usage: export_target_o.py ADDRESS|NAME -o target.o [--asm-out target.s]
+usage: export_target_o.py ADDRESS|NAME -o target.o [--asm-out target.s] [--region us]
+
+--region R exports from that region's executable (config/regions/R/region.json "elf", e.g. SLUS_200.79)
+with its own symbols and addresses (ADDRESS is then the region address); default Japan, unchanged.
 
 Exports the function with tools/export_asm.py in canonical form (objdump -M no-aliases,
 o32 register names, symbolized %hi/%lo/%gp_rel/jal, unnamed rodata/literals as local labels
@@ -10,7 +13,7 @@ noreorder), then verifies that every .text byte equals the original executable w
 relocation fields masked. Exit 1 if that verification fails. The object is a scoring
 target only; matches are decided by tools/check.py alone.
 """
-import argparse, struct, subprocess, sys, tempfile
+import argparse, json, struct, subprocess, sys, tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -48,8 +51,13 @@ def main():
     ap.add_argument('func')
     ap.add_argument('-o', required=True)
     ap.add_argument('--asm-out')
+    ap.add_argument('--region', help='region build to export from (config/regions/<region>/region.json); default Japan')
     a = ap.parse_args()
-    asm, _, info = export_asm.export(a.func, canonical=True)
+    elf = export_asm.ELF
+    if a.region:
+        cfg = json.loads((export_asm.ROOT / 'config/regions' / a.region / 'region.json').read_text())
+        elf = export_asm.ROOT / cfg['elf']
+    asm, _, info = export_asm.export(a.func, canonical=True, elf=None if elf == export_asm.ELF else elf)
     body = asm.index(f'glabel {info["name"]}\n')
     cut = asm.find('\n\n.section ', body)  # data blocks follow the function text
     cut = len(asm) if cut < 0 else cut
@@ -65,9 +73,9 @@ def main():
         sys.stderr.write(r.stderr)
         raise SystemExit('assembly failed')
     text, relocs = text_and_relocs(a.o)
-    elf = export_asm.ELF.read_bytes()
-    off = next(s for s in export_asm.read_elf(export_asm.ELF)[1] if s['name'] == '.text')
-    orig = elf[off['off'] + info['start'] - off['addr']:][:info['size']]
+    data = elf.read_bytes()
+    off = next(s for s in export_asm.read_elf(elf)[1] if s['name'] == '.text')
+    orig = data[off['off'] + info['start'] - off['addr']:][:info['size']]
     if len(text) < info['size']:
         raise SystemExit(f'assembled .text is {len(text)} bytes, expected {info["size"]}')
     masks = {}
