@@ -239,6 +239,9 @@ Restart it after it exits. Disable the task only through Daniel.
   refresh ac88a17a, merge 264db028, PROOF BASE ac88a17a. Lanes must merge main (compile.py) to use it.
 - This main thread stopped at about 216k after pinning -edetach-easmdel (fresh thread next; start cycle_loop.py; this thread's watcher
   may still run, cycle.lock keeps them apart). Never `cd` into ../local-runtime or a lane worktree: use absolute paths.
+- 11-26 07:46Z fresh main thread; watcher restarted (the 07:12Z watcher may still run). 07:50Z gate.py accepts a FAKEMATCH-tagged
+  one-line local `register T v asm("$N")` (N 0-31, function body only; s3 r55, decision 10; d54d487d, WORKFLOW_V2 decisions 7
+  and 10). Incremental proof PASS (docs/wf is no build input). s3 merges main, gates and records OMakeMsgVifgt (1228a9f5).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
