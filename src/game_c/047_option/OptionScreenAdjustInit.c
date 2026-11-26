@@ -10,7 +10,7 @@ extern struct Option171*ocp;extern struct Menu171 ost[8];extern struct Image171 
 extern struct{char p[0x1e1c];int unlocked,opening;}gstatus;
 extern int g_bSoftReset,wait_vsync(void),kSndWrapFlush(int),KPuts(const char*),KPutsSeatXYWHT(int,int,int,int,int);
 extern void OptionCsr1Put(int,int),OptionCsr23Put(int,int),OptionAdviceOnOff(int,int,int),OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),KPutsVifTrans(void),OptionSetAnimeCommandFade(int,int,int,int),OCommandMsgSetAnime(int,int,int,int,int,int,int);
-extern void KPutsStandard(void),KWindowSize(int,int),KWindowPos(int,int),KWindowSetCentering(int),KWindowMojiSize(int),KWindowBCol(int);
+extern void KPutsStandard(void),KWindowSize(int,int),KWindowPos(int,int),KWindowSetCentering(int),KWindowMojiSize(OC_MOJI_PARAMS),KWindowBCol(int);
 static inline int Abort171(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)goto z;return 1;z:return 0;}
 static inline void Enable171(int id,int on){if(id>=173)return;if(!gstatus.opening&&id==104){ocp->list[id].flags=0;return;}if(!gstatus.unlocked&&(id==14||id==126)){ocp->list[id].flags=0;return;}ocp->list[id].flags=on;}
 static inline struct Command171*GetCommand171(struct Menu171*menu,int row){return &menu->row[row][0];}
@@ -26,7 +26,12 @@ void OptionScreenAdjustInit(int frame){
  ocp->value88=ocp->value84;ocp->value84=0;ocp->value78=ocp->value80;ocp->value7c=ocp->value80;
  for(i=15;i<39;i++){ocp->list[i].flags=1;OCommandMsgSetAnime(frame,i,2,65535,0,0,0);}
  for(i=39;i<44;i++){ocp->list[i].flags=1;OCommandMsgSetAnime(frame,i,5,oid[i].x+640,oid[i].y,oid[i].x,oid[i].y);}
+#if DW2_REGION >= DW2_REGION_US
+ KPutsStandard();KWindowSize(640,32);KWindowPos(0,256);KWindowSetCentering(1);KWindowMojiSize(12,28);
+ ocp->text1=KPuts("Brightness is at its best when the gray scale to the left");KWindowPos(0,288);ocp->text2=KPuts("of screen center can be seen.");KWindowBCol(1);ocp->seat=KPutsSeatXYWHT(0,256,640,64,0);
+#else
  KPutsStandard();KWindowSize(640,32);KWindowPos(0,256);KWindowSetCentering(1);KWindowMojiSize(22);
  ocp->text1=KPuts("\x83\x65\x83\x8c\x83\x72\x82\xcc\x96\xbe\x82\xe9\x82\xb3\x92\xb2\x90\xdf\x82\xc5\x81\x41\x89\xe6\x96\xca\x92\x86\x89\x9b\x82\xe6\x82\xe8\x89\x45\x91\xa4\x82\xcc\x83\x4f\x83\x8c\x81\x5b\x83\x58\x83\x50\x81\x5b\x83\x8b\x82\xaa");KWindowPos(0,288);ocp->text2=KPuts("\x8c\xa9\x82\xa6\x82\xe9\x82\xe6\x82\xa4\x82\xc9\x82\xc8\x82\xea\x82\xce\x81\x41\x82\xb1\x82\xcc\x83\x51\x81\x5b\x83\x80\x82\xc9\x8d\xc5\x93\x4b\x82\xc8\x96\xbe\x82\xe9\x82\xb3\x82\xc5\x82\xb7\x81\x42");KWindowBCol(1);ocp->seat=KPutsSeatXYWHT(0,256,640,64,0);
+#endif
  while(ocp->list[39].head->move[0]){frame=wait_vsync();if(Abort171())break;OptionAnimeBackElastic(frame);OptionAnimeCommandMsg(frame);ocp->ticks++;OptionVifTrans(frame);KPutsVifTrans();kSndWrapFlush(1);}
 }

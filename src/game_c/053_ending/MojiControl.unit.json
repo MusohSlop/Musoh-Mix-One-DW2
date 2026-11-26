@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-E/bindings/slot_E162.json"
+ ],
+ "functions": [
+  "0x290b78"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:E/slot_E162@990721+as991111.G8.c.R+slot_E162",
+ "bindings": "src/game_c/053_ending/MojiControl.bindings.json"
+}

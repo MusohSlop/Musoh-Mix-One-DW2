@@ -1,4 +1,25 @@
 #define m_a_env_on mm_env_bytes
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+/* US: the focus sprite and the compass come from other places in the texture page. */
+#define MM_FOCUS_X0 256.0f
+#define MM_FOCUS_Y0 104.0f
+#define MM_FOCUS_X1 320.0f
+#define MM_FOCUS_Y1 168.0f
+#define MM_COMPASS_X0 224.0f
+#define MM_COMPASS_Y0 160.0f
+#define MM_COMPASS_X1 256.0f
+#define MM_COMPASS_Y1 192.0f
+#else
+#define MM_FOCUS_X0 448.0f
+#define MM_FOCUS_Y0 48.0f
+#define MM_FOCUS_X1 512.0f
+#define MM_FOCUS_Y1 112.0f
+#define MM_COMPASS_X0 480.0f
+#define MM_COMPASS_Y0 176.0f
+#define MM_COMPASS_X1 512.0f
+#define MM_COMPASS_Y1 208.0f
+#endif
 #include "017_minimap.h"
 #undef m_a_env_on
 #include "042_maindata.h"
@@ -266,10 +287,10 @@ void init_minimap(void)
                     MM_SPTEX_HEADER(h); q += 32;
                     init_spritex(q, tex0, 1);
                     P64(q, 0x10) = ((u64)((j << 7) / n) << 24) | 0x100408040ULL;
-                    v.v[0] = 448.0f;
-                    v.v[1] = 48.0f;
-                    v.v[2] = 512.0f;
-                    v.v[3] = 112.0f;
+                    v.v[0] = MM_FOCUS_X0;
+                    v.v[1] = MM_FOCUS_Y0;
+                    v.v[2] = MM_FOCUS_X1;
+                    v.v[3] = MM_FOCUS_Y1;
                     sceVu0FTOI4Vector(&f, &v);
                     MM_UV(q, 0x18, 0x1a, 0x28, 0x2a);
                 }
@@ -284,10 +305,10 @@ void init_minimap(void)
         MM_HEADER(h, 0x50000008, GT_TAG[0] + 1, (GT_TAG[1] & ~0xfULL) | 7);
         q = h + 32;
         init_gourtex(q, tex0, 1);
-        v.v[0] = 480.0f;
-        v.v[1] = 176.0f;
-        v.v[2] = 512.0f;
-        v.v[3] = 208.0f;
+        v.v[0] = MM_COMPASS_X0;
+        v.v[1] = MM_COMPASS_Y0;
+        v.v[2] = MM_COMPASS_X1;
+        v.v[3] = MM_COMPASS_Y1;
         sceVu0FTOI4Vector(&f, &v);
         P16(q, 0x18) = f.h[0];
         P16(q, 0x1a) = f.h[2];

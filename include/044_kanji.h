@@ -26,12 +26,18 @@ typedef struct SpAnim {
    of 256, and a smaller area before sp_enabled. */
 #if DW2_REGION >= DW2_REGION_US
 #define KC_STRINGS    512
+#define KC_ENTRIES    128   /* KMakeSp US: 24-byte entries at 0x27268 */
+#define KC_SPRITES    544   /* KMakeSp US: 32-byte sprites at 0x27e68 */
 #define KC_SPRITE_END 0x2c268
 #define KC_SP_ENABLED 0x2cb9c
+#define KC_SEAT_FADES 0x2cafc   /* four 40-byte seat fades before sp_enabled */
 #else
 #define KC_STRINGS    256
+#define KC_ENTRIES    256
+#define KC_SPRITES    256
 #define KC_SPRITE_END 0x15680
 #define KC_SP_ENABLED 0x176c4
+#define KC_SEAT_FADES 0x17624
 #endif
 
 typedef struct KanjiContext {
@@ -95,17 +101,23 @@ typedef struct KanjiContext {
         unsigned int pad;
         unsigned int start;     /* first sprite of the string */
         unsigned int end;       /* last sprite of the string */
-    } entry[KC_STRINGS];        /* JP 0x12e80, US 0x27268 */
+#if DW2_REGION >= DW2_REGION_US
+        unsigned int unk10, unk14;
+#endif
+    } entry[KC_ENTRIES];        /* JP 0x12e80, US 0x27268 (US stride 24) */
     struct {
         int used;
         int pad[3];
         int first;              /* first glyph cell */
         int last;               /* last glyph cell */
-    } sprite[KC_STRINGS];       /* JP 0x13e80, US 0x29268 */
+#if DW2_REGION >= DW2_REGION_US
+        int unk18, unk1c;
+#endif
+    } sprite[KC_SPRITES];       /* JP 0x13e80, US 0x27e68 (US stride 32) */
     unsigned char unknown_15680[KC_SP_ENABLED - KC_SPRITE_END];
     int sp_enabled;             /* JP 0x176c4, US 0x2cb9c */
-    SpAnim sp_anim[256][2];     /* JP 0x176c8, US 0x2cba0: [0] move, [1] fade/up-down */
-    SpAnim str_anim[256];       /* JP 0x1c6c8 (US: not located) */
+    SpAnim sp_anim[KC_SPRITES][2]; /* JP 0x176c8, US 0x2cba0: [0] move, [1] fade/up-down */
+    SpAnim str_anim[256];       /* JP 0x1c6c8, US 0x375a0 (KPutsPlAnimeSet) */
 } KanjiContext;
 
 extern KanjiContext kc;

@@ -28,7 +28,7 @@ static __inline__ void SeatFadeSet(unsigned int seat, int active, int mode, int 
 {
     if (kc.seat[seat].used) {
         /* The four seat fades immediately precede kc.sp_enabled. */
-        SeatFade *p = (SeatFade *)&kc.unknown_15680[0x17624 - 0x15680] + seat;
+        SeatFade *p = (SeatFade *)&kc.unknown_15680[KC_SEAT_FADES - KC_SPRITE_END] + seat;
 
         p->active = active;
         p->mode = mode;
@@ -47,7 +47,7 @@ void KPutsClearL2L(unsigned int handle)
 
     seat = id >> 16;
     id &= 0xffff;
-    if (id < 256 && kc.entry[id].active) {
+    if (id < KC_ENTRIES && kc.entry[id].active) {
         found = 1;
         for (i = kc.entry[id].start; i <= kc.entry[id].end; i++)
             KPutsSpAnimeSet(i, 2, 12, 0, 0, 0, 0, 0, 0);

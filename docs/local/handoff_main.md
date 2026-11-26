@@ -380,15 +380,29 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 21:23Z OFFICIAL JP LINK DONE (helper): run link-20261126-212327-14877cb3 on 2d870256, rebuilt SLPM_620.05 SHA-256 identical
   to the original, 3,704 functions + 332 copies from source, rest of .text zero padding; data/VU/debug still copied. LINKING.md
   270e2388; reports/ is gitignored (linking-latest.json on disk only). Verifier local-runtime/link/verify_link.py. Next -3 DONE.
-- PENDING at 21:38Z: chain us13 (s2 6e443bad = 044 header 30116289 + KMakeSp US fe66e615 + 18 migrations, s7 8daea403, s6 6f9ac835)
+- DONE 21:55Z (merged, US 3,570 / 88.68%, PROOF BASE 6cbf9d7e, JP 3,704, 0 failed claims): chain us13 (s2 6e443bad = 044 header 30116289 + KMakeSp US fe66e615 + 18 migrations, s7 8daea403, s6 6f9ac835)
   running (logs local-runtime/us2/proof_us13.log, refresh_us13.log; region_us.json status_commit_unmerged when done): merge --no-ff
   the status commit, merge_all.py --set-base it. If it LOST anything, check for an overlap first (withlock should prevent it).
-- NEXT CHAIN us14 (all reported ready, rtry only): s2 19e289e8 (adds 044_kanji.h header 699be3d4; 047 includes it, so prove with
+- RUNNING since 21:57Z (started by the old main; read local-runtime/us2/proof_us14.log, refresh_us14.log, region_us.json, then
+  merge the status commit + set-base; rerun the command below if it died): chain us14: s2 19e289e8 (adds 044_kanji.h header 699be3d4; 047 includes it, so prove with
   s6's 047 work, already in us13), s7 d99e5070 (replaces 8daea403; +045_msnd, 017_minimap), s8 ae3a95a1 (replaces 760eceb0; +US-only GSPRM_InitGourTexPacket_EXT; include/066_gameflow.h,
   098_feffect.h edits; bindings_us for main/AddStripSpr/InitAimingTarget; ItemResultSaveGame `do { coninue_preper(); } while (0);`
   plain C, accepted), s3 fa76fbf3 (068, 081 + new US global TitleCont2Tex0, 053). Plus s6's further 050 tip if reported.
   `bash "/f/Claude Decomps/DW2/local-runtime/us2/chain.sh" us14 19e289e8 d99e5070 ae3a95a1 fa76fbf3` (absolute path; candm
   merges in that order: a conflict stops it, then merge pairwise to find it).
+- 11-26 21:55Z fresh main thread (watcher already running, one cycle_loop). us_owners c58e5951: 016_comalgo + 046_situmes s2 -> s8.
+  NEXT after us14 merges: `bash "/f/Claude Decomps/DW2/local-runtime/us2/chain.sh" us15 7691b6d1 7c3faf5b ff301535 2e800da8 339aea66 c848d011`
+  (main-bindfix 7691b6d1 = verify_all override fix for the s6 TOOL TODO below + 059 briefing_se US 0x661c; s2 7c3faf5b with headers
+  699be3d4 044_kanji.h and 32243449 046_situmes.h; s3 060; s6 047/050; s7 23 rows (sdk-origin src copies are fine: gate step 8 keys on
+  main's JP state, not migrated_from); s8 067/071). Trial merge-tree of us14+us15 tips: no conflicts.
+- 11-26 22:01Z us14 MERGED (db59c248): JP 3,704, 0 failed claims, US 3,621 / 91.50%, PROOF BASE 66e82f11. us15 chain RUNNING (started ~22:00Z,
+  list above). us16 next: s3 25fd954c (+14 US: 068 stgclear2_set_bu_kai/stgclear1_set, 060 Bri_set etc.; g_set_font_moji/2/3 re-profiled
+  991111 -> common 990721-divnop-1104 + 991111-01-swap: the JP proof must keep them MATCH) plus any newer lane tips.
+- 11-26 22:12Z us16 list: s3 25fd954c + main-s8res 42f248fe (= s8 986919b6 merged with s2 7c3faf5b; init_situation.c conflicted, took s8's
+  US MATCH version; 046/016 = s8's tree, 044 = s2's). s8 re-profiles accepted (standing approval, JP proof must keep them MATCH):
+  set_message assembler -> 991111-01-swap (fb5fd8d6), set_army_data -> 990721-divnop-1104 + 991111-01-swap (e38c1c17). s8 stopped;
+  US-only save_comalgo (81) / load_comalgo (78) -> s7 in us_owners (a6e74d3e), drafts local-runtime/us2/s8_tools/drafts.
+  Command after us15 merges: `bash "/f/Claude Decomps/DW2/local-runtime/us2/chain.sh" us16 25fd954c 42f248fe` (+ newer tips).
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
