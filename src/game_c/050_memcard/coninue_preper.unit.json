@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [],
+ "functions_us": [
+  "0x291de0",
+  "0x291df0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "us_only": "US-only unit: continue_process(gp) store/load in the jr ra delay slot"
+}
