@@ -142,7 +142,7 @@ extern short bf_sp_data[][9];
 extern volatile int gScreenX, gScreenY, gResV_div;
 extern void g_init_SpriTex(BriInitSprt *, int), init_gour(BriInitGour *, int);
 extern void moving_cut_disposal(void);
-extern int bri_voice_wait;   /* US 0x3e2ee0: frames until the page voice starts, -1 none */
+extern int bri_voice_wait;   /* US voice_wait 0x3e22e0 (static there): frames until the page voice starts, -1 none */
 static __inline__ void us_set_init_data(int *out, short *in, int type)
 { out[0] = in[0]; out[2] = in[2]; if (type < 1) type = 1;
   if (type == 1) { out[1] = in[1]; out[3] = in[3]; } else { out[1] = in[1] >> 1; out[3] = in[3] >> 1; } }
@@ -240,7 +240,7 @@ s32 Bri_main(void) {
     {
         while (result == 0) {
 #if DW2_REGION >= DW2_REGION_US
-            if ((pad_tr & 0x400) && brbuf->stage6628 == 0 && brbuf->menu_fade == 0) {
+            if ((pad_data & 0x400) && brbuf->stage6628 == 0 && brbuf->menu_fade == 0) {
                 BriInitPacket *p;
                 BriInitGour *g;
                 int i;
@@ -249,7 +249,7 @@ s32 Bri_main(void) {
                 p = BRI_US_PACKET;
                 BRI_US_SPRITES(s->rgba = 0x100000000ULL)
                 g = &p->gour[3];
-                init_gour(g, 1); rect[0] = rect[1] = rect[2] = rect[3] = 0; us_set_gour_xyz(g, rect, 0xfff8);
+                rect[0] = rect[1] = rect[2] = rect[3] = 0; init_gour(g, 1); us_set_gour_xyz(g, rect, 0xfff8);
                 g = &p->gour[4];
                 init_gour(g, 1); us_set_gour_xyz(g, rect, 0xfff8);
                 redraw = 2;
@@ -430,11 +430,11 @@ block_16:
             case 1:                                 /* switch 2 */
 #if DW2_REGION >= DW2_REGION_US
                 if (bri_voice_wait >= 0) {
-                    if (bri_voice_wait != 0) {
-                        bri_voice_wait--;
-                    } else {
+                    if (bri_voice_wait == 0) {
                         msVoiceOn(1, 0, brbuf->text_state, 0x7F, 0x40);
                         bri_voice_wait = -1;
+                    } else {
+                        bri_voice_wait--;
                     }
                 }
 #endif
@@ -653,9 +653,9 @@ block_117:
                 case 0:                             /* switch 5 */
 #if DW2_REGION >= DW2_REGION_US
                     g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
-                    for (i = 11; i >= 0; i--) brbuf->general_name[i] = -1;
-                    for (i = 7; i >= 0; i--) brbuf->text_handle[i] = -1;
-                    for (i = 1; i >= 0; i--) (&brbuf->item_id)[i] = -1;   /* item_id, item_old */
+                    for (general_count = 11; general_count >= 0; general_count--) brbuf->general_name[general_count] = -1;
+                    for (general_count = 7; general_count >= 0; general_count--) brbuf->text_handle[general_count] = -1;
+                    for (general_count = 1; general_count >= 0; general_count--) (&brbuf->item_id)[general_count] = -1;   /* item_id, item_old */
                     brbuf->text_id = -1;
                     brbuf->menu_fade = 0;
                     brbuf->scroll = brbuf->stage6628 << 5;
