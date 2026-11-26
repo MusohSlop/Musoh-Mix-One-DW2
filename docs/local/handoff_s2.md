@@ -19,6 +19,19 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r126 (11-26 06:55Z on, KMakeSp only, new lead; helper km running at 08:00Z): plain stays 304 (installed). The r125 161 draft is
+  INVALID: the annealer's `+` operand swap (mut3.py regex ignores precedence) turned `bottom = (oy - ly + 1) * q + top` into
+  `* top + q`. All of h4 (161-177) and h2 failed too; valid were 192, 216, f316, h1/best_173, dev141, dev143. New semantic checker
+  docs/local/s2_tools/kl/sem.py (guest s2/kl/sem.py REF.c CAND.c ...): strips the zero-byte devices, compiles the region of REF and CAND
+  as x86 functions (gcc -O1, uninitialized use = error) and compares sprite bytes and id over 40,000 random kc states. Guarded
+  annealer kl/hce.py (= hcd.py + sem guard) and greedy kl/greedy2.py. Decisive new change (uv fold, open since r124): write
+  `u1 = (lc - fc + 1) * size - 2; u1 += u0;` and `v1 = (lr - fr + 1) * size - 2; v1 += v0;` (u1/v1 set twice, so combine no longer
+  merges v0's +1 into the -2): both -2 immediates come back like the original (kl/grid2.py counts them). 173 -> 198 alone, then the
+  guarded annealer 198 -> 108 -> 107 (docs/local/s2_tools/kmakesp_edetach107.c, guest s2/kl/b107.c; FAKEMATCH, NOT installed;
+  same 107 on -eglue). Flat at 107: greedy2, x = A; x += B splits (gen_split.py), uv store moves (gen_mv.py), the 6 uv statement
+  orders (gen_uv3.py; u0 before v0 -> 314). Left at 107: ly t6 (orig s1, ours puts lx*mw in s1), left/top chains swapped (ours left
+  t1, top a2; orig left a0 -> a2, top t1), load order after R2 (orig lx, R2, kx, ky, cx, ox, oy, cy), z stores (orig 3,0,1,2 with id
+  reusing t3), uv regs (orig fr*24 t1, fc*24 a2). Every new draft must pass sem.py. Guest tmp pruned (6,900 stale t_* dirs).
 - r125 (11-26 06:18Z on, KMakeSp only, lead alone, no helper): plain stays 304 (installed). New line on the patch-17c profile
   `2.9-ee-990721-divnop-1104-edetach` (legal: gate counts it as -divnop-1104): 192 at 840 B with the original's frame (160, s7) and
   7 glued asms (docs/local/s2_tools/kmakesp_edetach192.c, guest s2/kl/b192.c; FAKEMATCH, NOT installed). Why it works: in sched1 the
