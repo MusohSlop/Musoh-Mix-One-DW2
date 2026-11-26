@@ -12,7 +12,7 @@ HorseInfo *SearchHorse(float *position)
     HorseInfo *horse = gHorseInfoTop;
     int i;
 
-    for (i = 0; i < 64; i++, horse++) {
+    for (i = 0; i < HORSE_MAX; i++, horse++) {
         if (!horse->used || !horse->displayed || horse->rider)
             continue;
         if (!(horse->motion->flags & 1))
@@ -39,7 +39,7 @@ HorseInfo *SearchHorse(float *position)
                 break;
         }
     }
-    if (i < 64)
+    if (i < HORSE_MAX)
         return horse;
     return 0;
 }

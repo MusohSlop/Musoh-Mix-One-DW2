@@ -1,6 +1,13 @@
 #ifndef DW2_034_HORSE_H
 #define DW2_034_HORSE_H
-/* horse.c: horse objects (gHorseInfoTop[64], 0x200 bytes each) and the rider's frame. */
+/* horse.c: horse objects (gHorseInfoTop[HORSE_MAX], 0x200 bytes each) and the rider's frame. */
+#include "region.h"
+
+#if DW2_REGION >= DW2_REGION_US
+#define HORSE_MAX 48                    /* US: 48 horse slots (slti 48 / addiu 47 in RideHorse, SearchHorse) */
+#else
+#define HORSE_MAX 64
+#endif
 typedef float HorseVector[4] __attribute__((aligned(16)));
 
 struct HorseUnit;
