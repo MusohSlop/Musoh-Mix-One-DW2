@@ -1,8 +1,14 @@
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 typedef struct {int handles[50],used[50];} FontSlots;
 extern void KWindowSetCentering(int);
 extern void KWindowPos(int,int);
 extern void KWindowSize(int,int);
+#if DW2_REGION >= DW2_REGION_US
+extern void KWindowMojiSize(int size, int pitch);
+#else
 extern void KWindowMojiSize(int);
+#endif
 extern int KPuts(const char *);
 static inline int reserve_font(FontSlots *slots) {
     int i,result=-1;
@@ -11,6 +17,9 @@ static inline int reserve_font(FontSlots *slots) {
 }
 static inline int set_font(FontSlots *slots,const char *text,const short *rect,int center) {
     int x=rect[0],y=rect[1],width=rect[2],height=rect[3];
+#if DW2_REGION >= DW2_REGION_US
+    int size=rect[6],pitch=rect[7];
+#endif
     int index;
     int *handle;
     if(!*text)return -1;
@@ -19,7 +28,11 @@ static inline int set_font(FontSlots *slots,const char *text,const short *rect,i
     KWindowSetCentering(center);
     KWindowPos(x,y);
     KWindowSize(width,height);
+#if DW2_REGION >= DW2_REGION_US
+    KWindowMojiSize(size,pitch);
+#else
     KWindowMojiSize(height);
+#endif
     handle=&slots->handles[index];
     *handle=KPuts(text);
     return index;
@@ -31,16 +44,16 @@ static __inline__ int set_font_col(FontSlots *slots,const char *text,const short
     return set_font(slots,text,rect,center);
 }
 
-typedef struct {char pad[16064];FontSlots fonts;} Briefing;
+typedef struct {char pad[16064 - BRI_SHIFT];FontSlots fonts;} Briefing;
 extern Briefing *brbuf;
 extern const char *bf_moji[4];
-extern short bf_j_xy[15][6];
+extern short bf_j_xy[15][BRI_XY_W];
 extern void KWindowPutType(int);
 void set_j_moji(void) {
-    KWindowPutType(2);
+    BRI_PUT_TYPE(2);
     set_font_col(&brbuf->fonts,bf_moji[0],bf_j_xy[0],0);
     set_font_col(&brbuf->fonts,bf_moji[1],bf_j_xy[1],0);
     set_font_col(&brbuf->fonts,bf_moji[2],bf_j_xy[2],0);
     set_font_col(&brbuf->fonts,bf_moji[3],bf_j_xy[3],0);
-    KWindowPutType(0);
+    BRI_PUT_TYPE(0);
 }
