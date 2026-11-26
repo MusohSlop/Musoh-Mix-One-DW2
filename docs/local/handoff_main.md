@@ -232,6 +232,13 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 06:26Z fresh main thread; watcher restarted. s3's SetGraphicMode (tip ecf2494e, merged main 7047d1f7, gated against proof base
   3189e618, i.e. with 17d) uses only "+r" asms, so 17d does not touch it and no profile split was needed. Cycle by hand 06:27Z merged it
   (c49ee3f7): 3,702/3,704, 1,182,312 B, 99.88%, 2 left (KMakeSp s2, OMakeMsgVifgt s3). Proof base still 3189e618.
+- 11-26 07:44Z PROFILE -edetach-easmdel PINNED (s3 r55, OMakeMsgVifgt, decision 10): 02, 15, 16, 16b, 17, 17b, 17c, 17d; before reload
+  -edetach, all empty asms deleted at sched2 start (16b). Candidate d72e28c6 built in plumbing by local-runtime/pin19/cand19.py; binaries
+  in guest dw2-cache/main/rt19 (b_edetach-easmdel, archive 283a64af, also handoff-147/downloads), installed in the shared runtime and
+  linked in all 11 guest checkouts. Regression 458/458 (rt19/reg.sh); ed6 4, bh137 130. Full proof 3,702 exact, 0 failed claims;
+  refresh ac88a17a, merge 264db028, PROOF BASE ac88a17a. Lanes must merge main (compile.py) to use it.
+- This main thread stopped at about 216k after pinning -edetach-easmdel (fresh thread next; start cycle_loop.py; this thread's watcher
+  may still run, cycle.lock keeps them apart). Never `cd` into ../local-runtime or a lane worktree: use absolute paths.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next

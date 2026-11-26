@@ -4,7 +4,7 @@
 # .note.gnu.build-id still depends on OUT_DIR (the pinned ones were built with OUT_DIR
 # /home/user/dw2/toolchain-src/final2/<variant>). Compare other builds after
 # objcopy --remove-section=.note.gnu.build-id.
-# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT [TARGETS]   (VARIANT: plain | divs | shortloop | shortloop-recount | olddor | divs-olddor | divs-1104 | divs-1104-easm | divs-1104-easmdel | divs-1104-eglue | divs-1104-eglue-easm | divs-1104-edetach | divs-1104-edetach-easm)
+# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT [TARGETS]   (VARIANT: plain | divs | shortloop | shortloop-recount | olddor | divs-olddor | divs-1104 | divs-1104-easm | divs-1104-easmdel | divs-1104-eglue | divs-1104-eglue-easm | divs-1104-edetach | divs-1104-edetach-easm | divs-1104-edetach-easmdel)
 #   TARGETS   space-separated frontends to build (default "cc1"; "cc1 cc1plus" adds the C++ frontend)
 #   SRC_TREE  pristine checkout of tag src-2.9-ee-990721 (commit 0c1831e73679ff6f19bcd5e20d0cc320137f8579)
 #   OUT_DIR   scratch build directory (created; must not exist)
@@ -67,9 +67,12 @@ case $VARIANT in
   # insn before it that reads the register last) and put back right after the insn before it once sched1 is done.
   # 17d (same two): an output-less empty asm with register inputs, asm("" :: "r"(v)), is no scheduling barrier in
   # either pass and is taken out of sched1 (or glued) like the others; it only adds a reference to each input.
-  divs-1104-eglue|divs-1104-eglue-easm|divs-1104-edetach|divs-1104-edetach-easm) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
+  # -edetach-easmdel: -edetach-easm plus 16b, so every empty-template asm (17c's reattached ones too) is deleted at the
+  # start of sched2; before reload it is -edetach.
+  divs-1104-eglue|divs-1104-eglue-easm|divs-1104-edetach|divs-1104-edetach-easm|divs-1104-edetach-easmdel) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
     patch -p1 < "$PATCHES/15-reload-reg-used.patch"
-    case $VARIANT in *-easm) patch -p1 < "$PATCHES/16-sched-empty-asm.patch" ;; esac
+    case $VARIANT in *-easm|*-easmdel) patch -p1 < "$PATCHES/16-sched-empty-asm.patch" ;; esac
+    case $VARIANT in *-easmdel) patch -p1 < "$PATCHES/16b-sched2-delete-empty-asm.patch" ;; esac
     patch -p1 < "$PATCHES/17-sched1-glue-empty-asm.patch"
     patch -p1 < "$PATCHES/17b-flow-keep-glued-asm.patch"
     case $VARIANT in *-edetach*) patch -p1 < "$PATCHES/17c-sched1-detach-glued-asm.patch"

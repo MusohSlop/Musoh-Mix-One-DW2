@@ -11,7 +11,8 @@ Run it on a clean, committed HEAD. It compares HEAD with its merge base on `main
      with --tool-lane) and need a full proof (docs/wf/ itself is main's);
   3. on added source lines: inline asm (asm, __asm__), .word/.byte/.long emission, #pragma GCC optimize,
      section attributes, register-asm variables (an empty-template `__asm__("" : ...)` on one line is
-     allowed with a FAKEMATCH: tag, decision 10, 11-26);
+     allowed with a FAKEMATCH: tag, decision 10, 11-26; so is a one-line local declaration
+     `register <type> <name> asm("$N")` (N 0-31, optional initializer), same tag, decision 10, 11-26 07:5xZ);
   4. on added source lines: `volatile` or a `FAKEMATCH`-class device without a `FAKEMATCH:` tag on the same
      line or in the comment block directly above that statement;
   5. newly exact functions that are not claimed by this session in the ledger, or already exact on main;
@@ -49,6 +50,13 @@ NEEDS_TAG = re.compile(r'\bvolatile\b')
 # tagged FAKEMATCH: like volatile. Any non-empty template, or one split onto another line, stays blocked.
 EMPTY_ASM = re.compile(r'\b(__asm__|asm)\b\s*(volatile|__volatile__)?\s*\(\s*""\s*[:)]')
 ASM_ANY = re.compile(r'\b(__asm__|asm)\b\s*(volatile|__volatile__)?\s*\(')
+# Local register-asm variable (decision 10, 11-26, s3's request for OMakeMsgVifgt): a one-line declaration inside a
+# function body, `register <type> <name> asm("$N")` or `__asm__("$N")`, N 0-31, with an optional initializer and only a
+# comment after it. It pins the variable to a hard register and emits nothing. Allowed with a FAKEMATCH: tag (line or
+# comment block above); file-scope (global) register variables, other asm strings and multi-line forms stay blocked.
+REG_ASM = re.compile(r'^\s*register\s+[A-Za-z_][\w\s*]*?[\s*][A-Za-z_]\w*\s*(?:asm|__asm__)\s*\(\s*'
+                     r'"\$(?:[0-9]|[12][0-9]|3[01])"\s*\)\s*(?:=[^;{}]*)?;\s*(?://.*|/\*.*?\*/\s*)?$')
+COMMENT_OR_LITERAL = re.compile(r'/\*.*?\*/|//[^\n]*|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'', re.S)
 MATCHING_OK = re.compile(r'^(src/|docs/census/notes_|docs/local/handoff_|docs/local/round_reports/|docs/local/s[2-9]_tools/)')
 
 
@@ -88,6 +96,34 @@ def tagged(i, lines):
             continue
         return False
     return False
+
+
+def brace_depth(i, lines):
+    """Brace depth at the start of line i (1-based), comments and string/char literals skipped."""
+    text = COMMENT_OR_LITERAL.sub(' ', '\n'.join(lines[:i - 1]))
+    return text.count('{') - text.count('}')
+
+
+def lint_line(p, i, text, lines):
+    """Source-lint errors (rules 3-4) for added line i of p."""
+    errors = []
+    n_asm = len(ASM_ANY.findall(text))
+    empty_asm = (n_asm == len(EMPTY_ASM.findall(text)) > 0)
+    reg_asm = n_asm == 1 and bool(REG_ASM.match(text)) and brace_depth(i, lines) > 0
+    if empty_asm and not tagged(i, lines):
+        errors.append(f'{p}:{i}: empty asm without a FAKEMATCH: tag on the line or the comment above')
+    if reg_asm and not tagged(i, lines):
+        errors.append(f'{p}:{i}: register-asm variable without a FAKEMATCH: tag on the line or the comment above')
+    for rx, what in BANNED:
+        if empty_asm and what == 'inline asm':
+            continue
+        if reg_asm and what in ('inline asm', 'register-asm variable'):
+            continue
+        if rx.search(text):
+            errors.append(f'{p}:{i}: {what}: {text.strip()[:80]}')
+    if NEEDS_TAG.search(text) and not tagged(i, lines):
+        errors.append(f'{p}:{i}: volatile without a FAKEMATCH: tag on the line or the comment above')
+    return errors
 
 
 def main():
@@ -133,16 +169,7 @@ def main():
         except SystemExit:
             continue           # deleted file
         for i, text, lines in rows:
-            empty_asm = (len(ASM_ANY.findall(text)) == len(EMPTY_ASM.findall(text)) > 0)
-            if empty_asm and not tagged(i, lines):
-                errors.append(f'{p}:{i}: empty asm without a FAKEMATCH: tag on the line or the comment above')
-            for rx, what in BANNED:
-                if empty_asm and what == 'inline asm':
-                    continue
-                if rx.search(text):
-                    errors.append(f'{p}:{i}: {what}: {text.strip()[:80]}')
-            if NEEDS_TAG.search(text) and not tagged(i, lines):
-                errors.append(f'{p}:{i}: volatile without a FAKEMATCH: tag on the line or the comment above')
+            errors.extend(lint_line(p, i, text, lines))
 
     # 5-6. sidecars: newly exact functions
     head_side = {}
@@ -196,12 +223,12 @@ def main():
             # use that profile as its sibling's.
             notes.append(f'{p}: exact unit re-profiled to {prof[:2]}; the proof must keep it MATCH')
             continue
-        # Decision 10 (11-26, patches 16, 17, 17c): the -easm/-easmdel/-eglue/-eglue-easm/-edetach/-edetach-easm
+        # Decision 10 (11-26, patches 16, 17, 17c): the -easm/-easmdel/-eglue/-eglue-easm/-edetach/-edetach-easm/-edetach-easmdel
         # compilers differ from -divnop-1104 only for an empty-template asm, so for the sibling rule they count as
         # -divnop-1104.
         base = prof
         if str(prof[0]).endswith(('-1104-easm', '-1104-easmdel', '-1104-eglue', '-1104-eglue-easm', '-1104-edetach',
-                                    '-1104-edetach-easm')):
+                                    '-1104-edetach-easm', '-1104-edetach-easmdel')):
             base = (str(prof[0]).split('-1104-')[0] + '-1104',) + tuple(prof[1:])
             if base in sibs:
                 notes.append(f'{p}: {prof[0]} counts as its -divnop-1104 sibling profile (patch 16, decision 10)')

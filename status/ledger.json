@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T06:24:23+00:00",
+ "generated_utc": "2026-11-26T07:43:53+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -187,9 +187,8 @@
    "size": 652,
    "tu": "003_system.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/003_system/SetGraphicMode.c",
-   "score": 65
+   "state": "exact",
+   "unit": "main:src/game_c/003_system/SetGraphicMode.c"
   },
   {
    "address": "0x201470",
