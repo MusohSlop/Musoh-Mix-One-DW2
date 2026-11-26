@@ -319,6 +319,22 @@ Restart it after it exits. Disable the task only through Daniel.
   addresses: TOOL TODO. Helper scripts in the thread scratchpad (omap.py JP->US offset map, kcmap3.py) are not durable.
 - NEXT TUs (no helper yet): 054_charsel 10, 068_stgclear 10 (stgclear0_init uses 060_briefing.h), 081_title 8, 059_evefunc 7, 072_mainknj 6,
   026_unitalgo/034_horse/051_inpyn 5, then the rest; legacy migrations: 044 ~50, 047 25, 060 17, 050 14 left, 053 7, 016 5, 046 3.
+- 11-26 17:00Z-17:50Z more US merges (procedure as above, all JP 3,703 exact, 0 failed claims): 2c978d65 (046_situmes, 053_ending,
+  016_comalgo, region.py binding fallback, 16 migrated memcard functions; US 3,432) and e2508237 (054_charsel, 059_evefunc, 068_stgclear,
+  081_title, tools/verify_all.py: bindings_us applies without a JP bindings key; US 3,454 / 85.20%, PROOF BASE 06adad63). 474533e7:
+  migrate.py refuses a legacy unit already migrated (e.g. 051's InpYNKPutsEria copy holds 047's OptionEditMessagePutSub).
+- PENDING at 17:50Z: candidate main-us7 611ac913 = s4 1c67434e (072_mainknj US 1 -> 4 of 7 units; MKNJ_SetCharaName/ChgCharaName have
+  US bodies that do not match yet) + s5 ede2b08d (051_inpyn 3 -> 8, 2 legacy units migrated). Proof chain in the background (logs
+  local-runtime/us2/proof_us7.log, refresh_us7.log; the US line is the last line of the thread's task output). If this thread is gone:
+  read refresh_us7.log (last line = refresh commit R), run `python -B docs/wf/region_proof.py --region us --commit --rev R` if no status
+  commit exists, merge --no-ff the status commit, merge_all.py --set-base it.
+- TU helper brief for the next helpers: local-runtime/us2/tu_helper_brief.md (launch prompt: "Read <brief> and follow it. Your TU: X
+  (sources under src/game_c/X/, N open US rows). Your worktree: ...sN (session sN)."). One helper per worktree at a time (rtry restores
+  the guest checkout). s4 and s5 are merged with main and clean (17:50Z). us_owners.tsv owners are only a by-bytes split; main-committed
+  TU work ignores them (helpers noted 059/068/051/072 rows listed under the other lane); fix the file before lanes gate rows themselves.
+- TUs done (header + main units): 016, 044, 046, 047, 050, 051, 053, 054, 059, 060, 068, 072, 081. Next: 026_unitalgo, 034_horse 5, 049_item 4,
+  067_stage_init 4, 071_gagedisp 4, 004_view/007_gmain/042_maindata/045_msnd/058_mobcon/065_loading 3, 017_minimap 2, then legacy
+  migrations by TU (044 ~50, 047 25, 060 17, 050 14, 053 7, 016 5, 068 5, 081 4, 054 3, 046 3), then US-only functions (tooling first).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now. TU helpers (047_option s4, 050_memcard s5, then 044_kanji, 060_briefing,
