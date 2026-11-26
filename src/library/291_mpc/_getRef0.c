@@ -64,11 +64,11 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
         tx = (cx >> 1) * 2 + (s + bx) + (bxy >> 1);
     else
         tx = (cx >> 1) + (s + bx) + (bxy >> 1);
-    cmy = ty >> 3;
     fy = cy & 1;
-    ac->shift = ty - (cmy << 3);
     flags = cx & 1;
+    cmy = ty >> 3;
     cmx = tx >> 3;
+    ac->shift = ty - (cmy << 3);
     off = tx - (cmx << 3);
     ac->dst = blk + (row + s + 0x20);
     if (flags) {
