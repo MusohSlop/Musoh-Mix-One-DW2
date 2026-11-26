@@ -195,6 +195,8 @@ Restart it after it exits. Disable the task only through Daniel.
   compile; best 36 (asm after line 47) against 42 without. Debug helper: local-runtime/pin16/corebt.py (EIP + stack-scan backtrace from an
   i386 core; the guest has no gdb, `ulimit -c unlimited` writes ./core.PID).
 - This main thread stopped at about 290k total after pinning patch 17 (fresh thread next; start cycle_loop.py).
+- 11-26 05:00Z fresh main thread; watcher restarted (previous main's watcher PID 47728 still alive, cycle.lock keeps them apart). cycle.py --check:
+  nothing waiting, 3,700/3,704. s3 tip 2cfbb4fe has merged main with patch 17. Weekly 39%.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
