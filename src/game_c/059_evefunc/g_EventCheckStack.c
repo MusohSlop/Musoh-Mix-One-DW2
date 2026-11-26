@@ -1,3 +1,4 @@
+#include "region.h"
 #include "ee_macros.h"
 #include "059_evefunc.h"
 
@@ -28,5 +29,10 @@ int g_EventCheckStack(void)
     _sMotEveData.angle = angle;
     ee_copy16(_sMotEveData.position, data.position);
     _sMotEveData.position[1] = get_height2(_sMotEveData.position, normal, &ground, 1);
+#if DW2_REGION >= DW2_REGION_US
+    g_ExecEvScheduler(&data, 2);
+    return 1;
+#else
     return g_ExecEvScheduler(&data, 2);
+#endif
 }

@@ -117,14 +117,14 @@ void TITLE_Init(int mode, int flag)
         GSPRM_InitTilePacket(&fade->tile, &TitleBgTexInfo.x, 0xffff, &TitleBgTexInfo.w, col);
         fade->tile.env.alpha.data = 0x8000000044ULL;
     }
-    TitleCrystalDisp = 2;
+    TitleCrystalDisp = TITLE_CRYSTAL_OFF;
     for (i = 0; i < 3; i++) {
         TitleCrystalOnOff[i] = 0;
     }
-    if (mode == 7) {
+    if (mode == TITLE_MAIN_OPTIONS) {
         TitleCrystalTimer = 0;
         TitleCrystalSelect = 2;
-    } else if (mode == 6) {
+    } else if (mode == TITLE_MAIN_FREE_PLAY) {
         TitleCrystalSelect = 1;
         TitleCrystalTimer = 0;
     } else {
