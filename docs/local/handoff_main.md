@@ -422,6 +422,8 @@ Restart it after it exits. Disable the task only through Daniel.
   (permuter on US targets): a tools/ change, so prove it in a batch.
 - 11-26 23:20Z us18 MERGED: JP 3,704, 0 failed claims, US 3,724 / 98.58% (+8), PROOF BASE 67e695be. us19 RUNNING:
   2500e82c (s2, replaces f658a232; +KPutsPlconClear, KPutsClear) 41487776 4259fac5 9729b508 81d5c4f8 38943cb7 (trial merge clean).
+- 11-26 23:28Z us19 MERGED: JP 3,704, 0 failed claims, US 3,732/3,737 / 99.55% (+8), PROOF BASE 5bd2b7bc. Nothing in flight.
+  The 23:23Z line's "us19 RUNNING" part is done; the open rows it lists stand (5 US functions left).
 - 11-26 23:23Z THIS MAIN THREAD STOPS (234k total, weekly 64%). us19 RUNNING (bash chain, started 23:21Z, ~15 min): when
   .git/dw2-ledger/region_us.json shows commit = us19 refresh and status_commit_unmerged, check lost == [] and JP 0 failed claims in
   local-runtime/us2/proof_us19.log, then `git merge --no-ff` that status commit + `python -B docs/wf/merge_all.py --set-base` it.
