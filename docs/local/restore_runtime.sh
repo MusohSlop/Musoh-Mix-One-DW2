@@ -133,19 +133,19 @@ if [[ ! -f $easmdel ]]; then
 fi
 verify_file 43f61a2d573c66d18d4bb36fd390f7ba8d4108fa35efc2d8af4a022b9c6a852a "$easmdel"
 
-eglue_name=dw2-rebuilt-toolchain-divnop-1104-eglue.tar.gz
+eglue_name=dw2-rebuilt-toolchain-divnop-1104-eglue-17b.tar.gz
 eglue=$bundled/$eglue_name
 if [[ ! -f $eglue ]]; then
     eglue=$(archive_path "$eglue_name")
 fi
-verify_file dd628ba99dac67ed3415030f19a35d50edfed28888ea291c83f5231a8a600ecf "$eglue"
+verify_file c89bd309e57032455acf092f7592c47dbe383d1a41685e626a9a361f53629481 "$eglue"
 
-eglue_easm_name=dw2-rebuilt-toolchain-divnop-1104-eglue-easm.tar.gz
+eglue_easm_name=dw2-rebuilt-toolchain-divnop-1104-eglue-easm-17b.tar.gz
 eglue_easm=$bundled/$eglue_easm_name
 if [[ ! -f $eglue_easm ]]; then
     eglue_easm=$(archive_path "$eglue_easm_name")
 fi
-verify_file 9606159f8d230de4581ede1c3d2632054c7673f399032458eaba40be6e959f6d "$eglue_easm"
+verify_file 3bcaef6aa42c2695017cc0e28288f847a5951d240be35dca5856df37e145ce4a "$eglue_easm"
 
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
