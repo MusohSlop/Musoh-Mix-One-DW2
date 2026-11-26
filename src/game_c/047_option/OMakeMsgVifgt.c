@@ -90,6 +90,7 @@ int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
     sprite->texture = OTexGet(97, font);
     sprite->primitive = GsTriangleStrip | GsGouraud | GsTextured | GsFixedUv | GsContext2;
     KPutsSetRGBAll(sprite, 15);
+    __asm__("" :: "r"(x)); /* FAKEMATCH: zero-byte reference to x */
     {
         int left = gScreenX + x;
         int top = gScreenY + y / gResV_div;
@@ -97,16 +98,27 @@ int OMakeMsgVifgt(int character, GlyphPacket *packet, unsigned int size,
         unsigned int columns, step, u, v;
         int width;
 
+        height = size / gResV_div;
+        /* FAKEMATCH: zero-byte reference to glyph; with it glyph outranks x in global allocation (s3, x s4) */
+        __asm__("" :: "r"(glyph));
         sprite->vertex[0].xyz.z = 65535;
         sprite->vertex[1].xyz.z = 65535;
         sprite->vertex[2].xyz.z = 65535;
-        height = size / gResV_div;
         sprite->vertex[3].xyz.z = 65535;
         columns = mojitb[font].columns;
-        sprite->vertex[2].xyz.x = sprite->vertex[0].xyz.x = left << 4;
-        sprite->vertex[3].xyz.x = sprite->vertex[1].xyz.x = (left + size) << 4;
+        /* FAKEMATCH: x stores through unsigned short views (not the bit-field) leave the step load's
+           alias set, so the x chains drop below the OFontUVSize address in sched1 priority. */
+        *(unsigned short *)&sprite->vertex[2].xyz = *(unsigned short *)&sprite->vertex[0].xyz = left << 4;
+        {
+            /* FAKEMATCH: the right edge held in v0, so the return value's li v0,1 waits for
+               these stores in sched1 as in the original. */
+            register unsigned short right asm("$2") = (left + size) << 4;
+
+            sprite->vertex[3].xyz.x = sprite->vertex[1].xyz.x = right;
+        }
         sprite->vertex[1].xyz.y = sprite->vertex[0].xyz.y = top << 4;
         sprite->vertex[3].xyz.y = sprite->vertex[2].xyz.y = (top + height) << 4;
+        __asm__("" :: "r"(&OFontUVSize[font])); /* FAKEMATCH */
         step = OFontUVSize[font];
         u = mojitb[font].u + (glyph % columns) * step;
         v = mojitb[font].v + (glyph / columns) * step;

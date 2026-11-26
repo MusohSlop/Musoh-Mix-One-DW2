@@ -317,14 +317,15 @@
       "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
       "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch",
       "tools/ee-gcc-src/patches/17b-flow-keep-glued-asm.patch",
-      "tools/ee-gcc-src/patches/17c-sched1-detach-glued-asm.patch"
+      "tools/ee-gcc-src/patches/17c-sched1-detach-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17d-sched-bare-empty-asm.patch"
     ],
-    "archive": "dw2-rebuilt-toolchain-divnop-1104-edetach.tar.gz",
-    "archive_sha256": "8f18be5196ca20a1a62b1df126d24053322a1ba98628d89cc53b40d16af4c997",
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-edetach-17d.tar.gz",
+    "archive_sha256": "4aa9d61c045176d26dfae5c24b8e2c712b838ef845df8f9567f20c996a121624",
     "selection": "--compiler-version 2.9-ee-990721-divnop-1104-edetach",
-    "cc1_sha256": "ecb76a8bf49e54ac8e16923a67fa78e59b87d743c1e253de380b32cec090c124",
-    "cc1plus_sha256": "bab7171ad2c8bc0339cf5dd18e073af434f1d3a534607faa48b386b1fd42fca2",
-    "build_note": "full build from the pristine tree with build_variant.sh (make -j6; gcc/ resumed once after a parallel-make race on insn-flags.h) in guest dw2-cache/main/rt18/b_edetach; reconstruction, not historical"
+    "cc1_sha256": "6c1a87180996b993727b5a0410ad20264026c9c9594ad3bde286df143a06378c",
+    "cc1plus_sha256": "a38939939abe3898a2f1b55ccd0c19b46ea3fb12cf45a0ff3b23be7af200b408",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt18/b_edetach, with 17c and 17d; the 17c-only build (cc1 ecb76a8b, archive dw2-rebuilt-toolchain-divnop-1104-edetach.tar.gz 8f18be51) was pinned 06:07Z-17d; reconstruction, not historical"
   },
   "divnop_1104_edetach_easm": {
     "build_variant": "divs-1104-edetach-easm",
@@ -336,14 +337,36 @@
       "tools/ee-gcc-src/patches/16-sched-empty-asm.patch",
       "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch",
       "tools/ee-gcc-src/patches/17b-flow-keep-glued-asm.patch",
-      "tools/ee-gcc-src/patches/17c-sched1-detach-glued-asm.patch"
+      "tools/ee-gcc-src/patches/17c-sched1-detach-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17d-sched-bare-empty-asm.patch"
     ],
-    "archive": "dw2-rebuilt-toolchain-divnop-1104-edetach-easm.tar.gz",
-    "archive_sha256": "298475e38ff5d0102443864cb0498759a87162c7e3e4dde973efe32efcffbf34",
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-edetach-easm-17d.tar.gz",
+    "archive_sha256": "81cd75852056893fcdf4ebfa8f2bdaee7c14af196a288179f9f01d7db0db3ca8",
     "selection": "--compiler-version 2.9-ee-990721-divnop-1104-edetach-easm",
-    "cc1_sha256": "a37a53feca5c6eedde4a0188317145fe61717807def37e0ccffbef1fea5b78b2",
-    "cc1plus_sha256": "b70b029847ca2e0a59493e2aa34ac00e1148406ba736a368cfdc90007e782cf7",
-    "build_note": "full build from the pristine tree with build_variant.sh (make -j6; gcc/ resumed once after a parallel-make race on insn-flags.h) in guest dw2-cache/main/rt18/b_edetach-easm; reconstruction, not historical"
+    "cc1_sha256": "7e0b094cb42c3b9f0efb45ba8efbca63441a39a073a57175572b246ebbb98c3c",
+    "cc1plus_sha256": "ef861ac1e699f0b4eb7303463b3a1955a23343f518e5e08ec4bc15076a618a84",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt18/b_edetach-easm, with 17c and 17d; the 17c-only build (cc1 a37a53fe, archive dw2-rebuilt-toolchain-divnop-1104-edetach-easm.tar.gz 298475e3) was pinned 06:07Z-17d; reconstruction, not historical"
+  },
+  "divnop_1104_edetach_easmdel": {
+    "build_variant": "divs-1104-edetach-easmdel",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/16-sched-empty-asm.patch",
+      "tools/ee-gcc-src/patches/16b-sched2-delete-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17b-flow-keep-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17c-sched1-detach-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17d-sched-bare-empty-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-edetach-easmdel.tar.gz",
+    "archive_sha256": "283a64af45e55adaaaa0665026a14bc76ae9aa13dd6bff47d5ba3aa7cf180646",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-edetach-easmdel",
+    "cc1_sha256": "11af285ee5efa354b2f2424f8443f38e50fb22414423cacf4e2524264ae59ced",
+    "cc1plus_sha256": "de3e09a545903ae24196d4aff0f4a0fc26ab419454db30eb0ae9ef7ff7b19740",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt19/b_edetach-easmdel; reconstruction, not historical"
   },
   "not_exposed": [
     {

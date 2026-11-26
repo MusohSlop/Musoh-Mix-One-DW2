@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T06:05:38+00:00",
+ "generated_utc": "2026-11-26T08:46:17+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -187,9 +187,8 @@
    "size": 652,
    "tu": "003_system.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/003_system/SetGraphicMode.c",
-   "score": 65
+   "state": "exact",
+   "unit": "main:src/game_c/003_system/SetGraphicMode.c"
   },
   {
    "address": "0x201470",
@@ -10188,9 +10187,8 @@
    "size": 576,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OMakeMsgVifgt.c",
-   "score": 79
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OMakeMsgVifgt.c"
   },
   {
    "address": "0x2767a0",
@@ -10207,9 +10205,8 @@
    "size": 728,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/Ls5Make.c",
-   "score": 17
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/Ls5Make.c"
   },
   {
    "address": "0x276df8",

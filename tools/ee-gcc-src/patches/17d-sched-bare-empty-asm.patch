@@ -1,0 +1,102 @@
+--- a/gcc/haifa-sched.c
++++ b/gcc/haifa-sched.c
+@@ -3476,6 +3476,32 @@
+     sched_analyze_2 (SET_SRC (x), insn);
+ }
+ 
++/* DW2 patch 17d (a reconstruction for the decomp, not a historical source).
++   An asm without outputs is volatile by definition (expand_asm_operands),
++   so stock 990721 makes `asm ("" :: "r" (v))' a full scheduling barrier.
++   With 17d such an asm, with an empty template, no clobbers and only
++   register inputs, is no barrier in either scheduling pass: it only reads
++   its inputs.  Before reload it is also one of the asms 17 glues and 17c
++   takes out of sched1 (dw2_glue_asm_p).  Its only lasting effect is one
++   more reference to each input.  Nonzero if X, the pattern of INSN, is
++   such an asm.  */
++
++static int
++dw2_bare_asm_p (x, insn)
++     rtx x, insn;
++{
++  int j;
++
++  if (GET_CODE (x) != ASM_OPERANDS || PATTERN (insn) != x
++      || ASM_OPERANDS_TEMPLATE (x)[0] != 0
++      || ASM_OPERANDS_INPUT_LENGTH (x) == 0)
++    return 0;
++  for (j = 0; j < ASM_OPERANDS_INPUT_LENGTH (x); j++)
++    if (GET_CODE (ASM_OPERANDS_INPUT (x, j)) != REG)
++      return 0;
++  return 1;
++}
++
+ /* Analyze the uses of memory and registers in rtx X in INSN.  */
+ 
+ static void
+@@ -3652,7 +3678,8 @@
+ 	   Consider for instance a volatile asm that changes the fpu rounding
+ 	   mode.  An insn should not be moved across this even if it only uses
+ 	   pseudo-regs because it might give an incorrectly rounded result.  */
+-	if (code != ASM_OPERANDS || MEM_VOLATILE_P (x))
++	if (code != ASM_OPERANDS
++	    || (MEM_VOLATILE_P (x) && ! dw2_bare_asm_p (x, insn)))	/* DW2 17d */
+ 	  {
+ 	    int max_reg = max_reg_num ();
+ 	    for (i = 0; i < max_reg; i++)
+@@ -3928,6 +3955,17 @@
+   if (GET_CODE (insn) != INSN)
+     return 0;
+   body = PATTERN (insn);
++  /* DW2 patch 17d: an asm without outputs (see dw2_bare_asm_p) whose
++     inputs are pseudo registers.  */
++  if (GET_CODE (body) == ASM_OPERANDS)
++    {
++      if (! dw2_bare_asm_p (body, insn))
++	return 0;
++      for (j = 0; j < ASM_OPERANDS_INPUT_LENGTH (body); j++)
++	if (! dw2_pseudo_p (ASM_OPERANDS_INPUT (body, j)))
++	  return 0;
++      return 1;
++    }
+   n = GET_CODE (body) == PARALLEL ? XVECLEN (body, 0) : 1;
+   for (i = 0; i < n; i++)
+     {
+@@ -3979,7 +4017,11 @@
+   rtx p = next_nonnote_insn (insn), body = PATTERN (insn), x, asmop, u;
+   int i, j, regno, n = GET_CODE (body) == PARALLEL ? XVECLEN (body, 0) : 1;
+ 
+-  asmop = SET_SRC (GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, 0) : body);
++  /* DW2 patch 17d: a bare asm has no outputs.  */
++  if (GET_CODE (body) == ASM_OPERANDS)
++    n = 0, asmop = body;
++  else
++    asmop = SET_SRC (GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, 0) : body);
+   for (i = -n; i < ASM_OPERANDS_INPUT_LENGTH (asmop); i++)
+     {
+       if (i < 0)
+@@ -4012,6 +4054,10 @@
+   rtx body = PATTERN (insn), x;
+   int i, n = GET_CODE (body) == PARALLEL ? XVECLEN (body, 0) : 1;
+ 
++  /* DW2 patch 17d: a bare asm has no outputs.  */
++  if (GET_CODE (body) == ASM_OPERANDS)
++    n = 0;
++
+   for (i = 0; i < n; i++)
+     {
+       x = GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, i) : body;
+@@ -4121,8 +4167,12 @@
+       {
+ 	body = PATTERN (XEXP (d, 0));
+ 	n = GET_CODE (body) == PARALLEL ? XVECLEN (body, 0) : 1;
+-	asmop = SET_SRC (GET_CODE (body) == PARALLEL
+-			 ? XVECEXP (body, 0, 0) : body);
++	/* DW2 patch 17d: a bare asm has no outputs.  */
++	if (GET_CODE (body) == ASM_OPERANDS)
++	  n = 0, asmop = body;
++	else
++	  asmop = SET_SRC (GET_CODE (body) == PARALLEL
++			   ? XVECEXP (body, 0, 0) : body);
+ 	for (i = -n; i < ASM_OPERANDS_INPUT_LENGTH (asmop); i++)
+ 	  {
+ 	    if (i < 0)

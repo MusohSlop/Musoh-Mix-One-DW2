@@ -23,7 +23,7 @@ page wins; `AGENTS.md` still holds the project's standing rules.
 6. No ChatGPT/Codex slots.
 7. Unchanged from 11-18: any change that yields a whole-function byte MATCH is allowed (volatile, unused
    locals, dead code, prototype or type changes in your unit) when tagged `FAKEMATCH:` with what the original
-   does. Inline asm (except the zero-byte `__asm__("" : ...)` of decision 10), `.word`/byte emission, copied bytes and guessed bindings stay banned. Shared-header
+   does. Inline asm (except the zero-byte `__asm__("" : ...)` and the local `register T v asm("$N")` of decision 10), `.word`/byte emission, copied bytes and guessed bindings stay banned. Shared-header
    changes go through main.
 8. Local commits only. Nothing is pushed. No Drive uploads.
 9. Standing approval (Daniel, 11-19 16:53Z, in main's thread): "take the recommended option on compiler
@@ -58,6 +58,22 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    - 11-26 05:40Z (s3's request r50, patch 17b, same two profile names): flow never deletes such a glued asm as dead, even when its
      outputs are unused afterwards. 457 of 457 exact 1104 units MATCH on both. For SetGraphicMode (eg36 plus an asm after the
      disp[1] DH store: kept, but 133).
+   - 11-26 06:07Z (s3's request r52, patch 17c): `2.9-ee-990721-divnop-1104-edetach` and `-edetach-easm` (17 and 17b plus 17c, the second
+     also 16): before reload such an asm is taken out of the insn chain for sched1 (its deaths go to the latest earlier reader; the insn
+     before it only stays after the asm operands' setters) and put back right after that insn once sched1 is done; if a death cannot move
+     it is glued as on -eglue. 457 of 457 exact 1104 units MATCH on both; `gate.py` counts them as -divnop-1104. For SetGraphicMode
+     (eg34 plus a second `"+r"(frame)` asm after the disp[1] DH store: 76 on -eglue, 11 on -edetach).
+   - 11-26 06:35Z (s3's request r53, patch 17d, folded into both -edetach profiles): an output-less empty asm with register inputs,
+     `__asm__("" :: "r"(v))` (volatile by definition), is no scheduling barrier in either pass and is taken out of sched1 like the
+     others, so it only adds one reference to each input. A barrier is still `__asm__ __volatile__("")`. For OMakeMsgVifgt.
+   - 11-26 07:44Z (s3's request r55): `2.9-ee-990721-divnop-1104-edetach-easmdel` (-edetach-easm plus 16b): before reload it is
+     -edetach; every empty-template asm, 17c's reattached ones included, is deleted at the start of sched2. 458 of 458 exact 1104
+     units MATCH on it; `gate.py` counts it as -divnop-1104. For OMakeMsgVifgt (ed6 6 -> 4, bh137 137 -> 130).
+   - 11-26 07:5xZ (s3's request r55): `gate.py` accepts a one-line local register-asm declaration, `register <type> <name>
+     asm("$N")` or `__asm__("$N")` with N 0-31 and an optional initializer, inside a function body and tagged `FAKEMATCH:` (line or
+     comment block above, as for the empty asm). It pins one variable to a hard register and emits nothing. File-scope register
+     variables, named registers, two declarators or code on the same line, and any other asm string stay blocked. For OMakeMsgVifgt
+     (MATCH on s3 1228a9f5, -edetach-easm: the right edge held in `$2` so `li v0,1` waits for its stores in sched1).
 
 ## Layout of 11-25
 
