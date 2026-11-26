@@ -35,7 +35,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   Fast plain grid: docs/local/s2_tools/kk/grid.py (guest s2/kk; 12 workers, ~100 variants in 7 s when idle), gen1-5.py write the
   variant JSON, one.py prints one listing, put.py uploads with scp. Next: make ly long-lived in plain C (a late use of
   kc.last_y, e.g. bottom computed after the z stores or after id) and check that 840 B comes back; then climb the faithful
-  form. Helper names used up to kh (kk was the lead's scratch name; next helper kl).
+  form. Done in part (grids v6/v7, gen6/gen7.py): bottom after the z stores brings 836 B (339); q = mw/gResV_div after the z
+  stores too brings 840 B but 429 to 597; 48 L/T/R/q orders with bottom after Z: best 326 at 836. So late ly/q lives are the
+  size lever; next climb from late0_q1 (840 B, 429) with the faithful forms. Helper names used up to kh (kk was the lead's
+  scratch name; next helper kl).
 - r123 (11-26 04:20Z to 06:05Z, KMakeSp only, lead alone, no helper): plain stays 304 (installed). Device line 227 -> 143 at 840 B
   (FAKEMATCH, NOT installed; local copy docs/local/s2_tools/kmakesp_dev143.c, guest s2/kj/s143.c). How: an annealed random device
   search (docs/local/s2_tools/hc.py + mut2.py + mut3.py, run as hc4.py; guest s2/kj): mutations insert `"+r"` pins on function-scope
