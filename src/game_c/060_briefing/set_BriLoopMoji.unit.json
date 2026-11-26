@@ -17,5 +17,6 @@
  "tier": "exact",
  "state": "exact",
  "score": 0,
- "note": "Native stage_explanation selector computes stage+8 only in selected branch and stage+7 inside helper after destination argument setup. Whole484B MATCH; five fresh checks including baseline. No headers changed."
+ "note": "Native stage_explanation selector computes stage+8 only in selected branch and stage+7 inside helper after destination argument setup. Whole484B MATCH; five fresh checks including baseline. No headers changed.",
+ "bindings_us": "src/game_c/060_briefing/set_BriLoopMoji.bindings_us.json"
 }
