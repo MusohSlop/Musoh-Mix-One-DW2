@@ -19,6 +19,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- Decision 10 (Daniel 11-26 00:17Z, WORKFLOW_V2 e01bc26f): rules are guidelines where they block a byte match; change them when that
+  gets one (main still proves every existing match). Auto mode may still refuse rule-loosening edits until Daniel says yes in the thread.
+  CollideWithParticle: main added EE_VU0_COLLISION_PROJECT_FLAGS to include/ee_macros.h (main-collide ac8d1436); after it merges, merge main,
+  install from that macro (tier exact-macro, FAKEMATCH note naming the two devices: no volatile/clobber, andi masks in the asm text), gate.
+
 - r117 (11-25, 22:42Z on): InitGraphics MATCH (iS: `int t=58; if(!depth32)zformat=t; else zformat=48;` so jump1's cmove makes no 58 copy
   and the LUID tie goes to li 58). _getRef0 611 -> 295 installed as nonmatching over iT/iV/iW/iY/ja (ja: `cnt = 16 << fld; ay->stride = cnt;` gives fy s4 and
   n spilled; left: last-block (plus n*4 cur*320) operand order, tx/off t0 vs a2 at 0xc8, luma-tail order, +4 B; sidecar s2_r117_ja).
