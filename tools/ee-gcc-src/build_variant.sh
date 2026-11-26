@@ -65,12 +65,15 @@ case $VARIANT in
   # is scheduled as stock (-eglue) or with 16's no-slot rule (-eglue-easm). 17b: flow never deletes such an asm as dead.
   # 17c (-edetach, -edetach-easm): such an asm is taken out of the insn chain for sched1 instead (its deaths go to the
   # insn before it that reads the register last) and put back right after the insn before it once sched1 is done.
+  # 17d (same two): an output-less empty asm with register inputs, asm("" :: "r"(v)), is no scheduling barrier in
+  # either pass and is taken out of sched1 (or glued) like the others; it only adds a reference to each input.
   divs-1104-eglue|divs-1104-eglue-easm|divs-1104-edetach|divs-1104-edetach-easm) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
     patch -p1 < "$PATCHES/15-reload-reg-used.patch"
     case $VARIANT in *-easm) patch -p1 < "$PATCHES/16-sched-empty-asm.patch" ;; esac
     patch -p1 < "$PATCHES/17-sched1-glue-empty-asm.patch"
     patch -p1 < "$PATCHES/17b-flow-keep-glued-asm.patch"
-    case $VARIANT in *-edetach*) patch -p1 < "$PATCHES/17c-sched1-detach-glued-asm.patch" ;; esac ;;
+    case $VARIANT in *-edetach*) patch -p1 < "$PATCHES/17c-sched1-detach-glued-asm.patch"
+      patch -p1 < "$PATCHES/17d-sched-bare-empty-asm.patch" ;; esac ;;
   *) echo "unknown variant $VARIANT" >&2; exit 2 ;;
 esac
 HOSTCC="gcc -m32 -std=gnu89 -fcommon -w -O1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -fno-pie"
