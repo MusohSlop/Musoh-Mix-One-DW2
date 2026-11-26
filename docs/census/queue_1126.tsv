@@ -1,2 +1,1 @@
 addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
-0x25b448	KMakeSp	840	044_kanji.c	304	deep	0	KMakeSp	0	2.9-ee-990721-divnop-1104/2.9-ee-991111-01-swap/G8	src/game_c/044_kanji/KMakeSp.unit.json
