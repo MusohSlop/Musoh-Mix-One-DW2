@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T17:36:19+00:00",
+ "generated_utc": "2026-11-26T19:59:11+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -11259,7 +11259,7 @@
    "tu": "049_item.c",
    "group": "game_c",
    "state": "exact-macro",
-   "unit": "sdk:slot-C/C316_typelastsource.check.json"
+   "unit": "main:src/game_c/049_item/SetItem.c"
   },
   {
    "address": "0x286ac8",

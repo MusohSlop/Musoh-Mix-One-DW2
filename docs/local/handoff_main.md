@@ -344,7 +344,30 @@ Restart it after it exits. Disable the task only through Daniel.
 - rtry hangs: two helpers saw an rtry run hang 20-30 min with nothing running in the guest (one on a migrated unit trying the TU's
   common 1104 profile instead of its legacy 991111 profile). Like s2's earlier gate hang. Not diagnosed: next main could add a
   timeout per guest command in rtry.py (vm.run timeout is 1800 s now) and look at what the ssh session waits on.
-- This main thread stopped at about 400k total after the 8 US batches (fresh thread next; start cycle_loop.py).
+- This main thread stopped at about 400k total after 6 US batches (fresh thread next; start cycle_loop.py).
+- 11-26 18:54Z fresh main thread (cap 225k). 19:20Z merged 5abdce24 (026_unitalgo, s5 cf8e1cf1): JP 3,703, 0 failed claims, US 3,474 /
+  85.90%, PROOF BASE 96e7dfdd. The first US proof collided with the 19:10Z cycle's region proof (same wt/mainus + rp_us: cycle ALERT
+  'wrote no status/ledger.json', manual run LOST _initSeq): 43cf2d8a adds docs/wf/withlock.py (run under cycle.lock) and standalone
+  region_proof.py now holds cycle.lock. Proof chain in one command: `bash local-runtime/us2/chain.sh LABEL TIP...` (candm, pin15
+  proof.py, refresh.py, region_proof --commit; holds the lock; logs us2/proof_LABEL.log, refresh_LABEL.log); then merge --no-ff the
+  status commit (region_us.json status_commit_unmerged) and merge_all.py --set-base it.
+- US-only functions: DONE as tooling on branch main-usnew dea0e7dd (worktree worktrees/t1, guest session t1; NOT MERGED YET, tools/
+  change -> full JP proof): region-only units (sidecar functions [] + functions_us [US addrs], file under #if DW2_REGION >= US;
+  JP load_wave skips them), check_changed/gate step 8/rtry (+ --timeout 900 s, 120 s per other guest command), region.py `only`
+  listing, tests/test_region_only.py; GetEventTable/SetEventTable (058) US-exact in rtry, JP 14/14.
+- Helpers running at 19:25Z (uncommitted in their worktrees): s4 067_stage_init + 071_gagedisp, s5 047_option legacy migrations,
+  t1 050_memcard US-only rows (27). Next batch: chain.sh us10 dea0e7dd + main-committed s4/s5 helper commits.
+- 11-26 19:55Z merged 6ced3bf4 (US-only tooling dea0e7dd + GetEventTable/SetEventTable, 047_option 23 legacy units migrated,
+  s5 31858f5e: US 3,498) and 20:20Z 35b2b5cf (050_memcard 13 region-only units, 17 US-only rows, t1 e0ecd5bf): JP 3,703, 0 failed
+  claims in both, US 3,515 / 87.10%, PROOF BASE 65f3179c. s5 and t1 fast-forwarded to main.
+- Open after this round: 047: OBGMTestPlayingKPuts (two US .rodata strings 0x10858 apart: one .rodata binding cannot place both),
+  ORecordKPutsEria MISMATCH @0x9e, OptionEditInit/End (.lit4 bindings_us), OptionScreenAdjustInit (.rodata), ORecordKPuts (name172).
+  050 US-only: Mc2ExtGameMakeOpen2/LoadRead2/IcoMakeWrite2048 (heavy rewrites), Mc2ExtGameMakeOpen2048/Write2048 (then the
+  *2_2048 pair), LocalMcGetInfo, continue_main, control_cont_proc; legacy Mc2ExtGameMakeWrite writes 8192 in the US (0x6800 JP).
+  Suggested header tidy (main): a US block in 050_memcard.h (file2name, gstatus2, continue_process, *2/*2048 prototypes) and an
+  include switch like 047's OC_REGION_ONLY (047 copies repeat MC2_* values as OC_MC_*). TOOL TODO: a unit needing two .rodata
+  bindings. Other US-only rows: 016 (4), 044 (3), 046 (2), 060 (2), 007, 042, 049, 058 (2 left), 069: `tools/region.py only --tu X`.
+- Weekly 50% at 19:25Z. VM load was ~22 (s2 KMakeSp runs) and an rtry hung 30 min once; rtry now has --timeout (900 s per verify).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief

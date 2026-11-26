@@ -1,0 +1,74 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
+extern struct {
+    unsigned char prefix[0x12e28];
+    unsigned int first;
+    unsigned char pad[0x10];
+    unsigned int limit;
+    unsigned char gap[0x2c50];
+    unsigned int tbf[0];
+} kc;
+extern int msSeIdTable[3];
+extern void msSeOnId(int,int,unsigned char,unsigned char,unsigned char,unsigned char);
+extern unsigned char *ocp;
+extern void KPutsStandard(void);
+extern void KWindowPos(int,int);
+extern int bInViewVolume(void *);
+extern void SetDispModelWeapon(void *,unsigned char,unsigned char);
+extern unsigned int uSndBatchCnt;
+extern unsigned char uSndBatchBuf[];
+extern int kesSndGetRemoteStatus(void);
+extern void kesSndProcessBatch(int,unsigned int,void *);
+extern void FlushBgmReq(int);
+extern void msFadingVolume(void);
+
+unsigned int KPutsTbfSpace(void)
+{
+    unsigned int i;
+    for (i = kc.first; i < kc.limit; i++)
+        if (!kc.tbf[i]) return i;
+    return 0;
+}
+void msSeOnIdEnv(int index,int id,unsigned char volume,unsigned char pan,
+                 unsigned char channel)
+{
+    if (channel < 32) {
+        if (!((msSeIdTable[index] >> channel) & 1)) {
+            msSeIdTable[index] |= 1 << channel;
+            msSeOnId(5,id,volume,pan,60,index*32+channel);
+        }
+    }
+}
+void OptionAdviceStandard(void)
+{
+    KPutsStandard();
+    if (*(int *)(ocp+0x38d7c) == 6) KWindowPos(OC_ADVICE_X,336);
+    else KWindowPos(OC_ADVICE_X,400);
+}
+void draw_evrob(unsigned char *object)
+{
+    unsigned char *weapon = object + 0x260;
+    unsigned char *model = object + 16;
+    if (!model[0x1e0] && bInViewVolume(object + 0x1b0))
+        SetDispModelWeapon(model,weapon[16],weapon[17]);
+}
+void FlushSndReq(int wait)
+{
+    if (uSndBatchCnt) {
+        if (wait || kesSndGetRemoteStatus() != -1) {
+            kesSndProcessBatch(wait,uSndBatchCnt,uSndBatchBuf);
+            uSndBatchCnt = 0;
+        }
+    }
+}
+void kSndWrapFlush(int wait)
+{
+    if (uSndBatchCnt) {
+        if (wait || kesSndGetRemoteStatus() != -1) {
+            kesSndProcessBatch(wait,uSndBatchCnt,uSndBatchBuf);
+            uSndBatchCnt = 0;
+        }
+    }
+    FlushBgmReq(wait);
+    msFadingVolume();
+}

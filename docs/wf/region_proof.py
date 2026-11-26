@@ -108,6 +108,9 @@ def main():
     ap.add_argument('--commit', action='store_true')
     ap.add_argument('--rev', default='main')
     a = ap.parse_args()
+    if os.environ.get('DW2_CYCLE_LOCK') != '1':  # standalone: hold the cycle's lock (shared guest checkouts)
+        from withlock import run_locked
+        return run_locked([sys.executable, '-B', __file__] + sys.argv[1:])
     ok, line = prove(a.region, a.commit, a.rev)
     print(line)
     return 0 if ok else 1
