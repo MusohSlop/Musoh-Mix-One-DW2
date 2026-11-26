@@ -160,9 +160,11 @@ void stgclear3_init(void)
     for (i = 0; i < 4; i++) g_set_font_moji3(&cl3buf->font, cl3_moji[i], cl3_mj_xy.headings[i].v, 0);
     for (i = 0; i < cl3buf->shown; i++) {
         const Cl3RectPair *glyphs = cl3_mj_xy.values;
-        const Cl3RectPair *g1 = &cl3_mj_xy.values[1];
 #if DW2_REGION >= DW2_REGION_US
         const Cl3Pos *r01 = &cl3_mj_xy.values[0].rows[1];
+#endif
+        const Cl3RectPair *g1 = &cl3_mj_xy.values[1];
+#if DW2_REGION >= DW2_REGION_US
         const Cl3Pos *r11 = &cl3_mj_xy.values[1].rows[1];
 #endif
         short *v = xy.rect.v;
