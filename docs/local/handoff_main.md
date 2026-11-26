@@ -146,6 +146,9 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 00:18Z Daniel's ruling (00:17Z, project chat, relayed by the coordinator): rules are guidelines; change any of them when a byte MATCH
   needs it (WORKFLOW_V2 decision 10). Proofs still keep every match exact. Reopen: EE_VU0_COLLISION_PROJECT_FLAGS for CollideWithParticle,
   profile limits, shared headers (the _getRef0 ruling above stands: it gains no bytes).
+- 11-26 00:45Z header: EE_VU0_COLLISION_PROJECT_FLAGS in ee_macros.h (collision-object section; reopened under decision 10). Full proof of ac8d1436:
+  3,695 exact (3,032 + 458 + 205), 0 failed claims; refresh commit 6627e4b5 merged as 9cdfeed7, proof base 6627e4b5. s2 installs
+  CollideWithParticle (0x2e8628) with it after merging main (tier exact-macro, FAKEMATCH note). Branch main-collide kept as a marker.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
@@ -154,7 +157,7 @@ Restart it after it exits. Disable the task only through Daniel.
    (the toolchain thread's "177 exact units change" was `.s` text only). guest ~/dw2-cache/tcid is the toolchain thread's scratch: main deletes nothing there.
 1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
    when a lane report changed in between).
-2. On a full-proof request or a header/tool merge: the procedure in State. Proof base 280e9d34 (11-25 21:57Z); incremental proofs since PASS (KCNT_DrawCombo, PadFlush re-profile).
+2. On a full-proof request or a header/tool merge: the procedure in State (local-runtime/pin15 proof.py, refresh.py). Proof base 6627e4b5 (11-26 00:45Z).
 3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
 4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
 5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.
