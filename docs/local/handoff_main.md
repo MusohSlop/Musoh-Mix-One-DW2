@@ -436,6 +436,10 @@ Restart it after it exits. Disable the task only through Daniel.
   worktrees/s4 is only a reference for s8 (do not prove it separately).
 - Daniel 21:36Z: the future PC port renderer will be Vulkan (memory dw2-pc-port).
 - This main thread stopped at about 220k total (fresh main next; restart cycle_loop.py).
+- 11-26 23:40Z fresh main thread. No cycle_loop was running (pid 28948 gone): watcher restarted. Guest inodes were 98% (ALERT 23:14Z):
+  main removed 17 of its own merged fp_* proof dirs in dw2-cache/main (kept fp_fc9789f4 = us19 proof), now 86%. Helper 'uslink' (worktree s5,
+  branch main-uslink from 3bb67fd9, guest wt/s5 + dw2-cache/main/uslink): link_build --region us + US inline copies + rehearsal at 3,732
+  with --allow-partial. Open US rows: s8 PutKanji (f265ad1a, migrated, US rewrite next), s6 MKNJ_DrawName (e7d584e7 WIP), s3 Write2048 trio.
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
