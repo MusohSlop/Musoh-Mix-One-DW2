@@ -338,7 +338,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x2a2170	s8	g_ReadEventMessageData	68	059_evefunc.c	operand	legacy
 0x2a2ad0	s8	g_SetEventNameDynamic	244	059_evefunc.c	moderate	main
 0x2a2e50	s3	briefing_se	52	060_briefing.c	operand	legacy
-0x2a3108	s8	g_kPutNum	468	060_briefing.c	structural	main
+0x2a3108	s3	g_kPutNum	468	060_briefing.c	structural	main
 0x2a3518	s3	g_set_briefing_stagename	328	060_briefing.c	structural	legacy
 0x2a3660	s3	g_make_mode_moji_vifgt	332	060_briefing.c	operand	legacy
 0x2a40a0	s3	set_objalpha	432	060_briefing.c	operand	main
@@ -353,14 +353,14 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x2a8468	s3	set_j_moji	1016	060_briefing.c	structural	legacy
 0x2a8860	s3	set_j_gun	448	060_briefing.c	structural	main
 0x2a8a20	s3	set_j_syo	424	060_briefing.c	structural	main
-0x2a8bc8	s8	set_j_bu	884	060_briefing.c	structural	main
+0x2a8bc8	s3	set_j_bu	884	060_briefing.c	structural	main
 0x2a8f40	s8	set_jr_moji	1340	060_briefing.c	structural	main
 0x2a9480	s3	set_butaijyoho	1760	060_briefing.c	structural	legacy
 0x2a9b60	s3	moving_cut_disposal	208	060_briefing.c	new	none
 0x2a9c30	s3	Bri_set	4468	060_briefing.c	small_edit	main
 0x2aada8	s3	Bri_draw	704	060_briefing.c	operand	main
 0x2ab068	s3	Bri_fade_loop	420	060_briefing.c	operand	legacy
-0x2ab210	s8	set_BriLoopMoji	580	060_briefing.c	moderate	main
+0x2ab210	s3	set_BriLoopMoji	580	060_briefing.c	moderate	main
 0x2ab458	s8	Bri_main	7980	060_briefing.c	structural	main
 0x2ad388	s3	g_Briefing	284	060_briefing.c	operand	legacy
 0x2ad8c8	s3	g_set_font_mojiF	336	060_briefing.c	moderate	legacy

@@ -405,6 +405,9 @@ Restart it after it exits. Disable the task only through Daniel.
   Command after us15 merges: `bash "/f/Claude Decomps/DW2/local-runtime/us2/chain.sh" us16 25fd954c 42f248fe` (+ newer tips).
 - 11-26 22:20Z gate 2eeb30cf (moved-with-unit migrations, s6). us_owners 50e6b81d: 8 060 main units s3 -> s8 (s8 restarted fresh).
   us16 list now: 25fd954c 42f248fe deebcfa4 (s6: Open2048, Open2_2048, control_cont_proc; 050 92/92).
+- 11-26 22:25Z check_changed: bindings_<region> files map to their unit (s6 gap; selection only, prove in us16). set_j_bu, set_BriLoopMoji,
+  g_kPutNum back to s3. us16 list: 879cbbc0 (s3, replaces 25fd954c; +set_butaijyoho, set_etc_moji, TITLE_ContManage, moving_cut_disposal)
+  42f248fe deebcfa4.
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
