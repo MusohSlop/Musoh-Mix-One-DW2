@@ -361,7 +361,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x2aada8	s3	Bri_draw	704	060_briefing.c	operand	main
 0x2ab068	s3	Bri_fade_loop	420	060_briefing.c	operand	legacy
 0x2ab210	s3	set_BriLoopMoji	580	060_briefing.c	moderate	main
-0x2ab458	s8	Bri_main	7980	060_briefing.c	structural	main
+0x2ab458	s6	Bri_main	7980	060_briefing.c	structural	main
 0x2ad388	s3	g_Briefing	284	060_briefing.c	operand	legacy
 0x2ad8c8	s3	g_set_font_mojiF	336	060_briefing.c	moderate	legacy
 0x2ada18	s3	g_set_font_moji	312	060_briefing.c	moderate	legacy
