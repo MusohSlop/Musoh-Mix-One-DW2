@@ -36,6 +36,9 @@ CHECK = ROOT / 'tools/check.py'
 TOOLCHAIN = ROOT / 'tools/ee-gcc'
 SRC_EXT = {'.c': 'c', '.cpp': 'c++', '.cc': 'c++', '.cxx': 'c++'}
 TIER_RANK = {'exact': 0, 'exact-macro': 1, 'exact-asm': 2}
+REGION = None       # tools/region.Region when --region is given
+REGION_MAP = {}     # Japanese address -> region address
+REGION_DEFINE = None  # cpp define of the region build, e.g. DW2_REGION=1 (config/regions/<region>/region.json)
 DIRECTIVE = re.compile(r'^\s*#\s*(include|define|if|ifdef|ifndef|undef|pragma)\b', re.M)
 SDK_INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"\s*$')
 
@@ -135,7 +138,9 @@ def load_wave(tree, inventory):
             build=dict(tool='cc' if directive else 'compile', cc=str(cc if cc.exists() else ROOT / 'tools/cc.py'),
                        compile=str(tree / 'tools/ee-gcc/compile.py' if (tree / 'tools/ee-gcc/compile.py').exists() else COMPILE),
                        args=compile_flags, cwd=str(tree)),
-            check=check_flags, bindings=(tree / b) if b else None, functions=funcs))
+            check=check_flags, bindings=(tree / b) if b else None, functions=funcs,
+            region_bindings={k[len('bindings_'):]: str(tree / v) for k, v in d.items()
+                             if k.startswith('bindings_') and k != 'bindings_sha256' and isinstance(v, str)}))
         if tier not in TIER_RANK:
             warnings.append('%s: unknown tier %r treated as exact' % (rel, tier))
     return units, warnings
@@ -190,6 +195,8 @@ def build(unit, out):
         for d in b['defines']:
             cmd += ['-D', d]
         cmd += b['args']
+    if REGION_DEFINE and b['tool'] in ('cc', 'sdk'):
+        cmd += ['-D', REGION_DEFINE]   # include/region.h: DW2_REGION (Japan when undefined)
     if b['tool'] in ('cc', 'compile') and not (Path(b.get('compile', COMPILE)).parent / 'qemu-i386').exists():
         env['DW2_EE_TOOLCHAIN'] = str(TOOLCHAIN)   # worktrees carry compile.py but not the binaries
     if b['tool'] == 'cc':
@@ -214,6 +221,8 @@ def check_unit(unit, out, inventory):
         res['error'] = err
         return res
     args = list(unit['check'])
+    if REGION is not None:
+        return check_region(unit, out, inventory, obj, args, res, t0)
     if unit.get('bindings'):
         bp = Path(unit['bindings'])
         if not bp.is_file():
@@ -240,7 +249,15 @@ def check_unit(unit, out, inventory):
         mp = out / 'maps' / ('%s.%d.json' % (safe(unit['id']), k))
         mp.parent.mkdir(parents=True, exist_ok=True)
         mp.write_text(json.dumps({n: hex(a) for n, a in batch.items()}, sort_keys=True))
-        cmd = [sys.executable, str(CHECK), '--original', str(ORIGINAL), '--object', str(obj), '--address-map', str(mp)] + args
+        run_rounds_check(res, obj, args, mp, batch, ORIGINAL, batch)
+    res['seconds'] = round(time.time() - t0, 2)
+    return res
+
+
+def run_rounds_check(res, obj, args, mp, batch, original, keys):
+    """One check.py run for batch {name: address}; results go to res['functions'][keys[name]]."""
+    if True:
+        cmd = [sys.executable, str(CHECK), '--original', str(original), '--object', str(obj), '--address-map', str(mp)] + args
         for n in sorted(batch):
             cmd += ['--symbol', n]
         r = subprocess.run(cmd, capture_output=True, text=True)
@@ -257,13 +274,62 @@ def check_unit(unit, out, inventory):
             a = batch[n]
             ok = (row.get('status') == 'MATCH' and isinstance(row.get('original_address'), str)
                   and int(row['original_address'], 0) == a and row.get('compiled_size') == row.get('original_size'))
-            res['functions'][a] = 'MATCH' if ok else (row.get('status') or 'INVALID') + (
+            res['functions'][keys[n]] = 'MATCH' if ok else (row.get('status') or 'INVALID') + (
                 (' ' + row['error']) if row.get('error') else (' @' + row['first_difference_offset'] if row.get('first_difference_offset') else ''))
             seen.add(n)
         for n, a in batch.items():
             if n not in seen:
-                res['functions'][a] = 'INVALID checker produced no result (exit %d) %s' % (
+                res['functions'][keys[n]] = 'INVALID checker produced no result (exit %d) %s' % (
                     r.returncode, (doc.get('error') or r.stderr or '').strip()[-200:])
+
+
+def check_region(unit, out, inventory, obj, args, res, t0):
+    """--region: check the unit's functions at their region addresses with derived bindings.
+
+    Results stay keyed by the Japanese address; a function the region does not have is 'REGION-ABSENT'."""
+    pairs = []
+    for a in unit['functions']:
+        if a not in inventory:
+            res['functions'][a] = 'INVALID address not in functions.csv'
+        elif a not in REGION_MAP:
+            res['functions'][a] = 'REGION-ABSENT'
+        else:
+            pairs.append((inventory[a]['name'], a, REGION_MAP[a]))
+    if unit.get('bindings'):
+        bp = Path(unit['bindings'])
+        if not bp.is_file():
+            res['error'] = 'bindings missing: %s' % bp
+            return res
+        try:
+            derived, notes = REGION.derive_bindings(obj, pairs, json.loads(bp.read_text()))
+        except Exception as e:
+            res['error'] = 'region bindings failed: %s: %s' % (type(e).__name__, str(e)[:300])
+            return res
+        over = (unit.get('region_bindings') or {}).get(REGION.region)
+        if over:
+            for k, v in json.loads(Path(over).read_text()).items():
+                derived.setdefault(k, {}).update(v)
+            notes.append('override ' + over)
+        res['region_notes'] = notes
+        rb = out / 'region_bindings' / (safe(unit['id']) + '.json')
+        rb.parent.mkdir(parents=True, exist_ok=True)
+        rb.write_text(json.dumps(derived, indent=1, sort_keys=True))
+        args += ['--bindings', str(rb)]
+    by_name = collections.defaultdict(list)
+    for n, a, ra in pairs:
+        by_name[n].append((a, ra))
+    rounds = []
+    for name, addrs in sorted(by_name.items()):
+        for k, ar in enumerate(addrs):
+            while len(rounds) <= k:
+                rounds.append({})
+            rounds[k][name] = ar
+    for k, batch in enumerate(rounds):
+        mp = out / 'maps' / ('%s.%d.json' % (safe(unit['id']), k))
+        mp.parent.mkdir(parents=True, exist_ok=True)
+        mp.write_text(json.dumps({n: hex(ra) for n, (a, ra) in batch.items()}, sort_keys=True))
+        run_rounds_check(res, obj, args, mp, {n: ra for n, (a, ra) in batch.items()}, REGION.re.path,
+                         {n: a for n, (a, ra) in batch.items()})
     res['seconds'] = round(time.time() - t0, 2)
     return res
 
@@ -281,8 +347,23 @@ def main():
     ap.add_argument('--no-sdk', action='store_true')
     ap.add_argument('--jobs', type=int, default=3, help='parallel units (capped at 3)')
     ap.add_argument('--out', type=Path, default=ROOT / 'build/verify')
-    ap.add_argument('--status', type=Path, default=ROOT / 'status')
+    ap.add_argument('--status', type=Path, help='status directory (default status/, or status/<region>)')
+    ap.add_argument('--region', help='check against a region executable (config/regions/<region>); default: Japan')
     a = ap.parse_args()
+    global REGION, REGION_DEFINE
+    rinv = None
+    if a.region:
+        sys.path.insert(0, str(ROOT / 'tools'))
+        import region as region_mod
+        cfg = region_mod.region_config(a.region)
+        if sha256(ROOT / cfg['elf']) != cfg['sha256']:
+            sys.exit('region executable %s does not match config/regions/%s/region.json' % (cfg['elf'], a.region))
+        REGION = region_mod.Region(a.region)
+        REGION_DEFINE = cfg.get('define')
+        rinv, jp2r = region_mod.load_map(a.region)
+        REGION_MAP.update(jp2r)
+    if a.status is None:
+        a.status = ROOT / 'status' / a.region if a.region else ROOT / 'status'
     t0 = time.time()
     out = a.out.resolve()
     inventory = {int(r['address'], 0): r for r in csv.DictReader(open(ROOT / 'functions.csv'))}
@@ -332,6 +413,8 @@ def main():
         for w in r['warnings']:
             warnings.append('%s: %s' % (u['id'], w))
         for addr in u['functions']:
+            if REGION is not None and addr in inventory and addr not in REGION_MAP:
+                continue  # not in the region build
             o = inventory.get(addr)
             sym = o['name'] if o else None
             if u['claim'] != 'exact':
@@ -364,9 +447,15 @@ def main():
     groups = collections.OrderedDict((g, blank()) for g in ('game_c', 'game_cpp', 'library'))
     overall, game = blank(), blank()
     ledger = []
-    for addr in sorted(inventory):
-        r = inventory[addr]
-        name, group = tu.get(addr, (None, 'unmapped'))
+    rows = rinv if rinv is not None else inventory
+    for raddr in sorted(rows):
+        r = rows[raddr]
+        if rinv is not None:
+            addr = int(r['jp_address'], 0) if r['jp_address'] else None
+            name, group = (r['tu'] or None, r['group'] or 'unmapped')
+        else:
+            addr = raddr
+            name, group = tu.get(addr, (None, 'unmapped'))
         size = int(r['size'])
         if addr in best:
             state, unit = best[addr][0], best[addr][1]
@@ -374,7 +463,9 @@ def main():
             state, unit = 'nonmatching', nonmatching[addr][0]
         else:
             state, unit = 'todo', None
-        row = dict(address=hex(addr), symbol=r['name'], size=size, tu=name, group=group, state=state, unit=unit)
+        row = dict(address=hex(raddr), symbol=r['name'], size=size, tu=name, group=group, state=state, unit=unit)
+        if rinv is not None:
+            row['jp_address'] = hex(addr) if addr is not None else None
         if state == 'nonmatching' and nonmatching[addr][1] is not None:
             row['score'] = nonmatching[addr][1]
         if addr in excluded:
@@ -409,6 +500,8 @@ def main():
            '2.9-ee-991111-01-swap')
     by_id = {u['id']: u for u in units}
     sizes = {a: int(r['size']) for a, r in inventory.items()}
+    if rinv is not None:
+        sizes = {int(r['jp_address'], 0): int(r['size']) for r in rinv.values() if r['jp_address']}
     rtc = dict(functions=0, bytes=0, by_profile={})
     for addr, (tier, uid) in best.items():
         args = by_id[uid].get('build', {}).get('args', []) or []
@@ -430,10 +523,21 @@ def main():
         overall=overall, game=game, groups=groups,
         failed_claims=lost, failed_claims_covered_elsewhere=len(failures) - len(lost),
         unexpected_matches=unexpected,
+        region=(dict(region=a.region, executable=str(REGION.re.path.relative_to(ROOT)),
+                     region_only_functions=sum(1 for r in rinv.values() if not r['jp_address']),
+                     jp_only_claimed=sorted({hex(x) for u in units if u['claim'] == 'exact' for x in u['functions']
+                                             if x in inventory and x not in REGION_MAP}),
+                     binding_problems={i: p for i, p in ((i, [n for n in r.get('region_notes', [])
+                                                                 if 'NOT DERIVED' in n or 'disagree' in n])
+                                                             for i, r in results.items()) if p})
+                if a.region else None),
         excluded=[dict(address=hex(k), symbol=(v.get('symbol') if isinstance(v, dict) else None) or inventory.get(k, {}).get('name'),
                        reason=v.get('reason') if isinstance(v, dict) else str(v)) for k, v in sorted(excluded.items())],
         reconstructed_toolchain=rtc,
         warnings=warnings, seconds=round(time.time() - t0, 1))
+    if a.region:
+        (out / 'region_notes.json').write_text(json.dumps({i: r.get('region_notes', []) for i, r in sorted(results.items())
+                                                           if r.get('region_notes')}, indent=1) + '\n')
     a.status.mkdir(parents=True, exist_ok=True)
     (a.status / 'ledger.json').write_text(json.dumps(dict(generated_utc=now, functions=ledger), indent=1) + '\n')
     (a.status / 'progress.json').write_text(json.dumps(progress, indent=2) + '\n')
