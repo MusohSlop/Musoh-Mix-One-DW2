@@ -173,7 +173,7 @@ static __inline__ const char *army_name(int side) {
         army = side ^ 1;
     name = bf_guntaiC[stage][army];
     if (maindata.versus == 0 && stage < 7 && stage >= 4 && army == 0 && chara == 15)
-        name = VS_SONKEN;
+        return VS_SONKEN;
     return name;
 }
 
