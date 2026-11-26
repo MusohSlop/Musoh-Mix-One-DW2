@@ -415,6 +415,7 @@ Restart it after it exits. Disable the task only through Daniel.
   unused static inline orders .sdata strings), s8 2ab10039 (set_sh_moji; g_get_heiryoku drops -fno-gcse, profile change accepted if JP MATCH), s7 48ff13ef (26 rows: MKNJ_SetCharaName, US-only save_comalgo, MKNJ_ChgCharaName FAKEMATCH loop bound) + newer tips. rtry lock 22:40Z.
 - 11-26 22:47Z us16 MERGED: JP 3,704, 0 failed claims (check_changed fix proven), US 3,709 / 96.85% (+35), PROOF BASE d5b13905.
   us17 chain RUNNING: 677fc6c0 2ab10039 233481a7 (s7, replaces 48ff13ef; +load_comalgo). Bri_main -> s6 (bb7ad059).
+- 11-26 22:52Z us18 list: s3 6dbf1a2b (KPutsVifTrans, KWindowCentering, KPutsLoop MATCH) + newer tips. 044 US-only trio stays s3.
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
