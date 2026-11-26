@@ -25,7 +25,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
 - Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
   forms; closed MKNJ_SetCharaName 128 -> 0).
-- Rows (11-25 23:10Z): `InitEnvelope` is exact (r39). Left: `SetGraphicMode` (65, claimed; 652 B structure in `docs/census/notes_s3_setgraphicmode_652.c.txt`, sidecar s3_r39) and `WriteFrameBuffer` (8, new idea only). InitGraphics, KMakeSp and _getRef0
+- Rows (11-26 01:00Z): `InitEnvelope` is exact (r39). Left: `SetGraphicMode` (65 installed, claimed; best draft 54 with a FAKEMATCH device in `docs/census/notes_s3_setgraphicmode_652c.c.txt`, sidecar s3_r41..s3_r41d) and `WriteFrameBuffer` (2 installed, one insn left, sidecar s3_r41b/c). InitGraphics, KMakeSp and _getRef0
   went to s2 (their claims are s2's). All olddor units are on 1104 now, so new matches in those TUs use 1104 (already in the sidecars after the merge). Try each row on the test compiler too (next line).
 - Test compiler (coordinator, 11-25 21:21Z): cc1 with Sony's 4 Nov 1999 reload fix, `/home/dw2/dw2-cache/tcid/b_r00A/cc1` (cc1plus beside it, read only); `t.py --cc1 ...`; drop
   compensating locals before scoring. It matched AddStripSpr. Gating waits for main to pin it.
@@ -119,3 +119,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   New tools: `docs/local/s3_tools/ls3.py` (ls2 fixed for mult3 and sign_extend(plus) ties; reproduces the block exactly; env BLK, BLKNO, V=1),
   `srch3.py` (srch with the same fixes, LAST may be END), `hsim.py` (haifa-like list scheduler on a `-fsched-verbose-5 -dS` dump plus ls3; PT=1
   tries +-1/+-2 priority on each insn). WriteFrameBuffer not touched this round. Context ran out at 245k (the tie analysis took most of it).
+- 11-25 (23:30Z-01:00Z, round 41, six helpers, no lead trials): WriteFrameBuffer 8 -> 2 (installed, gated, recorded). Lever: the twin pointer as a giv: a pointer
+  declared in the loop after word 0/1 (`U*t=p+2;`), words through t and a guard-initialised r (`r=p+6;` in the guard, `r=t+10;` at the loop end); cse2 turns t's init
+  into the original's copy. Left: the guard's `r=p+6` ties the two hoisted lui in the preheader and wins on LUID (loop.c puts movables after all user code), so in the
+  original r's init must be a loop.c giv init (helper 4 running on that at 01:00Z; its result goes in the sidecar). SetGraphicMode 652 B draft 112 -> 54 (notes, not installed:
+  devices only with a MATCH): `>> 11` plus a hidden bias-free divide in the zpsm&2 arm (`t4 = (height+63)/64*4, h = t4/4;`) gives the 96 B frame outside block 4; store order
+  frame1, frame2, disp0.display, dispfb, disp1.display; only the dispfb load through a plain cast. Left: sched2 needs a zero-byte insn of priority 7-13 at block 4's head
+  (every issued insn takes a slot on mips; reload deletes CLOBBERs; combine's USEs get priority 1). Stop on SetGraphicMode unless a new source of such an insn turns up.
+  Helpers 124k-168k each (16-25 calls); weekly 23% -> 26%.
