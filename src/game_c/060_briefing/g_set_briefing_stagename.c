@@ -1,8 +1,14 @@
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 typedef struct {int handles[50],used[50];} FontSlots;
 extern void KWindowSetCentering(int);
 extern void KWindowPos(int,int);
 extern void KWindowSize(int,int);
+#if DW2_REGION >= DW2_REGION_US
+extern void KWindowMojiSize(int size, int pitch);
+#else
 extern void KWindowMojiSize(int);
+#endif
 extern int KPuts(const char *);
 static inline int reserve_font(FontSlots *slots) {
     int i,result=-1;
@@ -11,6 +17,9 @@ static inline int reserve_font(FontSlots *slots) {
 }
 static inline int set_font(FontSlots *slots,const char *text,const short *rect,int center) {
     int x=rect[0],y=rect[1],width=rect[2],height=rect[3];
+#if DW2_REGION >= DW2_REGION_US
+    int size=rect[6],pitch=rect[7];
+#endif
     int index;
     int *handle;
     if(!*text)return -1;
@@ -19,7 +28,11 @@ static inline int set_font(FontSlots *slots,const char *text,const short *rect,i
     KWindowSetCentering(center);
     KWindowPos(x,y);
     KWindowSize(width,height);
+#if DW2_REGION >= DW2_REGION_US
+    KWindowMojiSize(size,pitch);
+#else
     KWindowMojiSize(height);
+#endif
     handle=&slots->handles[index];
     *handle=KPuts(text);
     return index;
@@ -33,12 +46,16 @@ static __inline__ int set_font_col(FontSlots *slots,const char *text,const short
 
 typedef struct {char pad[16017];unsigned char stage;} MainData;
 extern MainData maindata;
-extern short bf_stageXY[2][6];
+extern short bf_stageXY[2][BRI_XY_W];
 extern const char *bf_stage[8];
 extern void KWindowPutType(int);
 void g_set_briefing_stagename(FontSlots *slots) {
-    KWindowPutType(2);
+    BRI_PUT_TYPE(2);
+#if DW2_REGION >= DW2_REGION_US
+    /* the US draws the stage name once */
+#else
     set_font_col(slots,bf_stage[maindata.stage],bf_stageXY[1],1);
+#endif
     set_font_col(slots,bf_stage[maindata.stage],bf_stageXY[0],1);
-    KWindowPutType(0);
+    BRI_PUT_TYPE(0);
 }

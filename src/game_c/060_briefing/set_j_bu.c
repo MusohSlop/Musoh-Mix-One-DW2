@@ -116,10 +116,15 @@ static inline int troop_count(int side, int general, int mode)
     int total, leader, i;
     GroupInfo *info;
 
+#if DW2_REGION >= DW2_REGION_US
+    /* US: current soldiers only, as g_get_heiryoku */
+    total = (&group_info[0][0] + group + side * 255)->soldiers;
+#else
     if (mode == 0)
         total = (&group_info[0][0] + group + side * 255)->definition->soldiers;
     else
         total = (&group_info[0][0] + group + side * 255)->soldiers;
+#endif
     leader = 12;
     for (i = 0; i < 12; i++) {
         if (check_on_game(side, i) > 0 && maindata.army[side][i].leader_group == group) {
@@ -131,12 +136,17 @@ static inline int troop_count(int side, int general, int mode)
         info = &group_info[side][i];
         if (i == group)
             continue;
+#if DW2_REGION >= DW2_REGION_US
+        if (info->army_index == leader)
+            total += info->soldiers;
+#else
         if (mode == 0) {
             if (info->army_index == leader)
                 total += info->definition->soldiers;
         } else if (info->army_index == leader) {
             total += info->soldiers;
         }
+#endif
     }
     return total;
 }
@@ -161,8 +171,12 @@ int set_j_bu(int side) {
    unsigned int row_offset = side * sizeof(group_info[0]);
    entry = (GroupInfo *)(row_offset + (unsigned int)row_entry);
   }
+#if DW2_REGION >= DW2_REGION_US
+  if(!entry->soldiers)continue;
+#else
   if(!brbuf->mode){if(!entry->definition->soldiers)continue;}
   else if(!entry->soldiers)continue;
+#endif
   if(entry->definition->category>4)continue;
   if(entry->army_index==army_index) {
    set_font_col(&brbuf->fonts,chara_name[entry->definition->character],&bf_j_xy[7+count],1);

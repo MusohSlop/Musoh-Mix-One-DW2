@@ -15,23 +15,21 @@ static inline int reserve_font(FontSlots *slots) {
     return result;
 }
 #if DW2_REGION >= DW2_REGION_US
-static inline int set_font(FontSlots *slots,const char *text,int x,int y,int width,int height,int size,int pitch,int center) {
+/* US: 16x28 ASCII glyph, width scaled from the height */
+int g_set_font_moji(FontSlots *slots,const char *text,int x,int y,int width,int height,int center) {
     int index;
     int *handle;
+    int size=16*height/28;
     if(!*text)return -1;
     index=reserve_font(slots);
     if(index<0)return -1;
     KWindowSetCentering(center);
     KWindowPos(x,y);
     KWindowSize(width,height);
-    KWindowMojiSize(size,pitch);
+    KWindowMojiSize(size,height);
     handle=&slots->handles[index];
     *handle=KPuts(text);
     return index;
-}
-/* US: 16x28 ASCII glyph, width scaled from the height */
-int g_set_font_moji(FontSlots *slots,const char *text,int x,int y,int width,int height,int center) {
-    return set_font(slots,text,x,y,width,height,16*height/28,height,center);
 }
 #else
 int g_set_font_moji(FontSlots *slots,const char *text,int x,int y,int width,int height,int center) {
