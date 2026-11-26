@@ -377,6 +377,24 @@ Restart it after it exits. Disable the task only through Daniel.
   full-prove matching-s2 30116289 (044_kanji.h US layout: entry[128] x 24 B at 0x27268, sprite[544] x 32 B at 0x27e68, JP
   identical) + fe66e615 (US KMakeSp body): `bash /f/.../local-runtime/us2/chain.sh us13 <s2 tip>` (absolute path), then merge
   the status commit + set-base. Lanes gate their own rows; main proves header commits. worktrees/s6 was the Qwen worker's.
+- 11-26 21:23Z OFFICIAL JP LINK DONE (helper): run link-20261126-212327-14877cb3 on 2d870256, rebuilt SLPM_620.05 SHA-256 identical
+  to the original, 3,704 functions + 332 copies from source, rest of .text zero padding; data/VU/debug still copied. LINKING.md
+  270e2388; reports/ is gitignored (linking-latest.json on disk only). Verifier local-runtime/link/verify_link.py. Next -3 DONE.
+- PENDING at 21:38Z: chain us13 (s2 6e443bad = 044 header 30116289 + KMakeSp US fe66e615 + 18 migrations, s7 8daea403, s6 6f9ac835)
+  running (logs local-runtime/us2/proof_us13.log, refresh_us13.log; region_us.json status_commit_unmerged when done): merge --no-ff
+  the status commit, merge_all.py --set-base it. If it LOST anything, check for an overlap first (withlock should prevent it).
+- NEXT CHAIN us14 (all reported ready, rtry only): s2 19e289e8 (adds 044_kanji.h header 699be3d4; 047 includes it, so prove with
+  s6's 047 work, already in us13), s7 d99e5070 (replaces 8daea403; +045_msnd, 017_minimap), s8 760eceb0 (include/066_gameflow.h,
+  098_feffect.h edits; bindings_us for main/AddStripSpr/InitAimingTarget; ItemResultSaveGame `do { coninue_preper(); } while (0);`
+  plain C, accepted), s3 fa76fbf3 (068, 081 + new US global TitleCont2Tex0, 053). Plus s6's further 050 tip if reported.
+  `bash "/f/Claude Decomps/DW2/local-runtime/us2/chain.sh" us14 19e289e8 d99e5070 760eceb0 fa76fbf3` (absolute path; candm
+  merges in that order: a conflict stops it, then merge pairwise to find it).
+- TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
+  `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
+- s4 helper (067_stage_init + 071_gagedisp, uncommitted in worktrees/s4) had not reported at 21:38Z; check `git -C worktrees/s4
+  status`, rtry, then commit on matching-s4 and prove.
+- Daniel 21:36Z: the future PC port renderer will be Vulkan (memory dw2-pc-port).
+- This main thread stopped at about 220k total (fresh main next; restart cycle_loop.py).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
