@@ -9,6 +9,12 @@ Unit sources (all rebuilt from scratch on every run, objects under build/verify/
               original source with its sdk_*.h include lines redirected to include/ee_macros.h,
               tier exact-macro, compliant helpers only.
 
+A region-only unit (sidecar "functions": [] and "functions_<region>": [region addresses], for functions only that
+region's executable has: config/regions/<region>/functions.csv rows with no jp_address) is left out of the
+Japanese run entirely (and of tools/check_changed.py and tools/link_build.py, which load units through
+load_wave); --region R builds and checks it when it lists functions_R. Its results are keyed REGION_KEY | region
+address, which no Japanese address can equal, and its status/<region> ledger row becomes exact.
+
 Each unit is compiled with tools/ee-gcc/compile.py (or, for sources with preprocessor directives,
 with the tree's tools/cc.py), then tools/check.py checks every function the unit claims. Only a
 fresh MATCH printed by check.py counts; stored checker JSON is never read. Writes
@@ -39,6 +45,8 @@ TIER_RANK = {'exact': 0, 'exact-macro': 1, 'exact-asm': 2}
 REGION = None       # tools/region.Region when --region is given
 REGION_MAP = {}     # Japanese address -> region address
 REGION_DEFINE = None  # cpp define of the region build, e.g. DW2_REGION=1 (config/regions/<region>/region.json)
+REGION_ROWS = {}    # region address -> config/regions/<region>/functions.csv row (--region)
+REGION_KEY = 1 << 32  # results key of a region-only function: REGION_KEY | region address (never a JP address)
 DIRECTIVE = re.compile(r'^\s*#\s*(include|define|if|ifdef|ifndef|undef|pragma)\b', re.M)
 SDK_INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"\s*$')
 
@@ -49,6 +57,40 @@ def sha256(path):
 
 def safe(uid):
     return re.sub(r'[^A-Za-z0-9_.+-]+', '_', uid)[-100:] + '.' + hashlib.sha1(uid.encode()).hexdigest()[:10]
+
+
+def region_functions(d):
+    """{region: [region addresses]} from a sidecar's "functions_<region>" lists (functions Japan does not have)."""
+    return {k[len('functions_'):]: [int(x, 0) if isinstance(x, str) else int(x) for x in v]
+            for k, v in d.items() if k.startswith('functions_') and isinstance(v, list)}
+
+
+def region_only(d):
+    """True for a region-only sidecar: no Japanese functions, only "functions_<region>" lists."""
+    return not d.get('functions') and bool(region_functions(d))
+
+
+def claimed(unit, region):
+    """Results keys a unit claims: its Japanese addresses, plus REGION_KEY | address of its region-only functions."""
+    keys = list(unit['functions'])
+    if region:
+        keys += [REGION_KEY | x for x in (unit.get('region_functions') or {}).get(region, [])]
+    return keys
+
+
+def key_name(k):
+    """A results key as text: the Japanese address, or <region>:<region address> for a region-only function."""
+    if k >= REGION_KEY:
+        return '%s:%#x' % (REGION.region if REGION is not None else 'region', k - REGION_KEY)
+    return hex(k)
+
+
+def only_entry(k, v):
+    """One function of an --only-source units.json."""
+    if k >= REGION_KEY:
+        return dict(result=v, region_address=hex(k - REGION_KEY), region_only=True)
+    return dict(result=v, region_address=(hex(REGION_MAP[k]) if k in REGION_MAP else None)
+                if REGION is not None else hex(k))
 
 
 def strip_check_flags(flags):
@@ -98,8 +140,9 @@ def load_legacy(path, trees_override):
     return units, []
 
 
-def load_wave(tree, inventory):
-    """<tree>/src/**/<name>.unit.json sidecars."""
+def load_wave(tree, inventory, region=None, skipped=None):
+    """<tree>/src/**/<name>.unit.json sidecars. A region-only unit loads only for a region it lists (region=None:
+    Japan, as for every caller that passes two arguments); otherwise its sidecar and source paths go to `skipped`."""
     tree = tree.resolve()
     units, warnings = [], []
     label = tree.name if tree != ROOT else 'main'
@@ -120,8 +163,13 @@ def load_wave(tree, inventory):
         src = srcs[0]
         try:
             funcs = [int(x, 0) if isinstance(x, str) else int(x) for x in d.get('functions', [])]
+            rfuncs = region_functions(d)
         except (TypeError, ValueError):
             warnings.append('%s: bad functions list' % rel)
+            continue
+        if not funcs and rfuncs and region not in rfuncs:
+            if skipped is not None:   # a region-only unit outside its regions (e.g. Japan): not built, not counted
+                skipped.extend([rel.as_posix(), src.relative_to(tree).as_posix()])
             continue
         compile_flags = [str(x) for x in d.get('compile', [])]
         if SRC_EXT[src.suffix] == 'c++' and not any(x == 'c++' or x == '--language=c++' for x in compile_flags):
@@ -139,6 +187,7 @@ def load_wave(tree, inventory):
                        compile=str(tree / 'tools/ee-gcc/compile.py' if (tree / 'tools/ee-gcc/compile.py').exists() else COMPILE),
                        args=compile_flags, cwd=str(tree)),
             check=check_flags, bindings=(tree / b) if b else None, functions=funcs,
+            **({'region_functions': rfuncs} if rfuncs else {}),
             region_bindings={k[len('bindings_'):]: str(tree / v) for k, v in d.items()
                              if k.startswith('bindings_') and k != 'bindings_sha256' and isinstance(v, str)}))
         if tier not in TIER_RANK:
@@ -295,6 +344,15 @@ def check_region(unit, out, inventory, obj, args, res, t0):
             res['functions'][a] = 'REGION-ABSENT'
         else:
             pairs.append((inventory[a]['name'], a, REGION_MAP[a]))
+    only = []   # region-only functions (sidecar "functions_<region>"), keyed REGION_KEY | region address
+    for ra in (unit.get('region_functions') or {}).get(REGION.region, []):
+        row, k = REGION_ROWS.get(ra), REGION_KEY | ra
+        if row is None:
+            res['functions'][k] = 'INVALID address not in config/regions/%s/functions.csv' % REGION.region
+        elif row['jp_address']:
+            res['functions'][k] = 'INVALID Japan has it at %s: list that address in "functions"' % row['jp_address']
+        else:
+            only.append((row['name'], k, ra))
     over = (unit.get('region_bindings') or {}).get(REGION.region)
     if unit.get('bindings') or over:
         derived, notes = {}, []
@@ -318,7 +376,7 @@ def check_region(unit, out, inventory, obj, args, res, t0):
         rb.write_text(json.dumps(derived, indent=1, sort_keys=True))
         args += ['--bindings', str(rb)]
     by_name = collections.defaultdict(list)
-    for n, a, ra in pairs:
+    for n, a, ra in pairs + only:
         by_name[n].append((a, ra))
     rounds = []
     for name, addrs in sorted(by_name.items()):
@@ -367,6 +425,7 @@ def main():
         REGION_DEFINE = cfg.get('define')
         rinv, jp2r = region_mod.load_map(a.region)
         REGION_MAP.update(jp2r)
+        REGION_ROWS.update(rinv)
     if a.status is None:
         a.status = ROOT / 'status' / a.region if a.region else ROOT / 'status'
     t0 = time.time()
@@ -383,8 +442,9 @@ def main():
     if not a.no_legacy:
         u, w = load_legacy(a.units, a.worktrees)
         units += u; warnings += w
+    skipped = []    # region-only units this run leaves out (sidecar and source paths)
     for tree in (a.tree or [ROOT]):
-        u, w = load_wave(tree, inventory)
+        u, w = load_wave(tree, inventory, a.region, skipped)
         units += u; warnings += w
     if not a.no_sdk:
         u, w = load_sdk(a.sdk_results)
@@ -403,7 +463,8 @@ def main():
                     or Path(u['sidecar']).as_posix() in want)
         units = [u for u in units if picked(u)]
         found = {Path(u['source']).relative_to(u['root']).as_posix() for u in units} | {Path(u['sidecar']).as_posix() for u in units}
-        unmatched = sorted(want - found)
+        region_only_paths = sorted(want & set(skipped))   # region-only units outside this build
+        unmatched = sorted(want - found - set(skipped))
     for u in units:
         if str(out).startswith(u['root'].rstrip('/') + '/') and Path(u['root']) != ROOT:
             sys.exit('refusing to write build output inside %s' % u['root'])
@@ -421,11 +482,12 @@ def main():
                 print('%d/%d units, %.0f s' % (n, len(units), time.time() - t0), file=sys.stderr, flush=True)
 
     if a.only_source:
-        doc = dict(region=a.region, unmatched_paths=unmatched, seconds=round(time.time() - t0, 1),
+        doc = dict(region=a.region, unmatched_paths=unmatched, region_only_paths=region_only_paths,
+                   seconds=round(time.time() - t0, 1),
                    units=[dict(id=u['id'], sidecar=Path(u['sidecar']).as_posix(), claim=u['claim'], tier=u['tier'],
                                error=results[u['id']]['error'],
-                               functions={hex(k): dict(result=v, region_address=(hex(REGION_MAP[k]) if k in REGION_MAP else None)
-                                                       if REGION is not None else hex(k))
+                               region_only=not u['functions'] and bool(u.get('region_functions')),
+                               functions={key_name(k): only_entry(k, v)
                                           for k, v in sorted(results[u['id']]['functions'].items())})
                           for u in units])
         (out / 'units.json').write_text(json.dumps(doc, indent=1) + chr(10))
@@ -438,24 +500,26 @@ def main():
     best = {}            # addr -> (tier, unit id)
     nonmatching = {}     # addr -> (unit id, score)
     failures, unexpected = [], []
+    fkeys = []           # results key of each failures row
     for u in units:
         r = results[u['id']]
         for w in r['warnings']:
             warnings.append('%s: %s' % (u['id'], w))
-        for addr in u['functions']:
+        for addr in claimed(u, a.region):
             if REGION is not None and addr in inventory and addr not in REGION_MAP:
                 continue  # not in the region build
-            o = inventory.get(addr)
+            o = inventory.get(addr) if addr < REGION_KEY else REGION_ROWS.get(addr - REGION_KEY)
             sym = o['name'] if o else None
             if u['claim'] != 'exact':
                 if not r['error'] and r['functions'].get(addr) == 'MATCH':
-                    unexpected.append(dict(address=hex(addr), symbol=sym, unit=u['id'], note='claimed %s but check.py reports MATCH' % u['claim']))
+                    unexpected.append(dict(address=key_name(addr), symbol=sym, unit=u['id'], note='claimed %s but check.py reports MATCH' % u['claim']))
                 if addr not in nonmatching:
                     nonmatching[addr] = (u['id'], u.get('score'), 'compile failed' if r['error'] else None)
                 continue
             st = r['error'] or r['functions'].get(addr, 'INVALID not checked')
             if not o:
-                failures.append(dict(address=hex(addr), symbol=None, unit=u['id'], tier=u['tier'], reason='address not in functions.csv'))
+                failures.append(dict(address=key_name(addr), symbol=None, unit=u['id'], tier=u['tier'], reason='address not in functions.csv'))
+                fkeys.append(addr)
             elif addr in excluded:
                 continue
             elif st == 'MATCH':
@@ -463,9 +527,10 @@ def main():
                 if cur is None or TIER_RANK[u['tier']] < TIER_RANK[cur[0]]:
                     best[addr] = (u['tier'], u['id'])
             else:
-                failures.append(dict(address=hex(addr), symbol=sym, unit=u['id'], tier=u['tier'], reason=st))
+                failures.append(dict(address=key_name(addr), symbol=sym, unit=u['id'], tier=u['tier'], reason=st))
+                fkeys.append(addr)
     # a claim that failed in one unit but is exact through another is not a lost function
-    lost = [f for f in failures if int(f['address'], 0) not in best]
+    lost = [f for f, k in zip(failures, fkeys) if k not in best]
 
     states = ('exact', 'exact-macro', 'exact-asm', 'nonmatching', 'todo')
     def blank():
@@ -481,7 +546,7 @@ def main():
     for raddr in sorted(rows):
         r = rows[raddr]
         if rinv is not None:
-            addr = int(r['jp_address'], 0) if r['jp_address'] else None
+            addr = int(r['jp_address'], 0) if r['jp_address'] else REGION_KEY | raddr   # region-only: own key
             name, group = (r['tu'] or None, r['group'] or 'unmapped')
         else:
             addr = raddr
@@ -495,7 +560,7 @@ def main():
             state, unit = 'todo', None
         row = dict(address=hex(raddr), symbol=r['name'], size=size, tu=name, group=group, state=state, unit=unit)
         if rinv is not None:
-            row['jp_address'] = hex(addr) if addr is not None else None
+            row['jp_address'] = hex(addr) if r['jp_address'] else None
         if state == 'nonmatching' and nonmatching[addr][1] is not None:
             row['score'] = nonmatching[addr][1]
         if addr in excluded:
@@ -515,7 +580,7 @@ def main():
         k = by_kind.setdefault(u['kind'], dict(units=0, units_failed=0, claimed_functions=0, counted_functions=0))
         k['units'] += 1
         k['units_failed'] += bool(results[u['id']]['error'])
-        k['claimed_functions'] += len(u['functions']) if u['claim'] == 'exact' else 0
+        k['claimed_functions'] += len(claimed(u, a.region)) if u['claim'] == 'exact' else 0
     for addr, (tier, uid) in best.items():
         kind = next(u['kind'] for u in units if u['id'] == uid)
         by_kind[kind]['counted_functions'] += 1
@@ -532,6 +597,7 @@ def main():
     sizes = {a: int(r['size']) for a, r in inventory.items()}
     if rinv is not None:
         sizes = {int(r['jp_address'], 0): int(r['size']) for r in rinv.values() if r['jp_address']}
+        sizes.update({REGION_KEY | ra: int(r['size']) for ra, r in rinv.items() if not r['jp_address']})
     rtc = dict(functions=0, bytes=0, by_profile={})
     for addr, (tier, uid) in best.items():
         args = by_id[uid].get('build', {}).get('args', []) or []
