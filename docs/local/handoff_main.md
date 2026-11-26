@@ -289,8 +289,22 @@ Restart it after it exits. Disable the task only through Daniel.
 - This main thread stopped at about 270k total after the US tooling (fresh thread next; start cycle_loop.py; this thread's watcher
   may still run, cycle.lock keeps them apart). Next job is unchanged: Next -3 when KMakeSp merges, else Next -4 (b).
 
+- 11-26 15:31Z fresh main thread; watcher restarted. 15:33Z DANIEL (project chat, relayed): US matching runs NOW, beside the last JP row
+  (no waiting for the JP link). Done: region gate built on main-us2 (overlay + scripts local-runtime/us2: mkva.py, mkgate.py, mkcycle.py,
+  mkowners.py, cand.py, gtest.py), JP full proof of 34718767 3,703 exact (3,039 + 459 + 205), 0 failed claims; refresh be3fd0e2, merge
+  8085e427, PROOF BASE be3fd0e2. 8c2f3ec8: docs/wf/rtry.py (JP + US trial of edited units, no commit), migrate.py (legacy unit -> src/),
+  WORKFLOW_V2 'Region work' section. gate.py step 8 (US check of changed src units, owners docs/census/us_owners.tsv, region migrations);
+  verify_all --only-source; region_proof.py (full US proof in wt/mainus, status/us refresh commit, <ledger>/region_us.json) run by cycle.py
+  after merges that touch src/include/tools/config. Tested: pass, US regression blocked, new US exact credited, wrong owner blocked.
+  US owners: whole TUs s4 214 rows / s5 209 rows (by bytes), KMakeSp s2. s4/s5 worktrees fast-forwarded to main.
+- US root causes are per TU, mostly in include/ headers (main's): 047_option work struct (OptionOcInit: alloc 0x3af80 -> 0x3aff0, a loop
+  bound 11 -> 41, offsets +0x78 after an array, a constant 256 -> 128). So main runs TU helpers (header analysis in worktrees s4/s5,
+  uncommitted), then commits the header, full JP proof + US proof, merges. Lanes/helpers then take per-function leftovers.
 ## Next
 
+-5. OPEN JOB (Daniel 11-26 15:33Z): US matching now. TU helpers (047_option s4, 050_memcard s5, then 044_kanji, 060_briefing,
+   046_situmes) find the US struct/constant differences; main commits the guarded header, full JP proof (pin15 proof.py), refresh,
+   merge, set-base; the cycle then runs the US proof. Then per-row helpers in s4/s5 (rtry.py, gate, record).
 -3. OPEN JOB (Daniel 11-26 08:01Z): when KMakeSp merges (3,704/3,704): main-link-copies is already on main (08:38Z), so: full proof
    of main (local-runtime/pin15 proof.py main), refresh.py, merge --no-ff, merge_all.py --set-base. Then the official
    link: `docs\local\run_link_build.ps1 -GuestSource 'wt/mainscratch' -GuestCache 'dw2-cache/main' -BuildArguments
