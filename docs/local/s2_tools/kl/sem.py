@@ -12,6 +12,8 @@ def region(txt):
     a = txt.index('    KPutsSetRGBAll'); a = txt.index('\n', a) + 1
     return txt[a:txt.index('    if (mode)')]
 def strip(r):
+    # hard-register locals (s3 r?? HI pins): drop `register` and asm("$N")
+    r = re.sub(r'(?<![\w])register\s+', '', r); r = re.sub(r'\s*(?:__asm__|asm)\s*\(\s*"\$\d+"\s*\)', '', r)
     r = re.sub(r'__asm__\s*\(\s*""\s*:\s*"\+r"\s*\(\s*\w+\s*\)\s*\)\s*;', ';', r)
     r = re.sub(r'__asm__\s*\(\s*""[^;]*\)\s*;', ';', r)
     r = re.sub(r'\{\s*int\s+(?:t,\s*)?dmy\s*=[^;]*;\s*\}', ';', r)
