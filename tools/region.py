@@ -11,7 +11,11 @@ verify_all.py --region us uses derive_bindings(): a unit's explicit bindings are
 addresses, so each is re-based for the region executable. The new base is solved from the region
 executable's own instruction words at the unit's relocation sites (the Japanese relocation of the
 same object gives each site's target), and every site must agree; bindings that no instruction
-reaches are found by their bytes in the region section, or by symbol name. A binding that cannot be
+reaches are found by their bytes in the region section, or by symbol name. When all of these miss
+(the data moved and changed, e.g. a translated string), a binding is taken from the region's own
+instructions: every site of it, in functions of any size, must have the region instruction at the same
+offset with our opcode and registers, all region immediates must give one base, and the bound range must
+lie in the region section of the same name. A binding that cannot be
 derived is left out and reported, so its unit fails instead of matching by accident. A sidecar may
 give "bindings_<region>" (a path) whose entries replace derived ones.
 
@@ -227,6 +231,20 @@ def solve(sites, gp):
     return good[0] if len(good) == 1 else None
 
 
+def same_instruction(typ, word, rw):
+    """True when the region word rw is our HI16/LO16/GPREL16/LITERAL instruction but for its 16-bit immediate."""
+    return typ in (5, 6, 7, 8) and rw is not None and not (word ^ rw) & 0xffff0000
+
+
+def instruction_delta(sites, gp):
+    """(delta, None) for instruction-rule sites, where None marks a site whose region instruction is not ours;
+    (None, reason) when any site differs or the region immediates give no single delta."""
+    if None in sites:
+        return None, 'region instruction differs at %d of %d sites' % (sites.count(None), len(sites))
+    d = solve(sites, gp)
+    return (d, None) if d is not None else (None, 'region immediates disagree (%d sites)' % len(sites))
+
+
 def base_name(n):
     m = re.fullmatch(r'(.+)\.[0-9]+', n or '')
     return m.group(1) if m else n
@@ -318,6 +336,7 @@ class Region:
         obj = Elf(Path(obj_path))
         bindings = bindings or {}
         sites = collections.defaultdict(list)
+        isites = collections.defaultdict(list)
         notes = []
         for name, ja, ra in funcs:
             try:
@@ -328,8 +347,7 @@ class Region:
             except Exception as e:  # a function that does not relocate in Japan gives no sites
                 notes.append('%s: no Japanese relocation (%s)' % (name, str(e)[:80]))
                 continue
-            if rtarget['size'] != target['size']:
-                continue  # changed layout: its words say nothing about the bases
+            same = rtarget['size'] == target['size']
             for d in details:
                 src = d['binding'] or ''
                 if not (src.startswith('explicit_') or src.startswith('section_range:')):
@@ -338,6 +356,13 @@ class Region:
                 typ = TYPES.get(d['type'])
                 word = struct.unpack_from('<I', cand['data'], off)[0]
                 T = (int(d['symbol_address'], 16) + d['addend']) & M
+                # instruction rule (below): the region instruction at the same offset must be ours but for the
+                # 16-bit immediate (same opcode and registers); None marks a site that is not
+                rw = struct.unpack_from('<I', rtarget['data'], off)[0] if off + 4 <= rtarget['size'] else None
+                isites[src].append((dict(typ=typ, T=T, word=word), rw, rtarget['value'] + off)
+                                   if same_instruction(typ, word, rw) else None)
+                if not same:
+                    continue  # changed layout: its words say nothing about the bases under the strict rule
                 # only sites where the Japanese relocation reproduces the Japanese word
                 jw = struct.unpack_from('<I', target['data'], off)[0]
                 if patch(word, typ, T, target['value'] + off, self.jgp) != jw:
@@ -351,6 +376,28 @@ class Region:
                 notes.append('%s: sites disagree (%d)' % (src, len(ss)))
             else:
                 deltas[src] = d
+        # Instruction rule, used only for a binding that the strict sites, bytes and names all miss (its data moved
+        # or changed, e.g. a translated string): every site of the source in every function, whatever its size,
+        # must be a HI16/LO16/GPREL16/LITERAL instruction that the region has at the same offset with our opcode
+        # and registers, and the region immediates must give one common delta. The derived range must lie in the
+        # region section of the same name. Only the address comes from the region; the checker still compares
+        # every instruction word and every owned data byte, so wrong data still fails.
+        ideltas, ireason = {}, {}
+        for src, ss in isites.items():
+            d, reason = instruction_delta(ss, self.rgp)
+            if d is None:
+                ireason[src] = reason
+            else:
+                ideltas[src] = d
+        def by_instructions(src, jp_abs, size, section=None):
+            if src not in ideltas or jp_abs is None:
+                return None
+            ra = self.inside((jp_abs + ideltas[src]) & M, size, jp_abs, section)
+            if ra is None:
+                ireason[src] = 'derived %#x+%#x outside the region section' % ((jp_abs + ideltas[src]) & M, size)
+            return ra
+        def why(src):
+            return ' (%s)' % ireason[src] if src in ireason else ''
         out = {}
         missing = []
         # sections: {object section: item}
@@ -367,8 +414,13 @@ class Region:
             else:
                 ra = self.fallback(jp_abs, item, obj, objsec)
                 how = 'bytes/name'
+                if ra is None:
+                    oi = self.section(obj, objsec)
+                    ra = by_instructions(src, jp_abs, obj.sections[oi][5] if oi is not None else 0,
+                                         item.get('section'))
+                    how = 'instructions'
             if ra is None:
-                missing.append('sections ' + objsec)
+                missing.append('sections ' + objsec + why(src))
                 continue
             secs[objsec] = self.rewrite(item, ra)
             notes.append('sections %s: %s %#x -> %#x' % (objsec, how, jp_abs, ra))
@@ -397,8 +449,11 @@ class Region:
                 ra, how = self.by_name(like)[0] if like else None, 'name'
                 if ra is None:
                     ra, how = self.by_name(self.jp_name_at(jp_abs))[0] if self.jp_name_at(jp_abs) else None, 'name'
+                if ra is None:
+                    size = max((s['size'] for s in self.object_symbols(obj) if s['name'] == n), default=0)
+                    ra, how = by_instructions(src, jp_abs, size), 'instructions'
             if ra is None:
-                missing.append('symbols ' + n)
+                missing.append('symbols ' + n + why(src))
                 continue
             syms[n] = self.rewrite(item if isinstance(item, dict) else {'symbol': item, 'address': 0}, ra)
             notes.append('symbols %s: %s %s -> %#x' % (n, how, '%#x' % jp_abs if jp_abs is not None else '?', ra))
@@ -414,8 +469,10 @@ class Region:
                     ra = (ja + deltas[src]) & M
                 else:
                     ra = self.fallback(ja, {'address': ja}, obj, objsec, size=int(str(r['size']), 0))
+                    if ra is None:
+                        ra = by_instructions(src, ja, int(str(r['size']), 0))
                 if ra is None:
-                    missing.append('section_ranges %s+%s' % (objsec, r['offset']))
+                    missing.append('section_ranges %s+%s%s' % (objsec, r['offset'], why(src)))
                     break
                 new.append(dict(offset=r['offset'], size=r['size'], address='%#x' % ra))
             else:
@@ -425,6 +482,24 @@ class Region:
         if missing:
             notes.append('NOT DERIVED: ' + ', '.join(missing))
         return out, notes
+
+    def object_symbols(self, obj):
+        if not hasattr(obj, '_region_symbols'):
+            obj._region_symbols = all_symbols(obj)
+        return obj._region_symbols
+
+    def inside(self, ra, size, jp_abs, section=None):
+        """ra when [ra, ra + size) lies in the region section `section` (default: the one holding jp_abs in Japan)."""
+        if section is None:
+            homes = [i for i, s in enumerate(self.jp.sections) if s[2] & 2 and s[3] <= jp_abs < s[3] + s[5]]
+            if len(homes) != 1:
+                return None
+            section = section_name(self.jp, homes[0])
+        ri = self.section(self.re, section)
+        if ri is None:
+            return None
+        s = self.re.sections[ri]
+        return ra if s[2] & 2 and s[3] <= ra and ra + max(size, 1) <= s[3] + s[5] else None
 
     def explicit_jp(self, item):
         if 'section' in item:
