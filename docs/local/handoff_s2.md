@@ -27,6 +27,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   the first z store (edetach: invisible to sched1, but ly lives to there), ly/mh/mult issue first and top's divu precedes q's as in
   the original (faithful body f316 832 B -> 266 at 840). A second asm on top after `id = kc.sp_enabled` -> 216; greedy search
   (docs/local/s2_tools/kl/greedy.py: insert asm per var per line, delete, swap; strict improvement) 216 -> 192, flat. Left at 192:
+  Then kl/hcd.py from 192 (4 seeds x 1,500 steps, guest s2/kl/h1-h4): 173, 177, 192, 161 (seed 4). Best now 161 at 840 B with 9
+  FAKEMATCH lines (docs/local/s2_tools/kmakesp_edetach161.c, guest s2/kl/b161.c; NOT installed). At handoff (06:58Z) a greedy pass from
+  161 was running (guest s2/kl/g2/log.txt, `end N` when done, best_N.c there); next: anneal from its result (hcd.py, 4 seeds, more
+  steps), then read the diff. At 192:
   ly is in t2 (orig s1; q no longer takes s1), oy-ly issues before ox-lx, kx/ky/cx load order, uv fold (fr*24-1). Tools: kl/grid.py
   (variants JSON, 4th arg = profile), kl/mk.py, kl/hcd.py (hcb annealer with HC_CV profile, ly/id/fr..lc vars, uv weight 0).
   Guest t.py now knows -edetach, -edetach-easm, -eglue, -eglue-easm. The r124 annealers finished: device line 143 -> 141 (default
