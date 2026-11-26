@@ -438,3 +438,16 @@ Rebuilt in guest dw2-cache/main/rt18/b_edetach and b_edetach-easm (clean make -j
 | zz12 plus `__asm__("" :: "r"(step));` after the OFontUVSize load, -dl dump on -edetach | step's pseudo 4 -> 5 refs; every other register's refs and sets unchanged; lives across it one insn longer; score 57 (no change) |
 | eg34 + second frame asm (SetGraphicMode) | 11 on -edetach, 21 on -edetach-easm (as with 17c alone) |
 | Full proof of 46a21429 (17c + 17d binaries) | 3,701 exact (3,037 + 459 + 205), 0 failed claims; refresh 3189e618, merge 7047d1f7 |
+
+### -edetach-easmdel: 16b on -edetach-easm (11-26 07:44Z, s3 r55 request)
+
+Profile `2.9-ee-990721-divnop-1104-edetach-easmdel`, build variant `divs-1104-edetach-easmdel`: patches 02, 15, 16, 16b, 17, 17b, 17c, 17d (reconstruction, decision 10). Before reload it is -edetach. At the start of sched2, 16b turns every empty-template asm into a deleted note and drops the LOG_LINKS to it: `ASM_INPUT ""` (`__asm__ __volatile__("")`), and an empty `ASM_OPERANDS` alone or in a SET or PARALLEL (the bare `"r"(v)` asms, `"=m"` asms and 17c's reattached `"+r"` asms). 17c reattaches after its sched1 region, so 16b sees and deletes those asms too. 16's no-slot rule never applies because no empty asm reaches sched2. All patches applied cleanly in that order (16b with an offset).
+
+Built in guest dw2-cache/main/rt19/b_edetach-easmdel (build_variant.sh with make -j6, 16 s), stripped: cc1 `11af285e`, cc1plus `de3e09a5`. Archive `dw2-rebuilt-toolchain-divnop-1104-edetach-easmdel.tar.gz` (`283a64af`) in handoff-147/downloads; `docs/local/restore_runtime.sh` extracts it. `gate.py` counts it as -divnop-1104.
+
+| Check | Result |
+| --- | --- |
+| 458 exact sidecar units on -divnop-1104, compiler swapped | 458 of 458 MATCH |
+| s3's OMakeMsgVifgt ed6 | 385 on -divnop-1104, 283 on -easmdel, 6 on -edetach, 18 on -edetach-easm, **4 on -edetach-easmdel** |
+| s3's OMakeMsgVifgt bh137 | 302 / 295 / 137 / 132 / **130** (same order) |
+| Full proof of d72e28c6 | 3,702 exact (3,038 + 459 + 205), 0 failed claims; refresh ac88a17a, merge 264db028 |

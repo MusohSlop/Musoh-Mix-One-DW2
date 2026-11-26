@@ -66,6 +66,9 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    - 11-26 06:35Z (s3's request r53, patch 17d, folded into both -edetach profiles): an output-less empty asm with register inputs,
      `__asm__("" :: "r"(v))` (volatile by definition), is no scheduling barrier in either pass and is taken out of sched1 like the
      others, so it only adds one reference to each input. A barrier is still `__asm__ __volatile__("")`. For OMakeMsgVifgt.
+   - 11-26 07:44Z (s3's request r55): `2.9-ee-990721-divnop-1104-edetach-easmdel` (-edetach-easm plus 16b): before reload it is
+     -edetach; every empty-template asm, 17c's reattached ones included, is deleted at the start of sched2. 458 of 458 exact 1104
+     units MATCH on it; `gate.py` counts it as -divnop-1104. For OMakeMsgVifgt (ed6 6 -> 4, bh137 137 -> 130).
 
 ## Layout of 11-25
 
