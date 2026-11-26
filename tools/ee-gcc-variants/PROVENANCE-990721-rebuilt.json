@@ -283,10 +283,10 @@
       "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch"
     ],
     "archive": "dw2-rebuilt-toolchain-divnop-1104-eglue.tar.gz",
-    "archive_sha256": "f0aebc3cc25a4535b062696b824045ae58f94d93b790517198800fa870bc2805",
+    "archive_sha256": "dd628ba99dac67ed3415030f19a35d50edfed28888ea291c83f5231a8a600ecf",
     "selection": "--compiler-version 2.9-ee-990721-divnop-1104-eglue",
-    "cc1_sha256": "c345180836f04362e0f5a4f96f4e48a975c63036919cde4dfddd35b0f6e52cbf",
-    "cc1plus_sha256": "dc538e4d3ac20c64dd288ab6a605d7fb58d0661b195475d7140d481c5e878a70",
+    "cc1_sha256": "392f22c361ac3480236842f6b9ca66d3f57b4eec44999ba26266e9927b30b1e2",
+    "cc1plus_sha256": "56e469671cd797da6de41e003a2a8574c7abc8acf2b2c03b1a40daac2f0715cf",
     "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt16/b_eglue; reconstruction, not historical"
   },
   "divnop_1104_eglue_easm": {
@@ -300,10 +300,10 @@
       "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch"
     ],
     "archive": "dw2-rebuilt-toolchain-divnop-1104-eglue-easm.tar.gz",
-    "archive_sha256": "420e2772f4d72a2809e1579d7cda90c21ada57801c39b50416ecd194b71378b3",
+    "archive_sha256": "9606159f8d230de4581ede1c3d2632054c7673f399032458eaba40be6e959f6d",
     "selection": "--compiler-version 2.9-ee-990721-divnop-1104-eglue-easm",
-    "cc1_sha256": "86497b5d80bde735025f72d890df8040e3354f7142d9fcfa8e201c6166f5b988",
-    "cc1plus_sha256": "56c886bf28fbe67a5239bda2d263ef51f00c61967ed8ee4aa8a5357b252b49c7",
+    "cc1_sha256": "4c668b8c4d6192fff25e9f4340a11e5c02c5dd503ca8c4ba5c2a16c1e37ec2e0",
+    "cc1plus_sha256": "2194809da0a815966009e8f4fffd04fc0bd935dd0738fdcfbf05e9a199dda0b7",
     "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt16/b_eglue-easm; reconstruction, not historical"
   },
   "not_exposed": [

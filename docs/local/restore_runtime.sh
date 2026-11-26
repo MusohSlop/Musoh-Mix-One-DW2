@@ -138,14 +138,14 @@ eglue=$bundled/$eglue_name
 if [[ ! -f $eglue ]]; then
     eglue=$(archive_path "$eglue_name")
 fi
-verify_file f0aebc3cc25a4535b062696b824045ae58f94d93b790517198800fa870bc2805 "$eglue"
+verify_file dd628ba99dac67ed3415030f19a35d50edfed28888ea291c83f5231a8a600ecf "$eglue"
 
 eglue_easm_name=dw2-rebuilt-toolchain-divnop-1104-eglue-easm.tar.gz
 eglue_easm=$bundled/$eglue_easm_name
 if [[ ! -f $eglue_easm ]]; then
     eglue_easm=$(archive_path "$eglue_easm_name")
 fi
-verify_file 420e2772f4d72a2809e1579d7cda90c21ada57801c39b50416ecd194b71378b3 "$eglue_easm"
+verify_file 9606159f8d230de4581ede1c3d2632054c7673f399032458eaba40be6e959f6d "$eglue_easm"
 
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
