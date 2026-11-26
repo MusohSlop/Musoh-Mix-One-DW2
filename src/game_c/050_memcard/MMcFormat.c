@@ -19,6 +19,9 @@ int MMcFormat(int step)
         case 3:
         case 4:
         case 5:
+#if DW2_REGION >= DW2_REGION_US
+        case 6:
+#endif
             if (CardResult(card) >= 0) {
                 Mc2Data.state = 3;
             } else {
