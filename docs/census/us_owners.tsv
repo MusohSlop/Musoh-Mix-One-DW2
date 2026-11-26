@@ -53,7 +53,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x25c2e8	s2	KPutsSeatControlCaution	672	044_kanji.c	moderate	legacy
 0x25c588	s2	KPutsSeatControlFade	640	044_kanji.c	moderate	legacy
 0x25c808	s2	KMakeSp	644	044_kanji.c	structural	main
-0x25ca90	s2	PutKanji	360	044_kanji.c	structural	legacy
+0x25ca90	s8	PutKanji	360	044_kanji.c	structural	legacy
 0x25cbf8	s3	tango_tani_kaigyou	456	044_kanji.c	new	none
 0x25cdc0	s3	KPutsMain	800	044_kanji.c	structural	main
 0x25d0e0	s2	KPutsSeatColor	312	044_kanji.c	operand	main
@@ -69,7 +69,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x25e5d0	s3	KPutsLoop	648	044_kanji.c	moderate	main
 0x25e858	s3	KPutsR2L	472	044_kanji.c	structural	main
 0x25ea30	s2	KPutsLeftFadein	224	044_kanji.c	structural	legacy
-0x25eb10	s2	KPutsPlconClear	276	044_kanji.c	structural	legacy
+0x25eb10	s8	KPutsPlconClear	276	044_kanji.c	structural	legacy
 0x25ec28	s2	KPutsStandard	112	044_kanji.c	structural	main
 0x25ec98	s2	KPutsInit	116	044_kanji.c	moderate	legacy
 0x25f388	s3	KPutsVifTrans	1768	044_kanji.c	structural	main
@@ -215,12 +215,12 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x2899c0	s6	Mc2ExtIcoMakeWrite	416	050_memcard.c	operand	legacy
 0x289b60	s6	Mc2ExtIcoMakeClose	560	050_memcard.c	reloc_anon	main
 0x289d90	s6	Mc2ExtIcoMakeOpen2048	708	050_memcard.c	new	none
-0x28a058	s6	Mc2ExtIcoMakeWrite2048	860	050_memcard.c	new	none
+0x28a058	s3	Mc2ExtIcoMakeWrite2048	860	050_memcard.c	new	none
 0x28a3b8	s6	Mc2ExtGameMakeOpen	808	050_memcard.c	small_edit	main
 0x28a6e0	s6	Mc2ExtGameMakeWrite	412	050_memcard.c	operand	legacy
 0x28a880	s6	Mc2ExtGameMakeClose	560	050_memcard.c	reloc_anon	main
 0x28aab0	s6	Mc2ExtGameMakeOpen2048	832	050_memcard.c	new	none
-0x28adf0	s6	Mc2ExtGameMakeWrite2048	932	050_memcard.c	new	none
+0x28adf0	s3	Mc2ExtGameMakeWrite2048	932	050_memcard.c	new	none
 0x28b198	s6	Mc2ExtGameLoadOpen	656	050_memcard.c	small_edit	main
 0x28b428	s6	Mc2ExtGameLoadRead	776	050_memcard.c	operand	main
 0x28b730	s6	Mc2ExtGameLoadClose	560	050_memcard.c	reloc_anon	main
@@ -231,7 +231,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x28c320	s6	Mc2ExtGameLoadRead2	852	050_memcard.c	new	none
 0x28c678	s6	Mc2ExtGameLoadClose2	560	050_memcard.c	new	none
 0x28c8a8	s6	Mc2ExtGameMakeOpen2_2048	832	050_memcard.c	new	none
-0x28cbe8	s6	Mc2ExtGameMakeWrite2_2048	952	050_memcard.c	new	none
+0x28cbe8	s3	Mc2ExtGameMakeWrite2_2048	952	050_memcard.c	new	none
 0x28cfa0	s6	LocalMcGetInfo	244	050_memcard.c	new	none
 0x28d098	s6	MusouMCardKPuts	604	050_memcard.c	structural	main
 0x28d2f8	s6	MMcCardChkSub	1532	050_memcard.c	operand	main

@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-D/bindings/slot_D141.json"
+ ],
+ "functions": [
+  "0x21d1e0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:D/slot_D141@990721+as991111.G8.c.R+slot_D141",
+ "bindings": "src/game_c/016_comalgo/set_unit_kind.bindings.json"
+}
