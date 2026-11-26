@@ -3,7 +3,7 @@ extern void KPutsPlconClear(unsigned int);
 #if DW2_REGION >= DW2_REGION_US
 /* US: rewritten for proportional ASCII. No glyph cell table; PutKanji places one glyph at the pen
    and the pen advances by the glyph width; word wrap (tango_tani_kaigyou) inside the window. */
-extern unsigned int PutKanji(unsigned int code, unsigned int handle, int mode);
+extern void PutKanji(unsigned int code, unsigned int handle, int mode);
 extern int tango_tani_kaigyou(int x, int width, const char *text);
 extern unsigned char ToUpper(unsigned char);
 extern void KWindowMCol(unsigned int color);
