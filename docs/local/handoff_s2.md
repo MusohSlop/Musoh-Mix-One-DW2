@@ -19,6 +19,21 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r121 (11-26 02:42Z on, KMakeSp only): plain stays 304 (installed). Patch 16 does not help this line: best_212 is 216 on
+  -easm and 235 on -easmdel, and a 300-variant device search on -easmdel got 231 (sidecar s2_r121_p16; guest t.py now knows
+  both profiles). New angle that works: match block 5's local-alloc register map first (the original's map is plain priority
+  order: {gResV, kx, ox, oy} v0/v1, X a0, ky a1, cx a2, R2 a3, mh t0, Y t1, mw t2, 0xffff t3, lx*mw t4, 42 t5, lx t6, cy t7).
+  Map climb kd 5/12 (234) -> ke 6/12 (236) -> kf 8/12 (228) -> kg 10/12 at 227 (guest s2/kg/best_227_m10.c). Levers:
+  `left = cx + x0` with the X chain in its own var ties left to cx (a plus's result ties to a dying first operand); a value
+  held in a variable with a late zero-byte asm use gets a longer life and so a LOWER priority (unsigned w for moji_w; the top
+  quotient held in p with a late `"r"(p)` x3 use; a late `"r"(top)`); empty `__asm__("")` fillers before those late uses
+  stretch only those lives; trap_ifs and asm outputs are real local-alloc qtys. Left at kg: kx a2/v0 (some phantom holds
+  v0 in sched1 pos 20-27), cy t4/t7 vs lx*mw t7/t4. Grid script with the map printout: guest s2/kd/kg.py (copies in kf/, kg/).
+  kh (no gain, sidecar s2_r121_kh): .lreg dispositions are final; kx r204 (sched1 20-27) skips a v0 that no local qty holds,
+  and the filler r283 skips a free v1, so find what blocks v0/v1 there FIRST (read local-alloc.c find_free_reg/block_alloc
+  for this case: hard regs live into the block, the R2+q LO-class tie, qty_phys_sugg), e.g. with the instrumented cc1 in
+  guest s2/bld; parser kh/lq.py. cy t4 is the filler phantom in t4. Briefs docs/local/s2_tools/brief_r121_k*.md. Helper
+  names used up to kh (next ki). Calls: kc 19, kd 21, ke 18, kf 26, kg 23, kh 21.
 - r120 (11-26 01:57Z to ~03:05Z, KMakeSp only; claim renewed 00:39Z, still s2's): plain stays 304 (installed). Device line
   221 -> 212 at 840 B (guest s2/kb/best_212.c, FAKEMATCH, 6 devices; NOT installed, devices only for a whole MATCH). Lead answer to
   r119's open question: the r5900 model has one memory unit and two alu units, so the 42 li's only fill alu slots; the load order

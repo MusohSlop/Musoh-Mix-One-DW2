@@ -162,10 +162,44 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 03:10Z hourly cycle: s2 2d9f8132 (KMakeSp device line 212 in guest s2/kb, not installed) and s3 5dd65d8b (round 46: SetGraphicMode
   asm52 46 on -easmdel with every register right, sched2 order of block 4 only): no new exact, 3,700/3,704. Guest inodes 83% after main removed
   its rt16 build trees and old fp_* dirs. Watcher restarted.
+- 11-26 04:10Z hourly cycle: s2 7229bb2a, no new exact. Inodes 86% (s2 159k, s3 144k, compiler-research 115k, main 26k); coordinator asked
+  s2/s3 to prune. compiler-research: four old build trees (shortloop-soft-padding 38k, call-recount 19k, recount-reproduction 19k, stock 19k)
+  could go, but only with Daniel's yes (decision 10 keeps deletions with him); source/ must stay (patches 15-17 build from it).
+- 11-26 04:20Z-05:00Z PATCH 17 IN PROGRESS, NOT MERGED (s3 r48 request, approved under decision 10): a non-volatile empty-template asm takes
+  no part in sched1 (stays right after the insn before it) and keeps its dependences in sched2. Branch main-pin17 d7dfb0be (patch file,
+  build_variant.sh divs-1104-eglue / divs-1104-eglue-easm, compile.py registration, gate.py base mapping, provenance, restore_runtime.sh);
+  copy of the patch in local-runtime/pin16/17-sched1-glue-empty-asm.patch. Binaries built (guest dw2-cache/main/rt16, unstripped trees
+  b_eglue and b_eglue-easm kept for debugging), installed in the shared runtime and linked in every guest checkout (harmless: main's
+  compile.py does not register them). Mechanism: schedule_region moves the asm X in front of its insn P and sets SCHED_GROUP_P (P), so P
+  alone carries hazards, cost and priority; sched_analyze skips X; after the region X goes back after P (next_nonnote_insn) before
+  find_post_sched_live. RESULT: broken. On s3's bf42 draft with `__asm__("" : "+r"(frame));` after some of lines 47-51 (guest rt16/bf,
+  drafts bf_<lines>.c): placements 47_50, 48_50, 49_50, 50, 50_51 abort at haifa-sched.c "dead_notes != 0" (schedule_region sanity check:
+  with X ignored, other frame users move across X and the REG_DEAD bookkeeping no longer balances); the others SIGSEGV under compile.py
+  (qemu path?) though `b_eglue/gcc/cc1 -quiet -O2 -G 8 bf_bf_47.i` runs natively without error; bf_51 and bf_none score 42 (an asm after the
+  last frame use is dead code and deleted, since it is non-volatile). easmdel scores of the same drafts 108-176 (no help). Next main: find the
+  SIGSEGV (run the stripped cc1 the way compile.py does), then fix life info, e.g. give X anti/true deps only to the frame users whose order
+  would change a REG_DEAD note, or let the post-pass rebuild X's REG_DEAD/REG_UNUSED notes and drop the leftover-note abort only when a glued
+  asm exists. Then regression (proftest --only-exact on the 461 exact 1104 sidecars, as for 16), full proof (pin15/proof.py main-pin17),
+  refresh.py, merge, set-base, records (toolchain_b section 17, decision 10 line), tell the coordinator.
+- This main thread stopped at about 310k total (over the 225k cap) during patch 17.
+- 11-26 04:35Z-04:58Z PATCH 17 v2 PINNED (fresh main thread). Full proof of be0b659f (main + main-pin17): 3,700 exact (3,036 + 459 + 205),
+  0 failed claims, none lost; refresh 64176bee, merge c96c4891, proof base 64176bee. Lanes must merge main (compile.py) to use it. Causes of the v1 failures: (1) SIGSEGV = stack overflow in sched2's priority():
+  flow's LOG_LINKS from frame readers to the asm survive sched1 and become forward links once readers cross it, so sched2 (which keeps
+  sched1's LOG_LINKS) has a dependence cycle; (2) the dead_notes abort = the death count changes when readers cross the asm (it reads
+  and sets frame, so it never takes a REG_DEAD). v2 (main-pin17 21b642cb + records 5f5c7843): only asms on pseudo operands whose
+  outputs are also inputs glue; the glued insn P depends on the setters of the asm's operands and the asm counts as a use (later
+  setters follow P); the asm's links and links to it are dropped; dead_notes checks skipped in such a region, REG_N_DEATHS kept
+  exact, REG_UNUSED rebuilt for the asm's outputs. Binaries eglue cc1 392f22c3 / cc1plus 56e46967, eglue-easm cc1 4c668b8c /
+  cc1plus 2194809d (built by build_variant.sh in guest rt16/b_eglue*, installed in the shared runtime; archives in
+  handoff-147/downloads dd628ba9 / 9606159f). Regression 457/457 exact 1104 units score 0 on both. s3's 16 bf placements all
+  compile; best 36 (asm after line 47) against 42 without. Debug helper: local-runtime/pin16/corebt.py (EIP + stack-scan backtrace from an
+  i386 core; the guest has no gdb, `ulimit -c unlimited` writes ./core.PID).
+- This main thread stopped at about 290k total after pinning patch 17 (fresh thread next; start cycle_loop.py).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
 
+-2. DONE 04:58Z (see State): patch 17 v2 pinned; s3 told through the coordinator. Branches main-pin17 and main-pin17-cand kept as markers.
 -1. DONE 02:48Z (see State). Was: OPEN JOB (coordinator 11-26 02:31Z, s3 r45, approved under decision 10 and the standing approval): patch 16, opt-in cc1 where an
    empty-template asm (`__asm__("" : ...)`, zero bytes) takes no issue slot in sched2. s3's rows OMakeMsgVifgt 12, Ls5Make 17,
    SetGraphicMode 52 have the right sched1 order pinned; the empty asm steals a sched2 slot. s3 tip 1a0848d9 (fresh s3 thread).
@@ -183,7 +217,7 @@ Restart it after it exits. Disable the task only through Daniel.
    (the toolchain thread's "177 exact units change" was `.s` text only). guest ~/dw2-cache/tcid is the toolchain thread's scratch: main deletes nothing there.
 1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
    when a lane report changed in between).
-2. On a full-proof request or a header/tool merge: the procedure in State (local-runtime/pin15 proof.py, refresh.py). Proof base a157e475 (11-26 02:48Z).
+2. On a full-proof request or a header/tool merge: the procedure in State (local-runtime/pin15 proof.py, refresh.py). Proof base 64176bee (11-26 04:58Z).
 3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
 4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
 5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.

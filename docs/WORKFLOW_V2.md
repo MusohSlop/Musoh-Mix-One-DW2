@@ -49,6 +49,12 @@ page wins; `AGENTS.md` still holds the project's standing rules.
      sched1 and register allocation). Both are -divnop-1104 for every function without such an asm (457 of 457 exact 1104
      units MATCH on each), and `gate.py` counts them as their -divnop-1104 sibling profile. Reconstructions, not historical
      (status/toolchain_b.md). For SetGraphicMode (asm52 draft 52 -> 46 on -easmdel), OMakeMsgVifgt, Ls5Make.
+   - 11-26 04:58Z (s3's request r48, patch 17): `2.9-ee-990721-divnop-1104-eglue` and `-eglue-easm` (17 on -divnop-1104, or on
+     -easm): before reload a non-volatile empty-template asm on pseudo operands (outputs also inputs) takes no part in sched1 except
+     that it stays after its operands' setters; it stays right after the insn before it and readers of its operands move across it.
+     After reload it keeps its dependences (and on -eglue-easm takes no issue slot). Both are -divnop-1104 for every function without
+     such an asm (457 of 457 exact 1104 units MATCH on each); `gate.py` counts them as that sibling. Reconstructions, not historical
+     (status/toolchain_b.md, section 17). For SetGraphicMode (bf42 draft 42 -> 36 with `__asm__("" : "+r"(frame))` after line 47).
 
 ## Layout of 11-25
 
