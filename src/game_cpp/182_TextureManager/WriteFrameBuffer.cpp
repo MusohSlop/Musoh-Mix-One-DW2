@@ -78,12 +78,13 @@ U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame)
     U*r;
  int i=0;
  if(i<header->additionalMipCount) {
+ Q m=~((Q)0x3fff<<32);U ref=TransferRefTag;U dir=TransferDirectCode;
  r=p+6;
  do {
-    Transfer *transfer=RecordAt(env[context].transfer, i)+1;short address=base+header->textureInfo.mip.tbp[i];transfer->bitblt.fields.DBP=address;
-    {U*q=p;*q=TransferRefTag;*++q=(U)(RecordAt(env[context].transfer, i)+1);p=++q;}
+    Transfer *transfer=RecordAt(env[context].transfer, i)+1;short address=base+header->textureInfo.mip.tbp[i];{Q v=address;v&=0x3fff;transfer->bitblt.bits=(transfer->bitblt.bits&m)|(v<<32);}
+    {U*q=p;*q=ref;*++q=(U)(RecordAt(env[context].transfer, i)+1);p=++q;}
     U*t=p+2;
-    t[-2]=0;p++;r[-3]=TransferDirectCode;p++;
+    t[-2]=0;p++;r[-3]=dir;p++;
     image=header->images[i+1];
     {U*q=p;p+=2;q[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);q[1]=(U)image;}
     *r=0;p++;*p++=0x50000000|((image->gifTagLow&GifLoopCountMask)+1);r=t+10;

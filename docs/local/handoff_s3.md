@@ -29,7 +29,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
 - Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
   forms; closed MKNJ_SetCharaName 128 -> 0).
-- Rows (11-26 01:00Z): `InitEnvelope` is exact (r39). Left: `SetGraphicMode` (65 installed, claimed; best draft 54 with a FAKEMATCH device in `docs/census/notes_s3_setgraphicmode_652c.c.txt`, sidecar s3_r41..s3_r41d) and `WriteFrameBuffer` (2 installed, one insn left, sidecar s3_r41b/c). InitGraphics, KMakeSp and _getRef0
+- Rows (11-26 01:00Z): `InitEnvelope` is exact (r39). Left: `SetGraphicMode` (65 installed, claimed; best draft 54 with a FAKEMATCH device in `docs/census/notes_s3_setgraphicmode_652c.c.txt`, sidecar s3_r41..s3_r41d) and `WriteFrameBuffer` (exact 01:20Z, r41 helper 4: user locals mask, ref, dir before r fix the preheader LUID order). InitGraphics, KMakeSp and _getRef0
   went to s2 (their claims are s2's). All olddor units are on 1104 now, so new matches in those TUs use 1104 (already in the sidecars after the merge). Try each row on the test compiler too (next line).
 - Test compiler (coordinator, 11-25 21:21Z): cc1 with Sony's 4 Nov 1999 reload fix, `/home/dw2/dw2-cache/tcid/b_r00A/cc1` (cc1plus beside it, read only); `t.py --cc1 ...`; drop
   compensating locals before scoring. It matched AddStripSpr. Gating waits for main to pin it.
