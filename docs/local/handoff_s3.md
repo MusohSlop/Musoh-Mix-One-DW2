@@ -19,13 +19,17 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- Decision 10 (WORKFLOW_V2, Daniel 11-26 00:17Z): rules are guidelines. Any rule (profile limits, shared headers, macros, FAKEMATCH
+  devices, inline asm) may change when a byte MATCH needs it; tag the device (`FAKEMATCH:` or tier exact-macro), every existing match stays
+  exact in main's proof, irreversible steps still go to Daniel. Earlier dead ends in residue.md can be reopened under it.
+
 - Method that works (11-25: 8 rows to 0 in one session): one fresh helper per row (xhigh for scores over 200, default below) with
   `docs/census/notes_s3_helper_brief.md` (SCRATCH = your session scratchpad) plus a row paragraph: rewrite plainly from the
   listing on the idioms of the newest exact siblings, combine changes that each score worse alone. A second fresh helper starts
   from the first one's draft. Helpers use 165k-300k each whatever the prompt says; about 0.5% of the weekly limit per row.
 - Cheap lead work between helper reports: `docs/local/s3_tools/vclimb.py` (random climb over statement order and alternative
   forms; closed MKNJ_SetCharaName 128 -> 0).
-- Rows (11-25 23:10Z): `InitEnvelope` is exact (r39). Left: `SetGraphicMode` (65, claimed; 652 B structure in `docs/census/notes_s3_setgraphicmode_652.c.txt`, sidecar s3_r39) and `WriteFrameBuffer` (8, new idea only). InitGraphics, KMakeSp and _getRef0
+- Rows (11-26 01:00Z): `InitEnvelope` is exact (r39). Left: `SetGraphicMode` (65 installed, claimed; best draft 54 with a FAKEMATCH device in `docs/census/notes_s3_setgraphicmode_652c.c.txt`, sidecar s3_r41..s3_r41d) and `WriteFrameBuffer` (exact 01:20Z, r41 helper 4: user locals mask, ref, dir before r fix the preheader LUID order). InitGraphics, KMakeSp and _getRef0
   went to s2 (their claims are s2's). All olddor units are on 1104 now, so new matches in those TUs use 1104 (already in the sidecars after the merge). Try each row on the test compiler too (next line).
 - Test compiler (coordinator, 11-25 21:21Z): cc1 with Sony's 4 Nov 1999 reload fix, `/home/dw2/dw2-cache/tcid/b_r00A/cc1` (cc1plus beside it, read only); `t.py --cc1 ...`; drop
   compensating locals before scoring. It matched AddStripSpr. Gating waits for main to pin it.
@@ -119,3 +123,22 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   New tools: `docs/local/s3_tools/ls3.py` (ls2 fixed for mult3 and sign_extend(plus) ties; reproduces the block exactly; env BLK, BLKNO, V=1),
   `srch3.py` (srch with the same fixes, LAST may be END), `hsim.py` (haifa-like list scheduler on a `-fsched-verbose-5 -dS` dump plus ls3; PT=1
   tries +-1/+-2 priority on each insn). WriteFrameBuffer not touched this round. Context ran out at 245k (the tie analysis took most of it).
+- 11-25 (23:30Z-01:00Z, round 41, six helpers, no lead trials): WriteFrameBuffer 8 -> 2 (installed, gated, recorded). Lever: the twin pointer as a giv: a pointer
+  declared in the loop after word 0/1 (`U*t=p+2;`), words through t and a guard-initialised r (`r=p+6;` in the guard, `r=t+10;` at the loop end); cse2 turns t's init
+  into the original's copy. Left: the guard's `r=p+6` ties the two hoisted lui in the preheader and wins on LUID (loop.c puts movables after all user code), so in the
+  original r's init must be a loop.c giv init (helper 4 running on that at 01:00Z; its result goes in the sidecar). SetGraphicMode 652 B draft 112 -> 54 (notes, not installed:
+  devices only with a MATCH): `>> 11` plus a hidden bias-free divide in the zpsm&2 arm (`t4 = (height+63)/64*4, h = t4/4;`) gives the 96 B frame outside block 4; store order
+  frame1, frame2, disp0.display, dispfb, disp1.display; only the dispfb load through a plain cast. Left: sched2 needs a zero-byte insn of priority 7-13 at block 4's head
+  (every issued insn takes a slot on mips; reload deletes CLOBBERs; combine's USEs get priority 1). Stop on SetGraphicMode unless a new source of such an insn turns up.
+  Helpers 124k-168k each (16-25 calls); weekly 23% -> 26%.
+- 11-26 (00:12Z-, round 42): rows left in s3: WriteFrameBuffer 2, SetGraphicMode 65 (54 draft), and the four 047_option rows (OMakeMsgVifgt 79,
+  Ls5Make 73, OptionAnimeBackElastic 113, OptionAnimeCommandMove 73; owned by s3, untouched since r30-r32, not in the claim queue, take by name). Claimed all six.
+  WriteFrameBuffer (sidecar s3_r42): sched1 preheader tie, insn 424 (r=p+6) has the same priority (2), reg weight and dependent count as the
+  loop-moved luis 883/885 and wins on LUID; the original's order is ours with 424 at t2, so its r init is emitted after move_movables (a
+  strength-reduce init). r at the loop top loses the twin copy (36-47). Asm ideas under decision 10: a zero-byte `asm("" : "+r"(x))` is an
+  insn with chosen dependences and an issue slot (SetGraphicMode needs exactly that at block 4's head, priority 7-13: try `+r` on h or the
+  frame pointer there); for WFB it must not sit on 424's chain.
+  Exact: OptionAnimeBackElastic 1,152 B (113 -> 0, default helper, plain C: scalars c0..c5 instead of color[6] with one chained =0, i = phase/200
+  as its own statement, inline PackHalf; gated and recorded). OMakeMsgVifgt 79 -> 49 diagnostic only (still needs the YY views; notes file).
+  OptionAnimeCommandMove: helper, stays 73; simpler source installed (int time), cause in sidecar s3_r42.
+  Next: Ls5Make (73, untouched since r30; give it the OABE idioms), SetGraphicMode with the zero-byte asm lever, WriteFrameBuffer giv-init idea. Weekly 27%.
