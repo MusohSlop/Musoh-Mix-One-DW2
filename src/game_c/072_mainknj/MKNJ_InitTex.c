@@ -21,7 +21,11 @@ extern NameGroup group_info[2][255];
 extern UnitName unit_data_table[256];
 extern char *chara_name[256];
 extern unsigned int strlen(const char*);
+#if DW2_REGION >= DW2_REGION_US
+extern void KPutsReStart(void);
+#else
 extern void KPutsReStart(int);
+#endif
 extern void KanjiLoadUV(char *, int, int);
 
 void MKNJ_InitTex(void)
@@ -42,6 +46,18 @@ void MKNJ_InitTex(void)
         }
     }
     cursor = 0;
+#if DW2_REGION >= DW2_REGION_US
+    for (i = 0, tex = MKNJ_Tex; i < 256; i++, tex++) {
+        tex->width = strlen(chara_name[i]);
+        if (tex->flag) {
+            tex->code = cursor;
+            cursor += tex->width;
+        } else {
+            tex->code = 0;
+        }
+    }
+    KPutsReStart();
+#else
     for (i = 0, tex = MKNJ_Tex; i < 256; i++, tex++) {
         tex->width = strlen(chara_name[i]) >> 1;
         if (tex->flag) {
@@ -60,4 +76,5 @@ void MKNJ_InitTex(void)
             KanjiLoadUV(chara_name[i], (code % 42) * 24, (code / 42) * 24);
         }
     }
+#endif
 }
