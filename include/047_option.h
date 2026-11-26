@@ -11,12 +11,30 @@
 #define OC_NO_TEXT    128
 #define OC_ALLOC_SIZE 0x4aff0
 #define OC_RECORD_PARAMS int, int, int   /* category, row, column: the records page is 10 x 4 */
+#define OC_ADVICE_X   16        /* OptionAdviceStandard window x */
+#define OC_SECTOR     0xec7d    /* disc sector base of the option files (OptionGrpRead, Optionsec_read) */
+#define OC_BGM_TITLE  39        /* bgmtest_title row length */
+#define OC_BGM_TEXT   64        /* OBGMTestPlayingKPuts line buffer */
+#define OC_MOJI_PARAMS int, int /* KWindowMojiSize takes a second argument */
+#define OC_MOJI_SIZE(us, size) KWindowMojiSize(us, size)
+#define OC_MC_STATE_END 105     /* = MC2_STATE_END (050_memcard.h) */
+#define OC_MC_ERIA_PARAMS int, int, int, int, int, int, int, int, int, int
+#define OC_MC_ERIA_ARGS 0, 0, 16, 20, 200, 64, 420, 64, 196, 236   /* MC2_MOJI_PITCH, MC2_WIN_X, MC2_WIN_W */
 #else
 #define OC_TEXT_COUNT 11
 #define OC_GROW       0
 #define OC_NO_TEXT    256
 #define OC_ALLOC_SIZE 0x4af80
 #define OC_RECORD_PARAMS int, int        /* category, row */
+#define OC_ADVICE_X   0
+#define OC_SECTOR     0xed5f
+#define OC_BGM_TITLE  23
+#define OC_BGM_TEXT   48
+#define OC_MOJI_PARAMS int
+#define OC_MOJI_SIZE(us, size) KWindowMojiSize(size)
+#define OC_MC_STATE_END 81
+#define OC_MC_ERIA_PARAMS int, int, int, int, int, int, int, int, int
+#define OC_MC_ERIA_ARGS 0, 0, 16, 300, 64, 320, 64, 196, 236
 #endif
 #define OC_TEXT_STAGE (OC_TEXT_COUNT - 1)   /* last handle: the stage name on the records page */
 #endif
