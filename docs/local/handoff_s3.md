@@ -155,3 +155,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   later, the address life 42 or less, or a 5th address ref (sidecar s3_r43b). SetGraphicMode helper 3 leads _mka97 / _dhasm90 (sidecar s3_r43b).
   Claims still held: SetGraphicMode, OMakeMsgVifgt, Ls5Make (all four 047/003 rows untouched by others). Weekly 30% at 01:40Z. Next: OMakeMsgVifgt
   (closest, 12), then Ls5Make 17, then SetGraphicMode on mka97.
+- 11-26 (01:35Z-02:10Z, round 44, new lead): no new exact. OMakeMsgVifgt stays 12: lalloc_sim2 reproduces block 5 of the asm12 -dl dump; new tools
+  `docs/local/s3_tools/rwalk.py` (random dependency-respecting adjacent swaps of a dump's block, sim check), `minset.py` (greedy-minimise each hit), `mtest.py`
+  (apply named moves). Target: BOTH gResV_div load 155 before li 12 197 (they lose to a gScreenX+li12 dual issue at t=17) AND left+size 223 before the
+  OFontUVSize shift/lo_sum 268/264 (prio 13 vs 14). Helper: `+r`(y) asm after the barrier gives the first half (t3) but costs a sched2 slot (108); no plain-C
+  cause found (sidecar s3_r44, s3_r44b). Ls5Make stays 17 (helper, sidecar s3_r44): sim does not reproduce its block 1 (opens with a note, live-in params);
+  fixing that is the next step, then the same rwalk search. SetGraphicMode not touched. Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode.
+  Weekly 31% at 01:45Z. Next: SetGraphicMode on mka97 (sidecar s3_r43b), then Ls5Make sim fix.
