@@ -9,10 +9,10 @@ extern int cote_key_conv[8],g_bSoftReset;
 extern int wait_vsync(void),Kajyuu(int,int,int,int),kSndWrapFlush(int);
 extern void OCameraInit(void),OptionAdviceOnOff(int,int,int),OptionAnimeBackElastic(int),OptionAnimeCommandMsg(int),OptionVifTrans(int),OModelPut(void),KPutsVifTrans(void);
 static __inline__ int Abort405(void){if(g_bSoftReset)ocp->abort=1;else if(!ocp->abort)goto z;return 1;z:return 0;}
-static __inline__ int Key405(unsigned int key){int n=0;switch(key){case 0x8000:n=4;break;case 0x400:n=1;break;case 0x800:n=2;break;case 0x2000:n=6;break;case 0x4000:n=5;break;case 0x1000:n=3;break;case (0x40000 + OC_GROW):n=7;break;case 0x80000:n=8;break;}return n;}
+static __inline__ int Key405(unsigned int key){int n=0;switch(key){case 0x8000:n=4;break;case 0x400:n=1;break;case 0x800:n=2;break;case 0x2000:n=6;break;case 0x4000:n=5;break;case 0x1000:n=3;break;case 0x40000:n=7;break;case 0x80000:n=8;break;}return n;}
 static __inline__ unsigned int Max406(unsigned int a,unsigned int b){if(a>b)return a;return b;}
 extern void KPutsPlconClear(int),KPutsSeatFlagChg(int,int);
-static __inline__ unsigned int Mask408(unsigned int index){unsigned int mask=0;switch(index){case 4:mask=0x8000;break;case 1:mask=0x400;break;case 2:mask=0x800;break;case 6:mask=0x2000;break;case 5:mask=0x4000;break;case 3:mask=0x1000;break;case 7:mask=(0x40000 + OC_GROW);break;case 8:mask=0x80000;break;}return mask;}
+static __inline__ unsigned int Mask408(unsigned int index){unsigned int mask=0;switch(index){case 4:mask=0x8000;break;case 1:mask=0x400;break;case 2:mask=0x800;break;case 6:mask=0x2000;break;case 5:mask=0x4000;break;case 3:mask=0x1000;break;case 7:mask=0x40000;break;case 8:mask=0x80000;break;}return mask;}
 static __inline__ void SetKey409(int key,unsigned int index){gstatus.key[key]=Mask408(index);}
 void OptionEditEnd(int frame){
  unsigned int i,step;int first;
