@@ -232,6 +232,8 @@ def main():
             e = last.get(C.norm(addr))
             if not e or e['s'] != sess or e['ev'] not in ('claim', 'take', 'renew', 'hit', 'bank'):
                 errors.append(f'{addr} ({p}): not claimed by {sess} in the ledger (claim.py take {addr})')
+        if any(q == p for _, q in migrated) and not any(q == p for _, q in new_exact):
+            continue           # a region migration keeps its own (proven) profile
         prof = C.profile_of(j)
         sibs = tu_profiles.get(C.tu_of(p), set())
         if old.get('state') in C.EXACT:

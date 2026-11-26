@@ -139,6 +139,35 @@ stop was the account's weekly usage limit, hit by five sessions plus up to about
 - **Merging.** `docs/wf/cycle.py` runs without a Claude session (see main's merge cycle). Read
   `.git/dw2-ledger/ALERT.txt` at every start; it exists only while something is wrong.
 
+## Region work: the US build (Daniel 11-26 15:33Z: US matching runs now, beside the last JP row)
+
+One source tree builds every region. `include/region.h` defines `DW2_REGION` (Japan 0, the default; US 1);
+`tools/verify_all.py --region us` passes `-D DW2_REGION=1` (config/regions/us/region.json) and checks each unit at
+its US address in SLUS_200.79 (`inputs/extracted/`, ignored by Git) with bindings re-based from the JP ones
+(`tools/region.py`). Results stay keyed by the JP address; `status/us/{ledger,progress}.json` lists US addresses.
+
+- **Rows.** `docs/census/us_queue.tsv` (424 open US rows from the 11-26 proof) with owners in
+  `docs/census/us_owners.tsv` (whole TUs: s4 and s5, KMakeSp s2). Easiest first: `operand` (constants, struct
+  offsets, strings), then `small_edit`, `reloc_anon`, `moderate`, `structural`. `new` rows (44 US-only functions)
+  wait for a tooling step (a sidecar list of US-only addresses): skip them.
+- **The edit.** Keep the Japanese code byte-identical. Put the US difference under a guard:
+  `#include "region.h"` then `#if DW2_REGION >= DW2_REGION_US ... #else ... #endif` (a later region extends the chain).
+  A struct-offset change is a guarded member; a changed constant or string is a guarded value. No other device is new.
+- **Legacy units** (`jp_unit_kind` legacy in us_owners.tsv; sources in `src/legacy/`, pinned by hash) cannot be
+  edited: `python -B docs/wf/migrate.py SYMBOL` copies the unit to `src/<group>/<tu>/<symbol>.c` with its own
+  profile and bindings; edit the copy. The gate accepts its already-exact functions as a region migration when the
+  JP proof keeps them MATCH.
+- **Trials.** `python -B docs/wf/rtry.py SRC [--diff SYMBOL]` copies the edited source, sidecar and bindings into
+  your guest checkout, checks JP and US with `verify_all.py --only-source` and restores the checkout. Both columns
+  must say MATCH (JP must stay MATCH for an exact unit). A unit whose US bindings cannot be derived takes a sidecar
+  `"bindings_us"` file (same format as `bindings`, US addresses) only for the entries rtry reports as not derived.
+- **Gate.** Unchanged commands. Step 8 checks the changed src/ units against the US executable: a US-exact function
+  that stops matching blocks, and a newly US-exact function must be yours in us_owners.tsv. `--record` banks the
+  US gains in tips.jsonl (`region_new_exact`).
+- **Cycle.** After merges that changed src/, include/, tools/ or config/, cycle.py runs the full US proof
+  (`docs/wf/region_proof.py`, about 7 min) and fast-forwards main to a `status/us` refresh commit when the US-exact
+  set grew. A lost US-exact function is an ALERT.
+
 ## Layout
 
 | Thing | Where |
