@@ -10,7 +10,8 @@ Run it on a clean, committed HEAD. It compares HEAD with its merge base on `main
      docs/local/handoff_<session>.md. include/, tools/, status/, config/ are main's (or the tool lane's,
      with --tool-lane) and need a full proof (docs/wf/ itself is main's);
   3. on added source lines: inline asm (asm, __asm__), .word/.byte/.long emission, #pragma GCC optimize,
-     section attributes, register-asm variables;
+     section attributes, register-asm variables (an empty-template `__asm__("" : ...)` on one line is
+     allowed with a FAKEMATCH: tag, decision 10, 11-26);
   4. on added source lines: `volatile` or a `FAKEMATCH`-class device without a `FAKEMATCH:` tag on the same
      line or in the comment block directly above that statement;
   5. newly exact functions that are not claimed by this session in the ledger, or already exact on main;
@@ -43,6 +44,11 @@ BANNED = [
     (re.compile(r'\bregister\b[^;]*\b(asm|__asm__)\s*\('), 'register-asm variable'),
 ]
 NEEDS_TAG = re.compile(r'\bvolatile\b')
+# Zero-byte asm statement (WORKFLOW_V2 decision 10, 11-26): an empty template ("" then `:` or `)`) on the
+# same line as the asm keyword emits no instruction; it is allowed as a scheduling/register barrier when
+# tagged FAKEMATCH: like volatile. Any non-empty template, or one split onto another line, stays blocked.
+EMPTY_ASM = re.compile(r'\b(__asm__|asm)\b\s*(volatile|__volatile__)?\s*\(\s*""\s*[:)]')
+ASM_ANY = re.compile(r'\b(__asm__|asm)\b\s*(volatile|__volatile__)?\s*\(')
 MATCHING_OK = re.compile(r'^(src/|docs/census/notes_|docs/local/handoff_|docs/local/round_reports/|docs/local/s[2-9]_tools/)')
 
 
@@ -127,7 +133,12 @@ def main():
         except SystemExit:
             continue           # deleted file
         for i, text, lines in rows:
+            empty_asm = (len(ASM_ANY.findall(text)) == len(EMPTY_ASM.findall(text)) > 0)
+            if empty_asm and not tagged(i, lines):
+                errors.append(f'{p}:{i}: empty asm without a FAKEMATCH: tag on the line or the comment above')
             for rx, what in BANNED:
+                if empty_asm and what == 'inline asm':
+                    continue
                 if rx.search(text):
                     errors.append(f'{p}:{i}: {what}: {text.strip()[:80]}')
             if NEEDS_TAG.search(text) and not tagged(i, lines):

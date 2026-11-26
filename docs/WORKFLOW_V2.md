@@ -23,7 +23,7 @@ page wins; `AGENTS.md` still holds the project's standing rules.
 6. No ChatGPT/Codex slots.
 7. Unchanged from 11-18: any change that yields a whole-function byte MATCH is allowed (volatile, unused
    locals, dead code, prototype or type changes in your unit) when tagged `FAKEMATCH:` with what the original
-   does. Inline asm, `.word`/byte emission, copied bytes and guessed bindings stay banned. Shared-header
+   does. Inline asm (except the zero-byte `__asm__("" : ...)` of decision 10), `.word`/byte emission, copied bytes and guessed bindings stay banned. Shared-header
    changes go through main.
 8. Local commits only. Nothing is pushed. No Drive uploads.
 9. Standing approval (Daniel, 11-19 16:53Z, in main's thread): "take the recommended option on compiler
@@ -37,7 +37,13 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    byte MATCH needs. Earlier blocking rulings can be reopened under it. What stays: every proof keeps every existing match exact,
    only `tools/check.py` byte comparison counts, the device is tagged (`FAKEMATCH:` or tier `exact-macro`) so the source says
    what it is, and steps that cannot be undone (pushes, deletions, anything off this PC) still go to Daniel. Main records each
-   rule change here with the row it served.
+   rule change here with the row it served. Changes so far:
+   - 11-26 00:45Z: `EE_VU0_COLLISION_PROJECT_FLAGS` in `include/ee_macros.h` (CollideWithParticle; the 11-25 "lead only" NO
+     is withdrawn). Its devices are named in the header comment.
+   - 11-26 01:15Z (s3's request): `gate.py` accepts a zero-byte asm statement, `__asm__("" : ...)` with the empty template on
+     the same line as the keyword, when it carries a `FAKEMATCH:` tag (line or comment above). It is a scheduling or register
+     barrier and emits nothing. A non-empty template, `.word`/byte emission and register-asm variables stay blocked.
+     For SetGraphicMode (best draft 52) and OptionAnimeCommandMove (40).
 
 ## Layout of 11-25
 
