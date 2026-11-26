@@ -1,0 +1,65 @@
+#include "003_system.h"
+#include "194_graphdev.h"
+
+typedef struct GsStatus { char pad[0x15e0]; int offset_x; int offset_y; } GsStatus;
+extern GsStatus gstatus;
+extern int sceGsSyncV(int);
+extern void sceGsSetDefDBuffDc(sceGsDBuffDc *, short, short, short, short, short, short);
+extern void FlushCache(int);
+typedef struct { u_long DX:12; u_long DY:11; u_long MAGH:4; u_long MAGV:2; u_long p0:3; u_long DW:12; u_long DH:11; u_long p1:9; } GsDisplayF;
+typedef struct { u_long FBP:9; u_long FBW:6; u_long PSM:5; u_long p0:12; u_long DBX:11; u_long DBY:11; u_long p1:10; } GsDispfbF;
+typedef struct { u_long FBP:9; u_long p0:7; u_long FBW:6; u_long p1:2; u_long PSM:6; u_long p2:2; u_long FBMSK:32; } GsFrameF;
+typedef struct { u_long ZBP:9; u_long p0:15; u_long PSM:4; u_long p1:4; u_long ZMSK:1; u_long p2:31; } GsZbufF;
+typedef struct { u_long pmode; u_long smode2; GsDispfbF dispfb; GsDisplayF display; u_long bgcolor; } GsDispEnvF;
+typedef struct { GsFrameF frame1; u_long frame1addr; GsZbufF zbuf1; u_long rest[13]; } GsDrawEnv1F;
+typedef struct { GsFrameF frame2; u_long frame2addr; u_long rest[14]; } GsDrawEnv2F;
+typedef struct { GsDispEnvF disp[2]; u_long giftag0[2]; GsDrawEnv1F draw01; GsDrawEnv2F draw02; } GsDBuffDcF;
+
+
+void SetGraphicMode(int width, int height, int psm, int ffmode)
+{
+    sceGsDBuffDc *buffer;
+
+    sceGsSyncV(0);
+    sceGsSyncV(0);
+    giVSyncCnt = (*(volatile u64 *)0x12001000 >> 13) & 1;
+    gResH = width;
+    gResV = height;
+    sceGsFFMode = ffmode;
+    gInterraceMode = ffmode;
+    gResV_div = (gInterraceMode ^ 1) ? 1 : 2;
+    gScreenX = 0x800 - gResH / 2;
+    gScreenY = 0x800 - gResV / 2;
+    sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, psm, width, height, 2, 50, 1);
+    if (ffmode == 0) {
+        unsigned char zpsm;
+        int w, h; long fbp;
+        u64 dh, mk;
+        GsDBuffDcF *frame;
+        int t4; int hs;
+
+        buffer = (sceGsDBuffDc *)gpDBuffPtr;
+        w = (width + 63) / 64 * 64;
+        zpsm = (unsigned char)(buffer->draw01.zbuf1 >> 24);
+        if (zpsm & 2) {  t4 = (height + 63) / 64 * 4, h = t4 / 4; hs = h * 32; } else {  h = (height + 31) / 32; hs = h * 32; }
+        frame = (GsDBuffDcF *)gpDBuffPtr;
+        fbp = frame->draw01.zbuf1.ZBP + ((w * hs) >> 11);
+        frame->draw01.frame1.FBP = fbp;
+        frame->draw02.frame2.FBP = fbp;
+        frame->disp[1].dispfb.FBP = (int)fbp;
+        frame->disp[0].display.DH = height - 1;
+        frame->disp[1].display.DH = height - 1;
+    }
+    {
+        Config *disp;
+        int i, w, h;
+        w = gstatus.offset_x * 4 + 636;
+        disp = gpDBuffPtr;
+        h = gstatus.offset_y / 2 * 2 + 50;
+        for (i = 0; i < 2; i++) {
+            disp[i].dx = w;
+            disp[i].dy = h;
+        }
+    }
+    FlushCache(0);
+}
