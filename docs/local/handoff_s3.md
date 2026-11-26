@@ -112,3 +112,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   constants in source order (compute the expression that needs -1 before the one that needs 144 to swap them in the preheader).
   SetGraphicMode: the original's dsll32/dsra32 pairs are DI->SI truncations; `long fbp`, frames `fbp & 0x1ff`, dispfb `(int)fbp & 0x1ff` gives the 652 B
   multiset (112, schedule and local-alloc left: frame pointer must get v1). Weekly 22%.
+- 11-25 (23:10Z-00:10Z, round 40, lead only, no helper): SetGraphicMode stays 65 installed; cause of the 652 B draft's 112 pinned (sidecar s3_r40).
+  Local-alloc ties frame (12 refs, life 72) and the w*32 qty (6 refs, life 24) at 5000 and the earlier qty wins. Frame's life holds two
+  `(use (reg ST))` insns that combine leaves in block 4 when it drops the /2048 bias; with `>> 11` frame gets v1 at once (but the frame is 80 B).
+  With the uses in block 4 no sched1 tie order can let frame win, so look for the 16 B spill outside block 4 on top of `>> 11`.
+  New tools: `docs/local/s3_tools/ls3.py` (ls2 fixed for mult3 and sign_extend(plus) ties; reproduces the block exactly; env BLK, BLKNO, V=1),
+  `srch3.py` (srch with the same fixes, LAST may be END), `hsim.py` (haifa-like list scheduler on a `-fsched-verbose-5 -dS` dump plus ls3; PT=1
+  tries +-1/+-2 priority on each insn). WriteFrameBuffer not touched this round. Context ran out at 245k (the tie analysis took most of it).

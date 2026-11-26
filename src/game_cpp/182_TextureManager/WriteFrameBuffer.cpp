@@ -75,17 +75,21 @@ U *CTexture::WriteFrameBuffer(U*p,int context,short base,short clut,short frame)
   image=header->images[0];
     p[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);p[1]=(U)image;p+=2;
     p=Put2(p,0);p=Put2(p,0x50000000|((image->gifTagLow&GifLoopCountMask)+1));
-    int i=0;
-    if(i<header->additionalMipCount)
+    U*r;
+ int i=0;
+ if(i<header->additionalMipCount) {
+ r=p+6;
  do {
     Transfer *transfer=RecordAt(env[context].transfer, i)+1;short address=base+header->textureInfo.mip.tbp[i];transfer->bitblt.fields.DBP=address;
     {U*q=p;*q=TransferRefTag;*++q=(U)(RecordAt(env[context].transfer, i)+1);p=++q;}
-    PUT(p,0);PUT(p,TransferDirectCode);
+    U*t=p+2;
+    t[-2]=0;p++;r[-3]=TransferDirectCode;p++;
     image=header->images[i+1];
     {U*q=p;p+=2;q[0]=0x40000000|((image->gifTagLow&GifLoopCountMask)+1);q[1]=(U)image;}
-    PUT(p,0);*p++=0x50000000|((image->gifTagLow&GifLoopCountMask)+1);
+    *r=0;p++;*p++=0x50000000|((image->gifTagLow&GifLoopCountMask)+1);r=t+10;
   i++;
  } while(i<header->additionalMipCount);
+ }
  if(header->clutCount) {
   Transfer *transfer=(Transfer*)env[context].clut+frame;
   transfer->bitblt.fields.DBP=clut;
