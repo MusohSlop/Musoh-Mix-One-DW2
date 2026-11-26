@@ -11,6 +11,7 @@
     "--relocate"
   ],
   "bindings": "src/game_c/054_charsel/set_charsel.bindings.json",
+  "bindings_us": "src/game_c/054_charsel/set_charsel.bindings_us.json",
   "functions": [
     "0x2969c0"
   ],

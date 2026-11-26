@@ -289,8 +289,41 @@ Restart it after it exits. Disable the task only through Daniel.
 - This main thread stopped at about 270k total after the US tooling (fresh thread next; start cycle_loop.py; this thread's watcher
   may still run, cycle.lock keeps them apart). Next job is unchanged: Next -3 when KMakeSp merges, else Next -4 (b).
 
+- 11-26 15:31Z fresh main thread; watcher restarted. 15:33Z DANIEL (project chat, relayed): US matching runs NOW, beside the last JP row
+  (no waiting for the JP link). Done: region gate built on main-us2 (overlay + scripts local-runtime/us2: mkva.py, mkgate.py, mkcycle.py,
+  mkowners.py, cand.py, gtest.py), JP full proof of 34718767 3,703 exact (3,039 + 459 + 205), 0 failed claims; refresh be3fd0e2, merge
+  8085e427, PROOF BASE be3fd0e2. 8c2f3ec8: docs/wf/rtry.py (JP + US trial of edited units, no commit), migrate.py (legacy unit -> src/),
+  WORKFLOW_V2 'Region work' section. gate.py step 8 (US check of changed src units, owners docs/census/us_owners.tsv, region migrations);
+  verify_all --only-source; region_proof.py (full US proof in wt/mainus, status/us refresh commit, <ledger>/region_us.json) run by cycle.py
+  after merges that touch src/include/tools/config. Tested: pass, US regression blocked, new US exact credited, wrong owner blocked.
+  US owners: whole TUs s4 214 rows / s5 209 rows (by bytes), KMakeSp s2. s4/s5 worktrees fast-forwarded to main.
+- US root causes are per TU, mostly in include/ headers (main's): 047_option work struct (OptionOcInit: alloc 0x3af80 -> 0x3aff0, a loop
+  bound 11 -> 41, offsets +0x78 after an array, a constant 256 -> 128). So main runs TU helpers (header analysis in worktrees s4/s5,
+  uncommitted), then commits the header, full JP proof + US proof, merges. Lanes/helpers then take per-function leftovers.
+- 11-26 16:2xZ-17:55Z US TU WORK (main + helpers, decision: headers are main's, so TU helpers edit header + TU sources UNCOMMITTED in
+  worktree s4 or s5, main commits on that lane branch, then local-runtime/us2/candm.py BRANCH TIP... (plumbing merges onto main),
+  pin15 proof.py + refresh.py, `docs/wf/region_proof.py --commit --rev REFRESH` (US proof, status/us commit on it), merge --no-ff that
+  status commit, merge_all.py --set-base it). Merged: 047_option + 050_memcard (f7f56aa9, US 3,383), 044_kanji + 060_briefing (358dc753,
+  US 3,398 / 81.13%, PROOF BASE 44ef4644). JP 3,703 exact, 0 failed claims in every proof. Guest inodes were 91% at 16:10Z: main removed its
+  own rt16/rt18/rt19 build trees, old fp_* and us1-3 runs (70%).
+- PENDING at 17:55Z: candidate main-us5 = s4 888a312e (046_situmes 27->35, 053_ending 2->8, 016_comalgo 29->32 in rtry) + s5 d61c6932
+  (tools/region.py binding fallback from US instruction words, tests; 050_memcard legacy migration of 5 units / 16 functions). Its proof
+  chain runs in the background (logs local-runtime/us2/proof_us5.log, refresh_us5.log); if this thread is gone: check the logs, then
+  merge the status commit as above.
+- Helper results to reuse: per TU the US differences are a few header macros (JP/US pairs) plus guarded US bodies; legacy rows go
+  through docs/wf/migrate.py (one legacy unit may hold many rows: migrate once, delete duplicate copies); copied legacy `volatile` needs a
+  FAKEMATCH tag. bindings_us works only when the unit also has a JP "bindings" key (workaround: empty {"sections": {}} JP file in 4
+  memcard units) -> TOOL TODO: apply bindings_us without a JP key. 044_kanji: KPutsMain, KWindowCentering, KPutsLoop, KPutsR2L,
+  KPutsVifTrans and KMakeSp no longer compile for the US (they need US bodies; gate step 8 only notes build errors of units with no
+  US-exact function). US-only functions (`new` rows, 44+, e.g. Mc2Ext*2048, MMcLoad2Game*, load_comalgo) need a sidecar list of US
+  addresses: TOOL TODO. Helper scripts in the thread scratchpad (omap.py JP->US offset map, kcmap3.py) are not durable.
+- NEXT TUs (no helper yet): 054_charsel 10, 068_stgclear 10 (stgclear0_init uses 060_briefing.h), 081_title 8, 059_evefunc 7, 072_mainknj 6,
+  026_unitalgo/034_horse/051_inpyn 5, then the rest; legacy migrations: 044 ~50, 047 25, 060 17, 050 14 left, 053 7, 016 5, 046 3.
 ## Next
 
+-5. OPEN JOB (Daniel 11-26 15:33Z): US matching now. TU helpers (047_option s4, 050_memcard s5, then 044_kanji, 060_briefing,
+   046_situmes) find the US struct/constant differences; main commits the guarded header, full JP proof (pin15 proof.py), refresh,
+   merge, set-base; the cycle then runs the US proof. Then per-row helpers in s4/s5 (rtry.py, gate, record).
 -3. OPEN JOB (Daniel 11-26 08:01Z): when KMakeSp merges (3,704/3,704): main-link-copies is already on main (08:38Z), so: full proof
    of main (local-runtime/pin15 proof.py main), refresh.py, merge --no-ff, merge_all.py --set-base. Then the official
    link: `docs\local\run_link_build.ps1 -GuestSource 'wt/mainscratch' -GuestCache 'dw2-cache/main' -BuildArguments

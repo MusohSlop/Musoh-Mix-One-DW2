@@ -8,7 +8,7 @@ int Mc2ExtGameMakeOpen(int step)
     switch (step) {
     case 0:
         if (!Mc2Data.work) {
-            Mc2Data.work = memalign(64, 26624);
+            Mc2Data.work = memalign(64, MC2_WORK_BYTES);
         }
         *(MUSOU_SAVE *)Mc2Data.work = *musou_loadp;
         Mc2Data.pending = 0;

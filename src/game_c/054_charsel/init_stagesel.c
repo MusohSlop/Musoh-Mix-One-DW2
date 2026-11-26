@@ -124,8 +124,8 @@ void init_stagesel(void)
  ssel_buff=memalign(16,0x2ee0);
  FlushCache(0);
  stage_work->frame=30;
- file=sec_read(0xeb4a,0x61);FlushCache(0);tim_a=load_tim(file,0,0,0x22,0x105,0);free(file);
- file=sec_read(0xeb41,9);FlushCache(0);tim_b=load_tim(file,0,0,0x2b,0x129,0);free(file);
+ file=sec_read(SSEL_BACK_SECTOR,0x61);FlushCache(0);tim_a=load_tim(file,0,0,0x22,0x105,0);free(file);
+ file=sec_read(SSEL_NAME_SECTOR,SSEL_NAME_SIZE);FlushCache(0);tim_b=load_tim(file,0,0,0x2b,0x129,0);free(file);
  for(i=0;i<8;i++){
   file=sec_read(ststill_file_sec[i].sector,ststill_file_sec[i].size);FlushCache(0);
   stage_work->texture[i]=load_tim(file,0,0,i+0x23,i+0x106,0);free(file);
@@ -168,7 +168,11 @@ void init_stagesel(void)
    else if(j==11)init_spritex(p,stage_work->texture[stage_work->current],1);
    else g_init_SpriTex(p,ss_init_data[n+8]+0x50);
    p->color=0x180808080ULL;
+#if DW2_REGION >= DW2_REGION_US
+   if(j==9)ss_set_stname_marker_def(iv,j);
+#else
    if((unsigned)(j-9)<2)ss_set_stname_marker_def(iv,j);
+#endif
    else{g_ivector_SetInitData(iv,ss_init_data+n,gResV_div);g_ivector_ADD_gScreen(iv);}
    g_ivector_SLL_4(iv);
    g_set_SprtXYZ(p,iv,0xfff8);

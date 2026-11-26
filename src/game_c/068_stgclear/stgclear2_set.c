@@ -2,12 +2,12 @@
 typedef unsigned long long u64;
 struct Gour{u64 q[10];};struct Packet{char vif[16];u64 tag[2];struct Gour gour;char background[160];};
 struct Clear1{char modes[2][1440],env[2][144];struct Packet packets[2];char backs[2][112],font[464],model0[16],model1[16],model2[16],model3[16],text[64];int count,pages,items[19],unused,values[7],targets[7],text_ids[7],counter;char pad[16];};
-extern struct Clear1*cl1buf;extern int maindata[],cl1_data_max[7],cl1_xy[],gResV_div;extern short cl1_mj_xy[14][6];extern const char*cl1_moji[14],*chara_name[];extern u64 GR_TAG[2];
+extern struct Clear1*cl1buf;extern int maindata[],cl1_data_max[7],cl1_xy[],gResV_div;extern short cl1_mj_xy[14][STG_XY_W];extern const char*cl1_moji[14],*chara_name[];extern u64 GR_TAG[2];
 extern void*memalign(unsigned,unsigned);extern void FlushCache(int),setup_View(void),stgclear_model_init(void*,void*,void*,void*),g_IntMinMaxClip(int*,int,int),g_init_font_moji(void*),g_set_DefMenuEnv(void*),g_make_mode_moji_vifgt(void*),g_set_vifcode4(void*,int),g_init_briefing_stagename_back(void*),init_gour(void*,int),g_ivector_SetInitData(int*,int*,int),g_ivector_ADD_gScreen(int*),g_ivector_SLL_4(int*),g_set_GourXYZ(void*,int*,unsigned),g_init_briefing_back(void*),g_set_briefing_stagename(void*),g_strcpy2(char*,const char*),g_kWindowCol(int,int);
 extern int g_set_font_moji3(void*,const char*,const short*,int),g_kPutNum3(void*,const char*,const short*,int),g_set_font_moji(void*,const char*,int,int,int,int,int);
 struct Sprite64{char data[64];};struct Packet2{struct Packet base;u64 tag[2];struct Sprite64 sprites[18];};
 struct Clear2{char modes[2][1440],env[2][144];struct Packet2 packets[2];char backs[2][112],font[464],model0[16],model1[16],model2[16],model3[16],text[64];int values[2],total,unused1,text_ids[2],name_id,button,unused2[4],stats[6],counter,unused3,field,goei[2],unused4;};
-extern struct Clear2*cl2buf;extern int cl2_data_max;extern u64 SPTEX_TAG[2];extern short bf_s_xy[18][9],cl2_mj_xy[13][6],cl2_g_xy[];extern const char*cl2_moji[9];
+extern struct Clear2*cl2buf;extern int cl2_data_max;extern u64 SPTEX_TAG[2];extern short bf_s_xy[18][9],cl2_mj_xy[13][STG_XY_W],cl2_g_xy[];extern const char*cl2_moji[9];
 extern int set_general_name_id(int);extern void g_init_SpriTex(void*,int),g_set_SprtXYZ(void*,int*,unsigned),g_set_SprtUV(void*,int*);extern int stgclear2_set_bu_kai(void);extern int stgclear2_set_go_param(int),stgclear2_set_goei(int);
 
 typedef struct {char pad[64];float direction[4],position[4];} Frame;

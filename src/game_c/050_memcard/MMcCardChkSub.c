@@ -5,7 +5,7 @@ static __inline__ void ClearSlots(void)
     int *b = Mc2Data.second;
     int *a = Mc2Data.first;
     int i;
-    for (i = 4; i >= 0; i--) {
+    for (i = MC2_FILES - 1; i >= 0; i--) {
         *a++ = 0;
         *b++ = 0;
     }

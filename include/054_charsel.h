@@ -1,6 +1,32 @@
 /* charsel.c (054_charsel.c): stage/character select screens. Shared declarations. */
 #ifndef DW2_054_CHARSEL_H
 #define DW2_054_CHARSEL_H
+#include "region.h"
+
+/* SLUS_200.79: cross decides and circle cancels (JP the other way round), the free-mode value of
+   maindata.stage is 7 (JP 6), KWindowPutType does not exist, the select screens read their
+   textures from other sectors, and csel_buff->vec[1] starts at 0x130 (JP 0x148). */
+#if DW2_REGION >= DW2_REGION_US
+#define CSEL_PAD_DECIDE 0x4000
+#define CSEL_PAD_CANCEL 0x2000
+#define CSEL_STAGE_FREE 7
+#define CSEL_PUT_TYPE(type) ((void)0)
+#define CSEL_TIM_SECTOR 0xea44
+#define SSEL_BACK_SECTOR 0xea66
+#define SSEL_NAME_SECTOR 0xea55
+#define SSEL_NAME_SIZE 0x11
+#define CSEL_VEC1_START 0x130
+#else
+#define CSEL_PAD_DECIDE 0x2000
+#define CSEL_PAD_CANCEL 0x4000
+#define CSEL_STAGE_FREE 6
+#define CSEL_PUT_TYPE(type) KWindowPutType(type)
+#define CSEL_TIM_SECTOR 0xeb30
+#define SSEL_BACK_SECTOR 0xeb4a
+#define SSEL_NAME_SECTOR 0xeb41
+#define SSEL_NAME_SIZE 9
+#define CSEL_VEC1_START 0x148
+#endif
 
 /* gResV_div: volatile per route B (tools/volatile_test.py, 13 exact units; docs/PROCESS.md). */
 extern volatile int gResV_div;

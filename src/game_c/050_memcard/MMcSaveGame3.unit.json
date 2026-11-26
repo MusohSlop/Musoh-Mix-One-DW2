@@ -1,0 +1,29 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x28d240",
+  "0x28d2f0",
+  "0x28d3a8",
+  "0x28d458",
+  "0x28d5b8",
+  "0x28d720",
+  "0x28d878",
+  "0x28d9d0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:C/slot_C13@991111+as991111.G8.c.R"
+}

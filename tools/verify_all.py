@@ -295,18 +295,20 @@ def check_region(unit, out, inventory, obj, args, res, t0):
             res['functions'][a] = 'REGION-ABSENT'
         else:
             pairs.append((inventory[a]['name'], a, REGION_MAP[a]))
-    if unit.get('bindings'):
-        bp = Path(unit['bindings'])
-        if not bp.is_file():
-            res['error'] = 'bindings missing: %s' % bp
-            return res
-        try:
-            derived, notes = REGION.derive_bindings(obj, pairs, json.loads(bp.read_text()))
-        except Exception as e:
-            res['error'] = 'region bindings failed: %s: %s' % (type(e).__name__, str(e)[:300])
-            return res
-        over = (unit.get('region_bindings') or {}).get(REGION.region)
-        if over:
+    over = (unit.get('region_bindings') or {}).get(REGION.region)
+    if unit.get('bindings') or over:
+        derived, notes = {}, []
+        if unit.get('bindings'):
+            bp = Path(unit['bindings'])
+            if not bp.is_file():
+                res['error'] = 'bindings missing: %s' % bp
+                return res
+            try:
+                derived, notes = REGION.derive_bindings(obj, pairs, json.loads(bp.read_text()))
+            except Exception as e:
+                res['error'] = 'region bindings failed: %s: %s' % (type(e).__name__, str(e)[:300])
+                return res
+        if over:   # sidecar "bindings_<region>": applies with or without JP bindings (a region-only table)
             for k, v in json.loads(Path(over).read_text()).items():
                 derived.setdefault(k, {}).update(v)
             notes.append('override ' + over)

@@ -1,9 +1,15 @@
 /* briefing.c: set_j_syo */
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 typedef struct {int handles[50],used[50];} FontSlots;
 extern void KWindowSetCentering(int);
 extern void KWindowPos(int,int);
 extern void KWindowSize(int,int);
+#if DW2_REGION >= DW2_REGION_US
+extern void KWindowMojiSize(int size, int pitch);
+#else
 extern void KWindowMojiSize(int);
+#endif
 extern int KPuts(const char *);
 static inline int reserve_font(FontSlots *slots) {
     int i,result=-1;
@@ -12,6 +18,9 @@ static inline int reserve_font(FontSlots *slots) {
 }
 static inline int set_font(FontSlots *slots,const char *text,const short *rect,int center) {
     int x=rect[0],y=rect[1],width=rect[2],height=rect[3];
+#if DW2_REGION >= DW2_REGION_US
+    int size=rect[6],pitch=rect[7];
+#endif
     int index;
     int *handle;
     if(!*text)return -1;
@@ -20,7 +29,11 @@ static inline int set_font(FontSlots *slots,const char *text,const short *rect,i
     KWindowSetCentering(center);
     KWindowPos(x,y);
     KWindowSize(width,height);
+#if DW2_REGION >= DW2_REGION_US
+    KWindowMojiSize(size,pitch);
+#else
     KWindowMojiSize(height);
+#endif
     handle=&slots->handles[index];
     *handle=KPuts(text);
     return index;
@@ -38,9 +51,9 @@ typedef struct GroupInfo { u8 pad0[76]; GroupDef *def; } GroupInfo;
 typedef struct General { u8 pad0[0x258]; int group; u8 pad25c[0x290 - 0x25c]; } General;
 typedef struct MainData { General general[2][12]; } MainData;
 typedef struct BriefingBuf {
-    u8 pad0[0x3ec0];
+    u8 pad0[0x3ec0 - BRI_SHIFT];
     FontSlots font;             /* 0x3ec0 */
-    u8 pad4050[0x66a8 - 0x4050];
+    u8 pad4050[0x66a8 - (0x4050 - BRI_SHIFT)];
     int leader[2];              /* 0x66a8 */
 } BriefingBuf;
 
@@ -48,7 +61,7 @@ extern BriefingBuf *brbuf;
 extern MainData maindata;
 extern GroupInfo group_info[2][255];
 extern const char *chara_name[];
-extern short bf_j_xy[][6];
+extern short bf_j_xy[][BRI_XY_W];
 extern void KWindowPutType(int);
 
 void set_j_syo(int side)
@@ -57,10 +70,10 @@ void set_j_syo(int side)
     int group;
     const char *name;
 
-    KWindowPutType(2);
+    BRI_PUT_TYPE(2);
     buf = brbuf;
     group = (&maindata.general[0][0] + buf->leader[side] + side * 12)->group;
     name = chara_name[(&group_info[0][0] + group + side * 255)->def->chara];
     set_font_col(&buf->font, name, bf_j_xy[6], 1);
-    KWindowPutType(0);
+    BRI_PUT_TYPE(0);
 }
