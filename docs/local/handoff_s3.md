@@ -270,3 +270,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   both passes) and no barrier in sched2; sched1 needs one z store before that trap or left issues before the udiv (15-18 registers off, 101-144).
   Draft notes_s3_omakemsgvifgt_hd13.c.txt (13, registers right, z0/z1/z2 in order) via a detached `"+r"(zz) : "r"(d)` asm before z3.
   Full z/height permutation scan: nothing under 6. Sidecar s3_r54. Helper (xhigh) on the sched1 side running at 07:55Z.
+  Helper result (sidecar s3_r54b): in the all-after-trap family (bh137 draft) the ONLY sched1 change needed for the original allocation is the
+  return `li v0,1` (insn 415) issuing after x stores 213/230 (sim 0 wrong); it takes a free ALU slot at t=33 while the glyph udiv waits for a divider.
+  Next: give 415 a later dependence or fill t=33/34 with two prio>1 ALU insns in sched1 only; then ask main for a variant where `__asm__ __volatile__("")`
+  is deleted at sched2 start (the sched2 sim needs the barrier gone). Context ran out at ~190k (this round's sims). Claim held: OMakeMsgVifgt.
