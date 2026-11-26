@@ -1,0 +1,21 @@
+{
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop-1104",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [],
+  "functions_us": [
+    "0x21eb68"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "us_only": "US-only unit (SLUS_200.79 0x21eb68): resumes a suspended battle from the gstatus2 block; init_player_for_algo's profile (990721-divnop-1104 + 991111-01-swap). Decisive: the player arm passes &unit_group[g->slot] after g->slot = 144 (loop.c then hoists 0xbbe00 into s1, not 144); the Bobj restore loop is do { ...; p = p->next; if (!p) break; k++; } while (k < 128) with the flag tail (sub->flags |= 0x20000; o->flags &= ~1) written in both arms (cross-jumped; 0x20000 takes t0)."
+}

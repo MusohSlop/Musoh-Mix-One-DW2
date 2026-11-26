@@ -1,32 +1,28 @@
-# s3 handoff (US lane, 2026-11-26 evening)
+# s3 handoff (US lane, 2026-11-26 night)
 
-Branch matching-s3 = main bfef1a57 merged (64446d98) + local commits. All numbers are rtry trials; main's full JP/US proofs still needed.
-Old KMakeSp tip kept as branch s3-kmakesp-backup (b9cf3268 is also in matching-s3 history).
+Branch matching-s3 tip 879cbbc0 = main (50e6b81d+) merged + s3 work. Full rtry of all units in 053_ending, 060_briefing,
+068_stgclear, 081_title at 879cbbc0: every JP function MATCH; US MATCH everywhere except the rows below.
+Helper worktrees s3a..s3d (branches matching-s3a..d) are merged into matching-s3; helper brief docs/local/s3_helper_brief.md.
 
-| Commit | TU | US (trial) | JP |
-|---|---|---|---|
-| 0274a138 | 068_stgclear: stgclear3_init decl reorder, 5 legacy migrated | 14/16 | 16/16 |
-| 84504a37 | 081_title: 4 legacy migrated, guarded US bodies; new US global TitleCont2Tex0 | 8/9 | 9/9 |
-| fa76fbf3 | 053_ending: 7 legacy migrated; Soukatsu bindings_us (.rodata 0x91f0, .sdata 0x6b0, confirmed) | 15/16 | 16/16 |
-| 99c0446f | 060_briefing: set_menu_VS US layout + bindings_us (still MISMATCH) | main units 22/32 | 32/32 |
-| (next) | 060_briefing: 16 legacy migrated, 7 US MATCH; g_stage_name bindings_us (.rodata 0x9990, confirmed) | legacy 7/17 | all |
+## s3-owned open rows
+- 060 set_menu_VS (US 0x2a67f0): WIP 5a59469f, score 4, size equal. The /28 trap comes from the inlined g_set_font_moji US
+  body (size = 16*height/28, KWindowMojiSize(size, height)). Left: inlined reserve_font in the side loop holds constant 1
+  for used[i]=1 in v0 in the original, a0 in ours (+0x29c/+0x2a4, +0x458/+0x460).
+- 053 EndingPreMsgMake_Soukatsu (US 0x295e68): score 9 @0x38. String order solved by a FAKEMATCH unused inline
+  (soukatsu_space, KPrintf(d," ")) before the header (not committed). Left: original `bne a1,zero; daddu a2,a0,zero`
+  and kills read through a2; we emit bnel. Profile does not affect it (tested 4 profiles).
+- include/053_ending.h append_message_us has raw newlines inside '
+' char literals (same bytes; header pass).
 
-## Open rows and first differences
-- 068 stgclear2_set_bu_kai: " " literal goes to .sdata (-G8) but the original loads it lui/addiu from a regular section. stgclear1_set: @0x148 branch 8 bytes off, -1 sentinel s4 vs s0.
-- 081 TITLE_ContManage @0x74: block layout (compiler shares one `result=5; *mode=K` tail; original keeps separate blocks). Try if-chain/goto.
-- 053 EndingPreMsgMake_Soukatsu @0x38: `bnez a1; move a2,a0` vs our bnel; .sdata order "\n" before " " flipped (header pad_lines emits first).
-  Header append_message_us has raw newlines inside '\n' char literals; should be the escape.
-- 060 main units: set_menu_VS @0x0 (frame 208 vs 176; US divides by a variable holding 28 in the name loop, +0x350..+0x4b0);
-  g_kPutNum / set_sh_moji .sdata bindings (US "EOF" at 0x3e2348; sonkenJr/Pp not located); Bri_init, Bri_main (.rodata), Bri_set
-  (unbound counter_345); g_get_heiryoku @0x8, set_BriLoopMoji @0x10, set_j_bu @0x8, set_jr_moji @0x0.
-- 060 legacy: g_set_font_moji @0x6 (v0/v1 swap on /28), g_set_font_moji2 @0x4a (scheduling), g_sonken_strcpy (rewritten US body,
-  extra call 0x260700(0x36eb00,272,1), strings US .rodata 0x3d7f48/0x3d7f58), set_etc_moji (.strings binding),
-  g_set_briefing_stagename / set_j_moji / set_menu_moji / set_seigenjikan (need BRI_PUT_TYPE + US 8-short rect), set_butaijyoho @0x0.
-- briefing_se lives in 059_evefunc/g_ReadEventMessageData.c (not s3's file): US reads brbuf+0x661c, i.e. 0x6618+BRI_MID.
-- g_set_font_mojiF has a US 10-argument signature (size, pitch, center, fade); callers in 054_charsel set_charsel.c and 068
-  set_leader_name.c / stgclear1_init.c declare it themselves: check their US prototypes in the proof.
-- New rows not written: moving_cut_disposal (0x2a9b60, 208), g_set_font_moji_special (0x2aeeb0, 296).
+## Moved to s8 (11-26 22:09Z), WIP in matching-s3
+Bri_init (spill-slot order only @0x74: slots follow pseudo regno; US gour[5] p+0x9d0 pseudo is born last),
+Bri_main (2594a205, 7820 vs 7980 B: text_limit 8, sound block, menu_fade test, +196 B insert at JP 0xd98, 3 deletions),
+g_get_heiryoku (-fno-gcse in the unit; US built with gcse), set_jr_moji (US 1,340 B rewrite), set_sh_moji (.sdata.eof binding).
+set_j_bu, set_BriLoopMoji, g_kPutNum stay s3 (MATCH; main fixing us_owners).
 
-## Tools
-Helper scratch disassembler: scratchpad dis.py / elf.py (session temp, may be gone). US .sdata starts 0x3e1b80, .rodata 0x3cba00.
-Only one rtry at a time per worktree (rtry resets the session's guest checkout).
+## Patterns found
+- US text window: KWindowMojiSize(size, pitch) from rect[6]/[7] of an 8-short rect; KWindowPutType -> BRI_PUT_TYPE;
+  BRI_* layout macros in 060_briefing.h (BRI_SHIFT, BRI_EVENTS=3, BRI_MID, BRI_XY_W, BRI_TEXT_OFS/LEN).
+- counter_345 binds to US counter.348 (0x3e2f10) by that name. US .sdata 0x3e1b80, .rodata 0x3cba00.
+- g_sonken_strcpy US: scenario_data[stage][side]==1 (u8 [8][272] at 0x36eb00), "Sun Quan"/"Sun Jian" 8-byte compare.
+- Migrated g_set_font_moji/2/3 moved to the common 990721-divnop-1104 + 991111-01-swap profile (JP still exact).
