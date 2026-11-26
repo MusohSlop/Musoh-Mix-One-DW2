@@ -11,6 +11,7 @@
     "--relocate"
   ],
   "bindings": null,
+  "bindings_us": "src/game_c/044_kanji/KPutsMain.bindings_us.json",
   "functions": [
     "0x25ba88"
   ],
