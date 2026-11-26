@@ -344,7 +344,7 @@ Restart it after it exits. Disable the task only through Daniel.
 - rtry hangs: two helpers saw an rtry run hang 20-30 min with nothing running in the guest (one on a migrated unit trying the TU's
   common 1104 profile instead of its legacy 991111 profile). Like s2's earlier gate hang. Not diagnosed: next main could add a
   timeout per guest command in rtry.py (vm.run timeout is 1800 s now) and look at what the ssh session waits on.
-- This main thread stopped at about 400k total after the 8 US batches (fresh thread next; start cycle_loop.py).
+- This main thread stopped at about 400k total after 6 US batches (fresh thread next; start cycle_loop.py).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
