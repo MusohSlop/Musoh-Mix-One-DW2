@@ -1,4 +1,4 @@
-# Handoff: s2 (scores 5 to 60, tool lane)
+﻿# Handoff: s2 (scores 5 to 60, tool lane)
 
 Worktree `F:\Claude Decomps\DW2\worktrees\s2`, branch `matching-s2`, guest checkout `/home/dw2/wt/s2`. Older state: `docs/local/archive/handoff_s2_1120.md` and the round reports.
 
@@ -33,7 +33,7 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   lx/ox regs. jy (last helper of r119) tried post-udiv gates and, on the lead's hint, a REPEATED (cse-folded) division as the natural
   hidden trap: no gain (sidecar s2_r119_jy; repeats do not fold, a kc.y trap in place of k 228). Open lead: why sched1 runs the 42
   constants (prio <= 47) ahead of the ready lx/kx at slots 46-54 (haifa ready-list ranking); start the next KMakeSp helper there.
-  Helper names used up to jy (next jz). Calls 12-26 per helper. Weekly 31% at 01:55Z.
+  Helper names used up to jy (next jz). Brief rules: docs/local/s2_tools/common_r119.md (copy to your scratchpad, fix its paths). Calls 12-26 per helper. Weekly 31% at 01:55Z.
 - Decision 10 (Daniel 11-26 00:17Z, WORKFLOW_V2 e01bc26f): rules are guidelines where they block a byte match; change them when that
   gets one (main still proves every existing match). Auto mode may still refuse rule-loosening edits until Daniel says yes in the thread.
   CollideWithParticle: main added EE_VU0_COLLISION_PROJECT_FLAGS to include/ee_macros.h (main-collide ac8d1436); after it merges, merge main,
