@@ -207,6 +207,9 @@ Restart it after it exits. Disable the task only through Daniel.
   PID 47728 may still run, cycle.lock keeps them apart). Python on Windows: Path.write_text writes CRLF; WORKFLOW_V2.md and
   status/toolchain_b.md are LF (write bytes or newline='
 '), this handoff is CRLF.
+- 11-26 05:31Z fresh main thread; watcher restarted. Stop-Process on the leftover watcher PID 47728 (04:32Z, a stopped thread's) was refused by
+  auto mode: leave it, cycle.lock keeps them apart. s3 asked (r51, handoff) for a local-alloc qty-order diagnostic cc1 only as an idea; s2's
+  tracer cc1 (guest s2/bld/la, docs/local/s2_tools/la_patch.py) already does that.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
