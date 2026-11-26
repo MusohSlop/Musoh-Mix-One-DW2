@@ -335,7 +335,7 @@ block_16:
                 if (pad_tr & 0x2000) {
                     msVoiceOff(1, brbuf->text_state);
                     if (brbuf->text_start == 0) {
-                        g_all_clear_font_moji((char *)brbuf + 0x3EC0);
+                        g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
                         set_menu_item_moji();
                         if (brbuf->text_limit < 0xA) {
                             brbuf->text_limit = -1;
@@ -363,8 +363,8 @@ block_83:
                     update_text = 1;
                     set_menu_VS(0);
                     menu_changed = 1;
-                    g_all_clear_font_moji((char *)brbuf + 0x3EC0);
-                    g_set_briefing_stagename((char *)brbuf + 0x3EC0);
+                    g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
+                    g_set_briefing_stagename((char *)brbuf + 0x3EC0 - BRI_SHIFT);
                     brbuf->next_stage = 0;
                     brbuf->menu_fade = -0xA;
                 }
@@ -415,7 +415,7 @@ block_83:
                     } else if (pad_tr & 0x2000) {
                         if (brbuf->item_wait == 0) {
                             if (brbuf->item_selection < 4) {
-                                g_all_clear_font_moji((char *)brbuf + 0x3EC0);
+                                g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
                                 set_menu_item_moji();
                                 set_seigenjikan(1);
                                 brbuf->item_selection = -1;
@@ -461,7 +461,7 @@ block_117:
                     brbuf->to_camera[0] = 420.0f;
                     brbuf->to_camera[1] = 220.0f;
                     brbuf->to_camera[2] = brbuf->camera[2];
-                    ee_copy16_nomem(brbuf->to_target, (char *)(((i * 0x10) + (char *)brbuf)) + 0x5210);
+                    ee_copy16_nomem(brbuf->to_target, (char *)(((i * 0x10) + (char *)brbuf)) + 0x5210 - BRI_SHIFT);
                     brbuf->to_target[1] += -50.0f;
                     brbuf->camera_state++;
                     break;
@@ -501,7 +501,7 @@ block_117:
                             get_jh_id(side, 1);
                         }
                         if (brbuf->selection_anim == 10) {
-                            g_all_clear_font_moji((char *)brbuf + 0x3EC0);
+                            g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
                             set_menu_item_moji();
                             set_j_moji();
                             set_j_gun(side);
@@ -539,7 +539,7 @@ block_117:
                     goto block_176;
                 case 1:                             /* switch 5 */
                     if (pad_tr & 0x4000) {
-                        g_all_clear_font_moji((char *)brbuf + 0x3EC0);
+                        g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
                         set_menu_item_moji();
                         briefing_se(4, 0x70);
 block_176:
@@ -588,13 +588,13 @@ block_176:
                 brbuf->to_camera[1] = 0;
                 brbuf->to_camera[2] = (f32) brbuf->camera[2];
                 general_count = general_marker(0, temp_s2_3);
-                ee_copy16_nomem(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210);
+                ee_copy16_nomem(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210 - BRI_SHIFT);
                 brbuf->loading_state = (u32) (brbuf->loading_state + 1);
                 brbuf->loading_time = 0;
             default:                                /* switch 6 */
                 break;
             case 1:                                 /* switch 6 */
-                temp_a6 = (char *)brbuf + ((*(s32 *)0x70003FFC * 0xD10) + 0x21C0);
+                temp_a6 = (char *)brbuf + ((*(s32 *)0x70003FFC * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0);
                 temp_a1_2 = brbuf->loading_time;
                 if (temp_a1_2 < 0x1E) {
                     side = 0x80 - ((s32) (temp_a1_2 << 7) / 30);
@@ -629,7 +629,7 @@ block_176:
                 g->v[2].rgba = (g-1)->v[2].rgba;
                 g->v[3].rgba = (g-1)->v[0].rgba;
                 }
-                font = (char *)brbuf + 0x3EC0;
+                font = (char *)brbuf + 0x3EC0 - BRI_SHIFT;
                 {
                     typedef struct BriFontRows {
                         int handles[50];
@@ -733,7 +733,7 @@ block_176:
             temp_s2_4 = ((s64)0xC000 << 0x11);
             brbuf->loading_time = (s32) (brbuf->loading_time + 1);
             set_briefing_model(1);
-            temp_s0 = (void *)(*(s32 *)0x70003FFC * 0x70 + (int)brbuf + 0x3C00);
+            temp_s0 = (void *)(*(s32 *)0x70003FFC * 0x70 + (int)brbuf + 0x3C00 - BRI_SHIFT);
             temp_s1 = (s32) counter_345 >> 3;
             BRI_FIELD(temp_s0, s64 *, 8) = (s64) (((u64)(g_get_blink(temp_s1, 0x40) + 0x10) << 0x10) | temp_s2_4);
             BRI_FIELD(temp_s0, s64 *, 0x18) = (s64) (((u64)(g_get_blink(temp_s1 + 0x20, 0x40) + 0x10) << 0x10) | temp_s2_4);
@@ -774,7 +774,7 @@ block_176:
         if (brbuf->mode6618 == 1) {
             KPutsSeatFlagChg(loop_text >> 0x10, 0);
         }
-        g_all_clear_font_moji((char *)brbuf + 0x3EC0);
+        g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
     }
     wait_vsync();
     wait_vsync();
