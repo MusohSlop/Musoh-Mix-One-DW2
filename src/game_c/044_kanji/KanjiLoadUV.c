@@ -1,4 +1,5 @@
 #include "194_graphdev.h"
+#include "region.h"
 
 typedef struct {
     u_long address;
@@ -58,6 +59,14 @@ static __inline__ unsigned int FindGlyph(unsigned int code)
     return mid;
 }
 
+#if DW2_REGION >= DW2_REGION_US
+/* US: no kanji font; the text is only walked to its end. */
+void KanjiLoadUV(char *text, int x, int y)
+{
+    while (*text)
+        text++;
+}
+#else
 void KanjiLoadUV(char *text, int x, int y)
 {
     sceGsLoadImage image;
@@ -78,3 +87,4 @@ void KanjiLoadUV(char *text, int x, int y)
         text++;
     }
 }
+#endif

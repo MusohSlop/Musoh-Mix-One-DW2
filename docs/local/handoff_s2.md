@@ -19,6 +19,18 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r131 (11-26 21:10Z-22:20Z, US lane, Opus 5.5 thread): US KMakeSp MATCH (plain C: US-only ASCII-glyph body, i = c - 32 as its
+  own variable, x = cell.u; x += 1; bindings_us gAsciiCell 0x36d010); main merged it with the first header + 18 migrations (4bfad369).
+  Then three helper passes over 044_kanji (brief local-runtime/us2/tu_helper_brief.md): rtry 71 of 80 US rows MATCH, JP 84/84.
+  Tip 5d7d984b. The gate fails only on include/: 699be3d4 (044_kanji.h KC_SEAT_FADES 0x2cafc, sp_anim[KC_SPRITES][2], str_anim
+  0x375a0) and 32243449 (046_situmes.h US buffer names). Main takes these with a full proof. 016_comalgo/046_situmes moved to s8
+  (11-26 21:44Z; 56463d4c is s8's WIP to cherry-pick). Left in 044_kanji: KPutsPlconClear (score 47: original keeps a frame and
+  jal KPutsVifcodeSort where ours tail-calls), KPutsStandard (24, store/constant scheduling), PutKanji (US rewrite, no knjfont),
+  KPutsLoopPlConvert, KPutsVifcodeSort, the US-compile failures KPutsLoop/KPutsMain/KPutsR2L/KPutsVifTrans/KWindowCentering
+  (they use JP-only kc fields), new row tango_tani_kaigyou 0x25cbf8. REGION-ABSENT: KWindowOffsetPos, KWindowPutType, KPutsTbmaxSet,
+  KPutsStbSet. US kc map (base 0x42cef0): window 0x271e0-0x27226, seats 0x27228, entry 128x24 0x27268, sprite 544x32 0x27e68,
+  sspf 0x2c268, kspf 0x2c278, seat count 0x2caf8, fades 0x2cafc, sp_enabled 0x2cb9c, sp_anim 0x2cba0, str_anim 0x375a0,
+  mosaic 0x389a0, memset size 0x389b0, no-window 0x40080, KPutsMain(s,0,128,0|1). Diff script: local-runtime/us2/dis.py.
 - r130b (21:05Z-21:25Z, next task from the coordinator: US KMakeSp 0x25c808, 644 B, row `structural`, owner s2; then free US
   rows from docs/census/us_queue.tsv, checking with main which TUs are free; 044_kanji's other 78 US rows are s4's). Why the
   US compile fails: the US kc has no put_type/last_x/last_y, and the US function is a different one (ASCII font sprite). US

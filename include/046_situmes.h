@@ -11,8 +11,8 @@
 #define SITU_EVENT_STAGE      7     /* maindata.stage: event mode 1 plays as mode 2 */
 #define SITU_SAVES            3
 #define SITU_DATA_ALIGN       __attribute__((aligned(8)))   /* restored by struct copy (ld/sd) */
-#define SITU_NAME             situ_name
-#define SITU_TEXT             situ_text
+#define SITU_NAME             situ_name_work
+#define SITU_TEXT             situ_message_work
 #define SITU_GI_DEAD_MES      156   /* JP shows 139, Sekiheki Go's message */
 #define SITU_GI_POWER_FLAG    7
 #define SITU_GO_POWER_FLAG    11
@@ -97,8 +97,8 @@ typedef struct SituData {
 } SITU_DATA_ALIGN SituData;         /* JP 0xa10, US 0x8f8 */
 extern SituData situation_data;
 #if DW2_REGION >= DW2_REGION_US
-extern char situ_name[0x18];        /* US 0x465ca0 / 0x465cb8 */
-extern char situ_text[];
+extern char situ_name_work[0x18];   /* US 0x465ca0 */
+extern char situ_message_work[];   /* US 0x465cb8 */
 #endif
 
 /* Queue one situation message; inlined at every call site in the original. */
