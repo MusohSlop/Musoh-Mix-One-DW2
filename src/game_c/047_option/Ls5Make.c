@@ -23,7 +23,7 @@ static inline LinePacket *GetLinePacket(int frame, unsigned int index)
 }
 void Ls5Make(int frame, unsigned int index, int on, int x0, int y0, int x1, int y1, int x2, int y2, int x3, int y3, int color, int alpha)
 {
-    int x, y;
+    int x, y, s;
     if (index < 24) {
         LinePacket *p = GetLinePacket(frame, index);
         ocp->active[index] = on;
@@ -51,11 +51,13 @@ void Ls5Make(int frame, unsigned int index, int on, int x0, int y0, int x1, int 
         }
         {
             int q;
-            x = (gScreenX + x1) << 4;
+            int xl;
+            s = gScreenX + x1;
+            xl = s << 4;
             q = y1 / gResV_div;
             y = gScreenY + q;
             y <<= 4;
-            p->vertex[1].xyz.x = x;
+            p->vertex[1].xyz.x = xl;
             p->vertex[1].xyz.y = y;
             p->vertex[1].xyz.z = 0xffff;
         }
@@ -71,7 +73,8 @@ void Ls5Make(int frame, unsigned int index, int on, int x0, int y0, int x1, int 
         }
         {
             int q;
-            x = (x3 + gScreenX) << 4;
+            s = gScreenX + x3;
+            x = s << 4;
             q = y3 / gResV_div;
             y = gScreenY + q;
             y <<= 4;
