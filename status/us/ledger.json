@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T18:09:43+00:00",
+ "generated_utc": "2026-11-26T19:22:47+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -5487,8 +5487,8 @@
    "size": 860,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/026_unitalgo/check_battle_guard.c",
    "jp_address": "0x234688"
   },
   {
@@ -5517,8 +5517,8 @@
    "size": 848,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/026_unitalgo/battle_algo_unit_range1_cavarly_attack.c",
    "jp_address": "0x235028"
   },
   {
@@ -5577,8 +5577,8 @@
    "size": 2220,
    "tu": "026_unitalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/026_unitalgo/battle_algo_unit.c",
    "jp_address": "0x235998"
   },
   {
