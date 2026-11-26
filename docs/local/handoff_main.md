@@ -395,6 +395,9 @@ Restart it after it exits. Disable the task only through Daniel.
   (main-bindfix 7691b6d1 = verify_all override fix for the s6 TOOL TODO below + 059 briefing_se US 0x661c; s2 7c3faf5b with headers
   699be3d4 044_kanji.h and 32243449 046_situmes.h; s3 060; s6 047/050; s7 23 rows (sdk-origin src copies are fine: gate step 8 keys on
   main's JP state, not migrated_from); s8 067/071). Trial merge-tree of us14+us15 tips: no conflicts.
+- 11-26 22:01Z us14 MERGED (db59c248): JP 3,704, 0 failed claims, US 3,621 / 91.50%, PROOF BASE 66e82f11. us15 chain RUNNING (started ~22:00Z,
+  list above). us16 next: s3 25fd954c (+14 US: 068 stgclear2_set_bu_kai/stgclear1_set, 060 Bri_set etc.; g_set_font_moji/2/3 re-profiled
+  991111 -> common 990721-divnop-1104 + 991111-01-swap: the JP proof must keep them MATCH) plus any newer lane tips.
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
