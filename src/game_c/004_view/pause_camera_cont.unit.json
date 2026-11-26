@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111-01",
+  "--assembler-version",
+  "2.9-ee-991111a",
+  "--flag=-fno-gcse"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-C/bindings/slot_C159.json"
+ ],
+ "functions": [
+  "0x2080d8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:C/slot_C159@991111-01+as991111a.G8.c.fno-gcse.R+slot_C159",
+ "bindings": "src/game_c/004_view/pause_camera_cont.bindings.json"
+}

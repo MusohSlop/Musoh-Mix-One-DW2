@@ -1,4 +1,5 @@
 /* briefing.c: set_jr_moji (general name labels, pushed apart vertically) */
+#include "region.h"
 typedef struct FontSlots {
     int handles[50];
     int used[50];
@@ -8,6 +9,23 @@ typedef struct JrPos {
     float v[4];
 } JrPos;
 
+#if DW2_REGION >= DW2_REGION_US
+typedef struct JrRect {
+    short x, y, w, h;
+} JrRect;
+
+/* SLUS_200.79 layout (060_briefing.h): fonts 0xa0 lower, three event markers, count 4 higher */
+typedef struct BriefingBuf {
+    unsigned char pad0[0x3e20];
+    FontSlots fonts;            /* 0x3e20 */
+    unsigned char pad3fb0[0x62d0 - 0x3fb0];
+    JrPos pos[3];               /* 0x62d0 */
+    JrRect rect[44];            /* 0x6300 */
+    char *text[3];              /* 0x6460 */
+    unsigned char pad646c[0x6694 - 0x646c];
+    int count;                  /* 0x6694 */
+} BriefingBuf;
+#else
 typedef struct JrRect {
     short x, y0, w, y;
 } JrRect;
@@ -23,15 +41,25 @@ typedef struct BriefingBuf {
     int count;                  /* 0x6690 */
 } BriefingBuf;
 
+#endif
+
 extern BriefingBuf *brbuf;
 extern float GsWSMATRIX[4][4];
 extern volatile int gScreenX, gScreenY, gResV_div;
 extern void sceVu0RotTransPers(int *v0, float m0[4][4], float *v1, int mode);
+#if DW2_REGION >= DW2_REGION_US
+extern unsigned int KPutsDotStrLen(char *text);
+#else
 extern int KPutsStrLen(char *text);
+#endif
 extern void KWindowSetCentering(int);
 extern void KWindowPos(int, int);
 extern void KWindowSize(int, int);
+#if DW2_REGION >= DW2_REGION_US
+extern void KWindowMojiSize(int size, int pitch);
+#else
 extern void KWindowMojiSize(int);
+#endif
 extern int KPuts(const char *);
 
 static __inline__ int reserve_font(FontSlots *slots)
@@ -47,6 +75,86 @@ static __inline__ int reserve_font(FontSlots *slots)
     return result;
 }
 
+#if DW2_REGION >= DW2_REGION_US
+static __inline__ int set_font(FontSlots *slots, const char *text, int x, int y, int width, int height, int size,
+                               int pitch, int center)
+{
+    int index;
+    int *handle;
+
+    if (!*text)
+        return -1;
+    index = reserve_font(slots);
+    if (index < 0)
+        return -1;
+    KWindowSetCentering(center);
+    KWindowPos(x, y);
+    KWindowSize(width, height);
+    KWindowMojiSize(size, pitch);
+    handle = &slots->handles[index];
+    *handle = KPuts(text);
+    return index;
+}
+
+/* SLUS_200.79 rewrite: dot-width labels (at most 608, a second line when wider), sorted by y, kept inside
+   98..360 on a 28-dot pitch and pushed below the label above */
+void set_jr_moji(void)
+{
+    int order[4];
+    int v[4];
+    int i, j, k, t;
+    short y;
+
+    for (i = 0; i < brbuf->count; i++) {
+        sceVu0RotTransPers(v, GsWSMATRIX, (float *)(i * 16 + (int)brbuf + 0x62d0), 0);
+        v[0] = (v[0] >> 4) - gScreenX;
+        v[1] = ((v[1] >> 4) - gScreenY) * gResV_div;
+        KWindowMojiSize(14, 36);
+        brbuf->rect[i].w = KPutsDotStrLen(brbuf->text[i]) <= 608 ? KPutsDotStrLen(brbuf->text[i]) : 608;
+        brbuf->rect[i].x = v[0] - (brbuf->rect[i].w >> 1);
+        brbuf->rect[i].y = v[1] - 30;
+        brbuf->rect[i].h = KPutsDotStrLen(brbuf->text[i]) > 608 ? 36 : 18;
+        if (brbuf->rect[i].x < 16)
+            brbuf->rect[i].x = 16;
+        if (brbuf->rect[i].x + brbuf->rect[i].w > 624)
+            brbuf->rect[i].x = 624 - brbuf->rect[i].w;
+    }
+    for (i = 0; i < brbuf->count; i++)
+        order[i] = i;
+    for (i = 0; i < brbuf->count - 1; i++) {
+        y = brbuf->rect[order[i]].y;
+        for (j = i + 1; j < brbuf->count; j++)
+            if (brbuf->rect[order[j]].y < y) {
+                t = order[i];
+                order[i] = order[j];
+                order[j] = t;
+                y = brbuf->rect[order[i]].y;
+            }
+    }
+    for (i = 0; i < brbuf->count; i++)
+    {
+        y = brbuf->rect[order[i]].y;
+        if (y < 98 + i * 28)
+            brbuf->rect[order[i]].y = 98 + i * 28;
+    }
+    for (i = 0; i < brbuf->count; i++)
+    {
+        y = brbuf->rect[order[brbuf->count - i - 1]].y;
+        if (y > 360 - i * 28)
+            brbuf->rect[order[brbuf->count - i - 1]].y = 360 - i * 28;
+    }
+    for (i = 0; i < brbuf->count - 1; i++) {
+        y = brbuf->rect[order[i]].y;
+        y += brbuf->rect[order[i]].h;
+        for (k = i + 1; k < brbuf->count; k++)
+            if (brbuf->rect[order[k]].y <= y)
+                brbuf->rect[order[k]].y = y;
+    }
+    for (i = 0; i < brbuf->count; i++)
+        set_font(&brbuf->fonts, brbuf->text[i], brbuf->rect[i].x, brbuf->rect[i].y, brbuf->rect[i].w,
+                 brbuf->rect[i].h, 14, 18, 0);
+}
+#else
 static __inline__ int set_font(FontSlots *slots, const char *text, int x, int y, int width, int height, int center)
 {
     int index;
@@ -111,3 +219,4 @@ void set_jr_moji(void)
     for (i = 0; i < brbuf->count; i++)
         set_font(&brbuf->fonts, brbuf->text[i], brbuf->rect[i].x, brbuf->rect[i].y, brbuf->rect[i].w, 18, 0);
 }
+#endif

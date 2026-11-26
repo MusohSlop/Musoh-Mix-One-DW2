@@ -25,8 +25,8 @@ void GDISP_InitEnemy(void)
     for (i = 0; i < 2; i++) {
         EnemyPacket *packet = &GdEnPkt[i];
 
-        GSPRM_InitVif1Code(packet, 267);
-        for (j = 0; j < 17; j++) {
+        GSPRM_InitVif1Code(packet, (sizeof(EnemyPacket) - 16) / 16);
+        for (j = 0; j < GD_EN_SPRITES; j++) {
             TextureInfo *info = &GdEnTexInfo[j];
             Sprite *sprite = &packet->sprites[j];
 
@@ -37,10 +37,18 @@ void GDISP_InitEnemy(void)
             } else if (j == 1) {
                 sprite->alpha = 0x8000000044ULL;
                 sprite->color = 0x160808080ULL;
+#if DW2_REGION >= DW2_REGION_US
+                sprite->x0 = (gScreenX + info->x) << 4;
+                sprite->y0 = (gScreenY + info->y / gResV_div) << 4;
+                sprite->z0 = 65535;
+                sprite->x1 = (gScreenX + (info->x + info->width) + 68) << 4;
+                sprite->y1 = (gScreenY + (info->y + info->height) / gResV_div) << 4;
+                sprite->z1 = 65535;
+#endif
             }
         }
-        MKNJ_SetCharaName(packet->name, 0, 1, 72, 50, 65535, 24);
-        MKNJ_SetCharaName(packet->corps, 0, 2, 72, 32, 65535, 16);
+        MKNJ_SetCharaName(packet->name, 0, 1, 72, 50, 65535, GD_EN_NAME_SET);
+        MKNJ_SetCharaName(packet->corps, 0, 2, 72, 32, 65535, GD_EN_CORPS_SET);
         GSPRM_InitGourPacket(packet->gage, GdEnCorpsGageXYPos, 65535, GdEnCorpsGageColor);
     }
 }

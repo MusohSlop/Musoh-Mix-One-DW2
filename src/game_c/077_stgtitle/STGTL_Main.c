@@ -1,4 +1,5 @@
 #include "069_setprim.h"
+#include "region.h"
 
 typedef u_long64 u64;
 
@@ -44,7 +45,11 @@ extern void msSeAllOff(void);
 
 enum {
     PAD_START = 0x0008,
+#if DW2_REGION >= DW2_REGION_US
+    PAD_CROSS = 0x2000, /* the US skips on Circle */
+#else
     PAD_CROSS = 0x4000,
+#endif
     TITLE_FEEDBACK_WARMUP = 6,
     TITLE_FRAME_LIMIT = 352
 };

@@ -1,20 +1,26 @@
 /* briefing.c: set_menu_VS (0x2a3870), VS menu labels. Written from the asm (wave6/big2c); font helpers as in
  * the exact set_jr_moji / set_sh_moji. The row counter i is shared by the label, general and clear loops (as in the
  * original: one pseudo, so PRE moves i + 1 up and no loop is strength reduced). */
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
+
 typedef struct FontSlots {
     int handles[50];
     int used[50];
 } FontSlots;
 
 typedef struct BriefingBuf {
-    unsigned char pad0[0x3ec0];
-    FontSlots fonts;            /* 0x3ec0 */
-    unsigned char pad4050[0x6a18 - 0x4050];
+    unsigned char pad0[0x3ec0 - BRI_SHIFT];
+    FontSlots fonts;            /* 0x3ec0 (US 0x3e20) */
+    unsigned char pad4050[0x6a18 - (0x4050 - BRI_SHIFT)];
     int text_slots[8];          /* 0x6a18 */
 } BriefingBuf;
 
 typedef struct MenuRect {
     short x, y, width, height, main_color, frame_color;
+#if DW2_REGION >= DW2_REGION_US
+    short size, pitch;          /* US: KWindowMojiSize arguments */
+#endif
 } MenuRect;
 
 typedef struct Army {
@@ -55,7 +61,20 @@ extern void KWindowPutType(int);
 extern void KWindowSetCentering(int);
 extern void KWindowPos(int, int);
 extern void KWindowSize(int, int);
+#if DW2_REGION >= DW2_REGION_US
+extern void KWindowMojiSize(int size, int pitch);
+#define VS_LABEL_CENTER 1
+/* US: general name 160x28 at 160 right of label rect side+1 */
+#define VS_GEN_PUT set_font_moji
+#define VS_GEN_RECT(side) bf_menu_VS_xy[side + 1].x + 160, bf_menu_VS_xy[side + 1].y, 160, 28
+#define VS_SONKEN "Sun Jian's \x1b" "F3Forces"
+#else
 extern void KWindowMojiSize(int);
+#define VS_LABEL_CENTER 0
+#define VS_GEN_PUT set_font
+#define VS_GEN_RECT(side) side * 160 + 44, 120, 72, 24
+#define VS_SONKEN "\x91\xb7\x8c\x98\x1b" "F3\x8c" "R"
+#endif
 extern int KPuts(const char *);
 extern void KPutsPlconClear(int);
 extern void g_kWindowCol(int, int);
@@ -75,7 +94,11 @@ static __inline__ int reserve_font(FontSlots *slots)
     return result;
 }
 
+#if DW2_REGION >= DW2_REGION_US
+static __inline__ int set_font(FontSlots *slots, const char *text, int x, int y, int width, int height, int size, int pitch, int center)
+#else
 static __inline__ int set_font(FontSlots *slots, const char *text, int x, int y, int width, int height, int center)
+#endif
 {
     int index;
     int *handle;
@@ -88,16 +111,47 @@ static __inline__ int set_font(FontSlots *slots, const char *text, int x, int y,
     KWindowSetCentering(center);
     KWindowPos(x, y);
     KWindowSize(width, height);
+#if DW2_REGION >= DW2_REGION_US
+    KWindowMojiSize(size, pitch);
+#else
     KWindowMojiSize(height);
+#endif
     handle = &slots->handles[index];
     *handle = KPuts(text);
     return index;
 }
 
+#if DW2_REGION >= DW2_REGION_US
+/* US: the general name goes through the g_set_font_moji body (16x28 glyph scaled from the height) */
+static __inline__ int set_font_moji(FontSlots *slots, const char *text, int x, int y, int width, int height, int center)
+{
+    int index;
+    int *handle;
+    int size = 16 * height / 28;
+
+    if (!*text)
+        return -1;
+    index = reserve_font(slots);
+    if (index < 0)
+        return -1;
+    KWindowSetCentering(center);
+    KWindowPos(x, y);
+    KWindowSize(width, height);
+    KWindowMojiSize(size, height);
+    handle = &slots->handles[index];
+    *handle = KPuts(text);
+    return index;
+}
+#endif
+
 static __inline__ int set_font_col(FontSlots *slots, const char *text, const MenuRect *rect, int center)
 {
     g_kWindowCol(rect->main_color, rect->frame_color);
+#if DW2_REGION >= DW2_REGION_US
+    return set_font(slots, text, rect->x, rect->y, rect->width, rect->height, rect->size, rect->pitch, center);
+#else
     return set_font(slots, text, rect->x, rect->y, rect->width, rect->height, center);
+#endif
 }
 
 static __inline__ void clear_font(FontSlots *s, int n)
@@ -119,7 +173,7 @@ static __inline__ const char *army_name(int side) {
         army = side ^ 1;
     name = bf_guntaiC[stage][army];
     if (maindata.versus == 0 && stage < 7 && stage >= 4 && army == 0 && chara == 15)
-        name = "\x91\xb7\x8c\x98\x1b" "F3\x8c" "R";
+        name = VS_SONKEN;
     return name;
 }
 
@@ -128,9 +182,9 @@ void set_menu_VS(int on)
     int i, side;
 
     if (on) {
-        KWindowPutType(2);
+        BRI_PUT_TYPE(2);
         for (i = 0; i < 3; i++)
-            brbuf->text_slots[i + 1] = set_font_col(&brbuf->fonts, bf_menu_VS[i], &bf_menu_VS_xy[i], 0);
+            brbuf->text_slots[i + 1] = set_font_col(&brbuf->fonts, bf_menu_VS[i], &bf_menu_VS_xy[i], VS_LABEL_CENTER);
         for (side = 0; side < 2; side++) {
             brbuf->text_slots[side+4]=set_font_col(&brbuf->fonts, army_name(side), &bf_menu_VS_xy[3+side], 0);
             if (side == 0)
@@ -143,14 +197,14 @@ void set_menu_VS(int on)
                     int group_id = army->leader_group;
 
                     if (!(group_info[side] + group_id)->index) {
-                        brbuf->text_slots[side + 6] = set_font(&brbuf->fonts, chara_name[(group_info[side] + group_id)->def->character],
-                                                         side * 160 + 44, 120, 72, 24, 1);
+                        brbuf->text_slots[side + 6] = VS_GEN_PUT(&brbuf->fonts, chara_name[(group_info[side] + group_id)->def->character],
+                                                         VS_GEN_RECT(side), 1);
                         break;
                     }
                 }
             }
         }
-        KWindowPutType(0);
+        BRI_PUT_TYPE(0);
         set_seigenjikan(0);
         return;
     }

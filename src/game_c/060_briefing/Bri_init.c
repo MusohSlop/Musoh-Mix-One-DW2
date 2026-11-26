@@ -49,12 +49,12 @@ typedef struct BriPacket {          /* 0xd10 bytes per frame at brbuf+0x21c0 */
     u64 tagb10[2];
     BriGour sel[2];                 /* 0xb20 */
     u64 tagbc0[2];
-    BriGour jr[4];                  /* 0xbd0 */
+    BriGour jr[BRI_EVENTS];         /* 0xbd0 */
 } BriPacket;
 
 typedef float BriMatrix[4][4] __attribute__((aligned(16)));
 typedef struct BriModels {
-    unsigned char prefix[0x4050];
+    unsigned char prefix[0x4050 - BRI_SHIFT];
     BriMatrix stage, stage_light, stage_color;
     BfVec4 stage_rot, stage_pos;
     BriMatrix model[54];
@@ -258,7 +258,7 @@ static __inline__ void set_sprt_uv(BriSprt *p,int *v)
 static __inline__ void clear_font(void)
 {
     int i;
-    int *flags=(int *)((char *)brbuf+0x3f88);
+    int *flags=(int *)((char *)brbuf+0x3f88-BRI_SHIFT);
     KPutsStandard();
     for(i=49;i>=0;i--)flags[i]=0;
 }
@@ -367,6 +367,14 @@ void Bri_init(int mode)
 
                 if(active<5)continue;
                 brbuf->group_id[n]=group_id;
+#if DW2_REGION >= DW2_REGION_US
+                /* US: always placed from the group (the leader-based mode 0 branch is gone) */
+                if(g->count==0)continue;
+                models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
+                models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
+                models()->pos[n][0]=g->x/100.0f-400.0f;
+                models()->pos[n][2]=g->z/100.0f-400.0f;
+#else
                 if(mode==0){
                     if(g->leader->active==0)continue;
                     models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[g->leader->direction];
@@ -379,6 +387,7 @@ void Bri_init(int mode)
                     models()->pos[n][0]=g->x/100.0f-400.0f;
                     models()->pos[n][2]=g->z/100.0f-400.0f;
                 }
+#endif
                 if(g->leader->player==0){brbuf->object_kind[n]=4;brbuf->object_scale[n]=1.0f;}
                 else{brbuf->object_kind[n]=bf_team[i];brbuf->object_scale[n]=g->type==0?1.0f:0.7f;}
                 {float h=object_height(brbuf->object_kind[n]);
@@ -397,6 +406,11 @@ void Bri_init(int mode)
                 brbuf->enemy_player=j;
                 n=general_marker(0,brbuf->player);
                 brbuf->group_id[n]=j;
+#if DW2_REGION >= DW2_REGION_US
+                models()->rot[n][0]=0.0f;models()->rot[n][1]=g->angle;
+                models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
+                models()->pos[n][0]=g->x/100.0f-400.0f;models()->pos[n][2]=g->z/100.0f-400.0f;
+#else
                 if(mode==0){
                     models()->rot[n][0]=0.0f;models()->rot[n][1]=bf_obj_dir[g->leader->direction];
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
@@ -406,6 +420,7 @@ void Bri_init(int mode)
                     models()->rot[n][2]=0.0f;models()->rot[n][3]=1.0f;
                     models()->pos[n][0]=g->x/100.0f-400.0f;models()->pos[n][2]=g->z/100.0f-400.0f;
                 }
+#endif
                 {float player_height=-12.0f;brbuf->object_scale[n]=1.0f;
                 models()->pos[n][1]=player_height;}
                 brbuf->object_kind[n]=4;
@@ -417,7 +432,7 @@ void Bri_init(int mode)
     g_set_smallmap_kyoten(models()->model,models()->rot,models()->pos,brbuf->object_scale,brbuf->object_kind,brbuf->state,brbuf->bases,models()->light);
     set_objalpha(0);set_briefing_model(0);brbuf->frame_count=0;
     if(mode==1){
-        for(j=0;j<4;j++){
+        for(j=0;j<BRI_EVENTS;j++){
             brbuf->event_data[j]=0;
             if(((BriSitu *)situ_save_data)[j].active){
                 ((BriEvents *)brbuf)->event_position[brbuf->frame_count][0]=((BriSitu *)situ_save_data)[j].x/100.0f-400.0f;
@@ -446,8 +461,12 @@ void Bri_init(int mode)
     mem_lev_up(MD_INT(0x3de8)+MD_INT(0x3de4));
     brbuf->memory_count=MD_INT(0x3e10);
     clip_ptr(&brbuf->memory_count,0,3);
+#if DW2_REGION >= DW2_REGION_US
+    j=group_info[0][maindata[0x3e38]].count-1;clip_ptr(&j,0,9);
+#else
     if(brbuf->mode6618==0){j=brbuf->memory_count*2+2;clip_ptr(&j,2,9);}
     else{j=group_info[0][maindata[0x3e38]].count-1;clip_ptr(&j,0,9);}
+#endif
 
     brbuf->level=j;
     brbuf->next_level=brbuf->level;
@@ -468,9 +487,9 @@ void Bri_init(int mode)
         g_set_DefMenuEnv((char *)brbuf+0x20a0+j*0x90);
         SetAlphaEnv((u64 *)((char *)brbuf+0x20a0+j*0x90)+8,2,128,128,1);
         g_make_mode_moji_vifgt((char *)brbuf+j*0x5a0);
-        p=(BriPacket *)((char *)brbuf+0x21c0+j*0xd10);
+        p=(BriPacket *)((char *)brbuf+0x21c0+j*sizeof(BriPacket));
         FlushCache(0);
-        init_vif(p->vif,0xd0);
+        init_vif(p->vif,BRI_PACKET_QWC-1);
         set_sptex_tag(p->gif,14);
         for(i=0;i<14;i++){
             BriSprt *s=&p->spr[i];
@@ -511,7 +530,7 @@ void Bri_init(int mode)
 
             g=&p->gour[7+i];
             init_gour(g,1);set_init_data(rect,bf_g_xy[3+i],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff0);set_gour_col(g,BLACK);
-            line=&((BriLine (*)[2])((char *)brbuf+0x3cc0))[j][i];
+            line=&((BriLine (*)[2])((char *)brbuf+0x3cc0-BRI_SHIFT))[j][i];
 
             line->vif[0]=0x11000000;
             line->vif[1]=0;
@@ -555,14 +574,14 @@ void Bri_init(int mode)
         g=&p->gour[6];
         init_gour(g,1);set_init_data(rect,bf_g_xy[2],gResV_div);add_gscreen(rect);sll_4(rect);set_gour_xyz(g,rect,0xfff8);set_gour_col(g,BLACK);
 
-        p->tagbc0[0]=GR_TAG[0]+4;
+        p->tagbc0[0]=GR_TAG[0]+BRI_EVENTS;
         p->tagbc0[1]=GR_TAG[1];
         g=p->jr;
-        for(i=0;i<4;i++,g++){
+        for(i=0;i<BRI_EVENTS;i++,g++){
             init_gour(g,1);rect[0]=rect[1]=rect[2]=rect[3]=0;set_gour_xyz(g,rect,0xfff8);set_gour_col(g,BLACK);
         }
 
         sel_lr_init(p->tagb10,p->sel,(SelStyle *)bf_sp_data[3],2,0xffff);
-        g_init_briefing_back((char *)brbuf+0x3be0+j*0x70);
+        g_init_briefing_back((char *)brbuf+0x3be0-BRI_SHIFT+j*0x70);
     }
 }

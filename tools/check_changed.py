@@ -83,8 +83,11 @@ def metadata(paths, read):
         state, tier = d.get('state', 'exact'), d.get('tier', 'exact')
         if state not in {'exact', 'nonmatching'} or tier not in EXACT:
             raise FullVerification('unsupported claim: ' + side)
+        # a region's bindings override (sidecar "bindings_<region>", e.g. bindings_us) belongs to its unit too
         result[side] = dict(source=sources[0], functions=funcs, bindings=binding,
-                            state=state, tier=tier)
+                            state=state, tier=tier,
+                            region_files=sorted(local_path(v) for k, v in d.items() if k.startswith('bindings_')
+                                                and k != 'bindings_sha256' and isinstance(v, str)))
     return result
 
 

@@ -26,7 +26,8 @@ Run it on a clean, committed HEAD. It compares HEAD with its merge base on `main
      status/<region>/ledger.json that is no longer MATCH blocks; a newly region-exact function must belong to this
      session in docs/census/<region>_owners.tsv (no row there = anyone). A new or moved unit may claim a function
      that is already exact on main (a region migration, e.g. a legacy unit moved to src/ for its US guards) when the
-     region does not have it exact yet: the JP proof must still show it MATCH. A region-only unit (sidecar
+     region does not have it exact yet, or when it moved with its legacy unit (migrate.py copy, "migrated_from"):
+     the JP proof must still show it MATCH. A region-only unit (sidecar
      "functions": [], "functions_<region>") is no JP change (the JP proof skips it): step 8 finds its rows by region
      address and, for a unit claiming exact, requires MATCH. --no-region skips step 8 (a region-only exact unit
      then fails).
@@ -235,6 +236,10 @@ def main():
                     migrated.append((addr, p))
                     notes.append(f'{addr} ({p}): already exact on main, region migration for {", ".join(open_in)} '
                                  f'(the JP proof must keep it MATCH)')
+                elif moved_with_unit(j, addr, main_rev):
+                    migrated.append((addr, p))
+                    notes.append(f'{addr} ({p}): already exact on main, moved with its unit ({j["migrated_from"]}; '
+                                 f'JP and region proofs must keep it MATCH)')
                 else:
                     errors.append(f'{addr} ({p}): already exact on main')
                 continue
@@ -329,6 +334,24 @@ def main():
     print(f'GATE OK: {len(new_exact)} newly exact functions ({nb:,} B), '
           f'{len(report.get("functions", []))} functions proved' + (f'; {rn}' if rn else '') + '; now run gate.py --record')
     return 0
+
+
+_LEGACY = {}
+
+
+def moved_with_unit(side, addr, rev):
+    """True when side is a migrate.py copy ("migrated_from": "legacy:ID") of main's legacy unit ID and that unit
+    claims addr: a function exact everywhere that moved along with its unit's other functions (s6, 11-26)."""
+    mf = side.get('migrated_from') or ''
+    if not mf.startswith('legacy:'):
+        return False
+    if rev not in _LEGACY:
+        try:
+            _LEGACY[rev] = {u['id']: {C.norm(f['address']) for f in u['functions']}
+                            for u in json.loads(C.git('show', f'{rev}:config/units.json'))['units']}
+        except (SystemExit, ValueError, KeyError):
+            _LEGACY[rev] = {}
+    return C.norm(addr) in _LEGACY[rev].get(mf[len('legacy:'):], set())
 
 
 def region_bases(rev):

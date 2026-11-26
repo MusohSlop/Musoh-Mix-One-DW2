@@ -10,6 +10,7 @@
   "check": [
     "--relocate"
   ],
+  "bindings_us": "src/game_c/060_briefing/Bri_main.bindings_us.json",
   "bindings": "src/game_c/060_briefing/Bri_main.bindings.json",
   "functions": [
     "0x2a8070"

@@ -1,0 +1,23 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x2bb768"
+ ],
+ "bindings_us": "src/game_c/068_stgclear/stgclear2_set_bu_kai.bindings_us.json",
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:E/slot_E151@991111+as991111.G8.c.R"
+}

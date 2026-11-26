@@ -254,7 +254,7 @@ void Bri_set(void)
     for (i = 0; i < 18; i++)
         pk->bar[i].rgba = BLACK;
     /* FAKEMATCH: the g++ is dead (g is set again at the top of the body) */
-    for (i = 0; i < 4; i++, g++) {
+    for (i = 0; i < BRI_EVENTS; i++, g++) {
         g = &pk->jr[i];
         set_gour_col(g, BLACK);
     }
@@ -265,7 +265,11 @@ void Bri_set(void)
         if (brbuf->start != 0 && brbuf->wait == 0) {
             brbuf->okuri = 2;
             shade = 128;
+#if DW2_REGION >= DW2_REGION_US
+        } else if (brbuf->limit == 8 && brbuf->wait == 0) {
+#else
         } else if (*(long long *)&brbuf->wait == 0xa00000000LL) {
+#endif
             shade = 128;
             brbuf->okuri = 1;
         } else {
@@ -420,9 +424,16 @@ void Bri_set(void)
     case 6:
         for (i = 0; i < brbuf->count; i++) {
             rect[0] = brbuf->rect[i].x;
+#if DW2_REGION >= DW2_REGION_US
+            /* US: the frame rect is x, y, w, h (JP: the 4th short is the y used, height fixed at 18) */
+            rect[1] = brbuf->rect[i].y0 / gResV_div;
+            rect[2] = brbuf->rect[i].x + brbuf->rect[i].w;
+            rect[3] = rect[1] + brbuf->rect[i].y / gResV_div + 1;
+#else
             rect[1] = brbuf->rect[i].y / gResV_div;
             rect[2] = brbuf->rect[i].x + brbuf->rect[i].w;
             rect[3] = rect[1] + 18 / gResV_div + 1;
+#endif
             add_gscreen(rect);
             sll_4(rect);
             g = &pk->jr[i];
@@ -490,7 +501,7 @@ void Bri_set(void)
         u64 c = RGBAQ(0, 0, 0, 128);
         int t = x >> 3;
 
-        g = (BriGour *)((char *)brbuf + SPR_FRAME * 0x70 + 0x3c00);
+        g = (BriGour *)((char *)brbuf + SPR_FRAME * 0x70 + 0x3c00 - BRI_SHIFT);
         g->v[0].rgba = (u64)(g_get_blink(t, 64) + 16) << 16 | c;
         g->v[1].rgba = (u64)(g_get_blink(t + 32, 64) + 16) << 16 | c;
         g->v[2].rgba = (u64)(g_get_blink(t + 64, 64) + 16) << 16 | c;

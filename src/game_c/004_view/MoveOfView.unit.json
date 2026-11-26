@@ -1,0 +1,19 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x203a78"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "score": 0
+}
