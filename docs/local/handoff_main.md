@@ -368,6 +368,15 @@ Restart it after it exits. Disable the task only through Daniel.
   include switch like 047's OC_REGION_ONLY (047 copies repeat MC2_* values as OC_MC_*). TOOL TODO: a unit needing two .rodata
   bindings. Other US-only rows: 016 (4), 044 (3), 046 (2), 060 (2), 007, 042, 049, 058 (2 left), 069: `tools/region.py only --tu X`.
 - Weekly 50% at 19:25Z. VM load was ~22 (s2 KMakeSp runs) and an rtry hung 30 min once; rtry now has --timeout (900 s per verify).
+- 11-26 21:08Z KMakeSp merged by the cycle (s2 a8589ae9, plain C, sidecar 990721-divnop-1104 + as 991111-01-swap). 21:25Z JP FULL
+  PROOF of f751caa7: 3,704/3,704 exact, 0 nonmatching, 0 failed claims; refresh 7f7f7397 merged (5b57d34e) = PROOF BASE. Official
+  link (Next -3) handed to a helper at 21:27Z under withlock.py (it updates reports/linking-latest.json + LINKING.md and commits
+  them on main); if this thread is gone, check git log for that commit, else run Next -3 yourself.
+- US lanes (Daniel 21:09Z via coordinator: five Opus US sessions): us_owners.tsv by TU (18397d0f): s2 044_kanji/016/046, s3
+  060/053/068/081, s6 050/047, s7 072/054/065/004/007/042/045/058/017/026, s8 the 23 small TUs, main 067/071. s2 asks main to
+  full-prove matching-s2 30116289 (044_kanji.h US layout: entry[128] x 24 B at 0x27268, sprite[544] x 32 B at 0x27e68, JP
+  identical) + fe66e615 (US KMakeSp body): `bash /f/.../local-runtime/us2/chain.sh us13 <s2 tip>` (absolute path), then merge
+  the status commit + set-base. Lanes gate their own rows; main proves header commits. worktrees/s6 was the Qwen worker's.
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
