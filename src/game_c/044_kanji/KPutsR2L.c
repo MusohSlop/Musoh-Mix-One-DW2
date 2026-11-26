@@ -17,10 +17,14 @@ enum {
 /* US: the pen position is absolute; the window position stays. */
 static __inline__ void SetWindowPosition(void)
 {
+    int x = kc.x;
+
     kc.cursor_x = 0;
     kc.cursor_y = 0;
-    kc.offset_x = kc.x;
+    kc.offset_x = x;
     kc.offset_y = kc.y;
+    /* FAKEMATCH: zero-byte late use of x lengthens its life so y takes v0 as in the original. */
+    __asm__("" : : "r"(x));
 }
 
 static __inline__ int SetSeat(int seat, int y, int height)
