@@ -8,11 +8,21 @@ typedef struct {
     int time, counter;
 } SeatFade;
 
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+#define SC_BACK_COLOR 0x2720c   /* kc.back_color */
+#define SC_SEAT       0x27228   /* kc.seat */
+#define SC_SEAT_COUNT 0x2caf8
+#else
+#define SC_BACK_COLOR 0x12e10
+#define SC_SEAT       0x12e40
+#define SC_SEAT_COUNT 0x17620
+#endif
 typedef struct SeatContext {
-    char pad0[0x12e10]; unsigned int back_color;
-    char pad1[0x12e40-0x12e14];
+    char pad0[SC_BACK_COLOR]; unsigned int back_color;
+    char pad1[SC_SEAT-(SC_BACK_COLOR+4)];
     struct {int used,unk4,unk8,color;} seat[4];
-    char pad2[0x17620 - 0x12e80];
+    char pad2[SC_SEAT_COUNT - (SC_SEAT+0x40)];
     unsigned int seat_count;
     SeatFade seat_fade[4];
 } SeatContext;
