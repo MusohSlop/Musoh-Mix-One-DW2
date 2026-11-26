@@ -335,10 +335,20 @@ Restart it after it exits. Disable the task only through Daniel.
 - TUs done (header + main units): 016, 044, 046, 047, 050, 051, 053, 054, 059, 060, 068, 072, 081. Next: 026_unitalgo, 034_horse 5, 049_item 4,
   067_stage_init 4, 071_gagedisp 4, 004_view/007_gmain/042_maindata/045_msnd/058_mobcon/065_loading 3, 017_minimap 2, then legacy
   migrations by TU (044 ~50, 047 25, 060 17, 050 14, 053 7, 016 5, 068 5, 081 4, 054 3, 046 3), then US-only functions (tooling first).
+- 11-26 17:44Z merged 9d027051 (072_mainknj, 051_inpyn; US 3,463). 18:10Z merged main-us8 = s4 88423472 (034_horse 2 -> 7, 049_item 4 -> 8:
+  SetItem is now also a src unit from its SDK-assisted source, tier exact-macro): JP 3,703, 0 failed claims, US 3,471 / 85.57%
+  (status commit 4819f005 = PROOF BASE; see the merge line in git log).
+- NOT MERGED YET: s5 cf8e1cf1 (026_unitalgo: no check_jump_attack in the US, US 22 -> 25 of 26 in rtry; 2 legacy units migrated,
+  battle_algo_unit_range1_attack still MISMATCH @0xa2). Next main: candm.py main-us9 cf8e1cf1 (plus any new helper commits), pin15
+  proof.py, refresh.py, region_proof.py --commit --rev R, merge, set-base.
+- rtry hangs: two helpers saw an rtry run hang 20-30 min with nothing running in the guest (one on a migrated unit trying the TU's
+  common 1104 profile instead of its legacy 991111 profile). Like s2's earlier gate hang. Not diagnosed: next main could add a
+  timeout per guest command in rtry.py (vm.run timeout is 1800 s now) and look at what the ssh session waits on.
+- This main thread stopped at about 400k total after the 8 US batches (fresh thread next; start cycle_loop.py).
 ## Next
 
--5. OPEN JOB (Daniel 11-26 15:33Z): US matching now. TU helpers (047_option s4, 050_memcard s5, then 044_kanji, 060_briefing,
-   046_situmes) find the US struct/constant differences; main commits the guarded header, full JP proof (pin15 proof.py), refresh,
+-5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
+   local-runtime/us2/tu_helper_brief.md, one per worktree s4/s5) find the US struct/constant differences; main commits the guarded header, full JP proof (pin15 proof.py), refresh,
    merge, set-base; the cycle then runs the US proof. Then per-row helpers in s4/s5 (rtry.py, gate, record).
 -3. OPEN JOB (Daniel 11-26 08:01Z): when KMakeSp merges (3,704/3,704): main-link-copies is already on main (08:38Z), so: full proof
    of main (local-runtime/pin15 proof.py main), refresh.py, merge --no-ff, merge_all.py --set-base. Then the official
