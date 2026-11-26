@@ -242,9 +242,24 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 07:46Z fresh main thread; watcher restarted (the 07:12Z watcher may still run). 07:50Z gate.py accepts a FAKEMATCH-tagged
   one-line local `register T v asm("$N")` (N 0-31, function body only; s3 r55, decision 10; d54d487d, WORKFLOW_V2 decisions 7
   and 10). Incremental proof PASS (docs/wf is no build input). s3 merges main, gates and records OMakeMsgVifgt (1228a9f5).
+- 11-26 08:10Z hourly cycle merged s3 2ffa178c (OMakeMsgVifgt): 3,703/3,704, 1 left (KMakeSp, s2). Ledger not refreshed (proof base ac88a17a).
+- 11-26 08:01Z DANIEL (project chat, relayed): at 100% link the code, then start the US version. Link rehearsals 08:05Z-08:35Z:
+  plain link_build on main (3,702 from the ledger) verified, rebuilt SHA-256 = original; official wrapper run archived on the PC
+  (artifacts/link-runs/link-20261126-081423-af5d3505, 75 MB). FINDING: .text has 332 more functions (26,760 B) than the inventory,
+  GCC's per-unit static copies of inline header functions (in .mdebug only). Branch main-link-copies 46a8b20e (NOT merged;
+  tools/ change = full proof): tools/inline_copies.py + config/inline_copies.json + link_build inline-copy stage + 2 tests +
+  LINKING.md. Trial with it: 3,702 + 332 copies linked from source, image exact. Copies are not inventory rows (3,704 unchanged).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
+
+-3. OPEN JOB (Daniel 11-26 08:01Z): when KMakeSp merges (3,704/3,704): candidate = main + main-link-copies (merge-tree/commit-tree
+   in plumbing), full proof (local-runtime/pin15 proof.py), refresh.py, merge --no-ff, merge_all.py --set-base. Then the official
+   link: `docs\localun_link_build.ps1 -GuestSource 'wt/mainscratch' -GuestCache 'dw2-cache/main' -BuildArguments
+   @('--out','build/link','--jobs','6')` after vm.sync('mainscratch','main') (no `*>&1` in PS 5.1). Expect 3,704 + 332 copies,
+   retained .text = zero padding only. Update reports/linking-latest.json and LINKING.md's Outputs section; tell the coordinator.
+   Then US: Daniel's go-ahead is given; plan in F:\Claude Decomps\DW2-regions\DW2_region_port_estimate.md (one tree, region
+   guards, per-region ledgers from SLUS_200.79's symtab, --region in check/verify/link). Propose the setup to the coordinator first.
 
 -2. DONE 04:58Z (see State): patch 17 v2 pinned; s3 told through the coordinator. Branches main-pin17 and main-pin17-cand kept as markers.
 -1. DONE 02:48Z (see State). Was: OPEN JOB (coordinator 11-26 02:31Z, s3 r45, approved under decision 10 and the standing approval): patch 16, opt-in cc1 where an
