@@ -156,12 +156,12 @@ static __inline__ void us_set_gour_xyz(BriInitGour *p, int *v, int z)
 static __inline__ void us_set_sprt_uv(BriInitSprt *p, int *v) { p->u0 = v[0]; p->v0 = v[1]; p->u1 = v[2]; p->v1 = v[3]; }
 #define BRI_US_PACKET ((BriInitPacket *)((char *)brbuf + ((*(s32 *)0x70003FFC * (0xD10 - (4 - BRI_EVENTS) * 0x50)) + 0x21C0)))
 #define BRI_US_SPRITES(colour) \
-    for (i = 0; i < 3; i++) { \
-        BriInitSprt *s = &p->spr[i]; \
-        g_init_SpriTex(s, bf_sp_data[i][8] + 80); \
-        {short (*sp)[9] = bf_sp_data; sp += i; us_set_init_data(rect, *sp, gResV_div);} \
+    for (us_i = 0; us_i < 3; us_i++) { \
+        BriInitSprt *s = &p->spr[us_i]; \
+        g_init_SpriTex(s, bf_sp_data[us_i][8] + 80); \
+        {short (*sp)[9] = bf_sp_data; sp += us_i; us_set_init_data(rect, *sp, gResV_div);} \
         us_add_gscreen(rect); us_sll_4(rect); us_set_sprt_xyz(s, rect, 0xfff8); \
-        us_set_init_data(rect, bf_sp_data[i] + 4, 1); us_sll_4(rect); us_set_sprt_uv(s, rect); \
+        us_set_init_data(rect, bf_sp_data[us_i] + 4, 1); us_sll_4(rect); us_set_sprt_uv(s, rect); \
         colour; \
     }
 #endif
@@ -204,6 +204,9 @@ s32 Bri_main(void) {
 #if DW2_REGION >= DW2_REGION_US
     int redraw = 0;
     int rect[4];
+    BriInitPacket *p;
+    BriInitGour *g;
+    int us_i;
 #endif
     s32 var_v0;
     s32 var_v0_2;
@@ -241,10 +244,6 @@ s32 Bri_main(void) {
         while (result == 0) {
 #if DW2_REGION >= DW2_REGION_US
             if ((pad_data & 0x400) && brbuf->stage6628 == 0 && brbuf->menu_fade == 0) {
-                BriInitPacket *p;
-                BriInitGour *g;
-                int i;
-
                 Bri_draw(1);
                 p = BRI_US_PACKET;
                 BRI_US_SPRITES(s->rgba = 0x100000000ULL)
@@ -258,13 +257,9 @@ s32 Bri_main(void) {
                 continue;
             }
             if (redraw != 0) {
-                BriInitPacket *p;
-                BriInitGour *g;
-                int i;
-
                 Bri_draw(1);
                 p = BRI_US_PACKET;
-                BRI_US_SPRITES(if ((unsigned)i < 3) s->rgba = 0x180606060ULL)
+                BRI_US_SPRITES(if ((unsigned)us_i < 3) s->rgba = 0x180606060ULL)
                 g = &p->gour[3];
                 init_gour(g, 1); rect[0] = rect[1] = rect[2] = rect[3] = 0; us_set_gour_xyz(g, rect, 0xfff8);
                 g->v[1].rgba = g->v[0].rgba = 0x180606060ULL;
