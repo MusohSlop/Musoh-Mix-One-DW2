@@ -19,6 +19,22 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r123 (11-26 04:20Z to 06:05Z, KMakeSp only, lead alone, no helper): plain stays 304 (installed). Device line 227 -> 143 at 840 B
+  (FAKEMATCH, NOT installed; local copy docs/local/s2_tools/kmakesp_dev143.c, guest s2/kj/s143.c). How: an annealed random device
+  search (docs/local/s2_tools/hc.py + mut2.py + mut3.py, run as hc4.py; guest s2/kj): mutations insert `"+r"` pins on function-scope
+  vars, dead `1/(E)` traps, asm-fed filler traps, `({ int t_ = kc.F; __asm__("" : "+r"(t_)); t_; })` load pins, delete devices,
+  move or swap lines, swap `+` operands; a size other than 840 B costs +1000 (the first run drifted to 856 B: some dead traps DO emit
+  a beql/break when nothing earlier gates them in sched2). 3 evaluations per step, about 4 steps/s. Three seeds from 227 all settle at
+  143 (flat for 2,000+ steps with restarts); two seeds from plain 304 settle at 259/276. The 143 draft's register map is worse (8/13),
+  so score and map disagree; what is left at 143: regs from X (t2 vs a0) on, kx X+kx ahead of ky/cx, the uv block at 0x24c
+  (ours loads last before first). Hand tries (kj grids v1-v7, ~600 variants): a chain of 4 xa pins with kc.x read after the w trap
+  (p6n4) gives kx v0 but moves ky/lx/ox (262); gating cx/cy behind the filler, filler fed by ky/lx/R/kx/q, xa traps: no gain; trap
+  rule seen in the dumps: the div_trap template prints nothing when it has an anti dependence on an earlier trap_if (sched2 LOG_LINKS).
+  Sibling-style rewrite (coordinator tip from s3's Ls5Make): no close exact sibling with this math in 044_kanji (KPutsSPControl* only
+  share the `(expr) << 4` stores); 30 plain store/temp orders: none below 304. Map reader that parses both columns correctly:
+  docs/local/s2_tools/kj_map.py (the old ki.py/kg.py reader skipped right-column lines with a marker). Next: start the search from
+  143 with block-local scoring (uv block alone), or a fresh plain body; stop it when flat. Helper names used up to kh (kj was the
+  lead's scratch name; next helper kk). Guest scratch pruned (kj/g, d1, d2, c_* removed).
 - r122 (11-26 04:00Z to 04:20Z, KMakeSp only, lead alone, no helper): stays 227 m10 (guest s2/kg/best_227_m10.c, = s2/ki/base.c); plain 304 installed.
   Cause of kx a2 FOUND: local-alloc's INSN_SCHEDULING fake lifetime. block_alloc first tries each qty over [birth-1 insn, death+1 insn]
   and marks that widened window. ox (allocation order 8) is loaded in sched1 the insn right after kx's last use (X+kx plus at t44 slot 2,
