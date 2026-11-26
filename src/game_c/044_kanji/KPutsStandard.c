@@ -28,21 +28,24 @@ static __inline__ void KWindowGridSet(unsigned int width, unsigned int size)
 void KPutsStandard(void)
 {
 #if DW2_REGION >= DW2_REGION_US
+    unsigned int cell;
+
     kc.offset_y = 0;
     kc.centering = 0;
     kc.put_mode = STANDARD_PUT_MODE;
     kc.cursor_x = 0;
     kc.cursor_y = 0;
     kc.x = 16;
+    cell = STANDARD_CELL_SIZE;
     kc.main_color = STANDARD_FOREGROUND_COLOR;
     kc.back_color = STANDARD_BACKGROUND_COLOR;
     kc.win_w = 608;
     kc.win_h = 56;
     kc.frame_color = STANDARD_FOREGROUND_COLOR;
-    kc.glyph_h = STANDARD_CELL_SIZE;
+    kc.glyph_h = cell;
     kc.moji_w = 16;
     kc.offset_x = 0;
-    kc.moji_h = STANDARD_CELL_SIZE;
+    kc.moji_h = cell;
     kc.y = 294;
 #else
     kc.put_mode = STANDARD_PUT_MODE;
