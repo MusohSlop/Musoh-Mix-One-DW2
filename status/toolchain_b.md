@@ -365,3 +365,28 @@ Neither changes a function without an empty-template asm. No unit on main contai
 | s3's OMakeMsgVifgt draft asm12 | 12 on all three |
 
 `gate.py` counts both profiles as their `-divnop-1104` sibling for the same-file profile rule. Archives `dw2-rebuilt-toolchain-divnop-1104-easm.tar.gz` (`5b327743`) and `dw2-rebuilt-toolchain-divnop-1104-easmdel.tar.gz` (`43f61a2d`), hashes in `tools/ee-gcc-variants/PROVENANCE-990721-rebuilt.json`; `docs/local/restore_runtime.sh` extracts both.
+
+## Empty-template asm glued in sched1 (17)
+
+`17-sched1-glue-empty-asm.patch` is a reconstruction for the decomp, not a historical source (decision 10, 11-26, s3's request r48). Patch 16 changes what such an asm does after reload; 17 changes sched1. On stock 990721 a `__asm__("" : "+r"(x))` orders sched1 too (every reader and writer of `x` keeps its side), so a device that gives sched2 the dependence the original needs also moves sched1's order. With 17, before reload a non-volatile asm with an empty template whose operands are pseudo registers, each output also being an input, takes no part in sched1 except for the dependences that keep its operands' values valid:
+
+- `schedule_region` moves it in front of the insn before it (P, line notes skipped) and sets `SCHED_GROUP_P (P)`, so P alone carries hazards, cost and priority, and the two move as one; after the region the asm goes back right after P.
+- `sched_analyze` records only its register dependences on P: P follows the setters of the asm's operands, and the asm counts as a use of each operand, so a later setter follows P. Readers of the operands move freely across it (the empty template leaves their value unchanged).
+- Its LOG_LINKS and the links to it are dropped. Flow's links to it are forward links once readers cross it, and sched2 (which keeps sched1's LOG_LINKS) then had a dependence cycle: the first build (04:28Z, `d7dfb0be`) died in `priority ()` with a stack overflow, reported as SIGSEGV under compile.py.
+- Death notes are rebuilt for the new order. Their number may change when readers cross the asm (it both reads and sets its operand, so it never takes a REG_DEAD note), so the `dead_notes` conservation aborts are skipped in such a region, `REG_N_DEATHS` is kept exact for pseudos, and the asm gets a REG_UNUSED note for each output not live after it. The first build aborted on the `dead_notes != 0` check for five of s3's placements.
+
+After reload the asm is an ordinary insn again, with its dependences on the final order.
+
+| Profile | Build variant | Patches | Effect |
+| --- | --- | --- | --- |
+| `2.9-ee-990721-divnop-1104-eglue` | `divs-1104-eglue` | 02, 15, 17 | as above; after reload stock (dependences and an issue slot) |
+| `2.9-ee-990721-divnop-1104-eglue-easm` | `divs-1104-eglue-easm` | 02, 15, 16, 17 | as above; after reload 16's rule (dependences, no issue slot) |
+
+Neither changes a function without such an asm. Checked 11-26 with the final stripped binaries (eglue cc1 `392f22c3`, cc1plus `56e46967`; eglue-easm cc1 `4c668b8c`, cc1plus `2194809d`):
+
+| Check | Result |
+| --- | --- |
+| 457 exact sidecar units on -divnop-1104 (C and C++), own assembler and flags, compiler swapped | 457 of 457 MATCH (score 0) on -eglue, 457 of 457 on -eglue-easm |
+| s3's SetGraphicMode bf42 draft, `__asm__("" : "+r"(frame));` after some of lines 47-51 (16 placements) | all compile (v1: 5 aborts, 9 SIGSEGV); best 36 (after 47, and after 47 + 51) against 42 without the asm, same on both profiles |
+
+`gate.py` counts both profiles as their `-divnop-1104` sibling for the same-file profile rule. Archives `dw2-rebuilt-toolchain-divnop-1104-eglue.tar.gz` (`dd628ba9`) and `dw2-rebuilt-toolchain-divnop-1104-eglue-easm.tar.gz` (`9606159f`), hashes in `tools/ee-gcc-variants/PROVENANCE-990721-rebuilt.json`; `docs/local/restore_runtime.sh` extracts both.

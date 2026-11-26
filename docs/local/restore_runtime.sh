@@ -133,6 +133,20 @@ if [[ ! -f $easmdel ]]; then
 fi
 verify_file 43f61a2d573c66d18d4bb36fd390f7ba8d4108fa35efc2d8af4a022b9c6a852a "$easmdel"
 
+eglue_name=dw2-rebuilt-toolchain-divnop-1104-eglue.tar.gz
+eglue=$bundled/$eglue_name
+if [[ ! -f $eglue ]]; then
+    eglue=$(archive_path "$eglue_name")
+fi
+verify_file dd628ba99dac67ed3415030f19a35d50edfed28888ea291c83f5231a8a600ecf "$eglue"
+
+eglue_easm_name=dw2-rebuilt-toolchain-divnop-1104-eglue-easm.tar.gz
+eglue_easm=$bundled/$eglue_easm_name
+if [[ ! -f $eglue_easm ]]; then
+    eglue_easm=$(archive_path "$eglue_easm_name")
+fi
+verify_file 9606159f8d230de4581ede1c3d2632054c7673f399032458eaba40be6e959f6d "$eglue_easm"
+
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
 done
@@ -144,6 +158,8 @@ tar -xf "$divolddor" -C "$runtime/ee-gcc-variants"
 tar -xf "$div1104" -C "$runtime/ee-gcc-variants"
 tar -xf "$easm" -C "$runtime/ee-gcc-variants"
 tar -xf "$easmdel" -C "$runtime/ee-gcc-variants"
+tar -xf "$eglue" -C "$runtime/ee-gcc-variants"
+tar -xf "$eglue_easm" -C "$runtime/ee-gcc-variants"
 cp -an "$runtime/ee-gcc/"{ee,lib,runtime,qemu-i386} "$repo/tools/ee-gcc/"
 cp -an "$runtime/ee-gcc-variants/"ee-gcc2.* "$repo/tools/ee-gcc-variants/"
 cp -an "$runtime/mips-binutils/runtime" "$repo/tools/mips-binutils/"
