@@ -15,6 +15,9 @@ int MMcCardChk(int result)
         case 3:
         case 4:
         case 5:
+#if DW2_REGION >= DW2_REGION_US
+        case 6:
+#endif
             Mc2Data.message = 0;
             MusouMCardKPuts();
             return 0;
@@ -38,6 +41,9 @@ int MMcCardChk(int result)
         case 3:
         case 4:
         case 5:
+#if DW2_REGION >= DW2_REGION_US
+        case 6:
+#endif
             return MMcCardChkSub(2, result);
         default:
             break;

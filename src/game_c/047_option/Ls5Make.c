@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 #include "069_setprim.h"
 typedef struct LineColor { int red, green, blue; } LineColor;
 typedef struct LinePacket {
@@ -8,7 +10,7 @@ typedef struct OptionLineWork {
     unsigned char environment[2][0xa0];
     unsigned char messages[2][754][0x90];
     LinePacket packets[2][24];
-    unsigned char gap[0x4af14 - 0x36980];
+    unsigned char gap[(0x4af14 + OC_GROW) - 0x36980];
     int active[24];
 } OptionLineWork;
 extern LineColor opedl_rgb[16];

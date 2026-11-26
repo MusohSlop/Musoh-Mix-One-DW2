@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 #include "044_kanji.h"
 #include "069_setprim.h"
 
@@ -32,7 +34,7 @@ typedef struct OptionWork {
     unsigned char gap[0x38d70 - 0x35180];
     int ended;
     unsigned int ticks;
-    unsigned char tail[0x38eec - 0x38d78];
+    unsigned char tail[(0x38eec + OC_GROW) - 0x38d78];
     OptionMessageList list[173];
 } OptionWork;
 

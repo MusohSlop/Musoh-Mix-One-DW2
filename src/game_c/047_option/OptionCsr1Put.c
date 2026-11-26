@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 #include "003_system.h"
 
 typedef struct OptionCommand {
@@ -48,7 +50,7 @@ typedef struct OptionWork {
     int menu;
     int next_menu;
     int selected;
-    unsigned char tail[0x38eec - 0x38d88];
+    unsigned char tail[(0x38eec + OC_GROW) - 0x38d88];
     OptionMessageList lists[173];
 } OptionWork;
 

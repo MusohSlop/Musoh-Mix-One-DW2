@@ -8,7 +8,7 @@ int Mc2ExtGameLoadOpen(int step)
     switch (step) {
     case 0:
         if (!Mc2Data.work) {
-            Mc2Data.work = memalign(64, 26624);
+            Mc2Data.work = memalign(64, MC2_WORK_BYTES);
         }
         Mc2Data.pending = 0;
         Mc2Data.command = 0;
