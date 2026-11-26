@@ -22,7 +22,7 @@ static inline void NewLine(void)
  kc.offset_x=kc.x;
  kc.offset_y+=kc.moji_h;
 }
-static __inline__ int KMojiWidth(int c)
+static __inline__ int KMojiWidth(short c)
 {
  unsigned char i = c - 32;
 
@@ -43,7 +43,7 @@ int KPutsMain(char *text,int mode,int requested,int wrap)
   c=cursor[0];c1=cursor[1];c2=cursor[2];
   if(c=='\n')NewLine();
   else if(kc.offset_x>=kc.x+(int)kc.win_w){NewLine();if(wrap)cursor--;else if(c!=' ')cursor--;}
-  else if(kc.offset_y>=kc.y+kc.win_h){kc.offset_y=kc.y;kc.offset_x=kc.x;}
+  else if(kc.offset_y>=kc.y+kc.win_h){kc.offset_x=kc.x;kc.offset_y=kc.y;}
   else if(tango_tani_kaigyou(kc.offset_x,kc.x+kc.win_w,(const char *)cursor)){NewLine();if(wrap)cursor--;else if(c!=' ')cursor--;}
   else if(c==0x1b){
    switch(ToUpper(c1)){
