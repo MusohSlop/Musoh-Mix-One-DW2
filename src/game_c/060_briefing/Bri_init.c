@@ -100,7 +100,7 @@ typedef struct BriMainView { int w[0x1000]; } BriMainView;
 
 typedef struct BriSitu { signed char active; unsigned char prefix[0xff]; float x, z; unsigned char rest[8]; } BriSitu;
 typedef struct BriStatus { unsigned char prefix[0x17b0]; short hp; unsigned char attack,defense,rest[0x2c]; } BriStatus;
-typedef struct BriEvents { unsigned char prefix[0x6370]; BfVec4 event_position[4]; } BriEvents;
+typedef struct BriEvents { unsigned char prefix[0x6370 - BRI_SHIFT]; BfVec4 event_position[BRI_EVENTS]; } BriEvents;
 static __inline__ BriModels *models(void) { return (BriModels *)brbuf; }
 static __inline__ void init_stage(float m[4][4],float *rot,float *trans,float light[4][4],float color[4][4])
 {

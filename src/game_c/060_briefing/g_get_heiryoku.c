@@ -1,4 +1,5 @@
 /* briefing.c: g_get_heiryoku (troop strength of a general's army) */
+#include "region.h"
 typedef unsigned char u8;
 
 typedef struct GroupDef {
@@ -32,10 +33,15 @@ int g_get_heiryoku(int side, int general, int mode)
     int total, leader, i;
     GroupInfo *info;
 
+#if DW2_REGION >= DW2_REGION_US
+    /* SLUS_200.79 counts the current soldiers only; mode is unused */
+    total = (&group_info[0][0] + group + side * 255)->soldiers;
+#else
     if (mode == 0)
         total = (&group_info[0][0] + group + side * 255)->def->soldiers;
     else
         total = (&group_info[0][0] + group + side * 255)->soldiers;
+#endif
     leader = 12;
     for (i = 0; i < 12; i++) {
         if (check_on_game(side, i) > 0 && maindata.general[side][i].group == group) {
@@ -47,12 +53,17 @@ int g_get_heiryoku(int side, int general, int mode)
     for (i = 0; i < 255; i++, info++) {
         if (i == group)
             continue;
+#if DW2_REGION >= DW2_REGION_US
+        if (info->leader == leader)
+            total += info->soldiers;
+#else
         if (mode == 0) {
             if (info->leader == leader)
                 total += info->def->soldiers;
         } else if (info->leader == leader) {
             total += info->soldiers;
         }
+#endif
     }
     return total;
 }

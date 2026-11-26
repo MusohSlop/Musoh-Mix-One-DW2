@@ -1,11 +1,13 @@
 /* briefing.c: set_objalpha */
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 typedef struct BriefingBuf {
-    unsigned char pad0[0x6468];
+    unsigned char pad0[0x6468 + BRI_MID];
     float gen_alpha[24];        /* 0x6468: per-general marker alpha */
     float obj_alpha[30];        /* 0x64c8 */
     unsigned char pad6540[0x6674 - 0x6540];
     int select[2];              /* 0x6674 */
-    unsigned char pad667c[0x6720 - 0x667c];
+    unsigned char pad667c[0x6720 - 0x667c - BRI_MID];
     int state[24];              /* 0x6720 */
     unsigned char pad6780[0x69b8 - 0x6780];
     int group[24];              /* 0x69b8: group_info index per general */
