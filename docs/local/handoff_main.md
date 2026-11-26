@@ -345,6 +345,18 @@ Restart it after it exits. Disable the task only through Daniel.
   common 1104 profile instead of its legacy 991111 profile). Like s2's earlier gate hang. Not diagnosed: next main could add a
   timeout per guest command in rtry.py (vm.run timeout is 1800 s now) and look at what the ssh session waits on.
 - This main thread stopped at about 400k total after 6 US batches (fresh thread next; start cycle_loop.py).
+- 11-26 18:54Z fresh main thread (cap 225k). 19:20Z merged 5abdce24 (026_unitalgo, s5 cf8e1cf1): JP 3,703, 0 failed claims, US 3,474 /
+  85.90%, PROOF BASE 96e7dfdd. The first US proof collided with the 19:10Z cycle's region proof (same wt/mainus + rp_us: cycle ALERT
+  'wrote no status/ledger.json', manual run LOST _initSeq): 43cf2d8a adds docs/wf/withlock.py (run under cycle.lock) and standalone
+  region_proof.py now holds cycle.lock. Proof chain in one command: `bash local-runtime/us2/chain.sh LABEL TIP...` (candm, pin15
+  proof.py, refresh.py, region_proof --commit; holds the lock; logs us2/proof_LABEL.log, refresh_LABEL.log); then merge --no-ff the
+  status commit (region_us.json status_commit_unmerged) and merge_all.py --set-base it.
+- US-only functions: DONE as tooling on branch main-usnew dea0e7dd (worktree worktrees/t1, guest session t1; NOT MERGED YET, tools/
+  change -> full JP proof): region-only units (sidecar functions [] + functions_us [US addrs], file under #if DW2_REGION >= US;
+  JP load_wave skips them), check_changed/gate step 8/rtry (+ --timeout 900 s, 120 s per other guest command), region.py `only`
+  listing, tests/test_region_only.py; GetEventTable/SetEventTable (058) US-exact in rtry, JP 14/14.
+- Helpers running at 19:25Z (uncommitted in their worktrees): s4 067_stage_init + 071_gagedisp, s5 047_option legacy migrations,
+  t1 050_memcard US-only rows (27). Next batch: chain.sh us10 dea0e7dd + main-committed s4/s5 helper commits.
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
