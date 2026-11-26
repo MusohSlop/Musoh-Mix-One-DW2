@@ -653,9 +653,9 @@ block_117:
                 case 0:                             /* switch 5 */
 #if DW2_REGION >= DW2_REGION_US
                     g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
-                    for (general_count = 11; general_count >= 0; general_count--) brbuf->general_name[general_count] = -1;
-                    for (general_count = 7; general_count >= 0; general_count--) brbuf->text_handle[general_count] = -1;
-                    for (general_count = 1; general_count >= 0; general_count--) (&brbuf->item_id)[general_count] = -1;   /* item_id, item_old */
+                    for (temp_a1_2 = 11; temp_a1_2 >= 0; temp_a1_2--) brbuf->general_name[temp_a1_2] = -1;
+                    for (temp_a1_2 = 7; temp_a1_2 >= 0; temp_a1_2--) brbuf->text_handle[temp_a1_2] = -1;
+                    for (temp_a1_2 = 1; temp_a1_2 >= 0; temp_a1_2--) (&brbuf->item_id)[temp_a1_2] = -1;   /* item_id, item_old */
                     brbuf->text_id = -1;
                     brbuf->menu_fade = 0;
                     brbuf->scroll = brbuf->stage6628 << 5;
