@@ -29,8 +29,8 @@ void set_situation_disp(void)
                 }
             } else if (situation_data.count) {
                 situation_data.state = 1;
-                situation_data.interval = 0x40100;
-                situation_data.interval = set_message(256);
+                situation_data.interval = SITU_NO_WINDOW;
+                situation_data.interval = set_message(SITU_NO_TEXT);
                 KWindowSetCentering(0);
             } else {
                 set_situation_minimap(0, 0);
