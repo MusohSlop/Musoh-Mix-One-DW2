@@ -4,7 +4,7 @@
 # .note.gnu.build-id still depends on OUT_DIR (the pinned ones were built with OUT_DIR
 # /home/user/dw2/toolchain-src/final2/<variant>). Compare other builds after
 # objcopy --remove-section=.note.gnu.build-id.
-# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT [TARGETS]   (VARIANT: plain | divs | shortloop | shortloop-recount | olddor | divs-olddor | divs-1104 | divs-1104-easm | divs-1104-easmdel | divs-1104-eglue | divs-1104-eglue-easm)
+# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT [TARGETS]   (VARIANT: plain | divs | shortloop | shortloop-recount | olddor | divs-olddor | divs-1104 | divs-1104-easm | divs-1104-easmdel | divs-1104-eglue | divs-1104-eglue-easm | divs-1104-edetach | divs-1104-edetach-easm)
 #   TARGETS   space-separated frontends to build (default "cc1"; "cc1 cc1plus" adds the C++ frontend)
 #   SRC_TREE  pristine checkout of tag src-2.9-ee-990721 (commit 0c1831e73679ff6f19bcd5e20d0cc320137f8579)
 #   OUT_DIR   scratch build directory (created; must not exist)
@@ -63,13 +63,14 @@ case $VARIANT in
   # divs-1104 plus 17: before reload a non-volatile empty-template asm on pseudo operands (outputs also inputs) takes no
   # part in sched1 beyond staying after its operands' setters (it stays right after the insn before it); after reload it
   # is scheduled as stock (-eglue) or with 16's no-slot rule (-eglue-easm). 17b: flow never deletes such an asm as dead.
-  divs-1104-eglue|divs-1104-eglue-easm) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
+  # 17c (-edetach, -edetach-easm): such an asm is taken out of the insn chain for sched1 instead (its deaths go to the
+  # insn before it that reads the register last) and put back right after the insn before it once sched1 is done.
+  divs-1104-eglue|divs-1104-eglue-easm|divs-1104-edetach|divs-1104-edetach-easm) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
     patch -p1 < "$PATCHES/15-reload-reg-used.patch"
-    if [ "$VARIANT" = divs-1104-eglue-easm ]; then
-      patch -p1 < "$PATCHES/16-sched-empty-asm.patch"
-    fi
+    case $VARIANT in *-easm) patch -p1 < "$PATCHES/16-sched-empty-asm.patch" ;; esac
     patch -p1 < "$PATCHES/17-sched1-glue-empty-asm.patch"
-    patch -p1 < "$PATCHES/17b-flow-keep-glued-asm.patch" ;;
+    patch -p1 < "$PATCHES/17b-flow-keep-glued-asm.patch"
+    case $VARIANT in *-edetach*) patch -p1 < "$PATCHES/17c-sched1-detach-glued-asm.patch" ;; esac ;;
   *) echo "unknown variant $VARIANT" >&2; exit 2 ;;
 esac
 HOSTCC="gcc -m32 -std=gnu89 -fcommon -w -O1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -fno-pie"
