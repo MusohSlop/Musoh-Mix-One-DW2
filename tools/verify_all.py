@@ -349,6 +349,9 @@ def main():
     ap.add_argument('--out', type=Path, default=ROOT / 'build/verify')
     ap.add_argument('--status', type=Path, help='status directory (default status/, or status/<region>)')
     ap.add_argument('--region', help='check against a region executable (config/regions/<region>); default: Japan')
+    ap.add_argument('--only-source', action='append', default=[], metavar='PATH',
+                    help='check only the wave units of these sources (repo-relative source or .unit.json path, '
+                         'repeatable); writes OUT/units.json instead of the status files (docs/wf/gate.py)')
     a = ap.parse_args()
     global REGION, REGION_DEFINE
     rinv = None
@@ -388,6 +391,17 @@ def main():
     dup = sorted(i for i, n in ids.items() if n > 1)
     if dup:
         sys.exit('duplicate unit ids: %s' % ', '.join(dup[:10]))
+    if a.only_source:
+        want = {Path(p).as_posix() for p in a.only_source}
+
+        def picked(u):
+            if u['kind'] != 'wave':
+                return False
+            return (Path(u['source']).relative_to(u['root']).as_posix() in want
+                    or Path(u['sidecar']).as_posix() in want)
+        units = [u for u in units if picked(u)]
+        found = {Path(u['source']).relative_to(u['root']).as_posix() for u in units} | {Path(u['sidecar']).as_posix() for u in units}
+        unmatched = sorted(want - found)
     for u in units:
         if str(out).startswith(u['root'].rstrip('/') + '/') and Path(u['root']) != ROOT:
             sys.exit('refusing to write build output inside %s' % u['root'])
@@ -403,6 +417,20 @@ def main():
             results[r['id']] = r
             if n % 100 == 0:
                 print('%d/%d units, %.0f s' % (n, len(units), time.time() - t0), file=sys.stderr, flush=True)
+
+    if a.only_source:
+        doc = dict(region=a.region, unmatched_paths=unmatched, seconds=round(time.time() - t0, 1),
+                   units=[dict(id=u['id'], sidecar=Path(u['sidecar']).as_posix(), claim=u['claim'], tier=u['tier'],
+                               error=results[u['id']]['error'],
+                               functions={hex(k): dict(result=v, region_address=(hex(REGION_MAP[k]) if k in REGION_MAP else None)
+                                                       if REGION is not None else hex(k))
+                                          for k, v in sorted(results[u['id']]['functions'].items())})
+                          for u in units])
+        (out / 'units.json').write_text(json.dumps(doc, indent=1) + chr(10))
+        print(json.dumps(dict(units=len(units), functions=sum(len(x['functions']) for x in doc['units']),
+                              match=sum(1 for x in doc['units'] for f in x['functions'].values() if f['result'] == 'MATCH'),
+                              unmatched_paths=unmatched, seconds=doc['seconds'])))
+        return 0
 
     # ---------------- per-function state: fresh MATCH only; best tier wins (exact > exact-macro)
     best = {}            # addr -> (tier, unit id)
