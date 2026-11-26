@@ -6,8 +6,12 @@ typedef struct Anim{unsigned int active;unsigned char pad[36];}Anim;
 typedef struct State{unsigned char pad[0x27268];Line entry[128];Sprite sprite[544];unsigned char pad2[16];unsigned int used[544];unsigned char pad3[0x2cba0-0x2caf8];Anim anim[544][2];Anim str[256];}State;
 extern State kc;
 extern void KPutsVifcodeSort(void);
+/* The US original keeps a frame and calls KPutsVifcodeSort with jal instead of a tail call:
+   the call sat inside a statement loop (a do/while(0) macro); cc1 declines a sibcall while a
+   loop nest is open (calls.c stmt_loop_nest_empty). */
+#define KPUTS_SORT() do KPutsVifcodeSort(); while (0)
 static __inline__ void ptcon(unsigned int id){if(kc.sprite[id].active){kc.used[kc.sprite[id].index]=0;kc.sprite[id].active=0;kc.anim[id][0].active=0;kc.anim[id][1].active=0;}}
-void KPutsPlconClear(unsigned int id){if(id<128&&kc.entry[id].active){unsigned int start=kc.entry[id].start,end=kc.entry[id].end;for(;start<=end;start++)ptcon(start);kc.entry[id].active=0;kc.str[id].active=0;KPutsVifcodeSort();}}
+void KPutsPlconClear(unsigned int id){if(id<128&&kc.entry[id].active){unsigned int start=kc.entry[id].start,end=kc.entry[id].end;for(;start<=end;start++)ptcon(start);kc.entry[id].active=0;kc.str[id].active=0;KPUTS_SORT();}}
 #else
 typedef struct Entry {unsigned int active,pad,start,end;} Entry;
 typedef struct Anim {unsigned int active;unsigned char pad[36];} Anim;
