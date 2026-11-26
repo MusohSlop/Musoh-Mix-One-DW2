@@ -1,0 +1,2338 @@
+{
+ "source": "inputs/extracted/SLPM_620.05 .mdebug procedures not in functions.csv",
+ "count": 332,
+ "copies": [
+  {
+   "address": "0x2c97a0",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 95,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2c9838",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 95,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2c98d8",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 95,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2c9bd0",
+   "name": "_$_8CTexture",
+   "fd": 97,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2c9c60",
+   "name": "MEMFREE",
+   "fd": 98,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2c9c68",
+   "name": "Unit__7CMatrix",
+   "fd": 99,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2c9c70",
+   "name": "Unit__7CVector",
+   "fd": 99,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2c9c90",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 97,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2cac68",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 101,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2cad00",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 101,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2cada0",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 101,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2cae38",
+   "name": "_$_8CTexture",
+   "fd": 102,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2caec8",
+   "name": "MEMFREE",
+   "fd": 103,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2caed8",
+   "name": "Unit__7CMatrix",
+   "fd": 104,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2caee0",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 102,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2cc3b8",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 106,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2cc450",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 106,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2cc4f0",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 106,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2cc588",
+   "name": "_$_8CTexture",
+   "fd": 107,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2cc618",
+   "name": "MEMFREE",
+   "fd": 108,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2cc620",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 109,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2cc628",
+   "name": "Unit__7CMatrix",
+   "fd": 109,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2cc630",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 107,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2cd718",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 111,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2cd7b0",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 111,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2cd850",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 111,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2cda58",
+   "name": "_$_8CTexture",
+   "fd": 113,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2cdae8",
+   "name": "MEMFREE",
+   "fd": 114,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2cdaf0",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 115,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2cdaf8",
+   "name": "Unit__7CMatrix",
+   "fd": 115,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2cdb00",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 113,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2cf488",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 117,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2cf520",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 117,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2cf5c0",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 117,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2cf918",
+   "name": "_$_8CTexture",
+   "fd": 120,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2cf9a8",
+   "name": "MEMFREE",
+   "fd": 121,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2cf9b0",
+   "name": "Unit__7CMatrix",
+   "fd": 122,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2cf9b8",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 120,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2d2f10",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 124,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2d2fa8",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 124,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2d3048",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 124,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2d3620",
+   "name": "_$_8CTexture",
+   "fd": 129,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2d36b0",
+   "name": "MEMFREE",
+   "fd": 130,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2d36f0",
+   "name": "RotateX__7CMatrixf",
+   "fd": 132,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2d36f8",
+   "name": "Unit__7CMatrix",
+   "fd": 132,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2d3710",
+   "name": "Unit__7CVector",
+   "fd": 132,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2d3738",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 129,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2d4188",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 134,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2d4220",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 134,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2d42c0",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 134,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2d4410",
+   "name": "_$_8CTexture",
+   "fd": 136,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2d44a0",
+   "name": "MEMFREE",
+   "fd": 137,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2d44e0",
+   "name": "RotateY__7CMatrixf",
+   "fd": 138,
+   "file": "Math3D.h",
+   "namesake": "0x2c9150"
+  },
+  {
+   "address": "0x2d44e8",
+   "name": "RotateX__7CMatrixf",
+   "fd": 138,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2d44f0",
+   "name": "Unit__7CMatrix",
+   "fd": 138,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2d44f8",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 136,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2d50f8",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 140,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2d5190",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 140,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2d5230",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 140,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2d5388",
+   "name": "_$_8CTexture",
+   "fd": 142,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2d5418",
+   "name": "MEMFREE",
+   "fd": 143,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2d5458",
+   "name": "RotateY__7CMatrixf",
+   "fd": 144,
+   "file": "Math3D.h",
+   "namesake": "0x2c9150"
+  },
+  {
+   "address": "0x2d5460",
+   "name": "RotateX__7CMatrixf",
+   "fd": 144,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2d5468",
+   "name": "Unit__7CMatrix",
+   "fd": 144,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2d5470",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 142,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2d5f60",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 146,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2d5ff8",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 146,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2d6098",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 146,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2d6220",
+   "name": "_$_8CTexture",
+   "fd": 149,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2d62b0",
+   "name": "MEMFREE",
+   "fd": 150,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2d62f0",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 149,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2d7960",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 152,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2d79f8",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 152,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2d7a98",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 152,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2d7c48",
+   "name": "_$_8CTexture",
+   "fd": 155,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2d7cd8",
+   "name": "MEMFREE",
+   "fd": 156,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2d7d18",
+   "name": "RotateX__7CMatrixf",
+   "fd": 157,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2d7d20",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 157,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2d7d28",
+   "name": "Unit__7CMatrix",
+   "fd": 157,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2d7d30",
+   "name": "Unit__7CVector",
+   "fd": 157,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2d7d50",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 155,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2d8418",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 159,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2d84b0",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 159,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2d8550",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 159,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2d86a0",
+   "name": "_$_8CTexture",
+   "fd": 161,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2d8730",
+   "name": "MEMFREE",
+   "fd": 162,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2d8770",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 161,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2d8f30",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 164,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2d8fc8",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 164,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2d9068",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 164,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2d9238",
+   "name": "_$_8CTexture",
+   "fd": 167,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2d92c8",
+   "name": "MEMFREE",
+   "fd": 168,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2d9308",
+   "name": "MakePacket__7CSprite",
+   "fd": 166,
+   "file": "SpriteManager.h",
+   "namesake": "0x2d3510"
+  },
+  {
+   "address": "0x2d93c8",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 167,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2d9440",
+   "name": "FTOI4__7CVectorPi",
+   "fd": 169,
+   "file": "Math3D.h",
+   "namesake": "0x2d3700"
+  },
+  {
+   "address": "0x2db1e0",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 171,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2db278",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 171,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2db318",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 171,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2db4b8",
+   "name": "SetSize__7CSpriteff",
+   "fd": 173,
+   "file": "SpriteManager.h",
+   "namesake": "0x2d91b8"
+  },
+  {
+   "address": "0x2db4c8",
+   "name": "SetPosition__7CSpriteff",
+   "fd": 173,
+   "file": "SpriteManager.h",
+   "namesake": "0x2d9208"
+  },
+  {
+   "address": "0x2db4f8",
+   "name": "_$_8CTexture",
+   "fd": 174,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2db588",
+   "name": "MEMFREE",
+   "fd": 175,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2db5c8",
+   "name": "RotateX__7CMatrixf",
+   "fd": 176,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2db5d0",
+   "name": "Unit__7CMatrix",
+   "fd": 176,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2db5d8",
+   "name": "MakePacket__7CSprite",
+   "fd": 173,
+   "file": "SpriteManager.h",
+   "namesake": "0x2d3510"
+  },
+  {
+   "address": "0x2db698",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 174,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2db710",
+   "name": "FTOI4__7CVectorPi",
+   "fd": 176,
+   "file": "Math3D.h",
+   "namesake": "0x2d3700"
+  },
+  {
+   "address": "0x2dca70",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 178,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2dcb08",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 178,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2dcba8",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 178,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2dcd48",
+   "name": "_$_8CTexture",
+   "fd": 180,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2dcdd8",
+   "name": "MEMFREE",
+   "fd": 181,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2dce18",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 182,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2dce20",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 180,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2ddd98",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 184,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2dde30",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 184,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2dded0",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 184,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2de040",
+   "name": "_$_8CTexture",
+   "fd": 186,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2de0d0",
+   "name": "MEMFREE",
+   "fd": 187,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2de110",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 186,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2df710",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 189,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2df7a8",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 189,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2df848",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 189,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2df9c8",
+   "name": "_$_8CTexture",
+   "fd": 191,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2dfa58",
+   "name": "MEMFREE",
+   "fd": 192,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2dfa98",
+   "name": "RotateY__7CMatrixf",
+   "fd": 193,
+   "file": "Math3D.h",
+   "namesake": "0x2c9150"
+  },
+  {
+   "address": "0x2dfaa0",
+   "name": "RotateX__7CMatrixf",
+   "fd": 193,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2dfaa8",
+   "name": "Unit__7CMatrix",
+   "fd": 193,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2dfab0",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 191,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2e0d78",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 195,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2e0e10",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 195,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2e0eb0",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 195,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2e10d8",
+   "name": "_$_8CTexture",
+   "fd": 198,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2e1168",
+   "name": "MEMFREE",
+   "fd": 199,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2e1188",
+   "name": "RotateY__7CMatrixf",
+   "fd": 200,
+   "file": "Math3D.h",
+   "namesake": "0x2c9150"
+  },
+  {
+   "address": "0x2e1190",
+   "name": "RotateX__7CMatrixf",
+   "fd": 200,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2e1198",
+   "name": "Unit__7CMatrix",
+   "fd": 200,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2e11d8",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 198,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2e3f08",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 202,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2e3fa0",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 202,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2e4040",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 202,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2e47d0",
+   "name": "SetCamera__7CCameraR7CVectorT1f",
+   "fd": 205,
+   "file": "Camera.h",
+   "namesake": "0x2d61f0"
+  },
+  {
+   "address": "0x2e4840",
+   "name": "_$_8CTexture",
+   "fd": 207,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2e48d0",
+   "name": "MEMFREE",
+   "fd": 208,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2e4910",
+   "name": "__aml__7CVectorRC7CMatrix",
+   "fd": 209,
+   "file": "Math3D.h",
+   "namesake": "0x2c9168"
+  },
+  {
+   "address": "0x2e4918",
+   "name": "Unit__7CVector",
+   "fd": 209,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2e4940",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 207,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2e8ba0",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 211,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2e8c38",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 211,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2e9350",
+   "name": "_$_8CTexture",
+   "fd": 214,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2e93e0",
+   "name": "MEMFREE",
+   "fd": 215,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2e9570",
+   "name": "Translate__7CMatrixRC7CVector",
+   "fd": 216,
+   "file": "Math3D.h",
+   "namesake": "0x2e1170"
+  },
+  {
+   "address": "0x2e9580",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 216,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2e9590",
+   "name": "Unit__7CMatrix",
+   "fd": 216,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2e95d0",
+   "name": "__aml__7CVectorRC7CMatrix",
+   "fd": 216,
+   "file": "Math3D.h",
+   "namesake": "0x2c9168"
+  },
+  {
+   "address": "0x2e95d8",
+   "name": "Unit__7CVector",
+   "fd": 216,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2e95f8",
+   "name": "__opRA3_f__7CVector",
+   "fd": 216,
+   "file": "Math3D.h",
+   "namesake": "0x2e4938"
+  },
+  {
+   "address": "0x2e9680",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 214,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2eaee0",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 218,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2eaf78",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 218,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2eb588",
+   "name": "_$_8CTexture",
+   "fd": 219,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2eb620",
+   "name": "ZeroClear__9CVector3N",
+   "fd": 221,
+   "file": "NdimGeometry.h",
+   "namesake": "0x2e9330"
+  },
+  {
+   "address": "0x2eb638",
+   "name": "_$_9CVector3N",
+   "fd": 221,
+   "file": "NdimGeometry.h",
+   "namesake": "0x2e9348"
+  },
+  {
+   "address": "0x2eb640",
+   "name": "MEMFREE",
+   "fd": 222,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2eb650",
+   "name": "__ami__7CVectorRC7CVector",
+   "fd": 223,
+   "file": "Math3D.h",
+   "namesake": "0x2e9598"
+  },
+  {
+   "address": "0x2eb660",
+   "name": "__apl__7CVectorRC7CVector",
+   "fd": 223,
+   "file": "Math3D.h",
+   "namesake": "0x2e95a8"
+  },
+  {
+   "address": "0x2eb670",
+   "name": "__aml__7CVectorf",
+   "fd": 223,
+   "file": "Math3D.h",
+   "namesake": "0x2e95c0"
+  },
+  {
+   "address": "0x2eb678",
+   "name": "Normalize__7CVector",
+   "fd": 223,
+   "file": "Math3D.h",
+   "namesake": "0x2e95c8"
+  },
+  {
+   "address": "0x2eb680",
+   "name": "Unit__7CVector",
+   "fd": 223,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2eb6a0",
+   "name": "__opRA3_f__7CVector",
+   "fd": 223,
+   "file": "Math3D.h",
+   "namesake": "0x2e4938"
+  },
+  {
+   "address": "0x2eb6a8",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 219,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2eb7a0",
+   "name": "_$_t8_CVector1Z7CVector",
+   "fd": 221,
+   "file": "NdimGeometry.h",
+   "namesake": "0x2e9600"
+  },
+  {
+   "address": "0x2eb980",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 225,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2eba18",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 225,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2ebab8",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 225,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2ebc20",
+   "name": "_$_8CTexture",
+   "fd": 227,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2ebcb0",
+   "name": "MEMFREE",
+   "fd": 228,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2ebcb8",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 227,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2ec058",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 230,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2ec0f0",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 230,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2ec190",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 230,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2ec228",
+   "name": "_$_8CTexture",
+   "fd": 231,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2ec2b8",
+   "name": "MEMFREE",
+   "fd": 232,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2ec2c0",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 231,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2ec598",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 235,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2ec630",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 235,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2ec9b8",
+   "name": "__Q213CBaseModelObj11SMotionInfo",
+   "fd": 237,
+   "file": "ModelObj.h",
+   "namesake": "0x2d3608"
+  },
+  {
+   "address": "0x2ec9d0",
+   "name": "_$_8CTexture",
+   "fd": 238,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2eca60",
+   "name": "MEMFREE",
+   "fd": 239,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2eca68",
+   "name": "RotateX__7CMatrixf",
+   "fd": 240,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2eca70",
+   "name": "Unit__7CMatrix",
+   "fd": 240,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2eca78",
+   "name": "Unit__7CVector",
+   "fd": 240,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2eca98",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 238,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2ecfe8",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 242,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2ed080",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 242,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2eda70",
+   "name": "__Q213CBaseModelObj11SMotionInfo",
+   "fd": 244,
+   "file": "ModelObj.h",
+   "namesake": "0x2d3608"
+  },
+  {
+   "address": "0x2eda88",
+   "name": "_$_8CTexture",
+   "fd": 245,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2edb18",
+   "name": "MEMFREE",
+   "fd": 246,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2edb20",
+   "name": "RotateX__7CMatrixf",
+   "fd": 247,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2edb28",
+   "name": "__aml__7CMatrixRC7CMatrix",
+   "fd": 247,
+   "file": "Math3D.h",
+   "namesake": "0x2e9588"
+  },
+  {
+   "address": "0x2edb30",
+   "name": "Unit__7CMatrix",
+   "fd": 247,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2edb38",
+   "name": "Unit__7CVector",
+   "fd": 247,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2edb58",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 245,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2edbd0",
+   "name": "Mult__7CMatrixRC7CMatrix",
+   "fd": 247,
+   "file": "Math3D.h",
+   "namesake": "0x2e96f8"
+  },
+  {
+   "address": "0x2edc08",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 247,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2ee330",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 249,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2ee3c8",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 249,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2ee590",
+   "name": "_$_8CTexture",
+   "fd": 251,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2ee620",
+   "name": "MEMFREE",
+   "fd": 252,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2ee628",
+   "name": "Translate__7CMatrixRC7CVector",
+   "fd": 253,
+   "file": "Math3D.h",
+   "namesake": "0x2e1170"
+  },
+  {
+   "address": "0x2ee638",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 253,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2ee640",
+   "name": "Unit__7CMatrix",
+   "fd": 253,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2ee648",
+   "name": "Unit__7CVector",
+   "fd": 253,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2ee668",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 251,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2ee860",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 255,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2ee8f8",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 255,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2eeac0",
+   "name": "_$_8CTexture",
+   "fd": 257,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2eeb50",
+   "name": "MEMFREE",
+   "fd": 258,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2eeb58",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 257,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2ef0b8",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 260,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2ef150",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 260,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2ef1f0",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 260,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2ef288",
+   "name": "_$_8CTexture",
+   "fd": 261,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2ef318",
+   "name": "MEMFREE",
+   "fd": 262,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2ef320",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 261,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2ef398",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 264,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2ef430",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 264,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2ef4d0",
+   "name": "_$_8CTexture",
+   "fd": 265,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2ef560",
+   "name": "MEMFREE",
+   "fd": 266,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2ef568",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 265,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2f0e80",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 269,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2f0f18",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 269,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2f0fb8",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 269,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2f11e8",
+   "name": "_$_8CTexture",
+   "fd": 271,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2f1278",
+   "name": "MEMFREE",
+   "fd": 272,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2f1280",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 273,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2f1288",
+   "name": "Unit__7CMatrix",
+   "fd": 273,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2f1290",
+   "name": "OuterProduct__FRA3_fRA3_CfT1",
+   "fd": 273,
+   "file": "Math3D.h",
+   "namesake": "0x2eb648"
+  },
+  {
+   "address": "0x2f1298",
+   "name": "__apl__7CVectorRC7CVector",
+   "fd": 273,
+   "file": "Math3D.h",
+   "namesake": "0x2e95a8"
+  },
+  {
+   "address": "0x2f12a8",
+   "name": "__aml__7CVectorf",
+   "fd": 273,
+   "file": "Math3D.h",
+   "namesake": "0x2e95c0"
+  },
+  {
+   "address": "0x2f12b0",
+   "name": "Normalize__7CVector",
+   "fd": 273,
+   "file": "Math3D.h",
+   "namesake": "0x2e95c8"
+  },
+  {
+   "address": "0x2f12b8",
+   "name": "__aml__7CVectorRC7CMatrix",
+   "fd": 273,
+   "file": "Math3D.h",
+   "namesake": "0x2c9168"
+  },
+  {
+   "address": "0x2f12c0",
+   "name": "Unit__7CVector",
+   "fd": 273,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2f12e0",
+   "name": "__opRA3_f__7CVector",
+   "fd": 273,
+   "file": "Math3D.h",
+   "namesake": "0x2e4938"
+  },
+  {
+   "address": "0x2f12e8",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 271,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2f2428",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 275,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2f24c0",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 275,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2f2560",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 275,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2f2b60",
+   "name": "SetScale__7CSpriteff",
+   "fd": 278,
+   "file": "SpriteManager.h",
+   "namesake": "0x2d91c8"
+  },
+  {
+   "address": "0x2f2b80",
+   "name": "SetPosition__7CSpriteff",
+   "fd": 278,
+   "file": "SpriteManager.h",
+   "namesake": "0x2d9208"
+  },
+  {
+   "address": "0x2f2bb0",
+   "name": "SetAmbientColor__13CLightManagerfff",
+   "fd": 279,
+   "file": "LightManager.h",
+   "namesake": "0x2c8ef8"
+  },
+  {
+   "address": "0x2f2bc0",
+   "name": "SetLightColor__13CLightManagerifff",
+   "fd": 279,
+   "file": "LightManager.h",
+   "namesake": "0x2c8f08"
+  },
+  {
+   "address": "0x2f2be0",
+   "name": "SetLightDirection__13CLightManagerifff",
+   "fd": 279,
+   "file": "LightManager.h",
+   "namesake": "0x2c8f28"
+  },
+  {
+   "address": "0x2f2c58",
+   "name": "SetFog__7CCameraffUc",
+   "fd": 280,
+   "file": "Camera.h",
+   "namesake": "0x2c8f58"
+  },
+  {
+   "address": "0x2f2d50",
+   "name": "SetFov__7CCameraf",
+   "fd": 280,
+   "file": "Camera.h",
+   "namesake": "0x2e47c8"
+  },
+  {
+   "address": "0x2f2d58",
+   "name": "SetCamera__7CCameraR7CVectorT1f",
+   "fd": 280,
+   "file": "Camera.h",
+   "namesake": "0x2d61f0"
+  },
+  {
+   "address": "0x2f2d88",
+   "name": "_$_7CCamera",
+   "fd": 280,
+   "file": "Camera.h",
+   "namesake": "0x2c9050"
+  },
+  {
+   "address": "0x2f2db0",
+   "name": "__tf7CCamera",
+   "fd": 280,
+   "file": "Camera.h",
+   "namesake": "0x2c9078",
+   "bindings": {
+    "sections": {
+     ".rodata": {
+      "section": ".rodata",
+      "offset": "0x10548"
+     }
+    }
+   }
+  },
+  {
+   "address": "0x2f2e90",
+   "name": "_$_8CTexture",
+   "fd": 282,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2f2f20",
+   "name": "MEMFREE",
+   "fd": 283,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2f2f60",
+   "name": "RotateY__7CMatrixf",
+   "fd": 285,
+   "file": "Math3D.h",
+   "namesake": "0x2c9150"
+  },
+  {
+   "address": "0x2f2f68",
+   "name": "RotateX__7CMatrixf",
+   "fd": 285,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2f2f70",
+   "name": "Unit__7CMatrix",
+   "fd": 285,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2f2f78",
+   "name": "__aml__7CVectorRC7CMatrix",
+   "fd": 285,
+   "file": "Math3D.h",
+   "namesake": "0x2c9168"
+  },
+  {
+   "address": "0x2f2f80",
+   "name": "Unit__7CVector",
+   "fd": 285,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2f2fe0",
+   "name": "MakePacket__7CSprite",
+   "fd": 278,
+   "file": "SpriteManager.h",
+   "namesake": "0x2d3510"
+  },
+  {
+   "address": "0x2f3220",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 282,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2f3298",
+   "name": "FTOI4__7CVectorPi",
+   "fd": 285,
+   "file": "Math3D.h",
+   "namesake": "0x2d3700"
+  },
+  {
+   "address": "0x2f6518",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 287,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2f65b0",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 287,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2f6f90",
+   "name": "__Q213CBaseModelObj11SMotionInfo",
+   "fd": 288,
+   "file": "ModelObj.h",
+   "namesake": "0x2d3608"
+  },
+  {
+   "address": "0x2f74b0",
+   "name": "_$_Q210CModelData12SSkeletonObj",
+   "fd": 288,
+   "file": "ModelObj.h",
+   "namesake": "0x2f3180"
+  },
+  {
+   "address": "0x2f7508",
+   "name": "_$_8CTexture",
+   "fd": 289,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2f7598",
+   "name": "MEMFREE",
+   "fd": 290,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2f75d8",
+   "name": "Inverse__7CMatrix",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2e93e8"
+  },
+  {
+   "address": "0x2f7760",
+   "name": "Translate__7CMatrixRC7CVector",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2e1170"
+  },
+  {
+   "address": "0x2f7770",
+   "name": "RotateZ__7CMatrixf",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2e1180"
+  },
+  {
+   "address": "0x2f7778",
+   "name": "RotateY__7CMatrixf",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2c9150"
+  },
+  {
+   "address": "0x2f7780",
+   "name": "RotateX__7CMatrixf",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2f7788",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2f7790",
+   "name": "__aml__7CMatrixRC7CMatrix",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2e9588"
+  },
+  {
+   "address": "0x2f7798",
+   "name": "Unit__7CMatrix",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2f77a0",
+   "name": "__adv__7CVectorf",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2e95b8"
+  },
+  {
+   "address": "0x2f77a8",
+   "name": "__aml__7CVectorRC7CMatrix",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2c9168"
+  },
+  {
+   "address": "0x2f77b0",
+   "name": "Unit__7CVector",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2f77d0",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 289,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2f7848",
+   "name": "Mult__7CMatrixRC7CMatrix",
+   "fd": 291,
+   "file": "Math3D.h",
+   "namesake": "0x2e96f8"
+  },
+  {
+   "address": "0x2f7b78",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 293,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2f7c10",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 293,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2f7e90",
+   "name": "_$_8CTexture",
+   "fd": 295,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2f7f20",
+   "name": "MEMFREE",
+   "fd": 296,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2f7f28",
+   "name": "Translate__7CMatrixRC7CVector",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2e1170"
+  },
+  {
+   "address": "0x2f7f38",
+   "name": "RotateZ__7CMatrixf",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2e1180"
+  },
+  {
+   "address": "0x2f7f40",
+   "name": "RotateY__7CMatrixf",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2c9150"
+  },
+  {
+   "address": "0x2f7f48",
+   "name": "RotateX__7CMatrixf",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2f7f50",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2f7f58",
+   "name": "__aml__7CMatrixRC7CMatrix",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2e9588"
+  },
+  {
+   "address": "0x2f7f60",
+   "name": "Unit__7CMatrix",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2f7f68",
+   "name": "__aml__7CVectorf",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2e95c0"
+  },
+  {
+   "address": "0x2f7f70",
+   "name": "__aml__7CVectorRC7CMatrix",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2c9168"
+  },
+  {
+   "address": "0x2f7f78",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 295,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2f7ff0",
+   "name": "Mult__7CMatrixRC7CMatrix",
+   "fd": 297,
+   "file": "Math3D.h",
+   "namesake": "0x2e96f8"
+  },
+  {
+   "address": "0x2f8160",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 299,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2f81f8",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 299,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2f8298",
+   "name": "DeleteAll__H2Z7CSpritei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 299,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8868"
+  },
+  {
+   "address": "0x2f8330",
+   "name": "_$_8CTexture",
+   "fd": 300,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2f83c0",
+   "name": "MEMFREE",
+   "fd": 301,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2f83c8",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 300,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2f9c50",
+   "name": "FreeAll__H2ZUI80i4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 303,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c8730"
+  },
+  {
+   "address": "0x2f9ce8",
+   "name": "DeleteAll__H2Z8CTexturei4096__2CURQ22CUt9CPtrArray2ZX01iY11_v",
+   "fd": 303,
+   "file": "PtrArray.hpp",
+   "namesake": "0x2c87c8"
+  },
+  {
+   "address": "0x2fa028",
+   "name": "__Q28CTexture7SRegEnv",
+   "fd": 304,
+   "file": "TextureManager.h",
+   "namesake": "0x2eeab0"
+  },
+  {
+   "address": "0x2fa038",
+   "name": "_$_8CTexture",
+   "fd": 304,
+   "file": "TextureManager.h",
+   "namesake": "0x2c90b8"
+  },
+  {
+   "address": "0x2fa0c8",
+   "name": "MEMFREE",
+   "fd": 305,
+   "file": "MemoryManager.h",
+   "namesake": "0x2c9148"
+  },
+  {
+   "address": "0x2fa108",
+   "name": "_$_Q28CTexture7SRegEnv",
+   "fd": 304,
+   "file": "TextureManager.h",
+   "namesake": "0x2c9190"
+  },
+  {
+   "address": "0x2fc0c8",
+   "name": "RotateZ__7CMatrixf",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2e1180"
+  },
+  {
+   "address": "0x2fc0d0",
+   "name": "RotateY__7CMatrixf",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2c9150"
+  },
+  {
+   "address": "0x2fc0d8",
+   "name": "RotateX__7CMatrixf",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2c9158"
+  },
+  {
+   "address": "0x2fc0e0",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  },
+  {
+   "address": "0x2fc0e8",
+   "name": "__aml__7CMatrixRC7CMatrix",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2e9588"
+  },
+  {
+   "address": "0x2fc0f0",
+   "name": "Unit__7CMatrix",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2fc0f8",
+   "name": "__ami__7CVectorRC7CVector",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2e9598"
+  },
+  {
+   "address": "0x2fc108",
+   "name": "__apl__7CVectorRC7CVector",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2e95a8"
+  },
+  {
+   "address": "0x2fc118",
+   "name": "__aml__7CVectorf",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2e95c0"
+  },
+  {
+   "address": "0x2fc128",
+   "name": "Normalize__7CVector",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2e95c8"
+  },
+  {
+   "address": "0x2fc130",
+   "name": "__aml__7CVectorRC7CMatrix",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2c9168"
+  },
+  {
+   "address": "0x2fc138",
+   "name": "Unit__7CVector",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2c9170"
+  },
+  {
+   "address": "0x2fc158",
+   "name": "__opRA3_f__7CVector",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2e4938"
+  },
+  {
+   "address": "0x2fc160",
+   "name": "Mult__7CMatrixRC7CMatrix",
+   "fd": 312,
+   "file": "Math3D.h",
+   "namesake": "0x2e96f8"
+  },
+  {
+   "address": "0x2fc640",
+   "name": "Mult__7CMatrixRC7CMatrix",
+   "fd": 314,
+   "file": "Math3D.h",
+   "namesake": "0x2e96f8"
+  },
+  {
+   "address": "0x2fc678",
+   "name": "__aml__7CMatrixRC7CMatrix",
+   "fd": 314,
+   "file": "Math3D.h",
+   "namesake": "0x2e9588"
+  },
+  {
+   "address": "0x2fc680",
+   "name": "Unit__7CMatrix",
+   "fd": 314,
+   "file": "Math3D.h",
+   "namesake": "0x2c9160"
+  },
+  {
+   "address": "0x2fc688",
+   "name": "__opRA3_A3_f__7CMatrix",
+   "fd": 314,
+   "file": "Math3D.h",
+   "namesake": "0x2caed0"
+  }
+ ]
+}

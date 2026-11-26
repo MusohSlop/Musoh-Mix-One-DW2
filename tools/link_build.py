@@ -20,7 +20,8 @@ from collections import Counter
 from pathlib import Path
 
 import check
-from mips_reloc import NAMES, all_symbols, reference_value
+from data_verify import verify_owned_data
+from mips_reloc import NAMES, all_symbols, reference_value, relocate_function
 import verify_all
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -241,6 +242,61 @@ def validate_selection_row(row, unit, excluded):
         raise ValueError('selected source tier differs from ledger: ' + row['symbol'])
 
 
+def load_copies(selected):
+    """Header-inline copies (config/inline_copies.json) of selected functions, by namesake address.
+
+    Each copy is a .mdebug procedure of the original that is not an inventory row: GCC emitted the
+    same inline header function again in another unit. It is rebuilt from its namesake's source.
+    """
+    path = ROOT / 'config/inline_copies.json'
+    if not path.is_file():
+        return {}
+    chosen = {number(row['address']) for row in selected}
+    names = {number(row['address']): row['symbol'] for row in selected}
+    copies = {}
+    for entry in json.loads(path.read_text(encoding='utf-8'))['copies']:
+        namesake = number(entry['namesake'])
+        if namesake not in chosen:
+            continue
+        if entry['name'] != names[namesake]:
+            raise ValueError('inline copy %s names %s, namesake is %s' % (entry['address'], entry['name'], names[namesake]))
+        copies.setdefault(namesake, []).append(entry)
+    return copies
+
+
+def merged_bindings(base, override):
+    merged = {key: dict(value) for key, value in (base or {}).items()}
+    for key, value in (override or {}).items():
+        merged.setdefault(key, {}).update(value)
+    return merged
+
+
+def compare_copy(ref, obj, symbol, address, bindings):
+    """check.compare for a copy: the original has no symtab entry there, only its .mdebug procedure.
+
+    The extent is the compiled function's size at the copy's address in the original's executable
+    section; relocations and owned data are checked exactly as check.compare does.
+    """
+    candidate = obj.symbol(symbol)
+    hosts = [i for i, s in enumerate(ref.sections) if s[1] == 1 and s[2] & 4 and s[3] <= address
+             and address + candidate['size'] <= s[3] + s[5]]
+    if len(hosts) != 1:
+        raise ValueError('inline copy 0x%x is not inside one executable section' % address)
+    section = ref.sections[hosts[0]]
+    offset = address - section[3]
+    target = dict(value=address, size=candidate['size'], section=hosts[0], offset=offset,
+                  data=ref.section_bytes(hosts[0])[offset:offset + candidate['size']])
+    data, relocations = relocate_function(ref, obj, target, candidate, symbol, bindings)
+    checks = verify_owned_data(ref, obj, target, candidate, symbol, bindings)
+    exact = data == target['data'] and all(row['status'] == 'MATCH' for row in checks)
+    report = dict(status='MATCH' if exact else 'MISMATCH', symbol=symbol, original_address=hex(address),
+                  original_size=len(target['data']), compiled_size=len(data), relocations=relocations,
+                  relocation_count=len(relocations), inline_copy=True)
+    if checks:
+        report['owned_data'] = checks
+    return candidate, report
+
+
 def unit_inputs(unit):
     paths = [Path(unit['source'])]
     if unit.get('bindings'):
@@ -250,7 +306,8 @@ def unit_inputs(unit):
     return {str(path.relative_to(ROOT)): digest(path.read_bytes()) for path in paths}
 
 
-def compile_unit(unit, rows, out):
+def compile_unit(unit, rows, out, copies=None):
+    copies = copies or {}
     evidence = dict(id=unit['id'], functions=[], error=None)
     try:
         evidence['inputs'] = unit_inputs(unit)
@@ -278,6 +335,23 @@ def compile_unit(unit, rows, out):
                 path=path.relative_to(out).as_posix(), checker=report,
                 fragment_sha256=digest(fragment), compiled_bytes_sha256=digest(candidate['data']),
                 references=sorted({number(item['symbol_address']) for item in report.get('relocations', [])})))
+            ref = None
+            for entry in copies.get(address, []):
+                ref = ref or check.Elf(verify_all.ORIGINAL)
+                at = number(entry['address'])
+                _, copy_report = compare_copy(ref, obj, row['symbol'], at,
+                                              merged_bindings(bindings, entry.get('bindings')))
+                if copy_report['status'] != 'MATCH':
+                    raise ValueError('fresh checker rejected inline copy %s of %s: %s'
+                                     % (entry['address'], row['symbol'], json.dumps(copy_report)))
+                fragment = make_fragment(candidate['data'], copy_report.get('relocations', []), at, obj.flags)
+                path = out / 'fragments' / ('%08x.o' % at)
+                path.write_bytes(fragment)
+                evidence['functions'].append(dict(address=at, size=row['size'], symbol=row['symbol'],
+                    tier='inline-copy', copy_of=hex(address), source=Path(unit['source']).relative_to(ROOT).as_posix(),
+                    path=path.relative_to(out).as_posix(), checker=copy_report,
+                    fragment_sha256=digest(fragment), compiled_bytes_sha256=digest(candidate['data']),
+                    references=sorted({number(item['symbol_address']) for item in copy_report.get('relocations', [])})))
         if unit_inputs(unit) != evidence['inputs']:
             raise ValueError('source inputs changed during compilation')
     except Exception as exc:
@@ -289,6 +363,8 @@ def compile_unit(unit, rows, out):
 def shared_inputs():
     paths = [ROOT / 'functions.csv', ROOT / 'config/units.json', ROOT / 'config/excluded_matches.json',
              ROOT / 'status/ledger.json', ROOT / 'tools/ee-gcc/compile.py']
+    if (ROOT / 'config/inline_copies.json').is_file():
+        paths.append(ROOT / 'config/inline_copies.json')
     paths += sorted((ROOT / 'include').rglob('*.h'))
     paths += [ROOT / 'tools' / name for name in ('cc.py', 'check.py', 'mips_reloc.py', 'data_verify.py', 'verify_all.py', 'link_build.py')]
     return {path.relative_to(ROOT).as_posix(): digest(path.read_bytes()) for path in paths}
@@ -309,6 +385,8 @@ def run(args, out, report):
         raise ValueError('reference SHA-256 is not the Japanese SLPM_620.05 target')
     initial = shared_inputs()
     selected, grouped, warnings = load_selection(args)
+    copies = {} if args.no_inline_copies else load_copies(selected)
+    report.update(selected_inline_copies=sum(len(items) for items in copies.values()))
     report.update(original_sha256=ORIGINAL_SHA256, selected_functions=len(selected), selected_units=len(grouped),
                   source_inputs=initial, warnings=warnings, full_source_decompilation=False,
                   method='fresh source -> checked ET_REL fragments -> GNU ld -> verified original-layout integration')
@@ -319,7 +397,7 @@ def run(args, out, report):
     (out / 'fragments').mkdir()
     results = []
     with concurrent.futures.ThreadPoolExecutor(max(1, min(args.jobs, 3))) as pool:
-        futures = [pool.submit(compile_unit, unit, rows, out) for unit, rows in grouped.values()]
+        futures = [pool.submit(compile_unit, unit, rows, out, copies) for unit, rows in grouped.values()]
         for index, future in enumerate(concurrent.futures.as_completed(futures), 1):
             results.append(future.result())
             if index % 100 == 0 or index == len(futures):
@@ -356,7 +434,8 @@ def run(args, out, report):
         symbol = linked.symbol(address_name(fragment['address']), fragment['address'])
         if symbol['size'] != fragment['size']:
             raise ValueError('GNU ld changed function symbol size')
-        spans.append(dict(address=fragment['address'], size=fragment['size'], data=symbol['data'], symbol=fragment['symbol']))
+        spans.append(dict(address=fragment['address'], size=fragment['size'], data=symbol['data'], symbol=fragment['symbol'],
+                          copy_of=fragment.get('copy_of')))
     image = rebuild_image(ref, spans)
     if shared_inputs() != initial or digest(verify_all.ORIGINAL.read_bytes()) != ORIGINAL_SHA256:
         raise ValueError('shared inputs/reference changed during build')
@@ -371,10 +450,13 @@ def run(args, out, report):
     target = out / 'SLPM_620.05'
     target.write_bytes(image)
     by_tier = {tier: {'functions': 0, 'bytes': 0} for tier in verify_all.TIER_RANK}
+    copy_fragments = [fragment for fragment in fragments if fragment['tier'] == 'inline-copy']
+    fragments = [fragment for fragment in fragments if fragment['tier'] != 'inline-copy']
     for fragment in fragments:
         by_tier[fragment['tier']]['functions'] += 1
         by_tier[fragment['tier']]['bytes'] += fragment['size']
     linked_bytes = sum(fragment['size'] for fragment in fragments)
+    copy_bytes = sum(fragment['size'] for fragment in copy_fragments)
     total_function_bytes = sum(int(row['size']) for row in csv.DictReader(open(ROOT / 'functions.csv', encoding='utf-8')))
     layout = []
     cursor = 0
@@ -383,7 +465,8 @@ def run(args, out, report):
         if offset > cursor:
             layout.append(dict(offset=cursor, size=offset - cursor, origin='retained_reference'))
         layout.append(dict(offset=offset, size=span['size'], address=hex(span['address']),
-                           symbol=span['symbol'], origin='gnu_linked_source'))
+                           symbol=span['symbol'], origin='gnu_linked_source',
+                           **({'copy_of': span['copy_of']} if span.get('copy_of') else {})))
         cursor = offset + span['size']
     if cursor < len(image):
         layout.append(dict(offset=cursor, size=len(image) - cursor, origin='retained_reference'))
@@ -391,7 +474,9 @@ def run(args, out, report):
     report.update(status='partial' if failures else 'verified', executable_matches=True,
         linked_functions=len(fragments), linked_function_bytes=linked_bytes,
         linked_function_bytes_percent=round(100 * linked_bytes / total_function_bytes, 6), tiers=by_tier,
-        original_bytes=len(ref.data), retained_reference_bytes=len(ref.data) - linked_bytes,
+        inline_copies=dict(functions=len(copy_fragments), bytes=copy_bytes,
+                           note='header-inline copies of linked functions (config/inline_copies.json); not inventory rows'),
+        original_bytes=len(ref.data), retained_reference_bytes=len(ref.data) - linked_bytes - copy_bytes,
         retained_function_bytes=total_function_bytes - linked_bytes,
         source_owned_data='checked by existing checker, retained from reference in this stage',
         linked_elf_sha256=digest(linked_path.read_bytes()), rebuilt_sha256=digest(image),
@@ -408,6 +493,8 @@ def main(argv=None):
     parser.add_argument('--limit', type=int)
     parser.add_argument('--plan', action='store_true', help='Resolve source selection without compiling')
     parser.add_argument('--allow-partial', action='store_true', help='Explicitly retain reference code for failed units; report partial and exit 1')
+    parser.add_argument('--no-inline-copies', action='store_true',
+                        help='Retain the original bytes of header-inline copies (config/inline_copies.json)')
     args = parser.parse_args(argv)
     out = args.out.resolve()
     if args.limit is not None and args.limit <= 0:
