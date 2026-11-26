@@ -55,7 +55,12 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
 
     if (flags == 1)
         collision = FLAG_1_COLLISION_MASK;
+#if DW2_REGION >= DW2_REGION_US
+    /* US: the straight line to the target is taken only when the group's flags meet the mask */
+    if (!(collision & CollisionDetectUnitLine(position->f, target->f, 0)) && (mask & flags)) {
+#else
     if (!(collision & CollisionDetectUnitLine(position->f, target->f, 0))) {
+#endif
         sdk_copy16(out, target);
         found = 1;
     }

@@ -13,4 +13,16 @@ extern MapTargetPoint map_target_data[640];
 extern int rand(void);
 extern int CollisionDetectUnitLine(float *, float *, int);
 
+/* The US release passes a mode to the setup readers (1 = new battle); the Japanese ones take none. */
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+extern void read_data(int), init_map_info(int);
+#define COMALGO_READ_DATA() read_data(1)
+#define COMALGO_INIT_MAP_INFO() init_map_info(1)
+#else
+extern void read_data(void), init_map_info(void);
+#define COMALGO_READ_DATA() read_data()
+#define COMALGO_INIT_MAP_INFO() init_map_info()
+#endif
+
 #endif

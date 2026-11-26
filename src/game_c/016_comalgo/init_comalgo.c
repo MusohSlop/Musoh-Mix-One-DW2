@@ -1,3 +1,4 @@
+#include "016_comalgo.h"
 typedef unsigned char u8;typedef unsigned short u16;
 enum { GROUPS_PER_SIDE = 255, ARMIES_PER_SIDE = 12, PLAYER_ARMY = 11,
        ARMY_ROSTER_SIZE = 200, ARMY_TIME_PENDING = 360000,
@@ -24,7 +25,7 @@ typedef struct Main {Army army[2][ARMIES_PER_SIDE];u8 pad[176];Unit*player;u8 pa
 typedef struct Algo {u8 p0[2],f2,f3;int f4;u8 p8[4],f12,f13,f14,p15,states[44];void*scenario;int bgm;u8 rest[12];}Algo;
 typedef struct UnitData {u8 p[6],level;}UnitData;
 extern Unit*unit_group;extern Algo algo_buff;extern Main maindata;extern u8 scenario_data[8][272];extern Def group_def_data[2][GROUPS_PER_SIDE];extern Group group_info[2][GROUPS_PER_SIDE];extern UnitData unit_data_table[256];extern u8 field_wall_data[33][33];
-extern void*memalign(int,int);extern int NowBgmVolumGet(void),fptosi(float);extern void env_sound_set(int),read_data(void),default_data_revision(void),set_player_num(void),srand(unsigned),init_map_info(void),init_maindata_for_algo(void),init_player_for_algo(u8*),base_field_calc(Group*,float*),init_army_data(int,int,int),set_map_info(void),change_map_info_status(void),set_to_unit_group(Group*,Unit*,int),calc_mutual_dist(int),get_next_field(Group*),init_maindata_unit_cnt(int,int),scenario_open_door_init(void),calc_total_morale(void),scenario_apear_army(int,int,int);
+extern void*memalign(int,int);extern int NowBgmVolumGet(void),fptosi(float);extern void env_sound_set(int),default_data_revision(void),set_player_num(void),srand(unsigned),init_maindata_for_algo(void),init_player_for_algo(u8*),base_field_calc(Group*,float*),init_army_data(int,int,int),set_map_info(void),change_map_info_status(void),set_to_unit_group(Group*,Unit*,int),calc_mutual_dist(int),get_next_field(Group*),init_maindata_unit_cnt(int,int),scenario_open_door_init(void),calc_total_morale(void),scenario_apear_army(int,int,int);
 extern void get_nearest_ud_point(u8 *from, u8 *to, int side, u8 flags);
 extern int get_army_id(int,int),check_player_around(Group*);
 static inline float NormalAngle(float a){if(a>3.1415927410125732f)a-=6.2831854820251465f;else if(a<=-3.1415927410125732f)a+=6.2831854820251465f;return a;}
@@ -43,7 +44,7 @@ void init_comalgo(void){
  algo_buff.f13=0;algo_buff.f3=0;algo_buff.f2=0;algo_buff.scenario=scenario_data[maindata.scenario];algo_buff.f12=0;algo_buff.f4=0;algo_buff.f14=0;
  algo_buff.bgm=NowBgmVolumGet();env_sound_set(1);
  {u8*p=&algo_buff.states[43];for(side=43;side>=0;side--)*p--=0;}
- read_data();default_data_revision();set_player_num();srand(*(volatile unsigned*)0x10000800);init_map_info();
+ COMALGO_READ_DATA();default_data_revision();set_player_num();srand(*(volatile unsigned*)0x10000800);COMALGO_INIT_MAP_INFO();
  {Unit*u=unit_group;int k;for(k=PLAYER_DEPLOYMENT_SLOT;k>=0;k--,u++){u->index=NO_GROUP_INDEX;u->inactive=1;}}
  init_maindata_for_algo();maindata.player=&unit_group[PLAYER_DEPLOYMENT_SLOT];init_player_for_algo(playerPoint);
  g=&group_info[0][0];d=&group_def_data[0][0];
