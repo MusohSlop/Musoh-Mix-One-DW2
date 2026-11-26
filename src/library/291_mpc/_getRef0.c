@@ -52,8 +52,8 @@ void _getRef0(_RefImage *ref, int bx, int row, int by, int h, int mvy, int bxy, 
     }
     buf = _mbcont.e[_mbcont.cur].buf + n * 0x600;
     mcidx = sel * 4 | fy * 2 | flags;
-    ay->stride = 16 << fld;
     ay->src1 = buf + (off * 16 + 0x300);
+    ay->stride = 16 << fld;
     ay->src0 = buf + off * 16;
 
     s = by >> 1;
