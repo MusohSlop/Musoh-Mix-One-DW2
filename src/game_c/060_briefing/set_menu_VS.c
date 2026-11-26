@@ -173,7 +173,11 @@ static __inline__ const char *army_name(int side) {
         army = side ^ 1;
     name = bf_guntaiC[stage][army];
     if (maindata.versus == 0 && stage < 7 && stage >= 4 && army == 0 && chara == 15)
+#if DW2_REGION >= DW2_REGION_US
         return VS_SONKEN;
+#else
+        name = VS_SONKEN;
+#endif
     return name;
 }
 
