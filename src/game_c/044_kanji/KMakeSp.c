@@ -1,38 +1,25 @@
 #include "044_kanji.h"
 #include "069_setprim.h"
 #include "194_graphdev.h"
+typedef struct { unsigned int x:16, y:16; unsigned int z:32; } BXYZ;
+typedef struct { u64 rgbaq; GsprmUV uv; BXYZ xyz; } BVtx;
+typedef struct { u64 tex0, prim; BVtx vertex[4]; } GlyphSprite;
+typedef struct { unsigned int vif[4]; u64 tag[2]; GlyphSprite sprite; } GlyphPacket;
+typedef struct { u64 address; int width, height, format; int reserved[3]; } TextureBuffer;
+enum { GLYPH_COLUMNS = 42, GLYPH_SIZE = 24 };
+#define TEX0(tbp,tbw,psm,tw,th,tcc,tfx,cbp,cpsm,csm,csa,cld) ((u64)(tbp)|((u64)(tbw)<<14)|((u64)(psm)<<20)|((u64)(tw)<<26)|((u64)(th)<<30)|((u64)(tcc)<<34)|((u64)(tfx)<<35)|((u64)(cbp)<<37)|((u64)(cpsm)<<51)|((u64)(csm)<<55)|((u64)(csa)<<56)|((u64)(cld)<<61))
+#define gTex ((TextureBuffer *)gulTexData)
+#define gClut ((TextureBuffer *)gulClutData)
 
-/* VGT_TAG sends TEX0_2, PRIM and four RGBAQ/UV/XYZ2 vertices. */
-typedef struct {
-    u64 tex0, prim;
-    GsprmGourTexVtx vertex[4];
-} GlyphSprite;
-
-typedef struct {
-    unsigned int vif[4];
-    u64 tag[2]; /* u64, not sceGifTag (u_long): the VGT_TAG[1] load must stay below the tag[0] store */
-    GlyphSprite sprite;
-} GlyphPacket;
-
-typedef struct {
-    u64 address;
-    int width, height, format;
-    int reserved[3];
-} TextureBuffer;
-
-enum { GLYPH_BUFFER = 2, GLYPH_PALETTE = 280, GLYPH_COLUMNS = 42, GLYPH_SIZE = 24 };
 
 void KMakeSp(unsigned int handle, int mode, int force)
 {
-    unsigned int index, id;
+    unsigned int index;
     GlyphPacket *packet;
     GlyphSprite *sprite;
     int left, top, right, bottom;
-    int first, last, first_col, first_row, column_span, row_span;
-    int u0, v0, u1, v1;
-    u64 texture, palette;
-    int last_x, last_y;
-    unsigned int moji_w;
+    unsigned int id;
+    int first, last; int u0, v0, u1, v1;
 
     if (!force && kc.put_type == 1)
         return;
@@ -42,64 +29,30 @@ void KMakeSp(unsigned int handle, int mode, int force)
         kc.last_y = kc.offset_y;
         return;
     }
-
     kc.entry[handle].end = index;
     packet = (GlyphPacket *)KspbufSelect(1, kc.sp_enabled);
-    packet->vif[1] = 0;
-    packet->tag[0] = VGT_TAG[0];
-    packet->tag[1] = VGT_TAG[1];
-    packet->vif[0] = 0x11000000;
-    packet->vif[3] = 0x50000008;
-    sprite = &packet->sprite;
-    packet->vif[2] = 0;
-
-    /* The atlas uses PSMT4 and a PSMCT16 palette. */
-    palette = gulClutData[GLYPH_PALETTE + kc.main_color][0] >> 6;
-    texture = ((TextureBuffer *)gulTexData)[GLYPH_BUFFER].address >> 6;
-    texture = (texture | 0x80100006a9440000ULL) & 0xfff8001fffffffffULL;
-    sprite->tex0 = texture | (palette << 37);
-    sprite->prim = 0x31c;
+    packet->tag[0] = VGT_TAG[0]; packet->vif[0] = 0x11000000; packet->vif[3] = 0x50000008; packet->vif[1] = 0; packet->vif[2] = 0; packet->tag[1] = VGT_TAG[1]; sprite = &packet->sprite;
+    { u64 t = TEX0(gTex[2].address >> 6, 16, 0x14, 10, 10, 1, 0, 0, 2, 0, 0, 4); t = (t & 0xfff8001fffffffffULL) | ((gClut[280 + kc.main_color].address >> 6) << 37); sprite->tex0 = t; sprite->prim = 0x31c; }
     KPutsSetRGBAll(sprite, kc.frame_color);
-
-    last_x = kc.last_x;
-    moji_w = kc.moji_w;
-    left = gScreenX + kc.x + last_x * moji_w + kc.cursor_x;
-    last_y = kc.last_y;
-    top = gScreenY + kc.y + (last_y * kc.moji_h) / (unsigned int)gResV_div + kc.cursor_y;
-    sprite->vertex[0].xyz.y = (unsigned int)top << 4;
+    left = gScreenX + kc.x + kc.cursor_x + kc.last_x * kc.moji_w;
+    top = gScreenY + kc.y + kc.cursor_y + kc.moji_h * kc.last_y / gResV_div;
+    right = (kc.offset_x - kc.last_x) * kc.moji_w + left;
+    bottom = (1 + kc.offset_y - kc.last_y) * (kc.moji_w / gResV_div) + top;
     sprite->vertex[0].xyz.z = 0xffff;
-    right = left + (kc.offset_x - last_x) * moji_w;
-    bottom = top + (kc.offset_y - last_y + 1) * (moji_w / (unsigned int)gResV_div);
-    sprite->vertex[1].xyz.y = (unsigned int)top << 4;
-    sprite->vertex[2].xyz.x = (unsigned int)left << 4;
-    sprite->vertex[0].xyz.x = (unsigned int)left << 4;
     sprite->vertex[1].xyz.z = 0xffff;
     sprite->vertex[2].xyz.z = 0xffff;
-    sprite->vertex[1].xyz.x = (unsigned int)right << 4;
-    sprite->vertex[2].xyz.y = (unsigned int)bottom << 4;
     sprite->vertex[3].xyz.z = 0xffff;
     id = kc.sp_enabled;
-    sprite->vertex[3].xyz.x = (unsigned int)right << 4;
-    sprite->vertex[3].xyz.y = (unsigned int)bottom << 4;
-
-    first = kc.sprite[id].first;
-    last = kc.sprite[id].last;
-    first_col = first % GLYPH_COLUMNS;
-    column_span = last % GLYPH_COLUMNS - first_col;
-    first_row = first / GLYPH_COLUMNS;
-    v0 = first_row * GLYPH_SIZE + 1;
-    u0 = first_col * GLYPH_SIZE + 1;
-    sprite->vertex[0].uv.v = (unsigned int)v0 << 4;
-    u1 = u0 + (column_span * GLYPH_SIZE + GLYPH_SIZE - 2);
-    row_span = last / GLYPH_COLUMNS - first_row;
-    v1 = v0 + (row_span * GLYPH_SIZE + GLYPH_SIZE - 2);
-    sprite->vertex[3].uv.u = (unsigned int)u1 << 4;
-    sprite->vertex[0].uv.u = (unsigned int)u0 << 4;
-    sprite->vertex[1].uv.u = (unsigned int)u1 << 4;
-    sprite->vertex[3].uv.v = (unsigned int)v1 << 4;
-    sprite->vertex[2].uv.v = (unsigned int)v1 << 4;
-    sprite->vertex[2].uv.u = (unsigned int)u0 << 4;
-    sprite->vertex[1].uv.v = (unsigned int)v0 << 4;
+    sprite->vertex[2].xyz.x = sprite->vertex[0].xyz.x = left << 4;
+    sprite->vertex[1].xyz.y = sprite->vertex[0].xyz.y = top << 4;
+    sprite->vertex[3].xyz.x = sprite->vertex[1].xyz.x = right << 4;
+    sprite->vertex[3].xyz.y = sprite->vertex[2].xyz.y = bottom << 4;
+    first = kc.sprite[id].first; last = kc.sprite[id].last;
+    { int size = GLYPH_SIZE; int fr, fc, lr, lc;
+  fr = first / GLYPH_COLUMNS; fc = first % GLYPH_COLUMNS; lr = last / GLYPH_COLUMNS; lc = last % GLYPH_COLUMNS;
+  v0 = fr * size + 1; u0 = fc * size + 1;
+  v1 = ((lr - fr + 1) * size - 2) + v0; u1 = ((lc - fc + 1) * size - 2) + u0; }
+    sprite->vertex[2].uv.u = sprite->vertex[0].uv.u = u0 << 4; sprite->vertex[3].uv.u = sprite->vertex[1].uv.u = u1 << 4; sprite->vertex[1].uv.v = sprite->vertex[0].uv.v = v0 << 4; sprite->vertex[3].uv.v = sprite->vertex[2].uv.v = v1 << 4;
 
     if (mode)
         KPutsSpAnimeSet(id, 1, mode, 0, 0, 0, 0, 0, 0);

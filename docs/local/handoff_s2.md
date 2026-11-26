@@ -19,6 +19,24 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- Decision 10 (Daniel 11-26 00:17Z, WORKFLOW_V2 e01bc26f): rules are guidelines where they block a byte match; change them when that
+  gets one (main still proves every existing match). Auto mode may still refuse rule-loosening edits until Daniel says yes in the thread.
+  CollideWithParticle: main added EE_VU0_COLLISION_PROJECT_FLAGS to include/ee_macros.h (main-collide ac8d1436); after it merges, merge main,
+  install from that macro (tier exact-macro, FAKEMATCH note naming the two devices: no volatile/clobber, andi masks in the asm text), gate.
+  DONE r118: MATCH, gated and recorded at 40e1e787 (moved to the TU profile divnop-1104 + 991111-01-swap; the old divnop/991111a had no sibling left).
+- r118 (11-25 23:41Z to 11-26 ~01:00Z): CollideWithParticle MATCH (above). _getRef0 295 -> 103 (plain, 1072 B, prologue exact; installed
+  ad861c21): jc 254 (flagsc local removed, size fixed), jg 246 (mc1 `sel*4|fy*2|flags` + fy/flags defs moved: cy/cx global tie), ji 237,
+  jl 103 (on jj's o2 = stride after `cy = mvx / 2`: reuse tx for ctx and off for offc, tail buf/src0/src1/mcidx). Left: tx/off a3 vs a2 with
+  s = by>>1 a2 vs a3; 16/sllv/320 loads at 0x1a0; chroma head 0x260; last block. jn (no gain) traced it all to the last block's local-alloc:
+  fix the nmc-address sum order there first (sidecar s2_r118_jn, jd); tx/off/s then follow by preferences.
+  KMakeSp 308 -> 304 (installed e412b4fc): a fresh 840 B plain body with a bitfield xyz view (`unsigned int x:16,y:16; z:32`, alias set 0,
+  gives the original's store/load dependences without a pun; je) + cursor terms first (jh). Listing read (s2_r118_jk and the jm brief): the
+  original IS left = X + kc.x + lx*mw + cx; top = Y + kc.y + ly*mh/R + cy; right = (ox-lx)*mw + left; bottom = (oy-ly+1)*(mw/R) + top, with
+  last_y in s1 and the 42s in t5,s4,s2,s3; that form costs 8 B in ours (one s-reg fewer). jm (no gain): the original's oy-ly subu must
+  depend on something after top's mflo (a dependence, not a tie); no C form found yet (sidecar s2_r118_jm).
+  Lever of r118: variable reuse (one local for two values) merges allocnos and changes conflicts/preferences (jl, _getRef0 237 -> 103).
+  Helper names used up to jn (next jo). Calls: all helpers 19-26. Weekly 27% at 01:00Z.
+
 - r117 (11-25, 22:42Z on): InitGraphics MATCH (iS: `int t=58; if(!depth32)zformat=t; else zformat=48;` so jump1's cmove makes no 58 copy
   and the LUID tie goes to li 58). _getRef0 611 -> 295 installed as nonmatching over iT/iV/iW/iY/ja (ja: `cnt = 16 << fld; ay->stride = cnt;` gives fy s4 and
   n spilled; left: last-block (plus n*4 cur*320) operand order, tx/off t0 vs a2 at 0xc8, luma-tail order, +4 B; sidecar s2_r117_ja).

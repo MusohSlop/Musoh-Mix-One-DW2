@@ -47,10 +47,11 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
     CVector current;
     CVector delta;
     CVector contact;
-    unsigned int clip;
-    EE_VU0_COLLISION_PROJECT(clip, &position, &velocity, &previous, &current, &delta);
-    unsigned int currentClip = clip & 0x3f;
-    clip &= 0xfc0;  /* Previous-position clip flags. */
+    unsigned int currentClip, prevClip;
+    /* FAKEMATCH: EE_VU0_COLLISION_PROJECT_FLAGS (decision 10) carries two devices: the two scalar andi
+     * flag masks sit in the asm text, and the asm is neither volatile nor memory-clobbering although it
+     * stores three vectors. The original's sched2 places the ra/s2/f20-f22 saves after this block. */
+    EE_VU0_COLLISION_PROJECT_FLAGS(prevClip, currentClip, &position, &velocity, &previous, &current, &delta);
     if (currentClip)
         return false;
     float radiusSquared = current.y * current.y + current.z * current.z;
@@ -60,7 +61,7 @@ bool CCylinderCollisionObject::CollideWithParticle(CVector &position, CVector &v
     int cap=0;
     float fraction;
     float motionSquared=delta.y*delta.y+delta.z*delta.z;
-    if (!clip && previous.y*previous.y+previous.z*previous.z<1.0f) {
+    if (!prevClip && previous.y*previous.y+previous.z*previous.z<1.0f) {
         float inverseRadius=1.0f/sqrtf(radiusSquared);
         float sideDistance=(inverseRadius-1.0f)*sqrtf(m_radii[0]*m_radii[0]*current.y*current.y + m_radii[1]*m_radii[1]*current.z*current.z);
         float x = current.x;
