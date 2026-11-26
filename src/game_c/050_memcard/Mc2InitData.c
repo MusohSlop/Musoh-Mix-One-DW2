@@ -15,7 +15,7 @@ void Mc2InitData(void)
     Mc2Data.formatted = 0;
     Mc2Data.handle = -1;
     Mc2Data.add_directory = 0;
-    for (i = 0; i < 5; i++) {
+    for (i = 0; i < MC2_FILES; i++) {
         Mc2Data.first[i] = 0;
         Mc2Data.second[i] = 0;
     }
@@ -23,16 +23,23 @@ void Mc2InitData(void)
     Mc2Data.work = 0;
     Mc2Data.msg_prev = 26;
     Mc2Data.message = 0;
-    Mc2Data.msg_text = 256;
+    Mc2Data.msg_text = MC2_TEXT_NONE;
     Mc2Data.msg_prev2 = 26;
     Mc2Data.message2 = 26;
-    Mc2Data.msg_text2 = 256;
+    Mc2Data.msg_text2 = MC2_TEXT_NONE;
     Mc2Data.language = 0;
     Mc2Data.moji_size = 16;
-    Mc2Data.win_x = 300;
+#if DW2_REGION >= DW2_REGION_US
+    Mc2Data.moji_pitch = MC2_MOJI_PITCH;
+#endif
+    Mc2Data.win_x = MC2_WIN_X;
     Mc2Data.win_y = 64;
-    Mc2Data.win_w = 320;
+    Mc2Data.win_w = MC2_WIN_W;
     Mc2Data.win_h = 64;
     Mc2Data.inputx = 196;
     Mc2Data.inputy = 236;
+#if DW2_REGION >= DW2_REGION_US
+    Mc2Data.us_extra[0] = 0;
+    Mc2Data.us_extra[1] = 0;
+#endif
 }
