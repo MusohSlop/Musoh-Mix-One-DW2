@@ -15,6 +15,7 @@ reported and its check prints no result, and the checkout is put back all the sa
 """
 import argparse
 import hashlib
+import contextlib
 import json
 import os
 import re
@@ -22,6 +23,7 @@ import shlex
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -60,6 +62,66 @@ def main():
     ap.add_argument('--timeout', type=int, default=900, help='seconds for each verify run in the guest (default 900)')
     a = ap.parse_args()
     sess = C.session_info(a.session)[0]
+    with session_lock(sess):
+        return run(a, sess)
+
+
+def pid_alive(pid):
+    """True while process pid runs (Windows: OpenProcess; os.kill(pid, 0) would terminate it there)."""
+    if os.name == 'nt':
+        import ctypes
+        k = ctypes.windll.kernel32
+        h = k.OpenProcess(0x1000, False, pid)          # PROCESS_QUERY_LIMITED_INFORMATION
+        if not h:
+            return False
+        code = ctypes.c_ulong()
+        ok = k.GetExitCodeProcess(h, ctypes.byref(code))
+        k.CloseHandle(h)
+        return bool(ok) and code.value == 259          # STILL_ACTIVE
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
+
+
+@contextlib.contextmanager
+def session_lock(sess, wait=5400):
+    """One rtry at a time per guest checkout (/home/dw2/wt/<session>): two runs there collide (s2, 11-26). The lock
+    file <ledger>/rtry-<session>.lock holds the owner's pid; a dead owner's (or a 3 h old) lock is taken over."""
+    lock = C.ledger_dir() / f'rtry-{sess}.lock'
+    t0, said = time.time(), False
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, f'{os.getpid()} {C.now()}'.encode())
+            os.close(fd)
+            break
+        except FileExistsError:
+            try:
+                pid = int(lock.read_text().split()[0])
+                stale = not pid_alive(pid) or time.time() - lock.stat().st_mtime > 3 * 3600
+            except (FileNotFoundError, ValueError, IndexError):
+                time.sleep(1)
+                continue
+            if stale:
+                with contextlib.suppress(FileNotFoundError):
+                    lock.unlink()
+                continue
+            if time.time() - t0 > wait:
+                raise SystemExit(f'rtry: {lock} still held by pid {pid} after {wait} s')
+            if not said:
+                print(f'rtry: another rtry (pid {pid}) is using session {sess}; waiting', flush=True)
+                said = True
+            time.sleep(5)
+    try:
+        yield
+    finally:
+        with contextlib.suppress(FileNotFoundError):
+            lock.unlink()
+
+
+def run(a, sess):
     g = vm.wt(sess)
     head = C.git('rev-parse', 'HEAD')
     gh = stdout(guest(f'git -C {g} rev-parse HEAD 2>/dev/null')).strip()
