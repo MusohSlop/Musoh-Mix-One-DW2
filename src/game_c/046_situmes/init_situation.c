@@ -35,14 +35,14 @@ void init_situation(void)
     int i;
 
 #if DW2_REGION >= DW2_REGION_US
-    situation_data.last = 236;
-    situation_data.interval = SITU_NO_TEXT;
+    situation_data.show = 0;
+    situation_data.state = 0;
     situation_data.active = 1;
+    situation_data.interval = SITU_NO_TEXT;
+    situation_data.count = 0;
+    situation_data.last = 236;
     SITU_TEXT[0] = 0;
     SITU_NAME[0] = 0;
-    situation_data.count = 0;
-    situation_data.state = 0;
-    situation_data.show = 0;
 #else
     situation_data.state = 0;
     situation_data.active = 1;
