@@ -413,6 +413,8 @@ Restart it after it exits. Disable the task only through Daniel.
   The TOOL TODO below is DONE (main-bindfix 6473413, in us15).
 - 11-26 22:35Z us_owners 4d9f4084: s2's 13 open 044 rows (7,128 B) -> s3. us17 list: s3 677fc6c0 (053 EndingPreMsgMake_Soukatsu, FAKEMATCH
   unused static inline orders .sdata strings), s8 2ab10039 (set_sh_moji; g_get_heiryoku drops -fno-gcse, profile change accepted if JP MATCH), s7 48ff13ef (26 rows: MKNJ_SetCharaName, US-only save_comalgo, MKNJ_ChgCharaName FAKEMATCH loop bound) + newer tips. rtry lock 22:40Z.
+- 11-26 22:47Z us16 MERGED: JP 3,704, 0 failed claims (check_changed fix proven), US 3,709 / 96.85% (+35), PROOF BASE d5b13905.
+  us17 chain RUNNING: 677fc6c0 2ab10039 48ff13ef. Bri_main -> s6 (bb7ad059).
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
