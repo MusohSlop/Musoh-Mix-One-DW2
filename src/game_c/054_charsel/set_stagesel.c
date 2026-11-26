@@ -1,3 +1,4 @@
+#include "region.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned long long u64;
@@ -45,6 +46,11 @@ extern void g_set_SprtXYZ(Sprite *, int *, int), g_ivector_SetInitData(int *, sh
 extern void g_set_SprtUV(Sprite *, int *), g_ivector_ADD_gScreen(int *), ss_set_waku_def(int *);
 extern void g_set_GourXYZ(GourPacket *, int *, int), g_all_clear_font_moji(struct FontSlots *);
 extern void KWindowPutType(int), g_kWindowCol(int, int);
+#if DW2_REGION >= DW2_REGION_US
+/* US only (SLUS_200.79 0x3719f0): x offset of each stage's team-name line, {-110, -150, -170, -160,
+   -180, -180, -170, -130}; the US line is 480 wide (JP 176 at x + 9). */
+extern int stnm_usa_xy[8];
+#endif
 extern int g_set_font_moji(struct FontSlots *, const char *, int, int, int, int, int);
 
 static __inline__ void colors(Gour *p, u64 color)
@@ -123,7 +129,11 @@ void set_stagesel(void)
             u64 texture = ssel_buff->texture[ssel_buff->current];
             spr->texture = texture;
         }
+#if DW2_REGION >= DW2_REGION_US
+        if (i == 9) {
+#else
         if ((unsigned)(i - 9) < 2) {
+#endif
             ss_set_stname_marker_def(rect, i);
             g_ivector_SLL_4(rect);
             g_set_SprtXYZ(spr, rect, 65528);
@@ -196,10 +206,22 @@ void set_stagesel(void)
     g_ivector_SLL_4(rect);
     g_set_SprtXYZ(spr, rect, 65528);
     g_all_clear_font_moji(&ssel_buff->font);
+#if DW2_REGION < DW2_REGION_US
     KWindowPutType(2);
+#endif
     g_kWindowCol(15, 15);
+#if DW2_REGION >= DW2_REGION_US
+    {
+        int x = stage_point_data[ssel_buff->current][0] + stnm_usa_xy[ssel_buff->current];
+        g_set_font_moji(&ssel_buff->font, stage_team_data[ssel_buff->current], x,
+                        stage_point_data[ssel_buff->current][1] + 12, 480, 22, 1);
+    }
+#else
     g_set_font_moji(&ssel_buff->font, stage_team_data[ssel_buff->current],
                     stage_point_data[ssel_buff->current][0] + 9,
                     stage_point_data[ssel_buff->current][1] + 12, 176, 22, 0);
+#endif
+#if DW2_REGION < DW2_REGION_US
     KWindowPutType(0);
+#endif
 }

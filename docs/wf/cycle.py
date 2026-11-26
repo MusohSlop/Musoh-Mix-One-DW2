@@ -4,7 +4,9 @@
   python -B docs/wf/cycle.py --check   the checks only (nothing is merged, pruned or committed)
 
 A cycle runs merge_all.py, commits a rebuilt queue when something merged, and checks the guest (inodes, SSH),
-F: free space, and the age of each owner's last ledger event. Trouble is written to <ledger>/ALERT.txt (removed
+F: free space, and the age of each owner's last ledger event. After merges that changed a build input it runs the
+region proof (docs/wf/region_proof.py, about 7 min per region) and fast-forwards main to the status/<region> refresh
+commit when the region-exact set grew; a lost region-exact function is an alert. Trouble is written to <ledger>/ALERT.txt (removed
 again by the next clean cycle) and the exit code is 1. Every run adds a line to <ledger>/cycle.log. Header, tool
 and re-profile work, full proofs and the proof base stay with main's session.
 """
@@ -18,9 +20,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
+import region_proof as RP  # noqa: E402
 import vm  # noqa: E402
 
-OWNERS = ('s2', 's3')
+OWNERS = ('s2', 's3', 's4', 's5')
 STALL_HOURS = 6
 INODE_PRUNE = 80            # percent used
 INODE_ALERT = 90
@@ -95,6 +98,14 @@ def cycle(act, alerts, notes):
                     C.git('add', 'docs/census')
                     C.git('commit', '-q', '-m', 'Rebuild queue (' + C.status_line().split(' | ')[0] + ')')
                     notes.append('queue rebuilt')
+            regs = sorted(p.name for p in (C.ROOT / 'config' / 'regions').glob('*')
+                          if (C.ROOT / 'status' / p.name / 'ledger.json').exists())
+            for reg in regs:
+                if C.git('status', '--porcelain', '--untracked-files=no'):
+                    break
+                if RP.needs_proof(reg):
+                    ok, ln = RP.prove(reg, commit=True)
+                    (notes if ok else alerts).append(ln)
     base = json.loads((led / 'proof_base.json').read_text())
     changed = [f for f in C.git('diff', '--name-only', base['commit'], 'main', '--', 'src').splitlines()
                if f.endswith('.unit.json')]
@@ -106,7 +117,8 @@ def cycle(act, alerts, notes):
     last = {}
     for e in C.read_jsonl('events.jsonl') + C.read_jsonl('gates.jsonl'):
         last[e['s']] = max(last.get(e['s'], ''), e['t'])
-    quiet = [f'{s} {C.age_hours(last[s]):.0f} h' for s in OWNERS if s in last and C.age_hours(last[s]) > STALL_HOURS]
+    quiet = [f'{s} {C.age_hours(last[s]):.0f} h' for s in OWNERS if s in last and C.age_hours(last[s]) > STALL_HOURS
+             and C.age_hours(last[s]) < 72]
     if quiet:
         notes.append('no ledger event from ' + ', '.join(quiet))
 

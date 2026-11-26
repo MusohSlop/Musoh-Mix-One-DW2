@@ -1,3 +1,5 @@
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 /* briefing.c: Bri_set (per-frame update of the briefing GS packets: menu cursors, gauges,
    army-strength bars, general-label frames, selection blink). wave6/big2g typed rewrite of the
    big2d m2c draft. Packet layouts follow the out-of-line helpers of this file
@@ -51,7 +53,7 @@ typedef struct BriPacket {          /* 0xd10 bytes per frame at brbuf+0x21c0 */
     u64 tagb10[2];
     BriGour sel[2];                 /* 0xb20 */
     u64 tagbc0[2];
-    BriGour jr[4];                  /* 0xbd0 */
+    BriGour jr[BRI_EVENTS];                  /* 0xbd0 */
 } BriPacket;
 
 typedef struct BriRect {
@@ -65,10 +67,10 @@ typedef struct BriefingBuf {
     BriGour back[2];                /* 0x3c00: 0x70 per frame */
     u8 pad3ca0[0x3cc0 - 0x3ca0];
     BriLine line[2][2];             /* 0x3cc0: 0x100 per frame */
-    u8 pad3ec0[0x63b0 - 0x3ec0];
-    BriRect rect[4];                /* 0x63b0 */
+    u8 pad3ec0[BRI_RECT_OFS - (0x3ec0 - BRI_SHIFT)];
+    BriRect rect[BRI_EVENTS];                /* 0x63b0 */
     short col[4];                   /* 0x63d0 */
-    u8 pad63d8[0x6618 - 0x63d8];
+    u8 pad63d8[0x6618 + BRI_MID - BRI_TEXT_OFS];
     int mode;                       /* 0x6618 */
     int time;                       /* 0x661c */
     u8 pad6620[0x6628 - 0x6620];
@@ -88,7 +90,7 @@ typedef struct BriefingBuf {
     int scroll;                     /* 0x6680 */
     u8 pad6684[0x6690 - 0x6684];
     int count;                      /* 0x6690 */
-    u8 pad6694[0x66a8 - 0x6694];
+    u8 pad6694[0x66a8 - 0x6694 - BRI_MID];
     int leader[2];                  /* 0x66a8 */
     u8 pad66b0[0x66b8 - 0x66b0];
     int lines[2];                   /* 0x66b8 */

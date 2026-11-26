@@ -8,7 +8,7 @@ void kanji_not_disp(int flag)
 {
     int ret;
 
-    if (situation_data.interval != 0x40100) {
+    if (situation_data.interval != SITU_NO_WINDOW) {
         ret = KPutsR2LChk(situation_data.interval);
         if (ret == 0 || ret == 3) {
             KPutsSeatFlagChg(situation_data.interval >> 16, flag);

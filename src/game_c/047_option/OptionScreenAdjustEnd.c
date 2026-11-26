@@ -1,6 +1,8 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 typedef struct Msg {int active,style,packet,animation[20];struct Msg*next;} Msg;
 typedef struct {int flags;Msg*head;} List;
-typedef struct {char prefix[0x38d74];int ticks,previous,menu,next,row,history[8];char gap[0xf4];int text[2],seat;char gap2[64];int abort;List list[173];char gap3[0xed4];int busy;} Option;
+typedef struct {char prefix[0x38d74];int ticks,previous,menu,next,row,history[8];char gap[0xf4 + OC_GROW];int text[2],seat;char gap2[64];int abort;List list[173];char gap3[0xed4];int busy;} Option;
 extern Option *ocp;
 typedef struct {int unused,id,x,y,width,height;unsigned short type,special;} Command;
 typedef struct {Command main,sub[7];} Row;
@@ -14,7 +16,7 @@ static inline Command *GetCommand(Menu *menu,int row){return &menu->rows[row].ma
 void OptionScreenAdjustEnd(int frame){
  int i,first;Command *command;List *list;
  KPutsPlconClear(ocp->text[0]);KPutsPlconClear(ocp->text[1]);KPutsSeatFlagChg(ocp->seat,0);
- ocp->text[0]=ocp->text[1]=256;ocp->seat=4;OptionAdviceOnOff(frame,0,65535);
+ ocp->text[0]=ocp->text[1]=OC_NO_TEXT;ocp->seat=4;OptionAdviceOnOff(frame,0,65535);
  for(i=15;i<39;i++)OCommandMsgSetAnime(frame,i,1,65535,0,0,0);
  for(i=39;i<44;i++)OCommandMsgSetAnime(frame,i,5,oid[i].x0,oid[i].y0,oid[i].x0+640,oid[i].y0);
  first=0;

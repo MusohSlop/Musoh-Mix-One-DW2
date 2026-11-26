@@ -37,7 +37,7 @@ void set_pc_pos(void)
  csel_buff->w7ac0=0;
  maindata.swap=0;
  play_side_select=0;
- for(i=0;i<28;i++){if(maindata.stage==6)id=ssel_buff->current;else id=maindata.scenario;can_use_char[i]=check_can_use_charactor(i,id);}
+ for(i=0;i<28;i++){if(maindata.stage==CSEL_STAGE_FREE)id=ssel_buff->current;else id=maindata.scenario;can_use_char[i]=check_can_use_charactor(i,id);}
  id=28;
  csel_buff->count=0;
  sel=0;

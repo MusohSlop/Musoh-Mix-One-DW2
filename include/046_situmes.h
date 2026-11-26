@@ -1,6 +1,35 @@
 #ifndef DW2_046_SITUMES_H
 #define DW2_046_SITUMES_H
 /* situmes.c: battle situation messages and event triggers. */
+#include "region.h"
+/* Region differences (US = SLUS_200.79). The US frees KPuts handles at 128 instead of 256, has one
+   stage more before the event stage, keeps 3 saved messages, moved the officer name and message
+   text out of situation_data (which init_situation restores from a stage save), and reorders a
+   few scenario flags. */
+#if DW2_REGION >= DW2_REGION_US
+#define SITU_NO_TEXT          128
+#define SITU_EVENT_STAGE      7     /* maindata.stage: event mode 1 plays as mode 2 */
+#define SITU_SAVES            3
+#define SITU_DATA_ALIGN       __attribute__((aligned(8)))   /* restored by struct copy (ld/sd) */
+#define SITU_NAME             situ_name
+#define SITU_TEXT             situ_text
+#define SITU_GI_DEAD_MES      156   /* JP shows 139, Sekiheki Go's message */
+#define SITU_GI_POWER_FLAG    7
+#define SITU_GO_POWER_FLAG    11
+#define SITU_KANTO_POWER_FLAG 17
+#else
+#define SITU_NO_TEXT          256
+#define SITU_EVENT_STAGE      6
+#define SITU_SAVES            4
+#define SITU_DATA_ALIGN
+#define SITU_NAME             situation_data.name
+#define SITU_TEXT             situation_data.text
+#define SITU_GI_DEAD_MES      139
+#define SITU_GI_POWER_FLAG    6
+#define SITU_GO_POWER_FLAG    10
+#define SITU_KANTO_POWER_FLAG 16
+#endif
+#define SITU_NO_WINDOW        (0x40000 | SITU_NO_TEXT)   /* seat 4, no text */
 
 typedef unsigned int u128 __attribute__((mode(TI)));
 typedef union { u128 quad; float axis[4]; } SituVector;
@@ -61,10 +90,16 @@ typedef struct SituData {
     SituPoint point[32][8];         /* 0x0f0: map positions per message */
     int points;                     /* 0x8f0: positions of the last message */
     int last;                       /* 0x8f4: id of the last message shown */
+#if DW2_REGION < DW2_REGION_US
     char name[0x18];                /* 0x8f8: officer name for the text */
     char text[0x100];               /* 0x910: formatted message */
-} SituData;                         /* 0xa10 */
+#endif
+} SITU_DATA_ALIGN SituData;         /* JP 0xa10, US 0x8f8 */
 extern SituData situation_data;
+#if DW2_REGION >= DW2_REGION_US
+extern char situ_name[0x18];        /* US 0x465ca0 / 0x465cb8 */
+extern char situ_text[];
+#endif
 
 /* Queue one situation message; inlined at every call site in the original. */
 static __inline__ void situ_push_message(int id, int kind, int timer, float x, float z)

@@ -7,8 +7,8 @@ enum {
     PAD_START = 0x0008,
     PAD_RIGHT = 0x0020,
     PAD_LEFT = 0x0080,
-    PAD_CIRCLE = 0x2000,
-    PAD_CROSS = 0x4000,
+    PAD_CIRCLE = CSEL_PAD_DECIDE,
+    PAD_CROSS = CSEL_PAD_CANCEL,
     ROSTER_SIZE = 28
 };
 
@@ -32,7 +32,7 @@ int pad_charsel(void)
         goto done;
     }
     if (!csel_buff->selecting_side) {
-        if (maindata.stage == 6 && (pad_tr & PAD_CROSS)) {
+        if (maindata.stage == CSEL_STAGE_FREE && (pad_tr & PAD_CROSS)) {
             msSeOnMenu(4, 112);
             result = 1;
             goto reset;

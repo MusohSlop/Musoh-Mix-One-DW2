@@ -1,9 +1,11 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 extern int g_bSoftReset;
 typedef unsigned long long u64;
 typedef struct Msg {int active,style,packet,animation[20];struct Msg*next;} Msg;
 typedef struct {int flags;Msg*head;} List;
 typedef struct {char header[40];u64 primitive;char tail[96];} Packet;
-typedef struct {char prefix[0x140];Packet packets[2][754];char gap[0x3bf4];int ticks,previous,menu,next,row,history[8];char gap2[0xfc];int mode,group,selection,position,character,timer,text[2];char gap3[0x24];int abort;List list[173];} Option;
+typedef struct {char prefix[0x140];Packet packets[2][754];char gap[0x3bf4];int ticks,previous,menu,next,row,history[8];char gap2[0xfc + OC_GROW];int mode,group,selection,position,character,timer,text[2];char gap3[0x24];int abort;List list[173];} Option;
 extern Option *ocp;
 typedef struct {int unused,id,x,y,width,height;unsigned short type,special;} Command;
 typedef struct {Command main,sub[7];} Row;
@@ -22,7 +24,7 @@ void OptionOpEdInit(int frame){
  int i,model,first;unsigned int counter,index;Command *command;
  ocp->mode=0;ocp->group=0;ocp->position=oe_scsel_max[0];model=gstatus.edit[ocp->position];
  for(i=0;i<28;i++)if(model==oped_char2modelno[i])break;if(i==28)i=0;
- ocp->text[1]=256;ocp->character=i;ocp->selection=11;ocp->timer=28;ocp->text[0]=256;
+ ocp->text[1]=OC_NO_TEXT;ocp->character=i;ocp->selection=11;ocp->timer=28;ocp->text[0]=OC_NO_TEXT;
  OptionCsr1Put(frame,0);OptionCsr23Put(frame,0);OptionAdviceOnOff(frame,1,4);
  command=GetCommand(&ost[7],0);OptionSetAnimeCommandFade(frame,1,7,command->id+97);OCommandMsgSetAnime(frame,command->id+97,4,48,80,16,20);Enable(command->id+97,1);
  first=0;counter=0;while(counter<19){if(first){frame=wait_vsync();if(Abort())break;}else first=1;

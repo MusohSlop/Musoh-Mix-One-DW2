@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 #include "044_kanji.h"
 #include "069_setprim.h"
 
@@ -49,14 +51,14 @@ typedef struct OptionWork {
     unsigned int ticks;
     int previous_menu, menu, pending;
     unsigned int selected;
-    unsigned char gap1[0x38ea4 - 0x38d88];
+    unsigned char gap1[(0x38ea4 + OC_GROW) - 0x38d88];
     unsigned int mode, group;
     int pad38eac;
     unsigned int position;
     int character, timer;
-    unsigned char gap2[0x38eec - 0x38ebc];
+    unsigned char gap2[(0x38eec + OC_GROW) - (0x38ebc + OC_GROW)];
     OptionMessageList lists[173];
-    unsigned char gap3[0x4af14 - 0x39454];
+    unsigned char gap3[(0x4af14 + OC_GROW) - (0x39454 + OC_GROW)];
     int effect[24];
 } OptionWork;
 

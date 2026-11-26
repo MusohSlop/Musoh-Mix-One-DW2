@@ -1,6 +1,7 @@
 /* set_to_unit_group: deploy group g into the 9-unit slot u (leader + 8 followers placed on the
    formation around it).  wave6/big5 first draft from m2c; layouts after include/026_unitalgo.h. */
 #include "ee_macros.h"
+#include "region.h"
 typedef unsigned char u8;
 
 enum { ACTORS_PER_GROUP = 9, FORMATION_COUNT = 2, MEMBER_LEVEL_COUNT = 4,
@@ -82,6 +83,10 @@ extern struct {
     MemberGrades member;
     char pad3e28[0x3e90 - 0x3e28];
     u8 character, scenario, difficulty;
+#if DW2_REGION >= DW2_REGION_US
+    u8 pad3e93[0x3e9c - 0x3e93];
+    unsigned short keep_leader_life; /* 0x3e9c: read only by the US build */
+#endif
 } maindata;
 extern int fptosi(float);
 extern int get_locus_id(const SgGroup *group);
@@ -191,6 +196,11 @@ void set_to_unit_group(SgGroup *g, SgUnits *us, int place)
     if (g->def->type == 0) {
         u->a23 = 9;
         u->a24 = 7;
+#if DW2_REGION >= DW2_REGION_US
+        if (maindata.keep_leader_life)
+            u->lifemax = u->hp = u->life;
+        else
+#endif
         u->lifemax = 0;
     } else {
         unsigned int rank = us->def->rank;

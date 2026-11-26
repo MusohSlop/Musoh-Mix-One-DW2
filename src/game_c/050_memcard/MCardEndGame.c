@@ -4,9 +4,12 @@ void MCardEndGame(void)
 {
     Mc2Data.language = 0;
     Mc2Data.moji_size = 16;
-    Mc2Data.win_x = 300;
+#if DW2_REGION >= DW2_REGION_US
+    Mc2Data.moji_pitch = MC2_MOJI_PITCH;
+#endif
+    Mc2Data.win_x = MC2_WIN_X;
     Mc2Data.win_y = 64;
-    Mc2Data.win_w = 320;
+    Mc2Data.win_w = MC2_WIN_W;
     Mc2Data.win_h = 64;
     Mc2Data.inputx = 196;
     Mc2Data.inputy = 236;

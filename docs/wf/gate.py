@@ -20,7 +20,13 @@ Run it on a clean, committed HEAD. It compares HEAD with its merge base on `main
      (decision 4, 11-19); --tool-lane lets the tool lane pin a new opt-in profile. An already exact
      unit may be re-profiled when it stays MATCH and that makes its TU uniform (Daniel, 11-19);
   7. the VM proof (docs/local/local_verify.py against the proof base in the ledger dir) failing, any
-     invalid or regressed function, or a newly claimed exact function that is not MATCH.
+     invalid or regressed function, or a newly claimed exact function that is not MATCH;
+  8. region check (main has status/<region>/ledger.json, e.g. us): the changed src/ units are checked against the
+     region executable (tools/verify_all.py --region R --only-source ...). A function exact in main's
+     status/<region>/ledger.json that is no longer MATCH blocks; a newly region-exact function must belong to this
+     session in docs/census/<region>_owners.tsv (no row there = anyone). A new or moved unit may claim a function
+     that is already exact on main (a region migration, e.g. a legacy unit moved to src/ for its US guards) when the
+     region does not have it exact yet: the JP proof must still show it MATCH. --no-region skips step 8.
 
 --record appends the tip to <ledger>/tips.jsonl and banks its new exact functions. main's merge_all.py
 reads that file; nobody relays hashes by hand.
@@ -134,6 +140,7 @@ def main():
     ap.add_argument('--no-proof', action='store_true', help='lint only (never enough for --record)')
     ap.add_argument('--tool-lane', action='store_true', help='tool lane: allow tools/ and new pinned profiles')
     ap.add_argument('--jobs', type=int, default=3)
+    ap.add_argument('--no-region', action='store_true', help='skip the region check (step 8)')
     a = ap.parse_args()
     sess = C.session_info(a.session)[0]
     head = C.git('rev-parse', 'HEAD')
@@ -192,6 +199,8 @@ def main():
         for path, j in lst:
             if j.get('state') in C.EXACT:
                 tu_profiles.setdefault(C.tu_of(path), set()).add(C.profile_of(j))
+    regions = {} if a.no_region else region_bases(main_rev)
+    migrated = []
     events = C.read_jsonl('events.jsonl')
     last = {}
     for e in events:
@@ -209,12 +218,22 @@ def main():
         for addr in j.get('functions') or []:
             if old.get('state') in C.EXACT:
                 continue
-            new_exact.append((addr, p))
             if main_state.get(addr) in C.EXACT:
-                errors.append(f'{addr} ({p}): already exact on main')
+                open_in = [r for r, b in regions.items() if C.norm(addr) in b['by_jp']
+                           and b['by_jp'][C.norm(addr)]['state'] not in C.EXACT]
+                if open_in:
+                    migrated.append((addr, p))
+                    notes.append(f'{addr} ({p}): already exact on main, region migration for {", ".join(open_in)} '
+                                 f'(the JP proof must keep it MATCH)')
+                else:
+                    errors.append(f'{addr} ({p}): already exact on main')
+                continue
+            new_exact.append((addr, p))
             e = last.get(C.norm(addr))
             if not e or e['s'] != sess or e['ev'] not in ('claim', 'take', 'renew', 'hit', 'bank'):
                 errors.append(f'{addr} ({p}): not claimed by {sess} in the ledger (claim.py take {addr})')
+        if any(q == p for _, q in migrated) and not any(q == p for _, q in new_exact):
+            continue           # a region migration keeps its own (proven) profile
         prof = C.profile_of(j)
         sibs = tu_profiles.get(C.tu_of(p), set())
         if old.get('state') in C.EXACT:
@@ -269,7 +288,7 @@ def main():
         print('GATE FAILED (no proof report)')
         return 1
     status = {row['address']: row['status'] for row in report.get('functions', [])}
-    for addr, p in new_exact:
+    for addr, p in new_exact + migrated:
         if status.get(C.norm(addr)) != 'MATCH':
             errors.append(f'{addr} ({p}): proof says {status.get(C.norm(addr), "not checked")}')
     for row in report.get('exact_regressions', []):
@@ -280,18 +299,98 @@ def main():
         errors.append(f"full verification required: {report.get('reason', '')} (ask main)")
     elif code != 0 and not errors:
         errors.append(f'local_verify exit {code}')
+    region_new = {}
+    if regions and not errors:
+        k = len(notes)
+        region_new = region_check(sess, regions, paths, out, a.jobs, errors, notes)
+        for n in notes[k:]:
+            print('note: ' + n)
     result = dict(t=C.now(), s=sess, head=head, base=base, proof_base=pbase, report=f'{out}.json',
                   result='PASS' if not errors else 'FAIL', new_exact=[x for x, _ in new_exact],
-                  checked=len(report.get('functions', [])))
+                  checked=len(report.get('functions', [])), migrated=[x for x, _ in migrated],
+                  region_new_exact=region_new)
     C.append_jsonl('gates.jsonl', [result])
     if errors:
         print('\n'.join('ERROR ' + e for e in errors))
         print(f'GATE FAILED ({len(errors)} errors); report {out}.json')
         return 1
     nb = sum(s['row']['size'] for s in C.current_state() if s['row']['address'] in {x for x, _ in new_exact})
+    rn = '; '.join(f'{r} {len(v)} newly exact' for r, v in region_new.items())
     print(f'GATE OK: {len(new_exact)} newly exact functions ({nb:,} B), '
-          f'{len(report.get("functions", []))} functions proved; now run gate.py --record')
+          f'{len(report.get("functions", []))} functions proved' + (f'; {rn}' if rn else '') + '; now run gate.py --record')
     return 0
+
+
+def region_bases(rev):
+    """{region: dict(by_jp={jp: row}, by_addr={region address: row}, owners={region address: owner})} for every
+    config/regions/<r> whose status/<r>/ledger.json exists at rev (step 8)."""
+    out = {}
+    names = C.git('ls-tree', '--name-only', f'{rev}:config/regions', check=False).splitlines()
+    for r in names:
+        try:
+            rows = json.loads(C.git('show', f'{rev}:status/{r}/ledger.json'))['functions']
+        except (SystemExit, json.JSONDecodeError):
+            continue
+        owners = {}
+        try:
+            for ln in C.git('show', f'{rev}:docs/census/{r}_owners.tsv').splitlines()[1:]:
+                f = ln.split('\t')
+                if len(f) >= 2 and f[0].startswith('0x'):
+                    owners[C.norm(f[0])] = f[1]
+        except SystemExit:
+            pass
+        out[r] = dict(by_jp={C.norm(x['jp_address']): x for x in rows if x.get('jp_address')},
+                      by_addr={C.norm(x['address']): x for x in rows}, owners=owners)
+    return out
+
+
+def region_check(sess, regions, paths, out, jobs, errors, notes):
+    """Step 8: check the changed src/ units against each region executable; returns {region: [new exact addresses]}."""
+    srcs = sorted(p for p in paths if p.startswith('src/') and p.endswith(('.c', '.cpp', '.cc', '.unit.json')))
+    hdrs = [p for p in paths if p.startswith('src/') and p.endswith(('.h', '.inc'))]
+    if hdrs:
+        notes.append(f"region check covers the changed units only; {len(hdrs)} changed src headers are left to the "
+                     f"cycle's region proof")
+    found = {}
+    if not srcs:
+        return found
+    for r, b in regions.items():
+        ro = f'{out}-{r}'
+        cmd = (f'cd {vm.wt(sess)} && python3 -B tools/verify_all.py --region {r} --no-legacy --no-sdk '
+               f'--jobs {min(jobs, 3)} --out {ro} ' + ' '.join(f"--only-source '{p}'" for p in srcs) +
+               f' > {ro}.log 2>&1; echo EXIT=$?; tail -2 {ro}.log')
+        print(f'gate: region check ({r}) of {len(srcs)} changed paths ...', flush=True)
+        res = vm.run(cmd, check=False, timeout=3600)
+        try:
+            doc = json.loads(vm.run(f'cat {ro}/units.json', check=False).stdout)
+        except json.JSONDecodeError:
+            errors.append(f'region {r}: no units.json from verify_all ({res.stdout[-300:].strip()})')
+            continue
+        new = []
+        for u in doc['units']:
+            if u.get('error'):
+                had = [jp for jp in u['functions'] if (b['by_jp'].get(C.norm(jp)) or {}).get('state') in C.EXACT]
+                # a unit with no region-exact function may not build for the region yet (it needs a region body)
+                (errors if had else notes).append(f"region {r}: {u['id']}: {u['error'][:200]}")
+                continue
+            for jp, f in u['functions'].items():
+                row = b['by_jp'].get(C.norm(jp))
+                if f['result'] == 'REGION-ABSENT' or row is None:
+                    continue
+                ra = C.norm(row['address'])
+                if row['state'] in C.EXACT and f['result'] != 'MATCH':
+                    errors.append(f"region {r} regression {ra} {row['symbol']} ({u['sidecar']}): {f['result'][:120]}")
+                elif f['result'] == 'MATCH' and row['state'] not in C.EXACT and u['claim'] == 'exact':
+                    own = b['owners'].get(ra)
+                    if own and own != sess:
+                        errors.append(f"region {r} {ra} {row['symbol']}: owned by {own} in docs/census/{r}_owners.tsv")
+                    else:
+                        new.append(ra)
+        if doc.get('unmatched_paths'):
+            notes.append(f"region {r}: not a src unit, left to the cycle's region proof: {', '.join(doc['unmatched_paths'][:5])}")
+        notes.append(f"region {r}: {len(doc['units'])} units checked, {len(new)} newly exact")
+        found[r] = sorted(set(new))
+    return found
 
 
 def record(sess, head):
@@ -302,11 +401,13 @@ def record(sess, head):
     branch = C.git('branch', '--show-current', check=False)
     with C.locked():
         C.append_jsonl('tips.jsonl', [dict(t=C.now(), s=sess, head=head, branch=branch, base=g['base'],
-                                            new_exact=g['new_exact'], report=g['report'])])
+                                            new_exact=g['new_exact'], report=g['report'],
+                                            region_new_exact=g.get('region_new_exact') or {})])
         if g['new_exact']:
             C.append_jsonl('events.jsonl', [dict(t=C.now(), s=sess, ev='bank', addr=C.norm(x), hash=head)
                                              for x in g['new_exact']])
-    print(f'recorded tip {head[:12]} ({branch}) with {len(g["new_exact"])} new exact functions')
+    rn = ''.join(f', {len(v)} new {r} exact' for r, v in (g.get('region_new_exact') or {}).items())
+    print(f'recorded tip {head[:12]} ({branch}) with {len(g["new_exact"])} new exact functions{rn}')
     return 0
 
 

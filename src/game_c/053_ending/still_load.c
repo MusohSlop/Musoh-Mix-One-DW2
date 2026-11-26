@@ -1,7 +1,7 @@
 #include "053_ending.h"
 
 enum {
-    STILL_BASE_SECTOR = 0xf26a,
+    STILL_BASE_SECTOR = ENDING_STILL_SECTOR,
     OPENING_STILL_SLOT = 0,
     FIRST_KINGDOM_SLOT = 1,
     KINGDOM_STILL_COUNT = 6,

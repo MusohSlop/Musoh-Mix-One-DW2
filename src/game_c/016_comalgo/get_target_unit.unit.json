@@ -11,6 +11,7 @@
     "--relocate"
   ],
   "bindings": "src/game_c/016_comalgo/get_target_unit.bindings.json",
+  "bindings_us": "src/game_c/016_comalgo/get_target_unit.bindings_us.json",
   "functions": [
     "0x218508"
   ],

@@ -1,6 +1,8 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 struct Message171{int active,style,packet,fade[10],move[10];struct Message171*next;};
 struct List171{int flags;struct Message171*head;};
-struct Option171{char p0[0x38d70];int ended;unsigned ticks;int value78,value7c,value80,value84,value88;char p1[0x38e9c-0x38d8c];int text1,text2,seat;char p2[0x38ee8-0x38ea8];int abort;struct List171 list[173];};
+struct Option171{char p0[0x38d70];int ended;unsigned ticks;int value78,value7c,value80,value84,value88;char p1[(0x38e9c + OC_GROW)-0x38d8c];int text1,text2,seat;char p2[(0x38ee8 + OC_GROW)-(0x38ea8 + OC_GROW)];int abort;struct List171 list[173];};
 struct Command171{int unused,id,arg,y,xpos,ypos;unsigned short type,special;};
 struct Menu171{struct Command171 title,row[8][8];};
 struct Image171{int type,blend,unused,x,y,w,h,tail[4];};
@@ -14,7 +16,7 @@ static inline void Enable171(int id,int on){if(id>=173)return;if(!gstatus.openin
 static inline struct Command171*GetCommand171(struct Menu171*menu,int row){return &menu->row[row][0];}
 void OptionScreenAdjustInit(int frame){
  int i,first;struct Command171*title;
- ocp->seat=4;ocp->text2=256;ocp->text1=256;
+ ocp->seat=4;ocp->text2=OC_NO_TEXT;ocp->text1=OC_NO_TEXT;
  OptionCsr1Put(frame,0);OptionCsr23Put(frame,0);OptionAdviceOnOff(frame,0,65535);
  title=GetCommand171(ost,5);OptionSetAnimeCommandFade(frame,1,0,title->id+97);OCommandMsgSetAnime(frame,title->id+97,4,48,220,112,48);Enable171(title->id+97,1);
  first=0;while(ocp->list[title->id+97].head->move[0]){

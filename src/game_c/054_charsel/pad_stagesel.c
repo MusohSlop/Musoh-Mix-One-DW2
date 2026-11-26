@@ -1,11 +1,16 @@
 #include "003_system.h"
+#include "region.h"
 
 enum {
     PAD_SELECT = 0x0001,
     PAD_START = 0x0008,
     PAD_RIGHT = 0x0020,
     PAD_LEFT = 0x0080,
+#if DW2_REGION >= DW2_REGION_US
+    PAD_CIRCLE = 0x4000,                /* the US decides with cross */
+#else
     PAD_CIRCLE = 0x2000,
+#endif
     PAD_STAGE_CONFIRM = PAD_CIRCLE | PAD_START
 };
 
