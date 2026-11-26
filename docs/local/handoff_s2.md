@@ -19,6 +19,21 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r122 (11-26 04:00Z to 04:20Z, KMakeSp only, lead alone, no helper): stays 227 m10 (guest s2/kg/best_227_m10.c, = s2/ki/base.c); plain 304 installed.
+  Cause of kx a2 FOUND: local-alloc's INSN_SCHEDULING fake lifetime. block_alloc first tries each qty over [birth-1 insn, death+1 insn]
+  and marks that widened window. ox (allocation order 8) is loaded in sched1 the insn right after kx's last use (X+kx plus at t44 slot 2,
+  ox load t45 slot 1), so ox's widened window covers kx's death; kx (order 33) falls to a2 although v0 is free in its real window. The same
+  rule explains ky a1 in the original. Fix needed: X+kx issued at t43 (kx life 10 < ky 12, so kx outranks ky, and a gap before ox); at t43
+  the filler trap (p72) and cx/cy loads (p69) beat the plus (p66). cy t4: filler asm output r283 holds t4 over 114-136, and cy (pri 588)
+  is allocated before lx*mw (555). Tools: instrumented cc1 guest s2/bld/la/gcc/cc1 (DW2_LA=1 prints each block-local qty in allocation
+  order: birth/death in half-insns, priority, regs blocked over fake and real windows, result; source patch docs/local/s2_tools/la_patch.py,
+  built from a copy of od5d, so local-alloc input equals -divnop-1104's; same 227 output). Table: docs/local/s2_tools/la_ki.py (guest
+  s2/ki/la.py SRC TAG). Grid: s2/ki/ki.py BASE VARS (kh.py writing to ki/g). Sched1 printer: s2/L120/so.py on a --dump S
+  --flag=-fsched-verbose-5 dump. Ruled out (sidecar s2_r122_ki): ox pin forms, filler inputs xa/x0/left/kx, oy trap before ox, xa traps
+  and asm-fed xa traps at 8 places (a4 before q: 840 B, kx v0, but kx loads at 108 and cy goes to s1, 414). Next: raise the X+kx plus
+  above 69 or hold cx/cy and the filler trap off t43 without moving kx's load; check every try with la.py, not only the score.
+  Guest scratch pruned 11-26 04:15Z (coordinator ask): old bld build trees, tmp, and every helper's grid subdirectories are gone; top-level
+  drafts and scripts kept. Helper names used up to kh (ki was the lead's scratch name; next helper kj).
 - r121 (11-26 02:42Z on, KMakeSp only): plain stays 304 (installed). Patch 16 does not help this line: best_212 is 216 on
   -easm and 235 on -easmdel, and a 300-variant device search on -easmdel got 231 (sidecar s2_r121_p16; guest t.py now knows
   both profiles). New angle that works: match block 5's local-alloc register map first (the original's map is plain priority
