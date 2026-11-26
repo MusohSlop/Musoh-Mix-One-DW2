@@ -206,3 +206,17 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   t2/t3 right but moves the left chain. Needs a sched1-only +1 for left+size that leaves left = gScreenX + x alone.
   Ls5Make (s3_r47): stays 17; vertex-3 gScreenY r356 keeps v0 (anti dep on trap 484), asms on live locals 46-942.
   Claims still held: SetGraphicMode, OMakeMsgVifgt, Ls5Make (the only s3 rows left). Next: SetGraphicMode on xj50, then OMakeMsgVifgt zz12.
+- 11-26 (03:45Z-04:40Z, round 48, lead + two helpers, weekly ~37%): no new exact. SetGraphicMode 50 -> 42 (draft
+  docs/census/notes_s3_setgraphicmode_bf42.c.txt, not installed: still has the t4 divide device; 42 on stock, -easm, -easmdel, every register
+  right, no asm pin needed). Lever: write the GS updates as SDK bit-field stores through local bit-field views (GsDisplayF.DH, GsFrameF.FBP,
+  GsDispfbF.FBP as in sceGsSetDefDBuffDc.c's sibling types; long fbp = zbuf1.ZBP + ((w*hs)>>11); dispfb gets (int)fbp; order frame1, frame2,
+  dispfb, disp[0], disp[1]). Left: block 4 sched2 order only. Sim (docs/local/s3_tools/r48/s2p.py = sgm_s2x with priority overrides, abeam2.py,
+  sim10.py; up.py uploads files to the guest, r.sh/flt.py print a side-by-side range): the whole original block comes out when the pre-sched2 RTL
+  writes v1 (frame) right after sd64 and again after sd96. Real compiler: any such writer in the source also binds sched1 (loads after it), so
+  registers break (96-164); helper found no plain form (sidecar s3_r48, s3_r48b). Next: ask main for a compiler variant where tagged empty asms take
+  no part in sched1 (stay after the preceding insn) but keep their dependences in sched2; or a source where the loads are naturally separate
+  from the stores without changing the code.
+  OMakeMsgVifgt stays 12 (helper, sidecar s3_r48): diagnostic notes_s3_omakemsgvifgt_ycomm14.c.txt (top = y / gResV_div + gScreenY) puts the
+  OFontUVSize address in t2 but local-alloc then ties the quotient, not gScreenY, to top; next: a form that ties top with gScreenY while the quotient
+  still loses priority. Ls5Make not touched (17). Guest scratch pruned (inodes 86% -> 73%; tb.py's in/ dirs pile up, prune them each round).
+  Claims still held: SetGraphicMode, OMakeMsgVifgt, Ls5Make.
