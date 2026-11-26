@@ -380,7 +380,7 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 21:23Z OFFICIAL JP LINK DONE (helper): run link-20261126-212327-14877cb3 on 2d870256, rebuilt SLPM_620.05 SHA-256 identical
   to the original, 3,704 functions + 332 copies from source, rest of .text zero padding; data/VU/debug still copied. LINKING.md
   270e2388; reports/ is gitignored (linking-latest.json on disk only). Verifier local-runtime/link/verify_link.py. Next -3 DONE.
-- PENDING at 21:38Z: chain us13 (s2 6e443bad = 044 header 30116289 + KMakeSp US fe66e615 + 18 migrations, s7 8daea403, s6 6f9ac835)
+- DONE 21:55Z (merged, US 3,570 / 88.68%, PROOF BASE 6cbf9d7e, JP 3,704, 0 failed claims): chain us13 (s2 6e443bad = 044 header 30116289 + KMakeSp US fe66e615 + 18 migrations, s7 8daea403, s6 6f9ac835)
   running (logs local-runtime/us2/proof_us13.log, refresh_us13.log; region_us.json status_commit_unmerged when done): merge --no-ff
   the status commit, merge_all.py --set-base it. If it LOST anything, check for an overlap first (withlock should prevent it).
 - NEXT CHAIN us14 (all reported ready, rtry only): s2 19e289e8 (adds 044_kanji.h header 699be3d4; 047 includes it, so prove with
