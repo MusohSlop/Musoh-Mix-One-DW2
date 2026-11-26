@@ -384,15 +384,15 @@ Restart it after it exits. Disable the task only through Daniel.
   running (logs local-runtime/us2/proof_us13.log, refresh_us13.log; region_us.json status_commit_unmerged when done): merge --no-ff
   the status commit, merge_all.py --set-base it. If it LOST anything, check for an overlap first (withlock should prevent it).
 - NEXT CHAIN us14 (all reported ready, rtry only): s2 19e289e8 (adds 044_kanji.h header 699be3d4; 047 includes it, so prove with
-  s6's 047 work, already in us13), s7 d99e5070 (replaces 8daea403; +045_msnd, 017_minimap), s8 760eceb0 (include/066_gameflow.h,
+  s6's 047 work, already in us13), s7 d99e5070 (replaces 8daea403; +045_msnd, 017_minimap), s8 ae3a95a1 (replaces 760eceb0; +US-only GSPRM_InitGourTexPacket_EXT; include/066_gameflow.h,
   098_feffect.h edits; bindings_us for main/AddStripSpr/InitAimingTarget; ItemResultSaveGame `do { coninue_preper(); } while (0);`
   plain C, accepted), s3 fa76fbf3 (068, 081 + new US global TitleCont2Tex0, 053). Plus s6's further 050 tip if reported.
-  `bash "/f/Claude Decomps/DW2/local-runtime/us2/chain.sh" us14 19e289e8 d99e5070 760eceb0 fa76fbf3` (absolute path; candm
+  `bash "/f/Claude Decomps/DW2/local-runtime/us2/chain.sh" us14 19e289e8 d99e5070 ae3a95a1 fa76fbf3` (absolute path; candm
   merges in that order: a conflict stops it, then merge pairwise to find it).
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
-- s4 helper (067_stage_init + 071_gagedisp, uncommitted in worktrees/s4) had not reported at 21:38Z; check `git -C worktrees/s4
-  status`, rtry, then commit on matching-s4 and prove.
+- 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
+  worktrees/s4 is only a reference for s8 (do not prove it separately).
 - Daniel 21:36Z: the future PC port renderer will be Vulkan (memory dw2-pc-port).
 - This main thread stopped at about 220k total (fresh main next; restart cycle_loop.py).
 ## Next
