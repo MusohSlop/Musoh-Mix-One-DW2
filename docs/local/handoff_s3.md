@@ -283,3 +283,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   (4) on -edetach-easm, 65535 in place of zz, barrier and =m asm dropped: MATCH. Lever for any row: a hard-register local
   (FAKEMATCH) adds sched1 dependences on that register without any instruction. The edetach-easmdel request was withdrawn.
   OMakeMsgVifgt was the last s3 row; claim held until recorded.
+- 11-26 (07:50Z-08:45Z, round 55 cont.): OMakeMsgVifgt gated and recorded (tip 2ffa178c, after main's gate change d54d487d). Then KMakeSp
+  help (s2 owns the row; nothing recorded by s3): docs/local/s3_tools/kp/ = s2's guarded annealer as hcp.py + mut4.py (var pins as
+  `//PIN v N` marker lines rendered next to the declaration; unsigned short HI pins on shifted store lines; HC_NOVAR=1 = HI pins only;
+  s2 owns int var pins since 08:10Z) and sem.py with register/asm("$N") stripped. Guest copy /home/dw2/dw2-cache/s3/kp (t.py = s2's
+  with its tmp dir in s3/kp/tmp, run with WT=/home/dw2/wt/s3). Result: s2's b105 + HI pin `h_ asm("$17") = u0 << 4` on the
+  vertex[2]/[0] uv.u store = 101 (s3/kp/out/kmakesp_101.c, sent to s2). Flat at 101: four annealing runs (r21/r22 with int pins ~900
+  steps, h31/h32 HI only 2,000 steps) and a 384-variant grid of HI pins on the original's registers (u0 a1, v0 a0, v1 v0, u1 v1,
+  left/top a0, right v0, bottom v1).
