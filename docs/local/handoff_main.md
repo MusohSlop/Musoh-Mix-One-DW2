@@ -403,6 +403,18 @@ Restart it after it exits. Disable the task only through Daniel.
   set_message assembler -> 991111-01-swap (fb5fd8d6), set_army_data -> 990721-divnop-1104 + 991111-01-swap (e38c1c17). s8 stopped;
   US-only save_comalgo (81) / load_comalgo (78) -> s7 in us_owners (a6e74d3e), drafts local-runtime/us2/s8_tools/drafts.
   Command after us15 merges: `bash "/f/Claude Decomps/DW2/local-runtime/us2/chain.sh" us16 25fd954c 42f248fe` (+ newer tips).
+- 11-26 22:20Z gate 2eeb30cf (moved-with-unit migrations, s6). us_owners 50e6b81d: 8 060 main units s3 -> s8 (s8 restarted fresh).
+  us16 list now: 25fd954c 42f248fe deebcfa4 (s6: Open2048, Open2_2048, control_cont_proc; 050 92/92).
+- 11-26 22:25Z check_changed: bindings_<region> files map to their unit (s6 gap; selection only, prove in us16). set_j_bu, set_BriLoopMoji,
+  g_kPutNum back to s3. us16 list: 879cbbc0 (s3, replaces 25fd954c; +set_butaijyoho, set_etc_moji, TITLE_ContManage, moving_cut_disposal)
+  42f248fe 2a9adcaa (s6, replaces deebcfa4; gated + recorded)...
+- 11-26 22:30Z us15 MERGED (08a5734a): JP 3,704, 0 failed claims, US 3,674 / 93.47% (+53, briefing_se exact), PROOF BASE cc21bfed.
+  us16 chain RUNNING (879cbbc0 42f248fe 2a9adcaa): merge its status commit + set-base when region_us.json shows it.
+  The TOOL TODO below is DONE (main-bindfix 6473413, in us15).
+- 11-26 22:35Z us_owners 4d9f4084: s2's 13 open 044 rows (7,128 B) -> s3. us17 list: s3 677fc6c0 (053 EndingPreMsgMake_Soukatsu, FAKEMATCH
+  unused static inline orders .sdata strings), s8 2ab10039 (set_sh_moji; g_get_heiryoku drops -fno-gcse, profile change accepted if JP MATCH), s7 48ff13ef (26 rows: MKNJ_SetCharaName, US-only save_comalgo, MKNJ_ChgCharaName FAKEMATCH loop bound) + newer tips. rtry lock 22:40Z.
+- 11-26 22:47Z us16 MERGED: JP 3,704, 0 failed claims (check_changed fix proven), US 3,709 / 96.85% (+35), PROOF BASE d5b13905.
+  us17 chain RUNNING: 677fc6c0 2ab10039 233481a7 (s7, replaces 48ff13ef; +load_comalgo). Bri_main -> s6 (bb7ad059).
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in

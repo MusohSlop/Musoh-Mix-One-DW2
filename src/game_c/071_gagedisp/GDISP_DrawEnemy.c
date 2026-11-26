@@ -9,7 +9,7 @@ extern TextureInfo GdEnTexInfo[17];
 extern int GdEnNameID, GdEnModelID, GdEnTeamID, GdEnUnitID, GdEnGroupeID, GdEnDispFlag;
 extern int GdEnMaxLenNow, GdEnLifeLenNow, GdEnLifeLenTimer, GdEnCorpsNameID, GdEnCorpsMorale;
 extern char gVif1Packet[2][32];
-extern void MKNJ_ChgCharaName(void *, int, int, int, int);
+extern void MKNJ_ChgCharaName(GD_MKNJ_CHG_PARAMS);
 extern void sceVif1PkRef(void *, void *, int, int, int, int);
 
 typedef struct Coord {
@@ -63,20 +63,20 @@ void GDISP_DrawEnemy(void)
     packet->sprites[6].x1 = (gScreenX + (tex[6].x + GdEnLifeLenNow)) << 4;
     level = GdEnLifeLenNow + GdEnLifeLenTimer / 2;
     packet->sprites[5].x1 = (gScreenX + (tex[5].x + level)) << 4;
-    MKNJ_ChgCharaName(packet->name, GdEnNameID, 72, 24, 0);
-    MKNJ_ChgCharaName(packet->corps, GdEnCorpsNameID, 72, 16, 3);
+    MKNJ_ChgCharaName(packet->name, GdEnNameID, GD_EN_NAME_CHG, 0);
+    MKNJ_ChgCharaName(packet->corps, GdEnCorpsNameID, GD_EN_CORPS_CHG, 3);
 
     level = 100;
     for (i = 0; i < 8; i++, level += 100) {
-        info = &tex[9 + i];
-        sprite = &packet->sprites[9 + i];
+        info = &tex[GD_EN_MORALE0 + i];
+        sprite = &packet->sprites[GD_EN_MORALE0 + i];
         if (GdEnCorpsMorale >= level)
             sprite->x1 = sprite->x0 + (info->width << 4);
         else
             sprite->x1 = sprite->x0;
     }
     gage = packet->gage;
-    level = ((GdEnCorpsMorale % 100) << 6) / 100 + 154;
+    level = ((GdEnCorpsMorale % 100) << 6) / 100 + GD_EN_MORALE_X;
     *(unsigned short *)(gage + 0xd0) = *(unsigned short *)(gage + 0xb0) = (gScreenX + level) << 4;
-    sceVif1PkRef(gVif1Packet[*(int *)0x70003ffc], packet, 268, 0, 0, 0);
+    sceVif1PkRef(gVif1Packet[*(int *)0x70003ffc], packet, sizeof(EnemyPacket) / 16, 0, 0, 0);
 }

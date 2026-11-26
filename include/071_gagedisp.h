@@ -1,7 +1,34 @@
 #ifndef DW2_071_GAGEDISP_H
 #define DW2_071_GAGEDISP_H
 /* gagedisp.c: player / enemy gauge display. Layouts follow the exact GDISP_InitPlayer (legacy slot_E291). */
+#include "region.h"
 typedef unsigned long long u64;
+
+/* Region layout of the enemy gauge (US: 16 sprites, 0xf00-byte ASCII text packets, morale pips from sprite 8,
+   MKNJ_SetCharaName / MKNJ_ChgCharaName take a glyph width and height). */
+#if DW2_REGION >= DW2_REGION_US
+#define GD_EN_SPRITES 16
+#define GD_EN_TEXT 0xf00
+#define GD_EN_MORALE0 8
+#define GD_EN_MORALE_X 222
+#define GD_EN_NAME_SET 16, 28           /* MKNJ_SetCharaName glyph args */
+#define GD_EN_CORPS_SET 16, 16
+#define GD_EN_NAME_CHG 72, 16, 28       /* MKNJ_ChgCharaName position/glyph args */
+#define GD_EN_CORPS_CHG 72, 9, 16
+#define GD_MKNJ_SET_PARAMS void *, int, int, int, int, int, int, int
+#define GD_MKNJ_CHG_PARAMS void *, int, int, int, int, int
+#else
+#define GD_EN_SPRITES 17
+#define GD_EN_TEXT 256
+#define GD_EN_MORALE0 9
+#define GD_EN_MORALE_X 154
+#define GD_EN_NAME_SET 24
+#define GD_EN_CORPS_SET 16
+#define GD_EN_NAME_CHG 72, 24
+#define GD_EN_CORPS_CHG 72, 16
+#define GD_MKNJ_SET_PARAMS void *, int, int, int, int, int, int
+#define GD_MKNJ_CHG_PARAMS void *, int, int, int, int
+#endif
 
 typedef struct TextureInfo {
     int x, y, u, v, width, height, palette, other;
@@ -20,20 +47,21 @@ typedef struct Sprite {
     unsigned short u0, v0;      /* 0xa8 */
     char pad5[4];
     unsigned short x0, y0;      /* 0xb0 */
-    char pad5b[4];
+    unsigned int z0;            /* 0xb4 */
     unsigned short u1, v1;      /* 0xb8 */
     char pad6[4];
     unsigned short x1, y1;      /* 0xc0 */
-    char pad6b[12];
+    unsigned int z1;            /* 0xc4 */
+    char pad6b[8];
 } Sprite;
 
-/* Enemy gauge packet (0x10c0 bytes). */
+/* Enemy gauge packet (JP 0x10c0 bytes, US 0x2bf0). */
 typedef struct EnemyPacket {
     char header[16];
-    Sprite sprites[17];     /* 0x10 */
-    char name[256];         /* 0xde0 */
-    char corps[256];        /* 0xee0 */
-    char gage[224];         /* 0xfe0 */
+    Sprite sprites[GD_EN_SPRITES];  /* 0x10 */
+    char name[GD_EN_TEXT];          /* JP 0xde0, US 0xd10 */
+    char corps[GD_EN_TEXT];         /* JP 0xee0, US 0x1c10 */
+    char gage[224];                 /* JP 0xfe0, US 0x2b10 */
 } EnemyPacket;
 
 /* Unit record (0x250 bytes). */
@@ -105,10 +133,11 @@ typedef struct GdGroupInfo {
 
 extern u64 (*gulClutData)[4], sprt_tex0;
 extern volatile int gScreenX;      /* route B volatile (PROCESS.md 3) */
+extern volatile int gScreenY, gResV_div;  /* FAKEMATCH: route B volatile, declared so in 003_system.h */
 extern void GSPRM_InitVif1Code(void *, int);
 extern void GSPRM_InitSprtPacket(void *, u64, void *, int);
 extern void GSPRM_InitGourPacket(void *packet, void *xy, int z, void *color);
-extern void MKNJ_SetCharaName(void *, int, int, int, int, int, int);
+extern void MKNJ_SetCharaName(GD_MKNJ_SET_PARAMS);
 
 static __inline__ u64 gdisp_texture_word(int palette)
 {

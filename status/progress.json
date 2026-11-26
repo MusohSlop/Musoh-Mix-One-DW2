@@ -1,10 +1,10 @@
 {
-  "generated_utc": "2026-11-26T21:52:25+00:00",
+  "generated_utc": "2026-11-26T22:21:40+00:00",
   "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "/home/dw2/wt/mainscratch"
   ],
-  "units": 2762,
+  "units": 2819,
   "units_by_kind": {
     "legacy": {
       "units": 996,
@@ -13,16 +13,16 @@
       "counted_functions": 1696
     },
     "wave": {
-      "units": 1652,
+      "units": 1709,
       "units_failed": 0,
-      "claimed_functions": 2230,
-      "counted_functions": 1903
+      "claimed_functions": 2297,
+      "counted_functions": 1905
     },
     "sdk": {
       "units": 114,
       "units_failed": 0,
       "claimed_functions": 121,
-      "counted_functions": 105
+      "counted_functions": 103
     }
   },
   "units_failed": [],
@@ -119,11 +119,11 @@
   "region": null,
   "excluded": [],
   "reconstructed_toolchain": {
-    "functions": 566,
-    "bytes": 443000,
+    "functions": 567,
+    "bytes": 446148,
     "by_profile": {
       "2.9-ee-990721-divnop-1104": 431,
-      "2.9-ee-991111-01-swap": 426,
+      "2.9-ee-991111-01-swap": 427,
       "2.9-ee-990721-divnop-1104-edetach": 1,
       "2.9-ee-990721-divnop": 67,
       "2.9-ee-990721-shortloop": 35,
@@ -132,5 +132,5 @@
     }
   },
   "warnings": [],
-  "seconds": 372.0
+  "seconds": 387.6
 }

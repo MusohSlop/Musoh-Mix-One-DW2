@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T21:52:25+00:00",
+ "generated_utc": "2026-11-26T22:21:40+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -530,7 +530,7 @@
    "tu": "004_view.c",
    "group": "game_c",
    "state": "exact-macro",
-   "unit": "sdk:slot-A/vector_math/move_view.check.json"
+   "unit": "main:src/game_c/004_view/MoveOfView.c"
   },
   {
    "address": "0x203c60",
@@ -5147,7 +5147,7 @@
    "tu": "026_unitalgo.c",
    "group": "game_c",
    "state": "exact-macro",
-   "unit": "sdk:slot-B/vector_math/unit_algo_one_check.json"
+   "unit": "main:src/game_c/026_unitalgo/unit_algo_one.c"
   },
   {
    "address": "0x23a110",

@@ -1,0 +1,22 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "bindings_us": "src/game_c/050_memcard/control_cont_proc.bindings_us.json",
+ "functions": [],
+ "functions_us": [
+  "0x291480"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "us_only": "US-only unit: continue screen control (returns 1 after the restart tail); decisive: max = 284 kept in a variable (divisor reg loaded before the min), KPutsPlconClear void / kSndWrapBGMstop int (v0/v1 choice), \"Will you Save?\" as a static defined after the function so section_ranges binds the jump table and the string at their US addresses"
+}

@@ -1,4 +1,17 @@
 /* briefing.c: set_BriLoopMoji */
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+typedef struct BriefingBuf {
+    unsigned char pad0[0x6320];
+    char text[0x40];            /* 0x6320: help line */
+    unsigned char pad6360[0x661c - 0x6360];
+    int mode6618;               /* 0x661c */
+    unsigned char pad6620[0x662c - 0x6620];
+    int stage6628;              /* 0x662c */
+    unsigned char pad6630[0x66c0 - 0x6630];
+    int cursor;                 /* 0x66c0 */
+} BriefingBuf;
+#else
 typedef struct BriefingBuf {
     unsigned char pad0[0x63d8];
     char text[0x40];            /* 0x63d8: help line */
@@ -9,6 +22,7 @@ typedef struct BriefingBuf {
     unsigned char pad662c[0x66c0 - 0x662c];
     int cursor;                 /* 0x66c0 */
 } BriefingBuf;
+#endif
 
 typedef struct MainData {
     unsigned char pad0[0x3e91];
@@ -44,8 +58,15 @@ int set_BriLoopMoji(void)
 
     if (brbuf->stage6628 == 0) {
         if (brbuf->cursor == 0 && brbuf->mode6618 == 0) {
+#if DW2_REGION >= DW2_REGION_US
+            /* US: explanation first, then the stage name and the map hint */
+            bri_strcpy(brbuf->text, bf_explain[0]);
+            bri_strcat(brbuf->text, bf_stage[maindata.stage]);
+            bri_strcat(brbuf->text, ". (L1 button: View the map.)");
+#else
             bri_strcpy(brbuf->text, bf_stage[maindata.stage]);
             bri_strcat(brbuf->text, bf_explain[0]);
+#endif
         } else if (brbuf->mode6618 == 0) {
             bri_strcpy(brbuf->text, bf_explain[brbuf->cursor == 5 ? 7 : brbuf->cursor]);
         } else {

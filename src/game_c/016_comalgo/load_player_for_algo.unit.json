@@ -1,0 +1,10 @@
+{
+  "compile": ["--small-data","8","--compiler-version","2.9-ee-990721-divnop-1104","--assembler-version","2.9-ee-991111-01-swap"],
+  "check": ["--relocate"],
+  "bindings": null,
+  "functions": [],
+  "functions_us": ["0x21cf70"],
+  "tier": "exact",
+  "state": "exact",
+  "us_only": "US-only unit (SLUS_200.79 0x21cf70): restores the player's kind/type/power from the gstatus2 suspend block; init_player_for_algo's profile"
+}
