@@ -19,6 +19,14 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r117 (11-25, 22:42Z on): InitGraphics MATCH (iS: `int t=58; if(!depth32)zformat=t; else zformat=48;` so jump1's cmove makes no 58 copy
+  and the LUID tie goes to li 58). _getRef0 611 -> 295 installed as nonmatching over iT/iV/iW/iY/ja (ja: `cnt = 16 << fld; ay->stride = cnt;` gives fy s4 and
+  n spilled; left: last-block (plus n*4 cur*320) operand order, tx/off t0 vs a2 at 0xc8, luma-tail order, +4 B; sidecar s2_r117_ja).
+  KMakeSp stays 308; fresh 840 B line 407 -> 361 (iZ: top's y stores right after top; s2/iZ/best_361.c); exact sched1 cause in sidecar
+  s2_r117_iX/iZ. Next: KMakeSp from 361 (kc.y issues at 0x184 where the original has moji_w; z stores must not hang on trap2);
+  _getRef0 from 295 (ja's 'Next'). Tools: `--flag=-fsched-verbose-5 --flag=-dS --flag=-dR` works (hyphen spelling; s3 tip), s2/iX/deps2.py,
+  s2/iZ/chk.sh, s2/iY/gr2.py + lb.py, s2/iW/pri.py, s2/iV/cmp.py. Union reads get alias set 0 (s3 lever; failed on KMakeSp).
+  Helper names used up to ja (next jb). Calls: iS 11, iT 23, iU 19, iV 23, iW 23, iX 19, iY 21, iZ 20, ja 21 (all under the cap). Weekly 23% at the end of r117.
 - r116 (11-25, 22:21Z on): only four s2 rows are open (all others in owners.tsv are exact; CollideWithParticle is closed at 33 by ruling).
   InitGraphics 6 -> 2 (lead, committed as nonmatching): `mode` set after the height ternary fixes the xori/224 local-alloc swap; only the
   li 58/48 order at 0x6c is left (sched1 tie, LUID: jump1's zformat default 969 precedes the 58 temp 1003; equal priority, weight, dep count).
