@@ -3,15 +3,17 @@
 #define EVE_MESSAGE_SECTOR 0xec6b
 #define EVE_MESSAGE_COUNT 7
 #define EVE_MESSAGE2_SECTOR 0xec72
+#define BRI_SE_MODE 0x661c /* 060_briefing.h: 0x6468..0x6698 move +4 in the US (BRI_MID) */
 #else
 #define EVE_MESSAGE_SECTOR 0xed4f
 #define EVE_MESSAGE_COUNT 5
 #define EVE_MESSAGE2_SECTOR 0xed54
+#define BRI_SE_MODE 0x6618
 #endif
 typedef unsigned long long u64;
 extern unsigned char *brbuf;
 extern void msSeOn(int,int,int,int,int),msSeOnMenu(int,int);
-void briefing_se(int id,unsigned char volume){if(*(int*)(brbuf+0x6618)==1)msSeOn(8,id,volume,64,60);else msSeOnMenu(id,volume);}
+void briefing_se(int id,unsigned char volume){if(*(int*)(brbuf+BRI_SE_MODE)==1)msSeOn(8,id,volume,64,60);else msSeOnMenu(id,volume);}
 struct EventData27 {unsigned char pad[0x7c8];void *data[2];unsigned char tail[48];};
 extern struct EventData27 _sMotEveData;
 extern void *sec_read(int,int);
