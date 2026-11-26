@@ -1,0 +1,12 @@
+{
+  "sections": {
+    ".strings.eof_text": {
+      "section": ".sdata",
+      "offset": 1992
+    },
+    ".rodata": {
+      "section": ".rodata",
+      "offset": 50504
+    }
+  }
+}

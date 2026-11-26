@@ -64,8 +64,9 @@ extern void KWindowSize(int, int);
 #if DW2_REGION >= DW2_REGION_US
 extern void KWindowMojiSize(int size, int pitch);
 #define VS_LABEL_CENTER 1
-/* US: general name 160x28 at 160 right of the side rect, glyph 16 pitch 28 */
-#define VS_GEN_RECT(side) bf_menu_VS_xy[side].x + 160, bf_menu_VS_xy[side].y, 160, 28, 16, 28
+/* US: general name 160x28 at 160 right of label rect side+1, glyph 448/28 = 16, pitch 28 */
+static __inline__ int vs_glyph(int pitch) { return 448 / pitch; }
+#define VS_GEN_RECT(side) bf_menu_VS_xy[side + 1].x + 160, bf_menu_VS_xy[side + 1].y, 160, 28, vs_glyph(28), 28
 #define VS_SONKEN "Sun Jian's \x1b" "F3Forces"
 #else
 extern void KWindowMojiSize(int);
