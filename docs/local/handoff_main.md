@@ -422,6 +422,12 @@ Restart it after it exits. Disable the task only through Daniel.
   (permuter on US targets): a tools/ change, so prove it in a batch.
 - 11-26 23:20Z us18 MERGED: JP 3,704, 0 failed claims, US 3,724 / 98.58% (+8), PROOF BASE 67e695be. us19 RUNNING:
   2500e82c (s2, replaces f658a232; +KPutsPlconClear, KPutsClear) 41487776 4259fac5 9729b508 81d5c4f8 38943cb7 (trial merge clean).
+- 11-26 23:23Z THIS MAIN THREAD STOPS (234k total, weekly 64%). us19 RUNNING (bash chain, started 23:21Z, ~15 min): when
+  .git/dw2-ledger/region_us.json shows commit = us19 refresh and status_commit_unmerged, check lost == [] and JP 0 failed claims in
+  local-runtime/us2/proof_us19.log, then `git merge --no-ff` that status commit + `python -B docs/wf/merge_all.py --set-base` it.
+  If the chain died, rerun the us19 command (list above). Open US rows after us19 (lane trials): s8 PutKanji, s6 MKNJ_DrawName,
+  s3 Write2048 trio (permuter on US targets once 38943cb7 is merged); s7 and s2 have no rows. One cycle_loop watcher runs (pid 28948
+  since 19:14Z); main commits on main are docs/us_owners/docs/wf only, tools/ changes go through chain batches.
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
