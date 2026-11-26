@@ -220,3 +220,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   OFontUVSize address in t2 but local-alloc then ties the quotient, not gScreenY, to top; next: a form that ties top with gScreenY while the quotient
   still loses priority. Ls5Make not touched (17). Guest scratch pruned (inodes 86% -> 73%; tb.py's in/ dirs pile up, prune them each round).
   Claims still held: SetGraphicMode, OMakeMsgVifgt, Ls5Make.
+- 11-26 (04:20Z-05:00Z, round 49, new lead + two helpers, weekly 38%): no new exact. Ls5Make stays 17 (helper, ~290 trials + permuter; sidecar s3_r49:
+  stack-param writes, plain vertex-2/3 rewrites, store orders all 17+; the RTL does not move). OMakeMsgVifgt stays 12 (helper, ~80 trials; sidecar s3_r49:
+  equal-12 variant `int d = gResV_div` with +r(y) after it; the original allocation needs BOTH li 12 (195) after the gResV_div load and left+size (221)
+  before the address sll (266); move 1 needs another high-priority sched1 occupant at t=17; on -easmdel an extra empty asm there costs nothing in sched2).
+  SetGraphicMode: waiting on main's patch 17 (-divnop-1104-eglue / -eglue-easm, branch main-pin17 d7dfb0be, not registered: cc1 aborts on bf42 with
+  `"+r"(frame)` after the GS stores; a fresh main will say when ready). Claims renewed: SetGraphicMode, OMakeMsgVifgt, Ls5Make.
+  Next: SetGraphicMode on patch 17 when ready; OMakeMsgVifgt: find the t=17 sched1 occupant (empty asm with a high-priority chain, easmdel) plus a left+size
+  form; Ls5Make needs a different idea (local-alloc order; consider asking main for a diagnostic cc1 that prints local-alloc qty order, or a whole new shape).
