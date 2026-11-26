@@ -1,6 +1,21 @@
 #ifndef DW2_049_ITEM_H
 #define DW2_049_ITEM_H
 /* item.c: field items. */
+#include "region.h"
+
+/* US (SLUS_200.79): the item textures and models moved on the disc (InitItem's sec_read sectors and the model
+   file's sector count), and a 25th item kind (24) was added, so the "no item" kind of a fresh ItemBuf is 25. */
+#if DW2_REGION >= DW2_REGION_US
+#define ITEM_TIS_SECTOR     0xe704
+#define ITEM_MODEL_SECTOR   0xe666
+#define ITEM_MODEL_SECTORS  158
+#define ITEM_KIND_NONE      25
+#else
+#define ITEM_TIS_SECTOR     0xe7f0
+#define ITEM_MODEL_SECTOR   0xe756
+#define ITEM_MODEL_SECTORS  154
+#define ITEM_KIND_NONE      24
+#endif
 
 typedef struct ItemShadow {
     unsigned char data[0x370];

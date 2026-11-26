@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T17:44:37+00:00",
+ "generated_utc": "2026-11-26T18:09:43+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -7777,8 +7777,8 @@
    "size": 388,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/034_horse/RideHorse.c",
    "jp_address": "0x24ab48"
   },
   {
@@ -7797,8 +7797,8 @@
    "size": 656,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/034_horse/SearchHorse.c",
    "jp_address": "0x24ada8"
   },
   {
@@ -7847,8 +7847,8 @@
    "size": 104,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/034_horse/PushHorseInfo.c",
    "jp_address": "0x24bfb8"
   },
   {
@@ -7877,8 +7877,8 @@
    "size": 104,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/034_horse/init_horse.c",
    "jp_address": "0x24c0a8"
   },
   {
@@ -7897,8 +7897,8 @@
    "size": 260,
    "tu": "034_horse.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/034_horse/horse_action.c",
    "jp_address": "0x24c150"
   },
   {
@@ -12468,8 +12468,8 @@
    "size": 108,
    "tu": "049_item.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/049_item/SetItemResult.c",
    "jp_address": "0x2861a8"
   },
   {
@@ -12528,8 +12528,8 @@
    "size": 268,
    "tu": "049_item.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/049_item/InitItem.c",
    "jp_address": "0x2868a8"
   },
   {
@@ -12548,8 +12548,8 @@
    "size": 228,
    "tu": "049_item.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact-macro",
+   "unit": "main:src/game_c/049_item/SetItem.c",
    "jp_address": "0x2869e0"
   },
   {
