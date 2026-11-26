@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721-divnop",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.10-ee-001003-1",
+    "2.9-ee-991111-01-swap",
     "--language",
     "c++",
     "--flag=-fno-exceptions"
@@ -18,14 +18,16 @@
     "0x2e2068"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 69,
+  "state": "exact",
   "display_register_word": "Use unsigned words for the DISPLAY register view. The native register access restores the 876-byte extent and 16 instruction words at their original offsets, from 78 to 94 of 219 with no losses. All 61 relocations and 138 owned bytes check.",
   "framebuffer_view": "Use one GSDBuff base for draw0 and disp[1] and stage the signed height and unsigned framebuffer page. On the pinned profile 173 of 219 relocated words match at their original offsets, up from 94 (86 gained, seven lost), including all 73 in [0x1b4, 0x2d8). The extent remains 876 bytes with 61 resolved relocations and 138 exact owned bytes. Scheduled framebuffer operands increase the alignment score from 105 to 175.",
-  "blocker": "The framebuffer branch still schedules bitfield masks, store operands and temporary addresses differently, and the display cursor uses a different register.",
   "wave091_d": "Five checks including baseline. SDK ResetGraph void/four-short and SetDefDBuff void/short-ztest signatures, SyncPath unsigned-short timeout and typed SetupDefaultDTHE pointer recover the pixel-format load register:94->92. Whole868/876B,61relocs; owned .lit4(12B) and .rodata(126B) MATCH. Existing ResetPath declaration retained: changing it to void worsens early temporary allocation to101. Distinct native FRAME/DISPFB fields and chained framebuffer-base assignment neutral101 on full-API candidate; discarded. No exact claim.",
   "r5_s5_stm": "s5: statement-order climb of the framebuffer branch (stm.py, FlushCache kept as the only ordered call): buffer base before the flush, display before draw, page before height: 175->105.",
   "r5_s5_helper2": "s5 helper 2: address g_gsDBuff directly in the framebuffer branch (frame base, then dispfb copied from it, then height) so the base is a t0 temporary and is rematerialised into s1 afterwards; (int) cast on the DISPLAY word mask gives addiu -4096: 105->69. Left: the original keeps a daddu copy of the masked base (frame/dispfb OR separate copies, loads 64/96/56), and an early xori/224 register swap.",
   "s3_r27_helperH": "Moved to legal divnop + 2.10-ee-001003-1 (DisplayDebugInfo's pair; divnop + 991111a has no exact sibling): same 69 (also 69 under divnop + 991111-01-swap; 990721 + 991111a 77). 30 framebuffer forms never produce the original's daddu copy (best 70). Early xori/224 swap: pseudo 364 (224 constant) is created late and allocated after the xor temp 92.",
-  "s4_r29": "Stays 69 (s4 helper, ~60 trials: chained dispfb = frame = x / shared base / statement orders 92-124, int/unsigned copies 108-173, U64 92, readback casts 69-124, union word ops 69-84, libgraph unsigned DISPFB/FRAME fields 124-170, height/zformat forms 69). In the 69 form dispfb's value is an andi of the new frame word set twice in one block, so combine can't reduce it; every variable form gives v = masked in cse which survives cse2/gcse, and combine folds it into dispfb's or because v dies at its first use. The copy would need v used again before the or or live past the if-block; the original shows neither."
+  "s4_r29": "Stays 69 (s4 helper, ~60 trials: chained dispfb = frame = x / shared base / statement orders 92-124, int/unsigned copies 108-173, U64 92, readback casts 69-124, union word ops 69-84, libgraph unsigned DISPFB/FRAME fields 124-170, height/zformat forms 69). In the 69 form dispfb's value is an andi of the new frame word set twice in one block, so combine can't reduce it; every variable form gives v = masked in cse which survives cse2/gcse, and combine folds it into dispfb's or because v dies at its first use. The copy would need v used again before the or or live past the if-block; the original shows neither.",
+  "r5_s5_r18": "s5 r18 helper AQ: chained dispfb/frame, a GSFrame pointer, reordered height: 92/176/100; stays 69.",
+  "s2_r115_iN": "s2 r115 (helper iN): 69 -> 6, plain C++ on 1104 + 991111-01-swap (the TU's profile): SDK-style 32-bit unsigned tGS_* bitfield structs in sceGsDispEnv and u_long sceGsFrame/Zbuf, `frame1.FBP = dispfb.FBP = (unsigned)bytes >> 12; display.DH = H - 1;`, plain for-i loop on disp[i].display.DX/DY. The SI and DI field types give two andi, and reload_cse turns the second into the original's daddu copy. Left: xori/224 swap (s5 ls2.py predicts the original's order, the real cc1 does not; guess: REG_LIVE_LENGTH, r92 5 vs r375 6) and the 58/48 li order (equal sched1 priority, LUID). Stay at 6: 12 height forms, field/zformat types, 8 zformat forms, 24 declaration orders; u_long DISPFB 105+.",
+  "s2_r116_lead": "s2 r116 lead: 6 -> 2, plain C++: set mode (`if(interlace)mode=0; else mode=1;`) after the height ternary instead of first; this fixes the xori/224 local-alloc swap (mode=interlace?0:1 and mode=1;if() also work there; mode after PF, zformat, wait count or MAXZ is 60+). Left: li 58 before li 48 at 0x6c (equal sched1 priority, 969 LUID first). Stay at 2: zformat types short/unsigned/u8, declaration order, ==0/!=0/switch/ternary/default forms, PF-based tests (37), wait count before zformat (14), mode around zformat (60+).",
+  "s2_r117_iS": "s2 r117 helper iS: 2 -> 0 MATCH, plain C++. Keep 58 in a local set before the zformat branch (int t=58; if(!depth32)zformat=t; else zformat=48;). jump1's cmove then has no 58 copy to make, so t=58 precedes the moved zformat=48 (insn 969) and sched1's LUID tie puts li 58 first, as in the original."
 }

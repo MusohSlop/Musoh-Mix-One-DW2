@@ -156,7 +156,7 @@ public:
     char pad138[8];
 
     virtual ~CLightModelObj();
-    void InitEnvelope();
+    bool InitEnvelope();
     CLightModelObj(CModelData *data, CMotionData *motionData, int material)
         : CBaseModelObj(data, motionData, material)
     {

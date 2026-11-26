@@ -1,0 +1,350 @@
+--- a/gcc/haifa-sched.c
++++ b/gcc/haifa-sched.c
+@@ -3874,6 +3874,136 @@
+     }
+ }
+ 
++/* DW2 patch 17 (a reconstruction for the decomp, not a historical source).
++   Before reload a non-volatile asm with an empty template whose operands
++   are pseudo registers, each output also being an input, takes no part in
++   sched1: schedule_region glues it in front of the insn before it (P),
++   which then decides alone where the pair goes, and puts it back after P
++   once the region is scheduled.  The asm keeps only the register
++   dependences that keep its operands' values valid: P comes after the
++   insns that set the asm's operands, and later setters of an operand come
++   after P.  Readers of the operands move freely across it (the asm leaves
++   their values unchanged).  Its LOG_LINKS and the links to it are dropped,
++   death notes are rebuilt for the new order (their count may change), and
++   after reload the asm is scheduled as any other insn.  */
++
++static int dw2_glue_seen;	/* The current region holds a glued asm.  */
++static rtx dw2_glued_list;	/* Its glued asms, back in place.  */
++
++/* Nonzero if X is a pseudo register.  */
++
++static int
++dw2_pseudo_p (x)
++     rtx x;
++{
++  return GET_CODE (x) == REG && REGNO (x) >= FIRST_PSEUDO_REGISTER;
++}
++
++/* Nonzero if INSN is an asm of the kind described above.  */
++
++static int
++dw2_glue_asm_p (insn)
++     rtx insn;
++{
++  rtx body, x, asmop = 0;
++  int i, j, n;
++
++  if (GET_CODE (insn) != INSN)
++    return 0;
++  body = PATTERN (insn);
++  n = GET_CODE (body) == PARALLEL ? XVECLEN (body, 0) : 1;
++  for (i = 0; i < n; i++)
++    {
++      x = GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, i) : body;
++      if (GET_CODE (x) != SET || GET_CODE (SET_SRC (x)) != ASM_OPERANDS
++	  || ! dw2_pseudo_p (SET_DEST (x)))
++	return 0;
++      asmop = SET_SRC (x);
++      if (ASM_OPERANDS_TEMPLATE (asmop)[0] != 0 || MEM_VOLATILE_P (asmop))
++	return 0;
++    }
++  for (j = 0; j < ASM_OPERANDS_INPUT_LENGTH (asmop); j++)
++    if (! dw2_pseudo_p (ASM_OPERANDS_INPUT (asmop, j)))
++      return 0;
++  for (i = 0; i < n; i++)
++    {
++      x = GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, i) : body;
++      for (j = 0; j < ASM_OPERANDS_INPUT_LENGTH (asmop); j++)
++	if (REGNO (ASM_OPERANDS_INPUT (asmop, j)) == REGNO (SET_DEST (x)))
++	  break;
++      if (j == ASM_OPERANDS_INPUT_LENGTH (asmop))
++	return 0;
++    }
++  return 1;
++}
++
++/* Nonzero if INSN is such an asm, glued in front of the next insn.  */
++
++static int
++dw2_glued_p (insn)
++     rtx insn;
++{
++  rtx next;
++
++  if (reload_completed || ! dw2_glue_asm_p (insn))
++    return 0;
++  next = next_nonnote_insn (insn);
++  return next && GET_CODE (next) == INSN && SCHED_GROUP_P (next);
++}
++
++/* Register dependences of the glued asm INSN: the insn it is glued to
++   depends on the setters of INSN's operands, and INSN counts as a use of
++   each operand, so that a later setter depends on that insn too.  */
++
++static void
++dw2_analyze_glued (insn)
++     rtx insn;
++{
++  rtx p = next_nonnote_insn (insn), body = PATTERN (insn), x, asmop, u;
++  int i, j, regno, n = GET_CODE (body) == PARALLEL ? XVECLEN (body, 0) : 1;
++
++  asmop = SET_SRC (GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, 0) : body);
++  for (i = -n; i < ASM_OPERANDS_INPUT_LENGTH (asmop); i++)
++    {
++      if (i < 0)
++	{
++	  x = GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, i + n) : body;
++	  regno = REGNO (SET_DEST (x));
++	}
++      else
++	regno = REGNO (ASM_OPERANDS_INPUT (asmop, i));
++      for (u = reg_last_sets[regno]; u; u = XEXP (u, 1))
++	add_dependence (p, XEXP (u, 0), 0);
++      for (u = reg_last_clobbers[regno]; u; u = XEXP (u, 1))
++	add_dependence (p, XEXP (u, 0), 0);
++      for (u = reg_last_uses[regno]; u; u = XEXP (u, 1))
++	if (XEXP (u, 0) == insn)
++	  break;
++      if (u == 0)
++	reg_last_uses[regno] = alloc_INSN_LIST (insn, reg_last_uses[regno]);
++    }
++}
++
++/* After sched1: give the glued asm INSN a REG_UNUSED note for each output
++   that is not live after it (BB_LIVE_REGS holds the registers live after
++   INSN).  */
++
++static void
++dw2_note_unused (insn)
++     rtx insn;
++{
++  rtx body = PATTERN (insn), x;
++  int i, n = GET_CODE (body) == PARALLEL ? XVECLEN (body, 0) : 1;
++
++  for (i = 0; i < n; i++)
++    {
++      x = GET_CODE (body) == PARALLEL ? XVECEXP (body, 0, i) : body;
++      if (! REGNO_REG_SET_P (bb_live_regs, REGNO (SET_DEST (x))))
++	REG_NOTES (insn) = alloc_EXPR_LIST (REG_UNUSED, SET_DEST (x),
++					    REG_NOTES (insn));
++    }
++}
++
+ /* Analyze every insn between HEAD and TAIL inclusive, creating LOG_LINKS
+    for every dependency.  */
+ 
+@@ -3887,7 +4017,10 @@
+ 
+   for (insn = head;; insn = NEXT_INSN (insn))
+     {
+-      if (GET_CODE (insn) == INSN || GET_CODE (insn) == JUMP_INSN)
++      /* DW2 patch 17: a glued asm records only its register dependences.  */
++      if (dw2_glued_p (insn))
++	dw2_analyze_glued (insn);
++      else if (GET_CODE (insn) == INSN || GET_CODE (insn) == JUMP_INSN)
+ 	{
+ 	  /* Make each JUMP_INSN a scheduling barrier for memory references.  */
+ 	  if (GET_CODE (insn) == JUMP_INSN)
+@@ -4497,7 +4630,8 @@
+ 
+   if (dead_notes == 0)
+     {
+-      if (current_nr_blocks <= 1)
++      /* DW2 patch 17: not so with a glued asm.  */
++      if (current_nr_blocks <= 1 && ! dw2_glue_seen)
+ 	abort ();
+       else
+ 	link = alloc_EXPR_LIST (REG_DEAD, NULL_RTX, NULL_RTX);
+@@ -4524,7 +4658,7 @@
+ 
+ 	     This is normal for interblock scheduling, so deal with it in
+ 	     that case, else abort.  */
+-	  if (link == NULL_RTX && current_nr_blocks <= 1)
++	  if (link == NULL_RTX && current_nr_blocks <= 1 && ! dw2_glue_seen)
+ 	    abort ();
+ 	  else if (link == NULL_RTX)
+ 	    link = alloc_EXPR_LIST (REG_DEAD, gen_rtx_REG (word_mode, 0),
+@@ -4551,6 +4685,9 @@
+   XEXP (link, 0) = reg;
+   XEXP (link, 1) = REG_NOTES (insn);
+   REG_NOTES (insn) = link;
++  /* DW2 patch 17: count the deaths again (see find_pre_sched_live).  */
++  if (dw2_glue_seen && REGNO (reg) >= FIRST_PSEUDO_REGISTER)
++    REG_N_DEATHS (REGNO (reg))++;
+ }
+ 
+ /* Subroutine on attach_deaths_insn--handles the recursive search
+@@ -5294,6 +5431,9 @@
+ 			REG_NOTES (insn) = next;
+ 		      XEXP (link, 1) = dead_notes;
+ 		      dead_notes = link;
++		      /* DW2 patch 17.  */
++		      if (dw2_glue_seen && regno >= FIRST_PSEUDO_REGISTER)
++			REG_N_DEATHS (regno)--;
+ 		    }
+ 		  else
+ 		    prev = link;
+@@ -5417,6 +5557,10 @@
+       if (GET_RTX_CLASS (GET_CODE (insn)) != 'i')
+ 	continue;
+ 
++      /* DW2 patch 17: REG_UNUSED notes for a glued asm.  */
++      if (dw2_glued_list && find_insn_list (insn, dw2_glued_list))
++	dw2_note_unused (insn);
++
+       if (GET_CODE (PATTERN (insn)) == SET
+ 	  || GET_CODE (PATTERN (insn)) == CLOBBER)
+ 	sched_note_set (PATTERN (insn), 1);
+@@ -7679,6 +7823,81 @@
+       init_rgn_data_dependences (current_nr_blocks);
+     }
+ 
++  /* DW2 patch 17: before reload, move each glued asm (see dw2_glue_asm_p)
++     in front of the insn before it (line notes skipped) and glue the two,
++     then drop the LOG_LINKS from and to it.  */
++  dw2_glue_seen = 0;
++  dw2_glued_list = 0;
++  if (reload_completed == 0)
++    for (bb = 0; bb < current_nr_blocks; bb++)
++      {
++	int b = BB_TO_BLOCK (bb);
++	rtx insn, next, prev, oprev;
++
++	for (insn = BLOCK_HEAD (b);; insn = next)
++	  {
++	    int is_end = insn == BLOCK_END (b);
++
++	    next = NEXT_INSN (insn);
++	    if (dw2_glue_asm_p (insn) && insn != BLOCK_HEAD (b))
++	      {
++		for (prev = PREV_INSN (insn);
++		     prev != BLOCK_HEAD (b) && GET_CODE (prev) == NOTE
++		       && (NOTE_LINE_NUMBER (prev) >= 0
++			   || NOTE_LINE_NUMBER (prev) == NOTE_INSN_DELETED);
++		     prev = PREV_INSN (prev))
++		  ;
++		if (GET_CODE (prev) == INSN && ! dw2_glue_asm_p (prev)
++		    && ! SCHED_GROUP_P (prev))
++		  {
++		    oprev = PREV_INSN (insn);
++		    if (is_end)
++		      BLOCK_END (b) = oprev;
++		    if (BLOCK_HEAD (b) == prev)
++		      BLOCK_HEAD (b) = insn;
++		    NEXT_INSN (oprev) = next;
++		    PREV_INSN (next) = oprev;
++		    PREV_INSN (insn) = PREV_INSN (prev);
++		    NEXT_INSN (insn) = prev;
++		    NEXT_INSN (PREV_INSN (prev)) = insn;
++		    PREV_INSN (prev) = insn;
++		    SCHED_GROUP_P (prev) = 1;
++		    dw2_glue_seen = 1;
++		  }
++	      }
++	    if (is_end)
++	      break;
++	  }
++      }
++  if (dw2_glue_seen)
++    for (bb = 0; bb < current_nr_blocks; bb++)
++      {
++	int b = BB_TO_BLOCK (bb);
++	rtx insn, link, prev;
++
++	for (insn = BLOCK_HEAD (b);; insn = NEXT_INSN (insn))
++	  {
++	    if (GET_RTX_CLASS (GET_CODE (insn)) == 'i')
++	      {
++		if (dw2_glued_p (insn))
++		  LOG_LINKS (insn) = 0;
++		for (prev = 0, link = LOG_LINKS (insn); link;
++		     link = XEXP (link, 1))
++		  if (dw2_glued_p (XEXP (link, 0)))
++		    {
++		      if (prev)
++			XEXP (prev, 1) = XEXP (link, 1);
++		      else
++			LOG_LINKS (insn) = XEXP (link, 1);
++		    }
++		  else
++		    prev = link;
++	      }
++	    if (insn == BLOCK_END (b))
++	      break;
++	  }
++      }
++
+   /* compute LOG_LINKS */
+   for (bb = 0; bb < current_nr_blocks; bb++)
+     compute_block_backward_dependences (bb);
+@@ -7766,6 +7985,53 @@
+   if (sched_rgn_n_insns != rgn_n_insns)
+     abort ();
+ 
++  /* DW2 patch 17: put each glued asm back right after its insn, without
++     its REG_UNUSED notes (find_post_sched_live makes them again).  */
++  if (dw2_glue_seen)
++    for (bb = 0; bb < current_nr_blocks; bb++)
++      {
++	int b = BB_TO_BLOCK (bb);
++	rtx insn, next, p, link, prev;
++
++	for (insn = BLOCK_HEAD (b);; insn = next)
++	  {
++	    int is_end = insn == BLOCK_END (b);
++
++	    next = NEXT_INSN (insn);
++	    if (dw2_glued_p (insn))
++	      {
++		p = next_nonnote_insn (insn);
++		SCHED_GROUP_P (p) = 0;
++		if (BLOCK_HEAD (b) == insn)
++		  BLOCK_HEAD (b) = NEXT_INSN (insn);
++		if (BLOCK_END (b) == p)
++		  BLOCK_END (b) = insn, is_end = 1;
++		NEXT_INSN (PREV_INSN (insn)) = NEXT_INSN (insn);
++		PREV_INSN (NEXT_INSN (insn)) = PREV_INSN (insn);
++		PREV_INSN (insn) = p;
++		NEXT_INSN (insn) = NEXT_INSN (p);
++		if (NEXT_INSN (p))
++		  PREV_INSN (NEXT_INSN (p)) = insn;
++		NEXT_INSN (p) = insn;
++		next = NEXT_INSN (insn);
++		for (prev = 0, link = REG_NOTES (insn); link;
++		     link = XEXP (link, 1))
++		  if (REG_NOTE_KIND (link) == REG_UNUSED)
++		    {
++		      if (prev)
++			XEXP (prev, 1) = XEXP (link, 1);
++		      else
++			REG_NOTES (insn) = XEXP (link, 1);
++		    }
++		  else
++		    prev = link;
++		dw2_glued_list = alloc_INSN_LIST (insn, dw2_glued_list);
++	      }
++	    if (is_end)
++	      break;
++	  }
++      }
++
+   /* update register life and usage information */
+   if (reload_completed == 0)
+     {
+@@ -7777,9 +8043,11 @@
+ 	   In practice, this can occur as the result of bugs in flow, combine.c,
+ 	   and/or sched.c.  The values of the REG_DEAD notes remaining are
+ 	   meaningless, because dead_notes is just used as a free list.  */
+-	if (dead_notes != 0)
++	if (dead_notes != 0 && ! dw2_glue_seen)
+ 	  abort ();
+     }
++  dw2_glue_seen = 0;
++  dw2_glued_list = 0;
+ 
+   /* restore line notes.  */
+   if (write_symbols != NO_DEBUG)

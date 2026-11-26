@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,8 +15,7 @@
     "0x25c150"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 38,
+  "state": "exact",
   "band_coordinates": "Keep the top-band width and bottom-band start live after SeatspSelect and calculate the right edge in each band. The reference extent returns at 728 bytes, with 143 of 182 words matching at their original offsets, up from 58. Instructions from +0x1dc to the end match. All 16 relocations resolve. The alignment score increases from 128 to 155.",
   "native_fixed_coordinates": "Convert the four rectangle edges to unsigned GS subpixels in the original order before writing the vertex fields. This defines the hardware halfword conversion for negative coordinates. The pinned checker compares 728 bytes with 149 of 182 original-offset words and all 16 code relocations resolved.",
   "continue_b_phase": "B height-lifetime phase: baseline247; initialize inner_height after SeatspSelect162, recovering original160B stack frame and initial parameter registers. Two checks. Remaining packet origin, rectangle parameter copies and scheduling;716/728B.",
@@ -29,5 +28,7 @@
   "s3_r28_helperII": "Correction: p218 is the GCSE copy of id<<4 (the original keeps it in s3 for the kc.seat[id].used=1 store), not the SeatspSelect result; its live range is set by sched1 in bb5 where 17 hoisted invariants precede the address insn. do-while(0) around that store flips the priority but breaks scheduling (129-132).",
   "s3_r30_helperAI": "Diagnostic 35 (two do-while(0) devices, not installed): do { used=...; is_new=used==0; if (...) return 0; } while(0) adds a loop-weighted p218 ref; do if (!is_new) kc.seat_fade[id].active = 0; while(0) gives is_new one more ref -> is_new > p218 > height, s2/s3/s4 right everywhere incl. prologue (scratch helperAI/k21.c). Costs the lui v0,0x1 delay-slot fill at 0x268 (-4 B); case-0 names/store order and right/lower order in cases 1/2 remain.",
   "r5_s5_r18": "s5 r18 helper AI: not worked (38). Lead from Create__10CModelData: a user variable referenced before a loop shares its pseudo with the duplicated exit test and goes global.",
-  "r5_s5_r18b": "s5 r18 helper AK: stays 38. Height (pseudo 88, 4 refs/108, 0.0741) beats the id<<4 copy (218, 2/28, 0.0714) for s3; ~8 loop-invariant constant loads inflate 218's range between SeatspSelect and the used = 1 address. Needs 218 live <= 26 or height live >= 113."
+  "r5_s5_r18b": "s5 r18 helper AK: stays 38. Height (pseudo 88, 4 refs/108, 0.0741) beats the id<<4 copy (218, 2/28, 0.0714) for s3; ~8 loop-invariant constant loads inflate 218's range between SeatspSelect and the used = 1 address. Needs 218 live <= 26 or height live >= 113.",
+  "s4_r32": "Stays 38 (s4 helper): used = 1 placement, a used pointer, height/inner_height ordering 38-146; s3/s4 swap and case-0 names remain.",
+  "s2_r108_hJ": "MATCH, plain C: SEAT_RECT block macro (plain braces, no do/while(0), natural vertex order, edges declared l,t,r,b) expanded in all three switch arms; jump2 cross-jumps them. A do/while(0) macro gives 108 because of loop-depth ref weights; an inline helper 109-186. TU profile."
 }

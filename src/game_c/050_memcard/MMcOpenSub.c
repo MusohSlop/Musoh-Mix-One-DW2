@@ -14,7 +14,7 @@ static __inline__ int ShowMessage(int message)
 static inline void OpenMessage(int step,int *message){
     *message = 9;
     if (step >= 0) {
-        if (step < 4) {
+        if (step < MC2_OPEN_LOAD_STEPS) {
             *message = 10;
         }
     }
@@ -29,6 +29,9 @@ int MMcOpenSub(int step)
     switch (step) {
     case 0: case 1: case 2: case 3: case 4: case 5: case 6: case 7:
     case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15:
+#if DW2_REGION >= DW2_REGION_US
+    case 16: case 17: case 18: case 19: case 20: case 21: case 22: case 23:
+#endif
         switch (PlainResult()) {
         case -2:
             return ShowMessage(4);

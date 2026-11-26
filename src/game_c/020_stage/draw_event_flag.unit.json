@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,9 +15,7 @@
     "0x2281e8"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 2,
-  "blocker": "The packet/control-flow sequence matches. Object, list, mode and outer-loop cursor registers still rotate, with one difference in the mode-zero move position.",
+  "state": "exact",
   "note": " | nov17/E (8 iterations): lights-before-mode, explicit list slot pointer, DrawModelList inline scopes with either argument order, shared final counter and no-strict-aliasing score 86-100; baseline86 retained.",
   "wave114": "Full exact init_draw_env helper with direct model flags branch argument improves 86 to 32. The cached flags helper scores 76 and native halfword flags alone 86. Valid 692/692-byte MISMATCH with nine grounded relocations and no owned data.",
   "r2_slot_and_angle": "32 -> 2: draw_briefing_object slot-then-list cursor (list shares the slot register) and one angle load after ee_unit_matrix (object refs 12 -> 11, so global-alloc ranks the loop cursors before object: object s5). Left: the mode = 0 move issues one cycle before the model load.",
@@ -27,5 +25,7 @@
   "s2_r26_agent": "s2 r26 (subagent A): stays 2. sched2 readiness: at t=2 in block 1 the ready list is {63 (s2=0), 32, 25}; issue rate 2 with two ALUs, memory unit only constrains 32/25, so a ready s2=0 issues at t=2 beside the lhu regardless of rank or sched1 order. The original's t=3 needs 63 not ready at t=2: an anti/output dep on 25 (ADJUST_COST 0), a cost-2 true dep on the Stg_free_objp load (41), or a no-code insn taking the second slot (USE / surviving self-move). A constant move has none; reload_cse_regs deletes self moves; loop-note barriers carry load latency (hoisted slots + do{}while(0): 28). Permuter -j1 540 s ~1160 iterations: nothing beat base. Blocked by sched2 readiness, not statement order.",
   "s2_r50_agent": "s2 r50 (subagent A): stays 2. In this cc1 jump2 (delete_noop_moves) runs after sched2, so a move deleted there still takes a sched2 issue slot and emits no code: the original's t=3 for insn 63 (s2 = 0, ready from t=1 in any order) needs such a no-code insn to win the second t=2 slot. Candidate copy-backs checked: $3=$21 (reload_cse tracks reg 3 = MEM pEvent_flags; also output dep on 25), $4=$23 (inherits priority(32) > priority(41), issues at t=1), $5=$30 (output dep on 41); same-direction duplicates are deleted by reload_cse. The deferred-constant lever does not apply (mode has three sets, no REG_EQUIV; int zero fed to the inline is folded by cse in the one extended block). Lead: a no-code insn ready at t=1/2 ranking between 63 and 41 with no dependants (reload spill USEs qualify but need a stack-slot read in block 1).",
   "s2_r67_agentA": "s2 r67 (subagent A): stays 2. No division and no call in block 1 (silent-trap and flow-nop levers do not apply). A copy-back of a bb0 parameter copy (s7=a0, fp=a1) would survive reload_cse and die in jump2, but a0/a1 are set again in block 1 by 32 (lw a0) and 41 (lw a1), so it takes cost-0 output/anti deps, inherits priority 10 or 5 and issues at t=1; cse also deletes source-level copy-backs. The slot needs a dependence-free no-code insn ready by t=2 at priority 2-5 with LUID below 63; no source shape gives one. Lead: r50's reload spill USE in block 1.",
-  "s3_r30_helperAU": "Stays 2: s2=0 (insn 63) takes the free ALU slot at t=2; a zero-byte filler would have to be ready by t=2, rank above 63 and not delay insn 25 (reads s5); packet passed as long into the inline's pk: 60 (extension emits real code)."
+  "s3_r30_helperAU": "Stays 2: s2=0 (insn 63) takes the free ALU slot at t=2; a zero-byte filler would have to be ready by t=2, rank above 63 and not delay insn 25 (reads s5); packet passed as long into the inline's pk: 60 (extension emits real code).",
+  "s3_r30_helperAX": "The sched1 barrier lever can't reach it: block 1 is one block by sched2 and insn 63 (s2=0, no deps) is ready at t=2 regardless; barriers only changed local alloc (62-79). long-local fillers for matrix/packet become truncdisi2 (dsll32/dsra32) 77-86. Needs a zero-code ALU insn ready by t=2 ranking above 63 with an earlier LUID; block 1 has no call for the draw_charsel arg-extension form.",
+  "s2_r111_hW": "s2 r111 (helper hW): 2 -> MATCH with a device. Dead term ((total << 1) & 1) in the env flags: combine drops it and emits (use total) at the head of block 1 (distribute_notes, the note search stops at the JUMP), a zero-byte sched2 leaf that takes the t=2 issue slot, so the mode = 0 move issues at t=3. cse and flow must not see the zero (x*0, x-x, (x&1)&2 fold too early). FAKEMATCH; the natural source of the USE is unknown. Profile divnop-olddor / 991111-01-swap."
 }

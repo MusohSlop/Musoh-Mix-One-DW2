@@ -3,9 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-shortloop",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -15,10 +15,11 @@
   "0x2b6028"
  ],
  "tier": "exact",
- "state": "nonmatching",
- "score": 2,
+ "state": "exact",
  "note": "wave5/g5: original inner loop has an unexplained nop before the counter decrement (addu; nop; addiu t0,-1; bne; addiu t1,4); not a short loop (12 words); all cc1 profiles 11/97. | wave5/g5b: all assembler versions 11; j from 1 11; &~15 form 155. Nov17 B: baseline11; targeted -fno-rerun-loop-opt125 rejected. Two builds; original12-word loop nop still unexplained, no padding added. Native face work fields from exact SetMotionFace and RunFaceMotion and clip header layout from the original signed word loads preserve score 11. Explicit pointer/countdown loop forms raised the score.",
  "s2_r1_patch06": "s2 r1: same family as init_event_motion/InitSelectCharaModels: a barrier-like NOP at the inner loop's LOOP_CONT (before the counter decrement) in a 12-word size-sum loop; not a short loop, so no count-based pass explains it (see init_event_motion s2_r1_patch06).",
  "s2_r12_agent": "s2 r12 (subagent B): 11 -> 2: an empty do {} while (0) at the end of the inner loop body (FAKEMATCH, loop notes = sched2 barrier) gives the original body / addiu t0,-1 / bne / addiu t1,4 order (3), and the part address as an integer sum offset-first gives the original addu operand order (2). Left: the nop at +0xa8 before the decrement; +0xa8 is already 8-aligned, so it is not .p2align: cc1 padding (toolchain class B, status/shortloop_study.md).",
- "s2_r56_agent": "s2 r56 (subagent B): stays 2. Not assembler padding: as991111a pads only loops under 7 words (incl. the slot) and right before the back branch, while this inner loop is 11 words and the original NOP sits before the decrement (addu; nop; addiu t0,-1; bne; addiu t1,4); not alignment either (+0xac is not 8-aligned). Under patch 03 (reference only) it counts 10 and would need 5. Copy device (a copy of offset) 6."
+ "s2_r56_agent": "s2 r56 (subagent B): stays 2. Not assembler padding: as991111a pads only loops under 7 words (incl. the slot) and right before the back branch, while this inner loop is 11 words and the original NOP sits before the decrement (addu; nop; addiu t0,-1; bne; addiu t1,4); not alignment either (+0xac is not 8-aligned). Under patch 03 (reference only) it counts 10 and would need 5. Copy device (a copy of offset) 6.",
+ "s2_r112_iC": "stays 2. Dead backward goto device of init_event_motion (m=4, under shortloop): about 68 variants, best 36 (j/q registers swapped t0/t1, set-up reordered, slt off one slot). Whether the NOP lands exactly was not checked. Next: InitSelectCharaModels's second never-taken arm to fix the allocation order.",
+ "s2_r113_iF": "MATCH (FAKEMATCH) under 990721-shortloop + 991111-01-swap: dead backward goto arm of 4 insns (one NOP at +0xa8), explicit -1 local for the set-up order, empty do{}while(0) before offset += (evens the sched2 dependents tie; sched1 LOG_LINKS persist), arm order size then j for the t0/t1 allocation. Profile ruling by main needed: only function of 064_faceanim."
 }

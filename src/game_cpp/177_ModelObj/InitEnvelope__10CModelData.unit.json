@@ -3,7 +3,7 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
     "2.9-ee-991111-01-swap",
     "--language",
@@ -18,8 +18,8 @@
     "0x2f3ca0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 75,
+  "state": "exact",
+  "score": 0,
   "blocker": "Native envelope setup retained956/960bytes. Header snapshot carried from node-loop to primitive-loop, guarded target-count lifetime, and explicit next primitive/index recover shared allocation and CFG; residual array-construction delay slots, matrix-loop scheduling, and primitive address arithmetic/register allocation. Header and exact177consumers unchanged.",
   "rtl_phase_resume": {
     "checks": 7,
@@ -44,5 +44,7 @@
   "s3_r30_helperAB": "94: the 64(sp) vertices slot is in the locals area right after inverse, so vertices is likely an addressable stack local whose reload follows the sw v0,72(s8) alias; bare &vertices is purged by ADDRESSOF (no change); *pv += forms put vertices at 64(sp) but add a pointer spill at 68(sp): 126; 23 envelope store orders 94; primitive-loop regs one higher.",
   "s3_r30_helperAG": "Diagnostic: FAKEMATCH volatile access envelope->output = *(SBlendVertex *volatile *)&vertices keeps vertices at 64(sp) and fixes the reload, the Unit-loop alignment nop and the size (960) but breaks the setup block (store moves ahead of the shape/envelope loads instead of the blez delay slot): 104. So in the original vertices is a pseudo at sched1 that reload spills and fails to inherit between the two uses. Volatile on other accesses 104/139, init orders 104-110, labels/gotos 94, next temp 94-99.",
   "s3_r30_helperAM": "-dg: vertices (p151) gets no hard reg; envelope->output=vertices (insn 364) gets an input reload into spill reg v0 and vertices+= (insn 378) inherits v0 inside reload (not reload_cse). The original's second lw 64(sp) means the first load wasn't a tracked reload or v0 was clobbered by a non-reload between (orig: sw s8,140(s4) and addiu s8 between the loads). Local out copy, identity inline, vertices+n / &vertices[n], ref-param and const-ref setters, char* offset: all 94.",
-  "s4_r30": "94 -> 75 (s4 helper), 960 B, plain C++: in the node-loop if-block one SBlendVertex *p assigned twice (p = node->vertices; envelope->source = p; ...; p = vertices; vertices += node->vertices; envelope->output = p;): p = vertices is a plain move from the spilled p151 into p's hard reg, not a reload, so vertices += reloads lw 64(sp) as the original; 0x140-0x290 exact incl. both lw 64(sp) and the Unit-loop nop (79). Union view ((USkel *)&skeleton)->p[prim->state.fields.node].envelope puts the packet in a2 (75). Left: the 8 vs 16 SShapeData cookie and the primitive loop (skeleton load / lhu node order around sw 24(s6), registers one higher, +13 fold)."
+  "s4_r30": "94 -> 75 (s4 helper), 960 B, plain C++: in the node-loop if-block one SBlendVertex *p assigned twice (p = node->vertices; envelope->source = p; ...; p = vertices; vertices += node->vertices; envelope->output = p;): p = vertices is a plain move from the spilled p151 into p's hard reg, not a reload, so vertices += reloads lw 64(sp) as the original; 0x140-0x290 exact incl. both lw 64(sp) and the Unit-loop nop (79). Union view ((USkel *)&skeleton)->p[prim->state.fields.node].envelope puts the packet in a2 (75). Left: the 8 vs 16 SShapeData cookie and the primitive loop (skeleton load / lhu node order around sw 24(s6), registers one higher, +13 fold).",
+  "s3_r38": "s3 r38 (1104): 75 -> 16, 960 B. (1) Spelled-out 16-byte SShapeData cookie (FAKEMATCH, as CLightModelObj) 75 -> 68. (2) The first packet-size count is written in place (words = count; words += count*2; words += 10; pk += words/4): cse cannot fold the /4 rounding +3 into +13 because the earlier value of words is overwritten (the second, prim->qwc, stays (count*3+10)/4 and folds as the original). (3) skeleton entry as (SSkeletonObj *)((int)skeleton + (int)(node*sizeof)) computed first; nextPrim declared before nextIndex (t1/t2); vclimb on the node-loop if-block (source, node, envelope, vertices order). Left, sched only in the primitive block: the original hoists -1 before 144 into the preheader, issues the packet load before the node lhu and addu a0 (skeleton+node*144) after sll v1. Every source order with the skeleton address after envelopeCount++ re-allocates (112+); envelope inside if (count) 52-61.",
+  "s3_r39": "s3 r39 (1104): 16 -> 0, MATCH. -fsched-verbose-5 with -dS works in cc1plus (debug_dependencies prints prio per insn): the node read through SPrimData's state union has alias set 0, so the envelopeCount store anti-depends on it and sched1 ranks it 15 against the packet load's 14. Reading node as ((unsigned short *)&prim->state)[1] (FAKEMATCH) drops that edge; with the skeleton address computed after the packet count (loop.c hoists -1 before 144) and words = count*2; words += count; words += 10 it is byte exact."
 }

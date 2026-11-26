@@ -8,11 +8,21 @@ typedef struct {
     int time, counter;
 } SeatFade;
 
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+#define SC_BACK_COLOR 0x2720c   /* kc.back_color */
+#define SC_SEAT       0x27228   /* kc.seat */
+#define SC_SEAT_COUNT 0x2caf8
+#else
+#define SC_BACK_COLOR 0x12e10
+#define SC_SEAT       0x12e40
+#define SC_SEAT_COUNT 0x17620
+#endif
 typedef struct SeatContext {
-    char pad0[0x12e10]; unsigned int back_color;
-    char pad1[0x12e40-0x12e14];
+    char pad0[SC_BACK_COLOR]; unsigned int back_color;
+    char pad1[SC_SEAT-(SC_BACK_COLOR+4)];
     struct {int used,unk4,unk8,color;} seat[4];
-    char pad2[0x17620 - 0x12e80];
+    char pad2[SC_SEAT_COUNT - (SC_SEAT+0x40)];
     unsigned int seat_count;
     SeatFade seat_fade[4];
 } SeatContext;
@@ -30,45 +40,25 @@ typedef struct Packet { SeatBand band[3]; } Packet;
 extern Packet *SeatspSelect(unsigned int, unsigned int);
 extern u64 KGR_TAG[2];
 extern void KPutsSeatColor(unsigned int, int);
-static inline void SetSeatTopBand(SeatPacket *packet,int left,int top,int right,int bottom)
-{
-    unsigned int right_gs = (unsigned int)right << 4;
-    unsigned int left_gs = (unsigned int)left << 4;
-    unsigned int bottom_gs = (unsigned int)bottom << 4;
-    unsigned int top_gs = (unsigned int)top << 4;
-    packet->vertex[1].y=top_gs;
-    packet->vertex[1].x=right_gs;
-    packet->vertex[0].x=left_gs;
-    packet->vertex[0].z=0xffff;
-    packet->vertex[1].z=0xffff;
-    packet->vertex[0].y=top_gs;
-    packet->vertex[2].x=left_gs;
-    packet->vertex[2].y=bottom_gs;
-    packet->vertex[2].z=0xffff;
-    packet->vertex[3].x=right_gs;
-    packet->vertex[3].y=bottom_gs;
-    packet->vertex[3].z=0xffff;
+/* Four GS subpixel corners of one band. Each switch arm expands its own copy. */
+#define SEAT_RECT(packet, left, top, right, bottom) \
+{ \
+    unsigned int left_gs = (left) << 4, top_gs = (top) << 4; \
+    unsigned int right_gs = (right) << 4, bottom_gs = (bottom) << 4; \
+    (packet)->vertex[0].x = left_gs; \
+    (packet)->vertex[0].y = top_gs; \
+    (packet)->vertex[0].z = 0xffff; \
+    (packet)->vertex[1].x = right_gs; \
+    (packet)->vertex[1].y = top_gs; \
+    (packet)->vertex[1].z = 0xffff; \
+    (packet)->vertex[2].x = left_gs; \
+    (packet)->vertex[2].y = bottom_gs; \
+    (packet)->vertex[2].z = 0xffff; \
+    (packet)->vertex[3].x = right_gs; \
+    (packet)->vertex[3].y = bottom_gs; \
+    (packet)->vertex[3].z = 0xffff; \
 }
 
-static inline void SetSeatRectangle(SeatPacket *packet,int left,int top,int right,int bottom)
-{
-    unsigned int right_gs = (unsigned int)right << 4;
-    unsigned int bottom_gs = (unsigned int)bottom << 4;
-    unsigned int left_gs = (unsigned int)left << 4;
-    unsigned int top_gs = (unsigned int)top << 4;
-    packet->vertex[0].y=top_gs;
-    packet->vertex[0].z=0xffff;
-    packet->vertex[2].x=left_gs;
-    packet->vertex[1].x=right_gs;
-    packet->vertex[1].y=top_gs;
-    packet->vertex[1].z=0xffff;
-    packet->vertex[2].y=bottom_gs;
-    packet->vertex[3].x=right_gs;
-    packet->vertex[3].y=bottom_gs;
-    packet->vertex[2].z=0xffff;
-    packet->vertex[0].x=left_gs;
-    packet->vertex[3].z=0xffff;
-}
 static inline void SetSeatFadeIn(SeatFade *p, int time, int active)
 {
     p->active = active;
@@ -98,7 +88,7 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
     for (i = 0; i < 3; i++, band++) {
         SeatHeader *header = &band->header;
         SeatPacket *packet = &band->body;
-        int left,top,upper,lower,right;
+        int left,top;
         header->dma[0]=0x11000000;
         left=gScreenX+x;
         header->tag[0]=KGR_TAG[0];
@@ -110,20 +100,13 @@ int KPutsSeatSub(int id,int x,int y,int width,int height,int time)
         packet->prim=0x34c;
         switch (i) {
         case 0:
-            right = left + upper_width;
-            SetSeatTopBand(packet, left, top, right, top + 6);
+            SEAT_RECT(packet, left, top, left + upper_width, top + 6);
             break;
         case 1:
-            right = left + width;
-            upper = top + 6;
-            lower = top + inner_height;
-            goto lower_band;
+            SEAT_RECT(packet, left, top + 6, left + width, top + inner_height);
+            break;
         case 2:
-            right = left + width;
-            upper = top + lower_start;
-            lower = top + height;
-        lower_band:
-            SetSeatRectangle(packet, left, upper, right, lower);
+            SEAT_RECT(packet, left, top + lower_start, left + width, top + height);
             break;
         }
     }

@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,16 +15,16 @@
     "0x2a3870"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 250,
+  "state": "exact",
   "publish_label_slot": "Reserve the label for the current row, publish at the next slot and then advance the row counter. This restores 155 original-offset words with no losses, for 168/410. Whole MISMATCH 1632/1640 bytes with 61 grounded relocations, including one additional bf_menu_VS_xy reference. All ten owned .rodata bytes match. The normalized score rises from 228 to 307.",
   "note": "Shared exact army-name and colored-font helpers recover argument lifetimes; separate current/next menu index improves loop allocation.",
-  "blocker": "Early menu loop strength reduction and remaining packet/font local-register scheduling.",
   "checkpoint_followup": "Explicit selected-general and group index separates lookup scopes. Original inner lookup multiply-add returns and score improves 373 to 306. Whole valid MISMATCH 1656/1640 B, owned 10 B literal MATCH. Native group array and initial do-while were neutral, alternate clear-loop 311 and guarded font reservation 837 rejected. Six bounded checks.",
   "checkpoint141": "Original symbols establish six menu rectangles and eight army-name pairs. Use signed coordinates and named main and frame colors, and keep the general and group side strides separate from the selected entry offsets as in the original. Score 306 to 233, 1656/1640 B MISMATCH. The owned 10-byte army-name string MATCH. Eight bounded checks.",
   "native_slot_records": "Read the label and six-short rectangle at the current row before advancing to the corresponding text-slot index. The original stores the reserved slot at briefing offset 0x6a18 after the font call. Use the confirmed 12-entry army rows, 255-entry group rows, 256 character names, and the character and versus fields used by exact set_j_gun. Pinned score 233 to 228, whole 1648/1640 B MISMATCH with 60 grounded relocations, and all ten owned .rodata bytes MATCH.",
   "s3_note": "s3 deep: the original first loop is not strength-reduced (i*4 / i*12 recomputed from s1 each pass; i incremented at each inlined set_font exit path). A goto loop (no loop notes) reproduces the unreduced body and register shape through +0x130 but loses a spill (frame 160 vs 176) and adds 3 nops before the back branch: 321 vs 307. Plain for/for-from-1 forms 257-307 keep SR.",
   "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 250.",
   "s3_r27_helperK": "No gain (250). Lead: passing &next into the inline set_font/reserve_font and setting *pn=cur+1 in the !*text path and at the top of the reserve loop body (scratch helperK/v1.c, 724) gives the original's first loop without strength reduction (0x40-0x68 match but registers), but next goes to the stack; hand-expanded without the pointer (v3.c) 284. The original increments i in place at 0x94/0xb8/0xc8, so the source likely increments i inside those paths.",
-  "s3_r30_helperAS": "jump.c duplicate_loop_exit_test peels reserve_font's k=0 iteration: the original's three i++ are in the !*text path and both peel arms; with them loop.c sees 'multiple entry points' and doesn't reduce the outer biv. Closest shape scratch helperAS/vs5.c (341): set_font hand-expanded with i = cur + 1 in both k-loop arms, but PRE makes the loop copy a reaching reg a2 (addiu a2,s2,1 at 0xc8) plus i = a2 in the loop (0xd8). Hand peel 364, next = i+1 285."
+  "s3_r30_helperAS": "jump.c duplicate_loop_exit_test peels reserve_font's k=0 iteration: the original's three i++ are in the !*text path and both peel arms; with them loop.c sees 'multiple entry points' and doesn't reduce the outer biv. Closest shape scratch helperAS/vs5.c (341): set_font hand-expanded with i = cur + 1 in both k-loop arms, but PRE makes the loop copy a reaching reg a2 (addiu a2,s2,1 at 0xc8) plus i = a2 in the loop (0xd8). Hand peel 364, next = i+1 285.",
+  "r5_s5_r19": "s5 r19 helper AW: stays 250. The original's first-loop i++ is in the !*text path and both arms of the peeled reserve loop (not reorg); four loop forms 250-307.",
+  "s3_r37": "s3 r37: 250 -> 0 MATCH (helper, 26 calls). One counter i for the label, general and clear loops: PRE hoists i + 1 to the paths before the reserve loop, so the biv is never reduced; plain for loops over text_slots[i + 1]; army = &maindata.army[side][i] and (group_info[side] + group_id)-> written twice with no Group local (dot form 64)."
 }

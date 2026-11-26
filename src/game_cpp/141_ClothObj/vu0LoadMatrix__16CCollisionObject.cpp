@@ -18,6 +18,6 @@ void CCollisionObject::vu0LoadMatrix()
 {
     int cur = m_current;
     int prev = cur ^ 1;
-    EE_VU0_LOAD_MATRIX_BLOCK19(m_inverse[cur], m_world[cur], m_inverse[prev], m_world[prev],
-                               m_local[cur]);
+    EE_VU0_LOAD_MATRIX_BLOCK19(&m_inverse[cur][0][0], &m_world[cur][0][0], &m_inverse[prev][0][0],
+                               &m_world[prev][0][0], &m_local[cur][0][0]);
 }

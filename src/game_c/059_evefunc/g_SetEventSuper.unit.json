@@ -3,14 +3,15 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop-1104",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
  ],
  "bindings": "src/game_c/059_evefunc/g_SetEventSuper.bindings.json",
+ "bindings_us": "src/game_c/059_evefunc/g_SetEventSuper.bindings_us.json",
  "functions": [
   "0x29ec10"
  ],
@@ -21,5 +22,6 @@
  "native_super_offsets": "Use the count followed by a variable-length table of signed offsets. The original forms the common entry base at +0xb4 and adds 784 bytes for mode 1 at +0x100, which starts at entry 196. Keep the file address and resulting read-only string in one lifetime. The pinned build keeps all 508 bytes and all 18 relocations identical to the prior source. The whole-function score remains 2, with the two-byte newline literal matching.",
  "s2_r4_agent": "s2 r4 (subagent): sched1 t=2: the plcon sw (231) and the a1 move (247) both prio 21, weight 0 (the constant-1 pseudo dies at the sw, text dies at a1), same class and dependents, so LUID picks the sw; sched2 inherits it. The original needs a1 first: the sw at weight +1 (constant 1 still live, e.g. shared by cse) or the a1 move emitted before the store. The store cannot move past memcpy (call = memory barrier).",
  "s2_r26_agentB": "s2 r26 (subagent B): stays 2. The plcon_on sw (231) and the a1 move (247) tie on every haifa key in both passes (priority 21/20, reg weight 0, class 3, 2 dependents); LUID picks the sw. Matches if the stored 1 is a spilled REG_EQUIV global (reload re-creates li v0,1 before the sw, so sched1 puts the a1 move first and sched2's LUID keeps it). int on = 1 reorders correctly but cse folds the case-1 compare into it (3 refs/82 beats r178's 2/74) and it takes s8: 43; if/else on on 62; do{}while(0) before if/switch 55/47; extra on = 1 in case 1 44/40. Needs on's priority below 270 with r178 keeping s8.",
- "s2_r49_agent": "s2 r49 (subagent A): 2 -> MATCH. FAKEMATCH int on set to 1 after the switch (before text += *entry) and stored as plcon_on[0] = on: a global pseudo with REG_EQUIV to a constant and exactly 2 refs has its set moved by update_equiv_regs to just before its use after sched1, so sched1 sees block 13 without the li and gives the memcpy a1 move the earlier slot; sched2's LUID keeps it. Set before the switch it fails (cse folds the case-1 compare into it, 3 refs). FAKEMATCH int size = 28 at entry used once for KWindowMojiSize (local-alloc folds it back, no code): its sched1 li lengthens chara/frames (r88/r90) to 77 so the _sMotEveData high part (r178, 2/76 after REG_EQUIV doubling) keeps s8."
+ "s2_r49_agent": "s2 r49 (subagent A): 2 -> MATCH. FAKEMATCH int on set to 1 after the switch (before text += *entry) and stored as plcon_on[0] = on: a global pseudo with REG_EQUIV to a constant and exactly 2 refs has its set moved by update_equiv_regs to just before its use after sched1, so sched1 sees block 13 without the li and gives the memcpy a1 move the earlier slot; sched2's LUID keeps it. Set before the switch it fails (cse folds the case-1 compare into it, 3 refs). FAKEMATCH int size = 28 at entry used once for KWindowMojiSize (local-alloc folds it back, no code): its sched1 li lengthens chara/frames (r88/r90) to 77 so the _sMotEveData high part (r178, 2/76 after REG_EQUIV doubling) keeps s8.",
+ "us_s4_r1": "US (s4 helper, 11-26): no on/size devices, plcon_on[0] = 1 direct; if ((length - 2) * 16 < 624) KWindowMojiSize(16, 28); KWindowPos(16, 352) ((length - 1) * 16 gives sll of s2, score 9); bindings_us .sdata 1872 (0x3e22d0)."
 }

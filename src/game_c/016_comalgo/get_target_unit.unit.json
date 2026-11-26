@@ -3,22 +3,21 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
   ],
   "bindings": "src/game_c/016_comalgo/get_target_unit.bindings.json",
+  "bindings_us": "src/game_c/016_comalgo/get_target_unit.bindings_us.json",
   "functions": [
     "0x218508"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 6,
+  "state": "exact",
   "note": "legacy draft from targetunit_sdk.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit signed absolute delta565->541; found=0/conditional found=1 forms541->524; retained fromZ quotient for later hybrid coordinate524->476. Scoped invalid565, previous pointer / CopyVector return603, reversed temporary z/x stores561 rejected. Remaining collision-mask spill choice, vector pointer lifetime and branch scheduling; no exact claim. C native validation-helper phase: baseline476, typed valid_previous189 restores collision mask stack slot. Inverse return394, raw line predicate363, retained previous pointer418, common-result helper292 rejected; six bounded checks. Final whole checker MISMATCH, owned data MATCH. Remaining helper-result normalization and previous-vector/flag/found register allocation.",
-  "blocker": "Previous vector and result register allocation, signed absolute-delta branch, and final history store scheduling.",
   "checkpoint160": "The original loads the 16-bit saved target index once at +0x9c for sentinel comparison and position validation. The fallback branch at +0x4b0 captures the index and reuses its sentinel value across both history writes when empty. Recover the table-derived 640 sentinel and native 100-unit point scale, 5000-unit field cells, and pointer arguments for the exact neighboring field search. Eight pinned builds improve score 189 to 180. Direct comparison remains MISMATCH at 1288 of 1284 bytes, 23 resolved relocations and a matching four-byte literal pool.",
   "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 178.",
   "s2_r14_agent": "s2 r14 (subagent B): 178 -> 176 with collision & call() operand order (the original's and v0,v1,v0). Bulk: callee-saved rotation: found (97, 12 refs/182, set 8 times, 0.198) is allocated first and takes s0; original order previous-vector s0, index/position/history s1-s3, out s4, invalid s5, flags s6, found s7, so found must rank below flags (0.105): fewer found refs/sets (direct returns). Second block: our if-converted valid_previous result (movn s4,zero,v0) vs the original's branch; inlining the helper 435, pointer outputs 335.",
@@ -30,5 +29,6 @@
   "s4_r25": "No gain at 6 (s4 helper; olddor also 6). All six diff rows (0x254-0x294) come from one thing: the original computes &hybrid into a1 for call 1 only (local, dies at the call) and copies it into s0 before the call (daddu s0,a1) for calls 2-4, so a1 is busy at 0x280-0x284 and dest[0] goes to a2. Ours keeps one pseudo in s0 for all four. A copy after call 1 crosses the call (6); h assigned inside call 1's args gives s5 = s0 but cse2 switches call 2 back (27); a longer-lived h replaces call 1's a1 move (6). Untested: breaking the cse path at call 2's block (a label with a second use). Variants in s4 scratch helper57.",
   "r5_s5_hW": "s5 r17 helper W: stays 6. The original keeps P (a1, dies at call 1) and a copy H (s0) for calls 2-4; cse1 makes the longer-lived one canonical and drops a dead p = 0, so one pseudo remains. Needs a later use of p that flow/combine removes but cse keeps.",
   "s2_r81_agentC": "s2 r81 (subagent C): stays 6 (both profiles). h = p + (never & 2) (never = flags != 0) gives the original's copy H = P after combine, but regmove's optimize_reg_copy_1 rewrites call 1 to a1 = H, P dies at the copy and gets v0 (16, +4 B). With p = hybrid set before the dest[0] != from[0] test (scratch c26/gt6b.c, 17), P is global, gets a1, dest[0] a2, and postreload deletes a1 = s0: every register and daddu s0,a1 match; only dbr's delay slot is wrong (P's addiu goes in the beq a2,a0 slot; original beql with and v0,s6,s8 and addiu a1 in the beq v0,zero slot at 0x280). With p set in the difference block via if (dest[0] != from[0] && (p = hybrid, difference != 0)) (gt6a.c, 10) the slot is right but global gives P a0. Next: gt6a with P barred from a0/v1, or gt6b with P's set kept out of block 13's delay slot.",
-  "s2_r85_agentC": "s2 r85 (subagent C): stays 6. P must be set in block 14/15 (dbr fills a slot only backward within the branch's block or forward from the fall-through, so a block-13 set can't reach the 0x280 slot; gt6b is a dead end). gt9a (scratch c27/gt9a.c, 15): gt6a with never = from[0] != 0 feeding the block-15 device; combine's (use from0) lands at block 15's start so from[0] stays live through block 14 and conflicts with P: dest[0] a2 and the copy after sb a2,32(sp) match, but P/from[0] are swapped (a0/a1), so daddu a1,s0 survives. A (from[0] != 0) & 2 term in block 14 10 (USE before P is born); extra from[0] refs reshuffle s5/s6/s7 (37-62). Next: gt9a with P's global priority lowered or something preferring a0 conflicting with P."
+  "s2_r85_agentC": "s2 r85 (subagent C): stays 6. P must be set in block 14/15 (dbr fills a slot only backward within the branch's block or forward from the fall-through, so a block-13 set can't reach the 0x280 slot; gt6b is a dead end). gt9a (scratch c27/gt9a.c, 15): gt6a with never = from[0] != 0 feeding the block-15 device; combine's (use from0) lands at block 15's start so from[0] stays live through block 14 and conflicts with P: dest[0] a2 and the copy after sb a2,32(sp) match, but P/from[0] are swapped (a0/a1), so daddu a1,s0 survives. A (from[0] != 0) & 2 term in block 14 10 (USE before P is born); extra from[0] refs reshuffle s5/s6/s7 (37-62). Next: gt9a with P's global priority lowered or something preferring a0 conflicting with P.",
+  "s4_r31_match": "6 -> MATCH (s4 helper, FAKEMATCH block-boundary label, TU profile; also 990721/991111a): second pair as blocked = call3; if (!blocked) { again2: blocked = call4; } if (!blocked) { dest = hybrid } with do { nb = 0; } while (0); if (nb) goto again2; at the start of the else arm before its dest stores (int blocked, nb; at the top; the first pair keeps its ||). cse1 gives call 4 a fresh &hybrid pseudo, PRE adds a reaching copy after call 1, cse2 makes it a copy of call 1's argument, so calls 2-4 use s0 and call 1 keeps a local a1. Goto after the stores 7; other spots 9-41."
 }

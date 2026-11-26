@@ -1,5 +1,6 @@
 /* briefing.c: set_menu_VS (0x2a3870), VS menu labels. Written from the asm (wave6/big2c); font helpers as in
- * the exact set_jr_moji / set_sh_moji. */
+ * the exact set_jr_moji / set_sh_moji. The row counter i is shared by the label, general and clear loops (as in the
+ * original: one pseudo, so PRE moves i + 1 up and no loop is strength reduced). */
 typedef struct FontSlots {
     int handles[50];
     int used[50];
@@ -124,35 +125,25 @@ static __inline__ const char *army_name(int side) {
 
 void set_menu_VS(int on)
 {
-    int i, side, j;
+    int i, side;
 
     if (on) {
         KWindowPutType(2);
-        for (i = 0; i < 3;) {
-            const char *label = bf_menu_VS[i];
-            const MenuRect *rect = &bf_menu_VS_xy[i];
-            int slot = set_font_col(&brbuf->fonts, label, rect, 0);
-            int next = i + 1;
-
-            i = next;
-            brbuf->text_slots[next] = slot;
-        }
+        for (i = 0; i < 3; i++)
+            brbuf->text_slots[i + 1] = set_font_col(&brbuf->fonts, bf_menu_VS[i], &bf_menu_VS_xy[i], 0);
         for (side = 0; side < 2; side++) {
             brbuf->text_slots[side+4]=set_font_col(&brbuf->fonts, army_name(side), &bf_menu_VS_xy[3+side], 0);
             if (side == 0)
                 g_kWindowCol(15, 5);
             else
                 g_kWindowCol(15, 4);
-            for (j = 0; j < 12; j++) {
-                if (check_on_game(side, j) > 0) {
-                    const char *army_row = (const char *)maindata.army
-                                          + side * (int)sizeof(maindata.army[0]);
-                    const Army *army = (const Army *)(army_row + j * (int)sizeof(Army));
+            for (i = 0; i < 12; i++) {
+                if (check_on_game(side, i) > 0) {
+                    const Army *army = &maindata.army[side][i];
                     int group_id = army->leader_group;
-                    char *group_row = (char *)group_info + side * (int)sizeof(group_info[0]);
-                    Group *group = (Group *)(group_row + group_id * (int)sizeof(Group));
-                    if (!group->index) {
-                        brbuf->text_slots[side + 6] = set_font(&brbuf->fonts, chara_name[group->def->character],
+
+                    if (!(group_info[side] + group_id)->index) {
+                        brbuf->text_slots[side + 6] = set_font(&brbuf->fonts, chara_name[(group_info[side] + group_id)->def->character],
                                                          side * 160 + 44, 120, 72, 24, 1);
                         break;
                     }
@@ -163,9 +154,9 @@ void set_menu_VS(int on)
         set_seigenjikan(0);
         return;
     }
-    for (i = 1; i < 4; i++) {
-        clear_font(&brbuf->fonts, brbuf->text_slots[i]);
-        brbuf->text_slots[i] = -1;
+    for (i = 0; i < 3; i++) {
+        clear_font(&brbuf->fonts, brbuf->text_slots[i + 1]);
+        brbuf->text_slots[i + 1] = -1;
     }
     for (side = 0; side < 2; side++) {
         clear_font(&brbuf->fonts, brbuf->text_slots[side + 4]);

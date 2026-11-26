@@ -3,25 +3,28 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
   ],
   "bindings": "src/game_c/059_evefunc/g_SetEventNameDynamic.bindings.json",
+  "bindings_us": "src/game_c/059_evefunc/g_SetEventNameDynamic.bindings_us.json",
   "functions": [
     "0x29ef58"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 15,
-  "blocker": "sched: strstr \\n literal lui/addiu placement and the plcon_on sw / memcpy a1 tie (same tie as g_SetEventName); v0/v1 for the offset address",
+  "state": "exact",
   "note": "Wave 116 reads the original variable-length offset table through its header and corrects the KPuts string parameter. This removes the out-of-bounds indexing through the former 196-entry fixed view. Score stays 16 at 272/272 bytes and the owned two-byte string matches. The original reads the offset behind the four-byte file header, starting at entry 296 with an eight-offset stage stride. Keep the source read-only through the name lookup, newline search and copy into the stack buffer. Relocated code is unchanged.",
   "s2_r4_agent": "s2 r4 (subagent): same plcon_on/memcpy tie as g_SetEventName, plus the strstr \"\n\" lui/addiu placement and v0/v1 swapped for the offset address (original addu v1,s1,v0; lw v1,4(v1)). Score 16.",
   "s2_r41_agent": "s2 r41 (subagent B): 16 -> 12 only with long slot in the event_name_offset helper, but the truncation is a dsll32/dsra32 pair (+8 bytes, 272 -> 280), so not installed. It moves the newline lui/addiu where the original has them. Left: v0/v1 for the offset address (addu v1,s1,v0) and the plcon_on sw / memcpy a1 tie (as g_SetEventName). Tried: const int *p 50; index += 296 15 (add into s0); int ofs 22; slot temp 16; stage temp 33; long stage term 23; long local slot 12; long i in the helper 35. Lead: a no-op extendsidi2 (same-register move prints nothing, reload_cse keeps a sign_extend) would fill both zero-byte issue slots (block 2 with lw s1, block 3 with li v0,1); needs a sign extension whose 64-bit result stays used.",
   "s4_r26": "Stays 16 (s4 helper); same zero-byte extendsidi2 finding as g_SetEventName s4_r26 (works for the tie, costs a DI->SI truncation after the call). Inline wrappers 16, end - text size 30, long length 150.",
   "s2_r59_agent": "s2 r59 (subagent B): stays 16. Block 3 (plcon_on sw vs memcpy a1) is g_SetEventName's case: the original needs li alone in cycle 1 (li, sw, a1); Super's deferred int on puts a1 first, the wrong way (deferred on before text =, plus int size = 24, on before strstr: all 16). Block 2: the newline lui/addiu one cycle early (lw s1 issued alone in cycle 2 or with a zero-byte partner). Address temp v0 vs v1 (tied to the dying shift result) not attempted. Lead unchanged: a zero-byte extendsidi2 in both blocks.",
-  "r5_s5_r18": "s5 r18 helper AM: 16 -> 15 plain (index += DYNAMIC_NAME_BASE as its own statement). The s2 zero-byte extendsidi2 filler (long memcpy prototype + never = t != 0) fixes block 3's store order, but the folded never/t leave (use) insns that reload gives stack slots (+16 B frame, 27). Left: block 2 lui a1 timing and v0/v1 address temp."
+  "r5_s5_r18": "s5 r18 helper AM: 16 -> 15 plain (index += DYNAMIC_NAME_BASE as its own statement). The s2 zero-byte extendsidi2 filler (long memcpy prototype + never = t != 0) fixes block 3's store order, but the folded never/t leave (use) insns that reload gives stack slots (+16 B frame, 27). Left: block 2 lui a1 timing and v0/v1 address temp.",
+  "s4_r32": "15 -> 4 plain C (s4 helper): helper body const int *p = file->offsets; p += stage * 8 + slot; return *p; called as event_name_offset(text, index + DYNAMIC_NAME_BASE) with no index += (block 2 newline lui/addiu placement, slot v1). Left: the address temp (addu v1,s1,v0; lw v1,4(v1)) is v0 in ours; the plcon_on sw / memcpy a1 tie. Device lead also 4 (s4 scratch sedyn_dev4_keep.c): never = index + 296 as the slot plus g_SetEventName's USE device fixes the tie but never inherits a2 from index (original v1).",
+  "s4_r32b": "Round 2 stays 4: the USE device fixes the tie whenever never lands in a2/s3 or a stack slot (only v0 fails), but copies of fade/index into never are propagated away by cse so never takes a stack slot (+16 frame, 15). The inlined helper's p (pseudo 100, global) gets a v0 preference (prefs 2 3 6); a separate never parameter and length local move the address to v1 but swap text/length s0/s1 (19, s4 scratch helper136/sd_split_param_addr_v1_19.c). Next: make text conflict with the parameter so text gets s1.",
+  "s2_r112_hZ": "hZ: MATCH (FAKEMATCH device). 4 -> 0: separate length (address prefs {3,6} -> v1) + never = *entry; text += never (v1) reused as never = length & 1; memcpy(.., length + ((never << 1) & 1)): zero-byte USE at the block head fixes the plcon_on sw / a1 tie, its two insns rank length above text (s0/s1). Entry-pointer form of g_SetEventSuper, no inline helper. Profile 990721-divnop-olddor + 991111-01-swap. Without the device 19.",
+  "us_s4_r1": "US (s4 helper, 11-26): as g_SetEventName: buffer 272, plain memcpy, KWindowMojiSize(13, 24), KWindowPos(16, 296); bindings_us .sdata 1872 (0x3e22d0)."
 }

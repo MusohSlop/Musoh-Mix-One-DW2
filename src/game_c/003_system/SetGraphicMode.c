@@ -6,6 +6,15 @@ extern GsStatus gstatus;
 extern int sceGsSyncV(int);
 extern void sceGsSetDefDBuffDc(sceGsDBuffDc *, short, short, short, short, short, short);
 extern void FlushCache(int);
+typedef struct { u_long DX:12; u_long DY:11; u_long MAGH:4; u_long MAGV:2; u_long p0:3; u_long DW:12; u_long DH:11; u_long p1:9; } GsDisplayF;
+typedef struct { u_long FBP:9; u_long FBW:6; u_long PSM:5; u_long p0:12; u_long DBX:11; u_long DBY:11; u_long p1:10; } GsDispfbF;
+typedef struct { u_long FBP:9; u_long p0:7; u_long FBW:6; u_long p1:2; u_long PSM:6; u_long p2:2; u_long FBMSK:32; } GsFrameF;
+typedef struct { u_long ZBP:9; u_long p0:15; u_long PSM:4; u_long p1:4; u_long ZMSK:1; u_long p2:31; } GsZbufF;
+typedef struct { u_long pmode; u_long smode2; GsDispfbF dispfb; GsDisplayF display; u_long bgcolor; } GsDispEnvF;
+typedef struct { GsFrameF frame1; u_long frame1addr; GsZbufF zbuf1; u_long rest[13]; } GsDrawEnv1F;
+typedef struct { GsFrameF frame2; u_long frame2addr; u_long rest[14]; } GsDrawEnv2F;
+typedef struct { GsDispEnvF disp[2]; u_long giftag0[2]; GsDrawEnv1F draw01; GsDrawEnv2F draw02; } GsDBuffDcF;
+
 
 void SetGraphicMode(int width, int height, int psm, int ffmode)
 {
@@ -24,25 +33,45 @@ void SetGraphicMode(int width, int height, int psm, int ffmode)
     sceGsSetDefDBuffDc((sceGsDBuffDc *)gpDBuffPtr, psm, width, height, 2, 50, 1);
     if (ffmode == 0) {
         unsigned char zpsm;
-        int w, h, fbp;
-        u64 dh;
-        sceGsDBuffDc *frame;
+        int w, h; long fbp;
+        u64 dh, mk;
+        GsDBuffDcF *frame;
+        int t4; int hs;
 
         buffer = (sceGsDBuffDc *)gpDBuffPtr;
         w = (width + 63) / 64 * 64;
         zpsm = (unsigned char)(buffer->draw01.zbuf1 >> 24);
-        if (zpsm & 2)
-            h = (height + 63) / 64;
-        else
+        /* FAKEMATCH: the hidden t4 divide keeps the original's 96-byte frame; hs = h * 32 in both arms
+           puts the sll in each arm for sched2 and jump2 cross-jumps them back into one. */
+        if (zpsm & 2) {
+            t4 = (height + 63) / 64 * 4, h = t4 / 4;
+            hs = h * 32;
+        } else {
             h = (height + 31) / 32;
-        dh = (u64)((height - 1) & 0x7ff) << 44;
-        frame = (sceGsDBuffDc *)gpDBuffPtr;
-        fbp = (int)(frame->draw01.zbuf1 & 0x1ff) + ((w * (h << 5)) >> 11);
-        frame->draw01.frame1 = (frame->draw01.frame1 & ~0x1ffUL) | (fbp & 0x1ff);
-        frame->draw02.frame2 = (frame->draw02.frame2 & ~0x1ffUL) | (fbp & 0x1ff);
-        frame->disp[0].display = (frame->disp[0].display & 0xff800fffffffffffUL) | dh;
-        frame->disp[1].dispfb = (frame->disp[1].dispfb & ~0x1ffUL) | ((u64)fbp & 0x1ff);
-        frame->disp[1].display = (frame->disp[1].display & 0xff800fffffffffffUL) | dh;
+            hs = h * 32;
+        }
+        frame = (GsDBuffDcF *)gpDBuffPtr;
+        {
+            int z, off;
+
+            off = (w * hs) >> 11;
+            /* FAKEMATCH: zero-byte asms (edetach profile: kept out of sched1, re-attached for allocation);
+               they lengthen dh's life so frame2 wins t0 in local-alloc, as in the original. */
+            __asm__("" : "+r"(off));
+            z = frame->draw01.zbuf1.ZBP;
+            /* FAKEMATCH: double ref on z, see above. */
+            __asm__("" : "+r"(z), "+r"(z));
+            fbp = z + off;
+        }
+        frame->draw01.frame1.FBP = fbp;
+        /* FAKEMATCH: second writer of frame for sched2 order. */
+        __asm__("" : "+r"(frame));
+        frame->draw02.frame2.FBP = fbp;
+        frame->disp[1].dispfb.FBP = (int)fbp;
+        frame->disp[0].display.DH = height - 1;
+        frame->disp[1].display.DH = height - 1;
+        /* FAKEMATCH: second writer of frame for sched2 order. */
+        __asm__("" : "+r"(frame));
     }
     {
         Config *disp;

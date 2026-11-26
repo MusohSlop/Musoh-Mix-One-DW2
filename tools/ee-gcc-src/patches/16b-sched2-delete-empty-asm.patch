@@ -1,0 +1,45 @@
+--- a/gcc/haifa-sched.c
++++ b/gcc/haifa-sched.c
+@@ -8548,6 +8548,42 @@
+   /* initialize issue_rate */
+   issue_rate = ISSUE_RATE;
+ 
++  /* DW2 patch 16b (a reconstruction, not a historical source): after reload,
++     delete every asm statement whose template is empty, and the dependences
++     the first pass recorded on it.  It emits nothing, so only the passes
++     before reload see it.  */
++  if (reload_completed)
++    {
++      int deleted = 0;
++
++      for (insn = get_insns (); insn; insn = NEXT_INSN (insn))
++	if (dw2_empty_asm_p (insn))
++	  {
++	    PUT_CODE (insn, NOTE);
++	    NOTE_LINE_NUMBER (insn) = NOTE_INSN_DELETED;
++	    NOTE_SOURCE_FILE (insn) = 0;
++	    deleted = 1;
++	  }
++      if (deleted)
++	for (insn = get_insns (); insn; insn = NEXT_INSN (insn))
++	  if (GET_RTX_CLASS (GET_CODE (insn)) == 'i')
++	    {
++	      rtx link = LOG_LINKS (insn), prev = NULL_RTX;
++
++	      while (link)
++		if (GET_CODE (XEXP (link, 0)) == NOTE)
++		  {
++		    if (prev)
++		      XEXP (prev, 1) = XEXP (link, 1);
++		    else
++		      LOG_LINKS (insn) = XEXP (link, 1);
++		    link = XEXP (link, 1);
++		  }
++		else
++		  prev = link, link = XEXP (link, 1);
++	    }
++    }
++
+   /* do the splitting first for all blocks */
+   for (b = 0; b < n_basic_blocks; b++)
+     split_block_insns (b, 1);

@@ -19,7 +19,44 @@ typedef struct SpAnim {
     int counter;                /* 0x24 */
 } SpAnim;
 
+#include "region.h"
+/* Region layout of kc. The US build (SLUS_200.79) has a larger front area (window fields at 0x271e0
+   instead of 0x12de0), a different window block (x/y before the size, no put_type, cols/rows,
+   last_x/last_y, sub_table or table_max; a separate glyph height), 512 strings and sprites instead
+   of 256, and a smaller area before sp_enabled. */
+#if DW2_REGION >= DW2_REGION_US
+#define KC_STRINGS    512
+#define KC_SPRITE_END 0x2c268
+#define KC_SP_ENABLED 0x2cb9c
+#else
+#define KC_STRINGS    256
+#define KC_SPRITE_END 0x15680
+#define KC_SP_ENABLED 0x176c4
+#endif
+
 typedef struct KanjiContext {
+#if DW2_REGION >= DW2_REGION_US
+    unsigned char unknown_0[0x271e0];
+    unsigned int put_mode;      /* 0x271e0 (no put_type in the US) */
+    unsigned int centering;     /* 0x271e4 */
+    unsigned int cursor_x;      /* 0x271e8 */
+    unsigned int cursor_y;      /* 0x271ec */
+    int x;                      /* 0x271f0: window position, before the size in the US */
+    int y;                      /* 0x271f4 */
+    unsigned int win_w;         /* 0x271f8 (no cols/rows in the US) */
+    int win_h;                  /* 0x271fc (signed in the US: KPutsSeat divides it signed) */
+    int offset_x;               /* 0x27200: absolute pen position in the US */
+    int offset_y;               /* 0x27204 */
+    unsigned int main_color;    /* 0x27208 */
+    unsigned int back_color;    /* 0x2720c */
+    unsigned int frame_color;   /* 0x27210 */
+    unsigned int moji_w;        /* 0x27214 */
+    unsigned int glyph_h;       /* 0x27218: glyph height (KWindowMojiSize), US only */
+    unsigned int moji_h;        /* 0x2721c: line pitch (KWindowSetRetwy) */
+    int field_12e34;            /* 0x27220 (no last_x/last_y/sub_table/table_max in the US) */
+    unsigned short loop_id;     /* 0x27224 */
+    unsigned short loop_mode;   /* 0x27226 */
+#else
     unsigned char unknown_0[0x12de0];
     unsigned int put_type;      /* 0x12de0 */
     unsigned int put_mode;      /* 0x12de4 */
@@ -46,6 +83,7 @@ typedef struct KanjiContext {
     unsigned short loop_id;     /* 0x12e38: string id of the loop (0x100: none) */
     unsigned short loop_mode;   /* 0x12e3a */
     unsigned int table_max;     /* 0x12e3c */
+#endif
     struct {
         int used;
         int unk4;
@@ -57,17 +95,17 @@ typedef struct KanjiContext {
         unsigned int pad;
         unsigned int start;     /* first sprite of the string */
         unsigned int end;       /* last sprite of the string */
-    } entry[256];               /* 0x12e80 */
+    } entry[KC_STRINGS];        /* JP 0x12e80, US 0x27268 */
     struct {
         int used;
         int pad[3];
         int first;              /* first glyph cell */
         int last;               /* last glyph cell */
-    } sprite[256];              /* 0x13e80 */
-    unsigned char unknown_15680[0x176c4 - 0x15680];
-    int sp_enabled;             /* 0x176c4 */
-    SpAnim sp_anim[256][2];     /* 0x176c8: [0] move, [1] fade/up-down */
-    SpAnim str_anim[256];       /* 0x1c6c8 */
+    } sprite[KC_STRINGS];       /* JP 0x13e80, US 0x29268 */
+    unsigned char unknown_15680[KC_SP_ENABLED - KC_SPRITE_END];
+    int sp_enabled;             /* JP 0x176c4, US 0x2cb9c */
+    SpAnim sp_anim[256][2];     /* JP 0x176c8, US 0x2cba0: [0] move, [1] fade/up-down */
+    SpAnim str_anim[256];       /* JP 0x1c6c8 (US: not located) */
 } KanjiContext;
 
 extern KanjiContext kc;
@@ -115,7 +153,11 @@ extern volatile int gResV_div;
 extern volatile int gScreenX, gScreenY;  /* volatile per route B (docs/PROCESS.md) */
 
 extern int KPutsSeatSub(int, int, int, int, int, int);
+#if DW2_REGION >= DW2_REGION_US
+extern int KPutsMain(char *, int, int, int);
+#else
 extern int KPutsMain(char *, int, int);
+#endif
 extern void KWindowCentering(char *);
 extern unsigned int KPutsStrLen(char *);
 extern void KPutsSetRGBAll(void *vertex, unsigned int color);

@@ -319,3 +319,135 @@ A trial cc1 with the rule behind a switch compiled all 1,426 990721-family units
 Patch 13 keeps recording the fresh reload when its input is a constant or a pseudo with a `reg_equiv_constant`. `init_farscene` (052_farscene) then matches on -olddor, and its exact sibling `calcOffsetFScene` stays MATCH there.
 
 A trial cc1 with the rule behind a switch compiled all 1,428 990721-family units. The constant case occurs in 5: SetULine and KPutsMain (both exact and unchanged), init_farscene, Bri_init (2950, unchanged) and KCNT_DrawCombo (385 to 384 on the family). All 57 units on -olddor and -divnop-olddor give identical `.s` with the rebuilt binaries, OpenGobjectFile included. olddor now builds 07, 08, 11, 12 and 13; -divnop-olddor adds 02. This is a reconstruction, under decision 9.
+
+## Dead equivalent register rule (14)
+
+In `KPutsVifTrans` (044_kanji) the second loop's base `kc+0x10000` has no hard register. `find_equiv_reg` finds `s0`, which an earlier insn set to the same constant (its REG_EQUIV) and which is dead by then; the 13 builds inherit it and emit no load. The original also uses `s0` but emits `lui`/`addiu` into it.
+
+`14-reload-equiv-dead.patch` (applied after 13) extends patch 11: an equivalent register that is neither live before the insn nor a spill register stays the reload register, but the input reload is emitted. `KPutsVifTrans` then matches from plain C on -divnop-olddor with 991111-01-swap.
+
+Swept 11-25 with the rebuilt stripped binaries (`dw2-rebuilt-toolchain-olddor-14.tar.gz`, `dw2-rebuilt-toolchain-divnop-olddor-14.tar.gz`): all 1,480 990721-family units, C and C++, each on -divnop-olddor (or -olddor for its own units), 13 against 14. Every exact unit gives identical `.s`; the only change is KPutsVifTrans. A broader rule (every dead equivalent register, replacing 11) also keeps every exact unit but widens nonmatching CollideWithParticle 50 to 64, so it was not chosen. This is a reconstruction, under decision 9.
+
+## Historical reload fix of 4 November 1999 (15)
+
+`15-reload-reg-used.patch` is a historical fix, not a reconstruction. GCC's ChangeLog entry is "Thu Nov  4 15:52:35 1999  Andrew Haley  * reload1.c (reload_reg_free_for_value_p): Don't use a register that is in reload_reg_used." The hunk is verbatim from tag `src-2.9-ee-991111-01`, whose `gcc/reload1.c` differs from 990721's by that insertion only. The profile `2.9-ee-990721-divnop-1104` (`build_variant.sh ... divs-1104`) is pristine 990721 plus 02 and 15, without 07, 08 and 11 to 14.
+
+It replaces the reconstructed rules 07, 08 and 11 to 14. Checked 11-25 with the final binaries (cc1 `a83855ee`, cc1plus `d7db602a`):
+
+| Check | Result |
+| --- | --- |
+| 444 exact sidecar units on -olddor (29) or -divnop-olddor (415), own assembler and every own flag, compiler swapped to -divnop-1104 | 444 of 444 MATCH |
+| The same units on -divnop (02 only) | 11 fail: dprint, draw_sheet, OpenGobjectFile, KPutsVifTrans, init_farscene, Bri_main, RenderTriangleScissor, AddChunkShadowPacket, decBs0, __ieee754_powf, _vfprintf_r |
+| 1,529 exact units with 991111-01-swap | 1,468 MATCH on -divnop-1104 and the same 1,468 on -divnop-olddor (run on the earlier build, same code) |
+| `.s` sweep of 1,527 units by the toolchain thread | 0 differ from -divnop-olddor |
+| `AddStripSpr` plain source, 098_feffect | MATCH on -divnop-1104, mismatch on -divnop-olddor and -divnop |
+
+Full proof of 856eb19c, which also moves the 26 exact units of 098_feffect to the profile: 3,685 exact, 0 failed claims, none lost (pinned 21:41Z, merge 87fbecc3).
+
+Bulk move, full proof of b0b9f8fc: all 431 sidecars on -olddor and -divnop-olddor (422 exact, 9 open) moved to -divnop-1104, own assembler and flags kept: 3,691 exact (3,028 + 458 + 205), 0 failed claims, none lost (merge ac4a92d9, proof base 280e9d34). No sidecar uses 07, 08 or 11 to 14 any more. Their binaries and archives stay for the record. The 13 open rows score the same on -divnop-olddor and -divnop-1104 (local-runtime/pin15/open15.tsv).
+
+## Empty-template asm after reload (16, 16b)
+
+`16-sched-empty-asm.patch` and `16b-sched2-delete-empty-asm.patch` are reconstructions for the decomp, not historical sources (decision 10, 11-26). They serve the zero-byte `__asm__("" : ...)` FAKEMATCH device that `gate.py` accepts since 11-26 01:15Z: such an asm emits nothing, but on stock 990721 it stays in sched2, takes one of the R5900's two issue slots per cycle (mips.h defines no `MD_SCHED_VARIABLE_ISSUE`) and keeps its dependences. Both patches add `dw2_empty_asm_p` to `haifa-sched.c` (an `ASM_INPUT ""`, or an `ASM_OPERANDS` with template `""` alone or inside a `SET` or `PARALLEL`).
+
+| Profile | Build variant | Patches | Effect after reload |
+| --- | --- | --- | --- |
+| `2.9-ee-990721-divnop-1104-easm` | `divs-1104-easm` | 02, 15, 16 | an empty asm takes no sched2 issue slot (its dependences stay) |
+| `2.9-ee-990721-divnop-1104-easmdel` | `divs-1104-easmdel` | 02, 15, 16, 16b | every empty asm becomes a deleted note at the start of sched2, and sched1's LOG_LINKS to it are dropped, so it orders only the passes before reload |
+
+Neither changes a function without an empty-template asm. No unit on main contains one (11-26). Full proof of 9d51bab6: 3,700 exact (3,036 + 459 + 205), 0 failed claims, none lost (refresh a157e475, merge ec30fb30, proof base a157e475). Checked 11-26 with the final stripped binaries (easm cc1 `a29f16b2`, cc1plus `d0ff6b85`; easmdel cc1 `301d5d10`, cc1plus `83dd0738`):
+
+| Check | Result |
+| --- | --- |
+| 457 exact sidecar units on -divnop-1104 (C and C++), own assembler and flags, compiler swapped | 457 of 457 MATCH on -easm, 457 of 457 on -easmdel |
+| s3's SetGraphicMode draft asm52 (memory-clobber empty asm) | 52 on -divnop-1104, 76 on -easm, 46 on -easmdel |
+| s3's SetGraphicMode drafts asm58 / mka97 | 58 / 97 on -divnop-1104, 72 / 94 on -easm, 72 / 88 on -easmdel |
+| s3's OMakeMsgVifgt draft asm12 | 12 on all three |
+
+`gate.py` counts both profiles as their `-divnop-1104` sibling for the same-file profile rule. Archives `dw2-rebuilt-toolchain-divnop-1104-easm.tar.gz` (`5b327743`) and `dw2-rebuilt-toolchain-divnop-1104-easmdel.tar.gz` (`43f61a2d`), hashes in `tools/ee-gcc-variants/PROVENANCE-990721-rebuilt.json`; `docs/local/restore_runtime.sh` extracts both.
+
+### 17b: a glued asm is never dead (11-26 05:40Z, s3 r50 request)
+
+Both eglue profiles also apply `17b-flow-keep-glued-asm.patch` (flow.c): `record_volatile_insns` marks an asm of the kind 17 glues (non-volatile, empty template, register operands, each output also an input; pseudos before reload) as volatile for life analysis, so flow (before combine) and flow2 (after reload) never delete it as dead, even when its outputs are unused afterwards. Nothing else changes. Rebuilt in guest dw2-cache/main/rt16/b17_eglue*, stripped in rt17b: eglue cc1 `6d8d86ff`, cc1plus `4d286a62`; eglue-easm cc1 `a5a7e774`, cc1plus `b28793cc`. Archives `dw2-rebuilt-toolchain-divnop-1104-eglue-17b.tar.gz` (`c89bd309`) and `-eglue-easm-17b.tar.gz` (`3bcaef6a`); the v2 binaries are kept in guest dw2-cache/main/rt17v2-old, their archives stay in handoff-147/downloads.
+
+| Check | Result |
+| --- | --- |
+| 457 exact sidecar units on -divnop-1104, compiler swapped | 457 of 457 MATCH on -eglue and on -eglue-easm |
+| s3's eg36 draft (asm after the frame1 store, output live) | 36 on both, unchanged |
+| eg36 plus `__asm__("" : "+r"(frame));` after the disp[1] DH store | the asm is kept (two #APP pairs), score 133 on both: frame takes v0 and hs v1 (local-alloc order changes) |
+| Full proof of 5188fe9d | 3,700 exact (3,036 + 459 + 205), 0 failed claims; refresh 40d7e84d, merge ce1f3ad3 |
+
+## Empty-template asm glued in sched1 (17)
+
+`17-sched1-glue-empty-asm.patch` is a reconstruction for the decomp, not a historical source (decision 10, 11-26, s3's request r48). Patch 16 changes what such an asm does after reload; 17 changes sched1. On stock 990721 a `__asm__("" : "+r"(x))` orders sched1 too (every reader and writer of `x` keeps its side), so a device that gives sched2 the dependence the original needs also moves sched1's order. With 17, before reload a non-volatile asm with an empty template whose operands are pseudo registers, each output also being an input, takes no part in sched1 except for the dependences that keep its operands' values valid:
+
+- `schedule_region` moves it in front of the insn before it (P, line notes skipped) and sets `SCHED_GROUP_P (P)`, so P alone carries hazards, cost and priority, and the two move as one; after the region the asm goes back right after P.
+- `sched_analyze` records only its register dependences on P: P follows the setters of the asm's operands, and the asm counts as a use of each operand, so a later setter follows P. Readers of the operands move freely across it (the empty template leaves their value unchanged).
+- Its LOG_LINKS and the links to it are dropped. Flow's links to it are forward links once readers cross it, and sched2 (which keeps sched1's LOG_LINKS) then had a dependence cycle: the first build (04:28Z, `d7dfb0be`) died in `priority ()` with a stack overflow, reported as SIGSEGV under compile.py.
+- Death notes are rebuilt for the new order. Their number may change when readers cross the asm (it both reads and sets its operand, so it never takes a REG_DEAD note), so the `dead_notes` conservation aborts are skipped in such a region, `REG_N_DEATHS` is kept exact for pseudos, and the asm gets a REG_UNUSED note for each output not live after it. The first build aborted on the `dead_notes != 0` check for five of s3's placements.
+
+After reload the asm is an ordinary insn again, with its dependences on the final order.
+
+| Profile | Build variant | Patches | Effect |
+| --- | --- | --- | --- |
+| `2.9-ee-990721-divnop-1104-eglue` | `divs-1104-eglue` | 02, 15, 17 | as above; after reload stock (dependences and an issue slot) |
+| `2.9-ee-990721-divnop-1104-eglue-easm` | `divs-1104-eglue-easm` | 02, 15, 16, 17 | as above; after reload 16's rule (dependences, no issue slot) |
+
+Neither changes a function without such an asm. Checked 11-26 with the final stripped binaries (eglue cc1 `392f22c3`, cc1plus `56e46967`; eglue-easm cc1 `4c668b8c`, cc1plus `2194809d`):
+
+| Check | Result |
+| --- | --- |
+| 457 exact sidecar units on -divnop-1104 (C and C++), own assembler and flags, compiler swapped | 457 of 457 MATCH (score 0) on -eglue, 457 of 457 on -eglue-easm |
+| s3's SetGraphicMode bf42 draft, `__asm__("" : "+r"(frame));` after some of lines 47-51 (16 placements) | all compile (v1: 5 aborts, 9 SIGSEGV); best 36 (after 47, and after 47 + 51) against 42 without the asm, same on both profiles |
+
+`gate.py` counts both profiles as their `-divnop-1104` sibling for the same-file profile rule. Archives `dw2-rebuilt-toolchain-divnop-1104-eglue.tar.gz` (`dd628ba9`) and `dw2-rebuilt-toolchain-divnop-1104-eglue-easm.tar.gz` (`9606159f`), hashes in `tools/ee-gcc-variants/PROVENANCE-990721-rebuilt.json`; `docs/local/restore_runtime.sh` extracts both.
+
+### 17c: glued asms taken out of sched1 (11-26 06:20Z, s3 r52 request)
+
+`17c-sched1-detach-glued-asm.patch` (haifa-sched.c, on top of 17 and 17b) is a reconstruction for the decomp, not a historical source (decision 10). On -eglue a glued asm still shapes sched1 through the insn it is glued to: that insn loses the asm's operand deaths, so its register weight in `rank_for_schedule` changes, and it takes the asm's operand dependences. s3's SetGraphicMode eg34 draft with a second `__asm__("" : "+r"(frame));` after the disp[1] DH store (frame's last use) scored 76 on -eglue because sd64 lost frame's REG_DEAD note and fell to the end of sched1. With 17c, before reload such an asm (17's kind: non-volatile, empty template, pseudo operands, each output also an input) is taken out of the insn chain for sched1 when it can be:
+
+- The insn before it (P, line notes skipped) is an ordinary insn (not a USE or CLOBBER) or a call of the same block, not in a sched group and not itself such an asm.
+- Each register the asm kills (REG_DEAD or REG_UNUSED) is read, and not set, by an earlier insn of the block; the latest such insn takes the death as a REG_DEAD note, as flow would give it without the asm. Otherwise the asm is glued as on -eglue.
+- sched1 sees neither the asm nor any dependence on it. P alone stays after the setters of the asm's operands (so that the asm reads valid values once it is back); flow's LOG_LINKS from and to the asm are dropped.
+- After the region every such asm goes back right after P (latest first, so asms after the same insn keep their order), and death notes are rebuilt for the new order as for 17, with `REG_N_DEATHS` kept exact (the asm's REG_UNUSED notes count again). Local and global allocation, reload and sched2 see it there; after reload it is an ordinary insn.
+
+| Profile | Build variant | Patches | Effect |
+| --- | --- | --- | --- |
+| `2.9-ee-990721-divnop-1104-edetach` | `divs-1104-edetach` | 02, 15, 17, 17b, 17c | as above; after reload stock (dependences and an issue slot) |
+| `2.9-ee-990721-divnop-1104-edetach-easm` | `divs-1104-edetach-easm` | 02, 15, 16, 17, 17b, 17c | as above; after reload 16's rule (dependences, no issue slot) |
+
+Built in guest dw2-cache/main/rt18/b_edetach and b_edetach-easm (build_variant.sh with make -j6; gcc/ needed one resumed make after a parallel-make race on insn-flags.h), stripped: edetach cc1 `ecb76a8b`, cc1plus `bab7171a`; edetach-easm cc1 `a37a53fe`, cc1plus `b70b0298` (archives `dw2-rebuilt-toolchain-divnop-1104-edetach.tar.gz` `8f18be51`, `-edetach-easm.tar.gz` `298475e3`, in handoff-147/downloads). Pinned 06:07Z, replaced by the 17c + 17d build below. `gate.py` counts both as their -divnop-1104 sibling.
+
+| Check | Result |
+| --- | --- |
+| 457 exact sidecar units on -divnop-1104 (C and C++), own assembler and flags, compiler swapped | 457 of 457 MATCH on -edetach and on -edetach-easm |
+| s3's eg34 draft (notes_s3_setgraphicmode_eg34.c.txt, s3 d94a2177) | 34 on -eglue and -edetach, 36 on -eglue-easm and -edetach-easm (unchanged) |
+| eg34 plus `__asm__("" : "+r"(frame)); /* FAKEMATCH */` after the disp[1] DH store | 76 on -eglue, 80 on -eglue-easm, **11 on -edetach**, 21 on -edetach-easm (three #APP pairs, all kept). Left on -edetach: t0/t1 swapped between `height - 1` (0x158-0x180) and the `ld 224(v1)` chain (0x19c-0x1ec), and the `or a0,a0,t1` at 0x1bc issued one slot early (0x1b8) |
+| Full proof of 5999e66e (17c binaries) | 3,700 exact (3,036 + 459 + 205), 0 failed claims; refresh 16930c69, merge 6dd69a0f |
+
+### 17d: an output-less empty asm is no scheduling barrier (11-26 06:35Z, s3 r53 request)
+
+`17d-sched-bare-empty-asm.patch` (haifa-sched.c, on top of 17c; reconstruction, decision 10) is in both -edetach profiles. An asm without outputs is volatile by definition (stmt.c `expand_asm_operands`: `if (noutputs == 0) vol = 1;`), so on stock 990721 and on every earlier profile `__asm__("" :: "r"(v))` is a full scheduling barrier in sched1 and sched2. With 17d such an asm, with an empty template, no clobbers and only register inputs (`dw2_bare_asm_p`), is no barrier in either pass (it only reads its inputs), and before reload it is one of the asms 17c takes out of sched1 (or 17 glues when its death cannot move). Its lasting effect is one more reference to each input (and one more insn of live length for the lives that span it). It stays volatile, so flow never deletes it. A barrier is still `__asm__ __volatile__("")` (ASM_INPUT).
+
+Rebuilt in guest dw2-cache/main/rt18/b_edetach and b_edetach-easm (clean make -j6), stripped: edetach cc1 `6c1a8718`, cc1plus `a3893993`; edetach-easm cc1 `7e0b094c`, cc1plus `ef861ac1`. Archives `dw2-rebuilt-toolchain-divnop-1104-edetach-17d.tar.gz` (`4aa9d61c`) and `-edetach-easm-17d.tar.gz` (`81cd7585`) in handoff-147/downloads; `docs/local/restore_runtime.sh` extracts both.
+
+| Check | Result |
+| --- | --- |
+| 457 exact sidecar units on -divnop-1104, compiler swapped | 457 of 457 MATCH on -edetach and on -edetach-easm |
+| s3's OMakeMsgVifgt zz12 (its `__asm__("" :: "r"(x))` was a barrier) | 14 on -divnop-1104, 12 on -easmdel, 57 on both -edetach (that asm is no barrier there) |
+| zz12 plus `__asm__("" :: "r"(step));` after the OFontUVSize load, -dl dump on -edetach | step's pseudo 4 -> 5 refs; every other register's refs and sets unchanged; lives across it one insn longer; score 57 (no change) |
+| eg34 + second frame asm (SetGraphicMode) | 11 on -edetach, 21 on -edetach-easm (as with 17c alone) |
+| Full proof of 46a21429 (17c + 17d binaries) | 3,701 exact (3,037 + 459 + 205), 0 failed claims; refresh 3189e618, merge 7047d1f7 |
+
+### -edetach-easmdel: 16b on -edetach-easm (11-26 07:44Z, s3 r55 request)
+
+Profile `2.9-ee-990721-divnop-1104-edetach-easmdel`, build variant `divs-1104-edetach-easmdel`: patches 02, 15, 16, 16b, 17, 17b, 17c, 17d (reconstruction, decision 10). Before reload it is -edetach. At the start of sched2, 16b turns every empty-template asm into a deleted note and drops the LOG_LINKS to it: `ASM_INPUT ""` (`__asm__ __volatile__("")`), and an empty `ASM_OPERANDS` alone or in a SET or PARALLEL (the bare `"r"(v)` asms, `"=m"` asms and 17c's reattached `"+r"` asms). 17c reattaches after its sched1 region, so 16b sees and deletes those asms too. 16's no-slot rule never applies because no empty asm reaches sched2. All patches applied cleanly in that order (16b with an offset).
+
+Built in guest dw2-cache/main/rt19/b_edetach-easmdel (build_variant.sh with make -j6, 16 s), stripped: cc1 `11af285e`, cc1plus `de3e09a5`. Archive `dw2-rebuilt-toolchain-divnop-1104-edetach-easmdel.tar.gz` (`283a64af`) in handoff-147/downloads; `docs/local/restore_runtime.sh` extracts it. `gate.py` counts it as -divnop-1104.
+
+| Check | Result |
+| --- | --- |
+| 458 exact sidecar units on -divnop-1104, compiler swapped | 458 of 458 MATCH |
+| s3's OMakeMsgVifgt ed6 | 385 on -divnop-1104, 283 on -easmdel, 6 on -edetach, 18 on -edetach-easm, **4 on -edetach-easmdel** |
+| s3's OMakeMsgVifgt bh137 | 302 / 295 / 137 / 132 / **130** (same order) |
+| Full proof of d72e28c6 | 3,702 exact (3,038 + 459 + 205), 0 failed claims; refresh ac88a17a, merge 264db028 |

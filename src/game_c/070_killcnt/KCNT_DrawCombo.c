@@ -22,7 +22,7 @@ typedef struct Packet {
 } Packet;
 typedef union Coord { int i[4]; unsigned short h[8]; } Coord;
 typedef struct { int x, y; } ComboPosition;
-typedef struct { int red, green, blue, alpha; } ComboColor;
+typedef struct { int red, green, blue, offset; } ComboColor;
 
 extern Packet KComPkt[2];
 extern GsprmTexInfo KComTexInfoGtex;
@@ -42,64 +42,80 @@ extern sceVif1Packet gVif1Packet[2];
 }
 #define RGBA(r, g, b, a) ((u64)(r) | ((u64)(g) << 8) | ((u64)(b) << 16) | ((u64)(a) << 24) | 0x100000000ULL)
 
+static __inline__ void set_texture(GourTex *s, Coord *a, Coord *b)
+{
+    s->vertex[0].u = a->h[0] << 4;
+    s->vertex[0].v = a->h[2] << 4;
+    s->vertex[1].u = b->h[0] << 4;
+    s->vertex[1].v = a->h[2] << 4;
+    s->vertex[2].u = a->h[0] << 4;
+    s->vertex[2].v = b->h[2] << 4;
+    s->vertex[3].u = b->h[0] << 4;
+    s->vertex[3].v = b->h[2] << 4;
+    s->env.clamp.data = SCE_GS_SET_CLAMP(2, 2, a->i[0], b->i[0] - 1, a->i[1], b->i[1] - 1);
+}
+
 void KCNT_DrawCombo(void)
 {
     Packet *packet;
     GourTex *s;
+    GsprmTexInfo *t;
     Coord a, b;
-    int timer, power, count, fade, digit, offset, alpha, spread, i, j;
+    int power, count, fade, digit, offset, i, j;
 
-    timer = KComTimer;
     packet = &KComPkt[*(int *)0x70003ffc];
-    if (timer == 0)
+    if (KComTimer == 0)
         return;
-    count = KComBackUp;
-    if (count < COMBO_MINIMUM)
+    if (KComBackUp < COMBO_MINIMUM)
         return;
-    power = 10;
     fade = 0;
-    if (timer > COMBO_SETTLED_TIMER)
-        fade = timer - COMBO_SETTLED_TIMER;
+    if (KComTimer > COMBO_SETTLED_TIMER)
+        fade = KComTimer - COMBO_SETTLED_TIMER;
+    power = 10;
+    count = KComBackUp;
     for (i = 0; i < COMBO_DIGITS; i++) {
         if (count > power - 1)
             digit = count / power % 10;
         else
             digit = (i == COMBO_DIGITS - 1) ? 0 : BLANK_DIGIT;
+        t = &KComTexInfoGtex;
         for (j = 0; j < COMBO_TRAILS; j++) {
             s = &packet->digits[i * COMBO_TRAILS + j];
-            spread = 12 - j * 4;
             if (digit == BLANK_DIGIT || (KComTimer <= COMBO_SETTLED_TIMER && j != COMBO_TRAILS - 1)) {
-                s->vertex[0].x = 0; s->vertex[0].y = 0; s->vertex[0].z = 0xffff;
-                s->vertex[1].x = 0; s->vertex[1].y = 0; s->vertex[1].z = 0xffff;
-                s->vertex[2].x = 0; s->vertex[2].y = 0; s->vertex[2].z = 0xffff;
-                s->vertex[3].x = 0; s->vertex[3].y = 0; s->vertex[3].z = 0xffff;
+                s->vertex[0].x = 0;
+                s->vertex[0].y = 0;
+                s->vertex[0].z = 0xffff;
+                s->vertex[1].x = 0;
+                s->vertex[1].y = 0;
+                s->vertex[1].z = 0xffff;
+                s->vertex[2].x = 0;
+                s->vertex[2].y = 0;
+                s->vertex[2].z = 0xffff;
+                s->vertex[3].x = 0;
+                s->vertex[3].y = 0;
+                s->vertex[3].z = 0xffff;
             } else {
-                offset = fade * spread;
-                spread = offset;
-                set_position(s, 0, (unsigned short)KComNumXYPos[i][0].x - spread * 2, KComNumXYPos[i][0].y, 0xffff);
-                set_position(s, 1, (unsigned short)KComNumXYPos[i][1].x + spread, KComNumXYPos[i][1].y, 0xffff);
-                set_position(s, 2, (unsigned short)KComNumXYPos[i][2].x - spread * 3, KComNumXYPos[i][2].y, 0xffff);
-                set_position(s, 3, (unsigned short)KComNumXYPos[i][3].x, KComNumXYPos[i][3].y, 0xffff);
-                ((int *)&a)[0] = KComTexInfoGtex.u + KComTexInfoGtex.w * digit;
-                ((int *)&a)[1] = KComTexInfoGtex.v;
-                ((int *)&b)[0] = ((int *)&a)[0] + KComTexInfoGtex.w;
-                ((int *)&b)[1] = ((int *)&a)[1] + KComTexInfoGtex.h;
-                s->env.clamp.data = SCE_GS_SET_CLAMP(2, 2, ((int *)&a)[0], ((int *)&b)[0] - 1, ((int *)&a)[1], ((int *)&b)[1] - 1);
-                s->vertex[1].v = a.h[2] << 4; s->vertex[2].u = a.h[0] << 4;
-                s->vertex[3].u = b.h[0] << 4; s->vertex[3].v = b.h[2] << 4;
-                s->vertex[0].u = a.h[0] << 4; s->vertex[0].v = a.h[2] << 4;
-                s->vertex[1].u = b.h[0] << 4; s->vertex[2].v = b.h[2] << 4;
+                offset = fade * (j * -4 + 12);
+                set_position(s, 0, KComNumXYPos[i][0].x - offset * 2, KComNumXYPos[i][0].y, 0xffff);
+                set_position(s, 1, KComNumXYPos[i][1].x + offset, KComNumXYPos[i][1].y, 0xffff);
+                set_position(s, 2, KComNumXYPos[i][2].x - offset * 3, KComNumXYPos[i][2].y, 0xffff);
+                set_position(s, 3, KComNumXYPos[i][3].x, KComNumXYPos[i][3].y, 0xffff);
+                a.i[0] = t->u + t->w * digit;
+                a.i[1] = t->v;
+                b.i[0] = a.i[0] + t->w;
+                b.i[1] = a.i[1] + t->h;
+                set_texture(s, &a, &b);
                 if (j == COMBO_TRAILS - 1) {
-                    alpha = fade ? 0 : 128;
+                    offset = fade ? 0 : 128;
                     s->env.alpha.data = 0x8000000044ULL;
                 } else {
                     s->env.alpha.data = 0x8000000048ULL;
-                    alpha = 64 - fade * 8;
+                    offset = 64 - fade * 8;
                 }
-                s->vertex[0].rgba = RGBA(KComNumColor[j][0].red, KComNumColor[j][0].green, KComNumColor[j][0].blue, alpha);
-                s->vertex[1].rgba = RGBA(KComNumColor[j][1].red, KComNumColor[j][1].green, KComNumColor[j][1].blue, alpha);
-                s->vertex[2].rgba = RGBA(KComNumColor[j][2].red, KComNumColor[j][2].green, KComNumColor[j][2].blue, alpha);
-                s->vertex[3].rgba = RGBA(KComNumColor[j][3].red, KComNumColor[j][3].green, KComNumColor[j][3].blue, alpha);
+                s->vertex[0].rgba = RGBA(KComNumColor[j][0].red, KComNumColor[j][0].green, KComNumColor[j][0].blue, offset);
+                s->vertex[1].rgba = RGBA(KComNumColor[j][1].red, KComNumColor[j][1].green, KComNumColor[j][1].blue, offset);
+                s->vertex[2].rgba = RGBA(KComNumColor[j][2].red, KComNumColor[j][2].green, KComNumColor[j][2].blue, offset);
+                s->vertex[3].rgba = RGBA(KComNumColor[j][3].red, KComNumColor[j][3].green, KComNumColor[j][3].blue, offset);
             }
         }
         power /= 10;

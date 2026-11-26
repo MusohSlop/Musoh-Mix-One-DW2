@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,8 +15,7 @@
     "0x277a30"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 113,
+  "state": "exact",
   "note": "Separated frame/list access and reused 600-tick phase remainder; palette stores and RGBA scheduling remain. Native 144-byte packet and 24-byte RGBA vertex records recover the original frame and payload address sequence. Native GS vertices and the first animation active word preserve baseline. A single tick snapshot feeds both cycles, and dividing the 600-tick position at palette selection improves 248 to 234.",
   "s4_r8": "No install (234). Original keeps pulse in s4 and rem in s8 (ours swapped; statement and declaration orders do not move it). Case blocks: original stores color[] in near source order and uses two registers for the same constant (case 0: [0]=32 in v0, [1]/[4]=32 in a3), ours loads all constants first and stores out of order.",
   "r5_s5_fd9": "s5: central block climber (400 s, fd9) store-order moves: 225.",
@@ -25,5 +24,7 @@
   "s3_r29_helperRR": "220->153: three function-scope constant vars c, d, e assigned per case (the original's v0/a3/t2 constant cycling incl. the dispatch delay-slot constant). Left: d/e a0/v1 vs a3/t2, case store order, rem/pulse s4/s8 swap and 400/c/phase rotation. ?: into pulse gives the mfhi/divu shape but 229 / 223 combined.",
   "s3_r29_helperUU": "153: size -4 because CSE merges d=32 and e=32 in case 2 into one reg (the original loads 32 twice into a3 and t2); the original's case stores are in index order. Separate switch var, phase/200, decl and rem/pulse orders: 153.",
   "s3_r30_helperAH": "Case 2: CSE make_regs_eqv makes e canonical so color[3]=d is rewritten to e; moving e = 32; c = 128; after color[3] = d (scratch helperAH/be2/ah_be2_a.c) gives exact size (157, similarity 0.753). Case store order: stores whose register dies sort first in sched1 (INSN_REG_WEIGHT); the original's index order means reload-rematerialised constants. c/d/e a0/v1 vs a3/t2, ocp a3 vs t0. Constant typing 153/174; volatile array view gets index order but unfilled delay slots (+8 B).",
-  "s4_r30": "153 -> 113 (s4 helper), exact size: case 2 e = 32; c = 128; after color[3] = d (s3_r30_helperAH) plus pulse through a temp, p = ticks % 400; pulse = (p / 200) ? 400 - p : p; (if/else same; fixes the pulse/rem s4/s8 swap, ocp t0). Left: case constants a0/v1 vs the original a3/t2 and case stores not in index order (guess: the original's constant pseudos live past their stores so none die and sched1 keeps source order); the first PackColor block's schedule. Zero-init via c/d/e, color pointer view 113; per-case block-local constants 188."
+  "s4_r30": "153 -> 113 (s4 helper), exact size: case 2 e = 32; c = 128; after color[3] = d (s3_r30_helperAH) plus pulse through a temp, p = ticks % 400; pulse = (p / 200) ? 400 - p : p; (if/else same; fixes the pulse/rem s4/s8 swap, ocp t0). Left: case constants a0/v1 vs the original a3/t2 and case stores not in index order (guess: the original's constant pseudos live past their stores so none die and sched1 keeps source order); the first PackColor block's schedule. Zero-init via c/d/e, color pointer view 113; per-case block-local constants 188.",
+  "s4_r32": "Device lead 101 (not installed; s4 scratch oabe_dev101_keep.c): empty do { } while (0); barriers between case 1's stores put them in index order (exact 1152 B); the same in case 0 99 but +4/+8 B alignment nops. Constants still a0/v1; c/d/e reused for 400 - p 136-157.",
+  "s3_r42": "s3 r42 (default helper, 23 calls): 113 -> 0, MATCH 1152 B, plain C, no devices. (1) six scalars c0..c5 instead of color[6] and c/d/e, zeroed by one chained =0 before the switch and assigned in index order per case: they live across the Kajyuu calls, global-alloc spills them and reload stores each constant through its own reload register in source order (a3/t2, store order); (2) i = phase / 200; right after rem, before p, then switch (i); (3) inline PackHalf(r,g,b,alpha) halving inside the expression for vertex[3]/[1] (srl order). Dead ends: no zero-init 82, separate =0 statements 20, signed declarations 547+, pulse forms 57-157, switch variable after p 14-27, shared half temporaries 275."
 }

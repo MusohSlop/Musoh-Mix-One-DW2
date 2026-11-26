@@ -1,7 +1,4 @@
-struct Scratchpad {
-    unsigned char reserved[0x3ffc];
-    volatile int activeFrame;
-};
+#include "region.h"
 typedef unsigned char u8;
 typedef unsigned short u16;
 typedef unsigned long long u64;
@@ -49,6 +46,11 @@ extern void g_set_SprtXYZ(Sprite *, int *, int), g_ivector_SetInitData(int *, sh
 extern void g_set_SprtUV(Sprite *, int *), g_ivector_ADD_gScreen(int *), ss_set_waku_def(int *);
 extern void g_set_GourXYZ(GourPacket *, int *, int), g_all_clear_font_moji(struct FontSlots *);
 extern void KWindowPutType(int), g_kWindowCol(int, int);
+#if DW2_REGION >= DW2_REGION_US
+/* US only (SLUS_200.79 0x3719f0): x offset of each stage's team-name line, {-110, -150, -170, -160,
+   -180, -180, -170, -130}; the US line is 480 wide (JP 176 at x + 9). */
+extern int stnm_usa_xy[8];
+#endif
 extern int g_set_font_moji(struct FontSlots *, const char *, int, int, int, int, int);
 
 static __inline__ void colors(Gour *p, u64 color)
@@ -86,8 +88,7 @@ static __inline__ void triangle_rect(int *triangle, Triangle *tri)
 void set_stagesel(void)
 {
     int i, shade, rect[4], triangle[4], cx, cy;
-    int frame = ((struct Scratchpad *)0x70000000)->activeFrame;
-    char *p = (char *)(frame * 2576 + 288 + (int)ssel_buff);
+    char *p = ssel_buff->packets[*(int *)0x70003ffc];
     Sprite *spr;
     Triangle *tri;
     GourPacket *waku;
@@ -106,8 +107,6 @@ void set_stagesel(void)
             tri = (Triangle *)(p + 1392);
             for (i = 0; i < 2; i++) {
                 Gour *a = (Gour *)(p + 928 + i * 112), *b = (Gour *)(p + 1152 + i * 112);
-                waku = (GourPacket *)(p + 112);
-                last = (Sprite *)(p + 848);
                 if (ssel_buff->direction == 2) {
                     a = (Gour *)(p + 1152 + i * 112);
                     b = (Gour *)(p + 928 + i * 112);
@@ -120,8 +119,6 @@ void set_stagesel(void)
         ssel_buff->previous = ssel_buff->current;
         first = (Sprite *)(p + 208);
         tri = (Triangle *)(p + 1392);
-        waku = (GourPacket *)(p + 112);
-        last = (Sprite *)(p + 848);
         for (i = 0; i < 4; i++)
             colors((Gour *)(p + 928 + i * 112), 0x180404040ULL);
     }
@@ -132,7 +129,11 @@ void set_stagesel(void)
             u64 texture = ssel_buff->texture[ssel_buff->current];
             spr->texture = texture;
         }
+#if DW2_REGION >= DW2_REGION_US
+        if (i == 9) {
+#else
         if ((unsigned)(i - 9) < 2) {
+#endif
             ss_set_stname_marker_def(rect, i);
             g_ivector_SLL_4(rect);
             g_set_SprtXYZ(spr, rect, 65528);
@@ -190,6 +191,8 @@ void set_stagesel(void)
         rect[3] = cy + (rect[3] - cy) / shade;
     }
     g_ivector_SLL_4(rect);
+    waku = (GourPacket *)(p + 112);
+    last = (Sprite *)(p + 848);
     spr = last;
     g_set_GourXYZ(waku, rect, 65528);
     g_ivector_SetInitData(rect, ss_init_data + 99, gResV_div);
@@ -203,10 +206,22 @@ void set_stagesel(void)
     g_ivector_SLL_4(rect);
     g_set_SprtXYZ(spr, rect, 65528);
     g_all_clear_font_moji(&ssel_buff->font);
+#if DW2_REGION < DW2_REGION_US
     KWindowPutType(2);
+#endif
     g_kWindowCol(15, 15);
+#if DW2_REGION >= DW2_REGION_US
+    {
+        int x = stage_point_data[ssel_buff->current][0] + stnm_usa_xy[ssel_buff->current];
+        g_set_font_moji(&ssel_buff->font, stage_team_data[ssel_buff->current], x,
+                        stage_point_data[ssel_buff->current][1] + 12, 480, 22, 1);
+    }
+#else
     g_set_font_moji(&ssel_buff->font, stage_team_data[ssel_buff->current],
                     stage_point_data[ssel_buff->current][0] + 9,
                     stage_point_data[ssel_buff->current][1] + 12, 176, 22, 0);
+#endif
+#if DW2_REGION < DW2_REGION_US
     KWindowPutType(0);
+#endif
 }

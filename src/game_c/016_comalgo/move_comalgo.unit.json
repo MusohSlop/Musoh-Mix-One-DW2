@@ -1,27 +1,28 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721-divnop",
-    "--assembler-version",
-    "2.9-ee-991111-01-swap"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": null,
-  "functions": [
-    "0x220668"
-  ],
-  "tier": "exact",
-  "state": "nonmatching",
-  "score": 4,
-  "note": "legacy draft from move_comalgo.0.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave3/c1: base[i].f -> (base + i)->f form lowers score | wave091/E second pass: four attempts. Baseline383; no-rerun-loop-opt477, explicit snapshot countdown counters415, indexed first-loop group over frozen base424. No source retained; mixed original loop reversals and counter/GIV lifetimes remain.",
-  "stage139": "Recover the original route counter, resume index and side bytes at algo_buff +0, +2 and +12, the 32-byte group definition and the native 80-byte group and 5344-byte roster layouts. The enemy snapshot has eight byte fields followed by the unchanged aggregate copy of two position floats. Eight pinned builds improve 383 to 362 with 1452 compiled bytes and no owned data. Loop and register differences remain.",
-  "s3_r27_helperK": "362->230: the three enemy_for_check = X ? org : org+255 become if/else assigning enemy_for_check directly (original: branch, delay-slot load, addiu 4080, one store; ?: and local+if and org+(X?0:255) all become movz via jump.c). Left: loop reversal - the original keeps the first 145-group loop counting up and reverses the side loops whose bodies don't use side (snapshot, check_player_around, result_refrection); ours the opposite (outer side loops show s3=s1+1 top / s1=s3 bottom, -dL doesn't list side as a biv); block-local counters worse (all 359, single 265-272), indexed first loop 378; route-loop constant 7 in s8 (ours 8).",
-  "blocker": "register-only: resurrection's inner counter (k) in s1, original s2; j's global priority (76 refs/262, ~1.74) is above k's (38/134, ~1.42), the original needs k ahead of j",
-  "s4_r29": "Profile set to the TU's re-profiled 990721-divnop + 991111-01-swap (same score as 990721/991111a). 230 -> 18 (s4 helper): counter names per loop (i: first loop, snapshot, check_player, unit_algo, group_algo, resurrection inner; j: route counter and the snapshot/check_player/group_algo/result_refrection inners; k: first-loop inner, check_player innermost, and the route start k = algo_buff.route_start[side]; side: resurrection, result_refrection, unit_to_group outers) - gcse PRE runs before loop.c and hoists v+1 to the outer header, so v stops being a biv and check_dbra_loop can't reverse it, and which loops share a counter decides that; total += group_info[g->side][g->info_index].unit_count; (reload of g->side, 80/20400 order); Definition *d = info->definition; with d->state tests (loop.c hoists 7 not 8). All single-slot and several pair renames: 18+.",
-  "s4_r29b": "18 -> 4 (s4 helper round 2): locals just int total = 0, i, j, k;. i does everything side did (route side i = algo_buff.route_side and the resurrection/result_refrection/unit_to_group outers; 54, j/k s1/s2 swap), then k as resurrection's inner counter -> 4. Moving any j role to k flips the order but that role lands in s1 (4/12); a fresh variable doesn't flip it; renaming the route or check_player counter breaks loop shapes; countdowns, declaration/operand order, earlier j = 0, indexed first-loop/check_player: 54+. Needs ~8 more weighted refs on k (or fewer on j) without moving a role.",
-  "s4_r29c": "Round 3, stays 4 (-dl lreg, priority log2(refs)*refs/live): best4 k 49/152 (1.61) just beats j 65/244 (1.60); the F2=j variant has j 76/262 (1.74) vs k 38/134 (1.42). for (k = total; ...) halves k's live and flips the order but total is on the stack (117); hoisted j = 0 above if (i) loses the folded first j < 255 test (95-125); i is live wherever j is. Lead: a register value that is 0 when the first-loop inner starts, with a constant start so the loop can still reverse."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop-1104",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [
+  "0x220668"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "note": "legacy draft from move_comalgo.0.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave3/c1: base[i].f -> (base + i)->f form lowers score | wave091/E second pass: four attempts. Baseline383; no-rerun-loop-opt477, explicit snapshot countdown counters415, indexed first-loop group over frozen base424. No source retained; mixed original loop reversals and counter/GIV lifetimes remain.",
+ "stage139": "Recover the original route counter, resume index and side bytes at algo_buff +0, +2 and +12, the 32-byte group definition and the native 80-byte group and 5344-byte roster layouts. The enemy snapshot has eight byte fields followed by the unchanged aggregate copy of two position floats. Eight pinned builds improve 383 to 362 with 1452 compiled bytes and no owned data. Loop and register differences remain.",
+ "s3_r27_helperK": "362->230: the three enemy_for_check = X ? org : org+255 become if/else assigning enemy_for_check directly (original: branch, delay-slot load, addiu 4080, one store; ?: and local+if and org+(X?0:255) all become movz via jump.c). Left: loop reversal - the original keeps the first 145-group loop counting up and reverses the side loops whose bodies don't use side (snapshot, check_player_around, result_refrection); ours the opposite (outer side loops show s3=s1+1 top / s1=s3 bottom, -dL doesn't list side as a biv); block-local counters worse (all 359, single 265-272), indexed first loop 378; route-loop constant 7 in s8 (ours 8).",
+ "s4_r29": "Profile set to the TU's re-profiled 990721-divnop + 991111-01-swap (same score as 990721/991111a). 230 -> 18 (s4 helper): counter names per loop (i: first loop, snapshot, check_player, unit_algo, group_algo, resurrection inner; j: route counter and the snapshot/check_player/group_algo/result_refrection inners; k: first-loop inner, check_player innermost, and the route start k = algo_buff.route_start[side]; side: resurrection, result_refrection, unit_to_group outers) - gcse PRE runs before loop.c and hoists v+1 to the outer header, so v stops being a biv and check_dbra_loop can't reverse it, and which loops share a counter decides that; total += group_info[g->side][g->info_index].unit_count; (reload of g->side, 80/20400 order); Definition *d = info->definition; with d->state tests (loop.c hoists 7 not 8). All single-slot and several pair renames: 18+.",
+ "s4_r29b": "18 -> 4 (s4 helper round 2): locals just int total = 0, i, j, k;. i does everything side did (route side i = algo_buff.route_side and the resurrection/result_refrection/unit_to_group outers; 54, j/k s1/s2 swap), then k as resurrection's inner counter -> 4. Moving any j role to k flips the order but that role lands in s1 (4/12); a fresh variable doesn't flip it; renaming the route or check_player counter breaks loop shapes; countdowns, declaration/operand order, earlier j = 0, indexed first-loop/check_player: 54+. Needs ~8 more weighted refs on k (or fewer on j) without moving a role.",
+ "s4_r29c": "Round 3, stays 4 (-dl lreg, priority log2(refs)*refs/live): best4 k 49/152 (1.61) just beats j 65/244 (1.60); the F2=j variant has j 76/262 (1.74) vs k 38/134 (1.42). for (k = total; ...) halves k's live and flips the order but total is on the stack (117); hoisted j = 0 above if (i) loses the folded first j < 255 test (95-125); i is live wherever j is. Lead: a register value that is 0 when the first-loop inner starts, with a constant start so the loop can still reverse.",
+ "r5_s5_r18": "s5 r18 helper AO: stays 4. Dead never & 2 arms with uses of k: outside loops cse knows k == 255 (no refs added); inside the inner loop they reshape it (20+). j 76/262 still beats k 38/134.",
+ "s4_r31": "Stays 4: refs that combine later deletes don't raise global priority (a multi-value k = maindata.elapsed == 0 in the break path leaves code and -dl k at 38 refs); k needs ~47 refs or j <= 63 or k live < 109; a fresh route-start variable breaks loop shapes (250).",
+ "s2_r111_hU": "s2 r111 (helper hU): MATCH, plain C. The resurrection inner counter is j again and the first-loop inner counter is its own variable l. Each change alone is worse (j alone 54, all register words). Now on the TU profile divnop-olddor."
 }

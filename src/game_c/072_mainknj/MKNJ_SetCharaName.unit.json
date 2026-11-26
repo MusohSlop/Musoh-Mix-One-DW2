@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,10 +15,8 @@
     "0x2c1228"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 128,
+  "state": "exact",
   "r2_store_order_climb": "Hill climb over the texture-info store run (~800 builds): x after y/h and u after v gives 184 -> 178; no lower order found.",
-  "blocker": "scheduling/allocation of the glyph-cell divide and TEX0 constant (statement-order sweep best 178)",
   "note": "Use the exact void GS packet-builder prototype, native sprite texture descriptor, and signed four-component colors. Generated instructions are unchanged at 184. Use the native 32-byte texture and palette records. Original offsets 0x40 and 0x24e0 select the glyph atlas at index 2 and its palette at index 295, also used by exact MKNJ_InitName. The glyph atlas is 42 cells per row at 24 pixels per cell. Direct MISMATCH 220/220 bytes, 10 relocations, no owned data. All comparison rows equal the prior baseline.",
   "attempts_2026_11_17": [
     "native atlas and palette records 184, identical function bytes",
@@ -29,5 +27,7 @@
   "s3_r27": "The original frame is 16 B, saving s0 only, and s0 holds a dead second 42 (addiu s0,zero,42 at +0x64). That suggests the u and v divisions had separate 42 pseudos before reload, with the second divu gone by final (only one div-zero check). u computed first, v second matches the original's mult (u) / mult1 (v) pipes and the exact size (scratch mk/a1.c): score 184, similarity 0.291 vs 0.210, register_only 7. Reading tex->code twice keeps both divus: 203-208.",
   "s3_r28_helperLL": "178: the original issues the w mult (pipe 0) before the divu, needing the width load before the code load in sched1 order; ours loads code first (divide chain priority). Union on MknjTex.code no effect (alias by base address, 196). Both divisions into locals before u/v stores: gul loads before the u/v stores as in the original but 195-196 and saves s1.",
   "s3_r30_helperAH": "MknjTex and NameTexInfo bases differ, so alias-set tricks cannot order the code load after the x store; the original consumes mflo/mfhi at the end after TEX0, ours early with the TEX0 constant in s0/s1.",
-  "s4_r30": "178 -> 128 (s4 helper), exact 220 B: one reused variable for width then code (n = tex->width; w = n * size; n = tex->code;) makes the code load wait for the w mult, so the mult issues before divu and mflo/mfhi move after TEX0 (151); the clut address read into a u_long64 first, the tex address read between the u store and TEX0, TEX0 built in a local, v (/) after it (128: s0 holds the dead second 42, TEX0 constants t5/t6, no s1 save). Left: n is one pseudo so width/code share t4 and the code load lands after the y store; the original has width v0 / code v1, code loaded after the x store and before y. Union/alias-set tricks, tex += index, store orders: no effect."
+  "s4_r30": "178 -> 128 (s4 helper), exact 220 B: one reused variable for width then code (n = tex->width; w = n * size; n = tex->code;) makes the code load wait for the w mult, so the mult issues before divu and mflo/mfhi move after TEX0 (151); the clut address read into a u_long64 first, the tex address read between the u store and TEX0, TEX0 built in a local, v (/) after it (128: s0 holds the dead second 42, TEX0 constants t5/t6, no s1 save). Left: n is one pseudo so width/code share t4 and the code load lands after the y store; the original has width v0 / code v1, code loaded after the x store and before y. Union/alias-set tricks, tex += index, store orders: no effect.",
+  "s4_r32": "Stays 128: separate width/code variables, the sched1 barrier, union on code + integer-built tex, a ti pointer, 30 random statement orders 151-215.",
+  "s3_1125": "128->0, plain C: the row divides a second read of tex->code (the column divides the local n; its divide is the one kept), both atlas addresses read before the cell stores, TEX0 built after v, stores x, w, y, h. Found by a random statement-order climb from x w y h; alone each change scored worse."
 }

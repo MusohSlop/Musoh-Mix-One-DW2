@@ -1,27 +1,29 @@
 {
-  "compile": [
-    "--small-data",
-    "8",
-    "--compiler-version",
-    "2.9-ee-990721",
-    "--assembler-version",
-    "2.9-ee-991111a"
-  ],
-  "check": [
-    "--relocate"
-  ],
-  "bindings": "src/game_c/026_unitalgo/check_near_unit.bindings.json",
-  "functions": [
-    "0x233090"
-  ],
-  "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 53,
-  "note": "legacy draft from check_near_unit_modes.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit mode2/mode3/default assignments494->449 retained. Unit-pointer distance helper823, direct distance macros813, no-gcse1074 and first-loop do/while761 all mismatch bound literal bytes and rejected. Separate WrapAngle result448 but adds16 B versus retained; ownGroup unit-pointer type449. Remaining loop rotation, saved-register allocation, scalar distance schedules.",
-  "continue_e_phase": "Eight checks: baseline449; flattened first-loop guards449; scalar-coordinate XZ distance helper392; six-coordinate XYZ helper784 rejected; fallback candidate-local401 rejected; delayed found initialization394 rejected; separate selected increment/modulo377 retained; fallback do/while428 rejected. Native XZ scalar argument lifetimes remove extra position-base registers without disturbing literal layout. Authoritative MISMATCH; owned52-byte .lit4 MATCH. No exact gain.",
-  "blocker": "1380/1388 B: 360000 load before bne instead of in its delay slot; an extra nop at the top of loop 1; the ==9 block (original reads unit->index twice, 592 in a1 / index in v1, which pins the 592 register in the fallback's cross-jumped entry)",
-  "stage140": "Use the established Unit and Units declarations used by the original battle call. The original reads the ranged kind byte at +0x16 once and uses the dead/visible bytes, heading at +0x94, position at +0x1a0, and movement byte at +0x4c. The leader fallback reads group +0x14d1 and stores the target group and slot separately. Eight pinned builds retain identical relocated instructions at score 377 and 1404 compiled bytes. The 52-byte literal pool matches.",
-  "s4_r8": "377->268: both search loops test !get_direction(...) first and put the found/break path in the else branch, so the break is outside the 30-insn window expand_end_loop scans for the exit test; the exit test is then just i<9, gets duplicated, and the loop falls straight into its body as in the original. Left: target->pos/unit->pos argument pseudos reused by Distance3 (original reads 416..424 directly; a Unit-pointer helper raises pressure, 413), FP register choices.",
-  "s3_r27_helperK": "268->236: loop 1 uses DistB(Unit*u,const float*b) called as DistB(unit,target->pos); loop 2 DistC(Unit*u,Unit*t) reading both units' fields. -dL: WrapAngle constant loop-invariant motion (threshold 64, -3 per move); the original pattern (pi in-loop on pass 1, hoisted on pass 2, 0.785 kept in-loop) needs pass-1 size >=65 and pass-2 59-61; direct fields 63/58 hoist 0.785, the old pointer helper 67/63, one pointer parameter 65/61 is right. Left: kind==2/3 nearest init (original fills the bne delay slot with the 360000 load), loop 1 CSEs target->pos into s0 instead of addiu a2,s1,416 in the delay slot, FP registers.",
-  "s4_r29": "236 -> 53 (s4 helper): WrapAngle in check_obstacle_unit's form (float r; ... else r = a; return r;) and every distance (both XYZ, both XZ) inline into shared function-scope dx, dy, dz, distance (loop-1 sizes 65/61 with direct field reads: pi in-loop on pass 1, hoisted on pass 2, 0.785 in-loop; multi-set vars go to global-alloc for the original f5/f3/f2) ; loop 2 with its own Unit *units (ownGroup spills to 4(sp)) 138; fallback selected = index; for (...) { selected %= 9; Unit *t = ...; ...; selected++; } 114; second collision block reuses found as the mask, first writes mask & Collision() 74; index and found = 0 set after the ==9 block 57; kind init as a switch 53. DistB/DistC/DistanceXZ helpers left unused in the file."
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721-divnop-1104",
+  "--assembler-version",
+  "2.9-ee-991111-01-swap"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": "src/game_c/026_unitalgo/check_near_unit.bindings.json",
+ "functions": [
+  "0x233090"
+ ],
+ "tier": "exact-macro",
+ "state": "exact",
+ "note": "legacy draft from check_near_unit_modes.c (sweep of slot worktrees / SDK-assisted sources, includes mapped to ee_macros.h); not yet iterated | wave091/E second pass: eight bounded attempts. Explicit mode2/mode3/default assignments494->449 retained. Unit-pointer distance helper823, direct distance macros813, no-gcse1074 and first-loop do/while761 all mismatch bound literal bytes and rejected. Separate WrapAngle result448 but adds16 B versus retained; ownGroup unit-pointer type449. Remaining loop rotation, saved-register allocation, scalar distance schedules.",
+ "continue_e_phase": "Eight checks: baseline449; flattened first-loop guards449; scalar-coordinate XZ distance helper392; six-coordinate XYZ helper784 rejected; fallback candidate-local401 rejected; delayed found initialization394 rejected; separate selected increment/modulo377 retained; fallback do/while428 rejected. Native XZ scalar argument lifetimes remove extra position-base registers without disturbing literal layout. Authoritative MISMATCH; owned52-byte .lit4 MATCH. No exact gain.",
+ "stage140": "Use the established Unit and Units declarations used by the original battle call. The original reads the ranged kind byte at +0x16 once and uses the dead/visible bytes, heading at +0x94, position at +0x1a0, and movement byte at +0x4c. The leader fallback reads group +0x14d1 and stores the target group and slot separately. Eight pinned builds retain identical relocated instructions at score 377 and 1404 compiled bytes. The 52-byte literal pool matches.",
+ "s4_r8": "377->268: both search loops test !get_direction(...) first and put the found/break path in the else branch, so the break is outside the 30-insn window expand_end_loop scans for the exit test; the exit test is then just i<9, gets duplicated, and the loop falls straight into its body as in the original. Left: target->pos/unit->pos argument pseudos reused by Distance3 (original reads 416..424 directly; a Unit-pointer helper raises pressure, 413), FP register choices.",
+ "s3_r27_helperK": "268->236: loop 1 uses DistB(Unit*u,const float*b) called as DistB(unit,target->pos); loop 2 DistC(Unit*u,Unit*t) reading both units' fields. -dL: WrapAngle constant loop-invariant motion (threshold 64, -3 per move); the original pattern (pi in-loop on pass 1, hoisted on pass 2, 0.785 kept in-loop) needs pass-1 size >=65 and pass-2 59-61; direct fields 63/58 hoist 0.785, the old pointer helper 67/63, one pointer parameter 65/61 is right. Left: kind==2/3 nearest init (original fills the bne delay slot with the 360000 load), loop 1 CSEs target->pos into s0 instead of addiu a2,s1,416 in the delay slot, FP registers.",
+ "s4_r29": "236 -> 53 (s4 helper): WrapAngle in check_obstacle_unit's form (float r; ... else r = a; return r;) and every distance (both XYZ, both XZ) inline into shared function-scope dx, dy, dz, distance (loop-1 sizes 65/61 with direct field reads: pi in-loop on pass 1, hoisted on pass 2, 0.785 in-loop; multi-set vars go to global-alloc for the original f5/f3/f2) ; loop 2 with its own Unit *units (ownGroup spills to 4(sp)) 138; fallback selected = index; for (...) { selected %= 9; Unit *t = ...; ...; selected++; } 114; second collision block reuses found as the mask, first writes mask & Collision() 74; index and found = 0 set after the ==9 block 57; kind init as a switch 53. DistB/DistC/DistanceXZ helpers left unused in the file.",
+ "s3_r30_helperAW": "At 0x3d8 the original loads index into v1 (same as the ==9 compare), reorg drops it as redundant, 592 stays in a1 and the fallback mult uses a1, which blocks cross-jumping (duplicated mfhi/mult entry); ours index a0, 592 v0 rematerialised, entries merged. Kind-init forms, fallback loop shapes, index/==9 reshapes 53-165.",
+ "s4_r31": "Device lead 45 (not installed; s4 scratch cnu_dev45_keep.c): label at the start of the ==9 block's else arm, goto right after the block: both unit->index reads match. Left: the 592 register (original shares a1), bne/bnel delay slot, the switch's 360000 delay slot.",
+ "s4_r31b": "Device lead 38 (not installed; s4 scratch cnu_dev38_keep.c): u4 label + index = unit->target; if (index == 9) { ...; index = unit->target; } fixes the bne / 592 slot / ==9 reload. Open: the original shares one 592 register (a1) for the target address and the fallback's first-iteration mult, its preheader does mfhi/selected/mult and enters at the addu (ours enters at mfhi and reloads 592); reorg fills the 360000 slot but delete_from_delay_slot moves it back before the bne (8 switch forms 45-151).",
+ "s2_r106_hF": "47->MATCH, plain C, under the TU profile (divnop-olddor + 991111-01-swap; 990721 + swap also MATCH, the old 991111a assembler caused the delay-slot and loop-nop leftovers). Fallback condition written as index == 0 || (dead && !visible) with found = 1 in the else (one-use loop label, the 592 constant stays in a1 and the preheader keeps its own index mult); unit->index % 2 instead of & 1 keeps the second index load. Unused Dist helpers removed."
 }

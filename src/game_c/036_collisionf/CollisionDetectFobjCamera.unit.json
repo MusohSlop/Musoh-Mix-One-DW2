@@ -15,12 +15,13 @@
     "0x24dbf8"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 49,
+  "state": "exact",
   "sample_count": "Count the eight ray samples and compare the prior cell first. This restores the original 784-byte extent and raises identical relocated words at the original offsets from 133 to 161. All 14 relocations resolve and all eight owned literal bytes match.",
   "note": " | wave5/g2b: cell=&fieldObj[0][0]+x+z*16 (63->61) | wave091/E: divnop with native division, with or without swap assembler, leaves score 61.",
   "r3_q5_le_limit": "Loop limit as a local `last_sample = 7` with `i <= last_sample` reproduces the original li 7 / slt / beq loop test at full 784 B; flat `&fieldObj[0][0] + x + z * 16` cell. 65 -> 49. Open: camera_sample_steps full-address lwc1 0(v0) and the 16/16 store pair order.",
   "s2_r12_agent": "s2 r12 (subagent A): residuals are independent: camera_sample_steps loaded through the full address (lui/addiu then lwc1 0(v0)) vs ours folding the low half (pointer local / index 0: 49; i = 0 ... [i] 59); the cell address adds (x<<5)+(z<<9) before the base (regroupings 111-158 change the giv shape); the 16/16 store pair order and lw 52/56(sp) registers not tried.",
   "s3_r28_helperY": "49 (991111-01 profiles 231/147). The full-address lwc1 0(v0) looks like reload loading a REG_EQUIV memory address.",
-  "r5_s5_r18": "s5 r18 helper AA: stays 49. combine folds the camera_sample_steps load into floatsisf2 because intervals dies there; the original's lui/addiu/lwc1 0(v0) looks like reload rebuilding a REG_EQUIV mem for a spilled intervals pseudo. Eight load forms 49-121."
+  "r5_s5_r18": "s5 r18 helper AA: stays 49. combine folds the camera_sample_steps load into floatsisf2 because intervals dies there; the original's lui/addiu/lwc1 0(v0) looks like reload rebuilding a REG_EQUIV mem for a spilled intervals pseudo. Eight load forms 49-121.",
+  "s4_r32": "Stays 49 (s4 helper, 9 trials: intervals as the loop limit, i reused for the count, float temp, last_sample after the division, pointer local all 49; loading intervals before the range checks 121). Lead: last_sample's li 7 shows a spilled pseudo with a constant equivalence; intervals likely needs a memory equivalence (spilled, live across a call, used once) for the full-address lwc1 0(v0).",
+  "s2_r108_hK": "MATCH, plain C: the .sdata word is the compiler constant-pool 7. int intervals = 7 before the range checks, used as (float)intervals and as the loop limit, is a spilled const-equiv pseudo that reload loads into an FPR through the pool. Chained previous_x = previous_z; byte offset x*32 + z*512 added to fieldObj as in SetLineHeader. Bindings: .sdata 712, .lit4 3672."
 }

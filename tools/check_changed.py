@@ -61,6 +61,13 @@ def metadata(paths, read):
             raise FullVerification('missing or ambiguous source: ' + side)
         if PurePosixPath(sources[0]).suffix not in verify.SRC_EXT:
             raise FullVerification('unsupported source: ' + sources[0])
+        if verify.region_only(d):
+            # a region-only unit (tools/verify_all.py region_only): not in the Japanese build, owns no Japanese
+            # function; docs/wf/gate.py step 8 checks it against the region executable
+            result[side] = dict(source=sources[0], functions=[], bindings=None, region_only=True,
+                                region_files=sorted(local_path(v) for k, v in d.items() if k.startswith('bindings_')
+                                                    and k != 'bindings_sha256' and isinstance(v, str)))
+            continue
         funcs = [int(f, 0) if isinstance(f, str) else int(f) for f in d['functions']]
         if not funcs or len(set(funcs)) != len(funcs):
             raise FullVerification('empty or duplicate function ownership: ' + side)
@@ -129,14 +136,20 @@ def select(base):
         for addr, owners in old_owners.items():
             if new_owners.get(addr) != owners:
                 raise FullVerification('function ownership changed: ' + hex(addr))
+    return before, current, affected_units(changed, current)
+
+
+def affected_units(changed, current):
+    """Sidecars the changed src/ paths belong to; a region-only unit is not in the Japanese build, so a path that
+    only it uses selects nothing."""
     selected = set()
     for path in changed:
         affected = {side for side, u in current.items()
-                    if path in {side, u['source'], u['bindings']}}
+                    if path in {side, u['source'], u['bindings'], *u.get('region_files', ())}}
         if not affected:
             raise FullVerification('changed source/sidecar/bindings has no wave owner: ' + path)
-        selected.update(affected)
-    return before, current, selected
+        selected.update(side for side in affected if not current[side].get('region_only'))
+    return selected
 
 
 def validate_includes(source, tracked, visited):

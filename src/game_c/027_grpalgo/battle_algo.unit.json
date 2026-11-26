@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,13 +15,13 @@
     "0x23ad48"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 80,
-  "blocker": "The draft remains 16 bytes shorter, with differences in the saved frame, damage setup scheduling and pointer registers.",
+  "state": "exact",
   "note": "Snapshot the defending army selectors before the timer reset and use the original signed army and side displacements from the full roster. The 784-byte draft resolves all four relocations.",
   "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 105.",
   "s3_r12": "Frame: the original's 112-byte frame has 16 more bytes of locals than from/to, which looks like an unused third float[4]. With `float from[4], to[4], dir[4];` the score is 101 (not committed, because the variable is unused). Copies: the original copies both data pointers (t9 = mine, t7 = other) and keeps the constant 2 in s2. Computing damage from group->data->attack and enemy->data->defense before `mine = group->data; other = enemy->data;` reproduces both copies, the s2 save and the full 800-byte size, but it scores 160-173 on register order. Still different there: the original loads other first and assigns enemy army/side to t5/t3, and damage takes a2 where ours uses a3. Splitting the atk/def variables scores 201-370.",
   "s3_r26_helperF": "Statement placement of mine/other, mine-only, other-only and timer reset: 105-355, no gain.",
   "r5_s5_hJ": "s5 r16 helper J: 105 -> 88 plain (group->data/enemy->data direct so gcse makes the copies, (atk*atk)*power/(def*def), enemy morale term first, u8 side local, diff = 100 reused as the divisor). An unused third float[4] array for the 112-byte frame reaches 75 (device, guest ~/dw2-cache/s5/hJ/bK1.c). Left: setup 0x64-0x110 loads group->data before enemy->data; sched1/global order.",
-  "s4_r29": "88 -> 80 plain (s4 helper): group morale term first with a literal divisor and the enemy term divided by diff: diff = 100; diff = battle_army_morale(side*..., group->army) / 100 - battle_army_morale(enemy_side*..., enemy_army) / diff;. With an unused third float[4] (device): 67 (s4 scratch battle_algo_dev67_keep.c). The full listing touches only sp+0/8 (from) and sp+16/24 (to) and passes sp/sp+16 to get_direction: the third array is never used in the original. The original's dead li v0,100 at 0xa0 is the second divide's literal pseudo kept alive by its div_trap (reload later folds the trap); the original's live divisor a2 is set early and is not diff's register, diff ends in the group quotient's register (a0); ours puts diff in the divisor (t6) and the dead 100 lands early."
+  "s4_r29": "88 -> 80 plain (s4 helper): group morale term first with a literal divisor and the enemy term divided by diff: diff = 100; diff = battle_army_morale(side*..., group->army) / 100 - battle_army_morale(enemy_side*..., enemy_army) / diff;. With an unused third float[4] (device): 67 (s4 scratch battle_algo_dev67_keep.c). The full listing touches only sp+0/8 (from) and sp+16/24 (to) and passes sp/sp+16 to get_direction: the third array is never used in the original. The original's dead li v0,100 at 0xa0 is the second divide's literal pseudo kept alive by its div_trap (reload later folds the trap); the original's live divisor a2 is set early and is not diff's register, diff ends in the group quotient's register (a0); ours puts diff in the divisor (t6) and the dead 100 lands early.",
+  "s3_r30_helperAW": "First divergence: setup block 0x64-0x11c (load order, every temp reg); divisor forms 117-333.",
+  "s2_r114_iJ": "s2 r114 (helper iJ): 80 -> MATCH on this profile, also on b_r00A. Army *mine/*other pointers assigned before timer = 0, damage = power*(atk*atk)/(def*def) before diff = mine->morale/100 - other->morale/100 (plain / 100 twice leaves the dead li 100 and the trap order); unused float target[2] (FAKEMATCH) for the 112-byte frame, 13 without it."
 }

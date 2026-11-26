@@ -39,14 +39,57 @@ REBUILT_FRONTENDS = {
     # combined input-output reload nor the inoperative half combine_reloads leaves deletes it (08),
     # and an equivalent register that the insn's own output lands in still gets its input reload (11);
     # 12 refuses reg_last_reload_reg inheritance of a register that is the insn's own output,
-    # and 13 still records the fresh reload when its input is a constant.
+    # and 13 still records the fresh reload when its input is a constant; 14 extends 11 to an
+    # equivalent register that is neither live before the insn nor a spill register.
     '2.9-ee-990721-olddor': ('ee-gcc2.9-990721-olddor', {
-        'cc1': '88f0d2d9a5a2e21637e25fb84143f15112f5ce2aa67fb8463489f7c12a281bc5',
-        'cc1plus': '3bbaf9b405f597184a06b526ab0a139963a52b5f931438d91b2daa86f16ffd3d'}),
+        'cc1': '1f9131176ce48f36784944b3edf625486328a3b445d5f0e76ea124ea2929e332',
+        'cc1plus': '68b3ddff953ddd054437b20f1d5720f2b13d9402b57b2581d3405fa69edafb5b'}),
     # As -olddor, plus the -divnop div.s/sqrt.s/rsqrt.s "nop; nop" prefix.
     '2.9-ee-990721-divnop-olddor': ('ee-gcc2.9-990721-divnop-olddor', {
-        'cc1': '0807d2f70e02221523555c453ef1dbd92dde8e732b7e4fdfd1e178b3703f234e',
-        'cc1plus': '984bbaa8d7fe57a91254c864d22c0065cfacbbcd41a3a32d84043111232eb297'}),
+        'cc1': '15abc0e8922a89ca2e1e775e29bfc66a716d74fbfbe307a9764d803501904bf5',
+        'cc1plus': '22f4a650b199eb33b07301e8aafed7e29a8ca8b2e0fa84e24738f2ea4e97488c'}),
+    # -divnop plus the historical 4 November 1999 reload fix (15, reload_reg_free_for_value_p refuses a
+    # register in reload_reg_used); none of the reconstructed rules 07 to 14.
+    '2.9-ee-990721-divnop-1104': ('ee-gcc2.9-990721-divnop-1104', {
+        'cc1': 'a83855ee2ca82663d96e2ec76a45f7b9bbd6e1211459a84c730e99454397e417',
+        'cc1plus': 'd7db602a7edb652115015f627b8fef439d27521b15805578c670ffc35d8cfe35'}),
+    # -divnop-1104 plus 16 (a reconstruction for zero-byte FAKEMATCH asm devices, not historical): after
+    # reload an asm with an empty template takes no sched2 issue slot.
+    '2.9-ee-990721-divnop-1104-easm': ('ee-gcc2.9-990721-divnop-1104-easm', {
+        'cc1': 'a29f16b2b10e29ce230cb96e208647c91c10745d333d3bd3f75cdf1ef6d76a2f',
+        'cc1plus': 'd0ff6b8514ec38b34818e51aeae00255df2044a5991a44dc22ebed05fa8761f1'}),
+    # As -easm, plus 16b: every empty-template asm is deleted at the start of sched2, so it orders
+    # only the passes before reload (sched1, local and global allocation).
+    '2.9-ee-990721-divnop-1104-easmdel': ('ee-gcc2.9-990721-divnop-1104-easmdel', {
+        'cc1': '301d5d10d8445b7258451fd60a7bfaf576b0640218c30a3340cda363be3d01e9',
+        'cc1plus': '83dd0738b886b1f4bff7282aa7db58a2b2c88b6325c9420078fe1a0ee188220c'}),
+    # -divnop-1104 plus 17 (reconstruction): before reload a non-volatile empty-template asm on pseudo operands
+    # (outputs also inputs) takes no part in sched1 except that it stays after its operands' setters: it stays right
+    # after the insn before it, readers move across it; after reload it is scheduled as stock (deps and a slot).
+    # 17b: flow never deletes such an asm as dead (its outputs may be unused afterwards).
+    '2.9-ee-990721-divnop-1104-eglue': ('ee-gcc2.9-990721-divnop-1104-eglue', {
+        'cc1': '6d8d86ff2d558eb8a094dc976bf0ff9e3c6835cf489d799b45b26322035b9a3c',
+        'cc1plus': '4d286a621393c4b81e03c7ba35c9523f019c95865c2b33b8fa1bfd1502afa52e'}),
+    # As -eglue, plus 16: after reload every empty-template asm takes no sched2 issue slot (deps kept).
+    '2.9-ee-990721-divnop-1104-eglue-easm': ('ee-gcc2.9-990721-divnop-1104-eglue-easm', {
+        'cc1': 'a5a7e7743f36adec55ad9e6cb87421a6022ee032d6282ba66aef77262fce0e63',
+        'cc1plus': 'b28793ccbfe89c8e03bce11451ae47061e81ad5bb5a0a1a9d8508ce03d254866'}),
+    # -eglue plus 17c (reconstruction): such an asm is taken out of the insn chain for sched1 (its deaths go to the
+    # insn before it that reads the register last; that insn stays after the asm operands' setters) and put back right
+    # after the insn before it once sched1 is done, so allocation, reload and sched2 see it there. 17d: an output-less
+    # empty asm with register inputs, asm("" :: "r"(v)), is no scheduling barrier and is taken out of sched1 too.
+    '2.9-ee-990721-divnop-1104-edetach': ('ee-gcc2.9-990721-divnop-1104-edetach', {
+        'cc1': '6c1a87180996b993727b5a0410ad20264026c9c9594ad3bde286df143a06378c',
+        'cc1plus': 'a38939939abe3898a2f1b55ccd0c19b46ea3fb12cf45a0ff3b23be7af200b408'}),
+    # As -edetach, plus 16: after reload every empty-template asm takes no sched2 issue slot (deps kept).
+    '2.9-ee-990721-divnop-1104-edetach-easm': ('ee-gcc2.9-990721-divnop-1104-edetach-easm', {
+        'cc1': '7e0b094cb42c3b9f0efb45ba8efbca63441a39a073a57175572b246ebbb98c3c',
+        'cc1plus': 'ef861ac1e699f0b4eb7303463b3a1955a23343f518e5e08ec4bc15076a618a84'}),
+    # As -edetach-easm, plus 16b: every empty-template asm (17c's reattached ones too) is deleted at the start of
+    # sched2, so it orders only the passes before reload; before reload it is -edetach.
+    '2.9-ee-990721-divnop-1104-edetach-easmdel': ('ee-gcc2.9-990721-divnop-1104-edetach-easmdel', {
+        'cc1': '11af285ee5efa354b2f2424f8443f38e50fb22414423cacf4e2524264ae59ced',
+        'cc1plus': 'de3e09a545903ae24196d4aff0f4a0fc26ab419454db30eb0ae9ef7ff7b19740'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag

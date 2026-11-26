@@ -14,7 +14,11 @@ void scenario_open_door_init(void)
                 algo_buff.flag[i] = 1;
                 *wall &= 3;
                 SetMobjEventFlag((unsigned char)(algo_buff.door->door[i].event + 246));
+#if DW2_REGION >= DW2_REGION_US
+                if (maindata.mode == 2 && i == 0)
+#else
                 if (maindata.mode == 2)
+#endif
                     field_wall_data[10][29] &= 3;
             }
         }

@@ -1,91 +1,104 @@
 #include "ee_macros.h"
 #include "036_collisionf.h"
 
-static __inline__ void normalize_segment(float *direction,const float *to,const float *from) {
- CVec4 delta;
- ee_vsub_xyzw(delta,to,from);
- sceVu0Normalize(direction,delta);
-}
-#define UPDATE_DIRECTION() do { ee_copy16(to,position); normalize_segment(direction,to,from); } while(0)
-int SearchLine(float *position,float *normal,LineSelection *selection,const float *from,float *to,int part) {
- CVec4 direction;
- LineData *data=selection->data;
- int total=data->count;
- unsigned short available=selection->count;
- short count=selection->count;
- int first=selection->first;
- const LineRecord *line;
- int last,index,i,result;
- if(selection->mode!=1){
-  switch(part){
-   case 0:count=selection->start;break;
-   case 1:
-    if(selection->mode==2)count=available-selection->start;
-    else count=selection->end-selection->start;
-    first=(short)(first+selection->start);
-    break;
-   case 2: {
-    unsigned short end = selection->end;
-    count = available - end;
-    first = (short)(first + end);
-    break;
-   }
-  }
- }
- if(first>0){first=(short)(first-1);count++;}
- if(first+count<total-1)count++;
- last=total-1;
- line=data->lines+first;
- normalize_segment(direction,to,from);
- if (count <= 0)
-  return 0;
- i = 0;
- index = first;
- do {
-  result=CalcPolyVert(position,normal,from,to,direction,
-                      line->vertex[2],line->vertex,2,selection->closed==0);
-  if (result) {
-   if(selection->closed==1){
-    if(index==0 || index==last)ioEdge=1;else ioEdge=0;
-   }
-   if(result==1){UPDATE_DIRECTION();}
-   if(result==1 || result==3){
-    if(index<last){
-     if(CalcPolyVert(position,normal,from,to,direction,(line+1)->vertex[2],(line+1)->vertex,2,0)){
-      if(collAttr&4){
-       if(index+1>=last)return 1;
-       UPDATE_DIRECTION();
-       CalcPolyVert(position,normal,from,to,direction,(line+2)->vertex[2],(line+2)->vertex,2,0);
-       return 1;
-      }
-      UPDATE_DIRECTION();
-      if(CalcPolyVert(position,normal,from,to,direction,line->vertex[2],line->vertex,2,0))return 1;
-      return result != 0;
-     }
-    }else if(selection->closed==0){
-     const LineRecord *head = data->lines;
-     if(CalcPolyVert(position,normal,from,to,direction,head->vertex[2],head->vertex,2,0))return 1;
+/* Plain block, not do/while(0): a loop note would raise the reference weights of delta and direction. */
+#define NORMALIZE_SEGMENT() { ee_vsub_xyzw(delta, to, from); sceVu0Normalize(direction, delta); }
+#define UPDATE_DIRECTION() { ee_copy16(to, position); NORMALIZE_SEGMENT() }
+#define CHECK_LINE(record, open) \
+    CalcPolyVert(position, normal, from, to, direction, (record)->vertex[2], (record)->vertex, 2, open)
+
+int SearchLine(float *position, float *normal, LineSelection *selection, const float *from, float *to, int part)
+{
+    CVec4 delta;
+    CVec4 direction;
+    LineData *data = selection->data;
+    int total = data->count;
+    int i;
+    short count = selection->count;
+    short first = selection->first;
+    const LineRecord *line;
+    int result;
+
+    if (selection->mode != 1) {
+        switch (part) {
+        case 0:
+            count = selection->start;
+            break;
+        case 1:
+            if (selection->mode == 2)
+                count = selection->count - selection->start;
+            else
+                count = selection->end - selection->start;
+            first += selection->start;
+            break;
+        case 2:
+            count = selection->count - selection->end;
+            first += selection->end;
+            break;
+        }
     }
-   }
-   if(result==1 || result==2){
-    if(index>0){
-     if(!CalcPolyVert(position,normal,from,to,direction,(line-1)->vertex[2],(line-1)->vertex,2,0))return 1;
-     if(!(collAttr&4))return 1;
-     if(index-1<=0)return 1;
-     UPDATE_DIRECTION();
-     if(CalcPolyVert(position,normal,from,to,direction,(line-2)->vertex[2],(line-2)->vertex,2,0))return 1;
-     return result != 0;
-    }else{
-     const LineRecord *end;
-     if(selection->closed!=0)return 1;
-     end = data->lines + total;
-     if(CalcPolyVert(position,normal,from,to,direction,end[-1].vertex[2],end[-1].vertex,2,0))return 1;
-     return result != 0;
+    if (first > 0) {
+        first--;
+        count++;
     }
-   }
-  }
-  index++;
-  line++;
- } while (++i < count);
- return 0;
+    if (first + count < total - 1)
+        count++;
+    line = data->lines + first;
+    NORMALIZE_SEGMENT()
+    for (i = 0; i < count; i++, line++) {
+        result = CHECK_LINE(line, selection->closed == 0);
+        if (result) {
+            if (selection->closed == 1) {
+                if (first + i == 0 || first + i == total - 1)
+                    ioEdge = 1;
+                else
+                    ioEdge = 0;
+            }
+            if (result == 1) {
+                UPDATE_DIRECTION()
+            }
+            if (result == 1 || result == 3) {
+                if (first + i < total - 1) {
+                    if (CHECK_LINE(line + 1, 0)) {
+                        if (collAttr & 4) {
+                            if (first + i + 1 < total - 1) {
+                                UPDATE_DIRECTION()
+                                CHECK_LINE(line + 2, 0);
+                                return 1;
+                            }
+                        } else {
+                            UPDATE_DIRECTION()
+                            if (CHECK_LINE(line, 0))
+                                return 1;
+                        }
+                        return 1;
+                    }
+                } else if (selection->closed == 0) {
+                    const LineRecord *head = data->lines;
+                    if (CHECK_LINE(head, 0))
+                        return 1;
+                }
+            }
+            if (result == 1 || result == 2) {
+                if (first + i > 0) {
+                    if (CHECK_LINE(line - 1, 0)) {
+                        if (collAttr & 4) {
+                            if (first + i - 1 > 0) {
+                                UPDATE_DIRECTION()
+                                if (CHECK_LINE(line - 2, 0))
+                                    return 1;
+                            }
+                        }
+                    }
+                    return 1;
+                } else if (selection->closed == 0) {
+                    const LineRecord *end = &data->lines[total - 1];
+                    if (CHECK_LINE(end, 0))
+                        return 1;
+                }
+                return 1;
+            }
+        }
+    }
+    return 0;
 }

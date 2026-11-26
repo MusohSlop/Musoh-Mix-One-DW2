@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721-divnop",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,13 +15,14 @@
     "0x2c09c8"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 133,
+  "state": "exact",
   "r2_store_order_climb": "Statement-order hill climb over the name-sprite vertex/UV store runs (data dependencies kept): 746 -> 729.",
-  "blocker": "the 1<<32 constant is cse'd into t0 (original rebuilds it per colour); the 255 store base and FTOI4 argument; timer a1 vs v1; icon divide registers and iv1 timing; two uv/rgbaq stores swapped",
   "note": "Native division with the pinned hazard-prefix profile and natural position-axis store order improve projection scheduling. Fresh C exact-family phase: canonical GS CLAMP field order from exact MKNJ_ChgCharaName improves824->798; integer UV snapshots neutral798 rejected. Three exploratory checks including baseline plus final fresh whole check MISMATCH; no data owned. Prior F raw-buffer/no-alias/projection probes not repeated. Original coordinate index 11 and VU0/VIF1 signatures confirmed. Reusing GsprmGourTexPacket for the name strip preserves emitted instructions at score 798. Native sprite typedef raised the score to 812.",
   "icon_position_cursor": "Bind the second XYZ record at each 208-byte icon boundary before its coordinate and depth stores. The original character-info register returns on the icon path. Score 798 to 746, whole MISMATCH with 42 resolved relocations and no owned data.",
   "r5_s5_blk2": "s5: block climber (600 s, dn2) store-order moves: 652.",
   "s4_r28": "Profile: the original has two nops before div.s at +0x2e0/+0x2e4, so divnop; no swap-assembler evidence (identical listings), so moved to 990721-divnop + 991111a (a divnop match would need the TU re-profile check). Fresh rewrite 652 -> 134 (s4 helper): one union { int i[12]; u16 h[24]; } r replacing p0/p1/p2 (u16 reads r.h[2n]); name block r0, r5, r4, then r1 with the 384 divide (479), texel block in MKNJ_ChgCharaName's rect style; float *vp = v for ApplyMatrix, ScaleVector and the 255 store (frees a reg, 24/42 hoisted, full size; 408); icons r0, r1, r4, r8 then r5 = r9 = iv[1] + 96/gResV_div (317); the 0xffffffff00ffffff mask inline per statement (173); colours via int *c = &rgba[8] / &rgba[12] with GSPRM_RGBAQ(c[0], c[1], c[2], alpha, 1) and a shared u64 a = alpha << 24 (134).",
-  "s4_r28b": "134 -> 133 (s4 helper round 2, ~75 builds): vp = v; again after the 255/0 clamp (255 store uses 12(s0) as the original). Neutral or worse: 1<<32 inline per colour / explicit tree / q=0 plus OR (cse merges into t0; 134-233), colour stores earlier 604-627; FTOI4 argument forms (&v[0], (float *)&v, second pointer) 133; timer forms 133-157 (stays a1); icon divide res = gResV_div / order 133-274 (a2/a3 swap stays); all 24 u-store orders 137+. Left is register allocation only."
+  "s4_r28b": "134 -> 133 (s4 helper round 2, ~75 builds): vp = v; again after the 255/0 clamp (255 store uses 12(s0) as the original). Neutral or worse: 1<<32 inline per colour / explicit tree / q=0 plus OR (cse merges into t0; 134-233), colour stores earlier 604-627; FTOI4 argument forms (&v[0], (float *)&v, second pointer) 133; timer forms 133-157 (stays a1); icon divide res = gResV_div / order 133-274 (a2/a3 swap stays); all 24 u-store orders 137+. Left is register allocation only.",
+  "r5_s5_r18": "s5 r18 helper AS: stays 133 (divnop) / 141 under the TU's 990721 (no exact 072 unit uses divnop; all five exact siblings still score 0 under divnop, so a TU re-profile is main's call). The original rebuilds 1<<32 per use (REG_EQUIV rematerialization); a function-scope u64 qone set once reproduces it (160).",
+  "s4_r31": "Stays 133: label device (forward gotos are followed by cse1; backward 485-545; colour-block entry 203-279; before FTOI4 133-144); overwritten-variable w = (u64)1 << 32; w |= GSPRM_RGBAQ(..., 0); rebuilds 1<<32 per colour and lands the second colour base in t0 like the original, but sched1 lifts the OR tree early (141 one colour / 161 both).",
+  "s3_r34": "133 -> 12 (s3 helper): icon clear as a counted loop with ic = &pkt->icon[j]; fade /32 sign test against a loop-wide m1 = -1 (FAKEMATCH; its spill reload joins the rotation: timer v1, 1<<32 rebuilt per use); vclimb store orders; n = 96 / gResV_div before icon 0's x/y. 12 -> 0 (lead): the projection in an inline with its own v[4] (stack address out of gcse PRE, fresh addiu a1 for FTOI4, 12(s0) clamp store); never = alpha & 1; icon[(never << 1) & 1] (FAKEMATCH, use filler) for the sched2 slot."
 }

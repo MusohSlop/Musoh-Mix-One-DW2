@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721-olddor",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,8 +15,7 @@
     "0x28f9a8"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 384,
+  "state": "exact",
   "note": "Fresh native phase1424->1309: four DMA reference blocks evaluate active frame/header address after sceVif1PkReserve, as original. Six compiles incl baseline/cleaned final; color writer1424 and vector view1424 neutral, scalar RGBA1334 rejected. Remaining FP/register scheduling, native packet stores and loop layout. Complete16B lit4 range remains MATCH. | Wave109/G eight checks incl baseline, one rejected XY-union generation error and final:1309->1259 via legal DMA Header152 dword/code union views (old cast emitted tag sw before overlapping sd zero),1241 via native qword cursor,1182 via established calcOffsetFScene inline body/reused delta. Packet XYZ union neutral1182 rejected. sizeof(Header152) restores logical REF qword shift. Retained2252/2268B valid whole MISMATCH,53 grounded relocations,all16B lit4 MATCH. Shared/profile unchanged; remaining frame/FP lifetimes, color association, native XY store and loop scheduling.",
   "r4_rgbaq_macro": "Per-vertex SCE_GS_SET_RGBAQ macro (as in exact kiri_move/set_end_charsel) over Sky_color/Sky_bright replaces the u64-parameter RGBA inline. 1182 -> 1040.",
   "s3_r18": "1040 to 869 from a 560 s blk.py climb (seed 121, 830 trials, marker at SetXY). The climber splits multi-statement lines one per line, which accounts for the line-count change; the rest is store order.",
@@ -24,5 +23,9 @@
   "s3_r29_helperPP": "869->648: one function-scope Sprite152 *p shared by the bottom loop, corner block and top loop (alias analysis forgets it points into Fscenes, so fixed[]/Sky_bright loads stay after the p-> stores; 676); corner block loads fixed[0]/fixed[1] once into shared px/py and stores in vertex order (648). Left: FP allocation (f21-f26 roles, f25/f26 save order), header/packet store order in setup.",
   "s3_r30_helperAK": "648->384: function-scope float tile=256.0f after screenx=gScreenX (original keeps 256 in f30) 598; int phase,texture,count declared before the floats (stack slots 48/52/56) 593; offset function-scope reused for right (offset=width-500.0f; f21) 561; one function-scope Header152 *h shared by the four PkReserve reference blocks, setup keeps its own h (daddu a0,v0 copy) 453; unsigned short px,py (lhu) 445; corner block v[0] before v[1] 384. Left: setup upper spilled to 60(sp) vs f27, cutoff=height-96 early at 64(sp) vs reload of 96 after header stores at 76(sp) with 60-72 unused; scratch helperAK/df8a.c (399) gets upper/lower in f27/f26 but a 320-B frame; loop exits bc1f + mov.s f2,f0 reaching copy vs ours bc1fl.",
   "s3_r30_helperAN": "df8a base (upper/lower in f27/f26, 320-B frame) best 395 with bottom-loop stores v[0], v[1], v[3], v[2] (scratch helperAN/an5.c) - not better than the installed 384. Dumps: CSE shares 96.0 between lower=upper-96 and cutoff as p143 (global f20); in the original 96 is reloaded at both uses (143 unallocated + rematerialised). offset (8/94) outranks bottomoff (13/201) so f20/f21 swapped. The 60-72 gap and cutoff at 76 come from reload (phase/texture/resv slots in regno order), possibly unused FP caller-save areas or a later-numbered cutoff (gcse reaching reg). Loop exits: PRE only on exprs 28,79,92,113; screenx+bottomoff/xoff never PRE'd, so no reaching reg -> bc1fl instead of bc1f + mov.s f2,f0.",
-  "s2_r87_profile": "s2 r87: 052_farscene re-profiled to 2.9-ee-990721-olddor + 991111a for init_farscene, which matches there once patch 13 (s2-pin13: rule 12 still records a constant input's fresh reload) is in olddor; calcOffsetFScene stays MATCH under olddor with and without 13; draw_farscene 384 on every profile."
+  "s2_r87_profile": "s2 r87: 052_farscene re-profiled to 2.9-ee-990721-olddor + 991111a for init_farscene, which matches there once patch 13 (s2-pin13: rule 12 still records a constant input's fresh reload) is in olddor; calcOffsetFScene stays MATCH under olddor with and without 13; draw_farscene 384 on every profile.",
+  "s4_r30": "384 -> 333 (s4 helper), 2268 B: v[0] = bottomoff + screenx; / v[0] = xoff + screenx; in both loops (operands reversed: cse_around_loop's rtx_equal_p fails, gcse PRE builds the reaching reg, giving the original's bc1f + mov.s delay-slot copy) 351; bottom loop test !(screenx + bottomoff > screenx + width) (T-first order) 346; the corner block gets its own Sprite152 *q (loop p s0 as the original; corner p s3) 333. Left: cse shares 96.0 into f20 in setup (the original likely loads a fresh 96 after PkReserve); post-loop locals s0-s3 order (our count*80 tied with the 80 constant); s7/s8 swap (tex0 3/102 vs packet 12/405).",
+  "s4_r32": "Stays 333: cse1 never merges the 96 (jump deletes the label, cse2 shares it); a backward never-goto label surviving cse2 makes 96 reload after PkReserve as in the original (s4 scratch helper139/h139b3_df.c) but splits the 0x70003ffc pointer and the 0.0 (454): the original shares 96 too but leaves it unallocated and reloads it (global-alloc priority, not a cse boundary). Forward gotos 356-389; 96-use rewrites 333-429.",
+  "s3_1125_helper": "333->84: function-scope th = 96.0f (rematerialised f3/f1/f2/f3), shared size = count*80, no cutoff variable (height-th twice), width/resv read right after height, bottom loop v[1] before v[3], offset reused for sun x 500, separate right, corner v[0] as if/else, header code[3] before code[0]. Left: frame 320 vs 336 (slot 60 vs 76: four unused 4-B slots or rounding), packet s7 vs s8 (12/405 must fall below tex0 3/102, about 4 more RTL insns), both post-loops: a0=packet precedes the 0x5000 or in sched1 (const in a2); probably one cause (two more insns or a block boundary there). Dead ends: inline Ref/Dir tag helpers 112-259, qwc variable 122, size+=16 156, header-pointer variable 218, local h 326, never-devices 84-174, phase=0 device 174.",
+  "s3_1125_helper2": "84->0: both post-loop VIF codes use size/16 instead of size>>4 (signed size, never negative). The signed divide's round-up pseudos probably keep references after folding (not checked in dumps): four unused spill slots (frame 336), longer packet range (s8), a0=packet after the or."
 }

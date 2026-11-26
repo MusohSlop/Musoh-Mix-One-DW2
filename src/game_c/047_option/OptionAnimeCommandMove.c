@@ -6,7 +6,7 @@ typedef struct OptionAnimation {
     int x0, y0, x1, y1;
     int half_size, reserved;
     int duration;
-    enum OptionTick { OPTION_TICK_NONE = -1 } time;
+    int time;
 } OptionAnimation;
 
 typedef struct OptionSprite {
@@ -28,6 +28,7 @@ void OptionAnimeCommandMove(int frame, OptionAnimation *animation, OptionSprite 
     int x, y, width, height;
     int depth;
     int sx;
+    int ta, tb, tc, td;
 
     if (animation->time <= animation->duration) {
         x = Kajyuu(animation->x0, animation->duration - animation->time,
@@ -36,15 +37,17 @@ void OptionAnimeCommandMove(int frame, OptionAnimation *animation, OptionSprite 
                    animation->y1, animation->time);
         x = gScreenX + x;
         y = gScreenY + y / gResV_div;
-        width = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4) -
-                ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4);
-        height = (unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y >> 4;
-        height -= (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.y >> 4;
+        ta = (unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4;
+        tc = (unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y >> 4;
+        tb = (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4;
+        td = (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.y >> 4;
+        width = ta - tb;
+        height = tc - td;
         depth = sprite->vertex[GLYPH_TOP_LEFT].xyz.z;
         sprite->vertex[GLYPH_TOP_LEFT].xyz.y = y << 4;
-        sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (x + width) << 4;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.z = depth;
         sprite->vertex[GLYPH_TOP_LEFT].xyz.x = x << 4;
+        sprite->vertex[GLYPH_TOP_RIGHT].xyz.x = (x + width) << 4;
         sprite->vertex[GLYPH_TOP_RIGHT].xyz.y = y << 4;
         sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x = (x + width) << 4;
         sprite->vertex[GLYPH_BOTTOM_LEFT].xyz.z = depth;
@@ -55,10 +58,10 @@ void OptionAnimeCommandMove(int frame, OptionAnimation *animation, OptionSprite 
         animation->time++;
     } else {
         sx = gScreenX;
-        y = gScreenY + animation->y1 / gResV_div;
         x = sx + animation->x1;
-        width = (unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4;
-        width -= (unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4;
+        y = gScreenY + animation->y1 / gResV_div;
+        width = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.x >> 4) -
+                 ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.x >> 4);
         height = ((unsigned short)sprite->vertex[GLYPH_BOTTOM_RIGHT].xyz.y >> 4) -
                  ((unsigned short)sprite->vertex[GLYPH_TOP_LEFT].xyz.y >> 4);
         depth = sprite->vertex[GLYPH_TOP_LEFT].xyz.z;

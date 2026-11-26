@@ -1,118 +1,380 @@
-# Handoff: s2
+# Handoff: s2 (scores 5 to 60, tool lane)
 
-Session s2 works in `F:\Claude Decomps\DW2\worktrees\s2` on branch `matching-s2`, guest checkout
-`/home/dw2/wt/s2`, guest scratch `/home/dw2/dw2-cache/s2/`. Read `docs/WORKFLOW_V2.md` and `AGENTS.md` first.
+Worktree `F:\Claude Decomps\DW2\worktrees\s2`, branch `matching-s2`, guest checkout `/home/dw2/wt/s2`. Older state: `docs/local/archive/handoff_s2_1120.md` and the round reports.
 
-## Lane
+Read `docs/WORKFLOW_V2.md` (section "Layout of 11-25" first) and `AGENTS.md`. Then, from this worktree:
 
-tool (done for now), then near. Near lane by compiler-dump tie-break analysis (status/nearmiss_analysis.md).
-Up to two xhigh subagents allowed for tie-break analysis.
+1. `type "F:\Claude Decomps\DW2\decomp\.git\dw2-ledger\ALERT.txt"` (no file means all is well), then
+   `git merge main` and `python -B docs/wf/claim.py whoami` (must print `s2`).
+2. `python -B docs/wf/vm.py run true` (if it fails, start `local-runtime\Start-Dw2BuildGuest.ps1`), `vm.py setup`,
+   `vm.py sync`.
+3. `python -B docs/wf/claim.py next --lane any --n 40 --dry` lists your rows; take rows by name with `claim.py take`.
+4. Read the row's sidecar history. Trials in guest scratch `/home/dw2/dw2-cache/s2/`; per-call temp files.
+5. Install a MATCH, commit, `docs/wf/gate.py`, then `gate.py --record`. cycle.py merges it within the hour.
 
-## Start
+Helpers: two at most, one row each, fresh for each row, C only, no installs, permuters `-j1`, cap of about 25 tool calls
+(coordinator 11-25: helper token self-checks run 40% low, so cap calls, not tokens). Check the weekly percent before each launch (80%: none; 90%: wrap up). At about 225k tokens (74k fixed, 150k work) of your own
+context, update this file and the round report (`docs/local/round_reports/s2.md`), commit, gate, record, ask the
+coordinator for a fresh thread (send_message `@parent`), and end.
 
-1. `python -B docs/wf/claim.py whoami` must print `s2`.
-2. `python -B docs/wf/vm.py sync`, then `python -B docs/wf/claim.py next --lane near --n 3`.
-3. Work each claim under its cap, install MATCHes, commit, `docs/wf/gate.py`, then `gate.py --record`.
+## Start here
 
-Guest helpers in `/home/dw2/dw2-cache/s2/` (copies of the scratchpad files):
-- `t.py UNIT [--src F] [--cv X] [--av Y] [--cc1 PATH] [--flag F] [--noflags] [--dump L] [--keep DIR] [--full|--quiet]`:
-  compile with the sidecar profile (overrides allowed) and print diff.py. `WT=dir` env switches the checkout.
-- `var.py UNIT BASE.c SPEC.json`: run named replace-variants of a source and print each score.
-- `lr.sh CC1 UNIT...`: loop-count report per pass, needs the diagnostic cc1 `bld/diag/gcc/cc1`
-  (env `DW2_LOOPREPORT=1`; built from `bld/diag.py` on the recount variant tree `bld/rc`).
-- `loops.py DUMP`: summarize short backward loops of an RTL dump.
+- r129 (11-26 15:30Z to ~18:40Z, KMakeSp only, lead + helpers kp..lb): best 73 -> 57 at 840 B, sem.py OK (docs/local/s2_tools/r129/la_57.c.txt
+  = guest s2/r129/b57.c = s2/la/h1/best_57.c; FAKEMATCH, NOT installed; plain 304 stays). Drafts kp_68, kt_67, ku_65, kw_63, kx_58..62 there too.
+  Path: kp dropped 5 of bA75's 6 `right` asm refs (mw/right qty priority 2686 -> 1162: mh/product/quotient t0, gScreenY+kc.y t1, mw t2 as
+  orig) + hcg = 68. kq/kr: a hard-reg ly ($17) as mult operand 1 stops local-alloc's tie loop (op2 tie with mh never tried), so ly must be
+  a pseudo. kt: unpin ly in b68 (`int ly`, drop the "r"(ly) before `ly = kc.last_y` (it made ly global), keep one "r" + one "+r" ly ref,
+  `ly * kc.moji_h`): ly local qty in s1, `multu t0,s1,t0`, multiply region exact (72), hcg 67. ku: z stores vertex[3] up / vertex[1] down
+  (pair of neutral moves) = 65. kw: `{ register int g_ asm("$9") = v0; __asm__("" : : "r"(g_)); } /* FAKEMATCH */` right after
+  `v0 = fr * size + 1;` gives v0 t1 (copy vanishes), hcg 63. kv: early `{ register int t_ asm("$2") = kc.offset_x - kc.last_x; ...; dx = t_; }`
+  + `right = dx * kc.moji_w + left; __asm__("" : : "r"(dx));` gives the orig `subu v0,v0,t6` tie (no $24 pin). kx combined both
+  (+ `1/(ly)` trap, `"r"(left)` before vertex[1].z) = 58; la's hcg seed 29 = 57. Annealers h61/h73/h89/h97 from b57 (timeout 3600)
+  may still run: `for f in h61 h73 h89 h97; do grep best s2/r129/$f/log.txt | tail -n1; done`; under 57 = gain (check with ev.py).
+  Left at 57/58: main-block schedule (ox-lx subu issues late; lw offset_y before lw cursor_x; z 36/84 stores and id load wait behind the
+  top/left chain out of the ly*mh/gResV_div divide; z stores take true deps from the input asm before them). top is a GLOBAL pseudo
+  (late top refs keep it to the uv block, conflicting with v0/t1) so `addu t1,t1,t7` comes out t0; cutting top's life gives t1 but 65+
+  (those refs anchor the schedule). uv `addu v0,t1,v0` vs ours `v0,v0,t1`: `v1 = v0 + tv1` makes op1 the hard $9 copy (cse) and v1's
+  qty takes the t1 suggestion (102). sll a0 (left<<4) in t4, stored late. Ruled out (r129): q-life cuts on 73; "r"(mw) after right; ly
+  laundering via asm (lyv global, t9); plain ly copies; product before ly's load; moji_h in an int local (sem BAD; unsigned);
+  `"r"(GLYPH_COLUMNS)` (844); right/bottom pin re-sweeps (225, 16x16); single device inserts/deletes on 67/68/71/72; statement moves
+  +-20; 24 z orders x id; read hoists (720 orders all 117: sched1 reorders); every dependency-legal order of lines 38-46 (4,157);
+  replacing late top refs with top<<4/bottom/left/q (746); other v0 $9 pin forms (150+). sem.py deletes asms, so `"=r"` asms fail it
+  unless their output only feeds a dead trap. Tools: la/ls2.py + la/dp.py parse sched2 deps; kz/d2.py, kz/deps.py; generators in
+  kp..lb dirs. Helper names used up to lb (next lc). Weekly 48% at 18:30Z.
+- r128 (11-26 12:40Z to ~15:10Z, KMakeSp only, lead alone, s3 stopped so s2 owns all of KMakeSp): best 101 -> 73 at 840 B, sem.py OK
+  (docs/local/s2_tools/r128/kmakesp_73.c.txt = guest s2/r128/b73.c; FAKEMATCH, NOT installed; plain 304 stays). Drafts 89/79 there too.
+  Finding 1 (diagnostic cc1, guest s2/r128/bdiag/gcc/cc1, built from main/rt18/b_edetach + r128/diag.py + diag2.py, same code as
+  -edetach, score identical): the uv pseudos are LOCAL-alloc qtys (s3's r55 "global" reading was the .greg sorted list, which also lists
+  local ones). `t.py ... --cc1 <diag cc1> --keep D --dump g` then `r128/ra.py D/x.i.greg REGNO...` prints local/global/retry/final per
+  pseudo; env DIAG_LA=/tmp/f prints every block's qty order (regs, birth, death, refs, priority, phys); r128/la.sh FILE does both.
+  No reload retries in KMakeSp. Finding 2: a "+r" asm whose output is dead is deleted by flow on -edetach (no effect at all; that is why
+  "+r" asms after a last use did nothing), but an INPUT-ONLY zero-byte asm `__asm__("" : : "r"(v)); /* FAKEMATCH */` stays (volatile)
+  and extends v's life / adds a ref (gate allows it). `"r"(fc)` after u0 broke the fc*24 tie with fc (orig u0/fc*24 in a2).
+  Path: annealer hcf.py (kl/hce.py with pin lines frozen) from kn126: 126 -> 95; hcg.py (= hcf + input-asm insert mutation) from that
+  line 102 -> 89 -> 79 -> 77; hand grid on 77 (r128/s9.py): h_ pin $17 -> $5 (orig a1) plus `{ int tu = (lc - fc + 1) * size - 2;
+  u1 = u0 + tu; }` (orig operand order) = 73. At 73 the uv block is right except v1's `addu v0,t1,v0` operand order (the v1 t-form
+  breaks the main block: 214). hch.py (hcg + pin re-register mutation, pins kept) 4 seeds x 1,100 steps: flat 73. Left at 73 (main block,
+  0x15c-0x250): mh/mw/ly*mh regs (orig mh t0, product t0, mw t2; ours mh v0, product t2, mw t0), ox-lx (orig early, `subu v0,v0,t6`
+  into ox's reg; ours late into the $24 pin = t8, but dropping or moving the pin -> 160+), z-store/id order (orig 108,36,60,84 then id
+  in t3), left<<4 (orig a0, stored at once). Pins on mh/mw/q at 73: all worse. Tools: r128/ev.py (parallel score + sem: `python3 ev.py
+  *.c`), gen.py (host: BASE OUTDIR SPEC.py -> uploads variants), hcf/hcg/hch.py. Runs h31-h34 (hch T12, hcg T8, 4,000 steps from b73)
+  may still be going at handoff: `for f in h31 h32 h33 h34; do grep best s2/r128/$f/log.txt | tail -n1; done`; a best under 73 is a gain
+  (check with ev.py), else `pkill -f "[h]c[gh].py b73"`. Gate note: the h_ line (`{ register unsigned short h_ asm("$5") = ...; }` on one
+  line inside braces) does not fit gate.py's REG_ASM one-line declaration rule; reformat to a declaration line before any install.
+  Helper ko (24 calls, default effort): no gain, stays 73. Cause found: ly is hard $17 and is mult operand 1, so ly*mh's product cannot
+  tie to mh; `kc.moji_h * ly` ties mh/product/quotient into one qty (r128/ko_bA75.c.txt, 75) but that qty gets t1 because mw (tied to
+  right's product, pri 2686) takes t0 first and the quotient lives to luid 192. Right split `right = ox - lx; asm("+r"(right));
+  right = right * mw + left;` with no $24 pin = 75 (r128/ko_bZR2_75.c.txt; ox-lx still late, in t6). Ruled out: lyp copy of ly, ox-lx
+  pins $2/$3/$8/$10/$12/$25/none, nine right forms, `unsigned int mwv` + input asms (int mwv fails sem: q division turns signed),
+  z-store/id moves (290 variants), single asm/trap inserts on bA75 (330). Annealers from both 75 drafts: flat 75 at step 540 (killed).
+  Next: on bA75 break mw's tie with right's product (mw outliving that mult in sched1 order) and shorten the quotient's life so the
+  mh qty is allocated before mw. Helper names used up to ko (next kp).
+- r127 (11-26 08:05Z to ~09:10Z, KMakeSp only, lead + helper kn): no gain, best is still s3's 101 (guest s2/r127/b101.c = s3/kp/out/kmakesp_101.c).
+  Killed r21/r22 (right split on 105, best 109); right split on 101 = 134. New lever: an INT hard-register local
+  (`register int ly asm("$17");`) takes when the var has a later zero-byte `__asm__("" : "+r"(ly))` use (101 has them): ly loads
+  straight into s1 like the original (136 alone, guest r127/ly17.c). Greedy single pins on 101's named locals x $2-$25 (r127/gp.py):
+  none beats 101. Full pin draft of the main block (r127/fp.py -> fp1/fp2): 439/453, frame 176. Helper kn (23 calls): ly@17+cy@15+ox@24
+  = 115 (docs/local/s2_tools/r127/kn115.c.txt); register-correct draft 126 (r127/kn126.c.txt: every load 0x15c-0x1b0 in its original register, the
+  X chain split `xa = gScreenX + KX; asm(+r xa); left = xa + LM + CX;`), only the order is off. Pinning lx/ya/lm/mw as separate statements
+  (any reg) changes the frame (832 B / 144); q 844 B; id 848/176; the ly*mh product pin fails sem. Expression pins
+  `({ register int t_ asm("$N") = kc.F; __asm__("" : "+r"(t_)); t_; })` on last_x/moji_h/moji_w/cursor_y/sp_enabled in 101, ly17, kn126
+  (r127/ep.py, 39 variants): best 101 (cy@15 on 101 ties). Annealer hce.py (1,500 steps, T 10) from ly17: 108/128; from kn126: 116;
+  from kn115: 113. Tools and drafts: docs/local/s2_tools/r127/ (one.py = compact diff of 0x15c-0x2d0; gp.py greedy pins; put127.py upload).
+  Next: anneal ORDER devices on kn126 with its pins frozen (hce.py's delete/swap moves can drop pin asms; protect lines with `asm("$`),
+  or s3's line. Helper names used up to kn (next ko). Weekly 43% at 08:10Z.
+- r126 (11-26 06:55Z on, KMakeSp only, new lead; helper km running at 08:00Z): plain stays 304 (installed). The r125 161 draft is
+  INVALID: the annealer's `+` operand swap (mut3.py regex ignores precedence) turned `bottom = (oy - ly + 1) * q + top` into
+  `* top + q`. All of h4 (161-177) and h2 failed too; valid were 192, 216, f316, h1/best_173, dev141, dev143. New semantic checker
+  docs/local/s2_tools/kl/sem.py (guest s2/kl/sem.py REF.c CAND.c ...): strips the zero-byte devices, compiles the region of REF and CAND
+  as x86 functions (gcc -O1, uninitialized use = error) and compares sprite bytes and id over 40,000 random kc states. Guarded
+  annealer kl/hce.py (= hcd.py + sem guard) and greedy kl/greedy2.py. Decisive new change (uv fold, open since r124): write
+  `u1 = (lc - fc + 1) * size - 2; u1 += u0;` and `v1 = (lr - fr + 1) * size - 2; v1 += v0;` (u1/v1 set twice, so combine no longer
+  merges v0's +1 into the -2): both -2 immediates come back like the original (kl/grid2.py counts them). 173 -> 198 alone, then the
+  guarded annealer 198 -> 108 -> 107 (docs/local/s2_tools/kmakesp_edetach107.c, guest s2/kl/b107.c; FAKEMATCH, NOT installed;
+  same 107 on -eglue). Flat at 107: greedy2, x = A; x += B splits (gen_split.py), uv store moves (gen_mv.py), the 6 uv statement
+  orders (gen_uv3.py; u0 before v0 -> 314). Left at 107: ly t6 (orig s1, ours puts lx*mw in s1), left/top chains swapped (ours left
+  t1, top a2; orig left a0 -> a2, top t1), load order after R2 (orig lx, R2, kx, ky, cx, ox, oy, cy), z stores (orig 3,0,1,2 with id
+  reusing t3), uv regs (orig fr*24 t1, fc*24 a2). Every new draft must pass sem.py. Guest tmp pruned (6,900 stale t_* dirs).
+  Later in r126: annealer round 3 (hce.py from 107, HC_T=14 HC_TMIN=4, 3,000 steps, guest s2/kl/j11-j14) -> 105 (seed 11;
+  docs/local/s2_tools/kmakesp_edetach105.c, guest s2/kl/b105.c; sem.py OK; NOT installed); other seeds flat at 107.
+  Helper km (22 calls, ~1,900 trials, no gain below 107; tool guest s2/km/kg.py counts diff lines in 0x15c-0x250 "main" and
+  0x274-0x2c8 "uv" and prints ly's reg; at 107 main=50/61, uv=11): in the original no result ties to its first operand (left -> cx's
+  reg, right -> the (ox-lx) reg, bottom -> the (oy-ly+1) reg, v1/u1 -> the tmp). `right = ox - lx; right = right * mw + left;` gives
+  the original right shape exactly (147, greedy 145). The same split for bottom lets combine turn (b+1)*q into b*q+q. For left,
+  `left = cx; left = chain + left` gets swapped by expand_binop (target == op1). lx*mw is our lowest-priority qty (s1) because kx
+  issues after the mult (t43 vs t39); it needs kx before the mult. s3 (07:57Z) found an unsigned short / int hard-register local
+  (`register int x asm("$N")`) pins loads and shifted stores; s3 runs that as an annealer mutation from this line. Next: right split
+  + a bottom form that keeps the +1, kx before lx*mw, then anneal; ls2.py on a -dl dump shows the qty priorities.
+  r126 end (08:10Z, lead at context cap): s3 holds the KMakeSp best, 101 at 840 B (guest s3/kp/out/kmakesp_101.c = my b105 + a HI
+  pin `{ register unsigned short h_ asm("$17") = u0 << 4; /* FAKEMATCH */ sprite->vertex[2].uv.u = sprite->vertex[0].uv.u = h_; }`;
+  s3 owns the hard-register pin mutation, guest s3/kp hcp.py + mut4.py, and anneals from 101). s2/kl/sem.py now strips `register` and
+  asm("$N") (s3's two regexes) and passes 101. Still running at handoff: s2/kl/r21, r22 = hce.py from b105r.c (105 with the right
+  split `right = kc.offset_x - kc.last_x; right = right * kc.moji_w + left;`, start 138; 123/116 at step 400 of 3,000). Read
+  `tail -n 1 s2/kl/r2?/log.txt`; a best under 101 is a gain (check it with sem.py), else kill with `pkill -f "[h]ce.py b105r"`.
+  Next: right split on s3's 101, a bottom form that keeps the +1 unfolded, kx issuing before lx*mw. Helper names used up to km; next kn.
+- r125 (11-26 06:18Z on, KMakeSp only, lead alone, no helper): plain stays 304 (installed). New line on the patch-17c profile
+  `2.9-ee-990721-divnop-1104-edetach` (legal: gate counts it as -divnop-1104): 192 at 840 B with the original's frame (160, s7) and
+  7 glued asms (docs/local/s2_tools/kmakesp_edetach192.c, guest s2/kl/b192.c; FAKEMATCH, NOT installed). Why it works: in sched1 the
+  volatile chain gScreenX -> gScreenY -> gResV_div -> gResV_div gives X p100 > ly p97, so ours loads X/Y/R1 first and the ly*mh mult
+  misses the slot before the trap, which lets q's divu go first. With `ly = kc.last_y;` in a local plus `__asm__("" : "+r"(ly))` after
+  the first z store (edetach: invisible to sched1, but ly lives to there), ly/mh/mult issue first and top's divu precedes q's as in
+  the original (faithful body f316 832 B -> 266 at 840). A second asm on top after `id = kc.sp_enabled` -> 216; greedy search
+  (docs/local/s2_tools/kl/greedy.py: insert asm per var per line, delete, swap; strict improvement) 216 -> 192, flat. Left at 192:
+  Then kl/hcd.py from 192 (4 seeds x 1,500 steps, guest s2/kl/h1-h4): 173, 177, 192, 161 (seed 4). Best now 161 at 840 B with 9
+  FAKEMATCH lines (docs/local/s2_tools/kmakesp_edetach161.c, guest s2/kl/b161.c; NOT installed). At handoff (06:58Z) a greedy pass from
+  161 was running (guest s2/kl/g2/log.txt, `end N` when done, best_N.c there); next: anneal from its result (hcd.py, 4 seeds, more
+  steps), then read the diff. At 192:
+  ly is in t2 (orig s1; q no longer takes s1), oy-ly issues before ox-lx, kx/ky/cx load order, uv fold (fr*24-1). Tools: kl/grid.py
+  (variants JSON, 4th arg = profile), kl/mk.py, kl/hcd.py (hcb annealer with HC_CV profile, ly/id/fr..lc vars, uv weight 0).
+  Guest t.py now knows -edetach, -edetach-easm, -eglue, -eglue-easm. The r124 annealers finished: device line 143 -> 141 (default
+  profile, docs/local/s2_tools/kmakesp_dev141.c; on edetach it is 529). Helper names: next helper kl is still free (kl was the
+  lead's scratch name this round; next helper km).
+- r124 (11-26 06:00Z to ~06:40Z, KMakeSp only, lead alone, no helper): plain stays 304 (installed), device line stays 143. Two new
+  tries, no gain. (1) Faithful plain body read off the original's operand order (mult first operands and addu chains):
+  `left = gScreenX + kc.x + kc.last_x * kc.moji_w + kc.cursor_x; top = gScreenY + kc.y + kc.last_y * kc.moji_h / gResV_div + kc.cursor_y;
+  right = (kc.offset_x - kc.last_x) * kc.moji_w + left; bottom = (kc.offset_y - kc.last_y + 1) * (kc.moji_w / gResV_div) + top;`
+  and `v1 = v0 + ((lr - fr + 1) * size - 2); u1 = u0 + (...)` (orig `addu v0,t1,v0`: v0 first). It scores 316 to 346 but is ALWAYS
+  832 B or less (1,500 plain variants: grids v1 to v5, statement orders, z-store position, w/q/ly temps, 630 uv statement/store
+  orders): the frame saves one s-reg fewer. In the original kc.last_y sits in s1 (long life: its `oy - ly` subu issues late at
+  0x1c8, after the trap-gated oy load), so 840 B needs ly's sched1 life long enough to lose local-alloc. Ours keeps the fold
+  `fr*24 - 1` (combine merges v0's +1 into v1's -2); the original keeps `+24 (s6), -2, + v0` unfolded, still unexplained.
+  gResV_div is volatile (include/044_kanji.h), so its two loads are expected. (2) Annealer from 143 with uv-block weight
+  (docs/local/s2_tools/hcb.py = hc4.py + 5 x mismatched lines in orig 0x23c-0x2d8; keeps g_<global>_uv<n>.c on any global
+  gain): 143 has 39 uv lines; 500 steps x 4 seeds, combined 338 -> 335 (seed 4), no global gain. Runs u1-u4 (1,500 steps)
+  were left going in guest s2/kk; read `ls s2/kk/u*/g_*` (a g_ file under 143 is a gain) and kill with `pkill -f hcb.py`.
+  Fast plain grid: docs/local/s2_tools/kk/grid.py (guest s2/kk; 12 workers, ~100 variants in 7 s when idle), gen1-5.py write the
+  variant JSON, one.py prints one listing, put.py uploads with scp. Next: make ly long-lived in plain C (a late use of
+  kc.last_y, e.g. bottom computed after the z stores or after id) and check that 840 B comes back; then climb the faithful
+  form. Done in part (grids v6/v7, gen6/gen7.py): bottom after the z stores brings 836 B (339); q = mw/gResV_div after the z
+  stores too brings 840 B but 429 to 597; 48 L/T/R/q orders with bottom after Z: best 326 at 836. So late ly/q lives are the
+  size lever; next climb from late0_q1 (840 B, 429) with the faithful forms. Helper names used up to kh (kk was the lead's
+  scratch name; next helper kl).
+- r123 (11-26 04:20Z to 06:05Z, KMakeSp only, lead alone, no helper): plain stays 304 (installed). Device line 227 -> 143 at 840 B
+  (FAKEMATCH, NOT installed; local copy docs/local/s2_tools/kmakesp_dev143.c, guest s2/kj/s143.c). How: an annealed random device
+  search (docs/local/s2_tools/hc.py + mut2.py + mut3.py, run as hc4.py; guest s2/kj): mutations insert `"+r"` pins on function-scope
+  vars, dead `1/(E)` traps, asm-fed filler traps, `({ int t_ = kc.F; __asm__("" : "+r"(t_)); t_; })` load pins, delete devices,
+  move or swap lines, swap `+` operands; a size other than 840 B costs +1000 (the first run drifted to 856 B: some dead traps DO emit
+  a beql/break when nothing earlier gates them in sched2). 3 evaluations per step, about 4 steps/s. Three seeds from 227 all settle at
+  143 (flat for 2,000+ steps with restarts); two seeds from plain 304 settle at 259/276. The 143 draft's register map is worse (8/13),
+  so score and map disagree; what is left at 143: regs from X (t2 vs a0) on, kx X+kx ahead of ky/cx, the uv block at 0x24c
+  (ours loads last before first). Hand tries (kj grids v1-v7, ~600 variants): a chain of 4 xa pins with kc.x read after the w trap
+  (p6n4) gives kx v0 but moves ky/lx/ox (262); gating cx/cy behind the filler, filler fed by ky/lx/R/kx/q, xa traps: no gain; trap
+  rule seen in the dumps: the div_trap template prints nothing when it has an anti dependence on an earlier trap_if (sched2 LOG_LINKS).
+  Sibling-style rewrite (coordinator tip from s3's Ls5Make): no close exact sibling with this math in 044_kanji (KPutsSPControl* only
+  share the `(expr) << 4` stores); 30 plain store/temp orders: none below 304. Map reader that parses both columns correctly:
+  docs/local/s2_tools/kj_map.py (the old ki.py/kg.py reader skipped right-column lines with a marker). Next: start the search from
+  143 with block-local scoring (uv block alone), or a fresh plain body; stop it when flat. Helper names used up to kh (kj was the
+  lead's scratch name; next helper kk). Guest scratch pruned (kj/g, d1, d2, c_* removed).
+- r122 (11-26 04:00Z to 04:20Z, KMakeSp only, lead alone, no helper): stays 227 m10 (guest s2/kg/best_227_m10.c, = s2/ki/base.c); plain 304 installed.
+  Cause of kx a2 FOUND: local-alloc's INSN_SCHEDULING fake lifetime. block_alloc first tries each qty over [birth-1 insn, death+1 insn]
+  and marks that widened window. ox (allocation order 8) is loaded in sched1 the insn right after kx's last use (X+kx plus at t44 slot 2,
+  ox load t45 slot 1), so ox's widened window covers kx's death; kx (order 33) falls to a2 although v0 is free in its real window. The same
+  rule explains ky a1 in the original. Fix needed: X+kx issued at t43 (kx life 10 < ky 12, so kx outranks ky, and a gap before ox); at t43
+  the filler trap (p72) and cx/cy loads (p69) beat the plus (p66). cy t4: filler asm output r283 holds t4 over 114-136, and cy (pri 588)
+  is allocated before lx*mw (555). Tools: instrumented cc1 guest s2/bld/la/gcc/cc1 (DW2_LA=1 prints each block-local qty in allocation
+  order: birth/death in half-insns, priority, regs blocked over fake and real windows, result; source patch docs/local/s2_tools/la_patch.py,
+  built from a copy of od5d, so local-alloc input equals -divnop-1104's; same 227 output). Table: docs/local/s2_tools/la_ki.py (guest
+  s2/ki/la.py SRC TAG). Grid: s2/ki/ki.py BASE VARS (kh.py writing to ki/g). Sched1 printer: s2/L120/so.py on a --dump S
+  --flag=-fsched-verbose-5 dump. Ruled out (sidecar s2_r122_ki): ox pin forms, filler inputs xa/x0/left/kx, oy trap before ox, xa traps
+  and asm-fed xa traps at 8 places (a4 before q: 840 B, kx v0, but kx loads at 108 and cy goes to s1, 414). Next: raise the X+kx plus
+  above 69 or hold cx/cy and the filler trap off t43 without moving kx's load; check every try with la.py, not only the score.
+  Guest scratch pruned 11-26 04:15Z (coordinator ask): old bld build trees, tmp, and every helper's grid subdirectories are gone; top-level
+  drafts and scripts kept. Helper names used up to kh (ki was the lead's scratch name; next helper kj).
+- r121 (11-26 02:42Z on, KMakeSp only): plain stays 304 (installed). Patch 16 does not help this line: best_212 is 216 on
+  -easm and 235 on -easmdel, and a 300-variant device search on -easmdel got 231 (sidecar s2_r121_p16; guest t.py now knows
+  both profiles). New angle that works: match block 5's local-alloc register map first (the original's map is plain priority
+  order: {gResV, kx, ox, oy} v0/v1, X a0, ky a1, cx a2, R2 a3, mh t0, Y t1, mw t2, 0xffff t3, lx*mw t4, 42 t5, lx t6, cy t7).
+  Map climb kd 5/12 (234) -> ke 6/12 (236) -> kf 8/12 (228) -> kg 10/12 at 227 (guest s2/kg/best_227_m10.c). Levers:
+  `left = cx + x0` with the X chain in its own var ties left to cx (a plus's result ties to a dying first operand); a value
+  held in a variable with a late zero-byte asm use gets a longer life and so a LOWER priority (unsigned w for moji_w; the top
+  quotient held in p with a late `"r"(p)` x3 use; a late `"r"(top)`); empty `__asm__("")` fillers before those late uses
+  stretch only those lives; trap_ifs and asm outputs are real local-alloc qtys. Left at kg: kx a2/v0 (some phantom holds
+  v0 in sched1 pos 20-27), cy t4/t7 vs lx*mw t7/t4. Grid script with the map printout: guest s2/kd/kg.py (copies in kf/, kg/).
+  kh (no gain, sidecar s2_r121_kh): .lreg dispositions are final; kx r204 (sched1 20-27) skips a v0 that no local qty holds,
+  and the filler r283 skips a free v1, so find what blocks v0/v1 there FIRST (read local-alloc.c find_free_reg/block_alloc
+  for this case: hard regs live into the block, the R2+q LO-class tie, qty_phys_sugg), e.g. with the instrumented cc1 in
+  guest s2/bld; parser kh/lq.py. cy t4 is the filler phantom in t4. Briefs docs/local/s2_tools/brief_r121_k*.md. Helper
+  names used up to kh (next ki). Calls: kc 19, kd 21, ke 18, kf 26, kg 23, kh 21.
+- r120 (11-26 01:57Z to ~03:05Z, KMakeSp only; claim renewed 00:39Z, still s2's): plain stays 304 (installed). Device line
+  221 -> 212 at 840 B (guest s2/kb/best_212.c, FAKEMATCH, 6 devices; NOT installed, devices only for a whole MATCH). Lead answer to
+  r119's open question: the r5900 model has one memory unit and two alu units, so the 42 li's only fill alu slots; the load order
+  after top's divu is priority + readiness among loads (printer docs/local/s2_tools/so.py, guest s2/L120/so.py: issue index, clock,
+  prio, unit, ready list). sched2 inherits trap gating from sched1's issue order (jz). ka: the k trap replaced by an mw-fed asm
+  filler trap `{ int t, dmy; __asm__("" : "=r"(t) : "r"(kc.moji_w)); dmy = 1 / t; }` + split `left += kc.cursor_x` = 227 with the
+  original's lx, R2, kx order after the divu. kb on 227: ox asm pin in right + dead 1/(kc.offset_y) after bottom + cx pin in place
+  of the cy pin = 212 (registers only). Left: oy loads before ky/cx at 0x1a0 (ours lx R kx oy ky ox cx cy, orig lx R kx ky cx ox oy
+  cy; on 227 q's R2 trap 393 issued ahead of ky in sched1, so sched2 gated ky/cx/ox/cy and oy 106 led), t-reg drift from 0x164 (mh a1
+  vs t0), uv block 0x24c+. Next: dump sched1/sched2 of best_212 (kb did not) and see what makes oy lead; brief pattern
+  docs/local/s2_tools/brief_r120_kb.md (fix its scratchpad path). Helper names used up to kb (next kc). Calls: jz 21, ka 22, kb 22.
+  Weekly 31% -> about 35%.
+- r119 (11-26 00:39Z to ~02:30Z): _getRef0 MATCH, plain C, 1072 B (gated and recorded 3982b3d3, merged by main 01:10Z): jq 103 -> 15
+  (ref0 store as `*(u_char **)((u_char *)&_mbcont.e[0].ref0[n] + _mbcont.cur * 320)` gives the original's (n*4)+(cur*320) sum order,
+  which fixes the last block; `ac->stride` after `ac->src1`), js 15 -> 0 (chroma head order fy, flags, cmy, cmx, ac->shift, off: a
+  global-alloc near tie, 625 vs 652, flips when cmx's sra wins the sched1 luid tie). Only s2 row left: KMakeSp. `claim.py next` is empty.
+  KMakeSp: plain stays 304 (installed). ju proved the plain priorities are structural (top's trap is a load barrier; X = R1+2 = trap+4 =
+  R2+5 = bottom_udiv+7, ly = top_udiv+6), jx found no real-shape structure (inline helpers, SEAT_RECT stores, preexpand_calls: 353-447) and
+  that the original's bottom stores DO feed first/last, so the missing piece is a hidden zero-byte trap ready at product time between
+  trap1 and R2. Device line (dead `{ int dmy = 1 / (E); }` traps, emit nothing; plus zero-byte `__asm__("" : "+r"(v))` pins, now allowed
+  by main's gate c45777ef, FAKEMATCH): jp 242, jr 224, jv 221 (guest s2/jv/best_221.c: traps P=last_y*moji_h, w=moji_w,
+  `q = kc.moji_w / gResV_div;`, k=kc.x after top + a cy asm pin in top). jw: the k trap lifts kx before top's udiv (orig loads kx after R
+  dies, v0-a3 all busy so mh/product/quotient get t0); its replacement must gate ox/oy without lifting kx; jw/split_cx_231.c has better
+  lx/ox regs. jy (last helper of r119) tried post-udiv gates and, on the lead's hint, a REPEATED (cse-folded) division as the natural
+  hidden trap: no gain (sidecar s2_r119_jy; repeats do not fold, a kc.y trap in place of k 228). Open lead: why sched1 runs the 42
+  constants (prio <= 47) ahead of the ready lx/kx at slots 46-54 (haifa ready-list ranking); start the next KMakeSp helper there.
+  Helper names used up to jy (next jz). Brief rules: docs/local/s2_tools/common_r119.md (copy to your scratchpad, fix its paths). Calls 12-26 per helper. Weekly 31% at 01:55Z.
+- Decision 10 (Daniel 11-26 00:17Z, WORKFLOW_V2 e01bc26f): rules are guidelines where they block a byte match; change them when that
+  gets one (main still proves every existing match). Auto mode may still refuse rule-loosening edits until Daniel says yes in the thread.
+  CollideWithParticle: main added EE_VU0_COLLISION_PROJECT_FLAGS to include/ee_macros.h (main-collide ac8d1436); after it merges, merge main,
+  install from that macro (tier exact-macro, FAKEMATCH note naming the two devices: no volatile/clobber, andi masks in the asm text), gate.
+  DONE r118: MATCH, gated and recorded at 40e1e787 (moved to the TU profile divnop-1104 + 991111-01-swap; the old divnop/991111a had no sibling left).
+- r118 (11-25 23:41Z to 11-26 ~01:00Z): CollideWithParticle MATCH (above). _getRef0 295 -> 103 (plain, 1072 B, prologue exact; installed
+  ad861c21): jc 254 (flagsc local removed, size fixed), jg 246 (mc1 `sel*4|fy*2|flags` + fy/flags defs moved: cy/cx global tie), ji 237,
+  jl 103 (on jj's o2 = stride after `cy = mvx / 2`: reuse tx for ctx and off for offc, tail buf/src0/src1/mcidx). Left: tx/off a3 vs a2 with
+  s = by>>1 a2 vs a3; 16/sllv/320 loads at 0x1a0; chroma head 0x260; last block. jn (no gain) traced it all to the last block's local-alloc:
+  fix the nmc-address sum order there first (sidecar s2_r118_jn, jd); tx/off/s then follow by preferences.
+  KMakeSp 308 -> 304 (installed e412b4fc): a fresh 840 B plain body with a bitfield xyz view (`unsigned int x:16,y:16; z:32`, alias set 0,
+  gives the original's store/load dependences without a pun; je) + cursor terms first (jh). Listing read (s2_r118_jk and the jm brief): the
+  original IS left = X + kc.x + lx*mw + cx; top = Y + kc.y + ly*mh/R + cy; right = (ox-lx)*mw + left; bottom = (oy-ly+1)*(mw/R) + top, with
+  last_y in s1 and the 42s in t5,s4,s2,s3; that form costs 8 B in ours (one s-reg fewer). jm (no gain): the original's oy-ly subu must
+  depend on something after top's mflo (a dependence, not a tie); no C form found yet (sidecar s2_r118_jm).
+  Lever of r118: variable reuse (one local for two values) merges allocnos and changes conflicts/preferences (jl, _getRef0 237 -> 103).
+  Helper names used up to jn (next jo). Calls: all helpers 19-26. Weekly 27% at 01:00Z.
+
+- r117 (11-25, 22:42Z on): InitGraphics MATCH (iS: `int t=58; if(!depth32)zformat=t; else zformat=48;` so jump1's cmove makes no 58 copy
+  and the LUID tie goes to li 58). _getRef0 611 -> 295 installed as nonmatching over iT/iV/iW/iY/ja (ja: `cnt = 16 << fld; ay->stride = cnt;` gives fy s4 and
+  n spilled; left: last-block (plus n*4 cur*320) operand order, tx/off t0 vs a2 at 0xc8, luma-tail order, +4 B; sidecar s2_r117_ja).
+  KMakeSp stays 308; fresh 840 B line 407 -> 361 (iZ: top's y stores right after top; s2/iZ/best_361.c); exact sched1 cause in sidecar
+  s2_r117_iX/iZ. Next: KMakeSp from 361 (kc.y issues at 0x184 where the original has moji_w; z stores must not hang on trap2);
+  _getRef0 from 295 (ja's 'Next'). Tools: `--flag=-fsched-verbose-5 --flag=-dS --flag=-dR` works (hyphen spelling; s3 tip), s2/iX/deps2.py,
+  s2/iZ/chk.sh, s2/iY/gr2.py + lb.py, s2/iW/pri.py, s2/iV/cmp.py. Union reads get alias set 0 (s3 lever; failed on KMakeSp).
+  Helper names used up to ja (next jb). Calls: iS 11, iT 23, iU 19, iV 23, iW 23, iX 19, iY 21, iZ 20, ja 21 (all under the cap). Weekly 23% at the end of r117.
+- r116 (11-25, 22:21Z on): only four s2 rows are open (all others in owners.tsv are exact; CollideWithParticle is closed at 33 by ruling).
+  InitGraphics 6 -> 2 (lead, committed as nonmatching): `mode` set after the height ternary fixes the xori/224 local-alloc swap; only the
+  li 58/48 order at 0x6c is left (sched1 tie, LUID: jump1's zformat default 969 precedes the 58 temp 1003; equal priority, weight, dep count).
+  KMakeSp: iO no gain (sidecar s2_r116_iO; 4 textual /,% by 42 gives 840 B, best_size840.c 431); iQ on the xy load order.
+  _getRef0: iP got the frame-176 form (646), iR read the global-alloc priorities (sidecar s2_r116_iR: needs ref > n plus t-reg pressure).
+  KMakeSp after iQ: 407 fresh body, trap-group tie (s2_r116_iQ); moved on at the cap. All three rows have a recorded next lead. Guest t.py now knows 2.9-ee-990721-divnop-1104 (the repo variant, not tcid/b_r00A, whose cc1plus differs).
+  Helper names used up to iR (next iS). Calls: iO 23, iP 20, iQ 24, iR 24 (all under the 25 cap). Scratchpad brief pattern: common.md with "STOP after 25 tool calls" (iO kept to 23).
+
+- r115 (11-25, 21:45Z on): matched PadFlush (500, plain C, iK) and KCNT_DrawCombo (1,428, plain C, iL). PadFlush is still on
+  990721-divnop-olddor (its siblings are on 1104, where it also matches); main re-profiles it (sessions do not edit an exact unit's compile line).
+  Rows now (from main 21:58Z; all olddor units moved to 1104, so a new match in a moved TU uses 1104 = t.py --cc1 /home/dw2/dw2-cache/tcid/b_r00A/cc1):
+  KMakeSp (308, iM: no gain, see sidecar s2_r115_iM, fresh body s2/iM/best.c has 0x0-0x158 exact), InitGraphics (6 after iN, installed as nonmatching on 1104: left are the xori/224 local-alloc swap and one li order, see sidecar s2_r115_iN; next try a form that changes r92/r375 live length),
+  _getRef0 (611, not started: s3-style plain rewrite from the listing, the seven-spill frame 176 is the target). All three claimed.
+- Levers of r115 (tell s3):
+  1. An inlined function of the TU called with its own globals' current values (`SetPadRepeatVCount(g_ui32Repeat1st, g_ui32Repeat2nd)`)
+     leaves zero bytes (reload_cse drops the no-op stores, flow2 the loads) but its pseudos hold v0/v1 in local-alloc.
+  2. An array-element address passed straight as an inline parameter (`InitWork(&g_aPadWorkData[port])`) has no alias base in gcse,
+     so PRE does not hoist loads over its stores; a local `p = &g[i]` keeps the base.
+  3. `t = &Global;` set where the exact sibling sets it (inside the outer loop, before the inner loop) and `t->field` reads change the
+     inner preheader's local-alloc (KCNT_DrawCombo 208 -> 0). An odd preheader order may be sched2 following register chains.
+  4. Sched1 issues the store that carries REG_DEAD of a shared constant first, the rest in LUID order: a reversed pair of stores is
+     natural source order. madd is refused when the addend is set in the same block (mips.c r5900_madd_profitable_p).
+- Per-row briefs: scratchpad common.md pattern (rules + t.py line with --cc1 b_r00A); fresh guest listing s2/lst/<UNIT>.txt (lst_r115.sh).
+
+## Earlier (r114)
+
+- Main is moving the 444 olddor units to 2.9-ee-990721-divnop-1104 (coordinator, 21:42Z): do not edit the compile line of any exact unit meanwhile.
+- r114 (11-25, 21:10Z on): matched battle_algo (800, FAKEMATCH unused array, iJ), SearchLine (1,304, plain C, iI) and AddStripSpr (1,996, plain C, lead;
+  on main's new 990721-divnop-1104, patch 15 = Sony's 4 Nov 1999 reload fix). Rows left here: PadFlush (500, 2) and KCNT_DrawCombo (1,428, 208); both
+  sidecars have an s2_r114_lead entry with what is ruled out. CollideWithParticle is closed.
+- Levers of r114 (tell s3):
+  1. Plain source first: AddStripSpr's draft carried locals that compensated for the wrong reload code. Re-try open drafts on 1104 with their
+     compensating locals removed; a rescore of the draft as it is shows nothing. t.py has no name for 1104 yet: pass --cc1 tcid/b_r00A/cc1 (cc1plus).
+  2. A do { } while (0) macro inside a loop adds 1 to the weight of every ref in it (flow's loop depth, so allocation priority). When a spilled or
+     callee-saved choice is wrong, use a plain { } block macro (SearchLine: 297 -> 59 from this alone).
+  3. Replace an index local with `first + i` at each use: the giv's init comes after the hoisted invariants.
+  4. `if (Calc()) return 1; return 1;` tails survive when the second return's label has another entry: nested ifs that end in their own return 1.
+  5. Assign an array element's address to a pointer variable (`mine = &army[a][b]`) to get side*K + (army*k + base); a direct member read adds
+     (side + army) + base. Order of two div statements sets div_trap order, and traps hold back later loads (battle_algo).
+- Parallel runner: docs/census/notes_s2_run.py (guest `s2/r114/run2.py v.json UNIT PATTERN [t.py args]`, v.json = {name: whole source}).
+- Levers of r113 (try them on every row and tell s3):
+  1. Wrong field type (init_stage_fog): after reload an argument register holding a pointer has no alias base, so in sched2 stores through it
+     conflict with other stores by ALIAS SET only. One retyped field (int to float, or a union member) gives all other stores one more dependent
+     and beats the tied insn. Check other units' view of the same struct first (CheckDispUnit had Fog_inf as six floats).
+  2. Repeated division (g_EventSetCinemaScope): write the `/` or `%` expression again at each use, no local. cse folds the divide, but the
+     duplicate's div_trap stays as a zero-byte insn that orders stores in sched1/sched2 and lengthens the divisor's life. One `break 7` in the
+     listing with oddly ordered stores around it, or a divisor in a high register, is the sign.
+  3. Dead backward goto (InitFaceAnim; also init_event_motion, InitSelectCharaModels): 4-insn arm = one NOP; the arm's last two statements must not
+     be counter then cursor zeroing; explicit -1 local for the set-up order; empty do{}while(0) before `offset +=` evens sched2 dependents.
+- PadFlush ideas (lead, untested): the high part of g_aPadWorkData must not get v0 in the last preheader. Draft's `stride`/`rows` locals are
+  compensation: the original looks like three inlined static clears with 432 hoisted; repeat a division-like zero-byte insn, or make the last loop's
+  counter share with loop 2 (`(int)port < 2`), so that PRE hoists next = port + 1 there as in the first two loops.
+- The gate may hang in a guest ssh call (r112, 10 minutes with no guest process): stop it, merge main, rerun.
+- What worked in all three: the helper starts from the listing (guest `s2/lst/<UNIT>.txt`), drops the draft's compensating locals and
+  devices, uses the exact siblings' form (helpers, macros, profile), and combines 2 to 3 changes that each score worse alone.
+  Launch text pattern: the hX brief (name the row, guest dirs, lst file, the solved examples below, hard stop); `brief_1125.md` carries the rest.
+  1. msSePointEnv: a reload of a counter stands at the HEAD of the join block in sched2; reorg finds it redundant on the branch path and
+     retargets the branch past it, so it looks as if it belonged to the other arm. Plain helper calls, `operation << 28` inside the helper.
+  2. move_comalgo: the right shared counter (j) alone scored 54; giving another loop's counter its own variable fixed the order.
+  3. SetViewOneShot: profile of an exact sibling (divnop + swap) + ordinary ee_copy16 (swap fills the b slot) + native `/`.
+  4. draw_event_flag (hW, device): a term combine proves zero but cse and flow do not, `((x << 1) & 1)`, `((x & 1) >> 1)` or `((x * 16) & 0xf)`
+     on an X live into the block (unset local or a variable set in an earlier block), leaves `(use (reg X))` at the block head: a zero-byte
+     sched2 issue slot. X's hard register must not be set early in the block. FAKEMATCH, only for a whole MATCH; try plain forms first.
+     Try it next on g_SetEventNameDynamic, g_EventSetCinemaScope and any other "one slot late" row, with each candidate X.
+  5. ScissorTriangle (hX, plain C++): all stores of a tag pair through one union; output loop as a guarded `while (1)` with the test as a
+     bottom break (no LOOP_CONT dominator, so loop.c keeps a giv's init at the loop end); cross-jumped copies of a push in both arms.
+- Guest `s2/hU/lib.py`, `tpl.py`: shape and register differences scored separately (0.35 s per variant); copy and set ADDR, SZ, dirs.
+- Profiles: 7 compilers x 5 assemblers on the remaining nine rows (r111/prof.py): no profile changes any score below the recorded one.
+- Lever of r110 (KCNT_DrawCount): an insn in a branch delay slot may come from the block BEFORE the branch, not from the target:
+  `cond1 || (t = G, !x && ..)` loads t between the two tests, so it is global, not moved by loop.c, and leaves the arm's head.
+- From s3: signed `size/16` where a draft has `size>>4`; a statement-expression macro with a local array frees its slot for later inlines;
+  `-fno-sched-interblock` shows leaf-block region drops (trial only).
+- Guest inodes: pack finished helper dirs with `s2/pack.sh` (verified archives in `s2/arch/`).
+- `install.py` reads and checks the source before writing and refuses an empty or body-less file.
+- r109 levers to try first on the parked rows:
+  1. Guarded inline: a static inline setter whose parameter has an exact sibling's default/clamp guard (`if (!size) size = 24;`), called with
+     constants. The guard folds to nothing; the parameter is a pseudo set on two paths, which changes sched1 and allocation. Both parts needed.
+  2. Forced label (FAKEMATCH, last resort): `static void *keep = &&l; do { l: ; } while (0);` puts a live label behind a LOOP_BEG note:
+     p2align 3 pad (a lone nop before a block) and no jump-over-jump inversion. It disables loop.c for the loops around it, so use cursors.
+  3. `col = row[i]` after a counted loop: the exit index is known only after loop.c, so cse2 folds it and gcse cannot make a register copy.
+     Copy i to another local before resetting it so that the order of the resets stays free.
+  4. Cursor first in the for-increment list (`col += 4, src += 32, i++`) gives the original's addiu order in copy loops.
+  5. Array brace initialisers, `int v[2][2] = { {..}, {..} }` from non-constant pointer reads: store_constructor emits one (clobber (mem:BLK)) per
+     brace level (3 here): zero-byte refs in sched1's 32-entry pending list; also gives the 16-byte temp copy. C++ structs use memset instead.
+  6. A value stored through another alias set (`*(void **)p = 0` among u32 stores) loses its output dependences and frees a sched1 slot.
+  7. A constant local set twice, not consecutively (`dc = 0; .. dc = K;`), is not hoisted by loop.c; a single set is.
+- `docs/local/s2_tools/slw.py` is the SetLightWithLocal grid (pattern for a many-variants grid over whole bodies); `prof.py TU` prints the
+  profiles of a TU's exact units; put.py needs an absolute Windows path.
+
+## Levers of r108
+
+- Block macro with plain `{ }` expanded in every switch arm (not do/while(0): loop-depth ref weights; not an inline function: LUID order).
+- A .sdata int read by lui/addiu + lwc1 0(reg) + cvt.s.w is a spilled constant-equivalent pseudo reloaded through the constant pool
+  (`int intervals = 7` early, used late): drop the invented extern and bind the .sdata section.
+- `a = b = K` for store pair order; `offset = x*32 + z*512; p = (T *)((char *)base + offset)` for the address add order.
+- Index loop with `p = &a->v[j]` and the full result computed in each arm (inline helper with several returns), stored once after the join.
+- A wrong prototype return type (void/int/bool) changes registers after the call: check it before register hunting; permute ctor statement order.
+- One function-scope pointer shared across arms and loops; `l = x; r = l + w; x = r + 1;`.
+
+## Helpers
+
+Wait for the helper's real hand-back message before writing anything about its result (on 11-25 this lead invented an hG report
+and recorded a false complaint about it; corrected the same day).
+
+Brief: `docs/local/s2_tools/brief_1125.md` (one row, one name, guest scratch `/home/dw2/dw2-cache/s2/<NAME>/`; names hA to hG used).
+`docs/local/s2_tools/setev/` keeps the 11-20 SetEv sources. `s2/hC/cc1_arr` (DW2_P07OFF=1 DW2_ARR=1) prints allocate_reload_reg
+choices. A helper costs about 160k to 265k of its own tokens for one row; helper reports here cost 1k to 2k.
+
+## Tool lane notes
+
+Ranking-rule half done 11-25: no rule (`docs/census/notes_s2_sched2_rules.md`, copied to residue.md by main). Not done: zero-byte-insn
+sources (small-struct initialisers in registers, function-value CLOBBER) for the four sched2 rows.
+
+## Levers new today
+
+Dead u8 arm (`u8val & 0x100`) raises flow's set/ref counts (birthing boost, priorities); standalone body plus the no-clobber vadd
+helper; a fully duplicated arm advances last_spill_reg before jump2 cross-jumps it; `id*K+(base+off)` through a helper gives the daddu
+copy; pointers assigned at the top in struct order; declare a pointer per arm; drop zero-byte parameter copies.
 
 ## State (update every round)
 
-- Rounds 75-90 (11-20 05:05Z-05:40Z): exact and recorded check_near_group_detour, draw_charsel (tip f39a2956). Patch 13 (rule 12 still
-  records a constant input's fresh reload) pinned on s2-pin13 and merged by main (5ec0c764); 052_farscene moved to olddor and
-  init_farscene flipped exact (2db96f6c), waiting for main's proof base before gate/record. get_next_field at 4. Fresh helpers r31,
-  brief scratchpad brief_r31.md (all levers): A = a5c417b12077d92d8 (ScissorTriangle 2, _SetDazzleSprPacket 92), B = a0fe558b61ebee1c6
-  (CHorseObj ctor 16, g_SetEventName 2), C = adf454dcf143a241c (g_SetEventSpecial 2, g_EventSetCinemaScope 25); all claims mine.
-  Tool lanes closed: no-op moves kept to jump2 (rejected), cse path-follow rules (rejected; switches noted in get_next_field's sidecar).
-- Rounds 61-65 (11-20 03:15Z-04:15Z): patch 12 merged by main (9298e7e0); OpenGobjectFile and sceGsSetDefDispEnv exact and
-  gated and recorded (tip e515058f, proof base 6560da54). Helpers
-  are resumed with SendMessage: A = af79c3c61ddc720b5 (init_stage_fog 2, draw_event_flag 2), B = a7b4cd9c04f4ae250
-  (ShiftOfView 14, still_gtmake 24), C = aed2685e2101cc4a1 (fresh r26: get_target_unit 6, CClothObj Update 47); A = a8e1ee1b0af0f0bb7 (fresh r26: chk_column_plane 25, check_near_group_detour 29; 016_comalgo nonmatching rows must match on divnop + 991111-01-swap, the exact siblings' profile), B = a796e65098f1294de (fresh r25: get_next_field 7, CollideWithParticle 51); all claims mine. Since: still_gtmake, _initRefImages, init_texture_buffer exact (tip ed904bf6); get_next_field 52 -> 7.
-  New lever (C): repeated divisions leave silent div_traps that still take sched2 issue slots; jump2's delete_noop_moves
-  also runs after sched2. Parked: _getRef0 688 (no madd patch; s-register pressure), ScissorTriangle 2 (166 re-profile
-  is reverted to 990721 if it never closes).
-- Rounds 21-23 (11-19 15:50Z-17:00Z): free queue empty in every lane, so helpers work stale parks (claim.py next --dry
-  --parks 2, then take). Helpers are fresh subagents each batch, briefed from scratchpad brief_r23.md (rules, guest paths,
-  levers). Exact: LoadPixel (cd17d1a4), move_to_target_org (44158886). Narrowed: SetAutomaticLightInfo 364 (rebound
-  bindings; main OK'd them, but before gating it exact confirm each rebound literal address holds the source's constant),
-  set_charsel 431 (main's ee_vu0_sincos_nomem). Claims: CalcMcSize + Create (CTexture) with helper A (r24),
-  ColliSetTransparent + SetLightMotion with helper B (r23); ExecEvFireSmokeShipOne and calc_unit_matrix still held.
-- Proposed reload patch 08 (waiting for Daniel's pin choice in the s2 thread, card posted ~16:45Z): combined in-out reloads
-  keep the earlier store, and the "eliminate a previous store" site skips the inoperative half. Evidence, builds and
-  per-row gains in round report r23 and sidecar keys s2_r23_reload. If pinned: decBs0's TU 254_videodec moves to the 07+08
-  profile (all 25 MATCH), draw_sheet's TU 029_effect to divnop+07+08 (all 21 exact stay MATCH). Guest sweep tools:
-  sweep.py OUT [CC1DIR] (observation cc1 bld/o8: env DW2_OBS=1 prints OBS1/OBS2/OBSD deletion events, DW2_P07OFF,
-  DW2_NO1DOR, DW2_NO2DOR), anal.py OBS OUT; bld/o9 adds DW2_RULED (the 08 rule as an env switch), bld/o9d = divnop + o9.
-
-- Round 9/10 (11-19 13:00Z-): subagents (Daniel's OK, thread 12:34Z) A = aeaed6657484dd594, B = a198a5442384de8de; resume them
-  with SendMessage. A now on set_draw_model + load_stage_texture (claims mine), B on msSePointEnv + ExecEvFireSmokeShipOne
-  (claims mine). Installed from B: LoadPixel 48, LoadClut0 31 (TU-005 allowed profiles: 990721+991111a with/without
-  -fno-gcse, 991111-01+991111a). Parked with notes: powf, _initRefImages, set_stagesel, load_tim_clut_to_adr,
-  load_start_player_data, SMES_ActOutMess, SetMotion, LoadTim2ImgToAdr, LoadPixelToAdr.
-- Guest scans: opscan.py (commutative operand swaps in nonmatching diffs), pscan.py CC1 STATE [CV] (score all units under an
-  alternative cc1), flsweep.sh, dort.sh/dort2.sh (delete_output_reload trace with bld/diag cc1).
-
-- Round 8 (11-19 12:20Z-13:00Z, merged by main): _vfprintf_r exact under the new opt-in profile 2.9-ee-990721-olddor (patch 07,
-  tools/ee-gcc-src/patches/07-reload-olddor.patch; Daniel approved pinning in the thread 12:45Z). Binary installed in my
-  guest checkout only; archive in handoff-147/downloads; main installs it elsewhere and lands the main-owned doc lines
-  (round report r8). Daniel also approved (thread 12:34Z) the two subagents on far-lane rows, same limits: A has
-  LoadTim2ImgToAdr + LoadPixelToAdr, B has LoadPixel + LoadClut0.
-- Diagnostic cc1 bld/diag now also traces delete_output_reload (env DW2_DOR=1; guest dort.sh UNIT SRC prints it).
-
-- Round 7 (11-19 11:50Z-12:20Z, far lane): sceMpegDemuxPssRing exact, tip 6cde05de. Far claims held: LoadTim2ImgToAdr,
-  LoadPixelToAdr, LoadPixel, LoadClut0 (TU 005 rotation family; allowed profiles there: 990721+991111a with or without
-  -fno-gcse, 991111-01+991111a). Daniel chose (card via coordinator) to let the two subagents work far rows with the same
-  limits; the permission check refused restarting them on the relay, so I asked him to confirm in the thread.
-  Also still claimed from round 2: __ieee754_powf, _vfprintf_r (not worked; release if not needed).
-- Lever (r7): goto target with loop alignment + steal-from-target slot but exits not marked loop exits = a loop-begin
-  note before the label, outside-loop exits: one-pass do/while(0) around the labelled block (FAKEMATCH).
-- Lever (r7): SDK enum field types have their own alias set (an enum store does not block an int load).
-
-- Round: 3 done (11-19 11:10Z). Tips recorded: 355c4162 (r1), f2da9ad2/be63846c (r2), a5315711 (r3).
-  `git merge main` at the start of every round. One compile stream in the guest (VM shared), permuters -j2 max.
-- Round 5 (11-19 12:00Z): CollisionDetectCobj + set_rambuPIKA exact, tip 98ac17bb. Round reports go to
-  docs/local/round_reports/s2.md (main reads them from disk). Claims with subagents now: set_interpolate_motion,
-  MMcMkDirSub, OCommandMsgSetPosMcps2 (A); SMES_ActOutMess, init_motion_table, g_SetEventSpecial (B).
-- Round 4 (11-19 ~11:35Z): KPutsR2L + KPutsClearL2L exact (FAKEMATCH empty-loop barrier), tip 50e705fb.
-- Claims in hand: draw_event_flag, g_InitStageEffectWeather, LinkGobj/Pobj/Sobj/Cobj/MobjList/BobjList
-  (subagent A; Link* must match under the rescore's allowed profile 990721, see docs/census/rescore_1119.tsv),
-  g_SetEventName, g_SetEventSuper, g_SetEventNameDynamic, sceGsSetHalfOffset/2 (subagent B).
-  Install their diffs, gate, record. Parked r4 with notes: CalcPolyVert, set_draw_model, close_io_field,
-  load_stage_texture, UpdateCobj, ExecEvFireSmokeShipOne, Update__8CScene03 (rescored 12).
-- Empty-loop barrier lever (FAKEMATCH): `do {} while (0);` leaves loop notes that haifa treats as a full
-  barrier; it delays an independent rematerialized constant (KPuts). Keep stores outside the loop.
-- Matched: CheckAttack (852 B); Update__9CHorseObj, Update__9CHumanObj, Update__13CBaseModelObj (2,020 B).
-- Parked r3 with sidecar keys s2_r3_*: SetMotion__13CBaseModelObj, init_motion_table, set_vu1_part_obj,
-  sceSifCallRpc, g_SetEventSpecial, PadFlush, kpmDispSetTags (s2_r3_loop_single_use).
-- Tried and parked:
-  - InitDispList, InitDispData, init_event_motion, InitSelectCharaModels, InitFaceAnim: no principled
-    patch 06. The diagnostic cc1 shows init_event_motion's inner loop (padded 2 in the original) and
-    init_motion_data2's (unpadded) have identical RTL and counts after every pass; InitDispList counts 4 at
-    every pass but its original needs 5 (1 cc1 NOP + 1 assembler NOP). Needs a source with a transient insn.
-  - SMES_ActOutMess (1): regmove optimize_reg_copy_1 rewrites `c += t` to read `a`; blocking it moves `a`
-    from t3 to t1 (score 6). Sidecar key s2_r2_regmove.
-  - kpmDispCreate: its tail call is already emitted; differences are elsewhere (162), not tool work.
-- Levers that worked:
-  - 990721 sibcall.c drops every sibling call when frame_offset != 0: a struct/array local blocks the closing
-    tail call. Scalars fix it (kpmDispSetTags 218 -> 104). Scan of all 242 nonmatching units: no other
-    tail-call mismatch.
-  - alias.c write_dependence_p's fixed_scalar heuristic never fires for anti/output deps (it passes
-    rtx_addr_varies_p an address, which has no MEM), so after reload only alias sets separate a load from a
-    later store through a hard-reg base. Dropping -fno-strict-aliasing (TU default profile) plus a union field
-    (alias set 0) where the original still aliases gave CheckAttack MATCH. Candidates on non-default flags:
-    set_vu1_part_obj (4), SetMotion__13CBaseModelObj (4), g_SetEventSpecial (4, -fno-gcse), revise_angle (10).
-  - Duplicate address sums merged by reload_cse_regs: original `lw X; addu Y,giv,X; move X,Y; addiu Y,Y,k` means
-    the address was computed twice. Compute it twice via a helper that advances the first sum's register
-    (`address += which*size`) so CSE cannot merge them early (the three Update functions).
-  - loop.c scan_loop's loop_has_call single-use substitution hoists an invariant used once, bypassing the
-    desirability threshold (kpmDispSetTags). Instrumented diag cc1 in guest bld/diag prints it in -dL dumps.
-  - sched1 INSN_REG_WEIGHT: a store/load where a pseudo dies (weight 0) wins ties; sched2 then keeps sched1's
-    order via LUID. Many score-2 store-order residuals are this (sceSifCallRpc, g_SetEventSpecial).
-- Subagents: briefed with the guest workflow (vm.py run, up.py, t.py, var.py) and the rules; they report diffs,
-  I install. Agent A did the Update triple in ~15 min.
+- 11-25 r115: no helper in flight. Claims: KMakeSp, InitGraphics, _getRef0. Weekly 20%. Helper names used up to iN (next iO). Calls: iK 20 / 164k
+  (MATCH), iL 24 / 178k (MATCH), iM 33 / 245k (no gain), iN 35 / 243k (69 -> 6). Helpers ran past the 25-call cap: say 'stop at 25' twice in the brief.
+- Last match tip recorded: 01b97805 (proof base 280e9d34); later commits hold the KMakeSp note, InitGraphics at 6, this handoff and the round report.
+- 056_eventini is uniform on 990721-shortloop + 991111-01-swap since r112 (a new match can only be gated after main has merged its sibling's profile).
+- `docs/local/s2_tools/install.py UNIT SRC KEY NOTE [cv av]` writes a MATCH source and sidecar; then commit, gate, record.
+- A helper's reported tokens include the fixed prompt (hI: 196k for 28 tool calls, hH: 285k for 52); ask for fewer, larger batches.
+- `docs/local/s2_tools/vr.py VARFILE` (guest `s2/vr.py`): scores a dict of string-replacement variants of one unit in parallel.
+- Keep startup output small: do not run `git branch -a`, `ls` of guest s2/, or whole sidecars (about 60k tokens were lost to that).
+- Context rule (coordinator, 11-25): restart at about 150k message tokens (about 225k total).

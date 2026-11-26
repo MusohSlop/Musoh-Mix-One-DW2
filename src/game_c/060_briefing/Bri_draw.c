@@ -1,18 +1,20 @@
 /* briefing.c: Bri_draw */
+#define BRI_LAYOUT_ONLY
+#include "060_briefing.h"
 typedef struct BriMatrix { float m[4][4]; } BriMatrix;
 
 typedef struct BriefingBuf {
-    unsigned char pad0[0x4050];
+    unsigned char pad0[0x4050 - BRI_SHIFT];
     unsigned char stage_draw[0x40];     /* 0x4050 */
     unsigned char stage_model[0x40];    /* 0x4090 */
     unsigned char stage_env[0x60];      /* 0x40d0 */
     BriMatrix object[81];               /* 0x4130 */
     BriMatrix orientation[54];          /* 0x5570 */
-    unsigned char pad62f0[0x6468 - 0x62f0];
+    unsigned char pad62f0[0x6468 + BRI_MID - (0x62f0 - BRI_SHIFT)];
     float alpha[54];                    /* 0x6468: gen_alpha[24] + obj_alpha[30] */
     unsigned char pad6540[0x661c - 0x6540];
     int time;                           /* 0x661c */
-    unsigned char pad6620[0x6720 - 0x6620];
+    unsigned char pad6620[0x6720 - 0x6620 - BRI_MID];
     int state[54];                      /* 0x6720 */
     int kind[54];                       /* 0x67f8 */
 } BriefingBuf;
@@ -29,7 +31,7 @@ extern void sceVif1PkRef(void *packet, void *addr, int size, int opt1, int opt2,
 #define SPR_FRAME (*(int *)0x70003ffc)
 
 struct BriFramePackets {char packets[2][10][144];};
-struct BriHeaderPackets {char pad[0x3cc0];char frame[2][256];};
+struct BriHeaderPackets {char pad[0x3cc0 - BRI_SHIFT];char frame[2][256];};
 void Bri_draw(void)
 {
     int i, j;
@@ -39,7 +41,7 @@ void Bri_draw(void)
 
     packet = gVif1Packet[SPR_FRAME];
     set_stage_draw_env(packet, 0);
-    g_draw_briefing_back(packet, (char *)brbuf + 0x3be0 + SPR_FRAME * 112);
+    g_draw_briefing_back(packet, (char *)brbuf + (0x3be0 - BRI_SHIFT) + SPR_FRAME * 112);
     draw_briefing_stage(brbuf->stage_draw, brbuf->stage_model, brbuf->stage_env);
     set_draw_ministage_env(packet, 1);
     for (i = 0; i < 54; i++) {
@@ -68,9 +70,9 @@ void Bri_draw(void)
         draw_briefing_object(&brbuf->object[i], brbuf->kind[i], &brbuf->orientation[i], brbuf->stage_env, alpha);
     }
     sceVif1PkRef(packet, (char *)brbuf + 0x20a0 + SPR_FRAME * 144, 9, 0, 0, 0);
-    sceVif1PkRef(packet, (char *)brbuf + 0x3cc0 + SPR_FRAME * 256, 8, 0, 0, 0);
+    sceVif1PkRef(packet, (char *)brbuf + (0x3cc0 - BRI_SHIFT) + SPR_FRAME * 256, 8, 0, 0, 0);
     sceVif1PkRef(packet, ((struct BriHeaderPackets*)brbuf)->frame[SPR_FRAME]+128, 8, 0, 0, 0);
-    sceVif1PkRef(packet, (char *)brbuf + 0x21c0 + SPR_FRAME * 3344, 209, 0, 0, 0);
+    sceVif1PkRef(packet, (char *)brbuf + 0x21c0 + SPR_FRAME * (BRI_PACKET_QWC * 16), BRI_PACKET_QWC, 0, 0, 0);
     p = (char *)(SPR_FRAME * sizeof(((struct BriFramePackets*)0)->packets[0]) + (unsigned int)brbuf);
     for (j = 0; j < 10; j++, p += 144)
         sceVif1PkRef(packet, p, 9, 0, 0, 0);

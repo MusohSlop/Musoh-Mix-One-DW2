@@ -24,6 +24,7 @@ void init_event_motion(void)
     const char *base;
     const char *p;
     const unsigned int *q;
+    const unsigned int *s;
     struct EventMotEnt *e;
 
     e = gEventMotion.list;
@@ -34,9 +35,28 @@ void init_event_motion(void)
         j = e->data;
         if (j >= n) j = 0;
         p = base;
-        q = ((const EventMotionFile *)gEventMotion.buf)->sizes;
-        for (k = 0; k < j; k++) {
-            p += (q[k] >> 2) * 4;
+        s = ((const EventMotionFile *)gEventMotion.buf)->sizes;
+        if (j > 0) {
+            k = j;
+            q = s;
+            do {
+                p += (*q >> 2) * 4;
+            /* FAKEMATCH: the arm is never taken (never is 0 or 1). combine folds its test, but the
+               dead backward goto is still there when cc1's short-loop pass runs, which pads it with
+               the original's two NOPs; jump2 then deletes the arm. The original is the plain loop. */
+        again:
+            {
+                int never = (int)p != 0;
+                if (never & 2) {
+                    e->data = 0;
+                    k = 0;
+                    q = (const unsigned int *)0;
+                    goto again;
+                }
+            }
+                k--;
+                q++;
+            } while (k != 0);
         }
         if (((const EventMotionClip *)p)->stream.curve_count == 0)
             p = base;

@@ -51,10 +51,16 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
     U8 from[2], dest[2], hybrid[2];
     ComVec previous;
     int collision = DEFAULT_COLLISION_MASK, found = 0, invalid, from_z;
+    int blocked, nb;
 
     if (flags == 1)
         collision = FLAG_1_COLLISION_MASK;
+#if DW2_REGION >= DW2_REGION_US
+    /* US: the straight line to the target is taken only when the group's flags meet the mask */
+    if (!(collision & CollisionDetectUnitLine(position->f, target->f, 0)) && (mask & flags)) {
+#else
     if (!(collision & CollisionDetectUnitLine(position->f, target->f, 0))) {
+#endif
         sdk_copy16(out, target);
         found = 1;
     }
@@ -86,12 +92,27 @@ void get_target_unit(ComVec *position, ComVec *target, ComVec *out,
                         check_wall_and_breakable(hybrid, dest, mode, flags, mask)) {
                         hybrid[0] = from[0];
                         hybrid[1] = dest[1];
-                        if (!check_wall_and_breakable(from, hybrid, mode, flags, mask) &&
-                            !check_wall_and_breakable(hybrid, dest, mode, flags, mask)) {
+                        blocked = check_wall_and_breakable(from, hybrid, mode, flags, mask);
+                        if (!blocked) {
+                        again2: /* FAKEMATCH: the original has a block boundary before the last check at cse1
+                                   time, so cse1 gives this call a fresh &hybrid pseudo; gcse PRE then sees the
+                                   address partially redundant (not available on the goto edge) and adds a reaching
+                                   copy after call 1, which cse2 makes a copy of call 1's argument: calls 2-4 use
+                                   that copy (s0, daddu s0,a1) and call 1's &hybrid stays a local a1. The never
+                                   goto below gives this label a use; the do-while(0) loop notes keep cse1 from
+                                   folding it, cse2 folds nb == 0 and deletes the goto, and jump drops the label. */
+                            blocked = check_wall_and_breakable(hybrid, dest, mode, flags, mask);
+                        }
+                        if (!blocked) {
                             dest[0] = hybrid[0];
                             dest[1] = hybrid[1];
                         }
                     } else {
+                        do {
+                            nb = 0;
+                        } while (0);
+                        if (nb)
+                            goto again2;
                         dest[0] = hybrid[0];
                         dest[1] = hybrid[1];
                     }

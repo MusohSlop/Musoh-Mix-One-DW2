@@ -54,7 +54,10 @@ void draw_event_flag(StageVif1Packet *packet, StageMatrix matrix)
     /* Same slot-then-list cursor as draw_briefing_object. */
     list = (StageRefList *)((unsigned char *)Stg_free_objp + (unsigned int)model->object * sizeof(Stg_free_objp->list[0]));
     list = *(StageRefList **)((unsigned char *)list + sizeof(Stg_free_objp->count));
-    env = InitializeEnvironment(packet, matrix, 0, model->flags | 0x2001);
+    /* FAKEMATCH: "(total << 1) & 1" is always 0.  combine drops the term, finds no insn in this block for
+     * the register's death note and emits a USE of it at the block head; that insn has no code but takes
+     * the second issue slot beside the flags load, so the mode = 0 move issues with the model load. */
+    env = InitializeEnvironment(packet, matrix, 0, model->flags | 0x2001 | ((total << 1) & 1));
     entry = list->entry;
     total = list->count;
     for (i = 0; i < total; i++, entry++) {

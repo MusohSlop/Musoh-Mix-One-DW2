@@ -10,6 +10,34 @@
 #ifndef MEMCARD_050_H
 #define MEMCARD_050_H
 
+#include "region.h"
+
+/* SLUS_200.79 keeps one more save file per card (first/second gain an entry), marks an empty
+   KPuts window handle with 128 instead of 256, passes a character pitch to KWindowMojiSize and
+   opens the message window at x 200, 420 wide (JP: x 300, 320 wide). */
+#if DW2_REGION >= DW2_REGION_US
+#define MC2_FILES 6
+#define MC2_TEXT_NONE 128
+#define MC2_WIN_X 200
+#define MC2_WIN_W 420
+#define MC2_MOJI_PITCH 20
+#define MC2_STATE_END 105      /* 35 mmc_func00 steps of 3 states (8 new: MMcLoad2Game*, MMcSave2Game*) */
+#define MC2_OPEN_STEPS 24      /* MMcOpenSub steps */
+#define MC2_OPEN_LOAD_STEPS 8  /* MMcOpenSub steps that report the load-side message */
+#define MC2_WORK_BYTES 0x2c800 /* Mc2Data.work buffer of the game load/make wrappers */
+#define MC2_SAVE_CLUSTERS 288  /* free 1 KB clusters a new save needs */
+#else
+#define MC2_FILES 5
+#define MC2_TEXT_NONE 256
+#define MC2_WIN_X 300
+#define MC2_WIN_W 320
+#define MC2_STATE_END 81
+#define MC2_OPEN_STEPS 16
+#define MC2_OPEN_LOAD_STEPS 4
+#define MC2_WORK_BYTES 26624
+#define MC2_SAVE_CLUSTERS 128
+#endif
+
 typedef volatile struct {
     int state;            /* 0x00 */
     int pending;          /* 0x04 */
@@ -23,24 +51,30 @@ typedef volatile struct {
     int formatted;        /* 0x24  async: mceGetInfoApdx */
     int handle;           /* 0x28 */
     int add_directory;    /* 0x2c */
-    int first[5];         /* 0x30 */
-    int second[5];        /* 0x44 */
-    int free_true;        /* 0x58 */
-    void *work;           /* 0x5c */
+    int first[MC2_FILES];  /* 0x30 */
+    int second[MC2_FILES]; /* 0x44 (US 0x48) */
+    int free_true;        /* 0x58 (US 0x60) */
+    void *work;           /* 0x5c (US 0x64) */
     int msg_prev;         /* 0x60  message shown in window 1 */
     int message;          /* 0x64  message requested for window 1 (26 = none) */
-    int msg_text;         /* 0x68  KPuts handle of window 1 (256 = none) */
+    int msg_text;         /* 0x68  KPuts handle of window 1 (MC2_TEXT_NONE = none) */
     int msg_prev2;        /* 0x6c */
     int message2;         /* 0x70 */
     int msg_text2;        /* 0x74 */
-    int language;         /* 0x78 */
-    int moji_size;        /* 0x7c */
-    int win_x;            /* 0x80 */
+    int language;         /* 0x78 (US 0x80) */
+    int moji_size;        /* 0x7c (US 0x84) */
+#if DW2_REGION >= DW2_REGION_US
+    int moji_pitch;       /* US 0x88  second KWindowMojiSize argument */
+#endif
+    int win_x;            /* 0x80 (US 0x8c) */
     int win_y;            /* 0x84 */
     int win_w;            /* 0x88 */
     int win_h;            /* 0x8c */
     int inputx;           /* 0x90 */
-    int inputy;           /* 0x94 */
+    int inputy;           /* 0x94 (US 0xa0) */
+#if DW2_REGION >= DW2_REGION_US
+    int us_extra[2];      /* US 0xa4, 0xa8  cleared by Mc2InitData */
+#endif
 } MC2DATA;
 
 extern MC2DATA Mc2Data;
@@ -89,8 +123,8 @@ typedef struct {
     unsigned char pad[12];
     char name[32];
 } MC_FILE;
-extern MC_FILE mc_file[5];
-extern char *fchkname[5];
+extern MC_FILE mc_file[MC2_FILES];
+extern char *fchkname[MC2_FILES];
 
 /* icon.sys image */
 typedef unsigned long long MC_Q;
@@ -117,10 +151,14 @@ extern void KPutsStandard(void);
 extern void KWindowSize(int w, int h);
 extern void KWindowPos(int x, int y);
 extern void KWindowSetCentering(int on);
+#if DW2_REGION >= DW2_REGION_US
+extern void KWindowMojiSize(int size, int pitch);
+#else
 extern void KWindowMojiSize(int size);
+#endif
 extern int KPuts(const char *text);
 extern MUSOU_SAVE gstatus;
-extern int (*mmc_func00[27])(int);
+extern int (*mmc_func00[MC2_STATE_END / 3])(int);
 extern void MusouMCardGameStartInit(void);
 extern int MusouMCardGameStartKakunin(void);
 extern void MusouLoadPLoad(int mode);
@@ -153,6 +191,9 @@ extern int Mc2GetMcFreeTrue(void);
 extern int Mc2Sync(void);
 extern int Mc2GetMcResult(void);
 extern void MusouMCardKPuts(void);
+#if DW2_REGION >= DW2_REGION_US
+extern int LocalMcGetInfo(void);
+#endif
 
 /* Non-blocking sceMcSync bookkeeping, as inlined by the Mc2* wrappers (Mc2Sync body). */
 static __inline__ int SyncMemoryCard(void)

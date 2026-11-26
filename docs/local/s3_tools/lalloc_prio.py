@@ -2,11 +2,11 @@
 import sys,re,functools
 t=open(sys.argv[1]).read(); label=sys.argv[2]
 i=t.index(label); j=t.index(';; End of basic block',i)
-items=re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier) )',t[i:j])
+items=re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier)(?:/[a-z]+)* )',t[i:j])
 R=r'\(reg(?:/\w)*:\w+ (\d+)(?: \w+)?\)'
 ins={}; order=[]
 for it in items:
-    m=re.match(r'\((insn|jump_insn|call_insn) (\d+)',it)
+    m=re.match(r'\((insn|jump_insn|call_insn)(?:/[a-z]+)* (\d+)',it)
     if not m: continue
     u=int(m.group(2)); s=re.sub(r'\s+',' ',it)
     pe=s.find('(insn_list'); ne=s.find('(expr_list:REG_')

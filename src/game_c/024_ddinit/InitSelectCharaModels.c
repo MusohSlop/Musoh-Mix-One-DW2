@@ -59,20 +59,50 @@ static inline void init_select_motion(Motion *motion)
     SelectMotionFile *file = (SelectMotionFile *)frame;
     int count = file->count;
     const u32 *sizes = file->sizes;
-    char *base = frame + (count + 4) / 4 * 16;
     MotionEntry *entry = (MotionEntry *)motion->moves;
-    int i, n = 84;
+    int i = 0, n = 84;
+    char *base;
 
-    for (i = 0; i < n; i++, entry++) {
+    /* FAKEMATCH: the arm is never taken (never is 0 or 1). combine folds its test and jump2 deletes
+       the arm; until then its use of count ranks count above i in global-alloc (refs 6, live 43),
+       which gives the original's count = t2, i = t3. The original has no such statement. */
+    {
+        int never = (int)frame != 0;
+        if (never & 2) {
+            motion->flag = count;
+        }
+    }
+    base = frame + (count + 4) / 4 * 16;
+    for (; i < n; i++, entry++) {
         int index = entry->param;
         int j;
-        const u32 *size = sizes;
+        const u32 *size;
         frame = base;
 
         if (index >= count)
             index = 0;
-        for (j = 0; j < index; j++)
-            frame += size[j] / 4 * 4;
+        if (index > 0) {
+            j = index;
+            size = sizes;
+            do {
+                frame += *size / 4 * 4;
+            /* FAKEMATCH: never-taken arm as above. Its dead backward goto is still there when cc1's
+               short-loop pass runs, which pads it with the original's two NOPs; jump2 then deletes
+               the arm. The original is the plain loop. */
+            again:
+                {
+                    int never = (int)frame != 0;
+                    if (never & 2) {
+                        entry->param = 0;
+                        j = 0;
+                        size = 0;
+                        goto again;
+                    }
+                }
+                j--;
+                size++;
+            } while (j != 0);
+        }
         if (((SelectMotionFrame *)frame)->set.pad0 == 0)
             frame = base;
         entry->param = (int)&((SelectMotionFrame *)frame)->set;

@@ -12,13 +12,16 @@
   ],
   "bindings": null,
   "tier": "exact",
-  "state": "nonmatching",
+  "state": "exact",
   "functions": [
     "0x2b8c80"
   ],
-  "score": 463,
-  "blocker": "FirstPlayerRecord is a goto loop (original: no loop.c hoisting/strength reduction, madd per iteration, index 0 checked before the loop); remaining: frame==0 register allocation/spill slots",
   "note": "Use shared 656-byte Army and 80-byte GroupInfo records. Original reads at army offsets 0x258, 0x260 and 0x264 select the leader, decide opening rank by appearance time and test replay eligibility by deadtime. Original group definition bytes hold facing at 0x04, name at 0x0a, side at 0x10 and appearance kind at 0x13. Preserve the previous, sampled and displayed replay row copies. Byte-neutral at score 522, whole 2028/2020 B MISMATCH with 33 grounded relocations and no owned data.",
   "s3_profile": "s3 r17: moved to 990721-divnop with the TU (the six exact 068 units use it since tip b65b5195); same score under both compilers.",
-  "r5_s5_r18": "s5 r18 helper AF: 522 -> 463 plain: CopyReplayCode(0,2) written out on the function-level side (counter reuse stops the PRE side+1 hoist; loop.c reduces the outer givs as the original), group pointer read once in two steps, rank as if/else stores, blk move. Left: frame==0 allocation and spills (80 in s8, five stack spills), FirstPlayerRecord loop's 600 offset form (other forms make loop.c hoist maindata)."
+  "r5_s5_r18": "s5 r18 helper AF: 522 -> 463 plain: CopyReplayCode(0,2) written out on the function-level side (counter reuse stops the PRE side+1 hoist; loop.c reduces the outer givs as the original), group pointer read once in two steps, rank as if/else stores, blk move. Left: frame==0 allocation and spills (80 in s8, five stack spills), FirstPlayerRecord loop's 600 offset form (other forms make loop.c hoist maindata).",
+  "r5_s5_r19": "s5 r19 helper AZ: 463 -> 437 plain: first-player search inline in HasReplayRecord with first = 11 preset and if/else + goto (branch shape, lw 600(v1), and the five stack spills now match). Left: maindata pseudo 104 (12 weighted refs) beats the 80 pseudo 120 (10) for s8; the original spills maindata. other_record = maindata.army[other] in the index loop is the likely extra ref.",
+  "r5_s5_r19b": "s5 r19 helper BC: 437 -> 280 plain (2020 B): the first-player search is a for(;;) entered by goto again (loop.c marks it invalid, so the other-side loop is no longer innermost and keeps i as a madd index with 656 hoisted); other_record = &maindata.army[other][other_index] each iteration (maindata pseudo drops to 10 refs, the 80 constant wins s8). Left: side-loop global order (index/used/656/other*20400/side*48/255), cl0buf in s0, outer search madd in the beq slot.",
+  "r5_s5_r19c": "s5 r19 helper BE: 280 -> 138 plain (2012 B; the 217 form at guest ~/dw2-cache/s5/hBE/best217_2020B.c keeps 2020 B): one function-scope index for the side loop and the two body copy loops (global order now index t8, used t9, 656 s0, other*20400 s1), side_offset inline (side*48 s4, 255 s3), p computed inside the i < 11 test. Left: outer search madd in the beq delay slot (original before slti with a nop slot; the 8 B gap and the 0x290 alignment nop follow), cl0buf reload a0 vs s0, beq s2,a0 operand order.",
+  "r5_s5_r19d": "s5 r19 helper BG: 132 at 2020 B only with the block-head USE filler (never = i & 1; i + ((never << 1) & 1) < 11; device, guest ~/dw2-cache/s5/hBG/best132_dev.c), not installed. Cause: local-alloc pads lifetimes by 2 under -fschedule-insns2, so the 656 (dies at the madd) and the slti result conflict; the original likely spilled a global 656 with a constant equivalent (reload into v0). Sched1-only barrier 299-454; valid-loop forms strength-reduce the multiply.",
+  "s3_r34": "138 -> 0 (s3 helper): record as &maindata.army[side][index] each iteration instead of record++ (its 656 pairs with the search multiplier, so loop.c hoists it; spilled, reload puts it in v0); cl0buf used directly (no view pointer); group = &group_info[side][record->leader]; HasReplayRecord(side, index) forms its record itself after the search and the caller forms its own."
 }

@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,13 +15,15 @@
     "0x25acb0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 48,
-  "blocker": "orig stores the sprite fields through a copy of the strength-reduced pointer (move a0,s2) and copies x, giving lower priority to the giv; ours stores through the giv (s-register permutation)",
+  "state": "exact",
   "note": "Checkpoint 131: verified VGT_TAG and the unsigned fixed-point reads of the first and fourth GS vertices. Reuse the GS vertex type in the 0x20-relative glyph payload. Identical diff at score 141 (644/652 B MISMATCH). Extent store and motion cursor variants were rejected.",
   "native_loop_animation": "The original loads the previous loop ID as an unsigned halfword and reserves 0x100 as the empty value. Exact KPutsSPControlLoop consumes the animation coordinates as left, top, right and bottom at offsets 8, 12, 16 and 20. Use that mode-specific record for both writes and keep the existing unsigned GS halfword reads. Pinned score remains 141.",
   "r5_s5_block_moves": "s5: blk.py block-move sweep 141->140.",
   "s3_r27_helperI": "No gain at 140. The original stores the record fields through a copy of the pointer cursor (s2->a0, then s2=a0+80) and a copy of x (s3->v0); ours stores through the cursor directly. Explicit p=q cursor 226, copied x 140, field-offset store order 142, identity inline on p 163 / on x 140.",
   "r5_s5_r18": "s5 r18 helper AC: 140 -> 48 plain: one function-scope p assigned in both loops (its last use is outside loop 1, so loop.c keeps it as a copy of the reduced cursor), l = x, x = l + w + 1 copy, climber store order. Left: s1/s2 swap (time vs cursor), loop-1 copy in v1 not a0, w in a3 not v1.",
-  "r5_s5_r18b": "s5 r18 helper AE: stays 48. greg: cursor giv 281 (5 refs/36, 0.2778) beats time 85 (11/129, 0.2558); one more time ref (p->extent = time, wrong value) flips it (39). Needs time >= 12 refs, cursor live >= 40, or time live <= 118. blk 1151 evals, permuter, 150 store orders: no gain. Loop-1 pair: two l + w adds make the extra daddu copy; writing it once loses the p copy."
+  "r5_s5_r18b": "s5 r18 helper AE: stays 48. greg: cursor giv 281 (5 refs/36, 0.2778) beats time 85 (11/129, 0.2558); one more time ref (p->extent = time, wrong value) flips it (39). Needs time >= 12 refs, cursor live >= 40, or time live <= 118. blk 1151 evals, permuter, 150 store orders: no gain. Loop-1 pair: two l + w adds make the extra daddu copy; writing it once loses the p copy.",
+  "s3_r30_helperAW": "Diagnostic 41 (FAKEMATCH do-while(0) on loop-2 p->step = time ? 640 / time : 640, not installed; scratch helperAW/ae_w_kp4.c): time gets 15 weighted refs and beats the cursor giv (time s1, cursor s2, prologue order right). Left: loop 1's two l+w adds (second becomes a copy, w a1 vs v1; r = l + w; x = r + 1 gives the x copy/add form but loses the a0 = s2 cursor copy, 128), else-arm pointer v1 vs a0.",
+  "s4_r32": "Stays 48 (s4 helper, ~8 trials): time (reg 85) 11 refs / 129, in-loop refs count double so one more in-loop ref gives 13; time == 0 ? 640 : 640/time 48; if/else step store 57; original store order 73; p = above if (top == 0) 67; i++ placements 67-92. The nop at 0x214 is loop-2 alignment and should go once loop 1 drops its extra copy.",
+  "s2_r107": "Stays 48. Reading of cse make_regs_eqv: the p copy survives because p is last used (loop 2) after the giv and outside the block; the x copy (v0 = s3, right = v0 + w, x = right + 1, delay slot) needs the same for the copy variable l, so l must outlive x: try l function-scope, reused as the min temp (v0 at 0x1dc) with x + 640 in a separate variable. First tries, not exhaustive: inline setter forms (p/left params) 141-156, shared l with end variable 70-199 (u3a 70 = two l+w adds). The top-of-function a0 at 0x9c (a = &sp_anim pointer) is also open.",
+  "s2_r108_hL": "MATCH, plain C: one p shared by the loop_id arm and both loops; l = x; r = l + w; x = r + 1; stores in field order. Each change alone scores worse (67, 122). TU profile."
 }

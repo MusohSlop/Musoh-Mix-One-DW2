@@ -18,7 +18,7 @@ extern int selgifcnt;
 void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int count, int z)
 {
     int i;
-    int x, x0, x2, y0, y1, y3, origin_y, bottom;
+    int x, x0, x2, y0, y3;
 
     tag[0] = GR_TAG[0] + count;
     selgifcnt = count >> 1;
@@ -26,15 +26,13 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int coun
     for (i = 0; i < count; i++) {
         init_gour(&gour->tag, 1);
         {
-            int style_x;
-            x = gScreenX;
-            style_x = pos->x;
-            if (i < selgifcnt) {
-                x += style_x;
-            } else {
-                style_x += 16;
-                x += style_x;
-            }
+            int gx = gScreenX;
+            int style_x = pos->x;
+            if (i >= selgifcnt) {
+                int t = style_x + 16;
+                x = gx + t;
+            } else
+                x = gx + style_x;
         }
         if (i < selgifcnt) {
             x0 = (x + 16) * 16;
@@ -46,16 +44,16 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int coun
         } else {
             x2 = (x + 16) * 16;
         }
-        y0 = pos->y / gResV_div;
+        y0 = pos->y / gResV_div + gScreenY;
         gour->vertex[0].xyz.x = x0;
+        /* FAKEMATCH: x and x0 are reused for the first and second Y values (global registers); the
+         * original presumably used its own Y locals. */
+        x = y0 << 4;
+        gour->vertex[0].xyz.y = x;
         gour->vertex[0].xyz.z = z;
-        gour->vertex[0].xyz.y = (y0 + gScreenY) * 16;
-        origin_y = pos->y;
-        bottom = origin_y + 32;
-        y1 = (origin_y + 16) / gResV_div;
-        y1 += gScreenY;
-        y3 = bottom / gResV_div;
-        y3 += gScreenY;
+        x = pos->y + 16;
+        x0 = (x / gResV_div + gScreenY) << 4;
+        y3 = ((pos->y + 32) / gResV_div + gScreenY) << 4;
         gour->vertex[2].xyz.x = x2;
         {
             const GsprmGourVtx *first = &gour->vertex[0];
@@ -68,10 +66,9 @@ void g_SelLR_init(u_long64 *tag, GourPacket *gour, const SelStyle *pos, int coun
         gour->vertex[2].rgbaq = GSPRM_RGBAQ(0, 0, 0, 0, 1);
         gour->vertex[1].rgbaq = GSPRM_RGBAQ(0, 0, 0, 0, 1);
         gour->vertex[0].rgbaq = GSPRM_RGBAQ(0, 0, 0, 0, 1);
-        x0 = y1 * 16;   /* reuse of x0 makes y1*16 a multi-block (global) pseudo: a2, untied */
         gour->vertex[1].xyz.y = x0;
-        gour->vertex[3].xyz.y = y3 * 16;
         gour->vertex[2].xyz.y = x0;
+        gour->vertex[3].xyz.y = y3;
         pos++;
         gour++;
     }

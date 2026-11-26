@@ -1,0 +1,32 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x2630f0",
+  "0x263120",
+  "0x263150",
+  "0x263180",
+  "0x2631b0",
+  "0x283e70",
+  "0x283e98",
+  "0x286040",
+  "0x286070",
+  "0x2860a0",
+  "0x286bc0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:C/slot_C05@990721+as991111a.G8.c.R"
+}

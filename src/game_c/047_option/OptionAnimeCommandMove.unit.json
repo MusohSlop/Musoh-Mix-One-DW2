@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,8 +15,7 @@
     "0x278360"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 73,
+  "state": "exact",
   "note": "sched: vertex z/x/y store and width/height load order; chained stores split, statement order from a 350-step line-swap search (177->152). Exact animation and 112-byte sprite payload layouts follow the dispatcher and animation setter. Using established volatile screen globals and reading depth once per path restores original depth propagation (152 to 121). The split-axis/depth form reached 132. Use the native GS vertex payload from OptionGcXYGet and OptionAnimeCommandTSMove. Original lhu/srl reads both corners as unsigned 12.4 coordinates before taking signed extent differences. Signed time and Y division, named GS corners, and the copied raw depth word follow the original; mode 5 remains dispatched by exact OptionAnimeCommandMsg. Direct MISMATCH 412/412 bytes, eight relocations, no owned data. All comparison rows equal the baseline.",
   "attempts_2026_11_17": [
     "native GS vertices and unsigned position sampling 121, identical function bytes",
@@ -29,5 +28,8 @@
   "s3_r29_helperRR": "101: y-store tail is cross-jumped between arms and matches; left arm-1 sched2 order (lhu at 104 hoisted above the div) and arm-2 lhu order.",
   "s3_r29_helperUU": "101->86: the div's trap_if flushes pending lists, so loads stay below the div only if after the trap in RTL: y = gScreenY + y / gResV_div first in arm 1; animation->time as a local signed enum (alias set separates the depth sw from the time lw; unsigned enum turns slt into sltu) 96; height before width in arm 1, width before height in arm 2 87; width = BR.x>>4; width -= TL.x>>4 in both arms 86. Left: depth load + 3 stores last in arm 1 (orig between W and H loads); width t3/t1 vs a0, height global last (t2; p90 conflicts with hard regs 2-9); depth t2/a2 vs t1, gScreenY t1 vs a2.",
   "s3_r30_helperAH": "86->78: arm 1 width as one expression (BR.x>>4) - (TL.x>>4), arm 2 keeps the split form; depth t1 in both arms. Left: width/height both global, height p90 (4 refs/33) allocated last (order 88 86 91 89 93 87 85 94 90; hard regs 2-9 conflict) -> t2/t3; the original allocates height before width (height a1, width a0). Arm 1 sched2 puts H loads first and hoists the time lw/addiu/sw. int time 83; nested do-while on height +28 B.",
-  "s4_r30": "78 -> 73 (s4 helper): arm 1 computes width (one expression) before height, height split as height = BR.y >> 4; height -= TL.y >> 4; (arm-1 lhu/srl order at 0x74-0x84). Left: width t2 / height t3 (orig a0/a1), arm 2 gScreenX a3 (orig t0). Per-arm block-local width/height lose the shared tail (+28 B); 64 combinations tried."
+  "s4_r30": "78 -> 73 (s4 helper): arm 1 computes width (one expression) before height, height split as height = BR.y >> 4; height -= TL.y >> 4; (arm-1 lhu/srl order at 0x74-0x84). Left: width t2 / height t3 (orig a0/a1), arm 2 gScreenX a3 (orig t0). Per-arm block-local width/height lose the shared tail (+28 B); 64 combinations tried.",
+  "s3_r42": "s3 r42 (default helper, 27 calls): stays 73, installed a simpler source (similarity 0.718 -> 0.748): on 1104 the signed enum time field is not needed (plain int time). Still needed: the arm-2 sx temp (without 102), split width/height forms (one expression everywhere 109). Left (-dg): width p89 t2 / height p90 t3 are global only because each is set in both arms; local temps overlapping them take v0..t0, so they skip a0/a1 (orig a0/a1); the original's lhu/srl/subu width chain stays in a0 (local tie). Dead ends (int time): block-local width/height per arm 180-254 (+28 B, tail not shared; arm 2 gets the original div a3,v0), inline Extent() 83-131, depth load positions 73 (8), width/height declaration swap 73, do{}while(0) around W/H 148-309 (+28 B).",
+  "s3_r43": "73 -> 40 diagnostic with a zero-byte asm (decision 10; docs/census/notes_s3_oacm_asm40.c.txt, not installed, 412 B): arm 2 width one expression (BR.x>>4) - (TL.x>>4) plus __asm__(\"\" : \"+r\"(x)) after x = sx + animation->x1: arm 2 registers match (gScreenX t0, y1 a3, x1 a2, gScreenY a2, width a0), depth t1. Left: height t2 (orig a1): arm 1's split height lives across the BR.x>>4 temp p119 in a1; the asm pulls the x1 lw and addu s1 up after the div; arm 1 sched2 puts the width lhu chain after the height loads. With arm 1 height one expression too every register matches (notes_s3_oacm_regs73.c.txt) but sched gives 73. Dead ends: 16 width/height form mixes without asm 58-131; asm on x at every arm-2 position 72-73 (memory clobber 68-328); asm on sx 129-134, y 61-116, width/height 73-155; depth position none; blk.py 769 moves from 40 stays 40.",
+  "s3_r43b_match": "MATCH 412 B (helper 2 from the asm 40 draft, plain C, no devices): arm 1 loads the four corners into temps with the shift (BR.x, BR.y, TL.x, TL.y) then width = ta - tb; height = tc - td (local-alloc by life length in sched1 order had swapped a1/a2: 23); TL.x store (offset 32) before TR.x (19); arm 2 drops the asm and computes x = sx + animation->x1 right after sx = gScreenX, before y (0)."
 }

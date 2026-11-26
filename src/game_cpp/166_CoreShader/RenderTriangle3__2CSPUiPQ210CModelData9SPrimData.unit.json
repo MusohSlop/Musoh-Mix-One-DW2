@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721-divnop",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a",
+    "2.9-ee-991111-01-swap",
     "--language",
     "c++",
     "--flag=-fno-exceptions"
@@ -18,10 +18,8 @@
     "0x2f01c0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 348,
+  "state": "exact",
   "clip_comparison": "Check the X component against W in operand order. This restores both original loads without changing unordered comparison behavior. All 58 relocations resolve and all 12 owned bytes match.",
-  "blocker": "2144 vs 2120 B, frame 656 vs 640: global allocation of gcse PRE stack-address regs and specular-loop hoisted copies (original keeps &normal's PRE reg in s7 and the &up/&reflected copies in saved regs; ours gives them to the &direction copy and sp+336, hoisted at life 7 after ten moves in a 203-insn loop); 2 extra spill slots",
   "wave091": "Eight bounded builds: native984; captured zero and specular cursors956; basis row cursor/packet cursor/clip zmask931; old991111-01 profile1226 rejected; shared lighting counters907; scoped color counters/nextClip834; native basis row/column helpers773; targeted no-rerun-loop-opt769 retained. Original local vector/matrix offsets and 255.0f RGB initialization recovered; no static fake stack, placeholder intrinsics, raw mangled calls or invented padding remain.",
   "rtl_phase_resume": {
     "checks": 2,
@@ -37,5 +35,7 @@
   "r4_H3_clip_or_order": "Round 4 H3: far-plane arm builds nextClip = clip | 32 and then ORs zmask in a separate statement, so fold keeps the original (clip|32)|zmask order and zmask in its own register. 749 -> 688; tried: private light-loop counters 852/847, if/else color clamp 696, both 863.",
   "s3_r19": "688 to 682 (one 560 s blk.py climb, seed 141).",
   "s4_r27": "Dropped the disallowed -fno-rerun-loop-opt (990721-divnop kept; 990721 gives 392 for the same source): installed source 600 there -> 348 (s4 helper). 600 -> 370 needed four changes together: if/else color clamp with out, input, component increments (as RenderTriangleScissor); packet as the color cursor with xyzPacket = packet + 4 right after color += g_vecAmbient and tail packet = xyzPacket; FTOI4; packet += 3; *packet++ = ...; CVector *pt = &rgba for color += *pt, clamp output, diffuse cursor and FTOI0 source; float power = powf(...) before ScaleVectorXYZ. Then CVector *pn = &normal only for up.x = -pn->y (357), color.x = color.y = color.z = 0 (z first, 355), diffuseComponent++ before specularComponent++ (348). Neutral: header forms, contribution scope, basis loops; worse: pointer/reference reflected.",
-  "s2_r86_agentC": "s2 r86 (subagent C, baseline only): frame 656 vs 640; PRE'd stack addresses allocated differently: original sp+112 in v1 (spilled), sp+240/256/272/320/304 in a0/a3/t0/t1/t2, sp+64 in s8, sp+224 in s7, s1 = s8; ours has no sp+64 pseudo, sp+224 in v1, sp+304 in s8, s1 = s7."
+  "s2_r86_agentC": "s2 r86 (subagent C, baseline only): frame 656 vs 640; PRE'd stack addresses allocated differently: original sp+112 in v1 (spilled), sp+240/256/272/320/304 in a0/a3/t0/t1/t2, sp+64 in s8, sp+224 in s7, s1 = s8; ours has no sp+64 pseudo, sp+224 in v1, sp+304 in s8, s1 = s7.",
+  "s2_r112_agentC": "s2 r112 (subagent C): stays 348. Correction to s2_r86: ours has a sp+64 PRE register (reaching reg 470, expr 65) in s7 (s1 its copy); the original has it in s8. PRE inserts 16 frame-address expressions at bb14's end in the same first-occurrence order as the original (not the lever). The difference is the specular loop (203 insns): loop.c hoists 10 invariants (copies of 484 &up, 485 &right, 487 &normal, 486 &side, 475 &reflected, 471 &direction (reg 328), 473 &point, 470 &scaled (reg 343), the 1.0f constant, r349 = fp+336 &contribution at threshold life 7). Ours: 328 s1, 349 s7, 471 s8, 470 s7, 268 s6, 270 s5, 487 none. The original rematerializes &direction and &contribution at every use (addiu a0,sp,304 x3, addiu a0/a1,sp,336: REG_EQUIV, no hard reg), gives the callee-saved regs to the copies of &reflected (s1), &up (s8), &right (s6), &normal (s5 = s7, PRE reg 487 in s7), and stores sp+304 to 400(sp) unreloaded. Only cse copies with REG_EQUAL notes get REG_EQUIV; PRE insertions and 328/349 don't, so without a reg they get slots. 349 and 470 share s7, so once &contribution loses its reg s7 frees for 487 and 470 moves to s8. Trials: pn for every normal 472; pd for direction 348; pn in epsilon tests 374; pn for OuterProduct/basis helpers 382. Lead: stop loop.c hoisting fp+336 (life 7 at threshold) and the r328 = r471 copy so they end as REG_EQUAL copies without a hard reg.",
+  "s3_1125_helper": "348->0 with include/166_CoreShader.h's CVector::operator*=(const CMatrix &) returning void (on main since f2108542; 14 with the old CVector & return): inline CVector constructors (Unit, 4 floats, Components via CopyVector), inline matrix operator[] and vector indexing in the basis loops, inline operator Components&, g_fEpsilon read in the loop, rgba[c]/color[c] loops, float arrays with color += SVec(scaled), tail packet += 4, input = *colors, qwc = count; qwc *= 3; qwc += 1 (gcse bucket count 233), clip |= as one expression. The void return drops the r2 set at the call so v0/v1 allocate as in the original."
 }

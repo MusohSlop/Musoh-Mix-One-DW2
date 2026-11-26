@@ -14,10 +14,13 @@ unsigned int KPutsStrLen(char *text)
     while (*scan != 0) {
         lead.byte = *(const unsigned char *)scan;
         /* Both lead-byte ranges consume two bytes for one glyph. */
+#if DW2_REGION < DW2_REGION_US
         if ((lead.character < 0 && lead.byte < 0xa0) || (unsigned char)(lead.byte + 0x20) < 0x1d) {
             scan++;
             count++;
-        } else if (lead.character == 0x1b) {
+        } else
+#endif
+        if (lead.character == 0x1b) {
             unsigned char code = ToUpper((unsigned char)scan[1]);
             switch (code) {
             case 'B':

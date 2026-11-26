@@ -3,9 +3,9 @@ import sys,re,io,contextlib,itertools
 A=list(sys.argv); base,label=A[1],A[2]
 want=dict((int(a),int(b)) for a,b in (x.split(':') for x in sys.argv[3].split(',')))
 t=open(base).read(); i=t.index(label); j=t.index(';; End of basic block',i)
-items=re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier) )',t[i:j])
+items=re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier)(?:/[a-z]+)* )',t[i:j])
 def uid(it):
-    m=re.match(r'\((?:insn|jump_insn|call_insn) (\d+)',it); return m.group(1) if m else None
+    m=re.match(r'\((?:insn|jump_insn|call_insn)(?:/[a-z]+)* (\d+)',it); return m.group(1) if m else None
 uids=[uid(x) for x in items if uid(x)]
 lo,hi=uids.index(sys.argv[4]),uids.index(sys.argv[5]); rng=uids[lo:hi+1]
 code=compile(open(r'%s'%(__file__.replace('brute2.py','sim2.py'))).read(),'sim2','exec')

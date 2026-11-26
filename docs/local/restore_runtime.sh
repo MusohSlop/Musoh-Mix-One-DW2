@@ -98,19 +98,75 @@ if [[ ! -f $recount ]]; then
 fi
 verify_file 5232ae189e1c831679410d76248f73adbda9d299896bd50ea872c9e8815326a9 "$recount"
 
-olddor_name=dw2-rebuilt-toolchain-olddor-13.tar.gz
+olddor_name=dw2-rebuilt-toolchain-olddor-14.tar.gz
 olddor=$bundled/$olddor_name
 if [[ ! -f $olddor ]]; then
     olddor=$(archive_path "$olddor_name")
 fi
-verify_file a1ebff774e334fdf2557bbff11739922766ceac2d94b19a50d0fe9411ed4a4c0 "$olddor"
+verify_file 9e7c20d9efec6520b95993bcce75dadcf643ecf7913184f2620a47a01a6266e2 "$olddor"
 
-divolddor_name=dw2-rebuilt-toolchain-divnop-olddor-13.tar.gz
+divolddor_name=dw2-rebuilt-toolchain-divnop-olddor-14.tar.gz
 divolddor=$bundled/$divolddor_name
 if [[ ! -f $divolddor ]]; then
     divolddor=$(archive_path "$divolddor_name")
 fi
-verify_file 3caa27f78724db7cae76dd411715e6a6ee54b0116088be2a3c3e8c47825f127f "$divolddor"
+verify_file 548b5eaae5b54833eee400f099f788eeae5fae8f64607dd8bd6630e425638a19 "$divolddor"
+
+div1104_name=dw2-rebuilt-toolchain-divnop-1104.tar.gz
+div1104=$bundled/$div1104_name
+if [[ ! -f $div1104 ]]; then
+    div1104=$(archive_path "$div1104_name")
+fi
+verify_file aae5e6a6f9dd9244386f56ca63b73a9a55b5310951429c1cb081ec4ea0681522 "$div1104"
+
+easm_name=dw2-rebuilt-toolchain-divnop-1104-easm.tar.gz
+easm=$bundled/$easm_name
+if [[ ! -f $easm ]]; then
+    easm=$(archive_path "$easm_name")
+fi
+verify_file 5b327743a946bcef29a976689a8a0c4dd1908bbded9b895c55fa1e771641b00d "$easm"
+
+easmdel_name=dw2-rebuilt-toolchain-divnop-1104-easmdel.tar.gz
+easmdel=$bundled/$easmdel_name
+if [[ ! -f $easmdel ]]; then
+    easmdel=$(archive_path "$easmdel_name")
+fi
+verify_file 43f61a2d573c66d18d4bb36fd390f7ba8d4108fa35efc2d8af4a022b9c6a852a "$easmdel"
+
+eglue_name=dw2-rebuilt-toolchain-divnop-1104-eglue-17b.tar.gz
+eglue=$bundled/$eglue_name
+if [[ ! -f $eglue ]]; then
+    eglue=$(archive_path "$eglue_name")
+fi
+verify_file c89bd309e57032455acf092f7592c47dbe383d1a41685e626a9a361f53629481 "$eglue"
+
+eglue_easm_name=dw2-rebuilt-toolchain-divnop-1104-eglue-easm-17b.tar.gz
+eglue_easm=$bundled/$eglue_easm_name
+if [[ ! -f $eglue_easm ]]; then
+    eglue_easm=$(archive_path "$eglue_easm_name")
+fi
+verify_file 3bcaef6aa42c2695017cc0e28288f847a5951d240be35dca5856df37e145ce4a "$eglue_easm"
+
+edetach_name=dw2-rebuilt-toolchain-divnop-1104-edetach-17d.tar.gz
+edetach=$bundled/$edetach_name
+if [[ ! -f $edetach ]]; then
+    edetach=$(archive_path "$edetach_name")
+fi
+verify_file 4aa9d61c045176d26dfae5c24b8e2c712b838ef845df8f9567f20c996a121624 "$edetach"
+
+edetach_easm_name=dw2-rebuilt-toolchain-divnop-1104-edetach-easm-17d.tar.gz
+edetach_easm=$bundled/$edetach_easm_name
+if [[ ! -f $edetach_easm ]]; then
+    edetach_easm=$(archive_path "$edetach_easm_name")
+fi
+verify_file 81cd75852056893fcdf4ebfa8f2bdaee7c14af196a288179f9f01d7db0db3ca8 "$edetach_easm"
+
+edetach_easmdel_name=dw2-rebuilt-toolchain-divnop-1104-edetach-easmdel.tar.gz
+edetach_easmdel=$bundled/$edetach_easmdel_name
+if [[ ! -f $edetach_easmdel ]]; then
+    edetach_easmdel=$(archive_path "$edetach_easmdel_name")
+fi
+verify_file 283a64af45e55adaaaa0665026a14bc76ae9aa13dd6bff47d5ba3aa7cf180646 "$edetach_easmdel"
 
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
@@ -120,6 +176,14 @@ tar -xf "$rebuilt" -C "$runtime/ee-gcc-variants"
 tar -xf "$recount" -C "$runtime/ee-gcc-variants"
 tar -xf "$olddor" -C "$runtime/ee-gcc-variants"
 tar -xf "$divolddor" -C "$runtime/ee-gcc-variants"
+tar -xf "$div1104" -C "$runtime/ee-gcc-variants"
+tar -xf "$easm" -C "$runtime/ee-gcc-variants"
+tar -xf "$easmdel" -C "$runtime/ee-gcc-variants"
+tar -xf "$eglue" -C "$runtime/ee-gcc-variants"
+tar -xf "$eglue_easm" -C "$runtime/ee-gcc-variants"
+tar -xf "$edetach" -C "$runtime/ee-gcc-variants"
+tar -xf "$edetach_easm" -C "$runtime/ee-gcc-variants"
+tar -xf "$edetach_easmdel" -C "$runtime/ee-gcc-variants"
 cp -an "$runtime/ee-gcc/"{ee,lib,runtime,qemu-i386} "$repo/tools/ee-gcc/"
 cp -an "$runtime/ee-gcc-variants/"ee-gcc2.* "$repo/tools/ee-gcc-variants/"
 cp -an "$runtime/mips-binutils/runtime" "$repo/tools/mips-binutils/"

@@ -17,23 +17,36 @@ void SetLightWithLocal(float (*lmat)[4],float (*cmat)[4],float *pos)
  unsigned int source_address;
  LocalLight *l;
  float d,f;
- int i,active;
+ float *col;
+ int i,last,active;
+
  /* The native snapshot starts at the third light and spans adjacent BSS storage. */
  source_address = (unsigned int)&gLightInfo[2];
- for (i = 0; i < 3; source_address += sizeof(LightPair), i++) {
+ for (i = 0, col = snapshot.color[0]; i < 3; col += 4, source_address += sizeof(LightPair), i++) {
   ee_copy16(snapshot.direction[i], (const void *)source_address);
-  ee_copy16(snapshot.color[i], (const void *)(source_address + sizeof(sceVu0FVECTOR)));
+  ee_copy16(col, (const void *)(source_address + sizeof(sceVu0FVECTOR)));
  }
+ /* FAKEMATCH: the first colour is addressed as the element after the last direction (index 3 from the
+    copy loop); the original starts the cursor at the colour directly. */
+ last=i;
+ i=0;
  l=gLocalLight;
- for(i=0;i<1;i++,l++){
+ col=snapshot.direction[last];
+ for(;i<1;col+=4,i++,l++){
   active=l->active;
-  if(active==0)continue;
+  if(active==0){
+   /* FAKEMATCH: the address of the label keeps it (and the loop note in front of it) alive through
+      reorg. The original has an aligned loop label here whose source reference left no code. */
+   static void *keep=&&skip;
+   do { skip: ; } while(0);
+   continue;
+  }
   d=ee_vu0_dist3d(pos,l->pos);
   if(d<l->radius){
    f=ee_div_s(l->radius-d,l->radius);
    if(active>0)f*=ee_div_s((float)l->count,(float)active);
-   ee_vscale_xyzw(snapshot.color[i],l->col,f);
-   ee_vsub_xyzw(snapshot.direction[i],pos,l->pos);
+   ee_vscale_xyzw(col,l->col,f);
+   ee_vsub_xyzw(col-12,pos,l->pos);
   }
  }
  sceVu0NormalLightMatrix(lmat,gLightInfo[0].dir,gLightInfo[1].dir,snapshot.direction[0]);

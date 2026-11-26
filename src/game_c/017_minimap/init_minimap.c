@@ -1,15 +1,19 @@
+#define m_a_env_on mm_env_bytes
 #include "017_minimap.h"
+#undef m_a_env_on
 #include "042_maindata.h"
 /* minimap.c: init_minimap - minimap state, map texture and all draw-list packet buffers.
-   First draft (wave6/big7b, from m2c): packet layouts are written through byte offsets. */
+   i is the packet page everywhere, j and k count the rest; the three counters are shared by all loops. */
 
 typedef struct MapFileSec { int sec, size, pad[2]; } MapFileSec;
 typedef struct MiniColor { unsigned char r, g, b, a; } MiniColor;
 extern MapFileSec map_file_sec[9];
-extern unsigned char *unit_group;
+typedef struct MiniPlayer { MiniUnit unit; unsigned char pad1d[0x250 - sizeof(MiniUnit)]; } MiniPlayer;
+typedef struct MiniUnits { MiniPlayer unit[9]; unsigned char side, leader; short index; char pad14d4[8]; unsigned char *data; } MiniUnits;
+extern MiniUnits *unit_group;
 extern u64 sprt_tex0;
 extern u64 GT_TAG[2], GT3_TAG[2], FL3_TAG[2], SPTEX_TAG[2];
-extern void *sec_read(int, int, int);
+extern void *sec_read(int, int);
 extern u64 load_tim(unsigned int *, unsigned short, unsigned short, int, int, int);
 extern void free(void *);
 extern int SetAlphaEnv(u64 *packet, int mode, unsigned char ta1, unsigned char ta0, int context);
@@ -25,8 +29,10 @@ typedef struct MiniGifTag {
         REGS8:4, REGS9:4, REGS10:4, REGS11:4, REGS12:4, REGS13:4, REGS14:4, REGS15:4;
 } MiniGifTag;
 /* m_a_env_on[i]: VIF header, GIF tag (A+D), alpha environment registers */
-typedef struct MiniEnv { unsigned int vif[4]; MiniGifTag tag; u64 data[16]; } MiniEnv;
-#define P8(p, o) (*(unsigned char *)((char *)(p) + (o)))
+typedef union MiniTag { MiniGifTag b; u128 q; } MiniTag;
+typedef struct MiniEnv { unsigned int vif[4]; MiniTag tag; u64 data[16]; } MiniEnv;
+extern MiniEnv m_a_env_on[2];
+#define ENV m_a_env_on
 #define P16(p, o) (*(unsigned short *)((char *)(p) + (o)))
 #define P32(p, o) (*(unsigned int *)((char *)(p) + (o)))
 #define P64(p, o) (*(u64 *)((char *)(p) + (o)))
@@ -69,7 +75,6 @@ void init_minimap(void)
     GroupBuff *g;
     UnitBuff *u;
     FocusBuff *fb;
-    MiniEnv *e;
     int i, j, k, l;
 
     mm_data.toggle = 1;
@@ -80,42 +85,42 @@ void init_minimap(void)
     mm_data.visible = 1;
     mm_data.force = 0;
     for (i = 0; i < 8; i++) {
-        for (j = 0; j < 2; j++)
+        /* FAKEMATCH: the second counter keeps loop.c from reversing the store loop in its first pass. */
+        for (j = 0, l = 0; j < 2; j++, l++)
             mm_data.xy[i][j] = 0.0f;
     }
     if (maindata.scenario == 6 && maindata.swap == 0)
-        data = sec_read(map_file_sec[8].sec, map_file_sec[8].size, 1);
+        data = sec_read(map_file_sec[8].sec, map_file_sec[8].size);
     else
-        data = sec_read(map_file_sec[maindata.scenario].sec, map_file_sec[maindata.scenario].size, 1);
+        data = sec_read(map_file_sec[maindata.scenario].sec, map_file_sec[maindata.scenario].size);
     tim = load_tim(data, 0, 0, 1, 296, 0);
     free(data);
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[436] >> 6) << 37);
 
     for (i = 0; i < 2; i++) {
-        unsigned char *base = m_a_env_on[0] + 16;
-        e = (MiniEnv *)m_a_env_on[i];
-        *(u128 *)(base + i * 160) = 0;
-        e->tag.NREG = 1;
-        e->tag.NLOOP = 8;
-        e->tag.EOP = 1;
-        e->vif[3] = 0x50000009;
-        e->vif[1] = 0;
-        e->tag.REGS0 = 0xe;
-        e->vif[2] = 0;
-        e->vif[0] = 0x11000000;
-        SetAlphaEnv(e->data, 2, 0x80, 0x80, 1);
-        e->data[8] = 1;
-        e->data[9] = 0x45;
-        e->data[10] = 0x1213030212130302ULL;
-        e->data[11] = 0x44;
-        e->data[13] = 9;
-        e->data[12] = 0;
-        e->data[14] = 0x61;
-        e->data[15] = 0x15;
+        ENV[i].tag.q = 0;
+        ENV[i].vif[0] = 0x11000000;
+        ENV[i].vif[1] = 0;
+        ENV[i].vif[2] = 0;
+        ENV[i].vif[3] = 0x50000009;
+        ENV[i].tag.b.NLOOP = 8;
+        ENV[i].tag.b.EOP = 1;
+        ENV[i].tag.b.NREG = 1;
+        ENV[i].tag.b.REGS0 = 0xe;
+        SetAlphaEnv(ENV[i].data, 2, 0x80, 0x80, 1);
+        ENV[i].data[8] = 1;
+        ENV[i].data[9] = 0x45;
+        ENV[i].data[10] = 0x1213030212130302ULL;
+        ENV[i].data[11] = 0x44;
+        ENV[i].data[13] = 9;
+        ENV[i].data[12] = 0;
+        ENV[i].data[14] = 0x61;
+        ENV[i].data[15] = 0x15;
     }
 
     for (i = 0; i < 2; i++) {
         MapBuffer *buf = &map_buff[i];
+        unsigned char *blk;
         MM_HEADER(buf, 0x50000701, GT_TAG[0] + 0x100, (GT_TAG[1] & ~0xfULL) | 7);
         blk = (unsigned char *)buf->sprite;
         for (j = 0; j < 16; j++) {
@@ -168,22 +173,22 @@ void init_minimap(void)
     }
 
     g = group_buff[0];
-    for (i = 0; i < 2; i++) {
-        for (j = 0; j < 255; j++) {
+    for (j = 0; j < 2; j++) {
+        for (k = 0; k < 255; k++) {
             g->visible = 1;
             g->timer = 0;
-            g->info = &group_info[i][j];
-            for (k = 0; k < 2; k++) {
-                blk = g->packet + k * 0x60;
-                MM_SPTEX_HEADER(blk);
-                init_spritex(blk + 32, tex0, 1);
+            g->info = &group_info[j][k];
+            for (i = 0; i < 2; i++) {
+                unsigned char *h = g->packet + i * 0x60, *q = h;
+                MM_SPTEX_HEADER(h); q += 32;
+                init_spritex(q, tex0, 1);
                 v.v[0] = 168.0f;
                 v.v[1] = 240.0f;
                 v.v[2] = 184.0f;
                 v.v[3] = 256.0f;
                 sceVu0FTOI4Vector(&f, &v);
-                MM_UV(blk + 32, 0x18, 0x1a, 0x28, 0x2a);
-                P64(blk + 32, 0x10) = 0x140808080ULL;
+                MM_UV(q, 0x18, 0x1a, 0x28, 0x2a);
+                P64(q, 0x10) = 0x140808080ULL;
             }
             g++;
         }
@@ -192,19 +197,19 @@ void init_minimap(void)
     p = map_u_buff[0];
     for (i = 0; i < 2; i++) {
         MM_HEADER(p, 0x500000c1, GT3_TAG[0] + 0x20, (GT3_TAG[1] & ~0xfULL) | 7);
-        for (blk = p + 32, j = 0; j < 32; blk += 0x60, j++)
-            init_gourtex3(blk, tim, 1);
+        for (j = 0; j < 32; j++)
+            init_gourtex3(p + 32 + j * 0x60, tim, 1);
         p += sizeof(map_u_buff[0]);
     }
     p = map_u_buff4[0];
     for (i = 0; i < 2; i++) {
         MM_HEADER(p, 0x500000e1, GT_TAG[0] + 0x20, (GT_TAG[1] & ~0xfULL) | 7);
-        for (blk = p + 32, j = 0; j < 32; blk += 0x70, j++)
-            init_gourtex(blk, tim, 1);
+        for (j = 0; j < 32; j++)
+            init_gourtex(p + 32 + j * 0x70, tim, 1);
         p += sizeof(map_u_buff4[0]);
     }
 
-    player_buff.unit = (MiniUnit *)&unit_group[0xbbe00];
+    player_buff.unit = &unit_group[144].unit[0].unit;
     blk = player_buff.packet;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 2; j++) {
@@ -214,81 +219,89 @@ void init_minimap(void)
     }
 
     u = player_buff_child;
-    for (i = 0; i < 8; i++) {
-        u->unit = (MiniUnit *)&unit_group[i * 0x250 + 0xbc050];
-        for (j = 0; j < 2; j++) {
-                blk = u->packet + j * 0x60;
-            MM_SPTEX_HEADER(blk);
-            init_spritex(blk + 32, tex0, 1);
-            P64(blk + 32, 0x10) = 0x160004000ULL;
+    for (j = 0; j < 8; j++) {
+        u->unit = &unit_group[144].unit[j + 1].unit;
+        /* FAKEMATCH: two dead sets keep the loop above the limit at which loop.c hoists 0x250. */
+        l = j;
+        l = j + 5;
+        for (i = 0; i < 2; i++) {
+            unsigned char *h = u->packet + i * 0x60, *q = h;
+            MM_SPTEX_HEADER(h); q += 32;
+            init_spritex(q, tex0, 1);
+            P64(q, 0x10) = 0x160004000ULL;
             v.v[0] = 168.0f;
             v.v[1] = 240.0f;
             v.v[2] = 184.0f;
             v.v[3] = 256.0f;
             sceVu0FTOI4Vector(&f, &v);
-            MM_UV(blk + 32, 0x18, 0x1a, 0x28, 0x2a);
+            MM_UV(q, 0x18, 0x1a, 0x28, 0x2a);
         }
         u++;
     }
     u = unit_buff;
-    for (i = 0; i < 324; i++) {
-        for (j = 0; j < 2; j++) {
-                blk = u->packet + j * 0x60;
-            MM_SPTEX_HEADER(blk);
-            init_spritex(blk + 32, tex0, 1);
+    for (j = 0; j < 324; j++) {
+        for (i = 0; i < 2; i++) {
+            unsigned char *h = u->packet + i * 0x60, *q = h;
+            MM_SPTEX_HEADER(h); q += 32;
+            init_spritex(q, tex0, 1);
             v.v[0] = 168.0f;
             v.v[1] = 240.0f;
             v.v[2] = 184.0f;
             v.v[3] = 256.0f;
             sceVu0FTOI4Vector(&f, &v);
-            MM_UV(blk + 32, 0x18, 0x1a, 0x28, 0x2a);
+            MM_UV(q, 0x18, 0x1a, 0x28, 0x2a);
         }
         u++;
     }
     fb = focus_buff[0][0];
-    { int i, j, k, l;
-    for (i = 0; i < 2; i++) {
-        for (j = 0; j < 8; j++) {
-            for (k = 0; k < 3; k++) {
+    for (l = 0; l < 2; l++) {
+        for (k = 0; k < 8; k++) {
+            for (j = 0; j < 3; j++) {
+                int n = 3;
                 fb->active = 0;
-                fb->timer = 0;
                 fb->x = fb->z = 0.0f;
-                for (l = 0; l < 2; l++) {
-                blk = fb->packet + l * 0x60;
-                    MM_SPTEX_HEADER(blk);
-                    init_spritex(blk + 32, tex0, 1);
-                    P64(blk + 32, 0x10) = ((u64)((k << 7) / 3) << 24) | 0x100408040ULL;
+                fb->timer = 0;
+                for (i = 0; i < 2; i++) {
+                    unsigned char *h = fb->packet + i * 0x60, *q = h;
+                    MM_SPTEX_HEADER(h); q += 32;
+                    init_spritex(q, tex0, 1);
+                    P64(q, 0x10) = ((u64)((j << 7) / n) << 24) | 0x100408040ULL;
                     v.v[0] = 448.0f;
                     v.v[1] = 48.0f;
-                    v.v[3] = 112.0f;
                     v.v[2] = 512.0f;
+                    v.v[3] = 112.0f;
                     sceVu0FTOI4Vector(&f, &v);
-                    MM_UV(blk + 32, 0x18, 0x1a, 0x28, 0x2a);
+                    MM_UV(q, 0x18, 0x1a, 0x28, 0x2a);
                 }
                 fb++;
             }
         }
     }
-    }
-    q = (unsigned char *)&compass[0].gif;
     tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[432] >> 6) << 37);
+    {
+    unsigned char *h = (unsigned char *)compass, *q;
     for (i = 0; i < 2; i++) {
-        blk = q - 32;
-        MM_HEADER(blk, 0x50000008, GT_TAG[0] + 1, (GT_TAG[1] & ~0xfULL) | 7);
+        MM_HEADER(h, 0x50000008, GT_TAG[0] + 1, (GT_TAG[1] & ~0xfULL) | 7);
+        q = h + 32;
         init_gourtex(q, tex0, 1);
         v.v[0] = 480.0f;
         v.v[1] = 176.0f;
         v.v[2] = 512.0f;
         v.v[3] = 208.0f;
         sceVu0FTOI4Vector(&f, &v);
-        P16(q, 0x32) = f.h[2];
-        P16(q, 0x48) = f.h[0];
-        P16(q, 0x60) = f.h[4];
-        P16(q, 0x62) = f.h[6];
         P16(q, 0x18) = f.h[0];
         P16(q, 0x1a) = f.h[2];
         P16(q, 0x30) = f.h[4];
+        P16(q, 0x32) = f.h[2];
+        P16(q, 0x48) = f.h[0];
         P16(q, 0x4a) = f.h[6];
-        q += sizeof(compass[0]);
+        P16(q, 0x60) = f.h[4];
+        P16(q, 0x62) = f.h[6];
+        /* FAKEMATCH: three dead reads keep the loop above the limit at which the tag mask moves in pass 1. */
+        l = c.r;
+        l = c.g;
+        l = c.b;
+        h += sizeof(compass[0]);
+    }
     }
 }

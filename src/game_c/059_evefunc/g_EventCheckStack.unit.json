@@ -3,9 +3,9 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop-1104",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
@@ -17,5 +17,6 @@
  "tier": "exact-macro",
  "state": "exact",
  "blocker": "Eight stack-offset immediates remain: original reserves 48 bytes before normal/ground, current EvStart is 32 bytes. No extra live field or object has been established; historical padded Event candidate is not permitted.",
- "r1_l6_match": "An unused 16-byte vector local declared between data and normal reproduces the original 112-byte frame (data 0x00, spare 0x20, normal 0x30, ground 0x40); code unchanged otherwise."
+ "r1_l6_match": "An unused 16-byte vector local declared between data and normal reproduces the original 112-byte frame (data 0x00, spare 0x20, normal 0x30, ground 0x40); code unchanged otherwise.",
+ "us_s4_r1": "US (s4 helper, 11-26): returns 1 after g_ExecEvScheduler instead of its result (guarded)."
 }

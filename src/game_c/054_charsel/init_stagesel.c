@@ -1,16 +1,33 @@
 #include "054_charsel.h"
 typedef unsigned long long u64;
-#define U64(p,off) (*(u64 *)((char *)(p) + (off)))
-#define I32(p,off) (*(int *)((char *)(p) + (off)))
-#define U16(p,off) (*(unsigned short *)((char *)(p) + (off)))
 typedef struct GlyphPacket { u64 words[18]; } GlyphPacket;
 typedef struct MenuPacket {
  unsigned command, address, pad, vif;
  u64 tag[2], registers[14];
 } MenuPacket;
+typedef struct Sprite { u64 texture, primitive, color, uv0, xyz0, uv1, xyz1, pad; } Sprite;
+typedef struct Gour { u64 primitive; struct { u64 rgba, xyz; } v[4]; u64 pad; } Gour;
+typedef struct GourT { u64 texture, pad; struct { u64 color; u64 uv, xyz; } v[4]; } GourT;
+typedef struct Triangle {
+ u64 prim;
+ u64 c0; unsigned short x0,y0; unsigned z0;
+ u64 c1; unsigned short x1,y1; unsigned z1;
+ u64 c2; unsigned short x2,y2; unsigned z2;
+ u64 pad;
+} Triangle;
+typedef struct Packet {
+ u64 vif[2];
+ u64 tag0[2]; Sprite back;
+ u64 tag1[2]; Gour waku;
+ u64 tag2[2]; Sprite spr[11];
+ u64 tag3[2]; GourT gt[4];
+ u64 tag4[2]; Triangle tri;
+ u64 tag5[2]; Sprite fog[12];
+ u64 tag6[2]; Gour sel[4];
+} Packet;
 typedef struct StageSelectWork {
  MenuPacket environment[2];
- char packet[2][0xa10];
+ Packet packet[2];
  GlyphPacket title[2][5], subtitle[2][6], mode[2][10];
  char font[0x190];
  int timer, previous, current, direction, frame, pad;
@@ -38,22 +55,77 @@ extern void g_set_SprtXYZ(void *,int *,int),g_set_SprtUV(void *,int *),init_gour
 extern void g_set_GourXYZ(void *,int *,int),g_init_SpriTex(void *,int),ss_set_stname_marker_def(int *,int);
 extern void g_init_GourTex(void *,int),g_set_GourtXYZ(void *,int *,int),g_set_GourtUV(void *,int *);
 extern void g_SelLR_init(void *,void *,short *,int,int),g_init_font_moji(void *);
+static __inline__ void triangle_rect(Triangle *tri)
+{
+    int triangle[4] __attribute__((aligned(16)));
+    triangle[0] = stage_point_data[stage_work->current][0];
+    triangle[1] = stage_point_data[stage_work->current][1] / gResV_div;
+    triangle[2] = ss_init_data[99] - 8;
+    triangle[3] = (ss_init_data[100] - 8) / gResV_div;
+    g_ivector_ADD_gScreen(triangle);
+    g_ivector_SLL_4(triangle);
+    tri->x0 = triangle[0];
+    tri->y0 = triangle[1];
+    tri->z0 = 65528;
+    tri->x1 = triangle[2];
+    tri->y1 = triangle[3];
+    tri->z1 = 65528;
+    tri->x2 = triangle[2] + 384;
+    tri->y2 = triangle[3];
+    tri->z2 = 65528;
+}
+static __inline__ void sprt_fog(Sprite *p, short *xy, short *uv, int z)
+{
+    int v[4] __attribute__((aligned(16)));
+    g_ivector_SetInitData(v,xy,gResV_div);g_ivector_ADD_gScreen(v);g_ivector_SLL_4(v);
+    g_set_SprtXYZ(p,v,z);
+    g_ivector_SetInitData(v,uv,1);g_ivector_SLL_4(v);
+    g_set_SprtUV(p,v);
+}
+static __inline__ void sptex_tag(u64 *tag, int n)
+{
+    tag[0] = SPTEX_TAG[0] + n;
+    tag[1] = (SPTEX_TAG[1] & ~15ULL) | 7;
+}
+static __inline__ void gour_col(Gour *p, u64 c)
+{
+    p->v[3].rgba = c; p->v[2].rgba = c; p->v[1].rgba = c; p->v[0].rgba = c;
+}
+static __inline__ void gourt_col(GourT *p, u64 c)
+{
+    p->v[3].color = c; p->v[2].color = c; p->v[1].color = c; p->v[0].color = c;
+}
+
+static __inline__ void fog_init(Sprite *p, u64 *fg, int *phase, u64 *tag)
+{
+  int i,k;
+  sptex_tag(tag,12);
+  for (i = 0; i < 3; i++) {
+   phase[i]=(2-i)*43+1;
+   for (k = 0; k < 4; k++, p++) {
+    init_spritex(p,fg[i],1);
+    p->texture=(p->texture&0xfff8001fffffffffULL)|(*(u64 *)((char *)gulClutData+0x2560)>>6<<37);
+    sprt_fog(p,ss_init_fogdata0[k],ss_init_fogdata1[i],0xfff4);
+    p->color=((u64)(phase[i]&0x3f)<<24)|0x100707070ULL;
+   }
+  }
+}
 void init_stagesel(void)
 {
  u64 fog[3];
  int iv[4];
- int pt[4];
  u64 tim_a,tim_b;
  void *file;
- int i,j,k,f;
- char *pk,*p;
- short *d;
- int *phase;
+ int i,j,n;
+ Sprite *p;
+ Gour *g;
+ GourT *t;
+ Triangle *tri;
  ssel_buff=memalign(16,0x2ee0);
  FlushCache(0);
  stage_work->frame=30;
- file=sec_read(0xeb4a,0x61);FlushCache(0);tim_a=load_tim(file,0,0,0x22,0x105,0);free(file);
- file=sec_read(0xeb41,9);FlushCache(0);tim_b=load_tim(file,0,0,0x2b,0x129,0);free(file);
+ file=sec_read(SSEL_BACK_SECTOR,0x61);FlushCache(0);tim_a=load_tim(file,0,0,0x22,0x105,0);free(file);
+ file=sec_read(SSEL_NAME_SECTOR,SSEL_NAME_SIZE);FlushCache(0);tim_b=load_tim(file,0,0,0x2b,0x129,0);free(file);
  for(i=0;i<8;i++){
   file=sec_read(ststill_file_sec[i].sector,ststill_file_sec[i].size);FlushCache(0);
   stage_work->texture[i]=load_tim(file,0,0,i+0x23,i+0x106,0);free(file);
@@ -65,87 +137,69 @@ void init_stagesel(void)
  }
  stage_work->timer=0;
  stage_work->current=0;
- for(f=0;f<2;f++){
+ for(i=0;i<2;i++){
+  Packet *pk;
   FlushCache(0);
-  g_set_DefMenuEnv(&stage_work->environment[f]);
-  g_make_moji_vifgt(stage_work->title[f][0].words,2,0x10,0x14,"STAGE",5,0x51);
-  g_make_moji_vifgt(stage_work->subtitle[f][0].words,2,0x80,0x38,"SELECT",6,0x51);
-  g_make_mode_moji_vifgt(stage_work->mode[f][0].words);
-  pk=stage_work->packet[f];
+  g_set_DefMenuEnv(&stage_work->environment[i]);
+  g_make_moji_vifgt(stage_work->title[i][0].words,2,0x10,0x14,"STAGE",5,0x51);
+  g_make_moji_vifgt(stage_work->subtitle[i][0].words,2,0x80,0x38,"SELECT",6,0x51);
+  g_make_mode_moji_vifgt(stage_work->mode[i][0].words);
+  pk=&stage_work->packet[i];
   g_set_vifcode4(pk,0xa10);
-  U64(pk,0x10)=SPTEX_TAG[0]+1;U64(pk,0x18)=(SPTEX_TAG[1]&~0xfULL)|7;
-  p=pk+0x20;
+  sptex_tag(pk->tag0,1);
+  p=&pk->back;
   init_spritex(p,tim_a,1);
   g_ivector_SetInitData(iv,ss_init_data,gResV_div);g_ivector_ADD_gScreen(iv);g_ivector_SLL_4(iv);
   g_set_SprtXYZ(p,iv,0xfff0);
   g_ivector_SetInitData(iv,ss_init_data+4,1);g_ivector_SLL_4(iv);
   g_set_SprtUV(p,iv);
-  U64(p,0x10)=0x180b0b0b0ULL;
-  U64(pk,0x60)=GR_TAG[0]+1;U64(pk,0x68)=GR_TAG[1];
-  p=pk+0x70;
-  init_gour(p,1);
+  p->color=0x180b0b0b0ULL;
+  pk->tag1[0]=GR_TAG[0]+1;pk->tag1[1]=GR_TAG[1];
+  g=&pk->waku;
+  init_gour(g,1);
   ss_set_waku_def(iv);g_ivector_SLL_4(iv);
-  g_set_GourXYZ(p,iv,0xfff8);
-  U64(p,0x38)=0x14080ffffULL;U64(p,0x28)=0x14080ffffULL;U64(p,0x18)=0x14080ffffULL;U64(p,0x8)=0x14080ffffULL;
-  U64(pk,0xc0)=SPTEX_TAG[0]+11;U64(pk,0xc8)=(SPTEX_TAG[1]&~0xfULL)|7;
-  p=pk+0xd0;
-  for(j=1;j<12;j++,p+=0x40){
-   d=ss_init_data+j*9;
+  g_set_GourXYZ(g,iv,0xfff8);
+  gour_col(g,0x14080ffffULL);
+  sptex_tag(pk->tag2,11);
+  p=pk->spr;
+  for(j=1;j<12;j++,p++){
+   n=j*9;
    if(j==9)init_spritex(p,tim_b,1);
    else if(j==11)init_spritex(p,stage_work->texture[stage_work->current],1);
-   else g_init_SpriTex(p,d[8]+0x50);
-   U64(p,0x10)=0x180808080ULL;
+   else g_init_SpriTex(p,ss_init_data[n+8]+0x50);
+   p->color=0x180808080ULL;
+#if DW2_REGION >= DW2_REGION_US
+   if(j==9)ss_set_stname_marker_def(iv,j);
+#else
    if((unsigned)(j-9)<2)ss_set_stname_marker_def(iv,j);
-   else{g_ivector_SetInitData(iv,d,gResV_div);g_ivector_ADD_gScreen(iv);}
+#endif
+   else{g_ivector_SetInitData(iv,ss_init_data+n,gResV_div);g_ivector_ADD_gScreen(iv);}
    g_ivector_SLL_4(iv);
    g_set_SprtXYZ(p,iv,0xfff8);
-   g_ivector_SetInitData(iv,ss_init_data+4+j*9,1);g_ivector_SLL_4(iv);
+   g_ivector_SetInitData(iv,ss_init_data+4+n,1);g_ivector_SLL_4(iv);
    g_set_SprtUV(p,iv);
    if((unsigned)(j-1)<8){
-    if(can_use_stage[j-1])U64(p,0x10)=0x180606060ULL;
-    else U64(p,0x10)=0x100303030ULL;
+    if(can_use_stage[j-1])p->color=0x180606060ULL;
+    else p->color=0x100303030ULL;
    }
   }
-  U64(pk,0x390)=GT_TAG[0]+4;U64(pk,0x398)=(GT_TAG[1]&~0xfULL)|7;
-  p=pk+0x3a0;d=ss_init_data+12*9+8;
-  for(k=3;k>=0;k--,p+=0x70,d+=9){
-   g_init_GourTex(p,d[0]+0x50);
-   g_ivector_SetInitData(iv,d-8,gResV_div);g_ivector_ADD_gScreen(iv);g_ivector_SLL_4(iv);
-   g_set_GourtXYZ(p,iv,0xfff8);
-   g_ivector_SetInitData(iv,d-4,1);g_ivector_SLL_4(iv);
-   g_set_GourtUV(p,iv);
-   U64(p,0x58)=0x180404040ULL;U64(p,0x40)=0x180404040ULL;U64(p,0x28)=0x180404040ULL;U64(p,0x10)=0x180404040ULL;
+  pk->tag3[0]=GT_TAG[0]+4;pk->tag3[1]=(GT_TAG[1]&~0xfULL)|7;
+  t=pk->gt;
+  for(j=12;j<16;j++,t++){
+   n=j*9;
+   g_init_GourTex(t,ss_init_data[n+8]+0x50);
+   g_ivector_SetInitData(iv,ss_init_data+n,gResV_div);g_ivector_ADD_gScreen(iv);g_ivector_SLL_4(iv);
+   g_set_GourtXYZ(t,iv,0xfff8);
+   g_ivector_SetInitData(iv,ss_init_data+4+n,1);g_ivector_SLL_4(iv);
+   g_set_GourtUV(t,iv);
+   gourt_col(t,0x180404040ULL);
   }
-  U64(pk,0x560)=FL3_TAG[0]+1;U64(pk,0x570)=0x34b;U64(pk,0x568)=FL3_TAG[1];
-  p=pk+0x570;
-  U64(p,0x8)=0x18080ffffULL;U64(p,0x18)=0x14080ffffULL;U64(p,0x28)=0x14080ffffULL;
-  pt[0]=stage_point_data[stage_work->current][0];
-  pt[1]=stage_point_data[stage_work->current][1]/gResV_div;
-  pt[2]=ss_init_data[0x63]-8;
-  pt[3]=(ss_init_data[0x64]-8)/gResV_div;
-  g_ivector_ADD_gScreen(pt);g_ivector_SLL_4(pt);
-  U16(p,0x10)=pt[0];I32(p,0x14)=0xfff8;U16(p,0x12)=pt[1];
-  U16(p,0x20)=pt[2];I32(p,0x24)=0xfff8;U16(p,0x22)=pt[3];
-  U16(p,0x30)=pt[2]+0x180;
-  U64(pk,0x5b0)=SPTEX_TAG[0]+12;
-  U16(p,0x32)=pt[3];I32(p,0x34)=0xfff8;
-  U64(pk,0x5b8)=(SPTEX_TAG[1]&~0xfULL)|7;
-  p=pk+0x5c0;
-  phase = stage_work->fog_phase;
-  for (i = 0; i < 3; i++) {
-   int *alpha = &phase[i];
-   *alpha=(2-i)*43+1;
-   for (k = 0; k < 4; k++, p += 0x40) {
-    init_spritex(p,fog[i],1);
-    U64(p,0)=(U64(p,0)&0xfff8001fffffffffULL)|(*(u64 *)((char *)gulClutData+0x2560)>>6<<37);
-    g_ivector_SetInitData(pt,ss_init_fogdata0[k],gResV_div);g_ivector_ADD_gScreen(pt);g_ivector_SLL_4(pt);
-    g_set_SprtXYZ(p,pt,0xfff4);
-    g_ivector_SetInitData(pt,ss_init_fogdata1[i],1);g_ivector_SLL_4(pt);
-    g_set_SprtUV(p,pt);
-    U64(p,0x10)=((u64)(*alpha&0x3f)<<24)|0x100707070ULL;
-   }
-  }
-  g_SelLR_init(pk+0x8c0,pk+0x8d0,ss_init_data+0x6c,4,0xffff);
+  pk->tag4[0]=FL3_TAG[0]+1;pk->tag4[1]=FL3_TAG[1];
+  tri=&pk->tri;
+tri->prim=0x34b;  tri->c0=0x18080ffffULL;tri->c1=0x14080ffffULL;tri->c2=0x14080ffffULL;
+  triangle_rect(tri);
+  fog_init(pk->fog,fog,stage_work->fog_phase,pk->tag5);
+  g_SelLR_init(pk->tag6,pk->sel,ss_init_data+0x6c,4,0xffff);
  }
  g_init_font_moji(stage_work->font);
 }

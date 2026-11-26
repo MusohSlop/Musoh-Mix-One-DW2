@@ -3,14 +3,15 @@
   "--small-data",
   "8",
   "--compiler-version",
-  "2.9-ee-990721",
+  "2.9-ee-990721-divnop-1104",
   "--assembler-version",
-  "2.9-ee-991111a"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
  ],
  "bindings": "src/game_c/026_unitalgo/battle_algo_unit.bindings.json",
+ "bindings_us": "src/game_c/026_unitalgo/battle_algo_unit.bindings_us.json",
  "functions": [
   "0x235998"
  ],

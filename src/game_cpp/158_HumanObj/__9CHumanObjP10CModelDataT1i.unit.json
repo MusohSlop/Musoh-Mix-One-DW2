@@ -18,11 +18,12 @@
     "0x2ed390"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 33,
-  "blocker": "reload regs: left CModelObj vt lo_sum pseudo gets v0 from local-alloc (orig v1), which shifts the round-robin spill regs of the weapon SetActive/SetVisible and cloth-loop reloads (field3d0 type, pointer locals, Unit/loop forms tried)",
+  "state": "exact",
   "note": "s3 r2 (33 kept; source lives in include/158_HumanObj.h, shared with Scene00): body statement orders (10), field3d0/clothNum in the init list, pointer locals, Visible-before-Active all 31-86. f3d0 after the weapon setters (31) moves the vtable lo_sum but the spilled weapon-pointer reloads (sp+12/sp+40) still take a0,a0,v0 instead of a0,v1,v0.",
   "s3_r28_helperCC": "33: the whole residual is one register - pseudo 365 (leftWeapon vtable lo_sum, local to block 36) gets v0 from local-alloc (orig v1), so the reload of the hoisted high part (p396) takes v1 and the round-robin over spill regs [v0,v1,a0] shifts (ours v1,v0,v1,a0; orig v0,v1,v0,v1), reproducing every later diff incl. the 24(sp) reload. Needs v0 occupied across insns 801-802 or a v1 preference for 365. h1 (field3d0 after the setters) 31 with a different residual.",
   "s3_r28_helperEE": "Block 36 has only two local qtys (363 at 791-792, 365 at 801-802), not overlapping; nothing holds v0 at 801-802; 396 is global so 365 cannot tie to it; local-alloc gives a v1 suggestion only when the dying input or copy target is hard v1, which nothing creates before reload. No plain-C++ route found.",
-  "s3_r30_helperAS": "Block 36 holds only qtys 363/365; everything else live there is global, spilled or a constant store; 365 takes v1 only with a higher-priority local or live hard v0 over insns 801-802 or a v1 copy suggestion - no source construct found. The ctor body is in include/158_HumanObj.h (shared with Scene00)."
+  "s3_r30_helperAS": "Block 36 holds only qtys 363/365; everything else live there is global, spilled or a constant store; 365 takes v1 only with a higher-priority local or live hard v0 over insns 801-802 or a v1 copy suggestion - no source construct found. The ctor body is in include/158_HumanObj.h (shared with Scene00).",
+  "r5_s5_r18": "s5 r18 helper AP: stays 33. After InitEnvelope the leftWeapon vtable lo_sum (pseudo 365) gets v0 not v1, shifting the round-robin spill reload registers.",
+  "s4_r32": "Stays 33 (s4 helper; field3d0 = 0 last gives 32 but the vtable still gets lui v1 and the store moves, not installed). Pointer assigned twice (p = &rightWeapon; ... p = &leftWeapon) 36; leftWeapon pointer locals 33; body orders 39-86; direct field stores 101. lalloc_sim2 (with insn/i accepted) reproduces block 36: 363 and 365 both v0, 365's range [14,22) with no reg in v0 across it. From the original's spill-reg order, 365 must be v1 with v0 free at insn 801; only a qty already in v0, born right after 802 and later deleted, fits; no plain-C++ source found. The class is in include/158_HumanObj.h (shared with Scene00).",
+  "s2_r108": "MATCH after main made CLightModelObj::InitEnvelope bool (s3 finding): the call return value changes the register choice in the inlined ctor. No source change here."
 }

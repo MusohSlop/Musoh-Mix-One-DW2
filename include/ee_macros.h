@@ -188,6 +188,24 @@ static __inline__ void ee_unit_matrix(void *matrix)
         : : "r"(matrix) : "memory");
 }
 
+/* ee_unit_matrix_nomem: ee_unit_matrix without the "memory" clobber (same reason and rule as ee_copy16_nomem):
+   the clobber makes postreload reload_cse forget the register copy of the spilled matrix address; Bri_init keeps
+   daddu a1,v1,zero for sceVu0RotMatrix. Same instruction text. Use only where it gives a byte MATCH. */
+static __inline__ void ee_unit_matrix_nomem(void *matrix)
+{
+    __asm__ volatile(
+        "vsub.xyzw vf4, vf0, vf0\n\t"
+        "vadd.w vf4, vf4, vf0\n\t"
+        "vmr32.xyzw vf5, vf4\n\t"
+        "vmr32.xyzw vf6, vf5\n\t"
+        "vmr32.xyzw vf7, vf6\n\t"
+        "sqc2 vf4, 48(%0)\n\t"
+        "sqc2 vf5, 32(%0)\n\t"
+        "sqc2 vf6, 16(%0)\n\t"
+        "sqc2 vf7, 0(%0)"
+        : : "r"(matrix));
+}
+
 /* ------------------------------------------------------------------------------------------
  * Scalar helpers through COP1 <-> EE t1/t2 <-> VU0
  * ------------------------------------------------------------------------------------------ */
@@ -485,6 +503,32 @@ EE_VU0_CLIP_BBOX8_WCM(ee_vu0_clip_bbox8_wcm2, "vf5", "vf6", "vf7", "vf8")
         "lqc2 vf26, 0(%4)\n\tlqc2 vf27, 16(%4)\n\tlqc2 vf28, 32(%4)" \
         : : "r"(m0), "r"(m1), "r"(m2), "r"(m3), "r"(m4) : "memory")
 
+/* EE_VU0_COLLISION_PROJECT_FLAGS (statement macro): project position and position + velocity through
+   the matrices EE_VU0_LOAD_MATRIX_BLOCK19 left in VF18..VF21 and VF10..VF13, store both projections
+   and their difference, and return the CLIP flags split into the previous (bits 6..11) and current
+   (bits 0..5) point.
+   Models: lqc2 vf1,0(position) ; lqc2 vf2,0(velocity) ; vmulax/vmadday/vmaddaz/vmaddw vf4 by VF18..21 ;
+           vadd.xyz vf8,vf1,vf2 ; the same chain by VF10..13 into vf5 ; sqc2 vf4,0(previous) ;
+           vclipw.xyz vf4,vf0w ; vclipw.xyz vf5,vf0w ; vsub.xyzw vf6,vf4,vf5 ; sqc2 vf5,0(current) ;
+           vnop ; vmove.xyzw vf7,vf5 ; vnop ; sqc2 vf6,0(delta) ; cfc2 rA,$vi18 ; andi rB,rA,0x3f ;
+           andi rA,rA,0xfc0
+   Evidence: 1 occurrence (CCylinderCollisionObject::CollideWithParticle 0x2e8628, s2 helper hI, whole
+   object MATCH). Reopened under WORKFLOW_V2 decision 10 (Daniel, 11-26 00:17Z; the coordinator's
+   11-25 "lead only" NO is withdrawn). Devices, so a unit using it is tier exact-macro and names them:
+   the two scalar andi sit in the asm text, and the asm is neither volatile nor clobbers memory
+   although it writes three vectors. The case for that form is hI's sched2 priority argument
+   (s2 round report, r107); the C-only forms stayed at 33. */
+#define EE_VU0_COLLISION_PROJECT_FLAGS(prev_flags, cur_flags, position, velocity, previous, current, delta) \
+    __asm__( \
+        "lqc2 vf1, 0(%2)\n\tlqc2 vf2, 0(%3)\n\t" \
+        "vmulax.xyzw ACC, vf18, vf1x\n\tvadd.xyz vf8, vf1, vf2\n\t" \
+        "vmadday.xyzw ACC, vf19, vf1y\n\tvmaddaz.xyzw ACC, vf20, vf1z\n\tvmaddw.xyzw vf4, vf21, vf0w\n\t" \
+        "vmulax.xyzw ACC, vf10, vf8x\n\tvmadday.xyzw ACC, vf11, vf8y\n\tvmaddaz.xyzw ACC, vf12, vf8z\n\tvmaddw.xyzw vf5, vf13, vf0w\n\t" \
+        "sqc2 vf4, 0(%4)\n\tvclipw.xyz vf4, vf0w\n\tvclipw.xyz vf5, vf0w\n\tvsub.xyzw vf6, vf4, vf5\n\t" \
+        "sqc2 vf5, 0(%5)\n\tvnop\n\tvmove.xyzw vf7, vf5\n\tvnop\n\tsqc2 vf6, 0(%6)\n\tcfc2 %0, $vi18\n\tandi %1, %0, 0x3f\n\tandi %0, %0, 0xfc0" \
+        : "=r"(prev_flags), "=r"(cur_flags) \
+        : "r"(position), "r"(velocity), "r"(previous), "r"(current), "r"(delta))
+
 /* ------------------------------------------------------------------------------------------
  * EE_EXIT_HANDLER (statement macro): return from an interrupt handler, Sony SDK ExitHandler().
  * Models: sync ; ei   (0000000f, 42000038 with assembler 991111a)
@@ -775,13 +819,13 @@ static __inline__ void ee_vu0_store_vumem(const void *vec, float addr)
         "vaddw.xyzw $vf31, $vf31, $vf0w" \
         : : "r"(sc), "r"(cc), "r"(m1), "r"(at), "r"(pi2), "r"(pi), "r"(mpi), "r"(hpi))
 
-/* ee_vu0_apply_matrix_trans (PROVISIONAL: no byte-identical user yet; requested by wave-6 big5d):
+/* ee_vu0_apply_matrix_trans (requested by wave-6 big5d; byte-identical user: calc_unit_matrix):
    out = m * n[3] (the translation row, offset 48, of a second matrix n), via vf1..vf4 / vf8.
    Models: lqc2 vf1,0(m) ; lqc2 vf2,16(m) ; lqc2 vf3,32(m) ; lqc2 vf4,48(m) ; lqc2 vf8,48(n) ;
            vmulax.xyzw ACC,vf1,vf8x ; vmadday.xyzw ACC,vf2,vf8y ; vmaddaz.xyzw ACC,vf3,vf8z ;
            vmaddw.xyzw vf12,vf4,vf8w ; vnop ; vnop ; vnop ; sqc2 vf12,0(out)
    Evidence: 1 occurrence (calc_unit_matrix 0x211510); GPRs compiler-allocated.
-   Proved by: (pending: calc_unit_matrix). */
+   Proved by: calc_unit_matrix. */
 static __inline__ void ee_vu0_apply_matrix_trans(void *out, const void *m, const void *n)
 {
     __asm__ volatile(
@@ -816,13 +860,13 @@ static __inline__ void ee_vu0_apply_matrix_trans(void *out, const void *m, const
         "sq $6, 0(%0)\n\tsq $7, 16(%0)\n\tsq $8, 32(%0)\n\tsq $9, 48(%0)" \
         : : "r"(dst), "r"(src) : "$6", "$7", "$8", "$9", "memory")
 
-/* ee_vu0_store_vumem_viadd (PROVISIONAL: no byte-identical user yet; requested by wave-6 big5d):
+/* ee_vu0_store_vumem_viadd (requested by wave-6 big5d; byte-identical user: init_charsel):
    the ee_vu0_store_vumem sequence with `viadd vi1,vi0,vi1` and two vnops in place of the
    second three-vnop run.
    Models: lqc2 vf1,0(vec) ; mfc1 t1,f ; qmtc2 t1,vf2 ; vftoi0.xyzw vf2,vf2 ; vnop x3 ;
            vmtir vi1,vf2x ; viadd vi1,vi0,vi1 ; vnop ; vnop ; vsqi.xyzw vf1,(vi1++)
    Evidence: 1 occurrence (init_charsel 0x295ffc); t1 as in ee_vu0_store_vumem.
-   Proved by: (pending: init_charsel). */
+   Proved by: init_charsel. */
 static __inline__ void ee_vu0_store_vumem_viadd(const void *vec, float addr)
 {
     __asm__ volatile(

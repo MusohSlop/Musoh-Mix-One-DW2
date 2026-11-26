@@ -4,7 +4,7 @@
 # .note.gnu.build-id still depends on OUT_DIR (the pinned ones were built with OUT_DIR
 # /home/user/dw2/toolchain-src/final2/<variant>). Compare other builds after
 # objcopy --remove-section=.note.gnu.build-id.
-# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT [TARGETS]   (VARIANT: plain | divs | shortloop | shortloop-recount | olddor | divs-olddor)
+# usage: build_variant.sh SRC_TREE OUT_DIR VARIANT [TARGETS]   (VARIANT: plain | divs | shortloop | shortloop-recount | olddor | divs-olddor | divs-1104 | divs-1104-easm | divs-1104-easmdel | divs-1104-eglue | divs-1104-eglue-easm | divs-1104-edetach | divs-1104-edetach-easm | divs-1104-edetach-easmdel)
 #   TARGETS   space-separated frontends to build (default "cc1"; "cc1 cc1plus" adds the C++ frontend)
 #   SRC_TREE  pristine checkout of tag src-2.9-ee-990721 (commit 0c1831e73679ff6f19bcd5e20d0cc320137f8579)
 #   OUT_DIR   scratch build directory (created; must not exist)
@@ -33,19 +33,50 @@ case $VARIANT in
   # 08 for combined input-output reloads and the inoperative half combine_reloads leaves,
   # 11 for an equivalent register the insn's own output lands in (emit the input reload),
   # 12 for the same case through reg_last_reload_reg (no inheritance, fresh reload not recorded),
-  # 13 except that a constant input's fresh reload is still recorded.
+  # 13 except that a constant input's fresh reload is still recorded,
+  # 14 as 11 for an equivalent register that is neither live before the insn nor a spill register.
   olddor) patch -p1 < "$PATCHES/07-reload-olddor.patch"
     patch -p1 < "$PATCHES/08-reload-inout.patch"
     patch -p1 < "$PATCHES/11-reload-equiv-output.patch"
     patch -p1 < "$PATCHES/12-reload-output-inherit.patch"
-    patch -p1 < "$PATCHES/13-reload-output-inherit-const.patch" ;;
+    patch -p1 < "$PATCHES/13-reload-output-inherit-const.patch"
+    patch -p1 < "$PATCHES/14-reload-equiv-dead.patch" ;;
   # As olddor, plus the div.s/sqrt.s/rsqrt.s "nop; nop" prefix of divs.
   divs-olddor) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
     patch -p1 < "$PATCHES/07-reload-olddor.patch"
     patch -p1 < "$PATCHES/08-reload-inout.patch"
     patch -p1 < "$PATCHES/11-reload-equiv-output.patch"
     patch -p1 < "$PATCHES/12-reload-output-inherit.patch"
-    patch -p1 < "$PATCHES/13-reload-output-inherit-const.patch" ;;
+    patch -p1 < "$PATCHES/13-reload-output-inherit-const.patch"
+    patch -p1 < "$PATCHES/14-reload-equiv-dead.patch" ;;
+  # 02 plus the historical 4 November 1999 reload fix (15); none of the reconstructed rules 07 to 14.
+  divs-1104) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
+    patch -p1 < "$PATCHES/15-reload-reg-used.patch" ;;
+  # divs-1104 plus 16: after reload an asm with an empty template takes no sched2 issue slot
+  # (16b also deletes such asms before sched2). Reconstructions for zero-byte FAKEMATCH devices, not historical.
+  divs-1104-easm|divs-1104-easmdel) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
+    patch -p1 < "$PATCHES/15-reload-reg-used.patch"
+    patch -p1 < "$PATCHES/16-sched-empty-asm.patch"
+    if [ "$VARIANT" = divs-1104-easmdel ]; then
+      patch -p1 < "$PATCHES/16b-sched2-delete-empty-asm.patch"
+    fi ;;
+  # divs-1104 plus 17: before reload a non-volatile empty-template asm on pseudo operands (outputs also inputs) takes no
+  # part in sched1 beyond staying after its operands' setters (it stays right after the insn before it); after reload it
+  # is scheduled as stock (-eglue) or with 16's no-slot rule (-eglue-easm). 17b: flow never deletes such an asm as dead.
+  # 17c (-edetach, -edetach-easm): such an asm is taken out of the insn chain for sched1 instead (its deaths go to the
+  # insn before it that reads the register last) and put back right after the insn before it once sched1 is done.
+  # 17d (same two): an output-less empty asm with register inputs, asm("" :: "r"(v)), is no scheduling barrier in
+  # either pass and is taken out of sched1 (or glued) like the others; it only adds a reference to each input.
+  # -edetach-easmdel: -edetach-easm plus 16b, so every empty-template asm (17c's reattached ones too) is deleted at the
+  # start of sched2; before reload it is -edetach.
+  divs-1104-eglue|divs-1104-eglue-easm|divs-1104-edetach|divs-1104-edetach-easm|divs-1104-edetach-easmdel) patch -p1 < "$PATCHES/02-divs-nopnop.patch"
+    patch -p1 < "$PATCHES/15-reload-reg-used.patch"
+    case $VARIANT in *-easm|*-easmdel) patch -p1 < "$PATCHES/16-sched-empty-asm.patch" ;; esac
+    case $VARIANT in *-easmdel) patch -p1 < "$PATCHES/16b-sched2-delete-empty-asm.patch" ;; esac
+    patch -p1 < "$PATCHES/17-sched1-glue-empty-asm.patch"
+    patch -p1 < "$PATCHES/17b-flow-keep-glued-asm.patch"
+    case $VARIANT in *-edetach*) patch -p1 < "$PATCHES/17c-sched1-detach-glued-asm.patch"
+      patch -p1 < "$PATCHES/17d-sched-bare-empty-asm.patch" ;; esac ;;
   *) echo "unknown variant $VARIANT" >&2; exit 2 ;;
 esac
 HOSTCC="gcc -m32 -std=gnu89 -fcommon -w -O1 -fno-strict-aliasing -fwrapv -fno-delete-null-pointer-checks -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=0 -fno-stack-protector -fno-pie"

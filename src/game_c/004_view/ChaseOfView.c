@@ -15,7 +15,6 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
     int ground;
     int *groundp;
     float r = view->fac;
-    int one = 1;
     float y, dist, dx;
 
     ee_copy16(v, &view->zd);
@@ -24,11 +23,15 @@ static __inline__ void circle_of_view_target(View *view, VuVector target, float 
     v[0] = ee_vu0_sin(ang) * r;
     v[1] = 0.0f;
     v[2] = ee_vu0_cos(ang) * r;
+    y = view->pos.v.y;
     v[3] = 0.0f;
-    ee_vadd_xyzw(&view->pos, target, v);
+    /* FAKEMATCH: the no-clobber vadd variant (MATCH-only rule in ee_macros.h); the original shows no clobber effect: in the inline copies
+       reload_cse drops this pos.y store and flow2 its load (CircleOfView_Target keeps both). */
+    ee_vadd_xyzw_nomem(&view->pos, target, v);
+    view->pos.v.y = y;
     groundp = &ground;
-    ground = one;
-    y = get_height2(view->pos.f, normal, &groundp, one) - 30.0f;
+    ground = 1;
+    y = get_height2(view->pos.f, normal, &groundp, 1) - 30.0f;
     if (y < view->pos.v.y)
         view->pos.v.y = y;
     ee_vsub_xyzw(d, &view->at, &view->pos);
@@ -127,10 +130,7 @@ static __inline__ float *rear_offset(float *v, float t, float dist)
         r_ = (dist_ - cur_) * rate_ + cur_; \
         ee_vsub_xyzw(d_, &(view)->pos, target); \
         base_ = ee_vu0_atan2(d_[0], d_[2]); \
-        a_ = (ang) - base_ - 3.1415927f; \
-        if (ee_fabs_mask(a_) > 6.2831855f) \
-            a_ -= (int)((a_) / (6.2831855f)) * 6.2831855f; \
-        a_ = wrap_angle(a_); \
+        a_ = norm_angle((ang) - base_ - 3.1415927f); \
         if (!(ee_fabs_mask(a_) < 0.06283186f)) { \
             t_ = (dir)[1]; \
             rear_offset(v_, t_, dist_); \
@@ -170,9 +170,14 @@ static __inline__ int view_in_yz(View *view, VuVector target)
     return 1;
 }
 
+static __inline__ void vu0_add_vector(float *out, float *left, float *right)
+{
+    EE_VADD_XYZW(out, left, right);
+}
+
 /* Keep the view between near and far of the target in the xz plane, height unchanged. The original
    keeps two copies of this tail (0x2058c8 and 0x205978), so each range gets its own helper and the near
-   one uses the call-site vadd form; with one shared helper the tails are cross-jumped into one. */
+   one adds through vu0_add_vector (other asm line); with one shared helper the tails are cross-jumped. */
 static __inline__ void clamp_view_far(View *view, VuVector target, float range)
 {
     VuVector v;
@@ -193,7 +198,7 @@ static __inline__ void clamp_view_near(View *view, VuVector target, float range)
     v[1] = 0.0f;
     sceVu0Normalize(v, v);
     sceVu0ScaleVector(v, v, range);
-    EE_VADD_XYZW(&view->pos, target, v);
+    vu0_add_vector(view->pos.f, target, v);
     view->pos.v.y = y;
 }
 
@@ -307,12 +312,15 @@ void ChaseOfView(VuVector target, VuVector dir, float off, float near, float far
             RangeOfView_Target(view, target);
         }
     } else if (view->i9c) {
-        float *dv = view->v80.f;
+        if (speed < 15.0f) {
+            float *dv = view->v80.f;
 
-        if (speed < 15.0f)
             MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (30.0f)))
-        else
+        } else {
+            float *dv = view->v80.f;
+
             MOVE_REAR_OF_TARGET(view, target, dv, dv[1], (near + far) * 0.5f, ((view->f90) / (30.0f)))
+        }
     } else if (c0)
         found = colli_check_transparent(target, view->pos.f, hit, n0);
     dist = near;

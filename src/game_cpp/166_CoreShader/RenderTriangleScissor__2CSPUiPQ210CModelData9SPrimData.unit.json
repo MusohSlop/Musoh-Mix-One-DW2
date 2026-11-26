@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a",
+    "2.9-ee-991111-01-swap",
     "--language",
     "c++",
     "--flag=-fno-exceptions"
@@ -18,8 +18,7 @@
     "0x2efd08"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 36,
+  "state": "exact",
   "clip_history_update": "Shift the clip history when adding the newest six flags. This preserves the three-vertex clip history at each test. The candidate gains 106 matching words at their original offsets and loses six, bringing coverage from 63 to 163 of 301. All 17 relocations resolve. The alignment score increases from 221 to 241.",
   "clip_matrix_lifetime": "Initialize the vertex cursor before clearing the done flags and capture the clip matrix before reading the vertex. The first 54 relocated instructions match at their original offsets. The checker resolves all 17 relocations.",
   "position_cursor_and_vertex_gather": "Advance the position cursor at the loop latch and gather the three nodes by ascending source index. The checker resolves all 17 relocations.",
@@ -47,5 +46,7 @@
   "s4_r24b": "Helper round (about 60 variants, olddor still 28). Lead c4 (32, kept in s4 scratch as rts_c4_keep.cpp): no pr in the set block, pr = pset before pr->Reset(), ScissorTriangle(p, primReg, &set). That fixes 0x1c4 (one dependent, so the source-order tie wins) and 0x39c (destination's copy no longer kills the PRE reg), but swaps spill/remat roles (Reset's a0 becomes lw 12856; ScissorTriangle's a2 becomes addiu sp,4320). sched1 rank_for_schedule: priority, then reg weight (sets minus REG_DEAD/UNUSED), then dependent count, then source order. color.z reorders 54-71; final CopyVector from &pt->x 152-156.",
   "r5_s5_hK": "s5 r16 helper K: alias-set sweep (15 union/enum views of color/st/uv/done/p/prim->size): no gain, 36. The two dead spill stores need the olddor profile.",
   "s4_r27": "No gain (36 / 28 olddor; s4 helper). sched1 is haifa: 0x1c4 &set insn 281 has 3 dependents (pr copy, PRE-reg copy, jump) vs k = i-2's 2; 0x39c destination's copy kills its source (weight 0) and beats m = 0 (weight 1). Every variant fixing both (c4; ScissorTriangle(&set): 32 olddor / 40) hands the stack slot to Reset instead of ScissorTriangle. Non-REG_EQUAL m init does not fold here (gcse/loop move (u8)x first: 225-259); b2's m/destination swap is regs_someone_prefers (destination's merged a0 preference), not priority. color x,y,z,w order 54 olddor; e21 37 olddor / 45 (only pt/l s2/s3 left).",
-  "r5_s5_r18": "s5 r18 helper AD: no same-TU exact unit uses olddor (exact CoreShader siblings are on 991111), so the two dead lui spill stores can't match on the pinned profile; stays 36."
+  "r5_s5_r18": "s5 r18 helper AD: no same-TU exact unit uses olddor (exact CoreShader siblings are on 991111), so the two dead lui spill stores can't match on the pinned profile; stays 36.",
+  "s4_r32": "Stays 36 on 990721 and divnop (s4 helper): eight color.z = 0 positions 62-87; final CopyVector source out - 4 36, (float *)pt 161; eight ps2/destination/ScissorTriangle-arg forms 36-108; integer build for destination 36; the two dead spill stores at 0xe8/0xf0 stay unreachable on the pinned profile.",
+  "s2_r107_hH": "MATCH under the TU profile (hH; rerun by s2). Natural rewrite: inline CVector operator= over sceVu0CopyVector returning *this, inline Init() over Reset() (an inline member that only makes a call was inlined when it returns a value), indexed clamp loop and triangle destination (loop.c givs), int k in the for, one packet cursor for uv/colors/xyz (hH: gcse table 115 -> 117 buckets gives the spill-slot order). Two FAKEMATCH tags: pset, and the n / m++ triangle indices."
 }

@@ -1,7 +1,81 @@
 /* ClothObj.cpp: CClothObj::Update — fixed-vertex velocities, simulation step, packet refresh. */
 #include "141_ClothObj.h"
 
-#define FIXP(prims)     CLOTH_PACKET_BEGIN(prims) \
+template <class T> static inline void SetBeginOf(CUt::CPtrArray2<T, 4096> &a, T **it)
+{
+    /* FAKEMATCH: (never & 2) is 0; x stays a copy pseudo of it, and the dead store
+       ends the block so combine cannot fold the copy into the m_begin store.  The dead
+       store's two loads are block locals in v0/v1 while x is live, so x takes a0 */
+    int never = (int)it != 0;
+    T **x = it + (never & 2);
+    {
+        int never2 = (int)it > 0;
+        if (never2 & 2)
+            a.m_item[0] = (T *)((int)a.m_item[1] + (int)a.m_item[2]);
+    }
+    a.m_begin = x;
+}
+
+template <class T> static inline void SetBeginOfA(CUt::CPtrArray2<T, 4096> &a, T **it)
+{
+    /* FAKEMATCH: as SetBeginOf; a second dead store ends the block after the m_begin
+       store, so sched1 cannot hoist End()'s m_count load above it */
+    int never = (int)it != 0;
+    T **x = it + (never & 2);
+    {
+        int never2 = (int)it > 0;
+        if (never2 & 2)
+            a.m_end = 0;
+    }
+    a.m_begin = x;
+    {
+        int never3 = (int)it < 0;
+        if (never3 & 2)
+            a.m_end = 0;
+    }
+}
+
+template <class T> static inline void DeadPre(CUt::CPtrArray2<T, 4096> &a, T **it)
+{
+    /* FAKEMATCH: a dead store (never0 & 2 is 0) through the spilled m_prim2 base; its
+       one reload is deleted with the block but advances reload's round-robin, so the
+       next movstr scratches start at a1 */
+    int never0 = (int)it < 0;
+    if (never0 & 2)
+        a.m_end = 0;
+}
+
+#define CLOTH_PACKET_BEGIN_C(prims)                                             \
+    for (it = (prims).m_item, SetBeginOfA(prims, it); it != (prims).End(); it++) { \
+        CClothPrim *prim = *it;                                                 \
+        prim->index = (prim->index + 1) % 2;                                    \
+        SClothTex *tex = prim->tex;                                             \
+        int n = tex->VertexCount();                                             \
+        unsigned int *index = tex->addr + tex->size * 4;
+
+#define CLOTH_PACKET_BEGIN_B(prims)                                             \
+    for (DeadPre(prims, it), it = (prims).m_item, SetBeginOf(prims, it); it != (prims).End(); it++) { \
+        CClothPrim *prim = *it;                                                 \
+        prim->index = (prim->index + 1) % 2;                                    \
+        SClothTex *tex = prim->tex;                                             \
+        int n = tex->VertexCount();                                             \
+        unsigned int *index = tex->addr + tex->size * 4;
+
+#define CLOTH_UPDATE_PACKET_B(prims)                                            \
+    CLOTH_PACKET_BEGIN_C(prims)                                                 \
+        float *p = (float *)prim->buf[prim->index];                             \
+        p++;                                                                    \
+        for (int k = 0; k < n; k++) {                                           \
+            const CVector &v = GetPosition(index[k]);                           \
+            *p++ = v.v[0]; *p++ = v.v[1]; *p++ = v.v[2];                        \
+        }                                                                       \
+        for (int k = 0; k < n; k++) {                                           \
+            const CVector &v = GetNormal(index[k]);                             \
+            *p++ = v.v[0]; *p++ = v.v[1]; *p++ = v.v[2];                        \
+        }                                                                       \
+    CLOTH_PACKET_END
+
+#define FIXP(BEGIN, prims)     BEGIN(prims) \
         SPacketVertex *p = (SPacketVertex *)prim->buf[prim->index]; \
         p = (SPacketVertex *)((unsigned int *)p + 1); \
         for (int k = 0; k < n; k++) { \
@@ -62,14 +136,14 @@ void CClothObj::Update()
         m_data->GetCurrentFixedVertex(*m_parent, m_pos, m_normal, true);
         if (m_frame < 2) {
             CLOTH_UPDATE_PACKET(m_prim)
-            CLOTH_UPDATE_PACKET(m_prim2)
+            CLOTH_UPDATE_PACKET_B(m_prim2)
         } else {
-            FIXP(m_prim)
-            FIXP(m_prim2)
+            FIXP(CLOTH_PACKET_BEGIN, m_prim)
+            FIXP(CLOTH_PACKET_BEGIN_B, m_prim2)
         }
     } else if (!m_frame) {
         CLOTH_UPDATE_PACKET(m_prim)
-        CLOTH_UPDATE_PACKET(m_prim2)
+        CLOTH_UPDATE_PACKET_B(m_prim2)
     }
     m_frame++;
 }

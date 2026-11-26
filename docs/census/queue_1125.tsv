@@ -1,0 +1,5 @@
+addr	symbol	size	tu	score	lane	fresh	family	siblings_exact	profile	unit
+0x276b20	Ls5Make	728	047_option.c	17	mid	0	Ls5Make	1	2.9-ee-990721-divnop-1104/2.9-ee-991111-01-swap/G8	src/game_c/047_option/Ls5Make.unit.json
+0x2011e0	SetGraphicMode	652	003_system.c	65	far	1	SetGraphic	1	2.9-ee-990721-divnop-1104/2.9-ee-991111-01-swap/G8	src/game_c/003_system/SetGraphicMode.unit.json
+0x276560	OMakeMsgVifgt	576	047_option.c	79	far	1	OMakeMsg	0	2.9-ee-990721-divnop-1104/2.9-ee-991111-01-swap/G8	src/game_c/047_option/OMakeMsgVifgt.unit.json
+0x25b448	KMakeSp	840	044_kanji.c	304	deep	0	KMakeSp	0	2.9-ee-990721-divnop-1104/2.9-ee-991111-01-swap/G8	src/game_c/044_kanji/KMakeSp.unit.json

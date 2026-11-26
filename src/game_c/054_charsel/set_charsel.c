@@ -18,6 +18,9 @@ extern void ClearDispModel(void *),GetOriginalWeaponID(int,int *,int *),run_fram
 struct DisplayWeapons;
 struct WeaponUnit;
 extern struct DisplayWeapons *SetDispModelWeapon(struct WeaponUnit *,int,int);
+#if DW2_REGION >= DW2_REGION_US
+extern void g_set_font_mojiF(void *,const char *,int,int,int,int,int,int,int,int);
+#endif
 extern void g_all_clear_font_moji(void *),KWindowPutType(int),g_kWindowCol(int,int);
 extern int g_set_font_moji(void *,const char *,int,int,int,int,int);
 extern char *g_stage_name(int,int,int,int);
@@ -37,28 +40,34 @@ static inline void PaintSelection(SelectionGouraud *packet,u64 rgba)
 }
 
 #define PLACE_CHARS(B,C) {float count=(C); \
- n=0;o=(B)->obj; \
- for(i=0;i<28;i++,o++){ \
+ o=(B)->obj;i=0;n=0; \
+ for(;i<28;i++,o++){ \
   m=&o->model; \
-  {float s,c,r; \
-  a=3.1415927f-(float)n*6.2831855f/count+(B)->target; \
-  ee_vu0_sincos_nomem(a,&s,&c); \
+  {float r; \
+  target=3.1415927f-(float)n*6.2831855f/count+(B)->target; \
+  ee_vu0_sincos_nomem(target,&s,&c); \
   r=(B)->radius; \
-  m->rot[1]=a;m->pos[1]=0;m->pos[3]=1.0f;m->rot[0]=0; \
+  m->rot[1]=target;m->pos[1]=0;m->pos[3]=1.0f;m->rot[0]=0; \
   m->pos[0]=r*s;m->pos[2]=r*c;m->rot[2]=0;m->rot[3]=1.0f; \
   } \
   if(can_use_char[g_csel_char_table[i][0]])n++; \
  } \
  }
+static inline float get_target(float d,float f,float target)
+{
+  if(d>3.1415927f)return (d-6.2831855f)*f/10.0f+target;
+  else if(d<=-3.1415927f)return (d+6.2831855f)*f/10.0f+target;
+  else return d*f/10.0f+target;
+}
 void set_charsel(void)
 {
- int chara,col,row,du,dv,n,i,w0,w1,t,a2;
+ int chara,dv,n,i,w0,w1,t;
  u64 c64;
  char *pk,*p0,*p1,*q0;
  CselObj *o;
  SelectionGouraud *side,*sd;
- float target,d,f;
- float a,s,c,r;CselModel *m;
+ float target,d,f,s,c;
+ CselModel *m;
  pk=csel_buff->pkt[*(int *)0x70003ffc];
  chara=g_csel_char_table[csel_buff->selected][0];
  csel_buff->vec[0]=gstatus.record[chara].kills*21/400*6;
@@ -69,61 +78,55 @@ void set_charsel(void)
  U16(pk,0x2d0)=(unsigned short)(gScreenX+cs_init_data[0x5a]+csel_buff->vec[0])<<4;
  p0=pk+0x320;
  U64(p0,0)=(U64(p0,0)&0xfff8001fffffffffULL)|(U64(gulClutData,(chara<<5)+0x1120)>>6<<37);
+ {int row,col;
  row=chara/8;
  col=chara-row*8;
- du=(cs_init_data[0x72]-cs_init_data[0x70])*col;
+ i=(cs_init_data[0x72]-cs_init_data[0x70])*col;
  dv=(cs_init_data[0x73]-cs_init_data[0x71])*row;
- csel_buff->vec[0]=cs_init_data[0x70]+du;
+ csel_buff->vec[0]=cs_init_data[0x70]+i;
  csel_buff->vec[1]=cs_init_data[0x71]+dv;
- csel_buff->vec[2]=cs_init_data[0x72]+du;
- csel_buff->vec[3]=cs_init_data[0x73]+dv;
+ csel_buff->vec[2]=cs_init_data[0x72]+i;
+ csel_buff->vec[3]=cs_init_data[0x73]+dv;}
  g_ivector_SLL_4(csel_buff->vec);
  g_set_SprtUV(p0,csel_buff->vec);
+ {int row,col;
  i=g_csel_char_table[csel_buff->selected][1];
- row=i/4;
- col=i-row*4;
  p0=pk+0x2e0;
  U64(p0,0)=(U64(p0,0)&0xfff8001fffffffffULL)|(U64(gulClutData,(i<<5)+0x2620)>>6<<37);
+ row=i/4;
+ col=i-row*4;
+ i=(cs_init_data[0x69]-cs_init_data[0x67])*col;
  dv=(cs_init_data[0x6a]-cs_init_data[0x68])*row;
- du=(cs_init_data[0x69]-cs_init_data[0x67])*col;
+ csel_buff->vec[0]=cs_init_data[0x67]+i;
  csel_buff->vec[1]=cs_init_data[0x68]+dv;
- csel_buff->vec[3]=cs_init_data[0x6a]+dv;
- csel_buff->vec[2]=cs_init_data[0x69]+du;
- csel_buff->vec[0]=cs_init_data[0x67]+du;
+ csel_buff->vec[2]=cs_init_data[0x69]+i;
+ csel_buff->vec[3]=cs_init_data[0x6a]+dv;}
  g_ivector_SLL_4(csel_buff->vec);
  g_set_SprtUV(p0,csel_buff->vec);
  cs_set_rgb0((u64 *)(pk+0x6c0));
  if(csel_buff->timer>0){
-  t=csel_buff->timer-1;csel_buff->timer=t;
-  if(t>=6)n=10-t;else n=t;
+  csel_buff->timer--;
+  if(csel_buff->timer>5)n=10-csel_buff->timer;else n=csel_buff->timer;
   t=n*192/5+64;
-  c64=(u64)t|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
   for(i=0;i<2;i++){
    q0=pk+0x4f0+i*0x70;
+   c64=(u64)t|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
    p1=pk+0x5d0+i*0x70;
    if(csel_buff->direction==2){q0=pk+0x5d0+i*0x70;p1=pk+0x4f0+i*0x70;}
    U64(q0,0x58)=c64;U64(q0,0x40)=c64;U64(q0,0x28)=c64;U64(q0,0x10)=c64;
    U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;U64(p1,0x10)=0x180404040ULL;
   }
-  f=(float)csel_buff->timer;
-  target=(float)csel_buff->slot*6.2831855f/(float)csel_buff->count;
-  d=csel_buff->previous-target;
-  if(d>3.1415927f)csel_buff->target=(d-6.2831855f)*f/10.0f+target;
-  else if(d<=-3.1415927f)csel_buff->target=(d+6.2831855f)*f/10.0f+target;
-  else csel_buff->target=d*f/10.0f+target;
+  {CselBuff *b=csel_buff;target=(float)b->slot*6.2831855f/(float)b->count;d=b->previous-target;f=b->timer;b->target=get_target(d,f,target);}
   PLACE_CHARS(csel_buff,(float)csel_buff->count);
  }
  else{
   float cnt=(float)csel_buff->count;
-  target=(float)csel_buff->slot*6.2831855f/cnt;
-  csel_buff->target=target;
   csel_buff->direction=0;
-  csel_buff->previous=target;
+  csel_buff->previous=csel_buff->target=(float)csel_buff->slot*6.2831855f/cnt;
   PLACE_CHARS(csel_buff,cnt);
   for(i=0;i<4;i++){p1=pk+0x4f0+i*0x70;U64(p1,0x58)=0x180404040ULL;U64(p1,0x40)=0x180404040ULL;U64(p1,0x28)=0x180404040ULL;U64(p1,0x10)=0x180404040ULL;}
  }
- o=csel_buff->obj;
- for(i=0;i<28;i++,o++){
+ for(i=0,o=csel_buff->obj;i<28;i++,o++){
   CselModel *mm=&o->model;
   if(can_use_char[g_csel_char_table[i][0]]){
    if(mm->shown){if(mm->pos[2]-csel_buff->cam_z>500.0f)ClearDispModel(mm->disp);}
@@ -132,20 +135,33 @@ void set_charsel(void)
  }
  for(i=27,o=csel_buff->obj;i>=0;i--,o++)run_frame0(&o->model);
  g_all_clear_font_moji(csel_buff->font);
- KWindowPutType(2);g_kWindowCol(15,15);
+ CSEL_PUT_TYPE(2);g_kWindowCol(15,15);
+#if DW2_REGION >= DW2_REGION_US
+ g_set_font_moji(csel_buff->font,chara_name[chara],0xd0,0x16c,0xf0,0x1c,0);
+#else
  g_set_font_moji(csel_buff->font,chara_name[chara],0xd0,0x16c,0x48,0x18,1);
- KWindowPutType(0);
+#endif
+ CSEL_PUT_TYPE(0);
  if(csel_buff->selecting_side==0){
   for(i=0;i<6;i++)PaintSelection(((SelectionGouraud *)(pk+0xb80)+i),0x100000000ULL);
   return;
  }
- KWindowPutType(2);g_kWindowCol(15,15);
+ CSEL_PUT_TYPE(2);g_kWindowCol(15,15);
+#if DW2_REGION >= DW2_REGION_US
+ /* US: the VS line is drawn with g_set_font_mojiF and its 16 x 24 glyph size. */
+ g_set_font_mojiF(csel_buff->font,"V.S.",0x120,0xf2,0x40,0x18,16,24,1,0);
+ if(maindata.stage==CSEL_STAGE_FREE)i=ssel_buff->current;else i=maindata.scenario;
+ if(chara==15&&csel_buff->side==1)g_set_font_mojiF(csel_buff->font,g_stage_name(0,i,16,0),0x36,0xee,0xe4,0x18,16,24,1,0);
+ else g_set_font_mojiF(csel_buff->font,g_stage_name(0,i,chara,0),0x36,0xee,0xe4,0x18,16,24,1,0);
+ g_set_font_mojiF(csel_buff->font,g_stage_name(1,i,chara,0),0x166,0xee,0xe4,0x18,16,24,1,0);
+#else
  g_set_font_moji(csel_buff->font,"VS",0x12a,0x122,0x2c,0x16,1);
- if(maindata.stage==6)i=ssel_buff->current;else i=maindata.scenario;
+ if(maindata.stage==CSEL_STAGE_FREE)i=ssel_buff->current;else i=maindata.scenario;
  if(chara==15&&csel_buff->side==1)g_set_font_moji(csel_buff->font,g_stage_name(0,i,16,0),0xc6,0x11e,0x60,0x1c,1);
  else g_set_font_moji(csel_buff->font,g_stage_name(0,i,chara,0),0xc6,0x11e,0x60,0x1c,1);
  g_set_font_moji(csel_buff->font,g_stage_name(1,i,chara,0),0x166,0x11e,0x60,0x1c,1);
- KWindowPutType(0);
+#endif
+ CSEL_PUT_TYPE(0);
  for(i=0;i<2;i++){
   sd=((SelectionGouraud *)(pk+0xb80)+i);
   sd->vertex[0].rgba=0x180600000ULL;
@@ -156,9 +172,6 @@ void set_charsel(void)
  for(i=2;i<6;i++){
   side=((SelectionGouraud *)(pk+0xb80)+i);
   set_ps_cursor(side,i);
-  t=csel_buff->frame*16%448;
-  if(t>223)t=479-t;else t+=32;
-  c64=(u64)0x20|(u64)t<<8|(u64)t<<16|(u64)0x80<<24|(u64)1<<32;
-  PaintSelection(side,c64);
+dv=csel_buff->frame*16%448;if(dv<=223)dv+=32;else dv=479-dv;PaintSelection(side,(u64)0x20|(u64)dv<<8|(u64)dv<<16|(u64)0x80<<24|(u64)1<<32);
  }
 }

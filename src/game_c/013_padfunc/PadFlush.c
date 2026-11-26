@@ -6,8 +6,7 @@ enum {
     PAD_PRESSURE_BUTTONS = 12,
     PAD_SAVED_SAMPLES = 3,
     PAD_STICK_CENTER = 127,
-    PAD_SAMPLE_INVALID = 255,
-    PAD_OUTPUT_ANALOG_OFFSET = 3 * sizeof(unsigned short) + 3 * sizeof(unsigned char)
+    PAD_SAMPLE_INVALID = 255
 };
 
 typedef struct {
@@ -36,77 +35,85 @@ typedef struct {
 
 extern PadOutput g_aPadData[PAD_PORTS];
 extern PadWork g_aPadWorkData[PAD_PORTS];
+extern unsigned int g_ui32Repeat1st, g_ui32Repeat2nd;
 extern int g_bSoftReset;
 
-static __inline__ void InvalidateWork(PadWork *work)
+static inline void ClearOutput(PadOutput *out)
 {
-    unsigned int j;
+    int i;
 
-    for (j = 0; j < PAD_DIGITAL_BUTTONS; j++) {
-        work->repeat.digitalCount[j] = 0;
-        work->repeat.digitalRepeat[j] = 0;
+    out->held = 0;
+    out->pressed = 0;
+    out->repeated = 0;
+    out->analogHeld = 0;
+    out->analogPressed = 0;
+    out->analogRepeated = 0;
+    for (i = 0; i < PAD_ANALOG_DIRECTIONS; i++)
+        out->analog[i] = 0;
+    for (i = 0; i < PAD_STICK_AXES; i++)
+        out->sticks[i] = PAD_STICK_CENTER;
+    for (i = 0; i < PAD_PRESSURE_BUTTONS; i++)
+        out->pressure[i] = 0;
+}
+
+static inline void InitWork(PadWork *work)
+{
+    unsigned int i;
+
+    for (i = 0; i < PAD_DIGITAL_BUTTONS; i++) {
+        work->repeat.digitalCount[i] = 0;
+        work->repeat.digitalRepeat[i] = 0;
     }
-    for (j = 0; j < PAD_ANALOG_DIRECTIONS; j++) {
-        work->repeat.analogCount[j] = 0;
-        work->repeat.analogRepeat[j] = 0;
+    for (i = 0; i < PAD_ANALOG_DIRECTIONS; i++) {
+        work->repeat.analogCount[i] = 0;
+        work->repeat.analogRepeat[i] = 0;
     }
-    for (j = 0; j < PAD_SAVED_SAMPLES; j++)
-        work->samples[j].error = PAD_SAMPLE_INVALID;
+    for (i = 0; i < PAD_SAVED_SAMPLES; i++)
+        work->samples[i].error = PAD_SAMPLE_INVALID;
     work->latest.error = PAD_SAMPLE_INVALID;
+}
+
+/* The inlined body of the exact SetPadRepeatVCount of this file. */
+static inline void SetRepeatVCount(unsigned int first, unsigned int second)
+{
+    int port, i;
+
+    g_ui32Repeat1st = first;
+    g_ui32Repeat2nd = second;
+    for (port = 0; port < PAD_PORTS; port++) {
+        PadWork *work = &g_aPadWorkData[port];
+
+        for (i = 0; i < PAD_DIGITAL_BUTTONS; i++) {
+            work->repeat.digitalCount[i] = 0;
+            work->repeat.digitalRepeat[i] = 0;
+        }
+        for (i = 0; i < PAD_ANALOG_DIRECTIONS; i++) {
+            work->repeat.analogCount[i] = 0;
+            work->repeat.analogRepeat[i] = 0;
+        }
+    }
+}
+
+static inline void ClearOutputs(void)
+{
+    unsigned int port;
+
+    for (port = 0; port < PAD_PORTS; port++)
+        ClearOutput(&g_aPadData[port]);
+}
+
+static inline void InitWorks(void)
+{
+    unsigned int port;
+
+    for (port = 0; port < PAD_PORTS; port++)
+        InitWork(&g_aPadWorkData[port]);
 }
 
 void PadFlush(void)
 {
-    unsigned int port, i;
-
-    for (port = 0; port < PAD_PORTS; port++) {
-        PadOutput *out = &g_aPadData[port];
-        /* Use the whole record for the descending byte cursors. */
-        unsigned char *bytes = (unsigned char *)out;
-        unsigned char *p, *pressure;
-        int k;
-
-        out->held = 0;
-        out->pressed = 0;
-        out->repeated = 0;
-        out->analogHeld = 0;
-        out->analogPressed = 0;
-        out->analogRepeated = 0;
-        p = bytes + PAD_OUTPUT_ANALOG_OFFSET + PAD_ANALOG_DIRECTIONS - 1;
-        for (k = PAD_ANALOG_DIRECTIONS - 1; k >= 0; k--, p--)
-            *p = 0;
-        pressure = bytes + PAD_OUTPUT_ANALOG_OFFSET + PAD_ANALOG_DIRECTIONS + PAD_STICK_AXES;
-        {
-            unsigned char neutral = PAD_STICK_CENTER;
-
-            p = bytes + PAD_OUTPUT_ANALOG_OFFSET + PAD_ANALOG_DIRECTIONS + PAD_STICK_AXES - 1;
-            for (k = PAD_STICK_AXES - 1; k >= 0; k--, p--)
-                *p = neutral;
-        }
-        pressure += PAD_PRESSURE_BUTTONS - 1;
-        for (k = PAD_PRESSURE_BUTTONS - 1; k >= 0; k--, pressure--)
-            *pressure = 0;
-    }
+    ClearOutputs();
     g_bSoftReset = 0;
-    for (i = 0; i < PAD_PORTS; i++)
-        InvalidateWork(&g_aPadWorkData[i]);
-    {
-        PadWork *rows = g_aPadWorkData;
-        int stride = sizeof(*rows);
-        int port, k;
-
-        for (port = 0; port < PAD_PORTS; port++) {
-            int offset = port * stride;
-            PadWork *work = (PadWork *)((unsigned char *)rows + offset);
-
-            for (k = 0; k < PAD_DIGITAL_BUTTONS; k++) {
-                work->repeat.digitalCount[k] = 0;
-                work->repeat.digitalRepeat[k] = 0;
-            }
-            for (k = 0; k < PAD_ANALOG_DIRECTIONS; k++) {
-                work->repeat.analogCount[k] = 0;
-                work->repeat.analogRepeat[k] = 0;
-            }
-        }
-    }
+    InitWorks();
+    SetRepeatVCount(g_ui32Repeat1st, g_ui32Repeat2nd);
 }

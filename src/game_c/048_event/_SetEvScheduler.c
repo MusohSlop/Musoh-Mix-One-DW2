@@ -213,6 +213,10 @@ void _SetEvScheduler(EventScript *arg0) {
     s16 *command;
     u8 repeats;
     u8 motion_id;
+    EventMotionActor *c4_actor;
+    EventMotionState *c4_work;
+    s8 c4_type, c4_horse_type;
+    u8 c4_horse_motion_id;
 
     event = arg0;
     if (gGameMode & 2) {
@@ -245,11 +249,7 @@ void _SetEvScheduler(EventScript *arg0) {
             if ((temp_v0 == 1) && (g_EventGetFadeFlag() == 0)) {
                 EndEventDeadFlag_rob = temp_v0;
                 EndEventDeadFlag_evcont[event->id] = temp_v0;
-                camera_pos = camera.pos.f;
-                camera_at = camera.at.f;
             } else {
-                camera_pos = camera.pos.f;
-                camera_at = camera.at.f;
                 while (event->frame > event->next_frame) {
                     switch (command[0]) {
                         case 0x0:
@@ -399,9 +399,9 @@ void _SetEvScheduler(EventScript *arg0) {
                             temp_a1_3 = *temp_s0_2;
                             var_f20 = (f32) FIELD(command, s16 *, 0xA);
                             var_f21 = (f32) FIELD(command, s16 *, 0x10);
+                            temp_f22 = EvBaseMATRIX[3][0];
                             temp_f23 = EvBaseMATRIX[3][1];
                             temp_f24 = EvBaseMATRIX[3][2];
-                            temp_f22 = EvBaseMATRIX[3][0];
                             if (temp_a1_3 == NULL) {
                                 actor = getList(5);
                                 if (actor != NULL) {
@@ -415,6 +415,13 @@ block_57:
                                 temp_s1_3 = &model->motion;
                                 if (model->motion.horse != NULL) {
                                     dismount_horse(model);
+                                }
+                                /* FAKEMATCH: parent_horse is a byte, so this never runs. The second sets keep
+                                   sched1 from raising the three position loads above the conversions. */
+                                if (parent_horse & 0x100) {
+                                    temp_f22 = var_f20 + var_f21;
+                                    temp_f23 = var_f21;
+                                    temp_f24 = var_f21;
                                 }
                                 model->visible = 1;
                                 model->kind = 6;
@@ -469,45 +476,41 @@ publish_actor:
                                 publish_event_actor(actor);
                             }
                             break;
-                        case 0x4: {
-                            EventMotionActor *actor;
-                            s8 type;
-                            s8 horse_type;
-                            u8 horse_motion_id;
-                            actor = EvrobLiveID[FIELD(command, u8 *, 2)];
-                            type = FIELD(command, s8 *, 4);
+                        do { /* FAKEMATCH: loop notes weight the actor lookup and fence the motion-type store */
+                        case 0x4:
+                            c4_actor = EvrobLiveID[FIELD(command, u8 *, 2)];
+                            c4_type = FIELD(command, s8 *, 4);
                             motion_id = FIELD(command, u8 *, 6);
                             repeats = FIELD(command, u8 *, 8);
-                            horse_type = FIELD(command, s8 *, 0xC);
-                            horse_motion_id = FIELD(command, u8 *, 0xE);
+                            c4_horse_type = FIELD(command, s8 *, 0xC);
+                            c4_horse_motion_id = FIELD(command, u8 *, 0xE);
+                            if (!c4_actor)
+                                goto c4_end;
+                            model = &c4_actor->model;
+                            c4_work = &model->motion;
+                            if (c4_type <= 0)
+                                goto c4_horse;
+                            if (model->motion_type == c4_type)
+                                goto c4_motion;
+                            model->motion_type = c4_type;
+                        } while (0);
+                            change_motion_type(c4_work, (u8) c4_type);
+c4_motion:
+                            set_next_motion(c4_work->frame, motion_id, c4_work);
+                            model->state = repeats ? 3 : 2;
+c4_horse:
+                            if (c4_horse_type > 0 && c4_work->horse) {
+                                EventMotionState *horse_work = c4_work->horse;
 
-                            if (actor) {
-                                EventMotionState *work;
-
-                                model = &actor->model;
-                                work = &model->motion;
-
-                                if (type > 0) {
-                                    if (model->motion_type != type) {
-                                        model->motion_type = type;
-                                        change_motion_type(work, (u8) type);
-                                    }
-                                    set_next_motion(work->frame, motion_id, work);
-                                    actor->model.state = repeats ? 3 : 2;
+                                if (c4_horse_type == 26) {
+                                    change_motion_type(horse_work, 26);
+                                } else {
+                                    change_motion_type(horse_work, -1);
                                 }
-                                if (horse_type > 0 && work->horse) {
-                                    EventMotionState *horse_work = work->horse;
-
-                                    if (horse_type == 26) {
-                                        change_motion_type(horse_work, 26);
-                                    } else {
-                                        change_motion_type(horse_work, -1);
-                                    }
-                                    set_next_motion(horse_work->frame, horse_motion_id, horse_work);
-                                }
+                                set_next_motion(horse_work->frame, c4_horse_motion_id, horse_work);
                             }
+c4_end:
                             break;
-                        }
                         case 0x5: {
                             int stage = manager->name_stage;
                             EventMotionActor *actor = EvrobLiveID[FIELD(command, u8 *, 2)];
@@ -813,10 +816,10 @@ apply_actor_bounds:
             playback_camera(temp_a0_7, &camera, var_f12);
             camera.pos.v.w = 1.0f;
             camera.at.v.w = 1.0f;
-            sceVu0ApplyMatrix(camera_pos, EvBaseMATRIX, camera_pos);
-            sceVu0ApplyMatrix(camera_at, EvBaseMATRIX, camera_at);
-            SetCameraPos(camera_pos);
-            SetCameraInt(camera_at);
+            sceVu0ApplyMatrix(camera.pos.f, EvBaseMATRIX, camera.pos.f);
+            sceVu0ApplyMatrix(camera.at.f, EvBaseMATRIX, camera.at.f);
+            SetCameraPos(camera.pos.f);
+            SetCameraInt(camera.at.f);
             SetCameraVsAng(camera.fov);
             SetCameraZAng(camera.rot.v.z);
             event->frame = (u16) (event->frame + 1);

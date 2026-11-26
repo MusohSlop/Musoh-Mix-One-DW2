@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a",
+    "2.9-ee-991111-01-swap",
     "--language",
     "c++",
     "--flag=-fno-exceptions"
@@ -18,8 +18,8 @@
     "0x2e63a0"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 47,
+  "state": "exact",
+  "score": 0,
   "blocker": "Remaining packet-loop iterator/index register allocation and loop-entry scheduling; compiled 3608 versus 3632 bytes. Scoped vertex counters plus a function-wide primitive iterator reduce 1147 to 199.",
   "attempts_2026_11_17": [
     "baseline 1147",
@@ -38,5 +38,8 @@
   "s4_r22": "No gain (s4 helper, about 40 variants, 47/48 or worse). RTL reading: installed it(355,a1)=894; [894+16388]=894 (one pseudo for base and value, so both reloads share a register). The original needs it=P first (a1), base a1, and the value in a different pseudo Q sharing P's slot 104(sp) with no reload equivalent; postreload cse then turns its lw into daddu v0,a1. cse1 merges any provably equal base/value pair, and no source form tried gets a separate equal pseudo to reload.",
   "r5_s5_hK": "s5 r16 helper K: alias-set sweep (m_begin/m_end/m_count/prim->index/tex->size union or enum views, unit-local): 47-1840, no gain.",
   "s4_r28": "No gain at 47 (s4 helper, ~37 variants: init order, twice-assigned locals, pointer-param/return helpers, region-scope reference/pointer to m_prim2; 58-977). Reload-level: installed form has it(355)=894 before [894+16388]=894 and reload uses a1 for both; keep (BeginOf) form one v0 reload serves both. The original needs a value pseudo X != 894 sharing slot 104(sp) (it=894; X=894 with 894 dying; [it+16388]=X) so reload loads X (lw v0,104(sp)) and postreload makes it daddu v0,a1. Separate pseudos (region-scope p2) get separate reloads but different slots; X must not conflict with 894 and cse must not see X==894, which needs a block boundary gone by postreload. No plain form found.",
-  "s2_r85_agentC": "s2 r85 (subagent C): stays 47. A local BeginOf helper for the three later m_prim2 loops (FAKEMATCH: m_begin = m_item + (never & 2), never = m_count != 0) gives a separate value pseudo (scratch c27/up1a.cpp, 53), but the value copy precedes it = P in RTL order, so reload loads it first and it inherits: sw v1,16388(v1) / daddu a1,v1 (original lw a1,104(sp); daddu v0,a1; sw v0,16388(a1)). never = m_item[0] != 0 90; return b after b = m_item 53; it by reference 496-503 (addressable); it = m_item first with by-value BeginOf 47. Next: up1a's helper with the it copy emitted before the m_begin store."
+  "s2_r85_agentC": "s2 r85 (subagent C): stays 47. A local BeginOf helper for the three later m_prim2 loops (FAKEMATCH: m_begin = m_item + (never & 2), never = m_count != 0) gives a separate value pseudo (scratch c27/up1a.cpp, 53), but the value copy precedes it = P in RTL order, so reload loads it first and it inherits: sw v1,16388(v1) / daddu a1,v1 (original lw a1,104(sp); daddu v0,a1; sw v0,16388(a1)). never = m_item[0] != 0 90; return b after b = m_item 53; it by reference 496-503 (addressable); it = m_item first with by-value BeginOf 47. Next: up1a's helper with the it copy emitted before the m_begin store.",
+  "s4_r30": "Block-boundary label device (get_next_field's) at the three later m_prim2 loop entries: no gain (s4 helper). nb = 0 at top with the label between it = pa->m_item and the m_begin store 57 (cse2 can't reach, the test stays); nb local 60 (folded, but the store is still sw a1,16388(a1)); plain it = pa->m_item; pa->m_begin = it 52; a combine-folded boundary (if (nv & 2) goto L) 116-655. Stays 47.",
+  "s2_r108_agentA": "s2 r108 (subagent A): 47 -> 8 (register_only, same size). The three later m_prim2 loops start for (it = (prims).m_item, SetBeginOf[A](prims, it); ...); FAKEMATCH helper: int never = (int)it != 0; T **x = it + (never & 2); a dead store { int never2 = (int)it > 0; if (never2 & 2) a.m_end = 0; }; a.m_begin = x; the A variant (two UPDATE_B loops) adds a second dead store after the m_begin store (never3 = (int)it < 0); FIXP(m_prim2) uses the plain variant. it is copied before the store; x is a separate copy pseudo and the first dead store ends the block so combine can't fold the copy into the m_begin store (the old sw a1,16388(a1)); the second dead store stops sched1 hoisting End()'s m_count load above the m_begin store, so x gets v0 and both UPDATE_B entries match (lw a1,104(sp); daddu v0,a1; sw v0,16388(a1); lw v0,16384(a1)). never must come from it (m_count != 0 leaves a (use) of a spilled pseudo, +16 B, 83); three different comparisons so cse/gcse can't merge them. Left: FIXP(m_prim2) entry (0x9b0) x gets v1 vs a0 (x, pseudo 600, conflicts only with v0 and is allocated before the m_count pseudo 892); ldl/ldr reload scratches at 0xa68-0xa7c a0/a1 vs a1/a2 (likely follow once x is a0).",
+  "s2_r113_agentA": "s2 r113 (subagent A): 8 -> MATCH. Only the FIXP(m_prim2) entry changed: SetBeginOf's dead store becomes a.m_item[0] = (T *)((int)a.m_item[1] + (int)a.m_item[2]); a new FAKEMATCH DeadPre(prims, it) { int never0 = (int)it < 0; if (never0 & 2) a.m_end = 0; } and BEGIN_B starts for (DeadPre(prims, it), it = (prims).m_item, SetBeginOf(prims, it); ...). x (pseudo 600) took v1 because local-alloc gives the m_count load (892) v0 before global; the dead block's two loads are block-local pseudos in v0/v1 while x is live, so x takes a0 (8 -> 6); the block is unreachable after combine and flow2 deletes it. The four movstr ldl/ldr scratches come round-robin from spill regs v1/a0/a1/a2 via reload's global last_spill_reg; DeadPre's store goes through the spilled m_prim2 base (pseudo 929), costing one reload (v0 spill) inside the deleted block, which advances the round-robin by one (a1/a2): 6 -> 0. Levers: a reload inside a dead block shifts later reload register choice at no code cost; block-local pseudos in a dead block can occupy hard regs to steer a global pseudo."
 }

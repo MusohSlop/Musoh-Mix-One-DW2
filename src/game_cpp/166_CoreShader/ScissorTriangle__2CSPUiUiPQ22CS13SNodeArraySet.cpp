@@ -10,7 +10,6 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
     SNodeArray *active;
     SNodeArray *inactive;
     int i, j, k, next, nextPlane;
-    SNode *a;
 
     active = set->active;
     inactive = set->inactive;
@@ -28,7 +27,7 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         for (j = 0; j < active->count; j = next) {
             SNode tmp;
             int nextIndex = (j + 1) % active->count;
-            a = &active->nodes[j];
+            SNode *a = &active->nodes[j];
             SNode *b = &active->nodes[nextIndex];
             int flag;
 
@@ -37,17 +36,16 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
 
             if (flag == 0) {
                 inactive->Push()->v = a->v;
+            } else if (flag & 0x3f) {
+                if (flag & 0xfc0)
+                    continue;
+                InterpolateNode(&tmp, a, b, sign, axis);
+                inactive->Push()->v = a->v;
+                inactive->Push()->v = tmp.v;
             } else {
-                if (flag & 0x3f) {
-                    if (flag & 0xfc0)
-                        continue;
-                    InterpolateNode(&tmp, a, b, sign, axis);
-                    inactive->Push()->v = a->v;
-                } else {
-                    if (!(flag & 0xfc0))
-                        continue;
-                    InterpolateNode(&tmp, a, b, sign, axis);
-                }
+                if (!(flag & 0xfc0))
+                    continue;
+                InterpolateNode(&tmp, a, b, sign, axis);
                 inactive->Push()->v = tmp.v;
             }
         }
@@ -69,33 +67,37 @@ u32 *CS::ScissorTriangle(u32 *p, u32 prim, SNodeArraySet *set)
         *p++ = 0x13000000;
         *p++ = qwc | 0x50000000;
         ((SGifQword *)p)->d[0] = (u64)active->count | ((u64)1 << 15) | ((u64)1 << 46) | ((u64)prim << 47) | ((u64)3 << 60);
-        ((u64 *)p)[1] = 0x412;
+        ((SGifQword *)p)->d[1] = 0x412;
+        p += 4;
         camera = CSceneManager::m_pCamera;
         fogScale = camera->m_fFogScale;
-        p += 4;
         fogNear = camera->m_fFogNear;
-        a = (SNode *)(p + 4);
-        for (k = 0; k < active->count; ) {
-            float vec[4] __attribute__((aligned(16)));
-            SNode *node = &active->nodes[k];
-            float q = 1.0f / node->v.pos[3];
-            float z, fog;
+        k = 0;
+        if (k < active->count) {
+            while (1) {
+                float vec[4] __attribute__((aligned(16)));
+                SNode *node = &active->nodes[k];
+                float q = 1.0f / node->v.pos[3];
+                float z, fog;
 
-            sceVu0ScaleVector(vec, node->v.pos, q);
-            z = vec[2];
-            sceVu0ApplyMatrix(vec, CSceneManager::m_pCamera->m_matW2S, vec);
-            fog = 255.0f - fogScale * (z - fogNear);
-            vec[3] = fog;
-            if (fog < g_fEpsilon)
-                vec[3] = 0.0f;
-            else if (255.0f < fog)
-                vec[3] = 255.0f;
-            sceVu0ScaleVector((float *)p, node->v.st, q);
-            p += 12;
-            sceVu0FTOI0Vector((int *)a, node->v.color);
-            sceVu0FTOI4Vector((int *)a + 4, vec);
-            a = (SNode *)(p + 4);
-            ++k;
+                sceVu0ScaleVector(vec, node->v.pos, q);
+                z = vec[2];
+                sceVu0ApplyMatrix(vec, CSceneManager::m_pCamera->m_matW2S, vec);
+                fog = 255.0f - fogScale * (z - fogNear);
+                vec[3] = fog;
+                if (fog < g_fEpsilon)
+                    vec[3] = 0.0f;
+                else if (255.0f < fog)
+                    vec[3] = 255.0f;
+                sceVu0ScaleVector((float *)p, node->v.st, q);
+                p += 4;
+                sceVu0FTOI0Vector((int *)p, node->v.color);
+                p += 4;
+                sceVu0FTOI4Vector((int *)p, vec);
+                p += 4;
+                if (++k >= active->count)
+                    break;
+            }
         }
     }
     return p;

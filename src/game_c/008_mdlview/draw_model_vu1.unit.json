@@ -3,7 +3,7 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
     "2.9-ee-991111-01-swap"
   ],
@@ -15,15 +15,16 @@
     "0x20ed40"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 151,
+  "state": "exact",
   "packet_address": "Read and mask the unsigned packet-header address before adding the signed block displacement. Nine additional original-offset words match, bringing coverage from 84 to 93 of 339 with none lost. The checker compares 1340 candidate bytes against 1356 original bytes, resolves 28 relocations and verifies the owned 4-byte literal.",
   "assembler_check": "Use the 991111a assembler verified for SetFogOff in this translation unit. Nine additional positions match and two no longer match, for 100 of 339 matching words. The candidate stays at 1340 bytes with all 28 relocations and the 4-byte literal verified.",
-  "blocker": "1332/1356 B: arg0/var_s1 s1/s2 swapped; the fptosi result skips the original's v0->v1->a0 copy chain; loop-counter init and the daddu a0,s0 delay-slot placement",
   "note": "wave091-C: restore seven shared VU0 add/sub sequences and three aligned ambient vectors, typed SDK float prototypes, native round-trip conversions, signed timer division, four-byte clamp stride, wide packet-address shift and count narrowing at comparisons. Bind private ambient arrays from named original references and the owned 254.72f literal. 877->358; eight attempts capped.",
   "continue_e_phase": "Eight checks: baseline358; native ambient helper305; typed packet union252; explicit float conversion helper359 rejected; packet store source ordering226; shared period300 rejected; shared period without helper313 rejected; minimal two-view packet union226 retained. Shared period recovers cvt.s.w divisor but worsens frame/register allocation. Authoritative MISMATCH1340/1356; owned4-byte literal MATCH. No exact gain.",
   "wave118": "Use the native stage/light and SDK VIF call declarations, and bind the scene override vector to the original ambient.198 symbol. Whole MISMATCH, 1340/1356 bytes, 28 relocations, owned .lit4 MATCH. Five checks including final build.",
   "r5_s5_block_moves": "s5: blk.py block-move climber sweep -> 184.",
   "s3_r27_helperG": "First divergence: the original keeps int 32 in s5 across the ambient block for 32-(x&31) and converts it at run time (mtc1 s5 / cvt.s.w); ours folds 32.0f. temp_s4 in s4 (ours s3). Shared int period=32: 259/248 (same as the rejected sidecar result).",
-  "s4_r29": "Assembler evidence: the original has cvt.s.w before each jal fptosi in the delay slot; 990721 emits mtc1+cvt as one 3-length insn that only gas can swap, and 991111a never swaps (tc-mips.c (prev_pinfo && INSN_SYNC), the bug patch 11-gas-swap-sync-test fixes); matched PlayBackDataOfView/set_motion with the same pattern use -swap, and this TU's exact SetFogOff and disp_unit still MATCH under -swap (re-profile them before gating a match). 184 -> 151 there (s4 helper; 184 at full size on 991111a): int period = 32; set before the first &4 test (s5 = 32, mtc1 s5 / cvt.s.w); inline helper dropped, open-coded converted = fptosi(var_v0); vsub; ee_div_s((float)converted, (float)period); vadd (ambient address recomputed after the call); var_s1 reused as the clamp-loop counter and reference_index; temp_s4+0x50 / +0x90 passed straight to SetLightWithLocal."
+  "s4_r29": "Assembler evidence: the original has cvt.s.w before each jal fptosi in the delay slot; 990721 emits mtc1+cvt as one 3-length insn that only gas can swap, and 991111a never swaps (tc-mips.c (prev_pinfo && INSN_SYNC), the bug patch 11-gas-swap-sync-test fixes); matched PlayBackDataOfView/set_motion with the same pattern use -swap, and this TU's exact SetFogOff and disp_unit still MATCH under -swap (re-profile them before gating a match). 184 -> 151 there (s4 helper; 184 at full size on 991111a): int period = 32; set before the first &4 test (s5 = 32, mtc1 s5 / cvt.s.w); inline helper dropped, open-coded converted = fptosi(var_v0); vsub; ee_div_s((float)converted, (float)period); vadd (ambient address recomputed after the call); var_s1 reused as the clamp-loop counter and reference_index; temp_s4+0x50 / +0x90 passed straight to SetLightWithLocal.",
+  "r5_s5_r18": "s5 r18 helper AQ: 151 -> 91 plain: clamp loop as an indexed for (loop reversal gives the count-down), ambient blocks on var_s1_2 split from the clamp/reference counter var_s1 (arg0 to s2), block 3 as if/else (bgtz s1 + delay-slot copy). Left: fptosi v0 -> v1 -> a0 copy chain x3 (a1-before-a0 arg order), addu operand order at 0x40.",
+  "s4_r31": "Stays 151: inline add_item_ambient forms 161; {int c} / {int value = converted} copies 151; block-boundary label after the first fptosi with a do{nb=0}while(0) goto restores one copy (v0->a0) of the original's two (v0->v1->a0), 166; other label placements 166-235.",
+  "s3_r37": "s3 r37: 91 -> 0 MATCH (helper, 13 calls). Native / instead of ee_div_s; one variable timer for the s16 timer, the ternary and the converted value with the ternary as the direct operand of (int)(float)(...) ; second block as if (s1 <= 0) ... else timer = s1; ((MdlUnitPk *)arg0)->packet[idx] member array."
 }

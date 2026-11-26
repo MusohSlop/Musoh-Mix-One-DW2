@@ -2,6 +2,23 @@
 #define DW2_053_ENDING_H
 /* ending.c: staff roll stills and the Koei logo. Layouts only as far as this file's functions use them. */
 
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+/* SLUS_200.79: the still slots start 4 bytes earlier, the message buffer holds 6056 bytes of
+   English text (word wrapped), and the logo and still files sit at other disc sectors. */
+#define ENDING_GAP_A40_SIZE         0xc8
+#define ENDING_BUFFER_SIZE          0x17a8
+#define ENDING_STILL_SECTOR         0xf1c9
+#define ENDING_LOGO_SECTOR_LEFT     0xed6d
+#define ENDING_LOGO_SECTOR_RIGHT    0xee40
+#else
+#define ENDING_GAP_A40_SIZE         0xcc
+#define ENDING_BUFFER_SIZE          0x1d8
+#define ENDING_STILL_SECTOR         0xf26a
+#define ENDING_LOGO_SECTOR_LEFT     0xee4f
+#define ENDING_LOGO_SECTOR_RIGHT    0xef22
+#endif
+
 typedef struct sceVif1Packet { unsigned int *pBase; unsigned int *pCur; unsigned int pad[6]; } sceVif1Packet;
 typedef unsigned int u_long128 __attribute__((mode(TI)));
 
@@ -54,18 +71,20 @@ typedef struct StillAnim {
 typedef struct EndingWork {
     char prefix[0x140];
     StillPacket packet[2][8];       /* 0x140 */
-    char gapa40[0xcc];
-    void *still_data[8];            /* 0xb0c */
+    char gapa40[ENDING_GAP_A40_SIZE];
+    void *still_data[8];            /* 0xb0c, US 0xb08 */
+#if DW2_REGION < DW2_REGION_US
     int padb2c;
-    u64 texture[8];                 /* 0xb30 */
-    StillAnim anim[8];              /* 0xb70 */
-    char *text, *cursor;            /* 0xcb0 */
-    char buffer[0x1d8];             /* 0xcb8 */
-    int character, leader;          /* 0xe90 */
-    unsigned kingdom, kills;        /* 0xe98 */
-    int officer_score[5];           /* 0xea0 */
-    int flag[7];                    /* 0xeb4 */
-    int score;                      /* 0xed0 */
+#endif
+    u64 texture[8];                 /* 0xb30, US 0xb28 */
+    StillAnim anim[8];              /* 0xb70, US 0xb68 */
+    char *text, *cursor;            /* 0xcb0, US 0xca8 */
+    char buffer[ENDING_BUFFER_SIZE];    /* 0xcb8, US 0xcb0 */
+    int character, leader;          /* 0xe90, US 0x2458 */
+    unsigned kingdom, kills;        /* 0xe98, US 0x2460 */
+    int officer_score[5];           /* 0xea0, US 0x2468 */
+    int flag[7];                    /* 0xeb4, US 0x247c */
+    int score;                      /* 0xed0, US 0x2498 */
 } EndingWork;
 
 extern EndingWork *ecp;
@@ -169,6 +188,56 @@ static __inline__ unsigned append_message(char *dest, const char *source)
 }
 
 #define ending_minimum(a, b) ((a) < (b) ? (a) : (b))
+
+#if DW2_REGION >= DW2_REGION_US
+extern int tango_tani_kaigyou(int x, int width, const char *text);
+extern int mojidumewx(int c);
+
+/* US: append an English message, word wrapping at 520 pixels (leading spaces of a line dropped);
+   returns the number of lines started. */
+static __inline__ unsigned append_message_us(char *dest, const char *source)
+{
+    unsigned lines, i;
+    int col;
+
+    while (*dest)
+        dest++;
+    col = 0;
+    lines = 0;
+    for (i = 0; i < 6050; i++) {
+        if (col == 0 && *source == ' ')
+            source++;
+        if (tango_tani_kaigyou(col, 520, source)) {
+            *dest = '
+';
+            col = 0;
+            dest++;
+            if (*source == '
+')
+                source++;
+        } else {
+            if (col == 0)
+                lines++;
+            if (!*source)
+                break;
+            if (*source == '
+') {
+                *dest = *source;
+                col = 0;
+                source++;
+            } else {
+                col += mojidumewx(*source);
+                *dest = *source++;
+            }
+            dest++;
+        }
+    }
+    *dest = 0;
+    return lines;
+}
+
+#define ending_clamp(a, b) ((a) > (b) ? (b) : (a))
+#endif
 
 static __inline__ void pad_lines(char *dest, unsigned count)
 {

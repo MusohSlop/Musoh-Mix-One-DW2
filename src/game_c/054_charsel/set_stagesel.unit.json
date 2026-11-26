@@ -1,29 +1,32 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/054_charsel/set_stagesel.bindings.json",
- "functions": [
-  "0x294d00"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 35,
- "blocker": "Packet-base register allocation, pre-branch scheduling and the remaining stage color-loop instructions differ.",
- "trial_notes": "Eight trials:222 baseline (stored238 invalid),215 pointer init/if-else,200 shared shade+RGBA order,394 no-gcse,208 early pointer init+direct frame address,186 explicit reset stores accepted,226 no-expensive-optimizations,224 no-strict-aliasing. Original990721/as991111a profile retained.",
- "note": "Use the native sprite and untextured Gouraud packet types, keep frame and marker pointers live across the color pass, and swap the two highlight packets when the direction changes. Whole code is a valid equal-size mismatch. Recover the two 50-entry font tables from the verified font helpers. Initialize sprite, frame and marker pointers in the two timer paths where the original forms their addresses. Score 172 to 166, 1604 bytes on both sides.",
- "s4_r6": "166->53: first/last sprite pointers set in both arms and copied into spr; colour pair addressed as p+928+i*112 / p+1152+i*112 with the swap re-assigning both (original recomputes the address, no temp); frame read into an int before the packet base; shade reused as the zoom scale. Left: entry-block allocation (2576 in v1, timer load after mult), &triangle held in s0 instead of rematerialized, else-arm lui s5 order.",
- "s4_r7": "No gain at 53 from eight packet-base arithmetic forms, inline-free triangle code, or 40 min of -j2 permuter. &triangle is CSE-merged across the ADD_gScreen call into s0 (original rematerializes addiu a0,sp,16); entry block puts 2576 in a0 because sched1 issues the timer load before the mult.",
- "s2_r8_remat": "s2 r8: the original's addiu a0,sp,16 before each triangle call is reload rematerialization: CSE merges the argument pseudos into one (the inline param), local-alloc gives it a REG_EQUIV (plus fp 16) (function_invariant_p), and when global alloc leaves it without a hard register reload substitutes sp+16 at every use (reload1.c reg_equiv_constant). Ours allocates it s0 (free there because shade is dead between its loop use and shade = timer + 1). The fix is register pressure or priority: something the original keeps live in s0 across the triangle block, or a lower priority for the address pseudo.",
- "s3_r27_helperW": "53: char *p = (char *)ssel_buff + (frame * 2576 + 288) gives the original's addiu 288 + addu t0,ssel,v0 shape but 65 (sched1 still issues the timer load before the mult; the ssel_buff copy lands in a0, orig t1; scratch helperW/ss/a/p1.c). The &triangle pseudo 296 is block-local (block 29) and local-alloc gives it s0, so the original either had no single pseudo spanning ADD_gScreen or it was not local.",
- "s4_r25": "53->35, full 1604 B (s4 helper): g_ivector_ADD_gScreen(triangle), g_ivector_SLL_4(triangle) and the nine tri-> stores moved into an inline triangle_rect(int *triangle, Triangle *tri), so cse no longer merges the call-argument pseudos into one that crosses the call (s0), and each call loads addiu a0,sp,16 as the original does (39); waku = p+112; last = p+848; inside the i<2 colour loop after the Gour declarations, so loop hoisting places them after gcse's stage_point_data high (lui s5 before the div: 35). Left: entry block packet base ((frame*2576+288) then + ssel_buff in a0, 2576 in v1), and the else arm's lui s5/s7/s6/lui s8 order.",
- "s2_r54_agent": "s2 r54 (subagent A, analysis only): stays 35. The arm diff is the position of lui s8 = high(ss_init_data+198) (gcse expr 134): the original order in both arms is high(stage_point_data), waku, last, high(ss_init_data+198); ours has PRE insert the three highs (exprs 79/134/147) together at the end of bb4/bb9 in expression-index (first-occurrence) order, and in the timer arm loop moves waku/last after that group; all are priority-1 ready alu insns, so sched1 orders by LUID. Lead: put waku/last between the two highs in insn order (PRE insertions with an expression index between 79 and 134), or give high(ss_init_data+198) a later first occurrence. s3's (char *)ssel_buff + (frame * 2576 + 288) shape scored 65."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop-1104",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/054_charsel/set_stagesel.bindings.json",
+  "functions": [
+    "0x294d00"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "score": 0,
+  "blocker": "Packet-base register allocation, pre-branch scheduling and the remaining stage color-loop instructions differ.",
+  "trial_notes": "Eight trials:222 baseline (stored238 invalid),215 pointer init/if-else,200 shared shade+RGBA order,394 no-gcse,208 early pointer init+direct frame address,186 explicit reset stores accepted,226 no-expensive-optimizations,224 no-strict-aliasing. Original990721/as991111a profile retained.",
+  "note": "Use the native sprite and untextured Gouraud packet types, keep frame and marker pointers live across the color pass, and swap the two highlight packets when the direction changes. Whole code is a valid equal-size mismatch. Recover the two 50-entry font tables from the verified font helpers. Initialize sprite, frame and marker pointers in the two timer paths where the original forms their addresses. Score 172 to 166, 1604 bytes on both sides.",
+  "s4_r6": "166->53: first/last sprite pointers set in both arms and copied into spr; colour pair addressed as p+928+i*112 / p+1152+i*112 with the swap re-assigning both (original recomputes the address, no temp); frame read into an int before the packet base; shade reused as the zoom scale. Left: entry-block allocation (2576 in v1, timer load after mult), &triangle held in s0 instead of rematerialized, else-arm lui s5 order.",
+  "s4_r7": "No gain at 53 from eight packet-base arithmetic forms, inline-free triangle code, or 40 min of -j2 permuter. &triangle is CSE-merged across the ADD_gScreen call into s0 (original rematerializes addiu a0,sp,16); entry block puts 2576 in a0 because sched1 issues the timer load before the mult.",
+  "s2_r8_remat": "s2 r8: the original's addiu a0,sp,16 before each triangle call is reload rematerialization: CSE merges the argument pseudos into one (the inline param), local-alloc gives it a REG_EQUIV (plus fp 16) (function_invariant_p), and when global alloc leaves it without a hard register reload substitutes sp+16 at every use (reload1.c reg_equiv_constant). Ours allocates it s0 (free there because shade is dead between its loop use and shade = timer + 1). The fix is register pressure or priority: something the original keeps live in s0 across the triangle block, or a lower priority for the address pseudo.",
+  "s3_r27_helperW": "53: char *p = (char *)ssel_buff + (frame * 2576 + 288) gives the original's addiu 288 + addu t0,ssel,v0 shape but 65 (sched1 still issues the timer load before the mult; the ssel_buff copy lands in a0, orig t1; scratch helperW/ss/a/p1.c). The &triangle pseudo 296 is block-local (block 29) and local-alloc gives it s0, so the original either had no single pseudo spanning ADD_gScreen or it was not local.",
+  "s4_r25": "53->35, full 1604 B (s4 helper): g_ivector_ADD_gScreen(triangle), g_ivector_SLL_4(triangle) and the nine tri-> stores moved into an inline triangle_rect(int *triangle, Triangle *tri), so cse no longer merges the call-argument pseudos into one that crosses the call (s0), and each call loads addiu a0,sp,16 as the original does (39); waku = p+112; last = p+848; inside the i<2 colour loop after the Gour declarations, so loop hoisting places them after gcse's stage_point_data high (lui s5 before the div: 35). Left: entry block packet base ((frame*2576+288) then + ssel_buff in a0, 2576 in v1), and the else arm's lui s5/s7/s6/lui s8 order.",
+  "s2_r54_agent": "s2 r54 (subagent A, analysis only): stays 35. The arm diff is the position of lui s8 = high(ss_init_data+198) (gcse expr 134): the original order in both arms is high(stage_point_data), waku, last, high(ss_init_data+198); ours has PRE insert the three highs (exprs 79/134/147) together at the end of bb4/bb9 in expression-index (first-occurrence) order, and in the timer arm loop moves waku/last after that group; all are priority-1 ready alu insns, so sched1 orders by LUID. Lead: put waku/last between the two highs in insn order (PRE insertions with an expression index between 79 and 134), or give high(ss_init_data+198) a later first occurrence. s3's (char *)ssel_buff + (frame * 2576 + 288) shape scored 65.",
+  "r5_s5_r18": "s5 r18 helper AN: stays 35. waku/last assigned once after the if/else gives the three luis in order but PRE copies (+8 B, 89); in-arm moves 44-84. Entry block (packet base, 2576 in v1) not addressed.",
+  "s2_r106_agentC": "s2 r106 (subagent C): not worked; 35 on divnop + 991111a (the 054_charsel exact siblings' profile) with the same diff as on 990721 (entry-block addiu a0,zero,2576 placement/order).",
+  "s2_r107_agentC": "s2 r107 (subagent C): 35 -> MATCH, plain C, on 2.9-ee-990721-divnop + 991111a (the 7 exact siblings' profile; also 0 on 990721). Frame read as ssel_buff->packets[*(int *)0x70003ffc], a single constant-address lw like set_charsel/set_end_charsel (the struct-pointer form made a separate lui pseudo that sched2 hoisted above the prologue stores; *(volatile int *) 37-58); packets[] indexing gives frame*2576 + 288 first, then addu t0,ssel,v0. waku/last assigned at the g_set_GourXYZ use site instead of in both arms: gcse PRE inserts its hoisted copies at each arm's end in expression-index (first-occurrence) order, so p+112 and p+848 now fall between high(stage_point_data) and high(ss_init_data+198): s5, waku, last, s8 as in the original. Dead struct Scratchpad removed."
 }

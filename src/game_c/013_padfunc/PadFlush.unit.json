@@ -1,33 +1,35 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": null,
- "functions": [
-  "0x215228"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "output_byte_cursor": "Derive the descending byte cursors from the full PadOutput record so their unused final decrements stay within the complete object. All 500 compiled code bytes are identical and the pinned score remains 2.",
- "blocker": "Two instructions use a different temporary register when forming the final controller bank address.",
- "note": "wave091/D: explicit next-index local preserves original outer mult-by34 instead of strength-reduced pointer loop. Separate pressure base improves164\u2192107. Array-index/postincrement/scoped-counter variants tried; eight iterations. Direct output clearing follows the matching clear-loop structure in CheckPadData and restores its register allocation. Typed 32-byte samples expose the error byte read by the exact pad callback. Whole 508/500 B MISMATCH, with no owned data. The verified controller initialization and input decoder supply native indexed error-byte writes and the scoped neutral stick byte. These restore all earlier loops and the original 500-byte size, improving 46 to 11. Seven bounded alternatives from the new working baseline and full checks retained this form.",
- "native_repeat_bank": "Exact bInitPad and CheckPadData identify the 34-byte published state and 432-byte work row. Exact SetPadRepeatVCount identifies the 48-byte repeat subrecord: two 16-byte digital counters followed by two 8-byte analog counters. Exact CheckPadVSyncCallBack confirms three saved 32-byte samples and the latest sample. The original has two reset passes. An explicit signed work-row offset restores the final loop setup and improves score 11 to 2. Pinned MISMATCH 500/500 bytes, seven resolved relocations, no owned data. Only the address temporary differs at +0x174 and +0x17c.",
- "attempts_2026_11_17": [
-  "native typed output and nested repeat record 11, direct repeat subobject 19",
-  "signed byte stride 2, equivalent do loop 2, typed bank with explicit offset 2, inline repeat reset 2"
- ],
- "s2_r3_hi_reg": "s2 r3: the 2 left are the local high-part pseudo of g_aPadWorkData (lui at 0x174): v0 in ours, v1 in the original. v0 is free in that block in our RTL, so in the original some pseudo allocated to v0 was live across it (e.g. a value live into the repeat-reset loop) or the high part was not local. Not tried further.",
- "s2_r6_agent": "s2 r6 (subagent): the high-part pseudo is the block's only local quantity (stride/rows/port are global and unallocated at local-alloc time), so it takes v0; the original needs another local quantity or a live hard reg holding v0 within one insn of the lui. stride-before-rows, char-pointer base, &g_aPadWorkData[0]: all 2.",
- "s2_r14_agent": "s2 r14 (subagent A): register allocation, not scheduling: in the final preheader the high part of g_aPadWorkData is the only local (stride, rows, port are multi-block), no hard reg is live in its stretched window and nothing suggests one, so it takes v0; the original's v1 needs a second local or a live hard v0 beside it.",
- "s2_r26_agentB": "s2 r26 (subagent B): stays 2. gcse PRE hoists g_aPadWorkData's high part (reg 160) into bb0; update_equiv_regs moves it back before its only use (2 refs, depth 0), making it the only local of the bb16 preheader, so local-alloc gives it v0 (the other visible insns there set globals). The original's v1 needs a second overlapping local that vanishes or a live hard v0 in bb16. No rows variable / rows in the loop: 2; rows in a do{}while(0): 17 (move blocked, the high part stays global and takes t3); barriers after rows or before the block: 2. The diag cc1 scores PadFlush 25 (does not reproduce).",
- "s2_r50_agent": "s2 r50 (subagent A): stays 2. reg 160 (2 refs, a 2-half-step life after update_equiv_regs) is bb16's top local quantity; block_alloc's first find_free_reg uses a +/-1 fake lifetime, so v0 is blocked only by a higher-ranked local (~4+ refs within ~3 insns) or a hard v0 within one insn of the lui. A deferred constant cannot make a bb16 local (port = 0, the stride set and the lo_sum all take the constant via validate_replace_rtx; the stride use is at depth 1). Identical-arm compares: if ((int)rows < 5) port = 0; else port = 0; 35; if (stride < (int)rows) 19 (arms cross-jumped, the loop-entry test returned, reg 160 stayed v0). Untested lead: reg 160 left without a hard reg (global via PRE with REG_EQUIV high) so reload rematerialises the lui into a reload register, possibly v1."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop-1104",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": null,
+  "functions": [
+    "0x215228"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "output_byte_cursor": "Derive the descending byte cursors from the full PadOutput record so their unused final decrements stay within the complete object. All 500 compiled code bytes are identical and the pinned score remains 2.",
+  "note": "wave091/D: explicit next-index local preserves original outer mult-by34 instead of strength-reduced pointer loop. Separate pressure base improves164\u2192107. Array-index/postincrement/scoped-counter variants tried; eight iterations. Direct output clearing follows the matching clear-loop structure in CheckPadData and restores its register allocation. Typed 32-byte samples expose the error byte read by the exact pad callback. Whole 508/500 B MISMATCH, with no owned data. The verified controller initialization and input decoder supply native indexed error-byte writes and the scoped neutral stick byte. These restore all earlier loops and the original 500-byte size, improving 46 to 11. Seven bounded alternatives from the new working baseline and full checks retained this form.",
+  "native_repeat_bank": "Exact bInitPad and CheckPadData identify the 34-byte published state and 432-byte work row. Exact SetPadRepeatVCount identifies the 48-byte repeat subrecord: two 16-byte digital counters followed by two 8-byte analog counters. Exact CheckPadVSyncCallBack confirms three saved 32-byte samples and the latest sample. The original has two reset passes. An explicit signed work-row offset restores the final loop setup and improves score 11 to 2. Pinned MISMATCH 500/500 bytes, seven resolved relocations, no owned data. Only the address temporary differs at +0x174 and +0x17c.",
+  "attempts_2026_11_17": [
+    "native typed output and nested repeat record 11, direct repeat subobject 19",
+    "signed byte stride 2, equivalent do loop 2, typed bank with explicit offset 2, inline repeat reset 2"
+  ],
+  "s2_r3_hi_reg": "s2 r3: the 2 left are the local high-part pseudo of g_aPadWorkData (lui at 0x174): v0 in ours, v1 in the original. v0 is free in that block in our RTL, so in the original some pseudo allocated to v0 was live across it (e.g. a value live into the repeat-reset loop) or the high part was not local. Not tried further.",
+  "s2_r6_agent": "s2 r6 (subagent): the high-part pseudo is the block's only local quantity (stride/rows/port are global and unallocated at local-alloc time), so it takes v0; the original needs another local quantity or a live hard reg holding v0 within one insn of the lui. stride-before-rows, char-pointer base, &g_aPadWorkData[0]: all 2.",
+  "s2_r14_agent": "s2 r14 (subagent A): register allocation, not scheduling: in the final preheader the high part of g_aPadWorkData is the only local (stride, rows, port are multi-block), no hard reg is live in its stretched window and nothing suggests one, so it takes v0; the original's v1 needs a second local or a live hard v0 beside it.",
+  "s2_r26_agentB": "s2 r26 (subagent B): stays 2. gcse PRE hoists g_aPadWorkData's high part (reg 160) into bb0; update_equiv_regs moves it back before its only use (2 refs, depth 0), making it the only local of the bb16 preheader, so local-alloc gives it v0 (the other visible insns there set globals). The original's v1 needs a second overlapping local that vanishes or a live hard v0 in bb16. No rows variable / rows in the loop: 2; rows in a do{}while(0): 17 (move blocked, the high part stays global and takes t3); barriers after rows or before the block: 2. The diag cc1 scores PadFlush 25 (does not reproduce).",
+  "s2_r50_agent": "s2 r50 (subagent A): stays 2. reg 160 (2 refs, a 2-half-step life after update_equiv_regs) is bb16's top local quantity; block_alloc's first find_free_reg uses a +/-1 fake lifetime, so v0 is blocked only by a higher-ranked local (~4+ refs within ~3 insns) or a hard v0 within one insn of the lui. A deferred constant cannot make a bb16 local (port = 0, the stride set and the lo_sum all take the constant via validate_replace_rtx; the stride use is at depth 1). Identical-arm compares: if ((int)rows < 5) port = 0; else port = 0; 35; if (stride < (int)rows) 19 (arms cross-jumped, the loop-entry test returned, reg 160 stayed v0). Untested lead: reg 160 left without a hard reg (global via PRE with REG_EQUIV high) so reload rematerialises the lui into a reload register, possibly v1.",
+  "s4_r32": "Stays 2 (s4 helper, ~12 variants: integer-address forms, &g_aPadWorkData[1] - 1, unsigned stride, USE device: 2, or 37+ when the device gets a stack slot); the lui temp still takes v0.",
+  "s2_r112_hY": "stays 2 under divnop-olddor/991111-01-swap (79 sources). Plain sibling form with a stride-parameter ClearWork also 2. A two-op compare chain with identical cross-jumped arms gives the lui v1 (18, 508 B) but its dead xori/sltiu stay; one-op compare leaves v0. Need: another v0 local live over the lui in the last preheader block. Guest s2/hY/plain_helper_2.c, best_v1_lui_18.c.",
+  "s2_r114_lead": "s2 r114 (lead): stays 2, also on b_r00A (4 Nov reload fix; research thread). Plain ClearWork (same as exact bInitPad) scores 11 only because the lui is v0: with v1 the anti-dependence on i=v1 would give the original order, so plain source plus a blocked v0 is the whole difference. Folded divisions (n/432, n/stride, n%stride, pointer difference; 13 forms) always leave their div_trap (beql+break), so that lever is out: a div_trap is zero bytes only after an equal one in the same block.",
+  "s2_r115_iK": "MATCH, plain C (s2 helper iK). The third loop is the inlined SetPadRepeatVCount(g_ui32Repeat1st, g_ui32Repeat2nd); its loads and stores vanish after reload but hold v0 in local-alloc, so the lui takes v1. Loop 2 must pass &g_aPadWorkData[port] straight as the inline parameter (no alias base in gcse), so PRE leaves the two loads after loop 2."
 }

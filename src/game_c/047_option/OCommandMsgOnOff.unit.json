@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,11 +15,9 @@
     "0x279638"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 33,
+  "state": "exact",
   "image_command_dispatch": "Use the captured command tag for direct image cases and reload the type after the BGM calls. All ten dispatch entries and the full 3588-byte code extent match. Original-offset instruction matches rise from 377 to 809 of 897.",
   "note": "wave091 A:1014 INVALID ->179 valid MISMATCH,3572/3588bytes. Exact sibling packet getter, int-mode selection inside guarded list traversal, ascending alpha/rectangle stores, documented volatile screen globals, GS PRIM field helper, native command word/halfword union and bounded row traversal. Restore low-half command reread after BGM calls. Whole indexed10-entry jump table bound to original0x3ab320 from dispatch address at0x279c6c/0x279c74; all40bytes compared, no entries ignored. Native animation records and GS vertices preserve the packet and command-byte layout. The selection default and shadow-list store order improve 179 to 165. The same complete 40-byte jump table is checked.",
-  "blocker": "register choice only: cases 5/9 value reload (a0 vs original v1, likely reload's spill-reg rotation) and the image_common oid+id*44 address copy chain (three separate address pseudos, no cse between them)",
   "attempts_2026_11_17": [
     "packet getter/mode/alpha and volatile rectangle recovery638 valid",
     "word/halfword command tag and guarded primitive choice456",
@@ -34,5 +32,7 @@
   "s3_r13": "0x600 block: the original if-converts the unlocked/menu 3 'row >= 3' y -= 28 into sltiu+movz, with the commandType load in the bnel delay slot and again after. Ours branches with beql. Plain if (152), nested row test in either arm (159) and a load-first form (170) all lose. blk.py and hc3.py find only 2-3 tiny segments here, because most statements are calls, so climbs do not help. 150 kept.",
   "s4_r28": "150 -> 65 (s4 helper), 3588 B. Case code re-reads the word: t = cell->code.flags & 0xffff; (cases 2-8) and id = (cell->code.flags & 0xffff) + 4; (5/9), which gcse turns into the original lw v1; daddu a1,v1; andi v1 and restores the bnel delay-slot loads (-> 120). Separate inner cell pointer plus one plain if (...) y -= 28; before a single commandType load (command s0, cell s2, y s1; dropping the if/else extra load cut cell's refs 33 -> 32); id = t + 4 at image_common; {int h = oid[id].h; ...} temp in the image_common ImagePos (117); separate Color2 for ImageAlpha, one statement per vertex (67); x0 = x + gScreenX in SetSpritePos (65). The split-guard lever from OptionSetAnimeCommandFade had no effect.",
   "s4_r28b": "65 -> 33 (s4 helper round 2): title gets its own pointer Command *title = &table->title; for Enable/SetPos/Mode/Alpha, command assigned from first for the row loop (title block now matches; reusing cell 51, direct table->title. 79). Cases 5/9: declaration order, single-set temp, w temp, 8*value, (int)(value*8U), unsigned value all neutral; everything before 0x89c matches. image_common: all 24 px/py/w/h temp orders 33-43, held pointer assigned twice 115.",
-  "r5_s5_r18": "s5 r18 helper AH: stays 33. Spot 1 (0x89c value*8+1 reload v1 vs a0): reload's spill-reg rotation; the original needs a hi/lo-class reload before insn 985 (ours rotates from the madd scratch in v1). Spot 2 (0xb04 image_common): ls2/srch (any block via BLK/BLKNO) finds the 6/6 order; two same-cycle pairs swap on register weight, so the original keeps x live after x+ox and the y address alive past its load. 20 variants 33-113."
+  "r5_s5_r18": "s5 r18 helper AH: stays 33. Spot 1 (0x89c value*8+1 reload v1 vs a0): reload's spill-reg rotation; the original needs a hi/lo-class reload before insn 985 (ours rotates from the madd scratch in v1). Spot 2 (0xb04 image_common): ls2/srch (any block via BLK/BLKNO) finds the 6/6 order; two same-cycle pairs swap on register weight, so the original keeps x live after x+ox and the y address alive past its load. 20 variants 33-113.",
+  "r5_s5_r19": "s5 r19 helper AY: 33 -> 27 plain: image_common w through a separate Image *o pointer (original address chain and registers; o computed as addu not a daddu copy). Spot 1 (0x89c value reload a0 vs v1) unchanged.",
+  "s2_r105_hC": "27->MATCH plain C: the image body written out in both arms (no goto); jump2 cross-jumps them after reload, and the deleted copy's madd reloads rotate last_spill_reg, so the value reload at 0x89c lands in v1; ImageWidth(id) helper forms the w address as id*44+(oid+20) before h, so reload_cse makes the original daddu copy (0xb04)."
 }

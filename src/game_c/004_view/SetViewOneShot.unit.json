@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,14 +15,15 @@
     "0x207430"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 2,
-  "blocker": "one word: at 0x180 ours sq t0,48(s2), the original sq t0,0(s1); cse rewrites the store address to the costlier (plus view 48) form on equal cost; needs the pos register unknown to cse at that store",
-  "note": "wave091/D: per-call block-local normal buffers improve34→31, with first get_height2 normal rematerialized. Native division34; single shadow63; no-gcse65; inline temporary helpers126; ground-order swap40. Eight iterations.",
+  "state": "exact",
+  "note": "wave091/D: per-call block-local normal buffers improve34\u219231, with first get_height2 normal rematerialized. Native division34; single shadow63; no-gcse65; inline temporary helpers126; ground-order swap40. Eight iterations.",
   "s3_r12": "Stack slots: the original's then-branch passes the same norm slot (sp+32) to get_height2 and ColliSetTransparent. One then-branch norm gives that but moves the else-branch slots and grows the frame to 224 (64). Storing ground before groundp scores 40. The ee_copy16_split store goes to 0(s1) (the pos pointer kept for get_height2) in the original, but combine folds ours to 48(s2). Passing view->pos.f or hit.f changes nothing (31). The asm ee_copy16 loses the delay slot (37), and a struct assignment scores 69.",
   "s3_r26": "Function-scope norm (one slot, as in the original's sp+32) gives 34 with only 3 register-only diffs: &norm is kept in s0 (hit moves to s3) while the original rematerializes addiu t0,sp,32 and keeps hit in s0. Ground-before-groundp on top of that: 34. The original's norm address looks unallocated (reload rematerializes it from REG_EQUIV), so the norm-address pseudo needs a lower priority than hit's.",
   "s3_r28_helperZ": "-dl: the sp+32 pseudo (r125) is block-local, crosses one call and local-alloc gives it s0 (hit falls to s3); the original passes addiu a1,sp,32 and addiu t0,sp,32 straight to the args, so CSE never merged its two norm uses. Ground-first init and &norm[0]: 34.",
   "s2_r60_agent": "s2 r60 (subagent A): stays 31. The original's frame: v 0, hit 16, norm 32, view_atp2rt's d 48, the ADDRESSOF ints at 64/68/72/76 (purge_addressof gives them slots last), so a single function-scope norm (as s3_r26). That form (guest agentA/r23/v1.c) scores 34: the tail fixes (addiu v1,s2,64 back in the slots, join at 0x260) but CSE merges the two then-branch &norm computations into one pseudo crossing a call (s0; hit falls to s3) where the original passes addiu a1,sp,32 / addiu t0,sp,32 directly; the ground/groundp order is byte-identical; copy16_split stores to 48(s2) vs the original's 0(s1). Tried on v1: do{}while(0) between the calls 40, &norm[0] 34, ViewVec norm 34, entry pointer np 65/77, block-local norms 64, then-block ViewVec 63. Lead: keep v1 and make the two then-branch norm addresses separate single-use pseudos so combine folds each into its argument move.",
   "s4_r30": "31 -> 2 (s4 helper), from s2's agentA/r23 single function-scope norm form: float *p = norm; for get_height2, then p = hit.f; reused for ColliSetTransparent (reassigning p drops cse's copy of the first &norm, so both norm uses are addiu sp,32) 34 -> 6; ground = 1; before groundp = &ground; 6 -> 2. pn = norm twice / &norm[0] / casts alone stay 34. A loop note fixes 0x180 in cse1 but cse2 ignores loop notes (6); pos = &view->pos at the top keeps 0(reg) but moves code (13).",
-  "s4_r30b": "Round 2 stays 2: vp = &hit then vp = &view->pos at the store 29; loop note + vp 6 (cse2 ignores loop notes); View *vw copy 97; view = view / temp re-set 2; a register asm local (device) 65/31. Both cse passes follow the fall-through from the prefix, so the store's register shares a class with view+48 and find_best_addr breaks the tie toward view+48; only a label with real uses before the copy block would stop both passes (same blocker family as CheckInFobj/WriteFrameBuffer)."
+  "s4_r30b": "Round 2 stays 2: vp = &hit then vp = &view->pos at the store 29; loop note + vp 6 (cse2 ignores loop notes); View *vw copy 97; view = view / temp re-set 2; a register asm local (device) 65/31. Both cse passes follow the fall-through from the prefix, so the store's register shares a class with view+48 and find_best_addr breaks the tie toward view+48; only a label with real uses before the copy block would stop both passes (same blocker family as CheckInFobj/WriteFrameBuffer).",
+  "s4_r30c": "Block-boundary label device: with a pointer variable set before the label it gives sq 0(reg), but every form costs a v0/v1 swap in the ground setup and a separate pointer register (best device form 18). Stays 2.",
+  "s4_r31": "Stays 2: the overwritten unsigned address lever does nothing here (11 forms): the vadd at 0xfc already puts (plus view 48) in reg 111's class and find_best_addr breaks the address-cost tie toward the higher rtx_cost. view = (View *)((char *)pos - 48) after pos = &view->pos fixes cse1 (stores via reg 111) but cse1 deletes the no-op and cse2 restores 48(s2); keeping it alive behind do{}while(0) 51-91.",
+  "s2_r111_hV": "s2 r111 (helper hV): 2 -> MATCH on the profile ShiftOfView uses (990721-divnop / 991111-01-swap): plain ee_copy16 in the then-arm (the swap assembler moves its sq into the delay slot of b; the split C store was what cse rewrote to 48(s2)) and native a / 6.2831855f; ground, groundp and p initialised at declaration. All three needed."
 }

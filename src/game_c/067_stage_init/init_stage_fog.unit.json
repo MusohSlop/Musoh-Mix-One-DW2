@@ -1,26 +1,28 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_c/067_stage_init/init_stage_fog.bindings.json",
- "functions": [
-  "0x2b8018"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 2,
- "blocker": "scheduling: alpha store (f2) placed first in original; all 720 statement orders tried (best 2 = current)",
- "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1 weight: the store that is the last use of the shared 255.0 pseudo wins. Order base,alpha,near,far,scale,enable gives the original store order; left: li a0,3 (issued early on the idle ALU in sched1) has a lower LUID than the first store (still 2). | wave6/NM2: all 720 orders of the 6 initial stores: best 2 (61 orders), none 0; the li a0,3 tie is not a statement-order problem",
- "s2_r12_agent": "s2 r12 (subagent B): the sched2 tie (li a0,3 vs the stores, all priority 2) falls to LUID = sched1 order, and sched1 always issues li first: the single EE memory unit carries 24, 10 and the maindata.scenario lbu (priority 3) at t=1/3/4, the 255.0 stores wait on the lui/mtc1 pair until t=3, and at t=4 li is the only ALU candidate beside the lbu. A match needs a store at t<=4 in sched1 or li not ready before t=5; no source shape found.",
- "s4_r21": "No gain at 2 (s4 helper, -fsched-verbose-5). In sched1 an insn whose dependency just resolved and whose target is a set-once live pseudo gets its priority boosted to the maximum. That hits r131 (the gcse copy of Fog_inf's high part), the 8 (r84) and the lbu; the two take both t=2 slots and leave the memory unit empty. Loads at priority 4 always beat stores at 2, so li 3 (the scenario == 3 constant) always fills a free ALU slot before the first store. Setting r84 twice drops the boost but loses its alias base (59); loop notes 78; everything else 2+. Lead: the if-chain in an inline fog_scn(FogInfo *p) gets the right sched1 order (the li right after the alpha store), but the param copy replaces the gcse hi copy and block 6 uses p directly (34, 4 bytes short). Sources in s4 scratch helper28.",
- "s2_r53_agent": "s2 r53 (subagent A): stays 2. sched2 ties at t=5 (li a0,3 vs the stores, all priority 2), LUID = sched1 order; with store order base, alpha, near, far, scale, enable a hand simulation says removing the birth boost from insn 8 (addiu a2, the &Fog_inf pointer r84, set once and live out of bb0) is enough. Blocked: a second set of r84 loses its alias base (record_set clears it; reg_known_value needs REG_N_SETS == 1); killing r84 at a copy only holds if the copy's destination is used in bb6 beyond both cse paths, else gcse cprop props it back and cse2 drops it; reload_cse deletes same-hard-reg moves before sched2; update_equiv_regs can't move the li (its use is a jump). Tried: p one set 2; p re-set in the 2500 arm 59, in the 3500 arm 2; scenario first + two sets 26; s4's inline 34 (2500 via Fog_inf 2); union pointer 117; copy kept by || q == 0 11. Lead: a code-free use of the copy in bb6/bb7 surviving cse1, cprop and cse2, or stopping cprop into bb1.",
- "s2_r67_agentA": "s2 r67 (subagent A): stays 2. No division (no div_trap to silence) and no call in bb0 (no flow USE nop), so the no-code-insn levers do not apply. A sched2 filler cannot fix it: at t=5 li and all stores are priority 2 and tie on LUID (sched1 order), so li still precedes the stores. The fix must be in sched1: two code-free ALU fillers at t=4 and t=5 so li waits until t=6, where the alpha store wins the memory slot (needs store order base, alpha, near, far, scale, enable). The only code-free sched1 filler is a pseudo copy tied to one hard register, which reload_cse deletes; s4's inline-parameter copy is one but displaces the gcse high-part copy (34). Lead: two such copies in bb0 without disturbing r131 or r84's alias base."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop-1104",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_c/067_stage_init/init_stage_fog.bindings.json",
+  "functions": [
+    "0x2b8018"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "note": "wave6/NM1 (compiler dumps, see status/nearmiss_analysis.md): sched1 weight: the store that is the last use of the shared 255.0 pseudo wins. Order base,alpha,near,far,scale,enable gives the original store order; left: li a0,3 (issued early on the idle ALU in sched1) has a lower LUID than the first store (still 2). | wave6/NM2: all 720 orders of the 6 initial stores: best 2 (61 orders), none 0; the li a0,3 tie is not a statement-order problem",
+  "s2_r12_agent": "s2 r12 (subagent B): the sched2 tie (li a0,3 vs the stores, all priority 2) falls to LUID = sched1 order, and sched1 always issues li first: the single EE memory unit carries 24, 10 and the maindata.scenario lbu (priority 3) at t=1/3/4, the 255.0 stores wait on the lui/mtc1 pair until t=3, and at t=4 li is the only ALU candidate beside the lbu. A match needs a store at t<=4 in sched1 or li not ready before t=5; no source shape found.",
+  "s4_r21": "No gain at 2 (s4 helper, -fsched-verbose-5). In sched1 an insn whose dependency just resolved and whose target is a set-once live pseudo gets its priority boosted to the maximum. That hits r131 (the gcse copy of Fog_inf's high part), the 8 (r84) and the lbu; the two take both t=2 slots and leave the memory unit empty. Loads at priority 4 always beat stores at 2, so li 3 (the scenario == 3 constant) always fills a free ALU slot before the first store. Setting r84 twice drops the boost but loses its alias base (59); loop notes 78; everything else 2+. Lead: the if-chain in an inline fog_scn(FogInfo *p) gets the right sched1 order (the li right after the alpha store), but the param copy replaces the gcse hi copy and block 6 uses p directly (34, 4 bytes short). Sources in s4 scratch helper28.",
+  "s2_r53_agent": "s2 r53 (subagent A): stays 2. sched2 ties at t=5 (li a0,3 vs the stores, all priority 2), LUID = sched1 order; with store order base, alpha, near, far, scale, enable a hand simulation says removing the birth boost from insn 8 (addiu a2, the &Fog_inf pointer r84, set once and live out of bb0) is enough. Blocked: a second set of r84 loses its alias base (record_set clears it; reg_known_value needs REG_N_SETS == 1); killing r84 at a copy only holds if the copy's destination is used in bb6 beyond both cse paths, else gcse cprop props it back and cse2 drops it; reload_cse deletes same-hard-reg moves before sched2; update_equiv_regs can't move the li (its use is a jump). Tried: p one set 2; p re-set in the 2500 arm 59, in the 3500 arm 2; scenario first + two sets 26; s4's inline 34 (2500 via Fog_inf 2); union pointer 117; copy kept by || q == 0 11. Lead: a code-free use of the copy in bb6/bb7 surviving cse1, cprop and cse2, or stopping cprop into bb1.",
+  "s2_r67_agentA": "s2 r67 (subagent A): stays 2. No division (no div_trap to silence) and no call in bb0 (no flow USE nop), so the no-code-insn levers do not apply. A sched2 filler cannot fix it: at t=5 li and all stores are priority 2 and tie on LUID (sched1 order), so li still precedes the stores. The fix must be in sched1: two code-free ALU fillers at t=4 and t=5 so li waits until t=6, where the alpha store wins the memory slot (needs store order base, alpha, near, far, scale, enable). The only code-free sched1 filler is a pseudo copy tied to one hard register, which reload_cse deletes; s4's inline-parameter copy is one but displaces the gcse high-part copy (34). Lead: two such copies in bb0 without disturbing r131 or r84's alias base.",
+  "r5_s5_r18": "s5 r18 helper AO: stays 2. No call, so the long-prototype filler doesn't apply. A dead { int never = p != 0; if (never & 2) {...} } arm (combine folds it, but flow1 still counts p's second set) removes insn 8's birth boost: arm p++ keeps p's alias base and fixes the sched1 order (20, GPRs shift by one); arm p = 0 loses the base and gets all registers (2). A match needs both. Sources in the s5 scratchpad h/fog_*.c.",
+  "r5_s5_r18b": "s5 r18 helper AU: stays 2. The sched1-only barrier is also a local-alloc block boundary: values crossing it go global. Best ordered form (int t = 3 + dead p++ arm storing t, 11; scratchpad hAU/fog_np4_order_ok_11.c): exact insn order, left &Fog a0 vs a2, t a2 vs a0, f0/f1 swap.",
+  "s2_r111_lead": "s2 r111 (lead): stays 2, about 3,900 compiles. A dead arm after the ==3 test, else if (s & 0x100) { p++; p->enable = 0; }, removes the birth boost of &Fog_inf and keeps its alias base: from +0x1c the insn order is exact (13, store order banfse with s loaded after the third store); left are lui v0 two slots early and p a0, hi copy a2, li 3 v0 (want a2, a3, a0), since li 3 no longer overlaps the lui v0 life. int t = 3 also stored in that arm (to make it a global a0): 33 to 57 in that shape. -fno-schedule-insns (diagnosis) over 120 orders: best 30, so sched1 ran in the original. No profile changes the score (7 compilers x 5 assemblers).",
+  "s2_r113": "MATCH, plain C (s2 r113 lead): the first field is a float (set_fog_param and CheckDispUnit use six floats), not int enable. After reload a2 (argument register) has no alias base, so in sched2 every store through it conflicts with the last store (lo_sum on v1) by alias set alone; with a float there each store has two dependents and outranks li a0,3. Statement order base, max_alpha, near, far, scale, min_alpha."
 }

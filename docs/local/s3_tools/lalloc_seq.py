@@ -3,9 +3,9 @@ import sys,re,io,contextlib
 A=list(sys.argv); base,label=A[1],A[2]
 want=dict((int(a),int(b)) for a,b in (x.split(':') for x in A[3].split(',')))
 t=open(base).read(); i=t.index(label); j=t.index(';; End of basic block',i)
-items=re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier) )',t[i:j])
+items=re.split(r'\n(?=\((?:insn|jump_insn|call_insn|note|code_label|barrier)(?:/[a-z]+)* )',t[i:j])
 def uid(it):
-    m=re.match(r'\((?:insn|jump_insn|call_insn) (\d+)',it); return m.group(1) if m else None
+    m=re.match(r'\((?:insn|jump_insn|call_insn)(?:/[a-z]+)* (\d+)',it); return m.group(1) if m else None
 code=compile(open(__file__.replace('seq.py','sim2.py')).read(),'sim2','exec')
 for s in A[4:]:
     seq=s.split(); idx=[k for k,x in enumerate(items) if uid(x) in seq]

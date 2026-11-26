@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,9 +15,7 @@
     "0x25dbb8"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 18,
-  "blocker": "regalloc of constants 28/1/15 (a1/a0/a0 orig vs a0/a1/t0) and final color/character size store order",
+  "state": "exact",
   "note": "Checkpoint 127: reset centering with cursor positions as in KWindowSetCentering and restore the original later x-origin write. Score 27 to 25, valid 148/148-byte mismatch. Separate window and character geometry/helper variants were rejected.",
   "native_default_style": "Exact KPutsInit, KPutsReStart, and set_message use the standard window setup. Exact KPuts3 restores put type 0 and mode 1 after temporary packet rendering. The original initializes a 640-by-28 window with 28-pixel cells, derives its grid from those extents, and scales top 336 by the signed display divisor. Exact KWindowMCol, KWindowFCol, and KWindowBCol confirm the foreground, frame, and background palette slots. The pinned check reports MISMATCH score 25 at 148/148 bytes, three resolved relocations, and no owned data. Function bytes and comparison rows equal baseline.",
   "attempts_2026_11_17": [
@@ -27,5 +25,8 @@
   "s2_r30_agentB": "s2 r30 (subagent B): stays 18. Tail store order solved: write the last eight stores main_color, back_color, moji_w, x, offset_y, offset_x, moji_h, frame_color (sched1 issues the two register-killing stores first, later one first) -> the original order (44 alone, registers off). Registers solved too with that order plus a FAKEMATCH do {} while (0); after unsigned int size = 28, width = 640; (v6, 25: 28->a1, 1->a0, 15->a0, mflo->t0/t1): the barrier makes lui kc issue alone so sched1 emits li 0x10000; addu; li 1; sw put_mode back to back and the qty for 1 takes a0 first. Left: the loop notes survive into sched2 (lui v0 stays ahead of divu, li 1/divu1/li 336/li 15 each one slot off); the barrier between size and width gives sched2's exact order but loses the allocation (44). Lead: sched1 boosts divu1 to ~81 (critical path 41); ranked between li 1 (46) and li 336 (40), no barrier is needed. Trials guest agentB/ (k1, v1-v9, r1-r4, t1).",
   "r5_s5_r18": "s5 r18 helper Y: stays 18. With a do{}while(0) after size = 28, width = 640 (device) all registers match but the loop note on lui kc stays a barrier into sched2 (divu waits). Needed: li 1 right before sw put_mode in sched1 order without the note surviving to sched2. ls2.py needs a0-t0 not live on entry for this function.",
   "s4_r30": "Stays 18 (s4 helper, ~20 trials). s2's tail order gives the original store order but 44; 28->a0 / 1->a1 still swapped. sched1 at t=4 ranks li 1 (insn 18) above li 336 (120) and li 15 (134), so li 1 pairs with the lo addiu (13); for 1 to win local-alloc priority over 28 (12 refs / 60) li 1 must follow addu (16) directly: divu1 one cycle later, or another higher-priority ready insn at t=4. int one = 1 / declaration order / named constants are folded by cse; moving the divisions or the y store 64-122.",
-  "s4_r30b": "Zero-byte filler (draw_charsel lever) does not apply (s4 helper, 8 trials): no calls, so a long has no 64-bit user; storing it into an int field emits truncdisi2 bytes, and combine folds truncate(sign_extend x) back; cse folds every constant through extends and copies (&kc != 0 too); (unsigned)&kc >> 31 survives cse but only feeds lo(kc), ready at t=5, too late (lui kc is t=4); no-op copy filler 44. The do-while device stays the only register fix."
+  "s4_r30b": "Zero-byte filler (draw_charsel lever) does not apply (s4 helper, 8 trials): no calls, so a long has no 64-bit user; storing it into an int field emits truncdisi2 bytes, and combine folds truncate(sign_extend x) back; cse folds every constant through extends and copies (&kc != 0 too); (unsigned)&kc >> 31 survives cse but only feeds lo(kc), ready at t=5, too late (lui kc is t=4); no-op copy filler 44. The do-while device stays the only register fix.",
+  "r5_s5_r18b": "s5 r18 helper AU: stays 18. Barrier after kc.put_mode = 1 (cond kc.x != 0, dead kc.x = 0) gives the exact insn order (30, register-only; scratchpad hAU/kputs_x0_2_order_exact_30.c), but 28/640/kc base cross it and go global (a3/t0/a2 vs a1/a2/v0). Needs a scheduler-only split that isn't a block boundary.",
+  "r5_s5_r19": "s5 r19 helper AY: stays 18. The block-head USE filler needs a life in another block (one block, no calls). A real block at entry (branch variant, 100) gives the exact sched order from lui kc on but makes 28/640 global.",
+  "s2_r109_hO": "MATCH, plain C: static inline KWindowGridSet(width, size) with KWindowMojiSize's 'if (!size) size = 24' guard (folds to nothing but changes sched1 and allocation), called with 640, 28, plus the s2_r30 tail order. TU profile."
 }

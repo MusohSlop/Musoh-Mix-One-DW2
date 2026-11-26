@@ -3,21 +3,20 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721-divnop",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
   ],
   "bindings": "src/game_c/054_charsel/set_charsel.bindings.json",
+  "bindings_us": "src/game_c/054_charsel/set_charsel.bindings_us.json",
   "functions": [
     "0x2969c0"
   ],
   "tier": "exact-macro",
-  "state": "nonmatching",
-  "score": 218,
-  "blocker": "w091-D: INVALID605 was an unbound external label D_003bc1c8. Original bytes are VS\\0; recovered literal and owned .sdata binding, valid score591 (not an exact gain). Eight trials: baseline invalid605/valid591; shared main counters/target and explicit model/object iterators653; no-expensive954; model/object iterators632; explicit table iterators/container access no-strength651; default622; literal baseline no-alias1100; literal baseline default591. Retain original loop source. Remaining original ascending placement/visibility loops, two object/model GIVs, FP/GPR allocation.",
+  "state": "exact",
   "note": "Use the six 80-byte side-selection Gouraud packets initialized by init_charsel and their RGBAQ vertex fields. Apply the callee-verified SetDispModelWeapon pointer return and cs_set_rgb0 packet input. Whole code remains a valid mismatch and all owned literal data matches.",
   "s2_r18_agent": "s2 r18 (subagent B): 579 -> 519, size 2548 of 2552 (was 2500): visibility loop o = csel_buff->obj; o++ with CselModel *mm = &o->model inside (model fields off the mm giv, i counts up), side = pk + 0xb80 set at each loop's start instead of the prologue, p0 = pk + 0x320 / 0x2e0 for both the U64 read-modify-write and the g_set_SprtUV argument (the original holds it in s6 across g_ivector_SLL_4), dv before du in the weapon block. Left: both inlined place_chars loops count down (first loop pass eliminates the i biv onto a reduced giv, the rerun pass reverses it; the original keeps i in s2 with slti 28), a csel_buff register shared across the timer branches, prologue registers.",
   "s2_r18_agent2": "s2 r18 (subagent B, second batch): place_chars loop: in loop pass 1 the i*2 giv is not worth while (-132 vs 41) so all_reduced = 0 and i is not eliminated, but the address givs are reduced into a new biv; the rerun pass then sees i with no givs (no_use_except_counting) and reverses it (27 -> 0). The original keeps i in s2 with slti 28, so something in its loop still mentions i in pass 2. while/do forms 519, i used after the loop 604. A function-level buf shared across the timer branches 588-637 (PRE hoists buf->obj per branch and the visibility loop then reverses too).",
@@ -25,5 +24,7 @@
   "s2_r23_nomem": "s2 r23: ee_vu0_sincos -> ee_vu0_sincos_nomem (main 65ac903e, Daniel 11-19 16:11Z): 519 -> 431.",
   "r5_s5_fd11": "s5: central block climber (400 s, fd11): 418.",
   "s4_r28": "418 -> 262 (s4 helper), 2548/2552 B. One shared i for wp, stage and every loop counter (place_chars as a macro over the outer i/n/a/s/c/r; i in s2 as the original); o-form place loop o = buf->obj; for (i = 0; i < 28; i++, o++) { m = &o->model; ... } (pass 1 makes m a biv from o+80, pass 2 turns it back into a giv and skips i, so i is not reversed; both place loops count up with slti s2,28) -> 409; separate temp pointers for the timer/else 4-store loops and the side loops; indexed side loops ((SelectionGouraud *)(pk+0xb80)+i) and indexed else loop (stops gcse PRE hoisting pk+0xb80 into an s-reg) 384 -> 265; t = --timer; if (t >= 6) n = 10 - t; else n = t; -> 262. Left: prologue s-reg permutation (pk s3 vs s4, mask s2 vs s3), place-loop FP regs (orig angle f4, 1.0 f3), the original's extra mov.s for count and extra csel_buff copy for the target stores (inline-param origin?), weapon-block load order, t2/a3.",
-  "s4_r28b": "262 -> 218 (s4 helper round 2; 2540 vs 2552 B): inside PLACE_CHARS, copy only the count into a block local {float count = (C); ...} (the original's mov.s $f5,$f2 appears, 254); {float s, c, r; ...} declared inside the loop body with a kept at function scope (218); pos[0] = r*s before pos[2] = r*c; t = csel_buff->timer - 1; csel_buff->timer = t;. A static inline place_chars scores ~329 (its own i lands in t3, not s2, and the buf/count copies still don't appear); both args copied 288, buf alone 294. Left: prologue pk s3 vs s4 / mask s2 vs s3; timer branch daddu v0,t2 copy for the target stores missing; place loop rot[1] = a from f4 (ours f0); weapon-block load order; the 223/slt compare in the cursor loop."
+  "s4_r28b": "262 -> 218 (s4 helper round 2; 2540 vs 2552 B): inside PLACE_CHARS, copy only the count into a block local {float count = (C); ...} (the original's mov.s $f5,$f2 appears, 254); {float s, c, r; ...} declared inside the loop body with a kept at function scope (218); pos[0] = r*s before pos[2] = r*c; t = csel_buff->timer - 1; csel_buff->timer = t;. A static inline place_chars scores ~329 (its own i lands in t3, not s2, and the buf/count copies still don't appear); both args copied 288, buf alone 294. Left: prologue pk s3 vs s4 / mask s2 vs s3; timer branch daddu v0,t2 copy for the target stores missing; place loop rot[1] = a from f4 (ours f0); weapon-block load order; the 223/slt compare in the cursor loop.",
+  "r5_s5_r19": "s5 r19 helper AX: 218 -> 156 plain: timer target through an inline helper returning a value, cursor test t <= 223, c64 folded into the PaintSelection call, PLACE_CHARS init order, angle built in two steps on the function-scope target (global pseudo fixes the place-loop FP regs). Left: prologue pk/mask/du s4/s3/s2 (mask is block-local), the original's dead li s2,255 (du shares i's pseudo?), missing csel_buff copy for the target store, timer-branch temps.",
+  "s3_1125_helper": "156->0, plain C: face and weapon blocks with block-local row/col, i reused for the weapon index and both du, function-scope dv also the cursor colour value; timer-- with csel_buff->timer read directly; target step through a block-local CselBuff *b; place loop's one-step angle in function-scope target, s and c function scope, only r block-local; c64 computed inside the 2-iteration loop. Earlier notes superseded."
 }

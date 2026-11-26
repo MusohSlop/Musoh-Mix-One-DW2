@@ -64,6 +64,14 @@
     "tools/ee-gcc-src/patches/13-reload-output-inherit-const.patch": {
       "sha256": "86fe42b9f654aca82dcc8125ec906a4cab5689887c7af10d99385715ad619546",
       "kind": "codegen: reload1.c choose_reload_regs, applied after 12. Patch 12's refused inheritance (the register is the insn's own output) leaves the fresh input reload unrecorded only when the input is not a constant: a constant, or a pseudo with a reg_equiv_constant, is still recorded for later inheritance (init_farscene's bottom base refuses a0 and reloads Fscenes+16 into v1, which the corner base then reuses). Reconstruction, not a historical source. In an instrumented sweep of 1,428 990721-family units the constant case occurs in 5 (SetULine and KPutsMain, both exact and unchanged, init_farscene, Bri_init, KCNT_DrawCombo); all 57 units on -olddor and -divnop-olddor give identical .s."
+    },
+    "tools/ee-gcc-src/patches/14-reload-equiv-dead.patch": {
+      "sha256": "0583ba3146412873d939c9f5b9b7df41b6fbf10753c59d7076cc1a49edb44416",
+      "kind": "codegen: reload1.c choose_reload_regs, applied after 13. Extends 11: when find_equiv_reg finds a register already holding an input reload's value and that register is neither live before the insn nor a spill register, it is still used as the reload register but the reload is not marked inherited, so the input load is emitted (KPutsVifTrans reloads kc+0x10000 into s0 with lui/addiu). Reconstruction, not a historical source. All 1,480 990721-family units compiled with the rebuilt -olddor and -divnop-olddor binaries: every exact unit gives identical .s to the 13 builds (the four new/delete units differ only in a random temporary-file symbol); the only other change is KPutsVifTrans. A broader rule (any dead equivalent register, replacing 11) also keeps every exact unit but widens nonmatching CollideWithParticle 50 to 64, so it was not chosen."
+    },
+    "tools/ee-gcc-src/patches/15-reload-reg-used.patch": {
+      "sha256": "41763b2c8a59c45dee21f51c58dcb8fdbe3cdd905b9b045c2f7586960b5a7ed6",
+      "kind": "codegen: reload1.c reload_reg_free_for_value_p returns 0 for a register in reload_reg_used, so a reload cannot take or inherit a register another reload of the insn already uses. Historical fix: gcc/ChangeLog of GirianSeed/ee-gcc tag src-2.9-ee-991111-01 (commit 3d6b34a8b812a350cf0837df78060253b67dd748), lines 20-23: 'Thu Nov  4 15:52:35 1999  Andrew Haley  <aph@cygnus.com> * reload1.c (reload_reg_free_for_value_p): Don't use a register that is in reload_reg_used.' The hunk is verbatim, comment included: 991111-01's gcc/reload1.c (sha256 9bf777de1ee27ef707b37ea7666ccbb4e9d150b28e3d1e352284741d24b75c7c) differs from 990721's by exactly this insertion."
     }
   },
   "build_host": "Ubuntu 24.04 x86_64, gcc 13.3.0 with gcc-multilib 4:13.2.0-7ubuntu1 / libc6-dev-i386 2.39-0ubuntu8.12; i386 (-m32) static executables, then strip",
@@ -127,17 +135,18 @@
     "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
     "patch": "tools/ee-gcc-src/patches/07-reload-olddor.patch",
     "patch_sha256": "90dce239c0134eed1c967ccd1fd2183bb705abe50c23ecb5fe182fa7e9608a29",
-    "archive": "dw2-rebuilt-toolchain-olddor-13.tar.gz",
-    "archive_sha256": "a1ebff774e334fdf2557bbff11739922766ceac2d94b19a50d0fe9411ed4a4c0",
+    "archive": "dw2-rebuilt-toolchain-olddor-14.tar.gz",
+    "archive_sha256": "9e7c20d9efec6520b95993bcce75dadcf643ecf7913184f2620a47a01a6266e2",
     "selection": "--compiler-version 2.9-ee-990721-olddor",
-    "cc1_sha256": "88f0d2d9a5a2e21637e25fb84143f15112f5ce2aa67fb8463489f7c12a281bc5",
-    "cc1plus_sha256": "3bbaf9b405f597184a06b526ab0a139963a52b5f931438d91b2daa86f16ffd3d",
+    "cc1_sha256": "1f9131176ce48f36784944b3edf625486328a3b445d5f0e76ea124ea2929e332",
+    "cc1plus_sha256": "68b3ddff953ddd054437b20f1d5720f2b13d9402b57b2581d3405fa69edafb5b",
     "patches": [
       "tools/ee-gcc-src/patches/07-reload-olddor.patch",
       "tools/ee-gcc-src/patches/08-reload-inout.patch",
       "tools/ee-gcc-src/patches/11-reload-equiv-output.patch",
       "tools/ee-gcc-src/patches/12-reload-output-inherit.patch",
-      "tools/ee-gcc-src/patches/13-reload-output-inherit-const.patch"
+      "tools/ee-gcc-src/patches/13-reload-output-inherit-const.patch",
+      "tools/ee-gcc-src/patches/14-reload-equiv-dead.patch"
     ],
     "patch_08_sha256": "ee6ca4caa49c12a34ca7da7b8be90b819cc4ad96c9e84692536b1ea8560931ad",
     "previous_07_only": {
@@ -163,7 +172,14 @@
       "archive_sha256": "e7a3a7551fee8b0efadfd480e5671da2344196853e6d7cecb0366527298d8e80",
       "cc1_sha256": "502ed175f88662e0d12d0650e9ae5670ff9d6da4652a1331bbd02f6452b98b98",
       "cc1plus_sha256": "1a8d4e91053c334501df13f0316e1d239208a0da822fe23ac451d32cd7a65c16"
-    }
+    },
+    "previous_without_14": {
+      "archive": "dw2-rebuilt-toolchain-olddor-13.tar.gz",
+      "archive_sha256": "a1ebff774e334fdf2557bbff11739922766ceac2d94b19a50d0fe9411ed4a4c0",
+      "cc1_sha256": "88f0d2d9a5a2e21637e25fb84143f15112f5ce2aa67fb8463489f7c12a281bc5",
+      "cc1plus_sha256": "3bbaf9b405f597184a06b526ab0a139963a52b5f931438d91b2daa86f16ffd3d"
+    },
+    "build_note_14": "incremental: the 13 build tree with 14 applied (reload1.o rebuilt and relinked), then strip"
   },
   "divnop_olddor": {
     "build_variant": "divs-olddor",
@@ -175,13 +191,14 @@
       "tools/ee-gcc-src/patches/08-reload-inout.patch",
       "tools/ee-gcc-src/patches/11-reload-equiv-output.patch",
       "tools/ee-gcc-src/patches/12-reload-output-inherit.patch",
-      "tools/ee-gcc-src/patches/13-reload-output-inherit-const.patch"
+      "tools/ee-gcc-src/patches/13-reload-output-inherit-const.patch",
+      "tools/ee-gcc-src/patches/14-reload-equiv-dead.patch"
     ],
-    "archive": "dw2-rebuilt-toolchain-divnop-olddor-13.tar.gz",
-    "archive_sha256": "3caa27f78724db7cae76dd411715e6a6ee54b0116088be2a3c3e8c47825f127f",
+    "archive": "dw2-rebuilt-toolchain-divnop-olddor-14.tar.gz",
+    "archive_sha256": "548b5eaae5b54833eee400f099f788eeae5fae8f64607dd8bd6630e425638a19",
     "selection": "--compiler-version 2.9-ee-990721-divnop-olddor",
-    "cc1_sha256": "0807d2f70e02221523555c453ef1dbd92dde8e732b7e4fdfd1e178b3703f234e",
-    "cc1plus_sha256": "984bbaa8d7fe57a91254c864d22c0065cfacbbcd41a3a32d84043111232eb297",
+    "cc1_sha256": "15abc0e8922a89ca2e1e775e29bfc66a716d74fbfbe307a9764d803501904bf5",
+    "cc1plus_sha256": "22f4a650b199eb33b07301e8aafed7e29a8ca8b2e0fa84e24738f2ea4e97488c",
     "previous_without_11": {
       "archive": "dw2-rebuilt-toolchain-divnop-olddor.tar.gz",
       "archive_sha256": "fd5d91644323b92768c4e58237376778aeda1ad1323488e13222efadd7f99606",
@@ -199,7 +216,157 @@
       "archive_sha256": "c721a2af727e2a0c79d21743a06a2e443c58c6278d88d08866950bee5b80d140",
       "cc1_sha256": "52e31f69425e6ea3c08eb51dadb8213b97f438e9f162ea2a65eb3b0e47e684fb",
       "cc1plus_sha256": "a87b4f0c9b83b2fc16a079f59f065a4825212b510abf3fb8f7b0dbfff3dfdac4"
-    }
+    },
+    "previous_without_14": {
+      "archive": "dw2-rebuilt-toolchain-divnop-olddor-13.tar.gz",
+      "archive_sha256": "3caa27f78724db7cae76dd411715e6a6ee54b0116088be2a3c3e8c47825f127f",
+      "cc1_sha256": "0807d2f70e02221523555c453ef1dbd92dde8e732b7e4fdfd1e178b3703f234e",
+      "cc1plus_sha256": "984bbaa8d7fe57a91254c864d22c0065cfacbbcd41a3a32d84043111232eb297"
+    },
+    "build_note_14": "incremental: the 13 build tree with 14 applied (reload1.o rebuilt and relinked), then strip"
+  },
+  "divnop_1104": {
+    "build_variant": "divs-1104",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104.tar.gz",
+    "archive_sha256": "aae5e6a6f9dd9244386f56ca63b73a9a55b5310951429c1cb081ec4ea0681522",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104",
+    "cc1_sha256": "a83855ee2ca82663d96e2ec76a45f7b9bbd6e1211459a84c730e99454397e417",
+    "cc1plus_sha256": "d7db602a7edb652115015f627b8fef439d27521b15805578c670ffc35d8cfe35",
+    "build_note": "full build from the pristine tree with build_variant.sh in /dev/shm/pin15/out2"
+  },
+  "divnop_1104_easm": {
+    "build_variant": "divs-1104-easm",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/16-sched-empty-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-easm.tar.gz",
+    "archive_sha256": "5b327743a946bcef29a976689a8a0c4dd1908bbded9b895c55fa1e771641b00d",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-easm",
+    "cc1_sha256": "a29f16b2b10e29ce230cb96e208647c91c10745d333d3bd3f75cdf1ef6d76a2f",
+    "cc1plus_sha256": "d0ff6b8514ec38b34818e51aeae00255df2044a5991a44dc22ebed05fa8761f1",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt16/b_easm; reconstruction, not historical"
+  },
+  "divnop_1104_easmdel": {
+    "build_variant": "divs-1104-easmdel",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/16-sched-empty-asm.patch",
+      "tools/ee-gcc-src/patches/16b-sched2-delete-empty-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-easmdel.tar.gz",
+    "archive_sha256": "43f61a2d573c66d18d4bb36fd390f7ba8d4108fa35efc2d8af4a022b9c6a852a",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-easmdel",
+    "cc1_sha256": "301d5d10d8445b7258451fd60a7bfaf576b0640218c30a3340cda363be3d01e9",
+    "cc1plus_sha256": "83dd0738b886b1f4bff7282aa7db58a2b2c88b6325c9420078fe1a0ee188220c",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt16/b_easmdel; reconstruction, not historical"
+  },
+  "divnop_1104_eglue": {
+    "build_variant": "divs-1104-eglue",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17b-flow-keep-glued-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-eglue-17b.tar.gz",
+    "archive_sha256": "c89bd309e57032455acf092f7592c47dbe383d1a41685e626a9a361f53629481",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-eglue",
+    "cc1_sha256": "6d8d86ff2d558eb8a094dc976bf0ff9e3c6835cf489d799b45b26322035b9a3c",
+    "cc1plus_sha256": "4d286a621393c4b81e03c7ba35c9523f019c95865c2b33b8fa1bfd1502afa52e",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt16/b17_eglue, with 17b; reconstruction, not historical"
+  },
+  "divnop_1104_eglue_easm": {
+    "build_variant": "divs-1104-eglue-easm",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/16-sched-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17b-flow-keep-glued-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-eglue-easm-17b.tar.gz",
+    "archive_sha256": "3bcaef6aa42c2695017cc0e28288f847a5951d240be35dca5856df37e145ce4a",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-eglue-easm",
+    "cc1_sha256": "a5a7e7743f36adec55ad9e6cb87421a6022ee032d6282ba66aef77262fce0e63",
+    "cc1plus_sha256": "b28793ccbfe89c8e03bce11451ae47061e81ad5bb5a0a1a9d8508ce03d254866",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt16/b17_eglue-easm, with 17b; reconstruction, not historical"
+  },
+  "divnop_1104_edetach": {
+    "build_variant": "divs-1104-edetach",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17b-flow-keep-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17c-sched1-detach-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17d-sched-bare-empty-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-edetach-17d.tar.gz",
+    "archive_sha256": "4aa9d61c045176d26dfae5c24b8e2c712b838ef845df8f9567f20c996a121624",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-edetach",
+    "cc1_sha256": "6c1a87180996b993727b5a0410ad20264026c9c9594ad3bde286df143a06378c",
+    "cc1plus_sha256": "a38939939abe3898a2f1b55ccd0c19b46ea3fb12cf45a0ff3b23be7af200b408",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt18/b_edetach, with 17c and 17d; the 17c-only build (cc1 ecb76a8b, archive dw2-rebuilt-toolchain-divnop-1104-edetach.tar.gz 8f18be51) was pinned 06:07Z-17d; reconstruction, not historical"
+  },
+  "divnop_1104_edetach_easm": {
+    "build_variant": "divs-1104-edetach-easm",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/16-sched-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17b-flow-keep-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17c-sched1-detach-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17d-sched-bare-empty-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-edetach-easm-17d.tar.gz",
+    "archive_sha256": "81cd75852056893fcdf4ebfa8f2bdaee7c14af196a288179f9f01d7db0db3ca8",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-edetach-easm",
+    "cc1_sha256": "7e0b094cb42c3b9f0efb45ba8efbca63441a39a073a57175572b246ebbb98c3c",
+    "cc1plus_sha256": "ef861ac1e699f0b4eb7303463b3a1955a23343f518e5e08ec4bc15076a618a84",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt18/b_edetach-easm, with 17c and 17d; the 17c-only build (cc1 a37a53fe, archive dw2-rebuilt-toolchain-divnop-1104-edetach-easm.tar.gz 298475e3) was pinned 06:07Z-17d; reconstruction, not historical"
+  },
+  "divnop_1104_edetach_easmdel": {
+    "build_variant": "divs-1104-edetach-easmdel",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/16-sched-empty-asm.patch",
+      "tools/ee-gcc-src/patches/16b-sched2-delete-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17b-flow-keep-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17c-sched1-detach-glued-asm.patch",
+      "tools/ee-gcc-src/patches/17d-sched-bare-empty-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-edetach-easmdel.tar.gz",
+    "archive_sha256": "283a64af45e55adaaaa0665026a14bc76ae9aa13dd6bff47d5ba3aa7cf180646",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-edetach-easmdel",
+    "cc1_sha256": "11af285ee5efa354b2f2424f8443f38e50fb22414423cacf4e2524264ae59ced",
+    "cc1plus_sha256": "de3e09a545903ae24196d4aff0f4a0fc26ab419454db30eb0ae9ef7ff7b19740",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt19/b_edetach-easmdel; reconstruction, not historical"
   },
   "not_exposed": [
     {

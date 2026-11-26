@@ -1,26 +1,26 @@
 {
- "compile": [
-  "--small-data",
-  "8",
-  "--compiler-version",
-  "2.9-ee-990721",
-  "--assembler-version",
-  "2.9-ee-991111a",
-  "--language",
-  "c++",
-  "--flag=-fno-exceptions"
- ],
- "check": [
-  "--relocate"
- ],
- "bindings": "src/game_cpp/101_Scene00/SetupObjects__8CScene00.bindings.json",
- "functions": [
-  "0x2d10f8"
- ],
- "tier": "exact",
- "state": "nonmatching",
- "score": 929,
- "blocker": "C++ rewrite on the inline ModelObj/HumanObj ctors: leader-loop &m_modelArray[i] giv is 'not worth while' (198 vs 464 loop insns) in ours; a reference-returning inline accessor (T *&Ref(i)) makes loop.c reduce it (orig slot 380) but shifts the spill-slot numbering of the inlined ctor temps (orig has the weapon matrices-loop i*4 pseudos high-numbered, ours low) -> 1011; sprite x/y solved (CSprite ctor adds g_pDisplayInfo offsets, m_sprites reference); stack-slot/s-register numbering of the inlined ctors",
- "s4_r11": "929 unchanged. The orig strength-reduces the leader-loop m_items[i] pointer (slot 380, walked by 4 next to i at 268); ours: giv of insn 772 'not worth while, 198 vs 464' (lifetime 1, threshold 18, benefit 11). A reference (CModelData *&model) or an explicit CModelData **models walked in the for increment gets the reduction (slot 380) but the reference re-loads the pointer after new (1053) and the walked pointer shifts the inlined CHumanObj ctor registers (1002). Texture-loop arg order variants (UI80 *data, CTextureManager *tm): no change.",
- "s3_r24": "Helper A: the leader loop walks a loop.c-created spilled pointer (high pseudo, slot 380). A user pointer lands in slot 268 (1002). Cloth loop: the original keeps the bUseModel lui/addiu inside the loop plus a separate &s_clothDefs[i] (base+84) next to the +76 cursor; a walked def++ scores 979. Flag position: the original stores through v1=&flag->position (a reference local 951). Sprite colour loop: the original reloads (&color.r)[j] after the color0 store (an alias assumption on the new'd sprite). Texture loop: the original loads lh 32 (delta) before lw 36. 929 kept."
+  "compile": [
+    "--small-data",
+    "8",
+    "--compiler-version",
+    "2.9-ee-990721-divnop-1104",
+    "--assembler-version",
+    "2.9-ee-991111-01-swap",
+    "--language",
+    "c++",
+    "--flag=-fno-exceptions"
+  ],
+  "check": [
+    "--relocate"
+  ],
+  "bindings": "src/game_cpp/101_Scene00/SetupObjects__8CScene00.bindings.json",
+  "functions": [
+    "0x2d10f8"
+  ],
+  "tier": "exact",
+  "state": "exact",
+  "s4_r11": "929 unchanged. The orig strength-reduces the leader-loop m_items[i] pointer (slot 380, walked by 4 next to i at 268); ours: giv of insn 772 'not worth while, 198 vs 464' (lifetime 1, threshold 18, benefit 11). A reference (CModelData *&model) or an explicit CModelData **models walked in the for increment gets the reduction (slot 380) but the reference re-loads the pointer after new (1053) and the walked pointer shifts the inlined CHumanObj ctor registers (1002). Texture-loop arg order variants (UI80 *data, CTextureManager *tm): no change.",
+  "s3_r24": "Helper A: the leader loop walks a loop.c-created spilled pointer (high pseudo, slot 380). A user pointer lands in slot 268 (1002). Cloth loop: the original keeps the bUseModel lui/addiu inside the loop plus a separate &s_clothDefs[i] (base+84) next to the +76 cursor; a walked def++ scores 979. Flag position: the original stores through v1=&flag->position (a reference local 951). Sprite colour loop: the original reloads (&color.r)[j] after the color0 store (an alias assumption on the new'd sprite). Texture loop: the original loads lh 32 (delta) before lw 36. 929 kept.",
+  "r5_s5_r18": "s5 r18 helper AT: 929 -> 877 plain: sprite variable reused for the visible-flag line (the new'd pointer loses its unique alias base, j loop exact), objArray.Add before leader/soldier Add, cloth ctor third argument s_clothDefs[i].defs. Left: leader-loop spill-slot numbering from the inlined CModelObj ctor's i*4 (slot 292 vs 376), item-pointer walk in slot 380, flag position through a reference (right shape, 893), sprite colour address before new.",
+  "s3_1125_match": "877->MATCH, no devices. Spill slots follow the gcse PRE hash buckets; bucket count and pseudo numbers were fitted from the original's slots: T *&Get under operator[], int Add (leader Add first), short GetWidth/GetHeight, a data local in the texture loop. Packet loops inside the CSprite ctor, mode param, visible last. InitEnvelope returns int, CModelData::Create bool. CModelData header in a union (alias set 0). SetActive(true) before current = 0; position.Set(x, y, z); horse SetVisible/SetActive at the call. Dead (final form): GetWidth int 85, no mode param 24, plain header 2. Side result: int InitEnvelope also matches the CHumanObj ctor 0x2ed390."
 }

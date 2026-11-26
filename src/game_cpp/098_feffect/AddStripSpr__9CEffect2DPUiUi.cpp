@@ -4,6 +4,7 @@ struct GifTag { u64 control, registers; };
 struct GridTexel { unsigned int u, v; };
 struct GridPosition { float x, y; };
 
+
 enum {
     StripCount = 32,
     StripRows = 17,
@@ -81,11 +82,11 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
         *pkt++ = 0;
         *pkt++ = VifFlusha;
         *pkt++ = VifDirect | StripQwords;
-        GifTag *tag = reinterpret_cast<GifTag *>(pkt);
-        tag->control = StripTag;
-        tag->registers = StripRegisters;
-        pkt = reinterpret_cast<unsigned int *>(tag + 1);
-        for (j = 0; j < StripRows; j++) {
+        ((u64 *)pkt)[0] = StripTag;
+        ((u64 *)pkt)[1] = StripRegisters;
+        pkt += 4;
+        j = 0;
+        while (1) {
             *pkt++ = 128;
             *pkt++ = 128;
             *pkt++ = 128;
@@ -102,19 +103,16 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
             *pkt++ = 128;
             *pkt++ = 128;
             *pkt++ = alpha[i + 1][j];
-            pkt[0] = uv[i + 1][j].u << 4;
-            pkt[1] = uv[i + 1][j].v << 4;
-            pkt += 2;
-            pkt[0] = 0;
-            pkt[1] = 0;
-            pkt += 2;
-            pkt[0] = (unsigned int)xy[i + 1][j].x << 4;
-            pkt += 1;
+            *pkt++ = uv[i + 1][j].u << 4;
+            *pkt++ = uv[i + 1][j].v << 4;
+            *pkt++ = 0;
+            *pkt++ = 0;
+            *pkt++ = (unsigned int)xy[i + 1][j].x << 4;
             *pkt++ = ((unsigned int)xy[i + 1][j].y << 4) - _nHalfOffset;
-            pkt[0] = z;
-            pkt += 1;
-            pkt += 1;
-            pkt[-1] = 0;
+            *pkt++ = z;
+            *pkt++ = 0;
+            j++;
+            if (j >= StripRows) break;
         }
     }
     return pkt;

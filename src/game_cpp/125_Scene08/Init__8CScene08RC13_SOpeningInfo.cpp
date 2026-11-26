@@ -1,6 +1,55 @@
-/* Scene08.cpp: CScene08::Init. Actor/weapon layouts from include/125_Scene08.h. */
+/* Scene08.cpp: CScene08::Init. */
 #pragma interface
-#include "125_Scene08.h"
+/* Layouts of include/125_Scene08.h with the actor active member as int (as in the exact Scene01/09/10 Inits):
+   its alias set orders the weapon stores against the int loads. */
+struct ModelHeader251 { char pad0[16]; int bones; };
+struct MotionHeader251 { char pad0[28]; int frames; };
+struct ModelData251 { ModelHeader251 *data; };
+struct MotionData251 { MotionHeader251 *data; };
+struct Motion251 {
+    MotionData251 *data;
+    int first, end, current;
+    void Assign(MotionData251 *m) { data = m; if (m) { int last = m->data->frames - 1; current = 0; first = 0; end = last; } }
+};
+struct BaseObj251 {
+    char pad0[86];
+    unsigned char visible, pad1, draw;
+    char pad2[3];
+    virtual ~BaseObj251();
+    void Visible(bool b) { visible = b; }
+};
+struct Actor251 : BaseObj251 {
+    char pad2[128];
+    Actor251 *parent;
+    int bone;
+    Motion251 motion;
+    char pad3[28];
+    ModelData251 *model;
+    int pad4;
+    int active;
+    char pad5[32];
+    void Attach(Actor251 *p, int n) { parent = p; bone = n; }
+    void Detach() { parent = 0; }
+    void SetActive(bool b) { active = b; }
+    void SetModel(ModelData251 *p) { model = p; }
+    void Show(bool b) { active = b; visible = b; }
+    void Enable(bool b) { active = b; draw = b; }
+};
+struct Cloth251 { char pad[0x80b0]; bool reset; };
+struct Human251 : Actor251 {
+    Motion251 secondary;
+    Actor251 weapon[2];
+    int pad6;
+    Cloth251 *cloth[4];
+    int count;
+    void ResetCloth() { for (int i = 0; i < count; i++) cloth[i]->reset = true; }
+};
+
+extern MotionData251 *_13CSceneManager$m_motionArray[515];
+extern ModelData251 *_13CSceneManager$m_modelArray[515];
+extern char _10CBaseScene$m_clothArray[16396];
+extern "C" void SetMotion__13CBaseModelObjP11CMotionData(Actor251 *, MotionData251 *);
+extern "C" void InitClothActivity__FiRCQ22CUt9CPtrArray2Z9CClothObji4096(int, void *);
 
 struct Scene08Info { int leader[3], stage, time, weather; };
 struct _SOpeningInfo { char pad0[0x88]; Scene08Info scene; char pad1[0xd0 - 0x88 - sizeof(Scene08Info)]; int skip; };
@@ -77,6 +126,10 @@ static __inline__ int Bone08(Human251 *a)
     return bone;
 }
 
+static __inline__ void Single08(Human251*a,ModelData251*model,MotionData251*motion){
+ Attach08(a,model,motion,Bone08(a));Hide08(a);
+}
+static __inline__ Actor251 *Shown08(Actor251 *r){if(!r->visible)r=0;return r;}
 /* Motion descriptor viewed as in the exact CScene03::Init: header pointer / unsigned address union. */
 union MotionView08 { MotionHeader251 *header; unsigned int address; };
 static __inline__ int Frames08(MotionData251 *m) { return reinterpret_cast<MotionView08 *>(m)->header->frames; }
@@ -104,61 +157,32 @@ void CScene08::Init(const _SOpeningInfo &opening)
     weapon[2] = 47;
     weapon[1] = 47;
     SetMotion__13CBaseModelObjP11CMotionData(s->actors[0], _13CSceneManager$m_motionArray[182]);
-    {
-        Human251 *a = s->actors[0];
-        Attach08(a, _13CSceneManager$m_modelArray[weapon[0]], _13CSceneManager$m_motionArray[195], Bone08(a));
-        Hide08(a);
-    }
+    Single08(s->actors[0], _13CSceneManager$m_modelArray[weapon[0]], _13CSceneManager$m_motionArray[195]);
     SetMotion__13CBaseModelObjP11CMotionData(s->actors[1], _13CSceneManager$m_motionArray[200]);
-    {
-        Human251 *a = s->actors[1];
-        Attach08(a, _13CSceneManager$m_modelArray[weapon[1]], _13CSceneManager$m_motionArray[179], Bone08(a));
-        Hide08(a);
-    }
+    Single08(s->actors[1], _13CSceneManager$m_modelArray[weapon[1]], _13CSceneManager$m_motionArray[179]);
     SetMotion__13CBaseModelObjP11CMotionData(s->actors[2], _13CSceneManager$m_motionArray[208]);
     AttachPair08(s->actors[2], _13CSceneManager$m_modelArray[weapon[2]], _13CSceneManager$m_motionArray[181], _13CSceneManager$m_motionArray[180]);
     {
         Human251 **slot = s->actors;
-        const int *weaponId = weapon;
-        for (i = 0; i < 3; ++i, ++slot, ++weaponId) {
-            Actor251 *w0 = &(*slot)->weapon[0];
-            CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2, *weaponId, w0->visible ? w0 : 0, 0, 1);
-            Actor251 *w1 = &(*slot)->weapon[1];
-            CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2 + 1, *weaponId, w1->visible ? w1 : 0, 0, 1);
+        const int *weaponId;
+        int oddLocus;
+        for (i = 0, oddLocus = 1, weaponId = weapon; i < 3; ++i, oddLocus += 2, ++slot, ++weaponId) {
+            CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, i * 2, *weaponId, Shown08(&(*slot)->weapon[0]), 0, 1);
+            CreateLocus__6CLocusiiP13CBaseModelObjii(_10CBaseScene$m_pLocus, oddLocus, *weaponId, Shown08(&(*slot)->weapon[1]), 0, 1);
         }
     }
-    MotionData251 **motion_table = _13CSceneManager$m_motionArray;
     for (i = 0; i < 12; i++) {
-        others[i] = _10CBaseScene$m_soldierArray[i];
-        others[i]->Visible(true);
-        others[i]->Enable(true);
-        SetMotion__13CBaseModelObjP11CMotionData(others[i], motion_table[183 + i]);
-        if (i != 3 && i != 7 && i != 11) {
-            Human251 *a = others[i];
-            Attach08(a, _13CSceneManager$m_modelArray[45], motion_table[179], Bone08(a));
-            Hide08(a);
-        }
-        others[i]->motion.current = _13CSceneManager$m_nCurrentTick;
+        Human251 **slot = &others[i];
+        *slot = _10CBaseScene$m_soldierArray[i];
+        (*slot)->Visible(true);
+        (*slot)->Enable(true);
+        SetMotion__13CBaseModelObjP11CMotionData(*slot, _13CSceneManager$m_motionArray[183 + i]);
+        if (i != 3 && i != 7 && i != 11) Single08(*slot, _13CSceneManager$m_modelArray[45], _13CSceneManager$m_motionArray[179]);
+        (*slot)->motion.current = _13CSceneManager$m_nCurrentTick;
     }
-    {
-        Human251 *o = s->others[3];
-        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = motion_table[196]; int bone = Bone08(o);
-        Attach08(o, model, motion, bone);
-        Hide08(o);
-    }
-    {
-        Human251 *o = s->others[7];
-        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = motion_table[197]; int bone = Bone08(o);
-        Attach08(o, model, motion, bone);
-        Hide08(o);
-    }
-    {
-        Human251 *o = s->others[11];
-        ModelData251 *model = _13CSceneManager$m_modelArray[43]; MotionData251 *motion = motion_table[198]; int bone = Bone08(o);
-        Attach08(o, model, motion, bone);
-        Hide08(o);
-    }
-
+    Single08(s->others[3], _13CSceneManager$m_modelArray[43], _13CSceneManager$m_motionArray[196]);
+    Single08(s->others[7], _13CSceneManager$m_modelArray[43], _13CSceneManager$m_motionArray[197]);
+    Single08(s->others[11], _13CSceneManager$m_modelArray[43], _13CSceneManager$m_motionArray[198]);
     SetParallelLight__13CSceneManager(s);
     SetAutomaticLightInfo__FP13CLightManagerP7CCamera7OP_TIME10OP_WEATHERi(_13CSceneManager$m_pLightManager,
         _13CSceneManager$m_pCamera, info.time, info.weather, 8);

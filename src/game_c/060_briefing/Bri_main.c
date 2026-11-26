@@ -1,6 +1,6 @@
 /* briefing.c: menu state machine and loading camera transitions.
  * Camera interpolation expands the exact g_cosPos/g_sinPos siblings. The packet
- * portions still use byte views; their control flow remains nonmatching. */
+ * portions still use byte views. */
 typedef signed char s8; typedef unsigned char u8; typedef short s16; typedef unsigned short u16;
 typedef int s32; typedef unsigned int u32; typedef long long s64; typedef unsigned long long u64;
 typedef float f32; typedef double f64;
@@ -52,7 +52,7 @@ void set_seigenjikan();                   /* extern */
 void set_sh_moji();                              /* extern */
 int wait_vsync(void);                               /* extern */
 extern int OFontSize[3];
-extern float bf_sh_cam[][4];
+extern struct { float x, y, z, h; } bf_sh_cam[];
 
 extern s32 counter_345;
 extern unsigned char gVif1Packet[2][32];
@@ -110,120 +110,86 @@ static __inline__ void make_loading_glyphs(u64 *packet, int font, int x, int y,
     }
 }
 
+typedef struct BriGVtx { u64 rgba; u64 xyz; } BriGVtx;
+typedef struct BriGour { u64 tag; BriGVtx v[4]; u64 pad48; } BriGour;
+typedef struct BriSprt { u64 tag[2]; u64 rgba; u64 pad[5]; } BriSprt;
+typedef struct BriPacket {          /* 0xd10 bytes per frame at brbuf+0x21c0 */
+    unsigned int vif[4]; u64 gif[2];
+    BriSprt spr[14];                /* 0x020 */
+    u64 tag3a0[2];
+    u64 bar[144];                   /* 0x3b0 */
+    u64 tag830[2];
+    BriGour gour[9];                /* 0x840 */
+} BriPacket;
+
+typedef struct BriGlyph { u64 reg[18]; } BriGlyph;
+static __inline__ void clip_ptr(int *value, int low, int high)
+{
+    if (*value > high) *value = high;
+    if (*value < low) *value = low;
+}
+
 s32 Bri_main(void) {
     s32 result;
+    s32 ret;
     s32 loop_text;
-    s32 next_frame;
     f32 temp_f20;
     f32 temp_f2;
     f32 temp_f3_4;
-    void *var_a1;
-    void *var_a1_2;
-    void *var_v1;
-    void *var_v1_2;
-    s32 temp_a0_2;
-    s32 temp_a0_9;
-    s32 temp_a1;
     s32 temp_a1_2;
-    s32 temp_a1_6;
-    s32 temp_a1_7;
-    s32 temp_a1_8;
     s32 temp_a2;
     s32 temp_a2_2;
-    s32 temp_a2_3;
-    u64 temp_a4_5;
     s32 temp_hi;
     s32 temp_hi_2;
-    s32 temp_lo;
     s32 temp_s1;
     s32 temp_s2_3;
-    s32 temp_s7;
-    s32 temp_v0;
     s32 temp_v0_2;
-    s32 temp_v0_3;
-    s32 temp_v0_4;
     s32 temp_v0_8;
     s32 temp_v1;
     s32 temp_v1_3;
-    s32 temp_v1_5;
     s32 temp_v1_8;
-    s32 temp_v1_9;
     s32 var_a0;
     s32 text_length;
     s32 i;
     s32 general_count;
-    s32 packet_offset;
-    s32 text_x;
     s32 repeat_wait;
-    s32 character_index;
     s32 menu_changed;
     s32 side;
-    s32 frame;
     s32 update_text;
     s32 var_v0;
     s32 var_v0_2;
-    s32 var_v0_4;
     s64 temp_a0_5;
-    s64 temp_a0_6;
-    s64 temp_a0_7;
     s64 temp_a0_8;
     s64 temp_a1_3;
     s64 temp_a1_4;
-    s64 temp_a3;
     s64 temp_a3_2;
     s64 temp_s2_4;
     s64 temp_v0_7;
     s64 temp_v1_10;
-    int font_alpha;
-    const char *text;
     const char *var_v1_4;
-    s8 character;
-    u32 temp_a0_3;
-    u32 temp_a0_4;
     u32 temp_v1_2;
     u32 temp_v1_4;
-    u32 var_v0_7;
-    u32 var_v1_3;
     void *temp_a1_5;
-    void *temp_a2_4;
-    void *temp_a4;
-    void *temp_a4_2;
-    void *temp_a4_3;
-    void *temp_a4_4;
-    BriefingBuf *temp_a5;
     void *temp_a6;
     void *temp_s0;
-    BriefingBuf *copy_buffer;
-    BriefingBuf *temp_v1_6;
-    BriefingBuf *temp_v1_7;
     void *font;
-    void *glyph_packet;
-    void *var_v0_10;
-    void *var_v0_3;
-    void *var_v0_5;
-    void *var_v0_6;
-    void *var_v0_8;
-    void *var_v0_9;
-    void *var_v1_5;
 
     menu_changed = 0;
-    temp_a1 = brbuf->stage6628;
-    brbuf->send_mode = 0;
     update_text = 0;
     repeat_wait = 0;
-    brbuf->text_limit = 0xA;
-    brbuf->next_stage = temp_a1;
-    brbuf->item_selection = 4;
-    brbuf->menu_old = -1;
+    brbuf->send_mode = 0;
+    brbuf->previous_stage = brbuf->stage6628;
     brbuf->item_old = -1;
-    brbuf->previous_stage = temp_a1;
     brbuf->item_id = -1;
     brbuf->general_old = -1;
+    brbuf->text_limit = 10;
+    brbuf->item_selection = 4;
+    brbuf->menu_old = -1;
+    brbuf->next_stage = brbuf->stage6628;
     loop_text = set_BriLoopMoji();
-    temp_v0 = Bri_fade_loop(0);
-    result = temp_v0;
-    if (temp_v0 == 0) {
-        do {
+    result = Bri_fade_loop(0);
+    {
+        while (result == 0) {
             if (update_text == 1) {
                 update_text = 0;
                 loop_text = set_BriLoopMoji();
@@ -246,13 +212,13 @@ s32 Bri_main(void) {
                         set_menu_VS(1);
                         break;
                     case 1:                         /* switch 1 */
-                        brbuf->text_wait = 0;
                         brbuf->text_state = 0;
-                        brbuf->text_limit = 0;
                         brbuf->send_mode = 0;
-                        brbuf->text_id = -1;
-                        brbuf->text_progress = 0;
                         brbuf->text_start = 0;
+                        brbuf->text_limit = 0;
+                        brbuf->text_wait = 0;
+                        brbuf->text_progress = 0;
+                        brbuf->text_id = -1;
                         msVoiceOn(1, 0, 0, 0x7F, 0x40);
                         break;
                     case 2:                         /* switch 1 */
@@ -307,8 +273,7 @@ block_16:
                 if (repeat_wait == 0) {
                     if (pad_data & 0x10) {
                         repeat_wait = 0xA;
-                        temp_a2 = brbuf->menu_count;
-                        brbuf->menu[0] = (s32) ((s32) ((brbuf->menu[0] + temp_a2) - 1) % temp_a2);
+                        brbuf->menu[0] = (brbuf->menu[0] + brbuf->menu_count - 1) % brbuf->menu_count;
                         briefing_se(1, 0x70);
                     } else if (pad_data & 0x40) {
                         temp_hi = (s32) (brbuf->menu[0] + 1) % (s32) brbuf->menu_count;
@@ -336,52 +301,34 @@ block_16:
                 }
                 if (pad_tr & 0x2000) {
                     if (result == 0) {
-                        temp_a0_2 = brbuf->menu[0];
-                        if (temp_a0_2 < (brbuf->menu_count - 1)) {
-                            brbuf->next_stage = (s32) (temp_a0_2 + 1);
+                        if (brbuf->menu[0] < brbuf->menu_count - 1) {
+                            brbuf->next_stage = brbuf->menu[0] + 1;
                         } else {
                             result = 1;
                         }
                         if (result != 1) {
-                            temp_v1_5 = brbuf->next_stage;
-                            if (temp_v1_5 == 2) {
-                                general_count = general_marker(0, 12);
-                                if (general_count == 0) {
-                                    goto block_67;
+                            if (brbuf->next_stage == 2) {
+                                if (general_marker(0, 12) == 0) {
+                                    brbuf->next_stage = brbuf->stage6628;
+                                    break;
                                 }
-                                goto block_68;
-                            }
-                            if (temp_v1_5 == 3) {
-                                general_count = general_marker(1, 12);
-                                if ((general_count ^ 0xC) == 0) {
-block_67:
-                                    brbuf->next_stage = (s32) brbuf->stage6628;
-                                default:            /* switch 2 */
-                                } else {
-                                    goto block_68;
+                                do { } while (0); /* FAKEMATCH: loop note aligns the next arm's label */
+                            } else if (brbuf->next_stage == 3) {
+                                if ((general_marker(1, 12) ^ 12) == 0) {
+                                    brbuf->next_stage = brbuf->stage6628;
+                                    break;
                                 }
-                            } else {
-block_68:
-                                set_menu_VS(0);
-                                goto block_69;
                             }
-                        } else {
-block_69:
-                            repeat_wait = 0xA;
-                            brbuf->menu_fade = 0xA;
-                            briefing_se(3, 0x70);
-                            goto block_70;
+                            set_menu_VS(0);
                         }
-                    } else {
-                        goto block_71;
+                        repeat_wait = 10;
+                        brbuf->menu_fade = 10;
+                        briefing_se(3, 0x70);
                     }
-                } else {
-block_70:
-block_71:
-                    if (repeat_wait == 0xA) {
-                        menu_changed = 1;
-                        update_text = 1;
-                    }
+                }
+                if (repeat_wait == 10) {
+                    menu_changed = 1;
+                    update_text = 1;
                 }
                 break;
             case 1:                                 /* switch 2 */
@@ -423,153 +370,137 @@ block_83:
                 }
                 break;
             case 2:                                 /* switch 2 */
-                temp_a0_3 = brbuf->camera_state;
-                temp_v1_6 = brbuf;
-                switch (temp_a0_3) {                /* switch 3 */
-                case 0:                             /* switch 3 */
-                    copy_buffer = brbuf;
-                    EE_COPY16(copy_buffer->saved_camera, copy_buffer->camera);
-                    var_a1 = (char *)copy_buffer + 0x6320;
-                    var_v1 = (char *)copy_buffer + 0x6300;
-                    goto block_111;
-                case 1:                             /* switch 3 */ {
-                    BriefingBuf *buffer = brbuf;
-                    EE_COPY16(buffer->from_camera, buffer->camera);
-                    EE_COPY16(buffer->from_target, buffer->target);
-                    buffer->to_camera[0] = bf_sh_cam[maindata[0x3e91]][0];
-                    buffer->to_camera[1] = bf_sh_cam[maindata[0x3e91]][1];
-                    buffer->to_camera[2] = bf_sh_cam[maindata[0x3e91]][2];
-                    EE_COPY16(buffer->to_target, buffer->target);
-                    buffer->to_target[1] = bf_sh_cam[maindata[0x3e91]][3];
-                    buffer->camera_state = (u32) (buffer->camera_state + 1);
+                switch (brbuf->camera_state) {                /* switch 3 */
+                case 0:
+                    ee_copy16_nomem(brbuf->saved_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->saved_target, brbuf->target);
+                    brbuf->camera_state++;
                     break;
-                }
-                case 2:                             /* switch 3 */
-                case 6:                             /* switch 3 */
-                    copy_buffer = brbuf;
-                    EE_COPY16(copy_buffer->from_camera, copy_buffer->camera);
-                    EE_COPY16(copy_buffer->from_target, copy_buffer->target);
-                    copy_buffer->camera_time = 0;
-                    copy_buffer->camera_state = (u32) (copy_buffer->camera_state + 1);
+                case 1:
+                    ee_copy16_nomem(brbuf->from_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->from_target, brbuf->target);
+                    brbuf->to_camera[0] = bf_sh_cam[maindata[0x3e91]].x;
+                    brbuf->to_camera[1] = bf_sh_cam[maindata[0x3e91]].y;
+                    brbuf->to_camera[2] = bf_sh_cam[maindata[0x3e91]].z;
+                    ee_copy16_nomem(brbuf->to_target, brbuf->target);
+                    brbuf->to_target[1] = bf_sh_cam[maindata[0x3e91]].h;
+                    brbuf->camera_state++;
                     break;
-                case 3:                             /* switch 3 */
-                case 7:                             /* switch 3 */
-                    temp_f20 = (f32) temp_v1_6->camera_time / 10.0f;
+                case 2:
+                case 6:
+                    ee_copy16_nomem(brbuf->from_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->from_target, brbuf->target);
+                    brbuf->camera_time = 0;
+                    brbuf->camera_state++;
+                    break;
+                case 3:
+                case 7:
+                    temp_f20 = (f32) brbuf->camera_time / 10.0f;
                     {
-                        f32 *cam = temp_v1_6->target;
+                        f32 *cam = brbuf->target;
                         for (i=0; i<3; i++) {
                             cam[-4] = cos_position(cam[12], cam[20], temp_f20);
                             cam[0] = cos_position(cam[16], cam[24], temp_f20);
                             cam++;
                         }
                     }
-                    temp_v0_3 = brbuf->camera_time + 1;
-                    brbuf->camera_time = temp_v0_3;
-                    if (temp_v0_3 >= 0xB) {
-                        copy_buffer = brbuf;
-                        goto block_112;
+                    if (++brbuf->camera_time >= 11) {
+                        brbuf->camera_state++;
                     }
                     break;
-                case 4:                             /* switch 3 */
+                case 4:
                     if (pad_tr & 0x4000) {
                         briefing_se(4, 0x70);
-                        brbuf->camera_state = (u32) (brbuf->camera_state + 1);
+                        brbuf->camera_state++;
                     } else if (pad_tr & 0x2000) {
                         if (brbuf->item_wait == 0) {
                             if (brbuf->item_selection < 4) {
                                 g_all_clear_font_moji((char *)brbuf + 0x3EC0);
                                 set_menu_item_moji();
                                 set_seigenjikan(1);
-                                brbuf->item_id = -1;
+                                brbuf->item_selection = -1;
                                 brbuf->item_progress = 0;
                                 brbuf->item_old = -1;
-                                brbuf->item_selection = -1;
+                                brbuf->item_id = -1;
                             }
                             briefing_se(3, 0x70);
                         }
                     }
                     break;
-                case 5:                             /* switch 3 */
-                    copy_buffer = brbuf;
-                    EE_COPY16(copy_buffer->to_camera, copy_buffer->saved_camera);
-                    var_a1 = (char *)copy_buffer + 0x6360;
-                    goto block_110;
-                case 8:                             /* switch 3 */
-                    copy_buffer = brbuf;
-                    EE_COPY16(copy_buffer->camera, copy_buffer->saved_camera);
-                    var_a1 = (char *)copy_buffer + 0x6300;
-block_110:
-                    var_v1 = (char *)copy_buffer + 0x6320;
-block_111:
-                    EE_COPY16(var_a1, var_v1);
-block_112:
-                    copy_buffer->camera_state = (s32) (copy_buffer->camera_state + 1);
+                case 5:
+                    ee_copy16_nomem(brbuf->to_camera, brbuf->saved_camera);
+                    ee_copy16_nomem(brbuf->to_target, brbuf->saved_target);
+                    brbuf->camera_state++;
+                    break;
+                case 8:
+                    ee_copy16_nomem(brbuf->camera, brbuf->saved_camera);
+                    ee_copy16_nomem(brbuf->target, brbuf->saved_target);
+                    brbuf->camera_state++;
                     break;
                 }
-                var_v0_4 = brbuf->camera_state < 9;
-                goto block_178;
+                if (brbuf->camera_state >= 9) goto block_83;
+                break;
             case 3:                                 /* switch 2 */
                 side = 0;
                 goto block_117;
             case 4:                                 /* switch 2 */
                 side = 1;
 block_117:
-                temp_a0_4 = brbuf->camera_state;
-                temp_v1_7 = brbuf;
-                switch (temp_a0_4) {                /* switch 4 */
-                case 0:                             /* switch 4 */
-                    EE_COPY16(brbuf->saved_camera, brbuf->camera);
-                    var_a1_2 = (char *)brbuf + 0x6320;
-                    var_v1_2 = (char *)brbuf + 0x6300;
-                    goto block_164;
-                case 1:                             /* switch 4 */
+                switch (brbuf->camera_state) {                /* switch 4 */
+                case 0:
+                    ee_copy16_nomem(brbuf->saved_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->saved_target, brbuf->target);
+                    brbuf->camera_state++;
+                    break;
+                case 1:
                     if (side >= 0) {
-                        general_count = general_marker(side, temp_v1_7->leader[side]);
+                        i = general_marker(side, brbuf->leader[side]);
                     } else {
-                        general_count = general_marker(0, brbuf->player);
+                        i = general_marker(0, brbuf->player);
                     }
                     brbuf->to_camera[0] = 420.0f;
                     brbuf->to_camera[1] = 220.0f;
-                    brbuf->to_camera[2] = (f32) brbuf->camera[2];
-                    EE_COPY16(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210);
-                    brbuf->camera_state = (u32) (brbuf->camera_state + 1);
-                    brbuf->to_target[1] = (f32) (brbuf->to_target[1] + -50.0f);
+                    brbuf->to_camera[2] = brbuf->camera[2];
+                    ee_copy16_nomem(brbuf->to_target, (char *)(((i * 0x10) + (char *)brbuf)) + 0x5210);
+                    brbuf->to_target[1] += -50.0f;
+                    brbuf->camera_state++;
                     break;
-                case 2:                             /* switch 4 */
-                case 6:                             /* switch 4 */
-                    EE_COPY16(temp_v1_7->from_camera, temp_v1_7->camera);
-                    EE_COPY16(temp_v1_7->from_target, temp_v1_7->target);
-                    temp_v1_7->camera_time = 0;
-                    temp_v1_7->camera_state = (u32) (temp_v1_7->camera_state + 1);
-                    /* fallthrough */
-                case 3:                             /* switch 4 */
-                case 7:                             /* switch 4 */
-                    temp_f20 = (f32) temp_v1_7->camera_time / 10.0f;
-                    for (i=0; i<3; i++) {
-                        temp_v1_7->camera[i] = cos_position(temp_v1_7->from_camera[i], temp_v1_7->to_camera[i], temp_f20);
-                        temp_v1_7->target[i] = cos_position(temp_v1_7->from_target[i], temp_v1_7->to_target[i], temp_f20);
+                case 2:
+                case 6:
+                    ee_copy16_nomem(brbuf->from_camera, brbuf->camera);
+                    ee_copy16_nomem(brbuf->from_target, brbuf->target);
+                    brbuf->camera_time = 0;
+                    brbuf->camera_state++;
+                case 3:
+                case 7:
+                    temp_f20 = (f32) brbuf->camera_time / 10.0f;
+                    {
+                        f32 *cam = brbuf->target;
+                        for (i=0; i<3; i++) {
+                            cam[-4] = cos_position(cam[12], cam[20], temp_f20);
+                            cam[0] = cos_position(cam[16], cam[24], temp_f20);
+                            cam++;
+                        }
                     }
-                    temp_v0_4 = brbuf->camera_time + 1;
-                    brbuf->camera_time = temp_v0_4;
-                    if (temp_v0_4 >= 0xB) {
-                        goto block_165;
+                    if (++brbuf->camera_time >= 11) {
+                        brbuf->camera_state++;
                     }
                     break;
-                case 4:                             /* switch 4 */
+                case 4:
                     if (pad_tr & 0x4000) {
                         briefing_se(4, 0x70);
-                        brbuf->camera_state = (u32) (brbuf->camera_state + 1);
+                        brbuf->camera_state++;
                     } else if (side >= 0) {
                         if (pad_data & 0x80) {
+                            brbuf->selection_anim = 10;
                             brbuf->selection = 1;
-                            brbuf->selection_anim = 0xA;
                             get_jh_id(side, -1);
                         } else if (pad_data & 0x20) {
+                            brbuf->selection_anim = 10;
                             brbuf->selection = 2;
-                            brbuf->selection_anim = 0xA;
                             get_jh_id(side, 1);
                         }
-                        if (brbuf->selection_anim == 0xA) {
+                        if (brbuf->selection_anim == 10) {
                             g_all_clear_font_moji((char *)brbuf + 0x3EC0);
                             set_menu_item_moji();
                             set_j_moji();
@@ -577,30 +508,26 @@ block_117:
                             set_j_syo(side);
                             brbuf->strength = set_j_bu(side);
                             briefing_se(1, 0x70);
-                            brbuf->camera_state = 1U;
+                            brbuf->camera_state = 1;
                         }
                     }
                     break;
-                case 5:                             /* switch 4 */
-                    EE_COPY16(brbuf->to_camera, brbuf->saved_camera);
-                    var_a1_2 = (char *)brbuf + 0x6360;
-                    goto block_163;
-                case 8:                             /* switch 4 */
-                    EE_COPY16(brbuf->camera, brbuf->saved_camera);
-                    var_a1_2 = (char *)brbuf + 0x6300;
-block_163:
-                    var_v1_2 = (char *)brbuf + 0x6320;
-block_164:
-                    EE_COPY16(var_a1_2, var_v1_2);
-block_165:
-                    brbuf->camera_state = (s32) (brbuf->camera_state + 1);
+                case 5:
+                    ee_copy16_nomem(brbuf->to_camera, brbuf->saved_camera);
+                    ee_copy16_nomem(brbuf->to_target, brbuf->saved_target);
+                    brbuf->camera_state++;
+                    break;
+                case 8:
+                    ee_copy16_nomem(brbuf->camera, brbuf->saved_camera);
+                    ee_copy16_nomem(brbuf->target, brbuf->saved_target);
+                    brbuf->camera_state++;
                     break;
                 }
-                var_v0_4 = brbuf->camera_state < 9;
-                goto block_178;
+                if (brbuf->camera_state >= 9) goto block_83;
+                break;
             case 5:                                 /* switch 2 */
-                side = -1;
                 if (check_on_game(0, brbuf->player) >= 5) {
+                    side = -1;
                     goto block_117;
                 }
                 goto block_81;
@@ -620,11 +547,7 @@ block_176:
                     }
                     break;
                 }
-                var_v0_4 = brbuf->general_state < 2;
-block_178:
-                if (var_v0_4 == 0) {
-                    goto block_83;
-                }
+                if (brbuf->general_state >= 2) goto block_83;
                 break;
             }
             if (repeat_wait != 0) repeat_wait--;
@@ -642,167 +565,135 @@ block_178:
             kSndWrapFlush(1);
             wait_vsync();
             brbuf->time = (s32) (brbuf->time + 1);
-        } while (result == 0);
+        }
     }
     if (brbuf->mode6618 == 0) {
-        temp_a5 = brbuf;
-        temp_a5->fade_active = 0;
-        temp_v1_9 = ((result ^ 1) == 0) ? 0 : result;
-        temp_a5->loading_state = 0U;
-        result = temp_v1_9;
-        temp_a5->loading_rate = 0.0f;
-        if (temp_v1_9 == 0) {
-loop_191:
-            switch (temp_a5->loading_state) {                     /* switch 6 */
+        brbuf->fade_active = 0;
+        /* FAKEMATCH: the original tests result in place (`if (result == 1) result = 0;`); see the next two notes */
+        ret = (result == 1) ? 0 : result;
+        result = ret;
+        do { } while (0); /* FAKEMATCH: scheduling barrier; ret keeps the second load of result */
+        brbuf->loading_state = 0;
+        brbuf->loading_rate = 0.0f;
+        while (result == 0) {
+            switch (brbuf->loading_state) {                     /* switch 6 */
             case 0:                                 /* switch 6 */
                 KPutsFade(loop_text, 1, 0x1D);
-                copy_buffer = brbuf;
-                EE_COPY16(copy_buffer->from_camera, copy_buffer->camera);
-                EE_COPY16(copy_buffer->from_target, copy_buffer->target);
+                ee_copy16_nomem(brbuf->from_camera, brbuf->camera);
+                ee_copy16_nomem(brbuf->from_target, brbuf->target);
                 general_count = 0;
-                temp_s2_3 = copy_buffer->player;
-                copy_buffer->to_camera[0] = 0;
+                temp_s2_3 = brbuf->player;
+                brbuf->to_camera[0] = 0;
                 i = 0;
-                copy_buffer->to_camera[1] = 0;
-                copy_buffer->to_camera[2] = (f32) copy_buffer->camera[2];
+                brbuf->to_camera[1] = 0;
+                brbuf->to_camera[2] = (f32) brbuf->camera[2];
                 general_count = general_marker(0, temp_s2_3);
-                EE_COPY16(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210);
+                ee_copy16_nomem(brbuf->to_target, (char *)(((general_count * 0x10) + (char *)brbuf)) + 0x5210);
                 brbuf->loading_state = (u32) (brbuf->loading_state + 1);
                 brbuf->loading_time = 0;
             default:                                /* switch 6 */
                 break;
             case 1:                                 /* switch 6 */
-                temp_a6 = (char *)temp_a5 + ((*(s32 *)0x70003FFC * 0xD10) + 0x21C0);
-                temp_a1_2 = temp_a5->loading_time;
+                temp_a6 = (char *)brbuf + ((*(s32 *)0x70003FFC * 0xD10) + 0x21C0);
+                temp_a1_2 = brbuf->loading_time;
                 if (temp_a1_2 < 0x1E) {
-                    font_alpha = 0x80 - ((s32) (temp_a1_2 << 7) / 30);
+                    side = 0x80 - ((s32) (temp_a1_2 << 7) / 30);
                 } else {
-                    font_alpha = 0;
+                    side = 0;
                 }
-                temp_a1_3 = (u64)font_alpha << 0x18;
-                temp_a4 = temp_a6 + 0x930;
-                temp_a0_5 = temp_a1_3 | (((s64)0x8010 << 0x11));
-                temp_v0_7 = temp_a1_3 | ((((1ULL << 0x10) | 0x60) << 0x10) | 0x6060);
-                BRI_FIELD(temp_a6, s64 *, 0x30) = temp_v0_7;
-                BRI_FIELD(temp_a6, s64 *, 0x70) = temp_v0_7;
-                BRI_FIELD(temp_a6, s64 *, 0xB0) = temp_v0_7;
-                BRI_FIELD(temp_a4, s64 *, 0x38) = temp_a0_5;
-                BRI_FIELD(temp_a4, s64 *, 0x18) = temp_v0_7;
-                temp_v1_10 = ((u64)(font_alpha >> 1) << 0x18) | ((((1ULL << 0x10) | 0x50) << 0x10) | 0x5050);
-                BRI_FIELD(temp_a4, s64 *, 8) = temp_v0_7;
-                font = (char *)temp_a5 + 0x3EC0;
-                BRI_FIELD(temp_a4, s64 *, 0x28) = temp_a0_5;
-                temp_a4 = temp_a6 + 0x980;
-                temp_a0_6 = BRI_FIELD(temp_a4, s64 *, -0x48);
-                temp_a3 = BRI_FIELD(temp_a4, s64 *, -0x28);
-                BRI_FIELD(temp_a4, s64 *, 0x38) = temp_a0_6;
-                BRI_FIELD(temp_a4, s64 *, 0x28) = temp_a0_6;
-                BRI_FIELD(temp_a4, s64 *, 0x18) = temp_a3;
-                BRI_FIELD(temp_a4, s64 *, 8) = temp_a3;
-                temp_a4 = temp_a6 + 0x890;
-                BRI_FIELD(temp_a4, s64 *, 0x38) = temp_v1_10;
-                BRI_FIELD(temp_a4, s64 *, 8) = temp_v1_10;
-                BRI_FIELD(temp_a4, s64 *, 0x18) = temp_v1_10;
-                BRI_FIELD(temp_a4, s64 *, 0x28) = (s64) (temp_a1_3 | ((((1ULL << 0x10) | 0xB0) << 0x10) | 0x8080));
-                temp_a4 = temp_a6 + 0x8E0;
-                temp_a0_7 = BRI_FIELD(temp_a4, s64 *, -0x48);
-                BRI_FIELD(temp_a4, s64 *, 0x38) = temp_a0_7;
-                BRI_FIELD(temp_a4, s64 *, 0x18) = (s64) BRI_FIELD(temp_a4, s64 *, -0x38);
-                BRI_FIELD(temp_a4, s64 *, 0x28) = (s64) BRI_FIELD(temp_a4, s64 *, -0x28);
-                BRI_FIELD(temp_a4, s64 *, 8) = temp_a0_7;
+                temp_a1_3 = (u64)side << 0x18;
+                {
+                BriPacket *packet = temp_a6;
+                BriGour *g;
+                temp_v0_7 = temp_a1_3 | 0x100606060ULL;
+                temp_a0_5 = temp_a1_3 | 0x100200000ULL;
+                temp_v1_10 = ((u64)(side >> 1) << 0x18) | 0x100505050ULL;
+                packet->spr[0].rgba = temp_v0_7;
+                packet->spr[1].rgba = temp_v0_7;
+                packet->spr[2].rgba = temp_v0_7;
+                g = &packet->gour[3];
+                g->v[1].rgba = g->v[0].rgba = temp_v0_7;
+                g->v[2].rgba = temp_a0_5;
+                g->v[3].rgba = temp_a0_5;
+                g = &packet->gour[4];
+                g->v[1].rgba = g->v[0].rgba = (g-1)->v[2].rgba;
+                g->v[3].rgba = g->v[2].rgba = (g-1)->v[0].rgba;
+                g = &packet->gour[1];
+                g->v[0].rgba = temp_v1_10;
+                g->v[1].rgba = temp_v1_10;
+                g->v[2].rgba = temp_a1_3 | 0x100b08080ULL;
+                g->v[3].rgba = temp_v1_10;
+                g = &packet->gour[2];
+                g->v[0].rgba = (g-1)->v[0].rgba;
+                g->v[1].rgba = (g-1)->v[1].rgba;
+                g->v[2].rgba = (g-1)->v[2].rgba;
+                g->v[3].rgba = (g-1)->v[0].rgba;
+                }
+                font = (char *)brbuf + 0x3EC0;
                 {
                     typedef struct BriFontRows {
                         int handles[50];
                         int used[50];
                     } BriFontRows;
                     const BriFontRows *fonts = font;
-                    for (i = 0; i < 50; i++) {
-                        if (fonts->used[i] > 0)
-                            KPutsPlAlphaSet(fonts->handles[i], 1, font_alpha);
+                    int n;
+                    for (n = 0; n < 50; n++) {
+                        if (fonts->used[n] > 0)
+                            KPutsPlAlphaSet(fonts->handles[n], 1, side);
                     }
                 }
-                var_v0_6 = (*(s32 *)0x70003FFC * 0x5A0) + ((char *)brbuf + 0x20);
-                temp_a1_4 = ((u64)font_alpha << 0x18) | ((((1ULL << 0x10) | 0x80) << 0x10) | 0x8080);
-                i = 9;
-                do {
-                    BRI_FIELD(var_v0_6, s64 *, 0x10) = temp_a1_4;
-                    i -= 1;
-                    BRI_FIELD(var_v0_6, s64 *, 0x28) = temp_a1_4;
-                    BRI_FIELD(var_v0_6, s64 *, 0x40) = temp_a1_4;
-                    BRI_FIELD(var_v0_6, s64 *, 0x58) = temp_a1_4;
-                    var_v0_6 += 0x90;
-                } while (i >= 0);
+                temp_a1_4 = ((u64)side << 0x18) | 0x100808080ULL;
+                for (i = 0; i < 10; i++) {
+                    BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * 0x5A0 + ((int)brbuf + 0x20) + i * 0x90);
+                    glyph->reg[2] = temp_a1_4;
+                    glyph->reg[5] = temp_a1_4;
+                    glyph->reg[8] = temp_a1_4;
+                    glyph->reg[11] = temp_a1_4;
+                }
                 if (brbuf->loading_time >= 0x1F) {
                     g_kPutsLoopClear();
-                    temp_v1_6 = brbuf;
-                    var_v0_7 = temp_v1_6->loading_state;
-                    goto block_223;
+                    brbuf->loading_state++;
                 }
                 break;
             case 2:                                 /* switch 6 */
-                frame = 0;
-                do {
+                for (side = 0; side < 2; side++) {
+                    temp_a1_5 = (side * 0x630) + (char *)brbuf;
+                    temp_a1_5 = (char *)temp_a1_5 + 0x1440;
                     text_length = 0;
-                    var_v1_4 = loading_text;
-                    temp_a2_3 = frame + 1;
-                    temp_a1_5 = (frame * 0x630) + (char *)temp_a5 + 0x1440;
-                    next_frame = temp_a2_3;
-                    if (*loading_text != 0) {
-                        do {
-                            text_length += 1;
-                            var_v1_4 += 1;
-                        } while (*var_v1_4 != 0);
-                    }
+                    for (var_v1_4 = loading_text; *var_v1_4 != 0; var_v1_4++) text_length++;
                     make_loading_glyphs((u64 *)temp_a1_5, 1,
                                         0x270 - text_length * 0x14, 0x190,
                                         loading_text, 11, 81);
-                    i = 0xA;
-                    temp_a3_2 = (((1ULL << 0x10) | 0x80) << 0x10) | 0x8080;
-                    temp_a5 = brbuf;
-                    temp_a2_4 = (char *)temp_a5 + 0x1460;
-                    var_v0_8 = (frame * 0x630) + (char *)temp_a2_4;
-loop_220:
-                    BRI_FIELD(var_v0_8, s64 *, 0x10) = temp_a3_2;
-                    i -= 1;
-                    BRI_FIELD(var_v0_8, s64 *, 0x28) = temp_a3_2;
-                    BRI_FIELD(var_v0_8, s64 *, 0x40) = temp_a3_2;
-                    BRI_FIELD(var_v0_8, s64 *, 0x58) = temp_a3_2;
-                    var_v0_8 += 0x90;
-                    if (i >= 0) {
-                        goto loop_220;
+                    temp_a3_2 = 0x100808080ULL;
+                    for (i = 0; i < 11; i++) {
+                        BriGlyph *glyph = (BriGlyph *)(side * 0x630 + ((int)brbuf + 0x1460) + i * 0x90);
+                        glyph->reg[2] = temp_a3_2;
+                        glyph->reg[5] = temp_a3_2;
+                        glyph->reg[8] = temp_a3_2;
+                        glyph->reg[11] = temp_a3_2;
                     }
-                    frame = next_frame;
-                } while (frame < 2);
-                temp_v1_6 = brbuf;
-                var_v0_7 = temp_v1_6->loading_state;
-                temp_v1_6->loading_time = 0;
-block_223:
-                temp_v1_6->loading_state = (s32) (var_v0_7 + 1);
+                }
+                brbuf->loading_time = 0;
+                brbuf->loading_state++;
                 break;
             case 3:                                 /* switch 6 */
-                temp_a1_6 = temp_a5->loading_time;
                 temp_a2 = 128;
-                temp_hi_2 = temp_a1_6 % temp_a2;
-                temp_a1_7 = (temp_a1_6 / temp_a2) & 1;
-                temp_a4_5 = (((1ULL << 0x10) | 0x80) << 0x10) | 0x8080;
-                temp_a2_4 = (char *)temp_a5 + 0x1460;
-                temp_a0_8 = ((s64) ((temp_a1_7 != 0) ? (temp_a2 - temp_hi_2) : temp_hi_2) << 0x18) | temp_a4_5;
-                i = 0xA;
-                var_v1_5 = (*(s32 *)0x70003FFC * 0x630) + temp_a2_4;
-                do {
-                    BRI_FIELD(var_v1_5, s64 *, 0x10) = temp_a0_8;
-                    i -= 1;
-                    BRI_FIELD(var_v1_5, s64 *, 0x28) = temp_a0_8;
-                    BRI_FIELD(var_v1_5, s64 *, 0x40) = temp_a0_8;
-                    BRI_FIELD(var_v1_5, s64 *, 0x58) = temp_a0_8;
-                    var_v1_5 += 0x90;
-                } while (i >= 0);
-                temp_f20 = (f32) temp_a5->loading_time / 1200.0f;
+                temp_hi_2 = brbuf->loading_time % temp_a2;
+                if ((brbuf->loading_time / temp_a2) & 1) temp_hi_2 = temp_a2 - temp_hi_2;
+                temp_a0_8 = ((s64)temp_hi_2 << 0x18) | 0x100808080ULL;
+                for (i = 0; i < 11; i++) {
+                    BriGlyph *glyph = (BriGlyph *)(*(s32 *)0x70003FFC * 0x630 + ((int)brbuf + 0x1460) + i * 0x90);
+                    glyph->reg[2] = temp_a0_8;
+                    glyph->reg[5] = temp_a0_8;
+                    glyph->reg[8] = temp_a0_8;
+                    glyph->reg[11] = temp_a0_8;
+                }
+                temp_f20 = (f32) brbuf->loading_time / 1200.0f;
                 if (temp_f20 > 0.8f) {
                     temp_f20 = 0.8f;
                 }
                 {
-                    f32 *cam = temp_a5->target;
+                    f32 *cam = brbuf->target;
                     for (i=0; i<3; i++) {
                         cam[-4] = line_position(cam[12], cam[20], temp_f20);
                         cam[0] = sin_position(cam[16], cam[24], temp_f20 * 1.5f);
@@ -819,16 +710,16 @@ block_223:
                 }
                 break;
             case 4:                                 /* switch 6 */
-                temp_v0_8 = temp_a5->loading_fade;
-                temp_f3_4 = temp_a5->loading_rate;
+                temp_v0_8 = brbuf->loading_fade;
+                temp_f3_4 = brbuf->loading_rate;
                 temp_f20 = temp_f3_4 + (((0.95f - temp_f3_4) * (f32) temp_v0_8) / 60.0f);
                 if (temp_f20 > 0.95f) {
                     temp_f20 = 0.95f;
                 }
-                temp_a5->loading_fade = (s32) (temp_v0_8 + 1);
+                brbuf->loading_fade = (s32) (temp_v0_8 + 1);
                 i = 2;
                 {
-                    f32 *cam = temp_a5->target;
+                    f32 *cam = brbuf->target;
                     for (i=0; i<3; i++) {
                         cam[-4] = line_position(cam[12], cam[20], temp_f20);
                         cam[0] = sin_position(cam[16], cam[24], temp_f20 * 1.5f);
@@ -842,7 +733,7 @@ block_223:
             temp_s2_4 = ((s64)0xC000 << 0x11);
             brbuf->loading_time = (s32) (brbuf->loading_time + 1);
             set_briefing_model(1);
-            temp_s0 = (*(s32 *)0x70003FFC * 0x70) + (char *)brbuf + 0x3C00;
+            temp_s0 = (void *)(*(s32 *)0x70003FFC * 0x70 + (int)brbuf + 0x3C00);
             temp_s1 = (s32) counter_345 >> 3;
             BRI_FIELD(temp_s0, s64 *, 8) = (s64) (((u64)(g_get_blink(temp_s1, 0x40) + 0x10) << 0x10) | temp_s2_4);
             BRI_FIELD(temp_s0, s64 *, 0x18) = (s64) (((u64)(g_get_blink(temp_s1 + 0x20, 0x40) + 0x10) << 0x10) | temp_s2_4);
@@ -851,46 +742,31 @@ block_223:
             counter_345 += 1;
             Bri_draw(1);
             if (brbuf->loading_state == 3) {
-                i = 0xA;
-                packet_offset = 0;
-                do {
-                    i -= 1;
-                    temp_a0_9 = *(s32 *)0x70003FFC;
-                    sceVif1PkRef(gVif1Packet[temp_a0_9], (char *)brbuf + (temp_a0_9 * 0x630 + 0x1440) + packet_offset, 9, 0, 0, 0);
-                    packet_offset += 0x90;
-                } while (i >= 0);
+                for (i = 0; i < 11; i++) {
+                    sceVif1PkRef(gVif1Packet[*(s32 *)0x70003FFC],
+                        &((BriGlyph (*)[11])((char *)brbuf + 0x1440))[*(s32 *)0x70003FFC][i], 9, 0, 0, 0);
+                }
             }
             KPutsVifTrans();
             kSndWrapFlush(1);
-            if (brbuf->fade_active != 1) {
-                brbuf->fade_done = 0;
-            } else {
-                temp_a1_8 = *(s32 *)0x70003FFC;
-                brbuf->fade_done = fade_proc(gVif1Packet[temp_a1_8], temp_a1_8);
-                temp_lo = (s32) (brbuf->bgm_volume * (0x3C - brbuf->loading_fade)) / 60;
-                brbuf->fade_volume = temp_lo;
-                if (temp_lo > 0x1FFF) {
-                    brbuf->fade_volume = 0x1FFF;
-                }
-                if (brbuf->fade_volume < 0) {
-                    brbuf->fade_volume = 0;
-                }
+            if (brbuf->fade_active == 1) {
+                brbuf->fade_done = fade_proc(gVif1Packet[*(s32 *)0x70003FFC], *(s32 *)0x70003FFC);
+                brbuf->fade_volume = brbuf->bgm_volume * (60 - brbuf->loading_fade) / 60;
+                clip_ptr(&brbuf->fade_volume, 0, 0x1FFF);
                 kSndWrapBGMvolume(brbuf->fade_volume);
+            } else {
+                brbuf->fade_done = 0;
             }
             wait_vsync();
-            if (!(pad_data & 8) || ((s32) (pad_data & 1) == 0)) {
-                if (brbuf->fade_done != 1) {
-                    brbuf->time = (s32) (brbuf->time + 1);
-                    if (result == 0) {
-                        temp_a5 = brbuf;
-                        goto loop_191;
-                    }
-                } else {
-                    result = 1;
-                }
-            } else {
+            if ((pad_data & 8) && (s32)(pad_data & 1)) {
                 result = 3;
+                break;
             }
+            if (brbuf->fade_done == 1) {
+                result = 1;
+                break;
+            }
+            brbuf->time++;
         }
     } else {
         result = ((Bri_fade_loop(1) ^ 3) == 0) ? 3 : result;
@@ -902,5 +778,6 @@ block_223:
     }
     wait_vsync();
     wait_vsync();
-    return result;
+    ret = result; /* FAKEMATCH: later last use keeps ret a separate register above */
+    return ret;
 }

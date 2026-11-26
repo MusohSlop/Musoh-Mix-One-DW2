@@ -1,0 +1,27 @@
+--- a/gcc/reload1.c	2026-11-25 16:32:11.451755707 +0000
++++ b/gcc/reload1.c	2026-11-25 16:32:11.451755707 +0000
+@@ -6156,12 +6156,19 @@
+ 		  int nr = HARD_REGNO_NREGS (regno, reload_mode[r]);
+ 		  int k;
+ 		  reload_reg_rtx[r] = equiv;
+-		  /* DW2 reconstruction (11): an equivalent register that this
+-		     insn's own output also lands in is still used as the reload
++		  /* DW2 reconstruction (14, replaces 11): an equivalent register
++		     that is not live before this insn is still used as the reload
+ 		     register, but the input reload is emitted rather than
+-		     inherited (the original keeps mtc1 a0,$f0 before
+-		     mul.s $f0,$f13,$f0 in __ieee754_powf).  */
+-		  reload_inherited[r] = ! dw2_equiv_is_output (insn, regno);
++		     inherited (__ieee754_powf keeps mtc1 a0,$f0; KPutsVifTrans
++		     reloads kc+0x10000 into s0).  */
++		  {
++		    HARD_REG_SET dw2_live;
++
++		    REG_SET_TO_HARD_REG_SET (dw2_live, chain->live_before);
++		    compute_use_by_pseudos (&dw2_live, chain->live_before);
++		    reload_inherited[r]
++		      = TEST_HARD_REG_BIT (dw2_live, regno) != 0;
++		  }
+ 
+ 		  /* If reg_reloaded_valid is not set for this register,
+ 		     there might be a stale spill_reg_store lying around.

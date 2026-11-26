@@ -1,4 +1,5 @@
 #include "069_setprim.h"
+#include "region.h"
 
 typedef struct MknjTex {
     unsigned char flag, width;
@@ -39,22 +40,76 @@ enum {
     NAME_CELL_SIZE = 24
 };
 
+#if DW2_REGION >= DW2_REGION_US
+/* US: the name is printed letter by letter (up to 15 cells of 32x32 from the ASCII row of
+   mojimember), squeezed to 3/4 pitch past 12 letters; one 256-byte packet per letter. */
+extern unsigned char *chara_name[256];
+extern char mojimember[3][48];
+extern u_long64 sprt_tex0;
+extern int ToUpper(int);
+extern unsigned int strlen(const unsigned char *);
+
+static inline unsigned int MKNJ_MojiIndex(int ch)
+{
+    char c = ToUpper(ch);
+    unsigned int j;
+
+    for (j = 0; j < 48; j++)
+        if (c == mojimember[2][j])
+            break;
+    return j;
+}
+
+void MKNJ_SetCharaName(unsigned char *packet, int index, int color, int x, int y, int z, int size, int height)
+{
+    unsigned char *s = chara_name[index];
+    u_long64 tex0 = (sprt_tex0 & 0xfff8001fffffffffULL) | ((gulClutData[81].address >> 6) << 37);
+    unsigned int len = strlen(s), k, j;
+
+    for (k = 0; k < 15; k++, s++) {
+        MKNJ_NameTexInfo.x = x + (len < 13 ? k * size : k * (size * 3 / 4));
+        MKNJ_NameTexInfo.w = size;
+        MKNJ_NameTexInfo.y = y;
+        MKNJ_NameTexInfo.h = height;
+        if (k < len)
+            j = MKNJ_MojiIndex(*s);
+        else
+            j = MKNJ_MojiIndex(' ');
+        j = j < 48 ? j : 47;
+        MKNJ_NameTexInfo.u = (j % 8) * 32;
+        MKNJ_NameTexInfo.v = (j / 8) * 32;
+        GSPRM_InitGourTexPacket((GsprmGourTexPacket *)packet, tex0, &MKNJ_NameTexInfo, z, MKNJ_NameColor[color]);
+        *(u_long64 *)(packet + 32) = 10 | ((u_long64)MKNJ_NameTexInfo.u << 4) | ((u_long64)(MKNJ_NameTexInfo.u + 31) << 14)
+            | ((u_long64)MKNJ_NameTexInfo.v << 24) | ((u_long64)(MKNJ_NameTexInfo.v + 31) << 34);
+        *(unsigned short *)(packet + 168) = (unsigned short)MKNJ_NameTexInfo.u * 16;
+        *(unsigned short *)(packet + 170) = (unsigned short)MKNJ_NameTexInfo.v * 16;
+        *(unsigned short *)(packet + 192) = (unsigned short)(MKNJ_NameTexInfo.u + 32) * 16;
+        *(unsigned short *)(packet + 194) = (unsigned short)MKNJ_NameTexInfo.v * 16;
+        *(unsigned short *)(packet + 216) = (unsigned short)MKNJ_NameTexInfo.u * 16;
+        *(unsigned short *)(packet + 218) = (unsigned short)(MKNJ_NameTexInfo.v + 32) * 16;
+        *(unsigned short *)(packet + 240) = (unsigned short)(MKNJ_NameTexInfo.u + 32) * 16;
+        *(unsigned short *)(packet + 242) = (unsigned short)(MKNJ_NameTexInfo.v + 32) * 16;
+        packet += 256;
+    }
+}
+#else
 void MKNJ_SetCharaName(void *packet, int index, int color, int x, int y, int z, int size)
 {
     const MknjTex *tex = &MKNJ_Tex[index];
-    unsigned int n;
-    u_long64 t0;
-    u_long64 ta, ca;
-    ca = gulClutData[NAME_ATLAS_PALETTE].address;
-    MKNJ_NameTexInfo.y = y;
-    MKNJ_NameTexInfo.h = size;
+    unsigned int n, column;
+    u_long64 tex0, texture, clut;
+
     MKNJ_NameTexInfo.x = x;
-    n = tex->width;
-    MKNJ_NameTexInfo.w = n * size;
+    MKNJ_NameTexInfo.w = tex->width * size;
+    MKNJ_NameTexInfo.y = y;
     n = tex->code;
-    MKNJ_NameTexInfo.u = n % NAME_ATLAS_COLUMNS * NAME_CELL_SIZE;
-    ta = gulTexData[NAME_ATLAS_BUFFER].address;
-    t0 = SCE_GS_SET_TEX0(ta >> 6, 16, 20, 10, 10, 1, 0, ca >> 6, 2, 0, 0, 4);
-    MKNJ_NameTexInfo.v = n / NAME_ATLAS_COLUMNS * NAME_CELL_SIZE;
-    GSPRM_InitGourTexPacket(packet, t0, &MKNJ_NameTexInfo, z, MKNJ_NameColor[color]);
+    MKNJ_NameTexInfo.h = size;
+    clut = gulClutData[NAME_ATLAS_PALETTE].address;
+    texture = gulTexData[NAME_ATLAS_BUFFER].address;
+    column = n % NAME_ATLAS_COLUMNS;
+    MKNJ_NameTexInfo.u = column * NAME_CELL_SIZE;
+    MKNJ_NameTexInfo.v = (unsigned int)tex->code / NAME_ATLAS_COLUMNS * NAME_CELL_SIZE;
+    tex0 = SCE_GS_SET_TEX0(texture >> 6, 16, 20, 10, 10, 1, 0, clut >> 6, 2, 0, 0, 4);
+    GSPRM_InitGourTexPacket(packet, tex0, &MKNJ_NameTexInfo, z, MKNJ_NameColor[color]);
 }
+#endif

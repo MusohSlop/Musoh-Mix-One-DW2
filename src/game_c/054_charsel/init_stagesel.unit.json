@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721-divnop",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a"
+    "2.9-ee-991111-01-swap"
   ],
   "check": [
     "--relocate"
@@ -15,10 +15,10 @@
     "0x294180"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 591,
-  "blocker": "Remaining stage packet and vector address lifetimes, global register allocation and loop scheduling.",
+  "state": "exact",
   "note": "Recover the original stage work banks and font packet types, keep the fog phase bank across the loop and use the four-short coordinate rows. Whole code is a valid equal-size mismatch and all 15 owned literal bytes match.",
   "s3_r27_helperK": "No gain (591). First divergence 0xe0: ours hoists a second stack address (sp+48, iv array) out of the 454-insn f loop and spills it to 88(sp); the original hoists only sp+32, hoists ss_init_data+34 into s4 (ours +18) and computes pk+0x70 early. ~11 movables hoisted in that loop.",
-  "s3_r30_helperAS": "Moved to legal 990721-divnop + 991111a (identical 591; all exact 054 units use it). GCSE PRE hoists sp+48 (redundant insns 1239/1402, reaching reg 465, PRE/HOIST end of bb0 insn 1698); the original rematerialises every sp+48 as addiu a0,sp,48 (it does PRE-hoist sp+32, spilled at 100(sp)). Goto fog loops 627-844, int *v = pt alias 639/727."
+  "s3_r30_helperAS": "Moved to legal 990721-divnop + 991111a (identical 591; all exact 054 units use it). GCSE PRE hoists sp+48 (redundant insns 1239/1402, reaching reg 465, PRE/HOIST end of bb0 insn 1698); the original rematerialises every sp+48 as addiu a0,sp,48 (it does PRE-hoist sp+32, spilled at 100(sp)). Goto fog loops 627-844, int *v = pt alias 639/727.",
+  "s3_r31_helperB4": "591->520: u64 *fg; fg = fog; right after phase = stage_work->fog_phase, fog loop init_spritex(p,fg[i],1) (the original's spilled sp copy, 84 vs 80(sp)). Lead (helperB4/v/b4_q1.c, 549): { char *q = pk + 0x5b0; U64(q,8) = ...; } makes PRE hoist pk+1456 with pk+2240/2256 as the original (96(sp) slot) but it lands in s8. Left: sp+48 (pt) still PRE reaching reg 465 spilled to 88/92(sp) - the original rematerialises it (needs a single-set pseudo with a REG_EQUAL note; pv = pt 610, integer/identity forms fold); phase base s8 vs 80(sp); i a2 / i+1 s7.",
+  "s3_1125_helper": "520->0: int v[4] aligned 16 local to inlines triangle_rect/sprt_fog (no pseudo for sp+48 reaches PRE), typed Packet, ss_init_data[j*9+8], frame loop reuses i with own fog counters, GT loop j=12..15, fog_init inline (tag last, sets the tag5 sptex_tag), FL3 order tag0/tag1/prim, pk in the frame block and n=j*9 at both loop tops (gcse hash order of the spill slots). Earlier notes above are superseded."
 }

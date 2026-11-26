@@ -3,7 +3,7 @@ typedef unsigned char Byte;
 typedef unsigned long U64;
 typedef unsigned int UI80 __attribute__((mode(TI)));
 struct RGBA{Byte b,g,r,a;};
-/* Alias-set retype: one-member unions give the DIB field loads alias set 0, so they order against the header stores as under -fno-strict-aliasing */ class CWinDib{public:int headerSize;union{int width;};union{int height;};short planes,bits;char headerRest[24];RGBA palette[256];Byte*pixels;int extra;CWinDib();~CWinDib();bool Read(const char*);};
+class CWinDib{public:int headerSize;int width;int height;short planes,bits;char headerRest[24];RGBA palette[256];Byte*pixels;int extra;CWinDib();~CWinDib();bool Read(const char*);};
 struct Header;
 class CTexture {
 public:
@@ -27,34 +27,30 @@ class CTextureManager { public:
 };
 extern "C" void*memalign(unsigned,unsigned);
 void Trace(const char*,...);
+union U64Word { U64 d; struct { U64 low : 14, high : 50; } f; };
 struct STexInfo {
  U64 tex1, addrTex1;
- U64 tex0, addrTex0;
- U64 mip1, addrMip1;
- U64 mip2, addrMip2;
+ U64 tex0; U64 addrTex0;
+ U64Word mip1; U64 addrMip1;
+ U64Word mip2; U64 addrMip2;
 };
 /* Each GIF image tag occupies the quadword before its payload. */
 struct ImagePacket {
- U64 tag, regs;
+ U64 tag; union { U64 d; int w[2]; } regs;
 };
+union SImageRef { int quadwordOffset; ImagePacket *image; };
 struct Header {
  short additionalMipCount, paletteCount, psm, palettePsm;
  short width, height, imageSize, paletteSize;
  STexInfo texture;
- ImagePacket *image, *palette;
- int pad[2];
+ SImageRef images[4];
 };
-static inline void SetEnv(STexInfo *texture, U64 tex0)
+static inline void SetTag(ImagePacket *p, int size)
 {
- texture->addrTex1 = 20;
- texture->tex0 = tex0;
- texture->addrTex0 = 6;
- texture->mip1 = 0;
- texture->addrMip1 = 52;
- texture->mip2 = 0;
- texture->addrMip2 = 54;
+ p->tag = (size | 0x8000) | 0x800000000000000ULL;
+ p->regs.d = 0;
 }
-static inline void SetSize(Header*h,int width,int height){h->width=width;h->height=height;}
+
 static inline short TexBufWidth(int w){return w>64?w/64:1;}
 int CTextureManager::AddTextureFromDIB(const char*name){
  CWinDib dib;if(!dib.Read(name))return 0;
@@ -64,85 +60,83 @@ int CTextureManager::AddTextureFromDIB(const char*name){
  short th=0;while(th<11){if((dib.height>>th)==2){th++;break;}th++;}if(th>=11)return 0;
  int paletteQwords=0,format=0;unsigned imageQwords;
  switch(dib.bits){case 8:paletteQwords=65;format=19;imageQwords=((unsigned)(dib.width*dib.height)>>4);break;case 24:case 32:imageQwords=((unsigned)(dib.width*dib.height)>>2);break;default:return 0;}
- short textureQwords=imageQwords+1;int headerQwords=paletteQwords+sizeof(Header)/16;int total=textureQwords+headerQwords;
+ int n=imageQwords+1;n<<=16;
+ /* FAKEMATCH: the empty loop notes make the sign extension a scheduling barrier (memalign argument order). */
+ do {} while (0);
+ int textureQwords=n>>16;n=paletteQwords+sizeof(Header)/16;int total=textureQwords+n;
  Header*h=(Header*)memalign(16,total*16);if(!h){Trace("(CTexture::ReadFromDIB) Cannot allocate memory 0x%0x qword.\n",total);return 0;}
- ImagePacket *image = reinterpret_cast<ImagePacket *>(h + 1);
- const U64 buffer = ((U64)tbw << 14) | 0x4000000000000000UL;
- image->regs = 0;
- h->texture.tex1 = 97;
- ImagePacket *paletteImage = image + textureQwords;
- const U64 dimensions = ((U64)th << 30) | ((U64)tw << 26);
- const U64 mode = ((U64)format << 20) | 0x400000000UL;
- h->paletteCount = paletteQwords != 0;
- const int width = dib.width, height = dib.height;
- h->palettePsm=0;
- const U64 tex0 = (buffer | dimensions) | mode;
- const int palettePayload = paletteQwords - 1;
- h->palette = paletteImage;
- SetSize(h,width,height);
- SetEnv(&h->texture,tex0);
- h->image = image;
- h->paletteSize = palettePayload;
- h->additionalMipCount=0;
- const int texturePayload = textureQwords - 1;
- image->tag = (texturePayload | 0x8000) | 0x800000000000000ULL;
- h->imageSize = texturePayload;
- h->psm=format;
+    const int width = dib.width;
+    const int height = dib.height;
+    h->additionalMipCount=0;
+    h->paletteCount = paletteQwords != 0;
+    h->psm=format;
+    h->palettePsm=0;
+    h->width=width;
+    h->height=height;
+    h->imageSize = textureQwords - 1;
+    const U64 dimensions = ((U64)th << 30) | ((U64)tw << 26);
+    h->paletteSize = paletteQwords - 1;
+    const U64 buffer = ((U64)tbw << 14) | 0x4000000000000000UL;
+    const U64 mode = ((U64)format << 20) | 0x400000000UL;
+    const U64 tex0 = (buffer | dimensions) | mode;
+    ImagePacket *image = reinterpret_cast<ImagePacket *>(h + 1);
+    STexInfo *texture = &h->texture;
+    texture->tex1 = 97;
+    texture->addrTex1 = 20;
+    texture->addrTex0 = 6;
+    texture->mip1.d = 0;
+    texture->mip2.d = 0;
+    texture->tex0 = tex0;
+    texture->addrMip1 = 52;
+    texture->addrMip2 = 54;
+    image->tag = ((textureQwords - 1) | 0x8000) | 0x800000000000000ULL;
+    h->images[0].image = image;
+    h->images[1].image = image + textureQwords;
+    image->regs.d = 0;
+    Header *tex = h;
  Byte*dst=(Byte*)(image+1),*src=dib.pixels;int count=dib.width*dib.height;
+
  switch(dib.bits){
  case 8:
-  while (--count != -1) *dst++=*src++;
+  while (count--) *dst++=*src++;
   break;
  case 24:
-  if (--count != -1){
-  Byte *blue=dst+2, *alpha=dst+3;
-  do {
-   Byte *const pixel = alpha - 3;
-   pixel[0]=src[2];
-   pixel[1]=src[1];
-   *blue=src[0];
-   blue = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(blue) + 4);
-   src+=3;
-   *alpha=128;
-   alpha = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(alpha) + 4);
-  } while (--count != -1);
+  while (count--) {
+   *dst++ = src[2];
+   *dst++ = src[1];
+   *dst++ = src[0];
+   *dst++ = 128;
+   src += 3;
   }
   break;
  case 32:
-  if (--count != -1){
-  Byte *alpha=dst+3, *blue=dst+2;
-  do {
-   Byte *const pixel = alpha - 3;
-   pixel[0]=src[2];
-   pixel[1]=src[1];
-   *blue=src[0];
-   blue = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(blue) + 4);
-   Byte alpha_value=src[3];
-   src+=4;
-   *alpha=alpha_value;
-   alpha = reinterpret_cast<Byte *>(reinterpret_cast<unsigned int>(alpha) + 4);
-  } while (--count != -1);
+  while (count--) {
+   *dst++ = src[2];
+   *dst++ = src[1];
+   *dst++ = src[0];
+   *dst++ = src[3];
+   src += 4;
   }
   break;
  }
+
  if(paletteQwords){
-  ImagePacket *pal = h->palette;
-  pal->tag = (palettePayload | 0x8000) | 0x800000000000000ULL;
-  pal->regs = 0;
+  ImagePacket *pal = tex->images[1].image;
+  SetTag(pal, paletteQwords - 1);
   int i;
-  RGBA *alpha = dib.palette;
-  const RGBA *scan = alpha;
-  for(i=0;i<256;i++,scan++)
-   if(scan->a)break;
+  RGBA *p = dib.palette;
+  for(i=0;i<256;i++,p++)
+   if(p->a)break;
   if(i>=256){
-   for(i=255;i>=0;i--,alpha++)
-    alpha->a=128;
+   p = dib.palette;
+   for(i=0;i<256;i++,p++)
+    p->a=128;
   }
   Byte *output=(Byte *)(pal+1);
-  const RGBA *entry=dib.palette;
+  p = dib.palette;
   for (int block = 0; block < 8; block++) {
    for (int j = 7; j >= 0; j--) {
-    const RGBA *q = entry++;
+    const RGBA *q = p++;
     output[0] = q->r;
     output[1] = q->g;
     output[2] = q->b;
@@ -151,7 +145,7 @@ int CTextureManager::AddTextureFromDIB(const char*name){
    }
    output += 32;
    for (int j = 7; j >= 0; j--) {
-    const RGBA *q = entry++;
+    const RGBA *q = p++;
     output[0] = q->r;
     output[1] = q->g;
     output[2] = q->b;
@@ -160,7 +154,7 @@ int CTextureManager::AddTextureFromDIB(const char*name){
    }
    output -= 64;
    for (int j = 7; j >= 0; j--) {
-    const RGBA *q = entry++;
+    const RGBA *q = p++;
     output[0] = q->r;
     output[1] = q->g;
     output[2] = q->b;
@@ -169,7 +163,7 @@ int CTextureManager::AddTextureFromDIB(const char*name){
    }
    output += 32;
    for (int j = 7; j >= 0; j--) {
-    const RGBA *q = entry++;
+    const RGBA *q = p++;
     output[0] = q->r;
     output[1] = q->g;
     output[2] = q->b;

@@ -1,0 +1,24 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x28d7d0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:C/slot_C13@991111+as991111.G8.c.R",
+ "bindings_us": "src/game_c/050_memcard/MMcSaveGame0.bindings_us.json",
+ "bindings": "src/game_c/050_memcard/MMcSaveGame0.bindings.json"
+}

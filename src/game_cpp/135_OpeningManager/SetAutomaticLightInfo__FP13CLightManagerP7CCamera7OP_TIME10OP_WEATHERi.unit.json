@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721-divnop",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a",
+    "2.9-ee-991111-01-swap",
     "--language",
     "c++",
     "--flag=-fno-exceptions"
@@ -18,12 +18,12 @@
     "0x2e36b8"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 359,
-  "blocker": "Branch layout and light preset load/store scheduling still differ despite the original code extent and verified per-branch scalar literal mappings.",
+  "state": "exact",
   "note": "Independent scalar .lit4 words are bound by their matching scene-time, weather or camera-fog use. Each of the 12 original branch/fog groups preserves its value set, with each scalar unique within its group and all loads accounted for. Current original and object load addresses are in status/autolight_literals091_A.json.",
   "wave114": "Reuse the exact camera SetFog sibling sequence of projected-Z snapshots and distance stores. Far-distance then near-distance, the spread subtraction, and both local Z updates now reproduce the original instruction sequence. The float strength preserves the inline use, while a byte parameter introduced an extra conversion and scored 1213. Whole checker MISMATCH 2076/2124 B, 66 grounded relocations and all 232 owned literal bytes MATCH with existing bindings.",
   "stack_vector_record": "Store direction, color and ambient in the aligned local vector record and explicitly initialize each through the existing vector Unit routine. The pinned checker restores the original 2124-byte extent and improves 48 to 81 of 531 relocated words (67 gained, 34 lost). All 66 relocations and 232 scalar literal bytes check.",
   "s2_r21_agent": "s2 r21 (subagent A): 945 -> 364 (valid relocated check with rebound .lit4 bindings: each object word bound to the original address holding the same value in the same one of the 12 branch/fog groups from status/autolight_literals091_A.json; 14 of 58 entries moved): density = 70 after the Unit init calls (no call crossing: t1 not a stack slot), both Set methods store x, y, z in source order (sched2 reverses tied independent stores, giving the original's x, z, y), rgb[0..2] = 128 as three statements, the copy loop and final ambient copy read vectors.* directly (one sp-based base). Left: the ambient/color references are global copies where the original recomputes sp+96 per block, an m+96 vs m+144 hoist, register names.",
-  "r5_s5_hK": "s5 r16 helper K: 364 -> 359: m->ambient written as three plain field stores. Alias-set lever (union views in LightVector::Set, m->direction, enum on the global): no gain. Left is structural (bne -1 loop counters, sp base recompute, m+96/m+144 hoist)."
+  "r5_s5_hK": "s5 r16 helper K: 364 -> 359: m->ambient written as three plain field stores. Alias-set lever (union views in LightVector::Set, m->direction, enum on the global): no gain. Left is structural (bne -1 loop counters, sp base recompute, m+96/m+144 hoist).",
+  "s3_r31_helperB4": "359: the original computes addiu aX,sp,96 (ambient) inside each arm; ours copies the global ambient reference into t2 (color[0] pointer global s2 vs copied t1). Direct vectors.* in the arms: ambient 613, color 938, dir 436, combined 1033.",
+  "s3_r34": "359 -> 0 (s3 helper): CVector direction[3], color[3], ambient with a default ctor calling Unit (array construction gives the bne -1 loops); arms through an inline CVector &At(CVector *, int) so each element address is formed in a register; both case 3 arms written out (crossjump merges them); final loop as one SetParallelLight(i, const CVector &, const CVector &) with const float &operator[] reads."
 }

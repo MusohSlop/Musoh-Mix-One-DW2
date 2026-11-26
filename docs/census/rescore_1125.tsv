@@ -1,0 +1,12 @@
+addr	symbol	old_score	allowed_score	best_profile
+0x215228	PadFlush	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2281e8	draw_event_flag	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x29eae0	g_EventSetCinemaScope	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2b8018	init_stage_fog	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2ef830	ScissorTriangle__2CSPUiUiPQ22CS13SNodeArraySet	2	2	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions
+0x220668	move_comalgo	4	4	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2618c0	msSePointEnv	4	4	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x29ef58	g_SetEventNameDynamic	4	4	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2986b0	init_event_motion	14	14	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2e8628	CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f	33	33	--language c++ --flag=-fno-exceptions --small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap
+0x2e2068	InitGraphics__16_GLOBAL_$N$g_padbib	69	69	--small-data 8 --compiler-version 2.9-ee-990721-divnop-olddor --assembler-version 2.9-ee-991111-01-swap --language c++ --flag=-fno-exceptions

@@ -69,7 +69,7 @@ typedef struct {
 
 static __inline__ OptionMessage *OMsgNode(int index)
 {
-    return ((OptionMessageList *)(ocp + 0x38eec))[index].head;
+    return ((OptionMessageList *)(ocp + (0x38eec + OC_GROW)))[index].head;
 }
 
 extern OStage ost[OPTION_MENU_COUNT];

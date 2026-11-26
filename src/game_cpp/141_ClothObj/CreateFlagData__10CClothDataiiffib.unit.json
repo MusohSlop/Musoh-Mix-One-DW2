@@ -3,9 +3,9 @@
     "--small-data",
     "8",
     "--compiler-version",
-    "2.9-ee-990721-divnop",
+    "2.9-ee-990721-divnop-1104",
     "--assembler-version",
-    "2.9-ee-991111a",
+    "2.9-ee-991111-01-swap",
     "--language",
     "c++",
     "--flag=-fno-exceptions"
@@ -18,9 +18,7 @@
     "0x2e4a50"
   ],
   "tier": "exact",
-  "state": "nonmatching",
-  "score": 447,
-  "blocker": "Allocation-count copies, stack argument reloads, and packet-loop register assignments still differ at the original 1420-byte extent.",
+  "state": "exact",
   "strip_cursors": "Maintain separate byte-address cursors for the paired UV fields, RGBA channels, and lower strip index. Group the quadword totals by the data stored in each section. Compute row adjacency once per row to restore the original function size and match 41 of 355 words at their original offsets. Both call relocations resolve.",
   "attempts_2026_11_17": [
     "baseline 719",
@@ -34,8 +32,10 @@
   ],
   "continue_e_phase": "Four checks: baseline683; native Qword pointer cursor713 rejected; unsigned vertex count consistent with read-only shared type683 neutral; final chunk cursor advance helper687 rejected. Original count copies/spills and stream register roles remain. No source change.",
   "wave118": "Separate typed top and bottom UV cursors recover both original 32-byte advances and bottom-before-top U stores. Score 683 to 652. Whole 1368/1420-byte MISMATCH, two resolved relocations, no owned data.",
-  "native_strip_header": "The original writes a 16-byte strip descriptor and a 32-byte packet header at 0x2e4e18\u20130x2e4e68. Model the four VIF words, four GIF-tag words, and unsigned halfword texture reference used by the exact cloth constructor. All relocated words are unchanged at score 652. Direct checker MISMATCH at 1368/1420 bytes with two relocations and no owned data.",
+  "native_strip_header": "The original writes a 16-byte strip descriptor and a 32-byte packet header at 0x2e4e18–0x2e4e68. Model the four VIF words, four GIF-tag words, and unsigned halfword texture reference used by the exact cloth constructor. All relocated words are unchanged at score 652. Direct checker MISMATCH at 1368/1420 bytes with two relocations and no owned data.",
   "s2_r20_agent": "s2 r20 (subagent B): 590 -> 447 at full size: nv/nq copies declared after the memalign call (n before it; prologue roles h s3, rows s6, flagq s7, qwc spilled), the row tests written inside the inner loop (loop-invariant motion hoists them after the blez w entry test, as in the original), rows declared after the call too (two rows pseudos as in the original). Needs divnop for the div.s padding (plain 990721: 703, 56 bytes short); all five exact TU-141 siblings stay MATCH under divnop. Left: n kept as a copy (mult v0 -> s5), p/w s0/s1, the four *16 advance spills, the UV loop's bottom_end[-k] giv base.",
   "s2_r20_agent2": "s2 r20 (subagent B, second batch): stays 447. The UV loop's far base comes from expand: a negative constant index p[-6] becomes a large unsigned offset (the preserved 990721 cc1 does the same: addu reg,reg,-32768 for p[-6]), so expand splits it and loop.c gathers the stores onto that base; *(float *)(int_cursor - 24) gives the original's -24..0 offsets (V4, 512, 8 bytes short, guest agentB/CreateFlagData_V4_512.cpp), ptr[-k] and *(ptr - k) fold back. n as a copy 554; chunk pointer reload no effect.",
-  "s3_r25_helperB": "UV loop far base (ours addiu v1,a1,-32708 with +327xx offsets; original -24..-4 off the lower_w cursor): signed int cursors 447 same bytes; bottom=bottom_end-7 pointer with positive indices 523; ((float*)(lower_w-K))[0] stores 512, 8 B short. Still differs: count copies, p/w roles, x16 advance spills, UV base."
+  "s3_r25_helperB": "UV loop far base (ours addiu v1,a1,-32708 with +327xx offsets; original -24..-4 off the lower_w cursor): signed int cursors 447 same bytes; bottom=bottom_end-7 pointer with positive indices 523; ((float*)(lower_w-K))[0] stores 512, 8 B short. Still differs: count copies, p/w roles, x16 advance spills, UV base.",
+  "s4_r30": "447 -> 174 (s4 helper; 1424 vs 1420 B): UV/colour/index loops as post-increment stores (*uv++ = ..., *col4++, *idx++; colour loop for (k = 0; k < w*2; k++)) fix the far base (loop.c builds the original address regs, UV off the lower_w cursor -28..-4) 392; strip loop on p (d->m_chunks = p; AdvanceQwords(p, rows); c = d->m_chunks; pkt = p each row, p = idx at the end, c++) 306; int nc = rows; after memalign (12(sp)/20(sp) spills) 287; int np = n, nq = n, nv = n; int rows = h - 1; before memalign (prologue matches) 185; (float)(h - 1) UV divisors and SClothChunk *cur = c++; 174. Left: row/col t5/t3 vs t3/t5 in the first three loops; the original's lw a0,64(s2) reload for c with c+16 in t2; gif[1] select hoisted (original in-loop); small sched/alloc, +4 B.",
+  "s3_r37": "s3 r37: 174 -> 0 MATCH (lead). The two counters swap roles between the first three loops and the strip loop (j outer there, i inner and colour counter); p advanced with plain p += n * 16 (an inline taking p by reference made it address-taken in cse1); gif[1] ternary stored after gif[0]; c++ at the loop end; memset before the p advance; normals loop for (..; j++, k++)."
 }

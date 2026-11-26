@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 typedef unsigned long long u64;
 struct Node87{unsigned char pad[8];int index;};
 struct Oid87{int pad[7];int u,v,w,h;};
@@ -5,7 +7,7 @@ struct Vertex87{unsigned short u,v;unsigned pad0;unsigned short x,y;unsigned z;u
 struct Sprite87{u64 tex,prim,rgba;struct Vertex87 vert[4];};
 struct List87{int flags;struct Node87 *head;};
 struct Packet87{unsigned char bytes[144];};
-struct Option87{unsigned char pad[320];struct Packet87 packet[2][754];unsigned char gap[0x38eec-320-2*754*144];struct List87 lists[173];};
+struct Option87{unsigned char pad[320];struct Packet87 packet[2][754];unsigned char gap[(0x38eec + OC_GROW)-320-2*754*144];struct List87 lists[173];};
 extern struct Option87 *ocp;
 extern struct Oid87 oid[96];
 extern int oped_char2modelno[28];
