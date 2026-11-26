@@ -155,3 +155,38 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   later, the address life 42 or less, or a 5th address ref (sidecar s3_r43b). SetGraphicMode helper 3 leads _mka97 / _dhasm90 (sidecar s3_r43b).
   Claims still held: SetGraphicMode, OMakeMsgVifgt, Ls5Make (all four 047/003 rows untouched by others). Weekly 30% at 01:40Z. Next: OMakeMsgVifgt
   (closest, 12), then Ls5Make 17, then SetGraphicMode on mka97.
+- 11-26 (01:35Z-02:10Z, round 44, new lead): no new exact. OMakeMsgVifgt stays 12: lalloc_sim2 reproduces block 5 of the asm12 -dl dump; new tools
+  `docs/local/s3_tools/rwalk.py` (random dependency-respecting adjacent swaps of a dump's block, sim check), `minset.py` (greedy-minimise each hit), `mtest.py`
+  (apply named moves). Target: BOTH gResV_div load 155 before li 12 197 (they lose to a gScreenX+li12 dual issue at t=17) AND left+size 223 before the
+  OFontUVSize shift/lo_sum 268/264 (prio 13 vs 14). Helper: `+r`(y) asm after the barrier gives the first half (t3) but costs a sched2 slot (108); no plain-C
+  cause found (sidecar s3_r44, s3_r44b). Ls5Make stays 17 (helper, sidecar s3_r44): sim does not reproduce its block 1 (opens with a note, live-in params);
+  fixing that is the next step, then the same rwalk search. SetGraphicMode not touched. Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode.
+  Weekly 31% at 01:45Z. Next: SetGraphicMode on mka97 (sidecar s3_r43b), then Ls5Make sim fix.
+- 11-26 (01:57Z-02:50Z, round 45, new lead, three helpers, weekly 32%): no new exact. All three rows now need the same thing: a
+  sched1-only device (an insn or dependence present in sched1 but gone before sched2). Every zero-byte asm stays in sched2 and takes
+  an issue slot (no MD_SCHED_VARIABLE_ISSUE on mips), which is what breaks each asm draft.
+  OMakeMsgVifgt 12 (sidecar s3_r45): (a) 155<197 plus (b) 223 just before 268 suffices; no successor raises 223 by exactly one, and only
+  an output asm takes 197's t=17 slot. Ls5Make 17 (s3_r45): new block-1 sim `docs/local/s3_tools/ls5_sim3.py` (bad 0, also better on
+  other blocks) and climber ls5_hc3.py/ls5_fixd.py: no sched1 order of the current RTL gives the original allocation, so the RTL must
+  differ (vertex-3 local in v0 living past the gScreenY load). SetGraphicMode 52 (s3_r45): asm52's sched1 order already simulates the
+  original allocation; only its mk asm's sched2 presence is wrong (mka97 has the right sched2 head). Tools sgm_rmove/tryo/ana.py.
+  Next: (1) look for a CLOBBER-producing source form (reload deletes CLOBBERs and REG_EQUAL USEs) with the right sched1 priority;
+  (2) suggested to the coordinator: a tool-lane cc1 change so an empty-template asm takes no sched2 issue slot (affects only the new
+  asm devices; needs main's full proof). With it, asm52 (SetGraphicMode) and OMakeMsgVifgt's +r(y) draft (108) may close.
+  Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode.
+- 11-26 (02:32Z-03:20Z, round 46, lead only): no new exact. Main pinned patch 16 (ec30fb30), profiles `2.9-ee-990721-divnop-1104-easm`
+  (empty asm takes no sched2 slot, deps stay) and `...-1104-easmdel` (empty asms deleted at sched2 start, sched1 links dropped); the gate
+  counts both as the -1104 sibling. Use -easmdel (set T_COMPILE with --compiler-version; pass Windows variant dirs to tb.py in single quotes,
+  a "$VAR\dir" path made tb.py print nothing). Scores on -easmdel: SetGraphicMode asm52 46 (stock 52; all registers right, only block 4's
+  sched2 order: see sidecar s3_r46 for both uid orders); OMakeMsgVifgt asm12 12, asm12 + "+r"(y) + "+r"(left+size) 84; Ls5Make 17.
+  CLOBBER probe (guest dw2-cache/s3/clob/ct.c): no plain-C sched1-only CLOBBER with dependences exists (complex: concat clobber, no deps;
+  union/struct constructors: flow deletes it; TImode: unsupported).
+  New tool `docs/local/s3_tools/s2sim.py DUMP BLOCK [t,0 phantom]` (env TGT, EXTRA="uid:pred,..", DROP): haifa sched2 sim on a
+  `--flag=-fsched-verbose-5 --flag=-dR` .sched2 dump; reproduces asm52's first 19 insns. Finding: the original's block-4 head needs a
+  zero-byte insn taking slot 2 at t1 (a phantom gives 279 267 281 289 260 ...), then -512 (299) waits on a dependence and ld 224/64/56/24
+  issue later than priority 6 allows. With -easmdel no empty asm can be that sched2 occupant; options: a combine USE (none found yet), or ask
+  main for a third variant where an asm tagged differently (or a non-volatile empty asm with outputs) is kept in sched2 while the others go.
+  Next (fresh lead): (1) default helper on SetGraphicMode from asm52 on -easmdel with s2sim (find the source form that gives the original
+  sched2 order), (2) default helper on OMakeMsgVifgt on -easmdel (re-run the r44-r45 asm ideas: each asm's sched2 cost is gone; best 84 pair
+  draft = asm12 + `__asm__("" : "+r"(y))` after the barrier + `{unsigned ls = left + size; __asm__("" : "+r"(ls)); ... = ls << 4;}`),
+  (3) Ls5Make on -easmdel with asms on locals that stay live after the asm. Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode. Weekly 34%.

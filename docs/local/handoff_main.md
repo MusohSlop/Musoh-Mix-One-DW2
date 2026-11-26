@@ -159,6 +159,9 @@ Restart it after it exits. Disable the task only through Daniel.
   ee-gcc-variants. Full proof of 9d51bab6: 3,700 exact, 0 failed claims; refresh a157e475, merge ec30fb30, proof base a157e475. s3 drafts:
   SetGraphicMode asm52 52 -> 46 on -easmdel (76 on -easm), OMakeMsgVifgt asm12 12 on all. Archives in handoff-147/downloads, restore_runtime.sh
   extracts them. Lanes must merge main (compile.py) to use them.
+- 11-26 03:10Z hourly cycle: s2 2d9f8132 (KMakeSp device line 212 in guest s2/kb, not installed) and s3 5dd65d8b (round 46: SetGraphicMode
+  asm52 46 on -easmdel with every register right, sched2 order of block 4 only): no new exact, 3,700/3,704. Guest inodes 83% after main removed
+  its rt16 build trees and old fp_* dirs. Watcher restarted.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
