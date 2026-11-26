@@ -2,14 +2,17 @@
 #if DW2_REGION >= DW2_REGION_US
 /* US: a third message set for Lu Bu (character 13) when he is not the leader, the one-officer
    messages take a trailing " ", English word wrap, and the summary pads to 8 lines. */
+/* FAKEMATCH: unused inline using " " first, so " " precedes pad_lines' newline string in .sdata as in the original TU */
+extern int KPrintf(char*,const char*,...);
+static __inline__ void soukatsu_space(char *d){KPrintf(d," ");}
 #include "053_ending.h"
 extern char *e_soukatsu_msg[3][6],*e_kuni_name[3],*chara_name[256];
 extern int KPrintf(char*,const char*,...);
 void EndingPreMsgMake_Soukatsu(void)
 {
- unsigned which,lines;int same=ecp->character==ecp->leader;
- if(!same&&ecp->character==13)same=2;
- if(ecp->kills>2500)which=0;else{which=4;if(ecp->kills>1500)which=2;}
+ unsigned which,lines;int same=ecp->character==ecp->leader;EndingWork *e;
+ if(!same){e=ecp;if(e->character==13)same=2;}else e=ecp;
+ if(e->kills>2500)which=0;else{which=4;if(e->kills>1500)which=2;}
  if(ecp->score<=10000)which++;
  if(!same||same==2){switch(which){case 0:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->leader],chara_name[ecp->character]);break;case 1:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->leader],chara_name[ecp->character]);break;case 2:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->leader],chara_name[ecp->character]);break;case 3:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->leader],chara_name[ecp->character]);break;case 4:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->leader],chara_name[ecp->character]);break;case 5:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->leader],chara_name[ecp->character]);break;}}
  else{switch(which){case 0:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->character]," ");break;case 1:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->character]," ");break;case 2:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->character]," ");break;case 3:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->character]," ");break;case 4:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->character]," ");break;case 5:KPrintf(ecp->buffer,e_soukatsu_msg[same][which],e_kuni_name[ecp->kingdom],chara_name[ecp->character],e_kuni_name[ecp->kingdom],chara_name[ecp->character]," ");break;}}
