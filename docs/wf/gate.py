@@ -369,7 +369,9 @@ def region_check(sess, regions, paths, out, jobs, errors, notes):
         new = []
         for u in doc['units']:
             if u.get('error'):
-                errors.append(f"region {r}: {u['id']}: {u['error'][:200]}")
+                had = [jp for jp in u['functions'] if (b['by_jp'].get(C.norm(jp)) or {}).get('state') in C.EXACT]
+                # a unit with no region-exact function may not build for the region yet (it needs a region body)
+                (errors if had else notes).append(f"region {r}: {u['id']}: {u['error'][:200]}")
                 continue
             for jp, f in u['functions'].items():
                 row = b['by_jp'].get(C.norm(jp))
