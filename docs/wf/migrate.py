@@ -31,6 +31,13 @@ def main():
     if not hits:
         raise SystemExit(f'{a.what}: no legacy unit claims it')
     u = hits[0]
+    for side in sorted((C.ROOT / 'src').rglob('*.unit.json')):
+        try:
+            if json.loads(side.read_text(encoding='utf-8')).get('migrated_from') == 'legacy:' + u['id']:
+                raise SystemExit(f"legacy:{u['id']} is already migrated: {side.relative_to(C.ROOT).as_posix()} "
+                                 f"(edit that copy; it holds {len(u['functions'])} functions)")
+        except ValueError:
+            continue
     f0 = next(f for f in u['functions'] if f['symbol'] == a.what or (want.startswith('0x') and C.norm(f['address']) == C.norm(want)))
     tu = {}
     for t in json.loads((C.ROOT / 'config/tu_map.json').read_text())['units']:
