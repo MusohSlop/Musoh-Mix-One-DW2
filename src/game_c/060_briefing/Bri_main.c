@@ -141,6 +141,8 @@ typedef struct BriInitPacket { unsigned int vif[4]; u64 gif[2]; BriInitSprt spr[
 extern short bf_sp_data[][9];
 extern volatile int gScreenX, gScreenY, gResV_div;
 extern void g_init_SpriTex(BriInitSprt *, int), init_gour(BriInitGour *, int);
+extern void moving_cut_disposal(void);
+extern int bri_voice_wait;   /* US 0x3e2ee0: frames until the page voice starts, -1 none */
 static __inline__ void us_set_init_data(int *out, short *in, int type)
 { out[0] = in[0]; out[2] = in[2]; if (type < 1) type = 1;
   if (type == 1) { out[1] = in[1]; out[3] = in[3]; } else { out[1] = in[1] >> 1; out[3] = in[3] >> 1; } }
@@ -162,6 +164,15 @@ static __inline__ void us_set_sprt_uv(BriInitSprt *p, int *v) { p->u0 = v[0]; p-
         us_set_init_data(rect, bf_sp_data[i] + 4, 1); us_sll_4(rect); us_set_sprt_uv(s, rect); \
         colour; \
     }
+#endif
+#if DW2_REGION >= DW2_REGION_US
+#define BRI_TEXT_LIMIT 8      /* text_limit start / page-done test */
+#define BRI_PAD_DECIDE 0x4000 /* cross decides, circle cancels */
+#define BRI_PAD_CANCEL 0x2000
+#else
+#define BRI_TEXT_LIMIT 10
+#define BRI_PAD_DECIDE 0x2000
+#define BRI_PAD_CANCEL 0x4000
 #endif
 s32 Bri_main(void) {
     s32 result;
@@ -192,6 +203,7 @@ s32 Bri_main(void) {
     s32 update_text;
 #if DW2_REGION >= DW2_REGION_US
     int redraw = 0;
+    int rect[4];
 #endif
     s32 var_v0;
     s32 var_v0_2;
@@ -219,7 +231,7 @@ s32 Bri_main(void) {
     brbuf->item_old = -1;
     brbuf->item_id = -1;
     brbuf->general_old = -1;
-    brbuf->text_limit = 10;
+    brbuf->text_limit = BRI_TEXT_LIMIT;
     brbuf->item_selection = 4;
     brbuf->menu_old = -1;
     brbuf->next_stage = brbuf->stage6628;
@@ -231,7 +243,7 @@ s32 Bri_main(void) {
             if ((pad_tr & 0x400) && brbuf->stage6628 == 0 && brbuf->menu_fade == 0) {
                 BriInitPacket *p;
                 BriInitGour *g;
-                int i, rect[4];
+                int i;
 
                 Bri_draw(1);
                 p = BRI_US_PACKET;
@@ -248,10 +260,9 @@ s32 Bri_main(void) {
             if (redraw != 0) {
                 BriInitPacket *p;
                 BriInitGour *g;
-                int i, rect[4];
+                int i;
 
                 Bri_draw(1);
-                redraw--;
                 p = BRI_US_PACKET;
                 BRI_US_SPRITES(if ((unsigned)i < 3) s->rgba = 0x180606060ULL)
                 g = &p->gour[3];
@@ -262,6 +273,7 @@ s32 Bri_main(void) {
                 init_gour(g, 1); us_set_gour_xyz(g, rect, 0xfff8);
                 g->v[1].rgba = g->v[0].rgba = (g - 1)->v[2].rgba;
                 g->v[3].rgba = g->v[2].rgba = (g - 1)->v[0].rgba;
+                redraw--;
             }
 #endif
             if (update_text == 1) {
@@ -270,7 +282,7 @@ s32 Bri_main(void) {
             }
             if (menu_changed == 1) {
                 set_menu_moji();
-                brbuf->text_limit = 0xA;
+                brbuf->text_limit = BRI_TEXT_LIMIT;
                 brbuf->item_selection = 4;
                 set_objalpha(0);
                 var_v0 = 0;
@@ -293,7 +305,11 @@ s32 Bri_main(void) {
                         brbuf->text_wait = 0;
                         brbuf->text_progress = 0;
                         brbuf->text_id = -1;
+#if DW2_REGION >= DW2_REGION_US
+                        bri_voice_wait = 30;
+#else
                         msVoiceOn(1, 0, 0, 0x7F, 0x40);
+#endif
                         break;
                     case 2:                         /* switch 1 */
                         brbuf->item_wait = 0;
@@ -336,6 +352,9 @@ block_16:
             set_briefing_model(1);
             set_etc_moji();
             set_sh_moji();
+#if DW2_REGION >= DW2_REGION_US
+            if (repeat_wait == 0 && brbuf->menu_fade == 0) {
+#endif
             temp_v1_3 = brbuf->stage6628;
             var_v0_2 = 0;
             if (temp_v1_3 > 0) {
@@ -366,14 +385,14 @@ block_16:
                             repeat_wait = 0xA;
                             briefing_se(1, 0x70);
                         }
-                    } else if ((pad_tr & 0x4000) && (brbuf->mode6618 == 1)) {
+                    } else if ((pad_tr & BRI_PAD_CANCEL) && (brbuf->mode6618 == 1)) {
                         repeat_wait = 0xA;
                         result = 1;
                         brbuf->menu_fade = 0xA;
                         briefing_se(4, 0x70);
                     }
                 }
-                if (pad_tr & 0x2000) {
+                if (pad_tr & BRI_PAD_DECIDE) {
                     if (result == 0) {
                         if (brbuf->menu[0] < brbuf->menu_count - 1) {
                             brbuf->next_stage = brbuf->menu[0] + 1;
@@ -403,20 +422,40 @@ block_16:
                 if (repeat_wait == 10) {
                     menu_changed = 1;
                     update_text = 1;
+#if DW2_REGION >= DW2_REGION_US
+                    moving_cut_disposal();
+#endif
                 }
                 break;
             case 1:                                 /* switch 2 */
-                if (pad_tr & 0x2000) {
+#if DW2_REGION >= DW2_REGION_US
+                if (bri_voice_wait >= 0) {
+                    if (bri_voice_wait != 0) {
+                        bri_voice_wait--;
+                    } else {
+                        msVoiceOn(1, 0, brbuf->text_state, 0x7F, 0x40);
+                        bri_voice_wait = -1;
+                    }
+                }
+#endif
+                if (pad_tr & BRI_PAD_DECIDE) {
                     msVoiceOff(1, brbuf->text_state);
+#if DW2_REGION >= DW2_REGION_US
+                    bri_voice_wait = -1;
+#endif
                     if (brbuf->text_start == 0) {
                         g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
                         set_menu_item_moji();
-                        if (brbuf->text_limit < 0xA) {
+                        if (brbuf->text_limit < BRI_TEXT_LIMIT) {
                             brbuf->text_limit = -1;
                         } else {
                             temp_a2_2 = brbuf->text_state + 1;
                             brbuf->text_state = temp_a2_2;
+#if DW2_REGION >= DW2_REGION_US
+                            bri_voice_wait = 30;
+#else
                             msVoiceOn(1, 0, temp_a2_2, 0x7F, 0x40);
+#endif
                             brbuf->text_limit = 0;
                         }
                         brbuf->text_wait = 0;
@@ -426,11 +465,14 @@ block_16:
                     goto block_82;
                 }
 block_79:
-                if (pad_tr & 0x4000) {
+                if (pad_tr & BRI_PAD_CANCEL) {
                     msVoiceOff(1, brbuf->text_state);
+#if DW2_REGION >= DW2_REGION_US
+                    bri_voice_wait = -1;
+#endif
                 }
 block_81:
-                if (pad_tr & 0x4000) {
+                if (pad_tr & BRI_PAD_CANCEL) {
 block_82:
                     briefing_se(4, 0x70);
 block_83:
@@ -483,10 +525,10 @@ block_83:
                     }
                     break;
                 case 4:
-                    if (pad_tr & 0x4000) {
+                    if (pad_tr & BRI_PAD_CANCEL) {
                         briefing_se(4, 0x70);
                         brbuf->camera_state++;
-                    } else if (pad_tr & 0x2000) {
+                    } else if (pad_tr & BRI_PAD_DECIDE) {
                         if (brbuf->item_wait == 0) {
                             if (brbuf->item_selection < 4) {
                                 g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
@@ -561,7 +603,7 @@ block_117:
                     }
                     break;
                 case 4:
-                    if (pad_tr & 0x4000) {
+                    if (pad_tr & BRI_PAD_CANCEL) {
                         briefing_se(4, 0x70);
                         brbuf->camera_state++;
                     } else if (side >= 0) {
@@ -609,21 +651,45 @@ block_117:
                 temp_v1_8 = brbuf->general_state;
                 switch (temp_v1_8) {                /* switch 5; irregular */
                 case 0:                             /* switch 5 */
+#if DW2_REGION >= DW2_REGION_US
+                    g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
+                    for (i = 11; i >= 0; i--) brbuf->general_name[i] = -1;
+                    for (i = 7; i >= 0; i--) brbuf->text_handle[i] = -1;
+                    for (i = 1; i >= 0; i--) (&brbuf->item_id)[i] = -1;   /* item_id, item_old */
+                    brbuf->text_id = -1;
+                    brbuf->menu_fade = 0;
+                    brbuf->scroll = brbuf->stage6628 << 5;
+                    set_jr_moji();
+                    set_menu_item_moji();
+                    brbuf->general_state = (s32) (brbuf->general_state + 1);
+                    break;
+#else
                     set_jr_moji();
                     goto block_176;
+#endif
                 case 1:                             /* switch 5 */
-                    if (pad_tr & 0x4000) {
+                    if (pad_tr & BRI_PAD_CANCEL) {
                         g_all_clear_font_moji((char *)brbuf + 0x3EC0 - BRI_SHIFT);
                         set_menu_item_moji();
                         briefing_se(4, 0x70);
+#if DW2_REGION < DW2_REGION_US
 block_176:
+#endif
                         brbuf->general_state = (s32) (brbuf->general_state + 1);
+#if DW2_REGION >= DW2_REGION_US
+                        moving_cut_disposal();
+#endif
                     }
                     break;
                 }
                 if (brbuf->general_state >= 2) goto block_83;
                 break;
             }
+#if DW2_REGION >= DW2_REGION_US
+            } else {
+                moving_cut_disposal();
+            }
+#endif
             if (repeat_wait != 0) repeat_wait--;
             if (brbuf->selection_anim == 0 || --brbuf->selection_anim == 0) {
                 brbuf->selection = 0;
