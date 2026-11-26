@@ -142,3 +142,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   as its own statement, inline PackHalf; gated and recorded). OMakeMsgVifgt 79 -> 49 diagnostic only (still needs the YY views; notes file).
   OptionAnimeCommandMove: helper, stays 73; simpler source installed (int time), cause in sidecar s3_r42.
   Next: Ls5Make (73, untouched since r30; give it the OABE idioms), SetGraphicMode with the zero-byte asm lever, WriteFrameBuffer giv-init idea. Weekly 27%.
+- 11-26 (00:30Z-, round 43, new lead; the older r41 lead was stopped after it matched WriteFrameBuffer__8CTexture 1,088 B, d88352cc, recorded).
+  Claims: SetGraphicMode, OMakeMsgVifgt, Ls5Make, OptionAnimeCommandMove. Decision 10 lets a zero-byte asm be a device, but gate.py still blocks
+  added inline asm: an asm MATCH needs main to change the gate (and record the rule) before it can be installed; asm drafts stay in notes.
+  Ls5Make 73 -> 35 -> 17 installed (plain C, three helpers; sidecar s3_r43, r43b, r43c): route each vertex's gScreenX + xN through a function-scope
+  var (y, s) so the shift is not tied to the dying sum. Left: shared x for vertices 2-3 in t1 (orig a2): the original's vertex-2 x is a local not tied
+  to its sum; asm life extension 105+. SetGraphicMode asm drafts 58 / 52 (notes_s3_setgraphicmode_asm58/asm52.c.txt; lever: `__asm__("" : "+r"(w) : : "memory")`
+  makes the loads depend on it, prio 14, so it issues first and the qty tie flips; block 4 head matches). Left there: mask prio, -512 too early, tail order.
+  Exact: OptionAnimeCommandMove 412 B (helper 2 from the asm-40 draft, plain C: corner temps BR.x, BR.y, TL.x, TL.y with the shift, then width/height; TL.x store first; arm-2 x right after sx). Main let gate.py accept zero-byte asm with a FAKEMATCH tag (c45777ef). tb.py prints nothing if any variant fails.
