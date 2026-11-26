@@ -31,11 +31,7 @@ static inline int put_font(FontSlots *slots,const char *text,int x,int y,int wid
 #if DW2_REGION >= DW2_REGION_US
     KWindowMojiSize(size,pitch);
 #else
-#if DW2_REGION >= DW2_REGION_US
-    KWindowMojiSize(size,pitch);
-#else
     KWindowMojiSize(height);
-#endif
 #endif
     handle=&slots->handles[index];
     *handle=KPuts(text);
@@ -77,16 +73,31 @@ static inline void clear_font(FontSlots*s,int i){if((unsigned)i<50&&s->used[i]>0
 #define BRI_GAIYO_W 480
 #define BRI_GAIYO_H bf_gaiyo_xy[3]
 #define BRI_GAIYO_SIZE 16,28,
-static inline int okuri_glyph(int pitch){return 364/pitch;}
+/* US: the arrow text goes through the g_set_font_moji body (16x28 glyph scaled from the height) */
+static inline int put_moji(FontSlots *slots,const char *text,int x,int y,int width,int height,int center) {
+    int index;
+    int *handle;
+    int size=16*height/28;
+    if(!*text)return -1;
+    index=reserve_font(slots);
+    if(index<0)return -1;
+    KWindowSetCentering(center);
+    KWindowPos(x,y);
+    KWindowSize(width,height);
+    KWindowMojiSize(size,height);
+    handle=&slots->handles[index];
+    *handle=KPuts(text);
+    return index;
+}
+#define BRI_OKURI_PUT put_moji
 #define BRI_OKURI_W 52
-#define BRI_OKURI_SIZE okuri_glyph(28),24,
 #else
 #define BRI_GAIYO_ROWS 10
 #define BRI_GAIYO_W 504
 #define BRI_GAIYO_H 24
 #define BRI_GAIYO_SIZE
+#define BRI_OKURI_PUT put_font
 #define BRI_OKURI_W 48
-#define BRI_OKURI_SIZE
 #endif
 struct Briefing{char pre[BRI_FONT_OFS];FontSlots font;char gap[BRI_TEXT_OFS-(BRI_FONT_OFS+400)];char text[BRI_TEXT_LEN];char gap2[BRI_TYPE_OFS-(BRI_TEXT_OFS+BRI_TEXT_LEN)];int type;char gap3[12];int selected;char gap4[16];int line,timer,row,ended,count,handle,arrow;char gap5[27192-(BRI_TYPE_OFS+64)];int arrowx,arrowy;};
 extern struct Briefing*brbuf;
@@ -139,7 +150,7 @@ void set_etc_moji(void){int stage,id,i;
  }
  id=brbuf->selected;
  if((brbuf->type==1?id+1:id)==1){
- if(brbuf->arrow>0){if(brbuf->handle<0)brbuf->handle=put_font(&brbuf->font,bf_gaiyo_okuri[brbuf->arrow-1],brbuf->arrowx+24,brbuf->arrowy,BRI_OKURI_W,24,BRI_OKURI_SIZE 0);}
+ if(brbuf->arrow>0){if(brbuf->handle<0)brbuf->handle=BRI_OKURI_PUT(&brbuf->font,bf_gaiyo_okuri[brbuf->arrow-1],brbuf->arrowx+24,brbuf->arrowy,BRI_OKURI_W,24,0);}
  else if(brbuf->handle>=0){clear_font(&brbuf->font,brbuf->handle);brbuf->handle=-1;}
  }
 }
