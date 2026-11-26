@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-26T19:59:11+00:00",
+  "generated_utc": "2026-11-26T21:15:14+00:00",
   "verification": "every unit compiled fresh from source; a function counts only if tools/check.py prints MATCH for it from that object; stored checker output is not used. exact-macro = MATCH through include/ee_macros.h; exact-asm = MATCH from a documented whole-function asm body (original was hand-written asm); both reported separately and never mixed into exact.",
   "trees": [
     "/home/dw2/wt/mainscratch"
@@ -15,8 +15,8 @@
     "wave": {
       "units": 1593,
       "units_failed": 0,
-      "claimed_functions": 2140,
-      "counted_functions": 1902
+      "claimed_functions": 2141,
+      "counted_functions": 1903
     },
     "sdk": {
       "units": 114,
@@ -29,54 +29,54 @@
   "overall": {
     "functions": 3704,
     "bytes": 1183728,
-    "exact_functions": 3039,
-    "exact_bytes": 874448,
+    "exact_functions": 3040,
+    "exact_bytes": 875288,
     "exact_macro_functions": 459,
     "exact_macro_bytes": 297512,
     "exact_asm_functions": 205,
     "exact_asm_bytes": 10928,
-    "nonmatching_functions": 1,
-    "nonmatching_bytes": 840,
+    "nonmatching_functions": 0,
+    "nonmatching_bytes": 0,
     "todo_functions": 0,
     "todo_bytes": 0,
-    "exact_percent_bytes": 73.872,
-    "exact_or_macro_percent_bytes": 99.006,
-    "byte_matched_percent_bytes": 99.929
+    "exact_percent_bytes": 73.943,
+    "exact_or_macro_percent_bytes": 99.077,
+    "byte_matched_percent_bytes": 100.0
   },
   "game": {
     "functions": 2584,
     "bytes": 1001504,
-    "exact_functions": 2190,
-    "exact_bytes": 720364,
+    "exact_functions": 2191,
+    "exact_bytes": 721204,
     "exact_macro_functions": 389,
     "exact_macro_bytes": 279872,
     "exact_asm_functions": 4,
     "exact_asm_bytes": 428,
-    "nonmatching_functions": 1,
-    "nonmatching_bytes": 840,
+    "nonmatching_functions": 0,
+    "nonmatching_bytes": 0,
     "todo_functions": 0,
     "todo_bytes": 0,
-    "exact_percent_bytes": 71.928,
-    "exact_or_macro_percent_bytes": 99.873,
-    "byte_matched_percent_bytes": 99.916
+    "exact_percent_bytes": 72.012,
+    "exact_or_macro_percent_bytes": 99.957,
+    "byte_matched_percent_bytes": 100.0
   },
   "groups": {
     "game_c": {
       "functions": 1854,
       "bytes": 813248,
-      "exact_functions": 1471,
-      "exact_bytes": 538632,
+      "exact_functions": 1472,
+      "exact_bytes": 539472,
       "exact_macro_functions": 382,
       "exact_macro_bytes": 273776,
       "exact_asm_functions": 0,
       "exact_asm_bytes": 0,
-      "nonmatching_functions": 1,
-      "nonmatching_bytes": 840,
+      "nonmatching_functions": 0,
+      "nonmatching_bytes": 0,
       "todo_functions": 0,
       "todo_bytes": 0,
-      "exact_percent_bytes": 66.232,
-      "exact_or_macro_percent_bytes": 99.897,
-      "byte_matched_percent_bytes": 99.897
+      "exact_percent_bytes": 66.335,
+      "exact_or_macro_percent_bytes": 100.0,
+      "byte_matched_percent_bytes": 100.0
     },
     "game_cpp": {
       "functions": 730,
@@ -119,11 +119,11 @@
   "region": null,
   "excluded": [],
   "reconstructed_toolchain": {
-    "functions": 565,
-    "bytes": 442160,
+    "functions": 566,
+    "bytes": 443000,
     "by_profile": {
-      "2.9-ee-990721-divnop-1104": 430,
-      "2.9-ee-991111-01-swap": 425,
+      "2.9-ee-990721-divnop-1104": 431,
+      "2.9-ee-991111-01-swap": 426,
       "2.9-ee-990721-divnop-1104-edetach": 1,
       "2.9-ee-990721-divnop": 67,
       "2.9-ee-990721-shortloop": 35,
@@ -132,5 +132,5 @@
     }
   },
   "warnings": [],
-  "seconds": 379.2
+  "seconds": 354.4
 }

@@ -368,6 +368,33 @@ Restart it after it exits. Disable the task only through Daniel.
   include switch like 047's OC_REGION_ONLY (047 copies repeat MC2_* values as OC_MC_*). TOOL TODO: a unit needing two .rodata
   bindings. Other US-only rows: 016 (4), 044 (3), 046 (2), 060 (2), 007, 042, 049, 058 (2 left), 069: `tools/region.py only --tu X`.
 - Weekly 50% at 19:25Z. VM load was ~22 (s2 KMakeSp runs) and an rtry hung 30 min once; rtry now has --timeout (900 s per verify).
+- 11-26 21:08Z KMakeSp merged by the cycle (s2 a8589ae9, plain C, sidecar 990721-divnop-1104 + as 991111-01-swap). 21:25Z JP FULL
+  PROOF of f751caa7: 3,704/3,704 exact, 0 nonmatching, 0 failed claims; refresh 7f7f7397 merged (5b57d34e) = PROOF BASE. Official
+  link (Next -3) handed to a helper at 21:27Z under withlock.py (it updates reports/linking-latest.json + LINKING.md and commits
+  them on main); if this thread is gone, check git log for that commit, else run Next -3 yourself.
+- US lanes (Daniel 21:09Z via coordinator: five Opus US sessions): us_owners.tsv by TU (18397d0f): s2 044_kanji/016/046, s3
+  060/053/068/081, s6 050/047, s7 072/054/065/004/007/042/045/058/017/026, s8 the 23 small TUs, main 067/071. s2 asks main to
+  full-prove matching-s2 30116289 (044_kanji.h US layout: entry[128] x 24 B at 0x27268, sprite[544] x 32 B at 0x27e68, JP
+  identical) + fe66e615 (US KMakeSp body): `bash /f/.../local-runtime/us2/chain.sh us13 <s2 tip>` (absolute path), then merge
+  the status commit + set-base. Lanes gate their own rows; main proves header commits. worktrees/s6 was the Qwen worker's.
+- 11-26 21:23Z OFFICIAL JP LINK DONE (helper): run link-20261126-212327-14877cb3 on 2d870256, rebuilt SLPM_620.05 SHA-256 identical
+  to the original, 3,704 functions + 332 copies from source, rest of .text zero padding; data/VU/debug still copied. LINKING.md
+  270e2388; reports/ is gitignored (linking-latest.json on disk only). Verifier local-runtime/link/verify_link.py. Next -3 DONE.
+- PENDING at 21:38Z: chain us13 (s2 6e443bad = 044 header 30116289 + KMakeSp US fe66e615 + 18 migrations, s7 8daea403, s6 6f9ac835)
+  running (logs local-runtime/us2/proof_us13.log, refresh_us13.log; region_us.json status_commit_unmerged when done): merge --no-ff
+  the status commit, merge_all.py --set-base it. If it LOST anything, check for an overlap first (withlock should prevent it).
+- NEXT CHAIN us14 (all reported ready, rtry only): s2 19e289e8 (adds 044_kanji.h header 699be3d4; 047 includes it, so prove with
+  s6's 047 work, already in us13), s7 d99e5070 (replaces 8daea403; +045_msnd, 017_minimap), s8 ae3a95a1 (replaces 760eceb0; +US-only GSPRM_InitGourTexPacket_EXT; include/066_gameflow.h,
+  098_feffect.h edits; bindings_us for main/AddStripSpr/InitAimingTarget; ItemResultSaveGame `do { coninue_preper(); } while (0);`
+  plain C, accepted), s3 fa76fbf3 (068, 081 + new US global TitleCont2Tex0, 053). Plus s6's further 050 tip if reported.
+  `bash "/f/Claude Decomps/DW2/local-runtime/us2/chain.sh" us14 19e289e8 d99e5070 ae3a95a1 fa76fbf3` (absolute path; candm
+  merges in that order: a conflict stops it, then merge pairwise to find it).
+- TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
+  `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
+- 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
+  worktrees/s4 is only a reference for s8 (do not prove it separately).
+- Daniel 21:36Z: the future PC port renderer will be Vulkan (memory dw2-pc-port).
+- This main thread stopped at about 220k total (fresh main next; restart cycle_loop.py).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
