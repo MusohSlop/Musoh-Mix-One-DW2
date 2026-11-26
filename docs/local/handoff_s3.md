@@ -255,3 +255,11 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   SetGraphicMode: function-scope w/h lead batch no gain (s3_r53); waits on main's after-sched1 glued-asm variant (coordinator's ask).
   Asks to the coordinator/main: (1) that variant for SetGraphicMode eg34; (2) for OMakeMsgVifgt, an eglue variant that keeps an output-less
   input-only empty asm `"r"(v)` glued and not a barrier (a +1 ref). Claims held: SetGraphicMode, OMakeMsgVifgt (the only s3 rows left).
+- 11-26 (06:05Z-07:10Z, round 53 cont.): exact SetGraphicMode 652 B on `-divnop-1104-edetach` (patch 17c; helper from ed11: fbp = z + off with glued
+  +r(off) and double +r(z) asms lengthen dh's local-alloc life so frame2 takes t0; still exact after 17d, re-gated and recorded ecf2494e).
+  Lever: on edetach, glued "+r" asms on OTHER values flip a local-alloc tie by lengthening one qty's life without adding refs.
+  OMakeMsgVifgt 12 -> 6 draft (docs/census/notes_s3_omakemsgvifgt_ed6.c.txt, -edetach with 17d, not installed): `__asm__ __volatile__("")` after the
+  x input asm (17d made that asm only a +1 ref) keeps fix (a); input-only `"r"(&OFontUVSize[font])` before the step load gives the address its
+  5th ref (t2 right). All registers right; left: zz's dli before gScreenX and z1/z2 stores early (sidecar s3_r53c, s3_r53d for the cause:
+  li prio 54 beats lui mojitb 52 once zz moves after the barrier). Next: lower li by 3 or raise lui mojitb (input +1-ref asm on mojitb's
+  address chain), or z1/z2 stores after the size divide. OMakeMsgVifgt is the only s3 row left; claim held. Weekly ~44%.
