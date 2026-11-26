@@ -1,0 +1,25 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-D/bindings/slot_D170.json"
+ ],
+ "functions": [
+  "0x213b20"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:D/slot_D171@990721+as991111.G8.c.R+slot_D170",
+ "bindings": "src/game_c/011_light/load_stage_light.bindings.json"
+}

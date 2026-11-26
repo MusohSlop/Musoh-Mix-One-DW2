@@ -1,5 +1,11 @@
 /* CBaseScene::Create(short, short) (0x2c78c0). From legacy slot_D535; wave6/big2: effect array first[10][20]
  * (outer loop count 9 in the original), native / for the two RotateY/RotateX angles (wave6/big2b: 990721-divnop cc1plus). */
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+#define CEFFECT2D_SIZE 0x510 /* SLUS_200.79: new CEffect2D is 1296 bytes (m_aDefocus has 17 rows) */
+#else
+#define CEFFECT2D_SIZE 0x950
+#endif
 inline void*operator new(unsigned,void*p){return p;}
 inline void*operator new[](unsigned,void*p){return p;}
 extern "C" {void*memset(void*,int,unsigned);void Unit__7CVector(void*),Unit__7CMatrix(void*);void* sceDmaGetChan(int);void FlushCache(int);}
@@ -20,7 +26,7 @@ class CM2TexManager:public CTextureManager{int reader,active;public:virtual~CM2T
 class CBaseObj{CMatrix matrix;CVector position;float scale;short texture;unsigned char active,visible,flags,pad[3];public:virtual~CBaseObj();CBaseObj(int t):position(0,0,0),scale(1),texture(t),active(1),visible(1),flags(0){}};
 struct Record534{CVector a,b;char tail[16];};
 class CEffect3D:public CBaseObj{char pad0[16];Record534 first[10][20];char pad1[0x2600-0x25f0];Record534 second[400];char pad2[0x7d90-0x7100];Record534 third[20][20];char pad3[0xc940-0xc890];Record534 fourth[20],fifth;char pad4[0xcd90-0xcd30];Record534 sixth[20];public:virtual~CEffect3D();void ClearParticle();CEffect3D():CBaseObj(0){ClearParticle();}};
-class CEffect2D:public CBaseObj{char pad[0x950-96];public:virtual~CEffect2D();void ClearFrameBuffEffect();CEffect2D():CBaseObj(0){ClearFrameBuffEffect();}};
+class CEffect2D:public CBaseObj{char pad[CEFFECT2D_SIZE-96];public:virtual~CEffect2D();void ClearFrameBuffEffect();CEffect2D():CBaseObj(0){ClearFrameBuffEffect();}};
 struct LocusRow534{CMatrix matrices[10];char pad[80];};
 class CLocus:public CBaseObj{char pad0[32];LocusRow534 rows[6];CMatrix matrix;public:virtual~CLocus();void ClearLocus();CLocus():CBaseObj(0){ClearLocus();}};
 extern CEffect3D*_10CBaseScene$m_pEffect3D;extern CEffect2D*_10CBaseScene$m_pEffect2D;extern CLocus*_10CBaseScene$m_pLocus;

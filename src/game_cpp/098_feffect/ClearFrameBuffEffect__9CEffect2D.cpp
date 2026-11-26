@@ -19,7 +19,7 @@ void CEffect2D::ClearFrameBuffEffect()
     m_Color2[2] = 255;
     m_nScaleNum = 1;
     ClearFade();
-    for (i = 0; i < 33; i++) {
+    for (i = 0; i < CEFFECT2D_DEFOCUS_ROWS; i++) {
         for (j = 0; j < 17; j++)
             m_aDefocus[i][j] = rand() % 8;
     }

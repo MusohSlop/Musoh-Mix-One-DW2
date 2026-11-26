@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [],
+ "functions_us": [
+  "0x2c1c48"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "us_only": "US-only unit: 15-quad strip variant of GSPRM_InitGourTexPacket (US 0x2c1c48); GSPRM_InitGourTexPacket's profile"
+}

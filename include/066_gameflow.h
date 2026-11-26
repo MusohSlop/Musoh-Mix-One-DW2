@@ -1,6 +1,14 @@
 #ifndef DW2_066_GAMEFLOW_H
 #define DW2_066_GAMEFLOW_H
 /* Shared declarations for /home/asuzuki/act3/sc/gameflow.c (TU 066). */
+#include "region.h"
+
+#if DW2_REGION >= DW2_REGION_US
+/* US: the whole maindata (0x3ea0 bytes) is copied back from a save block with doubleword moves. */
+#define GAMEFLOW_MAINDATA_ALIGN __attribute__((aligned(8)))
+#else
+#define GAMEFLOW_MAINDATA_ALIGN
+#endif
 
 /* Fields of maindata used by this TU. */
 typedef struct GameFlowMainData {
@@ -28,8 +36,28 @@ typedef struct GameFlowMainData {
     unsigned char flag3e93;     /* 0x3e93: free mode flag / engi stage counter */
     unsigned char pad3e94[4];
     int sub_stage;              /* 0x3e98 */
-} GameFlowMainData;
+#if DW2_REGION >= DW2_REGION_US
+    unsigned short resume;      /* 0x3e9c: US: continuing a suspended game (restored from gstatus2) */
+    unsigned char pad3e9e[2];
+#endif
+} GAMEFLOW_MAINDATA_ALIGN GameFlowMainData;
 extern GameFlowMainData maindata;
+
+#if DW2_REGION >= DW2_REGION_US
+/* US only: gstatus2 (0x380270, 0x25830 bytes) holds two 0x12c10-byte suspend blocks (Musou Mode, Free Mode),
+ * each with a copy of maindata at 0xdf70 (engi_mode_flow 0x2ba568, free_mode_flow 0x2ba8a4). */
+typedef struct GameFlowSaveBlock {
+    unsigned char pad0[0xdf70];
+    GameFlowMainData maindata;  /* 0xdf70 */
+    unsigned char tail[0x12c10 - 0xdf70 - 0x3ea0];
+} GameFlowSaveBlock;
+typedef struct GameFlowStatus2 {
+    GameFlowSaveBlock musou;    /* 0x00000 */
+    GameFlowSaveBlock free;     /* 0x12c10 */
+    unsigned char tail[0x25830 - 2 * 0x12c10];
+} GameFlowStatus2;
+extern GameFlowStatus2 gstatus2;
+#endif
 
 typedef struct GameStatus {
     unsigned char pad0[0x20];
