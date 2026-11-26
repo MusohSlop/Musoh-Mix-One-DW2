@@ -162,3 +162,15 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   cause found (sidecar s3_r44, s3_r44b). Ls5Make stays 17 (helper, sidecar s3_r44): sim does not reproduce its block 1 (opens with a note, live-in params);
   fixing that is the next step, then the same rwalk search. SetGraphicMode not touched. Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode.
   Weekly 31% at 01:45Z. Next: SetGraphicMode on mka97 (sidecar s3_r43b), then Ls5Make sim fix.
+- 11-26 (01:57Z-02:50Z, round 45, new lead, three helpers, weekly 32%): no new exact. All three rows now need the same thing: a
+  sched1-only device (an insn or dependence present in sched1 but gone before sched2). Every zero-byte asm stays in sched2 and takes
+  an issue slot (no MD_SCHED_VARIABLE_ISSUE on mips), which is what breaks each asm draft.
+  OMakeMsgVifgt 12 (sidecar s3_r45): (a) 155<197 plus (b) 223 just before 268 suffices; no successor raises 223 by exactly one, and only
+  an output asm takes 197's t=17 slot. Ls5Make 17 (s3_r45): new block-1 sim `docs/local/s3_tools/ls5_sim3.py` (bad 0, also better on
+  other blocks) and climber ls5_hc3.py/ls5_fixd.py: no sched1 order of the current RTL gives the original allocation, so the RTL must
+  differ (vertex-3 local in v0 living past the gScreenY load). SetGraphicMode 52 (s3_r45): asm52's sched1 order already simulates the
+  original allocation; only its mk asm's sched2 presence is wrong (mka97 has the right sched2 head). Tools sgm_rmove/tryo/ana.py.
+  Next: (1) look for a CLOBBER-producing source form (reload deletes CLOBBERs and REG_EQUAL USEs) with the right sched1 priority;
+  (2) suggested to the coordinator: a tool-lane cc1 change so an empty-template asm takes no sched2 issue slot (affects only the new
+  asm devices; needs main's full proof). With it, asm52 (SetGraphicMode) and OMakeMsgVifgt's +r(y) draft (108) may close.
+  Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode.
