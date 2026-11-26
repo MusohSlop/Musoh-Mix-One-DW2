@@ -44,15 +44,15 @@ int g_get_heiryoku(int side, int general, int mode)
 #endif
     leader = 12;
     for (i = 0; i < 12; i++) {
-        if (check_on_game(side, i) > 0 && maindata.general[side][i].group == group) {
+        if (check_on_game(side, i) > 0 && (&maindata.general[0][0] + i + side * 12)->group == group) {
             leader = i;
             break;
         }
     }
-    info = group_info[side];
-    for (i = 0; i < 255; i++, info++) {
+    for (i = 0; i < 255; i++) {
         if (i == group)
             continue;
+        info = &group_info[side][i];
 #if DW2_REGION >= DW2_REGION_US
         if (info->leader == leader)
             total += info->soldiers;
