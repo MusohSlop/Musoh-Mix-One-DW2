@@ -13,12 +13,84 @@ enum { GLYPH_COLUMNS = 42, GLYPH_SIZE = 24 };
 #define gClut ((TextureBuffer *)gulClutData)
 
 
+#if DW2_REGION >= DW2_REGION_US
+/* US: one ASCII glyph from the 12-byte cell table (u, v of the 24 x 32 cell), indexed by c - 32. */
+typedef struct { int u, v, w; } AsciiCell;
+extern AsciiCell gAsciiCell[];
+
+void KMakeSp(unsigned int handle, int mode, int c)
+{
+    unsigned int index;
+    GlyphPacket *packet;
+    GlyphSprite *sprite;
+    int x, y, w, h;
+    int i;
+
+    index = kc.sp_enabled;
+    if (index >= KC_SPRITES || !kc.sprite[index].used)
+        return;
+    kc.entry[handle].end = index;
+    packet = (GlyphPacket *)KspbufSelect(1, kc.sp_enabled);
+    packet->tag[0] = VGT_TAG[0];
+    packet->vif[0] = 0x11000000;
+    packet->vif[3] = 0x50000008;
+    packet->vif[1] = 0;
+    packet->vif[2] = 0;
+    packet->tag[1] = VGT_TAG[1];
+    sprite = &packet->sprite;
+    {
+        u64 t = TEX0(gTex[2].address >> 6, 16, 0x14, 10, 8, 1, 0, 0, 2, 0, 0, 4);
+
+        t = (t & 0xfff8001fffffffffULL) | ((gClut[280 + kc.main_color].address >> 6) << 37);
+        sprite->tex0 = t;
+        sprite->prim = 0x31c;
+    }
+    KPutsSetRGBAll(sprite, kc.frame_color);
+
+    i = c - 32;
+    x = gScreenX + kc.offset_x + kc.cursor_x;
+    y = gScreenY + kc.offset_y / gResV_div + kc.cursor_y;
+    w = kc.moji_w;
+    h = (int)kc.glyph_h / gResV_div;
+    {
+        unsigned int x0 = x << 4, y0 = y << 4;
+        unsigned int x1 = (x + w) << 4, y1 = (y + h) << 4;
+
+        sprite->vertex[0].xyz.z = 0xffff;
+        sprite->vertex[1].xyz.z = 0xffff;
+        sprite->vertex[2].xyz.z = 0xffff;
+        sprite->vertex[3].xyz.z = 0xffff;
+        sprite->vertex[2].xyz.x = sprite->vertex[0].xyz.x = x0;
+        sprite->vertex[1].xyz.y = sprite->vertex[0].xyz.y = y0;
+        sprite->vertex[3].xyz.x = sprite->vertex[1].xyz.x = x1;
+        sprite->vertex[3].xyz.y = sprite->vertex[2].xyz.y = y1;
+    }
+    x = gAsciiCell[i].u;
+    y = gAsciiCell[i].v;
+    x += 1;
+    y += 1;
+    {
+        unsigned int u0 = x << 4, v0 = y << 4;
+        unsigned int u1 = (x + 22) << 4, v1 = (y + 30) << 4;
+
+        sprite->vertex[2].uv.u = sprite->vertex[0].uv.u = u0;
+        sprite->vertex[3].uv.u = sprite->vertex[1].uv.u = u1;
+        sprite->vertex[1].uv.v = sprite->vertex[0].uv.v = v0;
+        sprite->vertex[3].uv.v = sprite->vertex[2].uv.v = v1;
+    }
+
+    if (mode)
+        KPutsSpAnimeSet(kc.sp_enabled, 1, mode, 0, 0, 0, 0, 0, 0);
+    kc.sp_enabled++;
+}
+#else
 void KMakeSp(unsigned int handle, int mode, int force)
 {
     unsigned int index;
     GlyphPacket *packet;
     GlyphSprite *sprite;
     int x, y, w, h;
+    int i;
     unsigned int id;
 
     if (!force && kc.put_type == 1)
@@ -98,3 +170,4 @@ void KMakeSp(unsigned int handle, int mode, int force)
     kc.last_x = kc.offset_x;
     kc.last_y = kc.offset_y;
 }
+#endif
