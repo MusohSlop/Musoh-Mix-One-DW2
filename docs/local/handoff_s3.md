@@ -274,3 +274,12 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   return `li v0,1` (insn 415) issuing after x stores 213/230 (sim 0 wrong); it takes a free ALU slot at t=33 while the glyph udiv waits for a divider.
   Next: give 415 a later dependence or fill t=33/34 with two prio>1 ALU insns in sched1 only; then ask main for a variant where `__asm__ __volatile__("")`
   is deleted at sched2 start (the sched2 sim needs the barrier gone). Context ran out at ~190k (this round's sims). Claim held: OMakeMsgVifgt.
+- 11-26 (07:30Z-, round 55, fresh lead): exact OMakeMsgVifgt 576 B on `-divnop-1104-edetach-easm` (lead, no helper; committed 1228a9f5, not yet
+  gated: gate.py blocks register-asm variables; asked main (via coordinator 08:20Z) to accept a one-line FAKEMATCH-tagged `register T n asm("$N")`).
+  When main merges that: `git merge main`, `gate.py`, `gate.py --record`. Steps from bh137: (1) the vertex 1/3 x value as
+  `register unsigned short right asm("$2") = (left + size) << 4;` (stores read v0, so the return li v0,1 follows them in sched1; an
+  unsigned int variable is replaced by a pseudo in cse and does nothing) 137 -> 19; (2) z0..z3 in order after the height divide 15;
+  (3) bare `"r"(glyph)` asm right after the height divide (y not live there: glyph 7/66 outranks x 6/63 but not y 6/56) 2;
+  (4) on -edetach-easm, 65535 in place of zz, barrier and =m asm dropped: MATCH. Lever for any row: a hard-register local
+  (FAKEMATCH) adds sched1 dependences on that register without any instruction. The edetach-easmdel request was withdrawn.
+  OMakeMsgVifgt was the last s3 row; claim held until recorded.
