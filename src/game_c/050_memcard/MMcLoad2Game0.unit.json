@@ -1,0 +1,23 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.10-ee-001003-1"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [],
+ "functions_us": [
+  "0x28fcd8",
+  "0x28fe10",
+  "0x290278"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "us_only": "US-only unit: MMcLoadGame0/1/3 clones"
+}
