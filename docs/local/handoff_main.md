@@ -250,11 +250,14 @@ Restart it after it exits. Disable the task only through Daniel.
   tools/ change = full proof): tools/inline_copies.py + config/inline_copies.json + link_build inline-copy stage + 2 tests +
   LINKING.md. Trial with it: 3,702 + 332 copies linked from source, image exact. Copies are not inventory rows (3,704 unchanged).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
+- 11-26 08:38Z fresh main thread; watcher restarted. main-link-copies merged early (no need to wait for 100%): candidate aacb4bc3
+  (plumbing merge of main 8319f1c8 + 46a8b20e), full proof 3,703 exact (3,039 + 459 + 205), 1 nonmatching (KMakeSp), 0 failed claims;
+  refresh 71bbc28e, merge 909d55a8, PROOF BASE 71bbc28e. The ledger now lists 3,703.
 
 ## Next
 
--3. OPEN JOB (Daniel 11-26 08:01Z): when KMakeSp merges (3,704/3,704): candidate = main + main-link-copies (merge-tree/commit-tree
-   in plumbing), full proof (local-runtime/pin15 proof.py), refresh.py, merge --no-ff, merge_all.py --set-base. Then the official
+-3. OPEN JOB (Daniel 11-26 08:01Z): when KMakeSp merges (3,704/3,704): main-link-copies is already on main (08:38Z), so: full proof
+   of main (local-runtime/pin15 proof.py main), refresh.py, merge --no-ff, merge_all.py --set-base. Then the official
    link: `docs\local\run_link_build.ps1 -GuestSource 'wt/mainscratch' -GuestCache 'dw2-cache/main' -BuildArguments
    @('--out','build/link','--jobs','6')` after vm.sync('mainscratch','main') (no `*>&1` in PS 5.1). Expect 3,704 + 332 copies,
    retained .text = zero padding only. Update reports/linking-latest.json and LINKING.md's Outputs section; tell the coordinator.
