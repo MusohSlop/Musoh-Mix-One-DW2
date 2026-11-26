@@ -66,13 +66,14 @@ REBUILT_FRONTENDS = {
     # -divnop-1104 plus 17 (reconstruction): before reload a non-volatile empty-template asm on pseudo operands
     # (outputs also inputs) takes no part in sched1 except that it stays after its operands' setters: it stays right
     # after the insn before it, readers move across it; after reload it is scheduled as stock (deps and a slot).
+    # 17b: flow never deletes such an asm as dead (its outputs may be unused afterwards).
     '2.9-ee-990721-divnop-1104-eglue': ('ee-gcc2.9-990721-divnop-1104-eglue', {
-        'cc1': '392f22c361ac3480236842f6b9ca66d3f57b4eec44999ba26266e9927b30b1e2',
-        'cc1plus': '56e469671cd797da6de41e003a2a8574c7abc8acf2b2c03b1a40daac2f0715cf'}),
+        'cc1': '6d8d86ff2d558eb8a094dc976bf0ff9e3c6835cf489d799b45b26322035b9a3c',
+        'cc1plus': '4d286a621393c4b81e03c7ba35c9523f019c95865c2b33b8fa1bfd1502afa52e'}),
     # As -eglue, plus 16: after reload every empty-template asm takes no sched2 issue slot (deps kept).
     '2.9-ee-990721-divnop-1104-eglue-easm': ('ee-gcc2.9-990721-divnop-1104-eglue-easm', {
-        'cc1': '4c668b8c4d6192fff25e9f4340a11e5c02c5dd503ca8c4ba5c2a16c1e37ec2e0',
-        'cc1plus': '2194809da0a815966009e8f4fffd04fc0bd935dd0738fdcfbf05e9a199dda0b7'}),
+        'cc1': 'a5a7e7743f36adec55ad9e6cb87421a6022ee032d6282ba66aef77262fce0e63',
+        'cc1plus': 'b28793ccbfe89c8e03bce11451ae47061e81ad5bb5a0a1a9d8508ce03d254866'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag
