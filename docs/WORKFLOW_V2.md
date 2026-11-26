@@ -58,6 +58,14 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    - 11-26 05:40Z (s3's request r50, patch 17b, same two profile names): flow never deletes such a glued asm as dead, even when its
      outputs are unused afterwards. 457 of 457 exact 1104 units MATCH on both. For SetGraphicMode (eg36 plus an asm after the
      disp[1] DH store: kept, but 133).
+   - 11-26 06:07Z (s3's request r52, patch 17c): `2.9-ee-990721-divnop-1104-edetach` and `-edetach-easm` (17 and 17b plus 17c, the second
+     also 16): before reload such an asm is taken out of the insn chain for sched1 (its deaths go to the latest earlier reader; the insn
+     before it only stays after the asm operands' setters) and put back right after that insn once sched1 is done; if a death cannot move
+     it is glued as on -eglue. 457 of 457 exact 1104 units MATCH on both; `gate.py` counts them as -divnop-1104. For SetGraphicMode
+     (eg34 plus a second `"+r"(frame)` asm after the disp[1] DH store: 76 on -eglue, 11 on -edetach).
+   - 11-26 06:35Z (s3's request r53, patch 17d, folded into both -edetach profiles): an output-less empty asm with register inputs,
+     `__asm__("" :: "r"(v))` (volatile by definition), is no scheduling barrier in either pass and is taken out of sched1 like the
+     others, so it only adds one reference to each input. A barrier is still `__asm__ __volatile__("")`. For OMakeMsgVifgt.
 
 ## Layout of 11-25
 

@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T06:05:38+00:00",
+ "generated_utc": "2026-11-26T06:24:23+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -10207,9 +10207,8 @@
    "size": 728,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/Ls5Make.c",
-   "score": 17
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/Ls5Make.c"
   },
   {
    "address": "0x276df8",

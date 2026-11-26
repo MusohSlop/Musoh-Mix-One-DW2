@@ -210,6 +210,25 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 05:31Z fresh main thread; watcher restarted. Stop-Process on the leftover watcher PID 47728 (04:32Z, a stopped thread's) was refused by
   auto mode: leave it, cycle.lock keeps them apart. s3 asked (r51, handoff) for a local-alloc qty-order diagnostic cc1 only as an idea; s2's
   tracer cc1 (guest s2/bld/la, docs/local/s2_tools/la_patch.py) already does that.
+- 11-26 06:07Z PATCH 17c PINNED (s3 r52 request, decision 10): profiles 2.9-ee-990721-divnop-1104-edetach and -edetach-easm (02, 15, [16], 17,
+  17b, 17c). Before reload an asm of 17's kind is unlinked from the insn chain for sched1 (its REG_DEAD/REG_UNUSED notes go, as REG_DEAD, to the
+  latest earlier reader of the register in the block; the insn before it, P, gets true deps on the asm operands' setters) and relinked right after
+  P after the region (latest first), then rebuilt notes as for 17 (dw2_note_unused counts REG_N_DEATHS for such asms). Falls back to 17's glue
+  when a death cannot move or P is not an INSN/CALL. Why: on -eglue the glued insn loses the asm operand's REG_DEAD, so its INSN_REG_WEIGHT in
+  rank_for_schedule changes (that pinned sd64 to the end of sched1 in s3's eg34 + second frame asm: 76; 11 on -edetach). Full proof of 5999e66e
+  3,700 exact, 0 failed claims; refresh 16930c69, merge 6dd69a0f. Scripts: local-runtime/pin18 (mk17c.py, mk17d.py, cand18.py, cand18d.py,
+  t/try.sh, t/try2.sh); guest dw2-cache/main/rt18 (build trees b_edetach*, binaries, 17c binaries kept in rt18/old17c_*).
+- 11-26 06:35Z PATCH 17d (s3 r53 request, OMakeMsgVifgt), folded into both -edetach profiles: an output-less empty asm with register inputs,
+  `__asm__("" :: "r"(v))` (volatile by definition, stmt.c), is no sched barrier in either pass (dw2_bare_asm_p in sched_analyze_2) and is
+  taken out of sched1 like the others: one more ref per input, every other ref/set unchanged (-dl checked on zz12 + step asm). Regression
+  457/457 on both. Full proof of 46a21429 (main-pin18d-cand): 3,701 exact (3,037 + 459 + 205), 0 failed claims; refresh 3189e618, merge
+  7047d1f7, PROOF BASE 3189e618. During the proof only wt/mainscratch's two edetach links pointed at rt18; afterwards the 17d binaries went
+  into the shared runtime (full158/checkout/tools/ee-gcc-variants) and all 11 guest checkouts link there again. Records: toolchain_b 17c/17d,
+  WORKFLOW_V2 decision 10 lines. Lanes must merge main (compile.py hashes changed twice: 17c at 06:07Z, 17d at 06:4xZ). On -edetach a bare
+  `asm("" :: "r"(x))` is no barrier any more (s3's zz12 relied on one: 57 there, 12 on -easmdel).
+- 11-26 06:13Z hourly cycle: s3 6c976a20 (Ls5Make exact, 728 B) and s2 a8319797: 3,701/3,704, 99.83%, 3 left (KMakeSp s2; SetGraphicMode,
+  OMakeMsgVifgt s3).
+- This main thread stopped at about 400k total after patches 17c/17d (over the cap; fresh thread next, start cycle_loop.py; PID 47728 may still run).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
@@ -232,7 +251,7 @@ Restart it after it exits. Disable the task only through Daniel.
    (the toolchain thread's "177 exact units change" was `.s` text only). guest ~/dw2-cache/tcid is the toolchain thread's scratch: main deletes nothing there.
 1. Keep `cycle_loop.py` running in the background (start it again after every exit; it also exits after a cycle that main ran by hand
    when a lane report changed in between).
-2. On a full-proof request or a header/tool merge: the procedure in State (local-runtime/pin15 proof.py, refresh.py). Proof base 40d7e84d (11-26 05:40Z).
+2. On a full-proof request or a header/tool merge: the procedure in State (local-runtime/pin15 proof.py, refresh.py). Proof base: see State (17d line).
 3. After the lanes move rows: rescore.py start/collect, queue.py, owner scores.
 4. Closing audit only: the mixed TUs (docs/census/uniform_1125.tsv), `docs/census/notes_combo_cc1.md`.
 5. Check `mcp__ccd_session_mgmt__get_usage` (context, self) after every finished job: cap 225k total.

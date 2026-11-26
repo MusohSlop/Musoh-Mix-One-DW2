@@ -147,19 +147,19 @@ if [[ ! -f $eglue_easm ]]; then
 fi
 verify_file 3bcaef6aa42c2695017cc0e28288f847a5951d240be35dca5856df37e145ce4a "$eglue_easm"
 
-edetach_name=dw2-rebuilt-toolchain-divnop-1104-edetach.tar.gz
+edetach_name=dw2-rebuilt-toolchain-divnop-1104-edetach-17d.tar.gz
 edetach=$bundled/$edetach_name
 if [[ ! -f $edetach ]]; then
     edetach=$(archive_path "$edetach_name")
 fi
-verify_file 8f18be5196ca20a1a62b1df126d24053322a1ba98628d89cc53b40d16af4c997 "$edetach"
+verify_file 4aa9d61c045176d26dfae5c24b8e2c712b838ef845df8f9567f20c996a121624 "$edetach"
 
-edetach_easm_name=dw2-rebuilt-toolchain-divnop-1104-edetach-easm.tar.gz
+edetach_easm_name=dw2-rebuilt-toolchain-divnop-1104-edetach-easm-17d.tar.gz
 edetach_easm=$bundled/$edetach_easm_name
 if [[ ! -f $edetach_easm ]]; then
     edetach_easm=$(archive_path "$edetach_easm_name")
 fi
-verify_file 298475e38ff5d0102443864cb0498759a87162c7e3e4dde973efe32efcffbf34 "$edetach_easm"
+verify_file 81cd75852056893fcdf4ebfa8f2bdaee7c14af196a288179f9f01d7db0db3ca8 "$edetach_easm"
 
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
