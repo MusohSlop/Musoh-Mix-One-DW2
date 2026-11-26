@@ -1,0 +1,28 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "0",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x258198",
+  "0x2581b0",
+  "0x2581c0",
+  "0x2581d0",
+  "0x2581e0",
+  "0x2581f0",
+  "0x2582d8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:B/slot_B_flags@991111+as991111.G0.c.R"
+}
