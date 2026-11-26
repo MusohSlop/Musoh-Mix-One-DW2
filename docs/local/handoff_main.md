@@ -271,6 +271,21 @@ Restart it after it exits. Disable the task only through Daniel.
   offsets; 2 .gcc_except_table local section; 1 numbered static abcd.444). A MISMATCH with no offset is owned data (localized
   literals?), which is real source/data work, not tooling. 141 units have binding problems in progress.json region.binding_problems.
   Main thread stopped here at about 240k (over the cap).
+- 11-26 14:05Z fresh main thread; watcher restarted (no watcher was running). KMakeSp still open (s2 r128 device draft 73, not installed).
+- 11-26 14:50Z US TOOLING PROVEN, branch main-us1 82350b25 (NOT merged: Daniel's order is JP link first). The 38 address-only rows were 3
+  tooling bugs, now fixed in tools/region.py (a {symbol} binding the US lacks, e.g. numbered static abcd.444 = abcd.426, is derived by
+  name; a section of the same name and size keeps its offsets, .gcc_except_table) and 35 real US changes the 11-19 classifier called
+  reloc_anon: kc struct offsets (044_kanji KWindow*/KPuts*), the option work struct +0x78 (047_option), a memcard struct +8 (050_memcard),
+  float/int constants (MoveOfView, pause_camera_cont, InitAimingTarget, BobjCont), localized strings and file-index tables
+  (NowLoadingStart, InpYNPutFadeIn, g_stage_name, load_stage_*/load_farscene/load_briefing_stage). Also on the branch: include/region.h
+  (DW2_REGION, JP 0 default, US 1; chain guards `#if DW2_REGION >= DW2_REGION_US`), verify_all --region passes region.json's define
+  (DW2_REGION=1) to cc.py and sdk units (checked: a guarded test source compiles each side), tests/test_region.py (8 pass; the 4 suite
+  errors are environment ones that main has too). Proofs of aafe2b96: JP full 3,703/3,704, 0 failed claims (guest fp_aafe2b96); US 3,313
+  of 3,737 exact (2,676 + 432 + 205), 918,220 of 1,201,788 B, nothing lost vs run 1 (guest dw2-cache/main/us3). Commit 82350b25 adds
+  status/us/{ledger,progress}.json and docs/census/us_queue.tsv (424 open US rows, 283,568 B: 148 operand, 46 small, 89 moderate,
+  61 structural, 35 reloc-class, 44 new, KMakeSp). Overlay + scripts: local-runtime/us1 (cand.py, mkverify.py, mkqueue.py, run2/).
+  US run recipe: copy mainscratch build/sdk_rebuild/results.json to D, then in wt/mainus `verify_all.py --region us --jobs 6
+  --sdk-results D/sdk_results.json --out D/build --status D/status` (~7 min). Git Bash mangles /home/... scp args: MSYS_NO_PATHCONV=1.
 
 ## Next
 
@@ -281,11 +296,13 @@ Restart it after it exits. Disable the task only through Daniel.
    retained .text = zero padding only. Update reports/linking-latest.json and LINKING.md's Outputs section; tell the coordinator.
    Then US: Daniel's go-ahead is given; plan in F:\Claude Decomps\DW2-regions\DW2_region_port_estimate.md (one tree, region
    guards, per-region ledgers from SLUS_200.79's symtab, --region in check/verify/link). Proposed to the coordinator 08:50Z.
--4. US tooling (branch main-us1, see State 08:50Z): read the us1 run's exact count (target about 3,344 identical/address-only
-   of 3,737; compare per function with F:\Claude Decomps\DW2-regions\analysis\rows2_USA.tsv col 1 class, col 3 JP address).
-   Every identical/reloc_only/reloc_anon row that fails is a tooling bug: look at build/region_notes.json for its unit. Then:
-   JP regression (verify_all without --region on main-us1 must stay 3,703/3,704 exact), tests, merge, status/us/ commit,
-   include/region.h + compile.py -DDW2_REGION (cc.py too), link_build --region, queue rows for s2/s3 from the diff classes.
+-4. US tooling (branch main-us1 82350b25, see State 14:50Z): DONE up to the queue (region.py fixes, region.h, define plumbing,
+   tests, JP + US proofs, status/us, us_queue.tsv). Left, in order: (a) after the JP link, merge main-us1 (git merge --no-ff; it
+   touches tools/ and include/, so full-prove the merge commit as usual unless main is unchanged in tools/include since f5e5dda3);
+   (b) a region step for lanes: gate.py --region us (US check of the changed units: verify_all needs a unit filter, e.g.
+   --only-source PATH) and cycle.py running the US proof after merges, a US proof base; (c) owners for US rows (by TU: 044_kanji,
+   047_option, 050_memcard, 060_briefing, 046_situmes hold most bytes); (d) link_build --region us. Units whose US bindings cannot be
+   derived (progress.json region.binding_problems) take a sidecar `bindings_us` file.
 
 -2. DONE 04:58Z (see State): patch 17 v2 pinned; s3 told through the coordinator. Branches main-pin17 and main-pin17-cand kept as markers.
 -1. DONE 02:48Z (see State). Was: OPEN JOB (coordinator 11-26 02:31Z, s3 r45, approved under decision 10 and the standing approval): patch 16, opt-in cc1 where an
