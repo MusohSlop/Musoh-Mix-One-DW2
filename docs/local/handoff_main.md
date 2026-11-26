@@ -152,9 +152,23 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 01:15Z gate.py accepts a FAKEMATCH-tagged zero-byte `__asm__("" : ...)` (s3 request, decision 10; c45777ef). Lanes must merge main to use it.
   01:10Z hourly cycle: s2 3982b3d3 (_getRef0 MATCH) and s3 d88352cc: 3,699/3,704, 1,180,520 B, 99.73%, 5 left. Inodes were 86%;
   main removed its own fp_*/build dirs in guest dw2-cache/main (now 81%).
+- 11-26 02:10Z hourly cycle: s3 9bd9b972: 3,700/3,704, 1,180,932 B, 99.76%, 4 left. This thread stopped at about 175k before patch 16 (Next -1).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
+
+-1. OPEN JOB (coordinator 11-26 02:31Z, s3 r45, approved under decision 10 and the standing approval): patch 16, opt-in cc1 where an
+   empty-template asm (`__asm__("" : ...)`, zero bytes) takes no issue slot in sched2. s3's rows OMakeMsgVifgt 12, Ls5Make 17,
+   SetGraphicMode 52 have the right sched1 order pinned; the empty asm steals a sched2 slot. s3 tip 1a0848d9 (fresh s3 thread).
+   Plan: in the 990721 tree's haifa-sched.c, where schedule_block decrements can_issue_more for a scheduled insn, skip the decrement
+   (and give it no function-unit blockage/latency if that is where the slot goes) when the insn is an asm whose template is "" (ASM_INPUT
+   "" or ASM_OPERANDS with an empty template, inside a SET or PARALLEL). Write it as
+   local-runtime/pin15/ee-gcc-src/patches/16-sched-empty-asm.patch, add a build_variant.sh variant (divs-1104 + 16, profile name e.g.
+   2.9-ee-990721-divnop-1104-easm; cc1 and cc1plus), build in guest scratch /home/dw2/dw2-cache/main/rt16, register it in tools/compile.py's
+   variant table (hash), link it in every /home/dw2/wt/*/tools/ee-gcc-variants (as for patch 15). Checks: s3's three drafts in s3's guest
+   scratch improve; every exact unit that contains an empty asm compiles the same `.s` on it (none should be on it; grep src for `asm("" `);
+   full proof (local-runtime/pin15 proof.py / refresh.py), merge, set-base, tell s3 via the coordinator. Record a section in
+   status/toolchain_b.md (patch 16, reconstruction under decision 10, not historical) and a line in WORKFLOW_V2 decision 10.
 
 0. Done 22:40Z: the mips.md sweep is recorded (notes_graft_991111.md). Nothing pinned; no more 991111-01 grafts to try. Mslt is byte-neutral
    (the toolchain thread's "177 exact units change" was `.s` text only). guest ~/dw2-cache/tcid is the toolchain thread's scratch: main deletes nothing there.
