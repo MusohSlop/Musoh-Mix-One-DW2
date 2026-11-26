@@ -119,6 +119,20 @@ if [[ ! -f $div1104 ]]; then
 fi
 verify_file aae5e6a6f9dd9244386f56ca63b73a9a55b5310951429c1cb081ec4ea0681522 "$div1104"
 
+easm_name=dw2-rebuilt-toolchain-divnop-1104-easm.tar.gz
+easm=$bundled/$easm_name
+if [[ ! -f $easm ]]; then
+    easm=$(archive_path "$easm_name")
+fi
+verify_file 5b327743a946bcef29a976689a8a0c4dd1908bbded9b895c55fa1e771641b00d "$easm"
+
+easmdel_name=dw2-rebuilt-toolchain-divnop-1104-easmdel.tar.gz
+easmdel=$bundled/$easmdel_name
+if [[ ! -f $easmdel ]]; then
+    easmdel=$(archive_path "$easmdel_name")
+fi
+verify_file 43f61a2d573c66d18d4bb36fd390f7ba8d4108fa35efc2d8af4a022b9c6a852a "$easmdel"
+
 for package in "$base" "$reloc" "$variants" "$v4"; do
     tar -xf "$package" -C "$stage"
 done
@@ -128,6 +142,8 @@ tar -xf "$recount" -C "$runtime/ee-gcc-variants"
 tar -xf "$olddor" -C "$runtime/ee-gcc-variants"
 tar -xf "$divolddor" -C "$runtime/ee-gcc-variants"
 tar -xf "$div1104" -C "$runtime/ee-gcc-variants"
+tar -xf "$easm" -C "$runtime/ee-gcc-variants"
+tar -xf "$easmdel" -C "$runtime/ee-gcc-variants"
 cp -an "$runtime/ee-gcc/"{ee,lib,runtime,qemu-i386} "$repo/tools/ee-gcc/"
 cp -an "$runtime/ee-gcc-variants/"ee-gcc2.* "$repo/tools/ee-gcc-variants/"
 cp -an "$runtime/mips-binutils/runtime" "$repo/tools/mips-binutils/"

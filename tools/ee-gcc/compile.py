@@ -53,6 +53,16 @@ REBUILT_FRONTENDS = {
     '2.9-ee-990721-divnop-1104': ('ee-gcc2.9-990721-divnop-1104', {
         'cc1': 'a83855ee2ca82663d96e2ec76a45f7b9bbd6e1211459a84c730e99454397e417',
         'cc1plus': 'd7db602a7edb652115015f627b8fef439d27521b15805578c670ffc35d8cfe35'}),
+    # -divnop-1104 plus 16 (a reconstruction for zero-byte FAKEMATCH asm devices, not historical): after
+    # reload an asm with an empty template takes no sched2 issue slot.
+    '2.9-ee-990721-divnop-1104-easm': ('ee-gcc2.9-990721-divnop-1104-easm', {
+        'cc1': 'a29f16b2b10e29ce230cb96e208647c91c10745d333d3bd3f75cdf1ef6d76a2f',
+        'cc1plus': 'd0ff6b8514ec38b34818e51aeae00255df2044a5991a44dc22ebed05fa8761f1'}),
+    # As -easm, plus 16b: every empty-template asm is deleted at the start of sched2, so it orders
+    # only the passes before reload (sched1, local and global allocation).
+    '2.9-ee-990721-divnop-1104-easmdel': ('ee-gcc2.9-990721-divnop-1104-easmdel', {
+        'cc1': '301d5d10d8445b7258451fd60a7bfaf576b0640218c30a3340cda363be3d01e9',
+        'cc1plus': '83dd0738b886b1f4bff7282aa7db58a2b2c88b6325c9420078fe1a0ee188220c'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag
