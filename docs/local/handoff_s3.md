@@ -140,5 +140,5 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   frame pointer there); for WFB it must not sit on 424's chain.
   Exact: OptionAnimeBackElastic 1,152 B (113 -> 0, default helper, plain C: scalars c0..c5 instead of color[6] with one chained =0, i = phase/200
   as its own statement, inline PackHalf; gated and recorded). OMakeMsgVifgt 79 -> 49 diagnostic only (still needs the YY views; notes file).
-  OptionAnimeCommandMove: default helper running at the handoff (best.c in the old session scratchpad, may not carry over; rerun if no note in the sidecar).
+  OptionAnimeCommandMove: helper, stays 73; simpler source installed (int time), cause in sidecar s3_r42.
   Next: Ls5Make (73, untouched since r30; give it the OABE idioms), SetGraphicMode with the zero-byte asm lever, WriteFrameBuffer giv-init idea. Weekly 27%.
