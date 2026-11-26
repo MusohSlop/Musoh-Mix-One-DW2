@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T22:28:41+00:00",
+ "generated_utc": "2026-11-26T22:43:08+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -3487,8 +3487,8 @@
    "size": 1548,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/load_comalgo.c",
    "jp_address": null
   },
   {
@@ -3617,8 +3617,8 @@
    "size": 1188,
    "tu": "016_comalgo.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/016_comalgo/save_comalgo.c",
    "jp_address": null
   },
   {
@@ -13947,8 +13947,8 @@
    "size": 888,
    "tu": "053_ending.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/053_ending/EndingPreMsgMake_Soukatsu.c",
    "jp_address": "0x292d08"
   },
   {
@@ -15857,8 +15857,8 @@
    "size": 2128,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/set_sh_moji.c",
    "jp_address": "0x2a4bd8"
   },
   {
@@ -16317,8 +16317,8 @@
    "size": 304,
    "tu": "060_briefing.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/060_briefing/g_get_heiryoku.c",
    "jp_address": "0x2aad20"
   },
   {
@@ -18387,8 +18387,8 @@
    "size": 760,
    "tu": "072_mainknj.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/072_mainknj/MKNJ_SetCharaName.c",
    "jp_address": "0x2c1228"
   },
   {
@@ -18397,8 +18397,8 @@
    "size": 624,
    "tu": "072_mainknj.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/072_mainknj/MKNJ_ChgCharaName.c",
    "jp_address": "0x2c1308"
   },
   {
