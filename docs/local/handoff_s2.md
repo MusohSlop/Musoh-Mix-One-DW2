@@ -19,6 +19,19 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r125 (11-26 06:18Z on, KMakeSp only, lead alone, no helper): plain stays 304 (installed). New line on the patch-17c profile
+  `2.9-ee-990721-divnop-1104-edetach` (legal: gate counts it as -divnop-1104): 192 at 840 B with the original's frame (160, s7) and
+  7 glued asms (docs/local/s2_tools/kmakesp_edetach192.c, guest s2/kl/b192.c; FAKEMATCH, NOT installed). Why it works: in sched1 the
+  volatile chain gScreenX -> gScreenY -> gResV_div -> gResV_div gives X p100 > ly p97, so ours loads X/Y/R1 first and the ly*mh mult
+  misses the slot before the trap, which lets q's divu go first. With `ly = kc.last_y;` in a local plus `__asm__("" : "+r"(ly))` after
+  the first z store (edetach: invisible to sched1, but ly lives to there), ly/mh/mult issue first and top's divu precedes q's as in
+  the original (faithful body f316 832 B -> 266 at 840). A second asm on top after `id = kc.sp_enabled` -> 216; greedy search
+  (docs/local/s2_tools/kl/greedy.py: insert asm per var per line, delete, swap; strict improvement) 216 -> 192, flat. Left at 192:
+  ly is in t2 (orig s1; q no longer takes s1), oy-ly issues before ox-lx, kx/ky/cx load order, uv fold (fr*24-1). Tools: kl/grid.py
+  (variants JSON, 4th arg = profile), kl/mk.py, kl/hcd.py (hcb annealer with HC_CV profile, ly/id/fr..lc vars, uv weight 0).
+  Guest t.py now knows -edetach, -edetach-easm, -eglue, -eglue-easm. The r124 annealers finished: device line 143 -> 141 (default
+  profile, docs/local/s2_tools/kmakesp_dev141.c; on edetach it is 529). Helper names: next helper kl is still free (kl was the
+  lead's scratch name this round; next helper km).
 - r124 (11-26 06:00Z to ~06:40Z, KMakeSp only, lead alone, no helper): plain stays 304 (installed), device line stays 143. Two new
   tries, no gain. (1) Faithful plain body read off the original's operand order (mult first operands and addu chains):
   `left = gScreenX + kc.x + kc.last_x * kc.moji_w + kc.cursor_x; top = gScreenY + kc.y + kc.last_y * kc.moji_h / gResV_div + kc.cursor_y;
