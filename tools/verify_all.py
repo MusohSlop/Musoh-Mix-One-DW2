@@ -367,8 +367,15 @@ def check_region(unit, out, inventory, obj, args, res, t0):
                 res['error'] = 'region bindings failed: %s: %s' % (type(e).__name__, str(e)[:300])
                 return res
         if over:   # sidecar "bindings_<region>": applies with or without JP bindings (a region-only table)
-            for k, v in json.loads(Path(over).read_text()).items():
+            ov = json.loads(Path(over).read_text())
+            for k, v in ov.items():
                 derived.setdefault(k, {}).update(v)
+            # The override binds a section one way: drop a derived binding of it the other way
+            # ("sections" vs "section_ranges"), unless the override itself names it both ways.
+            for mine, other in (('section_ranges', 'sections'), ('sections', 'section_ranges')):
+                for name in (ov.get(mine) or {}):
+                    if name not in (ov.get(other) or {}) and isinstance(derived.get(other), dict):
+                        derived[other].pop(name, None)
             notes.append('override ' + over)
         res['region_notes'] = notes
         rb = out / 'region_bindings' / (safe(unit['id']) + '.json')

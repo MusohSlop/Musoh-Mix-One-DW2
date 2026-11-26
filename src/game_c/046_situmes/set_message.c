@@ -9,7 +9,7 @@ typedef struct SituSave {
     SituPair extra;
 } __attribute__((aligned(8))) SituSave;
 
-extern SituSave situ_save_data[4];
+extern SituSave situ_save_data[SITU_SAVES];
 extern unsigned char situ_mes_data[][6];
 extern char *situation_message[];
 extern char *point_name[];
@@ -28,7 +28,11 @@ extern void scenario_game_over(void);
 extern void set_situation_minimap(int, SituPoint *);
 extern void start_event(int, SituGroupInfo *, int);
 extern void KPutsStandard(void);
+#if DW2_REGION >= DW2_REGION_US
+extern void KWindowMojiSize(int, int);   /* glyph size, pitch */
+#else
 extern void KWindowMojiSize(int);
+#endif
 extern void KWindowSetCentering(int);
 extern int KPutsR2L(char *, int);
 extern void KPutsBCol(int, int);
@@ -66,7 +70,7 @@ static __inline__ void CopyPair(SituPair *dest, SituPair *src) { *dest = *src; }
 static __inline__ void SaveSituation(char *text, SituPoint *pos, SituPair *extra)
 {
     int i;
-    for (i = 3; i > 0; i--)
+    for (i = SITU_SAVES - 1; i > 0; i--)
         *(situ_save_data + i) = *(situ_save_data + i - 1);
     situ_save_data[0].text = *(SituText *)text;
     CopyPoint(&situ_save_data[0].pos, pos);
@@ -203,7 +207,11 @@ int set_message(int line)
         }
         KPutsStandard();
         if (situ_mes_data[id][3])
+#if DW2_REGION >= DW2_REGION_US
+            KWindowMojiSize(situ_mes_data[id][3] * 16 / 28, situ_mes_data[id][3]);
+#else
             KWindowMojiSize(situ_mes_data[id][3]);
+#endif
         KWindowSetCentering(1);
         ret = KPutsR2L(SITU_TEXT, line);
         KPutsBCol(ret >> 8, color);

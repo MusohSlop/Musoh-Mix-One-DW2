@@ -1,4 +1,5 @@
 /* gagedisp.c: player bars, ammunition digits and timed bonus gauges. */
+#include "region.h"
 #include "069_setprim.h"
 #include "230_libvifpk.h"
 
@@ -11,6 +12,9 @@ typedef struct PlayerGaugePacket {
     unsigned int vif[4];
     PlayerGaugeSprite sprite[17];
     GsprmGourTexPacket name;
+#if DW2_REGION >= DW2_REGION_US
+    unsigned char name_us[0xe00];   /* US: packet 0xee0 -> 0x1ce0 bytes (wider ASCII name text) */
+#endif
 } PlayerGaugePacket;
 
 typedef struct Coord {

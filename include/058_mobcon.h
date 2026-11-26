@@ -2,6 +2,15 @@
 #define DW2_058_MOBCON_H
 /* mobcon.c: moving map objects (Mobj) and their graphic (Gobj) / collision (Cobj) objects.
    Layouts only as far as the functions of this file use them. */
+#include "region.h"
+
+/* ITEM_KIND_NONE of include/049_item.h: SLUS_200.79 has a 25th item kind, so BobjCont drops an item for a
+   kind below 25 (JP 24). */
+#if DW2_REGION >= DW2_REGION_US
+#define MOBCON_ITEM_NONE 25
+#else
+#define MOBCON_ITEM_NONE 24
+#endif
 
 typedef float MobjVector[4] __attribute__((aligned(16)));
 typedef float MobjMatrix[4][4] __attribute__((aligned(16)));

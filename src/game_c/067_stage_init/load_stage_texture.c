@@ -1,4 +1,5 @@
 /* stage_init.c: load_stage_texture */
+#include "region.h"
 typedef unsigned long long u64;
 
 typedef struct StageTexFile {
@@ -41,8 +42,13 @@ extern void free(void *);
 void load_stage_texture(int stage, u64 *tex)
 {
     StageTexFile files[8] = {
+#if DW2_REGION >= DW2_REGION_US
+        { 0x6adb, 0x18a }, { 0x50d3, 0x190 }, { 0x92e0, 0x13c }, { 0xa067, 0x167 },
+        { 0x81c0, 0x181 }, { 0x5c46, 0x196 }, { 0xac8f, 0x167 }, { 0x76e9, 0x17d },
+#else
         { 0x6ade, 0x18a }, { 0x50d3, 0x190 }, { 0x92df, 0x13c }, { 0xa065, 0x167 },
         { 0x81c1, 0x181 }, { 0x5c46, 0x196 }, { 0xac8d, 0x167 }, { 0x76eb, 0x17d },
+#endif
     };
     StageTextureImage *data;
     TexEntry *entry;
