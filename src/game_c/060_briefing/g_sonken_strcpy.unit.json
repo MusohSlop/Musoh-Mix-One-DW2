@@ -1,0 +1,26 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate",
+  "--bindings",
+  "slot-A/docs/slot_A203_bindings.json"
+ ],
+ "functions": [
+  "0x2ab090"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:E/slot_E220@990721+as991111a.G8.c.R+slot_A203_bindings",
+ "bindings": "src/game_c/060_briefing/g_sonken_strcpy.bindings.json",
+ "bindings_us": "src/game_c/060_briefing/g_sonken_strcpy.bindings_us.json"
+}
