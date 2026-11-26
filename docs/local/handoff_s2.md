@@ -42,6 +42,13 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   issues after the mult (t43 vs t39); it needs kx before the mult. s3 (07:57Z) found an unsigned short / int hard-register local
   (`register int x asm("$N")`) pins loads and shifted stores; s3 runs that as an annealer mutation from this line. Next: right split
   + a bottom form that keeps the +1, kx before lx*mw, then anneal; ls2.py on a -dl dump shows the qty priorities.
+  r126 end (08:10Z, lead at context cap): s3 holds the KMakeSp best, 101 at 840 B (guest s3/kp/out/kmakesp_101.c = my b105 + a HI
+  pin `{ register unsigned short h_ asm("$17") = u0 << 4; /* FAKEMATCH */ sprite->vertex[2].uv.u = sprite->vertex[0].uv.u = h_; }`;
+  s3 owns the hard-register pin mutation, guest s3/kp hcp.py + mut4.py, and anneals from 101). s2/kl/sem.py now strips `register` and
+  asm("$N") (s3's two regexes) and passes 101. Still running at handoff: s2/kl/r21, r22 = hce.py from b105r.c (105 with the right
+  split `right = kc.offset_x - kc.last_x; right = right * kc.moji_w + left;`, start 138; 123/116 at step 400 of 3,000). Read
+  `tail -n 1 s2/kl/r2?/log.txt`; a best under 101 is a gain (check it with sem.py), else kill with `pkill -f "[h]ce.py b105r"`.
+  Next: right split on s3's 101, a bottom form that keeps the +1 unfolded, kx issuing before lx*mw. Helper names used up to km; next kn.
 - r125 (11-26 06:18Z on, KMakeSp only, lead alone, no helper): plain stays 304 (installed). New line on the patch-17c profile
   `2.9-ee-990721-divnop-1104-edetach` (legal: gate counts it as -divnop-1104): 192 at 840 B with the original's frame (160, s7) and
   7 glued asms (docs/local/s2_tools/kmakesp_edetach192.c, guest s2/kl/b192.c; FAKEMATCH, NOT installed). Why it works: in sched1 the
