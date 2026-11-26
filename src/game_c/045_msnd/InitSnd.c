@@ -1,3 +1,14 @@
+#include "region.h"
+#if DW2_REGION >= DW2_REGION_US
+/* US: 40 KB IOP buffer, banks placed on 2048-byte boundaries in it. */
+#define SND_IOP_HEAP 0xa000
+#define SND_BRIEF_IOP 0x1800
+#define SND_IOP_ROUND(x) (((int)(x)+2047)/2048*2048)
+#else
+#define SND_IOP_HEAP 30000
+#define SND_BRIEF_IOP 0x1040
+#define SND_IOP_ROUND(x) (x)
+#endif
 typedef unsigned int U;
 typedef struct {int core;U mask;short left,right;int delay,feedback;short depthleft,depthright;} EffectAttr;
 typedef struct {U lsn,size;char name[16];unsigned char date[8];} FileInfo;
@@ -32,7 +43,7 @@ int InitSnd(int mode){
   kSndWrapSetMasterVolume(0);
   result=kesSndHSynReserveVoice(1,0,0xc00000);if(result<0)return result;
   result=koeiAdsInit(1);if(result<0)return result;
-  sceSifInitIopHeap();pIOPbuffer=sceSifAllocIopHeap(30000);if(!pIOPbuffer)return -1;
+  sceSifInitIopHeap();pIOPbuffer=sceSifAllocIopHeap(SND_IOP_HEAP);if(!pIOPbuffer)return -1;
   result=koeiAdsAlloc(1,0x5010,0x800,0x20);if(result<0)return result;
   result=koeiAdsDefChannel(1,1,22,23);if(result<0)return result;
   attr.core=0;attr.mask=0x103;attr.right=20000;attr.left=20000;attr.feedback=0;attr.delay=0;attr.depthright=0xfff;attr.depthleft=0xfff;
@@ -48,8 +59,12 @@ int InitSnd(int mode){
  g_fMonoral=0;g_fBgmEnable=1;g_fSeEnable=1;g_iBgmVolume=0;
  koeiAdsSetVolume(1,0);msSeSetVolume(0);
  bankData[0].iop=pIOPbuffer+0x800;bankData[0].spu=0x26010;
+#if DW2_REGION >= DW2_REGION_US
+ if(mode==0){int j=0;for(i=0;i<3;i++,j++){bankData[j+1].spu=bankData[j].spu+msMenuBdFile[j].size;bankData[j+1].iop=bankData[j].iop+SND_IOP_ROUND(msMenuHdFile[j].size);}}
+#else
  if(mode==0){int j=0;for(i=2;i>=0;i--,j++){bankData[j+1].spu=bankData[j].spu+msMenuBdFile[j].size;bankData[j+1].iop=bankData[j].iop+msMenuHdFile[j].size;}}
- else if(mode==1){bankData[1].iop=pIOPbuffer+0x1040;bankData[1].spu=0x4a530;}
- else{int j;for(j=0;j<6;j++){U h,b;if(j<4){b=msCommonBdFile[j].size;h=msCommonHdFile[j].size;}else if(j==4){b=msEnvBdFile[stageNo].size;h=msEnvHdFile[stageNo].size;}else{b=msPlBdFile[selectPlayer].size;h=msPlHdFile[selectPlayer].size;}bankData[j+1].spu=bankData[j].spu+b;bankData[j+1].iop=bankData[j].iop+h;}}
+#endif
+ else if(mode==1){bankData[1].iop=pIOPbuffer+SND_BRIEF_IOP;bankData[1].spu=0x4a530;}
+ else{int j;for(j=0;j<6;j++){U h,b;if(j<4){b=msCommonBdFile[j].size;h=msCommonHdFile[j].size;}else if(j==4){b=msEnvBdFile[stageNo].size;h=msEnvHdFile[stageNo].size;}else{b=msPlBdFile[selectPlayer].size;h=msPlHdFile[selectPlayer].size;}bankData[j+1].spu=bankData[j].spu+b;bankData[j+1].iop=bankData[j].iop+SND_IOP_ROUND(h);}}
  set_movie_abortfunc(0);set_movie_appfunc(0);FlushSndReq(1);return 0;
 }
