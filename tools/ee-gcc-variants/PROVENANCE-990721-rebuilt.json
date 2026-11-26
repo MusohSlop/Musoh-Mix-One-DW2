@@ -273,6 +273,39 @@
     "cc1plus_sha256": "83dd0738b886b1f4bff7282aa7db58a2b2c88b6325c9420078fe1a0ee188220c",
     "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt16/b_easmdel; reconstruction, not historical"
   },
+  "divnop_1104_eglue": {
+    "build_variant": "divs-1104-eglue",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-eglue.tar.gz",
+    "archive_sha256": "f0aebc3cc25a4535b062696b824045ae58f94d93b790517198800fa870bc2805",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-eglue",
+    "cc1_sha256": "c345180836f04362e0f5a4f96f4e48a975c63036919cde4dfddd35b0f6e52cbf",
+    "cc1plus_sha256": "dc538e4d3ac20c64dd288ab6a605d7fb58d0661b195475d7140d481c5e878a70",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt16/b_eglue; reconstruction, not historical"
+  },
+  "divnop_1104_eglue_easm": {
+    "build_variant": "divs-1104-eglue-easm",
+    "build_host": "Debian 13 x86_64, gcc 14.2.0 with gcc-multilib, static i386, then strip",
+    "source_commit": "0c1831e73679ff6f19bcd5e20d0cc320137f8579",
+    "patches": [
+      "tools/ee-gcc-src/patches/02-divs-nopnop.patch",
+      "tools/ee-gcc-src/patches/15-reload-reg-used.patch",
+      "tools/ee-gcc-src/patches/16-sched-empty-asm.patch",
+      "tools/ee-gcc-src/patches/17-sched1-glue-empty-asm.patch"
+    ],
+    "archive": "dw2-rebuilt-toolchain-divnop-1104-eglue-easm.tar.gz",
+    "archive_sha256": "420e2772f4d72a2809e1579d7cda90c21ada57801c39b50416ecd194b71378b3",
+    "selection": "--compiler-version 2.9-ee-990721-divnop-1104-eglue-easm",
+    "cc1_sha256": "86497b5d80bde735025f72d890df8040e3354f7142d9fcfa8e201c6166f5b988",
+    "cc1plus_sha256": "56c886bf28fbe67a5239bda2d263ef51f00c61967ed8ee4aa8a5357b252b49c7",
+    "build_note": "full build from the pristine tree with build_variant.sh (make -j6) in guest dw2-cache/main/rt16/b_eglue-easm; reconstruction, not historical"
+  },
   "not_exposed": [
     {
       "path": "tools/ee-gcc-variants/ee-gcc2.9-990721-rebuilt/lib/gcc-lib/ee/2.9-ee-990721/cc1",

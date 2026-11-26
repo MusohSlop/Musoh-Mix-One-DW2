@@ -63,6 +63,15 @@ REBUILT_FRONTENDS = {
     '2.9-ee-990721-divnop-1104-easmdel': ('ee-gcc2.9-990721-divnop-1104-easmdel', {
         'cc1': '301d5d10d8445b7258451fd60a7bfaf576b0640218c30a3340cda363be3d01e9',
         'cc1plus': '83dd0738b886b1f4bff7282aa7db58a2b2c88b6325c9420078fe1a0ee188220c'}),
+    # -divnop-1104 plus 17 (reconstruction): before reload a non-volatile empty-template asm takes no part in
+    # sched1 and stays right after the insn before it; after reload it is scheduled as stock (deps and a slot).
+    '2.9-ee-990721-divnop-1104-eglue': ('ee-gcc2.9-990721-divnop-1104-eglue', {
+        'cc1': 'c345180836f04362e0f5a4f96f4e48a975c63036919cde4dfddd35b0f6e52cbf',
+        'cc1plus': 'dc538e4d3ac20c64dd288ab6a605d7fb58d0661b195475d7140d481c5e878a70'}),
+    # As -eglue, plus 16: after reload every empty-template asm takes no sched2 issue slot (deps kept).
+    '2.9-ee-990721-divnop-1104-eglue-easm': ('ee-gcc2.9-990721-divnop-1104-eglue-easm', {
+        'cc1': '86497b5d80bde735025f72d890df8040e3354f7142d9fcfa8e201c6166f5b988',
+        'cc1plus': '56c886bf28fbe67a5239bda2d263ef51f00c61967ed8ee4aa8a5357b252b49c7'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag
