@@ -1,15 +1,46 @@
+#ifndef DW2_060_BRIEFING_REGION_H
+#define DW2_060_BRIEFING_REGION_H
+#include "region.h"
+
+/* SLUS_200.79 briefing layout. The US build shows three event markers, not four: BriefingBuf
+   keeps three event positions, frame rects and event texts, and each frame's packet at 0x21c0 has
+   three jr gouraud blocks (0xcc0 bytes, 204 quadwords; JP 0xd10, 209), so everything from 0x3be0 to
+   the event block sits 0xa0 lower. The two text buffers that follow are 160 bytes (JP 64), which
+   puts 0x6468..0x6698 4 bytes higher; the gap before leader[] is 4 bytes shorter, so 0x66a8 on
+   agrees again. Window text rects (bf_j_xy) hold 8 shorts in the US: x y w h col col size pitch,
+   KWindowMojiSize takes (size, pitch), and KWindowPutType does not exist.
+   Units with their own BriefingBuf view define BRI_LAYOUT_ONLY to take only these macros. */
+#if DW2_REGION >= DW2_REGION_US
+#define BRI_EVENTS 3
+#define BRI_TEXT_LEN 160
+#define BRI_XY_W 8
+#define BRI_PUT_TYPE(type) ((void)0)
+#else
+#define BRI_EVENTS 4
+#define BRI_TEXT_LEN 64
+#define BRI_XY_W 6
+#define BRI_PUT_TYPE(type) KWindowPutType(type)
+#endif
+#define BRI_SHIFT ((4 - BRI_EVENTS) * 0xa0)                         /* 0x3be0..0x6370 sit this much lower */
+#define BRI_PACKET_QWC (209 - (4 - BRI_EVENTS) * 5)                 /* quadwords of one frame packet at 0x21c0 */
+#define BRI_RECT_OFS (0x63b0 - BRI_SHIFT - (4 - BRI_EVENTS) * 0x10) /* frame_rect (US 0x6300) */
+#define BRI_TEXT_OFS (BRI_RECT_OFS + BRI_EVENTS * 8 + 8)              /* first text buffer (US 0x6320) */
+#define BRI_MID (BRI_TEXT_OFS + 2 * BRI_TEXT_LEN + BRI_EVENTS * 4 - 0x6468) /* 0x6468..0x6698 move (US +4) */
+#endif
+
+#ifndef BRI_LAYOUT_ONLY
 #ifndef DW2_060_BRIEFING_H
 #define DW2_060_BRIEFING_H
 /* briefing.c: pre-battle briefing screen. Only the fields used so far are named. */
 typedef struct BriefingBuf {
-    unsigned char pad0[0x62f0];
+    unsigned char pad0[0x62f0 - BRI_SHIFT];
     float camera[4], target[4], saved_camera[4], saved_target[4];
     float from_camera[4], from_target[4], to_camera[4], to_target[4];
-    float event_position[4][4]; /* 0x6370 */
-    short frame_rect[4][4];     /* 0x63b0 */
-    short frame_color[4];       /* 0x63d0 */
-    unsigned char gap63d8[0x6458 - 0x63d8];
-    void *event_data[4];        /* 0x6458 */
+    float event_position[BRI_EVENTS][4]; /* 0x6370 (US 0x62d0) */
+    short frame_rect[BRI_EVENTS][4];     /* 0x63b0 (US 0x6300) */
+    short frame_color[4];       /* 0x63d0 (US 0x6318) */
+    unsigned char gap63d8[2 * BRI_TEXT_LEN]; /* two text buffers (US 0x6320) */
+    void *event_data[BRI_EVENTS]; /* 0x6458 (US 0x6460) */
     unsigned char gap6468[0x6540 - 0x6468];
     float object_scale[54];     /* 0x6540 */
     int mode6618; /* 0x6618 */
@@ -44,7 +75,7 @@ typedef struct BriefingBuf {
     int camera_time; /* 0x668c */
     int frame_count; /* 0x6690 */
     int general_state; /* 0x6694 */
-    unsigned char gap6698[16];
+    unsigned char gap6698[16 - BRI_MID];
     int leader[2], player, enemy_player, lines[2], menu[6];
     int old_menu[6];            /* 0x66d8 */
     int general_name[12];       /* 0x66f0 */
@@ -107,3 +138,4 @@ static __inline__ void bri_set_matrix(float m[4][4], float *rot, float *trans, f
 #endif
 
 #endif
+#endif /* BRI_LAYOUT_ONLY */
