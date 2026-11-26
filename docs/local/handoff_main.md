@@ -237,6 +237,8 @@ Restart it after it exits. Disable the task only through Daniel.
   in guest dw2-cache/main/rt19 (b_edetach-easmdel, archive 283a64af, also handoff-147/downloads), installed in the shared runtime and
   linked in all 11 guest checkouts. Regression 458/458 (rt19/reg.sh); ed6 4, bh137 130. Full proof 3,702 exact, 0 failed claims;
   refresh ac88a17a, merge 264db028, PROOF BASE ac88a17a. Lanes must merge main (compile.py) to use it.
+- This main thread stopped at about 216k after pinning -edetach-easmdel (fresh thread next; start cycle_loop.py; this thread's watcher
+  may still run, cycle.lock keeps them apart). Never `cd` into ../local-runtime or a lane worktree: use absolute paths.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
