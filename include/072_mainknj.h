@@ -1,5 +1,6 @@
 #ifndef DW2_072_MAINKNJ_H
 #define DW2_072_MAINKNJ_H
+#include "region.h"
 /* mainknj.c: kanji name plates drawn over characters (24x24 glyph cells, 42 per texture row). */
 
 typedef unsigned char u8;
@@ -35,6 +36,18 @@ typedef struct MknjColor {
 extern u64 *gulTexData;
 extern u64 *gulClutData;
 extern MknjTex MKNJ_Tex[256];
+/* US (SLUS_200.79): plates are printed from an ASCII atlas, so the VIF packet per plate grows
+   (68 -> 166 qwords, 1104 -> 2672 bytes, HP sprites from 272 -> 1840) and KPutsReStart takes no cursor. */
+#if DW2_REGION >= DW2_REGION_US
+#define MKNJ_PLATE_QWC 166
+#define MKNJ_PLATE_SIZE 2672
+#define MKNJ_PLATE_HP 1840
+#else
+#define MKNJ_PLATE_QWC 68
+#define MKNJ_PLATE_SIZE 1104
+#define MKNJ_PLATE_HP 272
+#endif
+
 extern MknjTexInfo MKNJ_NameTexInfo;   /* static in the original file */
 extern MknjColor MKNJ_NameColor[3];    /* static in the original file */
 
