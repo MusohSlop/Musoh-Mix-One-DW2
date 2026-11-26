@@ -19,6 +19,20 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r119 (11-26 00:39Z to ~02:30Z): _getRef0 MATCH, plain C, 1072 B (gated and recorded 3982b3d3, merged by main 01:10Z): jq 103 -> 15
+  (ref0 store as `*(u_char **)((u_char *)&_mbcont.e[0].ref0[n] + _mbcont.cur * 320)` gives the original's (n*4)+(cur*320) sum order,
+  which fixes the last block; `ac->stride` after `ac->src1`), js 15 -> 0 (chroma head order fy, flags, cmy, cmx, ac->shift, off: a
+  global-alloc near tie, 625 vs 652, flips when cmx's sra wins the sched1 luid tie). Only s2 row left: KMakeSp. `claim.py next` is empty.
+  KMakeSp: plain stays 304 (installed). ju proved the plain priorities are structural (top's trap is a load barrier; X = R1+2 = trap+4 =
+  R2+5 = bottom_udiv+7, ly = top_udiv+6), jx found no real-shape structure (inline helpers, SEAT_RECT stores, preexpand_calls: 353-447) and
+  that the original's bottom stores DO feed first/last, so the missing piece is a hidden zero-byte trap ready at product time between
+  trap1 and R2. Device line (dead `{ int dmy = 1 / (E); }` traps, emit nothing; plus zero-byte `__asm__("" : "+r"(v))` pins, now allowed
+  by main's gate c45777ef, FAKEMATCH): jp 242, jr 224, jv 221 (guest s2/jv/best_221.c: traps P=last_y*moji_h, w=moji_w,
+  `q = kc.moji_w / gResV_div;`, k=kc.x after top + a cy asm pin in top). jw: the k trap lifts kx before top's udiv (orig loads kx after R
+  dies, v0-a3 all busy so mh/product/quotient get t0); its replacement must gate ox/oy without lifting kx; jw/split_cx_231.c has better
+  lx/ox regs. jy (last helper of r119) tried post-udiv gates and, on the lead's hint, a REPEATED (cse-folded) division as the natural
+  hidden trap (gResV_div is volatile, so a repeat needs a non-volatile divisor or a local copy): see its sidecar note s2_r119_jy if present.
+  Helper names used up to jy (next jz). Calls 12-26 per helper. Weekly 31% at 01:55Z.
 - Decision 10 (Daniel 11-26 00:17Z, WORKFLOW_V2 e01bc26f): rules are guidelines where they block a byte match; change them when that
   gets one (main still proves every existing match). Auto mode may still refuse rule-loosening edits until Daniel says yes in the thread.
   CollideWithParticle: main added EE_VU0_COLLISION_PROJECT_FLAGS to include/ee_macros.h (main-collide ac8d1436); after it merges, merge main,
