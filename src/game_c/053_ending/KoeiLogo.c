@@ -19,10 +19,10 @@ void KoeiLogo(void)
     u64 left, right;
     int alpha, frame, half;
 
-    data = sec_read(0xee4f, 211);
+    data = sec_read(ENDING_LOGO_SECTOR_LEFT, 211);
     left = load_tim_to_adr(data, gulTexData[12], 360, 0);
     free(data);
-    data = sec_read(0xef22, 211);
+    data = sec_read(ENDING_LOGO_SECTOR_RIGHT, 211);
     right = load_tim_to_adr(data, gulTexData[48], 416, 0);
     free(data);
     klp = memalign(16, sizeof(KLPacket));
