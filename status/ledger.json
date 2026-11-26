@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-25T21:56:09+00:00",
+ "generated_utc": "2026-11-26T00:26:45+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -2150,9 +2150,8 @@
    "size": 500,
    "tu": "013_padfunc.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/013_padfunc/PadFlush.c",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_c/013_padfunc/PadFlush.c"
   },
   {
    "address": "0x215420",
@@ -16088,9 +16087,8 @@
    "size": 1428,
    "tu": "070_killcnt.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/070_killcnt/KCNT_DrawCombo.c",
-   "score": 208
+   "state": "exact",
+   "unit": "main:src/game_c/070_killcnt/KCNT_DrawCombo.c"
   },
   {
    "address": "0x2befc8",
@@ -19275,9 +19273,8 @@
    "size": 876,
    "tu": "135_OpeningManager.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp",
-   "score": 69
+   "state": "exact",
+   "unit": "main:src/game_cpp/135_OpeningManager/InitGraphics__16_GLOBAL_$N$g_padbib.cpp"
   },
   {
    "address": "0x2e23d8",
@@ -21599,9 +21596,8 @@
    "size": 960,
    "tu": "177_ModelObj.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.cpp",
-   "score": 75
+   "state": "exact",
+   "unit": "main:src/game_cpp/177_ModelObj/InitEnvelope__10CModelData.cpp"
   },
   {
    "address": "0x2f4060",
@@ -22511,7 +22507,7 @@
    "group": "game_cpp",
    "state": "nonmatching",
    "unit": "main:src/game_cpp/182_TextureManager/WriteFrameBuffer.cpp",
-   "score": 8
+   "score": 2
   },
   {
    "address": "0x2f8fb8",
@@ -27822,7 +27818,7 @@
    "group": "library",
    "state": "nonmatching",
    "unit": "main:src/library/291_mpc/_getRef0.c",
-   "score": 611
+   "score": 295
   },
   {
    "address": "0x311720",
