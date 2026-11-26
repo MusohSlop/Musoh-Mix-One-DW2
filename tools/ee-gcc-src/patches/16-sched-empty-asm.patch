@@ -1,0 +1,43 @@
+--- a/gcc/haifa-sched.c
++++ b/gcc/haifa-sched.c
+@@ -6668,6 +6668,29 @@
+   return prev;
+ }
+ 
++/* DW2 patch 16 (a reconstruction for the decomp, not a historical source):
++   nonzero if INSN is an asm statement whose template is empty.  Such an asm
++   emits no instruction.  */
++
++static int
++dw2_empty_asm_p (insn)
++     rtx insn;
++{
++  rtx body;
++
++  if (GET_CODE (insn) != INSN)
++    return 0;
++  body = PATTERN (insn);
++  if (GET_CODE (body) == ASM_INPUT)
++    return XSTR (body, 0)[0] == 0;
++  if (GET_CODE (body) == PARALLEL)
++    body = XVECEXP (body, 0, 0);
++  if (GET_CODE (body) == SET)
++    body = SET_SRC (body);
++  return (GET_CODE (body) == ASM_OPERANDS
++	  && ASM_OPERANDS_TEMPLATE (body)[0] == 0);
++}
++
+ /* Use forward list scheduling to rearrange insns of block BB in region RGN,
+    possibly bringing insns from subsequent blocks in the same region.
+    Return number of insns scheduled.  */
+@@ -7009,7 +7032,9 @@
+ #ifdef MD_SCHED_VARIABLE_ISSUE
+ 	      MD_SCHED_VARIABLE_ISSUE (dump, sched_verbose, insn, can_issue_more);
+ #else
+-	      can_issue_more--;
++	      /* DW2 patch 16: after reload an empty asm takes no issue slot.  */
++	      if (! (reload_completed && dw2_empty_asm_p (insn)))
++		can_issue_more--;
+ #endif
+ 
+ 	      n_ready = schedule_insn (insn, ready, n_ready, clock_var);

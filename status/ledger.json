@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T00:26:45+00:00",
+ "generated_utc": "2026-11-26T02:48:21+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -8641,7 +8641,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/044_kanji/KMakeSp.c",
-   "score": 308
+   "score": 304
   },
   {
    "address": "0x25b790",
@@ -10209,7 +10209,7 @@
    "group": "game_c",
    "state": "nonmatching",
    "unit": "main:src/game_c/047_option/Ls5Make.c",
-   "score": 73
+   "score": 17
   },
   {
    "address": "0x276df8",
@@ -10244,9 +10244,8 @@
    "size": 1152,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionAnimeBackElastic.c",
-   "score": 113
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionAnimeBackElastic.c"
   },
   {
    "address": "0x277eb0",
@@ -10272,9 +10271,8 @@
    "size": 412,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OptionAnimeCommandMove.c",
-   "score": 73
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OptionAnimeCommandMove.c"
   },
   {
    "address": "0x278500",
@@ -19669,9 +19667,8 @@
    "size": 1260,
    "tu": "141_ClothObj.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/141_ClothObj/CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f.cpp",
-   "score": 33
+   "state": "exact-macro",
+   "unit": "main:src/game_cpp/141_ClothObj/CollideWithParticle__24CCylinderCollisionObjectR7CVectorT1T1f.cpp"
   },
   {
    "address": "0x2e8b18",
@@ -22505,9 +22502,8 @@
    "size": 1088,
    "tu": "182_TextureManager.cpp",
    "group": "game_cpp",
-   "state": "nonmatching",
-   "unit": "main:src/game_cpp/182_TextureManager/WriteFrameBuffer.cpp",
-   "score": 2
+   "state": "exact",
+   "unit": "main:src/game_cpp/182_TextureManager/WriteFrameBuffer.cpp"
   },
   {
    "address": "0x2f8fb8",
@@ -27816,9 +27812,8 @@
    "size": 1072,
    "tu": "291_mpc.c",
    "group": "library",
-   "state": "nonmatching",
-   "unit": "main:src/library/291_mpc/_getRef0.c",
-   "score": 295
+   "state": "exact",
+   "unit": "main:src/library/291_mpc/_getRef0.c"
   },
   {
    "address": "0x311720",

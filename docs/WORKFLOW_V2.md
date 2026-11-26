@@ -44,6 +44,11 @@ page wins; `AGENTS.md` still holds the project's standing rules.
      the same line as the keyword, when it carries a `FAKEMATCH:` tag (line or comment above). It is a scheduling or register
      barrier and emits nothing. A non-empty template, `.word`/byte emission and register-asm variables stay blocked.
      For SetGraphicMode (best draft 52) and OptionAnimeCommandMove (40).
+   - 11-26 02:48Z (s3's request, patch 16): two opt-in compilers for that device, `2.9-ee-990721-divnop-1104-easm` (an
+     empty-template asm takes no sched2 issue slot) and `-easmdel` (it is deleted at the start of sched2, so it orders only
+     sched1 and register allocation). Both are -divnop-1104 for every function without such an asm (457 of 457 exact 1104
+     units MATCH on each), and `gate.py` counts them as their -divnop-1104 sibling profile. Reconstructions, not historical
+     (status/toolchain_b.md). For SetGraphicMode (asm52 draft 52 -> 46 on -easmdel), OMakeMsgVifgt, Ls5Make.
 
 ## Layout of 11-25
 
