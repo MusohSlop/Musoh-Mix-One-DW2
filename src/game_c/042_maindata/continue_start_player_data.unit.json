@@ -1,0 +1,21 @@
+{
+ "compile": [
+  "--small-data",
+  "8",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111a"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "bindings": null,
+ "functions": [],
+ "functions_us": [
+  "0x2598e8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "us_only": "US-only unit (SLUS_200.79 0x2598e8, 84 B); load_start_player_data's profile"
+}

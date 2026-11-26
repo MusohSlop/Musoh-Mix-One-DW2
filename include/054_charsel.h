@@ -5,7 +5,8 @@
 
 /* SLUS_200.79: cross decides and circle cancels (JP the other way round), the free-mode value of
    maindata.stage is 7 (JP 6), KWindowPutType does not exist, the select screens read their
-   textures from other sectors, and csel_buff->vec[1] starts at 0x130 (JP 0x148). */
+   textures from other sectors, and csel_buff->vec[1] starts at 0x130 (JP 0x148);
+   set_ps_cursor moves the second player's cursor 304 pixels (JP 160). */
 #if DW2_REGION >= DW2_REGION_US
 #define CSEL_PAD_DECIDE 0x4000
 #define CSEL_PAD_CANCEL 0x2000
@@ -16,6 +17,7 @@
 #define SSEL_NAME_SECTOR 0xea55
 #define SSEL_NAME_SIZE 0x11
 #define CSEL_VEC1_START 0x130
+#define CSEL_PS_CURSOR_DX 304    /* set_ps_cursor: x step of the second player's cursor */
 #else
 #define CSEL_PAD_DECIDE 0x2000
 #define CSEL_PAD_CANCEL 0x4000
@@ -26,6 +28,7 @@
 #define SSEL_NAME_SECTOR 0xeb41
 #define SSEL_NAME_SIZE 9
 #define CSEL_VEC1_START 0x148
+#define CSEL_PS_CURSOR_DX 160
 #endif
 
 /* gResV_div: volatile per route B (tools/volatile_test.py, 13 exact units; docs/PROCESS.md). */
