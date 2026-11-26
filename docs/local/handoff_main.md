@@ -412,7 +412,7 @@ Restart it after it exits. Disable the task only through Daniel.
   us16 chain RUNNING (879cbbc0 42f248fe 2a9adcaa): merge its status commit + set-base when region_us.json shows it.
   The TOOL TODO below is DONE (main-bindfix 6473413, in us15).
 - 11-26 22:35Z us_owners 4d9f4084: s2's 13 open 044 rows (7,128 B) -> s3. us17 list: s3 677fc6c0 (053 EndingPreMsgMake_Soukatsu, FAKEMATCH
-  unused static inline orders .sdata strings), s8 ade339ec (set_sh_moji; bindings_us .sdata.eof + .rodata) + newer tips. rtry lock 22:40Z.
+  unused static inline orders .sdata strings), s8 ade339ec (set_sh_moji; bindings_us .sdata.eof + .rodata), s7 48ff13ef (26 rows: MKNJ_SetCharaName, US-only save_comalgo, MKNJ_ChgCharaName FAKEMATCH loop bound) + newer tips. rtry lock 22:40Z.
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
