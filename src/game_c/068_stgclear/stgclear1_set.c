@@ -1,7 +1,14 @@
+#include "region.h"
 typedef unsigned long long u64;
 struct Gour{u64 q[10];};struct Packet{char vif[16];u64 tag[2];struct Gour gour;char background[160];};
 struct Clear1{char modes[2][1440],env[2][144];struct Packet packets[2];char backs[2][112],font[464],model0[16],model1[16],model2[16],model3[16],text[64];int count,pages,items[19],unused,values[7],targets[7],text_ids[7],counter,delay;char pad[12];};
-extern struct Clear1*cl1buf;extern int maindata[],cl1_data_max[7],cl1_xy[],gResV_div;extern short cl1_mj_xy[14][6];extern const char*cl1_moji[14],*chara_name[];extern u64 GR_TAG[2];
+extern struct Clear1*cl1buf;extern int maindata[],cl1_data_max[7],cl1_xy[],gResV_div;
+#if DW2_REGION >= DW2_REGION_US
+extern short cl1_mj_xy[14][8];
+#else
+extern short cl1_mj_xy[14][6];
+#endif
+extern const char*cl1_moji[14],*chara_name[];extern u64 GR_TAG[2];
 extern void*memalign(unsigned,unsigned);extern void FlushCache(int),setup_View(void),stgclear_model_init(void*,void*,void*,void*),g_IntMinMaxClip(int*,int,int),g_init_font_moji(void*),g_set_DefMenuEnv(void*),g_make_mode_moji_vifgt(void*),g_set_vifcode4(void*,int),g_init_briefing_stagename_back(void*),init_gour(void*,int),g_ivector_SetInitData(int*,int*,int),g_ivector_ADD_gScreen(int*),g_ivector_SLL_4(int*),g_set_GourXYZ(void*,int*,unsigned),g_init_briefing_back(void*),g_set_briefing_stagename(void*),g_strcpy2(char*,const char*),g_kWindowCol(int,int);
 extern int g_set_font_moji3(void*,const char*,const short*,int),g_kPutNum3(void*,const char*,const short*,int),g_set_font_moji(void*,const char*,int,int,int,int,int);
 struct Sprite64{char data[64];};struct Packet2{struct Packet base;u64 tag[2];struct Sprite64 sprites[18];};
