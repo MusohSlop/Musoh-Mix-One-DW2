@@ -31,6 +31,13 @@ page wins; `AGENTS.md` still holds the project's standing rules.
    stays exact and the change is re-proved." Main and the lanes apply it themselves (full proof for header
    and tool changes; helpers within guest capacity). Ask Daniel only when there is no clear recommendation,
    when a choice changes the goal, or when a step cannot be undone (pushes, deletions, anything off this PC).
+10. Rules are guidelines (Daniel, 11-26 00:17Z): "If rules need to be modified or changed for a byte match function to happen,
+   you a free to do so. Rules are moreso guidelines for this and the objective is just to have a byte matching decomp." Any rule
+   on this page or in `AGENTS.md` (profile limits, shared headers, macros, FAKEMATCH devices) may be changed when that is what a
+   byte MATCH needs. Earlier blocking rulings can be reopened under it. What stays: every proof keeps every existing match exact,
+   only `tools/check.py` byte comparison counts, the device is tagged (`FAKEMATCH:` or tier `exact-macro`) so the source says
+   what it is, and steps that cannot be undone (pushes, deletions, anything off this PC) still go to Daniel. Main records each
+   rule change here with the row it served.
 
 ## Layout of 11-25
 
