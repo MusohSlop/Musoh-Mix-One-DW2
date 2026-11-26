@@ -1,3 +1,4 @@
+#include "region.h"
 /* Draft imported from legacy dw2-worktrees/slot-D/src/slot_D349.cpp (wave 2, n5c). */
 typedef unsigned int U;typedef unsigned long long U64;
 struct Opening348{int words[53],canStart;};
@@ -17,6 +18,7 @@ extern "C" void msSeOn(unsigned int, unsigned int, unsigned char, unsigned char,
 extern "C" void LoadBankSet(int),kSndWrapFlush(int),Update__6CKzPad(void*),sceVpu0Reset(),sceGsResetPath(),sceGsSetHalfOffset(void*,short,short,short),g_FeedBackPCRTC__Fi(int),FlushCache(int),sceDmaSend(void*,void*),g_SetActiveBuffForEffect__Fii(int,int),ForceBreak__Fv(),ClearScreen__16_GLOBAL_$N$g_padUc(unsigned char),MEMFREE(void*);
 static inline unsigned short Field349(U64 value){return value;}
 static inline short Frame348(unsigned value){return(value&511)<<5;}
+extern "C" int Read__6CKzPad(void*);
 extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
  _16_GLOBAL_$N$g_pad$nOffsetX=offsetX;_16_GLOBAL_$N$g_pad$nOffsetY=offsetY;
  int aborted=0;bool done=false;CGrayOut gray(640,_16_GLOBAL_$N$g_pad$g_nScreenHeight);
@@ -25,7 +27,13 @@ extern "C" int RunOpening(Opening348*info,int offsetX,int offsetY){
  if(!InitOpening__16_GLOBAL_$N$g_padv()){_16_GLOBAL_$N$g_pad$g_pScene->Release();return -1;}
  InitSound(0,0,2);LoadBankSet(2);_16_GLOBAL_$N$g_pad$g_pScene->Setup(info);int running=1;
  do{
-  kSndWrapFlush(1);Update__6CKzPad(g_pad);
+  kSndWrapFlush(1);
+#if DW2_REGION >= DW2_REGION_US
+  Read__6CKzPad(g_pad); /* SLUS_200.79 polls with CKzPad::Read */
+#else
+  Update__6CKzPad(g_pad);
+#endif
+  
   if((info->canStart&&IsPushStart__6CKzPad(g_pad))||(!info->canStart&&IsPushBatsu__6CKzPad(g_pad))){aborted=1;done=true;_16_GLOBAL_$N$g_pad$g_pScene->Finish();}
   else{
    if(!running){

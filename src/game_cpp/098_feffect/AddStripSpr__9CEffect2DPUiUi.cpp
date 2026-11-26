@@ -6,7 +6,7 @@ struct GridPosition { float x, y; };
 
 
 enum {
-    StripCount = 32,
+    StripCount = CEFFECT2D_DEFOCUS_ROWS - 1, /* JP 32 strips, US 16 */
     StripRows = 17,
     StripVertexCount = StripRows * 2,
     StripRegisterCount = 3,
@@ -29,7 +29,7 @@ static const u64 StripTag = StripVertexCount | (1ULL << 15) | (1ULL << 46) |
     ((u64)StripRegisterCount << 60);
 static const u64 StripRegisters = GifRgbaq | (GifUv << 4) | (GifXyzf2 << 8);
 
-/* Redraw the framebuffer as 32 strips on a 33-by-17 grid with defocused interior vertices. */
+/* Redraw the framebuffer as StripCount strips (JP 32, US 16) on a (StripCount + 1)-by-17 grid with defocused interior vertices. */
 unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
 {
     unsigned int alpha[StripCount + 1][StripRows];
@@ -40,7 +40,7 @@ unsigned int *CEffect2D::AddStripSpr(unsigned int *pkt, unsigned int addr)
 
     for (i = 0; i <= StripCount; i++) {
         for (j = 0; j < StripRows; j++) {
-            uv[i][j].u = i * ((int)g_pDisplayInfo->width / 32);
+            uv[i][j].u = i * ((int)g_pDisplayInfo->width / StripCount);
             uv[i][j].v = j * ((int)g_pDisplayInfo->height / 16);
             if (j == 0 || j == StripRows - 1 || i == 0 || i == StripCount) {
                 if (i == 0) {

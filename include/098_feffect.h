@@ -1,6 +1,15 @@
 #ifndef FEFFECT_098_H
 #define FEFFECT_098_H
 /* feffect.cpp: 2D screen effects (frame buffer save/load/scale/shake/defocus, fades). */
+#include "region.h"
+
+/* Rows of CEffect2D::m_aDefocus: SLUS_200.79 has 17 (ClearFrameBuffEffect loops to 17 and
+   CBaseScene::Create allocates 0x510 bytes); SLPM_620.05 has 33 (object size 0x950). */
+#if DW2_REGION >= DW2_REGION_US
+#define CEFFECT2D_DEFOCUS_ROWS 17
+#else
+#define CEFFECT2D_DEFOCUS_ROWS 33
+#endif
 
 class CTextureManager {
 public:
@@ -19,7 +28,7 @@ public:
     int m_nScaleNum;                /* 0x80 */
     int m_nFade;                    /* 0x84 */
     int m_nFadeType;                /* 0x88 */
-    float m_aDefocus[33][17];       /* 0x8c: random offsets 0..7 */
+    float m_aDefocus[CEFFECT2D_DEFOCUS_ROWS][17]; /* 0x8c: random offsets 0..7 */
 
     void SetFrameBuffEffectInfo(unsigned char no, unsigned char type, int param);
     void SetLoadColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a);
