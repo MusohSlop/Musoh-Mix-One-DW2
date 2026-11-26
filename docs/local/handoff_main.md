@@ -149,6 +149,9 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 00:45Z header: EE_VU0_COLLISION_PROJECT_FLAGS in ee_macros.h (collision-object section; reopened under decision 10). Full proof of ac8d1436:
   3,695 exact (3,032 + 458 + 205), 0 failed claims; refresh commit 6627e4b5 merged as 9cdfeed7, proof base 6627e4b5. s2 installs
   CollideWithParticle (0x2e8628) with it after merging main (tier exact-macro, FAKEMATCH note). Branch main-collide kept as a marker.
+- 11-26 01:15Z gate.py accepts a FAKEMATCH-tagged zero-byte `__asm__("" : ...)` (s3 request, decision 10; c45777ef). Lanes must merge main to use it.
+  01:10Z hourly cycle: s2 3982b3d3 (_getRef0 MATCH) and s3 d88352cc: 3,699/3,704, 1,180,520 B, 99.73%, 5 left. Inodes were 86%;
+  main removed its own fp_*/build dirs in guest dw2-cache/main (now 81%).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
