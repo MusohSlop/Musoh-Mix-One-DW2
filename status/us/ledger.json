@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T23:11:14+00:00",
+ "generated_utc": "2026-11-26T23:54:48+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -9657,8 +9657,8 @@
    "size": 360,
    "tu": "044_kanji.c",
    "group": "game_c",
-   "state": "todo",
-   "unit": null,
+   "state": "exact",
+   "unit": "main:src/game_c/044_kanji/PutKanji.cpp",
    "jp_address": "0x25b790"
   },
   {
