@@ -418,6 +418,8 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 22:52Z us18 list: s3 e17a1c6e (KPutsVifTrans, KWindowCentering, KPutsLoop, set_menu_VS, KPutsMain, KPutsDotStrLen, KPutsR2L on -edetach-easm FAKEMATCH asm barrier: accepted if JP MATCH), s8 6c9a44c3 (Bri_init, FAKEMATCH dead duplicate statement for gcse PRE reg order: accepted) + newer tips. 044 US-only trio stays s3.
 - 11-26 23:05Z us17 MERGED: JP 3,704, 0 failed claims, US 3,716 / 97.47% (+7), PROOF BASE f8890d4a. us18 RUNNING: e17a1c6e 6c9a44c3.
   Write2048 trio s6 -> s3 (e678c674).
+- 11-26 23:08Z us19 list: s2 49c27e1f (KPutsVifcodeSort, KPutsLoopPlConvert; gated + recorded), s8 41487776 (set_jr_moji; all 5 s8 060 rows), s6 4259fac5 (Bri_main, plain C) + newer tips. PutKanji, KPutsPlconClear s2 -> s8. s3 9729b508 (tango_tani_kaigyou on -edetach-easm FAKEMATCH asm, mojidumewx) also for us19. s7 81d5c4f8 also for us19 (27/28; MKNJ_DrawName -> s6). s6 writes a US tools/export_target_o.py
+  (permuter on US targets): a tools/ change, so prove it in a batch.
 - TOOL TODO from s6: verify_all merges bindings_us per key; a bindings_us with section_ranges for a section already derived under
   `sections` makes mips_reloc raise "also bound by sections": drop that section from the derived `sections` when the override names it.
 - 067_stage_init + 071_gagedisp went to s8 at 21:40Z (us_owners). main's s4 helper never reported; its uncommitted draft in
