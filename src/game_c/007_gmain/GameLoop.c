@@ -1,10 +1,16 @@
 /* GameLoop (0x20dfa0). Self-contained declarations; TODO move into include/007_gmain.h. */
 #include "ee_macros.h"
+#include "region.h"
 extern int wait_vsync(void);
 typedef unsigned int Quad __attribute__((mode(TI)));
 struct Actor459 {char p0[0x44];float angle;char p1[8];Quad position;char p2[0xf0];Quad previous,base;char p3[0x24];int flags;short state;};
 struct Player459 {char p[32];void *unit;struct Actor459 *actor;char tail[8];};
+#if DW2_REGION >= DW2_REGION_US
+struct Main459 {char p[0x3e64];int time;char p2[0x29];unsigned char side;char p3[0xa];unsigned short continued;};
+extern void GameLoopSave(void);
+#else
 struct Main459 {char p[0x3e64];int time;char p2[0x29];unsigned char side;};
+#endif
 struct Packet459 {char bytes[32];};
 extern struct Player459 gPlayerData;
 extern struct Main459 maindata;
@@ -21,8 +27,14 @@ int GameLoop(void)
  float view[4],winBase[4],rotation;
  int winCamera=0,previousStatus=0,timer=0,done;
  g_ClearEventStack();gGameModeSet=0;gGameModeClear=0;
+#if DW2_REGION >= DW2_REGION_US
+ if(!maindata.continued)
+#endif
  start_scienario_set();wait_vsync();set_cof2light(15);SetDraw(1);
  for(;;){
+#if DW2_REGION >= DW2_REGION_US
+  GameLoopSave();
+#endif
   if(g_bSoftReset){gGameMode|=0x200;break;}
   if(gGameMode&0x300)break;
   if(!(gGameMode&0x9fa)){if(gPlayerData.actor->flags&0x80)Toggle(1);}

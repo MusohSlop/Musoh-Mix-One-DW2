@@ -13,7 +13,11 @@ void OBGMTestPlayingKPuts(int enabled)
   KWindowSize(640,20);KWindowMCol(15);KWindowSetCentering(1);OC_MOJI_SIZE(11, 20);
   if(ocp->text[0])KPutsPlconClear(ocp->text[0]);
   KWindowFCol(15);KWindowPos(0,304);
+#if DW2_REGION >= DW2_REGION_US
+  KPrintf(text,"Theme song for %s",bgmtest_title[ocp->track]);
+#else
   KPrintf(text,"%s\202\314\203\145\201\133\203\175\213\310",bgmtest_title[ocp->track]);
+#endif
   ocp->text[0]=KPuts(text);
   KPutsPlAnimeSet2(ocp->text[0],13,480,120,240,360,0,0,0);
   if(ocp->text[1])KPutsPlconClear(ocp->text[1]);
@@ -22,7 +26,11 @@ void OBGMTestPlayingKPuts(int enabled)
   KPutsCaution(ocp->text[1],1);
   if(ocp->text[2])KPutsPlconClear(ocp->text[2]);
   KWindowFCol(6);KWindowPos(0,352);
+#if DW2_REGION >= DW2_REGION_US
+  ocp->text[2]=KPuts("Playing");
+#else
   ocp->text[2]=KPuts("\202\157\202\153\202\140\202\170\222\206");
+#endif
   KPutsPlAnimeSet2(ocp->text[2],13,480,120,240,360,240,0,0);
  }else {
   for(i=0;i<3;i++)if(ocp->text[i]!=OC_NO_TEXT){KPutsPlconClear(ocp->text[i]);ocp->text[i]=OC_NO_TEXT;}

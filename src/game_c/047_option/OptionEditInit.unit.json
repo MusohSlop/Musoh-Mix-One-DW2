@@ -11,6 +11,7 @@
   "--relocate"
  ],
  "bindings": "src/game_c/047_option/OptionEditInit.bindings.json",
+ "bindings_us": "src/game_c/047_option/OptionEditInit.bindings_us.json",
  "functions": [
   "0x27bd90"
  ],

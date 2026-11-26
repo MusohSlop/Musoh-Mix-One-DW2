@@ -102,18 +102,29 @@ adjusted explicit addend. Unsupported or conflicting relocations fail closed.
 
 ## Outputs and accounting
 
-The full local integration was verified on 2026-11-18: all 2,205 selected source
-units rebuilt successfully, and GNU ld linked 3,372 functions totaling 803,244
-bytes (67.857143% of inventoried function bytes). This includes 2,804 plain
-C/C++ functions, 363 functions using reviewed macros, and 205 original-assembly
-functions. All 18 tests passed on Linux, including four real GNU linker tests.
-The integrated executable matched the reference SHA-256 exactly.
+The official 100% link was verified on 2026-11-26 (run `link-20261126-212327-14877cb3`, main
+`2d870256`, after the full proof of `f751caa7` reached 3,704/3,704; guest runtime `wt/mainscratch`).
+All 2,537 selected source units rebuilt and passed fresh checking, and GNU ld linked all **3,704**
+inventoried functions, 1,183,728 bytes (100% of inventoried function bytes): 3,040 plain C/C++,
+459 with reviewed macros and 205 original-assembly functions, plus the **332 header-inline copies**
+(26,760 bytes). All 20 link tests passed on Linux. The integrated executable matched the reference
+SHA-256 exactly, and no function bytes are retained (`retained_function_bytes` 0).
 
-The remaining 332 inventoried functions and the original data/metadata remain
-reference-backed. The source snapshot, detailed report, link map, and executable
-are saved locally under `artifacts/link-runs/`; `reports/linking-latest.json`
-points to the verified full run. The snapshot archive records the exact source
-contents used without overwriting concurrent working-tree edits.
+An independent check of the outputs confirmed that every one of the 4,036 GNU-linked ranges
+(1,210,488 bytes) equals both `linked_functions.elf` at its address and the original at its file
+offset, and that the whole rebuilt file differs from the original in 0 bytes. `.text` (1,217,768
+bytes) is 1,210,488 bytes GNU-linked source plus 7,280 retained bytes in 1,809 ranges that are all
+zero (alignment padding, at most 44 bytes each). Everything else is still reference-backed: the ELF,
+program and section headers, `.vutext` (VU microcode), `.text_nop`, `.data`, `.vudata`, `.rodata`,
+`.gcc_except_table`, `.lit4`, `.sdata`, `.reginfo`, `.mdebug`, `.stab`/`.stabstr`, the `.DVP`
+overlay sections and `.symtab`/`.strtab` (1,696,632 bytes in all). `linked_functions.elf` SHA-256:
+`6d7c363692110a19635124a9e4a0469214553d20dd47bfe6a9fff1f958e6f13b`.
+
+The first full integration (2026-11-18) linked 3,372 functions (803,244 bytes) and matched the same
+hash. The source snapshot, detailed report, link map, and executable are saved locally under
+`artifacts/link-runs/`; `reports/linking-latest.json` (ignored by git) points to the latest verified
+run. The snapshot archive records the exact source contents used without overwriting concurrent
+working-tree edits.
 
 | File in the run output directory | Meaning |
 | --- | --- |
@@ -131,7 +142,7 @@ contents used without overwriting concurrent working-tree edits.
 `verified` means every selected unit passed fresh checking, GNU ld linked the
 selected functions, their linked bytes matched, and the integrated image matched.
 An identical integrated image does **not** establish a fully decompiled game:
-nonmatching functions and data still come from the reference. Source-owned data
+data, VU code and metadata still come from the reference. Source-owned data
 is verified by the existing checker but remains reference-backed in this first
 link stage. Replacing those retained data ranges is separate future work.
 
