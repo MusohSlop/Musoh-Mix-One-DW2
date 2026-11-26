@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 /* Option background DMA packet construction for the Japanese executable. */
 typedef unsigned long long u64;
 typedef unsigned short u16;
@@ -39,7 +41,7 @@ typedef struct OptionMessageList {
 typedef struct Option {
     char prefix[0x140];
     Packet packet[2][754];
-    char gap[0x3d6c];
+    char gap[0x3d6c + OC_GROW];
     OptionMessageList list[173];
     OptionMessage pool[754];
 } Option;

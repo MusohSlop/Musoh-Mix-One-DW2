@@ -1,18 +1,26 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 typedef unsigned long long u64;
 typedef struct Message103 {int active,style,packet;int animation[20];struct Message103 *next;} Message103;
 typedef struct List103 {int flags;Message103 *head;} List103;
 typedef struct Graphic103 {char pad[8];u64 mode;struct {u64 rgba;char pad[16];} vertex[3];u64 last;char tail[16];} Graphic103;
 typedef struct Packet103 {char header[32];Graphic103 graphic;} Packet103;
-typedef struct Option103 {char header[0x140];Packet103 packet[2][754];char gap[0x3bfc];int menu;char gap1[4];int selected;char gap2[0x164];List103 list[173];} Option103;
+typedef struct Option103 {char header[0x140];Packet103 packet[2][754];char gap[0x3bfc];int menu;char gap1[4];int selected;char gap2[0x164 + OC_GROW];List103 list[173];} Option103;
 extern Option103 *ocp;
 extern struct {char pad[0x1e1c];int unlocked,opening;} gstatus;
 typedef struct Command103 {int unused,id,x,y,width,height;unsigned short type,special;} Command103;
 typedef struct Menu103 {Command103 title;Command103 rows[8][8];} Menu103;
 extern Menu103 ost[8];
 static int record_positions[3][6][2] = {
+#if DW2_REGION >= DW2_REGION_US
+ {{32,64},{112,64},{320,64},{464,64},{640,480},{206,376}},
+ {{32,64},{112,64},{496,64},{312,64},{640,480},{206,376}},
+ {{32,64},{112,64},{640,480},{640,480},{344,64},{206,376}}
+#else
  {{72,64},{184,64},{280,64},{448,64},{640,480},{206,376}},
  {{72,64},{184,64},{448,64},{280,64},{640,480},{206,376}},
  {{112,64},{216,64},{640,480},{640,480},{320,64},{206,376}}
+#endif
 };
 extern void OCommandMsgSetPos(int,int,int,int,int),OCommandMsgOnOff(int,int,int,int,int),OptionCsr23FreePut(int,int,int,int,int);
 static __inline__ void Enable(int id,int enabled)
@@ -46,5 +54,9 @@ void OptionRecordCommonPut(int frame,int mode)
  command=&ost[4].rows[mode][0];
  OCommandMsgOnOff(frame,ocp->menu,ocp->selected,0,1);
  Enable(command->id+97,1);OCommandMsgSetPos(frame,command->id+97,16,20,2);SetMode(frame,command->id+97,796);SetAlpha(frame,command->id+97,128);
+#if DW2_REGION >= DW2_REGION_US
+ OptionCsr23FreePut(frame,1,340,24,274);
+#else
  OptionCsr23FreePut(frame,1,416,24,184);
+#endif
 }

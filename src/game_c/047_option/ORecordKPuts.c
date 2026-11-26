@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 typedef struct OptionRecord {
     int character, value1, value2, value3;
 } OptionRecord;
@@ -12,7 +14,7 @@ typedef struct OptionRecordStatus {
 
 typedef struct OptionRecordText {
     unsigned char prefix[0x38dcc];
-    int text[11];
+    int text[OC_TEXT_COUNT];
 } OptionRecordText;
 
 extern OptionRecordStatus gstatus;
