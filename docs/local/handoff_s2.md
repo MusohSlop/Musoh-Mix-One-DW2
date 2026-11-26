@@ -19,6 +19,19 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- r127 (11-26 08:05Z to ~09:10Z, KMakeSp only, lead + helper kn): no gain, best is still s3's 101 (guest s2/r127/b101.c = s3/kp/out/kmakesp_101.c).
+  Killed r21/r22 (right split on 105, best 109); right split on 101 = 134. New lever: an INT hard-register local
+  (`register int ly asm("$17");`) takes when the var has a later zero-byte `__asm__("" : "+r"(ly))` use (101 has them): ly loads
+  straight into s1 like the original (136 alone, guest r127/ly17.c). Greedy single pins on 101's named locals x $2-$25 (r127/gp.py):
+  none beats 101. Full pin draft of the main block (r127/fp.py -> fp1/fp2): 439/453, frame 176. Helper kn (23 calls): ly@17+cy@15+ox@24
+  = 115 (docs/local/s2_tools/r127/kn115.c); register-correct draft 126 (r127/kn126.c: every load 0x15c-0x1b0 in its original register, the
+  X chain split `xa = gScreenX + KX; asm(+r xa); left = xa + LM + CX;`), only the order is off. Pinning lx/ya/lm/mw as separate statements
+  (any reg) changes the frame (832 B / 144); q 844 B; id 848/176; the ly*mh product pin fails sem. Expression pins
+  `({ register int t_ asm("$N") = kc.F; __asm__("" : "+r"(t_)); t_; })` on last_x/moji_h/moji_w/cursor_y/sp_enabled in 101, ly17, kn126
+  (r127/ep.py, 39 variants): best 101 (cy@15 on 101 ties). Annealer hce.py (1,500 steps, T 10) from ly17: 108/128; from kn126: 116;
+  from kn115: 113. Tools and drafts: docs/local/s2_tools/r127/ (one.py = compact diff of 0x15c-0x2d0; gp.py greedy pins; put127.py upload).
+  Next: anneal ORDER devices on kn126 with its pins frozen (hce.py's delete/swap moves can drop pin asms; protect lines with `asm("$`),
+  or s3's line. Helper names used up to kn (next ko). Weekly 43% at 08:10Z.
 - r126 (11-26 06:55Z on, KMakeSp only, new lead; helper km running at 08:00Z): plain stays 304 (installed). The r125 161 draft is
   INVALID: the annealer's `+` operand swap (mut3.py regex ignores precedence) turned `bottom = (oy - ly + 1) * q + top` into
   `* top + q`. All of h4 (161-177) and h2 failed too; valid were 192, 216, f316, h1/best_173, dev141, dev143. New semantic checker
