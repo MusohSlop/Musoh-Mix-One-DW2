@@ -228,3 +228,22 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   `"+r"(frame)` after the GS stores; a fresh main will say when ready). Claims renewed: SetGraphicMode, OMakeMsgVifgt, Ls5Make.
   Next: SetGraphicMode on patch 17 when ready; OMakeMsgVifgt: find the t=17 sched1 occupant (empty asm with a high-priority chain, easmdel) plus a left+size
   form; Ls5Make needs a different idea (local-alloc order; consider asking main for a diagnostic cc1 that prints local-alloc qty order, or a whole new shape).
+- 11-26 (04:40Z-05:45Z, rounds 50-51, same lead, five helpers total this thread, weekly 39%): no new exact. Merged main (patch 17 v2, c96c4891:
+  `-divnop-1104-eglue` / `-eglue-easm`, gate counts them as -1104). SetGraphicMode 36 on both eglue profiles (notes_s3_setgraphicmode_eg36.c.txt =
+  bf42 + glued "+r"(frame) after the frame1 store). Sim: one more v1 writer right after sd64 gives the whole block 4, but that asm sits after frame's last
+  use (disp[1] DH), so flow deletes it. Asked the coordinator/main (05:25Z) for an eglue change: glued "+r" empty asms not deletable when the output is dead;
+  test = eg36 + "+r"(frame) right after the disp[1] DH store. Ls5Make stays 17 (r50: late-asm lever fails, volatile input asms are barriers; r51 on eglue:
+  partial notes_s3_ls5make_eglue76.c.txt gets vertex-2 regs right but the asm's refs raise x2l's priority). OMakeMsgVifgt stays 12 (r50: the second
+  "+r"(y) asm gets fix 1 and the quotient t3 but breaks the left chain, 108; ymid61 diagnostic). Claims held: all three.
+  Next: SetGraphicMode as soon as main reports the dead-output eglue fix; OMakeMsgVifgt on -eglue (not tried: a glued asm can occupy no sched1 slot,
+  which may give fix 1 without moving the left chain); Ls5Make eglue76 with fewer asm refs (asm on t only, glued after the shift, if it can be placed
+  before the trap) or reading x2l through a copy.
+- 11-26 (05:30Z-06:10Z, round 52, same lead; context at cap, hand off now; weekly ~40%): no new exact. Merged main for patch 17b (ce1f3ad3: eglue keeps
+  glued "+r" asms with dead outputs). SetGraphicMode 36 -> 34 draft (notes_s3_setgraphicmode_eg34.c.txt, -eglue): with the second frame asm kept, frame's
+  local-alloc priority rises (16 refs) and it loses v1 unless fbp's chain also gets 16 refs (double "+r"(fbp) asm); then registers are right but the glued
+  asm after sd64 pins sd64 to the end of sched1 (76). Needed: the second frame writer present after sched1 only (sched2 sees it, sched1 not), i.e. a
+  glued asm that also takes no part in sched1 ordering of the store it follows; or a source where sd64 is last in sched1 anyway. Possible ask to main:
+  eglue variant where the glued asm is inserted after sched1 (kept out of sched1 entirely, re-attached after its predecessor insn).
+  OMakeMsgVifgt (r52): ro6 108 -> 102 (notes_s3_omakemsgvifgt_ro102.c.txt); cause: sched1 issues mult 196 and div 161 in one cycle at t=19 once the B asm
+  takes the t=17 slot; zz12 (12) stays best. Claims held: SetGraphicMode, OMakeMsgVifgt, Ls5Make. Next lead: SetGraphicMode via the after-sched1 asm idea
+  (ask main), OMakeMsgVifgt ro102 (separate mult and div), Ls5Make eglue76 with fewer asm refs.

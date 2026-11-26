@@ -74,6 +74,16 @@ REBUILT_FRONTENDS = {
     '2.9-ee-990721-divnop-1104-eglue-easm': ('ee-gcc2.9-990721-divnop-1104-eglue-easm', {
         'cc1': 'a5a7e7743f36adec55ad9e6cb87421a6022ee032d6282ba66aef77262fce0e63',
         'cc1plus': 'b28793ccbfe89c8e03bce11451ae47061e81ad5bb5a0a1a9d8508ce03d254866'}),
+    # -eglue plus 17c (reconstruction): such an asm is taken out of the insn chain for sched1 (its deaths go to the
+    # insn before it that reads the register last; that insn stays after the asm operands' setters) and put back right
+    # after the insn before it once sched1 is done, so allocation, reload and sched2 see it there.
+    '2.9-ee-990721-divnop-1104-edetach': ('ee-gcc2.9-990721-divnop-1104-edetach', {
+        'cc1': 'ecb76a8bf49e54ac8e16923a67fa78e59b87d743c1e253de380b32cec090c124',
+        'cc1plus': 'bab7171ad2c8bc0339cf5dd18e073af434f1d3a534607faa48b386b1fd42fca2'}),
+    # As -edetach, plus 16: after reload every empty-template asm takes no sched2 issue slot (deps kept).
+    '2.9-ee-990721-divnop-1104-edetach-easm': ('ee-gcc2.9-990721-divnop-1104-edetach-easm', {
+        'cc1': 'a37a53feca5c6eedde4a0188317145fe61717807def37e0ccffbef1fea5b78b2',
+        'cc1plus': 'b70b029847ca2e0a59493e2aa34ac00e1148406ba736a368cfdc90007e782cf7'}),
 }
 
 # Assemblers rebuilt from source (opt-in): static i386 GNU as built from GirianSeed/ee-gcc tag
