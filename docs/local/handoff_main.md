@@ -446,6 +446,8 @@ Restart it after it exits. Disable the task only through Daniel.
   open rows. Prove it in the next chain batch (tools/ change). Official US link at 3,737: run_link_build.ps1 ... -BuildArguments
   @('--region','us','--out','build/link','--jobs','6') (no --allow-partial); verify_link.py hardcodes SLPM_620.05 (use SLUS_200.79).
   us20 RUNNING (23:41Z): s8 d6636379 (PutKanji).
+- 11-26 23:57Z us20 MERGED (d58371ac): JP 3,704, 0 failed claims, US 3,733/3,737 / 99.58% (+1 PutKanji), PROOF BASE ae103497.
+  us21 RUNNING: main-uslink a0fef8ec (US link mode). verify_link.py takes an optional 3rd arg (ELF name, e.g. SLUS_200.79).
 ## Next
 
 -5. OPEN JOB (Daniel 11-26 15:33Z): US matching now (state: see the 17:44Z-18:10Z State lines). TU helpers (brief
