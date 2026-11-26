@@ -95,6 +95,29 @@ owned data exactly as `check.compare` does; one `__tf7CCamera` copy carries an e
 its own unit's type-name literal) and linked there. Copies are reported under `inline_copies`, apart
 from the inventory tiers; `--no-inline-copies` keeps their original bytes.
 
+### Region builds (US)
+
+`--region us` links the US executable `SLUS_200.79` (`config/regions/us/region.json`, SHA-256
+`bf00877b182803d77ad27f524f27746e5e1187d577973dfb4af5c2b43cbf5abd`) from the same source tree. It selects
+the exact rows of `status/us/ledger.json` (US addresses; region-only units included, ownership and
+exclusions by the Japanese key as `verify_all.py --region` keys them), compiles every unit with
+`-D DW2_REGION=1` through `verify_all.build`, and checks each function at its US address with the
+bindings `verify_all.py --region us` derives (`verify_all.region_unit_bindings`: Japanese bindings
+re-based, then the sidecar's `bindings_us`; written to `region_bindings/` in the run output). The US
+header-inline copies are `config/regions/us/inline_copies.json` (`tools/inline_copies.py --region us`):
+the same 332 name/file pairs as Japan at US addresses, with the `__tf7CCamera` copy at `0x2f7450`
+bound to its own literal (`.rodata + 0x11938`). The output is `SLUS_200.79` and is compared in full
+with the US original. `--address` takes US addresses. Without `--region` nothing changes: the JP
+`--plan` selection is byte-identical. `run_link_build.ps1` shares `inputs/extracted/SLUS_200.79`
+when the guest source checkout has it; pass `--region us` in `-BuildArguments`.
+
+Rehearsal 2026-11-26 at US 3,732/3,737 (branch `main-uslink`, guest `wt/s5`, `--allow-partial` not
+needed): all 2,584 units rebuilt and passed, GNU ld linked 3,732 functions (1,196,360 bytes, 99.55%:
+3,070 plain, 457 macro, 205 asm) plus the 332 US copies (26,760 bytes), and the rebuilt `SLUS_200.79`
+equals the original (SHA-256 above, 0 differing bytes; all 4,064 linked ranges equal
+`linked_functions.elf` and the original). Retained `.text`: 1,808 all-zero padding ranges (7,244 bytes,
+at most 12 each) and the 5 open rows (5,428 bytes, plus 24 adjacent padding bytes).
+
 Normalization handles relocation-table pairing across function boundaries and
 legacy local-GP biases without changing the shared checker. A validated legacy
 LITERAL relocation is represented as equivalent GPREL16 with the already
