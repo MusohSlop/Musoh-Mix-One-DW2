@@ -1,4 +1,11 @@
 #include "055_weapon.h"
+#include "region.h"
+
+#if DW2_REGION >= DW2_REGION_US
+#define LOCUS_SEC 0xebb0
+#else
+#define LOCUS_SEC 0xec94
+#endif
 
 void InitWeaponTexture(void)
 {
@@ -12,16 +19,16 @@ void InitWeaponTexture(void)
         model->tex0 = gWeaponTex0;
     }
     gLocusTex0 = init_model_texture(&locus_tim, 29, 246);
-    data = sec_read(0xec94, 1);
+    data = sec_read(LOCUS_SEC, 1);
     gLocusTex0 = load_color(data, 241, gLocusTex0);
     free(data);
-    data = sec_read(0xec95, 1);
+    data = sec_read(LOCUS_SEC + 1, 1);
     load_color(data, 242, gLocusTex0);
     free(data);
-    data = sec_read(0xec96, 1);
+    data = sec_read(LOCUS_SEC + 2, 1);
     load_color(data, 243, gLocusTex0);
     free(data);
-    data = sec_read(0xec97, 1);
+    data = sec_read(LOCUS_SEC + 3, 1);
     load_color(data, 244, gLocusTex0);
     free(data);
     data = sec_read(locus_tim.sector, locus_tim.count);

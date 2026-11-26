@@ -1,3 +1,5 @@
+#include "region.h"
+#include "ee_macros.h"
 typedef unsigned int u32;
 typedef unsigned long long u64;
 struct Vertex { int u, v, pad0, pad1; int color[4]; int x, y, z, w; };
@@ -55,5 +57,8 @@ int OnHandleVSync(int cause)
         sceGsSyncPath(0, 0);
         sceDmaSend(g_pDmaVif, &g_displayList);
     }
+#if DW2_REGION >= DW2_REGION_US
+    EE_EI(); /* SLUS_200.79: EI() before the return */
+#endif
     return -1;
 }

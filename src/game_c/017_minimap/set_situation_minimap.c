@@ -1,3 +1,4 @@
+#include "region.h"
 #include "017_minimap.h"
 
 extern int fptosi(float);
@@ -12,6 +13,24 @@ void set_situation_minimap(int on, float (*xy)[2])
         return;
     }
     if (on) {
+#if DW2_REGION >= DW2_REGION_US
+        /* US: a map that was off is always redrawn. */
+        if (mm_data.enabled != 0) {
+            changed = 0;
+            i = 0;
+            do {
+                if (fptosi(mm_data.xy[i][0]) != fptosi(xy[i][0]) ||
+                    fptosi(mm_data.xy[i][1]) != fptosi(xy[i][1])) {
+                    changed = 1;
+                    break;
+                }
+                i++;
+            } while (i < 8);
+        } else {
+            changed = 1;
+        }
+        mm_data.enabled = 1;
+#else
         mm_data.enabled = 1;
         changed = 0;
         i = 0;
@@ -23,6 +42,7 @@ void set_situation_minimap(int on, float (*xy)[2])
             }
             i++;
         } while (i < 8);
+#endif
         if (changed) {
             mm_data.force = 1;
             mm_data.buffer ^= 1;
