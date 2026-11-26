@@ -39,7 +39,11 @@ typedef struct {
     RegisterPacket restore_dither[2];
     EnvironmentPacket sprite_env;
     RegisterPacket mosaic[2], normal[2];
+#if DW2_REGION >= DW2_REGION_US
+    char before_final[0x27140 - 0xd40];
+#else
     char before_final[0x12d40 - 0xd40];
+#endif
     EnvironmentPacket final_env;
 } PacketView;
 
@@ -61,6 +65,16 @@ typedef struct {
     int time, counter;
 } SeatAnimation;
 
+#if DW2_REGION >= DW2_REGION_US
+/* US: no glyph cell table (no first_cell/occupied/table_max). */
+typedef struct {
+    unsigned char prefix[0x2caf8];
+    unsigned int seat_count;
+    SeatAnimation seat_anim[4];
+    unsigned char before_mosaic[0x389a0 - 0x2cb9c];
+    int mosaic;
+} ExtendedContext;
+#else
 typedef struct {
     unsigned char prefix[0x12e28];
     unsigned int first_cell;
@@ -71,6 +85,7 @@ typedef struct {
     unsigned char before_mosaic[0x1eec8 - 0x176c4];
     int mosaic;
 } ExtendedContext;
+#endif
 
 static inline int SeatsEnabled(void)
 {
@@ -106,16 +121,18 @@ void KPutsVifTrans(void){
  mosaic=FramePacket(view->mosaic,frame);
  normal=FramePacket(view->normal,frame);
  final=&((PacketView *)&kc)->final_env;
- for(id=0;id<256;id++){
+ for(id=0;id<KC_ENTRIES;id++){
   if(kc.entry[id].active){
    SpAnim *a=&kc.str_anim[id];
-   if(a->active&&a->mode==3&&id<256){
+   if(a->active&&a->mode==3&&id<KC_ENTRIES){
     if(a->counter>=a->time){KPutsPlconClear(id);a->active=0;}
     a->counter++;
    }
   }
  }
+#if DW2_REGION < DW2_REGION_US
  KPutsVifcodeSort();
+#endif
  {
   SeatAnimation *animation = SeatControl(0);
   int seat;
@@ -147,7 +164,7 @@ void KPutsVifTrans(void){
  if(kc.sp_enabled){
   sceVif1PkRef(packet,(u_long128 *)sprite,PACKET_QWORDS(EnvironmentPacket),0,0,0);
   mode=0;
-  for(i=0;i<256;i++){
+  for(i=0;i<KC_ENTRIES;i++){
    if(kc.entry[i].active==1){
     if(Mosaic()){
      if(mode==0&&kc.entry[i].pad==1){
@@ -166,6 +183,7 @@ void KPutsVifTrans(void){
   }
   sceVif1PkRef(packet,(u_long128 *)final,PACKET_QWORDS(EnvironmentPacket),0,0,0);
  }
+#if DW2_REGION < DW2_REGION_US
  {
  ExtendedContext *ext=(ExtendedContext *)&kc;
  unsigned int cell;
@@ -174,5 +192,6 @@ void KPutsVifTrans(void){
   if(*used==2)*used=0;
  }
  }
+#endif
  kc.field_12e34=(kc.field_12e34+1)&0xffff;
 }
