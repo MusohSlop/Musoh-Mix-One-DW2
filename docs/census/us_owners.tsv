@@ -399,7 +399,7 @@ us_address	owner	symbol	size	tu	diff_class	jp_unit_kind
 0x2c46d8	s7	MKNJ_InitTex	324	072_mainknj.c	structural	main
 0x2c4820	s7	MKNJ_EndTex	8	072_mainknj.c	structural	legacy
 0x2c4828	s7	MKNJ_InitName	388	072_mainknj.c	structural	main
-0x2c49b0	s7	MKNJ_DrawName	2324	072_mainknj.c	structural	main
+0x2c49b0	s6	MKNJ_DrawName	2324	072_mainknj.c	structural	main
 0x2c52c8	s7	MKNJ_SetCharaName	760	072_mainknj.c	structural	main
 0x2c55c0	s7	MKNJ_ChgCharaName	624	072_mainknj.c	structural	main
 0x2c61d8	s8	SMES_ReadStageData	236	074_stopmess.c	operand	legacy
