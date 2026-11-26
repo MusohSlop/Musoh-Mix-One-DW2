@@ -27,7 +27,12 @@ extern void MCardInitGame(int, int, int), MCardEndGame(int, int), MCardKPutsClea
 extern unsigned int MemoryCardProcessGame(int);
 extern void KWindowBCol(int), KPutsSeatFlagChg(int, int);
 extern int KPutsSeatXYWHT(int, int, int, int, int);
+#if DW2_REGION >= DW2_REGION_US
+extern void MusouMCardKPutsEria(int, int, int, int, int, int, int, int, int, int);
+extern void kSndWrapBGMstop(void);
+#else
 extern void MusouMCardKPutsEria(int, int, int, int, int, int, int, int, int);
+#endif
 extern int set_save_data(void);
 extern void ClearDispUnitAll(void), free(void *), g_exit_font_moji(void *, int);
 
@@ -65,7 +70,7 @@ int StageClear(int mode)
         break;
     case 3:
         stgclear3_init();
-        if (maindata.result == 6)
+        if (maindata.result == STG_RESULT_EXPLAIN7)
             msg = 7;
         else
             msg = (maindata.mode == 4) ? 6 : 5;
@@ -115,7 +120,10 @@ int StageClear(int mode)
             if (asked == 0) {
                 asked = 1;
                 InpYnReset();
-                InpYN2Wait("\x82\x72\x82\x60\x82\x75\x82\x64\x82\xb5\x82\xdc\x82\xb7\x82\xa9\x81\x48", 376, 300, 1);
+                InpYN2Wait(STG_SAVE_ASK, 376, 300, 1);
+#if DW2_REGION >= DW2_REGION_US
+                kSndWrapBGMstop();
+#endif
             }
             InpYNVifTrans(BUF);
             break;
@@ -128,7 +136,11 @@ int StageClear(int mode)
                 KWindowBCol(10);
                 seat = KPutsSeatXYWHT(360, 110, 276, 178, 0);
                 KWindowBCol(0);
+#if DW2_REGION >= DW2_REGION_US
+                MusouMCardKPutsEria(1, 1, 14, 14, 372, 110, 252, 89, 376, 300);
+#else
                 MusouMCardKPutsEria(1, 1, 14, 372, 110, 252, 89, 376, 300);
+#endif
             }
             mc = MemoryCardProcessGame(sno);
             InpYNVifTrans(BUF);
@@ -147,11 +159,11 @@ int StageClear(int mode)
         }
         switch (mode) {
         default:
-            if ((pad_tr & 0x2000) || (pad_tr & 8))
+            if ((pad_tr & STG_PAD_NEXT) || (pad_tr & 8))
                 end = 2;
             break;
         case 1:
-            if ((pad_tr & 0x2000) || (pad_tr & 8)) {
+            if ((pad_tr & STG_PAD_NEXT) || (pad_tr & 8)) {
                 if (*(int *)(cl1buf + 0x125c) != -1) {
                     *(int *)(cl1buf + 0x125c) = 10;
                 } else {
@@ -162,7 +174,7 @@ int StageClear(int mode)
             end = 0;
             break;
         case 2:
-            if ((pad_tr & 0x2000) || (pad_tr & 8)) {
+            if ((pad_tr & STG_PAD_NEXT) || (pad_tr & 8)) {
                 if (*(int *)(cl2buf + 0x1b18) != -1) {
                     *(int *)(cl2buf + 0x1b18) = 10;
                 } else {
@@ -173,7 +185,7 @@ int StageClear(int mode)
             end = 0;
             break;
         case 3:
-            if ((pad_tr & 0x2000) || (pad_tr & 8)) {
+            if ((pad_tr & STG_PAD_NEXT) || (pad_tr & 8)) {
                 mode = 4;
                 sno = snum[set_save_data() % 3];
             }
@@ -208,7 +220,7 @@ int StageClear(int mode)
             }
             break;
         case 6:
-            if (++wait >= 60) {
+            if (++wait >= STG_CARD_WAIT) {
                 switch (mc) {
                 case 0:
                 default:

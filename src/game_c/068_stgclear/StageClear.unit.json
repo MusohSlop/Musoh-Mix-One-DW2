@@ -10,6 +10,7 @@
   "check": [
     "--relocate"
   ],
+  "bindings_us": "src/game_c/068_stgclear/StageClear.bindings_us.json",
   "bindings": "src/game_c/068_stgclear/StageClear.bindings.json",
   "functions": [
     "0x2bce80"
