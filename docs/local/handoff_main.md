@@ -229,6 +229,9 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-26 06:13Z hourly cycle: s3 6c976a20 (Ls5Make exact, 728 B) and s2 a8319797: 3,701/3,704, 99.83%, 3 left (KMakeSp s2; SetGraphicMode,
   OMakeMsgVifgt s3).
 - This main thread stopped at about 400k total after patches 17c/17d (over the cap; fresh thread next, start cycle_loop.py; PID 47728 may still run).
+- 11-26 06:26Z fresh main thread; watcher restarted. s3's SetGraphicMode (tip ecf2494e, merged main 7047d1f7, gated against proof base
+  3189e618, i.e. with 17d) uses only "+r" asms, so 17d does not touch it and no profile split was needed. Cycle by hand 06:27Z merged it
+  (c49ee3f7): 3,702/3,704, 1,182,312 B, 99.88%, 2 left (KMakeSp s2, OMakeMsgVifgt s3). Proof base still 3189e618.
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
