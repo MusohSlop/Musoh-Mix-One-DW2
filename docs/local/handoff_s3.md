@@ -174,11 +174,19 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   (2) suggested to the coordinator: a tool-lane cc1 change so an empty-template asm takes no sched2 issue slot (affects only the new
   asm devices; needs main's full proof). With it, asm52 (SetGraphicMode) and OMakeMsgVifgt's +r(y) draft (108) may close.
   Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode.
-- 11-26 (02:32Z-, round 46, new lead): no new rows exist (queue has only s3's three plus s2's KMakeSp). Probed sched1-only CLOBBER
-  sources on 1104 (guest /home/dw2/dw2-cache/s3/clob/ct.c): complex locals leave `(clobber (concat ...))` with no dependences (sinks,
-  useless); union / one-field struct constructors in registers lose their clobber in flow; TImode conversion is unsupported. Told the
-  coordinator patch 16 should delete empty asms before sched2, not only free their slot (asm52's memory asm keeps its sched2
-  dependences); main already built both, guest /home/dw2/dw2-cache/main/rt16 (easm = no slot, easmdel = deleted before sched2).
-  Variant sets ready for them in the session scratchpad: omv16 (asm12 + "+r"(y) after the barrier x "+r" on left+size or its <<4;
-  y1lA/y1lB 111 with register_only=2 on stock), ls516/ls516b (Ls5Make asm placements; "+r" on an unused local is dead and deleted,
-  so only input asms or "+r" on a used value act), sgm16 (asm52, asm58, mka97, dhasm90, 652c). Waiting for main's note before use.
+- 11-26 (02:32Z-03:20Z, round 46, lead only): no new exact. Main pinned patch 16 (ec30fb30), profiles `2.9-ee-990721-divnop-1104-easm`
+  (empty asm takes no sched2 slot, deps stay) and `...-1104-easmdel` (empty asms deleted at sched2 start, sched1 links dropped); the gate
+  counts both as the -1104 sibling. Use -easmdel (set T_COMPILE with --compiler-version; pass Windows variant dirs to tb.py in single quotes,
+  a "$VAR\dir" path made tb.py print nothing). Scores on -easmdel: SetGraphicMode asm52 46 (stock 52; all registers right, only block 4's
+  sched2 order: see sidecar s3_r46 for both uid orders); OMakeMsgVifgt asm12 12, asm12 + "+r"(y) + "+r"(left+size) 84; Ls5Make 17.
+  CLOBBER probe (guest dw2-cache/s3/clob/ct.c): no plain-C sched1-only CLOBBER with dependences exists (complex: concat clobber, no deps;
+  union/struct constructors: flow deletes it; TImode: unsupported).
+  New tool `docs/local/s3_tools/s2sim.py DUMP BLOCK [t,0 phantom]` (env TGT, EXTRA="uid:pred,..", DROP): haifa sched2 sim on a
+  `--flag=-fsched-verbose-5 --flag=-dR` .sched2 dump; reproduces asm52's first 19 insns. Finding: the original's block-4 head needs a
+  zero-byte insn taking slot 2 at t1 (a phantom gives 279 267 281 289 260 ...), then -512 (299) waits on a dependence and ld 224/64/56/24
+  issue later than priority 6 allows. With -easmdel no empty asm can be that sched2 occupant; options: a combine USE (none found yet), or ask
+  main for a third variant where an asm tagged differently (or a non-volatile empty asm with outputs) is kept in sched2 while the others go.
+  Next (fresh lead): (1) default helper on SetGraphicMode from asm52 on -easmdel with s2sim (find the source form that gives the original
+  sched2 order), (2) default helper on OMakeMsgVifgt on -easmdel (re-run the r44-r45 asm ideas: each asm's sched2 cost is gone; best 84 pair
+  draft = asm12 + `__asm__("" : "+r"(y))` after the barrier + `{unsigned ls = left + size; __asm__("" : "+r"(ls)); ... = ls << 4;}`),
+  (3) Ls5Make on -easmdel with asms on locals that stay live after the asm. Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode. Weekly 34%.
