@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 #include "003_system.h"
 #include "069_setprim.h"
 
@@ -30,7 +32,7 @@ typedef struct OptionPacket {
 typedef struct OptionWork {
     unsigned char header[0x140];
     OptionPacket packets[2][754];
-    unsigned char gap[0x38eec - 0x35180];
+    unsigned char gap[(0x38eec + OC_GROW) - 0x35180];
     OptionMessageList lists[173];
 } OptionWork;
 

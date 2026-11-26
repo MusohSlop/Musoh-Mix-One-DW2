@@ -27,7 +27,7 @@ void scenario_sekiheki_gi(void)
       leader = &group_info[1][7];
       if (check_dead_for_leader(leader)) {
         name = (leader + -7)->data->name;
-        situ_push_message(139, name, 0, 0, 0);
+        situ_push_message(SITU_GI_DEAD_MES, name, 0, 0, 0);
         algo_buff.flag[2] = 1;
         algo_buff.flag[3] = 1;
         if (!algo_buff.flag[1]) {
@@ -45,6 +45,9 @@ void scenario_sekiheki_gi(void)
       if (!check_dead_for_leader(group - 6) && group->map_x == 10 && group->map_y == 10) {
         algo_buff.flag[2] = 1;
         algo_buff.flag[3] = 1;
+#if DW2_REGION >= DW2_REGION_US
+        algo_buff.flag[6] = 1;
+#endif
         situ_push_message(157, 0, 0, 0, 0);
         situ_push_message(158, 0, 0, 0, 0);
         maindata.result = 1;
@@ -70,7 +73,7 @@ void scenario_sekiheki_gi(void)
             break;
         }
     }
-    if (!algo_buff.flag[5] && algo_buff.flag[6]) {
+    if (!algo_buff.flag[5] && algo_buff.flag[SITU_GI_POWER_FLAG]) {
         algo_buff.flag[5] = 1;
         situ_push_message(255, 1, 0, 0, 0);
     }

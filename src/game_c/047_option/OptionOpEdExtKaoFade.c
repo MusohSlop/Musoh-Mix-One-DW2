@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 typedef unsigned long long u64;
 
 typedef struct ImageInfo {
@@ -40,9 +42,9 @@ typedef struct Packet {
 typedef struct Option {
     char header[320];
     Packet packets[2][754];
-    char gap[0x38eb0 - 0x35180];
+    char gap[(0x38eb0 + OC_GROW) - 0x35180];
     unsigned int position;
-    char tail[0x38eec - 0x38eb4];
+    char tail[(0x38eec + OC_GROW) - (0x38eb4 + OC_GROW)];
     List lists[173];
 } Option;
 

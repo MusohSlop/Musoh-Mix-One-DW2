@@ -1,5 +1,5 @@
 {
- "generated_utc": "2026-11-26T07:43:53+00:00",
+ "generated_utc": "2026-11-26T19:59:11+00:00",
  "functions": [
   {
    "address": "0x200008",
@@ -10187,9 +10187,8 @@
    "size": 576,
    "tu": "047_option.c",
    "group": "game_c",
-   "state": "nonmatching",
-   "unit": "main:src/game_c/047_option/OMakeMsgVifgt.c",
-   "score": 79
+   "state": "exact",
+   "unit": "main:src/game_c/047_option/OMakeMsgVifgt.c"
   },
   {
    "address": "0x2767a0",
@@ -11260,7 +11259,7 @@
    "tu": "049_item.c",
    "group": "game_c",
    "state": "exact-macro",
-   "unit": "sdk:slot-C/C316_typelastsource.check.json"
+   "unit": "main:src/game_c/049_item/SetItem.c"
   },
   {
    "address": "0x286ac8",

@@ -1,6 +1,8 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 typedef unsigned long long U64;
 extern volatile U64 pad_data,pad_tr,pad_rp;extern U64 opad[14];
-extern struct {char pad[0x38e88];U64 button;unsigned state,selected,frame;char gap[0x34];U64 held,trigger,repeat;}*ocp;
+extern struct {char pad[(0x38e88 + OC_GROW)];U64 button;unsigned state,selected,frame;char gap[0x34];U64 held,trigger,repeat;}*ocp;
 extern void OSeMaru(void),OSeMove(void),OptionEditInputSub1(U64);
 extern int OptionEditInputSub2(U64);
 int OptionEditInput(int unused){

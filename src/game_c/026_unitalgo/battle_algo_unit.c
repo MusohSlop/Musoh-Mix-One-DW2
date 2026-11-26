@@ -1,10 +1,15 @@
 #include "ee_macros.h"
+#include "region.h"
 typedef unsigned char B;typedef unsigned short H;typedef unsigned int U;
 typedef struct Vec {float x,y,z,w;} Vec;
 typedef struct Unit {
- B pad0[20];B special,pad15,kind,weapon;B pad18[8];B range,flags,pad22,skill,attack;B pad25[13];H timer;B pad34[8];float distance,desiredAngle;B pad44[8];B moveMode,pad4d[3];float frame;B pad54[32];U*motionFlags;B pad78[20];short motionId;B pad8e[6];float angle;B pad98[264];Vec position;B pad1b0[52];U control;B pad1e8[4];short dx,dz;B pad1f0[16];short guardTimer;B tail[78];
+ B pad0[20];B special,pad15,kind,weapon;B pad18[8];B range,flags,pad22,skill,attack;B pad25[13];H timer;B pad34[8];float distance,desiredAngle;B pad44[8];B moveMode,pad4d[3];float frame;B pad54[32];U*motionFlags;B pad78[20];short motionId;B pad8e[6];float angle;B pad98[264];Vec position;B pad1b0[48],effects,pad1e1[3];U control;B pad1e8[4];short dx,dz;B pad1f0[16];short guardTimer;B tail[78];
 } Unit;
 extern H available_flag[2][8];
+#if DW2_REGION >= DW2_REGION_US
+/* US: check_jump_attack is gone; this is its test (mounted + elevated + attack allows a jump). */
+static __inline__ int JumpAttack(Unit*u,Unit*t){int mode,result;if(!u->special||u->weapon!=6)mode=0;else mode=1;result=0;if(u->effects&&!(*t->motionFlags&0x2020)&&u->position.y-t->position.y>=80.0f&&(available_flag[mode][u->attack]&0x400))result=1;return result;}
+#endif
 extern void move_to_target_org(Unit*,Vec*,int),set_now_range(Unit*),battle_algo_unit_renkei(void*,Unit*,Unit*),battle_algo_unit_range_over(void*,Unit*,Unit*),shift_move_90_same_dir(Unit*),battle_algo_unit_range1_attack(void*,Unit*,Unit*),battle_algo_unit_range1(void*,Unit*,Unit*);
 extern int get_direction(float*,Vec*,Vec*),fptosi(float),check_obstacle_unit(Unit*,void*,Vec*),check_battle_guard(void*,Unit*,Unit*),rand(void);
 static __inline__ float AngleAbs(float angle){
@@ -75,12 +80,23 @@ void battle_algo_unit(void*group,Unit*u,void*obstacles,Unit*target){
  }
  if(check_battle_guard(group,u,target)){u->control|=0x14000;return;}
  if(!u->timer){
-  if(u->flags&0x70){ {
+  if(u->flags&0x70){
+#if DW2_REGION >= DW2_REGION_US
+ /* US: turn and move first; the close range test asks for a jump attack instead of a downed target */
+ FaceAndMove(u,&target->position);
+ {
+  float x=u->position.x-target->position.x;float z=u->position.z-target->position.z;
+  if(u->range<2||(x*x+z*z<40000.0f&&JumpAttack(u,target))){battle_algo_unit_range1_attack(group,u,target);return;}
+  if(u->range!=2)return;
+ }
+#else
+ {
   float x=u->position.x-target->position.x;float z=u->position.z-target->position.z;
   if(u->range<2||((*target->motionFlags&0x8000000)&&x*x+z*z<40000.0f)){battle_algo_unit_range1_attack(group,u,target);return;}
   if(u->range!=2)return;
  }
  FaceAndMove(u,&target->position);
+#endif
  if((u->special&&u->weapon==6))u->control|=0x14000;
   }else battle_algo_unit_range1(group,u,target);
  }else{

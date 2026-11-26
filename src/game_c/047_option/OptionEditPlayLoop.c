@@ -1,8 +1,10 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 typedef unsigned long long u64;
 typedef struct Msg {int active,style,packet,animation[20];struct Msg*next;} Msg;
 typedef struct {int flags;Msg*head;} List;
 typedef struct {char header[40];u64 primitive;char tail[96];} Packet;
-typedef struct {char prefix[0x140];Packet packets[2][754];char gap[0x3bf4];int ticks,previous,menu,next,row,history[8];char gap2[0xfc];int mode,group,selection,position,character,timer,text[2];char gap3[0x24];int abort;List list[173];} Option;
+typedef struct {char prefix[0x140];Packet packets[2][754];char gap[0x3bf4];int ticks,previous,menu,next,row,history[8];char gap2[0xfc + OC_GROW];int mode,group,selection,position,character,timer,text[2];char gap3[0x24];int abort;List list[173];} Option;
 extern Option *ocp;
 typedef struct {int unused,id,x,y,width,height;unsigned short type,special;} Command;
 typedef struct {Command main,sub[7];} Row;
@@ -27,7 +29,7 @@ void OptionEditPlayLoop(int frame){
  unsigned int index,counter;int first;Command *command;Msg *msg;
  OptionEditPlayStart(frame);OptionEnd();StartOpening(0,6);OptionInit(2);frame=wait_vsync();fade_start(16,0,0);
  StartCommandAnimation(&ocp->list[1]);
- ocp->group=10;ocp->position=24;ocp->selection=11;ocp->character=28;ocp->text[1]=256;ocp->timer=28;ocp->text[0]=256;
+ ocp->group=10;ocp->position=24;ocp->selection=11;ocp->character=28;ocp->text[1]=OC_NO_TEXT;ocp->timer=28;ocp->text[0]=OC_NO_TEXT;
  command=&ost[7].title;
  OCommandMsgOnOff(frame,ocp->menu,ocp->row,0,1);Enable(command->id+97,1);SetPrimitive(frame,command->id+97,0x31c);
  ocp->list[2].flags=1;

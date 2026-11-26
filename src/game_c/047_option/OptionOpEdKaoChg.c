@@ -1,3 +1,5 @@
+#define OC_REGION_ONLY
+#include "047_option.h"
 enum {
     OPENING_EDIT_GROUPS = 10,
     OPENING_GROUPS = 11,
@@ -13,7 +15,7 @@ typedef struct OpeningCast {
 } OpeningCast;
 
 typedef struct OptionOpening {
-    unsigned char prefix[0x38ea4];
+    unsigned char prefix[(0x38ea4 + OC_GROW)];
     unsigned int mode, group;
     int previous_group;
     unsigned int position;

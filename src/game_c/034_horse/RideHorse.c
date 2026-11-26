@@ -10,16 +10,16 @@ int RideHorse(HorseUnit *unit, HorseInfo *horse)
         return 1;
     if (!horse) {
         HorseInfo *h = gHorseInfoTop;
-        int i, free = 64;
+        int i, free = HORSE_MAX;
 
-        for (i = 0; i < 64; i++, h++) {
+        for (i = 0; i < HORSE_MAX; i++, h++) {
             if (!h->used)
                 free = i;
             if (h->rider == unit)
                 break;
         }
-        if (i >= 64) {
-            if (free != 64) {
+        if (i >= HORSE_MAX) {
+            if (free != HORSE_MAX) {
                 horse = &gHorseInfoTop[free];
                 horse->number = unit->id % 10;
                 ee_copy16(horse->older, frame->previous);

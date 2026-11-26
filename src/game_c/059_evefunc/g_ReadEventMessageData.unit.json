@@ -1,0 +1,28 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-990721",
+  "--assembler-version",
+  "2.9-ee-991111"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x298590",
+  "0x29f0a8",
+  "0x29fc90",
+  "0x29fcc8",
+  "0x29fd10",
+  "0x2a01b0"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:D/slot_D27@990721+as991111.G8.c.R",
+ "us_s4_r1": "US (s4 helper, 11-26): migrated copy; message sectors 0xec6b x7 and 0xec72 x4 (JP 0xed4f x5, 0xed54); briefing_se (060_briefing, s5) in this unit stays US MISMATCH @0x8, not edited."
+}

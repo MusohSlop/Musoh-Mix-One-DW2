@@ -16,7 +16,12 @@ int Mc2ExtSysMakeOpen(int step)
     case 0:
         memset(&icon_sys, 964, 0);
         strcpy(icon_sys.head, "PS2D");
+#if DW2_REGION >= DW2_REGION_US
+        /* "DYNASTY WARRIORS2", full-width Shift-JIS */
+        sprintf(icon_sys.title, "\x82\x63\x82\x78\x82\x6d\x82\x60\x82\x72\x82\x73\x82\x78\x81\x40\x82\x76\x82\x60\x82\x71\x82\x71\x82\x68\x82\x6e\x82\x71\x82\x72\x82\x51");
+#else
         sprintf(icon_sys.title, "\x90\x5e\x81\x45\x8e\x4f\x8d\x91\x96\xb3\x91\x6f\x81\x69\x83\x5a\x81\x5b\x83\x75\x83\x66\x81\x5b\x83\x5e\x81\x6a");
+#endif
         icon_sys.line = 12;
         icon_sys.transparent = 0x70;
         memcpy(&icon_sys.bgcolor, &bgcolor, sizeof(bgcolor));

@@ -7,7 +7,7 @@ void start_event(int mode, SituGroup *group, int arg)
     SituVector normal;
 
     situation_data.event = 1;
-    if (maindata.stage == 6 && mode == 1)
+    if (maindata.stage == SITU_EVENT_STAGE && mode == 1)
         mode = 2;
     event.mode = mode;
     if (group->unit == 145) {

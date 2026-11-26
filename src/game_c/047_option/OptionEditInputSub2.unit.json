@@ -1,0 +1,23 @@
+{
+ "compile": [
+  "--opt=-O2",
+  "--small-data",
+  "8",
+  "--language",
+  "c",
+  "--compiler-version",
+  "2.9-ee-991111",
+  "--assembler-version",
+  "2.9-ee-991111",
+  "--flag=-fno-gcse"
+ ],
+ "check": [
+  "--relocate"
+ ],
+ "functions": [
+  "0x27cbc8"
+ ],
+ "tier": "exact",
+ "state": "exact",
+ "migrated_from": "legacy:D/slot_D614@991111+as991111.G8.c.fno-gcse.R"
+}
