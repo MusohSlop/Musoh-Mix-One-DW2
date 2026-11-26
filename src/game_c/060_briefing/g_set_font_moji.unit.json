@@ -1,14 +1,11 @@
 {
  "compile": [
-  "--opt=-O2",
   "--small-data",
   "8",
-  "--language",
-  "c",
   "--compiler-version",
-  "2.9-ee-991111",
+  "2.9-ee-990721-divnop-1104",
   "--assembler-version",
-  "2.9-ee-991111"
+  "2.9-ee-991111-01-swap"
  ],
  "check": [
   "--relocate"
