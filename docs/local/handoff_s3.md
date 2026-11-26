@@ -190,3 +190,19 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   sched2 order), (2) default helper on OMakeMsgVifgt on -easmdel (re-run the r44-r45 asm ideas: each asm's sched2 cost is gone; best 84 pair
   draft = asm12 + `__asm__("" : "+r"(y))` after the barrier + `{unsigned ls = left + size; __asm__("" : "+r"(ls)); ... = ls << 4;}`),
   (3) Ls5Make on -easmdel with asms on locals that stay live after the asm. Claims still held: OMakeMsgVifgt, Ls5Make, SetGraphicMode. Weekly 34%.
+- 11-26 (03:00Z-04:30Z, round 47, lead + seven helpers, weekly 34% -> 36%): no new exact. T_COMPILE must be a JSON list (t.py json.loads it):
+  `export T_COMPILE='["--small-data","8","--compiler-version","2.9-ee-990721-divnop-1104-easmdel","--assembler-version","2.9-ee-991111-01-swap"]'`.
+  SetGraphicMode (sidecar s3_r47..r47d): s2sim fixed (anti latency = cost, chain-order luids: s3_tools/sgm_s2x.py reproduces the whole block;
+  sgm_beam.py, sgm_dsx.py). Extra slot-taking asms reach at most 25-27/36 of the original order, so a "keep one asm in sched2" compiler
+  variant was NOT requested. Key finding: jump2 cross-jumping runs AFTER sched2 (guest toplev.c 4284 vs 4308): `hs = h * 32;` at the end of
+  both if/else arms puts the sll in each arm for sched2 and jump2 merges them (block 4 head then matches). Drafts: notes_s3_setgraphicmode_xj58
+  (asm-free, 58 on all three profiles), _xj70, and best _xj50.c.txt (mk = C right after the if, then `__asm__ __volatile__("")` FAKEMATCH pin:
+  50 stock, 50 easm, 56 easmdel, all registers right). Left: -512 issues before mk (same prio 5, more dependents) and in the original only after
+  the dsra32 of v0 at 0x194: it needs a dependence or a code-free block split. Next: on xj50 (stock), look for the source of -512's late issue
+  (cross-jump-like tails for the -512 user, a value through a second split arm, or the -512 computed from a register that is set late).
+  OMakeMsgVifgt (s3_r47..r47c): best draft notes_s3_omakemsgvifgt_zz12.c.txt (12): asm12 + +r(y) after the barrier + FAKEMATCH local
+  zz = 65535 before the barrier fixes the sched1 half (a) with the right order. Left: local-alloc tie t2/t3 (quotient qty number lower wins);
+  sim fixes: address or quotient 5 refs, or left+size before the sll plus the gResV_div load before the y asm. Diagnostic _swap95.c.txt gets
+  t2/t3 right but moves the left chain. Needs a sched1-only +1 for left+size that leaves left = gScreenX + x alone.
+  Ls5Make (s3_r47): stays 17; vertex-3 gScreenY r356 keeps v0 (anti dep on trap 484), asms on live locals 46-942.
+  Claims still held: SetGraphicMode, OMakeMsgVifgt, Ls5Make (the only s3 rows left). Next: SetGraphicMode on xj50, then OMakeMsgVifgt zz12.
