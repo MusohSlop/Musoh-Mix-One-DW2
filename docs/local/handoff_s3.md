@@ -19,6 +19,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
 
 ## Start here
 
+- Decision 10 (WORKFLOW_V2, Daniel 11-26 00:17Z): rules are guidelines. Any rule (profile limits, shared headers, macros, FAKEMATCH
+  devices, inline asm) may change when a byte MATCH needs it; tag the device (`FAKEMATCH:` or tier exact-macro), every existing match stays
+  exact in main's proof, irreversible steps still go to Daniel. Earlier dead ends in residue.md can be reopened under it.
+
 - Method that works (11-25: 8 rows to 0 in one session): one fresh helper per row (xhigh for scores over 200, default below) with
   `docs/census/notes_s3_helper_brief.md` (SCRATCH = your session scratchpad) plus a row paragraph: rewrite plainly from the
   listing on the idioms of the newest exact siblings, combine changes that each score worse alone. A second fresh helper starts
@@ -127,3 +131,10 @@ coordinator for a fresh thread (send_message `@parent`), and end.
   frame1, frame2, disp0.display, dispfb, disp1.display; only the dispfb load through a plain cast. Left: sched2 needs a zero-byte insn of priority 7-13 at block 4's head
   (every issued insn takes a slot on mips; reload deletes CLOBBERs; combine's USEs get priority 1). Stop on SetGraphicMode unless a new source of such an insn turns up.
   Helpers 124k-168k each (16-25 calls); weekly 23% -> 26%.
+- 11-26 (00:12Z-, round 42): rows left in s3: WriteFrameBuffer 2, SetGraphicMode 65 (54 draft), and the four 047_option rows (OMakeMsgVifgt 79,
+  Ls5Make 73, OptionAnimeBackElastic 113, OptionAnimeCommandMove 73; owned by s3, untouched since r30-r32, not in the claim queue, take by name). Claimed all six.
+  WriteFrameBuffer (sidecar s3_r42): sched1 preheader tie, insn 424 (r=p+6) has the same priority (2), reg weight and dependent count as the
+  loop-moved luis 883/885 and wins on LUID; the original's order is ours with 424 at t2, so its r init is emitted after move_movables (a
+  strength-reduce init). r at the loop top loses the twin copy (36-47). Asm ideas under decision 10: a zero-byte `asm("" : "+r"(x))` is an
+  insn with chosen dependences and an issue slot (SetGraphicMode needs exactly that at block 4's head, priority 7-13: try `+r` on h or the
+  frame pointer there); for WFB it must not sit on 424's chain.
