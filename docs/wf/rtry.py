@@ -1,13 +1,17 @@
 """rtry.py: trial check of edited src/ units against Japan and a region (US) without committing.
 
   python -B docs/wf/rtry.py SRC [SRC ...] [--region us] [--file PATH ...] [--diff SYMBOL] [--context N] [--no-jp]
+                            [--timeout SECONDS]
 
 SRC is a repo-relative source (or .unit.json) path in this checkout. The source, its sidecar and the sidecar's
 bindings files (plus every --file, e.g. a local src/ header) are copied into this session's guest checkout
 (/home/dw2/wt/<session>, synced first when its HEAD is not this checkout's HEAD), checked with
 tools/verify_all.py --only-source for Japan and for the region, and put back to the committed state afterwards.
-Prints one line per function: JP result, region result, region address. --diff SYMBOL also prints tools/diff.py
+Prints one line per function: JP result, region result, region address; a region-only unit (sidecar
+"functions_<region>", not in the Japanese build) prints jp '-'. --diff SYMBOL also prints tools/diff.py
 (scored side-by-side, region original vs this object). Only the gate counts: commit, then docs/wf/gate.py.
+Every guest command has a timeout (--timeout for each verify run, 120 s for the others): one that runs out is
+reported and its check prints no result, and the checkout is put back all the same.
 """
 import argparse
 import hashlib
@@ -15,6 +19,7 @@ import json
 import os
 import re
 import shlex
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -23,9 +28,24 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import common as C  # noqa: E402
 import vm  # noqa: E402
 
+SHORT = 120   # seconds for a guest command other than a verify run
+
 
 def safe(uid):   # tools/verify_all.py
     return re.sub(r'[^A-Za-z0-9_.+-]+', '_', uid)[-100:] + '.' + hashlib.sha1(uid.encode()).hexdigest()[:10]
+
+
+def guest(cmd, timeout=SHORT):
+    """vm.run(cmd, check=False) with a timeout; None (and one printed line) when it runs out."""
+    try:
+        return vm.run(cmd, check=False, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        print(f'guest command timed out after {timeout} s: {cmd[:160]}', flush=True)
+        return None
+
+
+def stdout(p):
+    return p.stdout if p is not None else ''
 
 
 def main():
@@ -37,11 +57,12 @@ def main():
     ap.add_argument('--context', type=int, default=3)
     ap.add_argument('--no-jp', action='store_true', help='skip the Japanese check')
     ap.add_argument('--session')
+    ap.add_argument('--timeout', type=int, default=900, help='seconds for each verify run in the guest (default 900)')
     a = ap.parse_args()
     sess = C.session_info(a.session)[0]
     g = vm.wt(sess)
     head = C.git('rev-parse', 'HEAD')
-    gh = vm.run(f'git -C {g} rev-parse HEAD 2>/dev/null', check=False).stdout.strip()
+    gh = stdout(guest(f'git -C {g} rev-parse HEAD 2>/dev/null')).strip()
     if gh != head:
         vm.sync(sess, head)
     files, srcs = [], []
@@ -61,40 +82,53 @@ def main():
                     files.append(v)
     files += [Path(f).as_posix() for f in a.file]
     files = sorted(set(f for f in files if (C.ROOT / f).is_file()))
+    try:
+        return trial(a, sess, g, files, srcs)
+    finally:
+        guest(f'cd {g} && git checkout -q -- . && git clean -fq -- src')
+
+
+def trial(a, sess, g, files, srcs):
     for f in files:
         data = (C.ROOT / f).read_bytes().replace(b'\r\n', b'\n')
         fd, tmp = tempfile.mkstemp(prefix='rtry')
         os.write(fd, data)
         os.close(fd)
         tmp = Path(tmp)
-        vm.run(f'mkdir -p {shlex.quote(str(Path(g, f).parent.as_posix()))}')
-        vm.put(tmp, f'{g}/{f}')
-        tmp.unlink()
+        try:
+            vm.run(f'mkdir -p {shlex.quote(str(Path(g, f).parent.as_posix()))}', timeout=SHORT)
+            vm.put(tmp, f'{g}/{f}', timeout=SHORT)
+        finally:
+            tmp.unlink()
     d = f'/home/dw2/dw2-cache/{sess}/rtry'
     only = ' '.join(f'--only-source {shlex.quote(p)}' for p in srcs)
-    cmds = [f'rm -rf {d} && mkdir -p {d} && cd {g}']
+    guest(f'rm -rf {d} && mkdir -p {d}')
     if not a.no_jp:
-        cmds.append(f'python3 -B tools/verify_all.py --no-legacy --no-sdk --jobs 3 --out {d}/jp {only} > {d}/jp.log 2>&1 '
-                    f'|| tail -5 {d}/jp.log')
-    cmds.append(f'python3 -B tools/verify_all.py --region {a.region} --no-legacy --no-sdk --jobs 3 --out {d}/{a.region} {only} '
-                f'> {d}/{a.region}.log 2>&1 || tail -5 {d}/{a.region}.log')
-    vm.run(' && '.join(cmds[:1]) + '; ' + '; '.join(cmds[1:]), check=False, timeout=1800)
+        guest(f'cd {g} && python3 -B tools/verify_all.py --no-legacy --no-sdk --jobs 3 --out {d}/jp {only} '
+              f'> {d}/jp.log 2>&1 || tail -5 {d}/jp.log', a.timeout)
+    guest(f'cd {g} && python3 -B tools/verify_all.py --region {a.region} --no-legacy --no-sdk --jobs 3 --out {d}/{a.region} '
+          f'{only} > {d}/{a.region}.log 2>&1 || tail -5 {d}/{a.region}.log', a.timeout)
     res = {}
     for k in (['jp'] if not a.no_jp else []) + [a.region]:
-        out = vm.run(f'cat {d}/{k}/units.json', check=False).stdout
+        out = stdout(guest(f'cat {d}/{k}/units.json'))
         try:
             res[k] = json.loads(out)
         except json.JSONDecodeError:
-            print(f'{k}: no result; log tail:', vm.run(f'tail -8 {d}/{k}.log', check=False).stdout)
+            print(f'{k}: no result; log tail:', stdout(guest(f'tail -8 {d}/{k}.log')))
             res[k] = dict(units=[])
     inv = {}
     for u in res.get(a.region, {}).get('units', []):
         for jp, f in u['functions'].items():
             inv[(u['id'], jp)] = f
-    names = {}
+    names, rnames = {}, {}
     try:
         for r in C.ledger_rows():
             names[C.norm(r['address'])] = r['symbol']
+    except (OSError, ValueError, KeyError):
+        pass
+    try:
+        for r in json.loads((C.ROOT / f'status/{a.region}/ledger.json').read_text(encoding='utf-8'))['functions']:
+            rnames[C.norm(r['address'])] = r['symbol']
     except (OSError, ValueError, KeyError):
         pass
     target = None
@@ -102,10 +136,20 @@ def main():
         if u.get('error'):
             print(f"{u['id']}: ERROR {u['error'][:300]}")
         for jp, f in u['functions'].items():
+            if f.get('region_only'):
+                continue       # printed below
             rf = inv.get((u['id'], jp), {})
             jr = f['result'] if 'jp' in res else '-'
             sym = names.get(C.norm(jp), '?')
             print(f"{sym:40s} jp {jp:9s} {jr[:40]:40s} {a.region} {rf.get('region_address') or '-':9s} {rf.get('result', '-')[:60]}")
+            if a.diff and sym == a.diff:
+                target = (u, rf)
+    for u in res.get(a.region, {}).get('units', []):
+        for k, rf in u['functions'].items():
+            if not rf.get('region_only'):
+                continue
+            sym = rnames.get(C.norm(rf['region_address']), '?')
+            print(f"{sym:40s} jp {'-':9s} {'(region-only unit)':40s} {a.region} {rf['region_address']:9s} {rf['result'][:60]}")
             if a.diff and sym == a.diff:
                 target = (u, rf)
     for u in res.get(a.region, {}).get('units', []):
@@ -124,8 +168,7 @@ def main():
             cmd = (f'cd {g} && B=""; [ -f {rb} ] && B="--bindings {rb}"; python3 -B tools/diff.py {d}/{a.region}/obj/{sid}.o '
                    f'--symbol {shlex.quote(a.diff)} --original {cfg["elf"]} --original-address {rf["region_address"]} '
                    f'{" ".join(chk)} $B --context {a.context} 2>&1 | head -150')
-            print(vm.run(cmd, check=False, timeout=600).stdout)
-    vm.run(f'cd {g} && git checkout -q -- . && git clean -fq -- src', check=False)
+            print(stdout(guest(cmd, 600)))
     return 0
 
 

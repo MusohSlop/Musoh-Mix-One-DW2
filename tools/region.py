@@ -19,6 +19,13 @@ lie in the region section of the same name. A binding that cannot be
 derived is left out and reported, so its unit fails instead of matching by accident. A sidecar may
 give "bindings_<region>" (a path) whose entries replace derived ones.
 
+A function only the region executable has (a functions.csv row with an empty jp_address) is written as a
+region-only unit: sidecar "functions": [] and "functions_<region>": [its region addresses], the whole source under
+#if DW2_REGION >= DW2_REGION_US (include/region.h), bindings if any in "bindings_<region>" (region addresses).
+Japan never builds it (tools/verify_all.py load_wave). The rows, per TU with the sidecar key:
+
+    python3 -B tools/region.py only --region us [--tu 058_mobcon]
+
 Region executables are game data: they stay under inputs/extracted (ignored by Git), like the
 Japanese reference. config/regions/<region>/region.json names the file and its SHA-256.
 """
@@ -566,14 +573,32 @@ class Region:
         return new
 
 
+def region_only_rows(region, tu=None):
+    """config/regions/<region>/functions.csv rows with no Japanese counterpart, in address order (one TU: tu)."""
+    rows, _ = load_map(region)
+    want = os.path.splitext(tu)[0] if tu else None
+    return [r for a, r in sorted(rows.items()) if not r['jp_address']
+            and (want is None or os.path.splitext(r['tu'])[0] == want)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd', required=True)
     m = sub.add_parser('map', help='write config/regions/<region>/functions.csv')
     m.add_argument('--region', default='us')
+    o = sub.add_parser('only', help='list region-only functions and their sidecar key')
+    o.add_argument('--region', default='us')
+    o.add_argument('--tu', help='one TU, e.g. 058_mobcon')
     a = ap.parse_args()
     if a.cmd == 'map':
         build_map(a.region)
+    elif a.cmd == 'only':
+        by_tu = collections.defaultdict(list)
+        for r in region_only_rows(a.region, a.tu):
+            print('%s\t%s\t%s\t%s' % (r['address'], r['name'], r['size'], r['tu'] or '-'))
+            by_tu[r['tu']].append(r['address'])
+        for t, addrs in sorted(by_tu.items()):
+            print('%s: "functions": [], "functions_%s": %s' % (t or '(no TU)', a.region, json.dumps(addrs)))
 
 
 if __name__ == '__main__':

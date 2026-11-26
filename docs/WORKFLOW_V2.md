@@ -149,7 +149,7 @@ its US address in SLUS_200.79 (`inputs/extracted/`, ignored by Git) with binding
 - **Rows.** `docs/census/us_queue.tsv` (424 open US rows from the 11-26 proof) with owners in
   `docs/census/us_owners.tsv` (whole TUs: s4 and s5, KMakeSp s2). Easiest first: `operand` (constants, struct
   offsets, strings), then `small_edit`, `reloc_anon`, `moderate`, `structural`. `new` rows (44 US-only functions)
-  wait for a tooling step (a sidecar list of US-only addresses): skip them.
+  are region-only units (below).
 - **The edit.** Keep the Japanese code byte-identical. Put the US difference under a guard:
   `#include "region.h"` then `#if DW2_REGION >= DW2_REGION_US ... #else ... #endif` (a later region extends the chain).
   A struct-offset change is a guarded member; a changed constant or string is a guarded value. No other device is new.
@@ -157,6 +157,14 @@ its US address in SLUS_200.79 (`inputs/extracted/`, ignored by Git) with binding
   edited: `python -B docs/wf/migrate.py SYMBOL` copies the unit to `src/<group>/<tu>/<symbol>.c` with its own
   profile and bindings; edit the copy. The gate accepts its already-exact functions as a region migration when the
   JP proof keeps them MATCH.
+- **Region-only units** (`new` rows: no `jp_address`). Write the function as plain C in its own unit next to the
+  TU's units, the whole source under `#include "region.h"` / `#if DW2_REGION >= DW2_REGION_US` ... `#endif`, with a
+  sidecar `"functions": []` and `"functions_us": ["0x29e578", ...]` (US addresses; `python3 -B tools/region.py
+  only --tu 058_mobcon` lists the rows and prints the key). Reuse a sibling profile; any bindings go in
+  `"bindings_us"` (US addresses). Japan never builds such a unit (verify_all, check_changed and link_build skip it),
+  so the JP proof, JP ledger and JP link stay as they are. rtry prints its rows with jp `-`; gate step 8 needs them
+  MATCH and checks us_owners.tsv; the cycle's US proof makes the rows exact in status/us. Example:
+  `src/game_c/058_mobcon/GetEventTable.c`.
 - **Trials.** `python -B docs/wf/rtry.py SRC [--diff SYMBOL]` copies the edited source, sidecar and bindings into
   your guest checkout, checks JP and US with `verify_all.py --only-source` and restores the checkout. Both columns
   must say MATCH (JP must stay MATCH for an exact unit). A unit whose US bindings cannot be derived takes a sidecar
