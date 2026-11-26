@@ -143,6 +143,9 @@ Restart it after it exits. Disable the task only through Daniel.
 - 11-25 23:45Z ruling (standing approval): no header change for _getRef0's ref0/ref1 (include/288_mpeg.h:177 `u_int ref0[4]`). The exact sibling
   _motionComp0 reads them as integers (`& 0x0fffffff`), so u_char * would mean editing an exact unit for no byte gain; _getRef0 (295,
   nonmatching) keeps its local cast. Revisit only if _getRef0 reaches MATCH and the cast is its last device.
+- 11-26 00:18Z Daniel's ruling (00:17Z, project chat, relayed by the coordinator): rules are guidelines; change any of them when a byte MATCH
+  needs it (WORKFLOW_V2 decision 10). Proofs still keep every match exact. Reopen: EE_VU0_COLLISION_PROJECT_FLAGS for CollideWithParticle,
+  profile limits, shared headers (the _getRef0 ruling above stands: it gains no bytes).
 - /dev/shm in the guest is wiped when the last SSH session closes: long-lived work goes to /home/dw2/dw2-cache.
 
 ## Next
